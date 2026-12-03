@@ -22,7 +22,8 @@
 //      (draft_papers already has user_id, my_space_folders does not,
 //      user_version still 2) -> ensure -> converges to v3 with folder data intact
 //      (PA MF-2 crash-reentry path).
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -325,12 +326,28 @@ async function verifyTwoUserIsolation() {
     const patchByB = await req(`/api/draft-papers/${draftIdA}`, { method: 'PATCH', body: { title: 'hijacked' }, cookie: cookieB })
     assert('2. B PATCH A\'s draftId -> 404', patchByB.status === 404, `status=${patchByB.status} body=${JSON.stringify(patchByB.json)}`)
 
+    const conditionalPatchByB = await req(`/api/draft-papers/${draftIdA}`, {
+      method: 'PATCH', body: { expectedFingerprint: 'stale', items: [] }, cookie: cookieB,
+    })
+    assert('2. B gets an ownership 404 before A’s fingerprint can be checked',
+      conditionalPatchByB.status === 404 && conditionalPatchByB.json?.error === 'Draft paper not found')
     const patchItemByB = await req(`/api/draft-papers/${draftIdA}/items/${itemIdA}`, { method: 'PATCH', body: { pageBreakBefore: true }, cookie: cookieB })
     assert('2. B PATCH A\'s existing item -> 404 by ownership', patchItemByB.status === 404, `status=${patchItemByB.status} body=${JSON.stringify(patchItemByB.json)}`)
 
     const deleteItemByB = await req(`/api/draft-papers/${draftIdA}/items/${itemIdA}`, { method: 'DELETE', cookie: cookieB })
     assert('2. B DELETE A\'s existing item -> 404 by ownership', deleteItemByB.status === 404, `status=${deleteItemByB.status} body=${JSON.stringify(deleteItemByB.json)}`)
 
+    const replaceByB = await req(`/api/draft-papers/${draftIdA}/items/${itemIdA}/replace`, {
+      method: 'POST',
+      body: {
+        targetGroupId: 'group-2026-i-reading-a',
+        replacementItemId: `draft-item-${randomUUID()}`,
+        expectedFingerprint: draftEditFingerprint(currentA.json.draftPaper),
+      },
+      cookie: cookieB,
+    })
+    assert('2. B cannot replace A’s existing item (owned-item 404)',
+      replaceByB.status === 404 && replaceByB.json?.error === 'Draft paper not found', JSON.stringify(replaceByB))
     const aAfterCrossUserMutations = await req(`/api/draft-papers/${draftIdA}`, { cookie: cookieA })
     assert(
       '2. B item mutations leave A\'s existing Canonical child unchanged',
@@ -637,7 +654,67 @@ async function verifyCanonicalDraftMutationPreflight() {
           && validPatch.json?.draftPaper?.items?.find((item) => item.id === clozeItemId)?.pageBreakBefore === true,
         `status=${validPatch.status} body=${JSON.stringify(validPatch.json)}`,
       )
-      const validDelete = await req(`/api/draft-papers/${directDraftId}/items/${directGrammarItemId}`, {
+      const staleOrder = validUpdate.json.draftPaper
+      const staleResult = await req(`/api/draft-papers/${draftPaperId}`, {
+        method: 'PATCH',
+        body: { expectedFingerprint: draftEditFingerprint(staleOrder), items: [...staleOrder.items].reverse() },
+      })
+      assert(`3.${mode}: delayed ordering PATCH cannot overwrite the newer page break`,
+        staleResult.status === 409 && staleResult.json?.code === 'DRAFT_EDIT_CONFLICT', JSON.stringify(staleResult.json))
+      for (const expectedFingerprint of ['', null]) {
+        const invalid = await req(`/api/draft-papers/${draftPaperId}`, {
+          method: 'PATCH', body: { expectedFingerprint, items: [] },
+        })
+        assert(`3.${mode}: explicit invalid fingerprint ${JSON.stringify(expectedFingerprint)} is HTTP 400`, invalid.status === 400)
+      }
+      const afterStale = await req(`/api/draft-papers/${draftPaperId}`)
+      assert(`3.${mode}: rejected ordering writes preserve the exact edit state`,
+        draftEditFingerprint(afterStale.json.draftPaper) === draftEditFingerprint(validPatch.json.draftPaper))
+
+      const liveFingerprint = draftEditFingerprint(directValidAdd.json.draftPaper)
+      const concurrentTitles = ['Concurrent first', 'Concurrent second']
+      const concurrentResults = await Promise.all(concurrentTitles.map(title => req(`/api/draft-papers/${directDraftId}`, {
+        method: 'PATCH', body: { title, expectedFingerprint: liveFingerprint, items: [{ id: directGrammarItemId, pageBreakBefore: true }] },
+      })))
+      const winner = concurrentResults.find(result => result.status === 200)
+      const loser = concurrentResults.find(result => result.status === 409)
+      assert(`3.${mode}: two simultaneous conditional writes allow one winner and one conflict`,
+        Boolean(winner && loser?.json?.code === 'DRAFT_EDIT_CONFLICT'), JSON.stringify(concurrentResults.map(result => result.status)))
+      const directCurrent = (await req(`/api/draft-papers/${directDraftId}`)).json.draftPaper
+      assert(`3.${mode}: the committed state matches the sole winning request`,
+        winner && draftEditFingerprint(directCurrent) === draftEditFingerprint(winner.json.draftPaper))
+
+      const replacementBody = {
+        targetGroupId: clozeGroupId,
+        replacementItemId: `draft-item-${randomUUID()}`,
+        expectedFingerprint: draftEditFingerprint(directCurrent),
+      }
+      const directItemPath = `/api/draft-papers/${directDraftId}/items/${directGrammarItemId}/replace`
+      const missingCondition = await req(directItemPath, {
+        method: 'POST', body: { ...replacementBody, expectedFingerprint: null },
+      })
+      assert(`3.${mode}: replacement requires a nonempty precondition`, missingCondition.status === 400)
+      const replaced = await req(directItemPath, { method: 'POST', body: replacementBody })
+      const receipt = replaced.json?.replaced
+      assert(`3.${mode}: atomic replacement returns the exact committed new item and its undo fingerprint`,
+        replaced.status === 200 && receipt?.previousItemId === directGrammarItemId && receipt?.newItemId === replacementBody.replacementItemId
+        && receipt?.expectedFingerprint === draftEditFingerprint(replaced.json.draftPaper),
+        JSON.stringify(replaced.json))
+      const repeated = await req(directItemPath, { method: 'POST', body: replacementBody })
+      assert(`3.${mode}: repeat against the gone source item cannot write again`,
+        repeated.status === 404 && repeated.json?.error === 'Draft item not found', JSON.stringify(repeated.json))
+      const reverted = await req(`/api/draft-papers/${directDraftId}/items/${replacementBody.replacementItemId}/replace`, {
+        method: 'POST',
+        body: {
+          targetGroupId: grammarFillGroupId,
+          replacementItemId: `draft-item-${randomUUID()}`,
+          expectedFingerprint: replaced.json?.replaced?.expectedFingerprint ?? 'unavailable',
+        },
+      })
+      assert(`3.${mode}: undo uses the same single atomic mutation`,
+        reverted.status === 200 && reverted.json?.draftPaper?.items[0]?.groupId === grammarFillGroupId, JSON.stringify(reverted.json))
+
+      const validDelete = await req(`/api/draft-papers/${directDraftId}/items/${reverted.json?.replaced?.newItemId ?? directGrammarItemId}`, {
         method: 'DELETE',
       })
       assert(
@@ -646,6 +723,19 @@ async function verifyCanonicalDraftMutationPreflight() {
         `status=${validDelete.status} body=${JSON.stringify(validDelete.json)}`,
       )
 
+      const duplicate = await req(`/api/draft-papers/${draftPaperId}/items/${clozeItemId}/replace`, {
+        method: 'POST',
+        body: {
+          expectedFingerprint: draftEditFingerprint(validPatch.json.draftPaper),
+          replacementItemId: `draft-item-${randomUUID()}`,
+          targetGroupId: grammarFillGroupId,
+        },
+      })
+      assert(`3.${mode}: replacement target already in another row is 409`, duplicate.status === 409, JSON.stringify(duplicate.json))
+      const probe = await req(`/api/draft-papers/${directDraftId}/items`, {
+        method: 'POST', body: { groupId: grammarFillGroupId },
+      })
+      assert(`3.${mode}: separate single-item replacement probe is ready`, probe.status === 201)
       disableCanonicalPublication(fixture, mode)
       const before = snapshotDraftMutationState(fixture)
       const assertRejectedWithoutMutation = async (label, response) => {
@@ -662,6 +752,20 @@ async function verifyCanonicalDraftMutationPreflight() {
         )
       }
 
+      const replacementAcrossInvalidation = await req(`/api/draft-papers/${directDraftId}/items/${probe.json.draftPaper.items[0].id}/replace`, {
+        method: 'POST',
+        body: {
+          expectedFingerprint: draftEditFingerprint(probe.json.draftPaper),
+          replacementItemId: `draft-item-${randomUUID()}`,
+          targetGroupId: clozeGroupId,
+        },
+      })
+      assert(`3.${mode}: unavailable publication cannot enter via replacement`,
+        [400, 404].includes(replacementAcrossInvalidation.status)
+          && replacementAcrossInvalidation.json?.error !== 'Not found',
+        `${replacementAcrossInvalidation.status}: ${JSON.stringify(replacementAcrossInvalidation.json)}`)
+      assert(`3.${mode}: unavailable replacement preserves original state`,
+        JSON.stringify(snapshotDraftMutationState(fixture)) === JSON.stringify(before))
       await assertRejectedWithoutMutation(
         'add',
         await req(`/api/draft-papers/${directDraftId}/items`, {

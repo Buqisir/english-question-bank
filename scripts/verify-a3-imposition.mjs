@@ -34,7 +34,7 @@
 // Phase A/B clicks and server pagination both use the one pinned full Chromium
 // installed by the e2e job. This stays outside verify-ci.mjs with the other
 // browser-heavy pagination routes.
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
@@ -221,6 +221,11 @@ export async function cleanupA3Fixture(children, tempRoot) {
         return true
       } catch (error) {
         if (error.code === 'ESRCH') return false
+        // macOS may reject a negative-PID signal even when the exact
+        // child can be signalled. The live fixture launches both directly.
+        if (error.code === 'EPERM') return signal === 0
+          ? child.exitCode === null && child.signalCode === null
+          : child.kill(signal)
         throw error
       }
     }
@@ -239,6 +244,107 @@ export async function cleanupA3Fixture(children, tempRoot) {
   })
 }
 
+async function verifyDraftNavigation(page, draftId) {
+  const origin = '/?view=paper-browse&paperId=paper-2026-i&focusGroupId=group-2026-i-reading-c'
+  await page.goto(new URL(origin, page.url()).href)
+  await page.locator('.paper-browse-content').waitFor({ timeout: 15_000 })
+  await page.waitForFunction(() => document.documentElement.scrollHeight >= window.innerHeight + 4200, undefined, { timeout: 15_000 })
+  await page.evaluate(() => {
+    const original = window.scrollTo.bind(window)
+    window.__draftReturnScrollTrace = []
+    document.documentElement.style.overflowAnchor = 'auto'
+    window.scrollTo = (...args) => {
+      original(...args)
+      window.__draftReturnScrollTrace.push({ args, scrollY: window.scrollY })
+    }
+    window.scrollTo({ top: 4200, behavior: 'instant' })
+  })
+  const sourceY = await page.evaluate(() => window.scrollY)
+  assert('real published Screen supports scrolling beyond 4000px', sourceY > 4000, String(sourceY))
+  const draftEntry = page.getByRole('button', { name: /草稿卷.*打开草稿卷/ })
+  await draftEntry.click()
+  await page.waitForURL(/view=draft-paper/)
+  const recordedY = await page.evaluate(() => window.history.state?.draftReturnOrigin?.top ?? null)
+  await page.locator('.draft-paper-rail').waitFor()
+  assert('opening the draft from a deep Screen scroll starts at the top', await page.evaluate(() => window.scrollY) === 0)
+  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  assert('return restores the exact Screen query including the focus group', new URL(page.url()).search === new URL(origin, page.url()).search, page.url())
+  try {
+    await page.waitForFunction(top => window.scrollY === top && document.documentElement.style.overflowAnchor === 'auto',
+      sourceY, { timeout: 15_000 })
+  } catch (error) {
+    const observed = await page.evaluate(() => ({
+      top: window.scrollY, maxTop: document.documentElement.scrollHeight - window.innerHeight,
+      scrollCalls: window.__draftReturnScrollTrace,
+    }))
+    throw new Error(`Draft return scroll mismatch: ${JSON.stringify({ sourceY, recordedY, ...observed })}`, { cause: error })
+  }
+  pass('return waits for the Screen, restores its natural scroll, and releases the original anchoring style')
+
+  // A second independent return keeps its own point after the first cleanup.
+  await page.evaluate(() => window.scrollTo({ top: 4500, behavior: 'instant' }))
+  await draftEntry.click()
+  await page.waitForURL(/view=draft-paper/)
+  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.waitForFunction(() => window.scrollY === 4500 && document.documentElement.style.overflowAnchor === 'auto',
+    undefined, { timeout: 15_000 })
+  pass('two consecutive returns restore distinct scroll points and release their temporary styles')
+
+  // Hold a real late layout response while the teacher wheels on the Screen.
+  // Releasing it afterwards must not resurrect the cancelled position.
+  await draftEntry.click()
+  await page.waitForURL(/view=draft-paper/)
+  await page.evaluate(() => {
+    const fetch = window.fetch.bind(window)
+    const gate = { waiting: true, release: [] }
+    window.__draftInventoryGate = gate
+    window.fetch = async (input, init) => {
+      const pathname = new URL(input instanceof Request ? input.url : String(input), location.href).pathname
+      const response = await fetch(input, init)
+      if (gate.waiting && /^\/api\/exports\/papers\/[^/]+\/products$/.test(pathname) && !init?.signal?.aborted) {
+        await new Promise(resolve => gate.release.push(resolve))
+      }
+      return response
+    }
+  })
+  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.locator('.paper-browse-content').waitFor({ timeout: 15_000 })
+  await page.waitForFunction(() => window.__draftInventoryGate.release.length > 0, undefined, { timeout: 15_000 })
+  const framesBeforeWheel = await page.evaluate(() => window.__draftReturnScrollTrace.length)
+  await page.mouse.move(700, 380)
+  await page.mouse.wheel(0, 600)
+  await page.waitForFunction(() => window.scrollY > 0 && window.scrollY < 3500, undefined, { timeout: 15_000 })
+  await page.evaluate(() => {
+    const gate = window.__draftInventoryGate
+    gate.waiting = false
+    for (const finish of gate.release.splice(0)) finish()
+  })
+  await page.waitForFunction(() => Boolean(document.querySelector('.paper-browse-export-error,.paper-browse-pdf-edition')),
+    undefined, { timeout: 15_000 })
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  const interrupted = await page.evaluate(() => ({
+    top: window.scrollY, count: window.__draftReturnScrollTrace.length, style: document.documentElement.style.overflowAnchor,
+  }))
+  assert('user wheel cancels pending restoration and keeps the original anchoring style',
+    interrupted.top < 3500 && interrupted.count === framesBeforeWheel && interrupted.style === 'auto', JSON.stringify(interrupted))
+
+  await draftEntry.click()
+  await page.waitForURL(/view=draft-paper/)
+  await page.goBack()
+  await page.waitForURL(url => url.searchParams.get('view') === 'paper-browse')
+  pass('native browser Back keeps its own history navigation')
+  await page.goto(new URL(`/?view=draft-paper&draftPaperId=${draftId}`, page.url()).href)
+  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  assert('a directly opened draft returns to the homepage without an inherited source', new URL(page.url()).search === '', page.url())
+  await page.goto(new URL(`/?view=draft-paper&draftPaperId=${draftId}`, page.url()).href)
+  await page.evaluate(() => history.replaceState({
+    ...history.state,
+    draftReturnOrigin: { scope: 'different-user', search: '?view=paper-browse&paperId=paper-2026-i', hash: '', top: 4200 },
+  }, ''))
+  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  assert('an origin associated with a different account is discarded', new URL(page.url()).search === '', page.url())
+}
+
 async function runPhaseB(browser) {
   console.log('\n--- Phase B: live UI, real clicks (plan.md 裁点4 教训 — 不许只靠源码断言) ---')
 
@@ -250,11 +356,8 @@ async function runPhaseB(browser) {
   const vitePort = Number(process.env.AMP_ORB_CI_VITE_PORT || 5187)
   const children = []
 
-  // detached:true + killing the whole process group in cleanup (`-pid`, see
-  // below) — not a plain SIGTERM to the child — mirrors
-  // scripts/smoke-golden-path.mjs's documented fix: `npm run dev:vite`
-  // spawns vite as a grandchild whose still-open stdio pipes otherwise keep
-  // this script's event loop alive even after main() has returned.
+  // Give each test service its own process group. Run Vite directly so
+  // macOS can still clean up the exact child if group signalling is denied.
   function startProcess(command, args, options) {
     const child = spawn(command, args, { ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
     children.push({ child, closed: new Promise((resolve) => child.once('close', resolve)) })
@@ -277,6 +380,7 @@ async function runPhaseB(browser) {
     throw new Error(`Timed out waiting for ${url}`)
   }
 
+  const fivePageCase = process.env.BUB327_A3_FIVE_PAGE === '1'
   const { groupIds } = seedConfirmedCanonicalDraftFixture({
     repositoryRoot: rootDir,
     bankDbPath: dbPath,
@@ -300,7 +404,9 @@ async function runPhaseB(browser) {
   })
   await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
 
-  startProcess('npm', ['run', 'dev:vite', '--', '--host', '127.0.0.1', '--port', String(vitePort)], {
+  const viteConfig = process.env.DRAFT_VERIFY_VITE_CONFIG
+  startProcess(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort',
+    ...(viteConfig ? ['--config', viteConfig] : [])], {
     cwd: path.join(rootDir, 'app'),
     name: 'vite',
     env: { ...process.env, QUESTION_BANK_API_PORT: String(apiPort) },
@@ -448,6 +554,31 @@ async function runPhaseB(browser) {
       return data.draftPaper.id
     })
 
+    if (process.env.BUB327_DRAFT_NAVIGATION_ONLY === '1') {
+      await verifyDraftNavigation(page, draftId)
+      return
+    }
+
+    if (fivePageCase) {
+      const paginationUrl = new URL(`/api/draft-papers/${draftId}/pagination?product=student`, page.url()).href
+      if (process.env.BUB327_RENDER_FAULT_ONCE === '1') {
+        const failedPair = await Promise.all([page.request.get(paginationUrl), page.request.get(paginationUrl)])
+        const failures = await Promise.all(failedPair.map(response => response.json()))
+        assert('one failed render reaches both waiting requests as a retryable 503',
+          failedPair.every(response => response.status() === 503)
+            && failures.every(result => result.code === 'RENDER_TIMEOUT' && result.retryable === true),
+          JSON.stringify(failures))
+      }
+      const concurrent = await Promise.all([page.request.get(paginationUrl), page.request.get(paginationUrl)])
+      const snapshots = await Promise.all(concurrent.map(response => response.json()))
+      assert('two simultaneous real student requests reuse one render',
+        concurrent.every(response => response.ok())
+          && snapshots.filter(result => result.reused === false).length === 1
+          && snapshots.filter(result => result.reused === true).length === 1
+          && snapshots[0].paginatedHtml === snapshots[1].paginatedHtml,
+        JSON.stringify(snapshots.map(result => ({ reused: result.reused, pageCount: result.pageCount }))))
+    }
+
     // React fetches the current product after navigation and a debounce;
     // networkidle is not pagination readiness. This historical subset has no
     // saved product plan: the bounded search compares multiple real renders.
@@ -529,6 +660,31 @@ async function runPhaseB(browser) {
       { timeout: Math.max(1, toggleDeadline - Date.now()) })
     await waitForRevisedA3Preview(0, toggleDeadline, requestsBeforeToggle)
 
+    if (fivePageCase) {
+      assert('A3 Screen imposes 5 actual A4 pages as 3 faces and 2 sheets', a3Structure.pageCount === 5
+        && a3Structure.faceCount === 3 && a3Structure.sheetCount === 2, JSON.stringify(a3Structure))
+      const lastFace = page.frameLocator('.draft-a4-sheet iframe').locator('.a3-face').last()
+      assert('only the right half of the final rendered A3 face is blank',
+        await lastFace.locator('.a3-half-blank').count() === 1
+          && await lastFace.locator('.a3-half-blank').evaluate(node => node.previousElementSibling?.classList.contains('a3-half')))
+      assert('A3 directory distinguishes page, face, sheet and the odd blank half',
+        /共5页 · A3共3面（2张）[\s\S]*A3 对折最后一面右半空白/.test(await page.locator('.draft-paper-rail').innerText()))
+      const print = await page.request.get(new URL(`/api/draft-papers/${draftId}/print-html?product=student`, page.url()).href)
+      const printCounts = await page.evaluate(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html')
+        return { pages: doc.querySelectorAll('.preview-page').length, faces: doc.querySelectorAll('.a3-face').length }
+      }, await print.text())
+      assert('student Print HTML remains five A4 pages', print.ok() && printCounts.pages === 5 && printCounts.faces === 0,
+        JSON.stringify(printCounts))
+      const pdf = await page.request.post(new URL(`/api/draft-papers/${draftId}/print-pdf`, page.url()).href, { data: { product: 'student' } })
+      const pdfDirectory = process.env.A3_QA_ARTIFACT_DIR || tempRoot
+      mkdirSync(pdfDirectory, { recursive: true })
+      const pdfPath = path.join(pdfDirectory, 'a3-screen-student-a4.pdf')
+      writeFileSync(pdfPath, await pdf.body())
+      const pdfInfo = execFileSync('pdfinfo', [pdfPath], { encoding: 'utf8' })
+      assert('student PDF still has five physical A4 pages', pdf.ok() && /^Pages:\s+5$/m.test(pdfInfo) && /^Page size:.*\(A4\)/m.test(pdfInfo), pdfInfo)
+    }
+
     // ── Real click: persistent overlay buttons re-anchor correctly in A3 ──
     const firstGroupActions = page.locator('.draft-group-actions').first()
     await firstGroupActions.waitFor({ state: 'attached', timeout: 10_000 })
@@ -592,26 +748,70 @@ async function runPhaseB(browser) {
     assert('real click on 下移 menu action in A3 mode triggers a successful PATCH', reorderResponse.ok(), String(reorderResponse.status()))
     await waitForRevisedA3Preview(reorderPatch, reorderDeadline)
 
+    if (fivePageCase) {
+      const fullDraftPath = new URL(`/api/draft-papers/${draftId}`, page.url()).href
+      const currentRead = await page.request.get(fullDraftPath)
+      const currentDraft = (await currentRead.json()).draftPaper
+      const requestedOrder = currentDraft.items.toSpliced(0, 2, currentDraft.items[1], currentDraft.items[0]).map(item => item.id)
+      const requestsBeforeLostReceipt = await page.evaluate(() => window.__a3Pagination.requests.length)
+      let committed
+      let lostRequests = 0
+      const loseReceipt = async route => {
+        if (route.request().method() !== 'PATCH') return route.continue()
+        lostRequests += 1
+        const response = await route.fetch()
+        committed = { status: response.status(), body: await response.json() }
+        await route.fulfill({ status: 502, json: { error: 'QA: committed response lost' } })
+      }
+      await page.route(fullDraftPath, loseReceipt)
+      try {
+        const reconciliation = page.waitForResponse(response =>
+          response.request().method() === 'GET' && response.url().startsWith(`${fullDraftPath}?versionType=student`))
+        const firstDown = page.locator('.draft-paper-rail-item').first().locator('[data-rail-move="down"]')
+        await firstDown.click()
+        const { draftPaper: reconciled } = await (await reconciliation).json()
+        assert('a real committed ordering PATCH with a lost receipt converges through one authoritative GET',
+          lostRequests === 1 && committed?.status === 200
+            && JSON.stringify(reconciled.items.map(item => item.id)) === JSON.stringify(requestedOrder)
+            && JSON.stringify(committed.body.draftPaper.items.map(item => item.id)) === JSON.stringify(requestedOrder))
+        await page.waitForFunction(() => Boolean(document.querySelector('.draft-save-status.saved')))
+        const updatedGroups = await page.locator('.draft-paper-rail-item').evaluateAll(rows => rows.map(row => row.dataset.flipKey))
+        assert('the real sidebar stays in the committed order after a lost acknowledgement',
+          JSON.stringify(updatedGroups) === JSON.stringify(requestedOrder))
+      } finally {
+        await page.unroute(fullDraftPath, loseReceipt)
+      }
+      await waitForRevisedA3Preview(reorderPatch, Date.now() + 180_000, requestsBeforeLostReceipt)
+    }
+
     // ── Real click: rail item scrolls the desk to the target group's face ──
     const scrollYBefore = await page.evaluate(() => window.scrollY)
     const lastRailItem = page.locator('.draft-paper-rail-item').last()
-    await lastRailItem.click()
+    await lastRailItem.locator('.eqb-row-hit').click({ position: { x: 44, y: 10 } })
     await page.waitForFunction((before) => window.scrollY > before + 40, scrollYBefore, { timeout: 8000 }).catch(() => null)
     const scrollYAfter = await page.evaluate(() => window.scrollY)
     assert('real click on last rail item scrolls the desk down (A3 mode)', scrollYAfter > scrollYBefore, `${scrollYBefore} -> ${scrollYAfter}`)
 
-    // ── Scrollspy: highlight follows real scroll position ──
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'auto' }))
-    await page.waitForTimeout(200)
-    const activeAtTop = await page.evaluate(() => document.querySelector('.draft-paper-rail-item.active')?.getAttribute('data-draft-group-id'))
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' }))
-    await page.waitForTimeout(300)
-    const activeAtBottom = await page.evaluate(() => document.querySelector('.draft-paper-rail-item.active')?.getAttribute('data-draft-group-id'))
-    assert(
-      'scrollspy active rail item changes after a real scroll from top to bottom (A3 mode)',
+    // Give control back to a real scrolling gesture after the rail jump.
+    // Scripted scrollTo alone cannot interrupt the rail's settle behavior.
+    const view = page.viewportSize()
+    await page.mouse.move(view.width * 0.74, view.height * 0.65)
+    await page.mouse.wheel(0, -16000)
+    await page.waitForFunction(() => window.scrollY <= 2)
+    const firstRailGroup = await page.locator('.draft-paper-rail-item').first().getAttribute('data-draft-group-id')
+    await page.waitForFunction(groupId =>
+      document.querySelector('.draft-paper-rail-item.active')?.getAttribute('data-draft-group-id') === groupId, firstRailGroup)
+    const activeAtTop = firstRailGroup
+    await page.mouse.wheel(0, 16000)
+    await page.waitForFunction(() => document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2)
+    await page.waitForFunction(groupId => {
+      const active = document.querySelector('.draft-paper-rail-item.active')?.getAttribute('data-draft-group-id')
+      return active && active !== groupId
+    }, activeAtTop)
+    const activeAtBottom = await page.locator('.draft-paper-rail-item.active').getAttribute('data-draft-group-id')
+    assert('scrollspy active rail item changes after a real scroll from top to bottom (A3 mode)',
       Boolean(activeAtTop) && Boolean(activeAtBottom) && activeAtTop !== activeAtBottom,
-      `${activeAtTop} -> ${activeAtBottom}`,
-    )
+      `${activeAtTop} -> ${activeAtBottom}`)
 
     // ── Seam suggestion badge (if the fixture produced one): real click ──
     const seamBadgeCount = await page.locator('.draft-seam-suggestion').count()
@@ -710,6 +910,8 @@ async function runPhaseB(browser) {
     assert('the workbench never requests the retired reorder, pdf-editions, economy-check or edition endpoints',
       retiredDraftRequests.length === 0, retiredDraftRequests.join(', '))
 
+    if (process.env.BUB327_DRAFT_NAVIGATION === '1') await verifyDraftNavigation(page, draftId)
+
     if (pageErrors.length > 0) {
       failed += 1
       console.error(`FAIL no browser page errors expected\n  ${pageErrors.join('\n  ')}`)
@@ -752,7 +954,7 @@ function pass(name) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ headless: true, channel: 'chromium' })
+  const browser = await chromium.launch({ headless: true, channel: process.env.DRAFT_VERIFY_CHROME_CHANNEL || 'chromium' })
   try {
     await runPhaseA(browser)
     await runPhaseB(browser)

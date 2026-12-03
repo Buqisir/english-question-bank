@@ -84,7 +84,8 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
           ) : (
             <div className="similar-rcard-list">
               {request.data.results.map((result) => {
-                const isThin = !questionGroupById.has(result.groupId)
+                const group = questionGroupById.get(result.groupId)
+                const isThin = !group
                 const alreadyInDraft = existingGroupIds.has(result.groupId)
                 const disabled = isThin || alreadyInDraft
                 const title = alreadyInDraft
@@ -95,7 +96,7 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
                 return (
                   <div key={result.groupId} className="similar-rcard" data-group-id={result.groupId}>
                     <div className="similar-rcard-body">
-                      <div className="similar-rcard-title">{result.title}</div>
+                      <div className="similar-rcard-title">{groupDisplayName({ ...group, groupType: group?.groupType ?? request.data.seedProfile.groupType, slotId: result.title })}</div>
                       <div className="similar-rcard-source">{result.sourceLabel}</div>
                     </div>
                     <div className="similar-rcard-actions">
@@ -151,8 +152,9 @@ export type DraftPaperRailProps = {
   activeGroupId: string | null
   onItemClick: (groupId: string) => void
   onDragStart: (itemId: string) => void
+  onDragEnd: () => void
   onDrop: (targetId: string) => void
-  onMoveItem: (itemId: string, direction: -1 | 1) => void
+  onMoveItem: (itemId: string, direction: -1 | 1) => boolean
   /** 每一项的「移除」：trigger 是被点的那个键，删之前用它定删完焦点落到哪（shared-ui/focusAfterRemoval.ts）。 */
   onDeleteItem: (item: DraftPaperItem, trigger: HTMLButtonElement) => void
   /* workbench-header-unify Locked Decision 5: the "共 N 页 · 双面 M 张"
@@ -161,11 +163,12 @@ export type DraftPaperRailProps = {
      DraftPaperWorkbench.tsx still owns the pageCount/printForm math, this
      component only renders the finished string. */
   metaText?: string
+  blankHalf?: boolean
   /* similar-workbench-swap (E7, plan.md "抽屉（rail 原地切换）"): non-null
      swaps the ENTIRE rail body (this nav's content) for the swap drawer —
      "目录 ⇄ 抽屉两态原地切换", never both at once. `<nav>` itself (width/
      sticky positioning) is unchanged either way. */
-  swapDrawer?: DraftPaperSwapDrawerProps | null
+  swapDrawer?: (Omit<DraftPaperSwapDrawerProps, 'seedTitle'> & { seedItemId: string }) | null
   /** 目录列表（<ul>）的 ref，给草稿卷工作台的 useFlipRows：老师动了顺序时行走过去，不在一帧里换位。 */
   listRef?: Ref<HTMLElement>
 }
@@ -180,7 +183,7 @@ type ActivePlate = {
 }
 
 export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
-  const { items, activeGroupId, onItemClick, onDragStart, onDrop, onMoveItem, onDeleteItem, metaText, swapDrawer, listRef } = props
+  const { items, activeGroupId, onItemClick, onDragStart, onDragEnd, onDrop, onMoveItem, onDeleteItem, metaText, blankHalf, swapDrawer, listRef } = props
 
   const panelRef = useRef<HTMLDivElement>(null)
   const swapPanelRef = useRef<HTMLElement>(null)
@@ -249,25 +252,34 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
     }
   }, [swapping])
 
-  if (swapDrawer) {
-    return (
-      <Surface as="nav" ref={swapPanelRef} className="draft-paper-rail draft-paper-rail--swap" aria-label="相似篇章候选">
-        <DraftPaperSwapDrawer {...swapDrawer} />
-      </Surface>
-    )
-  }
-
-  // 卷面字母：按草稿顺序数阅读题组（缺失题组不上卷面，不占字母）。
+  // 卷面字母按草稿顺序排，缺失题组不占字母。
   const readingLetterByItemId = new Map(
     items
       .filter((item) => !item.groupMissing && item.questionGroup?.groupType === 'reading')
       .map((item, index) => [item.id, String.fromCharCode(65 + index)]),
   )
+  function rowLabel(item: DraftPaperItem) {
+    if (item.groupMissing) return '题组已从题库中移除'
+    const group = item.questionGroup
+    if (!group) return item.groupId
+    const paperLetter = readingLetterByItemId.get(item.id)
+    return paperLetter && readingLetter(group)
+      ? `阅读 ${paperLetter}`
+      : groupDisplayName(group)
+  }
+
+  if (swapDrawer) {
+    const seed = items.find(item => item.id === swapDrawer.seedItemId)
+    return (
+      <Surface as="nav" ref={swapPanelRef} className="draft-paper-rail draft-paper-rail--swap" aria-label="相似篇章候选">
+        <DraftPaperSwapDrawer {...swapDrawer} seedTitle={seed ? rowLabel(seed) : '题组'} />
+      </Surface>
+    )
+  }
 
   // 卷面上看不到的项：缺题项（题库里没了）。草稿卷的学生卷印全部题组（含听力，draft-paper-v2 spec 第 2 节），
   // 不再有只在某个版本里不印的项。缺题项没有卷面上的「更多题组操作」，左栏是唯一能挪、能删它们的地方。
   const isOffPaper = (item: DraftPaperItem): boolean => item.groupMissing
-  const hasOffPaper = items.some(isOffPaper)
 
   // 目录项换成共用行 Row（2026-11-15；记录 design/components-2026-11-13/migrate-rail/README.md）。
   // - 能跳的项（题组在卷上）：整行目标是 <button>（就地把卷面滚到这一组，不离开这一页），名字是行上看得见的字。
@@ -279,11 +291,9 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
   // - 拖动排序照旧挂在 <li> 上（draggable），类名 draft-paper-rail-item / active / is-missing / is-off-paper 留作脚本挂钩。
   // 列表是 <ul>，不用 RowList：左栏是板里的目录，行间是 4px 空隙、没有分隔线（和整卷页左栏一样），RowList 的分隔线不要。
   return (
-    <Surface as="nav" className={`draft-paper-rail${hasOffPaper ? ' has-off-paper' : ''}`} aria-label="卷面目录">
+    <Surface as="nav" className="draft-paper-rail" aria-label="卷面目录">
       {metaText && <p className="draft-paper-rail-meta">{metaText}</p>}
-      {/* 窄屏（≤900）左栏整个藏起来，卷上的题组由卷面上的「⋯」管；卷面上看不到的项只有这里能删，
-          所以窄屏只留这几项，上面这一行说为什么（DraftPaperWorkbench.css .has-off-paper）。宽屏不显示这一行。 */}
-      {hasOffPaper && <p className="draft-paper-rail-off-head">卷面上看不到这几组</p>}
+      {blankHalf && <p className="draft-paper-rail-meta">A3 对折最后一面右半空白</p>}
       {/* 当前项的白底板和列表共用这一层量位置：板是这一层里的第一个，列表（<ul>，从左上角 0,0 起排）画在它上面。 */}
       <div className="draft-paper-rail-panel" ref={panelRef}>
         {activePlate && (
@@ -309,23 +319,14 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
           ref={listRef}
           itemSelector=".draft-paper-rail-item > .eqb-row-hit, .draft-paper-rail-item.is-off-paper"
         >
-          {items.map((item) => {
+          {items.map((item, index) => {
             const isMissing = item.groupMissing
             const offPaper = isOffPaper(item)
-            const sourceTitle = item.questionGroup?.passageTitle || item.questionGroup?.title || item.groupId
-            // 统一叫法（domain/groupDisplayName.ts，Owner 2026-12-02）：认得出 reading.a、Reading A 等写法。
             const sourceLetter = item.questionGroup?.groupType === 'reading'
               ? readingLetter(item.questionGroup) ?? undefined
               : undefined
-            // Owner 2026-11-14（走查 find-compose-export 第四节第 1 条）：卷面篇目字母
-            // 跟老师排的顺序重排（server draftPaperStore.mjs draftReadingPassageLetters
-            // 用同一条规则），左栏主名跟卷面一致，原卷字母放进同一行的小字当来源。
             const paperLetter = readingLetterByItemId.get(item.id)
-            const label = isMissing
-              ? '题组已从题库中移除'
-              : sourceLetter
-                ? `阅读 ${paperLetter ?? sourceLetter}`
-                : item.questionGroup ? groupDisplayName(item.questionGroup) : sourceTitle
+            const label = rowLabel(item)
             const sourceNote = !isMissing && sourceLetter && paperLetter ? `原卷 ${sourceLetter} 篇` : ''
             // Keep custom titles and ordering; secondary type/count information lives in the tooltip.
             const groupTypeText = groupTypeLabel[item.questionGroup?.groupType || 'other']
@@ -334,6 +335,12 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
               ? undefined
               : `${label}${sourceNote ? `（${sourceNote}）` : ''} · ${groupTypeText} · ${questionCount} 题`
             const isActive = activeGroupId === item.groupId
+
+            function moveFromRail(trigger: HTMLButtonElement, direction: -1 | 1) {
+              const reachesBoundary = index + direction === (direction < 0 ? 0 : items.length - 1)
+              if (!onMoveItem(item.id, direction) || !reachesBoundary || document.activeElement !== trigger) return
+              trigger.parentElement?.querySelector<HTMLButtonElement>('.draft-paper-rail-remove')?.focus({ preventScroll: true })
+            }
 
             return (
               <Row
@@ -346,37 +353,48 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
                 aria-current={isActive ? 'location' : undefined}
                 draggable
                 onDragOver={(event) => event.preventDefault()}
-                onDragStart={() => onDragStart(item.id)}
-                onDrop={() => onDrop(item.id)}
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = 'move'
+                  onDragStart(item.id)
+                }}
+                onDragEnd={onDragEnd}
+                onDrop={(event) => {
+                  event.preventDefault()
+                  onDrop(item.id)
+                }}
                 title={rowTitle}
                 action={offPaper
                   ? undefined
                   : { kind: 'button', label: sourceNote ? `${label} ${sourceNote}` : label, onClick: () => onItemClick(item.groupId) }}
               >
+                <span aria-hidden="true" className="draft-paper-rail-grip">
+                  <Grip size={14} />
+                </span>
                 <span className="draft-paper-rail-label">
                   {label}
                   {sourceNote && <span className="draft-paper-rail-source">{sourceNote}</span>}
                 </span>
-                {/* ui-northstar: 拖拽把手放在行尾、键的前面——它 hover 前不可见但仍占位，
-                    留在行首会把小手和标题顶开一格。 */}
-                <Grip aria-hidden="true" className="draft-paper-rail-grip" size={12} />
-                {/* draft-desk-a scope note: the plan retires per-item action buttons from
-                    the rail in favor of the paper-hover sticker (裁点1) — but an item the
-                    current paper doesn't draw (groupMissing: buildDraftPaperBlocks skips it) has no
-                    sticker, so it keeps up / down here. 「移除」is on every item (2026-12-02):
-                    the sticker only exists on the rendered paper, and the rail should never be
-                    a list the teacher can see but not edit. */}
                 <span className="draft-paper-rail-acts">
-                  {offPaper && (
-                    <>
-                      <button aria-label="上移" onClick={() => onMoveItem(item.id, -1)} title="上移" type="button">
-                        <ArrowUp size={12} />
-                      </button>
-                      <button aria-label="下移" onClick={() => onMoveItem(item.id, 1)} title="下移" type="button">
-                        <ArrowDown size={12} />
-                      </button>
-                    </>
-                  )}
+                  <Button
+                    tone="subtle"
+                    size="sm"
+                    data-rail-move="up"
+                    label={`上移：${label}`}
+                    title="上移"
+                    disabled={index === 0}
+                    icon={<ArrowUp size={16} aria-hidden="true" />}
+                    onClick={(event) => moveFromRail(event.currentTarget, -1)}
+                  />
+                  <Button
+                    tone="subtle"
+                    size="sm"
+                    data-rail-move="down"
+                    label={`下移：${label}`}
+                    title="下移"
+                    disabled={index === items.length - 1}
+                    icon={<ArrowDown size={16} aria-hidden="true" />}
+                    onClick={(event) => moveFromRail(event.currentTarget, 1)}
+                  />
                   {/* 删后焦点：把这个键交给 onDeleteItem，删之前定好删完落到哪（DraftPaperWorkbench.tsx removeFromRail）。
                       只有图标，读屏名字带上这一项的名字（「移除：A篇」），几项的键才分得出删哪一项。 */}
                   <Button

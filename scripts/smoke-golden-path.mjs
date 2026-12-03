@@ -356,21 +356,39 @@ async function runOwnerFlow(browser) {
     await page.keyboard.press('Escape')
     pass('Owner detail view shows the owner-only 编辑/删除 menu')
 
-    // C3: add to draft from the detail view. NOTE: selectedDetail (the detail
-    // view's own state) is not re-synced with questionGroups after the add, so the
-    // button label does not flip to "已在草稿卷中" in this view (pre-existing
-    // App.tsx behavior, out of scope for this cut) — assert on the mutation
-    // response instead of the label.
-    const ownerAddSaved = page.waitForResponse(
-      (response) => response.url().includes('/api/draft-papers/current/items') && response.request().method() === 'POST',
-      { timeout: 10_000 },
-    )
-    await page.getByRole('button', { name: '加入草稿卷' }).click()
-    const ownerAddResponse = await ownerAddSaved
-    if (!ownerAddResponse.ok()) {
-      fail('Owner add-to-draft request should succeed', await ownerAddResponse.text().catch(() => `HTTP ${ownerAddResponse.status()}`))
+    // Hold the full-corpus GET during add. The visible count must come
+    // from the successful write even if the background request cannot return.
+    const holdCorpus = async route => pendingCorpus.push(route)
+    const pendingCorpus = []
+    await page.route('**/api/question-groups', holdCorpus)
+    try {
+      // The detail endpoint can resolve first on a direct visit. Holding the
+      // initial corpus makes a legacy count derived from its list stay unknown.
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.locator('.detail-view').waitFor({ timeout: 10_000 })
+      const ownerAddSaved = page.waitForResponse(
+        (response) => response.url().includes('/api/draft-papers/current/items') && response.request().method() === 'POST',
+        { timeout: 10_000 },
+      )
+      await page.getByRole('button', { name: '加入草稿卷' }).click()
+      const ownerAddResponse = await ownerAddSaved
+      if (!ownerAddResponse.ok()) {
+        fail('Owner add-to-draft request should succeed', await ownerAddResponse.text().catch(() => `HTTP ${ownerAddResponse.status()}`))
+      }
+      const { draftPaper } = await ownerAddResponse.json()
+      const confirmedCount = draftPaper.items.length
+      await page.locator('.basket-chip').getByText(`草稿卷（${confirmedCount} 组）`, { exact: true }).waitFor({ timeout: 10_000 })
+      pass('Owner adds a group and the draft chip displays its authoritative count while the full corpus is held')
+      await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).click()
+      await page.locator('.basket-chip').getByText('草稿卷（0 组）', { exact: true }).waitFor({ timeout: 10_000 })
+      await page.getByRole('button', { name: '加入草稿卷' }).click({ clickCount: 2 })
+      await page.locator('.basket-chip').getByText('草稿卷（1 组）', { exact: true }).waitFor({ timeout: 10_000 })
+      pass('Undo and repeated add update the chip from the server while the corpus remains blocked')
+
+    } finally {
+      await page.unroute('**/api/question-groups', holdCorpus)
+      await Promise.allSettled(pendingCorpus.map(route => route.continue()))
     }
-    pass('Owner adds the group to the draft paper from the detail view')
 
     // C3: open workbench via basket-chip.
     await page.locator('.basket-chip').click()
@@ -538,7 +556,9 @@ async function main() {
   await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
   pass('API started with temp DB and enforced-mode users')
 
-  startProcess('npm', ['run', 'dev:vite', '--', '--host', '127.0.0.1', '--port', String(vitePort)], {
+  const viteConfig = process.env.DRAFT_VERIFY_VITE_CONFIG
+  startProcess('npm', ['run', 'dev:vite', '--', '--host', '127.0.0.1', '--port', String(vitePort),
+    ...(viteConfig ? ['--config', viteConfig] : [])], {
     cwd: path.join(rootDir, 'app'),
     name: 'vite',
     env: {
@@ -549,7 +569,7 @@ async function main() {
   await waitForHttp(`http://127.0.0.1:${vitePort}/`)
   pass('Vite app started')
 
-  const browser = await chromium.launch({ headless: true, channel: 'chromium' })
+  const browser = await chromium.launch({ headless: true, channel: process.env.DRAFT_VERIFY_CHROME_CHANNEL || 'chromium' })
   try {
     const { draftPaperId } = await runOwnerFlow(browser)
     await runMemberFlow(browser, draftPaperId)

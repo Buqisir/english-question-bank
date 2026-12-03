@@ -2,6 +2,8 @@
 
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
 import {
   copyFileSync,
   cpSync,
@@ -353,7 +355,7 @@ async function assertMaterializedDraftRoutes() {
 
         newDraft.run('grammar-mapping', 'Grammar mapping', 0)
         const grammarPath = '/api/draft-papers/grammar-mapping'
-        await requestDraft('POST', `${grammarPath}/items`, 201, { groupId: groupIds[0] })
+        const { draftPaper: grammarDraft } = await requestDraft('POST', `${grammarPath}/items`, 201, { groupId: groupIds[0] })
         before.exec("UPDATE draft_papers SET current_marker = 0 WHERE id = 'grammar-mapping'; UPDATE draft_papers SET current_marker = 1 WHERE id = 'history'")
         previous = snapshot()
         const rulingError = /Grammar Fill blank ruling requires a bound bottom-rule authority/
@@ -365,6 +367,13 @@ async function assertMaterializedDraftRoutes() {
           groupId: historicalGrammarId, orderIndex: 1, pageBreakBefore: true,
         })).error, rulingError)
         assert.deepEqual(snapshot(), previous, 'rejected historical grammar restore rolls back')
+        assert.match((await requestDraft('POST', `${grammarPath}/items/${grammarDraft.items[0].id}/replace`, 400, {
+          targetGroupId: historicalGrammarId,
+          replacementItemId: `draft-item-${randomUUID()}`,
+          expectedFingerprint: draftEditFingerprint(grammarDraft),
+        })).error, rulingError)
+        assert.deepEqual(snapshot(), previous, 'atomic replacement preserves the old item and marker when the bound historical authority rejects it')
+
       } finally {
         before.close()
         sourceRuntimeDb.close()

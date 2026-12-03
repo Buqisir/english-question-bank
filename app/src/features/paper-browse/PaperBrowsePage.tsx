@@ -409,6 +409,8 @@ export type PaperBrowsePageProps = {
   embeddedReview?: boolean
   renderEmbeddedToolbar?: (lectureToggle?: ReactNode) => ReactNode
   onEmbeddedScreenReady?: (ready: boolean) => void
+  suppressInitialFocusScroll?: boolean
+  onReturnContentReady?: (state: 'pending' | 'ready' | 'unavailable') => void
   focusGroupId?: string | null
   focusParagraphId?: string | null
   /** flow-panel 刀 3: 入口带态——预选的题（asset 加载完成后走
@@ -912,6 +914,8 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     embeddedReview,
     renderEmbeddedToolbar,
     onEmbeddedScreenReady,
+    suppressInitialFocusScroll,
+    onReturnContentReady,
     focusGroupId,
     focusParagraphId,
     questionId,
@@ -1797,13 +1801,21 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     }
   }, [lectureOpen, lectureAnalysisFetched, asset, assetBase, canonicalConsumption])
 
+  // A product error can insert a notice above the Screen. Report when
+  // that already-started layout change is settled, without delaying Screen.
+  const hasPendingProductLayout = !embeddedReview && !reviewRevision && Boolean(canonicalConsumption?.publicationDigest)
+    && !pdfProductsError && pdfEditions.length === 0
+  useEffect(() => {
+    onReturnContentReady?.(loading || hasPendingProductLayout ? 'pending' : error || !asset ? 'unavailable' : 'ready')
+  }, [asset, error, hasPendingProductLayout, loading, onReturnContentReady])
+
   // Scroll to the requested group once the page has finished loading.
   // 刀 3: focus target falls back to the group derived from `questionId`
   // when `focusGroupId` isn't given (e.g. an old-form href that only carried
   // groupId gets the group either way; this covers the case where only
   // questionId is present).
   useEffect(() => {
-    if (focusAppliedRef.current) return
+    if (focusAppliedRef.current || suppressInitialFocusScroll) return
     if (loading || !asset) return
     const targetGroupId = focusGroupId || (questionId ? asset.content.questions[questionId]?.groupId ?? null : null)
     if (!targetGroupId) return
@@ -1822,7 +1834,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     if (pickingGroups) setRailClickedAnchor(targetGroupId)
     const destination = paragraph || target
     destination.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' })
-  }, [focusGroupId, focusParagraphId, questionId, loading, asset, pickingGroups])
+  }, [focusGroupId, focusParagraphId, questionId, loading, asset, pickingGroups, suppressInitialFocusScroll])
 
   // 刀 3: 入口带态的 questionId 预选——asset 加载完成后走
   // selectLectureQuestion 同款路径（镜像点题联动）。仅在讲评态下预选（挑题

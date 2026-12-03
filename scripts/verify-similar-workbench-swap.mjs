@@ -9,10 +9,8 @@
  *
  *   1. ⇄ gate: exactly the four v2-supported groupTypes render the ⇄
  *      button; writing (and every other groupType) is gated out entirely.
- *   2. 替换 goes through the existing service-layer calls
- *      (deleteDraftPaperItem + addGroupToDraftPaper), never a bypass
- *      `fetch(` written inline in the component (verify anchor: "非旁路
- *      fetch").
+ *   2. 替换 and undo use the same atomic service call with a full
+ *      draft precondition and a fresh replacement item ID.
  *   3. Undo-snapshot mutual exclusion: every "other mutation" handler
  *      (moveItem/handleDrop/togglePageBreak/deleteItem/undoDelete) clears
  *      clearReplaceUndo(), and both swap actions (replace/add) clear it
@@ -76,18 +74,12 @@ console.log('== 2. 替换/加入 go through the service layer, never a bypass fe
   // itself defines zero raw `fetch(` calls, before or after this cut.
   assert('DraftPaperWorkbench.tsx defines no raw fetch( calls of its own', !/(?<!\.)\bfetch\(/.test(workbench))
 
-  const replaceFn = workbench.match(/async function applySwapReplace[\s\S]*?\n  \}/)?.[0] || ''
-  assert('applySwapReplace found', replaceFn.length > 0)
-  assert('applySwapReplace calls deleteDraftPaperItem (service layer)', /await deleteDraftPaperItem\(/.test(replaceFn))
-  assert('applySwapReplace calls addGroupToDraftPaper (service layer)', /await addGroupToDraftPaper\(/.test(replaceFn))
-  assert(
-    'applySwapReplace passes the seed item\'s own pageBreakBefore through (分页是位置意图，随槽位不随内容)',
-    /pageBreakBefore = swapSeedItem\.pageBreakBefore/.test(replaceFn) && /pageBreakBefore,?\s*\}\)/.test(replaceFn),
-  )
-
-  const undoReplaceFn = workbench.match(/async function undoSwapReplace[\s\S]*?\n  \}/)?.[0] || ''
-  assert('undoSwapReplace found', undoReplaceFn.length > 0)
-  assert('undoSwapReplace deletes the added item then restores the removed one', /await deleteDraftPaperItem\([\s\S]*await restoreDraftPaperItem\(/.test(undoReplaceFn))
+  const replaceFn = workbench.match(/async function replaceItem[\s\S]*?\n  \}/)?.[0] || ''
+  assert('replace goes through one atomic service call', (replaceFn.match(/await replaceDraftPaperItem\(/g) || []).length === 1)
+  assert('replace has no separate add/delete/restore calls', !/await (addGroupToDraftPaper|deleteDraftPaperItem|restoreDraftPaperItem)\(/.test(replaceFn))
+  assert('replace compares the full expected after-state before offering undo', /observed === expected[\s\S]*setReplaceUndoSnapshot/.test(replaceFn))
+  assert('undo uses the same atomic operation and retains its exact precondition', /replaceItem\(snapshot.addedItemId, snapshot.originalGroupId, snapshot.fingerprint\)/.test(workbench))
+  assert('replace service uses the per-item replace route', /export async function replaceDraftPaperItem[\s\S]*?\/items\/\$\{encodeURIComponent\(itemId\)\}\/replace/.test(draftPapersService))
 
   assert(
     'services/draftPapers.ts exposes addGroupToDraftPaper hitting the existing per-draft items route (no server change)',
@@ -107,15 +99,17 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
     const body = fnBody(name)
     return body.includes(`withLayoutSave(() => ${name}Now(`) ? `${body}\n${fnBody(`${name}Now`)}` : body
   }
-  for (const name of ['moveItem', 'handleDrop', 'togglePageBreak', 'deleteItem', 'undoDelete']) {
+  for (const name of ['moveItem', 'handleDrop']) {
+    assert(`${name} sends its intent to the serial order queue`, /queueOrder\(/.test(fnBody(name)))
+  }
+  assert('the order queue clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('queueOrder')))
+  assert('the edit entry clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('beginDraftEdit')))
+  for (const name of ['togglePageBreak', 'deleteItem', 'undoDelete', 'applySwapAdd']) {
     const body = bodyWithLayoutSaveDelegate(name)
     assert(`${name} found`, body.length > 0)
-    assert(`${name} clears the replace-undo snapshot`, /clearReplaceUndo\(\)/.test(body), name)
+    assert(`${name} clears the replacement undo snapshot via the edit entry`, /beginDraftEdit\(\)/.test(body))
   }
-  const applyReplaceBody = workbench.match(/async function applySwapReplace[\s\S]*?\n  \}/)?.[0] || ''
-  const applyAddBody = workbench.match(/async function applySwapAdd[\s\S]*?\n  \}/)?.[0] || ''
-  assert('applySwapReplace clears the replace-undo snapshot before mutating', /clearReplaceUndo\(\)/.test(applyReplaceBody))
-  assert('applySwapAdd clears the replace-undo snapshot before mutating', /clearReplaceUndo\(\)/.test(applyAddBody))
+  assert('replacement clears any previous replacement undo snapshot before mutating', /beginDraftEdit\(\)/.test(fnBody('replaceItem')))
   assert('the retired reorder-suggestion undo snapshot is gone (排序建议 removed, DP2-SPEC-2)', !/clearReorderUndo|reorderUndo/.test(workbench))
 }
 

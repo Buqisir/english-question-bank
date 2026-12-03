@@ -662,9 +662,8 @@
   font-size: var(--eqb-font-size-xs);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
-  margin: 0 0 var(--eqb-space-3);
+  margin: 0 0 var(--eqb-space-2);
   padding: 0 var(--eqb-space-2);
-  white-space: nowrap;
 }
 
 /* 目录项是共用行 Row（shared-ui/row.css，size="sm" 最小高 44，padding="none"）：次要灰字（本页 --ink-soft 指到 --desk-muted，
@@ -679,10 +678,11 @@
   align-items: center;
   border-radius: var(--eqb-radius-control);
   color: var(--eqb-color-text-muted);
-  display: flex;
+  display: grid;
   font-size: var(--eqb-font-size-control);
-  gap: var(--eqb-space-2);
-  padding: 0 var(--eqb-space-2);
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--eqb-space-1);
+  padding: var(--eqb-space-1) var(--eqb-space-2);
   user-select: none;
   transition: color var(--motion-state);
 }
@@ -732,57 +732,22 @@
   font-style: italic;
 }
 
-/* 拖拽把手：悬停或焦点在行里时出现。不接鼠标（pointer-events: none），点在把手上就是点下面的整行目标；
-   拖动照旧从整行起（<li draggable>）。原来把手出现时接鼠标、手形是 grab，点它不跳。
-   2026-12-02 每一项行尾都有了「移除」，把手不再绝对定位贴右边（会压在键上），改成排在字和键中间、照样占位。 */
 .draft-paper-rail-grip {
-  color: var(--eqb-color-text-faint);
-  flex-shrink: 0;
-  opacity: 0;
-  pointer-events: none;
+  align-items: center;
+  color: var(--eqb-color-text-muted);
+  cursor: grab;
+  display: grid;
+  justify-items: center;
+  min-height: 24px;
+  min-width: 24px;
+  position: relative;
 }
 
-.draft-paper-rail-item:has(> .eqb-row-hit[data-fluid-hover-active]) .draft-paper-rail-grip,
-.draft-paper-rail-item:focus-within .draft-paper-rail-grip {
-  opacity: 1;
-}
-
-/* 原来名字右边让出 16 给绝对定位的把手，把手改成排在行里以后不用再让。 */
 .draft-paper-rail-label {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* 卷面上看不到的项（缺题）：行尾有上移 / 下移 / 移除三个键，和名字挤一行名字只剩一两个字，
-   所以折成两行：名字占满第一行，第二行左边是说明、右边是键。行比 44 高一些，上下垫 4。
-   本条覆盖 .draft-paper-rail-item 的 padding（只加上下）。 */
-.draft-paper-rail-item.is-off-paper {
-  column-gap: var(--eqb-space-2);
-  flex-wrap: wrap;
-  padding-block: var(--eqb-space-1);
-  row-gap: 0;
-}
-
-.draft-paper-rail-item.is-off-paper .draft-paper-rail-label {
-  flex-basis: 100%;
-}
-
-/* 把手不占这一行：第二行放说明和三个键已经满了，拖动照旧从整行起（<li draggable>）。 */
-.draft-paper-rail-item.is-off-paper .draft-paper-rail-grip {
-  display: none;
-}
-
-/* 缺题项没有说明，键靠右。 */
-.draft-paper-rail-item.is-off-paper .draft-paper-rail-acts {
-  margin-left: auto;
-}
-
-/* 「卷面上看不到这几组」：只在窄屏（左栏只留这几项时）出现，宽屏每项下面已有说明，不重复（见 @media 900）。 */
-.draft-paper-rail-off-head {
-  display: none;
 }
 
 /* Owner 2026-11-14（走查 find-compose-export 第四节第 1 条）：原卷字母当来源，
@@ -795,29 +760,25 @@
   margin-left: var(--eqb-space-2);
 }
 
-/* 行尾的键：卷面上看不到的项有上移 / 下移（手写小键，见 DESIGN.md §5 Cards / Rows 草稿卷左栏那条），
-   每一项都有「移除」（shared-ui Button，subtle、sm、只有图标，28 × 28）。
-   能跳的项上这几个键叠在整行目标上面，row.css 给它们加了定位，点得到、Tab 分别停。 */
 .draft-paper-rail-acts {
   align-items: center;
   display: flex;
-  flex-shrink: 0;
-  gap: 2px;
-  /* 「移除」28 × 28 的右边贴齐行的内衬：抵掉键自己的透明边距，图标和上面页数那行字的右沿差不多齐。 */
-  margin-right: calc(-1 * var(--eqb-space-1));
+  gap: var(--eqb-space-1);
+  grid-column: 1 / -1;
+  justify-content: flex-end;
 }
 
-.draft-paper-rail-acts button:not(.eqb-button) {
-  background: transparent;
-  border: none;
-  border-radius: var(--eqb-radius-badge);
-  color: var(--eqb-color-text-muted);
-  padding: 1px 4px;
+.draft-paper-rail-acts .eqb-button {
+  min-height: 24px;
+  min-width: 24px;
 }
 
-.draft-paper-rail-acts button:not(.eqb-button):hover {
-  background: var(--eqb-color-state-hover);
-  color: var(--eqb-color-text);
+@media (max-width: 900px) and (pointer: coarse) {
+  .draft-paper-rail-item .draft-paper-rail-grip,
+  .draft-paper-rail-acts .eqb-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 /* 「移除」平时是次要灰（每一行都有，不能一列红），指上去或键盘停上去时字换危险小字色（DESIGN.md §5 危险键：
@@ -909,14 +870,11 @@
   }
 }
 
-/* draft-desk-a: rail 退化 + 纸单列断点，对齐 prototype.html 拍板的 900px
-   （与上面工具栏折叠的 980px 是两回事，未强行合并——那条断点是既有的、
-   与本刀无关的工具栏堆叠行为）。 */
 @media (max-width: 900px) {
   .draft-preview-desk,
   .draft-preview-desk:has(> .draft-paper-rail--swap),
   .draft-skeleton-desk {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 12px 48px 18px 10px;
   }
 
@@ -924,44 +882,15 @@
     right: -38px;
   }
 
-  .draft-paper-rail,
   .draft-skeleton-rail {
     display: none;
   }
 
-  .draft-paper-rail--swap {
-    display: flex;
+  .draft-paper-rail {
     position: static;
     width: 100%;
     max-width: none;
     max-height: none;
-  }
-
-  /* 2026-12-02：窄屏左栏藏着，卷上的题组靠卷面上的「⋯」移除；卷面上看不到的项（缺题）
-     就哪里都删不掉。有这种项时左栏照换篇抽屉的放法放在纸上面、跨满一行，只留这几项和一行说明。
-     本条覆盖上面 .draft-paper-rail { display: none }（0,1,0），因为只有这种项要留下来。 */
-  .draft-paper-rail.has-off-paper {
-    display: flex;
-    max-height: none;
-    max-width: none;
-    position: static;
-    width: 100%;
-  }
-
-  /* 只留卷面上看不到的项：页数那一行、卷上有的项、当前项的白底板都不要（卷面上看得到它们）。 */
-  .draft-paper-rail.has-off-paper .draft-paper-rail-meta,
-  .draft-paper-rail.has-off-paper .draft-paper-rail-current,
-  .draft-paper-rail.has-off-paper .draft-paper-rail-item:not(.is-off-paper) {
-    display: none;
-  }
-
-  /* 本条覆盖上面宽屏的 .draft-paper-rail-off-head { display: none }，窄屏要这一行说为什么只剩这几项。 */
-  .draft-paper-rail.has-off-paper .draft-paper-rail-off-head {
-    color: var(--eqb-color-text-muted);
-    display: block;
-    font-size: var(--eqb-font-size-xs);
-    margin: 0 0 var(--eqb-space-2);
-    padding: 0 var(--eqb-space-2);
   }
 }
 

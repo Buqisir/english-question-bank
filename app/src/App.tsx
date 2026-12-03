@@ -2,9 +2,10 @@ import {
   QuestionGroup,
   BoardList,
 } from './icons'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import {
+  type DraftPaper,
   type QuestionGroupCard,
   type QuestionGroupDetail,
   type ReadingParseQuestionGroupResult,
@@ -37,7 +38,7 @@ import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
-import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper } from './services/draftPapers'
+import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
 import { Button } from './shared-ui/Button.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
 import { Notice } from './shared-ui/Notice.tsx'
@@ -78,6 +79,32 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
   }
 }
 
+type DraftReturnOrigin = {
+  scope: string
+  search: string
+  hash: string
+  top: number
+}
+
+function readDraftReturnOrigin(value: unknown, scope: string): DraftReturnOrigin | null {
+  if (!value || typeof value !== 'object') return null
+  const { scope: owner, search, hash, top } = value as Partial<DraftReturnOrigin>
+  if (owner !== scope || typeof search !== 'string' || (search && !search.startsWith('?'))
+    || typeof hash !== 'string' || (hash && !hash.startsWith('#'))
+    || typeof top !== 'number' || !Number.isFinite(top) || top < 0) return null
+  const route = parseAppRoute(search)
+  if (route.view === 'paper-browse') {
+    if (!route.paperId || route.reviewRevision) return null
+  } else if (route.view === 'detail') {
+    if (!route.groupId) return null
+  } else if (route.view === 'listening-notebook') {
+    if (!route.notebookId) return null
+  } else if (route.view !== null && route.view !== 'browse' && route.view !== 'my-space') {
+    return null
+  }
+  return { scope, search, hash, top }
+}
+
 function appRouteUrl(view: string | null, changes: Record<string, string | null>) {
   const url = new URL(window.location.href)
   for (const [key, value] of Object.entries({ view, ...changes })) {
@@ -107,6 +134,10 @@ function App() {
   // never re-derive from `currentUser`.
   const isOwnerView = useIsOwnerView()
   const [route, setRoute] = useState(parseAppRoute)
+  const [returnScroll, setReturnScroll] = useState<DraftReturnOrigin | null>(null)
+  const [paperReturnState, setPaperReturnState] = useState<'pending' | 'ready' | 'unavailable'>('pending')
+  const scrollAnchorOwnerRef = useRef<symbol | null>(null)
+  const returnScrollPendingRef = useRef(false)
   const adminRouteActive = isOwnerView && route.view === 'admin'
   const browseRouteActive = route.view === 'browse'
   // In-page detail and admin returns keep the browse mode they opened from.
@@ -115,16 +146,26 @@ function App() {
   const navigate = useCallback((
     view: string | null,
     changes: Record<string, string | null> = {},
-    options: { replace?: boolean; state?: object } = {},
+    options: { replace?: boolean; state?: object; returnOrigin?: DraftReturnOrigin } = {},
   ) => {
     const url = appRouteUrl(view, {
       ...(view !== 'listening-notebook' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...changes,
     })
+    if (options.returnOrigin) {
+      url.search = options.returnOrigin.search
+      url.hash = options.returnOrigin.hash
+    } else {
+      returnScrollPendingRef.current = false
+      setReturnScroll(null)
+      setPaperReturnState('pending')
+    }
+    const state = { ...(options.state ?? window.history.state) }
+    if (view !== 'draft-paper') delete state.draftReturnOrigin
     try {
       const method = options.replace ? 'replaceState' : 'pushState'
-      window.history[method](options.state ?? window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+      window.history[method](state, '', `${url.pathname}${url.search}${url.hash}`)
     } catch {
       // Keep the in-app transition usable even if history is unavailable.
     }
@@ -138,7 +179,10 @@ function App() {
   const [dataStatus, setDataStatus] = useState<'loading' | 'sqlite' | 'error'>('loading')
   const [dataError, setDataError] = useState<string | null>(null)
   // 题库没拿到时草稿丸的数：单独问一次当前草稿卷（不新建）拿真数；问不到就是不知道（不写 0）。
-  const [draftFallback, setDraftFallback] = useState<{ id: string; count: number } | null>(null)
+  const [draftSummary, setDraftSummary] = useState<{ id: string; count: number } | null>(null)
+  const draftRevisionRef = useRef(0)
+  const draftWritesRef = useRef<Promise<unknown>>(Promise.resolve())
+  const waitForDraftWrites = useCallback(() => draftWritesRef.current, [])
   const [isEntryOpen, setEntryOpen] = useState(false)
   const [entryInitialDetail, setEntryInitialDetail] = useState<QuestionGroupDetail | null>(null)
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list')
@@ -160,6 +204,8 @@ function App() {
   // Scoped by user id so a shared browser never shows another teacher's trail;
   // AuthGate remounts App when the session identity changes.
   const recentlyOpenedScope = currentUser?.id ?? RECENTLY_OPENED_OPEN_SCOPE
+  const draftReturnScope = currentUser
+    ? JSON.stringify([currentUser.id, currentUser.role, currentUser.accountKind]) : RECENTLY_OPENED_OPEN_SCOPE
   const [recentlyOpened, setRecentlyOpened] = useState<RecentlyOpenedEntry[]>(() => readRecentlyOpened(recentlyOpenedScope))
   const conciergeDesk = useConciergeDesk({
     questionGroups,
@@ -168,6 +214,7 @@ function App() {
   })
   const detailRequestRef = useRef(0)
   const refreshQuestionGroups = useCallback(async (ignore?: () => boolean) => {
+    const draftRevision = draftRevisionRef.current
     try {
       const groups = await fetchQuestionGroups()
       if (ignore?.()) return
@@ -182,8 +229,8 @@ function App() {
       setDataError(errorCopy(error).kind === 'temporary' ? null : errorText(error))
       try {
         const draft = await fetchCurrentDraftPaper(false)
-        if (ignore?.()) return
-        setDraftFallback({ id: draft.id, count: draft.items.length })
+        if (ignore?.() || draftRevision !== draftRevisionRef.current) return
+        setDraftSummary({ id: draft.id, count: draft.items.length })
       } catch (draftError) {
         // 草稿卷也问不到：草稿丸留着上一次知道的数（没有就不写数）。
         console.error('读取当前草稿卷', draftError)
@@ -222,6 +269,25 @@ function App() {
     setSelectedDetail((detail) => (detail && patchesByGroupId.has(detail.id) ? { ...detail, ...patchesByGroupId.get(detail.id) } : detail))
   }
 
+  function applyAuthoritativeDraft(draftPaper: DraftPaper, revision: number): boolean {
+    if (revision !== draftRevisionRef.current || draftPaper.isCurrent === false) return false
+    setDraftSummary({ id: draftPaper.id, count: draftPaper.items.length })
+    return true
+  }
+
+  function onDraftChanged(draftPaper?: DraftPaper) {
+    const revision = ++draftRevisionRef.current
+    if (draftPaper) applyAuthoritativeDraft(draftPaper, revision)
+    // BUB-322 connects the shared draft-context prefetch invalidation here.
+    void refreshQuestionGroups()
+  }
+
+  function queueDraftWrite<T>(write: () => Promise<T>): Promise<T> {
+    const next = draftWritesRef.current.then(write)
+    draftWritesRef.current = next.catch(() => {})
+    return next
+  }
+
   // 加入结果交回调用处，由它用共用提示行说（不再弹浏览器警告框，走查「路上的构件」第 1 名）。
   async function addGroupsToBasket(groups: QuestionGroupCard[]): Promise<AddGroupsOutcome> {
     const addableGroups = groups.filter((group) => group.draftPaperButtonState === 'add' && group.canAddToDraftPaper)
@@ -251,16 +317,25 @@ function App() {
       ),
     )
 
-    const outcomes = await Promise.all(
-      addableGroups.map(async (group) => {
+    const outcomes = await queueDraftWrite(async () => {
+      const results: Array<
+        | { group: QuestionGroupCard; ok: true; draftPaperId: string }
+        | { group: QuestionGroupCard; ok: false; error: unknown }
+      > = []
+      let confirmed: DraftPaper | undefined
+      for (const group of addableGroups) {
         try {
-          const draftPaper = await addGroupToCurrentDraftPaperRequest(group.id)
-          return { group, ok: true as const, draftPaperId: draftPaper.id }
+          const draftPaper = await addToCurrentDraft(group.id)
+          confirmed = draftPaper
+          applyAuthoritativeDraft(draftPaper, ++draftRevisionRef.current)
+          results.push({ group, ok: true, draftPaperId: draftPaper.id })
         } catch (error) {
-          return { group, ok: false as const, error }
+          results.push({ group, ok: false, error })
         }
-      }),
-    )
+      }
+      onDraftChanged(confirmed)
+      return results
+    })
 
     const confirmedPatches = new Map<string, Pick<QuestionGroupCard, 'draftPaperButtonState' | 'currentDraftPaperId'>>()
     const rollbackPatches = new Map<string, Pick<QuestionGroupCard, 'draftPaperButtonState' | 'currentDraftPaperId'>>()
@@ -279,9 +354,6 @@ function App() {
     if (confirmedPatches.size) patchDraftButtonState(confirmedPatches)
     if (rollbackPatches.size) patchDraftButtonState(rollbackPatches)
 
-    // Background reconciliation only (fire-and-forget) — must not block the
-    // button feedback applied above.
-    void refreshQuestionGroups()
     if (rollbackPatches.size) {
       return {
         kind: 'failed',
@@ -296,30 +368,52 @@ function App() {
   // 加入键（shared-ui/DraftAddButton）用的加入和撤回，走查第四节第 6 条。
   // 和上面 addGroupsToBasket 不同：不先乐观翻状态，键先进 busy（所以点），服务器确认后才算加入，
   // 这样「已加入」和草稿丸的组数都是真的；失败不弹浏览器警告框，抛给加入键，由它说一句没成功（原始报错进 console）。
-  async function addGroupToDraft(groupId: string): Promise<DraftAddReceipt> {
-    const draftPaper = await addGroupToCurrentDraftPaperRequest(groupId)
-    const item = draftPaper.items.find((candidate) => candidate.groupId === groupId)
-    patchDraftButtonState(new Map([[groupId, { draftPaperButtonState: 'in_current_draft' as const, currentDraftPaperId: draftPaper.id }]]))
-    void refreshQuestionGroups()
-    return { groupId, draftPaperId: draftPaper.id, itemId: item ? item.id : null }
-  }
-
-  async function undoAddGroupToDraft(receipt: DraftAddReceipt): Promise<void> {
-    if (receipt.itemId === null) throw new Error('找不到刚加入的那一条，没法撤回')
+  async function addToCurrentDraft(groupId: string): Promise<DraftPaper> {
     try {
-      await deleteDraftPaperItem(receipt.draftPaperId, receipt.itemId)
+      return await addGroupToCurrentDraftPaperRequest(groupId)
     } catch (error) {
-      // 那一条本来就不在草稿卷里了（服务器回 Draft item not found）：等于已经撤回，照撤回成功处理。
-      if (!isDraftItemAlreadyGone(error)) {
-        // 删没删掉拿不准（比如请求发出去了、回话丢了），按服务器现状对一遍再把错交给加入键。
-        void refreshQuestionGroups()
+      if (!isUncertainDraftWrite(error)) throw error
+      const current = await fetchCurrentDraftPaper(false).catch(() => null)
+      if (!current) throw error
+      if (!current.items.some(item => item.groupId === groupId)) {
+        applyAuthoritativeDraft(current, ++draftRevisionRef.current)
         throw error
       }
+      return current
     }
-    // 服务器给已在草稿卷里的组 canAddToDraftPaper=false（server/api.mjs 里 printReady.ok && 状态为 add）。
-    // 刚才能加进去说明这组可组卷，撤回后一并改回 true，不然等列表刷新前会闪一下「暂不可组卷」。
-    patchDraftButtonState(new Map([[receipt.groupId, { draftPaperButtonState: 'add' as const, currentDraftPaperId: receipt.draftPaperId, canAddToDraftPaper: true }]]))
-    void refreshQuestionGroups()
+  }
+
+  function addGroupToDraft(groupId: string): Promise<DraftAddReceipt> {
+    return queueDraftWrite(async () => {
+      const draftPaper = await addToCurrentDraft(groupId)
+      const item = draftPaper.items.find((candidate) => candidate.groupId === groupId)
+      patchDraftButtonState(new Map([[groupId, { draftPaperButtonState: 'in_current_draft', currentDraftPaperId: draftPaper.id }]]))
+      onDraftChanged(draftPaper)
+      return { groupId, draftPaperId: draftPaper.id, itemId: item ? item.id : null }
+    })
+  }
+
+  function undoAddGroupToDraft(receipt: DraftAddReceipt): Promise<void> {
+    return queueDraftWrite(async () => {
+      if (receipt.itemId === null) throw new Error('找不到刚加入的那一条，没法撤回')
+      let removed: DraftPaper | undefined
+      try {
+        removed = (await deleteDraftPaperItem(receipt.draftPaperId, receipt.itemId)).draftPaper
+      } catch (error) {
+        if (!(isDraftItemAlreadyGone(error) || isUncertainDraftWrite(error))) throw error
+        const latest = await fetchDraftPaper(receipt.draftPaperId).catch(() => null)
+        if (latest && !latest.items.some(item => item.id === receipt.itemId)) removed = latest
+        else if (!isDraftItemAlreadyGone(error)) throw error
+      }
+      onDraftChanged(removed)
+      // The group may be present in a different current draft that was opened
+      // after this receipt was issued.
+      if (removed?.isCurrent === false || removed?.items.some(item => item.groupId === receipt.groupId)) return
+      patchDraftButtonState(new Map([[
+        receipt.groupId,
+        { draftPaperButtonState: 'add', currentDraftPaperId: removed?.id ?? null, canAddToDraftPaper: true },
+      ]]))
+    })
   }
 
   // 「已加入」点了打开草稿卷工作台并定位到这一组（Owner 2026-11-14：恢复成改之前「再点一下」的去处）。
@@ -369,6 +463,9 @@ function App() {
 
   useEffect(() => {
     function onPopState() {
+      returnScrollPendingRef.current = false
+      setReturnScroll(null)
+      setPaperReturnState('pending')
       const next = parseAppRoute()
       setRoute(next)
       returnToBrowse.current = false
@@ -448,16 +545,11 @@ function App() {
     setEntryInitialDetail(null)
   }
 
-  // Derived on render; React Compiler memoizes this (manual useMemo here
-  // trips react-hooks/preserve-manual-memoization).
-  // 第 7 条：题库拿到了就按题组算（真数）；没拿到用单独问来的草稿卷；都没有就不知道（草稿丸不写数，不写 0）。
-  const draftCountKnown = dataStatus === 'sqlite' || draftFallback !== null
-  const currentDraftPaperId = dataStatus === 'sqlite'
-    ? questionGroups.find((group) => group.currentDraftPaperId)?.currentDraftPaperId || null
-    : draftFallback?.id ?? null
-  const currentDraftGroupCount = dataStatus === 'sqlite'
-    ? questionGroups.filter((group) => group.draftPaperButtonState === 'in_current_draft').length
-    : draftFallback?.count ?? 0
+  const draftCountKnown = draftSummary !== null || dataStatus === 'sqlite'
+  const currentDraftPaperId = draftSummary?.id
+    ?? questionGroups.find((group) => group.currentDraftPaperId)?.currentDraftPaperId ?? null
+  const currentDraftGroupCount = draftSummary?.count
+    ?? questionGroups.filter((group) => group.draftPaperButtonState === 'in_current_draft').length
   // Detail fetch (GET /api/question-groups/:id) omits draftContext, so
   // selectedDetail.draftPaperButtonState lags the list cards that
   // addGroupsToBasket patches via questionGroups. Mirror ConciergeGroupCard:
@@ -477,13 +569,97 @@ function App() {
   }, [questionGroupById, selectedDetail])
 
   const openDraftPaperWorkbench = useCallback((draftPaperId?: string | null, focusGroupId?: string | null) => {
-    navigate('draft-paper', draftPaperRouteParams(draftPaperId, focusGroupId))
-  }, [navigate])
+    const { search, hash } = window.location
+    const origin = parseAppRoute(search).view === 'draft-paper'
+      ? readDraftReturnOrigin(window.history.state?.draftReturnOrigin, draftReturnScope)
+      : readDraftReturnOrigin({ scope: draftReturnScope, search, hash, top: window.scrollY }, draftReturnScope)
+    navigate('draft-paper', draftPaperRouteParams(draftPaperId, focusGroupId), {
+      state: { ...window.history.state, draftReturnOrigin: origin },
+    })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [navigate, draftReturnScope])
 
   const draftPaperOnBackToWorkbench = useCallback(() => {
-    navigate(null, { draftPaperId: null, focusGroupId: null }, { replace: true })
-    void refreshQuestionGroups()
-  }, [navigate, refreshQuestionGroups])
+    const origin = readDraftReturnOrigin(window.history.state?.draftReturnOrigin, draftReturnScope)
+      ?? { scope: draftReturnScope, search: '', hash: '', top: 0 }
+    const destination = parseAppRoute(origin.search)
+    returnScrollPendingRef.current = true
+    setPaperReturnState('pending')
+    setReturnScroll(origin)
+    navigate(destination.view, {}, { replace: true, returnOrigin: origin })
+    if (destination.view === 'detail' && destination.groupId) void loadDetail(destination.groupId)
+    else setViewMode('list')
+  }, [loadDetail, navigate, draftReturnScope])
+
+  const returnView = returnScroll ? parseAppRoute(returnScroll.search).view : null
+  const returnReady = returnView === 'paper-browse' ? paperReturnState === 'ready'
+    : returnView === 'detail' ? detailStatus === 'loaded'
+      : returnView === null || returnView === 'browse' ? dataStatus !== 'loading' : true
+
+  const returnUnavailable = (returnView === 'paper-browse' && paperReturnState === 'unavailable')
+    || (returnView === 'detail' && detailStatus === 'error')
+
+  useLayoutEffect(() => {
+    if (!returnScroll || !returnScrollPendingRef.current || returnScroll.scope !== draftReturnScope) return
+    if (returnUnavailable) {
+      returnScrollPendingRef.current = false
+      return
+    }
+    let frame = 0
+    const scrollingRoot = document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null
+    const owner = Symbol()
+    let previousOverflowAnchor = ''
+    const observer = new ResizeObserver(schedule)
+    const release = () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      if (scrollingRoot && scrollAnchorOwnerRef.current === owner) {
+        scrollingRoot.style.overflowAnchor = previousOverflowAnchor
+        scrollAnchorOwnerRef.current = null
+      }
+    }
+    const stop = () => {
+      returnScrollPendingRef.current = false
+      release()
+    }
+    function restore() {
+      if (!returnScroll || !returnScrollPendingRef.current) return
+      const maxTop = (document.scrollingElement?.scrollHeight ?? 0) - window.innerHeight
+      if (returnScroll.top > 0 && (!returnReady || maxTop < returnScroll.top)) return
+      // Protect just this scroll from anchoring to the preceding layout.
+      // The next frame, a navigation, or input releases the original style.
+      if (scrollingRoot) {
+        previousOverflowAnchor = scrollingRoot.style.overflowAnchor
+        scrollAnchorOwnerRef.current = owner
+        scrollingRoot.style.overflowAnchor = 'none'
+      }
+      window.scrollTo({ top: returnScroll.top, behavior: 'instant' })
+      returnScrollPendingRef.current = false
+      observer.disconnect()
+      frame = requestAnimationFrame(release)
+    }
+    function schedule() {
+      if (!returnScrollPendingRef.current) return
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(restore)
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) stop()
+    }
+    observer.observe(document.body)
+    window.addEventListener('wheel', stop, { passive: true })
+    window.addEventListener('touchstart', stop, { passive: true })
+    window.addEventListener('pointerdown', stop, { passive: true })
+    window.addEventListener('keydown', onKeyDown)
+    schedule()
+    return () => {
+      release()
+      window.removeEventListener('wheel', stop)
+      window.removeEventListener('touchstart', stop)
+      window.removeEventListener('pointerdown', stop)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [draftReturnScope, returnReady, returnScroll, returnUnavailable])
 
   const openPaperBrowse = useCallback((paperId: string, focusGroupId?: string | null, options?: {
     questionId?: string | null
@@ -655,7 +831,9 @@ function App() {
         draftPaperId={route.draftPaperId}
         focusGroupId={route.focusGroupId}
         onBackToWorkbench={draftPaperOnBackToWorkbench}
-        onDraftChanged={() => void refreshQuestionGroups()}
+        onDraftChanged={onDraftChanged}
+        runDraftWrite={queueDraftWrite}
+        waitForDraftWrites={waitForDraftWrites}
         shellNav={shellNav}
         questionGroupById={questionGroupById}
       />
@@ -772,6 +950,8 @@ function App() {
         paperId={route.paperId}
         reviewRevision={route.reviewRevision}
         focusGroupId={route.focusGroupId}
+        suppressInitialFocusScroll={returnScroll !== null && returnView === 'paper-browse'}
+        onReturnContentReady={returnScroll && returnView === 'paper-browse' ? setPaperReturnState : undefined}
         focusParagraphId={route.focusParagraphId}
         questionId={route.questionId}
         lecture={route.lecture}

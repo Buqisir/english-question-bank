@@ -22,6 +22,8 @@
 //      store.getDraftPaper() invokes the injected selectQuestionGroupCards /
 //      getPrintReadyByGroupId mocks exactly ONCE each (not once per item), and
 //      returns the same per-item printReady/questionGroup shape as before.
+import { randomUUID } from 'node:crypto'
+import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
 import assertStrict from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -61,21 +63,21 @@ assert(
   fnBody,
 )
 assert(
-  'addGroupsToBasket fires refreshQuestionGroups unawaited (background reconciliation)',
-  /void refreshQuestionGroups\(/.test(fnBody),
+  'addGroupsToBasket publishes the authoritative draft without waiting on the corpus',
+  /applyAuthoritativeDraft\(draftPaper,/.test(fnBody) && /onDraftChanged\(confirmed\)/.test(fnBody),
 )
 assert(
   'addGroupsToBasket patches draftPaperButtonState optimistically before the add request resolves',
-  /patchDraftButtonState\(/.test(fnBody) && fnBody.indexOf('patchDraftButtonState(') < fnBody.indexOf('await Promise.all('),
+  /patchDraftButtonState\(/.test(fnBody) && fnBody.indexOf('patchDraftButtonState(') < fnBody.indexOf('await queueDraftWrite('),
 )
 
 // 单组加入（共用加入键）按 Owner 定的「键先忙、服务器确认后才算加入」走，不乐观翻状态；
 // 但同样不能卡在刷新题组列表上。
-const singleStart = appSrc.indexOf('async function addGroupToDraft(')
+const singleStart = appSrc.indexOf('function addGroupToDraft(')
 const singleBody = singleStart === -1 ? '' : appSrc.slice(singleStart, appSrc.slice(singleStart + 1).search(/\n  (?:async )?function /) + singleStart + 1)
 assert('addGroupToDraft found in App.tsx', singleBody.length > 0)
-assert('addGroupToDraft does not await refreshQuestionGroups (background reconciliation)',
-  !/await refreshQuestionGroups\(/.test(singleBody) && /void refreshQuestionGroups\(/.test(singleBody), singleBody)
+assert('addGroupToDraft confirms with the write response and does not await refreshQuestionGroups',
+  !/await refreshQuestionGroups\(/.test(singleBody) && /onDraftChanged\(draftPaper\)/.test(singleBody), singleBody)
 
 // --- B. behavioral: getDraftPaper -> getDraftPaperItems batches print-ready lookups ---
 const { createDraftPaperStore } = await import(path.join(rootDir, 'server/draft-paper/draftPaperStore.mjs'))
@@ -180,12 +182,15 @@ try {
       passage: { materialText: 'First __41__.' },
       questions: [{ id: 'q41' }, { id: 'q42' }],
     }
+    const badReplacement = { ...group, id: 'legacy-invalid-replacement', passage: { materialText: 'No blanks' } }
+    const validReplacement = { ...group, id: 'legacy-valid-replacement', passage: { materialText: 'First __41__. Second __42__.' } }
+    const groups = new Map([group, badReplacement, validReplacement].map(entry => [entry.id, entry]))
     let detailReads = 0
     let resolutions = 0
     const legacyStore = createDraftPaperStore({
-      getQuestionGroupDetail: () => {
+      getQuestionGroupDetail: (id) => {
         detailReads += 1
-        return group
+        return groups.get(id)
       },
       groupTypeLabels: { cloze: '完形填空' },
       isGroupPrintReady: () => ({ ok: true }),
@@ -195,8 +200,8 @@ try {
         resolutions += 1
         return null
       },
-      selectQuestionGroupCards: (_db, _where, ids) => ids.filter(id => id === group.id).map(() => group),
-      selectStoredSourceFields: (_db, id) => (id === group.id
+      selectQuestionGroupCards: (_db, _where, ids) => ids.map(id => groups.get(id)).filter(Boolean),
+      selectStoredSourceFields: (_db, id) => (groups.has(id)
         ? { year: group.year, region: group.region, paperName: group.paperName }
         : null),
     })
@@ -209,16 +214,53 @@ try {
     assertStrict.equal(resolutions, 1, 'reuse the first-group admission result')
 
     group.passage.materialText += ' Second __42__.'
-    const valid = legacyStore.addGroupToCurrentDraftPaper(userId, group.id)
+    const initial = legacyStore.addGroupToCurrentDraftPaper(userId, group.id)
+    const valid = legacyStore.patchDraftPaperItem(userId, initial.id, initial.items[0].id, { pageBreakBefore: true })
     assertStrict.equal(valid.printHtml, '')
     assertStrict.equal(valid.items.length, 1)
+    const seed = valid.items[0]
+    const beforeReplacement = items()
+    const beforeReplacementDrafts = drafts()
+    const replaceRequest = targetGroupId => ({
+      targetGroupId,
+      expectedFingerprint: draftEditFingerprint(valid),
+      replacementItemId: `draft-item-${randomUUID()}`,
+    })
+    assertStrict.throws(() => legacyStore.replaceDraftPaperItem(userId, valid.id, seed.id, replaceRequest(badReplacement.id)), /in-text blank count/)
+    assertStrict.deepEqual(items(), beforeReplacement, 'final validation failure rolls back the replacement DELETE and INSERT')
+    assertStrict.deepEqual(drafts(), beforeReplacementDrafts, 'final validation failure rolls back draft metadata')
+    const replaced = legacyStore.replaceDraftPaperItem(userId, valid.id, seed.id, replaceRequest(validReplacement.id)).draftPaper
+    const added = replaced.items[0]
+    assertStrict.notEqual(added.id, seed.id)
+    assertStrict.equal(added.groupId, validReplacement.id)
+    assertStrict.equal(added.orderIndex, seed.orderIndex)
+    assertStrict.equal(added.pageBreakBefore, seed.pageBreakBefore)
+    legacyStore.patchDraftPaperItem(userId, valid.id, added.id, { pageBreakBefore: false })
+    // Simulate identical SQLite second-resolution timestamps deterministically.
+    legacyDb.prepare('UPDATE draft_papers SET updated_at = ? WHERE id = ?').run(replaced.updatedAt, valid.id)
+    legacyDb.prepare('UPDATE draft_paper_items SET updated_at = ? WHERE id = ?').run(added.updatedAt, added.id)
+    const afterLaterEdit = items()
+    assertStrict.throws(() => legacyStore.replaceDraftPaperItem(userId, valid.id, added.id, {
+      ...replaceRequest(group.id),
+      expectedFingerprint: draftEditFingerprint(replaced),
+    }), { code: 'DRAFT_EDIT_CONFLICT' })
+    assertStrict.deepEqual(items(), afterLaterEdit, 'undo fingerprint rejects a later page-break edit, independent of wall-clock resolution')
+    const restoredState = legacyStore.patchDraftPaperItem(userId, valid.id, added.id, { pageBreakBefore: true })
+    assertStrict.equal(draftEditFingerprint(restoredState), draftEditFingerprint(replaced),
+      'explicitly restoring all persisted edit fields restores the original fingerprint')
+    const reverted = legacyStore.replaceDraftPaperItem(userId, valid.id, added.id, {
+      ...replaceRequest(group.id),
+      expectedFingerprint: draftEditFingerprint(replaced),
+    }).draftPaper
+    assertStrict.equal(reverted.items[0].groupId, group.id)
+    assertStrict.equal(reverted.items[0].pageBreakBefore, true)
     group.passage.materialText = 'Invalid legacy source with no blanks'
     const original = drafts()
     assertStrict.throws(() => legacyStore.updateDraftPaper(userId, valid.id, { title: 'Invalid rename' }), /in-text blank count/)
     assertStrict.deepEqual(drafts(), original, 'invalid metadata edit rolls back')
-    const result = legacyStore.deleteDraftPaperItem(userId, valid.id, valid.items[0].id)
+    const result = legacyStore.deleteDraftPaperItem(userId, valid.id, reverted.items[0].id)
     assertStrict.deepEqual(result.draftPaper.items, [], 'deleting invalid data leaves a legal empty draft')
-    assertStrict.equal(result.removed.itemId, valid.items[0].id)
+    assertStrict.equal(result.removed.itemId, reverted.items[0].id)
 
     const migrated = legacyStore.migrateAssemblyBasketToDraftPaper('migration-test', { groupIds: [group.id] })
     assertStrict.equal(migrated.migratedCount, 0)

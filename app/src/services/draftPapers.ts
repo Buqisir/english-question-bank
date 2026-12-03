@@ -1,12 +1,16 @@
 import type { DraftPaper, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
 import { directDownloadTarget, normalizeDownloadFileName, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
-import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue } from './httpClient.ts'
+import { ApiError, apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue } from './httpClient.ts'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
 
 // print-form 收口（plan.md Forbidden 追授）：printForm 已并入 domain 的
 // DraftPaperSummary（engine-rewire 合并后并行锁解除），施工期的交叉类型
 // 绕行（DraftPaper & { printForm }）已退役——单一类型真源回归 questionBank.ts。
 export type { DraftPrintForm } from '../domain/questionBank'
+
+export function isUncertainDraftWrite(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.status === 0 || error.status >= 500
+}
 
 export async function fetchDraftPapers(): Promise<DraftPaperSummary[]> {
   const response = await apiFetch(apiPath('/api/draft-papers'))
@@ -107,9 +111,10 @@ export type DraftPaperPagination = {
   pageBreakSuggestions: Array<{ itemId: string; groupId: string; reason: string }>
 }
 
-export async function fetchDraftPaperPagination(id: string): Promise<DraftPaperPagination> {
+export async function fetchDraftPaperPagination(id: string, signal?: AbortSignal): Promise<DraftPaperPagination> {
   const response = await apiFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?product=student`),
+    { signal },
   )
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
@@ -117,11 +122,36 @@ export async function fetchDraftPaperPagination(id: string): Promise<DraftPaperP
   return (await response.json()) as DraftPaperPagination
 }
 
+export type DraftReplacement = {
+  targetGroupId: string
+  replacementItemId: string
+  expectedFingerprint: string
+}
+
+export async function replaceDraftPaperItem(
+  draftPaperId: string,
+  itemId: string,
+  input: DraftReplacement,
+): Promise<DraftPaper> {
+  const response = await apiFetch(
+    apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}/replace`),
+    {
+      body: JSON.stringify(input),
+      headers: { 'content-type': 'application/json' },
+      method: 'POST',
+    },
+  )
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = (await response.json()) as { draftPaper: DraftPaper }
+  return data.draftPaper
+}
+
 export async function updateDraftPaper(
   id: string,
   input: Partial<Pick<DraftPaper, 'title' | 'studentLabel'>> & {
     printForm?: DraftPrintForm
     items?: Array<{ id: string; pageBreakBefore: boolean }>
+    expectedFingerprint?: string
   },
 ): Promise<DraftPaper> {
   const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), {

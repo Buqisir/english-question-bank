@@ -7,17 +7,28 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
+import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const component = 'app/src/features/draft-paper/DraftPaperWorkbench.tsx'
 const baseline = process.env.BASELINE_REF
-const baselineSource = baseline ? execFileSync('git', ['show', `${baseline}:${component}`], { cwd: root, encoding: 'utf8' }) : null
+const baselinePaths = [
+  'app/src/App.tsx',
+  'app/src/features/draft-paper/DraftPaperWorkbench.tsx',
+  'app/src/features/draft-paper/DraftPaperRail.tsx',
+  'app/src/features/draft-paper/DraftPaperWorkbench.css',
+  'app/src/features/paper-browse/PaperBrowsePage.tsx',
+  'app/src/services/draftPapers.ts',
+]
+const baselineSources = new Map(baseline ? baselinePaths.map(source => [
+  path.join(root, source),
+  execFileSync('git', ['show', `${baseline}:${source}`], { cwd: root, encoding: 'utf8' }),
+]) : [])
 const server = await createServer({
   root: path.join(root, 'app'),
   server: { port: 0, host: '127.0.0.1' },
   plugins: [{
     name: 'draft-switch-regression', enforce: 'pre',
-    load(id) { if (baselineSource && id === path.join(root, component)) return baselineSource },
+    load(id) { return baselineSources.get(id) },
     configureServer(vite) {
       vite.middlewares.use('/draft-switch-test', async (req, res, next) => {
         if (req.url.includes('?')) return next()
@@ -26,6 +37,7 @@ const server = await createServer({
           import React from 'react';
           import { createRoot } from 'react-dom/client';
           import '/src/index.css';
+          import '/src/App.css';
           import { DraftPaperWorkbench } from '/src/features/draft-paper/DraftPaperWorkbench.tsx';
           const root = createRoot(document.getElementById('root'));
           window.renderDraft = id => root.render(React.createElement(DraftPaperWorkbench, {
@@ -39,7 +51,7 @@ const server = await createServer({
   }],
 })
 await server.listen()
-const browser = await chromium.launch({ headless: true, channel: 'chromium' })
+const browser = await chromium.launch({ headless: true, channel: process.env.DRAFT_VERIFY_CHROME_CHANNEL || 'chromium' })
 const url = `http://127.0.0.1:${server.httpServer.address().port}/draft-switch-test`
 const item = (id, n) => ({ id: `${id}-${n}`, draftPaperId: id, groupId: `group-${id}-${n}`, orderIndex: n,
   pageBreakBefore: false, printReady: true, questionGroup: { id: `group-${id}-${n}`, title: `Group ${id} ${n}`, groupType: 'reading', questionCount: 1 } })
@@ -58,15 +70,16 @@ async function scenario(kind, switchPath, timing) {
   const mutationStarted = deferred(), mutationRelease = deferred(), mutationDone = deferred()
   const bStarted = deferred(), bRelease = deferred()
   const writes = []
+  const papers = new Map([['A', paper('A')], ['B', paper('B')]])
   const retiredReads = []
   let gated = false
   await page.route('**/api/**', async route => {
     const request = route.request(), pathname = new URL(request.url()).pathname
     const method = request.method()
     const id = pathname.split('/')[3]
-    const data = paper(id)
+    const data = papers.get(id) ?? paper(id)
     const json = value => route.fulfill({ json: value })
-    if (pathname.includes('similar')) return json({ results: [{ groupId: 'candidate', title: 'Candidate', reasons: [] }], poolStats: { totalInPool: 1, returned: 1 } })
+    if (pathname.includes('similar')) return json({ seedProfile: {groupType: 'reading'}, results: [{ groupId: 'candidate', title: 'reading.b', reasons: [] }], poolStats: { totalInPool: 1, returned: 1 } })
     if (method !== 'GET') {
       writes.push({ pathname, method, body: request.postDataJSON() })
       if (!gated && (kind === 'replace' ? method === 'POST' : kind === 'delete' ? method === 'DELETE' : method === 'PATCH')) {
@@ -79,19 +92,35 @@ async function scenario(kind, switchPath, timing) {
           return
         }
       }
-      if (method === 'DELETE') {
+      if (pathname.endsWith('/replace')) {
+        const body = request.postDataJSON()
+        const oldItemId = pathname.split('/').at(-2)
+        assert.equal(body.expectedFingerprint, draftEditFingerprint(data))
+        assert.match(body.replacementItemId, /^draft-item-[a-f0-9-]{36}$/)
+        data.items = data.items.map(entry => entry.id === oldItemId
+          ? { ...entry, id: body.replacementItemId, groupId: body.targetGroupId }
+          : entry)
+        await json({ draftPaper: data })
+      } else if (method === 'DELETE') {
         const removed = data.items.find(i => i.id === pathname.split('/').at(-1)) || data.items[0]
         data.items = data.items.filter(i => i.id !== removed.id)
-        await json({ draftPaper: data, removed })
+        await json({ draftPaper: data, removed: { ...removed, itemId: removed.id } })
+      } else if (pathname.endsWith('/restore')) {
+        const body = request.postDataJSON()
+        data.items.splice(body.orderIndex - 1, 0, { ...item(id, 1), groupId: body.groupId })
+        await json({ draftPaper: data })
       } else if (pathname.endsWith('/items')) {
         data.items.push({ ...item(id, 3), groupId: 'candidate' })
         await json({ draftPaper: data })
       } else {
         const body = request.postDataJSON()
-        if (body.items) data.items = body.items.map(i => data.items.find(entry => entry.id === i.id)).filter(Boolean)
+        if (body.items) {
+          if (body.expectedFingerprint) assert.equal(body.expectedFingerprint, draftEditFingerprint(data))
+          data.items = body.items.map((i, index) => ({ ...data.items.find(entry => entry.id === i.id), orderIndex: index + 1 }))
+        }
         await json({ draftPaper: data })
       }
-      if (kind !== 'replace' || method === 'DELETE') mutationDone.resolve()
+      if (kind !== 'replace' || method === 'DELETE' || pathname.endsWith('/replace')) mutationDone.resolve()
       return
     }
     if (pathname === '/api/draft-papers') return json({ draftPapers: [paper('A'), paper('B')] })
@@ -118,6 +147,7 @@ async function scenario(kind, switchPath, timing) {
     }
     if (kind === 'replace') {
       await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
+      if (!baseline) assert.equal(await page.locator('.similar-rcard-title').innerText(), '阅读 B')
       await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     }
     await mutationStarted.promise
@@ -135,11 +165,11 @@ async function scenario(kind, switchPath, timing) {
       if (timing === 'return') {
         if (switchPath === 'prop') await page.evaluate(() => window.renderDraft('A'))
         else await page.locator('.draft-recent-select').selectOption('A')
-        await page.locator('.topbar-page-title').filter({ hasText: 'Draft A' }).waitFor()
       }
     }
     mutationRelease.resolve()
     await mutationDone.promise
+    if (timing === 'return') await page.locator('.topbar-page-title').filter({ hasText: 'Draft A' }).waitFor()
     await settle(page)
     if (timing === 'before') { bRelease.resolve(); await page.locator('.topbar-page-title').filter({ hasText: 'Draft B' }).waitFor() }
     await settle(page)
@@ -152,9 +182,17 @@ async function scenario(kind, switchPath, timing) {
     assert.equal(staleUndo, timing === 'same' && kind !== 'move' ? 1 : 0, 'only the original draft generation may offer undo')
     if (timing === 'same') {
       const last = writes.at(-1)
-      assert.equal(last.pathname, kind === 'move' ? '/api/draft-papers/A' : '/api/draft-papers/A/items/restore')
-      if (kind === 'move') assert.deepEqual(last.body.items.map(i => i.id), ['A-2', 'A-1'])
-      else assert.deepEqual(last.body, { groupId: 'group-A-1', orderIndex: 1, pageBreakBefore: false })
+      if (kind === 'replace' && !baseline) {
+        assert.equal(writes.length, 2, 'replace and undo each issue exactly one business request')
+        assert.equal(writes[0].pathname, '/api/draft-papers/A/items/A-1/replace')
+        assert.equal(last.pathname, `/api/draft-papers/A/items/${writes[0].body.replacementItemId}/replace`)
+        assert.equal(last.body.targetGroupId, 'group-A-1')
+        assert.notEqual(last.body.expectedFingerprint, writes[0].body.expectedFingerprint)
+      } else {
+        assert.equal(last.pathname, kind === 'move' ? '/api/draft-papers/A' : '/api/draft-papers/A/items/restore')
+        if (kind === 'move') assert.deepEqual(last.body.items.map(i => i.id), ['A-2', 'A-1'])
+        else assert.deepEqual(last.body, { groupId: 'group-A-1', orderIndex: 1, pageBreakBefore: false })
+      }
     }
     assert.deepEqual(retiredReads, [], 'the workbench never reads the retired reorder-suggestion or pdf-editions endpoints')
     assert.equal(await page.locator('.topbar-page-title').innerText(), ['same', 'return'].includes(timing) ? 'Draft A' : 'Draft B', 'late response must not replace the selected draft')
@@ -191,7 +229,7 @@ async function failedSwitchFetchScenario() {
     const id = pathname.split('/')[3]
     const data = paper(id)
     const json = value => route.fulfill({ json: value })
-    if (pathname.includes('similar')) return json({ results: [{ groupId: 'candidate', title: 'Candidate', reasons: [] }], poolStats: { totalInPool: 1, returned: 1 } })
+    if (pathname.includes('similar')) return json({ seedProfile: {groupType: 'reading'}, results: [{ groupId: 'candidate', title: 'reading.b', reasons: [] }], poolStats: { totalInPool: 1, returned: 1 } })
     if (method !== 'GET') {
       writes.push({ pathname, method, body: request.postDataJSON() })
       return json({ draftPaper: data })
@@ -261,7 +299,7 @@ async function failedSwitchFetchRecoveryScenario() {
     const id = pathname.split('/')[3]
     const data = paper(id)
     const json = value => route.fulfill({ json: value })
-    if (pathname.includes('similar')) return json({ results: [{ groupId: 'candidate', title: 'Candidate', reasons: [] }], poolStats: { totalInPool: 1, returned: 1 } })
+    if (pathname.includes('similar')) return json({ seedProfile: {groupType: 'reading'}, results: [{ groupId: 'candidate', title: 'reading.b', reasons: [] }], poolStats: { totalInPool: 1, returned: 1 } })
     if (method !== 'GET') return json({ draftPaper: data })
     if (pathname === '/api/draft-papers') return json({ draftPapers: [paper('A'), paper('B')] })
     if (pathname.endsWith('/pagination')) return json({ paginatedHtml: `<html><body><div class="preview-page" style="height:1100px">${data.items.map(i => `<section data-group-id="${i.groupId}" style="height:200px">${i.groupId}</section>`).join('')}</div></body></html>`, pageCount: 1, pageBreakSuggestions: [] })
@@ -305,11 +343,361 @@ async function failedSwitchFetchRecoveryScenario() {
   }
 }
 
+async function orderFailureScenario(mode) {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(8000)
+  const draft = paper('A')
+  const patches = []
+  let reads = 0
+  try {
+    await page.route('**/api/**', async route => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      if (pathname === '/api/draft-papers') return route.fulfill({ json: { draftPapers: [draft] } })
+      if (pathname.endsWith('/pagination')) return route.fulfill({ json: {
+        paginatedHtml: `<html><body><div class="preview-page" style="height:1100px">${draft.items.map(entry => `<section data-group-id="${entry.groupId}" style="height:200px"></section>`).join('')}</div></body></html>`,
+        pageCount: 1, pageBreakSuggestions: [],
+      } })
+      if (request.method() === 'PATCH') {
+        const patch = request.postDataJSON()
+        patches.push(patch)
+        if (patches.length > 1 || mode === 'committed') {
+          draft.items = patch.items.map((wanted, index) => ({
+            ...draft.items.find(entry => entry.id === wanted.id), orderIndex: index + 1,
+          }))
+        }
+        return patches.length === 1
+          ? route.fulfill({ status: 502, json: { error: 'receipt lost' } })
+          : route.fulfill({ json: { draftPaper: draft } })
+      }
+      reads += 1
+      if (mode === 'unverified' && reads === 2) return route.fulfill({ status: 502, json: { error: 'read unavailable' } })
+      return route.fulfill({ json: { draftPaper: draft } })
+    })
+    await page.goto(url)
+    const rows = page.locator('.draft-paper-rail-item')
+    const order = () => rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-flip-key')))
+    if (baseline) {
+      await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
+      await page.getByRole('menuitem', { name: '下移', exact: true }).click()
+    } else {
+      await rows.first().locator('[data-rail-move="down"]').click()
+    }
+    if (mode === 'committed') {
+      await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
+      assert.deepEqual(await order(), ['A-2', 'A-1'])
+    } else {
+      await page.locator('.draft-save-error').waitFor()
+      assert.deepEqual(await order(), ['A-1', 'A-2'], 'restore the last confirmed sidebar order')
+      if (mode === 'unverified') {
+        assert.equal(patches.length, 1)
+        await page.getByRole('button', { name: '核实保存结果', exact: true }).click()
+        await page.getByRole('button', { name: '重试', exact: true }).waitFor()
+        assert.equal(patches.length, 1, 'read reconciliation never replays a write')
+      }
+      await page.getByRole('button', { name: '重试', exact: true }).click()
+      await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
+      assert.deepEqual(await order(), ['A-2', 'A-1'])
+      assert.deepEqual(patches[1].items, patches[0].items, 'the retry resubmits the failed intent')
+    }
+    assert.equal(reads, mode === 'unverified' ? 3 : 2)
+    assert.equal(patches.length, mode === 'committed' ? 1 : 2)
+    console.log(`PASS sort 502 /${mode} with authoritative reconciliation`)
+  } catch (error) {
+    failures++
+    console.error(`FAIL sort 502 /${mode}: ${error.message}; reads=${reads}; patches=${JSON.stringify(patches)}; DOM=${await page.locator('body').innerText()}`)
+  } finally {
+    await page.close()
+  }
+}
+
+async function replacementReceiptScenario(mode) {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(8000)
+  const draft = paper('A')
+  const writes = []
+  let reads = 0
+  try {
+    await page.route('**/api/**', async route => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      const json = value => route.fulfill({ json: value })
+      if (pathname.includes('similar')) return json({
+        seedProfile: { groupType: 'reading' },
+        results: [{ groupId: 'candidate', title: 'reading.b', reasons: [] }],
+        poolStats: { totalInPool: 1, returned: 1 },
+      })
+      if (pathname === '/api/draft-papers') return json({ draftPapers: [draft] })
+      if (pathname.endsWith('/pagination')) return json({
+        paginatedHtml: `<html><body><div class="preview-page" style="height:1100px">${draft.items.map(entry => `<section data-group-id="${entry.groupId}" style="height:200px"></section>`).join('')}</div></body></html>`,
+        pageCount: 1, pageBreakSuggestions: [],
+      })
+      if (request.method() === 'POST') {
+        writes.push(pathname)
+        if (!pathname.endsWith('/replace')) return route.fulfill({ status: 502, json: { error: 'missing atomic path' } })
+        const body = request.postDataJSON()
+        assert.equal(body.expectedFingerprint, draftEditFingerprint(draft))
+        draft.items[0] = { ...draft.items[0], id: body.replacementItemId, groupId: body.targetGroupId }
+        if (mode === 'changed') draft.items[1].pageBreakBefore = true
+        return writes.length === 1
+          ? route.fulfill({ status: 502, json: { error: 'receipt lost after commit' } })
+          : json({ draftPaper: draft })
+      }
+      reads += 1
+      if (mode === 'unverified' && reads === 2) return route.fulfill({ status: 502, json: { error: 'read unavailable' } })
+      return json({ draftPaper: draft })
+    })
+    await page.goto(url)
+    await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
+    await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
+    const undo = page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' })
+    if (mode === 'unverified') {
+      const recheck = page.getByRole('button', { name: '核实保存结果', exact: true })
+      await recheck.waitFor()
+      assert.equal(await undo.count(), 0)
+      assert.equal(writes.length, 1)
+      await recheck.click()
+    }
+    if (mode === 'changed') {
+      await page.getByText('草稿卷已变动，已显示当前内容。', { exact: true }).waitFor()
+      assert.equal(await undo.count(), 0, 'candidate alone is insufficient to reconstruct undo')
+      assert.equal(writes.length, 1)
+    } else {
+      await undo.waitFor()
+      const response = page.waitForResponse(result => result.request().method() === 'POST' && result.url().endsWith('/replace'))
+      await undo.click()
+      assert((await response).ok())
+      assert.equal(draft.items[0].groupId, 'group-A-1')
+      assert.equal(writes.length, 2)
+    }
+    assert.equal(reads, mode === 'unverified' ? 3 : 2)
+    console.log(`PASS replacement lost receipt /${mode}`)
+  } catch (error) {
+    failures++
+    console.error(`FAIL replacement lost receipt /${mode}: ${error.message}; reads=${reads}; writes=${JSON.stringify(writes)}`)
+  } finally {
+    await page.close()
+  }
+}
+
+async function orderAndRemoveScenario() {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(8000)
+  const draft = paper('A')
+  draft.items.push(item('A', 3))
+  const firstWriteStarted = deferred()
+  const releaseFirstWrite = deferred()
+  const writes = []
+  const rows = page.locator('.draft-paper-rail-item')
+  try {
+    await page.route('**/api/**', async route => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      if (pathname === '/api/draft-papers') return route.fulfill({ json: { draftPapers: [draft] } })
+      if (pathname.endsWith('/pagination')) return route.fulfill({ json: {
+        paginatedHtml: '<html><body><div class="preview-page"></div></body></html>', pageCount: 1, pageBreakSuggestions: [],
+      } })
+      const method = request.method()
+      if (method === 'PATCH') {
+        const patch = request.postDataJSON()
+        writes.push({ method, ids: patch.items.map(entry => entry.id) })
+        if (writes.length === 1) {
+          firstWriteStarted.resolve()
+          await releaseFirstWrite.promise
+        }
+        assert.equal(patch.expectedFingerprint, draftEditFingerprint(draft))
+        draft.items = patch.items.map(({ id }, index) => ({ ...draft.items.find(entry => entry.id === id), orderIndex: index + 1 }))
+      }
+      if (method === 'DELETE') {
+        const id = pathname.split('/').at(-1)
+        writes.push({ method, id })
+        const removed = draft.items.find(entry => entry.id === id)
+        draft.items = draft.items.filter(entry => entry.id !== id).map((entry, index) => ({ ...entry, orderIndex: index + 1 }))
+        return route.fulfill({ json: { draftPaper: draft, removed: { ...removed, itemId: id } } })
+      }
+      return route.fulfill({ json: { draftPaper: draft } })
+    })
+    await page.goto(url)
+    const firstRow = page.locator('[data-flip-key="A-1"]')
+    await firstRow.locator('.draft-paper-rail-grip').dragTo(page.locator('[data-flip-key="A-2"]'))
+    await firstWriteStarted.promise
+    await firstRow.locator('[data-rail-move="down"]').click()
+    await page.locator('[data-flip-key="A-3"] [data-rail-move="up"]').click()
+    await page.locator('[data-flip-key="A-2"] .draft-paper-rail-remove').click()
+    assert.equal(writes.length, 1, 'no second write leaves while reorder is pending')
+    releaseFirstWrite.resolve()
+    await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).waitFor()
+    assert.deepEqual(writes, [
+      { method: 'PATCH', ids: ['A-2', 'A-1', 'A-3'] },
+      { method: 'PATCH', ids: ['A-3', 'A-2', 'A-1'] },
+      { method: 'DELETE', id: 'A-2' },
+    ])
+    assert.deepEqual(await rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-flip-key'))), ['A-3', 'A-1'])
+    console.log('PASS rapid sorting coalesces its tail and completes before queued removal')
+  } catch (error) {
+    failures++
+    console.error(`FAIL rapid order/remove: ${error.message}; writes=${JSON.stringify(writes)}; DOM=${await page.locator('body').innerText()}`)
+  } finally {
+    releaseFirstWrite.resolve()
+    await page.close()
+  }
+}
+
+async function previewAndExportScenario() {
+  const page = await browser.newPage({ acceptDownloads: true })
+  page.setDefaultTimeout(8000)
+  const draft = paper('A')
+  const exportStarted = deferred()
+  const exportRelease = deferred()
+  const removedPreviewStarted = deferred()
+  const removedPreviewRelease = deferred()
+  const failedPreview = []
+  let previewCount = 0
+  let exports = 0
+  try {
+    page.on('requestfailed', request => {
+      if (request.url().includes('/pagination?')) failedPreview.push(request.failure()?.errorText)
+    })
+    await page.route('**/api/**', async route => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      if (pathname === '/api/draft-papers') return route.fulfill({ json: { draftPapers: [draft] } })
+      if (pathname.endsWith('/pagination')) {
+        const renderId = ++previewCount
+        const groups = draft.items.map(item => item.groupId)
+        if (renderId === 2) {
+          removedPreviewStarted.resolve()
+          await removedPreviewRelease.promise
+        }
+        return route.fulfill({ json: {
+          paginatedHtml: `<html><body><div class="preview-page" style="height:1100px" data-test-render="${renderId}">${groups.map(id => `<div data-group-id="${id}" style="height:200px"></div>`).join('')}</div></body></html>`,
+          pageCount: 1, pageBreakSuggestions: [],
+        } }).catch(error => { if (renderId !== 2) throw error })
+      }
+      if (pathname.endsWith('/print-pdf')) {
+        exports += 1
+        assert.deepEqual(draft.items.map(item => item.id), ['A-1', 'A-2'], 'export begins against the confirmed original')
+        exportStarted.resolve()
+        await exportRelease.promise
+        return route.fulfill({ status: 200, headers: { 'content-type': 'application/pdf', 'x-paper-page-count': '1' },
+          body: '%PDF-1.4\n%%EOF' })
+      }
+      if (request.method() === 'DELETE') {
+        const removed = draft.items.shift()
+        draft.items[0].orderIndex = 1
+        return route.fulfill({ json: { draftPaper: draft, removed: { ...removed, itemId: removed.id } } })
+      }
+      if (pathname.endsWith('/restore')) draft.items = paper('A').items
+      return route.fulfill({ json: { draftPaper: draft } })
+    })
+    await page.goto(url)
+    await page.frameLocator('.draft-a4-sheet iframe').locator('[data-test-render="1"]').waitFor()
+    await page.getByRole('button', { name: '导出', exact: true }).click()
+    await page.getByRole('menuitem', { name: '下载学生卷', exact: true }).click()
+    await exportStarted.promise
+    await page.locator('[data-flip-key="A-1"] .draft-paper-rail-remove').click()
+    await removedPreviewStarted.promise
+    await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
+    if (baseline) await settle(page)
+    else await page.frameLocator('.draft-a4-sheet iframe').locator('[data-test-render="3"] [data-group-id="group-A-1"]').waitFor()
+    assert(failedPreview.some(error => /aborted|cancel/i.test(error)), JSON.stringify(failedPreview))
+    removedPreviewRelease.resolve()
+    const download = page.waitForEvent('download')
+    exportRelease.resolve()
+    assert.equal(await (await download).failure(), null)
+    assert.equal(exports, 1)
+    await settle(page)
+    assert.equal(await page.locator('.draft-error').count(), 0)
+    console.log('PASS undo cancels obsolete pagination while the original export completes')
+  } catch (error) {
+    failures++
+    console.error(`FAIL preview/export isolation: ${error.message}; previews=${previewCount}; aborts=${JSON.stringify(failedPreview)}; exports=${exports}`)
+  } finally {
+    exportRelease.resolve()
+    removedPreviewRelease.resolve()
+    await page.close()
+  }
+}
+
+async function railGeometryScenario(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+  page.setDefaultTimeout(8000)
+  const draft = paper('A')
+  draft.items[1] = { ...draft.items[1], groupMissing: true, questionGroup: null }
+  try {
+    await page.route('**/api/**', async route => {
+      const pathname = new URL(route.request().url()).pathname
+      if (pathname === '/api/draft-papers') return route.fulfill({ json: { draftPapers: [draft] } })
+      if (pathname.endsWith('/pagination')) return route.fulfill({ json: {
+        paginatedHtml: '<html><body><div class="preview-page" style="height:1100px"></div></body></html>',
+        pageCount: 1, pageBreakSuggestions: [],
+      } })
+      if (route.request().method() === 'PATCH') {
+        draft.items = route.request().postDataJSON().items.map(({ id }, index) => ({
+          ...draft.items.find(item => item.id === id), orderIndex: index + 1,
+        }))
+      }
+      return route.fulfill({ json: { draftPaper: draft } })
+    })
+    await page.goto(url)
+    const rows = page.locator('.draft-paper-rail-item')
+    await rows.first().waitFor({ state: 'visible' })
+    assert.equal(await rows.count(), 2)
+    assert.equal(await rows.last().locator('.eqb-row-hit').count(), 0, 'a missing group has no dead paper jump target')
+    const targetSize = width === 390 && await page.evaluate(() => matchMedia('(pointer: coarse)').matches) ? 44 : 24
+    for (const [index, row] of (await rows.all()).entries()) {
+      await row.scrollIntoViewIfNeeded()
+      const geometry = await row.evaluate(node => {
+        const controls = [...node.querySelectorAll('.draft-paper-rail-grip,.draft-paper-rail-acts button')]
+        return controls.map(control => {
+          const { x, y, width, height } = control.getBoundingClientRect()
+          const hit = document.elementFromPoint(x + width / 2, y + height / 2)
+          return { x, y, width, height, hit: control.contains(hit), disabled: Boolean(control.disabled) }
+        })
+      })
+      assert.equal(geometry.length, 4)
+      for (const target of geometry) {
+        assert(target.width >= targetSize && target.height >= targetSize && target.hit, JSON.stringify(geometry))
+      }
+      assert.equal(geometry[1].disabled, index === 0)
+      assert.equal(geometry[2].disabled, index === 1)
+      for (const [left, right] of [[geometry[1], geometry[2]], [geometry[2], geometry[3]]]) {
+        assert(left.x + left.width <= right.x, JSON.stringify(geometry))
+      }
+    }
+    const up = rows.last().locator('[data-rail-move="up"]')
+    await up.focus()
+    await up.press('Enter')
+    await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
+    assert.equal(await rows.first().getAttribute('data-flip-key'), 'A-2')
+    assert(await rows.first().locator('.draft-paper-rail-remove').evaluate(node => node === document.activeElement), 'focus stays in the moved row at the boundary')
+    if (process.env.BUB327_RAIL_ARTIFACT_DIR) {
+      await page.screenshot({ path: path.join(process.env.BUB327_RAIL_ARTIFACT_DIR, `rail-${width}.png`), animations: 'disabled' })
+    }
+    console.log(`PASS directory geometry and keyboard focus at ${width}px`)
+  } catch (error) {
+    failures++
+    console.error(`FAIL directory geometry at ${width}px: ${error.message}; DOM=${await page.locator('body').innerText()}`)
+  } finally {
+    await page.close()
+  }
+}
+
 try {
-  for (const kind of (process.env.CASE ? [process.env.CASE] : ['delete', 'move', 'replace']))
+  if (!process.env.BUB327_REGRESSIONS_ONLY) for (const kind of (process.env.CASE ? [process.env.CASE] : ['delete', 'move', 'replace']))
     for (const switchPath of ['select', 'prop'])
       for (const timing of ['before', 'after', 'return', 'error', 'same']) await scenario(kind, switchPath, timing)
-  if (!baseline) { await failedSwitchFetchScenario(); await failedSwitchFetchRecoveryScenario() }
+  if (!baseline && !process.env.BUB327_REGRESSIONS_ONLY) {
+    await failedSwitchFetchScenario()
+    await failedSwitchFetchRecoveryScenario()
+  }
+  if (!process.env.CASE || process.env.BUB327_REGRESSIONS_ONLY) {
+    for (const mode of ['uncommitted', 'committed', 'unverified']) await orderFailureScenario(mode)
+    for (const mode of ['committed', 'changed', 'unverified']) await replacementReceiptScenario(mode)
+    for (const width of [1440, 390]) await railGeometryScenario(width)
+    await orderAndRemoveScenario()
+    await previewAndExportScenario()
+  }
 } finally {
   await browser.close()
   await server.close()

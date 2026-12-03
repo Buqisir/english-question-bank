@@ -54,6 +54,10 @@ function sendDraftMutationError(response, context, error) {
     context.sendJson(response, 404, { error: message })
     return
   }
+  if (error?.code === 'DRAFT_EDIT_CONFLICT') {
+    context.sendJson(response, 409, { error: message, code: error.code })
+    return
+  }
   if (error?.code === RENDERER_MISSING_CODE || error?.code === 'ENOENT') {
     context.sendJson(response, 503, { error: `精排 PDF 不可用: ${message}` })
     return
@@ -212,6 +216,24 @@ export function createDraftPaperRoutes() {
         const draftPaper = context.draftPaperStore.restoreDraftPaperItem(userId, decodeURIComponent(match[1]), input)
         context.sendJson(response, 200, { draftPaper })
       } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/items\/([^/]+)\/replace$/, async ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request)
+      try {
+        const result = context.draftPaperStore.replaceDraftPaperItem(
+          userId, decodeURIComponent(match[1]), decodeURIComponent(match[2]), input,
+        )
+        context.sendJson(response, 200, result)
+      } catch (error) {
+        if (error?.code === 'ERR_SQLITE_ERROR' && !transientDraftErrorCode(error, routeError(error))) {
+          console.error('[draft-paper] DRAFT_STORAGE_ERROR:', error)
+          context.sendJson(response, 500, { error: '草稿卷未能保存', code: 'DRAFT_STORAGE_ERROR' })
+          return
+        }
         sendDraftMutationError(response, context, error)
       }
     }),

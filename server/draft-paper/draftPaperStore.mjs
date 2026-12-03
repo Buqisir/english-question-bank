@@ -12,6 +12,7 @@ import { assertDraftPrintData, buildPrintHtml } from '../print-renderer.mjs'
 import { buildAnswerOnlyHtml, buildAssembledAnswerOnlyHtml } from '../answer-renderer.mjs'
 import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
+import { draftEditFingerprint } from '../../shared/draftEditFingerprint.mjs'
 import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
@@ -310,6 +311,7 @@ export function createDraftPaperStore({
   // same class of bug as SW-G originally described).
   const DRAFT_PAGINATION_CACHE_MAX_ENTRIES = 8
   const draftPaginationCache = new Map()
+  const inFlightDraftProductRenders = new Map()
   function draftPaginationCacheKey(draftPaperId, versionType) {
     return `${draftPaperId}::${versionType}`
   }
@@ -1048,10 +1050,27 @@ export function createDraftPaperStore({
     return inlineFigureImages(html, images)
   }
 
+  function draftMetadataEditFields(row) {
+    return {
+      title: row.title,
+      studentLabel: row.student_label || null,
+      printForm: normalizePrintForm(row.print_form),
+    }
+  }
+
+  function draftItemEditFields(row) {
+    return {
+      id: row.id,
+      groupId: row.group_id,
+      orderIndex: Number(row.order_index || 0),
+      pageBreakBefore: Number(row.page_break_before || 0) === 1,
+    }
+  }
+
   function rowToDraftPaperSummary(row, itemRows = []) {
     return {
       id: row.id,
-      title: row.title,
+      ...draftMetadataEditFields(row),
       subject: row.subject,
       status: row.status,
       isCurrent: Number(row.current_marker || 0) === 1,
@@ -1060,15 +1079,21 @@ export function createDraftPaperStore({
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       lastPrintedAt: row.last_printed_at || null,
-      // draft-student-field (E4): owner-facing "whose one-on-one session is this
-      // draft for" metadata. Free text, nullable, never joins into print/export
-      // (buildDraftPaperExportInput below never reads it) — see plan.md's hard
-      // boundary: this field must never render onto the paper face.
-      studentLabel: row.student_label || null,
-      // print-form (plan.md Must Do 1): 'a4' | 'a3', NULL (pre-migration rows,
-      // or a row inserted before this cut's default logic ever ran) reads as 'a4'.
-      printForm: normalizePrintForm(row.print_form),
     }
+  }
+
+  function readDraftItemRows(userDb, draftPaperId) {
+    return userDb
+      .prepare(
+        `
+        SELECT id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before, created_at, updated_at
+        FROM draft_paper_items
+        WHERE draft_paper_id = ?
+        ORDER BY order_index ASC, created_at ASC
+        `,
+      )
+      .all(draftPaperId)
+
   }
 
   // Orphan tolerance (ADR-0011 / plan.md decision 4): a draft item whose question group
@@ -1085,17 +1110,7 @@ export function createDraftPaperStore({
   // of N). Per-row judgment semantics are unchanged — only the fetch shape
   // changed from N+1 to batch.
   function getDraftPaperItems({ userDb, bankDb }, draftPaperId) {
-    const rows = userDb
-      .prepare(
-        `
-        SELECT id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before, created_at, updated_at
-        FROM draft_paper_items
-        WHERE draft_paper_id = ?
-        ORDER BY order_index ASC, created_at ASC
-        `,
-      )
-      .all(draftPaperId)
-
+    const rows = readDraftItemRows(userDb, draftPaperId)
     if (rows.some(row => paperHidden(row.source_paper_id) || groupHidden(row.group_id))) throw publicationNotFound()
     if (rows.length === 0) return []
 
@@ -1115,12 +1130,9 @@ export function createDraftPaperStore({
         ? { ok: false, reason: '题组不存在' }
         : printReadyByGroupId.get(row.group_id) || { ok: false, reason: '题组不存在' }
       return {
-        id: row.id,
+        ...draftItemEditFields(row),
         draftPaperId: row.draft_paper_id,
-        groupId: row.group_id,
         sourcePaperId: row.source_paper_id || '',
-        orderIndex: Number(row.order_index || 0),
-        pageBreakBefore: Number(row.page_break_before || 0) === 1,
         printReady: printReady.ok,
         printUnavailableReason: printReady.reason,
         questionGroup,
@@ -1228,6 +1240,14 @@ export function createDraftPaperStore({
     rows.forEach((row, index) => update.run(index + 1, row.id))
   }
 
+  function assertGroupAddableToDraft(bankDb, groupId) {
+    if (groupHidden(groupId)) throw publicationNotFound()
+    const [card] = selectQuestionGroupCards(bankDb, 'WHERE id = ?', [groupId])
+    if (!card) throw new Error(`questionGroupId not found: ${groupId}`)
+    const ready = isGroupPrintReady(bankDb, groupId)
+    if (!ready.ok) throw new Error(ready.reason || '题组暂不可打印')
+  }
+
   // The caller validates the resulting ordered draft before committing the
   // transaction. The candidate itself must still be present and print-ready.
   //
@@ -1241,11 +1261,7 @@ export function createDraftPaperStore({
       .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
       .get(draftPaperId, userId)
     if (!ownedDraft) throw new Error('Draft paper not found')
-    if (groupHidden(groupId)) throw publicationNotFound()
-    const [card] = selectQuestionGroupCards(bankDb, 'WHERE id = ?', [groupId])
-    if (!card) throw new Error(`questionGroupId not found: ${groupId}`)
-    const ready = isGroupPrintReady(bankDb, groupId)
-    if (!ready.ok) throw new Error(ready.reason || '题组暂不可打印')
+    assertGroupAddableToDraft(bankDb, groupId)
     const existing = userDb
       .prepare('SELECT id FROM draft_paper_items WHERE draft_paper_id = ? AND group_id = ?')
       .get(draftPaperId, groupId)
@@ -1344,19 +1360,98 @@ export function createDraftPaperStore({
     }
   }
 
+  function readOwnedDraftEditFields(userDb, userId, draftPaperId) {
+    const row = userDb.prepare(`
+      SELECT title, student_label, print_form
+      FROM draft_papers
+      WHERE id = ? AND user_id = ? AND status = 'active'
+    `).get(draftPaperId, userId)
+    if (!row) throw new Error('Draft paper not found')
+    return draftMetadataEditFields(row)
+  }
+
+  function draftEditConflict(message = '草稿卷已变动，请刷新后重试') {
+    return Object.assign(new Error(message), { status: 409, code: 'DRAFT_EDIT_CONFLICT' })
+  }
+
+  function assertDraftFingerprint(expected, metadata, rows) {
+    if (typeof expected !== 'string' || !expected.trim()) throw new Error('缺少有效的草稿卷编辑指纹')
+    const current = draftEditFingerprint({ ...metadata, items: rows.map(draftItemEditFields) })
+    if (current !== expected) throw draftEditConflict()
+  }
+
+  function replaceDraftPaperItem(userId, draftPaperId, itemId, input) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: false })
+    try {
+      const bankDb = openDatabase()
+      try {
+        userDb.exec('BEGIN IMMEDIATE')
+        try {
+          const metadata = readOwnedDraftEditFields(userDb, userId, draftPaperId)
+          const rows = readDraftItemRows(userDb, draftPaperId)
+          const previous = rows.find(row => row.id === itemId)
+          if (!previous) throw new Error('Draft item not found')
+          const { expectedFingerprint, targetGroupId, replacementItemId } = input ?? {}
+          assertDraftFingerprint(expectedFingerprint, metadata, rows)
+          if (typeof targetGroupId !== 'string' || !targetGroupId.trim() || targetGroupId === previous.group_id) {
+            throw new Error('替换目标题组无效')
+          }
+          if (typeof replacementItemId !== 'string'
+            || !/^draft-item-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(replacementItemId)) {
+            throw new Error('替换条目标识无效')
+          }
+          if (rows.some(row => row.group_id === targetGroupId)) throw draftEditConflict('替换目标已在草稿卷中')
+          if (userDb.prepare('SELECT 1 FROM draft_paper_items WHERE id = ?').get(replacementItemId)) {
+            throw draftEditConflict()
+          }
+          assertGroupAddableToDraft(bankDb, targetGroupId)
+          const sourcePaperId = storedSourcePaperId(bankDb, targetGroupId)
+          const { orderIndex, pageBreakBefore } = draftItemEditFields(previous)
+          userDb.prepare('DELETE FROM draft_paper_items WHERE id = ? AND draft_paper_id = ?').run(itemId, draftPaperId)
+          userDb.prepare(`
+            INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
+            VALUES (?, ?, ?, ?, ?, ?)
+          `).run(replacementItemId, draftPaperId, targetGroupId, sourcePaperId, orderIndex, pageBreakBefore ? 1 : 0)
+          const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
+          const replaced = {
+            previousItemId: itemId,
+            previousGroupId: previous.group_id,
+            newItemId: replacementItemId,
+            newGroupId: targetGroupId,
+            orderIndex,
+            pageBreakBefore,
+            expectedFingerprint: draftEditFingerprint(draftPaper),
+          }
+          userDb.exec('COMMIT')
+          return { draftPaper, replaced }
+        } catch (error) {
+          userDb.exec('ROLLBACK')
+          throw error
+        }
+      } finally {
+        bankDb.close()
+      }
+    } finally {
+      userDb.close()
+    }
+  }
+
   function updateDraftPaper(userId, draftPaperId, input) {
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      userDb.exec('BEGIN')
+      const expectedFingerprint = input?.expectedFingerprint
+      userDb.exec(expectedFingerprint === undefined ? 'BEGIN' : 'BEGIN IMMEDIATE')
       try {
-        const ownedDraft = userDb
-          .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
-          .get(draftPaperId, userId)
-        if (!ownedDraft) throw new Error('Draft paper not found')
         ensureStudentLabelColumn(userDb)
         ensurePrintFormColumn(userDb)
+        const metadata = readOwnedDraftEditFields(userDb, userId, draftPaperId)
+        if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('草稿卷编辑参数无效')
+        if (expectedFingerprint !== undefined) {
+          assertDraftFingerprint(expectedFingerprint, metadata, readDraftItemRows(userDb, draftPaperId))
+        }
         if (Object.prototype.hasOwnProperty.call(input, 'title')) {
           const title = String(input.title || '').trim() || makeDraftPaperTitle()
           userDb.prepare('UPDATE draft_papers SET title = ?, updated_at = datetime(\'now\') WHERE id = ? AND user_id = ?').run(title, draftPaperId, userId)
@@ -1634,7 +1729,7 @@ export function createDraftPaperStore({
     try {
       const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
       if (!draftPaper) throw new Error('Draft paper not found')
-      return await renderDraftProduct(draftPaper, bankDb, product)
+      return await renderDraftProduct(draftPaper, bankDb, product, userId)
     } finally {
       userDb.close()
       bankDb.close()
@@ -1826,36 +1921,53 @@ export function createDraftPaperStore({
   // teacher's 「前置分页」 is never overridden by planned breaks. The preview
   // (GET /pagination?product=student), Print HTML, the PDF download and My
   // Space all read this same cached render.
-  async function renderDraftProduct(draftPaper, bankDb, product) {
-      requireDraftPaperProduct(product)
-      const prepared = preparePaperProduct(draftPaper, bankDb, product)
-      const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
-      const sourcePublications = bindProductSources(prepared, null)
-      const signature = draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
-        canonical: consumptionSignature(canonicalConsumption),
-        sourcePublications,
-        references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
-      }))
-      const cacheKey = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
-      const cached = draftPaginationCacheGet(cacheKey)
-      const itemsByGroupId = new Map(selected.map(item => [item.groupId, item.id]))
-      const suggestionsFor = paginatedHtml => product === 'answerOnly' ? []
-        : derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
-      if (cached?.signature === signature) {
-        return { ...cached, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(cached.paginatedHtml) }
-      }
-      const html = product === 'answerOnly'
-        ? buildAnswerOnlyProductHtml(draftPaper, prepared)
-        : applyDraftStudentLayout(buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
-          includeListening: true, canonicalConsumption, exportItems }))
-      const rendered = await renderPaginatedPaper(html)
-      const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, {
-        groupIds: product === 'answerOnly' ? null : selected.map(item => item.groupId), pageCount: rendered.pageCount,
-      })
+  async function renderDraftProduct(draftPaper, bankDb, product, userId) {
+    requireDraftPaperProduct(product)
+    const prepared = preparePaperProduct(draftPaper, bankDb, product)
+    const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
+    const sourcePublications = bindProductSources(prepared, null)
+    const signature = draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
+      canonical: consumptionSignature(canonicalConsumption),
+      sourcePublications,
+      references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
+    }))
+    const cacheKey = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
+    const cached = draftPaginationCacheGet(cacheKey)
+    const itemsByGroupId = new Map(selected.map(item => [item.groupId, item.id]))
+    const suggestionsFor = paginatedHtml => product === 'answerOnly' ? []
+      : derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
+    if (cached?.signature === signature) {
+      return { ...cached, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(cached.paginatedHtml) }
+    }
+
+    const inFlightKey = JSON.stringify([userId, draftPaper.id, product, signature])
+    const inFlight = inFlightDraftProductRenders.get(inFlightKey)
+    if (inFlight) {
+      const result = await inFlight
+      return { ...result, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(result.paginatedHtml) }
+    }
+
+    // Prepare all DB-dependent inputs before sharing the render. The browser
+    // may stop reading one response, but the same render also serves exports.
+    const html = product === 'answerOnly'
+      ? buildAnswerOnlyProductHtml(draftPaper, prepared)
+      : applyDraftStudentLayout(buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
+        includeListening: true, canonicalConsumption, exportItems }))
+    const groupIds = product === 'answerOnly' ? null : selected.map(item => item.groupId)
+    const render = renderPaginatedPaper(html).then(rendered => {
+      const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
       const result = { paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount,
         signature, product, sourcePublications }
       draftPaginationCacheSet(cacheKey, result)
-      return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(paginatedHtml) }
+      return result
+    })
+    inFlightDraftProductRenders.set(inFlightKey, render)
+    try {
+      const result = await render
+      return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(result.paginatedHtml) }
+    } finally {
+      if (inFlightDraftProductRenders.get(inFlightKey) === render) inFlightDraftProductRenders.delete(inFlightKey)
+    }
   }
 
   // draft-desk-b step2/3 (MF-3/MF-4/MF-3-step3, plan.md "步2 — DOM 契约 + 缓存解耦" /
@@ -1945,6 +2057,7 @@ export function createDraftPaperStore({
     openDraftPaper,
     migrateAssemblyBasketToDraftPaper,
     patchDraftPaperItem,
+    replaceDraftPaperItem,
     restoreDraftPaperItem,
     updateDraftPaper,
   }
