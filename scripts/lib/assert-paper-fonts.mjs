@@ -71,10 +71,16 @@ export async function assertPaperFonts(page, selector, { paperLaneOnly = false }
       } else if (laneOnly) {
         assert(fonts.some(font => matching(font.postScriptName)), `Wrong paper face for node ${index} (${element}): ${JSON.stringify(fonts)}`)
       }
+      let spacingGlyphsLeft = [...text].filter(char => /\s/u.test(char)).length
       for (const font of fonts) {
         assert.ok(font.isCustomFont && /^(TeXGyreTermes-|SourceHanSerifCN-|EQBWebHanSerif-(?:Regular|Bold)-(?:\d+|core|supplement|fallback-\d+)$)/.test(font.postScriptName),
           `Unexpected paper font in ${element}: ${JSON.stringify(font)}`)
-        if (laneOnly && leaf) assert(matching(font.postScriptName) && (!expected?.size || expected.has(providerFamily(font.postScriptName))), `Wrong paper face for node ${index} (${element}): ${font.postScriptName}`)
+        if (laneOnly && leaf) {
+          const usesAnotherFamily = expected?.size && !expected.has(providerFamily(font.postScriptName))
+          if (usesAnotherFamily) spacingGlyphsLeft -= font.glyphCount
+          assert(matching(font.postScriptName) && spacingGlyphsLeft >= 0,
+            `Wrong paper face for node ${index} (${element}): ${JSON.stringify(font)}`)
+        }
         used.add(font.postScriptName)
       }
     }

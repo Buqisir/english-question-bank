@@ -201,11 +201,27 @@ function serveAccountingFixture(url, response) {
       const mode = new URLSearchParams(location.search).get('mode')
       const mark = (name, detail) => performance.mark('eqb-paper-open:' + name, { detail })
       const step = n => '/__bench-accounting-step?n=' + n
+      const cached = n => step('cache' + n) + '&cache=1'
       async function waitFor(url, after) {
         if (after) mark('request', { url, after })
         await (await fetch(url)).text()
       }
-      if (mode === 'business') {
+      if (mode === 'prime') {
+        Promise.all(Array.from({ length: 4 }, (_, i) => waitFor(cached(i + 1))))
+          .then(() => { window.accountingReady = true })
+      } else if (mode === 'partition') {
+        const button = document.querySelector('#open')
+        button.onpointerenter = async () => {
+          await waitFor('/api/paper-browse/open?probe=prefetch')
+          window.prefetchReady = true
+        }
+        button.onclick = async () => {
+          window.clickAt = performance.timeOrigin + performance.now()
+          await waitFor('/api/paper-browse/open?probe=click')
+          window.visibleAt = performance.timeOrigin + performance.now()
+          window.accountingReady = true
+        }
+      } else if (mode === 'business') {
         document.querySelector('#open').onclick = async () => {
           await Promise.all([
             waitFor('/api/paper-browse/open?probe=1'),
@@ -217,6 +233,21 @@ function serveAccountingFixture(url, response) {
         mark('bootstrap-start')
         mark('bootstrap-ready')
         ;(async () => {
+          if (mode === 'weighted') {
+            await Promise.all([
+              (async () => {
+                await waitFor(step(1))
+                await waitFor(step(2), [step(1)])
+                await waitFor(step(3), [step(2)])
+              })(),
+              (async () => {
+                for (let i = 1; i <= 4; i++) await waitFor(cached(i), i > 1 ? [cached(i - 1)] : undefined)
+              })(),
+            ])
+            mark('ready-dependencies', { after: [step(3), cached(4)] })
+            window.accountingReady = true
+            return
+          }
           await waitFor(step(1))
           if (mode === 'serial') {
             await waitFor(step(2), [step(1)])
@@ -232,7 +263,7 @@ function serveAccountingFixture(url, response) {
   } else if (url.pathname === '/__bench-accounting-step'
       || (url.pathname === '/api/paper-browse/open' && url.searchParams.has('probe'))
       || url.pathname === '/paper-assets/probe/versions/v1/analyses/writing-analysis-v1.json') {
-    response.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' })
+    response.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': url.searchParams.has('cache') ? 'public, max-age=3600, immutable' : 'no-store' })
     response.end('{}')
   } else return false
   return true
@@ -243,8 +274,11 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
   try {
     const page = await context.newPage()
     const { events } = await observeNetwork(context, page, PROFILES.fast)
-    for (const [mode, rounds] of [['parallel', 4], ['serial', 5]]) {
+    await page.goto(`${front.base}/__bench-accounting?mode=prime`)
+    await page.waitForFunction(() => window.accountingReady)
+    for (const [mode, rounds] of [['parallel', 4], ['serial', 5], ['weighted', 5]]) {
       const start = events.length
+      const accessStart = front.access.length
       await page.goto(`${front.base}/__bench-accounting?mode=${mode}`)
       await page.waitForFunction(() => window.accountingReady)
       const { marks, timeOrigin } = await page.evaluate(() => ({
@@ -252,6 +286,10 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
         timeOrigin: performance.timeOrigin,
       }))
       const causal = paperOpenCriticalChain({ requests: events.slice(start), marks, timeOrigin })
+      if (mode === 'weighted' && (
+        front.access.slice(accessStart).some(row => row.url.includes('cache=1'))
+        || events.slice(start).filter(row => row.url.includes('cache=1') && row.cache).length !== 4
+      )) throw new Error('Weighted fixture did not reuse all four native cache entries')
       if (causal.rounds !== rounds) throw new Error(`Accounting fixture ${mode}: ${JSON.stringify(causal)}`)
       const misses = evaluateTargets([{ profile: 'fast', protocol: 'h2', kind: 'cold', visible: 1300, fontTransferBytes: 400000, fontAccess: [], causal }])
       if (misses.length !== Number(rounds > 4)) throw new Error(`Critical round was misclassified: ${JSON.stringify(misses)}`)
@@ -266,6 +304,18 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       clickRequests: count, prefetchRequests: 0,
     }])
     if (count !== 2 || misses[0]?.value !== 2) throw new Error(`Sidecar undercount: ${JSON.stringify(misses)}`)
+    await page.goto(`${front.base}/__bench-accounting?mode=partition`)
+    const cursor = front.access.length
+    const trigger = page.locator('#open')
+    await trigger.hover()
+    await page.waitForFunction(() => window.prefetchReady)
+    await trigger.click()
+    await page.waitForFunction(() => window.accountingReady)
+    const [clickAt, visibleAt] = await page.evaluate(() => [window.clickAt, window.visibleAt])
+    const split = splitListBusinessAccess(front.access, cursor, clickAt, visibleAt)
+    if (split.prefetchRequests !== 1 || split.clickRequests !== 1 || split.listBusinessRequests !== 2) {
+      throw new Error(`Late prefetch partition: ${JSON.stringify(split)}`)
+    }
     await context.addInitScript(PROBE, target)
     await context.addInitScript(() => {
       const observer = new MutationObserver(() => {
@@ -289,7 +339,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       }
       throw new Error(`${kind} incorrectly accepted a paper with a missing supported group`)
     }
-    log('PASS accounting: parallel 4 rounds, serial 5 fails, an extra real sidecar counts and fails, incomplete paper fails timing and census')
+    log('PASS accounting: parallel 4, serial and cache-weighted 5 fail, two business visits count, incomplete paper fails timing and census')
   } finally {
     await context.close()
   }
