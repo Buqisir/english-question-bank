@@ -183,6 +183,8 @@ function NotebookSheet({
             }
             return
           }
+          // The active view can reread after an uncertain write without settling this removal.
+          if (!mounted.current) notifyChanged(true)
         }
       }
       if (!mounted.current) return

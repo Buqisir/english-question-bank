@@ -385,6 +385,13 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
     const generation = viewGeneration.current
     const isCurrent = () => generation === viewGeneration.current
     const key = deletionKey(userId, action)
+    const refreshVisiblePdf = async () => {
+      while (pdfVisible.current) {
+        // A section change may invalidate this read. If PDF is already
+        // visible again, keep the write locked through a current response.
+        if (await readSnapshot() !== undefined) break
+      }
+    }
     const commit = async (apply: () => void, refresh = false) => {
       if (key) pendingDeletions.current.delete(key)
       const current = isCurrent()
@@ -394,32 +401,20 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       }
       // A late receipt still changes the active shelf. Keep batched folder
       // migrations under this submission lock until their full read settles.
-      if (refresh || !current) {
-        while (pdfVisible.current) {
-          // A section change may invalidate this read. If PDF is already
-          // visible again, keep the write locked through a current response.
-          if (await readSnapshot() !== undefined) break
-        }
-      }
+      if (refresh || !current) await refreshVisiblePdf()
     }
     const verify = async () => {
-      if (!isCurrent()) return
-      let missingFile = false
-      try {
-        const next = await readSnapshot(false)
-        if (!isCurrent()) return
-        if (next && confirmOutcome(next)) {
-          if (key) pendingDeletions.current.delete(key)
-          setCheckOutcome(null)
-          onConfirmed()
-          return
-        }
-        if (next && action?.kind === 'delete-file') {
-          missingFile = !next.artifacts.some((item) => item.id === action.artifact.id)
-        }
-      } catch {
-        if (!isCurrent()) return
+      if (!isCurrent()) return refreshVisiblePdf()
+      const next = await readSnapshot(false).catch(() => undefined)
+      if (!isCurrent()) return refreshVisiblePdf()
+      if (next && confirmOutcome(next)) {
+        if (key) pendingDeletions.current.delete(key)
+        setCheckOutcome(null)
+        onConfirmed()
+        return
       }
+      const missingFile = next && action?.kind === 'delete-file'
+        && !next.artifacts.some((item) => item.id === action.artifact.id)
       setActionError(missingFile
         ? '当前列表中已没有此文件，无法确认删除结果。'
         : '暂时无法确认操作结果，请核实结果。')

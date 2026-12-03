@@ -102,7 +102,7 @@ async function awaitedSignal(signal, label) {
   }
 }
 
-async function holdExchange(page, pattern, { beforeRequest = false, override } = {}) {
+async function holdExchange(page, pattern, { beforeRequest = false, override, dropResponse = false } = {}) {
   const held = Promise.withResolvers()
   const proceed = Promise.withResolvers()
   const delivery = Promise.withResolvers()
@@ -113,15 +113,20 @@ async function holdExchange(page, pattern, { beforeRequest = false, override } =
     try {
       if (beforeRequest) {
         held.resolve()
-        await proceed.promise
+        if (await proceed.promise === false) {
+          await route.abort()
+          delivery.resolve(null)
+          return
+        }
       }
       const reply = override ?? { response: await route.fetch() }
       if (!beforeRequest) {
         held.resolve()
         await proceed.promise
       }
-      await route.fulfill(reply)
-      delivery.resolve()
+      if (dropResponse) await route.abort()
+      else await route.fulfill(reply)
+      delivery.resolve(reply.response?.status() ?? null)
     } catch (error) {
       held.resolve(error)
       delivery.resolve(error)
@@ -139,7 +144,7 @@ async function holdExchange(page, pattern, { beforeRequest = false, override } =
 }
 
 const holdResponse = (page, pattern, override) => holdExchange(page, pattern, { override })
-const holdRequest = (page, pattern) => holdExchange(page, pattern, { beforeRequest: true })
+const holdRequest = (page, pattern, { dropResponse = false } = {}) => holdExchange(page, pattern, { beforeRequest: true, dropResponse })
 
 async function savePdf(page, origin, groupId, folderName) {
   const add = await page.request.post(`${origin}/api/draft-papers/current/items`, { data: { groupId } })
@@ -246,6 +251,44 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
     await row.getByRole('heading', { name: lateTitle }).waitFor()
     await lateWrite.dispose()
     console.log('PASS desktop: commit delayed until after PDF re-entry triggers a fresh shelf read')
+
+    let shelfTitle = lateTitle
+    for (const commitOnServer of [true, false]) {
+      const attemptedTitle = commitOnServer ? `${prefix} 提交后丢回执` : `${prefix} 提交前断开`
+      const lostPatch = await holdRequest(page, fileRequest, { dropResponse: true })
+      let patchCount = 0
+      const countPatch = (request) => {
+        if (request.method() === 'PATCH' && request.url().endsWith(`/artifacts/${artifact.id}`)) patchCount += 1
+      }
+      page.on('request', countPatch)
+      await submitRename(attemptedTitle)
+      await awaitedSignal(lostPatch.held, 'rename held before server')
+      await leaveShelf()
+      const [beforeWrite] = await Promise.all([page.waitForResponse(readShelf), returnToShelf()])
+      assert.equal((await beforeWrite.json()).artifacts.find((item) => item.id === artifact.id).title, shelfTitle)
+      await row.getByRole('heading', { name: shelfTitle }).waitFor()
+      const priorFocus = await page.evaluateHandle(() => document.activeElement)
+      const activityRead = page.waitForResponse(readShelf)
+      lostPatch.release(commitOnServer)
+      const [upstreamStatus, refreshed] = await Promise.all([
+        awaitedSignal(lostPatch.delivered, 'rename with lost receipt'), activityRead,
+      ])
+      assert.equal(upstreamStatus, commitOnServer ? 200 : null)
+      if (commitOnServer) shelfTitle = attemptedTitle
+      assert.ok(refreshed.ok())
+      assert.equal((await refreshed.json()).artifacts.find((item) => item.id === artifact.id).title, shelfTitle)
+      assert.equal((await folderSnapshot(page, origin)).artifacts.find((item) => item.id === artifact.id).title, shelfTitle)
+      await row.getByRole('heading', { name: shelfTitle }).waitFor()
+      await trigger().and(page.locator('button:enabled')).waitFor()
+      assert.equal(await editor.count(), 0)
+      assert.equal(await page.getByRole('status').filter({ hasText: '文件已改名。' }).count(), 0)
+      assert.equal(await priorFocus.evaluate((element) => element === document.activeElement), true)
+      await priorFocus.dispose()
+      assert.equal(patchCount, 1)
+      page.off('request', countPatch)
+      await lostPatch.dispose()
+      console.log(`PASS desktop: re-entered shelf rereads after one UNKNOWN PATCH, server ${commitOnServer ? 'committed' : 'never received the write'}`)
+    }
 
     await leaveShelf()
     const failedRead = await holdResponse(page, '**/api/my-space', { status: 500, json: { error: '验证后台读取失败' } })
@@ -698,44 +741,70 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   await desktop.getByText('这一卷还没有生词。').waitFor()
   console.log('PASS notebook: newer rendered detail settles a confirmed deletion and restores focus')
 
-  await desktop.goto(paperUrl)
-  const detachedWord = await addWordFromPaper(desktop, group, 'dates')
   const listUrl = `${origin}/?view=vocabulary-notebook`
   const readList = (response) => response.url().endsWith('/api/vocabulary-notebook/papers')
   const listing = (tab) => tab.getByRole('button', { name: 'Canonical User Scope Verify', exact: true })
-  await desktop.goto(listUrl)
-  const listPeer = await desktop.context().newPage()
-  await listPeer.goto(listUrl)
-  await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
-  await listing(desktop).click()
-  const detachedRequest = `**/api/vocabulary-notebook/entries/${detachedWord.entryId}`
-  const delayedDelete = await holdRequest(desktop, detachedRequest)
-  let detachedDeleteCount = 0
-  const countDelete = (request) => {
-    if (request.method() === 'DELETE' && request.url().endsWith(`/entries/${detachedWord.entryId}`)) detachedDeleteCount += 1
+  const entryCount = async (response) => {
+    assert.ok(response.ok())
+    return (await response.json()).papers.find((paper) => paper.paperId === paperId)?.entryCount ?? 0
   }
-  desktop.on('request', countDelete)
-  await desktop.locator(`[data-entry-id="${detachedWord.entryId}"] .notebook-delete-word`).click()
-  await desktop.getByRole('alertdialog').getByRole('button', { name: '删除词条', exact: true }).click()
-  await awaitedSignal(delayedDelete.held, 'entry deletion before server submission')
-  // Browser back is a same-document navigation even while the sheet modal is open.
-  const [beforeDelete] = await Promise.all([desktop.waitForResponse(readList), desktop.goBack()])
-  assert.equal((await beforeDelete.json()).papers.find((paper) => paper.paperId === paperId).entryCount, 1)
-  await listing(desktop).getByText('1 个生词', { exact: true }).waitFor()
-  const refreshedLists = Promise.all([desktop.waitForResponse(readList), listPeer.waitForResponse(readList)])
-  delayedDelete.release()
-  for (const refreshedList of await refreshedLists) {
-    assert.ok(refreshedList.ok())
-    assert.ok(!(await refreshedList.json()).papers.some((paper) => paper.paperId === paperId))
+  for (const receipt of ['acknowledged', 'lost-after-commit', 'lost-before-submit']) {
+    const commitOnServer = receipt !== 'lost-before-submit'
+    const expectedCount = commitOnServer ? 0 : 1
+    await desktop.goto(paperUrl)
+    const detachedWord = await addWordFromPaper(desktop, group, 'dates')
+    await desktop.goto(listUrl)
+    const listPeer = await desktop.context().newPage()
+    const [initialPeerList] = await Promise.all([listPeer.waitForResponse(readList), listPeer.goto(listUrl)])
+    assert.equal(await entryCount(initialPeerList), 1)
+    await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
+    await listing(desktop).click()
+    const entryPath = `/api/vocabulary-notebook/entries/${detachedWord.entryId}`
+    const delayedDelete = await holdRequest(desktop, `**${entryPath}`, { dropResponse: receipt !== 'acknowledged' })
+    let detachedDeleteCount = 0
+    const countDelete = (request) => {
+      if (request.method() === 'DELETE' && request.url().endsWith(entryPath)) detachedDeleteCount += 1
+    }
+    desktop.on('request', countDelete)
+    const target = desktop.locator(`[data-entry-id="${detachedWord.entryId}"] .notebook-delete-word`)
+    await target.click()
+    const removal = desktop.getByRole('alertdialog')
+    await removal.getByRole('button', { name: '删除词条', exact: true }).click()
+    await awaitedSignal(delayedDelete.held, 'entry deletion before server submission')
+    // Browser back is a same-document navigation even while the sheet modal is open.
+    const [beforeDelete] = await Promise.all([desktop.waitForResponse(readList), desktop.goBack()])
+    assert.equal(await entryCount(beforeDelete), 1)
+    await listing(desktop).getByText('1 个生词', { exact: true }).waitFor()
+    const refreshedLists = Promise.all([desktop.waitForResponse(readList), listPeer.waitForResponse(readList)])
+    delayedDelete.release(commitOnServer)
+    const [upstreamStatus, listResponses] = await Promise.all([
+      awaitedSignal(delayedDelete.delivered, 'detached deletion decision'), refreshedLists,
+    ])
+    assert.equal(upstreamStatus, commitOnServer ? 200 : null)
+    for (const response of listResponses) assert.equal(await entryCount(response), expectedCount)
+    assert.equal(await entryCount(await desktop.request.get(`${origin}/api/vocabulary-notebook/papers`)), expectedCount)
+
+    if (commitOnServer) {
+      await Promise.all([listing(desktop).waitFor({ state: 'hidden' }), listing(listPeer).waitFor({ state: 'hidden' })])
+      await Promise.all([desktop.waitForResponse(readList), desktop.reload()])
+      await listing(desktop).waitFor({ state: 'hidden' })
+    } else {
+      await Promise.all([desktop, listPeer].map((tab) => listing(tab).getByText('1 个生词', { exact: true }).waitFor()))
+      await listing(desktop).click()
+      await target.click()
+      await removal.getByRole('button', { name: '核实结果', exact: true }).click()
+      await removal.getByText('暂时无法确认删除结果，请核实结果。').waitFor()
+      assert.equal(await removal.getByRole('button', { name: '删除词条', exact: true }).count(), 0)
+      await removal.getByRole('button', { name: '取消', exact: true }).click()
+      await removal.waitFor({ state: 'hidden' })
+      await target.waitFor()
+    }
+    assert.equal(detachedDeleteCount, 1)
+    desktop.off('request', countDelete)
+    await delayedDelete.dispose()
+    await listPeer.close()
+    console.log(`PASS notebook: one detached DELETE (${receipt}); same-tab and peer lists reread the stored count`)
   }
-  await Promise.all([listing(desktop).waitFor({ state: 'hidden' }), listing(listPeer).waitFor({ state: 'hidden' })])
-  assert.equal(detachedDeleteCount, 1)
-  desktop.off('request', countDelete)
-  await delayedDelete.dispose()
-  await listPeer.close()
-  await Promise.all([desktop.waitForResponse(readList), desktop.reload()])
-  await listing(desktop).waitFor({ state: 'hidden' })
-  console.log('PASS notebook: one DELETE starts after leaving sheet; current same tab and peer list both refresh')
 
   await mobile.addInitScript(() => {
     const Channel = window.BroadcastChannel

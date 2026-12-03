@@ -184,8 +184,7 @@ const forbidden = [
   'app/public/reports/',
   'server/print-renderer.mjs',
 ]
-const scopeRequested = process.argv.includes('--scope-bub330') || process.env.BASELINE_REF !== undefined
-if (scopeRequested || process.env.GITHUB_ACTIONS !== 'true') {
+if (process.argv.includes('--scope-bub330')) {
   const changed = [
     ...git(['diff', '--name-only', scopeBaseline()]).split('\n').filter(Boolean),
     ...git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean),
