@@ -98,6 +98,8 @@ export function identifyPaperOrder(request, scripts, documents) {
   return { token: document.token, phase: site.phase }
 }
 
+export class TargetDocumentChangedError extends Error {}
+
 export async function installPaperOrderObserver(cdp) {
   const contexts = new Map()
   const frameLoaders = new Map()
@@ -131,6 +133,19 @@ export async function installPaperOrderObserver(cdp) {
     const { frameTree: { frame } } = await cdp.send('Page.getFrameTree')
     return frame
   }
+  function assertObservedDocument({ frameId, loaderId, revision }) {
+    if (revision !== topDocumentRevision || (frameLoaders.has(frameId) && frameLoaders.get(frameId) !== loaderId)) {
+      throw new TargetDocumentChangedError('Target document changed after preparing paper ordering')
+    }
+  }
+  async function assertDocument(identity) {
+    assertObservedDocument(identity)
+    const frame = await topFrame()
+    if (frame.id !== identity.frameId || frame.loaderId !== identity.loaderId) {
+      throw new TargetDocumentChangedError('Target document changed after preparing paper ordering')
+    }
+    assertObservedDocument(identity)
+  }
   return {
     async arm(page, selector, mode) {
       if (!debugging) {
@@ -143,7 +158,7 @@ export async function installPaperOrderObserver(cdp) {
       const after = await topFrame()
       const document = [...documents.values()].find(entry => entry.token === token)
       if (before.id !== after.id || before.loaderId !== after.loaderId || revision !== topDocumentRevision) {
-        throw new Error('Target document changed while preparing paper ordering')
+        throw new TargetDocumentChangedError('Target document changed while preparing paper ordering')
       }
       const identity = { token, frameId: after.id, loaderId: after.loaderId, revision }
       if (!document || document.frameId !== after.id) {
@@ -152,17 +167,25 @@ export async function installPaperOrderObserver(cdp) {
       document.loaderId = after.loaderId
       return identity
     },
-    async assertDocument({ frameId, loaderId, revision }) {
-      const frame = await topFrame()
-      if (frame.id !== frameId || frame.loaderId !== loaderId || revision !== topDocumentRevision
-          || (frameLoaders.has(frameId) && frameLoaders.get(frameId) !== loaderId)) {
-        throw new Error('Target document changed after preparing paper ordering')
+    assertObservedDocument,
+    assertDocument,
+    async collect(page, events, identity) {
+      assertObservedDocument(identity)
+      const { token } = identity
+      let snapshot
+      try {
+        snapshot = await page.evaluate(() => window.__eqbPaperOpenOrder?.snapshot())
+      } catch (error) {
+        // Evaluation can fail while the default context is being replaced.
+        await assertDocument(identity)
+        throw error
       }
-    },
-    async collect(page, events, token) {
-      const snapshot = await page.evaluate(() => window.__eqbPaperOpenOrder?.snapshot())
-      if (!snapshot || snapshot.token !== token || snapshot.issue || !snapshot.intent || !snapshot.click || !snapshot.visible) {
-        throw new Error(`Unresolved paper opening network: ${snapshot?.issue ?? 'missing target events or changed document'}`)
+      if (snapshot?.token && snapshot.token !== token) {
+        throw new TargetDocumentChangedError('Target document changed while collecting paper ordering')
+      }
+      if (!snapshot) await assertDocument(identity)
+      if (!snapshot || snapshot.issue || !snapshot.intent || !snapshot.click || !snapshot.visible) {
+        throw new Error(`Unresolved paper opening network: ${snapshot?.issue ?? 'missing target events'}`)
       }
       if (![...documents.values()].some(document => document.token === token)) {
         throw new Error('Unresolved paper opening network: missing CDP identity for target document')
@@ -177,6 +200,7 @@ export async function installPaperOrderObserver(cdp) {
         }
         checked.add(id)
       }
+      assertObservedDocument(identity)
       return events.map(request => ({ ...request, order: identifyPaperOrder(request, scripts, documents) }))
     },
   }

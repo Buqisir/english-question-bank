@@ -3,8 +3,9 @@ import { EventEmitter } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
-import { addPaperProbe, assertCompletePaperGroups, createPaperScenarioLedger, evaluateTargets, observeNetwork, openFromList, splitListBusinessAccess as splitBusiness } from './bench-paper-open.mjs'
-import { identifyPaperOrder, installPaperOrderObserver, paperOrderSource } from './lib/paper-open-order.mjs'
+import { addPaperProbe, assertCompletePaperGroups, captureCrossFontWitnesses, createPaperScenarioLedger, evaluateTargets,
+  includeFontAccess, observeNetwork, openFromList, settleListAccess, splitListBusinessAccess as splitBusiness } from './bench-paper-open.mjs'
+import { identifyPaperOrder, installPaperOrderObserver, paperOrderSource, TargetDocumentChangedError } from './lib/paper-open-order.mjs'
 import { expectedPaperFamilies, matchesPaperFace } from './lib/assert-paper-fonts.mjs'
 
 import { planPaperCensus, ticket32PaperCensus } from './lib/paper-open-census.mjs'
@@ -265,6 +266,83 @@ assert.throws(() => splitBusiness(collisionReceipts, [knownHop(1), cancellation,
   return true
 })
 
+const wireFont = '/assets/paper-fonts/termes-regular.32f7f7b9ff3749d7.woff2'
+const wireServer = (id, url) => ({ id, url, method: 'GET', started: 30 })
+const wireHop = (accessId, url, phase = 'click', extra) => ({
+  ...knownHop(accessId), url: origin + url, order: { token, phase }, ...extra,
+})
+const wireCursor = { token, eventStart: 0, accessStart: 0 }
+const wireRows = [wireServer('42', wireFont), wireServer('43', business)]
+function verifyWireDispute(rows, hops, businessLower, fontLower) {
+  for (const [include, lower] of [[undefined, businessLower], [includeFontAccess, fontLower]]) {
+    assert.throws(() => splitBusiness(rows, hops, wireCursor, origin, include), error => {
+      assert.equal(error.accounting.listBusinessRequests, null)
+      assert.equal(error.accounting.confirmedBusinessRequestsLowerBound, lower)
+      assert.match(error.message, /access 42|server access ID 42/)
+      return true
+    })
+  }
+}
+for (const phase of ['click', 'after']) {
+  verifyWireDispute(wireRows, [wireHop('42', wireFont, phase), wireHop('42', business, 'before'),
+    wireHop('43', business)], 1, 0)
+}
+verifyWireDispute([wireServer('42', business)], [wireHop('42', business),
+  wireHop('42', wireFont, 'click', { method: 'POST' })], 0, 0)
+verifyWireDispute([wireServer('42', business), wireServer('42', wireFont)], [wireHop('42', business)], 0, 0)
+verifyWireDispute([wireServer('42', wireFont)], [wireHop('42', wireFont, 'click', { id: 'redirect', hop: 0 }),
+  wireHop('42', business, 'click', { id: 'redirect', hop: 1 })], 0, 0)
+assert.throws(() => splitBusiness([wireServer('42', business)],
+  [wireHop('42', business), wireHop('42', '/application.js', 'click', { method: 'POST' })], wireCursor, origin), /access 42/)
+assert.equal(splitBusiness([wireServer('42', business)],
+  [wireHop('42', business), wireHop('43', wireFont, 'click', { order: undefined })], wireCursor, origin).listBusinessRequests, 1)
+assert.equal(splitBusiness([], [wireHop('42', business, 'click', { order: undefined })],
+  wireCursor, origin, includeFontAccess).listBusinessRequests, 0)
+
+function clippedWitness({ styles = {}, height = 0, boxTop = 2500, textTop = 2505, bodyClips = false } = {}) {
+  const rect = (top, height) => ({ left: 0, right: 14, top, bottom: top + height, width: 14, height })
+  const style = {
+    visibility: 'visible', opacity: '1', contentVisibility: 'visible', clipPath: 'none', clip: 'auto', maskImage: 'none',
+    rotate: 'none', perspective: 'none', transform: 'none', scale: 'none', contain: 'none',
+    overflowX: 'visible', overflowY: 'visible', overflowClipMargin: '0px', fontWeight: '400', fontStyle: 'normal',
+    borderTopLeftRadius: '0px', borderTopRightRadius: '0px', borderBottomLeftRadius: '0px', borderBottomRightRadius: '0px',
+    getPropertyValue: () => '',
+  }
+  const root = { style: { ...style, overflowX: bodyClips ? 'auto' : 'visible' } }
+  const body = { parentElement: root, style: { ...style, overflowY: 'auto' }, offsetHeight: 100, clientHeight: 100,
+    clientTop: 0, getBoundingClientRect: () => rect(0, 100) }
+  const box = { parentElement: body, style: { ...style, ...styles }, clientLeft: 0, clientTop: 0,
+    offsetWidth: 14, clientWidth: 14, offsetHeight: height, clientHeight: height, getBoundingClientRect: () => rect(boxTop, height) }
+  const element = { parentElement: box, style, closest: () => null }
+  const node = { data: String.fromCodePoint(0x9F00), parentElement: element }
+  const asset = { path: '/fallback', weight: 400, ranges: [[0x9F00, 0x9F00]] }
+  let pending = true
+  const context = {
+    asset, shell: { querySelector: () => element }, window: {}, URL, NodeFilter: { SHOW_TEXT: 4 },
+    getComputedStyle: element => element.style,
+    location: { origin }, performance: { getEntriesByType: () => [{ name: origin + asset.path, startTime: 0, responseEnd: 1 }] },
+    document: { scrollingElement: root, documentElement: root, body,
+      createRange: () => ({ setStart() {}, setEnd() {}, getClientRects: () => [rect(textTop, 20)] }),
+      createTreeWalker: () => ({ nextNode: () => pending ? (pending = false, node) : null }),
+    },
+  }
+  return runInNewContext(`(${captureCrossFontWitnesses})(shell, {
+    assets: [asset], termes: [{ weight: 400, style: 'normal', ranges: [] }],
+    source: { regularChars: '', boldChars: '' },
+  }, 0, 2).paths.length`, context)
+}
+for (const overflowY of ['hidden', 'clip', 'auto', 'scroll']) assert.equal(clippedWitness({ styles: { overflowY } }), 0, overflowY)
+for (const contain of ['paint', 'layout paint', 'content', 'strict']) assert.equal(clippedWitness({ styles: { contain } }), 0, contain)
+assert.equal(clippedWitness({ height: 100, styles: { overflowY: 'auto' }, textTop: 2700 }), 0)
+assert.equal(clippedWitness({ height: 100, styles: { overflowY: 'scroll', transform: 'matrix(1, 0, 0, 1, 184, 0)' } }), 1)
+assert.equal(clippedWitness({ height: 100, styles: { overflowY: 'auto', scale: '1.2' } }), 1)
+assert.equal(clippedWitness({ bodyClips: true }), 0)
+for (const styles of [
+  { transform: 'matrix(1, 1, 0, 1, 0, 0)' }, { rotate: '15deg' }, { scale: '-1' },
+  { transform: 'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)' },
+  { contentVisibility: 'auto' }, { opacity: '0' },
+]) assert.equal(clippedWitness({ height: 100, styles }), 0, JSON.stringify(styles))
+
 const listeners = new Map()
 const nativeCalls = []
 const returned = {}
@@ -365,7 +443,7 @@ const fakePage = {
   async waitForFunction() { assert.equal(actions.at(-1), 'click') },
   async waitForTimeout() {},
   async evaluate(_callback, args) {
-    if (typeof args === 'object') return 'doc'
+    if (args?.selector) return 'doc'
     return { bench: { visible: 441, started: 10, expected: target, visibleGroups: [], longtasks: [] },
       timeOrigin: 0, marks: [], nav: { responseEnd: 1, transferSize: 1, protocol: 'h2' },
       resources: [{ name: origin + '/assets/paper-fonts/han-400-test.woff2', startTime: 11, transferSize: 760 }],
@@ -388,6 +466,53 @@ assert.equal(measurements[0].fontTransferBytes, 760)
 assert.equal(measurements[0].listBusinessRequests, null)
 assert.match(errors[1].error, /Target document changed/)
 assert.match(errors[2].error, /button disappeared/)
+
+for (const mode of ['observed-navigation', 'unobserved-navigation', 'stable-delay']) {
+  let loaderId = 'original'
+  let checks = 0
+  let collections = 0
+  const wireEvents = []
+  const front = { base: origin, access: [wireServer('43', business)] }
+  const cdp = Object.assign(new EventEmitter(), {
+    async send(method) {
+      if (method === 'Debugger.getScriptSource') return { scriptSource: paperOrderSource }
+      if (method === 'Page.getFrameTree') {
+        checks++
+        return { frameTree: { frame: { id: 'frame', loaderId } } }
+      }
+    },
+  })
+  const order = await installPaperOrderObserver(cdp)
+  cdp.emit('Page.frameNavigated', { frame: { id: 'frame', loaderId } })
+  cdp.emit('Runtime.executionContextCreated', { context: { id: 7, auxData: { isDefault: true, frameId: 'frame' } } })
+  cdp.emit('Runtime.bindingCalled', { name: '__eqbPaperOrderDocument', executionContextId: 7, payload: token })
+  cdp.emit('Debugger.scriptParsed', { url: 'eqb-bench-paper-open-order.js', scriptId: 'script', executionContextId: 7 })
+  const page = { async evaluate(_fn, args) {
+    if (args?.selector) return token
+    collections++
+    if (mode === 'unobserved-navigation') {
+      loaderId = 'replacement'
+      return null
+    }
+    if (mode === 'observed-navigation') {
+      loaderId = 'replacement'
+      cdp.emit('Page.frameNavigated', { frame: { id: 'frame', loaderId } })
+    }
+    if (collections === 3) wireEvents.push({ ...wireHop('43', business), ...phaseRequest, loaderId })
+    return { token, intent: 1, click: 1, visible: 2 }
+  } }
+  const cursor = { ...await order.arm(page, '#open', 'click'), order, eventStart: 0, accessStart: 0 }
+  if (mode === 'stable-delay') {
+    const settled = await settleListAccess(front, wireEvents, cursor, page)
+    assert.equal(settled.clickRequests, 1)
+    assert.equal(collections, 3)
+    assert.equal(checks, 2)
+  } else {
+    await assert.rejects(settleListAccess(front, wireEvents, cursor, page), TargetDocumentChangedError)
+    assert.equal(collections, 1)
+    assert.equal(checks, mode === 'unobserved-navigation' ? 3 : 2)
+  }
+}
 
 for (const changeAfter of [2, 5]) {
   const changed = await installPaperOrderObserver(bindinglessCDP(changeAfter))
