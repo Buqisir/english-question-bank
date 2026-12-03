@@ -30,6 +30,7 @@ import http2 from 'node:http2'
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import zlib from 'node:zlib'
 import { assertPaperFonts } from './lib/assert-paper-fonts.mjs'
@@ -37,6 +38,7 @@ import { collectPaperText } from './lib/collect-paper-text.mjs'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
 import { installPaperOrderObserver, TargetDocumentChangedError } from './lib/paper-open-order.mjs'
 import { planPaperCensus, ticket32PaperCensus } from './lib/paper-open-census.mjs'
+import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'app')
@@ -79,7 +81,18 @@ async function startApi() {
   const assets = path.join(work, 'assets')
   const { seedFullCanonicalStore } = await import(pathToFileURL(path.join(ROOT, 'scripts/lib/canonicalFullSeed.mjs')).href)
   const seeded = seedFullCanonicalStore({ repositoryRoot: ROOT, storeDir: option('store'), bankDbPath: db, paperAssetsDir: assets })
-  log(`seeded ${seeded.papers.filter(p => !p.skipped).length} papers`)
+  const paperCount = seeded.papers.filter(paper => !paper.skipped).length
+  log(`seeded ${paperCount} papers`)
+  const bank = new DatabaseSync(db)
+  try {
+    const { ready, bindings, claims } = migrateGroupOwnershipFixture(bank, assets)
+    if (!ready || bindings < paperCount) {
+      throw new Error(`Benchmark ownership coverage is unverified: ${bindings} bindings for ${paperCount} papers`)
+    }
+    log('verified benchmark ownership coverage', { papers: paperCount, bindings, claims })
+  } finally {
+    bank.close()
+  }
   const user = spawnSync('node', ['scripts/create-user.mjs', '--username', OWNER.username, '--password', OWNER.password, '--role', 'owner'],
     { cwd: ROOT, env: { ...process.env, USER_DATA_DB: udb }, encoding: 'utf8' })
   if (user.status !== 0) throw new Error(`create-user failed: ${user.stderr}`)
