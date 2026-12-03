@@ -1,0 +1,3253 @@
+{
+ "schemaVersion": "golden-queries-v1-draft",
+ "referenceDate": "2026-12-03",
+ "latestYearInBank": 2026,
+ "idPrefix": "group:paper-gaokao-",
+ "bankSnapshot": {
+  "papers": 9,
+  "groups": 98,
+  "questions": 585,
+  "source": "production GET as owner-role test account, 2026-12-03",
+  "commit": "origin/main 55e8272fa"
+ },
+ "tieBreak": "year desc, then group id asc (BUB-324 §4); word-count \"near N\" sorts by |wc-N| first",
+ "orderedSemantics": "ordered=false means expectedTop is the first 5 of a larger equal-relevance set; score with set precision/recall over relevantIds, not position",
+ "perClass": {
+  "a": 10,
+  "b": 10,
+  "c": 10,
+  "d": 10,
+  "e": 10,
+  "f": 10,
+  "g": 10,
+  "h": 10
+ },
+ "rows": [
+  {
+   "id": "a01",
+   "class": "a",
+   "query": "2025 新课标Ⅰ 阅读 C",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "工单验收句；四个条件唯一确定一篇。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅰ",
+    "type": "reading",
+    "slot": "C"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-c"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:reading-c"
+   ]
+  },
+  {
+   "id": "a02",
+   "class": "a",
+   "query": "2023年1月浙江卷 语法填空",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「1月」应拆成 month 条件，不进剩余词。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2023,
+    "month": 1,
+    "paper": "浙江",
+    "type": "grammar-fill"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill"
+   ]
+  },
+  {
+   "id": "a03",
+   "class": "a",
+   "query": "2021八省联考阅读D篇",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "无空格连写；「D篇」走篇位规则。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2021,
+    "paper": "八省联考",
+    "type": "reading",
+    "slot": "D"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-d"
+   ]
+  },
+  {
+   "id": "a04",
+   "class": "a",
+   "query": "2020 新高考Ⅰ卷 七选五",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "卷名原文写「新高考Ⅰ」，按工单归一到新课标Ⅰ。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2020,
+    "paper": "新课标Ⅰ",
+    "type": "seven-choices"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2020-i:seven-choices"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2020-i:seven-choices"
+   ]
+  },
+  {
+   "id": "a05",
+   "class": "a",
+   "query": "2025新课标Ⅱ卷完形填空",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "Ⅱ（罗马数字）经 NFKC 变 II，需等价表。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅱ",
+    "type": "cloze"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-ii:cloze"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-ii:cloze"
+   ]
+  },
+  {
+   "id": "a06",
+   "class": "a",
+   "query": "2026年1月浙江 读后续写",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "该卷 paperName 不含「浙江」，只能靠 paperId 归一。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2026,
+    "month": 1,
+    "paper": "浙江",
+    "type": "writing.continuation"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:writing-continuation"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:writing-continuation"
+   ]
+  },
+  {
+   "id": "a07",
+   "class": "a",
+   "query": "2023 新课标二卷 应用文写作",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「二卷」中文数字；「应用文写作」整体是题型。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2023,
+    "paper": "新课标Ⅱ",
+    "type": "writing.application"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2023-ii:writing-application"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2023-ii:writing-application"
+   ]
+  },
+  {
+   "id": "a08",
+   "class": "a",
+   "query": "25年1月浙江卷 阅读B",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "两位年份「25年」→2025；该卷名也不含「浙江」。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "month": 1,
+    "paper": "浙江",
+    "type": "reading",
+    "slot": "B"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-zhejiang-jan:reading-b"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-zhejiang-jan:reading-b"
+   ]
+  },
+  {
+   "id": "a09",
+   "class": "a",
+   "query": "2020年1月浙江高考 阅读理解A篇",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「高考」是噪声词，应被吃掉而非进剩余词。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2020,
+    "month": 1,
+    "paper": "浙江",
+    "type": "reading",
+    "slot": "A"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2020-zhejiang-jan:reading-a"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2020-zhejiang-jan:reading-a"
+   ]
+  },
+  {
+   "id": "a10",
+   "class": "a",
+   "query": "2025 新课标一卷 阅读 A B C D",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "多篇位；期望按篇位顺序（与默认 id 序一致）。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅰ",
+    "type": "reading",
+    "slot": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ]
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-a",
+    "group:paper-gaokao-2025-i:reading-b",
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2025-i:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 4,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:reading-a",
+    "group:paper-gaokao-2025-i:reading-b",
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2025-i:reading-d"
+   ]
+  },
+  {
+   "id": "b01",
+   "class": "b",
+   "query": "环保主题的完形",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "工单验收句；环保→主题群「环境保护」。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "cloze",
+    "topic": "环境保护"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:cloze",
+    "group:paper-gaokao-2020-i:cloze"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 2,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:cloze",
+    "group:paper-gaokao-2020-i:cloze"
+   ]
+  },
+  {
+   "id": "b02",
+   "class": "b",
+   "query": "记叙文完形",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "9 篇完形全是记叙，体裁条件不起区分作用；前 5 只按默认序，评分宜用集合。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "cloze",
+    "genre": "记叙"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:cloze",
+    "group:paper-gaokao-2025-i:cloze",
+    "group:paper-gaokao-2025-ii:cloze",
+    "group:paper-gaokao-2025-zhejiang-jan:cloze",
+    "group:paper-gaokao-2023-ii:cloze"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 9,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:cloze",
+    "group:paper-gaokao-2025-i:cloze",
+    "group:paper-gaokao-2025-ii:cloze",
+    "group:paper-gaokao-2025-zhejiang-jan:cloze",
+    "group:paper-gaokao-2023-ii:cloze",
+    "group:paper-gaokao-2023-zhejiang-jan:cloze",
+    "group:paper-gaokao-2021-eight-provinces-jan:cloze",
+    "group:paper-gaokao-2020-i:cloze",
+    "group:paper-gaokao-2020-zhejiang-jan:cloze"
+   ]
+  },
+  {
+   "id": "b03",
+   "class": "b",
+   "query": "说明文 语法填空",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「说明文」→体裁说明；恰好 5 篇。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "grammar-fill",
+    "genre": "说明"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
+    "group:paper-gaokao-2020-i:grammar-fill",
+    "group:paper-gaokao-2020-zhejiang-jan:grammar-fill"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 5,
+   "relevantIds": [
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
+    "group:paper-gaokao-2020-i:grammar-fill",
+    "group:paper-gaokao-2020-zhejiang-jan:grammar-fill"
+   ]
+  },
+  {
+   "id": "b04",
+   "class": "b",
+   "query": "人与动植物相关的阅读",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "子主题原词。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "topic": "人与动植物"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-ii:reading-c",
+    "group:paper-gaokao-2023-ii:reading-a",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 4,
+   "relevantIds": [
+    "group:paper-gaokao-2025-ii:reading-c",
+    "group:paper-gaokao-2023-ii:reading-a",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-d"
+   ]
+  },
+  {
+   "id": "b05",
+   "class": "b",
+   "query": "议论文阅读",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "共 6 篇（另有 2020-i:reading-c），前 5 按默认序。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "genre": "议论"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-b"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 6,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+    "group:paper-gaokao-2020-i:reading-c"
+   ]
+  },
+  {
+   "id": "b06",
+   "class": "b",
+   "query": "科技类的阅读理解",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "「科技」→主题群科学与技术（含 科技发展、信息技术创新）。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "topic": "科学与技术"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2025-i:reading-a",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-c"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 4,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2025-i:reading-a",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-c"
+   ]
+  },
+  {
+   "id": "b07",
+   "class": "b",
+   "query": "家庭生活话题的读后续写",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "子主题原词。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "writing.continuation",
+    "topic": "家庭生活"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:writing-continuation",
+    "group:paper-gaokao-2020-zhejiang-jan:writing-continuation"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 2,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:writing-continuation",
+    "group:paper-gaokao-2020-zhejiang-jan:writing-continuation"
+   ]
+  },
+  {
+   "id": "b08",
+   "class": "b",
+   "query": "关于志愿服务的七选五",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「关于」是停用词。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "seven-choices",
+    "topic": "志愿服务"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-ii:seven-choices"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-ii:seven-choices"
+   ]
+  },
+  {
+   "id": "b09",
+   "class": "b",
+   "query": "新闻类阅读",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "「新闻类」→体裁新闻；与写作 form「新闻报道」区分靠「阅读」。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "genre": "新闻"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-d",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 2,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:reading-d",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-d"
+   ]
+  },
+  {
+   "id": "b10",
+   "class": "b",
+   "query": "非谓语动词 语法填空",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "工单验收句；9 篇都有非谓语空，按工单 §4 只是过滤，无序共 9。若按该考点空数排（2026浙江 3、八省 3、其余 1–2）需 Owner 另定。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "grammar-fill",
+    "facet": "grammar-fill.given.verb.non-finite"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2025-i:grammar-fill",
+    "group:paper-gaokao-2025-ii:grammar-fill",
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2023-ii:grammar-fill"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 9,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2025-i:grammar-fill",
+    "group:paper-gaokao-2025-ii:grammar-fill",
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2023-ii:grammar-fill",
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
+    "group:paper-gaokao-2020-i:grammar-fill",
+    "group:paper-gaokao-2020-zhejiang-jan:grammar-fill"
+   ]
+  },
+  {
+   "id": "c01",
+   "class": "c",
+   "query": "300词左右的阅读",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "工单验收句；「左右」暂定 ±10%，按与 300 的距离排序。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "wordCount": {
+     "min": 270,
+     "max": 330
+    },
+    "near": 300
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2025-ii:reading-b",
+    "group:paper-gaokao-2020-i:reading-c",
+    "group:paper-gaokao-2020-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2020-zhejiang-jan:reading-a"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 23,
+   "relevantIds": [
+    "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2025-ii:reading-b",
+    "group:paper-gaokao-2020-i:reading-c",
+    "group:paper-gaokao-2020-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2020-zhejiang-jan:reading-a",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2025-i:reading-b",
+    "group:paper-gaokao-2025-i:reading-d",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2020-i:reading-d",
+    "group:paper-gaokao-2020-i:reading-b",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2023-ii:reading-d",
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
+    "group:paper-gaokao-2023-ii:reading-c",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
+    "group:paper-gaokao-2025-ii:reading-d",
+    "group:paper-gaokao-2023-ii:reading-b",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-b"
+   ]
+  },
+  {
+   "id": "c02",
+   "class": "c",
+   "query": "近三年 读后续写",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "工单验收句；以库内最新年份 2026 为基准 → 2024–2026，库里实际只有 2025、2026。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "writing.continuation",
+    "yearRange": {
+     "min": 2024,
+     "max": 2026
+    }
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:writing-continuation",
+    "group:paper-gaokao-2025-i:writing-continuation",
+    "group:paper-gaokao-2025-ii:writing-continuation",
+    "group:paper-gaokao-2025-zhejiang-jan:writing-continuation"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 4,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:writing-continuation",
+    "group:paper-gaokao-2025-i:writing-continuation",
+    "group:paper-gaokao-2025-ii:writing-continuation",
+    "group:paper-gaokao-2025-zhejiang-jan:writing-continuation"
+   ]
+  },
+  {
+   "id": "c03",
+   "class": "c",
+   "query": "200词以内的语法填空",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "「以内」含 200（2026 卷恰好 200 词）。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "grammar-fill",
+    "wordCount": {
+     "max": 200
+    }
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2023-ii:grammar-fill",
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
+    "group:paper-gaokao-2020-zhejiang-jan:grammar-fill"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 5,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2023-ii:grammar-fill",
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
+    "group:paper-gaokao-2020-zhejiang-jan:grammar-fill"
+   ]
+  },
+  {
+   "id": "c04",
+   "class": "c",
+   "query": "超过340词的长阅读",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "347、344 词；「长」随数字一起吃掉。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "wordCount": {
+     "min": 341
+    }
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-b"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 2,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-b"
+   ]
+  },
+  {
+   "id": "c05",
+   "class": "c",
+   "query": "2020到2023年的七选五",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "年份区间，两端含。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "seven-choices",
+    "yearRange": {
+     "min": 2020,
+     "max": 2023
+    }
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2023-ii:seven-choices",
+    "group:paper-gaokao-2023-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+    "group:paper-gaokao-2020-i:seven-choices",
+    "group:paper-gaokao-2020-zhejiang-jan:seven-choices"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 5,
+   "relevantIds": [
+    "group:paper-gaokao-2023-ii:seven-choices",
+    "group:paper-gaokao-2023-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+    "group:paper-gaokao-2020-i:seven-choices",
+    "group:paper-gaokao-2020-zhejiang-jan:seven-choices"
+   ]
+  },
+  {
+   "id": "c06",
+   "class": "c",
+   "query": "20个空的完形填空",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "只有 2020 浙江 1 月卷完形是 20 空，其余 15 空。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "cloze",
+    "questionCount": 20
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2020-zhejiang-jan:cloze"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2020-zhejiang-jan:cloze"
+   ]
+  },
+  {
+   "id": "c07",
+   "class": "c",
+   "query": "只有3道小题的阅读B篇",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "B 篇通常 4 题，只有这一篇 3 题。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "slot": "B",
+    "questionCount": 3
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2020-zhejiang-jan:reading-b"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2020-zhejiang-jan:reading-b"
+   ]
+  },
+  {
+   "id": "c08",
+   "class": "c",
+   "query": "2025年以后的语法填空",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "「以后」按含 2025 处理。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "grammar-fill",
+    "yearRange": {
+     "min": 2025
+    }
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2025-i:grammar-fill",
+    "group:paper-gaokao-2025-ii:grammar-fill",
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 4,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2025-i:grammar-fill",
+    "group:paper-gaokao-2025-ii:grammar-fill",
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill"
+   ]
+  },
+  {
+   "id": "c09",
+   "class": "c",
+   "query": "词数最多的七选五",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "排序意图（276、256、246、244、235 词），需要 sort 条件；sort 不在工单 §3 的拆词规则里，需补。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "seven-choices",
+    "sort": {
+     "by": "wordCount",
+     "dir": "desc"
+    }
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2023-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2020-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2023-ii:seven-choices",
+    "group:paper-gaokao-2025-i:seven-choices",
+    "group:paper-gaokao-2025-zhejiang-jan:seven-choices"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 9,
+   "relevantIds": [
+    "group:paper-gaokao-2023-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2020-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2023-ii:seven-choices",
+    "group:paper-gaokao-2025-i:seven-choices",
+    "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+    "group:paper-gaokao-2020-i:seven-choices",
+    "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
+    "group:paper-gaokao-2025-ii:seven-choices"
+   ]
+  },
+  {
+   "id": "c10",
+   "class": "c",
+   "query": "去年新课标一卷的阅读",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "referenceDate=2026-12-03 → 去年=2025。若按「库里最新年」算则是 2025 也一致。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "year": 2025,
+    "paper": "新课标Ⅰ"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-a",
+    "group:paper-gaokao-2025-i:reading-b",
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2025-i:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 4,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:reading-a",
+    "group:paper-gaokao-2025-i:reading-b",
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2025-i:reading-d"
+   ]
+  },
+  {
+   "id": "d01",
+   "class": "d",
+   "query": "微塑料",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "工单验收句；中文只在简介，英文在原文。",
+   "fieldDependency": "summary",
+   "expectedOutcome": "results",
+   "expectedChips": {},
+   "missingChips": null,
+   "expectedLeftover": "微塑料",
+   "verifyTerms": [
+    "微塑料",
+    "microplastic",
+    "microplastics"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 98,
+   "evidence": {
+    "2025-i:reading-d": {
+     "微塑料": [
+      "summary"
+     ],
+     "microplastic": [
+      "material",
+      "stems"
+     ],
+     "microplastics": [
+      "material",
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:reading-d"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d02",
+   "class": "d",
+   "query": "climate change",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "工单验收句；三篇阅读原文各出现一次，听力只在题干选项里出现，宜排最后。",
+   "fieldDependency": "material+stems",
+   "expectedOutcome": "results",
+   "expectedChips": {},
+   "missingChips": null,
+   "expectedLeftover": "climate change",
+   "verifyTerms": [
+    "climate change"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+    "group:paper-gaokao-2025-i:listening.long-form"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 98,
+   "evidence": {
+    "2023-zhejiang-jan:reading-d": {
+     "climate change": [
+      "material"
+     ]
+    },
+    "2026-zhejiang-jan:reading-d": {
+     "climate change": [
+      "material"
+     ]
+    },
+    "2021-eight-provinces-jan:reading-b": {
+     "climate change": [
+      "material"
+     ]
+    },
+    "2025-i:listening.long-form": {
+     "climate change": [
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+    "group:paper-gaokao-2025-i:listening.long-form"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d03",
+   "class": "d",
+   "query": "讲 AI 的说明文",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "工单验收句；SLEAP 是主题，酒店评论篇只在结尾提到 AI；2023 浙江 C 篇讲 AI 但体裁是议论，被体裁条件排除。",
+   "fieldDependency": "summary+material",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "genre": "说明"
+   },
+   "missingChips": null,
+   "expectedLeftover": "AI",
+   "verifyTerms": [
+    "AI",
+    "人工智能"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 29,
+   "evidence": {
+    "2026-zhejiang-jan:reading-d": {
+     "AI": [
+      "material"
+     ],
+     "人工智能": [
+      "summary"
+     ]
+    },
+    "2026-zhejiang-jan:reading-c": {
+     "AI": [
+      "material"
+     ],
+     "人工智能": [
+      "summary"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d04",
+   "class": "d",
+   "query": "邀请信",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "工单验收句；「信」→应用文，「邀请」作剩余词命中 form/function 与题面。",
+   "fieldDependency": "writingMeta",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "writing.application"
+   },
+   "missingChips": null,
+   "expectedLeftover": "邀请",
+   "verifyTerms": [
+    "邀请"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2020-zhejiang-jan:writing-application"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 9,
+   "evidence": {
+    "2020-zhejiang-jan:writing-application": {
+     "邀请": [
+      "material",
+      "writingMeta"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2020-zhejiang-jan:writing-application"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d05",
+   "class": "d",
+   "query": "北京胡同",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「北京」不能被当成地区条件（库里没有北京卷）而报「库里没有」。",
+   "fieldDependency": "summary",
+   "expectedOutcome": "results",
+   "expectedChips": {},
+   "missingChips": null,
+   "expectedLeftover": "北京胡同",
+   "verifyTerms": [
+    "胡同",
+    "hutong",
+    "hutongs"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 98,
+   "evidence": {
+    "2023-zhejiang-jan:grammar-fill": {
+     "胡同": [
+      "summary"
+     ],
+     "hutong": [
+      "material"
+     ],
+     "hutongs": [
+      "material"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2023-zhejiang-jan:grammar-fill"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d06",
+   "class": "d",
+   "query": "panda",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "英文原文命中 8 次；需要简单词形归并 pandas。",
+   "fieldDependency": "material",
+   "expectedOutcome": "results",
+   "expectedChips": {},
+   "missingChips": null,
+   "expectedLeftover": "panda",
+   "verifyTerms": [
+    "panda",
+    "pandas"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2023-ii:grammar-fill"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 98,
+   "evidence": {
+    "2023-ii:grammar-fill": {
+     "panda": [
+      "material"
+     ],
+     "pandas": [
+      "material"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2023-ii:grammar-fill"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d07",
+   "class": "d",
+   "query": "carbon footprint 阅读",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "英文短语 + 题型。",
+   "fieldDependency": "material",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading"
+   },
+   "missingChips": null,
+   "expectedLeftover": "carbon footprint",
+   "verifyTerms": [
+    "carbon footprint"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-b"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 35,
+   "evidence": {
+    "2021-eight-provinces-jan:reading-b": {
+     "carbon footprint": [
+      "material",
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-b"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d08",
+   "class": "d",
+   "query": "魔术",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "中文只在简介；2023-ii 七选五原文有一次 magic，不应排前。",
+   "fieldDependency": "summary",
+   "expectedOutcome": "results",
+   "expectedChips": {},
+   "missingChips": null,
+   "expectedLeftover": "魔术",
+   "verifyTerms": [
+    "魔术",
+    "magic"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-c"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 98,
+   "evidence": {
+    "2021-eight-provinces-jan:reading-c": {
+     "魔术": [
+      "summary"
+     ],
+     "magic": [
+      "material",
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-c"
+   ],
+   "otherTermHits": [
+    "group:paper-gaokao-2023-ii:seven-choices"
+   ]
+  },
+  {
+   "id": "d09",
+   "class": "d",
+   "query": "向日葵农场 完形",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "中英都能命中。",
+   "fieldDependency": "summary+material",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "cloze"
+   },
+   "missingChips": null,
+   "expectedLeftover": "向日葵农场",
+   "verifyTerms": [
+    "向日葵",
+    "sunflower"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:cloze"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 9,
+   "evidence": {
+    "2026-zhejiang-jan:cloze": {
+     "向日葵": [
+      "summary"
+     ],
+     "sunflower": [
+      "material"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:cloze"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "d10",
+   "class": "d",
+   "query": "food waste",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "短语只在这一篇；单词 waste 另有 5 篇，短语优先。",
+   "fieldDependency": "material",
+   "expectedOutcome": "results",
+   "expectedChips": {},
+   "missingChips": null,
+   "expectedLeftover": "food waste",
+   "verifyTerms": [
+    "food waste"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2025-ii:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 98,
+   "evidence": {
+    "2025-ii:reading-d": {
+     "food waste": [
+      "material",
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2025-ii:reading-d"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "e01",
+   "class": "e",
+   "query": "全国一卷 2025 七选五",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "工单验收句；全国一卷 = 新课标Ⅰ。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅰ",
+    "type": "seven-choices"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:seven-choices"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:seven-choices"
+   ]
+  },
+  {
+   "id": "e02",
+   "class": "e",
+   "query": "7选5 浙江 2026",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「7选5」不能因 1 到 3 位数字被丢。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2026,
+    "paper": "浙江",
+    "type": "seven-choices"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:seven-choices"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:seven-choices"
+   ]
+  },
+  {
+   "id": "e03",
+   "class": "e",
+   "query": "23年新二卷 阅读七选五",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「阅读七选五」最长匹配为七选五，不能拆出阅读；「新二卷」= 新课标Ⅱ。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2023,
+    "paper": "新课标Ⅱ",
+    "type": "seven-choices"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2023-ii:seven-choices"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2023-ii:seven-choices"
+   ]
+  },
+  {
+   "id": "e04",
+   "class": "e",
+   "query": "语填 定从",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "语填=语法填空，定从=定语从句；共 6 篇（另有 2020-i），每篇 1 空无区分。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "grammar-fill",
+    "facet": "grammar-fill.no-hint.conjunction.relative-clause"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2025-i:grammar-fill",
+    "group:paper-gaokao-2025-ii:grammar-fill",
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 6,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2025-i:grammar-fill",
+    "group:paper-gaokao-2025-ii:grammar-fill",
+    "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+    "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
+    "group:paper-gaokao-2020-i:grammar-fill"
+   ]
+  },
+  {
+   "id": "e05",
+   "class": "e",
+   "query": "完型 25年浙江",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "常见错字「完型」→完形。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "浙江",
+    "type": "cloze"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-zhejiang-jan:cloze"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-zhejiang-jan:cloze"
+   ]
+  },
+  {
+   "id": "e06",
+   "class": "e",
+   "query": "小作文 2025 新课标2",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "小作文 = 应用文；阿拉伯数字 2 = Ⅱ。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅱ",
+    "type": "writing.application"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-ii:writing-application"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-ii:writing-application"
+   ]
+  },
+  {
+   "id": "e07",
+   "class": "e",
+   "query": "大作文 23浙江",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "新高考里大作文 = 读后续写（浙江卷也是）。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2023,
+    "paper": "浙江",
+    "type": "writing.continuation"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2023-zhejiang-jan:writing-continuation"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2023-zhejiang-jan:writing-continuation"
+   ]
+  },
+  {
+   "id": "e08",
+   "class": "e",
+   "query": "八省 续写",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「八省」简称；「续写」→读后续写。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "paper": "八省联考",
+    "type": "writing.continuation"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2021-eight-provinces-jan:writing-continuation"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2021-eight-provinces-jan:writing-continuation"
+   ]
+  },
+  {
+   "id": "e09",
+   "class": "e",
+   "query": "2020山东卷阅读D",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "2020 新高考Ⅰ卷即山东卷（导入来源记为「2020山东」），需要「山东(2020)」→新课标Ⅰ 的带年份别名。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2020,
+    "paper": "新课标Ⅰ",
+    "type": "reading",
+    "slot": "D"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2020-i:reading-d"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2020-i:reading-d"
+   ]
+  },
+  {
+   "id": "e10",
+   "class": "e",
+   "query": "Reading C 2025 卷一",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "英文篇位写法 + 倒装「卷一」。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅰ",
+    "type": "reading",
+    "slot": "C"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-c"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:reading-c"
+   ]
+  },
+  {
+   "id": "f01",
+   "class": "f",
+   "query": "2023 全国一卷 阅读 C",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "工单验收句；2023 年有、新课标Ⅰ有，组合（2023 新课标Ⅰ）没有。相近栏：放宽卷别得 2023 两卷 C 篇，放宽年份得 2025/2020 新课标Ⅰ C 篇。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "year": 2023,
+    "paper": "新课标Ⅰ",
+    "type": "reading",
+    "slot": "C"
+   },
+   "missingChips": [
+    "year+paper"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "工单验收句；2023 年有、新课标Ⅰ有，组合（2023 新课标Ⅰ）没有。相近栏：放宽卷别得 2023 两卷 C 篇，放宽年份得 2025/2020 新课标Ⅰ C 篇。",
+   "matchCount": 0,
+   "relaxDrop_year": {
+    "count": 2,
+    "top": [
+     "group:paper-gaokao-2025-i:reading-c",
+     "group:paper-gaokao-2020-i:reading-c"
+    ]
+   },
+   "relaxDrop_paper": {
+    "count": 2,
+    "top": [
+     "group:paper-gaokao-2023-ii:reading-c",
+     "group:paper-gaokao-2023-zhejiang-jan:reading-c"
+    ]
+   }
+  },
+  {
+   "id": "f02",
+   "class": "f",
+   "query": "2024年 七选五",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "库里没有 2022、2024 年。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "year": 2024,
+    "type": "seven-choices"
+   },
+   "missingChips": [
+    "year"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "库里没有 2022、2024 年。",
+   "matchCount": 0,
+   "relaxDrop_year": {
+    "count": 9,
+    "top": [
+     "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
+     "group:paper-gaokao-2025-i:seven-choices",
+     "group:paper-gaokao-2025-ii:seven-choices",
+     "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
+     "group:paper-gaokao-2023-ii:seven-choices"
+    ]
+   }
+  },
+  {
+   "id": "f03",
+   "class": "f",
+   "query": "2022 全国乙卷 完形",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "年份和卷别都不存在，两个都要报出。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "year": 2022,
+    "paper": "全国乙卷",
+    "type": "cloze"
+   },
+   "missingChips": [
+    "year",
+    "paper"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "年份和卷别都不存在，两个都要报出。",
+   "matchCount": 0,
+   "relaxDrop_year": {
+    "count": 0,
+    "top": []
+   },
+   "relaxDrop_paper": {
+    "count": 0,
+    "top": []
+   }
+  },
+  {
+   "id": "f04",
+   "class": "f",
+   "query": "北京卷 阅读",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "卷别词典要认识库外卷名（北京、天津、上海、全国甲乙）才能明说「没有」。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "paper": "北京卷",
+    "type": "reading"
+   },
+   "missingChips": [
+    "paper"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "卷别词典要认识库外卷名（北京、天津、上海、全国甲乙）才能明说「没有」。",
+   "matchCount": 0,
+   "relaxDrop_paper": {
+    "count": 35,
+    "top": [
+     "group:paper-gaokao-2026-zhejiang-jan:reading-a",
+     "group:paper-gaokao-2026-zhejiang-jan:reading-b",
+     "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+     "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+     "group:paper-gaokao-2025-i:reading-a"
+    ]
+   }
+  },
+  {
+   "id": "f05",
+   "class": "f",
+   "query": "短文改错",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "旧全国卷题型，库里 0；不应退化成全文搜「短文」。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "type": "短文改错"
+   },
+   "missingChips": [
+    "type"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "旧全国卷题型，库里 0；不应退化成全文搜「短文」。",
+   "matchCount": 0,
+   "relaxDrop_type": {
+    "count": 98,
+    "top": [
+     "group:paper-gaokao-2026-zhejiang-jan:cloze",
+     "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+     "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+     "group:paper-gaokao-2026-zhejiang-jan:listening.short-dialogue",
+     "group:paper-gaokao-2026-zhejiang-jan:reading-a"
+    ]
+   }
+  },
+  {
+   "id": "f06",
+   "class": "f",
+   "query": "模拟题 语法填空",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "98 组全是真题（real_exam）。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "sourceType": "mock_exam",
+    "type": "grammar-fill"
+   },
+   "missingChips": [
+    "sourceType"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "98 组全是真题（real_exam）。",
+   "matchCount": 0,
+   "relaxDrop_sourceType": {
+    "count": 9,
+    "top": [
+     "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+     "group:paper-gaokao-2025-i:grammar-fill",
+     "group:paper-gaokao-2025-ii:grammar-fill",
+     "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+     "group:paper-gaokao-2023-ii:grammar-fill"
+    ]
+   }
+  },
+  {
+   "id": "f07",
+   "class": "f",
+   "query": "2020年1月浙江 阅读D篇",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "该卷只有 A–C 三篇阅读；局部缺失，卷存在、篇位不存在。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "year": 2020,
+    "month": 1,
+    "paper": "浙江",
+    "type": "reading",
+    "slot": "D"
+   },
+   "missingChips": [
+    "slot"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "该卷只有 A–C 三篇阅读；局部缺失，卷存在、篇位不存在。",
+   "matchCount": 0,
+   "relaxDrop_slot": {
+    "count": 3,
+    "top": [
+     "group:paper-gaokao-2020-zhejiang-jan:reading-a",
+     "group:paper-gaokao-2020-zhejiang-jan:reading-b",
+     "group:paper-gaokao-2020-zhejiang-jan:reading-c"
+    ]
+   }
+  },
+  {
+   "id": "f08",
+   "class": "f",
+   "query": "关于太空探索的阅读",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "「太空探索」→主题群「宇宙探索」（89 词表里有，含 地球奥秘探索、宇宙奥秘探索），库内 0 组；应报「库里没有」而不是退到全文（全文二字片段「探索」会误中 2023 浙江 A 篇「探索者营」）。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "type": "reading",
+    "topic": "宇宙探索"
+   },
+   "missingChips": [
+    "topic"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "「太空探索」→主题群「宇宙探索」（89 词表里有，含 地球奥秘探索、宇宙奥秘探索），库内 0 组；应报「库里没有」而不是退到全文（全文二字片段「探索」会误中 2023 浙江 A 篇「探索者营」）。",
+   "matchCount": 0,
+   "relaxDrop_topic": {
+    "count": 35,
+    "top": [
+     "group:paper-gaokao-2026-zhejiang-jan:reading-a",
+     "group:paper-gaokao-2026-zhejiang-jan:reading-b",
+     "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+     "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+     "group:paper-gaokao-2025-i:reading-a"
+    ]
+   }
+  },
+  {
+   "id": "f09",
+   "class": "f",
+   "query": "讲 AI 的说明文，高难",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "工单验收句；难度全是 medium，显示「暂不支持按难度找」，其余条件照常，结果同 d03。",
+   "fieldDependency": null,
+   "expectedOutcome": "unsupported-facet",
+   "expectedChips": {
+    "genre": "说明",
+    "difficulty": "高"
+   },
+   "missingChips": null,
+   "expectedLeftover": "AI",
+   "verifyTerms": [
+    "AI",
+    "人工智能"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 29,
+   "evidence": {
+    "2026-zhejiang-jan:reading-d": {
+     "AI": [
+      "material"
+     ],
+     "人工智能": [
+      "summary"
+     ]
+    },
+    "2026-zhejiang-jan:reading-c": {
+     "AI": [
+      "material"
+     ],
+     "人工智能": [
+      "summary"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "f10",
+   "class": "f",
+   "query": "九省联考 七选五",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "现有代码认识九省联考，但库里只有 2021 八省联考；不能把八省当九省。",
+   "fieldDependency": null,
+   "expectedOutcome": "none-exists",
+   "expectedChips": {
+    "paper": "九省联考",
+    "type": "seven-choices"
+   },
+   "missingChips": [
+    "paper"
+   ],
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [],
+   "ordered": true,
+   "emptyReason": "现有代码认识九省联考，但库里只有 2021 八省联考；不能把八省当九省。",
+   "matchCount": 0,
+   "relaxDrop_paper": {
+    "count": 9,
+    "top": [
+     "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
+     "group:paper-gaokao-2025-i:seven-choices",
+     "group:paper-gaokao-2025-ii:seven-choices",
+     "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
+     "group:paper-gaokao-2023-ii:seven-choices"
+    ]
+   }
+  },
+  {
+   "id": "g01",
+   "class": "g",
+   "query": "应用文阅读",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "「应用」既是阅读体裁（A 篇广告/通知）也是写作题型。有「阅读」时取体裁读法。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "genre": "应用"
+   },
+   "expectedLeftover": "",
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-a",
+    "group:paper-gaokao-2025-ii:reading-a",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+    "group:paper-gaokao-2023-ii:reading-a",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-a"
+   ],
+   "ordered": false,
+   "readings": [
+    {
+     "label": "体裁=应用 的阅读（优先）",
+     "preferred": true,
+     "chips": {
+      "type": "reading",
+      "genre": "应用"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2025-ii:reading-a",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2023-ii:reading-a",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-a"
+     ],
+     "ordered": false,
+     "matchCount": 7,
+     "relevantIds": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2025-ii:reading-a",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2023-ii:reading-a",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
+      "group:paper-gaokao-2020-i:reading-a"
+     ]
+    },
+    {
+     "label": "应用文写作",
+     "preferred": false,
+     "chips": {
+      "type": "writing.application"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2026-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2025-i:writing-application",
+      "group:paper-gaokao-2025-ii:writing-application",
+      "group:paper-gaokao-2025-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2023-ii:writing-application"
+     ],
+     "ordered": false,
+     "matchCount": 9,
+     "relevantIds": [
+      "group:paper-gaokao-2026-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2025-i:writing-application",
+      "group:paper-gaokao-2025-ii:writing-application",
+      "group:paper-gaokao-2025-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2023-ii:writing-application",
+      "group:paper-gaokao-2023-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2021-eight-provinces-jan:writing-application",
+      "group:paper-gaokao-2020-i:writing-application",
+      "group:paper-gaokao-2020-zhejiang-jan:writing-application"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g02",
+   "class": "g",
+   "query": "一卷 C篇",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "新课标Ⅰ 在库里有 2020（新高考Ⅰ）和 2025 两套；不给年份时两套都算，新的在前。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "paper": "新课标Ⅰ",
+    "type": "reading",
+    "slot": "C"
+   },
+   "expectedLeftover": "",
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:reading-c",
+    "group:paper-gaokao-2020-i:reading-c"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "两套新课标Ⅰ（优先）",
+     "preferred": true,
+     "chips": {
+      "paper": "新课标Ⅰ",
+      "type": "reading",
+      "slot": "C"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-i:reading-c",
+      "group:paper-gaokao-2020-i:reading-c"
+     ],
+     "ordered": true,
+     "matchCount": 2,
+     "relevantIds": [
+      "group:paper-gaokao-2025-i:reading-c",
+      "group:paper-gaokao-2020-i:reading-c"
+     ]
+    },
+    {
+     "label": "只取最新一套",
+     "preferred": false,
+     "chips": {
+      "year": 2025,
+      "paper": "新课标Ⅰ",
+      "type": "reading",
+      "slot": "C"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-i:reading-c"
+     ],
+     "ordered": true,
+     "matchCount": 1,
+     "relevantIds": [
+      "group:paper-gaokao-2025-i:reading-c"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g03",
+   "class": "g",
+   "query": "2020 全国一卷 完形",
+   "confidence": "低",
+   "guessedIntent": true,
+   "note": "2020 年「全国Ⅰ卷」是旧高考卷（不在库里），「新高考Ⅰ卷」是山东卷（在库里）。按工单归一会给出 2020-i；严格读法应报库里没有。需 Owner 定。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2020,
+    "paper": "新课标Ⅰ",
+    "type": "cloze"
+   },
+   "expectedLeftover": "",
+   "expectedTop": [
+    "group:paper-gaokao-2020-i:cloze"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "归一为新课标Ⅰ（工单规则，暂定优先）",
+     "preferred": true,
+     "chips": {
+      "year": 2020,
+      "paper": "新课标Ⅰ",
+      "type": "cloze"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2020-i:cloze"
+     ],
+     "ordered": true,
+     "matchCount": 1,
+     "relevantIds": [
+      "group:paper-gaokao-2020-i:cloze"
+     ]
+    },
+    {
+     "label": "旧全国Ⅰ卷，库里没有",
+     "preferred": false,
+     "chips": {
+      "year": 2020,
+      "paper": "全国Ⅰ卷(旧)",
+      "type": "cloze"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [],
+     "ordered": true,
+     "matchCount": 0
+    }
+   ]
+  },
+  {
+   "id": "g04",
+   "class": "g",
+   "query": "2025新课标Ⅰ 作文",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "「作文」可指应用文或读后续写；两篇都给，应用文在前（试卷顺序）。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅰ",
+    "type": "writing"
+   },
+   "expectedLeftover": "",
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:writing-application",
+    "group:paper-gaokao-2025-i:writing-continuation"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "两篇写作都要（优先）",
+     "preferred": true,
+     "chips": {
+      "year": 2025,
+      "paper": "新课标Ⅰ",
+      "type": "writing"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-i:writing-application",
+      "group:paper-gaokao-2025-i:writing-continuation"
+     ],
+     "ordered": true,
+     "matchCount": 2,
+     "relevantIds": [
+      "group:paper-gaokao-2025-i:writing-application",
+      "group:paper-gaokao-2025-i:writing-continuation"
+     ]
+    },
+    {
+     "label": "只要读后续写（大作文）",
+     "preferred": false,
+     "chips": {
+      "year": 2025,
+      "paper": "新课标Ⅰ",
+      "type": "writing.continuation"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-i:writing-continuation"
+     ],
+     "ordered": true,
+     "matchCount": 1,
+     "relevantIds": [
+      "group:paper-gaokao-2025-i:writing-continuation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g05",
+   "class": "g",
+   "query": "AI 阅读",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "「AI」字面只在原文出现；概念上「人工智能」还覆盖 2023 浙江 C 篇（原文写 artificial intelligence）。取概念读法。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading"
+   },
+   "expectedLeftover": "AI",
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "概念：AI = 人工智能 = artificial intelligence（优先）",
+     "preferred": true,
+     "chips": {
+      "type": "reading"
+     },
+     "leftover": "AI",
+     "verifyTerms": [
+      "AI",
+      "人工智能",
+      "artificial intelligence"
+     ],
+     "expectedTop": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+     ],
+     "ordered": true,
+     "matchCount": 35,
+     "evidence": {
+      "2026-zhejiang-jan:reading-d": {
+       "AI": [
+        "material"
+       ],
+       "人工智能": [
+        "summary"
+       ]
+      },
+      "2023-zhejiang-jan:reading-c": {
+       "人工智能": [
+        "summary"
+       ],
+       "artificial intelligence": [
+        "material",
+        "stems"
+       ]
+      },
+      "2026-zhejiang-jan:reading-c": {
+       "AI": [
+        "material"
+       ],
+       "人工智能": [
+        "summary"
+       ]
+      }
+     },
+     "relevantIds": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+     ],
+     "otherTermHits": []
+    },
+    {
+     "label": "字面 AI",
+     "preferred": false,
+     "chips": {
+      "type": "reading"
+     },
+     "leftover": "AI",
+     "verifyTerms": [
+      "AI"
+     ],
+     "expectedTop": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+     ],
+     "ordered": true,
+     "matchCount": 35,
+     "evidence": {
+      "2026-zhejiang-jan:reading-d": {
+       "AI": [
+        "material"
+       ]
+      },
+      "2026-zhejiang-jan:reading-c": {
+       "AI": [
+        "material"
+       ]
+      }
+     },
+     "relevantIds": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2026-zhejiang-jan:reading-c"
+     ],
+     "otherTermHits": []
+    }
+   ]
+  },
+  {
+   "id": "g06",
+   "class": "g",
+   "query": "长一点的阅读",
+   "confidence": "低",
+   "guessedIntent": true,
+   "note": "「长」可指词数多，也可指 D 篇（压轴长篇）。取词数降序（sort 不在工单拆词规则里）。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "reading",
+    "sort": {
+     "by": "wordCount",
+     "dir": "desc"
+    }
+   },
+   "expectedLeftover": "",
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+    "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2025-zhejiang-jan:reading-b",
+    "group:paper-gaokao-2025-ii:reading-d",
+    "group:paper-gaokao-2021-eight-provinces-jan:reading-c"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "按词数降序（优先）",
+     "preferred": true,
+     "chips": {
+      "type": "reading",
+      "sort": {
+       "by": "wordCount",
+       "dir": "desc"
+      }
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2025-ii:reading-d",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-c"
+     ],
+     "ordered": true,
+     "matchCount": 35,
+     "relevantIds": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2025-ii:reading-d",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
+      "group:paper-gaokao-2023-ii:reading-c",
+      "group:paper-gaokao-2025-i:reading-c",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+      "group:paper-gaokao-2023-ii:reading-d",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2020-i:reading-b",
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2020-i:reading-d",
+      "group:paper-gaokao-2025-i:reading-d",
+      "group:paper-gaokao-2026-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2025-ii:reading-b",
+      "group:paper-gaokao-2020-i:reading-c",
+      "group:paper-gaokao-2020-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2020-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2025-i:reading-b",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
+      "group:paper-gaokao-2023-ii:reading-b",
+      "group:paper-gaokao-2025-ii:reading-c",
+      "group:paper-gaokao-2025-ii:reading-a",
+      "group:paper-gaokao-2020-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2026-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2023-ii:reading-a",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2020-i:reading-a",
+      "group:paper-gaokao-2025-i:reading-a"
+     ]
+    },
+    {
+     "label": "理解为 D 篇",
+     "preferred": false,
+     "chips": {
+      "type": "reading",
+      "slot": "D"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2025-i:reading-d",
+      "group:paper-gaokao-2025-ii:reading-d",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2023-ii:reading-d"
+     ],
+     "ordered": false,
+     "matchCount": 8,
+     "relevantIds": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2025-i:reading-d",
+      "group:paper-gaokao-2025-ii:reading-d",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2023-ii:reading-d",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
+      "group:paper-gaokao-2020-i:reading-d"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g07",
+   "class": "g",
+   "query": "环境",
+   "confidence": "低",
+   "guessedIntent": true,
+   "note": "「环境」可落到主题群「环境保护」(14 组)，也可落到子主题「自然环境」「生态环境」。取主题群读法。若听力片段主题进索引，2025-i 长对话（第 18–20 题，人与环境）也算命中。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "topic": "环境保护"
+   },
+   "expectedLeftover": "",
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+    "group:paper-gaokao-2025-i:cloze",
+    "group:paper-gaokao-2025-i:listening.long-form",
+    "group:paper-gaokao-2025-i:reading-a",
+    "group:paper-gaokao-2025-i:reading-d"
+   ],
+   "ordered": false,
+   "readings": [
+    {
+     "label": "主题群 环境保护（优先）",
+     "preferred": true,
+     "chips": {
+      "topic": "环境保护"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2025-i:cloze",
+      "group:paper-gaokao-2025-i:listening.long-form",
+      "group:paper-gaokao-2025-i:reading-a",
+      "group:paper-gaokao-2025-i:reading-d"
+     ],
+     "ordered": false,
+     "matchCount": 15,
+     "relevantIds": [
+      "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2025-i:cloze",
+      "group:paper-gaokao-2025-i:listening.long-form",
+      "group:paper-gaokao-2025-i:reading-a",
+      "group:paper-gaokao-2025-i:reading-d",
+      "group:paper-gaokao-2025-ii:reading-d",
+      "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2023-ii:reading-d",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+      "group:paper-gaokao-2020-i:cloze",
+      "group:paper-gaokao-2020-zhejiang-jan:reading-b",
+      "group:paper-gaokao-2020-zhejiang-jan:seven-choices"
+     ]
+    },
+    {
+     "label": "子主题 自然环境/生态环境",
+     "preferred": false,
+     "chips": {
+      "topic": [
+       "自然环境",
+       "生态环境"
+      ]
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-ii:grammar-fill",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2023-ii:reading-a",
+      "group:paper-gaokao-2020-i:cloze"
+     ],
+     "ordered": true,
+     "matchCount": 4,
+     "relevantIds": [
+      "group:paper-gaokao-2025-ii:grammar-fill",
+      "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2023-ii:reading-a",
+      "group:paper-gaokao-2020-i:cloze"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g08",
+   "class": "g",
+   "query": "新闻报道",
+   "confidence": "中",
+   "guessedIntent": true,
+   "note": "体裁「新闻」（5 组）或应用文写作任务「报道」（form 含报道的 2 篇）。「报道」更像写作任务，取写作读法。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "writing.application"
+   },
+   "expectedLeftover": "报道",
+   "expectedTop": [
+    "group:paper-gaokao-2023-zhejiang-jan:writing-application",
+    "group:paper-gaokao-2020-i:writing-application"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "写作 form 含「报道」（优先）",
+     "preferred": true,
+     "chips": {
+      "type": "writing.application"
+     },
+     "leftover": "报道",
+     "verifyTerms": [
+      "报道"
+     ],
+     "expectedTop": [
+      "group:paper-gaokao-2023-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2020-i:writing-application"
+     ],
+     "ordered": true,
+     "matchCount": 9,
+     "evidence": {
+      "2023-zhejiang-jan:writing-application": {
+       "报道": [
+        "material",
+        "writingMeta"
+       ]
+      },
+      "2020-i:writing-application": {
+       "报道": [
+        "material",
+        "writingMeta"
+       ]
+      }
+     },
+     "relevantIds": [
+      "group:paper-gaokao-2023-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2020-i:writing-application"
+     ],
+     "otherTermHits": []
+    },
+    {
+     "label": "体裁=新闻",
+     "preferred": false,
+     "chips": {
+      "genre": "新闻"
+     },
+     "leftover": "报道",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-i:grammar-fill",
+      "group:paper-gaokao-2025-i:reading-d",
+      "group:paper-gaokao-2023-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
+      "group:paper-gaokao-2020-i:writing-application"
+     ],
+     "ordered": true,
+     "matchCount": 5,
+     "relevantIds": [
+      "group:paper-gaokao-2025-i:grammar-fill",
+      "group:paper-gaokao-2025-i:reading-d",
+      "group:paper-gaokao-2023-zhejiang-jan:writing-application",
+      "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
+      "group:paper-gaokao-2020-i:writing-application"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g09",
+   "class": "g",
+   "query": "图书馆",
+   "confidence": "低",
+   "guessedIntent": true,
+   "note": "笔试篇目（馆际互借、童年借书、爱护图书）与听力短对话都提到图书馆。取笔试（原文为主题）在前，听力在后。另有 3 篇原文只顺带出现 library 一次，不进前列。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {},
+   "expectedLeftover": "图书馆",
+   "expectedTop": [
+    "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+    "group:paper-gaokao-2020-zhejiang-jan:reading-a",
+    "group:paper-gaokao-2026-zhejiang-jan:writing-application"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "笔试正文/写作（优先）",
+     "preferred": true,
+     "chips": {},
+     "leftover": "图书馆",
+     "verifyTerms": [
+      "图书馆",
+      "library"
+     ],
+     "expectedTop": [
+      "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2020-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2026-zhejiang-jan:writing-application"
+     ],
+     "ordered": true,
+     "matchCount": 98,
+     "evidence": {
+      "2025-zhejiang-jan:reading-a": {
+       "图书馆": [
+        "summary"
+       ],
+       "library": [
+        "material",
+        "stems"
+       ]
+      },
+      "2020-zhejiang-jan:reading-a": {
+       "library": [
+        "material",
+        "stems"
+       ]
+      },
+      "2026-zhejiang-jan:writing-application": {
+       "图书馆": [
+        "material",
+        "writingMeta"
+       ],
+       "library": [
+        "material"
+       ]
+      }
+     },
+     "relevantIds": [
+      "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2020-zhejiang-jan:reading-a",
+      "group:paper-gaokao-2026-zhejiang-jan:writing-application"
+     ],
+     "otherTermHits": [
+      "group:paper-gaokao-2025-ii:reading-a",
+      "group:paper-gaokao-2023-ii:writing-continuation",
+      "group:paper-gaokao-2023-zhejiang-jan:listening.short-dialogue",
+      "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+      "group:paper-gaokao-2020-zhejiang-jan:listening.short-dialogue"
+     ]
+    },
+    {
+     "label": "含听力片段",
+     "preferred": false,
+     "chips": {
+      "type": "listening"
+     },
+     "leftover": "图书馆",
+     "verifyTerms": [
+      "图书馆",
+      "library"
+     ],
+     "expectedTop": [
+      "group:paper-gaokao-2023-zhejiang-jan:listening.short-dialogue",
+      "group:paper-gaokao-2020-zhejiang-jan:listening.short-dialogue"
+     ],
+     "ordered": true,
+     "matchCount": 18,
+     "evidence": {
+      "2023-zhejiang-jan:listening.short-dialogue": {
+       "图书馆": [
+        "listeningSummary"
+       ]
+      },
+      "2020-zhejiang-jan:listening.short-dialogue": {
+       "图书馆": [
+        "listeningSummary"
+       ],
+       "library": [
+        "stems"
+       ]
+      }
+     },
+     "relevantIds": [
+      "group:paper-gaokao-2023-zhejiang-jan:listening.short-dialogue",
+      "group:paper-gaokao-2020-zhejiang-jan:listening.short-dialogue"
+     ],
+     "otherTermHits": []
+    }
+   ]
+  },
+  {
+   "id": "g10",
+   "class": "g",
+   "query": "2025 浙江卷 阅读C",
+   "confidence": "低",
+   "guessedIntent": true,
+   "note": "库里「2025 浙江」是 1 月卷；浙江 2025 年 6 月用的是新课标Ⅰ（推断，需 Owner 确认）。取 1 月卷，提示 6 月读法。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "浙江",
+    "type": "reading",
+    "slot": "C"
+   },
+   "expectedLeftover": "",
+   "expectedTop": [
+    "group:paper-gaokao-2025-zhejiang-jan:reading-c"
+   ],
+   "ordered": true,
+   "readings": [
+    {
+     "label": "2025 年 1 月浙江卷（优先）",
+     "preferred": true,
+     "chips": {
+      "year": 2025,
+      "paper": "浙江",
+      "type": "reading",
+      "slot": "C"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-zhejiang-jan:reading-c"
+     ],
+     "ordered": true,
+     "matchCount": 1,
+     "relevantIds": [
+      "group:paper-gaokao-2025-zhejiang-jan:reading-c"
+     ]
+    },
+    {
+     "label": "2025 年 6 月浙江考生用卷 = 新课标Ⅰ",
+     "preferred": false,
+     "chips": {
+      "year": 2025,
+      "paper": "新课标Ⅰ",
+      "type": "reading",
+      "slot": "C"
+     },
+     "leftover": "",
+     "verifyTerms": null,
+     "expectedTop": [
+      "group:paper-gaokao-2025-i:reading-c"
+     ],
+     "ordered": true,
+     "matchCount": 1,
+     "relevantIds": [
+      "group:paper-gaokao-2025-i:reading-c"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h01",
+   "class": "h",
+   "query": "2025 新课标一卷 听力",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "两组都要；默认 id 序让长对话排前，若 Owner 希望按试卷顺序（短对话在前）需改排序规则。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2025,
+    "paper": "新课标Ⅰ",
+    "type": "listening"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:listening.long-form",
+    "group:paper-gaokao-2025-i:listening.short-dialogue"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 2,
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:listening.long-form",
+    "group:paper-gaokao-2025-i:listening.short-dialogue"
+   ]
+  },
+  {
+   "id": "h02",
+   "class": "h",
+   "query": "浙江2026 听力短对话",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「短对话」= 第一节。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2026,
+    "paper": "浙江",
+    "type": "listening.short-dialogue"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.short-dialogue"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.short-dialogue"
+   ]
+  },
+  {
+   "id": "h03",
+   "class": "h",
+   "query": "23新课标二卷 听力长对话",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "「长对话」→第二节（long-form 也含独白）。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "year": 2023,
+    "paper": "新课标Ⅱ",
+    "type": "listening.long-form"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2023-ii:listening.long-form"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 1,
+   "relevantIds": [
+    "group:paper-gaokao-2023-ii:listening.long-form"
+   ]
+  },
+  {
+   "id": "h04",
+   "class": "h",
+   "query": "关于手机的听力",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "只在听力片段中文摘要里（2026 手机数据安全、2025Ⅱ 上课用手机）；需要片段摘要进索引。另有 3 组听力题干含 phone（打电话），不算「手机」话题。",
+   "fieldDependency": "listeningSummary",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "listening"
+   },
+   "missingChips": null,
+   "expectedLeftover": "手机",
+   "verifyTerms": [
+    "手机",
+    "phone",
+    "phones",
+    "mobile"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2025-ii:listening.long-form",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.long-form"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 18,
+   "evidence": {
+    "2026-zhejiang-jan:listening.long-form": {
+     "手机": [
+      "listeningSummary"
+     ],
+     "phone": [
+      "stems"
+     ]
+    },
+    "2025-ii:listening.long-form": {
+     "手机": [
+      "listeningSummary"
+     ]
+    },
+    "2025-zhejiang-jan:listening.long-form": {
+     "手机": [
+      "listeningSummary"
+     ],
+     "phone": [
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2025-ii:listening.long-form",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.long-form"
+   ],
+   "otherTermHits": [
+    "group:paper-gaokao-2023-ii:listening.long-form",
+    "group:paper-gaokao-2020-i:listening.long-form",
+    "group:paper-gaokao-2020-zhejiang-jan:listening.long-form"
+   ]
+  },
+  {
+   "id": "h05",
+   "class": "h",
+   "query": "听力 气候变化",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "中文摘要写「应对气候变化」，英文在选项里。",
+   "fieldDependency": "listeningSummary+stems",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "listening"
+   },
+   "missingChips": null,
+   "expectedLeftover": "气候变化",
+   "verifyTerms": [
+    "气候变化",
+    "climate change"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2025-i:listening.long-form"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 18,
+   "evidence": {
+    "2025-i:listening.long-form": {
+     "气候变化": [
+      "listeningSummary"
+     ],
+     "climate change": [
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2025-i:listening.long-form"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "h06",
+   "class": "h",
+   "query": "音乐相关的听力材料",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "前两组的片段主题是「音乐领域…」，2020-i 只是送音乐会门票，宜排后。",
+   "fieldDependency": "listeningSummary+topics",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "listening"
+   },
+   "missingChips": null,
+   "expectedLeftover": "音乐",
+   "verifyTerms": [
+    "音乐",
+    "music",
+    "concert"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2021-eight-provinces-jan:listening.long-form",
+    "group:paper-gaokao-2020-i:listening.long-form"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 18,
+   "evidence": {
+    "2026-zhejiang-jan:listening.long-form": {
+     "音乐": [
+      "topics"
+     ],
+     "music": [
+      "stems"
+     ]
+    },
+    "2021-eight-provinces-jan:listening.long-form": {
+     "音乐": [
+      "listeningSummary",
+      "topics"
+     ],
+     "concert": [
+      "stems"
+     ]
+    },
+    "2020-i:listening.long-form": {
+     "音乐": [
+      "listeningSummary"
+     ],
+     "concert": [
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2021-eight-provinces-jan:listening.long-form",
+    "group:paper-gaokao-2020-i:listening.long-form"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "h07",
+   "class": "h",
+   "query": "听力 职业规划 话题",
+   "confidence": "低",
+   "guessedIntent": true,
+   "note": "「职业规划」需映射到子主题「个人职业倾向」（片段级主题）。",
+   "fieldDependency": "listeningSegmentTopic",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "listening",
+    "topic": "个人职业倾向"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2025-ii:listening.long-form",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2023-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2020-i:listening.long-form"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 4,
+   "relevantIds": [
+    "group:paper-gaokao-2025-ii:listening.long-form",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2023-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2020-i:listening.long-form"
+   ]
+  },
+  {
+   "id": "h08",
+   "class": "h",
+   "query": "Seattle 听力",
+   "confidence": "高",
+   "guessedIntent": false,
+   "note": "英文专名只在听力题干里。",
+   "fieldDependency": "stems",
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "listening"
+   },
+   "missingChips": null,
+   "expectedLeftover": "Seattle",
+   "verifyTerms": [
+    "Seattle"
+   ],
+   "expectedTop": [
+    "group:paper-gaokao-2020-i:listening.long-form"
+   ],
+   "ordered": true,
+   "emptyReason": null,
+   "matchCount": 18,
+   "evidence": {
+    "2020-i:listening.long-form": {
+     "Seattle": [
+      "stems"
+     ]
+    }
+   },
+   "relevantIds": [
+    "group:paper-gaokao-2020-i:listening.long-form"
+   ],
+   "otherTermHits": []
+  },
+  {
+   "id": "h09",
+   "class": "h",
+   "query": "近三年听力",
+   "confidence": "中",
+   "guessedIntent": false,
+   "note": "共 8 组（含 2025-ii 短对话和 2025 浙江两组），前 5 仅按默认序。",
+   "fieldDependency": null,
+   "expectedOutcome": "results",
+   "expectedChips": {
+    "type": "listening",
+    "yearRange": {
+     "min": 2024,
+     "max": 2026
+    }
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2026-zhejiang-jan:listening.short-dialogue",
+    "group:paper-gaokao-2025-i:listening.long-form",
+    "group:paper-gaokao-2025-i:listening.short-dialogue",
+    "group:paper-gaokao-2025-ii:listening.long-form"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 8,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2026-zhejiang-jan:listening.short-dialogue",
+    "group:paper-gaokao-2025-i:listening.long-form",
+    "group:paper-gaokao-2025-i:listening.short-dialogue",
+    "group:paper-gaokao-2025-ii:listening.long-form",
+    "group:paper-gaokao-2025-ii:listening.short-dialogue",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.short-dialogue"
+   ]
+  },
+  {
+   "id": "h10",
+   "class": "h",
+   "query": "听力独白",
+   "confidence": "低",
+   "guessedIntent": true,
+   "note": "独白只能在片段层面区分，组层面只有长对话组（9 组）；应提示「独白暂不能单独筛」。",
+   "fieldDependency": null,
+   "expectedOutcome": "unsupported-facet",
+   "expectedChips": {
+    "type": "listening.long-form"
+   },
+   "missingChips": null,
+   "expectedLeftover": "",
+   "verifyTerms": null,
+   "expectedTop": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2025-i:listening.long-form",
+    "group:paper-gaokao-2025-ii:listening.long-form",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2023-ii:listening.long-form"
+   ],
+   "ordered": false,
+   "emptyReason": null,
+   "matchCount": 9,
+   "relevantIds": [
+    "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2025-i:listening.long-form",
+    "group:paper-gaokao-2025-ii:listening.long-form",
+    "group:paper-gaokao-2025-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2023-ii:listening.long-form",
+    "group:paper-gaokao-2023-zhejiang-jan:listening.long-form",
+    "group:paper-gaokao-2021-eight-provinces-jan:listening.long-form",
+    "group:paper-gaokao-2020-i:listening.long-form",
+    "group:paper-gaokao-2020-zhejiang-jan:listening.long-form"
+   ]
+  }
+ ]
+}
