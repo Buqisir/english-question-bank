@@ -217,10 +217,12 @@ function serveAccountingFixture(url, request, response) {
       } else if (mode === 'partition') {
         const button = document.querySelector('#open')
         window.fetchBusiness = (probe, options) => fetch('/api/paper-browse/open?probe=' + probe, options).then(response => response.text())
+        window.nextAccountingFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
         button.onpointerenter = () => { window.prefetch = window.fetchBusiness('same-url', { cache: 'no-store' }) }
         button.onclick = () => {
           window.clickAt = performance.timeOrigin + performance.now()
-          window.opened = window.fetchBusiness('same-url', { cache: 'no-store' })
+          window.opened = window.nextAccountingFrame()
+            .then(() => window.fetchBusiness('same-url', { cache: 'no-store' }))
         }
       } else if (mode === 'business') {
         document.querySelector('#open').onclick = async () => {
@@ -298,8 +300,9 @@ async function verifyWindowEdges(page, front, events) {
     await page.evaluate(() => { window.beforeIntent = window.fetchBusiness('left-edge', { cache: 'no-store' }) })
     await expectHeldRequests(held, 1)
     const cursor = listCursor(front, events)
-    const clickAt = await page.evaluate(() => {
+    const clickAt = await page.evaluate(async () => {
       const click = performance.timeOrigin + performance.now()
+      await window.nextAccountingFrame()
       window.afterClick = window.fetchBusiness('left-edge', { cache: 'no-store' })
       return click
     })
@@ -351,8 +354,9 @@ async function verifyWindowEdges(page, front, events) {
       }, { probe, preIntent })
       if (preIntent) await expectHeldRequests(pendingPrior, preIntent)
       const cursor = listCursor(front, events)
-      const clickAt = await page.evaluate(fromClick => {
+      const clickAt = await page.evaluate(async fromClick => {
         const click = performance.timeOrigin + performance.now()
+        await window.nextAccountingFrame()
         window.startAborts(fromClick)
         return click
       }, fromClick)
@@ -445,9 +449,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
         window.visibleAt = performance.timeOrigin + performance.now()
         // Put the negative-control fetch on a later frame rather than rely
         // on ordering two nearly equal timestamps from different clocks.
-        window.excluded = new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
-          resolve(window.fetchBusiness('after-visible'))
-        })))
+        window.excluded = window.nextAccountingFrame().then(() => window.fetchBusiness('after-visible'))
         return [window.clickAt, window.visibleAt]
       })
       if (!front.access.slice(cursor.accessStart).every(row => !row.url.includes('probe=same-url'))) {
@@ -499,6 +501,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       const cacheCursor = listCursor(front, cacheEvents)
       const [cacheClick, cacheVisible] = await cachePage.evaluate(async () => {
         const click = performance.timeOrigin + performance.now()
+        await window.nextAccountingFrame()
         await Promise.all([
           window.fetchBusiness('fresh', { cache: 'force-cache' }),
           window.fetchBusiness('revalidate', { cache: 'no-cache' }),
@@ -517,6 +520,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       holdRevalidation = true
       const [delayedClick, delayedVisible] = await cachePage.evaluate(async () => {
         const click = performance.timeOrigin + performance.now()
+        await window.nextAccountingFrame()
         await Promise.all([
           window.fetchBusiness('revalidate', { cache: 'no-cache' }),
           window.fetchBusiness('second-business', { cache: 'no-store' }),
