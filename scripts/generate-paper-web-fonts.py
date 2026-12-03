@@ -1,47 +1,41 @@
 #!/usr/bin/env python3
-"""Generate SHA-pinned browser shards; original print/PDF fonts stay untouched.
+"""Generate SHA-pinned WOFF2 for Screen; keep original OTF for Print/PDF.
 
-Requires fonttools[woff]==4.59.2 and installed app dependencies. Run at repo root.
-All original Unicode mappings survive; static UI literals form a small common
-shard, with the remainder in 256-character shards selected before DOM admission.
+Run with Python fonttools[woff]==4.59.2 from a clean checkout.
+The corpus file is a sorted, weight-specific character census of rendered
+papers. The static sets below cover the fixed paper chrome. Every original
+codepoint outside those sets remains in an on-demand shard.
 """
 import hashlib
 import json
 from pathlib import Path
-import subprocess
+import re
+
+import fontTools
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 
+if fontTools.__version__ != "4.59.2":
+    raise RuntimeError("Use fonttools[woff]==4.59.2 to reproduce the delivered byte hashes")
+
 ROOT = Path(__file__).resolve().parent.parent
 BUNDLE = ROOT / "app/public/fonts/paper"
-OUTPUT = BUNDLE / "web"
+OUTPUT = ROOT / "app/public/assets/paper-fonts"
 MANIFEST = ROOT / "app/src/shared-ui/papersurface/paperWebFonts.json"
+CORE = MANIFEST.with_name("paperFontCore.json")
+TERMES = MANIFEST.with_name("paperTermesFonts.json")
+CORPUS = json.loads(Path(__file__).with_name("paper-font-corpus.json").read_text())
+FALLBACKS = json.loads(Path(__file__).with_name("paper-font-fallback-partition.json").read_text())
 
-# Parse literals, not comments or paper content. This set is only an eager-load
-# optimization: other characters are retained in the indexed on-demand shards.
-literal_text = subprocess.check_output(["node", "--input-type=module", "-e", """
-import ts from './app/node_modules/typescript/lib/typescript.js';
-import fs from 'node:fs'; import path from 'node:path';
-const chars = new Set();
-for (const root of ['app/src', 'shared']) {
-  for (const file of fs.readdirSync(root, {recursive:true}).filter(p => /\\.(mjs|tsx?|jsx?)$/.test(p)).sort()) {
-    const tree = ts.createSourceFile(file, fs.readFileSync(path.join(root,file),'utf8'), ts.ScriptTarget.Latest,
-      true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-    function visit(node) {
-      if (ts.isStringLiteralLike(node) || ts.isJsxText(node) ||
-        [ts.SyntaxKind.TemplateHead,ts.SyntaxKind.TemplateMiddle,ts.SyntaxKind.TemplateTail].includes(node.kind)) {
-        for (const char of node.text) chars.add(char);
-      }
-      ts.forEachChild(node, visit);
-    }
-    visit(tree);
-  }
+# Paper text only: opening, question/section chrome, writing labels and the
+# fixed punctuation used by PaperSurface. Future paper text is covered below.
+COMMON = {
+    "400": "本试卷共分满分考试时间分钟注意事项答题前请务必将姓名准考证号填写在答题卡上选择题非选择题写作阅读理解下面短文从每小题给出的四个选项中选出最佳项听力材料答案转涂作答不计入总分请将答案写在相应位置续写词汇注释（）：“”‘’—、，。；！？…",
+    "700": "注意事项第部分节听力阅读语言运用写作第一二三四五六七八九十卷题答题区答案题号满分书面表达短文改错应用续写（）：“”‘’—、，。；！？…",
 }
-process.stdout.write([...chars].sort().join(''));
-"""], cwd=ROOT).decode()
-common = {ord(char) for char in literal_text} | set(range(128))
 OUTPUT.mkdir(parents=True, exist_ok=True)
+generated = set()
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -60,77 +54,180 @@ def outline(glyphs, name):
     glyphs[name].draw(pen)
     return pen.value
 
+def output_font(font, name):
+    font.flavor = "woff2"
+    temporary = OUTPUT / (name + ".woff2.tmp")
+    font.save(temporary)
+    content = temporary.read_bytes()
+    sha256 = digest(content)
+    target = OUTPUT / f"{name}.{sha256[:16]}.woff2"
+    temporary.replace(target)
+    generated.add(target)
+    return target, {
+        "path": f"/assets/paper-fonts/{target.name}",
+        "sha256": sha256,
+        "byteLength": len(content),
+    }
+
+
+def variation_cmap(font):
+    table = font["cmap"].getcmap(0, 5)
+    return table.uvsDict if table else {}
+
+
+def verify_full_face(source, target):
+    original = TTFont(source, recalcTimestamp=False)
+    delivered = TTFont(target, recalcTimestamp=False)
+    source_glyphs, delivered_glyphs = original.getGlyphSet(), delivered.getGlyphSet()
+    assert delivered.getBestCmap() == original.getBestCmap()
+    assert variation_cmap(delivered) == variation_cmap(original)
+    assert delivered["hmtx"].metrics == original["hmtx"].metrics
+    for name in original.getGlyphOrder():
+        assert outline(delivered_glyphs, name) == outline(source_glyphs, name)
+    cmap = ranges(delivered.getBestCmap())
+    original.close()
+    delivered.close()
+    return cmap
+
+
+termes = []
+for suffix, weight, style in [
+    ("regular", "400", "normal"), ("bold", "700", "normal"),
+    ("italic", "400", "italic"), ("bolditalic", "700", "italic"),
+]:
+    source = BUNDLE / f"termes/texgyretermes-{suffix}.otf"
+    font = TTFont(source, recalcTimestamp=False)
+    target, asset = output_font(font, f"termes-{suffix}")
+    font.close()
+    termes.append({
+        **asset, "family": "EQB Termes", "style": style, "weight": weight,
+        "ranges": verify_full_face(source, target),
+    })
+
+
+def compact_json(value):
+    return json.dumps(value, ensure_ascii=True, separators=(",", ":")) + "\n"
+
+
+def descriptor(family, style, weight, asset):
+    return {
+        "family": family, "style": style, "weight": weight,
+        "path": asset["path"], "sha256": asset["sha256"],
+        "unicodeRange": ",".join(f"U+{a:x}" if a == b else f"U+{a:x}-{b:x}" for a, b in asset["ranges"]),
+    }
+
+
+core_assets = [
+    {key: face[key] for key in ["family", "style", "weight", "path", "sha256"]}
+    for face in termes if face["style"] == "normal"
+]
+
+def codepoints(encoded_ranges):
+    return {code for first, last in encoded_ranges for code in range(first, last + 1)}
+
+
+def subset_han(source_path, suffix, name, codes, selectors):
+    font = TTFont(source_path, recalcTimestamp=False)
+    options = subset.Options()
+    options.layout_features = ["*"]
+    options.name_IDs = ["*"]
+    options.name_legacy = True
+    options.name_languages = ["*"]
+    sub = subset.Subsetter(options=options)
+    sub.populate(unicodes=codes | selectors)
+    sub.subset(font)
+    # OFL reserved name: browser derivatives have their own primary name.
+    family = "EQB Web Han Serif"
+    ps_name = f"EQBWebHanSerif-{suffix}-{name}"
+    for record in font["name"].names:
+        value = {1: family, 3: ps_name, 4: f"{family} {suffix}",
+                 6: ps_name, 16: family}.get(record.nameID)
+        if value is not None:
+            record.string = value.encode(record.getEncoding())
+    cff = font["CFF "].cff
+    cff.fontNames = [ps_name]
+    cff.topDictIndex[0].FamilyName = family
+    cff.topDictIndex[0].FullName = f"{family} {suffix}"
+    return font
+
+
+def emit_han_shard(source_path, weight, suffix, name, codes, selectors, pinned):
+    if pinned:
+        target = OUTPUT / Path(pinned["path"]).name
+        if target.is_file() and digest(target.read_bytes()) == pinned["sha256"]:
+            generated.add(target)
+            return target, {key: pinned[key] for key in ("path", "sha256", "byteLength")}
+    font = subset_han(source_path, suffix, name, codes, selectors)
+    target, asset = output_font(font, f"han-{weight}-{name}")
+    font.close()
+    if pinned:
+        assert asset["sha256"] == pinned["sha256"], f"Non-reproducible fallback {weight}/{name}"
+    return target, asset
+
+
 faces = []
 for weight, suffix in [("400", "Regular"), ("700", "Bold")]:
     source_path = BUNDLE / f"source-han-serif/SourceHanSerifCN-{suffix}.otf"
+    source_digest = digest(source_path.read_bytes())
+    partition = FALLBACKS[weight]
+    assert source_digest == partition["sourceSha256"], f"Fallback partition source changed at weight {weight}"
     original = TTFont(source_path, recalcTimestamp=False)
     cmap = original.getBestCmap()
     glyphs = original.getGlyphSet()
-    core = sorted(set(cmap) & common)
-    remaining = sorted(set(cmap) - set(core))
-    chunks = [core] + [remaining[i:i + 256] for i in range(0, len(remaining), 256)]
-    original_uvs = original["cmap"].getcmap(0, 5)
-    selectors = set(original_uvs.uvsDict) if original_uvs else set()
+    core = set(cmap) & (set(map(ord, COMMON[weight])) | set(range(32, 127)))
+    supplement = (set(cmap) & set(map(ord, CORPUS[weight]))) - core
+    chunks = [("core", core, core, None), ("supplement", supplement, supplement, None)]
+    for index, pinned in enumerate(partition["shards"]):
+        binary_codes = codepoints(pinned["ranges"])
+        # Keep fallback bytes stable when new characters move into the
+        # supplement. Disjoint FontFace Unicode ranges own glyph selection.
+        chunks.append((f"fallback-{index}", binary_codes, binary_codes - core - supplement, pinned))
+    original_uvs = variation_cmap(original)
     seen, uvs = set(), {}
     shards = []
-    for index, codes in enumerate(chunks):
-        font = TTFont(source_path, recalcTimestamp=False)
-        options = subset.Options()
-        options.layout_features = ["*"]
-        options.name_IDs = ["*"]
-        options.name_legacy = True
-        options.name_languages = ["*"]
-        sub = subset.Subsetter(options=options)
-        sub.populate(unicodes=set(codes) | selectors)
-        sub.subset(font)
-        # OFL reserved name: browser derivatives have their own primary name.
-        family = "EQB Web Han Serif"
-        ps_name = f"EQBWebHanSerif-{suffix}-{index}"
-        for record in font["name"].names:
-            value = {1: family, 3: ps_name, 4: f"{family} {suffix}",
-                     6: ps_name, 16: family}.get(record.nameID)
-            if value is not None:
-                record.string = value.encode(record.getEncoding())
-        cff = font["CFF "].cff
-        cff.fontNames = [ps_name]
-        cff.topDictIndex[0].FamilyName = family
-        cff.topDictIndex[0].FullName = f"{family} {suffix}"
-        font.flavor = "woff2"
-        target = OUTPUT / f"han-{weight}-{index}.woff2"
-        font.save(target)
-        # Inspect the delivered WOFF2, not the pre-compression in-memory font.
+    for name, binary_codes, active_codes, pinned in chunks:
+        assert binary_codes
+        target, asset = emit_han_shard(source_path, weight, suffix, name, binary_codes, set(original_uvs), pinned)
+        # Inspect the delivered compressed WOFF2, including reused shards.
         actual = TTFont(target, recalcTimestamp=False)
         actual_cmap = actual.getBestCmap()
-        assert set(actual_cmap) == set(codes)
-        assert not seen.intersection(codes)
-        seen.update(codes)
+        assert set(actual_cmap) == binary_codes
+        assert not seen.intersection(active_codes)
+        seen.update(active_codes)
         actual_glyphs = actual.getGlyphSet()
-        for code, name in actual_cmap.items():
-            source_name = cmap[code]
-            assert actual["hmtx"][name] == original["hmtx"][source_name]
-            assert outline(actual_glyphs, name) == outline(glyphs, source_name)
-        actual_uvs = actual["cmap"].getcmap(0, 5)
-        if actual_uvs:
-            for selector, entries in actual_uvs.uvsDict.items():
-                uvs.setdefault(selector, []).extend(entries)
-                for _, name in entries:
-                    if name is not None:
-                        assert actual["hmtx"][name] == original["hmtx"][name]
-                        assert outline(actual_glyphs, name) == outline(glyphs, name)
-        data = target.read_bytes()
-        shards.append({"path": f"web/{target.name}", "sha256": digest(data),
-                       "byteLength": len(data), "ranges": ranges(codes)})
-        font.close()
+        for code, glyph in actual_cmap.items():
+            source_glyph = cmap[code]
+            assert actual["hmtx"][glyph] == original["hmtx"][source_glyph]
+            assert outline(actual_glyphs, glyph) == outline(glyphs, source_glyph)
+        for selector, entries in variation_cmap(actual).items():
+            for code, glyph in entries:
+                if code in active_codes:
+                    uvs.setdefault(selector, []).append((code, glyph))
+                if glyph is not None:
+                    assert actual["hmtx"][glyph] == original["hmtx"][glyph]
+                    assert outline(actual_glyphs, glyph) == outline(glyphs, glyph)
         actual.close()
-    assert seen == set(cmap), "Original Unicode coverage lost"
-    if original_uvs:
-        assert {key: sorted(value) for key, value in uvs.items()} == {
-            key: sorted(value) for key, value in original_uvs.uvsDict.items()}
+        if not active_codes:
+            continue
+        shard = {**asset, "ranges": ranges(active_codes)}
+        shards.append(shard)
+        if name == "core":
+            core_assets.append(descriptor("EQB Source Han Serif", "normal", weight, shard))
+    assert seen == set(cmap), f"Original Unicode coverage lost at weight {weight}"
+    assert {key: sorted(value) for key, value in uvs.items()} == {
+        key: sorted(value) for key, value in original_uvs.items()}
     faces.append({"family": "EQB Source Han Serif", "weight": weight, "style": "normal",
                   "sourcePath": str(source_path.relative_to(BUNDLE)),
-                  "sourceSha256": digest(source_path.read_bytes()), "shards": shards})
-    print(f"{suffix}: {len(seen)} characters, {len(shards)} shards, core {shards[0]['byteLength']} bytes", flush=True)
+                  "sourceSha256": source_digest, "shards": shards})
+    print(f"{suffix}: {len(seen)} characters, {len(shards)} shards, core {shards[0]['byteLength']} bytes, "
+          f"supplement {shards[1]['byteLength']} bytes", flush=True)
     original.close()
 
-MANIFEST.write_text(json.dumps(faces, ensure_ascii=True, separators=(",", ":")) + "\n")
-print("PASS: full original cmap/variation coverage, outlines and horizontal metrics preserved")
+MANIFEST.write_text(compact_json(faces))
+CORE.write_text(compact_json(core_assets))
+TERMES.write_text(compact_json(termes))
+for stale in OUTPUT.glob("*.woff2"):
+    if stale not in generated and re.match(r"^(han|termes)-", stale.name):
+        stale.unlink()
+
+print("PASS: complete cmap/variation coverage, outlines and horizontal metrics preserved")

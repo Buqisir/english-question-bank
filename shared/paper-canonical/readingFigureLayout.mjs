@@ -1,7 +1,7 @@
 import measurementV2Schema from '../../schemas/paper-canonical/reading-source-layout-measurement-v2.schema.json' with { type: 'json' }
 import intentSchema from '../../schemas/paper-canonical/reading-option-figure-source-layout-intent-v1.schema.json' with { type: 'json' }
 import measurementSchema from '../../schemas/paper-canonical/reading-source-layout-measurement-v1.schema.json' with { type: 'json' }
-import { validateJsonSchema } from './authority.mjs'
+import { validateJsonSchema } from './jsonSchema.mjs'
 import { digestJson, exactKeys, withoutKey } from './stable.mjs'
 
 

@@ -363,6 +363,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
           <Button
             tone="strong"
             size="sm"
+            data-open-paper-id={rowPaperId}
             onClick={() => onOpenPaperBrowse?.(rowPaperId)}
           >
             看整卷

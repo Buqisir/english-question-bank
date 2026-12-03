@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { preloadPaperFonts } from './shared-ui/papersurface/preloadPaperFonts.ts'
 import { readMotionMs } from './shared-ui/waitDotsMotion.ts'
 // 启动壳和启动失败页（等待第五轮，2026-11-15）：只有壳的标记和样式，不拿页面代码；页面代码块照旧按需加载（verify-launch-deploy Slice 1）。
 import {
@@ -134,6 +135,12 @@ async function bootstrap() {
       </StrictMode>,
     )
     return
+  }
+
+  if (params.get('view') === 'paper-browse'
+    && params.getAll('paperId').length === 1
+    && /^[a-z0-9][a-z0-9._-]{0,127}$/.test(params.get('paperId') ?? '')) {
+    preloadPaperFonts()
   }
 
   if (params.get('view') === 'ops-review') {

@@ -28,11 +28,9 @@
  *     ClozeAnalysisPanel / GrammarFillAnalysisPanel / WritingAnalysisPanel),
  *     fed by the SAME adapters the解析页 harness uses — "整卷看的和单个题组
  *     点进去看的是一个东西，只统一了宽度" (owner).
- *   - `cloze-analysis-v1` / `grammar-fill-analysis-v1` are fetched once,
- *     lazily, the first time 讲评态 opens. `writing-analysis-v1` is prefetched
- *     once so a complete application payload can open lecture from the answer
- *     box (reading / sevenChoices analyses are already fetched unconditionally
- *     at page load). A missing/failed analysis degrades that
+ *   - Lecture opens the analyses and reference essays on demand, after the
+ *     paper surface has loaded. Legacy families also load any analysis they
+ *     need to construct the surface. A missing/failed analysis degrades that
  *     group's 讲评栏 to "解析未发布" without crashing or blocking other
  *     groups; the group's卷面 PaperSurface mount keeps rendering its plain
  *     (non-analysis) view.
@@ -65,8 +63,10 @@ import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skel
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
-import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate'
-import { ensurePaperFonts, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
+import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
+import { ensurePaperFontRuns, ensurePaperFonts, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
+import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
+import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
@@ -265,10 +265,78 @@ type GroupModel =
   | { kind: 'unsupported'; groupType: string }
   | { kind: 'error'; message: string }
 
-// 讲评态按需补拉的 cloze/grammarFill/writing 解析——reading/sevenChoices 的
-// 解析已在挑题态初次加载时无条件拉取。'unavailable'
-// = 拉取过但没有（404/解析失败），讲评栏据此显「解析未发布」而不是一直显
-// 「加载中」。
+
+type PaperBrowseSourceReferences = {
+  schemaVersion: string
+  paperId: string
+  groups: { groupId: string; essays: { entries: UnofficialReferenceEssay[] } }[]
+}
+
+async function fetchPaperBrowseSupplement<T>(base: string, relativePath: string): Promise<T | null> {
+  try {
+    const response = await fetch(`${base}/${relativePath}`)
+    return response.ok ? await response.json() as T : null
+  } catch {
+    return null
+  }
+}
+
+function paperBrowseFontRuns(
+  asset: PaperAssetV1,
+  consumption: WholePaperConsumption,
+  models: Readonly<Record<string, GroupModel>>,
+  sevenChoicesBankHeading?: string,
+) {
+  const text = paperSurfaceFontRuns()
+  const groupIds = asset.content.blocks.flatMap(block => block.type === 'group' ? [block.groupId] : [])
+  if (ownsCompletePaperOpening(consumption, groupIds)) {
+    const opening = paperOpeningForConsumption(consumption)
+    text.add(mockPaperCoverName(consumption.paperSourceType, asset.paper.title, consumption.paperHeaderTitle) ?? undefined, true)
+    text.add(opening.title, true)
+    text.add('注意事项：', true)
+    opening.notices.forEach((notice: string) => text.add(notice))
+  }
+  for (const block of asset.content.blocks) {
+    if (block.type === 'partHeading') text.add(block.text, true)
+    else if (block.type === 'sectionHeading' || block.type === 'instruction') {
+      text.add(block.text, paperTypographyRuntime.visibleWeight[block.type] >= 600)
+    }
+  }
+  for (const groupId of groupIds) {
+    const entry = models[groupId]
+    if (!entry || entry.kind === 'unsupported' || entry.kind === 'error') continue
+    if (entry.kind === 'errorCorrection') {
+      for (const paragraph of entry.paragraphs) text.inline(paragraph.nodes)
+      continue
+    }
+    const model = entry.model
+    if (entry.kind === 'reading') {
+      text.surface(entry.model.surfaceData, entry.model.canonicalReadingBlocks.length > 0)
+      text.richBlocks(entry.model.canonicalReadingBlocks)
+    } else if (entry.kind === 'writing') {
+      const { canonicalPromptBlocks, canonicalContinuationMaterialBlocks, pageModel, surfaceData } = entry.model
+      text.surface(surfaceData, Boolean(canonicalPromptBlocks || canonicalContinuationMaterialBlocks))
+      text.writingPage(pageModel)
+      for (const block of canonicalPromptBlocks ?? []) {
+        if (block.kind === 'figure') text.richBlocks([block])
+        else text.inline(block.inlines)
+      }
+      for (const block of canonicalContinuationMaterialBlocks ?? []) text.inline(block.inlines)
+    } else {
+      text.surface(model.surfaceData)
+      if (entry.kind === 'sevenChoices') {
+        text.add(sevenChoicesBankHeading, true)
+        for (const option of entry.model.options) {
+          text.add(option.label, true)
+          text.add(option.text)
+        }
+      }
+    }
+  }
+  return text.runs
+}
+
+// 讲评解析按需加载。'unavailable' 表示已尝试读取，讲评栏显示「解析未发布」。
 type LectureAnalysisEntry =
   | { kind: 'listening'; analysis: ListeningAnalysisV1 }
   | { kind: 'cloze'; model: ClozeAnalysisSurfaceModel }
@@ -895,12 +963,6 @@ const SIMILAR_RECIPE_SUMMARY: Record<string, string> = {
 const SIMILAR_PASSAGES_MODE_GROUP_TYPES = new Set(['cloze', 'sevenChoices'])
 
 export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
-  // Only static chrome and the optional caller-owned heading precede the fetch.
-  // The loaded paper and late analyses prepare their own fonts before setState.
-  return <PaperFontGate content={props.sevenChoicesBankHeading ?? ''}><PaperBrowsePageContent {...props} /></PaperFontGate>
-}
-
-function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   const isOwnerView = useIsOwnerView()
   const user = useCurrentUser()
   // 「检查这份卷」开放模式下不出（Owner 2026-11-16 定）：开放模式（还没有账号的新装、验证脚本的临时库）
@@ -1230,6 +1292,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
 
     async function load(): Promise<void> {
       try {
+        preloadPaperFonts()
         // apiFetch：断网时是 status 0 的 ApiError（「暂时没连上」），不会被下面当成数据格式坏了。
         const canonicalConsumption = await loadScreenConsumption(paperId, apiFetch, reviewRevision)
         const publishedVersion = !reviewRevision && Number.isSafeInteger(canonicalConsumption.sourceAssetVersion)
@@ -1255,42 +1318,17 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
           (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
         )
         const renderedGroupIds = groupBlocks.map((block) => block.groupId)
-        const groupTypes = new Set(
-          groupBlocks.map((block) => loadedAsset.content.groups[block.groupId]?.groupType),
+        const hasLegacyMode = (family: string) => canonicalConsumption.selections.some(
+          selection => selection.familyContractId === family && selection.mode === 'legacy',
         )
-        let unofficialByGroup: Record<string, UnofficialReferenceEssay[]> = {}
-        if (groupTypes.has('writing') && (reviewRevision || publishedVersion)) {
-          try {
-            const response = await fetch(`${resolvedBase}/source-references-v1.json`)
-            const references = response.ok ? await response.json() : null
-            if (/^source-references-v[1-7]$/.test(references?.schemaVersion ?? '') && references.paperId === paperId) {
-              unofficialByGroup = Object.fromEntries(references.groups.map(
-                (group: { groupId: string; essays: { entries: UnofficialReferenceEssay[] } }) => [
-                  group.groupId, group.essays.entries.filter(essay => essay.provenance === 'unofficial' || essay.authority === 'source_reference'),
-                ],
-              ))
-            }
-          } catch { /* Optional writing supplements follow the same exact asset version. */ }
-        }
-
-        let readingAnalysis: ReviewedReadingChoiceAnalysisV1 | null = null
-        if (groupTypes.has('reading')) {
-          try {
-            const res = await fetch(`${resolvedBase}/analyses/reading-choice-analysis-v1.json`)
-            if (res.ok) readingAnalysis = (await res.json()) as ReviewedReadingChoiceAnalysisV1
-          } catch {
-            /* graceful degradation — group renders as a placeholder below */
-          }
-        }
-        let sevenChoicesAnalysis: ReviewedSevenChoicesAnalysisV1 | null = null
-        if (groupTypes.has('sevenChoices')) {
-          try {
-            const res = await fetch(`${resolvedBase}/analyses/seven-choices-analysis-v1.json`)
-            if (res.ok) sevenChoicesAnalysis = (await res.json()) as ReviewedSevenChoicesAnalysisV1
-          } catch {
-            /* graceful degradation */
-          }
-        }
+        const [readingAnalysis, sevenChoicesAnalysis] = await Promise.all([
+          hasLegacyMode('reading')
+            ? fetchPaperBrowseSupplement<ReviewedReadingChoiceAnalysisV1>(resolvedBase, 'analyses/reading-choice-analysis-v1.json')
+            : null,
+          hasLegacyMode('seven-choices')
+            ? fetchPaperBrowseSupplement<ReviewedSevenChoicesAnalysisV1>(resolvedBase, 'analyses/seven-choices-analysis-v1.json')
+            : null,
+        ])
 
         // figure-render cut (fig-token P0): best-effort fetch — most papers
         // have no figures/manifest.json at all, a 404/parse failure just
@@ -1579,11 +1617,12 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
         }
 
         if (cancelled) return
-        await ensurePaperFonts([loadedAsset, canonicalConsumption, models, unofficialByGroup])
+        await ensurePaperFontRuns(paperBrowseFontRuns(
+          loadedAsset, canonicalConsumption, models, sevenChoicesBankHeading,
+        ))
         if (cancelled) return
         setAsset(loadedAsset)
         setAssetBase(resolvedBase)
-        setUnofficialEssays(unofficialByGroup)
         setCanonicalConsumption(canonicalConsumption)
         setGroupModels(models)
         setLoading(false)
@@ -1615,11 +1654,9 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     return () => onEmbeddedScreenReady(false)
   }, [embeddedReview, onEmbeddedScreenReady, loading, error, asset, canonicalConsumption])
 
-  // Writing and listening teaching sidecars are prefetched so their source-owned
-  // answer-box/question interactions can open lecture immediately. Transcript
-  // and teaching content remain outside the student Canonical payload.
+  // Writing and listening sidecars are admitted only when lecture opens.
   useEffect(() => {
-    if (!asset || !assetBase) return
+    if (!lectureOpen || !asset || !assetBase) return
     const writingGroupIds = Object.entries(asset.content.groups)
       .filter(([, group]) => group.groupType === 'writing')
       .map(([groupId]) => groupId)
@@ -1689,11 +1726,9 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       cancelled = true
     }
-  }, [asset, assetBase])
+  }, [lectureOpen, asset, assetBase])
 
-  // 刀 2: 讲评态首次打开时按需补拉本卷缺的 cloze/grammar-fill/writing 解析
-  // （一次性；reading/sevenChoices 已在挑题态无条件拉取，不重复）。挑题态
-  // 全程不进这个 effect —— 零新增请求。
+  // Canonical paper models can open independently of their teaching sidecars.
   useEffect(() => {
     if (!lectureOpen) return
     if (lectureAnalysisFetched) return
@@ -1714,6 +1749,61 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
           .filter((groupId) => loadedAsset.content.groups[groupId]?.groupType === groupType)
 
       const entries: Record<string, LectureAnalysisEntry> = {}
+
+      const [readingAnalysis, sevenChoicesAnalysis, references] = await Promise.all([
+        groupIdsByType('reading').length
+          ? fetchPaperBrowseSupplement<ReviewedReadingChoiceAnalysisV1>(base, 'analyses/reading-choice-analysis-v1.json') : null,
+        groupIdsByType('sevenChoices').length
+          ? fetchPaperBrowseSupplement<ReviewedSevenChoicesAnalysisV1>(base, 'analyses/seven-choices-analysis-v1.json') : null,
+        groupIdsByType('writing').length
+          ? fetchPaperBrowseSupplement<PaperBrowseSourceReferences>(base, 'source-references-v1.json') : null,
+      ])
+      const unofficialByGroup: Record<string, UnofficialReferenceEssay[]> = references
+        && /^source-references-v[1-7]$/.test(references.schemaVersion)
+        && references.paperId === loadedAsset.paper.paperId && Array.isArray(references.groups)
+        ? Object.fromEntries(references.groups.flatMap(group =>
+            Array.isArray(group?.essays?.entries) ? [[group.groupId, group.essays.entries.filter(
+              essay => essay.provenance === 'unofficial' || essay.authority === 'source_reference',
+            )]] : [],
+          ))
+        : {}
+      const additions: Record<string, GroupModel> = {}
+      for (const groupId of groupIdsByType('reading')) {
+        const entry = groupModels[groupId]
+        if (!readingAnalysis || entry?.kind !== 'reading' || !entry.model.canonicalReadingBlocks.length) continue
+        try {
+          const model = buildPaperAssetSurfaceModel({
+            asset: loadedAsset, analysis: readingAnalysis, groupId, assetBase: base,
+            canonicalFigures: entry.model.canonicalReadingBlocks.filter(block => block.kind === 'figure'),
+          })
+          additions[groupId] = {
+            kind: 'reading',
+            model: {
+              ...entry.model,
+              surfaceData: { ...entry.model.surfaceData, evidence: model.surfaceData.evidence },
+              overview: model.overview, teachingContent: model.teachingContent,
+              analysisByQuestionId: model.analysisByQuestionId, evidenceKindById: model.evidenceKindById,
+            },
+          }
+        } catch {
+          // Keep the validated reading surface if the optional sidecar is unusable.
+        }
+      }
+      for (const groupId of groupIdsByType('sevenChoices')) {
+        if (!sevenChoicesAnalysis) continue
+        try {
+          if (canonicalModeForGroup(wholePaperConsumption, 'seven-choices', groupId) !== 'canonical') continue
+          additions[groupId] = {
+            kind: 'sevenChoices',
+            model: buildSevenChoicesSurfaceModel({
+              asset: loadedAsset, analysis: sevenChoicesAnalysis, groupId, canonicalConsumption: wholePaperConsumption,
+            }),
+          }
+        } catch {
+          // The legacy path already obtained any analysis needed for its paper.
+        }
+      }
+
 
       const clozeGroupIds = groupIdsByType('cloze')
       if (clozeGroupIds.length > 0) {
@@ -1783,7 +1873,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
 
       if (cancelled) return
       try {
-        await ensurePaperFonts(entries)
+        await ensurePaperFonts([entries, additions, unofficialByGroup])
       } catch (error) {
         if (cancelled) return
         setAnalysisFontError(errorText(error))
@@ -1791,6 +1881,8 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
         return
       }
       if (cancelled) return
+      setGroupModels(previous => ({ ...previous, ...additions }))
+      setUnofficialEssays(unofficialByGroup)
       setLectureAnalysisByGroupId((previous) => ({ ...previous, ...entries }))
       setLectureAnalysisFetched(true)
       setLectureAnalysisLoading(false)
@@ -1800,7 +1892,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       cancelled = true
     }
-  }, [lectureOpen, lectureAnalysisFetched, asset, assetBase, canonicalConsumption])
+  }, [lectureOpen, lectureAnalysisFetched, asset, assetBase, canonicalConsumption, groupModels])
 
   // A product error can insert a notice above the Screen. Report when
   // that already-started layout change is settled, without delaying Screen.
@@ -1850,9 +1942,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     if (!targetGroupId) return
     const group = asset.content.groups[targetGroupId]
     if (!group) return
-    const needsLectureAnalysis =
-      group.groupType === 'cloze' || group.groupType === 'grammarFill' || group.groupType === 'writing'
-    if (needsLectureAnalysis && !lectureAnalysisFetched) return
+    if (group.groupType !== 'listening' && !lectureAnalysisFetched) return
     deepLinkQuestionAppliedRef.current = true
     // cloze/grammarFill/writing 组等 lectureAnalysisFetched 落地时，可能已
     // 比初始滚动（上面那个 effect 里的 suppressScrollspyClear）晚了不止一拍
@@ -4660,6 +4750,9 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
           lectureOpen || paperSelection.dictionaryPanel ? ' paper-browse-shell--lecture-open' : ''
         }`}
         ref={shellRef}
+        data-paper-id={asset.paper.paperId}
+        data-source-asset-version={canonicalConsumption?.sourceAssetVersion ?? asset.paper.assetVersion}
+        data-publication-digest={canonicalConsumption?.publicationDigest}
         role={embeddedReview ? 'region' : 'main'}
         aria-labelledby="paper-browse-title"
       >
@@ -4675,6 +4768,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
         </nav>
         {paperSelection.overlay}
         <div className="paper-browse-content" ref={scrollerRef} style={paperBrowseContentMergedStyle}>
+          <VerifiedPaperFontScope>
           <div className="paper-browse-zoom">
             {showListeningOpening && (
               // 卷头是 div 不是 <header>：它在 main 地标里面，用 <header> 会多出一个放错地方的 banner（axe landmark-banner-is-top-level）。
@@ -4709,6 +4803,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
               : renderBlock(block, index),
             )}
           </div>
+          </VerifiedPaperFontScope>
             {/*
               刀 2 修复轮 ②: 七选五衔接句高亮覆盖层。渲染条件与 hook 的
               `enabled` 同款门控（panelGroupModel?.kind === 'sevenChoices'）

@@ -1,4 +1,4 @@
-import { validateJsonSchema } from './authority.mjs'
+import { validateJsonSchema } from './jsonSchema.mjs'
 import { exactKeys, isRecordValue } from './stable.mjs'
 
 function issue(code, path, message) {

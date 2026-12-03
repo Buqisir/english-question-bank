@@ -2035,7 +2035,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     // Keep the existing paper mounted if that independent download fails.
     const webFaces = JSON.parse(readFileSync(path.join(root, 'app/src/shared-ui/papersurface/paperWebFonts.json')))
     const rare = String.fromCodePoint(webFaces[0].shards.at(-1).ranges.at(-1)[1])
-    const rarePaths = new Set(webFaces.map(face => `/fonts/paper/${face.shards.at(-1).path}`))
+    const rarePaths = new Set(webFaces.map(face => face.shards.at(-1).path))
     screenProjection = structuredClone(listeningProjection)
     const lateMaterial = Object.values(screenProjection.analysisSidecars['listening-analysis-v1.json'].materials)[0]
     lateMaterial.transcript += ` ${rare}`
@@ -2047,7 +2047,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     let requestedFont
     const fontRequested = new Promise(resolve => { requestedFont = resolve })
     let corruptLateFont = false
-    await screenPage.route('**/fonts/paper/web/**', async route => {
+    await screenPage.route('**/assets/paper-fonts/**', async route => {
       if (!rarePaths.has(new URL(route.request().url()).pathname)) return route.continue()
       requestedFont()
       await heldFonts

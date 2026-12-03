@@ -2,6 +2,7 @@ import { apiErrorFromResponse } from '../../services/httpClient.ts'
 import {
   assertCanonicalConsumptionVisibleStructure,
 } from '../../../../shared/paper-canonical/visibleStructure.mjs'
+import { assertScreenContractBindings } from '../../../../shared/paper-canonical/screenContractBindings.mjs'
 
 export type WholePaperConsumption = {
   disposition: 'ready'
@@ -89,7 +90,11 @@ export async function loadScreenConsumption(
     : `/api/paper-canonical/consumption?paperId=${encodeURIComponent(paperId)}`
   const response = await fetchImpl(endpoint)
   if (!response.ok) throw await apiErrorFromResponse(response)
-  const consumption = await response.json() as WholePaperConsumption
+  return parseScreenConsumption(await response.json(), paperId)
+}
+
+export function parseScreenConsumption(payload: unknown, paperId: string): WholePaperConsumption {
+  const consumption = payload as WholePaperConsumption
   if (
     consumption?.disposition !== 'ready'
     || consumption.paperId !== paperId
@@ -106,6 +111,7 @@ export async function loadScreenConsumption(
       )
     )
   ) throw new Error('Canonical consumption response is incomplete')
+  assertScreenContractBindings(consumption)
   if (
     Array.isArray(consumption.visibleStructure)
     || Number(consumption.authorityRef?.manifestVersion) >= 30

@@ -1,9 +1,21 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ensurePaperFonts, paperFontsReady, requiredPaperFonts } from './paperFontLoader'
 import '../../../../shared/papersurface/fontRendering.css'
 
 // Mount geometry-measuring consumers only after the pinned bytes are ready.
-export function PaperFontGate({ children, content = children }: { children: ReactNode; content?: unknown }) {
+
+const VerifiedPaperFontContext = createContext(false)
+
+export function VerifiedPaperFontScope({ children }: { children: ReactNode }) {
+  return <VerifiedPaperFontContext.Provider value={true}>{children}</VerifiedPaperFontContext.Provider>
+}
+
+export function PaperFontGate(props: { children: ReactNode; content?: unknown }) {
+  const verified = useContext(VerifiedPaperFontContext)
+  return verified ? props.children : <CompatibilityPaperFontGate {...props} />
+}
+
+function CompatibilityPaperFontGate({ children, content = children }: { children: ReactNode; content?: unknown }) {
   const fonts = useMemo(() => requiredPaperFonts(content), [content])
   const key = fonts.map(font => font.sha256).sort().join(':')
   const [errorKey, setErrorKey] = useState<string | null>(null)

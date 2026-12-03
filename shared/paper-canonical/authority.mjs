@@ -513,6 +513,9 @@ import nck1AnalyzedPackageInputSchema from '../../schemas/paper-canonical/nck1-a
 import packageJsonPointerEvidenceSchema from '../../schemas/paper-canonical/package-json-pointer-evidence-v1.schema.json' with { type: 'json' }
 
 import { digestJson, exactKeys, isRecordValue, stableStringify } from './stable.mjs'
+import { validateJsonSchema } from './jsonSchema.mjs'
+
+export { validateJsonSchema } from './jsonSchema.mjs'
 
 const requiredOwners = [
   'core',
@@ -534,54 +537,6 @@ const requiredFamilies = new Map([
 
 function issue(code, path, message) {
   return { code, path, message }
-}
-
-export function validateJsonSchema(value, schema, path = '$') {
-  const issues = []
-  function walk(candidate, rule, candidatePath) {
-    if (!isRecordValue(rule)) return
-    if (
-      Object.hasOwn(rule, 'const')
-      && digestJson(candidate) !== digestJson(rule.const)
-    ) {
-      issues.push(issue('SCHEMA_CONST', candidatePath, `Expected ${JSON.stringify(rule.const)}`))
-      return
-    }
-    if (Array.isArray(rule.enum) && !rule.enum.includes(candidate)) {
-      issues.push(issue('SCHEMA_ENUM', candidatePath, 'Value is outside the closed enum'))
-      return
-    }
-    if (rule.type === 'object') {
-      if (!isRecordValue(candidate)) {
-        issues.push(issue('SCHEMA_TYPE', candidatePath, 'Expected an object'))
-        return
-      }
-      for (const key of rule.required || []) {
-        if (!Object.hasOwn(candidate, key)) issues.push(issue('SCHEMA_REQUIRED', candidatePath, `Missing ${key}`))
-      }
-      const properties = rule.properties || {}
-      if (rule.additionalProperties === false) {
-        for (const key of Object.keys(candidate)) {
-          if (!Object.hasOwn(properties, key)) issues.push(issue('SCHEMA_UNKNOWN_FIELD', `${candidatePath}.${key}`, 'Unknown field'))
-        }
-      }
-      for (const [key, childRule] of Object.entries(properties)) {
-        if (Object.hasOwn(candidate, key)) walk(candidate[key], childRule, `${candidatePath}.${key}`)
-      }
-      return
-    }
-    if (rule.type === 'array') {
-      if (!Array.isArray(candidate)) issues.push(issue('SCHEMA_TYPE', candidatePath, 'Expected an array'))
-      else if (rule.items) candidate.forEach((item, index) => walk(item, rule.items, `${candidatePath}[${index}]`))
-      return
-    }
-    if (rule.type === 'string' && typeof candidate !== 'string') issues.push(issue('SCHEMA_TYPE', candidatePath, 'Expected a string'))
-    if (rule.type === 'number' && (typeof candidate !== 'number' || !Number.isFinite(candidate))) issues.push(issue('SCHEMA_TYPE', candidatePath, 'Expected a finite number'))
-    if (rule.type === 'integer' && !Number.isInteger(candidate)) issues.push(issue('SCHEMA_TYPE', candidatePath, 'Expected a finite integer'))
-    if (typeof candidate === 'number' && Number.isFinite(candidate) && typeof rule.minimum === 'number' && candidate < rule.minimum) issues.push(issue('SCHEMA_MINIMUM', candidatePath, `Expected at least ${rule.minimum}`))
-  }
-  walk(value, schema, path)
-  return issues
 }
 
 function flattenSlots(profile) {
@@ -2943,153 +2898,6 @@ const artifactsV84 = { ...artifactsV82, 'profile-zhejiang-legacy': zhejiangLegac
 const schemasV84 = schemasV82
 const artifactsV85 = { ...artifactsV80, adapter: sourceAdaptersV37 }
 const schemasV85 = { ...schemasV80, 'nck1-source-materialization-v16': materializationV16Schema }
-const validationV1 = validateAuthorityClosure({ manifest: manifestV1, artifacts: artifactsV1, schemas: schemasV1 })
-const validationV2 = validateAuthorityClosure({ manifest: manifestV2, artifacts: artifactsV2, schemas: schemasV2 })
-const validationV3 = validateAuthorityClosure({ manifest: manifestV3, artifacts: artifactsV3, schemas: schemasV3 })
-const validationV4 = validateAuthorityClosure({ manifest: manifestV4, artifacts: artifactsV4, schemas: schemasV4 })
-const validationV5 = validateAuthorityClosure({ manifest: manifestV5, artifacts: artifactsV5, schemas: schemasV5 })
-const validationV6 = validateAuthorityClosure({ manifest: manifestV6, artifacts: artifactsV6, schemas: schemasV6 })
-const validationV7 = validateAuthorityClosure({ manifest: manifestV7, artifacts: artifactsV7, schemas: schemasV7 })
-const validationV8 = validateAuthorityClosure({ manifest: manifestV8, artifacts: artifactsV8, schemas: schemasV8 })
-const validationV9 = validateAuthorityClosure({ manifest: manifestV9, artifacts: artifactsV9, schemas: schemasV9 })
-const validationV10 = validateAuthorityClosure({ manifest: manifestV10, artifacts: artifactsV10, schemas: schemasV10 })
-const validationV11 = validateAuthorityClosure({ manifest: manifestV11, artifacts: artifactsV11, schemas: schemasV11 })
-const validationV12 = validateAuthorityClosure({ manifest: manifestV12, artifacts: artifactsV12, schemas: schemasV12 })
-const validationV13 = validateAuthorityClosure({ manifest: manifestV13, artifacts: artifactsV13, schemas: schemasV13 })
-const legacyRhythmValidationV13 = validateAuthorityClosure({
-  manifest: legacyRhythmManifestV13,
-  artifacts: legacyRhythmArtifactsV13,
-  schemas: legacyRhythmSchemasV13,
-})
-const validationV14 = validateAuthorityClosure({ manifest: manifestV14, artifacts: artifactsV14, schemas: schemasV14 })
-const validationV15 = validateAuthorityClosure({ manifest: manifestV15, artifacts: artifactsV15, schemas: schemasV15 })
-const validationV16 = validateAuthorityClosure({ manifest: manifestV16, artifacts: artifactsV16, schemas: schemasV16 })
-const validationV17 = validateAuthorityClosure({ manifest: manifestV17, artifacts: artifactsV17, schemas: schemasV17 })
-const validationV18 = validateAuthorityClosure({ manifest: manifestV18, artifacts: artifactsV18, schemas: schemasV18 })
-const validationV19 = validateAuthorityClosure({ manifest: manifestV19, artifacts: artifactsV19, schemas: schemasV19 })
-const validationV20 = validateAuthorityClosure({ manifest: manifestV20, artifacts: artifactsV20, schemas: schemasV20 })
-const validationV21 = validateAuthorityClosure({ manifest: manifestV21, artifacts: artifactsV21, schemas: schemasV21 })
-const validationV22 = validateAuthorityClosure({ manifest: manifestV22, artifacts: artifactsV22, schemas: schemasV22 })
-const validationV23 = validateAuthorityClosure({ manifest: manifestV23, artifacts: artifactsV23, schemas: schemasV23 })
-const validationV24 = validateAuthorityClosure({ manifest: manifestV24, artifacts: artifactsV24, schemas: schemasV24 })
-const validationV25 = validateAuthorityClosure({ manifest: manifestV25, artifacts: artifactsV25, schemas: schemasV25 })
-const validationV26 = validateAuthorityClosure({ manifest: manifestV26, artifacts: artifactsV26, schemas: schemasV26 })
-const validationV27 = validateAuthorityClosure({ manifest: manifestV27, artifacts: artifactsV27, schemas: schemasV27 })
-const validationV28 = validateAuthorityClosure({ manifest: manifestV28, artifacts: artifactsV28, schemas: schemasV28 })
-const validationV29 = validateAuthorityClosure({ manifest: manifestV29, artifacts: artifactsV29, schemas: schemasV29 })
-const validationV30 = validateAuthorityClosure({ manifest: manifestV30, artifacts: artifactsV30, schemas: schemasV30 })
-const validationV31 = validateAuthorityClosure({ manifest: manifestV31, artifacts: artifactsV31, schemas: schemasV31 })
-const validationV32 = validateAuthorityClosure({ manifest: manifestV32, artifacts: artifactsV32, schemas: schemasV32 })
-const validationV33 = validateAuthorityClosure({ manifest: manifestV33, artifacts: artifactsV33, schemas: schemasV33 })
-const validationV34 = validateAuthorityClosure({ manifest: manifestV34, artifacts: artifactsV34, schemas: schemasV34 })
-const validationV35 = validateAuthorityClosure({ manifest: manifestV35, artifacts: artifactsV35, schemas: schemasV35 })
-const validationV36 = validateAuthorityClosure({ manifest: manifestV36, artifacts: artifactsV36, schemas: schemasV36 })
-const validationV37 = validateAuthorityClosure({ manifest: manifestV37, artifacts: artifactsV37, schemas: schemasV37 })
-const validationV38 = validateAuthorityClosure({ manifest: manifestV38, artifacts: artifactsV38, schemas: schemasV38 })
-const validationV39 = validateAuthorityClosure({ manifest: manifestV39, artifacts: artifactsV39, schemas: schemasV39 })
-const validationV40 = validateAuthorityClosure({ manifest: manifestV40, artifacts: artifactsV40, schemas: schemasV40 })
-const validationV41 = validateAuthorityClosure({ manifest: manifestV41, artifacts: artifactsV41, schemas: schemasV41 })
-const validationV42 = validateAuthorityClosure({ manifest: manifestV42, artifacts: artifactsV42, schemas: schemasV42 })
-const validationV43 = validateAuthorityClosure({ manifest: manifestV43, artifacts: artifactsV43, schemas: schemasV43 })
-const validationV44 = validateAuthorityClosure({ manifest: manifestV44, artifacts: artifactsV44, schemas: schemasV44 })
-const validationV45 = validateAuthorityClosure({ manifest: manifestV45, artifacts: artifactsV45, schemas: schemasV45 })
-const validationV46 = validateAuthorityClosure({ manifest: manifestV46, artifacts: artifactsV46, schemas: schemasV46 })
-const validationV47 = validateAuthorityClosure({ manifest: manifestV47, artifacts: artifactsV47, schemas: schemasV47 })
-const validationV48 = validateAuthorityClosure({ manifest: manifestV48, artifacts: artifactsV48, schemas: schemasV48 })
-const validationV49 = validateAuthorityClosure({ manifest: manifestV49, artifacts: artifactsV49, schemas: schemasV49 })
-const validationV50 = validateAuthorityClosure({ manifest: manifestV50, artifacts: artifactsV50, schemas: schemasV50 })
-const validations = [
-  validationV1,
-  validationV2,
-  validationV3,
-  validationV4,
-  validationV5,
-  validationV6,
-  validationV7,
-  validationV8,
-  validationV9,
-  validationV10,
-  validationV11,
-  validationV12,
-  validationV13,
-  legacyRhythmValidationV13,
-  validationV14,
-  validationV15,
-  validationV16,
-  validationV17,
-  validationV18,
-  validationV19,
-  validationV20,
-  validationV21,
-  validationV22,
-  validationV23,
-  validationV24,
-  validationV25,
-  validationV26,
-  validationV27,
-  validationV28,
-  validationV29,
-  validationV30,
-  validationV31,
-  validationV32,
-  validationV33,
-  validationV34,
-  validationV35,
-  validationV36,
-  validationV37,
-  validationV38,
-  validationV39,
-  validationV40,
-  validationV41,
-  validationV42,
-  validationV43,
-  validationV44,
-  validationV45,
-  validationV46,
-  validationV47,
-  validationV48,
-  validationV49,
-  validationV50,
-  validateAuthorityClosure({ manifest: manifestV51, artifacts: artifactsV50, schemas: schemasV51 }),
-  validateAuthorityClosure({ manifest: manifestV52, artifacts: artifactsV52, schemas: schemasV52 }),
-  validateAuthorityClosure({ manifest: manifestV53, artifacts: artifactsV53, schemas: schemasV53 }),
-  validateAuthorityClosure({ manifest: manifestV54, artifacts: artifactsV54, schemas: schemasV54 }),
-  validateAuthorityClosure({ manifest: manifestV55, artifacts: artifactsV55, schemas: schemasV55 }),
-  validateAuthorityClosure({ manifest: manifestV56, artifacts: artifactsV56, schemas: schemasV56 }),
-  validateAuthorityClosure({ manifest: manifestV57, artifacts: artifactsV57, schemas: schemasV57 }),
-  validateAuthorityClosure({ manifest: manifestV58, artifacts: artifactsV58, schemas: schemasV58 }),
-  validateAuthorityClosure({ manifest: manifestV59, artifacts: artifactsV59, schemas: schemasV59 }),
-  validateAuthorityClosure({ manifest: manifestV60, artifacts: artifactsV60, schemas: schemasV60 }),
-  validateAuthorityClosure({ manifest: manifestV61, artifacts: artifactsV61, schemas: schemasV61 }),
-  validateAuthorityClosure({ manifest: manifestV62, artifacts: artifactsV62, schemas: schemasV62 }),
-  validateAuthorityClosure({ manifest: manifestV63, artifacts: artifactsV63, schemas: schemasV63 }),
-  validateAuthorityClosure({ manifest: manifestV64, artifacts: artifactsV64, schemas: schemasV64 }),
-  validateAuthorityClosure({ manifest: manifestV65, artifacts: artifactsV65, schemas: schemasV65 }),
-  validateAuthorityClosure({ manifest: manifestV66, artifacts: artifactsV66, schemas: schemasV66 }),
-  validateAuthorityClosure({ manifest: manifestV67, artifacts: artifactsV67, schemas: schemasV67 }),
-  validateAuthorityClosure({ manifest: manifestV68, artifacts: artifactsV68, schemas: schemasV68 }),
-  validateAuthorityClosure({ manifest: manifestV69, artifacts: artifactsV69, schemas: schemasV69 }),
-  validateAuthorityClosure({ manifest: manifestV70, artifacts: artifactsV70, schemas: schemasV70 }),
-  validateAuthorityClosure({ manifest: manifestV71, artifacts: artifactsV71, schemas: schemasV71 }),
-  validateAuthorityClosure({ manifest: manifestV72, artifacts: artifactsV72, schemas: schemasV72 }),
-  validateAuthorityClosure({ manifest: manifestV73, artifacts: artifactsV73, schemas: schemasV73 }),
-  validateAuthorityClosure({ manifest: manifestV74, artifacts: artifactsV74, schemas: schemasV74 }),
-  validateAuthorityClosure({ manifest: manifestV75, artifacts: artifactsV75, schemas: schemasV75 }),
-  validateAuthorityClosure({ manifest: manifestV76, artifacts: artifactsV76, schemas: schemasV76 }),
-  validateAuthorityClosure({ manifest: manifestV77, artifacts: artifactsV77, schemas: schemasV77 }),
-  validateAuthorityClosure({ manifest: manifestV78, artifacts: artifactsV78, schemas: schemasV78 }),
-  validateAuthorityClosure({ manifest: manifestV79, artifacts: artifactsV79, schemas: schemasV79 }),
-  validateAuthorityClosure({ manifest: manifestV80, artifacts: artifactsV80, schemas: schemasV80 }),
-  validateAuthorityClosure({ manifest: manifestV81, artifacts: artifactsV81, schemas: schemasV81 }),
-  validateAuthorityClosure({ manifest: manifestV82, artifacts: artifactsV82, schemas: schemasV82 }),
-  validateAuthorityClosure({ manifest: manifestV83, artifacts: artifactsV83, schemas: schemasV83 }),
-  validateAuthorityClosure({ manifest: manifestV84, artifacts: artifactsV84, schemas: schemasV84 }),
-  validateAuthorityClosure({ manifest: manifestV85, artifacts: artifactsV85, schemas: schemasV85 }),
-]
-if (validations.some((validation) => !validation.ok)) {
-  throw new Error(`Invalid checked-in canonical authority: ${JSON.stringify(validations.flatMap((validation) => validation.issues))}`)
-}
-
 function authorityRef(manifest) {
   return Object.freeze({ manifestId: manifest.manifestId, manifestVersion: manifest.version, manifestDigest: digestJson(manifest) })
 }
@@ -3191,6 +2999,13 @@ const authorities = [
   profiles: new Map(Object.values(authority.artifacts).filter((artifact) => artifact?.owner === 'profile').map((profile) => [profile.profileId, profile])),
   families: new Map(Object.values(authority.artifacts).filter((artifact) => artifact?.owner === 'family').map((family) => [family.familyContractId, family])),
 }))
+
+const invalidAuthorityIssues = authorities.flatMap(authority => validateAuthorityClosure(authority).issues)
+if (invalidAuthorityIssues.length > 0) {
+  throw new Error(`Invalid checked-in canonical authority: ${JSON.stringify(invalidAuthorityIssues)}`)
+}
+
+export const canonicalAuthorityReferences = Object.freeze(authorities.map(authority => authority.authorityRef))
 
 export const canonicalAuthorityManifestVersions = Object.freeze(
   [...new Set(authorities.map(({ manifest }) => manifest.version))],
@@ -3305,6 +3120,11 @@ export function closureRendersApplicationPromptFigures(closure) {
 export function authorityRefForManifestDigest(manifestDigest) {
   return authorities.find((authority) =>
     authority.authorityRef.manifestDigest === manifestDigest)?.authorityRef || null
+}
+
+export function authorityArtifactDigest(closure, id) {
+  const artifact = closure?.artifacts?.[id]
+  return artifact ? digestJson(artifact) : null
 }
 
 export function slotsForProfile(profile) {

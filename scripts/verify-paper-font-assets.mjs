@@ -13,6 +13,8 @@ import { paperFontFaces, paperFontStack } from '../shared/papersurface/paperFont
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const root = new URL('../app/public/fonts/paper/', import.meta.url)
+const publicRoot = new URL('../app/public/', import.meta.url)
+const browserOptions = { headless: true, channel: 'chromium', executablePath: process.env.EQB_CHROMIUM }
 const files = new Map()
 for (const line of readFileSync(new URL('SHA256SUMS', root), 'utf8').trim().split('\n')) {
   const [, expected, name] = line.match(/^([a-f0-9]{64})  (.+)$/) || []
@@ -77,7 +79,7 @@ async function inspectFonts(page, prefix = '') {
 
 let browser
 try {
-  browser = await chromium.launch({ headless: true, channel: 'chromium' })
+  browser = await chromium.launch(browserOptions)
   const page = await browser.newPage({ viewport: { width: 900, height: 650 }, deviceScaleFactor: 2 })
   await page.setContent(html, { waitUntil: 'load' })
   await inspectFonts(page)
@@ -184,13 +186,25 @@ try {
 }
 
 const webFaces = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperWebFonts.json', import.meta.url)))
+const termesFaces = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperTermesFonts.json', import.meta.url)))
+const screenCore = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperFontCore.json', import.meta.url)))
+function verifyWebAsset(asset) {
+  const bytes = readFileSync(new URL(asset.path.slice(1), publicRoot))
+  assert.equal(bytes.length, asset.byteLength)
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256)
+  assert(asset.path.endsWith(`.${asset.sha256.slice(0, 16)}.woff2`))
+}
+assert.equal(termesFaces.length, 4)
+for (const asset of termesFaces) verifyWebAsset(asset)
+assert.deepEqual(screenCore.map(asset => asset.sha256).sort(), [
+  ...termesFaces.filter(face => face.style === 'normal').map(face => face.sha256),
+  ...webFaces.map(face => face.shards[0].sha256),
+].sort(), 'early entry and demand loader share both weights of the same core assets')
 for (const face of webFaces) {
   assert.equal(createHash('sha256').update(readFileSync(new URL(face.sourcePath, root))).digest('hex'), face.sourceSha256)
   const seen = new Set()
   for (const shard of face.shards) {
-    const bytes = readFileSync(new URL(shard.path, root))
-    assert.equal(bytes.length, shard.byteLength)
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), shard.sha256)
+    verifyWebAsset(shard)
     for (const [from, to] of shard.ranges) for (let code = from; code <= to; code++) {
       assert(!seen.has(code), 'shards must not change ownership after late loading')
       seen.add(code)
@@ -230,19 +244,28 @@ await vite.listen()
 const gateOrigin = `http://127.0.0.1:${vite.httpServer.address().port}`
 let webBrowser
 try {
-  webBrowser = await chromium.launch({ headless: true, channel: 'chromium' })
+  webBrowser = await chromium.launch(browserOptions)
   const page = await webBrowser.newPage({ viewport: { width: 850, height: 400 } })
   let delay = true
   let corrupt = false
+  let corruptCoreOnce = false
   let downloaded = 0
-  await page.route('**/fonts/paper/**', async route => {
+  const fontRequests = []
+  await page.route(url => /^\/(assets\/paper-fonts|fonts\/paper)\//.test(url.pathname), async route => {
     const url = new URL(route.request().url())
-    const relative = url.pathname.replace('/fonts/paper/', '')
-    const bytes = readFileSync(new URL(relative, root))
-    downloaded += bytes.length
+    const relative = url.pathname.slice(1)
+    const bytes = readFileSync(new URL(relative, publicRoot))
     if (delay) await new Promise(resolve => setTimeout(resolve, 300))
+    const badCore = corruptCoreOnce && /\/han-400-core\./.test(relative)
+    if (badCore) corruptCoreOnce = false
+    const damaged = badCore || (corrupt && relative.endsWith('.woff2'))
+    const body = damaged ? Buffer.from('corrupt') : bytes
+    if (relative.endsWith('.woff2')) {
+      downloaded += body.length
+      fontRequests.push({ relative, damaged, bytes: body.length })
+    }
     await route.fulfill({ contentType: relative.endsWith('.woff2') ? 'font/woff2' : 'font/otf',
-      body: corrupt && relative.endsWith('.woff2') ? Buffer.from('corrupt') : bytes })
+      body })
   })
   await page.goto(`${gateOrigin}/__font-gate`)
   await page.getByRole('status').waitFor()
@@ -288,7 +311,20 @@ try {
   await page.reload()
   await page.getByRole('alert').waitFor()
   assert.equal(await page.locator('#sample').count(), 0)
+  assert.equal(await page.evaluate(() => [...document.fonts].filter(face => face.family.startsWith('EQB ')).length), 0,
+    'rejected bytes must never register a Face')
   console.log('PASS: corrupt web shard fails closed without a fallback-font content mount')
+
+  corrupt = false
+  corruptCoreOnce = true
+  const retryStart = fontRequests.length
+  await page.reload()
+  await page.locator('#sample').waitFor()
+  assert.equal(corruptCoreOnce, false, 'the requested core was corrupted once before recovery')
+  assert.equal(await page.getByRole('alert').count(), 0)
+  const coreAttempts = fontRequests.slice(retryStart).filter(request => /\/han-400-core\./.test(request.relative))
+  assert.deepEqual(coreAttempts.map(request => request.damaged), [true, false])
+  console.log(`PASS: damaged immutable core recovered after ${coreAttempts.length} requests and ${coreAttempts.reduce((sum, row) => sum + row.bytes, 0)} bytes`)
 } finally {
   await webBrowser?.close()
   await vite.close()

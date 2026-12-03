@@ -62,29 +62,37 @@ Tests inspect actual glyph providers, not only CSS names.
 The font-only style block bypasses Paged.js CSS transformation, not browser
 font loading (the full bundle exceeds CSS-tree's 24-bit source-offset limit).
 
-## Browser-only WOFF2 shards
+## Screen WOFF2 fonts
 
-`web/` contains EQB derivatives of the two original Chinese faces, under the
-same SIL OFL 1.1 in `source-han-serif/LICENSE.txt`. Their primary font names
-are **EQB Web Han Serif**, not the reserved upstream name. The existing CSS
-alias stays `EQB Source Han Serif`; original OTFs and PDF embedding do not change.
+`/assets/paper-fonts/` contains content-addressed WOFF2 for the four Termes
+faces and both Han weights. Han derivatives use the primary name
+**EQB Web Han Serif** under the SIL OFL 1.1 in
+`source-han-serif/LICENSE.txt`. The Screen CSS alias is `EQB Source Han Serif`.
+Print and PDF read the original OTFs in this directory.
 
 Reproduce from the repository root with Python `fonttools[woff]==4.59.2`,
-`brotli==1.2.0`, installed app dependencies, and Node:
+`brotli==1.2.0`, and the committed weighted character census:
 
 ```sh
 python3 scripts/generate-paper-web-fonts.py
 node scripts/verify-paper-font-assets.mjs --actual-artifacts
 ```
 
-The generator retains every original Unicode/variation mapping, verifies
-every mapped glyph outline and horizontal metric after WOFF2 compression, and
-writes `app/src/shared-ui/papersurface/paperWebFonts.json` with original-source
-hashes, per-shard hashes, byte lengths and disjoint Unicode ranges. A common
-shard contains static UI literals; other characters are never discarded and
-are selected from source/model text before measured content mounts. Late
-analysis follows the same admission rule. Each download is SHA-256 checked
-before FontFace registration; a failed shard blocks affected content.
+The generator verifies the original Unicode and variation mappings, mapped
+glyph outlines, and horizontal metrics against the compressed output. It
+writes the Screen manifests with per-file SHA-256, byte lengths and coverage.
+Han core shards cover fixed paper chrome. Weighted supplement shards derive
+from `scripts/paper-font-corpus.json`, and the remaining characters stay in
+on-demand shards. Update the census from the local benchmark's rendered
+paper lanes before regenerating it.
+The generated fallback partition pins source identities and binary shard hashes.
+When a census character moves into the supplement, the fallback file keeps its
+bytes and URL. Its effective Unicode range no longer advertises that character.
+
+Screen selects fonts from projected paper text and waits for SHA-256
+verification and FontFace registration before mounting the paper. Lecture
+sidecars pass the same gate when opened. A failed font blocks the affected
+content and reports a load error.
 
 The browser canary tests delayed/new characters, cancellation, corrupted bytes,
 cold transfer size, and pixel equality against original OTFs. Do not hand-edit

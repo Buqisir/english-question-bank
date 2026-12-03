@@ -118,6 +118,8 @@ export function consumerRendersApplicationDrawingArea(ref) {
 const refFor = contract => Object.freeze({
   id: contract.consumerId, version: contract.version, digest: contract.contractDigest,
 })
+export const consumerContractReferences = Object.freeze(allContracts.map(refFor))
+
 const sameRef = (a, b) => digestJson(a) === digestJson(b)
 const drawingAreaEvidence = Object.freeze({
   addedCapabilities: Object.freeze(['application-drawing-area']),

@@ -4,7 +4,7 @@ import {
   isRecordValue,
   stableStringify,
 } from './stable.mjs'
-import { validateJsonSchema } from './authority.mjs'
+import { validateJsonSchema } from './jsonSchema.mjs'
 
 const slotSpecs = Object.freeze([
   Object.freeze({

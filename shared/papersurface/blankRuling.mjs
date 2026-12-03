@@ -1,4 +1,4 @@
-import { resolveCanonicalAuthority } from '../paper-canonical/authority.mjs'
+import { authorityArtifactDigest, resolveCanonicalAuthority } from '../paper-canonical/authority.mjs'
 import { grammarFillRhythmForPaperAuthority } from '../paper-canonical/grammarFillRhythm.mjs'
 import { digestJson } from '../paper-canonical/stable.mjs'
 
@@ -55,8 +55,8 @@ export function grammarFillScreenRulingForCanonicalConsumption({
     paperId,
     manifestVersion: authority.closure.authorityRef.manifestVersion,
   })
-  const boundRhythm = authority.closure.artifacts['renderer-grammar-fill-rhythm']
-  if (!boundRhythm || digestJson(boundRhythm) !== digestJson(rhythm)) {
+  const boundRhythmDigest = authorityArtifactDigest(authority.closure, 'renderer-grammar-fill-rhythm')
+  if (boundRhythmDigest !== digestJson(rhythm)) {
     throw new Error('Grammar Fill Screen ruling disagrees with the bound renderer authority')
   }
   // Only the v44/v7 successor owns the new Screen projection. Historical

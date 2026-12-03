@@ -9,7 +9,7 @@
 // under CDP network throttling, cold (fresh context) and warm (same context: reload, and
 // a second navigation), and records:
 //   - gate visible / paper visible times (requestAnimationFrame poll of the DOM);
-//   - requests and bytes by type from performance resource entries (transferSize 0 = cache);
+//   - resource timing, CDP cache events and actual front-server access records;
 //   - an inferred serial critical chain of network hops ending at paper visible;
 //   - long main-thread tasks (PerformanceObserver longtask);
 //   - with --cpu-profile, a V8 CPU profile aligned to CDP network timestamps, attributed
@@ -19,6 +19,8 @@
 //   node scripts/bench-paper-open.mjs [--paper paper-2020-i] [--pages paper-browse]
 //     [--profiles fast,slow4g,none] [--runs 3] [--http1] [--dist DIR] [--no-minify]
 //     [--cpu-profile] [--save-profile OUT.json] [--font-report] [--census-all] [--lm-age-hours N]
+//     [--list] [--cross-paper A,B] [--redeploy-dist DIR] [--store DIR] [--assert-targets] [--verify-glyphs]
+//     [--census-motion normal] [--expect-app-revision VALUE]
 //     [--screenshot DIR] [--json OUT.json]      (--profiles skip runs no timed pages)
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -30,6 +32,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import zlib from 'node:zlib'
+import { assertPaperFonts } from './lib/assert-paper-fonts.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'app')
@@ -42,6 +45,7 @@ const option = (name, fallback) => {
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback
 }
 const PAPER = option('paper', 'paper-2020-i')
+const TARGETS = PAPER.split(',')
 const PAGES = option('pages', 'paper-browse').split(',')
 const RUNS = Number(option('runs', '3'))
 const HTTP1 = flag('http1')
@@ -52,13 +56,16 @@ const PROFILES = {
   slow4g: { label: 'RTT 150 ms, 1.6 Mbps', latency: 150, down: 1.6e6 / 8, up: 0.75e6 / 8 },
   none: { label: 'unthrottled loopback', latency: 0, down: -1, up: -1 },
 }
-const profileNames = option('profiles', 'fast,slow4g').split(',').filter(name => PROFILES[name])
+const profileNames = option('profiles', 'fast').split(',').filter(name => name !== 'skip')
+if (profileNames.some(name => !Object.hasOwn(PROFILES, name))) throw new Error('Unknown network profile')
+if (!Number.isSafeInteger(RUNS) || RUNS < 1) throw new Error('--runs requires a positive integer')
 const OWNER = { username: 'bench-owner', password: 'bench-owner-password-1' }
 const API_PORT = Number(option('api-port', '9941'))
 const WEB_PORT = Number(option('web-port', '9443'))
-const CHROMIUM = process.env.EQB_CHROMIUM || '/opt/pw-browsers/chromium'
+const CHROMIUM = process.env.EQB_CHROMIUM || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
 
 const work = mkdtempSync(path.join(os.tmpdir(), 'eqb-bench-'))
+process.on('exit', () => rmSync(work, { recursive: true, force: true }))
 const log = (...parts) => console.error('[bench]', ...parts)
 
 // ---------- data + API ----------
@@ -67,7 +74,7 @@ async function startApi() {
   const udb = path.join(work, 'ud.sqlite')
   const assets = path.join(work, 'assets')
   const { seedFullCanonicalStore } = await import(pathToFileURL(path.join(ROOT, 'scripts/lib/canonicalFullSeed.mjs')).href)
-  const seeded = seedFullCanonicalStore({ repositoryRoot: ROOT, bankDbPath: db, paperAssetsDir: assets })
+  const seeded = seedFullCanonicalStore({ repositoryRoot: ROOT, storeDir: option('store'), bankDbPath: db, paperAssetsDir: assets })
   log(`seeded ${seeded.papers.filter(p => !p.skipped).length} papers`)
   const user = spawnSync('node', ['scripts/create-user.mjs', '--username', OWNER.username, '--password', OWNER.password, '--role', 'owner'],
     { cwd: ROOT, env: { ...process.env, USER_DATA_DB: udb }, encoding: 'utf8' })
@@ -75,20 +82,24 @@ async function startApi() {
   const env = { ...process.env, QUESTION_BANK_DB: db, USER_DATA_DB: udb, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
     QUESTION_BANK_API_PORT: String(API_PORT), QUESTION_BANK_PUBLIC_ORIGIN: `https://127.0.0.1:${WEB_PORT}` }
   const api = spawn('node', ['server/api.mjs'], { cwd: ROOT, env, stdio: ['ignore', 'ignore', 'inherit'], detached: true })
-  process.on('exit', () => { try { process.kill(-api.pid, 'SIGKILL') } catch {} rmSync(work, { recursive: true, force: true }) })
+  process.on('exit', () => { try { process.kill(-api.pid, 'SIGKILL') } catch {} })
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(130))
   for (let i = 0; i < 120; i++) {
-    try { const r = await fetch(`http://127.0.0.1:${API_PORT}/api/health`); if (r.status < 500) break } catch {}
+    if (api.exitCode != null) throw new Error(`Benchmark API exited (${api.exitCode})`)
+    try {
+      const response = await fetch(`http://127.0.0.1:${API_PORT}/api/health`)
+      if (response.ok) return { api, assets, papers: seeded.papers.filter(p => !p.skipped).map(p => p.paperId) }
+    } catch {}
     await new Promise(r => setTimeout(r, 250))
   }
-  return { api, assets, papers: seeded.papers.filter(p => !p.skipped).map(p => p.paperId) }
+  throw new Error('Benchmark API did not become healthy')
 }
 
 // ---------- production build ----------
 async function buildDist() {
   const given = option('dist')
   if (given) return path.resolve(given)
-  const outDir = path.join(work, 'dist')
+  const outDir = option('out-dist') ? path.resolve(option('out-dist')) : path.join(work, 'dist')
   const vite = await import(pathToFileURL(requireFromApp.resolve('vite')).href)
   await vite.build({ root: APP, configFile: path.join(APP, 'vite.config.ts'), logLevel: 'warn',
     build: { outDir, emptyOutDir: true, ...(flag('no-minify') ? { minify: false } : {}) } })
@@ -105,10 +116,19 @@ const LM_AGE_HOURS = option('lm-age-hours') == null ? null : Number(option('lm-a
 const SERVER_START = Date.now()
 
 function startFront(dist) {
+  const access = []
+  const setDist = next => { dist = next }
+
   // Caddy: encode zstd gzip; /assets/* immutable; everything else file_server with ETag +
   // Last-Modified and no Cache-Control; /api, /paper-assets, /user-space reverse-proxied.
   const handler = (req, res) => {
     const url = new URL(req.url, 'https://local')
+    const entry = { url: url.pathname + url.search, method: req.method, started: Date.now() }
+    access.push(entry)
+    res.once('finish', () => {
+      entry.status = res.statusCode
+      entry.bodyBytes = Number(res.getHeader('content-length') ?? 0)
+    })
     const gzipOk = /\bgzip\b/.test(req.headers['accept-encoding'] || '')
     if (/^\/(api|paper-assets|user-space)\//.test(url.pathname)) {
       const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !k.startsWith(':') && !['connection', 'host'].includes(k)))
@@ -151,44 +171,54 @@ function startFront(dist) {
   }
   if (HTTP1) {
     const server = http.createServer(handler)
-    return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, base: `http://127.0.0.1:${WEB_PORT}`, spki: null })))
+    return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, base: `http://127.0.0.1:${WEB_PORT}`, spki: null })))
   }
   const key = path.join(work, 'key.pem'); const cert = path.join(work, 'cert.pem')
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '2',
     '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'], { stdio: 'ignore' })
   const spki = execFileSync('sh', ['-c', `openssl x509 -in ${cert} -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64`]).toString().trim()
   const server = http2.createSecureServer({ key: readFileSync(key), cert: readFileSync(cert), allowHTTP1: true }, handler)
-  return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, base: `https://127.0.0.1:${WEB_PORT}`, spki })))
+  return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, base: `https://127.0.0.1:${WEB_PORT}`, spki })))
 }
 
 // ---------- in-page probe ----------
 // Runs before any page script on every navigation.
-const PROBE = () => {
-  const b = window.__bench = { longtasks: [], gateFirst: null, gateLast: null, skeletonLast: null, visible: null }
+const PROBE = (expected) => {
+  const b = window.__bench = { longtasks: [], gateFirst: null, gateLast: null, skeletonLast: null, visible: null, started: 0, expected }
   try { performance.setResourceTimingBufferSize(2000) } catch {}
   try {
     new PerformanceObserver(list => { for (const e of list.getEntries()) b.longtasks.push([Math.round(e.startTime), Math.round(e.duration)]) })
       .observe({ type: 'longtask', buffered: true })
   } catch {}
   const tick = () => {
+    if (b.visible != null) { requestAnimationFrame(tick); return }
     const now = performance.now()
     const gate = [...document.querySelectorAll('[role=status]')].some(n => n.textContent.includes('正在加载试卷字体'))
     if (gate) { b.gateFirst ??= now; b.gateLast = now }
     // Page-level waits only (a busy button elsewhere is not the paper).
-    const busy = document.querySelector('.paper-browse-skeleton-shell, .auth-gate-loading, .eqb-skeleton-region')
+    const busy = document.querySelector('.paper-browse-skeleton-shell, .auth-gate-loading')
     if (busy) b.skeletonLast = now
-    const content = document.querySelector('.ps-page, .paper-browse-sheet, .wp-page, [class*="paper-browse-group"]')
-    const text = (document.querySelector('main') || document.body).innerText || ''
-    if (!gate && !busy && content && text.length > 800) { b.visible = now; return }
+    const shell = document.querySelector('.paper-browse-shell')
+    const content = shell?.querySelector('.paper-browse-zoom :is(.ps-page, .wp-page)')
+    const target = b.expected
+    if (target && !gate && !busy && content?.getClientRects().length
+      && shell.dataset.paperId === target.paperId
+      && shell.dataset.sourceAssetVersion === String(target.version)
+      && (!target.digest || shell.dataset.publicationDigest === target.digest)
+      && document.fonts.status === 'loaded'
+      && [...document.fonts].some(face => face.family === 'EQB Termes' && face.status === 'loaded')
+      && [...document.fonts].some(face => face.family === 'EQB Source Han Serif' && face.status === 'loaded')) {
+      b.visible = now
+    }
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
 }
 
-function classify(name) {
+function classify(name, cdpType) {
   const u = new URL(name)
-  if (u.pathname.startsWith('/fonts/paper/web/')) return 'font-han'
-  if (u.pathname.startsWith('/fonts/')) return 'font-termes'
+  if (u.pathname.startsWith('/fonts/paper/web/') || /\/paper-fonts\/han-/.test(u.pathname)) return 'font-han'
+  if (cdpType === 'Font' || /\.(otf|woff2)$/.test(u.pathname)) return 'font-termes'
   if (u.pathname.startsWith('/api/')) return 'api'
   if (u.pathname.startsWith('/paper-assets/')) return 'paper-asset'
   if (u.pathname.endsWith('.js')) return 'js'
@@ -203,11 +233,13 @@ const SIDE_REQUEST = /\/(favicon|brand)\/?|favicon-|\/product-review|writing-ana
 // then the latest one that finished before that one started. Timing causality only.
 function criticalChain(resources, navEnd, visible) {
   const chain = []
+  const selected = new Set()
   let point = visible
   for (;;) {
-    const candidates = resources.filter(r => r.responseEnd <= point + 1 && r.transferSize > 0 && !SIDE_REQUEST.test(r.name))
+    const candidates = resources.filter(r => !selected.has(r) && r.responseEnd <= point + 1 && r.transferSize > 0 && !SIDE_REQUEST.test(r.name))
     if (!candidates.length) break
     const pick = candidates.reduce((a, b) => (b.responseEnd > a.responseEnd ? b : a))
+    selected.add(pick)
     if (pick.startTime < navEnd) { chain.unshift({ ...pick, gapAfter: Math.round(point - pick.responseEnd) }); break }
     chain.unshift({ ...pick, gapAfter: Math.round(point - pick.responseEnd) })
     point = pick.startTime
@@ -215,20 +247,38 @@ function criticalChain(resources, navEnd, visible) {
   return chain
 }
 
-async function measure(page, cdp, kind, navigate) {
+async function measure(page, front, events, kind, navigate) {
+  const accessStart = front.access.length
+  const eventStart = events.length
   const t0 = Date.now()
   await navigate()
   try {
-    await page.waitForFunction(() => window.__bench?.visible != null, null, { timeout: 180_000, polling: 100 })
+    await page.waitForFunction(() => window.__bench?.visible != null, null, { timeout: Number(option('timeout-ms', '30000')), polling: 100 })
   } catch (error) {
-    log('timeout; page text:', (await page.evaluate(() => document.body.innerText.slice(0, 400)).catch(() => '')))
+    log('timeout evidence', await page.evaluate(() => ({
+      bench: window.__bench,
+      shell: { ...document.querySelector('.paper-browse-shell')?.dataset },
+      views: document.querySelectorAll('.paper-browse-zoom :is(.ps-page, .wp-page)').length,
+      fontCount: document.fonts.size,
+      fontFamilies: [...new Set([...document.fonts].map(f => f.family))],
+      text: document.body.innerText.slice(0, 250),
+    })).catch(() => null), events.slice(eventStart).filter(row => row.wireStatus >= 400)
+      .map(({ url, wireStatus }) => [url, wireStatus]))
     throw error
   }
   await page.waitForTimeout(300)
+  if (kind === 'census' && option('census-motion') === 'normal') {
+    await page.evaluate(async () => {
+      const paper = document.querySelector('.paper-browse-zoom')
+      const entrances = paper.getAnimations({ subtree: true })
+        .filter(animation => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+      await Promise.allSettled(entrances.map(animation => animation.finished))
+    })
+  }
   const data = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0]
     return {
-      bench: window.__bench,
+      bench: window.__bench, timeOrigin: performance.timeOrigin,
       nav: { responseEnd: nav.responseEnd, transferSize: nav.transferSize, protocol: nav.nextHopProtocol },
       resources: performance.getEntriesByType('resource').map(r => ({ name: r.name, initiatorType: r.initiatorType,
         startTime: r.startTime, responseStart: r.responseStart, responseEnd: r.responseEnd,
@@ -236,51 +286,85 @@ async function measure(page, cdp, kind, navigate) {
     }
   })
   const visible = data.bench.visible
+  const started = data.bench.started
+  const requests = events.slice(eventStart).filter(event => event.wall >= data.timeOrigin + started - 1 && event.wall <= data.timeOrigin + visible)
+  const accessed = front.access.slice(accessStart).filter(row => row.started >= data.timeOrigin + started - 1 && row.started <= data.timeOrigin + visible)
+  const fontAccess = accessed.filter(row => classify(front.base + row.url, requests.find(r => r.url === front.base + row.url)?.type).startsWith('font-'))
+  const apiAccess = accessed.filter(row => /^\/(api|paper-assets|user-space)\//.test(row.url))
+  const businessAccess = apiAccess.filter(row => !/^\/api\/auth\//.test(row.url) && !SIDE_REQUEST.test(row.url))
+  const byUrl = new Map(requests.map(request => [request.url, request]))
   // Which non-ASCII characters the mounted page actually renders, and in which weight.
   data.census = await page.evaluate(() => {
-    const regular = new Set(); const bold = new Set(); const boldNodes = {}
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    const regular = new Set()
+    const bold = new Set()
+    const styles = new Set()
+    const root = document.querySelector('.paper-browse-zoom')
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    const visible = new WeakMap()
+    function isVisible(el) {
+      if (!el) return true
+      if (visible.has(el)) return visible.get(el)
+      const style = getComputedStyle(el)
+      const result = style.display !== 'none' && style.visibility === 'visible'
+        && style.contentVisibility !== 'hidden' && style.opacity !== '0' && isVisible(el.parentElement)
+      visible.set(el, result)
+      return result
+    }
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const el = node.parentElement
-      if (!el || !node.data.trim()) continue
+      if (!el || !isVisible(el) || el.closest('style, script, .visually-hidden')) continue
       const style = getComputedStyle(el)
-      if (style.display === 'none' || style.visibility === 'hidden') continue
+      if (!style.fontFamily.includes('EQB Termes') && !style.fontFamily.includes('EQB Source Han Serif')) continue
       const isBold = Number(style.fontWeight) >= 600
-      for (const ch of node.data) {
-        const c = ch.codePointAt(0)
-        if (c <= 127) continue
-        ;(isBold ? bold : regular).add(c)
-        if (isBold) { const key = `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')}`; boldNodes[key] = (boldNodes[key] || 0) + 1 }
-      }
+      const characters = isBold ? bold : regular
+      styles.add(`${style.fontStyle}:${isBold ? 700 : 400}`)
+      for (const ch of node.data) characters.add(ch.codePointAt(0))
     }
-    return { placeholders: document.querySelectorAll('.paper-browse-placeholder').length,
-      alerts: [...document.querySelectorAll('[role=alert]')].map(n => n.textContent.slice(0, 60)),
-      groups: document.querySelectorAll('.ps-page, .wp-page').length, regular: regular.size, bold: bold.size, boldOnly: [...bold].filter(c => !regular.has(c)).length,
-      union: new Set([...regular, ...bold]).size, chars: String.fromCodePoint(...new Set([...regular, ...bold])), boldChars: String.fromCodePoint(...bold), boldSources: Object.entries(boldNodes).sort((a, b) => b[1] - a[1]).slice(0, 8) }
+    const chars = new Set([...regular, ...bold])
+    return {
+      placeholders: root.querySelectorAll('.paper-browse-placeholder').length,
+      groups: root.querySelectorAll('.ps-page, .wp-page').length,
+      captions: root.querySelectorAll('figcaption, caption').length, tables: root.querySelectorAll('table').length,
+      regular: regular.size, bold: bold.size, styles: [...styles].sort(),
+      regularChars: String.fromCodePoint(...regular), boldChars: String.fromCodePoint(...bold),
+      union: chars.size, chars: String.fromCodePoint(...chars),
+    }
   })
-  const before = data.resources.filter(r => r.startTime <= visible)
+  const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
   const byType = {}
   for (const r of before) {
-    const t = classify(r.name)
-    const row = byType[t] ??= { requests: 0, network: 0, revalidated: 0, cached: 0, transfer: 0, decoded: 0 }
+    const event = byUrl.get(r.name)
+    const t = classify(r.name, event?.type)
+    const row = byType[t] ??= { requests: 0, network: 0, revalidated: 0, cached: 0, unknown: 0, transfer: 0, decoded: 0 }
     row.requests++
     row.transfer += r.transferSize
     row.decoded += r.decodedBodySize
-    if (r.transferSize === 0) row.cached++
-    else if (r.transferSize < 1000 && r.encodedBodySize > 2000) row.revalidated++
-    else row.network++
+    const server = accessed.find(entry => front.base + entry.url === r.name)
+    if (server?.status === 304) row.revalidated++
+    else if (server) row.network++
+    else if (event?.cache) row.cached++
+    else row.unknown++
   }
-  const chain = criticalChain(before, data.nav.responseEnd, visible)
+  const diagnosticChain = criticalChain(before, data.nav.responseEnd, visible)
+  const html = requests.find(request => request.type === 'Document')
+  if (html && started === 0) diagnosticChain.unshift({
+    name: html.url, startTime: 0, responseEnd: data.nav.responseEnd, transferSize: data.nav.transferSize,
+  })
   const longtasks = data.bench.longtasks.filter(([s]) => s <= visible)
   return {
     kind, wallMs: Date.now() - t0,
     gateFirst: data.bench.gateFirst && Math.round(data.bench.gateFirst), gateLast: data.bench.gateLast && Math.round(data.bench.gateLast),
-    visible: Math.round(visible), census: data.census, navTransfer: data.nav.transferSize, protocol: data.nav.protocol,
+    visible: Math.round(visible - started), target: data.bench.expected, census: data.census, navTransfer: data.nav.transferSize, protocol: data.nav.protocol,
     byType, requestsBefore: before.length, bytesBefore: before.reduce((s, r) => s + r.transferSize, 0),
-    chain: chain.map(r => ({ url: short(r.name), start: Math.round(r.startTime), end: Math.round(r.responseEnd), bytes: r.transferSize, gapAfter: r.gapAfter })),
+    fontAccess, fontBodyBytes: fontAccess.reduce((total, row) => total + (row.status === 200 ? row.bodyBytes : 0), 0),
+    fontTransferBytes: before.filter(row => classify(row.name, byUrl.get(row.name)?.type).startsWith('font-')).reduce((total, row) => total + row.transferSize, 0),
+    businessAccess, apiAccess, network: requests, serverAccess: accessed,
+    followingApiAccess: front.access.slice(accessStart).filter(row => row.started > data.timeOrigin + visible
+      && /^\/(api|paper-assets|user-space)\//.test(row.url)),
+    chain: diagnosticChain.map(r => ({ url: short(r.name), start: Math.round(r.startTime), end: Math.round(r.responseEnd), bytes: r.transferSize, gapAfter: r.gapAfter })),
     longtaskCount: longtasks.length, longtaskMs: longtasks.reduce((s, [, d]) => s + d, 0),
-    longtasks: longtasks.filter(([, d]) => d >= 100),
-    timeline: data.resources.map(r => ({ url: short(r.name), type: classify(r.name), start: Math.round(r.startTime), end: Math.round(r.responseEnd), bytes: r.transferSize })),
+    longtasks,
+    timeline: data.resources.map(r => ({ url: short(r.name), type: classify(r.name, byUrl.get(r.name)?.type), start: Math.round(r.startTime), end: Math.round(r.responseEnd), bytes: r.transferSize })),
   }
 }
 
@@ -337,81 +421,257 @@ function attributeProfile(profile, regionOf, windows) {
     inclusive: Object.fromEntries(Object.entries(r.inclusive).map(([k, v]) => [k, Math.round(v)])) }))
 }
 
-// ---------- main ----------
+async function login(context, front) {
+  const start = performance.now()
+  const response = await context.request.post(`${front.base}/api/auth/login`, { data: OWNER, headers: { origin: front.base } })
+  if (!response.ok()) throw new Error(`Login failed (${response.status()})`)
+  return Math.round(performance.now() - start)
+}
+
+function paperUrl(target, suffix = '') {
+  return `/?view=paper-browse&paperId=${encodeURIComponent(target.paperId)}${suffix}`
+}
+
+async function resolveTarget(context, front, paperId) {
+  const response = await context.request.get(`${front.base}/api/paper-canonical/consumption?paperId=${encodeURIComponent(paperId)}`)
+  if (!response.ok()) throw new Error(`Cannot resolve publication for ${paperId} (${response.status()})`)
+  const { sourceAssetVersion: version, publicationDigest: digest, selections } = await response.json()
+  if (!Number.isSafeInteger(version) || !digest) throw new Error(`Missing exact publication for ${paperId}`)
+  return { paperId, version, digest, families: selections.map(({ mode, familyContractId }) => ({ mode, familyContractId })) }
+}
+
+async function observeNetwork(context, page, net) {
+  const cdp = await context.newCDPSession(page)
+  const events = []
+  const byId = new Map()
+  cdp.on('Network.requestWillBeSent', event => {
+    const { type, request, wallTime, timestamp, initiator } = event
+    const row = {
+      id: event.requestId, url: request.url, method: request.method, type, wall: wallTime * 1000, sent: timestamp,
+      initiator: { type: initiator.type, url: initiator.url, stack: initiator.stack?.callFrames.slice(0, 6) },
+    }
+    events.push(row)
+    byId.set(event.requestId, row)
+  })
+  cdp.on('Network.requestServedFromCache', ({ requestId }) => {
+    const row = byId.get(requestId)
+    if (row) row.cache = 'memory'
+  })
+  cdp.on('Network.responseReceived', ({ requestId, response, type }) => {
+    const row = byId.get(requestId)
+    if (!row) return
+    row.type = type
+    row.status = response.status
+    row.mime = response.mimeType
+    if (response.fromDiskCache) row.cache = 'disk'
+    if (response.fromServiceWorker) row.cache = 'service-worker'
+  })
+  cdp.on('Network.responseReceivedExtraInfo', ({ requestId, statusCode }) => {
+    const row = byId.get(requestId)
+    if (row) row.wireStatus = statusCode
+  })
+  cdp.on('Network.loadingFinished', ({ requestId, timestamp, encodedDataLength }) => {
+    const row = byId.get(requestId)
+    if (row) Object.assign(row, { done: timestamp, encodedDataLength })
+  })
+  await cdp.send('Network.enable')
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false, latency: net.latency, downloadThroughput: net.down, uploadThroughput: net.up,
+  })
+  return { cdp, events }
+}
+
+async function openFromList(page, front, target, events, prefetch) {
+  const button = page.locator(`[data-open-paper-id="${target.paperId}"]`).first()
+  // The no-prefetch scenario clicks without sending pointerenter or focus first.
+  // Dispatch click on the actual route button once actionability has been checked.
+  await button.waitFor({ state: 'visible' })
+  await button.scrollIntoViewIfNeeded()
+  const prefetchStart = front.access.length
+  if (prefetch === 'hover') {
+    await button.hover()
+    await page.waitForTimeout(350)
+  } else if (prefetch === 'focus') {
+    await button.focus()
+    await page.waitForTimeout(350)
+  }
+  const prefetchAccess = front.access.slice(prefetchStart)
+    .filter(row => row.url.startsWith('/api/paper-browse/open?'))
+  const row = await measure(page, front, events, prefetch ? `list-${prefetch}` : 'list-click', () =>
+    button.evaluate((element, expected) => {
+      Object.assign(window.__bench, { expected, started: performance.now(), visible: null })
+      element.click()
+    }, target))
+  return { ...row, prefetchAccess, prefetchRequests: prefetchAccess.length, clickRequests: row.businessAccess.length }
+}
+
+function evaluateTargets(results) {
+  const misses = []
+  for (const row of results.filter(result => result.profile === 'fast')) {
+    const { paperId, kind, run, visible, fontAccess, fontTransferBytes } = row
+    const add = (metric, value, limit) => misses.push({ paperId, kind, run, metric, value, limit })
+    if (row.protocol !== 'h2') add('protocol', row.protocol, 'h2')
+    if (kind === 'cold' && visible > 1500) add('visible ms', visible, 1500)
+    if (kind.startsWith('warm-') && visible > 1000) add('visible ms', visible, 1000)
+    if (fontTransferBytes > 700_000) add('font transfer bytes', fontTransferBytes, 700_000)
+    if ((kind.startsWith('warm-') || kind === 'redeploy') && fontAccess.length) {
+      add('font requests on server', fontAccess.length, 0)
+    }
+    if (kind.startsWith('list-') || kind === 'cross-paper') {
+      const requests = row.clickRequests + row.prefetchRequests
+      if (requests !== 1) add('business requests including prefetch', requests, 1)
+    }
+  }
+  return misses
+}
+
 async function main() {
   const { api, papers } = await startApi()
   const dist = await buildDist()
+  const [previous, next] = (option('cross-paper', '')).split(',')
+  const redeployDist = option('redeploy-dist') && path.resolve(option('redeploy-dist'))
+  if (redeployDist && readFileSync(path.join(dist, 'index.html')).equals(readFileSync(path.join(redeployDist, 'index.html')))) {
+    throw new Error('--redeploy-dist must serve changed application HTML')
+  }
   const front = await startFront(dist)
   log('front', front.base, 'dist', dist)
-  const { chromium } = requireFromApp('playwright')
+  const { chromium, request } = requireFromApp('playwright')
   const launchArgs = front.spki ? [`--ignore-certificate-errors-spki-list=${front.spki}`] : []
-  const browser = await chromium.launch({ executablePath: CHROMIUM, args: launchArgs })
+  const executablePath = CHROMIUM ?? (existsSync(chromium.executablePath()) ? chromium.executablePath() : undefined)
+  const browserOptions = { executablePath, args: launchArgs }
+  const contextOptions = { ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } }
   const results = []
-  const urls = {}
+  const failures = []
   let fonts = null
   try {
-    if (flag('font-report')) fonts = await fontReport(papers)
-    // Resolve page URLs.
-    const probeContext = await browser.newContext({ ignoreHTTPSErrors: true })
-    await probeContext.request.post(`${front.base}/api/auth/login`, { data: OWNER, headers: { origin: front.base } })
-    urls['paper-browse'] = `/?view=paper-browse&paperId=${PAPER}`
-    await probeContext.close()
+    // Authenticate outside the timed browser processes. Reuse only cookie/storage state.
+    const probe = await request.newContext({ ignoreHTTPSErrors: true })
+    const loginMs = await login({ request: probe }, front)
+    const storageState = await probe.storageState()
+    const targets = new Map()
+    const requested = [...TARGETS, ...[previous, next].filter(Boolean)]
+    for (const paperId of new Set(flag('census-all') ? [...papers, ...requested] : requested)) {
+      targets.set(paperId, await resolveTarget({ request: probe }, front, paperId))
+    }
+    await probe.dispose()
 
-    if (flag('census-all')) fonts = { ...(fonts || {}), rendered: await renderedCensus(browser, front, papers) }
+    if (flag('font-report')) fonts = await fontReport(papers)
+    if (flag('census-all')) {
+      const browser = await chromium.launch(browserOptions)
+      try {
+        fonts = { ...(fonts || {}), rendered: await renderedCensus(browser, front, papers.map(id => targets.get(id)), storageState) }
+      } finally { await browser.close() }
+    }
+
+    const record = (row, profile, page, run, target) => {
+      results.push({ profile, page, run, paperId: target.paperId, loginMs, ...row })
+      log(profile, target.paperId, page, run, row.kind, `visible=${row.visible}ms`,
+        `font=${row.fontTransferBytes}B/${row.fontAccess.length} requests`,
+        `business=${row.businessAccess.length} timingHops=${row.chain.length}`)
+    }
     for (const profileName of profileNames) {
-      const net = PROFILES[profileName]
-      for (const pageName of PAGES.filter(p => urls[p])) {
-        for (let run = 0; run < RUNS; run++) {
-          const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } })
-          await context.request.post(`${front.base}/api/auth/login`, { data: OWNER, headers: { origin: front.base } })
-          await context.addInitScript(PROBE)
-          const page = await context.newPage()
-          page.on('pageerror', e => log('pageerror', e.message))
-          page.on('console', m => { if (m.type() === 'error') log('console', m.text().slice(0, 300)) })
-          const cdp = await context.newCDPSession(page)
-          await cdp.send('Network.enable')
-          if (net.latency || net.down > 0) {
-            await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: net.latency, downloadThroughput: net.down, uploadThroughput: net.up })
+      for (const pageName of PAGES) {
+        if (!['paper-browse', 'lecture'].includes(pageName)) throw new Error(`Unsupported benchmark page: ${pageName}`)
+        for (const paperId of TARGETS) {
+          const target = targets.get(paperId)
+          for (let run = 0; run < RUNS; run++) {
+            const browser = await chromium.launch(browserOptions)
+            try {
+              const context = await browser.newContext({ ...contextOptions, storageState })
+              await context.addInitScript(PROBE, target)
+              const page = await context.newPage()
+              const pageErrors = []
+              page.on('pageerror', error => {
+                pageErrors.push(error.message)
+                log('pageerror', error.message)
+              })
+              page.on('console', message => {
+                if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) {
+                  log('browser error', message.text().slice(0, 600))
+                }
+              })
+              const { cdp, events } = await observeNetwork(context, page, PROFILES[profileName])
+              const profiling = flag('cpu-profile')
+              if (profiling) {
+                await cdp.send('Profiler.enable')
+                await cdp.send('Profiler.setSamplingInterval', { interval: 250 })
+                await cdp.send('Profiler.start')
+              }
+              const url = front.base + paperUrl(target, pageName === 'lecture' ? '&lecture=1' : '')
+              const cold = await measure(page, front, events, 'cold', () => page.goto(url, { waitUntil: 'commit' }))
+              if (flag('verify-glyphs')) {
+                cold.glyphProviders = await assertPaperFonts(page, '.paper-browse-zoom', { paperLaneOnly: true })
+              }
+              if (profiling) {
+                const { profile } = await cdp.send('Profiler.stop')
+                cold.cpu = analyzeProfile(profile, events, dist)
+                if (option('save-profile')) writeFileSync(option('save-profile'), JSON.stringify({ profile, netEvents: events }))
+              }
+              record(cold, profileName, pageName, run, target)
+              if (option('screenshot') && run === 0) {
+                mkdirSync(option('screenshot'), { recursive: true })
+                await page.screenshot({ path: path.join(option('screenshot'), `${profileName}-${paperId}-${pageName}.png`) })
+              }
+              if (!profiling) {
+                const reload = await measure(page, front, events, 'warm-reload', () => page.reload({ waitUntil: 'commit' }))
+                record(reload, profileName, pageName, run, target)
+                await page.goto('about:blank')
+                const revisit = await measure(page, front, events, 'warm-revisit', () => page.goto(url, { waitUntil: 'commit' }))
+                record(revisit, profileName, pageName, run, target)
+                if (redeployDist) {
+                  front.setDist(path.resolve(redeployDist))
+                  try {
+                    const priorErrors = pageErrors.length
+                    const redeployed = await measure(page, front, events, 'redeploy', () => page.reload({ waitUntil: 'commit' }))
+                    if (pageErrors.length > priorErrors) {
+                      throw new Error(`Updated application raised: ${pageErrors.slice(priorErrors).join('; ')}`)
+                    }
+                    const expectedRevision = option('expect-app-revision')
+                    if (expectedRevision && await page.evaluate(() => globalThis.__benchApplicationRevision) !== expectedRevision) {
+                      throw new Error('Redeploy did not execute the updated application entry')
+                    }
+                    for (const resource of redeployed.network.filter(row => classify(row.url, row.type).startsWith('font-'))) {
+                      const pathname = new URL(resource.url).pathname
+                      const original = readFileSync(path.join(dist, pathname))
+                      const deployed = readFileSync(path.join(redeployDist, pathname))
+                      if (!original.equals(deployed)) throw new Error(`Font bytes changed during application redeploy: ${pathname}`)
+                    }
+                    record(redeployed, profileName, pageName, run, target)
+                  } finally { front.setDist(dist) }
+                }
+                if (previous === paperId && next && pageName === 'paper-browse') {
+                  const nextTarget = targets.get(next)
+                  await page.goto(front.base + '/?view=browse', { waitUntil: 'commit' })
+                  const cross = await openFromList(page, front, nextTarget, events)
+                  record({ ...cross, kind: 'cross-paper' }, profileName, pageName, run, nextTarget)
+                }
+                if (flag('list') && pageName === 'paper-browse') {
+                  for (const prefetch of [null, 'hover', 'focus']) {
+                    await page.goto(front.base + '/?view=browse', { waitUntil: 'commit' })
+                    const site = await openFromList(page, front, target, events, prefetch)
+                    record(site, profileName, pageName, run, target)
+                  }
+                }
+              }
+            } catch (error) {
+              failures.push({ profile: profileName, page: pageName, paperId, run, error: error.message })
+              log('run failed', failures.at(-1))
+            } finally { await browser.close() }
           }
-          const netEvents = []
-          const profiling = flag('cpu-profile') && run === 0
-          if (profiling) {
-            cdp.on('Network.requestWillBeSent', e => netEvents.push({ id: e.requestId, url: e.request.url, sent: e.timestamp }))
-            cdp.on('Network.loadingFinished', e => { const x = netEvents.find(n => n.id === e.requestId); if (x) x.done = e.timestamp })
-            await cdp.send('Profiler.enable')
-            await cdp.send('Profiler.setSamplingInterval', { interval: 250 })
-            await cdp.send('Profiler.start')
-          }
-          const url = front.base + urls[pageName]
-          try {
-          const cold = await measure(page, cdp, 'cold', () => page.goto(url, { waitUntil: 'commit' }))
-          if (option('screenshot') && run === 0) await page.screenshot({ path: path.join(option('screenshot'), `${profileName}-${pageName}.png`), fullPage: false })
-          if (profiling) {
-            const { profile } = await cdp.send('Profiler.stop')
-            cold.cpu = analyzeProfile(profile, netEvents, dist)
-            if (option('save-profile')) writeFileSync(option('save-profile'), JSON.stringify({ profile, netEvents }))
-          }
-          const reload = await measure(page, cdp, 'warm-reload', () => page.reload({ waitUntil: 'commit' }))
-          const blank = await measure(page, cdp, 'warm-revisit', async () => {
-            await page.goto('about:blank'); await page.goto(url, { waitUntil: 'commit' })
-          })
-          for (const r of [cold, reload, blank]) results.push({ profile: profileName, page: pageName, run, ...r })
-          log(profileName, pageName, run, [cold, reload, blank].map(r => `${r.kind} gate ${r.gateFirst ?? '-'} visible ${r.visible} req ${r.requestsBefore} ${Math.round(r.bytesBefore / 1024)}KB`).join(' | '))
-          } catch (error) { log('run failed', profileName, pageName, run, error.message.split('\n')[0]) }
-          await context.close()
         }
       }
     }
   } finally {
-    await browser.close()
     front.server.close()
     try { process.kill(-api.pid, 'SIGKILL') } catch {}
   }
-  const out = { paper: PAPER, papers, protocol: HTTP1 ? 'http/1.1' : 'h2', results, fonts }
-  const jsonPath = option('json')
-  if (jsonPath) writeFileSync(jsonPath, JSON.stringify(out, null, 1))
+  const targetMisses = flag('cpu-profile') ? [] : evaluateTargets(results)
+  const out = { paper: PAPER, papers, protocol: HTTP1 ? 'http/1.1' : 'h2',
+    node: process.version, chromium: executablePath, profiling: flag('cpu-profile'), results, failures, fonts, targetMisses }
+  if (option('json')) writeFileSync(option('json'), JSON.stringify(out, null, 1))
   printSummary(out)
-  rmSync(work, { recursive: true, force: true })
+  if (failures.length || fonts?.rendered?.failures.length || (flag('assert-targets') && targetMisses.length)) process.exitCode = 1
 }
 
 function analyzeProfile(profile, netEvents, dist) {
@@ -434,42 +694,33 @@ function analyzeProfile(profile, netEvents, dist) {
 // ---------- rendered-character census over every seeded paper ----------
 // Opens each paper once (unthrottled) and records the non-ASCII characters the mounted
 // paper-browse page actually renders, then sizes shard layouts against that need.
-async function renderedCensus(browser, front, papers) {
-  const manifest = JSON.parse(readFileSync(path.join(APP, 'src/shared-ui/papersurface/paperWebFonts.json'), 'utf8'))
-  const shardOf = new Map()
-  manifest[0].shards.forEach((shard, i) => { for (const [a, b] of shard.ranges) for (let c = a; c <= b; c++) shardOf.set(c, i) })
-  const perChar = (w) => { const f = manifest.find(x => x.weight === w).shards.slice(1)
-    return f.reduce((s, x) => s + x.byteLength, 0) / f.reduce((s, x) => s + x.ranges.reduce((n, [a, b]) => n + b - a + 1, 0), 0) }
-  const rows = []
-  const count = new Map()
-  for (const paperId of papers) {
-    const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } })
-    await context.request.post(`${front.base}/api/auth/login`, { data: OWNER, headers: { origin: front.base } })
-    await context.addInitScript(PROBE)
+async function renderedCensus(browser, front, targets, storageState) {
+  const papers = []
+  const failures = []
+  for (const target of targets) {
+    const context = await browser.newContext({
+      ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 }, storageState,
+      // Census the complete designed sheet. The normal row entrance temporarily
+      // sets later rows to opacity: 0. Timed scenarios keep the normal motion.
+      reducedMotion: option('census-motion') === 'normal' ? 'no-preference' : 'reduce',
+    })
+    await context.addInitScript(PROBE, target)
     const page = await context.newPage()
+    page.on('pageerror', error => log('census pageerror', target.paperId, error.message))
+    const { events } = await observeNetwork(context, page, PROFILES.none)
     try {
-      const r = await measure(page, null, 'census', () => page.goto(`${front.base}/?view=paper-browse&paperId=${paperId}`, { waitUntil: 'commit' }))
-      const chars = new Set([...r.census.chars].map(c => c.codePointAt(0)))
-      const bold = new Set([...r.census.boldChars].map(c => c.codePointAt(0)))
-      const outside = [...chars].filter(c => shardOf.get(c) !== 0)
-      for (const c of outside) count.set(c, (count.get(c) || 0) + 1)
-      const loaded = r.timeline.filter(t => t.type === 'font-han' && !/han-\d+-0\./.test(t.url))
-      rows.push({ paperId, rendered: chars.size, renderedBold: bold.size, boldOutsideCommon: [...bold].filter(c => shardOf.get(c) !== 0).length,
-        outsideCommon: outside.length, loadedContentShards: loaded.length, loadedContentKB: Math.round(loaded.reduce((s, t) => s + t.bytes, 0) / 1024),
-        neededShardsPerWeight: new Set(outside.map(c => shardOf.get(c))).size, outsideSet: outside })
-    } catch (error) { log('census failed', paperId, error.message.split('\n')[0]) }
-    await context.close()
+      const row = await measure(page, front, events, 'census', () => page.goto(front.base + paperUrl(target), { waitUntil: 'commit' }))
+      const glyphProviders = flag('verify-glyphs')
+        ? await assertPaperFonts(page, '.paper-browse-zoom', { paperLaneOnly: true }) : undefined
+      papers.push({ ...target, ...row.census, fontBodyBytes: row.fontBodyBytes,
+        fontTransferBytes: row.fontTransferBytes, fontAccess: row.fontAccess, glyphProviders })
+      log('census', target.paperId, row.fontTransferBytes, row.visible)
+    } catch (error) {
+      failures.push({ paperId: target.paperId, error: error.message })
+      log('census failed', failures.at(-1))
+    } finally { await context.close() }
   }
-  const ranked = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c)
-  const rank = new Map(ranked.map((c, i) => [c, i]))
-  const both = perChar('400') + perChar('700')
-  return {
-    bytesPerCharRegular: Math.round(perChar('400')), bytesPerCharBold: Math.round(perChar('700')),
-    corpusOutsideCommon: ranked.length,
-    oneSubsetKB: { regular: Math.round(ranked.length * perChar('400') / 1024), both: Math.round(ranked.length * both / 1024) },
-    papers: rows.map(({ outsideSet, ...row }) => ({ ...row, freqOrdered256ShardsPerWeight: new Set(outsideSet.map(c => Math.floor(rank.get(c) / 256))).size,
-      exactSubsetKBRegular: Math.round(outsideSet.length * perChar('400') / 1024) })),
-  }
+  return { motion: option('census-motion', 'reduced'), papers, failures }
 }
 
 // ---------- font corpus report ----------
@@ -554,27 +805,30 @@ function printSummary(out) {
   }
   const groups = new Map()
   for (const r of out.results) {
-    const key = `${r.profile}|${r.page}|${r.kind}`
+    const key = `${r.profile}|${r.paperId}|${r.page}|${r.kind}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(r)
   }
   const med = (xs) => { const s = xs.filter(x => x != null).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null }
   console.log(`\nprotocol ${out.protocol}, paper ${out.paper}; medians over runs (ms from navigation start)`)
-  console.log('profile | page | run | gate first | gate last | paper visible | req | net/reval/cache | KB transferred | hops | longtasks (n / ms)')
+  console.log('profile | paper | page | scenario | median ms | worst ms | max font B | max font network | business req | timing hops | longtask max ms')
   for (const [key, rs] of groups) {
-    const [profile, page, kind] = key.split('|')
-    const sum = (f) => med(rs.map(f))
-    const counts = (r) => Object.values(r.byType).reduce((a, x) => [a[0] + x.network, a[1] + x.revalidated, a[2] + x.cached], [0, 0, 0])
-    console.log([profile, page, kind, sum(r => r.gateFirst), sum(r => r.gateLast), sum(r => r.visible), sum(r => r.requestsBefore),
-      counts(rs[0]).join('/'), Math.round(sum(r => r.bytesBefore) / 1024), sum(r => r.chain.length), `${sum(r => r.longtaskCount)} / ${sum(r => r.longtaskMs)}`].join(' | '))
+    const max = f => Math.max(...rs.map(f))
+    console.log([key, med(rs.map(r => r.visible)), max(r => r.visible), max(r => r.fontTransferBytes),
+      max(r => r.fontAccess.length), max(r => r.businessAccess.length), max(r => r.chain.length),
+      max(r => Math.max(0, ...r.longtasks.map(([, duration]) => duration)))].join(' | '))
+
   }
   for (const r of out.results.filter(x => x.run === 0)) {
     console.log(`\n== ${r.profile} ${r.page} ${r.kind}: visible ${r.visible} ms`)
     for (const [type, row] of Object.entries(r.byType)) console.log(`  ${type.padEnd(12)} req ${row.requests} (net ${row.network}, reval ${row.revalidated}, cache ${row.cached}) transfer ${Math.round(row.transfer / 1024)} KB, decoded ${Math.round(row.decoded / 1024)} KB`)
     console.log('  critical chain (inferred):')
     for (const h of r.chain) console.log(`    ${String(h.start).padStart(6)} -> ${String(h.end).padStart(6)}  ${String(Math.round(h.bytes / 1024)).padStart(5)} KB  ${h.url}  (then ${h.gapAfter} ms until next hop)`)
-    if (r.census) { const { chars, boldChars, ...c } = r.census; console.log('  rendered non-ASCII chars:', JSON.stringify(c)) }
-    if (r.longtasks.length) console.log('  long tasks >=100ms [start, dur]:', JSON.stringify(r.longtasks))
+    if (r.census) {
+      const { chars, regularChars, boldChars, ...summary } = r.census
+      console.log('  rendered paper census:', JSON.stringify(summary))
+    }
+    if (r.longtasks.length) console.log('  long tasks [start, duration]:', JSON.stringify(r.longtasks))
     if (r.cpu) for (const w of r.cpu) {
       console.log(`  CPU ${w.label}: ${w.fromMs}..${w.toMs} ms, sampled ${w.sampledMs} ms`)
       console.log('    modules:', w.byModule.map(([k, v]) => `${k} ${v}`).join('; '))

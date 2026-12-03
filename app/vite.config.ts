@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
+import { paperContractBrowserPlugin } from './paperContractBrowserPlugin.ts'
 
 const apiPort = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [paperContractBrowserPlugin(import.meta.dirname), react()],
   server: {
     allowedHosts: process.env.AMP_ORB ? true : undefined,
     // Issue #21-B1 / Issue #30 gate 2 (PR #32 review fix): the React
