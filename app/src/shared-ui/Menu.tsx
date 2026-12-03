@@ -142,6 +142,11 @@ function hasVisibleArea(entry: IntersectionObserverEntry) {
   return entry.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0
 }
 
+function hasRenderedTrigger(trigger: HTMLButtonElement) {
+  return trigger.isConnected && trigger.getClientRects().length > 0 &&
+    getComputedStyle(trigger).visibility === 'visible'
+}
+
 export function Menu({
   items,
   label,
@@ -170,7 +175,7 @@ export function Menu({
   const close = (restoreFocus: boolean) => {
     setOpen(false)
     const trigger = triggerRef.current
-    if (!restoreFocus || !trigger?.isConnected || !trigger.checkVisibility({ visibilityProperty: true })) return
+    if (!restoreFocus || !trigger || !hasRenderedTrigger(trigger)) return
     const visibility = triggerVisibility.current
     const pending = visibility?.observer.takeRecords().at(-1)
     if (pending ? !hasVisibleArea(pending) : visibility?.intersects === false) return
@@ -233,7 +238,7 @@ export function Menu({
     let frame = 0
     const sync = () => {
       frame = 0
-      if (!trigger.isConnected || !trigger.checkVisibility({ visibilityProperty: true })) {
+      if (!hasRenderedTrigger(trigger)) {
         setOpen(false)
         return
       }
@@ -254,9 +259,11 @@ export function Menu({
     visibility.observer.observe(trigger)
     const resize = new ResizeObserver(schedule)
     resize.observe(menu)
-    // A visibility attribute/style on the trigger can change without moving its box.
+    // Inherited visibility can change without moving the trigger's box.
     const attributes = new MutationObserver(schedule)
-    attributes.observe(trigger, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] })
+    for (let element: HTMLElement | null = trigger; element; element = element.parentElement) {
+      attributes.observe(element, { attributeFilter: ['class', 'hidden', 'style'] })
+    }
     const onScroll = (event: Event) => {
       // 面板自己里面的滚动不动它。
       if (event.target instanceof Node && menu.contains(event.target)) return

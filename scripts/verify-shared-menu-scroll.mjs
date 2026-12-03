@@ -423,9 +423,14 @@ try {
   check('a bare document scroll event no longer closes the menu', (await expanded('页面菜单')) && (await panelCount()) === 1)
 
   // ── 3. 改窗口大小：照旧跟着 ──
-  await page.setViewportSize({ width: 900, height: 700 })
+  const beforeResize = await geometry('页面菜单')
+  await page.setViewportSize({ width: 900, height: 300 })
   await settle()
-  check('after a resize the menu is still open and anchored', (await expanded('页面菜单')) && anchoredBelow(await geometry('页面菜单')))
+  const afterResize = await geometry('页面菜单')
+  check('reducing the viewport height forces the open menu to move above its trigger',
+    anchoredBelow(beforeResize) && (await expanded('页面菜单')) && afterResize.side === 'above' &&
+    Math.abs(afterResize.panel.bottom - (afterResize.trigger.top - 4)) <= 1 &&
+    afterResize.panel.top < beforeResize.panel.top, JSON.stringify({ beforeResize, afterResize }))
   await page.setViewportSize({ width: 1000, height: 720 })
   await settle()
 
@@ -662,12 +667,45 @@ try {
   await openByPointer('页面菜单')
   const reverseOrder = await page.evaluate(() => {
     const sheets = [...document.querySelectorAll('style[data-vite-dev-id]')].map((el) => el.getAttribute('data-vite-dev-id'))
-    return sheets.findIndex((id) => id.endsWith('/src/App.css')) < sheets.findIndex((id) => id.endsWith('/shared-ui/menu.css'))
+    const app = sheets.findIndex((id) => id.endsWith('/src/App.css'))
+    const menu = sheets.findIndex((id) => id.endsWith('/shared-ui/menu.css'))
+    return app >= 0 && menu >= 0 && app < menu
   })
   const reverseLayout = await panelLayout('.eqb-menu')
   check('the reverse CSS order also keeps a fixed and hittable menu next to its trigger',
     reverseOrder && reverseLayout.position === 'fixed' && inViewport(reverseLayout) &&
     anchoredBelow(await geometry('页面菜单')) && Boolean(await hitMenuItem()))
+  await page.keyboard.press('Escape')
+  await openByPointer('页面菜单')
+  await page.evaluate(() => {
+    window.__restoredHiddenTrigger = false
+    document.querySelector('#page-menu button').addEventListener('focus', () => { window.__restoredHiddenTrigger = true })
+    document.getElementById('page-menu').style.visibility = 'hidden'
+  })
+  await settle()
+  check('an ancestor becoming visibility:hidden closes the portal without scrolling or restoring focus',
+    (await panelCount()) === 0 && await page.evaluate(() =>
+      document.querySelector('#page-menu button').getAttribute('aria-expanded') === 'false' &&
+      scrollY === 0 && !window.__restoredHiddenTrigger))
+  await page.evaluate(() => { document.getElementById('page-menu').style.visibility = '' })
+  if (await panelCount()) await page.keyboard.press('Escape')
+
+  await page.evaluate(() => { Reflect.deleteProperty(Element.prototype, 'checkVisibility') })
+  check('the compatibility probe actually removes checkVisibility',
+    await page.evaluate(() => typeof document.body.checkVisibility === 'undefined'))
+  await openByPointer('页面菜单')
+  const beforeCompatScroll = await geometry('页面菜单')
+  await page.mouse.move(700, 600)
+  await page.mouse.wheel(0, 30)
+  await settle()
+  const afterCompatScroll = await geometry('页面菜单')
+  check('without checkVisibility an open menu follows a real scroll', anchoredBelow(afterCompatScroll) &&
+    beforeCompatScroll.trigger.top - afterCompatScroll.trigger.top >= 20,
+    JSON.stringify({ beforeCompatScroll, afterCompatScroll }))
+  await page.keyboard.press('Escape')
+  check('without checkVisibility Escape closes and restores focus without scrolling',
+    (await panelCount()) === 0 && (await geometry('页面菜单')).trigger.top === afterCompatScroll.trigger.top &&
+    await page.evaluate(() => document.activeElement === document.querySelector('#page-menu button')))
 
   check('no page errors', pageErrors.length === 0, pageErrors.join('\n'))
 } catch (error) {

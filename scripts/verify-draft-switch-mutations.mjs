@@ -25,6 +25,7 @@ const server = await createServer({
         res.end(await vite.transformIndexHtml('/draft-switch-test', `<div id="root"></div><script type="module">
           import React from 'react';
           import { createRoot } from 'react-dom/client';
+          import '/src/index.css';
           import { DraftPaperWorkbench } from '/src/features/draft-paper/DraftPaperWorkbench.tsx';
           const root = createRoot(document.getElementById('root'));
           window.renderDraft = id => root.render(React.createElement(DraftPaperWorkbench, {
@@ -211,7 +212,7 @@ async function failedSwitchFetchScenario() {
     // Wait for the save-level failure copy to render (auto-waits, and will
     // time out — surfacing a regression — if the fix resorts to loadStatus).
     await page.waitForFunction(
-      () => /切换草稿卷没成功/.test(document.querySelector('.draft-save-status')?.textContent || ''),
+      () => /切换草稿卷没成功/.test(document.querySelector('.draft-save-error')?.textContent || ''),
     )
     await settle(page)
     // The previous draft A must remain mounted.
@@ -221,7 +222,7 @@ async function failedSwitchFetchScenario() {
     // The save-level error MUST be surfaced on the ⋯ trigger.
     assert.equal(await page.locator('.has-save-error').count(), 1, 'failed switch surfaces a save-level error on the trigger')
     // The save-status row shows the switch-failure copy.
-    const saveStatusText = await page.locator('.draft-save-status').innerText()
+    const saveStatusText = await page.locator('.draft-save-error').innerText()
     assert(/切换草稿卷没成功/.test(saveStatusText), `save-status shows the switch failure copy: ${saveStatusText}`)
     // The URL must NOT have advanced to draft B (pushState only runs on success).
     const urlAfter = new URL(page.url()).search
@@ -278,7 +279,7 @@ async function failedSwitchFetchRecoveryScenario() {
     //    success-only, so no stranding B history entry is ever created).
     await page.locator('.draft-more-menu-trigger').click()
     await page.locator('.draft-recent-select').selectOption('B')
-    await page.waitForFunction(() => /切换草稿卷没成功/.test(document.querySelector('.draft-save-status')?.textContent || ''))
+    await page.waitForFunction(() => /切换草稿卷没成功/.test(document.querySelector('.draft-save-error')?.textContent || ''))
     await settle(page)
     assert.equal(await page.locator('.topbar-page-title').innerText(), 'Draft A', 'A stays mounted after failed switch')
     assert.equal(await page.locator('.draft-error').count(), 0, 'no load-level error screen after failed switch')
