@@ -6,7 +6,7 @@ export function readPublishedImportReport(db, consumption, reject) {
     || sourceAssetVersion < 1 || !/^sha256:[a-f0-9]{64}$/u.test(publicationDigest || '')) reject('精确版本身份缺失')
   const canonical = db.prepare(`SELECT version_name AS versionName FROM canonical_paper_publications
     WHERE paper_id = ? AND source_asset_version = ? AND publication_digest = ?`).all(paperId, sourceAssetVersion, publicationDigest)
-  if (canonical.length !== 1) reject('Canonical 发布记录缺失或不唯一')
+  if (canonical.length !== 1) reject('发布身份与 Canonical 登记不一致')
   const { versionName } = canonical[0]
   const hasRuns = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'paper_import_runs'").get()
   const runs = hasRuns ? db.prepare(`SELECT publish_report_json FROM paper_import_runs
