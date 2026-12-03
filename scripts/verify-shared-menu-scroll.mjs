@@ -113,7 +113,11 @@ function App() {
         label: '可卸载菜单',
         renderTrigger: (props) => mode === 'detached' ? null :
           h('button', { ...props, 'aria-label': '可卸载菜单', style: { visibility: mode === 'hidden' ? 'hidden' : 'visible' } }),
-        items: [{ key: 'dialog', label: '打开对话框', restoreFocus: false, onSelect: () => document.querySelector('dialog').showModal() }],
+        items: [{
+          key: 'dialog', label: '打开对话框', restoreFocus: false,
+          // Let Menu finish selecting before the modal makes its trigger inert.
+          onSelect: () => queueMicrotask(() => document.querySelector('dialog').showModal()),
+        }],
       }),
       h('dialog', null, h('form', { method: 'dialog' }, h('button', null, '关闭对话框'))),
     ),
@@ -622,11 +626,17 @@ try {
   await page.keyboard.press('Escape')
 
   await openByPointer('可卸载菜单')
+  await page.evaluate(() => { window.__focusHistory.length = 0 })
+  const dialog = page.locator('dialog')
   const dialogPoint = await hitMenuItem()
-  if (dialogPoint) await page.mouse.click(dialogPoint.x, dialogPoint.y)
-  check('restoreFocus=false leaves focus in the real modal', Boolean(dialogPoint) &&
-    await page.locator('dialog').evaluate((el) => el.matches(':modal') && el.contains(document.activeElement)))
-  await page.locator('dialog').evaluate((el) => el.close())
+  if (dialogPoint) {
+    await page.mouse.click(dialogPoint.x, dialogPoint.y)
+    await dialog.waitFor({ state: 'visible' })
+  }
+  check('restoreFocus=false lets the modal take focus without refocusing the trigger first', Boolean(dialogPoint) &&
+    await dialog.evaluate((el) => el.matches(':modal') && el.contains(document.activeElement) &&
+      !window.__focusHistory.includes('可卸载菜单')))
+  await dialog.evaluate((el) => el.close())
 
   for (const mode of ['hidden', 'detached', 'unmounted']) {
     await openByPointer('可卸载菜单')
