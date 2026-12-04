@@ -73,6 +73,8 @@ export function paperOpenCriticalChain({ requests, marks, timeOrigin, bootstrap 
 
   const memo = new Map()
   const empty = { rounds: 0, chain: [] }
+  let bootstrapPath = empty
+  const afterBootstrap = []
   const weight = row => Number(!row.cache || row.wireStatus === 304)
   const longest = paths => paths.reduce((best, candidate) => candidate.rounds > best.rounds
     || (candidate.rounds === best.rounds && candidate.chain.length > best.chain.length) ? candidate : best, empty)
@@ -109,19 +111,20 @@ export function paperOpenCriticalChain({ requests, marks, timeOrigin, bootstrap 
         && parent.wall < row.wall && completedBefore(parent, row.wall))
       if (previous) parents = [...parents, previous]
     }
-    const parent = longest(parents.map(visit))
+    const paths = parents.map(visit)
+    if (explicit?.detail.afterBootstrap) {
+      if (!bootstrap || !entry || row.wall < bootstrapEnd) unknown.add('bootstrap before ' + row.url)
+      else {
+        paths.push(bootstrapPath)
+        afterBootstrap.push({ id: row.id, url: row.url, after: explicit.detail.after })
+      }
+    }
+    const parent = longest(paths)
     const result = { rounds: parent.rounds + weight(row), chain: [...parent.chain, row] }
     memo.set(row, result)
     return result
   }
 
-  const roots = ready.detail?.after ?? []
-  if (!roots.length) unknown.add('ready requests')
-  const readyPaths = roots.map(url => {
-    const row = requests.findLast(entry => entry.url === urlOf(url) && entry.done != null)
-    if (!row) unknown.add(url)
-    return visit(row)
-  })
   // The view's imports and auth/open are independent prerequisites to the
   // same ready barrier. Import completion is not an ancestor of auth.
   const bootstrapPaths = []
@@ -133,12 +136,23 @@ export function paperOpenCriticalChain({ requests, marks, timeOrigin, bootstrap 
       if (rows.length === 1) bootstrapPaths.push(visit(rows[0]))
       else unknown.add(url)
     }
+    bootstrapPath = longest(bootstrapPaths)
+  }
+  const roots = ready.detail?.after ?? []
+  if (!roots.length) unknown.add('ready requests')
+  const readyPaths = roots.map(url => {
+    const row = requests.findLast(entry => entry.url === urlOf(url) && entry.done != null)
+    if (!row) unknown.add(url)
+    return visit(row)
+  })
+  if (bootstrap) {
     for (const row of requests.filter(row => row.type === 'Script' && inBootstrap(row)
-      && row.initiator?.url === 'about:client' && !registeredModules.has(row.url))) {
+      && row.url !== urlOf(bootstrap.entry) && !registeredModules.has(row.url) && !memo.has(row))) {
+      // A parent in CDP proves who sent the request, but not that App awaited it.
       unknown.add(row.url)
     }
   }
-  const result = longest([...readyPaths, ...bootstrapPaths])
+  const result = longest([...readyPaths, bootstrapPath])
   // The marker is registered immediately before awaiting the font promises.
   // Include their completion up to visible via the observed request set.
   return {
@@ -148,7 +162,8 @@ export function paperOpenCriticalChain({ requests, marks, timeOrigin, bootstrap 
     ...(bootstrap && { bootstrap: {
       entry: bootstrap.entry,
       requiredPaths: bootstrap.paths,
-      observedChain: longest(bootstrapPaths).chain.map(row => ({ id: row.id, url: row.url })),
+      observedChain: bootstrapPath.chain.map(row => ({ id: row.id, url: row.url })),
+      dependents: afterBootstrap,
     } }),
   }
 }

@@ -98,6 +98,49 @@ const missingReceipt = paperOpenCriticalChain({
 assert.equal(missingReceipt.rounds, null)
 assert.ok(missingReceipt.unknown.includes(origin + authGatePath))
 
+const openPath = '/api/paper-browse/open'
+const coreFont = '/assets/core.woff2', supplement = '/assets/supplement.woff2'
+const extraPath = '/assets/runtime-import.js'
+const entryStack = { type: 'script', stack: [{ url: origin + entryPath }] }
+const withFonts = {
+  ...parallelBootstrap, bootstrap,
+  requests: [
+    ...bootstrapRequests.map(row => row.id === 'auth-gate'
+      ? { ...row, wall: 17, sent: 0.017, done: 0.019, initiator: { type: 'script', parentRequestId: 'app' } }
+      : row),
+    bootstrapRequest('core-font', coreFont, 9, 'Font', entryStack),
+    bootstrapRequest('open', openPath, 10, 'Fetch', entryStack),
+    bootstrapRequest('supplement', supplement, 25, 'Font', entryStack),
+  ],
+  marks: [...parallelBootstrap.marks,
+    marker('request', 24, { url: supplement, after: [authPath, openPath], afterBootstrap: true }),
+    marker('ready-dependencies', 30, { after: [authPath, openPath, coreFont, supplement] })],
+}
+const fontCausal = paperOpenCriticalChain(withFonts)
+const earlyCoreOnly = paperOpenCriticalChain({
+  ...withFonts, marks: [...parallelBootstrap.marks, marker('ready-dependencies', 22, { after: [coreFont] })],
+})
+const unlistedRow = bootstrapRequest('runtime-import', extraPath, 17, 'Script', {
+  type: 'script', parentRequestId: 'app', stack: [{ url: origin + appPath }],
+})
+const unlistedParent = paperOpenCriticalChain({
+  ...parallelBootstrap, bootstrap, requests: [...bootstrapRequests, unlistedRow],
+})
+const explicitlyRequired = paperOpenCriticalChain({
+  ...parallelBootstrap, bootstrap, requests: [...bootstrapRequests, unlistedRow],
+  marks: [...parallelBootstrap.marks, marker('ready-dependencies', 22, { after: [authPath, extraPath] })],
+})
+assert.deepEqual({
+  supplementalRounds: fontCausal.rounds,
+  supplementalChain: fontCausal.chain.map(row => row.id),
+  earlyCoreRounds: earlyCoreOnly.rounds,
+  unlistedUnknown: unlistedParent.unknown,
+  explicitModuleRounds: explicitlyRequired.rounds,
+}, {
+  supplementalRounds: 5, supplementalChain: ['html', 'entry', 'app', 'auth-gate', 'supplement'],
+  earlyCoreRounds: 4, unlistedUnknown: [origin + extraPath], explicitModuleRounds: 4,
+})
+
 const business = '/api/paper-browse/open'
 const accesses = [
   { id: '1', started: 20, method: 'GET', url: business },

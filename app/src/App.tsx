@@ -168,6 +168,10 @@ function withoutCurrentDraft<T extends QuestionGroupCard>(group: T): T {
   }
 }
 
+function withoutConfirmedMembership(group: QuestionGroupCard): QuestionGroupCard {
+  return { ...group, currentDraftPaperId: null, draftPaperButtonState: 'disabled', canAddToDraftPaper: false }
+}
+
 function withDraftMembership<T extends QuestionGroupCard>(group: T, draftPaperId: string, groupIds: Set<string>): T {
   const added = groupIds.has(group.id)
   const canAdd = group.draftPaperButtonState === 'in_current_draft' ? !group.printUnavailableReason : group.canAddToDraftPaper
@@ -237,7 +241,9 @@ function App() {
 
   const [loadedQuestionGroups, setQuestionGroups] = useState<QuestionGroupCard[]>([])
   const [paperCards, setPaperCards] = useState<{ url: string; cards: QuestionGroupCard[]; membershipPending: boolean } | null>(null)
-  const [similarCards, setSimilarCards] = useState<{ scope: string; cards: QuestionGroupCard[] } | null>(null)
+  const [similarCards, setSimilarCards] = useState<{
+    scope: string; cards: QuestionGroupCard[]; awaitingSummary?: PaperBrowseDraftRead
+  } | null>(null)
   const updateDraftCards = useCallback((update: (group: QuestionGroupCard) => QuestionGroupCard) => {
     setQuestionGroups(groups => groups.map(update))
     setPaperCards(state => state && { ...state, cards: state.cards.map(group => group.printUnavailableReason ? group : update(group)) })
@@ -256,7 +262,13 @@ function App() {
     group.currentDraftPaperId === currentDraftPaperId ? group : withoutCurrentDraft(group)),
   [currentDraftPaperId, loadedQuestionGroups])
   const confirmedDraftIdentityRef = useRef<{ id: string | null; generation: number }>({ id: null, generation: 0 })
-  const confirmedMembershipRef = useRef<{ id: string; groupIds: Set<string> } | null>(null)
+  const draftRevisionRef = draftReadClock.revision
+  const confirmedMembershipRef = useRef<{ id: string; groupIds: Set<string> } | { id: null; revision: number } | null>(null)
+  const readConfirmedMembership = useCallback(() => {
+    const known = confirmedMembershipRef.current
+    if (known?.id === null && (known.revision !== draftRevisionRef.current || draftReadClock.pendingWrites)) return null
+    return known
+  }, [draftReadClock, draftRevisionRef])
   const publishDraftSummary = useCallback((summary: { id: string | null; count: number }) => {
     const identity = confirmedDraftIdentityRef.current
     // Returning to an earlier ID must not revive an undo already in the queue.
@@ -266,9 +278,9 @@ function App() {
       updateDraftCards(group => group.currentDraftPaperId === summary.id ? group : withoutCurrentDraft(group))
       setSelectedDetail(detail => detail && detail.currentDraftPaperId !== summary.id ? withoutCurrentDraft(detail) : detail)
     }
+    if (summary.id === null) confirmedMembershipRef.current = { id: null, revision: draftRevisionRef.current }
     setDraftSummary(summary)
-  }, [updateDraftCards])
-  const draftRevisionRef = draftReadClock.revision
+  }, [draftRevisionRef, updateDraftCards])
   const draftSessionRef = useRef<{ active: boolean } | null>(null)
   useLayoutEffect(() => {
     const session = { active: true }
@@ -291,16 +303,16 @@ function App() {
     && read.revision === draftReadClock.revision.current && !read.hadPendingWrite && draftReadClock.pendingWrites === 0,
   [draftReadClock])
   const reconcileScopedCard = useCallback((card: QuestionGroupCard) => {
-    const known = confirmedMembershipRef.current
-    return known && !card.printUnavailableReason
+    const known = readConfirmedMembership()
+    return known?.id && !card.printUnavailableReason
       ? withDraftMembership(card, known.id, known.groupIds) : withoutCurrentDraft(card)
-  }, [])
+  }, [readConfirmedMembership])
   const receivePaperOpen = useCallback((url: string, data: PaperBrowseOpenData, read: PaperBrowseDraftRead) => {
     if (!draftSessionRef.current?.active || dataRouteRef.current.paperOpenUrl !== url) return
     const summary = data.draftSummary
     const currentRead = matchesDraftRead(read)
     const accepted = currentRead && summary !== undefined
-    const membershipPending = !currentRead && !confirmedMembershipRef.current
+    const membershipPending = !currentRead && !readConfirmedMembership()
     if (accepted) {
       questionGroupsRequestRef.current += 1
       draftSummaryRequestRef.current += 1
@@ -311,14 +323,20 @@ function App() {
       ? data.groupCards.map(group => group.currentDraftPaperId === (summary?.id ?? null) ? group : withoutCurrentDraft(group))
       : data.groupCards.map(reconcileScopedCard)
     setPaperCards({ url, cards, membershipPending })
-  }, [matchesDraftRead, publishDraftSummary, reconcileScopedCard])
+  }, [matchesDraftRead, publishDraftSummary, readConfirmedMembership, reconcileScopedCard])
   const receiveScopedSimilarCards = useCallback((scope: string, cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => {
     if (!draftSessionRef.current?.active || dataRouteRef.current.similarScope !== scope) return
     const draftId = confirmedDraftIdentityRef.current.id
+    if (scope.startsWith('detail:') && draftId === null && !readConfirmedMembership()) {
+      // The detail may have its result before the summary. Keep its server
+      // membership intact until it can be matched to the confirmed draft.
+      setSimilarCards({ scope, cards, awaitingSummary: read })
+      return
+    }
     setSimilarCards({ scope, cards: matchesDraftRead(read)
       ? cards.map(card => card.currentDraftPaperId === draftId ? card : reconcileScopedCard(card))
       : cards.map(reconcileScopedCard) })
-  }, [matchesDraftRead, reconcileScopedCard])
+  }, [matchesDraftRead, readConfirmedMembership, reconcileScopedCard])
   const receiveSimilarCards = useCallback((cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => {
     if (paperOpenUrl) receiveScopedSimilarCards(paperOpenUrl, cards, read)
   }, [paperOpenUrl, receiveScopedSimilarCards])
@@ -443,18 +461,23 @@ function App() {
   }, [needsCorpus, refreshQuestionGroups])
 
   const questionGroupById = useMemo(() => new Map(questionGroups.map((group) => [group.id, group])), [questionGroups])
-  const detailGroupById = useMemo(() => new Map([
-    ...(detailId && similarCards?.scope === similarScope ? similarCards.cards.map(card => [card.id, card] as const) : []),
-    ...questionGroupById,
-  ]), [detailId, similarCards, similarScope, questionGroupById])
+  const detailGroupById = useMemo(() => {
+    const scoped = detailId && similarCards?.scope === similarScope ? similarCards : null
+    const read = scoped?.awaitingSummary
+    const cards = scoped?.cards.map(card => {
+      if (!read) return card
+      if (readConfirmedMembership()) return reconcileScopedCard(card)
+      return draftSummary && card.currentDraftPaperId === draftSummary.id && matchesDraftRead(read)
+        ? card : withoutConfirmedMembership(card)
+    }) ?? []
+    return new Map([...cards.map(card => [card.id, card] as const), ...questionGroupById])
+  }, [detailId, draftSummary, similarCards, similarScope, questionGroupById, matchesDraftRead, readConfirmedMembership, reconcileScopedCard])
   const paperGroupById = useMemo(() => {
     const similar = similarCards?.scope === paperOpenUrl ? similarCards.cards : []
     const paper = paperCards?.url === paperOpenUrl ? paperCards : null
     // Keep the received eligibility for reconciliation, but disable actions
     // until membership from a read overlapping a write is confirmed.
-    const cards = paper?.membershipPending ? paper.cards.map(group => ({
-      ...group, currentDraftPaperId: null, draftPaperButtonState: 'disabled' as const, canAddToDraftPaper: false,
-    })) : paper?.cards ?? []
+    const cards = paper?.membershipPending ? paper.cards.map(withoutConfirmedMembership) : paper?.cards ?? []
     return new Map([...similar, ...cards].map(group => [group.id, group]))
   }, [paperCards, paperOpenUrl, similarCards])
   // readingParseByQuestionNo / clozeParseByQuestionNo / sevenChoicesParseByQuestionNo /
@@ -479,6 +502,7 @@ function App() {
     confirmedMembershipRef.current = { id: draftPaper.id, groupIds }
     updateDraftCards(group => withDraftMembership(group, draftPaper.id, groupIds))
     setPaperCards(state => state?.membershipPending ? { ...state, membershipPending: false } : state)
+    setSimilarCards(state => state?.awaitingSummary ? { ...state, awaitingSummary: undefined } : state)
     setSelectedDetail(detail => detail && withDraftMembership(detail, draftPaper.id, groupIds))
     return true
   }

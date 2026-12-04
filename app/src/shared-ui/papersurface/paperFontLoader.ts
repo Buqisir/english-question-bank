@@ -106,11 +106,11 @@ export function paperFontsReady(fonts: PaperFontAsset[]): boolean {
   return fonts.every(isPaperFontRegistered)
 }
 
-function loadFont(asset: PaperFontAsset): Promise<void> {
+function loadFont(asset: PaperFontAsset, onRequest?: (asset: PaperFontAsset) => void): Promise<void> {
   if (isPaperFontRegistered(asset)) return Promise.resolve()
   const existing = pending.get(asset.sha256)
   if (existing) return existing
-  const bytesPending = fetchPaperFontBytes(asset)
+  const bytesPending = fetchPaperFontBytes(asset, onRequest ? () => onRequest(asset) : undefined)
   const promise = (async () => {
     const bytes = await bytesPending
     const face = await new FontFace(asset.family, bytes, {
@@ -130,14 +130,15 @@ function loadFont(asset: PaperFontAsset): Promise<void> {
 }
 
 export async function ensurePaperFonts(content: unknown): Promise<void> {
-  await Promise.all(requiredPaperFonts(content).map(loadFont))
+  await Promise.all(requiredPaperFonts(content).map(asset => loadFont(asset)))
 }
 
 export async function ensurePaperFontRuns(
   runs: Iterable<PaperFontRun>,
   onRequired?: (assets: PaperFontAsset[]) => void,
+  onRequest?: (asset: PaperFontAsset) => void,
 ): Promise<void> {
   const assets = requiredPaperFontRuns(runs)
   onRequired?.(assets)
-  await Promise.all(assets.map(loadFont))
+  await Promise.all(assets.map(asset => loadFont(asset, onRequest)))
 }

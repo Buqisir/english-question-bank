@@ -1661,9 +1661,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           loadedAsset, canonicalConsumption, models, sevenChoicesBankHeading,
         ), fonts => {
           if (!('__bench' in window)) return
-          for (const { path } of fonts) tracePaperOpen('request', { url: path, after: [readyUrl] })
           const authDependencies = open?.usedBootResponse ? ['/api/auth/me'] : []
           tracePaperOpen('ready-dependencies', { after: [...authDependencies, readyUrl, ...fonts.map(font => font.path)] })
+        }, ({ path }) => {
+          tracePaperOpen('request', { url: path, after: ['/api/auth/me', readyUrl], afterBootstrap: true })
         })
         if (signal.aborted) return
         setAsset(loadedAsset)

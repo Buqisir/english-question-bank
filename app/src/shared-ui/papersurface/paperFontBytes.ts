@@ -27,9 +27,10 @@ async function readVerifiedBytes(asset: PaperFontAsset, cache: RequestCache): Pr
   return digest === asset.sha256 ? bytes : null
 }
 
-export function fetchPaperFontBytes(asset: PaperFontAsset): Promise<ArrayBuffer> {
+export function fetchPaperFontBytes(asset: PaperFontAsset, onRequest?: () => void): Promise<ArrayBuffer> {
   const existing = requests.get(asset.sha256)
   if (existing) return existing
+  onRequest?.()
   const pending = (async () => {
     // A damaged immutable cache entry can be repaired once from the origin.
     const bytes = await readVerifiedBytes(asset, 'force-cache') ?? await readVerifiedBytes(asset, 'reload')

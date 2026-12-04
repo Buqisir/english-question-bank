@@ -763,6 +763,123 @@ try {
     }, entry)
   }
 
+  await scenario('BUB-356 detail existing member before its draft summary', () => {
+    const summaryStarted = deferred(), releaseSummary = deferred()
+    const reads = []
+    const candidate = { ...resultCards[1], currentDraftPaperId: draftId,
+      draftPaperButtonState: 'in_current_draft', canAddToDraftPaper: false }
+    const detail = { ...currentGroup, source: 'Fixture', sourceType: 'real_exam', questionCount: 3,
+      paperSurfaceHref: '?view=paper-intelligence&paperId=' + paperId + '&groupId=' + groupId,
+      canEdit: false, questions: [], passage: { title: 'Fixture passage', wordCount: 0, materialText: '' },
+      sourceDetail: { fileRef: '' } }
+    return { summaryStarted, releaseSummary, reads, auth: approveAuth(owner),
+      async handle(route, url) {
+        if (url.pathname === '/api/question-groups/' + groupId) {
+          await route.fulfill({ json: { questionGroup: detail } })
+        } else if (url.pathname === '/api/question-groups') {
+          reads.push('corpus')
+          await route.fulfill({ json: { questionGroups: [] } })
+        } else if (url.pathname === '/api/paper-canonical/consumption') {
+          await route.fulfill({ json: papers.get(paperId).consumption })
+        } else if (url.pathname === '/api/draft-papers/current' && url.searchParams.get('summary') === '1') {
+          reads.push('summary')
+          summaryStarted.resolve()
+          await releaseSummary.promise
+          await route.fulfill({ json: { draftSummary: { id: draftId, count: 1 } } }).catch(() => {})
+        } else if (url.pathname === '/api/similar-passages') {
+          reads.push('similar')
+          await route.fulfill({ json: { results: [similarResult(candidate.id, candidate.title)], groupCards: [candidate],
+            poolStats: { totalInPool: 1, returned: 1 } } })
+        } else return false
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    const toggle = page.getByRole('button', { name: '相似篇章', exact: true })
+    const card = page.locator('.similar-passages-panel .similar-rcard').filter({ hasText: 'Missing candidate' })
+    let offeredAdd = false
+    let corpusReads = 0
+    try {
+      await within(setup.summaryStarted.promise, 'draft summary first request')
+      await toggle.click()
+      await card.waitFor()
+      corpusReads = setup.reads.filter(item => item === 'corpus').length
+      offeredAdd = await card.getByRole('button', { name: '加入草稿卷', exact: true }).count() > 0
+      // Before the summary, the fallback must also avoid opening an unconfirmed draft.
+      assert.equal(await card.getByRole('link', { name: '已加入，打开草稿卷' }).count(), 0)
+    } finally { setup.releaseSummary.resolve() }
+    await page.getByRole('button', { name: '草稿卷（1 组）：打开草稿卷' }).waitFor()
+    assert.equal(offeredAdd, false, 'unconfirmed detail result offered to add an existing member')
+    await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
+    await page.getByRole('button', { name: '收起', exact: true }).click()
+    await toggle.click()
+    await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
+    assert.equal(setup.reads.filter(item => item === 'similar').length, 1)
+    assert.ok(corpusReads > 0)
+    assert.equal(setup.reads.filter(item => item === 'corpus').length, corpusReads)
+  }, '?view=detail&groupId=' + groupId)
+
+  await scenario('BUB-356 late open respects already confirmed empty draft', () => {
+    const writeStarted = deferred(), releaseWrite = deferred(), openStarted = deferred(), releaseOpen = deferred()
+    const reads = []
+    return { writeStarted, releaseWrite, openStarted, releaseOpen, reads, auth: approveAuth(owner),
+      open: async (route, attempt) => {
+        const data = { ...reviewOpen, draftSummary: null,
+          groupCards: attempt === 1 ? initialData.groupCards : [groupCard(otherGroup.groupId, otherPaperId, 'Late empty open')] }
+        if (attempt > 1) {
+          openStarted.resolve()
+          await releaseOpen.promise
+        }
+        return fixture(route, owner, 'Asset title', data)
+      },
+      async handle(route, url) {
+        if (url.pathname === '/api/draft-papers/current/items') {
+          writeStarted.resolve()
+          await releaseWrite.promise
+          await route.fulfill({ status: 404, json: { code: 'group_unavailable' } })
+        } else if (url.pathname === '/api/draft-papers/current') {
+          if (url.searchParams.get('summary') === '1') {
+            reads.push('summary')
+            await route.fulfill({ json: { draftSummary: null } })
+          } else {
+            reads.push('current')
+            await route.fulfill({ status: 404, json: { code: 'draft_not_found' } })
+          }
+        } else if (url.pathname === '/api/question-groups') {
+          reads.push('unexpected corpus')
+          await route.fulfill({ json: { questionGroups: [] } })
+        } else return false
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    const dock = page.locator('.paper-browse-group-dock')
+    try {
+      await ready(page, 'Scoped paper title')
+      await dock.getByRole('button', { name: '加入草稿卷', exact: true }).click()
+      await within(setup.writeStarted.promise, 'first write about to fail')
+      await navigate(page, '?' + new URLSearchParams({ view: 'paper-browse', paperId: otherPaperId, version, focusGroupId: otherGroup.groupId }))
+      await within(setup.openStarted.promise, 'slow in-write open')
+      const summary = page.waitForResponse(response => {
+        const url = new URL(response.url())
+        return url.pathname === '/api/draft-papers/current' && url.searchParams.get('summary') === '1'
+      })
+      setup.releaseWrite.resolve()
+      assert.equal(await (await summary).finished(), null)
+      await tick(page)
+      assert.deepEqual(setup.reads, ['current', 'summary'])
+    } finally {
+      setup.releaseWrite.resolve()
+      setup.releaseOpen.resolve()
+    }
+    await ready(page, 'Late empty open', 7)
+    const add = dock.getByRole('button', { name: '加入草稿卷', exact: true })
+    await add.waitFor()
+    assert.equal(await add.isEnabled(), true)
+    assert.deepEqual(setup.reads, ['current', 'summary'])
+    assert.deepEqual(calls, { auth: 1, open: 2, agent: 0 })
+  }, { version, focusGroupId: groupId })
+
 } finally {
   await browser.close()
   await server.close()
