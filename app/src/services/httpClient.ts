@@ -83,7 +83,8 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit,
   if (observers && (response.status === 401 || response.status === 403)) {
     const origin = window.location.origin
     const path = response.url.startsWith(origin + '/') ? response.url.slice(origin.length) : ''
-    if (path.startsWith('/api/') && !/^\/api\/(?:auth\/|public\/|agent\/|import-agent-|health(?:\?|$))/.test(path)) {
+    if (path.startsWith('/paper-assets/')
+      || (path.startsWith('/api/') && !/^\/api\/(?:auth\/|public\/|agent\/|import-agent-|health(?:\?|$))/.test(path))) {
       for (const observer of observers) observer()
     }
   }

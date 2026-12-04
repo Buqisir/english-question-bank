@@ -709,6 +709,49 @@ try {
     assert.deepEqual(await page.evaluate(() => window.__eqbAstraPrivatePaint), [])
   }, '?view=browse')
 
+  await scenario('BUB-356 Astra Phase 4 static asset denial retires a ready open', () => ({
+    auth: approveAuth(owner),
+    async open(route, attempt) {
+      if (attempt > 1) return route.fulfill({ status: 401, json: { error: 'not_authenticated' } })
+      return fixture(route, owner, 'Prefetched static-asset body', {
+        ...initialData, ...reviewOpen,
+        groupCards: [{ ...initialData.groupCards[0], paperName: 'Prefetched static-asset title' }],
+      })
+    },
+    handle: handleList,
+  }), async (page, calls) => {
+    const assetPath = `/paper-assets/${paperId}/latest/paper-asset.json`
+    await page.route(new URL(assetPath, origin).href, route => route.fulfill({ status: 401, json: { error: 'not_authenticated' } }))
+    const button = page.locator(listPaper)
+    const completed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/paper-browse/open')
+    await button.hover()
+    assert.equal(await (await completed).finished(), null)
+    const prefetchAt = await page.evaluate(() => performance.now())
+    await page.waitForTimeout(150)
+    assert.equal(calls.open, 1)
+    const status = await page.evaluate(async url => {
+      const { apiFetchKeepingNetworkErrors } = await import('/src/services/httpClient.ts')
+      return (await apiFetchKeepingNetworkErrors(url)).status
+    }, assetPath)
+    assert.equal(status, 401)
+    await page.evaluate(() => {
+      const observed = []
+      new MutationObserver(() => {
+        if (document.querySelector('.paper-browse-content')) observed.push('paper body')
+        if (document.querySelector('.topbar-page-title')?.textContent?.includes('Prefetched static-asset title')) {
+          observed.push('private title')
+        }
+      }).observe(document.body, { subtree: true, childList: true, characterData: true })
+      window.__eqbAstraAssetPaint = observed
+    })
+    assert.ok(await page.evaluate(start => performance.now() - start, prefetchAt) < 2000)
+    await button.evaluate(element => element.click())
+    await page.waitForFunction(() => document.querySelector('.paper-browse-content')
+      || document.body.textContent.includes('登录后再试'))
+    assert.equal(calls.open, 2, 'click after the protected asset 401 should send a fresh open')
+    assert.deepEqual(await page.evaluate(() => window.__eqbAstraAssetPaint), [])
+  }, '?view=browse')
+
   await scenario('BUB-356 Astra Phase 4 edit broadcasts the original paper binding', async page => {
     const editor = await page.context().newPage()
     let paperName = 'Scoped paper title'

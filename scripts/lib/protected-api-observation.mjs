@@ -19,10 +19,6 @@ const allowed = new Map([
   ['app/src/features/vocabulary-listen/vocabularyAudioVariants.ts', new Map([
     ['`${BRITISH_AUDIO_ROOT}/ready.json`', 'static audio readiness manifest'],
   ])],
-  ['app/src/features/vocabulary-notebook/VocabularyNotebookPage.tsx', new Map([
-    ['`/paper-assets/${encodeURIComponent(paperId)}/latest/paper-asset.json`', 'archived static paper asset, outside the API'],
-    ['`/paper-assets/${encodeURIComponent(paperId)}/paper-asset.json`', 'archived static fallback, outside the API'],
-  ])],
   ['app/src/shared-ui/papersurface/paperFontBytes.ts', new Map([
     ['asset.path', 'font manifest asset with its own byte integrity check'],
   ])],

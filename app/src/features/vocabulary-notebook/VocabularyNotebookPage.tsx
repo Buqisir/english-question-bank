@@ -5,7 +5,7 @@ import { ChevronRight, Paper, Trash } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/focusAfterRemoval.ts'
-import { ApiError } from '../../services/httpClient.ts'
+import { ApiError, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { describeError } from '../shared/errorCopy.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -70,8 +70,8 @@ function MarkedTranslation({ text, ranges }: { text: string; ranges: NotebookCon
 }
 
 async function loadPaperTitles(paperId: string): Promise<PaperTitles | null> {
-  let response = await fetch(`/paper-assets/${encodeURIComponent(paperId)}/latest/paper-asset.json`)
-  if (!response.ok) response = await fetch(`/paper-assets/${encodeURIComponent(paperId)}/paper-asset.json`)
+  let response = await apiFetchKeepingNetworkErrors(`/paper-assets/${encodeURIComponent(paperId)}/latest/paper-asset.json`)
+  if (!response.ok) response = await apiFetchKeepingNetworkErrors(`/paper-assets/${encodeURIComponent(paperId)}/paper-asset.json`)
   if (!response.ok) return null
   const asset = await response.json()
   const groups: Record<string, string> = {}
