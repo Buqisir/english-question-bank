@@ -44,7 +44,7 @@ import { capturePaperBrowseDraftRead, createPaperBrowseDraftClock, discardPaperB
 import type { PaperBrowseOpenData } from './features/paper-browse/paperBrowseOpenClient.ts'
 import { PaperBrowsePrefetch } from './features/paper-browse/paperBrowsePrefetch.ts'
 import { notifyPaperPublicationChange, onPaperPublicationChange } from './features/paper-browse/paperPublicationNotice.ts'
-import { ApiError } from './services/httpClient.ts'
+import { ApiError, onProtectedAccessDenied } from './services/httpClient.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
 import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/errorCopy'
@@ -198,7 +198,12 @@ function App() {
   const listPaperIntent = useRef<string | null>(null)
   useLayoutEffect(() => {
     paperPrefetch.setLease(authLease)
-    return () => paperPrefetch.setLease(null)
+    const unsubscribe = authLease?.authMode === 'enforced' && authLease.user.accountKind !== 'import_agent'
+      ? onProtectedAccessDenied(() => paperPrefetch.invalidateAccess(authLease)) : undefined
+    return () => {
+      unsubscribe?.()
+      paperPrefetch.setLease(null)
+    }
   }, [authLease, paperPrefetch])
   useLayoutEffect(() => onPaperPublicationChange(paperPrefetch.invalidatePaper), [paperPrefetch])
   useLayoutEffect(() => discardPaperBrowseBootOutside(route.paperBrowseTarget), [route.paperBrowseTarget])
@@ -932,7 +937,9 @@ function App() {
   }
 
   async function handleEntrySaved(saved: QuestionGroupCard, context: { mode: 'create' | 'edit' }) {
-    if (context.mode === 'edit' && saved.canonicalPaperId) notifyPaperPublicationChange(saved.canonicalPaperId)
+    const paperId = context.mode === 'edit' && entryInitialDetail?.id === saved.id
+      ? entryInitialDetail.canonicalPaperId : null
+    if (paperId) notifyPaperPublicationChange(paperId)
     setQuestionGroups((groups) =>
       context.mode === 'edit'
         ? groups.map((group) => (group.id === saved.id ? saved : group))

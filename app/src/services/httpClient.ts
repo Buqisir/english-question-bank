@@ -61,12 +61,30 @@ export async function apiErrorFromResponse(response: Response): Promise<ApiError
   return new ApiError(response.status, error || message, null, options)
 }
 
+const protectedAccessObservers = new Set<() => void>()
+
+export function onProtectedAccessDenied(observer: () => void) {
+  protectedAccessObservers.add(observer)
+  return () => { protectedAccessObservers.delete(observer) }
+}
+
 // fetch 本身被拒（断网、代理断开）时换成 status 0 的 ApiError；主动中止（AbortError）照原样抛出。
 export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  // Observers are bound to the lease in effect when this request was sent.
+  const observers = protectedAccessObservers.size ? [...protectedAccessObservers] : null
+  let response: Response
   try {
-    return await fetch(input, init)
+    response = await fetch(input, init)
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') throw error
     throw new ApiError(0, '', NETWORK_ERROR_CODE, { retryable: true, cause: error })
   }
+  if (observers && (response.status === 401 || response.status === 403)) {
+    const origin = window.location.origin
+    const path = response.url.startsWith(origin + '/') ? response.url.slice(origin.length) : ''
+    if (path.startsWith('/api/') && !/^\/api\/(?:auth\/|public\/|agent\/|import-agent-|health(?:\?|$))/.test(path)) {
+      for (const observer of observers) observer()
+    }
+  }
+  return response
 }

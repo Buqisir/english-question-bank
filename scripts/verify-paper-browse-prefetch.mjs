@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createPaperBrowseDraftClock } from '../app/src/auth/paperBrowseBoot.ts'
 import { PaperBrowsePrefetch } from '../app/src/features/paper-browse/paperBrowsePrefetch.ts'
-import { ApiError } from '../app/src/services/httpClient.ts'
+import { ApiError, apiFetch, onProtectedAccessDenied } from '../app/src/services/httpClient.ts'
 
 const MiB = 1024 * 1024
 const target = (paperId, version = null, reviewRevision = null) => ({ paperId, version, reviewRevision })
@@ -178,4 +178,46 @@ test('an old draft revision is never retained, and pending writes suppress inten
   assert.equal(requests.length, 2)
   pool.invalidateDraft()
   assert.equal(requests[1].signal.aborted, true)
+})
+
+test('access denial uses the lease when the HTTP request began', async t => {
+  const { pool, lease, prefetch } = arrange(t)
+  const origin = 'https://app.example'
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: { origin } } })
+  t.after(() => {
+    if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow)
+    else delete globalThis.window
+  })
+  const approvals = []
+  t.mock.method(globalThis, 'fetch', () => new Promise(resolve => approvals.push(resolve)))
+  function deny(status, url) {
+    const response = new Response(null, { status })
+    Object.defineProperty(response, 'url', { value: url })
+    approvals.shift()(response)
+  }
+
+  const stopOld = onProtectedAccessDenied(() => pool.invalidateAccess(lease))
+  const older = apiFetch('/api/similar-passages')
+  stopOld()
+  const member = human(new AbortController(), 'member', 'human', 2)
+  pool.setLease(member)
+  t.after(onProtectedAccessDenied(() => pool.invalidateAccess(member)))
+  const fresh = prefetch(a)
+  deny(401, origin + '/api/similar-passages')
+  assert.equal((await older).status, 401)
+  assert.equal(fresh.signal.aborted, false, 'a rejected request from the previous lease cannot clear the fresh pool')
+
+  for (const url of [origin + '/api/public/listening-notebooks/fixture', origin + '/api/auth/me',
+    'https://elsewhere.example/api/question-groups']) {
+    const excluded = apiFetch(url)
+    deny(403, url)
+    assert.equal((await excluded).status, 403)
+    assert.equal(fresh.signal.aborted, false)
+  }
+
+  const rejected = apiFetch('/api/similar-passages')
+  deny(403, origin + '/api/similar-passages')
+  assert.equal((await rejected).status, 403)
+  assert.equal(fresh.signal.aborted, true)
 })

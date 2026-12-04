@@ -90,7 +90,8 @@ const reviewOnly = process.env.EQB_BUB356_REPRO
 async function scenario(name, arrange, verify, target = { version }) {
   if (reviewOnly && (!name.startsWith('BUB-356 ')
     || (reviewOnly !== '1' && !reviewOnly.split(',').some(filter => name.includes(filter))))) return
-  const page = await browser.newPage()
+  const context = await browser.newContext()
+  const page = await context.newPage()
   page.setDefaultTimeout(10000)
   const calls = { auth: 0, open: 0, agent: 0 }
   const errors = []
@@ -128,7 +129,7 @@ async function scenario(name, arrange, verify, target = { version }) {
     process.exitCode = 1
     console.error('FAIL', name, error)
   } finally {
-    await page.close()
+    await context.close()
   }
 }
 
@@ -663,6 +664,116 @@ try {
     await button.evaluate(element => element.click())
     await ready(page, 'Scoped paper title')
     assert.equal(calls.open, 2)
+  }, '?view=browse')
+
+  await scenario('BUB-356 Astra Phase 4 list denial retires a ready open', () => ({
+    auth: approveAuth(owner),
+    async open(route, attempt) {
+      if (attempt > 1) return route.fulfill({ status: 401, json: { error: 'not_authenticated' } })
+      return fixture(route, owner, 'Prefetched private asset', {
+        ...initialData, ...reviewOpen,
+        groupCards: [{ ...initialData.groupCards[0], paperName: 'Prefetched private title' }],
+      })
+    },
+    async handle(route, url) {
+      if (url.pathname !== '/api/similar-passages') return handleList(route, url)
+      await route.fulfill({ status: 401, json: { error: 'not_authenticated' } })
+      return true
+    },
+  }), async (page, calls) => {
+    const button = page.locator(listPaper)
+    const row = page.locator('.concierge-paper-row').filter({ has: button })
+    await row.locator('.concierge-paper-row-head .eqb-row-hit').click()
+    const completed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/paper-browse/open')
+    await button.hover()
+    assert.equal(await (await completed).finished(), null)
+    const prefetchAt = await page.evaluate(() => performance.now())
+    await page.waitForTimeout(150)
+    assert.equal(calls.open, 1)
+    await row.getByRole('button', { name: '更多操作' }).click()
+    await page.getByRole('menuitem', { name: '相似篇章', exact: true }).click()
+    await row.getByText(/相似篇章没加载出来/).waitFor()
+    await page.evaluate(() => {
+      const observed = []
+      new MutationObserver(() => {
+        if (document.querySelector('.paper-browse-content')) observed.push('paper body')
+        if (document.querySelector('.topbar-page-title')?.textContent?.includes('Prefetched private title')) observed.push('private title')
+      }).observe(document.body, { subtree: true, childList: true, characterData: true })
+      window.__eqbAstraPrivatePaint = observed
+    })
+    assert.ok(await page.evaluate(start => performance.now() - start, prefetchAt) < 2000)
+    await button.evaluate(element => element.click())
+    await page.waitForFunction(() => document.querySelector('.paper-browse-content')
+      || document.body.textContent.includes('登录后再试'))
+    assert.equal(calls.open, 2, 'click after the protected 401 should send a fresh open')
+    assert.deepEqual(await page.evaluate(() => window.__eqbAstraPrivatePaint), [])
+  }, '?view=browse')
+
+  await scenario('BUB-356 Astra Phase 4 edit broadcasts the original paper binding', async page => {
+    const editor = await page.context().newPage()
+    let paperName = 'Scoped paper title'
+    const newName = 'Renamed fixture paper'
+    const { canonicalPaperId, ...base } = initialData.groupCards[0]
+    const baseCard = () => ({ ...base, paperName, year: 2022, region: '全国', section: '阅读理解',
+      source: 'Fixture', sourceType: 'real_exam', questionCount: 1, difficulty: 'medium', defaultScore: 2, tags: [] })
+    const detail = () => ({ ...baseCard(), canonicalPaperId, canEdit: true, summary: 'Fixture summary', instruction: '',
+      passage: { title: 'Fixture passage', wordCount: 3, materialText: 'Fixture passage text', theme: '', discourseType: '' },
+      questions: [{ id: questionId, questionNo: '21', questionType: '阅读理解', stem: 'Fixture question?', options: [],
+        answer: 'A', explanation: '' }], sourceDetail: { fileRef: '' } })
+    const writes = []
+    await editor.route('**/api/**', async route => {
+      const url = new URL(route.request().url())
+      if (url.pathname === '/api/auth/me') return approveAuth(owner)(route)
+      if (url.pathname === '/api/question-groups/' + groupId) {
+        if (route.request().method() === 'PUT') {
+          paperName = route.request().postDataJSON().paperName
+          writes.push(paperName)
+          return route.fulfill({ json: { questionGroup: baseCard() } })
+        }
+        return route.fulfill({ json: { questionGroup: detail() } })
+      }
+      if (url.pathname === '/api/paper-canonical/consumption') {
+        return route.fulfill({ json: papers.get(paperId).consumption })
+      }
+      if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null } })
+      if (await handleList(route, url)) return
+      return route.fulfill({ status: 404, json: {} })
+    })
+    return {
+      editor, newName, writes, auth: approveAuth(owner), handle: handleList,
+      open: route => fixture(route, owner, 'Asset title', {
+        ...initialData, ...reviewOpen, groupCards: [{ ...baseCard(), canonicalPaperId }],
+      }),
+    }
+  }, async (page, calls, setup) => {
+    const { editor, newName, writes } = setup
+    try {
+      await editor.goto(origin + '?view=detail&groupId=' + groupId)
+      await editor.getByRole('button', { name: '更多操作' }).click()
+      await editor.getByRole('menuitem', { name: '编辑', exact: true }).click()
+      const dialog = editor.getByRole('dialog', { name: '编辑题组' })
+      await dialog.getByLabel('卷别/资料名').fill(newName)
+      const button = page.locator(listPaper)
+      const completed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/paper-browse/open')
+      await button.hover()
+      assert.equal(await (await completed).finished(), null)
+      const prefetchAt = await page.evaluate(() => performance.now())
+      await page.waitForTimeout(150)
+      const put = editor.waitForResponse(response => response.request().method() === 'PUT'
+        && new URL(response.url()).pathname === '/api/question-groups/' + groupId)
+      await dialog.getByRole('button', { name: '保存修改' }).click()
+      const reply = await put
+      assert.equal(reply.status(), 200)
+      assert.equal(Object.hasOwn((await reply.json()).questionGroup, 'canonicalPaperId'), false)
+      await dialog.waitFor({ state: 'hidden' })
+      assert.deepEqual(writes, [newName])
+      assert.equal(calls.open, 1)
+      assert.ok(await page.evaluate(start => performance.now() - start, prefetchAt) < 2000)
+      await button.evaluate(element => element.click())
+      await cards(page).first().waitFor()
+      assert.deepEqual({ opens: calls.open, title: await page.locator('.topbar-page-title').textContent() },
+        { opens: 2, title: newName })
+    } finally { await editor.close() }
   }, '?view=browse')
   const currentGroup = { ...groupCard(groupId, paperId, 'Scoped paper title'), currentDraftPaperId: draftId }
   const secondId = papers.get(otherPaperId).consumption.visibleStructure.filter(node => node.kind === 'group')[1].groupId

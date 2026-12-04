@@ -167,11 +167,19 @@ export class PaperBrowsePrefetch {
     for (const entry of this.claimed) if (entry.paperId === paperId) this.discard(null, entry)
   }
 
+  private matchesLease(lease: AuthLease) {
+    return !lease.generation.aborted && this.lease?.generation === lease.generation
+      && authLeaseScope(this.lease) === authLeaseScope(lease)
+  }
+
+  invalidateAccess(lease: AuthLease) {
+    if (this.matchesLease(lease)) this.clear()
+  }
+
   noteFailure(lease: AuthLease, paperId: string, error: unknown) {
-    if (!(error instanceof ApiError) || lease.generation.aborted || this.lease?.generation !== lease.generation
-      || authLeaseScope(this.lease) !== authLeaseScope(lease)) return
-    if (error.status === 401 || error.status === 403 || error.code === 'PAPER_BROWSE_SCOPE_MISMATCH') this.clear()
-    else if (error.status === 404) this.invalidatePaper(paperId)
+    if (!(error instanceof ApiError)) return
+    if (error.status === 401 || error.status === 403 || error.code === 'PAPER_BROWSE_SCOPE_MISMATCH') this.invalidateAccess(lease)
+    else if (error.status === 404 && this.matchesLease(lease)) this.invalidatePaper(paperId)
   }
 
   private discard(key: string | null, entry: Entry) {
