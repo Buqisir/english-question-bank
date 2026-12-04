@@ -2,6 +2,10 @@
 
 2026-11-16 · 主会话与 Astra 共同敲定 · 同日终审修订（改动和依据见第六节）· 基线 main 2e70fb0f4
 
+> 历史提案（2026-11-16）。现行交付、高风险审查和 code-only 审批以
+> [AGENTS.md](../../AGENTS.md) 和 [ADR-0027](../adr/0027-owner-local-website-deployment.md) 为准。
+> （Owner 2026-12-04 定。）
+
 **目标：** 推得快，修得快，长期不靠 Owner 盯着。
 **一句话：** 默认直接推 main，main 跑完整 CI，全绿后自动部署。线上（云端会话）和线下（Owner Mac 上的 Agent）用同一套规则。PR 只留给：改 CI 和部署工具链、自愿讨论，以及万一直推不动时的退路。
 

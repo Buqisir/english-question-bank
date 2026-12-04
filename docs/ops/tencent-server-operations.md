@@ -164,7 +164,7 @@ for task in response["InvocationTaskSet"]:
 ### GitHub Actions 主入口
 
 1. 核对远端当前 `main` 的完整 SHA、该 SHA 的自然 `Verify` 最新一次 attempt。八个 job 全部成功才可部署，包括 `verify`、`e2e` 和各自分片。查看现网 SHA、完整 `生产 SHA → 目标 SHA` 差异、部署暂停 issue 和 Owner 授权。可用下文 Mac `preflight` 读现网 SHA。公共 `https://eqbank.cc/api/health` 用于验证健康，运行版本以控制器证据为准。 [ADR-0026](../adr/0026-github-actions-ci-authority.md)
-2. 普通差异走 `Deploy` 的 `auto` 和 `production`。发现保护路径时，自动计划只登记需要判断的候选。检查完整差异后选 `code-only`（实际无需迁移、schema 或数据操作）或 `migration`（包含实际迁移，需明确授权），由 Owner 批准 `production-reviewed`。计划与批准绑定目标 SHA、生产基线和保护路径摘要。任一项变化就停止并重做计划，旧批准不得用于新目标。保护路径摘要仅绑定路径集合。 [Deploy workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/deploy.yml)
+2. 普通差异走 `Deploy` 的 `auto` 和 `production`。发现保护路径时，自动计划只登记需要判断的候选。按 [根规则](../../AGENTS.md#owner-mac-deployment)由 Agent 提供完整差异与判断理由，Owner 决定是否批准 `code-only` 或明确授权 `migration`，并批准 `production-reviewed`。计划与批准绑定目标 SHA、生产基线和保护路径摘要。任一项变化就停止并重做计划，旧批准不得用于新目标。保护路径摘要仅绑定路径集合。 [Deploy workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/deploy.yml)
 3. 跟到部署 job 和控制器回执读回。只有 `plan=success`、`deploy=skipped` 的 run 属于计划完成。核对目标 SHA、生产 SHA、`eqb` / `caddy` 状态和对外健康，再记录到对应 Linear。
 4. 需要且已授权紧邻上一版回退时，在 Actions 打开「回退到上一版」，输入 `ROLLBACK`。控制器依可信 activation 回执决定是否有可用 `previousSha`。迁移上线、历史不明或上一版 release/marker 缺失时该入口拒绝。成功默认开 `deploy-paused` issue，确认要恢复上线后关闭全部打开的暂停 issue，再手动跑 `auto` 或等下一次 main 全绿。关闭 issue 本身只解除 Actions 暂停。回退成功但暂停 issue 创建失败时，先补暂停 issue，保留原回执。 [回退 workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/rollback.yml)
 
@@ -188,7 +188,7 @@ scripts/local-deploy.sh preflight --owner-said-preflight
 ```sh
 # 普通网站部署
 scripts/local-deploy.sh deploy --owner-said-deploy-latest
-# 经过差异审查的纯代码部署
+# Owner 已按根规则批准的纯代码部署
 scripts/local-deploy.sh deploy --owner-said-deploy-latest --code-only
 # 已明确批准的迁移部署
 scripts/local-deploy.sh deploy --owner-said-deploy-latest --migration

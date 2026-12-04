@@ -116,8 +116,9 @@ TAT 免密终端与 VNC 不经过 sshd，作为带外恢复入口；需要回退
 等待批准期间任一变化均停止，重新 dispatch，不能把审批挪给新候选。
 
 普通差异走 `production`；保护路径非空则自动流程只开/更新「需要部署判断：
-<sha>」issue。Owner 查看完整差异后，在 Deploy → Run workflow 选择 `code-only`
-或 `migration`，并批准 `production-reviewed`。迁移仍需明确授权；摘要不代表审批。
+<sha>」issue。按 [根规则](../../AGENTS.md#owner-mac-deployment)，Agent 提供完整差异和判断理由，
+Owner 批准后在 Deploy → Run workflow 选择适用分类并批准 `production-reviewed`。
+迁移仍需明确授权。摘要绑定路径，审批由 Owner 提供。
 仓库管理员须事先设置 `production-reviewed` 的 required reviewer 为 Owner，
 限制两个 environment 的 deployment branch 为 main。`production` 不设人工审批。
 这是 workflow 审批边界，服务器仍不独立验证 CI 或审批，泄露钥匙的能力见上文。

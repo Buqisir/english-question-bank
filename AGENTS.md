@@ -3,6 +3,7 @@
 English Question Bank builds the workbench at `eqbank.cc`. Use the Owner's
 current request and accepted spec or [Linear ticket](docs/agents/issue-tracker.md).
 Keep adjacent work out of scope and record durable decisions in the spec, ticket or ADR.
+Follow the [Linear lifecycle](docs/agents/issue-tracker.md#工单生命周期) for status, updates and closure (Owner 2026-12-04 定).
 
 ## Start safely
 
@@ -12,14 +13,22 @@ Keep adjacent work out of scope and record durable decisions in the spec, ticket
   Parallel imports may share a worktree. Each Agent writes only its paper's
   directories under `scripts/import-pipeline/papers/` and `imports/ocr-proofread/`.
 - Use `origin`, pnpm in `app/`, npm in `server/`, and `bash scripts/setup-worktree.sh` for a fresh worktree.
+- For each new prohibition or restriction, record its reason, date and the incident that prompted it
+  (Owner 2026-12-04 定).
 
 ## Goal authorization
 
 - A bounded Owner goal authorizes in-scope work, diagnosis, health checks and agreed recovery.
   Ordinary code delivery has standing authority. Honor “先别推”, “先别上”, and “停自动部署”.
+- Use “部署” for code deployment and “发布” for paper publication. Only the Owner publishes papers
+  from [the review page](https://eqbank.cc/?view=ops-review) using its publication controls.
+  Agents never publish. An Owner authorization to submit a batch for review covers subsequent
+  revisions in that batch. (Owner 2026-12-04 定, [BUB-341](https://linear.app/bubububu/issue/BUB-341)
+  and [BUB-343](https://linear.app/bubububu/issue/BUB-343).)
 - Production actions require Owner authorization. Migration, schema, DB/R2 operations, paper
-  promotion and publication, and host changes each need separate explicit authorization.
-  Check [production records](docs/cuts/launch-deploy/go-live-record.md) before an authorized action.
+  publication, and host changes each need separate explicit authorization. Follow the
+  [current server runbook](docs/ops/tencent-server-operations.md) and check the
+  [production change record](docs/cuts/launch-deploy/go-live-record.md) before an authorized action.
   Never run `scripts/pull-run-push.mjs` against production without authorization for that operation.
 - Ask before expanding privileges, secret access, the target environment or irreversible scope.
   Keep secrets out of repositories, logs, prompts and reusable memory. Keep account data,
@@ -34,13 +43,32 @@ Keep adjacent work out of scope and record durable decisions in the spec, ticket
   exact-page interaction for visible UI changes and real Screen/Print/PDF output for shared
   renderer changes. Run `git diff --check`, reuse natural Actions Full/E2E, rerun only invalidated
   local checks and report skips as skips. See [testing cadence](docs/agents/testing-cadence.md).
-- Auth, server admission, persistence, question-to-answer mapping, import upload tooling,
-  the shared Paper contract and other high-risk changes require an independent Astra + Neon
-  review of the candidate before push. See [review levels](docs/agents/review-levels.md).
+- High-risk changes require independent Astra and Neon review of the exact candidate before push.
+  The author drafts the review scope, the Owner approves it for high-risk changes, and reviewers
+  stay within it. After the first review, allow at most two follow-up rounds or the ticket’s
+  stricter limit. Send unresolved items to the Owner in plain language when the limit is reached.
+  See [review levels](docs/agents/review-levels.md) and the
+  [review stop rule](docs/agents/issue-tracker.md#范围与审查停止线). (Owner 2026-12-04 定.)
+
+### High-risk changes
+
+The review rule covers authentication, authorization and answer isolation, server admission,
+persistence and schema, atomic publication and recovery, question-to-answer mapping,
+import upload tooling, shared contracts including Canonical Paper, shared rendering and
+pagination, CI and deployment tooling, dependencies and setup that affect those gates,
+production configuration and the protected deployment paths below. (Owner 2026-12-04 定.)
+
+Astra (Astra 6.2, high) reviews architecture, contracts and implementation risk. Neon
+(Gemini 4 Neon High) independently checks behavior, coverage and counterexamples.
+Medium is the implementation or revision model at medium effort, including lecture revisions.
+Use replacements only as specified by the Owner’s personal instructions. If a required
+reviewer and its authorized replacement are unavailable, report the blocker to the Owner.
+(Owner 2026-12-04 定.)
 
 ## Ship to main
 
-- Default to a task branch from current `origin/main`. Check main CI at startup and before
+- Use trunk-based delivery. Default to a task branch from current `origin/main` and deliver
+  directly to main outside the PR exceptions below (Owner 2026-12-04 定). Check main CI at startup and before
   pushing. Synchronize and review the clean committed candidate before
   `git push origin HEAD:refs/heads/main`. While main is red, push only a fix or revert.
   Never force-push or bypass protection.
@@ -65,16 +93,36 @@ attempt succeed. See [ADR-0026](docs/adr/0026-github-actions-ci-authority.md).
 
 - Use the persistent `eqb-prod` TCCLI profile and [server operations runbook](docs/ops/tencent-server-operations.md).
   Record verified procedures there. Keep credentials out of documentation and reuse the login for routine operations.
-- Actions `Deploy` is primary after latest main is green. Honor pauses and use `production-reviewed`
-  with Owner approval for protected persistence-path changes. See [ADR-0027](docs/adr/0027-owner-local-website-deployment.md).
-- Owner Mac backup procedure is in ADR-0027 and the runbook above. Use `--code-only` only after
-  confirming the complete production-to-target diff requires no migration, schema or data operation.
+- GitHub Actions `Deploy` is primary. After the latest main Verify attempt passes all eight jobs,
+  eligible changes deploy automatically. Honor pauses. For protected persistence-path changes
+  or migrations, get Owner approval and run Deploy manually with `production-reviewed`.
+  Host configuration and stable launcher changes follow their separately authorized maintenance
+  procedures. See [ADR-0027](docs/adr/0027-owner-local-website-deployment.md). (Owner 2026-12-04 定.)
+- For Actions `code-only` and the Mac fallback `--code-only`, the Agent presents the complete
+  production-to-target diff and explains why it needs no migration, schema or data operation.
+  The Owner decides and explicitly approves before either route uses code-only.
+  (Owner 2026-12-04 定.)
+
+### Protected deployment paths
+
+The union below preserves each path's existing gate. (Owner 2026-12-04 定.)
+
+- Persistence: `data/sql`, `server/api.mjs`, `server/auth/auth.mjs`,
+  `server/draft-paper/draftPaperStore.mjs`, `server/import-review/importReviewStore.mjs`,
+  `server/my-space/mySpace.mjs`, `server/paper-import/publisher.mjs`,
+  `server/paper-import/storage.mjs`, `server/source-intake/sourceIntakeStore.mjs`,
+  `server/user-data`, `server/vocabulary/vocabularyStore.mjs`.
+- Host configuration: `deploy/Caddyfile.release`, `deploy/eqb-release.service`,
+  `deploy/eqb-deploy-controller.mjs`.
+- Stable launchers: `deploy/eqb-deploy-transport`, `deploy/eqb-deploy-controller`.
 
 ## Owner QA
 
 For visible changes, prepare and smoke-check the exact service, data/login, URL and initial
 state after deployment. On `eqbank.cc` use `agent-local` on Mac and `agent-cloud` in cloud
-sessions. Agents never approve, publish or delete others' data. See the [QA template](docs/agents/owner-qa-handoff-template.md).
+sessions. Owner intentionally assigned `agent-cloud` the owner role. The import accounts
+`droid-import` and `agent-cloud-import` use the `import_agent` capability. Agents never
+approve, publish or delete others' data. (Owner 2026-12-04 定.) See the [QA template](docs/agents/owner-qa-handoff-template.md).
 
 ## Product and import boundaries
 
@@ -85,10 +133,24 @@ sessions. Agents never approve, publish or delete others' data. See the [QA temp
   references. Preserve historical bindings. Three question PDFs omit answers. `answerOnly` uses
   source-backed answers and references. See the [format standards](docs/product/exam-paper-format-standards.md)
   and [PDF product contract](docs/product/paper-pdf-products-v1.md).
-- The backend pipeline produces Canonical Paper. The website consumes it and has no import UI.
+- The backend pipeline produces Canonical Paper. The website consumes it and provides
+  administration and review/publication pages. The backend pipeline handles import.
   Start with the [import contract](docs/import/agent-contract.md) and [NCK1 standard](docs/product/nck1-paper-standard.md).
 - Hard gates cover question text, numbering, options, official answers and their question mapping,
   audio and images. Record missing soft items such as scoring tables, model-answer illustrations,
   listening segment markers, metadata and analysis details without blocking review.
 - Resolve recognition gaps against source pages with existing declarations. Change code for
   incorrect visible output. Keep submitted versions out of routine revalidation.
+- During import, the Agent may directly fix evident spelling and grammar mistakes in question
+  stems and options and list each change in the report. (Owner 2026-12-04 定,
+  [BUB-341](https://linear.app/bubububu/issue/BUB-341).)
+- If the Agent believes an effective answer is wrong, it must ask the Owner and obtain explicit
+  approval before changing it. (Owner 2026-12-04 定,
+  [BUB-343](https://linear.app/bubububu/issue/BUB-343).)
+
+## AI in production
+
+Keep AI features out of production for now. Sentence analysis is to be turned off under
+[BUB-340](https://linear.app/bubububu/issue/BUB-340). Question search follows
+[BUB-324](https://linear.app/bubububu/issue/BUB-324). Agents author explanations and code
+outside the production service. (Owner 2026-12-04 定.)

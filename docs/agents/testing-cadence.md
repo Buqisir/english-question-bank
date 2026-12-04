@@ -11,7 +11,7 @@
 - 跑 `git diff --check origin/main...HEAD`，实际操作受影响行为。检查改动和直接调用方，改共享 token 时按实际使用页面选检查。
 - 可见改动在目标页面和准确状态实点，部署后交 Owner QA。句子解析、讲评交互的 CSS 或颜色变量可用 `node scripts/verify-sentence-analysis-browser.mjs`。
 - 已知形态加卷沿用现有适配器、schema、发布和渲染路径。严格校验输入、不可变来源和 Candidate 身份、同 Candidate 的 Teacher Confirmation、确定性数据、原子发布和重载，并做轻量 canary。单纯加卷无需叠加独立代码审查、Full、提权或逐卷深查三面产物，新增题型或改共享行为时重新评估。
-- 共享契约、权限隔离、持久化、原子发布、生产配置等高风险改动检查受影响的公共接缝，按根规则审查。共享 renderer 要打开真实 Screen、Print HTML 和 PDF 检验输出。
+- [高风险改动](../../AGENTS.md#high-risk-changes)检查受影响的公共接缝，按根规则审查。共享 renderer 要打开真实 Screen、Print HTML 和 PDF 检验输出。
 - 记录实际命令、结果、耗时与跳过项。修复、变基或基线前移后只重跑失效的本地检查。有范围不明的影响时说明为什么扩大检查。产物证据绑定到准确 revision。
 
 ## 试行验证地图

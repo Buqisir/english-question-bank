@@ -12,7 +12,10 @@ An explicit Owner Goal covers the complete stated transaction under
 `AGENTS.md`'s Goal authorization: diagnose, reconcile the same operation,
 implement, review, verify and deliver without mechanical reapproval between
 steps. Included entry maintenance, deployment, health and agreed recovery share
-that authorization; a code/merge-only Goal does not include deployment. Ask
+that authorization. Eligible changes pushed to main deploy automatically after the full
+natural Verify succeeds. Changes involving protected paths or migrations need Owner approval
+and manual deployment under the [root deployment rule](../../AGENTS.md#owner-mac-deployment)
+(Owner 2026-12-04 定). Ask
 only at the documented privilege, Secrets, target, uncovered destructive-data
 or new irreversible-risk boundaries. UNKNOWN requires reconciliation, not replay.
 
@@ -35,8 +38,8 @@ recover, or synchronize the map.
 - Local reversible work gets affected checks.
 - A known-shape data addition and a UI micro-change use their light lanes in
   `AGENTS.md` and `docs/agents/testing-cadence.md`.
-- Actual high-risk shared behavior gets affected public-seam tests, one final
-  full suite, and independent Standards/Spec review.
+- Changes to [high-risk shared behavior](../../AGENTS.md#high-risk-changes) get affected
+  public-seam tests and one final full suite. Follow the [root review rule](../../AGENTS.md#verify-the-changed-risk).
 - Visible behavior gets exact-page real-click verification and Owner QA.
 - Production actions must be within the explicit Goal; neither a green gate nor
   an implementation approval expands it.

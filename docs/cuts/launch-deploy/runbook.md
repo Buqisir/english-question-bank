@@ -1,22 +1,9 @@
 # launch-deploy — first-provision runbook
 
-> **历史，不再执行。** 本文的首次开通、旧重部署、bootstrap、
-> `reviewed-persistence`、`update-host-config`、TAT/barrier 流程仅留作历史证据。
-> 日常部署只看 [AGENTS.md 的部署章节](../../../AGENTS.md#owner-mac-deployment)
-> 和 `scripts/local-deploy.sh`：`scripts/local-deploy.sh deploy --owner-said-deploy-latest`。
-> 保护路径有变化时，先判断是否含迁移，再加 `--code-only` 或 `--migration`；
-> 入口只自动计算摘要，不判断类别。未声明类别会列出变化路径并拒绝部署。
-
-> Current deployment control plane: follow
-> [controlled SSH maintenance](../controlled-ssh-maintenance/plan.md).
-> The first-provision/TAT/bootstrap/barrier procedures below are historical,
-> not permission to execute them. Ordinary website deployment follows
-> [AGENTS.md — Owner Mac deployment](../../../AGENTS.md#owner-mac-deployment)
-> and [ADR-0027](../../adr/0027-owner-local-website-deployment.md).
-> Follow `AGENTS.md`'s Goal authorization: included reviewed maintenance, deploy,
-> reconciliation, health and agreed recovery share one authorization. Historical
-> per-step approvals below are not current rules. A code-only Goal excludes
-> entry/DB/R2 changes; never use the legacy in-place redeploy.
+> **历史，不再执行。** 本文保留首次开通和退役操作证据。现行部署入口见
+> [根规则](../../../AGENTS.md#owner-mac-deployment) 和 [服务器运维手册](../../ops/tencent-server-operations.md)。
+> 生产变更实况见 [上线记录](go-live-record.md)。旧的目录、命令和授权流程仅供回查。
+> （Owner 2026-12-04 定。）
 
 <details>
 <summary>历史首次开通与退役部署流程（不再执行）</summary>
