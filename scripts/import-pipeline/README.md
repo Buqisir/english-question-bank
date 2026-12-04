@@ -108,8 +108,10 @@ Owner 在工作会话查看校正说明与最终 Screen／四 PDF。现行导题
 私有 journal 位于 `.scratch/source-intake-dispatch`，禁止输出、复制或删除以重试。
 本地代码停用不等于远端 webhook 已注销；须独立核实 live handler 与生产通知配置。
 
-新 raw-source 初始化会明确写入 `public-paper-v1`。材料化与源审查完成后不派发九份教学
-分析，而是运行：
+新 raw-source 初始化会明确写入 `public-paper-v1`。材料化与源审查完成后，
+按本机流程生成并校验摘要和检索元数据。新导真题还需按
+[导题合同的讲评规则](../../docs/import/agent-contract.md#当前公共卷增量与消费者)完成讲评与双审。
+摘要和检索元数据的命令如下：
 
 ```bash
 node scripts/import-pipeline/review.mjs prepare-summaries <paperId> --output /abs/summary-request.json
@@ -121,12 +123,12 @@ node scripts/import-pipeline/review.mjs verify-search-metadata <paperId>
 
 prepare 命令不依赖尚不存在的 summary sidecar，也不递归调用完整 Review projection；请求
 包含精确 IDs/digests、schema、prompt、每个目标的完整 group/source-answer context。
-需要模型时只把此请求交给内置 `low`（`features: []`），不自动调用、不生成教学 prose。
-摘要输出保存为 paper 根目录 `paragraph-summaries-v1.json` 后验证。metadata prepare 同样可在
-sidecar 不存在时运行；只把该显式请求交给内置 `low`（`features: []`），再由 finalize
-确定性补全/写入 `public-search-metadata-v1.json`，最后 verify。`verify-analyses` 对该 profile
-显式失败并指向 `verify-summaries`。历史 absent-profile、listening supplement hydration 与
-external analyzed_package 原合同不变，不得为恢复方便改 profile 或 approval identity。
+本机 Agent 按摘要请求生成 `paragraph-summaries-v1.json` 并在 paper 根目录保存后验证。
+metadata prepare 同样可在 sidecar 不存在时运行。本机 Agent 按 metadata 请求交稿，由
+finalize 确定性补全 `public-search-metadata-v1.json` 后验证。内置 Low 与 `features: []`
+是历史 Amp 台账流程的执行条件。仅有摘要的存量 public profile 仍按原流程验证摘要；
+新导真题的讲评校验见下例。历史 absent-profile、listening supplement hydration 与
+external analyzed_package 按原合同恢复，保留 profile 和 approval identity。
 
 `claim` 写入 mode 0600 的 gitignored lease receipt；`download` 再核对响应 digest、
 字节长度、snapshot SHA-256 及 manifest/snapshot 完整文件集合。长任务用
@@ -150,7 +152,7 @@ external analyzed_package 原合同不变，不得为恢复方便改 profile 或
 node scripts/import-pipeline/universal-nck1.mjs preflight
 node scripts/import-pipeline/universal-nck1.mjs init <paperId> \
   --paper-name '<题卷正式题头>' --provenance '<源出处>' \
-  --year <Owner给定年份> --month <Owner给定月份> \
+  --year <从源提取的年份> --month <从源提取的月份> \
   --source question_source=/abs/questions.pdf \
   --source official_answers=/abs/answers.docx
 node scripts/import-pipeline/universal-nck1.mjs materialize <paperId>
@@ -158,6 +160,14 @@ node scripts/import-pipeline/universal-nck1.mjs verify <paperId>
 node scripts/import-pipeline/universal-nck1.mjs build <paperId>
 node scripts/import-pipeline/review.mjs verify-summaries <paperId>
 node scripts/import-pipeline/review.mjs verify-search-metadata <paperId>
+```
+
+每套新导真题先按[导题合同的讲评规则](../../docs/import/agent-contract.md#当前公共卷增量与消费者)
+完成讲评和双审处置。完整 NCK1 真题运行以下讲评校验，通过后在批次授权内送审。
+已送审的无讲评历史 revision 保持原绑定。（Owner 2026-12-04 定。）
+
+```bash
+node scripts/import-pipeline/review.mjs verify-analyses <paperId> --with-teaching-analyses
 QUESTION_BANK_IMPORT_OPS_ORIGIN=https://eqbank.cc \
 QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN='<secret>' \
   node scripts/import-pipeline/review.mjs push <paperId>
@@ -175,7 +185,7 @@ QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN='<secret>' \
 
 按[四产品合同](../../docs/product/paper-pdf-products-v1.md)准备
 `largeComplete`／`largeNoListening`／`economy8`／`answerOnly`，不再选择学生／教师版。
-源名与Owner年月分别封存；不从学年、导入日期或文件名猜月份，不虚构具体日。
+源名与考试年月分别封存。从源文件夹名或首页提取明确的考试年月，不以学年或导入日期替代，不虚构具体日。缺失或冲突才问 Owner。（Owner 2026-12-04 定。）
 新音频用 `stage-listening-audio <paperId> --audio <original.mp3>`，默认只准备完整播放音频与信号候选；
 `--signal-only`仍兼容，旧180秒检查须显式`--opening-check`。信号分段保留
 `contentValidation: not_performed`，不能按候选数量猜题组映射或冒称内容通过。

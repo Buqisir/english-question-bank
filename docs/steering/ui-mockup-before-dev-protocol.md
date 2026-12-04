@@ -67,9 +67,9 @@ For layout work, prefer a small set like:
 3. expanded / active interaction state
 4. aggressive option, anti-pattern, or before-vs-after comparison
 
-For responsive work, first settle the desktop main state. Generate
-breakpoint mockups only if the desktop direction is approved or if the
-breakpoint itself is the decision.
+For responsive work, the Agent may present desktop and breakpoint samples
+together or in sequence. Keep the Owner selection and two-round stop rule above.
+Verify the real page at the relevant breakpoints after implementation.
 
 ## 5. Mockup rules
 

@@ -5,7 +5,7 @@ Owner 登录网站，打开「管理 → 数据维护 → Agent 口令」，填�
 
 每次请求携带 `Authorization: Bearer <口令>`。当前权限包括 `read`（GET 查阅）、
 `report:append`（GET、POST 报告）和 `drafts:write`（GET、PUT 草稿）。
-口令须含对应权限。报告走 `/api/agent/v1/reports`，草稿走
+口令须含对应权限。`GET /api/agent/v1/meta` 自查只需有效口令，无需 `read` 权限。报告走 `/api/agent/v1/reports`，草稿走
 `/api/agent/v1/drafts/:paperId/:questionId`。下文列出 `read` 的卷和题组端点，可读取已发布卷与每套卷最新
 `awaiting_review` Candidate revision 及来源答案。
 同一 `paperId` 已发布时优先返回已发布卷，不重复；`changes_requested`、OCR 等其他状态不出现。

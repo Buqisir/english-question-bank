@@ -460,6 +460,14 @@ node scripts/import-pipeline/review.mjs prepare-search-metadata <paperId> --outp
 # 本机 Agent 只读取 metadata request（Owner 2026-12-04 定）
 node scripts/import-pipeline/review.mjs finalize-search-metadata <paperId> --input /abs/authored-metadata.json
 node scripts/import-pipeline/review.mjs verify-search-metadata <paperId>
+```
+
+每套新导真题按[本节讲评规则](#当前公共卷增量与消费者)完成讲评和双审处置。
+完整 NCK1 真题运行以下讲评校验，通过后在批次授权内送审。已送审的无讲评历史
+revision 保持原绑定。（Owner 2026-12-04 定。）
+
+```bash
+node scripts/import-pipeline/review.mjs verify-analyses <paperId> --with-teaching-analyses
 node scripts/import-pipeline/review.mjs push <paperId>
 ```
 
@@ -547,7 +555,7 @@ source-only暂存后停；不得Materialize、上传Review、AI解题或发布�
 node scripts/import-pipeline/universal-nck1.mjs preflight
 node scripts/import-pipeline/universal-nck1.mjs init <paperId> \
   --paper-name '<卷名>' --provenance '<出处>' \
-  --year <Owner给定年份> --month <Owner给定月份> \
+  --year <从源提取的年份> --month <从源提取的月份> \
   --source question_source=/abs/questions.docx \
   --source official_answers=/abs/answers.pdf
 ```
@@ -797,7 +805,7 @@ Worker 完成或失败都主动回报文件路径、字节数、SHA256、正式�
 | --- | --- | --- |
 | 进入 `materializing` | `config.json` | 已开局 |
 | 公共卷逐段摘要中 | `paragraph-summaries-v1.json` | `public-paper-v1` 的 `review.mjs push` 硬前置；须逐正文段落完整覆盖并绑定 source/candidate digest |
-| 讲评处理中 | 4× `analysis-reading-{a,b,c,d}.json` + `analysis-seven.json` + `analysis-cloze.json` + `analysis-grammar.json` + `analysis-application.json` + `analysis-continuation.json` | 历史 absent-profile / external `analyzed_package` 必需；完整 NCK1 public 卷可选；一旦带则九份齐全，原始 bytes 进入不可变 revision |
+| 讲评处理中 | 4× `analysis-reading-{a,b,c,d}.json` + `analysis-seven.json` + `analysis-cloze.json` + `analysis-grammar.json` + `analysis-application.json` + `analysis-continuation.json` | 历史 absent-profile / external `analyzed_package` 按原合同交讲评。新导真题必交讲评并过双审（Owner 2026-12-04 定）。有讲评时九份齐全，原始 bytes 进入不可变 revision；已送审的无讲评历史 revision 保持兼容 |
 | 答案复核过 | `signals/ai-answer-check.json` | AI Answer Transcription Check 已过 |
 | 卡死 | `signals/blocked.json` | 硬停；见原因码 |
 | 要人裁决（非例行 QA） | `signals/help-needed.json` | 例如非记叙型续写、格式不在白名单 |
@@ -954,9 +962,9 @@ node scripts/import-pipeline/review.mjs preflight <paperId>
 
 以下旧格式编号步骤（包括分析、发布 dry-run 与 QA 门禁）仅供已经登记的存量入口继续复现；`public-paper-v1` 新卷不执行这些步骤：
 
-1. 切卷：格式① `node scripts/import-pipeline/01-split.mjs papers/<id>/config.json`；格式② `node scripts/import-pipeline/pdf-extract.mjs <paperId>`（先按 runbook 填 `CONTENT`）；格式③ `node scripts/import-pipeline/03-split-docx-pair.mjs papers/<id>/config.json`（试题 DOCX + 答案解析 DOCX，从解析抄 `answerKey`）。
+1. 切卷：格式① `node scripts/import-pipeline/01-split.mjs papers/<id>/config.json`；格式② `node scripts/import-pipeline/pdf-extract.mjs <paperId>`（仅恢复既有 `CONTENT` 登记）；格式③ `node scripts/import-pipeline/03-split-docx-pair.mjs papers/<id>/config.json`（试题 DOCX + 答案解析 DOCX，从解析抄 `answerKey`）。
 2. 7× `node scripts/import-pipeline/validate-one.mjs papers/<id>/config.json <key>`，key 同上。无子代理时**同一会话串行**写 7 组。禁止把别的 `paperId` 的分析 remap 当本卷交付。
-3. **AI Answer Transcription Check**（必跑，替代人对答案）：对照源标记抄写，并与解析正确项一致。禁止 AI 解题当答案（标准 §3）。通过后写 `signals/ai-answer-check.json`。
+3. **AI Answer Transcription Check**（必跑，替代人对答案）：以源答案为基准，核对题号与解析正确项，不自行补造答案。怀疑生效答案有误时，按[根规则](../../AGENTS.md#product-and-import-boundaries)取得 Owner 同意后更正（Owner 2026-12-04 定）。通过后写 `signals/ai-answer-check.json`。
 4. 写作分析（新卷必交，见下节）。格式③缺这两份稿不得 `--publish`。
    `--publish` 成功后必须把它们写入 `latest/analyses/writing-analysis-v1.json`,
    不得只留在 `papers/` 或下一卷再丢。应用文卷面 chrome(注意块 + 框内给定

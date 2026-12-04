@@ -10,7 +10,7 @@
 `QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED=off` 并重启，其他配置原字节保留。
 TAT `inv-nc0f1cgnu4` / `invt-nc0f1cgnu5` 为 SUCCESS、exit 0、Dropped 0，
 健康检查 200。agent-local 在实际整卷 `paper-gaokao-2020-i` 选完整句并点击分析，
-页面显示「句子分析暂不可用」，可见 busy 为 0，AI 额度 used 12 → 12、keyAvailable 仍为 true。
+页面显示「句子分析暂不可用」，可见 busy 为 0，AI 额度 used 12 → 12、`serverKeyAvailable` 仍为 true。
 
 恢复由 Owner 另行决定。经授权后在同一配置入口调整句子分析开关，按同一生产锁和
 重启流程操作，并复核健康、真实整卷交互和额度。本轮按关闭状态交付。

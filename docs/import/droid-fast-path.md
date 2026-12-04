@@ -160,7 +160,8 @@ Screen 的官方范文来自 `groups[*].writingTask.officialModelAnswer`。改�
 faster-whisper 词级时间和 ffmpeg 能量包络；两引擎分歧时词以原文为准、时间以能量为准；
 末词被切就延长尾点，讲评句级时标跟着重对齐，不为保住时标或打包门禁退回切词的旧切点。
 两引擎分歧、窗口漂移、讲评时标对不上都不算判不了。只有录音本身无静音可切（语音重叠、
-音乐压词）时，才出听核包，并写明 Agent 为什么判不了：
+音乐压词）时才出听核包，由 Agent 用它复切、核验并记录依据。物理上仍无法判断的
+切点写明原因及缺口。（Owner 2026-12-04 定。）
 
 ```sh
 node scripts/import-pipeline/listening-owner-review-pack.mjs <id> [另一个id] \
@@ -170,11 +171,11 @@ node scripts/import-pipeline/listening-owner-review-pack.mjs <id> [另一个id] 
 默认选最新已完成规则判定 attempt 的不确定段；`--select <id>:listening-text-3:1`
 可重复指定段/遍，`all` 指该段全部遍，`--attempt <id=/absolute/attempt>` 固定已有证据。
 每遍按词边界各加 0.8 秒且不跨相邻停顿中点，另附精切前后各 3 秒上下文，原速。
-交付整个 `index.html + clips/ + manifest.json`，Owner 按「卷名、段、遍、首尾/正文情况、
-整录音时间」回复。包只读，不装结论、不改 producer；`ownerReviewed=false`。
-如何保留答复及通过正式听力审查装入，见
-[出听核包](listening-review.md#出听核包)。有播放音频且审查记录的 segmentId、题号与原文匹配时，
-非 usable 组保持原结论并标记待 Owner 听核，照常送审；缺音频或归属不匹配仍阻塞。
+保留整个 `index.html + clips/ + manifest.json`。Agent 按卷、段、遍记录
+首尾、正文和整录音时间，报告证据与未解决的缺口。包只读，不装结论、不改 producer，
+保留 `ownerReviewed=false`。有播放音频且审查记录的 segmentId、题号与原文匹配时，
+非 usable 组保留实际状态并在报告注明技术核验结果，可按现有门禁送审。缺音频或归属不匹配仍阻塞。
+（Owner 2026-12-04 定。）
 
 ### 显式创建下一代 OCR（源文件字节不变）
 

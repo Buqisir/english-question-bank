@@ -111,9 +111,9 @@ Transport remains best-effort across process loss; it is not a durable CI queue.
 
 ### Agent selects within the trusted Full boundaries
 
-The existing Ship Agent writes one `eqb-risk-plan` JSON block in the PR body
-with exact `head`, `base`, existing `pack` and a bounded single-line `reason`.
-The base planner reads only the natural event file and first applies the existing
+Tooling PRs run Full. A risk-plan block is optional (Owner 2026-12-04 定, BUB-344).
+The base planner still parses existing `eqb-risk-plan` blocks from the natural
+event file and first applies the existing
 classifier's hard boundaries. A classified Full cannot be reduced by advice.
 Otherwise valid advice selects one existing pack; missing, invalid, duplicate,
 stale or unreadable advice selects Full. Scripts come from the base registry,
@@ -124,7 +124,6 @@ shared rendering/pagination, CI/dependencies/setup/deploy, protected or unknown
 changes. Client auth/domain contracts also belong to the security boundary.
 An old base without the parser retains its earlier policy during rollout;
 this high-risk implementation PR still requires Full.
-See `.agents/ship.md` for the exact format and job-summary location.
 
 This is direct selection, not shadow. The trust decision is explicit: existing
 PR writers/reviewers may choose coverage outside the hard boundaries. Binding

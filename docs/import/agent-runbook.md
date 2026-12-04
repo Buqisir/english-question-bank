@@ -14,8 +14,10 @@ this repo's import work — only this file and the docs/scripts it points to:
   FIRST, it is the source of truth; this runbook is the execution of it.
 - **Pipeline mechanics reference**: `scripts/import-pipeline/README.md`
   (stages, hard discipline, existing 12-paper precedent).
-- Existing shipped validators (do not modify, only call):
-  `server/paper-import-ai/**`, `server/paper-import/**`.
+- Existing validators: `server/paper-import-ai/**` and `server/paper-import/**`.
+  Keep the gates intact for individual papers. A diagnosed tooling defect can be fixed
+  under the [root delivery rules](../../AGENTS.md#ship-to-main), with the applicable review
+  and approvals. (Owner 2026-12-04 定.)
 
 Candidate preparation uses local source files. Send to Review under the batch authorization
 and leave publication to the Owner on the [current review page](https://eqbank.cc/?view=ops-review).
@@ -230,14 +232,18 @@ Historical mappings:
    `build-docx-pair-canonical-request.mjs`（开局 `paperId` 必填，不按标题
    派生）。本 runbook 不重写该刀。
 
-The former whitelist stop applied to those historical entry points.
+Sections 1–12 and the format-specific recovery steps below apply only to already
+registered papers in these historical paths. New papers use the
+[unified Materialization workflow](agent-contract.md#开局owner-给源材料agent-提取卷号和考试年月).
+(Owner 2026-12-04 定.)
 
 Confirm the answer source exists (§3 answer redline): if the paper has no
 answer file and the owner didn't supply one separately, **do not import it**.
 
 ## 1. `config.json`
 
-Every paper gets `scripts/import-pipeline/papers/<paperId>/config.json`
+For an already registered paper in this historical path, use
+`scripts/import-pipeline/papers/<paperId>/config.json`
 (this is the only file in that directory tracked outside this format's
 source/listening/figures — see `scripts/import-pipeline/.gitignore`, which
 already excludes the regenerable `groups.json` / `analyze-*` / `analysis-*`
@@ -301,11 +307,12 @@ review. List each change in the report. Preserve uncertain text for review.
 (Owner 2026-12-04 定.) Answer changes follow the
 [root approval rule](../../AGENTS.md#product-and-import-boundaries).
 
-Fill in `scripts/import-pipeline/pdf-extract.mjs`'s `CONTENT` registry with a
-new `CONTENT['paper-<id>']` entry — copy the shape of the existing
-`CONTENT['paper-2026-i']` entry exactly (same pattern as
-`zj-inject-answers.mjs`'s `KEYS` table: one hardcoded entry per paperId, no
-premature abstraction). Required shape per group:
+For historical recovery, use the paper's existing entry in
+`scripts/import-pipeline/pdf-extract.mjs`'s `CONTENT` registry. The original
+`CONTENT['paper-2026-i']` entry illustrates the historical shape. New papers use
+unified Materialization and do not add registry entries. (Owner 2026-12-04 定.)
+
+Historical shape per group:
 
 - `reading`: array of 4 `{ letter: 'a'|'b'|'c'|'d', paragraphs: [string,...], questions: [{stem, options:{A,B,C,D}, answerKey}, ...] }` — §1 says A=3 questions, B/C/D=4 each.
 - `seven`: `{ paragraphs: [string with __36__.._40__ blank markers,...], optionBank: [{label,text}, ...7 entries A-G], answers: [5 letters, blank order] }`.
