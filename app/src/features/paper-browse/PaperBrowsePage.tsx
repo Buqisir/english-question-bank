@@ -160,6 +160,7 @@ import {
 } from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
 import { loadPaperBrowseOpen, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
+import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
 import {
   buildClozeAnalysisSurfaceModel,
   type ClozeAnalysisSurfaceModel,
@@ -556,6 +557,8 @@ export type PaperBrowsePageProps = {
   version?: string | null
   invalidTarget?: boolean
   draftReadClock?: PaperBrowseDraftClock
+  claimListPrefetch?: PaperBrowsePrefetch['claim']
+  notePaperOpenFailure?: PaperBrowsePrefetch['noteFailure']
   onOpenData?: (url: string, data: PaperBrowseOpenData, read: PaperBrowseDraftRead) => void
   onSimilarCards?: (cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => void
   /** Import review only: read the immutable Candidate revision through the
@@ -1065,6 +1068,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     version,
     invalidTarget,
     draftReadClock,
+    claimListPrefetch,
+    notePaperOpenFailure,
     onOpenData,
     onSimilarCards,
     reviewRevision,
@@ -1363,7 +1368,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     setOpenReadingOverviewGroupIds(new Set())
     setOpenSevenChoiceQuestionIds([])
 
-    async function load(): Promise<void> {
+    async function load(allowPrefetch = true): Promise<void> {
+      let claim: ReturnType<PaperBrowsePrefetch['claim']> = null
       try {
         await Promise.resolve()
         if (signal.aborted) return
@@ -1374,12 +1380,25 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         const isAgent = authLease.user?.accountKind === 'import_agent'
         if (isAgent && version) throw new ApiError(403, 'The import agent cannot open a historical publication here')
         bootClaim = isAgent ? null : claimPaperBrowseBoot(target, authLease)
-        const draftRead = bootClaim?.draftRead ?? (draftReadClock && capturePaperBrowseDraftRead(draftReadClock))
-        const open = isAgent ? null : await loadPaperBrowseOpen(target, authLease, signal, bootClaim?.response)
+        if (allowPrefetch && !isAgent && !bootClaim) claim = claimListPrefetch?.(target, authLease, signal) ?? null
+        let open: Awaited<ReturnType<typeof loadPaperBrowseOpen>> | null = null
+        if (claim) {
+          try {
+            open = await claim.result
+            claim.signal.throwIfAborted()
+          } catch {
+            claim.release()
+            claim = null
+            open = null
+          }
+        }
+        if (signal.aborted) return
+        const draftRead = claim?.draftRead ?? bootClaim?.draftRead ?? (draftReadClock && capturePaperBrowseDraftRead(draftReadClock))
+        if (!open && !isAgent) open = await loadPaperBrowseOpen(target, authLease, signal, bootClaim?.response)
         const loaded = open ?? await loadAgentPaperBrowseScreen(paperId, reviewRevision, signal)
         if (signal.aborted) return
         bootClaim?.finish()
-        if (open && draftRead) onOpenData?.(open.readyUrl, open.openData, draftRead)
+        if (!claim && open && draftRead) onOpenData?.(open.readyUrl, open.openData, draftRead)
         const { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
           sevenChoicesAnalysis, readyUrl } = loaded
         const loadedAsset = projectAssetBlocksToCanonicalConsumption(sourceAsset, canonicalConsumption)
@@ -1667,6 +1686,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           tracePaperOpen('request', { url: path, after: ['/api/auth/me', readyUrl], afterBootstrap: true })
         })
         if (signal.aborted) return
+        claim?.signal.throwIfAborted()
+        if (claim && open && draftRead) onOpenData?.(open.readyUrl, open.openData, draftRead)
         setAsset(loadedAsset)
         setAssetBase(resolvedBase)
         setCanonicalConsumption(canonicalConsumption)
@@ -1676,7 +1697,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         setLoading(false)
       } catch (e) {
         if (signal.aborted) return
+        if (claim?.signal.aborted) return load(false)
         bootClaim?.finish()
+        if (authLease) notePaperOpenFailure?.(authLease, paperId, e)
         if (e instanceof ApiError && (e.status === 401 || e.code === 'PAPER_BROWSE_SCOPE_MISMATCH')) recheckSession()
         // 出错行不登代码异常（UI 体检 2026-11-16 第 2 条）：有意拒绝的中文原因（卷面和消费计划对不上等）照登，
         // 接口报错（卷不在了、暂时没连上）由 errorCopy 换成中文；代码自己摔的（TypeError 之类）不给老师看，原文留在控制台。
@@ -1690,6 +1713,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           : crashed || !(e instanceof Error) ? '' : e.message)
         setSettledTargetKey(productTargetKey)
         setLoading(false)
+      } finally {
+        claim?.release()
       }
     }
 
@@ -1699,7 +1724,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       controller.abort()
       similarAbortRef.current?.abort()
     }
-  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, onOpenData, productTargetKey])
+  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, claimListPrefetch, notePaperOpenFailure, onOpenData, productTargetKey])
 
   useLayoutEffect(() => {
     if (!embeddedReview || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return

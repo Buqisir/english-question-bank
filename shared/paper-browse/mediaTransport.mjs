@@ -77,33 +77,34 @@ function validatePayload(payload, target) {
   }
 }
 
-function boundedFormData(response) {
-  if (!response.body) throw paperMediaError('Missing paper media body')
-  let size = 0
+function countBody(response, count, limit = Infinity) {
+  if (!response.body) return response
   const body = response.body.pipeThrough(new TransformStream({
     transform(chunk, controller) {
-      size += chunk.byteLength
-      if (size > deliveryBytes) throw paperMediaError('Paper media body exceeds its budget', 413)
+      count.byteLength += chunk.byteLength
+      if (count.byteLength > limit) throw paperMediaError('Paper media body exceeds its budget', 413)
       controller.enqueue(chunk)
     },
   }))
-  return new Response(body, { headers: { 'content-type': response.headers.get('content-type') } }).formData()
+  return new Response(body, { headers: { 'content-type': response.headers.get('content-type') } })
 }
 
 export async function decodePaperBrowseOpen(response, target, signal) {
   const type = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
+  const count = { byteLength: 0 }
   if (type === 'application/json') {
-    const payload = await response.json()
+    const payload = await countBody(response, count).json()
     validatePayload(payload, target)
     if (Object.hasOwn(payload, 'mediaAttachments') || Object.hasOwn(payload, 'mediaBinding')) {
       throw paperMediaError('Missing paper media attachments')
     }
-    return { payload }
+    return { payload, byteLength: count.byteLength }
   }
   if (type !== 'multipart/form-data') throw paperMediaError('Unsupported paper media response')
   signal?.throwIfAborted()
+  if (!response.body) throw paperMediaError('Missing paper media body')
   const parts = new Map()
-  for (const [key, part] of await boundedFormData(response)) {
+  for (const [key, part] of await countBody(response, count, deliveryBytes).formData()) {
     if (parts.has(key) || (key !== 'meta' && !slotFormat.test(key)) || parts.size > paperMediaLimits.parts) {
       throw paperMediaError('Duplicate or invalid paper media part')
     }
@@ -143,7 +144,7 @@ export async function decodePaperBrowseOpen(response, target, signal) {
     if (sha256(bytes) !== digest) throw paperMediaError('Canonical media attachment checksum differs')
     image.encodedBytes = restorePaperMediaTail(encodeBase64(bytes), tail)
   }
-  return { payload }
+  return { payload, byteLength: count.byteLength }
 }
 
 export { mediaMime as paperMediaMime }

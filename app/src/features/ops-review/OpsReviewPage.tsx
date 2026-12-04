@@ -16,6 +16,7 @@ import { Skeleton } from '../../shared-ui/Skeleton'
 import { Surface } from '../../shared-ui/Surface'
 import { Toast } from '../../shared-ui/Toast'
 import { PaperBrowsePage } from '../paper-browse/PaperBrowsePage'
+import { notifyPaperPublicationChange } from '../paper-browse/paperPublicationNotice.ts'
 import { usePaperPdfProducts } from '../paper-browse/usePaperPdfProducts'
 import {
   coverageLabels, endpoint, issueLabels, request, reviewKey, ReviewRequestError,
@@ -199,6 +200,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
       if (publication && result.status !== 'published') {
         markUnverified(result.operationId ? `操作编号 ${result.operationId}。` : '')
       } else {
+        if (publication) notifyPaperPublicationChange(paper.paperId)
         if ('surface' in body) drafts.current.delete(reviewKey(paper))
         setNotice(success)
       }

@@ -535,6 +535,135 @@ try {
 
   const approveAuth = actor => route => route.fulfill({ json: { authRequired: true, user: actor } })
   const reviewOpen = { pdfInventory: unavailable, productReview: reviewOk }
+  const listPaper = '[data-open-paper-id="' + paperId + '"]'
+  async function handleList(route, url) {
+    if (url.pathname === '/api/question-groups') {
+      await route.fulfill({ json: { questionGroups: [{ ...initialData.groupCards[0],
+        year: 2022, canonicalPublishedAt: '2026-11-01T00:00:00.000Z' }] } })
+    } else if (url.pathname === '/api/ai/status') {
+      await route.fulfill({ json: { serverKeyAvailable: false } })
+    } else return false
+    return true
+  }
+  for (const [intent, entry, surface, actor] of [
+    ['hover', '?view=browse', '.concierge-feed-groups', owner],
+    ['focus', '', '[aria-label="最近上新"]', owner],
+    ['hover', '', '.concierge-results', member],
+    ['click', '?view=browse', '.concierge-feed-groups', owner],
+  ]) {
+    await scenario('BUB-356 Phase 4 main-list ' + intent + ' ' + surface, () => ({
+      auth: approveAuth(actor),
+      open: route => fixture(route, actor, 'List-open asset', { ...initialData, ...reviewOpen }),
+      handle: handleList,
+    }), async (page, calls) => {
+      if (actor === member) {
+        const input = page.locator('input.concierge-intent-input')
+        await input.fill('Scoped paper title')
+        await input.press('Enter')
+      }
+      const button = page.locator(surface + ' ' + listPaper)
+      await button.waitFor()
+      const fonts = []
+      page.on('request', request => { if (request.resourceType() === 'font') fonts.push(request.url()) })
+      if (intent !== 'click') {
+        await button[intent]()
+        await page.waitForTimeout(350)
+      }
+      const prefetch = calls.open
+      assert.equal(prefetch, Number(intent !== 'click'), 'requests before clicking')
+      assert.deepEqual(fonts, [], 'no prefetch font')
+      await button.evaluate(element => element.click())
+      await ready(page, 'Scoped paper title')
+      assert.equal(calls.open - prefetch, Number(intent === 'click'), 'requests after clicking')
+      assert.equal(calls.auth, 1)
+    }, entry)
+  }
+  await scenario('BUB-356 Phase 4 in-flight open follows publication notice', () => {
+    const started = deferred(), release = deferred()
+    return {
+      started, release, auth: approveAuth(owner), handle: handleList,
+      async open(route, attempt) {
+        if (attempt === 1) {
+          started.resolve()
+          await release.promise
+        }
+        await fixture(route, owner, 'List-open asset', {
+          ...initialData, ...reviewOpen,
+          draftSummary: { id: draftId, count: attempt === 1 ? 27 : 1 }, groupCards: [{
+            ...initialData.groupCards[0], title: attempt === 1 ? 'Stale candidate' : 'Fresh fixture',
+          }],
+        }).catch(() => {})
+      },
+    }
+  }, async (page, calls, setup) => {
+    const button = page.locator(listPaper)
+    try {
+      await button.hover()
+      await within(setup.started.promise, 'prefetch request is in flight')
+      await button.evaluate(element => element.click())
+      await page.waitForURL(url => url.searchParams.get('view') === 'paper-browse')
+      await tick(page)
+      assert.equal(calls.open, 1, 'click shares the in-flight request')
+      const opened = page.waitForResponse(response => new URL(response.url()).pathname === '/api/paper-browse/open')
+      await page.evaluate(id => {
+        const channel = new BroadcastChannel('eqb:paper-publication-change')
+        channel.postMessage(id)
+        channel.close()
+      }, paperId)
+      await opened
+      await ready(page, 'Scoped paper title')
+      await page.getByRole('button', { name: '草稿卷（1 组）：打开草稿卷' }).waitFor()
+      assert.equal(calls.open, 2)
+      assert.equal(calls.auth, 1)
+    } finally { setup.release.resolve() }
+  }, '?view=browse')
+
+  await scenario('BUB-356 Phase 4 import agent does not prefetch', () => ({
+    auth: approveAuth(agent),
+    open: route => route.fulfill({ status: 403, json: { code: 'FORBIDDEN' } }),
+    handle: handleList,
+  }), async (page, calls) => {
+    const button = page.locator(listPaper)
+    await button.hover()
+    await button.focus()
+    await page.waitForTimeout(350)
+    assert.equal(calls.open, 0)
+  }, '?view=browse')
+
+  await scenario('BUB-356 Phase 4 ready claim is single-use', () => ({
+    auth: approveAuth(owner), handle: handleList,
+    open: route => fixture(route, owner, 'List-open asset', { ...initialData, ...reviewOpen }),
+  }), async (page, calls) => {
+    const button = page.locator(listPaper)
+    const completed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/paper-browse/open')
+    await button.hover()
+    assert.equal(await (await completed).finished(), null)
+    await page.waitForTimeout(350)
+    const count = calls.open
+    assert.equal(count, 1)
+    await button.evaluate(element => element.click())
+    await ready(page, 'Scoped paper title')
+    assert.equal(calls.open, 1)
+    await navigate(page, '?view=browse')
+    await button.evaluate(element => element.click())
+    await ready(page, 'Scoped paper title')
+    assert.equal(calls.open, 2)
+  }, '?view=browse')
+
+  await scenario('BUB-356 Phase 4 expired hover waits for a new open', () => ({
+    auth: approveAuth(owner), handle: handleList,
+    open: route => fixture(route, owner, 'List-open asset', { ...initialData, ...reviewOpen }),
+  }), async (page, calls) => {
+    const button = page.locator(listPaper)
+    const completed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/paper-browse/open')
+    await button.hover()
+    assert.equal(await (await completed).finished(), null)
+    await page.waitForTimeout(2200)
+    assert.equal(calls.open, 1)
+    await button.evaluate(element => element.click())
+    await ready(page, 'Scoped paper title')
+    assert.equal(calls.open, 2)
+  }, '?view=browse')
   const currentGroup = { ...groupCard(groupId, paperId, 'Scoped paper title'), currentDraftPaperId: draftId }
   const secondId = papers.get(otherPaperId).consumption.visibleStructure.filter(node => node.kind === 'group')[1].groupId
   const similarResult = (id, title) => ({ groupId: id, paperId: otherPaperId, title, sourceLabel: 'Fixture', score: 1,

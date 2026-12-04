@@ -62,7 +62,8 @@ export async function loadPaperBrowseOpen(
     const payload = decoded.payload as PaperOpenPayload
     const scope = payload.actorScope
     return scope?.authMode === lease.authMode && scope.userId === (lease.user?.id ?? null)
-      && scope.role === (lease.user?.role ?? null) && scope.accountKind === expectedAccountKind ? payload : null
+      && scope.role === (lease.user?.role ?? null) && scope.accountKind === expectedAccountKind
+      ? { payload, byteLength: decoded.byteLength } : null
   }
   const request = () => requestPaperBrowseOpen(url, signal, ['/api/auth/me'])
   signal.throwIfAborted()
@@ -70,9 +71,11 @@ export async function loadPaperBrowseOpen(
   // The speculative requests may have crossed a cookie change. Only the
   // startup response gets a single recovery read under the confirmed lease.
   signal.throwIfAborted()
-  const payload = first ?? (bootResponse ? await read(request()) : null)
-  if (!payload) throw new ApiError(409, 'Paper open actor scope does not match the confirmed session', 'PAPER_BROWSE_SCOPE_MISMATCH')
+  const decoded = first ?? (bootResponse ? await read(request()) : null)
+  if (!decoded) throw new ApiError(409, 'Paper open actor scope does not match the confirmed session', 'PAPER_BROWSE_SCOPE_MISMATCH')
+  const { payload, byteLength } = decoded
   return {
+    byteLength,
     sourceAsset: payload.asset,
     canonicalConsumption: parseScreenConsumption(payload.consumption, target.paperId),
     resolvedBase: payload.assetBase,

@@ -36,12 +36,14 @@ import { Dialog } from './shared-ui/Dialog.tsx'
 import { Notice } from './shared-ui/Notice.tsx'
 import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
 import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './shared-ui/draftAddContext.ts'
-import { useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
+import { useAuthLease, useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
 import { capturePaperBrowseDraftRead, createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
   initialPaperBrowseDraftClock, paperBrowseOpenUrl, readPaperBrowseTarget,
   type PaperBrowseDraftRead } from './auth/paperBrowseBoot.ts'
 import type { PaperBrowseOpenData } from './features/paper-browse/paperBrowseOpenClient.ts'
+import { PaperBrowsePrefetch } from './features/paper-browse/paperBrowsePrefetch.ts'
+import { notifyPaperPublicationChange, onPaperPublicationChange } from './features/paper-browse/paperPublicationNotice.ts'
 import { ApiError } from './services/httpClient.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
@@ -191,6 +193,14 @@ function App() {
   const isOwnerView = useIsOwnerView()
   const [route, setRoute] = useState(parseAppRoute)
   const [draftReadClock] = useState(() => initialPaperBrowseDraftClock(route.paperBrowseTarget) ?? createPaperBrowseDraftClock())
+  const authLease = useAuthLease()
+  const [paperPrefetch] = useState(() => new PaperBrowsePrefetch(draftReadClock))
+  const listPaperIntent = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    paperPrefetch.setLease(authLease)
+    return () => paperPrefetch.setLease(null)
+  }, [authLease, paperPrefetch])
+  useLayoutEffect(() => onPaperPublicationChange(paperPrefetch.invalidatePaper), [paperPrefetch])
   useLayoutEffect(() => discardPaperBrowseBootOutside(route.paperBrowseTarget), [route.paperBrowseTarget])
   const paperOpenUrl = route.paperBrowseTarget ? paperBrowseOpenUrl(route.paperBrowseTarget) : null
   const view = displayedAppView(route, isOwnerView)
@@ -374,6 +384,19 @@ function App() {
   const [isEntryOpen, setEntryOpen] = useState(false)
   const [entryInitialDetail, setEntryInitialDetail] = useState<QuestionGroupDetail | null>(null)
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list')
+  const onPaperList = (view === null || view === 'browse') && viewMode === 'list'
+  useLayoutEffect(() => {
+    if (onPaperList) {
+      listPaperIntent.current = null
+      return
+    }
+    const keep = listPaperIntent.current === paperOpenUrl ? paperOpenUrl : null
+    listPaperIntent.current = keep
+    paperPrefetch.leaveList(keep)
+  }, [onPaperList, paperOpenUrl, paperPrefetch])
+  const handlePaperListIntent = useCallback((paperId: string, owner: string, active: boolean) => {
+    if (onPaperList || !active) paperPrefetch.intent({ paperId, version: null, reviewRevision: null }, owner, active)
+  }, [onPaperList, paperPrefetch])
   const [selectedDetail, setSelectedDetail] = useState<QuestionGroupDetail | null>(null)
   const [detailStatus, setDetailStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle')
   const [detailError, setDetailError] = useState('')
@@ -613,6 +636,7 @@ function App() {
     const session = draftSessionRef.current
     draftRevisionRef.current += 1
     draftReadClock.pendingWrites += 1
+    paperPrefetch.invalidateDraft()
     const detailVisit = detailVisitRef.current
     if (detailVisit) setSimilarCards(state => state?.scope === detailVisit.scope && state.awaitingSummary
       ? { ...state } : state)
@@ -888,6 +912,7 @@ function App() {
     setDeleteGroupError('')
     try {
       await deleteQuestionGroupRequest(detail.id)
+      if (detail.canonicalPaperId) notifyPaperPublicationChange(detail.canonicalPaperId)
       deletedGroupRef.current = true
       setQuestionGroups((groups) => groups.filter((group) => group.id !== detail.id))
       setSelectedDetail(null)
@@ -907,6 +932,7 @@ function App() {
   }
 
   async function handleEntrySaved(saved: QuestionGroupCard, context: { mode: 'create' | 'edit' }) {
+    if (context.mode === 'edit' && saved.canonicalPaperId) notifyPaperPublicationChange(saved.canonicalPaperId)
     setQuestionGroups((groups) =>
       context.mode === 'edit'
         ? groups.map((group) => (group.id === saved.id ? saved : group))
@@ -1053,6 +1079,19 @@ function App() {
       similar: options?.lecture && options.similar ? '1' : null,
     })
   }, [navigate])
+
+  const openPaperBrowseFromList = useCallback((paperId: string) => {
+    listPaperIntent.current = paperBrowseOpenUrl({ paperId, version: null, reviewRevision: null })
+    openPaperBrowse(paperId)
+  }, [openPaperBrowse])
+  const claimListPrefetch = useCallback<PaperBrowsePrefetch['claim']>((target, lease, signal) => {
+    if (listPaperIntent.current !== paperBrowseOpenUrl(target)) return null
+    listPaperIntent.current = null
+    return paperPrefetch.claim(target, lease, signal)
+  }, [paperPrefetch])
+  const notePaperOpenFailure = useCallback<PaperBrowsePrefetch['noteFailure']>((lease, paperId, error) => {
+    paperPrefetch.noteFailure(lease, paperId, error)
+  }, [paperPrefetch])
 
   // Whole-paper navigation follows Screen admission, not analysis availability.
   const openPaperBrowseFromDetail = useCallback(
@@ -1356,6 +1395,8 @@ function App() {
         version={route.paperVersion}
         invalidTarget={!route.paperBrowseTarget}
         draftReadClock={draftReadClock}
+        claimListPrefetch={claimListPrefetch}
+        notePaperOpenFailure={notePaperOpenFailure}
         onOpenData={receivePaperOpen}
         onSimilarCards={receiveSimilarCards}
         reviewRevision={route.reviewRevision}
@@ -1422,7 +1463,8 @@ function App() {
                 retrieval={conciergeDesk.retrieval}
                 actions={conciergeDesk.actions}
                 onOpenDetail={(group) => openDetail(group.id)}
-                onOpenPaperBrowse={(paperId) => openPaperBrowse(paperId)}
+                onOpenPaperBrowse={openPaperBrowseFromList}
+                onPaperBrowseIntent={handlePaperListIntent}
                 questionGroups={questionGroups}
                 dataStatus={dataStatus}
                 dataError={dataError}

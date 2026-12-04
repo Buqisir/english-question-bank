@@ -39,7 +39,7 @@
  *     header parsed from `group.section` (see `parseSectionGroupLabel`).
  */
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { ChevronDown, Paper } from '../icons'
 import { DisclosureIcon } from '../icons/MotionIcons'
 import { iconMotionInput } from '../icons/motionInput'
@@ -163,6 +163,7 @@ export type ConciergePaperRowProps = {
   onOpenDetail?: (group: QuestionGroupCard) => void
   /** paper-row-browse-entry — opens the whole-paper preview page for this row's paperId (no focusGroupId — from the paper's start). */
   onOpenPaperBrowse?: (paperId: string) => void
+  onPaperBrowseIntent?: (paperId: string, owner: string, active: boolean) => void
   /**
    * 'search' rows describe a query outcome（命中）；'feed' rows are plain
    * browsing — nothing was searched, so the badge must not claim a hit.
@@ -199,6 +200,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
     onTogglePaper,
     onOpenDetail,
     onOpenPaperBrowse,
+    onPaperBrowseIntent,
     variant = 'search',
     hideYear = false,
     recentAddition = false,
@@ -209,6 +211,12 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
     onRetrySimilar,
   } = props
   const rowPaperId = onOpenPaperBrowse ? findRowPaperId(paper) : null
+  const intentOwner = useId()
+  useEffect(() => () => {
+    if (!rowPaperId) return
+    onPaperBrowseIntent?.(rowPaperId, intentOwner + '/pointer', false)
+    onPaperBrowseIntent?.(rowPaperId, intentOwner + '/focus', false)
+  }, [intentOwner, onPaperBrowseIntent, rowPaperId])
 
   const headline = buildHeadline(paper)
   const sourceTypeLabel = buildSourceTypeLabel(paper)
@@ -364,6 +372,14 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
             tone="strong"
             size="sm"
             data-open-paper-id={rowPaperId}
+            onPointerEnter={event => {
+              if (event.pointerType !== 'touch') onPaperBrowseIntent?.(rowPaperId, intentOwner + '/pointer', true)
+            }}
+            onPointerLeave={() => onPaperBrowseIntent?.(rowPaperId, intentOwner + '/pointer', false)}
+            onFocus={event => {
+              if (event.currentTarget.matches(':focus-visible')) onPaperBrowseIntent?.(rowPaperId, intentOwner + '/focus', true)
+            }}
+            onBlur={() => onPaperBrowseIntent?.(rowPaperId, intentOwner + '/focus', false)}
             onClick={() => onOpenPaperBrowse?.(rowPaperId)}
           >
             看整卷

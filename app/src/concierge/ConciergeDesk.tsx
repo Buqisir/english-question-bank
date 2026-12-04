@@ -60,6 +60,7 @@ export type ConciergeDeskProps = {
   onOpenDetail?: (group: QuestionGroupCard) => void
   /** paper-row-browse-entry — opens the whole-paper preview page (paper-browse) for a paperId, from the row's own "看整卷" button. */
   onOpenPaperBrowse?: (paperId: string) => void
+  onPaperBrowseIntent?: (paperId: string, owner: string, active: boolean) => void
 
   /**
    * Full corpus (all question groups currently loaded), used to build the
@@ -223,6 +224,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     actions,
     onOpenDetail,
     onOpenPaperBrowse,
+    onPaperBrowseIntent,
     questionGroups,
     dataStatus,
     dataError = null,
@@ -1051,6 +1053,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     onTogglePaper={togglePaper}
                     onOpenDetail={onOpenDetail}
                     onOpenPaperBrowse={onOpenPaperBrowse}
+                    onPaperBrowseIntent={onPaperBrowseIntent}
                     hideYear={hideYear}
                     questionGroupById={questionGroupById}
                     expandedSimilarGroupId={expandedSimilarGroupId}
@@ -1094,6 +1097,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           onTogglePaper={togglePaper}
                           onOpenDetail={onOpenDetail}
                           onOpenPaperBrowse={onOpenPaperBrowse}
+                          onPaperBrowseIntent={onPaperBrowseIntent}
                           questionGroupById={questionGroupById}
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
@@ -1132,6 +1136,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           onTogglePaper={togglePaper}
                           onOpenDetail={onOpenDetail}
                           onOpenPaperBrowse={onOpenPaperBrowse}
+                          onPaperBrowseIntent={onPaperBrowseIntent}
                           questionGroupById={questionGroupById}
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
