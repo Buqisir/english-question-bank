@@ -2,6 +2,7 @@ import MiniSearch from 'minisearch'
 import { createDocumentSearch, SEARCH_FIELD_WEIGHTS } from '../../shared/search/documentSearch.mjs'
 import { tokenizeDocument } from '../../shared/search/query.mjs'
 import { makeCorpus } from '../../test-fixtures/search-local/corpus.mjs'
+import { sourceSpansMatch } from './parseEvidence.mjs'
 
 export function createMiniSearch(documents) {
   const index = new MiniSearch({
@@ -53,9 +54,7 @@ export function evaluateQuality(golden, results) {
     const expected = [row.expectedConditions, row.expectedResidual, row.expectedParseNotices]
     const spans = [...result.conditions, ...result.residualParts, ...result.notices.filter(({ span }) => span)]
       .map(({ raw, span }) => ({ raw, span }))
-    const spansCorrect = spans.every(({ raw, span: [start, end] }) => Number.isInteger(start)
-      && Number.isInteger(end) && 0 <= start && start < end && end <= row.query.length
-      && row.query.slice(start, end) === raw)
+    const spansCorrect = sourceSpansMatch(row.query, result)
     const parseCorrect = spansCorrect && JSON.stringify(parsed) === JSON.stringify(expected)
     if (parseCorrect) parseMatches++
     const { ndcg: queryNdcg, reciprocal: queryReciprocal } = rankMetrics(result.exact, row.relevance)
@@ -133,6 +132,7 @@ export async function benchmark(golden, { rounds = 3, groupCount, engineName, co
       reports.push({
         size, engine: name, corpusBytes, buildMs,
         indexBytes: await bytes(search.serialize()),
+        fieldEvidenceBytes: await bytes(search.serializeFieldEvidence()),
         corpusBodyWords: { min: wordLengths[0], median: wordLengths[Math.floor(wordLengths.length / 2)], max: wordLengths.at(-1) },
         firstQuery: samples[0], hotQueries: samples.length > 1 ? timingSummary(samples.slice(1)) : null, allQueries: timingSummary(samples),
         quality: coldProbe ? null : evaluateQuality(golden, results),

@@ -16,7 +16,7 @@ const html = `<!doctype html><meta charset="utf-8"><script type="importmap">
 {"imports":{"minisearch":"/scripts/search-local/node_modules/minisearch/dist/es/index.js"}}
 </script><title>Offline search measurement</title>`
 const modules = new Set([
-  '/scripts/search-local/evaluate.mjs', '/scripts/search-local/node_modules/minisearch/dist/es/index.js',
+  '/scripts/search-local/evaluate.mjs', '/scripts/search-local/parseEvidence.mjs', '/scripts/search-local/node_modules/minisearch/dist/es/index.js',
   '/test-fixtures/search-local/golden-draft.json', '/test-fixtures/search-local/corpus.mjs',
   '/shared/search/query.mjs', '/shared/search/documentSearch.mjs', '/shared/search/teachingFacetLabels.mjs',
   '/shared/topics/topicTaxonomy.mjs',

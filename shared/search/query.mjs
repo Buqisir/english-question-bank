@@ -7,7 +7,8 @@ import {
 const graphemes = new Intl.Segmenter('und', { granularity: 'grapheme' })
 const latinBoundary = /[a-z0-9_]/
 const difficultyWords = ['高难度', '高难', '简单', '困难', '难题', '容易', '基础题']
-const opening = /^(?:帮我找(?:一道|一篇)?|找(?:一道|一篇|一些)?|围绕|关于|讲(?=\s|[a-z]))/u
+const opening = /^(?:帮我找(?:一道|一篇)?|找(?:一道|一篇|一些|(?=\s|[a-z0-9]|$))|围绕|关于|讲(?=\s|[a-z]))/u
+const lexical = /[\p{L}\p{N}_]/u
 const connector = /^(?:主题的|相关的|话题的|类的|话题(?=\s|$)|高考(?=\s|$))/u
 
 export function normalizeQuery(raw) {
@@ -30,8 +31,8 @@ export function normalizeQuery(raw) {
 }
 
 const paperFamilies = {
-  'national-i': ['全国新课标i', '全国新高考i', '新课标i', '新课标 i', '新高考i', '新高考 i', '全国i卷', '全国一卷', '全国1卷', 'i卷', 'i 卷', '1卷', '一卷', '卷一', '新课标i卷', '新课标一卷', '新课标1', '新高考i卷', '新高考一卷', '全国新课标i卷', '新一卷'],
-  'national-ii': ['全国新课标ii', '全国新高考ii', '新课标ii', '新课标 ii', '新高考ii', '新高考 ii', '全国ii卷', '全国二卷', '全国2卷', 'ii卷', 'ii 卷', '2卷', '二卷', '新课标ii卷', '新课标二卷', '新二卷', '新课标2', '新高考ii卷', '全国新课标ii卷'],
+  'national-i': ['全国新课标i', '全国新高考i', '全国新高考i卷', '全国新高考一卷', '新课标i', '新课标 i', '新高考i', '新高考 i', '全国i卷', '全国一卷', '全国1卷', 'i卷', 'i 卷', '1卷', '一卷', '卷一', '新课标i卷', '新课标一卷', '新课标1', '新高考i卷', '新高考一卷', '全国新课标i卷', '新一卷'],
+  'national-ii': ['全国新课标ii', '全国新高考ii', '全国新高考ii卷', '全国新高考二卷', '新课标ii', '新课标 ii', '新高考ii', '新高考 ii', '全国ii卷', '全国二卷', '全国2卷', 'ii卷', 'ii 卷', '2卷', '二卷', '新课标ii卷', '新课标二卷', '新二卷', '新课标2', '新高考ii卷', '新高考二卷', '全国新课标ii卷'],
   'national-a': ['全国甲卷', '甲卷'],
   'national-b': ['全国乙卷', '乙卷'],
   'national-c': ['全国丙卷', '丙卷'],
@@ -96,7 +97,7 @@ for (const { label, subtopic, themeGroup } of TOPIC_LABEL_TAXONOMY) {
   groups.add(themeGroup)
 }
 for (const group of groups) aliases('topic', group, [group])
-aliases('topic', '环境保护', ['环保'])
+aliases('topic', '环境保护', ['环保', '环境'])
 aliases('topic', '科学与技术', ['科技类', '科技'])
 aliases('topic', '宇宙探索', ['太空探索', '太空', '宇宙'])
 aliases('topic', '人与自我-做人与做事-个人职业倾向', ['职业规划'])
@@ -190,21 +191,61 @@ const textEquivalents = new Map([
   ['报道', ['report']],
 ])
 
+const hanEquivalents = [...textEquivalents.keys()].sort((a, b) => b.length - a.length)
+
+function appendHanTerms(tokens, word) {
+  const chars = [...word]
+  if (chars.length === 1) tokens.push(word)
+  else for (let index = 1; index < chars.length; index++) tokens.push(chars[index - 1] + chars[index])
+}
+
 export function tokenizeNormalized(text, { query = false } = {}) {
   const tokens = []
   for (const { 0: word } of text.matchAll(/\p{Script=Han}+|[\p{Script=Latin}\d]+(?:'[\p{Script=Latin}]+)?/gu)) {
-    if (/^\p{Script=Han}/u.test(word)) {
-      if (query && textEquivalents.has(word)) {
-        tokens.push(...textEquivalents.get(word))
+    if (!/^\p{Script=Han}/u.test(word)) {
+      if (!commonEnglish.has(word)) tokens.push(stem(word))
+      continue
+    }
+    if (!query) {
+      appendHanTerms(tokens, word)
+      for (const [label, terms] of textEquivalents) if (word.includes(label)) tokens.push(...terms)
+      continue
+    }
+    // Translate only a known concept. Its surrounding words remain retrieval terms.
+    let from = 0
+    for (let start = 0; start < word.length;) {
+      const label = hanEquivalents.find((label) => word.startsWith(label, start))
+      if (!label) {
+        start++
         continue
       }
-      const chars = [...word]
-      if (chars.length === 1) tokens.push(word)
-      else for (let index = 1; index < chars.length; index++) tokens.push(chars[index - 1] + chars[index])
-      if (!query) for (const [label, terms] of textEquivalents) if (word.includes(label)) tokens.push(...terms)
-    } else if (!commonEnglish.has(word)) tokens.push(stem(word))
+      appendHanTerms(tokens, word.slice(from, start))
+      tokens.push(...textEquivalents.get(label))
+      start += label.length
+      from = start
+    }
+    appendHanTerms(tokens, word.slice(from))
   }
   return tokens
+}
+
+const phraseEquivalents = [
+  ...[...textEquivalents].filter(([, terms]) => terms.length > 1),
+  ['人工智能', ['artificial', 'intelligence'], 'ai'],
+]
+
+export function searchPhrase(raw, residualParts) {
+  if (!residualParts.length) return
+  const text = raw.slice(residualParts[0].span[0], residualParts.at(-1).span[1])
+    .normalize('NFKC').toLowerCase().replaceAll('ß', 'ss').replace(/\s+/gu, ' ')
+  const equivalent = phraseEquivalents.find(([label, terms]) => text === label || text === terms.join(' '))
+  const words = equivalent?.[1] ?? text.split(' ')
+  if (words.length < 2 || !words.every((word) => /^[\p{Script=Latin}\d]+(?:'[\p{Script=Latin}]+)?$/u.test(word))) return
+  const latinPhrase = (content) => `(?<![\\p{Script=Latin}\\p{N}_])${content}(?![\\p{Script=Latin}\\p{N}_])`
+  const alternatives = [latinPhrase(words.map(RegExp.escape).join('[\\s-]+'))]
+  if (equivalent) alternatives.push(RegExp.escape(equivalent[0]))
+  if (equivalent?.[2]) alternatives.push(latinPhrase(equivalent[2]))
+  return new RegExp(alternatives.join('|'), 'u')
 }
 
 export function tokenizeDocument(text) {
@@ -221,7 +262,12 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
   const conditions = []
   const notices = []
   const residualParts = []
-  const firstWord = text.search(/\S/u)
+  const ambiguousNews = []
+  const firstWord = text.search(lexical)
+  const startsWithFind = text[firstWord] === '找'
+  const afterFind = startsWithFind && dictionaryMatch(text, firstWord + 1)
+  const introduction = text.slice(Math.max(0, firstWord)).match(opening)?.[0]
+    ?? (afterFind && ['type', 'slot', 'genre'].includes(afterFind.kind) ? '找' : undefined)
   const locate = (start, end) => {
     const span = [spans[start][0], spans[end - 1][1]]
     return { span, raw: raw.slice(...span) }
@@ -239,6 +285,14 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
   for (let start = 0; start < text.length;) {
     const rest = text.slice(start)
     let hit = dictionaryMatch(text, start)
+    if (hit && text.slice(start, hit.end) === '环境') {
+      const before = start === partStart || !lexical.test(text[start - 1] ?? '')
+      const next = text.slice(hit.end)
+      const after = !lexical.test(next[0] ?? '') || dictionaryMatch(text, hit.end)
+        || numericCondition(next, latestYear) || connector.test(next)
+        || (next.startsWith('的') && dictionaryMatch(text, hit.end + 1))
+      if (!before || !after) hit = undefined
+    }
     // Treat the optional 篇 suffix and multi-passage sequences as part of the slot.
     if (hit?.kind === 'slot' && hit.value.startsWith('reading.')) {
       const suffix = text.slice(hit.end).match(/^\s*篇/u)?.[0] ?? ''
@@ -249,12 +303,14 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
           value: letters.length ? [...new Set([hit.value, ...letters])] : hit.value }
       }
     }
-    if (text.trim() === '环境' && rest.startsWith('环境')) hit = { end: start + 2, kind: 'topic', value: '环境保护' }
-    if (text.trim() === '新闻报道' && rest.startsWith('新闻报道')) hit = { end: start + 4, kind: 'slot', value: 'writing.practical' }
     const numeric = !latinBoundary.test(text[start - 1] ?? '') ? numericCondition(rest, latestYear) : undefined
     const difficulty = difficultyWords.find((word) => rest.startsWith(word))
-    const scaffolding = start === firstWord ? rest.match(opening)?.[0] : undefined
-    const linked = rest[0] === '的' && (start === partStart || dictionaryMatch(text, start + 1))
+    const scaffolding = start === firstWord ? introduction : undefined
+    const afterLink = rest[0] === '的' && dictionaryMatch(text, start + 1 + (rest[1] === ' ' ? 1 : 0))
+    const linked = afterLink && start > 0 && (
+      start === partStart || !lexical.test(text[start - 1]) ||
+      (introduction && start - partStart > 1 && ['type', 'genre', 'slot'].includes(afterLink.kind))
+    )
     const noise = scaffolding ?? rest.match(connector)?.[0] ?? (linked ? '的' : undefined)
     const end = hit?.end ?? (numeric ? start + numeric.length : start + (difficulty ?? noise ?? '').length)
     if (end === start) {
@@ -273,10 +329,14 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
       } else if (matchText === '应用文阅读') {
         conditions.push({ kind, value, ...locate(start, end - 2) })
         conditions.push({ kind: 'type', value: 'reading', ...locate(end - 2, end) })
-      } else conditions.push({ kind, value, ...locate(start, end) })
-      if (matchText === '邀请信' || matchText === '邀请函' || (matchText === '新闻报道' && kind === 'slot')) {
-        const phraseStart = matchText === '新闻报道' ? start + 2 : start
-        const phraseEnd = matchText === '新闻报道' ? end : end - 1
+      } else {
+        const condition = { kind, value, ...locate(start, end) }
+        conditions.push(condition)
+        if (matchText === '新闻报道') ambiguousNews.push({ condition, scope: locate(start + 2, end) })
+      }
+      if (matchText === '邀请信' || matchText === '邀请函') {
+        const phraseStart = start
+        const phraseEnd = end - 1
         const textPart = text.slice(phraseStart, phraseEnd)
         residualParts.push({ text: textPart, terms: tokenizeNormalized(textPart, { query: true }), ...locate(phraseStart, phraseEnd) })
       }
@@ -293,6 +353,24 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
     start = end
   }
   appendResidual(text.length)
+  const readingSlot = conditions.find(({ kind, value }) =>
+    kind === 'slot' && [value].flat().every((slot) => slot.startsWith('reading.')))
+  const explicitReading = conditions.some(({ kind, value }) => kind === 'type' && value === 'reading')
+  if (readingSlot && !explicitReading) {
+    const { span, raw } = readingSlot
+    conditions.splice(conditions.indexOf(readingSlot), 0, {
+      kind: 'type', value: 'reading', span, raw, inferredFrom: 'slot',
+    })
+  }
+  if (ambiguousNews.length && !readingSlot && !explicitReading) {
+    // In writing context the task type is practical writing and 报道 is its format.
+    for (const { condition, scope } of ambiguousNews) {
+      condition.kind = 'slot'
+      condition.value = 'writing.practical'
+      residualParts.push({ text: '报道', terms: textEquivalents.get('报道'), ...scope })
+    }
+    residualParts.sort((a, b) => a.span[0] - b.span[0])
+  }
   if (conditions.some(({ kind, value }) => kind === 'year' && value === 2020)) {
     for (const condition of conditions) {
       if (condition.kind === 'paperFamily' && explicitLegacyNationalOne.test(normalizeQuery(condition.raw).text)) {

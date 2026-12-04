@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createMiniSearch, rankMetrics } from './evaluate.mjs'
+import { projectConditionValues, sourceSpansMatch } from './parseEvidence.mjs'
 const older = process.argv.includes('--frozen')
 const mini = process.argv.includes('--minisearch')
 const frozen = '2c5ad33de7be9f92292eca3cff86556824a504ce'
@@ -74,20 +75,18 @@ function expectedChips(chips) {
 const search = createDocumentSearch(documents, mini ? createMiniSearch : undefined)
 const reports = rows.map((row) => {
   const result = search.search(row.query, { limit: documents.length })
-  const chips = {}
-  for (const { kind, value } of result.conditions) chips[kind] = kind === 'topic' ? topic(value) : value
+  const parsed = sorted(projectConditionValues(result.conditions, (value, kind) => {
+    if (kind === 'topic') return topic(value)
+    if (kind === 'slot' && [value].flat().every((slot) => slot.startsWith('reading.'))) return [value].flat()
+    return value
+  }))
   const expected = expectedChips(row.expectedChips)
-  if (Array.isArray(expected.slot)) {
-    chips.slot = [chips.slot].flat()
-    if (!chips.type && chips.slot[0]?.startsWith('reading.')) chips.type = 'reading'
-  }
-  const parsed = sorted(chips)
   const residue = result.residualParts.map(({ text }) => text).join('')
   const expectedResidue = (row.expectedLeftover ?? '').normalize('NFKC').toLowerCase().replace(/\s+/gu, '')
   const notice = !row.expectedNotice || result.notices.some(({ code, years }) =>
     code === noticeCodes[row.expectedNotice]
     && (code !== 'missing-years' || same(years, (row.expectedNotice.match(/\d{4}/gu) ?? []).map(Number))))
-  const span = [...result.conditions, ...result.residualParts].every(({ raw, span }) => row.query.slice(...span) === raw)
+  const span = sourceSpansMatch(row.query, result)
   const ids = result.exact.map(({ id }) => id)
   const expectedOrder = row.expectedTop
   const exactOrder = same(ids.slice(0, expectedOrder.length), expectedOrder) && (expectedOrder.length > 0 || ids.length === 0)
@@ -112,8 +111,8 @@ const reports = rows.map((row) => {
     return { kind, expectedCount: value.count, actualCount: actual.length, topMatches: same(actual.slice(0, value.top.length), value.top) }
   })
   return {
-    id: row.id, query: row.query, tierMatch, scores, relaxChecks, parsed: same(parsed, expected), residue: residue === expectedResidue, notice, span, exactOrder,
-    expectedChips: expected, actualChips: parsed, expectedResidue, residueText: residue,
+    id: row.id, query: row.query, tierMatch, scores, relaxChecks, parsed: result.conditions.length === Object.keys(expected).length && same(parsed, expected), residue: residue === expectedResidue, notice, span, exactOrder,
+    expectedChips: expected, actualChips: parsed, actualConditions: result.conditions, expectedResidue, residueText: residue,
     expectedNotice: row.expectedNotice, actualNotice: result.notices.map(({ code }) => code),
     expectedTop: expectedOrder, actualTop: ids,
     tierExpected,

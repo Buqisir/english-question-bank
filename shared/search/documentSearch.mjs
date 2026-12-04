@@ -1,8 +1,9 @@
-import { inferPaperFamily, parseSearchQuery, tokenizeDocument } from './query.mjs'
+import { inferPaperFamily, parseSearchQuery, searchPhrase, tokenizeDocument } from './query.mjs'
 import { TOPIC_LABEL_TAXONOMY } from '../topics/topicTaxonomy.mjs'
 
 export const SEARCH_FIELD_WEIGHTS = Object.freeze({ teaching: 5, summary: 3, body: 1, questions: 1.5, listening: 2 })
 const fields = Object.keys(SEARCH_FIELD_WEIGHTS)
+const wordSegments = new Intl.Segmenter('und', { granularity: 'word' })
 const orderedSlots = [
   'listening.short', 'listening.long', 'reading.a', 'reading.b', 'reading.c', 'reading.d',
   'seven-choices', 'cloze', 'grammar-fill', 'writing.practical', 'writing.continuation',
@@ -20,6 +21,13 @@ function compareText(a, b) {
 
 function compactText(parts) {
   return parts.flat().filter((value) => typeof value === 'string').join(' ')
+}
+
+function listeningLead(summary) {
+  if (typeof summary !== 'string' || !summary) return ''
+  const midpoint = Math.ceil(summary.length / 2)
+  const { index, segment } = wordSegments.segment(summary).containing(midpoint - 1)
+  return summary.slice(0, index + segment.length)
 }
 
 export function projectSearchDocument(input) {
@@ -43,10 +51,7 @@ export function projectSearchDocument(input) {
     body: typeof input.body === 'string' ? input.body : '',
     questions: compactText(input.questions ?? []),
     listening: compactText(segments.map((segment) => compactText([segment.topics ?? segment.topic, segment.summary ?? segment.summaryZh]))),
-    listeningLead: compactText(segments.map((segment) => {
-      const summary = segment.summary ?? segment.summaryZh
-      return typeof summary === 'string' ? summary.slice(0, Math.ceil(summary.length / 2)) : ''
-    })),
+    listeningLead: compactText(segments.map((segment) => listeningLead(segment.summary ?? segment.summaryZh))),
   }
 }
 
@@ -110,8 +115,8 @@ function defaultOrder(a, b) {
     || compareText(a.id, b.id)
 }
 
-function is2025Zhejiang(conditions) {
-  return conditions.some(({ kind, value }) => kind === 'year' && value === 2025)
+function defaultsToJanuary(conditions) {
+  return !conditions.some(({ kind }) => kind === 'month') && conditions.some(({ kind, value }) => kind === 'year' && value === 2025)
     && conditions.some(({ kind, value }) => kind === 'paperFamily' && value === 'zhejiang')
 }
 
@@ -126,23 +131,25 @@ function facetWeight(document, conditions) {
 
 function indexFieldEvidence(documents) {
   return new Map(documents.map((document) => [document.id, Object.fromEntries([...fields, 'listeningLead'].map((field) => {
+    const text = document[field].normalize('NFKC').toLowerCase().replaceAll('ß', 'ss')
     const counts = new Map()
-    for (const term of tokenizeDocument(document[field])) counts.set(term, (counts.get(term) ?? 0) + 1)
-    return [field, counts]
+    for (const term of tokenizeDocument(text)) counts.set(term, (counts.get(term) ?? 0) + 1)
+    return [field, { text, counts }]
   }))]))
 }
 
-function contentTier(evidence, terms, explicitListening, relativeTier) {
-  const coverage = (field) => terms.every((term) => evidence[field].has(term))
+function contentTier(evidence, terms, phrase, explicitListening, relativeTier) {
+  const coverage = (field) => terms.every((term) => evidence[field].counts.has(term))
+    && (!phrase || phrase.test(evidence[field].text))
   const teaching = coverage('teaching')
   const summary = coverage('summary')
   const body = coverage('body')
   const questions = coverage('questions')
   const listening = coverage('listening')
-  const repeatedBody = body && terms.every((term) => evidence.body.get(term) > 1)
+  const repeatedBody = body && terms.every((term) => evidence.body.counts.get(term) > 1)
   if (teaching || (summary && body && (questions || repeatedBody)) || (explicitListening && coverage('listeningLead'))) return 3
   if (summary || (body && (terms.length > 1 || questions || repeatedBody)) || (listening && explicitListening)) return 2
-  if (body || questions || listening) return 1
+  if (body || questions || listening || phrase) return 1
   return relativeTier
 }
 
@@ -156,17 +163,18 @@ export function createDocumentSearch(inputs, createIndex = createPostingIndex) {
   const fieldEvidence = indexFieldEvidence(documents)
   const engine = createIndex(documents)
 
-  function collect(conditions, terms, limit) {
-    const janOnly = is2025Zhejiang(conditions)
+  function collect(query, conditions, residualParts, limit) {
+    const janOnly = defaultsToJanuary(conditions)
     const accepts = (id) => {
       const document = byId.get(id)
       return (!janOnly || document.month === 1) && conditions.every((condition) => matches(document, condition))
     }
-    const uniqueTerms = [...new Set(terms)]
+    const uniqueTerms = [...new Set(residualParts.flatMap(({ terms }) => terms))]
     const hits = uniqueTerms.length
       ? engine.score(uniqueTerms, accepts)
       : documents.filter(({ id }) => accepts(id)).map(({ id }) => ({ id, score: 0 }))
     const bestScore = hits.reduce((best, hit) => Math.max(best, hit.score), 0)
+    const phrase = bestScore ? searchPhrase(query, residualParts) : undefined
     const wordTarget = conditions.find(({ kind }) => kind === 'wordCount')?.value
     const wordSort = conditions.some(({ kind, value }) => kind === 'sort' && value === 'wordCount')
     const grammar = conditions.some(({ kind, value }) => kind === 'type' && value === 'grammar-fill')
@@ -174,7 +182,7 @@ export function createDocumentSearch(inputs, createIndex = createPostingIndex) {
       (kind === 'type' && value === 'listening') || (kind === 'slot' && typeof value === 'string' && value.startsWith('listening.')))
     const ranked = hits.map((hit) => ({
       ...hit,
-      tier: bestScore ? contentTier(fieldEvidence.get(hit.id), uniqueTerms, explicitListening,
+      tier: bestScore ? contentTier(fieldEvidence.get(hit.id), uniqueTerms, phrase, explicitListening,
         Math.min(3, Math.ceil(hit.score * 3 / bestScore))) : 0,
       document: byId.get(hit.id),
     }))
@@ -189,13 +197,15 @@ export function createDocumentSearch(inputs, createIndex = createPostingIndex) {
   return {
     documents,
     serialize: () => engine.serialize(),
+    serializeFieldEvidence: () => JSON.stringify([...fieldEvidence].map(([id, evidence]) => [id,
+      Object.fromEntries(Object.entries(evidence).map(([field, { text, counts }]) => [field, { text, counts: [...counts] }])),
+    ])),
     search(query, { limit = 10 } = {}) {
       const parsed = parseSearchQuery(query, { latestYear })
       if (hasLegacyNationalOne) {
         parsed.notices = parsed.notices.filter(({ code }) => code !== 'legacy-national-i-unavailable')
       }
       const { conditions, residualParts, notices } = parsed
-      const terms = residualParts.flatMap((part) => part.terms)
       for (const { kind, value } of conditions) {
         if (kind !== 'yearRange' || !value || value.includes(null)) continue
         const [firstYear, lastYear] = value
@@ -203,12 +213,11 @@ export function createDocumentSearch(inputs, createIndex = createPostingIndex) {
         for (let year = firstYear; year <= lastYear; year++) if (!years.has(year)) missing.push(year)
         if (missing.length) notices.push({ code: 'missing-years', years: missing })
       }
-      if (is2025Zhejiang(conditions) && !conditions.some(({ kind }) => kind === 'month')) {
+      if (defaultsToJanuary(conditions)) {
         notices.push({ code: 'zhejiang-2025-january' })
       }
-      const hasFilters = conditions.some(({ kind }) => kind !== 'sort')
-      const noSearchableInput = Boolean(query.trim()) && !hasFilters && !terms.length
-      const exact = noSearchableInput ? [] : collect(conditions, terms, limit)
+      const noSearchableInput = Boolean(query.trim()) && !conditions.length && !residualParts.length
+      const exact = noSearchableInput ? [] : collect(query, conditions, residualParts, limit)
       const similar = []
       if (exact.length || noSearchableInput) {
         if (noSearchableInput && !notices.length) notices.push({ code: 'no-searchable-input' })
@@ -217,20 +226,19 @@ export function createDocumentSearch(inputs, createIndex = createPostingIndex) {
 
       const missingConditions = conditions.filter((condition) => !documents.some((document) => matches(document, condition)))
       notices.push({ code: 'no-exact-match', conditions, missingConditions })
-      for (let end = residualParts.length - 1; end > 0 || (end === 0 && hasFilters); end--) {
-        const hits = collect(conditions, residualParts.slice(0, end).flatMap(({ terms }) => terms), limit)
+      for (let end = residualParts.length - 1; end > 0 || (end === 0 && conditions.length); end--) {
+        const hits = collect(query, conditions, residualParts.slice(0, end), limit)
         if (!hits.length) continue
         const removed = residualParts.slice(end).map(({ raw, span }) => ({ raw, span }))
         similar.push({ relaxed: { terms: removed.map(({ raw }) => raw), parts: removed }, hits })
         break
       }
       if (!similar.length) {
-        // When the exact combination is absent, test one condition at a time.
-        // Never enumerate or silently replace the complete corpus as a fallback.
+        // Label each one-condition relaxation separately, including removal of the sole filter.
         for (let offset = conditions.length - 1; offset >= 0; offset--) {
           const relaxed = conditions.filter((_, index) => index !== offset)
           if (conditions[offset].kind === 'sort') continue
-          const hits = collect(relaxed, terms, limit)
+          const hits = collect(query, relaxed, residualParts, limit)
           if (hits.length) similar.push({ relaxed: { condition: conditions[offset] }, hits })
         }
       }
