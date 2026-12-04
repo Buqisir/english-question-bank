@@ -193,7 +193,7 @@ const doc = {
   rulesFrom: 'golden-queries-v2（Owner 2026-12-03 的决定；本集不新增 Owner 决定，需要新判断的行标 judgement）',
   referenceDate: '2026-12-03', latestYearInBank: 2026,
   idPrefix: 'group:paper-gaokao-', bankSnapshot: { papers: 9, groups: 98, questions: 585, sameAs: 'golden-queries-v2', inventory: '../golden/inventory-full.json' },
-  ordering: '同 golden-queries-v2：所有 expectedTop 都有确定顺序（ordered 恒为 true）。默认顺序：年份新的在前；同一年按 paperId 升序；同一套卷内按试卷顺序。明确的排序优先，并列时再按默认顺序：chips.sort（wordCount、questionCountCard；facetCount = 该考点的空数）、chips.near（与 N 的词数差）。关键词行有 relevanceTiers 时先按档，档内按默认顺序。expectedTop 是前 5 组（不足 5 组全列），relevantIds 是完整的有序列表。',
+  ordering: '同 golden-queries-v2：所有 expectedTop 都有确定顺序（ordered 恒为 true）。默认顺序：年份新的在前；同一年按 paperId 升序；同一套卷内按试卷顺序。明确的排序优先，并列时再按默认顺序：chips.sort（wordCount；facetCount = 该考点的空数）、chips.near（与 N 的词数差）。关键词行有 relevanceTiers 时先按档，档内按默认顺序。expectedTop 是前 5 组（不足 5 组全列），relevantIds 是完整的有序列表。',
   expectedNotice: '结果旁边必须让老师看到的话；评分时看意思，不要求逐字相同',
   judgementRows: rows.filter((r) => r.judgement).map((r) => r.id),
   perClass, rows: json,

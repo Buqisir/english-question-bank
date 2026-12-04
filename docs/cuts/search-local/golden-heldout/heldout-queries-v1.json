@@ -12,7 +12,7 @@
   "sameAs": "golden-queries-v2",
   "inventory": "../golden/inventory-full.json"
  },
- "ordering": "同 golden-queries-v2：所有 expectedTop 都有确定顺序（ordered 恒为 true）。默认顺序：年份新的在前；同一年按 paperId 升序；同一套卷内按试卷顺序。明确的排序优先，并列时再按默认顺序：chips.sort（wordCount、questionCountCard；facetCount = 该考点的空数）、chips.near（与 N 的词数差）。关键词行有 relevanceTiers 时先按档，档内按默认顺序。expectedTop 是前 5 组（不足 5 组全列），relevantIds 是完整的有序列表。",
+ "ordering": "同 golden-queries-v2：所有 expectedTop 都有确定顺序（ordered 恒为 true）。默认顺序：年份新的在前；同一年按 paperId 升序；同一套卷内按试卷顺序。明确的排序优先，并列时再按默认顺序：chips.sort（wordCount；facetCount = 该考点的空数）、chips.near（与 N 的词数差）。关键词行有 relevanceTiers 时先按档，档内按默认顺序。expectedTop 是前 5 组（不足 5 组全列），relevantIds 是完整的有序列表。",
  "expectedNotice": "结果旁边必须让老师看到的话；评分时看意思，不要求逐字相同",
  "judgementRows": [
   "hd05",
@@ -1143,7 +1143,7 @@
    "guessedIntent": false,
    "judgement": false,
    "judgementReason": null,
-   "note": "「传统节日」是词表里有、库内 0 组的子主题（v2 题库现状第 9 条），应报「库里没有」，不能退到全文。",
+   "note": "「传统节日」是主题词表里有、库内 0 组的主题（v2「数据现在答不了的」第 9 条），应报「库里没有」，不能退到全文。",
    "fieldDependency": null,
    "expectedOutcome": "none-exists",
    "expectedChips": {
@@ -1158,7 +1158,7 @@
    "verifyTerms": null,
    "expectedTop": [],
    "ordered": true,
-   "emptyReason": "「传统节日」是词表里有、库内 0 组的子主题（v2 题库现状第 9 条），应报「库里没有」，不能退到全文。",
+   "emptyReason": "「传统节日」是主题词表里有、库内 0 组的主题（v2「数据现在答不了的」第 9 条），应报「库里没有」，不能退到全文。",
    "matchCount": 0,
    "relaxDrop_topic": {
     "count": 35,
@@ -1274,7 +1274,7 @@
    "guessedIntent": true,
    "judgement": false,
    "judgementReason": null,
-   "note": "「短」可指词数少，也可指空数少（完形 8 篇 15 空，2020 浙江 20 空）。照 v2 g06「长一点」的读法取词数升序。共 9 篇。",
+   "note": "「短」可指词数少，也可指空数少（完形 8 篇 15 空，2020 浙江 20 空）。照 v2 g06「长一点」的读法取词数升序。共 9 篇。另一读法只能用 questionCount 条件去掉 20 空那篇（v2 的 sort 只有词数和考点空数），剩 8 篇按默认顺序。",
    "fieldDependency": null,
    "settledByOwner": false,
    "expectedOutcome": "results",
@@ -1331,14 +1331,11 @@
      ]
     },
     {
-     "label": "按空数升序",
+     "label": "空数少的（15 空，去掉 20 空那篇）",
      "preferred": false,
      "chips": {
       "type": "cloze",
-      "sort": {
-       "by": "questionCountCard",
-       "dir": "asc"
-      }
+      "questionCount": 15
      },
      "leftover": "",
      "verifyTerms": null,
@@ -1351,7 +1348,7 @@
       "group:paper-gaokao-2023-ii:cloze"
      ],
      "ordered": true,
-     "matchCount": 9,
+     "matchCount": 8,
      "relevantIds": [
       "group:paper-gaokao-2026-zhejiang-jan:cloze",
       "group:paper-gaokao-2025-i:cloze",
@@ -1360,8 +1357,7 @@
       "group:paper-gaokao-2023-ii:cloze",
       "group:paper-gaokao-2023-zhejiang-jan:cloze",
       "group:paper-gaokao-2021-eight-provinces-jan:cloze",
-      "group:paper-gaokao-2020-i:cloze",
-      "group:paper-gaokao-2020-zhejiang-jan:cloze"
+      "group:paper-gaokao-2020-i:cloze"
      ]
     }
    ]

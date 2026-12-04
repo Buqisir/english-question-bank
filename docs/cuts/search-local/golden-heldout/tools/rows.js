@@ -48,7 +48,7 @@ module.exports = [
   { id: 'hf02', cls: 'f', q: '2022年6月新课标Ⅱ 读后续写', chips: { year: 2022, month: 6, paper: '新课标Ⅱ', type: 'writing.continuation' }, leftover: '', mode: 'none', missing: ['year'], relax: ['year'], expect: [], conf: '高', why: '卷别、月份、题型都有，只缺 2022 年。相近栏：放宽年份得 2025、2023 两套新课标Ⅱ续写。' },
   { id: 'hf03', cls: 'f', q: '上海卷 阅读B', chips: { paper: '上海卷', type: 'reading', slot: 'B' }, leftover: '', mode: 'none', missing: ['paper'], relax: ['paper'], expect: [], conf: '高', why: '库外卷名（上海），要认识才能明说「没有」；不能把「上海」当全文关键词去命中 2025-i 语法填空简介里的「上海久事美术馆」。' },
   { id: 'hf04', cls: 'f', q: '2026年6月 读后续写', chips: { year: 2026, month: 6, type: 'writing.continuation' }, leftover: '', mode: 'none', missing: ['year+month'], relax: ['year', 'month'], expect: [], conf: '高', why: '2026 年有（1 月浙江卷），6 月卷也有（2020–2025），组合 2026 年 6 月没有。相近栏：放宽月份得 2026 年 1 月浙江续写。' },
-  { id: 'hf05', cls: 'f', q: '传统节日的阅读', chips: { type: 'reading', topic: '传统节日' }, leftover: '', mode: 'none', missing: ['topic'], relax: ['topic'], expect: [], conf: '高', why: '「传统节日」是词表里有、库内 0 组的子主题（v2 题库现状第 9 条），应报「库里没有」，不能退到全文。' },
+  { id: 'hf05', cls: 'f', q: '传统节日的阅读', chips: { type: 'reading', topic: '传统节日' }, leftover: '', mode: 'none', missing: ['topic'], relax: ['topic'], expect: [], conf: '高', why: '「传统节日」是主题词表里有、库内 0 组的主题（v2「数据现在答不了的」第 9 条），应报「库里没有」，不能退到全文。' },
 
   // ── g. ambiguous ──
   { id: 'hg01', cls: 'g', q: '2020全国Ⅰ卷 语法填空', mode: 'ambiguous', conf: '高', why: '直接套用 Owner 定的规则（v2 g03）：给 2020 新高考Ⅰ卷的语法填空，同时提示旧全国Ⅰ卷库里没有。v2 g03 是完形，这里换成语法填空，写法也换成「全国Ⅰ卷」。',
@@ -60,10 +60,10 @@ module.exports = [
     readings: [
       { label: '2025 年 1 月浙江卷两篇写作，另加提示（按 Owner 规则）', chips: { year: 2025, paper: '浙江', type: 'writing' }, notice: '库里的 2025 浙江卷是 1 月卷；6 月浙江考生用的是新课标Ⅰ卷', expect: ['2025-zhejiang-jan:writing-application', '2025-zhejiang-jan:writing-continuation'], prefer: true },
     ] },
-  { id: 'hg03', cls: 'g', q: '短一点的完形', mode: 'ambiguous', conf: '低', guess: true, why: '「短」可指词数少，也可指空数少（完形 8 篇 15 空，2020 浙江 20 空）。照 v2 g06「长一点」的读法取词数升序。共 9 篇。',
+  { id: 'hg03', cls: 'g', q: '短一点的完形', mode: 'ambiguous', conf: '低', guess: true, why: '「短」可指词数少，也可指空数少（完形 8 篇 15 空，2020 浙江 20 空）。照 v2 g06「长一点」的读法取词数升序。共 9 篇。另一读法只能用 questionCount 条件去掉 20 空那篇（v2 的 sort 只有词数和考点空数），剩 8 篇按默认顺序。',
     readings: [
       { label: '按词数升序（优先）', chips: { type: 'cloze', sort: { by: 'wordCount', dir: 'asc' } }, expect: ['2025-zhejiang-jan:cloze', '2021-eight-provinces-jan:cloze', '2020-i:cloze', '2025-ii:cloze', '2023-ii:cloze'], prefer: true },
-      { label: '按空数升序', chips: { type: 'cloze', sort: { by: 'questionCountCard', dir: 'asc' } }, expect: ['2026-zhejiang-jan:cloze', '2025-i:cloze', '2025-ii:cloze', '2025-zhejiang-jan:cloze', '2023-ii:cloze'] },
+      { label: '空数少的（15 空，去掉 20 空那篇）', chips: { type: 'cloze', questionCount: 15 }, expect: ['2026-zhejiang-jan:cloze', '2025-i:cloze', '2025-ii:cloze', '2025-zhejiang-jan:cloze', '2023-ii:cloze'] },
     ] },
   { id: 'hg04', cls: 'g', q: '1月卷 阅读D', mode: 'ambiguous', conf: '中', guess: true, why: '别名表把「1月卷」归到浙江；但 2021 八省联考也是 1 月考的。取别名表读法：浙江 1 月卷的 D 篇（2020 浙江没有 D 篇）。',
     readings: [

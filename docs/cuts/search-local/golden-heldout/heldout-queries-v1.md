@@ -93,7 +93,7 @@
 | hf02 | 2022年6月新课标Ⅱ 读后续写 | `year=2022; month=6; paper=新课标Ⅱ; type=writing.continuation` | — | 空：库里没有（year）；相近栏：去掉year→2 组 | — | 高 |  | 卷别、月份、题型都有，只缺 2022 年。相近栏：放宽年份得 2025、2023 两套新课标Ⅱ续写。 |
 | hf03 | 上海卷 阅读B | `paper=上海卷; type=reading; slot=B` | — | 空：库里没有（paper）；相近栏：去掉paper→9 组 | — | 高 |  | 库外卷名（上海），要认识才能明说「没有」；不能把「上海」当全文关键词去命中 2025-i 语法填空简介里的「上海久事美术馆」。 |
 | hf04 | 2026年6月 读后续写 | `year=2026; month=6; type=writing.continuation` | — | 空：库里没有（year+month）；相近栏：去掉year→4 组，去掉month→1 组 | — | 高 |  | 2026 年有（1 月浙江卷），6 月卷也有（2020–2025），组合 2026 年 6 月没有。相近栏：放宽月份得 2026 年 1 月浙江续写。 |
-| hf05 | 传统节日的阅读 | `type=reading; topic=传统节日` | — | 空：库里没有（topic）；相近栏：去掉topic→35 组 | — | 高 |  | 「传统节日」是词表里有、库内 0 组的子主题（v2 题库现状第 9 条），应报「库里没有」，不能退到全文。 |
+| hf05 | 传统节日的阅读 | `type=reading; topic=传统节日` | — | 空：库里没有（topic）；相近栏：去掉topic→35 组 | — | 高 |  | 「传统节日」是主题词表里有、库内 0 组的主题（v2「数据现在答不了的」第 9 条），应报「库里没有」，不能退到全文。 |
 
 ## g. 有歧义（两种读法，标出优先；hg01、hg02 直接套用 Owner 规则，只有一种读法）
 
@@ -101,7 +101,7 @@
 |---|---|---|---|---|---|
 | hg01 | 2020全国Ⅰ卷 语法填空 | ★归一为新课标Ⅰ，另加提示（按 Owner 规则）：`year=2020; paper=新课标Ⅰ; type=grammar-fill` → 2020-i:grammar-fill | 旧全国Ⅰ卷库里没有 | 高 | 直接套用 Owner 定的规则（v2 g03）：给 2020 新高考Ⅰ卷的语法填空，同时提示旧全国Ⅰ卷库里没有。v2 g03 是完形，这里换成语法填空，写法也换成「全国Ⅰ卷」。 |
 | hg02 | 2025 浙江 写作 | ★2025 年 1 月浙江卷两篇写作，另加提示（按 Owner 规则）：`year=2025; paper=浙江; type=writing` → 2025-zhejiang-jan:writing-application, 2025-zhejiang-jan:writing-continuation | 库里的 2025 浙江卷是 1 月卷；6 月浙江考生用的是新课标Ⅰ卷 | 中 ◆ | 两条 Owner 规则叠加：「2025 浙江」只给 1 月卷并提示 6 月浙江考生用新课标Ⅰ（v2 g10），「写作」两篇都给、应用文在前（v2 g04）。 |
-| hg03 | 短一点的完形 | ★按词数升序（优先）：`type=cloze; sort={by:wordCount,dir:asc}` → 2025-zhejiang-jan:cloze, 2021-eight-provinces-jan:cloze, 2020-i:cloze, 2025-ii:cloze, 2023-ii:cloze（前 5，共 9）<br>按空数升序：`type=cloze; sort={by:questionCountCard,dir:asc}` → 2026-zhejiang-jan:cloze, 2025-i:cloze, 2025-ii:cloze, 2025-zhejiang-jan:cloze, 2023-ii:cloze（前 5，共 9） | — | 低 ⚑ | 「短」可指词数少，也可指空数少（完形 8 篇 15 空，2020 浙江 20 空）。照 v2 g06「长一点」的读法取词数升序。共 9 篇。 |
+| hg03 | 短一点的完形 | ★按词数升序（优先）：`type=cloze; sort={by:wordCount,dir:asc}` → 2025-zhejiang-jan:cloze, 2021-eight-provinces-jan:cloze, 2020-i:cloze, 2025-ii:cloze, 2023-ii:cloze（前 5，共 9）<br>空数少的（15 空，去掉 20 空那篇）：`type=cloze; questionCount=15` → 2026-zhejiang-jan:cloze, 2025-i:cloze, 2025-ii:cloze, 2025-zhejiang-jan:cloze, 2023-ii:cloze（前 5，共 8） | — | 低 ⚑ | 「短」可指词数少，也可指空数少（完形 8 篇 15 空，2020 浙江 20 空）。照 v2 g06「长一点」的读法取词数升序。共 9 篇。另一读法只能用 questionCount 条件去掉 20 空那篇（v2 的 sort 只有词数和考点空数），剩 8 篇按默认顺序。 |
 | hg04 | 1月卷 阅读D | ★卷别=浙江（优先，按别名表）：`paper=浙江; type=reading; slot=D` → 2026-zhejiang-jan:reading-d, 2025-zhejiang-jan:reading-d, 2023-zhejiang-jan:reading-d<br>月份=1（含八省联考）：`month=1; type=reading; slot=D` → 2026-zhejiang-jan:reading-d, 2025-zhejiang-jan:reading-d, 2023-zhejiang-jan:reading-d, 2021-eight-provinces-jan:reading-d | — | 中 ⚑ | 别名表把「1月卷」归到浙江；但 2021 八省联考也是 1 月考的。取别名表读法：浙江 1 月卷的 D 篇（2020 浙江没有 D 篇）。 |
 | hg05 | 人际关系 | ★子主题 良好的人际关系（优先）：`topic=良好的人际关系` → 2026-zhejiang-jan:reading-b, 2025-i:reading-b, 2025-i:writing-continuation, 2023-ii:listening.short-dialogue, 2023-ii:listening.long-form（前 5，共 9）<br>主题群 社会服务与人际沟通：`topic=社会服务与人际沟通` → 2026-zhejiang-jan:listening.short-dialogue, 2026-zhejiang-jan:listening.long-form, 2026-zhejiang-jan:reading-b, 2025-i:listening.long-form, 2025-i:reading-b（前 5，共 29） | — | 低 ⚑ | 可落到子主题「良好的人际关系」（别名表推断），也可落到含「人际」二字的主题群「社会服务与人际沟通」。取子主题读法：卡片主题 4 组，加上听力片段主题 5 组，共 9 组，前 5 按默认顺序。2023-ii 两组听力排第 4、5 的前提是片段主题进索引；不进索引时后面的卡片组前移。 |
 
