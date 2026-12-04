@@ -392,7 +392,7 @@ These local changes have not been deployed or activated in the live controller.
 
 正式私有文件存储及网站年月／产品访问已有本地候选，尚未部署；私有R2未配置，
 本地源副本仍保留。按[四产品存储合同](../product/paper-pdf-products-v1.md)执行，
-不把普通导题授权当成生产配置、R2写入或上线授权。
+不把普通导题授权当成生产配置、R2 写入或部署授权。
 恢复已有卷时按实际状态选择入口。台账 submission 先运行只读
 `node scripts/import-pipeline/source-intake.mjs status <submissionId>`，无需 paperId。
 已有 off-ledger 卷或 handoff 后运行 `review.mjs preflight <paperId>`，
@@ -448,15 +448,16 @@ metadata sidecar 已贯穿不可变 revision、Review store、promotion、发布
   当前不宣称 standalone renderer 已消费它。
 - 语法单空练习提供所在完整段；确有跨段依赖时只加入最小、按源顺序且有据的上下文，不能
   盲取上一段。分值由程序按 §1 现行 NCK1 标准派生，源写作字数/格式/段首约束原样保留。
-- revision 必须绑定 source/candidate/summary/metadata/validation/render digests；promotion 仍需
-  Owner 后续明确上线。旧 reviewed 资产不得自动回填、改 profile、改 approval identity。
+- revision 必须绑定 source/candidate/summary/metadata/validation/render digests。发布按
+  [Owner 网页流程](#当前送审网页发布owner-2026-12-04-定)执行，旧 reviewed 资产保持原绑定。
+  （Owner 2026-12-04 定。）
 
 ```bash
 node scripts/import-pipeline/review.mjs prepare-summaries <paperId> --output /abs/summary-request.json
-# 若需要模型：内置 low，features=[]；只传上述请求
+# 本机 Agent 只读取上述摘要请求（Owner 2026-12-04 定）
 node scripts/import-pipeline/review.mjs verify-summaries <paperId>
 node scripts/import-pipeline/review.mjs prepare-search-metadata <paperId> --output /abs/metadata-request.json
-# 若需要模型：内置 low，features=[]；只传 metadata request
+# 本机 Agent 只读取 metadata request（Owner 2026-12-04 定）
 node scripts/import-pipeline/review.mjs finalize-search-metadata <paperId> --input /abs/authored-metadata.json
 node scripts/import-pipeline/review.mjs verify-search-metadata <paperId>
 node scripts/import-pipeline/review.mjs push <paperId>
@@ -781,7 +782,7 @@ Worker 完成或失败都主动回报文件路径、字节数、SHA256、正式�
 
 导题、摘要、metadata、OCR、音频处理与渲染均在本机执行；旧 Import Project 不再是
 默认路由，自动派单仍退休。本地 runner 不可用就停止，不回退到 Orb。
-Low 是模型模式，不代表计算资源规格。扫描/OCR、ASR 与渲染前记录实际 CPU、内存、
+扫描/OCR、ASR 与渲染前记录实际 CPU、内存、
 可用磁盘和耗时；资源不足先降低并发，不自动转云端、放宽门禁、转移 claim 或重复导入。
 
 多卷可在不重叠的卷目录并行处理；同卷只并行互不写同一状态、输出路径唯一的工作。并发有界并留系统余量。（Owner 2026-12-04 定。）Materialization、`verify`、`build`、revision、lease 和 handoff
@@ -802,7 +803,7 @@ Low 是模型模式，不代表计算资源规格。扫描/OCR、ASR 与渲染�
 | 要人裁决（非例行 QA） | `signals/help-needed.json` | 例如非记叙型续写、格式不在白名单 |
 | 网页 QA 已过 | `signals/qa-accepted.json` | 仅由 `review.mjs accept` 按认可摘要写 |
 | 旧本地 publish（兼容） | `signals/locally-published.json` + 同版本 `latest/` | 仅供离线验证/存量恢复；不再是 Review-backed 生产上线前置 |
-| 已上线 | Review API `promotion.state=published` | 服务端绑定 approval/revision/digests/vN 的正式审计收据 |
+| 已发布 | Review API `promotion.state=published` | 服务端绑定 approval/revision/digests/vN 的正式审计收据 |
 
 `signals/` 下是小 JSON 收据，不要把答案表或全文写进去。
 
@@ -926,7 +927,7 @@ node scripts/import-pipeline/review.mjs preflight <paperId>
 
 新卷先走统一材料化缝。导题过程中**不改** `nck1-paper-standard.md` 来过闸（标准修订须 owner 另拍板后落档）。不绕闸。同一门禁最多自动修 **2** 次，仍红 → 写 `signals/blocked.json`（`gate_failed`）并停。
 
-0. 先运行环境 `preflight`，再生成 `materialization/nck1-source-materialization-v1.json`。已知 NCK1 结构的 DOCX pair 运行 `node scripts/import-pipeline/universal-nck1.mjs materialize <paperId>`：producer 确定性解析段落、表格、题号、section、blank 与权威答案，生成逐段 locator、候选骨架和 `nck1-docx-materialization-review-v1.json`。它绝不解题补答案；语义不唯一时 `disposition` 为 `needs_agent_review`，只在 `review.required` 留结构化异常，Materialization `issues` 非空并失败关闭。Agent 审这些异常；`public-paper-v1` 随后生产逐正文段落摘要，每套新导真题须随卷交双审讲评（Owner 2026-12-04 定）；历史 absent-profile / external `analyzed_package` 仍按既有合同必需九份教学分析。任何派生内容中的正确项只能抄自该 Materialization 的权威答案；AI 绝不解题补答案。producer receipt 绑定版本与全部 source digest；源未变时直接 resume，若 Agent 已编辑 Materialization 则标记 `agent_modified` 且不覆盖。源字节漂移必须新建 Source Capture。PDF 有文本层直接转录；扫描 PDF 先 OCR 后逐页视觉复核；其他载体按原规则处理。DOCX 正文每个源 `<w:p>` 必须一对一生成独立 `paragraph` block，并用指向该段的 `docx_part` locator；禁止把相邻段落合并，也不要把阅读 A/B/C/D 等独立篇目标记写进正文。两篇写作必须保留源顺序：题干 →（续写标题与逐段材料）→ 独立 `注意` 结构 → 框内给定标题/称呼或两条续写开头语；`注意` 保留源本来的组合段，或保留“注意：”及其后一个或多个编号段，不得为了统一视觉而合段；必须含词数且与 `wordCountTarget` 一致，源有答题格式或其他编号说明时一字不漏。续写 `material` 每项一对一对应一个源段落，给定标题、称呼和开头语不得混进题干或材料。DOCX 初始化时自动产生不可变 PDF rendition，形状绘图从 rendition 按页裁。语义表格必须为 `table`，整表截图只能作 `visual_proof`。当前媒体助手只允许确定性提取/裁剪；清晰图只裁准和摆准。未来低清图若启用AI辅助候选，必须保留原图、禁止擦水印，绑定原图/候选digest，经`/ops/`并排及overlay/闪烁逐项人工确认后，才可由三面共同引用同一候选；该确认gate实现前仍不得生成式重画。用 `universal-nck1.mjs extract-docx-media` 或 `crop-pdf` 确定性生成媒体。
+0. 先运行环境 `preflight`，再生成 `materialization/nck1-source-materialization-v1.json`。已知 NCK1 结构的 DOCX pair 运行 `node scripts/import-pipeline/universal-nck1.mjs materialize <paperId>`：producer 确定性解析段落、表格、题号、section、blank 与权威答案，生成逐段 locator、候选骨架和 `nck1-docx-materialization-review-v1.json`。它绝不解题补答案；语义不唯一时 `disposition` 为 `needs_agent_review`，只在 `review.required` 留结构化异常，Materialization `issues` 非空并失败关闭。Agent 审这些异常；`public-paper-v1` 随后生产逐正文段落摘要，每套新导真题须随卷交双审讲评（Owner 2026-12-04 定）；历史 absent-profile / external `analyzed_package` 仍按既有合同必需九份教学分析。任何派生内容中的正确项只能抄自该 Materialization 的权威答案；AI 绝不解题补答案。producer receipt 绑定版本与全部 source digest；源未变时直接 resume，若 Agent 已编辑 Materialization 则标记 `agent_modified` 且不覆盖。源字节漂移必须新建 Source Capture。PDF 有文本层直接转录；扫描 PDF 先 OCR 后逐页视觉复核；其他载体按原规则处理。DOCX 正文每个源 `<w:p>` 必须一对一生成独立 `paragraph` block，并用指向该段的 `docx_part` locator；禁止把相邻段落合并，也不要把阅读 A/B/C/D 等独立篇目标记写进正文。两篇写作必须保留源顺序：题干 →（续写标题与逐段材料）→ 独立 `注意` 结构 → 框内给定标题/称呼或两条续写开头语；`注意` 保留源本来的组合段，或保留“注意：”及其后一个或多个编号段，不得为了统一视觉而合段；必须含词数且与 `wordCountTarget` 一致，源有答题格式或其他编号说明时一字不漏。续写 `material` 每项一对一对应一个源段落，给定标题、称呼和开头语不得混进题干或材料。DOCX 初始化时自动产生不可变 PDF rendition，形状绘图从 rendition 按页裁。语义表格必须为 `table`，整表截图只能作 `visual_proof`。当前媒体助手只允许确定性提取/裁剪；清晰图只裁准和摆准。未来低清图若启用AI辅助候选，必须保留原图、禁止擦水印，绑定原图/候选digest，经审卷页并排及 overlay/闪烁逐项人工确认后，才可由三面共同引用同一候选；该确认gate实现前仍不得生成式重画。用 `universal-nck1.mjs extract-docx-media` 或 `crop-pdf` 确定性生成媒体。
    应用文在「注意」后还有素材/图片、末尾另有给定语时，producer 不得仅凭单格表格自动判为答题框。Agent 逐页确认后，可在 finalize OCR 报告 / spelling / Candidate 摘要之前运行 `node scripts/import-pipeline/ocr-proofread.mjs writing-givens <paperId> --group <groupId> --refs <blockId1,blockId2,...> --agent-confirmed`。按 `givenSkeleton` 顺序显式列出全部源 block ID，命令只升级为 v7 并写入 `writingTask.givenBlockRefs`，不推断、移动或改写原文字/角色，也不清除其他 issues。校验不通过则不落盘。它沿用既有 Agent 编辑 Materialization 的机制：producer receipt/review 不变，inspect 显示 `agent_modified`，随后仍走 verify/build 和 digest-bound Teacher Confirmation。预览可加 `--output <path>`；读取树外只读输入时使用 `--input <materialization.json> --output <different-path>`，不会覆盖来源。
    独立 question_source PDF 中 Reading、cloze 或 grammar-fill 的同一自然段跨页时，保留两份封存 item、原文字和 Materialization block，不在 OCR 中重打整段、不合并或删除历史 correction entry。Agent 对照相邻原页确认同段、续行不缩进后，先运行 `node scripts/import-pipeline/ocr-proofread.mjs paragraph-join-plan <paperId> --group <groupId> --items <completeItemId1,completeItemId2> --reason "<原图核读事实>" --output <new-plan.json>`。计划绑定当前 Materialization、原 source bytes、evidence、confirmation 和 receipt 摘要，展示完整源片段及唯一连接空格；命令完整 replay 源与 validator，通过才写计划。核对后运行 `node scripts/import-pipeline/ocr-proofread.mjs paragraph-join-apply <paperId> --plan <new-plan.json> --agent-confirmed`。新计划为 plan-v2，apply 仅升级为 Materialization-v12 并增加 relation-v2 `paragraphJoins`（authority-v78 / adapter-v16）；Canonical 将两片段编成一个自然段，保留两个来源及原 correction 指针。仅接受同文档相邻页、同一源派生 family/slot/group、相邻正文 item/block，期间只能有已确认家具；跳页、夹图、跨组、重复消费、摘要漂移和其他未决 issues 均失败关闭。该入口不自动扫描、推断或批量应用。`--paper-dir <read-only-paper-dir> --output <new-file>` 可生成树外输入的计划/预览，输出须在源目录外，且不得覆盖已有文件。
    新关系接受原封存 confirmation-v2 或 v3，按真实版本完整重放；旧 relation-v1 保留 v3-only 语义。不改 confirmation/evidence/receipt/PDF 字节，不做 v2→v3 重标或同 evidence 重封。Reading 仍只含 text；cloze/grammar-fill 保留原 text/blank_ref 顺序、原题号与 question/blank 映射。每处关系依次重新 plan/apply，后续计划必须绑定上次 apply 后的 Materialization，不共用旧摘要。跨页拆 blank token、多页链、裁空格、删连字符或自动找关系均不支持。本地 receipt 仅证明本地原件闭包；远端 registered revision/confirmation、Teacher Confirmation 及 Review 准入仍按原流程核验。此兼容不放开新 source references 的 producer-version 门禁（PR #613）；新派生产物继续使用 current producer，不能自报旧版本。
@@ -1070,4 +1071,4 @@ Owner 可以提问题、验证修复并从现行页发布；`import_agent` 可�
 
 ## 禁止
 
-在消费端恢复导入动作或复制审核渲染器；后台直连 LLM API；从 Orb 上传/替换整库或 broad assets；导题时为过闸改 nck1 标准；格式①临时 canonical 映射；Review-backed 纸卷走 `pull-run-push push`；未获当前 Owner 口头「上线」/「重试上线」动生产；把 ship token 装成日常 worker secret；为下一道同类 Word 细线框改 PaperSurface / print-renderer。
+在消费端恢复导入动作或复制审核渲染器；后台直连 LLM API；从 Orb 上传/替换整库或 broad assets；导题时为过闸改 nck1 标准；格式①临时 canonical 映射；Review-backed 纸卷走 `pull-run-push push`；Agent 代 Owner 发布试卷或运行历史 CLI promote（Owner 2026-12-04 定）；把 ship token 装成日常 worker secret；为下一道同类 Word 细线框改 PaperSurface / print-renderer。

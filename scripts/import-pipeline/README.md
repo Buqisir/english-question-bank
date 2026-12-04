@@ -345,16 +345,16 @@ node scripts/import-pipeline/universal-nck1.mjs crop-pdf \
 SVG 内容媒体必须用固定 density 转 PNG；DOCX shape 先用 init 生成的 PDF
 rendition，再按 `pdf_crop` 路径裁。当前工具只支持确定性媒体；清晰图只裁准/摆准。
 低清图的AI辅助候选政策已登记在能力矩阵Ticket 04，但在原图永久保留、source/candidate
-digest绑定、禁止去水印及`/ops/`并排+overlay/闪烁人工确认gate实现前，不得用于导入。
+digest绑定、禁止去水印及审卷页并排+overlay/闪烁人工确认 gate 实现前，不得用于导入。
 `verify` 只派生 Candidate，`build` 只生成
 Candidate 摘要，并仅在确认文件不存在时生成 `confirmed: false` 的 Teacher Confirmation
 模板；重建摘要保留已有确认和审计证据，不把旧确认重绑定到新 Candidate。若摘要
 身份变化，旧确认保持 stale，由既有 admission 的精确 digest 比对拒绝。公共卷在 push 前由
 `review.mjs verify-summaries` 校验摘要覆盖与绑定；旧分析合同由 `verify-analyses`
 校验九份输入及其确定性五份 Screen sidecar projection。`push` 把不可变源、Candidate
-与当前 profile 的摘要或原始 analysis bytes 作为新 revision 上传到
-`/ops/`。Owner 在真实
-Screen/Print/PDF 上审核；Agent 用自己的 `import_agent` 网页待办箱或下列命令
+与当前 profile 的摘要或原始 analysis bytes 作为新 revision 上传到 Review。
+Owner 在 [现行审卷页](https://eqbank.cc/?view=ops-review)查看真实 Screen 和 PDF
+（Owner 2026-12-04 定）。Agent 用自己的 `import_agent` 网页待办箱或下列命令
 读取、回复和提交修订：
 
 单卷 Materialization 文件的 changed-file 路由使用
