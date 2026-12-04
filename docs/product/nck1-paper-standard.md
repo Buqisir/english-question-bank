@@ -12,9 +12,10 @@
 生产、校验、提交和返工按[导题合同](../import/agent-contract.md)执行。
 
 新 raw-source 导入使用 `public-paper-v1`：本标准规定的完整题面、源答案、题号、媒体和
-source locator 全部保留，并为 prose body paragraph 提供 digest-bound 中文摘要；不要求
-九份教学解析；另产出 `public-search-metadata-v1.json` 的紧凑检索分类，不生成讲评、高亮、
-Embedding 或合同外语义标签。历史无 profile 和外部
+source locator 全部保留，并为 prose body paragraph 提供 digest-bound 中文摘要和
+`public-search-metadata-v1.json` 紧凑检索分类。每套新导真题须写讲评并过双审，
+见 [导题合同](../import/agent-contract.md#当前公共卷增量与消费者)。高亮、Embedding 和
+合同外语义标签仍不属于本入口。（Owner 2026-12-04 定。）历史无 profile 和外部
 analyzed package 仍按既有严格合同，恢复与听力补件不得迁移 profile。
 
 标准模子 = 2026 年新课标 I 卷(owner 2026-07-08 拍板)。任何 agent、
@@ -52,9 +53,9 @@ cloze + grammar_cloze + writing×2)。导题源含完整听力且音频证据通
   paperId 登记或格式刀。语义表格结构化重画;真实图片、图标、条码和图表
   从源提取/裁剪,不得 AI 重画。缺页、缺权威答案、来源矛盾或结构不确定
   必须 fail closed。旧格式①/②/③脚本只保留存量回退,停止新增登记。
-- **语义保真**:洗卷只动结构 / 题号 / 分值 / 排版,不改题干、选项、
-  篇章语义。归一化可能改变语义时,
-  停下来交 owner 裁决。
+- **语义保真**：保持篇章和题意。题干、选项的明显拼写和语法错误按
+  [根规则](../../AGENTS.md#product-and-import-boundaries)直接改并写进报告。
+  涉及不确定语义时交 Owner 裁决。（Owner 2026-12-04 定。）
 - **内容角色保真**：`title`、`subtitle`、`body` 按源材料判定，不按段落序号猜测。
   阅读A/B/C/D标记是篇位，不证明后面的首段是标题；无标题文章首段仍是正文，
   应进入正文摘要和统计覆盖。角色不确定走已有materialization issues，不靠CSS
@@ -68,8 +69,9 @@ cloze + grammar_cloze + writing×2)。导题源含完整听力且音频证据通
 
 - 每套卷必须有答案来源:**源自带答案,或 owner 另给答案文件。
   两者皆无,则该卷不导。**
-- **禁止 AI 做题产生答案**:模型解题结果永远不得作为入库答案,
-  准确率再高也不行。
+- 源答案是抄录与映射的基准。发现可能的答案错误时，生效答案更正按
+  [根规则](../../AGENTS.md#product-and-import-boundaries)取得 Owner 同意。
+  （Owner 2026-12-04 定。）
 - 答案与试题分离的源(如 2026 卷、模拟卷):切答案 → 按重排后的
   标准题号对齐 → 过数量校验 gate(客观题 1–65 段每题必须有且
   仅有一个答案,缺一即整卷打回)。
@@ -129,8 +131,8 @@ signal-only演练，也不可把本地演练当成已部署能力。
 ## 5. 命名与出处
 
 - paperId 沿用现约定:`paper-<year>-<卷别>`(新课标 I = `-i`,
-  II = `-ii`;旧格式接入时随刀定后缀)。模拟卷(格式③)由 owner
-  开局给 id,建议 `paper-mock-<地区>-<年>-<场次>`(如广东 2026 一模
+  II = `-ii`；旧格式接入时随刀定后缀)。模型从源文件夹名或首页提取卷号、考试年月，
+  找不到或来源冲突才问 Owner（Owner 2026-12-04 定）。模拟卷建议 `paper-mock-<地区>-<年>-<场次>`(如广东 2026 一模
   `paper-mock-gd-2026-m1`)。不得占用 `paper-YYYY-i` /
   `paper-zj-YYYY-jan`。
 - 出处如实:真题 `real_exam`,模拟卷用相应 sourceType 与
@@ -157,17 +159,15 @@ gate 覆盖不到的项,按格式补 verify 锁,不得靠人眼。
   `exam-paper-format-standards.md` §8。
 - **按 profile 闭合派生内容**:`public-paper-v1` 在 Review `push` 前须提供逐个 prose body
   paragraph 的 digest-bound 中文摘要和经 `verify-search-metadata` 验证的紧凑检索元数据，
-  完整、唯一覆盖，不生成讲评、高亮、Embedding 或合同外语义标签。仅历史无 profile / external analyzed package 继续要求 4×阅读、七选五、完形、语法、
-  应用文、续写九份 staged analysis，绑定进不可变 revision；阅读 / 七选五 /
-  完形 / 语法随发布包落地;写作两节
-  必须写入 `analyses/writing-analysis-v1.json`(应用文 V3:`modelAnswer`
-  + 完整 ReviewCard + 源有则 `officialModelAnswer`;续写 V1:
-  `continuationAnalysis` 五段 + `modelAnswer`)。缺一组或整组只能显示
-  「解析未发布」则在 Owner QA 前整卷打回。正确项只来自权威答案，AI
-  不能解题补答案。旧 `continuationDesign` 只认历史资产。
-- **应用文讲评入口**:完整 payload 时点击答题框打开讲评;框内叠放
-  「AI 参考范文」与可选「官方范文」,右栏只 ReviewCard。不新增 tab,
-  不用白名单题组。
+  完整、唯一覆盖。新导真题须有九份非听力 staged analysis，经双审后随卷提交。
+  历史无 profile 或 external analyzed package 按既有合同补齐九份。写作两节写入
+  `analyses/writing-analysis-v1.json`，新写使用应用文 V4（`modelAnswer`、
+  `applicationAnalysis`，有源范文则附 `officialModelAnswer`，无需 ReviewCard）和
+  续写 V3（`modelAnswer`、`continuationAnalysis`，有源范文则附 `officialModelAnswer`）。
+  讲评、双审与历史兼容见 [导题合同](../import/agent-contract.md#写作分析)。
+  （Owner 2026-12-04 定。）
+- **应用文讲评入口**：完整 payload 时点击答题框打开讲评。V4 展示当前结构化讲评，
+  旧 ReviewCard 仍可读取。不新增 tab，不用白名单题组。
 
 ## 7. 变更管理
 

@@ -5,7 +5,7 @@ for any local coding agent. This runbook is the mechanical how-to that
 contract chains to. Do not start from this file alone.
 
 Self-contained mechanical contract for preparing one Gaokao English Candidate
-inside its bound private Amp Project Orb, from raw source files to Review
+locally, from raw source files to Review
 handoff and verification. An agent following this document needs no other history of
 this repo's import work — only this file and the docs/scripts it points to:
 
@@ -17,11 +17,10 @@ this repo's import work — only this file and the docs/scripts it points to:
 - Existing shipped validators (do not modify, only call):
   `server/paper-import-ai/**`, `server/paper-import/**`.
 
-The preparation steps never touch production or `scripts/pull-run-push.mjs`.
-Candidate work stays in the Orb and private Review store. Content promotion is
-not this runbook: after a separate current Owner command, use the server-side
-single-paper flow in `docs/import/agent-contract.md`「上线」. Never upload the
-Orb's SQLite or broad paper-assets root.
+Candidate preparation uses local source files. Send to Review under the batch authorization
+and leave publication to the Owner on the [current review page](https://eqbank.cc/?view=ops-review).
+(Owner 2026-12-04 定.) Keep local SQLite and the broad paper-assets root out of
+Review uploads. The private Amp Project Orb was the historical execution surface.
 
 ## Canonical-required backend boundary
 
@@ -202,10 +201,13 @@ publication and Screen URLs alive, and prints the URLs for the provisioning
 task. The output set intentionally contains no generated DOCX, OOXML, or
 DOCX-converted PDF.
 
-## 0. Format whitelist check (before anything else)
+## 0. Historical format whitelist
 
-`nck1-paper-standard.md` §2 allows three source formats. Confirm the
-paper's source files match one before starting:
+The format ①/②/③ entries below are retained for historical recovery. New imports use
+the unified Materialization path in the [standard](../product/nck1-paper-standard.md#2-洗卷规则).
+(Owner 2026-12-04 定.)
+
+Historical mappings:
 
 1. **DOCX 答案版** (2020-2025 precedent, 12 papers already imported this way)
    — see `scripts/import-pipeline/README.md` stages 1-5. This runbook does
@@ -228,9 +230,7 @@ paper's source files match one before starting:
    `build-docx-pair-canonical-request.mjs`（开局 `paperId` 必填，不按标题
    派生）。本 runbook 不重写该刀。
 
-If the source doesn't match a whitelist format: **stop**. Do not invent a new
-format ad hoc — a new format needs its own owner-approved mapping in
-`nck1-paper-standard.md` 附录 A first (§7).
+The former whitelist stop applied to those historical entry points.
 
 Confirm the answer source exists (§3 answer redline): if the paper has no
 answer file and the owner didn't supply one separately, **do not import it**.
@@ -295,13 +295,11 @@ gate code. `pdfjs-dist` stays the pre-approved fallback (`scripts/` or
 (e.g. no extractable text layer) — not needed for a normal text-layer PDF.
 
 PDFs over ~15 pages need range reads (`pages: "1-10"`, `pages: "11-20"`,
-etc. — max 20 pages/call). Transcribe faithfully — §2 语义保真 means you
-copy exactly what's printed, including apparent source typos/inconsistencies
-(e.g. this cut hit a hotel name spelled two ways in one passage, and a
-person's name spelled two ways between a listening question and its
-transcript — both were preserved as-is, not "corrected"; note any such
-quirk in your own completion report so a human reviewer knows it's not your
-transcription error).
+etc. — max 20 pages/call). Transcribe the source faithfully and apply clear
+spelling and grammar fixes in stems and options through the existing source-text
+review. List each change in the report. Preserve uncertain text for review.
+(Owner 2026-12-04 定.) Answer changes follow the
+[root approval rule](../../AGENTS.md#product-and-import-boundaries).
 
 Fill in `scripts/import-pipeline/pdf-extract.mjs`'s `CONTENT` registry with a
 new `CONTENT['paper-<id>']` entry — copy the shape of the existing

@@ -131,14 +131,11 @@ manifest 或计算摘要。准备过程先在临时目录完成 Canonical 导入
 - 九份 staged analysis（听力存在时为十份）
 
 后续 revision/replay 从封存 bytes 重建；改动任一 staged 文件或 member 都会摘要失败。
-外部听力音频和教学解析进入 Review 时显示为
-`pending_external_playback_review`。Owner 必须在当前不可变 revision 中完整播放该 MP3，
-逐项确认实际声音与所提供原文一致、全部听力段落/题目/官方答案属于同一套且完整对应，
-并根据实际声音确认内容适合且安全，之后才能认可。服务端写入的人审语义绑定
-revision、source、Candidate、analysis、bundle 与实际音频摘要；重启后的 promotion 会重读
-并复验文件 bytes、renderer、当前 approval 和音频绑定，才签发仅存于进程内的 publication
-proof。认可本身仍不自动上线，包内自带、复制或序列化的 receipt 也没有 publication
-权限；该路径不会伪造 ASR、相似度、自动安全检查或分数。
+外部听力音频和教学解析随不可变 revision 审核。Agent 核对录音、原文、题目、官方答案
+及切点，切不准时重切并复核到准。Owner 的精确 Screen/PDF 认可是普通 Candidate 审核，
+无需整段播放 MP3。服务端绑定 revision、source、Candidate、analysis、bundle 和音频摘要，
+重验通过才签发进程内 publication proof。包内自带、复制或序列化的 receipt 不授予发布权限。
+（Owner 2026-12-04 定。）
 
 ## 精确 revision 导出与语义往返
 

@@ -51,11 +51,14 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 用现有声明通道处理：`source-reference-roles.json`（#646）、`listening-source` plan/apply、
 OCR 文本修订（#647）。缺失软项可留空并标注（#648）。
 导卷硬门是题文、题号、选项、官方答案及其与题号的对应、音频和图片。
-发现卷面或 PDF 显示错误，或硬门失败时，先停下报告主会话，经确认后才改代码。
+发现卷面或 PDF 显示错误、硬门失败时先诊断。导题中可修工具，按
+[根交付规则](../../AGENTS.md#ship-to-main)审查与交付。受保护文件照常执行审批。
+（Owner 2026-12-04 定。）
 
-### 可选精选讲评（Owner 2026-11-12）
+### 真题讲评（Owner 2026-12-04 定）
 
-仅完整 NCK1 结构的 public-paper-v1 卷适用，旧制全国/浙江卷不在本次范围。
+每套新导真题须写讲评并双审，见 [导题合同](agent-contract.md#当前公共卷增量与消费者)。
+完整 NCK1 public-paper-v1 的安装方式如下。
 在 paper 工作目录设置 `config.withTeachingAnalyses: true`，放齐九份 staged 输入
 （reading A–D、seven、cloze、grammar、application、continuation）；听力讲评可选，有则校验。
 首次送审在 finish 前安装；已有无讲评 Candidate 则先由 Owner 退回，随后安装文件并运行
@@ -230,8 +233,7 @@ intake 优先选 10 页题卷、原速音频，自己渲染首页；Luna 提取�
 Review 建卷，所以卷单未经 Owner 确认时只用这个模式；确认后去掉它再跑即从校对后继续。
 
 模型分工：Sol / medium 做逐页校对、摘要、听力、PDF 与 Screen 初筛，以及 `after-proofread`
-退出码 2 的本卷修复（每个停点修一次，最多 3 个停点；代码缺陷只报 `needs_code_fix`，不在批次里
-改共享代码）；Luna / medium 做 intake 和 metadata。Astra / high 是省着用的高档模型，只在
+退出码 2 的本卷修复（每个停点修一次，最多 3 个停点；编排器以 `needs_code_fix` 交回主写者按根规则修工具）；Luna / medium 做 intake 和 metadata。Astra / high 是省着用的高档模型，只在
 Sol 修过的同一停点再次停下时复修一次，每卷至多一次，再停即 blocked。
 模型可用 `EQB_BATCH_SOL`、`EQB_BATCH_LUNA`、`EQB_BATCH_ASTRA` 覆盖；
 另有 `EQB_BATCH_DROID`、`EQB_BATCH_INVENTORY`、`EQB_BATCH_SOURCE_ROOT`。
@@ -246,8 +248,9 @@ Sol 修过的同一停点再次停下时复修一次，每卷至多一次，再�
 `after-proofread` 只有 OCR 上传/确认步骤开始后未完成才算生产结果未知（暂停整批）；
 其前后的本地步骤失败只阻塞本卷。
 修复只能落在本卷 OCR 工作目录和 papers 数据目录，每处写入 `materialization-edits.json`；
-不能改代码、源文件、生产收据或 fast 状态。源卷印刷错报 `needs_owner`，代码缺陷报
-`needs_code_fix`，剩余判断和 PDF/Screen 硬约束问题报 `needs_main_review`。
+批处理修复员不能改代码、源文件、生产收据或 fast 状态。题干、选项明显错字用正常
+源文本审校并列入报告；疑似生效答案错误交 Owner。代码缺陷报 `needs_code_fix`，由主写者
+按根规则接手，剩余判断和 PDF/Screen 硬约束问题报 `needs_main_review`。（Owner 2026-12-04 定。）
 
 生产护栏：
 

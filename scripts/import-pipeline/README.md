@@ -8,8 +8,9 @@
 
 任何 agent 要导一套新卷,先读 `docs/import/agent-contract.md`（唯一进场）。
 Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用 `importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
-生产送审须在本批授权范围内，升卷和发布须另获明确授权。
-Owner 给源材料与考试年月，Agent 读取题卷正式题头并处理其余字段。
+生产送审须在本批授权范围内，发布由 Owner 在[现行审卷页](https://eqbank.cc/?view=ops-review)执行。
+Owner 给源材料，模型从源文件夹名或首页提取卷号和考试年月，缺失或冲突才问 Owner。
+正式题头仍从源题卷读取。（Owner 2026-12-04 定。）
 已有卷或历史 source-intake handoff 后运行：
 
 ```bash
@@ -100,15 +101,10 @@ materialize/preflight，stdout 始终只有一份机器可读 JSON；子进程�
 协调线程须核对源绑定，按待办运行材料化与内容 review，再显式 finalize。
 当前 public-paper OCR 走真实 Agent `proofread-ocr` 与不可变receipt；不冒充Owner，
 不伪造确认。源文本用Candidate-bound v3记录明确纠错，原始OCR与Source bytes保留。
-Owner在Amp看校正说明与最终Screen／四PDF，不另设OCR清单或报告门户。
-
-新协调与 public-paper-v1 摘要/检索生成统一使用内置 `low` 和 `features: []`，
-模型与推理档位跟随 Amp 的 Low 配置，不在仓库固定。模式不可用则停止，不自动切换模式。
-下文 Low + fast 仅描述保留的旧解析路径，不适用于新公共卷。
-
-自动接卷已退休；只接受 Owner 在 Amp 明确发起导题，按 `docs/import/agent-contract.md`
-的本地文件入口执行。`source-intake-dispatch.mjs` 仅保留原 controller 的只读 status，
-不再创建、绑定或派单。预览确认不等于上线，单卷 promotion 仍需后来明确授权。
+Owner 在工作会话查看校正说明与最终 Screen／四 PDF。现行导题从 Owner 发起，
+在本机按[导题合同](../../docs/import/agent-contract.md)执行。Amp、内置 Low 和
+`features: []` 属于历史执行流程。自动接卷已退休，`source-intake-dispatch.mjs`
+仅保留原 controller 的只读 status。（Owner 2026-12-04 定。）
 私有 journal 位于 `.scratch/source-intake-dispatch`，禁止输出、复制或删除以重试。
 本地代码停用不等于远端 webhook 已注销；须独立核实 live handler 与生产通知配置。
 
@@ -442,10 +438,9 @@ Agent 应对照该处源材料修正分段归属，不得在渲染器删文字�
 PDF 页数／溢出检查仍在实际生成时执行；本轮不新增认可状态或 PDF 审批凭证，
 不得把结构校验成功当成已经检查过最终 PDF。
 
-Owner 网页认可只写绑定当前 revision 与全部 digest 的 approval，Agent 随即停下。
-`accept`/`publish` 仍保留给离线 verifier 与存量本地恢复，但不再是 Review-backed
-生产上线步骤，也不能从 Orb 整库上传。只有 Owner 后来在当前对话明确说
-`上线 <paperId>`，才使用本 README 下方的服务端单卷 `promote` 命令。
+Owner 在[现行审卷页](https://eqbank.cc/?view=ops-review)审核精确 revision 并发布。
+`accept`/`publish` 仍保留给离线 verifier 与存量本地恢复。Agent 送审后停止。
+（Owner 2026-12-04 定。）
 
 机械 how-to 见 `docs/import/agent-runbook.md`；本 README 只是它引用的工序
 参考,不重复讲工序。数据契约权威见 `docs/product/nck1-paper-standard.md`。
@@ -530,28 +525,11 @@ node scripts/import-pipeline/build-docx-pair-canonical-request.mjs \
 - **新格式先 `01-split` 便宜预检**(无 AI)再扇出解析,别盲批量产垃圾。
 - **DB / 中间数据 gitignored**:`papers/<id>/` 只跟踪 `config.json`;`groups.json`/`full.txt`/`analyze-*`/`analysis-*`/`labels-out/` 是可再生产物,见本目录 `.gitignore`。
 
-## 上线（内容，非代码）
+## 试卷发布（Owner 2026-12-04 定）
 
-Owner 在 Review 认可后，Agent 必须停下。只有 Owner 后来在当前对话明确说
-`上线 <paperId>`，才运行：
-
-```bash
-node scripts/import-pipeline/review.mjs promote <paperId> --owner-said-ship
-```
-
-命令需要 `QUESTION_BANK_IMPORT_OPS_ORIGIN`、低权限 Agent token 和只在本次明确上线
-动作中提供的独立 `QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN`。服务端重新验证最新 approval
-与不可变 bytes/digests，在 Review 事务内先建立 `publishing`+guard，再调用共享
-publisher 只提交这一卷的正式 rows、Canonical current、五份 sidecar、`versions/vN`、
-`latest` 与媒体。已提交但回执缺失的 exact retry 不创建 vN+1：
-
-```bash
-node scripts/import-pipeline/review.mjs promote <paperId> --owner-said-retry-ship
-```
-
-Review-backed paper 的 `pull-run-push push` 已退役并会拒绝；`pull` 与 manifest/历史维护
-仍保留。日常 Orb Secret 只有 Agent token；网页无按钮。详见
-`docs/import/agent-contract.md`「上线」。
+由 Owner 在 [现行审卷页](https://eqbank.cc/?view=ops-review)使用网页发布控件。
+历史 `review.mjs promote` CLI 和 Review-backed `pull-run-push push` 均已退役，
+代码保留供离线用例与历史回查。见[导题合同](../../docs/import/agent-contract.md#当前送审网页发布owner-2026-12-04-定)。
 
 ## 待办(productionization 续)
 

@@ -26,7 +26,8 @@ there only for papers inside a current Owner batch authorization.
    window boundary: `fast-import.mjs asr-extra <id> --start … --end … --tag …`, then
    resume that worker with the new evidence paths. Judge the boundary as described
    in Rules; do not leave it to the Owner.
-4. `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets and
+4. Complete the required [lecture writing and dual review](../../../docs/import/agent-contract.md#当前公共卷增量与消费者)
+   for each new real exam (Owner 2026-12-04 定). Run `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets and
    the printed writing-reference outline.
 5. Nothing blocking: `fast-import.mjs submit <id>` uploads the Candidate and captures
    Screen tiles. Inspect the tiles.
@@ -53,9 +54,9 @@ reused by ID, so do not redispatch workers.
   misspellings, OCR-like character slips, a plainly missing word) to the intended
   text and log each in the proofread report as original → corrected with the
   reason. Keep the source wording only when the fix is genuinely ambiguous or could
-  change an answer, and record why. An answer that the passage, the original article
-  or other circulated keys clearly contradict is corrected the same way, with its
-  evidence.
+  change the meaning, and record why. Effective answer changes follow the
+  [root approval rule](../../../AGENTS.md#product-and-import-boundaries).
+  (Owner 2026-12-04 定.)
 - Listening boundaries are judged by the agent to 0.01 s, not handed to the Owner
   (Owner 2026-11-28). Evidence: Apple word-level ASR and faster-whisper word times
   over about 3 s on each side of the boundary, plus the ffmpeg `silencedetect` or
@@ -70,9 +71,10 @@ reused by ID, so do not redispatch workers.
   cut in a new revision after the agent checks the evidence.
 - Never keep a cut that clips a word to preserve lecture sentence timings, an older
   spelling-review binding or a packaging gate. Realign that segment's sentence
-  start/end times to the new cut (text unchanged) and submit them together. If only
-  a code change gets past the gate, stop and report the gate; do not submit the
-  clipped version.
+  start/end times to the new cut (text unchanged) and submit them together. If
+  tooling produces the wrong output, fix it under the
+  [root delivery rule](../../../AGENTS.md#ship-to-main), retain the gate and report
+  the fix. (Owner 2026-12-04 定.)
 - Use `listening-owner-review-pack.mjs` only when both readings physically have no
   silence to cut in (overlapping speech, music over words), serve the pack at
   `http://127.0.0.1:19080/`, and say why. Engine disagreement, window

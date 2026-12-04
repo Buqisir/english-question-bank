@@ -137,8 +137,10 @@ After faithful materialization and before answer checks, summaries and metadata:
    through the complete Screen/PDF preview.
 
 Correct unambiguous misspellings, obvious grammar errors and repeated ordinary
-spaces between words, including questions, options, answer words and writing
-material. A real dictionary word can still be an evidenced typo in context.
+spaces between words using the existing source-text review. Apply obvious spelling and grammar
+corrections in stems and options and list each in the report (Owner 2026-12-04 定,
+[BUB-341](https://linear.app/bubububu/issue/BUB-341)). For changes to an effective
+answer, follow the [Owner approval rule](../../AGENTS.md#product-and-import-boundaries). A real dictionary word can still be an evidenced typo in context.
 There is no presumed deliberate-misspelling exemption for distractors. Record
 categories `spelling`, `grammar`, `whitespace`, or `punctuation` with Chinese contextual reasons.
 Use whole-word spelling edits, minimal whole-word/phrase grammar edits, and only
@@ -160,7 +162,7 @@ clear corrections. Send `nonBlockingDoubts` only with the final preview for the
 Owner to glance at; never pause midway for these judgments. No doubts means no
 extra Owner task. Approval/publication retain their existing separate boundary.
 The successful `push` result includes `spellingReview` with the retained doubts
-for this exact Candidate. Relay these in the same Amp message as the preview;
+for this exact Candidate. Relay these with the preview in the working conversation;
 do not create another website review page or require an extra approval. On
 resume, `verify-spelling` reconstructs the handoff from the retained report.
 
@@ -325,34 +327,23 @@ an Owner spelling-approval step. Historical workspaces without the policy remain
 compatible; adding a report explicitly opts their current Candidate into the
 overlay. Do not rewrite an existing finalized revision or claim it was reviewed.
 
-### 当前送审、网页发布（Owner 2026-10-14 确认）
+### 当前送审、网页发布（Owner 2026-12-04 定）
 
-当前流程为：在 Amp 准备和校对 → Owner 明确「可以送网页审核」→ Agent 提交
-该 Candidate → Owner 在 `/ops/` 点击卷名直接打开精确 revision 的 Screen →
-Owner 点击「发布到题库」。导题授权本身不是 Candidate 送审授权；新版修改后也
-须重新获得送审确认。OCR 准备/校对不等于最终 Candidate 送审。隔离本地预览可以
-用于 Amp 讨论，但不得因此自动上传生产 Candidate。
+在本机准备和校对。Owner 一次授权该批送审，涵盖同批后续 revision。Agent 在授权范围内
+提交 Candidate，Owner 在 [现行审卷页](https://eqbank.cc/?view=ops-review) 查看精确 revision
+的 Screen 与 PDF、确认返修问题，按需点「仅向管理账号发布」或「发布到题库」（公开）。
+OCR 准备和隔离预览可先在本地进行。Agent 只送审，发布由 Owner 在网页执行。
+见 [根规则](../../AGENTS.md#goal-authorization)。（Owner 2026-12-04 定。）
 
-网页只保留试卷列表、精确 Screen 链接、发布与退回修改；不再用 Owner 三栏
-工作台、独立版式认可或授权兑换页作为日常必经步骤。退回写入绑定当前 revision
-与 bundle 的问题，Agent 在 Amp 处理并在新 revision 中声明解决；Owner 在列表
-确认问题已解决后才能发布。旧版本和证据保留，不删除、不自动认可新版。
+页面直接调用 Owner 会话的 revision publish 接口，服务端核验同源、revision、bundle、
+renderer、未解决问题和不可变文件，复用原子 publisher。相同目标的重读以现有回执为准；
+失败或 UNKNOWN 先只读对账。历史 CLI promote 及默认关闭的 scoped publication
+请求与兑换接口均已退役为操作入口，保留代码。旧 `/ops/` 是旧审卷页。
+发布可见性有 `staff`、`public` 及数据模型保留的 `withdrawn`；当前没有下架入口。
+（Owner 2026-12-04 定，[BUB-343](https://linear.app/bubububu/issue/BUB-343)。）
 
-「发布到题库」一次点击明确表达认可当前版本和向用户公开两项意图；服务端仍
-分别保存 approval 与 promotion。Owner 会话、同源校验、精确 revision/bundle/
-renderer、未解决问题、真实文件与 Canonical publication 门禁缺一不可；公共卷
-仍记录 `layout_only`，不扩大为答案或音频语义认证。服务器直接执行既有单卷
-publisher，不依赖 Amp 在线，也不向浏览器提供 ship token。重复点击只读回原
-promotion；发布中、失败或 UNKNOWN 不由网页自动恢复/重试。先只读对账，必要的
-恢复另取明确授权。既有 Agent recovery 与默认关闭的 scoped publication 路线仅
-供明确授权的历史/恢复事务，不是网页发布的前置步骤。
-
-本流程不自动发布已在 Review 的任何卷，不修改旧认可记录，不恢复网站导题。
-代码部署仍须单独授权。以下历史「认可后再口头要求上线」描述不再约束上述网页
-直接发布动作；聊天里的「可以送审」始终不是发布授权。
-
-Owner-facing delivery uses a direct exact-revision website Screen preview,
-not the OPS dashboard. Send the OCR report in the Amp conversation: source
+Deliver the direct exact-revision website Screen preview and OCR report in the
+working conversation: source
 location, original recognition, corrected text and reason; distinguish OCR
 repairs from evidenced source spelling/layout errors. For long reports, give
 a concise summary and attach the full details. A separate report portal is not
@@ -363,13 +354,7 @@ changing the preview entrypoint does not approve or publish the paper.
 
 Imports and their summary/metadata workers run locally, with one writer per paper.
 Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用 `importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
-生产送审须在本批授权范围内，升卷和发布须另获明确授权。
-Owner publication uses the authenticated list above. Plain chat is not server-authenticated
-publication authorization. For retained legacy scoped publication, see
-`docs/cuts/orb-import-single-paper-promotion/spec.md` for activation and recovery
-boundaries. Normal paper publication is a data operation; code/standard changes
-still require their own reviewed deployment transaction.
-
+生产送审、批次修订和 Owner 网页发布见[当前规则](#当前送审网页发布owner-2026-12-04-定)。
 Before any Review network access, bind the exact authorized API origin in the
 local `.amp/import-review-origin` file (one HTTP(S) origin, no credentials).
 Dedicated import-profile Orbs refuse Review access without this disk binding;
@@ -383,8 +368,8 @@ This guards accidental target changes; it does not grant authorization or stop
 a local writer from deliberately changing the binding. Source-intake and direct
 HTTP tools are separate surfaces and remain subject to the same Goal boundary.
 
-External analyzed-package audio is heard in the ordinary Candidate Screen review and covered by
-ordinary Screen/PDF approval. New approvals persist `external-listening-owner-review-v2` with
+External analyzed-package audio is checked by the Agent. Owner gives ordinary
+Screen/PDF approval without playing the entire MP3 (Owner 2026-12-04 定). New approvals persist `external-listening-owner-review-v2` with
 `reviewMethod: owner_screen_pdf_approval`, exact counts/audio identity, actor, and time; there is no
 separate playback/cohesion/safety checklist. Historical v1 receipts remain valid and exact. Raw-source
 Listening evidence and quick-check gates are unchanged.
@@ -401,13 +386,10 @@ These local changes have not been deployed or activated in the live controller.
 > CLI 对不合格的 metadata 发出告警并剔除，送审照常。无 profile 的历史工作区和
 > external `analyzed_package` 继续原九份分析合同，恢复时不得迁移身份。
 
-本地导入 NCK1 前先读完本合同。Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用
-`importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
-生产送审须在本批授权范围内，升卷和发布须另获明确授权。
-新卷由 Owner 明确发起，按下文 off-ledger 本地文件流程初始化，不伪造台账记录。
-预览确认与上线是两步：提供真实 Screen 和四款 PDF，确认后仍须 Owner 明确要求
-上线才可执行单卷 promotion。改标准或程序时，按
-[AGENTS.md](../../AGENTS.md#ship-to-main) 的交付范围执行，仅 CI 或部署工具链改动走 PR。
+新卷由 Owner 发起，按本机 off-ledger 文件流程初始化。临时修复导题工具按
+[根交付规则](../../AGENTS.md#ship-to-main)执行，包括适用的保护路径审批和审查。
+（Owner 2026-12-04 定。）
+
 正式私有文件存储及网站年月／产品访问已有本地候选，尚未部署；私有R2未配置，
 本地源副本仍保留。按[四产品存储合同](../product/paper-pdf-products-v1.md)执行，
 不把普通导题授权当成生产配置、R2写入或上线授权。
@@ -428,7 +410,7 @@ analyzed package 保留已有 config/profile：
   paper/source/candidate IDs、输出 schema、版本化 prompt、全部目标 group、权威答案及每个
   paragraph ID/content。生成后用 `verify-summaries` 检查绑定、严格 schema 和完整且唯一覆盖。
   `review.mjs push` 上传原始 bytes、summary sidecar 和 digest 进入不可变 Review revision。
-  Owner 明确 Review，认可不公开；只有后来明确“上线 <paperId>”才可 promote。摘要是
+  Owner 从现行审卷页发布。摘要是
   AI-derived 辅助信息，不是源权威、教学解析或语义准确性认证。
 
 ### 当前公共卷增量与消费者
@@ -437,10 +419,11 @@ analyzed package 保留已有 config/profile：
 metadata sidecar 已贯穿不可变 revision、Review store、promotion、发布存储和公共检索消费；
 写作相似题 UI 仍未实现。具体字段、生产者/消费者和阶段见计划。核心边界如下：
 
-- 无讲评时 Owner 只审核最终 Screen/PDF 版式，receipt 为 `approvalScope: 'layout_only'`；
-  完整 NCK1 public 卷可设 `config.withTeachingAnalyses: true`，九份 staged 输入完整校验后投影五类 sidecar，
-  听力讲评可选、有则校验。Owner 2026-11-12 决定随卷审阅讲评，新批准用 `layout_and_analysis`，作为精选官方参考发布。
-  旧制全国/浙江卷不在本次范围。Print HTML 仍是 PDF 内部步骤；不声称人工核验摘要、标签、原题或答案映射。
+- 每套新导真题须交讲评并过双审。完整 NCK1 public 卷使用 `config.withTeachingAnalyses: true`，
+  九份 staged 输入完整校验后投影五类 sidecar，听力讲评可选、有则校验。流程见
+  [讲评双审](https://github.com/Buqisir/english-question-bank/blob/main/docs/agents/cloud-lecture-review.md)。
+  有讲评的新批准用 `layout_and_analysis`，仅版式沿用 `layout_only`。Print HTML 仍是 PDF
+  内部步骤。答案等源事实由前置门禁检查。（Owner 2026-12-04 定。）
   已送审无讲评 revision 继续有效，旧批准不升格；讲评不进入三款题卷或 answerOnly。
 - OCR/提取、proofreading、source-answer transcription check 及自动 source/schema/coverage/
   answer validation 仍由既有程序/AI 导入路径完成。缺失或冲突来源通过既有 Materialization
@@ -528,11 +511,12 @@ Orb setup，也不要在导题中途安装或升级依赖掩盖失败。`.agents
 副本、本地凭据和实核 loopback origin；不可原地启动备份或执行旧 Orb launcher/PID。
 
 导题审核使用独立 Review DB 与文件目录作为 QA 事实源；Candidate 不进入正式题库。
-消费端网站不导题，`/ops/` 只做人工审核与 Agent 反馈，不运行 LLM。
+网站提供管理、审卷和发布，导题在本机执行。现行审卷入口为 `/?view=ops-review`。（Owner 2026-12-04 定。）
 
-## 开局（Owner给源材料与考试年月，其余由Agent处理）
+## 开局（Owner 给源材料，Agent 提取卷号和考试年月）
 
-Owner 2026-10-07更新输入：只交完整源材料与考试年份、月份，不再逐卷填写其余字段。
+模型从源文件夹名或首页提取卷号和考试年月，找不到或证据冲突才问 Owner。正式卷名仍以
+试卷首页题头为准。（Owner 2026-12-04 定。）
 Agent下载或定位源文件，确定绝对路径，按实际内容识别 `question_source`、`official_answers`
 或 `question_and_answers`，不按临时文件名猜角色。正常导入至少一份完整试题源和一份
 权威答案源；若暂时只有题卷，走下述source-only暂存，不进入普通导入状态机。
@@ -543,8 +527,8 @@ Agent下载或定位源文件，确定绝对路径，按实际内容识别 `ques
 如实出处和其余导题字段由Agent按源及固定NCK1合同生成，不要求Owner
 重新录入，不用文件名或答案册标题代替卷名。实际缺源、题头歧义、明确日期冲突才报具体异常。
 
-考试年月独立于卷名，取Owner输入，供题目沿所属Source按时间索引；不从学年、导入时间、
-paperId或题头猜考试年月，不虚构日。新卷缺年月不能冒称准备完成。本地init和attach-answers
+考试年月独立于卷名，供题目沿所属 Source 按时间索引。用开局提取的考试年月，
+不以导入时间替代，不虚构日。新卷缺年月不能冒称准备完成。（Owner 2026-12-04 定。）本地init和attach-answers
 接受`--year`／`--month`并封存到config与source manifest；raw-source intake 的
 `source-intake.mjs init`或首次`continue`也须传这两个参数，续跑不得丢失或推断年月。
 已有初始化的续跑、音频补充和 analyzed-package 沿用各自已封存的身份与日期。
@@ -703,7 +687,8 @@ complete set仍必须通过正常Materialization、答案覆盖检查和Owner Re
 
 ## 单 writer
 
-同一 `paperId` 同时只允许一个 writer。发现该目录已有另一会话在写 → 停，不要并行、不要抢写。多卷并行本契约不做产品化。
+可在同一工作树并行多卷，每卷一个 writer，仅写该卷的 papers 和 OCR 工作目录。
+同一 `paperId` 已有人写时停止并协调，生产上传遵循串行护栏。（Owner 2026-12-04 定。）
 当 source-intake snapshot 的 mode 为 `analyzed_package` 时，必须改走
 `source-intake.mjs init` 内的确定性完整包准备器，并遵循
 `docs/import/analyzed-package-contract.md`；不得把 ZIP 作为 universal `--source`，不得
@@ -715,26 +700,17 @@ Import Agent 凭据读取目标 Paper，核对 snapshot 的 `baseRevisionId` 仍
 实际 prepared projection digests、base revision 和备份路径。同一 submission 重跑 init
 只核对 receipt 与当前 workspace，不再次替换。后续 Review upload 把 receipt 的 base
 revision 纳入 bundle identity，服务端再次以当前 revision 比对，冲突即拒绝。
-以下 B 路径与九份教学分析规则只适用于历史 absent-profile 工作区和 external
-`analyzed_package` 的既有分析合同，不适用于 `public-paper-v1`。这部分教学方法与实验
-材料继续保留，不能据此给新 raw-source 卷补分析、Embedding 或语义标签。
+历史 absent-profile 和 external `analyzed_package` 仍按各自分析合同恢复。
+新导真题讲评按[当前讲评规则](#当前公共卷增量与消费者)执行，其他既有派生字段合同不变。
+（Owner 2026-12-04 定。）
 
 九份教学分析必须按 staged contract 拆给聚焦任务：阅读 A—D 各自独立，七选五、完形、语法填空、应用文、读后续写各自独立；不要让一个模型上下文包办整卷。该卷唯一 writer 负责汇总，同一工作树内默认逐份写入；并行只能做纯读取，或使用独立工作树和不重叠写面。九份齐全后统一跑确定性 projection，再由一个只验不写的任务检查串题、非精确证据、答案/ID 漂移、模板化复读和不恰当篇幅。不得以多 writer 绕过 Materialization、revision 或认可合同。
 
-### B 路径：Low 直接解析，项目内正式校验
+### 现行本机执行（Owner 2026-12-04 定）
 
-采用 Owner 选择的 B：每组由新的普通 Low 线程直接生成，启用 fast，不调用 Oracle、
-`nck1_analyze_group`、`amp.ai.generate` 或其他模型。不再使用旧 Grok 解析插件。
-自动 webhook/dispatcher 已退休。Owner 明确发起的新导题若需要独立线程，
-用 `create_thread` 显式指定本地 runner 与内置 Low，不覆盖模型或推理档位，
-创建时显式 `features: []`；旧绑定仍保留，不自动创建替代线程。
-新 public-paper-v1 摘要与检索元数据同样使用内置 Low，
-优先复用合适的本地 Low 线程；必须新建时显式传 `agent_mode: low`、`features: []`、
-`executor: runner`、当前本机 `runner_id` 及允许的 `working_directory`，不传 Import Project。
-先核对独立工作树、同版合同/校验代码和不重叠写面；不得为了访问当前 checkout 重建线程。
-不再注册自定义 Low 副本；Low 跟随 Amp 的模式配置，不保证固定为 DeepSeek。
-若 Low 不可用则停止，不切换模式或调用 Oracle/Task。实际 provider/model/usage 仍须实测。
-已绑定 coordinator/lease 不擅自迁移。远端历史任务仅保留证据，不因本地改路由恢复远端 writer。
+新导题在本机按 [Droid 快速路径](droid-fast-path.md)与素材适用的工序执行。旧 Amp 内置
+Low、`create_thread`、`features: []` 和 Low 不可用即停止的约束属于历史 Amp 流程。
+已绑定 coordinator 或 lease 保持原身份，远端旧任务保留证据。
 
 ### 已退休的自动接卷与历史恢复
 
@@ -751,7 +727,7 @@ journal 位于 `.scratch/source-intake-dispatch/<submissionId>/`，目录 0700�
 
 ### 历史解析模式
 
-以下 Low + fast 仅适用旧解析合同，不覆盖上面的新 public-paper-v1 路径。
+以下 Low + fast 属于旧 Amp 解析合同的历史记录。
 旧解析或校对若使用 Medium，使用普通速度，不启用
 fast。通过 `create_thread` 派发 Medium 时显式传 `features: []`，避免继承父线程的
 fast；这不是切换默认生成模式、项目路由或迁移既有 coordinator/lease 的授权。
@@ -808,9 +784,8 @@ Worker 完成或失败都主动回报文件路径、字节数、SHA256、正式�
 Low 是模型模式，不代表计算资源规格。扫描/OCR、ASR 与渲染前记录实际 CPU、内存、
 可用磁盘和耗时；资源不足先降低并发，不自动转云端、放宽门禁、转移 claim 或重复导入。
 
-可并行的只有互不写同一状态、输出路径唯一的逐页读取/转换/复核工作；并发必须有界并
-给 Agent 与系统工具留余量。Materialization、`verify`、`build`、revision、lease、handoff
-和 promotion 继续由该卷唯一 writer 串行提交。CPU 只加速本地文档处理，不提高 AI
+多卷可在不重叠的卷目录并行处理；同卷只并行互不写同一状态、输出路径唯一的工作。并发有界并留系统余量。（Owner 2026-12-04 定。）Materialization、`verify`、`build`、revision、lease 和 handoff
+继续由该卷唯一 writer 按序提交。CPU 只加速本地文档处理，不提高 AI
 答案权威，也不替代扫描件逐页视觉复核。
 
 ## 文件夹接口（agent ↔ 导题后台）
@@ -951,7 +926,7 @@ node scripts/import-pipeline/review.mjs preflight <paperId>
 
 新卷先走统一材料化缝。导题过程中**不改** `nck1-paper-standard.md` 来过闸（标准修订须 owner 另拍板后落档）。不绕闸。同一门禁最多自动修 **2** 次，仍红 → 写 `signals/blocked.json`（`gate_failed`）并停。
 
-0. 先运行环境 `preflight`，再生成 `materialization/nck1-source-materialization-v1.json`。已知 NCK1 结构的 DOCX pair 运行 `node scripts/import-pipeline/universal-nck1.mjs materialize <paperId>`：producer 确定性解析段落、表格、题号、section、blank 与权威答案，生成逐段 locator、候选骨架和 `nck1-docx-materialization-review-v1.json`。它绝不解题补答案；语义不唯一时 `disposition` 为 `needs_agent_review`，只在 `review.required` 留结构化异常，Materialization `issues` 非空并失败关闭。Agent 审这些异常；`public-paper-v1` 随后生产逐正文段落摘要，完整 NCK1 卷可选择随卷讲评；历史 absent-profile / external `analyzed_package` 仍按既有合同必需九份教学分析。任何派生内容中的正确项只能抄自该 Materialization 的权威答案；AI 绝不解题补答案。producer receipt 绑定版本与全部 source digest；源未变时直接 resume，若 Agent 已编辑 Materialization 则标记 `agent_modified` 且不覆盖。源字节漂移必须新建 Source Capture。PDF 有文本层直接转录；扫描 PDF 先 OCR 后逐页视觉复核；其他载体按原规则处理。DOCX 正文每个源 `<w:p>` 必须一对一生成独立 `paragraph` block，并用指向该段的 `docx_part` locator；禁止把相邻段落合并，也不要把阅读 A/B/C/D 等独立篇目标记写进正文。两篇写作必须保留源顺序：题干 →（续写标题与逐段材料）→ 独立 `注意` 结构 → 框内给定标题/称呼或两条续写开头语；`注意` 保留源本来的组合段，或保留“注意：”及其后一个或多个编号段，不得为了统一视觉而合段；必须含词数且与 `wordCountTarget` 一致，源有答题格式或其他编号说明时一字不漏。续写 `material` 每项一对一对应一个源段落，给定标题、称呼和开头语不得混进题干或材料。DOCX 初始化时自动产生不可变 PDF rendition，形状绘图从 rendition 按页裁。语义表格必须为 `table`，整表截图只能作 `visual_proof`。当前媒体助手只允许确定性提取/裁剪；清晰图只裁准和摆准。未来低清图若启用AI辅助候选，必须保留原图、禁止擦水印，绑定原图/候选digest，经`/ops/`并排及overlay/闪烁逐项人工确认后，才可由三面共同引用同一候选；该确认gate实现前仍不得生成式重画。用 `universal-nck1.mjs extract-docx-media` 或 `crop-pdf` 确定性生成媒体。
+0. 先运行环境 `preflight`，再生成 `materialization/nck1-source-materialization-v1.json`。已知 NCK1 结构的 DOCX pair 运行 `node scripts/import-pipeline/universal-nck1.mjs materialize <paperId>`：producer 确定性解析段落、表格、题号、section、blank 与权威答案，生成逐段 locator、候选骨架和 `nck1-docx-materialization-review-v1.json`。它绝不解题补答案；语义不唯一时 `disposition` 为 `needs_agent_review`，只在 `review.required` 留结构化异常，Materialization `issues` 非空并失败关闭。Agent 审这些异常；`public-paper-v1` 随后生产逐正文段落摘要，每套新导真题须随卷交双审讲评（Owner 2026-12-04 定）；历史 absent-profile / external `analyzed_package` 仍按既有合同必需九份教学分析。任何派生内容中的正确项只能抄自该 Materialization 的权威答案；AI 绝不解题补答案。producer receipt 绑定版本与全部 source digest；源未变时直接 resume，若 Agent 已编辑 Materialization 则标记 `agent_modified` 且不覆盖。源字节漂移必须新建 Source Capture。PDF 有文本层直接转录；扫描 PDF 先 OCR 后逐页视觉复核；其他载体按原规则处理。DOCX 正文每个源 `<w:p>` 必须一对一生成独立 `paragraph` block，并用指向该段的 `docx_part` locator；禁止把相邻段落合并，也不要把阅读 A/B/C/D 等独立篇目标记写进正文。两篇写作必须保留源顺序：题干 →（续写标题与逐段材料）→ 独立 `注意` 结构 → 框内给定标题/称呼或两条续写开头语；`注意` 保留源本来的组合段，或保留“注意：”及其后一个或多个编号段，不得为了统一视觉而合段；必须含词数且与 `wordCountTarget` 一致，源有答题格式或其他编号说明时一字不漏。续写 `material` 每项一对一对应一个源段落，给定标题、称呼和开头语不得混进题干或材料。DOCX 初始化时自动产生不可变 PDF rendition，形状绘图从 rendition 按页裁。语义表格必须为 `table`，整表截图只能作 `visual_proof`。当前媒体助手只允许确定性提取/裁剪；清晰图只裁准和摆准。未来低清图若启用AI辅助候选，必须保留原图、禁止擦水印，绑定原图/候选digest，经`/ops/`并排及overlay/闪烁逐项人工确认后，才可由三面共同引用同一候选；该确认gate实现前仍不得生成式重画。用 `universal-nck1.mjs extract-docx-media` 或 `crop-pdf` 确定性生成媒体。
    应用文在「注意」后还有素材/图片、末尾另有给定语时，producer 不得仅凭单格表格自动判为答题框。Agent 逐页确认后，可在 finalize OCR 报告 / spelling / Candidate 摘要之前运行 `node scripts/import-pipeline/ocr-proofread.mjs writing-givens <paperId> --group <groupId> --refs <blockId1,blockId2,...> --agent-confirmed`。按 `givenSkeleton` 顺序显式列出全部源 block ID，命令只升级为 v7 并写入 `writingTask.givenBlockRefs`，不推断、移动或改写原文字/角色，也不清除其他 issues。校验不通过则不落盘。它沿用既有 Agent 编辑 Materialization 的机制：producer receipt/review 不变，inspect 显示 `agent_modified`，随后仍走 verify/build 和 digest-bound Teacher Confirmation。预览可加 `--output <path>`；读取树外只读输入时使用 `--input <materialization.json> --output <different-path>`，不会覆盖来源。
    独立 question_source PDF 中 Reading、cloze 或 grammar-fill 的同一自然段跨页时，保留两份封存 item、原文字和 Materialization block，不在 OCR 中重打整段、不合并或删除历史 correction entry。Agent 对照相邻原页确认同段、续行不缩进后，先运行 `node scripts/import-pipeline/ocr-proofread.mjs paragraph-join-plan <paperId> --group <groupId> --items <completeItemId1,completeItemId2> --reason "<原图核读事实>" --output <new-plan.json>`。计划绑定当前 Materialization、原 source bytes、evidence、confirmation 和 receipt 摘要，展示完整源片段及唯一连接空格；命令完整 replay 源与 validator，通过才写计划。核对后运行 `node scripts/import-pipeline/ocr-proofread.mjs paragraph-join-apply <paperId> --plan <new-plan.json> --agent-confirmed`。新计划为 plan-v2，apply 仅升级为 Materialization-v12 并增加 relation-v2 `paragraphJoins`（authority-v78 / adapter-v16）；Canonical 将两片段编成一个自然段，保留两个来源及原 correction 指针。仅接受同文档相邻页、同一源派生 family/slot/group、相邻正文 item/block，期间只能有已确认家具；跳页、夹图、跨组、重复消费、摘要漂移和其他未决 issues 均失败关闭。该入口不自动扫描、推断或批量应用。`--paper-dir <read-only-paper-dir> --output <new-file>` 可生成树外输入的计划/预览，输出须在源目录外，且不得覆盖已有文件。
    新关系接受原封存 confirmation-v2 或 v3，按真实版本完整重放；旧 relation-v1 保留 v3-only 语义。不改 confirmation/evidence/receipt/PDF 字节，不做 v2→v3 重标或同 evidence 重封。Reading 仍只含 text；cloze/grammar-fill 保留原 text/blank_ref 顺序、原题号与 question/blank 映射。每处关系依次重新 plan/apply，后续计划必须绑定上次 apply 后的 Materialization，不共用旧摘要。跨页拆 blank token、多页链、裁空格、删连字符或自动找关系均不支持。本地 receipt 仅证明本地原件闭包；远端 registered revision/confirmation、Teacher Confirmation 及 Review 准入仍按原流程核验。此兼容不放开新 source references 的 producer-version 门禁（PR #613）；新派生产物继续使用 current producer，不能自报旧版本。
@@ -1000,27 +975,18 @@ node scripts/import-pipeline/review.mjs preflight <paperId>
 
 ## 停点
 
-- **不对答案（人）。** 答案随解析字段做全；托底是 AI Answer Transcription Check。
-- **网页 QA（人）必留。** Owner 从 `/ops/` 卷列表打开精确 revision 的真实 Screen 与 PDF。对 `public-paper-v1`，Owner 只认可最终渲染版式，不逐项核对摘要、metadata、原题准确性或答案映射；这些由前置自动门禁闭合。认可 receipt 必须明确该限制。历史 absent-profile / external `analyzed_package` 保持原审核合同，不能静默改类。问题绑定 immutable revision。
-- **发布。** Owner 点击「发布到题库」同时认可并公开当前版本；Agent 送审后停下，不代点、不以聊天送审授权运行 promotion。
+- **答案。** Agent 通过 Answer Transcription Check 核对来源与映射。怀疑生效答案有误时，
+  先走[根规则的 Owner 批准](../../AGENTS.md#product-and-import-boundaries)。（Owner 2026-12-04 定。）
+- **网页 QA 和发布。** Owner 查看精确 revision 的真实 Screen 与 PDF，发布按
+  [当前规则](#当前送审网页发布owner-2026-12-04-定)。Agent 送审后停。
 
-## 历史 CLI 上线与恢复（非日常流程）
+## 历史 CLI 发布与恢复（已退役）
 
-以下命令仅供已明确授权的历史或恢复事务复现，保留其 token、锁与收据边界。
-它们不是当前网页「发布到题库」的前置步骤；本节的另说上线要求仅适用于该 CLI 路线。
+以下技术细节仅供历史记录和失败回执对账。CLI promote 及口头要求 Agent 发布的路线
+已退役，代码保留。Owner 从现行审卷页发布。（Owner 2026-12-04 定。）
 
-网页认可后仍然停下。只有 Owner 在**当前线程**直接说 `上线 <paperId>` 后，才可运行：
-
-```bash
-node scripts/import-pipeline/review.mjs promote <paperId> --owner-said-ship
-```
-
-运行时提供 `QUESTION_BANK_IMPORT_OPS_ORIGIN`、低权限
-`QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN`，以及只在本次明确上线动作中提供的独立
-`QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN`。两个 token 必须不同；日常 Project Orb Secret
-只安装 Agent token，不能长期取得 ship token。命令先以 Agent token 读取当前最新
-approval 并摊开 revision 与全部 digest，再以 ship token 请求 promotion。网页 Cookie、
-Owner 网页会话、Agent token 都不能调用写入口。
+<details>
+<summary>历史 CLI、保护锁和回执说明</summary>
 
 ### 硬前置
 
@@ -1086,21 +1052,21 @@ QA 之后 Owner 必须另说“上线”（当前口头，不是历史聊天里�
   与时间已落 Review DB。
 - `promotion.state=failed`：已知拒绝或明确 abort；重试仍需新 Owner 口令。
 
-## 写作分析（旧分析合同必交）
+</details>
 
-权威在本仓库。以下仅适用于历史 absent-profile / external `analyzed_package`，不适用于
-`public-paper-v1`；保留其教学 doctrine 与实验材料，不要删除或改写成公共卷摘要合同。
-适用卷必须按下面交稿，不要发明替代合同，也不要只改当前这一套。消费端讲评已能展示应用文 ReviewCard 与续写 `continuationAnalysis`；旧卷迁移仍是后续工作。
+## 写作分析
+
+新写真题讲评使用下面的写作版本。历史工作区按原合同和既有产物版本恢复。
+（Owner 2026-12-04 定。）
 
 - **应用文**：生产提示词是 `prompts/application-writing-model-answer-v4.md`（2026-11-24 起，规范 `docs/cuts/application-writing-v4/spec.md`；agent 入口：`prompts/application-writing-agent-entrypoint.md`）。运行时只给 V4 加完整题面，不附共享教学心法。落盘 `modelAnswer`（= 标准版 `standard.essay`，逐字相同）+ `applicationAnalysis`（`application-analysis-v4`：`taskCard`、`standard`、`advanced`）+ 源有则 `officialModelAnswer`；新写不再生成 ReviewCard。形状和规则闸：`node scripts/verify-application-analysis-v4.mjs`。V3 时代落盘的 `modelAnswer` + ReviewCard 仍合法，原样展示。完整 payload 时点击答题框打开讲评，不新增 tab，不按 2022-i / 2024-i 白名单决定入口；V4 的展示见同一规范的工单 03。
 - **读后续写**：生产提示词是 `prompts/continuation-writing-model-answer-v3.md`（2026-11-24 起，规范 `docs/cuts/continuation-writing-v3/spec.md`；agent 入口：`prompts/continuation-writing-agent-entrypoint.md`）。运行时只给 V3 正文加结构化题面，不附共享教学心法。落盘 `modelAnswer`（= 标准版 `standard.essay`，逐字相同）+ `continuationAnalysis`（`continuation-analysis-v3`：`reading`、`taskCard`、`standard`、`advanced`）+ 源有则 `officialModelAnswer`。形状和规则闸：`node scripts/verify-continuation-analysis-v3.mjs`。回填路线另需独立审稿 `<key>.review.json` 为 `PASS` 才落盘。V1 / V2 时代落盘的 `continuationAnalysis` 和旧 `continuationDesign` 仍合法，原样展示；V3 的展示见同一规范的工单 03、04。
 
 ## 导题后台
 
-生产同域入口 `/ops/`；本机同源壳为 `node import-ops/server.mjs`（默认
-`http://127.0.0.1:8790/ops/`，代理到 `EQB_APP_ORIGIN`）。Owner 能提问题、验证
-修复和认可；`import_agent` 真实服务账号能读取待办、查看同一表面和回复，但不能
-关闭问题、认可或上线。页面只读展示 promotion 审计状态；无 LLM 动作、无生产按钮。
+生产入口为 [现行审卷页](https://eqbank.cc/?view=ops-review)，`/ops/` 是旧页。
+Owner 可以提问题、验证修复并从现行页发布；`import_agent` 可读待办和回报修订。
+发布授权见 [根规则](../../AGENTS.md#goal-authorization)。（Owner 2026-12-04 定。）
 
 ## 禁止
 

@@ -1,7 +1,7 @@
 # ADR-0020: 已认可 Review 只通过服务端单卷原子 promotion 上线
 
 - Status: Accepted for repository implementation (2026-08-30 task scope)
-- Production use: requires a later direct Owner “上线 <paperId>” command
+- Current production use: [Owner publication in Review](../import/agent-contract.md#当前送审网页发布owner-2026-12-04-定). The Agent CLI instructions below are historical. (Owner 2026-12-04 定.)
 - Upstream: ADR-0017, `docs/cuts/import-agent-closed-loop/spec.md`
 
 ## Context
@@ -19,7 +19,7 @@ Owner approval receipt bound to source, Candidate, visible structure, analysis,
 and bundle digests. It also has a distinct shipping token and a guard that
 freezes revision, issue, and approval mutation.
 
-## Decision
+## Original decision (historical CLI authorization)
 
 Production publication of an imported paper is one server-side promotion from
 the latest exact approved Candidate revision. There remain two human decisions:

@@ -171,7 +171,10 @@ A locally archived DOCX, PDF, image, or other source file brought into the workb
 _Avoid_: source file when it would confuse provenance with Source
 
 **导题后台** (Import Ops Console):
-The owner-only local web surface for watching NCK1 import progress and running the human pre-ship QA stop. It is separate from the consumer website runtime and is not a revival of website import UI; agents produce folder artifacts, and this console reads them. Content ship to production is not a console button: after QA, the owner must explicitly tell an agent to run the existing content-push script.
+The website review surface for checking exact import revisions and reporting corrections.
+Owner publishes papers from [the current review page](https://eqbank.cc/?view=ops-review).
+Agents produce and submit Candidates. The legacy `/ops/` page is retained separately.
+(Owner 2026-12-04 定.)
 _Avoid_: 管理后台 when a generic admin/ops surface is meant; Import Console as the sole English product name (Chinese name is canonical); treating QA-pass as automatic production push
 
 **AI Answer Transcription Check**:
