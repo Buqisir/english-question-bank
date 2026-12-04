@@ -1009,6 +1009,27 @@ evilRuntime.close()
     .map(surface => select(surface, officeText.indexOf(surface), 'office')))
   check('took office cannot expose the took off contextual sense or phrase',
     officeMatches.every(result => !result.otterSenseId && !result.phrases))
+  // 线上实况：獭獭词典在、旧词典文件缺失。没收录的词要答「暂未加入」，不能 503。
+  const otterOnlyRuntime = createPaperDictionaryRuntime({
+    rootDir: temp, loadSource: () => phraseSource,
+    env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: path.join(temp, 'missing-legacy.sqlite'), QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173' },
+  })
+  const otterOnly = async (selectedText) => {
+    const start = phraseText.indexOf(selectedText)
+    return lookup({
+      schemaVersion: 'paper-dictionary-request-v1', paperId: phraseSource.paperId, sourceRevision: phraseSource.sourceRevision,
+      segments: [{ streamId: 'passage', start, end: start + selectedText.length, selectedText }],
+    }, { ...context, paperDictionary: otterOnlyRuntime })
+  }
+  const unknownWord = await otterOnly('She')
+  const knownWord = await otterOnly('gave')
+  check('without the legacy file an unlisted word answers not-found instead of 503',
+    !dict.find('she') && otterOnlyRuntime.status().available === true
+    && unknownWord.statusCode === 200 && unknownWord.parsed.status === 'not-found'
+    && !unknownWord.parsed.otter && unknownWord.parsed.entries.length === 0)
+  check('without the legacy file a listed word still answers from the otter dictionary',
+    knownWord.statusCode === 200 && knownWord.parsed.otter?.entryId === 'w:give')
+  otterOnlyRuntime.close()
   phraseRuntime.close()
 }
 

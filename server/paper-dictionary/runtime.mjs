@@ -352,10 +352,15 @@ export function createPaperDictionaryRuntime({
       JSON.stringify([entry.entryId, sense.senseId, source]),
       { entryId: entry.entryId, headword: entry.headword, senseId: sense.senseId, glossZh: sense.glossZh, source },
     ])).values()]
-    const lexical = word && !entry && (dictionary().available || !phrases.length) ? lexicalEntry(word.surface) : {
-      dictionaryVersion: dictionary().meta?.dictionary_version || DICTIONARY_SCHEMA,
-      status: 'not-found', entries: [], attribution: '',
-    }
+    // 只在旧词典文件可用时回落查它。走到这里时 resolveSelection 已保证至少有一本词典可用，
+    // 所以旧文件缺失（线上实况）时，獭獭词典没收录的词按「暂未加入」答，不报 503。
+    const legacy = dictionary()
+    const lexical = word && !entry && legacy.available
+      ? lexicalEntry(word.surface)
+      : {
+        dictionaryVersion: legacy.meta?.dictionary_version || DICTIONARY_SCHEMA,
+        status: 'not-found', entries: [], attribution: '',
+      }
     return fitPayload({
       schemaVersion: DICTIONARY_RESPONSE_SCHEMA,
       requestId,
