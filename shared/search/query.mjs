@@ -5,6 +5,7 @@ import {
 } from './teachingFacetLabels.mjs'
 
 const graphemes = new Intl.Segmenter('und', { granularity: 'grapheme' })
+const wordSegments = new Intl.Segmenter('und', { granularity: 'word' })
 const latinBoundary = /[a-z0-9_]/
 const difficultyWords = ['高难度', '高难', '简单', '困难', '难题', '容易', '基础题']
 const opening = /^(?:帮我找(?:一道|一篇)?|找(?:一道|一篇|一些|(?=\s|[a-z0-9]|$))|围绕|关于|讲(?=\s|[a-z]))/u
@@ -124,7 +125,9 @@ function dictionaryMatch(text, start) {
     const values = (dictionary.get(text[start]) ?? [])
       .filter(([other, entry]) => other === word && entry.kind === condition.kind)
       .map(([, entry]) => entry.value)
-    return { end, ...condition, value: values.length > 1 ? [...new Set(values)] : condition.value }
+    const suffix = condition.kind === 'paperFamily' && !word.includes('卷')
+      ? text.slice(end).match(/^\s*卷/u)?.[0] : undefined
+    return { end: end + (suffix?.length ?? 0), ...condition, value: values.length > 1 ? [...new Set(values)] : condition.value }
   }
 }
 
@@ -191,7 +194,9 @@ const textEquivalents = new Map([
   ['报道', ['report']],
 ])
 
-const hanEquivalents = [...textEquivalents.keys()].sort((a, b) => b.length - a.length)
+const hanEquivalents = new RegExp(
+  [...textEquivalents.keys()].sort((a, b) => b.length - a.length).map(RegExp.escape).join('|'), 'gu',
+)
 
 function appendHanTerms(tokens, word) {
   const chars = [...word]
@@ -199,32 +204,26 @@ function appendHanTerms(tokens, word) {
   else for (let index = 1; index < chars.length; index++) tokens.push(chars[index - 1] + chars[index])
 }
 
+function appendEquivalentTerms(tokens, word, query) {
+  // Documents retain literal bigrams and share the query's concept boundaries.
+  if (!query) appendHanTerms(tokens, word)
+  const appendModifier = (modifier) => {
+    if (query || [...modifier].length === 1) appendHanTerms(tokens, modifier)
+  }
+  let from = 0
+  for (const { 0: label, index } of word.matchAll(hanEquivalents)) {
+    appendModifier(word.slice(from, index))
+    tokens.push(...textEquivalents.get(label))
+    from = index + label.length
+  }
+  if (query || from) appendModifier(word.slice(from))
+}
+
 export function tokenizeNormalized(text, { query = false } = {}) {
   const tokens = []
   for (const { 0: word } of text.matchAll(/\p{Script=Han}+|[\p{Script=Latin}\d]+(?:'[\p{Script=Latin}]+)?/gu)) {
-    if (!/^\p{Script=Han}/u.test(word)) {
-      if (!commonEnglish.has(word)) tokens.push(stem(word))
-      continue
-    }
-    if (!query) {
-      appendHanTerms(tokens, word)
-      for (const [label, terms] of textEquivalents) if (word.includes(label)) tokens.push(...terms)
-      continue
-    }
-    // Translate only a known concept. Its surrounding words remain retrieval terms.
-    let from = 0
-    for (let start = 0; start < word.length;) {
-      const label = hanEquivalents.find((label) => word.startsWith(label, start))
-      if (!label) {
-        start++
-        continue
-      }
-      appendHanTerms(tokens, word.slice(from, start))
-      tokens.push(...textEquivalents.get(label))
-      start += label.length
-      from = start
-    }
-    appendHanTerms(tokens, word.slice(from))
+    if (/^\p{Script=Han}/u.test(word)) appendEquivalentTerms(tokens, word, query)
+    else if (!commonEnglish.has(word)) tokens.push(stem(word))
   }
   return tokens
 }
@@ -236,13 +235,17 @@ const phraseEquivalents = [
 
 export function searchPhrase(raw, residualParts) {
   if (!residualParts.length) return
-  const text = raw.slice(residualParts[0].span[0], residualParts.at(-1).span[1])
-    .normalize('NFKC').toLowerCase().replaceAll('ß', 'ss').replace(/\s+/gu, ' ')
+  for (let index = 1; index < residualParts.length; index++) {
+    const previous = residualParts[index - 1].span[1]
+    const next = residualParts[index].span[0]
+    if (!/^[\s\p{Pd}]+$/u.test(raw.slice(previous, next))) return
+  }
+  const text = residualParts.map((part) => part.text).join(' ')
   const equivalent = phraseEquivalents.find(([label, terms]) => text === label || text === terms.join(' '))
   const words = equivalent?.[1] ?? text.split(' ')
   if (words.length < 2 || !words.every((word) => /^[\p{Script=Latin}\d]+(?:'[\p{Script=Latin}]+)?$/u.test(word))) return
   const latinPhrase = (content) => `(?<![\\p{Script=Latin}\\p{N}_])${content}(?![\\p{Script=Latin}\\p{N}_])`
-  const alternatives = [latinPhrase(words.map(RegExp.escape).join('[\\s-]+'))]
+  const alternatives = [latinPhrase(words.map(RegExp.escape).join('[\\s\\p{Pd}]+'))]
   if (equivalent) alternatives.push(RegExp.escape(equivalent[0]))
   if (equivalent?.[2]) alternatives.push(latinPhrase(equivalent[2]))
   return new RegExp(alternatives.join('|'), 'u')
@@ -255,6 +258,13 @@ export function tokenizeDocument(text) {
   if (terms.includes('ai') && !normalized.includes('artificial intelligence')) terms.push('artificial', 'intelligence')
   for (const _ of normalized.matchAll(/\bartificial\s+intelligence\b/gu)) terms.push('ai')
   return terms
+}
+
+function hasWordBeforeLink(fragment) {
+  const segments = wordSegments.segment(fragment)
+  const link = segments.containing(fragment.length - 1)
+  const previous = segments.containing(link.index - 1)
+  return link.segment === '的' && previous?.isWordLike && [...previous.segment].length > 1
 }
 
 export function parseSearchQuery(raw, { latestYear } = {}) {
@@ -309,7 +319,8 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
     const afterLink = rest[0] === '的' && dictionaryMatch(text, start + 1 + (rest[1] === ' ' ? 1 : 0))
     const linked = afterLink && start > 0 && (
       start === partStart || !lexical.test(text[start - 1]) ||
-      (introduction && start - partStart > 1 && ['type', 'genre', 'slot'].includes(afterLink.kind))
+      (introduction && ['type', 'genre', 'slot'].includes(afterLink.kind)
+        && hasWordBeforeLink(text.slice(partStart, start + 1)))
     )
     const noise = scaffolding ?? rest.match(connector)?.[0] ?? (linked ? '的' : undefined)
     const end = hit?.end ?? (numeric ? start + numeric.length : start + (difficulty ?? noise ?? '').length)
@@ -367,7 +378,7 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
     for (const { condition, scope } of ambiguousNews) {
       condition.kind = 'slot'
       condition.value = 'writing.practical'
-      residualParts.push({ text: '报道', terms: textEquivalents.get('报道'), ...scope })
+      residualParts.push({ text: '报道', terms: [...textEquivalents.get('报道')], ...scope })
     }
     residualParts.sort((a, b) => a.span[0] - b.span[0])
   }
