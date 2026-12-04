@@ -1038,18 +1038,25 @@ async function verifyBatchWriteBoundary(browser, mode) {
       poolStats: { totalInPool: groupIds.length, returned: groupIds.length },
     } }))
     const firstWriteHeld = Promise.withResolvers()
-    const summaryGate = Promise.withResolvers()
-    let summaryRequests = 0
+    const currentDraftGate = Promise.withResolvers()
+    const legacyVerificationReads = []
+    let currentDraftRequests = 0
     let batchStarted = false
     if (unknown) {
-      await firstTab.route(base + '/api/draft-papers/current', route =>
-        route.fulfill({ status: 503, json: { error: 'fixture current detail unavailable' } }))
-      await firstTab.route(base + '/api/draft-papers/current?summary=1', async route => {
+      firstTab.on('request', request => {
+        if (batchStarted && [base + '/api/draft-papers/current?summary=1', base + '/api/question-groups'].includes(request.url())) {
+          legacyVerificationReads.push(request.url())
+        }
+      })
+      await firstTab.route(base + '/api/draft-papers/current', async route => {
         if (!batchStarted) return route.continue()
-        summaryRequests += 1
-        if (summaryRequests === 1) return route.fulfill({ status: 503, json: { error: 'fixture first summary unavailable' } })
+        currentDraftRequests += 1
+        if (currentDraftRequests === 1) {
+          return route.fulfill({ status: 503, json: { error: 'fixture first current draft read unavailable' } })
+        }
+        if (currentDraftRequests !== 2) return route.continue()
         held = { route, snapshot: await route.fetch() }
-        summaryGate.resolve()
+        currentDraftGate.resolve()
       })
     }
     await firstTab.route(addPath, async route => {
@@ -1090,18 +1097,25 @@ async function verifyBatchWriteBoundary(browser, mode) {
       await firstTab.getByText('草稿卷（1 组）', { exact: true }).last().waitFor()
       let timer
       try {
-        await Promise.race([summaryGate.promise, new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error('The second summary GET was not dispatched')), 12_000)
+        await Promise.race([currentDraftGate.promise, new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('The second current-draft GET was not dispatched')), 12_000)
         })])
       } finally {
         clearTimeout(timer)
       }
+      if (!held.snapshot.ok()) fail('The held current-draft reconciliation must succeed')
+      const { draftPaper: confirmedBatch } = await held.snapshot.json()
+      if (confirmedBatch.id !== ownerDraft.id
+        || JSON.stringify(confirmedBatch.items.map(item => item.groupId).sort()) !== JSON.stringify(groupIds.slice(0, 2).sort())) {
+        fail('The held current draft must verify both persisted groups after the lost acknowledgement')
+      }
       await held.route.fulfill({ response: held.snapshot })
       held = undefined
       await firstTab.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
-      if (writes.length !== groupIds.length || summaryRequests !== 2
+      if (writes.length !== groupIds.length || currentDraftRequests !== 2 || legacyVerificationReads.length
         || await firstTab.getByRole('button', { name: '撤回', exact: true }).count()) {
-        fail('UNKNOWN batch must retain G1 and perform only one POST per group with no undo', JSON.stringify({ writes, summaryRequests }))
+        fail('UNKNOWN batch must retain G1 and perform only one POST per group with no undo',
+          JSON.stringify({ writes, currentDraftRequests, legacyVerificationReads }))
       }
       if (mixed) {
         await firstTab.locator('.similar-toast').getByRole('button', { name: '重试' }).click({ clickCount: 2 })
@@ -1111,7 +1125,7 @@ async function verifyBatchWriteBoundary(browser, mode) {
         }
         pass('Real mixed-batch retry submits only the definite failure, never success or UNKNOWN')
       } else {
-        pass('Batch UNKNOWN keeps its first confirmed group and latest summary retry verifies the second without replay')
+        pass('Batch UNKNOWN keeps its first confirmed group and the latest current-draft read verifies the second without replay')
       }
       return
     }
@@ -1238,27 +1252,49 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     if (!storedD1.items.some(item => item.id === d1.items[0].id)) fail('The original D1 row should remain intact')
     pass('The same mounted add button keeps valid first-add undo, then retires it across D1→D2→D1')
 
-    // An unconfirmed first load must not infer either an ID or zero from
-    // the actual corpus (which contains current draft cards in this fixture).
+    // The real aggregate still carries D1 member cards. With only its summary
+    // unavailable, the first load must not infer either a draft ID or zero.
     const unavailableSummary = route => route.fulfill({ status: 503, json: { error: 'fixture summary unavailable' } })
-    let initialSummaryCalls = 0
-    const rejectInitialSummaries = route => {
-      initialSummaryCalls += 1
-      return unavailableSummary(route)
+    const openUrl = base + '/api/paper-browse/open?paperId=paper-2026-i'
+    const firstLoadReads = []
+    const recordFirstLoad = request => {
+      if ([openUrl, summaryUrl, currentUrl, groupsUrl].includes(request.url())) firstLoadReads.push(request.url())
     }
-    await page.route(summaryUrl, rejectInitialSummaries)
-    const firstDenied = page.waitForResponse(response => response.url() === summaryUrl && response.status() === 503)
+    const omitOpenSummary = async route => {
+      const response = await route.fetch()
+      if (!response.ok()) fail('Fixture requires the real PaperBrowse aggregate', String(response.status()))
+      const contentType = response.headers()['content-type']
+      const form = contentType.startsWith('multipart/form-data')
+        ? await new Response(await response.body(), { headers: { 'Content-Type': contentType } }).formData()
+        : null
+      const payload = form ? JSON.parse(form.get('meta')) : await response.json()
+      if (payload.draftSummary?.id !== d1.id || payload.draftSummary.count !== d1Receipt.items.length
+        || !payload.groupCards.some(card => card.id === OWNER_GROUP_ID && card.currentDraftPaperId === d1.id
+          && card.draftPaperButtonState === 'in_current_draft')) {
+        fail('The aggregate must carry the real D1 summary and member evidence')
+      }
+      delete payload.draftSummary
+      if (!form) return route.fulfill({ json: payload })
+      form.set('meta', JSON.stringify(payload))
+      const body = new Response(form)
+      return route.fulfill({ contentType: body.headers.get('content-type'), body: Buffer.from(await body.arrayBuffer()) })
+    }
+    await page.route(openUrl, omitOpenSummary)
+    page.on('request', recordFirstLoad)
+    const firstOpen = page.waitForResponse(response => response.url() === openUrl && response.ok())
     await page.goto(base + browseUrl)
-    await firstDenied
+    await firstOpen
     await page.locator('.paper-browse-content').waitFor()
     await badge.waitFor()
-    const initialDeadline = Date.now() + 10_000
-    while (initialSummaryCalls < 3 && Date.now() < initialDeadline) await new Promise(resolve => setTimeout(resolve, 25))
-    if (initialSummaryCalls !== 3) fail('Strict-mode startup plus one active retry should finish', String(initialSummaryCalls))
+    await drainView(page)
+    if (JSON.stringify(firstLoadReads) !== JSON.stringify([openUrl])) {
+      fail('The first load must use one bound aggregate without fallback draft or corpus reads', JSON.stringify(firstLoadReads))
+    }
     if (await badge.getAttribute('aria-label') !== '草稿卷' || !(await badge.isDisabled()) || await dockOpen.count()) {
       fail('Only an authorized summary may establish first draft count or membership')
     }
-    await page.unroute(summaryUrl, rejectInitialSummaries)
+    page.off('request', recordFirstLoad)
+    await page.unroute(openUrl, omitOpenSummary)
     pass('First load with summary unavailable keeps the PaperBrowse badge unknown, disabled and without member links')
 
     await page.goto(base + detailUrl)
@@ -1318,6 +1354,7 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
   const groupIds = [MEMBER_GROUP_ID, RETRY_GROUP_ID]
   const batchWrites = []
   const deletes = []
+  const corpusReads = []
   const firstRelease = Promise.withResolvers()
   const secondRelease = Promise.withResolvers()
   try {
@@ -1332,7 +1369,8 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
     } }))
     await page.goto(base + `/?view=paper-browse&paperId=paper-2026-i&focusGroupId=${OWNER_GROUP_ID}&questionId=q-2026-i-021&lecture=1&similar=1`)
     const lecture = page.getByRole('button', { name: '讲评', exact: true })
-    await page.locator('.similar-rail-foot').waitFor()
+    const choices = page.locator('.similar-rcard input[type=checkbox]')
+    await choices.nth(1).waitFor()
     await page.keyboard.press('Escape')
     const d1 = await clickFixtureAdd(page, base, dock.getByRole('button', { name: '加入草稿卷', exact: true }))
     const undo = dock.getByRole('button', { name: '撤回', exact: true })
@@ -1340,7 +1378,18 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
     const originalItem = d1.items.find(item => item.groupId === OWNER_GROUP_ID)
     if (!originalItem || d1.id === d2?.id) fail('Queued undo fixture needs a distinct D1 item')
     await lecture.click()
-    const choices = page.locator('.similar-rcard input[type=checkbox]')
+    await page.waitForFunction(() => new URL(location.href).searchParams.get('lecture') === '1')
+    await drainView(page)
+    const reopenedQuery = new URL(page.url()).searchParams
+    if (reopenedQuery.has('questionId') || reopenedQuery.has('similar') || await choices.count()
+      || await page.locator('.ps-question--active').count()) {
+      fail('Reopening the lecture must not replay the retired question or similar deep link')
+    }
+    const question = page.locator('[data-paper-question-id="q-2026-i-021"] .ps-question-stem-button')
+    await question.scrollIntoViewIfNeeded()
+    await drainView(page)
+    await question.press('Enter')
+    await page.getByRole('button', { name: '配相似', exact: true }).click()
     await choices.nth(0).check()
     await choices.nth(1).check()
 
@@ -1358,6 +1407,7 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
     })
     page.on('request', request => {
       if (request.method() === 'DELETE' && request.url().startsWith(base + '/api/draft-papers/')) deletes.push(request.url())
+      if (request.url() === groupsUrl) corpusReads.push(request.url())
     })
     if (d2) setFixtureCurrent(user.id, d2.id)
     const batchButton = page.locator('.similar-rail-foot').getByRole('button', { name: '加入草稿卷' })
@@ -1377,9 +1427,16 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
     await waitForDraftHref(page, dock, d2?.id ?? d1.id)
     if (mode !== 'stable') await lecture.focus()
     if (mode === 'return') setFixtureCurrent(user.id, d1.id)
-    const batchRefreshed = page.waitForResponse(response => response.url() === groupsUrl && response.ok())
+    const batchReceipt = page.waitForResponse(response => response.url() === addUrl
+      && response.request().method() === 'POST' && response.request().postDataJSON().groupId === RETRY_GROUP_ID)
     secondRelease.resolve()
-    await (await batchRefreshed).finished()
+    const receipt = await batchReceipt
+    if (!receipt.ok()) fail('The second add must return its authoritative draft', String(receipt.status()))
+    const { draftPaper: finalBatchDraft } = await receipt.json()
+    if (finalBatchDraft.id !== (mode === 'switch' ? d2.id : d1.id)
+      || !finalBatchDraft.items.some(item => item.groupId === RETRY_GROUP_ID)) {
+      fail('The second add must confirm the intended active draft and group', JSON.stringify({ mode, draftId: finalBatchDraft.id }))
+    }
     if (mode === 'stable') {
       await dock.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
     } else {
@@ -1394,11 +1451,12 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
     const expectedDeletes = mode === 'stable' ? [base + `/api/draft-papers/${d1.id}/items/${originalItem.id}`] : []
     if (JSON.stringify(batchWrites) !== JSON.stringify(groupIds)
       || JSON.stringify(deletes) !== JSON.stringify(expectedDeletes)
+      || corpusReads.length
       || hasOriginal !== (mode !== 'stable')
       || JSON.stringify(stored.items.map(item => item.groupId).sort()) !== JSON.stringify(expectedGroups.toSorted())
       || await dock.locator('.eqb-draft-add-error').count()
       || (mode !== 'stable' && !await lecture.evaluate(button => button === document.activeElement))) {
-      fail(`Unexpected queued undo result for ${mode}`, JSON.stringify({ batchWrites, deletes, items: stored.items }))
+      fail(`Unexpected queued undo result for ${mode}`, JSON.stringify({ batchWrites, deletes, corpusReads, items: stored.items }))
     }
     pass(`Queued real undo follows draft identity at dispatch (${mode})`)
   } finally {
@@ -1554,6 +1612,10 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
     page.on('request', request => {
       if (request.method() === 'POST' && request.url() === currentUrl + '/items') posts.push(request.postDataJSON().groupId)
       if (request.url() === groupsUrl + '/' + OWNER_GROUP_ID) detailReads += 1
+      if (verification && request.method() === 'GET') {
+        if (request.url() === currentUrl) verification.reads += 1
+        if ([summaryUrl, groupsUrl].includes(request.url())) verification.fallback.push(request.url())
+      }
     })
     // The fixture's source-capture publication is readable by the consumer,
     // but its detail response lacks the catalog binding and analysis link.
@@ -1569,46 +1631,43 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
           || `/?view=paper-browse&paperId=${paperId}&focusGroupId=${OWNER_GROUP_ID}` }
       return route.fulfill({ json: { ...data, questionGroup } })
     })
+    const similarCorpus = await context.request.get(groupsUrl)
+    if (!similarCorpus.ok()) fail('Expected real fixture cards for similar results')
+    const { questionGroups: fixtureCards } = await similarCorpus.json()
+    const similarCards = fixtureCards.filter(card => triggerIds.includes(card.id))
+    if (similarCards.length !== triggerIds.length || similarCards.some(card => !card.canAddToDraftPaper)) {
+      fail('The similar fixture requires the two eligible real cards')
+    }
     await page.route('**/api/similar-passages', route => route.fulfill({ json: {
       seedProfile: { groupType: 'reading' },
       results: triggerIds.map(groupId => ({ groupId, title: groupId, sourceLabel: '测试卷', reasons: [] })),
+      groupCards: similarCards,
       poolStats: { totalInPool: triggerIds.length, returned: triggerIds.length },
     } }))
     await page.route(currentUrl + '/items', route => {
       if (route.request().postDataJSON().groupId !== verification?.groupId) return route.continue()
       return route.fulfill({ status: 502, json: { error: 'fixture similar add unconfirmed' } })
     })
-    await page.route(currentUrl, route => verification
-      ? route.fulfill({ status: 503, json: { error: 'fixture automatic full current read unavailable' } })
-      : route.continue())
-    await page.route(summaryUrl, async route => {
+    await page.route(currentUrl, async route => {
       const round = verification
       if (!round) return route.continue()
-      const response = await route.fetch()
-      await round.releaseSummary.promise
-      if (!page.isClosed()) await route.fulfill({ response })
+      const response = round.available ? await route.fetch() : null
+      await round.release.promise
+      if (page.isClosed()) return
+      if (response) return route.fulfill({ response })
+      return route.fulfill({ status: 503, json: { error: 'fixture current draft unavailable' } })
     })
     await page.route(groupsUrl, async route => {
-      const round = verification
       await cardsRelease.promise
       if (page.isClosed()) return
       const response = await route.fetch()
       if (!response.ok()) return route.fulfill({ response })
       const data = await response.json()
       const questionGroups = data.questionGroups.flatMap(group => {
-        if (group.id === round?.groupId) {
-          return [{ ...group, currentDraftPaperId: null, draftPaperButtonState: 'disabled',
-            canAddToDraftPaper: false, printUnavailableReason: round.marker }]
-        }
-        if (group.id !== OWNER_GROUP_ID || round?.evidence === 'printable') return [group]
-        if (round?.evidence === 'missing') return []
-        return [{
-          ...group,
-          currentDraftPaperId: round?.evidence === 'nonmember' ? group.currentDraftPaperId : null,
-          draftPaperButtonState: 'disabled',
-          canAddToDraftPaper: false,
-          printUnavailableReason: printReason,
-        }]
+        if (group.id !== OWNER_GROUP_ID) return [group]
+        if (scenario === 'positive') return []
+        return [{ ...group, canAddToDraftPaper: false, printUnavailableReason: printReason,
+          draftPaperButtonState: group.draftPaperButtonState === 'in_current_draft' ? 'in_current_draft' : 'disabled' }]
       })
       return route.fulfill({ json: { ...data, questionGroups } })
     })
@@ -1696,47 +1755,55 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
       await drainView(page)
     }
 
-    const verifyFromSimilar = async (groupId, evidence, expectedCount, beforeSummary) => {
-      const marker = `fixture accepted cards after ${groupId}`
-      const round = { groupId, evidence, marker, releaseSummary: Promise.withResolvers() }
+    const similarToggle = detail.getByRole('button', { name: '相似篇章', exact: true })
+    const verifyFromSimilar = async (groupId, available, expectedCount, beforeRead) => {
+      const round = { groupId, available, release: Promise.withResolvers(), reads: 0, fallback: [] }
       verification = round
       try {
-        const accept = path => page.waitForRequest(request => request.method() === 'GET' && request.url() === path)
-        const automatic = accept(currentUrl)
-        const summary = accept(summaryUrl)
-        const cards = accept(groupsUrl)
+        const current = page.waitForRequest(request => request.method() === 'GET' && request.url() === currentUrl)
         const similarCard = detail.locator(`.similar-rcard[data-group-id="${groupId}"]`)
         await similarCard.getByRole('button', { name: '加入草稿卷', exact: true }).click()
-        if ((await (await automatic).response())?.status() !== 503) fail('Expected the automatic full current read to fail')
-        const summaryRequest = await summary
-        const body = await (await cards).response()
-        if (!body?.ok()) fail('Expected a successful verification cards response')
-        await body.finished()
-        const { questionGroups } = await body.json()
-        const g = questionGroups.find(group => group.id === OWNER_GROUP_ID)
-        if ((evidence === 'missing' && g)
-          || (evidence === 'nonmember' && (g?.currentDraftPaperId !== d1.id || g.draftPaperButtonState !== 'disabled'))
-          || (evidence === 'printable' && !g?.canAddToDraftPaper)) {
-          fail('Verification did not deliver the intended G card evidence', JSON.stringify({ evidence, g }))
-        }
-        // H's new disabled reason is a visible change from the same response,
-        // including rounds where the G card is absent and its view stays put.
-        await similarCard.locator(`button[title="${marker}"]`).waitFor()
+        const request = await current
         await assertSameDetail()
-        if (beforeSummary) await beforeSummary()
-        round.releaseSummary.resolve()
-        const response = await summaryRequest.response()
-        if (!response?.ok()) fail('Expected a successful summary verification')
-        const { draftSummary } = await response.json()
-        if (draftSummary?.id !== d1.id || draftSummary.count !== expectedCount) {
-          fail('Verification must observe the real current draft and count', JSON.stringify(draftSummary))
+        if (beforeRead) await beforeRead()
+        round.release.resolve()
+        const response = await request.response()
+        if (response?.status() !== (available ? 200 : 503)) {
+          fail('The scoped current-draft verification must settle with the intended status', String(response?.status()))
+        }
+        if (available) {
+          const { draftPaper } = await response.json()
+          if (draftPaper?.id !== d1.id || draftPaper.items.length !== expectedCount
+            || draftPaper.items.some(item => item.groupId === groupId)) {
+            fail('The real current draft must confirm its identity and that the rejected add did not commit')
+          }
+        } else {
+          await response.finished()
+          const disabled = similarCard.getByRole('button', { name: '暂不可组卷', exact: true })
+          await disabled.waitFor()
+          await similarToggle.click()
+          await similarCard.waitFor({ state: 'hidden' })
+          await similarToggle.click()
+          await disabled.waitFor()
+          if (!await disabled.isDisabled() || await similarCard.getByRole('link', { name: '已加入，打开草稿卷' }).count()
+            || await similarCard.getByRole('button', { name: '撤回', exact: true }).count()) {
+            fail('A 503 leaves scoped draft membership unknown and disabled')
+          }
         }
         await drainView(page)
         await assertSameDetail()
+        if (round.reads !== 1 || round.fallback.length) {
+          fail('Detail verification must read the current draft once without a summary or corpus fallback',
+            JSON.stringify({ reads: round.reads, fallback: round.fallback }))
+        }
+        const stored = await context.request.get(base + `/api/draft-papers/${d1.id}`)
+        if (!stored.ok() || (await stored.json()).draftPaper.items.length !== expectedCount) {
+          fail('Reconciliation must not alter the stored draft')
+        }
         completedRounds.push(groupId)
         assertPostCounts()
       } finally {
-        round.releaseSummary.resolve()
+        round.release.resolve()
         verification = undefined
       }
     }
@@ -1762,27 +1829,21 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
       await assertSameDetail()
     }
 
-    await detail.getByRole('button', { name: '相似篇章', exact: true }).click()
+    await similarToggle.click()
     if (scenario === 'positive') {
-      await verifyFromSimilar(triggerIds[0], 'missing', 1)
+      await verifyFromSimilar(triggerIds[0], true, 1)
       await undo.waitFor()
       const link = await waitForDraftHref(page, draftControl, d1.id)
       await openDraftHrefInNewTab(context, link, d1.id)
       await assertSameDetail()
       assertPostCounts()
-      pass('A mounted member ACK retains its real href and undo through public-only and missing cards')
+      pass('A mounted member ACK retains its real href and undo when the current draft confirms it')
       return
     }
     if (scenario === 'undo') {
-      await verifyFromSimilar(triggerIds[0], 'missing', 0)
+      await verifyFromSimilar(triggerIds[0], false, 0)
       await assertIneligible()
-      await verifyFromSimilar(triggerIds[1], 'printable', 0)
-      await add.waitFor()
-      if (await add.isDisabled() || await add.getAttribute('title') === printReason || await memberLink.count() || await undo.count()) {
-        fail('New printable evidence must restore add eligibility without a draft action')
-      }
-      assertPostCounts()
-      pass('A mounted, undone detail preserves the public print restriction through missing cards until new eligibility')
+      pass('A mounted, undone detail retains its public print restriction and a 503 does not enable similar draft actions')
       return
     }
 
@@ -1790,14 +1851,14 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
     if (!removed.ok()) fail('External detail fixture remove failed', String(removed.status()))
     const { draftPaper } = await removed.json()
     if (draftPaper.id !== d1.id || draftPaper.items.length !== 0) fail('External removal should leave the same empty draft')
-    await verifyFromSimilar(triggerIds[0], 'nonmember', 0, async () => {
+    await verifyFromSimilar(triggerIds[0], true, 0, async () => {
       await waitForDraftHref(page, draftControl, d1.id)
       await undo.waitFor()
     })
     await assertIneligible()
-    await verifyFromSimilar(triggerIds[1], 'missing', 0)
+    await verifyFromSimilar(triggerIds[1], true, 0)
     await assertIneligible()
-    pass('Explicit same-draft nonmember retires a still-mounted detail href and undo through later missing cards')
+    pass('A confirmed external removal retires the mounted detail href and undo without changing its print restriction')
   } finally {
     if (monitor) {
       await monitor.evaluate(watch => watch.stop()).catch(() => {})
