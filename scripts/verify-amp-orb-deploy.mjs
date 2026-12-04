@@ -3853,6 +3853,7 @@ for (const [name, mode, paths, diff, expected] of [
   ['plain code', 'auto', ['server/api.mjs'], `${header}@@ -10 +10 @@\n-  return a\n+  return b\n`, 'code-only'],
   ['diff header only mentions user_version', 'auto', ['server/api.mjs'], 'diff --git a/user_version b/user_version\n--- a/user_version\n+++ b/user_version\n@@ -1 +1 @@\n-a\n+b\n', 'code-only'],
   ['backfill UPDATE', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  db.prepare('UPDATE draft_papers SET payload = ?').run(x)\n`, 'migration'],
+  ['UPDATE on interpolated table name', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  db.prepare(\`UPDATE \${table} SET x = 1\`).run()\n`, 'migration'],
   ['DELETE FROM', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  db.prepare('DELETE FROM sessions').run()\n`, 'migration'],
   ['INSERT OR IGNORE', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  'INSERT OR IGNORE INTO tags (id) VALUES (?)'\n`, 'migration'],
   ['virtual table', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  'CREATE VIRTUAL TABLE fts USING fts5(body)'\n`, 'migration'],

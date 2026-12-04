@@ -191,7 +191,7 @@ const MIGRATION_DIFF_PATTERN = new RegExp([
   String.raw`\b(?:CREATE|ALTER|DROP)\s+(?:UNIQUE\s+|VIRTUAL\s+|TEMP(?:ORARY)?\s+)?(?:TABLE|INDEX|TRIGGER|VIEW)\b`,
   String.raw`\bADD\s+COLUMN\b`, String.raw`\bRENAME\s+(?:TO|COLUMN)\b`,
   String.raw`\bINSERT\s+(?:OR\s+\w+\s+)?INTO\b`, String.raw`\bREPLACE\s+INTO\b`,
-  String.raw`\bUPDATE\s+["\x60\w.]+\s+SET\b`, String.raw`\bDELETE\s+FROM\b`,
+  String.raw`\bUPDATE\b[^;]*?\bSET\b`, String.raw`\bDELETE\s+FROM\b`,
   String.raw`\buser_version\b`, String.raw`\bPRAGMA\b`, String.raw`\.exec\s*\(`,
   String.raw`\bensureDatabaseShape\b`, String.raw`\bmigrat`,
 ].join('|'), 'iu')
