@@ -1511,7 +1511,10 @@ export function projectPaperBrowseGroupCards({ db, workset, asset, consumption, 
   const { officialAnswers } = immutablePublicationSourceForConsumption(consumption)
   const canonicalFirstQuestions = new Map(consumption.selections
     .filter(selection => selection.mode === 'canonical')
-    .flatMap(selection => selection.projectedOccurrences.map(occurrence => [occurrence.groupId, occurrence.numbering[0]?.questionId])))
+    .flatMap(selection => selection.projectedOccurrences.map(occurrence => [
+      occurrence.groupId,
+      occurrence.numbering[0]?.questionId ?? occurrence.errorCorrectionQuestions?.[0]?.questionId,
+    ])))
   let corrections
   return groupIds.flatMap(id => {
     const group = asset.content.groups?.[id]
