@@ -156,6 +156,7 @@ import {
   projectAssetBlocksToCanonicalConsumption,
 } from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
+import { loadPaperBrowseOpen, paperBrowseOpenUrl } from './paperBrowseOpenClient.ts'
 import {
   buildClozeAnalysisSurfaceModel,
   type ClozeAnalysisSurfaceModel,
@@ -280,13 +281,86 @@ function isReferenceEssay(value: unknown): value is UnofficialReferenceEssay {
       paragraph && typeof paragraph.paragraphId === 'string' && typeof paragraph.text === 'string'))
 }
 
-async function fetchPaperBrowseSupplement<T>(base: string, relativePath: string): Promise<T | null> {
+async function fetchPaperBrowseSupplement<T>(base: string, relativePath: string, signal?: AbortSignal): Promise<T | null> {
   try {
-    const response = await fetch(`${base}/${relativePath}`)
+    const response = await fetch(`${base}/${relativePath}`, { signal })
     return response.ok ? await response.json() as T : null
   } catch {
     return null
   }
+}
+
+// Import agents use the existing reviewer-only endpoints rather than the
+// human aggregation route. Their preview remains separately authorized.
+async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: string | null | undefined, signal: AbortSignal) {
+  // apiFetch：断网时是 status 0 的 ApiError（「暂时没连上」），不会被下面当成数据格式坏了。
+  const consumed: string[] = []
+  const canonicalConsumption = await loadScreenConsumption(paperId, (url, init) => {
+    tracePaperOpen('request', { url: String(url), after: ['/api/auth/me'] })
+    consumed.push(String(url))
+    return apiFetch(url, { ...init, signal })
+  }, reviewRevision)
+  const publishedVersion = !reviewRevision && Number.isSafeInteger(canonicalConsumption.sourceAssetVersion)
+    && Number(canonicalConsumption.sourceAssetVersion) > 0 ? canonicalConsumption.sourceAssetVersion : null
+  let resolvedBase = reviewRevision
+    ? `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/asset`
+    : publishedVersion ? `/paper-assets/${paperId}/versions/v${publishedVersion}` : `/paper-assets/${paperId}/latest`
+  const assetUrl = `${resolvedBase}/paper-asset.json`
+  tracePaperOpen('request', { url: assetUrl, after: consumed })
+  let assetRes = await fetch(assetUrl, { signal })
+  let sourceUrl = assetUrl
+  if (!assetRes.ok && !reviewRevision && !publishedVersion) {
+    resolvedBase = `/paper-assets/${paperId}`
+    sourceUrl = `${resolvedBase}/paper-asset.json`
+    tracePaperOpen('request', { url: sourceUrl, after: [assetUrl] })
+    assetRes = await fetch(sourceUrl, { signal })
+  }
+  if (!assetRes.ok) {
+    throw new Error(`没找到这份卷面（${paperId}），可能已被移除。回到找题页重新打开吧。`)
+  }
+  const evidence: string[] = []
+  const sourceAsset = await resolveScreenPaperAsset(await assetRes.json(), resolvedBase, (url, init) => {
+    tracePaperOpen('request', { url: String(url), after: [sourceUrl] })
+    evidence.push(String(url))
+    return fetch(url, { ...init, signal })
+  })
+  const sourceDependencies = evidence.length ? evidence : [sourceUrl]
+  const hasLegacyMode = (family: string) => canonicalConsumption.selections.some(
+    selection => selection.familyContractId === family && selection.mode === 'legacy',
+  )
+  const analyses: string[] = []
+  function loadLegacySupplement<T>(relative: string) {
+    const url = `${resolvedBase}/${relative}`
+    tracePaperOpen('request', { url, after: sourceDependencies })
+    analyses.push(url)
+    return fetchPaperBrowseSupplement<T>(resolvedBase, relative, signal)
+  }
+  const [readingAnalysis, sevenChoicesAnalysis] = await Promise.all([
+    hasLegacyMode('reading') ? loadLegacySupplement<ReviewedReadingChoiceAnalysisV1>('analyses/reading-choice-analysis-v1.json') : null,
+    hasLegacyMode('seven-choices') ? loadLegacySupplement<ReviewedSevenChoicesAnalysisV1>('analyses/seven-choices-analysis-v1.json') : null,
+  ])
+
+  // figure-render cut (fig-token P0): best-effort fetch — most papers
+  // have no figures/manifest.json at all, a 404/parse failure just
+  // means figures stays empty (matches "零图卷零断言" — no error, no
+  // placeholder, the raw marker paragraph would only ever appear if
+  // a paper HAS a manifest that doesn't cover it, which is exactly
+  // the "no manifest hit" placeholder-card case the adapter handles).
+  let loadedFigures: PaperFigureManifestEntry[] = []
+  const figuresUrl = `${resolvedBase}/figures/manifest.json`
+  try {
+    tracePaperOpen('request', { url: figuresUrl, after: analyses.length ? analyses : sourceDependencies })
+    const res = await fetch(figuresUrl, { signal })
+    if (res.ok) {
+      const manifest = (await res.json()) as { figures?: PaperFigureManifestEntry[] }
+      loadedFigures = Array.isArray(manifest.figures) ? manifest.figures : []
+    }
+  } catch {
+    /* graceful degradation — figures stays [] */
+  }
+
+  return { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
+    sevenChoicesAnalysis, figuresByIndex: null, readyUrl: figuresUrl }
 }
 
 function paperBrowseFontRuns(
@@ -1276,6 +1350,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
   useEffect(() => {
     let cancelled = false
+    const controller = new AbortController()
+    const objectUrls = new Map<string, string>()
+    function releaseFigures() {
+      for (const url of objectUrls.values()) URL.revokeObjectURL(url)
+      objectUrls.clear()
+    }
     focusAppliedRef.current = false
     setRailClickedAnchor(null)
     deepLinkQuestionAppliedRef.current = false
@@ -1306,80 +1386,24 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     async function load(): Promise<void> {
       try {
         preloadPaperFonts()
-        // apiFetch：断网时是 status 0 的 ApiError（「暂时没连上」），不会被下面当成数据格式坏了。
-        const consumed: string[] = []
-        const canonicalConsumption = await loadScreenConsumption(paperId, (url, init) => {
-          tracePaperOpen('request', { url: String(url), after: ['/api/auth/me'] })
-          consumed.push(String(url))
-          return apiFetch(url, init)
-        }, reviewRevision)
-        const publishedVersion = !reviewRevision && Number.isSafeInteger(canonicalConsumption.sourceAssetVersion)
-          && Number(canonicalConsumption.sourceAssetVersion) > 0 ? canonicalConsumption.sourceAssetVersion : null
-        let resolvedBase = reviewRevision
-          ? `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/asset`
-          : publishedVersion ? `/paper-assets/${paperId}/versions/v${publishedVersion}` : `/paper-assets/${paperId}/latest`
-        const assetUrl = `${resolvedBase}/paper-asset.json`
-        tracePaperOpen('request', { url: assetUrl, after: consumed })
-        let assetRes = await fetch(assetUrl)
-        let sourceUrl = assetUrl
-        if (!assetRes.ok && !reviewRevision && !publishedVersion) {
-          resolvedBase = `/paper-assets/${paperId}`
-          sourceUrl = `${resolvedBase}/paper-asset.json`
-          tracePaperOpen('request', { url: sourceUrl, after: [assetUrl] })
-          assetRes = await fetch(sourceUrl)
-        }
-        if (!assetRes.ok) {
-          throw new Error(`没找到这份卷面（${paperId}），可能已被移除。回到找题页重新打开吧。`)
-        }
-        const evidence: string[] = []
-        const sourceAsset = await resolveScreenPaperAsset(await assetRes.json(), resolvedBase, (url, init) => {
-          tracePaperOpen('request', { url: String(url), after: [sourceUrl] })
-          evidence.push(String(url))
-          return fetch(url, init)
-        })
-        const sourceDependencies = evidence.length ? evidence : [sourceUrl]
-        const loadedAsset = projectAssetBlocksToCanonicalConsumption(
-          sourceAsset,
-          canonicalConsumption,
-        )
-
+        const target = { paperId, reviewRevision }
+        const url = paperBrowseOpenUrl(target)
+        if (user?.accountKind !== 'import_agent') tracePaperOpen('request', { url, after: ['/api/auth/me'] })
+        const { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
+          sevenChoicesAnalysis, figuresByIndex, readyUrl } = user?.accountKind === 'import_agent'
+          ? await loadAgentPaperBrowseScreen(paperId, reviewRevision, controller.signal)
+          : await loadPaperBrowseOpen(target, controller.signal, url)
+        if (cancelled) return
+        const loadedAsset = projectAssetBlocksToCanonicalConsumption(sourceAsset, canonicalConsumption)
         const groupBlocks = loadedAsset.content.blocks.filter(
           (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
         )
         const renderedGroupIds = groupBlocks.map((block) => block.groupId)
-        const hasLegacyMode = (family: string) => canonicalConsumption.selections.some(
-          selection => selection.familyContractId === family && selection.mode === 'legacy',
-        )
-        const analyses: string[] = []
-        function loadLegacySupplement<T>(relative: string) {
-          const url = `${resolvedBase}/${relative}`
-          tracePaperOpen('request', { url, after: sourceDependencies })
-          analyses.push(url)
-          return fetchPaperBrowseSupplement<T>(resolvedBase, relative)
+        for (const [index, blob] of figuresByIndex ?? []) {
+          const file = loadedFigures[index].file
+          if (!objectUrls.has(file)) objectUrls.set(file, URL.createObjectURL(blob))
         }
-        const [readingAnalysis, sevenChoicesAnalysis] = await Promise.all([
-          hasLegacyMode('reading') ? loadLegacySupplement<ReviewedReadingChoiceAnalysisV1>('analyses/reading-choice-analysis-v1.json') : null,
-          hasLegacyMode('seven-choices') ? loadLegacySupplement<ReviewedSevenChoicesAnalysisV1>('analyses/seven-choices-analysis-v1.json') : null,
-        ])
-
-        // figure-render cut (fig-token P0): best-effort fetch — most papers
-        // have no figures/manifest.json at all, a 404/parse failure just
-        // means figures stays empty (matches "零图卷零断言" — no error, no
-        // placeholder, the raw marker paragraph would only ever appear if
-        // a paper HAS a manifest that doesn't cover it, which is exactly
-        // the "no manifest hit" placeholder-card case the adapter handles).
-        let loadedFigures: PaperFigureManifestEntry[] = []
-        const figuresUrl = `${resolvedBase}/figures/manifest.json`
-        try {
-          tracePaperOpen('request', { url: figuresUrl, after: analyses.length ? analyses : sourceDependencies })
-          const res = await fetch(figuresUrl)
-          if (res.ok) {
-            const manifest = (await res.json()) as { figures?: PaperFigureManifestEntry[] }
-            loadedFigures = Array.isArray(manifest.figures) ? manifest.figures : []
-          }
-        } catch {
-          /* graceful degradation — figures stays [] */
-        }
+        const figureUrls = figuresByIndex ? objectUrls : undefined
 
         // Resolve each Consumer Contract-selected family mode before publishing
         // any group model. Canonical mode consumes only its projection; explicit
@@ -1483,6 +1507,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                     analysis: readingAnalysis,
                     groupId: block.groupId,
                     figures: loadedFigures,
+                    figureUrls,
                     canonicalFigures: canonicalReading.richBlocks.filter(block => block.kind === 'figure'),
                     assetBase: resolvedBase,
                   })
@@ -1517,6 +1542,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                     analysis: readingAnalysis,
                     groupId: block.groupId,
                     figures: loadedFigures,
+                    figureUrls,
                     assetBase: resolvedBase,
                   }),
                   canonicalReadingBlocks: [],
@@ -1655,8 +1681,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           loadedAsset, canonicalConsumption, models, sevenChoicesBankHeading,
         ), fonts => {
           if (!('__bench' in window)) return
-          for (const { path } of fonts) tracePaperOpen('request', { url: path, after: [figuresUrl] })
-          tracePaperOpen('ready-dependencies', { after: [figuresUrl, ...fonts.map(font => font.path)] })
+          for (const { path } of fonts) tracePaperOpen('request', { url: path, after: [readyUrl] })
+          tracePaperOpen('ready-dependencies', { after: [readyUrl, ...fonts.map(font => font.path)] })
         })
         if (cancelled) return
         setAsset(loadedAsset)
@@ -1665,6 +1691,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         setGroupModels(models)
         setLoading(false)
       } catch (e) {
+        releaseFigures()
         if (cancelled) return
         // 出错行不登代码异常（UI 体检 2026-11-16 第 2 条）：有意拒绝的中文原因（卷面和消费计划对不上等）照登，
         // 接口报错（卷不在了、暂时没连上）由 errorCopy 换成中文；代码自己摔的（TypeError 之类）不给老师看，原文留在控制台。
@@ -1683,8 +1710,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     void load()
     return (): void => {
       cancelled = true
+      controller.abort()
+      releaseFigures()
     }
-  }, [paperId, reviewRevision])
+  }, [paperId, reviewRevision, user?.id, user?.role, user?.accountKind])
 
   useLayoutEffect(() => {
     if (!embeddedReview || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return

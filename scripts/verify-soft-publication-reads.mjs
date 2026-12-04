@@ -20,11 +20,13 @@ import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './li
 import { beginOwnershipWrite, invalidateGroupOwnership, refreshPublishedOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicationFixture.mjs'
+import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
 const root = path.resolve(import.meta.dirname, '..')
 execFileSync(process.execPath, ['scripts/verify-paper-browse-open-bindings.mjs'], { cwd: root, stdio: 'inherit' })
+execFileSync(process.execPath, ['scripts/verify-paper-browse-media.mjs', '--transport-only'], { cwd: root, stdio: 'inherit' })
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-read-gate-')))
 const assets = path.join(directory, 'assets')
 const bankPath = path.join(directory, 'bank.sqlite')
@@ -295,9 +297,16 @@ try {
     await check(member, staffOpen, 404, openCache)
   } finally { renameSync(undamagedFile, sealedFile) }
   assert.deepEqual(JSON.parse(await check(owner, `${staffOpen}&version=v1`, 200, openCache)), staffOverview)
-  const mediaPending = await check(member, publicOpen, 409, openCache)
-  assert.equal(JSON.parse(mediaPending).code, 'PAPER_BROWSE_MEDIA_TRANSPORT_REQUIRED')
-  assert.ok(!mediaPending.includes('encodedBytes'))
+  const mediaResponse = await fetch(`http://127.0.0.1:${port}${publicOpen}&version=v4`, { headers: member })
+  assert.equal(mediaResponse.status, 200, mediaResponse.ok ? '' : await mediaResponse.clone().text())
+  assert.equal(mediaResponse.headers.get('cache-control'), openCache.cacheControl)
+  assert.match(mediaResponse.headers.get('content-type'), /^multipart\/form-data;/u)
+  const opened = await decodePaperBrowseOpen(mediaResponse, { paperId: publicPaper.paperId, version: 'v4' })
+  const screen = JSON.parse(await check(member, `/api/paper-canonical/consumption?paperId=${publicPaper.paperId}&version=v4`, 200))
+  assert.equal(opened.payload.publicationDigest, createPublicationReader(db, null).resolveReadablePublication(publicPaper.paperId, 'v4').publication_digest)
+  assert.deepEqual(opened.payload.consumption.mediaArtifacts, screen.mediaArtifacts)
+  assert.equal(opened.payload.actorScope.role, 'member')
+  assert.equal(Object.hasOwn(opened.payload, 'productReview'), false)
   setVisibility('public')
   // Before the legacy-latest fixture below, the promoted staff version has no
   // public latest pointer. Exercise the now-public bound archive explicitly.

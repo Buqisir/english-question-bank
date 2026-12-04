@@ -20,7 +20,7 @@
 //     [--profiles fast,slow4g,none] [--runs 3] [--http1] [--dist DIR] [--no-minify]
 //     [--cpu-profile] [--save-profile OUT.json] [--font-report] [--census-all | --census-ticket32] [--lm-age-hours N]
 //     [--list] [--cross-paper A,B] [--redeploy-dist DIR] [--legacy-dist OLD_DIR --legacy-font-manifest OLD_JSON] [--store DIR] [--assert-targets] [--verify-glyphs]
-//     [--verify-accounting] [--census-motion normal] [--expect-app-revision VALUE]
+//     [--verify-accounting] [--verify-open-media] [--census-motion normal] [--expect-app-revision VALUE]
 //     [--screenshot DIR] [--json OUT.json]      (--profiles skip runs no timed pages)
 import assert from 'node:assert/strict'
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
@@ -40,6 +40,7 @@ import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
 import { installPaperOrderObserver, TargetDocumentChangedError } from './lib/paper-open-order.mjs'
 import { planPaperCensus, ticket32PaperCensus } from './lib/paper-open-census.mjs'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'app')
@@ -70,6 +71,8 @@ const OWNER = { username: 'bench-owner', password: 'bench-owner-password-1' }
 const API_PORT = Number(option('api-port', '9941'))
 const WEB_PORT = Number(option('web-port', '9443'))
 const CHROMIUM = process.env.EQB_CHROMIUM || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
+const VERIFY_OPEN_MEDIA = flag('verify-open-media')
+const MEDIA_PAPER_ID = 'paper-2026-i'
 
 const work = mkdtempSync(path.join(os.tmpdir(), 'eqb-bench-'))
 process.on('exit', () => rmSync(work, { recursive: true, force: true }))
@@ -80,17 +83,29 @@ async function startApi() {
   const db = path.join(work, 'qb.sqlite')
   const udb = path.join(work, 'ud.sqlite')
   const assets = path.join(work, 'assets')
-  const { seedFullCanonicalStore } = await import(pathToFileURL(path.join(ROOT, 'scripts/lib/canonicalFullSeed.mjs')).href)
-  const seeded = seedFullCanonicalStore({ repositoryRoot: ROOT, storeDir: option('store'), bankDbPath: db, paperAssetsDir: assets })
+  const fixture = { repositoryRoot: ROOT, bankDbPath: db, paperAssetsDir: assets }
+  let seeded
+  if (VERIFY_OPEN_MEDIA) {
+    const { seedConfirmedCanonicalDraftFixture } = await import('./lib/canonicalDraftE2eFixture.mjs')
+    seeded = { papers: [seedConfirmedCanonicalDraftFixture({ ...fixture, paperId: MEDIA_PAPER_ID })] }
+  } else {
+    const { seedFullCanonicalStore } = await import('./lib/canonicalFullSeed.mjs')
+    seeded = seedFullCanonicalStore({ ...fixture, storeDir: option('store') })
+  }
   const paperCount = seeded.papers.filter(paper => !paper.skipped).length
   log(`seeded ${paperCount} papers`)
   const bank = new DatabaseSync(db)
+  let mediaPublications
   try {
     const { ready, bindings, claims } = migrateGroupOwnershipFixture(bank, assets)
     if (!ready || bindings < paperCount) {
       throw new Error(`Benchmark ownership coverage is unverified: ${bindings} bindings for ${paperCount} papers`)
     }
     log('verified benchmark ownership coverage', { papers: paperCount, bindings, claims })
+    if (VERIFY_OPEN_MEDIA) {
+      mediaPublications = new Map(bank.prepare(`SELECT version_name, publication_digest FROM canonical_paper_publications
+        WHERE paper_id = ?`).all(MEDIA_PAPER_ID).map(row => [row.version_name, row.publication_digest]))
+    }
   } finally {
     bank.close()
   }
@@ -106,7 +121,7 @@ async function startApi() {
     if (api.exitCode != null) throw new Error(`Benchmark API exited (${api.exitCode})`)
     try {
       const response = await fetch(`http://127.0.0.1:${API_PORT}/api/health`)
-      if (response.ok) return { api, assets, seedReports: seeded.papers }
+      if (response.ok) return { api, assets, seedReports: seeded.papers, mediaPublications }
     } catch {}
     await new Promise(r => setTimeout(r, 250))
   }
@@ -175,7 +190,8 @@ function startFront(dist) {
       headers['x-forwarded-proto'] = 'https'
       const upstream = http.request({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers }, (up) => {
         const out = Object.fromEntries(Object.entries(up.headers).filter(([k]) => !['connection', 'keep-alive', 'transfer-encoding', ACCESS_HEADER].includes(k)))
-        if (gzipOk && up.statusCode === 200 && !out['content-encoding'] && compressible(out['content-type'])) {
+        if (url.pathname !== '/api/paper-browse/open'
+          && gzipOk && up.statusCode === 200 && !out['content-encoding'] && compressible(out['content-type'])) {
           delete out['content-length']; out['content-encoding'] = 'gzip'; out.vary = 'Accept-Encoding'
           res.writeHead(up.statusCode, out); up.pipe(zlib.createGzip({ level: 5 })).pipe(res)
         } else { res.writeHead(up.statusCode, out); up.pipe(res) }
@@ -2227,6 +2243,61 @@ async function login(context, front) {
   return Math.round(performance.now() - start)
 }
 
+async function verifyOpenMediaScreen(browser, front, contextOptions, storageState, mediaPublications) {
+  for (const version of ['v4', 'v1']) {
+    const context = await browser.newContext({ ...contextOptions, storageState })
+    try {
+      const page = await context.newPage()
+      const mediaRequests = []
+      page.on('request', request => {
+        const url = new URL(request.url())
+        const paperFile = url.pathname.startsWith('/paper-assets/') || url.pathname.startsWith('/api/')
+        if (url.origin === front.base && paperFile && (['image', 'media'].includes(request.resourceType())
+          || /\/(?:figures|media)\/|\.(?:mp3|ogg|wav|m4a)$/iu.test(url.pathname))) mediaRequests.push(url.pathname)
+      })
+      if (version === 'v1') {
+        // Exercise the real historic endpoint in the existing page without
+        // adding a route or a version picker to the application.
+        await page.route('**/api/paper-browse/open?*', route => {
+          const url = new URL(route.request().url())
+          url.searchParams.set('version', version)
+          return route.continue({ url: url.href })
+        })
+      }
+      const openResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/paper-browse/open')
+      await page.goto(`${front.base}${paperUrl({ paperId: MEDIA_PAPER_ID })}`)
+      const response = await openResponse
+      assert.equal(response.status(), 200)
+      const contentType = response.headers()['content-type']
+      assert.match(contentType, /^multipart\/form-data;/u)
+      const { payload: { consumption } } = await decodePaperBrowseOpen(new Response(await response.body(), {
+        headers: { 'content-type': contentType },
+      }), { paperId: MEDIA_PAPER_ID, version })
+      assert.equal(consumption.publicationDigest, mediaPublications.get(version))
+      const figure = consumption.mediaArtifacts.find(item => item.mediaId === 'fig-paper-2026-i-reading-a-table-1')
+      assert(figure)
+      const shell = `.paper-browse-shell[data-publication-digest="${consumption.publicationDigest}"][data-source-asset-version="${version.slice(1)}"]`
+      const image = `${shell} [data-canonical-media-id="${figure.mediaId}"] img`
+      const rendered = await page.waitForFunction(selector => {
+        const img = document.querySelector(selector)
+        if (!img?.naturalWidth || !img.getClientRects().length) return false
+        const box = img.getBoundingClientRect()
+        return box.width > 0 && box.height > 0 && { src: img.currentSrc, width: img.naturalWidth, height: img.naturalHeight }
+      }, image)
+      const { src, width, height } = await rendered.jsonValue()
+      assert.match(src, /^data:image\/png;base64,/u)
+      const digest = createHash('sha256').update(Buffer.from(src.split(',')[1], 'base64')).digest('hex')
+      assert.equal(`sha256:${digest}`, figure.sha256)
+      assert.deepEqual(mediaRequests, [], 'First render sent a standalone image or audio request')
+      const noGzip = await context.request.get(`${front.base}/api/paper-browse/open?${new URLSearchParams({ paperId: MEDIA_PAPER_ID, version })}`,
+        { headers: { 'Accept-Encoding': 'gzip;q=0, *;q=1' } })
+      assert.equal(noGzip.status(), 200)
+      assert.equal(noGzip.headers()['content-encoding'], undefined)
+      log('PASS live /open figure', { version, digest, width, height, mediaRequests, audioElements: await page.locator(`${shell} audio`).count() })
+    } finally { await context.close() }
+  }
+}
+
 function paperUrl(target, suffix = '') {
   return `/?view=paper-browse&paperId=${encodeURIComponent(target.paperId)}${suffix}`
 }
@@ -2542,9 +2613,12 @@ export function createPaperScenarioLedger(cases, results, failures) {
 
 async function main() {
   const formalCensus = flag('census-ticket32')
+  if (VERIFY_OPEN_MEDIA && (profileNames.length || formalCensus || flag('census-all') || flag('verify-accounting'))) {
+    throw new Error('--verify-open-media requires --profiles skip and runs separately from benchmark matrices')
+  }
   if (formalCensus && flag('census-all')) throw new Error('Choose either --census-ticket32 or --census-all')
   const fixedIds = formalCensus ? ticket32PaperCensus(ROOT) : undefined
-  const { api, seedReports } = await startApi()
+  const { api, seedReports, mediaPublications } = await startApi()
   const papers = planPaperCensus(seedReports).paperIds
   const censusPlan = formalCensus || flag('census-all') ? planPaperCensus(seedReports, fixedIds) : undefined
   const dist = await buildDist()
@@ -2571,7 +2645,7 @@ async function main() {
     const storageState = await probe.storageState()
     const targets = new Map()
     const targetErrors = new Map()
-    const requested = [...TARGETS, ...[previous, next].filter(Boolean)]
+    const requested = VERIFY_OPEN_MEDIA ? [] : [...TARGETS, ...[previous, next].filter(Boolean)]
     for (const paperId of new Set([...(censusPlan?.paperIds ?? []), ...requested])) {
       const unavailable = censusPlan?.unavailable.get(paperId)
       if (unavailable) {
@@ -2585,6 +2659,12 @@ async function main() {
       }
     }
     await probe.dispose()
+
+    if (VERIFY_OPEN_MEDIA) {
+      const browser = await chromium.launch(browserOptions)
+      try { await verifyOpenMediaScreen(browser, front, contextOptions, storageState, mediaPublications) }
+      finally { await browser.close() }
+    }
 
     if (flag('verify-accounting')) {
       const browser = await chromium.launch(browserOptions)

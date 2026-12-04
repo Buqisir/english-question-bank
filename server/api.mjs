@@ -28,6 +28,7 @@ import { placeholders, sqliteBatches } from './paper-canonical/sqliteBatches.mjs
 import { loadPublicationBoundSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
 import { createPaperCanonicalConsumerRoutes } from './paper-canonical/consumerRoutes.mjs'
 import { createPaperBrowseOpenRoutes, PAPER_BROWSE_OPEN_PATH } from './paper-browse/paperBrowseOpen.mjs'
+import { setPaperOpenVary } from './paper-browse/paperBrowseMedia.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
@@ -4123,6 +4124,7 @@ const server = createServer(async (request, response) => {
   }
 
   const url = new URL(request.url, `http://${request.headers.host || '127.0.0.1'}`)
+  if (url.pathname === PAPER_BROWSE_OPEN_PATH) setPaperOpenVary(response)
   const isDraftSummaryRequest = request.method === 'GET' && url.pathname === '/api/draft-papers/current'
     && url.searchParams.has('summary')
   if (url.pathname === PAPER_BROWSE_OPEN_PATH || isDraftSummaryRequest
