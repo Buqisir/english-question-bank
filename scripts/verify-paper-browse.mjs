@@ -1068,8 +1068,10 @@ assert(
   'QA harness does not pass reviewRevision through to PaperBrowsePage',
 )
 assert(
-  'PaperBrowsePage toggles lectureOpen via setLectureOpen((open) => !open) on the handle click',
-  /setLectureOpen\s*\(\s*\(\s*open\s*\)\s*=>\s*!open\s*\)/.test(pageSrc),
+  'PaperBrowsePage opens lecture from the handle and dismisses the entry selection on close',
+  /onClick=\{toggleLecturePanel\}/.test(pageSrc) &&
+    /if \(lectureOpen\) closeLecturePanel\(\)\s*else setLectureOpen\(true\)/.test(pageSrc) &&
+    /function closeLecturePanel\(\)[\s\S]{0,220}setLectureOpen\(false\)\s*setLectureSelection\(null\)/.test(pageSrc),
   'missing the toggle handler',
 )
 assert(
@@ -1598,25 +1600,26 @@ assert(
   'PaperBrowsePage declares questionId/lecture props and seeds a deep-link selection effect that calls selectLectureQuestion once asset (and, for cloze/grammarFill/writing, lectureAnalysisFetched) are ready',
   /questionId\?:\s*string\s*\|\s*null/.test(pageSrc) &&
     /lecture\?:\s*boolean/.test(pageSrc) &&
-    /deepLinkQuestionAppliedRef/.test(pageSrc) &&
-    /selectLectureQuestion\(targetGroupId,\s*questionId\)/.test(pageSrc),
+    /deepLinkQuestionHandled/.test(pageSrc) &&
+    /selectLectureQuestion\(groupId,\s*questionId\)/.test(pageSrc),
   'missing the questionId/lecture props or the deep-link selection effect',
 )
-const lectureUrlSyncDeps = '  }, [embeddedReview, lectureOpen, lectureSelection, similarView, similarSeed])'
-const lectureUrlSyncEnd = pageSrc.indexOf(lectureUrlSyncDeps)
-const lectureUrlSyncStart = pageSrc.lastIndexOf('  useEffect(() => {', lectureUrlSyncEnd)
-const lectureUrlSyncEffect = lectureUrlSyncEnd >= 0 && lectureUrlSyncStart >= 0
-  ? pageSrc.slice(lectureUrlSyncStart, lectureUrlSyncEnd) : ''
+const lectureUrlWrite = pageSrc.indexOf("window.history.replaceState(window.history.state, '', nextUrl)")
+const lectureUrlSyncStart = pageSrc.lastIndexOf('  useEffect(() => {', lectureUrlWrite)
+const lectureUrlSyncEffect = lectureUrlSyncStart >= 0 && lectureUrlWrite >= 0
+  ? pageSrc.slice(lectureUrlSyncStart, lectureUrlWrite + "window.history.replaceState(window.history.state, '', nextUrl)".length)
+  : ''
 assert(
   'PaperBrowsePage replaceState-syncs lectureOpen/lectureSelection/similarView/similarSeed into the URL (lecture=1 + focusGroupId/questionId when selected, similar=1 when the CTA result is open; all cleared when 讲评关)',
   /window\.history\.replaceState\(window\.history\.state,\s*['"]['"],\s*nextUrl\)/.test(lectureUrlSyncEffect) &&
-    /if \(!urlSyncMountedRef\.current\) \{\s*urlSyncMountedRef\.current = true\s*return\s*\}/.test(lectureUrlSyncEffect),
-  'missing the URL-sync effect, or it does not skip the first mount commit',
+    /if \(loading \|\| settledTargetKey !== productTargetKey\) return/.test(lectureUrlSyncEffect) &&
+    /if \(group.groupType !== 'listening' && !lectureAnalysisFetched && !analysisLoadError\) return\s*\n\s*suppressScrollspyClear\(\)\s*\n\s*selectLectureQuestion\(groupId, questionId\)\s*\n\s*return/.test(lectureUrlSyncEffect),
+  'missing the URL-sync effect or the guard for a pending entry selection',
 )
 assert(
   'PaperBrowsePage embedded review skips lecture URL sync',
-  /^  useEffect\(\(\) => \{\s*if \(embeddedReview\) return\b/.test(lectureUrlSyncEffect),
-  'embedded review must return before the lecture URL-sync effect runs',
+  /if \(embeddedReview\) return\s*\n\s*if \(typeof window/.test(lectureUrlSyncEffect),
+  'embedded review must return before the effect accesses browser history',
 )
 assert(
   'lecture panel follows an explicit left-side click, not scrollspy',

@@ -2035,7 +2035,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     recipeSummary: similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading'),
                     request: swapRequest,
                     existingGroupIds: draftGroupIds,
-                    questionGroupById,
+                    questionGroupById: new Map([
+                      ...questionGroupById,
+                      ...(swapRequest.status === 'ready' ? swapRequest.data.groupCards ?? [] : [])
+                        .map(card => [card.id, card] as const),
+                    ]),
                     onCollapse: handleSwapCollapse,
                     onRetry: handleSwapRetry,
                     onReplace: (groupId) => void applySwapReplace(groupId),

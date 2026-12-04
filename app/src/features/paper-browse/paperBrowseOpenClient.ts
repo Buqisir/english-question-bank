@@ -1,14 +1,20 @@
 import { decodePaperBrowseOpen } from '../../../../shared/paper-browse/mediaTransport.mjs'
 import type { PaperAssetV1 } from '../../domain/paperAsset.ts'
+import type { QuestionGroupCard } from '../../domain/questionBank.ts'
 import { paperBrowseOpenUrl, requestPaperBrowseOpen, type PaperBrowseTarget } from '../../auth/paperBrowseBoot.ts'
 import type { AuthLease } from '../../auth/session.ts'
 import { ApiError, apiErrorFromResponse } from '../../services/httpClient.ts'
+import { parseCurrentDraftPaperSummary } from '../../services/draftPapers.ts'
 import { parseScreenConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import type { PaperFigureManifestEntry, ReviewedReadingChoiceAnalysisV1 } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
 import type { ReviewedSevenChoicesAnalysisV1 } from '../paper-intelligence/sevenChoicesSurfaceAdapter.ts'
 
 type PaperOpenPayload = {
   actorScope?: { authMode?: unknown; userId?: unknown; role?: unknown; accountKind?: unknown }
+  draftSummary?: unknown
+  groupCards?: unknown
+  pdfInventory?: unknown
+  productReview?: unknown
   asset: PaperAssetV1
   assetBase: string
   consumption: unknown
@@ -17,6 +23,26 @@ type PaperOpenPayload = {
     'reading-choice-analysis-v1.json'?: ReviewedReadingChoiceAnalysisV1 | null
     'seven-choices-analysis-v1.json'?: ReviewedSevenChoicesAnalysisV1 | null
   }
+}
+
+export type PaperBrowseOpenData = {
+  draftSummary: { id: string; count: number } | null | undefined
+  groupCards: QuestionGroupCard[]
+}
+
+function readOpenData(payload: PaperOpenPayload): PaperBrowseOpenData {
+  let draftSummary
+  if (Object.hasOwn(payload, 'draftSummary')) {
+    try { draftSummary = parseCurrentDraftPaperSummary(payload.draftSummary) }
+    catch { /* Unavailable summary must not prevent reading the paper. */ }
+  }
+  const cards = Array.isArray(payload.groupCards) ? payload.groupCards as QuestionGroupCard[] : []
+  const groups = payload.asset.content.groups
+  const groupCards = cards.filter(card => card && typeof card.id === 'string' && Object.hasOwn(groups, card.id)
+    && card.canonicalPaperId === payload.asset.paper.paperId && typeof card.paperName === 'string'
+    && typeof card.canAddToDraftPaper === 'boolean'
+    && ['add', 'in_current_draft', 'disabled'].includes(card.draftPaperButtonState))
+  return { draftSummary, groupCards }
 }
 
 export async function loadPaperBrowseOpen(
@@ -55,5 +81,8 @@ export async function loadPaperBrowseOpen(
     sevenChoicesAnalysis: payload.legacyAnalysis['seven-choices-analysis-v1.json'] ?? null,
     readyUrl: url,
     usedBootResponse: Boolean(first && bootResponse),
+    openData: readOpenData(payload),
+    pdfInventory: payload.pdfInventory,
+    productReview: payload.productReview,
   }
 }

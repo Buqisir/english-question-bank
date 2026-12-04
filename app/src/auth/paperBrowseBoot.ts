@@ -29,7 +29,7 @@ export function paperBrowseOpenUrl({ paperId, version, reviewRevision }: PaperBr
 }
 
 export function requestPaperBrowseOpen(url: string, signal: AbortSignal, after?: readonly string[]) {
-  tracePaperOpen('request', { url, after })
+  if (after !== undefined) tracePaperOpen('request', { url, after })
   return apiFetch(url, { signal, credentials: 'same-origin', cache: 'no-store' })
 }
 
@@ -37,10 +37,12 @@ export function createPaperBrowseDraftClock() {
   return { revision: { current: 0 }, pendingWrites: 0 }
 }
 
-type DraftClock = ReturnType<typeof createPaperBrowseDraftClock>
-export function capturePaperBrowseDraftRead(clock: DraftClock) {
+export type PaperBrowseDraftClock = ReturnType<typeof createPaperBrowseDraftClock>
+export function capturePaperBrowseDraftRead(clock: PaperBrowseDraftClock) {
   return { clock, revision: clock.revision.current, hadPendingWrite: clock.pendingWrites > 0 }
 }
+
+export type PaperBrowseDraftRead = ReturnType<typeof capturePaperBrowseDraftRead>
 
 type Boot = {
   generation: AbortSignal

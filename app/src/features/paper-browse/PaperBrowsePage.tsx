@@ -54,7 +54,7 @@
  * no remove action and no whole-paper "整卷加入" action (aggregate add is
  * out of scope per aggregatePaperResults.ts:8-11).
  */
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, BoardList, ExternalLink, Presentation, RefreshCw, Scissors } from '../../icons'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
@@ -71,7 +71,8 @@ import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFont
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
-import { claimPaperBrowseBoot } from '../../auth/paperBrowseBoot.ts'
+import { capturePaperBrowseDraftRead, claimPaperBrowseBoot,
+  type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import { recheckSession } from '../../auth/session.ts'
 import { AddNotebookDialog, type NotebookSelection } from '../listening-notebook/AddNotebookDialog'
 import { Toast } from '../../shared-ui/Toast'
@@ -158,7 +159,7 @@ import {
   projectAssetBlocksToCanonicalConsumption,
 } from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
-import { loadPaperBrowseOpen } from './paperBrowseOpenClient.ts'
+import { loadPaperBrowseOpen, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
 import {
   buildClozeAnalysisSurfaceModel,
   type ClozeAnalysisSurfaceModel,
@@ -218,11 +219,7 @@ import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../
 import { usePaperPdfProducts } from './usePaperPdfProducts'
 import { prepareFileSaveTarget, saveBlobToTarget } from '../../services/fileDownload.ts'
 import { fetchSimilarPassages, fetchSimilarQuestions } from '../../services/similarQuestions.ts'
-import {
-  SimilarQuestionsRailView,
-  type SimilarRailRequestState,
-  type SimilarToast,
-} from './SimilarQuestionsRailView'
+import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRailView'
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
@@ -268,6 +265,9 @@ type GroupModel =
   | { kind: 'unsupported'; groupType: string }
   | { kind: 'error'; message: string }
 
+
+const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
+  .then(module => ({ default: module.SimilarQuestionsRailView })))
 
 type PaperBrowseSourceReferences = {
   schemaVersion: string
@@ -555,6 +555,9 @@ export type PaperBrowsePageProps = {
   paperId: string
   version?: string | null
   invalidTarget?: boolean
+  draftReadClock?: PaperBrowseDraftClock
+  onOpenData?: (url: string, data: PaperBrowseOpenData, read: PaperBrowseDraftRead) => void
+  onSimilarCards?: (cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => void
   /** Import review only: read the immutable Candidate revision through the
    * reviewer API while keeping this exact Screen renderer. */
   reviewRevision?: string | null
@@ -1061,6 +1064,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     paperId,
     version,
     invalidTarget,
+    draftReadClock,
+    onOpenData,
+    onSimilarCards,
     reviewRevision,
     embeddedReview,
     renderEmbeddedToolbar,
@@ -1087,6 +1093,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [unofficialEssays, setUnofficialEssays] = useState<Record<string, UnofficialReferenceEssay[]>>({})
   const [canonicalConsumption, setCanonicalConsumption] =
     useState<WholePaperConsumption | null>(null)
+  const productTargetKey = JSON.stringify([paperId, version, reviewRevision])
+  const [settledTargetKey, setSettledTargetKey] = useState<string | null>(null)
+  const [openProducts, setOpenProducts] = useState<{
+    key: string
+    pdfInventory: unknown
+    productReview: unknown
+  } | null>(null)
+  const boundOpenProducts = openProducts?.key === productTargetKey ? openProducts : null
+  const inventory = boundOpenProducts?.pdfInventory ?? (boundOpenProducts && onOpenData ? null : undefined)
+  const reviewSummary = boundOpenProducts?.productReview ?? (boundOpenProducts && onOpenData ? null : undefined)
   const [notebookSelection, setNotebookSelection] = useState<(NotebookSelection & { sourceKey: string }) | null>(null)
   const [notebookReceipt, setNotebookReceipt] = useState<{ key: string; message: string } | null>(null)
   const notebookVersion = canonicalConsumption?.sourceAssetVersion
@@ -1163,8 +1179,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [lectureRailFontError, setLectureRailFontError] = useState('')
   const lecturePaperRef = useRef<HTMLDivElement | null>(null)
   const { editions: pdfEditions, edition: pdfEdition, setEdition: setPdfEdition,
-    error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
-    paperId, publicationDigest: reviewRevision ? undefined : canonicalConsumption?.publicationDigest,
+    pending: pdfProductsPending, error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
+    paperId,
+    publicationDigest: !reviewRevision && canonicalConsumption?.paperId === paperId && (!onOpenData || boundOpenProducts)
+      ? canonicalConsumption.publicationDigest : undefined,
+    initial: inventory,
   })
   const grammarFillGeometryFixture =
     grammarFillGeometryVariantId == null
@@ -1204,6 +1223,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [similarView, setSimilarView] = useState<'analysis' | 'similar'>('analysis')
   const [similarSeed, setSimilarSeed] = useState<SimilarSeedSnapshot | null>(null)
   const [similarRequest, setSimilarRequest] = useState<SimilarRailRequestState>({ status: 'loading' })
+  const similarAbortRef = useRef<AbortController | null>(null)
+  useEffect(() => {
+    if (similarView === 'analysis') similarAbortRef.current?.abort()
+  }, [similarView])
   const [similarSelectedGroupIds, setSimilarSelectedGroupIds] = useState<Set<string>>(new Set())
   const [similarToast, setSimilarToast] = useState<SimilarToast | null>(null)
   const similarAddPendingRef = useRef(false)
@@ -1221,15 +1244,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 两个循环并存互抢滚动打 ping-pong）。
   const scrollSettleCancelRef = useRef<(() => void) | null>(null)
   const focusAppliedRef = useRef(false)
-  // 刀 3: 入口带态的 questionId 预选只应用一次（asset 首次加载完成后）；
-  // 与 focusAppliedRef 分开计——预选可能比滚动多等一拍（cloze/grammarFill
-  // 需要 lectureAnalysisFetched 先到位，见下方 effect）。
-  const deepLinkQuestionAppliedRef = useRef(false)
-  // similar-entrypoints (E3): 入口带态 `similar=1` 自动打开配相似只应用一次
-  // （一旦真正触发或判定静默降级即置位）——用户点「返回解析」后不得被这个
-  // effect 再顶回相似态。与 deepLinkQuestionAppliedRef 分开计：必须等
-  // lectureSelection 真正落到入口预选的题上（deepLinkQuestionAppliedRef 那
-  // 条 effect 落地）才能构造种子，时序天然晚一拍。
+  // An entry question is consumed once per target, including dismissal or invalid input.
+  const lectureTargetRef = useRef(productTargetKey)
+  const [deepLinkQuestionHandled, setDeepLinkQuestionHandled] = useState(false)
+  // similar=1 waits for the entry question to become the live selection.
   const similarDeepLinkAppliedRef = useRef(false)
   const lectureToggleRef = useRef<HTMLButtonElement | null>(null)
   const [paperScreenZoom, setPaperScreenZoom] = useState(1)
@@ -1237,9 +1255,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // scrollspy，这段窗口避免中间锚点把 activeAnchor 闪乱。
   const isProgrammaticScrollRef = useRef(false)
   const programmaticScrollTimeoutRef = useRef<number | null>(null)
-  // 刀 3: 讲评开合/点题选择的 URL replaceState 同步跳过 mount 的第一次
-  // commit——初始态已经是 URL boot-read 的镜像，不需要立刻再写一次。
-  const urlSyncMountedRef = useRef(false)
   // 刀 2 修复轮 ③: 阅读跨栏证据动线的容器/左栏/右栏 refs —— shellRef 是
   // `.paper-browse-shell`（已是 position:relative，卷面+讲评栏共同的祖先，
   // 镜像 harness 的 shellRef/leftScrollerRef/rightPanelRef 三件套）。
@@ -1295,7 +1310,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (!lectureOpen || dictionaryOpen) return
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key !== 'Escape') return
-      setLectureOpen(false)
+      closeLecturePanel()
       lectureToggleRef.current?.focus()
     }
     document.addEventListener('keydown', onKeyDown)
@@ -1304,56 +1319,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }, [lectureOpen, dictionaryOpen])
 
-  // 刀 3: 讲评开合 / 点题选择 → URL replaceState 同步（不产生历史条目——
-  // App.tsx 的 pushState 只发生在 openPaperBrowse 本身，页内互动一律
-  // replaceState）。关讲评清 lecture/questionId；讲评开着且有显式选题时把
-  // focusGroupId/questionId 写成当前选中的题组/题，让「复制 URL 分享/刷新」
-  // 落回同一姿态同选题。跳过 mount 的第一次 commit——初始态已经是 URL
-  // boot-read 的镜像（含入口带态的 lecture/questionId），不需要立刻覆盖。
   useEffect(() => {
-    if (embeddedReview) return
-    if (!urlSyncMountedRef.current) {
-      urlSyncMountedRef.current = true
-      return
-    }
-    if (typeof window === 'undefined' || !window.history || typeof window.history.replaceState !== 'function') {
-      return
-    }
-    try {
-      const url = new URL(window.location.href)
-      if (!lectureOpen) {
-        url.searchParams.delete('lecture')
-        url.searchParams.delete('questionId')
-        url.searchParams.delete('similar')
-      } else {
-        url.searchParams.set('lecture', '1')
-        if (lectureSelection) {
-          url.searchParams.set('focusGroupId', lectureSelection.groupId)
-          if (lectureSelection.questionId) {
-            url.searchParams.set('questionId', lectureSelection.questionId)
-          } else {
-            url.searchParams.delete('questionId')
-          }
-        } else {
-          url.searchParams.delete('questionId')
-        }
-        // similar-entrypoints (E3): similarView === 'similar' 且有 seed 时写
-        // similar=1（questionId 与 seed 对齐——换题会先把 similarView 落回
-        // 'analysis'，见 selectLectureQuestion，所以对齐检查这里只是双重
-        // 保险）；回到解析态/关讲评时删掉。
-        if (similarView === 'similar' && similarSeed && lectureSelection?.questionId === similarSeed.questionId) {
-          url.searchParams.set('similar', '1')
-        } else {
-          url.searchParams.delete('similar')
-        }
-      }
-      const nextSearch = url.searchParams.toString()
-      const nextUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash || ''}`
-      window.history.replaceState(window.history.state, '', nextUrl)
-    } catch {
-      /* URL sync is best-effort — state above is the authoritative UI change. */
-    }
-  }, [embeddedReview, lectureOpen, lectureSelection, similarView, similarSeed])
+    if (lectureTargetRef.current === productTargetKey) return
+    lectureTargetRef.current = productTargetKey
+    setDeepLinkQuestionHandled(false)
+    similarDeepLinkAppliedRef.current = false
+    setLectureOpen(lecture === true)
+    setSimilarView('analysis')
+  }, [productTargetKey, lecture])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -1361,8 +1334,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     let bootClaim: ReturnType<typeof claimPaperBrowseBoot> = null
     focusAppliedRef.current = false
     setRailClickedAnchor(null)
-    deepLinkQuestionAppliedRef.current = false
-    similarDeepLinkAppliedRef.current = false
     setLoading(true)
     setError(null)
     setErrorReason('')
@@ -1373,6 +1344,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     setAssetBase(null)
     setUnofficialEssays({})
     setCanonicalConsumption(null)
+    setOpenProducts(null)
     activeAudioRef.current?.pause()
     activeAudioRef.current = null
     setActivePlayerId(null)
@@ -1397,11 +1369,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         const isAgent = authLease.user?.accountKind === 'import_agent'
         if (isAgent && version) throw new ApiError(403, 'The import agent cannot open a historical publication here')
         bootClaim = isAgent ? null : claimPaperBrowseBoot(target, authLease)
-        const loaded = isAgent
-          ? await loadAgentPaperBrowseScreen(paperId, reviewRevision, signal)
-          : await loadPaperBrowseOpen(target, authLease, signal, bootClaim?.response)
+        const draftRead = bootClaim?.draftRead ?? (draftReadClock && capturePaperBrowseDraftRead(draftReadClock))
+        const open = isAgent ? null : await loadPaperBrowseOpen(target, authLease, signal, bootClaim?.response)
+        const loaded = open ?? await loadAgentPaperBrowseScreen(paperId, reviewRevision, signal)
         if (signal.aborted) return
         bootClaim?.finish()
+        if (open && draftRead) onOpenData?.(open.readyUrl, open.openData, draftRead)
         const { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
           sevenChoicesAnalysis, readyUrl } = loaded
         const loadedAsset = projectAssetBlocksToCanonicalConsumption(sourceAsset, canonicalConsumption)
@@ -1684,14 +1657,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         ), fonts => {
           if (!('__bench' in window)) return
           for (const { path } of fonts) tracePaperOpen('request', { url: path, after: [readyUrl] })
-          const authDependencies = 'usedBootResponse' in loaded && loaded.usedBootResponse ? ['/api/auth/me'] : []
+          const authDependencies = open?.usedBootResponse ? ['/api/auth/me'] : []
           tracePaperOpen('ready-dependencies', { after: [...authDependencies, readyUrl, ...fonts.map(font => font.path)] })
         })
         if (signal.aborted) return
         setAsset(loadedAsset)
         setAssetBase(resolvedBase)
         setCanonicalConsumption(canonicalConsumption)
+        if (open) setOpenProducts({ key: productTargetKey, pdfInventory: open.pdfInventory, productReview: open.productReview })
         setGroupModels(models)
+        setSettledTargetKey(productTargetKey)
         setLoading(false)
       } catch (e) {
         if (signal.aborted) return
@@ -1707,6 +1682,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         // 只记错误码和服务器的短原因（前端有意拒绝时是那句原因），不记整段异常和代码崩溃原文。
         setErrorReason(e instanceof ApiError ? [e.code, e.serverMessage].filter(Boolean).join(' ')
           : crashed || !(e instanceof Error) ? '' : e.message)
+        setSettledTargetKey(productTargetKey)
         setLoading(false)
       }
     }
@@ -1715,8 +1691,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       bootClaim?.release()
       controller.abort()
+      similarAbortRef.current?.abort()
     }
-  }, [paperId, version, invalidTarget, reviewRevision, authLease])
+  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, onOpenData, productTargetKey])
 
   useLayoutEffect(() => {
     if (!embeddedReview || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return
@@ -1955,8 +1932,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
   // A product error can insert a notice above the Screen. Report when
   // that already-started layout change is settled, without delaying Screen.
-  const hasPendingProductLayout = !embeddedReview && !reviewRevision && Boolean(canonicalConsumption?.publicationDigest)
-    && !pdfProductsError && pdfEditions.length === 0
+  const hasPendingProductLayout = !embeddedReview && !reviewRevision && pdfProductsPending
   useEffect(() => {
     onReturnContentReady?.(loading || hasPendingProductLayout ? 'pending' : error || !asset ? 'unavailable' : 'ready')
   }, [asset, error, hasPendingProductLayout, loading, onReturnContentReady])
@@ -1988,28 +1964,68 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     destination.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' })
   }, [focusGroupId, focusParagraphId, questionId, loading, asset, pickingGroups, suppressInitialFocusScroll])
 
-  // 刀 3: 入口带态的 questionId 预选——asset 加载完成后走
-  // selectLectureQuestion 同款路径（镜像点题联动）。仅在讲评态下预选（挑题
-  // 态没有讲评栏可显示选中结果）；cloze/grammarFill/writing 组需要等
-  // lectureAnalysisFetched 落地才能种下正确的 evidenceId，否则先跳过，等
-  // 该 dep 变化后重新判定一次（不会重复选——deepLinkQuestionAppliedRef 只在
-  // 真正调用 selectLectureQuestion 后才置位）。
+  // 讲评深链的预选和 URL 写回共用同一就绪条件。解析未到时保留入口，
+  // 选中后由下一次提交的 lectureSelection 接管 URL。
   useEffect(() => {
-    if (deepLinkQuestionAppliedRef.current) return
-    if (!questionId || !lectureOpen || loading || !asset) return
-    const targetGroupId = focusGroupId || (asset.content.questions[questionId]?.groupId ?? null)
-    if (!targetGroupId) return
-    const group = asset.content.groups[targetGroupId]
-    if (!group) return
-    if (group.groupType !== 'listening' && !lectureAnalysisFetched) return
-    deepLinkQuestionAppliedRef.current = true
-    // cloze/grammarFill/writing 组等 lectureAnalysisFetched 落地时，可能已
-    // 比初始滚动（上面那个 effect 里的 suppressScrollspyClear）晚了不止一拍
-    // ——那个窗口早关了。这里再补一次抑制，保证选中落地那一刻不会被
-    // 恰好同一拍触发的 scrollspy clear effect 抹掉。
-    suppressScrollspyClear()
-    selectLectureQuestion(targetGroupId, questionId)
-  }, [questionId, focusGroupId, lectureOpen, loading, asset, lectureAnalysisFetched])
+    if (loading || settledTargetKey !== productTargetKey) return
+    if (lectureOpen && questionId && !deepLinkQuestionHandled) {
+      const question = asset?.content.questions[questionId]
+      const groupId = focusGroupId || question?.groupId
+      const group = groupId ? asset?.content.groups[groupId] : undefined
+      if (groupId && question?.groupId === groupId && group?.questionIds.includes(questionId)) {
+        if (group.groupType !== 'listening' && !lectureAnalysisFetched && !analysisLoadError) return
+        suppressScrollspyClear()
+        selectLectureQuestion(groupId, questionId)
+        return
+      }
+      setDeepLinkQuestionHandled(true)
+    }
+    if (embeddedReview) return
+    if (typeof window === 'undefined' || !window.history || typeof window.history.replaceState !== 'function') {
+      return
+    }
+    try {
+      const url = new URL(window.location.href)
+      if (!lectureOpen) {
+        if (!url.searchParams.has('lecture')) return
+        url.searchParams.delete('lecture')
+        url.searchParams.delete('questionId')
+        url.searchParams.delete('similar')
+      } else {
+        url.searchParams.set('lecture', '1')
+        if (lectureSelection) {
+          url.searchParams.set('focusGroupId', lectureSelection.groupId)
+          if (lectureSelection.questionId) {
+            url.searchParams.set('questionId', lectureSelection.questionId)
+          } else {
+            url.searchParams.delete('questionId')
+          }
+        } else {
+          url.searchParams.delete('questionId')
+        }
+        // similar-entrypoints (E3): similarView === 'similar' 且有 seed 时写
+        // similar=1（questionId 与 seed 对齐——换题会先把 similarView 落回
+        // 'analysis'，见 selectLectureQuestion，所以对齐检查这里只是双重
+        // 保险）；回到解析态/关讲评时删掉。
+        if (similarView === 'similar' && similarSeed && lectureSelection?.questionId === similarSeed.questionId) {
+          url.searchParams.set('similar', '1')
+        } else {
+          url.searchParams.delete('similar')
+        }
+      }
+      const nextSearch = url.searchParams.toString()
+      const nextUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash || ''}`
+      if (nextUrl !== `${location.pathname}${location.search}${location.hash}`) {
+        window.history.replaceState(window.history.state, '', nextUrl)
+      }
+    } catch {
+      /* URL sync is best-effort — state above is the authoritative UI change. */
+    }
+  }, [
+    loading, settledTargetKey, productTargetKey, questionId, focusGroupId, asset, deepLinkQuestionHandled,
+    lectureAnalysisFetched, analysisLoadError, embeddedReview, lectureOpen,
+    lectureSelection, similarView, similarSeed,
+  ])
 
   // similar-entrypoints (E3) / similar-passages-entry (E6): 入口带态
   // `similar=1` 自动打开配相似——一次性（ref guard），且必须等上面那条
@@ -2018,7 +2034,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 回落到解析态」的既有联动天然对齐）。走与 CTA 完全相同的路径
   // （handleSimilarCtaClick 本身），不另写一份种子构造。不支持题型 /
   // questionId 查无此题：静默降级——标记一次性已处理但不触发，讲评态照常
-  // 打开，URL 的 `similar` 参数会在下面 replaceState effect 首次提交时被
+  // 打开，URL 的 `similar` 参数会在上面的 replaceState effect 同步时被
   // 清掉（不写 similar=1，因为 similarView 从未变成 'similar'）。
   //
   // legacy 自愈 (E6 verify ⑤): cloze/sevenChoices 的旧 `similar=1` 深链
@@ -2028,8 +2044,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 分流，深链因此天然自愈，不需要专门判断"这是旧链接"。
   useEffect(() => {
     if (similarDeepLinkAppliedRef.current) return
-    if (!similar || !lecture || !questionId) return
-    if (loading || !asset) return
+    if (!similar || !lecture || !lectureOpen || !questionId) return
+    if (loading || settledTargetKey !== productTargetKey || !asset) return
     const questionMeta = asset.content.questions[questionId]
     if (!questionMeta) {
       similarDeepLinkAppliedRef.current = true // 查无此题 — 静默降级
@@ -2041,7 +2057,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       similarDeepLinkAppliedRef.current = true // 不支持题型 — 静默降级
       return
     }
-    // 等选中真正落到这道题（deepLinkQuestionAppliedRef 那条 effect 落地）。
+    // 等选中真正落到这道题（上面的预选 effect 落地）。
     if (!lectureSelection || lectureSelection.groupId !== targetGroupId || lectureSelection.questionId !== questionId) {
       return
     }
@@ -2057,7 +2073,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       groupTypeLabel: SIMILAR_GROUP_TYPE_LABEL[group.groupType] ?? group.groupType,
       recipeSummary: SIMILAR_RECIPE_SUMMARY[group.groupType] ?? '',
     })
-  }, [similar, lecture, questionId, focusGroupId, loading, asset, lectureSelection])
+  }, [similar, lecture, lectureOpen, questionId, focusGroupId, loading, settledTargetKey, productTargetKey, asset, lectureSelection])
 
   // Block indices already consumed by a writing group's own pageModel (part/
   // section heading, prompt instruction, 注意 instruction, answerBox — the
@@ -2818,6 +2834,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // （cloze/grammarFill 取首条证据行，reading 取 supportEvidenceId+answer，
   // 其余(sevenChoices/writing/未发布解析)不种子，面板自行走空态）。
   function selectLectureQuestion(groupId: string, questionId: string): void {
+    setDeepLinkQuestionHandled(true)
     setFollowPlayback(false)
     // similar-rail (E2): 换到新题时讲评栏 body 回落到解析态——「配相似」
     // 结果列表只在同一道题上跨滚动/跨面板持续，换题就该重新走 CTA。不清
@@ -2867,6 +2884,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }
 
   function selectLectureGroup(groupId: string): void {
+    setDeepLinkQuestionHandled(true)
     setFollowPlayback(false)
     setSimilarView('analysis')
     setLectureSelection({
@@ -2877,13 +2895,22 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     })
   }
 
+  function closeLecturePanel(): void {
+    setDeepLinkQuestionHandled(true)
+    similarDeepLinkAppliedRef.current = true
+    setLectureOpen(false)
+    setLectureSelection(null)
+    setSimilarView('analysis')
+  }
+
   function toggleLecturePanel(): void {
     if (dictionaryOpen) {
       paperSelection.closeDictionaryPanel()
       setLectureOpen(true)
       return
     }
-    setLectureOpen((open) => !open)
+    if (lectureOpen) closeLecturePanel()
+    else setLectureOpen(true)
   }
 
   function handleGroupFocusIntent(groupId: string, intent: PaperSurfaceFocusIntent): void {
@@ -2916,16 +2943,21 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // (小题相似已下线), reading/grammarFill still seed POST
   // /api/similar-questions by questionId (unchanged v2 recipe).
   async function loadSimilar(seed: SimilarSeedSnapshot): Promise<void> {
+    similarAbortRef.current?.abort()
+    const controller = new AbortController()
+    similarAbortRef.current = controller
+    const signal = authLease ? AbortSignal.any([controller.signal, authLease.generation]) : controller.signal
+    const read = draftReadClock && capturePaperBrowseDraftRead(draftReadClock)
     setSimilarRequest({ status: 'loading' })
     try {
-      if (seed.mode === 'passages') {
-        const response = await fetchSimilarPassages(seed.groupId)
-        setSimilarRequest({ status: 'ready', data: { kind: 'passages', response } })
-      } else {
-        const response = await fetchSimilarQuestions(seed.questionId)
-        setSimilarRequest({ status: 'ready', data: { kind: 'questions', response } })
-      }
+      const data = seed.mode === 'passages'
+        ? { kind: 'passages' as const, response: await fetchSimilarPassages(seed.groupId, undefined, signal) }
+        : { kind: 'questions' as const, response: await fetchSimilarQuestions(seed.questionId, undefined, signal) }
+      if (signal.aborted) return
+      if (read) onSimilarCards?.(data.response.groupCards ?? [], read)
+      setSimilarRequest({ status: 'ready', data })
     } catch (error) {
+      if (signal.aborted) return
       setSimilarRequest({
         status: 'error',
         message: `${seed.mode === 'passages' ? '相似篇章' : '相似题'}没加载出来：${errorText(error)}`,
@@ -3957,25 +3989,27 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     // until the user returns or clicks another question.
     if (similarView === 'similar' && similarSeed) {
       return (
-        <SimilarQuestionsRailView
-          seed={{
-            mode: similarSeed.mode,
-            groupTitle: similarSeed.groupTitle,
-            questionNo: similarSeed.questionNo,
-            groupTypeLabel: similarSeed.groupTypeLabel,
-            recipeSummary: similarSeed.recipeSummary,
-          }}
-          request={similarRequest}
-          questionGroupById={questionGroupById}
-          selectedGroupIds={similarSelectedGroupIds}
-          onToggleGroup={handleSimilarToggleGroup}
-          onBack={() => setSimilarView('analysis')}
-          onRetry={handleSimilarRetry}
-          onAddToDraft={() => void handleSimilarAddToDraft(similarSelectedGroupIds)}
-          onRetryAdd={ids => void handleSimilarAddToDraft(ids, true)}
-          toastMessage={similarToast}
-          onToastClose={() => setSimilarToast(null)}
-        />
+        <Suspense fallback={null}>
+          <SimilarQuestionsRailView
+            seed={{
+              mode: similarSeed.mode,
+              groupTitle: similarSeed.groupTitle,
+              questionNo: similarSeed.questionNo,
+              groupTypeLabel: similarSeed.groupTypeLabel,
+              recipeSummary: similarSeed.recipeSummary,
+            }}
+            request={similarRequest}
+            questionGroupById={questionGroupById}
+            selectedGroupIds={similarSelectedGroupIds}
+            onToggleGroup={handleSimilarToggleGroup}
+            onBack={() => setSimilarView('analysis')}
+            onRetry={handleSimilarRetry}
+            onAddToDraft={() => void handleSimilarAddToDraft(similarSelectedGroupIds)}
+            onRetryAdd={ids => void handleSimilarAddToDraft(ids, true)}
+            toastMessage={similarToast}
+            onToastClose={() => setSimilarToast(null)}
+          />
+        </Suspense>
       )
     }
     const groupId = panelGroupId
@@ -4781,6 +4815,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         paperId={paperId}
         paperName={displayTitle}
         revisionId={reviewRevision || undefined}
+        initialReview={reviewSummary}
+        initialInventory={inventory}
         publication={!reviewRevision && canonicalConsumption?.publicationDigest && canonicalConsumption.sourceAssetVersion
           ? { publicationDigest: canonicalConsumption.publicationDigest, sourceAssetVersion: canonicalConsumption.sourceAssetVersion }
           : undefined}

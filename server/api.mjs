@@ -424,6 +424,7 @@ const draftPaperStore = createDraftPaperStore({
   withQuestionGroupWorkset,
 })
 serverContext.draftPaperStore = draftPaperStore
+serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 // M0-4 (docs/cuts/m0-4-user-scope/plan.md decision 2): the single userId translation
 // point, exposed on context so route handlers can call context.resolveDataUserId(context)
 // without importing auth.mjs directly (same post-hoc pattern as draftPaperStore above,

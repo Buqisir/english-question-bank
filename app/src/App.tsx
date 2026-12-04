@@ -2,7 +2,7 @@ import {
   QuestionGroup,
   BoardList,
 } from './icons'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import {
   type DraftPaper,
@@ -25,15 +25,7 @@ import {
   fetchQuestionGroups,
 } from './services/questionGroups'
 import { PaperBrowsePage, type AddGroupsOutcome } from './features/paper-browse/PaperBrowsePage'
-import { DraftPaperWorkbench } from './features/draft-paper/DraftPaperWorkbench'
-import { MySpacePage } from './features/my-space/MySpacePage'
-import { ListeningNotebookPage } from './features/listening-notebook/ListeningNotebookPage'
-import { AdminWorkbench } from './features/admin/AdminWorkbench'
-import { VocabularyReviewPage } from './features/vocabulary-review/VocabularyReviewPage'
-import { VocabularyPracticePage } from './features/vocabulary-practice/VocabularyPracticePage'
-import { VocabularyDictationWorkbench } from './features/vocabulary-dictation-workbench/VocabularyDictationWorkbench'
 import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
-import { VocabularyNotebookPage } from './features/vocabulary-notebook/VocabularyNotebookPage.tsx'
 import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
@@ -47,10 +39,22 @@ import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './s
 import { useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
 import { createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
-  initialPaperBrowseDraftClock, readPaperBrowseTarget } from './auth/paperBrowseBoot.ts'
+  initialPaperBrowseDraftClock, paperBrowseOpenUrl, readPaperBrowseTarget,
+  type PaperBrowseDraftRead } from './auth/paperBrowseBoot.ts'
+import type { PaperBrowseOpenData } from './features/paper-browse/paperBrowseOpenClient.ts'
+import { ApiError } from './services/httpClient.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
 import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/errorCopy'
+
+const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaperWorkbench').then(module => ({ default: module.DraftPaperWorkbench })))
+const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
+const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
+const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then(module => ({ default: module.AdminWorkbench })))
+const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
+const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
+const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
+const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
 // buildClozeVerifyResult / buildSevenChoicesVerifyResult retired — their
@@ -143,6 +147,16 @@ function withoutCurrentDraft<T extends QuestionGroupCard>(group: T): T {
   }
 }
 
+function withDraftMembership<T extends QuestionGroupCard>(group: T, draftPaperId: string, groupIds: Set<string>): T {
+  const added = groupIds.has(group.id)
+  const canAdd = group.draftPaperButtonState === 'in_current_draft' ? !group.printUnavailableReason : group.canAddToDraftPaper
+  const state = added ? 'in_current_draft' : canAdd ? 'add' : 'disabled'
+  const canAddToDraftPaper = !added && canAdd
+  if (group.currentDraftPaperId === draftPaperId
+    && group.draftPaperButtonState === state && group.canAddToDraftPaper === canAddToDraftPaper) return group
+  return { ...group, currentDraftPaperId: draftPaperId, draftPaperButtonState: state, canAddToDraftPaper }
+}
+
 function App() {
   const currentUser = useCurrentUser()
   const notebookUserId = currentUser?.accountKind !== 'import_agent' ? currentUser?.id : undefined
@@ -153,6 +167,10 @@ function App() {
   const [route, setRoute] = useState(parseAppRoute)
   const [draftReadClock] = useState(() => initialPaperBrowseDraftClock(route.paperBrowseTarget) ?? createPaperBrowseDraftClock())
   useLayoutEffect(() => discardPaperBrowseBootOutside(route.paperBrowseTarget), [route.paperBrowseTarget])
+  const paperOpenUrl = route.paperBrowseTarget ? paperBrowseOpenUrl(route.paperBrowseTarget) : null
+  const needsCorpus = route.view === null || route.view === 'browse' || route.view === 'detail'
+  const dataRouteRef = useRef({ paperOpenUrl, needsCorpus })
+  useLayoutEffect(() => { dataRouteRef.current = { paperOpenUrl, needsCorpus } }, [paperOpenUrl, needsCorpus])
   const [returnScroll, setReturnScroll] = useState<DraftReturnOrigin | null>(null)
   const [destinationReturnState, setDestinationReturnState] = useState<'pending' | 'ready' | 'unavailable'>('pending')
   const scrollAnchorOwnerRef = useRef<symbol | null>(null)
@@ -194,6 +212,13 @@ function App() {
   }, [])
 
   const [loadedQuestionGroups, setQuestionGroups] = useState<QuestionGroupCard[]>([])
+  const [paperCards, setPaperCards] = useState<{ url: string; cards: QuestionGroupCard[] } | null>(null)
+  const [similarCards, setSimilarCards] = useState<QuestionGroupCard[]>([])
+  const updateDraftCards = useCallback((update: (group: QuestionGroupCard) => QuestionGroupCard) => {
+    setQuestionGroups(groups => groups.map(update))
+    setPaperCards(state => state && { ...state, cards: state.cards.map(group => group.printUnavailableReason ? group : update(group)) })
+    setSimilarCards(groups => groups.map(update))
+  }, [])
   // 走查第四节第 7 条（Owner 2026-11-14）：题库没拿到时不再悄悄换成仓库里的样例题（原来退到
   // data/sampleQuestionGroups，首页看着像有题，草稿丸却变成 0 组），改成 'error' + 原话，首页说「题库没连上」给「重试」。
   const [dataStatus, setDataStatus] = useState<'loading' | 'sqlite' | 'error'>('loading')
@@ -207,17 +232,18 @@ function App() {
     group.currentDraftPaperId === currentDraftPaperId ? group : withoutCurrentDraft(group)),
   [currentDraftPaperId, loadedQuestionGroups])
   const confirmedDraftIdentityRef = useRef<{ id: string | null; generation: number }>({ id: null, generation: 0 })
+  const confirmedMembershipRef = useRef<{ id: string; groupIds: Set<string> } | null>(null)
   const publishDraftSummary = useCallback((summary: { id: string | null; count: number }) => {
     const identity = confirmedDraftIdentityRef.current
     // Returning to an earlier ID must not revive an undo already in the queue.
     if (identity.id !== summary.id) {
       confirmedDraftIdentityRef.current = { id: summary.id, generation: identity.generation + 1 }
-      setQuestionGroups(groups => groups.map(group =>
-        group.currentDraftPaperId === summary.id ? group : withoutCurrentDraft(group)))
+      confirmedMembershipRef.current = null
+      updateDraftCards(group => group.currentDraftPaperId === summary.id ? group : withoutCurrentDraft(group))
       setSelectedDetail(detail => detail && detail.currentDraftPaperId !== summary.id ? withoutCurrentDraft(detail) : detail)
     }
     setDraftSummary(summary)
-  }, [])
+  }, [updateDraftCards])
   const draftRevisionRef = draftReadClock.revision
   const draftSessionRef = useRef<{ active: boolean } | null>(null)
   useLayoutEffect(() => {
@@ -237,6 +263,34 @@ function App() {
   const draftSummaryRequestRef = useRef(0)
   const draftWritesRef = useRef<Promise<unknown>>(Promise.resolve())
   const waitForDraftWrites = useCallback(() => draftWritesRef.current, [])
+  const matchesDraftRead = useCallback((read: PaperBrowseDraftRead) => read.clock === draftReadClock
+    && read.revision === draftReadClock.revision.current && !read.hadPendingWrite && draftReadClock.pendingWrites === 0,
+  [draftReadClock])
+  const reconcileScopedCard = useCallback((card: QuestionGroupCard) => {
+    const known = confirmedMembershipRef.current
+    return known && !card.printUnavailableReason
+      ? withDraftMembership(card, known.id, known.groupIds) : withoutCurrentDraft(card)
+  }, [])
+  const receivePaperOpen = useCallback((url: string, data: PaperBrowseOpenData, read: PaperBrowseDraftRead) => {
+    if (!draftSessionRef.current?.active || dataRouteRef.current.paperOpenUrl !== url) return
+    const summary = data.draftSummary
+    const accepted = matchesDraftRead(read) && summary !== undefined
+    if (accepted) {
+      questionGroupsRequestRef.current += 1
+      draftSummaryRequestRef.current += 1
+      confirmedMembershipRef.current = null
+      publishDraftSummary(summary ?? { id: null, count: 0 })
+    }
+    setPaperCards({ url, cards: accepted
+      ? data.groupCards.map(group => group.currentDraftPaperId === (summary?.id ?? null) ? group : withoutCurrentDraft(group))
+      : data.groupCards.map(reconcileScopedCard) })
+  }, [matchesDraftRead, publishDraftSummary, reconcileScopedCard])
+  const receiveSimilarCards = useCallback((cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => {
+    if (!draftSessionRef.current?.active || !dataRouteRef.current.paperOpenUrl) return
+    const draftId = confirmedDraftIdentityRef.current.id
+    setSimilarCards(matchesDraftRead(read) ? cards.map(card => card.currentDraftPaperId === draftId
+      ? card : reconcileScopedCard(card)) : cards.map(reconcileScopedCard))
+  }, [matchesDraftRead, reconcileScopedCard])
   const [isEntryOpen, setEntryOpen] = useState(false)
   const [entryInitialDetail, setEntryInitialDetail] = useState<QuestionGroupDetail | null>(null)
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list')
@@ -262,6 +316,7 @@ function App() {
     ? JSON.stringify([currentUser.id, currentUser.role, currentUser.accountKind]) : RECENTLY_OPENED_OPEN_SCOPE
   const [recentlyOpened, setRecentlyOpened] = useState<RecentlyOpenedEntry[]>(() => readRecentlyOpened(recentlyOpenedScope))
   const conciergeDesk = useConciergeDesk({
+    enabled: route.view === null || route.view === 'browse',
     questionGroups,
     apiKey: aiApiKey,
     thinkingMode: aiThinkingMode,
@@ -283,10 +338,12 @@ function App() {
     ignore?: () => boolean,
     draftRead: 'confirmed' | 'verify' = 'verify',
   ) => {
+    if (draftReadClock.pendingWrites) await waitForDraftWrites()
+    if (!dataRouteRef.current.needsCorpus) return
     const request = ++questionGroupsRequestRef.current
     const revision = draftRevisionRef.current
     const session = draftSessionRef.current
-    const isCurrent = () => Boolean(session?.active && !ignore?.()
+    const isCurrent = () => Boolean(session?.active && !ignore?.() && dataRouteRef.current.needsCorpus
       && request === questionGroupsRequestRef.current && revision === draftRevisionRef.current)
     const applyCards = (groups: QuestionGroupCard[], acceptMembership: boolean) => {
       const readableDraftId = confirmedDraftIdentityRef.current.id
@@ -334,12 +391,13 @@ function App() {
     if (!isCurrent() || result === 'retired') return
     if (result === 'unavailable' && await refreshDraftSummary(isCurrent) !== 'confirmed') return
     if (isCurrent()) applyCards(groups, true)
-  }, [refreshDraftSummary])
+  }, [refreshDraftSummary, draftReadClock, draftRevisionRef, waitForDraftWrites])
   const retryQuestionGroups = useCallback(() => {
     setDataStatus((status) => (status === 'error' ? 'loading' : status))
     void refreshQuestionGroups(undefined, 'verify')
   }, [refreshQuestionGroups])
   useEffect(() => {
+    if (!needsCorpus) return
     let ignore = false
 
     refreshQuestionGroups(() => ignore)
@@ -347,9 +405,12 @@ function App() {
     return () => {
       ignore = true
     }
-  }, [refreshQuestionGroups])
+  }, [needsCorpus, refreshQuestionGroups])
 
   const questionGroupById = useMemo(() => new Map(questionGroups.map((group) => [group.id, group])), [questionGroups])
+  const paperGroupById = useMemo(() => new Map([
+    ...similarCards, ...(paperCards?.url === paperOpenUrl ? paperCards.cards : []),
+  ].map(group => [group.id, group])), [paperCards, paperOpenUrl, similarCards])
   // readingParseByQuestionNo / clozeParseByQuestionNo / sevenChoicesParseByQuestionNo /
   // grammarParseByQuestionNo / verifyByQuestionNo / answerCompareStats moved into
   // QuestionGroupDetailView (classic-retire-2-detail-view, PA MF-2) — recomputed
@@ -361,9 +422,7 @@ function App() {
   // add-to-draft optimistic-feedback cut is allowed to touch — no other
   // QuestionGroupCard field is ever patched this way.
   function patchDraftButtonState(patchesByGroupId: Map<string, Pick<QuestionGroupCard, 'draftPaperButtonState' | 'currentDraftPaperId'> & Partial<Pick<QuestionGroupCard, 'canAddToDraftPaper'>>>) {
-    setQuestionGroups((groups) =>
-      groups.map((group) => (patchesByGroupId.has(group.id) ? { ...group, ...patchesByGroupId.get(group.id) } : group)),
-    )
+    updateDraftCards(group => patchesByGroupId.has(group.id) ? { ...group, ...patchesByGroupId.get(group.id) } : group)
     setSelectedDetail((detail) => (detail && patchesByGroupId.has(detail.id) ? { ...detail, ...patchesByGroupId.get(detail.id) } : detail))
   }
 
@@ -371,17 +430,9 @@ function App() {
     if (revision !== draftRevisionRef.current || draftPaper.isCurrent === false) return false
     publishDraftSummary({ id: draftPaper.id, count: draftPaper.items.length })
     const groupIds = new Set(draftPaper.items.map(item => item.groupId))
-    const withDraftMembership = <T extends QuestionGroupCard,>(group: T): T => {
-      const added = groupIds.has(group.id)
-      const canAdd = group.draftPaperButtonState === 'in_current_draft' ? !group.printUnavailableReason : group.canAddToDraftPaper
-      const state = added ? 'in_current_draft' : canAdd ? 'add' : 'disabled'
-      const canAddToDraftPaper = !added && canAdd
-      if (group.currentDraftPaperId === draftPaper.id
-        && group.draftPaperButtonState === state && group.canAddToDraftPaper === canAddToDraftPaper) return group
-      return { ...group, currentDraftPaperId: draftPaper.id, draftPaperButtonState: state, canAddToDraftPaper }
-    }
-    setQuestionGroups(groups => groups.map(withDraftMembership))
-    setSelectedDetail(detail => detail && withDraftMembership(detail))
+    confirmedMembershipRef.current = { id: draftPaper.id, groupIds }
+    updateDraftCards(group => withDraftMembership(group, draftPaper.id, groupIds))
+    setSelectedDetail(detail => detail && withDraftMembership(detail, draftPaper.id, groupIds))
     return true
   }
 
@@ -393,19 +444,38 @@ function App() {
   }
 
   function refreshAfterDraftChange(needsSummary: boolean) {
-    // BUB-322 connects the shared draft-context prefetch invalidation here.
-    void refreshQuestionGroups(undefined, needsSummary ? 'verify' : 'confirmed')
+    if (dataRouteRef.current.needsCorpus) {
+      void refreshQuestionGroups(undefined, needsSummary ? 'verify' : 'confirmed')
+      return
+    }
+    if (!needsSummary) return
+    const revision = draftRevisionRef.current
+    const session = draftSessionRef.current
+    const isCurrent = () => Boolean(session?.active && draftRevisionRef.current === revision)
+    void waitForDraftWrites().then(async () => {
+      if (!isCurrent()) return
+      try {
+        const current = await fetchCurrentDraftPaper(false)
+        if (isCurrent()) applyAuthoritativeDraft(current, revision)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404 && isCurrent()) await refreshDraftSummary(isCurrent)
+      }
+    })
   }
 
   function queueDraftWrite<T>(write: (assertSession: () => void) => Promise<T>): Promise<T> {
     const session = draftSessionRef.current
+    draftRevisionRef.current += 1
+    draftReadClock.pendingWrites += 1
+    questionGroupsRequestRef.current += 1
+    draftSummaryRequestRef.current += 1
     const assertSession = () => {
       if (!session?.active) throw new DOMException('草稿卷会话已结束', 'AbortError')
     }
     const next = draftWritesRef.current.then(() => {
       assertSession()
       return write(assertSession)
-    })
+    }).finally(() => { draftReadClock.pendingWrites -= 1 })
     draftWritesRef.current = next.catch(() => {})
     return next
   }
@@ -1097,6 +1167,9 @@ function App() {
         paperId={route.paperId}
         version={route.paperVersion}
         invalidTarget={!route.paperBrowseTarget}
+        draftReadClock={draftReadClock}
+        onOpenData={receivePaperOpen}
+        onSimilarCards={receiveSimilarCards}
         reviewRevision={route.reviewRevision}
         focusGroupId={route.focusGroupId}
         suppressInitialFocusScroll={returnScroll !== null && returnView === 'paper-browse'}
@@ -1105,7 +1178,7 @@ function App() {
         questionId={route.questionId}
         lecture={route.lecture}
         similar={route.similar}
-        questionGroupById={questionGroupById}
+        questionGroupById={paperGroupById}
         onAddGroupsToBasket={addGroupsToBasket}
         currentDraftPaperId={currentDraftPaperId}
         currentDraftGroupCount={currentDraftGroupCount}

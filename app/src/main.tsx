@@ -1,5 +1,5 @@
 import { tracePaperOpen } from './services/paperOpenTrace'
-import { StrictMode } from 'react'
+import { StrictMode, Suspense } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -162,7 +162,9 @@ async function bootstrap() {
   root.render(
     <StrictMode>
       <AuthGate>
-        <App />
+        <Suspense fallback={<div className="auth-gate-loading" aria-busy="true" />}>
+          <App />
+        </Suspense>
       </AuthGate>
     </StrictMode>,
   )

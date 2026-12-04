@@ -28,7 +28,10 @@ export async function fetchCurrentDraftPaperSummary(): Promise<{ id: string; cou
   if (!data || typeof data !== 'object' || !Object.hasOwn(data, 'draftSummary') || !('draftSummary' in data) || Object.keys(data).length !== 1) {
     throw new Error('草稿卷摘要回执无效')
   }
-  const summary = data.draftSummary
+  return parseCurrentDraftPaperSummary(data.draftSummary)
+}
+
+export function parseCurrentDraftPaperSummary(summary: unknown): { id: string; count: number } | null {
   if (summary === null) return null
   if (!summary || typeof summary !== 'object' || !('id' in summary) || !('count' in summary)
     || typeof summary.id !== 'string' || !summary.id.trim()

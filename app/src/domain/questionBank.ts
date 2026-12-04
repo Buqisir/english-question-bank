@@ -662,6 +662,7 @@ export type SimilarQuestionsResponse = {
   seedProfile: SimilarQuestionsSeedProfile
   results: SimilarQuestionResult[]
   poolStats: { totalInPool: number; returned: number }
+  groupCards?: QuestionGroupCard[]
 }
 
 // similar-passages-entry (E6) — POST /api/similar-passages ("篇章相似",
@@ -687,6 +688,7 @@ export type SimilarPassagesResponse = {
   seedProfile: SimilarPassagesSeedProfile
   results: SimilarPassageResult[]
   poolStats: { totalInPool: number; returned: number }
+  groupCards?: QuestionGroupCard[]
   /** Non-null = honest-empty copy (seed has zero topic labels, PA SF-3) —
    * render verbatim, never synthesize a different empty-state string. */
   notice: string | null

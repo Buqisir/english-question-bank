@@ -676,7 +676,11 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
           <SimilarPassagesPanel
             recipeSummary={similarPassagesRecipeSummary(selectedDetail.groupType)}
             request={similarPassagesRequest}
-            questionGroupById={questionGroupById}
+            questionGroupById={new Map([
+              ...questionGroupById,
+              ...(similarPassagesRequest.status === 'ready' ? similarPassagesRequest.data.groupCards ?? [] : [])
+                .map(card => [card.id, card] as const),
+            ])}
             onCollapse={() => setSimilarPassagesOpen(false)}
             onRetry={() => selectedDetail && void loadSimilarPassages(selectedDetail.id)}
           />

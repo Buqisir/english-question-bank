@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
@@ -71,10 +72,10 @@ async function ready(page, title, groupCount = 9) {
   assert.equal(await cards(page).count(), groupCount)
   assert.equal(await page.locator('.topbar-page-title').textContent(), title)
 }
-const fixture = (route, actor, title) => {
+const fixture = (route, actor, title, data) => {
   const id = new URL(route.request().url()).searchParams.get('paperId')
   return fulfillPaperBrowseOpenScreen(route, {
-    asset: asset(title, id), consumption: papers.get(id).consumption, actorScope: scope(actor),
+    asset: asset(title, id), consumption: papers.get(id).consumption, actorScope: scope(actor), ...data,
   })
 }
 
@@ -103,6 +104,7 @@ async function scenario(name, arrange, verify, target = { version }) {
         return route.fulfill({ json: papers.get(paperId).consumption })
       }
       if (url.pathname.endsWith('/asset/paper-asset.json')) return route.fulfill({ json: asset('Agent route') })
+      if (setup.handle && await setup.handle(route, url)) return
       if (url.pathname === '/api/question-groups') return route.fulfill({ json: { questionGroups: [] } })
       if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null } })
       return route.fulfill({ status: 404, json: {} })
@@ -112,6 +114,11 @@ async function scenario(name, arrange, verify, target = { version }) {
     await page.goto(origin + search)
     await verify(page, calls, setup)
     assert.deepEqual(errors, [])
+    const screenshots = process.env.EQB_PHASE3_SCREENSHOTS
+    if (screenshots) {
+      mkdirSync(screenshots, { recursive: true })
+      await page.screenshot({ path: path.join(screenshots, name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png') })
+    }
     console.log('PASS', name)
   } finally {
     await page.close()
@@ -331,6 +338,194 @@ try {
     await cards(page).first().waitFor()
     assert.deepEqual(calls, { auth: 1, open: 1, agent: 1 })
   }, { reviewRevision: revision })
+  const reading = papers.get(paperId).consumption.visibleStructure.find(node => node.kind === 'group')
+  const groupId = reading.groupId
+  const questionId = papers.get(paperId).asset.content.groups[groupId].questionIds[0]
+  const otherGroup = papers.get(otherPaperId).consumption.visibleStructure.find(node => node.kind === 'group')
+  const groupCard = (id, sourcePaperId, title) => ({
+    id, canonicalPaperId: sourcePaperId, paperName: title, title,
+    currentDraftPaperId: null, canAddToDraftPaper: true, draftPaperButtonState: 'add',
+    printUnavailableReason: null, groupType: 'reading',
+  })
+  const reviewDetail = { paperId, latest: null, discussionThreadId: null, published: null }
+  const reviewOk = { status: 'ok', detail: reviewDetail }
+  const unavailable = { status: 'unavailable' }
+  const error = { status: 'error', retryable: true }
+  const draftId = 'draft-phase3'
+  const firstItem = { id: 'draft-item-one', groupId: 'different-existing-group' }
+  const addedItem = { id: 'draft-item-two', groupId }
+  const draft = (...items) => ({ id: draftId, isCurrent: true, items })
+  const isLegacyRead = url => url.pathname === '/api/question-groups'
+    || url.pathname === '/api/ai/status' || url.pathname === '/api/draft-papers/current'
+  const initialData = {
+    draftSummary: { id: draftId, count: 1 },
+    groupCards: [groupCard(groupId, paperId, 'Scoped paper title')],
+  }
+
+  await scenario('scoped first open, draft add and undo, explicit PDF and review retry', () => {
+    const legacyReads = [], retries = []
+    return { legacyReads, retries,
+      auth: route => route.fulfill({ json: { authRequired: true, user: owner } }),
+      open: route => fixture(route, owner, 'Asset title', { ...initialData, pdfInventory: error, productReview: error }),
+      async handle(route, url) {
+        if (isLegacyRead(url)) legacyReads.push(url.pathname)
+        if (url.pathname === '/api/draft-papers/current/items') {
+          assert.equal(route.request().postDataJSON().groupId, groupId)
+          await route.fulfill({ json: { draftPaper: draft(firstItem, addedItem), addedItemId: addedItem.id } })
+        } else if (url.pathname === '/api/draft-papers/' + draftId + '/items/' + addedItem.id) {
+          assert.equal(route.request().method(), 'DELETE')
+          await route.fulfill({ json: { draftPaper: draft(firstItem) } })
+        } else if (url.pathname.endsWith('/products')) {
+          retries.push('pdf')
+          assert.equal(url.searchParams.get('publicationDigest'), papers.get(paperId).consumption.publicationDigest)
+          await route.fulfill({ json: { paperId, publicationDigest: url.searchParams.get('publicationDigest'), editions: ['largeNoListening'] } })
+        } else if (url.pathname.endsWith('/product-review')) {
+          retries.push('review')
+          assert.equal(url.searchParams.get('publicationDigest'), papers.get(paperId).consumption.publicationDigest)
+          await route.fulfill({ json: reviewDetail })
+        } else return false
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    await ready(page, 'Scoped paper title')
+    const dock = page.locator('.paper-browse-group-dock')
+    await page.waitForFunction(() => document.querySelector('.paper-browse-group-dock-draft-full')?.textContent === '草稿卷（1 组）')
+    assert.deepEqual(setup.legacyReads, [])
+    assert.deepEqual(setup.retries, [])
+    await dock.getByRole('button', { name: '加入草稿卷', exact: true }).click()
+    await dock.getByRole('button', { name: '撤回', exact: true }).waitFor()
+    await page.waitForFunction(() => document.querySelector('.paper-browse-group-dock-draft-full')?.textContent === '草稿卷（2 组）')
+    await dock.getByRole('button', { name: '撤回', exact: true }).click()
+    await dock.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
+    await page.waitForFunction(() => document.querySelector('.paper-browse-group-dock-draft-full')?.textContent === '草稿卷（1 组）')
+    await page.getByRole('button', { name: '刷新 PDF 版本', exact: true }).click()
+    await page.getByRole('button', { name: '刷新', exact: true }).click()
+    await page.getByRole('button', { name: '复制试卷信息', exact: true }).waitFor()
+    await tick(page)
+    assert.deepEqual(setup.retries.sort(), ['pdf', 'review'])
+    assert.deepEqual(setup.legacyReads, [])
+    assert.deepEqual(calls, { auth: 1, open: 1, agent: 0 })
+  }, { version, focusGroupId: groupId })
+
+  await scenario('open started during a draft write retains the confirmed count', () => {
+    const writeStarted = deferred(), release = deferred()
+    return { writeStarted, release,
+      auth: route => route.fulfill({ json: { authRequired: true, user: owner } }),
+      open: (route, attempt) => fixture(route, owner, 'Asset title', {
+        ...initialData, pdfInventory: unavailable, productReview: reviewOk,
+        ...(attempt > 1 && {
+          draftSummary: { id: 'stale-draft', count: 999 },
+          groupCards: [groupCard(groupId, paperId, 'Second target')],
+        }),
+      }),
+      async handle(route, url) {
+        if (url.pathname !== '/api/draft-papers/current/items') return false
+        writeStarted.resolve()
+        await release.promise
+        await route.fulfill({ json: { draftPaper: draft(firstItem, addedItem), addedItemId: addedItem.id } })
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    await ready(page, 'Scoped paper title')
+    const dock = page.locator('.paper-browse-group-dock')
+    try {
+      await dock.getByRole('button', { name: '加入草稿卷', exact: true }).click()
+      await within(setup.writeStarted.promise, 'queued draft write')
+      await navigate(page, '?view=paper-browse&paperId=' + paperId + '&focusGroupId=' + groupId)
+      await ready(page, 'Second target')
+      await page.waitForFunction(() => document.querySelector('.paper-browse-group-dock-draft-full')?.textContent === '草稿卷（1 组）')
+    } finally { setup.release.resolve() }
+    await page.waitForFunction(() => document.querySelector('.paper-browse-group-dock-draft-full')?.textContent === '草稿卷（2 组）')
+    await dock.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
+    assert.deepEqual(calls, { auth: 1, open: 2, agent: 0 })
+  }, { version, focusGroupId: groupId })
+
+  await scenario('cross-paper similar results use scoped cards only after explicit click', () => {
+    const reads = [], writes = [], legacy = []
+    return { reads, writes, legacy,
+      auth: route => route.fulfill({ json: { authRequired: true, user: owner } }),
+      open: route => {
+        const targetPaperId = new URL(route.request().url()).searchParams.get('paperId')
+        const openData = targetPaperId === paperId ? initialData : {
+          ...initialData,
+          groupCards: [groupCard(otherGroup.groupId, otherPaperId, 'Next paper title')],
+        }
+        return fixture(route, owner, 'Asset title', { ...openData, pdfInventory: unavailable, productReview: reviewOk })
+      },
+      async handle(route, url) {
+        if (isLegacyRead(url)) legacy.push(url.pathname)
+        if (url.pathname === '/api/similar-questions') {
+          reads.push(route.request().postDataJSON())
+          await route.fulfill({ json: {
+            seedProfile: { groupType: 'reading', facets: [], topicLabels: [] },
+            results: [{ groupId: otherGroup.groupId, paperId: otherPaperId, title: 'Cross-paper result',
+              sourceLabel: 'Other fixture', score: 1, reasons: [], matchedQuestionIds: [] }],
+            poolStats: { totalInPool: 1, returned: 1 },
+            groupCards: [groupCard(otherGroup.groupId, otherPaperId, 'Other fixture')],
+          } })
+        } else if (url.pathname === '/api/draft-papers/current/items') {
+          writes.push(route.request().postDataJSON().groupId)
+          const otherItem = { ...addedItem, groupId: otherGroup.groupId }
+          await route.fulfill({ json: { draftPaper: draft(firstItem, otherItem), addedItemId: otherItem.id } })
+        } else return false
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    await ready(page, 'Scoped paper title')
+    assert.equal(questionId, 'q-2022-ii-021')
+    await page.locator(`.ps-question--active[data-paper-question-id="${questionId}"]`).waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('questionId'), questionId)
+    assert.deepEqual(setup.reads, [])
+    await page.getByRole('button', { name: '配相似', exact: true }).click()
+    const result = page.locator('.similar-rcard').filter({ hasText: 'Cross-paper result' })
+    await result.getByRole('checkbox').check()
+    await page.locator('.similar-rail').getByRole('button', { name: '加入草稿卷', exact: true }).click()
+    await page.getByText('已把 1 篇加入草稿卷，题目一并带上', { exact: true }).waitFor()
+    assert.equal(setup.reads.length, 1)
+    assert.deepEqual(setup.writes, [otherGroup.groupId])
+    assert.deepEqual(setup.legacy, [])
+    assert.equal(calls.open, 1)
+
+    const lectureToggle = page.getByRole('button', { name: '讲评', exact: true })
+    const lecturePanel = page.locator('.paper-browse-lecture-panel')
+    await lectureToggle.click()
+    await lecturePanel.waitFor({ state: 'hidden' })
+    assert.equal(new URL(page.url()).searchParams.has('lecture'), false)
+    assert.equal(new URL(page.url()).searchParams.has('questionId'), false)
+    assert.equal(new URL(page.url()).searchParams.has('similar'), false)
+    await lectureToggle.click()
+    await lecturePanel.getByText('点左边的题目后，这里显示讲评', { exact: true }).waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('lecture'), '1')
+    assert.equal(new URL(page.url()).searchParams.has('questionId'), false)
+
+    const nextQuestionId = papers.get(paperId).asset.content.groups[groupId].questionIds[1]
+    const nextQuestion = page.locator(`[data-paper-question-id="${nextQuestionId}"]`).first()
+    await nextQuestion.click()
+    await page.locator(`.ps-question--active[data-paper-question-id="${nextQuestionId}"]`).waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('questionId'), nextQuestionId)
+    assert.equal(setup.reads.length, 1)
+
+    await navigate(page, '?view=paper-browse&paperId=' + otherPaperId + '&version=' + version)
+    await ready(page, 'Next paper title', 7)
+    assert.equal(await lecturePanel.count(), 0)
+    assert.equal(new URL(page.url()).searchParams.has('lecture'), false)
+    assert.equal(new URL(page.url()).searchParams.has('questionId'), false)
+    assert.equal(calls.open, 2)
+
+    const conflictingEntry = new URLSearchParams({
+      view: 'paper-browse', paperId, version, focusGroupId: otherGroup.groupId, lecture: '1', questionId,
+    })
+    await navigate(page, '?' + conflictingEntry)
+    await ready(page, 'Scoped paper title')
+    await page.waitForURL(url => url.searchParams.get('paperId') === paperId && !url.searchParams.has('questionId'))
+    await lecturePanel.getByText('点左边的题目后，这里显示讲评', { exact: true }).waitFor()
+    assert.equal(setup.reads.length, 1)
+    assert.equal(calls.open, 3)
+  }, { version, focusGroupId: groupId, lecture: '1', questionId })
+
 } finally {
   await browser.close()
   await server.close()

@@ -8,6 +8,7 @@ export const paperBrowseOpenScreenRoute = '**/api/paper-browse/open?*'
 // identity and every failure injected by the fixture.
 export async function fulfillPaperBrowseOpenScreen(route, { asset, consumption, legacyAnalysis = {}, figures = [], version, status = 200,
   actorScope = { authMode: 'open', userId: null, role: null, accountKind: null },
+  draftSummary, groupCards, pdfInventory, productReview,
 }) {
   if (status !== 200) return route.fulfill({ status, json: consumption })
   const query = new URL(route.request().url()).searchParams
@@ -21,6 +22,7 @@ export async function fulfillPaperBrowseOpenScreen(route, { asset, consumption, 
   const payload = { paperId, version: publicationVersion, reviewRevision, consumerId: 'screen', actorScope,
     sourceAssetVersion: reviewRevision ? (consumption.sourceAssetVersion ?? null) : sourceAssetVersion,
     publicationDigest, consumption: screen, asset, figures, legacyAnalysis,
+    draftSummary, groupCards, pdfInventory, productReview,
     assetBase: reviewRevision ? `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/asset`
       : `/paper-assets/${paperId}/versions/${publicationVersion}` }
   const body = preparePaperBrowseOpenBody(payload)

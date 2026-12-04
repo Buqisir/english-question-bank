@@ -911,47 +911,40 @@ function routeErrorMessage(error) {
  * gated same as every other non-public route — see api.mjs applyAuthGate; no
  * ownerOnly here, matches plan.md "登录态，与既有 API 同鉴权层").
  */
+async function handleSimilarSearch({ request, response, context }, search) {
+  let input
+  try {
+    input = await context.readJsonBody(request)
+  } catch (error) {
+    context.sendJson(response, 400, { error: routeErrorMessage(error) })
+    return
+  }
+
+  try {
+    const refs = context.draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context))
+    const db = context.openDatabase({ readOnly: true })
+    let result
+    try {
+      result = context.withQuestionGroupWorkset(db, workset => {
+        const searchResult = context.similarQuestionsStore[search](db, input)
+        const ids = searchResult.results.map(row => row.groupId)
+        const { draftContext } = context.draftPaperStore.projectCurrentDraftPaper(refs, workset)
+        return { ...searchResult, groupCards: context.selectBoundedQuestionGroupCards(db, ids, draftContext) }
+      })
+    } finally {
+      db.close()
+    }
+    response.setHeader('Cache-Control', 'private, no-store')
+    context.sendJson(response, 200, result)
+  } catch (error) {
+    const status = error.code === 'PUBLICATION_NOT_FOUND' ? 404 : error.status || 400
+    context.sendJson(response, status, { error: routeErrorMessage(error) })
+  }
+}
+
 export function createSimilarQuestionsRoutes() {
   return [
-    defineRoute('POST', /^\/api\/similar-questions$/, async ({ request, response, context }) => {
-      let input
-      try {
-        input = await context.readJsonBody(request)
-      } catch (error) {
-        context.sendJson(response, 400, { error: routeErrorMessage(error) })
-        return
-      }
-
-      const db = context.openDatabase({ readOnly: true })
-      try {
-        const result = context.similarQuestionsStore.findSimilar(db, input)
-        context.sendJson(response, 200, result)
-      } catch (error) {
-        const status = error.code === 'PUBLICATION_NOT_FOUND' ? 404 : error instanceof SimilarQuestionsError ? error.status : 400
-        context.sendJson(response, status, { error: routeErrorMessage(error) })
-      } finally {
-        db.close()
-      }
-    }),
-    defineRoute('POST', /^\/api\/similar-passages$/, async ({ request, response, context }) => {
-      let input
-      try {
-        input = await context.readJsonBody(request)
-      } catch (error) {
-        context.sendJson(response, 400, { error: routeErrorMessage(error) })
-        return
-      }
-
-      const db = context.openDatabase({ readOnly: true })
-      try {
-        const result = context.similarQuestionsStore.findSimilarPassages(db, input)
-        context.sendJson(response, 200, result)
-      } catch (error) {
-        const status = error.code === 'PUBLICATION_NOT_FOUND' ? 404 : error instanceof SimilarQuestionsError ? error.status : 400
-        context.sendJson(response, status, { error: routeErrorMessage(error) })
-      } finally {
-        db.close()
-      }
-    }),
+    defineRoute('POST', /^\/api\/similar-questions$/, input => handleSimilarSearch(input, 'findSimilar')),
+    defineRoute('POST', /^\/api\/similar-passages$/, input => handleSimilarSearch(input, 'findSimilarPassages')),
   ]
 }

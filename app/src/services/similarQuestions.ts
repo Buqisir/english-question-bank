@@ -12,6 +12,7 @@ import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 export async function fetchSimilarQuestions(
   seedQuestionId: string,
   limit?: number,
+  signal?: AbortSignal,
 ): Promise<SimilarQuestionsResponse> {
   const response = await apiFetch(apiPath('/api/similar-questions'), {
     body: JSON.stringify({
@@ -20,6 +21,7 @@ export async function fetchSimilarQuestions(
     }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
+    signal,
   })
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
@@ -37,6 +39,7 @@ export async function fetchSimilarQuestions(
 export async function fetchSimilarPassages(
   groupId: string,
   limit?: number,
+  signal?: AbortSignal,
 ): Promise<SimilarPassagesResponse> {
   const response = await apiFetch(apiPath('/api/similar-passages'), {
     body: JSON.stringify({
@@ -45,6 +48,7 @@ export async function fetchSimilarPassages(
     }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
+    signal,
   })
   if (!response.ok) {
     throw await apiErrorFromResponse(response)

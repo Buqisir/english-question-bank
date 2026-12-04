@@ -40,6 +40,7 @@ export type ConciergeDeskState =
   | { kind: 'error'; message: string; query: string }
 
 export type UseConciergeDeskInput = {
+  enabled?: boolean
   questionGroups: QuestionGroupCard[]
   apiKey: string
   /** Whether to enable thinking mode for AI steward search. */
@@ -92,8 +93,10 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
   const [dailyLimitExceeded, setDailyLimitExceeded] = useState(false)
 
   const fetchStatus = input.aiStatusFetchOverride || fetchAiStatus
+  const statusEnabled = input.enabled !== false
 
   useEffect(() => {
+    if (!statusEnabled) return
     let cancelled = false
     fetchStatus().then((status) => {
       if (!cancelled) {
@@ -104,7 +107,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
     return () => {
       cancelled = true
     }
-  }, [fetchStatus])
+  }, [fetchStatus, statusEnabled])
 
   // Single-paper auto-expand: when a fresh result set resolves to exactly one
   // bucket, open it ONCE. After that, the user's explicit collapse (set to

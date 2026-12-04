@@ -1055,9 +1055,10 @@ function createFakeResponse() {
     statusCode: 0,
     headers: {},
     body: null,
+    setHeader(name, value) { this.headers[name] = value },
     writeHead(statusCode, headers) {
       this.statusCode = statusCode
-      this.headers = headers
+      Object.assign(this.headers, headers)
     },
     end(body) {
       this.body = body
@@ -1086,8 +1087,33 @@ function wrapDbForRouteRoundTrip(realDb) {
 }
 
 async function roundTrip(route, url, body) {
+  const order = []
+  const draftRefs = {}
+  const workset = {}
+  const draftContext = {}
   const fakeContext = {
-    openDatabase: () => wrapDbForRouteRoundTrip(db),
+    openDatabase({ readOnly }) {
+      order.push(readOnly ? 'bank:read-only' : 'bank:write')
+      return { ...wrapDbForRouteRoundTrip(db), close: () => order.push('bank:close') }
+    },
+    resolveDataUserId: () => 'similar-fixture-user',
+    draftPaperStore: {
+      readCurrentDraftPaperRefs(userId) {
+        if (userId !== 'similar-fixture-user') throw new Error('Incorrect actor')
+        order.push('user:refs')
+        return draftRefs
+      },
+      projectCurrentDraftPaper(refs, selectedWorkset) {
+        if (refs !== draftRefs || selectedWorkset !== workset) throw new Error('Incorrect draft inputs')
+        return { draftContext }
+      },
+    },
+    withQuestionGroupWorkset: (_db, run) => run(workset),
+    selectBoundedQuestionGroupCards(_db, ids, selectedDraftContext) {
+      if (selectedDraftContext !== draftContext) throw new Error('Incorrect draft context')
+      order.push('bank:cards')
+      return ids.map(id => ({ id }))
+    },
     readJsonBody: async () => body,
     sendJson(response, status, respBody) {
       response.writeHead(status, { 'Content-Type': 'application/json' })
@@ -1100,6 +1126,12 @@ async function roundTrip(route, url, body) {
   }
   const fakeResponse = createFakeResponse()
   await route.handle({ request: {}, response: fakeResponse, url: new URL(url), context: fakeContext })
+  assert('route reads draft refs before one read-only bank connection',
+    JSON.stringify(order) === JSON.stringify(['user:refs', 'bank:read-only', 'bank:cards', 'bank:close']))
+  const result = JSON.parse(fakeResponse.body)
+  assert('route projects precisely the returned group IDs and keeps cards private',
+    JSON.stringify(result.groupCards?.map(row => row.id)) === JSON.stringify(result.results?.map(row => row.groupId))
+    && fakeResponse.headers['Cache-Control'] === 'private, no-store')
   return fakeResponse
 }
 

@@ -15,27 +15,35 @@ type ReviewDetail = {
   published?: { revisionId: string; publicationDigest: string; sourceAssetVersion: number } | null
 }
 
-export function PaperReviewControls({ paperId, paperName, revisionId, publication }: {
+export function PaperReviewControls({ paperId, paperName, revisionId, publication, initialReview, initialInventory }: {
   paperId: string
   paperName: string
   revisionId?: string
   publication?: { publicationDigest: string; sourceAssetVersion: number }
+  initialReview?: unknown
+  initialInventory?: unknown
 }) {
-  const [detail, setDetail] = useState<ReviewDetail | null>(null)
+  const [loadedDetail, setDetail] = useState<ReviewDetail | null>(null)
   const { editions, edition, setEdition, error: productError, retry: retryProducts } =
-    usePaperPdfProducts({ paperId, revisionId, defaultEdition: 'largeComplete' })
+    usePaperPdfProducts({ paperId, revisionId, initial: initialInventory, defaultEdition: 'largeComplete' })
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [loadError, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [manualCopy, setManualCopy] = useState('')
   const [continueUrl, setContinueUrl] = useState('')
   const [refresh, setRefresh] = useState(0)
+  const shouldFetch = initialReview === undefined || refresh > 0
+  const initial = initialReview as { status?: unknown; detail?: ReviewDetail } | null
+  const initialDetail = initial?.status === 'ok' && initial.detail?.paperId === paperId ? initial.detail : null
+  const detail = shouldFetch ? loadedDetail ?? initialDetail : initialDetail
+  const error = shouldFetch ? loadError : initialDetail ? '' : '这份卷的检查记录没读到。'
   const endpoint = `/api/import-reviews/papers/${encodeURIComponent(paperId)}`
   const publicationQuery = publication ? `?${new URLSearchParams({
     publicationDigest: publication.publicationDigest, sourceAssetVersion: String(publication.sourceAssetVersion),
   })}` : ''
 
   useEffect(() => {
+    if (!shouldFetch) return
     const controller = new AbortController()
     void fetch(`${endpoint}/product-review${publicationQuery}`, {
       signal: controller.signal, credentials: 'same-origin', cache: 'no-store',
@@ -52,7 +60,7 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
       if (!controller.signal.aborted) setError(errorText(error))
     })
     return () => controller.abort()
-  }, [endpoint, paperId, refresh, publicationQuery])
+  }, [endpoint, paperId, refresh, publicationQuery, shouldFetch])
 
   const threadUrl = /^T-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(detail?.discussionThreadId || '')
     ? `https://ampcode.com/threads/${detail!.discussionThreadId}` : ''
