@@ -1,0 +1,8 @@
+{
+  "name": "eqb-offline-search-evaluation",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "minisearch": "7.2.0"
+  }
+}

@@ -1,3 +1,4 @@
+import { POSITION_LABELS, ROLE_LABELS, MECHANISM_LABELS } from '../../../../shared/search/teachingFacetLabels.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import {
   buildCanonicalConsumptionSurfaceData,
@@ -154,25 +155,6 @@ export type BuildSevenChoicesSurfaceModelInput = {
   analysis?: ReviewedSevenChoicesAnalysisV1 | null
   groupId: string
   canonicalConsumption?: unknown
-}
-
-const POSITION_LABELS: Record<string, string> = {
-  'seven-choices.position.paragraph-start': '段首',
-  'seven-choices.position.paragraph-middle': '段中',
-  'seven-choices.position.paragraph-end': '段尾',
-}
-
-const ROLE_LABELS: Record<string, string> = {
-  'seven-choices.role.topic': '主旨句',
-  'seven-choices.role.summary': '概括句',
-  'seven-choices.role.bridge': '承启句',
-  'seven-choices.role.cohesion': '衔接句',
-}
-
-const MECHANISM_LABELS: Record<string, string> = {
-  'seven-choices.cohesion.grammatical.referential-cohesion': '指代衔接',
-  'seven-choices.cohesion.grammatical.logical-connector': '逻辑词衔接',
-  'seven-choices.cohesion.lexical.topic-field-alignment': '话题场对应',
 }
 
 const SEVEN_CHOICES_SECTION = '七选五'

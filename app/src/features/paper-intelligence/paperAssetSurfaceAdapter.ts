@@ -12,6 +12,7 @@
  * - only the requested group is rendered in C6a-4
  */
 
+import { READING_SKILL_LABELS as skillLabels, READING_TRAP_LABELS as trapLabels } from '../../../../shared/search/teachingFacetLabels.mjs'
 import type { CanonicalReadingSurfaceFigureBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
@@ -173,25 +174,6 @@ const SECTION_BY_READING_GROUP_ID: Record<string, string> = {
   'group-2024-jslk-reading-b': 'B',
   'group-2024-jslk-reading-c': 'C',
   'group-2024-jslk-reading-d': 'D',
-}
-
-const skillLabels: Record<string, string> = {
-  detail: '细节理解',
-  inference: '推理判断',
-  mainIdea: '主旨大意',
-  wordMeaning: '词义猜测',
-  authorPurpose: '写作目的',
-  attitude: '态度观点',
-  title: '标题归纳',
-  structure: '篇章结构',
-}
-
-const trapLabels: Record<string, string> = {
-  sourceLexicalTrap: '原词照搬',
-  polarityReversal: '黑白颠倒',
-  scopeShift: '范围偷换',
-  entityMismatch: '对象错配',
-  unsupportedClaim: '无中生有',
 }
 
 export function buildPaperAssetSurfaceModel(

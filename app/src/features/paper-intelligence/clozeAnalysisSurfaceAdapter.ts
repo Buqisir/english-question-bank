@@ -16,6 +16,7 @@
  * Rules: no React, no DOM, no fetch, no router reads.
  */
 
+import { SIGNATURE_LABELS, CLOZE_EVIDENCE_TYPE_LABELS } from '../../../../shared/search/teachingFacetLabels.mjs'
 import type {
   PaperEvidence,
   PaperTextMap,
@@ -136,26 +137,6 @@ export type ClozeAnalysisSurfaceModel = {
   groupView: ClozeGroupView | null
   defaultQuestionId: string | null
   normalization: ClozePaperViewModel['normalization']
-}
-
-// ─── Signature label map ──────────────────────────────────────────────────────
-
-const SIGNATURE_LABELS: Record<string, string> = {
-  'cloze.signature.verb.action-sequence': '动作顺序',
-  'cloze.signature.noun.semantic-field': '前后呼应',
-  'cloze.signature.adjective.affective-consistency': '语气照应',
-  'cloze.signature.adverb.affective-consistency': '语气照应',
-  'cloze.signature.phrase.contextual-composition': '结合语境',
-}
-
-// cloze-panel-polish: 2-4 字教学用语，供折叠区证据类型 chip 显示。
-// 映射不到的 type 原样兜底显示（见 buildAnalysisViews 的 ?? 回退）。
-const CLOZE_EVIDENCE_TYPE_LABELS: Record<ClozeEvidenceType, string> = {
-  'collocation-partner': '搭配线索',
-  'repetition-echo': '复现呼应',
-  'semantic-field': '前后呼应',
-  'affective-cue': '语气线索',
-  'logical-connector': '逻辑连接',
 }
 
 // ─── Build entry point ────────────────────────────────────────────────────────
