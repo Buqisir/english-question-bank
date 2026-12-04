@@ -449,7 +449,7 @@ export async function verifyListeningNotebookApi({ checkBrowser } = {}) {
       await checkBrowser({
         origin, sessionCookie: member.headers.cookie, peerSessionCookie: owner.headers.cookie,
         createPeerNotebook: name => create(owner, name),
-        addItem: notebookId => add(member, `${api}/${notebookId}`, [b6]),
+        addItem: (notebookId, numbers = [6]) => add(member, `${api}/${notebookId}`, numbers.map(number => select(b1, number))),
       })
       return
     }
@@ -474,6 +474,15 @@ export async function verifyListeningNotebookApi({ checkBrowser } = {}) {
     const memberPath = `${api}/${memberNotebook.id}`
     assert.deepEqual(await request(member, api, 200), { userId: member.id, notebooks: [memberNotebook] })
     assert.deepEqual(await request(owner, api, 200), { userId: owner.id, notebooks: [ownerNotebook] })
+    assert.equal((await request(owner, api, 409, {
+      method: 'POST', body: { name: '旧账号尚未保存的题本', expectedUserId: member.id },
+    })).code, 'LISTENING_NOTEBOOK_ACTOR_CHANGED')
+    assert.deepEqual((await request(owner, api, 200)).notebooks, [ownerNotebook])
+    const { notebook: actorBoundNotebook } = await request(member, api, 201, {
+      method: 'POST', body: { name: '同账号新建', expectedUserId: member.id },
+    })
+    await request(member, `${api}/${actorBoundNotebook.id}`, 200, { method: 'DELETE' })
+    console.log('PASS BUB-333: expected actor checked before creation, legacy creation remains compatible')
     const rename = async (actor, notebook) => (await request(actor, notebook, 200, {
       method: 'PATCH', body: { name: '  练习本  ' },
     })).notebook

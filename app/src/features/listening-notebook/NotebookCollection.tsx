@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCurrentUser } from '../../auth/AuthGate'
 import { refreshSession } from '../../auth/session'
 import { Button } from '../../shared-ui/Button'
@@ -9,7 +9,7 @@ import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
-import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, renameNotebook, validNotebookName, type Notebook } from './api'
+import { createNotebook, deleteNotebook, listNotebooks, NotebookError, notebookErrorCopy, notebookHref, renameNotebook, validNotebookName, type Notebook } from './api'
 import './listeningNotebook.css'
 
 type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook }
@@ -26,6 +26,10 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   const returnFocus = useRef<() => HTMLElement | null>(() => null)
   const writing = useRef(false)
   const listRefresh = useRef<{ request: () => void; pause: () => void; resume: () => void } | null>(null)
+  const refreshNotebookSession = useCallback(() => {
+    setNotebooks(null)
+    refreshSession()
+  }, [])
 
   useEffect(() => {
     if (!userId) return
@@ -44,13 +48,20 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
         if (controller.signal.aborted) return
         if (!result.userId) throw new Error('Notebook list response is missing its user id')
         if (result.userId !== userId) {
-          refreshSession()
+          needsRead = false
+          refreshNotebookSession()
           return
         }
         setNotebooks(result.notebooks)
         setLoadError('')
       }).catch(reason => {
-        if (!controller.signal.aborted) setLoadError(notebookErrorCopy(reason, '读取题本'))
+        if (controller.signal.aborted) return
+        if (reason instanceof NotebookError && reason.status === 401) {
+          needsRead = false
+          refreshNotebookSession()
+          return
+        }
+        setLoadError(notebookErrorCopy(reason, '读取题本'))
       }).finally(() => {
         if (inFlight !== controller) return
         inFlight = null
@@ -100,7 +111,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       inFlight = null
       listRefresh.current = null
     }
-  }, [userId])
+  }, [refreshNotebookSession, userId])
 
   function openEdit(next: Edit, trigger: HTMLElement | null) {
     listRefresh.current?.pause()
@@ -117,7 +128,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   }
 
   async function save() {
-    if (!edit || writing.current || (edit.kind !== 'delete' && !validNotebookName(name))) return
+    if (!userId || !edit || writing.current || (edit.kind !== 'delete' && !validNotebookName(name))) return
     writing.current = true
     setBusy(true)
     setError('')
@@ -133,12 +144,16 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
         if (nextFocus) returnFocus.current = nextFocus
         setNotebooks(items => items?.filter(item => item.id !== edit.notebook.id) ?? null)
       } else {
-        const { notebook } = edit.kind === 'create' ? await createNotebook(name) : await renameNotebook(edit.notebook.id, name)
+        const { notebook } = edit.kind === 'create' ? await createNotebook(name, userId) : await renameNotebook(edit.notebook.id, name)
         setNotebooks(items => [notebook, ...(items ?? []).filter(item => item.id !== notebook.id)])
       }
       saved = true
     } catch (reason) {
-      setError(notebookErrorCopy(reason, edit.kind === 'delete' ? '删除题本' : '保存题本'))
+      if (reason instanceof NotebookError && (reason.status === 401 || reason.code === 'LISTENING_NOTEBOOK_ACTOR_CHANGED')) {
+        refreshNotebookSession()
+      } else {
+        setError(notebookErrorCopy(reason, edit.kind === 'delete' ? '删除题本' : '保存题本'))
+      }
     } finally {
       writing.current = false
       setBusy(false)

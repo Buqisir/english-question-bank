@@ -204,6 +204,167 @@ async function verifyIdentity(browser, base, { sessionCookie, peerSessionCookie,
   }
 }
 
+async function holdIdentity(page, fail = false) {
+  const release = Promise.withResolvers()
+  await page.route('**/api/auth/me', async route => {
+    await release.promise
+    if (fail) await route.fulfill({ status: 503, json: { error: 'fixture offline' } })
+    else await route.continue()
+  })
+  return release.resolve
+}
+
+async function verifyAccountBoundCreate(browser, base, sessionCookie, peerSessionCookie) {
+  const context = await browser.newContext()
+  try {
+    await setSession(context, base, sessionCookie)
+    const first = await newTab(context)
+    const second = await newTab(context)
+    await front(first)
+    await first.goto(base + listView)
+    await button(first, '新建题本').click()
+    const edit = dialog(first, '新建题本')
+    const name = '账号 A 未保存的题本'
+    await edit.getByRole('textbox').fill(name)
+    await first.evaluate(() => {
+      window.notebookCreateSessionRefresh = false
+      window.addEventListener('eqb:auth-session-change', () => { window.notebookCreateSessionRefresh = true })
+    })
+    const release = await holdIdentity(first)
+    try {
+      await front(second)
+      await first.waitForFunction(() => !document.hasFocus())
+      await setSession(context, base, peerSessionCookie)
+      const peerRows = async () => (await (await second.request.get(base + notebooksApi)).json()).notebooks
+      const before = await peerRows()
+      await front(first)
+      const saved = first.waitForResponse(reply => new URL(reply.url()).pathname === notebooksApi && reply.request().method() === 'POST')
+      await button(edit, '创建题本').click()
+      const reply = await saved
+      const body = await reply.json()
+      const after = await peerRows()
+      console.log(`Account-bound create: status=${reply.status()}, B collection count ${before.length} -> ${after.length}`)
+      assert.deepEqual(after, before, 'submitting A’s form must not add a persistent notebook to B')
+      assert.equal(reply.status(), 409)
+      assert.equal(body.code, 'LISTENING_NOTEBOOK_ACTOR_CHANGED')
+      await first.waitForFunction(() => window.notebookCreateSessionRefresh === true)
+    } finally {
+      release()
+    }
+    await first.getByRole('heading', { name: '听力题本', exact: true }).waitFor()
+    assert.equal(await link(first, name).count(), 0)
+    await screenshot(first, 'account-bound-create')
+    console.log('PASS browser create: old form refused before writing to B, session refreshed')
+  } finally {
+    await context.close()
+  }
+}
+
+async function verifyList401(browser, base, sessionCookie) {
+  const context = await browser.newContext()
+  try {
+    await setSession(context, base, sessionCookie)
+    const first = await newTab(context)
+    const second = await newTab(context)
+    await front(first)
+    await first.goto(base + listView)
+    const name = '会话失效前的私有题本'
+    await create(first, name)
+    await first.evaluate(() => {
+      window.notebook401SessionRefresh = false
+      window.addEventListener('eqb:auth-session-change', () => { window.notebook401SessionRefresh = true })
+    })
+    const release = await holdIdentity(first, true)
+    const listReply = first.waitForResponse(reply => new URL(reply.url()).pathname === notebooksApi && reply.request().method() === 'GET')
+    const identity = first.waitForResponse(reply => new URL(reply.url()).pathname === '/api/auth/me')
+    try {
+      await front(second)
+      await first.waitForFunction(() => !document.hasFocus())
+      await context.clearCookies()
+      await front(first)
+      assert.equal((await listReply).status(), 401)
+      await first.waitForFunction(() => window.notebook401SessionRefresh
+        || document.body.textContent.includes('登录已失效。请重新登录后重试。'))
+    } finally {
+      release()
+    }
+    assert.equal((await identity).status(), 503)
+    assert.equal(await link(first, name).count(), 0, 'the private row must disappear after a list 401 plus an identity 503')
+    assert.equal(await first.evaluate(() => window.notebook401SessionRefresh), true)
+    await first.getByRole('button', { name: '登录', exact: true }).waitFor()
+    await screenshot(first, 'list-401-clears-private-rows')
+    console.log('PASS browser list 401: private rows cleared and failed identity refresh returns to login')
+  } finally {
+    await context.close()
+  }
+}
+
+async function verifyRestoreSequence(first, second, base, addItem) {
+  await front(first)
+  await first.goto(base + listView)
+  const id = await create(first, '恢复响应排序')
+  const { items: [x, y] } = await addItem(id, [6, 7])
+  const itemPath = item => `${notebooksApi}/${id}/items/${item.id}`
+  const yRow = first.locator(`[data-notebook-item="${y.id}"]`)
+  const share = button(first, '分享题本')
+  const shareDialog = dialog(first, '分享题本')
+  const undo = button(first, '撤销')
+  await first.goto(base + detailView(id))
+  await button(yRow, /的更多操作$/).click()
+  await first.getByRole('menuitem', { name: '移出题本', exact: true }).click()
+  await undo.waitFor()
+
+  const held = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  const oldAck = first.waitForResponse(reply => new URL(reply.url()).pathname === `${itemPath(y)}/restore`)
+  await first.route(`**${itemPath(y)}/restore`, async route => {
+    try {
+      const response = await route.fetch()
+      held.resolve(response.status())
+      await release.promise
+      await route.fulfill({ response })
+    } catch (error) {
+      held.reject(error)
+      throw error
+    }
+  }, { times: 1 })
+  try {
+    await undo.click()
+    assert.equal(await awaitGate(held.promise, 'Old restore did not commit'), 200)
+    for (const item of [x, y]) {
+      const removed = await second.request.delete(base + itemPath(item), { headers: { origin: base } })
+      assert.equal(removed.status(), 200, await removed.text())
+    }
+    await share.click()
+    const denied = first.waitForResponse(reply => new URL(reply.url()).pathname === `${notebooksApi}/${id}/share` && reply.request().method() === 'POST')
+    await button(shareDialog, '创建分享').click()
+    assert.equal((await denied).status(), 409)
+    await shareDialog.getByText(emptyReason, { exact: true }).waitFor()
+    await button(shareDialog, '取消').click()
+    await first.locator('dialog[open]').waitFor({ state: 'detached' })
+  } finally {
+    release.resolve()
+  }
+  const oldResponse = await oldAck
+  assert.equal(oldResponse.status(), 200)
+  await oldResponse.finished()
+  await first.waitForFunction(() => !document.querySelector('.eqb-toast-action[aria-disabled="true"]'))
+  await first.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  const server = await first.request.get(base + notebooksApi + '/' + id)
+  assert.deepEqual((await server.json()).items, [])
+  assert.equal(await yRow.count(), 0, 'an older restore ACK must not resurrect a deleted item after 409')
+  assert.equal(await share.isDisabled(), true)
+  await screenshot(first, 'late-restore-remains-empty')
+
+  const restored = first.waitForResponse(reply => new URL(reply.url()).pathname === `${itemPath(y)}/restore`)
+  await undo.click()
+  assert.equal((await restored).status(), 200)
+  await yRow.waitFor()
+  assert.equal(await share.isEnabled(), true)
+  await screenshot(first, 'new-restore-enables-sharing')
+  console.log('PASS browser restore: a pre-409 ACK is ignored, a new post-409 restore re-enables sharing')
+}
+
 async function keyActivate(page, target) {
   await target.focus()
   await page.keyboard.press('Enter')
@@ -412,6 +573,9 @@ await verifyListeningNotebookApi({ async checkBrowser({ origin, sessionCookie, p
         ['identity failure', () => verifyIdentity(browser, base, { sessionCookie, peerSessionCookie, peerName, authFails: true })],
         ['persistent empty refusal', () => verifySharing(first, second, base, id, addItem)],
         ['keyboard revocation and 390 layout', () => verifyKeyboardAndNarrow(browser, base, sessionCookie, addItem)],
+        ['account-bound create', () => verifyAccountBoundCreate(browser, base, sessionCookie, peerSessionCookie)],
+        ['list 401 and identity 503', () => verifyList401(browser, base, sessionCookie)],
+        ['restore ACK after empty refusal', () => verifyRestoreSequence(first, second, base, addItem)],
       ]
       const failed = []
       for (const [name, run] of cases) {

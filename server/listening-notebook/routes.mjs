@@ -64,11 +64,15 @@ function notebookRoute(method, path, handle, { json = false, status = 200 } = {}
   })
 }
 
-function route(method, path, handle, options) {
+function route(method, path, handle, { verifyExpectedUser = false, ...options } = {}) {
   return notebookRoute(method, path, ({ context, ...params }) => {
+    const userId = context.resolveDataUserId(context)
+    const expectedUserId = params.input?.expectedUserId
+    if (verifyExpectedUser && expectedUserId !== undefined && expectedUserId !== userId) {
+      throw notebookError(409, 'LISTENING_NOTEBOOK_ACTOR_CHANGED', '当前登录账号已变化。')
+    }
     const db = context.openUserDatabase({ readOnly: method === 'GET' })
     try {
-      const userId = context.resolveDataUserId(context)
       const store = listeningNotebookStore(db, userId)
       return handle({ store, context, userId, ...params })
     } finally { db.close() }
@@ -78,7 +82,9 @@ function route(method, path, handle, options) {
 export function createListeningNotebookRoutes() {
   return [
     route('GET', root, ({ store, userId }) => ({ userId, notebooks: store.list() })),
-    route('POST', root, ({ store, input }) => ({ notebook: store.create(notebookName(input)) }), { json: true, status: 201 }),
+    route('POST', root, ({ store, input }) => ({ notebook: store.create(notebookName(input)) }), {
+      json: true, status: 201, verifyExpectedUser: true,
+    }),
     route('GET', notebookPath, ({ store, context, notebookId }) => {
       const { notebook, rows } = store.detail(notebookId)
       const projection = createListeningNotebookProjection(context)

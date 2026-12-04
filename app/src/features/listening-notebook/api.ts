@@ -104,7 +104,8 @@ async function request<T>(path = '', method = 'GET', body?: object, signal?: Abo
 const notebookPath = (id: string) => `/${encodeURIComponent(id)}`
 const itemPath = (id: string, item: string) => `${notebookPath(id)}/items/${encodeURIComponent(item)}`
 export const listNotebooks = (signal?: AbortSignal) => request<{ userId: string; notebooks: Notebook[] }>('', 'GET', undefined, signal)
-export const createNotebook = (name: string) => request<{ notebook: Notebook }>('', 'POST', { name: name.trim() })
+export const createNotebook = (name: string, expectedUserId?: string) =>
+  request<{ notebook: Notebook }>('', 'POST', { name: name.trim(), expectedUserId })
 export const readNotebook = (id: string) =>
   request<{ notebook: Notebook & { shareId: string | null }; items: NotebookEntry[] }>(notebookPath(id))
 export const renameNotebook = (id: string, name: string) =>
