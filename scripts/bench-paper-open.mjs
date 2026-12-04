@@ -784,7 +784,7 @@ async function verifyReplacementWhileSettling(browser, front, contextOptions, st
       const { cdp, events, order } = await observeNetwork(context, page, PROFILES.fast, (event, receive) => {
         const hop = events.findLast(row => row.id === event.requestId)
         if (hold && (category === 'font' ? hop?.url === front.base + font.path
-          : hop?.url.startsWith(front.base + '/api/paper-canonical/consumption?'))) {
+          : hop?.url.startsWith(front.base + '/api/paper-browse/open?'))) {
           held.push({ event, receive })
         } else receive(event)
       }, true)
