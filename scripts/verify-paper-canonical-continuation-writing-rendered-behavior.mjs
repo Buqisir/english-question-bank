@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
+import { fulfillPaperBrowseOpenScreen, routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -3027,6 +3027,7 @@ async function assertBrowserArtifacts() {
         return block
       })
       let authRequestCount = 0
+      const owner = { id: 'ticket-13-writing-chrome-owner', username: 'ticket-13-writing-chrome-owner', role: 'owner' }
       const page = await browser.newPage({
         viewport: { width: 1280, height: 900 },
       })
@@ -3037,11 +3038,7 @@ async function assertBrowserArtifacts() {
           contentType: 'application/json',
           body: JSON.stringify({
             authRequired: true,
-            user: {
-              id: 'ticket-13-writing-chrome-owner',
-              username: 'ticket-13-writing-chrome-owner',
-              role: 'owner',
-            },
+            user: owner,
           }),
         })
       })
@@ -3058,7 +3055,8 @@ async function assertBrowserArtifacts() {
           dailyLimit: { limit: 0, used: 0, exceeded: false },
         }),
       }))
-      await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: mixedWritingConsumptions.screen }))
+      await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: mixedWritingConsumptions.screen,
+        actorScope: { authMode: 'enforced', userId: owner.id, role: owner.role, accountKind: 'human' } }))
       await page.route('**/paper-assets/**/analyses/**', (route) =>
         route.fulfill({ status: 404, body: '' }))
       await page.route('**/paper-assets/**/figures/**', (route) =>
@@ -3297,6 +3295,7 @@ async function assertBrowserArtifacts() {
         ]
       }
       let analysisRequestCount = 0
+      const owner = { id: 'ticket-13-zhejiang-owner', username: 'ticket-13-zhejiang-owner', role: 'owner' }
       const page = await browser.newPage({
         viewport: { width: 1280, height: 900 },
       })
@@ -3305,11 +3304,7 @@ async function assertBrowserArtifacts() {
         contentType: 'application/json',
         body: JSON.stringify({
           authRequired: true,
-          user: {
-            id: 'ticket-13-zhejiang-owner',
-            username: 'ticket-13-zhejiang-owner',
-            role: 'owner',
-          },
+          user: owner,
         }),
       }))
       await page.route('**/api/question-groups', (route) => route.fulfill({
@@ -3325,7 +3320,8 @@ async function assertBrowserArtifacts() {
           dailyLimit: { limit: 0, used: 0, exceeded: false },
         }),
       }))
-      await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: zhejiangWritingConsumptions.screen }))
+      await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: zhejiangWritingConsumptions.screen,
+        actorScope: { authMode: 'enforced', userId: owner.id, role: owner.role, accountKind: 'human' } }))
       await page.route('**/paper-assets/**/analyses/**', (route) => {
         if (route.request().url().endsWith(
           '/analyses/writing-analysis-v1.json',
@@ -3822,7 +3818,8 @@ async function assertBrowserArtifacts() {
       const productionSignatures = []
       for (const analysisVariant of analysisVariants) {
         let authRequestCount = 0
-        let businessStateRequestCount = 0
+        let wholePaperOpenCount = 0
+        let globalQuestionGroupReads = 0
         let writingAnalysisRequestCount = 0
         let mainEntryRequested = false
         const page = await browser.newPage({
@@ -3833,6 +3830,7 @@ async function assertBrowserArtifacts() {
             mainEntryRequested = true
           }
         })
+        const owner = { id: 'ticket-13-owner', username: 'ticket-13-owner', role: 'owner' }
         await page.route('**/api/auth/me', (route) => {
           authRequestCount += 1
           return route.fulfill({
@@ -3840,16 +3838,12 @@ async function assertBrowserArtifacts() {
             contentType: 'application/json',
             body: JSON.stringify({
               authRequired: true,
-              user: {
-                id: 'ticket-13-owner',
-                username: 'ticket-13-owner',
-                role: 'owner',
-              },
+              user: owner,
             }),
           })
         })
         await page.route('**/api/question-groups', (route) => {
-          businessStateRequestCount += 1
+          globalQuestionGroupReads += 1
           return route.fulfill({
             status: 200,
             contentType: 'application/json',
@@ -3865,7 +3859,22 @@ async function assertBrowserArtifacts() {
               dailyLimit: { limit: 0, used: 0, exceeded: false },
             }),
           }))
-        await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: consumption }))
+        const draftId = 'ticket-13-writing-draft'
+        const openQuery = new URLSearchParams({ paperId: consumption.paperId })
+        await page.route(url => url.pathname === '/api/paper-browse/open' && url.search === '?' + openQuery, route => {
+          assert.equal(route.request().method(), 'GET')
+          wholePaperOpenCount += 1
+          return fulfillPaperBrowseOpenScreen(route, { asset, consumption,
+            actorScope: { authMode: 'enforced', userId: owner.id, role: owner.role, accountKind: 'human' },
+            draftSummary: { id: draftId, count: 1 },
+            groupCards: [{
+              id: canonical.groupId, canonicalPaperId: consumption.paperId, groupType: 'writing',
+              paperName: asset.paper.title, title: '读后续写',
+              currentDraftPaperId: draftId, canAddToDraftPaper: false,
+              draftPaperButtonState: 'in_current_draft', printUnavailableReason: null,
+            }],
+          })
+        })
         await page.route('**/paper-assets/**/analyses/**', (route) => {
           if (route.request().url().endsWith(
             '/analyses/writing-analysis-v1.json',
@@ -3919,10 +3928,14 @@ async function assertBrowserArtifacts() {
           authRequestCount > 0,
           'production AuthGate requests authenticated session state',
         )
-        assert.ok(
-          businessStateRequestCount > 0,
-          'production App requests prepared question-group business state',
-        )
+        assert.equal(wholePaperOpenCount, 1, 'production App requests the exact whole-paper business state once')
+        const railGroup = page.locator(`[data-paper-browse-rail-anchor="${canonical.groupId}"]`)
+        assert.match(await railGroup.getAttribute('aria-label'), /，已在草稿卷$/, 'aggregate group card sets draft membership on the writing group')
+        const draftLink = page.locator('.paper-browse-group-dock a[aria-label="已加入，打开草稿卷"]')
+        const draftLinkUrl = new URL(await draftLink.getAttribute('href', { timeout: 5_000 }), page.url())
+        assert.equal(draftLinkUrl.searchParams.get('draftPaperId'), draftId)
+        assert.equal(draftLinkUrl.searchParams.get('focusGroupId'), canonical.groupId)
+        assert.equal(globalQuestionGroupReads, 0, 'opening a whole paper never requests the global group corpus')
         await page.locator('.topbar-username')
           .filter({ hasText: 'ticket-13-owner' })
           .waitFor()

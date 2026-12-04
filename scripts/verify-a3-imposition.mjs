@@ -379,43 +379,64 @@ async function verifyDraftNavigation(page, draftId) {
   await page.evaluate(() => window.scrollTo({ top: 4500, behavior: 'instant' }))
 
 
-  // Hold a real late layout response while the teacher wheels on the Screen.
-  // Releasing it afterwards must not resurrect the cancelled position.
+  // The Screen and its product layout now arrive together. Wheel during
+  // the pending return, before releasing that real aggregate response.
   await draftEntry.click()
   await page.waitForURL(/view=draft-paper/)
   await page.evaluate(() => {
     const fetch = window.fetch.bind(window)
-    const gate = { waiting: true, release: [] }
-    window.__draftInventoryGate = gate
+    const gate = { release: null, response: null, wheeled: false }
+    window.__draftReturnOpenGate = gate
     window.fetch = async (input, init) => {
       const pathname = new URL(input instanceof Request ? input.url : String(input), location.href).pathname
       const response = await fetch(input, init)
-      if (gate.waiting && /^\/api\/exports\/papers\/[^/]+\/products$/.test(pathname) && !init?.signal?.aborted) {
-        await new Promise(resolve => gate.release.push(resolve))
+      if (pathname === '/api/paper-browse/open' && !init?.signal?.aborted) {
+        window.fetch = fetch
+        gate.response = response
+        await new Promise(resolve => { gate.release = resolve })
       }
       return response
     }
+    window.addEventListener('wheel', event => { gate.wheeled = event.isTrusted }, { once: true })
   })
   await page.getByRole('button', { name: '返回找题', exact: true }).click()
-  await page.locator('.paper-browse-content').waitFor({ timeout: 15_000 })
-  await page.waitForFunction(() => window.__draftInventoryGate.release.length > 0, undefined, { timeout: 15_000 })
+  await page.waitForFunction(() => Boolean(window.__draftReturnOpenGate.release), undefined, { timeout: 15_000 })
+  assert('return keeps the Screen pending until the aggregate is released', await page.locator('.paper-browse-content').count() === 0)
   const framesBeforeWheel = await page.evaluate(() => window.__draftReturnScrollTrace.length)
   await page.mouse.move(700, 380)
   await page.mouse.wheel(0, 600)
-  await page.waitForFunction(() => window.scrollY > 0 && window.scrollY < 3500, undefined, { timeout: 15_000 })
-  await page.evaluate(() => {
-    const gate = window.__draftInventoryGate
-    gate.waiting = false
-    for (const finish of gate.release.splice(0)) finish()
+  await page.waitForFunction(() => window.__draftReturnOpenGate.wheeled, undefined, { timeout: 15_000 })
+  const inventoryStatus = await page.evaluate(async () => {
+    const gate = window.__draftReturnOpenGate
+    const receipt = gate.response.clone()
+    try {
+      const payload = receipt.headers.get('content-type')?.startsWith('multipart/form-data')
+        ? JSON.parse((await receipt.formData()).get('meta'))
+        : await receipt.json()
+      return payload.pdfInventory?.status
+    } finally {
+      gate.release()
+    }
   })
-  await page.waitForFunction(() => Boolean(document.querySelector('.paper-browse-export-error,.paper-browse-pdf-edition')),
-    undefined, { timeout: 15_000 })
+  await page.locator('.paper-browse-content').waitFor({ timeout: 15_000 })
+  const edition = page.locator('.paper-browse-pdf-edition')
+  const inventoryError = page.locator('.paper-browse-export-error').filter({ hasText: 'PDF 版本加载失败' })
+  if (inventoryStatus === 'ok') await edition.waitFor({ timeout: 15_000 })
+  if (inventoryStatus === 'error') await inventoryError.waitFor({ timeout: 15_000 })
+  const visibleInventory = { editions: await edition.count(), errors: await inventoryError.count() }
+  assert('returned Screen reflects the aggregate PDF inventory status',
+    (inventoryStatus === 'ok' && visibleInventory.editions === 1 && visibleInventory.errors === 0)
+    || (inventoryStatus === 'error' && visibleInventory.editions === 0 && visibleInventory.errors === 1)
+    || (inventoryStatus === 'unavailable' && visibleInventory.editions === 0 && visibleInventory.errors === 0),
+    JSON.stringify({ inventoryStatus, ...visibleInventory }))
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   const interrupted = await page.evaluate(() => ({
     top: window.scrollY, count: window.__draftReturnScrollTrace.length, style: document.documentElement.style.overflowAnchor,
   }))
   assert('user wheel cancels pending restoration and keeps the original anchoring style',
     interrupted.top < 3500 && interrupted.count === framesBeforeWheel && interrupted.style === 'auto', JSON.stringify(interrupted))
+  await page.mouse.wheel(0, 600)
+  await page.waitForFunction(() => window.scrollY > 0 && window.scrollY < 3500, undefined, { timeout: 15_000 })
 
   await draftEntry.click()
   await page.waitForURL(/view=draft-paper/)

@@ -17,6 +17,7 @@ const revisionId = 'revision-owner-review-fixture'
 const reviewPath = `/api/import-reviews/papers/${paperId}/revisions/${revisionId}`
 const publishPath = `${reviewPath}/publish`
 const previewPath = `/api/import-review-preview/revisions/${revisionId}`
+const owner = { id: 'owner-review-fixture', username: '演示账号', role: 'owner', accountKind: 'human' }
 const publicationUrl = `/?${new URLSearchParams({ view: 'ops-review', paper: paperId, rev: revisionId })}`
 const initial = {
   paperId, paperName: '2026 年高三英语模拟卷（交互演示）', latestRevisionId: revisionId,
@@ -65,7 +66,7 @@ const server = createServer(async (request, response) => {
     ['/ops/source-intakes.css', ['source-intakes.css', 'text/css']],
   ]).get(url.pathname)
   if (file) return send(response, readFileSync(path.join(root, 'import-ops/public', file[0])), file[1])
-  if (url.pathname === '/api/auth/me') return send(response, { authRequired: true, user: { username: '演示账号', role: 'owner' } })
+  if (url.pathname === '/api/auth/me') return send(response, { authRequired: true, user: owner })
   if (url.pathname === '/api/import-reviews') return failList
     ? send(response, { error: '演示网络中断' }, 'application/json', 503)
     : send(response, { papers: includeOther ? [paper, other] : [paper] })
@@ -84,6 +85,22 @@ const server = createServer(async (request, response) => {
     return send(response, { disposition: 'ready', paperId, sourceAssetVersion: 1, selections: [] })
   }
   if (url.pathname === `${previewPath}/asset/paper-asset.json`) return send(response, previewAsset)
+  if (request.method === 'GET' && url.pathname === '/api/paper-browse/open') {
+    const target = [initial, other].find(candidate =>
+      candidate.paperId === url.searchParams.get('paperId')
+      && candidate.latestRevisionId === url.searchParams.get('reviewRevision'))
+    if (!target) return send(response, { error: 'Unknown review target' }, 'application/json', 404)
+    const { paperId, latestRevisionId: reviewRevision, paperName } = target
+    return send(response, {
+      paperId, reviewRevision, version: null, consumerId: 'screen',
+      actorScope: { authMode: 'enforced', userId: owner.id, role: owner.role, accountKind: owner.accountKind },
+      sourceAssetVersion: 1, publicationDigest: null,
+      consumption: { disposition: 'ready', paperId, sourceAssetVersion: 1, selections: [] },
+      asset: { ...previewAsset, paper: { ...previewAsset.paper, paperId, title: paperName } },
+      assetBase: `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/asset`,
+      figures: [], legacyAnalysis: {},
+    })
+  }
   if (url.pathname.endsWith('/review-state')) return send(response, { paperId, latestRevisionId: paper.latestRevisionId, issues, discussionThreadId: null })
   if (request.method === 'POST' || request.method === 'PATCH') {
     let body = ''

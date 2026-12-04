@@ -45,6 +45,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createVerifier, repoRootFrom } from './lib/verifyScope.mjs'
 import { proxyFreeEnv } from './lib/proxyFreeEnv.mjs'
+import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const root = repoRootFrom(import.meta.url)
 const { assert, section, summary } = createVerifier('figure-render (fig-token P0)')
@@ -147,7 +148,20 @@ section('2. Client — paperAssetSurfaceAdapter.ts (整卷卷面 + 讲评栏 har
 {
   const src = readFileSync(path.join(root, 'app/src/shared-ui/papersurface/PaperSurface.tsx'), 'utf8')
   assert(/if \(paragraph\.figure\)/.test(src), 'PaperSurface.tsx: PaperSurfaceParagraph branches on paragraph.figure before rendering sentences')
-  assert(/ps-figure-placeholder/.test(src) && src.includes('〔表格：见原卷〕'), 'PaperSurface.tsx: placeholder branch renders the "〔表格：见原卷〕" card, not a raw token')
+  const vite = await createViteServer({
+    root: path.join(root, 'app'), configFile: false, server: { middlewareMode: true, ws: false },
+  })
+  try {
+    const { legacyPaperTablePlaceholder } = await vite.ssrLoadModule('/src/shared-ui/papersurface/paperSurfaceFontRuns.ts')
+    assert(
+      /import \{ legacyPaperTablePlaceholder \} from '\.\/paperSurfaceFontRuns'/.test(src) &&
+        src.includes('<div className="ps-figure-placeholder">{legacyPaperTablePlaceholder}</div>') &&
+        legacyPaperTablePlaceholder === '〔表格：见原卷〕',
+      'PaperSurface.tsx: placeholder branch renders the "〔表格：见原卷〕" card, not a raw token',
+    )
+  } finally {
+    await vite.close()
+  }
   assert(!/\{paragraph\.figure\.caption\}/.test(src), 'PaperSurface.tsx: never renders figure.caption (PA SW-4 — caption is ops metadata)')
 }
 

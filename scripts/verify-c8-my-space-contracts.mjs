@@ -169,7 +169,10 @@ assert('My Space page handles missing source draft', mySpacePage.includes('åŸè
 assert('My Space page deletes artifacts with a custom confirm dialog, not window.confirm', !mySpacePage.includes('window.confirm') && mySpacePage.includes('<Dialog') && mySpacePage.includes("tone={deleting ? 'alert' : 'dialog'}"))
 
 const app = read('app/src/App.tsx')
-assert('App branches on the parsed my-space route', app.includes("route.view === 'my-space'"))
+assert('App branches on the parsed my-space route',
+  /switch \(route\.view\) \{[^}]*case 'my-space':\s*(?:case '[\w-]+':\s*)*return route\.view/.test(app)
+    && app.includes('const view = displayedAppView(route, isOwnerView)')
+    && app.includes("if (view === 'my-space') {"))
 assert('App renders MySpacePage', app.includes('<MySpacePage'))
 assert('App can navigate from draft to My Space', app.includes('onOpenMySpace={openMySpace}'))
 

@@ -96,7 +96,10 @@ assert('draft service can migrate assembly basket', service.includes('migrateAss
 assert('draft service can download PDF', service.includes('downloadDraftPaperPdf'))
 
 const app = read('app/src/App.tsx')
-assert('App has draft-paper route state', app.includes("route.view === 'draft-paper'"))
+assert('App has draft-paper route state',
+  /switch \(route\.view\) \{[^}]*case 'draft-paper':\s*(?:case '[\w-]+':\s*)*return route\.view/.test(app)
+    && app.includes('const view = displayedAppView(route, isOwnerView)')
+    && app.includes("if (view === 'draft-paper') {"))
 assert('App renders DraftPaperWorkbench', app.includes('<DraftPaperWorkbench'))
 assert('App add-to-draft uses server service', app.includes('addGroupToCurrentDraftPaperRequest'))
 const addGroupsFn = app.slice(app.indexOf('async function addGroupsToBasket'), app.indexOf('function addToBasket'))
