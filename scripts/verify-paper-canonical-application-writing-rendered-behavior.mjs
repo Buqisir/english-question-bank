@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { drawingAreaPrintFixture, verifyDrawingAreaPrint } from './preview-application-drawing-area.mjs'
 import { makeDrawingAreaCompilation, drawingAreaConsumption } from '../test-fixtures/paper-canonical/applicationDrawingAreaFixture.mjs'
@@ -1274,20 +1275,10 @@ async function assertActualPaperSurfaceArtifacts() {
         const page = await browser.newPage({
           viewport: { width: 1280, height: 900 },
         })
-        await page.route(
-          '**/api/paper-canonical/consumption?*',
-          (route) => route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(browserConsumption),
-          }),
-        )
-        await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-          route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(asset),
-          }))
+        await routePaperBrowseOpenScreen(page, () => ({
+          consumption: browserConsumption,
+          asset: asset,
+        }))
         await page.route('**/paper-assets/**/analyses/**', (route) =>
           route.fulfill({ status: 404, body: '' }))
         await page.route('**/paper-assets/**/figures/**', (route) =>
@@ -1386,20 +1377,10 @@ async function assertActualPaperSurfaceArtifacts() {
         viewport: { width: 1280, height: 900 },
       })
       let writingAnalysisRequestCount = 0
-      await page.route(
-        '**/api/paper-canonical/consumption?*',
-        (route) => route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(browserPilotConsumption),
-        }),
-      )
-      await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(pilotAsset),
-        }))
+      await routePaperBrowseOpenScreen(page, () => ({
+        consumption: browserPilotConsumption,
+        asset: pilotAsset,
+      }))
       await page.route('**/paper-assets/**/analyses/**', (route) => {
         if (route.request().url().endsWith(
           '/analyses/writing-analysis-v1.json',
@@ -1506,20 +1487,10 @@ async function assertActualPaperSurfaceArtifacts() {
       const page = await browser.newPage({
         viewport: { width: 1280, height: 900 },
       })
-      await page.route(
-        '**/api/paper-canonical/consumption?*',
-        (route) => route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(browserConsumption),
-        }),
-      )
-      await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(asset),
-        }))
+      await routePaperBrowseOpenScreen(page, () => ({
+        consumption: browserConsumption,
+        asset: asset,
+      }))
       await page.route('**/paper-assets/**/analyses/**', (route) =>
         route.fulfill({ status: 404, body: '' }))
       await page.route('**/paper-assets/**/figures/**', (route) =>

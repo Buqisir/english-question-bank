@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 
+import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
+import { fulfillPaperBrowseOpenScreen, paperBrowseOpenScreenRoute } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawn } from 'node:child_process'
@@ -14726,6 +14729,9 @@ async function renderSupportedArtifacts({
     )
     chmodSync(toolPath, 0o755)
   }
+  const ownershipDb = new DatabaseSync(dbPath)
+  try { assert.equal(migrateGroupOwnershipFixture(ownershipDb, paperAssetsDir).ready, true) }
+  finally { ownershipDb.close() }
   const port = await availablePort()
   const baseUrl = `http://127.0.0.1:${port}`
   const api = spawn('node', ['server/api.mjs'], {
@@ -14909,15 +14915,10 @@ async function renderSupportedArtifacts({
               .wrappedLineAndLineEnd.wrappedPrefixRepeats,
         },
       )
-      const screenConsumptionRoute =
-        '**/api/paper-canonical/consumption?**'
-      const screenConsumptionHandler = async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(screenGrammarFillWrapped.consumption),
-        })
-      }
+      const screenConsumptionRoute = paperBrowseOpenScreenRoute
+      const screenConsumptionHandler = route => fulfillPaperBrowseOpenScreen(route, {
+        asset, consumption: screenGrammarFillWrapped.consumption,
+      })
       await page.route(screenConsumptionRoute, screenConsumptionHandler)
       try {
         const wrappedUrl = new URL(plainUrl)
@@ -14975,13 +14976,9 @@ async function renderSupportedArtifacts({
         responseStatus = 200,
         responseBody,
       }) => {
-        const routeHandler = async (route) => {
-          await route.fulfill({
-            status: responseStatus,
-            contentType: 'application/json',
-            body: JSON.stringify(responseBody),
-          })
-        }
+        const routeHandler = route => fulfillPaperBrowseOpenScreen(route, {
+          asset, consumption: responseBody, status: responseStatus,
+        })
         await page.route(screenConsumptionRoute, routeHandler)
         try {
           const attackUrl = new URL(plainUrl)
@@ -15069,12 +15066,16 @@ async function renderSupportedArtifacts({
       }) => {
         const attackedAsset = structuredClone(asset)
         mutate(attackedAsset)
-        const routePattern = '**/paper-asset.json'
-        const routeHandler = async (route) => {
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(attackedAsset),
+        const routePattern = paperBrowseOpenScreenRoute
+        const routeHandler = async route => {
+          const original = await route.fetch()
+          assert.equal(original.status(), 200, 'source attack must start from a readable original open response')
+          const { payload } = await decodePaperBrowseOpen(new Response(await original.body(), {
+            headers: { 'content-type': original.headers()['content-type'] },
+          }), { paperId })
+          return fulfillPaperBrowseOpenScreen(route, {
+            asset: attackedAsset, consumption: payload.consumption, version: payload.version,
+            legacyAnalysis: payload.legacyAnalysis, figures: payload.figures,
           })
         }
         await page.route(routePattern, routeHandler)
@@ -15406,15 +15407,9 @@ async function renderSupportedArtifacts({
                 .wrappedLineAndLineEnd.wrappedPrefixRepeats,
           },
         )
-      const screenLectureConsumptionHandler = async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(
-            screenGrammarFillLectureWrapped.consumption,
-          ),
-        })
-      }
+      const screenLectureConsumptionHandler = route => fulfillPaperBrowseOpenScreen(route, {
+        asset, consumption: screenGrammarFillLectureWrapped.consumption,
+      })
       await page.route(
         screenConsumptionRoute,
         screenLectureConsumptionHandler,

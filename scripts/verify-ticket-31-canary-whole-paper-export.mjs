@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -305,18 +306,10 @@ async function assertWholePaperScreen(consumptions) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 })
       const pageErrors = []
       page.on('pageerror', (error) => pageErrors.push(error.message))
-      await page.route('**/api/paper-canonical/consumption?*', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(consumption),
-        }))
-      await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: immutableAssetProjectionBytes(canaryRoot, consumption.paperId),
-        }))
+      await routePaperBrowseOpenScreen(page, () => ({
+        consumption: consumption,
+        asset: JSON.parse(immutableAssetProjectionBytes(canaryRoot, consumption.paperId)),
+      }))
       await page.route('**/paper-assets/**/analyses/**', (route) =>
         route.fulfill({ status: 404, body: '' }))
       await page.route('**/paper-assets/**/figures/**', (route) =>

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -453,15 +454,9 @@ async function inspectRepresentativeScreen(records) {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
         const pageErrors = []
         page.on('pageerror', (error) => pageErrors.push(error.message))
-        await page.route('**/api/paper-canonical/consumption?*', (route) => route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(record.screen),
-        }))
-        await page.route('**/paper-assets/**/paper-asset.json', (route) => route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: assetProjectionBytes(record.oracle.root, record.oracle.paperId, record.oracle.latest.versionName, record.oracle),
+        await routePaperBrowseOpenScreen(page, () => ({
+          consumption: record.screen,
+          asset: JSON.parse(assetProjectionBytes(record.oracle.root, record.oracle.paperId, record.oracle.latest.versionName, record.oracle)),
         }))
         await page.route('**/paper-assets/**/analyses/**', (route) => route.fulfill({ status: 404, body: '' }))
         await page.route('**/paper-assets/**/figures/**', (route) => route.fulfill({ status: 404, body: '' }))

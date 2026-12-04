@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { spawn } from 'node:child_process'
@@ -244,15 +245,9 @@ try {
     const screenPage = await browser.newPage({ viewport: { width: 1280, height: 900 } })
     const screenErrors = []
     screenPage.on('pageerror', (error) => screenErrors.push(error.message))
-    await screenPage.route('**/api/paper-canonical/consumption?*', (route) => route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(preview.consumption),
-    }))
-    await screenPage.route('**/paper-assets/**/paper-asset.json', (route) => route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(preview.paperAsset),
+    await routePaperBrowseOpenScreen(screenPage, () => ({
+      consumption: preview.consumption,
+      asset: preview.paperAsset,
     }))
     await screenPage.route('**/paper-assets/**/analyses/**', (route) => route.fulfill({ status: 404, body: '' }))
     await screenPage.route('**/paper-assets/**/figures/**', (route) => route.fulfill({ status: 404, body: '' }))

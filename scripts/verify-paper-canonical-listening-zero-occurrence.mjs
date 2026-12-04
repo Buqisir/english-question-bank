@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -489,18 +490,10 @@ async function verifyActualPaperSurface({
     const firstGroup = projectedGroups(consumption)[0].group
     for (const lecture of [false, true]) {
       const page = await browser.newPage()
-      await page.route('**/api/paper-canonical/consumption?*', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(consumption),
-        }))
-      await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(asset),
-        }))
+      await routePaperBrowseOpenScreen(page, () => ({
+        consumption: consumption,
+        asset: asset,
+      }))
       await page.route('**/paper-assets/**/analyses/**', (route) =>
         route.fulfill({ status: 404, body: '' }))
       await page.route('**/paper-assets/**/figures/**', (route) =>

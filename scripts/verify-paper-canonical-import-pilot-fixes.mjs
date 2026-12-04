@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -1293,20 +1294,10 @@ async function assertPaperBrowseSelectionModes() {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 900 },
     })
-    await page.route(
-      '**/api/paper-canonical/consumption?*',
-      (route) => route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(consumption),
-      }),
-    )
-    await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(asset),
-      }))
+    await routePaperBrowseOpenScreen(page, () => ({
+      consumption: consumption,
+      asset: asset,
+    }))
     await page.route('**/paper-assets/**/analyses/**', (route) => {
       if (route.request().url().endsWith(
         '/analyses/reading-choice-analysis-v1.json',

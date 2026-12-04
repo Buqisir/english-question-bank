@@ -696,6 +696,7 @@ try {
   assert.equal(previewOpen.compatibility.result, 'equal')
   assert.equal(previewOpen.pdfInventory.status, 'ok')
   assert.deepEqual(previewOpen.groupCards, [])
+  assert.deepEqual(previewOpen.figures, [])
   const wrongPaperReview = `${publicOpen}&reviewRevision=${reviewed.revision.id}`
   await check(owner, wrongPaperReview, 404, openCache)
   const reportOverview = JSON.parse(await measure('paper browse open with review summary', () => check(owner, staffOpen, 200, openCache)))

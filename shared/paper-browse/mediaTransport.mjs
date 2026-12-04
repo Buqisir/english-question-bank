@@ -1,6 +1,5 @@
 import { isBase64String } from '../paper-canonical/base64.mjs'
 import { sha256 } from '../paper-canonical/stable.mjs'
-import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 export const paperMediaLimits = Object.freeze({
@@ -9,7 +8,7 @@ export const paperMediaLimits = Object.freeze({
 const deliveryBytes = paperMediaLimits.mediaBytes + paperMediaLimits.metaBytes + 256 * 1024
 const mediaMime = /^image\/(?:png|jpeg|webp)$/u
 const digestFormat = /^sha256:[0-9a-f]{64}$/u
-const slotFormat = /^(?:canonical:(0|[1-9]\d*):(primary|variant)|figure:(0|[1-9]\d*))$/u
+const slotFormat = /^(?:canonical:(0|[1-9]\d*):(primary|variant))$/u
 
 export function paperMediaError(message, status = 409) {
   return Object.assign(new Error(message), { status, code: status === 413 ? 'PAPER_BROWSE_MEDIA_TOO_LARGE' : 'PAPER_BROWSE_MEDIA_INVALID' })
@@ -17,29 +16,6 @@ export function paperMediaError(message, status = 409) {
 
 export function paperMediaBinding(payload) {
   return [payload.paperId, payload.version, payload.reviewRevision, payload.sourceAssetVersion, payload.publicationDigest]
-}
-
-export function resolveScreenFigureMarker(text, figures, groupId) {
-  if (!figures.length) return null
-  return resolveFigureMarker(text, figures.filter(entry => !entry?.groupId || entry.groupId === groupId))
-}
-
-export function selectedScreenFigures(asset, consumption, figures, readingAnalysis) {
-  if (!figures.length || !readingAnalysis) return []
-  const groupIds = new Set(consumption.selections.find(selection =>
-    selection.mode === 'legacy' && selection.familyContractId === 'reading')?.groupIds)
-  const selected = new Set()
-  for (const block of consumption.visibleStructure ?? asset.content.blocks) {
-    if (block.type !== 'group' && block.kind !== 'group') continue
-    if (!groupIds.has(block.groupId)) continue
-    const group = asset.content.groups[block.groupId]
-    if (group?.groupType !== 'reading') continue
-    for (const paragraph of group.passage?.paragraphs ?? []) {
-      const match = resolveScreenFigureMarker(paragraph.text, figures, block.groupId)
-      if (match?.kind === 'figure') selected.add(figures.indexOf(match.figure))
-    }
-  }
-  return [...selected]
 }
 
 export function assertPaperMediaBudget(parts) {
@@ -116,15 +92,13 @@ function boundedFormData(response) {
 
 export async function decodePaperBrowseOpen(response, target, signal) {
   const type = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
-  const figuresByIndex = new Map()
   if (type === 'application/json') {
     const payload = await response.json()
     validatePayload(payload, target)
-    if (Object.hasOwn(payload, 'mediaAttachments') || Object.hasOwn(payload, 'mediaBinding')
-      || selectedScreenFigures(payload.asset, payload.consumption, payload.figures, payload.legacyAnalysis?.['reading-choice-analysis-v1.json']).length) {
+    if (Object.hasOwn(payload, 'mediaAttachments') || Object.hasOwn(payload, 'mediaBinding')) {
       throw paperMediaError('Missing paper media attachments')
     }
-    return { payload, figuresByIndex }
+    return { payload }
   }
   if (type !== 'multipart/form-data') throw paperMediaError('Unsupported paper media response')
   signal?.throwIfAborted()
@@ -158,22 +132,6 @@ export async function decodePaperBrowseOpen(response, target, signal) {
     if (!match || seen.has(slot) || !(part instanceof Blob) || part.size !== byteLength || part.type !== mimeType
       || !mediaMime.test(mimeType) || !digestFormat.test(digest)) throw paperMediaError('Invalid paper media attachment')
     seen.add(slot)
-    if (match[3] !== undefined) {
-      const index = Number(match[3])
-      const figure = payload.figures[index]
-      if (!figure || figure.figureId !== id || figure.file !== artifactId || tail !== undefined || !Array.isArray(aliases)
-        || aliases.length > payload.figures.length) {
-        throw paperMediaError('External figure attachment has a different slot identity')
-      }
-      if (sha256(new Uint8Array(await part.arrayBuffer())) !== digest) throw paperMediaError('Paper figure checksum differs')
-      for (const targetIndex of [index, ...aliases]) {
-        if (!Number.isSafeInteger(targetIndex) || payload.figures[targetIndex]?.file !== artifactId || figuresByIndex.has(targetIndex)) {
-          throw paperMediaError('External figure attachment alias has a different slot identity')
-        }
-        figuresByIndex.set(targetIndex, part)
-      }
-      continue
-    }
     const media = payload.consumption.mediaArtifacts?.[Number(match[1])]
     const image = match[2] === 'primary' ? media : media?.displayVariant
     if (!image || media.mediaId !== id || image.sourceArtifactRef?.artifactId !== artifactId
@@ -185,11 +143,7 @@ export async function decodePaperBrowseOpen(response, target, signal) {
     if (sha256(bytes) !== digest) throw paperMediaError('Canonical media attachment checksum differs')
     image.encodedBytes = restorePaperMediaTail(encodeBase64(bytes), tail)
   }
-  const selected = selectedScreenFigures(payload.asset, payload.consumption, payload.figures, payload.legacyAnalysis?.['reading-choice-analysis-v1.json'])
-  if (selected.length !== figuresByIndex.size || selected.some(index => !figuresByIndex.has(index))) {
-    throw paperMediaError('Paper figure attachments do not cover the Screen selection')
-  }
-  return { payload, figuresByIndex }
+  return { payload }
 }
 
 export { mediaMime as paperMediaMime }

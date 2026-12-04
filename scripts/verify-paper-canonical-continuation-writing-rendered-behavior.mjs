@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -3057,20 +3058,7 @@ async function assertBrowserArtifacts() {
           dailyLimit: { limit: 0, used: 0, exceeded: false },
         }),
       }))
-      await page.route(
-        '**/api/paper-canonical/consumption?*',
-        (route) => route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(mixedWritingConsumptions.screen),
-        }),
-      )
-      await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(asset),
-        }))
+      await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: mixedWritingConsumptions.screen }))
       await page.route('**/paper-assets/**/analyses/**', (route) =>
         route.fulfill({ status: 404, body: '' }))
       await page.route('**/paper-assets/**/figures/**', (route) =>
@@ -3337,20 +3325,7 @@ async function assertBrowserArtifacts() {
           dailyLimit: { limit: 0, used: 0, exceeded: false },
         }),
       }))
-      await page.route(
-        '**/api/paper-canonical/consumption?*',
-        (route) => route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(zhejiangWritingConsumptions.screen),
-        }),
-      )
-      await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(asset),
-        }))
+      await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: zhejiangWritingConsumptions.screen }))
       await page.route('**/paper-assets/**/analyses/**', (route) => {
         if (route.request().url().endsWith(
           '/analyses/writing-analysis-v1.json',
@@ -3890,20 +3865,7 @@ async function assertBrowserArtifacts() {
               dailyLimit: { limit: 0, used: 0, exceeded: false },
             }),
           }))
-        await page.route(
-          '**/api/paper-canonical/consumption?*',
-          (route) => route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(consumption),
-          }),
-        )
-        await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-          route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify(asset),
-          }))
+        await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: consumption }))
         await page.route('**/paper-assets/**/analyses/**', (route) => {
           if (route.request().url().endsWith(
             '/analyses/writing-analysis-v1.json',

@@ -15,7 +15,6 @@
 import type { CanonicalReadingSurfaceFigureBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
-import { resolveScreenFigureMarker } from '../../../../shared/paper-browse/mediaTransport.mjs'
 import type {
   PaperEvidence,
   PaperQuestion,
@@ -157,7 +156,6 @@ export type BuildPaperAssetSurfaceModelInput = {
    */
   canonicalFigures?: ReadonlyArray<CanonicalReadingSurfaceFigureBlock>
   figures?: ReadonlyArray<PaperFigureManifestEntry>
-  figureUrls?: ReadonlyMap<string, string>
   /**
    * figure-render cut: OPTIONAL — the resolved asset base
    * (`/paper-assets/<paperId>/latest`) used to build each figure's `<img>`
@@ -237,7 +235,7 @@ export function buildPaperAssetSurfaceModel(
   }
 
   const questions = buildQuestions(asset, analysis, group, paperSection)
-  const textMap = buildTextMap(asset, group, paperSection, figures, assetBase, input.figureUrls)
+  const textMap = buildTextMap(asset, group, paperSection, figures, assetBase)
   const evidence = buildEvidence(analysis, group, textMap)
   let teachingSource: ReturnType<typeof projectObjectiveTeachingSource> = { annotations: [], evidence: [], figureEvidence: [] }
   let teachingContent: ObjectiveTeachingView | null
@@ -293,12 +291,11 @@ function buildTextMap(
   paperSection: string,
   figures: ReadonlyArray<PaperFigureManifestEntry>,
   assetBase: string | undefined,
-  figureUrls?: ReadonlyMap<string, string>,
 ): PaperTextMap {
   return {
     paperId: asset.paper.paperId,
     paragraphs: (group.passage?.paragraphs ?? []).map((paragraph): PaperTextParagraph => {
-      const figure = resolveParagraphFigure(paragraph.text, figures, assetBase, group.groupId, figureUrls)
+      const figure = resolveParagraphFigure(paragraph.text, figures, assetBase)
       return {
         id: paragraph.paragraphId,
         section: paperSection,
@@ -323,19 +320,17 @@ function resolveParagraphFigure(
   text: string,
   figures: ReadonlyArray<PaperFigureManifestEntry>,
   assetBase: string | undefined,
-  groupId: string,
-  figureUrls?: ReadonlyMap<string, string>,
 ): PaperTextFigure | undefined {
   if (figures.length === 0) return undefined
-  const resolved = figureUrls ? resolveScreenFigureMarker(text, figures, groupId) : resolveFigureMarker(text, figures)
+  const resolved = resolveFigureMarker(text, figures)
   if (!resolved) return undefined
   if (resolved.kind === 'placeholder') return { kind: 'placeholder' }
   // resolved.kind === 'figure' — a manifest match with no assetBase to
   // resolve a real `src` degrades to the placeholder card rather than
   // emitting a broken/empty image src (plan.md rule 3: never silently
   // broken).
-  const src = figureUrls ? figureUrls.get(resolved.figure.file) : assetBase && `${assetBase}/figures/${resolved.figure.file}`
-  return src ? { kind: 'figure', src, alt: resolved.figure.figureId } : { kind: 'placeholder' }
+  if (!assetBase) return { kind: 'placeholder' }
+  return { kind: 'figure', src: `${assetBase}/figures/${resolved.figure.file}`, alt: resolved.figure.figureId }
 }
 
 function segmentSentencesForParagraph(

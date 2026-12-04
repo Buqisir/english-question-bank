@@ -360,7 +360,7 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
   }
 
   return { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
-    sevenChoicesAnalysis, figuresByIndex: null, readyUrl: figuresUrl }
+    sevenChoicesAnalysis, readyUrl: figuresUrl }
 }
 
 function paperBrowseFontRuns(
@@ -1351,11 +1351,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   useEffect(() => {
     let cancelled = false
     const controller = new AbortController()
-    const objectUrls = new Map<string, string>()
-    function releaseFigures() {
-      for (const url of objectUrls.values()) URL.revokeObjectURL(url)
-      objectUrls.clear()
-    }
     focusAppliedRef.current = false
     setRailClickedAnchor(null)
     deepLinkQuestionAppliedRef.current = false
@@ -1390,7 +1385,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         const url = paperBrowseOpenUrl(target)
         if (user?.accountKind !== 'import_agent') tracePaperOpen('request', { url, after: ['/api/auth/me'] })
         const { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
-          sevenChoicesAnalysis, figuresByIndex, readyUrl } = user?.accountKind === 'import_agent'
+          sevenChoicesAnalysis, readyUrl } = user?.accountKind === 'import_agent'
           ? await loadAgentPaperBrowseScreen(paperId, reviewRevision, controller.signal)
           : await loadPaperBrowseOpen(target, controller.signal, url)
         if (cancelled) return
@@ -1399,12 +1394,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
         )
         const renderedGroupIds = groupBlocks.map((block) => block.groupId)
-        for (const [index, blob] of figuresByIndex ?? []) {
-          const file = loadedFigures[index].file
-          if (!objectUrls.has(file)) objectUrls.set(file, URL.createObjectURL(blob))
-        }
-        const figureUrls = figuresByIndex ? objectUrls : undefined
-
         // Resolve each Consumer Contract-selected family mode before publishing
         // any group model. Canonical mode consumes only its projection; explicit
         // whole-family legacy mode may use the retained legacy renderer.
@@ -1507,7 +1496,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                     analysis: readingAnalysis,
                     groupId: block.groupId,
                     figures: loadedFigures,
-                    figureUrls,
                     canonicalFigures: canonicalReading.richBlocks.filter(block => block.kind === 'figure'),
                     assetBase: resolvedBase,
                   })
@@ -1542,7 +1530,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                     analysis: readingAnalysis,
                     groupId: block.groupId,
                     figures: loadedFigures,
-                    figureUrls,
                     assetBase: resolvedBase,
                   }),
                   canonicalReadingBlocks: [],
@@ -1691,7 +1678,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         setGroupModels(models)
         setLoading(false)
       } catch (e) {
-        releaseFigures()
         if (cancelled) return
         // 出错行不登代码异常（UI 体检 2026-11-16 第 2 条）：有意拒绝的中文原因（卷面和消费计划对不上等）照登，
         // 接口报错（卷不在了、暂时没连上）由 errorCopy 换成中文；代码自己摔的（TypeError 之类）不给老师看，原文留在控制台。
@@ -1711,7 +1697,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       cancelled = true
       controller.abort()
-      releaseFigures()
     }
   }, [paperId, reviewRevision, user?.id, user?.role, user?.accountKind])
 

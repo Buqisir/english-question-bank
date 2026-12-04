@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, get } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -12,6 +12,7 @@ import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
 import { projectCanonicalConsumerGroup } from '../shared/paper-canonical/consumerProjection.mjs'
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
+import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 
 const directory = mkdtempSync(path.join(tmpdir(), 'eqb-media-transport-'))
@@ -37,11 +38,35 @@ const draftPaperStore = { readCurrentDraftPaperRefs: () => ({ itemRefs: [] }), p
   summary: null, draftContext: { currentDraftPaperId: null, groupIds: new Set() },
 }) }
 
+function seedCheckedDocxArchive(paperAssetsDir, bankDbPath) {
+  const latest = path.resolve('app/public/paper-assets/paper-mock-gd-2026-m1/latest')
+  const ref = JSON.parse(readFileSync(path.join(latest, 'canonical-paper-publication-ref-v1.json')))
+  const versionDir = path.join(paperAssetsDir, ref.paperId, 'versions', ref.versionName)
+  cpSync(latest, versionDir, { recursive: true })
+  const capture = JSON.parse(readFileSync(path.join(latest, 'canonical/source-capture-v1.json')))
+  mkdirSync(path.join(versionDir, 'source-evidence'), { recursive: true })
+  for (const { immutableArtifactRef: committed, encodedBytes } of capture.documents) {
+    if (!committed || !encodedBytes) continue
+    const bytes = Buffer.from(encodedBytes, 'base64')
+    assert.equal(bytes.length, committed.byteLength)
+    assert.equal(sha256(bytes), committed.sha256)
+    writeFileSync(path.join(versionDir, committed.relativePath), bytes)
+  }
+  const db = new DatabaseSync(bankDbPath)
+  try {
+    db.prepare(`INSERT INTO canonical_paper_publications(paper_id, version_name, source_asset_version, publication_digest, is_current, created_at)
+      VALUES(?, ?, ?, ?, 1, '2026-01-01T00:00:00Z')`).run(ref.paperId, ref.versionName, ref.sourceAssetVersion, ref.publicationDigest)
+    assert.equal(rebuildGroupOwnershipFixture(db, paperAssetsDir).ready, true)
+  } finally { db.close() }
+  return { ...ref, versionDir }
+}
+
 async function verifyPublished() {
   const bankDbPath = path.join(directory, 'bank.sqlite')
   const paperAssetsDir = path.join(directory, 'assets')
   const paperId = 'paper-2026-i'
   seedConfirmedCanonicalDraftFixture({ repositoryRoot: path.resolve(import.meta.dirname, '..'), bankDbPath, paperAssetsDir })
+  const docx = seedCheckedDocxArchive(paperAssetsDir, bankDbPath)
   process.env.QUESTION_BANK_DB = bankDbPath
   process.env.QUESTION_BANK_PAPER_ASSET_ROOT = paperAssetsDir
   const { withReadablePaperGroupWorkset, projectPaperBrowseGroupCards } = await import('../server/api.mjs')
@@ -63,14 +88,13 @@ async function verifyPublished() {
         assert.equal(response.status, 200, response.ok ? '' : await response.clone().text())
         assert.equal(response.headers.get('vary'), 'Accept-Encoding')
         assert.equal(response.headers.get('content-encoding'), version === 'v4' ? 'gzip' : null)
-        const { payload, figuresByIndex } = await decodePaperBrowseOpen(response, target)
+        const { payload } = await decodePaperBrowseOpen(response, target)
         const expected = runtime.load({ ...target, consumerId: 'screen' })
         assert.deepEqual(payload.consumption, JSON.parse(JSON.stringify(expected)))
         assert.equal(payload.publicationDigest, expected.publicationDigest)
         assert.equal(payload.assetBase, `/paper-assets/${paperId}/versions/${version}`)
         const figure = payload.consumption.mediaArtifacts.find(item => item.mediaId === 'fig-paper-2026-i-reading-a-table-1')
         assert(figure)
-        assert.equal(figuresByIndex.size, 0)
         const reading = projectCanonicalConsumerGroup({ consumption: payload.consumption,
           groupId: 'group-2026-i-reading-a', familyContractId: 'reading' })
         assert.ok(JSON.stringify(reading).includes(figure.mediaId))
@@ -78,6 +102,44 @@ async function verifyPublished() {
         console.log('PASS real publication /open', version, payload.publicationDigest, figure.sha256)
       }
       assert.notEqual(wireVersions.get('v1'), wireVersions.get('v4'))
+
+      const target = { paperId, version: 'v4' }
+      const v4Url = `${origin}/api/paper-browse/open?${new URLSearchParams(target)}`
+      const manifest = path.join(paperAssetsDir, paperId, 'versions/v4/figures/manifest.json')
+      mkdirSync(path.dirname(manifest), { recursive: true })
+      const figures = [{ figureId: 'fixture-figure', file: 'fixture.png', placeholderMarker: '[图: fixture]' }]
+      for (const [source, expected] of [[JSON.stringify({ figures }), figures], ['{}', []], ['{', []]]) {
+        writeFileSync(manifest, source)
+        const response = await fetch(v4Url)
+        assert.equal(response.status, 200, response.ok ? '' : await response.clone().text())
+        const { payload } = await decodePaperBrowseOpen(response, target)
+        assert.deepEqual(payload.figures, expected)
+        assert.equal(payload.assetBase, `/paper-assets/${paperId}/versions/v4`)
+      }
+      console.log('PASS valid exact-archive figure metadata, optional invalid manifest, no external attachment')
+
+      const docxTarget = { paperId: docx.paperId, version: docx.versionName }
+      const docxUrl = `${origin}/api/paper-browse/open?${new URLSearchParams(docxTarget)}`
+      const original = await fetch(docxUrl)
+      assert.equal(original.status, 200, original.ok ? '' : await original.clone().text())
+      assert.equal((await decodePaperBrowseOpen(original, docxTarget)).payload.sourceAssetVersion, docx.sourceAssetVersion)
+      const file = path.join(docx.versionDir, 'paper-asset.json')
+      const originalBytes = readFileSync(file)
+      const oldAsset = JSON.parse(originalBytes)
+      oldAsset.paper.assetVersion -= 1
+      const bytes = Buffer.from(JSON.stringify(oldAsset))
+      const relativePath = 'source-evidence/scratch-old-compatibility.bin'
+      const digest = sha256(bytes)
+      writeFileSync(path.join(docx.versionDir, relativePath), bytes)
+      writeFileSync(file, JSON.stringify({ schemaVersion: 'source-capture-v1', documents: [{
+        roles: ['asset-projection'], sha256: digest, immutableArtifactRef: { relativePath, sha256: digest, byteLength: bytes.length },
+      }] }))
+      try {
+        const rejected = await fetch(docxUrl)
+        assert.equal(rejected.status, 409, rejected.ok ? 'wrong DOCX compatibility head was accepted' : await rejected.clone().text())
+        assert.equal((await rejected.json()).code, 'PAPER_BROWSE_ASSET_INVALID')
+      } finally { writeFileSync(file, originalBytes) }
+      console.log('PASS committed DOCX exact version; same-paper old capture wrapper cannot replace its compatibility identity')
     })
   } finally { db.close() }
 }
@@ -140,88 +202,6 @@ async function verifyWire() {
   console.log('PASS native multipart and JSON, primary/variant, metadata-only, pad bits, encoding and eight rejection cases')
 }
 
-async function verifyExternalFigures() {
-  const root = path.join(directory, 'legacy')
-  const versionDir = path.join(root, 'versions/v2')
-  mkdirSync(path.join(versionDir, 'figures'), { recursive: true })
-  const payload = paperPayload()
-  payload.legacyAnalysis['reading-choice-analysis-v1.json'] = {}
-  payload.consumption.selections.push({ mode: 'legacy', familyContractId: 'reading', groupIds: ['r'] })
-  payload.asset.content.blocks.push({ type: 'group', groupId: 'r' })
-  payload.asset.content.groups.r = { groupType: 'reading', passage: { paragraphs: [
-    { text: '[图:one]' }, { text: '[图:one]' }, { text: '[图:two]' }, { text: 'unchanged [图:unused]' }, { text: '[图:missing]' },
-  ] } }
-  payload.figures.push({ figureId: 'a', file: 'a.png', placeholderMarker: '[图:one]' },
-    { figureId: 'alias', file: 'a.png', placeholderMarker: '[图:two]' },
-    { figureId: 'unused', file: 'absent.png', placeholderMarker: '[图:unused]' })
-  const file = path.join(versionDir, 'figures/a.png')
-  writeFileSync(file, Uint8Array.of(1, 2, 3))
-  await serve((request, response) => sendPaperBrowseOpen({ request, response, context: { sendJson } }, payload,
-    { root, directory: 'versions/v2' }), async origin => {
-    const response = await fetch(origin, { headers: { 'accept-encoding': 'identity' } })
-    const form = await response.formData()
-    assert.deepEqual([...form.keys()].sort(), ['figure:0', 'meta'])
-    const decoded = await decodePaperBrowseOpen(new Response(form), payload)
-    assert.deepEqual([...decoded.figuresByIndex.keys()], [0, 1])
-    assert.equal(decoded.figuresByIndex.get(0), decoded.figuresByIndex.get(1))
-    rmSync(file)
-    symlinkSync(path.join(versionDir, 'figures/target.png'), file)
-    writeFileSync(path.join(versionDir, 'figures/target.png'), Uint8Array.of(1, 2, 3))
-    assert.equal((await fetch(origin)).status, 409)
-  })
-  console.log('PASS external Screen marker selection, alias deduplication, omitted/unmatched markers and symlink rejection')
-}
-
-async function verifyReviewFigures() {
-  const revisionId = 'rev-11111111-1111-1111-1111-111111111111'
-  const otherId = 'rev-22222222-2222-2222-2222-222222222222'
-  const revisionDirectory = id => path.join(directory, id)
-  const { paperId, asset, consumption } = paperPayload()
-  asset.content.blocks.push({ type: 'group', groupId: 'r' })
-  asset.content.groups.r = { groupType: 'reading', passage: { paragraphs: [{ text: '[图:one]' }] } }
-  consumption.selections.push({ mode: 'legacy', familyContractId: 'reading', groupIds: ['r'] })
-  const file = 'figures/a.png'
-  const manifestPath = 'figures/manifest.json'
-  const manifest = JSON.stringify({ figures: [{ figureId: 'one', file: 'a.png', placeholderMarker: '[图:one]' }] })
-  const primaryBytes = Uint8Array.of(4, 5, 6)
-  const otherBytes = Uint8Array.of(7, 8, 9)
-  const commitment = (path, bytes, mediaType) => ({ path, sha256: sha256(bytes), byteLength: Buffer.byteLength(bytes), mediaType })
-  const commits = [commitment(manifestPath, manifest, 'application/json'), commitment(file, primaryBytes, 'image/png')]
-  for (const [id, bytes] of [[revisionId, primaryBytes], [otherId, otherBytes]]) {
-    const dir = revisionDirectory(id)
-    mkdirSync(path.join(dir, 'figures'), { recursive: true })
-    writeFileSync(path.join(dir, manifestPath), manifest)
-    writeFileSync(path.join(dir, file), bytes)
-  }
-  const [route] = createPaperBrowseOpenRoutes({ getReviewStore: () => ({
-    revisionDirectory,
-    productReviewSummary: () => null,
-    productPreviewForRevision: id => ({
-      revision: { id, paperId, manifest: { files: commits } }, compatibility: { result: 'compatible' },
-      preview: { paperAsset: asset, consumption, analysisSidecars: { 'reading-choice-analysis-v1.json': {} } },
-    }),
-  }) })
-  await serve((request, response) => route.handle({ request, response, url: new URL(request.url, 'http://fixture'),
-    context: { ...member, session: { ...member.session, role: request.headers['x-role'] ?? 'owner' },
-      draftPaperStore, sendJson, resolveDataUserId: () => 'fixture' },
-  }), async origin => {
-    const target = { paperId, reviewRevision: revisionId }
-    const url = `${origin}/api/paper-browse/open?${new URLSearchParams(target)}`
-    const response = await fetch(url)
-    assert.equal(response.status, 200, response.ok ? '' : await response.clone().text())
-    const { payload, figuresByIndex } = await decodePaperBrowseOpen(response, target)
-    assert.equal(payload.publicationDigest, null)
-    assert.equal(payload.compatibility.result, 'compatible')
-    assert.deepEqual(new Uint8Array(await figuresByIndex.get(0).arrayBuffer()), primaryBytes)
-    assert.equal((await fetch(url, { headers: { 'x-role': 'member' } })).status, 403)
-    assert.equal((await fetch(url.replace(paperId, 'paper-other'))).status, 404)
-    assert.equal((await fetch(url.replace(revisionId, otherId))).status, 409)
-    commits.pop()
-    assert.equal((await fetch(url)).status, 409)
-  })
-  console.log('PASS review external media binds revision declaration, rejects sibling bytes and respects ACL')
-}
-
 async function verifyDisconnect() {
   const payload = paperPayload()
   const bytes = Buffer.alloc(8 * 1024 * 1024)
@@ -251,8 +231,6 @@ async function verifyDisconnect() {
 
 try {
   await verifyWire()
-  await verifyExternalFigures()
-  await verifyReviewFigures()
   await verifyDisconnect()
   if (!process.argv.includes('--transport-only')) await verifyPublished()
 } finally { rmSync(directory, { recursive: true, force: true }) }

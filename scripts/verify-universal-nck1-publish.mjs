@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import { createHash } from 'node:crypto'
 import './lib/reviewTestLockRoot.mjs'
 
@@ -1658,18 +1659,11 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     const screenErrors = []
     screenPage.on('pageerror', (error) => screenErrors.push(error.stack || error.message))
     let screenProjection = projection
-    await screenPage.route('**/api/paper-canonical/consumption?*', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(screenProjection.consumption),
-      }))
-    await screenPage.route('**/paper-assets/**/paper-asset.json', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(screenProjection.paperAsset),
-      }))
+    await routePaperBrowseOpenScreen(screenPage, () => ({
+      consumption: screenProjection.consumption,
+      asset: screenProjection.paperAsset,
+      legacyAnalysis: screenProjection.analysisSidecars,
+    }))
     await screenPage.route('**/paper-assets/**/analyses/**', (route) => {
       const fileName = new URL(route.request().url()).pathname.split('/').at(-1)
       const sidecar = screenProjection.analysisSidecars?.[fileName]
@@ -1860,7 +1854,7 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     let mappedPublication = { revisionId: 'rev-published-v7', sourceAssetVersion: 7, publicationDigest }
     screenProjection = { ...projection, consumption: {
       ...projection.consumption, sourceAssetVersion: 7, publicationDigest,
-    } }
+    }, paperAsset: { ...projection.paperAsset, paper: { ...projection.paperAsset.paper, assetVersion: 7 } } }
     await screenPage.route('**/api/import-reviews/papers/*/product-review?*', route => route.fulfill({
       status: 200, contentType: 'application/json', body: JSON.stringify({
         paperId: projection.paperId, latest: { id: 'rev-newer-private' },

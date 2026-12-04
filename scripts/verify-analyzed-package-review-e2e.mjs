@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createPaperBrowseOpenRoutes } from '../server/paper-browse/paperBrowseOpen.mjs'
 import './lib/reviewTestLockRoot.mjs'
 
 // Isolated synthetic package; never connects to a production database or approves audio.
@@ -115,7 +116,10 @@ try {
   const { createServer: createViteServer } = await import('../app/node_modules/vite/dist/node/index.js')
   vite = await createViteServer({ root: path.join(root, 'app'), appType: 'custom',
     server: { middlewareMode: true }, logLevel: 'error' })
-  const routes = createImportReviewRoutes({ getStore: () => store, buildPrintHtml })
+  const routes = [
+    ...createImportReviewRoutes({ getStore: () => store, buildPrintHtml }),
+    ...createPaperBrowseOpenRoutes({ getReviewStore: () => store }),
+  ]
   server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://fixture')
@@ -140,7 +144,10 @@ try {
         }
       }
       if (await runRoutes(routes, { request, response, url,
-        context: { session, sendJson, readJsonBody: readJsonRouteBody } })) return
+        context: { session, sendJson, readJsonBody: readJsonRouteBody, authMode: 'enforced',
+          resolveDataUserId: () => 'synthetic-owner',
+          draftPaperStore: { readCurrentDraftPaperRefs: () => ({ itemRefs: [] }), projectCurrentDraftPaper: () => ({ summary: null }) },
+        } })) return
       if (url.pathname === '/') {
         const html = await vite.transformIndexHtml(request.url,
           fs.readFileSync(path.join(root, 'app/canonical-consumption-qa.html'), 'utf8'))

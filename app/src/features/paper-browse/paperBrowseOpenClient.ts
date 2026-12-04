@@ -38,7 +38,6 @@ export async function loadPaperBrowseOpen(
     loadedFigures: payload.figures,
     readingAnalysis: payload.legacyAnalysis['reading-choice-analysis-v1.json'] ?? null,
     sevenChoicesAnalysis: payload.legacyAnalysis['seven-choices-analysis-v1.json'] ?? null,
-    figuresByIndex: decoded.figuresByIndex,
     readyUrl: url,
   }
 }

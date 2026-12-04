@@ -48,6 +48,8 @@
 
 - 新增只读 `GET /api/paper-browse/open`（paperId及既有历史/review参数），统一经过现有auth gate、import_agent限制、publication reader与可见性判断，使用同一份绑定后的publication/consumption确定sourceAssetVersion、reviewRevision及所有派生数据。
 - 一个响应返回首屏所需consumption、经现有验证/解包的paper asset（含legacy source-capture必要表示）、figures清单、assetBase、版本/权限标记、本卷轻量题组卡片和当前用户草稿摘要。仅用于参考范文的source-references-v1.json随讲评按需读取，不进非讲评首屏。不得拼接latest asset与历史consumption；图片/音频二进制不嵌入JSON。
+- Phase 2 限定范围经 Owner 确认。`/open` 仅以标准 multipart 固定槽位运输 Canonical 原图和 displayVariant，无附件用 JSON。正式 `figures` 返回已绑定归档的有效清单，缺失或旧不成形清单使用 `[]`，审阅沿用 `[]`。原外置静态、详情、Print/PDF 及 import-agent 路径继续沿用。只允许已验封存媒体类型为 `TICKET_26_LEGACY_CAPTURE_MEDIA_TYPE` 的同卷旧头按本次发布身份改写，DOCX 派生兼容件仍须通过其精确版本核验。
+- 直接 Screen/Review QA 夹具使用同卷 `/open` 编码，并保留原错误输入和独立旧入口、Print/PDF 断言。取消保留两项原观测：直连 TCP 断开确证服务端流取消，受控 H2 暂停代理下的浏览器中止尚无配对的服务端结算证据。
 - `paper-browse`首屏不发全量 `/api/question-groups`。保留本卷加入/已加入状态、草稿计数/入口、标题覆盖；跨卷相似题组通过已有按需读取或对应轻量查询获得，不能在该页后台偷偷补全量请求。回首页时仍可走原全量路径。
 - 公共bootstrap在识别合法paper-browse URL后，聚合请求与auth/me并行，携同源会话凭据；服务端每次自己鉴权。AuthGate仍决定是否挂载页面，认证失败丢弃响应。启动请求需绑定会话代际及服务端识别出的用户/角色/账号种类，和auth/me结果一致才消费；不得把未确认响应挂到后来的账号下。
 - 明确选择：试卷数据只用有界、按会话隔离的内存缓存，不新建持久化试卷数据缓存。缓存键覆盖session generation/user/role/accountKind、paperId、reviewRevision、publication/version及consumerRef；open auth模式另设scope。

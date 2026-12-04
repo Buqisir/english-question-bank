@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { invalidateGroupOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 
@@ -638,18 +639,10 @@ async function assertActualPaperBrowseBoundary({
       successfulAnalysisResponses += 1
       if (successfulAnalysisResponses === 2) resolveSuccessfulAnalyses()
     }
-    await page.route('**/api/paper-canonical/consumption?*', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(consumptionForBrowserAsset(consumption)),
-      }))
-    await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(browserAsset),
-      }))
+    await routePaperBrowseOpenScreen(page, () => ({
+      consumption: consumptionForBrowserAsset(consumption),
+      asset: browserAsset,
+    }))
     await page.route('**/paper-assets/**/analyses/**', (route) =>
       route.fulfill({ status: 404, body: '' }))
     await page.route('**/paper-assets/**/analyses/cloze-analysis-v1.json', (route) => {

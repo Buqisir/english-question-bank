@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -443,22 +444,11 @@ async function assertActualPaperSurface() {
       // This loop exercises direct paper clicks beside docked lecture notes.
       // At 1280px the notes intentionally use a drawer over the paper.
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-      await page.route('**/api/paper-canonical/consumption?*', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(compatibleBrowserConsumption),
-        }))
-      await page.route('**/paper-assets/**/paper-asset.json', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(browserAsset),
-        }))
       await page.route('**/paper-assets/**/analyses/**', (route) =>
         route.fulfill({ status: 404, body: '' }))
+      let responseAnalysis = null
       if (analysisCase !== 'missing') {
-        const responseAnalysis = structuredClone(analysis)
+        responseAnalysis = structuredClone(analysis)
         if (analysisCase === 'wrong-schema') {
           responseAnalysis.schemaVersion = 'seven-choices-analysis-v0'
         } else if (analysisCase === 'stale-paper') {
@@ -471,6 +461,10 @@ async function assertActualPaperSurface() {
             body: JSON.stringify(responseAnalysis),
           }))
       }
+      await routePaperBrowseOpenScreen(page, () => ({
+        consumption: compatibleBrowserConsumption, asset: browserAsset,
+        legacyAnalysis: { 'seven-choices-analysis-v1.json': responseAnalysis },
+      }))
       await page.route('**/paper-assets/**/figures/**', (route) =>
         route.fulfill({ status: 404, body: '' }))
       const url = new URL('canonical-consumption-qa.html', appUrl)
