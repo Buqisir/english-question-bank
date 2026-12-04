@@ -7,7 +7,8 @@ import {
 const graphemes = new Intl.Segmenter('und', { granularity: 'grapheme' })
 const latinBoundary = /[a-z0-9_]/
 const difficultyWords = ['高难度', '高难', '简单', '困难', '难题', '容易', '基础题']
-const filler = /^(?:帮我找(?:一道|一篇)?|找(?:一道|一篇|一些)?|主题的|围绕|关于|讲|的)/u
+const opening = /^(?:帮我找(?:一道|一篇)?|找(?:一道|一篇|一些)?|围绕|关于|讲(?=\s|[a-z]))/u
+const connector = /^(?:主题的|相关的|话题的|类的|话题(?=\s|$)|高考(?=\s|$))/u
 
 export function normalizeQuery(raw) {
   let text = ''
@@ -29,25 +30,26 @@ export function normalizeQuery(raw) {
 }
 
 const paperFamilies = {
-  'national-i': ['全国新课标i', '全国新高考i', '新课标i', '新课标 i', '新高考i', '新高考 i', '全国i卷', '全国一卷', '全国1卷', 'i卷', 'i 卷', '1卷', '一卷'],
-  'national-ii': ['全国新课标ii', '全国新高考ii', '新课标ii', '新课标 ii', '新高考ii', '新高考 ii', '全国ii卷', '全国二卷', '全国2卷', 'ii卷', 'ii 卷', '2卷', '二卷'],
+  'national-i': ['全国新课标i', '全国新高考i', '新课标i', '新课标 i', '新高考i', '新高考 i', '全国i卷', '全国一卷', '全国1卷', 'i卷', 'i 卷', '1卷', '一卷', '卷一', '新课标i卷', '新课标一卷', '新课标1', '新高考i卷', '新高考一卷', '全国新课标i卷', '新一卷'],
+  'national-ii': ['全国新课标ii', '全国新高考ii', '新课标ii', '新课标 ii', '新高考ii', '新高考 ii', '全国ii卷', '全国二卷', '全国2卷', 'ii卷', 'ii 卷', '2卷', '二卷', '新课标ii卷', '新课标二卷', '新二卷', '新课标2', '新高考ii卷', '全国新课标ii卷'],
   'national-a': ['全国甲卷', '甲卷'],
   'national-b': ['全国乙卷', '乙卷'],
   'national-c': ['全国丙卷', '丙卷'],
   zhejiang: ['浙江卷', '浙江'],
   'eight-provinces': ['八省联考', '八省'],
   'nine-provinces': ['九省联考', '九省'],
-  beijing: ['北京卷', '北京'],
-  shanghai: ['上海卷', '上海'],
-  tianjin: ['天津卷', '天津'],
+  beijing: ['北京卷'],
+  shanghai: ['上海卷'],
+  tianjin: ['天津卷'],
 }
 
 const groupTypes = {
-  reading: ['阅读理解', '阅读', 'reading'],
-  'seven-choices': ['七选五', '7选5', '七选5'],
-  cloze: ['完形填空', '完形', 'cloze'],
+  reading: ['阅读理解', '长阅读', '阅读', 'reading'],
+  'seven-choices': ['阅读七选五', '阅读还原', '七选五', '7选5', '七选5'],
+  cloze: ['完形填空', '完型填空', '完形', '完型', 'cloze'],
   'grammar-fill': ['语法填空', '语填', '语法填空题'],
-  listening: ['听力'],
+  listening: ['听力理解', '听力材料', '听力'],
+  'short-error-correction': ['短文改错', '改错'],
   writing: ['写作', '作文'],
 }
 
@@ -56,14 +58,18 @@ const genres = {
   narrative: ['记叙文', '记叙'],
   argumentative: ['议论文', '议论'],
   practical: ['应用文阅读', '实用文'],
-  news: ['新闻报道', '新闻'],
+  news: ['新闻报道', '新闻类', '新闻'],
 }
 
 const facetAliases = {
   'grammar-fill.given.verb.non-finite': ['非谓语'],
-  'grammar-fill.no-hint.conjunction.relative-clause': ['关系从句'],
+  'grammar-fill.no-hint.conjunction.relative-clause': ['关系从句', '定从'],
+  detail: ['细节题'],
+  inference: ['推理题'],
   mainIdea: ['主旨题'],
   wordMeaning: ['猜词题', '猜词'],
+  title: ['标题题', '最佳标题'],
+  authorPurpose: ['作者意图'],
 }
 
 const entries = []
@@ -76,11 +82,14 @@ for (const [kind, values] of [['paperFamily', paperFamilies], ['type', groupType
 for (const letter of ['a', 'b', 'c', 'd']) {
   aliases('slot', `reading.${letter}`, [`阅读 ${letter}`, `阅读${letter}`, `阅读理解 ${letter}`, `阅读理解${letter}`, `reading ${letter}`, `passage ${letter}`, `${letter}篇`, `${letter} 篇`])
 }
-aliases('slot', 'writing.practical', ['应用文', '应用文写作'])
-aliases('slot', 'writing.continuation', ['读后续写', '续写'])
-aliases('slot', 'listening.short', ['短对话'])
-aliases('slot', 'listening.long', ['长对话'])
-aliases('facet', 'writing.invitation', ['邀请信', '邀请函'])
+aliases('slot', 'writing.practical', ['应用文', '应用文写作', '小作文', '书面表达', '演讲稿写作', '邮件写作', '书信写作', '投稿写作'])
+aliases('slot', 'writing.continuation', ['读后续写', '续写', '大作文'])
+aliases('slot', 'listening.short', ['听力短对话', '听力第一节', '短对话'])
+aliases('slot', 'listening.long', ['听力长对话', '听力第二节', '长对话', '听力独白', '独白'])
+aliases('slot', 'writing.practical', ['邀请信', '邀请函'])
+aliases('sourceType', 'mock_exam', ['模拟题', '模拟卷'])
+aliases('sort', 'wordCount', ['词数最多', '长一点'])
+aliases('paperFamily', 'national-i', ['山东卷'])
 const groups = new Set()
 for (const { label, subtopic, themeGroup } of TOPIC_LABEL_TAXONOMY) {
   aliases('topic', label, [label, subtopic])
@@ -88,6 +97,9 @@ for (const { label, subtopic, themeGroup } of TOPIC_LABEL_TAXONOMY) {
 }
 for (const group of groups) aliases('topic', group, [group])
 aliases('topic', '环境保护', ['环保'])
+aliases('topic', '科学与技术', ['科技类', '科技'])
+aliases('topic', '宇宙探索', ['太空探索', '太空', '宇宙'])
+aliases('topic', '人与自我-做人与做事-个人职业倾向', ['职业规划'])
 for (const [key, { labelZh }] of Object.entries(FACET_FRAMEWORKS)) aliases('facet', key, [labelZh, ...(facetAliases[key] ?? [])])
 for (const map of [POSITION_LABELS, ROLE_LABELS, MECHANISM_LABELS, SIGNATURE_LABELS, CLOZE_EVIDENCE_TYPE_LABELS, READING_SKILL_LABELS, READING_TRAP_LABELS]) {
   for (const [key, label] of Object.entries(map)) aliases('facet', key, [label, ...(facetAliases[key] ?? [])])
@@ -116,13 +128,19 @@ function dictionaryMatch(text, start) {
 }
 
 const explicitLegacyNationalOne = /^全国\s*(?:i|1|一)\s*卷$/u
+const confirmedFamilies = new Map([
+  ['paper-gaokao-2025-zhejiang-jan', 'zhejiang'],
+  ['paper-gaokao-2026-zhejiang-jan', 'zhejiang'],
+])
 
-export function inferPaperFamily(paperName, year) {
+export function inferPaperFamily(paperName, year, paperId) {
+  if (confirmedFamilies.has(paperId)) return confirmedFamilies.get(paperId)
   const { text } = normalizeQuery(paperName ?? '')
   for (let start = 0; start < text.length; start++) {
     const hit = dictionaryMatch(text, start)
     if (hit?.kind === 'paperFamily') {
       if (year === 2020 && explicitLegacyNationalOne.test(text.slice(start, hit.end))) return 'legacy-national-i'
+      if (text.slice(start, hit.end) === '山东卷' && year !== 2020) continue
       return hit.value
     }
   }
@@ -131,6 +149,17 @@ export function inferPaperFamily(paperName, year) {
 
 const chineseNumbers = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 }
 function numericCondition(rest, latestYear) {
+  const yearSpan = rest.match(/^((?:19|20)\d{2})\s*(?:年)?\s*(?:到|至|[-–])\s*((?:19|20)\d{2})\s*年/u)
+  if (yearSpan) return { length: yearSpan[0].length, kind: 'yearRange', value: [Number(yearSpan[1]), Number(yearSpan[2])] }
+  const yearLimit = rest.match(/^((?:19|20)\d{2})\s*年\s*(以后|以前)/u)
+  if (yearLimit) return { length: yearLimit[0].length, kind: 'yearRange', value: yearLimit[2] === '以后' ? [Number(yearLimit[1]), null] : [null, Number(yearLimit[1])] }
+  const relative = rest.match(/^(去年|今年)/u)
+  if (relative) return { length: relative[0].length, kind: 'year', value: latestYear ? latestYear - (relative[1] === '去年' ? 1 : 0) : null }
+  const threshold = rest.match(/^(?:超过\s*(\d{1,5})\s*(?:词|words?\b)|(\d{1,5})\s*(?:词|words?\b)\s*以内)/u)
+  if (threshold) return { length: threshold[0].length, kind: 'wordCountRange', value: threshold[1] ? [Number(threshold[1]) + 1, null] : [null, Number(threshold[2])] }
+  const questions = rest.match(/^(?:只有)?\s*(\d{1,3})\s*(?:个空|道(?:小题|题)?)/u)
+  if (questions) return { length: questions[0].length, kind: 'questionCount', value: Number(questions[1]) }
+
   const recent = rest.match(/^近\s*([一二两三四五六七八九十]|\d{1,2})\s*年/u)
   if (recent) {
     const count = chineseNumbers[recent[1]] ?? Number(recent[1])
@@ -138,7 +167,7 @@ function numericCondition(rest, latestYear) {
   }
   const words = rest.match(/^(\d{1,5})\s*(?:词(?:左右)?|words?\b)/u)
   if (words) return { length: words[0].length, kind: 'wordCount', value: Number(words[1]) }
-  const year = rest.match(/^((?:19|20)\d{2})(?![a-z0-9])(?:\s*年)?|^(\d\d)\s*年/u)
+  const year = rest.match(/^((?:19|20)\d{2})(?![a-z0-9])(?:\s*年)?|^(\d\d)(?:\s*年|(?=\s*(?:浙江|新课标)))/u)
   if (year) return { length: year[0].length, kind: 'year', value: year[1] ? Number(year[1]) : 2000 + Number(year[2]) }
   const month = rest.match(/^(1[0-2]|[1-9])\s*月/u)
   if (month) return { length: month[0].length, kind: 'month', value: Number(month[1]) }
@@ -151,13 +180,28 @@ function stem(word) {
   return word
 }
 
-export function tokenizeNormalized(text) {
+const textEquivalents = new Map([
+  ['气候变化', ['climate', 'change']],
+  ['人工智能', ['ai']],
+  ['图书馆', ['library']],
+  ['微塑料', ['microplastic']],
+  ['胡同', ['hutong']],
+  ['邀请', ['invitation']],
+  ['报道', ['report']],
+])
+
+export function tokenizeNormalized(text, { query = false } = {}) {
   const tokens = []
   for (const { 0: word } of text.matchAll(/\p{Script=Han}+|[\p{Script=Latin}\d]+(?:'[\p{Script=Latin}]+)?/gu)) {
     if (/^\p{Script=Han}/u.test(word)) {
+      if (query && textEquivalents.has(word)) {
+        tokens.push(...textEquivalents.get(word))
+        continue
+      }
       const chars = [...word]
       if (chars.length === 1) tokens.push(word)
       else for (let index = 1; index < chars.length; index++) tokens.push(chars[index - 1] + chars[index])
+      if (!query) for (const [label, terms] of textEquivalents) if (word.includes(label)) tokens.push(...terms)
     } else if (!commonEnglish.has(word)) tokens.push(stem(word))
   }
   return tokens
@@ -165,7 +209,11 @@ export function tokenizeNormalized(text) {
 
 export function tokenizeDocument(text) {
   // Index vocabulary is identical for the two engines.
-  return tokenizeNormalized(String(text ?? '').normalize('NFKC').toLowerCase().replaceAll('ß', 'ss'))
+  const normalized = String(text ?? '').normalize('NFKC').toLowerCase().replaceAll('ß', 'ss')
+  const terms = tokenizeNormalized(normalized)
+  if (terms.includes('ai') && !normalized.includes('artificial intelligence')) terms.push('artificial', 'intelligence')
+  for (const _ of normalized.matchAll(/\bartificial\s+intelligence\b/gu)) terms.push('ai')
+  return terms
 }
 
 export function parseSearchQuery(raw, { latestYear } = {}) {
@@ -173,6 +221,7 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
   const conditions = []
   const notices = []
   const residualParts = []
+  const firstWord = text.search(/\S/u)
   const locate = (start, end) => {
     const span = [spans[start][0], spans[end - 1][1]]
     return { span, raw: raw.slice(...span) }
@@ -183,16 +232,30 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
     for (const match of fragment.matchAll(/[\p{Script=Han}]+|[\p{Script=Latin}\d]+(?:'[\p{Script=Latin}]+)?/gu)) {
       const start = partStart + match.index
       const normalized = match[0]
-      const terms = tokenizeNormalized(normalized)
+      const terms = tokenizeNormalized(normalized, { query: true })
       if (terms.length) residualParts.push({ text: normalized, terms, ...locate(start, start + normalized.length) })
     }
   }
   for (let start = 0; start < text.length;) {
     const rest = text.slice(start)
-    const hit = dictionaryMatch(text, start)
+    let hit = dictionaryMatch(text, start)
+    // Treat the optional 篇 suffix and multi-passage sequences as part of the slot.
+    if (hit?.kind === 'slot' && hit.value.startsWith('reading.')) {
+      const suffix = text.slice(hit.end).match(/^\s*篇/u)?.[0] ?? ''
+      const range = text.slice(hit.end + suffix.length).match(/^(?:(?:\s+|[、,]\s*)[a-d](?:\s*篇)?(?![a-z0-9]))+/u)?.[0] ?? ''
+      if (range || suffix) {
+        const letters = [...range.matchAll(/[a-d]/gu)].map(([letter]) => `reading.${letter}`)
+        hit = { ...hit, end: hit.end + suffix.length + range.length,
+          value: letters.length ? [...new Set([hit.value, ...letters])] : hit.value }
+      }
+    }
+    if (text.trim() === '环境' && rest.startsWith('环境')) hit = { end: start + 2, kind: 'topic', value: '环境保护' }
+    if (text.trim() === '新闻报道' && rest.startsWith('新闻报道')) hit = { end: start + 4, kind: 'slot', value: 'writing.practical' }
     const numeric = !latinBoundary.test(text[start - 1] ?? '') ? numericCondition(rest, latestYear) : undefined
     const difficulty = difficultyWords.find((word) => rest.startsWith(word))
-    const noise = rest.match(filler)?.[0]
+    const scaffolding = start === firstWord ? rest.match(opening)?.[0] : undefined
+    const linked = rest[0] === '的' && (start === partStart || dictionaryMatch(text, start + 1))
+    const noise = scaffolding ?? rest.match(connector)?.[0] ?? (linked ? '的' : undefined)
     const end = hit?.end ?? (numeric ? start + numeric.length : start + (difficulty ?? noise ?? '').length)
     if (end === start) {
       start++
@@ -211,6 +274,18 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
         conditions.push({ kind, value, ...locate(start, end - 2) })
         conditions.push({ kind: 'type', value: 'reading', ...locate(end - 2, end) })
       } else conditions.push({ kind, value, ...locate(start, end) })
+      if (matchText === '邀请信' || matchText === '邀请函' || (matchText === '新闻报道' && kind === 'slot')) {
+        const phraseStart = matchText === '新闻报道' ? start + 2 : start
+        const phraseEnd = matchText === '新闻报道' ? end : end - 1
+        const textPart = text.slice(phraseStart, phraseEnd)
+        residualParts.push({ text: textPart, terms: tokenizeNormalized(textPart, { query: true }), ...locate(phraseStart, phraseEnd) })
+      }
+      if (kind === 'slot' && /^(?:演讲稿|邮件|书信|投稿)写作$/u.test(matchText)) {
+        const phraseEnd = end - 2
+        const textPart = text.slice(start, phraseEnd)
+        residualParts.push({ text: textPart, terms: tokenizeNormalized(textPart, { query: true }), ...locate(start, phraseEnd) })
+      }
+      if (matchText.includes('独白')) notices.push({ code: 'monologue-unavailable', ...locate(start, end) })
     } else if (difficulty) {
       notices.push({ code: 'unsupported-difficulty', ...locate(start, end) })
     }
@@ -221,9 +296,11 @@ export function parseSearchQuery(raw, { latestYear } = {}) {
   if (conditions.some(({ kind, value }) => kind === 'year' && value === 2020)) {
     for (const condition of conditions) {
       if (condition.kind === 'paperFamily' && explicitLegacyNationalOne.test(normalizeQuery(condition.raw).text)) {
-        condition.value = 'legacy-national-i'
+        notices.push({ code: 'legacy-national-i-unavailable', span: condition.span, raw: condition.raw })
       }
     }
   }
+  const shandong = conditions.find(({ kind, raw }) => kind === 'paperFamily' && normalizeQuery(raw).text === '山东卷')
+  if (shandong && !conditions.some(({ kind, value }) => kind === 'year' && value === 2020)) shandong.value = 'shandong'
   return { conditions, residualParts, notices }
 }

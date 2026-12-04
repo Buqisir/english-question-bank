@@ -3,7 +3,7 @@ import { createDocumentSearch, SEARCH_FIELD_WEIGHTS } from '../../shared/search/
 import { tokenizeDocument } from '../../shared/search/query.mjs'
 import { makeCorpus } from '../../test-fixtures/search-local/corpus.mjs'
 
-function createMiniSearch(documents) {
+export function createMiniSearch(documents) {
   const index = new MiniSearch({
     fields: Object.keys(SEARCH_FIELD_WEIGHTS),
     tokenize: tokenizeDocument,
@@ -26,6 +26,14 @@ function dcg(grades) {
   return grades.reduce((gain, grade, index) => gain + (2 ** grade - 1) / Math.log2(index + 2), 0)
 }
 
+export function rankMetrics(exact, relevance) {
+  const grades = exact.slice(0, 10).map(({ id }) => relevance[id] ?? 0)
+  const ideal = Object.values(relevance).sort((a, b) => b - a).slice(0, 10)
+  const idealGain = dcg(ideal)
+  const rank = grades.findIndex((grade) => grade > 0)
+  return { ndcg: idealGain ? dcg(grades) / idealGain : null, reciprocal: rank < 0 ? 0 : 1 / (rank + 1) }
+}
+
 export function evaluateQuality(golden, results) {
   let parseMatches = 0
   let ndcg = 0
@@ -43,29 +51,34 @@ export function evaluateQuality(golden, results) {
       result.notices.filter(({ code }) => code === 'unsupported-difficulty').map(({ code }) => code),
     ]
     const expected = [row.expectedConditions, row.expectedResidual, row.expectedParseNotices]
-    const parseCorrect = JSON.stringify(parsed) === JSON.stringify(expected)
+    const spans = [...result.conditions, ...result.residualParts, ...result.notices.filter(({ span }) => span)]
+      .map(({ raw, span }) => ({ raw, span }))
+    const spansCorrect = spans.every(({ raw, span: [start, end] }) => Number.isInteger(start)
+      && Number.isInteger(end) && 0 <= start && start < end && end <= row.query.length
+      && row.query.slice(start, end) === raw)
+    const parseCorrect = spansCorrect && JSON.stringify(parsed) === JSON.stringify(expected)
     if (parseCorrect) parseMatches++
-    const grades = result.exact.slice(0, 10).map(({ id }) => row.relevance[id] ?? 0)
-    const ideal = Object.values(row.relevance).sort((a, b) => b - a).slice(0, 10)
-    const idealGain = dcg(ideal)
-    const rank = grades.findIndex((grade) => grade > 0)
-    const queryNdcg = idealGain ? dcg(grades) / idealGain : null
-    if (idealGain) {
+    const { ndcg: queryNdcg, reciprocal: queryReciprocal } = rankMetrics(result.exact, row.relevance)
+    if (queryNdcg !== null) {
       ndcg += queryNdcg
-      reciprocal += rank < 0 ? 0 : 1 / (rank + 1)
+      reciprocal += queryReciprocal
       judged++
     }
+    const attempts = result.similar.map(({ relaxed, hits }) => ({ relaxed, ids: hits.map(({ id }) => id) }))
+    let similarMismatch
     if (row.exactEmpty) {
       exactEmptyQueries++
       if (!result.exact.length) correctEmpty++
       const expectedSimilar = new Set(row.expectedSimilarIds)
       const actualSimilar = new Set(result.similar.flatMap(({ hits }) => hits.map(({ id }) => id)))
-      if (!result.exact.length && expectedSimilar.size === actualSimilar.size
-        && [...expectedSimilar].every((id) => actualSimilar.has(id))) correctSimilar++
+      const missing = [...expectedSimilar].filter((id) => !actualSimilar.has(id))
+      const extra = [...actualSimilar].filter((id) => !expectedSimilar.has(id))
+      if (!result.exact.length && !missing.length && !extra.length) correctSimilar++
+      else similarMismatch = { missing, extra, attempts }
     }
-    if (!parseCorrect || (queryNdcg !== null && queryNdcg < 1) || row.exactEmpty !== !result.exact.length) {
-      differences.push({ id: row.id, query: row.query, ...(parseCorrect ? {} : { parsed }), queryNdcg,
-        exact: result.exact.map(({ id }) => id), similar: result.similar.map(({ hits }) => hits.map(({ id }) => id)) })
+    if (!parseCorrect || (queryNdcg !== null && queryNdcg < 1) || row.exactEmpty !== !result.exact.length || similarMismatch) {
+      differences.push({ id: row.id, query: row.query, ...(parseCorrect ? {} : { parsed, spans, spansCorrect }), queryNdcg,
+        exact: result.exact.map(({ id }) => id), ...(similarMismatch ? { similarMismatch } : {}) })
     }
   }
   return {
@@ -82,10 +95,17 @@ function timingSummary(samples) {
   return { count: sorted.length, medianMs: percentile(0.5), p95Ms: percentile(0.95), worst: sorted.at(-1) }
 }
 
-export async function benchmark(golden, { rounds = 3, groupCount, engineName, coldProbe = false } = {}) {
+export const STRESS_QUERIES = Object.freeze([
+  { id: 'stress-empty', query: '' },
+  { id: 'stress-common', query: 'workshop record' },
+  { id: 'stress-chinese', query: '合成作坊' },
+  { id: 'stress-relax', query: '2025 新课标Ⅰ 环保 阅读C workshop record 火星' },
+])
+
+export async function benchmark(golden, { rounds = 3, groupCount, engineName, coldProbe } = {}) {
   const reports = []
-  const stressCommon = { id: 'stress-common', query: 'workshop record' }
-  const workload = coldProbe ? [stressCommon] : [...golden, { id: 'stress-empty', query: '' }, stressCommon]
+  const workload = coldProbe ? STRESS_QUERIES.filter(({ id }) => id === coldProbe) : [...golden, ...STRESS_QUERIES]
+  if (!workload.length) throw new Error(`Unknown cold pressure query: ${coldProbe}`)
   const bytes = async (value) => {
     const blob = new Blob([value])
     const compressed = new Response(blob.stream().pipeThrough(new CompressionStream('gzip')))

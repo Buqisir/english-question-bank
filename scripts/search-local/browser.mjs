@@ -137,8 +137,10 @@ try {
     }
   }
   const coldProbes = []
-  for (const engineName of engines) {
-    coldProbes.push(await evaluateInFreshTab({ groupCount: 1000, engineName, coldProbe: true, rounds: 1 }))
+  for (const coldProbe of ['stress-common', 'stress-chinese', 'stress-relax']) {
+    for (const engineName of engines) {
+      coldProbes.push(await evaluateInFreshTab({ groupCount: 1000, engineName, coldProbe, rounds: 1 }))
+    }
   }
   console.log(JSON.stringify({ timings, coldProbes }, null, 2))
   const atScale = [...timings, ...coldProbes].flatMap(({ results }) => results).filter(({ size }) => size === 1000)
