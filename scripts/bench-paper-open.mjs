@@ -1815,6 +1815,23 @@ function listCursor(front, events) {
   }
 }
 
+function consumedPreIntentOpen(access, events, cursor, origin) {
+  if (cursor.renderedOpen !== cursor.expectedOpen) return null
+  const candidates = events.filter(request => request.url === origin + cursor.expectedOpen
+    && request.frameId === cursor.frameId && request.loaderId === cursor.loaderId
+    && request.method === 'GET' && request.hop === 0 && request.status === 200)
+  if (candidates.length !== 1) return null
+  const [request] = candidates
+  if (request.order?.token !== cursor.token || request.order.phase !== 'before'
+    || !request.wireObserved || request.wireStatus !== 200 || !request.accessId) return null
+  const receipts = access.filter(row => row.id === request.accessId)
+  if (receipts.length !== 1) return null
+  const [receipt] = receipts
+  if (receipt.url !== cursor.expectedOpen || receipt.method !== request.method || receipt.status !== 200) return null
+  return { ...receipt, requestId: request.id, initiated: request.wall, wireStatus: request.wireStatus,
+    matchedBy: 'wire', beforeIntent: true }
+}
+
 export function splitListBusinessAccess(access, events, cursor, origin, include = isBusinessAccess) {
   const allServerRows = access.slice(cursor.accessStart)
   const byId = new Map()
@@ -1917,6 +1934,14 @@ export function splitListBusinessAccess(access, events, cursor, origin, include 
     const partition = phase === 'prefetch' ? prefetchAccess : clickAccess
     partition.push({ ...row, requestId: request.id, initiated: request.wall, wireStatus: request.wireStatus,
       matchedBy: source, ...(request.failed ? { loadingFailed: request.failed } : {}) })
+  }
+  if (include === isBusinessAccess && cursor.expectedOpen
+    && ![...prefetchAccess, ...clickAccess].some(row => row.url === cursor.expectedOpen)) {
+    // A same-document response used by the signed Screen counts even if the
+    // browser issued it before the armed intent or before the receipt cursor.
+    const consumed = consumedPreIntentOpen(access, events, cursor, origin)
+    if (consumed) prefetchAccess.push(consumed)
+    else errors.push(`unverified consumed open ${cursor.expectedOpen}`)
   }
   const result = { prefetchAccess, clickAccess, prefetchRequests: prefetchAccess.length, clickRequests: clickAccess.length,
     listBusinessRequests: prefetchAccess.length + clickAccess.length }
@@ -2127,6 +2152,8 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
   const businessSettlementCost = listIntent && {}
   if (listIntent) {
     try {
+      const ready = data.marks.findLast(mark => mark.name === 'eqb-paper-open:ready-dependencies' && mark.startTime <= visible)
+      if (ready?.detail?.after?.includes(listIntent.expectedOpen)) listIntent.renderedOpen = listIntent.expectedOpen
       listBusiness = await settleListAccess(front, events, listIntent, page, undefined, businessSettlementCost)
     } catch (error) {
       if (error instanceof TargetDocumentChangedError) throw error
@@ -2439,6 +2466,7 @@ export async function openFromList(page, front, target, events, order, prefetch,
   const intent = listCursor(front, events)
   intent.order = order
   intent.crossFonts = crossFonts
+  intent.expectedOpen = '/api/paper-browse/open?' + new URLSearchParams({ paperId: target.paperId })
   Object.assign(intent, await order.arm(page, `[data-open-paper-id="${target.paperId}"]`, prefetch ?? 'click'))
   await button.scrollIntoViewIfNeeded()
   await order.assertDocument(intent)
@@ -2474,7 +2502,7 @@ export function evaluateTargets(results) {
     if (kind === 'cold' && (row.causal?.rounds == null || row.causal.rounds > 4)) {
       add('cold causal network rounds', row.causal?.rounds ?? 'unverified', 4)
     }
-    if (kind.startsWith('warm-') && visible > 1000) add('visible ms', visible, 1000)
+    if ((kind.startsWith('warm-') || kind === 'redeploy') && visible > 1000) add('visible ms', visible, 1000)
     if (fontTransferBytes > 700_000) add('font transfer bytes', fontTransferBytes, 700_000)
     if ((kind.startsWith('warm-') || kind === 'redeploy') && fontAccess.length) {
       add('font requests on server', fontAccess.length, 0)
@@ -2813,6 +2841,7 @@ async function main() {
               if (list) {
                 for (const prefetch of [undefined, 'hover', 'focus']) {
                   await ledger.run(`list-${prefetch ?? 'click'}`, async () => {
+                    if (prefetch === 'focus') await page.mouse.move(1, 1)
                     await page.goto(front.base + '/?view=browse', { waitUntil: 'commit' })
                     return openFromList(page, front, target, events, order, prefetch)
                   })
