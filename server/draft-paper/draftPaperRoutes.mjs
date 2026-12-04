@@ -1,6 +1,7 @@
 import { defineRoute } from '../router/index.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
-import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
+import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.mjs'
+import { derivePageBreakSuggestions } from './draftPaperStore.mjs'
 
 // draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
 // layout. An old open tab still sends them; say so instead of guessing.
@@ -313,13 +314,29 @@ export function createDraftPaperRoutes() {
           ? await context.draftPaperStore.getDraftPaperProduct(userId, draftPaperId,
             requireDraftPaperProduct(url.searchParams.get('product')))
           : await context.draftPaperStore.getDraftPaperPagination(userId, draftPaperId, { versionType })
+        // 草稿卷提速第 1 步 (BUB-325): ?fonts=web is the workbench preview. Its
+        // HTML names the website's cached font files instead of embedding
+        // ~32 MB of base64 (layout identity: verify-paper-web-fonts-layout),
+        // and it carries both forms' suggestions so an A4/A3 switch needs no
+        // second request. Opt-in, so an older cached client keeps getting
+        // standalone HTML. The cache, exports and print-html stay embedded.
+        const webFonts = url.searchParams.get('fonts') === 'web'
+        const paginatedHtml = webFonts ? withWebPaperFonts(result.paginatedHtml) : result.paginatedHtml
+        const suggestionsByForm = webFonts && url.searchParams.get('product') === 'student' && result.draftPaper
+          ? (() => {
+            const itemsByGroupId = new Map(result.draftPaper.items.map(item => [item.groupId, item.id]))
+            return Object.fromEntries(['a4', 'a3'].map(printForm =>
+              [printForm, derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm })]))
+          })()
+          : undefined
         context.sendJson(response, 200, {
-          paginatedHtml: result.paginatedHtml,
+          paginatedHtml,
           pageCount: result.pageCount,
           reused: result.reused,
           // print-form (plan.md Must Do 2): additive — real, pagination-derived
           // replacement for the retired draftPaper.pageBreakSuggestions heuristic.
           pageBreakSuggestions: result.pageBreakSuggestions,
+          ...(suggestionsByForm ? { pageBreakSuggestionsByForm: suggestionsByForm } : {}),
         })
       } catch (error) {
         sendDraftMutationError(response, context, error)

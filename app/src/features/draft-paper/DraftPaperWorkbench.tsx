@@ -22,6 +22,8 @@ import {
   fetchCurrentDraftPaper,
   fetchDraftPaper,
   fetchDraftPaperPagination,
+  startDraftPaperPagination,
+  type DraftPaperPagination,
   fetchDraftPapers,
   isUncertainDraftWrite,
   migrateAssemblyBasketToDraftPaper,
@@ -377,7 +379,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // page-break suggestions, refreshed on every pagination fetch (including a
   // print-form toggle alone — see the pagination-fetch effect's dependency
   // list below). Quiet annotation only — never auto-applied (裁点5).
-  const [pageBreakSuggestions, setPageBreakSuggestions] = useState<Array<{ itemId: string; groupId: string; reason: string }>>([])
+  // 草稿卷提速第 1 步 (BUB-325): the server returns both forms' suggestions from
+  // one render; the shown list follows printForm, so an A4/A3 switch needs no request.
+  const [paginationSuggestions, setPaginationSuggestions] = useState<Pick<DraftPaperPagination, 'pageBreakSuggestions' | 'pageBreakSuggestionsByForm'>>({ pageBreakSuggestions: [] })
   const paginationRequestIdRef = useRef(0)
   const paginationDebounceRef = useRef<number | null>(null)
   // draft-desk-b step3 (MF-5, plan.md "步3"): per-group persistent overlay
@@ -441,7 +445,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setReplaceUndoSnapshot(null)
     setSwapSeedItemId(null)
     setSwapRequest(null)
-    setPageBreakSuggestions([])
+    setPaginationSuggestions({ pageBreakSuggestions: [] })
     // 上一份卷子的「已下载：…，共 N 页」不能留在换过来的卷子上；它还在导出的那次回来时也丢掉。
     exportRequestIdRef.current += 1
     setExportStatus('idle')
@@ -477,6 +481,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (draftPaperId) {
         await pendingWriteByDraftRef.current.get(draftPaperId)
         if (generation !== draftGenerationRef.current) return
+        // Start the page render alongside the draft itself (after the same
+        // write gates); the pagination effect picks it up (BUB-325).
+        startDraftPaperPagination(draftPaperId)
         next = await fetchDraftPaper(draftPaperId)
       } else {
         try {
@@ -600,7 +607,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const surfaceKey = JSON.stringify([draftGeneration, draftPaper?.id])
   const previewLayoutKey = JSON.stringify([draftPaper?.title, itemsLayoutKey])
 
-  const paginationKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, draftPaper?.printForm, paginationRetry])
+  // printForm is not part of the key: A4 and A3 show the same render (A3 is
+  // imposed client-side) and the response carries both forms' suggestions.
+  const paginationKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, paginationRetry])
+  const pageBreakSuggestions = useMemo(() => paginationSuggestions.pageBreakSuggestionsByForm?.[draftPaper?.printForm === 'a3' ? 'a3' : 'a4']
+    ?? paginationSuggestions.pageBreakSuggestions, [paginationSuggestions, draftPaper?.printForm])
   // 一次挪动只发一次分页请求（fix-waiting/README.md「为什么要等一两分钟」第 3 条）：题组表的保存
   // （persistItems、withLayoutSave 包着的那几处）还没回来时不发分页请求，等服务器回了题组表再按它发一次。
   const layoutSaveInFlight = layoutSavesPending > 0
@@ -632,7 +643,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setPaginatedHtml('')
       setPaginationStatus('idle')
       setPaginationError(null)
-      setPageBreakSuggestions([])
+      setPaginationSuggestions({ pageBreakSuggestions: [] })
     }
     if (!draftPaper || draftPaper.items.length === 0) {
       resetPagination()
@@ -641,6 +652,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (layoutSaveInFlight) return
     // 保存回来、题组表和已经排好的那份一样（比如保存失败退回原样）：不用再排一次。
     if (renderedPaginationKey === paginationKey && paginationStatus === 'ready') return
+    // The 400ms debounce only batches edits. Opening a draft (nothing shown yet
+    // for it) and recovering from a failed render (重试) start at once.
+    const delay = renderedSurfaceKey !== surfaceKey || paginationStatus === 'error' ? 0 : 400
     paginationDebounceRef.current = window.setTimeout(() => {
       if (generation !== draftGenerationRef.current) return
       setPaginationStatus('loading')
@@ -656,7 +670,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           setRenderedSurfaceKey(surfaceKey)
           setPaginationStatus('ready')
           setPaginationError(null)
-          setPageBreakSuggestions(result.pageBreakSuggestions)
+          setPaginationSuggestions({ pageBreakSuggestions: result.pageBreakSuggestions, pageBreakSuggestionsByForm: result.pageBreakSuggestionsByForm })
         })
         .catch((error) => {
           if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return
@@ -670,17 +684,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         .finally(() => {
           if (previewAbortRef.current === controller) previewAbortRef.current = null
         })
-    }, 400)
+    }, delay)
     return () => {
       if (paginationDebounceRef.current) window.clearTimeout(paginationDebounceRef.current)
       paginationRequestIdRef.current += 1
       previewAbortRef.current?.abort()
     }
-    // print-form (plan.md Must Do 3): a print-form toggle alone must still
-    // refresh pageBreakSuggestions (the a4/a3 判据 differs) even though it
-    // never changes paginatedHtml itself (server-side cache hit — printForm
-    // is deliberately excluded from the render signature, see
-    // draftPaperStore.mjs's getDraftPaperPagination doc comment).
+    // print-form: a print-form toggle changes neither paginatedHtml (printForm
+    // is excluded from the render signature, see draftPaperStore.mjs) nor the
+    // suggestions (both forms arrive in one response), so it sends nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paginationKey, layoutSaveInFlight])
 
@@ -849,11 +861,20 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function handleIframeLoad() {
     const doc = iframeRef.current?.contentDocument
     if (!doc) return
-    const pages = doc.querySelectorAll('.preview-page')
-    setPageCount(pages.length || null)
-    const height = doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 1200
-    setNativeContentHeight(height)
-    setPreviewReady(true)
+    const measure = () => {
+      if (iframeRef.current?.contentDocument !== doc) return
+      const pages = doc.querySelectorAll('.preview-page')
+      setPageCount(pages.length || null)
+      const height = doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 1200
+      setNativeContentHeight(height)
+      setPreviewReady(true)
+    }
+    // The preview names font files by URL (BUB-325), so on a cold cache they
+    // can arrive after load. Anchors and seam pills are measured once
+    // previewReady flips, so wait for the fonts to avoid fallback-font layout.
+    const fontsReady = doc.fonts?.ready
+    if (fontsReady) fontsReady.then(measure, measure)
+    else measure()
   }
 
   // scrollspy: highlight the rail item whose group has scrolled past a fixed

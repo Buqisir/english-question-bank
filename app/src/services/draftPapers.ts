@@ -64,7 +64,7 @@ export async function addGroupToDraftPaper(
   groupId: string,
   options: { insertIndex?: number; pageBreakBefore?: boolean } = {},
 ): Promise<DraftPaper> {
-  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items`), {
+  const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items`), {
     body: JSON.stringify({ groupId, ...options }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
@@ -88,7 +88,7 @@ export async function fetchDraftPaper(id: string, versionType: 'student' | 'teac
 }
 
 export async function addGroupToCurrentDraftPaper(groupId: string): Promise<{ draftPaper: DraftPaper; addedItemId: string | null }> {
-  const response = await apiFetch(apiPath('/api/draft-papers/current/items'), {
+  const response = await draftWriteFetch(apiPath('/api/draft-papers/current/items'), {
     body: JSON.stringify({ groupId }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
@@ -105,7 +105,7 @@ export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Pro
   migratedCount: number
   skippedCount: number
 }> {
-  const response = await apiFetch(apiPath('/api/draft-papers/migrate-assembly-basket'), {
+  const response = await draftWriteFetch(apiPath('/api/draft-papers/migrate-assembly-basket'), {
     body: JSON.stringify({ groupIds }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
@@ -125,22 +125,81 @@ export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Pro
 // pdfBytes stay server-side; the PDF export reuses the same render.
 // `pageBreakSuggestions` are derived from that one render (draftPaperStore.mjs
 // derivePageBreakSuggestions), never from extra trial renders.
+export type DraftPageBreakSuggestion = { itemId: string; groupId: string; reason: string }
 export type DraftPaperPagination = {
   paginatedHtml: string
   pageCount: number
   reused: boolean
-  pageBreakSuggestions: Array<{ itemId: string; groupId: string; reason: string }>
+  pageBreakSuggestions: DraftPageBreakSuggestion[]
+  // Both forms' suggestions from the same render, so an A4/A3 switch needs no
+  // second request (草稿卷提速第 1 步, BUB-325).
+  pageBreakSuggestionsByForm?: Record<DraftPrintForm, DraftPageBreakSuggestion[]>
 }
 
-export async function fetchDraftPaperPagination(id: string, signal?: AbortSignal): Promise<DraftPaperPagination> {
+async function requestDraftPaperPagination(id: string, signal?: AbortSignal): Promise<DraftPaperPagination> {
+  // fonts=web: the HTML names the website's cached font files instead of
+  // embedding ~32 MB of base64 (server/paper-fonts.mjs withWebPaperFonts).
   const response = await apiFetch(
-    apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?product=student`),
+    apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?product=student&fonts=web`),
     { signal },
   )
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as DraftPaperPagination
+}
+
+// 草稿卷提速第 1 步 (BUB-325): opening a draft starts its pagination early
+// (alongside the draft itself, or on the click that opens it) and the
+// workbench's first pagination request picks that up. A head start is used at
+// most once, for 15 seconds, and only if no draft write from this tab started
+// or finished after it was issued (any workbench instance, mounted or not), so
+// it can never show a page from before a change. A failed head start is
+// dropped at once so the workbench asks again instead of showing the error.
+const PAGINATION_HEAD_START_MS = 15_000
+type PaginationHeadStart = { at: number; epoch: number; promise: Promise<DraftPaperPagination> }
+const paginationHeadStarts = new Map<string, PaginationHeadStart>()
+let pendingDraftWrites = 0
+let draftWriteEpoch = 0
+
+export function startDraftPaperPagination(id: string): void {
+  if (pendingDraftWrites > 0) return
+  const existing = paginationHeadStarts.get(id)
+  if (existing && existing.epoch === draftWriteEpoch && Date.now() - existing.at < PAGINATION_HEAD_START_MS) return
+  const entry: PaginationHeadStart = { at: Date.now(), epoch: draftWriteEpoch, promise: requestDraftPaperPagination(id) }
+  entry.promise.catch(() => {
+    if (paginationHeadStarts.get(id) === entry) paginationHeadStarts.delete(id)
+  })
+  paginationHeadStarts.set(id, entry)
+}
+
+function draftWriteFetch(...args: Parameters<typeof apiFetch>): ReturnType<typeof apiFetch> {
+  pendingDraftWrites += 1
+  draftWriteEpoch += 1
+  paginationHeadStarts.clear()
+  return apiFetch(...args).finally(() => {
+    pendingDraftWrites -= 1
+    draftWriteEpoch += 1
+    paginationHeadStarts.clear()
+  })
+}
+
+function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise
+  if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(new DOMException('Aborted', 'AbortError'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort))
+  })
+}
+
+export async function fetchDraftPaperPagination(id: string, signal?: AbortSignal): Promise<DraftPaperPagination> {
+  const early = paginationHeadStarts.get(id)
+  paginationHeadStarts.delete(id)
+  if (early && early.epoch === draftWriteEpoch && pendingDraftWrites === 0
+    && Date.now() - early.at < PAGINATION_HEAD_START_MS) return abortable(early.promise, signal)
+  return requestDraftPaperPagination(id, signal)
 }
 
 export type DraftReplacement = {
@@ -154,7 +213,7 @@ export async function replaceDraftPaperItem(
   itemId: string,
   input: DraftReplacement,
 ): Promise<DraftPaper> {
-  const response = await apiFetch(
+  const response = await draftWriteFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}/replace`),
     {
       body: JSON.stringify(input),
@@ -175,7 +234,7 @@ export async function updateDraftPaper(
     expectedFingerprint?: string
   },
 ): Promise<DraftPaper> {
-  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), {
+  const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), {
     body: JSON.stringify(input),
     headers: { 'content-type': 'application/json' },
     method: 'PATCH',
@@ -192,7 +251,7 @@ export async function patchDraftPaperItem(
   itemId: string,
   input: { pageBreakBefore: boolean },
 ): Promise<DraftPaper> {
-  const response = await apiFetch(
+  const response = await draftWriteFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}`),
     {
       body: JSON.stringify(input),
@@ -211,7 +270,7 @@ export async function deleteDraftPaperItem(draftPaperId: string, itemId: string)
   draftPaper: DraftPaper
   removed: { itemId: string; groupId: string; orderIndex: number; pageBreakBefore: boolean }
 }> {
-  const response = await apiFetch(
+  const response = await draftWriteFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}`),
     { method: 'DELETE' },
   )
@@ -228,7 +287,7 @@ export async function restoreDraftPaperItem(
   draftPaperId: string,
   input: { groupId: string; orderIndex: number; pageBreakBefore: boolean },
 ): Promise<DraftPaper> {
-  const response = await apiFetch(
+  const response = await draftWriteFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/restore`),
     {
       body: JSON.stringify(input),
@@ -248,7 +307,7 @@ export async function downloadDraftPaperPdf(
   product: DraftPaperProduct,
   target: FileSaveTarget = directDownloadTarget(),
 ): Promise<{ fileName: string; pageCount: number }> {
-  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-pdf`), {
+  const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-pdf`), {
     body: JSON.stringify({ product }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',

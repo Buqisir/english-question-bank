@@ -730,9 +730,9 @@ async function runPhaseB(browser) {
     })
     assert('fixture produces multiple A4 pages (imposition needs >=3 to be meaningful)', a4PageCount >= 3, `pageCount=${a4PageCount}`)
 
-    // ── Toggle to A3, wait for the imposed iframe to reload ──
-    // 切 A3 之后还会再排一次卷面（那次分页请求可能赶在切换的 PATCH 回来之前发，也可能在之后，看机器快慢，
-    // 所以不按 PATCH 序号认，按「点切换之后发出的第一个分页请求」认）。下面点题组菜单之前要等这一版落地。
+    // ── Toggle to A3 ──
+    // 草稿卷提速第 1 步（BUB-325）：A4/A3 是同一次排版，A3 在前端套版，两种版式的分页建议
+    // 在同一个响应里，所以切换不再发分页请求。下面等切换的 PATCH 回来、A3 卷面就绪，并断言没有新请求。
     const togglePatch = await page.evaluate(() => window.__a3Pagination.successfulPatches + 1)
     const requestsBeforeToggle = await page.evaluate(() => window.__a3Pagination.requests.length)
     const toggleDeadline = Date.now() + 180_000
@@ -757,16 +757,17 @@ async function runPhaseB(browser) {
       JSON.stringify(a3Structure),
     )
 
-    // 上面的 .a3-imposition-wrap 旧卷面也会有（切换后先在旧稿上套 A3），真正按新版式排的那一版还在路上。
-    // 不等它就去数题组工具条、点「⋯」：iframe 换新时工具条整组卸掉再挂上，
-    // - 数工具条：挂上的是旧卷面那一组，随即被卸掉，数到 0（CI e2e-seams-2，PR #725 2026-11-16：
-    //   第二次分页 07:37:11.605 换进 iframe，16ms 后 count() 得 0，前面的 waitFor 并没超时）；
-    // - 点菜单：点到一半按钮连同菜单一起卸掉，「下移」点不到，PATCH 永远不来
-    //   （CI e2e-seams-2，2026-11-16：第二次分页 30.3s 回来、33.3s 换 iframe，菜单点击正卡在中间）。
-    // 所以等切换后那一版落地，再数、再点。下面 waitForRevisedA3Preview 是块内函数声明，这里调用时已可用。
     await page.waitForFunction((patch) => window.__a3Pagination.successfulPatches >= patch, togglePatch,
       { timeout: Math.max(1, toggleDeadline - Date.now()) })
-    await waitForRevisedA3Preview(0, toggleDeadline, requestsBeforeToggle)
+    await page.waitForFunction(() => {
+      const doc = document.querySelector('.draft-a4-sheet iframe')?.contentDocument
+      return doc?.readyState === 'complete' && doc.fonts.status === 'loaded' && doc.querySelector('.a3-imposition-wrap')
+        && document.querySelectorAll('.draft-group-actions').length > 0
+    }, undefined, { timeout: 15_000 })
+    await page.waitForTimeout(1_500)
+    assert('A4 -> A3 switch sends no pagination request (same render, both forms\' suggestions already loaded)',
+      await page.evaluate(() => window.__a3Pagination.requests.length) === requestsBeforeToggle,
+      JSON.stringify(await page.evaluate(() => window.__a3Pagination.requests.slice(-3))))
 
     {
       assert('A3 Screen imposes 5 actual A4 pages as 3 faces and 2 sheets', a3Structure.pageCount === 5
