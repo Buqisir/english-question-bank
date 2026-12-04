@@ -15,35 +15,104 @@ type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook
 export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void }) {
   const [notebooks, setNotebooks] = useState<Notebook[] | null>(null)
   const [loadError, setLoadError] = useState('')
-  const [attempt, setAttempt] = useState(0)
   const [edit, setEdit] = useState<Edit | null>(null)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
   const returnFocus = useRef<() => HTMLElement | null>(() => null)
+  const writing = useRef(false)
+  const listRefresh = useRef<{ request: () => void; pause: () => void; resume: () => void } | null>(null)
 
   useEffect(() => {
-    let active = true
-    listNotebooks().then(result => {
-      if (active) setNotebooks(result.notebooks)
-    }).catch(reason => {
-      if (active) setLoadError(notebookErrorCopy(reason, '读取题本'))
-    })
-    return () => { active = false }
-  }, [attempt])
+    let inFlight: AbortController | null = null
+    let paused = false
+    let needsRead = true
+    const visible = () => document.visibilityState === 'visible'
+    let wasAway = !visible() || !document.hasFocus()
+
+    function read() {
+      if (!needsRead || paused || inFlight || !visible()) return
+      needsRead = false
+      const controller = new AbortController()
+      inFlight = controller
+      void listNotebooks(controller.signal).then(result => {
+        if (controller.signal.aborted) return
+        setNotebooks(result.notebooks)
+        setLoadError('')
+      }).catch(reason => {
+        if (!controller.signal.aborted) setLoadError(notebookErrorCopy(reason, '读取题本'))
+      }).finally(() => {
+        if (inFlight !== controller) return
+        inFlight = null
+        read()
+      })
+    }
+
+    const request = () => {
+      needsRead = true
+      read()
+    }
+    const markAway = () => { wasAway = true }
+    const onReturn = () => {
+      if (!visible() || !document.hasFocus() || !wasAway) return
+      // A tab change can fire both focus and visibilitychange for the same return.
+      wasAway = false
+      request()
+    }
+    const onVisibility = () => {
+      if (visible()) onReturn()
+      else markAway()
+    }
+    listRefresh.current = {
+      request,
+      pause: () => {
+        paused = true
+        if (!inFlight) return
+        // A response started before an edit must never replace the post-write list.
+        inFlight.abort()
+        inFlight = null
+        needsRead = true
+      },
+      resume: () => {
+        paused = false
+        read()
+      },
+    }
+    window.addEventListener('blur', markAway)
+    window.addEventListener('focus', onReturn)
+    document.addEventListener('visibilitychange', onVisibility)
+    read()
+    return () => {
+      window.removeEventListener('blur', markAway)
+      window.removeEventListener('focus', onReturn)
+      document.removeEventListener('visibilitychange', onVisibility)
+      inFlight?.abort()
+      inFlight = null
+      listRefresh.current = null
+    }
+  }, [])
 
   function openEdit(next: Edit, trigger: HTMLElement | null) {
+    listRefresh.current?.pause()
     returnFocus.current = () => trigger?.isConnected ? trigger : heading.current
     setName(next.kind === 'rename' ? next.notebook.name : '')
     setError('')
     setEdit(next)
   }
 
+  function closeEdit() {
+    if (writing.current) return
+    setEdit(null)
+    listRefresh.current?.resume()
+  }
+
   async function save() {
-    if (!edit || busy || (edit.kind !== 'delete' && !validNotebookName(name))) return
+    if (!edit || writing.current || (edit.kind !== 'delete' && !validNotebookName(name))) return
+    writing.current = true
     setBusy(true)
     setError('')
+    let saved = false
     try {
       if (edit.kind === 'delete') {
         const trigger = returnFocus.current()
@@ -58,11 +127,13 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
         const { notebook } = edit.kind === 'create' ? await createNotebook(name) : await renameNotebook(edit.notebook.id, name)
         setNotebooks(items => [notebook, ...(items ?? []).filter(item => item.id !== notebook.id)])
       }
-      setEdit(null)
+      saved = true
     } catch (reason) {
       setError(notebookErrorCopy(reason, edit.kind === 'delete' ? '删除题本' : '保存题本'))
     } finally {
+      writing.current = false
       setBusy(false)
+      if (saved) closeEdit()
     }
   }
 
@@ -74,7 +145,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     </div>
     {loadError ? <Notice kind="error" action={{ label: '重试', onClick: () => {
       setLoadError('')
-      setAttempt(value => value + 1)
+      listRefresh.current?.request()
     } }}>{loadError}</Notice> : !notebooks && <Notice kind="waiting">正在读取听力题本</Notice>}
     {notebooks?.length === 0 && <EmptyState illustration="board-list" action={{
       label: '新建题本', onClick: () => openEdit({ kind: 'create' }, document.activeElement as HTMLElement | null),
@@ -92,7 +163,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       </Row>)}
     </RowList>}
     <Dialog
-      open={edit !== null} onClose={() => setEdit(null)} busy={busy} size={deleting ? 'sm' : 'md'}
+      open={edit !== null} onClose={closeEdit} busy={busy} size={deleting ? 'sm' : 'md'}
       tone={deleting ? 'alert' : 'dialog'} returnFocus={() => returnFocus.current()}
       title={deleting ? `删除「${edit.notebook.name}」？` : edit?.kind === 'rename' ? '重命名题本' : '新建题本'}
       description={deleting ? (edit.notebook.itemCount ? `题本及其中的 ${edit.notebook.itemCount} 道题将永久删除。` : '题本将永久删除。') : undefined}

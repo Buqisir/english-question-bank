@@ -37,6 +37,12 @@
   justify-content: space-between;
 }
 
+.notebook-share-control {
+  display: grid;
+  justify-items: end;
+  gap: var(--eqb-space-1);
+}
+
 .notebook-page {
   min-height: 100vh;
   background: var(--eqb-color-bg);

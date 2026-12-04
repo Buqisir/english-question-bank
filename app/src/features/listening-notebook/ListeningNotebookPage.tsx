@@ -162,6 +162,7 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       <div className="notebook-heading">
         <h1>{data?.notebook.name ?? '听力题本'}</h1>
         {data && <NotebookShareDialog notebookId={notebookId} notebookName={data.notebook.name}
+          hasItems={items.length > 0}
           onNotebookUnavailable={handleNotebookUnavailable}
           shareId={data.notebook.shareId ?? null} onShareChange={shareId => {
             if (shareId === null) audio.current?.pause()

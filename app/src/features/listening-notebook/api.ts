@@ -54,9 +54,12 @@ export class NotebookError extends Error {
   }
 }
 
+export const emptyNotebookShareReason = '先收进至少一段材料'
+
 export function notebookErrorCopy(error: unknown, action: string) {
   if (error instanceof NotebookError) {
     if (error.status === 401) return '登录已失效。请重新登录后重试。'
+    if (error.code === 'LISTENING_NOTEBOOK_EMPTY') return emptyNotebookShareReason
     if (error.code === 'LISTENING_NOTEBOOK_NOT_FOUND') return '题本或题目已不存在，或当前账号无法访问。'
     if (error.code === 'LISTENING_NOTEBOOK_ITEM_ALREADY_ADDED') return '这道题已重新加入题本，原条目无法撤销移出。'
     if (error.code === 'LISTENING_NOTEBOOK_SOURCE_CHANGED') return '原卷版本已更新。请刷新整卷后重新选题。'
@@ -89,17 +92,18 @@ async function readResponse<T>(response: Response): Promise<T> {
   return result as T
 }
 
-async function request<T>(path = '', method = 'GET', body?: object): Promise<T> {
+async function request<T>(path = '', method = 'GET', body?: object, signal?: AbortSignal): Promise<T> {
   return readResponse<T>(await fetch(`/api/listening-notebooks${path}`, {
     method,
     cache: 'no-store',
+    signal,
     ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   }))
 }
 
 const notebookPath = (id: string) => `/${encodeURIComponent(id)}`
 const itemPath = (id: string, item: string) => `${notebookPath(id)}/items/${encodeURIComponent(item)}`
-export const listNotebooks = () => request<{ notebooks: Notebook[] }>()
+export const listNotebooks = (signal?: AbortSignal) => request<{ notebooks: Notebook[] }>('', 'GET', undefined, signal)
 export const createNotebook = (name: string) => request<{ notebook: Notebook }>('', 'POST', { name: name.trim() })
 export const readNotebook = (id: string) =>
   request<{ notebook: Notebook & { shareId: string | null }; items: NotebookEntry[] }>(notebookPath(id))

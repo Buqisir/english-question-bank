@@ -11,7 +11,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape, setUserAccountKind } from '../server/auth/auth.mjs'
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { createSharedClipCache } from '../server/listening-notebook/shareAudio.mjs'
-import { ensureListeningNotebookDatabaseShape } from '../server/listening-notebook/store.mjs'
+import { ensureListeningNotebookDatabaseShape, listeningNotebookStore } from '../server/listening-notebook/store.mjs'
 import { ensureCanonicalPublicationDatabaseShape, recordCanonicalPublicationCurrent, snapshotCanonicalReviewCompilation } from '../server/paper-canonical/publication.mjs'
 import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
 import { importCanonicalCandidate, rederiveConfirmedCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
@@ -274,7 +274,7 @@ async function verifyClipCache(root, gate, source) {
   console.log('PASS shared clip cache: source length, same-key dedupe, concurrency bound, eviction, empty trim, timeout and missing ffmpeg')
 }
 
-export async function verifyListeningNotebookApi() {
+export async function verifyListeningNotebookApi({ checkBrowser } = {}) {
   const oldMode = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
   process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
   const { makeReviewRoot } = await import('../scripts/verify-universal-nck1-publish.mjs')
@@ -444,6 +444,11 @@ export async function verifyListeningNotebookApi() {
     const a6 = select(a1, 6)
     const a7 = select(a1, 7)
     const b6 = select(b1, 6)
+
+    if (checkBrowser) {
+      await checkBrowser({ origin, sessionCookie: member.headers.cookie, addItem: notebookId => add(member, `${api}/${notebookId}`, [b6]) })
+      return
+    }
 
     const legacyPath = `${api}/legacy-notebook`
     const legacyShare = await request(owner, `${legacyPath}/share`, 200, { method: 'POST' })
@@ -631,6 +636,36 @@ export async function verifyListeningNotebookApi() {
     for (const action of [share, revoke]) {
       assert.equal((await action(member, memberPath, 403, { requestOrigin: 'https://other.invalid' })).code, 'same_origin_required')
     }
+    const unshared = await create(owner, '空题本分享守门')
+    const unsharedPath = `${api}/${unshared.id}`
+    const emptyShare = { error: '先收进至少一段材料', code: 'LISTENING_NOTEBOOK_EMPTY' }
+    assert.deepEqual(await share(owner, unsharedPath, 409), emptyShare)
+    assert.equal((await open(owner, unsharedPath)).notebook.shareId, null)
+
+    const { items: [onlyItem] } = await add(owner, unsharedPath, [b6])
+    const onlyItemPath = `${unsharedPath}/items/${onlyItem.id}`
+    const ownerStore = listeningNotebookStore(users, owner.id)
+    const checkedRows = ownerStore.detail(unshared.id).rows
+    assert.equal(checkedRows.length, 1)
+    await request(owner, onlyItemPath, 200, { method: 'DELETE' })
+    assert.throws(() => ownerStore.createShare(unshared.id, checkedRows), {
+      status: 409, code: emptyShare.code, message: emptyShare.error,
+    }, 'the write transaction rejects a notebook emptied after the share snapshot was checked')
+    assert.deepEqual(await share(owner, unsharedPath, 409), emptyShare)
+    assert.equal((await open(owner, unsharedPath)).notebook.shareId, null)
+
+    await request(owner, `${onlyItemPath}/restore`, 200, { method: 'POST' })
+    const { shareId: retainedShareId } = await share(owner, unsharedPath)
+    assert.equal((await shared(sharedPath(retainedShareId))).items.length, 1)
+    await request(owner, onlyItemPath, 200, { method: 'DELETE' })
+    assert.equal((await open(owner, unsharedPath)).notebook.shareId, retainedShareId)
+    assert.deepEqual((await shared(sharedPath(retainedShareId))).items, [])
+    assert.deepEqual(await share(owner, unsharedPath), { shareId: retainedShareId })
+    assert.deepEqual(await revoke(owner, unsharedPath), { shareId: null })
+    assert.deepEqual(await shared(sharedPath(retainedShareId), 404), shareMissing)
+    await request(owner, unsharedPath, 200, { method: 'DELETE' })
+    console.log('PASS BUB-333: empty and stale share creation rejected, nonempty creation and empty-share revocation preserved')
+
     const sharedMemberPath = sharedPath((await share(member, memberPath)).shareId)
     const oldSnapshotClip = (await shared(sharedMemberPath)).items.find(item => item.id === unofficialItem.id).audio.url
     publish(unofficialPaper, 2, { listening: false })

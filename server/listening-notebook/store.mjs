@@ -125,6 +125,9 @@ export function listeningNotebookStore(db, userId) {
       return transaction(db, 'BEGIN IMMEDIATE', () => {
         const shareId = ownedShareId(id)
         const rows = activeItems(db, id)
+        if (!shareId && rows.length === 0) {
+          throw notebookError(409, 'LISTENING_NOTEBOOK_EMPTY', '先收进至少一段材料')
+        }
         if (rows.length !== checkedRows.length || rows.some((row, index) => row.id !== checkedRows[index].id)) {
           throw shareUnavailable()
         }
