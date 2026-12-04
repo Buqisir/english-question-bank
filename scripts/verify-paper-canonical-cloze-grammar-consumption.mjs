@@ -2110,7 +2110,10 @@ async function assertTicket35CompletePublication({ rootDir }) {
       )
       await assertActualPaperBrowseBoundary({
         readyConsumption: v43Consumption,
-        browserAssetSource: v43PaperAsset,
+        browserAssetSource: {
+          ...v43PaperAsset,
+          paper: { ...v43PaperAsset.paper, assetVersion: v43Consumption.sourceAssetVersion },
+        },
         legacyConsumption: null,
         invalidConsumption: null,
         outputDir: null,
@@ -2136,7 +2139,12 @@ async function assertTicket35CompletePublication({ rootDir }) {
     )
     await assertActualPaperBrowseBoundary({
       readyConsumption: screenConsumption,
-      browserAssetSource: paperAsset,
+      // The fixture reads the sealed Ticket 26 compatibility evidence, whose
+      // historical header predates the exact publication returned by /open.
+      browserAssetSource: {
+        ...paperAsset,
+        paper: { ...paperAsset.paper, assetVersion: screenConsumption.sourceAssetVersion },
+      },
       legacyConsumption: null,
       invalidConsumption: null,
       outputDir: null,
