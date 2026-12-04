@@ -27,7 +27,8 @@ import { buildGroups } from './import-pipeline/lib.mjs'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '')
-const evidencePath = 'docs/cuts/paper-canonical-unification/qa/ticket-33-shared-surface-proof-v1.json'
+// The original Ticket 33 acceptance record remains archived alongside this expectation.
+const evidencePath = 'docs/cuts/paper-canonical-unification/qa/ticket-33-shared-surface-proof-current-v1.json'
 const manifestPath = 'docs/cuts/paper-canonical-unification/migration/manifest-v2.json'
 const durabilityPath = 'docs/cuts/paper-canonical-unification/migration/ticket-32-publication-index-durability-v1.json'
 const ticket31Path = 'docs/cuts/paper-canonical-unification/migration/ticket-31-canary-publication-accounting-v2.json'
@@ -372,7 +373,15 @@ function canonicalPrintPayload(consumption) {
 }
 
 function printGroupIds(html) {
-  return [...html.matchAll(/<section class="question-group" data-canonical-group-id="([^"]+)"/g)].map((match) => match[1])
+  const sections = html.matchAll(/<section(?=[\s>])((?:[^"'<>]|"[^"]*"|'[^']*')*)>/g)
+  return [...sections].flatMap(([, attributes]) => {
+    const pairs = attributes.matchAll(/\s+([^\s=/"'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+)))?/g)
+    const values = new Map([...pairs].map(([, name, doubleQuoted, singleQuoted, unquoted]) => [
+      name, doubleQuoted ?? singleQuoted ?? unquoted ?? '',
+    ]))
+    const groupId = values.get('data-canonical-group-id')
+    return groupId && values.get('class')?.split(/\s+/).includes('question-group') ? [groupId] : []
+  })
 }
 
 function assertPrintHtml({ html, versionType, oracle, consumption }) {
