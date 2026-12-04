@@ -70,7 +70,9 @@ import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
-import { useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
+import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
+import { claimPaperBrowseBoot } from '../../auth/paperBrowseBoot.ts'
+import { recheckSession } from '../../auth/session.ts'
 import { AddNotebookDialog, type NotebookSelection } from '../listening-notebook/AddNotebookDialog'
 import { Toast } from '../../shared-ui/Toast'
 import { firstListeningSectionRange, wholeListeningPaperRange } from '../../../../shared/paper-canonical/listeningPlayback.mjs'
@@ -156,7 +158,7 @@ import {
   projectAssetBlocksToCanonicalConsumption,
 } from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
-import { loadPaperBrowseOpen, paperBrowseOpenUrl } from './paperBrowseOpenClient.ts'
+import { loadPaperBrowseOpen } from './paperBrowseOpenClient.ts'
 import {
   buildClozeAnalysisSurfaceModel,
   type ClozeAnalysisSurfaceModel,
@@ -551,6 +553,8 @@ export type AddGroupsOutcome =
 
 export type PaperBrowsePageProps = {
   paperId: string
+  version?: string | null
+  invalidTarget?: boolean
   /** Import review only: read the immutable Candidate revision through the
    * reviewer API while keeping this exact Screen renderer. */
   reviewRevision?: string | null
@@ -1047,6 +1051,7 @@ const SIMILAR_PASSAGES_MODE_GROUP_TYPES = new Set(['cloze', 'sevenChoices'])
 export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const isOwnerView = useIsOwnerView()
   const user = useCurrentUser()
+  const authLease = useAuthLease()
   // 「检查这份卷」开放模式下不出（Owner 2026-11-16 定）：开放模式（还没有账号的新装、验证脚本的临时库）
   // 也算 isOwnerView，但服务器那头 product-review 要真的 Owner 会话，开放模式下一定 403，这块只会出错；
   // 而且开放模式部署给老师用时，老师不该看到这块。用 AuthGate 给的开放模式信号，不用「当前用户为空」——
@@ -1054,6 +1059,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const openMode = useIsOpenMode()
   const {
     paperId,
+    version,
+    invalidTarget,
     reviewRevision,
     embeddedReview,
     renderEmbeddedToolbar,
@@ -1349,8 +1356,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }, [embeddedReview, lectureOpen, lectureSelection, similarView, similarSeed])
 
   useEffect(() => {
-    let cancelled = false
     const controller = new AbortController()
+    const signal = authLease ? AbortSignal.any([controller.signal, authLease.generation]) : controller.signal
+    let bootClaim: ReturnType<typeof claimPaperBrowseBoot> = null
     focusAppliedRef.current = false
     setRailClickedAnchor(null)
     deepLinkQuestionAppliedRef.current = false
@@ -1380,15 +1388,22 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
     async function load(): Promise<void> {
       try {
+        await Promise.resolve()
+        if (signal.aborted) return
+        if (invalidTarget) throw new ApiError(400, 'The paper target is invalid', 'PAPER_BROWSE_TARGET_INVALID')
+        if (!authLease) throw new ApiError(403, 'No confirmed Paper Browse session')
         preloadPaperFonts()
-        const target = { paperId, reviewRevision }
-        const url = paperBrowseOpenUrl(target)
-        if (user?.accountKind !== 'import_agent') tracePaperOpen('request', { url, after: ['/api/auth/me'] })
+        const target = { paperId, version: version ?? null, reviewRevision: reviewRevision ?? null }
+        const isAgent = authLease.user?.accountKind === 'import_agent'
+        if (isAgent && version) throw new ApiError(403, 'The import agent cannot open a historical publication here')
+        bootClaim = isAgent ? null : claimPaperBrowseBoot(target, authLease)
+        const loaded = isAgent
+          ? await loadAgentPaperBrowseScreen(paperId, reviewRevision, signal)
+          : await loadPaperBrowseOpen(target, authLease, signal, bootClaim?.response)
+        if (signal.aborted) return
+        bootClaim?.finish()
         const { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
-          sevenChoicesAnalysis, readyUrl } = user?.accountKind === 'import_agent'
-          ? await loadAgentPaperBrowseScreen(paperId, reviewRevision, controller.signal)
-          : await loadPaperBrowseOpen(target, controller.signal, url)
-        if (cancelled) return
+          sevenChoicesAnalysis, readyUrl } = loaded
         const loadedAsset = projectAssetBlocksToCanonicalConsumption(sourceAsset, canonicalConsumption)
         const groupBlocks = loadedAsset.content.blocks.filter(
           (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
@@ -1663,22 +1678,25 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           }
         }
 
-        if (cancelled) return
+        if (signal.aborted) return
         await ensurePaperFontRuns(paperBrowseFontRuns(
           loadedAsset, canonicalConsumption, models, sevenChoicesBankHeading,
         ), fonts => {
           if (!('__bench' in window)) return
           for (const { path } of fonts) tracePaperOpen('request', { url: path, after: [readyUrl] })
-          tracePaperOpen('ready-dependencies', { after: [readyUrl, ...fonts.map(font => font.path)] })
+          const authDependencies = 'usedBootResponse' in loaded && loaded.usedBootResponse ? ['/api/auth/me'] : []
+          tracePaperOpen('ready-dependencies', { after: [...authDependencies, readyUrl, ...fonts.map(font => font.path)] })
         })
-        if (cancelled) return
+        if (signal.aborted) return
         setAsset(loadedAsset)
         setAssetBase(resolvedBase)
         setCanonicalConsumption(canonicalConsumption)
         setGroupModels(models)
         setLoading(false)
       } catch (e) {
-        if (cancelled) return
+        if (signal.aborted) return
+        bootClaim?.finish()
+        if (e instanceof ApiError && (e.status === 401 || e.code === 'PAPER_BROWSE_SCOPE_MISMATCH')) recheckSession()
         // 出错行不登代码异常（UI 体检 2026-11-16 第 2 条）：有意拒绝的中文原因（卷面和消费计划对不上等）照登，
         // 接口报错（卷不在了、暂时没连上）由 errorCopy 换成中文；代码自己摔的（TypeError 之类）不给老师看，原文留在控制台。
         // 断网时卷面文件那几次 fetch 抛的也是 TypeError（Failed to fetch），先认出来，别说成数据格式变了。
@@ -1695,10 +1713,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
     void load()
     return (): void => {
-      cancelled = true
+      bootClaim?.release()
       controller.abort()
     }
-  }, [paperId, reviewRevision, user?.id, user?.role, user?.accountKind])
+  }, [paperId, version, invalidTarget, reviewRevision, authLease])
 
   useLayoutEffect(() => {
     if (!embeddedReview || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return

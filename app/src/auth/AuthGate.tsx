@@ -1,8 +1,15 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { LoginPage } from './LoginPage.tsx'
-import { fetchMe, openSessionChannel, SESSION_CHANGE_EVENT, type SessionUser } from './session.ts'
+import { discardPaperBrowseBoot, finishPaperBrowseBootMe, peekPaperBrowseBootMe } from './paperBrowseBoot.ts'
+import { authLeaseScope, currentAuthGeneration, currentAuthGenerationNumber, fetchMe, invalidateAuthGeneration,
+  onAuthChange, SESSION_RECHECK_EVENT, type AuthLease, type SessionUser } from './session.ts'
 
 const CurrentUserContext = createContext<SessionUser | null>(null)
+export const AuthLeaseContext = createContext<AuthLease | null>(null)
+
+export function useAuthLease() {
+  return useContext(AuthLeaseContext)
+}
 
 // M0-3 (docs/cuts/m0-3-role-gate/plan.md 2a): the ONLY place that translates
 // "open mode" into product semantics. Bootstrap-open mode (empty users table) and
@@ -41,8 +48,8 @@ export function useIsOpenMode(): boolean {
 
 type GateState =
   | { status: 'loading' }
-  | { status: 'open' }
-  | { status: 'authenticated'; user: SessionUser }
+  | { status: 'open'; lease: AuthLease }
+  | { status: 'authenticated'; user: SessionUser; lease: AuthLease }
   | { status: 'unauthenticated' }
 
 // Single mount point for the whole app's auth boundary (plan.md decision 7 /
@@ -57,30 +64,53 @@ type GateState =
 // `<App />` is the only child this gate ever wraps.
 export function AuthGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GateState>({ status: 'loading' })
+  const confirmedLease = useRef<AuthLease | null>(null)
 
   useEffect(() => {
     let revision = 0
     let checking = false
     let focusPending = false
 
-    async function checkSession(hideCurrentView: boolean) {
+    async function checkSession(hideCurrentView: boolean, initial = false) {
       const request = ++revision
+      const generation = currentAuthGeneration()
       checking = true
       focusPending = false
       if (hideCurrentView) setState({ status: 'loading' })
       try {
-        const me = await fetchMe()
-        if (request !== revision || focusPending) return
-        if (!me.authRequired) {
-          setState({ status: 'open' })
-        } else if (me.user) {
-          setState({ status: 'authenticated', user: me.user })
-        } else {
+        // Skip the effect instance that StrictMode synchronously retires.
+        await Promise.resolve()
+        if (request !== revision || generation.aborted) return
+        const me = await ((initial && peekPaperBrowseBootMe()) || fetchMe(generation))
+        if (request !== revision || focusPending || generation.aborted) return
+        finishPaperBrowseBootMe()
+        const generationNumber = currentAuthGenerationNumber()
+        const candidate: AuthLease | null = !me.authRequired
+          ? { authMode: 'open', user: null, generation, generationNumber }
+          : me.user ? { authMode: 'enforced', user: me.user, generation, generationNumber } : null
+        const prior = confirmedLease.current
+        if (prior?.generation === generation && authLeaseScope(prior) !== authLeaseScope(candidate)) {
+          invalidateAuthGeneration()
+        }
+        const current = currentAuthGeneration()
+        const lease = candidate && (prior?.generation === current && authLeaseScope(prior) === authLeaseScope(candidate)
+          ? prior : { ...candidate, generation: current, generationNumber: currentAuthGenerationNumber() })
+        confirmedLease.current = lease
+        if (!lease) {
+          discardPaperBrowseBoot()
           setState({ status: 'unauthenticated' })
+        } else if (lease.authMode === 'open') {
+          setState({ status: 'open', lease })
+        } else {
+          if (lease.user.accountKind === 'import_agent') discardPaperBrowseBoot()
+          setState({ status: 'authenticated', user: me.user ?? lease.user, lease })
         }
       } catch {
         // A failed background check must preserve the teacher's current work.
-        if (request === revision && !focusPending && hideCurrentView) setState({ status: 'unauthenticated' })
+        if (request === revision && !focusPending && !generation.aborted && hideCurrentView) {
+          discardPaperBrowseBoot()
+          setState({ status: 'unauthenticated' })
+        }
       } finally {
         if (request === revision) {
           if (focusPending) void checkSession(hideCurrentView)
@@ -95,16 +125,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
       if (checking) focusPending = true
       else void checkSession(false)
     }
-    const channel = openSessionChannel()
-    channel?.addEventListener('message', refresh)
-    window.addEventListener(SESSION_CHANGE_EVENT, refresh)
+    const unsubscribe = onAuthChange(refresh)
+    window.addEventListener(SESSION_RECHECK_EVENT, onFocus)
     window.addEventListener('focus', onFocus)
-    refresh()
+    void checkSession(true, true)
 
     return () => {
       revision += 1
-      channel?.close()
-      window.removeEventListener(SESSION_CHANGE_EVENT, refresh)
+      unsubscribe()
+      window.removeEventListener(SESSION_RECHECK_EVENT, onFocus)
       window.removeEventListener('focus', onFocus)
     }
   }, [])
@@ -122,10 +151,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
   // full surface; only an authenticated member does not.
   const isOwnerView = state.status !== 'authenticated' || state.user.role === 'owner'
   return (
-    <CurrentUserContext.Provider value={currentUser}
-      key={currentUser ? JSON.stringify([currentUser.id, currentUser.role, currentUser.accountKind]) : 'open'}>
+    <CurrentUserContext.Provider value={currentUser} key={state.lease.generationNumber}>
       <IsOwnerViewContext.Provider value={isOwnerView}>
-        <IsOpenModeContext.Provider value={state.status === 'open'}>{children}</IsOpenModeContext.Provider>
+        <IsOpenModeContext.Provider value={state.status === 'open'}>
+          <AuthLeaseContext.Provider value={state.lease}>{children}</AuthLeaseContext.Provider>
+        </IsOpenModeContext.Provider>
       </IsOwnerViewContext.Provider>
     </CurrentUserContext.Provider>
   )

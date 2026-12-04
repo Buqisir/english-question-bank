@@ -20,6 +20,60 @@ export type MeResponse =
   | { authRequired: true; user: SessionUser | null }
 
 export const SESSION_CHANGE_EVENT = 'eqb:auth-session-change'
+export const SESSION_RECHECK_EVENT = 'eqb:auth-session-recheck'
+
+let generation = new AbortController()
+let generationNumber = 0
+const sessionListeners = new Set<() => void>()
+let tracking = false
+
+export function currentAuthGeneration() {
+  return generation.signal
+}
+
+export function currentAuthGenerationNumber() {
+  return generationNumber
+}
+
+export function invalidateAuthGeneration() {
+  const previous = generation
+  generation = new AbortController()
+  generationNumber += 1
+  previous.abort()
+}
+
+// The document owns this listener, including the time before AuthGate mounts.
+export function trackAuthChanges() {
+  if (tracking) return
+  tracking = true
+  const changed = () => {
+    invalidateAuthGeneration()
+    for (const listener of sessionListeners) listener()
+  }
+  window.addEventListener(SESSION_CHANGE_EVENT, changed)
+  openSessionChannel()?.addEventListener('message', changed)
+}
+
+export function onAuthChange(listener: () => void) {
+  trackAuthChanges()
+  sessionListeners.add(listener)
+  return () => { sessionListeners.delete(listener) }
+}
+
+export type AuthLease = {
+  generation: AbortSignal
+  generationNumber: number
+} & (
+  | { authMode: 'open'; user: null }
+  | { authMode: 'enforced'; user: SessionUser }
+)
+
+export function authLeaseScope(lease: AuthLease | null) {
+  return lease && JSON.stringify([
+    lease.authMode, lease.user?.id ?? null, lease.user?.role ?? null,
+    lease.user ? (lease.user.accountKind ?? 'human') : null,
+  ])
+}
 
 export function openSessionChannel(): BroadcastChannel | null {
   try {
@@ -34,14 +88,18 @@ export function refreshSession() {
   window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
 }
 
+export function recheckSession() {
+  window.dispatchEvent(new Event(SESSION_RECHECK_EVENT))
+}
+
 function notifyOtherTabs() {
   const channel = openSessionChannel()
   channel?.postMessage(null)
   channel?.close()
 }
 
-export async function fetchMe(): Promise<MeResponse> {
-  const response = await apiFetch(apiPath('/api/auth/me'), { cache: 'no-store' })
+export async function fetchMe(signal?: AbortSignal): Promise<MeResponse> {
+  const response = await apiFetch(apiPath('/api/auth/me'), { cache: 'no-store', signal })
   // 401 means forced mode with no valid session — same shape the caller would
   // use to decide "show the login page", so normalize it instead of throwing.
   if (response.status === 401) {
@@ -65,6 +123,7 @@ export async function login(username: string, password: string): Promise<Session
 }
 
 export async function logout(): Promise<void> {
+  invalidateAuthGeneration()
   const response = await apiFetch(apiPath('/api/auth/logout'), { method: 'POST' })
   if (!response.ok) throw await apiErrorFromResponse(response)
   notifyOtherTabs()

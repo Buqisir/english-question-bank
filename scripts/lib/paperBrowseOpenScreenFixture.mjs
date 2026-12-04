@@ -6,7 +6,9 @@ export const paperBrowseOpenScreenRoute = '**/api/paper-browse/open?*'
 // Compiler/Review Screen fixtures do not always represent a committed release.
 // Supply the missing outer publication identity while retaining every explicit
 // identity and every failure injected by the fixture.
-export async function fulfillPaperBrowseOpenScreen(route, { asset, consumption, legacyAnalysis = {}, figures = [], version, status = 200 }) {
+export async function fulfillPaperBrowseOpenScreen(route, { asset, consumption, legacyAnalysis = {}, figures = [], version, status = 200,
+  actorScope = { authMode: 'open', userId: null, role: null, accountKind: null },
+}) {
   if (status !== 200) return route.fulfill({ status, json: consumption })
   const query = new URL(route.request().url()).searchParams
   const paperId = query.get('paperId')
@@ -16,7 +18,7 @@ export async function fulfillPaperBrowseOpenScreen(route, { asset, consumption, 
   const publicationDigest = reviewRevision ? null : consumption.publicationDigest
     ?? sha256(`Screen fixture: ${paperId}, ${publicationVersion}`)
   const screen = reviewRevision ? consumption : { ...consumption, sourceAssetVersion, publicationDigest }
-  const payload = { paperId, version: publicationVersion, reviewRevision, consumerId: 'screen',
+  const payload = { paperId, version: publicationVersion, reviewRevision, consumerId: 'screen', actorScope,
     sourceAssetVersion: reviewRevision ? (consumption.sourceAssetVersion ?? null) : sourceAssetVersion,
     publicationDigest, consumption: screen, asset, figures, legacyAnalysis,
     assetBase: reviewRevision ? `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/asset`

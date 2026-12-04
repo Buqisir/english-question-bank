@@ -1,11 +1,14 @@
 import { decodePaperBrowseOpen } from '../../../../shared/paper-browse/mediaTransport.mjs'
 import type { PaperAssetV1 } from '../../domain/paperAsset.ts'
-import { apiErrorFromResponse, apiFetch } from '../../services/httpClient.ts'
+import { paperBrowseOpenUrl, requestPaperBrowseOpen, type PaperBrowseTarget } from '../../auth/paperBrowseBoot.ts'
+import type { AuthLease } from '../../auth/session.ts'
+import { ApiError, apiErrorFromResponse } from '../../services/httpClient.ts'
 import { parseScreenConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import type { PaperFigureManifestEntry, ReviewedReadingChoiceAnalysisV1 } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
 import type { ReviewedSevenChoicesAnalysisV1 } from '../paper-intelligence/sevenChoicesSurfaceAdapter.ts'
 
 type PaperOpenPayload = {
+  actorScope?: { authMode?: unknown; userId?: unknown; role?: unknown; accountKind?: unknown }
   asset: PaperAssetV1
   assetBase: string
   consumption: unknown
@@ -16,21 +19,33 @@ type PaperOpenPayload = {
   }
 }
 
-export function paperBrowseOpenUrl(target: { paperId: string; reviewRevision?: string | null }) {
-  const params = new URLSearchParams({ paperId: target.paperId })
-  if (target.reviewRevision) params.set('reviewRevision', target.reviewRevision)
-  return `/api/paper-browse/open?${params}`
-}
-
 export async function loadPaperBrowseOpen(
-  target: { paperId: string; reviewRevision?: string | null },
+  target: PaperBrowseTarget,
+  lease: AuthLease,
   signal: AbortSignal,
-  url = paperBrowseOpenUrl(target),
+  bootResponse?: Promise<Response>,
 ) {
-  const response = await apiFetch(url, { signal })
-  if (!response.ok) throw await apiErrorFromResponse(response)
-  const decoded = await decodePaperBrowseOpen(response, target, signal)
-  const payload = decoded.payload as PaperOpenPayload
+  const url = paperBrowseOpenUrl(target)
+  const expectedAccountKind = lease.user ? (lease.user.accountKind ?? 'human') : null
+  const read = async (responsePromise: Promise<Response>) => {
+    const response = await responsePromise
+    signal.throwIfAborted()
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    const decoded = await decodePaperBrowseOpen(response, target, signal)
+    signal.throwIfAborted()
+    const payload = decoded.payload as PaperOpenPayload
+    const scope = payload.actorScope
+    return scope?.authMode === lease.authMode && scope.userId === (lease.user?.id ?? null)
+      && scope.role === (lease.user?.role ?? null) && scope.accountKind === expectedAccountKind ? payload : null
+  }
+  const request = () => requestPaperBrowseOpen(url, signal, ['/api/auth/me'])
+  signal.throwIfAborted()
+  const first = await read(bootResponse ?? request())
+  // The speculative requests may have crossed a cookie change. Only the
+  // startup response gets a single recovery read under the confirmed lease.
+  signal.throwIfAborted()
+  const payload = first ?? (bootResponse ? await read(request()) : null)
+  if (!payload) throw new ApiError(409, 'Paper open actor scope does not match the confirmed session', 'PAPER_BROWSE_SCOPE_MISMATCH')
   return {
     sourceAsset: payload.asset,
     canonicalConsumption: parseScreenConsumption(payload.consumption, target.paperId),
@@ -39,5 +54,6 @@ export async function loadPaperBrowseOpen(
     readingAnalysis: payload.legacyAnalysis['reading-choice-analysis-v1.json'] ?? null,
     sevenChoicesAnalysis: payload.legacyAnalysis['seven-choices-analysis-v1.json'] ?? null,
     readyUrl: url,
+    usedBootResponse: Boolean(first && bootResponse),
   }
 }

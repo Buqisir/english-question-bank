@@ -46,6 +46,8 @@ import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
 import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './shared-ui/draftAddContext.ts'
 import { useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
+import { createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
+  initialPaperBrowseDraftClock, readPaperBrowseTarget } from './auth/paperBrowseBoot.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
 import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/errorCopy'
@@ -71,6 +73,8 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     wordSense: params.get('wordSense'),
     questionId: params.get('questionId'),
     reviewRevision: params.get('reviewRevision'),
+    paperVersion: params.get('version'),
+    paperBrowseTarget: readPaperBrowseTarget(params),
     lecture: params.get('lecture') === '1',
     similar: params.get('similar') === '1',
     setId: params.get('setId'),
@@ -147,6 +151,8 @@ function App() {
   // never re-derive from `currentUser`.
   const isOwnerView = useIsOwnerView()
   const [route, setRoute] = useState(parseAppRoute)
+  const [draftReadClock] = useState(() => initialPaperBrowseDraftClock(route.paperBrowseTarget) ?? createPaperBrowseDraftClock())
+  useLayoutEffect(() => discardPaperBrowseBootOutside(route.paperBrowseTarget), [route.paperBrowseTarget])
   const [returnScroll, setReturnScroll] = useState<DraftReturnOrigin | null>(null)
   const [destinationReturnState, setDestinationReturnState] = useState<'pending' | 'ready' | 'unavailable'>('pending')
   const scrollAnchorOwnerRef = useRef<symbol | null>(null)
@@ -164,6 +170,7 @@ function App() {
     const url = appRouteUrl(view, {
       ...(view !== 'listening-notebook' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
+      ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -211,7 +218,7 @@ function App() {
     }
     setDraftSummary(summary)
   }, [])
-  const draftRevisionRef = useRef(0)
+  const draftRevisionRef = draftReadClock.revision
   const draftSessionRef = useRef<{ active: boolean } | null>(null)
   useLayoutEffect(() => {
     const session = { active: true }
@@ -805,7 +812,7 @@ function App() {
   }) => {
     navigate('paper-browse', {
       paperId, focusGroupId: focusGroupId || null, focusParagraphId: null, questionId: options?.questionId || null,
-      reviewRevision: null, groupId: null, lecture: options?.lecture ? '1' : null,
+      version: null, reviewRevision: null, groupId: null, lecture: options?.lecture ? '1' : null,
       similar: options?.lecture && options.similar ? '1' : null,
     })
   }, [navigate])
@@ -1088,6 +1095,8 @@ function App() {
       <DraftAddContext.Provider value={draftAddActions}>
       <PaperBrowsePage
         paperId={route.paperId}
+        version={route.paperVersion}
+        invalidTarget={!route.paperBrowseTarget}
         reviewRevision={route.reviewRevision}
         focusGroupId={route.focusGroupId}
         suppressInitialFocusScroll={returnScroll !== null && returnView === 'paper-browse'}
