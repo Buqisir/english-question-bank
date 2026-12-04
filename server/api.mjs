@@ -1508,16 +1508,31 @@ export function projectPaperBrowseGroupCards({ db, workset, asset, consumption, 
   const cards = new Map(projectQuestionGroupCards(db, workset, workset.cardRows(dbIds), draftContext,
     { scoped: true, paperAnalysis }).map(card => [card.id, card]))
   const importMeta = cards.size < groupIds.length ? read('import-meta.json') : null
-  const reading = consumption.selections.find(selection => selection.mode === 'canonical' && selection.familyContractId === 'reading')
-  const readingById = new Map((reading?.projectedOccurrences ?? []).map(occurrence => [occurrence.groupId, occurrence]))
+  const { officialAnswers } = immutablePublicationSourceForConsumption(consumption)
+  const canonicalFirstQuestions = new Map(consumption.selections
+    .filter(selection => selection.mode === 'canonical')
+    .flatMap(selection => selection.projectedOccurrences.map(occurrence => [occurrence.groupId, occurrence.numbering[0]?.questionId])))
+  let corrections
   return groupIds.flatMap(id => {
     const group = asset.content.groups?.[id]
     if (!group) return []
-    // Screen's validated Reading occurrence resolves the official answer even
-    // when the sealed paper asset omits the optional embedded copy.
-    const firstQuestion = readingById.get(id)?.questions?.find(question => question.questionId === group.questionIds?.[0])
-    const answerPreview = firstQuestion?.options?.find(option => option.optionId === firstQuestion.correctOptionId)?.label
-      ?? paperAssetAnswerPreview(asset, group)
+    const firstQuestionId = group.questionIds?.[0]
+    // The sealed Source Capture carries official answers even when the Screen
+    // occurrence or compatibility asset omits them.
+    let answerPreview = paperAssetAnswerPreview(asset, group)
+    if (firstQuestionId && canonicalFirstQuestions.get(id) === firstQuestionId
+      && Object.hasOwn(officialAnswers, firstQuestionId)) {
+      const officialAnswer = officialAnswers[firstQuestionId]
+      answerPreview = officialAnswer.trim()
+      // Universal writes this marker for effective answers. Use it only to
+      // trigger one exact-publication lookup of the approved correction.
+      if (typeof asset.answerKey?.answers?.[firstQuestionId]?.officialAnswer === 'string') {
+        corrections ??= answerCorrectionsByQuestion(readPublishedAnswerCorrections({ db, consumption }))
+        if (corrections.get(firstQuestionId)?.officialAnswer === officialAnswer) {
+          answerPreview = effectiveAnswer(corrections, firstQuestionId, officialAnswer).trim()
+        }
+      }
+    }
     const card = cards.get(id)
     if (card) {
       // A current claim allows the bank-backed draft controls and editorial

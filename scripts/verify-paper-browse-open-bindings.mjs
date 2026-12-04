@@ -5,11 +5,13 @@ import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { sha256 } from '../shared/paper-canonical/stable.mjs'
 import { publishCanonicalPaperPublication } from '../server/paper-canonical/publication.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { reconcileGroupOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 import { createPaperBrowseOpenRoutes } from '../server/paper-browse/paperBrowseOpen.mjs'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { answerCorrectionPublication, validateAnswerCorrections } from '../server/paper-import/answerCorrections.mjs'
 import { publishPaperImportPackage } from '../server/paper-import/publisher.mjs'
 import { paperAssetForPublishedVersion } from '../server/paper-import/storage.mjs'
 import { readImportPackageFromDirectory } from '../server/paper-import/validator.mjs'
@@ -17,7 +19,7 @@ import { makeCanonicalImportAdmissionRequest } from '../test-fixtures/paper-cano
 
 const bindingCase = process.argv[2]
 if (!bindingCase) {
-  for (const scenario of ['direct', 'ordinary-to-direct', 'standalone-answer', 'ordinary-layout', 'ordinary-published-seal']) {
+  for (const scenario of ['direct', 'ordinary-to-direct', 'standalone-answer', 'answer-corrections', 'ordinary-layout', 'ordinary-published-seal']) {
     execFileSync(process.execPath, [fileURLToPath(import.meta.url), scenario], { stdio: 'inherit' })
   }
 }
@@ -158,28 +160,122 @@ async function verifyFixture() {
   }
 
   if (bindingCase === 'standalone-answer') {
-    const questionId = 'q-2024-jslk-021'
+    const official = [
+      ['q-2024-jslk-021', 'C', 21, 2.5],
+      ['q-2024-jslk-036', 'A', 36, 2.5],
+      ['q-2024-jslk-041', 'A', 41, 1],
+      ['q-2024-jslk-056', 'A', 56, 1.5],
+    ]
     const revised = fixture.map(file => {
-      if (file.fileName !== 'paper-asset.json') return file
-      const asset = JSON.parse(file.buffer)
-      assert.equal(asset.answerKey.answers[questionId].answer, 'C')
-      delete asset.answerKey.answers[questionId]
-      return { ...file, buffer: Buffer.from(JSON.stringify(asset)) }
+      if (file.fileName === 'paper-asset.json') {
+        const asset = JSON.parse(file.buffer)
+        for (const [questionId] of official) delete asset.answerKey.answers[questionId]
+        return { ...file, buffer: Buffer.from(JSON.stringify(asset)) }
+      }
+      if (file.fileName === 'answer-key.json') {
+        const answerKey = JSON.parse(file.buffer)
+        for (const [questionId, answer, questionNo, score] of official) {
+          answerKey.answers[questionId] = { questionId, answer, questionNo, score }
+        }
+        return { ...file, buffer: Buffer.from(JSON.stringify(answerKey)) }
+      }
+      return file
     })
     publish(revised, 1)
     const current = await ready('v1')
-    assert.equal(current.asset.answerKey.answers[questionId], undefined)
-    assert.equal(db.prepare('SELECT answer FROM questions WHERE id = ?').get(questionId).answer, 'C')
-    const groupId = current.asset.content.questions[questionId].groupId
-    assert.equal(current.asset.content.groups[groupId].questionIds[0], questionId)
-    console.log('Official reading answer C was published independently; the sealed asset has no embedded copy')
-    const card = payload => payload.groupCards.find(row => row.id === groupId)
-    assert.equal(card(current).answerPreview, 'C')
-    db.prepare("UPDATE questions SET answer = 'A' WHERE id = ?").run(questionId)
-    assert.equal(card(await ready('v1')).answerPreview, 'C')
-    publish(revised, 2)
-    assert.equal(card(await ready('v1')).answerPreview, 'C')
-    console.log('PASS source-bound answer C in current and historical reading cards, independent of the bank answer')
+    assert.equal(Object.hasOwn(current.consumption, 'officialAnswers'), false)
+    const cases = official.map(([questionId, answer]) => {
+      assert.equal(current.asset.answerKey.answers[questionId], undefined)
+      assert.equal(db.prepare('SELECT answer FROM questions WHERE id = ?').get(questionId).answer, answer)
+      const groupId = current.asset.content.questions[questionId].groupId
+      assert.equal(current.asset.content.groups[groupId].questionIds[0], questionId)
+      return { questionId, groupId, answer }
+    })
+    const selectedCards = payload => cases.map(({ groupId }) => payload.groupCards.find(card => card.id === groupId))
+    const previews = payload => selectedCards(payload).map(card => card.answerPreview)
+    const expected = cases.map(({ answer }) => answer)
+    console.log('Published standalone official answers (Reading, Seven Choices, Cloze, Grammar Fill):', { expected, cards: previews(current) })
+    assert.deepEqual(previews(current), expected)
+    const updateAnswer = db.prepare("UPDATE questions SET answer = 'B' WHERE id = ?")
+    for (const { questionId } of cases) updateAnswer.run(questionId)
+    assert.deepEqual(previews(await ready('v1')), expected)
+    const clozeQuestionId = 'q-2024-jslk-041'
+    const changedAnswer = revised.map(file => {
+      if (file.fileName !== 'answer-key.json') return file
+      const answerKey = JSON.parse(file.buffer)
+      answerKey.answers[clozeQuestionId].answer = 'D'
+      return { ...file, buffer: Buffer.from(JSON.stringify(answerKey)) }
+    })
+    publish(changedAnswer, 2)
+    const expectedV2 = cases.map(({ questionId, answer }) => questionId === clozeQuestionId ? 'D' : answer)
+    assert.deepEqual(previews(await ready('v2')), expectedV2)
+    const historical = await ready('v1')
+    assert.deepEqual(previews(historical), expected)
+    assert.ok(selectedCards(historical).every(card => card.draftPaperButtonState === 'disabled'))
+    const removeGroup = db.prepare('DELETE FROM question_groups WHERE id = ?')
+    for (const { groupId } of cases) removeGroup.run(groupId)
+    const unpromoted = await ready('v2')
+    assert.deepEqual(previews(unpromoted), expectedV2)
+    assert.ok(selectedCards(unpromoted).every(card => card.printUnavailableReason === '题组尚未入库，暂不可加入草稿卷'))
+    for (const group of Object.values(unpromoted.asset.content.groups).filter(group => group.groupType === 'writing')) {
+      assert.equal(unpromoted.groupCards.find(card => card.id === group.groupId).answerPreview, '')
+    }
+    console.log('PASS publication answers in current, historical and asset-only cards; writing without questions stays empty')
+    return
+  }
+
+  if (bindingCase === 'answer-corrections') {
+    const questionId = 'q-2024-jslk-041'
+    const views = fixture.map(file => {
+      if (file.fileName === 'paper-asset.json') {
+        const asset = JSON.parse(file.buffer)
+        asset.answerKey.answers[questionId] = { questionId, questionNo: 41, officialAnswer: 'A', answer: 'C' }
+        return { ...file, buffer: Buffer.from(JSON.stringify(asset)) }
+      }
+      if (file.fileName === 'answer-key.json') {
+        const answerKey = JSON.parse(file.buffer)
+        answerKey.answers[questionId] = { questionId, questionNo: 41, answer: 'A', score: 1 }
+        return { ...file, buffer: Buffer.from(JSON.stringify(answerKey)) }
+      }
+      return file
+    })
+    const cardAnswer = payload => {
+      const groupId = payload.asset.content.questions[questionId].groupId
+      return payload.groupCards.find(card => card.id === groupId).answerPreview
+    }
+    const commitApprovedCorrection = (version, correctedAnswer) => {
+      const run = db.prepare(`SELECT id, publish_report_json FROM paper_import_runs
+        WHERE paper_id = ? AND asset_version = ? AND status = 'published'`).get(paperId, version)
+      const report = JSON.parse(run.publish_report_json)
+      assert.equal(report.versionName, `v${version}`)
+      const { sourceAsset: sourceBytes } = publicationInput(views)
+      const sourceAsset = JSON.parse(sourceBytes)
+      const source = {
+        paperId, listening: {}, answers: [{ questionId, value: 'A' }],
+        groups: [{ questions: [sourceAsset.content.questions[questionId]] }],
+      }
+      const sourceDigest = sha256(sourceBytes)
+      const declaration = validateAnswerCorrections({ paperId, sourceDigest,
+        corrections: [{ questionId, officialAnswer: 'A', correctedAnswer, reason: 'fixture evidence' }],
+      }, source, sourceDigest)
+      // Use a real writer's registration, then attach the approved declaration
+      // in the same persisted report shape used by Universal publication.
+      report.answerCorrections = answerCorrectionPublication(JSON.stringify(declaration), {
+        approvalId: `fixture-approval-${version}`, revisionId: `fixture-revision-${version}`,
+        bundleDigest: sourceDigest, approvedBy: 'fixture-owner', approvedAt: '2026-01-01T00:00:00Z',
+      })
+      db.prepare('UPDATE paper_import_runs SET publish_report_json = ? WHERE id = ?')
+        .run(JSON.stringify(report), run.id)
+    }
+    publish(views, 1)
+    assert.equal(cardAnswer(await ready('v1')), 'A', 'Unauthorised asset marker must not override official A')
+    commitApprovedCorrection(1, 'B')
+    assert.equal(cardAnswer(await ready('v1')), 'B')
+    publish(views, 2)
+    commitApprovedCorrection(2, 'D')
+    assert.equal(cardAnswer(await ready('v2')), 'D')
+    assert.equal(cardAnswer(await ready('v1')), 'B')
+    console.log('PASS approved corrections follow exact archive: v1 B, v2 D; unapproved marker C ignored')
     return
   }
 

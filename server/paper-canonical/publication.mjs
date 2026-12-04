@@ -2310,6 +2310,9 @@ function validateConsumptionPublication({
   } catch {
     // Canonical-only historical publications need not have a compatibility asset.
   }
+  const officialAnswers = Object.freeze(Object.fromEntries(validated.sourceCapture.assertions
+    .filter(assertion => assertion.authority === 'official')
+    .map(assertion => [assertion.questionId, assertion.answer])))
   return {
     manifest,
     selection: { ...canonicalSelections(validated, contract, sourceAsset), ...(playbackUi ? { playbackUi } : {}),
@@ -2329,11 +2332,15 @@ function validateConsumptionPublication({
       authorityRef: Object.freeze(structuredClone(manifest.authority)),
       // The compiler rejects conflicting official assertions. A listening-only
       // unofficial answer can survive compilation when its provenance is proven.
-      answers: Object.freeze(Object.fromEntries(['unofficial', 'official'].flatMap(authority =>
-        validated.sourceCapture.assertions.filter(a => a.authority === authority).map(a => [a.questionId, a.answer])))),
-      officialListeningAnswers: Object.freeze(Object.fromEntries(validated.sourceCapture.assertions
-        .filter(a => a.authority === 'official' && a.questionId.startsWith('question:listening:'))
-        .map(a => [a.questionId, a.answer]))),
+      answers: Object.freeze({
+        ...Object.fromEntries(validated.sourceCapture.assertions
+          .filter(assertion => assertion.authority === 'unofficial')
+          .map(assertion => [assertion.questionId, assertion.answer])),
+        ...officialAnswers,
+      }),
+      officialAnswers,
+      officialListeningAnswers: Object.freeze(Object.fromEntries(Object.entries(officialAnswers)
+        .filter(([questionId]) => questionId.startsWith('question:listening:')))),
       listeningTranscripts: Object.freeze(Object.fromEntries(validated.groups
         .filter(group => group.variant.family === 'listening')
         .flatMap(group => group.variant.transcriptSegments.filter(segment => segment.content?.length)
