@@ -1,0 +1,200 @@
+import { defineRoute } from '../router/index.mjs'
+import { isHumanReviewOwner, readReviewProductInventory } from '../import-review/importReviewRoutes.mjs'
+import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
+import { loadPublicationBoundSourceAssetRepresentation } from '../paper-canonical/sourceAssetRepresentation.mjs'
+import { committedAssetPaths, publicationNotFound, publicationSourceRef, readCommittedAssetJson } from '../paper-canonical/visibility.mjs'
+import { loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
+import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
+
+export const PAPER_BROWSE_OPEN_PATH = '/api/paper-browse/open'
+const INVENTORY_TIMEOUT_MS = 500
+const legacySidecars = new Map([
+  ['reading', 'reading-choice-analysis-v1.json'],
+  ['seven-choices', 'seven-choices-analysis-v1.json'],
+])
+
+function requestError(status, code, message) {
+  return Object.assign(new Error(message), { status, code })
+}
+
+function readTarget(searchParams) {
+  const paperId = searchParams.get('paperId')
+  const version = searchParams.get('version')
+  const reviewRevision = searchParams.get('reviewRevision')
+  if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(paperId || '')
+    || ['paperId', 'version', 'reviewRevision'].some(key => searchParams.getAll(key).length > 1)
+    || (version !== null && !/^v[1-9]\d*$/.test(version))
+    || (reviewRevision !== null && !/^rev-[a-f0-9-]{36}$/.test(reviewRevision))
+    || (version && reviewRevision)) {
+    throw requestError(400, 'PAPER_BROWSE_TARGET_INVALID', 'An exact paper target with at most one version or review revision is required')
+  }
+  return { paperId, version, reviewRevision, consumerId: 'screen' }
+}
+
+function legacyAnalysis(consumption, readSidecar) {
+  const sidecars = {}
+  for (const { familyContractId, mode } of consumption.selections) {
+    const file = legacySidecars.get(familyContractId)
+    if (mode === 'legacy' && file) sidecars[file] = readSidecar(file) ?? null
+  }
+  return sidecars
+}
+
+function validateTextConsumption(consumption) {
+  // Phase 2 will carry the bytes out-of-band and preserve the full contract.
+  if (consumption.mediaArtifacts?.some(media => media.encodedBytes != null || media.displayVariant?.encodedBytes != null)) {
+    throw requestError(409, 'PAPER_BROWSE_MEDIA_TRANSPORT_REQUIRED', 'This publication requires the paper media transport')
+  }
+}
+
+function publishedAsset(root, publication, consumption, screenSource) {
+  const { paperId, sourceAssetVersion } = consumption
+  const reject = message => { throw requestError(409, 'PAPER_BROWSE_ASSET_INVALID', message) }
+  const paths = committedAssetPaths(root, paperId, publication, false)
+  if (!paths) reject('The bound paper asset is unavailable')
+  const representation = loadPublicationBoundSourceAssetRepresentation({
+    versionDir: paths.baseDir, publicationSource: immutablePublicationSourceForConsumption(consumption),
+    label: 'Screen paper source', reject, allowMaterialization: true, validatedScreenSource: screenSource,
+  })
+  const asset = representation.kind === 'source_materialization'
+    ? screenSource?.compatibilityAsset
+    : representation.asset
+  if (asset?.paper?.paperId !== paperId || asset?.paper?.assetVersion !== sourceAssetVersion
+    || !Array.isArray(asset?.content?.blocks)) reject('The bound Screen compatibility asset is unavailable or has a different identity')
+  return asset
+}
+
+function retryable(code, error) {
+  return { status: 'error', code, error, retryable: true }
+}
+
+function inventoryFailure(error) {
+  return retryable(error.code || 'PAPER_BROWSE_PDF_INVENTORY_FAILED', '暂时无法读取试卷 PDF 库存')
+}
+
+function prepareInventory(db, consumption) {
+  try {
+    return publishedProductReport({ db, consumption })
+  } catch (error) {
+    if (error.code !== 'FROZEN_PRODUCTS_INVALID') throw error
+    return { failure: retryable(error.code, error.message) }
+  }
+}
+
+async function readInventory({ request, response }, prepared, consumption) {
+  if (prepared.failure) return prepared.failure
+  if (!prepared.report) return { status: 'unavailable' }
+  const controller = new AbortController()
+  const { signal } = controller
+  function disconnect() { controller.abort(new Error('Paper open client disconnected')) }
+  function close() { if (!response.writableEnded) disconnect() }
+  const timer = setTimeout(() => controller.abort(new Error('Paper product inventory timed out')), INVENTORY_TIMEOUT_MS)
+  function cleanup() {
+    clearTimeout(timer)
+    request.off('aborted', disconnect)
+    response.off('close', close)
+    response.off('finish', cleanup)
+  }
+  request.once('aborted', disconnect)
+  response.once('close', close)
+  response.once('finish', cleanup)
+  try {
+    if (request.aborted || response.destroyed) disconnect()
+    signal.throwIfAborted()
+    const { manifest } = await loadStoredProductsFromReport({ report: prepared.report, consumption, signal })
+    return { status: 'ok', inventory: { paperId: consumption.paperId, publicationDigest: consumption.publicationDigest,
+      ...frozenProductInventory(manifest.files) } }
+  } catch (error) {
+    if (signal.aborted) return retryable('PAPER_BROWSE_PDF_INVENTORY_TIMEOUT', '读取试卷 PDF 库存超时')
+    return inventoryFailure(error)
+  } finally { cleanup() }
+}
+
+function ownerReviewSummary(getStore, paperId, publication) {
+  try {
+    return { status: 'ok', detail: getStore().productReviewSummary(paperId, publication) }
+  } catch (error) {
+    if (error.code === 'IMPORT_REVIEW_NOT_FOUND') {
+      return { status: 'ok', detail: { paperId, latest: null, discussionThreadId: null, published: null } }
+    }
+    return retryable('PAPER_BROWSE_PRODUCT_REVIEW_FAILED', '暂时无法读取试卷审阅信息')
+  }
+}
+
+export function createPaperBrowseOpenRoutes({ getReviewStore, selectBoundedQuestionGroupCards }) {
+  return [defineRoute('GET', /^\/api\/paper-browse\/open$/, async input => {
+    const { context, response, url } = input
+    const { draftPaperStore, paperAssetsDir, sendJson, session, authMode } = context
+    try {
+      const target = readTarget(url.searchParams)
+      const { paperId, reviewRevision } = target
+      const owner = isHumanReviewOwner(context)
+      if (reviewRevision && !owner) throw requestError(403, 'forbidden', 'forbidden')
+      const actorScope = { authMode, userId: session?.userId ?? null, role: session?.role ?? null, accountKind: session?.accountKind ?? null }
+      const draftRefs = draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context))
+
+      if (reviewRevision) {
+        const draftSummary = draftRefs.itemRefs.length
+          ? context.withQuestionGroupWorkset(null, workset => draftPaperStore.projectCurrentDraftPaper(draftRefs, workset).summary)
+          : draftPaperStore.projectCurrentDraftPaper(draftRefs).summary
+        const store = getReviewStore()
+        const { revision, preview, compatibility } = store.productPreviewForRevision(reviewRevision)
+        if (revision.paperId !== paperId || preview.consumption?.paperId !== paperId || preview.paperAsset?.paper?.paperId !== paperId) {
+          throw publicationNotFound()
+        }
+        validateTextConsumption(preview.consumption)
+        const productReview = ownerReviewSummary(() => store, paperId, null)
+        let pdfInventory
+        try { pdfInventory = { status: 'ok', inventory: readReviewProductInventory(store, reviewRevision) } }
+        catch (error) { pdfInventory = inventoryFailure(error) }
+        return sendJson(response, 200, { ...target, actorScope, compatibility, draftSummary,
+          consumption: preview.consumption, asset: preview.paperAsset,
+          sourceAssetVersion: preview.consumption.sourceAssetVersion ?? null, publicationDigest: null,
+          assetBase: `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/asset`,
+          legacyAnalysis: legacyAnalysis(preview.consumption, file => preview.analysisSidecars?.[file]),
+          figures: [], groupCards: [], pdfInventory, productReview })
+      }
+
+      const { payload, inventory } = context.withReadablePaperGroupWorkset(target, ({ db, workset, consumption, publication, screenSource }) => {
+        validateTextConsumption(consumption)
+        const asset = publishedAsset(paperAssetsDir, publication, consumption, screenSource)
+        const { summary: draftSummary, draftContext } = draftPaperStore.projectCurrentDraftPaper(draftRefs, workset)
+        const groupIds = [...new Set(consumption.selections.flatMap(selection => selection.groupIds))]
+        const sources = workset.sources(groupIds)
+        const claims = workset.resolve(groupIds)
+        const candidates = groupIds.filter(id => {
+          const sourcePaperId = publicationSourceRef(sources.get(id)?.file_ref)?.[1]
+          return (sourcePaperId || claims.get(id)?.paperId) === paperId
+        })
+        const groupCards = selectBoundedQuestionGroupCards(db, candidates, draftContext)
+          .map(card => ({ ...card, canonicalPaperId: paperId }))
+        const read = file => readCommittedAssetJson(paperAssetsDir, paperId, publication, file, { preferLatest: false })
+        const figures = read('figures/manifest.json')?.figures
+        return {
+          payload: { ...target, version: publication.version_name, actorScope, consumption, asset, draftSummary, groupCards,
+            sourceAssetVersion: consumption.sourceAssetVersion, publicationDigest: consumption.publicationDigest,
+            assetBase: `/paper-assets/${paperId}/versions/${publication.version_name}`,
+            legacyAnalysis: legacyAnalysis(consumption, file => read(`analyses/${file}`)),
+            figures: Array.isArray(figures) ? figures : [] },
+          inventory: prepareInventory(db, consumption),
+        }
+      }, { includeScreenSource: true })
+      const { consumption } = payload
+      if (owner) {
+        payload.productReview = ownerReviewSummary(getReviewStore, paperId, {
+          sourceAssetVersion: consumption.sourceAssetVersion, publicationDigest: consumption.publicationDigest,
+        })
+      }
+      const pdfInventory = await readInventory(input, inventory, consumption)
+      if (!response.destroyed) sendJson(response, 200, { ...payload, pdfInventory })
+    } catch (error) {
+      if (response.destroyed) return
+      const status = error.status || (error.code === 'CANONICAL_CONSUMPTION_REJECTED' ? 409 : 0)
+      if (!status) throw error
+      sendJson(response, status, { error: error.message, code: error.code,
+        ...(error.diagnostics && { diagnostics: error.diagnostics }),
+        ...(error.reasonCode && { reasonCode: error.reasonCode }),
+        ...(error.compatibility && { compatibility: error.compatibility }) })
+    }
+  })]
+}

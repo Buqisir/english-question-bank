@@ -26,6 +26,7 @@ import { createGroupWorkingSet } from './paper-canonical/groupWorkingSet.mjs'
 import { placeholders, sqliteBatches } from './paper-canonical/sqliteBatches.mjs'
 import { loadPublicationBoundSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
 import { createPaperCanonicalConsumerRoutes } from './paper-canonical/consumerRoutes.mjs'
+import { createPaperBrowseOpenRoutes, PAPER_BROWSE_OPEN_PATH } from './paper-browse/paperBrowseOpen.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
@@ -461,6 +462,7 @@ const serverRoutes = [
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
+  ...createPaperBrowseOpenRoutes({ getReviewStore: getImportReviewStore, selectBoundedQuestionGroupCards }),
   ...createImportReviewRoutes({
     getStore: getImportReviewStore,
     openDatabase,
@@ -569,16 +571,17 @@ function withCanonicalConsumerRuntime(callback) {
   }
 }
 
-function loadCanonicalConsumption(input) {
-  return withCanonicalConsumerRuntime((runtime) => runtime.load(input))
+function loadCanonicalConsumption(input, onValidatedSource) {
+  return withCanonicalConsumerRuntime((runtime) => runtime.load(input, onValidatedSource))
 }
 
-export function withReadablePaperGroupWorkset(input, action) {
+export function withReadablePaperGroupWorkset(input, action, { includeScreenSource = false } = {}) {
   return withQuestionGroupWorkset(null, (workset, db) => {
     const target = requireReadablePublication(input.paperId, input.version)
     if (target) workset.assertPublicationCoverage(input.paperId, target)
-    const consumption = loadCanonicalConsumption(input)
-    return runSynchronousBankRead(action, { db, workset, consumption })
+    let screenSource
+    const consumption = loadCanonicalConsumption(input, includeScreenSource ? source => { screenSource = source } : undefined)
+    return runSynchronousBankRead(action, { db, workset, consumption, publication: target, screenSource })
   })
 }
 
@@ -1467,10 +1470,10 @@ function selectQuestionGroupCards(db, whereClause = '', params = [], draftContex
   return withQuestionGroupWorkset(db, workset => readQuestionGroupCards(db, workset, whereClause, params, draftContext))
 }
 
-function selectBoundedQuestionGroupCards(db, ids) {
+function selectBoundedQuestionGroupCards(db, ids, draftContext = EMPTY_DRAFT_CONTEXT) {
   if (!ids.length) return []
   return withQuestionGroupWorkset(db, workset => projectQuestionGroupCards(
-    db, workset, workset.cardRows(ids), EMPTY_DRAFT_CONTEXT, { scoped: true },
+    db, workset, workset.cardRows(ids), draftContext, { scoped: true },
   ))
 }
 
@@ -4042,7 +4045,8 @@ const server = createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host || '127.0.0.1'}`)
   const isDraftSummaryRequest = request.method === 'GET' && url.pathname === '/api/draft-papers/current'
     && url.searchParams.has('summary')
-  if (isDraftSummaryRequest || publicListeningNotebookRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))) {
+  if (url.pathname === PAPER_BROWSE_OPEN_PATH || isDraftSummaryRequest
+    || publicListeningNotebookRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))) {
     response.setHeader('cache-control', 'private, no-store')
   }
 

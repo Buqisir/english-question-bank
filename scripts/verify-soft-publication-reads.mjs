@@ -2,7 +2,7 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -91,6 +91,9 @@ try {
     return { cookie: `${AUTH_COOKIE_NAME}=${createSession(users, user.id)}` }
   }
   const owner = session('owner'), member = session('member')
+  const importer = createUser(users, { username: 'agent', passwordHash: 'unused', role: 'member' })
+  users.prepare("UPDATE users SET account_kind = 'import_agent' WHERE id = ?").run(importer.id)
+  const agent = { cookie: `${AUTH_COOKIE_NAME}=${createSession(users, importer.id)}` }
   const bearer = { authorization: `Bearer ${createAgentToken(users, { name: 'probe' }).token}` }
   await new Promise(resolve => provider.listen(0, '127.0.0.1', resolve))
   const reservation = createServer()
@@ -103,6 +106,7 @@ try {
     import { appendFileSync, existsSync } from 'node:fs'
     const bank = ${JSON.stringify(bankPath)}
     const users = ${JSON.stringify(usersPath)}
+    const review = ${JSON.stringify(path.join(output, 'review.sqlite'))}
     const marker = ${JSON.stringify(metricMarker)}
     const log = ${JSON.stringify(metricFile)}
     globalThis.fixtureOpenBanks = new Set()
@@ -113,7 +117,7 @@ try {
       constructor(...args) {
         super(...args)
         const [file] = args
-        this.database = file === bank ? 'bank' : file === users ? 'user' : null
+        this.database = file === bank ? 'bank' : file === users ? 'user' : file === review ? 'review' : null
         if (this.database === 'bank') globalThis.fixtureOpenBanks.add(this)
         record(this.database, 'open')
       }
@@ -178,19 +182,26 @@ try {
       return { ...loaded, source: source.replace(pdfCall, 'globalThis.mutateFixtureAuthorization()\\n      ' + pdfCall) }
     } })
   `
-  async function startApi() {
+  async function startApi(overrides = {}) {
     child = spawn(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(preload)}`, 'server/api.mjs'], { cwd: root, env: {
       ...process.env, QUESTION_BANK_VERIFY_AUDIT_LOG: traceLog, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
       QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: space,
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
+      QUESTION_BANK_BUILD_ID: 'fixture',
       DEEPSEEK_API_URL: `http://127.0.0.1:${provider.address().port}`, DEEPSEEK_API_KEY: 'fixture',
+      ...overrides,
     }, stdio: ['ignore', 'pipe', 'inherit'] })
     let startup = ''
     await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
       startup = (startup + chunk).slice(-500)
       if (startup.includes('Question bank API listening')) resolve()
     })), once(child, 'exit').then(() => { throw new Error('API exited during startup') })])
+  }
+  async function stopApi() {
+    const stopped = once(child, 'exit')
+    child.kill()
+    await stopped
   }
   await startApi()
 
@@ -207,13 +218,14 @@ try {
     }
     return text
   }
+  let lastMeasurement
   async function measure(label, action) {
     writeFileSync(metricFile, '')
     writeFileSync(metricMarker, label)
     try {
       const result = await action()
       const events = readFileSync(metricFile, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line))
-      const totals = Object.fromEntries(['bank', 'user'].map(database => {
+      const totals = Object.fromEntries(['bank', 'user', 'review'].map(database => {
         const selected = events.filter(event => event.database === database)
         return [database, { opened: selected.filter(event => event.action === 'open').length,
           closed: selected.filter(event => event.action === 'close').length,
@@ -223,12 +235,79 @@ try {
       assert.equal(totals.bank.opened, 1, label)
       assert.equal(totals.bank.closed, 1, label)
       assert.equal(totals.user.opened, totals.user.closed, label)
+      assert.equal(totals.review.opened, totals.review.closed, label)
       console.log(JSON.stringify({ ownershipRequest: label, ...totals }))
+      lastMeasurement = totals
       return result
     } finally {
       rmSync(metricMarker, { force: true })
     }
   }
+  const openCache = { cacheControl: 'private, no-store' }
+  const browseOpen = id => `/api/paper-browse/open?paperId=${id}`
+  const staffOpen = browseOpen(paperId)
+  const publicOpen = browseOpen(publicPaper.paperId)
+  const reviewOpen = `${staffOpen}&reviewRevision=${reviewed.revision.id}`
+  await check({}, publicOpen, 401, openCache)
+  await check(agent, publicOpen, 403, openCache)
+  await check(member, staffOpen, 404, openCache)
+  await check(member, reviewOpen, 403, openCache)
+  await check(owner, `${reviewOpen}&version=v1`, 400, openCache)
+  await check(owner, `${staffOpen}&version=v99`, 404, openCache)
+  const staffOverview = JSON.parse(await measure('paper browse open staff', () => check(owner, staffOpen, 200, openCache)))
+  assert.equal(staffOverview.publicationDigest, source.publicationDigest)
+  assert.equal(staffOverview.assetBase, `/paper-assets/${paperId}/versions/v1`)
+  assert.equal(staffOverview.asset.paper.paperId, paperId)
+  assert.equal(staffOverview.draftSummary, null)
+  assert.equal(staffOverview.pdfInventory.status, 'ok')
+  assert.equal(staffOverview.actorScope.role, 'owner')
+  assert.deepEqual(staffOverview.productReview, { status: 'ok', detail: { paperId, latest: null, discussionThreadId: null, published: null } })
+  assert.ok(staffOverview.groupCards.some(card => card.id === groupId && card.canonicalPaperId === paperId))
+  assert.ok(staffOverview.groupCards.every(card => card.canonicalPaperId === paperId))
+  const initialBrowseReads = lastMeasurement
+  db.exec(`WITH RECURSIVE extra(n) AS (VALUES(1) UNION ALL SELECT n + 1 FROM extra WHERE n < 128)
+    INSERT INTO question_groups(id, passage_id, group_type, title, difficulty)
+    SELECT 'unrelated-browse-' || n, (SELECT passage_id FROM question_groups LIMIT 1), 'other', 'Unrelated', 'low' FROM extra;
+    INSERT INTO questions(id, group_id, difficulty)
+      SELECT id || '-q', id, 'low' FROM question_groups WHERE id GLOB 'unrelated-browse-*';
+    INSERT INTO options(id, question_id, label)
+      SELECT id || '-a', id, 'A' FROM questions WHERE id GLOB 'unrelated-browse-*';`)
+  try {
+    assert.deepEqual(JSON.parse(await measure('paper browse open with unrelated groups', () => check(owner, staffOpen, 200, openCache))), staffOverview)
+    assert.deepEqual(lastMeasurement, initialBrowseReads)
+    for (const [table, key, value] of [
+      ['question_groups', 'id', groupId], ['questions', 'group_id', groupId], ['options', 'question_id', reading.questionIds[0]],
+    ]) {
+      const plan = db.prepare(`EXPLAIN QUERY PLAN SELECT * FROM ${table} WHERE ${key} IN (?)`).get(value).detail
+      assert.match(plan, /^SEARCH /, plan)
+      console.log('PASS paper browse bounded plan', plan)
+    }
+  } finally {
+    db.exec("DELETE FROM options WHERE id GLOB 'unrelated-browse-*'; DELETE FROM questions WHERE id GLOB 'unrelated-browse-*'; DELETE FROM question_groups WHERE id GLOB 'unrelated-browse-*'")
+  }
+  const sealedFile = path.join(staffRoot, 'versions/v1/canonical/source-asset.bin')
+  const undamagedFile = `${sealedFile}.fixture-original`
+  renameSync(sealedFile, undamagedFile)
+  try {
+    writeFileSync(sealedFile, 'damaged fixture')
+    assert.equal(JSON.parse(await check(owner, staffOpen, 409, openCache)).code, 'CANONICAL_CONSUMPTION_REJECTED')
+    await check(member, staffOpen, 404, openCache)
+  } finally { renameSync(undamagedFile, sealedFile) }
+  assert.deepEqual(JSON.parse(await check(owner, `${staffOpen}&version=v1`, 200, openCache)), staffOverview)
+  const mediaPending = await check(member, publicOpen, 409, openCache)
+  assert.equal(JSON.parse(mediaPending).code, 'PAPER_BROWSE_MEDIA_TRANSPORT_REQUIRED')
+  assert.ok(!mediaPending.includes('encodedBytes'))
+  setVisibility('public')
+  // Before the legacy-latest fixture below, the promoted staff version has no
+  // public latest pointer. Exercise the now-public bound archive explicitly.
+  const publicOverview = JSON.parse(await check(member, `${staffOpen}&version=v1`, 200, openCache))
+  assert.equal(publicOverview.actorScope.role, 'member')
+  assert.equal(publicOverview.asset.paper.paperId, paperId)
+  assert.equal(Object.hasOwn(publicOverview, 'productReview'), false)
+  assert.equal(publicOverview.draftSummary, null)
+  assert.ok(!JSON.stringify(publicOverview).includes('source-references-v1.json'))
+  setVisibility('staff')
+
   async function verify(headers, visible) {
     const status = visible ? 200 : 404
     const list = JSON.parse(await check(headers, '/api/question-groups', 200)).questionGroups
@@ -319,6 +398,8 @@ try {
   invalidateGroupOwnership(db)
   const hiddenWholePaper = `/api/paper-canonical/consumption?paperId=${paperId}`
   const draftItem = '/api/draft-papers/current/items'
+  assert.equal(JSON.parse(await check(member, staffOpen, 404, openCache)).code, 'PUBLICATION_NOT_FOUND')
+  assert.equal(JSON.parse(await check(owner, staffOpen, 503, openCache)).code, 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE')
   await check(member, hiddenWholePaper, 404)
   await check(member, `/api/question-groups/${groupId}`, 404)
   await check(member, draftItem, 404, { body: { groupId } })
@@ -330,6 +411,9 @@ try {
   assert.equal(users.prepare('SELECT count(*) AS n FROM draft_papers').get().n, 0, 'failed ownership admission did not write a draft')
   reconcileOwnership()
   const draft = await verify(owner, true)
+  const activeOpen = JSON.parse(await check(owner, staffOpen, 200, openCache))
+  assert.deepEqual(activeOpen.draftSummary, { id: draft, count: 1 })
+  assert.equal(activeOpen.groupCards.find(card => card.id === groupId)?.draftPaperButtonState, 'in_current_draft')
   assert.equal(users.prepare('SELECT count(*) AS n FROM draft_paper_items WHERE draft_paper_id = ?').get(draft).n, 1)
   await verify(member, false)
   assert.ok(!(await check(bearer, '/api/agent/v1/papers', 200)).includes(paperId))
@@ -453,6 +537,10 @@ try {
     (paper_id, version_name, source_asset_version, publication_digest, is_current, visibility)
     VALUES (?, 'v99', 99, 'newer-public-version', 1, 'public')`).run(paperId)
   reconcileOwnership()
+  const history = JSON.parse(await check(owner, `${staffOpen}&version=v1`, 200, openCache))
+  assert.equal(history.publicationDigest, source.publicationDigest)
+  assert.equal(history.assetBase, `/paper-assets/${paperId}/versions/v1`)
+  await check(member, `${staffOpen}&version=v1`, 404, openCache)
   await verifySavedPdf(true)
   users.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(savedRow.user_id)
   await verifySavedPdf(false)
@@ -482,7 +570,8 @@ try {
     JSON.stringify({ ...source, sourceAssetVersion: 1 }))
   setVisibility('public')
   await verifySavedPdf(true, false)
-  await verify(member, true)
+  const memberDraft = await verify(member, true)
+  assert.deepEqual(JSON.parse(await check(member, staffOpen, 200, openCache)).draftSummary, { id: memberDraft, count: 1 })
   await check(bearer, `/api/agent/v1/papers/${paperId}`, 200)
   const archive = path.join(assets, paperId, 'versions/v2')
   mkdirSync(archive)
@@ -571,9 +660,7 @@ try {
     }
   } finally { shipped.close() }
 
-  const stopped = once(child, 'exit')
-  child.kill()
-  await stopped
+  await stopApi()
   const lease = acquireReviewCompatibilityLeader()
   assert.ok(lease)
   try {
@@ -586,6 +673,102 @@ try {
     migrateGroupOwnershipFixture(db, assets)
     await check(member, `/api/paper-canonical/consumption?paperId=${publicPaper.paperId}`, 200)
   } finally { lease.release() }
+
+  // The same registered revision is read through the real owner API. Keeping
+  // both API processes serial avoids comparing a different local data scope.
+  await stopApi()
+  const reviewEnv = { QUESTION_BANK_IMPORT_OPS_DB: path.join(output, 'review.sqlite'),
+    QUESTION_BANK_IMPORT_OPS_ROOT: path.join(output, 'files') }
+  await startApi(reviewEnv)
+  const previewOpen = JSON.parse(await check(owner, reviewOpen, 200, openCache))
+  assert.equal(previewOpen.reviewRevision, reviewed.revision.id)
+  assert.equal(previewOpen.publicationDigest, null)
+  assert.equal(previewOpen.compatibility.result, 'equal')
+  assert.equal(previewOpen.pdfInventory.status, 'ok')
+  assert.deepEqual(previewOpen.groupCards, [])
+  const wrongPaperReview = `${publicOpen}&reviewRevision=${reviewed.revision.id}`
+  await check(owner, wrongPaperReview, 404, openCache)
+  const reportOverview = JSON.parse(await measure('paper browse open with review summary', () => check(owner, staffOpen, 200, openCache)))
+  assert.equal(reportOverview.productReview.detail.latest.id, reviewed.revision.id)
+  assert.equal(reportOverview.productReview.detail.published.publicationDigest, source.publicationDigest)
+  assert.equal(reportOverview.pdfInventory.status, 'ok')
+  assert.deepEqual(JSON.parse(await check(owner, `/api/import-reviews/papers/${paperId}/product-review?publicationDigest=${source.publicationDigest}&sourceAssetVersion=1`, 200)), reportOverview.productReview.detail)
+
+  await stopApi()
+  setVisibility('public')
+  await startApi({ USER_DATA_DB: path.join(directory, 'open-users.sqlite') })
+  const publicBootstrap = JSON.parse(await check({}, staffOpen, 200, openCache))
+  assert.deepEqual(publicBootstrap.actorScope, { authMode: 'open', userId: null, role: null, accountKind: null })
+  assert.equal(publicBootstrap.draftSummary, null)
+  assert.equal(Object.hasOwn(publicBootstrap, 'productReview'), false)
+  await check({}, reviewOpen, 403, openCache)
+  setVisibility('staff')
+  await check({}, staffOpen, 404, openCache)
+
+  await stopApi()
+  const frozenReport = db.prepare(`SELECT publish_report_json FROM paper_import_runs
+    WHERE paper_id = ? AND asset_version = 1 AND status = 'published'`).get(paperId)
+  const report = JSON.parse(frozenReport.publish_report_json)
+  const descriptor = report.fileStorage.files['products/manifest-v1.json']
+  const bytes = readFileSync(path.join(output, 'blobs/eqb-blobs/v1/sha256', descriptor.sha256.slice(7)))
+  let hold = false
+  let requestArrived
+  let transportClosed
+  const snapshotsAtBlob = []
+  const remote = createServer((request, response) => {
+    if (!request.url.split('?')[0].endsWith(descriptor.sha256.slice(7))) {
+      response.writeHead(404).end()
+      return
+    }
+    if (existsSync(metricMarker)) {
+      const events = readFileSync(metricFile, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+      snapshotsAtBlob.push(events.filter(event => ['open', 'close'].includes(event.action)))
+    }
+    response.once('close', () => transportClosed?.(response.writableEnded))
+    response.writeHead(200, { 'content-length': bytes.length })
+    if (hold) response.write(bytes.subarray(0, 4))
+    else response.end(bytes)
+    requestArrived?.()
+  })
+  try {
+    await new Promise(resolve => remote.listen(0, '127.0.0.1', resolve))
+    const host = `127.0.0.1:${remote.address().port}`
+    report.fileStorage.store = `r2:${host}/fixture`
+    db.prepare(`UPDATE paper_import_runs SET publish_report_json = ?
+      WHERE paper_id = ? AND asset_version = 1 AND status = 'published'`).run(JSON.stringify(report), paperId)
+    await startApi({ ...reviewEnv, QUESTION_BANK_FILE_STORE: 'r2', QUESTION_BANK_R2_BUCKET: 'fixture',
+      QUESTION_BANK_R2_ENDPOINT: `http://${host}`, QUESTION_BANK_R2_ACCESS_KEY_ID: 'fixture', QUESTION_BANK_R2_SECRET_ACCESS_KEY: 'fixture' })
+    const remoteOpen = JSON.parse(await measure('paper browse open before remote manifest', () => check(owner, staffOpen, 200, openCache)))
+    assert.equal(remoteOpen.pdfInventory.status, 'ok', JSON.stringify(remoteOpen.pdfInventory))
+    assert.deepEqual(snapshotsAtBlob[0].map(({ database, action }) => `${database}:${action}`), [
+      'user:open', 'user:close', 'user:open', 'user:close', 'user:open', 'user:close',
+      'bank:open', 'bank:close', 'review:open', 'review:close',
+    ])
+    console.log('PASS paper browse snapshots closed before remote blob I/O', JSON.stringify(snapshotsAtBlob[0]))
+
+    hold = true
+    let closed = new Promise(resolve => { transportClosed = resolve })
+    const timeout = JSON.parse(await check(owner, staffOpen, 200, openCache))
+    assert.equal(timeout.pdfInventory.code, 'PAPER_BROWSE_PDF_INVENTORY_TIMEOUT')
+    assert.equal(timeout.pdfInventory.retryable, true)
+    assert.equal(await closed, false, 'deadline closes the incomplete remote body')
+    const controller = new AbortController()
+    const arrived = new Promise(resolve => { requestArrived = resolve })
+    closed = new Promise(resolve => { transportClosed = resolve })
+    const disconnected = fetch(`http://127.0.0.1:${port}${staffOpen}`, { headers: owner, signal: controller.signal })
+    await arrived
+    controller.abort()
+    await assert.rejects(disconnected, { name: 'AbortError' })
+    assert.equal(await closed, false, 'real client socket disconnect closes the incomplete remote body')
+    hold = false
+    assert.equal(JSON.parse(await check(owner, staffOpen, 200, openCache)).pdfInventory.status, 'ok')
+    console.log('PASS paper browse product stock timeout and real client socket disconnect cancel remote body; normal GET succeeds')
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) await stopApi()
+    remote.closeAllConnections()
+    await new Promise(resolve => remote.close(resolve))
+  }
+  console.log('PASS paper browse open role, publication/revision, draft, media and inventory contracts')
   console.log('PASS migration under compatibility lock, legacy and pending assets, point query plans and dictionary examples')
   console.log('PASS publication read gate across discovery, search, canonical, drafts, products, token catalog and audio')
   console.log('PASS saved PDF binds cold and cached renders, rejects in-flight demotion without writing, and retains public and legacy access')

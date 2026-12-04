@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fstatSync, openSync, readFileSync, statSync } from 'node:fs'
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { sqliteBatchSize, sqliteBatches } from './sqliteBatches.mjs'
@@ -318,8 +318,8 @@ export function boundPublicationPaths(root, source, reader = requestPublicationR
 
 // latest is replaced by rename. Check the opened file and the directory on both
 // sides of the read, including the case where the original directory comes back.
-export function readCommittedAssetJson(root, paperId, row, relative) {
-  const current = row.legacy || row.is_current === 1
+export function readCommittedAssetJson(root, paperId, row, relative, { preferLatest = true } = {}) {
+  const current = preferLatest && (row.legacy || row.is_current === 1)
   const paths = committedAssetPaths(root, paperId, row, current)
   if (!paths) return null
   const file = path.join(paths.baseDir, relative)
@@ -341,7 +341,15 @@ export function readCommittedAssetJson(root, paperId, row, relative) {
     } finally { if (fd !== undefined) closeSync(fd) }
   }
   const archive = resolvePaperAssetReadPaths(root, paperId, row.version_name)
-  try { return JSON.parse(readFileSync(path.join(archive.baseDir, relative))) }
+  try {
+    let file = path.join(archive.baseDir, relative)
+    if (!preferLatest) {
+      const expectedDir = path.resolve(realpathSync(root), paperId, 'versions', row.version_name)
+      file = realpathSync(file)
+      if (!file.startsWith(`${expectedDir}${path.sep}`)) return null
+    }
+    return JSON.parse(readFileSync(file))
+  }
   catch (error) { if (error.code === 'ENOENT' || error instanceof SyntaxError) return null; throw error }
 }
 

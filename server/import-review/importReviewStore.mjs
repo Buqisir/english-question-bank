@@ -2183,6 +2183,22 @@ export function createImportReviewStore({
     return withDb(false, db => publicationForFeedback(db, paperId, input))
   }
 
+  function productReviewSummary(paperId, publication = null) {
+    return withDb(false, db => {
+      db.exec('BEGIN')
+      try {
+        const paper = db.prepare(`SELECT p.discussion_thread_id, r.id AS latestId
+          FROM import_review_papers p LEFT JOIN import_review_revisions r
+            ON r.id = p.latest_revision_id AND r.paper_id = p.paper_id
+          WHERE p.paper_id = ?`).get(paperId)
+        if (!paper) throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Paper not found', 404)
+        return { paperId, latest: paper.latestId ? { id: paper.latestId } : null,
+          discussionThreadId: paper.discussion_thread_id || null,
+          published: publication ? publicationForFeedback(db, paperId, publication) : null }
+      } finally { db.exec('ROLLBACK') }
+    })
+  }
+
   function currentPublicationReceipts(currents) {
     return withDb(false, db => {
       const lookup = db.prepare(`SELECT id, revision_id FROM import_review_promotions
@@ -3897,6 +3913,7 @@ export function createImportReviewStore({
     sealedPublicationCommitmentForRevision,
     projectionForRevision,
     publishedReview,
+    productReviewSummary,
     publicationRequest,
     grantPublicationRequest,
     registerPublicationRequest,

@@ -73,22 +73,40 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
     maxAttempts: 1, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' }) : null
   const key = file => { checkDescriptor(file); return `eqb-blobs/v1/sha256/${file.sha256.slice(7)}` }
   const identity = backend === 'local' ? 'local' : `r2:${new URL(endpoint).host}/${bucket}`
-  async function get(file) {
+  async function get(file, { signal } = {}) {
     const name = key(file)
     if (!s3) {
       assertPaperStorageMounted([rootDir], storageEnv)
-      return checked(await readFile(path.join(rootDir, name)), file)
+      return checked(await readFile(path.join(rootDir, name), { signal }), file)
     }
-    const result = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: name }), { abortSignal: AbortSignal.timeout(120_000) })
-    if (result.ContentLength !== file.byteLength) { result.Body?.destroy(); throw new Error('Remote blob length mismatch') }
-    const chunks = []
-    let size = 0
-    for await (const chunk of result.Body) {
-      size += chunk.length
-      if (size > file.byteLength) { result.Body.destroy(); throw new Error('Remote blob exceeds its bound') }
-      chunks.push(chunk)
+    const deadline = AbortSignal.timeout(120_000)
+    const abortSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
+    const result = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: name }), { abortSignal })
+    const body = result.Body
+    // Let iteration report the abort after closing the body, even if a custom
+    // client returned headers as cancellation was already being delivered.
+    const abort = () => body?.destroy()
+    abortSignal.addEventListener('abort', abort, { once: true })
+    try {
+      abortSignal.throwIfAborted()
+      if (result.ContentLength !== file.byteLength) throw new Error('Remote blob length mismatch')
+      const chunks = []
+      let size = 0
+      for await (const chunk of body) {
+        abortSignal.throwIfAborted()
+        size += chunk.length
+        if (size > file.byteLength) throw new Error('Remote blob exceeds its bound')
+        chunks.push(chunk)
+      }
+      abortSignal.throwIfAborted()
+      return checked(Buffer.concat(chunks), file)
+    } catch (error) {
+      abortSignal.throwIfAborted()
+      throw error
+    } finally {
+      abortSignal.removeEventListener('abort', abort)
+      if (!body?.readableEnded) body?.destroy()
     }
-    return checked(Buffer.concat(chunks), file)
   }
   async function put(bytes, mediaType = 'application/octet-stream') {
     const file = { sha256: sha256(bytes), byteLength: bytes.length, mediaType }

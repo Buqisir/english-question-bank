@@ -2293,11 +2293,15 @@ function validateConsumptionPublication({
   }
   let paperSourceType = null
   let paperTitle = null
+  let compatibilityAsset = null
+  let compatibilityAssetBytes = null
   const paperHeaderTitle = validatedPaperHeaderTitle(manifest.paperHeader)
   try {
     const paperAssetBytes = store.readVersionArtifact(ref, 'paper-asset.json')
     if (paperAssetBytes) {
       const asset = readJsonBytes(paperAssetBytes, 'paper asset')
+      compatibilityAsset = asset
+      compatibilityAssetBytes = paperAssetBytes
       paperSourceType = asset.sources?.sourceType
       if (asset.paper?.paperId === manifest.paperId && typeof asset.paper.title === 'string') paperTitle = asset.paper.title
       // Compatibility metadata is not bound for Universal NCK1. It cannot
@@ -2314,6 +2318,8 @@ function validateConsumptionPublication({
     visibleStructure: canonicalVisibleStructure(validated),
     profileRef: structuredClone(validated.plan.profileRef),
     mediaArtifacts: canonicalMediaArtifacts(validated),
+    compatibilityAsset,
+    compatibilityAssetBytes,
     publicationSource: Object.freeze({
       paperId: manifest.paperId,
       versionName: ref.versionName,
@@ -2507,7 +2513,7 @@ export async function loadPaperForConsumption(request, store) {
  * preserving the exact validation and whole-family selection performed by the
  * async loader above. Async legacy projectors are intentionally rejected.
  */
-export function loadPaperForConsumptionSync(request, store) {
+export function loadPaperForConsumptionSync(request, store, onValidatedSource) {
   const consumer = resolveConsumerContract(request.consumerContract || consumerContractRefs[request.consumerId])
   if (!consumer.ok) return { disposition: 'incompatible', diagnostics: consumer.issues }
   let code
@@ -2548,6 +2554,8 @@ export function loadPaperForConsumptionSync(request, store) {
         profileRef,
         mediaArtifacts,
         publicationSource,
+        compatibilityAsset,
+        compatibilityAssetBytes,
       } = validateConsumptionPublication({
         ref,
         manifestBytes,
@@ -2556,7 +2564,7 @@ export function loadPaperForConsumptionSync(request, store) {
         store,
         contract: selectedConsumer.contract,
       })
-      return readyConsumption(
+      const consumption = readyConsumption(
         selectedRequest,
         ref,
         manifest,
@@ -2566,6 +2574,10 @@ export function loadPaperForConsumptionSync(request, store) {
         mediaArtifacts,
         publicationSource,
       )
+      onValidatedSource?.({ sourceAsset, compatibilityAsset,
+        compatibilityIsSealed: compatibilityAssetBytes !== null && Buffer.from(sourceAsset.buffer, sourceAsset.byteOffset, sourceAsset.byteLength)
+          .equals(compatibilityAssetBytes) })
+      return consumption
     } catch (error) {
       // Public synchronous consumers are strict: an admitted-but-invalid
       // publication is incompatible and never re-enters legacy projection.

@@ -162,7 +162,7 @@ export function readFrozenProducts(rootDir, { required = false, readArtifact = n
 
 // SQLite's successful publication report commits these files, not a mutable
 // latest folder. No fallback rendering and no adopting an unreviewed PDF.
-function publishedProductReport({ db, consumption }) {
+export function publishedProductReport({ db, consumption }) {
   const { versionName, report } = readPublishedImportReport(db, consumption, reject)
   const commitment = report?.pdfProducts
   if (!commitment) return { versionName, report: null }
@@ -184,13 +184,17 @@ export function readPublishedProducts({ db, paperAssetsDir, consumption, require
   return products
 }
 
-export async function loadStoredProducts({ db, consumption, edition, blobStore = configuredBlobStore() }) {
-  const { report } = publishedProductReport({ db, consumption })
+export async function loadStoredProducts(options) {
+  const { report } = publishedProductReport(options)
+  return loadStoredProductsFromReport({ ...options, report })
+}
+
+export async function loadStoredProductsFromReport({ report, consumption, edition, blobStore = configuredBlobStore(), signal }) {
   if (!report) reject('没有唯一的发布文件记录')
   const storage = report.fileStorage
   if (!storage || storage.schemaVersion !== 'review-file-storage-v1' || storage.store !== blobStore.identity
     || storage.bundleDigest !== report.pdfProducts.bundleDigest) reject('正式文件存储未接通或版本不一致')
-  const manifestBytes = await blobStore.get(storage.files?.[PRODUCT_MANIFEST])
+  const manifestBytes = await blobStore.get(storage.files?.[PRODUCT_MANIFEST], { signal })
   const digest = sha256(manifestBytes)
   if (digest !== report.pdfProducts.manifestDigest) reject('已审产品清单字节不同')
   const manifest = JSON.parse(manifestBytes.toString('utf8'))
@@ -200,7 +204,7 @@ export async function loadStoredProducts({ db, consumption, edition, blobStore =
   if (edition !== undefined) {
     const file = manifest.files.find(file => file.path === `products/${edition}.pdf`)
     if (!file) reject('产品不存在')
-    const buffer = await blobStore.get(storage.files?.[file.path])
+    const buffer = await blobStore.get(storage.files?.[file.path], { signal })
     assertPdfBytes(buffer, file)
     bytes[file.path] = buffer
   }

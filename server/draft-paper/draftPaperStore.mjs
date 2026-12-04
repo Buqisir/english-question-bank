@@ -1,4 +1,4 @@
-import { createPublicationReader, groupHidden, matchesReadablePublication, paperHidden, publicationNotFound, requestPublicationReader, requireReadablePublication } from '../paper-canonical/visibility.mjs'
+import { createPublicationReader, groupHidden, matchesReadablePublication, paperHidden, publicationNotFound, requestPublicationReader, requireReadablePublication, withBankPublicationSnapshot } from '../paper-canonical/visibility.mjs'
 // draft-desk-b step4 (SW-5 retirement, plan.md "步4"): the Vivliostyle CLI
 // export line that used to live in exportDraftPaperPdf below (execFileSync +
 // mkdtempSync + copyFileSync + a scratch tempdir under `exportDir`) is gone —
@@ -17,7 +17,7 @@ import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerR
 import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
 import { frozenProductInventory, frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
-import { frozenProductResult, loadStoredProducts } from '../paper-import/frozenProducts.mjs'
+import { frozenProductResult, loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
 import {
   loadCanonicalGrammarFillPrintChrome,
 } from '../paper-canonical/grammarFillPrintSourceBinding.mjs'
@@ -436,7 +436,7 @@ export function createDraftPaperStore({
       .get(userId) || null
   }
 
-  function getCurrentDraftPaperSummary(userId) {
+  function readCurrentDraftPaperRefs(userId) {
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: true })
     let current
@@ -458,15 +458,24 @@ export function createDraftPaperStore({
     } finally {
       userDb.close()
     }
-    if (!current) return null
-    const summary = { id: current.id, count: itemRefs.length }
-    if (!itemRefs.length) return summary
+    return { current, itemRefs }
+  }
+
+  function projectCurrentDraftPaper({ current, itemRefs }, workset) {
+    if (current && itemRefs.length) workset?.preloadSourceRefs(itemRefs.map(row => row.group_id))
+    if (!current || (itemRefs.length && hasHiddenDraftItem(itemRefs, workset))) {
+      return { summary: null, draftContext: { currentDraftPaperId: null, groupIds: new Set() } }
+    }
+    return { summary: { id: current.id, count: itemRefs.length },
+      draftContext: { currentDraftPaperId: current.id, groupIds: new Set(itemRefs.map(row => row.group_id)) } }
+  }
+
+  function getCurrentDraftPaperSummary(userId) {
+    const refs = readCurrentDraftPaperRefs(userId)
+    if (!refs.itemRefs.length) return projectCurrentDraftPaper(refs).summary
     const bankDb = openDatabase({ readOnly: true })
     try {
-      return withQuestionGroupWorkset(bankDb, workset => {
-        workset?.preloadSourceRefs(itemRefs.map(row => row.group_id))
-        return hasHiddenDraftItem(itemRefs, workset) ? null : summary
-      })
+      return withQuestionGroupWorkset(bankDb, workset => projectCurrentDraftPaper(refs, workset).summary)
     } finally {
       bankDb.close()
     }
@@ -1794,20 +1803,24 @@ export function createDraftPaperStore({
   // Assemblies below still render because teachers can change their selection.
   async function getPublishedPaperProducts(paperId, expectedPublicationDigest, edition) {
     if (!/^sha256:[a-f0-9]{64}$/.test(expectedPublicationDigest || '')) throw new Error('缺少精确试卷版本')
-    requireReadablePublication(paperId)
     const db = openDatabase({ readOnly: true })
+    let prepared
     try {
-      const version = db.prepare(`SELECT v.asset_version FROM canonical_paper_publications AS c
-        JOIN paper_asset_versions AS v ON v.paper_id = c.paper_id AND c.version_name = 'v' || v.asset_version
-        WHERE c.paper_id = ? AND c.publication_digest = ? AND v.status = 'published'`).get(paperId, expectedPublicationDigest)
-      if (!version) throw new Error('此试卷版本尚未发布')
-      requireReadablePublication(paperId, `v${version.asset_version}`)
-      return await loadStoredProducts({ db, edition, consumption: {
-        paperId, sourceAssetVersion: version.asset_version, publicationDigest: expectedPublicationDigest,
-      } })
+      prepared = withBankPublicationSnapshot(db, () => {
+        requireReadablePublication(paperId)
+        const version = db.prepare(`SELECT v.asset_version, c.version_name FROM canonical_paper_publications AS c
+          JOIN paper_asset_versions AS v ON v.paper_id = c.paper_id AND c.version_name = v.version_name
+            AND c.source_asset_version = v.asset_version
+          WHERE c.paper_id = ? AND c.publication_digest = ? AND v.status = 'published'`).get(paperId, expectedPublicationDigest)
+        if (!version) throw new Error('此试卷版本尚未发布')
+        requireReadablePublication(paperId, version.version_name)
+        const consumption = { paperId, sourceAssetVersion: version.asset_version, publicationDigest: expectedPublicationDigest }
+        return { consumption, report: publishedProductReport({ db, consumption }).report }
+      })
     } finally {
       db.close()
     }
+    return loadStoredProductsFromReport({ ...prepared, edition })
   }
   async function getPublishedPaperProduct(paperId, edition, expectedPublicationDigest) {
     frozenProductLabel(edition)
@@ -2112,6 +2125,8 @@ export function createDraftPaperStore({
     exportDraftPaperPdf,
     getCurrentDraftPaperRow,
     getCurrentDraftPaperSummary,
+    readCurrentDraftPaperRefs,
+    projectCurrentDraftPaper,
     getDraftPaper,
     getDraftPaperPagination,
     getDraftPaperProduct,

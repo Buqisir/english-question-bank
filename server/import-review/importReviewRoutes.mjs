@@ -93,8 +93,32 @@ function route(handler) {
   }
 }
 
+export function isHumanReviewOwner(context) {
+  return context.session?.role === 'owner' && context.session?.accountKind !== 'import_agent'
+}
+
+export function readReviewProductInventory(store, revisionId) {
+  const { revision, filePath } = store.verifiedFileForRead(revisionId, PRODUCT_MANIFEST)
+  if (revision.reviewKind !== 'candidate') {
+    throw reviewError('IMPORT_REVIEW_CANDIDATE_REQUIRED', 'A finalized Candidate is required', 409)
+  }
+  const manifest = JSON.parse(readFileSync(filePath, 'utf8'))
+  const expectedFiles = manifestProductFiles(manifest)
+  if (manifest.paperId !== revision.manifest.paperId || manifest.files?.length !== expectedFiles.length) {
+    throw reviewError('FROZEN_PRODUCTS_INVALID', 'Frozen product inventory differs from its revision', 409)
+  }
+  for (const [index, expected] of expectedFiles.entries()) {
+    const { file } = store.verifiedFileForRead(revisionId, expected.path)
+    const product = manifest.files[index]
+    if (product.path !== expected.path || product.sha256 !== file.sha256 || product.byteLength !== file.byteLength) {
+      throw reviewError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Frozen product differs from its revision', 409)
+    }
+  }
+  return { paperId: manifest.paperId, revisionId, ...frozenProductInventory(expectedFiles) }
+}
+
 function requireOwner(response, context) {
-  if (context.session?.role === 'owner' && context.session?.accountKind !== 'import_agent') {
+  if (isHumanReviewOwner(context)) {
     return true
   }
   context.sendJson(response, 403, { error: 'forbidden' })
@@ -931,14 +955,12 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     response, context, match, url,
   }) => {
     if (!requireOwner(response, context)) return
-    const { paperId, latest, discussionThreadId } = store.paperDetail(
-      decodeURIComponent(match[1]), { includeProjection: false },
-    )
-    const published = url.searchParams.has('publicationDigest') ? store.publishedReview(paperId, {
+    const paperId = decodeURIComponent(match[1])
+    const publication = url.searchParams.has('publicationDigest') ? {
       publicationDigest: url.searchParams.get('publicationDigest'),
       sourceAssetVersion: Number(url.searchParams.get('sourceAssetVersion')),
-    }) : null
-    context.sendJson(response, 200, { paperId, latest: latest ? { id: latest.id } : null, discussionThreadId, published })
+    } : null
+    context.sendJson(response, 200, store.productReviewSummary(paperId, publication))
   })))
 
   routes.push(defineRoute('POST', /^\/api\/import-reviews\/papers\/([^/]+)\/issues$/, route(async ({
@@ -1304,24 +1326,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireReviewer(response, context)) return
     const revisionId = decodeURIComponent(match[1])
-    const { revision, filePath } = store.verifiedFileForRead(revisionId, PRODUCT_MANIFEST)
-    if (revision.reviewKind !== 'candidate') {
-      throw reviewError('IMPORT_REVIEW_CANDIDATE_REQUIRED', 'A finalized Candidate is required', 409)
-    }
-    const manifest = JSON.parse(readFileSync(filePath, 'utf8'))
-    const expectedFiles = manifestProductFiles(manifest)
-    if (manifest.paperId !== revision.manifest.paperId || manifest.files?.length !== expectedFiles.length) {
-      throw reviewError('FROZEN_PRODUCTS_INVALID', 'Frozen product inventory differs from its revision', 409)
-    }
-    for (const [index, expected] of expectedFiles.entries()) {
-      const { file } = store.verifiedFileForRead(revisionId, expected.path)
-      const product = manifest.files[index]
-      if (product.path !== expected.path || product.sha256 !== file.sha256 || product.byteLength !== file.byteLength) {
-        throw reviewError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Frozen product differs from its revision', 409)
-      }
-    }
-    context.sendJson(response, 200, { paperId: manifest.paperId, revisionId,
-      ...frozenProductInventory(expectedFiles) })
+    context.sendJson(response, 200, readReviewProductInventory(store, revisionId))
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/pagination$/, route(({

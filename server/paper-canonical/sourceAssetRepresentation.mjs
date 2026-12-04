@@ -88,28 +88,33 @@ export function loadPublicationBoundSourceAssetRepresentation({
   label,
   allowMaterialization = false,
   sealedDocxOnly = false,
+  validatedScreenSource,
 }) {
   if (!publicationSource) reject(`${label} publication binding is unavailable`)
   const isDocx = publicationSource.mediaType === docxMediaType
-  const sealedBytes = readSealedPublicationSource(versionDir)
+  const sealedBytes = validatedScreenSource?.sourceAsset ?? readSealedPublicationSource(versionDir)
   if (!sealedBytes) reject(`${label} asset is unavailable`)
   if (
     sealedBytes.byteLength !== publicationSource.byteLength
-    || digestBytes(sealedBytes) !== publicationSource.sha256
+    || (!validatedScreenSource && digestBytes(sealedBytes) !== publicationSource.sha256)
   ) {
     reject(`${label} digest disagrees`)
   }
   let sourceAsset
   if (isDocx && sealedDocxOnly) return { kind: 'docx_source', asset: sealedBytes }
   if (isDocx) {
-    const assetPath = path.join(versionDir, 'paper-asset.json')
-    const projection = existsSync(assetPath) && readFileSync(assetPath)
-    if (!projection || projection.equals(sealedBytes)) {
-      return { kind: 'docx_source', asset: sealedBytes }
+    if (validatedScreenSource) {
+      sourceAsset = validatedScreenSource.compatibilityAsset
+      if (!sourceAsset) return { kind: 'docx_source', asset: sealedBytes }
+    } else {
+      const assetPath = path.join(versionDir, 'paper-asset.json')
+      const projection = existsSync(assetPath) && readFileSync(assetPath)
+      if (!projection || projection.equals(sealedBytes)) return { kind: 'docx_source', asset: sealedBytes }
+      sourceAsset = parseJson(projection, reject, label)
     }
-    sourceAsset = parseJson(projection, reject, label)
   } else {
-    sourceAsset = parseJson(sealedBytes, reject, label)
+    sourceAsset = validatedScreenSource?.compatibilityIsSealed
+      ? validatedScreenSource.compatibilityAsset : parseJson(sealedBytes, reject, label)
   }
   return loadCanonicalSourceAssetRepresentation({
     sourceAsset,
