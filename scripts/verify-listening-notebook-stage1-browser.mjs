@@ -299,70 +299,254 @@ async function verifyList401(browser, base, sessionCookie) {
   }
 }
 
-async function verifyRestoreSequence(first, second, base, addItem) {
+async function verifyRetiredForm(browser, base, sessionCookie, peerSessionCookie, peerName, status) {
+  const context = await browser.newContext()
+  try {
+    await setSession(context, base, sessionCookie)
+    const first = await newTab(context)
+    const second = await newTab(context)
+    await front(first)
+    await first.goto(base + listView)
+    await button(first, '新建题本').click()
+    const edit = dialog(first, '新建题本')
+    await edit.getByRole('textbox').fill('旧账号仍未保存的题本')
+    const releaseIdentity = await holdIdentity(first)
+    const committed = Promise.withResolvers()
+    const deliverOldWrite = Promise.withResolvers()
+    const reply = first.waitForResponse(response => new URL(response.url()).pathname === notebooksApi && response.request().method() === 'POST')
+    await first.route(listRoute, async route => {
+      if (route.request().method() !== 'POST') return route.continue()
+      try {
+        const response = await route.fetch()
+        committed.resolve(response.status())
+        await deliverOldWrite.promise
+        await route.fulfill({ response })
+      } catch (error) {
+        committed.reject(error)
+        throw error
+      }
+    })
+    try {
+      await front(second)
+      await first.waitForFunction(() => !document.hasFocus())
+      if (status === 401) await context.clearCookies()
+      else await setSession(context, base, peerSessionCookie)
+      await front(first)
+      await button(edit, '创建题本').click()
+      assert.equal(await awaitGate(committed.promise, 'Old write did not reach the server'), status)
+      if (status === 401) await setSession(context, base, peerSessionCookie)
+      releaseIdentity()
+      await link(first, peerName).waitFor()
+      await button(first, '新建题本').click()
+      const field = edit.getByRole('textbox')
+      await field.fill('账号 B 的未保存输入')
+      await field.evaluate(element => {
+        window.notebookPeerField = element
+        window.notebookRetiredRefreshes = 0
+        window.addEventListener('eqb:auth-session-change', () => { window.notebookRetiredRefreshes++ })
+      })
+      deliverOldWrite.resolve()
+      assert.equal((await reply).status(), status)
+      await (await reply).finished()
+      await first.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const state = await first.evaluate(() => ({
+        refreshes: window.notebookRetiredRefreshes,
+        sameField: window.notebookPeerField.isConnected && window.notebookPeerField === document.querySelector('dialog[open] input'),
+        text: window.notebookPeerField.value,
+      }))
+      assert.deepEqual(state, { refreshes: 0, sameField: true, text: '账号 B 的未保存输入' }, `a retired ${status} must not replace B’s editing form`)
+      await screenshot(first, `retired-${status}-keeps-peer-editor`)
+      console.log(`PASS browser retired ${status}: same B input, same value, no additional session refresh`)
+    } finally {
+      releaseIdentity()
+      deliverOldWrite.resolve()
+    }
+  } finally {
+    await context.close()
+  }
+}
+
+async function verifyRestoreSequence(first, second, base, addItem, order) {
   await front(first)
   await first.goto(base + listView)
-  const id = await create(first, '恢复响应排序')
+  const id = await create(first, `恢复响应排序 ${order}`)
   const { items: [x, y] } = await addItem(id, [6, 7])
   const itemPath = item => `${notebooksApi}/${id}/items/${item.id}`
   const yRow = first.locator(`[data-notebook-item="${y.id}"]`)
   const share = button(first, '分享题本')
   const shareDialog = dialog(first, '分享题本')
   const undo = button(first, '撤销')
+  const sharePath = `${notebooksApi}/${id}/share`
+  const activeItems = async () => (await (await first.request.get(base + notebooksApi + '/' + id)).json()).items.map(item => item.id)
+  const restoreStarted = Promise.withResolvers()
+  const sendRestore = Promise.withResolvers()
+  const restoreCommitted = Promise.withResolvers()
+  const deliverRestore = Promise.withResolvers()
+  const shareCommitted = Promise.withResolvers()
+  const deliverShare = Promise.withResolvers()
+  const confirm = button(shareDialog, '创建分享')
+  let shareRequests = 0
   await first.goto(base + detailView(id))
   await button(yRow, /的更多操作$/).click()
   await first.getByRole('menuitem', { name: '移出题本', exact: true }).click()
   await undo.waitFor()
 
-  const held = Promise.withResolvers()
-  const release = Promise.withResolvers()
-  const oldAck = first.waitForResponse(reply => new URL(reply.url()).pathname === `${itemPath(y)}/restore`)
-  await first.route(`**${itemPath(y)}/restore`, async route => {
-    try {
+  if (order === 'new-after-refusal') {
+    const removed = await second.request.delete(base + itemPath(x), { headers: { origin: base } })
+    assert.equal(removed.status(), 200, await removed.text())
+    let restoreRequests = 0
+    first.on('request', request => {
+      if (new URL(request.url()).pathname === `${itemPath(y)}/restore`) restoreRequests++
+    })
+    const shareFinished = Promise.withResolvers()
+    const emptyShare = async route => {
       const response = await route.fetch()
-      held.resolve(response.status())
-      await release.promise
+      shareCommitted.resolve(response.status())
+      await deliverShare.promise
+      await route.fulfill({ response })
+      shareFinished.resolve()
+    }
+    await first.route(`**${sharePath}`, emptyShare)
+    try {
+      await share.click()
+      await confirm.click()
+      assert.equal(await awaitGate(shareCommitted.promise, 'Empty share did not reach its transaction'), 409)
+      // Programmatic activation reaches the toast handler even while the modal prevents pointer access.
+      await first.locator('.eqb-toast-action').evaluate(element => element.click())
+      await first.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      assert.deepEqual(await activeItems(), [])
+      assert.equal(restoreRequests, 0, 'a share write must also block a competing restore handler')
+    } finally {
+      deliverShare.resolve()
+      await awaitGate(shareFinished.promise, 'Held share response did not finish')
+      await first.unroute(`**${sharePath}`, emptyShare)
+    }
+    await shareDialog.getByText(emptyReason, { exact: true }).waitFor()
+    await button(shareDialog, '取消').click()
+    await first.locator('dialog[open]').waitFor({ state: 'detached' })
+    assert.equal(await share.isDisabled(), true)
+    const restored = first.waitForResponse(reply => new URL(reply.url()).pathname === `${itemPath(y)}/restore`)
+    await undo.click()
+    assert.equal((await restored).status(), 200)
+    assert.deepEqual(await activeItems(), [y.id])
+    await yRow.waitFor()
+    assert.equal(await share.isEnabled(), true)
+    await screenshot(first, 'new-restore-enables-sharing')
+    console.log('PASS browser restore: active share blocks the competing handler; fresh restore after 409 reaches DB and restores the DOM')
+    return
+  }
+
+  const oldAck = first.waitForResponse(reply => new URL(reply.url()).pathname === `${itemPath(y)}/restore`)
+  const holdRestore = async route => {
+    try {
+      restoreStarted.resolve()
+      if (order !== 'committed-old-ack') await sendRestore.promise
+      const response = await route.fetch()
+      restoreCommitted.resolve(response.status())
+      await deliverRestore.promise
       await route.fulfill({ response })
     } catch (error) {
-      held.reject(error)
+      restoreCommitted.reject(error)
       throw error
     }
-  }, { times: 1 })
+  }
+  await first.route(`**${itemPath(y)}/restore`, holdRestore)
+  const holdShare = async route => {
+    shareRequests++
+    try {
+      const response = await route.fetch()
+      shareCommitted.resolve(response.status())
+      await deliverShare.promise
+      await route.fulfill({ response })
+    } catch (error) {
+      shareCommitted.reject(error)
+      throw error
+    }
+  }
+  await first.route(`**${sharePath}`, holdShare)
+  async function finishRestore() {
+    deliverRestore.resolve()
+    const response = await oldAck
+    assert.equal(response.status(), 200)
+    await response.finished()
+    await first.waitForFunction(() => !document.querySelector('.eqb-toast-action[aria-disabled="true"]'))
+  }
   try {
     await undo.click()
-    assert.equal(await awaitGate(held.promise, 'Old restore did not commit'), 200)
-    for (const item of [x, y]) {
+    await awaitGate(restoreStarted.promise, 'Restore did not leave the UI')
+    if (order === 'committed-old-ack') assert.equal(await awaitGate(restoreCommitted.promise, 'Old restore did not commit'), 200)
+    for (const item of order === 'committed-old-ack' ? [x, y] : [x]) {
       const removed = await second.request.delete(base + itemPath(item), { headers: { origin: base } })
       assert.equal(removed.status(), 200, await removed.text())
     }
     await share.click()
-    const denied = first.waitForResponse(reply => new URL(reply.url()).pathname === `${notebooksApi}/${id}/share` && reply.request().method() === 'POST')
-    await button(shareDialog, '创建分享').click()
-    assert.equal((await denied).status(), 409)
+    await confirm.waitFor()
+    if (await confirm.isEnabled()) {
+      // Reproduce the unfenced sequence on the reviewed base with real transactions.
+      await confirm.click()
+      assert.equal(await awaitGate(shareCommitted.promise, 'Overlapping share did not reach the server'), 409)
+      sendRestore.resolve()
+      assert.equal(await awaitGate(restoreCommitted.promise, 'Delayed restore did not commit'), 200)
+      if (order === 'restore-first') {
+        await finishRestore()
+        await yRow.waitFor({ state: 'attached' })
+      }
+      deliverShare.resolve()
+      await shareDialog.getByText(emptyReason, { exact: true }).waitFor()
+      if (order !== 'restore-first') await finishRestore()
+      await button(shareDialog, '取消').click()
+      await first.locator('dialog[open]').waitFor({ state: 'detached' })
+      const dbRows = await activeItems()
+      if (order === 'committed-old-ack') {
+        assert.deepEqual(dbRows, [])
+        assert.equal(await yRow.count(), 0, 'an older restore ACK must not resurrect a deleted item after 409')
+      } else {
+        assert.deepEqual(dbRows, [y.id])
+        assert.equal(await yRow.count(), 1, `${order}: the UI reports empty although a later restore committed`)
+      }
+      assert.fail(`${order}: share creation reached the server while an item write was active`)
+    }
+
+    await confirm.evaluate(element => element.click())
+    assert.equal(shareRequests, 0)
+    sendRestore.resolve()
+    assert.equal(await awaitGate(restoreCommitted.promise, 'Delayed restore did not commit'), 200)
+    await finishRestore()
+    await confirm.waitFor()
+    assert.equal(await confirm.isEnabled(), true)
+    assert.equal(shareRequests, 0)
+
+    if (order !== 'committed-old-ack') {
+      assert.deepEqual(await activeItems(), [y.id])
+      assert.equal(await yRow.count(), 1)
+      deliverShare.resolve()
+      await confirm.click()
+      assert.equal(await awaitGate(shareCommitted.promise, 'Sequential share did not commit'), 200)
+      await shareDialog.getByRole('textbox', { name: '分享链接' }).waitFor()
+      await screenshot(first, `serial-restore-${order}`)
+      console.log(`PASS browser restore ${order}: attempted overlap blocked, real DB and DOM agree, sequential share succeeds`)
+      return
+    }
+
+    deliverShare.resolve()
+    await confirm.click()
+    assert.equal(await awaitGate(shareCommitted.promise, 'Sequential empty share did not commit'), 409)
     await shareDialog.getByText(emptyReason, { exact: true }).waitFor()
     await button(shareDialog, '取消').click()
     await first.locator('dialog[open]').waitFor({ state: 'detached' })
-  } finally {
-    release.resolve()
-  }
-  const oldResponse = await oldAck
-  assert.equal(oldResponse.status(), 200)
-  await oldResponse.finished()
-  await first.waitForFunction(() => !document.querySelector('.eqb-toast-action[aria-disabled="true"]'))
-  await first.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  const server = await first.request.get(base + notebooksApi + '/' + id)
-  assert.deepEqual((await server.json()).items, [])
-  assert.equal(await yRow.count(), 0, 'an older restore ACK must not resurrect a deleted item after 409')
-  assert.equal(await share.isDisabled(), true)
-  await screenshot(first, 'late-restore-remains-empty')
+    assert.deepEqual(await activeItems(), [])
+    assert.equal(await yRow.count(), 0)
+    assert.equal(await share.isDisabled(), true)
+    await screenshot(first, 'late-restore-remains-empty')
 
-  const restored = first.waitForResponse(reply => new URL(reply.url()).pathname === `${itemPath(y)}/restore`)
-  await undo.click()
-  assert.equal((await restored).status(), 200)
-  await yRow.waitFor()
-  assert.equal(await share.isEnabled(), true)
-  await screenshot(first, 'new-restore-enables-sharing')
-  console.log('PASS browser restore: a pre-409 ACK is ignored, a new post-409 restore re-enables sharing')
+    console.log('PASS browser restore: the old receipt settles before the empty refusal, which clears the DOM')
+  } finally {
+    sendRestore.resolve()
+    deliverRestore.resolve()
+    deliverShare.resolve()
+    await first.unroute(`**${itemPath(y)}/restore`, holdRestore)
+    await first.unroute(`**${sharePath}`, holdShare)
+  }
 }
 
 async function keyActivate(page, target) {
@@ -575,7 +759,10 @@ await verifyListeningNotebookApi({ async checkBrowser({ origin, sessionCookie, p
         ['keyboard revocation and 390 layout', () => verifyKeyboardAndNarrow(browser, base, sessionCookie, addItem)],
         ['account-bound create', () => verifyAccountBoundCreate(browser, base, sessionCookie, peerSessionCookie)],
         ['list 401 and identity 503', () => verifyList401(browser, base, sessionCookie)],
-        ['restore ACK after empty refusal', () => verifyRestoreSequence(first, second, base, addItem)],
+        ['retired create 409', () => verifyRetiredForm(browser, base, sessionCookie, peerSessionCookie, peerName, 409)],
+        ['retired create 401', () => verifyRetiredForm(browser, base, sessionCookie, peerSessionCookie, peerName, 401)],
+        ...['share-first', 'restore-first', 'committed-old-ack', 'new-after-refusal']
+          .map(order => [order, () => verifyRestoreSequence(first, second, base, addItem, order)]),
       ]
       const failed = []
       for (const [name, run] of cases) {

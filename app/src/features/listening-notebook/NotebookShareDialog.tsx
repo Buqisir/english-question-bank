@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useClipboardCopy } from '../../hooks/useClipboardCopy'
 import { Button } from '../../shared-ui/Button'
@@ -7,11 +7,17 @@ import { TextField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
 import { createNotebookShare, emptyNotebookShareReason, NotebookError, notebookErrorCopy, notebookShareUrl, revokeNotebookShare } from './api'
 
-export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItems, onShareChange, onShareEmpty, onNotebookUnavailable, emptyReturnFocus }: {
+export function NotebookShareDialog({
+  notebookId, notebookName, shareId, hasItems, itemWriteBusy,
+  beginShareCreation, finishShareCreation, onShareChange, onShareEmpty, onNotebookUnavailable, emptyReturnFocus,
+}: {
   notebookId: string
   notebookName: string
   shareId: string | null
   hasItems: boolean
+  itemWriteBusy: boolean
+  beginShareCreation: () => boolean
+  finishShareCreation: () => void
   onShareChange: (shareId: string | null) => void
   onShareEmpty: () => void
   onNotebookUnavailable: (status: 401 | 404) => void
@@ -32,9 +38,9 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
   const shareUrl = shareId ? notebookShareUrl(shareId) : ''
   const revoking = mode === 'revoke'
   const emptyUnshared = !shareId && !hasItems
-  const creationBlocked = !revoking && emptyUnshared
+  const creationBlocked = !revoking && (emptyUnshared || itemWriteBusy)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     alive.current = true
     return () => { alive.current = false }
   }, [])
@@ -60,6 +66,7 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
 
   async function save() {
     if (pending.current || creationBlocked) return
+    if (!revoking && !beginShareCreation()) return
     pending.current = true
     setBusy(true)
     setError('')
@@ -83,6 +90,7 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
         ? '整本题本暂不可分享。' : notebookErrorCopy(reason, revoking ? '撤销分享' : '创建分享'))
     } finally {
       pending.current = false
+      if (!revoking) finishShareCreation()
       if (alive.current) setBusy(false)
     }
   }

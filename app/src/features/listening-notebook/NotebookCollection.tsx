@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCurrentUser } from '../../auth/AuthGate'
 import { refreshSession } from '../../auth/session'
 import { Button } from '../../shared-ui/Button'
@@ -25,11 +25,17 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   const heading = useRef<HTMLHeadingElement>(null)
   const returnFocus = useRef<() => HTMLElement | null>(() => null)
   const writing = useRef(false)
+  const mountedUser = useRef<string | undefined>(undefined)
   const listRefresh = useRef<{ request: () => void; pause: () => void; resume: () => void } | null>(null)
   const refreshNotebookSession = useCallback(() => {
     setNotebooks(null)
     refreshSession()
   }, [])
+
+  useLayoutEffect(() => {
+    mountedUser.current = userId
+    return () => { mountedUser.current = undefined }
+  }, [userId])
 
   useEffect(() => {
     if (!userId) return
@@ -45,7 +51,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       const controller = new AbortController()
       inFlight = controller
       void listNotebooks(controller.signal).then(result => {
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted || mountedUser.current !== userId) return
         if (!result.userId) throw new Error('Notebook list response is missing its user id')
         if (result.userId !== userId) {
           needsRead = false
@@ -55,7 +61,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
         setNotebooks(result.notebooks)
         setLoadError('')
       }).catch(reason => {
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted || mountedUser.current !== userId) return
         if (reason instanceof NotebookError && reason.status === 401) {
           needsRead = false
           refreshNotebookSession()
@@ -141,23 +147,28 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
           fallback: () => heading.current,
         })
         await deleteNotebook(edit.notebook.id)
+        if (mountedUser.current !== userId) return
         if (nextFocus) returnFocus.current = nextFocus
         setNotebooks(items => items?.filter(item => item.id !== edit.notebook.id) ?? null)
       } else {
         const { notebook } = edit.kind === 'create' ? await createNotebook(name, userId) : await renameNotebook(edit.notebook.id, name)
+        if (mountedUser.current !== userId) return
         setNotebooks(items => [notebook, ...(items ?? []).filter(item => item.id !== notebook.id)])
       }
       saved = true
     } catch (reason) {
+      if (mountedUser.current !== userId) return
       if (reason instanceof NotebookError && (reason.status === 401 || reason.code === 'LISTENING_NOTEBOOK_ACTOR_CHANGED')) {
         refreshNotebookSession()
       } else {
         setError(notebookErrorCopy(reason, edit.kind === 'delete' ? '删除题本' : '保存题本'))
       }
     } finally {
-      writing.current = false
-      setBusy(false)
-      if (saved) closeEdit()
+      if (mountedUser.current === userId) {
+        writing.current = false
+        setBusy(false)
+        if (saved) closeEdit()
+      }
     }
   }
 
