@@ -97,9 +97,12 @@ attempt succeed. See [ADR-0026](docs/adr/0026-github-actions-ci-authority.md).
   Record verified procedures there. Keep credentials out of documentation and reuse the login for routine operations.
 - GitHub Actions `Deploy` is primary. After the latest main Verify attempt passes all eight jobs,
   every change deploys automatically, protected persistence paths included; no Owner approval
-  gate. Honor pauses. For protected-path diffs the plan classifies automatically: a schema
-  statement added or removed in the protected diff means `migration` (no code rollback
-  afterwards), otherwise `code-only`. Independent review before main stays required.
+  gate. Honor pauses. For protected-path diffs the plan classifies automatically and errs
+  toward `migration` (DB snapshot, no code rollback afterwards): any changed hunk near schema
+  DDL, data-changing SQL, the schema version, `PRAGMA` or `.exec(` counts; otherwise
+  `code-only`. A manual dispatch may only make it stricter. Schema code outside the protected
+  paths is not classified, so keep schema and backfills in those files. Independent review
+  before main stays required.
   Host configuration and stable launcher changes follow their separately authorized maintenance
   procedures. See [ADR-0027](docs/adr/0027-owner-local-website-deployment.md). (Owner 2026-12-04 定：
   「无论改哪个文件都能部署，不需要我审批」.)

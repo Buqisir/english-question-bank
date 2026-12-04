@@ -3798,8 +3798,8 @@ for (const scenario of ['paused', 'protected', 'protected-migration', 'auto', 'a
   const mutations = [], issues = [], output = []
   const paths = ['protected', 'protected-migration', 'approved'].includes(scenario) ? ['server/api.mjs'] : []
   const protectedDiff = scenario === 'protected-migration'
-    ? '+++ b/server/api.mjs\n+        db.exec(\'ALTER TABLE questions ADD COLUMN extra INTEGER\')'
-    : '+++ b/server/api.mjs\n+  return renderDraftProduct(id)'
+    ? '+++ b/server/api.mjs\n@@ -1 +1 @@\n+        db.exec(\'ALTER TABLE questions ADD COLUMN extra INTEGER\')'
+    : '+++ b/server/api.mjs\n@@ -1 +1 @@\n+  return renderDraftProduct(id)'
   let live = oldSha
   const env = { GITHUB_ACTIONS: 'true', GITHUB_REF: 'refs/heads/main', GITHUB_OUTPUT: 'output',
     EQB_DEPLOY_MODE: scenario === 'approved' ? 'code-only' : 'auto',
@@ -3844,6 +3844,50 @@ for (const scenario of ['paused', 'protected', 'protected-migration', 'auto', 'a
   if (scenario === 'rollback') assert(mutations[0][1] === prunePreviousSha
     && issues.some(issue => issue.labels?.includes('deploy-paused')), 'rollback selects previous release then pauses deployments')
 }
+
+// Owner 2026-12-04 auto-deploy: the plan alone decides code-only vs migration for
+// protected-path changes, so the classifier must err toward migration, and a manual
+// dispatch may only make it stricter.
+const header = 'diff --git a/server/api.mjs b/server/api.mjs\nindex 1..2 100644\n--- a/server/api.mjs\n+++ b/server/api.mjs\n'
+for (const [name, mode, paths, diff, expected] of [
+  ['plain code', 'auto', ['server/api.mjs'], `${header}@@ -10 +10 @@\n-  return a\n+  return b\n`, 'code-only'],
+  ['diff header only mentions user_version', 'auto', ['server/api.mjs'], 'diff --git a/user_version b/user_version\n--- a/user_version\n+++ b/user_version\n@@ -1 +1 @@\n-a\n+b\n', 'code-only'],
+  ['backfill UPDATE', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  db.prepare('UPDATE draft_papers SET payload = ?').run(x)\n`, 'migration'],
+  ['DELETE FROM', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  db.prepare('DELETE FROM sessions').run()\n`, 'migration'],
+  ['INSERT OR IGNORE', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  'INSERT OR IGNORE INTO tags (id) VALUES (?)'\n`, 'migration'],
+  ['virtual table', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  'CREATE VIRTUAL TABLE fts USING fts5(body)'\n`, 'migration'],
+  ['removed DDL line', 'auto', ['server/api.mjs'], `${header}@@ -1 +0,0 @@\n-  'DROP INDEX idx_old'\n`, 'migration'],
+  ['edit inside CREATE TABLE body', 'auto', ['server/api.mjs'], `${header}@@ -4,3 +4,3 @@\n   CREATE TABLE IF NOT EXISTS drafts (\n     id TEXT PRIMARY KEY,\n-    title TEXT\n+    title TEXT NOT NULL DEFAULT ''\n`, 'migration'],
+  ['manual code-only cannot downgrade', 'code-only', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  'ALTER TABLE drafts ADD COLUMN x TEXT'\n`, 'migration'],
+  ['manual migration may upgrade', 'migration', ['server/api.mjs'], `${header}@@ -10 +10 @@\n-  return a\n+  return b\n`, 'migration'],
+  ['manual code-only without protected paths', 'code-only', [], '', 'auto'],
+  ['manual migration without protected paths', 'migration', [], '', 'error'],
+]) {
+  const output = []
+  let error
+  try {
+    await runInNewContext(`(async () => { ${ciSource}\nawait ci('ci-plan') })()`, {
+      process: { env: { GITHUB_ACTIONS: 'true', GITHUB_REF: 'refs/heads/main', GITHUB_OUTPUT: 'output', EQB_DEPLOY_MODE: mode } },
+      console: { log() {} }, AMP_ORB_DEPLOY_REPOSITORY, EQB_PERSISTENCE_AUTHORITY_PATHS, deploymentChangedPathDigest,
+      deployLatestRelease, parseDeploymentControllerPreflight, parseDeploymentControllerOutput,
+      appendFileSync: (file, value) => { if (file === 'output') output.push(value) },
+      execFileSync: () => JSON.stringify([[]]),
+      candidate: async () => ({ sha: newSha }), assertCandidateStillAuthoritative: async () => {},
+      runGit: args => args.includes('--name-only') ? paths.join('\n') : diff,
+      withDeploymentCredentials: async callback => callback({}),
+      invokeController: () => JSON.stringify({
+        schemaVersion: 'eqb-deployment-preflight-v2', controllerVersion: EQB_DEPLOY_CONTROLLER_VERSION,
+        productionSha: oldSha, previousSha: prunePreviousSha, eqb: 'active', caddy: 'active', layout: 'release',
+      }),
+    })
+  } catch (caught) { error = caught }
+  assert(expected === 'error' ? Boolean(error) && output.length === 0 : !error && output.includes(`mode=${expected}\n`),
+    `plan classification: ${name} -> ${expected}`)
+}
+const deployWorkflow = readText(ROOT, '.github/workflows/deploy.yml')
+assert(deployWorkflow.includes('EQB_DEPLOY_MODE: ${{ needs.plan.outputs.mode }}')
+  && deployWorkflow.includes('mode: ${{ steps.plan.outputs.mode }}') && !deployWorkflow.includes('production-reviewed'),
+  'deploy workflow runs the plan-classified mode without the retired production-reviewed approval environment')
 
 section('Explicit previous-release rollback through the existing deploy command')
 for (const scenario of ['success', 'migration', 'missing', 'ambiguous', 'marker', 'health', 'older']) {
