@@ -1,11 +1,32 @@
 import { defineRoute } from '../router/index.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.mjs'
-import { derivePageBreakSuggestions } from './draftPaperStore.mjs'
+import { derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
+import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 
 // draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
 // layout. An old open tab still sends them; say so instead of guessing.
 const STALE_DRAFT_CLIENT_MESSAGE = '页面版本已更新，请刷新页面后再试'
+
+// 草稿卷提速第 2 步 (BUB-361): the web-font form of a reused render is kept per
+// draft, so a cached preview skips rewriting the ~32 MB embedded-font HTML.
+// The source string is compared by identity first (one cached render object).
+const WEB_FONT_HTML_MAX_ENTRIES = 16
+const webFontHtmlByDraft = new Map()
+
+function webFontsHtmlFor(draftPaperId, paginatedHtml) {
+  const entry = webFontHtmlByDraft.get(draftPaperId)
+  if (entry && entry.source === paginatedHtml) {
+    webFontHtmlByDraft.delete(draftPaperId)
+    webFontHtmlByDraft.set(draftPaperId, entry)
+    return entry.web
+  }
+  const web = withWebPaperFonts(paginatedHtml)
+  webFontHtmlByDraft.delete(draftPaperId)
+  webFontHtmlByDraft.set(draftPaperId, { source: paginatedHtml, web })
+  while (webFontHtmlByDraft.size > WEB_FONT_HTML_MAX_ENTRIES) webFontHtmlByDraft.delete(webFontHtmlByDraft.keys().next().value)
+  return web
+}
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
@@ -122,6 +143,12 @@ function versionTypeFromQuery(url) {
 }
 
 export function createDraftPaperRoutes() {
+  // 草稿卷提速第 2 步 (BUB-361): every draft route reports Server-Timing.
+  return draftPaperRouteList().map(route => defineRoute(route.method, route.pattern,
+    args => withServerTiming(args.response, () => route.handle(args)), { ownerOnly: route.ownerOnly }))
+}
+
+function draftPaperRouteList() {
   return [
     defineRoute('GET', /^\/api\/draft-papers$/, ({ response, context }) => {
       const userId = context.resolveDataUserId(context)
@@ -310,10 +337,12 @@ export function createDraftPaperRoutes() {
         if (url.searchParams.has('product') && url.searchParams.has('versionType')) throw new Error('product 不与 versionType 混用')
         // ?product=student is the workbench preview: the same single render the
         // 学生卷 download uses. Without it, the historical versionType path.
+        const productStart = performance.now()
         const result = url.searchParams.has('product')
           ? await context.draftPaperStore.getDraftPaperProduct(userId, draftPaperId,
             requireDraftPaperProduct(url.searchParams.get('product')))
           : await context.draftPaperStore.getDraftPaperPagination(userId, draftPaperId, { versionType })
+        recordServerPhase(result.reused ? 'product-cached' : 'product-render', performance.now() - productStart)
         // 草稿卷提速第 1 步 (BUB-325): ?fonts=web is the workbench preview. Its
         // HTML names the website's cached font files instead of embedding
         // ~32 MB of base64 (layout identity: verify-paper-web-fonts-layout),
@@ -321,13 +350,18 @@ export function createDraftPaperRoutes() {
         // second request. Opt-in, so an older cached client keeps getting
         // standalone HTML. The cache, exports and print-html stay embedded.
         const webFonts = url.searchParams.get('fonts') === 'web'
-        const paginatedHtml = webFonts ? withWebPaperFonts(result.paginatedHtml) : result.paginatedHtml
+        const paginatedHtml = webFonts
+          ? timeServerPhase('webfonts', () => webFontsHtmlFor(draftPaperId, result.paginatedHtml)) : result.paginatedHtml
         const suggestionsByForm = webFonts && url.searchParams.get('product') === 'student' && result.draftPaper
-          ? (() => {
+          ? timeServerPhase('suggestions', () => {
             const itemsByGroupId = new Map(result.draftPaper.items.map(item => [item.groupId, item.id]))
+            // Font CSS is the only difference between the two HTML forms, so
+            // the render's page spans hold for both.
             return Object.fromEntries(['a4', 'a3'].map(printForm =>
-              [printForm, derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm })]))
-          })()
+              [printForm, result.pageSpans
+                ? derivePageBreakSuggestionsFromSpans(result.pageSpans, { itemsByGroupId, printForm })
+                : derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm })]))
+          })
           : undefined
         context.sendJson(response, 200, {
           paginatedHtml,

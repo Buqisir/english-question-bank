@@ -1379,6 +1379,34 @@ export function selectedFamilyContractIdForGroup({
   return familyContractId
 }
 
+// The occurrence integrity check above depends only on the consumption and
+// the selected family. A deeply frozen consumption (the validated-publication
+// cache hands out such objects) cannot change, so its check runs once per
+// family selection instead of once per group.
+const verifiedOccurrenceIntegrity = new WeakMap()
+
+function deeplyFrozen(value, seen = new Set()) {
+  if (!value || typeof value !== 'object' || seen.has(value)) return true
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer || !Object.isFrozen(value)) return false
+  seen.add(value)
+  return Object.values(value).every(child => deeplyFrozen(child, seen))
+}
+
+function occurrenceIntegrityVerified(consumption, selection) {
+  return verifiedOccurrenceIntegrity.get(consumption)?.has(selection) === true
+}
+
+function rememberOccurrenceIntegrity(consumption, selection) {
+  if (!consumption || typeof consumption !== 'object' || !selection || typeof selection !== 'object') return
+  if (!deeplyFrozen(consumption)) return
+  let selections = verifiedOccurrenceIntegrity.get(consumption)
+  if (!selections) {
+    selections = new WeakSet()
+    verifiedOccurrenceIntegrity.set(consumption, selections)
+  }
+  selections.add(selection)
+}
+
 function selectOccurrence(input) {
   const { consumption, familyContractId, groupId } = input
   const selection = selectConsumerGroupMode(input)
@@ -1419,7 +1447,7 @@ function selectOccurrence(input) {
       familyContractId === 'seven-choices'
       && ['47', '48', '49', '50', '51', '52', '54', '55', '57', '58', '59', '61', '62', '64', '66', '67', '68', '69', '71', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85'].includes(authorityRef?.manifestVersion)
     )
-  if (requiresOccurrenceIntegrity) {
+  if (requiresOccurrenceIntegrity && !occurrenceIntegrityVerified(consumption, selection)) {
     const consumptionDigest = sha256(`${stableStringify(consumption)}\n`)
     const verifiedHistoricalDigests = familyContractId === 'cloze'
       ? VERIFIED_PRE_V18_CLOZE_CONSUMPTION_DIGESTS
@@ -1461,6 +1489,7 @@ function selectOccurrence(input) {
         )
       }
     }
+    rememberOccurrenceIntegrity(consumption, selection)
   }
   const occurrences = selection.projectedOccurrences.filter(
     (occurrence) => occurrence?.kind === 'group' && occurrence.groupId === groupId,
@@ -1481,7 +1510,42 @@ export function resolveCanonicalConsumerOccurrence(input) {
  * It accepts only a complete whole-paper Consumption Plan. It does not read
  * source assets, sidecars, raw markers, renderer flags, or legacy fields.
  */
+// A projection depends only on the consumption, the family and the group. For a
+// deeply frozen consumption it is computed once and shared, frozen in place
+// (byte arrays excepted), so repeated draft reads skip re-decoding media.
+const knownFrozenConsumptions = new WeakSet()
+const projectedGroupsByConsumption = new WeakMap()
+
+function freezeProjectionInPlace(value, seen = new Set()) {
+  if (!value || typeof value !== 'object' || seen.has(value)) return value
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return value
+  seen.add(value)
+  for (const child of Object.values(value)) freezeProjectionInPlace(child, seen)
+  if (value instanceof Map) for (const [key, child] of value) { freezeProjectionInPlace(key, seen); freezeProjectionInPlace(child, seen) }
+  if (value instanceof Set) for (const child of value) freezeProjectionInPlace(child, seen)
+  return Object.freeze(value)
+}
+
 export function projectCanonicalConsumerGroup(input) {
+  const { consumption, familyContractId, groupId } = input
+  if (!consumption || typeof consumption !== 'object') return projectCanonicalConsumerGroupOnce(input)
+  if (!knownFrozenConsumptions.has(consumption)) {
+    if (!deeplyFrozen(consumption)) return projectCanonicalConsumerGroupOnce(input)
+    knownFrozenConsumptions.add(consumption)
+  }
+  let projected = projectedGroupsByConsumption.get(consumption)
+  if (!projected) {
+    projected = new Map()
+    projectedGroupsByConsumption.set(consumption, projected)
+  }
+  const key = `${familyContractId}\u0000${groupId}`
+  if (projected.has(key)) return projected.get(key)
+  const group = freezeProjectionInPlace(projectCanonicalConsumerGroupOnce({ consumption, familyContractId, groupId }))
+  projected.set(key, group)
+  return group
+}
+
+function projectCanonicalConsumerGroupOnce(input) {
   const { familyContractId, groupId } = input
   if (!SUPPORTED_FAMILIES.has(familyContractId)) {
     throw rejected(`Unsupported canonical consumer family ${familyContractId}`)

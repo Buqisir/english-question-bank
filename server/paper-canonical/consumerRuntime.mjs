@@ -1,9 +1,11 @@
 import { publicationNotFound, requireReadablePublication } from './visibility.mjs'
 import { consumerContractRefs, resolveConsumerContract } from '../../shared/paper-canonical/consumers.mjs'
 import {
+  createCanonicalValidationCache,
   createFileSystemCanonicalPublicationStore,
   loadPaperForConsumptionSync,
 } from './publication.mjs'
+import { timeServerPhase } from '../serverTiming.mjs'
 import {
   selectedFamilyContractIdForGroup,
   selectConsumerGroupMode,
@@ -22,6 +24,14 @@ const FAMILY_BY_GROUP_TYPE = new Map([
 const SAFE_PAPER_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const sourceConsumptionsByComposite = new WeakMap()
 const sourceConsumptionsByGroup = new WeakMap()
+// One per process. Entries are keyed by asset root, paper, consumer and the
+// exact selected publication, and are reused only while that version's files
+// are unchanged on disk (see loadPaperForConsumptionSync).
+const validationCache = createCanonicalValidationCache({ maxEntries: 32 })
+
+export function canonicalValidationCacheStats() {
+  return validationCache.stats()
+}
 
 function freezeTree(value) {
   if (Array.isArray(value)) return Object.freeze(value.map(freezeTree))
@@ -184,12 +194,13 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       disposition: 'incompatible',
       diagnostics: [{ code: 'CONSUMER_CONTRACT_UNAVAILABLE' }],
     })
-    const result = loadPaperForConsumptionSync({
+    const result = timeServerPhase('canonical', () => loadPaperForConsumptionSync({
       paperId,
       consumerId,
       ...(version ? { version } : {}),
     }, listeningPlaybackMaxBytes === undefined ? store
-      : createFileSystemCanonicalPublicationStore({ rootDir, db, listeningPlaybackMaxBytes }), onValidatedSource)
+      : createFileSystemCanonicalPublicationStore({ rootDir, db, listeningPlaybackMaxBytes }), onValidatedSource,
+    validationCache))
     if (result.disposition !== 'ready') throw rejected(result)
     if (row && (row.publication_digest !== result.publicationDigest
       || row.source_asset_version !== result.sourceAssetVersion)) throw publicationNotFound()
