@@ -17,6 +17,31 @@
 | 本机 profile | `eqb-prod`，地域 `ap-hongkong` |
 | CAM 身份 | `eqb-local-ops`，仅编程访问，绑定 `EQBLocalOpsHongKong`（策略 ID `296037688`） |
 
+## BUB-335 首迁已结案（2026-12-04 UTC）
+
+后续工作的生产基线为
+[`4617d9aa861e9e16a0c02dbc52f3518f56175a9a`](https://github.com/Buqisir/english-question-bank/commit/4617d9aa861e9e16a0c02dbc52f3518f56175a9a)，
+主机配置仍为 `416d30c1643a3a39c94360459ee73d9ab3bf3c9d`。
+详见[本次上线实况](../cuts/launch-deploy/go-live-record.md)和
+[BUB-335](https://linear.app/bubububu/issue/BUB-335)；不要再次触发首迁。
+
+本次经授权及双审，从现有 root TAT 与 `deploy.lock` 执行固定的一次性离线
+维护，未升级长期控制器。实际资产权威根是
+`/var/lib/eqb/paper-assets-9b9f842a`，当前九套卷精确版本及重算 digest 均匹配；
+不能用 release 的缺省链接 `/opt/eqb/shared/paper-assets` 替代。
+本次 CLI、ensures 与消费探针不写资产根，在同锁排除发布/恢复 writer 后原位保留。
+vdb 上的 Review、published blobs 及历史维护留档在窗口内整盘只读保护，
+结案已恢复原 rw 和两处 backing bind；这不等于另有一份 vdb 灾备。
+
+操作目录 `/opt/eqb/deployments/bub335-a-295d485a58b3400ab75351aec2bc176f`
+保留 `baseline`、`baseline-check` 和同操作事件。原执行
+`inv-wc0a1xgu2f` 成功，独立终态回验为 `inv-uc0a76gsur`，
+盘状态为 `inv-uc0a7vg60g`，备份保留状态为 `inv-gc0a9a0xiw`。
+eqb、Caddy 和 `eqb-paper-backup.timer` 均已恢复 active/enabled，
+QA 会话已撤销，barrier 已清。开放流量后禁止用此次冷备回灌。
+后续部署检查真实生产到目标的完整差异和 schema 状态；UNKNOWN 只核原
+O/InvocationId，不重派。BUB-336 未随本次执行。
+
 ## TCCLI 登录和查询
 
 本机程序使用 profile 中的 API 密钥签名，日常 TAT 调用可直接运行，无需逐次扫码。首次建 CAM 用户时，Owner 已完成一次图片人机验证。新建密钥、轮换时登录控制台或触发云端风控，仍可能需要 Owner 人工验证。

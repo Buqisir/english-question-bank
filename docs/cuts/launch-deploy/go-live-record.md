@@ -1,4 +1,39 @@
-# M1 go-live 实况记录（已核实 2026-07-07）
+# 生产上线实况记录（含 M1 历史基线）
+
+## 2026-12-04（UTC）：BUB-335 首次归属迁移完成
+
+[BUB-335](https://linear.app/bubububu/issue/BUB-335) 已部署并结案。
+生产由 `8b53650eec1c4817bbc39322a22cbbc6cacb45e3` 切换至
+[`4617d9aa861e9e16a0c02dbc52f3518f56175a9a`](https://github.com/Buqisir/english-question-bank/commit/4617d9aa861e9e16a0c02dbc52f3518f56175a9a)，
+主机配置仍为 `416d30c1643a3a39c94360459ee73d9ab3bf3c9d`。
+目标的 [Verify 47259177514](https://github.com/Buqisir/english-question-bank/actions/runs/47259177514)
+attempt 1 精确八项成功。经 Owner 授权与 Astra、Neon 双审，采用固定 v3
+一次性离线维护，未安装新的长期控制器。
+
+- 唯一操作：`bub335-a-295d485a58b3400ab75351aec2bc176f`；
+  root TAT `inv-wc0a1xgu2f` / `invt-wc0a1xgu2g`，SUCCESS、exit 0、Dropped 0。
+  原调用为 05:34:55Z 至 05:40:08Z，无重派或恢复。
+- 同操作先有完整 native 冷备，再写 `WRITE_INTENT`；
+  `migrate → backfill → check` 依序通过。独立只读确认归属三表齐、
+  source/verified epoch 一致、93 coverage、196 claims。
+- 单只 QA 会话的真实 staff 消费 GET 200，精确响应绑定通过；撤销后同凭证
+  GET 401。`SESSION_REVOKED`、`OPEN_INTENT`、`TERMINAL` 均属同操作。
+- 独立回验 `inv-uc0a76gsur` 确认 current 与实际 MainPID provenance 均为目标，
+  `/api/health` 和 `/` 均 200，barrier 已清；eqb、Caddy 和备份 timer
+  均恢复 active/enabled。`inv-uc0a7vg60g` 确认 vdb 及两个原 backing bind 恢复 rw。
+- Caddy systemd Stopped → Started 为 05:35:00.706717Z 至 05:40:05.268658Z，
+  共 304.562 秒；这是服务日志计时，不是公网精确不可用区间。
+- 冷备 `baseline`、逻辑核验副本 `baseline-check` 和事件保留在
+  `/opt/eqb/deployments/bub335-a-295d485a58b3400ab75351aec2bc176f`。
+  `inv-gc0a9a0xiw` 确认 manifest 506 项、三库在，无 restore 记录。
+  **流量已开放，不得用本次维护前冷备覆盖在线数据。**
+
+固定 payload SHA-256 为
+`939b89782b9f0ef566deeb1d02d624a1209dee3ca489dd277c635ef816ac3327`；
+runner 为 `695598f39d94268feb11a54b534b1a2855bd732f6b3fb6ccf998a89728f0df46`。
+未运行 BUB-336 SQL。BUB-322 提速尚未上线，本次不代表其性能验收通过。
+
+## M1 历史基线（2026-07-07）
 
 `runbook.md` 是"计划怎么做"；本文件记录"实际做成了什么样"。
 2026-07-07 小川经腾讯云轻量应用服务器「执行命令（TAT）」对生产机做
