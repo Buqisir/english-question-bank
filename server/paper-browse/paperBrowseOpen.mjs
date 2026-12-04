@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { defineRoute } from '../router/index.mjs'
 import { isHumanReviewOwner, readReviewProductInventory } from '../import-review/importReviewRoutes.mjs'
@@ -49,7 +51,7 @@ function validateTextConsumption(consumption) {
   }
 }
 
-function publishedAsset(root, publication, consumption, screenSource) {
+function publishedAsset(root, db, publication, consumption, screenSource) {
   const { paperId, sourceAssetVersion } = consumption
   const reject = message => { throw requestError(409, 'PAPER_BROWSE_ASSET_INVALID', message) }
   const paths = committedAssetPaths(root, paperId, publication, false)
@@ -71,6 +73,20 @@ function publishedAsset(root, publication, consumption, screenSource) {
       reject('The Screen compatibility asset differs from the bound publication source')
     }
     asset = compatibility
+  }
+  if (representation.kind === 'source_asset' && publicationSource.mediaType === 'application/json'
+    && screenSource?.compatibilityIsSealed && asset.paper?.paperId === paperId
+    && asset.paper.assetVersion !== sourceAssetVersion
+    && !existsSync(path.join(paths.baseDir, 'canonical/source-asset.bin'))) {
+    // The direct Canonical writer puts the immutable input at paper-asset.json
+    // without an ordinary version registration. Its original header can predate
+    // this publication. A missing separate source in an ordinary archive is
+    // damage, even if the remaining file has the correct sealed digest.
+    const hasOrdinaryVersions = db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'paper_asset_versions'").get()
+    const ordinary = hasOrdinaryVersions && db.prepare(
+      'SELECT 1 FROM paper_asset_versions WHERE paper_id = ? AND asset_version = ?',
+    ).get(paperId, sourceAssetVersion)
+    if (!ordinary) asset = { ...asset, paper: { ...asset.paper, assetVersion: sourceAssetVersion } }
   }
   if (asset?.paper?.paperId !== paperId || asset?.paper?.assetVersion !== sourceAssetVersion
     || !Array.isArray(asset?.content?.blocks)) reject('The bound Screen compatibility asset is unavailable or has a different identity')
@@ -175,7 +191,7 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
 
       const { payload, inventory } = context.withReadablePaperGroupWorkset(target, ({ db, workset, consumption, publication, screenSource }) => {
         validateTextConsumption(consumption)
-        const asset = publishedAsset(paperAssetsDir, publication, consumption, screenSource)
+        const asset = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
         const { summary: draftSummary, draftContext } = draftPaperStore.projectCurrentDraftPaper(draftRefs, workset)
         const groupIds = [...new Set(consumption.selections.flatMap(selection => selection.groupIds))]
         const read = file => readCommittedAssetJson(paperAssetsDir, paperId, publication, file, { preferLatest: false })

@@ -1509,10 +1509,22 @@ export function projectPaperBrowseGroupCards({ db, workset, asset, publication, 
     { scoped: true, paperAnalysis }).map(card => [card.id, card]))
   const importMeta = cards.size < groupIds.length ? read('import-meta.json') : null
   return groupIds.flatMap(id => {
-    const card = cards.get(id)
-    if (card) return [{ ...card, canonicalPaperId: paperId }]
     const group = asset.content.groups?.[id]
     if (!group) return []
+    const card = cards.get(id)
+    if (card) {
+      // A current claim allows the bank-backed draft controls and editorial
+      // metadata. Direct Canonical publication can advance the questions
+      // without rewriting those bank rows.
+      return [{
+        ...card,
+        canonicalPaperId: paperId,
+        groupType: normalizePaperAssetGroupType(group.groupType) || 'other',
+        questionCount: group.questionIds?.length ?? 0,
+        hit: paperAssetFirstQuestionHit(asset, group),
+        answerPreview: paperAssetAnswerPreview(asset, group),
+      }]
+    }
     return [{ ...buildPaperAssetQuestionGroupCard(asset, group, paperAnalysis.get(id), EMPTY_DRAFT_CONTEXT,
       { groupId: id, importMeta, printUnavailableReason: unavailable.get(id) }), canonicalPaperId: paperId }]
   })

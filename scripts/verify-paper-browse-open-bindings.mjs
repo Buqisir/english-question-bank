@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { publishCanonicalPaperPublication } from '../server/paper-canonical/publication.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { reconcileGroupOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 import { createPaperBrowseOpenRoutes } from '../server/paper-browse/paperBrowseOpen.mjs'
@@ -10,6 +13,13 @@ import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { publishPaperImportPackage } from '../server/paper-import/publisher.mjs'
 import { readImportPackageFromDirectory } from '../server/paper-import/validator.mjs'
 import { makeCanonicalImportAdmissionRequest } from '../test-fixtures/paper-canonical/foundationFixture.mjs'
+
+const directCase = process.argv[2]
+if (!directCase) {
+  for (const scenario of ['direct', 'ordinary-to-direct']) {
+    execFileSync(process.execPath, [fileURLToPath(import.meta.url), scenario], { stdio: 'inherit' })
+  }
+}
 
 const tmp = mkdtempSync(path.join(tmpdir(), 'eqb-browse-binding-'))
 const assets = path.join(tmp, 'assets')
@@ -22,7 +32,7 @@ const paperId = 'paper-2024-jslk-english'
 const actor = { authMode: 'enforced', session: { role: 'member', accountKind: 'human', userId: 'fixture-member' } }
 const versionAsset = publication => path.join(assets, paperId, 'versions', publication, 'paper-asset.json')
 
-try {
+async function verifyFixture() {
   const { withReadablePaperGroupWorkset, projectPaperBrowseGroupCards } = await import('../server/api.mjs')
   const route = createPaperBrowseOpenRoutes({ projectPaperBrowseGroupCards })[0]
   async function open(version) {
@@ -51,16 +61,92 @@ try {
   db.exec(readFileSync(new URL('../data/sql/schema.sql', import.meta.url), 'utf8'))
   migrateGroupOwnershipFixture(db, assets)
   const fixture = readImportPackageFromDirectory(new URL(`../test-fixtures/paper-import/${paperId}`, import.meta.url).pathname)
-  function publish(files, assetVersion) {
+  function publicationInput(files) {
     const byName = Object.fromEntries(files.map(({ fileName, buffer }) => [fileName, buffer]))
-    const canonicalRequest = makeCanonicalImportAdmissionRequest({ paperId, paperAssetBytes: byName['paper-asset.json'], answerKeyBytes: byName['answer-key.json'] })
+    const sourceAsset = byName['paper-asset.json']
+    const request = makeCanonicalImportAdmissionRequest({ paperId, paperAssetBytes: sourceAsset, answerKeyBytes: byName['answer-key.json'] })
+    return { request, sourceAsset }
+  }
+  function publish(files, assetVersion) {
+    const { request: canonicalRequest } = publicationInput(files)
     const result = publishPaperImportPackage({ files, canonicalRequest, db, paperAssetsDir: assets })
     assert.equal(result.status, 'published', JSON.stringify(result.failure))
     assert.equal(result.publish.assetVersion, assetVersion)
   }
+  function publishDirect(files, sourceAssetVersion) {
+    const input = publicationInput(files)
+    const result = publishCanonicalPaperPublication({
+      rootDir: assets, db, sourceAssetVersion, ...input,
+    })
+    assert.equal(result.status, 'published', JSON.stringify(result))
+    assert.equal(result.versionName, `v${sourceAssetVersion}`)
+    assert.equal(existsSync(path.join(path.dirname(versionAsset(result.versionName)), 'canonical/source-asset.bin')), false)
+    assert.deepEqual(readFileSync(versionAsset(result.versionName)), input.sourceAsset)
+    assert.equal(db.prepare('SELECT 1 FROM paper_asset_versions WHERE paper_id = ? AND asset_version = ?')
+      .get(paperId, sourceAssetVersion), undefined)
+    return result
+  }
+
+  async function verifyDirectWriter() {
+    if (directCase === 'direct') {
+      publishDirect(fixture, 1)
+      const publication = publishDirect(fixture, 2)
+      assert.equal(JSON.parse(readFileSync(versionAsset('v2'))).paper.assetVersion, 1)
+      console.log('DIRECT writer published v1 and v2 with unmodified sealed JSON declaring v1')
+      assert.equal((await ready('v2')).publicationDigest, publication.publicationDigest)
+      await ready('v1')
+      const sealed = readFileSync(versionAsset('v2'))
+      const altered = JSON.parse(sealed)
+      altered.paper.title += ' (tampered)'
+      try {
+        writeFileSync(versionAsset('v2'), JSON.stringify(altered))
+        assert.equal((await open('v2')).status, 409)
+      } finally { writeFileSync(versionAsset('v2'), sealed) }
+      console.log('PASS direct writer: verified v2 Screen binding with the original v1 header; edited sealed JSON rejected')
+      return
+    }
+
+    assert.equal(directCase, 'ordinary-to-direct')
+    publish(fixture, 1)
+    const original = await ready('v1')
+    const reading = Object.values(original.asset.content.groups).find(group => group.groupType === 'reading')
+    const groupId = reading.groupId
+    const questionId = reading.questionIds[0]
+    const originalStem = original.asset.content.questions[questionId].stem
+    const changedStem = 'Which venue hosts the Wonderland Illustrated exhibition?'
+    const revision = fixture.map(file => {
+      if (file.fileName !== 'paper-asset.json') return file
+      const asset = JSON.parse(file.buffer)
+      asset.paper.assetVersion = 2
+      asset.content.questions[questionId].stem = changedStem
+      return { ...file, buffer: Buffer.from(JSON.stringify(asset)) }
+    })
+    db.prepare("UPDATE question_groups SET title = 'Teacher annotation', difficulty = 'high' WHERE id = ?").run(groupId)
+    const publication = publishDirect(revision, 2)
+    assert.equal(db.prepare('SELECT stem FROM questions WHERE id = ?').get(questionId).stem, originalStem)
+    const current = await ready('v2')
+    const card = current.groupCards.find(row => row.id === groupId)
+    assert.equal(current.publicationDigest, publication.publicationDigest)
+    assert.equal(current.asset.content.questions[questionId].stem, changedStem)
+    assert.equal(card.canAddToDraftPaper, true)
+    assert.equal(card.title, 'Teacher annotation')
+    assert.equal(card.difficulty, 'high')
+    console.log('MIXED writer: sealed v2 question differs from unchanged bank v1; current claim permits draft')
+    assert.equal(card.hit, changedStem)
+    assert.equal(card.answerPreview, current.asset.answerKey.answers[questionId].answer)
+    assert.equal(card.questionCount, reading.questionIds.length)
+    const historical = await ready('v1')
+    assert.equal(historical.asset.content.questions[questionId].stem, originalStem)
+    assert.equal(historical.groupCards.find(row => row.id === groupId).draftPaperButtonState, 'disabled')
+    console.log('PASS ordinary v1 to direct v2: current card content comes from v2 and keeps bank editing metadata')
+  }
+
+  if (directCase) return verifyDirectWriter()
   publish(fixture, 1)
   publish(fixture, 2)
-  assert.equal(JSON.parse(readFileSync(path.join(path.dirname(versionAsset('v2')), 'canonical/source-asset.bin'))).paper.assetVersion, 1)
+  const sealedPath = path.join(path.dirname(versionAsset('v2')), 'canonical/source-asset.bin')
+  const sealedV2 = readFileSync(sealedPath)
+  assert.equal(JSON.parse(sealedV2).paper.assetVersion, 1)
   const v2 = await ready('v2')
   const archived = await ready('v1')
   assert.notEqual(archived.publicationDigest, v2.publicationDigest)
@@ -68,13 +154,22 @@ try {
   try {
     writeFileSync(versionAsset('v2'), readFileSync(versionAsset('v1')))
     const wrongVersion = await open('v2')
+    assert.equal(wrongVersion.status, 409)
     assert.equal(wrongVersion.payload.code, 'PAPER_BROWSE_ASSET_INVALID')
+    writeFileSync(versionAsset('v2'), sealedV2)
+    assert.equal((await open('v2')).payload.code, 'PAPER_BROWSE_ASSET_INVALID')
+    renameSync(sealedPath, `${sealedPath}.fixture-backup`)
+    try {
+      const aliased = await open('v2')
+      assert.equal(aliased.status, 409)
+      assert.equal(aliased.payload.code, 'PAPER_BROWSE_ASSET_INVALID')
+    } finally { renameSync(`${sealedPath}.fixture-backup`, sealedPath) }
     const wrongBody = JSON.parse(correctV2)
     wrongBody.paper.title = 'Not the compatibility projection for this version'
     writeFileSync(versionAsset('v2'), JSON.stringify(wrongBody))
     assert.equal((await open('v2')).payload.code, 'PAPER_BROWSE_ASSET_INVALID')
   } finally { writeFileSync(versionAsset('v2'), correctV2) }
-  console.log('PASS ordinary writer: sealed v1 input, stamped v2 Screen, archive v1, wrong archive and edited compatibility rejected')
+  console.log('PASS ordinary writer: stamped v2, archive v1, and rejection of wrong archive, sealed alias and edited compatibility')
 
   const reading = Object.values(v2.asset.content.groups).find(group => group.groupType === 'reading')
   const groupId = reading.groupId
@@ -153,6 +248,10 @@ try {
   }
   assert.equal(reads, 1)
   console.log('PASS absent review inventory skips storage; a declared damaged manifest stays an error')
+}
+
+try {
+  await verifyFixture()
 } finally {
   db.close()
   rmSync(tmp, { recursive: true, force: true })
