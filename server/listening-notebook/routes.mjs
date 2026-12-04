@@ -68,15 +68,16 @@ function route(method, path, handle, options) {
   return notebookRoute(method, path, ({ context, ...params }) => {
     const db = context.openUserDatabase({ readOnly: method === 'GET' })
     try {
-      const store = listeningNotebookStore(db, context.resolveDataUserId(context))
-      return handle({ store, context, ...params })
+      const userId = context.resolveDataUserId(context)
+      const store = listeningNotebookStore(db, userId)
+      return handle({ store, context, userId, ...params })
     } finally { db.close() }
   }, options)
 }
 
 export function createListeningNotebookRoutes() {
   return [
-    route('GET', root, ({ store }) => ({ notebooks: store.list() })),
+    route('GET', root, ({ store, userId }) => ({ userId, notebooks: store.list() })),
     route('POST', root, ({ store, input }) => ({ notebook: store.create(notebookName(input)) }), { json: true, status: 201 }),
     route('GET', notebookPath, ({ store, context, notebookId }) => {
       const { notebook, rows } = store.detail(notebookId)

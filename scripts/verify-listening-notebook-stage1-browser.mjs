@@ -27,6 +27,20 @@ const link = (page, name) => page.getByRole('link', { name, exact: true })
 const dialog = (page, name) => page.getByRole('dialog', { name, exact: true })
 const detailView = id => `/?view=listening-notebook&notebookId=${id}`
 
+async function setSession(context, base, cookie) {
+  const equals = cookie.indexOf('=')
+  await context.addCookies([{ url: base, name: cookie.slice(0, equals), value: cookie.slice(equals + 1), httpOnly: true }])
+}
+
+async function newTab(context) {
+  const page = await context.newPage()
+  page.setDefaultTimeout(7000)
+  // Playwright normally emulates focus for every page, even in the background.
+  const session = await context.newCDPSession(page)
+  await session.send('Emulation.setFocusEmulationEnabled', { enabled: false })
+  return page
+}
+
 async function front(page) {
   await page.bringToFront()
   await page.waitForFunction(() => document.visibilityState === 'visible' && document.hasFocus())
@@ -67,6 +81,10 @@ async function verifySharing(first, second, base, id, addItem) {
   const detail = async () => (await first.request.get(base + notebooksApi + '/' + id)).json()
   const share = button(first, '分享题本')
   const shareDialog = dialog(first, '分享题本')
+  let sharePosts = 0
+  first.on('request', request => {
+    if (new URL(request.url()).pathname === sharePath && request.method() === 'POST') sharePosts++
+  })
   await front(first)
   await first.goto(url)
   await first.getByText(emptyReason, { exact: true }).waitFor()
@@ -91,6 +109,15 @@ async function verifySharing(first, second, base, id, addItem) {
   assert.equal((await detail()).notebook.shareId, null)
   await screenshot(first, 'last-item-removed-before-confirmation')
 
+  await button(shareDialog, '取消').click()
+  await first.locator('dialog[open]').waitFor({ state: 'detached' })
+  assert.equal(await share.isDisabled(), true, 'closing the refusal must not make the stale notebook shareable again')
+  await first.getByText(emptyReason, { exact: true }).waitFor()
+  await share.evaluate(element => element.click())
+  assert.equal(await shareDialog.isVisible(), false)
+  assert.equal(sharePosts, 1)
+  await screenshot(first, 'closed-refusal-stays-disabled')
+
   await addItem(id)
   await first.reload()
   await share.click()
@@ -112,6 +139,143 @@ async function verifySharing(first, second, base, id, addItem) {
   assert.equal(await share.isDisabled(), true)
   assert.equal((await first.request.get(publicUrl)).status(), 404)
   console.log('PASS browser share: empty guidance, second-tab last removal before confirmation, nonempty share, retained empty share and revocation')
+}
+
+async function verifyIdentity(browser, base, { sessionCookie, peerSessionCookie, peerName, authFails }) {
+  const context = await browser.newContext()
+  const ownName = authFails ? '身份失败账号 A 的题本' : '身份迟到账号 A 的题本'
+  try {
+    await setSession(context, base, sessionCookie)
+    const first = await newTab(context)
+    const second = await newTab(context)
+    await front(first)
+    await first.goto(base + listView)
+    await create(first, ownName)
+    await first.evaluate((peerName) => {
+      const receipt = { exposed: false, rechecks: 0 }
+      window.notebookIdentityReceipt = receipt
+      new MutationObserver(() => {
+        const identity = document.querySelector('.topbar-username')?.textContent
+        if (identity !== 'owner' && document.querySelector('.notebook-collection')?.textContent.includes(peerName)) {
+          receipt.exposed = true
+        }
+      }).observe(document.body, { subtree: true, childList: true, characterData: true })
+      window.addEventListener('eqb:auth-session-change', () => { receipt.rechecks++ })
+    }, peerName)
+    const allowIdentity = Promise.withResolvers()
+    const listReply = first.waitForResponse(reply => new URL(reply.url()).pathname === notebooksApi && reply.request().method() === 'GET')
+    try {
+      await first.route('**/api/auth/me', async route => {
+        await allowIdentity.promise
+        if (authFails) await route.fulfill({ status: 503, json: { error: 'fixture offline' } })
+        else await route.continue()
+      })
+      await front(second)
+      await first.waitForFunction(() => !document.hasFocus())
+      // Model a legitimate cookie switch in another tab with session broadcasts unavailable.
+      await setSession(context, base, peerSessionCookie)
+      await front(first)
+      const reply = await listReply
+      assert.equal(reply.status(), 200)
+      assert.ok((await reply.json()).notebooks.some(notebook => notebook.name === peerName), 'server must actually return account B data')
+      await first.waitForFunction(() => {
+        const { exposed, rechecks } = window.notebookIdentityReceipt
+        return exposed || rechecks
+      })
+      assert.equal(await first.evaluate(() => window.notebookIdentityReceipt.exposed), false, 'B rows rendered before identity was confirmed')
+      assert.equal(await first.evaluate(() => window.notebookIdentityReceipt.rechecks), 1)
+      assert.equal(await link(first, peerName).count(), 0)
+    } finally {
+      allowIdentity.resolve()
+    }
+    if (authFails) {
+      await first.getByRole('button', { name: '登录', exact: true }).waitFor()
+      assert.equal(await link(first, peerName).count(), 0)
+      assert.equal(await first.evaluate(() => window.notebookIdentityReceipt.exposed), false)
+    } else {
+      await link(first, peerName).waitFor()
+      assert.equal(await link(first, ownName).count(), 0)
+      assert.equal(await first.evaluate(() => window.notebookIdentityReceipt.exposed), false)
+    }
+    await screenshot(first, authFails ? 'identity-failed-no-cross-account-rows' : 'identity-confirmed-peer-rows')
+    console.log(`PASS browser identity: B list arrives first, auth ${authFails ? 'fails closed' : 'then confirms B'}`)
+  } finally {
+    await context.close()
+  }
+}
+
+async function keyActivate(page, target) {
+  await target.focus()
+  await page.keyboard.press('Enter')
+}
+
+async function assertFits(page, target) {
+  const rect = await target.boundingBox()
+  assert.ok(rect && rect.width > 0 && rect.x >= 0 && rect.x + rect.width <= 390, 'control or text overflows the 390px viewport')
+  assert.deepEqual(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [390, 390])
+}
+
+async function verifyKeyboardAndNarrow(browser, base, sessionCookie, addItem) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  try {
+    await setSession(context, base, sessionCookie)
+    const page = await newTab(context)
+    const title = 'W'.repeat(100)
+    await page.goto(base + listView)
+    const id = await create(page, title)
+    const url = base + detailView(id)
+    const share = button(page, '分享题本')
+    const manage = button(page, '管理分享')
+    const shareDialog = dialog(page, '分享题本')
+    const heading = page.getByRole('heading', { name: title, exact: true })
+    const reason = page.getByText(emptyReason, { exact: true })
+    await page.goto(url)
+    await reason.waitFor()
+    await assertFits(page, reason)
+    await assertFits(page, heading)
+    await assertFits(page, share)
+    assert.equal(await share.isDisabled(), true)
+    await screenshot(page, '390-long-title-empty-share')
+
+    await addItem(id)
+    async function publish() {
+      await page.reload()
+      await keyActivate(page, share)
+      await keyActivate(page, button(shareDialog, '创建分享'))
+      await shareDialog.getByRole('textbox', { name: '分享链接' }).waitFor()
+      await keyActivate(page, button(shareDialog, '关闭'))
+      await page.locator('dialog[open]').waitFor({ state: 'detached' })
+    }
+    async function revoke() {
+      await assertFits(page, manage)
+      await keyActivate(page, manage)
+      const revokeButton = button(shareDialog, '撤销分享')
+      await revokeButton.waitFor()
+      await assertFits(page, revokeButton)
+      await keyActivate(page, revokeButton)
+      const alert = page.getByRole('alertdialog')
+      const confirm = button(alert, '撤销分享')
+      await confirm.waitFor()
+      await assertFits(page, confirm)
+      await screenshot(page, '390-keyboard-revoke')
+      await keyActivate(page, confirm)
+      await page.locator('dialog[open]').waitFor({ state: 'detached' })
+    }
+
+    await publish()
+    await revoke()
+    assert.equal(await share.evaluate(element => document.activeElement === element), true, 'nonempty revocation restores the active trigger')
+    await publish()
+    await removeOnlyItem(page)
+    await revoke()
+    assert.equal(await share.isDisabled(), true)
+    assert.equal(await heading.evaluate(element => document.activeElement === element), true, 'empty revocation restores the notebook heading')
+    await assertFits(page, reason)
+    await screenshot(page, '390-empty-revocation-focus')
+    console.log('PASS browser 390: long title, complete guidance, reachable buttons and keyboard focus after both revocations')
+  } finally {
+    await context.close()
+  }
 }
 
 async function verifyRefocus(first, second, base) {
@@ -220,7 +384,7 @@ async function verifyRefocus(first, second, base) {
   }
 }
 
-await verifyListeningNotebookApi({ async checkBrowser({ origin, sessionCookie, addItem }) {
+await verifyListeningNotebookApi({ async checkBrowser({ origin, sessionCookie, peerSessionCookie, createPeerNotebook, addItem }) {
   const app = fileURLToPath(new URL('../app/', import.meta.url))
   const proxy = { target: origin, changeOrigin: false }
   const vite = await createServer({ root: app, logLevel: 'warn', server: {
@@ -233,20 +397,31 @@ await verifyListeningNotebookApi({ async checkBrowser({ origin, sessionCookie, a
     const browser = await chromium.launch({ headless: true, channel: 'chromium' })
     try {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-      const equals = sessionCookie.indexOf('=')
-      await context.addCookies([{ url: base, name: sessionCookie.slice(0, equals), value: sessionCookie.slice(equals + 1), httpOnly: true }])
-      const first = await context.newPage()
-      const second = await context.newPage()
+      await setSession(context, base, sessionCookie)
+      const first = await newTab(context)
+      const second = await newTab(context)
       const errors = []
       for (const page of [first, second]) {
-        page.setDefaultTimeout(7000)
         page.on('pageerror', error => errors.push(error.message))
-        // Playwright normally emulates focus for every page, even in background tabs.
-        const session = await context.newCDPSession(page)
-        await session.send('Emulation.setFocusEmulationEnabled', { enabled: false })
       }
       const id = await verifyRefocus(first, second, base)
-      await verifySharing(first, second, base, id, addItem)
+      const peerName = '仅账号 B 拥有的题本'
+      await createPeerNotebook(peerName)
+      const cases = [
+        ['identity delay', () => verifyIdentity(browser, base, { sessionCookie, peerSessionCookie, peerName, authFails: false })],
+        ['identity failure', () => verifyIdentity(browser, base, { sessionCookie, peerSessionCookie, peerName, authFails: true })],
+        ['persistent empty refusal', () => verifySharing(first, second, base, id, addItem)],
+        ['keyboard revocation and 390 layout', () => verifyKeyboardAndNarrow(browser, base, sessionCookie, addItem)],
+      ]
+      const failed = []
+      for (const [name, run] of cases) {
+        try { await run() }
+        catch (error) {
+          console.error(`FAIL ${name}`, error)
+          failed.push(name)
+        }
+      }
+      assert.deepEqual(failed, [])
       assert.deepEqual(errors, [])
       console.log('PASS BUB-333 Chromium with real application routes and isolated API')
     } finally {

@@ -31,6 +31,7 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
   const [attempt, setAttempt] = useState(0)
   const alive = useRef(false)
   const writePending = useRef(false)
+  const heading = useRef<HTMLHeadingElement>(null)
   const audio = useRef<HTMLAudioElement | null>(null)
   const answers = useRef(new Map<string, AnswerState>())
   const registerAudio = useCallback((node: HTMLAudioElement | null) => {
@@ -91,6 +92,12 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     refreshSession()
   }
 
+  function handleShareEmpty() {
+    audio.current?.pause()
+    setSelected(null)
+    setData(value => value && { notebook: { ...value.notebook, itemCount: 0 }, items: [] })
+  }
+
   async function mutate(id: string, operation: Operation) {
     if (!data || !alive.current || writePending.current || problem?.blocksWrites) return
     writePending.current = true
@@ -99,13 +106,13 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     setProblem(null)
     const affectedIndex = items.findIndex(item => item.id === id)
     try {
-      let nextItems: NotebookEntry[]
+      let updateItems: (current: NotebookEntry[]) => NotebookEntry[]
       if (operation === 'remove') {
         await removeNotebookItem(notebookId, id)
-        nextItems = items.filter(item => item.id !== id)
+        updateItems = current => current.filter(item => item.id !== id)
       } else if (operation === 'restore') {
         const { item } = await restoreNotebookItem(notebookId, id)
-        nextItems = [...items.filter(existing => existing.id !== item.id), item].sort((a, b) => a.position - b.position)
+        updateItems = current => [...current.filter(existing => existing.id !== item.id), item].sort((a, b) => a.position - b.position)
         void ensurePaperFonts(item).catch(() => {})
       } else {
         const { positions } = await moveNotebookItem(notebookId, id, operation)
@@ -114,11 +121,17 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
           if (alive.current) retryRead()
           return
         }
-        nextItems = positions.map(position => ({ ...byId.get(position.id)!, position: position.position }))
+        const nextItems = positions.map(position => ({ ...byId.get(position.id)!, position: position.position }))
           .sort((a, b) => a.position - b.position)
+        // A concurrent share refusal may already have cleared this item snapshot.
+        updateItems = current => current === items ? nextItems : current
       }
       if (!alive.current) return
-      setData(value => value && { notebook: value.notebook, items: nextItems })
+      setData(value => {
+        if (!value) return value
+        const nextItems = updateItems(value.items)
+        return { notebook: { ...value.notebook, itemCount: nextItems.length }, items: nextItems }
+      })
       if (operation === 'remove') {
         const neighbor = items[affectedIndex + 1] ?? items[affectedIndex - 1]
         setSelected(value => {
@@ -160,9 +173,10 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} />
     <main className="notebook-shell">
       <div className="notebook-heading">
-        <h1>{data?.notebook.name ?? '听力题本'}</h1>
+        <h1 ref={heading} tabIndex={-1}>{data?.notebook.name ?? '听力题本'}</h1>
         {data && <NotebookShareDialog notebookId={notebookId} notebookName={data.notebook.name}
           hasItems={items.length > 0}
+          onShareEmpty={handleShareEmpty} emptyReturnFocus={() => heading.current}
           onNotebookUnavailable={handleNotebookUnavailable}
           shareId={data.notebook.shareId ?? null} onShareChange={shareId => {
             if (shareId === null) audio.current?.pause()

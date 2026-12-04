@@ -446,7 +446,11 @@ export async function verifyListeningNotebookApi({ checkBrowser } = {}) {
     const b6 = select(b1, 6)
 
     if (checkBrowser) {
-      await checkBrowser({ origin, sessionCookie: member.headers.cookie, addItem: notebookId => add(member, `${api}/${notebookId}`, [b6]) })
+      await checkBrowser({
+        origin, sessionCookie: member.headers.cookie, peerSessionCookie: owner.headers.cookie,
+        createPeerNotebook: name => create(owner, name),
+        addItem: notebookId => add(member, `${api}/${notebookId}`, [b6]),
+      })
       return
     }
 
@@ -468,8 +472,8 @@ export async function verifyListeningNotebookApi({ checkBrowser } = {}) {
     const memberNotebook = await create(member, '合成题本')
     const ownerPath = `${api}/${ownerNotebook.id}`
     const memberPath = `${api}/${memberNotebook.id}`
-    assert.deepEqual((await request(member, api, 200)).notebooks, [memberNotebook])
-    assert.deepEqual((await request(owner, api, 200)).notebooks, [ownerNotebook])
+    assert.deepEqual(await request(member, api, 200), { userId: member.id, notebooks: [memberNotebook] })
+    assert.deepEqual(await request(owner, api, 200), { userId: owner.id, notebooks: [ownerNotebook] })
     const rename = async (actor, notebook) => (await request(actor, notebook, 200, {
       method: 'PATCH', body: { name: '  练习本  ' },
     })).notebook

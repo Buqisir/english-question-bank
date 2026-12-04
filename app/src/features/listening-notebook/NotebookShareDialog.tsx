@@ -7,17 +7,19 @@ import { TextField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
 import { createNotebookShare, emptyNotebookShareReason, NotebookError, notebookErrorCopy, notebookShareUrl, revokeNotebookShare } from './api'
 
-export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItems, onShareChange, onNotebookUnavailable }: {
+export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItems, onShareChange, onShareEmpty, onNotebookUnavailable, emptyReturnFocus }: {
   notebookId: string
   notebookName: string
   shareId: string | null
   hasItems: boolean
   onShareChange: (shareId: string | null) => void
+  onShareEmpty: () => void
   onNotebookUnavailable: (status: 401 | 404) => void
+  emptyReturnFocus: () => HTMLElement | null
 }) {
   const [mode, setMode] = useState<'share' | 'revoke' | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<{ text: string; empty?: boolean } | null>(null)
+  const [error, setError] = useState('')
   const [revoked, setRevoked] = useState(false)
   const [returnToRevoke, setReturnToRevoke] = useState(false)
   const alive = useRef(false)
@@ -30,7 +32,7 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
   const shareUrl = shareId ? notebookShareUrl(shareId) : ''
   const revoking = mode === 'revoke'
   const emptyUnshared = !shareId && !hasItems
-  const creationBlocked = !revoking && (emptyUnshared || error?.empty === true)
+  const creationBlocked = !revoking && emptyUnshared
 
   useEffect(() => {
     alive.current = true
@@ -40,7 +42,7 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
   function openShare() {
     if (emptyUnshared) return
     setRevoked(false)
-    setError(null)
+    setError('')
     setReturnToRevoke(false)
     clipboard.reset()
     setMode('share')
@@ -49,7 +51,7 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
   function close() {
     if (revoking) {
       setReturnToRevoke(true)
-      setError(null)
+      setError('')
       setMode('share')
     } else {
       setMode(null)
@@ -60,7 +62,7 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
     if (pending.current || creationBlocked) return
     pending.current = true
     setBusy(true)
-    setError(null)
+    setError('')
     try {
       const result = revoking ? await revokeNotebookShare(notebookId) : await createNotebookShare(notebookId)
       if (!alive.current) return
@@ -76,11 +78,9 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
         onNotebookUnavailable(reason.status)
         return
       }
-      setError({
-        text: reason instanceof NotebookError && reason.code === 'LISTENING_NOTEBOOK_SHARE_UNAVAILABLE'
-          ? '整本题本暂不可分享。' : notebookErrorCopy(reason, revoking ? '撤销分享' : '创建分享'),
-        empty: reason instanceof NotebookError && reason.code === 'LISTENING_NOTEBOOK_EMPTY',
-      })
+      if (reason instanceof NotebookError && reason.code === 'LISTENING_NOTEBOOK_EMPTY') onShareEmpty()
+      setError(reason instanceof NotebookError && reason.code === 'LISTENING_NOTEBOOK_SHARE_UNAVAILABLE'
+        ? '整本题本暂不可分享。' : notebookErrorCopy(reason, revoking ? '撤销分享' : '创建分享'))
     } finally {
       pending.current = false
       if (alive.current) setBusy(false)
@@ -100,9 +100,9 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
       title={revoking ? `撤销「${notebookName}」的分享？` : '分享题本'}
       description={revoking ? '撤销后，旧链接和二维码将失效。'
         : shareUrl ? '持有链接的人可以直接练习。'
-          : emptyUnshared ? emptyNotebookShareReason : '题本里的题目须全部来自公开来源。'}
+          : emptyUnshared ? (error ? undefined : emptyNotebookShareReason) : '题本里的题目须全部来自公开来源。'}
       initialFocus={!revoking && shareUrl ? (returnToRevoke ? revokeButton : copyButton) : undefined}
-      returnFocus={() => trigger.current}
+      returnFocus={() => trigger.current?.disabled ? emptyReturnFocus() : trigger.current}
       cancel={{ label: revoking || !shareUrl ? '取消' : '关闭' }}
       confirm={revoking || !shareUrl ? {
         label: revoking ? '撤销分享' : '创建分享', busy, disabled: creationBlocked, onClick: () => void save(),
@@ -117,14 +117,14 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, hasItem
             onClick={() => void clipboard.copy(shareUrl)}>复制链接</Button>
           <Button ref={revokeButton} tone="danger" onClick={() => {
             clipboard.reset()
-            setError(null)
+            setError('')
             setMode('revoke')
           }}>撤销分享</Button>
         </div>
         {clipboard.copied && <Notice kind="success">链接已复制</Notice>}
         {clipboard.error && <Notice kind="error">{clipboard.error}</Notice>}
       </>}
-      {error && <Notice kind="error">{error.text}</Notice>}
+      {error && <Notice kind="error">{error}</Notice>}
     </Dialog>
   </>
 }

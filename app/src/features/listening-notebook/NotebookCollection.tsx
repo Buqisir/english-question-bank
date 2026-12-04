@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useCurrentUser } from '../../auth/AuthGate'
+import { refreshSession } from '../../auth/session'
 import { Button } from '../../shared-ui/Button'
 import { Dialog } from '../../shared-ui/Dialog'
 import { EmptyState } from '../../shared-ui/EmptyState'
@@ -13,6 +15,7 @@ import './listeningNotebook.css'
 type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook }
 
 export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void }) {
+  const userId = useCurrentUser()?.id
   const [notebooks, setNotebooks] = useState<Notebook[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [edit, setEdit] = useState<Edit | null>(null)
@@ -25,6 +28,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   const listRefresh = useRef<{ request: () => void; pause: () => void; resume: () => void } | null>(null)
 
   useEffect(() => {
+    if (!userId) return
     let inFlight: AbortController | null = null
     let paused = false
     let needsRead = true
@@ -38,6 +42,11 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       inFlight = controller
       void listNotebooks(controller.signal).then(result => {
         if (controller.signal.aborted) return
+        if (!result.userId) throw new Error('Notebook list response is missing its user id')
+        if (result.userId !== userId) {
+          refreshSession()
+          return
+        }
         setNotebooks(result.notebooks)
         setLoadError('')
       }).catch(reason => {
@@ -91,7 +100,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       inFlight = null
       listRefresh.current = null
     }
-  }, [])
+  }, [userId])
 
   function openEdit(next: Edit, trigger: HTMLElement | null) {
     listRefresh.current?.pause()
