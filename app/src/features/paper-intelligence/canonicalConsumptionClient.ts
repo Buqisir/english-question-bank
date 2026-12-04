@@ -1,4 +1,4 @@
-import { apiErrorFromResponse } from '../../services/httpClient.ts'
+import { apiErrorFromResponse, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import {
   assertCanonicalConsumptionVisibleStructure,
 } from '../../../../shared/paper-canonical/visibleStructure.mjs'
@@ -82,7 +82,7 @@ export type WholePaperConsumption = {
 
 export async function loadScreenConsumption(
   paperId: string,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
   reviewRevision?: string | null,
 ): Promise<WholePaperConsumption> {
   const endpoint = reviewRevision

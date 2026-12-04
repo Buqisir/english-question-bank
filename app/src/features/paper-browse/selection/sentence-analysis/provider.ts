@@ -1,3 +1,4 @@
+import { apiFetchKeepingNetworkErrors } from '../../../../services/httpClient.ts'
 import { SCHEMA_VERSION, TOKENIZER_VERSION } from '../../../../../../shared/sentence-analysis/constants.mjs'
 import { tokenizeSentence } from '../../../../../../shared/sentence-analysis/tokenize.mjs'
 import { validateSentenceAnalysis } from '../../../../../../shared/sentence-analysis/validate.mjs'
@@ -73,7 +74,7 @@ export class SentenceAnalysisRequestError extends Error {
 
 export const apiProvider: SentenceAnalysisProvider = {
   async analyze(target, { signal }) {
-    const response = await fetch('/api/paper-sentence-analysis/analyze', {
+    const response = await apiFetchKeepingNetworkErrors('/api/paper-sentence-analysis/analyze', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({

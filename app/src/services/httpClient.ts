@@ -69,14 +69,15 @@ export function onProtectedAccessDenied(observer: () => void) {
 }
 
 // fetch 本身被拒（断网、代理断开）时换成 status 0 的 ApiError；主动中止（AbortError）照原样抛出。
-export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+export async function apiFetch(input: RequestInfo | URL, init?: RequestInit,
+  options?: { keepNativeNetworkErrors?: boolean }): Promise<Response> {
   // Observers are bound to the lease in effect when this request was sent.
   const observers = protectedAccessObservers.size ? [...protectedAccessObservers] : null
   let response: Response
   try {
     response = await fetch(input, init)
   } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') throw error
+    if (options?.keepNativeNetworkErrors || (error instanceof Error && error.name === 'AbortError')) throw error
     throw new ApiError(0, '', NETWORK_ERROR_CODE, { retryable: true, cause: error })
   }
   if (observers && (response.status === 401 || response.status === 403)) {
@@ -87,4 +88,9 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Pr
     }
   }
   return response
+}
+
+// Existing callers that present the browser's network error keep it while observing access denials.
+export function apiFetchKeepingNetworkErrors(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  return apiFetch(input, init, { keepNativeNetworkErrors: true })
 }

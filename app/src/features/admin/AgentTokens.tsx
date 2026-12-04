@@ -8,14 +8,14 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
-import { errorFromResponse } from '../../services/httpClient'
+import { apiFetchKeepingNetworkErrors, errorFromResponse } from '../../services/httpClient'
 
 const scopeLabels = { read: '读取试卷', 'report:append': '上报问题', 'drafts:write': '写入草稿' }
 type AgentScope = keyof typeof scopeLabels
 type AgentToken = { id: string; name: string; scope: AgentScope[]; createdAt: string; revokedAt: string | null; lastUsedAt: string | null }
 const endpoint = '/api/admin/agent-tokens'
 async function request(path = '', body?: object) {
-  const response = await fetch(endpoint + path, body ? {
+  const response = await apiFetchKeepingNetworkErrors(endpoint + path, body ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   } : undefined)
   if (!response.ok) throw await errorFromResponse(response, '口令操作失败，请重试。')
@@ -193,7 +193,7 @@ export function AgentReports() {
     const controller = new AbortController()
     const { offset } = pageRequest
     const query = offset === 0 ? '' : `?offset=${offset}`
-    fetch(`/api/admin/agent-reports${query}`, { signal: controller.signal }).then(async response => {
+    apiFetchKeepingNetworkErrors(`/api/admin/agent-reports${query}`, { signal: controller.signal }).then(async response => {
       if (!response.ok) throw await errorFromResponse(response, '上报列表读取失败。')
       const data: { reports: AgentReport[]; nextOffset: number | null } = await response.json()
       if (controller.signal.aborted) return

@@ -340,7 +340,7 @@ export function usePaperSelectionTranslation({
         paperId: current.paperId,
         sourceRevision: current.sourceRevision,
         segments: pending.map((index) => current.segments[index]),
-      }, fetch, controller.signal)
+      }, undefined, controller.signal)
       if (!isCurrent()) return
       if (response.sourceRevision !== current.sourceRevision || !Array.isArray(response.results)) {
         throw new Error('试卷来源或翻译响应已变化，请重新选择后再翻译')
@@ -417,7 +417,7 @@ export function usePaperSelectionTranslation({
         paperId: current.paperId,
         sourceRevision: current.sourceRevision,
         segments: current.segments,
-      }, fetch, controller.signal)
+      }, undefined, controller.signal)
       if (!isCurrent()) return
       if (response.selectedText !== segment.selectedText || response.sourceRevision !== current.sourceRevision) {
         throw new Error('试卷来源已更新，请重新选择')
@@ -469,7 +469,7 @@ export function usePaperSelectionTranslation({
         paperId: current.paperId,
         sourceRevision: current.sourceRevision,
         segments: [segment],
-      }, fetch, controller.signal)
+      }, undefined, controller.signal)
       if (!isCurrent()) return
       if (response.selectedText !== segment.selectedText || response.sourceRevision !== current.sourceRevision) {
         throw new Error('试卷来源已更新，请重新选择')

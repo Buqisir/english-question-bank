@@ -1,3 +1,4 @@
+import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { useEffect, useState } from 'react'
 import { PAPER_PDF_EDITIONS, type FrozenPaperPdfEdition, type PaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
 
@@ -63,7 +64,7 @@ export function usePaperPdfProducts({
   useEffect(() => {
     if (!endpoint || !shouldFetch) return
     const controller = new AbortController()
-    void fetch(endpoint, { signal: controller.signal, credentials: 'same-origin', cache: 'no-store' })
+    void apiFetchKeepingNetworkErrors(endpoint, { signal: controller.signal, credentials: 'same-origin', cache: 'no-store' })
       .then(async response => {
         if (!response.ok) throw new Error(loadError)
         const inventory = await response.json() as ProductInventory

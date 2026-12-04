@@ -1,4 +1,4 @@
-import { errorFromResponse } from './httpClient'
+import { apiFetchKeepingNetworkErrors, errorFromResponse } from './httpClient'
 
 export type PaperDictionaryStatus = {
   schemaVersion: string
@@ -132,14 +132,14 @@ export type OtterEntry = {
 
 export async function fetchOtterEntry(word: string, signal: AbortSignal): Promise<OtterEntry | null> {
   const params = new URLSearchParams({ [word.startsWith('w:') ? 'id' : 'w']: word })
-  const response = await fetch(`/api/paper-dictionary/entry?${params}`, { signal })
+  const response = await apiFetchKeepingNetworkErrors(`/api/paper-dictionary/entry?${params}`, { signal })
   if (response.status === 404) return null
   if (!response.ok) throw await errorFromResponse(response, '词条加载失败')
   return response.json()
 }
 
 export async function searchOtterEntry(query: string, signal: AbortSignal): Promise<{ entryId: string; alternatives: OtterEntryLink[] } | null> {
-  const response = await fetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal })
+  const response = await apiFetchKeepingNetworkErrors(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal })
   if (response.status === 404) return null
   if (!response.ok) throw await errorFromResponse(response, '词典搜索失败')
   const { entryId, alternatives = [] } = await response.json() as { entryId: string; alternatives?: OtterEntryLink[] }
@@ -147,7 +147,7 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 }
 
 export async function fetchPaperDictionaryStatus(
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
 ): Promise<PaperDictionaryStatus> {
   const response = await fetchImpl('/api/paper-dictionary/status')
   if (!response.ok) {
@@ -180,7 +180,7 @@ export async function requestPaperDictionaryLookup(
     sourceRevision: string
     segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
   },
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
   signal?: AbortSignal,
 ): Promise<PaperDictionaryResponse> {
   const response = await fetchImpl('/api/paper-dictionary/lookup', {
@@ -209,7 +209,7 @@ export async function requestPaperDictionarySense(
     sourceRevision: string
     segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
   },
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
   signal?: AbortSignal,
 ): Promise<PaperDictionarySenseResponse> {
   const response = await fetchImpl('/api/paper-dictionary/sense', {

@@ -1,4 +1,4 @@
-import { errorFromResponse } from './httpClient'
+import { apiFetchKeepingNetworkErrors, errorFromResponse } from './httpClient'
 
 export type PaperTranslationStatus = {
   schemaVersion: string
@@ -48,7 +48,7 @@ export type PaperTranslationResponse = {
 }
 
 export async function fetchPaperTranslationStatus(
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
 ): Promise<PaperTranslationStatus> {
   const response = await fetchImpl('/api/paper-translation/status')
   if (!response.ok) {
@@ -63,7 +63,7 @@ export async function requestPaperTranslation(
     sourceRevision: string
     segments: PaperTranslationSegment[]
   },
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
   signal?: AbortSignal,
 ): Promise<PaperTranslationResponse> {
   const response = await fetchImpl('/api/paper-translation/translate', {

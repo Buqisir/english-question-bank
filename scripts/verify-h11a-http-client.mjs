@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // Exercise public HTTP behavior, not helper syntax, local names or import sites.
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
+import { findUnobservedFetch, checkProtectedApiObservation } from './lib/protected-api-observation.mjs'
 import {
+  apiFetch,
+  apiFetchKeepingNetworkErrors,
   apiPath,
   decodeHeaderValue,
   errorMessageFromResponse,
@@ -41,3 +45,31 @@ for (const [body, expected] of [
 }
 
 console.log('PASS HTTP same-origin paths, header decoding and response error behavior')
+
+for (const sample of [
+  "fetch('/api/private')",
+  'window.fetch(endpoint)',
+  "const untouched = globalThis['fetch']; untouched(endpoint)",
+  'new XMLHttpRequest()',
+  "const request = new window['XMLHttpRequest']()",
+]) {
+  assert.equal(findUnobservedFetch('app/src/fixture.ts', sample).length, 1, sample)
+}
+assert.deepEqual(findUnobservedFetch('app/src/fixture.ts', 'const read: typeof fetch = apiFetch'), [])
+assert.deepEqual(findUnobservedFetch('app/src/services/vocabulary.ts',
+  'fetch(`/api/public/vocabulary/listen/${encodeURIComponent(shareId)}`)'), [])
+
+const uncovered = checkProtectedApiObservation(fileURLToPath(new URL('..', import.meta.url)))
+assert.deepEqual(uncovered, [], 'protected native requests must be routed through apiFetch')
+console.log('PASS API access observation inventory across app/src and shared')
+
+const previousFetch = globalThis.fetch
+const nativeNetworkError = new TypeError('Failed to fetch')
+try {
+  globalThis.fetch = async () => { throw nativeNetworkError }
+  await assert.rejects(apiFetchKeepingNetworkErrors('/api/private'), error => error === nativeNetworkError)
+  await assert.rejects(apiFetch('/api/private'), { code: 'NETWORK_UNREACHABLE' })
+} finally {
+  globalThis.fetch = previousFetch
+}
+console.log('PASS opt-in native network errors and normal ApiError mapping')

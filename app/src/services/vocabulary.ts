@@ -1,3 +1,4 @@
+import { apiFetchKeepingNetworkErrors } from './httpClient.ts'
 import type {
   PublicVocabularyDictationSet,
   PublicVocabularySet,
@@ -307,7 +308,7 @@ async function readJson(response: Response): Promise<Record<string, unknown>> {
 }
 
 async function requestJson(path: string, init?: RequestInit): Promise<Record<string, unknown>> {
-  const response = await fetch(path, {
+  const response = await apiFetchKeepingNetworkErrors(path, {
     ...init,
     headers: {
       Accept: 'application/json',
@@ -697,7 +698,7 @@ export async function downloadVocabularySetPdf(
   handwritingMode?: VocabularyHandwritingMode,
 ): Promise<void> {
   const hasBody = Boolean(entryIds || handwritingMode)
-  const response = await fetch(
+  const response = await apiFetchKeepingNetworkErrors(
     `/api/vocabulary/sets/${encodeURIComponent(setId)}/pdf?accent=${encodeURIComponent(accent)}&kind=${encodeURIComponent(kind)}`,
     {
       method: 'POST',
@@ -730,7 +731,7 @@ export async function downloadCombinedVocabularyPdf(input: {
   accent: 'american' | 'british'
   kind: VocabularyMaterialKind
 }, target: FileSaveTarget = directDownloadTarget()): Promise<void> {
-  const response = await fetch('/api/vocabulary/combined-pdf', {
+  const response = await apiFetchKeepingNetworkErrors('/api/vocabulary/combined-pdf', {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...input, programId: input.programId ?? DEFAULT_VOCABULARY_PROGRAM_ID }),
@@ -756,7 +757,7 @@ export async function downloadVocabularyDictationTaskPdf(
   handwritingMode?: VocabularyHandwritingMode,
 ): Promise<void> {
   const hasBody = Boolean(entryIds || handwritingMode)
-  const response = await fetch(
+  const response = await apiFetchKeepingNetworkErrors(
     `/api/vocabulary/dictation-tasks/${encodeURIComponent(taskId)}/pdf?kind=${encodeURIComponent(kind)}`,
     {
       method: 'POST',
@@ -784,7 +785,7 @@ export async function downloadVocabularyMeaningRecallRecordPdf(
   target: FileSaveTarget = directDownloadTarget(),
   handwritingMode?: VocabularyHandwritingMode,
 ): Promise<void> {
-  const response = await fetch(
+  const response = await apiFetchKeepingNetworkErrors(
     `/api/vocabulary/meaning-recall-records/${encodeURIComponent(recordId)}/material.pdf?kind=${encodeURIComponent(kind)}`,
     {
       method: 'POST',
@@ -844,7 +845,7 @@ export async function downloadVocabularyDictationTaskMaterialsZip(
   kinds: VocabularyMaterialKind[] = VOCABULARY_MATERIAL_KINDS,
   target: FileSaveTarget = directDownloadTarget(),
 ): Promise<void> {
-  const response = await fetch('/api/vocabulary/dictation-task-materials.zip', {
+  const response = await apiFetchKeepingNetworkErrors('/api/vocabulary/dictation-task-materials.zip', {
     method: 'POST',
     headers: { Accept: 'application/zip', 'Content-Type': 'application/json' },
     body: JSON.stringify({ taskIds, kinds }),
@@ -868,7 +869,7 @@ async function downloadVocabularyMaterialsZip(
   fallbackName: string,
   target: FileSaveTarget,
 ) {
-  const response = await fetch(path, {
+  const response = await apiFetchKeepingNetworkErrors(path, {
     method: 'POST',
     headers: { Accept: 'application/zip', 'Content-Type': 'application/json' },
     body: JSON.stringify(input),

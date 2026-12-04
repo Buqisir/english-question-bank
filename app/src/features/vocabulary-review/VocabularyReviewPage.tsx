@@ -1,3 +1,4 @@
+import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { picturePracticeAnswerPaths } from './picturePracticeAnswerPaths'
 import { CopyFeedbackIcon, DownloadFeedbackIcon, VolumeFeedbackIcon } from '../../icons/MotionIcons'
 import { useAudioIconState } from '../../hooks/useAudioIconState'
@@ -267,7 +268,7 @@ async function readPicturePracticeRows(entries: VocabularySetEntry[], signal: Ab
     }
     if (entry.visual?.binding?.mode === 'sentence-scene') return { ...row, reason: '配图需要搭配原例句' }
     try {
-      const response = await fetch(path, { signal })
+      const response = await apiFetchKeepingNetworkErrors(path, { signal })
       if (response.ok) {
         return isTextFreeVocabularySvg(await response.text())
           ? { ...row, image: path }

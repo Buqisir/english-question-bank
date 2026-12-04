@@ -1,3 +1,4 @@
+import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import type { ListeningMaterialAnalysis, ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
 
 export type Notebook = {
@@ -90,7 +91,7 @@ async function readResponse<T>(response: Response): Promise<T> {
 }
 
 async function request<T>(path = '', method = 'GET', body?: object): Promise<T> {
-  return readResponse<T>(await fetch(`/api/listening-notebooks${path}`, {
+  return readResponse<T>(await apiFetchKeepingNetworkErrors(`/api/listening-notebooks${path}`, {
     method,
     cache: 'no-store',
     ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),

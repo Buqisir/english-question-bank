@@ -8,7 +8,7 @@
  * (local fallback whenever no user-supplied key is present).
  */
 
-import { apiPath } from './httpClient.ts'
+import { apiFetch, apiPath } from './httpClient.ts'
 
 type AiStatusResponse = {
   serverKeyAvailable: boolean
@@ -24,7 +24,7 @@ const FAIL_SOFT_STATUS: AiStatus = { serverKeyAvailable: false, dailyLimitExceed
 
 export async function fetchAiStatus(): Promise<AiStatus> {
   try {
-    const response = await fetch(apiPath('/api/ai/status'))
+    const response = await apiFetch(apiPath('/api/ai/status'))
     if (!response.ok) {
       return FAIL_SOFT_STATUS
     }

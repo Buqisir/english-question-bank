@@ -1,4 +1,4 @@
-import { apiErrorFromResponse, apiFetch } from './httpClient.ts'
+import { apiErrorFromResponse, apiFetch, apiFetchKeepingNetworkErrors } from './httpClient.ts'
 
 const NOTEBOOK_CHANGE_CHANNEL = 'eqb-vocabulary-notebook'
 
@@ -84,11 +84,11 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 export function fetchNotebookPapers() {
-  return fetch('/api/vocabulary-notebook/papers').then((response) => readJson<{ papers: NotebookPaper[] }>(response))
+  return apiFetchKeepingNetworkErrors('/api/vocabulary-notebook/papers').then((response) => readJson<{ papers: NotebookPaper[] }>(response))
 }
 
 export function fetchNotebookPaper(paperId: string) {
-  return fetch(`/api/vocabulary-notebook/papers/${encodeURIComponent(paperId)}`).then((response) => readJson<NotebookPaperDetail>(response))
+  return apiFetchKeepingNetworkErrors(`/api/vocabulary-notebook/papers/${encodeURIComponent(paperId)}`).then((response) => readJson<NotebookPaperDetail>(response))
 }
 
 export function fetchNotebookSelectionState(body: {
@@ -96,7 +96,7 @@ export function fetchNotebookSelectionState(body: {
   sourceRevision: string
   segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
 }) {
-  return fetch('/api/vocabulary-notebook/selection-state', {
+  return apiFetchKeepingNetworkErrors('/api/vocabulary-notebook/selection-state', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     // The read-only check never replays, but the shared request shape caps the id at 80 characters.
@@ -110,7 +110,7 @@ export function addNotebookContext(body: {
   sourceRevision: string
   segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
 }) {
-  return fetch('/api/vocabulary-notebook/contexts', {
+  return apiFetchKeepingNetworkErrors('/api/vocabulary-notebook/contexts', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ schemaVersion: 'vocabulary-notebook-add-v1', ...body }),
@@ -118,7 +118,7 @@ export function addNotebookContext(body: {
 }
 
 export function enrichNotebookContext(contextId: string) {
-  return fetch(`/api/vocabulary-notebook/contexts/${encodeURIComponent(contextId)}/enrich`, { method: 'POST' })
+  return apiFetchKeepingNetworkErrors(`/api/vocabulary-notebook/contexts/${encodeURIComponent(contextId)}/enrich`, { method: 'POST' })
     .then((response) => readJson<{ saved?: boolean; discarded?: boolean }>(response))
 }
 

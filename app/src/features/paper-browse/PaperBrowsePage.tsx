@@ -94,7 +94,7 @@ import {
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
 import { errorText, isBrowserNetworkFailure, isChineseReason } from '../shared/errorCopy'
 import { tracePaperOpen } from '../../services/paperOpenTrace'
-import { ApiError, apiFetch } from '../../services/httpClient.ts'
+import { ApiError, apiFetch, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import {
   paperTypographyRuntime,
   sectionHeadingRuntime,
@@ -286,7 +286,7 @@ function isReferenceEssay(value: unknown): value is UnofficialReferenceEssay {
 
 async function fetchPaperBrowseSupplement<T>(base: string, relativePath: string, signal?: AbortSignal): Promise<T | null> {
   try {
-    const response = await fetch(`${base}/${relativePath}`, { signal })
+    const response = await apiFetchKeepingNetworkErrors(`${base}/${relativePath}`, { signal })
     return response.ok ? await response.json() as T : null
   } catch {
     return null
@@ -310,13 +310,13 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
     : publishedVersion ? `/paper-assets/${paperId}/versions/v${publishedVersion}` : `/paper-assets/${paperId}/latest`
   const assetUrl = `${resolvedBase}/paper-asset.json`
   tracePaperOpen('request', { url: assetUrl, after: consumed })
-  let assetRes = await fetch(assetUrl, { signal })
+  let assetRes = await apiFetchKeepingNetworkErrors(assetUrl, { signal })
   let sourceUrl = assetUrl
   if (!assetRes.ok && !reviewRevision && !publishedVersion) {
     resolvedBase = `/paper-assets/${paperId}`
     sourceUrl = `${resolvedBase}/paper-asset.json`
     tracePaperOpen('request', { url: sourceUrl, after: [assetUrl] })
-    assetRes = await fetch(sourceUrl, { signal })
+    assetRes = await apiFetchKeepingNetworkErrors(sourceUrl, { signal })
   }
   if (!assetRes.ok) {
     throw new Error(`没找到这份卷面（${paperId}），可能已被移除。回到找题页重新打开吧。`)
@@ -325,7 +325,7 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
   const sourceAsset = await resolveScreenPaperAsset(await assetRes.json(), resolvedBase, (url, init) => {
     tracePaperOpen('request', { url: String(url), after: [sourceUrl] })
     evidence.push(String(url))
-    return fetch(url, { ...init, signal })
+    return apiFetchKeepingNetworkErrors(url, { ...init, signal })
   })
   const sourceDependencies = evidence.length ? evidence : [sourceUrl]
   const hasLegacyMode = (family: string) => canonicalConsumption.selections.some(
@@ -353,7 +353,7 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
   const figuresUrl = `${resolvedBase}/figures/manifest.json`
   try {
     tracePaperOpen('request', { url: figuresUrl, after: analyses.length ? analyses : sourceDependencies })
-    const res = await fetch(figuresUrl, { signal })
+    const res = await apiFetchKeepingNetworkErrors(figuresUrl, { signal })
     if (res.ok) {
       const manifest = (await res.json()) as { figures?: PaperFigureManifestEntry[] }
       loadedFigures = Array.isArray(manifest.figures) ? manifest.figures : []
@@ -1748,10 +1748,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       try {
         const [writingResponse, listeningResponse] = await Promise.all([
           writingGroupIds.length
-            ? fetch(`${assetBase}/analyses/writing-analysis-v1.json`)
+            ? apiFetchKeepingNetworkErrors(`${assetBase}/analyses/writing-analysis-v1.json`)
             : Promise.resolve(null),
           listeningGroupIds.length
-            ? fetch(`${assetBase}/analyses/listening-analysis-v1.json`)
+            ? apiFetchKeepingNetworkErrors(`${assetBase}/analyses/listening-analysis-v1.json`)
             : Promise.resolve(null),
         ])
         const raw = writingResponse?.ok
@@ -1879,7 +1879,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       const clozeGroupIds = groupIdsByType('cloze')
       if (clozeGroupIds.length > 0) {
         try {
-          const res = await fetch(`${base}/analyses/cloze-analysis-v1.json`)
+          const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/cloze-analysis-v1.json`)
           const raw = res.ok ? ((await res.json()) as ReviewedClozeAnalysisV1) : null
           for (const groupId of clozeGroupIds) {
             if (!raw) {
@@ -1912,7 +1912,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       const grammarFillGroupIds = groupIdsByType('grammarFill')
       if (grammarFillGroupIds.length > 0) {
         try {
-          const res = await fetch(`${base}/analyses/grammar-fill-analysis-v1.json`)
+          const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/grammar-fill-analysis-v1.json`)
           const raw = res.ok ? ((await res.json()) as ReviewedGrammarFillAnalysisV1) : null
           for (const groupId of grammarFillGroupIds) {
             if (!raw) {

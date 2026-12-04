@@ -1,3 +1,4 @@
+import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { useEffect, useState } from 'react'
 import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
 import { usePaperPdfProducts } from './usePaperPdfProducts'
@@ -45,7 +46,7 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
   useEffect(() => {
     if (!shouldFetch) return
     const controller = new AbortController()
-    void fetch(`${endpoint}/product-review${publicationQuery}`, {
+    void apiFetchKeepingNetworkErrors(`${endpoint}/product-review${publicationQuery}`, {
       signal: controller.signal, credentials: 'same-origin', cache: 'no-store',
     }).then(async response => {
       // 没有审阅记录的卷（老卷）接口回 404：这不是错，当作「还没关联线程」，不出提示（UI 体检 2026-11-16）。

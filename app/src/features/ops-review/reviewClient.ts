@@ -1,3 +1,5 @@
+import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
+
 export const sections = {
   listening: '听力', reading: '阅读', sevenChoice: '七选五',
   cloze: '完形', grammar: '语法', writing: '写作',
@@ -89,7 +91,7 @@ export class ReviewRequestError extends Error {
 }
 
 export async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options })
+  const response = await apiFetchKeepingNetworkErrors(url, { credentials: 'same-origin', cache: 'no-store', ...options })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
     throw new ReviewRequestError(data?.error || `请求失败（${response.status}）`,
