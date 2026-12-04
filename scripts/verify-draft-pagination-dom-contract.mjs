@@ -14,6 +14,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
+import { withWebPaperFonts } from '../server/paper-fonts.mjs'
+import { verifyPaperWebFontsLayout } from './verify-paper-web-fonts-layout.mjs'
 import { applyPaginationDomContract } from '../server/draft-paper/paginationDomContract.mjs'
 import { withChromiumPage, closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
@@ -107,6 +109,17 @@ async function main() {
   const contractHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds: GROUP_IDS, pageCount: rendered.pageCount })
 
   assert('contract output has no <script> tag', !/<script/i.test(contractHtml))
+
+  // BUB-325 step 1: the workbench preview (?fonts=web) swaps the embedded
+  // faces for website font URLs; a real render must contain the swappable block.
+  const webPreview = withWebPaperFonts(contractHtml)
+  assert(`web-font preview drops the embedded faces (${contractHtml.length} -> ${webPreview.length} chars)`,
+    contractHtml.length > 20_000_000 && webPreview.length < contractHtml.length - 20_000_000
+      && !webPreview.includes('data:font/otf') && webPreview.includes('/assets/paper-fonts/han-400-core.'))
+  // ...and those font URLs must lay text out exactly like the OTF faces the
+  // server paginated with (otherwise the preview would drift from the PDF).
+  assert('web-font preview lays out identically to the paginating OTF faces (verify-paper-web-fonts-layout)',
+    await verifyPaperWebFontsLayout(line => console.log(`  ${line}`)) === 0)
 
   const previewPageMatches = contractHtml.match(/class="[^"]*\bpreview-page\b[^"]*"/g) || []
   assert(`.preview-page count (${previewPageMatches.length}) equals renderPaginatedPaper's pageCount (${rendered.pageCount})`, previewPageMatches.length === rendered.pageCount)

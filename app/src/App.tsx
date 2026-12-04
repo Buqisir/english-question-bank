@@ -30,7 +30,7 @@ import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
-import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
+import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite, startDraftPaperPagination } from './services/draftPapers'
 import { Button } from './shared-ui/Button.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
 import { Notice } from './shared-ui/Notice.tsx'
@@ -980,6 +980,9 @@ function App() {
   }, [questionGroupById, selectedDetail, currentDraftPaperId])
 
   const openDraftPaperWorkbench = useCallback((draftPaperId?: string | null, focusGroupId?: string | null) => {
+    // 草稿卷提速第 1 步 (BUB-325): the click is the intent; start the page render
+    // once pending draft writes land, while the workbench chunk and draft load.
+    if (draftPaperId) void waitForDraftWrites().then(() => startDraftPaperPagination(draftPaperId), () => {})
     const { search, hash } = window.location
     const origin = parseAppRoute(search).view === 'draft-paper'
       ? readDraftReturnOrigin(window.history.state?.draftReturnOrigin, draftReturnScope)
@@ -988,7 +991,7 @@ function App() {
       state: { ...window.history.state, draftReturnOrigin: origin },
     })
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [navigate, draftReturnScope])
+  }, [navigate, draftReturnScope, waitForDraftWrites])
 
   const draftPaperOnBackToWorkbench = useCallback(() => {
     const origin = readDraftReturnOrigin(window.history.state?.draftReturnOrigin, draftReturnScope)

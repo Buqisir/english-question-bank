@@ -96,6 +96,43 @@ export function withEmbeddedPaperFonts(html) {
   return restored
 }
 
+let webFontCss
+// Website preview fonts, laid out identically to the OTF faces the server
+// paginated with (scripts/verify-paper-web-fonts-layout.mjs):
+// - Termes: the same OTF files by URL (~200 KB each); the website's woff2
+//   Termes subset lacks some precomposed letters.
+// - Source Han Serif: the website's hashed woff2 shards (BUB-322, immutable
+//   /assets/ cache) with unicode-range, so a page downloads only the shards it
+//   uses. The same OTF is declared first as a last resort: faces are tried in
+//   reverse order, so it is fetched only for a character no shard covers.
+function paperWebFontCss() {
+  if (!webFontCss) {
+    const read = name => JSON.parse(readFileSync(new URL(`../app/src/shared-ui/papersurface/${name}`, import.meta.url), 'utf8'))
+    const range = ranges => ranges.map(([from, to]) =>
+      `U+${from.toString(16)}${to === from ? '' : `-${to.toString(16)}`}`).join(',')
+    const rule = ({ family, style, weight }, src, unicodeRange) =>
+      `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; font-display: block; src: ${src};${
+        unicodeRange ? ` unicode-range: ${unicodeRange};` : ''} }`
+    const otf = face => rule(face, `url("${FONT_PATH_PREFIX}${face.path}") format('opentype')`)
+    webFontCss = [
+      ...paperFontFaces.map(otf),
+      ...read('paperWebFonts.json').flatMap(face => face.shards.map(shard =>
+        rule(face, `url("${shard.path}") format('woff2')`, range(shard.ranges)))),
+    ].join('\n')
+  }
+  return webFontCss
+}
+
+// For the website preview only: swap the embedded faces (~32 MB of base64)
+// for the website's cached woff2 shards. Exports and standalone HTML keep
+// withEmbeddedPaperFonts. Throws if the HTML had no embedded block to swap,
+// so a template change cannot silently ship font-less or 32 MB previews.
+export function withWebPaperFonts(html) {
+  const swapped = replaceEmbeddedPaperFontCss(html, paperWebFontCss())
+  if (swapped === html) throw new Error('Preview HTML has no embedded paper font block to swap')
+  return swapped
+}
+
 // Serve the render origin to one Playwright page from verified in-memory bytes.
 export async function routePaperFonts(page) {
   const bytes = paperFontBytes()
