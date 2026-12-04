@@ -25,7 +25,8 @@
  *        on-expand panel (carried over verbatim from similar-passages-entry
  *        E6 — App.tsx has no host fetch to piggyback on for either group).
  */
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import type { PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import {
   ArrowLeft,
   ReadingAnalysis,
@@ -135,6 +136,8 @@ export type QuestionGroupDetailViewProps = {
    * and the SW-3 thin-candidate disabled state) — same map App.tsx already
    * builds for PaperBrowsePage. */
   questionGroupById: Map<string, QuestionGroupCard>
+  captureSimilarDraftRead?: () => PaperBrowseDraftRead
+  onSimilarCards?: (detailId: string, cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => void
 }
 
 // ── 一张纸：题组模型（按 groupType 走五个现有 adapter 之一） ────────────
@@ -337,6 +340,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     onOpenPaperBrowse,
     onOpenPaperBrowseLecture,
     questionGroupById,
+    captureSimilarDraftRead,
+    onSimilarCards,
   } = props
 
   // ── 一张纸：async 挂载（confirmed Canonical Consumption only） ───────
@@ -508,17 +513,26 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   // ── 相似篇章：fetch-on-expand 原地展开面板（similar-passages-entry E6） ──
   const [similarPassagesOpen, setSimilarPassagesOpen] = useState(false)
   const [similarPassagesRequest, setSimilarPassagesRequest] = useState<SimilarPassagesRequestState | null>(null)
+  const similarAbortRef = useRef<AbortController | null>(null)
   useEffect(() => {
     setSimilarPassagesOpen(false)
     setSimilarPassagesRequest(null)
+    return () => similarAbortRef.current?.abort()
   }, [selectedDetail?.id])
 
   async function loadSimilarPassages(groupId: string): Promise<void> {
+    similarAbortRef.current?.abort()
+    const controller = new AbortController()
+    similarAbortRef.current = controller
+    const read = captureSimilarDraftRead?.()
     setSimilarPassagesRequest({ status: 'loading' })
     try {
-      const data = await fetchSimilarPassages(groupId)
+      const data = await fetchSimilarPassages(groupId, undefined, controller.signal)
+      if (controller.signal.aborted) return
+      if (read) onSimilarCards?.(groupId, data.groupCards ?? [], read)
       setSimilarPassagesRequest({ status: 'ready', data })
     } catch (error) {
+      if (controller.signal.aborted) return
       setSimilarPassagesRequest({
         status: 'error',
         message: `相似篇章没加载出来：${errorText(error)}`,
@@ -676,11 +690,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
           <SimilarPassagesPanel
             recipeSummary={similarPassagesRecipeSummary(selectedDetail.groupType)}
             request={similarPassagesRequest}
-            questionGroupById={new Map([
-              ...questionGroupById,
-              ...(similarPassagesRequest.status === 'ready' ? similarPassagesRequest.data.groupCards ?? [] : [])
-                .map(card => [card.id, card] as const),
-            ])}
+            questionGroupById={onSimilarCards || similarPassagesRequest.status !== 'ready'
+              ? questionGroupById
+              : new Map([
+                  ...(similarPassagesRequest.data.groupCards ?? []).map(card => [card.id, card] as const),
+                  ...questionGroupById,
+                ])}
             onCollapse={() => setSimilarPassagesOpen(false)}
             onRetry={() => selectedDetail && void loadSimilarPassages(selectedDetail.id)}
           />

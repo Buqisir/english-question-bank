@@ -61,6 +61,43 @@ const merged = paperOpenCriticalChain({
 assert.equal(merged.rounds, 6, 'intermediate merge also selects the heavier network chain')
 assert.equal(merged.chain.at(-2).id, 'network4')
 
+const bootstrapRequest = (id, pathname, start, type, initiator, cached = false) => ({
+  ...request(id, start, cached ? 'disk' : undefined),
+  url: origin + pathname, type, initiator, loaderId: 'view', frameId: 'main',
+})
+const entryPath = '/assets/index-a.js', appPath = '/assets/App-b.js', authGatePath = '/assets/AuthGate-c.js'
+const authPath = '/api/auth/me', cssPath = '/assets/motion-d.css'
+const bootstrapRequests = [
+  bootstrapRequest('html', '/', 0, 'Document', {}),
+  bootstrapRequest('entry', entryPath, 4, 'Script', { type: 'parser' }),
+  bootstrapRequest('auth', authPath, 10, 'Fetch', { type: 'script', stack: [{ url: origin + entryPath }] }, true),
+  bootstrapRequest('css', cssPath, 12, 'Stylesheet', { type: 'script', stack: [{ url: origin + entryPath }] }),
+  bootstrapRequest('app', appPath, 14, 'Script', { type: 'script', url: 'about:client' }),
+  bootstrapRequest('auth-gate', authGatePath, 16, 'Script', { type: 'script', url: 'about:client' }),
+]
+const parallelBootstrap = {
+  requests: bootstrapRequests,
+  marks: [marker('bootstrap-start', 11), marker('bootstrap-ready', 20),
+    marker('ready-dependencies', 22, { after: [authPath] })],
+  timeOrigin: 0,
+}
+const authOnly = paperOpenCriticalChain(parallelBootstrap)
+assert.deepEqual(authOnly.chain.map(row => row.id), ['html', 'entry', 'auth'], 'late CSS is not an auth ancestor')
+const bootstrap = { entry: entryPath, paths: [appPath, authGatePath, cssPath] }
+const withBootstrap = paperOpenCriticalChain({ ...parallelBootstrap, bootstrap })
+assert.equal(withBootstrap.rounds, 3, 'uncached imports are independently required even with a cached auth response')
+assert.deepEqual(withBootstrap.chain.map(row => row.id), ['html', 'entry', 'app'])
+const undeclaredModule = paperOpenCriticalChain({
+  ...parallelBootstrap, bootstrap: { ...bootstrap, paths: [appPath, cssPath] },
+})
+assert.equal(undeclaredModule.rounds, null)
+assert.ok(undeclaredModule.unknown.includes(origin + authGatePath))
+const missingReceipt = paperOpenCriticalChain({
+  ...parallelBootstrap, bootstrap, requests: bootstrapRequests.filter(row => row.id !== 'auth-gate'),
+})
+assert.equal(missingReceipt.rounds, null)
+assert.ok(missingReceipt.unknown.includes(origin + authGatePath))
+
 const business = '/api/paper-browse/open'
 const accesses = [
   { id: '1', started: 20, method: 'GET', url: business },

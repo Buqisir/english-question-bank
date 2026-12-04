@@ -2,7 +2,7 @@ import {
   QuestionGroup,
   BoardList,
 } from './icons'
-import { lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import {
   type DraftPaper,
@@ -38,7 +38,7 @@ import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
 import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './shared-ui/draftAddContext.ts'
 import { useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
-import { createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
+import { capturePaperBrowseDraftRead, createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
   initialPaperBrowseDraftClock, paperBrowseOpenUrl, readPaperBrowseTarget,
   type PaperBrowseDraftRead } from './auth/paperBrowseBoot.ts'
 import type { PaperBrowseOpenData } from './features/paper-browse/paperBrowseOpenClient.ts'
@@ -55,6 +55,7 @@ const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/Voc
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
+const routeFallback = <div className="auth-gate-loading" aria-busy="true" />
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
 // buildClozeVerifyResult / buildSevenChoicesVerifyResult retired — their
@@ -84,6 +85,26 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     setId: params.get('setId'),
     meaningRecallSetId: params.get('meaningRecallSetId'),
     programId: params.get('programId'),
+  }
+}
+
+function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: boolean) {
+  switch (route.view) {
+    case 'admin': return isOwnerView ? route.view : null
+    case 'paper-browse': return route.paperId ? route.view : null
+    case 'detail': return route.groupId ? route.view : null
+    case 'browse':
+    case 'draft-paper':
+    case 'vocabulary-notebook':
+    case 'vocabulary-review':
+    case 'vocabulary-dictation-workbench':
+    case 'vocabulary-practice':
+    case 'my-space':
+    case 'listening-notebook':
+    case 'word':
+      return route.view
+    default:
+      return null
   }
 }
 
@@ -168,14 +189,17 @@ function App() {
   const [draftReadClock] = useState(() => initialPaperBrowseDraftClock(route.paperBrowseTarget) ?? createPaperBrowseDraftClock())
   useLayoutEffect(() => discardPaperBrowseBootOutside(route.paperBrowseTarget), [route.paperBrowseTarget])
   const paperOpenUrl = route.paperBrowseTarget ? paperBrowseOpenUrl(route.paperBrowseTarget) : null
-  const needsCorpus = route.view === null || route.view === 'browse' || route.view === 'detail'
-  const dataRouteRef = useRef({ paperOpenUrl, needsCorpus })
-  useLayoutEffect(() => { dataRouteRef.current = { paperOpenUrl, needsCorpus } }, [paperOpenUrl, needsCorpus])
+  const view = displayedAppView(route, isOwnerView)
+  const needsCorpus = view === null || view === 'browse' || view === 'detail'
+  const detailId = view === 'detail' ? route.groupId : null
+  const similarScope = paperOpenUrl ?? (detailId ? 'detail:' + detailId : null)
+  const dataRouteRef = useRef({ paperOpenUrl, needsCorpus, similarScope })
+  useLayoutEffect(() => { dataRouteRef.current = { paperOpenUrl, needsCorpus, similarScope } }, [paperOpenUrl, needsCorpus, similarScope])
   const [returnScroll, setReturnScroll] = useState<DraftReturnOrigin | null>(null)
   const [destinationReturnState, setDestinationReturnState] = useState<'pending' | 'ready' | 'unavailable'>('pending')
   const scrollAnchorOwnerRef = useRef<symbol | null>(null)
   const returnScrollPendingRef = useRef(false)
-  const adminRouteActive = isOwnerView && route.view === 'admin'
+  const adminRouteActive = view === 'admin'
   const browseRouteActive = route.view === 'browse'
   // In-page detail and admin returns keep the browse mode they opened from.
   const returnToBrowse = useRef(false)
@@ -212,12 +236,12 @@ function App() {
   }, [])
 
   const [loadedQuestionGroups, setQuestionGroups] = useState<QuestionGroupCard[]>([])
-  const [paperCards, setPaperCards] = useState<{ url: string; cards: QuestionGroupCard[] } | null>(null)
-  const [similarCards, setSimilarCards] = useState<QuestionGroupCard[]>([])
+  const [paperCards, setPaperCards] = useState<{ url: string; cards: QuestionGroupCard[]; membershipPending: boolean } | null>(null)
+  const [similarCards, setSimilarCards] = useState<{ scope: string; cards: QuestionGroupCard[] } | null>(null)
   const updateDraftCards = useCallback((update: (group: QuestionGroupCard) => QuestionGroupCard) => {
     setQuestionGroups(groups => groups.map(update))
     setPaperCards(state => state && { ...state, cards: state.cards.map(group => group.printUnavailableReason ? group : update(group)) })
-    setSimilarCards(groups => groups.map(update))
+    setSimilarCards(state => state && { ...state, cards: state.cards.map(update) })
   }, [])
   // 走查第四节第 7 条（Owner 2026-11-14）：题库没拿到时不再悄悄换成仓库里的样例题（原来退到
   // data/sampleQuestionGroups，首页看着像有题，草稿丸却变成 0 组），改成 'error' + 原话，首页说「题库没连上」给「重试」。
@@ -274,23 +298,34 @@ function App() {
   const receivePaperOpen = useCallback((url: string, data: PaperBrowseOpenData, read: PaperBrowseDraftRead) => {
     if (!draftSessionRef.current?.active || dataRouteRef.current.paperOpenUrl !== url) return
     const summary = data.draftSummary
-    const accepted = matchesDraftRead(read) && summary !== undefined
+    const currentRead = matchesDraftRead(read)
+    const accepted = currentRead && summary !== undefined
+    const membershipPending = !currentRead && !confirmedMembershipRef.current
     if (accepted) {
       questionGroupsRequestRef.current += 1
       draftSummaryRequestRef.current += 1
       confirmedMembershipRef.current = null
       publishDraftSummary(summary ?? { id: null, count: 0 })
     }
-    setPaperCards({ url, cards: accepted
+    const cards = membershipPending ? data.groupCards : accepted
       ? data.groupCards.map(group => group.currentDraftPaperId === (summary?.id ?? null) ? group : withoutCurrentDraft(group))
-      : data.groupCards.map(reconcileScopedCard) })
+      : data.groupCards.map(reconcileScopedCard)
+    setPaperCards({ url, cards, membershipPending })
   }, [matchesDraftRead, publishDraftSummary, reconcileScopedCard])
-  const receiveSimilarCards = useCallback((cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => {
-    if (!draftSessionRef.current?.active || !dataRouteRef.current.paperOpenUrl) return
+  const receiveScopedSimilarCards = useCallback((scope: string, cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => {
+    if (!draftSessionRef.current?.active || dataRouteRef.current.similarScope !== scope) return
     const draftId = confirmedDraftIdentityRef.current.id
-    setSimilarCards(matchesDraftRead(read) ? cards.map(card => card.currentDraftPaperId === draftId
-      ? card : reconcileScopedCard(card)) : cards.map(reconcileScopedCard))
+    setSimilarCards({ scope, cards: matchesDraftRead(read)
+      ? cards.map(card => card.currentDraftPaperId === draftId ? card : reconcileScopedCard(card))
+      : cards.map(reconcileScopedCard) })
   }, [matchesDraftRead, reconcileScopedCard])
+  const receiveSimilarCards = useCallback((cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => {
+    if (paperOpenUrl) receiveScopedSimilarCards(paperOpenUrl, cards, read)
+  }, [paperOpenUrl, receiveScopedSimilarCards])
+  const readSimilarDraft = useCallback(() => capturePaperBrowseDraftRead(draftReadClock), [draftReadClock])
+  const receiveDetailSimilarCards = useCallback((id: string, cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => {
+    receiveScopedSimilarCards('detail:' + id, cards, read)
+  }, [receiveScopedSimilarCards])
   const [isEntryOpen, setEntryOpen] = useState(false)
   const [entryInitialDetail, setEntryInitialDetail] = useState<QuestionGroupDetail | null>(null)
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list')
@@ -316,7 +351,7 @@ function App() {
     ? JSON.stringify([currentUser.id, currentUser.role, currentUser.accountKind]) : RECENTLY_OPENED_OPEN_SCOPE
   const [recentlyOpened, setRecentlyOpened] = useState<RecentlyOpenedEntry[]>(() => readRecentlyOpened(recentlyOpenedScope))
   const conciergeDesk = useConciergeDesk({
-    enabled: route.view === null || route.view === 'browse',
+    enabled: view === null || view === 'browse',
     questionGroups,
     apiKey: aiApiKey,
     thinkingMode: aiThinkingMode,
@@ -408,9 +443,20 @@ function App() {
   }, [needsCorpus, refreshQuestionGroups])
 
   const questionGroupById = useMemo(() => new Map(questionGroups.map((group) => [group.id, group])), [questionGroups])
-  const paperGroupById = useMemo(() => new Map([
-    ...similarCards, ...(paperCards?.url === paperOpenUrl ? paperCards.cards : []),
-  ].map(group => [group.id, group])), [paperCards, paperOpenUrl, similarCards])
+  const detailGroupById = useMemo(() => new Map([
+    ...(detailId && similarCards?.scope === similarScope ? similarCards.cards.map(card => [card.id, card] as const) : []),
+    ...questionGroupById,
+  ]), [detailId, similarCards, similarScope, questionGroupById])
+  const paperGroupById = useMemo(() => {
+    const similar = similarCards?.scope === paperOpenUrl ? similarCards.cards : []
+    const paper = paperCards?.url === paperOpenUrl ? paperCards : null
+    // Keep the received eligibility for reconciliation, but disable actions
+    // until membership from a read overlapping a write is confirmed.
+    const cards = paper?.membershipPending ? paper.cards.map(group => ({
+      ...group, currentDraftPaperId: null, draftPaperButtonState: 'disabled' as const, canAddToDraftPaper: false,
+    })) : paper?.cards ?? []
+    return new Map([...similar, ...cards].map(group => [group.id, group]))
+  }, [paperCards, paperOpenUrl, similarCards])
   // readingParseByQuestionNo / clozeParseByQuestionNo / sevenChoicesParseByQuestionNo /
   // grammarParseByQuestionNo / verifyByQuestionNo / answerCompareStats moved into
   // QuestionGroupDetailView (classic-retire-2-detail-view, PA MF-2) — recomputed
@@ -432,6 +478,7 @@ function App() {
     const groupIds = new Set(draftPaper.items.map(item => item.groupId))
     confirmedMembershipRef.current = { id: draftPaper.id, groupIds }
     updateDraftCards(group => withDraftMembership(group, draftPaper.id, groupIds))
+    setPaperCards(state => state?.membershipPending ? { ...state, membershipPending: false } : state)
     setSelectedDetail(detail => detail && withDraftMembership(detail, draftPaper.id, groupIds))
     return true
   }
@@ -458,7 +505,12 @@ function App() {
         const current = await fetchCurrentDraftPaper(false)
         if (isCurrent()) applyAuthoritativeDraft(current, revision)
       } catch (error) {
-        if (error instanceof ApiError && error.status === 404 && isCurrent()) await refreshDraftSummary(isCurrent)
+        if (error instanceof ApiError && error.status === 404 && isCurrent()
+          && await refreshDraftSummary(isCurrent) === 'confirmed' && isCurrent()
+          && confirmedDraftIdentityRef.current.id === null) {
+          setPaperCards(state => state?.membershipPending
+            ? { ...state, membershipPending: false, cards: state.cards.map(withoutCurrentDraft) } : state)
+        }
       }
     })
   }
@@ -594,7 +646,14 @@ function App() {
 
   function addGroupToDraft(groupId: string): Promise<DraftAddReceipt> {
     return queueDraftWrite(async (assertSession) => {
-      const { draftPaper, addedItemId } = await addToCurrentDraft(groupId, assertSession)
+      const { draftPaper, addedItemId } = await addToCurrentDraft(groupId, assertSession).catch(error => {
+        assertSession()
+        if (dataRouteRef.current.paperOpenUrl && error instanceof ApiError
+          && error.status >= 400 && error.status < 500 && !isUncertainDraftWrite(error)) {
+          refreshAfterDraftChange(true)
+        }
+        throw error
+      })
       patchDraftButtonState(new Map([[groupId, { draftPaperButtonState: 'in_current_draft', currentDraftPaperId: draftPaper.id }]]))
       onDraftChanged(draftPaper)
       return { groupId, draftPaperId: draftPaper.id, itemId: addedItemId }
@@ -1040,115 +1099,136 @@ function App() {
     onOpenListeningNotebooks: notebookUserId ? openListeningNotebooks : undefined,
   }
 
-  if (route.view === 'draft-paper') {
+  if (view === 'draft-paper') {
     return (
-      <DraftPaperWorkbench
-        draftPaperId={route.draftPaperId}
-        focusGroupId={route.focusGroupId}
-        onBackToWorkbench={draftPaperOnBackToWorkbench}
-        onDraftChanged={onDraftChanged}
-        runDraftWrite={queueDraftWrite}
-        waitForDraftWrites={waitForDraftWrites}
-        shellNav={shellNav}
-        questionGroupById={questionGroupById}
-      />
+      <Suspense fallback={routeFallback}>
+        <DraftPaperWorkbench
+          draftPaperId={route.draftPaperId}
+          focusGroupId={route.focusGroupId}
+          onBackToWorkbench={draftPaperOnBackToWorkbench}
+          onDraftChanged={onDraftChanged}
+          runDraftWrite={queueDraftWrite}
+          waitForDraftWrites={waitForDraftWrites}
+          shellNav={shellNav}
+          questionGroupById={questionGroupById}
+        />
+      </Suspense>
     )
   }
 
-  if (route.view === 'vocabulary-notebook') {
+  if (view === 'vocabulary-notebook') {
     return (
-      <VocabularyNotebookPage
-        paperId={route.paperId}
-        shellNav={{ ...shellNav, currentNav: 'vocabulary-notebook' }}
-        onBack={paperBrowseOnBackToWorkbench}
-        onOpenPaper={(nextPaperId) => openVocabularyNotebook(nextPaperId)}
-        onOpenList={() => openVocabularyNotebook(null)}
-      />
+      <Suspense fallback={routeFallback}>
+        <VocabularyNotebookPage
+          paperId={route.paperId}
+          shellNav={{ ...shellNav, currentNav: 'vocabulary-notebook' }}
+          onBack={paperBrowseOnBackToWorkbench}
+          onOpenPaper={(nextPaperId) => openVocabularyNotebook(nextPaperId)}
+          onOpenList={() => openVocabularyNotebook(null)}
+        />
+      </Suspense>
     )
   }
 
-  if (route.view === 'vocabulary-review') {
+  if (view === 'vocabulary-review') {
     return (
-      <VocabularyReviewPage
-        onBackToWorkbench={vocabularyReviewOnBackToWorkbench}
-        onOpenVocabularyPractice={openVocabularyPractice}
-        onOpenVocabularyDictationWorkbench={openVocabularyDictationWorkbench}
-        onVocabularySetRouteChange={(setId) => setRoute((current) => ({ ...current, setId }))}
-        requestedSetId={route.setId}
-        shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
-      />
+      <Suspense fallback={routeFallback}>
+        <VocabularyReviewPage
+          onBackToWorkbench={vocabularyReviewOnBackToWorkbench}
+          onOpenVocabularyPractice={openVocabularyPractice}
+          onOpenVocabularyDictationWorkbench={openVocabularyDictationWorkbench}
+          onVocabularySetRouteChange={(setId) => setRoute((current) => ({ ...current, setId }))}
+          requestedSetId={route.setId}
+          shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
+        />
+      </Suspense>
     )
   }
 
-  if (route.view === 'vocabulary-dictation-workbench') {
+  if (view === 'vocabulary-dictation-workbench') {
     const programId = route.programId || DEFAULT_VOCABULARY_PROGRAM_ID
     const student = window.history.state?.vocabularyDictationStudent
     return (
-      <VocabularyDictationWorkbench
-        key={programId}
-        programId={programId}
-        requestedStudentId={student?.programId === programId ? student.studentId : null}
-        onProgramChange={changeVocabularyDictationProgram}
-        onBackToVocabulary={vocabularyDictationOnBackToReview}
-        requestedSetId={route.meaningRecallSetId}
-        onRequestedSetOpened={clearMeaningRecallSet}
-        shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
-      />
+      <Suspense fallback={routeFallback}>
+        <VocabularyDictationWorkbench
+          key={programId}
+          programId={programId}
+          requestedStudentId={student?.programId === programId ? student.studentId : null}
+          onProgramChange={changeVocabularyDictationProgram}
+          onBackToVocabulary={vocabularyDictationOnBackToReview}
+          requestedSetId={route.meaningRecallSetId}
+          onRequestedSetOpened={clearMeaningRecallSet}
+          shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
+        />
+      </Suspense>
     )
   }
 
-  if (route.view === 'vocabulary-practice') {
+  if (view === 'vocabulary-practice') {
     return (
-      <VocabularyPracticePage
-        key={route.setId ?? 'missing-set'}
-        setId={route.setId ?? ''}
-        onBackToSet={() => vocabularyPracticeOnBackToSet(route.setId ?? '')}
-        shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
-      />
+      <Suspense fallback={routeFallback}>
+        <VocabularyPracticePage
+          key={route.setId ?? 'missing-set'}
+          setId={route.setId ?? ''}
+          onBackToSet={() => vocabularyPracticeOnBackToSet(route.setId ?? '')}
+          shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
+        />
+      </Suspense>
     )
   }
 
-  if (route.view === 'my-space') {
+  if (view === 'my-space') {
     const listeningActive = Boolean(notebookUserId && route.spaceSection === 'listening-notebooks')
     return (
-      <MySpacePage
-        onBackToWorkbench={mySpaceOnBackToWorkbench}
-        onReturnContentReady={returnView === 'my-space' ? setDestinationReturnState : undefined}
-        onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
-        shellNav={{
-          ...shellNav,
-          onOpenMySpace: listeningActive ? openMySpace : undefined,
-          onOpenListeningNotebooks: listeningActive ? undefined : shellNav.onOpenListeningNotebooks,
-          currentNav: listeningActive ? 'listening-notebooks' : 'my-space',
-        }}
-        notebookUser={notebookUserId}
-        showNotebooks={route.spaceSection === 'listening-notebooks'}
-        onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : null }, { replace: true })}
-        onOpenNotebook={notebookId => navigate('listening-notebook', {
-          notebookId, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
-          focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
-        })}
-      />
+      <Suspense fallback={routeFallback}>
+        <MySpacePage
+          onBackToWorkbench={mySpaceOnBackToWorkbench}
+          onReturnContentReady={returnView === 'my-space' ? setDestinationReturnState : undefined}
+          onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
+          shellNav={{
+            ...shellNav,
+            onOpenMySpace: listeningActive ? openMySpace : undefined,
+            onOpenListeningNotebooks: listeningActive ? undefined : shellNav.onOpenListeningNotebooks,
+            currentNav: listeningActive ? 'listening-notebooks' : 'my-space',
+          }}
+          notebookUser={notebookUserId}
+          showNotebooks={route.spaceSection === 'listening-notebooks'}
+          onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : null }, { replace: true })}
+          onOpenNotebook={notebookId => navigate('listening-notebook', {
+            notebookId, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
+            focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
+          })}
+        />
+      </Suspense>
     )
   }
 
-  if (route.view === 'listening-notebook') {
-    return <ListeningNotebookPage key={JSON.stringify([notebookUserId, route.notebookId])}
-      userId={notebookUserId} notebookId={route.notebookId ?? ''}
-      onReturnContentReady={returnView === 'listening-notebook' ? setDestinationReturnState : undefined}
-      shellNav={{ ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' : 'my-space' }}
-      onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
-      onBrowse={enterBrowse} />
+  if (view === 'listening-notebook') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <ListeningNotebookPage
+          key={JSON.stringify([notebookUserId, route.notebookId])}
+          userId={notebookUserId} notebookId={route.notebookId ?? ''}
+          onReturnContentReady={returnView === 'listening-notebook' ? setDestinationReturnState : undefined}
+          shellNav={{ ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' : 'my-space' }}
+          onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
+          onBrowse={enterBrowse}
+        />
+      </Suspense>
+    )
   }
 
-  if (route.view === 'word') {
+  if (view === 'word') {
     const source = appRouteUrl('paper-browse', { w: null, wordSense: null })
     const wordSearch = window.history.state?.wordSearch
     return (
       <div className="app-shell">
         <AppTopbar {...shellNav} variant="sub" pageTitle="獭獭词典" onBack={paperBrowseOnBackToWorkbench} />
         <main className="otter-page">
-          <DictionarySearch onFound={result => navigate('word', { w: result.entryId, wordSense: null }, { state: { wordSearch: result } })} />
+          <DictionarySearch onFound={result => navigate('word', {
+            w: result.entryId, wordSense: null,
+            ...(route.paperId && { version: route.paperVersion, reviewRevision: route.reviewRevision }),
+          }, { state: { wordSearch: result } })} />
           {route.word && <Surface variant="board" padding="md">
             <DictionaryEntry key={route.word} density="full" word={route.word}
               alternatives={wordSearch?.entryId === route.word ? wordSearch.alternatives : undefined}
@@ -1160,7 +1240,7 @@ function App() {
     )
   }
 
-  if (route.view === 'paper-browse' && route.paperId) {
+  if (view === 'paper-browse' && route.paperId) {
     return (
       <DraftAddContext.Provider value={draftAddActions}>
       <PaperBrowsePage
@@ -1208,9 +1288,7 @@ function App() {
         // 顶栏全站一个高度（Owner 2026-11-16 定）：找题台原来导航用大号 36、顶栏 64，现在和别的页一样用默认小号、顶栏 48。
       />
 
-      {adminRouteActive && (
-        <AdminWorkbench />
-      )}
+      {adminRouteActive && <Suspense fallback={routeFallback}><AdminWorkbench /></Suspense>}
 
       {!adminRouteActive && (
       <main className="workbench" aria-label="獭石">
@@ -1267,7 +1345,9 @@ function App() {
               onDelete={handleDeleteQuestionGroup}
               onOpenPaperBrowse={openPaperBrowseFromDetail}
               onOpenPaperBrowseLecture={openPaperBrowseLectureFromDetail}
-              questionGroupById={questionGroupById}
+              questionGroupById={detailGroupById}
+              captureSimilarDraftRead={readSimilarDraft}
+              onSimilarCards={receiveDetailSimilarCards}
             />
             </>
           ) : null}

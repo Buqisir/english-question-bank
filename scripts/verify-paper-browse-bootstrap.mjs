@@ -86,7 +86,10 @@ async function navigate(page, target) {
   }, target)
 }
 
+const reviewOnly = process.env.EQB_BUB356_REPRO
 async function scenario(name, arrange, verify, target = { version }) {
+  if (reviewOnly && (!name.startsWith('BUB-356 ')
+    || (reviewOnly !== '1' && !reviewOnly.split(',').some(filter => name.includes(filter))))) return
   const page = await browser.newPage()
   page.setDefaultTimeout(10000)
   const calls = { auth: 0, open: 0, agent: 0 }
@@ -110,7 +113,7 @@ async function scenario(name, arrange, verify, target = { version }) {
       return route.fulfill({ status: 404, json: {} })
     })
     await page.route('**/paper-assets/**', route => route.fulfill({ status: 404, body: '' }))
-    const search = target ? '?' + new URLSearchParams({ view: 'paper-browse', paperId, ...target }) : ''
+    const search = typeof target === 'string' ? target : target ? '?' + new URLSearchParams({ view: 'paper-browse', paperId, ...target }) : ''
     await page.goto(origin + search)
     await verify(page, calls, setup)
     assert.deepEqual(errors, [])
@@ -120,6 +123,10 @@ async function scenario(name, arrange, verify, target = { version }) {
       await page.screenshot({ path: path.join(screenshots, name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png') })
     }
     console.log('PASS', name)
+  } catch (error) {
+    if (!reviewOnly) throw error
+    process.exitCode = 1
+    console.error('FAIL', name, error)
   } finally {
     await page.close()
   }
@@ -525,6 +532,236 @@ try {
     assert.equal(setup.reads.length, 1)
     assert.equal(calls.open, 3)
   }, { version, focusGroupId: groupId, lecture: '1', questionId })
+
+  const approveAuth = actor => route => route.fulfill({ json: { authRequired: true, user: actor } })
+  const reviewOpen = { pdfInventory: unavailable, productReview: reviewOk }
+  const currentGroup = { ...groupCard(groupId, paperId, 'Scoped paper title'), currentDraftPaperId: draftId }
+  const secondId = papers.get(otherPaperId).consumption.visibleStructure.filter(node => node.kind === 'group')[1].groupId
+  const similarResult = (id, title) => ({ groupId: id, paperId: otherPaperId, title, sourceLabel: 'Fixture', score: 1,
+    reasons: [], matchedQuestionIds: [] })
+  const resultCards = [groupCard(otherGroup.groupId, otherPaperId, 'Live candidate'), groupCard(secondId, otherPaperId, 'Missing candidate')]
+  const resultItems = resultCards.map(({ id }, index) => ({ id: 'similar-item-' + index, groupId: id }))
+  const fulfilledDraft = groups => ({ draftPaper: draft(firstItem, ...groups) })
+
+  await scenario('BUB-356 lazy route preserves in-flight batch', async page => {
+    const firstStarted = deferred(), writeRelease = deferred(), chunkStarted = deferred(), chunkRelease = deferred(), secondWritten = deferred()
+    const writes = []
+    await page.route('**/src/features/my-space/MySpacePage.tsx*', async route => {
+      chunkStarted.resolve()
+      await chunkRelease.promise
+      await route.continue()
+    })
+    return { writes, firstStarted, writeRelease, chunkStarted, chunkRelease, secondWritten,
+      auth: approveAuth(owner),
+      open: route => fixture(route, owner, 'Asset title', { ...initialData, ...reviewOpen }),
+      async handle(route, url) {
+        if (url.pathname === '/api/similar-questions') {
+          await route.fulfill({ json: { seedProfile: { groupType: 'reading', facets: [], topicLabels: [] },
+            results: [similarResult(resultCards[0].id, 'Batch first'), similarResult(resultCards[1].id, 'Batch second')],
+            poolStats: { totalInPool: 2, returned: 2 }, groupCards: resultCards } })
+        } else if (url.pathname === '/api/draft-papers/current/items') {
+          const index = writes.length
+          writes.push(route.request().postDataJSON().groupId)
+          if (index === 0) {
+            firstStarted.resolve()
+            await writeRelease.promise
+          }
+          await route.fulfill({ json: { ...fulfilledDraft(resultItems.slice(0, index + 1)), addedItemId: resultItems[index].id } })
+          if (index === 1) secondWritten.resolve()
+        } else return false
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    try {
+      await ready(page, 'Scoped paper title')
+      await page.getByRole('button', { name: '配相似', exact: true }).click()
+      for (const name of ['Batch first', 'Batch second']) await page.locator('.similar-rcard').filter({ hasText: name }).getByRole('checkbox').check()
+      await page.locator('.similar-rail').getByRole('button', { name: '加入草稿卷', exact: true }).click()
+      await within(setup.firstStarted.promise, 'first batch POST')
+      await page.getByRole('button', { name: '个人空间', exact: true }).press('Enter')
+      await within(setup.chunkStarted.promise, 'first lazy chunk')
+      await page.locator('.auth-gate-loading[aria-busy=true]').waitFor()
+      setup.writeRelease.resolve()
+      await within(setup.secondWritten.promise, 'second batch POST during lazy fallback')
+      assert.deepEqual(setup.writes, resultCards.map(card => card.id))
+    } finally {
+      setup.writeRelease.resolve()
+      setup.chunkRelease.resolve()
+    }
+  }, { version, focusGroupId: groupId, lecture: '1', questionId })
+
+  await scenario('BUB-356 detail similar cards keep live and missing membership', () => {
+    let storedItems = []
+    const writes = [], reads = []
+    const detail = { ...currentGroup, source: 'Fixture', sourceType: 'real_exam', questionCount: 3,
+      paperSurfaceHref: '?view=paper-intelligence&paperId=' + paperId + '&groupId=' + groupId,
+      canEdit: false, questions: [], passage: { title: 'Fixture passage', wordCount: 0, materialText: '' },
+      sourceDetail: { fileRef: '' } }
+    return { reads, writes, auth: approveAuth(owner),
+      async handle(route, url) {
+        if (url.pathname === '/api/question-groups/' + groupId) {
+          await route.fulfill({ json: { questionGroup: detail } })
+        } else if (url.pathname === '/api/question-groups') {
+          const live = resultCards[0]
+          const added = storedItems.some(item => item.groupId === live.id)
+          await route.fulfill({ json: { questionGroups: [{ ...live, currentDraftPaperId: draftId,
+            draftPaperButtonState: added ? 'in_current_draft' : 'add', canAddToDraftPaper: !added }] } })
+        } else if (url.pathname === '/api/paper-canonical/consumption') {
+          await route.fulfill({ json: papers.get(paperId).consumption })
+        } else if (url.pathname === '/api/draft-papers/current') {
+          await route.fulfill({ json: url.searchParams.get('summary') ? { draftSummary: { id: draftId, count: storedItems.length + 1 } }
+            : fulfilledDraft(storedItems) })
+        } else if (url.pathname === '/api/similar-passages') {
+          reads.push(url.pathname)
+          await route.fulfill({ json: { results: resultCards.map(card => similarResult(card.id, card.title)), groupCards: resultCards,
+            poolStats: { totalInPool: resultCards.length, returned: resultCards.length } } })
+        } else if (url.pathname === '/api/draft-papers/current/items') {
+          const { groupId: id } = route.request().postDataJSON()
+          const item = resultItems.find(row => row.groupId === id)
+          writes.push(['add', id])
+          storedItems = [...storedItems, item]
+          await route.fulfill({ json: { ...fulfilledDraft(storedItems), addedItemId: item.id } })
+        } else if (route.request().method() === 'DELETE' && url.pathname.startsWith('/api/draft-papers/')) {
+          const item = storedItems.find(row => url.pathname.endsWith('/' + row.id))
+          writes.push(['undo', item.groupId])
+          storedItems = storedItems.filter(row => row !== item)
+          await route.fulfill({ json: fulfilledDraft(storedItems) })
+        } else return false
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    const toggle = page.getByRole('button', { name: '相似篇章', exact: true })
+    await toggle.click()
+    for (const candidate of resultCards) {
+      const card = page.locator('.similar-passages-panel .similar-rcard').filter({ hasText: candidate.title })
+      await card.getByRole('button', { name: '加入草稿卷', exact: true }).click()
+      await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
+      await card.getByRole('button', { name: '撤回', exact: true }).click()
+      await card.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
+      await page.getByRole('button', { name: '收起', exact: true }).click()
+      await toggle.click()
+      await card.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
+    }
+    assert.equal(setup.reads.length, 1)
+    assert.deepEqual(setup.writes, resultCards.flatMap(card => [['add', card.id], ['undo', card.id]]))
+  }, '?view=detail&groupId=' + groupId)
+
+  for (const [parameter, value] of [['version', version], ['reviewRevision', revision]]) {
+    await scenario('BUB-356 second dictionary word retains ' + parameter, () => ({
+      auth: approveAuth(owner),
+      open: route => fixture(route, owner, 'Original sentence paper', reviewOpen),
+      async handle(route, url) {
+        if (url.pathname !== '/api/paper-dictionary/search') return false
+        await route.fulfill({ json: { entryId: 'fixture-second-word' } })
+        return true
+      },
+    }), async (page, calls) => {
+      await page.getByRole('textbox', { name: '查单词或短语' }).fill('second')
+      await page.getByRole('button', { name: '查词', exact: true }).click()
+      await page.waitForURL(url => url.searchParams.get('w') === 'fixture-second-word')
+      assert.equal(new URL(page.url()).searchParams.get(parameter), value)
+      const back = page.getByRole('link', { name: '回到原句' })
+      assert.equal(new URL(await back.getAttribute('href'), page.url()).searchParams.get(parameter), value)
+      await back.click()
+      await ready(page, 'Original sentence paper')
+      assert.equal(calls.open, 1)
+    }, '?' + new URLSearchParams({ view: 'word', w: 'fixture-first-word', paperId, [parameter]: value, focusGroupId: groupId }))
+  }
+
+  await scenario('BUB-356 rejected add reconciles stale membership without corpus', () => {
+    const started = deferred(), release = deferred(), reads = []
+    const existingItem = { id: 'existing-other-item', groupId: otherGroup.groupId }
+    const existing = { ...groupCard(otherGroup.groupId, otherPaperId, 'Existing member'), currentDraftPaperId: draftId,
+      draftPaperButtonState: 'in_current_draft', canAddToDraftPaper: false }
+    return { started, release, reads, auth: approveAuth(owner),
+      open: (route, attempt) => fixture(route, owner, 'Asset title', { ...reviewOpen,
+        draftSummary: { id: draftId, count: 1 }, groupCards: attempt === 1 ? [currentGroup] : [existing] }),
+      async handle(route, url) {
+        if (url.pathname === '/api/draft-papers/current/items') {
+          started.resolve()
+          await release.promise
+          await route.fulfill({ status: 422, json: { code: 'group_unavailable' } })
+        } else if (url.pathname === '/api/draft-papers/current') {
+          reads.push(url.search)
+          await route.fulfill({ json: { draftPaper: draft(existingItem) } })
+        } else if (url.pathname === '/api/question-groups') {
+          reads.push('unexpected corpus')
+          await route.fulfill({ json: { questionGroups: [] } })
+        } else return false
+        return true
+      },
+    }
+  }, async (page, calls, setup) => {
+    const dock = page.locator('.paper-browse-group-dock')
+    let offeredAdd
+    try {
+      await ready(page, 'Scoped paper title')
+      await dock.getByRole('button', { name: '加入草稿卷', exact: true }).click()
+      await within(setup.started.promise, 'pending write that will fail')
+      await navigate(page, '?' + new URLSearchParams({ view: 'paper-browse', paperId: otherPaperId, version, focusGroupId: otherGroup.groupId }))
+      await ready(page, 'Existing member', 7)
+      await tick(page)
+      const add = dock.getByRole('button', { name: '加入草稿卷', exact: true })
+      offeredAdd = await add.count() === 1 && await add.isEnabled()
+    } finally { setup.release.resolve() }
+    assert.equal(offeredAdd, false, 'an unknown membership must not offer add')
+    await dock.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
+    assert.equal(setup.reads.length, 1)
+    assert.notEqual(setup.reads[0], 'unexpected corpus')
+  }, { version, focusGroupId: groupId })
+
+  await scenario('BUB-356 revision change isolates previous screen and does not fetch products', page => {
+    const started = deferred(), release = deferred(), products = []
+    page.on('request', request => {
+      const uri = new URL(request.url())
+      if (/\/(product-review|products|pdf-products)$/.test(uri.pathname)) products.push(uri.pathname)
+    })
+    return { started, release, products, auth: approveAuth(owner),
+      open: async (route, attempt) => {
+        if (attempt === 1) return fixture(route, owner, 'First revision content', reviewOpen)
+        started.resolve()
+        await release.promise
+        return route.fulfill({ status: 404, json: { code: 'PUBLICATION_NOT_FOUND' } })
+      },
+    }
+  }, async (page, calls, setup) => {
+    try {
+      await ready(page, 'First revision content')
+      await navigate(page, '?' + new URLSearchParams({ view: 'paper-browse', paperId,
+        reviewRevision: 'rev-00000000-0000-4000-8000-000000000002' }))
+      await within(setup.started.promise, 'second revision open')
+      await tick(page)
+      assert.equal(await cards(page).count(), 0)
+      assert.deepEqual(setup.products, [])
+    } finally { setup.release.resolve() }
+    await page.locator('[data-error-reason*="PUBLICATION_NOT_FOUND"]').waitFor()
+    assert.equal(await cards(page).count(), 0)
+  }, { reviewRevision: revision })
+
+  for (const entry of ['?view=admin', '?view=paper-browse']) {
+    await scenario('BUB-356 home fallback starts its own reads ' + entry, () => {
+      const groups = deferred(), ai = deferred()
+      return { groups, ai, auth: approveAuth(member),
+        async handle(route, url) {
+          if (url.pathname === '/api/question-groups') {
+            await route.fulfill({ json: { questionGroups: [] } })
+            groups.resolve()
+          } else if (url.pathname === '/api/ai/status') {
+            await route.fulfill({ json: { serverKeyAvailable: true } })
+            ai.resolve()
+          } else return false
+          return true
+        },
+      }
+    }, async (page, calls, setup) => {
+      await page.locator('.app-shell.home-mode-ai').waitFor()
+      await within(Promise.all([setup.groups.promise, setup.ai.promise]), 'fallback corpus and AI reads for ' + entry)
+      await page.locator('input.concierge-intent-input:not([disabled])').waitFor()
+      assert.equal(calls.open, 0)
+    }, entry)
+  }
 
 } finally {
   await browser.close()

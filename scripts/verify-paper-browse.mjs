@@ -313,7 +313,8 @@ assert(
   'App seeds the single route from the URL and only renders Paper Browse for its view',
   /useState\(parseAppRoute\)/.test(appSrc) &&
     /view:\s*params\.get\('view'\)/.test(appSrc) &&
-    /if \(route\.view === 'paper-browse' && route\.paperId\) \{[\s\S]{0,200}<PaperBrowsePage/.test(appSrc),
+    /case 'paper-browse': return route\.paperId \? route\.view : null/.test(appSrc) &&
+    /if \(view === 'paper-browse' && route\.paperId\) \{[\s\S]{0,200}<PaperBrowsePage/.test(appSrc),
 )
 const handlerBody = (name) =>
   appSrc.match(new RegExp(`const ${name} = useCallback\\([\\s\\S]*?\\n  \\}, \\[[^\\]]*\\]\\)`))?.[0] || ''
@@ -341,7 +342,8 @@ assert(
 )
 assert(
   'Paper Browse route branch appears before the default workbench',
-  appSrc.indexOf("if (route.view === 'paper-browse'") < appSrc.indexOf('<div className="app-shell home-mode-ai">'),
+  appSrc.includes("if (view === 'paper-browse'") &&
+    appSrc.indexOf("if (view === 'paper-browse'") < appSrc.indexOf('<div className="app-shell home-mode-ai">'),
 )
 
 // ─── 6. Detail-page entry follows whole-paper Screen admission ───
@@ -1522,7 +1524,8 @@ assert(
   'App.tsx uses the shared parser on browser Back/Forward',
   /window\.addEventListener\('popstate', onPopState\)/.test(appSrc) &&
     /const next = parseAppRoute\(\)\s*setRoute\(next\)/.test(popstateBody) &&
-    /isOwnerView && route\.view === 'admin'/.test(appSrc),
+    /case 'admin': return isOwnerView \? route\.view : null/.test(appSrc) &&
+    /const adminRouteActive = view === 'admin'/.test(appSrc),
   'missing popstate route sync or admin permission gate',
 )
 // reading-analysis-retire (2026-07-16, A-class re-anchor, rationale): the

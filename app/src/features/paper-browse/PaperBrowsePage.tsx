@@ -1088,13 +1088,18 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     onBackToWorkbench,
     shellNav,
   } = props
-  const [asset, setAsset] = useState<PaperAssetV1 | null>(null)
-  const [assetBase, setAssetBase] = useState<string | null>(null)
+  const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
+  const [loadedAssetBase, setAssetBase] = useState<string | null>(null)
   const [unofficialEssays, setUnofficialEssays] = useState<Record<string, UnofficialReferenceEssay[]>>({})
-  const [canonicalConsumption, setCanonicalConsumption] =
+  const [loadedConsumption, setCanonicalConsumption] =
     useState<WholePaperConsumption | null>(null)
   const productTargetKey = JSON.stringify([paperId, version, reviewRevision])
   const [settledTargetKey, setSettledTargetKey] = useState<string | null>(null)
+  // A target change is pending on its first render, before effect cleanup.
+  const targetPending = settledTargetKey !== productTargetKey
+  const asset = targetPending ? null : loadedAsset
+  const assetBase = targetPending ? null : loadedAssetBase
+  const canonicalConsumption = targetPending ? null : loadedConsumption
   const [openProducts, setOpenProducts] = useState<{
     key: string
     pdfInventory: unknown
@@ -1166,8 +1171,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [loadingAsset, setLoading] = useState(true)
   // 等待第四轮（2026-11-15）：首屏灰块走门槛。灰块出了要留够 500ms，这期间真卷面先不挂，
   // 所以 loading 在门槛的 'waiting' 段里也算「还在开」，下面跟着 loading 的副作用和真卷面一起晚这一点点。
-  const openingPhase = useDelayedBusy(loadingAsset)
-  const loading = loadingAsset || openingPhase === 'waiting'
+  const openingPhase = useDelayedBusy(loadingAsset || targetPending)
+  const loading = loadingAsset || targetPending || openingPhase === 'waiting'
   const [error, setError] = useState<string | null>(null)
   // 拒绝的原文（英文契约原因、接口原话）不给老师看，只挂在出错区的 data-error-reason 上，给控制台和校验脚本对照。
   const [errorReason, setErrorReason] = useState('')

@@ -36,7 +36,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import zlib from 'node:zlib'
 import { assertPaperFonts } from './lib/assert-paper-fonts.mjs'
 import { collectPaperText } from './lib/collect-paper-text.mjs'
-import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
+import { paperOpenCriticalChain, readPaperOpenBootstrap } from './lib/paper-open-critical-chain.mjs'
 import { installPaperOrderObserver, TargetDocumentChangedError } from './lib/paper-open-order.mjs'
 import { planPaperCensus, ticket32PaperCensus } from './lib/paper-open-census.mjs'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
@@ -152,7 +152,12 @@ const EXTENSIONLESS_FONT_TEST_URL = '/paper-assets/resource?id=font'
 
 function startFront(dist) {
   const access = []
-  const setDist = next => { dist = next }
+  let bootstrap = readPaperOpenBootstrap(dist)
+  const setDist = next => {
+    if (dist !== next) bootstrap = readPaperOpenBootstrap(next)
+    dist = next
+  }
+  const getBootstrap = () => bootstrap
   let legacyLectureFixture
   const setLegacyLectureFixture = next => { legacyLectureFixture = next }
 
@@ -226,14 +231,14 @@ function startFront(dist) {
   }
   if (HTTP1) {
     const server = http.createServer(handler)
-    return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, setLegacyLectureFixture, base: `http://127.0.0.1:${WEB_PORT}`, spki: null })))
+    return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, getBootstrap, setLegacyLectureFixture, base: `http://127.0.0.1:${WEB_PORT}`, spki: null })))
   }
   const key = path.join(work, 'key.pem'); const cert = path.join(work, 'cert.pem')
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '2',
     '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'], { stdio: 'ignore' })
   const spki = execFileSync('sh', ['-c', `openssl x509 -in ${cert} -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64`]).toString().trim()
   const server = http2.createSecureServer({ key: readFileSync(key), cert: readFileSync(cert), allowHTTP1: true }, handler)
-  return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, setLegacyLectureFixture, base: `https://127.0.0.1:${WEB_PORT}`, spki })))
+  return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, getBootstrap, setLegacyLectureFixture, base: `https://127.0.0.1:${WEB_PORT}`, spki })))
 }
 
 function serveAccountingFixture(url, request, response) {
@@ -2173,7 +2178,9 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     fontAccess, fontBodyBytes: fontAccess.reduce((total, row) => total + (row.status === 200 ? row.bodyBytes : 0), 0),
     fontTransferBytes: before.filter(row => classify(row.name, byUrl.get(row.name)?.type).startsWith('font-')).reduce((total, row) => total + row.transferSize, 0),
     businessAccess, apiAccess, network: requests, serverAccess: accessed,
-    ...(kind === 'cold' ? { causal: paperOpenCriticalChain({ requests, marks: data.marks, timeOrigin: data.timeOrigin }) } : {}),
+    ...(kind === 'cold' ? { causal: paperOpenCriticalChain({
+      requests, marks: data.marks, timeOrigin: data.timeOrigin, bootstrap: front.getBootstrap(),
+    }) } : {}),
     followingApiAccess: front.access.slice(accessStart).filter(row => row.started > data.timeOrigin + visible
       && /^\/(api|paper-assets|user-space)\//.test(row.url)),
     chain: diagnosticChain.map(r => ({ url: short(r.name), start: Math.round(r.startTime), end: Math.round(r.responseEnd), bytes: r.transferSize, gapAfter: r.gapAfter })),
