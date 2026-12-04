@@ -205,18 +205,25 @@ function appendHanTerms(tokens, word) {
 }
 
 function appendEquivalentTerms(tokens, word, query) {
-  // Documents retain literal bigrams and share the query's concept boundaries.
+  // Keep literal bigrams and the immediate concept neighbors. A query may start
+  // or end inside a longer run of Han characters in the document.
   if (!query) appendHanTerms(tokens, word)
-  const appendModifier = (modifier) => {
-    if (query || [...modifier].length === 1) appendHanTerms(tokens, modifier)
-  }
   let from = 0
+  let neighbors
   for (const { 0: label, index } of word.matchAll(hanEquivalents)) {
-    appendModifier(word.slice(from, index))
+    if (query) appendHanTerms(tokens, word.slice(from, index))
+    else {
+      neighbors ??= new Set()
+      const left = word.slice(Math.max(0, index - 2), index).match(/\p{Script=Han}$/u)?.[0]
+      const right = word.codePointAt(index + label.length)
+      if (left) neighbors.add(left)
+      if (right !== undefined) neighbors.add(String.fromCodePoint(right))
+    }
     tokens.push(...textEquivalents.get(label))
     from = index + label.length
   }
-  if (query || from) appendModifier(word.slice(from))
+  if (query) appendHanTerms(tokens, word.slice(from))
+  else if (neighbors) tokens.push(...neighbors)
 }
 
 export function tokenizeNormalized(text, { query = false } = {}) {
@@ -228,9 +235,15 @@ export function tokenizeNormalized(text, { query = false } = {}) {
   return tokens
 }
 
+const aiWords = ['artificial', 'intelligence']
+const phraseSeparator = String.raw`[\s\p{Pd}]+`
+const phraseGap = new RegExp(`^${phraseSeparator}$`, 'u')
+const latinTermPattern = (content) => String.raw`(?<![\p{Script=Latin}\p{N}_])${content}(?![\p{Script=Latin}\p{N}_])`
+const aiFullForm = new RegExp(latinTermPattern(aiWords.join(phraseSeparator)), 'gu')
+
 const phraseEquivalents = [
   ...[...textEquivalents].filter(([, terms]) => terms.length > 1),
-  ['人工智能', ['artificial', 'intelligence'], 'ai'],
+  ['人工智能', aiWords, 'ai'],
 ]
 
 export function searchPhrase(raw, residualParts) {
@@ -238,16 +251,15 @@ export function searchPhrase(raw, residualParts) {
   for (let index = 1; index < residualParts.length; index++) {
     const previous = residualParts[index - 1].span[1]
     const next = residualParts[index].span[0]
-    if (!/^[\s\p{Pd}]+$/u.test(raw.slice(previous, next))) return
+    if (!phraseGap.test(raw.slice(previous, next))) return
   }
   const text = residualParts.map((part) => part.text).join(' ')
   const equivalent = phraseEquivalents.find(([label, terms]) => text === label || text === terms.join(' '))
   const words = equivalent?.[1] ?? text.split(' ')
   if (words.length < 2 || !words.every((word) => /^[\p{Script=Latin}\d]+(?:'[\p{Script=Latin}]+)?$/u.test(word))) return
-  const latinPhrase = (content) => `(?<![\\p{Script=Latin}\\p{N}_])${content}(?![\\p{Script=Latin}\\p{N}_])`
-  const alternatives = [latinPhrase(words.map(RegExp.escape).join('[\\s\\p{Pd}]+'))]
+  const alternatives = [latinTermPattern(words.map(RegExp.escape).join(phraseSeparator))]
   if (equivalent) alternatives.push(RegExp.escape(equivalent[0]))
-  if (equivalent?.[2]) alternatives.push(latinPhrase(equivalent[2]))
+  if (equivalent?.[2]) alternatives.push(latinTermPattern(equivalent[2]))
   return new RegExp(alternatives.join('|'), 'u')
 }
 
@@ -255,8 +267,9 @@ export function tokenizeDocument(text) {
   // Index vocabulary is identical for the two engines.
   const normalized = String(text ?? '').normalize('NFKC').toLowerCase().replaceAll('ß', 'ss')
   const terms = tokenizeNormalized(normalized)
-  if (terms.includes('ai') && !normalized.includes('artificial intelligence')) terms.push('artificial', 'intelligence')
-  for (const _ of normalized.matchAll(/\bartificial\s+intelligence\b/gu)) terms.push('ai')
+  const fullForms = normalized.match(aiFullForm)
+  if (fullForms) for (const _ of fullForms) terms.push('ai')
+  else if (terms.includes('ai')) terms.push(...aiWords)
   return terms
 }
 

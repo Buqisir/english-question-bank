@@ -5,7 +5,7 @@ Run the offline contract checks with Node 24.22.3.
 ```sh
 node scripts/search-local/verify.mjs
 npm --prefix scripts/search-local ci --ignore-scripts --no-audit --no-fund
-node --test scripts/search-local/verify-regressions.mjs scripts/search-local/verify-boundaries.mjs
+node --test scripts/search-local/verify-regressions.mjs scripts/search-local/verify-boundaries.mjs scripts/search-local/verify-context.mjs
 node scripts/search-local/verify-v2.mjs
 node scripts/search-local/verify-v2.mjs --minisearch
 node scripts/search-local/browser.mjs "/absolute/path/to/an/existing/Chromium"
