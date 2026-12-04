@@ -44,7 +44,11 @@ main 队列保留正在跑的一次和最新排队的一次。被取消的中间
 | `e2e-seams-2` | `persistent overlay button clusters render in A3 mode` | A3 切换后卷面再次重排，断言在 iframe 重载期间运行的竞态。近期 3 次（runs 43612487119、43792168923、43824750536）。修复 `aa413f1e0` 在 `claude/dreamy-thompson-296ayb`，待合入；合入后连续两周未再出现则移除登记。 |
 | `verify-2` | `scripts/verify-import-review-ocr-worker.mjs`：`OCR confirmation event-loop delay must stay below 1 second` | CI 上一次性停顿：run 46342258919（`8883fcd69`）最大间隔 3791.96 ms，此前 18 次 main 通过为 16–157 ms，本地 5 次约 11.8 ms；1 秒门槛不变。再出现就对比同规格 runner 单跑与并跑，再定是否隔离调度；两周未再出现则移除登记。 |
 
-仅当失败签名已登记且与本次改动无关时，允许整个 workflow 重跑一次，并在
-Linear 记录 SHA、run/attempt、签名和结果。第二次仍失败按真红处理。保留失败记录，
+诊断后若有理由判断为偶发失败，可重跑一次。在工单或提交说明记录检查名称、
+失败现象和判断为偶发的理由。对 workflow 同时记 SHA、run/attempt 与结果。
+（试行，Owner 2026-12-04 同意，到期 2026-12-18，见 [BUB-344](https://linear.app/bubububu/issue/BUB-344)。）
+云端回看时检查是否曾把真实故障重跑至绿。发生一次当天恢复原规则并在 BUB-344 记录。
+试行到期由 Owner 决定去留，未决定则不自动转正。晚于 12 月 4 日生效时从实际生效日
+算两周，在 BUB-344 记实际起止。第二次仍失败按真红处理。保留失败记录，
 暂停普通推送，由首个失败 SHA 的推送者在发现后 30 分钟内推出修复或撤销，缺席时
 由先发现的 Agent 接手。撤销前评估依赖和数据兼容性。

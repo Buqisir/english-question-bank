@@ -9,9 +9,9 @@ Scope: applies to important UI, layout, and visual decisions in the
 reduce rework when a feature depends on spatial proportion, reading
 flow, or visual trust.
 
-Authoritative rule: for important UI decisions, generate and discuss
-2-4 visual mockups / proportional diagrams before writing the DEV
-implementation prompt.
+For important UI decisions, show the Owner the options and let the Owner select,
+reject or revise the direction before committing to it. Use mockups or the real
+page according to which best demonstrates the decision.
 
 ---
 
@@ -46,25 +46,17 @@ Usually skip image mockups for:
 If the visual direction is already approved and the change is purely
 mechanical, go straight to DEV.
 
-## 3. Required workflow
+## 3. Owner selection and stop rule
 
-For important UI work, follow this order:
+Present usable options for the Owner to choose, reject or revise. Stop after two
+rounds without convergence and return to the decision that needs clarification.
+The remaining workflow is up to the Agent. （试行，Owner 2026-12-04 同意，到期 2026-12-18，见 [BUB-344](https://linear.app/bubububu/issue/BUB-344)。）
 
-1. Grill the product question first: teacher task, failure mode,
-   current cut vs. future cut, and what the PO actually needs to
-   decide.
-2. State which mockups should be generated.
-3. Generate 2-4 images.
-4. Let the user choose, reject, or modify the direction.
-5. Translate the chosen image into hard DEV constraints.
-6. Only then send the DEV prompt.
-
-Do not skip from "rough visual concern" directly to implementation
-when a quick mockup could clarify the spatial model.
-
-Hard brake: if two mockup rounds do not converge, stop generating
-images and return to problem definition. More images will not fix an
-unclear product question.
+During the trial, judge the samples by what the Owner sees. If the Owner says their
+quality has declined, restore the prior rule that day and record the reason in
+BUB-344. The trial expires unless the Owner explicitly adopts it after review.
+If activation is later than December 4, the responsible handoff records the actual
+start and end dates in BUB-344 and counts two weeks from activation.
 
 ## 4. Recommended mockup set
 
@@ -94,7 +86,7 @@ must not be added to the app bundle unless the user explicitly asks.
 
 ## 6. Turning mockups into DEV prompts
 
-After the user accepts a direction, the DEV prompt must convert the
+When using a DEV prompt, translate the
 image into concrete constraints:
 
 - which container changes
