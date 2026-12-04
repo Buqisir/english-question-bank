@@ -880,6 +880,88 @@ try {
     assert.deepEqual(calls, { auth: 1, open: 2, agent: 0 })
   }, { version, focusGroupId: groupId })
 
+  for (const addFails of [false, true]) {
+    const label = addFails ? 'rejected detail add reconciles its pending member' : 'unconfirmed corpus cannot expose add'
+    await scenario('BUB-356 BUB-357 ' + label, () => {
+      const summaryStarted = deferred(), releaseSummary = deferred(), releaseCorpus = deferred()
+      const reads = []
+      const candidate = { ...resultCards[1], currentDraftPaperId: draftId,
+        draftPaperButtonState: 'in_current_draft', canAddToDraftPaper: false }
+      const detail = { ...currentGroup, currentDraftPaperId: null, source: 'Fixture', sourceType: 'real_exam', questionCount: 3,
+        paperSurfaceHref: '?view=paper-intelligence&paperId=' + paperId + '&groupId=' + groupId,
+        canEdit: false, questions: [], passage: { title: 'Fixture passage', wordCount: 0, materialText: '' },
+        sourceDetail: { fileRef: '' } }
+      return { reads, summaryStarted, releaseSummary, releaseCorpus, auth: approveAuth(owner),
+        async handle(route, url) {
+          if (url.pathname === '/api/question-groups/' + groupId) {
+            await route.fulfill({ json: { questionGroup: detail } })
+          } else if (url.pathname === '/api/question-groups') {
+            reads.push('corpus')
+            await releaseCorpus.promise
+            await route.fulfill({ json: { questionGroups: addFails ? [] : [candidate] } }).catch(() => {})
+          } else if (url.pathname === '/api/paper-canonical/consumption') {
+            await route.fulfill({ json: papers.get(paperId).consumption })
+          } else if (url.pathname === '/api/draft-papers/current') {
+            if (url.searchParams.get('summary') === '1') {
+              reads.push('summary')
+              summaryStarted.resolve()
+              await releaseSummary.promise
+              await route.fulfill({ json: { draftSummary: { id: draftId, count: 1 } } }).catch(() => {})
+            } else {
+              reads.push('current')
+              await route.fulfill({ json: { draftPaper: draft(resultItems[1]) } })
+            }
+          } else if (url.pathname === '/api/similar-passages') {
+            reads.push('similar')
+            await route.fulfill({ json: { results: [similarResult(candidate.id, candidate.title)], groupCards: [candidate],
+              poolStats: { totalInPool: 1, returned: 1 } } })
+          } else if (url.pathname === '/api/draft-papers/current/items' && addFails) {
+            assert.equal(route.request().postDataJSON().groupId, groupId)
+            reads.push('write')
+            await route.fulfill({ status: 422, json: { code: 'group_unavailable' } })
+          } else return false
+          return true
+        },
+      }
+    }, async (page, calls, setup) => {
+      const toggle = page.getByRole('button', { name: '相似篇章', exact: true })
+      const card = page.locator('.similar-passages-panel .similar-rcard').filter({ hasText: 'Missing candidate' })
+      const disabled = card.getByRole('button', { name: '暂不可组卷', exact: true })
+      const opened = card.getByRole('link', { name: '已加入，打开草稿卷' })
+      let corpusCount
+      try {
+        await within(setup.summaryStarted.promise, 'initial summary held')
+        await toggle.click()
+        await disabled.waitFor()
+        assert.equal(await disabled.isDisabled(), true)
+        const corpus = page.waitForResponse(response => new URL(response.url()).pathname === '/api/question-groups')
+        corpusCount = setup.reads.filter(read => read === 'corpus').length
+        setup.releaseCorpus.resolve()
+        assert.equal(await (await corpus).finished(), null)
+        await tick(page)
+        if (addFails) {
+          const rejected = page.waitForResponse(response => new URL(response.url()).pathname === '/api/draft-papers/current/items')
+          await page.locator('.peek-actions').getByRole('button', { name: '加入草稿卷', exact: true }).click()
+          assert.equal((await rejected).status(), 422)
+        } else {
+          assert.equal(await disabled.count(), 1, 'unconfirmed corpus hid the protected disabled action')
+          assert.equal(await card.getByRole('button', { name: '加入草稿卷', exact: true }).count(), 0)
+          assert.equal(await opened.count(), 0)
+        }
+      } finally {
+        setup.releaseCorpus.resolve()
+        setup.releaseSummary.resolve()
+      }
+      await opened.waitFor()
+      await page.getByRole('button', { name: '收起', exact: true }).click()
+      await toggle.click()
+      await opened.waitFor()
+      assert.equal(setup.reads.filter(read => read === 'corpus').length, corpusCount)
+      assert.equal(setup.reads.filter(read => read === 'similar').length, 1)
+      assert.equal(setup.reads.filter(read => read === 'current').length, Number(addFails))
+    }, '?view=detail&groupId=' + groupId)
+  }
+
 } finally {
   await browser.close()
   await server.close()

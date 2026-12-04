@@ -197,8 +197,7 @@ function App() {
   const needsCorpus = view === null || view === 'browse' || view === 'detail'
   const detailId = view === 'detail' ? route.groupId : null
   const similarScope = paperOpenUrl ?? (detailId ? 'detail:' + detailId : null)
-  const dataRouteRef = useRef({ paperOpenUrl, needsCorpus, similarScope })
-  useLayoutEffect(() => { dataRouteRef.current = { paperOpenUrl, needsCorpus, similarScope } }, [paperOpenUrl, needsCorpus, similarScope])
+  const dataRouteRef = useRef({ paperOpenUrl, needsCorpus, similarScope, pendingDetailScope: null as string | null })
   const [returnScroll, setReturnScroll] = useState<DraftReturnOrigin | null>(null)
   const [destinationReturnState, setDestinationReturnState] = useState<'pending' | 'ready' | 'unavailable'>('pending')
   const scrollAnchorOwnerRef = useRef<symbol | null>(null)
@@ -244,6 +243,11 @@ function App() {
   const [similarCards, setSimilarCards] = useState<{
     scope: string; cards: QuestionGroupCard[]; awaitingSummary?: PaperBrowseDraftRead
   } | null>(null)
+  const pendingDetailScope = detailId && similarCards?.scope === similarScope
+    && similarCards.awaitingSummary && similarCards.cards.length ? similarCards.scope : null
+  useLayoutEffect(() => {
+    dataRouteRef.current = { paperOpenUrl, needsCorpus, similarScope, pendingDetailScope }
+  }, [paperOpenUrl, needsCorpus, similarScope, pendingDetailScope])
   const updateDraftCards = useCallback((update: (group: QuestionGroupCard) => QuestionGroupCard) => {
     setQuestionGroups(groups => groups.map(update))
     setPaperCards(state => state && { ...state, cards: state.cards.map(group => group.printUnavailableReason ? group : update(group)) })
@@ -297,6 +301,7 @@ function App() {
   }, [])
   const questionGroupsRequestRef = useRef(0)
   const draftSummaryRequestRef = useRef(0)
+  const detailMembershipCheckRef = useRef<{ scope: string; revision: number } | null>(null)
   const draftWritesRef = useRef<Promise<unknown>>(Promise.resolve())
   const waitForDraftWrites = useCallback(() => draftWritesRef.current, [])
   const matchesDraftRead = useCallback((read: PaperBrowseDraftRead) => read.clock === draftReadClock
@@ -464,13 +469,26 @@ function App() {
   const detailGroupById = useMemo(() => {
     const scoped = detailId && similarCards?.scope === similarScope ? similarCards : null
     const read = scoped?.awaitingSummary
-    const cards = scoped?.cards.map(card => {
-      if (!read) return card
-      if (readConfirmedMembership()) return reconcileScopedCard(card)
-      return draftSummary && card.currentDraftPaperId === draftSummary.id && matchesDraftRead(read)
-        ? card : withoutConfirmedMembership(card)
-    }) ?? []
-    return new Map([...cards.map(card => [card.id, card] as const), ...questionGroupById])
+    const groups = new Map(questionGroupById)
+    for (const card of scoped?.cards ?? []) {
+      const live = questionGroupById.get(card.id)
+      if (!read) {
+        if (!live) groups.set(card.id, card)
+        continue
+      }
+      // A corpus response may supply metadata before it confirms membership.
+      const memberCard = readConfirmedMembership() ? reconcileScopedCard(card)
+        : draftSummary && card.currentDraftPaperId === draftSummary.id && matchesDraftRead(read)
+          ? card : withoutConfirmedMembership(card)
+      const metadata = live ?? card
+      groups.set(card.id, {
+        ...metadata,
+        currentDraftPaperId: memberCard.currentDraftPaperId,
+        draftPaperButtonState: memberCard.draftPaperButtonState,
+        canAddToDraftPaper: memberCard.canAddToDraftPaper && !metadata.printUnavailableReason,
+      })
+    }
+    return groups
   }, [detailId, draftSummary, similarCards, similarScope, questionGroupById, matchesDraftRead, readConfirmedMembership, reconcileScopedCard])
   const paperGroupById = useMemo(() => {
     const similar = similarCards?.scope === paperOpenUrl ? similarCards.cards : []
@@ -519,12 +537,21 @@ function App() {
       void refreshQuestionGroups(undefined, needsSummary ? 'verify' : 'confirmed')
       return
     }
-    if (!needsSummary) return
+    if (needsSummary) reconcileCurrentDraftAfterWrites()
+  }
+
+  function reconcileCurrentDraftAfterWrites(detailScope?: string) {
     const revision = draftRevisionRef.current
     const session = draftSessionRef.current
-    const isCurrent = () => Boolean(session?.active && draftRevisionRef.current === revision)
+    const isCurrent = () => Boolean(session?.active && draftRevisionRef.current === revision
+      && (!detailScope || dataRouteRef.current.pendingDetailScope === detailScope))
     void waitForDraftWrites().then(async () => {
       if (!isCurrent()) return
+      if (detailScope) {
+        const previous = detailMembershipCheckRef.current
+        if (previous?.scope === detailScope && previous.revision === revision) return
+        detailMembershipCheckRef.current = { scope: detailScope, revision }
+      }
       try {
         const current = await fetchCurrentDraftPaper(false)
         if (isCurrent()) applyAuthoritativeDraft(current, revision)
@@ -672,9 +699,10 @@ function App() {
     return queueDraftWrite(async (assertSession) => {
       const { draftPaper, addedItemId } = await addToCurrentDraft(groupId, assertSession).catch(error => {
         assertSession()
-        if (dataRouteRef.current.paperOpenUrl && error instanceof ApiError
-          && error.status >= 400 && error.status < 500 && !isUncertainDraftWrite(error)) {
-          refreshAfterDraftChange(true)
+        if (error instanceof ApiError && error.status >= 400 && error.status < 500 && !isUncertainDraftWrite(error)) {
+          const { paperOpenUrl, pendingDetailScope } = dataRouteRef.current
+          if (paperOpenUrl) reconcileCurrentDraftAfterWrites()
+          else if (pendingDetailScope) reconcileCurrentDraftAfterWrites(pendingDetailScope)
         }
         throw error
       })
