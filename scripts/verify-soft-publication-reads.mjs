@@ -1,6 +1,6 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -24,6 +24,7 @@ import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicat
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
 const root = path.resolve(import.meta.dirname, '..')
+execFileSync(process.execPath, ['scripts/verify-paper-browse-open-bindings.mjs'], { cwd: root, stdio: 'inherit' })
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-read-gate-')))
 const assets = path.join(directory, 'assets')
 const bankPath = path.join(directory, 'bank.sqlite')

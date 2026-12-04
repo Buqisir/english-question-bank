@@ -220,12 +220,14 @@ function makeVersionedAnalysisSidecars(packageData, version) {
   return result
 }
 
+export function paperAssetForPublishedVersion(asset, version) {
+  return { ...asset, paper: { ...asset.paper, assetVersion: version, status: 'published' } }
+}
+
 function makeVersionedArtifacts(packageData, version, sealedNormalizedGroupsSidecar) {
-  const paperAsset = JSON.parse(JSON.stringify(packageData.paperAsset))
+  const paperAsset = paperAssetForPublishedVersion(JSON.parse(JSON.stringify(packageData.paperAsset)), version)
   const answerKey = JSON.parse(JSON.stringify(packageData.answerKey))
   const importMeta = JSON.parse(JSON.stringify(packageData.importMeta))
-  paperAsset.paper.assetVersion = version
-  paperAsset.paper.status = 'published'
   answerKey.sourceAssetVersion = version
   const { readingAnalysis, scAnalysis, clozeAnalysis, grammarFillAnalysis,
     writingAnalysis, listeningAnalysis } = makeVersionedAnalysisSidecars(packageData, version)

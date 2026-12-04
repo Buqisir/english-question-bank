@@ -1,10 +1,12 @@
+import { isDeepStrictEqual } from 'node:util'
 import { defineRoute } from '../router/index.mjs'
 import { isHumanReviewOwner, readReviewProductInventory } from '../import-review/importReviewRoutes.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
 import { loadPublicationBoundSourceAssetRepresentation } from '../paper-canonical/sourceAssetRepresentation.mjs'
-import { committedAssetPaths, publicationNotFound, publicationSourceRef, readCommittedAssetJson } from '../paper-canonical/visibility.mjs'
-import { loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
+import { committedAssetPaths, publicationNotFound, readCommittedAssetJson } from '../paper-canonical/visibility.mjs'
+import { loadStoredProductsFromReport, PRODUCT_MANIFEST, publishedProductReport } from '../paper-import/frozenProducts.mjs'
 import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
+import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 
 export const PAPER_BROWSE_OPEN_PATH = '/api/paper-browse/open'
 const INVENTORY_TIMEOUT_MS = 500
@@ -52,13 +54,24 @@ function publishedAsset(root, publication, consumption, screenSource) {
   const reject = message => { throw requestError(409, 'PAPER_BROWSE_ASSET_INVALID', message) }
   const paths = committedAssetPaths(root, paperId, publication, false)
   if (!paths) reject('The bound paper asset is unavailable')
+  const publicationSource = immutablePublicationSourceForConsumption(consumption)
   const representation = loadPublicationBoundSourceAssetRepresentation({
-    versionDir: paths.baseDir, publicationSource: immutablePublicationSourceForConsumption(consumption),
+    versionDir: paths.baseDir, publicationSource,
     label: 'Screen paper source', reject, allowMaterialization: true, validatedScreenSource: screenSource,
   })
-  const asset = representation.kind === 'source_materialization'
+  const compatibility = screenSource?.compatibilityAsset
+  let asset = representation.kind === 'source_materialization'
     ? screenSource?.compatibilityAsset
     : representation.asset
+  // The ordinary writer keeps the admitted JSON intact and separately stamps
+  // the displayed package. Accept only that documented change to the source.
+  if (representation.kind === 'source_asset' && publicationSource.mediaType === 'application/json'
+    && compatibility && compatibility !== asset) {
+    if (!isDeepStrictEqual(compatibility, paperAssetForPublishedVersion(asset, sourceAssetVersion))) {
+      reject('The Screen compatibility asset differs from the bound publication source')
+    }
+    asset = compatibility
+  }
   if (asset?.paper?.paperId !== paperId || asset?.paper?.assetVersion !== sourceAssetVersion
     || !Array.isArray(asset?.content?.blocks)) reject('The bound Screen compatibility asset is unavailable or has a different identity')
   return asset
@@ -121,7 +134,7 @@ function ownerReviewSummary(getStore, paperId, publication) {
   }
 }
 
-export function createPaperBrowseOpenRoutes({ getReviewStore, selectBoundedQuestionGroupCards }) {
+export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowseGroupCards }) {
   return [defineRoute('GET', /^\/api\/paper-browse\/open$/, async input => {
     const { context, response, url } = input
     const { draftPaperStore, paperAssetsDir, sendJson, session, authMode } = context
@@ -144,9 +157,14 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, selectBoundedQuest
         }
         validateTextConsumption(preview.consumption)
         const productReview = ownerReviewSummary(() => store, paperId, null)
-        let pdfInventory
-        try { pdfInventory = { status: 'ok', inventory: readReviewProductInventory(store, reviewRevision) } }
-        catch (error) { pdfInventory = inventoryFailure(error) }
+        let pdfInventory = { status: 'unavailable' }
+        const files = revision.manifest?.files
+        const noFrozenInventory = Array.isArray(files)
+          && files.every(file => typeof file?.path === 'string' && file.path !== PRODUCT_MANIFEST)
+        if (!noFrozenInventory) {
+          try { pdfInventory = { status: 'ok', inventory: readReviewProductInventory(store, reviewRevision) } }
+          catch (error) { pdfInventory = inventoryFailure(error) }
+        }
         return sendJson(response, 200, { ...target, actorScope, compatibility, draftSummary,
           consumption: preview.consumption, asset: preview.paperAsset,
           sourceAssetVersion: preview.consumption.sourceAssetVersion ?? null, publicationDigest: null,
@@ -160,15 +178,8 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, selectBoundedQuest
         const asset = publishedAsset(paperAssetsDir, publication, consumption, screenSource)
         const { summary: draftSummary, draftContext } = draftPaperStore.projectCurrentDraftPaper(draftRefs, workset)
         const groupIds = [...new Set(consumption.selections.flatMap(selection => selection.groupIds))]
-        const sources = workset.sources(groupIds)
-        const claims = workset.resolve(groupIds)
-        const candidates = groupIds.filter(id => {
-          const sourcePaperId = publicationSourceRef(sources.get(id)?.file_ref)?.[1]
-          return (sourcePaperId || claims.get(id)?.paperId) === paperId
-        })
-        const groupCards = selectBoundedQuestionGroupCards(db, candidates, draftContext)
-          .map(card => ({ ...card, canonicalPaperId: paperId }))
         const read = file => readCommittedAssetJson(paperAssetsDir, paperId, publication, file, { preferLatest: false })
+        const groupCards = projectPaperBrowseGroupCards({ db, workset, asset, publication, groupIds, draftContext, read })
         const figures = read('figures/manifest.json')?.figures
         return {
           payload: { ...target, version: publication.version_name, actorScope, consumption, asset, draftSummary, groupCards,
