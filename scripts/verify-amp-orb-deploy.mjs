@@ -3794,9 +3794,12 @@ function pruningResult(fixture) {
 section('Actions pause, protected-path decision and approved-candidate binding')
 const ciSource = deploymentCliSource.slice(deploymentCliSource.indexOf('const repoApi ='),
   deploymentCliSource.lastIndexOf('\ntry {'))
-for (const scenario of ['paused', 'protected', 'auto', 'approved', 'changed-current', 'changed-target', 'rollback']) {
+for (const scenario of ['paused', 'protected', 'protected-migration', 'auto', 'approved', 'changed-current', 'changed-target', 'rollback']) {
   const mutations = [], issues = [], output = []
-  const paths = scenario === 'protected' || scenario === 'approved' ? ['server/api.mjs'] : []
+  const paths = ['protected', 'protected-migration', 'approved'].includes(scenario) ? ['server/api.mjs'] : []
+  const protectedDiff = scenario === 'protected-migration'
+    ? '+++ b/server/api.mjs\n+        db.exec(\'ALTER TABLE questions ADD COLUMN extra INTEGER\')'
+    : '+++ b/server/api.mjs\n+  return renderDraftProduct(id)'
   let live = oldSha
   const env = { GITHUB_ACTIONS: 'true', GITHUB_REF: 'refs/heads/main', GITHUB_OUTPUT: 'output',
     EQB_DEPLOY_MODE: scenario === 'approved' ? 'code-only' : 'auto',
@@ -3806,7 +3809,7 @@ for (const scenario of ['paused', 'protected', 'auto', 'approved', 'changed-curr
   let error
   try {
     await runInNewContext(`(async () => { ${ciSource}\nawait ci('${scenario === 'rollback'
-      ? 'ci-rollback' : ['paused', 'protected'].includes(scenario) ? 'ci-plan' : 'ci-deploy'}') })()`, {
+      ? 'ci-rollback' : ['paused', 'protected', 'protected-migration'].includes(scenario) ? 'ci-plan' : 'ci-deploy'}') })()`, {
       process: { env }, console: { log() {} }, AMP_ORB_DEPLOY_REPOSITORY,
       EQB_PERSISTENCE_AUTHORITY_PATHS, deploymentChangedPathDigest, deployLatestRelease,
       parseDeploymentControllerPreflight, parseDeploymentControllerOutput,
@@ -3817,7 +3820,7 @@ for (const scenario of ['paused', 'protected', 'auto', 'approved', 'changed-curr
           ? [{ number: 1 }] : []])
       },
       candidate: async () => ({ sha: newSha }), assertCandidateStillAuthoritative: async () => {},
-      runGit: () => paths.join('\n'), withDeploymentCredentials: async callback => callback({}),
+      runGit: args => args.includes('--name-only') ? paths.join('\n') : protectedDiff, withDeploymentCredentials: async callback => callback({}),
       invokeController: args => {
         if (args[0] === 'preflight') return JSON.stringify({
           schemaVersion: 'eqb-deployment-preflight-v2', controllerVersion: EQB_DEPLOY_CONTROLLER_VERSION,
@@ -3833,8 +3836,10 @@ for (const scenario of ['paused', 'protected', 'auto', 'approved', 'changed-curr
   const blocked = ['changed-current', 'changed-target'].includes(scenario)
   assert(Boolean(error) === blocked && mutations.length === (['auto', 'approved', 'rollback'].includes(scenario) ? 1 : 0),
     `${scenario}: Actions admits only the intended mutation`)
-  if (scenario === 'protected') assert(output.includes('deploy=false\n')
-    && issues.some(issue => issue.body?.includes('server/api.mjs')), 'protected auto opens decision issue without deploying')
+  if (scenario === 'protected') assert(output.includes('deploy=true\n') && output.includes('mode=code-only\n')
+    && issues.length === 0, 'protected auto plans code-only deployment without an Owner decision issue')
+  if (scenario === 'protected-migration') assert(output.includes('deploy=true\n') && output.includes('mode=migration\n')
+    && issues.length === 0, 'protected auto with schema statements plans migration deployment')
   if (scenario === 'approved') assert(mutations[0][2] === 'code-only', 'approved classification reaches shared controller path')
   if (scenario === 'rollback') assert(mutations[0][1] === prunePreviousSha
     && issues.some(issue => issue.labels?.includes('deploy-paused')), 'rollback selects previous release then pauses deployments')

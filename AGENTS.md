@@ -96,14 +96,13 @@ attempt succeed. See [ADR-0026](docs/adr/0026-github-actions-ci-authority.md).
 - Use the persistent `eqb-prod` TCCLI profile and [server operations runbook](docs/ops/tencent-server-operations.md).
   Record verified procedures there. Keep credentials out of documentation and reuse the login for routine operations.
 - GitHub Actions `Deploy` is primary. After the latest main Verify attempt passes all eight jobs,
-  eligible changes deploy automatically. Honor pauses. For protected persistence-path changes
-  or migrations, get Owner approval and run Deploy manually with `production-reviewed`.
+  every change deploys automatically, protected persistence paths included; no Owner approval
+  gate. Honor pauses. For protected-path diffs the plan classifies automatically: a schema
+  statement added or removed in the protected diff means `migration` (no code rollback
+  afterwards), otherwise `code-only`. Independent review before main stays required.
   Host configuration and stable launcher changes follow their separately authorized maintenance
-  procedures. See [ADR-0027](docs/adr/0027-owner-local-website-deployment.md). (Owner 2026-12-04 定.)
-- For Actions `code-only` and the Mac fallback `--code-only`, the Agent presents the complete
-  production-to-target diff and explains why it needs no migration, schema or data operation.
-  The Owner decides and explicitly approves before either route uses code-only.
-  (Owner 2026-12-04 定.)
+  procedures. See [ADR-0027](docs/adr/0027-owner-local-website-deployment.md). (Owner 2026-12-04 定：
+  「无论改哪个文件都能部署，不需要我审批」.)
 
 ### Protected deployment paths
 

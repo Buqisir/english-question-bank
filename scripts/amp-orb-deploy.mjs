@@ -180,6 +180,14 @@ function upsertIssue(title, body, pause = false) {
   return issueApi(existing ? `issues/${existing.number}` : 'issues', existing ? 'PATCH' : 'POST',
     { title, body: signed, ...(pause ? { labels: ['deploy-paused'] } : {}) })
 }
+// Changed diff lines (not file headers) that add or remove a schema statement.
+// Deliberately broad: a false "migration" only costs one-click rollback, a false
+// "code-only" would let a rollback run old code against a migrated database.
+const MIGRATION_DIFF_PATTERN = /\b(?:CREATE|ALTER|DROP)\s+(?:UNIQUE\s+)?(?:TABLE|INDEX|TRIGGER|VIEW)\b|\bADD\s+COLUMN\b|\bRENAME\s+(?:TO|COLUMN)\b|\buser_version\b/iu
+function protectedDiffLooksLikeMigration(diff) {
+  return String(diff || '').split('\n').some(line =>
+    /^[+-](?![+-]{2} )/u.test(line) && MIGRATION_DIFF_PATTERN.test(line))
+}
 function ciOutput(values) {
   if (process.env.GITHUB_OUTPUT) {
     for (const [key, value] of Object.entries(values)) appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`)
@@ -227,15 +235,19 @@ async function ci(command) {
       const before = readPreflight()
       const paths = runGit(['diff', '--name-only', '--no-renames', before.productionSha, resolved.sha,
         '--', ...EQB_PERSISTENCE_AUTHORITY_PATHS]).trim().split('\n').filter(Boolean)
-      const requiresReview = paths.length > 0
-      if (requiresReview) {
-        const issue = upsertIssue(`需要部署判断：${resolved.sha}`,
-          `当前版本：${before.productionSha}\n目标版本：${resolved.sha}\n保护路径：\n${paths.map(p => `- \`${p}\``).join('\n')}\n\n请在 Deploy → Run workflow 选 code-only 或 migration；production-reviewed 必须由 Owner 批准。`)
-        summary(`需要部署判断：${issue.html_url}`)
+      // Owner 2026-12-04: protected-path changes deploy automatically, no Owner approval.
+      // In auto mode the plan classifies them itself: any schema statement added or removed
+      // in the protected diff means migration (no code rollback afterwards); otherwise
+      // code-only (rollback stays available). An explicit dispatch mode still wins.
+      let deployMode = mode
+      if (paths.length > 0 && mode === 'auto') {
+        const diff = runGit(['diff', '--no-renames', '--unified=0', before.productionSha, resolved.sha, '--', ...paths])
+        deployMode = protectedDiffLooksLikeMigration(diff) ? 'migration' : 'code-only'
       }
       ciOutput({ sha: resolved.sha, production: before.productionSha,
-        digest: paths.length ? deploymentChangedPathDigest(paths) : '', deploy: !(requiresReview && mode === 'auto') })
-      summary(`计划：${before.productionSha} → ${resolved.sha}；mode=${mode}；保护路径=${paths.length}`)
+        digest: paths.length ? deploymentChangedPathDigest(paths) : '', mode: deployMode, deploy: true })
+      summary(`计划：${before.productionSha} → ${resolved.sha}；mode=${deployMode}；保护路径=${paths.length}${
+        paths.length ? `\n${paths.map(p => `- \`${p}\``).join('\n')}` : ''}`)
       return
     }
     if (command !== 'ci-deploy' || resolved.sha !== process.env.EQB_EXPECTED_SHA) throw new Error('MAIN_CHANGED')

@@ -185,3 +185,7 @@ U='<transport-user>'; PUB='ssh-ed25519 <new-ci-public-key-body>'; A="$(getent pa
 通过新 CI key 的 preflight 后再启用 Actions。保留 Mac/Orb 两条旧授权。
 历史 bootstrap/retire 脚本断言只有 1–2 把钥匙；以后调用前先处理第三把 CI
 钥匙并重新审查，不能直接运行它们；日常 deploy 不依赖这些历史脚本。
+
+## 修订（2026-12-04）
+
+Owner 定：「无论改哪个文件都能部署，不需要我审批」。受保护持久化路径不再需要 Owner 批准 `production-reviewed`。`auto` 计划自动判定 `code-only` 或 `migration`（受保护差异里增删 schema 语句即为 `migration`），部署 job 一律用 `production` 环境。上文关于 Owner 批准 `production-reviewed` 的段落以本修订为准。
