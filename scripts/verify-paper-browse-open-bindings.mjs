@@ -11,12 +11,13 @@ import { reconcileGroupOwnership } from '../server/paper-canonical/groupOwnershi
 import { createPaperBrowseOpenRoutes } from '../server/paper-browse/paperBrowseOpen.mjs'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { publishPaperImportPackage } from '../server/paper-import/publisher.mjs'
+import { paperAssetForPublishedVersion } from '../server/paper-import/storage.mjs'
 import { readImportPackageFromDirectory } from '../server/paper-import/validator.mjs'
 import { makeCanonicalImportAdmissionRequest } from '../test-fixtures/paper-canonical/foundationFixture.mjs'
 
-const directCase = process.argv[2]
-if (!directCase) {
-  for (const scenario of ['direct', 'ordinary-to-direct']) {
+const bindingCase = process.argv[2]
+if (!bindingCase) {
+  for (const scenario of ['direct', 'ordinary-to-direct', 'standalone-answer', 'ordinary-layout', 'ordinary-published-seal']) {
     execFileSync(process.execPath, [fileURLToPath(import.meta.url), scenario], { stdio: 'inherit' })
   }
 }
@@ -78,7 +79,7 @@ async function verifyFixture() {
     const result = publishCanonicalPaperPublication({
       rootDir: assets, db, sourceAssetVersion, ...input,
     })
-    assert.equal(result.status, 'published', JSON.stringify(result))
+    assert.equal(result.status, 'published', JSON.stringify({ code: result.code, version: result.versionName }))
     assert.equal(result.versionName, `v${sourceAssetVersion}`)
     assert.equal(existsSync(path.join(path.dirname(versionAsset(result.versionName)), 'canonical/source-asset.bin')), false)
     assert.deepEqual(readFileSync(versionAsset(result.versionName)), input.sourceAsset)
@@ -88,13 +89,28 @@ async function verifyFixture() {
   }
 
   async function verifyDirectWriter() {
-    if (directCase === 'direct') {
+    if (bindingCase === 'direct') {
       publishDirect(fixture, 1)
       const publication = publishDirect(fixture, 2)
       assert.equal(JSON.parse(readFileSync(versionAsset('v2'))).paper.assetVersion, 1)
       console.log('DIRECT writer published v1 and v2 with unmodified sealed JSON declaring v1')
       assert.equal((await ready('v2')).publicationDigest, publication.publicationDigest)
       await ready('v1')
+      for (const version of ['v1', 'v2']) {
+        const displayPath = versionAsset(version)
+        const sealed = readFileSync(displayPath)
+        const stamped = paperAssetForPublishedVersion(JSON.parse(sealed), Number(version.slice(1)))
+        const separatePath = path.join(path.dirname(displayPath), 'canonical/source-asset.bin')
+        try {
+          writeFileSync(displayPath, JSON.stringify(stamped))
+          assert.equal((await open(version)).status, 409, `Unsealed direct replacement ${version}`)
+          writeFileSync(separatePath, sealed)
+          assert.equal((await ready(version)).asset.paper.status, 'published')
+        } finally {
+          rmSync(separatePath, { force: true })
+          writeFileSync(displayPath, sealed)
+        }
+      }
       const sealed = readFileSync(versionAsset('v2'))
       const altered = JSON.parse(sealed)
       altered.paper.title += ' (tampered)'
@@ -102,11 +118,11 @@ async function verifyFixture() {
         writeFileSync(versionAsset('v2'), JSON.stringify(altered))
         assert.equal((await open('v2')).status, 409)
       } finally { writeFileSync(versionAsset('v2'), sealed) }
-      console.log('PASS direct writer: verified v2 Screen binding with the original v1 header; edited sealed JSON rejected')
+      console.log('PASS direct v1/v2: exact seals accepted, replacements rejected, split backfill projections accepted')
       return
     }
 
-    assert.equal(directCase, 'ordinary-to-direct')
+    assert.equal(bindingCase, 'ordinary-to-direct')
     publish(fixture, 1)
     const original = await ready('v1')
     const reading = Object.values(original.asset.content.groups).find(group => group.groupType === 'reading')
@@ -141,9 +157,76 @@ async function verifyFixture() {
     console.log('PASS ordinary v1 to direct v2: current card content comes from v2 and keeps bank editing metadata')
   }
 
-  if (directCase) return verifyDirectWriter()
+  if (bindingCase === 'standalone-answer') {
+    const questionId = 'q-2024-jslk-021'
+    const revised = fixture.map(file => {
+      if (file.fileName !== 'paper-asset.json') return file
+      const asset = JSON.parse(file.buffer)
+      assert.equal(asset.answerKey.answers[questionId].answer, 'C')
+      delete asset.answerKey.answers[questionId]
+      return { ...file, buffer: Buffer.from(JSON.stringify(asset)) }
+    })
+    publish(revised, 1)
+    const current = await ready('v1')
+    assert.equal(current.asset.answerKey.answers[questionId], undefined)
+    assert.equal(db.prepare('SELECT answer FROM questions WHERE id = ?').get(questionId).answer, 'C')
+    const groupId = current.asset.content.questions[questionId].groupId
+    assert.equal(current.asset.content.groups[groupId].questionIds[0], questionId)
+    console.log('Official reading answer C was published independently; the sealed asset has no embedded copy')
+    const card = payload => payload.groupCards.find(row => row.id === groupId)
+    assert.equal(card(current).answerPreview, 'C')
+    db.prepare("UPDATE questions SET answer = 'A' WHERE id = ?").run(questionId)
+    assert.equal(card(await ready('v1')).answerPreview, 'C')
+    publish(revised, 2)
+    assert.equal(card(await ready('v1')).answerPreview, 'C')
+    console.log('PASS source-bound answer C in current and historical reading cards, independent of the bank answer')
+    return
+  }
+
+  if (bindingCase === 'ordinary-published-seal') {
+    const revised = fixture.map(file => {
+      if (file.fileName !== 'paper-asset.json') return file
+      const publishedHead = paperAssetForPublishedVersion(JSON.parse(file.buffer), 1)
+      return { ...file, buffer: Buffer.from(`${JSON.stringify(publishedHead, null, 2)}\n`) }
+    })
+    publish(revised, 1)
+    const sealedPath = path.join(path.dirname(versionAsset('v1')), 'canonical/source-asset.bin')
+    assert.ok(readFileSync(sealedPath).equals(readFileSync(versionAsset('v1'))), 'published input and display bytes differ')
+    await ready('v1')
+    renameSync(sealedPath, `${sealedPath}.fixture-backup`)
+    try {
+      assert.equal((await open('v1')).status, 409)
+    } finally { renameSync(`${sealedPath}.fixture-backup`, sealedPath) }
+    console.log('PASS ordinary byte-identical published projection needs its independent seal')
+    return
+  }
+
+  if (bindingCase && bindingCase !== 'ordinary-layout') return verifyDirectWriter()
   publish(fixture, 1)
   publish(fixture, 2)
+  if (bindingCase === 'ordinary-layout') {
+    const results = []
+    for (const version of ['v1', 'v2']) {
+      const compatibilityPath = versionAsset(version)
+      const sealedPath = path.join(path.dirname(compatibilityPath), 'canonical/source-asset.bin')
+      const sealed = readFileSync(sealedPath)
+      const original = readFileSync(compatibilityPath)
+      assert.equal(JSON.parse(sealed).paper.assetVersion, 1)
+      assert.equal(JSON.parse(sealed).paper.status, 'draft')
+      assert.equal((await ready(version)).asset.paper.status, 'published')
+      try {
+        writeFileSync(compatibilityPath, sealed)
+        results.push({ version, separateSource: true, status: (await open(version)).status })
+        renameSync(sealedPath, `${sealedPath}.fixture-backup`)
+        try {
+          results.push({ version, separateSource: false, status: (await open(version)).status })
+        } finally { renameSync(`${sealedPath}.fixture-backup`, sealedPath) }
+      } finally { writeFileSync(compatibilityPath, original) }
+    }
+    console.log('Ordinary layout with raw draft bytes substituted for the compatibility file:', JSON.stringify(results))
+    assert.deepEqual(results.map(result => result.status), [409, 409, 409, 409])
+    return
+  }
   const sealedPath = path.join(path.dirname(versionAsset('v2')), 'canonical/source-asset.bin')
   const sealedV2 = readFileSync(sealedPath)
   assert.equal(JSON.parse(sealedV2).paper.assetVersion, 1)

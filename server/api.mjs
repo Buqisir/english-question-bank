@@ -1427,7 +1427,7 @@ function buildPaperAssetQuestionGroupCard(asset, group, paperSurfaceAnalysis, dr
     tags: [],
     topicLabels: [],
     hit: paperAssetFirstQuestionHit(asset, group),
-    answerPreview: paperAssetAnswerPreview(asset, group),
+    answerPreview: options.answerPreview ?? paperAssetAnswerPreview(asset, group),
     defaultScore: groupType === 'seven_choices' ? 2.5 : 2.5,
     hasPaperSurfaceAnalysis: Boolean(paperSurfaceAnalysis?.href),
     paperSurfaceHref: paperSurfaceAnalysis?.href || null,
@@ -1479,7 +1479,7 @@ function selectBoundedQuestionGroupCards(db, ids, draftContext = EMPTY_DRAFT_CON
   ))
 }
 
-export function projectPaperBrowseGroupCards({ db, workset, asset, publication, groupIds, draftContext, read }) {
+export function projectPaperBrowseGroupCards({ db, workset, asset, consumption, publication, groupIds, draftContext, read }) {
   const { paperId } = asset.paper
   const targetBinding = canonicalOwnershipBinding(publication)
   const sources = workset.sources(groupIds)
@@ -1508,9 +1508,16 @@ export function projectPaperBrowseGroupCards({ db, workset, asset, publication, 
   const cards = new Map(projectQuestionGroupCards(db, workset, workset.cardRows(dbIds), draftContext,
     { scoped: true, paperAnalysis }).map(card => [card.id, card]))
   const importMeta = cards.size < groupIds.length ? read('import-meta.json') : null
+  const reading = consumption.selections.find(selection => selection.mode === 'canonical' && selection.familyContractId === 'reading')
+  const readingById = new Map((reading?.projectedOccurrences ?? []).map(occurrence => [occurrence.groupId, occurrence]))
   return groupIds.flatMap(id => {
     const group = asset.content.groups?.[id]
     if (!group) return []
+    // Screen's validated Reading occurrence resolves the official answer even
+    // when the sealed paper asset omits the optional embedded copy.
+    const firstQuestion = readingById.get(id)?.questions?.find(question => question.questionId === group.questionIds?.[0])
+    const answerPreview = firstQuestion?.options?.find(option => option.optionId === firstQuestion.correctOptionId)?.label
+      ?? paperAssetAnswerPreview(asset, group)
     const card = cards.get(id)
     if (card) {
       // A current claim allows the bank-backed draft controls and editorial
@@ -1522,11 +1529,11 @@ export function projectPaperBrowseGroupCards({ db, workset, asset, publication, 
         groupType: normalizePaperAssetGroupType(group.groupType) || 'other',
         questionCount: group.questionIds?.length ?? 0,
         hit: paperAssetFirstQuestionHit(asset, group),
-        answerPreview: paperAssetAnswerPreview(asset, group),
+        answerPreview,
       }]
     }
     return [{ ...buildPaperAssetQuestionGroupCard(asset, group, paperAnalysis.get(id), EMPTY_DRAFT_CONTEXT,
-      { groupId: id, importMeta, printUnavailableReason: unavailable.get(id) }), canonicalPaperId: paperId }]
+      { groupId: id, importMeta, answerPreview, printUnavailableReason: unavailable.get(id) }), canonicalPaperId: paperId }]
   })
 }
 

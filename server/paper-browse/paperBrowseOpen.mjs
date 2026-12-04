@@ -65,28 +65,28 @@ function publishedAsset(root, db, publication, consumption, screenSource) {
   let asset = representation.kind === 'source_materialization'
     ? screenSource?.compatibilityAsset
     : representation.asset
-  // The ordinary writer keeps the admitted JSON intact and separately stamps
-  // the displayed package. Accept only that documented change to the source.
-  if (representation.kind === 'source_asset' && publicationSource.mediaType === 'application/json'
-    && compatibility && compatibility !== asset) {
-    if (!isDeepStrictEqual(compatibility, paperAssetForPublishedVersion(asset, sourceAssetVersion))) {
-      reject('The Screen compatibility asset differs from the bound publication source')
+  if (representation.kind === 'source_asset' && publicationSource.mediaType === 'application/json') {
+    if (existsSync(path.join(paths.baseDir, 'canonical/source-asset.bin'))) {
+      // With a separate sealed source, the display file must be the complete
+      // published projection even when its version number already matches.
+      if (!isDeepStrictEqual(compatibility, paperAssetForPublishedVersion(asset, sourceAssetVersion))) {
+        reject('The Screen compatibility asset differs from the bound publication source')
+      }
+      asset = compatibility
+    } else {
+      // A direct publication can use the sealed input itself for Screen. An
+      // ordinary registration requires its separate sealed file at every version.
+      const hasOrdinaryVersions = db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'paper_asset_versions'").get()
+      const ordinary = hasOrdinaryVersions && db.prepare(
+        'SELECT 1 FROM paper_asset_versions WHERE paper_id = ? AND asset_version = ?',
+      ).get(paperId, sourceAssetVersion)
+      if (ordinary || !screenSource?.compatibilityIsSealed || asset.paper?.paperId !== paperId) {
+        reject('The publication is missing its bound Screen source representation')
+      }
+      if (asset.paper.assetVersion !== sourceAssetVersion) {
+        asset = { ...asset, paper: { ...asset.paper, assetVersion: sourceAssetVersion } }
+      }
     }
-    asset = compatibility
-  }
-  if (representation.kind === 'source_asset' && publicationSource.mediaType === 'application/json'
-    && screenSource?.compatibilityIsSealed && asset.paper?.paperId === paperId
-    && asset.paper.assetVersion !== sourceAssetVersion
-    && !existsSync(path.join(paths.baseDir, 'canonical/source-asset.bin'))) {
-    // The direct Canonical writer puts the immutable input at paper-asset.json
-    // without an ordinary version registration. Its original header can predate
-    // this publication. A missing separate source in an ordinary archive is
-    // damage, even if the remaining file has the correct sealed digest.
-    const hasOrdinaryVersions = db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'paper_asset_versions'").get()
-    const ordinary = hasOrdinaryVersions && db.prepare(
-      'SELECT 1 FROM paper_asset_versions WHERE paper_id = ? AND asset_version = ?',
-    ).get(paperId, sourceAssetVersion)
-    if (!ordinary) asset = { ...asset, paper: { ...asset.paper, assetVersion: sourceAssetVersion } }
   }
   if (asset?.paper?.paperId !== paperId || asset?.paper?.assetVersion !== sourceAssetVersion
     || !Array.isArray(asset?.content?.blocks)) reject('The bound Screen compatibility asset is unavailable or has a different identity')
@@ -195,7 +195,7 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
         const { summary: draftSummary, draftContext } = draftPaperStore.projectCurrentDraftPaper(draftRefs, workset)
         const groupIds = [...new Set(consumption.selections.flatMap(selection => selection.groupIds))]
         const read = file => readCommittedAssetJson(paperAssetsDir, paperId, publication, file, { preferLatest: false })
-        const groupCards = projectPaperBrowseGroupCards({ db, workset, asset, publication, groupIds, draftContext, read })
+        const groupCards = projectPaperBrowseGroupCards({ db, workset, asset, consumption, publication, groupIds, draftContext, read })
         const figures = read('figures/manifest.json')?.figures
         return {
           payload: { ...target, version: publication.version_name, actorScope, consumption, asset, draftSummary, groupCards,
