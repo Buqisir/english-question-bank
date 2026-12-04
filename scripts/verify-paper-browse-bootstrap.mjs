@@ -765,6 +765,7 @@ try {
 
   await scenario('BUB-356 detail existing member before its draft summary', () => {
     const summaryStarted = deferred(), releaseSummary = deferred()
+    const releaseCurrent = deferred()
     const reads = []
     const candidate = { ...resultCards[1], currentDraftPaperId: draftId,
       draftPaperButtonState: 'in_current_draft', canAddToDraftPaper: false }
@@ -772,7 +773,7 @@ try {
       paperSurfaceHref: '?view=paper-intelligence&paperId=' + paperId + '&groupId=' + groupId,
       canEdit: false, questions: [], passage: { title: 'Fixture passage', wordCount: 0, materialText: '' },
       sourceDetail: { fileRef: '' } }
-    return { summaryStarted, releaseSummary, reads, auth: approveAuth(owner),
+    return { summaryStarted, releaseSummary, releaseCurrent, reads, auth: approveAuth(owner),
       async handle(route, url) {
         if (url.pathname === '/api/question-groups/' + groupId) {
           await route.fulfill({ json: { questionGroup: detail } })
@@ -786,6 +787,10 @@ try {
           summaryStarted.resolve()
           await releaseSummary.promise
           await route.fulfill({ json: { draftSummary: { id: draftId, count: 1 } } }).catch(() => {})
+        } else if (url.pathname === '/api/draft-papers/current') {
+          reads.push('current')
+          await releaseCurrent.promise
+          await route.fulfill({ json: { draftPaper: draft(resultItems[1]) } }).catch(() => {})
         } else if (url.pathname === '/api/similar-passages') {
           reads.push('similar')
           await route.fulfill({ json: { results: [similarResult(candidate.id, candidate.title)], groupCards: [candidate],
@@ -807,7 +812,10 @@ try {
       offeredAdd = await card.getByRole('button', { name: '加入草稿卷', exact: true }).count() > 0
       // Before the summary, the fallback must also avoid opening an unconfirmed draft.
       assert.equal(await card.getByRole('link', { name: '已加入，打开草稿卷' }).count(), 0)
-    } finally { setup.releaseSummary.resolve() }
+    } finally {
+      setup.releaseSummary.resolve()
+      setup.releaseCurrent.resolve()
+    }
     await page.getByRole('button', { name: '草稿卷（1 组）：打开草稿卷' }).waitFor()
     assert.equal(offeredAdd, false, 'unconfirmed detail result offered to add an existing member')
     await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
@@ -815,6 +823,7 @@ try {
     await toggle.click()
     await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
     assert.equal(setup.reads.filter(item => item === 'similar').length, 1)
+    assert.equal(setup.reads.filter(item => item === 'current').length, 1)
     assert.ok(corpusReads > 0)
     assert.equal(setup.reads.filter(item => item === 'corpus').length, corpusReads)
   }, '?view=detail&groupId=' + groupId)
@@ -880,25 +889,38 @@ try {
     assert.deepEqual(calls, { auth: 1, open: 2, agent: 0 })
   }, { version, focusGroupId: groupId })
 
-  for (const addFails of [false, true]) {
-    const label = addFails ? 'rejected detail add reconciles its pending member' : 'unconfirmed corpus cannot expose add'
+  for (const [order, label] of [
+    ['corpus-first', 'unconfirmed corpus cannot expose add'],
+    ['similar-first', 'rejected detail add reconciles its pending member'],
+    ['rejection-first', 'direct-read reconciles a similar result arriving after rejection'],
+    ['removed-elsewhere', 'direct-read rejects a similar snapshot taken before external removal'],
+    ['confirmed-first', 'direct-read keeps the confirmed summary fast path'],
+    ['temporary-read', 'direct-read leaves temporary failure disabled without retry'],
+  ]) {
+    const addFails = order === 'similar-first' || order === 'rejection-first'
     await scenario('BUB-356 BUB-357 ' + label, () => {
       const summaryStarted = deferred(), releaseSummary = deferred(), releaseCorpus = deferred()
+      const similarStarted = deferred(), releaseSimilar = deferred()
+      const currentStarted = deferred(), releaseCurrent = deferred()
       const reads = []
+      let member = true
       const candidate = { ...resultCards[1], currentDraftPaperId: draftId,
         draftPaperButtonState: 'in_current_draft', canAddToDraftPaper: false }
       const detail = { ...currentGroup, currentDraftPaperId: null, source: 'Fixture', sourceType: 'real_exam', questionCount: 3,
         paperSurfaceHref: '?view=paper-intelligence&paperId=' + paperId + '&groupId=' + groupId,
         canEdit: false, questions: [], passage: { title: 'Fixture passage', wordCount: 0, materialText: '' },
         sourceDetail: { fileRef: '' } }
-      return { reads, summaryStarted, releaseSummary, releaseCorpus, auth: approveAuth(owner),
+      return { reads, summaryStarted, releaseSummary, releaseCorpus, similarStarted, releaseSimilar,
+        currentStarted, releaseCurrent,
+        removeElsewhere: () => { member = false }, auth: approveAuth(owner),
         async handle(route, url) {
           if (url.pathname === '/api/question-groups/' + groupId) {
             await route.fulfill({ json: { questionGroup: detail } })
           } else if (url.pathname === '/api/question-groups') {
             reads.push('corpus')
             await releaseCorpus.promise
-            await route.fulfill({ json: { questionGroups: addFails ? [] : [candidate] } }).catch(() => {})
+            const live = member ? candidate : { ...candidate, draftPaperButtonState: 'add', canAddToDraftPaper: true }
+            await route.fulfill({ json: { questionGroups: addFails ? [] : [live] } }).catch(() => {})
           } else if (url.pathname === '/api/paper-canonical/consumption') {
             await route.fulfill({ json: papers.get(paperId).consumption })
           } else if (url.pathname === '/api/draft-papers/current') {
@@ -906,13 +928,19 @@ try {
               reads.push('summary')
               summaryStarted.resolve()
               await releaseSummary.promise
-              await route.fulfill({ json: { draftSummary: { id: draftId, count: 1 } } }).catch(() => {})
+              await route.fulfill({ json: { draftSummary: { id: draftId, count: Number(member) } } }).catch(() => {})
             } else {
               reads.push('current')
-              await route.fulfill({ json: { draftPaper: draft(resultItems[1]) } })
+              currentStarted.resolve()
+              await releaseCurrent.promise
+              await route.fulfill(order === 'temporary-read'
+                ? { status: 503, json: { code: 'temporarily_unavailable' } }
+                : { json: { draftPaper: draft(...(member ? [resultItems[1]] : [])) } }).catch(() => {})
             }
           } else if (url.pathname === '/api/similar-passages') {
             reads.push('similar')
+            similarStarted.resolve()
+            if (order === 'rejection-first' || order === 'removed-elsewhere') await releaseSimilar.promise
             await route.fulfill({ json: { results: [similarResult(candidate.id, candidate.title)], groupCards: [candidate],
               poolStats: { totalInPool: 1, returned: 1 } } })
           } else if (url.pathname === '/api/draft-papers/current/items' && addFails) {
@@ -928,37 +956,77 @@ try {
       const card = page.locator('.similar-passages-panel .similar-rcard').filter({ hasText: 'Missing candidate' })
       const disabled = card.getByRole('button', { name: '暂不可组卷', exact: true })
       const opened = card.getByRole('link', { name: '已加入，打开草稿卷' })
+      const add = card.getByRole('button', { name: '加入草稿卷', exact: true })
+      let temporaryRead
       let corpusCount
+      async function rejectAdd() {
+        const rejected = page.waitForResponse(response => new URL(response.url()).pathname === '/api/draft-papers/current/items')
+        const topAdd = page.locator('.peek-actions').getByRole('button', { name: '加入草稿卷', exact: true })
+        await topAdd.click()
+        const response = await rejected
+        assert.equal(response.status(), 422)
+        assert.equal(await response.finished(), null)
+        await page.locator('.peek-actions [role="alert"]').waitFor()
+      }
       try {
         await within(setup.summaryStarted.promise, 'initial summary held')
+        if (order === 'confirmed-first') {
+          setup.releaseSummary.resolve()
+          await page.getByRole('button', { name: '草稿卷（1 组）：打开草稿卷' }).waitFor()
+        }
         await toggle.click()
-        await disabled.waitFor()
-        assert.equal(await disabled.isDisabled(), true)
+        if (order === 'rejection-first' || order === 'removed-elsewhere') {
+          await within(setup.similarStarted.promise, 'old similar read is in flight')
+          if (order === 'rejection-first') await rejectAdd()
+          else setup.removeElsewhere()
+          setup.releaseSimilar.resolve()
+        }
+        if (order === 'confirmed-first') await opened.waitFor()
+        else {
+          await disabled.waitFor()
+          assert.equal(await disabled.isDisabled(), true)
+          await within(setup.currentStarted.promise, 'first bounded current-draft read')
+        }
         const corpus = page.waitForResponse(response => new URL(response.url()).pathname === '/api/question-groups')
         corpusCount = setup.reads.filter(read => read === 'corpus').length
         setup.releaseCorpus.resolve()
         assert.equal(await (await corpus).finished(), null)
         await tick(page)
-        if (addFails) {
-          const rejected = page.waitForResponse(response => new URL(response.url()).pathname === '/api/draft-papers/current/items')
-          await page.locator('.peek-actions').getByRole('button', { name: '加入草稿卷', exact: true }).click()
-          assert.equal((await rejected).status(), 422)
-        } else {
+        if (order === 'similar-first') {
+          await rejectAdd()
+        } else if (order !== 'confirmed-first') {
           assert.equal(await disabled.count(), 1, 'unconfirmed corpus hid the protected disabled action')
           assert.equal(await card.getByRole('button', { name: '加入草稿卷', exact: true }).count(), 0)
           assert.equal(await opened.count(), 0)
         }
+        if (order === 'temporary-read') temporaryRead = page.waitForResponse(response => {
+          const url = new URL(response.url())
+          return url.pathname === '/api/draft-papers/current' && !url.searchParams.has('summary')
+        })
       } finally {
+        setup.releaseSimilar.resolve()
         setup.releaseCorpus.resolve()
         setup.releaseSummary.resolve()
+        setup.releaseCurrent.resolve()
       }
-      await opened.waitFor()
+      if (temporaryRead) {
+        const response = await temporaryRead
+        assert.equal(response.status(), 503)
+        assert.equal(await response.finished(), null)
+      }
+      const expectedAction = order === 'temporary-read' ? disabled : order === 'removed-elsewhere' ? add : opened
+      await expectedAction.waitFor()
       await page.getByRole('button', { name: '收起', exact: true }).click()
       await toggle.click()
-      await opened.waitFor()
+      await expectedAction.waitFor()
+      if (temporaryRead) {
+        assert.equal(await add.count(), 0)
+        assert.equal(await opened.count(), 0)
+      }
       assert.equal(setup.reads.filter(read => read === 'corpus').length, corpusCount)
       assert.equal(setup.reads.filter(read => read === 'similar').length, 1)
-      assert.equal(setup.reads.filter(read => read === 'current').length, Number(addFails))
+      const currentCount = order === 'similar-first' ? 2 : order === 'confirmed-first' ? 0 : 1
+      assert.equal(setup.reads.filter(read => read === 'current').length, currentCount)
     }, '?view=detail&groupId=' + groupId)
   }
 
