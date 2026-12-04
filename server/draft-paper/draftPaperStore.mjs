@@ -226,9 +226,18 @@ function extractGroupPageSpans(paginatedHtml) {
 // drawn from). Returns at most one suggestion per group (the first real
 // break it spans), matching the retired heuristic's one-suggestion-per-item
 // shape.
-export function derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm } = {}) {
+export function derivePageBreakSuggestions(paginatedHtml, options = {}) {
   if (typeof paginatedHtml !== 'string' || !paginatedHtml) return []
-  const spans = extractGroupPageSpans(paginatedHtml)
+  return derivePageBreakSuggestionsFromSpans(extractGroupPageSpans(paginatedHtml), options)
+}
+
+// 草稿卷提速第 2 步 (BUB-361): a reused render keeps its page spans, so a cache
+// hit no longer rescans the ~32 MB embedded-font HTML for every request.
+export function draftPageSpans(paginatedHtml) {
+  return typeof paginatedHtml === 'string' && paginatedHtml ? extractGroupPageSpans(paginatedHtml) : new Map()
+}
+
+export function derivePageBreakSuggestionsFromSpans(spans, { itemsByGroupId, printForm } = {}) {
   const suggestions = []
   for (const [groupId, pages] of spans) {
     for (let i = 0; i < pages.length - 1; i += 1) {
@@ -314,6 +323,8 @@ export function createDraftPaperStore({
   const DRAFT_PAGINATION_CACHE_MAX_ENTRIES = 8
   const draftPaginationCache = new Map()
   const inFlightDraftProductRenders = new Map()
+  // Page spans of one cached render object (see renderDraftProduct).
+  const draftPageSpansByRender = new WeakMap()
   function draftPaginationCacheKey(draftPaperId, versionType) {
     return `${draftPaperId}::${versionType}`
   }
@@ -2011,17 +2022,26 @@ export function createDraftPaperStore({
     const cacheKey = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
     const cached = draftPaginationCacheGet(cacheKey)
     const itemsByGroupId = new Map(selected.map(item => [item.groupId, item.id]))
-    const suggestionsFor = paginatedHtml => product === 'answerOnly' ? []
-      : derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
+    const spansFor = result => {
+      let spans = draftPageSpansByRender.get(result)
+      if (!spans) {
+        spans = draftPageSpans(result.paginatedHtml)
+        draftPageSpansByRender.set(result, spans)
+      }
+      return spans
+    }
+    const suggestionsFor = result => product === 'answerOnly' ? []
+      : derivePageBreakSuggestionsFromSpans(spansFor(result), { itemsByGroupId, printForm: draftPaper.printForm })
+    const pageSpansFor = result => product === 'answerOnly' ? undefined : spansFor(result)
     if (cached?.signature === signature) {
-      return { ...cached, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(cached.paginatedHtml) }
+      return { ...cached, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(cached), pageSpans: pageSpansFor(cached) }
     }
 
     const inFlightKey = JSON.stringify([userId, draftPaper.id, product, signature])
     const inFlight = inFlightDraftProductRenders.get(inFlightKey)
     if (inFlight) {
       const result = await inFlight
-      return { ...result, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(result.paginatedHtml) }
+      return { ...result, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(result), pageSpans: pageSpansFor(result) }
     }
 
     // The browser may stop reading one response, but the render also serves
@@ -2042,7 +2062,7 @@ export function createDraftPaperStore({
     inFlightDraftProductRenders.set(inFlightKey, render)
     try {
       const result = await render
-      return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(result.paginatedHtml) }
+      return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(result), pageSpans: pageSpansFor(result) }
     } finally {
       if (inFlightDraftProductRenders.get(inFlightKey) === render) inFlightDraftProductRenders.delete(inFlightKey)
     }

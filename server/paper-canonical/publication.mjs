@@ -1965,7 +1965,106 @@ export function createFileSystemCanonicalPublicationStore({ rootDir, db, listeni
       const versionDir = path.join(paths.versionsDir, ref.versionName)
       return readSealedPublicationSource(versionDir)
     },
+    // Every artifact this store reads for one version lives under its version
+    // directory. Bounded playback reads (listeningPlaybackMaxBytes) are not
+    // fingerprinted, so such stores never offer a validation cache key.
+    ...(listeningPlaybackMaxBytes === undefined ? {
+      validationCacheScope: path.resolve(rootDir),
+      versionFingerprint(ref) {
+        const paths = paperPaths(rootDir, ref.paperId)
+        if (typeof ref.versionName !== 'string' || !/^v\d+$/.test(ref.versionName)) return null
+        return versionDirectoryFingerprint(path.join(paths.versionsDir, ref.versionName))
+      },
+    } : {}),
   }
+}
+
+// Size, change time and modification time of every entry under one version
+// directory. A cached validation is reused only while this is unchanged, so
+// any file added, removed or rewritten there forces a full revalidation.
+function versionDirectoryFingerprint(versionDir) {
+  const entries = []
+  const walk = (dir, prefix) => {
+    let names
+    try {
+      names = readdirSync(dir, { withFileTypes: true })
+    } catch {
+      return false
+    }
+    for (const entry of names.sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))) {
+      const relative = prefix ? `${prefix}/${entry.name}` : entry.name
+      const full = path.join(dir, entry.name)
+      let stat
+      try {
+        stat = lstatSync(full, { bigint: true })
+      } catch {
+        return false
+      }
+      entries.push(`${relative}\0${entry.isDirectory() ? 'd' : entry.isSymbolicLink() ? 'l' : 'f'}\0${stat.size}\0${stat.mtimeNs}\0${stat.ctimeNs}\0${stat.ino}`)
+      if (entry.isDirectory() && !walk(full, relative)) return false
+    }
+    return true
+  }
+  if (!walk(versionDir, '')) return null
+  return entries.join('\n')
+}
+
+// Validated consumptions are immutable: callers share one cached object.
+// Byte buffers stay unfrozen because typed arrays cannot be frozen.
+function deepFreezeInPlace(value, seen = new Set()) {
+  if (!value || typeof value !== 'object' || seen.has(value)) return value
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return value
+  seen.add(value)
+  for (const key of Reflect.ownKeys(value)) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)
+    if (descriptor && 'value' in descriptor) deepFreezeInPlace(descriptor.value, seen)
+  }
+  if (value instanceof Map) {
+    for (const [key, child] of value) {
+      deepFreezeInPlace(key, seen)
+      deepFreezeInPlace(child, seen)
+    }
+  } else if (value instanceof Set) {
+    for (const child of value) deepFreezeInPlace(child, seen)
+  }
+  return Object.freeze(value)
+}
+
+/**
+ * Bounded least-recently-used cache of validated ready consumptions. The
+ * runtime owns one per process; loadPaperForConsumptionSync uses it only for
+ * stores that can fingerprint a version directory, and only when the caller
+ * does not need the validated source bytes.
+ */
+export function createCanonicalValidationCache({ maxEntries = 32 } = {}) {
+  const entries = new Map()
+  let hits = 0
+  let misses = 0
+  return Object.freeze({
+    get(key, fingerprint) {
+      const entry = entries.get(key)
+      if (!entry || entry.fingerprint !== fingerprint) {
+        if (entry) entries.delete(key)
+        misses += 1
+        return null
+      }
+      entries.delete(key)
+      entries.set(key, entry)
+      hits += 1
+      return entry.consumption
+    },
+    set(key, fingerprint, consumption) {
+      entries.delete(key)
+      entries.set(key, { fingerprint, consumption })
+      while (entries.size > maxEntries) entries.delete(entries.keys().next().value)
+    },
+    clear() {
+      entries.clear()
+    },
+    stats() {
+      return { size: entries.size, hits, misses }
+    },
+  })
 }
 
 function sourceOwnedApplicationInstructions(validated, sourceAsset) {
@@ -2520,9 +2619,14 @@ export async function loadPaperForConsumption(request, store) {
  * preserving the exact validation and whole-family selection performed by the
  * async loader above. Async legacy projectors are intentionally rejected.
  */
-export function loadPaperForConsumptionSync(request, store, onValidatedSource) {
+export function loadPaperForConsumptionSync(request, store, onValidatedSource, validationCache) {
   const consumer = resolveConsumerContract(request.consumerContract || consumerContractRefs[request.consumerId])
   if (!consumer.ok) return { disposition: 'incompatible', diagnostics: consumer.issues }
+  // The cache sits after reference selection: the published refs (and the
+  // caller's visibility check) are read on every call, and the cached entry is
+  // bound to the exact selected version, digest and on-disk files.
+  const cacheable = Boolean(validationCache) && !onValidatedSource
+    && typeof store.versionFingerprint === 'function' && typeof store.validationCacheScope === 'string'
   let code
   for (let attempt = 0; attempt < 2; attempt++) {
     const refs = store.readPublishedRefs(request.paperId, request.version)
@@ -2533,6 +2637,25 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource) {
       continue
     }
     const ref = selected.ref
+    let cacheKey = null
+    let fingerprint = null
+    if (cacheable) {
+      fingerprint = store.versionFingerprint(ref)
+      if (fingerprint !== null) {
+        cacheKey = JSON.stringify([
+          store.validationCacheScope,
+          request.paperId,
+          request.consumerId ?? null,
+          request.consumerContract ?? null,
+          ref.paperId,
+          ref.versionName,
+          ref.publicationDigest,
+          ref.sourceAssetVersion,
+        ])
+        const cached = validationCache.get(cacheKey, fingerprint)
+        if (cached) return cached
+      }
+    }
     let manifestBytes = null
     let manifestFileName = null
     for (const candidate of publicationFileNames) {
@@ -2584,6 +2707,12 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource) {
       onValidatedSource?.({ sourceAsset, compatibilityAsset,
         compatibilityIsSealed: compatibilityAssetBytes !== null && Buffer.from(sourceAsset.buffer, sourceAsset.byteOffset, sourceAsset.byteLength)
           .equals(compatibilityAssetBytes) })
+      if (cacheKey !== null) {
+        deepFreezeInPlace(consumption)
+        // A writer racing this validation leaves a different fingerprint; such
+        // a result is returned once but never reused.
+        if (store.versionFingerprint(ref) === fingerprint) validationCache.set(cacheKey, fingerprint, consumption)
+      }
       return consumption
     } catch (error) {
       // Public synchronous consumers are strict: an admitted-but-invalid
