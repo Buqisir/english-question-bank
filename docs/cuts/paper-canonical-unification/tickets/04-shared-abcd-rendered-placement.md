@@ -1,6 +1,6 @@
 # 04 — Shared A–D rendered placement
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: 03 — Cloze and Grammar Fill canonical publication
 Next on PASS: `docs/cuts/paper-canonical-unification/tickets/05-cloze-grammar-canonical-consumption.md`
 Terminal: no

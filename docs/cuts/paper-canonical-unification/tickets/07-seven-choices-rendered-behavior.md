@@ -1,6 +1,6 @@
 # 07 — Seven Choices rendered behavior
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: 06 — Seven Choices canonical publication
 Next on PASS: independent review
 Independent review PASS: owner QA

@@ -1,7 +1,6 @@
 # ADR-0019: Amp Project Orb 是题源队列的默认 worker
 
-- Status: Accepted for repository implementation (2026-08-30 task scope)
-- Production activation: requires a later direct Owner approval
+- Status: Historical. The automatic Amp dispatch path is retired and its route returns HTTP 410. Current imports run locally under the [import contract](../import/agent-contract.md).
 - Upstream: ADR-0015, ADR-0016, ADR-0018
 
 ## Context

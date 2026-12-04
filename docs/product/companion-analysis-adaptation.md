@@ -855,15 +855,15 @@ ReviewCard 同时服务学生审题、AI 生成和质量审核，十一项内容
 
 本节原是 DESIGN.md §5 的「Companion Analysis PDF 配套解析打印通道」，记录渲染器 `server/exports/companionAnalysisRenderer.mjs` 的版式。依据
 [四款 PDF 产品与独立答案版](paper-pdf-products-v1.md)，当前教师卷和配套解析生成
-入口不再供新产品使用。出版标记「EQBANK」和松烟绿签名色属于品牌，命名以后再定，
-见 [BRAND.md](../../BRAND.md) §1.6。
+旧入口已退役，解析 PDF 走四款 PDF 产品入口。出版标记为「獭石试题解析」，
+签名色见 [BRAND.md](../../BRAND.md) §1.6 及第 131 条。
 
 可复用的教师解析出版面，与 PaperSurface 同属打印阅读系统但保持独立编排。固定为
 A4 纵向；装订侧页边距镜像（内侧 18mm、外侧 14.2mm，上 17mm、下 18mm）。首张以
 紧凑卷名、出版标记和完整客观题答案速查起始，正文紧随其后进入固定双栏（栏距两字、
 中央 0.35pt 发丝线），不以固定封面高度或强制换页浪费首页下半页。正文按试卷顺序
 由左到右、由上到下连续展开。双栏借鉴成熟答案册的阅读效率，不复制机构标识、
-二维码、蓝色标题胶囊、文案或装饰性 trade dress；EQBANK 保持自己的墨绿出版身份。
+二维码、蓝色标题胶囊、文案或装饰性 trade dress；「獭石试题解析」沿用本品牌的墨绿签名色。
 
 2026-11-21 重排（Claude 记）：渲染器按题型拆成 `server/exports/companion-analysis/`
 下的模块，样式全在 `styles.mjs`；改动由 `scripts/verify-companion-analysis-snapshots.mjs`

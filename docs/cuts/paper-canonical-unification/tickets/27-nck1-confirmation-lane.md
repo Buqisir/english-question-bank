@@ -1,6 +1,6 @@
 # 27 — NCK1 Import Candidate and Teacher Confirmation lane
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: Ticket 26 PASS
 Next on PASS: parallel join handoff
 Terminal: no

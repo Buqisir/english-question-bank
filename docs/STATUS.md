@@ -1,4 +1,6 @@
-# 当前状态（medium / large cut 收官时更新）
+# 历史状态快照（2026-08-03）
+
+当前项目与交付状态见 [Linear](https://linear.app/bubububu/team/BUB/all)。
 
 Last updated: 2026-08-03
 Canonical repository closure: 33 papers / 273 groups / 1530 questions / 4140 question-owned options.
@@ -33,7 +35,7 @@ essay-grading 幸存件重建，判例已回流，远端 Buqisir/project-os 私�
 ## 现在是什么
 
 - **已上线** https://eqbank.cc：邀请制登录（ADR-0012）、owner/member
-  两档（ADR-0013）、用户数据隔离（ADR-0014）、AI 全局日限额（M0-5）。
+  两档（ADR-0013）、用户数据隔离（ADR-0014）。AI 日限额为当时的 M0-5 记录，现行生产方向见 [根规则](../AGENTS.md#ai-in-production)。
   香港轻量云单机 + Caddy + systemd + R2 每日备份（launch-deploy）。
   服务器实况见 `docs/cuts/launch-deploy/go-live-record.md`。
 - **产品分界**（ADR-0015/0016）：生产在后台 Agent，网站只消费

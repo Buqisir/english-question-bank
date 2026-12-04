@@ -1,6 +1,6 @@
 # ADR 0006: Draft Paper As A Distinct Entity
 
-Status: Accepted for C8 planning.
+Status: Accepted. Implemented in C8; later changes are recorded in their own ADRs.
 
 ## Context
 

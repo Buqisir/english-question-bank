@@ -1,6 +1,6 @@
 # 30 — Integrate the confirmed 33-paper Canonical corpus
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: Tickets 27, 28, and 29 PASS
 Next on PASS: `docs/cuts/paper-canonical-unification/tickets/31-atomic-canary-publication-recovery.md`
 Terminal: no

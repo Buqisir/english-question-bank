@@ -1,6 +1,6 @@
 # 26 — Deterministic remaining-source materialization
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: Ticket 25 independent review PASS
 Next on PASS: parallel frontier handoff
 Terminal: no

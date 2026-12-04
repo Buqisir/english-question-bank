@@ -1,6 +1,6 @@
 # ADR 0011: User Data Database Split
 
-Status: Proposed (M0-1 cut; becomes Accepted when the cut merges).
+Status: Accepted (2026-07-03, PR #237).
 
 ## Context
 

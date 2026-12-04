@@ -1,6 +1,6 @@
 # ADR-0018: Owner 题源台账是后台 Agent 的私有上游队列
 
-- Status: Accepted（2026-08-30，owner 黄学伟确认比例稿后拍板）
+- Status: Historical. Accepted 2026-08-30. The original ledger surface is retired. See [Import Ops](../../import-ops/README.md).
 - 上游：ADR-0013（owner/member gate）、ADR-0015（生产在后台 Agent）、
   ADR-0016（消费网站零导题 UI）、ADR-0017（按风险配置导入信任）
 

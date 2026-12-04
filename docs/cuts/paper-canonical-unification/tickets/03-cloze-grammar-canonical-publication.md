@@ -1,6 +1,6 @@
 # 03 — Cloze and Grammar Fill canonical publication
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: Ticket 02 committed route repair and its independent review PASS
 Next on PASS: `docs/cuts/paper-canonical-unification/tickets/04-shared-abcd-rendered-placement.md`
 Terminal: no

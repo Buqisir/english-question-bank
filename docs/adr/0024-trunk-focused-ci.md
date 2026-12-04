@@ -1,12 +1,12 @@
 # ADR-0024: Task-branch PR delivery with automated CI authority
 
-- Status: Accepted
+- Status: Superseded. CI evidence moved to [ADR-0026](0026-github-actions-ci-authority.md); trunk-based delivery is recorded in [ADR-0027](0027-owner-local-website-deployment.md#trunk-based-delivery). (Owner 2026-12-04 定.)
 - Owner authorization: 2026-09-06 CI authority simplification
 - Supersedes: ADR-0022 merge-authority and active-rollout policy only
 - Preserves: ADR-0022's historical evidence and ADR-0023 production boundaries
 
 ADR-0026 replaces the Amp-specific CI authority and watcher procedure upon its
-recorded cutover. The protected task-branch PR delivery model remains in force.
+recorded cutover. The PR delivery model below describes that period.
 
 ## Decision
 

@@ -1,6 +1,7 @@
 # PaperSurface Future Interaction Model (Issue #21-B1.5)
 
-> Status: **Locked design note.** Documentation-only. No runtime code is
+> Status: **Historical.** Originally a **Locked design note.** The `?surface=paper`
+> trial page was removed on 2026-07-16. Documentation-only. No runtime code is
 > introduced or changed by this ADR. The shapes below are the target
 > contract for the eventual production `PaperSurface` module; the
 > current `PaperSurfacePrototype` (Issue #21-A spike, mounted at

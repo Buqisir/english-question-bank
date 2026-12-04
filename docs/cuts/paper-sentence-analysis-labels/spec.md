@@ -299,6 +299,9 @@ Owner 于 2026-09-30 看过效果图 `.scratch/sentence-analysis-494/mockup-inli
 - 生产构建不注入任何 `VITE_*` 变量，因此前端入口默认开启；只有构建时设 `VITE_EQB_SENTENCE_ANALYSIS=off` 才隐藏。运行时关停用服务端 `QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED=0`，无需重新部署。
 - 服务端沿用生产 `.env` 里已有的 `DEEPSEEK_API_KEY` 与 `QUESTION_BANK_PUBLIC_ORIGIN`；缺 key 时返回 503「句子分析暂不可用」。
 
+2026-12-04 Owner 决定先关，见 [BUB-340](https://linear.app/bubububu/issue/BUB-340)。
+生产已按[运维记录](../launch-deploy/go-live-record.md#2026-12-04bub-340-生产句子分析关闭)关闭。
+
 ### sa-prompt-3.18 全量复测（2026-10-08）
 
 - 88 句重跑，基线 `.scratch/sentence-analysis-494/baseline-sa-prompt-3.18.md`：失败 0，重答 11，宽松兜底 1（sa-prompt-3 为 0 / 2 / 0）；平均 10.6 秒/句；85 句带上文。

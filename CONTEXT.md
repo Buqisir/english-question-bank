@@ -1,6 +1,6 @@
 # English Question Bank Workbench
 
-This context defines the domain language for the English question bank workbench (live at eqbank.cc). Public content production stays in the backend; the Owner-approved personal-analysis exception permits website editing and user-initiated AI assistance, without restoring website import (ADR-0016). The product helps a teacher search passage-centered English tasks, prepare personal explanations, assemble paper sets, and export student or teacher versions.
+This context defines the domain language for the English question bank workbench (live at eqbank.cc). Public content production stays in the backend; the personal-analysis spec allows private editing. Production AI follows [the Owner decision](AGENTS.md#ai-in-production), and source import runs in the backend (ADR-0016). The product helps a teacher search passage-centered English tasks, prepare personal explanations, assemble paper sets, and export student or teacher versions.
 
 The current product decision is [public papers and personal analysis](docs/product/public-papers-personal-analysis.md). Personal storage/API support and decoupled import admission are not yet implemented. Existing reviewed sidecar schemas are not implicitly reclassified or migrated by these definitions.
 
@@ -91,7 +91,7 @@ The teacher-facing explanation of why an answer fits — the 讲评 layer, never
 _Avoid_: 解析 / explanation when the stored reviewed object is meant; answer key when only the answer is meant
 
 **Personal Analysis** (个人解析):
-User-owned explanations for an existing public paper, written manually, generated through a user-initiated AI API call with built-in prompts, or copied from platform reference content. Editable and private to that user; saving requires no platform content review and changes neither the public paper, public search index nor another user's work. It binds to the source paper version. Storage and API contracts remain to be designed.
+User-owned explanations for an existing public paper, designed for manual authoring or copying platform reference content. User-initiated AI generation is deferred (Owner 2026-12-04 定). Editable and private to that user; saving requires no platform content review and changes neither the public paper, public search index nor another user's work. It binds to the source paper version. Storage and API contracts remain to be designed.
 _Avoid_: official analysis; public correction; treating save as human editorial approval
 
 **Platform Reference Analysis** (官方参考答案／解析):

@@ -44,6 +44,8 @@ Follow the [Linear lifecycle](docs/agents/issue-tracker.md#工单生命周期) f
   renderer changes. Run `git diff --check`, reuse natural Actions Full/E2E, rerun only invalidated
   local checks and report skips as skips. See [testing cadence](docs/agents/testing-cadence.md).
 - High-risk changes require independent Astra and Neon review of the exact candidate before push.
+  Pure verification check-list additions and removals follow the single-review exception in
+  [Ship to main](#ship-to-main). Pack/planner changes still require dual review and a PR.
   The author drafts the review scope, the Owner approves it for high-risk changes, and reviewers
   stay within it. After the first review, allow at most two follow-up rounds or the ticket’s
   stricter limit. Send unresolved items to the Owner in plain language when the limit is reached.

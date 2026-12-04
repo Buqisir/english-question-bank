@@ -1,6 +1,6 @@
 # 七选五做题心法
 
-状态：v1（2026-11-23）。第 1 轮试写 Owner 逐空 12 个全选新讲法，多余选项 4 套全选放法 B，采用（`docs/cuts/seven-choices-method/round1-result.md`）。校验器、正式提示词 `prompts/seven-choices-analysis-v1.md` 和导出已按 v1 改，等 Owner 看改前改后页后上 main。
+状态：v1（2026-11-23）。Owner 逐空选新讲法和放法 B 的记录见 `docs/cuts/seven-choices-method/round1-result.md`；正式提示词 `prompts/seven-choices-analysis-v1.md` 已进入 main。
 用途：七选五解析怎么讲；也是以后 agent 批量写七选五的方法依据。
 依据：35 套真卷七选五逐组研究（175 个空、70 个多余选项），原始记录在 `docs/cuts/seven-choices-method/`，里面 1243 处英文引用已用脚本核对，全部是原文或选项里一字不差的子串。
 

@@ -1,7 +1,7 @@
 # 四款 PDF 产品与独立答案版
 
 状态：Owner 2026-10-06 确认产品方向，2026-10-08 授权 Ship；
-[PR #499](https://github.com/Buqisir/english-question-bank/pull/499) 交付候选，尚未部署或发布试卷。
+[PR #499](https://github.com/Buqisir/english-question-bank/pull/499) 已进入 main。具体版本的部署和试卷发布见各自实况记录。
 Owner 2026-10-06 对 reference-v2 县域样稿回复“OK”，确认本文件的参考格式适配版式与数值；
 该版式确认不扩成评分细则、源内容忠实或新 Review 的批准，也不授权试卷发布。
 本文件承接 [格式总入口](exam-paper-format-standards.md)，不改历史 Canonical authority。
@@ -16,8 +16,8 @@ Owner 2026-10-06 对 reference-v2 县域样稿回复“OK”，确认本文件�
 
 审卷和正式下载以 `edition=analysis` 读取封存或已批准的 PDF 字节。
 产品目录通过 `analysisAvailable` 表示可用，现有题卷和答案选择继续使用 `editions`。
-原「配套解析」HTTP 入口继续返回 410。
-本次是本地候选，未送审、发布或接入网页选择器。
+原「配套解析」HTTP 入口已退役并返回 410。解析 PDF 仍由现行四款 PDF 产品的
+产品入口提供，使用同版 `edition=analysis`（Owner 2026-12-04 定）。
 
 ## 已确认的产品边界
 
@@ -59,6 +59,10 @@ raw-source 和新产品工作区一律核对声明，冻结新产品仍须显式
 真实卷源内容已验收或已获送审／发布授权。
 
 ## 单卷额外一页上限（Owner 2026-10-24，BUB-138）
+
+现行代码另有 [BUB-168](https://linear.app/bubububu/issue/BUB-168) 的显式加两页档
+（完整版 14、无听力版 12、省纸版 10）。默认页数不变，额外档按具体产品和版本声明，
+使用适用的 Owner 授权记录。下述首批加一页是 BUB-138 的历史依据。
 
 对现行合同全部手段均无法排入默认页数、已经诊断确认的卷，Owner 允许对应
 产品最多增加一页：`largeComplete` 最多 13 页、`largeNoListening` 最多 11 页、
@@ -353,10 +357,13 @@ Owner 2026-10-06 明确否定先前五项逐题号／两列语法的自拟版式
    资产与消费端；导出只能读同一精确 revision/version。增加专属摘要或新 manifest 版本时
    保留旧字节和旧解析，不从 mutable latest、别卷或原PDF在导出时补内容。
 3. **产品接线**：统一 paper browse、draft preview/download/save、My Space、旧 export、
-   导题后台及“配套解析”入口。缓存和文件名至少绑定 edition 与精确内容版本。
+   导题后台及历史导出入口。草稿卷现行导出按 [草稿卷 v2 规格](../cuts/draft-paper-v2/spec.md)。
+   缓存和文件名至少绑定 edition 与精确内容版本。
    新答案版不加入 `FIXED_PAGINATION_EDITIONS`，不复用题卷断点/作答框规划。
 4. **混编不丢失**：跨卷、子集、重排继续能导出，答案按最终题号映射；只取所选写作任务。
-   题卷仍使用相应产品约束，必要时内部自然排版，但不出现第五款“自然版”，不静默降档。
+   草稿卷现行仅导出卷子和答案，按 [草稿卷 v2 规格](../cuts/draft-paper-v2/spec.md)。
+   草稿卷的解析版另见 [BUB-321](https://linear.app/bubububu/issue/BUB-321)。
+   整卷产品使用相应产品约束，必要时内部自然排版。付给用户的仍是原选产品，不新增第五款或静默降档。
    大字完整版必须有其声明需要的完整听力；不满足时明确失败，省纸版失败不冒充成功。
 5. **验收与退役**：四款对同一输入的真实预览/下载/保存一致，证明题卷无答案泄露、
    答案无题卷/AI内容、多范文与variants不丢、精确版本隔离；覆盖混编，再退役当前

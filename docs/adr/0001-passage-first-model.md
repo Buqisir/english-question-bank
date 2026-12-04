@@ -1,5 +1,7 @@
 # Passage-first question bank model
 
+Status: Accepted. Passage-first remains the current domain model.
+
 We model the question bank around **Passage -> Question Group -> Question**, not around isolated questions. This preserves exam context, supports teacher search by theme and discourse, and keeps future recommendation work focused on teachable materials rather than detached items.
 
 ## Considered Options

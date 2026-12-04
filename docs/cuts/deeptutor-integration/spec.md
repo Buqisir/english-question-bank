@@ -1,6 +1,6 @@
 # EQB 小导师（DeepTutor 对照接入）
 
-Status: accepted
+Status: deferred (Owner 2026-12-04 定; production AI postponed)
 Accepted: 2026-08-16 by owner
 Wayfinder: `docs/cuts/deeptutor-integration/wayfinder/map.md`
 Date: 2026-08-16

@@ -22,10 +22,9 @@ Copyright (c) 2026 Buqisir. **All rights reserved（保留所有权利）。**
 
 核心模型：`Source -> Passage -> Question Group -> Question -> Paper Set -> Export`。
 
-生产 / 消费分界（ADR-0015 / ADR-0016）：**内容生产在后台 Agent**
-（`scripts/import-pipeline/` 离线导题、出题 skill、backfill 脚本），
-**网站只做消费**（找题 → 看题 → 组卷 → 导出）。
-网站端没有导题入口，这是产品决策，不是缺失。
+后台 Agent 负责源材料导入、解析和 backfill。网站提供找题、看题、组卷、导出，
+以及管理台和 [Owner 审卷发布页](https://eqbank.cc/?view=ops-review)。
+（Owner 2026-12-04 定。）
 
 ## 目录
 
@@ -44,26 +43,24 @@ design/   # open-design 视觉原型（不进产品代码路径）
 ## 本地开发
 
 ```bash
-cd app
-pnpm install
-pnpm dev   # 初始化本地 SQLite 后同时起 API (8787) 和 Vite 前端
+bash scripts/setup-worktree.sh
+pnpm -C app dev
 ```
 
-验证：`pnpm -C app run verify:all`（委托 `scripts/verify-ci.mjs`，
-与 GitHub Actions 同源）。选最窄的脚本看 `scripts/README.md`。
+初始化脚本安装 `app/` 的 pnpm 依赖和 `server/` 的 npm 依赖。按
+[验证节奏](docs/agents/testing-cadence.md)选择实际受影响的本地检查。自然 GitHub Actions
+负责 CI 的 Full 和 E2E。
 
 ## 部署与运维
 
-- 首次上机手册：`docs/cuts/launch-deploy/runbook.md`
-- 服务器实况记录：`docs/cuts/launch-deploy/go-live-record.md`
-- 日常代码发布见 [AGENTS.md](AGENTS.md#owner-mac-deployment)。R2 备份：`scripts/backup-to-r2.sh`；
-  Review-backed 内容上线走服务端单卷 promotion；`scripts/pull-run-push.mjs` 只保留
-  pull/manifest 与历史维护兼容
+- [现行服务器运维手册](docs/ops/tencent-server-operations.md)
+- [生产变更实况](docs/cuts/launch-deploy/go-live-record.md)及[历史首次上机记录](docs/cuts/launch-deploy/runbook.md)
+- [代码部署规则](AGENTS.md#owner-mac-deployment)与[试卷发布规则](AGENTS.md#goal-authorization)
 
 ## 文档地图
 
 - Agent / 流程规则唯一入口：`AGENTS.md`
-- 当前状态单页：`docs/STATUS.md`
+- [当前项目状态与交付记录](https://linear.app/bubububu/team/BUB/all)
 - 领域语言：`CONTEXT.md`；架构决策：`docs/adr/`
 - 产品原则与试卷格式硬规则：`PRODUCT.md`、`docs/product/`
 

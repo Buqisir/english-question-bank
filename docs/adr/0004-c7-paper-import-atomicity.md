@@ -1,6 +1,6 @@
 # ADR 0004: C7 Paper Import Publish Atomicity
 
-Status: Accepted for C7 planning.
+Status: Accepted. Implemented in C7; later changes are recorded in their own ADRs.
 
 ## Context
 

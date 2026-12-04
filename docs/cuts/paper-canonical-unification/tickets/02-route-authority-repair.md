@@ -1,6 +1,6 @@
 # 02 — Repair mid-initiative review and QA routing
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: 01 — Canonical authority/evidence/publication foundation (done)
 Next on PASS: independent review
 Independent review PASS: `docs/cuts/paper-canonical-unification/tickets/03-cloze-grammar-canonical-publication.md`

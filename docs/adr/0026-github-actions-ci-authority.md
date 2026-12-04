@@ -2,14 +2,14 @@
 
 - Status: Actions authority active after PR #460; risk routing and notification refinement retain that authority
 - Supersedes: ADR-0024/0025 CI authority and deployment CI-evidence selection only
-- Does not change: protected PR merges, controlled SSH deployment, production data boundaries
+- Current delivery: trunk-based under [ADR-0027](0027-owner-local-website-deployment.md#trunk-based-delivery); this ADR defines CI evidence.
 
 ## Decision
 
 Use `.github/workflows/verify.yml` on natural PR and main push events. GitHub
 Actions owns execution, logs, attempts and the `verify`/`e2e` checks. Together
 the workers run the base-classified pack on PRs and the complete registry on
-main; `verify` aggregates two workers and `e2e` four, including all six
+main; `verify` aggregates two workers and `e2e` four, including all seven
 existing browser seams across `e2e-seams-1` and `e2e-seams-2`. There is no Amp CI webhook,
 queue or serialized selection prerequisite. A read-only watcher can notify the Ship
 thread, but neither a notification nor its absence changes the Checks.
@@ -28,8 +28,8 @@ entire registry for each lane. Stale overrides and shard keys other than exactly
 All verify/render shards retain `--jobs 2`, existing resource locks, setup and diff/build
 preflight. Local Full remains unpartitioned.
 
-`e2e-seams-1` runs renderer + reorder; `e2e-seams-2` runs DOM contract + A3 +
-grammar-fill + golden path. All six fixed seams execute exactly once for every
+`e2e-seams-1` runs renderer + reorder + draft export notices; `e2e-seams-2` runs DOM contract + A3 +
+grammar-fill + golden path. All seven fixed seams execute exactly once for every
 pack. `e2e-render-1` runs universal-nck1-publish; `e2e-render-2` runs the other
 five registered render scripts, with stable hashing for future unlisted lane
 scripts. Render workers retain `--jobs 2`, resource locks and registry order.
@@ -117,7 +117,7 @@ The base planner reads only the natural event file and first applies the existin
 classifier's hard boundaries. A classified Full cannot be reduced by advice.
 Otherwise valid advice selects one existing pack; missing, invalid, duplicate,
 stale or unreadable advice selects Full. Scripts come from the base registry,
-not from PR body text. No LLM runs in Actions. All six E2Es remain mandatory;
+not from PR body text. No LLM runs in Actions. All seven E2Es remain mandatory;
 main always runs Full. No labels, queues, services, Secrets or new writer exist.
 The Agent cannot override paper/security, auth/isolation/persistence/schema,
 shared rendering/pagination, CI/dependencies/setup/deploy, protected or unknown

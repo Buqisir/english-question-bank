@@ -1,14 +1,15 @@
 # ADR-0023: A separate Amp Orb will deploy website code from verified `main`
 
-- Status: Accepted; S2 release deployment is active in production
+- Status: Accepted for restricted transport and controller. Execution policy superseded by [ADR-0027](0027-owner-local-website-deployment.md).
 - Scope: website deployment plus separately authorized persistence and host-configuration maintenance
 
 ## Deployment executor supersession (2026-10-18)
 
 [ADR-0027](0027-owner-local-website-deployment.md) replaces only the requirement
-that a separate Orb execute website deployments: the Owner Mac is now primary,
-and the Deployment Orb retains its existing key as a backup. The restricted
-transport, controller, CI evidence gates and reviewed migration digest remain.
+that a separate Orb execute website deployments. The Owner Mac was primary as of
+2026-10-18. Since 2026-11-16 GitHub Actions is primary and the Mac is the fallback.
+The restricted transport, controller and reviewed migration digest remain.
+Current CI authority is [ADR-0026](0026-github-actions-ci-authority.md).
 
 ## CI authority supersession (2026-09-06)
 

@@ -52,11 +52,9 @@ risk-proportionate canary or public-surface check. It does not bump a manifest
 or schema and does not require a fresh independent review or full suite per
 paper.
 
-Tickets 01–24 and their Git history remain completed evidence. The Ticket 25
-commits through `76e068469071787ac24f76170e21020ff22a3fcf` are reusable partial
-implementation evidence only; they are not a ready result and do not authorize
-Ticket 26 or any lane. Ticket 25 is ready and unstarted; it is the next work
-item under this spec.
+The 33-paper repository cut completed at [Ticket 36](tickets/36-repository-release-closeout.md).
+Its accepted per-ticket results and Git history are the closeout evidence. The prior
+Ticket 25 partial implementation was an interim state of that cut.
 
 ## User Stories
 

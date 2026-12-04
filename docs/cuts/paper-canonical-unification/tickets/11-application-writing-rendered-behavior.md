@@ -1,6 +1,6 @@
 # 11 — Application Writing rendered behavior
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: 10 — Application Writing canonical publication
 Next on PASS: independent review
 Independent review PASS: owner QA

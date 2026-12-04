@@ -107,15 +107,22 @@ TAT 免密终端与 VNC 不经过 sshd，作为带外恢复入口；需要回退
 - ADR-0023 仅「独立 Orb 为唯一执行方」这一点被替代；当前 CI 权威沿用
   ADR-0026，历史退役命令不恢复。
 
+## Trunk-based delivery
+
+Owner 2026-12-04 定。默认从任务分支直推 main，PR 仅用于根规则指定的 CI 和部署
+工具链变更。当前 main 的自然 Verify 最新 attempt 八项全绿后，合资格版本自动部署；
+受保护持久化路径和迁移按 [根规则](../../AGENTS.md#owner-mac-deployment) 由 Owner 批准后手动执行。
+主机配置和稳定 launcher 走根规则的单独维护授权。ADR-0024 的通用任务 PR 规则已被取代。
+
 ## GitHub 自动上线与手机回退（Owner 2026-11-16，BUB-223）
 
 本段替代上文的执行位置限制：GitHub Actions `Deploy` 是主路径，Mac 原命令
 保持备用；Mac 私钥仍只在 Keychain，CI 使用独立部署钥匙。CI 复用既有候选、
-八 job 证据、保护路径与 digest 校验。只部署当前 main；旧 Verify 完成事件不能
+八 job 证据、受保护持久化路径与 digest 校验。只部署当前 main；旧 Verify 完成事件不能
 授权部署尚未全绿的新 main。计划与实际执行绑定同一目标、生产 SHA 和路径摘要；
 等待批准期间任一变化均停止，重新 dispatch，不能把审批挪给新候选。
 
-普通差异走 `production`；保护路径非空则自动流程只开/更新「需要部署判断：
+普通差异走 `production`；受保护持久化路径有变化时，自动流程只开/更新「需要部署判断：
 <sha>」issue。按 [根规则](../../AGENTS.md#owner-mac-deployment)，Agent 提供完整差异和判断理由，
 Owner 批准后在 Deploy → Run workflow 选择适用分类并批准 `production-reviewed`。
 迁移仍需明确授权。摘要绑定路径，审批由 Owner 提供。

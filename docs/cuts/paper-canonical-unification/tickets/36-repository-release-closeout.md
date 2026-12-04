@@ -1,6 +1,6 @@
 # 36 — Repository-only release closeout
 
-Status: done
+Status: done (terminal repository closeout)
 Blocked by: Ticket 35 Owner QA PASS
 Next on PASS: DONE
 Terminal: yes

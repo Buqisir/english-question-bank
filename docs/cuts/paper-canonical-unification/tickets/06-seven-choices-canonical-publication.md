@@ -1,6 +1,6 @@
 # 06 — Seven Choices canonical publication
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: Ticket 05 independent review PASS and owner QA acceptance
 Next on PASS: `docs/cuts/paper-canonical-unification/tickets/07-seven-choices-rendered-behavior.md`
 Terminal: no

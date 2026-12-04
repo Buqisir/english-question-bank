@@ -1,6 +1,6 @@
 # ADR-0014: 用户数据隔离的 user_id 设计（M0-4）
 
-- Status: Proposed（随 M0-4 cut 合并即 Accepted）
+- Status: Accepted (2026-07-03, PR #240).
 - Date: 2026-07-03
 - 上游：`docs/cuts/launch-roadmap/roadmap.md` 决策 #2（草稿卷/个人空间
   按用户私有）、ADR-0011（两库分离）、ADR-0012 §5（user_version 锚点）、

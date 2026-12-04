@@ -8,8 +8,8 @@ reading quota.
   genuinely foggy work.
 - `product-scope-discipline.md` — every visible feature must serve a concrete
   teacher task.
-- `ui-mockup-before-dev-protocol.md` — use mockups for structural visual
-  decisions, not routine micro-changes.
+- `ui-mockup-before-dev-protocol.md` — present structural visual decisions to the Owner.
+  During the trial, use samples or the actual page.
 - `cut-note-protocol.md` — optional material lessons, never a merge gate.
 - `../agents/owner-qa-handoff-template.md` — compact exact-page Owner QA.
 
@@ -17,8 +17,9 @@ Non-negotiable product posture:
 
 - passage-first teacher workflow;
 - public source publication retains its confirmation boundary; selected platform reference
-  explanations require human editorial review. Users may generate/edit/save private explanations
-  without platform approval; saving is not official review. See the Owner-confirmed
+  explanations require human editorial review. The private-explanation spec allows users to edit
+  and save their own work. Production AI follows the [Owner decision](../../AGENTS.md#ai-in-production)
+  (2026-12-04). See the Owner-confirmed
   [public/personal boundary](../product/public-papers-personal-analysis.md), pending implementation;
 - paper PDF content follows the [PDF product contract](../product/paper-pdf-products-v1.md);
 - PaperSurface insight defaults to a short passage map;

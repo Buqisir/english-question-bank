@@ -1,6 +1,6 @@
 # 25 — Trusted DOCX candidate and Teacher Confirmation seam
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: None; Ticket 24 is complete
 Next on PASS: independent review
 Terminal: no

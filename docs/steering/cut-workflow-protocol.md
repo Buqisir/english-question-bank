@@ -13,8 +13,9 @@ An explicit Owner Goal covers the complete stated transaction under
 implement, review, verify and deliver without mechanical reapproval between
 steps. Included entry maintenance, deployment, health and agreed recovery share
 that authorization. Eligible changes pushed to main deploy automatically after the full
-natural Verify succeeds. Changes involving protected paths or migrations need Owner approval
-and manual deployment under the [root deployment rule](../../AGENTS.md#owner-mac-deployment)
+natural Verify succeeds. Changes involving protected persistence paths or migrations need Owner approval
+and manual deployment. Host configuration and stable launcher changes use separate
+maintenance authorization. See the [root deployment rule](../../AGENTS.md#owner-mac-deployment)
 (Owner 2026-12-04 定). Ask
 only at the documented privilege, Secrets, target, uncovered destructive-data
 or new irreversible-risk boundaries. UNKNOWN requires reconciliation, not replay.

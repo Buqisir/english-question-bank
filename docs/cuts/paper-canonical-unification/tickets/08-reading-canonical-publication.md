@@ -1,6 +1,6 @@
 # 08 — Reading canonical publication
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: Ticket 07 independent review PASS and owner QA acceptance
 Next on PASS: `docs/cuts/paper-canonical-unification/tickets/09-reading-rendered-behavior.md`
 Terminal: no

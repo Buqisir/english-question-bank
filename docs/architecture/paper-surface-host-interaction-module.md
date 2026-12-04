@@ -1,6 +1,6 @@
 # PaperSurface Host Interaction Module
 
-Status: proposed architecture direction
+Status: historical architecture proposal. The `?surface=paper` trial page was removed on 2026-07-16.
 Date: 2026-05-20
 Scope: `surface=paper` Paper Intelligence harness only
 

@@ -1,5 +1,7 @@
 # 听力导航切段：listening-segment-rule-v8
 
+文件名沿用历史 v2，本文标题和现行切段实现均为 v8。
+
 沿用 `listening-review-v2` / `listening-rule-evidence-v2` schema，只提升 producer 规则版本与代码摘要。
 Apple SpeechAnalyzer 为主引擎；需要复核的组使用既有 Whisper `small.en` 路径。
 复核引擎计划换成 Parakeet TDT 0.6B v2（Owner 2026-11-19，BUB-237，见 [droid-fast-path.md](droid-fast-path.md) 前置）；换掉之前照旧。

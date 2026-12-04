@@ -1,6 +1,6 @@
 # 05 — Cloze and Grammar Fill canonical consumption
 
-Status: ready
+Status: done in the [repository closeout](36-repository-release-closeout.md).
 Blocked by: 03 — canonical publication; 04 — shared A–D rendered placement
 Next on PASS: independent review
 Independent review PASS: owner QA

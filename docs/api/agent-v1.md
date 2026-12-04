@@ -1,10 +1,13 @@
-# Agent 只读 API v1
+# Agent API v1
 
 Owner 登录网站，打开「管理 → 数据维护 → Agent 口令」，填写名称后新建。
 明文只显示一次，请保存到 Agent 的私有环境变量，勿提交到代码库。Owner 可随时作废口令。
 
-每次请求携带 `Authorization: Bearer <口令>`。只接受 GET，不接受登录 cookie。
-所有口令都可只读已发布卷和每套卷最新的 `awaiting_review` Candidate revision，包含来源答案，不写入题库或教师个人数据。
+每次请求携带 `Authorization: Bearer <口令>`。当前权限包括 `read`（GET 查阅）、
+`report:append`（GET、POST 报告）和 `drafts:write`（GET、PUT 草稿）。
+口令须含对应权限。报告走 `/api/agent/v1/reports`，草稿走
+`/api/agent/v1/drafts/:paperId/:questionId`。下文列出 `read` 的卷和题组端点，可读取已发布卷与每套卷最新
+`awaiting_review` Candidate revision 及来源答案。
 同一 `paperId` 已发布时优先返回已发布卷，不重复；`changes_requested`、OCR 等其他状态不出现。
 卷列表和详情的 `status` 为 `published` 或 `awaiting_review`，待审卷另带 `revisionId`。
 待审卷同样支持卷详情、题组详情和筛选；不按口令区分范围。
@@ -39,6 +42,6 @@ curl -H "Authorization: Bearer $EQB_AGENT_TOKEN" \
   'https://eqbank.cc/api/agent/v1/groups/group-example'
 ```
 
-每口令每进程每分钟最多 120 次，超限返回 429 与 `Retry-After`（秒）。
-无效或作废口令返回 401；有效口令的非 GET 请求返回 405。
+每口令每进程每分钟 `read` 最多 120 次，报告和草稿各 30 次，超限返回 429 与
+`Retry-After`（秒）。无效或作废口令返回 401，权限不符返回 403，端点不支持的方法返回 405。
 这些接口供服务端 Agent 使用，不提供额外浏览器跨域设置。
