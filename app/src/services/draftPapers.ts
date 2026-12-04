@@ -152,22 +152,36 @@ async function requestDraftPaperPagination(id: string, signal?: AbortSignal): Pr
 // 草稿卷提速第 1 步 (BUB-325): opening a draft starts its pagination early
 // (alongside the draft itself, or on the click that opens it) and the
 // workbench's first pagination request picks that up. A head start is used at
-// most once, for 15 seconds, and any draft write drops all of them, so it can
-// never show a page from before a change.
+// most once, for 15 seconds, and only if no draft write from this tab started
+// or finished after it was issued (any workbench instance, mounted or not), so
+// it can never show a page from before a change. A failed head start is
+// dropped at once so the workbench asks again instead of showing the error.
 const PAGINATION_HEAD_START_MS = 15_000
-const paginationHeadStarts = new Map<string, { at: number; promise: Promise<DraftPaperPagination> }>()
+type PaginationHeadStart = { at: number; epoch: number; promise: Promise<DraftPaperPagination> }
+const paginationHeadStarts = new Map<string, PaginationHeadStart>()
+let pendingDraftWrites = 0
+let draftWriteEpoch = 0
 
 export function startDraftPaperPagination(id: string): void {
+  if (pendingDraftWrites > 0) return
   const existing = paginationHeadStarts.get(id)
-  if (existing && Date.now() - existing.at < PAGINATION_HEAD_START_MS) return
-  const promise = requestDraftPaperPagination(id)
-  promise.catch(() => {})
-  paginationHeadStarts.set(id, { at: Date.now(), promise })
+  if (existing && existing.epoch === draftWriteEpoch && Date.now() - existing.at < PAGINATION_HEAD_START_MS) return
+  const entry: PaginationHeadStart = { at: Date.now(), epoch: draftWriteEpoch, promise: requestDraftPaperPagination(id) }
+  entry.promise.catch(() => {
+    if (paginationHeadStarts.get(id) === entry) paginationHeadStarts.delete(id)
+  })
+  paginationHeadStarts.set(id, entry)
 }
 
 function draftWriteFetch(...args: Parameters<typeof apiFetch>): ReturnType<typeof apiFetch> {
+  pendingDraftWrites += 1
+  draftWriteEpoch += 1
   paginationHeadStarts.clear()
-  return apiFetch(...args).finally(() => paginationHeadStarts.clear())
+  return apiFetch(...args).finally(() => {
+    pendingDraftWrites -= 1
+    draftWriteEpoch += 1
+    paginationHeadStarts.clear()
+  })
 }
 
 function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -183,7 +197,8 @@ function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
 export async function fetchDraftPaperPagination(id: string, signal?: AbortSignal): Promise<DraftPaperPagination> {
   const early = paginationHeadStarts.get(id)
   paginationHeadStarts.delete(id)
-  if (early && Date.now() - early.at < PAGINATION_HEAD_START_MS) return abortable(early.promise, signal)
+  if (early && early.epoch === draftWriteEpoch && pendingDraftWrites === 0
+    && Date.now() - early.at < PAGINATION_HEAD_START_MS) return abortable(early.promise, signal)
   return requestDraftPaperPagination(id, signal)
 }
 

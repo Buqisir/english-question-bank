@@ -861,11 +861,20 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function handleIframeLoad() {
     const doc = iframeRef.current?.contentDocument
     if (!doc) return
-    const pages = doc.querySelectorAll('.preview-page')
-    setPageCount(pages.length || null)
-    const height = doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 1200
-    setNativeContentHeight(height)
-    setPreviewReady(true)
+    const measure = () => {
+      if (iframeRef.current?.contentDocument !== doc) return
+      const pages = doc.querySelectorAll('.preview-page')
+      setPageCount(pages.length || null)
+      const height = doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 1200
+      setNativeContentHeight(height)
+      setPreviewReady(true)
+    }
+    // The preview names font files by URL (BUB-325), so on a cold cache they
+    // can arrive after load. Anchors and seam pills are measured once
+    // previewReady flips, so wait for the fonts to avoid fallback-font layout.
+    const fontsReady = doc.fonts?.ready
+    if (fontsReady) fontsReady.then(measure, measure)
+    else measure()
   }
 
   // scrollspy: highlight the rail item whose group has scrolled past a fixed

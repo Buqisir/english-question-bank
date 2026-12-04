@@ -321,15 +321,16 @@ export function createDraftPaperRoutes() {
         // second request. Opt-in, so an older cached client keeps getting
         // standalone HTML. The cache, exports and print-html stay embedded.
         const webFonts = url.searchParams.get('fonts') === 'web'
-        const suggestionsByForm = webFonts && url.searchParams.has('product') && result.draftPaper
+        const paginatedHtml = webFonts ? withWebPaperFonts(result.paginatedHtml) : result.paginatedHtml
+        const suggestionsByForm = webFonts && url.searchParams.get('product') === 'student' && result.draftPaper
           ? (() => {
             const itemsByGroupId = new Map(result.draftPaper.items.map(item => [item.groupId, item.id]))
             return Object.fromEntries(['a4', 'a3'].map(printForm =>
-              [printForm, derivePageBreakSuggestions(result.paginatedHtml, { itemsByGroupId, printForm })]))
+              [printForm, derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm })]))
           })()
           : undefined
         context.sendJson(response, 200, {
-          paginatedHtml: webFonts ? withWebPaperFonts(result.paginatedHtml) : result.paginatedHtml,
+          paginatedHtml,
           pageCount: result.pageCount,
           reused: result.reused,
           // print-form (plan.md Must Do 2): additive — real, pagination-derived
