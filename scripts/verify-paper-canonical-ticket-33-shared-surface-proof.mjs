@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
+import { fulfillPaperBrowseOpenScreen, routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -16,10 +16,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 
+import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
 import { projectCanonicalConsumerGroup } from '../shared/paper-canonical/consumerProjection.mjs'
 import { digestJson, withoutKey } from '../shared/paper-canonical/stable.mjs'
 import { createExportImplementation } from '../server/exports/exportImplementation.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
+import { extractDocxDocumentText } from '../server/paper-canonical/docxSourceAdapter.mjs'
+import { validateCanonicalPublicationBundle } from '../server/paper-canonical/publication.mjs'
+import { buildGroups } from './import-pipeline/lib.mjs'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '')
@@ -406,34 +410,132 @@ function exportPrintHtml({ root, runtime, consumption, oracle, versionType }) {
   }
 }
 
-function assetProjectionBytes(root, paperId, versionName, oracle) {
-  const sourceAssetBytes = bytes(path.join(root, paperId, 'versions', versionName, 'paper-asset.json'))
+// This representative predates a stored, version-bound compatibility asset.
+// Assemble just the Screen fixture from the selected publication and its own DOCX.
+function trustedDocxScreenAsset({ oracle, screen }, sourceAsset, versionDir) {
+  const { paperId, latest, publication } = oracle
+  assert.equal(paperId, 'paper-2025-i')
+  assert.equal(latest.versionName, 'v1')
+  assert.equal(screen.paperId, paperId)
+  assert.equal(screen.sourceAssetVersion, latest.sourceAssetVersion)
+  assert.equal(screen.publicationDigest, latest.publicationDigest)
+  assert.equal(screen.sourceAssetDigest, publication.sourceAssetDigest)
+  assert.equal(sha256(sourceAsset), oracle.sourceChain.sourceDigest)
+  const { sourceCapture } = validateCanonicalPublicationBundle({ manifest: publication, sourceAsset,
+    readArtifact: relativePath => bytes(path.join(versionDir, relativePath)),
+  })
+  const documentText = extractDocxDocumentText(sourceAsset)
+  const title = documentText.trimStart().split(/\r?\n/u, 1)[0].trim()
+  assert.ok(title, 'trusted DOCX must provide the screen title')
+  const { readingGroups, seven, cloze, grammar, application, continuation } = buildGroups(documentText, paperId)
+  const docxGroups = new Map([...readingGroups, seven, cloze, grammar, application, continuation]
+    .map(group => [group.groupId, group]))
+  const groupTypes = new Map([
+    ['reading', 'reading'], ['seven-choices', 'sevenChoices'], ['cloze', 'cloze'],
+    ['grammar-fill', 'grammarFill'], ['application-writing', 'writing'], ['continuation-writing', 'writing'],
+  ])
+  const official = new Map(sourceCapture.assertions.filter(item => item.authority === 'official')
+    .map(item => [item.questionId, item.answer]))
+  const groups = {}
+  const questions = {}
+  const answers = {}
+  for (const selection of screen.selections) {
+    assert.equal(selection.mode, 'canonical')
+    const groupType = groupTypes.get(selection.familyContractId)
+    assert.ok(groupType, 'fixture must use a known canonical family')
+    for (const occurrence of selection.projectedOccurrences) {
+      const { groupId, numbering } = occurrence
+      const parsed = docxGroups.get(groupId)
+      assert.ok(parsed, `${groupId} must have a group in the sealed DOCX`)
+      const questionIds = numbering.map(question => question.questionId)
+      assert.deepEqual(parsed.questions.map(question => question.id), questionIds, `${groupId} must retain the sealed question order`)
+      groups[groupId] = { groupId, groupType, title: parsed.title, questionIds,
+        passage: { paragraphs: parsed.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) },
+      }
+      for (const [index, { questionId, number: questionNo }] of numbering.entries()) {
+        const { stem, options, blankId, answerKey } = parsed.questions[index]
+        const answer = official.get(questionId)
+        assert.equal(typeof answer, 'string', `${questionId} must have a sealed official answer`)
+        assert.equal(answer, answerKey, `${questionId} answer must agree with the sealed DOCX parser`)
+        questions[questionId] = { questionId, questionNo, groupId, stem,
+          ...(options ? { options: Object.entries(options).map(([label, text]) => ({ label, text })) } : {}),
+          ...(blankId ? { blankId } : {}),
+        }
+        answers[questionId] = { questionId, questionNo, answer }
+      }
+    }
+  }
+  assert.deepEqual(sortUnique([...docxGroups.keys()], 'sealed DOCX groups'), oracle.groupIds)
+  assert.deepEqual(sortUnique(Object.keys(groups), 'Screen fixture groups'), oracle.groupIds)
+  assert.equal(Object.keys(answers).length, official.size)
+  const blocks = screen.visibleStructure.filter(node => node.kind === 'group')
+    .map(({ groupId }) => ({ type: 'group', groupId }))
+  assert.deepEqual(sortUnique(blocks.map(block => block.groupId), 'Screen fixture blocks'), oracle.groupIds)
+  return {
+    schemaVersion: 'paper-asset-v1',
+    paper: { paperId, title, subject: 'English', source: title, assetVersion: latest.sourceAssetVersion, status: 'published' },
+    sources: { primarySourceType: 'docx' },
+    layoutTree: { parts: [] },
+    content: { blocks, groups, questions },
+    answerKey: { answers },
+    analysis: {},
+  }
+}
+
+async function assertTrustedDocxScreenVersion({ oracle, screen }, asset) {
+  const { paperId, versionName: version } = oracle.latest
+  async function decodeFixture(fixtureAsset) {
+    let response
+    await fulfillPaperBrowseOpenScreen({
+      request: () => ({ url: () => `http://fixture/api/paper-browse/open?${new URLSearchParams({ paperId, version })}` }),
+      fulfill: ({ body, contentType, json: payload, status }) => {
+        response = body ? new Response(body, { status, headers: { 'content-type': contentType } })
+          : Response.json(payload, { status })
+      },
+    }, { asset: fixtureAsset, consumption: screen, version })
+    return decodePaperBrowseOpen(response, { paperId, version })
+  }
+  const { payload } = await decodeFixture(asset)
+  assert.equal(payload.publicationDigest, oracle.latest.publicationDigest)
+  assert.deepEqual(payload.asset, asset)
+  // Reproduce the former v3/v1 mismatch without reading v3 content.
+  const wrongVersion = { ...asset, paper: { ...asset.paper, assetVersion: 3 } }
+  await assert.rejects(decodeFixture(wrongVersion), {
+    code: 'PAPER_BROWSE_MEDIA_INVALID', message: 'Paper open target does not match the response',
+  })
+}
+
+function screenFixtureAsset(record) {
+  const { root, paperId, latest } = record.oracle
+  const versionDir = path.join(root, paperId, 'versions', latest.versionName)
+  const sourceAssetBytes = bytes(path.join(versionDir, 'paper-asset.json'))
   let capture
   try {
     capture = JSON.parse(sourceAssetBytes)
   } catch {
     assert.equal(sourceAssetBytes.subarray(0, 4).toString('hex'), '504b0304', `${paperId} non-JSON Screen source must be an immutable DOCX/ZIP asset`)
+    if (paperId === 'paper-2025-i') return trustedDocxScreenAsset(record, sourceAssetBytes, versionDir)
     const publicAssetPath = path.join(paperId === 'paper-960d0f8d' ? 'app/public/paper-assets' : 'test-fixtures/retired-paper-assets', paperId, 'latest', 'paper-asset.json')
     const publicAssetBytes = bytes(publicAssetPath)
     const publicAsset = JSON.parse(publicAssetBytes)
     assert.equal(publicAsset.paper?.paperId, paperId, `${paperId} existing Screen asset identity must close`)
     assert.deepEqual(
       sortUnique(Object.keys(publicAsset.content?.groups || {}), `${paperId} existing Screen asset groups`),
-      oracle.groupIds,
+      record.oracle.groupIds,
       `${paperId} existing Screen asset groups must match the immutable Publication oracle`,
     )
     assert.deepEqual(
       sortUnique(Object.keys(publicAsset.content?.questions || {}), `${paperId} existing Screen asset questions`),
-      sortUnique([...oracle.groupById.values()].flatMap((group) => group.questionRefs.map((question) => question.questionId)), `${paperId} immutable oracle questions`),
+      sortUnique([...record.oracle.groupById.values()].flatMap((group) => group.questionRefs.map((question) => question.questionId)), `${paperId} immutable oracle questions`),
       `${paperId} existing Screen asset questions must match the immutable Publication oracle`,
     )
-    return publicAssetBytes
+    return publicAsset
   }
   const document = capture.documents?.find((candidate) => candidate.roles?.includes('asset-projection'))
   assert.ok(document?.encodedBytes && document?.sha256, `${paperId} Screen asset projection must be immutable and self-hashed`)
   const value = Buffer.from(document.encodedBytes, 'base64')
   assert.equal(sha256(value), document.sha256, `${paperId} Screen asset projection hash must close`)
-  return value
+  return JSON.parse(value)
 }
 
 async function inspectRepresentativeScreen(records) {
@@ -450,13 +552,15 @@ async function inspectRepresentativeScreen(records) {
   const observations = []
   try {
     for (const record of records) {
+      const asset = screenFixtureAsset(record)
+      if (record.oracle.paperId === 'paper-2025-i') await assertTrustedDocxScreenVersion(record, asset)
       for (const mode of ['plain', 'lecture']) {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
         const pageErrors = []
         page.on('pageerror', (error) => pageErrors.push(error.message))
         await routePaperBrowseOpenScreen(page, () => ({
           consumption: record.screen,
-          asset: JSON.parse(assetProjectionBytes(record.oracle.root, record.oracle.paperId, record.oracle.latest.versionName, record.oracle)),
+          asset,
         }))
         await page.route('**/paper-assets/**/analyses/**', (route) => route.fulfill({ status: 404, body: '' }))
         await page.route('**/paper-assets/**/figures/**', (route) => route.fulfill({ status: 404, body: '' }))

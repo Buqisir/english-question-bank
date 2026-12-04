@@ -1290,26 +1290,27 @@ async function assertPaperBrowseSelectionModes() {
   const playwright = await import('../app/node_modules/playwright/index.js')
   const browser = await playwright.default.chromium.launch({ headless: true, channel: 'chromium' })
 
+  const readingSidecarName = 'reading-choice-analysis-v1.json'
+  const readingSidecar = JSON.parse(readFileSync(path.join(repositoryRoot,
+    'test-fixtures/retired-paper-assets/paper-2026-i/latest/analyses', readingSidecarName)))
+  assert.equal(readingSidecar.schemaVersion, 'reading-choice-analysis-v1')
+  assert.equal(readingSidecar.paperId, paperId)
+  assert.deepEqual(Object.keys(readingSidecar.groups).sort(), [...legacyCases[0].groupIds].sort())
+
   async function openPaperBrowse(asset, consumption) {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 900 },
     })
+    const legacyReading = consumption.selections.some(selection =>
+      selection.mode === 'legacy' && selection.familyContractId === 'reading')
     await routePaperBrowseOpenScreen(page, () => ({
-      consumption: consumption,
-      asset: asset,
+      consumption,
+      asset,
+      ...(legacyReading ? { legacyAnalysis: { [readingSidecarName]: readingSidecar } } : {}),
     }))
     await page.route('**/paper-assets/**/analyses/**', (route) => {
-      if (route.request().url().endsWith(
-        '/analyses/reading-choice-analysis-v1.json',
-      )) {
-        return route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: readFileSync(path.join(
-            repositoryRoot,
-            'test-fixtures/retired-paper-assets/paper-2026-i/latest/analyses/reading-choice-analysis-v1.json',
-          )),
-        })
+      if (route.request().url().endsWith(`/analyses/${readingSidecarName}`)) {
+        return route.fulfill({ status: 200, json: readingSidecar })
       }
       return route.fulfill({ status: 404, body: '' })
     })
@@ -1317,7 +1318,14 @@ async function assertPaperBrowseSelectionModes() {
       route.fulfill({ status: 404, body: '' }))
     const url = new URL('canonical-consumption-qa.html', appUrl)
     url.searchParams.set('paperId', paperId)
+    const openResponse = legacyReading ? page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/paper-browse/open') : null
     await page.goto(url.href)
+    if (openResponse) {
+      const response = await openResponse
+      assert.equal(response.status(), 200)
+      assert.deepEqual((await response.json()).legacyAnalysis[readingSidecarName], readingSidecar)
+    }
     return page
   }
 
