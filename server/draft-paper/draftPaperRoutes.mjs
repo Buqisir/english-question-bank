@@ -9,8 +9,9 @@ import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverT
 const STALE_DRAFT_CLIENT_MESSAGE = '页面版本已更新，请刷新页面后再试'
 
 // 草稿卷提速第 2 步 (BUB-361): the web-font form of a reused render is kept per
-// draft and product, so a cached preview skips rewriting the ~32 MB
-// embedded-font HTML. The source string is compared by identity (the store's
+// draft, so a cached preview skips rewriting the ~32 MB embedded-font HTML.
+// Since BUB-368 the ?product= preview keeps its own history in the store;
+// this memo serves only the historical ?versionType= path. The source string is compared by identity (the store's
 // cached render), and the bound matches the store's render cache so a source
 // string is not kept alive after the store has dropped it.
 const WEB_FONT_HTML_MAX_ENTRIES = 8
@@ -335,19 +336,26 @@ function draftPaperRouteList() {
         // ?product=student is the workbench preview: the same single render the
         // 学生卷 download uses. Without it, the historical versionType path.
         const productStart = performance.now()
+        const webFonts = url.searchParams.get('fonts') === 'web'
+        // BUB-368: the web-font product preview comes from the store's recent
+        // preview history, already in web-font form.
+        const webProductPreview = webFonts && url.searchParams.has('product')
         const result = url.searchParams.has('product')
-          ? await context.draftPaperStore.getDraftPaperProduct(userId, draftPaperId,
-            requireDraftPaperProduct(url.searchParams.get('product')))
+          ? webProductPreview
+            ? await context.draftPaperStore.getDraftPaperProductPreview(userId, draftPaperId,
+              requireDraftPaperProduct(url.searchParams.get('product')))
+            : await context.draftPaperStore.getDraftPaperProduct(userId, draftPaperId,
+              requireDraftPaperProduct(url.searchParams.get('product')))
           : await context.draftPaperStore.getDraftPaperPagination(userId, draftPaperId, { versionType })
-        recordServerPhase(result.reused ? 'product-cached' : 'product-render', performance.now() - productStart)
+        recordServerPhase(result.previewHistory ? 'product-history' : result.reused ? 'product-cached' : 'product-render',
+          performance.now() - productStart)
         // 草稿卷提速第 1 步 (BUB-325): ?fonts=web is the workbench preview. Its
         // HTML names the website's cached font files instead of embedding
         // ~32 MB of base64 (layout identity: verify-paper-web-fonts-layout),
         // and it carries both forms' suggestions so an A4/A3 switch needs no
         // second request. Opt-in, so an older cached client keeps getting
         // standalone HTML. The cache, exports and print-html stay embedded.
-        const webFonts = url.searchParams.get('fonts') === 'web'
-        const paginatedHtml = webFonts
+        const paginatedHtml = webProductPreview ? result.paginatedHtml : webFonts
           ? timeServerPhase('webfonts', () => webFontsHtmlFor(`${draftPaperId}::${url.searchParams.get('product') ?? versionType}`, result.paginatedHtml)) : result.paginatedHtml
         const suggestionsByForm = webFonts && url.searchParams.get('product') === 'student' && result.draftPaper
           ? timeServerPhase('suggestions', () => {

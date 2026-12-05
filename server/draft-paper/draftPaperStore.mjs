@@ -33,6 +33,7 @@ import {
 } from './analysisText.mjs'
 import { renderPaginatedPaper } from './paginationRenderer.mjs'
 import { recordServerPhase } from '../serverTiming.mjs'
+import { withWebPaperFonts } from '../paper-fonts.mjs'
 // planStudentProductPdf / renderExplicitStudentProductPdf serve only
 // getAssemblyPaperProduct (the standard-paper editions). Teacher drafts render
 // once through renderDraftProduct below (draft-paper-v2 spec sections 2 and 5).
@@ -113,7 +114,7 @@ export function inlineFigureImages(html, images) {
 // switched to consuming this cache via getDraftPaperPagination, so there is now
 // only ONE pagination cache and ONE signature function in this module.
 //
-// Fields included are the plan.md step2 "布局编辑" set (item identity/order/
+// Fields included are the plan.md step2 "布局编辑" set (group identity/order/
 // page-break-before) PLUS `title` (draft-desk-b step3, DP-title owner ruling
 // 2026-07-12, Option B — see cr-step2-lite.md "DP-title" and plan.md's step2 Must-Do
 // revision note). `title` remains included because it is rendered in the document
@@ -130,8 +131,10 @@ export function draftPaperPaginationSignature(
     title: draftPaper.title,
     versionType,
     canonicalConsumptionSignature,
+    // BUB-368: no item id. Undo restores a group under a new item id, and
+    // nothing rendered reads it (suggestions map groups to items per request),
+    // so the same groups in the same order hit the same render.
     items: draftPaper.items.map((item) => ({
-      id: item.id,
       groupId: item.groupId,
       orderIndex: item.orderIndex,
       pageBreakBefore: item.pageBreakBefore,
@@ -346,6 +349,49 @@ export function createDraftPaperStore({
       const oldestKey = draftPaginationCache.keys().next().value
       draftPaginationCache.delete(oldestKey)
     }
+  }
+
+  // BUB-368: recent web-font previews per draft and product, newest first.
+  // Bounded per key and by total size (UTF-16 bytes of the HTML). One web-font
+  // preview of a 16-group paper is roughly 0.5 to 1.5 MB, so 64 MB holds tens
+  // of drafts' recent layouts.
+  const DRAFT_PREVIEW_HISTORY_PER_KEY = 4
+  const DRAFT_PREVIEW_HISTORY_MAX_BYTES = 64 * 1024 * 1024
+  const draftPreviewHistory = new Map()
+  let draftPreviewHistoryBytes = 0
+  function draftPreviewHistoryFind(key, signature) {
+    const entries = draftPreviewHistory.get(key)
+    const index = entries?.findIndex(entry => entry.signature === signature) ?? -1
+    if (index === -1) return undefined
+    const [entry] = entries.splice(index, 1)
+    entries.unshift(entry)
+    draftPreviewHistory.delete(key)
+    draftPreviewHistory.set(key, entries)
+    return entry
+  }
+  function draftPreviewHistoryAdd(key, entry) {
+    const existing = draftPreviewHistoryFind(key, entry.signature)
+    if (existing) return existing
+    const stored = { ...entry, bytes: entry.html.length * 2 }
+    const entries = draftPreviewHistory.get(key) ?? []
+    entries.unshift(stored)
+    draftPreviewHistoryBytes += stored.bytes
+    draftPreviewHistory.delete(key)
+    draftPreviewHistory.set(key, entries)
+    while (entries.length > DRAFT_PREVIEW_HISTORY_PER_KEY) draftPreviewHistoryBytes -= entries.pop().bytes
+    // Evict the oldest entry of the least recently used key, never the entry
+    // just added.
+    while (draftPreviewHistoryBytes > DRAFT_PREVIEW_HISTORY_MAX_BYTES) {
+      const [oldestKey, oldest] = draftPreviewHistory.entries().next().value
+      if (oldestKey === key && oldest.length === 1) break
+      draftPreviewHistoryBytes -= oldest.pop().bytes
+      if (!oldest.length) draftPreviewHistory.delete(oldestKey)
+    }
+    return stored
+  }
+  function draftPreviewHistoryStats() {
+    return { keys: draftPreviewHistory.size, entries: [...draftPreviewHistory.values()].reduce((sum, list) => sum + list.length, 0),
+      bytes: draftPreviewHistoryBytes, maxBytes: DRAFT_PREVIEW_HISTORY_MAX_BYTES, perKey: DRAFT_PREVIEW_HISTORY_PER_KEY }
   }
 
   // draft-student-field (E4): draft_papers.student_label is additive, nullable,
@@ -1790,7 +1836,7 @@ export function createDraftPaperStore({
   // The draft workbench preview, download, Print HTML and My Space reuse the
   // same exact render. The older versionType pagination API remains an
   // internal composition/historical seam.
-  async function getDraftPaperProduct(userId, draftPaperId, product) {
+  function prepareDraftProductInput(userId, draftPaperId, product) {
     requireUserId(userId)
     requireDraftPaperProduct(product)
     const userDb = openUserDatabase({ readOnly: true })
@@ -1810,7 +1856,37 @@ export function createDraftPaperStore({
     } finally {
       userDb.close()
     }
-    return renderDraftProduct(input, product, userId)
+    return input
+  }
+
+  async function getDraftPaperProduct(userId, draftPaperId, product) {
+    return renderDraftProduct(prepareDraftProductInput(userId, draftPaperId, product), product, userId)
+  }
+
+  // BUB-368: the workbench preview (web fonts) of the last few layouts of each
+  // draft and product. Going back to a layout already shown (undo a removal,
+  // move a group back, toggle a page break off again) returns it without a
+  // render. Entries hold only the small web-font HTML and its page spans,
+  // never the embedded-font HTML or PDF: exports, print HTML and My Space
+  // keep reading renderDraftProduct. The lookup runs after the draft and its
+  // sources pass the same read checks as a render.
+  async function getDraftPaperProductPreview(userId, draftPaperId, product) {
+    const input = prepareDraftProductInput(userId, draftPaperId, product)
+    const { draftPaper, prepared } = input
+    const key = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
+    const signature = draftProductSignature(input, product)
+    const withSuggestions = (entry, extra) => ({ ...extra, paginatedHtml: entry.html, pageCount: entry.pageCount,
+      pageSpans: entry.pageSpans, draftPaper,
+      pageBreakSuggestions: product === 'answerOnly' ? [] : derivePageBreakSuggestionsFromSpans(entry.pageSpans, {
+        itemsByGroupId: new Map(prepared.selected.map(item => [item.groupId, item.id])), printForm: draftPaper.printForm }) })
+    const hit = draftPreviewHistoryFind(key, signature)
+    if (hit) return withSuggestions(hit, { reused: true, previewHistory: true })
+    const result = await renderDraftProduct(input, product, userId)
+    const started = performance.now()
+    const entry = draftPreviewHistoryAdd(key, { signature: result.signature, html: withWebPaperFonts(result.paginatedHtml),
+      pageCount: result.pageCount, pageSpans: result.pageSpans })
+    recordServerPhase('webfonts', performance.now() - started)
+    return withSuggestions(entry, { reused: result.reused })
   }
 
   // Published products are immutable reviewed bytes, never a render-on-download.
@@ -2013,13 +2089,18 @@ export function createDraftPaperStore({
   // teacher's 「前置分页」 is never overridden by planned breaks. The preview
   // (GET /pagination?product=student), Print HTML, the PDF download and My
   // Space all read this same cached render.
-  async function renderDraftProduct({ draftPaper, prepared, sourcePublications }, product, userId) {
-    const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
-    const signature = draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
+  function draftProductSignature({ draftPaper, prepared, sourcePublications }, product) {
+    const { canonicalConsumption, sourceByPaper } = prepared
+    return draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
       canonical: consumptionSignature(canonicalConsumption),
       sourcePublications,
       references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
     }))
+  }
+
+  async function renderDraftProduct({ draftPaper, prepared, sourcePublications }, product, userId) {
+    const { canonicalConsumption, selected, exportItems } = prepared
+    const signature = draftProductSignature({ draftPaper, prepared, sourcePublications }, product)
     const cacheKey = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
     const cached = draftPaginationCacheGet(cacheKey)
     const itemsByGroupId = new Map(selected.map(item => [item.groupId, item.id]))
@@ -2163,6 +2244,8 @@ export function createDraftPaperStore({
     getDraftPaper,
     getDraftPaperPagination,
     getDraftPaperProduct,
+    getDraftPaperProductPreview,
+    draftPreviewHistoryStats,
     getAssemblyPaperProduct,
     getPublishedPaperProduct,
     getPublishedPaperProductInventory,

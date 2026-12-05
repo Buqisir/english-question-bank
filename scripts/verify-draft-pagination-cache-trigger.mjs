@@ -81,6 +81,13 @@ const baseSig = draftPaperPaginationSignature(base, 'student')
   swappedGroup.items[0].groupId = 'group-z'
   assert('swapping a group id changes the signature', draftPaperPaginationSignature(swappedGroup, 'student') !== baseSig)
 }
+{
+  // BUB-368: undo restores a group under a new item id. Nothing rendered reads
+  // the item id, so the same groups in the same order keep the same signature.
+  const reissued = baseDraftPaper()
+  reissued.items[1].id = 'item-restored'
+  assert('a new item id for the same group and position keeps the signature', draftPaperPaginationSignature(reissued, 'student') === baseSig)
+}
 assert(
   'versionType change (student -> teacher) changes the signature',
   draftPaperPaginationSignature(base, 'teacher') !== draftPaperPaginationSignature(base, 'student'),
