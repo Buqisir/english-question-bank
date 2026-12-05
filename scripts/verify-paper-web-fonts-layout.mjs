@@ -98,7 +98,7 @@ try {
     log(`${list.length} differing: ${list.slice(0, 200).map(ch => ch.length > 2 ? ch : `${ch}(U+${ch.codePointAt(0).toString(16)})`).join(" ")}`)
   }
   // A normal paper (Chinese instructions, English text, all four Latin styles)
-  // needs only shards plus the small Termes OTFs, never the 12 MB Han OTFs.
+  // needs only shards plus the four Termes woff2 faces, never the 12 MB Han OTFs.
   const exam = await layout(browser, withWebPaperFonts(page(embeddedPaperFontCss(),
     styles.map(([style, weight]) => `<p style="font-style:${style};font-weight:${weight}">${prose}</p>`).join(''))), { routeShards: true })
   const hanOtf = exam.requested.filter(path => path.includes('source-han-serif'))

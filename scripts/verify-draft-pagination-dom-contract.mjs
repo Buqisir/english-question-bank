@@ -116,6 +116,10 @@ async function main() {
   assert(`web-font preview drops the embedded faces (${contractHtml.length} -> ${webPreview.length} chars)`,
     contractHtml.length > 20_000_000 && webPreview.length < contractHtml.length - 20_000_000
       && !webPreview.includes('data:font/otf') && webPreview.includes('/assets/paper-fonts/han-400-core.'))
+  // BUB-365: Termes comes from the cached /assets/ woff2, not the uncached
+  // /fonts/paper/ OTF.
+  assert('web-font preview loads Termes from the cached /assets/ woff2',
+    webPreview.includes('/assets/paper-fonts/termes-regular.') && !webPreview.includes('/fonts/paper/termes/'))
   // ...and those font URLs must lay text out exactly like the OTF faces the
   // server paginated with (otherwise the preview would drift from the PDF).
   assert('web-font preview lays out identically to the paginating OTF faces (verify-paper-web-fonts-layout)',
