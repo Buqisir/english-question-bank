@@ -354,7 +354,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const focusedOnceRef = useRef(false)
   const a4SheetRef = useRef<HTMLDivElement | null>(null)
   const moreMenuRef = useRef<HTMLDivElement | null>(null)
-  const [previewScale, setPreviewScale] = useState(1)
+  const [previewBoxWidth, setPreviewBoxWidth] = useState(0)
   // draft-desk-a: iframe now grows to its full rendered height (read from
   // contentDocument after load) instead of a fixed 1188px single-page guess
   // — the desk's own scroll carries multi-page drafts (plan.md technical
@@ -785,6 +785,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
   const shownFrame = previewFrames.shown
   const loadingFrame = previewFrames.loading
+  // 纸框（is-a3、缩放）跟着眼前这一页走，不跟着刚选的纸型走：A4↔A3 切换时旧页
+  // 留在前面直到新页换上，框不能先变（审查 Must Fix：旧 A3 面溢出 A4 框）。
+  // Each iframe scales by its own paper type; the frame chrome follows the
+  // page that is actually shown.
+  const shownA3 = shownFrame ? shownFrame.a3 : draftPaper?.printForm === 'a3'
+  const scaleFor = (a3: boolean) => previewBoxWidth
+    ? Math.min(1, previewBoxWidth / (a3 ? A3_FACE_NATIVE_WIDTH_PX : 794))
+    : 1
+  const previewScale = scaleFor(shownA3)
   // 卷面落后于左栏：分页还没按当前的题组表排出来，或者删、加的保存还没回来。
   // On the sheet only an unanswered save makes it lag behind the rail; on the
   // print, a new page still loading behind the shown one counts too.
@@ -891,6 +900,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setPreviewFrames((current) => current.loading?.id === frameId
         ? { ...current, shown: current.loading, loading: null } : current)
     }
+    // Force a layout first so the page's text has asked for its fonts; on a cold
+    // cache fonts.ready would otherwise resolve before any font started loading.
+    void doc.body?.offsetHeight
     const fontsReady = doc.fonts?.ready
     if (fontsReady) fontsReady.then(swap, swap)
     else swap()
@@ -899,6 +911,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   useLayoutEffect(() => {
     if (shownFrame && swappedFrameRef.current === shownFrame.id) {
       swappedFrameRef.current = null
+      // Focus inside the old page fell to <body> when it was removed; drop its ring.
+      if (document.activeElement !== iframeRef.current) setPreviewKeyFocus(false)
       handleIframeLoad()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1302,17 +1316,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // up past 1 — so a3 naturally lands around 80-85% on a `min(94vw,
     // 1440px)` container (1440/1612 ≈ 0.89), shrinking further on narrower
     // viewports exactly like the a4 case already does.
-    const NATIVE_WIDTH_PX = draftPaper?.printForm === 'a3' ? A3_FACE_NATIVE_WIDTH_PX : 794
+    // The native width now lives in scaleFor(); this only tracks the box.
     const updateScale = () => {
       const containerWidth = node.clientWidth
       if (!containerWidth) return
-      setPreviewScale(Math.min(1, containerWidth / NATIVE_WIDTH_PX))
+      setPreviewBoxWidth(containerWidth)
     }
     updateScale()
     const observer = new ResizeObserver(updateScale)
     observer.observe(node)
     return () => observer.disconnect()
-  }, [previewHtml, draftPaper?.printForm])
+  }, [previewHtml, shownA3])
 
   function showOrderFailure(problem: OrderFailure, message: string) {
     orderFailureRef.current = problem
@@ -2338,7 +2352,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             }
           />
 
-          <div className={`draft-paper-col${!sheetMode && draftPaper.printForm === 'a3' ? ' is-a3' : ''}${sheetMode ? ' is-sheet' : ''}`} ref={paperColRef}>
+          <div className={`draft-paper-col${!sheetMode && shownA3 ? ' is-a3' : ''}${sheetMode ? ' is-sheet' : ''}`} ref={paperColRef}>
             {sheetMode && draftPaper.items.length > 0 ? (
               <DraftSheetSurface
                 draftPaperId={draftPaper.id}
@@ -2351,7 +2365,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               />
             ) : (
             <div
-              className={`draft-a4-sheet${draftPaper.printForm === 'a3' ? ' is-a3' : ''}${previewKeyFocus ? ' is-key-focus' : ''}`}
+              className={`draft-a4-sheet${shownA3 ? ' is-a3' : ''}${previewKeyFocus ? ' is-key-focus' : ''}`}
               ref={a4SheetRef}
               style={{ height: `${nativeContentHeight * previewScale}px` }}
             >
@@ -2383,9 +2397,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       // (never touched below) also shrinks a3's wider content
                       // to fit. a4 branch is byte-identical to before this cut.
                       ...(frame.a3
-                        ? { width: `${A3_FACE_NATIVE_WIDTH_PX}px`, transform: `scale(${previewScale})`, transformOrigin: 'top left' }
-                        : previewScale < 1
-                          ? { transform: `scale(${previewScale})`, transformOrigin: 'top left' }
+                        ? { width: `${A3_FACE_NATIVE_WIDTH_PX}px`, transform: `scale(${scaleFor(true)})`, transformOrigin: 'top left' }
+                        : scaleFor(false) < 1
+                          ? { transform: `scale(${scaleFor(false)})`, transformOrigin: 'top left' }
                           : null),
                     }}
                   />

@@ -373,6 +373,34 @@ async function runPhaseB(browser) {
       assert('a print change swaps in loaded pages without a blank or unstyled flash',
         samples.length > 0 && blank.length === 0 && apiRequests.filter((entry) => entry.includes('/pagination')).length === 1,
         JSON.stringify({ samples: samples.length, blank: blank.slice(0, 3), apiRequests }))
+      // Switching paper type keeps the old page in a frame of its own type until the new one swaps in.
+      for (const [label, a3] of [['A3 对折', true], ['A4 散页', false]]) {
+        await page.evaluate(() => {
+          window.__stopPrintSamples = false
+          window.__printSamples = []
+          const tick = () => {
+            const box = document.querySelector('.draft-a4-sheet')
+            const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader)')
+            const doc = frame?.contentDocument
+            const frameA3 = Boolean(doc?.querySelector('.a3-face'))
+            window.__printSamples.push({ text: (doc?.body?.innerText || '').length, ready: doc?.readyState,
+              overflow: frame && box ? frame.getBoundingClientRect().right - box.getBoundingClientRect().right : 0,
+              chromeMatches: frameA3 === box?.classList.contains('is-a3') })
+            if (!window.__stopPrintSamples) requestAnimationFrame(tick)
+          }
+          tick()
+        })
+        await page.getByRole('radio', { name: label }).click()
+        await page.waitForFunction((wantA3) => {
+          const frames = document.querySelectorAll('.draft-a4-sheet iframe')
+          return frames.length === 1 && Boolean(frames[0].contentDocument?.querySelector('.a3-face')) === wantA3
+        }, a3, { timeout: 120_000 })
+        await page.waitForTimeout(300)
+        const switchSamples = await page.evaluate(() => { window.__stopPrintSamples = true; return window.__printSamples })
+        const bad = switchSamples.filter((sample) => sample.text < 200 || sample.ready !== 'complete' || sample.overflow > 2 || !sample.chromeMatches)
+        assert(`switching to ${label} keeps the old page in its own frame until the new one swaps in`,
+          switchSamples.length > 0 && bad.length === 0, JSON.stringify({ samples: switchSamples.length, bad: bad.slice(0, 3) }))
+      }
       page.off('request', track)
     }
 
