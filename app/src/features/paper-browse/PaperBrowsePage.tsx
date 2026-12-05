@@ -1766,6 +1766,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           setGroupModels(composed.models)
           setSettledTargetKey(productTargetKey)
           setError(null)
+          setErrorReason('')
           setLoading(false)
           if (embeddedSheet) embeddedSheetShownRef.current = true
           return

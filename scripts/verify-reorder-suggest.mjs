@@ -286,6 +286,76 @@ async function runPhaseB(browser) {
         JSON.stringify({ mixedTarget, mixedPagesBefore, mixedPagesAfter }))
     }
 
+    // ─── ⑧ BUB-325: the workbench opens on the paper page's sheet; only A4 / A3 paginate ───
+    {
+      const apiRequests = []
+      const track = (request) => {
+        const { pathname } = new URL(request.url())
+        if (pathname.startsWith('/api/')) apiRequests.push(`${request.method()} ${pathname}`)
+      }
+      page.on('request', track)
+      const sheetOrder = () => page.evaluate(() => [...document.querySelectorAll('[data-draft-sheet] [data-paper-browse-anchor]')]
+        .map((node) => node.getAttribute('data-paper-browse-anchor')).filter((id) => !id.startsWith('sheet-part-')))
+      await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}`, { waitUntil: 'domcontentloaded' })
+      await page.waitForFunction((expected) => document.querySelectorAll('[data-draft-sheet] [data-paper-browse-anchor^="group-"]').length >= expected,
+        mixedGroupIds.length, { timeout: 60_000 })
+      const opened = await sheetOrder()
+      assert('the draft opens on the sheet, in draft order, with no paged preview',
+        JSON.stringify(opened) === JSON.stringify(mixedGroupIds) && (await page.locator('.draft-a4-sheet iframe').count()) === 0,
+        JSON.stringify({ opened, mixedGroupIds }))
+      const sheetFont = await page.evaluate(() => getComputedStyle(document.querySelector('[data-draft-sheet] .paper-browse-zoom')).fontSize)
+      assert('the sheet uses the paper page type size, not the shrunk print', sheetFont === '14px', sheetFont)
+      await page.waitForFunction((expected) => document.querySelectorAll('.draft-group-actions').length >= expected,
+        mixedGroupIds.length, { timeout: 15_000 })
+      const toolsMatch = async (surfaceSelector) => page.evaluate((selector) => {
+        const tools = document.querySelector('.draft-group-actions')
+        const groupId = tools?.getAttribute('data-draft-tools-group-id')
+        const frame = document.querySelector('.draft-a4-sheet iframe')
+        const target = selector === 'sheet'
+          ? document.querySelector(`[data-draft-sheet] [data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
+          : frame?.contentDocument?.querySelector(`[data-group-id="${CSS.escape(groupId)}"]`)
+        if (!tools || !target) return null
+        const targetTop = selector === 'sheet' ? target.getBoundingClientRect().top
+          : frame.getBoundingClientRect().top + target.getBoundingClientRect().top * (frame.getBoundingClientRect().height / frame.offsetHeight)
+        return Math.abs(tools.getBoundingClientRect().top - targetTop)
+      }, surfaceSelector)
+      const sheetToolsGap = await toolsMatch('sheet')
+      assert('group tools sit at their group on the sheet', sheetToolsGap !== null && sheetToolsGap < 48, String(sheetToolsGap))
+      assert('opening the draft asks for no pagination',
+        !apiRequests.some((entry) => entry.includes('/pagination')), JSON.stringify(apiRequests))
+
+      apiRequests.length = 0
+      await page.locator('.draft-paper-rail-item').first().getByRole('button', { name: /下移/ }).click()
+      await page.waitForFunction((first) => {
+        const ids = [...document.querySelectorAll('[data-draft-sheet] [data-paper-browse-anchor^="group-"]')]
+          .map((node) => node.getAttribute('data-paper-browse-anchor'))
+        return ids[1] === first
+      }, mixedGroupIds[0], { timeout: 5_000 })
+      await page.waitForLoadState('networkidle')
+      assert('a reorder redraws the sheet without pagination or new slices',
+        !apiRequests.some((entry) => entry.includes('/pagination') || entry.includes('/paper-browse/slice')),
+        JSON.stringify(apiRequests))
+
+      await page.getByRole('radio', { name: 'A4 散页' }).click()
+      await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 120_000 })
+      await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.preview-page'),
+        undefined, { timeout: 120_000 })
+      assert('A4 asks the server to paginate once', apiRequests.filter((entry) => entry.includes('/pagination')).length === 1,
+        JSON.stringify(apiRequests))
+      await page.getByRole('radio', { name: '卷面' }).click()
+      await page.waitForFunction(() => document.querySelector('[data-draft-sheet] [data-paper-browse-anchor^="group-"]'), undefined, { timeout: 15_000 })
+      await page.getByRole('radio', { name: 'A4 散页' }).click()
+      await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
+      await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.preview-page'),
+        undefined, { timeout: 15_000 })
+      const printToolsGap = await page.waitForFunction(() => document.querySelector('.draft-group-actions'), undefined, { timeout: 15_000 })
+        .then(() => toolsMatch('print'))
+      assert('back on A4 the group tools are measured on the print again', printToolsGap !== null && printToolsGap < 48,
+        JSON.stringify({ printToolsGap, tools: await page.locator('.draft-group-actions').count(),
+          frameGroups: await page.evaluate(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelectorAll('[data-group-id]').length) }))
+      page.off('request', track)
+    }
+
     if (pageErrors.length > 0) {
       failed += 1
       console.error(`FAIL no browser page errors expected\n  ${pageErrors.join('\n  ')}`)

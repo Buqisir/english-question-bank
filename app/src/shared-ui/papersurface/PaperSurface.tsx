@@ -1000,8 +1000,11 @@ function CanonicalReadingBlocks({
   passageLetter: 'A' | 'B' | 'C' | 'D'
   semanticSignature?: string
 }): ReactNode {
+  // Like Print (print-renderer.mjs renderCanonicalReadingBlocks): the
+  // typography contract defines A–D; a fifth or later passage in a draft
+  // sheet is preceded by a prior question tail, like B–D.
   const precedingGeometry =
-    readingPassageLetterGeometryForLetter(passageLetter, 'screen')
+    readingPassageLetterGeometryForLetter(/^[A-D]$/.test(passageLetter) ? passageLetter : 'D', 'screen')
   return (
     <>
       <div

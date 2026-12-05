@@ -977,7 +977,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surfaceReady, nonMissingItems, previewScale, sheetVersion])
+  }, [surfaceReady, sheetMode, nonMissingItems, previewScale, sheetVersion])
 
   // draft-desk-b step3 (MF-5): persistent per-group overlay button anchors —
   // recomputed whenever the preview finishes (re)loading or the fit-to-width
@@ -1001,8 +1001,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setGroupAnchors(next)
     }
     updateAnchors()
+    // Switching between the sheet and the print measures the other surface.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surfaceReady, nonMissingItems, previewScale, sheetVersion])
+  }, [surfaceReady, sheetMode, nonMissingItems, previewScale, sheetVersion])
 
   // The sheet changes height when it redraws, wraps differently on resize, or
   // grows above a group: measure the tools again.
@@ -2028,6 +2029,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       onChange={(value) => {
         if (value === 'sheet') {
           setSurface('sheet')
+          // The print iframe unmounts; coming back it loads again and measures then.
+          setPreviewReady(false)
           return
         }
         setSurface('print')
