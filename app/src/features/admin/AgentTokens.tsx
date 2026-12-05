@@ -133,7 +133,7 @@ export function AgentTokens() {
       action={{ label: '重试', onClick: () => { setLoading(true); setLoadAttempt(n => n + 1) } }}>口令列表没有加载出来。</Notice> : tokens.length === 0 ? <p>还没有口令。</p> :
       <ul>{tokens.map(item => <li key={item.id} data-token-id={item.id}>
         <div><strong>{item.name}</strong><span>{item.revokedAt ? '已作废' : '有效'}</span>
-          <small>创建于 {new Date(item.createdAt).toLocaleDateString()} · {item.lastUsedAt ? `最近使用 ${new Date(item.lastUsedAt).toLocaleString()}` : '尚未使用'}</small>
+          <small>创建于 {new Date(item.createdAt).toLocaleDateString('zh-CN')} · {item.lastUsedAt ? `最近使用 ${new Date(item.lastUsedAt).toLocaleString('zh-CN')}` : '尚未使用'}</small>
           <small>{(item.scope ?? ['read']).map(scope => scopeLabels[scope]).join(' · ')}</small></div>
         {!item.revokedAt && <button type="button" className="ghost-button agent-token-revoke" disabled={busy} onClick={(event) => {
           focusAfterRevokeRef.current = planFocusAfterRemoval(event.currentTarget, {
@@ -225,7 +225,7 @@ export function AgentReports() {
         <div>
           <strong>{item.kind}</strong><span>{item.status === 'pending' ? '待处理' : item.status}</span>
           <p>{item.note}</p>
-          <small><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time> · {item.tokenName}</small>
+          <small><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString('zh-CN')}</time> · {item.tokenName}</small>
           <small>卷 {item.paperId} · {item.questionId ? `题 ${item.questionId}` : `题组 ${item.groupId}`}</small>
         </div>
       </li>)}</ul>}

@@ -6,7 +6,8 @@ import { NotebookWorkspace, type AnswerState } from './NotebookPractice'
 import '../paper-browse/paperBrowsePage.css'
 import './listeningNotebook.css'
 
-const unavailable = '分享题本已失效或暂不可访问。'
+// 分享失效（BUB-332）：只给说明，不给「刷新」，刷新也拿不回来。
+const unavailable = '这个分享已失效，可以请老师重新发一个链接。'
 type Data = Awaited<ReturnType<typeof readSharedNotebook>>
 
 export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
@@ -46,7 +47,7 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
     }).catch(error => {
       if (signal.aborted) return
       setProblem(error instanceof NotebookError && error.status === 404
-        ? unavailable : '分享题本读取失败。')
+        ? unavailable : '分享题本没有打开，可以再试一次。')
     })
     return () => controller.abort()
   }, [shareId, attempt])
@@ -71,7 +72,7 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
     <main className="notebook-shell" aria-labelledby="shared-notebook-title">
       <h1 id="shared-notebook-title" ref={heading} tabIndex={-1}>{data?.notebook.name ?? '分享题本'}</h1>
       {!shareId ? <Notice kind="error">{unavailable}</Notice>
-        : problem ? <Notice kind="error" action={{ label: '刷新题本', onClick: refresh }}>{problem}</Notice>
+        : problem ? <Notice kind="error" action={problem === unavailable ? undefined : { label: '重试', onClick: refresh }}>{problem}</Notice>
         : !data ? <Notice kind="waiting">正在打开分享题本</Notice>
         : !current ? <Notice kind="info">这本题本还没有题。</Notice>
         : <NotebookWorkspace items={items} current={current} memory={answers.current}

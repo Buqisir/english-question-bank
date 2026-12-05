@@ -6,7 +6,7 @@ import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/focusAfterRemoval.ts'
 import { ApiError, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
-import { describeError } from '../shared/errorCopy.ts'
+import { describeError, errorCopy } from '../shared/errorCopy.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -346,6 +346,13 @@ export function VocabularyNotebookPage({
   const [resolvedTitles, setResolvedTitles] = useState<{ paperId: string; titles: PaperTitles | null } | null>(null)
   const titles = resolvedTitles?.paperId === paperId ? resolvedTitles.titles : null
   const [error, setError] = useState('')
+  // 加载失败时配「重试」的那句报错（BUB-332）：重试只重读这一页，不刷新整页；报错换成别的话时重试键自然不显示。
+  const [retryFor, setRetryFor] = useState('')
+  const reportLoadFailure = useCallback((reason: unknown) => {
+    const text = describeError('打开生词本', reason)
+    setError(text)
+    setRetryFor(errorCopy(reason).retryable ? text : '')
+  }, [])
   const userId = useCurrentUser()?.id ?? 'local'
   const readToken = useRef(0)
   const detailVisit = useRef(0)
@@ -377,10 +384,10 @@ export function VocabularyNotebookPage({
     }, (reason) => {
       if (readToken.current !== token) return newerDetail()
       if (quiet) throw reason
-      setError(describeError('打开生词本', reason))
+      reportLoadFailure(reason)
       return undefined
     })
-  }, [paperId])
+  }, [paperId, reportLoadFailure])
 
   useEffect(() => {
     let cancelled = false
@@ -393,7 +400,7 @@ export function VocabularyNotebookPage({
       fetchNotebookPapers().then((result) => {
         if (!cancelled && readToken.current === token) { setPapers(result.papers); setError('') }
       }).catch((reason) => {
-        if (!cancelled && readToken.current === token) setError(describeError('打开生词本', reason))
+        if (!cancelled && readToken.current === token) reportLoadFailure(reason)
       })
     }
     reloadActiveView.current = reload
@@ -444,7 +451,7 @@ export function VocabularyNotebookPage({
         // 等待第五轮（2026-11-15）：灰块在 PaperFontGate 外面，一打开就走门槛，不等纸面字体；字体照旧由 PaperFontGate 管真纸。
         // 原来 PaperFontGate 包着整块（连「正在打开这张纸」那一行），字体和这张纸一起读；挪出来以后在下面的 effect 里先读通用字体，仍是一起读。
         <main className="notebook-desk">
-          {error ? <Notice kind="error" className="notebook-status">{error}</Notice> : null}
+          {error ? <Notice kind="error" className="notebook-status" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</Notice> : null}
           <SkeletonGate pending={detail?.paperId !== paperId && !error} label="正在打开这张纸" skeleton={<NotebookSheetSkeleton />}>
             {detail?.paperId === paperId ? (
               <PaperFontGate>
@@ -461,7 +468,7 @@ export function VocabularyNotebookPage({
       ) : (
         <main className="notebook-main" ref={paperListRef}>
           <h1 className="visually-hidden">生词本</h1>
-          {error ? <Notice kind="error" className="notebook-error">{error}</Notice> : null}
+          {error ? <Notice kind="error" className="notebook-error" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</Notice> : null}
           {papers && papers.length === 0 ? (
             <EmptyState className="notebook-empty-state" primitive="paper" action={{ label: '去找题', onClick: onBack }}>
               看卷时选中单词，点「加入生词本」，就会收到这里。
