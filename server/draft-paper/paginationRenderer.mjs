@@ -116,7 +116,16 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     // base64 per render. The returned HTML gets the embedded data back. Every
     // declared face is loaded and checked before measuring page boundaries,
     // including a paper family Chromium would silently replace.
+    // BUB-368: sub-phase timings (fonts, pre-layout measuring, paged.js,
+    // serialization) so Server-Timing shows where a render's time goes.
+    let phaseAt = performance.now()
+    const phaseDone = name => {
+      const now = performance.now()
+      if (timing) timing[name] = milliseconds(now - phaseAt)
+      phaseAt = now
+    }
     await setPaperContent(page, printHtml)
+    phaseDone('fontsMs')
     // Source-reference PNGs are answer-only frozen content. A load event alone
     // also fires for failed images: require decode and natural dimensions before
     // pagination/PDF, without changing the student renderer's image registry.
@@ -231,6 +240,7 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     // Step 3: inject the polyfill. It reads window.PagedConfig synchronously
     // at script-eval time and (document is already 'load'-complete) starts
     // pagination immediately.
+    phaseDone('prepareMs')
     await page.addScriptTag({ path: polyfillPath })
 
     // Step 4: wait for pagination to finish.
@@ -243,6 +253,7 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
           `(${error instanceof Error ? error.message : String(error)})`,
       ), { code: 'RENDER_TIMEOUT' })
     }
+    phaseDone('pagedMs')
     const pageCount = await page.evaluate(() => window.__pagedPageCount)
     if (economyBalance) await page.evaluate(() => {
       const pages = [...document.querySelectorAll('.pagedjs_page')]
@@ -384,8 +395,10 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     // Step 5: serialize from THIS SAME page, then strip every <script> tag —
     // see module header for why an un-stripped replay double-paginates.
     if (!generatePdf) return { pageCount, inspection }
+    phaseDone('checkMs')
     const rawHtml = await page.content()
     const paginatedHtml = withEmbeddedPaperFonts(stripScriptTags(rawHtml))
+    phaseDone('serializeMs')
 
     // Sanity check: paged.js's own reported page count should match the
     // number of .pagedjs_page containers actually present in the serialized

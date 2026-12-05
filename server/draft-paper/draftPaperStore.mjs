@@ -32,6 +32,7 @@ import {
   loadGroupOfficialModelAnswers,
 } from './analysisText.mjs'
 import { renderPaginatedPaper } from './paginationRenderer.mjs'
+import { recordServerPhase } from '../serverTiming.mjs'
 // planStudentProductPdf / renderExplicitStudentProductPdf serve only
 // getAssemblyPaperProduct (the standard-paper editions). Teacher drafts render
 // once through renderDraftProduct below (draft-paper-v2 spec sections 2 and 5).
@@ -2052,7 +2053,8 @@ export function createDraftPaperStore({
       : applyDraftStudentLayout(buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
         includeListening: true, canonicalConsumption, exportItems, sequentialQuestionNumbers: true }))
     const groupIds = product === 'answerOnly' ? null : selected.map(item => item.groupId)
-    const render = renderPaginatedPaper(html).then(rendered => {
+    const timing = {}
+    const render = renderPaginatedPaper(html, { timing }).then(rendered => {
       const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
       const result = { paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount,
         signature, product, sourcePublications }
@@ -2062,6 +2064,10 @@ export function createDraftPaperStore({
     inFlightDraftProductRenders.set(inFlightKey, render)
     try {
       const result = await render
+      // BUB-368: only the request that started the render reports its phases.
+      for (const [name, ms] of Object.entries(timing)) {
+        if (Number.isFinite(ms)) recordServerPhase(`render-${name.replace(/Ms$/, '')}`, ms)
+      }
       return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(result), pageSpans: pageSpansFor(result) }
     } finally {
       if (inFlightDraftProductRenders.get(inFlightKey) === render) inFlightDraftProductRenders.delete(inFlightKey)
