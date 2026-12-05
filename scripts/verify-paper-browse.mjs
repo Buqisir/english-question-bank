@@ -337,9 +337,13 @@ assert(
   handlerBody('openDraftPaperWorkbench').includes("navigate('draft-paper',") &&
     handlerBody('openMySpace').includes("navigate('my-space',"),
 )
+// BUB-332：整卷页按需加载，App 经 paperBrowsePageLoader 的 lazy 拿 PaperBrowsePage，不再静态引入。
 assert(
-  'App imports PaperBrowsePage from features/paper-browse',
-  /import\s*\{\s*PaperBrowsePage\s*(?:,\s*type\s+AddGroupsOutcome\s*)?\}\s*from\s*['"]\.\/features\/paper-browse\/PaperBrowsePage['"]/.test(appSrc),
+  'App loads PaperBrowsePage lazily from features/paper-browse',
+  /import\s*\{[^}]*\bpaperBrowsePageForLazy\b[^}]*\}\s*from\s*['"]\.\/features\/paper-browse\/paperBrowsePageLoader(?:\.ts)?['"]/.test(appSrc)
+    && /const\s+PaperBrowsePage\s*=\s*lazy\(\s*paperBrowsePageForLazy\s*\)/.test(appSrc)
+    && !/import\s*\{[^}]*\bPaperBrowsePage\b[^}]*\}\s*from\s*['"]\.\/features\/paper-browse\/PaperBrowsePage['"]/.test(appSrc)
+    && /import\(['"]\.\/PaperBrowsePage['"]\)/.test(read('app/src/features/paper-browse/paperBrowsePageLoader.ts')),
 )
 assert(
   'Paper Browse route branch appears before the default workbench',
