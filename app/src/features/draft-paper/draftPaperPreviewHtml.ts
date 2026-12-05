@@ -111,9 +111,9 @@ export const A3_FACE_NATIVE_WIDTH_PX = 1612
 
 const A3_IMPOSITION_CSS = `
 @media screen {
-  /* 页码：paged.js 只在 .pagedjs_page 上 counter-increment: page，没有 reset。
-     拼版把每一版套进各自的 .a3-half 以后，每一版都新起一个计数器，页脚全成了
-     「第 1 页」。在拼版外层 reset 一次，所有版按文档顺序接着数。 */
+  /* 页码：paged.js 在 .pagedjs_pages 上 reset、在每个 .pagedjs_page 上 increment。
+     拼版把每一版套进各自的 .a3-half 以后，那个 reset 管不到它们，每一版都新起一个
+     计数器，页脚全成了「第 1 页」。在拼版外层再 reset 一次，所有版按文档顺序接着数。 */
   .a3-imposition-wrap {
     counter-reset: page;
     display: block;

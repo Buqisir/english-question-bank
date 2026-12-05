@@ -256,6 +256,12 @@
   padding: 24px 24px 96px;
 }
 
+/* 预览 iframe 两侧各带一条投影沟（previewFrameGeometry），中等宽度下沟会伸出桌面右边。
+   clip 只在桌面边上裁掉看不见的沟，不建滚动容器，左栏的 sticky 照常。 */
+.draft-preview-desk {
+  overflow-x: clip;
+}
+
 .draft-paper-col,
 .draft-skeleton-col {
   margin: 0 auto;
@@ -480,8 +486,8 @@
   font-size: 12px;
 }
 
-/* A3 and narrower A4 desks do not have a dependable paper-edge gutter.
-   Keep the established compact stack there instead of covering content. */
+/* A3 (tools sit in the 48px gutter right of the sheet on wide screens) and
+   narrower A4 desks keep the compact vertical stack. */
 .draft-paper-col.is-a3 .draft-group-actions {
   flex-direction: column;
   gap: 0;

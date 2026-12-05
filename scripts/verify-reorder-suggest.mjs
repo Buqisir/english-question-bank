@@ -408,6 +408,17 @@ async function runPhaseB(browser) {
         assert(`switching to ${label} keeps the old page in its own frame until the new one swaps in`,
           switchSamples.length > 0 && bad.length === 0, JSON.stringify({ samples: switchSamples.length, bad: bad.slice(0, 3) }))
       }
+      // The print frame's shadow gutter must never widen the page (mid-width desks have only 24px padding).
+      const viewport = page.viewportSize()
+      const widths = {}
+      for (const width of [950, 1000, 1030, 1060, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.waitForTimeout(250)
+        widths[width] = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      }
+      if (viewport) await page.setViewportSize(viewport)
+      assert('the print frame never adds horizontal page overflow at mid widths',
+        Object.values(widths).every((overflow) => overflow <= 0), JSON.stringify(widths))
       page.off('request', track)
     }
 
