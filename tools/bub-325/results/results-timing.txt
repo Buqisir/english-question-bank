@@ -1,0 +1,6 @@
+{"n": 2, "profile": "fast", "sheet": 544, "open": 154, "build": 68, "fonts": 69, "render": 276, "built": 18, "sheetKB": 81, "previewWarm": 544, "previewKB": 126, "previewCold": 2690}
+{"n": 2, "profile": "slow4g", "sheet": 1052, "open": 574, "build": 80, "fonts": 179, "render": 215, "built": 18, "sheetKB": 81, "previewWarm": 1606, "previewKB": 126, "previewCold": 3722}
+{"n": 4, "profile": "fast", "sheet": 1155, "open": 278, "build": 173, "fonts": 69, "render": 662, "built": 36, "sheetKB": 164, "previewWarm": 549, "previewKB": 125, "previewCold": 2785}
+{"n": 4, "profile": "slow4g", "sheet": 1626, "open": 1080, "build": 134, "fonts": 179, "render": 239, "built": 36, "sheetKB": 164, "previewWarm": 1612, "previewKB": 125, "previewCold": 3748}
+{"n": 8, "profile": "fast", "sheet": 1142, "open": 517, "build": 302, "fonts": 70, "render": 283, "built": 72, "sheetKB": 326, "previewWarm": 571, "previewKB": 124, "previewCold": 3058}
+{"n": 8, "profile": "slow4g", "sheet": 2727, "open": 1979, "build": 252, "fonts": 182, "render": 274, "built": 72, "sheetKB": 326, "previewWarm": 1644, "previewKB": 124, "previewCold": 3946}

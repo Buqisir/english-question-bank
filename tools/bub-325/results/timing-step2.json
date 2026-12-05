@@ -1,0 +1,250 @@
+[
+ {
+  "scenario": "2",
+  "groups": 11,
+  "papers": 2,
+  "profile": "fast",
+  "slice": {
+   "dataMs": 442,
+   "netMs": 110,
+   "transferKB": 47,
+   "requests": 2,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "11/11"
+  },
+  "fullOpen": {
+   "dataMs": 526,
+   "netMs": 137,
+   "transferKB": 81,
+   "requests": 2,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "11/11"
+  },
+  "previewWarm": {
+   "ms": 529,
+   "transferKB": 125,
+   "pages": 10
+  }
+ },
+ {
+  "scenario": "2",
+  "groups": 11,
+  "papers": 2,
+  "profile": "slow4g",
+  "slice": {
+   "dataMs": 961,
+   "netMs": 429,
+   "transferKB": 47,
+   "requests": 2,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "11/11"
+  },
+  "fullOpen": {
+   "dataMs": 1082,
+   "netMs": 569,
+   "transferKB": 81,
+   "requests": 2,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "11/11"
+  },
+  "previewWarm": {
+   "ms": 1613,
+   "transferKB": 125,
+   "pages": 10
+  }
+ },
+ {
+  "scenario": "4",
+  "groups": 11,
+  "papers": 4,
+  "profile": "fast",
+  "slice": {
+   "dataMs": 947,
+   "netMs": 204,
+   "transferKB": 48,
+   "requests": 4,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "11/11"
+  },
+  "fullOpen": {
+   "dataMs": 1060,
+   "netMs": 244,
+   "transferKB": 164,
+   "requests": 4,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "11/11"
+  },
+  "previewWarm": {
+   "ms": 531,
+   "transferKB": 125,
+   "pages": 10
+  }
+ },
+ {
+  "scenario": "4",
+  "groups": 11,
+  "papers": 4,
+  "profile": "slow4g",
+  "slice": {
+   "dataMs": 961,
+   "netMs": 435,
+   "transferKB": 48,
+   "requests": 4,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "11/11"
+  },
+  "fullOpen": {
+   "dataMs": 1577,
+   "netMs": 1040,
+   "transferKB": 164,
+   "requests": 4,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "11/11"
+  },
+  "previewWarm": {
+   "ms": 1626,
+   "transferKB": 125,
+   "pages": 10
+  }
+ },
+ {
+  "scenario": "8",
+  "groups": 11,
+  "papers": 8,
+  "profile": "fast",
+  "slice": {
+   "dataMs": 955,
+   "netMs": 364,
+   "transferKB": 58,
+   "requests": 8,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "11/11"
+  },
+  "fullOpen": {
+   "dataMs": 1075,
+   "netMs": 431,
+   "transferKB": 326,
+   "requests": 8,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "11/11"
+  },
+  "previewWarm": {
+   "ms": 552,
+   "transferKB": 124,
+   "pages": 10
+  }
+ },
+ {
+  "scenario": "8",
+  "groups": 11,
+  "papers": 8,
+  "profile": "slow4g",
+  "slice": {
+   "dataMs": 994,
+   "netMs": 577,
+   "transferKB": 58,
+   "requests": 8,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "11/11"
+  },
+  "fullOpen": {
+   "dataMs": 2571,
+   "netMs": 1876,
+   "transferKB": 326,
+   "requests": 8,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "11/11"
+  },
+  "previewWarm": {
+   "ms": 1609,
+   "transferKB": 124,
+   "pages": 10
+  }
+ },
+ {
+  "scenario": "listen",
+  "groups": 6,
+  "papers": 5,
+  "profile": "fast",
+  "slice": {
+   "dataMs": 930,
+   "netMs": 247,
+   "transferKB": 36,
+   "requests": 5,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "6/6"
+  },
+  "fullOpen": {
+   "dataMs": 936,
+   "netMs": 363,
+   "transferKB": 177,
+   "requests": 5,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "6/6"
+  },
+  "previewWarm": {
+   "ms": 467,
+   "transferKB": 73,
+   "pages": 7
+  }
+ },
+ {
+  "scenario": "listen",
+  "groups": 6,
+  "papers": 5,
+  "profile": "slow4g",
+  "slice": {
+   "dataMs": 949,
+   "netMs": 427,
+   "transferKB": 36,
+   "requests": 5,
+   "kinds": [
+    "slice"
+   ],
+   "rendered": "6/6"
+  },
+  "fullOpen": {
+   "dataMs": 1733,
+   "netMs": 1075,
+   "transferKB": 177,
+   "requests": 5,
+   "kinds": [
+    "open"
+   ],
+   "rendered": "6/6"
+  },
+  "previewWarm": {
+   "ms": 1297,
+   "transferKB": 73,
+   "pages": 7
+  }
+ }
+]
