@@ -385,6 +385,8 @@ async function runPhaseB(browser) {
             const frameA3 = Boolean(doc?.querySelector('.a3-face'))
             window.__printSamples.push({ text: (doc?.body?.innerText || '').length, ready: doc?.readyState,
               overflow: frame && box ? frame.getBoundingClientRect().right - box.getBoundingClientRect().right : 0,
+              widthGap: frame && box ? box.clientWidth - frame.getBoundingClientRect().width : 0,
+              a3: frameA3,
               chromeMatches: frameA3 === box?.classList.contains('is-a3') })
             if (!window.__stopPrintSamples) requestAnimationFrame(tick)
           }
@@ -397,7 +399,7 @@ async function runPhaseB(browser) {
         }, a3, { timeout: 120_000 })
         await page.waitForTimeout(300)
         const switchSamples = await page.evaluate(() => { window.__stopPrintSamples = true; return window.__printSamples })
-        const bad = switchSamples.filter((sample) => sample.text < 200 || sample.ready !== 'complete' || sample.overflow > 2 || !sample.chromeMatches)
+        const bad = switchSamples.filter((sample) => sample.text < 200 || sample.ready !== 'complete' || sample.overflow > 2 || !sample.chromeMatches || (sample.a3 && sample.widthGap > 4))
         assert(`switching to ${label} keeps the old page in its own frame until the new one swaps in`,
           switchSamples.length > 0 && bad.length === 0, JSON.stringify({ samples: switchSamples.length, bad: bad.slice(0, 3) }))
       }

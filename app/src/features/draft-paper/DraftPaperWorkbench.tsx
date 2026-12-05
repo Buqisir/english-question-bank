@@ -896,6 +896,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!doc) return
     const swap = () => {
       if (loaderRef.current?.contentDocument !== doc) return
+      // Size the box for the new page before it shows, so it is never cut at the old height.
+      const height = doc.documentElement?.scrollHeight || doc.body?.scrollHeight
+      if (height) setNativeContentHeight(height)
       swappedFrameRef.current = frameId
       setPreviewFrames((current) => current.loading?.id === frameId
         ? { ...current, shown: current.loading, loading: null } : current)
@@ -1305,7 +1308,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // A4 page renders at a fixed native width (210mm ≈ 794px). On narrow
   // viewports the sheet no longer fits its container; scale it down to fit
   // instead of letting it clip. Never scale up past 1 on wide screens.
-  useEffect(() => {
+  // Layout effect: read the box in the same commit a new page swaps in, so it is
+  // never painted for one frame at the old paper type's scale.
+  useLayoutEffect(() => {
     const node = a4SheetRef.current
     if (!node || typeof ResizeObserver === 'undefined') return
     // a3-imposition (plan.md Must Do 2, 裁点1 方案C): a3's native content
