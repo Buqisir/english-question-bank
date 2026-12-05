@@ -1349,6 +1349,8 @@ projectAsset: (asset: PaperAssetV1, consumption: WholePaperConsumption) => Paper
 // 滚动时 scrollspy 换高亮会让整页重渲；每张题卡原来都重新投影一遍、对整组算 sha256，
 // 只为拿两个签名（Owner 2026-12-05「整卷页上下拉有阻尼感」）。按载入的 consumption 对象记住。
 // The loaded consumption is not deep-frozen, so the projection module's own cache does not apply.
+// Precondition: a consumption is replaced whole (reload, slice, renumber all make new objects), never
+// mutated in place; an in-place edit would leave stale signatures here.
 const groupSignatureCache = new WeakMap<object, Map<string, { semanticSignature?: string; occurrenceSignature?: string }>>()
 function canonicalGroupSignatures(consumption: object, familyContractId: string, groupId: string) {
   let byGroup = groupSignatureCache.get(consumption)
