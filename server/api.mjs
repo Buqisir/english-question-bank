@@ -4318,7 +4318,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const SHUTDOWN_DRAIN_MS = 60_000
   const shutdown = async (signal) => {
     lifecycle.noteSignal(signal)
-    if (draining) return // a second signal while draining changes nothing
+    // SIGINT after SIGTERM (or the reverse) does not start a second drain. The
+    // handlers are registered with once, so a repeat of the same signal falls
+    // back to Node's default and exits at once (a forced stop, e.g. Ctrl-C twice).
+    if (draining) return
     draining = true
     const closed = new Promise(resolve => server.close(resolve))
     server.closeIdleConnections()
