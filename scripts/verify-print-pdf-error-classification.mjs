@@ -36,7 +36,7 @@ import { createExportRoutes } from '../server/exports/exportRoutes.mjs'
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
 import { createMySpaceRoutes } from '../server/my-space/mySpaceRoutes.mjs'
 import { PAPER_FONT_MISSING_TEXT, PAPER_FONT_UNAVAILABLE_TEXT } from '../server/paper-fonts.mjs'
-import { createVocabularyRoutes } from '../server/vocabulary/vocabularyRoutes.mjs'
+import { sendVocabularyError } from '../server/vocabulary/vocabularyRoutes.mjs'
 
 let passed = 0
 let failed = 0
@@ -592,10 +592,36 @@ for (const [lane, code, result] of transientResults) {
       && /[\u4e00-\u9fff]/.test(body?.error || '') && !/Timeout|Target page/.test(body?.error || ''),
     `status=${result.statusCode} body=${result.body}`)
 }
-// Vocabulary routes share one error helper; any of its PDF routes exercises it.
+// Vocabulary PDF routes all catch into sendVocabularyError.
 {
-  const vocabularyRoute = createVocabularyRoutes().find(route => route.method === 'POST' && /pdf/.test(route.pattern.source))
-  assert('Q. a vocabulary PDF route exists', Boolean(vocabularyRoute))
+  const silence = process.stderr.write
+  process.stderr.write = () => true
+  const results = {}
+  for (const [code, thrower] of Object.entries(transientThrows)) {
+    const response = { ...createResponse(), headersSent: false }
+    try { thrower() } catch (error) { sendVocabularyError(response, { sendJson: sendJsonStub }, error) }
+    results[code] = response
+  }
+  let busyRethrown = false
+  try {
+    sendVocabularyError({ ...createResponse(), headersSent: false }, { sendJson: sendJsonStub },
+      Object.assign(new Error('database is locked'), { code: 'SQLITE_BUSY' }))
+  } catch { busyRethrown = true }
+  let sentRethrown = false
+  try {
+    transientThrows.RENDER_TIMEOUT()
+  } catch (error) {
+    try { sendVocabularyError({ ...createResponse(), headersSent: true }, { sendJson: sendJsonStub }, error) } catch { sentRethrown = true }
+  }
+  process.stderr.write = silence
+  for (const [code, result] of Object.entries(results)) {
+    const body = decodeBody(result)
+    assert(`Q. vocabulary PDF: ${code} -> 503 + fixed Chinese (error and message) + retryable`,
+      result.statusCode === 503 && body?.code === code && body?.retryable === true && body?.message === body?.error
+        && /[\u4e00-\u9fff]/.test(body?.error || ''), `status=${result.statusCode} body=${result.body}`)
+  }
+  assert('Q. vocabulary: database busy still goes to the global 409 handler', busyRethrown)
+  assert('Q. vocabulary: after headers were sent the error goes to the global handler', sentRethrown)
 }
 // My Space: a per-item data error whose message contains "not found" is a 400, not a 503.
 {

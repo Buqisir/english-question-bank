@@ -208,10 +208,13 @@ if (launched) {
 }
 restore()
 
-// --- G. a render in flight survives SIGTERM to this process -------------------
+// --- G. Playwright does not close Chromium when the Node process gets SIGTERM --
 // Playwright closes its browsers on SIGTERM unless told not to; the pool turns
 // that off so api.mjs can let in-flight renders finish. A child process holds a
 // render for 1.5 s, gets SIGTERM 0.5 s in, and must still finish it.
+// Only the Node process gets the signal here. Under systemd's default
+// KillMode=control-group Chromium gets its own SIGTERM too; that half needs
+// KillMode=mixed in the unit and is not covered by this check.
 if (launched) {
   const poolUrl = new URL('../server/draft-paper/chromiumPool.mjs', import.meta.url).href
   const childDir = mkdtempSync(path.join(tmpdir(), 'eqb-verify-sigterm-render-'))
@@ -243,7 +246,7 @@ if (launched) {
   renderChild.kill('SIGTERM')
   await Promise.race([renderExit, sleep(15_000)])
   rmSync(childDir, { recursive: true, force: true })
-  assert('G. a render in flight when the process gets SIGTERM still completes',
+  assert('G. a render in flight when only the Node process gets SIGTERM still completes',
     renderOut.includes('GOT_SIGTERM') && renderOut.includes('RENDER_OK held'),
     renderOut.split('\n').filter(line => !line.startsWith('{')).join(' | '))
 }

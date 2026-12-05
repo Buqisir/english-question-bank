@@ -86,10 +86,15 @@ async function launchBrowser() {
   const startedAt = performance.now()
   try {
     // BUB-323 B4: Playwright by default closes the browser as soon as this
-    // process gets SIGTERM/SIGINT/SIGHUP, which failed in-flight renders with
-    // RENDERER_DISCONNECTED on every deploy restart. api.mjs's shutdown closes
-    // the pool itself after in-flight requests finish. Playwright still kills
-    // the browser on process exit.
+    // process gets SIGTERM/SIGINT/SIGHUP, failing in-flight renders with
+    // RENDERER_DISCONNECTED. api.mjs's shutdown closes the pool itself after
+    // in-flight requests finish. Playwright still kills the browser on process
+    // exit. Under systemd this is only half of it: with the default
+    // KillMode=control-group, `systemctl restart` also sends SIGTERM to
+    // Chromium directly. Keeping Chromium alive through a restart also needs
+    // KillMode=mixed in deploy/eqb-release.service (host config, separate
+    // Owner authorization); until then such a render still fails, as a
+    // retryable 503.
     launched = await chromium.launch({
       headless: true, channel: 'chromium', handleSIGTERM: false, handleSIGINT: false, handleSIGHUP: false,
     })

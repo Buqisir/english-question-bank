@@ -4318,6 +4318,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const SHUTDOWN_DRAIN_MS = 60_000
   const shutdown = async (signal) => {
     lifecycle.noteSignal(signal)
+    if (draining) return // a second signal while draining changes nothing
     draining = true
     const closed = new Promise(resolve => server.close(resolve))
     server.closeIdleConnections()
@@ -4326,7 +4327,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       await new Promise(resolve => setTimeout(resolve, 100))
     }
     server.closeAllConnections()
-    await Promise.all([closed, compatibilityWorker.stop(), closeChromiumPool()])
+    // A failed cleanup step is logged, not left as an unhandled rejection that
+    // would read as a crash; the exit stays a clean signal exit.
+    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool()])
+    for (const step of steps) if (step.status === 'rejected') logError('shutdown-step-failed', step.reason, { signal })
     process.exit(0)
   }
   process.once('SIGTERM', () => { void shutdown('SIGTERM') })
