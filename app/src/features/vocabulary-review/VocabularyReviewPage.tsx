@@ -1,4 +1,5 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
+import { describeError, errorCopy } from '../shared/errorCopy.ts'
 import { picturePracticeAnswerPaths } from './picturePracticeAnswerPaths'
 import { CopyFeedbackIcon, DownloadFeedbackIcon, VolumeFeedbackIcon } from '../../icons/MotionIcons'
 import { useAudioIconState } from '../../hooks/useAudioIconState'
@@ -616,6 +617,22 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setUnsavedError(text)
     setRequestError(text)
   }, [])
+  // 加载失败的「重试」（BUB-332）：只重新取失败的那一份，不刷新整页。记下是哪句报错配的重试，
+  // 页面上的报错被别的话换掉或清空时，重试键自然不显示。再试也没用的（不存在、没权限）不给重试。
+  const [loadRetry, setLoadRetry] = useState({ programs: 0, program: 0, students: 0 })
+  const [requestRetry, setRequestRetry] = useState<{ text: string; run: () => void } | null>(null)
+  const reportLoadFailure = useCallback((task: string, error: unknown, retry: () => void) => {
+    const text = describeError(task, error)
+    setRequestError(text)
+    setRequestRetry(errorCopy(error).retryable ? {
+      text,
+      run: () => {
+        setRequestError('')
+        setRequestRetry(null)
+        retry()
+      },
+    } : null)
+  }, [])
   const [vocabularySet, setVocabularySet] = useState<VocabularySetDto | null>(null)
   const [recentSets, setRecentSets] = useState<VocabularySetDto[]>([])
   const [shareId, setShareId] = useState<string | null>(null)
@@ -795,9 +812,12 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       })
       .catch((error: unknown) => {
         setProgramLoadState('error')
-        setRequestError(error instanceof Error ? error.message : '词汇课程列表加载失败。')
+        reportLoadFailure('加载词汇课程列表', error, () => {
+          setProgramLoadState('loading')
+          setLoadRetry((keys) => ({ ...keys, programs: keys.programs + 1 }))
+        })
       })
-  }, [printRequest])
+  }, [printRequest, loadRetry.programs])
 
   useEffect(() => {
     if (picturePrint) return
@@ -818,10 +838,13 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       .catch((error: unknown) => {
         if (cancelled) return
         setProgramLoadState('error')
-        setRequestError(error instanceof Error ? error.message : '完整词库加载失败。')
+        reportLoadFailure('加载完整词库', error, () => {
+          setProgramLoadState('loading')
+          setLoadRetry((keys) => ({ ...keys, program: keys.program + 1 }))
+        })
       })
     return () => { cancelled = true }
-  }, [activeProgramId, picturePrint, printRequest, programs])
+  }, [activeProgramId, picturePrint, printRequest, programs, loadRetry.program])
 
   useEffect(() => {
     if (printRequest) {
@@ -853,7 +876,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         .then(() => setPrintLoadState('ready'))
         .catch((error: unknown) => {
           setPrintLoadState('error')
-          setRequestError(error instanceof Error ? error.message : '单词纸内容加载失败。')
+          reportLoadFailure('加载单词纸内容', error, () => {
+            setPrintLoadState('loading')
+            setLoadRetry((keys) => ({ ...keys, students: keys.students + 1 }))
+          })
         })
       return
     }
@@ -871,10 +897,14 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         if (cancelled) return
         setStudentsState('error')
         setRunState('error')
-        setRequestError(error instanceof Error ? error.message : '学生档案加载失败。')
+        reportLoadFailure('加载学生档案', error, () => {
+          setStudentsState('loading')
+          setRunState('loading')
+          setLoadRetry((keys) => ({ ...keys, students: keys.students + 1 }))
+        })
       })
     return () => { cancelled = true }
-  }, [activeProgramId, printRequest, setActiveStudentId])
+  }, [activeProgramId, printRequest, setActiveStudentId, loadRetry.students])
 
   useEffect(() => {
     if (!activeStudentId) return
@@ -960,7 +990,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       } catch (error) {
         if (cancelled) return
         setRunState('error')
-        setRequestError(error instanceof Error ? error.message : '学生过词进度加载失败。')
+        reportLoadFailure('加载学生过词进度', error, () => setProgressReload((version) => version + 1))
       }
     }
 
@@ -990,7 +1020,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setStudentFormError('')
     decideVocabularyReviewRun(runId, entry.id, verdict)
       .then(applyRun)
-      .catch((error: unknown) => reportUnsaved(error instanceof Error ? error.message : '判断未保存，请重试。'))
+      .catch((error: unknown) => reportUnsaved(describeError('保存这次判断', error)))
       .finally(() => setRequestBusy(false))
   }, [applyRun, reportUnsaved, completion, program.entries, programLoadState, progressExplorerOpen, requestBusy, reviewState.cursor, runId, runState])
 
@@ -1005,7 +1035,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setRequestError('')
     undoVocabularyReviewRun(runId, reviewState.decisionOrder[reviewState.decisionOrder.length - 1])
       .then(applyRun)
-      .catch((error: unknown) => reportUnsaved(error instanceof Error ? error.message : '撤销未保存，请重试。'))
+      .catch((error: unknown) => reportUnsaved(describeError('保存撤销', error)))
       .finally(() => setRequestBusy(false))
   }, [applyRun, reportUnsaved, programLoadState, progressExplorerOpen, requestBusy, reviewState.decisionOrder, runId, runState])
 
@@ -1091,7 +1121,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       window.localStorage.removeItem(pausedRunStorageKey(activeProgramId, activeStudentId))
       applyRun(await createVocabularyReviewRun(activeProgramId, activeStudentId, targetCount, { mode: 'main' }))
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : '无法开始过词，请重试。')
+      setRequestError(describeError('开始过词', error))
       setRunState('error')
     } finally {
       setRequestBusy(false)
@@ -1143,7 +1173,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         setRequestError('另一处已更新轮次。请核对当前进度后重新选择起点。')
         setProgressReload((version) => version + 1)
       } else {
-        setProgressUpdateError(error instanceof Error ? error.message : '主进度没有调整成功，请重试。')
+        setProgressUpdateError(describeError('调整主进度', error))
       }
     } finally {
       setRequestBusy(false)
@@ -1184,7 +1214,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       listClipboard.reset()
       shareClipboard.reset()
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : '无法开始下一轮，请重试。')
+      setRequestError(describeError('开始下一轮', error))
     } finally {
       setRequestBusy(false)
     }
@@ -1229,7 +1259,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setShareId(nextSet.share?.status === 'active' ? nextSet.share.shareId : null)
       setSetTitleInput(nextSet.title)
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : '生词纸生成失败，请重试。')
+      setRequestError(describeError('生成生词纸', error))
     } finally {
       setRequestBusy(false)
     }
@@ -1258,7 +1288,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setDirectVocabularyInput('')
       setSetTitleInput(nextSet.title)
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : '输入词表生成失败，请重试。')
+      setRequestError(describeError('按输入的词表生成', error))
     } finally {
       setRequestBusy(false)
     }
@@ -1276,7 +1306,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setStudentCreateOpen(false)
       chooseVocabularyStudent(student.id)
     } catch (error) {
-      setStudentFormError(error instanceof Error ? error.message : '学生档案创建失败，请重试。')
+      setStudentFormError(describeError('新建学生档案', error))
     } finally {
       setRequestBusy(false)
     }
@@ -1300,7 +1330,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     try {
       await activateShare()
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : '听写链接生成失败，请重试。')
+      setRequestError(describeError('生成听写链接', error))
     } finally {
       setRequestBusy(false)
     }
@@ -1317,7 +1347,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setRecentSets((current) => current.map((item) => item.id === nextSet.id ? nextSet : item))
       setShareId(null)
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : '撤销分享失败，请重试。')
+      setRequestError(describeError('撤销分享', error))
     } finally {
       setRequestBusy(false)
     }
@@ -1397,7 +1427,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         options.handwritingMode,
       )
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : mode === 'save-as' ? '文件另存为失败，请重试。' : '文件下载失败，请重试。')
+      setRequestError(describeError(mode === 'save-as' ? '文件另存为' : '文件下载', error))
     } finally {
       setPdfDownloadBusy(false)
     }
@@ -1435,7 +1465,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       if (!shareId) await activateShare(setForDownload)
       await downloadVocabularySetMaterialsZip(setForDownload.id, printAccent, target, VOCABULARY_MATERIAL_KINDS)
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : mode === 'save-as' ? '资料包另存为失败，请重试。' : '资料包下载失败，请重试。')
+      setRequestError(describeError(mode === 'save-as' ? '资料包另存为' : '资料包下载', error))
     } finally {
       setPdfDownloadBusy(false)
     }
@@ -1458,7 +1488,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setSetTitleInput(nextSet.title)
       setRecentSets((current) => current.map((item) => item.id === nextSet.id ? nextSet : item))
     } catch (error) {
-      reportUnsaved(error instanceof Error ? error.message : '生词组名称保存失败，请重试。')
+      reportUnsaved(describeError('保存生词组名称', error))
     } finally {
       setRequestBusy(false)
     }
@@ -1627,7 +1657,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         ))}
       </ol>
       {shareDownloadConfirmation}
-      {requestError ? <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>
+      {requestError ? <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>
         : pdfDownloadSlow ? <Notice kind="waiting" className="vocabulary-download-wait">正在生成，比平时慢，可以先去做别的</Notice> : null}
     </section>
   )
@@ -1759,16 +1789,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             <VocabularyReview size={32} aria-hidden="true" />
             <h2 id="vocabulary-program-error-title">词库没有加载出来</h2>
             <p>为了不把进度记错，要等词库加载完才能开始。</p>
-            <Button tone="solid" onClick={() => window.location.reload()}>重新加载</Button>
-            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
+            {requestRetry?.text !== requestError && <Button tone="solid" onClick={() => window.location.reload()}>重新加载</Button>}
+            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>}
           </section>
         ) : studentsState === 'error' ? (
           <section className="vocabulary-run-setup" aria-labelledby="vocabulary-student-error-title">
             <VocabularyReview size={32} aria-hidden="true" />
             <h2 id="vocabulary-student-error-title">学生档案没有加载出来</h2>
             <p>为了不把不同学生的进度混在一起，要等档案加载完才能继续。</p>
-            <Button tone="solid" onClick={() => window.location.reload()}>重新加载</Button>
-            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
+            {requestRetry?.text !== requestError && <Button tone="solid" onClick={() => window.location.reload()}>重新加载</Button>}
+            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>}
           </section>
         ) : progressLoading || progressOpeningPhase === 'waiting' ? (
           <RunSetupSkeleton showSkeleton={progressOpeningPhase === 'waiting'} />
@@ -1889,7 +1919,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 </Button>
               </div>}
             </section>
-            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
+            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>}
             {recentSets.length > 0 && (
               <div className="vocabulary-recent-sets">
                 <h3>最近生词组</h3>
@@ -2038,7 +2068,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                     </div>
                   </dl>
                 </Dialog>
-                {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
+                {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>}
               </>
             ) : (
               vocabularySet ? renderVocabularySetPanel(vocabularySet, (
@@ -2078,7 +2108,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                     ))}
                   </ol>
                 )}
-                {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
+                {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>}
               </div>
               )
             )}

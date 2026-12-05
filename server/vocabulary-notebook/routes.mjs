@@ -13,6 +13,22 @@ function send(response, status, body) {
   response.end(JSON.stringify(body))
 }
 
+// BUB-332：只有有意抛出的 4xx（带 status）把原话回给页面；没标 status 的和 5xx 是内部报错，
+// 原话只进服务器日志，页面拿到一句通用的话和错误码（前端再按 errorCopy 换成中文）。
+function publicErrorBody(error, fallback, fallbackCode, extra = {}) {
+  const status = Number(error?.status) || 500
+  if (status < 500 && typeof error?.message === 'string' && error.message) {
+    return { status, body: { error: error.message, code: error.code || fallbackCode, ...extra } }
+  }
+  console.error('[vocabulary-notebook]', error)
+  return { status: status >= 500 ? status : 500, body: { error: fallback, code: error?.code || 'NOTEBOOK_FAILED', ...extra } }
+}
+
+function sendError(response, error, fallback, fallbackCode = 'NOTEBOOK_FAILED', extra) {
+  const { status, body } = publicErrorBody(error, fallback, fallbackCode, extra)
+  send(response, status, body)
+}
+
 function userIdFrom(context) {
   return resolveDataUserId(context)
 }
@@ -50,7 +66,7 @@ export function createVocabularyNotebookRoutes() {
         })
         send(response, 200, result)
       } catch (error) {
-        send(response, error.status || 500, { error: error.message, code: error.code || 'NOTEBOOK_FAILED', requestId })
+        sendError(response, error, '译文暂时没有补上', 'NOTEBOOK_FAILED', { requestId })
       }
     }),
     defineRoute('DELETE', /^\/api\/vocabulary-notebook\/contexts\/([^/]+)$/, ({ request, response, context, match }) => {
@@ -58,7 +74,7 @@ export function createVocabularyNotebookRoutes() {
         assertSameOrigin(request, { publicOrigin: runtimePublicOrigin(context), allowMissingOrigin: true })
         send(response, 200, context.vocabularyNotebook.deleteContext(userIdFrom(context), decodeURIComponent(match[1])))
       } catch (error) {
-        send(response, error.status || 500, { error: error.message, code: error.code || 'NOTEBOOK_FAILED' })
+        sendError(response, error, '生词本暂时没有改成')
       }
     }),
     defineRoute('DELETE', /^\/api\/vocabulary-notebook\/entries\/([^/]+)$/, ({ request, response, context, match }) => {
@@ -66,7 +82,7 @@ export function createVocabularyNotebookRoutes() {
         assertSameOrigin(request, { publicOrigin: runtimePublicOrigin(context), allowMissingOrigin: true })
         send(response, 200, context.vocabularyNotebook.deleteEntry(userIdFrom(context), decodeURIComponent(match[1])))
       } catch (error) {
-        send(response, error.status || 500, { error: error.message, code: error.code || 'NOTEBOOK_FAILED' })
+        sendError(response, error, '生词本暂时没有改成')
       }
     }),
   ]
@@ -85,10 +101,16 @@ async function post(request, response, context, run) {
     send(response, 200, await run(context.vocabularyNotebook, userIdFrom(context), body))
   } catch (error) {
     const tooLarge = error?.message === 'Request body too large'
-    send(response, tooLarge ? 413 : (error.status || 400), {
-      error: tooLarge ? '请求太大' : (error.message || '加入生词本失败'),
-      code: tooLarge ? 'NOTEBOOK_LIMIT' : (error.code || 'NOTEBOOK_REQUEST_INVALID'),
-      requestId,
-    })
+    if (tooLarge) {
+      send(response, 413, { error: '请求太大', code: 'NOTEBOOK_LIMIT', requestId })
+      return
+    }
+    // 没标 status 的原来一律按 400 回、原话照登；现在只有请求正文不是 JSON 和有意抛出的 4xx 照 400 系回，
+    // 其余当内部报错（BUB-332）。
+    if (error?.message === 'Invalid JSON body') {
+      send(response, 400, { error: '请求格式不对', code: 'NOTEBOOK_REQUEST_INVALID', requestId })
+      return
+    }
+    sendError(response, error, '加入生词本失败', 'NOTEBOOK_REQUEST_INVALID', { requestId })
   }
 }

@@ -39,6 +39,7 @@ import { analysisButtonEligible, resolveTarget } from './sentence-analysis/resol
 import { SentenceAnalysisCard, type SentenceAnalysisCardStatus } from './sentence-analysis/SentenceAnalysisCard'
 import './selectionOverlay.css'
 import './sentence-analysis/sentenceAnalysis.css'
+import { errorText } from '../../shared/errorCopy'
 
 const sentenceAnalysisProvider = createSentenceAnalysisProvider(SENTENCE_ANALYSIS_MODE)
 
@@ -85,18 +86,11 @@ function loadDictionaryStatus() {
   return dictionaryStatusInflight
 }
 
+// BUB-332：报错一律交给 errorCopy 换成中文，不显示 error.message（not_authenticated、Failed to fetch、服务器英文原话）。
 function teacherFacingError(error: unknown): string {
   if (error instanceof DOMException && error.name === 'AbortError') return ''
-  const message = error instanceof Error ? error.message : ''
-  if (
-    message === 'Failed to fetch'
-    || message === 'Load failed'
-    || message.startsWith('NetworkError')
-  ) {
-    return '服务没连上，请重试'
-  }
-  if (message === 'not_authenticated') return '请先登录后再翻译'
-  return message || '这段文字暂时未能正确翻译，请重试或重新选择'
+  if (error instanceof Error && error.name === 'AbortError') return ''
+  return errorText(error)
 }
 
 type SelectionAction = 'dictionary' | 'lookup' | 'toolbar'

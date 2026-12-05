@@ -8,7 +8,8 @@
     <title>獭石 · 英语题库</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- 冷启动启动壳（BUB-332）：和 src/auth/AppBootShell.tsx 一模一样，两份一起改。React 第一次渲染时整块换掉。 -->
+    <div id="root"><div class="auth-gate-loading app-boot-shell" role="status" aria-busy="true"><span class="visually-hidden">正在打开獭石</span><div class="app-boot-shell-body" aria-hidden="true"><img class="app-boot-shell-mark" src="/brand/mark.svg" alt="" /><span class="eqb-skeleton app-boot-shell-line"></span><span class="eqb-skeleton app-boot-shell-line" data-short=""></span></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -10,6 +10,7 @@ import { fetchOtterEntry, type OtterEntry, type OtterEntryLink, type OtterSense 
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { ExampleSentence } from './ExampleSentence'
 import './dictionaryEntry.css'
+import { errorText } from '../shared/errorCopy.ts'
 
 const RELATED_PHRASE_LIMIT = 12
 
@@ -60,8 +61,8 @@ export function DictionaryEntry(props: EntryProps) {
   useEffect(() => {
     if (!word) return
     const controller = new AbortController()
-    fetchOtterEntry(word, controller.signal).then(setLoaded).catch((error: Error) => {
-      if (!controller.signal.aborted) setError(error.message)
+    fetchOtterEntry(word, controller.signal).then(setLoaded).catch((error: unknown) => {
+      if (!controller.signal.aborted) setError(errorText(error, { subject: '这个词条' }))
     })
     return () => controller.abort()
   }, [word, attempt])

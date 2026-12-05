@@ -1,4 +1,6 @@
-import { apiFetchKeepingNetworkErrors, errorFromResponse } from './httpClient'
+import { ApiError, apiErrorFromResponse, apiFetch, INVALID_RESPONSE_CODE, readJsonResponse } from './httpClient'
+
+// BUB-332：失败一律抛 ApiError（断网是 status 0，code 保留服务器的错误码），给老师看的话由 errorCopy 换。
 
 export type PaperDictionaryStatus = {
   schemaVersion: string
@@ -132,28 +134,28 @@ export type OtterEntry = {
 
 export async function fetchOtterEntry(word: string, signal: AbortSignal): Promise<OtterEntry | null> {
   const params = new URLSearchParams({ [word.startsWith('w:') ? 'id' : 'w']: word })
-  const response = await apiFetchKeepingNetworkErrors(`/api/paper-dictionary/entry?${params}`, { signal })
+  const response = await apiFetch(`/api/paper-dictionary/entry?${params}`, { signal })
   if (response.status === 404) return null
-  if (!response.ok) throw await errorFromResponse(response, '词条加载失败')
-  return response.json()
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<OtterEntry>(response)
 }
 
 export async function searchOtterEntry(query: string, signal: AbortSignal): Promise<{ entryId: string; alternatives: OtterEntryLink[] } | null> {
-  const response = await apiFetchKeepingNetworkErrors(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal })
+  const response = await apiFetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal })
   if (response.status === 404) return null
-  if (!response.ok) throw await errorFromResponse(response, '词典搜索失败')
-  const { entryId, alternatives = [] } = await response.json() as { entryId: string; alternatives?: OtterEntryLink[] }
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const { entryId, alternatives = [] } = await readJsonResponse<{ entryId: string; alternatives?: OtterEntryLink[] }>(response)
   return { entryId, alternatives }
 }
 
 export async function fetchPaperDictionaryStatus(
-  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
+  fetchImpl: typeof fetch = apiFetch,
 ): Promise<PaperDictionaryStatus> {
   const response = await fetchImpl('/api/paper-dictionary/status')
   if (!response.ok) {
-    throw await errorFromResponse(response, '无法读取词典状态')
+    throw await apiErrorFromResponse(response)
   }
-  return await response.json() as PaperDictionaryStatus
+  return readJsonResponse<PaperDictionaryStatus>(response)
 }
 
 export type PaperDictionarySenseMatch = {
@@ -180,7 +182,7 @@ export async function requestPaperDictionaryLookup(
     sourceRevision: string
     segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
   },
-  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
+  fetchImpl: typeof fetch = apiFetch,
   signal?: AbortSignal,
 ): Promise<PaperDictionaryResponse> {
   const response = await fetchImpl('/api/paper-dictionary/lookup', {
@@ -194,12 +196,9 @@ export async function requestPaperDictionaryLookup(
     }),
     signal,
   })
-  const data = await response.json().catch(() => null) as
-    | (PaperDictionaryResponse & { error?: string; code?: string })
-    | null
-  if (!response.ok || !data || !data.status) {
-    throw new Error(data?.error || '词典暂时无法查询')
-  }
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = await readJsonResponse<PaperDictionaryResponse | null>(response)
+  if (!data?.status) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
   return data
 }
 
@@ -209,7 +208,7 @@ export async function requestPaperDictionarySense(
     sourceRevision: string
     segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
   },
-  fetchImpl: typeof fetch = apiFetchKeepingNetworkErrors,
+  fetchImpl: typeof fetch = apiFetch,
   signal?: AbortSignal,
 ): Promise<PaperDictionarySenseResponse> {
   const response = await fetchImpl('/api/paper-dictionary/sense', {
@@ -223,13 +222,8 @@ export async function requestPaperDictionarySense(
     }),
     signal,
   })
-  const data = await response.json().catch(() => null) as
-    | (PaperDictionarySenseResponse & { error?: string; code?: string })
-    | null
-  if (!response.ok || !data || !data.status) {
-    const error = new Error(data?.error || '本文义暂时没有得到') as Error & { code?: string }
-    if (data?.code) error.code = data.code
-    throw error
-  }
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = await readJsonResponse<PaperDictionarySenseResponse | null>(response)
+  if (!data?.status) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
   return data
 }

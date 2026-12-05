@@ -1,4 +1,4 @@
-import { apiFetchKeepingNetworkErrors } from './httpClient.ts'
+import { ApiError, apiFetch, INVALID_RESPONSE_CODE, readJsonResponse } from './httpClient.ts'
 import type {
   PublicVocabularyDictationSet,
   PublicVocabularySet,
@@ -287,15 +287,14 @@ export type VocabularyPrintJobDto = {
   handwritingMode?: VocabularyHandwritingMode
 }
 
-export class VocabularyApiError extends Error {
-  status: number
-  code: string
+// 词汇接口的报错（BUB-332 起是 ApiError）：status、code（服务器的错误码）、serverMessage（服务器原话或这里的中文兜底）。
+// 给老师看的话由 features/shared/errorCopy.ts 换，不直接显示 message。
+export class VocabularyApiError extends ApiError {
+  declare code: string
 
-  constructor(message: string, status: number, code = 'vocabulary_api_error') {
-    super(message)
+  constructor(serverMessage: string, status: number, code = 'vocabulary_api_error') {
+    super(status, serverMessage, code)
     this.name = 'VocabularyApiError'
-    this.status = status
-    this.code = code
   }
 }
 
@@ -308,7 +307,7 @@ async function readJson(response: Response): Promise<Record<string, unknown>> {
 }
 
 async function requestJson(path: string, init?: RequestInit): Promise<Record<string, unknown>> {
-  const response = await apiFetchKeepingNetworkErrors(path, {
+  const response = await apiFetch(path, {
     ...init,
     headers: {
       Accept: 'application/json',
@@ -316,15 +315,15 @@ async function requestJson(path: string, init?: RequestInit): Promise<Record<str
       ...init?.headers,
     },
   })
-  const body = await readJson(response)
   if (!response.ok) {
+    const body = await readJson(response)
     throw new VocabularyApiError(
-      typeof body.message === 'string' ? body.message : '词汇服务暂时不可用。',
+      typeof body.message === 'string' ? body.message : '',
       response.status,
       typeof body.error === 'string' ? body.error : undefined,
     )
   }
-  return body
+  return readJsonResponse<Record<string, unknown>>(response)
 }
 
 export async function listVocabularyPrograms(studentId?: string): Promise<VocabularyProgramSummaryDto[]> {
@@ -698,7 +697,7 @@ export async function downloadVocabularySetPdf(
   handwritingMode?: VocabularyHandwritingMode,
 ): Promise<void> {
   const hasBody = Boolean(entryIds || handwritingMode)
-  const response = await apiFetchKeepingNetworkErrors(
+  const response = await apiFetch(
     `/api/vocabulary/sets/${encodeURIComponent(setId)}/pdf?accent=${encodeURIComponent(accent)}&kind=${encodeURIComponent(kind)}`,
     {
       method: 'POST',
@@ -731,7 +730,7 @@ export async function downloadCombinedVocabularyPdf(input: {
   accent: 'american' | 'british'
   kind: VocabularyMaterialKind
 }, target: FileSaveTarget = directDownloadTarget()): Promise<void> {
-  const response = await apiFetchKeepingNetworkErrors('/api/vocabulary/combined-pdf', {
+  const response = await apiFetch('/api/vocabulary/combined-pdf', {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...input, programId: input.programId ?? DEFAULT_VOCABULARY_PROGRAM_ID }),
@@ -757,7 +756,7 @@ export async function downloadVocabularyDictationTaskPdf(
   handwritingMode?: VocabularyHandwritingMode,
 ): Promise<void> {
   const hasBody = Boolean(entryIds || handwritingMode)
-  const response = await apiFetchKeepingNetworkErrors(
+  const response = await apiFetch(
     `/api/vocabulary/dictation-tasks/${encodeURIComponent(taskId)}/pdf?kind=${encodeURIComponent(kind)}`,
     {
       method: 'POST',
@@ -785,7 +784,7 @@ export async function downloadVocabularyMeaningRecallRecordPdf(
   target: FileSaveTarget = directDownloadTarget(),
   handwritingMode?: VocabularyHandwritingMode,
 ): Promise<void> {
-  const response = await apiFetchKeepingNetworkErrors(
+  const response = await apiFetch(
     `/api/vocabulary/meaning-recall-records/${encodeURIComponent(recordId)}/material.pdf?kind=${encodeURIComponent(kind)}`,
     {
       method: 'POST',
@@ -845,7 +844,7 @@ export async function downloadVocabularyDictationTaskMaterialsZip(
   kinds: VocabularyMaterialKind[] = VOCABULARY_MATERIAL_KINDS,
   target: FileSaveTarget = directDownloadTarget(),
 ): Promise<void> {
-  const response = await apiFetchKeepingNetworkErrors('/api/vocabulary/dictation-task-materials.zip', {
+  const response = await apiFetch('/api/vocabulary/dictation-task-materials.zip', {
     method: 'POST',
     headers: { Accept: 'application/zip', 'Content-Type': 'application/json' },
     body: JSON.stringify({ taskIds, kinds }),
@@ -869,7 +868,7 @@ async function downloadVocabularyMaterialsZip(
   fallbackName: string,
   target: FileSaveTarget,
 ) {
-  const response = await apiFetchKeepingNetworkErrors(path, {
+  const response = await apiFetch(path, {
     method: 'POST',
     headers: { Accept: 'application/zip', 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -923,7 +922,7 @@ export async function getPublicVocabularyDictationSet(
   shareId: string,
   signal?: AbortSignal,
 ): Promise<PublicVocabularyDictationSet> {
-  const response = await fetch(`/api/public/vocabulary/dictation/${encodeURIComponent(shareId)}`, {
+  const response = await apiFetch(`/api/public/vocabulary/dictation/${encodeURIComponent(shareId)}`, {
     headers: { Accept: 'application/json' },
     signal,
   })
@@ -940,6 +939,7 @@ export async function getPublicVocabularyDictationSet(
       typeof body.error === 'string' ? body.error : undefined,
     )
   }
+  if (!body.vocabularySet) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
   return body.vocabularySet as PublicVocabularyDictationSet
 }
 
@@ -947,7 +947,7 @@ export async function getPublicVocabularySet(
   shareId: string,
   signal?: AbortSignal,
 ): Promise<PublicVocabularySet> {
-  const response = await fetch(`/api/public/vocabulary/listen/${encodeURIComponent(shareId)}`, {
+  const response = await apiFetch(`/api/public/vocabulary/listen/${encodeURIComponent(shareId)}`, {
     headers: { Accept: 'application/json' },
     signal,
   })
@@ -964,5 +964,6 @@ export async function getPublicVocabularySet(
       typeof body.error === 'string' ? body.error : undefined,
     )
   }
+  if (!body.vocabularySet) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
   return body.vocabularySet as PublicVocabularySet
 }

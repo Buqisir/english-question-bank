@@ -1,4 +1,4 @@
-import { apiErrorFromResponse, apiFetch, apiFetchKeepingNetworkErrors } from './httpClient.ts'
+import { apiErrorFromResponse, apiFetch, readJsonResponse } from './httpClient.ts'
 
 const NOTEBOOK_CHANGE_CHANNEL = 'eqb-vocabulary-notebook'
 
@@ -74,21 +74,18 @@ export type NotebookPaperDetail = {
   }>
 }
 
+// BUB-332：失败一律抛 ApiError（断网是 status 0），给老师看的话由 errorCopy 换，不再把服务器原话或 not_authenticated 显示出来。
 async function readJson<T>(response: Response): Promise<T> {
-  const body = await response.json().catch(() => ({}))
-  if (!response.ok) {
-    const error = new Error(body.error || '生词本暂时没有打开')
-    throw error
-  }
-  return body as T
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<T>(response)
 }
 
 export function fetchNotebookPapers() {
-  return apiFetchKeepingNetworkErrors('/api/vocabulary-notebook/papers').then((response) => readJson<{ papers: NotebookPaper[] }>(response))
+  return apiFetch('/api/vocabulary-notebook/papers').then((response) => readJson<{ papers: NotebookPaper[] }>(response))
 }
 
 export function fetchNotebookPaper(paperId: string) {
-  return apiFetchKeepingNetworkErrors(`/api/vocabulary-notebook/papers/${encodeURIComponent(paperId)}`).then((response) => readJson<NotebookPaperDetail>(response))
+  return apiFetch(`/api/vocabulary-notebook/papers/${encodeURIComponent(paperId)}`).then((response) => readJson<NotebookPaperDetail>(response))
 }
 
 export function fetchNotebookSelectionState(body: {
@@ -96,7 +93,7 @@ export function fetchNotebookSelectionState(body: {
   sourceRevision: string
   segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
 }) {
-  return apiFetchKeepingNetworkErrors('/api/vocabulary-notebook/selection-state', {
+  return apiFetch('/api/vocabulary-notebook/selection-state', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     // The read-only check never replays, but the shared request shape caps the id at 80 characters.
@@ -110,7 +107,7 @@ export function addNotebookContext(body: {
   sourceRevision: string
   segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
 }) {
-  return apiFetchKeepingNetworkErrors('/api/vocabulary-notebook/contexts', {
+  return apiFetch('/api/vocabulary-notebook/contexts', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ schemaVersion: 'vocabulary-notebook-add-v1', ...body }),
@@ -118,7 +115,7 @@ export function addNotebookContext(body: {
 }
 
 export function enrichNotebookContext(contextId: string) {
-  return apiFetchKeepingNetworkErrors(`/api/vocabulary-notebook/contexts/${encodeURIComponent(contextId)}/enrich`, { method: 'POST' })
+  return apiFetch(`/api/vocabulary-notebook/contexts/${encodeURIComponent(contextId)}/enrich`, { method: 'POST' })
     .then((response) => readJson<{ saved?: boolean; discarded?: boolean }>(response))
 }
 

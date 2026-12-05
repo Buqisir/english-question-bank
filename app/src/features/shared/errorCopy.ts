@@ -187,6 +187,23 @@ export function errorCopy(error: unknown, options?: ErrorCopyOptions): ErrorCopy
   return unknown
 }
 
+/**
+ * 登录页这类「连不上」要分清是哪一头的（BUB-332）：断网说「网络没连上」，服务器出错说「服务器出了点问题」。
+ * 别的报错照 errorText。
+ */
+export const NETWORK_DOWN_TEXT = '网络没连上，检查网络后再试'
+export const SERVER_DOWN_TEXT = '服务器出了点问题，稍后再试'
+
+export function connectionErrorText(error: unknown): string {
+  const api = asApiError(error)
+  if (api ? api.status === 0 : isBrowserNetworkFailure(error)) return NETWORK_DOWN_TEXT
+  if (api && api.status >= 500) return SERVER_DOWN_TEXT
+  return errorText(error)
+}
+
+/** 登录过期时登录页顶上那一句（BUB-332）。 */
+export const SESSION_EXPIRED_TEXT = '登录已过期，请重新登录'
+
 /** 只要那一句话（接在 Notice 的 detail 上，或者放进只装得下一个字符串的地方）。 */
 export function errorText(error: unknown, options?: ErrorCopyOptions): string {
   return errorCopy(error, options).text
