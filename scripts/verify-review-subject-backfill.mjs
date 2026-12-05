@@ -9,6 +9,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { createReviewCompatibilityStore } from '../server/import-review/reviewCompatibilityStore.mjs'
 import { reviewBuildIdentityProvider } from '../server/import-review/reviewBuildIdentity.mjs'
+import { REVIEW_DISK_STOP_BYTES, REVIEW_DISK_WAIT_BYTES, reviewDiskThresholds } from '../server/import-review/reviewDiskGuard.mjs'
 import { saveProductPreview } from '../test-fixtures/review-compatibility/legacy-preview-6dc7530b.mjs'
 import { freezeReviewFixture, finalizeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 import { extractStoredListeningReview } from '../server/import-review/reviewSubjectBackfill.mjs'
@@ -16,6 +17,20 @@ import { reviewSubjectBundleDigest } from '../server/import-review/reviewSubject
 import { prepareSpellingReview } from '../server/paper-import/spellingReview.mjs'
 import { digestJson, sha256 } from '../shared/paper-canonical/stable.mjs'
 import { mkdirSync } from 'node:fs'
+
+// The test-only disk relaxation never reaches a real run: without the isolated
+// Review test lock root the product lines stay 10/7 GiB, and it can only lower.
+{
+  const G = 1024 ** 3
+  assert.equal(REVIEW_DISK_WAIT_BYTES, 10 * G)
+  assert.equal(REVIEW_DISK_STOP_BYTES, 7 * G)
+  assert.deepEqual(reviewDiskThresholds({}), { wait: 10 * G, stop: 7 * G })
+  assert.deepEqual(reviewDiskThresholds({ EQB_TEST_REVIEW_DISK_WAIT_BYTES: String(3 * G) }), { wait: 10 * G, stop: 7 * G })
+  assert.deepEqual(reviewDiskThresholds({ EQB_TEST_REVIEW_DISK_WAIT_BYTES: String(3 * G), EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: '/x' }),
+    { wait: 3 * G, stop: Math.floor(3 * G * 0.7) })
+  assert.throws(() => reviewDiskThresholds({ EQB_TEST_REVIEW_DISK_WAIT_BYTES: String(11 * G), EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: '/x' }))
+  console.log('PASS product disk lines stay 10/7 GiB outside Review verifiers')
+}
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'

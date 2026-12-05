@@ -59,6 +59,10 @@ export async function rehearseReviewSubjectBackfill(evidenceRoot, { papersRoot, 
   const previousLockRoot = process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT
   process.env.TMPDIR = workspaceRoot
   process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT = path.join(workspaceRoot, 'locks')
+  // A real rehearsal keeps the product disk lines (10/7 GiB): drop any test-only
+  // relaxation left exported in the shell (server/import-review/reviewDiskGuard.mjs).
+  const previousDiskWait = process.env.EQB_TEST_REVIEW_DISK_WAIT_BYTES
+  delete process.env.EQB_TEST_REVIEW_DISK_WAIT_BYTES
   try {
     const papers = read(path.join(evidenceRoot, 'list.json')).body.papers
       .filter(paper => paper.state === 'awaiting_review' && paper.reviewKind === 'candidate'
@@ -125,6 +129,7 @@ export async function rehearseReviewSubjectBackfill(evidenceRoot, { papersRoot, 
     else process.env.TMPDIR = previousTmpdir
     if (previousLockRoot === undefined) delete process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT
     else process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT = previousLockRoot
+    if (previousDiskWait !== undefined) process.env.EQB_TEST_REVIEW_DISK_WAIT_BYTES = previousDiskWait
   }
 }
 
