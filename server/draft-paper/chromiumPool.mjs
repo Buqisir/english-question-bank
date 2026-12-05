@@ -41,6 +41,7 @@
 
 import { createRequire } from 'node:module'
 import { milliseconds } from './paginationTiming.mjs'
+import { currentRequestFields, errorFields, logError, logEvent } from '../observability.mjs'
 
 const require = createRequire(import.meta.url)
 
@@ -48,6 +49,14 @@ let browser = null // resident Chromium instance, or null if not launched / disc
 let context = null // resident BrowserContext reused by every render (see launchBrowser() below)
 let queue = Promise.resolve() // settles (never rejects) once the previously-enqueued render finishes
 let exitHookRegistered = false
+
+// BUB-323 A4: lifecycle state for logs and the deep health check.
+let pending = 0 // tickets enqueued and not yet settled (running one included)
+const waiting = new Set() // enqueue times (performance.now()) of tickets not yet started
+let launchedAt = null
+let lastLaunchError = null // { at, code } of the latest failed launch, cleared by a good launch
+let lastUnexpectedDisconnectAt = null // cleared by the next good launch
+let closingIntentionally = false
 
 function registerExitHookOnce() {
   if (exitHookRegistered) return
@@ -74,9 +83,19 @@ async function launchBrowser() {
   // channel prevents Playwright from selecting the separately downloaded
   // headless-shell build.
   let launched
+  const startedAt = performance.now()
   try {
-    launched = await chromium.launch({ headless: true, channel: 'chromium' })
+    // BUB-323 B4: Playwright by default closes the browser as soon as this
+    // process gets SIGTERM/SIGINT/SIGHUP, which failed in-flight renders with
+    // RENDERER_DISCONNECTED on every deploy restart. api.mjs's shutdown closes
+    // the pool itself after in-flight requests finish. Playwright still kills
+    // the browser on process exit.
+    launched = await chromium.launch({
+      headless: true, channel: 'chromium', handleSIGTERM: false, handleSIGINT: false, handleSIGHUP: false,
+    })
   } catch (error) {
+    lastLaunchError = { at: new Date().toISOString(), code: error?.code || error?.name || 'LAUNCH_FAILED' }
+    logError('chromium-launch-failed', error, { ms: Math.round(performance.now() - startedAt) })
     // Mark launch failures (missing Chromium binary, crashed before ready, etc.)
     // with the typed renderer-missing code so route handlers (draftPaperRoutes.mjs
     // sendDraftMutationError) map them to 503 "renderer unavailable" rather than
@@ -85,7 +104,17 @@ async function launchBrowser() {
     if (error && typeof error === 'object') error.code = 'RENDERER_MISSING'
     throw error
   }
+  launchedAt = Date.now()
+  lastLaunchError = null
+  lastUnexpectedDisconnectAt = null
+  logEvent('chromium-launch', { ms: Math.round(performance.now() - startedAt), queue: pending })
+  const thisLaunchAt = launchedAt
   launched.on('disconnected', () => {
+    const expected = closingIntentionally || browser !== launched
+    if (!expected) lastUnexpectedDisconnectAt = new Date().toISOString()
+    logEvent('chromium-disconnected', {
+      expected, upS: Math.round((Date.now() - thisLaunchAt) / 1000), queue: pending,
+    })
     if (browser === launched) {
       browser = null
       context = null
@@ -135,31 +164,72 @@ async function getContext(timing) {
   return context
 }
 
+// The failed task's message, code, name and render step; the stack stays with
+// the route's own error log.
+function failureFields(error) {
+  const { error: message, code, name, renderStep } = errorFields(error)
+  return { error: message, code, name, renderStep }
+}
+
 // Runs `task(page)` against a fresh Chromium page from the resident
 // browser/context, serialized behind every previously-enqueued render.
 // `task` owns the page for the duration of the call (set content, paginate,
 // serialize, PDF — draft-desk-b's locked single-page-produces-both-
 // artifacts contract lives in paginationRenderer.mjs, not here); this
 // module closes the page afterward regardless of success or failure.
-export function withChromiumPage(task, { timing = null } = {}) {
+export function withChromiumPage(task, { timing: callerTiming = null } = {}) {
+  // BUB-323 A4: every task logs one `chromium-task` line (queue wait, phases,
+  // outcome) tagged with the request that enqueued it. Callers that pass their
+  // own timing object keep getting it filled in as before.
+  const timing = callerTiming || {}
+  const requestFields = currentRequestFields()
   const queuedAt = performance.now()
+  const queueAhead = pending
+  pending += 1
+  waiting.add(queuedAt)
+  let ok = false
+  let failure = null
   const run = async () => {
-    if (timing) timing.queueWaitMs = milliseconds(performance.now() - queuedAt)
+    waiting.delete(queuedAt)
+    timing.queueWaitMs = milliseconds(performance.now() - queuedAt)
     const setupAt = performance.now()
     const activeContext = await getContext(timing)
     const page = await activeContext.newPage()
-    if (timing) timing.pageSetupMs = milliseconds(performance.now() - setupAt - (timing.chromiumLaunchMs || 0))
+    timing.pageSetupMs = milliseconds(performance.now() - setupAt - (timing.chromiumLaunchMs || 0))
     const renderAt = performance.now()
     try {
-      return await task(page)
+      const result = await task(page)
+      ok = true
+      return result
+    } catch (error) {
+      failure = error
+      throw error
     } finally {
       // Task time includes pagination, inspection and serialization; the
       // renderer records its nested PDF phase separately.
-      if (timing) timing.renderMs = milliseconds(performance.now() - renderAt - (timing.pdfMs || 0))
+      timing.renderMs = milliseconds(performance.now() - renderAt - (timing.pdfMs || 0))
       await page.close().catch(() => {})
     }
   }
+  const logTask = (error) => {
+    pending -= 1
+    waiting.delete(queuedAt)
+    const failed = error || failure
+    const phases = {}
+    for (const [key, value] of Object.entries(timing)) {
+      if (typeof value === 'number' && /Ms$/.test(key)) phases[key] = Math.round(value)
+    }
+    logEvent('chromium-task', {
+      ...requestFields,
+      queueAhead,
+      totalMs: Math.round(performance.now() - queuedAt),
+      ...phases,
+      ok: ok && !error,
+      ...(failed && !ok ? failureFields(failed) : {}),
+    })
+  }
   const ticket = queue.then(run, run)
+  ticket.then(() => logTask(null), error => logTask(error))
   // Keep the queue chain alive for the NEXT caller even when this render
   // fails — `ticket` (returned below) still carries the real rejection to
   // THIS call's caller; only the internal chain is failure-swallowing so one
@@ -179,7 +249,34 @@ export async function closeChromiumPool() {
   const toClose = browser
   browser = null
   context = null
-  await toClose.close().catch(() => {})
+  closingIntentionally = true
+  try {
+    await toClose.close().catch(() => {})
+  } finally {
+    closingIntentionally = false
+  }
+}
+
+// BUB-323 A6: state for the deep health check. Lazy launch means "idle" (never
+// launched, or closed on purpose) is healthy; an unexpected disconnect or a
+// failed launch is unhealthy until the next good launch, and so is a queue
+// whose oldest waiting task has waited longer than `stuckMs`.
+export function chromiumPoolStatus({ stuckMs = 120_000 } = {}) {
+  const connected = Boolean(browser && browser.isConnected())
+  const oldestWaitMs = waiting.size ? Math.round(performance.now() - Math.min(...waiting)) : 0
+  const state = connected ? 'connected'
+    : lastLaunchError ? 'launch-failed'
+      : lastUnexpectedDisconnectAt ? 'disconnected'
+        : 'idle'
+  return {
+    ok: (state === 'connected' || state === 'idle') && oldestWaitMs < stuckMs,
+    state,
+    queue: pending,
+    oldestWaitMs,
+    ...(connected && launchedAt ? { upS: Math.round((Date.now() - launchedAt) / 1000) } : {}),
+    ...(lastUnexpectedDisconnectAt && !connected ? { disconnectedAt: lastUnexpectedDisconnectAt } : {}),
+    ...(lastLaunchError ? { launchError: lastLaunchError } : {}),
+  }
 }
 
 // Test/inspection seam only — not part of the render contract.

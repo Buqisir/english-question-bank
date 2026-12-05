@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { paperFontFaces } from '../shared/papersurface/paperFonts.mjs'
+import { logError } from './observability.mjs'
 
 // Headless Chromium fetches the paper faces from this fixed origin. Nothing
 // resolves it: paper-font routes answer every request to it from the verified
@@ -156,7 +157,10 @@ export async function routePaperFonts(page) {
 }
 
 export const PAPER_FONT_UNAVAILABLE = 'PAPER_FONT_UNAVAILABLE'
-export const PAPER_FONT_UNAVAILABLE_TEXT = '试卷字体没有加载成功，请稍后再试或联系维护者'
+export const PAPER_FONT_UNAVAILABLE_TEXT = '试卷字体这次没有加载成功，请稍后再试'
+// BUB-323 B3: the 422 case fails the same way every time and the page offers no
+// retry button, so its text must not ask the teacher to try again.
+export const PAPER_FONT_MISSING_TEXT = '这份试卷缺少排版用的字体，重试也不会成功，请联系维护者'
 export const PAPER_FONT_LOAD_TIMEOUT_MS = 30_000
 
 // Route response for a render that failed the paper font check: a fixed
@@ -166,9 +170,12 @@ export const PAPER_FONT_LOAD_TIMEOUT_MS = 30_000
 // Returns null for any other error.
 export function paperFontUnavailableResponse(error) {
   if (error?.code !== PAPER_FONT_UNAVAILABLE) return null
-  console.error(`[paper-fonts] ${PAPER_FONT_UNAVAILABLE}:`, error)
+  logError('paper-font-unavailable', error, { retryable: error.retryable !== false })
   const retryable = error.retryable !== false
-  return { status: retryable ? 503 : 422, body: { error: PAPER_FONT_UNAVAILABLE_TEXT, code: PAPER_FONT_UNAVAILABLE, retryable } }
+  return {
+    status: retryable ? 503 : 422,
+    body: { error: retryable ? PAPER_FONT_UNAVAILABLE_TEXT : PAPER_FONT_MISSING_TEXT, code: PAPER_FONT_UNAVAILABLE, retryable },
+  }
 }
 
 // Fail closed before measuring, paginating or printing. With `load`, every
@@ -210,7 +217,7 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
   let timer
   const timeout = new Promise((resolve, reject) => {
     timer = setTimeout(() => reject(Object.assign(
-      new Error(`Paper fonts did not finish loading within ${timeoutMs}ms`), { code: 'RENDER_TIMEOUT' })), timeoutMs)
+      new Error(`Paper fonts did not finish loading within ${timeoutMs}ms`), { code: 'RENDER_TIMEOUT', renderStep: 'fonts' })), timeoutMs)
   })
   // The page closes after a timeout, which rejects the abandoned check.
   check.catch(() => {})

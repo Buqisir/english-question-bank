@@ -12,6 +12,7 @@ import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
+import { transientErrorResponse } from '../renderErrors.mjs'
 import { requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 
 function routeError(error) {
@@ -232,6 +233,9 @@ export function createMySpaceRoutes() {
         }
         const font = paperFontUnavailableResponse(error)
         if (font) return context.sendJson(response, font.status, font.body)
+        // BUB-323 B2: 排版超时、Chromium 断开、数据库正忙 -> 503 + 中文 + 可重试，和草稿路由同一套。
+        const transient = transientErrorResponse(error, { lane: 'my-space' })
+        if (transient) return context.sendJson(response, transient.status, transient.body)
         const message = routeError(error)
         // M0-4 (PA MF-3 / plan.md verification 2): check draft-not-found/not-owned
         // BEFORE the generic 'not found' substring match — otherwise B borrowing A's
@@ -239,7 +243,9 @@ export function createMySpaceRoutes() {
         // 404 the plan requires for this exact exfiltration vector.
         if (message === 'Draft paper not found' || error?.code === 'PUBLICATION_NOT_FOUND') {
           context.sendJson(response, 404, { error: message })
-        } else if (message.includes('vivliostyle') || message.includes('not found') || message.includes('ENOENT')) {
+        } else if (error?.code === 'RENDERER_MISSING' || error?.code === 'ENOENT') {
+          // 只认带类型的「排版器不可用」，和 draftPaperRoutes 一致。原来按 'not found' 子串判，
+          // 会把数据错误「questionGroupId not found: <id>」误判成 503。
           context.sendJson(response, 503, { error: `精排 PDF 不可用: ${message}` })
         } else {
           context.sendJson(response, 400, { error: message })

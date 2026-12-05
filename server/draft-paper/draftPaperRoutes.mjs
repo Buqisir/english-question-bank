@@ -3,6 +3,7 @@ import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/dra
 import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.mjs'
 import { derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
+import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
 
 // draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
 // layout. An old open tab still sends them; say so instead of guessing.
@@ -97,32 +98,11 @@ function sendTransientDraftError(response, context, error) {
     context.sendJson(response, font.status, font.body)
     return true
   }
-  const transient = transientDraftErrorCode(error, routeError(error))
+  // 回给老师的是固定中文，原话由 transientErrorResponse 记进服务器日志（BUB-323 起各排版路由共用）。
+  const transient = transientErrorResponse(error, { lane: 'draft-paper' })
   if (!transient) return false
-  // 回给老师的是固定中文，原话在这里记一笔，免得自家代码提前关页面这类真 bug 被「稍后再试」盖住。
-  console.error(`[draft-paper] ${transient}:`, error)
-  context.sendJson(response, 503, { error: TRANSIENT_DRAFT_ERROR_TEXT[transient], code: transient, retryable: true })
+  context.sendJson(response, transient.status, transient.body)
   return true
-}
-
-// 再试一次可能就好的失败（排版超时、Chromium 断开、数据库正忙）：原来和校验错误一起落进 400，
-// 前端只能说「这一步做不了」且不给「重试」。改成 503 + 中文原因 + retryable，原话只留在服务器日志。
-// 只认带类型的信号（renderer 的 RENDER_TIMEOUT、Playwright 的 TimeoutError、SQLite 的忙/锁），
-// 以及 Playwright 断开时那几句固定原文；其余照旧 400。
-const TRANSIENT_DRAFT_ERROR_TEXT = {
-  RENDER_TIMEOUT: '排版超时了，稍后再试',
-  RENDERER_DISCONNECTED: '排版服务刚断开了，稍后再试',
-  DATABASE_BUSY: '数据库正忙，稍后重试',
-}
-
-function transientDraftErrorCode(error, message) {
-  if (error?.code === 'RENDER_TIMEOUT' || error?.name === 'TimeoutError') return 'RENDER_TIMEOUT'
-  if (/Target page, context or browser has been closed|Browser has been closed|browser has disconnected|Target closed/i.test(message)) {
-    return 'RENDERER_DISCONNECTED'
-  }
-  if (error?.errcode === 5 || error?.errcode === 6 || error?.code === 'SQLITE_BUSY' || error?.code === 'SQLITE_LOCKED'
-    || /database is locked|database is busy|database table is locked/.test(message)) return 'DATABASE_BUSY'
-  return null
 }
 
 function requiredEnum(value, allowed, label) {
@@ -273,7 +253,7 @@ function draftPaperRouteList() {
         )
         context.sendJson(response, 200, { draftPaper })
       } catch (error) {
-        if (error?.code === 'ERR_SQLITE_ERROR' && !transientDraftErrorCode(error, routeError(error))) {
+        if (error?.code === 'ERR_SQLITE_ERROR' && !transientErrorCode(error)) {
           console.error('[draft-paper] DRAFT_STORAGE_ERROR:', error)
           context.sendJson(response, 500, { error: '草稿卷未能保存', code: 'DRAFT_STORAGE_ERROR' })
           return
