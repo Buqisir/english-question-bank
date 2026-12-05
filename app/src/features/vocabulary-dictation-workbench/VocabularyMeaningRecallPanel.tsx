@@ -42,6 +42,7 @@ import {
 } from '../../services/vocabulary'
 import { prepareFileSaveTarget, type FileSaveMode } from '../../services/fileDownload.ts'
 import { getVocabularyAudioPath } from '../vocabulary-listen/vocabularyAudioVariants'
+import { failureText } from '../shared/errorCopy.ts'
 
 const MEANING_SUGGESTION_TARGET_STORAGE_KEY = 'eqb-vocabulary-meaning-suggestion-target-v1'
 // 「听写发音」两个选项（SegmentedField）。
@@ -193,7 +194,7 @@ export function VocabularyMeaningRecallPanel({
         onRequestedRecordHandled()
       })
       .catch((nextError: unknown) => {
-        if (!cancelled) setError(nextError instanceof Error ? nextError.message : '认词记录加载失败。')
+        if (!cancelled) setError(failureText('认词记录加载失败。', nextError))
       })
       .finally(() => { if (!cancelled) setBusy(false) })
     return () => { cancelled = true }
@@ -236,7 +237,7 @@ export function VocabularyMeaningRecallPanel({
         if (revision === saveRevisionRef.current) {
           lastSaveSucceededRef.current = false
           setSaveState('error')
-          setError(nextError instanceof Error ? nextError.message : '认词结果自动保存失败。')
+          setError(failureText('认词结果自动保存失败。', nextError))
         }
         return null
       })
@@ -253,7 +254,7 @@ export function VocabularyMeaningRecallPanel({
       if (!saved) return
       await onChanged()
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '本轮认词暂时无法完成。')
+      setError(failureText('本轮认词暂时无法完成。', nextError))
     } finally {
       setBusy(false)
     }
@@ -352,7 +353,7 @@ export function VocabularyMeaningRecallPanel({
       setSuggestion([])
       await onChanged()
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '认词暂时无法开始。')
+      setError(failureText('认词暂时无法开始。', nextError))
     } finally {
       setBusy(false)
     }
@@ -373,7 +374,7 @@ export function VocabularyMeaningRecallPanel({
       window.localStorage.setItem(MEANING_SUGGESTION_TARGET_STORAGE_KEY, String(suggestionTarget))
       setSuggestion(await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, programId))
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '复习建议生成失败。')
+      setError(failureText('复习建议生成失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -409,7 +410,7 @@ export function VocabularyMeaningRecallPanel({
       onCreatedTask(task)
       await onChanged()
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '错词听写生成失败。')
+      setError(failureText('错词听写生成失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -434,7 +435,7 @@ export function VocabularyMeaningRecallPanel({
       if (kind === 'bundle') await downloadVocabularyMeaningRecallRecordMaterialsZip(record.id, accent, target)
       else await downloadVocabularyMeaningRecallRecordPdf(record.id, accent, kind, target, handwritingMode)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '本轮错词资料下载失败。')
+      setError(failureText('本轮错词资料下载失败。', nextError))
     } finally {
       setBusy(false)
       setDownloading(false)
@@ -471,7 +472,7 @@ export function VocabularyMeaningRecallPanel({
       setActiveIndex(Math.max(0, record.entries.findIndex((entry) => entry.result === 'untested')))
       setRevealWrong(false)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '认词草稿加载失败。')
+      setError(failureText('认词草稿加载失败。', nextError))
     } finally {
       setBusy(false)
     }

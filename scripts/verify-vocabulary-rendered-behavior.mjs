@@ -1737,7 +1737,10 @@ async function main() {
     assert.doesNotMatch(failureHeading, /30词校准样本|已过\s*0\s*\/\s*30/)
     assert.equal(await programFailurePage.locator('.vocabulary-overall-progress').count(), 0)
     assert.equal(await programFailurePage.getByRole('button', { name: '开始过词' }).count(), 0)
-    assert.equal(await programFailurePage.getByRole('button', { name: '重新加载' }).count(), 1)
+    // BUB-332：503 是暂时的，给「重试」（只重取词库，不刷新整页），不再给整页「重新加载」；服务器原话不直接显示。
+    assert.equal(await programFailurePage.getByRole('button', { name: '重试' }).count(), 1)
+    assert.equal(await programFailurePage.getByRole('button', { name: '重新加载' }).count(), 0)
+    assert.match(await programFailurePage.locator('.vocabulary-request-error').textContent(), /加载完整词库没成功：暂时没连上，稍后再试/)
     pass('完整词库加载失败时 fail closed，不退回 30 词校准样本继续过词')
     await programFailurePage.close()
 
