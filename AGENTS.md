@@ -21,6 +21,9 @@ process. (Owner 2026-12-05 定：云端主导开发，skill 和用到的东西�
 - Use `origin`, pnpm in `app/`, npm in `server/`, and `bash scripts/setup-worktree.sh` for a fresh worktree.
 - For each new prohibition or restriction, record its reason, date and the incident that prompted it
   (Owner 2026-12-04 定).
+- Every subagent brief starts with “先读 `.agents/worker.md`”, a digest of these rules for
+  subagents. Use the [handoff format](docs/agents/issue-tracker.md#交接格式) when pausing or
+  taking over work. (Owner 2026-12-05 同意。起因：长规则和进度只留在会话里，压缩或派子代理时会丢。)
 
 ## Goal authorization
 
@@ -74,9 +77,7 @@ counterexamples, and marks each finding Must Fix or Nit. A rebase that changes t
 patch needs the changed part reviewed again. (Owner 2026-12-05 定：取消推 main 前由 Astra 和
 Neon 两个指定模型各审一遍的规则，因为开发改由云端主导。)
 
-Use the [`eqb-reviewer`](.claude/agents/eqb-reviewer.md) subagent for this review. Every
-subagent brief starts with “先读 `.agents/worker.md`”, the standing rules for all subagents.
-(Owner 2026-12-05 同意。起因：长规则只留在主会话里，压缩或派子代理时会丢。)
+Use the [`eqb-reviewer`](.claude/agents/eqb-reviewer.md) subagent for this review.
 
 Medium is the implementation or revision model at medium effort, including lecture revisions.
 
