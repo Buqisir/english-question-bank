@@ -1399,6 +1399,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // this is the page's one consumption for every group.
   const [sheetConsumptionByGroup, setSheetConsumptionByGroup] = useState<ReadonlyMap<string, WholePaperConsumption> | null>(null)
   const consumptionForGroup = (groupId: string) => sheetConsumptionByGroup?.get(groupId) ?? canonicalConsumption
+  // A draft sheet names a reading passage by its letter in the draft (A, B,
+  // C... in draft order), not by its slot in the source paper.
+  const sheetReadingLabel = (groupId: string) => {
+    const entry = sheet ? groupModels[groupId] : undefined
+    return entry?.kind === 'reading' && entry.model.canonicalReadingPassageLetter
+      ? `阅读 ${entry.model.canonicalReadingPassageLetter}` : null
+  }
   const [openProducts, setOpenProducts] = useState<{
     key: string
     pdfInventory: unknown
@@ -4174,7 +4181,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     let lectureTitle: string | null = group.title
     if (group.groupType === 'reading') lectureTitle = readingLectureLabel(group.title)
     if (group.groupType !== 'writing') {
-      const canonicalTitle = canonicalRailLabel(consumptionForGroup(groupId), groupId)
+      const canonicalTitle = sheetReadingLabel(groupId) ?? canonicalRailLabel(consumptionForGroup(groupId), groupId)
       if (canonicalTitle) {
         lectureTitle = canonicalTitle
       }
@@ -4742,12 +4749,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 const card = questionGroupById.get(g.anchor)
                 // Use the same task name in both rail widths, with
                 // 「书面表达」 for the national-legacy application slot.
-                const sheetReadingLetter = sheet && groupModels[g.anchor]?.kind === 'reading'
-                  ? (groupModels[g.anchor] as Extract<GroupModel, { kind: 'reading' }>).model.canonicalReadingPassageLetter
-                  : undefined
-                // A draft sheet names a passage by its letter in the draft, not in its source paper.
-                const canonicalTitle = sheetReadingLetter ? `阅读 ${sheetReadingLetter}`
-                  : canonicalRailLabel(consumptionForGroup(g.anchor), g.anchor)
+                const canonicalTitle = sheetReadingLabel(g.anchor) ?? canonicalRailLabel(consumptionForGroup(g.anchor), g.anchor)
                 const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)
                 const displayTitle = railShortLabel(fullTitle)
                 const inCurrentDraft = card?.draftPaperButtonState === 'in_current_draft'
