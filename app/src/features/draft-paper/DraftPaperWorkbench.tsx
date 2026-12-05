@@ -93,6 +93,8 @@ type PendingRemoval = {
   generation: number
   item: DraftPaperItem
   undoRequested: boolean
+  // 和这次删除同生同灭：切换草稿卷清掉 pendingRemoval 以后，删回来时仍然知道老师点过撤销。
+  intent: { undo: boolean }
 }
 
 // 撤销删除时左栏先显示的位置：服务器把它插回第 orderIndex 个（从 1 数）。
@@ -1435,7 +1437,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // 草稿卷提速第 2 步 (BUB-362)：左栏马上拿掉这一组，「撤销」提示马上出来；服务器回话以后再定。
     railFlip.arm()
     clearReplaceUndo()
-    setPendingRemoval({ generation: draftGeneration, item, undoRequested: false })
+    const intent = { undo: false }
+    setPendingRemoval({ generation: draftGeneration, item, undoRequested: false, intent })
     // 排序还在保存时，这次删要排在它后面才发出去：左栏照样马上拿掉，「撤销」等删真落库了再出。
     if (layoutOwnerRef.current !== 'order') setRemovedItem({
       generation: draftGeneration,
@@ -1444,7 +1447,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       pageBreakBefore: item.pageBreakBefore,
       item,
     })
-    return withLayoutSave(() => deleteItemNow(item)).finally(() => {
+    return withLayoutSave(() => deleteItemNow(item, intent)).finally(() => {
       // 排队的写最后没有发出去（比如写入结果待核实）：左栏放回这一组，提示收起。
       if (pendingRemovalRef.current?.item.id !== item.id) return
       railFlip.arm()
@@ -1453,20 +1456,19 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     })
   }
 
-  async function deleteItemNow(item: DraftPaperItem) {
+  async function deleteItemNow(item: DraftPaperItem, intent: { undo: boolean }) {
     if (!draftPaper || !isCurrentDraft()) return
     beginDraftEdit()
     try {
       const result = await deleteDraftPaperItem(draftPaper.id, item.id)
       const pending = pendingRemovalRef.current
-      const undoRequested = Boolean(pending && pending.item.id === item.id && pending.undoRequested)
-      if (undoRequested && isCurrentDraft()) {
-        // 删还没回来就点了撤销：这一组已经回到左栏了，删一回来马上恢复，中间不显示删掉的样子。
+      if (intent.undo) {
+        // 删还没回来就点了撤销（之后切到别的草稿卷也算）：删一回来马上恢复，中间不显示删掉的样子。
         await restoreAfterDelete(result.draftPaper, {
           groupId: result.removed.groupId,
           orderIndex: result.removed.orderIndex,
           pageBreakBefore: result.removed.pageBreakBefore,
-        })
+        }, item)
         return
       }
       if (!acceptDraft(result.draftPaper)) return
@@ -1487,7 +1489,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (pendingFocusRef.current?.kind === 'remove') pendingFocusRef.current = null
       if (!isCurrentDraft()) return
-      const undoRequested = pendingRemovalRef.current?.item.id === item.id && pendingRemovalRef.current.undoRequested
+      const undoRequested = intent.undo
       // 删没成功：这一组放回左栏，「撤销」提示收起。
       railFlip.arm()
       if (pendingRemovalRef.current?.item.id === item.id) setPendingRemoval(null)
@@ -1502,10 +1504,27 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           return
         }
       }
-      // 删没成功、老师又已经点了撤销：结果正是老师要的（这一组还在），不报错。
-      if (undoRequested) {
+      // 删没成功、老师又已经点了撤销：服务器明确拒绝时，结果正是老师要的（这一组还在），不报错。
+      if (undoRequested && !isUncertainDraftWrite(error)) {
         setSaveStatus('saved')
         return
+      }
+      // 删的结果说不准（超时、断线）：按服务器现状显示；这一组真被删了，就把「撤销」提示给回来。
+      if (undoRequested) {
+        const latest = await fetchDraftPaper(draftPaper.id).catch(() => null)
+        if (!isCurrentDraft()) return
+        if (latest) {
+          acceptDraft(latest)
+          if (latest.items.some(entry => entry.groupId === item.groupId)) {
+            setSaveStatus('saved')
+            return
+          }
+          setRemovedItem({ generation: draftGeneration, groupId: item.groupId, orderIndex: item.orderIndex,
+            pageBreakBefore: item.pageBreakBefore, item })
+          setSaveStatus('error')
+          setSaveError('这一组已经移出，撤销没来得及完成，可以再点「撤销」。')
+          return
+        }
       }
       setSaveStatus('error')
       setSaveError(saveFailureLine('删除题组', error))
@@ -1516,6 +1535,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   async function restoreAfterDelete(
     afterDelete: DraftPaper | null,
     removed: { groupId: string; orderIndex: number; pageBreakBefore: boolean },
+    item: DraftPaperItem,
   ) {
     if (!draftPaper) return
     try {
@@ -1535,6 +1555,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (afterDelete) acceptDraft(afterDelete)
       setPendingRemoval(null)
       setOptimisticRestore(null)
+      // 「撤销」提示给回来，可以再点一次。
+      setRemovedItem({ generation: draftGeneration, ...removed, item })
       setSaveStatus('error')
       setSaveError(saveFailureLine('撤销删除', error))
     }
@@ -1561,6 +1583,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       // 删还在路上：这一组先回到左栏，删一回来就接着恢复（见 deleteItemNow）。
       planUndoFocus(removedItem.groupId)
       railFlip.arm()
+      pending.intent.undo = true
       setPendingRemoval({ ...pending, undoRequested: true })
       setRemovedItem(null)
       return
