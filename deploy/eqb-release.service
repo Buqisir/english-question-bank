@@ -13,6 +13,13 @@ WorkingDirectory=/opt/eqb/current
 ExecStart=/usr/bin/node --env-file-if-exists=/opt/eqb/shared/.env server/api.mjs
 Restart=always
 RestartSec=2
+# BUB-323 (Owner 2026-12-05 授权): SIGTERM goes to Node only. With the default
+# KillMode=control-group systemd also sent it straight to the Chromium that
+# Node runs, killing in-flight renders (RENDERER_DISCONNECTED) on every deploy.
+# Node drains in-flight requests for up to 60 s, closes Chromium itself and
+# exits; whatever is still left after that, or after TimeoutStopSec, is SIGKILLed.
+KillMode=mixed
+TimeoutStopSec=90
 Environment=NODE_ENV=production
 Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/eqb/current/.playwright-browsers
 

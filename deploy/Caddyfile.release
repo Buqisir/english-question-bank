@@ -3,6 +3,25 @@
 eqbank.cc, www.eqbank.cc {
 	encode zstd gzip
 
+	# BUB-323 A7 (Owner 2026-12-05 授权): access log to Caddy's journal
+	# (`journalctl -u caddy -o cat`), one JSON line per request, to line up
+	# upstream errors (502s) with the API's own request log. Caddy already
+	# logs Cookie/Authorization as REDACTED; this also drops all request and
+	# response headers, replaces the query string and everything after a
+	# public share prefix (share ids act as passwords) with "…", and
+	# truncates client IPs to /24 (IPv4) and /48 (IPv6).
+	log {
+		output stderr
+		format filter {
+			request>headers delete
+			request>uri regexp "^(/api/public/listening-notebooks/|/api/public/vocabulary/[a-z]+/|/vocabulary/(?:listen|dictation)/).*$|\?.*$" "${1}…"
+			request>remote_ip ip_mask 24 48
+			request>client_ip ip_mask 24 48
+			resp_headers delete
+			wrap json
+		}
+	}
+
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8787
 	}
