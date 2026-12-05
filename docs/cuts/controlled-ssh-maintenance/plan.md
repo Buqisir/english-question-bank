@@ -64,11 +64,15 @@ retired UUID status, TAT or bootstrap commands. New privileges, Secrets, targets
 uncovered destructive data/R2 operations or irreversible risks still require
 Owner authorization. Code-only or merge-only Goals never imply those operations.
 
-### Current: one-time controller-only host upgrade v1
+### Current: one-time host configuration upgrade v1
 
 `deploy/upgrade-eqb-host-configuration-once{,.mjs}` is a reviewed root-console/TAT
 entry, never a daily CLI/SSH/sudo command. Upgrade accepts one full target SHA
-and only a controller-module host diff. `T reconcile O` closes operation `O`
+whose host diff is any non-empty set of HOST_CONFIGURATION_PATHS (controller
+module, `deploy/eqb-release.service`, `deploy/Caddyfile.release`); every other
+host file and both stable launchers must be byte-identical, or it stops before
+any mutation. Unit and Caddyfile are backed up and restored on a reported engine
+failure, as before. `T reconcile O` closes operation `O`
 using reviewed payload `T`; it never restores files or replays the engine.
 Both files stay outside HOST_CONFIGURATION_PATHS/STABLE_LAUNCHER_PATHS, avoiding
 installation recursion. Do not change SSH permissions, application data or R2.
