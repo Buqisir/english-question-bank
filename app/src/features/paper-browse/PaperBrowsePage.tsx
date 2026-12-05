@@ -1391,6 +1391,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const asset = targetPending ? null : loadedAsset
   const assetBase = targetPending ? null : loadedAssetBase
   const canonicalConsumption = targetPending ? null : loadedConsumption
+  // BUB-325 trial: on a draft sheet each group answers to its own source
+  // paper's consumption (authority, occurrences, chrome). On the paper page
+  // this is the page's one consumption for every group.
+  const [sheetConsumptionByGroup, setSheetConsumptionByGroup] = useState<ReadonlyMap<string, WholePaperConsumption> | null>(null)
+  const consumptionForGroup = (groupId: string) => sheetConsumptionByGroup?.get(groupId) ?? canonicalConsumption
   const [openProducts, setOpenProducts] = useState<{
     key: string
     pdfInventory: unknown
@@ -1687,6 +1692,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           setAsset(composed.asset)
           setAssetBase(firstOpen?.status === 'fulfilled' ? firstOpen.value.resolvedBase : null)
           setCanonicalConsumption(composed.consumption)
+          setSheetConsumptionByGroup(new Map(sheet.items.flatMap(item => {
+            const source = sources.get(item.sourcePaperId)
+            return source ? [[item.groupId, source.consumption] as const] : []
+          })))
           setGroupModels(composed.models)
           setSettledTargetKey(productTargetKey)
           setLoading(false)
@@ -1736,6 +1745,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         setAsset(loadedAsset)
         setAssetBase(resolvedBase)
         setCanonicalConsumption(canonicalConsumption)
+        setSheetConsumptionByGroup(null)
         if (open) setOpenProducts({ key: productTargetKey, pdfInventory: open.pdfInventory, productReview: open.productReview })
         setGroupModels(models)
         setSettledTargetKey(productTargetKey)
@@ -2436,9 +2446,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       } else if (block.type === 'group') {
         const group = asset.content.groups[block.groupId]
         if (!group) continue
-        const chrome = canonicalConsumption
+        const chrome = consumptionForGroup(block.groupId)
           ? canonicalWritingNavigationChrome({
-              consumption: canonicalConsumption,
+              consumption: consumptionForGroup(block.groupId)!,
               groupId: block.groupId,
               renderedGroupIds,
             })
@@ -2470,8 +2480,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           })
           continue
         }
-        canonicalWritingPart = canonicalConsumption && selectedFamilyContractIdForGroup({
-          consumption: canonicalConsumption, groupId: block.groupId,
+        canonicalWritingPart = consumptionForGroup(block.groupId) && selectedFamilyContractIdForGroup({
+          consumption: consumptionForGroup(block.groupId)!, groupId: block.groupId,
         }) === 'error-correction' ? parts.at(-1) ?? null : null
         const questionNos = group.questionIds
           .map((qid) => asset.content.questions[qid]?.questionNo)
@@ -3245,7 +3255,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       : null
     const sourceTaskType = writingTaskTypeForSurface({
       asset,
-      consumption: canonicalConsumption,
+      consumption: consumptionForGroup(groupId),
       groupId,
     })
     const writingLectureEntry = lectureAnalysisByGroupId[groupId]
@@ -3322,7 +3332,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           entry.kind === 'cloze'
           && canonicalClozeGroupIds.includes(groupId)
         }
-        clozeConsumerRef={canonicalConsumption?.consumerContractRef}
+        clozeConsumerRef={consumptionForGroup(groupId)?.consumerContractRef}
         clozeFollowingSectionId={
           entry.kind === 'cloze'
           && groupId
@@ -3741,22 +3751,23 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       setRailClickedAnchor(groupId)
       setActiveAnchor(groupId)
     }
-    const selectedFamilyContractId = canonicalConsumption
+    const groupConsumption = consumptionForGroup(groupId)
+    const selectedFamilyContractId = groupConsumption
       ? selectedFamilyContractIdForGroup({
-          consumption: canonicalConsumption,
+          consumption: groupConsumption,
           groupId,
         })
       : null
     const canonicalGroupIdentity =
-      canonicalConsumption
+      groupConsumption
       && selectedFamilyContractId
       && selectConsumerGroupMode({
-        consumption: canonicalConsumption,
+        consumption: groupConsumption,
         familyContractId: selectedFamilyContractId,
         groupId,
       }).mode === 'canonical'
         ? projectCanonicalConsumerGroup({
-            consumption: canonicalConsumption,
+            consumption: groupConsumption,
             familyContractId: selectedFamilyContractId,
             groupId,
           }) as {
@@ -4016,7 +4027,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       if (lectureEntry?.kind === 'writing') {
         const sourceTaskType = writingTaskTypeForSurface({
           asset,
-          consumption: canonicalConsumption,
+          consumption: consumptionForGroup(groupId),
           groupId,
         })
         const retainedLecture = getRetainedWritingLecture({
@@ -4113,14 +4124,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     let lectureTitle: string | null = group.title
     if (group.groupType === 'reading') lectureTitle = readingLectureLabel(group.title)
     if (group.groupType !== 'writing') {
-      const canonicalTitle = canonicalRailLabel(canonicalConsumption, groupId)
+      const canonicalTitle = canonicalRailLabel(consumptionForGroup(groupId), groupId)
       if (canonicalTitle) {
         lectureTitle = canonicalTitle
       }
     }
-    if (group.groupType === 'writing' && canonicalConsumption) {
+    if (group.groupType === 'writing' && consumptionForGroup(groupId)) {
       lectureTitle = canonicalWritingNavigationChrome({
-        consumption: canonicalConsumption,
+        consumption: consumptionForGroup(groupId)!,
         groupId,
         renderedGroupIds: asset.content.blocks.flatMap((block) =>
           block.type === 'group' ? [block.groupId] : [],
@@ -4679,7 +4690,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 const card = questionGroupById.get(g.anchor)
                 // Use the same task name in both rail widths, with
                 // 「书面表达」 for the national-legacy application slot.
-                const canonicalTitle = canonicalRailLabel(canonicalConsumption, g.anchor)
+                const canonicalTitle = canonicalRailLabel(consumptionForGroup(g.anchor), g.anchor)
                 const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)
                 const displayTitle = railShortLabel(fullTitle)
                 const inCurrentDraft = card?.draftPaperButtonState === 'in_current_draft'
@@ -4859,7 +4870,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const dockGroups = railParts.flatMap((part) => part.groups.map((group) => {
     const card = questionGroupById.get(group.anchor)
     const entry = groupModels[group.anchor]
-    const canonicalTitle = canonicalRailLabel(canonicalConsumption, group.anchor)
+    const canonicalTitle = canonicalRailLabel(consumptionForGroup(group.anchor), group.anchor)
     const title = canonicalTitle ?? railFullLabel(group.title, card)
     return {
       groupId: group.anchor,

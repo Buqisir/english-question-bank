@@ -10,6 +10,7 @@
 import type { PaperAssetV1, PaperContentBlock } from '../../domain/paperAsset'
 import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient'
 import type { GroupModel } from './PaperBrowsePage'
+import { findWritingBlockRange } from '../paper-intelligence/writingPageModel.mjs'
 
 export type PaperSheetItem = { groupId: string; sourcePaperId: string }
 export type PaperSheetSource = {
@@ -91,7 +92,16 @@ export function composePaperSheet({ title, items, sources, unavailable = new Map
     })),
   }
 
-  const blocks: PaperContentBlock[] = placed.map(({ groupId }) => ({ type: 'group', groupId }) as PaperContentBlock)
+  // A writing group is drawn as its own page from its source block range
+  // (part heading, section heading, the group, the answer box), the same as
+  // on the paper page; other groups are just their group block.
+  const blocks: PaperContentBlock[] = placed.flatMap(({ groupId, source }) => {
+    const sourceBlocks = source.loadedAsset.content.blocks
+    const group = source.loadedAsset.content.groups[groupId]
+    const range = source.models[groupId]?.kind === 'writing' ? findWritingBlockRange(source.loadedAsset, group) : null
+    return range ? sourceBlocks.slice(range.startIdx, range.endIdx + 1)
+      : [{ type: 'group', groupId } as PaperContentBlock]
+  })
   const content = { ...first.loadedAsset.content, blocks, groups: {}, questions: {}, blanks: {}, writingTasks: {} } as PaperAssetV1['content']
   for (const source of new Set(placed.map(entry => entry.source))) {
     Object.assign(content.groups, source.loadedAsset.content.groups)
