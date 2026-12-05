@@ -18,8 +18,8 @@ import { createExportRoutes } from './exports/exportRoutes.mjs'
 import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
 import {
-  inflightCount, installProcessLifecycleLogging, logError, observeRequest, routeTemplate, setRequestRoute,
-  startEventLoopMonitor,
+  enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, observeRequest, routeTemplate,
+  setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
@@ -4338,6 +4338,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   }
   process.once('SIGTERM', () => { void shutdown('SIGTERM') })
   process.once('SIGINT', () => { void shutdown('SIGINT') })
+  enableServerEventLogs()
   const lifecycle = installProcessLifecycleLogging()
   startEventLoopMonitor()
 

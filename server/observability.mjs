@@ -24,12 +24,26 @@ const recentlyFinished = [] // [{ id, method, route, endedAt }] newest last, for
 const RECENT_FINISHED_MAX = 32
 
 let writeLine = (stream, line) => stream.write(`${line}\n`)
+// Event lines (logEvent) go to stdout only in the API server process, which
+// turns them on at startup. Library code shared with CLI tools (the Chromium
+// pool, renderers) must not print to a tool's stdout, which callers parse.
+// Error lines (logError) always go to stderr, where console.error went before.
+let eventsEnabled = false
 
-/** Test seam: capture log lines instead of writing them. Returns a restore function. */
+export function enableServerEventLogs() {
+  eventsEnabled = true
+}
+
+/** Test seam: capture log lines (events included) instead of writing them. Returns a restore function. */
 export function captureLogLines(sink) {
   const previous = writeLine
+  const previousEnabled = eventsEnabled
   writeLine = (_stream, line) => sink(line)
-  return () => { writeLine = previous }
+  eventsEnabled = true
+  return () => {
+    writeLine = previous
+    eventsEnabled = previousEnabled
+  }
 }
 
 function emit(stream, ev, fields) {
@@ -47,6 +61,7 @@ function emit(stream, ev, fields) {
 }
 
 export function logEvent(ev, fields = {}) {
+  if (!eventsEnabled) return
   emit(process.stdout, ev, fields)
 }
 

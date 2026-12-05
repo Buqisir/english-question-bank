@@ -58,6 +58,21 @@ for (const [pattern, expected] of [
   assert(`A. routeTemplate ${pattern.source} -> ${expected}`, routeTemplate(pattern) === expected, routeTemplate(pattern))
 }
 
+// --- B0. library code stays off stdout unless the API server turned logs on ---
+{
+  const written = []
+  const realWrite = process.stdout.write
+  process.stdout.write = (chunk, ...rest) => { written.push(String(chunk)); return true }
+  try {
+    const { logEvent } = await import('../server/observability.mjs')
+    logEvent('chromium-task', { probe: true })
+  } finally {
+    process.stdout.write = realWrite
+  }
+  assert('B0. event lines are not printed to stdout outside the API server (CLI tools parse it)',
+    !written.some(chunk => chunk.includes('"probe":true')), written.join(''))
+}
+
 // --- B. request log line -------------------------------------------------------
 const lines = []
 const restore = captureLogLines(line => lines.push(line))
