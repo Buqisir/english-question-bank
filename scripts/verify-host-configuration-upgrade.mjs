@@ -30,7 +30,8 @@ function dailyAdmission(f) {
     env: { PATH: process.env.PATH, SSH_ORIGINAL_COMMAND: `deploy ${appSha}` } })
 }
 
-function fixture({ engineMode = 'success', preflightFailure = false } = {}) {
+function fixture({ engineMode = 'success', preflightFailure = false, changed = [host[2]] } = {}) {
+  const changedList = `${changed.join('\n')}\n`
   const root = fs.mkdtempSync(path.join(tmpdir(), 'eqb-host-upgrade-'))
   const identity = fs.statSync(root)
   const config = { root, source: path.join(root, 'english-question-bank'), uid: identity.uid, gid: identity.gid,
@@ -47,7 +48,11 @@ function fixture({ engineMode = 'success', preflightFailure = false } = {}) {
   const controllerSource = fs.readFileSync(path.join(repository, 'deploy/eqb-deploy-controller.mjs'))
   const oldFiles = Object.fromEntries([...host, ...stable].map(file =>
     [file, file === host[2] ? Buffer.concat([controllerSource, Buffer.from('\n// old module\n')]) : Buffer.from(`installed ${file}\n`)]))
-  const targetFiles = { ...oldFiles, [host[2]]: Buffer.concat([controllerSource, Buffer.from('\n// new module\n')]) }
+  const targetFiles = { ...oldFiles }
+  for (const name of changed) {
+    targetFiles[name] = name === host[2] ? Buffer.concat([controllerSource, Buffer.from('\n// new module\n')])
+      : Buffer.from(`target ${name}\n`)
+  }
   const gitFiles = { [oldSha]: oldFiles, [targetSha]: targetFiles }
   for (const file of payload) {
     targetFiles[file] = fs.readFileSync(path.join(repository, file))
@@ -98,7 +103,7 @@ function fixture({ engineMode = 'success', preflightFailure = false } = {}) {
           assert.ok(gitFiles[sha]?.[file], `fixture has Git blob ${sha}:${file}`)
           return gitFiles[sha][file]
         }
-        if (arguments_[0] === 'diff') return Buffer.from(`${host[2]}\n`)
+        if (arguments_[0] === 'diff') return Buffer.from(changedList)
         if (arguments_[0] === 'rev-parse') return Buffer.from(`${appSha}\n`)
       }
       if (command === '/usr/bin/systemctl') return Buffer.from(args[0] === 'is-active' ? 'active\n'
@@ -131,7 +136,7 @@ function fixture({ engineMode = 'success', preflightFailure = false } = {}) {
               return ''
             }
             if (command === '/usr/bin/git' && args.includes('diff')) {
-              return args.includes(host[0]) ? `${host[2]}\n` : ''
+              return args.includes(host[0]) ? changedList : ''
             }
             if (command === '/usr/bin/tar') {
               const destination = args[args.indexOf('-C') + 1]
@@ -176,7 +181,7 @@ function fixture({ engineMode = 'success', preflightFailure = false } = {}) {
           const requestedSha = originalCommand.split(' ')[1]
           const requestedOperation = path.join(root, 'deployments/host-configuration-upgrade-v1', requestedSha)
           state.calls++
-          assert.equal(originalCommand, `update-host-config ${requestedSha} ${hash(`${host[2]}\n`)}`)
+          assert.equal(originalCommand, `update-host-config ${requestedSha} ${hash(changedList)}`)
           assert.ok(fs.existsSync(active), 'daily blockade exists before engine entry')
           const admission = JSON.parse(fs.readFileSync(path.join(requestedOperation, 'operation.json')))
           assert.equal(admission.phase, 'engine-running')
@@ -199,8 +204,8 @@ function fixture({ engineMode = 'success', preflightFailure = false } = {}) {
           const receipt = {
             schemaVersion: 'eqb-host-configuration-receipt-v1', targetSha: requestedSha,
             controllerVersion: 'eqb-deploy-controller-v1', state: 'reported',
-            previousHostConfigurationSha: oldSha, changedHostConfigurationPaths: [host[2]],
-            changedHostConfigurationPathsDigest: hash(`${host[2]}\n`), conclusion: 'success',
+            previousHostConfigurationSha: oldSha, changedHostConfigurationPaths: changed,
+            changedHostConfigurationPathsDigest: hash(changedList), conclusion: 'success',
             recovered: false, installed: true, rolledBack: false, failureCode: null,
             staged: true, noOp: false, rollbackHealthy: null, startedAt: new Date().toISOString(),
             finishedAt: new Date().toISOString(),
@@ -499,6 +504,86 @@ export async function verifyHostConfigurationUpgrade() {
       await assert.rejects(upgradeHostConfigurationOnce({ targetSha: '4'.repeat(40),
         config: f.config, lockFd: f.lockFd, dependencies: f.deps }), { code: 'UNRESOLVED_UPGRADE_HISTORY' })
       assert.equal(f.state.calls, 1)
+      cases++
+    } finally { f.close() }
+  }
+  // Unit and Caddyfile changes (BUB-323/BUB-374) go through the same entry,
+  // alone or together with the controller module.
+  const sortedHost = [...host].sort()
+  for (const changed of [sortedHost, [host[1]], [host[0], host[1]].sort()]) {
+    const f = fixture({ changed })
+    try {
+      const result = await f.run()
+      assert.equal(result.state, 'success', JSON.stringify(result))
+      assert.deepEqual(result.changedPaths, changed)
+      assert.equal(result.changedPathsDigest, hash(`${changed.join('\n')}\n`))
+      assert.equal(fs.readFileSync(f.config.unit, 'utf8'), f.gitFiles[targetSha][host[1]].toString())
+      assert.equal(fs.readFileSync(f.config.caddy, 'utf8'), f.gitFiles[targetSha][host[0]].toString())
+      assert.equal(fs.existsSync(f.active), false)
+      assert.equal(f.state.calls, 1)
+      cases++
+    } finally { f.close() }
+  }
+  for (const changed of [sortedHost, [host[0], host[1]].sort()]) {
+    const real = fixture({ engineMode: 'real-engine', changed })
+    try {
+      const result = await real.run()
+      assert.equal(result.state, 'success', JSON.stringify(result))
+      assert.deepEqual(result.engineReceipt.changedHostConfigurationPaths, changed)
+      assert.equal(fs.readFileSync(real.config.unit, 'utf8'), real.gitFiles[targetSha][host[1]].toString())
+      assert.equal(fs.readFileSync(real.config.caddy, 'utf8'), real.gitFiles[targetSha][host[0]].toString())
+      assert.equal(fs.existsSync(real.active), false)
+      cases++
+    } finally { real.close() }
+  }
+  {
+    const f = fixture({ engineMode: 'real-engine-prepare-failure', changed: sortedHost })
+    try {
+      const result = await f.run()
+      assert.equal(result.state, 'failure', JSON.stringify(result))
+      assert.equal(result.rollbackHealthy, true)
+      assert.equal(fs.readlinkSync(f.pointer), path.join('versions', oldSha))
+      assert.equal(fs.readFileSync(f.config.unit, 'utf8'), f.gitFiles[oldSha][host[1]].toString())
+      assert.equal(fs.readFileSync(f.config.caddy, 'utf8'), f.gitFiles[oldSha][host[0]].toString())
+      const original = fs.readFileSync(path.join(f.operation, 'operation.json'))
+      for (const [name, mutate] of [
+        ['unsorted paths', state => { state.changedPaths = [...state.changedPaths].reverse() }],
+        ['stable launcher path', state => { state.changedPaths = [...state.changedPaths, stable[0]].sort() }],
+        ['duplicate path', state => { state.changedPaths = [host[0], host[0]] }],
+        ['empty paths', state => { state.changedPaths = [] }],
+        ['digest of other paths', state => { state.changedPathsDigest = hash(`${host[2]}\n`) }],
+      ]) {
+        const forged = JSON.parse(original)
+        mutate(forged)
+        fs.writeFileSync(path.join(f.operation, 'operation.json'), JSON.stringify(forged))
+        await assert.rejects(reconcileHostConfigurationOnce({ targetSha, config: f.config,
+          lockFd: f.lockFd, dependencies: f.deps }), { code: 'OPERATION_IDENTITY_INVALID' }, name)
+        assert.ok(fs.existsSync(f.active))
+      }
+      fs.writeFileSync(path.join(f.operation, 'operation.json'), original)
+      const proof = await reconcileHostConfigurationOnce({ targetSha, config: f.config,
+        lockFd: f.lockFd, dependencies: f.deps })
+      assert.equal(proof.terminal, 'rolled-back')
+      assert.equal(fs.existsSync(f.active), false)
+      cases++
+    } finally { f.close() }
+  }
+  for (const [name, options, mutate, code] of [
+    ['stable launcher diff', { changed: [stable[0]] }, () => {}, 'UNSUPPORTED_HOST_UPGRADE_PATHS'],
+    ['host plus stable launcher diff', { changed: [host[1], stable[1]].sort() }, () => {}, 'UNSUPPORTED_HOST_UPGRADE_PATHS'],
+    ['empty diff', { changed: [] }, () => {}, 'HOST_CONFIGURATION_DIFF_REQUIRED'],
+    ['diff names unchanged bytes', { changed: [host[1]] },
+      f => { f.gitFiles[targetSha][host[1]] = f.gitFiles[oldSha][host[1]] }, 'CHANGED_BYTES_UNCHANGED'],
+    ['undeclared unit bytes', { changed: [host[0]] },
+      f => { f.gitFiles[targetSha][host[1]] = Buffer.from('unit changed despite path advice') }, 'FROZEN_HOST_BYTES_CHANGED'],
+  ]) {
+    const f = fixture(options)
+    try {
+      mutate(f)
+      await assert.rejects(f.run(), { code }, name)
+      assert.equal(f.state.calls, 0)
+      assert.equal(f.state.loads.length, 0)
+      assert.equal(fs.existsSync(f.operation), false)
       cases++
     } finally { f.close() }
   }

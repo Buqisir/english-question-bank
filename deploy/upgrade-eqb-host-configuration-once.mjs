@@ -128,6 +128,14 @@ function appSha(config, dependencies) {
   check(String(git(config, dependencies, ['rev-parse', `${sha}^{commit}`])).trim() === sha, 'APPLICATION_COMMIT_INVALID')
   return sha
 }
+// Sorted, duplicate-free, non-empty subset of HOST: the same order Git and the
+// engine use, so the digest matches the engine's own changed-path digest.
+function reviewedHostChange(paths) {
+  return Array.isArray(paths) && paths.length > 0
+    && paths.every(name => HOST.includes(name))
+    && new Set(paths).size === paths.length
+    && JSON.stringify(paths) === JSON.stringify([...paths].sort())
+}
 function hostIdentity(config, dependencies) {
   const root = path.join(config.root, 'deployments/host-configuration')
   const sha = selected(path.join(root, 'current'), path.join(root, 'versions'), config)
@@ -267,8 +275,8 @@ export async function reconcileHostConfigurationOnce({ targetSha, payloadSha = t
   check(original.schemaVersion === 'eqb-host-configuration-upgrade-v1' && original.targetSha === targetSha
     && SHA.test(original.previousHostSha || '') && SHA.test(original.previousApp || '')
     && original.retryAllowed === false && ['success', 'failure', 'unknown'].includes(original.state)
-    && original.changedPathsDigest === hash('deploy/eqb-deploy-controller.mjs\n')
-    && JSON.stringify(original.changedPaths) === JSON.stringify([HOST[2]])
+    && reviewedHostChange(original.changedPaths)
+    && original.changedPathsDigest === hash(`${original.changedPaths.join('\n')}\n`)
     && sameDigests(original.previousDigests, original.previousDigests)
     && sameDigests(original.targetDigests, original.targetDigests), 'OPERATION_IDENTITY_INVALID')
   const held = fs.fstatSync(lockFd, { bigint: true })
@@ -408,14 +416,18 @@ export async function upgradeHostConfigurationOnce({ targetSha, config = HOST_UP
   }
   const changed = String(git(config, deps, ['diff', '--name-only', '--no-renames', '--no-ext-diff',
     '--no-textconv', previous.sha, targetSha, '--', ...HOST, ...STABLE])).trim().split('\n').filter(Boolean).sort()
-  check(changed.join('\n') === 'deploy/eqb-deploy-controller.mjs', 'CONTROLLER_ONLY_UPGRADE_REQUIRED')
+  // Any non-empty set of the three host files may change (controller module,
+  // systemd unit, Caddyfile). Stable root launchers stay frozen: they need the
+  // separate one-time root installer.
+  check(changed.length > 0, 'HOST_CONFIGURATION_DIFF_REQUIRED')
+  check(reviewedHostChange(changed), 'UNSUPPORTED_HOST_UPGRADE_PATHS')
   const changedPathsDigest = hash(`${changed.join('\n')}\n`)
   const targetDigests = Object.fromEntries([...HOST, ...STABLE].map(name =>
     [name, hash(blob(config, deps, targetSha, name))]))
-  for (const name of [...HOST, ...STABLE].filter(name => name !== changed[0])) {
+  for (const name of [...HOST, ...STABLE].filter(name => !changed.includes(name))) {
     check(targetDigests[name] === previous.digests[name], 'FROZEN_HOST_BYTES_CHANGED')
   }
-  check(targetDigests[changed[0]] !== previous.digests[changed[0]], 'CONTROLLER_BYTES_UNCHANGED')
+  for (const name of changed) check(targetDigests[name] !== previous.digests[name], 'CHANGED_BYTES_UNCHANGED')
   // This maintenance entry supports the repaired daily entrypoint only. Both
   // reviewed Git modules must retain its blockade check; older layouts stop.
   const dailyGuard = "pathEntryExists(path.join(PRODUCTION_CONFIG.root, 'deployments/controlled-ssh/active.json'))"
