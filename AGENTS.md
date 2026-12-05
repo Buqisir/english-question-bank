@@ -74,6 +74,10 @@ counterexamples, and marks each finding Must Fix or Nit. A rebase that changes t
 patch needs the changed part reviewed again. (Owner 2026-12-05 定：取消推 main 前由 Astra 和
 Neon 两个指定模型各审一遍的规则，因为开发改由云端主导。)
 
+Use the [`eqb-reviewer`](.claude/agents/eqb-reviewer.md) subagent for this review. Every
+subagent brief starts with “先读 `.agents/worker.md`”, the standing rules for all subagents.
+(Owner 2026-12-05 同意。起因：长规则只留在主会话里，压缩或派子代理时会丢。)
+
 Medium is the implementation or revision model at medium effort, including lecture revisions.
 
 ## Ship to main
