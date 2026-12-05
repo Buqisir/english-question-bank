@@ -399,7 +399,6 @@ const importPaperScripts = uniqueRegistered([
   'scripts/verify-paper-canonical-import-admission.mjs',
   'scripts/verify-paper-canonical-registered-confirmation-admission.mjs',
   'scripts/verify-paper-canonical-publication.mjs',
-  'scripts/verify-canonical-validation-cache.mjs',
   'scripts/verify-paper-canonical-import-recovery.mjs',
   'scripts/verify-paper-group-ownership.mjs',
   'scripts/verify-paper-canonical-listening-first-section-playback-slot-gating.mjs',
