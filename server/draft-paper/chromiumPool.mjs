@@ -91,9 +91,8 @@ async function launchBrowser() {
     // in-flight requests finish. Playwright still kills the browser on process
     // exit. Under systemd this is only half of it: with the default
     // KillMode=control-group, `systemctl restart` also sends SIGTERM to
-    // Chromium directly. Keeping Chromium alive through a restart also needs
-    // KillMode=mixed in deploy/eqb-release.service (host config, separate
-    // Owner authorization); until then such a render still fails, as a
+    // Chromium directly, so deploy/eqb-release.service sets KillMode=mixed.
+    // On a host still running the older unit such a render fails as a
     // retryable 503.
     launched = await chromium.launch({
       headless: true, channel: 'chromium', handleSIGTERM: false, handleSIGINT: false, handleSIGHUP: false,
