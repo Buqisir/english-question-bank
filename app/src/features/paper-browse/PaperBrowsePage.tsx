@@ -71,7 +71,7 @@ import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFont
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
-import { capturePaperBrowseDraftRead, claimPaperBrowseBoot,
+import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
   type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import { recheckSession } from '../../auth/session.ts'
 import { AddNotebookDialog, type NotebookSelection } from '../listening-notebook/AddNotebookDialog'
@@ -1634,6 +1634,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const controller = new AbortController()
     const signal = authLease ? AbortSignal.any([controller.signal, authLease.generation]) : controller.signal
     let bootClaim: ReturnType<typeof claimPaperBrowseBoot> = null
+    let sheetBootClaim: ReturnType<typeof claimPaperSheetBoot> = null
     focusAppliedRef.current = false
     setRailClickedAnchor(null)
     setLoading(true)
@@ -1672,12 +1673,15 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           // BUB-325: read only the drafted groups of each source paper (one
           // slice per paper), build their models, then lay the draft's groups
           // out in draft order.
-          const paperIds = [...new Set(sheet.items.map(item => item.sourcePaperId))]
-          const groupsByPaper = new Map(paperIds.map(id => [id,
-            [...new Set(sheet.items.filter(item => item.sourcePaperId === id).map(item => item.groupId))]]))
-          const opened = await Promise.allSettled(paperIds.map(id =>
-            loadPaperSlice(id, groupsByPaper.get(id)!, authLease, signal)))
+          const groupsByPaper = paperSheetGroupsByPaper(sheet.items)
+          const paperIds = [...groupsByPaper.keys()]
+          const urls = paperIds.map(id => paperSliceUrl(id, groupsByPaper.get(id)!))
+          // The slices main.tsx started with the page, when they match this sheet and lease.
+          sheetBootClaim = authLease.user?.accountKind === 'import_agent' ? null : claimPaperSheetBoot(urls, authLease)
+          const opened = await Promise.allSettled(paperIds.map((id, index) =>
+            loadPaperSlice(id, groupsByPaper.get(id)!, authLease, signal, sheetBootClaim?.responses.get(urls[index]))))
           if (signal.aborted) return
+          sheetBootClaim?.finish()
           const sources = new Map<string, PaperSheetSource>()
           const unavailable = new Map<string, string>()
           opened.forEach((result, index) => {
@@ -1781,6 +1785,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     void load()
     return (): void => {
       bootClaim?.release()
+      sheetBootClaim?.release()
       controller.abort()
       similarAbortRef.current?.abort()
     }

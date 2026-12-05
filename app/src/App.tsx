@@ -39,7 +39,7 @@ import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './s
 import { useAuthLease, useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
 import { capturePaperBrowseDraftRead, createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
-  initialPaperBrowseDraftClock, paperBrowseOpenUrl, readPaperBrowseTarget,
+  initialPaperBrowseDraftClock, paperBrowseOpenUrl, readPaperBrowseTarget, readPaperSheetItems,
   type PaperBrowseDraftRead } from './auth/paperBrowseBoot.ts'
 import type { PaperBrowseOpenData } from './features/paper-browse/paperBrowseOpenClient.ts'
 import { PaperBrowsePrefetch } from './features/paper-browse/paperBrowsePrefetch.ts'
@@ -1399,14 +1399,8 @@ function App() {
 
   if (view === 'paper-browse' && route.paperId) {
     // BUB-325 trial only: ?sheet=paperId~groupId,paperId~groupId draws those groups on one sheet.
-    const sheetParam = new URLSearchParams(window.location.search).get('sheet')
-    const sheet = sheetParam ? {
-      title: '混编草稿（试验）',
-      items: sheetParam.split(',').map(entry => {
-        const [sourcePaperId, groupId] = entry.split('~')
-        return { sourcePaperId, groupId }
-      }),
-    } : undefined
+    const sheetItems = readPaperSheetItems(new URLSearchParams(window.location.search))
+    const sheet = sheetItems ? { title: '混编草稿（试验）', items: sheetItems } : undefined
     return (
       <DraftAddContext.Provider value={draftAddActions}>
       <PaperBrowsePage
