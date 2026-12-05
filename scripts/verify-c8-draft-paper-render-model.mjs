@@ -261,7 +261,9 @@ const workbench = read('app/src/features/draft-paper/DraftPaperWorkbench.tsx')
 const rail = read('app/src/features/draft-paper/DraftPaperRail.tsx')
 const workbenchCss = read('app/src/features/draft-paper/DraftPaperWorkbench.css')
 const previewHtml = read('app/src/features/draft-paper/draftPaperPreviewHtml.ts')
-assert('preview uses iframe srcDoc from A4 preview HTML', /<iframe[\s\S]{0,120}srcDoc=\{previewHtml\}/.test(workbench))
+// BUB-325: the shown and the loading frame each carry their own previewHtml snapshot.
+assert('preview uses iframe srcDoc from A4 preview HTML',
+  /<iframe[\s\S]{0,240}srcDoc=\{frame\.html\}/.test(workbench) && /html: previewHtml/.test(workbench))
 assert('preview HTML generation lives outside workbench', workbench.includes("from './draftPaperPreviewHtml'") && !/function buildA4PreviewHtml/.test(workbench))
 // draft-desk-b step3 (MF-3, plan.md "步3 — 前端吃分页 HTML + 常驻叠按钮"):
 // server/draft-paper/paginationRenderer.mjs + paginationDomContract.mjs is now
