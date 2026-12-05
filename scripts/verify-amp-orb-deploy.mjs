@@ -3894,6 +3894,7 @@ for (const [name, command, trigger, main, latest, expected] of [
   ['newer main still verifying', 'ci-plan', oldSha, newSha, { status: 'in_progress', conclusion: null }, 'skip'],
   ['newer main has no Verify yet', 'ci-plan', oldSha, newSha, null, 'skip'],
   ['newer main Verify failed', 'ci-plan', oldSha, newSha, { status: 'completed', conclusion: 'failure' }, 'skip'],
+  ['newer main evidence changes while read', 'ci-plan', oldSha, newSha, 'throw', 'skip'],
   ['newer main already green deploys it', 'ci-plan', oldSha, newSha, { status: 'completed', conclusion: 'success' }, 'plan'],
   ['deploy job main unchanged since plan', 'ci-deploy', oldSha, newSha, null, 'deploy'],
   ['deploy job main moved after plan', 'ci-deploy', oldSha, 'c'.repeat(40), null, 'skip'],
@@ -3910,9 +3911,11 @@ for (const [name, command, trigger, main, latest, expected] of [
       appendFileSync: (file, value) => { if (file === 'output') output.push(value) },
       execFileSync: () => JSON.stringify([[]]),
       readMainSha: () => main, readGitHubJson: () => { throw new Error('unexpected direct read') },
-      readDeploymentWorkflowEvidence: async ({ sha }) => { evidenceReads.push(sha); return { run_attempt: latest } },
+      readDeploymentWorkflowEvidence: async ({ sha }) => { evidenceReads.push(sha)
+        if (latest === 'throw') throw new Error('GitHub deployment workflow evidence changed during pagination')
+        return { run_attempt: latest } },
       candidate: async () => {
-        if (latest && latest.conclusion !== 'success' && trigger !== main) throw new Error('unverified main')
+        if (latest && latest?.conclusion !== 'success' && trigger !== main) throw new Error('unverified main')
         return { sha: newSha }
       },
       assertCandidateStillAuthoritative: async () => {},

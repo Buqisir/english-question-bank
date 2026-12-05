@@ -210,7 +210,7 @@ function protectedDiffLooksLikeMigration(diff) {
 // that commit's own Verify starts the next Deploy, so the skip loses no deployment,
 // ships nothing unverified and does not report a false failure. A plan still deploys
 // a newer main whose Verify already succeeded; the deploy job skips if main moved
-// after its plan, because the newer commit's own Deploy is already queued behind it.
+// after its plan, because the newer commit's own Verify will start its own Deploy.
 async function supersededTrigger(command) {
   const trigger = process.env.EQB_TRIGGER_SHA
   if (!trigger || command === 'ci-rollback') return null
@@ -220,7 +220,14 @@ async function supersededTrigger(command) {
     return main === process.env.EQB_EXPECTED_SHA ? null : { trigger, main, state: 'main-moved-after-plan' }
   }
   if (main === trigger) return null
-  const attempt = (await readDeploymentWorkflowEvidence({ sha: main, readJson: readGitHubJson })).run_attempt
+  let attempt
+  try {
+    attempt = (await readDeploymentWorkflowEvidence({ sha: main, readJson: readGitHubJson })).run_attempt
+  } catch (error) {
+    // A Verify still in progress can change between snapshots; that newer commit's own
+    // Verify -> Deploy chain still owns it, so do not report a red false alarm here.
+    return { trigger, main, state: `unreadable (${error.message})` }
+  }
   if (attempt?.status === 'completed' && attempt.conclusion === 'success') return null
   return { trigger, main, state: attempt ? attempt.conclusion || attempt.status : 'not-started' }
 }
