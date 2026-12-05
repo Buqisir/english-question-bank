@@ -21,7 +21,7 @@
  *      do not clear draftPaper / titleDraft (no lost work on failure).
  */
 
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 const here = path.dirname(new URL(import.meta.url).pathname)
@@ -300,6 +300,31 @@ console.log('== DraftPaperWorkbench: errors do not clear work in progress ==')
   assert('found catch(error) blocks to inspect', catchBlocks.length > 0)
   const clearsState = catchBlocks.filter((block) => /setDraftPaper\(null\)|setTitleDraft\(''\)/.test(block))
   assert('no catch(error) block clears draftPaper or titleDraft', clearsState.length === 0, `${clearsState.length} block(s) clear state`)
+}
+
+console.log('== BUB-332: vocabulary, dictionary and notebook pages never render error.message ==')
+{
+  // 防住：报错原文（not_authenticated、Failed to fetch、服务器英文或内部中文）直接进界面。
+  // 2026-12-05 清零前词汇模块有 18 + 24 处 `x instanceof Error ? x.message : '…'`。
+  const dirs = ['vocabulary-review', 'vocabulary-notebook', 'vocabulary-practice', 'vocabulary-dictation-workbench',
+    'dictionary', 'listening-notebook']
+  const files = []
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name)
+      if (statSync(full).isDirectory()) walk(full)
+      else if (/\.tsx?$/.test(name) && !/\.test\./.test(name)) files.push(full)
+    }
+  }
+  for (const dir of dirs) walk(path.join(root, 'app/src/features', dir))
+  const offenders = []
+  for (const file of files) {
+    readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
+      if (/instanceof Error \? \w+\.message\b/.test(line) || /set\w*\(\s*\w*[eE]rror\.message\s*\)/.test(line)
+        || /\{\s*\w*[eE]rror\.message\s*\}/.test(line)) offenders.push(`${path.relative(root, file)}:${index + 1}`)
+    })
+  }
+  assert(`no error.message rendered in ${files.length} vocabulary/dictionary/notebook files`, offenders.length === 0, offenders.join(', '))
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

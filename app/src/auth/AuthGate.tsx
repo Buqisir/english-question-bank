@@ -66,6 +66,9 @@ async function holdBootShell() {
   }
 }
 
+// 401 之后等多久再核登录状态（见 onExpired）。只是让同一次 401 引起的别的核对先走，老师察觉不到。
+const EXPIRY_RECHECK_DELAY_MS = 100
+
 type GateState =
   | { status: 'loading' }
   | { status: 'open'; lease: AuthLease }
@@ -150,9 +153,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       else void checkSession(false)
     }
     // 不直接换登录页：先核一次登录状态，个别接口回 401 但会话还在时不打断老师。
+    // 稍等一下再核：整卷页、听力题本收到 401 自己也会叫 refreshSession，那次核对已经够了，不重复问 /api/auth/me。
     const onExpired = () => {
       expiryPending = true
-      onFocus()
+      const seen = revision
+      window.setTimeout(() => { if (revision === seen) onFocus() }, EXPIRY_RECHECK_DELAY_MS)
     }
     const unsubscribe = onAuthChange(refresh)
     window.addEventListener(SESSION_RECHECK_EVENT, onFocus)
