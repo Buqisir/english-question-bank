@@ -204,6 +204,18 @@ export function connectionErrorText(error: unknown): string {
 /** 登录过期时登录页顶上那一句（BUB-332）。 */
 export const SESSION_EXPIRED_TEXT = '登录已过期，请重新登录'
 
+/**
+ * 「XX失败。」这类原有提示接上原因（BUB-332，词汇模块原来直接显示 error.message 的地方用）：
+ * 「认词记录加载失败：暂时没连上，稍后再试。」认不出原因时只说原来那句。原始报错交给 console。
+ */
+export function failureText(summary: string, error: unknown, options?: ErrorCopyOptions): string {
+  console.error(summary, error)
+  const copy = errorCopy(error, options)
+  if (copy.kind === 'unknown' && copy.text === UNKNOWN_TEXT) return summary
+  const head = summary.replace(/[。.！!]+$/u, '').replace(/，请(?:稍后)?重试.*$/u, '')
+  return `${head}：${copy.text}。`
+}
+
 /** 只要那一句话（接在 Notice 的 detail 上，或者放进只装得下一个字符串的地方）。 */
 export function errorText(error: unknown, options?: ErrorCopyOptions): string {
   return errorCopy(error, options).text

@@ -1268,7 +1268,8 @@ function App() {
   // adminRouteActive state, not cross-view navigation.
   // 獭獭词典从顶栏进（BUB-332）：干净的地址，不带上一页的卷、题组参数。
   const openDictionary = () => {
-    const cleared = Object.fromEntries([...new URLSearchParams(window.location.search).keys()].map((key) => [key, null]))
+    const cleared = Object.fromEntries([...new URLSearchParams(window.location.search).keys()]
+      .filter((key) => key !== 'view').map((key) => [key, null]))
     navigate('word', cleared)
   }
   // 试卷审核（BUB-332）：只有管理账号（Owner）顶栏上有这一项；审核页在 main.tsx 单独启动，整页跳过去。

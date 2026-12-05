@@ -753,7 +753,8 @@ console.log('\nTest 12: Quiet first-screen — landing hero gone; STARTER_CHIPS 
   // is its only edge, so the 1px border stays for layout but goes transparent.
   assert('intent-bar rest edge is the e1 ring (border transparent, no double line)', /border:\s*1px solid transparent/.test(barRule) && /box-shadow:\s*var\(--elev-1\)/.test(heroRule), barRule + heroRule)
   const focusRule = searchCss.match(/\.eqb-search:focus-within\s*\{[^}]*\}/)?.[0] || ''
-  assert('focus border only steps up one shade (no accent frame)', /border-color:\s*var\(--eqb-color-border-strong\)/.test(focusRule), focusRule)
+  // BUB-332：border-strong 在白底上不到 1.5:1，看不出焦点；改成墨色边线（约 10:1），仍然不套外圈。
+  assert('focus border uses the ink colour (no accent frame)', /border-color:\s*var\(--eqb-color-action\)/.test(focusRule), focusRule)
   assert('focus does not draw an outer ring around the intent bar',
     !/\.concierge-intent-bar:has\(:focus-visible\)/.test(css) && !/\.eqb-search:has\(:focus-visible\)/.test(searchCss), '')
 }

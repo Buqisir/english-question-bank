@@ -73,6 +73,7 @@ import {
 } from '../vocabulary-practice/VocabularyHandwritingSelector'
 import '../vocabulary-practice/vocabularyHandwriting.css'
 import './vocabularyDictationWorkbench.css'
+import { failureText } from '../shared/errorCopy.ts'
 
 const SUGGESTION_TARGET_STORAGE_KEY = 'eqb-vocabulary-review-suggestion-target-v1'
 type WorkspaceTab = 'sets' | 'meaning' | 'tasks' | 'review' | 'history'
@@ -408,7 +409,7 @@ export function VocabularyDictationWorkbench({
       if (!saved) reportUnsaved('认词结果尚未保存，请重试后再离开。')
       return saved
     } catch (nextError) {
-      reportUnsaved(nextError instanceof Error ? nextError.message : '认词结果尚未保存，请重试后再离开。')
+      reportUnsaved(failureText('认词结果尚未保存，请重试后再离开。', nextError))
       return false
     }
   }
@@ -520,7 +521,7 @@ export function VocabularyDictationWorkbench({
     window.localStorage.setItem(studentStorageKey, activeStudentId)
     const timer = window.setTimeout(() => {
       void refreshStudentData(activeStudentId).catch((nextError: unknown) => {
-        setError(nextError instanceof Error ? nextError.message : '听写数据加载失败。')
+        setError(failureText('听写数据加载失败。', nextError))
       })
     }, 0)
     return () => window.clearTimeout(timer)
@@ -542,7 +543,7 @@ export function VocabularyDictationWorkbench({
       setLibrary(nextLibrary)
       setLibraryLoadedFor(activeStudentId)
     }).catch((nextError: unknown) => {
-      if (!cancelled) setError(nextError instanceof Error ? nextError.message : '词组加载失败。')
+      if (!cancelled) setError(failureText('词组加载失败。', nextError))
     })
     return () => { cancelled = true }
   }, [activeStudentId, fromDate, library.page, library.pageSize, libraryRefreshVersion, programId, query, toDate])
@@ -625,7 +626,7 @@ export function VocabularyDictationWorkbench({
       setTasks((current) => [...nextTasks, ...current])
       setSelectedSets([])
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '听写生成失败。')
+      setError(failureText('听写生成失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -700,7 +701,7 @@ export function VocabularyDictationWorkbench({
       syncCreatedTasks()
       setError(nextTasks.length
         ? `已生成 ${nextTasks.length} 份听写，但资料没有全部下载。可在“刚刚生成”中重试。`
-        : nextError instanceof Error ? nextError.message : '按日期合并导出失败，请重试。')
+        : failureText('按日期合并导出失败，请重试。', nextError))
     } finally {
       setBusy(false)
     }
@@ -727,7 +728,7 @@ export function VocabularyDictationWorkbench({
         setMessage(`已生成“${task.title}”的公开二维码。`)
       }
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '二维码状态更新失败。')
+      setError(failureText('二维码状态更新失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -745,7 +746,7 @@ export function VocabularyDictationWorkbench({
       await voidVocabularyMeaningRecallRecord(record.id)
       if (activeStudentId) await refreshStudentData(activeStudentId)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '认词记录状态修改失败。')
+      setError(failureText('认词记录状态修改失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -770,7 +771,7 @@ export function VocabularyDictationWorkbench({
       if (kind === 'bundle') await downloadVocabularyMeaningRecallRecordMaterialsZip(record.id, accent, target)
       else await downloadVocabularyMeaningRecallRecordPdf(record.id, accent, kind, target, handwritingMode)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '本轮错词资料下载失败。')
+      setError(failureText('本轮错词资料下载失败。', nextError))
     } finally {
       setBusy(false)
       setDownloadingKey('')
@@ -791,7 +792,7 @@ export function VocabularyDictationWorkbench({
       setSuggestion([])
       await refreshStudentData(activeStudentId)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '词条状态更新失败。')
+      setError(failureText('词条状态更新失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -805,7 +806,7 @@ export function VocabularyDictationWorkbench({
       const entries = await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, programId)
       if (studentId === activeStudentIdRef.current) setSuggestion(entries)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '复习建议加载失败。')
+      setError(failureText('复习建议加载失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -845,7 +846,7 @@ export function VocabularyDictationWorkbench({
       setSelectedReviewIds([])
       setSuggestion([])
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '错词听写生成失败。')
+      setError(failureText('错词听写生成失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -898,7 +899,7 @@ export function VocabularyDictationWorkbench({
       }
       setMessage(target.kind === 'file' || target.kind === 'directory' ? '衡水体练字纸已保存。' : '衡水体练字纸已开始下载。')
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '衡水体练字纸生成失败。')
+      setError(failureText('衡水体练字纸生成失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -950,7 +951,7 @@ export function VocabularyDictationWorkbench({
         kind,
       }, target)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '合并打印失败。')
+      setError(failureText('合并打印失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -980,7 +981,7 @@ export function VocabularyDictationWorkbench({
       }, target)
       setMessage(target.kind === 'file' || target.kind === 'directory' ? '全套资料已保存。' : '全套资料已开始下载。')
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '全套资料生成失败。')
+      setError(failureText('全套资料生成失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -1021,7 +1022,7 @@ export function VocabularyDictationWorkbench({
       setDownloadingKey(`task:${task.id}`)
       await downloadVocabularyDictationTaskPdf(task.id, kind, target)
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : mode === 'save-as' ? '听写资料另存为失败，请重试。' : '听写资料下载失败，请重试。')
+      setError(failureText(mode === 'save-as' ? '听写资料另存为失败，请重试。' : '听写资料下载失败，请重试。', nextError))
     } finally {
       setBusy(false)
       setDownloadingKey('')
@@ -1043,7 +1044,7 @@ export function VocabularyDictationWorkbench({
       await downloadVocabularyDictationTaskMaterialsZip([task.id], VOCABULARY_MATERIAL_KINDS, target)
       setMessage(target.kind === 'file' || target.kind === 'directory' ? '听写全套资料已保存。' : '听写全套资料已开始下载。')
     } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : '听写全套资料生成失败。')
+      setError(failureText('听写全套资料生成失败。', nextError))
     } finally {
       setBusy(false)
       setDownloadingKey('')
