@@ -24,7 +24,8 @@ import {
   fetchQuestionGroupDetail,
   fetchQuestionGroups,
 } from './services/questionGroups'
-import { PaperBrowsePage, type AddGroupsOutcome } from './features/paper-browse/PaperBrowsePage'
+import type { AddGroupsOutcome } from './features/paper-browse/PaperBrowsePage'
+import { loadPaperBrowsePage, paperBrowsePageForLazy } from './features/paper-browse/paperBrowsePageLoader.ts'
 import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
 import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
@@ -46,7 +47,6 @@ import { PaperBrowsePrefetch } from './features/paper-browse/paperBrowsePrefetch
 import { notifyPaperPublicationChange, onPaperPublicationChange } from './features/paper-browse/paperPublicationNotice.ts'
 import { ApiError, onProtectedAccessDenied } from './services/httpClient.ts'
 import { EntryModal } from './workbench/EntryModal'
-import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
 import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/errorCopy'
 
 const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaperWorkbench').then(module => ({ default: module.DraftPaperWorkbench })))
@@ -57,6 +57,10 @@ const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/Voc
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
+// 整卷页按需加载（BUB-332）：直接打开整卷页时 main.tsx 先把代码块拿好，这里当场渲染；从首页点进去时等代码块到了再画。
+const PaperBrowsePage = lazy(paperBrowsePageForLazy)
+// 题组详情要画卷面（PaperSurface），也按需加载（BUB-332），首页列表不带这块代码。
+const QuestionGroupDetailView = lazy(() => import('./features/question-detail/QuestionGroupDetailView').then(module => ({ default: module.QuestionGroupDetailView })))
 const routeFallback = <div className="auth-gate-loading" aria-busy="true" />
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
@@ -419,6 +423,8 @@ function App() {
     paperPrefetch.leaveList(keep)
   }, [onPaperList, paperOpenUrl, paperPrefetch])
   const handlePaperListIntent = useCallback((paperId: string, owner: string, active: boolean) => {
+    // 老师要点卷了：整卷页的代码块和卷子数据一起先拿（BUB-332 按需加载后，点进去不用再等代码块）。
+    if (active) void loadPaperBrowsePage().catch(() => undefined)
     if (onPaperList || !active) paperPrefetch.intent({ paperId, version: null, reviewRevision: null }, owner, active)
   }, [onPaperList, paperPrefetch])
   const [selectedDetail, setSelectedDetail] = useState<QuestionGroupDetail | null>(null)
@@ -1438,6 +1444,8 @@ function App() {
     const invalidSheet = sheetParams.has('sheet') && !sheetItems
     return (
       <DraftAddContext.Provider value={draftAddActions}>
+      {/* 代码块还没到时：和整卷页自己的首屏一样，300ms 门槛内只有读屏那一句（BUB-332）。 */}
+      <Suspense fallback={<main className="paper-browse-skeleton-shell" role="status" aria-busy="true"><span className="visually-hidden">正在打开整卷</span></main>}>
       <PaperBrowsePage
         paperId={route.paperId}
         sheet={sheet}
@@ -1464,6 +1472,7 @@ function App() {
         onBackToWorkbench={paperBrowseOnBackToWorkbench}
         shellNav={shellNav}
       />
+      </Suspense>
       </DraftAddContext.Provider>
     )
   }
@@ -1542,6 +1551,7 @@ function App() {
             <>
             {/* 每页一个 h1，给读屏和标题导航用；详情页的看得见的标题是题组名（h3），这里只给读屏。 */}
             <h1 className="visually-hidden">题组详情</h1>
+            <Suspense fallback={<div className="detail-loading" role="status" aria-busy="true"><span className="visually-hidden">正在打开题组详情</span></div>}>
             <QuestionGroupDetailView
               isOwnerView={isOwnerView}
               detail={{ selectedDetail: selectedDetailForView, detailStatus, detailError }}
@@ -1555,6 +1565,7 @@ function App() {
               captureSimilarDraftRead={readSimilarDraft}
               onSimilarCards={receiveDetailSimilarCards}
             />
+            </Suspense>
             </>
           ) : null}
         </section>
