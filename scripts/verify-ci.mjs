@@ -229,6 +229,7 @@ const registry = {
   'scripts/verify-grammar-facets-v2.mjs',
   'scripts/verify-similar-v2.mjs',
   'scripts/verify-similar-workbench-swap.mjs',
+  'scripts/verify-draft-optimistic-remove.mjs',
   'scripts/verify-search-thinking-toggle.mjs',
   'scripts/verify-h11a-http-client.mjs',
   'scripts/verify-h12a-entry-modal.mjs',
