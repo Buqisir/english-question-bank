@@ -99,8 +99,10 @@ export function withEmbeddedPaperFonts(html) {
 let webFontCss
 // Website preview fonts, laid out identically to the OTF faces the server
 // paginated with (scripts/verify-paper-web-fonts-layout.mjs):
-// - Termes: the same OTF files by URL (~200 KB each); the website's woff2
-//   Termes subset lacks some precomposed letters.
+// - Termes: the website's full-face woff2 (paperTermesFonts.json, the same
+//   cmap, outlines and metrics as the OTF), served from the immutable
+//   /assets/ cache as font/woff2 (BUB-365). The OTF under /fonts/paper/ had
+//   no Cache-Control and a wrong Content-Type.
 // - Source Han Serif: the website's hashed woff2 shards (BUB-322, immutable
 //   /assets/ cache) with unicode-range, so a page downloads only the shards it
 //   uses. The same OTF is declared first as a last resort: faces are tried in
@@ -114,8 +116,10 @@ function paperWebFontCss() {
       `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; font-display: block; src: ${src};${
         unicodeRange ? ` unicode-range: ${unicodeRange};` : ''} }`
     const otf = face => rule(face, `url("${FONT_PATH_PREFIX}${face.path}") format('opentype')`)
+    const termes = read('paperTermesFonts.json')
     webFontCss = [
-      ...paperFontFaces.map(otf),
+      ...paperFontFaces.filter(face => face.family !== 'EQB Termes').map(otf),
+      ...termes.map(face => rule(face, `url("${face.path}") format('woff2')`)),
       ...read('paperWebFonts.json').flatMap(face => face.shards.map(shard =>
         rule(face, `url("${shard.path}") format('woff2')`, range(shard.ranges)))),
     ].join('\n')
