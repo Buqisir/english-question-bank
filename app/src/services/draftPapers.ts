@@ -1,6 +1,6 @@
 import type { DraftPaper, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
 import { directDownloadTarget, normalizeDownloadFileName, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
-import { ApiError, apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue } from './httpClient.ts'
+import { ApiError, apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue, readJsonResponse } from './httpClient.ts'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
 
 // print-form 收口（plan.md Forbidden 追授）：printForm 已并入 domain 的
@@ -146,7 +146,15 @@ async function requestDraftPaperPagination(id: string, signal?: AbortSignal): Pr
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
   }
-  return (await response.json()) as DraftPaperPagination
+  // BUB-323 B5: the body is large and can break off mid-read; that becomes a
+  // retryable ApiError (readJsonResponse) instead of a raw TypeError. A read
+  // stopped by our own abort stays an AbortError, which callers ignore.
+  try {
+    return await readJsonResponse<DraftPaperPagination>(response)
+  } catch (error) {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    throw error
+  }
 }
 
 // 草稿卷提速第 1 步 (BUB-325): opening a draft starts its pagination early
