@@ -304,6 +304,14 @@
   max-width: 100%;
 }
 
+/* A3 纸右边留一条 48px 的沟放题组工具（紧凑竖排 36px 宽），不再压在纸边和字上。 */
+@media (min-width: 1024px) {
+  .draft-paper-col.is-a3 .draft-a4-sheet.is-a3 {
+    margin-left: 0;
+    width: calc(100% - 48px);
+  }
+}
+
 /* 走查卡点 2（Owner 2026-11-14 第四节第 2 条）：重排期间旧卷面留着，上面盖一层
    桌色遮罩，顶上一行字（DESIGN.md §5 Notices：次要灰字 + 16px 图标）。原来那颗
    固定在视口上方的墨色胶囊「重新排版中…」和红色出错胶囊一起退役：以前卷面一改

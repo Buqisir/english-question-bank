@@ -111,7 +111,11 @@ export const A3_FACE_NATIVE_WIDTH_PX = 1612
 
 const A3_IMPOSITION_CSS = `
 @media screen {
+  /* 页码：paged.js 只在 .pagedjs_page 上 counter-increment: page，没有 reset。
+     拼版把每一版套进各自的 .a3-half 以后，每一版都新起一个计数器，页脚全成了
+     「第 1 页」。在拼版外层 reset 一次，所有版按文档顺序接着数。 */
   .a3-imposition-wrap {
+    counter-reset: page;
     display: block;
     padding: 8px 0 24px;
   }
@@ -120,10 +124,13 @@ const A3_IMPOSITION_CSS = `
     margin: 0 auto 28px;
   }
 
+  /* 一张 A3 就是一张白纸：两版并排印在同一张纸上，纸边和投影跟看整卷
+     .paper-browse-zoom 同一条（1px 浅唇 + 软投影）；中间只留一道很淡的折痕。
+     标签用站里的冷灰小字，不再用米色胶囊（Owner 2026-12-05「白纸的边宽和光影」）。 */
   .a3-sheet-label {
     text-align: center;
     font-size: 12px;
-    color: #8a857a;
+    color: #9aa4ad;
     letter-spacing: 0.05em;
     margin: 0 0 10px;
   }
@@ -136,23 +143,23 @@ const A3_IMPOSITION_CSS = `
 
   .a3-face-label {
     align-items: center;
-    color: #8a857a;
+    color: #9aa4ad;
     display: flex;
     font-size: 12px;
     gap: 8px;
-    margin: 0 0 6px;
+    margin: 0 0 8px;
   }
 
   .a3-face-label .a3-face-chip {
-    background: #fff;
-    border: 1px solid #e3ded2;
-    border-radius: 999px;
-    font-size: 11px;
-    padding: 1px 10px;
+    color: #6b7680;
+    font-size: 12px;
   }
 
   .a3-face-paper {
     align-items: flex-start;
+    background: #fff;
+    /* 整面在屏幕上大约缩到 0.72，投影按比例放大，缩完和 A4 纸边看着一样。 */
+    box-shadow: 0 1.4px 0 #00000010, 0 16px 44px #00000014;
     display: flex;
     gap: 24px;
     position: relative;
@@ -164,31 +171,36 @@ const A3_IMPOSITION_CSS = `
     position: relative;
   }
 
-  .a3-half + .a3-half {
-    border-left: 1px dashed #c9c2b2;
-    margin-left: -1px;
-    padding-left: 23px;
+  .a3-half .preview-page {
+    box-shadow: none;
+    margin: 0;
   }
 
+  .a3-half + .a3-half {
+    margin-left: -1px;
+    padding-left: 1px;
+  }
+
+  /* 折痕：元素和「对折线」字样留给读屏和检查，眼睛只看到一道淡阴影。 */
   .a3-foldtag {
-    background: #edeae0;
-    border: 1px solid #e3ded2;
-    border-radius: 999px;
-    color: #8a857a;
-    font-size: 10px;
+    background: linear-gradient(90deg, transparent, #00000008 45%, #0000000f 50%, #00000008 55%, transparent);
+    bottom: 0;
+    color: transparent;
+    font-size: 0;
     left: 50%;
-    padding: 0 8px;
+    pointer-events: none;
     position: absolute;
-    top: -9px;
+    top: 0;
     transform: translateX(-50%);
+    width: 16px;
     z-index: 1;
   }
 
   .a3-half-blank {
     align-items: center;
-    background: repeating-linear-gradient(45deg, transparent 0 10px, rgba(0, 0, 0, 0.02) 10px 20px);
-    border: 1px dashed #d8d2c2;
-    color: #c6c0b2;
+    background: transparent;
+    border: 0;
+    color: #b8c0c7;
     display: flex;
     font-size: 12px;
     justify-content: center;
@@ -197,7 +209,7 @@ const A3_IMPOSITION_CSS = `
 
   .a3-seam {
     align-items: center;
-    color: #8a857a;
+    color: #9aa4ad;
     display: flex;
     font-size: 12px;
     gap: 10px;
@@ -206,7 +218,7 @@ const A3_IMPOSITION_CSS = `
 
   .a3-seam::before,
   .a3-seam::after {
-    border-top: 1px dotted #c9c2b2;
+    border-top: 1px solid #dfe5ea;
     content: '';
     flex: 1;
   }

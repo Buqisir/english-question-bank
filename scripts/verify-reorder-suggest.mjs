@@ -383,9 +383,14 @@ async function runPhaseB(browser) {
             const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader)')
             const doc = frame?.contentDocument
             const frameA3 = Boolean(doc?.querySelector('.a3-face'))
+            // The frame is wider than the paper (a shadow gutter each side); measure the paper itself.
+            const paper = doc?.querySelector(frameA3 ? '.a3-face-paper' : '.preview-page')
+            const scale = frame ? frame.getBoundingClientRect().width / frame.offsetWidth : 1
+            const paperLeft = frame && paper ? frame.getBoundingClientRect().left + paper.getBoundingClientRect().left * scale : 0
+            const paperWidth = paper ? paper.getBoundingClientRect().width * scale : 0
             window.__printSamples.push({ text: (doc?.body?.innerText || '').length, ready: doc?.readyState,
-              overflow: frame && box ? frame.getBoundingClientRect().right - box.getBoundingClientRect().right : 0,
-              widthGap: frame && box ? box.clientWidth - frame.getBoundingClientRect().width : 0,
+              overflow: paper && box ? paperLeft + paperWidth - box.getBoundingClientRect().right : 0,
+              widthGap: paper && box ? box.clientWidth - paperWidth : 0,
               a3: frameA3,
               chromeMatches: frameA3 === box?.classList.contains('is-a3') })
             if (!window.__stopPrintSamples) requestAnimationFrame(tick)

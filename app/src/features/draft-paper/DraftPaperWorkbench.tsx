@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Archive, ArrowDown, ArrowLeftRight, ArrowUp, Ellipsis, FolderPlus, PageBreak, PaperCheck, PaperStudent, RotateCcw, Save, Trash } from '../../icons'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -252,6 +252,22 @@ function createReplacementItemId() {
 }
 
 type PreviewFrame = { id: number; html: string; a3: boolean }
+
+// 纸边投影（0 12px 32px）往外最多约 44px；iframe 会切掉画在自己外面的部分。
+const PREVIEW_SHADOW_GUTTER_PX = 48
+
+// The iframe is the paper's native width plus a shadow gutter on each side, scaled
+// to fit, and shifted left so the paper itself stays centered in the box.
+function previewFrameGeometry(a3: boolean, scale: number, boxWidth: number): CSSProperties {
+  const paperWidth = a3 ? A3_FACE_NATIVE_WIDTH_PX : 794
+  const frameWidth = paperWidth + PREVIEW_SHADOW_GUTTER_PX * 2
+  const marginLeft = (boxWidth ? (boxWidth - paperWidth * scale) / 2 : 0) - PREVIEW_SHADOW_GUTTER_PX * scale
+  return {
+    width: `${frameWidth}px`,
+    marginLeft: `${marginLeft}px`,
+    ...(scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left' } : null),
+  }
+}
 
 export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode {
   const { draftPaperId, focusGroupId, onBackToWorkbench, onDraftChanged, runDraftWrite, waitForDraftWrites, shellNav, questionGroupById } = props
@@ -2401,11 +2417,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       // transform:scale mechanism the a4 branch already uses
                       // (never touched below) also shrinks a3's wider content
                       // to fit. a4 branch is byte-identical to before this cut.
-                      ...(frame.a3
-                        ? { width: `${A3_FACE_NATIVE_WIDTH_PX}px`, transform: `scale(${scaleFor(true)})`, transformOrigin: 'top left' }
-                        : scaleFor(false) < 1
-                          ? { transform: `scale(${scaleFor(false)})`, transformOrigin: 'top left' }
-                          : null),
+                      // 纸边的软投影要整条画出来：iframe 两侧各多出 PREVIEW_SHADOW_GUTTER_PX，
+                      // 再用负的 margin-left 拉回，纸还落在原来的位置，投影不被 iframe 边切成一道硬边
+                      // （Owner 2026-12-05：整卷页纸边那种渐变）。
+                      ...previewFrameGeometry(frame.a3, scaleFor(frame.a3), previewBoxWidth),
                     }}
                   />
                   ))}
