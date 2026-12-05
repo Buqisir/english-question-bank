@@ -140,7 +140,8 @@ async function bootstrap() {
   }
 
   const paperTarget = readPaperBrowseTarget(params)
-  if (paperTarget) {
+  // BUB-325 trial: a draft sheet reads slices, not this paper's whole open.
+  if (paperTarget && !params.has('sheet')) {
     startPaperBrowseBoot(paperTarget)
     preloadPaperFonts()
   }

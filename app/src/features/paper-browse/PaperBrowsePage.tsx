@@ -159,7 +159,7 @@ import {
   projectAssetBlocksToCanonicalConsumption,
 } from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
-import { loadPaperBrowseOpen, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
+import { loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
 import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
 import {
   buildClozeAnalysisSurfaceModel,
@@ -224,7 +224,7 @@ import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRa
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
-import { composePaperSheet, type PaperSheetItem, type PaperSheetSource } from './paperSheetComposite'
+import { composePaperSheet, projectPaperSliceAsset, type PaperSheetItem, type PaperSheetSource } from './paperSheetComposite'
 
 export type GroupModel =
   | {
@@ -1061,8 +1061,9 @@ const SIMILAR_PASSAGES_MODE_GROUP_TYPES = new Set(['cloze', 'sevenChoices'])
 // The paper page calls it once; a draft sheet calls it once per source paper.
 export function buildPaperSheetModels({ sourceAsset, canonicalConsumption, resolvedBase, loadedFigures,
   readingAnalysis, sevenChoicesAnalysis }: Pick<Awaited<ReturnType<typeof loadPaperBrowseOpen>>,
-  'sourceAsset' | 'canonicalConsumption' | 'resolvedBase' | 'loadedFigures' | 'readingAnalysis' | 'sevenChoicesAnalysis'>) {
-  const loadedAsset = projectAssetBlocksToCanonicalConsumption(sourceAsset, canonicalConsumption)
+  'sourceAsset' | 'canonicalConsumption' | 'resolvedBase' | 'loadedFigures' | 'readingAnalysis' | 'sevenChoicesAnalysis'>,
+projectAsset: (asset: PaperAssetV1, consumption: WholePaperConsumption) => PaperAssetV1 = projectAssetBlocksToCanonicalConsumption) {
+  const loadedAsset = projectAsset(sourceAsset, canonicalConsumption)
   const groupBlocks = loadedAsset.content.blocks.filter(
     (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
   )
@@ -1668,18 +1669,22 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         if (!authLease) throw new ApiError(403, 'No confirmed Paper Browse session')
         preloadPaperFonts()
         if (sheet) {
-          // BUB-325 trial: open every source paper the draft uses (the same
-          // open as the paper page), build its models, then lay the draft's
-          // groups out in draft order.
+          // BUB-325: read only the drafted groups of each source paper (one
+          // slice per paper), build their models, then lay the draft's groups
+          // out in draft order.
           const paperIds = [...new Set(sheet.items.map(item => item.sourcePaperId))]
+          const groupsByPaper = new Map(paperIds.map(id => [id,
+            [...new Set(sheet.items.filter(item => item.sourcePaperId === id).map(item => item.groupId))]]))
           const opened = await Promise.allSettled(paperIds.map(id =>
-            loadPaperBrowseOpen({ paperId: id, version: null, reviewRevision: null }, authLease, signal)))
+            loadPaperSlice(id, groupsByPaper.get(id)!, authLease, signal)))
           if (signal.aborted) return
           const sources = new Map<string, PaperSheetSource>()
           const unavailable = new Map<string, string>()
           opened.forEach((result, index) => {
             if (result.status === 'fulfilled') {
-              sources.set(paperIds[index], { ...buildPaperSheetModels(result.value), consumption: result.value.canonicalConsumption })
+              try {
+                sources.set(paperIds[index], { ...buildPaperSheetModels(result.value, projectPaperSliceAsset), consumption: result.value.canonicalConsumption })
+              } catch (error) { unavailable.set(paperIds[index], errorText(error, { subject: '来源卷' })) }
             } else unavailable.set(paperIds[index], errorText(result.reason, { subject: '来源卷' }))
           })
           const composed = composePaperSheet({ title: sheet.title, items: sheet.items, sources, unavailable })

@@ -11,6 +11,7 @@ import type { PaperAssetV1, PaperContentBlock } from '../../domain/paperAsset'
 import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient'
 import type { GroupModel } from './PaperBrowsePage'
 import { findWritingBlockRange } from '../paper-intelligence/writingPageModel.mjs'
+import { projectVisibleStructureBlocks } from './paperBrowseCanonicalAssetProjection'
 
 export type PaperSheetItem = { groupId: string; sourcePaperId: string }
 export type PaperSheetSource = {
@@ -25,6 +26,36 @@ type StructureNode = NonNullable<WholePaperConsumption['visibleStructure']>[numb
 
 function byGroupId<T>(list: ReadonlyArray<T> | undefined, groupId: string): T | undefined {
   return list?.find(entry => (entry as { groupId?: unknown })?.groupId === groupId)
+}
+
+/**
+ * The sheet's projection of a paper slice: the paper page's walk over the
+ * server's whole-paper visible structure (headings, instructions, page-break
+ * hints), keeping only the sliced Group blocks. The paper page's projection
+ * (projectAssetBlocksToCanonicalConsumption) also requires every Group of the
+ * paper, which a slice does not have; assertScreenSlice has already bound each
+ * sliced Group to its slot in that structure.
+ */
+export function projectPaperSliceAsset(asset: PaperAssetV1, consumption: WholePaperConsumption): PaperAssetV1 {
+  const sliced = new Set(consumption.selections.flatMap(selection => selection.groupIds))
+  if ([...sliced].some(groupId => !asset.content.groups[groupId])) throw new Error('Paper slice asset does not carry every sliced group')
+  if (!Array.isArray(consumption.visibleStructure)) {
+    // Plans before visible structure (manifest < 30): the asset's own order.
+    return { ...asset, content: { ...asset.content,
+      blocks: asset.content.blocks.filter(block => block.type !== 'group' || sliced.has(block.groupId)) } }
+  }
+  const structureGroupIds = new Set(consumption.visibleStructure.flatMap(node => node.kind === 'group' ? [node.groupId] : []))
+  const blocks = projectVisibleStructureBlocks(asset.content.blocks, consumption.visibleStructure, structureGroupIds)
+  const kept: PaperContentBlock[] = []
+  for (const [index, block] of blocks.entries()) {
+    if (block.type === 'group' && !sliced.has(block.groupId)) continue
+    if (block.type === 'pageBreakHint') {
+      const previous = blocks[index - 1]
+      if (previous?.type === 'group' && !sliced.has(previous.groupId)) continue
+    }
+    kept.push(block)
+  }
+  return { ...asset, content: { ...asset.content, blocks: kept } }
 }
 
 export function composePaperSheet({ title, items, sources, unavailable = new Map() }: {
