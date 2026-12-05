@@ -353,6 +353,26 @@ async function runPhaseB(browser) {
       assert('back on A4 the group tools are measured on the print again', printToolsGap !== null && printToolsGap < 48,
         JSON.stringify({ printToolsGap, tools: await page.locator('.draft-group-actions').count(),
           frameGroups: await page.evaluate(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelectorAll('[data-group-id]').length) }))
+      // A change on the print loads the new pages out of sight; the shown page never goes blank.
+      await page.evaluate(() => {
+        window.__printSamples = []
+        const tick = () => {
+          const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader)')?.contentDocument
+          window.__printSamples.push({ frames: document.querySelectorAll('.draft-a4-sheet iframe').length,
+            text: (doc?.body?.innerText || '').length, ready: doc?.readyState, fonts: doc?.fonts?.status })
+          if (!window.__stopPrintSamples) requestAnimationFrame(tick)
+        }
+        tick()
+      })
+      apiRequests.length = 0
+      await page.locator('.draft-paper-rail-item').first().getByRole('button', { name: /下移/ }).click()
+      await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 2, undefined, { timeout: 120_000 })
+      await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 1, undefined, { timeout: 30_000 })
+      const samples = await page.evaluate(() => { window.__stopPrintSamples = true; return window.__printSamples })
+      const blank = samples.filter((sample) => sample.text < 200 || sample.ready !== 'complete' || sample.fonts !== 'loaded')
+      assert('a print change swaps in loaded pages without a blank or unstyled flash',
+        samples.length > 0 && blank.length === 0 && apiRequests.filter((entry) => entry.includes('/pagination')).length === 1,
+        JSON.stringify({ samples: samples.length, blank: blank.slice(0, 3), apiRequests }))
       page.off('request', track)
     }
 

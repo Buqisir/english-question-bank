@@ -1020,3 +1020,13 @@
     padding: 32px 24px;
   }
 }
+
+/* BUB-325: the next paged print loads here, out of sight, and is swapped in
+   once loaded with its fonts, so the shown page never reloads blank. */
+.draft-a4-sheet iframe.draft-preview-loader {
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}

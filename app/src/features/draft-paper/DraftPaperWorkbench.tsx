@@ -251,6 +251,8 @@ function createReplacementItemId() {
   return `draft-item-${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
+type PreviewFrame = { id: number; html: string; a3: boolean }
+
 export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode {
   const { draftPaperId, focusGroupId, onBackToWorkbench, onDraftChanged, runDraftWrite, waitForDraftWrites, shellNav, questionGroupById } = props
   const [draftPaper, setDraftPaper] = useState<DraftPaper | null>(null)
@@ -760,9 +762,34 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const base = buildA4PreviewHtml(paginatedHtml)
     return draftPaper?.printForm === 'a3' ? applyA3Imposition(base) : base
   }, [paginatedHtml, draftPaper?.printForm, renderedSurfaceKey, surfaceKey])
+  // 新分页先在一个看不见的 iframe 里载好、字体到齐，再换到前面；旧页一直留到那一刻，
+  // 不再整页重载闪出空页框和线条（Owner 2026-12-05「删掉题组之后会一闪一些线条」）。
+  // Adjusted during render when previewHtml changes (React's "adjusting state
+  // when a prop changes" pattern). The first page of a draft shows directly.
+  const [previewFrames, setPreviewFrames] = useState<{
+    html: string
+    seq: number
+    shown: PreviewFrame | null
+    loading: PreviewFrame | null
+  }>({ html: '', seq: 0, shown: null, loading: null })
+  if (previewFrames.html !== previewHtml) {
+    const seq = previewFrames.seq + 1
+    const next: PreviewFrame = { id: seq, html: previewHtml, a3: draftPaper?.printForm === 'a3' }
+    setPreviewFrames(!previewHtml
+      ? { html: '', seq, shown: null, loading: null }
+      : !previewFrames.shown
+        ? { html: previewHtml, seq, shown: next, loading: null }
+        : previewFrames.shown.html === previewHtml
+          ? { ...previewFrames, html: previewHtml, seq, loading: null }
+          : { ...previewFrames, html: previewHtml, seq, loading: next })
+  }
+  const shownFrame = previewFrames.shown
+  const loadingFrame = previewFrames.loading
   // 卷面落后于左栏：分页还没按当前的题组表排出来，或者删、加的保存还没回来。
-  // On the sheet only an unanswered save makes it lag behind the rail.
-  const previewStale = sheetMode ? layoutSavesPending > 0 : renderedPaginationKey !== paginationKey || layoutSavesPending > 0
+  // On the sheet only an unanswered save makes it lag behind the rail; on the
+  // print, a new page still loading behind the shown one counts too.
+  const previewStale = sheetMode ? layoutSavesPending > 0
+    : renderedPaginationKey !== paginationKey || layoutSavesPending > 0 || loadingFrame !== null
   const previewFailed = !sheetMode && !previewStale && paginationStatus === 'error'
   // 改动已经存上、重排卷面却没成功（2026-12-02，Owner 报「删了还在」）：留着的旧卷面是改之前的样子，
   // 删掉的题组还印在上面。这时卷面压暗、写明「已保存，卷面没刷新」，顶栏也不只写「已保存」。
@@ -846,11 +873,36 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // tagged by the previous one. Adjusted during render (React's documented
   // "adjusting state when a prop changes" pattern) rather than in an effect,
   // to avoid the extra render-then-effect-then-render round trip.
-  const previousPreviewHtmlRef = useRef(previewHtml)
-  if (previousPreviewHtmlRef.current !== previewHtml) {
-    previousPreviewHtmlRef.current = previewHtml
+  // With the buffered frames the shown document changes when a loaded frame
+  // is swapped in (or the first frame mounts), not when previewHtml changes.
+  const previousShownFrameRef = useRef(shownFrame?.id)
+  if (previousShownFrameRef.current !== shownFrame?.id) {
+    previousShownFrameRef.current = shownFrame?.id
     if (previewReady) setPreviewReady(false)
   }
+  const loaderRef = useRef<HTMLIFrameElement | null>(null)
+  const swappedFrameRef = useRef<number | null>(null)
+  function handleLoaderLoad(frameId: number) {
+    const doc = loaderRef.current?.contentDocument
+    if (!doc) return
+    const swap = () => {
+      if (loaderRef.current?.contentDocument !== doc) return
+      swappedFrameRef.current = frameId
+      setPreviewFrames((current) => current.loading?.id === frameId
+        ? { ...current, shown: current.loading, loading: null } : current)
+    }
+    const fontsReady = doc.fonts?.ready
+    if (fontsReady) fontsReady.then(swap, swap)
+    else swap()
+  }
+  // A swapped-in frame has already loaded, so its onLoad will not fire again: measure it now.
+  useLayoutEffect(() => {
+    if (shownFrame && swappedFrameRef.current === shownFrame.id) {
+      swappedFrameRef.current = null
+      handleIframeLoad()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownFrame?.id])
 
   // Where a group starts on screen, on the sheet or in the paged print.
   function groupClientTop(groupId: string): number | null {
@@ -2309,13 +2361,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     还没有题组。在找题结果里点「加入草稿卷」，题就会排进这张纸。
                   </EmptyState>
                 </div>
-              ) : previewHtml ? (
+              ) : shownFrame ? (
                 <>
+                  {[shownFrame, loadingFrame].map((frame) => frame && (
                   <iframe
-                    ref={iframeRef}
-                    title="草稿卷 A4 预览"
-                    srcDoc={previewHtml}
-                    onLoad={handleIframeLoad}
+                    key={frame.id}
+                    ref={frame === shownFrame ? iframeRef : loaderRef}
+                    title={frame === shownFrame ? '草稿卷 A4 预览' : '草稿卷 A4 预览（正在载入新分页）'}
+                    srcDoc={frame.html}
+                    onLoad={frame === shownFrame ? handleIframeLoad : () => handleLoaderLoad(frame.id)}
+                    tabIndex={frame === shownFrame ? undefined : -1}
+                    aria-hidden={frame === shownFrame ? undefined : true}
+                    className={frame === shownFrame ? undefined : 'draft-preview-loader'}
                     style={{
                       height: `${nativeContentHeight}px`,
                       // a3-imposition (plan.md Must Do 2): the iframe's own
@@ -2325,13 +2382,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       // transform:scale mechanism the a4 branch already uses
                       // (never touched below) also shrinks a3's wider content
                       // to fit. a4 branch is byte-identical to before this cut.
-                      ...(draftPaper.printForm === 'a3'
+                      ...(frame.a3
                         ? { width: `${A3_FACE_NATIVE_WIDTH_PX}px`, transform: `scale(${previewScale})`, transformOrigin: 'top left' }
                         : previewScale < 1
                           ? { transform: `scale(${previewScale})`, transformOrigin: 'top left' }
                           : null),
                     }}
                   />
+                  ))}
                   {/* 走查卡点 2（Owner 2026-11-14 第四节第 2 条）：重排期间旧卷面
                       留着，上面盖一层遮罩和一行字；没成功时去掉遮罩，留旧卷面，写
                       一行原因和「重试」。遮罩挂在 .draft-a4-sheet 上、iframe 外面，
