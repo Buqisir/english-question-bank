@@ -141,6 +141,11 @@ function projectListeningConsumerGroup(input, occurrence) {
     ...(occurrence.firstSectionPlayback === undefined
       ? {}
       : { firstSectionPlayback: occurrence.firstSectionPlayback }),
+    // A draft sheet's renumbered occurrence (draftQuestionNumbers.mjs) keeps
+    // its source lead number for the short/long-form chrome (BUB-325).
+    ...(Number.isInteger(occurrence.sourceLeadQuestionNo)
+      ? { sourceLeadQuestionNo: occurrence.sourceLeadQuestionNo }
+      : {}),
     segments: occurrence.transcriptSegments.map(({ segmentId, questionIds }) => ({
       segmentId,
       questionIds: structuredClone(questionIds),

@@ -8,6 +8,8 @@ export type ListeningPresentationGroup = {
     readonly example?: { readonly state: 'not_supplied' }
       | ({ readonly state: 'provided' } & NonNullable<ListeningPresentation['example']>)
   }
+  /** A draft's renumbered listening Group keeps its source lead number here. */
+  readonly sourceLeadQuestionNo?: number
   readonly questions: ReadonlyArray<{ readonly questionId: string; readonly questionNo: number }>
   readonly segments: ReadonlyArray<{
     readonly segmentId: string

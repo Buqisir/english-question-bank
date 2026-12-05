@@ -64,7 +64,7 @@ import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
-import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
+import { ensurePaperFontRuns, PaperFontError, requiredPaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
@@ -224,7 +224,8 @@ import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRa
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
-import { composePaperSheet, projectPaperSliceAsset, type PaperSheetItem, type PaperSheetSource } from './paperSheetComposite'
+import { composePaperSheet, missingGlyphText, numberPaperSheet, paperPageHref, projectPaperSliceAsset, type PaperSheetItem,
+  type PaperSheetSource } from './paperSheetComposite'
 
 export type GroupModel =
   | {
@@ -265,7 +266,8 @@ export type GroupModel =
     }
   | { kind: 'errorCorrection'; paragraphs: Array<{ paragraphId: string; nodes: Array<{ type: 'text'; text: string }> }> }
   | { kind: 'unsupported'; groupType: string }
-  | { kind: 'error'; message: string }
+  /** openHref (draft sheet only): where the placeholder sends the teacher to see the group. */
+  | { kind: 'error'; message: string; openHref?: string }
 
 
 const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
@@ -1682,18 +1684,50 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             loadPaperSlice(id, groupsByPaper.get(id)!, authLease, signal, sheetBootClaim?.responses.get(urls[index]))))
           if (signal.aborted) return
           sheetBootClaim?.finish()
+          // DP2-SPEC-3: number the draft 1..N before any model is built, so
+          // every family shows the draft numbers (numberPaperSheet).
+          const slices = new Map(opened.flatMap((result, index) => result.status === 'fulfilled'
+            ? [[paperIds[index], { consumption: result.value.canonicalConsumption, asset: result.value.sourceAsset }] as const] : []))
+          const numbering = numberPaperSheet(sheet.items, slices)
           const sources = new Map<string, PaperSheetSource>()
           const unavailable = new Map<string, string>()
           opened.forEach((result, index) => {
             if (result.status === 'fulfilled') {
+              const consumption = numbering.consumptions.get(paperIds[index])!
               try {
-                sources.set(paperIds[index], { ...buildPaperSheetModels(result.value, projectPaperSliceAsset), consumption: result.value.canonicalConsumption })
-              } catch (error) { unavailable.set(paperIds[index], errorText(error, { subject: '来源卷' })) }
+                sources.set(paperIds[index], { ...buildPaperSheetModels({ ...result.value, canonicalConsumption: consumption },
+                  projectPaperSliceAsset), consumption })
+              } catch (error) {
+                console.error('Draft sheet source failed:', paperIds[index], error)
+                unavailable.set(paperIds[index], errorText(error, { subject: '来源卷' }))
+              }
             } else unavailable.set(paperIds[index], errorText(result.reason, { subject: '来源卷' }))
           })
-          const composed = composePaperSheet({ title: sheet.title, items: sheet.items, sources, unavailable })
+          const composed = composePaperSheet({ title: sheet.title, items: sheet.items, sources, unavailable,
+            numberById: numbering.numberById })
+          // Fonts are checked group by group: a group whose text the paper
+          // fonts cannot draw becomes a placeholder; the rest of the draft
+          // still shows.
+          for (const [groupId, entry] of Object.entries(composed.models)) {
+            if (entry.kind === 'error') continue
+            const groupAsset = { ...composed.asset, content: { ...composed.asset.content, blocks: [{ type: 'group' as const, groupId }] } }
+            try {
+              requiredPaperFontRuns(paperBrowseFontRuns(groupAsset, composed.consumption, { [groupId]: entry }, sevenChoicesBankHeading))
+            } catch (error) {
+              if (!(error instanceof PaperFontError)) throw error
+              const item = sheet.items.find(candidate => candidate.groupId === groupId)!
+              const reason = missingGlyphText(error)
+              composed.missing.push({ ...item, reason })
+              composed.models[groupId] = { kind: 'error', message: reason, openHref: paperPageHref(item.sourcePaperId, groupId) }
+            }
+          }
+          if (numbering.numbersUncertainAfter) {
+            const entry = composed.models[numbering.numbersUncertainAfter]
+            if (entry?.kind === 'error') composed.models[numbering.numbersUncertainAfter] = { ...entry,
+              message: `${entry.message}；这组的题数不知道，后面的题号可能和打印版对不上` }
+          }
           ;(window as unknown as { __paperSheet?: unknown }).__paperSheet = {
-            missing: composed.missing, sources: paperIds.length,
+            missing: composed.missing, sources: paperIds.length, numbersUncertainAfter: numbering.numbersUncertainAfter,
             bytes: opened.map(result => result.status === 'fulfilled' ? result.value.byteLength : 0) }
           await ensurePaperFontRuns(paperBrowseFontRuns(composed.asset, composed.consumption, composed.models, sevenChoicesBankHeading))
           if (signal.aborted) return
@@ -3134,6 +3168,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     // 还没来：灰块由调用处的 SkeletonGate 画（2026-11-15 第二轮，原来是一行「加载中…」）。
     if (!entry) return null
     if (entry.kind === 'error') {
+      if (entry.openHref) return (
+        // BUB-325: a draft group the sheet cannot draw keeps its place.
+        <div className="paper-browse-placeholder" data-paper-sheet-placeholder={groupId}>
+          这组暂时不能在卷面上显示：{entry.message}。<a href={entry.openHref}>在原卷里看这组</a>
+        </div>
+      )
       return <div className="paper-browse-placeholder">该题组暂不可预览：{entry.message}</div>
     }
     if (entry.kind === 'errorCorrection') return (
@@ -4673,7 +4713,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         )}
         {railParts.map((part, partIndex) => (
           <div
-            key={part.anchor}
+            // A draft sheet can hold two writing parts from different
+            // source papers with the same part id (BUB-325).
+            key={`${part.anchor}:${partIndex}`}
             className={`paper-browse-rail-part${
               partIndex === 0 ? ' paper-browse-rail-part--first' : ''
             }`}
@@ -4700,7 +4742,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 const card = questionGroupById.get(g.anchor)
                 // Use the same task name in both rail widths, with
                 // 「书面表达」 for the national-legacy application slot.
-                const canonicalTitle = canonicalRailLabel(consumptionForGroup(g.anchor), g.anchor)
+                const sheetReadingLetter = sheet && groupModels[g.anchor]?.kind === 'reading'
+                  ? (groupModels[g.anchor] as Extract<GroupModel, { kind: 'reading' }>).model.canonicalReadingPassageLetter
+                  : undefined
+                // A draft sheet names a passage by its letter in the draft, not in its source paper.
+                const canonicalTitle = sheetReadingLetter ? `阅读 ${sheetReadingLetter}`
+                  : canonicalRailLabel(consumptionForGroup(g.anchor), g.anchor)
                 const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)
                 const displayTitle = railShortLabel(fullTitle)
                 const inCurrentDraft = card?.draftPaperButtonState === 'in_current_draft'
