@@ -2,7 +2,7 @@ import { reviewCompatibilityShapeAvailable } from './reviewCompatibilitySchema.m
 import { REVIEW_BACKFILL_WORKER_BUDGET, isTransientReviewFailure, reviewBackfillRetryState } from './reviewRecoveryPolicy.mjs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
-import { lstatSync, statfsSync } from 'node:fs'
+import { lstatSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { reviewBuildIdentityProvider } from './reviewBuildIdentity.mjs'
@@ -12,6 +12,7 @@ import { runReviewCompatibilityWorker } from './runReviewCompatibilityWorker.mjs
 import { acquireReviewCompatibilityLeader, reviewCompatibilityBusy } from './reviewCompatibilityScheduling.mjs'
 import { backfillScopeSql, readReviewSubjectBackfillStatus, reviewSubjectBackfillEnabled } from './reviewSubjectBackfillStatus.mjs'
 import { REVIEW_BACKFILL_FILE_BUDGET } from './reviewSubjectBackfill.mjs'
+import { reviewDiskPause } from './reviewDiskGuard.mjs'
 
 export const REVIEW_BACKFILL_BUDGET = Object.freeze({
   ...REVIEW_BACKFILL_WORKER_BUDGET, batchSize: 1, scanLimit: 5, ...REVIEW_BACKFILL_FILE_BUDGET,
@@ -195,11 +196,8 @@ export function createAutomaticReviewSubjectBackfillStore({ dbPath, filesRoot })
     try {
       if (reviewCompatibilityBusy()) return { paused: 'ACTIVITY_PENDING', results: [] }
       await target.ready({ signal })
-      const disk = statfsSync(tmpdir())
-      const free = disk.bavail * disk.bsize
-      if (free < 10 * 1024 ** 3) return {
-        paused: free < 7 * 1024 ** 3 ? 'DISK_STOP_BELOW_7_GIB' : 'DISK_WAIT_BELOW_10_GIB', results: [],
-      }
+      const diskPause = reviewDiskPause(tmpdir())
+      if (diskPause) return { paused: diskPause, results: [] }
       const job = scan()
       if (!job) return { results: [] }
       const output = await compute(job, { signal, leaderLease: leader.lease })
