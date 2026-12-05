@@ -158,9 +158,11 @@ async function bootstrap() {
   }
 
   tracePaperOpen('bootstrap-start')
+  // 整卷页按需加载（BUB-332）：直接打开整卷页时，整卷页代码块和 App 一起拿，不多等一轮。
   const [{ default: App }, { AuthGate }] = await Promise.all([
     import('./App.tsx'),
     import('./auth/AuthGate.tsx'),
+    paperTarget ? import('./features/paper-browse/paperBrowsePageLoader.ts').then((loader) => loader.loadPaperBrowsePage()) : null,
   ])
   tracePaperOpen('bootstrap-ready')
   root.render(
