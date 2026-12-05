@@ -35,7 +35,8 @@ import { createDraftPaperRoutes } from '../server/draft-paper/draftPaperRoutes.m
 import { createExportRoutes } from '../server/exports/exportRoutes.mjs'
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
 import { createMySpaceRoutes } from '../server/my-space/mySpaceRoutes.mjs'
-import { PAPER_FONT_UNAVAILABLE_TEXT } from '../server/paper-fonts.mjs'
+import { PAPER_FONT_MISSING_TEXT, PAPER_FONT_UNAVAILABLE_TEXT } from '../server/paper-fonts.mjs'
+import { sendVocabularyError } from '../server/vocabulary/vocabularyRoutes.mjs'
 
 let passed = 0
 let failed = 0
@@ -455,10 +456,13 @@ const undeclaredFontThrower = () => {
 }
 const realConsoleError = console.error
 console.error = () => {}
+// Server-side error logs (observability.mjs) write to stderr directly.
+const realStderrWriteP = process.stderr.write
+process.stderr.write = () => true
 const isFontResponse = (result, { status = 503, retryable = true } = {}) => {
   const body = decodeBody(result)
   return result.statusCode === status && body?.code === 'PAPER_FONT_UNAVAILABLE' && body?.retryable === retryable
-    && body?.error === PAPER_FONT_UNAVAILABLE_TEXT
+    && body?.error === (retryable ? PAPER_FONT_UNAVAILABLE_TEXT : PAPER_FONT_MISSING_TEXT)
 }
 const fontResults = []
 const undeclaredFontResults = []
@@ -515,13 +519,115 @@ for (const [lane, method, pathname] of [
   fontResults.push(['import-review natural PDF', response])
 }
 console.error = realConsoleError
+process.stderr.write = realStderrWriteP
 for (const [lane, result] of fontResults) {
   assert(`P. ${lane}: PAPER_FONT_UNAVAILABLE -> 503 retryable with the fixed Chinese text`, isFontResponse(result),
     `status=${result.statusCode} body=${result.body}`)
 }
 for (const [lane, result] of undeclaredFontResults) {
-  assert(`P. ${lane}: undeclared paper face -> 422 not retryable with the fixed Chinese text`,
+  assert(`P. ${lane}: undeclared paper face -> 422 not retryable, text does not ask to retry`,
     isFontResponse(result, { status: 422, retryable: false }), `status=${result.statusCode} body=${result.body}`)
+}
+
+// BUB-323 B3: the two font texts differ, and the 422 one does not ask for a retry.
+assert('P. retryable and non-retryable font texts differ', PAPER_FONT_UNAVAILABLE_TEXT !== PAPER_FONT_MISSING_TEXT)
+assert('P. the non-retryable font text does not say 稍后再试', !PAPER_FONT_MISSING_TEXT.includes('稍后再试'))
+
+// --- Case Q (BUB-323 B2): render timeouts and Chromium disconnects classify the
+// same on every rendering route: 503, fixed Chinese, code, retryable — never
+// 400/500 with the English Playwright message.
+const transientThrows = {
+  RENDER_TIMEOUT: () => {
+    throw Object.assign(new Error('page.setContent: Timeout 30000ms exceeded.'), { name: 'TimeoutError' })
+  },
+  RENDERER_DISCONNECTED: () => {
+    throw new Error('page.pdf: Target page, context or browser has been closed')
+  },
+}
+const sendJsonStub = (res, statusCode, body) => { res.writeHead(statusCode); res.end(JSON.stringify(body)) }
+const transientLanes = {
+  'draft print-pdf': thrower => runPrintPdf(thrower),
+  'export print-pdf': async (thrower) => {
+    const route = findRoute(exportRoutes, 'POST', '/api/exports/print-pdf')
+    const response = { ...createResponse(), setHeader() {} }
+    await route.handle({ request: { method: 'POST' }, response, url: new URL('http://localhost/api/exports/print-pdf'),
+      match: '/api/exports/print-pdf'.match(route.pattern),
+      context: { ...exportContext, draftPaperStore: { getAssemblyPaperProduct: thrower } } })
+    return response
+  },
+  'my-space save PDF': async (thrower) => {
+    const pathname = '/api/my-space/artifacts'
+    const route = findRoute(createMySpaceRoutes(), 'POST', pathname)
+    const response = createResponse()
+    await route.handle({ request: {}, response, url: new URL(`http://localhost${pathname}`), match: pathname.match(route.pattern), context: {
+      resolveDataUserId() { return 'user-self' },
+      async readJsonBody() { return { draftPaperId: 'draft-1', product: 'student' } },
+      sendJson: sendJsonStub,
+      draftPaperStore: { exportDraftPaperPdf: thrower },
+    } })
+    return response
+  },
+  'import-review natural PDF': async (thrower) => {
+    const pathname = '/api/import-review-preview/revisions/rev-1/pdf'
+    const route = findRoute(createImportReviewRoutes({ getStore: thrower, buildPrintHtml: () => '' }), 'GET', pathname)
+    const response = { ...createResponse(), setHeader() {} }
+    await route.handle({ request: { headers: {} }, response, url: new URL(`http://localhost${pathname}?version=student`),
+      match: pathname.match(route.pattern), context: { session: { role: 'owner', accountKind: 'human' }, sendJson: sendJsonStub } })
+    return response
+  },
+}
+console.error = () => {}
+const realStderrWrite = process.stderr.write
+process.stderr.write = () => true
+const transientResults = []
+for (const [code, thrower] of Object.entries(transientThrows)) {
+  for (const [lane, run] of Object.entries(transientLanes)) transientResults.push([lane, code, await run(thrower)])
+}
+process.stderr.write = realStderrWrite
+console.error = realConsoleError
+for (const [lane, code, result] of transientResults) {
+  const body = decodeBody(result)
+  assert(`Q. ${lane}: ${code} -> 503 + fixed Chinese + retryable`,
+    result.statusCode === 503 && body?.code === code && body?.retryable === true
+      && /[\u4e00-\u9fff]/.test(body?.error || '') && !/Timeout|Target page/.test(body?.error || ''),
+    `status=${result.statusCode} body=${result.body}`)
+}
+// Vocabulary PDF routes all catch into sendVocabularyError.
+{
+  const silence = process.stderr.write
+  process.stderr.write = () => true
+  const results = {}
+  for (const [code, thrower] of Object.entries(transientThrows)) {
+    const response = { ...createResponse(), headersSent: false }
+    try { thrower() } catch (error) { sendVocabularyError(response, { sendJson: sendJsonStub }, error) }
+    results[code] = response
+  }
+  let busyRethrown = false
+  try {
+    sendVocabularyError({ ...createResponse(), headersSent: false }, { sendJson: sendJsonStub },
+      Object.assign(new Error('database is locked'), { code: 'SQLITE_BUSY' }))
+  } catch { busyRethrown = true }
+  let sentRethrown = false
+  try {
+    transientThrows.RENDER_TIMEOUT()
+  } catch (error) {
+    try { sendVocabularyError({ ...createResponse(), headersSent: true }, { sendJson: sendJsonStub }, error) } catch { sentRethrown = true }
+  }
+  process.stderr.write = silence
+  for (const [code, result] of Object.entries(results)) {
+    const body = decodeBody(result)
+    assert(`Q. vocabulary PDF: ${code} -> 503 + fixed Chinese (error and message) + retryable`,
+      result.statusCode === 503 && body?.code === code && body?.retryable === true && body?.message === body?.error
+        && /[\u4e00-\u9fff]/.test(body?.error || ''), `status=${result.statusCode} body=${result.body}`)
+  }
+  assert('Q. vocabulary: database busy still goes to the global 409 handler', busyRethrown)
+  assert('Q. vocabulary: after headers were sent the error goes to the global handler', sentRethrown)
+}
+// My Space: a per-item data error whose message contains "not found" is a 400, not a 503.
+{
+  const response = await transientLanes['my-space save PDF'](() => { throw new Error('questionGroupId not found: g1') })
+  assert('Q. my-space save: "questionGroupId not found" stays 400 (no substring 503)', response.statusCode === 400,
+    `status=${response.statusCode} body=${response.body}`)
 }
 
 if (failed > 0) {

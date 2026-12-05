@@ -251,7 +251,7 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
       throw Object.assign(new Error(
         `renderPaginatedPaper: paged.js pagination did not complete within ${PAGEDJS_TIMEOUT_MS}ms ` +
           `(${error instanceof Error ? error.message : String(error)})`,
-      ), { code: 'RENDER_TIMEOUT' })
+      ), { code: 'RENDER_TIMEOUT', renderStep: 'pagedjs' })
     }
     phaseDone('pagedMs')
     const pageCount = await page.evaluate(() => window.__pagedPageCount)

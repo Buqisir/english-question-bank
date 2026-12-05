@@ -1,4 +1,5 @@
 import { defineRoute } from '../router/index.mjs'
+import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
 import archiver from 'archiver'
 import { readFileSync } from 'node:fs'
 import {
@@ -78,9 +79,17 @@ function readOptionalQueryPart(request, name) {
   return new URL(request.url ?? '/', 'http://localhost').searchParams.get(name)?.trim() || null
 }
 
-function sendVocabularyError(response, context, error) {
+// Exported for scripts/verify-print-pdf-error-classification.mjs only.
+export function sendVocabularyError(response, context, error) {
   if (error instanceof VocabularyStoreError) {
     context.sendJson(response, error.status, { error: error.code, message: error.message })
+    return
+  }
+  // BUB-323 B2: 词汇 PDF 排版超时或 Chromium 断开时回 503 + 中文 + 可重试，不再落到全局 500 英文原文。
+  // 只接排版这两类：数据库正忙照旧走全局 409；响应头已发出时交给全局处理器（只记一次）。
+  if (!response.headersSent && ['RENDER_TIMEOUT', 'RENDERER_DISCONNECTED'].includes(transientErrorCode(error))) {
+    const transient = transientErrorResponse(error, { lane: 'vocabulary' })
+    context.sendJson(response, transient.status, { ...transient.body, message: transient.body.error })
     return
   }
   throw error

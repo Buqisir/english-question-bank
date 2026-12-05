@@ -15,6 +15,12 @@ import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
+import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
+import { createHealthRoutes } from './healthRoutes.mjs'
+import {
+  inflightCount, installProcessLifecycleLogging, logError, observeRequest, routeTemplate, setRequestRoute,
+  startEventLoopMonitor,
+} from './observability.mjs'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
@@ -458,6 +464,7 @@ serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 
 const serverRoutes = [
   ...h1Routes,
+  ...createHealthRoutes({ openDatabase, openUserDatabase }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
   ...createMySpaceRoutes(),
@@ -3994,6 +4001,7 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'POST', pattern: /^\/api\/auth\/login$/ },
   { method: 'GET', pattern: /^\/api\/auth\/me$/ },
   { method: 'GET', pattern: /^\/api\/health$/ },
+  { method: 'GET', pattern: /^\/api\/health\/deep$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/dictation\/[^/]+$/ },
   ...publicListeningNotebookRoutes,
@@ -4113,7 +4121,47 @@ function ownerGateBeforeHandle(route, { response, context }) {
   return true
 }
 
-const server = createServer(async (request, response) => {
+// BUB-323: route templates for the request log, one per route object.
+const routeTemplates = new WeakMap()
+function noteMatchedRoute(route) {
+  let template = routeTemplates.get(route)
+  if (!template) {
+    template = routeTemplate(route.pattern)
+    routeTemplates.set(route, template)
+  }
+  setRequestRoute(template)
+}
+
+// BUB-323 B4: set once SIGTERM/SIGINT arrives. New requests on still-open
+// keep-alive connections get a retryable 503 instead of starting work the
+// process will not finish; in-flight requests run to completion.
+let draining = false
+const SERVER_RESTARTING_BODY = { error: '服务正在重启，请稍后再试', code: 'SERVER_RESTARTING', retryable: true }
+
+const server = createServer((request, response) => {
+  observeRequest(request, response, () => handleRequest(request, response)).catch((error) => {
+    // The error path itself failed (e.g. a write after headers were sent).
+    // Log and cut the connection instead of letting the rejection crash the process.
+    logError('request-error', error, {
+      reqId: response.getHeader('x-request-id'), status: response.headersSent ? response.statusCode : 500, phase: 'error-handler',
+    })
+    response.destroy()
+  })
+})
+
+// BUB-323 B1: keep idle upstream connections open longer than Caddy does
+// (reverse_proxy keepalive default 2m), so Caddy never reuses a connection
+// Node has just closed — a POST/PATCH/DELETE sent on it is not retried and
+// becomes a 502. headersTimeout must stay above keepAliveTimeout.
+server.keepAliveTimeout = 130_000
+server.headersTimeout = 131_000
+
+async function handleRequest(request, response) {
+  if (draining) {
+    response.setHeader('connection', 'close')
+    sendJson(response, 503, SERVER_RESTARTING_BODY)
+    return
+  }
   if (!request.url) {
     sendJson(response, 400, { error: 'Missing URL' })
     return
@@ -4175,9 +4223,10 @@ const server = createServer(async (request, response) => {
         context: authResult.session
           ? { ...serverContext, session: authResult.session, authMode: authResult.authMode }
           : { ...serverContext, authMode: authResult.authMode, ...(authResult.agent ? { agent: authResult.agent } : {}) },
-      }, { beforeHandle: ownerGateBeforeHandle })) return true
+      }, { beforeHandle: ownerGateBeforeHandle, onMatch: noteMatchedRoute })) return true
 
       if (request.method === 'GET' && url.pathname === '/api/ai/verify-trace') {
+        setRequestRoute('/api/ai/verify-trace')
         const traceId = url.searchParams.get('traceId')?.trim()
         if (!traceId) {
           sendJson(response, 400, { error: 'Missing traceId' })
@@ -4219,9 +4268,20 @@ const server = createServer(async (request, response) => {
     }
     if (error.errcode === 5 || error.code === 'SQLITE_BUSY' || /database is locked|database is busy/.test(message)) {
       sendJson(response, 409, { error: '数据库正忙，稍后重试。', code: 'DATABASE_BUSY', retryable: true })
-    } else sendJson(response, 500, { error: message })
+      return
+    }
+    // BUB-323 A2: keep the original error server-side; the request id in the
+    // body and the x-request-id header finds it in the log.
+    logError('request-error', error, { status: 500, method: request.method })
+    if (response.headersSent) {
+      // A handler failed mid-stream: the status is already sent. Cut the
+      // response so the client sees a failure instead of a truncated success.
+      response.destroy()
+      return
+    }
+    sendJson(response, 500, { error: message, requestId: response.getHeader('x-request-id') })
   }
-})
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   if (existsSync(dbPath)) {
@@ -4251,13 +4311,35 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     onError(error) { console.error('[review-compatibility]', error.code || 'WORKER_FAILED') },
   })
   server.once('close', () => { singlePaperPromotionService.stop(); void compatibilityWorker.stop() })
-  const shutdown = async () => {
+  // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
+  // accepting, let in-flight requests (renders included) finish within
+  // SHUTDOWN_DRAIN_MS, then close Chromium ourselves and exit. Must stay below
+  // systemd's TimeoutStopSec (default 90 s), after which it sends SIGKILL.
+  const SHUTDOWN_DRAIN_MS = 60_000
+  const shutdown = async (signal) => {
+    lifecycle.noteSignal(signal)
+    // SIGINT after SIGTERM (or the reverse) does not start a second drain. The
+    // handlers are registered with once, so a repeat of the same signal falls
+    // back to Node's default and exits at once (a forced stop, e.g. Ctrl-C twice).
+    if (draining) return
+    draining = true
     const closed = new Promise(resolve => server.close(resolve))
     server.closeIdleConnections()
-    await Promise.all([closed, compatibilityWorker.stop()])
+    const deadline = Date.now() + SHUTDOWN_DRAIN_MS
+    while (inflightCount() > 0 && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+    }
+    server.closeAllConnections()
+    // A failed cleanup step is logged, not left as an unhandled rejection that
+    // would read as a crash; the exit stays a clean signal exit.
+    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool()])
+    for (const step of steps) if (step.status === 'rejected') logError('shutdown-step-failed', step.reason, { signal })
+    process.exit(0)
   }
-  process.once('SIGTERM', shutdown)
-  process.once('SIGINT', shutdown)
+  process.once('SIGTERM', () => { void shutdown('SIGTERM') })
+  process.once('SIGINT', () => { void shutdown('SIGINT') })
+  const lifecycle = installProcessLifecycleLogging()
+  startEventLoopMonitor()
 
   {
     const db = openUserDatabase({ readOnly: true })

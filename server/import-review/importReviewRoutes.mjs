@@ -10,6 +10,7 @@ import { defineRoute } from '../router/index.mjs'
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
+import { transientErrorResponse } from '../renderErrors.mjs'
 import { buildCompanionAnalysisHtml } from '../exports/companionAnalysisRenderer.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
@@ -45,6 +46,11 @@ function bearerToken(request) {
 function sendError(response, context, error) {
   const font = paperFontUnavailableResponse(error)
   if (font) return context.sendJson(response, font.status, font.body)
+  // BUB-323 B2: 只接管没有自带 status 的错误（导卷审核自己的 reviewError 照旧）。
+  if (!error?.status) {
+    const transient = transientErrorResponse(error, { lane: 'import-review' })
+    if (transient) return context.sendJson(response, transient.status, transient.body)
+  }
   context.sendJson(response, Number(error?.status || 500), {
     error: error instanceof Error ? error.message : String(error),
     code: error?.code || 'IMPORT_REVIEW_FAILED',

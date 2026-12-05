@@ -21,7 +21,10 @@ export function defineRoute(method, pattern, handle, options = {}) {
 // `runRoutes` returns true without calling `handle`. The one caller (api.mjs)
 // uses this hook for the owner/member route gate; router/index.mjs itself has no
 // opinion on what `beforeHandle` checks.
-export async function runRoutes(routes, { request, response, url, context }, { beforeHandle } = {}) {
+//
+// `onMatch` (BUB-323) is likewise optional and policy-free: it is told which
+// route matched, before `beforeHandle`, so the caller can log the route.
+export async function runRoutes(routes, { request, response, url, context }, { beforeHandle, onMatch } = {}) {
   for (const route of routes) {
     if (request.method !== route.method) {
       continue
@@ -31,6 +34,8 @@ export async function runRoutes(routes, { request, response, url, context }, { b
     if (!match) {
       continue
     }
+
+    if (onMatch) onMatch(route)
 
     if (beforeHandle && (await beforeHandle(route, { request, response, url, match, context }))) {
       return true
