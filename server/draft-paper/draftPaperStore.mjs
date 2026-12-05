@@ -34,6 +34,7 @@ import {
 import { renderPaginatedPaper } from './paginationRenderer.mjs'
 import { recordServerPhase } from '../serverTiming.mjs'
 import { withWebPaperFonts } from '../paper-fonts.mjs'
+import { createDraftPreviewHistory } from './draftPreviewHistory.mjs'
 // planStudentProductPdf / renderExplicitStudentProductPdf serve only
 // getAssemblyPaperProduct (the standard-paper editions). Teacher drafts render
 // once through renderDraftProduct below (draft-paper-v2 spec sections 2 and 5).
@@ -299,6 +300,9 @@ export function createDraftPaperStore({
   // sources row. Cards carry a cleaned region (shared/paperRegion.mjs); the
   // stored source_paper_id key must keep the raw one.
   selectStoredSourceFields,
+  // BUB-368: recent web-font previews (draftPreviewHistory.mjs). Tests pass a
+  // small one to exercise eviction.
+  previewHistory = createDraftPreviewHistory(),
 }) {
   // draft-desk-b step4 (SW-5 retirement): `exportDir` and `rootDir` used to be
   // required here — the old exportDraftPaperPdf wrote a Vivliostyle-built PDF to a
@@ -349,49 +353,6 @@ export function createDraftPaperStore({
       const oldestKey = draftPaginationCache.keys().next().value
       draftPaginationCache.delete(oldestKey)
     }
-  }
-
-  // BUB-368: recent web-font previews per draft and product, newest first.
-  // Bounded per key and by total size (UTF-16 bytes of the HTML). One web-font
-  // preview of a 16-group paper is roughly 0.5 to 1.5 MB, so 64 MB holds tens
-  // of drafts' recent layouts.
-  const DRAFT_PREVIEW_HISTORY_PER_KEY = 4
-  const DRAFT_PREVIEW_HISTORY_MAX_BYTES = 64 * 1024 * 1024
-  const draftPreviewHistory = new Map()
-  let draftPreviewHistoryBytes = 0
-  function draftPreviewHistoryFind(key, signature) {
-    const entries = draftPreviewHistory.get(key)
-    const index = entries?.findIndex(entry => entry.signature === signature) ?? -1
-    if (index === -1) return undefined
-    const [entry] = entries.splice(index, 1)
-    entries.unshift(entry)
-    draftPreviewHistory.delete(key)
-    draftPreviewHistory.set(key, entries)
-    return entry
-  }
-  function draftPreviewHistoryAdd(key, entry) {
-    const existing = draftPreviewHistoryFind(key, entry.signature)
-    if (existing) return existing
-    const stored = { ...entry, bytes: entry.html.length * 2 }
-    const entries = draftPreviewHistory.get(key) ?? []
-    entries.unshift(stored)
-    draftPreviewHistoryBytes += stored.bytes
-    draftPreviewHistory.delete(key)
-    draftPreviewHistory.set(key, entries)
-    while (entries.length > DRAFT_PREVIEW_HISTORY_PER_KEY) draftPreviewHistoryBytes -= entries.pop().bytes
-    // Evict the oldest entry of the least recently used key, never the entry
-    // just added.
-    while (draftPreviewHistoryBytes > DRAFT_PREVIEW_HISTORY_MAX_BYTES) {
-      const [oldestKey, oldest] = draftPreviewHistory.entries().next().value
-      if (oldestKey === key && oldest.length === 1) break
-      draftPreviewHistoryBytes -= oldest.pop().bytes
-      if (!oldest.length) draftPreviewHistory.delete(oldestKey)
-    }
-    return stored
-  }
-  function draftPreviewHistoryStats() {
-    return { keys: draftPreviewHistory.size, entries: [...draftPreviewHistory.values()].reduce((sum, list) => sum + list.length, 0),
-      bytes: draftPreviewHistoryBytes, maxBytes: DRAFT_PREVIEW_HISTORY_MAX_BYTES, perKey: DRAFT_PREVIEW_HISTORY_PER_KEY }
   }
 
   // draft-student-field (E4): draft_papers.student_label is additive, nullable,
@@ -1863,28 +1824,25 @@ export function createDraftPaperStore({
     return renderDraftProduct(prepareDraftProductInput(userId, draftPaperId, product), product, userId)
   }
 
-  // BUB-368: the workbench preview (web fonts) of the last few layouts of each
-  // draft and product. Going back to a layout already shown (undo a removal,
-  // move a group back, toggle a page break off again) returns it without a
-  // render. Entries hold only the small web-font HTML and its page spans,
-  // never the embedded-font HTML or PDF: exports, print HTML and My Space
-  // keep reading renderDraftProduct. The lookup runs after the draft and its
-  // sources pass the same read checks as a render.
+  // BUB-368: the workbench preview (?fonts=web). Returning to a layout already
+  // shown comes from the preview history (draftPreviewHistory.mjs) without a
+  // render. The lookup runs after the draft and its sources pass the same read
+  // checks as a render. Exports, print HTML and My Space keep calling
+  // getDraftPaperProduct, so after a history hit their next request may render
+  // that layout again instead of reusing the preview's render.
   async function getDraftPaperProductPreview(userId, draftPaperId, product) {
     const input = prepareDraftProductInput(userId, draftPaperId, product)
     const { draftPaper, prepared } = input
     const key = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
-    const signature = draftProductSignature(input, product)
     const withSuggestions = (entry, extra) => ({ ...extra, paginatedHtml: entry.html, pageCount: entry.pageCount,
       pageSpans: entry.pageSpans, draftPaper,
       pageBreakSuggestions: product === 'answerOnly' ? [] : derivePageBreakSuggestionsFromSpans(entry.pageSpans, {
         itemsByGroupId: new Map(prepared.selected.map(item => [item.groupId, item.id])), printForm: draftPaper.printForm }) })
-    const hit = draftPreviewHistoryFind(key, signature)
+    const hit = previewHistory.find(key, draftProductSignature(input, product))
     if (hit) return withSuggestions(hit, { reused: true, previewHistory: true })
     const result = await renderDraftProduct(input, product, userId)
     const started = performance.now()
-    const entry = draftPreviewHistoryAdd(key, { signature: result.signature, html: withWebPaperFonts(result.paginatedHtml),
-      pageCount: result.pageCount, pageSpans: result.pageSpans })
+    const entry = previewHistory.add(key, result, () => withWebPaperFonts(result.paginatedHtml))
     recordServerPhase('webfonts', performance.now() - started)
     return withSuggestions(entry, { reused: result.reused })
   }
@@ -2088,7 +2046,14 @@ export function createDraftPaperStore({
   // answerOnly booklet. No page-count target and no candidate layouts, so the
   // teacher's 「前置分页」 is never overridden by planned breaks. The preview
   // (GET /pagination?product=student), Print HTML, the PDF download and My
-  // Space all read this same cached render.
+  // Space all read this same cached render. Since BUB-368 a preview of a layout
+  // already shown may come from the preview history instead; the next export
+  // of that layout then renders it again.
+  // Renderer sub-phases worth reporting; the pool's own whole-task renderMs
+  // would overlap them.
+  const RENDER_TIMING_PHASES = ['chromiumLaunchMs', 'queueWaitMs', 'pageSetupMs', 'fontsMs', 'prepareMs',
+    'pagedMs', 'checkMs', 'serializeMs', 'pdfMs']
+
   function draftProductSignature({ draftPaper, prepared, sourcePublications }, product) {
     const { canonicalConsumption, sourceByPaper } = prepared
     return draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
@@ -2146,8 +2111,8 @@ export function createDraftPaperStore({
     try {
       const result = await render
       // BUB-368: only the request that started the render reports its phases.
-      for (const [name, ms] of Object.entries(timing)) {
-        if (Number.isFinite(ms)) recordServerPhase(`render-${name.replace(/Ms$/, '')}`, ms)
+      for (const name of RENDER_TIMING_PHASES) {
+        if (Number.isFinite(timing[name])) recordServerPhase(`render-${name.replace(/Ms$/, '')}`, timing[name])
       }
       return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(result), pageSpans: pageSpansFor(result) }
     } finally {
@@ -2233,6 +2198,7 @@ export function createDraftPaperStore({
 
   return {
     addGroupToCurrentDraftPaper,
+    getDraftPaperProductPreview,
     insertDraftPaperItem,
     buildDraftPrintHtml,
     deleteDraftPaperItem,
@@ -2244,8 +2210,6 @@ export function createDraftPaperStore({
     getDraftPaper,
     getDraftPaperPagination,
     getDraftPaperProduct,
-    getDraftPaperProductPreview,
-    draftPreviewHistoryStats,
     getAssemblyPaperProduct,
     getPublishedPaperProduct,
     getPublishedPaperProductInventory,

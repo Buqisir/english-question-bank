@@ -410,7 +410,8 @@ function draftPaperRouteList() {
         if (input.edition !== undefined) throw new Error(STALE_DRAFT_CLIENT_MESSAGE)
         const product = requireDraftPaperProduct(input.product)
         // One render through the Chromium/paged.js pipeline, shared with the
-        // workbench preview (draftPaperStore.getDraftPaperProduct).
+        // workbench preview while the draft stays on the same layout
+        // (draftPaperStore.getDraftPaperProduct; BUB-368 preview history aside).
         const result = await context.draftPaperStore.exportDraftPaperPdf(userId, decodeURIComponent(match[1]), { product })
         response.setHeader('x-paper-page-count', String(result.pageCount))
         context.sendPdf(response, result.body, result.fileName, result.outputPath)

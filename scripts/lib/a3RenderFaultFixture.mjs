@@ -81,8 +81,16 @@ export function checkDraftProductHandles(createStore, options) {
     openDatabase: trackedDatabase(options.openDatabase, productRequest),
     openUserDatabase: trackedDatabase(options.openUserDatabase, productRequest),
   })
-  const getProduct = store.getDraftPaperProduct
-  store.getDraftPaperProduct = (userId, draftId, product) => {
+  // BUB-368: the workbench preview (?fonts=web) reaches the store through
+  // getDraftPaperProductPreview; downloads and print HTML through
+  // getDraftPaperProduct. Both get the same checks and log.
+  for (const name of ['getDraftPaperProduct', 'getDraftPaperProductPreview']) wrapProductRequest(store, name)
+  return store
+}
+
+function wrapProductRequest(store, name) {
+  const getProduct = store[name]
+  store[name] = (userId, draftId, product) => {
     const request = { opened: 0, closed: 0 }
     const result = productRequest.run(request, () => getProduct(userId, draftId, product))
     const publication = httpPublicationRequest.getStore()
@@ -106,7 +114,6 @@ export function checkDraftProductHandles(createStore, options) {
     }
     return result
   }
-  return store
 }
 
 const fixtureImport = JSON.stringify(import.meta.url)

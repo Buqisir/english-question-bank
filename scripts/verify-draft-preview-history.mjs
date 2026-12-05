@@ -16,6 +16,8 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 import { withWebPaperFonts } from '../server/paper-fonts.mjs'
+import { createDraftPreviewHistory } from '../server/draft-paper/draftPreviewHistory.mjs'
+import { createDraftPaperRoutes } from '../server/draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup } from '../shared/paper-canonical/consumerProjection.mjs'
@@ -70,7 +72,8 @@ async function draftWorld(label, { listening }) {
         stem: question.stem || '', options: (question.options ?? []).map(option => ({ label: option.label, content: option.text })),
         answer: '', explanation: '', note: '' })) })
   }
-  const makeStore = () => createDraftPaperStore({
+  const makeStore = (extra = {}) => createDraftPaperStore({
+    ...extra,
     rootDir, exportDir: tempRoot, paperAssetsDir,
     getQuestionGroupDetail: groupId => structuredClone(details.get(groupId) ?? null),
     openUserDatabase: api.openUserDatabase,
@@ -128,7 +131,8 @@ try {
   withUserDb(userDb => userDb.prepare("INSERT INTO draft_papers (id, user_id, title) VALUES (?, 'tester', ?)").run(draftId, '预览历史'))
   const layoutA = groups.map((groupId, index) => ({ itemId: `item-a-${index}`, groupId }))
   const layoutB = [layoutA[1], layoutA[0], ...layoutA.slice(2)]
-  const store = world.makeStore()
+  const history = createDraftPreviewHistory()
+  const store = world.makeStore({ previewHistory: history })
 
   setItems(draftId, world.paperId, layoutA)
   const firstA = await store.getDraftPaperProductPreview('tester', draftId, 'student')
@@ -203,7 +207,7 @@ try {
       setItems(draftId, world.paperId, shift % 2 ? order : order.slice(1))
       await store.getDraftPaperProductPreview('tester', draftId, 'student')
     }
-    const stats = store.draftPreviewHistoryStats()
+    const stats = history.stats()
     assert.equal(stats.keys, 1)
     assert.ok(stats.entries <= stats.perKey, JSON.stringify(stats))
     assert.ok(stats.bytes <= stats.maxBytes, JSON.stringify(stats))
@@ -212,6 +216,83 @@ try {
 
   await check('another user cannot read the draft through the preview', async () => {
     await assert.rejects(store.getDraftPaperProductPreview('someone-else', draftId, 'student'), /not found/i)
+  })
+
+  await check('the answer booklet preview has its own history and no suggestions', async () => {
+    setItems(draftId, world.paperId, layoutA)
+    const first = await store.getDraftPaperProductPreview('tester', draftId, 'answerOnly')
+    const again = await store.getDraftPaperProductPreview('tester', draftId, 'answerOnly')
+    assert.equal(again.previewHistory, true)
+    assert.equal(again.paginatedHtml, first.paginatedHtml)
+    assert.deepEqual(again.pageBreakSuggestions, [])
+    assert.ok(!again.paginatedHtml.includes('data:font/'))
+    assert.equal(history.stats().keys, 2)
+  })
+
+  await check('history: eviction across drafts keeps the byte count exact and the newest entry', () => {
+    const small = createDraftPreviewHistory({ perKey: 3, maxBytes: 100 })
+    const add = (key, signature, length) => small.add(key, { signature, pageCount: 1, pageSpans: [] }, () => 'x'.repeat(length))
+    // 20 characters are 40 bytes: the third entry crosses 100 bytes, and 'a'
+    // (least recently used) loses its oldest entry.
+    add('a', 'a1', 20); add('a', 'a2', 20); add('b', 'b1', 20)
+    assert.deepEqual(small.stats(), { keys: 2, entries: 2, bytes: 80, maxBytes: 100, perKey: 3 })
+    assert.equal(small.find('a', 'a1'), undefined)
+    assert.ok(small.find('a', 'a2'))
+    // Now 'b' is least recently used; a large entry for 'c' evicts b1 and a2.
+    add('c', 'c1', 45)
+    assert.equal(small.find('b', 'b1'), undefined)
+    assert.equal(small.find('a', 'a2'), undefined)
+    assert.ok(small.find('c', 'c1'))
+    assert.deepEqual(small.stats(), { keys: 1, entries: 1, bytes: 90, maxBytes: 100, perKey: 3 })
+    // A single entry over the bound is kept (it is what the user is looking at).
+    add('d', 'd1', 80)
+    assert.ok(small.find('d', 'd1'))
+    assert.equal(small.stats().bytes, 160)
+  })
+
+  await check('history: an existing layout is returned without building its HTML again', () => {
+    const small = createDraftPreviewHistory()
+    let built = 0
+    const make = () => { built += 1; return '<p>web</p>' }
+    const first = small.add('k', { signature: 's', pageCount: 2, pageSpans: [] }, make)
+    const second = small.add('k', { signature: 's', pageCount: 2, pageSpans: [] }, make)
+    assert.equal(built, 1)
+    assert.equal(second, first)
+    assert.equal(first.html, '<p>web</p>')
+  })
+
+  await check('route: only ?product=&fonts=web reads the preview history', async () => {
+    const calls = []
+    const reply = (name, extra = {}) => async () => {
+      calls.push(name)
+      return { paginatedHtml: `<html>${name}</html>`, pageCount: 1, reused: true, draftPaper: { items: [] },
+        pageSpans: [], pageBreakSuggestions: [], ...extra }
+    }
+    const routes = createDraftPaperRoutes()
+    const pathname = '/api/draft-papers/draft-route/pagination'
+    const route = routes.find(entry => entry.method === 'GET' && pathname.match(entry.pattern))
+    const run = async query => {
+      const headers = new Map()
+      const response = { statusCode: 0, body: null, headersSent: false,
+        setHeader(name, value) { headers.set(name.toLowerCase(), value) }, getHeader(name) { return headers.get(name.toLowerCase()) },
+        writeHead(statusCode) { this.statusCode = statusCode; this.headersSent = true }, end(body) { this.body = body } }
+      const context = { resolveDataUserId: () => 'user-self',
+        sendJson(res, statusCode, body) { res.writeHead(statusCode); res.end(JSON.stringify(body)) },
+        draftPaperStore: { getDraftPaperProductPreview: reply('preview', { previewHistory: true }),
+          getDraftPaperProduct: reply('product'), getDraftPaperPagination: reply('pagination') } }
+      await route.handle({ request: {}, response, url: new URL(`http://localhost${pathname}?${query}`),
+        match: pathname.match(route.pattern), context })
+      return { status: response.statusCode, body: JSON.parse(response.body), timing: headers.get('server-timing') ?? '' }
+    }
+    const web = await run('product=student&fonts=web')
+    assert.equal(web.status, 200)
+    assert.deepEqual(calls, ['preview'])
+    assert.equal(web.body.paginatedHtml, '<html>preview</html>')
+    assert.ok(web.body.pageBreakSuggestionsByForm, 'web preview carries both forms\' suggestions')
+    assert.match(web.timing, /product-history/)
+    await run('product=student')
+    await run('versionType=student&fonts=web')
+    assert.deepEqual(calls, ['preview', 'product', 'pagination'])
   })
 } finally {
   await closeChromiumPool()
