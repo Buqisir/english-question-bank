@@ -105,7 +105,9 @@ async function installApi(page, state) {
     const pathname = url.pathname
     const method = route.request().method()
     if (pathname === '/api/auth/me') {
+      state.meCalls = (state.meCalls ?? 0) + 1
       if (state.meDelayMs) await new Promise((resolve) => setTimeout(resolve, state.meDelayMs))
+      if (state.openMode) return route.fulfill({ json: { authRequired: false, user: null } })
       return route.fulfill({ json: { authRequired: true, user: state.user } })
     }
     if (pathname === '/api/auth/login' && method === 'POST') {
@@ -113,12 +115,13 @@ async function installApi(page, state) {
       state.user = state.loginAs ?? owner
       return route.fulfill({ json: { user: state.user } })
     }
-    if (!state.user) return route.fulfill({ status: 401, json: { error: 'not_authenticated' } })
+    if (!state.user && !state.openMode) return route.fulfill({ status: 401, json: { error: 'not_authenticated' } })
     if (state.primary && pathname === state.primary) {
       if (state.fail === 'unauthenticated') {
         state.user = null
         return route.fulfill({ status: 401, json: { error: 'not_authenticated' } })
       }
+      if (state.fail === 'stray401') return route.fulfill({ status: 401, json: { error: 'not_authenticated' } })
       if (state.fail) return FAILURES[state.fail](route)
     }
     if (pathname === '/api/vocabulary-notebook/papers') return route.fulfill({ json: { papers: [] } })
@@ -199,7 +202,38 @@ try {
     pass('接口回 401：原地址换成登录页并提示「登录已过期，请重新登录」，登录后回到原地址')
   }
 
+  // 反例：某个接口回 401，但会话其实还在（/api/auth/me 仍是已登录）——不能把老师踢到登录页。
+  {
+    const page = await context.newPage()
+    const state = { user: owner, primary: '/api/vocabulary-notebook/papers', fail: 'stray401' }
+    await installApi(page, state)
+    await page.goto(origin + '/?view=vocabulary-notebook')
+    await page.waitForFunction(() => document.body.innerText.includes('登录已过期，重新登录后再试'))
+    await page.waitForTimeout(800)
+    assert.ok(state.meCalls >= 2, '401 之后没有核对登录状态')
+    assert.equal(await page.locator('#login-username').count(), 0, '会话还在却换成了登录页')
+    await page.close()
+    pass('接口回 401 但会话还在：核对一次 /api/auth/me，不换登录页')
+  }
+
   // ── 4. 走错地址、失效链接 ──
+  {
+    const page = await context.newPage()
+    await installApi(page, { user: member })
+    await page.goto(origin + '/?view=admin')
+    await page.getByText('这个页面不存在，已回到首页').waitFor({ timeout: 15000 })
+    await page.close()
+    const open = await context.newPage()
+    await installApi(open, { user: null, openMode: true })
+    await open.goto(origin + '/?view=vocabulary-notebook')
+    await open.getByText('看卷时选中单词').waitFor({ timeout: 15000 })
+    assert.equal(await open.getByText('这个页面不存在').count(), 0)
+    await open.goto(origin + '/')
+    await open.locator('.library-panel').waitFor({ timeout: 15000 })
+    assert.equal(await open.getByText('这个页面不存在').count(), 0)
+    await open.close()
+    pass('member 打开管理页回首页并提示；开放模式下正常地址不误报「不存在」')
+  }
   for (const wrong of ['/?view=nonsense', '/no-such-page']) {
     const page = await context.newPage()
     await installApi(page, { user: owner })

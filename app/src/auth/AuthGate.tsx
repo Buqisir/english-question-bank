@@ -95,6 +95,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     let focusPending = false
     // 某个接口回了 401（BUB-332）：这次核对如果确认已经掉线，登录页顶上说「登录已过期」。
     let expiryPending = false
+    // 收到 401 时的核对序号：只有这之后发出的核对，才能说明「过期提示」已经不需要了。
+    let expiryRevision = 0
 
     async function checkSession(hideCurrentView: boolean, initial = false) {
       const request = ++revision
@@ -131,8 +133,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
           if (lease.user.accountKind === 'import_agent') discardPaperBrowseBoot()
           setState({ status: 'authenticated', user: me.user ?? lease.user, lease })
         }
-        expiryPending = false
+        if (request > expiryRevision) expiryPending = false
       } catch {
+        if (request > expiryRevision) expiryPending = false
         // A failed background check must preserve the teacher's current work.
         if (request === revision && !focusPending && !generation.aborted && hideCurrentView) {
           discardPaperBrowseBoot()
@@ -157,6 +160,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     const onExpired = () => {
       expiryPending = true
       const seen = revision
+      expiryRevision = revision
       window.setTimeout(() => { if (revision === seen) onFocus() }, EXPIRY_RECHECK_DELAY_MS)
     }
     const unsubscribe = onAuthChange(refresh)

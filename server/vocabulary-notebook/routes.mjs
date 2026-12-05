@@ -111,6 +111,11 @@ async function post(request, response, context, run) {
       send(response, 400, { error: '请求格式不对', code: 'NOTEBOOK_REQUEST_INVALID', requestId })
       return
     }
+    // 共享选区层（shared/paper-selection）抛的 SELECTION_* 不带 status，是请求本身对不上卷面，再试也一样：按 400 回。
+    if (typeof error?.code === 'string' && error.code.startsWith('SELECTION_')) {
+      send(response, 400, { error: '选中的文字和卷面对不上，请重新选择', code: error.code, requestId })
+      return
+    }
     sendError(response, error, '加入生词本失败', 'NOTEBOOK_REQUEST_INVALID', { requestId })
   }
 }

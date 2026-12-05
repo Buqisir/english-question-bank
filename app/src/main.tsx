@@ -162,7 +162,8 @@ async function bootstrap() {
   const [{ default: App }, { AuthGate }] = await Promise.all([
     import('./App.tsx'),
     import('./auth/AuthGate.tsx'),
-    paperTarget ? import('./features/paper-browse/paperBrowsePageLoader.ts').then((loader) => loader.loadPaperBrowsePage()) : null,
+    // 预取失败不拖垮启动：App 里的 lazy 会再取一次。
+    paperTarget ? import('./features/paper-browse/paperBrowsePageLoader.ts').then((loader) => loader.loadPaperBrowsePage()).catch(() => null) : null,
   ])
   tracePaperOpen('bootstrap-ready')
   root.render(
