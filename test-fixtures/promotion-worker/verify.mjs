@@ -10,6 +10,7 @@ import { matchingReviewProcess, reviewProcessIdentity, reviewProcessGroupMembers
 import { createPromotionOperationStore } from '../../server/import-review/promotionOperationStore.mjs'
 import { inspectPromotionReservation } from '../../server/import-review/reviewCompatibilityScheduling.mjs'
 import { writeFixtureJson } from './faults.mjs'
+import { reviewDiskThresholds } from '../../server/import-review/reviewDiskGuard.mjs'
 
 const hook = new URL('./hook.mjs', import.meta.url).pathname
 const driver = new URL('./api.mjs', import.meta.url)
@@ -133,7 +134,7 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
   async function trial(label, stage, action, body, budget = {}) {
     if (process.env.EQB_PROMOTION_VERIFY_FILTER && !label.includes(process.env.EQB_PROMOTION_VERIFY_FILTER)) return
     const disk = statfsSync(tmpdir())
-    if (disk.bavail * disk.bsize < 10_000_000_000) throw new Error('DISK_STOP_BELOW_10_GB')
+    if (disk.bavail * disk.bsize < reviewDiskThresholds().wait) throw new Error('DISK_STOP_BELOW_10_GB')
     const outputRoot = process.env.EQB_PROMOTION_VERIFY_OUTPUT_ROOT
     const directory = mkdtempSync(path.join(outputRoot || tmpdir(), 'eqb-promotion-fault-'))
     const dbPath = path.join(directory, 'review.sqlite')
@@ -172,7 +173,7 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
     }
     const diskMonitor = setInterval(() => {
       const disk = statfsSync(tmpdir())
-      if (disk.bavail * disk.bsize >= 10_000_000_000 || diskStopped) return
+      if (disk.bavail * disk.bsize >= reviewDiskThresholds().wait || diskStopped) return
       diskStopped = true
       emergencyCleanup = (async () => {
         for (const client of clients) if (client.identity) await stopExact(client.identity)

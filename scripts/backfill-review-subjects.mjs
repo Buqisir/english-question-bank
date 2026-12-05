@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import path from 'node:path'
-import { existsSync, realpathSync, statfsSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
+import { reviewDiskPause } from '../server/import-review/reviewDiskGuard.mjs'
 import { backfillReviewSubjects } from '../server/import-review/reviewSubjectBackfill.mjs'
 
 // Local, explicit maintenance. JSON goes to stdout, Chinese summary to stderr;
@@ -18,9 +19,8 @@ for (let index = 0; index < args.length; index++) {
 const dbPath = option('--db')
 const filesRoot = option('--files-root')
 if (!existsSync(dbPath)) throw new Error('Local DB does not exist')
-const disk = statfsSync(filesRoot)
-const freeBytes = disk.bavail * disk.bsize
-if (freeBytes < 10 * 1024 ** 3) throw new Error(freeBytes < 7 * 1024 ** 3 ? 'DISK_STOP_BELOW_7_GIB' : 'DISK_WAIT_BELOW_10_GIB')
+const diskPause = reviewDiskPause(filesRoot)
+if (diskPause) throw new Error(diskPause)
 const report = await backfillReviewSubjects({ dbPath, filesRoot, apply: args.includes('--apply') })
 console.log(JSON.stringify(report))
 console.error(`${report.dryRun ? '只读预检' : '维护回填'}：可回填 ${report.canBackfill} 套，已写入 ${report.applied} 套，跳过 ${report.skipped} 套，已有基准 ${report.alreadyPresent} 套${report.paused ? `；暂停原因 ${report.paused}` : ''}`)

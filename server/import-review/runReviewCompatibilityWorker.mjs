@@ -1,6 +1,6 @@
 import { fork } from 'node:child_process'
 import { readReviewProcessTree, killReviewProcessTree, reviewProcessIdentity } from './reviewProcessTree.mjs'
-import { mkdtempSync, realpathSync, rmSync, statfsSync } from 'node:fs'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as yieldFor } from 'node:timers/promises'
@@ -12,6 +12,7 @@ import {
 } from './reviewCompatibilityScheduling.mjs'
 
 import { REVIEW_WORKER_BUDGET, REVIEW_BACKFILL_WORKER_BUDGET, reviewCompatibilityAutorunEnabled } from './reviewRecoveryPolicy.mjs'
+import { reviewDiskPause } from './reviewDiskGuard.mjs'
 export { REVIEW_WORKER_BUDGET } from './reviewRecoveryPolicy.mjs'
 const running = new WeakSet()
 
@@ -154,9 +155,8 @@ export async function runReviewCompatibilityBatch(store, { dryRun = false, signa
       if (signal?.aborted) break
       if (reviewCompatibilityBusy()) return { paused: 'ACTIVITY_PENDING', results, locks: reviewCompatibilityLockDiagnostics() }
       if (store.isBusy()) break
-      const disk = statfsSync(tmpdir())
-      const free = disk.bavail * disk.bsize
-      if (free < 10 * 1024 ** 3) return { paused: free < 7 * 1024 ** 3 ? 'DISK_STOP_BELOW_7_GIB' : 'DISK_WAIT_BELOW_10_GIB', results }
+      const diskPause = reviewDiskPause(tmpdir())
+      if (diskPause) return { paused: diskPause, results }
       const job = store.prepare(revisionId)
       if (!job) continue
       const output = await store.compute(job, { signal, leaderLease: leader.lease })

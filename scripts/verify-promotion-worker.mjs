@@ -17,13 +17,14 @@ import { freezeReviewFixture, finalizeReviewFixture } from './lib/reviewPublicat
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
 import { until, verifyPromotionWorkerMatrix } from '../test-fixtures/promotion-worker/verify.mjs'
 import { verifyProcessExitSampling } from '../test-fixtures/promotion-worker/process-exit-sampling.mjs'
+import { reviewDiskThresholds } from '../server/import-review/reviewDiskGuard.mjs'
 import { createPaperSurfaceAnalysisAvailability } from '../server/search/paperSurfaceAvailability.mjs'
 import { createTeachingFacetIndex } from '../server/search/teachingFacets.mjs'
 
 const onDemandOnly = process.argv.includes('--on-demand-only')
 if (!onDemandOnly) await verifyProcessExitSampling()
 const disk = statfsSync(tmpdir())
-assert.ok(disk.bavail * disk.bsize >= 10_000_000_000, 'DISK_STOP_BELOW_10_GB')
+assert.ok(disk.bavail * disk.bsize >= reviewDiskThresholds().wait, 'DISK_STOP_BELOW_10_GB')
 const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-promotion-worker-')))
 {
   const db = new DatabaseSync(':memory:')

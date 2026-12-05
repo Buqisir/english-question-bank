@@ -28,6 +28,10 @@ if (inherited === undefined) {
   }
 }
 process.env[key] = reviewTestLockRoot
+// Cloud sandboxes have well under 10 GiB free. Review verifiers relax the disk
+// pause to 3 GiB (stop line scales to 2.1 GiB); product code keeps 10/7 GiB.
+// See server/import-review/reviewDiskGuard.mjs. An explicit value wins.
+process.env.EQB_TEST_REVIEW_DISK_WAIT_BYTES ??= String(3 * 1024 ** 3)
 process.once('exit', () => {
   if (owned) rmSync(reviewTestLockRoot, { recursive: true, force: true })
 })
