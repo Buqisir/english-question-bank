@@ -180,6 +180,30 @@ function upsertIssue(title, body, pause = false) {
   return issueApi(existing ? `issues/${existing.number}` : 'issues', existing ? 'PATCH' : 'POST',
     { title, body: signed, ...(pause ? { labels: ['deploy-paused'] } : {}) })
 }
+// Classifies a protected-path diff (taken with -U8 context). Errs toward
+// "migration": a false migration only costs one-click rollback plus a short
+// traffic-closed deploy; a false code-only would deploy schema or data changes
+// without the DB snapshot, and a later rollback would put old code on a changed DB.
+// A hunk counts when its changed lines or their surrounding context mention schema
+// DDL, data-changing SQL (backfills), the schema version, or raw SQL execution,
+// so edits inside a multi-line CREATE TABLE body are caught too.
+const MIGRATION_DIFF_PATTERN = new RegExp([
+  String.raw`\b(?:CREATE|ALTER|DROP)\s+(?:UNIQUE\s+|VIRTUAL\s+|TEMP(?:ORARY)?\s+)?(?:TABLE|INDEX|TRIGGER|VIEW)\b`,
+  String.raw`\bADD\s+COLUMN\b`, String.raw`\bRENAME\s+(?:TO|COLUMN)\b`,
+  String.raw`\bINSERT\s+(?:OR\s+\w+\s+)?INTO\b`, String.raw`\bREPLACE\s+INTO\b`,
+  String.raw`\bUPDATE\b[^;]*?\bSET\b`, String.raw`\bDELETE\s+FROM\b`,
+  String.raw`\buser_version\b`, String.raw`\bPRAGMA\b`, String.raw`\.exec\s*\(`,
+  String.raw`\bensureDatabaseShape\b`, String.raw`\bmigrat`,
+].join('|'), 'iu')
+function protectedDiffLooksLikeMigration(diff) {
+  const hunks = []
+  for (const line of String(diff || '').split('\n')) {
+    if (line.startsWith('@@')) hunks.push([])
+    else if (hunks.length && !/^(?:diff --git |index |--- |\+\+\+ )/u.test(line)) hunks.at(-1).push(line)
+  }
+  return hunks.some(lines => lines.some(line => /^[+-]/u.test(line))
+    && lines.some(line => MIGRATION_DIFF_PATTERN.test(line)))
+}
 function ciOutput(values) {
   if (process.env.GITHUB_OUTPUT) {
     for (const [key, value] of Object.entries(values)) appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`)
@@ -227,15 +251,24 @@ async function ci(command) {
       const before = readPreflight()
       const paths = runGit(['diff', '--name-only', '--no-renames', before.productionSha, resolved.sha,
         '--', ...EQB_PERSISTENCE_AUTHORITY_PATHS]).trim().split('\n').filter(Boolean)
-      const requiresReview = paths.length > 0
-      if (requiresReview) {
-        const issue = upsertIssue(`需要部署判断：${resolved.sha}`,
-          `当前版本：${before.productionSha}\n目标版本：${resolved.sha}\n保护路径：\n${paths.map(p => `- \`${p}\``).join('\n')}\n\n请在 Deploy → Run workflow 选 code-only 或 migration；production-reviewed 必须由 Owner 批准。`)
-        summary(`需要部署判断：${issue.html_url}`)
+      // Owner 2026-12-04: protected-path changes deploy automatically, no Owner approval.
+      // The plan classifies them itself (protectedDiffLooksLikeMigration). A manual
+      // dispatch may only make it stricter: code-only never overrides a detected
+      // migration, and migration needs protected-path changes to snapshot.
+      let deployMode = mode
+      if (paths.length > 0) {
+        const diff = runGit(['diff', '--no-renames', '--unified=8', before.productionSha, resolved.sha, '--', ...paths])
+        const detected = protectedDiffLooksLikeMigration(diff) ? 'migration' : 'code-only'
+        deployMode = mode === 'migration' ? 'migration' : detected
+      } else if (mode === 'migration') {
+        throw new Error('migration 模式需要保护路径有改动；本次没有，请用 auto')
+      } else if (mode === 'code-only') {
+        deployMode = 'auto'
       }
       ciOutput({ sha: resolved.sha, production: before.productionSha,
-        digest: paths.length ? deploymentChangedPathDigest(paths) : '', deploy: !(requiresReview && mode === 'auto') })
-      summary(`计划：${before.productionSha} → ${resolved.sha}；mode=${mode}；保护路径=${paths.length}`)
+        digest: paths.length ? deploymentChangedPathDigest(paths) : '', mode: deployMode, deploy: true })
+      summary(`计划：${before.productionSha} → ${resolved.sha}；mode=${deployMode}；保护路径=${paths.length}${
+        paths.length ? `\n${paths.map(p => `- \`${p}\``).join('\n')}` : ''}`)
       return
     }
     if (command !== 'ci-deploy' || resolved.sha !== process.env.EQB_EXPECTED_SHA) throw new Error('MAIN_CHANGED')

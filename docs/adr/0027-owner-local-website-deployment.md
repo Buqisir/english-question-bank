@@ -111,7 +111,7 @@ TAT 免密终端与 VNC 不经过 sshd，作为带外恢复入口；需要回退
 
 Owner 2026-12-04 定。默认从任务分支直推 main，PR 仅用于根规则指定的 CI 和部署
 工具链变更。当前 main 的自然 Verify 最新 attempt 八项全绿后，合资格版本自动部署；
-受保护持久化路径和迁移按 [根规则](../../AGENTS.md#owner-mac-deployment) 由 Owner 批准后手动执行。
+受保护持久化路径和迁移也自动部署，由计划脚本分类（见文末 2026-12-04 修订）。
 主机配置和稳定 launcher 走根规则的单独维护授权。ADR-0024 的通用任务 PR 规则已被取代。
 
 ## GitHub 自动上线与手机回退（Owner 2026-11-16，BUB-223）
@@ -122,12 +122,9 @@ Owner 2026-12-04 定。默认从任务分支直推 main，PR 仅用于根规则�
 授权部署尚未全绿的新 main。计划与实际执行绑定同一目标、生产 SHA 和路径摘要；
 等待批准期间任一变化均停止，重新 dispatch，不能把审批挪给新候选。
 
-普通差异走 `production`；受保护持久化路径有变化时，自动流程只开/更新「需要部署判断：
-<sha>」issue。按 [根规则](../../AGENTS.md#owner-mac-deployment)，Agent 提供完整差异和判断理由，
-Owner 批准后在 Deploy → Run workflow 选择适用分类并批准 `production-reviewed`。
-迁移仍需明确授权。摘要绑定路径，审批由 Owner 提供。
-仓库管理员须事先设置 `production-reviewed` 的 required reviewer 为 Owner，
-限制两个 environment 的 deployment branch 为 main。`production` 不设人工审批。
+（2026-12-04 起已改，见文末修订）所有差异都走 `production`，受保护持久化路径由计划脚本
+自动分类，不再开「需要部署判断」issue，也不再用 `production-reviewed`（已退役，可在仓库设置删除）。
+摘要仍绑定路径。`production` 限制 deployment branch 为 main，不设人工审批。
 这是 workflow 审批边界，服务器仍不独立验证 CI 或审批，泄露钥匙的能力见上文。
 
 GitHub 仓库 variables：`EQB_DEPLOY_SSH_HOST` 使用 Mac 配置中的同一
@@ -185,3 +182,7 @@ U='<transport-user>'; PUB='ssh-ed25519 <new-ci-public-key-body>'; A="$(getent pa
 通过新 CI key 的 preflight 后再启用 Actions。保留 Mac/Orb 两条旧授权。
 历史 bootstrap/retire 脚本断言只有 1–2 把钥匙；以后调用前先处理第三把 CI
 钥匙并重新审查，不能直接运行它们；日常 deploy 不依赖这些历史脚本。
+
+## 修订（2026-12-04）
+
+Owner 定：「无论改哪个文件都能部署，不需要我审批」。受保护持久化路径不再需要 Owner 批准 `production-reviewed`。`auto` 计划自动判定 `code-only` 或 `migration`，判定偏向 `migration`：受保护差异的改动块及其前后 8 行里出现建表改表、写数据的 SQL（UPDATE、INSERT、DELETE 等）、schema 版本、`PRAGMA` 或 `.exec(`，就按 `migration`（先做数据库快照，上线后不能一键回退代码）。手动 dispatch 只能改得更严，不能把 `migration` 降成 `code-only`。保护路径以外文件里的 schema 代码不在分类范围内。部署 job 一律用 `production` 环境。上文关于 Owner 批准 `production-reviewed` 的段落以本修订为准。
