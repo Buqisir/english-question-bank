@@ -172,8 +172,8 @@ for task in response["InvocationTaskSet"]:
 ### GitHub Actions 主入口
 
 1. 核对远端当前 `main` 的完整 SHA、该 SHA 的自然 `Verify` 最新一次 attempt。八个 job 全部成功才可部署，包括 `verify`、`e2e` 和各自分片。查看现网 SHA、完整 `生产 SHA → 目标 SHA` 差异、部署暂停 issue 和 Owner 授权。可用下文 Mac `preflight` 读现网 SHA。公共 `https://eqbank.cc/api/health` 用于验证健康，运行版本以控制器证据为准。 [ADR-0026](../adr/0026-github-actions-ci-authority.md)
-2. 普通差异走 `Deploy` 的 `auto` 和 `production`。发现受保护持久化路径时，自动计划只登记需要判断的候选。Agent 提供完整差异与判断理由，Owner 决定是否批准 `code-only` 或明确授权 `migration`，并批准 `production-reviewed`。计划与批准绑定目标 SHA、生产基线和受保护持久化路径摘要。任一项变化就停止并重做计划，旧批准不得用于新目标。该摘要仅绑定路径集合。主机配置与稳定 launcher 走单独维护授权。 [根部署规则](../../AGENTS.md#owner-mac-deployment) · [Deploy workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/deploy.yml)
-3. 跟到部署 job 和控制器回执读回。只有 `plan=success`、`deploy=skipped` 的 run 属于计划完成。核对目标 SHA、生产 SHA、`eqb` / `caddy` 状态和对外健康，再记录到对应 Linear。
+2. 所有差异都走 `Deploy` 的 `auto` 和 `production`，不再等 Owner 批准（Owner 2026-12-04 定）。发现受保护持久化路径时，计划脚本自动判定：判定偏向 `migration`：受保护差异的改动块及前后 8 行里出现建表改表、写数据的 SQL、schema 版本、`PRAGMA` 或 `.exec(` 的按 `migration`（先做数据库快照，上线后不能一键回退代码），其余按 `code-only`。手动选模式只能改得更严。计划绑定目标 SHA、生产基线和受保护持久化路径摘要，任一项变化就停止并重做计划。主机配置与稳定 launcher 走单独维护授权。 [根部署规则](../../AGENTS.md#owner-mac-deployment) · [Deploy workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/deploy.yml)
+3. 跟到部署 job 和控制器回执读回。`plan=success`、`deploy=skipped` 只在部署暂停时出现。核对目标 SHA、生产 SHA、`eqb` / `caddy` 状态和对外健康，再记录到对应 Linear。
 4. 需要且已授权紧邻上一版回退时，在 Actions 打开「回退到上一版」，输入 `ROLLBACK`。控制器依可信 activation 回执决定是否有可用 `previousSha`。迁移上线、历史不明或上一版 release/marker 缺失时该入口拒绝。成功默认开 `deploy-paused` issue，确认要恢复上线后关闭全部打开的暂停 issue，再手动跑 `auto` 或等下一次 main 全绿。关闭 issue 本身只解除 Actions 暂停。回退成功但暂停 issue 创建失败时，先补暂停 issue，保留原回执。 [回退 workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/rollback.yml)
 
 ### Owner Mac 受限控制器备用
@@ -191,14 +191,14 @@ scripts/local-deploy.sh plan
 scripts/local-deploy.sh preflight --owner-said-preflight
 ```
 
-`plan` 核对当前 main 和 CI。`preflight` 读取生产 SHA、受限控制器版本、布局和服务状态。SSH 握手失败时可核对 `EQB_DEPLOY_DIRECT_INTERFACE`（默认 `en0`）和固定主机公钥，保留密钥在 Keychain。下面的 Mac 命令会重新解析最新 main，接受的是部署最新版授权。批准锁定到具体 SHA 时，用 Actions 的计划结果核对完整 SHA 后再批准 `production-reviewed`，以便在执行时校验批准对应的计划。
+`plan` 核对当前 main 和 CI。`preflight` 读取生产 SHA、受限控制器版本、布局和服务状态。SSH 握手失败时可核对 `EQB_DEPLOY_DIRECT_INTERFACE`（默认 `en0`）和固定主机公钥，保留密钥在 Keychain。下面的 Mac 命令会重新解析最新 main，接受的是部署最新版授权。Mac 备用入口不做自动分类，按 Actions 计划结果里的 `mode` 选下面的命令。
 
 ```sh
 # 普通网站部署
 scripts/local-deploy.sh deploy --owner-said-deploy-latest
-# Owner 已按根规则批准的纯代码部署
+# Actions 计划判为 code-only 时
 scripts/local-deploy.sh deploy --owner-said-deploy-latest --code-only
-# 已明确批准的迁移部署
+# Actions 计划判为 migration 时
 scripts/local-deploy.sh deploy --owner-said-deploy-latest --migration
 ```
 

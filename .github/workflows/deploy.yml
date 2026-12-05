@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 部署分类（保护路径需要 Owner 批准）
+        description: 部署分类（auto 时保护路径由脚本自动判定 code-only 或 migration）
         type: choice
         options: [auto, code-only, migration]
         default: auto
@@ -39,6 +39,7 @@ jobs:
       sha: ${{ steps.plan.outputs.sha }}
       production: ${{ steps.plan.outputs.production }}
       digest: ${{ steps.plan.outputs.digest }}
+      mode: ${{ steps.plan.outputs.mode }}
       deploy: ${{ steps.plan.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +58,7 @@ jobs:
     if: needs.plan.outputs.deploy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
-    environment: ${{ (inputs.mode == 'code-only' || inputs.mode == 'migration') && 'production-reviewed' || 'production' }}
+    environment: production
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,4 +72,5 @@ jobs:
           EQB_EXPECTED_SHA: ${{ needs.plan.outputs.sha }}
           EQB_EXPECTED_PRODUCTION: ${{ needs.plan.outputs.production }}
           EQB_EXPECTED_DIGEST: ${{ needs.plan.outputs.digest }}
+          EQB_DEPLOY_MODE: ${{ needs.plan.outputs.mode }}
         run: node scripts/amp-orb-deploy.mjs ci-deploy
