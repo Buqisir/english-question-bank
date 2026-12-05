@@ -39,6 +39,9 @@ const server = await createServer({
           import '/src/index.css';
           import '/src/App.css';
           import { DraftPaperWorkbench } from '/src/features/draft-paper/DraftPaperWorkbench.tsx';
+          // These regressions drive the print surface's group tools; the default 卷面 needs the
+          // paper-browse API, which this synthetic harness does not serve (BUB-325).
+          history.replaceState(null, '', location.pathname + '?surface=print');
           const root = createRoot(document.getElementById('root'));
           window.renderDraft = id => root.render(React.createElement(DraftPaperWorkbench, {
             draftPaperId: id, onBackToWorkbench() {}, shellNav: {user: null, onLogout() {}},
