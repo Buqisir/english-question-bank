@@ -555,6 +555,8 @@ export async function verifyHostConfigurationUpgrade() {
       ]) {
         const forged = JSON.parse(original)
         mutate(forged)
+        // Re-bind the digest to the forged list so only the path rule can refuse it.
+        if (name !== 'digest of other paths') forged.changedPathsDigest = hash(`${forged.changedPaths.join('\n')}\n`)
         fs.writeFileSync(path.join(f.operation, 'operation.json'), JSON.stringify(forged))
         await assert.rejects(reconcileHostConfigurationOnce({ targetSha, config: f.config,
           lockFd: f.lockFd, dependencies: f.deps }), { code: 'OPERATION_IDENTITY_INVALID' }, name)
