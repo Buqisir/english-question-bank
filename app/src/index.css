@@ -153,6 +153,41 @@ a {
   }
 }
 
+/* 冷启动启动壳（BUB-332，auth/AppBootShell.tsx 和 index.html 里各一份同样的标记）：獭石标志加两条灰块，居中。
+ * 底色和登录页同一个雾白（LoginPage.css --login-bg），退出或登录过期换成登录页时不跳色。
+ * 门槛沿用 .public-vocabulary-boot-skeleton 那条：整块等 --wait-show-delay 再出（动画挂在外层，不盖掉灰块自己的呼吸）。 */
+.app-boot-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #F4F8FA;
+}
+
+.app-boot-shell .app-boot-shell-body {
+  animation: public-vocabulary-boot-reveal 1ms linear var(--wait-show-delay) backwards; /* 1ms 只是让延迟生效的技术步长，token-exempt */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-boot-shell-mark {
+  display: block;
+  height: 42px; /* 和 .public-vocabulary-boot-mark 同高 */
+  width: auto;
+  margin-bottom: 8px;
+}
+
+.app-boot-shell-line {
+  width: 200px;
+  height: 12px;
+}
+
+.app-boot-shell-line[data-short] {
+  width: 128px;
+}
+
 @keyframes public-vocabulary-boot-reveal {
   from, to { visibility: hidden; }
 }

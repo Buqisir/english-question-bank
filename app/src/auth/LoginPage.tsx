@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import './LoginPage.css'
 import { login } from './session.ts'
 import { ApiError } from '../services/httpClient.ts'
-import { errorText } from '../features/shared/errorCopy.ts'
+import { connectionErrorText, SESSION_EXPIRED_TEXT } from '../features/shared/errorCopy.ts'
 import { Button } from '../shared-ui/Button.tsx'
 import otterSvg from './login-otter.svg?raw'
 
@@ -44,7 +44,8 @@ function MistScene() {
   )
 }
 
-export function LoginPage() {
+// expired：某个接口回了 401、AuthGate 核实已经掉线（BUB-332）。登录成功后整页重载，地址没变，回到原来那页。
+export function LoginPage({ expired = false }: { expired?: boolean }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -62,10 +63,10 @@ export function LoginPage() {
       // login state through the existing (auth-unaware) app reducer.
       window.location.reload()
     } catch (submitError) {
-      // 401 是用户名或密码不对；其余（网关 502、断网）按 errorCopy 换成中文，不登状态码。
+      // 401 是用户名或密码不对；断网和服务器出错分开说（BUB-332），都按 errorCopy 换成中文，不登状态码。
       setError(submitError instanceof ApiError && submitError.status === 401
         ? '用户名或密码不正确'
-        : `登录没成功：${errorText(submitError)}`)
+        : `登录没成功：${connectionErrorText(submitError)}`)
       setSubmitting(false)
     }
   }
@@ -88,7 +89,9 @@ export function LoginPage() {
         <section className="login-card" aria-labelledby="login-title">
           <h1 id="login-title">题海三千，只取一瓢</h1>
           <p className="login-subtitle">登录后，接着上次的备课。</p>
-          {error && <p className="login-error" role="alert">{error}</p>}
+          {error
+            ? <p className="login-error" role="alert">{error}</p>
+            : expired && <p className="login-error" role="status">{SESSION_EXPIRED_TEXT}</p>}
           <form onSubmit={handleSubmit}>
             <div className="login-field">
               <label htmlFor="login-username">用户名</label>
@@ -97,6 +100,7 @@ export function LoginPage() {
                 type="text"
                 autoComplete="username"
                 placeholder="用户名"
+                autoFocus
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 disabled={submitting}

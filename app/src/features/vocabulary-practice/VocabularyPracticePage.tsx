@@ -24,6 +24,7 @@ import {
   type VocabularyMatchGameState,
 } from './vocabularyMatchGame'
 import './vocabularyPracticePage.css'
+import { errorCopy } from '../shared/errorCopy.ts'
 
 type VocabularyPracticePageProps = {
   setId: string
@@ -71,6 +72,9 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
   const [vocabularySet, setVocabularySet] = useState<VocabularySetDto | null>(null)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(setId ? 'loading' : 'error')
   const [loadError, setLoadError] = useState(setId ? '' : '链接里没有生词组编号，请返回后重新打开趣味练习。')
+  // 加载失败能不能重试、第几次加载（BUB-332：重试只重新取这一组，不刷新整页）。
+  const [loadRetryable, setLoadRetryable] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   // 灰块走门槛（等待第四轮）：300ms 内什么都不出，出了至少留 500ms，这期间真牌桌（或出错那一段）先不换上。
   const openingPhase = useDelayedBusy(loadState === 'loading')
   const opening = loadState === 'loading' || openingPhase === 'waiting'
@@ -111,14 +115,16 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
       .catch((error: unknown) => {
         if (cancelled) return
         setLoadState('error')
-        setLoadError(error instanceof Error ? error.message : '生词组加载失败，请稍后重试。')
+        const copy = errorCopy(error, { subject: '这个生词组' })
+        setLoadError(copy.text)
+        setLoadRetryable(copy.retryable)
       })
     return () => {
       cancelled = true
       if (matchTimerRef.current !== null) window.clearTimeout(matchTimerRef.current)
       audio?.pause()
     }
-  }, [setId])
+  }, [setId, loadAttempt])
 
   function clearMatchTimer() {
     if (matchTimerRef.current === null) return
@@ -221,7 +227,10 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
             <Card size={32} aria-hidden="true" />
             <h1>这组卡片没有加载成功</h1>
             <p>{loadError}</p>
-            <Button tone="strong" size="lg" onClick={onBackToSet}>返回生词组</Button>
+            {loadRetryable && (
+              <Button tone="strong" size="lg" onClick={() => { setLoadState('loading'); setLoadAttempt((n) => n + 1) }}>重试</Button>
+            )}
+            <Button tone={loadRetryable ? 'quiet' : 'strong'} size="lg" onClick={onBackToSet}>返回生词组</Button>
           </section>
         )}
 

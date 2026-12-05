@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { SESSION_EXPIRED_EVENT } from '../services/httpClient.ts'
+import { AppBootShell } from './AppBootShell.tsx'
 import { LoginPage } from './LoginPage.tsx'
-import { discardPaperBrowseBoot, finishPaperBrowseBootMe, peekPaperBrowseBootMe } from './paperBrowseBoot.ts'
+import { discardPaperBrowseBoot, finishPaperBrowseBootMe, peekPaperBrowseBootMe, readPaperBrowseTarget } from './paperBrowseBoot.ts'
+import { readMotionMs } from '../shared-ui/waitDotsMotion.ts'
 import { authLeaseScope, currentAuthGeneration, currentAuthGenerationNumber, fetchMe, invalidateAuthGeneration,
   onAuthChange, SESSION_RECHECK_EVENT, type AuthLease, type SessionUser } from './session.ts'
 
@@ -46,11 +49,28 @@ export function useIsOpenMode(): boolean {
   return useContext(IsOpenModeContext)
 }
 
+/**
+ * 启动壳出了以后至少留 --wait-min-visible（BUB-332，沿用 DESIGN §5 的门槛规则：等 --wait-show-delay 才出，出了至少留 500ms）。
+ * 启动壳从页面打开那一刻（performance.now() 的 0 点）开始数，所以按 0 点算它出没出、出了多久。
+ * 整卷页不等：它接着画自己的灰块，壳到灰块不算闪，等了只会拖慢开卷。
+ */
+async function holdBootShell() {
+  if (typeof window === 'undefined') return
+  if (readPaperBrowseTarget(new URLSearchParams(window.location.search))) return
+  const showDelay = readMotionMs('--wait-show-delay')
+  const minVisible = readMotionMs('--wait-min-visible')
+  if (showDelay === null || minVisible === null) return
+  const now = performance.now()
+  if (now > showDelay && now < showDelay + minVisible) {
+    await new Promise((resolve) => window.setTimeout(resolve, showDelay + minVisible - now))
+  }
+}
+
 type GateState =
   | { status: 'loading' }
   | { status: 'open'; lease: AuthLease }
   | { status: 'authenticated'; user: SessionUser; lease: AuthLease }
-  | { status: 'unauthenticated' }
+  | { status: 'unauthenticated'; expired?: boolean }
 
 // Single mount point for the whole app's auth boundary (plan.md decision 7 /
 // pa.md MF-3): wraps `<App />` at the createRoot().render() call in
@@ -70,6 +90,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     let revision = 0
     let checking = false
     let focusPending = false
+    // 某个接口回了 401（BUB-332）：这次核对如果确认已经掉线，登录页顶上说「登录已过期」。
+    let expiryPending = false
 
     async function checkSession(hideCurrentView: boolean, initial = false) {
       const request = ++revision
@@ -82,6 +104,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         await Promise.resolve()
         if (request !== revision || generation.aborted) return
         const me = await ((initial && peekPaperBrowseBootMe()) || fetchMe(generation))
+        if (initial) await holdBootShell()
         if (request !== revision || focusPending || generation.aborted) return
         finishPaperBrowseBootMe()
         const generationNumber = currentAuthGenerationNumber()
@@ -98,13 +121,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
         confirmedLease.current = lease
         if (!lease) {
           discardPaperBrowseBoot()
-          setState({ status: 'unauthenticated' })
+          setState({ status: 'unauthenticated', expired: expiryPending })
         } else if (lease.authMode === 'open') {
           setState({ status: 'open', lease })
         } else {
           if (lease.user.accountKind === 'import_agent') discardPaperBrowseBoot()
           setState({ status: 'authenticated', user: me.user ?? lease.user, lease })
         }
+        expiryPending = false
       } catch {
         // A failed background check must preserve the teacher's current work.
         if (request === revision && !focusPending && !generation.aborted && hideCurrentView) {
@@ -125,8 +149,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
       if (checking) focusPending = true
       else void checkSession(false)
     }
+    // 不直接换登录页：先核一次登录状态，个别接口回 401 但会话还在时不打断老师。
+    const onExpired = () => {
+      expiryPending = true
+      onFocus()
+    }
     const unsubscribe = onAuthChange(refresh)
     window.addEventListener(SESSION_RECHECK_EVENT, onFocus)
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
     window.addEventListener('focus', onFocus)
     void checkSession(true, true)
 
@@ -134,16 +164,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
       revision += 1
       unsubscribe()
       window.removeEventListener(SESSION_RECHECK_EVENT, onFocus)
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
       window.removeEventListener('focus', onFocus)
     }
   }, [])
 
   if (state.status === 'loading') {
-    return <div className="auth-gate-loading" aria-busy="true" />
+    // 和 index.html 里的启动壳同一个样子（BUB-332）：入口代码到了、登录还在核对时接着显示，不闪白。
+    return <AppBootShell />
   }
 
   if (state.status === 'unauthenticated') {
-    return <LoginPage />
+    return <LoginPage expired={state.expired === true} />
   }
 
   const currentUser = state.status === 'authenticated' ? state.user : null

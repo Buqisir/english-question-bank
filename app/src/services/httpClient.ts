@@ -68,6 +68,29 @@ export function onProtectedAccessDenied(observer: () => void) {
   return () => { protectedAccessObservers.delete(observer) }
 }
 
+// 受登录保护的接口（BUB-332）：登录、公开分享、代理账号和健康检查不算，那几处的 401 是「没登录」或「口令不对」，不是登录过期。
+function isProtectedPath(url: string): boolean {
+  if (typeof window === 'undefined' || !url) return false
+  const origin = window.location.origin
+  const path = url.startsWith(origin + '/') ? url.slice(origin.length) : url.startsWith('/') ? url : ''
+  return path.startsWith('/paper-assets/')
+    || (path.startsWith('/api/') && !/^\/api\/(?:auth\/|public\/|agent\/|import-agent-|health(?:\?|$))/.test(path))
+}
+
+/**
+ * 登录过期（BUB-332，Owner 2026-12-03 定「全站统一跳登录页，登录后回到原来那页」）。
+ * 任何受保护的接口回 401，apiFetch 发这个事件；AuthGate 收到后核一次登录状态，确实掉了就在原地址上换成登录页，
+ * 登录成功后整页重载，回到的还是这个地址。
+ */
+export const SESSION_EXPIRED_EVENT = 'eqb:auth-session-expired'
+
+function requestUrl(input: RequestInfo | URL, response: Response): string {
+  if (response.url) return response.url
+  if (typeof input === 'string') return input
+  if (input instanceof URL) return input.href
+  return input.url
+}
+
 // fetch 本身被拒（断网、代理断开）时换成 status 0 的 ApiError；主动中止（AbortError）照原样抛出。
 export async function apiFetch(input: RequestInfo | URL, init?: RequestInit,
   options?: { keepNativeNetworkErrors?: boolean }): Promise<Response> {
@@ -80,13 +103,9 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit,
     if (options?.keepNativeNetworkErrors || (error instanceof Error && error.name === 'AbortError')) throw error
     throw new ApiError(0, '', NETWORK_ERROR_CODE, { retryable: true, cause: error })
   }
-  if (observers && (response.status === 401 || response.status === 403)) {
-    const origin = window.location.origin
-    const path = response.url.startsWith(origin + '/') ? response.url.slice(origin.length) : ''
-    if (path.startsWith('/paper-assets/')
-      || (path.startsWith('/api/') && !/^\/api\/(?:auth\/|public\/|agent\/|import-agent-|health(?:\?|$))/.test(path))) {
-      for (const observer of observers) observer()
-    }
+  if ((response.status === 401 || response.status === 403) && isProtectedPath(requestUrl(input, response))) {
+    if (observers) for (const observer of observers) observer()
+    if (response.status === 401 && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
   }
   return response
 }
@@ -94,4 +113,26 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit,
 // Existing callers that present the browser's network error keep it while observing access denials.
 export function apiFetchKeepingNetworkErrors(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   return apiFetch(input, init, { keepNativeNetworkErrors: true })
+}
+
+/** 回应是 2xx 但正文读不成 JSON（代理给了 HTML 页、半截回应）。 */
+export const INVALID_RESPONSE_CODE = 'INVALID_RESPONSE'
+
+/**
+ * 统一的 JSON 请求（BUB-332）：断网、401、5xx、回应不是 JSON 这四类都抛 ApiError，
+ * 给老师看的话一律由 features/shared/errorCopy.ts 按状态和错误码换成中文，不把 error.message 和服务器原话直接显示。
+ */
+export async function requestJson<T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> {
+  const response = await apiFetch(input, init)
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<T>(response)
+}
+
+/** 已经拿到的 2xx 回应读成 JSON；读不成换成可重试的 ApiError。 */
+export async function readJsonResponse<T>(response: Response): Promise<T> {
+  try {
+    return (await response.json()) as T
+  } catch (cause) {
+    throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true, cause })
+  }
 }

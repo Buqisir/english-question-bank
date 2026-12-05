@@ -3,6 +3,7 @@ import { CheckRevealIcon } from '../../icons/MotionIcons'
 import { iconMotionInput } from '../../icons/motionInput'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
 import { addNotebookContext, enrichNotebookContext, fetchNotebookSelectionState, notifyNotebookChanged, openNotebookChannel } from '../../services/vocabularyNotebook.ts'
+import { describeError } from '../shared/errorCopy.ts'
 
 type Segment = { streamId: string; start: number; end: number; selectedText: string }
 
@@ -88,7 +89,7 @@ export function NotebookAddButton({
     } catch (error) {
       if (selection.current === active && !active.needsRecheck) {
         setState('failed')
-        setNote(error instanceof Error ? error.message : '没有加入成功')
+        setNote(describeError('加入生词本', error))
       }
     } finally {
       active.adding = false
