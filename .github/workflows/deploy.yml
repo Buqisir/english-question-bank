@@ -16,11 +16,20 @@ permissions:
   actions: read
   checks: read
   issues: write
+# Owner 2026-12-05: deployments never cancel, they only queue. Only runs that can deploy
+# join the shared group: a Deploy for a failed or cancelled Verify (cancelled whenever a
+# newer main push supersedes it) uses its own group, so it cannot displace a queued
+# Deploy or rollback.
 concurrency:
-  group: eqb-production-deployment
+  group: >-
+    ${{ (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+      && 'eqb-production-deployment' || format('eqb-deploy-noop-{0}', github.run_id) }}
   cancel-in-progress: false
 env:
   GH_TOKEN: ${{ github.token }}
+  # Empty for manual dispatch; see supersededTrigger in scripts/amp-orb-deploy.mjs.
+  EQB_TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
   EQB_DEPLOY_MODE: ${{ inputs.mode || 'auto' }}
   EQB_DEPLOY_SSH_HOST: ${{ vars.EQB_DEPLOY_SSH_HOST }}
   EQB_DEPLOY_KNOWN_HOSTS: ${{ vars.EQB_DEPLOY_KNOWN_HOSTS }}

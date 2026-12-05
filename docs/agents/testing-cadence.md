@@ -28,7 +28,9 @@
 ## 自然 CI
 
 推后跟进该 SHA 的自然 main `push`，复用有效的 L1 和 Actions Full/E2E。
-main 队列保留正在跑的一次和最新排队的一次。被取消的中间排队由下一次覆盖。
+main 和 PR 上新的推送都会取消正在跑的旧 Verify，旧提交由包含它的最新一次运行覆盖；
+被取消的 Verify 不触发部署，也不算失败。Deploy 只排队、从不取消，只部署 Verify 全绿的最新 main。
+（Owner 2026-12-05 定。起因：main 连推时新提交要等旧 Verify 跑完才开始，部署也跟着排队。）
 工具链 PR 在触发 CI 前同步 main，完整 PR CI 通过后 squash 合并。此后 main
 前进本身无需重跑 PR。部署仍以当前 main 的最新自然尝试为准。
 

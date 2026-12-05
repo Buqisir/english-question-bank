@@ -3885,10 +3885,66 @@ for (const [name, mode, paths, diff, expected] of [
   assert(expected === 'error' ? Boolean(error) && output.length === 0 : !error && output.includes(`mode=${expected}\n`),
     `plan classification: ${name} -> ${expected}`)
 }
+// Owner 2026-12-05: main Verify cancels superseded runs and Deploy only queues. A
+// workflow_run Deploy whose trigger is no longer main must neither deploy an unverified
+// main nor fail red; the newer commit's own Verify -> Deploy chain owns it.
+for (const [name, command, trigger, main, latest, expected] of [
+  ['manual dispatch keeps old behavior', 'ci-plan', '', newSha, null, 'plan'],
+  ['trigger is still main', 'ci-plan', newSha, newSha, null, 'plan'],
+  ['newer main still verifying', 'ci-plan', oldSha, newSha, { status: 'in_progress', conclusion: null }, 'skip'],
+  ['newer main has no Verify yet', 'ci-plan', oldSha, newSha, null, 'skip'],
+  ['newer main Verify failed', 'ci-plan', oldSha, newSha, { status: 'completed', conclusion: 'failure' }, 'skip'],
+  ['newer main already green deploys it', 'ci-plan', oldSha, newSha, { status: 'completed', conclusion: 'success' }, 'plan'],
+  ['deploy job main unchanged since plan', 'ci-deploy', oldSha, newSha, null, 'deploy'],
+  ['deploy job main moved after plan', 'ci-deploy', oldSha, 'c'.repeat(40), null, 'skip'],
+]) {
+  const output = [], mutations = [], evidenceReads = []
+  let error
+  try {
+    await runInNewContext(`(async () => { ${ciSource}\nawait ci('${command}') })()`, {
+      process: { env: { GITHUB_ACTIONS: 'true', GITHUB_REF: 'refs/heads/main', GITHUB_OUTPUT: 'output',
+        EQB_DEPLOY_MODE: 'auto', EQB_TRIGGER_SHA: trigger, EQB_EXPECTED_SHA: newSha,
+        EQB_EXPECTED_PRODUCTION: oldSha, EQB_EXPECTED_DIGEST: '' } },
+      console: { log() {} }, AMP_ORB_DEPLOY_REPOSITORY, EQB_PERSISTENCE_AUTHORITY_PATHS, deploymentChangedPathDigest,
+      deployLatestRelease, parseDeploymentControllerPreflight, parseDeploymentControllerOutput,
+      appendFileSync: (file, value) => { if (file === 'output') output.push(value) },
+      execFileSync: () => JSON.stringify([[]]),
+      readMainSha: () => main, readGitHubJson: () => { throw new Error('unexpected direct read') },
+      readDeploymentWorkflowEvidence: async ({ sha }) => { evidenceReads.push(sha); return { run_attempt: latest } },
+      candidate: async () => {
+        if (latest && latest.conclusion !== 'success' && trigger !== main) throw new Error('unverified main')
+        return { sha: newSha }
+      },
+      assertCandidateStillAuthoritative: async () => {},
+      runGit: () => '', withDeploymentCredentials: async callback => callback({}),
+      invokeController: args => {
+        if (args[0] !== 'preflight') { mutations.push(args); return `EQB_DEPLOY_RECEIPT ${JSON.stringify(
+          JSON.parse(controllerReceipt({ targetSha: newSha }).slice('EQB_DEPLOY_RECEIPT '.length)))}` }
+        return JSON.stringify({
+          schemaVersion: 'eqb-deployment-preflight-v2', controllerVersion: EQB_DEPLOY_CONTROLLER_VERSION,
+          productionSha: mutations.length ? newSha : oldSha, previousSha: prunePreviousSha, eqb: 'active', caddy: 'active', layout: 'release',
+        })
+      },
+    })
+  } catch (caught) { error = caught }
+  const planned = output.includes('deploy=true\n'), skipped = output.includes('deploy=false\n')
+  assert(!error, `superseded trigger: ${name} does not fail (${error?.message || 'ok'})`)
+  if (expected === 'plan') assert(planned && !skipped, `superseded trigger: ${name} plans the deployment`)
+  if (expected === 'deploy') assert(mutations.length === 1, `superseded trigger: ${name} deploys once`)
+  if (expected === 'skip') assert(!planned && mutations.length === 0
+    && (command === 'ci-deploy' || skipped), `superseded trigger: ${name} skips without deploying`)
+  if (command === 'ci-plan' && trigger && trigger !== main) assert(evidenceReads.length === 1 && evidenceReads[0] === main,
+    `superseded trigger: ${name} reads the newer main's own Verify`)
+}
 const deployWorkflow = readText(ROOT, '.github/workflows/deploy.yml')
 assert(deployWorkflow.includes('EQB_DEPLOY_MODE: ${{ needs.plan.outputs.mode }}')
   && deployWorkflow.includes('mode: ${{ steps.plan.outputs.mode }}') && !deployWorkflow.includes('production-reviewed'),
   'deploy workflow runs the plan-classified mode without the retired production-reviewed approval environment')
+assert(deployWorkflow.includes('EQB_TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}')
+  && /cancel-in-progress: false/u.test(deployWorkflow) && deployWorkflow.includes("&& 'eqb-production-deployment' ||"),
+  'deploy workflow queues without cancelling, keeps non-deploying runs out of the shared group and passes the trigger SHA')
+assert(/^  cancel-in-progress: true$/mu.test(readText(ROOT, '.github/workflows/verify.yml')),
+  'Verify cancels a superseded run on main and on PRs')
 
 section('Explicit previous-release rollback through the existing deploy command')
 for (const scenario of ['success', 'migration', 'missing', 'ambiguous', 'marker', 'health', 'older']) {
