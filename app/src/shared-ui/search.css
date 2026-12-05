@@ -37,10 +37,11 @@
   box-shadow: none;
 }
 
-/* 焦点：不套外圈（输入框本身就是页面主角，闪动的光标已经说明「可以打字了」），边线只深一档。
+/* 焦点：不套外圈，边线换成墨色（BUB-332：原来只深一档到 border-strong #C5D3DA，在白底上不到 1.5:1，
+ * 走查时看不出焦点在哪；墨色 --eqb-color-action #29424D 对白底约 10:1，过 WCAG 1.4.11 的 3:1）。
  * 本条 (0,2,0) 只管 border-color，上面两档没设 border-color，不冲突。 */
 .eqb-search:focus-within {
-  border-color: var(--eqb-color-border-strong);
+  border-color: var(--eqb-color-action);
   outline: none;
 }
 

@@ -110,6 +110,16 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
   }
 }
 
+/**
+ * 走错地址（BUB-332，Owner 2026-12-03 定：回首页并提示「这个页面不存在」，不单做 404 页）：
+ * 不认识的 view、缺了必需参数的 view（没有 paperId 的整卷页、没有 groupId 的详情）、这个账号看不到的 view，
+ * 以及首页以外的路径。公开分享页和审核页在 main.tsx 里先分走了，到不了这里。
+ */
+function isMissingPage(route: ReturnType<typeof parseAppRoute>, isOwnerView: boolean) {
+  if (typeof window !== 'undefined' && !['/', '/index.html'].includes(window.location.pathname)) return true
+  return route.view !== null && displayedAppView(route, isOwnerView) === null
+}
+
 type DraftReturnOrigin = {
   scope: string
   search: string
@@ -209,6 +219,15 @@ function App() {
   useLayoutEffect(() => discardPaperBrowseBootOutside(route.paperBrowseTarget), [route.paperBrowseTarget])
   const paperOpenUrl = route.paperBrowseTarget ? paperBrowseOpenUrl(route.paperBrowseTarget) : null
   const view = displayedAppView(route, isOwnerView)
+  const [missingPage, setMissingPage] = useState(false)
+  useLayoutEffect(() => {
+    if (!isMissingPage(route, isOwnerView)) return
+    setMissingPage(true)
+    window.history.replaceState(window.history.state, '', '/')
+    setRoute(parseAppRoute(''))
+  }, [route, isOwnerView])
+  // 离开首页就不再提示。
+  useEffect(() => { if (view !== null) setMissingPage(false) }, [view])
   const needsCorpus = view === null || view === 'browse' || view === 'detail'
   const detailId = view === 'detail' ? route.groupId : null
   const similarScope = paperOpenUrl ?? (detailId ? 'detail:' + detailId : null)
@@ -1247,6 +1266,14 @@ function App() {
   // Shared shell navigation for the unified AppTopbar (ui-shell-unify).
   // 管理 stays home-only: it is a mode toggle wired to the home shell's
   // adminRouteActive state, not cross-view navigation.
+  // 獭獭词典从顶栏进（BUB-332）：干净的地址，不带上一页的卷、题组参数。
+  const openDictionary = () => {
+    const cleared = Object.fromEntries([...new URLSearchParams(window.location.search).keys()].map((key) => [key, null]))
+    navigate('word', cleared)
+  }
+  // 试卷审核（BUB-332）：只有管理账号（Owner）顶栏上有这一项；审核页在 main.tsx 单独启动，整页跳过去。
+  const canOpenOpsReview = currentUser?.role === 'owner' && currentUser.accountKind !== 'import_agent'
+  const openOpsReview = () => window.location.assign('/?view=ops-review')
   const shellNav: AppTopbarNav = {
     user: currentUser,
     onLogout: handleLogout,
@@ -1254,6 +1281,8 @@ function App() {
     onOpenVocabularyNotebook: () => openVocabularyNotebook(null),
     onOpenMySpace: openMySpace,
     onOpenListeningNotebooks: notebookUserId ? openListeningNotebooks : undefined,
+    onOpenDictionary: openDictionary,
+    onOpenOpsReview: canOpenOpsReview ? openOpsReview : undefined,
   }
 
   if (view === 'draft-paper') {
@@ -1380,8 +1409,10 @@ function App() {
     const wordSearch = window.history.state?.wordSearch
     return (
       <div className="app-shell">
-        <AppTopbar {...shellNav} variant="sub" pageTitle="獭獭词典" onBack={paperBrowseOnBackToWorkbench} />
+        <AppTopbar {...shellNav} currentNav="dictionary" variant="sub" pageTitle="獭獭词典" onBack={paperBrowseOnBackToWorkbench} />
         <main className="otter-page">
+          {/* 每页一个 h1（BUB-332）：查到词条时词条名是 h1，还没查时给读屏一个页名。 */}
+          {!route.word && <h1 className="visually-hidden">獭獭词典</h1>}
           <DictionarySearch onFound={result => navigate('word', {
             w: result.entryId, wordSense: null,
             ...(route.paperId && { version: route.paperVersion, reviewRevision: route.reviewRevision }),
@@ -1447,6 +1478,8 @@ function App() {
         onOpenVocabularyReview={openVocabularyReview}
         onOpenMySpace={openMySpace}
         onOpenListeningNotebooks={shellNav.onOpenListeningNotebooks}
+        onOpenDictionary={shellNav.onOpenDictionary}
+        onOpenOpsReview={shellNav.onOpenOpsReview}
         showAdmin={isOwnerView}
         adminActive={adminRouteActive}
         onToggleAdmin={toggleAdminRoute}
@@ -1459,6 +1492,11 @@ function App() {
       {!adminRouteActive && (
       <main className="workbench" aria-label="獭石">
         <section className="library-panel" aria-label="题库">
+          {missingPage && viewMode === 'list' && (
+            <Notice kind="info" className="app-missing-page" action={{ label: '知道了', onClick: () => setMissingPage(false) }}>
+              这个页面不存在，已回到首页
+            </Notice>
+          )}
           <div className="library-header">
             <div>
               <p className="eyebrow">Question Groups</p>

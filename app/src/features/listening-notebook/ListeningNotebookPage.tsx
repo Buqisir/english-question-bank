@@ -45,6 +45,10 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     setAttempt(value => value + 1)
   }, [])
 
+  // 上层每次渲染都给新的 onBack，读题本的 effect 不跟着它重跑。
+  const onBackRef = useRef(onBack)
+  useLayoutEffect(() => { onBackRef.current = onBack })
+
   useLayoutEffect(() => {
     alive.current = true
     return () => { alive.current = false; audio.current?.pause() }
@@ -60,7 +64,10 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     }).catch(error => {
       if (!current || !alive.current) return
       if (error instanceof NotebookError && error.status === 401) refreshSession()
-      else setProblem({ text: notebookErrorCopy(error, '读取题本'), action: { label: '重试', onClick: retryRead } })
+      // 题本不存在（BUB-332）：说明并给「回到题本列表」，不给「重试」，再读也是没有。
+      else if (error instanceof NotebookError && error.status === 404) {
+        setProblem({ text: '这个题本不存在或已被删除', blocksWrites: true, action: { label: '回到题本列表', onClick: () => onBackRef.current() } })
+      } else setProblem({ text: notebookErrorCopy(error, '读取题本'), action: { label: '重试', onClick: retryRead } })
     })
     return () => { current = false }
   }, [notebookId, userId, attempt, retryRead])

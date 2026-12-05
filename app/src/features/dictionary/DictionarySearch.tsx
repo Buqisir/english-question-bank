@@ -30,7 +30,8 @@ export function DictionarySearch({ onFound }: { onFound: (result: NonNullable<Aw
       const result = await searchOtterEntry(text, controller.signal)
       if (controller.signal.aborted) return
       if (result) onFound(result)
-      else setMessage('没有找到这个单词或短语')
+      // 词典只收英文词条（BUB-332）：输入里有汉字时说清楚，不只说「没有找到」。
+      else setMessage(/[\u3400-\u9fff]/u.test(text) ? '没有找到。目前只支持查英文单词' : '没有找到这个单词或短语')
     } catch (error) {
       if (!controller.signal.aborted) setMessage(errorText(error))
     } finally {
