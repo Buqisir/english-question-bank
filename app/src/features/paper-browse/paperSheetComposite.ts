@@ -180,7 +180,6 @@ export function composePaperSheet({ title, items, sources, unavailable = new Map
     selections.set(key, target)
   }
 
-  const listeningSource = placed.find(entry => entry.selection.familyContractId === 'listening')?.source
   const visibleStructure: StructureNode[] = placed.flatMap(({ groupId, source }) => {
     const node = source.consumption.visibleStructure?.find(entry => entry.kind === 'group' && entry.groupId === groupId)
     return node ? [node] : []
@@ -190,7 +189,11 @@ export function composePaperSheet({ title, items, sources, unavailable = new Map
     // No publication of its own: keeps the review controls, PDF products and
     // notebook (all bound to one publication) off the draft sheet.
     publicationDigest: undefined,
-    listeningAudio: listeningSource?.consumption.listeningAudio,
+    // No players on a draft sheet: a source paper's audio and its segment
+    // labels are keyed by that paper's numbers and cover its whole listening
+    // part, so they cannot follow the draft's numbers or its other sources.
+    // The sheet is for composing; the print carries no audio either.
+    listeningAudio: undefined,
     visibleStructure,
     selections: [...selections.values()].map(selection => ({
       ...selection,

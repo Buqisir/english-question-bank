@@ -314,8 +314,8 @@ assert(
   /useState\(parseAppRoute\)/.test(appSrc) &&
     /view:\s*params\.get\('view'\)/.test(appSrc) &&
     /case 'paper-browse': return route\.paperId \? route\.view : null/.test(appSrc) &&
-    // 500: room for the draft sheet's route read (BUB-325) before the element.
-    /if \(view === 'paper-browse' && route\.paperId\) \{[\s\S]{0,500}<PaperBrowsePage/.test(appSrc),
+    // 800: room for the draft sheet's route read (BUB-325) before the element.
+    /if \(view === 'paper-browse' && route\.paperId\) \{[\s\S]{0,800}<PaperBrowsePage/.test(appSrc),
 )
 const handlerBody = (name) =>
   appSrc.match(new RegExp(`const ${name} = useCallback\\([\\s\\S]*?\\n  \\}, \\[[^\\]]*\\]\\)`))?.[0] || ''

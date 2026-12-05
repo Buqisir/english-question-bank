@@ -1399,15 +1399,18 @@ function App() {
 
   if (view === 'paper-browse' && route.paperId) {
     // BUB-325 trial only: ?sheet=paperId~groupId,paperId~groupId draws those groups on one sheet.
-    const sheetItems = readPaperSheetItems(new URLSearchParams(window.location.search))
+    const sheetParams = new URLSearchParams(window.location.search)
+    const sheetItems = readPaperSheetItems(sheetParams)
     const sheet = sheetItems ? { title: '混编草稿（试验）', items: sheetItems } : undefined
+    // A malformed sheet address is an invalid target, not the whole source paper.
+    const invalidSheet = sheetParams.has('sheet') && !sheetItems
     return (
       <DraftAddContext.Provider value={draftAddActions}>
       <PaperBrowsePage
         paperId={route.paperId}
         sheet={sheet}
         version={route.paperVersion}
-        invalidTarget={!route.paperBrowseTarget}
+        invalidTarget={!route.paperBrowseTarget || invalidSheet}
         draftReadClock={draftReadClock}
         claimListPrefetch={claimListPrefetch}
         notePaperOpenFailure={notePaperOpenFailure}
