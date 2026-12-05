@@ -1398,10 +1398,20 @@ function App() {
   }
 
   if (view === 'paper-browse' && route.paperId) {
+    // BUB-325 trial only: ?sheet=paperId~groupId,paperId~groupId draws those groups on one sheet.
+    const sheetParam = new URLSearchParams(window.location.search).get('sheet')
+    const sheet = sheetParam ? {
+      title: '混编草稿（试验）',
+      items: sheetParam.split(',').map(entry => {
+        const [sourcePaperId, groupId] = entry.split('~')
+        return { sourcePaperId, groupId }
+      }),
+    } : undefined
     return (
       <DraftAddContext.Provider value={draftAddActions}>
       <PaperBrowsePage
         paperId={route.paperId}
+        sheet={sheet}
         version={route.paperVersion}
         invalidTarget={!route.paperBrowseTarget}
         draftReadClock={draftReadClock}

@@ -224,8 +224,9 @@ import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRa
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
+import { composePaperSheet, type PaperSheetItem, type PaperSheetSource } from './paperSheetComposite'
 
-type GroupModel =
+export type GroupModel =
   | {
       kind: 'reading'
       model: {
@@ -554,6 +555,8 @@ export type AddGroupsOutcome =
 
 export type PaperBrowsePageProps = {
   paperId: string
+  /** BUB-325 trial: draw these draft groups, from several source papers, on one sheet. */
+  sheet?: { title: string; items: ReadonlyArray<PaperSheetItem> }
   version?: string | null
   invalidTarget?: boolean
   draftReadClock?: PaperBrowseDraftClock
@@ -1373,7 +1376,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     onOpenDraftPaperWorkbench,
     onBackToWorkbench,
     shellNav,
+    sheet,
   } = props
+  const sheetKey = sheet ? JSON.stringify(sheet) : ''
   const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
   const [loadedAssetBase, setAssetBase] = useState<string | null>(null)
   const [unofficialEssays, setUnofficialEssays] = useState<Record<string, UnofficialReferenceEssay[]>>({})
@@ -1657,6 +1662,36 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         if (invalidTarget) throw new ApiError(400, 'The paper target is invalid', 'PAPER_BROWSE_TARGET_INVALID')
         if (!authLease) throw new ApiError(403, 'No confirmed Paper Browse session')
         preloadPaperFonts()
+        if (sheet) {
+          // BUB-325 trial: open every source paper the draft uses (the same
+          // open as the paper page), build its models, then lay the draft's
+          // groups out in draft order.
+          const paperIds = [...new Set(sheet.items.map(item => item.sourcePaperId))]
+          const opened = await Promise.allSettled(paperIds.map(id =>
+            loadPaperBrowseOpen({ paperId: id, version: null, reviewRevision: null }, authLease, signal)))
+          if (signal.aborted) return
+          const sources = new Map<string, PaperSheetSource>()
+          const unavailable = new Map<string, string>()
+          opened.forEach((result, index) => {
+            if (result.status === 'fulfilled') {
+              sources.set(paperIds[index], { ...buildPaperSheetModels(result.value), consumption: result.value.canonicalConsumption })
+            } else unavailable.set(paperIds[index], errorText(result.reason, { subject: '来源卷' }))
+          })
+          const composed = composePaperSheet({ title: sheet.title, items: sheet.items, sources, unavailable })
+          ;(window as unknown as { __paperSheet?: unknown }).__paperSheet = {
+            missing: composed.missing, sources: paperIds.length,
+            bytes: opened.map(result => result.status === 'fulfilled' ? result.value.byteLength : 0) }
+          await ensurePaperFontRuns(paperBrowseFontRuns(composed.asset, composed.consumption, composed.models, sevenChoicesBankHeading))
+          if (signal.aborted) return
+          const firstOpen = opened.find(result => result.status === 'fulfilled')
+          setAsset(composed.asset)
+          setAssetBase(firstOpen?.status === 'fulfilled' ? firstOpen.value.resolvedBase : null)
+          setCanonicalConsumption(composed.consumption)
+          setGroupModels(composed.models)
+          setSettledTargetKey(productTargetKey)
+          setLoading(false)
+          return
+        }
         const target = { paperId, version: version ?? null, reviewRevision: reviewRevision ?? null }
         const isAgent = authLease.user?.accountKind === 'import_agent'
         if (isAgent && version) throw new ApiError(403, 'The import agent cannot open a historical publication here')
@@ -1734,7 +1769,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       controller.abort()
       similarAbortRef.current?.abort()
     }
-  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, claimListPrefetch, notePaperOpenFailure, onOpenData, productTargetKey])
+  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, claimListPrefetch, notePaperOpenFailure, onOpenData, productTargetKey, sheetKey])
 
   useLayoutEffect(() => {
     if (!embeddedReview || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return
