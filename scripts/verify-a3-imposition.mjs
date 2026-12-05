@@ -956,8 +956,11 @@ async function runPhaseB(browser) {
     await page.waitForFunction(() => {
       const sheet = document.querySelector('.draft-a4-sheet.is-a3')
       const frame = sheet?.querySelector('iframe')
-      return sheet?.clientWidth > 0 && frame
-        && Math.abs(frame.getBoundingClientRect().width - sheet.clientWidth) <= 1
+      // The frame carries a shadow gutter each side; the A3 face itself must fit the sheet.
+      const face = frame?.contentDocument?.querySelector('.a3-face-paper')
+      const scale = frame ? frame.getBoundingClientRect().width / frame.offsetWidth : 0
+      return sheet?.clientWidth > 0 && face
+        && Math.abs(face.getBoundingClientRect().width * scale - sheet.clientWidth) <= 1
     }, undefined, { timeout: 5000 })
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     assert('A3 mode does not force outer-page horizontal overflow on a 900px viewport', overflow <= 4, String(overflow))
