@@ -21,6 +21,40 @@ export function readPaperBrowseTarget(params: URLSearchParams): PaperBrowseTarge
   return { paperId, version, reviewRevision }
 }
 
+export type PaperSheetItem = { sourcePaperId: string; groupId: string }
+
+const SAFE_PAPER_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/
+const SAFE_GROUP_ID = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,191}$/u
+
+/** BUB-325 trial only: ?sheet=paperId~groupId,paperId~groupId names the draft groups, in draft order. */
+export function readPaperSheetItems(params: URLSearchParams): PaperSheetItem[] | null {
+  const raw = params.get('sheet')
+  if (!raw || params.getAll('sheet').length > 1) return null
+  const items = raw.split(',').map(entry => {
+    const [sourcePaperId = '', groupId = '', ...rest] = entry.split('~')
+    return rest.length ? null : { sourcePaperId, groupId }
+  })
+  return items.every(item => item && SAFE_PAPER_ID.test(item.sourcePaperId) && SAFE_GROUP_ID.test(item.groupId))
+    ? items as PaperSheetItem[] : null
+}
+
+/** Each source paper's Group ids, in draft order; one slice request per paper. */
+export function paperSheetGroupsByPaper(items: ReadonlyArray<PaperSheetItem>) {
+  const groupsByPaper = new Map<string, string[]>()
+  for (const { sourcePaperId, groupId } of items) {
+    const groupIds = groupsByPaper.get(sourcePaperId) ?? []
+    if (!groupIds.includes(groupId)) groupIds.push(groupId)
+    groupsByPaper.set(sourcePaperId, groupIds)
+  }
+  return groupsByPaper
+}
+
+export function paperSliceUrl(paperId: string, groupIds: ReadonlyArray<string>) {
+  const params = new URLSearchParams({ paperId })
+  for (const groupId of groupIds) params.append('groupId', groupId)
+  return '/api/paper-browse/slice?' + params
+}
+
 export function paperBrowseOpenUrl({ paperId, version, reviewRevision }: PaperBrowseTarget) {
   const params = new URLSearchParams({ paperId })
   if (version) params.set('version', version)
@@ -46,10 +80,13 @@ export type PaperBrowseDraftRead = ReturnType<typeof capturePaperBrowseDraftRead
 
 type Boot = {
   generation: AbortSignal
+  /** The paper page's open URL; on a draft sheet, the page target's open URL (the sheet keeps its boot while it stays). */
   url: string
+  /** 'sheet' (BUB-325): the requests are the draft's slices, keyed by URL. */
+  kind: 'open' | 'sheet'
   controller: AbortController
   me: Promise<MeResponse> | null
-  response: Promise<Response>
+  responses: ReadonlyMap<string, Promise<Response>>
   draftRead: ReturnType<typeof capturePaperBrowseDraftRead>
   consumers: number
 }
@@ -65,20 +102,34 @@ export function discardPaperBrowseBoot() {
   }
 }
 
-export function startPaperBrowseBoot(target: PaperBrowseTarget) {
+function startBoot(kind: Boot['kind'], url: string, requestUrls: ReadonlyArray<string>) {
   trackAuthChanges()
   discardPaperBrowseBoot()
   const generation = currentAuthGeneration()
-  const url = paperBrowseOpenUrl(target)
   const controller = new AbortController()
   const draftRead = capturePaperBrowseDraftRead(createPaperBrowseDraftClock())
   const me = fetchMe(generation)
-  const response = requestPaperBrowseOpen(url, controller.signal)
+  const responses = new Map(requestUrls.map(requestUrl => [requestUrl, requestPaperBrowseOpen(requestUrl, controller.signal)]))
   // Requests can settle before their importing consumers are mounted.
   void me.catch(() => {})
-  void response.catch(() => {})
-  boot = { generation, url, controller, me, response, draftRead, consumers: 0 }
+  for (const response of responses.values()) void response.catch(() => {})
+  boot = { generation, url, kind, controller, me, responses, draftRead, consumers: 0 }
   generation.addEventListener('abort', discardPaperBrowseBoot, { once: true })
+}
+
+export function startPaperBrowseBoot(target: PaperBrowseTarget) {
+  const url = paperBrowseOpenUrl(target)
+  startBoot('open', url, [url])
+}
+
+/**
+ * BUB-325: a draft sheet's slices start with the page, as the paper page's
+ * open does, instead of after the session check. The page claims them once
+ * its lease is confirmed (claimPaperSheetBoot).
+ */
+export function startPaperSheetBoot(target: PaperBrowseTarget, items: ReadonlyArray<PaperSheetItem>) {
+  const urls = [...paperSheetGroupsByPaper(items)].map(([paperId, groupIds]) => paperSliceUrl(paperId, groupIds))
+  startBoot('sheet', paperBrowseOpenUrl(target), urls)
 }
 
 export function peekPaperBrowseBootMe() {
@@ -90,21 +141,16 @@ export function finishPaperBrowseBootMe() {
 }
 
 export function initialPaperBrowseDraftClock(target: PaperBrowseTarget | null) {
-  return target && boot?.url === paperBrowseOpenUrl(target) ? boot.draftRead.clock : null
+  return target && boot?.kind === 'open' && boot.url === paperBrowseOpenUrl(target) ? boot.draftRead.clock : null
 }
 
 export function discardPaperBrowseBootOutside(target: PaperBrowseTarget | null) {
   if (boot && (!target || boot.url !== paperBrowseOpenUrl(target))) discardPaperBrowseBoot()
 }
 
-export function claimPaperBrowseBoot(target: PaperBrowseTarget, lease: AuthLease) {
-  const slot = boot
-  if (!slot || slot.generation !== lease.generation
-    || slot.url !== paperBrowseOpenUrl(target)) return null
+function claimSlot(slot: Boot) {
   slot.consumers += 1
   return {
-    response: slot.response,
-    draftRead: slot.draftRead,
     finish() {
       if (boot !== slot) return
       boot = null
@@ -118,4 +164,20 @@ export function claimPaperBrowseBoot(target: PaperBrowseTarget, lease: AuthLease
       })
     },
   }
+}
+
+/** The startup slices of exactly these URLs, if they were started under this lease's generation. */
+export function claimPaperSheetBoot(urls: ReadonlyArray<string>, lease: AuthLease) {
+  const slot = boot
+  if (!slot || slot.kind !== 'sheet' || slot.generation !== lease.generation
+    || slot.responses.size !== urls.length || urls.some(url => !slot.responses.has(url))) return null
+  return { responses: slot.responses, ...claimSlot(slot) }
+}
+
+export function claimPaperBrowseBoot(target: PaperBrowseTarget, lease: AuthLease) {
+  const slot = boot
+  const url = paperBrowseOpenUrl(target)
+  if (!slot || slot.kind !== 'open' || slot.generation !== lease.generation
+    || slot.url !== url) return null
+  return { response: slot.responses.get(url)!, draftRead: slot.draftRead, ...claimSlot(slot) }
 }

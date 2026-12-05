@@ -10,6 +10,8 @@ import { publishCanonicalPaperPublication } from '../server/paper-canonical/publ
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { reconcileGroupOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 import { createPaperBrowseOpenRoutes } from '../server/paper-browse/paperBrowseOpen.mjs'
+import { assertScreenSlice, PAPER_SLICE_MAX_GROUPS } from '../shared/paper-browse/paperSlice.mjs'
+import { digestJson } from '../shared/paper-canonical/stable.mjs'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { answerCorrectionPublication, validateAnswerCorrections } from '../server/paper-import/answerCorrections.mjs'
 import { publishPaperImportPackage } from '../server/paper-import/publisher.mjs'
@@ -37,12 +39,13 @@ const versionAsset = publication => path.join(assets, paperId, 'versions', publi
 
 async function verifyFixture() {
   const { withReadablePaperGroupWorkset, projectPaperBrowseGroupCards } = await import('../server/api.mjs')
-  const route = createPaperBrowseOpenRoutes({ projectPaperBrowseGroupCards })[0]
-  async function open(version) {
+  const [route, sliceRoute] = createPaperBrowseOpenRoutes({ projectPaperBrowseGroupCards })
+  async function open(version, { target = route, query = '' } = {}) {
     let result
     const response = { destroyed: false, setHeader() {} }
-    await withPublicationReader(actor, () => new DatabaseSync(bankPath, { readOnly: true }), response, () => route.handle({
-      response, url: new URL(`http://fixture/api/paper-browse/open?paperId=${paperId}&version=${version}`), context: {
+    const routePath = target === route ? 'open' : 'slice'
+    await withPublicationReader(actor, () => new DatabaseSync(bankPath, { readOnly: true }), response, () => target.handle({
+      response, url: new URL(`http://fixture/api/paper-browse/${routePath}?paperId=${paperId}&version=${version}${query}`), context: {
         ...actor, paperAssetsDir: assets, resolveDataUserId: () => actor.session.userId, withReadablePaperGroupWorkset,
         draftPaperStore: { readCurrentDraftPaperRefs: () => ({}), projectCurrentDraftPaper: () => ({
           summary: null, draftContext: { currentDraftPaperId: null, groupIds: new Set() },
@@ -90,13 +93,69 @@ async function verifyFixture() {
     return result
   }
 
+  // BUB-325: the sheet reads only the Groups a draft uses. The server
+  // validates the whole paper, then cuts the Groups out; the sheet checks the
+  // slice on its own (a slice cannot pass the whole-paper Profile check).
+  async function verifySlice(whole) {
+    const slice = groupIds => open('v2', { target: sliceRoute, query: groupIds.map(id => `&groupId=${encodeURIComponent(id)}`).join('') })
+    const allGroupIds = whole.consumption.selections.flatMap(selection => selection.groupIds)
+    // The last Group, then cloze (its occurrence carries a digest) and one
+    // reading Group (occurrence only), in an order unlike the paper's.
+    const familyGroup = family => whole.consumption.selections.find(item => item.familyContractId === family).groupIds.at(-1)
+    const picked = [allGroupIds.at(-1), familyGroup('cloze'), familyGroup('reading')]
+    const { status, payload } = await slice(picked)
+    assert.equal(status, 200, JSON.stringify(payload))
+    assert.deepEqual(payload.slice.groupIds, picked)
+    assert.equal(payload.publicationDigest, whole.publicationDigest)
+    for (const key of ['draftSummary', 'groupCards', 'pdfInventory', 'productReview']) assert.equal(key in payload, false, key)
+    const consumption = assertScreenSlice(payload.consumption, paperId, picked)
+    assert.deepEqual(consumption.selections.flatMap(selection => selection.groupIds).sort(), [...picked].sort())
+    assert.deepEqual(Object.keys(payload.asset.content.groups).sort(), [...picked].sort())
+    assert.deepEqual(payload.asset.content.blocks, whole.asset.content.blocks)
+    for (const question of Object.values(payload.asset.content.questions)) assert.ok(picked.includes(question.groupId))
+    const questionIds = new Set(Object.keys(payload.asset.content.questions))
+    for (const questionId of Object.keys(payload.asset.answerKey?.answers ?? {})) assert.ok(questionIds.has(questionId))
+    assert.equal(consumption.visibleStructureDigest, whole.consumption.visibleStructureDigest)
+
+    // The sheet rejects a slice that is not exactly the requested Groups, or
+    // whose occurrence no longer matches its digest or its slot.
+    assert.throws(() => assertScreenSlice(payload.consumption, paperId, [picked[0]]), /exactly the requested Groups/)
+    assert.throws(() => assertScreenSlice(payload.consumption, 'paper-other', picked), /not a ready plan/)
+    const moved = family => {
+      const tampered = structuredClone(payload.consumption)
+      const selection = tampered.selections.find(item => item.familyContractId === family)
+      selection.projectedOccurrences[0].slotId += '-moved'
+      return { tampered, selection }
+    }
+    const cloze = moved('cloze')
+    assert.equal(cloze.selection.projectedOccurrenceDigests.length, 1)
+    assert.throws(() => assertScreenSlice(cloze.tampered, paperId, picked), /differs from its digest/)
+    cloze.selection.projectedOccurrenceDigests[0].digest = digestJson(cloze.selection.projectedOccurrences[0])
+    assert.throws(() => assertScreenSlice(cloze.tampered, paperId, picked), /not in its slot/)
+    assert.throws(() => assertScreenSlice(moved('reading').tampered, paperId, picked), /not in its slot/)
+
+    const rejected = async (groupIds, code, expectedStatus = 400) => {
+      const result = await slice(groupIds)
+      assert.equal(result.status, expectedStatus, JSON.stringify(result.payload))
+      assert.equal(result.payload.code, code)
+    }
+    await rejected([], 'PAPER_BROWSE_SLICE_TARGET_INVALID')
+    await rejected([picked[0], picked[0]], 'PAPER_BROWSE_SLICE_TARGET_INVALID')
+    await rejected(['bad id'], 'PAPER_BROWSE_SLICE_TARGET_INVALID')
+    await rejected(Array.from({ length: PAPER_SLICE_MAX_GROUPS + 1 }, (_, index) => `g${index}`), 'PAPER_BROWSE_SLICE_TARGET_INVALID')
+    await rejected(['group-not-in-paper'], 'PAPER_BROWSE_SLICE_GROUP_UNKNOWN')
+    console.log(`PASS slice: ${picked.length} of ${allGroupIds.length} Groups, sheet check accepts it and rejects a moved occurrence`)
+  }
+
   async function verifyDirectWriter() {
     if (bindingCase === 'direct') {
       publishDirect(fixture, 1)
       const publication = publishDirect(fixture, 2)
       assert.equal(JSON.parse(readFileSync(versionAsset('v2'))).paper.assetVersion, 1)
       console.log('DIRECT writer published v1 and v2 with unmodified sealed JSON declaring v1')
-      assert.equal((await ready('v2')).publicationDigest, publication.publicationDigest)
+      const whole = await ready('v2')
+      assert.equal(whole.publicationDigest, publication.publicationDigest)
+      await verifySlice(whole)
       await ready('v1')
       for (const version of ['v1', 'v2']) {
         const displayPath = versionAsset(version)

@@ -314,7 +314,8 @@ assert(
   /useState\(parseAppRoute\)/.test(appSrc) &&
     /view:\s*params\.get\('view'\)/.test(appSrc) &&
     /case 'paper-browse': return route\.paperId \? route\.view : null/.test(appSrc) &&
-    /if \(view === 'paper-browse' && route\.paperId\) \{[\s\S]{0,200}<PaperBrowsePage/.test(appSrc),
+    // 800: room for the draft sheet's route read (BUB-325) before the element.
+    /if \(view === 'paper-browse' && route\.paperId\) \{[\s\S]{0,800}<PaperBrowsePage/.test(appSrc),
 )
 const handlerBody = (name) =>
   appSrc.match(new RegExp(`const ${name} = useCallback\\([\\s\\S]*?\\n  \\}, \\[[^\\]]*\\]\\)`))?.[0] || ''
@@ -2137,11 +2138,17 @@ assert('canonical rail preserves fallback for absent and unknown slots',
 assert('canonical rail labels take precedence over incomplete search cards',
   pageSrc.includes('const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)')
     && pageSrc.includes('const displayTitle = railShortLabel(fullTitle)'))
-const lectureTitleSelection = pageSrc.match(/    let lectureTitle: string \| null = group\.title[\s\S]*?(?=    if \(group\.groupType === 'writing' && canonicalConsumption\))/)?.[0]
+// BUB-325: the page reads each group's consumption through consumptionForGroup
+// (a draft sheet's group answers to its own source paper) and lets a draft
+// sheet name a passage by its draft letter (sheetReadingLabel); outside a
+// sheet both reduce to the page's consumption and no override, as below.
+const lectureTitleSelection = pageSrc.match(/    let lectureTitle: string \| null = group\.title[\s\S]*?(?=    if \(group\.groupType === 'writing' && consumptionForGroup\(groupId\)\))/)?.[0]
 const readingLabelFunction = pageSrc.match(/function readingLectureLabel\([\s\S]*?\n\}/)?.[0]
 const railGroupLabelFunction = pageSrc.match(/function railGroupLabel\([\s\S]*?\n\}/)?.[0]
 const selectLectureTitle = new Function('group', 'canonicalConsumption', 'groupId',
-  `${stripTypeScriptTypes(railGroupLabelFunction)}
+  `const consumptionForGroup = () => canonicalConsumption
+   const sheetReadingLabel = () => null
+   ${stripTypeScriptTypes(railGroupLabelFunction)}
    ${stripTypeScriptTypes(readingLabelFunction)}
    ${stripTypeScriptTypes(railLabelFunction)}
    ${stripTypeScriptTypes(lectureTitleSelection)}

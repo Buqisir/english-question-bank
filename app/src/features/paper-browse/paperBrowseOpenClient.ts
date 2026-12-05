@@ -1,11 +1,12 @@
 import { decodePaperBrowseOpen } from '../../../../shared/paper-browse/mediaTransport.mjs'
+import { assertScreenSlice } from '../../../../shared/paper-browse/paperSlice.mjs'
 import type { PaperAssetV1 } from '../../domain/paperAsset.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank.ts'
-import { paperBrowseOpenUrl, requestPaperBrowseOpen, type PaperBrowseTarget } from '../../auth/paperBrowseBoot.ts'
+import { paperBrowseOpenUrl, paperSliceUrl, requestPaperBrowseOpen, type PaperBrowseTarget } from '../../auth/paperBrowseBoot.ts'
 import type { AuthLease } from '../../auth/session.ts'
 import { ApiError, apiErrorFromResponse } from '../../services/httpClient.ts'
 import { parseCurrentDraftPaperSummary } from '../../services/draftPapers.ts'
-import { parseScreenConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
+import { parseScreenConsumption, type WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import type { PaperFigureManifestEntry, ReviewedReadingChoiceAnalysisV1 } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
 import type { ReviewedSevenChoicesAnalysisV1 } from '../paper-intelligence/sevenChoicesSurfaceAdapter.ts'
 
@@ -87,5 +88,56 @@ export async function loadPaperBrowseOpen(
     openData: readOpenData(payload),
     pdfInventory: payload.pdfInventory,
     productReview: payload.productReview,
+  }
+}
+
+function sameActor(payload: PaperOpenPayload, lease: AuthLease) {
+  const expectedAccountKind = lease.user ? (lease.user.accountKind ?? 'human') : null
+  const scope = payload.actorScope
+  return scope?.authMode === lease.authMode && scope.userId === (lease.user?.id ?? null)
+    && scope.role === (lease.user?.role ?? null) && scope.accountKind === expectedAccountKind
+}
+
+/**
+ * BUB-325: only the given Groups of one published paper, for the draft sheet.
+ * The server validates the whole publication before cutting the slice; the
+ * slice gets the sheet's own check (assertScreenSlice), not the paper page's
+ * whole-paper check, which a slice cannot pass.
+ */
+export async function loadPaperSlice(paperId: string, groupIds: ReadonlyArray<string>, lease: AuthLease, signal: AbortSignal,
+  bootResponse?: Promise<Response>) {
+  const url = paperSliceUrl(paperId, groupIds)
+  const read = async (responsePromise: Promise<Response>) => {
+    const response = await responsePromise
+    signal.throwIfAborted()
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    const decoded = await decodePaperBrowseOpen(response, { paperId }, signal)
+    signal.throwIfAborted()
+    const payload = decoded.payload as PaperOpenPayload & { slice?: { groupIds?: unknown } }
+    return sameActor(payload, lease) ? { payload, byteLength: decoded.byteLength } : null
+  }
+  const request = () => requestPaperBrowseOpen(url, signal)
+  signal.throwIfAborted()
+  const first = await read(bootResponse ?? request())
+  // A startup slice may have crossed a cookie change: one recovery read under
+  // the confirmed lease, as for the paper page's startup open.
+  signal.throwIfAborted()
+  const decoded = first ?? (bootResponse ? await read(request()) : null)
+  if (!decoded) throw new ApiError(409, 'Paper slice actor scope does not match the confirmed session', 'PAPER_BROWSE_SCOPE_MISMATCH')
+  const { payload } = decoded
+  const sliceGroupIds = payload.slice?.groupIds
+  if (!Array.isArray(sliceGroupIds) || sliceGroupIds.length !== groupIds.length
+    || groupIds.some(groupId => !sliceGroupIds.includes(groupId))) {
+    throw new ApiError(409, 'Paper slice does not carry the requested groups', 'PAPER_BROWSE_SLICE_INVALID')
+  }
+  return {
+    byteLength: decoded.byteLength,
+    usedBootResponse: Boolean(first && bootResponse),
+    sourceAsset: payload.asset,
+    canonicalConsumption: assertScreenSlice(payload.consumption as WholePaperConsumption, paperId, groupIds),
+    resolvedBase: payload.assetBase,
+    loadedFigures: payload.figures,
+    readingAnalysis: payload.legacyAnalysis['reading-choice-analysis-v1.json'] ?? null,
+    sevenChoicesAnalysis: payload.legacyAnalysis['seven-choices-analysis-v1.json'] ?? null,
   }
 }

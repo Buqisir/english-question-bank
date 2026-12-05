@@ -79,6 +79,10 @@ import {
   sectionHeadingRuntime,
   sectionHeadingTextRuns,
 } from '../shared/paper-canonical/sectionHeadingContract.mjs'
+import {
+  draftQuestionNumberById,
+  renumberDraftCanonicalGroup,
+} from '../shared/paper-canonical/draftQuestionNumbers.mjs'
 import { applicationWritingRhythm } from '../shared/paper-canonical/applicationWritingRhythm.mjs'
 import { continuationWritingRhythm } from '../shared/paper-canonical/continuationWritingRhythm.mjs'
 import {
@@ -106,7 +110,6 @@ import {
   mockPaperCoverName,
   ownsCompletePaperOpening,
   projectListeningGroupPresentation,
-  listeningSegmentCue,
 } from '../shared/paper-canonical/listeningPresentation.mjs'
 import { resolveGroupFigures } from './figures/paperFigures.mjs'
 
@@ -1947,23 +1950,19 @@ export function buildPrintHtml({
           : '<section class="question-group">'
         // Under DP2-SPEC-3 this group's Questions take the next continuous
         // numbers in `detail.questions` order, the order the loop below and
-        // the answer renderer both count in.
+        // the answer renderer both count in. The draft sheet on screen
+        // numbers through the same shared functions (BUB-325).
         const sequentialNumberByQuestionId = canonicalGroup && renumberCanonical
-          ? new Map(detail.questions.map((question, index) => [question.id, questionNum + index]))
-          : null
-        const sourceListeningPresentation = canonicalGroup?.groupType === 'listening'
-          ? projectListeningGroupPresentation(canonicalGroup)
+          ? draftQuestionNumberById(detail.questions.map((question) => question.id), questionNum)
           : null
         // Short/long chrome and the 「听第 N 段材料」 ordinal stay as projected
-        // from the source numbers; only the cue's Question range is rebuilt.
-        const listeningPresentation = sourceListeningPresentation && sequentialNumberByQuestionId
-          ? { ...sourceListeningPresentation,
-              // Cues are projected one per segment, in order (long-form only).
-              segmentCues: sourceListeningPresentation.segmentCues.map((cue, index) => ({ ...cue,
-                text: listeningSegmentCue(canonicalGroup.segments[index], index + 6,
-                  canonicalGroup.questions.map(({ questionId }) => ({
-                    questionId, questionNo: sequentialNumberByQuestionId.get(questionId) }))) })) }
-          : sourceListeningPresentation
+        // from the source numbers; only the cue's Question range follows the
+        // draft numbers (renumberDraftCanonicalGroup keeps the source lead number).
+        const listeningPresentation = canonicalGroup?.groupType === 'listening'
+          ? projectListeningGroupPresentation(sequentialNumberByQuestionId
+            ? renumberDraftCanonicalGroup(canonicalGroup, sequentialNumberByQuestionId)
+            : canonicalGroup)
+          : null
 
         let groupLeadHtml = ''
         if (

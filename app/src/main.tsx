@@ -4,7 +4,8 @@ import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { preloadPaperFonts } from './shared-ui/papersurface/preloadPaperFonts.ts'
-import { discardPaperBrowseBoot, readPaperBrowseTarget, startPaperBrowseBoot } from './auth/paperBrowseBoot.ts'
+import { discardPaperBrowseBoot, readPaperBrowseTarget, readPaperSheetItems, startPaperBrowseBoot,
+  startPaperSheetBoot } from './auth/paperBrowseBoot.ts'
 import { readMotionMs } from './shared-ui/waitDotsMotion.ts'
 // 启动壳和启动失败页（等待第五轮，2026-11-15）：只有壳的标记和样式，不拿页面代码；页面代码块照旧按需加载（verify-launch-deploy Slice 1）。
 import {
@@ -141,7 +142,10 @@ async function bootstrap() {
 
   const paperTarget = readPaperBrowseTarget(params)
   if (paperTarget) {
-    startPaperBrowseBoot(paperTarget)
+    // BUB-325 trial: a draft sheet reads its slices, not this paper's whole open.
+    const sheetItems = params.has('sheet') ? readPaperSheetItems(params) : null
+    if (sheetItems) startPaperSheetBoot(paperTarget, sheetItems)
+    else if (!params.has('sheet')) startPaperBrowseBoot(paperTarget)
     preloadPaperFonts()
   }
 

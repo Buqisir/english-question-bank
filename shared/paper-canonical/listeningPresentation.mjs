@@ -44,7 +44,9 @@ export function listeningSegmentCue(segment, ordinal, questions) {
 
 export function projectListeningGroupPresentation(group) {
   if (group?.groupType !== 'listening') return null
-  const short = group.questions[0]?.questionNo <= 5
+  // A draft renumbers its Questions (draftQuestionNumbers.mjs) but keeps the
+  // source lead number, so the short/long-form chrome stays source-keyed.
+  const short = (group.sourceLeadQuestionNo ?? group.questions[0]?.questionNo) <= 5
   const source = group.sourcePresentation
   return Object.freeze({
     partHeading: short ? source?.headings?.find(entry => entry.instructionId === 'part.listening')?.text ?? instruction('part.listening') : null,

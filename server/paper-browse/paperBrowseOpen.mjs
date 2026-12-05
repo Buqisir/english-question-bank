@@ -11,8 +11,10 @@ import { loadStoredProductsFromReport, PRODUCT_MANIFEST, publishedProductReport 
 import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
 import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
+import { readSliceGroupIds, sliceOpenPayload } from '../../shared/paper-browse/paperSlice.mjs'
 
 export const PAPER_BROWSE_OPEN_PATH = '/api/paper-browse/open'
+export const PAPER_BROWSE_SLICE_PATH = '/api/paper-browse/slice'
 const INVENTORY_TIMEOUT_MS = 500
 const legacySidecars = new Map([
   ['reading', 'reading-choice-analysis-v1.json'],
@@ -152,10 +154,57 @@ function ownerReviewSummary(getStore, paperId, publication) {
   }
 }
 
+function sendRouteError(context, response, error) {
+  if (response.destroyed) return
+  const status = error.status || (error.code === 'CANONICAL_CONSUMPTION_REJECTED' ? 409 : 0)
+  if (!status) throw error
+  context.sendJson(response, status, { error: error.message, code: error.code,
+    ...(error.diagnostics && { diagnostics: error.diagnostics }),
+    ...(error.reasonCode && { reasonCode: error.reasonCode }),
+    ...(error.compatibility && { compatibility: error.compatibility }) })
+}
+
+// The draft sheet (BUB-325) reads only the Groups it draws. The whole
+// publication is loaded and validated exactly as for the paper page; only the
+// response is cut down. No draft data, cards, PDF inventory or review summary.
+function paperSliceRoute() {
+  return defineRoute('GET', /^\/api\/paper-browse\/slice$/, async input => {
+    const { context, response, url } = input
+    const { paperAssetsDir, session, authMode } = context
+    try {
+      response.setHeader('cache-control', 'private, no-store')
+      setPaperOpenVary(response)
+      if (url.searchParams.has('reviewRevision')) {
+        throw requestError(400, 'PAPER_BROWSE_SLICE_TARGET_INVALID', 'A paper slice reads published papers only')
+      }
+      const target = readTarget(url.searchParams)
+      const groupIds = readSliceGroupIds(url.searchParams.getAll('groupId'))
+      const actorScope = { authMode, userId: session?.userId ?? null, role: session?.role ?? null, accountKind: session?.accountKind ?? null }
+      const payload = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
+        const { paperId } = target
+        const asset = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
+        const read = file => readCommittedAssetJson(paperAssetsDir, paperId, publication, file, { preferLatest: false })
+        const figures = read('figures/manifest.json')?.figures
+        const slice = sliceOpenPayload({ consumption, asset, figures: Array.isArray(figures) ? figures : [] }, groupIds)
+        return { ...target, version: publication.version_name, actorScope,
+          consumption: slice.consumption, asset: slice.asset,
+          sourceAssetVersion: consumption.sourceAssetVersion, publicationDigest: consumption.publicationDigest,
+          assetBase: `/paper-assets/${paperId}/versions/${publication.version_name}`,
+          legacyAnalysis: legacyAnalysis(slice.consumption, file => read(`analyses/${file}`)),
+          figures: slice.figures, slice: { groupIds: slice.groupIds } }
+      }, { includeScreenSource: true })
+      if (!response.destroyed) await sendPaperBrowseOpen(input, payload)
+    } catch (error) {
+      sendRouteError(context, response, error)
+    }
+  })
+}
+
 export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowseGroupCards }) {
+  // The open route stays first: callers and verify scripts take it as [0].
   return [defineRoute('GET', /^\/api\/paper-browse\/open$/, async input => {
     const { context, response, url } = input
-    const { draftPaperStore, paperAssetsDir, sendJson, session, authMode } = context
+    const { draftPaperStore, paperAssetsDir, session, authMode } = context
     try {
       setPaperOpenVary(response)
       const target = readTarget(url.searchParams)
@@ -216,13 +265,7 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
       const pdfInventory = await readInventory(input, inventory, consumption)
       if (!response.destroyed) await sendPaperBrowseOpen(input, { ...payload, pdfInventory })
     } catch (error) {
-      if (response.destroyed) return
-      const status = error.status || (error.code === 'CANONICAL_CONSUMPTION_REJECTED' ? 409 : 0)
-      if (!status) throw error
-      sendJson(response, status, { error: error.message, code: error.code,
-        ...(error.diagnostics && { diagnostics: error.diagnostics }),
-        ...(error.reasonCode && { reasonCode: error.reasonCode }),
-        ...(error.compatibility && { compatibility: error.compatibility }) })
+      sendRouteError(context, response, error)
     }
-  })]
+  }), paperSliceRoute()]
 }

@@ -64,14 +64,14 @@ import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
-import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
+import { ensurePaperFontRuns, PaperFontError, requiredPaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
-import { capturePaperBrowseDraftRead, claimPaperBrowseBoot,
+import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
   type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import { recheckSession } from '../../auth/session.ts'
 import { AddNotebookDialog, type NotebookSelection } from '../listening-notebook/AddNotebookDialog'
@@ -159,7 +159,7 @@ import {
   projectAssetBlocksToCanonicalConsumption,
 } from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
-import { loadPaperBrowseOpen, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
+import { loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
 import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
 import {
   buildClozeAnalysisSurfaceModel,
@@ -224,8 +224,10 @@ import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRa
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
+import { composePaperSheet, missingGlyphText, numberPaperSheet, paperPageHref, projectPaperSliceAsset, type PaperSheetItem,
+  type PaperSheetSource } from './paperSheetComposite'
 
-type GroupModel =
+export type GroupModel =
   | {
       kind: 'reading'
       model: {
@@ -264,7 +266,8 @@ type GroupModel =
     }
   | { kind: 'errorCorrection'; paragraphs: Array<{ paragraphId: string; nodes: Array<{ type: 'text'; text: string }> }> }
   | { kind: 'unsupported'; groupType: string }
-  | { kind: 'error'; message: string }
+  /** openHref (draft sheet only): where the placeholder sends the teacher to see the group. */
+  | { kind: 'error'; message: string; openHref?: string }
 
 
 const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
@@ -554,6 +557,8 @@ export type AddGroupsOutcome =
 
 export type PaperBrowsePageProps = {
   paperId: string
+  /** BUB-325 trial: draw these draft groups, from several source papers, on one sheet. */
+  sheet?: { title: string; items: ReadonlyArray<PaperSheetItem> }
   version?: string | null
   invalidTarget?: boolean
   draftReadClock?: PaperBrowseDraftClock
@@ -1054,6 +1059,288 @@ const SIMILAR_RECIPE_SUMMARY: Record<string, string> = {
 // these two groupTypes instead of POST /api/similar-questions.
 const SIMILAR_PASSAGES_MODE_GROUP_TYPES = new Set(['cloze', 'sevenChoices'])
 
+// BUB-325: one paper's group models, built from its own consumption and asset.
+// The paper page calls it once; a draft sheet calls it once per source paper.
+export function buildPaperSheetModels({ sourceAsset, canonicalConsumption, resolvedBase, loadedFigures,
+  readingAnalysis, sevenChoicesAnalysis }: Pick<Awaited<ReturnType<typeof loadPaperBrowseOpen>>,
+  'sourceAsset' | 'canonicalConsumption' | 'resolvedBase' | 'loadedFigures' | 'readingAnalysis' | 'sevenChoicesAnalysis'>,
+projectAsset: (asset: PaperAssetV1, consumption: WholePaperConsumption) => PaperAssetV1 = projectAssetBlocksToCanonicalConsumption) {
+  const loadedAsset = projectAsset(sourceAsset, canonicalConsumption)
+  const groupBlocks = loadedAsset.content.blocks.filter(
+    (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
+  )
+  const renderedGroupIds = groupBlocks.map((block) => block.groupId)
+  // Resolve each Consumer Contract-selected family mode before publishing
+  // any group model. Canonical mode consumes only its projection; explicit
+  // whole-family legacy mode may use the retained legacy renderer.
+  const selectedModels = new Map<string, GroupModel>()
+  for (const block of groupBlocks) {
+    const group = loadedAsset.content.groups[block.groupId]
+    const selectedFamilyContractId =
+      selectedFamilyContractIdForGroup({
+        consumption: canonicalConsumption,
+        groupId: block.groupId,
+      })
+    if (group?.groupType === 'listening') {
+      const listening = buildCanonicalConsumptionSurfaceData({
+        consumption: canonicalConsumptionForGroup(
+          canonicalConsumption,
+          'listening',
+          block.groupId,
+        ),
+        familyContractId: 'listening',
+        groupId: block.groupId,
+      })
+      selectedModels.set(block.groupId, {
+        kind: 'listening',
+        model: { surfaceData: listening.surfaceData },
+      })
+    } else if (group?.groupType === 'cloze') {
+      selectedModels.set(block.groupId, {
+        kind: 'cloze',
+        model: buildClozePaperView({
+          asset: loadedAsset,
+          groupId: block.groupId,
+          canonicalConsumption: canonicalConsumptionForGroup(
+            canonicalConsumption,
+            'cloze',
+            block.groupId,
+          ),
+        }),
+      })
+    } else if (group?.groupType === 'grammarFill') {
+      selectedModels.set(block.groupId, {
+        kind: 'grammarFill',
+        model: buildGrammarFillPaperView({
+          asset: loadedAsset,
+          groupId: block.groupId,
+          canonicalConsumption: canonicalConsumptionForGroup(
+            canonicalConsumption,
+            'grammar-fill',
+            block.groupId,
+          ),
+        }),
+      })
+    } else if (group?.groupType === 'sevenChoices') {
+      let sevenChoicesMode: 'canonical' | 'legacy'
+      try {
+        sevenChoicesMode = canonicalModeForGroup(
+          canonicalConsumption,
+          'seven-choices',
+          block.groupId,
+        )
+      } catch {
+        continue
+      }
+      if (sevenChoicesMode === 'legacy' && !sevenChoicesAnalysis) continue
+      selectedModels.set(block.groupId, {
+        kind: 'sevenChoices',
+        model: buildSevenChoicesSurfaceModel({
+          asset: loadedAsset,
+          analysis: sevenChoicesAnalysis,
+          groupId: block.groupId,
+          ...(sevenChoicesMode === 'canonical'
+            ? {
+                canonicalConsumption: canonicalConsumptionForGroup(
+                  canonicalConsumption,
+                  'seven-choices',
+                  block.groupId,
+                ),
+              }
+            : {}),
+        }),
+      })
+    } else if (group?.groupType === 'reading') {
+      const readingMode = canonicalModeForGroup(
+        canonicalConsumption,
+        'reading',
+        block.groupId,
+      )
+      if (readingMode === 'canonical') {
+        const canonicalReading =
+          buildCanonicalReadingConsumptionSurfaceData({
+            consumption: canonicalConsumptionForGroup(
+              canonicalConsumption,
+              'reading',
+              block.groupId,
+            ),
+            groupId: block.groupId,
+          })
+        const analysisModel = readingAnalysis
+          ? buildPaperAssetSurfaceModel({
+              asset: loadedAsset,
+              analysis: readingAnalysis,
+              groupId: block.groupId,
+              figures: loadedFigures,
+              canonicalFigures: canonicalReading.richBlocks.filter(block => block.kind === 'figure'),
+              assetBase: resolvedBase,
+            })
+          : null
+        selectedModels.set(block.groupId, {
+          kind: 'reading',
+          model: {
+            surfaceData: {
+              ...canonicalReading.surfaceData,
+              evidence: analysisModel?.surfaceData.evidence ?? [],
+            },
+            overview: analysisModel?.overview ?? '',
+            teachingContent: analysisModel?.teachingContent ?? null,
+            analysisByQuestionId:
+              analysisModel?.analysisByQuestionId ?? {},
+            evidenceKindById:
+              analysisModel?.evidenceKindById ?? {},
+            canonicalReadingBlocks: canonicalReading.richBlocks,
+            canonicalReadingPassageLetter:
+              canonicalReading.passageLetter,
+            canonicalReadingSemanticSignature:
+              canonicalReading.semanticDigest,
+          },
+        })
+      } else {
+        if (!readingAnalysis) continue
+        selectedModels.set(block.groupId, {
+          kind: 'reading',
+          model: {
+            ...buildPaperAssetSurfaceModel({
+              asset: loadedAsset,
+              analysis: readingAnalysis,
+              groupId: block.groupId,
+              figures: loadedFigures,
+              assetBase: resolvedBase,
+            }),
+            canonicalReadingBlocks: [],
+            canonicalReadingSemanticSignature: '',
+          },
+        })
+      }
+    } else if (
+      group?.groupType === 'writing'
+      && selectedFamilyContractId === 'application-writing'
+    ) {
+      const writingMode = canonicalModeForGroup(
+        canonicalConsumption,
+        'application-writing',
+        block.groupId,
+      )
+      if (writingMode === 'canonical') {
+        const canonicalWriting =
+          buildCanonicalApplicationWritingConsumptionSurfaceData({
+            consumption: canonicalConsumptionForGroup(
+              canonicalConsumption,
+              'application-writing',
+              block.groupId,
+            ),
+            groupId: block.groupId,
+            renderedGroupIds,
+          })
+        selectedModels.set(block.groupId, {
+          kind: 'writing',
+          model: {
+            surfaceData: canonicalWriting.surfaceData,
+            pageModel: canonicalWriting.pageModel,
+            canonicalPromptBlocks: canonicalWriting.promptBlocks,
+            multipleApplicationNotices: canonicalWriting.multipleApplicationNotices,
+          },
+        })
+      } else {
+        selectedModels.set(block.groupId, {
+          kind: 'writing',
+          model: buildWritingPaperView({
+            asset: loadedAsset,
+            groupId: block.groupId,
+          }),
+        })
+      }
+    } else if (
+      group?.groupType === 'writing'
+      && selectedFamilyContractId === 'continuation-writing'
+    ) {
+      const writingMode = canonicalModeForGroup(
+        canonicalConsumption,
+        'continuation-writing',
+        block.groupId,
+      )
+      if (writingMode === 'canonical') {
+        const canonicalWriting =
+          buildCanonicalContinuationWritingConsumptionSurfaceData({
+            consumption: canonicalConsumptionForGroup(
+              canonicalConsumption,
+              'continuation-writing',
+              block.groupId,
+            ),
+            groupId: block.groupId,
+            renderedGroupIds,
+          })
+        selectedModels.set(block.groupId, {
+          kind: 'writing',
+          model: {
+            surfaceData: canonicalWriting.surfaceData,
+            pageModel: canonicalWriting.pageModel,
+            canonicalContinuationMaterialBlocks:
+              canonicalWriting.materialBlocks,
+          },
+        })
+      } else {
+        selectedModels.set(block.groupId, {
+          kind: 'writing',
+          model: buildWritingPaperView({
+            asset: loadedAsset,
+            groupId: block.groupId,
+          }),
+        })
+      }
+    }
+  }
+
+  const models: Record<string, GroupModel> = {}
+  for (const block of groupBlocks) {
+    const group = loadedAsset.content.groups[block.groupId]
+    if (!group) {
+      models[block.groupId] = { kind: 'error', message: '题组数据缺失' }
+      continue
+    }
+    try {
+      if (selectedFamilyContractIdForGroup({ consumption: canonicalConsumption, groupId: block.groupId }) === 'error-correction') {
+        const correction = projectCanonicalConsumerGroup({ consumption: canonicalConsumption,
+          groupId: block.groupId, familyContractId: 'error-correction' }) as { paragraphs: Extract<GroupModel, { kind: 'errorCorrection' }>['paragraphs'] }
+        models[block.groupId] = { kind: 'errorCorrection', paragraphs: correction.paragraphs }
+      } else if (group.groupType === 'listening') {
+        const selectedModel = selectedModels.get(block.groupId)
+        if (!selectedModel) throw new Error('听力消费计划不完整')
+        models[block.groupId] = selectedModel
+      } else if (group.groupType === 'reading') {
+        const selectedModel = selectedModels.get(block.groupId)
+        if (!selectedModel) throw new Error('阅读消费计划不完整')
+        models[block.groupId] = selectedModel
+      } else if (group.groupType === 'sevenChoices') {
+        const selectedModel = selectedModels.get(block.groupId)
+        if (!selectedModel) {
+          if (!sevenChoicesAnalysis) throw new Error('未找到已审阅七选五解析')
+          throw new Error('七选五消费计划不完整')
+        }
+        models[block.groupId] = selectedModel
+      } else if (group.groupType === 'cloze') {
+        models[block.groupId] = selectedModels.get(block.groupId)!
+      } else if (group.groupType === 'grammarFill') {
+        models[block.groupId] = selectedModels.get(block.groupId)!
+      } else if (group.groupType === 'writing') {
+        const selectedModel = selectedModels.get(block.groupId)
+        if (!selectedModel) throw new Error('写作消费计划不完整')
+        models[block.groupId] = selectedModel
+      } else {
+        models[block.groupId] = { kind: 'unsupported', groupType: group.groupType }
+      }
+    } catch (e) {
+      if (!(e instanceof Error && isChineseReason(e.message))) console.error('PaperBrowse group model failed:', block.groupId, e)
+      models[block.groupId] = {
+        kind: 'error',
+        message: errorText(e),
+      }
+    }
+  }
+  return { loadedAsset, models }
+}
+
 export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const isOwnerView = useIsOwnerView()
   const user = useCurrentUser()
@@ -1092,7 +1379,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     onOpenDraftPaperWorkbench,
     onBackToWorkbench,
     shellNav,
+    sheet,
   } = props
+  const sheetKey = sheet ? JSON.stringify(sheet) : ''
   const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
   const [loadedAssetBase, setAssetBase] = useState<string | null>(null)
   const [unofficialEssays, setUnofficialEssays] = useState<Record<string, UnofficialReferenceEssay[]>>({})
@@ -1105,6 +1394,18 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const asset = targetPending ? null : loadedAsset
   const assetBase = targetPending ? null : loadedAssetBase
   const canonicalConsumption = targetPending ? null : loadedConsumption
+  // BUB-325 trial: on a draft sheet each group answers to its own source
+  // paper's consumption (authority, occurrences, chrome). On the paper page
+  // this is the page's one consumption for every group.
+  const [sheetConsumptionByGroup, setSheetConsumptionByGroup] = useState<ReadonlyMap<string, WholePaperConsumption> | null>(null)
+  const consumptionForGroup = (groupId: string) => sheetConsumptionByGroup?.get(groupId) ?? canonicalConsumption
+  // A draft sheet names a reading passage by its letter in the draft (A, B,
+  // C... in draft order), not by its slot in the source paper.
+  const sheetReadingLabel = (groupId: string) => {
+    const entry = sheet ? groupModels[groupId] : undefined
+    return entry?.kind === 'reading' && entry.model.canonicalReadingPassageLetter
+      ? `阅读 ${entry.model.canonicalReadingPassageLetter}` : null
+  }
   const [openProducts, setOpenProducts] = useState<{
     key: string
     pdfInventory: unknown
@@ -1342,6 +1643,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const controller = new AbortController()
     const signal = authLease ? AbortSignal.any([controller.signal, authLease.generation]) : controller.signal
     let bootClaim: ReturnType<typeof claimPaperBrowseBoot> = null
+    let sheetBootClaim: ReturnType<typeof claimPaperSheetBoot> = null
     focusAppliedRef.current = false
     setRailClickedAnchor(null)
     setLoading(true)
@@ -1376,6 +1678,79 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         if (invalidTarget) throw new ApiError(400, 'The paper target is invalid', 'PAPER_BROWSE_TARGET_INVALID')
         if (!authLease) throw new ApiError(403, 'No confirmed Paper Browse session')
         preloadPaperFonts()
+        if (sheet) {
+          // BUB-325: read only the drafted groups of each source paper (one
+          // slice per paper), build their models, then lay the draft's groups
+          // out in draft order.
+          const groupsByPaper = paperSheetGroupsByPaper(sheet.items)
+          const paperIds = [...groupsByPaper.keys()]
+          const urls = paperIds.map(id => paperSliceUrl(id, groupsByPaper.get(id)!))
+          // The slices main.tsx started with the page, when they match this sheet and lease.
+          sheetBootClaim = authLease.user?.accountKind === 'import_agent' ? null : claimPaperSheetBoot(urls, authLease)
+          const opened = await Promise.allSettled(paperIds.map((id, index) =>
+            loadPaperSlice(id, groupsByPaper.get(id)!, authLease, signal, sheetBootClaim?.responses.get(urls[index]))))
+          if (signal.aborted) return
+          sheetBootClaim?.finish()
+          // DP2-SPEC-3: number the draft 1..N before any model is built, so
+          // every family shows the draft numbers (numberPaperSheet).
+          const slices = new Map(opened.flatMap((result, index) => result.status === 'fulfilled'
+            ? [[paperIds[index], { consumption: result.value.canonicalConsumption, asset: result.value.sourceAsset }] as const] : []))
+          const numbering = numberPaperSheet(sheet.items, slices)
+          const sources = new Map<string, PaperSheetSource>()
+          const unavailable = new Map<string, string>()
+          opened.forEach((result, index) => {
+            if (result.status === 'fulfilled') {
+              const consumption = numbering.consumptions.get(paperIds[index])!
+              try {
+                sources.set(paperIds[index], { ...buildPaperSheetModels({ ...result.value, canonicalConsumption: consumption },
+                  projectPaperSliceAsset), consumption })
+              } catch (error) {
+                console.error('Draft sheet source failed:', paperIds[index], error)
+                unavailable.set(paperIds[index], errorText(error, { subject: '来源卷' }))
+              }
+            } else unavailable.set(paperIds[index], errorText(result.reason, { subject: '来源卷' }))
+          })
+          const composed = composePaperSheet({ title: sheet.title, items: sheet.items, sources, unavailable,
+            numberById: numbering.numberById })
+          // Fonts are checked group by group: a group whose text the paper
+          // fonts cannot draw becomes a placeholder; the rest of the draft
+          // still shows.
+          for (const [groupId, entry] of Object.entries(composed.models)) {
+            if (entry.kind === 'error') continue
+            const groupAsset = { ...composed.asset, content: { ...composed.asset.content, blocks: [{ type: 'group' as const, groupId }] } }
+            try {
+              requiredPaperFontRuns(paperBrowseFontRuns(groupAsset, composed.consumption, { [groupId]: entry }, sevenChoicesBankHeading))
+            } catch (error) {
+              if (!(error instanceof PaperFontError)) throw error
+              const item = sheet.items.find(candidate => candidate.groupId === groupId)!
+              const reason = missingGlyphText(error)
+              composed.missing.push({ ...item, reason })
+              composed.models[groupId] = { kind: 'error', message: reason, openHref: paperPageHref(item.sourcePaperId, groupId) }
+            }
+          }
+          if (numbering.numbersUncertainAfter) {
+            const entry = composed.models[numbering.numbersUncertainAfter]
+            if (entry?.kind === 'error') composed.models[numbering.numbersUncertainAfter] = { ...entry,
+              message: `${entry.message}；这组的题数不知道，后面的题号可能和打印版对不上` }
+          }
+          ;(window as unknown as { __paperSheet?: unknown }).__paperSheet = {
+            missing: composed.missing, sources: paperIds.length, numbersUncertainAfter: numbering.numbersUncertainAfter,
+            bytes: opened.map(result => result.status === 'fulfilled' ? result.value.byteLength : 0) }
+          await ensurePaperFontRuns(paperBrowseFontRuns(composed.asset, composed.consumption, composed.models, sevenChoicesBankHeading))
+          if (signal.aborted) return
+          const firstOpen = opened.find(result => result.status === 'fulfilled')
+          setAsset(composed.asset)
+          setAssetBase(firstOpen?.status === 'fulfilled' ? firstOpen.value.resolvedBase : null)
+          setCanonicalConsumption(composed.consumption)
+          setSheetConsumptionByGroup(new Map(sheet.items.flatMap(item => {
+            const source = sources.get(item.sourcePaperId)
+            return source ? [[item.groupId, source.consumption] as const] : []
+          })))
+          setGroupModels(composed.models)
+          setSettledTargetKey(productTargetKey)
+          setLoading(false)
+          return
+        }
         const target = { paperId, version: version ?? null, reviewRevision: reviewRevision ?? null }
         const isAgent = authLease.user?.accountKind === 'import_agent'
         if (isAgent && version) throw new ApiError(403, 'The import agent cannot open a historical publication here')
@@ -1401,279 +1776,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         if (!claim && open && draftRead) onOpenData?.(open.readyUrl, open.openData, draftRead)
         const { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
           sevenChoicesAnalysis, readyUrl } = loaded
-        const loadedAsset = projectAssetBlocksToCanonicalConsumption(sourceAsset, canonicalConsumption)
-        const groupBlocks = loadedAsset.content.blocks.filter(
-          (block): block is Extract<PaperContentBlock, { type: 'group' }> => block.type === 'group',
-        )
-        const renderedGroupIds = groupBlocks.map((block) => block.groupId)
-        // Resolve each Consumer Contract-selected family mode before publishing
-        // any group model. Canonical mode consumes only its projection; explicit
-        // whole-family legacy mode may use the retained legacy renderer.
-        const selectedModels = new Map<string, GroupModel>()
-        for (const block of groupBlocks) {
-          const group = loadedAsset.content.groups[block.groupId]
-          const selectedFamilyContractId =
-            selectedFamilyContractIdForGroup({
-              consumption: canonicalConsumption,
-              groupId: block.groupId,
-            })
-          if (group?.groupType === 'listening') {
-            const listening = buildCanonicalConsumptionSurfaceData({
-              consumption: canonicalConsumptionForGroup(
-                canonicalConsumption,
-                'listening',
-                block.groupId,
-              ),
-              familyContractId: 'listening',
-              groupId: block.groupId,
-            })
-            selectedModels.set(block.groupId, {
-              kind: 'listening',
-              model: { surfaceData: listening.surfaceData },
-            })
-          } else if (group?.groupType === 'cloze') {
-            selectedModels.set(block.groupId, {
-              kind: 'cloze',
-              model: buildClozePaperView({
-                asset: loadedAsset,
-                groupId: block.groupId,
-                canonicalConsumption: canonicalConsumptionForGroup(
-                  canonicalConsumption,
-                  'cloze',
-                  block.groupId,
-                ),
-              }),
-            })
-          } else if (group?.groupType === 'grammarFill') {
-            selectedModels.set(block.groupId, {
-              kind: 'grammarFill',
-              model: buildGrammarFillPaperView({
-                asset: loadedAsset,
-                groupId: block.groupId,
-                canonicalConsumption: canonicalConsumptionForGroup(
-                  canonicalConsumption,
-                  'grammar-fill',
-                  block.groupId,
-                ),
-              }),
-            })
-          } else if (group?.groupType === 'sevenChoices') {
-            let sevenChoicesMode: 'canonical' | 'legacy'
-            try {
-              sevenChoicesMode = canonicalModeForGroup(
-                canonicalConsumption,
-                'seven-choices',
-                block.groupId,
-              )
-            } catch {
-              continue
-            }
-            if (sevenChoicesMode === 'legacy' && !sevenChoicesAnalysis) continue
-            selectedModels.set(block.groupId, {
-              kind: 'sevenChoices',
-              model: buildSevenChoicesSurfaceModel({
-                asset: loadedAsset,
-                analysis: sevenChoicesAnalysis,
-                groupId: block.groupId,
-                ...(sevenChoicesMode === 'canonical'
-                  ? {
-                      canonicalConsumption: canonicalConsumptionForGroup(
-                        canonicalConsumption,
-                        'seven-choices',
-                        block.groupId,
-                      ),
-                    }
-                  : {}),
-              }),
-            })
-          } else if (group?.groupType === 'reading') {
-            const readingMode = canonicalModeForGroup(
-              canonicalConsumption,
-              'reading',
-              block.groupId,
-            )
-            if (readingMode === 'canonical') {
-              const canonicalReading =
-                buildCanonicalReadingConsumptionSurfaceData({
-                  consumption: canonicalConsumptionForGroup(
-                    canonicalConsumption,
-                    'reading',
-                    block.groupId,
-                  ),
-                  groupId: block.groupId,
-                })
-              const analysisModel = readingAnalysis
-                ? buildPaperAssetSurfaceModel({
-                    asset: loadedAsset,
-                    analysis: readingAnalysis,
-                    groupId: block.groupId,
-                    figures: loadedFigures,
-                    canonicalFigures: canonicalReading.richBlocks.filter(block => block.kind === 'figure'),
-                    assetBase: resolvedBase,
-                  })
-                : null
-              selectedModels.set(block.groupId, {
-                kind: 'reading',
-                model: {
-                  surfaceData: {
-                    ...canonicalReading.surfaceData,
-                    evidence: analysisModel?.surfaceData.evidence ?? [],
-                  },
-                  overview: analysisModel?.overview ?? '',
-                  teachingContent: analysisModel?.teachingContent ?? null,
-                  analysisByQuestionId:
-                    analysisModel?.analysisByQuestionId ?? {},
-                  evidenceKindById:
-                    analysisModel?.evidenceKindById ?? {},
-                  canonicalReadingBlocks: canonicalReading.richBlocks,
-                  canonicalReadingPassageLetter:
-                    canonicalReading.passageLetter,
-                  canonicalReadingSemanticSignature:
-                    canonicalReading.semanticDigest,
-                },
-              })
-            } else {
-              if (!readingAnalysis) continue
-              selectedModels.set(block.groupId, {
-                kind: 'reading',
-                model: {
-                  ...buildPaperAssetSurfaceModel({
-                    asset: loadedAsset,
-                    analysis: readingAnalysis,
-                    groupId: block.groupId,
-                    figures: loadedFigures,
-                    assetBase: resolvedBase,
-                  }),
-                  canonicalReadingBlocks: [],
-                  canonicalReadingSemanticSignature: '',
-                },
-              })
-            }
-          } else if (
-            group?.groupType === 'writing'
-            && selectedFamilyContractId === 'application-writing'
-          ) {
-            const writingMode = canonicalModeForGroup(
-              canonicalConsumption,
-              'application-writing',
-              block.groupId,
-            )
-            if (writingMode === 'canonical') {
-              const canonicalWriting =
-                buildCanonicalApplicationWritingConsumptionSurfaceData({
-                  consumption: canonicalConsumptionForGroup(
-                    canonicalConsumption,
-                    'application-writing',
-                    block.groupId,
-                  ),
-                  groupId: block.groupId,
-                  renderedGroupIds,
-                })
-              selectedModels.set(block.groupId, {
-                kind: 'writing',
-                model: {
-                  surfaceData: canonicalWriting.surfaceData,
-                  pageModel: canonicalWriting.pageModel,
-                  canonicalPromptBlocks: canonicalWriting.promptBlocks,
-                  multipleApplicationNotices: canonicalWriting.multipleApplicationNotices,
-                },
-              })
-            } else {
-              selectedModels.set(block.groupId, {
-                kind: 'writing',
-                model: buildWritingPaperView({
-                  asset: loadedAsset,
-                  groupId: block.groupId,
-                }),
-              })
-            }
-          } else if (
-            group?.groupType === 'writing'
-            && selectedFamilyContractId === 'continuation-writing'
-          ) {
-            const writingMode = canonicalModeForGroup(
-              canonicalConsumption,
-              'continuation-writing',
-              block.groupId,
-            )
-            if (writingMode === 'canonical') {
-              const canonicalWriting =
-                buildCanonicalContinuationWritingConsumptionSurfaceData({
-                  consumption: canonicalConsumptionForGroup(
-                    canonicalConsumption,
-                    'continuation-writing',
-                    block.groupId,
-                  ),
-                  groupId: block.groupId,
-                  renderedGroupIds,
-                })
-              selectedModels.set(block.groupId, {
-                kind: 'writing',
-                model: {
-                  surfaceData: canonicalWriting.surfaceData,
-                  pageModel: canonicalWriting.pageModel,
-                  canonicalContinuationMaterialBlocks:
-                    canonicalWriting.materialBlocks,
-                },
-              })
-            } else {
-              selectedModels.set(block.groupId, {
-                kind: 'writing',
-                model: buildWritingPaperView({
-                  asset: loadedAsset,
-                  groupId: block.groupId,
-                }),
-              })
-            }
-          }
-        }
-
-        const models: Record<string, GroupModel> = {}
-        for (const block of groupBlocks) {
-          const group = loadedAsset.content.groups[block.groupId]
-          if (!group) {
-            models[block.groupId] = { kind: 'error', message: '题组数据缺失' }
-            continue
-          }
-          try {
-            if (selectedFamilyContractIdForGroup({ consumption: canonicalConsumption, groupId: block.groupId }) === 'error-correction') {
-              const correction = projectCanonicalConsumerGroup({ consumption: canonicalConsumption,
-                groupId: block.groupId, familyContractId: 'error-correction' }) as { paragraphs: Extract<GroupModel, { kind: 'errorCorrection' }>['paragraphs'] }
-              models[block.groupId] = { kind: 'errorCorrection', paragraphs: correction.paragraphs }
-            } else if (group.groupType === 'listening') {
-              const selectedModel = selectedModels.get(block.groupId)
-              if (!selectedModel) throw new Error('听力消费计划不完整')
-              models[block.groupId] = selectedModel
-            } else if (group.groupType === 'reading') {
-              const selectedModel = selectedModels.get(block.groupId)
-              if (!selectedModel) throw new Error('阅读消费计划不完整')
-              models[block.groupId] = selectedModel
-            } else if (group.groupType === 'sevenChoices') {
-              const selectedModel = selectedModels.get(block.groupId)
-              if (!selectedModel) {
-                if (!sevenChoicesAnalysis) throw new Error('未找到已审阅七选五解析')
-                throw new Error('七选五消费计划不完整')
-              }
-              models[block.groupId] = selectedModel
-            } else if (group.groupType === 'cloze') {
-              models[block.groupId] = selectedModels.get(block.groupId)!
-            } else if (group.groupType === 'grammarFill') {
-              models[block.groupId] = selectedModels.get(block.groupId)!
-            } else if (group.groupType === 'writing') {
-              const selectedModel = selectedModels.get(block.groupId)
-              if (!selectedModel) throw new Error('写作消费计划不完整')
-              models[block.groupId] = selectedModel
-            } else {
-              models[block.groupId] = { kind: 'unsupported', groupType: group.groupType }
-            }
-          } catch (e) {
-            if (!(e instanceof Error && isChineseReason(e.message))) console.error('PaperBrowse group model failed:', block.groupId, e)
-            models[block.groupId] = {
-              kind: 'error',
-              message: errorText(e),
-            }
-          }
-        }
+        const { loadedAsset, models } = buildPaperSheetModels({ sourceAsset, canonicalConsumption, resolvedBase,
+          loadedFigures, readingAnalysis, sevenChoicesAnalysis })
 
         if (signal.aborted) return
         await ensurePaperFontRuns(paperBrowseFontRuns(
@@ -1691,6 +1795,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         setAsset(loadedAsset)
         setAssetBase(resolvedBase)
         setCanonicalConsumption(canonicalConsumption)
+        setSheetConsumptionByGroup(null)
         if (open) setOpenProducts({ key: productTargetKey, pdfInventory: open.pdfInventory, productReview: open.productReview })
         setGroupModels(models)
         setSettledTargetKey(productTargetKey)
@@ -1721,10 +1826,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     void load()
     return (): void => {
       bootClaim?.release()
+      sheetBootClaim?.release()
       controller.abort()
       similarAbortRef.current?.abort()
     }
-  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, claimListPrefetch, notePaperOpenFailure, onOpenData, productTargetKey])
+  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, claimListPrefetch, notePaperOpenFailure, onOpenData, productTargetKey, sheetKey])
 
   useLayoutEffect(() => {
     if (!embeddedReview || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return
@@ -2391,9 +2497,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       } else if (block.type === 'group') {
         const group = asset.content.groups[block.groupId]
         if (!group) continue
-        const chrome = canonicalConsumption
+        const chrome = consumptionForGroup(block.groupId)
           ? canonicalWritingNavigationChrome({
-              consumption: canonicalConsumption,
+              consumption: consumptionForGroup(block.groupId)!,
               groupId: block.groupId,
               renderedGroupIds,
             })
@@ -2425,8 +2531,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           })
           continue
         }
-        canonicalWritingPart = canonicalConsumption && selectedFamilyContractIdForGroup({
-          consumption: canonicalConsumption, groupId: block.groupId,
+        canonicalWritingPart = consumptionForGroup(block.groupId) && selectedFamilyContractIdForGroup({
+          consumption: consumptionForGroup(block.groupId)!, groupId: block.groupId,
         }) === 'error-correction' ? parts.at(-1) ?? null : null
         const questionNos = group.questionIds
           .map((qid) => asset.content.questions[qid]?.questionNo)
@@ -3069,6 +3175,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     // 还没来：灰块由调用处的 SkeletonGate 画（2026-11-15 第二轮，原来是一行「加载中…」）。
     if (!entry) return null
     if (entry.kind === 'error') {
+      if (entry.openHref) return (
+        // BUB-325: a draft group the sheet cannot draw keeps its place.
+        <div className="paper-browse-placeholder" data-paper-sheet-placeholder={groupId}>
+          这组暂时不能在卷面上显示：{entry.message}。<a href={entry.openHref}>在原卷里看这组</a>
+        </div>
+      )
       return <div className="paper-browse-placeholder">该题组暂不可预览：{entry.message}</div>
     }
     if (entry.kind === 'errorCorrection') return (
@@ -3200,7 +3312,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       : null
     const sourceTaskType = writingTaskTypeForSurface({
       asset,
-      consumption: canonicalConsumption,
+      consumption: consumptionForGroup(groupId),
       groupId,
     })
     const writingLectureEntry = lectureAnalysisByGroupId[groupId]
@@ -3277,7 +3389,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           entry.kind === 'cloze'
           && canonicalClozeGroupIds.includes(groupId)
         }
-        clozeConsumerRef={canonicalConsumption?.consumerContractRef}
+        clozeConsumerRef={consumptionForGroup(groupId)?.consumerContractRef}
         clozeFollowingSectionId={
           entry.kind === 'cloze'
           && groupId
@@ -3696,22 +3808,23 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       setRailClickedAnchor(groupId)
       setActiveAnchor(groupId)
     }
-    const selectedFamilyContractId = canonicalConsumption
+    const groupConsumption = consumptionForGroup(groupId)
+    const selectedFamilyContractId = groupConsumption
       ? selectedFamilyContractIdForGroup({
-          consumption: canonicalConsumption,
+          consumption: groupConsumption,
           groupId,
         })
       : null
     const canonicalGroupIdentity =
-      canonicalConsumption
+      groupConsumption
       && selectedFamilyContractId
       && selectConsumerGroupMode({
-        consumption: canonicalConsumption,
+        consumption: groupConsumption,
         familyContractId: selectedFamilyContractId,
         groupId,
       }).mode === 'canonical'
         ? projectCanonicalConsumerGroup({
-            consumption: canonicalConsumption,
+            consumption: groupConsumption,
             familyContractId: selectedFamilyContractId,
             groupId,
           }) as {
@@ -3971,7 +4084,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       if (lectureEntry?.kind === 'writing') {
         const sourceTaskType = writingTaskTypeForSurface({
           asset,
-          consumption: canonicalConsumption,
+          consumption: consumptionForGroup(groupId),
           groupId,
         })
         const retainedLecture = getRetainedWritingLecture({
@@ -4068,14 +4181,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     let lectureTitle: string | null = group.title
     if (group.groupType === 'reading') lectureTitle = readingLectureLabel(group.title)
     if (group.groupType !== 'writing') {
-      const canonicalTitle = canonicalRailLabel(canonicalConsumption, groupId)
+      const canonicalTitle = sheetReadingLabel(groupId) ?? canonicalRailLabel(consumptionForGroup(groupId), groupId)
       if (canonicalTitle) {
         lectureTitle = canonicalTitle
       }
     }
-    if (group.groupType === 'writing' && canonicalConsumption) {
+    if (group.groupType === 'writing' && consumptionForGroup(groupId)) {
       lectureTitle = canonicalWritingNavigationChrome({
-        consumption: canonicalConsumption,
+        consumption: consumptionForGroup(groupId)!,
         groupId,
         renderedGroupIds: asset.content.blocks.flatMap((block) =>
           block.type === 'group' ? [block.groupId] : [],
@@ -4607,7 +4720,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         )}
         {railParts.map((part, partIndex) => (
           <div
-            key={part.anchor}
+            // A draft sheet can hold two writing parts from different
+            // source papers with the same part id (BUB-325).
+            key={`${part.anchor}:${partIndex}`}
             className={`paper-browse-rail-part${
               partIndex === 0 ? ' paper-browse-rail-part--first' : ''
             }`}
@@ -4634,7 +4749,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 const card = questionGroupById.get(g.anchor)
                 // Use the same task name in both rail widths, with
                 // 「书面表达」 for the national-legacy application slot.
-                const canonicalTitle = canonicalRailLabel(canonicalConsumption, g.anchor)
+                const canonicalTitle = sheetReadingLabel(g.anchor) ?? canonicalRailLabel(consumptionForGroup(g.anchor), g.anchor)
                 const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)
                 const displayTitle = railShortLabel(fullTitle)
                 const inCurrentDraft = card?.draftPaperButtonState === 'in_current_draft'
@@ -4814,7 +4929,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const dockGroups = railParts.flatMap((part) => part.groups.map((group) => {
     const card = questionGroupById.get(group.anchor)
     const entry = groupModels[group.anchor]
-    const canonicalTitle = canonicalRailLabel(canonicalConsumption, group.anchor)
+    const canonicalTitle = canonicalRailLabel(consumptionForGroup(group.anchor), group.anchor)
     const title = canonicalTitle ?? railFullLabel(group.title, card)
     return {
       groupId: group.anchor,

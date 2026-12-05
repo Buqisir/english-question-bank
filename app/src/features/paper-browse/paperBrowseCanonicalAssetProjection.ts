@@ -16,6 +16,113 @@ function rejected(message: string): Error {
 }
 
 /**
+ * The visible-structure walk of projectAssetBlocksToCanonicalConsumption:
+ * headings and instructions from the structure, one block per consumed Group,
+ * and the asset's page-break hints after their Groups. Every Group node must be
+ * consumed and every consumed Group must have a node.
+ */
+export function projectVisibleStructureBlocks(
+  blocks: ReadonlyArray<PaperContentBlock>,
+  visibleStructure: NonNullable<WholePaperConsumption['visibleStructure']>,
+  consumedGroupIds: ReadonlySet<string>,
+): PaperContentBlock[] {
+  const projectedBlocks: PaperContentBlock[] = []
+  const pageBreakAfterGroupIds = new Set<string>()
+  for (const [index, block] of blocks.entries()) {
+    if (
+      block.type === 'group'
+      && blocks[index + 1]?.type === 'pageBreakHint'
+    ) pageBreakAfterGroupIds.add(block.groupId)
+  }
+  let pendingPart: {
+    partId: string
+    instructionId: string
+  } | null = null
+  let pendingSection: {
+    sectionId: string
+    instructionId: string
+  } | null = null
+  const visibleGroupIds = new Set<string>()
+  for (const node of visibleStructure) {
+    if (node.kind === 'part') {
+      pendingPart = node
+      pendingSection = null
+      continue
+    }
+    if (node.kind === 'section') {
+      pendingSection = node
+      continue
+    }
+    if (node.kind === 'instruction') {
+      const currentPart = pendingPart
+      const currentSection = pendingSection
+      if (
+        node.placement === 'part_heading'
+        && currentPart !== null
+        && currentPart.instructionId === node.instructionId
+      ) {
+        projectedBlocks.push({
+          type: 'partHeading',
+          partId: currentPart.partId,
+          text: node.text,
+        })
+        pendingPart = null
+        continue
+      }
+      if (
+        node.placement === 'section_heading'
+        && currentSection !== null
+        && currentSection.instructionId === node.instructionId
+      ) {
+        projectedBlocks.push({
+          type: 'sectionHeading',
+          sectionId: currentSection.sectionId,
+          text: node.text,
+        })
+        pendingSection = null
+        continue
+      }
+      if (node.placement === 'group_instruction') {
+        projectedBlocks.push({
+          type: 'instruction',
+          instructionId: node.instructionId,
+          text: node.text,
+        })
+        continue
+      }
+      throw rejected(
+        `Canonical visible instruction is structurally orphaned: ${node.instructionId}`,
+      )
+    }
+    if (node.kind === 'group') {
+      if (
+        !consumedGroupIds.has(node.groupId)
+        || visibleGroupIds.has(node.groupId)
+      ) {
+        throw rejected(
+          `Canonical visible Group is absent, duplicated, or outside the Consumption Plan: ${node.groupId}`,
+        )
+      }
+      visibleGroupIds.add(node.groupId)
+      projectedBlocks.push({ type: 'group', groupId: node.groupId })
+      if (pageBreakAfterGroupIds.has(node.groupId)) {
+        projectedBlocks.push({ type: 'pageBreakHint' })
+      }
+    }
+  }
+  if (pendingPart || pendingSection) {
+    throw rejected('Canonical visible chrome ends with an unresolved heading')
+  }
+  if (
+    visibleGroupIds.size !== consumedGroupIds.size
+    || [...consumedGroupIds].some((groupId) => !visibleGroupIds.has(groupId))
+  ) {
+    throw rejected('Canonical visible structure does not close every consumed Group')
+  }
+  return projectedBlocks
+}
+
+/**
  * Project the legacy asset's structural chrome onto the ready whole-paper
  * Consumption Plan. The Plan exclusively owns every active Group identity;
  * source-proven optional omissions have no rendered Group.
@@ -65,104 +172,11 @@ export function projectAssetBlocksToCanonicalConsumption(
   }
 
   if (Array.isArray(consumption.visibleStructure)) {
-    const projectedBlocks: PaperContentBlock[] = []
-    const pageBreakAfterGroupIds = new Set<string>()
-    for (const [index, block] of asset.content.blocks.entries()) {
-      if (
-        block.type === 'group'
-        && asset.content.blocks[index + 1]?.type === 'pageBreakHint'
-      ) pageBreakAfterGroupIds.add(block.groupId)
-    }
-    let pendingPart: {
-      partId: string
-      instructionId: string
-    } | null = null
-    let pendingSection: {
-      sectionId: string
-      instructionId: string
-    } | null = null
-    const visibleGroupIds = new Set<string>()
-    for (const node of consumption.visibleStructure) {
-      if (node.kind === 'part') {
-        pendingPart = node
-        pendingSection = null
-        continue
-      }
-      if (node.kind === 'section') {
-        pendingSection = node
-        continue
-      }
-      if (node.kind === 'instruction') {
-        const currentPart = pendingPart
-        const currentSection = pendingSection
-        if (
-          node.placement === 'part_heading'
-          && currentPart !== null
-          && currentPart.instructionId === node.instructionId
-        ) {
-          projectedBlocks.push({
-            type: 'partHeading',
-            partId: currentPart.partId,
-            text: node.text,
-          })
-          pendingPart = null
-          continue
-        }
-        if (
-          node.placement === 'section_heading'
-          && currentSection !== null
-          && currentSection.instructionId === node.instructionId
-        ) {
-          projectedBlocks.push({
-            type: 'sectionHeading',
-            sectionId: currentSection.sectionId,
-            text: node.text,
-          })
-          pendingSection = null
-          continue
-        }
-        if (node.placement === 'group_instruction') {
-          projectedBlocks.push({
-            type: 'instruction',
-            instructionId: node.instructionId,
-            text: node.text,
-          })
-          continue
-        }
-        throw rejected(
-          `Canonical visible instruction is structurally orphaned: ${node.instructionId}`,
-        )
-      }
-      if (node.kind === 'group') {
-        if (
-          !consumedGroupIds.has(node.groupId)
-          || visibleGroupIds.has(node.groupId)
-        ) {
-          throw rejected(
-            `Canonical visible Group is absent, duplicated, or outside the Consumption Plan: ${node.groupId}`,
-          )
-        }
-        visibleGroupIds.add(node.groupId)
-        projectedBlocks.push({ type: 'group', groupId: node.groupId })
-        if (pageBreakAfterGroupIds.has(node.groupId)) {
-          projectedBlocks.push({ type: 'pageBreakHint' })
-        }
-      }
-    }
-    if (pendingPart || pendingSection) {
-      throw rejected('Canonical visible chrome ends with an unresolved heading')
-    }
-    if (
-      visibleGroupIds.size !== consumedGroupIds.size
-      || [...consumedGroupIds].some((groupId) => !visibleGroupIds.has(groupId))
-    ) {
-      throw rejected('Canonical visible structure does not close every consumed Group')
-    }
     return {
       ...asset,
       content: {
         ...asset.content,
-        blocks: projectedBlocks,
+        blocks: projectVisibleStructureBlocks(asset.content.blocks, consumption.visibleStructure, consumedGroupIds),
       },
     }
   }
