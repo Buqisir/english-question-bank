@@ -18,6 +18,15 @@ function ownedCopy(text) {
   return Buffer.from(text, 'utf16le').toString('utf16le')
 }
 
+// The page spans are keyed by group ids matched out of that same ~32 MB HTML,
+// so each id would keep the whole render alive too (about 64 MB per entry,
+// BUB-365 load test). Store owned copies of the ids.
+function ownedPageSpans(pageSpans) {
+  return pageSpans instanceof Map
+    ? new Map([...pageSpans].map(([groupId, pages]) => [ownedCopy(groupId), pages]))
+    : pageSpans
+}
+
 export function createDraftPreviewHistory({ perKey = DRAFT_PREVIEW_HISTORY_PER_KEY,
   maxBytes = DRAFT_PREVIEW_HISTORY_MAX_BYTES } = {}) {
   // key -> entries, newest first. Map order is least recently used first.
@@ -44,7 +53,7 @@ export function createDraftPreviewHistory({ perKey = DRAFT_PREVIEW_HISTORY_PER_K
     const existing = find(key, signature)
     if (existing) return existing
     const html = ownedCopy(makeHtml())
-    const stored = { signature, html, pageCount, pageSpans, bytes: html.length * 2 }
+    const stored = { signature, html, pageCount, pageSpans: ownedPageSpans(pageSpans), bytes: html.length * 2 }
     const entries = byKey.get(key) ?? []
     entries.unshift(stored)
     bytes += stored.bytes

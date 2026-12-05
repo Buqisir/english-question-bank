@@ -14,11 +14,13 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 import { withWebPaperFonts } from '../server/paper-fonts.mjs'
 import { createDraftPreviewHistory } from '../server/draft-paper/draftPreviewHistory.mjs'
 import { createDraftPaperRoutes } from '../server/draft-paper/draftPaperRoutes.mjs'
-import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
+import { createDraftPaperStore, draftPageSpans } from '../server/draft-paper/draftPaperStore.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup } from '../shared/paper-canonical/consumerProjection.mjs'
 import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
@@ -259,6 +261,31 @@ try {
     assert.equal(built, 1)
     assert.equal(second, first)
     assert.equal(first.html, '<p>web</p>')
+  })
+
+  await check('history: a stored entry does not keep the render it was cut from alive', () => {
+    // BUB-365 load test: page-span keys matched out of the ~32 MB render
+    // (V8 sliced strings) kept a whole render per entry, ~64 MB, unbounded by
+    // maxBytes. Ids of 13+ characters are sliced rather than copied by V8.
+    setFlagsFromString('--expose-gc')
+    const gc = runInNewContext('gc')
+    const small = createDraftPreviewHistory()
+    const settle = () => { gc(); gc(); return process.memoryUsage().heapUsed }
+    const addRender = index => {
+      const render = `<div class="preview-page"><section data-group-id="group:retention-check-${index}">`
+        + 'x'.repeat(16 * 1024 * 1024) + `${index}</section></div>`
+      const pageSpans = draftPageSpans(render)
+      assert.deepEqual([...pageSpans], [[`group:retention-check-${index}`, [1]]])
+      small.add(`draft-${index}`, { signature: `s${index}`, pageCount: 1, pageSpans }, () => '<p>web</p>')
+    }
+    // Measured from the first entry on: the most recent render can stay
+    // reachable once outside the history; what matters is growth per entry.
+    addRender(0)
+    const before = settle()
+    for (let index = 1; index < 4; index += 1) addRender(index)
+    const retainedMb = (settle() - before) / 1024 / 1024
+    assert.ok(retainedMb < 8, `three more 16 MB renders left ${retainedMb.toFixed(1)} MB held by the history`)
+    assert.deepEqual([...small.find('draft-3', 's3').pageSpans], [['group:retention-check-3', [1]]])
   })
 
   await check('route: only ?product=&fonts=web reads the preview history', async () => {
