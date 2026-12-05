@@ -6,9 +6,10 @@ Keep adjacent work out of scope and record durable decisions in the spec, ticket
 Follow the [Linear lifecycle](docs/agents/issue-tracker.md#工单生命周期) for status, updates and closure (Owner 2026-12-04 定).
 
 Development is cloud-led. Cloud sessions write and change the code, skills, subagent briefs,
-hooks and agent rules in this repository. Local Mac sessions mainly do paper cutting, import
-and Owner Mac operations, and follow these rules without defining their own process.
-(Owner 2026-12-05 定：云端主导开发，skill 和用到的东西都由云端定义。)
+hooks and agent rules in this repository. Local Mac sessions are expected to do mostly paper
+cutting, import and Owner Mac operations, and follow these rules without defining their own
+process. (Owner 2026-12-05 定：云端主导开发，skill 和用到的东西都由云端定义；本地以后可能
+主要做切卷子、导入卷子。)
 
 ## Start safely
 
@@ -55,7 +56,8 @@ and Owner Mac operations, and follow these rules without defining their own proc
   and reviewers stay within it. After the first review, allow at most two follow-up rounds or the ticket’s
   stricter limit. Send unresolved items to the Owner in plain language when the limit is reached.
   See [review levels](docs/agents/review-levels.md) and the
-  [review stop rule](docs/agents/issue-tracker.md#范围与审查停止线). (Owner 2026-12-04 定.)
+  [review stop rule](docs/agents/issue-tracker.md#范围与审查停止线). (Owner 2026-12-04 定;
+  reviewer rule changed 2026-12-05, see below.)
 
 ### High-risk changes
 
@@ -65,13 +67,14 @@ import upload tooling, shared contracts including Canonical Paper, shared render
 pagination, CI and deployment tooling, dependencies and setup that affect those gates,
 production configuration and the protected deployment paths below. (Owner 2026-12-04 定.)
 
-The reviewer is a fresh subagent started by the cloud session. Give it the fixed base/head,
-the accepted scope, the verification already run and the files to read, not the author's
-conclusions. It checks architecture, contracts, behavior, coverage and counterexamples, and
-marks each finding Must Fix or not. A rebase that changes the reviewed patch needs the
-changed part reviewed again. Medium is the implementation or revision model at medium effort,
-including lecture revisions. (Owner 2026-12-05 定：取消推 main 前 Astra 和 Neon 两家指定模型
-双审；开发改由云端主导，审查由云端子代理做。)
+The reviewer is a fresh subagent started by the authoring session. Give it the fixed
+base/head, the accepted scope, the verification already run and the files to read, not the
+author's conclusions. It checks architecture, contracts, behavior, coverage and
+counterexamples, and marks each finding Must Fix or Nit. A rebase that changes the reviewed
+patch needs the changed part reviewed again. (Owner 2026-12-05 定：取消推 main 前由 Astra 和
+Neon 两个指定模型各审一遍的规则，因为开发改由云端主导。)
+
+Medium is the implementation or revision model at medium effort, including lecture revisions.
 
 ## Ship to main
 
