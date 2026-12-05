@@ -51,3 +51,17 @@ node tools/bub-325/timing3.mjs
 - 结果在 `results/timing-step2b.json`。`results/timing-step2.json` 是没去掉等待规则的那轮。
 - `prof3.mjs` 看单次的请求时间线、灰块出现和消失、长任务。`mediacheck.mjs` 查切片带没带媒体。
 - 本地听力样卷没有音频，所以带媒体的切片没计过时。
+
+## 卷面和学生卷逐项对照（第 2 步收尾）
+
+```bash
+node tools/bub-325/sheetcheck.mjs 'paper~group,paper~group,...' <输出目录>
+node tools/bub-325/sheetfallback.mjs <输出目录>
+node tools/bub-325/sheetplayers.mjs
+```
+
+- `sheetcheck`：把 owner 的当前草稿设成这些题组，取服务器学生卷 HTML，再打开 `?sheet=` 卷面，逐项比部分标题、题组顺序、阅读字母、题号和空格号。最后一行 `SAME n items` 才算过。会改 owner 当前草稿，整卷页像素复核前要把草稿恢复成拍基准时的样子，否则「已在草稿卷」剪刀和「草稿 · n」会让截图不同。
+- `sheetfallback`：来源卷打不开、注入缺字（U+2082）两种情况下，占位是否出现、其余组是否照画、后面题号是否连续、占位链接能否打开原卷那一组。
+- `sheetplayers`：草稿卷上没有听力播放器，坏的 sheet 网址显示无效目标页。
+- 整卷页像素基准要在同一台机器、同一个 Chromium 下拍：另起一个父提交的 worktree，Vite 开在 5310，用 `baseline.mjs` 改端口后拍，再 `cmp.mjs`。换了机器直接比 `baseline-after-3` 会全部 PNG 不同（DOM 相同）。
+- 本机 Playwright 要 chromium-1223，下载被挡时把 `/opt/pw-browsers/chromium-1243` 软链成 1223 才能跑服务器排版；`verify-paper-canonical-cloze-grammar-consumption` 在这种环境下 main 上也会报 `flow-end`，不算改动引入。
