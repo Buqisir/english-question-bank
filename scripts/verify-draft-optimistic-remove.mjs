@@ -9,6 +9,10 @@
 //  3. undo while the DELETE is still in flight: the group is back at once,
 //     the restore is sent as soon as the DELETE lands, no error.
 //  4. restore fails: the group leaves the rail again, the toast returns.
+//  5. undo during the DELETE, which then answers 500 after deleting: the rail
+//     follows the server (group gone), the toast returns, an error shows.
+//  6. undo during the DELETE, whose follow-up restore fails: the group leaves
+//     the rail again and the toast returns.
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -49,7 +53,7 @@ const item = n => ({ id: `A-${n}`, draftPaperId: 'A', groupId: `group-A-${n}`, o
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
 let failures = 0
 
-async function scenario(name, { failDelete = false, failRestore = false, undoDuringDelete = false }) {
+async function scenario(name, { failDelete = false, failRestore = false, undoDuringDelete = false, commitThenFail = false }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
   page.setDefaultTimeout(8000)
   const errors = []
@@ -70,6 +74,7 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
       if (failDelete) return route.fulfill({ status: 500, json: { error: 'Synthetic delete failure' } })
       const removed = draft.items.find(i => i.id === pathname.split('/').at(-1))
       draft.items = draft.items.filter(i => i.id !== removed.id).map((entry, index) => ({ ...entry, orderIndex: index + 1 }))
+      if (commitThenFail) return route.fulfill({ status: 500, json: { error: 'Synthetic lost reply' } })
       return json({ draftPaper: structuredClone(draft), removed: { itemId: removed.id, groupId: removed.groupId,
         orderIndex: removed.orderIndex, pageBreakBefore: removed.pageBreakBefore } })
     }
@@ -112,7 +117,24 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
     await expectRail(['group-A-1', 'group-A-3'], 'rail must drop the group before DELETE answers')
     await undo.waitFor({ timeout: 2000 })
 
-    if (undoDuringDelete) {
+    if (undoDuringDelete && commitThenFail) {
+      await undo.click()
+      await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'undo during DELETE must show the group at once')
+      gates.DELETE.resolve()
+      await expectRail(['group-A-1', 'group-A-3'], 'a committed DELETE with a lost reply must follow the server')
+      await undo.waitFor({ timeout: 2000 })
+      await page.locator('.has-save-error').first().waitFor({ timeout: 2000 })
+      assert.equal(writes.filter(w => w.method === 'POST').length, 0)
+    } else if (undoDuringDelete && failRestore) {
+      await undo.click()
+      gates.DELETE.resolve()
+      await arrived.restore.promise
+      await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'group stays while the restore is out')
+      gates.restore.resolve()
+      await expectRail(['group-A-1', 'group-A-3'], 'failed restore after undo during DELETE drops the group')
+      await undo.waitFor({ timeout: 2000 })
+      await page.locator('.has-save-error').first().waitFor({ timeout: 2000 })
+    } else if (undoDuringDelete) {
       await undo.click()
       await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'undo during DELETE must show the group at once')
       assert.equal(writes.filter(w => w.method === 'POST').length, 0, 'restore waits for the DELETE')
@@ -166,6 +188,8 @@ try {
   await scenario('failed remove puts the group back', { failDelete: true })
   await scenario('undo during an in-flight remove', { undoDuringDelete: true })
   await scenario('failed undo drops the group again', { failRestore: true })
+  await scenario('undo during a remove whose reply is lost', { undoDuringDelete: true, commitThenFail: true })
+  await scenario('failed restore after undo during a remove', { undoDuringDelete: true, failRestore: true })
 } finally {
   await browser.close()
   await server.close()

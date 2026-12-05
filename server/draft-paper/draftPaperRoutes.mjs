@@ -9,22 +9,19 @@ import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverT
 const STALE_DRAFT_CLIENT_MESSAGE = '页面版本已更新，请刷新页面后再试'
 
 // 草稿卷提速第 2 步 (BUB-361): the web-font form of a reused render is kept per
-// draft, so a cached preview skips rewriting the ~32 MB embedded-font HTML.
-// The source string is compared by identity first (one cached render object).
-const WEB_FONT_HTML_MAX_ENTRIES = 16
-const webFontHtmlByDraft = new Map()
+// draft and product, so a cached preview skips rewriting the ~32 MB
+// embedded-font HTML. The source string is compared by identity (the store's
+// cached render), and the bound matches the store's render cache so a source
+// string is not kept alive after the store has dropped it.
+const WEB_FONT_HTML_MAX_ENTRIES = 8
+const webFontHtmlByProduct = new Map()
 
-function webFontsHtmlFor(draftPaperId, paginatedHtml) {
-  const entry = webFontHtmlByDraft.get(draftPaperId)
-  if (entry && entry.source === paginatedHtml) {
-    webFontHtmlByDraft.delete(draftPaperId)
-    webFontHtmlByDraft.set(draftPaperId, entry)
-    return entry.web
-  }
-  const web = withWebPaperFonts(paginatedHtml)
-  webFontHtmlByDraft.delete(draftPaperId)
-  webFontHtmlByDraft.set(draftPaperId, { source: paginatedHtml, web })
-  while (webFontHtmlByDraft.size > WEB_FONT_HTML_MAX_ENTRIES) webFontHtmlByDraft.delete(webFontHtmlByDraft.keys().next().value)
+function webFontsHtmlFor(key, paginatedHtml) {
+  const entry = webFontHtmlByProduct.get(key)
+  webFontHtmlByProduct.delete(key)
+  const web = entry && entry.source === paginatedHtml ? entry.web : withWebPaperFonts(paginatedHtml)
+  webFontHtmlByProduct.set(key, { source: paginatedHtml, web })
+  while (webFontHtmlByProduct.size > WEB_FONT_HTML_MAX_ENTRIES) webFontHtmlByProduct.delete(webFontHtmlByProduct.keys().next().value)
   return web
 }
 
@@ -351,7 +348,7 @@ function draftPaperRouteList() {
         // standalone HTML. The cache, exports and print-html stay embedded.
         const webFonts = url.searchParams.get('fonts') === 'web'
         const paginatedHtml = webFonts
-          ? timeServerPhase('webfonts', () => webFontsHtmlFor(draftPaperId, result.paginatedHtml)) : result.paginatedHtml
+          ? timeServerPhase('webfonts', () => webFontsHtmlFor(`${draftPaperId}::${url.searchParams.get('product') ?? versionType}`, result.paginatedHtml)) : result.paginatedHtml
         const suggestionsByForm = webFonts && url.searchParams.get('product') === 'student' && result.draftPaper
           ? timeServerPhase('suggestions', () => {
             const itemsByGroupId = new Map(result.draftPaper.items.map(item => [item.groupId, item.id]))
