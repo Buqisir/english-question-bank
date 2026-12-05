@@ -697,7 +697,7 @@ async function runPhaseB(browser) {
       page.waitForResponse((response) =>
         new URL(response.url()).pathname === `/api/draft-papers/${draftId}/pagination`
         && response.request().method() === 'GET', { timeout: 180_000 }),
-      page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}`, { waitUntil: 'domcontentloaded' }),
+      page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}&surface=print`, { waitUntil: 'domcontentloaded' }),
     ])
     if (!paginationResponse.ok()) throw new Error(`Initial pagination failed: HTTP ${paginationResponse.status()}`)
     let bodyTimer

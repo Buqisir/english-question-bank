@@ -241,7 +241,7 @@ async function runPhaseB(browser) {
 
     // ─── ⑥ the workbench shows no reorder card and no PDF-version control ───
     watchRetired = true
-    await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}`, { waitUntil: 'networkidle' })
+    await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}&surface=print`, { waitUntil: 'networkidle' })
     await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 60_000 })
     await page.waitForFunction(
       (expected) => document.querySelectorAll('.draft-paper-rail-item').length >= expected,

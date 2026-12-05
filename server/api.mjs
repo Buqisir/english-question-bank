@@ -1583,7 +1583,10 @@ function projectQuestionGroupCards(db, workset, rows, draftContext, { scoped, pa
     const card = rowToQuestionGroupCard({ ...row, topicLabels: topics.get(row.id) || [] },
       paperAnalysis, draftContext, printReady.get(row.id))
     const source = sources.get(row.id)
-    return { ...card, ...(source?.created_at && { importedAt: source.created_at }), month: source?.month ?? null }
+    // BUB-325: the draft workbench draws each group from its Canonical paper.
+    const owner = matches.get(row.id)
+    return { ...card, ...(source?.created_at && { importedAt: source.created_at }), month: source?.month ?? null,
+      ...(typeof owner?.paperId === 'string' && { canonicalPaperId: owner.paperId }) }
   })
 }
 

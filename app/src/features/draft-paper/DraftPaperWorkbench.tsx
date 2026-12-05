@@ -22,7 +22,6 @@ import {
   fetchCurrentDraftPaper,
   fetchDraftPaper,
   fetchDraftPaperPagination,
-  startDraftPaperPagination,
   type DraftPaperPagination,
   fetchDraftPapers,
   isUncertainDraftWrite,
@@ -51,6 +50,7 @@ import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '
 import { DraftPaperRail } from './DraftPaperRail'
 import { useFlipRows } from './useFlipRows.ts'
 import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
+import { DraftSheetSurface } from './DraftSheetSurface'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
 import './DraftPaperWorkbench.css'
@@ -387,6 +387,21 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 卷面上真数出来的页数。还没排出来、正在重排、排没成功时没有数，左栏不写「共 1 页」这种猜的数。
   const [pageCount, setPageCount] = useState<number | null>(null)
   const [previewReady, setPreviewReady] = useState(false)
+  // BUB-325: editing happens on the paper page's sheet (surface 'sheet'); the
+  // paged print is only fetched when the teacher picks A4 or A3 to see it.
+  // `&surface=print` opens straight on the print view (links and checks that look at the paged print).
+  const [surface, setSurface] = useState<'sheet' | 'print'>(() =>
+    new URLSearchParams(window.location.search).get('surface') === 'print' ? 'print' : 'sheet')
+  const sheetMode = surface === 'sheet'
+  // Bumped each time the sheet finishes drawing or changes size, so the group
+  // tools and the rail highlight measure it again.
+  const [sheetVersion, setSheetVersion] = useState(0)
+  const [sheetReady, setSheetReady] = useState(false)
+  const handleSheetReady = useCallback((ready: boolean) => {
+    setSheetReady(ready)
+    if (ready) setSheetVersion(version => version + 1)
+  }, [])
+  const surfaceReady = sheetMode ? sheetReady : previewReady
   const [activeRailGroupId, setActiveRailGroupId] = useState<string | null>(null)
   // draft-desk-b step3 (MF-3, plan.md "步3"): server-rendered pagination HTML
   // (raw, before buildA4PreviewHtml's thin screen-CSS wrap) + its fetch status.
@@ -517,9 +532,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (draftPaperId) {
         await pendingWriteByDraftRef.current.get(draftPaperId)
         if (generation !== draftGenerationRef.current) return
-        // Start the page render alongside the draft itself (after the same
-        // write gates); the pagination effect picks it up (BUB-325).
-        startDraftPaperPagination(draftPaperId)
         next = await fetchDraftPaper(draftPaperId)
       } else {
         try {
@@ -597,14 +609,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // is directly reachable, and it needs the preview iframe to have finished
   // loading + tagging its groups first (previewReady), not just draftPaper.
   useEffect(() => {
-    if (!draftPaper || !focusGroupId || !previewReady || focusedOnceRef.current) return
+    if (!draftPaper || !focusGroupId || !surfaceReady || focusedOnceRef.current) return
     const timer = window.setTimeout(() => {
       scrollToGroupInPaper(focusGroupId)
       focusedOnceRef.current = true
     }, 180)
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftPaper, focusGroupId, previewReady])
+  }, [draftPaper, focusGroupId, surfaceReady])
 
   // draft-desk-a: only non-groupMissing items ever reach a `.question-group`
   // section in the printed/paginated output (server/draft-paper/
@@ -686,6 +698,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       return
     }
     if (layoutSaveInFlight) return
+    // 编辑时卷面在浏览器里画（BUB-325），不请服务器排版；选了 A4 或 A3 才排。
+    if (sheetMode) return
     // 保存回来、题组表和已经排好的那份一样（比如保存失败退回原样）：不用再排一次。
     if (renderedPaginationKey === paginationKey && paginationStatus === 'ready') return
     // The 400ms debounce only batches edits. Opening a draft (nothing shown yet
@@ -730,7 +744,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // is excluded from the render signature, see draftPaperStore.mjs) nor the
     // suggestions (both forms arrive in one response), so it sends nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginationKey, layoutSaveInFlight])
+  }, [paginationKey, layoutSaveInFlight, sheetMode])
 
   // a3-imposition (plan.md Must Do 1, 裁点4): the a4 branch is the exact
   // same call this useMemo made before this cut — applyA3Imposition only
@@ -747,8 +761,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return draftPaper?.printForm === 'a3' ? applyA3Imposition(base) : base
   }, [paginatedHtml, draftPaper?.printForm, renderedSurfaceKey, surfaceKey])
   // 卷面落后于左栏：分页还没按当前的题组表排出来，或者删、加的保存还没回来。
-  const previewStale = renderedPaginationKey !== paginationKey || layoutSavesPending > 0
-  const previewFailed = !previewStale && paginationStatus === 'error'
+  // On the sheet only an unanswered save makes it lag behind the rail.
+  const previewStale = sheetMode ? layoutSavesPending > 0 : renderedPaginationKey !== paginationKey || layoutSavesPending > 0
+  const previewFailed = !sheetMode && !previewStale && paginationStatus === 'error'
   // 改动已经存上、重排卷面却没成功（2026-12-02，Owner 报「删了还在」）：留着的旧卷面是改之前的样子，
   // 删掉的题组还印在上面。这时卷面压暗、写明「已保存，卷面没刷新」，顶栏也不只写「已保存」。
   const previewOutdated = previewFailed && Boolean(previewHtml) && paginatedLayoutKey !== previewLayoutKey
@@ -764,7 +779,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 等待第四轮（2026-11-15）：打开草稿卷、第一次排出卷面之前，纸的位置画灰块。两段（读草稿卷、分页）接成一段等，
   // 走同一个门槛：读完草稿卷换上真目录时，纸上的灰块不断、不重新数 300ms。
   const sheetPending = loadStatus === 'loading'
-    || (loadStatus === 'loaded' && draftPaper !== null && draftPaper.items.length > 0 && !previewHtml
+    || (!sheetMode && loadStatus === 'loaded' && draftPaper !== null && draftPaper.items.length > 0 && !previewHtml
       && !(renderedPaginationKey === paginationKey && paginationStatus === 'error' && paginationError))
   const sheetPhase = useDelayedBusy(sheetPending)
 
@@ -837,6 +852,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (previewReady) setPreviewReady(false)
   }
 
+  // Where a group starts on screen, on the sheet or in the paged print.
+  function groupClientTop(groupId: string): number | null {
+    if (sheetMode) {
+      const el = paperColRef.current?.querySelector(`[data-draft-sheet] [data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
+      return el ? el.getBoundingClientRect().top : null
+    }
+    const iframeEl = iframeRef.current
+    const offsetTop = getGroupIframeOffsetTop(groupId)
+    if (!iframeEl || offsetTop == null) return null
+    return iframeEl.getBoundingClientRect().top + offsetTop * previewScale
+  }
+
   function getGroupIframeOffsetTop(groupId: string): number | null {
     const doc = iframeRef.current?.contentDocument
     if (!doc) return null
@@ -874,7 +901,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   function computeGroupAnchorTop(groupId: string): number | null {
-    return computeAnchorTopFromOffset(getGroupIframeOffsetTop(groupId))
+    const top = groupClientTop(groupId)
+    const colEl = paperColRef.current
+    return top == null || !colEl ? null : top - colEl.getBoundingClientRect().top
   }
 
   // a3-imposition (plan.md Must Do 3): mirrors getGroupIframeOffsetTop, but
@@ -919,20 +948,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // owns the scroll — see plan.md's technical constraint on the srcDoc
   // same-origin iframe growing to its content height.
   useEffect(() => {
-    if (!previewReady || nonMissingItems.length === 0) return
+    if (!surfaceReady || nonMissingItems.length === 0) return
     let ticking = false
     function updateActive() {
       ticking = false
-      const iframeEl = iframeRef.current
-      if (!iframeEl) return
-      const iframeRect = iframeEl.getBoundingClientRect()
       const TRIGGER_Y = 160
       let candidate: string | null = null
       let candidateTop = -Infinity
       for (const item of nonMissingItems) {
-        const offsetTop = getGroupIframeOffsetTop(item.groupId)
-        if (offsetTop == null) continue
-        const clientTop = iframeRect.top + offsetTop * previewScale
+        const clientTop = groupClientTop(item.groupId)
+        if (clientTop == null) continue
         if (clientTop <= TRIGGER_Y && clientTop > candidateTop) {
           candidate = item.groupId
           candidateTop = clientTop
@@ -940,7 +965,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       }
       // 还没滚到任何一组时落第一组「卷面上有的」：缺题的项排在最前面时，不把它标成当前位置（2026-12-02）。
       setActiveRailGroupId(candidate
-        || nonMissingItems.find((item) => getGroupIframeOffsetTop(item.groupId) != null)?.groupId
+        || nonMissingItems.find((item) => groupClientTop(item.groupId) != null)?.groupId
         || nonMissingItems[0].groupId)
     }
     function handleScroll() {
@@ -951,7 +976,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     updateActive()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [previewReady, nonMissingItems, previewScale])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surfaceReady, nonMissingItems, previewScale, sheetVersion])
 
   // draft-desk-b step3 (MF-5): persistent per-group overlay button anchors —
   // recomputed whenever the preview finishes (re)loading or the fit-to-width
@@ -963,7 +989,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // Named inner function (matches the scrollspy effect's updateActive shape
     // above) rather than a bare top-level setState call.
     function updateAnchors() {
-      if (!previewReady || nonMissingItems.length === 0) {
+      if (!surfaceReady || nonMissingItems.length === 0) {
         setGroupAnchors({})
         return
       }
@@ -976,7 +1002,24 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
     updateAnchors()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewReady, nonMissingItems, previewScale])
+  }, [surfaceReady, nonMissingItems, previewScale, sheetVersion])
+
+  // The sheet changes height when it redraws, wraps differently on resize, or
+  // grows above a group: measure the tools again.
+  useEffect(() => {
+    const sheetEl = sheetMode && sheetReady ? paperColRef.current?.querySelector('[data-draft-sheet]') : null
+    if (!sheetEl) return
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => setSheetVersion(version => version + 1))
+    })
+    observer.observe(sheetEl)
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(frame)
+    }
+  }, [sheetMode, sheetReady])
 
   // A3 puts distinct groups at almost the same vertical position. Keep each
   // strip near its source, but reserve its actual rendered height in the gutter.
@@ -1037,7 +1080,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       return
     }
     const settled = Boolean(pending.railOnly) || layoutSavesPending === 0
-      && (nonMissingItems.length === 0 || (!previewStale && previewReady && Object.keys(groupAnchors).length > 0))
+      && (nonMissingItems.length === 0 || (!previewStale && surfaceReady && Object.keys(groupAnchors).length > 0))
     const target = pending.find()
     // 撤销以后服务器先回话、卷面后重排：刚回话那一下旧的工具条位置还在，看着像「排好了」，
     // 可被撤回那一组的工具条还没挂上。这时提前兜底，焦点会落到「卷面目录」，随后撤销提示收起又把焦点
@@ -1060,7 +1103,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const heading = document.querySelector<HTMLElement>('.draft-workbench-layout > h1')
     const last = target ?? programmaticFocusTarget(rail && rail.getClientRects().length > 0 ? rail : heading)
     if (last && last !== active) last.focus()
-  }, [draftGeneration, layoutSavesPending, nonMissingItems, previewStale, previewReady, groupAnchors])
+  }, [draftGeneration, layoutSavesPending, nonMissingItems, previewStale, surfaceReady, groupAnchors])
 
   function removeFromGroupMenu(item: DraftPaperItem, trigger: HTMLButtonElement | null) {
     if (layoutOwnerRef.current === 'edit' || writeUncertainRef.current) return
@@ -1145,12 +1188,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function scrollToGroupInPaper(groupId: string) {
     scrollSettleCancelRef.current?.()
     const computeTarget = () => {
-      const iframeEl = iframeRef.current
-      if (!iframeEl) return null
-      const offsetTop = getGroupIframeOffsetTop(groupId)
-      if (offsetTop == null) return null
-      const iframeRect = iframeEl.getBoundingClientRect()
-      return window.scrollY + iframeRect.top + offsetTop * previewScale - 96
+      const clientTop = groupClientTop(groupId)
+      return clientTop == null ? null : window.scrollY + clientTop - 96
     }
     const initial = computeTarget()
     if (initial == null) return
@@ -1974,17 +2013,26 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 窄屏（≤980px）放在顶栏下面单独一行（走查卡点 5），紧挨着「导出」那一侧。
   const formToggleControl = (
     <SegmentedField
-      label="打印形态"
+      label="卷面和打印效果"
       hideLabel
       layout="inline"
       className="draft-form-field"
       controlClassName="draft-form-toggle"
-      value={draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
+      value={sheetMode ? 'sheet' : draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
       options={[
+        // BUB-325: 「卷面」是编辑用的整卷页那张纸；A4、A3 是看打印效果，这时才排版分页。
+        { value: 'sheet', label: '卷面' },
         { value: 'a4', label: 'A4 散页', disabled: writeUncertain },
         { value: 'a3', label: 'A3 对折', disabled: writeUncertain },
       ]}
-      onChange={(value) => void setPrintForm(value)}
+      onChange={(value) => {
+        if (value === 'sheet') {
+          setSurface('sheet')
+          return
+        }
+        setSurface('print')
+        void setPrintForm(value)
+      }}
     />
   )
 
@@ -2015,7 +2063,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   )
 
   // 只写真数出来的页数：卷面排好了、和左栏是同一份才写。正在排、没排成、空卷都不写，不猜数，也不写「计算中」。
-  const pageCountReady = pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
+  const pageCountReady = !sheetMode && pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
   const pagesMetaText = pageCountReady
     ? draftPaper.printForm === 'a3'
       ? `共${pageCount}页 · A3共${Math.ceil(pageCount / 2)}面（${Math.ceil(pageCount / 4)}张）`
@@ -2235,7 +2283,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             }
           />
 
-          <div className={`draft-paper-col${draftPaper.printForm === 'a3' ? ' is-a3' : ''}`} ref={paperColRef}>
+          <div className={`draft-paper-col${!sheetMode && draftPaper.printForm === 'a3' ? ' is-a3' : ''}${sheetMode ? ' is-sheet' : ''}`} ref={paperColRef}>
+            {sheetMode && draftPaper.items.length > 0 ? (
+              <DraftSheetSurface
+                draftPaperId={draftPaper.id}
+                title={draftPaper.title}
+                items={railItems ?? draftPaper.items}
+                questionGroupById={questionGroupById}
+                shellNav={props.shellNav}
+                onBack={onBackToWorkbench}
+                onReady={handleSheetReady}
+              />
+            ) : (
             <div
               className={`draft-a4-sheet${draftPaper.printForm === 'a3' ? ' is-a3' : ''}${previewKeyFocus ? ' is-key-focus' : ''}`}
               ref={a4SheetRef}
@@ -2335,6 +2394,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 </div>
               )}
             </div>
+            )}
 
             {/* draft-desk-b step3 (裁点1 retirement, MF-5): one ALWAYS-VISIBLE
                 overlay button cluster per question group, replacing the old
@@ -2361,7 +2421,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               // exact pre-cut behavior (裁点4).
               // 走查卡点 2：重排期间和重排没成功时卷面是旧的，按旧分页算出的建议先
               // 不出（以前这时卷面空白，建议本来也看不到）。
-              const suggestion = canPageBreakBefore && draftPaper.printForm !== 'a3' && !previewStale && !previewFailed
+              const suggestion = canPageBreakBefore && !sheetMode && draftPaper.printForm !== 'a3' && !previewStale && !previewFailed
                 ? pageBreakSuggestions.find((entry) => entry.groupId === item.groupId)
                 : undefined
               return (
@@ -2433,7 +2493,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 (seamAnchors, keyed by the same suggestion.groupId
                 applyA3Imposition tagged the seam with), same click behavior
                 (前置分页 PATCH) as the A4 per-group pill above. */}
-            {draftPaper.printForm === 'a3' && !previewStale && !previewFailed &&
+            {!sheetMode && draftPaper.printForm === 'a3' && !previewStale && !previewFailed &&
               pageBreakSuggestions.map((suggestion) => {
                 const anchorTop = seamAnchors[suggestion.groupId]
                 if (anchorTop == null) return null
