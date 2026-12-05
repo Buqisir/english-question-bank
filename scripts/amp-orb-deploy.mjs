@@ -204,6 +204,33 @@ function protectedDiffLooksLikeMigration(diff) {
   return hunks.some(lines => lines.some(line => /^[+-]/u.test(line))
     && lines.some(line => MIGRATION_DIFF_PATTERN.test(line)))
 }
+// Owner 2026-12-05: main Verify cancels a superseded run and Deploy only queues.
+// A Deploy started by an older commit's Verify (EQB_TRIGGER_SHA, workflow_run only)
+// steps aside once main has moved on and the newer commit is not yet verified green:
+// that commit's own Verify starts the next Deploy, so the skip loses no deployment,
+// ships nothing unverified and does not report a false failure. A plan still deploys
+// a newer main whose Verify already succeeded; the deploy job skips if main moved
+// after its plan, because the newer commit's own Verify will start its own Deploy.
+async function supersededTrigger(command) {
+  const trigger = process.env.EQB_TRIGGER_SHA
+  if (!trigger || command === 'ci-rollback') return null
+  const main = readMainSha()
+  if (!main) return null
+  if (command === 'ci-deploy') {
+    return main === process.env.EQB_EXPECTED_SHA ? null : { trigger, main, state: 'main-moved-after-plan' }
+  }
+  if (main === trigger) return null
+  let attempt
+  try {
+    attempt = (await readDeploymentWorkflowEvidence({ sha: main, readJson: readGitHubJson })).run_attempt
+  } catch (error) {
+    // A Verify still in progress can change between snapshots; that newer commit's own
+    // Verify -> Deploy chain still owns it, so do not report a red false alarm here.
+    return { trigger, main, state: `unreadable (${error.message})` }
+  }
+  if (attempt?.status === 'completed' && attempt.conclusion === 'success') return null
+  return { trigger, main, state: attempt ? attempt.conclusion || attempt.status : 'not-started' }
+}
 function ciOutput(values) {
   if (process.env.GITHUB_OUTPUT) {
     for (const [key, value] of Object.entries(values)) appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`)
@@ -226,6 +253,13 @@ async function ci(command) {
   if (command !== 'ci-rollback' && paused()) {
     ciOutput({ deploy: false })
     summary('SKIP：存在 open deploy-paused issue；关闭暂停 issue 后恢复自动上线。')
+    return
+  }
+  const superseded = await supersededTrigger(command)
+  if (superseded) {
+    if (command === 'ci-plan') ciOutput({ deploy: false })
+    summary(`SKIP：触发本次的 ${superseded.trigger} 已不是最新 main；最新 main ${superseded.main} 的 Verify 状态 ${
+      superseded.state}，由它自己的 Verify 通过后触发部署。`)
     return
   }
   await withDeploymentCredentials(async credentials => {

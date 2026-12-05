@@ -95,7 +95,8 @@ Medium is the implementation or revision model at medium effort, including lectu
 - Check-list additions and removals in `scripts/verify-ci.mjs` or `scripts/lib/verificationShards.mjs`
   go directly to main after another Agent reviews for unintended coverage loss. Other
   high-risk changes also go directly to main after their required review.
-- Follow the pushed SHA's natural main run, reconcile delivery and record the commit or PR,
+- Follow the pushed SHA's natural main run (if a newer push cancelled it, follow the newest
+  main run that contains it), reconcile delivery and record the commit or PR,
   changes, verification and live status in Linear. See [Ship](.agents/ship.md).
 
 ## GitHub Actions CI authority
