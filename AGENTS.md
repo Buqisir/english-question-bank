@@ -5,6 +5,11 @@ current request and accepted spec or [Linear ticket](docs/agents/issue-tracker.m
 Keep adjacent work out of scope and record durable decisions in the spec, ticket or ADR.
 Follow the [Linear lifecycle](docs/agents/issue-tracker.md#工单生命周期) for status, updates and closure (Owner 2026-12-04 定).
 
+Development is cloud-led. Cloud sessions write and change the code, skills, subagent briefs,
+hooks and agent rules in this repository. Local Mac sessions mainly do paper cutting, import
+and Owner Mac operations, and follow these rules without defining their own process.
+(Owner 2026-12-05 定：云端主导开发，skill 和用到的东西都由云端定义。)
+
 ## Start safely
 
 - Verify the worktree, branch, HEAD and allowed dirty files before editing.
@@ -43,11 +48,11 @@ Follow the [Linear lifecycle](docs/agents/issue-tracker.md#工单生命周期) f
   exact-page interaction for visible UI changes and real Screen/Print/PDF output for shared
   renderer changes. Run `git diff --check`, reuse natural Actions Full/E2E, rerun only invalidated
   local checks and report skips as skips. See [testing cadence](docs/agents/testing-cadence.md).
-- High-risk changes require independent Astra and Neon review of the exact candidate before push.
-  Pure verification check-list additions and removals follow the single-review exception in
-  [Ship to main](#ship-to-main). Pack/planner changes still require dual review and a PR.
-  The author drafts the review scope, the Owner approves it for high-risk changes, and reviewers
-  stay within it. After the first review, allow at most two follow-up rounds or the ticket’s
+- High-risk changes require one independent review of the exact committed candidate before push,
+  by an agent that did not write the change. Pure verification check-list additions and removals
+  follow the coverage-loss review in [Ship to main](#ship-to-main). Pack/planner changes still
+  require a PR. The author drafts the review scope, the Owner approves it for high-risk changes,
+  and reviewers stay within it. After the first review, allow at most two follow-up rounds or the ticket’s
   stricter limit. Send unresolved items to the Owner in plain language when the limit is reached.
   See [review levels](docs/agents/review-levels.md) and the
   [review stop rule](docs/agents/issue-tracker.md#范围与审查停止线). (Owner 2026-12-04 定.)
@@ -60,12 +65,13 @@ import upload tooling, shared contracts including Canonical Paper, shared render
 pagination, CI and deployment tooling, dependencies and setup that affect those gates,
 production configuration and the protected deployment paths below. (Owner 2026-12-04 定.)
 
-Astra (Astra 6.2, high) reviews architecture, contracts and implementation risk. Neon
-(Gemini 4 Neon High) independently checks behavior, coverage and counterexamples.
-Medium is the implementation or revision model at medium effort, including lecture revisions.
-Use replacements only as specified by the Owner’s personal instructions. If a required
-reviewer and its authorized replacement are unavailable, report the blocker to the Owner.
-(Owner 2026-12-04 定.)
+The reviewer is a fresh subagent started by the cloud session. Give it the fixed base/head,
+the accepted scope, the verification already run and the files to read, not the author's
+conclusions. It checks architecture, contracts, behavior, coverage and counterexamples, and
+marks each finding Must Fix or not. A rebase that changes the reviewed patch needs the
+changed part reviewed again. Medium is the implementation or revision model at medium effort,
+including lecture revisions. (Owner 2026-12-05 定：取消推 main 前 Astra 和 Neon 两家指定模型
+双审；开发改由云端主导，审查由云端子代理做。)
 
 ## Ship to main
 
@@ -76,8 +82,8 @@ reviewer and its authorized replacement are unavailable, report the blocker to t
   Never force-push or bypass protection.
 - Open PRs only for CI and deployment tooling: `.github/workflows/`, `scripts/ci-pr-plan.mjs`,
   `.agents/setup`, the pack/planner logic in `scripts/verify-ci.mjs`, deployment scripts,
-  controllers and host configuration. Require independent Astra + Neon review and
-  complete green PR CI before merge.
+  controllers and host configuration. Require the independent review in
+  [high-risk changes](#high-risk-changes) and complete green PR CI before merge.
 - Check-list additions and removals in `scripts/verify-ci.mjs` or `scripts/lib/verificationShards.mjs`
   go directly to main after another Agent reviews for unintended coverage loss. Other
   high-risk changes also go directly to main after their required review.
