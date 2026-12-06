@@ -97,7 +97,16 @@ const renderOriginUrl = new RegExp(
 // other path, or any other mention of the origin left behind, throws rather
 // than reach a consumer.
 export function withEmbeddedPaperFonts(html, { full = false } = {}) {
-  const dataUris = full ? embeddedFonts().dataUris : subsetDataUris(paperCodepoints(html))
+  let dataUris = full ? embeddedFonts().dataUris : null
+  if (!dataUris) {
+    try {
+      dataUris = subsetDataUris(paperCodepoints(html))
+    } catch (error) {
+      // A subset failure (e.g. wasm out of memory) costs bytes, not the export.
+      logError('paper-font-subset-failed', error, { step: 'embed' })
+      dataUris = embeddedFonts().dataUris
+    }
+  }
   const restored = html.replace(renderOriginUrl, (match, quote, url) => {
     const { pathname, search } = new URL(url)
     const path = pathname.slice(FONT_PATH_PREFIX.length)
@@ -197,13 +206,16 @@ export function withWebPaperFontsFromRenderer(html) {
 }
 
 // Serve the render origin to one Playwright page from verified in-memory bytes.
-// `?subset=<id>` serves that per-paper subset (BUB-375); an unknown id is a 404.
+// `?subset=<id>` serves that per-paper subset (BUB-375); an id no longer kept
+// serves the full face.
 export async function routePaperFonts(page) {
   const bytes = paperFontBytes()
   await page.route(url => url.origin === PAPER_FONT_RENDER_ORIGIN, async route => {
     const { pathname, searchParams, search } = new URL(route.request().url())
     const id = searchParams.get('subset')
-    const source = id ? servedSubsets.get(id) : search ? undefined : bytes
+    // A subset id dropped from servedSubsets gets the full face: same glyphs,
+    // advances and metrics, so layout is unchanged, only the load is slower.
+    const source = id ? servedSubsets.get(id) ?? bytes : search ? undefined : bytes
     const body = pathname.startsWith(FONT_PATH_PREFIX) ? source?.get(pathname.slice(FONT_PATH_PREFIX.length)) : undefined
     try {
       await route.fulfill(body
@@ -315,9 +327,18 @@ export async function setPaperContent(page, html, { subset = false } = {}) {
   }
   const rendererHtml = withRendererPaperFonts(html)
   const fullCss = rendererPaperFontCss()
+  let codepoints = null
+  let id = null
   if (subset && rendererHtml.includes(fullCss)) {
-    const codepoints = paperCodepoints(rendererHtml)
-    const id = serveSubset(codepoints)
+    try {
+      codepoints = paperCodepoints(rendererHtml)
+      id = serveSubset(codepoints)
+    } catch (error) {
+      // A subset failure (e.g. wasm out of memory) costs time, not the render.
+      logError('paper-font-subset-failed', error, { step: 'render' })
+    }
+  }
+  if (id) {
     const subsetCss = paperFontFaceCss(path => `${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}${path}?subset=${id}`)
     await page.setContent(rendererHtml.split(fullCss).join(subsetCss), { waitUntil: 'load' })
     await assertPaperFontsLoaded(page)

@@ -142,6 +142,10 @@ try {
   const base = cases[0].html
   cases.push({ name: 'missing-glyph-fallback', html: base.replace('</body>',
     '<p class="paper-print" style="font-family:\'EQB Termes\',\'EQB Source Han Serif\',serif">CO₂ emissions नमस्ते 二氧化碳</p></body>') })
+  // Named references the collector does not decode (hair / medium space):
+  // the in-page check must catch them, not let a fallback space through.
+  cases.push({ name: 'named-entity-space', html: base.replace('</body>',
+    '<p class="paper-print">A&hairsp;B&MediumSpace;C&thinsp;D</p></body>') })
   cases.push({ name: 'script-inserted-text', html: base.replace('</body>',
     '<p id="late" class="paper-print"></p><script>document.getElementById("late").textContent = String.fromCodePoint(0x9F98, 0x9F49, 0x9F7E)</script></body>') })
 

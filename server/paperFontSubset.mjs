@@ -156,7 +156,9 @@ export function paperTextOutsideSubset(codepoints) {
   const note = text => {
     for (const char of text) {
       const codepoint = char.codePointAt(0)
-      if (!allowed.has(codepoint) && !/\s/u.test(char)) missing.add(codepoint)
+      // Only ASCII whitespace is exempt: a non-ASCII space (hair space,
+      // medium space) has its own advance in the face.
+      if (!allowed.has(codepoint) && !/[\t\n\f\r ]/.test(char)) missing.add(codepoint)
     }
   }
   const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT)
