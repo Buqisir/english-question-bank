@@ -253,7 +253,7 @@ try {
   check('selection: hidden at rest', (await ring('a')).opacity === 0)
   await page.hover('#sel-a')
   await sleep(250)
-  // Owner 2026-12-06 第三次上手：清亮蓝 1.75px 线 50% + 线外 5px 从 24% 匀速淡出的小光圈，框里不铺底色；悬停框透明度 0.25。
+  // Owner 2026-12-06 第三次上手：清亮蓝 1.75px 线 50% + 线外 5px 从 20% 匀速淡出的小光圈，框里不铺底色；悬停框透明度 0.25。
   check('selection: hover shows the ring at 0.25', Math.abs((await ring('a')).opacity - 0.25) < 0.01)
   await page.evaluate(() => window.__setSel('a'))
   await page.mouse.move(1100, 700)
