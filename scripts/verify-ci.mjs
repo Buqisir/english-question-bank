@@ -77,6 +77,7 @@ const registry = {
   'scripts/verify-import-pagination-qa.mjs',
   'scripts/verify-student-product-pdf.mjs',
   'scripts/verify-paper-font-assets.mjs',
+  'scripts/verify-paper-font-subset.mjs',
   'scripts/verify-paper-font-request-race.mjs',
   'scripts/verify-paper-open-validation.mjs',
   ...storageScripts,

@@ -140,6 +140,7 @@ function stripScriptTags(html) {
 //   the whole document each time, so nothing from the last render is read.
 export async function renderPaginatedPaper(printHtml, {
   inspect = null, timing = null, generatePdf = true, embedFonts = true, onSerialized = null, resident = false,
+  fontSubset = !resident,
 } = {}) {
   if (typeof printHtml !== 'string' || !printHtml.trim()) {
     throw new Error('renderPaginatedPaper: printHtml must be a non-empty string')
@@ -159,7 +160,10 @@ export async function renderPaginatedPaper(printHtml, {
       if (timing) timing[name] = milliseconds(now - phaseAt)
       phaseAt = now
     }
-    await setPaperContent(page, printHtml)
+    // BUB-375: a page used for this one render loads per-paper font subsets
+    // (~0.06 s instead of ~0.5 s); the resident page keeps the full faces.
+    // fontSubset: false forces the full faces (comparison checks).
+    await setPaperContent(page, printHtml, { subset: fontSubset && !resident })
     phaseDone('fontsMs')
     // Source-reference PNGs are answer-only frozen content. A load event alone
     // also fires for failed images: require decode and natural dimensions before

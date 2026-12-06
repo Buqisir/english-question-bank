@@ -119,10 +119,20 @@ try {
       .filter(rule => rule instanceof CSSFontFaceRule).map(rule => rule.style.getPropertyValue('src')),
   })) })
   assert.deepEqual(rendered.inspection.fonts, Array(6).fill('loaded'))
-  assert.deepEqual(rendered.inspection.sources,
+  // BUB-375: a one-off render page loads per-paper subsets (?subset=<id>).
+  assert.deepEqual(rendered.inspection.sources.map(source => source.replace(/\?subset=[0-9a-f]{16}"/, '"')),
     paperFontFaces.map(face => `url("${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/${face.path}") format("opentype")`))
-  assert.ok(rendered.paginatedHtml.includes(embeddedPaperFontCss()), 'returned HTML keeps the embedded fonts')
+  assert.ok(rendered.inspection.sources.every(source => /\?subset=[0-9a-f]{16}"/.test(source)), 'one-off render loads subsets')
+  const embeddedFaces = [...rendered.paginatedHtml.matchAll(/src: url\("data:font\/otf;base64,([A-Za-z0-9+/=]+)"\) format\('opentype'\)/g)]
+  assert.equal(embeddedFaces.length, 6, 'returned HTML embeds the six faces')
+  assert.ok(Buffer.byteLength(rendered.paginatedHtml) < 2e6, 'returned HTML embeds per-paper subsets, not the ~32 MB full faces')
   assert.ok(!rendered.paginatedHtml.includes(PAPER_FONT_RENDER_ORIGIN), 'returned HTML never names the render origin')
+  const fullRender = await renderPaginatedPaper(printHtml, { fontSubset: false, embedFonts: false, inspect: page => page.evaluate(() =>
+    [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+      .filter(rule => rule instanceof CSSFontFaceRule).map(rule => rule.style.getPropertyValue('src'))) })
+  assert.deepEqual(fullRender.inspection,
+    paperFontFaces.map(face => `url("${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/${face.path}") format("opentype")`))
+  assert.ok(withEmbeddedPaperFonts(fullRender.paginatedHtml, { full: true }).includes(embeddedPaperFontCss()), 'full: true embeds the full faces')
   console.log('PASS: headless render loads the six paper faces by URL and returns standalone embedded HTML')
 
   // The render origin can never leak into returned HTML, inside url() or not.

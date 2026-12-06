@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { paperFontFaces } from '../shared/papersurface/paperFonts.mjs'
+import { paperCodepoints, paperTextOutsideSubset, subsetPaperFaces } from './paperFontSubset.mjs'
 import { logError } from './observability.mjs'
 
 // Headless Chromium fetches the paper faces from this fixed origin. Nothing
@@ -53,12 +54,20 @@ export function embeddedPaperFontCss() {
   return embeddedFonts().css
 }
 
-// Replace every embedded paper font block with the given font CSS in one
-// pass. HTML without the embedded block is returned unchanged.
+// The six paper rules with any embedded OpenType data, in declaration order:
+// the form withEmbeddedPaperFonts writes when it embeds a per-paper subset
+// (BUB-375). Built from fontFaceRule so the two cannot drift apart.
+const embeddedSubsetBlock = new RegExp(paperFontFaces.map(face => fontFaceRule(face, '\0')
+  .split('\0').map(part => part.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('data:font/otf;base64,[A-Za-z0-9+/=]*'))
+  .join('\n'), 'g')
+
+// Replace every embedded paper font block (full faces, or a per-paper subset)
+// with the given font CSS in one pass. HTML without an embedded block is
+// returned unchanged.
 function replaceEmbeddedPaperFontCss(html, replacement) {
   const { css } = embeddedFonts()
   let at = html.indexOf(css)
-  if (at === -1) return html
+  if (at === -1) return html.replace(embeddedSubsetBlock, () => replacement)
   let result = ''
   let from = 0
   while (at !== -1) {
@@ -78,16 +87,22 @@ export function withRendererPaperFonts(html) {
 const renderOriginUrl = new RegExp(
   `url\\((["']?)(${PAPER_FONT_RENDER_ORIGIN.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}[^"'\\s)]*)\\1\\)`, 'g')
 
-// After serializing a rendered page: put the embedded data back into each
-// url(...) that names the render origin, so returned HTML stays standalone.
+// After serializing a rendered page: put embedded data into each url(...)
+// that names the render origin, so returned HTML stays standalone. BUB-375:
+// the data is each face cut down to the characters this HTML can show
+// (paperCodepoints, a superset of its text), ~1 MB instead of ~32 MB; the
+// glyphs, advances and metrics are the full face's, so the file lays out and
+// prints the same. `full: true` embeds the full faces.
 // The origin resolves nowhere outside the renderer, so a url(...) for any
 // other path, or any other mention of the origin left behind, throws rather
 // than reach a consumer.
-export function withEmbeddedPaperFonts(html) {
-  const { dataUris } = embeddedFonts()
+export function withEmbeddedPaperFonts(html, { full = false } = {}) {
+  const dataUris = full ? embeddedFonts().dataUris : subsetDataUris(paperCodepoints(html))
   const restored = html.replace(renderOriginUrl, (match, quote, url) => {
-    const path = url.slice(PAPER_FONT_RENDER_ORIGIN.length + FONT_PATH_PREFIX.length)
-    const uri = url.startsWith(`${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}`) && dataUris.get(path)
+    const { pathname, search } = new URL(url)
+    const path = pathname.slice(FONT_PATH_PREFIX.length)
+    const uri = url.startsWith(`${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}`) && !search.replace(/^\?subset=[0-9a-f]+$/, '')
+      && dataUris.get(path)
     if (!uri) throw new Error(`Rendered HTML references an unknown paper font render URL: ${url}`)
     return `url(${quote}${uri}${quote})`
   })
@@ -95,6 +110,29 @@ export function withEmbeddedPaperFonts(html) {
     throw new Error(`Rendered HTML still names the paper font render origin ${PAPER_FONT_RENDER_ORIGIN}`)
   }
   return restored
+}
+
+function paperFaceSources() {
+  const bytes = paperFontBytes()
+  return paperFontFaces.map(({ path }) => ({ path, bytes: bytes.get(path) }))
+}
+
+function subsetDataUris(codepoints) {
+  return new Map([...subsetPaperFaces(paperFaceSources(), codepoints)]
+    .map(([path, bytes]) => [path, `data:font/otf;base64,${bytes.toString('base64')}`]))
+}
+
+// Subsets served to fresh render pages, by id (see setPaperContent). A few
+// renders can be in flight; older ids are dropped.
+const SERVED_SUBSETS_MAX = 8
+const servedSubsets = new Map()
+function serveSubset(codepoints) {
+  const faces = subsetPaperFaces(paperFaceSources(), codepoints)
+  const id = createHash('sha256').update([...codepoints].sort((a, b) => a - b).join(',')).digest('hex').slice(0, 16)
+  servedSubsets.delete(id)
+  servedSubsets.set(id, faces)
+  while (servedSubsets.size > SERVED_SUBSETS_MAX) servedSubsets.delete(servedSubsets.keys().next().value)
+  return id
 }
 
 let webFontCss
@@ -159,11 +197,14 @@ export function withWebPaperFontsFromRenderer(html) {
 }
 
 // Serve the render origin to one Playwright page from verified in-memory bytes.
+// `?subset=<id>` serves that per-paper subset (BUB-375); an unknown id is a 404.
 export async function routePaperFonts(page) {
   const bytes = paperFontBytes()
   await page.route(url => url.origin === PAPER_FONT_RENDER_ORIGIN, async route => {
-    const { pathname } = new URL(route.request().url())
-    const body = pathname.startsWith(FONT_PATH_PREFIX) ? bytes.get(pathname.slice(FONT_PATH_PREFIX.length)) : undefined
+    const { pathname, searchParams, search } = new URL(route.request().url())
+    const id = searchParams.get('subset')
+    const source = id ? servedSubsets.get(id) : search ? undefined : bytes
+    const body = pathname.startsWith(FONT_PATH_PREFIX) ? source?.get(pathname.slice(FONT_PATH_PREFIX.length)) : undefined
     try {
       await route.fulfill(body
         ? { status: 200, body, headers: { 'content-type': 'font/otf', 'access-control-allow-origin': '*' } }
@@ -255,13 +296,36 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
 
 // Load print HTML into a headless page with the paper fonts served by URL,
 // and fail closed before the caller measures, paginates or prints.
+//
+// BUB-375 `subset: true`, for a page that renders one paper and closes: serve
+// each face cut down to the characters this HTML can show. Chromium then
+// parses ~1 MB of font instead of ~24 MB (font phase ~0.5 s -> ~0.06 s). The
+// subset keeps the full face's glyphs, advances and metrics, so measurements
+// and page breaks are unchanged. Before returning, every character in the
+// loaded document's text and generated content is checked against the subset;
+// if any is missing, the page is loaded again with the full faces, so a
+// character the collector missed never falls back to another font. A resident
+// page is reused across papers and keeps the full faces.
 const routedPages = new WeakSet()
-export async function setPaperContent(page, html) {
+export async function setPaperContent(page, html, { subset = false } = {}) {
   // A resident page (BUB-325) keeps its font route across renders: route once.
   if (!routedPages.has(page)) {
     await routePaperFonts(page)
     routedPages.add(page)
   }
-  await page.setContent(withRendererPaperFonts(html), { waitUntil: 'load' })
+  const rendererHtml = withRendererPaperFonts(html)
+  const fullCss = rendererPaperFontCss()
+  if (subset && rendererHtml.includes(fullCss)) {
+    const codepoints = paperCodepoints(rendererHtml)
+    const id = serveSubset(codepoints)
+    const subsetCss = paperFontFaceCss(path => `${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}${path}?subset=${id}`)
+    await page.setContent(rendererHtml.split(fullCss).join(subsetCss), { waitUntil: 'load' })
+    await assertPaperFontsLoaded(page)
+    const missing = await page.evaluate(paperTextOutsideSubset, [...codepoints])
+    if (!missing.length) return
+    logError('paper-font-subset-miss', new Error('Rendered text outside the per-paper font subset; using full faces'),
+      { codepoints: missing.map(codepoint => `U+${codepoint.toString(16).toUpperCase().padStart(4, '0')}`).join(' ') })
+  }
+  await page.setContent(rendererHtml, { waitUntil: 'load' })
   await assertPaperFontsLoaded(page)
 }

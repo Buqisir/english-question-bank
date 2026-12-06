@@ -112,9 +112,10 @@ async function main() {
 
   // BUB-325 step 1: the workbench preview (?fonts=web) swaps the embedded
   // faces for website font URLs; a real render must contain the swappable block.
+  // BUB-375: the embedded block holds per-paper subsets (well under 5 MB).
   const webPreview = withWebPaperFonts(contractHtml)
   assert(`web-font preview drops the embedded faces (${contractHtml.length} -> ${webPreview.length} chars)`,
-    contractHtml.length > 20_000_000 && webPreview.length < contractHtml.length - 20_000_000
+    contractHtml.includes('data:font/otf;base64,') && contractHtml.length < 5_000_000 && webPreview.length < contractHtml.length
       && !webPreview.includes('data:font/otf') && webPreview.includes('/assets/paper-fonts/han-400-core.'))
   // BUB-365: Termes comes from the cached /assets/ woff2, not the uncached
   // /fonts/paper/ OTF.
