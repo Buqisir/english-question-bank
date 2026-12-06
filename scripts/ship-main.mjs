@@ -5,7 +5,8 @@
 //
 //   node scripts/ship-main.mjs              只跑检查，不推
 //   node scripts/ship-main.mjs --push       检查全过后 git push origin HEAD:refs/heads/main
-//   --fix-red        main 最新 Verify 已红时仍放行（只用于修红灯或撤销的提交）
+//   --fix-red        main 最新 Verify 已红时仍放行（只用于修红灯或撤销的提交）；此时任何失败都拦，
+//                    不按「origin/main 上同样失败」豁免——main 上红的正是要修的那盏灯
 //   --ci-unknown-ok  查不到 main 的 Verify 状态时仍放行（例如本机没有 gh）
 //   --jobs N         并发数，默认 CPU 核数
 //   --plan           只打印会跑哪些检查
@@ -167,6 +168,7 @@ const checksStarted = performance.now()
 const failed = await runChecks(selection.selected, rootDir, jobs)
 console.log(`检查用时 ${seconds(checksStarted)}s，失败 ${failed.length} 个`)
 
+const skipped = new Set()
 async function runChecks(scripts, cwd, concurrency) {
   const items = scripts.map((script) => verificationSchedulingPolicy(script, readFileSync(path.join(cwd, script), 'utf8')))
   const failures = []
@@ -179,6 +181,7 @@ async function runChecks(scripts, cwd, concurrency) {
       const status = await runVerificationCommand(process.execPath, [item.script],
         { cwd, abortSignal: abort.signal, stdout: collect, stderr: collect })
       // 2 = 跳过（离仓库的数据不在），同 verify-ci：不算通过，也不拦。
+      if (status === 2) skipped.add(item.script)
       if (status !== 0 && status !== 2) failures.push({ script: item.script, status, tail: output.slice(-1500) })
       return status
     },
@@ -188,12 +191,14 @@ async function runChecks(scripts, cwd, concurrency) {
 
 // 7. 失败的在 origin/main 上复跑：main 上也挂的算本机环境或原有问题。
 let blocking = failed
-if (failed.length > 0) {
+if (failed.length > 0 && flag('--fix-red')) {
+  console.log('\n--fix-red：失败一律拦，不在 origin/main 上复跑豁免')
+} else if (failed.length > 0) {
   step(`在 origin/main 上复跑 ${failed.length} 个失败检查`)
   const baseTree = mkdtempSync(path.join(tmpdir(), 'eqb-ship-base-'))
   try {
     git('worktree', 'add', '--detach', '--quiet', baseTree, base)
-    for (const dir of ['app/node_modules', 'server/node_modules']) {
+    for (const dir of ['app/node_modules', 'server/node_modules', 'ops-mcp/node_modules']) {
       if (existsSync(path.join(rootDir, dir))) symlinkSync(path.join(rootDir, dir), path.join(baseTree, dir), 'dir')
     }
     const onBase = failed.filter(({ script }) => existsSync(path.join(baseTree, script))).map(({ script }) => script)
@@ -213,22 +218,30 @@ for (const { script, status, tail } of blocking) {
 if (blocking.length > 0) fail(`${blocking.length} 个检查只在本分支失败：${blocking.map(({ script }) => script).join(', ')}`)
 
 // 8. 推送。
-const summary = `ship-main ${head.slice(0, 9)}：跑 ${selection.selected.length} 个检查，${selection.selected.length - failed.length} 个通过，`
+const passedCount = selection.selected.length - failed.length - [...skipped].filter((script) => selection.selected.includes(script)).length
+const summary = `ship-main ${head.slice(0, 9)}：跑 ${selection.selected.length} 个检查，${passedCount} 个通过，${skipped.size ? `${skipped.size} 个跳过，` : ''}`
   + `${failed.length} 个在 origin/main 上同样失败（不拦），留给 CI ${selection.deferred.length} 个，总用时 ${seconds(started)}s`
 console.log(`\n${summary}`)
 if (!flag('--push')) {
   console.log('没加 --push，不推。')
   process.exit(0)
 }
-step('git push origin HEAD:refs/heads/main')
+// 检查要跑一两分钟：推之前确认 HEAD 没变、main 没前进、main 的 Verify 没在这段时间变红。
+if (git('rev-parse', 'HEAD') !== head) fail('检查期间 HEAD 变了；重跑本脚本')
+git('fetch', '--quiet', 'origin', 'main')
+if (git('rev-parse', 'origin/main') !== base) fail('检查期间 main 已前进；git rebase origin/main 后重跑本脚本')
+const ciAgain = readMainVerify(base)
+if (ciAgain.state === 'red' && !flag('--fix-red')) fail(`检查期间 main 的 Verify 变红了：${ciAgain.detail}`)
+step(`git push origin ${head.slice(0, 9)}:refs/heads/main`)
 for (let attempt = 1; attempt <= 4; attempt += 1) {
-  const push = spawnSync('git', ['push', 'origin', 'HEAD:refs/heads/main'], { cwd: rootDir, encoding: 'utf8' })
+  const push = spawnSync('git', ['push', 'origin', `${head}:refs/heads/main`], { cwd: rootDir, encoding: 'utf8' })
   process.stdout.write(push.stdout)
   process.stderr.write(push.stderr)
   if (push.status === 0) {
     console.log(`已推 ${head.slice(0, 9)}。接着跟这个 SHA 的自然 main Verify 和 Deploy。`)
     process.exit(0)
   }
+  if (/remote rejected|protected branch/u.test(push.stderr)) fail('远端拒绝（分支保护或权限），看上面的输出，不要绕过保护')
   if (/rejected|non-fast-forward|fetch first/u.test(push.stderr)) {
     fail('main 已前进，推送被拒。git rebase origin/main 后重跑本脚本')
   }
