@@ -406,6 +406,8 @@ try {
   check('clicking the paper title edits it in place: caret where clicked, no box drawn', paperEdit.editing && paperEdit.focused && paperEdit.caret && paperEdit.box, JSON.stringify(paperEdit))
   check('…and does not change the group selection', JSON.stringify(await selectedIds()) === selectedBefore, JSON.stringify(await selectedIds()))
   // 光标自己画，从看得见的字顶到字底（浏览器的光标按字体整个上下伸展画，英文下面拖一截，Owner 2026-12-06「光标不对齐」）。
+  await page.waitForFunction(() => !document.querySelector('.eqb-tooltip')
+    && document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)')?.contentDocument?.querySelector('.draft-title-caret')?.hidden === false, null, { timeout: 2000 }).catch(() => null)
   const drawnCaret = await page.evaluate(() => {
     const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
     const span = doc.querySelector('[data-draft-title]')
@@ -449,6 +451,34 @@ try {
   check('an empty name keeps the old one and says 卷名不能空',
     (await paperTitle()) === 'Draft P' && hint === '卷名不能空' && titleWrites().length === writesBeforeEsc,
     JSON.stringify({ paper: await paperTitle(), hint, writes: titleWrites() }))
+
+  // 改名改到一半新卷面换上来（这里是挪了一组触发重排）：编辑搬到新页上接着改，字不丢，回车照常存（eqb-reviewer 2026-12-06）。
+  await frame().locator('[data-group-id="group-A-2"]').first().click()
+  await settle()
+  await frame().locator('[data-draft-title]').click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' Q')
+  const writesBeforeSwap = titleWrites().length
+  await page.evaluate(() => document.querySelector('.draft-object-toolbar-anchor .draft-group-down')?.click())
+  await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 1 && !document.querySelector('.eqb-object-toolbar[data-busy]'), null, { timeout: 15000 })
+  await settle()
+  const carried = await page.evaluate(() => {
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const span = doc.querySelector('[data-draft-title]')
+    return { editing: span.isContentEditable, text: span.textContent, focused: doc.activeElement === span }
+  })
+  await page.keyboard.type('R')
+  const afterR = await frame().locator('[data-draft-title]').textContent()
+  await page.keyboard.press('Enter')
+  const afterEnter = await page.evaluate(() => {
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const span = doc.querySelector('[data-draft-title]')
+    return { editing: span.isContentEditable, text: span.textContent, top: document.querySelector('.topbar-page-title-text')?.textContent, status: document.querySelector('.draft-save-status')?.textContent }
+  })
+  await page.waitForTimeout(1200)
+  check('a new layout arriving mid-rename carries the edit over: still editing, typed text kept, Enter saves it',
+    carried.editing && carried.text === 'Draft P Q' && titleWrites().slice(writesBeforeSwap).join() === 'Draft P QR',
+    JSON.stringify({ carried, afterR, afterEnter, writes: titleWrites().slice(writesBeforeSwap) }))
 
   check('no page errors', errors.length === 0, errors.join('\n'))
 } catch (error) {

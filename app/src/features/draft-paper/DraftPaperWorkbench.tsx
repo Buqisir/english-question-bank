@@ -432,6 +432,11 @@ type PaperTitleHandlers = {
 // - 点了：span 变成 contenteditable="plaintext-only"，名字全选；每打一个字顶栏跟着变（Excalidraw onChange）。
 // - 回车或点别处存；Esc 还原；清空了退回原名并提示「卷名不能空」。切到别的窗口不算点别处，回来接着改（Excalidraw handleBlur）。
 // - 粘贴只要纯文字、换行变空格（tldraw handlePaste）；按键不往卷面键盘那边传（Delete、Esc 不会删组、取消选中）。
+// 改名改到一半，新卷面换上来（挪了一组、顶栏改名后重排）：旧页卸掉时不发 blur，改了一半的字会丢。
+// 换页那一刻把编辑原样搬到新页上接着改（字、原名、光标位置都带过去），不提交也不丢（eqb-reviewer 2026-12-06）。
+type PaperTitleEdit = { text: string, original: string, caret: number }
+const paperTitleEdits = new WeakMap<Document, { take: () => PaperTitleEdit | null, resume: (edit: PaperTitleEdit) => void }>()
+
 function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }) {
   const heading = doc.querySelector<HTMLElement>('.paper-header h1')
   if (!heading || heading.querySelector('[data-draft-title]')) return
@@ -662,6 +667,45 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
       return
     }
     finish(true)
+  })
+  paperTitleEdits.set(doc, {
+    take: () => {
+      if (!span.isContentEditable) return null
+      const selection = doc.getSelection()
+      const range = selection?.rangeCount ? selection.getRangeAt(0) : null
+      let at = (span.textContent ?? '').length
+      if (range && span.contains(range.endContainer)) {
+        const before = doc.createRange()
+        before.selectNodeContents(span)
+        before.setEnd(range.endContainer, range.endOffset)
+        at = before.toString().length
+      }
+      const edit = { text: span.textContent ?? '', original, caret: at }
+      // 悄悄收掉这一页上的编辑：不存、不报，让新页接着改。
+      committing = true
+      window.clearTimeout(liveTimer)
+      span.removeAttribute('contenteditable')
+      caret.hidden = true
+      committing = false
+      return edit
+    },
+    resume: (edit) => {
+      if (!handlers.current.editable) return
+      // 新页的 iframe 先拿到焦点，键盘才进得来（旧页卸掉时焦点落到了外面）。
+      ;(doc.defaultView?.frameElement as HTMLElement | null)?.focus({ preventScroll: true })
+      start()
+      original = edit.original
+      span.textContent = edit.text
+      const node = span.firstChild
+      const range = doc.createRange()
+      if (node) range.setStart(node, Math.min(edit.caret, node.textContent?.length ?? 0))
+      else range.setStart(span, 0)
+      range.collapse(true)
+      const selection = doc.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+      placeCaret()
+    },
   })
 }
 
@@ -1574,6 +1618,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   const loaderRef = useRef<HTMLIFrameElement | null>(null)
   const swappedFrameRef = useRef<number | null>(null)
   const carryFocusGroupRef = useRef<string | null>(null)
+  const carryTitleEditRef = useRef<PaperTitleEdit | null>(null)
   function handleLoaderLoad(frameId: number) {
     const doc = loaderRef.current?.contentDocument
     if (!doc) return
@@ -1593,6 +1638,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       const anchorNow = anchor ? measureGroupGeometry(anchor.groupId) : null
       if (anchor && anchorNow) removalAnchorRef.current = { groupId: anchor.groupId, top: anchorNow.blocks[0].top }
       swappedFrameRef.current = frameId
+      // 卷面卷名正改着：把编辑搬到新页上接着改。
+      carryTitleEditRef.current = shownEl?.contentDocument ? paperTitleEdits.get(shownEl.contentDocument)?.take() ?? null : null
       const soft = softLeaveRef.current
       softLeaveRef.current = false
       setPreviewFrames((current) => current.loading?.id === frameId
@@ -1628,6 +1675,10 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     if (shownFrame && swappedFrameRef.current === shownFrame.id) {
       swappedFrameRef.current = null
       handleIframeLoad()
+      const titleEdit = carryTitleEditRef.current
+      carryTitleEditRef.current = null
+      const shownDoc = iframeRef.current?.contentDocument
+      if (titleEdit && shownDoc) paperTitleEdits.get(shownDoc)?.resume(titleEdit)
       const carry = carryFocusGroupRef.current
       carryFocusGroupRef.current = null
       if (carry) focusGroupBlockQuietly(carry)
@@ -3573,7 +3624,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
             ref={paperColRef}
           >
             {/* 选中一组的工具（Owner 2026-12-06 上手后改）：原来贴在那一页右上角的浮钮「没有贴住任何东西」，挪到卷面上方一条，
-                写出组名，换篇 / 上移 / 下移 / 前置分页 / 移除直接摆出来，✕ 取消选中。滚下去时停在窗口顶上（参考 Canva 选中后的
+                写出组名，换篇 / 上移 / 下移 / 前置分页 / 移除直接摆出来，最右一个叉取消选中。滚下去时停在窗口顶上（参考 Canva 选中后的
                 顶部操作条、Excalidraw 固定在画布外的属性面板；贴着选区浮的 tldraw / Tiptap 式工具条在排得很满的卷面上会压字）。
                 这一条要在纸栏最前面，sticky 才从卷面顶上开始跟。 */}
             {selectedItem && (() => {

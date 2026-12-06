@@ -860,7 +860,7 @@
 
 /* 删后原地收拢走完再换页（DraftPaperWorkbench.tsx COLLAPSE_*）：这一下交叉淡变放软到 160ms（Owner 2026-12-06「要有过渡的感觉」）。 */
 .draft-a4-sheet iframe.draft-preview-leaving.is-soft {
-  animation-duration: 160ms;
+  animation: draft-preview-leave var(--motion-reveal-panel) forwards;
 }
 
 @keyframes draft-preview-leave {
@@ -871,7 +871,9 @@
 /* 第二拍「落地」：位置真变了的那一组（挪、拖、撤销删）在选中框里铺一下雾蓝底，160 进、停 0.9 秒、220 出（共 1.28 秒）。
    只变底色，不挪、不放大；减少动态效果时也照样淡（只是颜色）。 */
 .draft-selection-ring[data-flash] {
-  animation: draft-landing-flash 1280ms linear;
+  /* motion-signature：挪了位置的那一组落地时闪一下底色（160 进、停 0.9 秒、220 出），一次性的「在这儿」，
+     进出两段按 --motion-base / --motion-slow 写在关键帧比例里，不走单个角色。只变底色，减少动态效果时也照样淡。 */
+  animation: draft-landing-flash calc(var(--motion-base) * 8) linear; /* 1.28 秒 */
 }
 
 @keyframes draft-landing-flash {
