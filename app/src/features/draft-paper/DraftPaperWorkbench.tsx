@@ -1167,9 +1167,6 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   const waitPresence = useToastPresence(waitKind, 120)
   const waitShown = waitKind ?? waitPresence.rendered
   const waitLeaving = waitKind === null && waitShown !== null
-  // 草稿卷只排一次、不再搜版式（draft-paper-v2 spec 第 5 节），这一行不再预告要等多久。
-  // 淡出时这一行字照上一刻的留着。
-  const waitLineText = useToastPresence(previewStale ? '正在重排卷面，旧卷面先留着' : null, 120).rendered
   // 等待第四轮（2026-11-15）：打开草稿卷、第一次排出卷面之前，纸的位置画灰块。两段（读草稿卷、分页）接成一段等，
   // 走同一个门槛：读完草稿卷换上真目录时，纸上的灰块不断、不重新数 300ms。
   const sheetPending = loadStatus === 'loading'
@@ -3279,8 +3276,16 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                   data-draft-tools-group-id={item.groupId}
                   onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
                 >
-                  <ObjectToolbar label={`${title}的工具`} placement="bar" busy={previewStale} className="draft-object-toolbar">
-                    <span className="draft-object-toolbar-name" aria-hidden="true">{title}</span>
+                  <ObjectToolbar label={`${title}的工具`} placement="bar" busy={previewStale} className={`draft-object-toolbar${slowShown ? ' is-slow' : ''}`}>
+                    {/* 排版慢（过 SLOW_WAIT_MS）时组名换成「排版中」，按钮变灰；排好换回组名（Owner 2026-12-06 选「放进选中工具条」，
+                        借鉴 Carbon inline loading：状态出在触发它的控件上，不另开浮层盖卷面）。 */}
+                    {slowShown ? (
+                      <span className="draft-object-toolbar-name draft-object-toolbar-wait" role="status">
+                        <InlineWaitDots pending size="sm" />排版中
+                      </span>
+                    ) : (
+                      <span className="draft-object-toolbar-name" aria-hidden="true">{title}</span>
+                    )}
                     <span className="draft-object-toolbar-sep" aria-hidden="true" />
                     {/* similar-workbench-swap (E7)：只有四种 v2 支持的题型有「换篇」（隐藏式降级）。
                         Owner 2026-11-14 决定 #5：读屏名字以看得见的「换篇」开头，收着念「换篇：换一篇相似篇章」，展开念「换篇：收起」。 */}
@@ -3317,6 +3322,14 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                 </div>
               )
             })()}
+            {/* 没选中哪一组时排版慢：同一个位置出一枚只有「排版中」的小胶囊，样子同工具条。 */}
+            {!selectedItem && slowShown && (
+              <div className="draft-object-toolbar-anchor">
+                <div className="eqb-object-toolbar draft-object-toolbar draft-wait-chip" data-placement="bar" data-busy="" role="status">
+                  <span className="draft-object-toolbar-name draft-object-toolbar-wait"><InlineWaitDots pending size="sm" />排版中</span>
+                </div>
+              </div>
+            )}
             {sheetMode && draftPaper.items.length > 0 ? (
               <DraftSheetSurface
                 draftPaperId={draftPaper.id}
@@ -3382,11 +3395,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                     aria-hidden={waitLeaving || undefined}
                   >
                     {/* 共用提示行的 over 放法（垫桌色、e1）；sticky 的位置仍由 .draft-a4-wait-line 给。 */}
-                    {waitShown === 'waiting' ? (slowShown ? (
-                      <Notice kind="waiting" placement="over" className="draft-a4-wait-line">
-                        {previewStale ? '正在重排卷面，旧卷面先留着' : waitLineText ?? ''}
-                      </Notice>
-                    ) : null) : waitShown === 'failed' && paginationError && previewOutdated ? (
+                    {/* 「正在重排」那一行不再盖在卷面上，挪进了选中工具条（见上面 draft-object-toolbar-wait）。 */}
+                    {waitShown === 'failed' && paginationError && previewOutdated ? (
                       // 改动已保存、卷面没刷新：先说存上了（顶栏也这么写），再说下面是旧卷面，给「重试」。
                       <Notice
                         kind="error"

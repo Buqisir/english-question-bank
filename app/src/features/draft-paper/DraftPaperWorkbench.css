@@ -448,6 +448,37 @@
   pointer-events: auto;
 }
 
+/* 卷面重排时工具条不再淡出（Owner 2026-12-06 选「放进选中工具条」）：留在原处、点不了；
+   排得慢（.is-slow，过 SLOW_WAIT_MS）时按钮变灰，组名换成「排版中」。
+   覆盖：本条 (0,3,0) 盖过 objectToolbar.css .eqb-object-toolbar[data-busy] (0,2,0) 的 opacity: 0。 */
+.draft-object-toolbar-anchor .eqb-object-toolbar[data-busy] {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.draft-object-toolbar .draft-tool-button,
+.draft-object-toolbar-sep {
+  transition: opacity var(--motion-state);
+}
+
+.draft-object-toolbar.is-slow .draft-tool-button,
+.draft-object-toolbar.is-slow .draft-object-toolbar-sep {
+  opacity: 0.4;
+}
+
+.draft-object-toolbar-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  color: var(--eqb-color-text-muted);
+  font-weight: 400;
+}
+
+/* 没选中时那枚胶囊：只有一行字，左右对称留白。 */
+.draft-wait-chip .draft-object-toolbar-wait {
+  padding: 0 var(--eqb-space-3);
+}
+
 /* 组名：正文色、半粗；后面一道细竖线隔开动作。 */
 .draft-object-toolbar-name {
   max-width: 14em;
