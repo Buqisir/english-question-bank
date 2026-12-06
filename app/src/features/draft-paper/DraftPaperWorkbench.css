@@ -895,10 +895,10 @@
 }
 
 @keyframes draft-landing-flash {
-  0% { background-color: rgb(var(--eqb-select-ink) / 0); }
+  0% { background-color: rgb(var(--eqb-select-ink) / var(--eqb-select-fill)); }
   12.5% { background-color: rgb(var(--eqb-select-ink) / 0.08); }
   82.8% { background-color: rgb(var(--eqb-select-ink) / 0.08); }
-  100% { background-color: rgb(var(--eqb-select-ink) / 0); }
+  100% { background-color: rgb(var(--eqb-select-ink) / var(--eqb-select-fill)); }
 }
 
 /* 工具条里的「换篇」「更多」：读屏名字要念「换篇：换一篇相似篇章」「更多题组操作」（Owner 2026-11-14 决定 #5，名字以看得见的字开头），
