@@ -493,10 +493,22 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     const cs = getComputedStyle(span)
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
     const m = ctx.measureText(span.textContent ?? '')
-    const baseline = box.top + (box.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent
+    // 基线从排出来的页面上直接量（放一个 0×0、按基线对齐的小块），不靠字体的上下伸展去推：
+    // 卷子的字体按卷切过子集，没切进去的字由后备字体顶上，推出来的基线会偏（演示站上「OK」的灰块就偏小了）。
+    const probe = doc.createElement('span')
+    probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'
+    span.after(probe)
+    const baseline = probe.getBoundingClientRect().bottom
+    probe.remove()
     const scale = m.width ? box.width / m.width : 1
-    span.style.setProperty('--ink-top', `${(baseline - m.actualBoundingBoxAscent - box.top).toFixed(1)}px`)
-    span.style.setProperty('--ink-bottom', `${(box.bottom - baseline - m.actualBoundingBoxDescent).toFixed(1)}px`)
+    let top = baseline - m.actualBoundingBoxAscent - box.top
+    let bottom = box.bottom - baseline - m.actualBoundingBoxDescent
+    // 量出来的字高离谱（画布没拿到卷子的字体、拿了别的后备字），就退回按行框算，宁可上下略不匀，也不让灰块比字小。
+    const size = parseFloat(cs.fontSize) || 16
+    const inkHeight = box.height - top - bottom
+    if (!(inkHeight >= size * 0.6 && inkHeight <= size * 1.3)) top = bottom = 0
+    span.style.setProperty('--ink-top', `${top.toFixed(1)}px`)
+    span.style.setProperty('--ink-bottom', `${bottom.toFixed(1)}px`)
     span.style.setProperty('--ink-left', `${(m.actualBoundingBoxLeft * scale).toFixed(1)}px`)
     span.style.setProperty('--ink-right', `${((m.width - m.actualBoundingBoxRight) * scale).toFixed(1)}px`)
   }
@@ -577,12 +589,15 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   }
   span.addEventListener('mouseenter', () => {
     sync()
+    // 悬停时再量一次：这时字体块都到了，卷名也可能刚被顶栏改过。
+    measureInk()
     if (handlers.current.editable && !span.isContentEditable) handlers.current.hint('pointer', span)
   })
   span.addEventListener('mouseleave', () => {
     if (doc.activeElement !== span || !span.matches(':focus-visible')) handlers.current.hint(null)
   })
   span.addEventListener('focus', () => {
+    measureInk()
     if (handlers.current.editable && !span.isContentEditable && span.matches(':focus-visible')) handlers.current.hint('focus', span)
   })
   span.addEventListener('click', (event) => {
