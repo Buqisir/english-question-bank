@@ -508,4 +508,23 @@ assert(workflow.includes("pack=$(jq -er '.pack'"), 'execution reads the trusted 
 assert(!/^\s*cat "\$plan"\s*$/mu.test(selectionShell), 'untrusted reason must never be printed as an Actions stdout command')
 assert(workflow.includes("github.event.pull_request.head.sha) || 'Verify' }}"),
   'main run.name must remain Verify for the deployment authority reader')
+// Split checks: a pack that selects any part of a parent check selects every
+// part, and changing a part file routes like changing its parent.
+assert(Object.keys(registry.splitChecks).length >= 3, 'list-json exposes split checks')
+for (const [parent, parts] of Object.entries(registry.splitChecks)) {
+  assert(!registry.scripts.includes(parent) || parts.includes(parent), `${parent} is registered only through its parts`)
+  for (const [pack, scripts] of Object.entries(registry.packs)) {
+    const selected = parts.filter(part => scripts.includes(part))
+    assert(selected.length === 0 || selected.length === parts.length, `${pack} selects all or none of ${parent}`)
+  }
+  const routeOf = file => JSON.parse(execFileSync(process.execPath,
+    ['scripts/verify-ci.mjs', '--plan-json', '--changed-file', file], { encoding: 'utf8' }))
+  const parentRoute = routeOf(parent)
+  for (const part of parts) {
+    const partRoute = routeOf(part)
+    assert(parts.every(other => partRoute.scripts.includes(other)), `changing ${part} runs every part of ${parent}`)
+    assert(['all', parentRoute.pack].includes(partRoute.pack) || partRoute.scripts.length >= parentRoute.scripts.length,
+      `changing ${part} routes at least as wide as ${parent}`)
+  }
+}
 console.log('verify-ci-pr-plan: PASS (risk packs, escalation, immutable identities, candidate policy isolation)')

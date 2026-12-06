@@ -45,7 +45,7 @@ preflight. Local Full remains unpartitioned.
 
 `e2e-seams-1` runs renderer + reorder + draft export notices; `e2e-seams-2` runs DOM contract + A3 +
 grammar-fill + golden path. All seven fixed seams execute exactly once for every
-pack. `e2e-render-*` share the registered render scripts by the same LPT packing. Render workers retain `--jobs 2`, resource locks and registry order.
+pack. `e2e-render-*` share the registered render scripts by the same LPT packing. Render workers retain `--jobs 2` and resource locks, and run their scripts longest first.
 Browser seams install Chromium with its OS dependencies; only a nonempty render
 shard installs the broader render toolchain and runs its existing diff/build
 preflight. A legitimate empty render shard succeeds with an explicit selected-pack
