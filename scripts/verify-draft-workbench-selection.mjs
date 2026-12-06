@@ -16,6 +16,7 @@
 //  9. 左栏点一项：卷面上选中那一组。
 // 11. 键盘走法：组块 Tab 进它的工具条，再 Tab 到下一组的组块（选中它）；工具条里 Esc 取消选中、焦点回到组块。
 // 12. 连删两组后撤销，第一次恢复失败：两组都还能再撤销，重试后都放回。
+// 13. 移出一组后再移出一组失败：提示回到第一组，撤销能放回它。
 // 10. 连着移出两组：最后一组删完选中上一组；提示写「已移出 2 组」；撤销一次两组都按原位放回。
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -74,6 +75,7 @@ const draft = { id: 'A', title: 'Draft A', items: [1, 2, 3, 4].map(n => item(n))
 const writes = []
 let restoreSeq = 10
 let failNextRestore = false
+let failNextDelete = false
 // 第 3 组跨两页（paged.js 给两块写同一个 data-group-id）。
 function paginatedHtml() {
   const groups = draft.items.map(i => i.groupId)
@@ -93,6 +95,10 @@ await page.route('**/api/**', async route => {
   const json = value => route.fulfill({ json: value })
   if (method === 'DELETE') {
     writes.push({ method, pathname })
+    if (failNextDelete) {
+      failNextDelete = false
+      return route.fulfill({ status: 500, json: { error: 'Synthetic delete failure' } })
+    }
     const removed = draft.items.find(i => i.id === pathname.split('/').at(-1))
     draft.items = draft.items.filter(i => i.id !== removed.id).map((entry, index) => ({ ...entry, orderIndex: index + 1 }))
     return json({ draftPaper: structuredClone(draft), removed: { itemId: removed.id, groupId: removed.groupId,
@@ -291,6 +297,21 @@ try {
   await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
   await page.waitForFunction(() => document.querySelectorAll('.draft-paper-rail .draft-paper-rail-item').length === 4)
   check('retrying the undo puts both back in their places',
+    JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
+
+  // 13
+  await frame().locator('[data-group-id="group-A-4"]').first().click()
+  await page.keyboard.press('Delete')
+  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-4"]'))
+  await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
+  failNextDelete = true
+  await page.keyboard.press('Delete')
+  await page.waitForFunction(() => document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]')
+    && document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('题组已移出'))
+  check('a failed second removal hands the toast back to the first one', true)
+  await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
+  await page.waitForFunction(() => document.querySelectorAll('.draft-paper-rail .draft-paper-rail-item').length === 4)
+  check('…and its undo still puts the first group back',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
 
   check('no page errors', errors.length === 0, errors.join('\n'))

@@ -101,7 +101,7 @@ type PendingRemoval = {
   intent: RemovalIntent
 }
 
-type RemovalIntent = { undo: boolean; restoreAfter?: RemovedDraftItem[] }
+type RemovalIntent = { undo: boolean; restoreAfter?: RemovedDraftItem[]; folded?: RemovedDraftItem }
 
 // 撤销删除时左栏先显示的位置：服务器把它插回第 orderIndex 个（从 1 数）。
 function withRestoredItem(items: DraftPaperItem[], restored: DraftPaperItem | null): DraftPaperItem[] {
@@ -1755,6 +1755,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // 上一次移出的提示还开着：它并进这一次，「撤销」一起放回。
     if (removedItem && removedItem.generation === draftGeneration && removedItem.item.id !== item.id) {
       const earlier = removedItem
+      intent.folded = earlier
       setRemovedEarlier((list) => [...list, earlier])
     }
     setPendingRemoval({ generation: draftGeneration, item, undoRequested: false, intent })
@@ -1771,8 +1772,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (pendingRemovalRef.current?.item.id !== item.id) return
       railFlip.arm()
       setPendingRemoval(null)
-      setRemovedItem(current => (current?.item.id === item.id ? null : current))
-      setRemovedEarlier([])
+      // 这一组没删成：上一次移出的那组（并进来的）回到「撤销」提示上，前面的照旧留着。
+      setRemovedItem(current => (current?.item.id === item.id ? intent.folded ?? null : current))
+      if (intent.folded) setRemovedEarlier(list => list.filter(entry => entry !== intent.folded))
     })
   }
 
@@ -1815,8 +1817,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       // 删没成功：这一组放回左栏，「撤销」提示收起。
       railFlip.arm()
       if (pendingRemovalRef.current?.item.id === item.id) setPendingRemoval(null)
-      setRemovedItem(current => (current?.item.id === item.id ? null : current))
-      setRemovedEarlier([])
+      // 这一组没删成：上一次移出的那组（并进来的）回到「撤销」提示上，前面的照旧留着。
+      setRemovedItem(current => (current?.item.id === item.id ? intent.folded ?? null : current))
+      if (intent.folded) setRemovedEarlier(list => list.filter(entry => entry !== intent.folded))
       // 那一组本来就不在卷里了（比如在别处移出过）：等于已经移出，按服务器现状刷新，不报错，也没有可撤销的。
       if (isDraftItemAlreadyGone(error)) {
         const latest = await fetchDraftPaper(draftPaper.id).catch(() => null)
@@ -1874,9 +1877,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!draftPaper) return false
     try {
       const next = await restoreDraftPaperItem(draftPaper.id, removed)
+      // 返回值只说「服务器放回去了没有」：换了草稿卷也算放回去了，后面连删的几组照样要放回原卷。
       if (!isCurrentDraft()) {
         onDraftChanged?.(next)
-        return false
+        return true
       }
       acceptDraft(next)
       setPendingRemoval(null)
@@ -1955,14 +1959,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     let latest: DraftPaper | null = null
     let left = [...earlier]
     try {
+      // 换了草稿卷也接着放完：这几组属于原来那份卷，只是不再改界面，最后把原卷的新样子交出去。
+      const draftId = draftPaper.id
       while (left.length > 0) {
         const { groupId, orderIndex, pageBreakBefore } = left[left.length - 1]
-        latest = await restoreDraftPaperItem(draftPaper.id, { groupId, orderIndex, pageBreakBefore })
+        latest = await restoreDraftPaperItem(draftId, { groupId, orderIndex, pageBreakBefore })
         left = left.slice(0, -1)
-        if (!isCurrentDraft()) {
-          onDraftChanged?.(latest)
-          return
-        }
+      }
+      if (!isCurrentDraft()) {
+        if (latest) onDraftChanged?.(latest)
+        return
       }
       if (latest) acceptDraft(latest)
       setSaveStatus('saved')
@@ -1988,7 +1994,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       const next = await restoreDraftPaperItem(draftPaper.id, { groupId, orderIndex, pageBreakBefore })
       if (!isCurrentDraft()) {
         onDraftChanged?.(next)
-        return false
+        return true
       }
       acceptDraft(next)
       setOptimisticRestore(null)
