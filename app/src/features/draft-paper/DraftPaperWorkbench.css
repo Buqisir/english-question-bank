@@ -997,7 +997,7 @@
 .draft-page-rail-thumb {
   background: transparent;
   border: 0;
-  border-radius: 3px;
+  border-radius: 0; /* 缩略的是卷面纸，纸是直角（圆角单一家族）*/
   box-shadow: 0 0 0 1px rgb(27 43 51 / 0.12);
   cursor: pointer;
   display: flex;
@@ -1012,7 +1012,7 @@
 
 .draft-page-rail-page {
   background: var(--eqb-color-paper, #fff);
-  border-radius: 2px;
+  border-radius: 0;
   height: 100%;
   position: relative;
 }
@@ -1024,7 +1024,7 @@
 
 .draft-page-rail-block {
   background: rgb(27 43 51 / 0.16);
-  border-radius: 1px;
+  border-radius: 0;
   left: 3px;
   position: absolute;
   right: 3px;

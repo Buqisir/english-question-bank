@@ -183,7 +183,7 @@
   align-items: center;
   background: none;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--eqb-radius-control);
   color: var(--ink);
   cursor: text;
   display: inline-flex;
@@ -240,7 +240,7 @@
 
 /* 输入框宽度跟着字走：隐形的同字副本（::after，data-value）和输入框叠在同一格，格子按副本撑开。 */
 .topbar-page-title-field {
-  border-radius: 6px;
+  border-radius: var(--eqb-radius-control);
   display: inline-grid;
   font-size: 13px;
   font-weight: 500;
