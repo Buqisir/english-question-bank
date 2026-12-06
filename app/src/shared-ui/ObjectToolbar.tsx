@@ -9,10 +9,11 @@
  * - 动效：出现用 transition + @starting-style，只变透明度，不挪。连续点不同的块时过渡能从半路接上，
  *   不会每次从头闪一下（emil-design-eng：会被打断的界面用 transition，不用 keyframes）。
  * - busy：卷面在重排时设 true，工具条淡出且点不了，排好再淡回来。
- * - 键盘：role=toolbar，←→ 在键之间走，Home / End 到头尾（WAI-ARIA toolbar 模式）。
+ * - 键盘：role=toolbar，整条只占一个 Tab 停点（roving tabindex），←→ 在键之间走，Home / End 到头尾
+ *   （WAI-ARIA toolbar 模式）。键盘事件来自工具条外面（例如「更多」菜单挂在 body 上，React 事件仍沿组件树冒上来）时不管。
  */
 
-import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 import './objectToolbar.css'
 
 export type ObjectToolbarProps = {
@@ -24,14 +25,30 @@ export type ObjectToolbarProps = {
   children: ReactNode
 }
 
-const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE = 'button:not([disabled]), a[href]'
 
 export function ObjectToolbar({ label, placement = 'outside', busy = false, className, children }: ObjectToolbarProps) {
   const ref = useRef<HTMLDivElement | null>(null)
+  const current = useRef(0)
+  const itemsOf = () => Array.from(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
+  // 每次渲染后重排 tabindex：只有当前那个键是 0，其余 -1。
+  useLayoutEffect(() => {
+    const items = itemsOf()
+    if (current.current >= items.length) current.current = 0
+    items.forEach((item, index) => { item.tabIndex = index === current.current ? 0 : -1 })
+  })
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const items = itemsOf()
+    const at = items.indexOf(event.target as HTMLElement)
+    if (at < 0) return
+    current.current = at
+    items.forEach((item, index) => { item.tabIndex = index === at ? 0 : -1 })
+  }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
     if (!keys.includes(event.key) || !ref.current) return
-    const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE))
+    if (event.defaultPrevented || !ref.current.contains(event.target as Node)) return
+    const items = itemsOf()
     if (!items.length) return
     const at = items.indexOf(document.activeElement as HTMLElement)
     let next = at
@@ -52,6 +69,7 @@ export function ObjectToolbar({ label, placement = 'outside', busy = false, clas
       data-placement={placement}
       data-busy={busy ? '' : undefined}
       onKeyDown={onKeyDown}
+      onFocus={onFocus}
     >
       {children}
     </div>

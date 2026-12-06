@@ -92,8 +92,9 @@ export function Popover({
     if (!open) return undefined
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return
-      // 浮层里开着菜单时，Esc 先关菜单（菜单自己也听 document，谁先注册谁先收到，所以这里让一步）。
-      if (document.querySelector('.eqb-menu')) return
+      // 焦点在菜单里（浮层里开着菜单）时，Esc 先关菜单（菜单自己也听 document，谁先注册谁先收到，所以这里让一步）。
+      // 只看焦点所在，不看整页：页面别处开着的菜单不挡这个浮层。
+      if (document.activeElement instanceof Element && document.activeElement.closest('.eqb-menu')) return
       event.preventDefault()
       onCloseRef.current('escape')
       anchorRef.current?.focus({ preventScroll: true })

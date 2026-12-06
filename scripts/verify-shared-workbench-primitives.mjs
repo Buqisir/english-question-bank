@@ -13,7 +13,8 @@
 // - ObjectToolbar：role=toolbar，←→ Home End 在键之间走；busy 时透明且点不了；出现用 transition 不用 animation。
 // - Menu shortcut：项最右边显示提示、aria-keyshortcuts 写上，提示字 aria-hidden。
 // - SortableList：指针拖动其他行让位、松手顺序变；键盘空格拎起、↓ 挪、空格放下；Esc 取消回原位；
-//   Alt+↓ 直接移一格；disabled 时拖不动。
+//   Alt+↓ 直接移一格（拎起时不再另挪）；disabled 时拖不动，但按钮不念成不可用。
+// - ObjectToolbar 只占一个 Tab 停点；菜单里的 Home/End 不被工具条抢走。
 import { createServer as createNetServer } from 'node:net'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -271,6 +272,8 @@ try {
   check('object toolbar: ArrowRight moves to the next control', await page.evaluate(() => document.activeElement?.textContent?.includes('更多')))
   await page.keyboard.press('Home')
   check('object toolbar: Home goes back to the first control', await page.evaluate(() => document.activeElement?.id === 'tb-swap'))
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('.eqb-object-toolbar button')].map((b) => b.tabIndex).join(','))
+  check('object toolbar: one Tab stop (roving tabindex)', tabs === '0,-1', tabs)
   await page.evaluate(() => window.__setBusy(true))
   await sleep(250)
   const busy = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('.eqb-object-toolbar')); return { o: cs.opacity, pe: cs.pointerEvents } })
@@ -288,6 +291,10 @@ try {
   })
   check('menu shortcut: aria-keyshortcuts set, visible hint hidden from screen readers', item.aria === 'Alt+ArrowUp' && item.hidden === 'true' && item.text === 'Alt ↑', JSON.stringify(item))
   check('menu shortcut: hint sits at the right edge in 12px', item.right < 12 && item.size === '12px', JSON.stringify(item))
+  await page.keyboard.press('End')
+  await sleep(30)
+  check('object toolbar: Home/End inside its open menu stay in the menu',
+    await page.evaluate(() => !!document.activeElement?.closest('.eqb-menu') && !!document.querySelector('.eqb-menu')))
   await page.keyboard.press('Escape')
 
   // ── SortableList ──
@@ -331,6 +338,18 @@ try {
   await sleep(50)
   check('sortable: Alt+ArrowUp moves one place without lifting', (await order()) === 'cabd', await order())
 
+  const movesBefore = await page.evaluate(() => window.__moves.length)
+  await page.focus('[data-row="b"]')
+  await page.keyboard.press('Space')
+  await sleep(50)
+  await page.keyboard.press('Alt+ArrowUp')
+  await sleep(50)
+  await page.keyboard.press('Escape')
+  await sleep(100)
+  check('sortable: Alt+Arrow while lifted does not move twice; Escape still returns to the original place',
+    (await order()) === 'cabd' && (await page.evaluate(() => window.__moves.length)) === movesBefore,
+    `${await order()} moves=${await page.evaluate(() => window.__moves.slice(-2).join(' '))}`)
+
   await page.evaluate(() => window.__setSortDisabled(true))
   await sleep(50)
   const d = await box('d')
@@ -340,6 +359,8 @@ try {
   await page.mouse.up()
   await sleep(300)
   check('sortable: disabled list does not reorder', (await order()) === 'cabd', await order())
+  const dis = await page.evaluate(() => { const b = document.querySelector('[data-row="d"]'); return { dis: b.getAttribute('aria-disabled'), rd: b.getAttribute('aria-roledescription') } })
+  check('sortable: disabled rows are still announced as usable buttons', dis.dis === null && dis.rd === null, JSON.stringify(dis))
 
   check('no page errors', pageErrors.length === 0, pageErrors.join('\n'))
 } finally {

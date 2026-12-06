@@ -105,6 +105,8 @@ export function SortableList({ items, getLabel, onMove, disabled = false, render
 
   const altMove = (id: string, event: KeyboardEvent<HTMLElement>) => {
     if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return false
+    // 已经拎起（键盘或鼠标拖动中）时不处理：方向键交给 dnd-kit，不然会同时挪两次，Esc 也取消不回去。
+    if (via !== null) return false
     event.preventDefault()
     const from = items.indexOf(id)
     const to = from + (event.key === 'ArrowUp' ? -1 : 1)
@@ -132,6 +134,7 @@ export function SortableList({ items, getLabel, onMove, disabled = false, render
               key={id}
               id={id}
               keyboard={via === 'keyboard'}
+              disabled={disabled}
               className={typeof itemClassName === 'function' ? itemClassName(id) : itemClassName}
               altMove={altMove}
               renderItem={renderItem}
@@ -146,12 +149,14 @@ export function SortableList({ items, getLabel, onMove, disabled = false, render
 function SortableRow({
   id,
   keyboard,
+  disabled,
   className,
   altMove,
   renderItem,
 }: {
   id: string
   keyboard: boolean
+  disabled?: boolean
   className?: string
   altMove: (id: string, event: KeyboardEvent<HTMLElement>) => boolean
   renderItem: SortableListProps['renderItem']
@@ -171,6 +176,9 @@ function SortableRow({
     ...listeners,
     // 读屏的角色由调用处的按钮决定，不用 dnd-kit 给的 role=button。
     role: undefined,
+    // 不能拖（筛选中）时按钮照样能点：别让读屏念成「不可用」，也别念成可排序。
+    'aria-disabled': undefined,
+    'aria-roledescription': disabled ? undefined : '可排序',
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       if (altMove(id, event)) return
       ;(listeners?.onKeyDown as ((e: KeyboardEvent<HTMLElement>) => void) | undefined)?.(event)

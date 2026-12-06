@@ -99,12 +99,16 @@ export function Tooltip({ content, placement = 'right', disabled = false, childr
   // disabled 时不画（不在 effect 里 setState，免得多渲染一轮）。
   const open = state.open && !disabled
 
-  // Esc 关上，焦点不动。
+  // Esc 关上，焦点不动。捕获阶段先收到并标记已处理，外层的 Popover 这一下就不关（一层一层关）。
   useEffect(() => {
     if (!open) return undefined
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') hide() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.preventDefault()
+      hide()
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
   }, [open, hide])
 
   // 贴着目标放；目标动了（滚动、改大小）跟着走。
