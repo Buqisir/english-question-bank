@@ -405,6 +405,149 @@ const PREVIEW_SHADOW_GUTTER_PX = 48
 const SLOW_WAIT_MS = 1200
 // 连着改（连删几组、连点上移）只排最后那一次。服务器重排约 0.3 秒（BUB-325 常驻页），等太久反而显慢。
 const PAGINATION_DEBOUNCE_MS = 150
+// 卷名最多留多少字（顶栏、卷面两个改名入口一样）。
+const DRAFT_TITLE_MAX_LENGTH = 60
+
+type PaperTitleHandlers = {
+  editable: boolean
+  title: string
+  commit: (title: string) => void
+  live: (title: string) => void
+  empty: () => void
+}
+
+// 卷面上的大标题原地改名（Owner 2026-12-06：除了顶栏，在卷子上点一点也能改）。
+// 做法照 tldraw / Outline：直接编辑那段字本身，不在外面另盖一个输入框（Excalidraw 那派）：
+// 卷子的字体只在 iframe 里有，盖在外面的框字体对不上，一点就像换了字。
+// 只改屏幕上的预览，打印稿和 PDF 由服务器按存下的名字重新排。
+// - 标题的字包进一个行内 span（不改 h1 的排版）；悬停垫一层浅灰（box-shadow 外扩，不占位）、右边一支小铅笔。
+// - 点了：span 变成 contenteditable="plaintext-only"，名字全选；每打一个字顶栏跟着变（Excalidraw onChange）。
+// - 回车或点别处存；Esc 还原；清空了退回原名并提示「卷名不能空」。切到别的窗口不算点别处，回来接着改（Excalidraw handleBlur）。
+// - 粘贴只要纯文字、换行变空格（tldraw handlePaste）；按键不往卷面键盘那边传（Delete、Esc 不会删组、取消选中）。
+function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }) {
+  const heading = doc.querySelector<HTMLElement>('.paper-header h1')
+  if (!heading || heading.querySelector('[data-draft-title]')) return
+  const span = doc.createElement('span')
+  span.dataset.draftTitle = ''
+  span.textContent = heading.textContent ?? ''
+  heading.replaceChildren(span)
+  const hover = 'rgba(31, 90, 122, 0.087)'
+  const ring = getComputedStyle(document.documentElement).getPropertyValue('--eqb-color-action').trim() || '#29424d'
+  const pencil = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z'/%3E%3C/svg%3E\")"
+  const style = doc.createElement('style')
+  style.textContent = `[data-draft-title]{position:relative;border-radius:4px;cursor:text;transition:background-color 120ms,box-shadow 120ms;outline:none}`
+    + `[data-draft-title][data-ready]:not([contenteditable]):hover{background:${hover};box-shadow:0 0 0 6px ${hover}}`
+    + `[data-draft-title][data-ready]::after{content:'';position:absolute;left:100%;top:50%;width:14px;height:14px;margin:-7px 0 0 12px;`
+    + `background:#5a6c75;-webkit-mask:${pencil} center/contain no-repeat;mask:${pencil} center/contain no-repeat;opacity:0;transition:opacity 120ms;pointer-events:none}`
+    + `[data-draft-title][data-ready]:not([contenteditable]):hover::after{opacity:1}`
+    + `[data-draft-title][contenteditable]{background:#fff;box-shadow:0 0 0 6px #fff,0 0 0 8px ${ring}}`
+    + `[data-draft-title][contenteditable]::after{opacity:0}`
+    + `[data-draft-title]:focus-visible:not([contenteditable]){box-shadow:0 0 0 6px #fff,0 0 0 8px ${ring}}`
+  doc.head.appendChild(style)
+  let original = ''
+  let committing = false
+  const sync = () => {
+    if (handlers.current.editable) {
+      span.dataset.ready = ''
+      span.tabIndex = 0
+      span.setAttribute('role', 'button')
+      span.setAttribute('aria-label', `卷名：${span.textContent}，点击修改`)
+      span.title = '点击改卷名'
+    } else {
+      delete span.dataset.ready
+      span.removeAttribute('tabindex')
+      span.removeAttribute('role')
+      span.removeAttribute('aria-label')
+      span.removeAttribute('title')
+    }
+  }
+  sync()
+  const text = () => (span.textContent ?? '').replace(/\s+/g, ' ').trim()
+  const start = () => {
+    if (span.isContentEditable || !handlers.current.editable) return
+    original = handlers.current.title || text()
+    span.textContent = original
+    span.contentEditable = 'plaintext-only'
+    span.setAttribute('role', 'textbox')
+    span.setAttribute('aria-label', '卷名')
+    span.focus({ preventScroll: true })
+    const range = doc.createRange()
+    range.selectNodeContents(span)
+    const selection = doc.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+  }
+  const finish = (keep: boolean) => {
+    if (!span.isContentEditable || committing) return
+    committing = true
+    const next = text()
+    span.removeAttribute('contenteditable')
+    doc.getSelection()?.removeAllRanges()
+    if (!keep || !next) {
+      span.textContent = original
+      handlers.current.live(original)
+      if (keep) handlers.current.empty()
+    } else {
+      span.textContent = next
+      if (next !== original) handlers.current.commit(next)
+    }
+    sync()
+    if (doc.activeElement === span) span.blur()
+    committing = false
+  }
+  span.addEventListener('mouseenter', sync)
+  span.addEventListener('click', (event) => {
+    if (!handlers.current.editable) return
+    event.stopPropagation()
+    start()
+  })
+  span.addEventListener('keydown', (event) => {
+    if (!span.isContentEditable) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        event.stopPropagation()
+        start()
+      }
+      return
+    }
+    event.stopPropagation()
+    if (event.isComposing) return
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      finish(true)
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      finish(false)
+    }
+  })
+  span.addEventListener('beforeinput', (event) => {
+    if (!span.isContentEditable || !event.inputType.startsWith('insert') || event.isComposing) return
+    const adding = event.data ?? event.dataTransfer?.getData('text/plain') ?? ''
+    const selected = doc.getSelection()?.toString().length ?? 0
+    if ((span.textContent ?? '').length - selected + adding.length > DRAFT_TITLE_MAX_LENGTH) event.preventDefault()
+  })
+  span.addEventListener('input', () => {
+    if (span.isContentEditable) handlers.current.live(text() || original)
+  })
+  span.addEventListener('paste', (event) => {
+    if (!span.isContentEditable) return
+    event.preventDefault()
+    const plain = (event.clipboardData?.getData('text/plain') ?? '').replace(/\s+/g, ' ')
+    const room = DRAFT_TITLE_MAX_LENGTH - (span.textContent ?? '').length + (doc.getSelection()?.toString().length ?? 0)
+    // execCommand('insertText')：插字还能撤销（tldraw 同样做法）。
+    if (plain && room > 0) doc.execCommand('insertText', false, plain.slice(0, room))
+  })
+  span.addEventListener('blur', () => {
+    // 切到别的窗口、标签页：焦点还在这里，回来接着改；点到别处才算改完。
+    if (!document.hasFocus()) {
+      window.addEventListener('focus', () => {
+        if (span.isContentEditable && span.isConnected) span.focus({ preventScroll: true })
+      }, { once: true })
+      return
+    }
+    finish(true)
+  })
+}
 
 // BUB-376 第 3 步「两拍」（Owner 2026-12-06 定稿）。第一拍（点下去那一下）：删的组原地收拢（见下），挪、换的组压到 60%，
 // 工具条淡出。第二拍（新卷面到了）：新旧两页同时交叉淡变（--motion-state 120ms），目标组看不见时滚过去
@@ -468,6 +611,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const isCurrentDraft = () => draftGeneration === draftGenerationRef.current
   const [recentDrafts, setRecentDrafts] = useState<DraftPaperSummary[]>([])
   const [titleDraft, setTitleDraft] = useState('')
+  // 卷名清空后提交：名字不变，顶栏标题旁写一行「卷名不能空」，几秒后自己消失（顶栏、卷面两个改名入口共用）。
+  const [titleHint, setTitleHint] = useState('')
+  const titleHintTimerRef = useRef<number | null>(null)
+  const showEmptyTitleHint = useCallback(() => {
+    setTitleHint('卷名不能空')
+    if (titleHintTimerRef.current) window.clearTimeout(titleHintTimerRef.current)
+    titleHintTimerRef.current = window.setTimeout(() => setTitleHint(''), 2600)
+  }, [])
   const [studentLabelDraft, setStudentLabelDraft] = useState('')
   const studentInputEditedRef = useRef(false)
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
@@ -1531,9 +1682,24 @@ ${rule(moving, DIM_MOVING_OPACITY)}
 
   // iframe 里的监听只挂一次，调到的总是这一轮渲染的处理函数。
   const paperInputRef = useRef({ pointer: handlePaperPointer, key: handlePaperKey })
+  const liveTitle = useCallback((value: string) => setTitleDraft(value), [])
+  const paperTitleRef = useRef<PaperTitleHandlers>({
+    editable: false, title: '', commit: updateTitle, live: liveTitle, empty: showEmptyTitleHint,
+  })
   useLayoutEffect(() => {
     paperInputRef.current = { pointer: handlePaperPointer, key: handlePaperKey }
+    paperTitleRef.current = {
+      editable: !writeUncertain, title: titleDraft || draftPaper?.title || '',
+      commit: updateTitle, live: liveTitle, empty: showEmptyTitleHint,
+    }
   })
+  // 顶栏改了名：卷面上的大标题马上跟着换，不等重新排版（卷面那个入口正在改时不动它）。
+  const shownTitle = titleDraft || draftPaper?.title || ''
+  useEffect(() => {
+    const span = iframeRef.current?.contentDocument?.querySelector<HTMLElement>('[data-draft-title]')
+    if (!span || span.isContentEditable || !shownTitle || span.textContent === shownTitle) return
+    span.textContent = shownTitle
+  }, [shownTitle, shownFrame?.id])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => paperInputRef.current.key(event)
     window.addEventListener('keydown', onKey)
@@ -1549,6 +1715,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     doc.addEventListener('mouseleave', () => setHoverGroupId(null))
     doc.addEventListener('focusin', (event) => paperInputRef.current.pointer('focus', event.target))
     doc.addEventListener('keydown', (event) => paperInputRef.current.key(event))
+    wirePaperTitle(doc, paperTitleRef)
     // 新卷面换进来：上一张卷面上的悬停不留着。
     setHoverGroupId(null)
     const seen = new Set<string>()
@@ -2962,6 +3129,9 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       pageTitle={titleDraft || draftPaper.title}
       pageTitleEditable={!writeUncertain}
       onPageTitleChange={updateTitle}
+      onPageTitleEmpty={showEmptyTitleHint}
+      pageTitleHint={titleHint}
+      pageTitleMaxLength={DRAFT_TITLE_MAX_LENGTH}
       pageStatus={
         // 改动存上了、卷面没刷新（previewOutdated）时不只写「已保存」：卷面上还是改之前的样子，要说清楚（2026-12-02）。
         <span

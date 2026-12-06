@@ -89,6 +89,12 @@ export type AppTopbarProps = AppTopbarNav & {
      is the existing save path (e.g. draft workbench's `updateTitle`). */
   pageTitleEditable?: boolean
   onPageTitleChange?: (nextTitle: string) => void
+  /** Editable titles: called when an edit is committed empty (the title stays as it was). */
+  onPageTitleEmpty?: () => void
+  /** A short line beside the title, e.g. 「卷名不能空」 after an empty edit. */
+  pageTitleHint?: string
+  /** Editable titles: most characters an edit keeps. */
+  pageTitleMaxLength?: number
   /** Optional document status, kept beside its title rather than in a menu. */
   pageStatus?: ReactNode
   /* workbench-header-unify Locked Decision 2/5: page-owned action controls
@@ -113,7 +119,10 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   const originalTitleRef = useRef('')
 
   useEffect(() => {
-    if (editingTitle) titleInputRef.current?.focus()
+    if (!editingTitle) return
+    // 点进去就全选（Chakra UI Editable 的 selectAllOnFocus）：改名多半是整个换掉，直接打字就替换。
+    titleInputRef.current?.focus()
+    titleInputRef.current?.select()
   }, [editingTitle])
 
   function startTitleEdit() {
@@ -124,9 +133,13 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   }
 
   function commitTitleEdit() {
-    const next = titleDraft.trim()
+    const next = titleDraft.trim().replace(/\s+/g, ' ')
     setEditingTitle(false)
-    if (next && next !== originalTitleRef.current.trim() && next !== props.pageTitle) {
+    if (!next) {
+      props.onPageTitleEmpty?.()
+      return
+    }
+    if (next !== originalTitleRef.current.trim() && next !== props.pageTitle) {
       props.onPageTitleChange?.(next)
     }
   }
@@ -158,10 +171,15 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
               editingTitle ? (
                 <>
                   {props.pageTitle && <span className="topbar-page-sep" aria-hidden="true">·</span>}
+                  {/* 输入框和平时的字同一个大小、同一个位置（Atlassian Inline edit：看的样子和改的样子一样大）；
+                      宽度跟着字走：隐形的同字 span 和输入框叠在同一格里，格子按 span 撑开。 */}
+                  <span className="topbar-page-title-field" data-value={titleDraft || ' '}>
                   <input
                     ref={titleInputRef}
                     className="topbar-page-title-input"
                     value={titleDraft}
+                    maxLength={props.pageTitleMaxLength}
+                    size={1}
                     onChange={(event) => setTitleDraft(event.target.value)}
                     onBlur={commitTitleEdit}
                     onKeyDown={(event) => {
@@ -175,6 +193,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
                     }}
                     aria-label="草稿卷标题"
                   />
+                  </span>
                 </>
               ) : (
                 props.pageTitle && (
@@ -184,9 +203,10 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
                       type="button"
                       className="topbar-page-title topbar-page-title-editable"
                       onClick={startTitleEdit}
-                      title="点击编辑标题"
+                      title="点击改卷名"
+                      aria-label={`卷名：${props.pageTitle}，点击修改`}
                     >
-                      {props.pageTitle}
+                      <span className="topbar-page-title-text">{props.pageTitle}</span>
                       <Pencil aria-hidden="true" className="topbar-page-title-pencil" size={12} />
                     </button>
                   </>
@@ -200,6 +220,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
                 </>
               )
             )}
+            {props.pageTitleHint && <span className="topbar-page-title-hint" role="status">{props.pageTitleHint}</span>}
             {props.pageStatus}
           </div>
         )}

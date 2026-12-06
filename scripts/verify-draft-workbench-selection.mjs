@@ -85,6 +85,7 @@ function paginatedHtml() {
   const rest = groups.slice(3)
   return `<html><body style="margin:0;background:#eee">
     <div class="preview-page" style="width:794px;height:1123px;background:#fff;margin:0 0 24px;padding-top:30px;box-sizing:border-box">
+      <header class="paper-header" style="text-align:center;margin:0 60px 24px"><h1 style="margin:0;font-size:24px">${draft.title}</h1></header>
       ${first.map((id, i) => block(id, i === 2 ? 420 : 260)).join('')}
     </div>
     <div class="preview-page" style="width:794px;height:1123px;background:#fff;padding-top:30px;box-sizing:border-box">
@@ -120,6 +121,7 @@ await page.route('**/api/**', async route => {
   if (method === 'PATCH' && pathname === '/api/draft-papers/A') {
     const body = request.postDataJSON()
     writes.push({ method, pathname, body })
+    if (typeof body.title === 'string') draft.title = body.title.trim() || draft.title
     if (body.items) {
       draft.items = body.items.map((entry, index) => ({ ...draft.items.find(i => i.id === entry.id), pageBreakBefore: entry.pageBreakBefore, orderIndex: index + 1 }))
     }
@@ -354,6 +356,56 @@ try {
   await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length === 4)
   check('…and its undo still puts the first group back',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
+
+  // 14 卷名改名（Owner 2026-12-06）：顶栏和卷面大标题两个入口，点了全选、回车存、Esc 退、清空提示，不碰题组。
+  const titleWrites = () => writes.filter(w => w.method === 'PATCH' && typeof w.body?.title === 'string').map(w => w.body.title)
+  const paperTitle = () => frame().locator('[data-draft-title]').textContent()
+  const topTitle = () => page.locator('.topbar-page-title-text').textContent()
+  await page.keyboard.press('Escape')
+  const textBox = await page.locator('.topbar-page-title-text').boundingBox()
+  await page.locator('.topbar-page-title-editable').click()
+  const topEdit = await page.evaluate(() => { const i = document.activeElement; return { input: i?.classList.contains('topbar-page-title-input'), all: i?.selectionStart === 0 && i?.selectionEnd === i?.value.length } })
+  const inputBox = await page.locator('.topbar-page-title-input').boundingBox()
+  check('clicking the top-bar title edits it in place, all selected, text not moved',
+    topEdit.input && topEdit.all && Math.abs(inputBox.x - textBox.x) <= 1, JSON.stringify({ topEdit, textBox, inputBox }))
+  await page.keyboard.type('Draft Z')
+  await page.keyboard.press('Enter')
+  check('Enter in the top bar saves and the paper title follows at once', (await paperTitle()) === 'Draft Z', await paperTitle())
+  await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)')?.contentDocument?.querySelector('[data-draft-title][data-ready]')?.textContent === 'Draft Z')
+  await page.waitForTimeout(600)
+  check('…as one title write', JSON.stringify(titleWrites()) === '["Draft Z"]', JSON.stringify(titleWrites()))
+  const orderBefore = JSON.stringify(await railOrder())
+  const selectedBefore = JSON.stringify(await selectedIds())
+  await frame().locator('[data-draft-title]').click()
+  const paperEdit = await page.evaluate(() => {
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const span = doc.querySelector('[data-draft-title]')
+    return { editing: span.isContentEditable, focused: doc.activeElement === span, selected: doc.getSelection().toString() === span.textContent }
+  })
+  check('clicking the paper title edits it in place with the name selected', paperEdit.editing && paperEdit.focused && paperEdit.selected, JSON.stringify(paperEdit))
+  check('…and does not change the group selection', JSON.stringify(await selectedIds()) === selectedBefore, JSON.stringify(await selectedIds()))
+  await page.keyboard.type('Draft P')
+  check('typing on the paper updates the top-bar title live', (await topTitle()) === 'Draft P', await topTitle())
+  await page.keyboard.press('Delete')
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(600)
+  check('Enter on the paper saves the new name', titleWrites().at(-1) === 'Draft P' && (await paperTitle()) === 'Draft P', JSON.stringify(titleWrites()))
+  check('Delete while editing the title removes no group', JSON.stringify(await railOrder()) === orderBefore, JSON.stringify(await railOrder()))
+  await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)')?.contentDocument?.querySelector('[data-draft-title][data-ready]')?.textContent === 'Draft P')
+  const writesBeforeEsc = titleWrites().length
+  await frame().locator('[data-draft-title]').click()
+  await page.keyboard.type('Oops')
+  await page.keyboard.press('Escape')
+  check('Escape on the paper puts the name back in both places without saving',
+    (await paperTitle()) === 'Draft P' && (await topTitle()) === 'Draft P' && titleWrites().length === writesBeforeEsc,
+    JSON.stringify({ paper: await paperTitle(), top: await topTitle(), writes: titleWrites() }))
+  await frame().locator('[data-draft-title]').click()
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Enter')
+  const hint = await page.locator('.topbar-page-title-hint').textContent().catch(() => '')
+  check('an empty name keeps the old one and says 卷名不能空',
+    (await paperTitle()) === 'Draft P' && hint === '卷名不能空' && titleWrites().length === writesBeforeEsc,
+    JSON.stringify({ paper: await paperTitle(), hint, writes: titleWrites() }))
 
   check('no page errors', errors.length === 0, errors.join('\n'))
 } catch (error) {

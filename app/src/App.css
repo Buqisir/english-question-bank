@@ -175,77 +175,108 @@
   max-width: 320px;
 }
 
-/* workbench-header-unify Locked Decision 2: click-to-edit hint. Pencil stays
-   lightly visible, then strengthens on hover/focus so editability need not be
-   guessed while the title itself remains visually quiet. */
+/* 卷名改名（Owner 2026-12-06「改卷名那里更 friendly」）。平时：名字后面一直留一支淡铅笔，一看就知道能改；
+   悬停垫一层悬停灰（和按钮同一档 --eqb-color-state-hover）。点了以后：输入框和平时的字一样大、一样粗、
+   位置不动（Atlassian Inline edit：看的样子和改的样子同一个尺寸），宽度跟着字走，名字全选（Chakra UI Editable）。
+   底色和焦点环往四周伸 6px / 3px，用等量的负外边距抵掉，字的位置不变。 */
 .topbar-page-title-editable {
   align-items: center;
   background: none;
   border: none;
+  border-radius: 6px;
   color: var(--ink);
-  cursor: pointer;
+  cursor: text;
   display: inline-flex;
   font: inherit;
   font-size: 13px;
   font-weight: 500;
   gap: 6px;
   max-width: 320px;
-  overflow: hidden;
-  padding: 0;
-  text-overflow: ellipsis;
+  min-width: 0;
+  padding: 3px 6px;
+  /* 只抵左边和上下：右边留着原来的空，焦点环不贴到「已保存」上。 */
+  margin: -3px 0 -3px -6px;
+  transition: background-color var(--motion-state);
   white-space: nowrap;
 }
 
-.topbar-page-title-editable:hover,
-.topbar-page-title-editable:focus-visible {
-  color: var(--ink);
+.topbar-page-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-page-title-editable:hover {
+  background: var(--eqb-color-state-hover);
 }
 
 /* 键盘焦点用全站墨环（DESIGN §4），不用浏览器默认的 1px 细框。 */
 .topbar-page-title-editable:focus-visible {
   outline: 2px solid var(--eqb-color-action);
-  outline-offset: 2px;
+  outline-offset: 0;
 }
 
-/* 点击区域补到 24 高（WCAG 2.2 2.5.8，清点 button-08 量到 111×18；构件收尾 2026-11-15）：上下各透明外扩 3px（(24 − 18) / 2），
- * 用等量的负外边距抵掉，字的位置和样子不变（底是透明的）。不用 ::after 外扩：这个键要 overflow: hidden 打省略号，
- * 伸到框外的伪元素点不到。代价是键盘焦点框跟着高 6px。24px 没有变量，缺口见 docs/design-gaps.md。
- * 覆盖：本条和上面 .topbar-page-title-editable 同特指度 (0,1,0)，写在后面赢它的 padding: 0。 */
-.topbar-page-title-editable {
-  padding-block: 3px;
-  margin-block: -3px;
-}
-
-/* 触屏点击区扩到 44（Owner 2026-11-20 定，tokens.css --eqb-target-touch）：卷名改名键本身裁字（省略号），::after 会被裁掉，
- * 所以用同一个内边距加负外边距的办法往上下多伸：18 高的字 + 上下各 13 = 44，布局不动。它没有底色和边，多出的内边距看不出来。 */
+/* 触屏点击区扩到 44（Owner 2026-11-20 定，tokens.css --eqb-target-touch）：同样用内边距加负外边距往上下多伸，布局不动。 */
 @media (pointer: coarse) {
-  .topbar-page-title-editable {
+  .topbar-page-title-editable,
+  .topbar-page-title-field {
     padding-block: 13px;
     margin-block: -13px;
   }
 }
 
 .topbar-page-title-pencil {
+  color: var(--muted);
   flex-shrink: 0;
-  opacity: 0;
-  transition: opacity var(--motion-state);
+  opacity: 0.6;
+  transition: opacity var(--motion-state), color var(--motion-state);
 }
 
 .topbar-page-title-editable:hover .topbar-page-title-pencil,
 .topbar-page-title-editable:focus-visible .topbar-page-title-pencil {
+  color: var(--ink);
   opacity: 1;
 }
 
-.topbar-page-title-input {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--ink-strong);
-  font: inherit;
+/* 输入框宽度跟着字走：隐形的同字副本（::after，data-value）和输入框叠在同一格，格子按副本撑开。 */
+.topbar-page-title-field {
+  border-radius: 6px;
+  display: inline-grid;
   font-size: 13px;
+  font-weight: 500;
+  margin: -3px 0 -3px -6px;
   max-width: 320px;
-  min-width: 160px;
-  padding: 3px 8px;
+  min-width: 0;
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 0;
+  padding: 3px 6px;
+  background: var(--panel);
+}
+
+.topbar-page-title-field::after {
+  content: attr(data-value) ' ';
+  grid-area: 1 / 1;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.topbar-page-title-input {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  grid-area: 1 / 1;
+  min-width: 2em;
+  outline: none;
+  padding: 0;
+  width: 100%;
+}
+
+.topbar-page-title-hint {
+  color: var(--eqb-color-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 /* workbench-header-unify Locked Decision 2/5: page-owned actions injected
