@@ -247,19 +247,19 @@ try {
   // ── 选中框 ──
   const ring = (id) => page.evaluate((sel) => {
     const cs = getComputedStyle(document.querySelector(sel), '::after')
-    return { opacity: Number(cs.opacity), transition: cs.transitionProperty, border: cs.borderTopColor, fill: cs.backgroundColor, width: cs.borderTopWidth, token: cs.getPropertyValue('--eqb-select-width').trim() }
+    return { opacity: Number(cs.opacity), transition: cs.transitionProperty, border: cs.borderTopColor, shadow: cs.boxShadow, width: cs.borderTopWidth, token: cs.getPropertyValue('--eqb-select-width').trim() }
   }, '#sel-' + id)
   await page.mouse.move(1100, 700)
   check('selection: hidden at rest', (await ring('a')).opacity === 0)
   await page.hover('#sel-a')
   await sleep(250)
-  // Owner 2026-12-06 第三次上手：线 1.5px 40% + 底色 4%，悬停框透明度 0.25。
+  // Owner 2026-12-06 第三次上手：清亮蓝 2px 线 50% + 线外 8px 渐变小光圈，框里不铺底色；悬停框透明度 0.25。
   check('selection: hover shows the ring at 0.25', Math.abs((await ring('a')).opacity - 0.25) < 0.01)
   await page.evaluate(() => window.__setSel('a'))
   await page.mouse.move(1100, 700)
   await sleep(250)
   const r = await ring('a')
-  check('selection: selected shows the 40% mist line, 1.5px, over a 4% mist fill', r.opacity === 1 && /rgba?\(31, 90, 122, 0\.4\)/.test(r.border) && /rgba?\(31, 90, 122, 0\.04\)/.test(r.fill) && r.token === '1.5px', JSON.stringify(r))
+  check('selection: selected shows the 50% blue line, 2px, with an outer 8px glow', r.opacity === 1 && /rgba?\(37, 99, 160, 0\.5\)/.test(r.border) && /rgba\(56, 132, 205, 0\.18\) 0px 0px 8px 1px/.test(r.shadow) && r.token === '2px', JSON.stringify(r))
   check('selection: only opacity transitions (no box-shadow animation)', r.transition === 'opacity', r.transition)
 
   // ── ObjectToolbar ──
