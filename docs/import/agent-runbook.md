@@ -1,5 +1,9 @@
 # Agent Import Runbook (NCK1 pipeline)
 
+> **注意：** 本文是 2026-07 起的 DOCX／文字层 PDF 管线手册。第 8 步的本地 SQLite 发布已退役，
+> Agent 不发布试卷（AGENTS.md）。扫描 PDF＋听力的现行导题从 skill `importing-nck1-papers-droid`
+> 和[导题规则](rules.md)开始，规则不一致时以导题规则为准。（2026-12-06 标注。）
+
 **Agent entry:** `docs/import/agent-contract.md` is the unique start document
 for any local coding agent. This runbook is the mechanical how-to that
 contract chains to. Do not start from this file alone.
@@ -527,6 +531,9 @@ report PRE-PUBLISH and skip the "did the copy step run" check.
 **Done when:** "All green." (exit 0).
 
 ## 8. Publish (local DB only — hard discipline from `scripts/import-pipeline/README.md`)
+
+> **已退役（Owner 2026-12-04 定）：** Agent 不运行本步。试卷由 Owner 在[审卷页](https://eqbank.cc/?view=ops-review)发布，
+> 见[导题合同](agent-contract.md#历史-cli-发布与恢复已退役)。下面的命令只作历史记录。
 
 ```bash
 # 1. Stop the local API to release the SQLite write lock:

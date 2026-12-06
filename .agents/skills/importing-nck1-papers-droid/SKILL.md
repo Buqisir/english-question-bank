@@ -3,86 +3,86 @@ name: importing-nck1-papers-droid
 description: "Fast NCK1 paper import in Droid: drives scripts/import-pipeline/fast-import.mjs (prep, after-proofread, finish, submit, report) for a scanned-PDF paper with listening audio through Source Materialization, the four frozen PDFs, a Review revision and the preprocessing report, with two rounds of parallel subagents. The Review target is the worktree binding (local runtime or production via the import_agent account). Use when the Owner asks Droid to 导题/试导 papers; promotion and publication stay with the Owner."
 ---
 
-# Importing NCK1 papers in Droid (fast path)
+# Importing NCK1 papers in Droid
 
-Follow `docs/import/droid-fast-path.md`; `docs/import/agent-contract.md` remains the
-authority. Talk to the Owner in Chinese. Never promote or publish.
+This skill is the entry point for local imports. Talk to the Owner in Chinese.
+Never approve, promote or publish.
 
-Review commands go to the origin in `.amp/import-review-origin`. A loopback origin is
-the local runtime. Any other origin is production, reached as the `droid-import`
-import_agent account (password in Keychain service `eqbank-import-agent`); submit
+Read before the first paper of a session:
+
+- [Import rules](../../../docs/import/rules.md): the nine rules R1–R9, where each
+  declaration goes, and which step to redo after a change. They override older
+  wording elsewhere.
+- [Droid fast path](../../../docs/import/droid-fast-path.md): command options,
+  helper commands, batch runs, PDF inspection and known pitfalls.
+
+Look up the [import contract](../../../docs/import/agent-contract.md) only for data
+products, hard gates, states and declaration formats.
+
+## Review target
+
+Review commands go to the origin in `.amp/import-review-origin`. A loopback origin
+is the local runtime. Any other origin is production, reached as the `droid-import`
+import_agent account (password in Keychain service `eqbank-import-agent`). Submit
 there only for papers inside a current Owner batch authorization.
 
 ## Loop
 
-1. `fast-import.mjs prep <id> --audio <file> --proofreaders <N> -- <init args>`
-   Choose N based on source-page density and available concurrency. Dispatch all
-   printed round-1 proofreading prompts. Several papers may prep at once; prep never contacts Review.
-2. `fast-import.mjs after-proofread <id>`. Exit code 2 means a judgement stop: inspect
-   the source page, fix the Materialization, log it in
-   `imports/ocr-proofread/<id>/materialization-edits.json`, rerun with `--issues-resolved`.
-   Dispatch the printed round-2 prompts (summaries, metadata, listening) in parallel.
-3. A listening group left `review_required` because its first reading drifts at a
-   window boundary: `fast-import.mjs asr-extra <id> --start … --end … --tag …`, then
-   resume that worker with the new evidence paths. Judge the boundary as described
-   in Rules; do not leave it to the Owner.
-4. Complete the required [lecture writing and dual review](../../../docs/import/agent-contract.md#当前公共卷增量与消费者)
-   for each new real exam (Owner 2026-12-04 定). Run `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets and
-   the printed writing-reference outline.
-5. Nothing blocking: `fast-import.mjs submit <id>` uploads the Candidate and captures
-   Screen tiles. Inspect the tiles.
-6. `fast-import.mjs report <id> --screen "<what was checked>" --pdf "<what was checked>"`.
+Copy this checklist per paper and tick it off.
 
-After any upstream fix, rerun with `--redo-from <step>`; authored round-2 parts are
-reused by ID, so do not redispatch workers.
+```
+- [ ] 1 prep
+- [ ] 2 round-1 proofreaders done
+- [ ] 3 after-proofread (stops resolved)
+- [ ] 4 round-2 workers done, listening boundaries judged
+- [ ] 5 lecture written and dual-reviewed (new real exams)
+- [ ] 6 finish + every PDF page inspected
+- [ ] 7 submit + Screen tiles inspected
+- [ ] 8 report
+```
 
-## Rules
+1. `fast-import.mjs prep <id> --audio <file> --proofreaders <N> -- <init args>`.
+   Choose N from page density and free concurrency. Dispatch every printed
+   round-1 proofreading prompt. Several papers may prep at once; prep never
+   contacts Review. A paper with no listening by exam design uses
+   `--listening absent-by-exam-design` instead of `--audio`.
+2. Wait for all proofreaders. Each writes only its own draft file.
+3. `fast-import.mjs after-proofread <id>`. Exit code 2 is a judgement stop:
+   inspect the source page, decide declaration or code fix by
+   [R1](../../../docs/import/rules.md#r1-单卷例外写声明通用问题改代码), write the
+   declaration, and rerun with `--issues-resolved`. Read `pending-declarations.md`.
+4. Dispatch the printed round-2 prompts (summaries, metadata, listening) in
+   parallel. Judge every listening boundary left `review_required` by
+   [R6](../../../docs/import/rules.md#r6-听力边界由-agent-判到-001-秒); rerun a drifting
+   window with `fast-import.mjs asr-extra <id> --start … --end … --tag …`.
+5. For each new real exam, write the lecture and run the dual review in the
+   [contract](../../../docs/import/agent-contract.md#当前公共卷增量与消费者).
+6. `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets
+   and the writing-reference outline, using the fast path's PDF inspection rules.
+7. Nothing blocking: `fast-import.mjs submit <id>` uploads the Candidate and
+   captures Screen tiles. Inspect the tiles.
+8. `fast-import.mjs report <id> --screen "<what was checked>" --pdf "<what was checked>"`.
+
+After any upstream change, rerun with `--redo-from <step>` from the
+[redo table](../../../docs/import/rules.md#改了什么从哪重做). Authored round-2 parts
+are reused by ID; do not redispatch workers.
+
+## Orchestrator duties
 
 - Keep every CLI gate; do not add re-checks the CLI already enforces.
 - Workers write only their own output file and run check-only commands; the
   orchestrator owns every write to the paper directory.
-- A failure the orchestrator cannot classify: read `fast/logs/<step>.log`, fix the
-  cause (tool or data), and record it; never edit outputs to get past a gate.
-- Production runs on a 2 GB host whose paper-status endpoint hashes every revision
-  file and projects the revision on the request thread. Run Review-bound steps
-  (after-proofread, submit, report) for one paper at a time, never bulk-read
-  `GET /api/import-agent-reviews/papers/<id>` for other papers, and do not retry a
-  slow read. For source dedup read `universal-source-manifest.json` through
-  `GET /api/import-agent-reviews/revisions/<id>/files?path=…`.
-- Sources are circulated copies, not the exam's original print (Owner 2026-11-11).
-  Correct obvious circulation errors (stray punctuation, glued or split words,
-  misspellings, OCR-like character slips, a plainly missing word) to the intended
-  text and log each in the proofread report as original → corrected with the
-  reason. Keep the source wording only when the fix is genuinely ambiguous or could
-  change the meaning, and record why. Effective answer changes follow the
-  [root approval rule](../../../AGENTS.md#product-and-import-boundaries).
-  (Owner 2026-12-04 定.)
-- Listening boundaries are judged by the agent to 0.01 s, not handed to the Owner
-  (Owner 2026-11-28). Evidence: Apple word-level ASR and faster-whisper word times
-  over about 3 s on each side of the boundary, plus the ffmpeg `silencedetect` or
-  `astats` energy envelope; rerun a drifting window with `asr-extra`. A start sits in
-  the silence before the first word and excludes the "Text N" announcement; an end
-  sits 0.15–0.3 s after the last word's decay, inside silence, before the next
-  announcement. When the engines disagree on a word, the printed transcript decides
-  the word and the energy envelope decides the time. Record one line per boundary:
-  word, time, silence span. Use a v8 machine cut as-is if it is already inside
-  silence, clips no word and includes no spoken cue. Do not narrow it toward
-  +0.15–0.3 s. This listening correction can replace a previously submitted
-  cut in a new revision after the agent checks the evidence.
-- Never keep a cut that clips a word to preserve lecture sentence timings, an older
-  spelling-review binding or a packaging gate. Realign that segment's sentence
-  start/end times to the new cut (text unchanged) and submit them together. If
-  tooling produces the wrong output, fix it under the
-  [root delivery rule](../../../AGENTS.md#ship-to-main), retain the gate and report
-  the fix. (Owner 2026-12-04 定.)
-- Use `listening-owner-review-pack.mjs` only when both readings physically have no
-  silence to cut in (overlapping speech, music over words), serve the pack at
-  `http://127.0.0.1:19080/`, and say why. Engine disagreement, window
-  drift and lecture-timing conflicts do not qualify.
-- No formal verification suites before the Owner says Ship.
+- A failure you cannot classify: read `fast/logs/<step>.log`, fix the cause
+  (data by declaration, tooling under the root delivery rule), and record it.
+  Never edit outputs, locks or state to pass a gate.
+- Run Review-bound steps one paper at a time (R7). No formal verification suites
+  before the Owner says Ship.
+- A tooling fix also updates [rules.md](../../../docs/import/rules.md#改规则的流程)
+  in the same commit.
 
 ## Deliver
 
 Report in Chinese: the Screen link, the four PDF paths with page counts, the
-preprocessing report path, the revision id and its Review target, retained doubts,
-total time, and every check as done, skipped or limited.
+preprocessing report path, the revision id and its Review target, every text
+correction (original → corrected, reason), retained doubts, total time, and every
+check as done, skipped or limited.

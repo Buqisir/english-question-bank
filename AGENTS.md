@@ -154,7 +154,9 @@ approve, publish or delete others' data. (Owner 2026-12-04 定.) See the [QA tem
   and [PDF product contract](docs/product/paper-pdf-products-v1.md).
 - The backend pipeline produces Canonical Paper. The website consumes it and provides
   administration and review/publication pages. The backend pipeline handles import.
-  Start with the [import contract](docs/import/agent-contract.md) and [NCK1 standard](docs/product/nck1-paper-standard.md).
+  Start local imports with the [`importing-nck1-papers-droid`](.agents/skills/importing-nck1-papers-droid/SKILL.md)
+  skill and the [import rules](docs/import/rules.md). The [import contract](docs/import/agent-contract.md)
+  and [NCK1 standard](docs/product/nck1-paper-standard.md) hold data, state and gate details.
 - Hard gates cover question text, numbering, options, official answers and their question mapping,
   audio and images. Record missing soft items such as scoring tables, model-answer illustrations,
   listening segment markers, metadata and analysis details without blocking review.

@@ -1,6 +1,7 @@
 # Droid 快速导题操作卡（扫描版 PDF + 听力）
 
-本卡是 `agent-contract.md` 的执行顺序摘要，不替代合同。所有 CLI 门禁保留；省掉的是
+本卡是命令细节。入口是 skill `importing-nck1-papers-droid`，规则以[导题规则](rules.md)为准，
+数据和门禁细节见 `agent-contract.md`。所有 CLI 门禁保留；省掉的是
 重复计算、串行等待和多余的子 Agent 轮次。编排脚本是
 `scripts/import-pipeline/fast-import.mjs`，状态在 `imports/ocr-proofread/<id>/fast/state.json`，
 每条 CLI 的完整输出在 `fast/logs/<步骤>.log`，耗时在 `fast/timeline.txt`。
@@ -92,7 +93,7 @@ Owner 仅授权本地完成时，必须先把 Review 绑定到已核实的隔离
 - 声明、摘要和 metadata 齐后只跑一次 `finish`。预览后发现问题用 `reopen`。
 - 每批 3 套并行，`finish` 错峰，每次只跑 1 套。ASR 只跑 1 路，生产 `after-proofread`、`submit`、`report` 串行。
 - 交云端写解析后继续导下一批，无需等回推。一卷一分支，保留完整交接包。
-- 剩余磁盘 <5 GB 或待回推积压 ≥6 套时，暂停新批。
+- 剩余磁盘 <5 GB 或待回推积压 ≥6 套时，暂停新批。听力处理另有 8 GB 停止线，见[规则 R8](rules.md#r8-本机资源有底线)。
 
 ## 送生产
 
@@ -156,12 +157,8 @@ Screen 的官方范文来自 `groups[*].writingTask.officialModelAnswer`。改�
 
 ### 出听核包
 
-首尾先由 Agent 判到 0.01 秒（Owner 2026-11-28）：边界前后各约 3 秒的 Apple 词级 ASR、
-faster-whisper 词级时间和 ffmpeg 能量包络；两引擎分歧时词以原文为准、时间以能量为准；
-末词被切就延长尾点，讲评句级时标跟着重对齐，不为保住时标或打包门禁退回切词的旧切点。
-两引擎分歧、窗口漂移、讲评时标对不上都不算判不了。只有录音本身无静音可切（语音重叠、
-音乐压词）时才出听核包，由 Agent 用它复切、核验并记录依据。物理上仍无法判断的
-切点写明原因及缺口。（Owner 2026-12-04 定。）
+首尾先由 Agent 按[规则 R6](rules.md#r6-听力边界由-agent-判到-001-秒)判定。只有录音本身无静音可切
+时才出听核包，由 Agent 用它复切、核验并记录依据。物理上仍无法判断的切点写明原因及缺口。
 
 ```sh
 node scripts/import-pipeline/listening-owner-review-pack.mjs <id> [另一个id] \

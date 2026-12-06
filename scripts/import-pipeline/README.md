@@ -6,8 +6,8 @@
 
 ## Agent 执行入口
 
-任何 agent 要导一套新卷,先读 `docs/import/agent-contract.md`（唯一进场）。
-Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用 `importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
+导新卷从 skill `importing-nck1-papers-droid` 和[导题规则](../../docs/import/rules.md)开始；
+数据、状态和门禁细节见 `docs/import/agent-contract.md`。已有卷按合同从实际状态恢复。
 生产送审须在本批授权范围内，发布由 Owner 在[现行审卷页](https://eqbank.cc/?view=ops-review)执行。
 Owner 给源材料，模型从源文件夹名或首页提取卷号和考试年月，缺失或冲突才问 Owner。
 正式题头仍从源题卷读取。（Owner 2026-12-04 定。）

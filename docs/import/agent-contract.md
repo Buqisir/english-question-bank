@@ -1,6 +1,7 @@
 # Agent Import Contract (NCK1)
 
-本文是导题操作入口，负责状态恢复、生产、验证、提交与返工，不另定义视觉数值。
+本地导题从 skill `importing-nck1-papers-droid` 和[导题规则](rules.md)开始；规则与本文不一致时以
+导题规则为准。本文负责状态恢复、生产、验证、提交与返工的细节，不另定义视觉数值。
 试卷规范总入口是[试卷格式标准](../product/exam-paper-format-standards.md)，
 数据产品要求见[NCK1标准](../product/nck1-paper-standard.md)；机器结构遵循
 适用版本的manifest闭包。源角色/答案正确与实际三面排版正确是两类证据，
