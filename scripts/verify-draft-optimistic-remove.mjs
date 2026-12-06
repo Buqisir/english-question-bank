@@ -22,7 +22,7 @@ import { chromium } from '../app/node_modules/playwright/index.mjs'
 // BUB-376 第 2 步：题组工具条只跟着选中的那一组出现，先在卷面上点一下那一组。
 async function selectGroup(page, index) {
   await page.frameLocator('iframe[title="草稿卷 A4 预览"]').locator('[data-group-id]').nth(index).click()
-  await page.getByRole('button', { name: '更多题组操作', exact: true }).waitFor()
+  await page.locator('.draft-object-toolbar-anchor .draft-group-remove').waitFor()
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -119,8 +119,7 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
     await page.goto(url)
     await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'initial rail')
     await selectGroup(page, 1)
-    await page.getByRole('button', { name: '更多题组操作', exact: true }).click()
-    await page.getByRole('menuitem', { name: '移除', exact: true }).click()
+    await page.locator('.draft-object-toolbar-anchor').getByRole('button', { name: '移除', exact: true }).click()
     await arrived.DELETE.promise
     // Before the server answers: the group is gone and the toast offers undo.
     await expectRail(['group-A-1', 'group-A-3'], 'rail must drop the group before DELETE answers')

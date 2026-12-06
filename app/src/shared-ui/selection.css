@@ -1,6 +1,8 @@
 /* 选中框（BUB-376 草稿卷工作台改版，Owner 2026-12-06 定稿；规格「规范补充：构件」三）。
  *
- * 卷面上「这一块被选中了」的框：雾蓝 1px 线 30%，离内容 3px，不画外圈、不模糊；悬停同一根线 12%（四成）。
+ * 卷面上「这一块被选中了」的框：雾蓝 1.5px 线 50%，不画外圈、不模糊；悬停同一根线约 12%（四分之一）。
+ * Owner 2026-12-06 上手后改：原来 1px 30%、离字 3px「小家子气」（线细、没有呼吸感）。离内容多远由调用处定：
+ * 草稿卷左右留 12px、上下不越过邻组（DraftPaperWorkbench.tsx selectionRingBox）。
  * 框是 ::after 单独一层，切换选中时只渐变透明度（--motion-state，120ms）：旧框淡出、新框淡入同时进行。
  * 不渐变 box-shadow，那样每一帧都要重绘（emil-design-eng：只动 transform 和 opacity）。
  *
@@ -11,10 +13,11 @@
 
 :root {
   --eqb-select-ink: 31 90 122;      /* 雾蓝，和 --eqb-color-state-selected 同一族 */
-  --eqb-select-line: 0.30;          /* 选中线的不透明度 */
-  --eqb-select-hover: 0.4;          /* 悬停时框的透明度：0.4 × 30% ≈ 12% */
-  --eqb-select-gap: 3px;            /* 框离内容多远 */
-  --eqb-select-radius: 6px;         /* 框的圆角（内容 2px + 间隙 3px + 线 1px） */
+  --eqb-select-line: 0.50;          /* 选中线的不透明度 */
+  --eqb-select-width: 1.5px;        /* 选中线的粗细 */
+  --eqb-select-hover: 0.25;         /* 悬停时框的透明度：0.25 × 50% ≈ 12% */
+  --eqb-select-gap: 3px;            /* 框离内容多远（.eqb-selectable 用；叠加层由调用处定） */
+  --eqb-select-radius: 10px;        /* 框的圆角 */
 }
 
 .eqb-selectable {
@@ -24,8 +27,8 @@
 .eqb-selectable::after {
   content: '';
   position: absolute;
-  inset: calc(-1 * (var(--eqb-select-gap) + 1px));
-  border: 1px solid rgb(var(--eqb-select-ink) / var(--eqb-select-line));
+  inset: calc(-1 * (var(--eqb-select-gap) + var(--eqb-select-width)));
+  border: var(--eqb-select-width) solid rgb(var(--eqb-select-ink) / var(--eqb-select-line));
   border-radius: var(--eqb-select-radius);
   /* 间隙里铺纸色：框压到相邻内容时，线和内容之间仍留白。 */
   box-shadow: inset 0 0 0 var(--eqb-select-gap) var(--eqb-color-paper, #fff);
@@ -48,7 +51,7 @@
  * 框压在内容上面，所以不铺间隙里的纸色（那样会盖住内容）。 */
 .eqb-selection-ring {
   position: absolute;
-  border: 1px solid rgb(var(--eqb-select-ink) / var(--eqb-select-line));
+  border: var(--eqb-select-width) solid rgb(var(--eqb-select-ink) / var(--eqb-select-line));
   border-radius: var(--eqb-select-radius);
   opacity: 0;
   pointer-events: none;

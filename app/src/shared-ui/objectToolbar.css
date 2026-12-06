@@ -30,6 +30,12 @@
   top: 20px;
 }
 
+/* 一条（bar）：留在文档流里，调用处决定放哪；里面的东西竖直居中。 */
+.eqb-object-toolbar[data-placement='bar'] {
+  position: relative;
+  align-items: center;
+}
+
 /* 卷面重排中：淡出、点不了。 */
 .eqb-object-toolbar[data-busy] {
   opacity: 0;

@@ -116,13 +116,8 @@ const A3_IMPOSITION_CSS = `
   /* 一张 A3 就是一张白纸：两版并排印在同一张纸上，纸边和投影跟看整卷
      .paper-browse-zoom 同一条（1px 浅唇 + 软投影）；中间只留一道很淡的折痕。
      标签用站里的冷灰小字，不再用米色胶囊（Owner 2026-12-05「白纸的边宽和光影」）。 */
-  .a3-sheet-label {
-    text-align: center;
-    font-size: 12px;
-    color: #9aa4ad;
-    letter-spacing: 0.05em;
-    margin: 0 0 10px;
-  }
+  /* 「─── 第 N 张 A3 ───」和面签后面的「版 1 + 版 2」去掉了（Owner 2026-12-06 上手后）：左边页缩略栏已经写「1 正」，
+     卷面上只留一行「第 1 张 · 正面」，张和张之间照旧有「翻面 / 换张」。 */
 
   .a3-face {
     margin: 0 auto 14px;
@@ -244,9 +239,6 @@ function buildFace(doc: Document, pages: HTMLElement[], startIndex: number, shee
 
   const page1 = pages[startIndex]
   const page2 = pages[startIndex + 1]
-  const rangeText = doc.createElement('span')
-  rangeText.textContent = page2 ? `版 ${startIndex + 1} + 版 ${startIndex + 2}` : `版 ${startIndex + 1} + 留白`
-  label.appendChild(rangeText)
   face.appendChild(label)
 
   const paper = doc.createElement('div')
@@ -304,10 +296,6 @@ export function applyA3Imposition(previewHtml: string): string {
       if (f > 0) wrap.appendChild(buildSeam(doc, 'cut', findSeamGroupId(pages, f * 2)))
       const sheet = doc.createElement('div')
       sheet.className = 'a3-sheet'
-      const sheetLabel = doc.createElement('div')
-      sheetLabel.className = 'a3-sheet-label'
-      sheetLabel.textContent = `─── 第 ${sheetNumber} 张 A3 ───`
-      sheet.appendChild(sheetLabel)
       wrap.appendChild(sheet)
     } else {
       wrap.lastElementChild?.appendChild(buildSeam(doc, 'flip', findSeamGroupId(pages, f * 2)))

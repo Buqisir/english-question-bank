@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { Archive, ArrowDown, ArrowUp, Ellipsis, FolderPlus, PageBreak, PaperCheck, PaperStudent, RotateCcw, Save, Trash } from '../../icons'
+import { Archive, Ellipsis, FolderPlus, PaperCheck, PaperStudent, RotateCcw, Save, X } from '../../icons'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
@@ -258,11 +258,29 @@ type PreviewFrame = { id: number; html: string; a3: boolean }
 // BUB-376 第 2 步：一组在卷面上的位置，相对 .draft-paper-col。跨页的组有几块；page 是第一块所在那一页（A3 是那半面）。
 type PaperBox = { top: number; left: number; width: number; height: number }
 type GroupGeometry = { blocks: PaperBox[]; page: { top: number; left: number; width: number } }
-// 选中框离内容 3px，再加 1px 线（shared-ui/selection.css --eqb-select-gap）。
-const SELECT_OUTSET_PX = 4
-// 工具条放在组外上面要占的高（32 高 + 6 间隙 + 余量）。组上沿离纸上沿不够这么多（一页最上面的组）时放进组里，
-// 免得工具条伸出纸外、压到上一页（原型里是「第一组」，量位置更准）。
-const TOOLBAR_OUTSIDE_ROOM_PX = 48
+// 选中框（Owner 2026-12-06 上手后：原来 1px、离字 3px「小家子气」）：左右离内容 12px 留出呼吸；
+// 上下照旧 4px，但不越过紧挨着的上一组 / 下一组（组和组在卷面上是贴着排的，框往外放就会划过邻组最后一行）。
+const SELECT_OUTSET_X_PX = 12
+const SELECT_OUTSET_Y_PX = 4
+// 和邻组贴着时，框的上下沿往自己这组里收 2px，落在两组之间的行距里。
+const SELECT_NEIGHBOR_INSET_PX = 2
+
+/** 选中框的位置：内容盒子往外放，上下不压到同一页上左右重叠的别的组。 */
+function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
+  let top = box.top - SELECT_OUTSET_Y_PX
+  let bottom = box.top + box.height + SELECT_OUTSET_Y_PX
+  for (const other of others) {
+    const overlapsX = other.left < box.left + box.width && box.left < other.left + other.width
+    if (!overlapsX) continue
+    const otherBottom = other.top + other.height
+    if (otherBottom <= box.top + 1 && otherBottom > top - SELECT_NEIGHBOR_INSET_PX) {
+      top = Math.max(top, otherBottom + SELECT_NEIGHBOR_INSET_PX)
+    } else if (other.top >= box.top + box.height - 1 && other.top < bottom + SELECT_NEIGHBOR_INSET_PX) {
+      bottom = Math.min(bottom, other.top - SELECT_NEIGHBOR_INSET_PX)
+    }
+  }
+  return { top, left: box.left - SELECT_OUTSET_X_PX, width: box.width + SELECT_OUTSET_X_PX * 2, height: Math.max(0, bottom - top) }
+}
 
 // 纸边投影（0 12px 32px）往外最多约 44px；iframe 会切掉画在自己外面的部分。
 const PREVIEW_SHADOW_GUTTER_PX = 48
@@ -1235,6 +1253,12 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     const block = groupBlock(groupId)
     if (!block) return
     quietFocusRef.current = true
+    // 换上新卷面时把焦点接过来：新文档里还没有过鼠标，Chromium 会把这次 focus() 当键盘焦点画墨色框，
+    // 和选中框叠成两层（Owner 2026-12-06 截图）。接过来的焦点先不画框，按了键再画。
+    block.setAttribute('data-quiet-focus', '')
+    const clear = () => block.removeAttribute('data-quiet-focus')
+    block.addEventListener('blur', clear, { once: true })
+    block.ownerDocument.addEventListener('keydown', clear, { once: true, capture: true })
     block.focus({ preventScroll: true })
     quietFocusRef.current = false
   }
@@ -1355,7 +1379,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     const style = doc.createElement('style')
     style.textContent = '[data-group-id]:focus{outline:none}[data-group-id]:focus-visible{outline:2px solid '
       + (getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#1f2a33')
-      + ';outline-offset:6px}'
+      + ';outline-offset:6px}[data-group-id][data-quiet-focus]:focus-visible{outline:none}'
     doc.head.appendChild(style)
   }
 
@@ -1761,7 +1785,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
 
   function groupMenuTrigger(groupId: string): HTMLElement | null {
     const owner = paperColRef.current?.querySelector<HTMLElement>(`[data-draft-tools-group-id="${CSS.escape(groupId)}"]`)
-    const trigger = owner?.querySelector<HTMLElement>('.draft-group-menu-trigger')
+    const trigger = owner?.querySelector<HTMLElement>('.draft-group-remove')
     return trigger && trigger.isConnected && trigger.getClientRects().length > 0 ? trigger : null
   }
 
@@ -3013,6 +3037,58 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
             onMouseLeave={sheetMode ? () => setHoverGroupId(null) : undefined}
             onFocus={sheetMode ? (event) => handlePaperPointer('focus', event.target) : undefined}
           >
+            {/* 选中一组的工具（Owner 2026-12-06 上手后改）：原来贴在那一页右上角的浮钮「没有贴住任何东西」，挪到卷面上方一条，
+                写出组名，换篇 / 上移 / 下移 / 前置分页 / 移除直接摆出来，✕ 取消选中。滚下去时停在窗口顶上（参考 Canva 选中后的
+                顶部操作条、Excalidraw 固定在画布外的属性面板；贴着选区浮的 tldraw / Tiptap 式工具条在排得很满的卷面上会压字）。
+                这一条要在纸栏最前面，sticky 才从卷面顶上开始跟。 */}
+            {selectedItem && (() => {
+              const item = selectedItem
+              const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
+              const title = draftItemLabel(draftPaper.items, item)
+              return (
+                <div
+                  className="draft-object-toolbar-anchor"
+                  data-draft-tools-group-id={item.groupId}
+                  onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
+                >
+                  <ObjectToolbar label={`${title}的工具`} placement="bar" busy={previewStale} className="draft-object-toolbar">
+                    <span className="draft-object-toolbar-name" aria-hidden="true">{title}</span>
+                    <span className="draft-object-toolbar-sep" aria-hidden="true" />
+                    {/* similar-workbench-swap (E7)：只有四种 v2 支持的题型有「换篇」（隐藏式降级）。
+                        Owner 2026-11-14 决定 #5：读屏名字以看得见的「换篇」开头，收着念「换篇：换一篇相似篇章」，展开念「换篇：收起」。 */}
+                    {item.questionGroup && SWAP_SUPPORTED_GROUP_TYPES.has(item.questionGroup.groupType) && (
+                      <button
+                        type="button"
+                        className="draft-tool-button draft-group-swap"
+                        aria-label={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
+                        title={swapSeedItemId === item.id ? '收起换篇' : '换一篇相似篇章'}
+                        aria-pressed={swapSeedItemId === item.id}
+                        onClick={() => handleSwapToggle(item)}
+                      >
+                        换篇
+                      </button>
+                    )}
+                    <button type="button" className="draft-tool-button draft-group-up" disabled={fullIndex <= 0} onClick={() => moveItem(item.id, -1)}>上移</button>
+                    <button type="button" className="draft-tool-button draft-group-down" disabled={fullIndex >= draftPaper.items.length - 1} onClick={() => moveItem(item.id, 1)}>下移</button>
+                    {/* 「前置分页」是开关（Owner 2026-11-14 决定 #15），第一组没有。 */}
+                    {fullIndex > 0 && (
+                      <button
+                        type="button"
+                        className="draft-tool-button draft-group-page-break"
+                        aria-pressed={Boolean(item.pageBreakBefore)}
+                        onClick={() => void togglePageBreak(item, !item.pageBreakBefore)}
+                      >
+                        前置分页
+                      </button>
+                    )}
+                    <button type="button" className="draft-tool-button draft-group-remove" onClick={(event) => removeFromGroupMenu(item, event.currentTarget)}>移除</button>
+                    <button type="button" className="draft-tool-button draft-group-deselect" aria-label="取消选中" title="取消选中（Esc）" onClick={() => setSelectedGroupId(null)}>
+                      <X size={16} aria-hidden="true" />
+                    </button>
+                  </ObjectToolbar>
+                </div>
+              )
+            })()}
             {sheetMode && draftPaper.items.length > 0 ? (
               <DraftSheetSurface
                 draftPaperId={draftPaper.id}
@@ -3141,7 +3217,10 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
               if (!geometry) return null
               const state = item.groupId === selectedGroupId ? 'selected' : item.groupId === hoverGroupId ? 'hover' : 'none'
               const flash = landingFlash?.groupId === item.groupId ? landingFlash.token : null
-              return geometry.blocks.map((box, index) => (
+              const others = nonMissingItems.flatMap((other) => (other.groupId === item.groupId ? [] : groupGeometry[other.groupId]?.blocks ?? []))
+              return geometry.blocks.map((block, index) => {
+                const box = selectionRingBox(block, others)
+                return (
                 <span
                   // 闪一下时换 key：同一组连着落地两次，动画从头再来。
                   key={`${item.id}-${index}${flash ? `-${flash}` : ''}`}
@@ -3151,77 +3230,15 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
                   data-state={state}
                   data-flash={flash ? '' : undefined}
                   style={{
-                    top: `${box.top - SELECT_OUTSET_PX}px`,
-                    left: `${box.left - SELECT_OUTSET_PX}px`,
-                    width: `${box.width + SELECT_OUTSET_PX * 2}px`,
-                    height: `${box.height + SELECT_OUTSET_PX * 2}px`,
+                    top: `${box.top}px`,
+                    left: `${box.left}px`,
+                    width: `${box.width}px`,
+                    height: `${box.height}px`,
                   }}
                 />
-              ))
+                )
+              })
             })}
-            {selectedItem && groupGeometry[selectedItem.groupId] && (() => {
-              const item = selectedItem
-              const geometry = groupGeometry[item.groupId]
-              const first = geometry.blocks[0]
-              const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
-              const title = draftItemLabel(draftPaper.items, item)
-              return (
-                <div
-                  className="draft-object-toolbar-anchor"
-                  data-draft-tools-group-id={item.groupId}
-                  onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
-                  style={{ top: `${first.top}px`, left: `${geometry.page.left}px`, width: `${geometry.page.width}px`, height: `${first.height}px` }}
-                >
-                  <ObjectToolbar
-                    key={item.groupId}
-                    label={`${title}的工具`}
-                    placement={first.top - geometry.page.top < TOOLBAR_OUTSIDE_ROOM_PX ? 'inside' : 'outside'}
-                    busy={previewStale}
-                    className="draft-object-toolbar"
-                  >
-                    {/* similar-workbench-swap (E7)：只有四种 v2 支持的题型有「换篇」（隐藏式降级）。
-                        Owner 2026-11-14 决定 #5：读屏名字以看得见的「换篇」开头，收着念「换篇：换一篇相似篇章」，展开念「换篇：收起」。 */}
-                    {item.questionGroup && SWAP_SUPPORTED_GROUP_TYPES.has(item.questionGroup.groupType) && (
-                      <button
-                        type="button"
-                        className="draft-tool-button draft-group-swap"
-                        aria-label={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
-                        title={swapSeedItemId === item.id ? '收起换篇' : '换一篇相似篇章'}
-                        aria-pressed={swapSeedItemId === item.id}
-                        onClick={() => handleSwapToggle(item)}
-                      >
-                        换篇
-                      </button>
-                    )}
-                    {/* 「前置分页」是可勾选项（Owner 2026-11-14 决定 #15）；卷面上的菜单不写快捷键提示（2026-12-06）。
-                        触发键看得见的字是「更多」，读屏名字「更多题组操作」（以看得见的字开头），所以自己画。 */}
-                    <Menu
-                      label="更多题组操作"
-                      renderTrigger={(trigger) => (
-                        <button {...trigger} type="button" className="draft-tool-button draft-group-menu-trigger" aria-label="更多题组操作">
-                          更多
-                        </button>
-                      )}
-                      items={[
-                        { key: 'up', label: '上移', icon: <ArrowUp size={16} aria-hidden="true" />, disabled: fullIndex <= 0, onSelect: () => moveItem(item.id, -1) },
-                        { key: 'down', label: '下移', icon: <ArrowDown size={16} aria-hidden="true" />, disabled: fullIndex >= draftPaper.items.length - 1, onSelect: () => moveItem(item.id, 1) },
-                        ...(fullIndex > 0
-                          ? [{
-                              key: 'page-break',
-                              label: '前置分页',
-                              checked: Boolean(item.pageBreakBefore),
-                              icon: <PageBreak size={16} aria-hidden="true" />,
-                              onSelect: () => void togglePageBreak(item, !item.pageBreakBefore),
-                            }]
-                          : []),
-                        { key: 'sep', separator: true },
-                        { key: 'remove', label: '移除', tone: 'danger', icon: <Trash size={16} aria-hidden="true" />, onSelect: (_event, trigger) => removeFromGroupMenu(item, trigger) },
-                      ]}
-                    />
-                  </ObjectToolbar>
-                </div>
-              )
-            })()}
           </div>
         </section>
       </main>

@@ -5,10 +5,11 @@
 //
 // 查的事：
 //  1. 打开时没有工具条，也没有「建议前置分页」小签；跨页的组在左栏写「跨页」小字签。
-//  2. 点卷面上的一组：这一组的选中框亮（data-state=selected），其余不亮；只有一条工具条，贴在它那一页的右边，
-//     读屏名字带组名；「更多」里有上移、下移、前置分页（可勾选）、移除，不写快捷键提示。
+//  2. 点卷面上的一组：这一组的选中框亮（data-state=selected），其余不亮；只有一条工具条，在卷面上方正中（Owner 2026-12-06
+//     上手后从「贴那一页右上角」改来），写出组名，读屏名字带组名；直接摆着换篇、上移、下移、前置分页（开关）、移除、取消选中，
+//     不写快捷键提示；选中框左右离内容 12px。
 //  3. 悬停另一组：那一组的框是悬停态；跨页的组每一块都有框。
-//  4. 组在一页最上面时工具条放进组里（inside），别的组放在组外上面（outside）。
+//  4. 选第一组：「上移」点不了、没有「前置分页」；滚下去工具条停在窗口顶上。
 //  5. 点纸上空白处取消选中；再选中后按 Esc 也取消。
 //  6. 焦点在卷面里按 Alt+↓：这一组往下挪一格（发出新顺序），仍选中；不带动效（工具条不重新淡入）。
 //  7. 按 Delete：移除这一组，选中下一组，「撤销」出来；⌘Z（Ctrl+Z）撤销，被撤回的那一组回到原位并选中。
@@ -144,7 +145,7 @@ const toolbar = () => page.evaluate(() => {
   if (!anchor || !bar) return null
   const r = bar.getBoundingClientRect()
   return { group: anchor.dataset.draftToolsGroupId, label: bar.getAttribute('aria-label'), placement: bar.dataset.placement,
-    right: r.right, top: r.top, bottom: r.bottom, count: document.querySelectorAll('.eqb-object-toolbar').length }
+    left: r.left, right: r.right, top: r.top, bottom: r.bottom, count: document.querySelectorAll('.eqb-object-toolbar').length }
 })
 const settle = () => page.waitForTimeout(350)
 // 第 4 步起左栏是页轨，题组列表在「目录」浮层里；顺序从页轨的 data-draft-order 读，不用每次打开目录。
@@ -178,16 +179,18 @@ try {
   const iframeBox = await page.locator('iframe[title="草稿卷 A4 预览"]').boundingBox()
   const groupBox = await frame().locator('[data-group-id="group-A-2"]').first().boundingBox()
   check('one toolbar, named after its group', bar?.count === 1 && bar.group === 'group-A-2' && /的工具$/.test(bar.label), JSON.stringify(bar))
-  check('toolbar sits above the group at its page right edge (outside)',
-    bar?.placement === 'outside' && bar.bottom <= groupBox.y && bar.bottom > groupBox.y - 40, JSON.stringify({ bar, groupBox, iframeBox }))
-  await page.getByRole('button', { name: '更多题组操作' }).click()
-  const menu = await page.evaluate(() => [...document.querySelectorAll('.eqb-menu [role^="menuitem"]')].map(e => ({ text: e.textContent.trim(), role: e.getAttribute('role'), keys: e.getAttribute('aria-keyshortcuts') })))
-  check('更多 lists 上移 / 下移 / 前置分页 (checkbox) / 移除, without key hints',
-    JSON.stringify(menu.map(m => m.text)) === '["上移","下移","前置分页","移除"]' && menu[2].role === 'menuitemcheckbox' && menu.every(m => !m.keys),
-    JSON.stringify(menu))
-  await page.keyboard.press('Escape')
-  await settle()
-  check('Escape in the menu closes only the menu', JSON.stringify(await selectedIds()) === '["group-A-2"]')
+  const colBox = await page.locator('.draft-paper-col').boundingBox()
+  check('toolbar is one bar centred over the paper column, not on the group',
+    bar?.placement === 'bar' && Math.abs((bar.left + bar.right) / 2 - (colBox.x + colBox.width / 2)) < 4 && bar.top >= colBox.y - 1 && bar.top < colBox.y + 60,
+    JSON.stringify({ bar, colBox }))
+  const buttons = await page.evaluate(() => [...document.querySelectorAll('.draft-object-toolbar-anchor button')].map(b => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), disabled: b.disabled, keys: b.getAttribute('aria-keyshortcuts') })))
+  const name = await page.locator('.draft-object-toolbar-name').textContent()
+  check('the bar names the group and lays out 换篇 / 上移 / 下移 / 前置分页 (toggle) / 移除 / 取消选中, without key hints',
+    name === '阅读' && /^阅读的工具$/.test(bar.label) && JSON.stringify(buttons.map(b => b.text || b.label)) === '["换篇","上移","下移","前置分页","移除","取消选中"]'
+      && buttons[3].pressed === 'false' && buttons.every(b => !b.keys), JSON.stringify({ name, buttons }))
+  const ringBox = await page.locator('.draft-selection-ring[data-state="selected"]').first().boundingBox()
+  check('the selection ring leaves 12px either side of the group', Math.abs((groupBox.x - ringBox.x) - 12) <= 1 && Math.abs((ringBox.x + ringBox.width) - (groupBox.x + groupBox.width) - 12) <= 1,
+    JSON.stringify({ ringBox, groupBox }))
 
   // 3
   await frame().locator('[data-group-id="group-A-3"]').first().hover()
@@ -199,7 +202,14 @@ try {
   await frame().locator('[data-group-id="group-A-1"]').click()
   await settle()
   bar = await toolbar()
-  check('a group at the top of its page keeps its toolbar inside', bar?.group === 'group-A-1' && bar.placement === 'inside', JSON.stringify(bar))
+  const first = await page.evaluate(() => ({ up: document.querySelector('.draft-object-toolbar-anchor .draft-group-up')?.disabled, pageBreak: Boolean(document.querySelector('.draft-object-toolbar-anchor .draft-group-page-break')) }))
+  check('the first group: 上移 disabled, no 前置分页', bar?.group === 'group-A-1' && first.up === true && first.pageBreak === false, JSON.stringify({ bar, first }))
+  await page.mouse.wheel(0, 900)
+  await settle()
+  bar = await toolbar()
+  check('scrolled down, the bar stays at the top of the window', bar && bar.top >= 0 && bar.top <= 24, JSON.stringify(bar))
+  await page.mouse.wheel(0, -900)
+  await settle()
 
   // 5
   await frame().locator('.preview-page').nth(1).click({ position: { x: 400, y: 1100 } })

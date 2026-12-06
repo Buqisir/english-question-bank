@@ -247,18 +247,19 @@ try {
   // ── 选中框 ──
   const ring = (id) => page.evaluate((sel) => {
     const cs = getComputedStyle(document.querySelector(sel), '::after')
-    return { opacity: Number(cs.opacity), transition: cs.transitionProperty, border: cs.borderTopColor }
+    return { opacity: Number(cs.opacity), transition: cs.transitionProperty, border: cs.borderTopColor, width: cs.borderTopWidth, token: cs.getPropertyValue('--eqb-select-width').trim() }
   }, '#sel-' + id)
   await page.mouse.move(1100, 700)
   check('selection: hidden at rest', (await ring('a')).opacity === 0)
   await page.hover('#sel-a')
   await sleep(250)
-  check('selection: hover shows the line at 0.4 (≈12%)', Math.abs((await ring('a')).opacity - 0.4) < 0.01)
+  // Owner 2026-12-06 上手后：线 1.5px 50%，悬停框透明度 0.25（≈12%）。
+  check('selection: hover shows the line at 0.25 (≈12%)', Math.abs((await ring('a')).opacity - 0.25) < 0.01)
   await page.evaluate(() => window.__setSel('a'))
   await page.mouse.move(1100, 700)
   await sleep(250)
   const r = await ring('a')
-  check('selection: selected shows the full 30% mist line', r.opacity === 1 && /rgba?\(31, 90, 122, 0\.3\)/.test(r.border), JSON.stringify(r))
+  check('selection: selected shows the full 50% mist line, 1.5px', r.opacity === 1 && /rgba?\(31, 90, 122, 0\.5\)/.test(r.border) && r.token === '1.5px', JSON.stringify(r))
   check('selection: only opacity transitions (no box-shadow animation)', r.transition === 'opacity', r.transition)
 
   // ── ObjectToolbar ──

@@ -332,7 +332,8 @@ assert(
     rail.includes('title={rowTitle}'),
 )
 // BUB-376 第 2 步：每组一条的工具条换成跟着选中走的一条，「前置分页」照旧只给第一组以外的组。
-assert('workbench gates the page-break menu item on non-first items (fullIndex > 0)', /\.\.\.\(fullIndex > 0\s*\?\s*\[\{\s*key: 'page-break'/.test(workbench))
+// Owner 2026-12-06 上手后：工具条挪到卷面上方一条，「前置分页」是直接摆着的开关键，仍只给第一组以外的组。
+assert('workbench gates the page-break toggle on non-first items (fullIndex > 0)', /\{fullIndex > 0 && \([\s\S]{0,240}draft-group-page-break/.test(workbench))
 // draft-desk-b step3 (PO-1, plan.md "PO 决策"): page-break suggestion display
 // was DEFERRED that cut (owner 2026-07-12) — collected by print-form
 // (docs/cuts/print-form/plan.md Must Do 5): pageBreakSuggestions now comes

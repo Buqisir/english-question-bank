@@ -145,8 +145,7 @@ async function select(groupId) {
   await settle(200)
 }
 async function menu(label) {
-  await page.getByRole('button', { name: '更多题组操作' }).click()
-  await page.getByRole('menuitem', { name: label }).click()
+  await page.locator('.draft-object-toolbar-anchor').getByRole('button', { name: label, exact: true }).click()
 }
 
 try {

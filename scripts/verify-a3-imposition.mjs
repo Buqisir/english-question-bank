@@ -151,6 +151,7 @@ async function runPhaseA(browser) {
       sheetCount: doc.querySelectorAll('.a3-sheet').length,
       faceLabels: Array.from(doc.querySelectorAll('.a3-face-label')).map((el) => el.textContent),
       sheetLabels: Array.from(doc.querySelectorAll('.a3-sheet-label')).map((el) => el.textContent),
+      faceGroups: Array.from(doc.querySelectorAll('.a3-face')).map((face) => Array.from(face.querySelectorAll('[data-group-id]')).map((el) => el.getAttribute('data-group-id'))),
       seams: Array.from(doc.querySelectorAll('.a3-seam')).map((el) => ({
         kind: el.className.includes('a3-seam-flip') ? 'flip' : 'cut',
         text: el.textContent,
@@ -165,16 +166,15 @@ async function runPhaseA(browser) {
   // ② face/sheet pairing: 7 pages -> 4 faces (1,2)(3,4)(5,6)(7,blank), 2 sheets.
   assert('② 7 pages produce 4 faces', analysis.faceCount === 4, JSON.stringify(analysis.faceCount))
   assert('② 7 pages produce 2 sheets', analysis.sheetCount === 2, JSON.stringify(analysis.sheetCount))
-  assert('② face 1 pairs 版1+版2', analysis.faceLabels.some((t) => t.includes('第 1 张 · 正面') && t.includes('版 1') && t.includes('版 2')), JSON.stringify(analysis.faceLabels))
-  assert('② face 2 pairs 版3+版4', analysis.faceLabels.some((t) => t.includes('第 1 张 · 背面') && t.includes('版 3') && t.includes('版 4')), JSON.stringify(analysis.faceLabels))
-  assert('② face 3 pairs 版5+版6', analysis.faceLabels.some((t) => t.includes('第 2 张 · 正面') && t.includes('版 5') && t.includes('版 6')), JSON.stringify(analysis.faceLabels))
-  assert('② face 4 (trailing odd) is 版7+留白', analysis.faceLabels.some((t) => t.includes('第 2 张 · 背面') && t.includes('版 7') && t.includes('留白')), JSON.stringify(analysis.faceLabels))
+  // Owner 2026-12-06：面签只写「第 N 张 · 正面 / 背面」，不再写「版 1 + 版 2」；配对改从每一面里实际装了哪几版来查。
+  assert('② face labels read 第 N 张 · 正面 / 背面 only (no 版 range)', JSON.stringify(analysis.faceLabels) === JSON.stringify(['第 1 张 · 正面', '第 1 张 · 背面', '第 2 张 · 正面', '第 2 张 · 背面']), JSON.stringify(analysis.faceLabels))
+  assert('② faces pair pages (1,2)(3,4)(5,6)(7,blank)', JSON.stringify(analysis.faceGroups) === JSON.stringify([['g-0', 'g-1'], ['g-2', 'g-3'], ['g-4', 'g-5'], ['g-6']]), JSON.stringify(analysis.faceGroups))
   assert('② exactly one blank half placeholder rendered', analysis.blankHalves === 1, String(analysis.blankHalves))
   assert('② every face carries a fold-line tag (对折线)', analysis.foldTags === analysis.faceCount, JSON.stringify(analysis))
   assert('② all 7 original data-group-id tags survive the imposition (no content loss)', analysis.preservedGroupIds.length === 7, JSON.stringify(analysis.preservedGroupIds))
 
   // ③ sheet/seam copy matches prototype.html's 方案C wording.
-  assert('③ sheet label reads "─── 第 N 张 A3 ───"', analysis.sheetLabels.every((t) => /─── 第 \d 张 A3 ───/.test(t)), JSON.stringify(analysis.sheetLabels))
+  assert('③ no 「─── 第 N 张 A3 ───」 sheet label (Owner 2026-12-06: the page rail already names faces)', analysis.sheetLabels.length === 0, JSON.stringify(analysis.sheetLabels))
   assert('③ seam count is 3 (between the 4 faces)', analysis.seams.length === 3, JSON.stringify(analysis.seams))
   assert('③ flip seam reads "翻面" without a Unicode glyph icon', analysis.seams.filter((s) => s.kind === 'flip').every((s) => s.text.trim() === '翻面'), JSON.stringify(analysis.seams))
   assert('③ cut seam reads "换张" without a Unicode glyph icon', analysis.seams.filter((s) => s.kind === 'cut').every((s) => s.text.trim() === '换张'), JSON.stringify(analysis.seams))
@@ -890,9 +890,7 @@ async function runPhaseB(browser) {
         && response.request().method() === 'PATCH',
       { timeout: 10_000 },
     )
-    await firstGroupActions.getByRole('button', { name: '更多题组操作' }).click()
-    // 构件厂第 4 步：题组「⋯」换成 shared-ui/Menu，面板挂在 body 上、项是 menuitem，不在工具条里找。
-    await page.getByRole('menuitem', { name: '下移', exact: true }).click()
+    await page.locator('.draft-object-toolbar-anchor').getByRole('button', { name: '下移', exact: true }).click()
     const reorderResponse = await reorderMutation
     assert('real click on 下移 menu action in A3 mode triggers a successful PATCH', reorderResponse.ok(), String(reorderResponse.status()))
     await waitForRevisedA3Preview(reorderPatch, reorderDeadline)

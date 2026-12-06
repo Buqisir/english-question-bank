@@ -434,14 +434,56 @@
   z-index: 4;
 }
 
+/* 选中一组的工具条（Owner 2026-12-06 上手后）：不再贴在那一页右上角，放在卷面上方正中一条；滚下去时停在窗口顶上 12px。
+   外层高 0、sticky，不占卷面的位置；工具条从外层往上伸进纸栏上面的空白（A3 面签那一行 / 纸的上边距）。 */
 .draft-object-toolbar-anchor {
-  position: absolute;
-  z-index: 5;
+  position: sticky;
+  top: var(--eqb-space-3);
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: 0;
   pointer-events: none;
 }
 
 .draft-object-toolbar-anchor .eqb-object-toolbar {
   pointer-events: auto;
+}
+
+/* 组名：正文色、半粗；后面一道细竖线隔开动作。 */
+.draft-object-toolbar-name {
+  max-width: 14em;
+  overflow: hidden;
+  padding: 0 var(--eqb-space-2) 0 var(--eqb-space-3);
+  color: var(--ink);
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-object-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--eqb-space-1);
+  background: var(--eqb-color-border-subtle);
+}
+
+.draft-object-toolbar .draft-group-remove {
+  color: var(--eqb-color-danger-text, #b4433a);
+}
+
+.draft-object-toolbar .draft-tool-button:disabled,
+.draft-object-toolbar .draft-tool-button:disabled:hover {
+  color: var(--eqb-color-text-muted);
+  cursor: default;
+  background: transparent;
+}
+
+.draft-object-toolbar .draft-group-deselect {
+  padding: 0 var(--eqb-space-2);
+  color: var(--eqb-color-text-muted);
 }
 
 /* 整卷页的卡片被点到时自己会画一圈「当前题组」的虚线（paperBrowsePage.css data-dock-active）。

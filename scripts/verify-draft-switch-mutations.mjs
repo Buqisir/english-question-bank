@@ -12,7 +12,7 @@ import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
 // BUB-376 第 2 步：题组工具条只跟着选中的那一组出现，先在卷面上点一下那一组。
 async function selectGroup(page, index) {
   await page.frameLocator('iframe[title="草稿卷 A4 预览"]').locator('[data-group-id]').nth(index).click()
-  await page.getByRole('button', { name: '更多题组操作', exact: true }).waitFor()
+  await page.locator('.draft-object-toolbar-anchor .draft-group-remove').waitFor()
 }
 
 // BUB-376 第 4 步：左栏是页轨，上移 / 下移 / 移除在「目录」浮层每一行的「…」里；顺序从页轨的 data-draft-item-order 读。
@@ -158,15 +158,12 @@ async function scenario(kind, switchPath, timing) {
     await page.goto(url)
     await selectGroup(page, 0)
     if (kind === 'delete') {
-      await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
-      // 构件厂第 4 步：题组「⋯」换成 shared-ui/Menu，「移除」是 menuitem。
-      await page.getByRole('menuitem', { name: '移除', exact: true }).click()
+      await page.locator('.draft-object-toolbar-anchor').getByRole('button', { name: '移除', exact: true }).click()
     }
     // draft-paper-v2 step 1 removed the reorder-suggestion card; its PATCH path
     // is now covered by the teacher's own 「下移」 (same PATCH, no undo offered).
     if (kind === 'move') {
-      await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
-      await page.getByRole('menuitem', { name: '下移', exact: true }).click()
+      await page.locator('.draft-object-toolbar-anchor').getByRole('button', { name: '下移', exact: true }).click()
     }
     if (kind === 'replace') {
       await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
@@ -401,8 +398,7 @@ async function orderFailureScenario(mode) {
     const order = () => railItemOrder(page)
     if (baseline) {
       await selectGroup(page, 0)
-      await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
-      await page.getByRole('menuitem', { name: '下移', exact: true }).click()
+      await page.locator('.draft-object-toolbar-anchor').getByRole('button', { name: '下移', exact: true }).click()
     } else {
       await page.waitForFunction(() => document.querySelector('.draft-page-rail')?.dataset.draftItemOrder)
       await tocAction(page, (await railItemOrder(page))[0], '下移')

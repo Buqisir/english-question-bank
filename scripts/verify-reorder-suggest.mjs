@@ -323,10 +323,12 @@ async function runPhaseB(browser) {
       await page.waitForFunction((expected) => new Set([...document.querySelectorAll('.draft-selection-ring')].map(r => r.dataset.ringGroupId)).size >= expected,
         mixedGroupIds.length, { timeout: 15_000 })
       await page.locator(`[data-draft-sheet] [data-paper-browse-anchor="${mixedGroupIds[0]}"]`).click({ position: { x: 40, y: 12 } })
-      await page.locator('.draft-object-toolbar-anchor').waitFor({ timeout: 5_000 })
+      await page.locator('.draft-object-toolbar-anchor').waitFor({ state: 'attached', timeout: 5_000 })
+      // Owner 2026-12-06 上手后：工具条挪到卷面上方一条，不再贴着组；这里改量选中框是不是落在工具条写的那一组上。
       const toolsMatch = async (surfaceSelector) => page.evaluate((selector) => {
-        const tools = document.querySelector('.draft-object-toolbar-anchor')
-        const groupId = tools?.getAttribute('data-draft-tools-group-id')
+        const anchor = document.querySelector('.draft-object-toolbar-anchor')
+        const tools = anchor && document.querySelector(`.draft-selection-ring[data-state="selected"][data-ring-group-id="${CSS.escape(anchor.getAttribute('data-draft-tools-group-id'))}"]`)
+        const groupId = anchor?.getAttribute('data-draft-tools-group-id')
         const frame = document.querySelector('.draft-a4-sheet iframe')
         const target = selector === 'sheet'
           ? document.querySelector(`[data-draft-sheet] [data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
