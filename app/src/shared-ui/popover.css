@@ -1,0 +1,32 @@
+/* 非模态浮层（Popover.tsx，BUB-376）。e3，圆角 12；从触发键那一侧长出来，键盘打开不带动效。 */
+.eqb-popover {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-3);
+  outline: none;
+  animation: eqb-popover-in var(--motion-reveal-panel);
+}
+
+.eqb-popover[data-instant] {
+  animation: none;
+}
+
+/* 挪动方向跟着浮层在哪一侧：在右边就从左往右，在下面就从上往下。 */
+.eqb-popover[data-side='right'] { --eqb-popover-dx: -1; --eqb-popover-dy: 0; }
+.eqb-popover[data-side='left'] { --eqb-popover-dx: 1; --eqb-popover-dy: 0; }
+.eqb-popover[data-side='bottom'] { --eqb-popover-dx: 0; --eqb-popover-dy: -1; }
+.eqb-popover[data-side='top'] { --eqb-popover-dx: 0; --eqb-popover-dy: 1; }
+
+@keyframes eqb-popover-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--motion-reveal-shift) * var(--eqb-popover-dx, -1)) calc(var(--motion-reveal-shift) * var(--eqb-popover-dy, 0));
+  }
+}

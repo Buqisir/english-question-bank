@@ -45,6 +45,8 @@
  *   用来把触发键画成字段的样子（不是 .eqb-button，不进顶栏 FluidHoverList 的滑块，也不吃 button.css 的悬停底）。
  * - focusChecked：打开时焦点先落在勾着的那一项（下拉选值的习惯：打开就停在当前值上）；勾着的那项用不了时照旧落第一个可用项。
  *   题组「⋯」里的「前置分页」也是勾选项，但那里不该打开就停在它上面，所以默认关。
+ *
+ * BUB-376（草稿卷工作台改版，2026-12-06）补了 shortcut：项最右边一段快捷键提示，读屏走 aria-keyshortcuts，提示字本身 aria-hidden。
  */
 
 import {
@@ -84,6 +86,12 @@ export type MenuAction = {
   checked?: boolean
   /** 项下面一行小字，比如这一项为什么用不了。禁用项上也照常显示，字不变淡。 */
   description?: string
+  /**
+   * 快捷键提示，显示在项的最右边（12px、次要字色），同时写进 aria-keyshortcuts（键名用 WAI-ARIA 写法，如 "Alt+ArrowUp"）。
+   * label 是给人看的写法（如「Alt ↑」）。只在这个键在当前焦点位置真能用时才给（BUB-376：原型里卷面上按 Delete 没用、
+   * 菜单却写着 Delete，读的人会以为能按）。
+   */
+  shortcut?: { label: string; aria: string }
 }
 
 export type MenuSeparator = { key: string; separator: true }
@@ -382,6 +390,7 @@ export function Menu({
                 'aria-labelledby': labelId,
                 'aria-describedby': noteId,
                 'data-has-note': noteId ? '' : undefined,
+                'aria-keyshortcuts': entry.shortcut?.aria,
                 tabIndex: -1,
                 // 可勾选项换成 menuitemcheckbox，盖掉上面的 menuitem。
                 ...(entry.checked !== undefined
@@ -399,6 +408,7 @@ export function Menu({
                   ) : (
                     <span className="eqb-menu-item-label">{entry.label}</span>
                   )}
+                  {entry.shortcut && <span className="eqb-menu-item-shortcut" aria-hidden="true">{entry.shortcut.label}</span>}
                   {entry.checked && <Check className="eqb-menu-item-check" size={16} aria-hidden="true" />}
                 </>
               )

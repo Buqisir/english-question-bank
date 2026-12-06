@@ -1,0 +1,59 @@
+/**
+ * 对象工具条（BUB-376 草稿卷工作台改版，2026-12-06；规格「规范补充：构件」四）。
+ *
+ * 贴在被选中的那一块自己那一页的右上角，放这块能做的事（草稿卷：换篇、更多）。
+ * 一次只有一条，跟着选中走；没选中就没有。
+ *
+ * - 样子：e2，圆角 12，内边距 4，键间距 2；里面放 Button sm 的文字键，最后一个通常是 Menu（更多）。
+ * - 位置：outside（默认）浮在块的右上角外面；块上面紧挨着别的字（第一页卷名）时用 inside，放进块的右上角。
+ * - 动效：出现用 transition + @starting-style，只变透明度，不挪。连续点不同的块时过渡能从半路接上，
+ *   不会每次从头闪一下（emil-design-eng：会被打断的界面用 transition，不用 keyframes）。
+ * - busy：卷面在重排时设 true，工具条淡出且点不了，排好再淡回来。
+ * - 键盘：role=toolbar，←→ 在键之间走，Home / End 到头尾（WAI-ARIA toolbar 模式）。
+ */
+
+import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import './objectToolbar.css'
+
+export type ObjectToolbarProps = {
+  /** 读屏名字，写明是哪一块的工具，例如「阅读 A（原卷 C 篇）的工具」。 */
+  label: string
+  placement?: 'outside' | 'inside'
+  busy?: boolean
+  className?: string
+  children: ReactNode
+}
+
+const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+
+export function ObjectToolbar({ label, placement = 'outside', busy = false, className, children }: ObjectToolbarProps) {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+    if (!keys.includes(event.key) || !ref.current) return
+    const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE))
+    if (!items.length) return
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    let next = at
+    if (event.key === 'ArrowLeft') next = at <= 0 ? items.length - 1 : at - 1
+    if (event.key === 'ArrowRight') next = at >= items.length - 1 ? 0 : at + 1
+    if (event.key === 'Home') next = 0
+    if (event.key === 'End') next = items.length - 1
+    event.preventDefault()
+    items[next]?.focus()
+  }
+  return (
+    <div
+      ref={ref}
+      role="toolbar"
+      aria-label={label}
+      aria-busy={busy || undefined}
+      className={['eqb-object-toolbar', className].filter(Boolean).join(' ')}
+      data-placement={placement}
+      data-busy={busy ? '' : undefined}
+      onKeyDown={onKeyDown}
+    >
+      {children}
+    </div>
+  )
+}

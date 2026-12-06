@@ -270,6 +270,7 @@ const registry = {
   'scripts/verify-c8-my-space-contracts.mjs',
   'scripts/smoke-c8-my-space.mjs',
   'scripts/verify-shared-menu-scroll.mjs',
+  'scripts/verify-shared-workbench-primitives.mjs',
   'scripts/verify-draft-student-field.mjs',
   'scripts/verify-genre-truth.mjs',
   'scripts/verify-generated-docx-disconnected.mjs',

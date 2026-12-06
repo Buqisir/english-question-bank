@@ -1,0 +1,28 @@
+/* 浮动提示（Tooltip.tsx，BUB-376）。e3，圆角 8，字 12；只淡入，接着看的那次不淡入。 */
+.eqb-tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  box-sizing: border-box;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-3);
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-xs);
+  line-height: 1.7;
+  pointer-events: none;
+  animation: eqb-tooltip-in var(--motion-reveal);
+}
+
+.eqb-tooltip[data-instant] {
+  animation: none;
+}
+
+@keyframes eqb-tooltip-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,11 @@
+/* 可排序列表（Sortable.tsx，BUB-376）。拖起的那一行浮起来用 e2（DESIGN §4：拖动中的东西是 e2，不是 e3）。 */
+.eqb-sortable-item {
+  position: relative;
+}
+
+.eqb-sortable-item[data-dragging] {
+  z-index: 2;
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+}

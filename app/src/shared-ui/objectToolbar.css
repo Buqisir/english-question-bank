@@ -1,0 +1,37 @@
+/* 对象工具条（ObjectToolbar.tsx，BUB-376）。e2，圆角 12，内边距 4（键圆角 8，同心）。 */
+.eqb-object-toolbar {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: var(--eqb-space-1);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+  opacity: 1;
+  transition: opacity var(--motion-reveal);
+}
+
+@starting-style {
+  .eqb-object-toolbar {
+    opacity: 0;
+  }
+}
+
+/* 浮在块的右上角外面（默认）。 */
+.eqb-object-toolbar[data-placement='outside'] {
+  right: -8px;
+  bottom: calc(100% + 6px);
+}
+
+/* 块上面紧挨着别的字时，放进块的右上角，标题行下面。 */
+.eqb-object-toolbar[data-placement='inside'] {
+  right: var(--eqb-space-1);
+  top: 20px;
+}
+
+/* 卷面重排中：淡出、点不了。 */
+.eqb-object-toolbar[data-busy] {
+  opacity: 0;
+  pointer-events: none;
+}

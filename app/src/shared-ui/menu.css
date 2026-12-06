@@ -68,6 +68,19 @@
   color: var(--eqb-color-danger-text);
 }
 
+/* 快捷键提示（BUB-376）：靠右，12px 次要字色；同一项又有勾时，勾排在提示后面。 */
+.eqb-menu-item-shortcut {
+  margin-left: auto;
+  padding-left: var(--eqb-space-3);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.eqb-menu-item-shortcut + .eqb-menu-item-check {
+  margin-left: var(--eqb-space-2);
+}
+
 /* 可勾选项（role=menuitemcheckbox）：勾在最右边，没勾时不画（Owner 2026-11-14 决定 #15）。 */
 .eqb-menu-item-check {
   margin-left: auto;
