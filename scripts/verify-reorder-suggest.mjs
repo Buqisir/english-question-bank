@@ -360,8 +360,10 @@ async function runPhaseB(browser) {
       // A change on the print loads the new pages out of sight; the shown page never goes blank.
       await page.evaluate(() => {
         window.__printSamples = []
+        const run = (window.__printSampleRun = (window.__printSampleRun || 0) + 1)
         const tick = () => {
-          const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader)')?.contentDocument
+          if (window.__printSampleRun !== run) return
+          const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')?.contentDocument
           window.__printSamples.push({ frames: document.querySelectorAll('.draft-a4-sheet iframe').length,
             text: (doc?.body?.innerText || '').length, ready: doc?.readyState, fonts: doc?.fonts?.status })
           if (!window.__stopPrintSamples) requestAnimationFrame(tick)
@@ -382,9 +384,12 @@ async function runPhaseB(browser) {
         await page.evaluate(() => {
           window.__stopPrintSamples = false
           window.__printSamples = []
+          const run = (window.__printSampleRun = (window.__printSampleRun || 0) + 1)
+          // 每一轮取样自己一个号：上一轮最后一帧晚到时不往这一轮里塞样本（第 3 步旧页多留 120ms 淡走，碰上过）。
           const tick = () => {
+            if (window.__printSampleRun !== run) return
             const box = document.querySelector('.draft-a4-sheet')
-            const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader)')
+            const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')
             const doc = frame?.contentDocument
             const frameA3 = Boolean(doc?.querySelector('.a3-face'))
             // The frame is wider than the paper (a shadow gutter each side); measure the paper itself.

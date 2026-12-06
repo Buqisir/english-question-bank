@@ -709,7 +709,7 @@ async function previewAndExportScenario() {
       return route.fulfill({ json: { draftPaper: draft } })
     })
     await page.goto(url)
-    await page.frameLocator('.draft-a4-sheet iframe').locator('[data-test-render="1"]').waitFor()
+    await page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)').locator('[data-test-render="1"]').waitFor()
     await page.getByRole('button', { name: '导出', exact: true }).click()
     await page.getByRole('menuitem', { name: '下载学生卷', exact: true }).click()
     await exportStarted.promise
@@ -717,7 +717,7 @@ async function previewAndExportScenario() {
     await removedPreviewStarted.promise
     await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
     if (baseline) await settle(page)
-    else await page.frameLocator('.draft-a4-sheet iframe').locator('[data-test-render="3"] [data-group-id="group-A-1"]').waitFor()
+    else await page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)').locator('[data-test-render="3"] [data-group-id="group-A-1"]').waitFor()
     assert(failedPreview.some(error => /aborted|cancel/i.test(error)), JSON.stringify(failedPreview))
     removedPreviewRelease.resolve()
     const download = page.waitForEvent('download')

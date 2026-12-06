@@ -932,6 +932,35 @@
   visibility: hidden;
 }
 
+/* BUB-376 第 3 步第二拍：刚换下来的旧页盖在新页上面，只变透明度淡走（--motion-state 120ms），两页同时交叉；
+   淡完由脚本卸掉。删后钉位时脚本给它一个 translate，和窗口滚过的距离抵消。不接鼠标，读屏不念。 */
+.draft-a4-sheet iframe.draft-preview-leaving {
+  animation: draft-preview-leave var(--motion-state) forwards;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  z-index: 1;
+}
+
+@keyframes draft-preview-leave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* 第二拍「落地」：位置真变了的那一组（挪、拖、撤销删）在选中框里铺一下雾蓝底，160 进、停 0.9 秒、220 出（共 1.28 秒）。
+   只变底色，不挪、不放大；减少动态效果时也照样淡（只是颜色）。 */
+.draft-selection-ring[data-flash] {
+  animation: draft-landing-flash 1280ms linear;
+}
+
+@keyframes draft-landing-flash {
+  0% { background-color: rgb(var(--eqb-select-ink) / 0); }
+  12.5% { background-color: rgb(var(--eqb-select-ink) / 0.08); }
+  82.8% { background-color: rgb(var(--eqb-select-ink) / 0.08); }
+  100% { background-color: rgb(var(--eqb-select-ink) / 0); }
+}
+
 /* 工具条里的「换篇」「更多」：读屏名字要念「换篇：换一篇相似篇章」「更多题组操作」（Owner 2026-11-14 决定 #5，名字以看得见的字开头），
    Button 有字时不收 aria-label，所以这两个键手写，样子照 Button 的 quiet / sm：透明底、悬停淡墨、开着时选中底。 */
 .draft-object-toolbar .draft-tool-button {

@@ -204,6 +204,10 @@ type OrderFailure = {
   uncertain: boolean
 }
 
+function layoutShape(items: readonly DraftPaperItem[]): LayoutShape {
+  return items.map((item) => ({ groupId: item.groupId, pageBreakBefore: Boolean(item.pageBreakBefore) }))
+}
+
 function itemsInOrder(items: DraftPaperItem[], ids: string[]): DraftPaperItem[] | null {
   if (items.length !== ids.length) return null
   const byId = new Map(items.map(item => [item.id, item]))
@@ -274,6 +278,25 @@ const PREVIEW_SHADOW_GUTTER_PX = 48
 const SLOW_WAIT_MS = 1200
 // 连着改（连删几组、连点上移）只排最后那一次。服务器重排约 0.3 秒（BUB-325 常驻页），等太久反而显慢。
 const PAGINATION_DEBOUNCE_MS = 150
+
+// BUB-376 第 3 步「两拍」（Owner 2026-12-06 定稿）。第一拍（点下去那一下）：删的组压到 30%，挪、换的组压到 60%，
+// 工具条淡出。第二拍（新卷面到了）：新旧两页同时交叉淡变（--motion-state 120ms），目标组看不见时滚过去
+// （220ms，停在离顶约 120px），位置真变了才闪一下雾蓝底（160 进、停 0.9 秒、220 出；删不闪）。
+const DIM_REMOVED_OPACITY = 0.3
+const DIM_MOVING_OPACITY = 0.6
+const LANDING_SCROLL_MS = 220
+const LANDING_SCROLL_TOP_PX = 120
+const LANDING_FLASH_MS = 160 + 900 + 220
+// 第二拍要等到的那一次改动：哪一组、改之前在哪、落地后要不要滚过去 / 闪。键盘做的不带动效（DESIGN §5「有用才动」）。
+type LandingPlan = {
+  generation: number
+  groupId: string
+  before: GroupGeometry | null
+  animate: boolean
+  sawStale: boolean
+}
+// 卷面上「排好的」那一版题组（按组认，删后撤销回来的项 id 会变）。排版失败时按它退回（「没排成，已恢复」）。
+type LayoutShape = { groupId: string; pageBreakBefore: boolean }[]
 
 // The iframe is the paper's native width plus a shadow gutter on each side, scaled
 // to fit, and shifted left so the paper itself stays centered in the box.
@@ -484,6 +507,19 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [hoverGroupId, setHoverGroupId] = useState<string | null>(null)
   // 每一组的选中框和工具条的位置，和 groupAnchors 一起量。
   const [groupGeometry, setGroupGeometry] = useState<Record<string, GroupGeometry>>({})
+  // 第 3 步「两拍」：第二拍要落到哪一组（见 planLanding）；落地后闪一下的那一组；第一拍压到 60% 的组（挪、换）。
+  const landingRef = useRef<LandingPlan | null>(null)
+  const [landingTick, setLandingTick] = useState(0)
+  const [landingFlash, setLandingFlash] = useState<{ groupId: string; token: number } | null>(null)
+  const [movingGroupIds, setMovingGroupIds] = useState<readonly string[]>([])
+  // 删后「下一组钉在原处」：删之前它在纸栏里的位置；新卷面换上那一下把窗口滚回去，旧页反着挪同样多，看着不跳。
+  const removalAnchorRef = useRef<{ groupId: string; top: number } | null>(null)
+  // 排版没成功时退回去：上一次排好的题组表，和「没排成，已恢复 · 重试」提示。
+  const renderedShapeRef = useRef<{ surface: string; shape: LayoutShape } | null>(null)
+  const rollbackSeenRef = useRef<string | null>(null)
+  // goal：退回的目标（排好的那一版）；reverted：已经退回去了（这时才给「重试」）。
+  const [rollbackToast, setRollbackToast] = useState<{ at: number; attempted: LayoutShape; goal: string; reverted: boolean } | null>(null)
+  const rollbackSawSaveRef = useRef(false)
 
   // similar-workbench-swap (E7, plan.md "抽屉"): `swapSeedItemId` is null in
   // 目录态, a DraftPaperItem.id in 抽屉态 — never a groupId, since 替换 needs
@@ -762,6 +798,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           setPaginationStatus('ready')
           setPaginationError(null)
           setPaginationSuggestions({ pageBreakSuggestions: result.pageBreakSuggestions, pageBreakSuggestionsByForm: result.pageBreakSuggestionsByForm })
+          renderedShapeRef.current = { surface: surfaceKey, shape: layoutShape(draftPaper.items) }
         })
         .catch((error) => {
           if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return
@@ -810,20 +847,24 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     seq: number
     shown: PreviewFrame | null
     loading: PreviewFrame | null
-  }>({ html: '', seq: 0, shown: null, loading: null })
+    // 第 3 步第二拍：刚被换下来的旧页，盖在新页上面淡走（120ms），淡完卸掉。
+    leaving: PreviewFrame | null
+    leavingShift: number
+  }>({ html: '', seq: 0, shown: null, loading: null, leaving: null, leavingShift: 0 })
   if (previewFrames.html !== previewHtml) {
     const seq = previewFrames.seq + 1
     const next: PreviewFrame = { id: seq, html: previewHtml, a3: draftPaper?.printForm === 'a3' }
     setPreviewFrames(!previewHtml
-      ? { html: '', seq, shown: null, loading: null }
+      ? { html: '', seq, shown: null, loading: null, leaving: null, leavingShift: 0 }
       : !previewFrames.shown
-        ? { html: previewHtml, seq, shown: next, loading: null }
+        ? { html: previewHtml, seq, shown: next, loading: null, leaving: null, leavingShift: 0 }
         : previewFrames.shown.html === previewHtml
           ? { ...previewFrames, html: previewHtml, seq, loading: null }
           : { ...previewFrames, html: previewHtml, seq, loading: next })
   }
   const shownFrame = previewFrames.shown
   const loadingFrame = previewFrames.loading
+  const leavingFrame = previewFrames.leaving
   // 纸框（is-a3、缩放）跟着眼前这一页走，不跟着刚选的纸型走：A4↔A3 切换时旧页
   // 留在前面直到新页换上，框不能先变（审查 Must Fix：旧 A3 面溢出 A4 框）。
   // Each iframe scales by its own paper type; the frame chrome follows the
@@ -872,11 +913,22 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       style.id = 'draft-optimistic-dim'
       doc.head.append(style)
     }
-    style.textContent = removed.size === 0 ? '' : `@media screen {
+    // 第 3 步第一拍：挪、换的那一组压到 60%，等新卷面到了随旧页一起淡走。
+    const moving = previewStale ? movingGroupIds.filter((id) => !removed.has(id)) : []
+    const rule = (ids: Iterable<string>, opacity: number) => `  ${[...ids].map(id => `section.question-group[data-group-id="${CSS.escape(id)}"]`).join(',\n  ')} { opacity: ${opacity}; }`
+    style.textContent = removed.size === 0 && moving.length === 0 ? '' : `@media screen {
   section.question-group { transition: opacity 120ms ease-out; }
-  ${[...removed].map(id => `section.question-group[data-group-id="${CSS.escape(id)}"]`).join(',\n  ')} { opacity: 0.22; }
+${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0 ? rule(moving, DIM_MOVING_OPACITY) : ''].filter(Boolean).join('\n')}
 }`
-  }, [railItems, previewReady, sheetMode, shownFrame?.id])
+  }, [railItems, previewReady, sheetMode, shownFrame?.id, previewStale, movingGroupIds])
+  // 第一拍压暗的组：卷面跟上了（或没改成）就不再压。
+  useEffect(() => {
+    function clearMoving() { setMovingGroupIds((ids) => (ids.length === 0 ? ids : [])) }
+    if (previewStale) return
+    clearMoving()
+    // 没换新页就跟上了（没删成、卷面排失败）：钉位不再用。
+    removalAnchorRef.current = null
+  }, [previewStale])
   // 改动已经存上、重排卷面却没成功（2026-12-02，Owner 报「删了还在」）：留着的旧卷面是改之前的样子，
   // 删掉的题组还印在上面。这时卷面压暗、写明「已保存，卷面没刷新」，顶栏也不只写「已保存」。
   const previewOutdated = previewFailed && Boolean(previewHtml) && paginatedLayoutKey !== previewLayoutKey
@@ -978,7 +1030,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (height) setNativeContentHeight(height)
       swappedFrameRef.current = frameId
       setPreviewFrames((current) => current.loading?.id === frameId
-        ? { ...current, shown: current.loading, loading: null } : current)
+        // 换纸型（A4↔A3）不交叉淡变：纸框跟着新页一下变了，旧页在新框里对不上，直接换。
+        ? { ...current, shown: current.loading, loading: null, leaving: current.shown?.a3 === current.loading.a3 ? current.shown : null, leavingShift: 0 }
+        : current)
     }
     // Force a layout first so the page's text has asked for its fonts; on a cold
     // cache fonts.ready would otherwise resolve before any font started loading.
@@ -987,6 +1041,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (fontsReady) fontsReady.then(swap, swap)
     else swap()
   }
+  function dropLeavingFrame(frameId: number) {
+    setPreviewFrames((current) => (current.leaving?.id === frameId ? { ...current, leaving: null, leavingShift: 0 } : current))
+  }
+  // 淡走的动画没跑完（标签页在后台、动画被关掉）也按时卸掉旧页。
+  useEffect(() => {
+    if (!leavingFrame) return
+    const id = leavingFrame.id
+    const timer = window.setTimeout(() => dropLeavingFrame(id), 400)
+    return () => window.clearTimeout(timer)
+  }, [leavingFrame])
   // A swapped-in frame has already loaded, so its onLoad will not fire again: measure it now.
   useLayoutEffect(() => {
     if (shownFrame && swappedFrameRef.current === shownFrame.id) {
@@ -994,6 +1058,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       // Focus inside the old page fell to <body> when it was removed; drop its ring.
       if (document.activeElement !== iframeRef.current) setPreviewKeyFocus(false)
       handleIframeLoad()
+      // 删后选中的下一组钉在原处（第 3 步）：它在新页上往上挪了多少，窗口就跟着滚多少；
+      // 还在淡走的旧页反着挪同样多，换页那一下两页上的字都不跳。
+      const anchor = removalAnchorRef.current
+      removalAnchorRef.current = null
+      const now = anchor ? measureGroupGeometry(anchor.groupId) : null
+      if (anchor && now) {
+        const before = window.scrollY
+        window.scrollBy({ top: now.blocks[0].top - anchor.top, behavior: 'instant' })
+        const shift = window.scrollY - before
+        if (shift !== 0) setPreviewFrames((current) => (current.leaving ? { ...current, leavingShift: shift } : current))
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownFrame?.id])
@@ -1166,7 +1241,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
       if (!removedItem) return
       event.preventDefault()
-      undoDelete()
+      undoDelete(false)
       return
     }
     if (!selectedItem || mod) return
@@ -1186,7 +1261,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       first.focus()
     } else if (onPaper && event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault()
-      moveItem(selectedItem.id, event.key === 'ArrowUp' ? -1 : 1)
+      moveItem(selectedItem.id, event.key === 'ArrowUp' ? -1 : 1, false)
     } else if (onPaper && event.key === 'Delete' && !event.altKey && !event.repeat) {
       event.preventDefault()
       const from = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
@@ -1397,6 +1472,191 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (last && last !== active) last.focus()
   }, [draftGeneration, layoutSavesPending, nonMissingItems, previewStale, surfaceReady, groupAnchors])
 
+  // 排版没成功（Owner 2026-12-06「没排成，已恢复 · 重试」）：改动已经存上、卷面没排出来时，把题组表退回卷面上那一版，
+  // 卷面和左栏又对得上；提示不自己消失，「重试」再做一遍刚才那次改动。认得出的只有四种：只改了顺序、
+  // 只改了一组的前置分页、只移出了几组（撤销提示还在）、只换了一篇（撤销替换还在）。别的照旧写「卷面没刷新」和「重试」。
+  function planLayoutChange(items: readonly DraftPaperItem[], target: LayoutShape, direction: 'revert' | 'redo'): (() => Promise<unknown> | unknown) | null {
+    const current = layoutShape(items)
+    if (JSON.stringify(current) === JSON.stringify(target)) return null
+    const currentIds = current.map((entry) => entry.groupId)
+    const targetIds = target.map((entry) => entry.groupId)
+    const sameGroups = currentIds.length === targetIds.length && [...currentIds].sort().join('\n') === [...targetIds].sort().join('\n')
+    if (sameGroups && currentIds.join('\n') !== targetIds.join('\n')) {
+      // 只改了顺序（前置分页跟着各自的组走，没变）。
+      const breaks = new Map(target.map((entry) => [entry.groupId, entry.pageBreakBefore]))
+      if (current.some((entry) => breaks.get(entry.groupId) !== entry.pageBreakBefore)) return null
+      const byGroup = new Map(items.map((item) => [item.groupId, item]))
+      const ordered = targetIds.map((groupId) => byGroup.get(groupId)).filter((item): item is DraftPaperItem => Boolean(item))
+      return () => queueOrder(renumberItems(ordered))
+    }
+    if (sameGroups) {
+      const changed = current.filter((entry, index) => entry.pageBreakBefore !== target[index].pageBreakBefore)
+      const item = changed.length === 1 ? items.find((entry) => entry.groupId === changed[0].groupId) : null
+      return item ? () => togglePageBreak(item, !item.pageBreakBefore) : null
+    }
+    if (direction === 'revert' && currentIds.length < targetIds.length) {
+      // 只移出了几组：剩下的顺序没变，移出的那几组都还在「撤销」提示里。
+      const kept = new Set(currentIds)
+      if (targetIds.filter((groupId) => kept.has(groupId)).join('\n') !== currentIds.join('\n')) return null
+      const missing = targetIds.filter((groupId) => !kept.has(groupId))
+      const undoable = new Set([removedItem, ...removedEarlier].filter((entry) => entry?.generation === draftGeneration).map((entry) => entry!.groupId))
+      if (!removedItem || missing.some((groupId) => !undoable.has(groupId)) || undoable.size !== missing.length) return null
+      return () => {
+        const done = undoDelete(false)
+        landingRef.current = null
+        return done
+      }
+    }
+    if (direction === 'redo' && currentIds.length > targetIds.length) {
+      const kept = new Set(targetIds)
+      if (currentIds.filter((groupId) => kept.has(groupId)).join('\n') !== targetIds.join('\n')) return null
+      const gone = items.filter((item) => !kept.has(item.groupId))
+      return async () => {
+        for (const item of gone) await deleteItem(item)
+      }
+    }
+    if (currentIds.length === targetIds.length) {
+      // 只换了一篇：一个位置上的组不一样，别处都一样。
+      const at = currentIds.findIndex((groupId, index) => groupId !== targetIds[index])
+      if (at < 0 || currentIds.some((groupId, index) => index !== at && groupId !== targetIds[index])) return null
+      if (current[at].pageBreakBefore !== target[at].pageBreakBefore) return null
+      const item = items[at]
+      if (direction === 'revert') {
+        const snapshot = replaceUndoSnapshot
+        return snapshot && snapshot.addedItemId === item.id && snapshot.originalGroupId === targetIds[at] ? () => undoSwapReplace() : null
+      }
+      return () => withLayoutSave(() => replaceItem(item.id, targetIds[at]))
+    }
+    return null
+  }
+
+  useLayoutEffect(() => {
+    if (sheetMode || paginationStatus !== 'error' || !paginationError) return
+    if (rollbackSeenRef.current === renderedPaginationKey) return
+    rollbackSeenRef.current = renderedPaginationKey
+    const rendered = renderedShapeRef.current
+    const confirmed = confirmedDraftRef.current
+    if (!rendered || rendered.surface !== surfaceKey || !confirmed || layoutSavesPending > 0 || writeUncertainRef.current) return
+    const revert = planLayoutChange(confirmed.items, rendered.shape, 'revert')
+    if (!revert) return
+    rollbackSawSaveRef.current = false
+    setRollbackToast({ at: Date.now(), attempted: layoutShape(confirmed.items), goal: JSON.stringify(rendered.shape), reverted: false })
+    void revert()
+    // 闸门没让它发出去（不会有保存回来）：不留提示，照旧写「卷面没刷新」。
+    if (!layoutOwnerRef.current) setRollbackToast(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetMode, paginationStatus, paginationError, renderedPaginationKey])
+
+  // 退回的保存回来了：题组表回到排好的那一版才给「重试」；没退回去（保存没成功）就不留这条提示，顶栏照旧说哪里没成功。
+  // 退回以后又改了别的：「重试」对不上了，提示收起。
+  useEffect(() => {
+    function updateRollback(next: typeof rollbackToast) { setRollbackToast(next) }
+    if (!rollbackToast || !draftPaper) return
+    const shape = JSON.stringify(layoutShape(draftPaper.items))
+    if (rollbackToast.reverted) {
+      if (shape !== rollbackToast.goal) updateRollback(null)
+      return
+    }
+    if (layoutSavesPending > 0) {
+      rollbackSawSaveRef.current = true
+      return
+    }
+    if (shape === rollbackToast.goal) updateRollback({ ...rollbackToast, reverted: true })
+    else if (rollbackSawSaveRef.current) updateRollback(null)
+  }, [draftPaper, rollbackToast, layoutSavesPending])
+
+  function retryRolledBack() {
+    const toast = rollbackToast
+    setRollbackToast(null)
+    const confirmed = confirmedDraftRef.current
+    if (!toast?.reverted || !confirmed || JSON.stringify(layoutShape(confirmed.items)) !== toast.goal) return
+    const redo = planLayoutChange(confirmed.items, toast.attempted, 'redo')
+    if (redo) void redo()
+  }
+
+  // 第 3 步第二拍：记下这一组改之前在哪，等卷面跟上（previewStale 先变 true 再变 false）以后落地。
+  // 后一次改动顶掉前一次（连着改只落最后一次）。animate=false（键盘）时落地不滚动画、不闪，看不见时直接跳过去。
+  function planLanding(groupId: string, animate: boolean) {
+    landingRef.current = {
+      generation: draftGeneration,
+      groupId,
+      before: surfaceReady ? measureGroupGeometry(groupId) : null,
+      animate,
+      sawStale: false,
+    }
+    setLandingTick((tick) => tick + 1)
+  }
+
+  useEffect(() => {
+    const plan = landingRef.current
+    if (!plan) return
+    if (plan.generation !== draftGeneration) {
+      landingRef.current = null
+      return
+    }
+    if (previewStale) {
+      plan.sawStale = true
+      return
+    }
+    // 改动没发出去（被闸门挡下）：卷面一直没变旧，等下一次改动顶掉它。
+    if (!plan.sawStale || !surfaceReady) return
+    const now = measureGroupGeometry(plan.groupId)
+    landingRef.current = null
+    if (!now) return
+    const first = now.blocks[0]
+    const was = plan.before?.blocks[0]
+    // 位置没变（没改成、排版失败退回、挪到同一处）：不滚、不闪。
+    if (was && Math.abs(first.top - was.top) < 2 && Math.abs(first.left - was.left) < 2) return
+    const col = paperColRef.current?.getBoundingClientRect()
+    if (col) {
+      const top = col.top + first.top
+      const visible = top >= 56 && top + Math.min(first.height, 160) <= window.innerHeight
+      if (!visible) scrollPaperTo(window.scrollY + top - LANDING_SCROLL_TOP_PX, plan.animate)
+    }
+    if (plan.animate) setLandingFlash({ groupId: plan.groupId, token: Date.now() })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landingTick, previewStale, surfaceReady, draftGeneration, groupGeometry])
+
+  useEffect(() => {
+    if (!landingFlash) return
+    const token = landingFlash.token
+    const timer = window.setTimeout(() => setLandingFlash((current) => (current?.token === token ? null : current)), LANDING_FLASH_MS)
+    return () => window.clearTimeout(timer)
+  }, [landingFlash])
+
+  // 落地滚动：220ms、起停都稳（--ease-in-out 的近似）；减少动态效果或键盘做的直接到位。用户一滚轮、一按键就停。
+  function scrollPaperTo(target: number, animate: boolean) {
+    scrollSettleCancelRef.current?.()
+    const to = Math.max(0, Math.min(target, document.documentElement.scrollHeight - window.innerHeight))
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!animate || reduce) {
+      window.scrollTo({ top: to, behavior: 'instant' })
+      return
+    }
+    const from = window.scrollY
+    const start = performance.now()
+    let frame = 0
+    const cancel = () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('wheel', cancel)
+      window.removeEventListener('touchstart', cancel)
+      window.removeEventListener('keydown', cancel)
+      if (scrollSettleCancelRef.current === cancel) scrollSettleCancelRef.current = null
+    }
+    scrollSettleCancelRef.current = cancel
+    window.addEventListener('wheel', cancel, { passive: true })
+    window.addEventListener('touchstart', cancel, { passive: true })
+    window.addEventListener('keydown', cancel)
+    const step = (time: number) => {
+      const t = Math.min(1, (time - start) / LANDING_SCROLL_MS)
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+      window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' })
+      if (t < 1) frame = window.requestAnimationFrame(step)
+      else cancel()
+    }
+    frame = window.requestAnimationFrame(step)
+  }
+
   // 从工具条「更多」里移除（或选中时按 Delete）：删完选中下一组，没有下一组就选上一组（Owner 2026-12-06 留下的做法），
   // 焦点落到它工具条上的「更多」；卷面重排期间工具条先淡出，排好再出来（见上面的 effect 等「排好」）。
   function removeFromGroupMenu(item: DraftPaperItem, trigger: HTMLElement | null) {
@@ -1404,6 +1664,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const at = nonMissingItems.findIndex((entry) => entry.id === item.id)
     const neighbourId = (nonMissingItems[at + 1] ?? nonMissingItems[at - 1])?.groupId ?? null
     setSelectedGroupId(neighbourId)
+    // 删不闪；下一组看得见时钉在原处（换新页那一下窗口跟着滚，见 shownFrame 换页的 layout effect）。
+    landingRef.current = null
+    removalAnchorRef.current = null
+    const neighbour = neighbourId && !sheetMode && surfaceReady ? measureGroupGeometry(neighbourId) : null
+    const col = paperColRef.current?.getBoundingClientRect()
+    if (neighbourId && neighbour && col) {
+      const top = col.top + neighbour.blocks[0].top
+      if (top + neighbour.blocks[0].height > 0 && top < window.innerHeight) removalAnchorRef.current = { groupId: neighbourId, top: neighbour.blocks[0].top }
+    }
     if (trigger) {
       pendingFocusRef.current = {
         kind: 'remove',
@@ -1706,11 +1975,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setReplaceUndoSnapshot(null)
   }
 
-  function moveItem(itemId: string, direction: -1 | 1) {
+  // animate=false：键盘（Alt+↑↓）挪的，落地不滚动画、不闪（DESIGN §5「有用才动」）。
+  function moveItem(itemId: string, direction: -1 | 1, animate = true) {
     const items = optimisticOrderRef.current ?? confirmedDraftRef.current?.items
     if (!items) return false
     const next = reorderItems(items, itemId, direction)
-    return next !== items && queueOrder(next)
+    if (next === items || !queueOrder(next)) return false
+    const groupId = items.find((item) => item.id === itemId)?.groupId
+    if (groupId) {
+      planLanding(groupId, animate)
+      setMovingGroupIds([groupId])
+    }
+    return true
   }
 
   function handleDrop(targetId: string) {
@@ -1718,7 +1994,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!items || !draggedItemId) return
     const next = moveItemTo(items, draggedItemId, targetId)
     setDraggedItemId(null)
-    if (next !== items) queueOrder(next)
+    const groupId = items.find((item) => item.id === draggedItemId)?.groupId
+    if (next !== items && queueOrder(next) && groupId) {
+      planLanding(groupId, true)
+      setMovingGroupIds([groupId])
+    }
   }
 
   // 走查卡点 2：分页、删、撤销删、换篇、撤销换篇、加入这六处都套一层
@@ -1917,11 +2197,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
   }
 
-  function undoDelete() {
+  // animate=false：⌘Z 撤销的，落地不滚动画、不闪。
+  function undoDelete(animate = true) {
     if (!draftPaper || !isCurrentDraft() || !removedItem || removedItem.generation !== draftGeneration) return
     const pending = pendingRemovalRef.current
     // 撤销后选中被撤回的那一组（它回到卷上才算选中，见 selectedGroupId）。
     setSelectedGroupId(removedItem.groupId)
+    // 被撤回的那一组回到卷上：位置变了，第二拍滚过去、闪一下。
+    planLanding(removedItem.groupId, animate)
     const earlier = removedEarlier.filter((entry) => entry.generation === draftGeneration)
     if (pending && pending.item.id === removedItem.item.id && !pending.undoRequested) {
       // 删还在路上：这一组先回到左栏，删一回来就接着恢复（见 deleteItemNow）。
@@ -2054,6 +2337,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   function applySwapReplace(candidateGroupId: string) {
     if (!swapSeedItem) return
+    // 第一拍：被换走的那一篇压到 60%；换篇不闪（这一组没挪地方）。
+    setMovingGroupIds([swapSeedItem.groupId])
     return withLayoutSave(() => replaceItem(swapSeedItem.id, candidateGroupId))
   }
 
@@ -2096,6 +2381,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       const observed = draftEditFingerprint(next)
       acceptDraft(next)
       if (observed === expected) {
+        // 选中跟着换上来的那一篇走（原来选的是被换走的那一篇时）。
+        setSelectedGroupId((current) => (current === originalGroupId ? targetGroupId : current))
         if (!undoFingerprint) {
           setReplaceUndoSnapshot({
             addedItemId: request.replacementItemId,
@@ -2674,17 +2961,20 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 </div>
               ) : shownFrame ? (
                 <>
-                  {[shownFrame, loadingFrame].map((frame) => frame && (
+                  {/* 按 id 从小到大排（旧页、眼前这页、正在载入的），React 不挪 iframe 的位置：挪了会重新载入。 */}
+                  {[leavingFrame, shownFrame, loadingFrame].map((frame) => frame && (
                   <iframe
                     key={frame.id}
-                    ref={frame === shownFrame ? iframeRef : loaderRef}
-                    title={frame === shownFrame ? '草稿卷 A4 预览' : '草稿卷 A4 预览（正在载入新分页）'}
+                    ref={frame === shownFrame ? iframeRef : frame === loadingFrame ? loaderRef : undefined}
+                    title={frame === shownFrame ? '草稿卷 A4 预览' : frame === loadingFrame ? '草稿卷 A4 预览（正在载入新分页）' : '草稿卷 A4 预览（上一版）'}
                     srcDoc={frame.html}
-                    onLoad={frame === shownFrame ? handleIframeLoad : () => handleLoaderLoad(frame.id)}
+                    onLoad={frame === shownFrame ? handleIframeLoad : frame === loadingFrame ? () => handleLoaderLoad(frame.id) : undefined}
+                    onAnimationEnd={frame === leavingFrame ? () => dropLeavingFrame(frame.id) : undefined}
                     tabIndex={frame === shownFrame ? undefined : -1}
                     aria-hidden={frame === shownFrame ? undefined : true}
-                    className={frame === shownFrame ? undefined : 'draft-preview-loader'}
+                    className={frame === shownFrame ? undefined : frame === loadingFrame ? 'draft-preview-loader' : 'draft-preview-leaving'}
                     style={{
+                      ...(frame === leavingFrame && previewFrames.leavingShift ? { translate: `0 ${previewFrames.leavingShift}px` } : null),
                       height: `${nativeContentHeight}px`,
                       // a3-imposition (plan.md Must Do 2): the iframe's own
                       // CSS width is fixed to the imposition's native
@@ -2774,13 +3064,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               const geometry = groupGeometry[item.groupId]
               if (!geometry) return null
               const state = item.groupId === selectedGroupId ? 'selected' : item.groupId === hoverGroupId ? 'hover' : 'none'
+              const flash = landingFlash?.groupId === item.groupId ? landingFlash.token : null
               return geometry.blocks.map((box, index) => (
                 <span
-                  key={`${item.id}-${index}`}
+                  // 闪一下时换 key：同一组连着落地两次，动画从头再来。
+                  key={`${item.id}-${index}${flash ? `-${flash}` : ''}`}
                   aria-hidden="true"
                   className="eqb-selection-ring draft-selection-ring"
                   data-ring-group-id={item.groupId}
                   data-state={state}
+                  data-flash={flash ? '' : undefined}
                   style={{
                     top: `${box.top - SELECT_OUTSET_PX}px`,
                     left: `${box.left - SELECT_OUTSET_PX}px`,
@@ -2868,11 +3161,21 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         kind="undo"
         duration={8000}
         className="draft-undo-toast"
-        action={{ label: '撤销', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: undoDelete }}
+        action={{ label: '撤销', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => undoDelete() }}
         onClose={() => {
           setRemovedItem(null)
           setRemovedEarlier([])
         }}
+      />
+      {/* BUB-376 第 3 步：排版没成功、已退回卷面上那一版。不自己消失（Owner 2026-12-06），「重试」再做一遍。 */}
+      <Toast
+        message={rollbackToast ? '没排成，已恢复' : null}
+        token={rollbackToast?.at}
+        kind="error"
+        duration={null}
+        className="draft-undo-toast draft-rollback-toast"
+        action={rollbackToast?.reverted ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: retryRolledBack } : undefined}
+        onClose={() => setRollbackToast(null)}
       />
       {/* similar-workbench-swap (E7, plan.md "替换这篇...可撤销"). */}
       <Toast
