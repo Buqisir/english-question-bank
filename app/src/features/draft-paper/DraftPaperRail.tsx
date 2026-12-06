@@ -149,6 +149,8 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
 
 export type DraftPaperRailProps = {
   items: DraftPaperItem[]
+  /** 跨页 / 跨面的组：行名后面写一个小字签（「跨页」「跨面」），悬停看原因。只是提示，不给按钮（Owner 2026-12-06）。 */
+  crossing?: ReadonlyMap<string, { label: string; reason: string }>
   activeGroupId: string | null
   onItemClick: (groupId: string) => void
   onDragStart: (itemId: string) => void
@@ -183,7 +185,7 @@ type ActivePlate = {
 }
 
 export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
-  const { items, activeGroupId, onItemClick, onDragStart, onDragEnd, onDrop, onMoveItem, onDeleteItem, metaText, blankHalf, swapDrawer, listRef } = props
+  const { items, crossing, activeGroupId, onItemClick, onDragStart, onDragEnd, onDrop, onMoveItem, onDeleteItem, metaText, blankHalf, swapDrawer, listRef } = props
 
   const panelRef = useRef<HTMLDivElement>(null)
   const swapPanelRef = useRef<HTMLElement>(null)
@@ -335,6 +337,7 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
               ? undefined
               : `${label}${sourceNote ? `（${sourceNote}）` : ''} · ${groupTypeText} · ${questionCount} 题`
             const isActive = activeGroupId === item.groupId
+            const crossingTag = offPaper ? undefined : crossing?.get(item.groupId)
 
             function moveFromRail(trigger: HTMLButtonElement, direction: -1 | 1) {
               const reachesBoundary = index + direction === (direction < 0 ? 0 : items.length - 1)
@@ -373,6 +376,7 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
                 <span className="draft-paper-rail-label">
                   {label}
                   {sourceNote && <span className="draft-paper-rail-source">{sourceNote}</span>}
+                  {crossingTag && <span className="draft-paper-rail-tag" title={crossingTag.reason}>{crossingTag.label}</span>}
                 </span>
                 <span className="draft-paper-rail-acts">
                   <Button

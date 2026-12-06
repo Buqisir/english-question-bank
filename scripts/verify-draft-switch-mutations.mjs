@@ -9,6 +9,12 @@ import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
 
+// BUB-376 第 2 步：题组工具条只跟着选中的那一组出现，先在卷面上点一下那一组。
+async function selectGroup(page, index) {
+  await page.frameLocator('iframe[title="草稿卷 A4 预览"]').locator('[data-group-id]').nth(index).click()
+  await page.getByRole('button', { name: '更多题组操作', exact: true }).waitFor()
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const baseline = process.env.BASELINE_REF
 const baselinePaths = [
@@ -136,7 +142,7 @@ async function scenario(kind, switchPath, timing) {
   })
   try {
     await page.goto(url)
-    await page.getByRole('button', { name: '更多题组操作', exact: true }).first().waitFor()
+    await selectGroup(page, 0)
     if (kind === 'delete') {
       await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
       // 构件厂第 4 步：题组「⋯」换成 shared-ui/Menu，「移除」是 menuitem。
@@ -245,7 +251,7 @@ async function failedSwitchFetchScenario() {
   })
   try {
     await page.goto(url)
-    await page.getByRole('button', { name: '更多题组操作', exact: true }).first().waitFor()
+    await selectGroup(page, 0)
     const urlBefore = new URL(page.url()).search
     // Switch to B via the in-component dropdown (the buggy path).
     await page.locator('.draft-more-menu-trigger').click()
@@ -314,7 +320,7 @@ async function failedSwitchFetchRecoveryScenario() {
   })
   try {
     await page.goto(url)
-    await page.getByRole('button', { name: '更多题组操作', exact: true }).first().waitFor()
+    await selectGroup(page, 0)
     // 1. Failed switch to B → previous draft A stays mounted, save-level error,
     //    no load-level "not found" screen, URL stays at A (fix made pushState
     //    success-only, so no stranding B history entry is ever created).
@@ -381,6 +387,7 @@ async function orderFailureScenario(mode) {
     const rows = page.locator('.draft-paper-rail-item')
     const order = () => rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-flip-key')))
     if (baseline) {
+      await selectGroup(page, 0)
       await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
       await page.getByRole('menuitem', { name: '下移', exact: true }).click()
     } else {
@@ -455,6 +462,7 @@ async function replacementReceiptScenario(mode) {
       return json({ draftPaper: draft })
     })
     await page.goto(url)
+    await selectGroup(page, 0)
     await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
     await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     const undo = page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' })

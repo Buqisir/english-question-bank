@@ -426,129 +426,40 @@
    插图放在纸上，纸本身就是白卡片，不另加底。2026-11-14 起整块换成共用的 EmptyState
    （shared-ui/emptyState.css），放在上面 .draft-a4-empty 的居中框里；原来的 .is-blank 两条删掉。 */
 
-/* One persistent tool strip per group. Its paper-relative anchor stays stable
-   while scrolling; wide A4 places the strip on the desk outside the paper. */
-.draft-group-actions {
-  align-items: center;
-  background: var(--panel);
-  border: 0;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: row;
-  gap: 2px;
-  padding: 4px;
+/* BUB-376 第 2 步：选中一组。卷面上每一组都有一个选中框（shared-ui/selection.css 的叠加层画法），
+   平时不显示，悬停 0.4、选中 1；工具条只有一条，贴在被选那一组所在那一页的右上角（ObjectToolbar）。
+   这一层压在卷面（iframe 或整卷页卡片）上面，不接鼠标，只有工具条接。 */
+.draft-selection-ring {
+  z-index: 4;
+}
+
+.draft-object-toolbar-anchor {
   position: absolute;
-  right: 10px;
-  translate: 0 var(--draft-tool-shift, 0px);
-  box-shadow: var(--elev-2);
   z-index: 5;
+  pointer-events: none;
 }
 
-/* 构件厂第 4 步：题组「⋯」换成 shared-ui/Menu 后，它的触发键（.eqb-button）也在这条
-   工具条里。下面这些宽泛的 `.draft-group-actions button` 规则只管还没换的「换篇」开关键和
-   分页小签，所以都加了 :where(:not(.eqb-button))——:where 不加特异度，原来压人和被压的
-   关系（比如 .draft-group-actions .draft-group-suggestion 压过这里）一条不变。 */
-.draft-group-actions button:where(:not(.eqb-button)) {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: var(--eqb-radius-control);
-  color: var(--ink);
-  display: flex;
-  min-height: 32px;
-  justify-content: center;
-  transition: background var(--motion-state), color var(--motion-state), transform var(--motion-press);
-  width: 32px;
+.draft-object-toolbar-anchor .eqb-object-toolbar {
+  pointer-events: auto;
 }
 
-.draft-group-actions button:where(:not(.eqb-button)):hover:not(:disabled) {
-  background: var(--eqb-color-state-hover);
-  color: var(--ink);
+/* 整卷页的卡片被点到时自己会画一圈「当前题组」的虚线（paperBrowsePage.css data-dock-active）。
+   工作台里选中归上面的选中框管，那圈不画，剪刀线照旧。
+   覆盖：本条 (0,4,1) 盖过 paperBrowsePage.css 的 (0,3,1)。 */
+.draft-sheet-surface .paper-browse-group-card.paper-browse-group-card[data-dock-active='true']::after {
+  opacity: 0;
 }
 
-.draft-group-actions button:where(:not(.eqb-button)):active {
-  transform: scale(var(--motion-press-scale-icon));
+.draft-sheet-surface .paper-browse-group-card[data-dock-active='true'] > .paper-browse-scissor-line {
+  opacity: 1;
 }
 
-.draft-group-actions button:where(:not(.eqb-button))[aria-pressed='true'] {
-  background: var(--eqb-color-state-selected);
-  color: var(--ink);
-}
-
-/* 灰态底：「换篇」开着时再悬停深一档。 */
-.draft-group-actions button:where(:not(.eqb-button))[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--eqb-color-state-selected-hover);
-}
-
-.draft-group-actions > button:not(.draft-group-suggestion, .eqb-button) {
-  gap: 6px;
-  min-width: 66px;
-  padding: 0 7px;
-  width: auto;
-}
-
-.draft-group-actions-label {
-  font-size: 12px;
-}
-
-/* A3 (tools sit in the 48px gutter right of the sheet on wide screens) and
-   narrower A4 desks keep the compact vertical stack. */
-.draft-paper-col.is-a3 .draft-group-actions {
-  flex-direction: column;
-  gap: 0;
-  padding: 2px;
-}
-
-.draft-paper-col.is-a3 .draft-group-actions > button:not(.draft-group-suggestion, .eqb-button) {
-  min-width: 32px;
-  padding: 0;
-  width: 32px;
-}
-
-.draft-paper-col.is-a3 .draft-group-actions-label {
-  display: none;
-}
-
-/* The optional page-break hint sits above the strip, without shifting the
-   tools away from their group's anchor when the hint appears. */
-/* 提议和决定（Owner 2026-11-13 定）：分页小签只有提议的样子，不做「已采用」状态：采用后的结果是纸上的
-   分页线，撤回就是去掉同组「⋯」里「前置分页」的勾。2026-11-15 起样子归 Button 的「建议」（tone="suggest"，
-   shared-ui/button.css），这里只留摆法：贴在工具条右上角的上面，隔 8px。
-   覆盖：本条 (0,2,0) 盖过 .eqb-button (0,1,0) 的 position: relative；颜色、字、高度一条不写，都归 button.css。 */
-.draft-group-actions .draft-group-suggestion {
-  position: absolute;
-  bottom: calc(100% + var(--eqb-space-2));
-  right: 0;
-}
-
-/* 圆角：本文件后面的 .draft-group-actions .eqb-button（0,2,0）把工具条里的键按同心规则改成 4px，
-   可小签是贴在工具条外面的，不在那 4px 内边距里，该用 Button 自己的 8px。
-   本条 (0,3,0) 压过那条 (0,2,0)，把圆角还给 --eqb-radius-control。 */
-.draft-group-actions .eqb-button.draft-group-suggestion {
-  border-radius: var(--eqb-radius-control);
-}
-
-/* 触屏点击区：题组工具条是竖着挨在一起的「换篇」「⋯」，属于挤着的，不扩到 44（DESIGN.md「点击区」，Owner 2026-11-20 定）。
- * 「⋯」是中号键，button.css 会给它透明 ::after 往外扩，2026-11-20 手机清点量到它压住上面「换篇」一截（32×32 → 32×24），这里关掉。
- * 覆盖：本条 (0,3,1) 盖过 button.css 的 .eqb-button:not([data-size='sm'])::after (0,2,1)。 */
-@media (pointer: coarse) {
-  .draft-group-actions .eqb-button.draft-group-menu-trigger::after {
-    content: none;
-  }
-}
-
-/* a3-imposition (plan.md Must Do 3, 裁点2): the A3-only seam-anchored
-   sibling of .draft-group-suggestion above — centered on the paper column (the seam it sits on spans the full face
-   width) instead of right-aligned in a per-group action column. */
-/* 2026-11-15 起样子归 Button 的「建议」，这里只留摆法：绝对定位到接缝（top 由 DraftPaperWorkbench.tsx 给）、
-   水平居中、压在卷面之上。居中用 translate 不用 transform：Button 按下时的缩放写的是 transform，
-   用 transform 居中会在按下那一下被盖掉、键跳到右边（详情页「展开卷面」同一个原因）。
-   覆盖：本条 (0,2,0) 盖过 .eqb-button (0,1,0) 的 position: relative；多写一个 .eqb-button 是为了不靠两份样式表谁后加载。 */
-.eqb-button.draft-seam-suggestion {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  z-index: 5;
+/* 跨页 / 跨面的提示：左栏行名后面一个小字签，只是告诉老师，不给按钮（Owner 2026-12-06：不建议前置分页）。 */
+.draft-paper-rail-tag {
+  margin-left: var(--eqb-space-2);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  white-space: nowrap;
 }
 
 /* similar-workbench-swap (E7, plan.md "抽屉"): the swap drawer's own wrapper
@@ -871,34 +782,12 @@
   }
 }
 
-@media (max-width: 1199px) {
-  .draft-paper-col:not(.is-a3) .draft-group-actions {
-    flex-direction: column;
-    gap: 0;
-    padding: 2px;
-  }
-
-  .draft-paper-col:not(.is-a3) .draft-group-actions > button:not(.draft-group-suggestion, .eqb-button) {
-    min-width: 32px;
-    padding: 0;
-    width: 32px;
-  }
-
-  .draft-paper-col:not(.is-a3) .draft-group-actions-label {
-    display: none;
-  }
-}
-
 @media (max-width: 900px) {
   .draft-preview-desk,
   .draft-preview-desk:has(> .draft-paper-rail--swap),
   .draft-skeleton-desk {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px 48px 18px 10px;
-  }
-
-  .draft-group-actions {
-    right: -38px;
   }
 
   .draft-skeleton-rail {
@@ -911,19 +800,6 @@
     max-width: none;
     max-height: none;
   }
-}
-
-.draft-group-actions button:where(:not(.eqb-button)):focus-visible {
-  outline: 2px solid var(--action);
-  outline-offset: 2px;
-}
-
-/* 显式层叠：题组「⋯」是 shared-ui/Button（strong、md、32×32），本身 8px 圆角；在这条
-   8px 圆角、4px 内边距的工具条里按 DESIGN.md §5 同心规则改成 4px（和旁边「换篇」键一样）。
-   .draft-group-actions .eqb-button（0,2,0）压过 button.css 的 .eqb-button（0,1,0）。
-   原来的 .draft-group-actions-menu(-trigger/-panel) 规则随菜单换成 Menu 一起删掉。 */
-.draft-group-actions .eqb-button {
-  border-radius: 4px;
 }
 
 @media (max-width: 560px) {
@@ -966,10 +842,6 @@
   .draft-skeleton-desk > .draft-skeleton-rail {
     justify-self: end;
     width: 100%;
-  }
-
-  .draft-paper-col:not(.is-a3) .draft-group-actions {
-    right: -111px;
   }
 }
 
@@ -1048,4 +920,40 @@
   position: absolute;
   top: 0;
   visibility: hidden;
+}
+
+/* 工具条里的「换篇」「更多」：读屏名字要念「换篇：换一篇相似篇章」「更多题组操作」（Owner 2026-11-14 决定 #5，名字以看得见的字开头），
+   Button 有字时不收 aria-label，所以这两个键手写，样子照 Button 的 quiet / sm：透明底、悬停淡墨、开着时选中底。 */
+.draft-object-toolbar .draft-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 var(--eqb-space-3);
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--eqb-font-size-sm);
+  cursor: pointer;
+  transition: background var(--motion-state), color var(--motion-state);
+}
+
+.draft-object-toolbar .draft-tool-button:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+.draft-object-toolbar .draft-tool-button[aria-pressed='true'],
+.draft-object-toolbar .draft-tool-button[aria-expanded='true'] {
+  background: var(--eqb-color-state-selected);
+}
+
+.draft-object-toolbar .draft-tool-button[aria-pressed='true']:hover {
+  background: var(--eqb-color-state-selected-hover);
+}
+
+.draft-object-toolbar .draft-tool-button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
 }

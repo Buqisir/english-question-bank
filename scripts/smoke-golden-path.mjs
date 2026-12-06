@@ -28,6 +28,20 @@ import { DatabaseSync } from 'node:sqlite'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 
+// BUB-376 第 2 步：「换篇」在跟着选中走的工具条上，先在卷面上选中一组能换篇的题组。
+async function selectSwappableDraftGroup(page) {
+  const swap = page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true })
+  const sheetCards = page.locator('[data-draft-sheet] .paper-browse-group-card[data-paper-browse-anchor]')
+  const printGroups = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]')
+  const groups = await sheetCards.count() ? sheetCards : printGroups
+  const total = await groups.count()
+  for (let index = 0; index < total; index += 1) {
+    await groups.nth(index).click({ position: { x: 40, y: 12 } })
+    if (await swap.count()) return
+  }
+  throw new Error('no draft group with 换篇 could be selected')
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
 const require = createRequire(import.meta.url)
@@ -513,6 +527,7 @@ async function verifyRetiredDraftRead(page, draftId) {
   await page.route(url + '?versionType=student', draftRead)
   try {
     await page.keyboard.press('Escape')
+    await selectSwappableDraftGroup(page)
     await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
     await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     await page.getByRole('button', { name: '核实保存结果', exact: true }).click()
@@ -578,6 +593,7 @@ async function verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftId) {
   await page.route(verifyPath, holdRead)
   page.on('request', observeAdd)
   try {
+    await selectSwappableDraftGroup(page)
     await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
     await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     await readHeld

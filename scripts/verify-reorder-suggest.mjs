@@ -305,10 +305,13 @@ async function runPhaseB(browser) {
         JSON.stringify({ opened, mixedGroupIds }))
       const sheetFont = await page.evaluate(() => getComputedStyle(document.querySelector('[data-draft-sheet] .paper-browse-zoom')).fontSize)
       assert('the sheet uses the paper page type size, not the shrunk print', sheetFont === '14px', sheetFont)
-      await page.waitForFunction((expected) => document.querySelectorAll('.draft-group-actions').length >= expected,
+      // BUB-376 第 2 步：每组一个选中框；工具条只跟着选中的那一组出现，先点一下第一组。
+      await page.waitForFunction((expected) => new Set([...document.querySelectorAll('.draft-selection-ring')].map(r => r.dataset.ringGroupId)).size >= expected,
         mixedGroupIds.length, { timeout: 15_000 })
+      await page.locator(`[data-draft-sheet] [data-paper-browse-anchor="${mixedGroupIds[0]}"]`).click({ position: { x: 40, y: 12 } })
+      await page.locator('.draft-object-toolbar-anchor').waitFor({ timeout: 5_000 })
       const toolsMatch = async (surfaceSelector) => page.evaluate((selector) => {
-        const tools = document.querySelector('.draft-group-actions')
+        const tools = document.querySelector('.draft-object-toolbar-anchor')
         const groupId = tools?.getAttribute('data-draft-tools-group-id')
         const frame = document.querySelector('.draft-a4-sheet iframe')
         const target = selector === 'sheet'
@@ -348,10 +351,11 @@ async function runPhaseB(browser) {
       await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
       await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.preview-page'),
         undefined, { timeout: 15_000 })
-      const printToolsGap = await page.waitForFunction(() => document.querySelector('.draft-group-actions'), undefined, { timeout: 15_000 })
+      await page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]').first().click()
+      const printToolsGap = await page.waitForFunction(() => document.querySelector('.draft-object-toolbar-anchor'), undefined, { timeout: 15_000 })
         .then(() => toolsMatch('print'))
       assert('back on A4 the group tools are measured on the print again', printToolsGap !== null && printToolsGap < 48,
-        JSON.stringify({ printToolsGap, tools: await page.locator('.draft-group-actions').count(),
+        JSON.stringify({ printToolsGap, tools: await page.locator('.draft-object-toolbar-anchor').count(),
           frameGroups: await page.evaluate(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelectorAll('[data-group-id]').length) }))
       // A change on the print loads the new pages out of sight; the shown page never goes blank.
       await page.evaluate(() => {

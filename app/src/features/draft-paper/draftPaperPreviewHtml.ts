@@ -25,14 +25,12 @@
 // second-guess.
 //
 // PO-1 (owner 2026-07-12, plan.md "PO 决策") — collected by the print-form cut
-// (docs/cuts/print-form/plan.md Must Do 5): page-break suggestions now render
-// as a quiet annotation badge, but NOT here — this module stays a thin,
-// purely presentational screen-CSS wrapper around the server's already-final
-// paginatedHtml string. The badge lives in DraftPaperWorkbench.tsx instead
-// (a React overlay anchored via the same groupAnchors mechanism the persistent
-// per-group action buttons already use), fed by `pageBreakSuggestions` on the
-// `/pagination` route response (server/draft-paper/draftPaperStore.mjs's
-// derivePageBreakSuggestions) — never injected into this HTML string.
+// (docs/cuts/print-form/plan.md Must Do 5): page-break suggestions are not
+// rendered here — this module stays a thin, purely presentational screen-CSS
+// wrapper around the server's already-final paginatedHtml string. Since
+// BUB-376 (Owner 2026-12-06) they are no longer a button at all: the workbench
+// rail shows a quiet 「跨页 / 跨面」 tag fed by `pageBreakSuggestions` on the
+// `/pagination` route response — never injected into this HTML string.
 export function buildA4PreviewHtml(paginatedHtml: string): string {
   if (!paginatedHtml) return ''
   const previewCss = `
@@ -94,19 +92,10 @@ export function buildA4PreviewHtml(paginatedHtml: string): string {
 // that only has a front face (no back at all) simply has no back face
 // markup and no flip-seam after it.
 //
-// Suggestion-badge anchor (Must Do 3, 裁点2 "徽标挪到缝上"): this module
-// does NOT know about `pageBreakSuggestions` (that's React state, fetched
-// per-render — baking it into a memoized HTML string would go stale). It
-// instead tags every seam with `data-seam-before-group` = the groupId of
-// the FIRST `[data-group-id]` found inside the page immediately following
-// that seam — i.e. the group whose content actually straddles that exact
-// page boundary (a continuing group's split fragment always renders first
-// on the page it continues onto). DraftPaperWorkbench.tsx's seam-anchor
-// effect queries `[data-seam-before-group="<groupId>"]` and renders the
-// suggestion pill there when `pageBreakSuggestions` contains a matching
-// groupId (server-side evaluatePageBreakAcrossPages already guarantees an
-// a3 suggestion's groupId only ever lands on a real face/sheet boundary,
-// never a same-face internal one — see draftPaperStore.mjs).
+// Seam tag: every seam carries `data-seam-before-group` = the groupId of the
+// FIRST `[data-group-id]` inside the page right after it (the group that
+// straddles that boundary). The A3 suggestion pill that used to anchor there
+// was retired in BUB-376 (Owner 2026-12-06); the tag stays as a stable hook.
 export const A3_FACE_NATIVE_WIDTH_PX = 1612
 
 const A3_IMPOSITION_CSS = `

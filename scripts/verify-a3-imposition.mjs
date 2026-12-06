@@ -762,7 +762,7 @@ async function runPhaseB(browser) {
     await page.waitForFunction(() => {
       const doc = document.querySelector('.draft-a4-sheet iframe')?.contentDocument
       return doc?.readyState === 'complete' && doc.fonts.status === 'loaded' && doc.querySelector('.a3-imposition-wrap')
-        && document.querySelectorAll('.draft-group-actions').length > 0
+        && document.querySelectorAll('.draft-selection-ring').length > 0
     }, undefined, { timeout: 15_000 })
     await page.waitForTimeout(1_500)
     assert('A4 -> A3 switch sends no pagination request (same render, both forms\' suggestions already loaded)',
@@ -801,11 +801,21 @@ async function runPhaseB(browser) {
       JSON.stringify(pageSizes))
     }
 
-    // ── Real click: persistent overlay buttons re-anchor correctly in A3 ──
-    const firstGroupActions = page.locator('.draft-group-actions').first()
-    await firstGroupActions.waitFor({ state: 'attached', timeout: 10_000 })
-    const overlayButtonCountBefore = await page.locator('.draft-group-actions').count()
-    assert('persistent overlay button clusters render in A3 mode', overlayButtonCountBefore > 0, String(overlayButtonCountBefore))
+    // ── Real click: selecting a group on the A3 face shows its one toolbar (BUB-376 第 2 步) ──
+    const a3Frame = page.frameLocator('.draft-a4-sheet iframe')
+    const selectFirstGroup = async () => {
+      await a3Frame.locator('[data-group-id]').first().click()
+      await page.locator('.draft-object-toolbar-anchor').waitFor({ state: 'attached', timeout: 10_000 })
+    }
+    await selectFirstGroup()
+    const firstGroupActions = page.locator('.draft-object-toolbar-anchor').first()
+    const toolbarCount = await page.locator('.eqb-object-toolbar').count()
+    const selectedRing = await page.evaluate(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].map(r => r.dataset.ringGroupId))
+    const firstGroupId = await a3Frame.locator('[data-group-id]').first().getAttribute('data-group-id')
+    assert('clicking a group on the A3 face selects it and shows exactly one toolbar',
+      toolbarCount === 1 && selectedRing.length > 0 && selectedRing.every(id => id === firstGroupId)
+        && await firstGroupActions.getAttribute('data-draft-tools-group-id') === firstGroupId,
+      JSON.stringify({ toolbarCount, selectedRing, firstGroupId }))
 
     if (process.env.A3_QA_ARTIFACT_DIR) {
       const artifactDir = path.resolve(process.env.A3_QA_ARTIFACT_DIR)
@@ -929,24 +939,10 @@ async function runPhaseB(browser) {
       Boolean(activeAtTop) && Boolean(activeAtBottom) && activeAtTop !== activeAtBottom,
       `${activeAtTop} -> ${activeAtBottom}`)
 
-    // ── Seam suggestion badge (if the fixture produced one): real click ──
-    const seamBadgeCount = await page.locator('.draft-seam-suggestion').count()
-    if (seamBadgeCount > 0) {
-      const seamPatch = await page.evaluate(() => window.__a3Pagination.successfulPatches + 1)
-      const seamDeadline = Date.now() + 180_000
-      const seamMutation = page.waitForResponse(
-        (response) => new URL(response.url()).pathname.startsWith(`/api/draft-papers/${draftId}/items/`)
-          && response.request().method() === 'PATCH',
-        { timeout: 10_000 },
-      )
-      await page.locator('.draft-seam-suggestion').first().click()
-      const seamResponse = await seamMutation
-      assert('real click on a seam suggestion pill triggers a successful pageBreakBefore PATCH', seamResponse.ok(), String(seamResponse.status()))
-      pass('seam suggestion pill is clickable and wired to the same PATCH as manual 前置分页')
-      await waitForRevisedA3Preview(seamPatch, seamDeadline)
-    } else {
-      console.log('  (no seam suggestion in this fixture — skipping seam-click assertion, not a failure)')
-    }
+    // ── 「建议前置分页」小签取消了（BUB-376，Owner 2026-12-06）：A3 接缝上不再有按钮，跨面只在左栏写小字签 ──
+    assert('A3 renders no seam suggestion pill', await page.locator('.draft-seam-suggestion, .draft-group-suggestion').count() === 0)
+    const crossingTags = await page.locator('.draft-paper-rail-tag').allInnerTexts()
+    assert('A3 crossing tags (if any) read 跨面', crossingTags.every(text => text === '跨面'), JSON.stringify(crossingTags))
 
     // ── Narrow viewport: a3 stays within the page, no horizontal overflow ──
     await page.setViewportSize({ width: 900, height: 900 })
@@ -965,18 +961,14 @@ async function runPhaseB(browser) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     assert('A3 mode does not force outer-page horizontal overflow on a 900px viewport', overflow <= 4, String(overflow))
 
-    // Groups on opposite pages may start at nearly identical heights. Allow
-    // resize/anchor measurement to settle, then test actual hit areas.
-    const toolsDoNotOverlap = await page.waitForFunction(() => {
-      const tools = [...document.querySelectorAll('.draft-group-actions')]
-      const rects = tools.map((tool) => tool.getBoundingClientRect())
-      return tools.length >= 2 && rects.every((a, i) => rects.slice(i + 1).every((b) =>
-        a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left))
+    // 只有一条工具条（跟着选中走），窄屏时它也要整条在视口里。
+    await selectFirstGroup()
+    const toolbarFits = await page.waitForFunction(() => {
+      const bar = document.querySelector('.eqb-object-toolbar')?.getBoundingClientRect()
+      return bar && bar.width > 0 && bar.left >= 0 && bar.right <= window.innerWidth
     }, undefined, { timeout: 5000 }).then(() => true, () => false)
-    assert('A3 tool strips never cover one another at the narrow breakpoint', toolsDoNotOverlap,
-      toolsDoNotOverlap ? '' : JSON.stringify(await page.locator('.draft-group-actions').evaluateAll((tools) => tools.map((el) => ({
-        id: el.dataset.draftToolsGroupId, top: el.style.top, shift: getComputedStyle(el).translate, rect: el.getBoundingClientRect().toJSON(),
-      })))))
+    assert('the A3 group toolbar stays inside the viewport at the narrow breakpoint', toolbarFits,
+      toolbarFits ? '' : JSON.stringify(await page.locator('.eqb-object-toolbar').evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()))))
     const swapButton = page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first()
     await page.route('**/api/similar-passages', (route) => route.fulfill({ status: 503, json: { error: 'QA: unavailable' } }))
     await swapButton.click()

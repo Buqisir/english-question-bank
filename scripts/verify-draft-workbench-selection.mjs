@@ -1,0 +1,257 @@
+#!/usr/bin/env node
+// verify-resource: browser-render
+// BUB-376 第 2 步「选中一组 + 对象工具条」（Owner 2026-12-06 定稿）。真 React DOM、真服务调用，API 是合成的，
+// 卷面走 A4 打印面（iframe），和 verify-draft-optimistic-remove 同一种搭法。
+//
+// 查的事：
+//  1. 打开时没有工具条，也没有「建议前置分页」小签；跨页的组在左栏写「跨页」小字签。
+//  2. 点卷面上的一组：这一组的选中框亮（data-state=selected），其余不亮；只有一条工具条，贴在它那一页的右边，
+//     读屏名字带组名；「更多」里有上移、下移、前置分页（可勾选）、移除，不写快捷键提示。
+//  3. 悬停另一组：那一组的框是悬停态；跨页的组每一块都有框。
+//  4. 组在一页最上面时工具条放进组里（inside），别的组放在组外上面（outside）。
+//  5. 点纸上空白处取消选中；再选中后按 Esc 也取消。
+//  6. 焦点在卷面里按 Alt+↓：这一组往下挪一格（发出新顺序），仍选中；不带动效（工具条不重新淡入）。
+//  7. 按 Delete：移除这一组，选中下一组，「撤销」出来；⌘Z（Ctrl+Z）撤销，被撤回的那一组回到原位并选中。
+//  8. Tab 进卷面：第一组拿到焦点就被选中。
+//  9. 左栏点一项：卷面上选中那一组。
+// 10. 连着移出两组：最后一组删完选中上一组；提示写「已移出 2 组」；撤销一次两组都按原位放回。
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+import { chromium } from '../app/node_modules/playwright/index.mjs'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const server = await createServer({
+  root: path.join(root, 'app'),
+  logLevel: 'error',
+  server: { port: 0, host: '127.0.0.1' },
+  plugins: [{
+    name: 'draft-workbench-selection', enforce: 'pre',
+    configureServer(vite) {
+      vite.middlewares.use('/draft-workbench-selection-test', async (req, res, next) => {
+        if (req.url.includes('?')) return next()
+        res.setHeader('content-type', 'text/html')
+        res.end(await vite.transformIndexHtml('/draft-workbench-selection-test', `<div id="root"></div><script type="module">
+          import React from 'react';
+          import { createRoot } from 'react-dom/client';
+          import '/src/index.css';
+          import '/src/App.css';
+          import { DraftPaperWorkbench } from '/src/features/draft-paper/DraftPaperWorkbench.tsx';
+          history.replaceState(null, '', location.pathname + '?surface=print');
+          createRoot(document.getElementById('root')).render(React.createElement(DraftPaperWorkbench, {
+            draftPaperId: 'A', onBackToWorkbench() {}, shellNav: {user: null, onLogout() {}},
+            questionGroupById: new Map()
+          }));
+        </script>`))
+      })
+    },
+  }],
+})
+await server.listen()
+const browser = await chromium.launch({ headless: true, channel: 'chromium' })
+const url = `http://127.0.0.1:${server.httpServer.address().port}/draft-workbench-selection-test`
+const TYPES = { 1: 'reading', 2: 'reading', 3: 'cloze', 4: 'grammar_cloze' }
+const item = (n, orderIndex = n) => ({ id: `A-${n}`, draftPaperId: 'A', groupId: `group-A-${n}`, orderIndex, pageBreakBefore: false,
+  printReady: true, groupMissing: false,
+  questionGroup: { id: `group-A-${n}`, title: `Group A ${n}`, groupType: TYPES[n], questionCount: 1 } })
+
+let passed = 0
+let failed = 0
+function check(name, condition, details = '') {
+  if (condition) { passed += 1; console.log(`PASS ${name}`) }
+  else { failed += 1; console.error(`FAIL ${name}${details ? `\n  ${details}` : ''}`) }
+}
+
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+page.setDefaultTimeout(8000)
+const errors = []
+page.on('pageerror', e => errors.push(e.message))
+const draft = { id: 'A', title: 'Draft A', items: [1, 2, 3, 4].map(n => item(n)), itemCount: 4, totalQuestions: 4,
+  printForm: 'a4', printHtml: '', studentLabel: null }
+const writes = []
+let restoreSeq = 10
+// 第 3 组跨两页（paged.js 给两块写同一个 data-group-id）。
+function paginatedHtml() {
+  const groups = draft.items.map(i => i.groupId)
+  const block = (id, height, extra = '') => `<section class="question-group" data-group-id="${id}" style="height:${height}px;margin:0 60px 24px${extra}">${id}</section>`
+  const first = groups.slice(0, 3)
+  const rest = groups.slice(3)
+  return `<html><body style="margin:0;background:#eee">
+    <div class="preview-page" style="width:794px;height:1123px;background:#fff;margin:0 0 24px;padding-top:30px;box-sizing:border-box">
+      ${first.map((id, i) => block(id, i === 2 ? 420 : 260)).join('')}
+    </div>
+    <div class="preview-page" style="width:794px;height:1123px;background:#fff;padding-top:30px;box-sizing:border-box">
+      ${block(first[2], 120)}${rest.map(id => block(id, 260)).join('')}
+    </div></body></html>`
+}
+await page.route('**/api/**', async route => {
+  const request = route.request(), pathname = new URL(request.url()).pathname, method = request.method()
+  const json = value => route.fulfill({ json: value })
+  if (method === 'DELETE') {
+    writes.push({ method, pathname })
+    const removed = draft.items.find(i => i.id === pathname.split('/').at(-1))
+    draft.items = draft.items.filter(i => i.id !== removed.id).map((entry, index) => ({ ...entry, orderIndex: index + 1 }))
+    return json({ draftPaper: structuredClone(draft), removed: { itemId: removed.id, groupId: removed.groupId,
+      orderIndex: removed.orderIndex, pageBreakBefore: removed.pageBreakBefore } })
+  }
+  if (method === 'POST' && pathname.endsWith('/restore')) {
+    const body = request.postDataJSON()
+    writes.push({ method, pathname, body })
+    const n = Number(body.groupId.split('-').at(-1))
+    draft.items.splice(body.orderIndex - 1, 0, { ...item(n), id: `A-r${restoreSeq++}`, groupId: body.groupId })
+    draft.items = draft.items.map((entry, index) => ({ ...entry, orderIndex: index + 1 }))
+    return json({ draftPaper: structuredClone(draft) })
+  }
+  if (method === 'PATCH' && pathname === '/api/draft-papers/A') {
+    const body = request.postDataJSON()
+    writes.push({ method, pathname, body })
+    if (body.items) {
+      draft.items = body.items.map((entry, index) => ({ ...draft.items.find(i => i.id === entry.id), pageBreakBefore: entry.pageBreakBefore, orderIndex: index + 1 }))
+    }
+    return json({ draftPaper: structuredClone(draft) })
+  }
+  if (method !== 'GET') return route.fulfill({ status: 500, json: { error: `unexpected ${method} ${pathname}` } })
+  if (pathname === '/api/draft-papers') return json({ draftPapers: [draft] })
+  if (pathname.endsWith('/pagination')) {
+    const crossing = draft.items.find(i => i.groupId === 'group-A-3')
+    return json({ paginatedHtml: paginatedHtml(), pageCount: 2,
+      pageBreakSuggestions: crossing ? [{ groupId: 'group-A-3', reason: '第 1→2 页之间断开' }] : [] })
+  }
+  return json({ draftPaper: structuredClone(draft) })
+})
+
+const frame = () => page.frameLocator('iframe[title="草稿卷 A4 预览"]')
+const rings = () => page.evaluate(() => [...document.querySelectorAll('.draft-selection-ring')]
+  .map(r => ({ id: r.dataset.ringGroupId, state: r.dataset.state, top: parseFloat(r.style.top), left: parseFloat(r.style.left), width: parseFloat(r.style.width) })))
+const selectedIds = async () => [...new Set((await rings()).filter(r => r.state === 'selected').map(r => r.id))]
+const toolbar = () => page.evaluate(() => {
+  const anchor = document.querySelector('.draft-object-toolbar-anchor')
+  const bar = anchor?.querySelector('.eqb-object-toolbar')
+  if (!anchor || !bar) return null
+  const r = bar.getBoundingClientRect()
+  return { group: anchor.dataset.draftToolsGroupId, label: bar.getAttribute('aria-label'), placement: bar.dataset.placement,
+    right: r.right, top: r.top, bottom: r.bottom, count: document.querySelectorAll('.eqb-object-toolbar').length }
+})
+const settle = () => page.waitForTimeout(350)
+const railOrder = () => page.locator('.draft-paper-rail .draft-paper-rail-item')
+  .evaluateAll(rows => rows.map(row => row.getAttribute('data-draft-group-id')))
+
+try {
+  await page.goto(url)
+  await frame().locator('[data-group-id="group-A-2"]').first().waitFor()
+  await page.waitForFunction(() => document.querySelectorAll('.draft-selection-ring').length >= 5)
+  await settle()
+
+  // 1
+  check('opens with no toolbar', (await toolbar()) === null)
+  check('no 建议前置分页 badges on A4', await page.locator('.draft-group-suggestion, .draft-seam-suggestion').count() === 0)
+  const tag = await page.locator('.draft-paper-rail-item[data-draft-group-id="group-A-3"] .draft-paper-rail-tag').textContent().catch(() => null)
+  check('crossing group gets a quiet 跨页 tag in the rail', tag === '跨页', String(tag))
+  check('non-crossing groups have no tag', await page.locator('.draft-paper-rail-item[data-draft-group-id="group-A-2"] .draft-paper-rail-tag').count() === 0)
+
+  // 2
+  await frame().locator('[data-group-id="group-A-2"]').first().click()
+  await settle()
+  check('clicking a group selects only that group', JSON.stringify(await selectedIds()) === '["group-A-2"]', JSON.stringify(await rings()))
+  let bar = await toolbar()
+  const iframeBox = await page.locator('iframe[title="草稿卷 A4 预览"]').boundingBox()
+  const groupBox = await frame().locator('[data-group-id="group-A-2"]').first().boundingBox()
+  check('one toolbar, named after its group', bar?.count === 1 && bar.group === 'group-A-2' && /的工具$/.test(bar.label), JSON.stringify(bar))
+  check('toolbar sits above the group at its page right edge (outside)',
+    bar?.placement === 'outside' && bar.bottom <= groupBox.y && bar.bottom > groupBox.y - 40, JSON.stringify({ bar, groupBox, iframeBox }))
+  await page.getByRole('button', { name: '更多题组操作' }).click()
+  const menu = await page.evaluate(() => [...document.querySelectorAll('.eqb-menu [role^="menuitem"]')].map(e => ({ text: e.textContent.trim(), role: e.getAttribute('role'), keys: e.getAttribute('aria-keyshortcuts') })))
+  check('更多 lists 上移 / 下移 / 前置分页 (checkbox) / 移除, without key hints',
+    JSON.stringify(menu.map(m => m.text)) === '["上移","下移","前置分页","移除"]' && menu[2].role === 'menuitemcheckbox' && menu.every(m => !m.keys),
+    JSON.stringify(menu))
+  await page.keyboard.press('Escape')
+  await settle()
+  check('Escape in the menu closes only the menu', JSON.stringify(await selectedIds()) === '["group-A-2"]')
+
+  // 3
+  await frame().locator('[data-group-id="group-A-3"]').first().hover()
+  await settle()
+  const hover = (await rings()).filter(r => r.id === 'group-A-3')
+  check('hovering another group shows its ring in the hover state, one per block', hover.length === 2 && hover.every(r => r.state === 'hover'), JSON.stringify(hover))
+
+  // 4
+  await frame().locator('[data-group-id="group-A-1"]').click()
+  await settle()
+  bar = await toolbar()
+  check('a group at the top of its page keeps its toolbar inside', bar?.group === 'group-A-1' && bar.placement === 'inside', JSON.stringify(bar))
+
+  // 5
+  await frame().locator('.preview-page').nth(1).click({ position: { x: 400, y: 1100 } })
+  await settle()
+  check('clicking blank paper deselects', (await selectedIds()).length === 0 && (await toolbar()) === null)
+  await frame().locator('[data-group-id="group-A-2"]').first().click()
+  await page.keyboard.press('Escape')
+  await settle()
+  check('Escape deselects', (await selectedIds()).length === 0)
+
+  // 6
+  await frame().locator('[data-group-id="group-A-2"]').first().click()
+  await settle()
+  const writesBefore = writes.length
+  await page.keyboard.press('Alt+ArrowDown')
+  await page.waitForFunction(() => document.querySelector('.draft-paper-rail .draft-paper-rail-item:nth-child(3)')?.getAttribute('data-draft-group-id') === 'group-A-2')
+  const orderWrite = writes.slice(writesBefore).find(w => w.method === 'PATCH' && w.body?.items)
+  check('Alt+ArrowDown on the paper moves the selected group one place down',
+    JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]' && Boolean(orderWrite), JSON.stringify(await railOrder()))
+  await frame().locator('[data-group-id="group-A-2"]').first().waitFor()
+  await settle()
+  check('the moved group stays selected', JSON.stringify(await selectedIds()) === '["group-A-2"]')
+
+  // 7
+  await frame().locator('[data-group-id="group-A-2"]').first().click()
+  await page.keyboard.press('Delete')
+  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]'))
+  await page.locator('.draft-undo-toast[data-visible="true"]').waitFor()
+  await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-4'))
+  check('Delete removes the group and selects the next one', JSON.stringify(await selectedIds()) === '["group-A-4"]', JSON.stringify(await selectedIds()))
+  await page.keyboard.press('ControlOrMeta+z')
+  await page.waitForFunction(() => document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]'))
+  await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
+  check('Ctrl/⌘+Z brings it back to its place and selects it',
+    JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]' && JSON.stringify(await selectedIds()) === '["group-A-2"]',
+    JSON.stringify({ order: await railOrder(), sel: await selectedIds() }))
+
+  // 8
+  await page.keyboard.press('Escape')
+  await page.locator('.draft-paper-rail').focus().catch(() => {})
+  await page.evaluate(() => document.activeElement?.blur())
+  await frame().locator('[data-group-id="group-A-1"]').focus()
+  await settle()
+  check('focusing a group on the paper (Tab) selects it', JSON.stringify(await selectedIds()) === '["group-A-1"]')
+
+  // 9
+  await page.locator('.draft-paper-rail-item[data-draft-group-id="group-A-4"] .eqb-row-hit').evaluate((hit) => hit.click())
+  await settle()
+  check('clicking a rail row selects that group on the paper', JSON.stringify(await selectedIds()) === '["group-A-4"]')
+
+  // 10
+  await page.keyboard.press('Delete')
+  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-4"]'))
+  await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
+  check('removing the last group selects the one before it', JSON.stringify(await selectedIds()) === '["group-A-2"]')
+  await frame().locator('[data-group-id="group-A-2"]').first().focus()
+  await page.keyboard.press('Delete')
+  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]'))
+  const toastText = await page.locator('.draft-undo-toast[data-visible="true"]').textContent()
+  check('the toast counts both removals', toastText.includes('已移出 2 组'), toastText)
+  await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
+  await page.waitForFunction(() => document.querySelectorAll('.draft-paper-rail .draft-paper-rail-item').length === 4)
+  check('one undo puts both back in their places',
+    JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
+
+  check('no page errors', errors.length === 0, errors.join('\n'))
+} catch (error) {
+  failed += 1
+  console.error('FAIL harness', error)
+} finally {
+  await browser.close()
+  await server.close()
+}
+console.log(`${passed} passed, ${failed} failed`)
+assert.equal(failed, 0)

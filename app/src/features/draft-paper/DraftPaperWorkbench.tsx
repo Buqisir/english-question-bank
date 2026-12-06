@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Archive, ArrowDown, ArrowLeftRight, ArrowUp, Ellipsis, FolderPlus, PageBreak, PaperCheck, PaperStudent, RotateCcw, Save, Trash } from '../../icons'
+import { Archive, ArrowDown, ArrowUp, Ellipsis, FolderPlus, PageBreak, PaperCheck, PaperStudent, RotateCcw, Save, Trash } from '../../icons'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
+import { ObjectToolbar } from '../../shared-ui/ObjectToolbar.tsx'
+import '../../shared-ui/selection.css'
 import { Field, SelectField, TextField } from '../../shared-ui/Field.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -48,6 +50,7 @@ import { ApiError } from '../../services/httpClient.ts'
 import { usePresence, useToastPresence } from '../shared/useToastPresence.ts'
 import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
 import { DraftPaperRail } from './DraftPaperRail'
+import { draftItemLabel } from './draftItemLabel.ts'
 import { useFlipRows } from './useFlipRows.ts'
 import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
 import { DraftSheetSurface } from './DraftSheetSurface'
@@ -94,8 +97,11 @@ type PendingRemoval = {
   item: DraftPaperItem
   undoRequested: boolean
   // 和这次删除同生同灭：切换草稿卷清掉 pendingRemoval 以后，删回来时仍然知道老师点过撤销。
-  intent: { undo: boolean }
+  // restoreAfter：连删几组后一起撤销时，这一次之前移出的那几组，等这一组恢复完再按倒序放回去。
+  intent: RemovalIntent
 }
+
+type RemovalIntent = { undo: boolean; restoreAfter?: RemovedDraftItem[] }
 
 // 撤销删除时左栏先显示的位置：服务器把它插回第 orderIndex 个（从 1 数）。
 function withRestoredItem(items: DraftPaperItem[], restored: DraftPaperItem | null): DraftPaperItem[] {
@@ -253,6 +259,15 @@ function createReplacementItemId() {
 
 type PreviewFrame = { id: number; html: string; a3: boolean }
 
+// BUB-376 第 2 步：一组在卷面上的位置，相对 .draft-paper-col。跨页的组有几块；page 是第一块所在那一页（A3 是那半面）。
+type PaperBox = { top: number; left: number; width: number; height: number }
+type GroupGeometry = { blocks: PaperBox[]; page: { top: number; left: number; width: number } }
+// 选中框离内容 3px，再加 1px 线（shared-ui/selection.css --eqb-select-gap）。
+const SELECT_OUTSET_PX = 4
+// 工具条放在组外上面要占的高（32 高 + 6 间隙 + 余量）。组上沿离纸上沿不够这么多（一页最上面的组）时放进组里，
+// 免得工具条伸出纸外、压到上一页（原型里是「第一组」，量位置更准）。
+const TOOLBAR_OUTSIDE_ROOM_PX = 48
+
 // 纸边投影（0 12px 32px）往外最多约 44px；iframe 会切掉画在自己外面的部分。
 const PREVIEW_SHADOW_GUTTER_PX = 48
 // 重排超过这么久还没回来，才压暗旧卷面、写「正在重排」（服务器一般 0.3 秒内回来）。
@@ -335,6 +350,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 「保存到个人空间」对话框存的是哪一样：学生卷或答案（draft-paper-v2 spec 第 2 节）。
   const [spaceProduct, setSpaceProduct] = useState<DraftPaperProduct>('student')
   const [removedItem, setRemovedItem] = useState<RemovedDraftItem | null>(null)
+  // 连着移出几组（提示还开着）：前面几次也留着，「撤销」一次全部放回（BUB-376，Owner 2026-12-06）。
+  const [removedEarlier, setRemovedEarlier] = useState<RemovedDraftItem[]>([])
   const pendingRemovalRef = useRef<PendingRemoval | null>(null)
   const [pendingRemoval, setPendingRemovalState] = useState<PendingRemoval | null>(null)
   const [optimisticRestore, setOptimisticRestore] = useState<DraftPaperItem | null>(null)
@@ -461,13 +478,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // (see the effect below) — same computeGroupAnchorTop math the old hover
   // sticker used, just evaluated for every group instead of one at a time.
   const [groupAnchors, setGroupAnchors] = useState<Record<string, number>>({})
-  // a3-imposition (plan.md Must Do 3, 裁点2): keyed by suggestion groupId
-  // (not item id) — one anchor per `[data-seam-before-group]` marker the a3
-  // wrapper (draftPaperPreviewHtml.ts's applyA3Imposition) tags into the
-  // iframe DOM, computed the same way groupAnchors is (same anchor math,
-  // different query target). Only populated in A3 mode; a4 keeps the
-  // suggestion pill inside draft-group-actions exactly as before (裁点4).
-  const [seamAnchors, setSeamAnchors] = useState<Record<string, number>>({})
+  // BUB-376 第 2 步「选中一组」：卷面上最多一组被选中，工具条只跟着它出现（原来每组一条常驻工具条）。
+  // 选中的那一组从卷上没了（被删、被换）时自然算没选中（见下面 selectedGroupId）。
+  const [selectedGroupIdState, setSelectedGroupId] = useState<string | null>(null)
+  const [hoverGroupId, setHoverGroupId] = useState<string | null>(null)
+  // 每一组的选中框和工具条的位置，和 groupAnchors 一起量。
+  const [groupGeometry, setGroupGeometry] = useState<Record<string, GroupGeometry>>({})
 
   // similar-workbench-swap (E7, plan.md "抽屉"): `swapSeedItemId` is null in
   // 目录态, a DraftPaperItem.id in 抽屉态 — never a groupId, since 替换 needs
@@ -512,6 +528,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setWriteUncertain(false)
     swapCandidateRequestRef.current += 1
     setRemovedItem(null)
+    setRemovedEarlier([])
     pendingRemovalRef.current = null
     setPendingRemovalState(null)
     setOptimisticRestore(null)
@@ -646,6 +663,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // — the same filtered, ordered list server/draft-paper/
   // paginationDomContract.mjs positionally tags `data-group-id` with.
   const nonMissingItems = useMemo(() => draftPaper?.items.filter((item) => !item.groupMissing) ?? [], [draftPaper])
+  const selectedItem = selectedGroupIdState ? nonMissingItems.find((item) => item.groupId === selectedGroupIdState) ?? null : null
+  const selectedGroupId = selectedItem?.groupId ?? null
 
   // similar-workbench-swap (E7): the seed item behind the currently-open
   // drawer, if any — re-derived from draftPaper on every render rather than
@@ -1018,41 +1037,150 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // never descends into, so the first match found here is always the first
   // RENDERED fragment — i.e. the page the group actually starts on. A button
   // for a group that starts on page 3 anchors to page 3, not page 1.
-  function computeAnchorTopFromOffset(offsetTop: number | null): number | null {
-    const iframeEl = iframeRef.current
-    const colEl = paperColRef.current
-    if (!iframeEl || !colEl || offsetTop == null) return null
-    const iframeRect = iframeEl.getBoundingClientRect()
-    const colRect = colEl.getBoundingClientRect()
-    return iframeRect.top - colRect.top + offsetTop * previewScale
-  }
-
   function computeGroupAnchorTop(groupId: string): number | null {
     const top = groupClientTop(groupId)
     const colEl = paperColRef.current
     return top == null || !colEl ? null : top - colEl.getBoundingClientRect().top
   }
 
-  // a3-imposition (plan.md Must Do 3): mirrors getGroupIframeOffsetTop, but
-  // resolves the seam marker applyA3Imposition tags with
-  // `data-seam-before-group="<groupId>"` instead of a `.question-group`
-  // section — see draftPaperPreviewHtml.ts's applyA3Imposition doc comment
-  // for why that groupId is the right key to look a suggestion up by.
-  function getSeamIframeOffsetTop(groupId: string): number | null {
-    const doc = iframeRef.current?.contentDocument
-    if (!doc) return null
-    const el = doc.querySelector(`[data-seam-before-group="${CSS.escape(groupId)}"]`)
-    if (!el) return null
-    return (el as HTMLElement).getBoundingClientRect().top
+  // 一组在卷面上的每一块和它第一块所在那一页，相对 .draft-paper-col（和 computeGroupAnchorTop 一样不随滚动变）。
+  // 整卷页：组是一张卡片，页是卡片所在的白纸（.paper-browse-zoom）。
+  // iframe：跨页的组每页一块（paged.js 给每一块都写了同一个 data-group-id），页是 .preview-page（A3 是那半面）。
+  function measureGroupGeometry(groupId: string): GroupGeometry | null {
+    const colEl = paperColRef.current
+    if (!colEl) return null
+    const col = colEl.getBoundingClientRect()
+    if (sheetMode) {
+      const card = colEl.querySelector<HTMLElement>(`[data-draft-sheet] .paper-browse-group-card[data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
+      if (!card) return null
+      const box = card.getBoundingClientRect()
+      const page = (card.closest('.paper-browse-zoom') ?? card).getBoundingClientRect()
+      return {
+        blocks: [{ top: box.top - col.top, left: box.left - col.left, width: box.width, height: box.height }],
+        page: { top: page.top - col.top, left: page.left - col.left, width: page.width },
+      }
+    }
+    const iframeEl = iframeRef.current
+    const doc = iframeEl?.contentDocument
+    if (!iframeEl || !doc) return null
+    const frame = iframeEl.getBoundingClientRect()
+    const toCol = (rect: DOMRect): PaperBox => ({
+      top: frame.top - col.top + rect.top * previewScale,
+      left: frame.left - col.left + rect.left * previewScale,
+      width: rect.width * previewScale,
+      height: rect.height * previewScale,
+    })
+    const elements = Array.from(doc.querySelectorAll<HTMLElement>(`[data-group-id="${CSS.escape(groupId)}"]`))
+    const blocks = elements.map((element) => toCol(element.getBoundingClientRect())).filter((box) => box.width > 0 && box.height > 0)
+    if (blocks.length === 0) return null
+    const page = toCol((elements[0].closest('.preview-page') ?? elements[0]).getBoundingClientRect())
+    return { blocks, page: { top: page.top, left: page.left, width: page.width } }
   }
 
-  function computeSeamAnchorTop(groupId: string): number | null {
-    return computeAnchorTopFromOffset(getSeamIframeOffsetTop(groupId))
+  // 卷面上点到 / 悬停到 / Tab 到哪一组。返回组 id；点在纸上空白处返回 null；不在纸上（工具条、菜单、提示行）返回 undefined。
+  // iframe 里的节点是另一个窗口的 Element，instanceof 认不出来，按 nodeType 认。
+  function asElement(target: EventTarget | null): Element | null {
+    return target && (target as Node).nodeType === Node.ELEMENT_NODE ? target as Element : null
+  }
+
+  function paperGroupAt(eventTarget: EventTarget | null): string | null | undefined {
+    const target = asElement(eventTarget)
+    if (!target) return undefined
+    if (target.closest('.draft-object-toolbar, .eqb-menu, .eqb-notice')) return undefined
+    let groupId: string | null = null
+    if (target.ownerDocument === document) {
+      if (!target.closest('[data-draft-sheet]')) return undefined
+      groupId = target.closest('.paper-browse-group-card[data-paper-browse-anchor]')?.getAttribute('data-paper-browse-anchor') ?? null
+    } else {
+      groupId = target.closest('[data-group-id]')?.getAttribute('data-group-id') ?? null
+    }
+    return groupId && nonMissingItems.some((item) => item.groupId === groupId) ? groupId : null
+  }
+
+  function handlePaperPointer(kind: 'click' | 'hover' | 'focus', target: EventTarget | null) {
+    const groupId = paperGroupAt(target)
+    if (groupId === undefined) return
+    if (kind === 'hover') {
+      if (groupId !== hoverGroupId) setHoverGroupId(groupId)
+      return
+    }
+    if (kind === 'focus') {
+      if (groupId) setSelectedGroupId(groupId)
+      return
+    }
+    // 拖着选字时不算点：松手那一下不换选中。点空白处取消选中（Owner 2026-12-06）。
+    const selection = (target as Element).ownerDocument.getSelection()
+    if (selection && !selection.isCollapsed) return
+    setSelectedGroupId(groupId)
+  }
+
+  // 卷面键盘（Owner 2026-12-06）：选中一组时 Esc 取消选中、Alt+↑↓ 挪一格、Delete 移除；⌘Z / Ctrl+Z 撤销刚才的移除。
+  // 键盘操作不带动效（DESIGN §5「有用才动」）。焦点在输入框、菜单或对话框里时不管；卷面在 iframe 里时由 iframe 转过来。
+  function handlePaperKey(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.isComposing) return
+    const target = asElement(event.target)
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], .eqb-menu')) return
+    if (document.querySelector('.eqb-menu, [role="dialog"][aria-modal="true"]')) return
+    const mod = event.metaKey || event.ctrlKey
+    if (mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
+      if (!removedItem) return
+      event.preventDefault()
+      undoDelete()
+      return
+    }
+    if (!selectedItem || mod) return
+    if (event.key === 'Escape' && !event.altKey) {
+      event.preventDefault()
+      setSelectedGroupId(null)
+    } else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault()
+      moveItem(selectedItem.id, event.key === 'ArrowUp' ? -1 : 1)
+    } else if (event.key === 'Delete' && !event.altKey) {
+      event.preventDefault()
+      const from = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
+      removeFromGroupMenu(selectedItem, from)
+    }
+  }
+
+  // iframe 里的监听只挂一次，调到的总是这一轮渲染的处理函数。
+  const paperInputRef = useRef({ pointer: handlePaperPointer, key: handlePaperKey })
+  useLayoutEffect(() => {
+    paperInputRef.current = { pointer: handlePaperPointer, key: handlePaperKey }
+  })
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => paperInputRef.current.key(event)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // iframe 卷面：点、悬停、Tab、按键都转给上面那几个处理函数；每一组的第一块能 Tab 到（Tab 到就选中）。
+  function wirePreviewDocument(doc: Document) {
+    if (doc.documentElement.dataset.draftWired) return
+    doc.documentElement.dataset.draftWired = '1'
+    doc.addEventListener('click', (event) => paperInputRef.current.pointer('click', event.target))
+    doc.addEventListener('mousemove', (event) => paperInputRef.current.pointer('hover', event.target))
+    doc.addEventListener('mouseleave', () => setHoverGroupId(null))
+    doc.addEventListener('focusin', (event) => paperInputRef.current.pointer('focus', event.target))
+    doc.addEventListener('keydown', (event) => paperInputRef.current.key(event))
+    const seen = new Set<string>()
+    for (const element of Array.from(doc.querySelectorAll<HTMLElement>('[data-group-id]'))) {
+      const groupId = element.dataset.groupId!
+      if (seen.has(groupId)) continue
+      seen.add(groupId)
+      element.tabIndex = 0
+    }
+    // 焦点环照全站：墨色 2px（选中框本身不到 3:1，不能当焦点提示）。
+    const style = doc.createElement('style')
+    style.textContent = '[data-group-id]:focus{outline:none}[data-group-id]:focus-visible{outline:2px solid '
+      + (getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#1f2a33')
+      + ';outline-offset:6px}'
+    doc.head.appendChild(style)
   }
 
   function handleIframeLoad() {
     const doc = iframeRef.current?.contentDocument
     if (!doc) return
+    wirePreviewDocument(doc)
     const measure = () => {
       if (iframeRef.current?.contentDocument !== doc) return
       const pages = doc.querySelectorAll('.preview-page')
@@ -1118,14 +1246,19 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     function updateAnchors() {
       if (!surfaceReady || nonMissingItems.length === 0) {
         setGroupAnchors({})
+        setGroupGeometry({})
         return
       }
       const next: Record<string, number> = {}
+      const geometry: Record<string, GroupGeometry> = {}
       for (const item of nonMissingItems) {
         const top = computeGroupAnchorTop(item.groupId)
         if (top != null) next[item.groupId] = top
+        const measured = measureGroupGeometry(item.groupId)
+        if (measured) geometry[item.groupId] = measured
       }
       setGroupAnchors(next)
+      setGroupGeometry(geometry)
     }
     updateAnchors()
     // Switching between the sheet and the print measures the other surface.
@@ -1148,29 +1281,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       window.cancelAnimationFrame(frame)
     }
   }, [sheetMode, sheetReady])
-
-  // A3 puts distinct groups at almost the same vertical position. Keep each
-  // strip near its source, but reserve its actual rendered height in the gutter.
-  useLayoutEffect(() => {
-    const tools = Array.from(paperColRef.current?.querySelectorAll<HTMLElement>('[data-draft-tools-group-id]') ?? [])
-    const placeTools = () => {
-      const measured = tools.map((element) => ({
-        element,
-        top: groupAnchors[element.dataset.draftToolsGroupId!] ?? 0,
-        height: element.offsetHeight,
-      })).sort((a, b) => a.top - b.top)
-      let bottom = -Infinity
-      for (const { element, top, height } of measured) {
-        const placedTop = Math.max(top, bottom + 8)
-        element.style.setProperty('--draft-tool-shift', `${placedTop - top}px`)
-        bottom = placedTop + height
-      }
-    }
-    placeTools()
-    const observer = new ResizeObserver(placeTools)
-    tools.forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
-  }, [groupAnchors])
 
   // 删后焦点（2026-11-15，DESIGN.md §5 Interaction「删后焦点」；记录 design/components-2026-11-13/migrate-followup/README.md 第二节）。
   // 从题组「⋯」菜单移出：菜单关上时焦点先回到这一组的「更多题组操作」，等服务器回话后这一组的工具条没了，
@@ -1199,7 +1309,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       || active === pending.placed
       || Boolean(active.closest('.draft-undo-toast'))
       // 撤销时提示收起会把焦点还给进提示之前的那个键（多半是上一次移出后放过去的下一组的键），也算我们的。
-      || (pending.kind === 'undo' && Boolean(active.closest('.draft-group-actions')))
+      || (pending.kind === 'undo' && Boolean(active.closest('.draft-object-toolbar')))
       // 左栏缺题项：撤销提示收起时焦点还回去的是左栏里的「移除」（删完放过去的下一项的键），也算我们的。
       || (pending.kind === 'undo' && Boolean(active.closest('.draft-paper-rail-item')))
     )
@@ -1233,18 +1343,21 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (last && last !== active) last.focus()
   }, [draftGeneration, layoutSavesPending, nonMissingItems, previewStale, surfaceReady, groupAnchors])
 
-  function removeFromGroupMenu(item: DraftPaperItem, trigger: HTMLButtonElement | null) {
-    if (layoutOwnerRef.current === 'edit' || writeUncertainRef.current) return
+  // 从工具条「更多」里移除（或选中时按 Delete）：删完选中下一组，没有下一组就选上一组（Owner 2026-12-06 留下的做法），
+  // 焦点落到它工具条上的「更多」；卷面重排期间工具条先淡出，排好再出来（见上面的 effect 等「排好」）。
+  function removeFromGroupMenu(item: DraftPaperItem, trigger: HTMLElement | null) {
+    if (!canStartLayoutEdit()) return
+    const at = nonMissingItems.findIndex((entry) => entry.id === item.id)
+    const neighbourId = (nonMissingItems[at + 1] ?? nonMissingItems[at - 1])?.groupId ?? null
+    setSelectedGroupId(neighbourId)
     if (trigger) {
-      const next = planFocusAfterRemoval(trigger, {
-        item: '.draft-group-actions',
-        key: 'data-draft-tools-group-id',
-        control: '.draft-group-menu-trigger',
-        // 前后都找不到时不在这里落到标题：卷面没排好时工具条暂时不在，要等排好再决定（见上面的 effect）。
-        fallback: () => null,
-        scope: paperColRef.current ?? document,
-      })
-      pendingFocusRef.current = { kind: 'remove', generation: draftGeneration, find: next, from: trigger, placed: null }
+      pendingFocusRef.current = {
+        kind: 'remove',
+        generation: draftGeneration,
+        find: () => (neighbourId ? groupMenuTrigger(neighbourId) : null),
+        from: trigger,
+        placed: null,
+      }
     }
     void deleteItem(item)
   }
@@ -1280,28 +1393,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const trigger = row?.querySelector<HTMLElement>('.draft-paper-rail-remove')
     return trigger && trigger.isConnected && trigger.getClientRects().length > 0 ? trigger : null
   }
-
-  // a3-imposition (plan.md Must Do 3, 裁点2): recomputed on the same
-  // triggers as groupAnchors above, plus pageBreakSuggestions itself (a
-  // suggestion set can change — e.g. after a PATCH resolves — without the
-  // preview reloading). Only ever non-empty in A3 mode; A4 renders the
-  // suggestion pill inline in draft-group-actions instead (unchanged).
-  useEffect(() => {
-    function updateSeamAnchors() {
-      if (!previewReady || draftPaper?.printForm !== 'a3' || pageBreakSuggestions.length === 0) {
-        setSeamAnchors({})
-        return
-      }
-      const next: Record<string, number> = {}
-      for (const suggestion of pageBreakSuggestions) {
-        const top = computeSeamAnchorTop(suggestion.groupId)
-        if (top != null) next[suggestion.groupId] = top
-      }
-      setSeamAnchors(next)
-    }
-    updateSeamAnchors()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewReady, draftPaper?.printForm, pageBreakSuggestions, previewScale])
 
   // Rail click / focus-deep-link target. Mirrors PaperBrowsePage.scrollToAnchor's
   // settle-loop (lecture-rail-scroll-fix, STATUS 2026-07-11): a plain
@@ -1606,7 +1697,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // 草稿卷提速第 2 步 (BUB-362)：左栏马上拿掉这一组，「撤销」提示马上出来；服务器回话以后再定。
     railFlip.arm()
     clearReplaceUndo()
-    const intent = { undo: false }
+    const intent: RemovalIntent = { undo: false }
+    // 上一次移出的提示还开着：它并进这一次，「撤销」一起放回。
+    if (removedItem && removedItem.generation === draftGeneration && removedItem.item.id !== item.id) {
+      const earlier = removedItem
+      setRemovedEarlier((list) => [...list, earlier])
+    }
     setPendingRemoval({ generation: draftGeneration, item, undoRequested: false, intent })
     // 排序还在保存时，这次删要排在它后面才发出去：左栏照样马上拿掉，「撤销」等删真落库了再出。
     if (layoutOwnerRef.current !== 'order') setRemovedItem({
@@ -1622,10 +1718,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       railFlip.arm()
       setPendingRemoval(null)
       setRemovedItem(current => (current?.item.id === item.id ? null : current))
+      setRemovedEarlier([])
     })
   }
 
-  async function deleteItemNow(item: DraftPaperItem, intent: { undo: boolean }) {
+  async function deleteItemNow(item: DraftPaperItem, intent: RemovalIntent) {
     if (!draftPaper || !isCurrentDraft()) return
     beginDraftEdit()
     try {
@@ -1638,6 +1735,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           orderIndex: result.removed.orderIndex,
           pageBreakBefore: result.removed.pageBreakBefore,
         }, item)
+        if (intent.restoreAfter?.length) await restoreEarlierNow(intent.restoreAfter)
         return
       }
       if (!acceptDraft(result.draftPaper)) return
@@ -1663,6 +1761,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       railFlip.arm()
       if (pendingRemovalRef.current?.item.id === item.id) setPendingRemoval(null)
       setRemovedItem(current => (current?.item.id === item.id ? null : current))
+      setRemovedEarlier([])
       // 那一组本来就不在卷里了（比如在别处移出过）：等于已经移出，按服务器现状刷新，不报错，也没有可撤销的。
       if (isDraftItemAlreadyGone(error)) {
         const latest = await fetchDraftPaper(draftPaper.id).catch(() => null)
@@ -1748,11 +1847,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function undoDelete() {
     if (!draftPaper || !isCurrentDraft() || !removedItem || removedItem.generation !== draftGeneration) return
     const pending = pendingRemovalRef.current
+    // 撤销后选中被撤回的那一组（它回到卷上才算选中，见 selectedGroupId）。
+    setSelectedGroupId(removedItem.groupId)
+    const earlier = removedEarlier.filter((entry) => entry.generation === draftGeneration)
     if (pending && pending.item.id === removedItem.item.id && !pending.undoRequested) {
       // 删还在路上：这一组先回到左栏，删一回来就接着恢复（见 deleteItemNow）。
       planUndoFocus(removedItem.groupId)
       railFlip.arm()
       pending.intent.undo = true
+      pending.intent.restoreAfter = earlier
+      setRemovedEarlier([])
       setPendingRemoval({ ...pending, undoRequested: true })
       setRemovedItem(null)
       return
@@ -1764,15 +1868,43 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     railFlip.arm()
     setOptimisticRestore(restoring)
     setRemovedItem(null)
-    return withLayoutSave(() => undoDeleteNow(snapshot)).finally(() => {
+    setRemovedEarlier([])
+    return withLayoutSave(async () => {
+      const restored = await undoDeleteNow(snapshot)
+      if (restored && earlier.length) await restoreEarlierNow(earlier)
+    }).finally(() => {
       setOptimisticRestore(current => (current === restoring ? null : current))
     })
   }
 
-  async function undoDeleteNow(snapshot: RemovedDraftItem) {
+  // 连删几组后一起撤销：最后移出的那一组已经放回，这里把前面几组按倒序放回（后删的先放，
+  // 每一组记的是它被移出时的位置，倒着放回去正好是原来的顺序）。中途没成功就停下报错，已经放回的留着。
+  async function restoreEarlierNow(earlier: RemovedDraftItem[]) {
+    if (!draftPaper) return
+    let latest: DraftPaper | null = null
+    try {
+      for (const snapshot of [...earlier].reverse()) {
+        const { groupId, orderIndex, pageBreakBefore } = snapshot
+        latest = await restoreDraftPaperItem(draftPaper.id, { groupId, orderIndex, pageBreakBefore })
+        if (!isCurrentDraft()) {
+          onDraftChanged?.(latest)
+          return
+        }
+      }
+      if (latest) acceptDraft(latest)
+      setSaveStatus('saved')
+    } catch (error) {
+      if (!isCurrentDraft()) return
+      if (latest) acceptDraft(latest)
+      setSaveStatus('error')
+      setSaveError(saveFailureLine('撤销删除', error))
+    }
+  }
+
+  async function undoDeleteNow(snapshot: RemovedDraftItem): Promise<boolean> {
     if (!draftPaper || !isCurrentDraft() || snapshot.generation !== draftGeneration) {
       setOptimisticRestore(null)
-      return
+      return false
     }
     beginDraftEdit()
     try {
@@ -1780,13 +1912,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       const next = await restoreDraftPaperItem(draftPaper.id, { groupId, orderIndex, pageBreakBefore })
       if (!isCurrentDraft()) {
         onDraftChanged?.(next)
-        return
+        return false
       }
       acceptDraft(next)
       setOptimisticRestore(null)
       setSaveStatus('saved')
+      return true
     } catch (error) {
-      if (!isCurrentDraft()) return
+      if (!isCurrentDraft()) return false
       // 没撤销成功：这一组从左栏再拿掉，「撤销」提示回来，可以再点一次。
       if (pendingFocusRef.current?.kind === 'undo') pendingFocusRef.current = null
       railFlip.arm()
@@ -1794,6 +1927,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setRemovedItem(current => current ?? snapshot)
       setSaveStatus('error')
       setSaveError(saveFailureLine('撤销删除', error))
+      return false
     }
   }
 
@@ -2384,8 +2518,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               顺序，不用 grid order 绕）。 */}
           <DraftPaperRail
             items={railItems ?? draftPaper.items}
+            crossing={sheetMode || previewStale || previewFailed ? undefined : new Map(pageBreakSuggestions.map((entry) => [
+              entry.groupId,
+              { label: draftPaper.printForm === 'a3' ? '跨面' : '跨页', reason: entry.reason },
+            ]))}
             activeGroupId={activeRailGroupId}
-            onItemClick={scrollToGroupInPaper}
+            onItemClick={(groupId) => {
+              // 左栏点一项：卷面滚到这一组，并选中它（目录和卷面双向联动）。
+              setSelectedGroupId(groupId)
+              scrollToGroupInPaper(groupId)
+            }}
             onDragStart={(itemId) => setDraggedItemId(itemId)}
             onDragEnd={() => setDraggedItemId(null)}
             onDrop={handleDrop}
@@ -2415,7 +2557,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             }
           />
 
-          <div className={`draft-paper-col${!sheetMode && shownA3 ? ' is-a3' : ''}${sheetMode ? ' is-sheet' : ''}`} ref={paperColRef}>
+          <div
+            className={`draft-paper-col${!sheetMode && shownA3 ? ' is-a3' : ''}${sheetMode ? ' is-sheet' : ''}`}
+            ref={paperColRef}
+            onClick={sheetMode ? (event) => handlePaperPointer('click', event.target) : undefined}
+            onMouseMove={sheetMode ? (event) => handlePaperPointer('hover', event.target) : undefined}
+            onMouseLeave={sheetMode ? () => setHoverGroupId(null) : undefined}
+            onFocus={sheetMode ? (event) => handlePaperPointer('focus', event.target) : undefined}
+          >
             {sheetMode && draftPaper.items.length > 0 ? (
               <DraftSheetSurface
                 draftPaperId={draftPaper.id}
@@ -2533,124 +2682,91 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             </div>
             )}
 
-            {/* draft-desk-b step3 (裁点1 retirement, MF-5): one ALWAYS-VISIBLE
-                overlay button cluster per question group, replacing the old
-                hover-only sticker — anchored via the groupAnchors effect above
-                (computeGroupAnchorTop), same up/down/page-break/delete actions
-                the rail's own buttons call (moveItem/togglePageBreak/deleteItem
-                below — one shared handler set, not a second implementation). */}
+            {/* BUB-376 第 2 步「选中一组」：每一组一个选中框（平时不显示，悬停 0.4，选中 1，只渐变透明度），
+                跨页的组每一块一个。工具条只有一条，贴在被选那一组所在那一页的右上角；组在一页最上面时放进组里。
+                「建议」前置分页的两只小签（A4 贴组、A3 贴接缝）取消了（Owner 2026-12-06），跨页 / 跨面只在左栏写一个小字签。 */}
             {nonMissingItems.map((item) => {
-              const anchorTop = groupAnchors[item.groupId]
-              if (anchorTop == null) return null
+              const geometry = groupGeometry[item.groupId]
+              if (!geometry) return null
+              const state = item.groupId === selectedGroupId ? 'selected' : item.groupId === hoverGroupId ? 'hover' : 'none'
+              return geometry.blocks.map((box, index) => (
+                <span
+                  key={`${item.id}-${index}`}
+                  aria-hidden="true"
+                  className="eqb-selection-ring draft-selection-ring"
+                  data-ring-group-id={item.groupId}
+                  data-state={state}
+                  style={{
+                    top: `${box.top - SELECT_OUTSET_PX}px`,
+                    left: `${box.left - SELECT_OUTSET_PX}px`,
+                    width: `${box.width + SELECT_OUTSET_PX * 2}px`,
+                    height: `${box.height + SELECT_OUTSET_PX * 2}px`,
+                  }}
+                />
+              ))
+            })}
+            {selectedItem && groupGeometry[selectedItem.groupId] && (() => {
+              const item = selectedItem
+              const geometry = groupGeometry[item.groupId]
+              const first = geometry.blocks[0]
               const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
-              const canPageBreakBefore = fullIndex > 0
-              // print-form (plan.md Must Do 5, PO-1 收账): quiet annotation only —
-              // clicking applies the SAME PATCH the manual 前置分页 button below
-              // already sends (pageBreakBefore: true); the suggestion disappears on
-              // its own once the next pagination fetch resolves (signature change ->
-              // real re-render -> group no longer spans a page boundary). Never
-              // auto-applied (裁点5).
-              // a3-imposition (plan.md Must Do 3, 裁点2): in A3 mode the
-              // suggestion pill moves to the face/sheet seam it actually
-              // belongs to (rendered separately below, anchored via
-              // seamAnchors) — suppressed here so it doesn't also show
-              // pinned to the group's own action cluster. A4 keeps the
-              // exact pre-cut behavior (裁点4).
-              // 走查卡点 2：重排期间和重排没成功时卷面是旧的，按旧分页算出的建议先
-              // 不出（以前这时卷面空白，建议本来也看不到）。
-              const suggestion = canPageBreakBefore && !sheetMode && draftPaper.printForm !== 'a3' && !previewStale && !previewFailed
-                ? pageBreakSuggestions.find((entry) => entry.groupId === item.groupId)
-                : undefined
+              const title = draftItemLabel(draftPaper.items, item)
               return (
-                <div key={item.id} className="draft-group-actions" data-draft-tools-group-id={item.groupId} role="group" aria-label="题组工具" style={{ top: `${anchorTop}px` }}>
-                  {/* 建议键换成 Button 的「建议」样子（2026-11-15，Owner 当天定）；类名留作摆放和脚本挂钩。 */}
-                  {suggestion && (
-                    <Button
-                      tone="suggest"
-                      size="sm"
-                      className="draft-group-suggestion"
-                      title={suggestion.reason}
-                      onClick={() => void togglePageBreak(item, true)}
-                    >
-                      建议前置分页
-                    </Button>
-                  )}
-                  {/* similar-workbench-swap (E7, plan.md 施工要点 2 "⇄ 入口
-                      gate"): only the four v2-supported groupTypes get a
-                      button here — writing (and every other groupType)
-                      hides it entirely, same 隐藏式降级 convention as E6's
-                      own CTA. */}
-                  {item.questionGroup && SWAP_SUPPORTED_GROUP_TYPES.has(item.questionGroup.groupType) && (
-                    // Owner 2026-11-14 决定 #5：读屏名字以看得见的「换篇」开头（WCAG 2.5.3 名字含可见文字），
-                    // 收着念「换篇：换一篇相似篇章」，展开念「换篇：收起」。看得见的字仍是「换篇」；
-                    // 悬停提示和改前一样跟读屏名字用同一句。
-                    <button
-                      type="button"
-                      aria-label={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
-                      title={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
-                      aria-pressed={swapSeedItemId === item.id}
-                      onClick={() => handleSwapToggle(item)}
-                    >
-                      <ArrowLeftRight size={16} />
-                      <span className="draft-group-actions-label">换篇</span>
-                    </button>
-                  )}
-                  {/* 构件厂第 4 步：题组「⋯」换成 shared-ui/Menu。面板挂到 body 上，不再被工具条
-                      的层级和纸面裁住；↑ ↓ 在项之间走。「前置分页」原来是带 aria-pressed 的开关键，
-                      Owner 2026-11-14 决定 #15 改成可勾选项：字固定「前置分页」，读屏是 menuitemcheckbox，
-                      分了页就打勾（以前是字翻成「取消分页」）。 */}
-                  <Menu
-                    label="更多题组操作"
-                    triggerTone="strong"
-                    triggerSize="md"
-                    triggerClassName="draft-group-menu-trigger"
-                    items={[
-                      { key: 'up', label: '上移', icon: <ArrowUp size={16} aria-hidden="true" />, disabled: fullIndex <= 0, onSelect: () => moveItem(item.id, -1) },
-                      { key: 'down', label: '下移', icon: <ArrowDown size={16} aria-hidden="true" />, disabled: fullIndex >= draftPaper.items.length - 1, onSelect: () => moveItem(item.id, 1) },
-                      ...(canPageBreakBefore
-                        ? [{
-                            key: 'page-break',
-                            label: '前置分页',
-                            checked: Boolean(item.pageBreakBefore),
-                            icon: <PageBreak size={16} aria-hidden="true" />,
-                            onSelect: () => void togglePageBreak(item, !item.pageBreakBefore),
-                          }]
-                        : []),
-                      { key: 'sep', separator: true },
-                      // 删后焦点：onSelect 拿到触发键，移出以后焦点落到下一组的同一个键（见 removeFromGroupMenu）。
-                      { key: 'remove', label: '移除', tone: 'danger', icon: <Trash size={16} aria-hidden="true" />, onSelect: (_event, trigger) => removeFromGroupMenu(item, trigger) },
-                    ]}
-                  />
+                <div
+                  className="draft-object-toolbar-anchor"
+                  data-draft-tools-group-id={item.groupId}
+                  style={{ top: `${first.top}px`, left: `${geometry.page.left}px`, width: `${geometry.page.width}px`, height: `${first.height}px` }}
+                >
+                  <ObjectToolbar
+                    key={item.groupId}
+                    label={`${title}的工具`}
+                    placement={first.top - geometry.page.top < TOOLBAR_OUTSIDE_ROOM_PX ? 'inside' : 'outside'}
+                    busy={previewStale}
+                    className="draft-object-toolbar"
+                  >
+                    {/* similar-workbench-swap (E7)：只有四种 v2 支持的题型有「换篇」（隐藏式降级）。
+                        Owner 2026-11-14 决定 #5：读屏名字以看得见的「换篇」开头，收着念「换篇：换一篇相似篇章」，展开念「换篇：收起」。 */}
+                    {item.questionGroup && SWAP_SUPPORTED_GROUP_TYPES.has(item.questionGroup.groupType) && (
+                      <button
+                        type="button"
+                        className="draft-tool-button draft-group-swap"
+                        aria-label={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
+                        title={swapSeedItemId === item.id ? '收起换篇' : '换一篇相似篇章'}
+                        aria-pressed={swapSeedItemId === item.id}
+                        onClick={() => handleSwapToggle(item)}
+                      >
+                        换篇
+                      </button>
+                    )}
+                    {/* 「前置分页」是可勾选项（Owner 2026-11-14 决定 #15）；卷面上的菜单不写快捷键提示（2026-12-06）。
+                        触发键看得见的字是「更多」，读屏名字「更多题组操作」（以看得见的字开头），所以自己画。 */}
+                    <Menu
+                      label="更多题组操作"
+                      renderTrigger={(trigger) => (
+                        <button {...trigger} type="button" className="draft-tool-button draft-group-menu-trigger" aria-label="更多题组操作">
+                          更多
+                        </button>
+                      )}
+                      items={[
+                        { key: 'up', label: '上移', icon: <ArrowUp size={16} aria-hidden="true" />, disabled: fullIndex <= 0, onSelect: () => moveItem(item.id, -1) },
+                        { key: 'down', label: '下移', icon: <ArrowDown size={16} aria-hidden="true" />, disabled: fullIndex >= draftPaper.items.length - 1, onSelect: () => moveItem(item.id, 1) },
+                        ...(fullIndex > 0
+                          ? [{
+                              key: 'page-break',
+                              label: '前置分页',
+                              checked: Boolean(item.pageBreakBefore),
+                              icon: <PageBreak size={16} aria-hidden="true" />,
+                              onSelect: () => void togglePageBreak(item, !item.pageBreakBefore),
+                            }]
+                          : []),
+                        { key: 'sep', separator: true },
+                        { key: 'remove', label: '移除', tone: 'danger', icon: <Trash size={16} aria-hidden="true" />, onSelect: (_event, trigger) => removeFromGroupMenu(item, trigger) },
+                      ]}
+                    />
+                  </ObjectToolbar>
                 </div>
               )
-            })}
-
-            {/* a3-imposition (plan.md Must Do 3, 裁点2): the suggestion pill's
-                A3 home — anchored to the face/sheet seam it belongs to
-                (seamAnchors, keyed by the same suggestion.groupId
-                applyA3Imposition tagged the seam with), same click behavior
-                (前置分页 PATCH) as the A4 per-group pill above. */}
-            {!sheetMode && draftPaper.printForm === 'a3' && !previewStale && !previewFailed &&
-              pageBreakSuggestions.map((suggestion) => {
-                const anchorTop = seamAnchors[suggestion.groupId]
-                if (anchorTop == null) return null
-                const item = nonMissingItems.find((entry) => entry.groupId === suggestion.groupId)
-                if (!item) return null
-                // 和 A4 那只一样换成 Button 的「建议」样子（2026-11-15）；类名留作摆放和脚本挂钩。
-                return (
-                  <Button
-                    key={`seam-${suggestion.groupId}`}
-                    tone="suggest"
-                    size="sm"
-                    className="draft-seam-suggestion"
-                    style={{ top: `${anchorTop}px` }}
-                    title={suggestion.reason}
-                    onClick={() => void togglePageBreak(item, true)}
-                  >
-                    {`${suggestion.reason} · 建议前置分页`}
-                  </Button>
-                )
-              })}
+            })()}
           </div>
         </section>
       </main>
@@ -2661,13 +2777,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           类名 draft-undo-toast 留作脚本挂钩。 */}
       {/* C8 (trust-cracks) — 措辞：题组仍在题库里，撤销只是撤回本卷的移出动作，不说「删除」。 */}
       <Toast
-        message={removedItem ? '题组已移出' : null}
+        message={removedItem ? (removedEarlier.length > 0 ? `已移出 ${removedEarlier.length + 1} 组` : '题组已移出') : null}
         token={removedItem}
         kind="undo"
         duration={8000}
         className="draft-undo-toast"
         action={{ label: '撤销', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: undoDelete }}
-        onClose={() => setRemovedItem(null)}
+        onClose={() => {
+          setRemovedItem(null)
+          setRemovedEarlier([])
+        }}
       />
       {/* similar-workbench-swap (E7, plan.md "替换这篇...可撤销"). */}
       <Toast

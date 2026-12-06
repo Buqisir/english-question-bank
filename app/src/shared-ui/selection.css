@@ -41,3 +41,24 @@
 .eqb-selectable[data-selected='true']::after {
   opacity: 1;
 }
+
+/* 叠加层画法（BUB-376 第 2 步）：被选的块不在自己手里时（草稿卷卷面一部分在 iframe 里，一部分是整卷页的卡片，
+ * 卡片自己的 ::after 已经有用处），在块上面另放一个不接鼠标的框。调用处按块的位置给 top / left / width / height
+ * （已经算进 3px 间隙和 1px 线），用 data-state 切换：none / hover / selected。
+ * 框压在内容上面，所以不铺间隙里的纸色（那样会盖住内容）。 */
+.eqb-selection-ring {
+  position: absolute;
+  border: 1px solid rgb(var(--eqb-select-ink) / var(--eqb-select-line));
+  border-radius: var(--eqb-select-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-state);
+}
+
+.eqb-selection-ring[data-state='hover'] {
+  opacity: var(--eqb-select-hover);
+}
+
+.eqb-selection-ring[data-state='selected'] {
+  opacity: 1;
+}

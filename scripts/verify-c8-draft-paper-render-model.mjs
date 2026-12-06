@@ -328,7 +328,8 @@ assert(
   /const rowTitle = isMissing\s*\?\s*undefined\s*:\s*`\$\{label\}[\s\S]*?· \$\{groupTypeText\} · \$\{questionCount\} 题`/.test(rail) &&
     rail.includes('title={rowTitle}'),
 )
-assert('workbench gates the page-break sticker action on non-first items (mirrors the old canPageBreakBefore = index > 0 rule)', workbench.includes('canPageBreakBefore = fullIndex > 0'))
+// BUB-376 第 2 步：每组一条的工具条换成跟着选中走的一条，「前置分页」照旧只给第一组以外的组。
+assert('workbench gates the page-break menu item on non-first items (fullIndex > 0)', /\.\.\.\(fullIndex > 0\s*\?\s*\[\{\s*key: 'page-break'/.test(workbench))
 // draft-desk-b step3 (PO-1, plan.md "PO 决策"): page-break suggestion display
 // was DEFERRED that cut (owner 2026-07-12) — collected by print-form
 // (docs/cuts/print-form/plan.md Must Do 5): pageBreakSuggestions now comes
@@ -338,8 +339,9 @@ assert('workbench gates the page-break sticker action on non-first items (mirror
 // persistent per-group action cluster — never injected into the preview
 // iframe's own HTML string (draftPaperPreviewHtml.ts stays a thin,
 // presentational wrapper; see that module's own updated doc comment).
-assert('page-break suggestions render as a quiet annotation badge in the workbench (PO-1 收账)', workbench.includes('draft-group-suggestion') && workbench.includes('建议前置分页'))
-assert('suggestion badge click reuses the existing 前置分页 PATCH, not a second implementation', /draft-group-suggestion[\s\S]{0,200}togglePageBreak\(item, true\)/.test(workbench))
+// BUB-376（Owner 2026-12-06）：「建议前置分页」按钮取消，跨页 / 跨面只在左栏写一个小字签，不给按钮。
+assert('page-break suggestions no longer render as a 建议前置分页 button (Owner 2026-12-06)', !workbench.includes('draft-group-suggestion') && !workbench.includes('draft-seam-suggestion') && !workbench.includes('建议前置分页'))
+assert('crossing groups get a quiet rail tag fed by pageBreakSuggestions', /crossing=\{[\s\S]{0,200}pageBreakSuggestions\.map/.test(workbench) && rail.includes('draft-paper-rail-tag'))
 assert('the preview iframe HTML itself still carries no suggestion markup (draftPaperPreviewHtml.ts stays presentational-only)', !previewHtml.includes('break-hint') && !previewHtml.includes('draft-group-suggestion'))
 assert('workbench no longer owns outline rendering details', !workbench.includes('compactSource(item)') && !workbench.includes('draft-outline-panel'))
 assert('workbench exposes PDF download', workbench.includes("label: '下载学生卷'") && workbench.includes('先加题组，才能下载 PDF'))
@@ -354,7 +356,7 @@ assert('workbench has no explanation export label', !workbench.includes('解析�
 // C8 (trust-cracks) — undo toast 措辞（构件厂 2026-11-15 起由 shared-ui Toast 的 message 显示）: "题组已删除" → "题组已移出" (the remove
 // action button is itself called 移除; the group stays in the question bank,
 // undo only reverts this draft's removal, so "删除" over-claimed destruction).
-assert('undo toast reads 题组已移出 (not 题组已删除)', (workbench.includes('<span>题组已移出</span>') || workbench.includes("message={removedItem ? '题组已移出' : null}")) && !workbench.includes('题组已删除'))
+assert('undo toast reads 题组已移出 (not 题组已删除)', (workbench.includes('<span>题组已移出</span>') || workbench.includes("message={removedItem ? '题组已移出' : null}") || workbench.includes(": '题组已移出') : null}")) && !workbench.includes('题组已删除'))
 
 // draft-paper-v2 spec section 3 rule 5: the draft 学生卷 wraps the 读后续写
 // material's last block with the answer box so they share a page. The wrapper
