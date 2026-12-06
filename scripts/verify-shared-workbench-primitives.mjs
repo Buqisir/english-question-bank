@@ -253,13 +253,13 @@ try {
   check('selection: hidden at rest', (await ring('a')).opacity === 0)
   await page.hover('#sel-a')
   await sleep(250)
-  // Owner 2026-12-06 第三次上手：清亮蓝 1.7px 线 50% + 线外 6px 渐变小光圈，框里不铺底色；悬停框透明度 0.25。
+  // Owner 2026-12-06 第三次上手：清亮蓝 1.75px 线 50% + 线外 5px 渐变小光圈，框里不铺底色；悬停框透明度 0.25。
   check('selection: hover shows the ring at 0.25', Math.abs((await ring('a')).opacity - 0.25) < 0.01)
   await page.evaluate(() => window.__setSel('a'))
   await page.mouse.move(1100, 700)
   await sleep(250)
   const r = await ring('a')
-  check('selection: selected shows the 50% blue line, 1.7px, with an outer 6px glow', r.opacity === 1 && /rgba?\(37, 99, 160, 0\.5\)/.test(r.border) && /rgba\(56, 132, 205, 0\.18\) 0px 0px 6px 1px/.test(r.shadow) && r.token === '1.7px', JSON.stringify(r))
+  check('selection: selected shows the 50% blue line, 1.75px, with an outer 5px glow', r.opacity === 1 && /rgba?\(37, 99, 160, 0\.5\)/.test(r.border) && /rgba\(56, 132, 205, 0\.18\) 0px 0px 5px 1px/.test(r.shadow) && r.token === '1.75px', JSON.stringify(r))
   check('selection: only opacity transitions (no box-shadow animation)', r.transition === 'opacity', r.transition)
 
   // ── ObjectToolbar ──
