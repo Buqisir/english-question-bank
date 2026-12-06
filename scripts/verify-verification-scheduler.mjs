@@ -93,7 +93,9 @@ assert.equal(verificationSchedulingPolicy('other/verify-import-review-ocr-worker
   const shards = Array.from({ length: verificationShardCounts.verify }, (_, index) =>
     planFor('--pack', 'all', '--lane', 'verify', '--shard', String(index + 1)).scripts)
   const ocrShard = shards.find(scripts => scripts.includes(ocrWorker))
-  assert.equal(ocrShard?.[0], ocrWorker, 'the exclusive OCR check runs before the shared queue on its runner')
+  const leadingExclusive = ocrShard.slice(0, ocrShard.findIndex(script =>
+    !verificationSchedulingPolicy(script, readFileSync(new URL(`../${script}`, import.meta.url), 'utf8')).exclusive))
+  assert(leadingExclusive.includes(ocrWorker), 'the exclusive OCR check runs before the shared queue on its runner')
 }
 const items = [
   { name: 'a', delay: 35, status: 0, resourceKeys: [], exclusive: false },

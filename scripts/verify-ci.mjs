@@ -436,6 +436,12 @@ const splitChecks = Object.freeze({
     'scripts/verify-universal-nck1-publish-fixtures.mjs',
     'scripts/verify-universal-nck1-publish-publication.mjs',
   ]),
+  'scripts/verify-review-publication-content.mjs': Object.freeze([
+    'scripts/verify-review-publication-content-main.mjs',
+    'scripts/verify-review-publication-content-v2.mjs',
+    'scripts/verify-review-publication-content-v3.mjs',
+    'scripts/verify-review-publication-content-v4.mjs',
+  ]),
   'scripts/verify-nck1-ocr-source-evidence.mjs': Object.freeze([
     'scripts/verify-nck1-ocr-source-evidence.mjs',
     // Previously run inside verify-nck1-ocr-source-evidence with --test-concurrency=1.

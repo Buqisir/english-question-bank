@@ -308,18 +308,21 @@ const storageChildren = [
   'scripts/verify-review-memory.mjs',
   'scripts/verify-review-publication-content.mjs',
 ]
-for (const script of storageChildren) {
-  assert.equal(registry.packs.all.filter(entry => entry === script).length, 1)
-  assert(registry.packs.security.includes(script), `${script}: storage/Review coverage`)
-  for (const pack of ['ui', 'feature', 'paper', 'paper-data', 'import-paper']) {
-    assert(!registry.packs[pack].includes(script), `${script}: exclude from ${pack}`)
+for (const child of storageChildren) {
+  // A split check is registered through its parts; check every part.
+  for (const script of registry.splitChecks[child] ?? [child]) {
+    assert.equal(registry.packs.all.filter(entry => entry === script).length, 1)
+    assert(registry.packs.security.includes(script), `${script}: storage/Review coverage`)
+    for (const pack of ['ui', 'feature', 'paper', 'paper-data', 'import-paper']) {
+      assert(!registry.packs[pack].includes(script), `${script}: exclude from ${pack}`)
+    }
   }
 }
 for (const file of reviewEntryPaths) {
   const plan = JSON.parse(execFileSync(process.execPath,
     ['scripts/verify-ci.mjs', '--plan-json', '--changed-file', file], { encoding: 'utf8' }))
   assert.equal(plan.pack, 'security', file)
-  for (const script of storageChildren) assert(plan.scripts.includes(script), `${file}: retain ${script}`)
+  for (const script of storageChildren.flatMap(child => registry.splitChecks[child] ?? [child])) assert(plan.scripts.includes(script), `${file}: retain ${script}`)
 }
 for (const pack of Object.keys(registry.packs)) {
   const plan = (lane, shard = 'all') => JSON.parse(execFileSync(process.execPath,

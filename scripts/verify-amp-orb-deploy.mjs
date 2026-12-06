@@ -389,7 +389,7 @@ const readActionsEvidence = await readDeploymentWorkflowEvidence({
 })
 assert(
   actionsEndpoints.length === 8
-    && readActionsEvidence.jobs.length === 8
+    && readActionsEvidence.jobs.length === AMP_ORB_DEPLOY_REQUIRED_JOBS.length
     && readActionsEvidence.run_attempt.run_attempt === 1,
   'native Actions reader requires two stable snapshots of run, attempt, suite, and jobs',
 )

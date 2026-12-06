@@ -1018,7 +1018,11 @@ try {
 if (!process.argv.includes('--v3-figures') && !process.argv.includes('--v2-references')
   && !process.argv.includes('--v4-scoring-figures')) {
   await import('./verify-source-reference-figures.mjs')
-  for (const version of ['--v2-references', '--v3-figures', '--v4-scoring-figures']) {
-    execFileSync(process.execPath, [import.meta.filename, version, '--references-only'], { stdio: 'inherit' })
+  // CI registers each reference version as its own part (scripts/verify-ci.mjs
+  // splitChecks) and sets EQB_REVIEW_PUBLICATION_PART=main here.
+  if (process.env.EQB_REVIEW_PUBLICATION_PART !== 'main') {
+    for (const version of ['--v2-references', '--v3-figures', '--v4-scoring-figures']) {
+      execFileSync(process.execPath, [import.meta.filename, version, '--references-only'], { stdio: 'inherit' })
+    }
   }
 }
