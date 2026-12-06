@@ -82,7 +82,15 @@
   没有静音可切（语音重叠、音乐压词），并写明原因。引擎分歧、窗口漂移、讲评时标对不上都不算。
 - 起因：Owner 2026-11-28 与 2026-12-04；4 卷曾因门禁只许放宽而卡住，
   `055671c8d..864e71e25` 改为允许收进已核实的静音。
-- 检查：`shared/paper-canonical/listeningRuleEvidence.mjs` 的准入校验。
+- 检查：`finish` 装好听力审查后自动跑切点体检
+  [`listening-cut-check.mjs`](../../scripts/import-pipeline/listening-cut-check.mjs)，不论切点来自 v8 还是 Agent，
+  对每个可用段的每个起止点查四件事：任一引擎的词被切（`CUT_CLIPS_WORD`）、不在测得的静音里
+  （`CUT_OUTSIDE_SILENCE`）、片内含“Text N”口播（`CUT_INCLUDES_CUE`）、尾点离末词不足 0.15 秒
+  （`CUT_TIGHT_TAIL`）。结果写 `fast/listening-cut-check.json` 并打印；每条都要按本条复核并在报告里交代。
+  目前只报告、不拦截，先在已导卷上校准误报率，再决定是否改为送审门禁（Owner 2026-12-06 定做此项）。
+  Agent 改过的切点另由 `shared/paper-canonical/listeningRuleEvidence.mjs` 的准入校验检查。
+- 起因补充：同一份录音“偶尔切错、重切又对”。机器判为可用的切点原先没有独立复核，
+  Apple 转写模型版本不可见、Whisper 裁窗随 Apple 结果变化，Agent 判边界也不稳定（2026-12-06 分析）。
 
 ### R7 生产一次一卷，慢了不重试
 
@@ -99,11 +107,10 @@
 
 - 怎么做：ASR 全机同时只跑 1 路（`~/.cache/eqbank/asr-slots` 文件锁）。后台跑
   `finish`、`submit` 要用真正脱离会话的方式（Droid 用 fireAndForget），`nohup … &` 会随调用 shell 退出被收掉。
-- 磁盘：现有文档写了三条线，待 Owner 定是否统一（2026-12-06 提出）：
-  - 听力处理剩余低于 8 GB 停（`LISTENING_DISK_PAUSE`，#567 对齐 Owner 的 8 GB 导卷线）；
-  - [听力切段规则](listening-segment-rule-v2.md)另写整卷步骤停止线 6 GB；
-  - 操作卡写剩余低于 5 GB 或待回推积压 ≥6 套时不开新批（2026-11-26）。
-- 检查：`scripts/import-pipeline/listening-segment.mjs` 的 `assertListeningDiskSpace`。
+- 磁盘：剩余空间低于 8 GB 时，不开新卷、不开新批，听力处理也停（`LISTENING_DISK_PAUSE`）。
+  待回推积压 ≥6 套时也不开新批。（Owner 2026-12-06 定统一成 8 GB，取代此前文档里的 5 GB 和 6 GB。）
+- 检查：听力处理由 `listening-segment.mjs` 的 `assertListeningDiskSpace` 和
+  `transcribe-listening-apple.py` 拦；开新卷、开新批目前靠编排的 Agent 自查。
 
 ### R9 写进文档的规则，要有门禁或测试跟它一致
 

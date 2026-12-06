@@ -48,6 +48,7 @@ import { stageRecordingTranscript } from './recording-transcript.mjs'
 import { buildRecordingReviewPack } from './listening-owner-review-pack.mjs'
 import { comparePageAnswers } from './lib-answer-key-comparison.mjs'
 import { writePendingDeclarations } from './pending-declarations.mjs'
+import { checkPaperListeningCuts, formatListeningCutFindings } from './listening-cut-check.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
 import { sourceReferenceProducerVersion } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { normalizeMaterializationNumbering } from './materialization-numbering.mjs'
@@ -1052,6 +1053,22 @@ async function installListening(ctx) {
     evidence: report.evidence.length, ruleVersion: readJson(path.join(result.attempt, 'rule-result.json')).rule.version }
 }
 
+// Report-only listening cut check (rules.md R6). Findings go to the log and fast/; nothing is blocked.
+export function reportListeningCuts(ctx, check = checkPaperListeningCuts) {
+  try {
+    const result = check(ctx.paperDir)
+    if (!result) return null
+    writeFileSync(path.join(ctx.fast, 'listening-cut-check.json'), `${JSON.stringify(result, null, 2)}\n`)
+    const message = formatListeningCutFindings(result)
+    if (result.findings.length) console.warn(message)
+    else console.log(message)
+    return result
+  } catch (error) {
+    console.warn(`${ctx.paperId}: 听力切点体检未完成：${error.message}`)
+    return null
+  }
+}
+
 export function installListeningSentenceAnalysis(ctx, { useAuthored = true } = {}) {
   const stage = path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)
   const authored = path.join(ctx.fast, 'listening-analysis-authored.json')
@@ -1699,6 +1716,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   })
   if (hasListening(ctx) && !await retainFastListening(ctx)) await step(ctx, 'listening-review', () => installListening(ctx))
   if (hasListening(ctx)) await refreshListeningSentences(ctx)
+  if (hasListening(ctx)) reportListeningCuts(ctx)
   await step(ctx, 'ocr-correction-report', async () => {
     const reportFile = path.join(ctx.paperDir, 'agent-ocr-correction-report-v2.json')
     const profileId = (ctx.state.data.formatProfileBinding

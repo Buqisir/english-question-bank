@@ -36,7 +36,7 @@ Copy this checklist per paper and tick it off.
 - [ ] 3 after-proofread (stops resolved)
 - [ ] 4 round-2 workers done, listening boundaries judged
 - [ ] 5 lecture written and dual-reviewed (new real exams)
-- [ ] 6 finish + every PDF page inspected
+- [ ] 6 finish + cut-check findings re-judged + every PDF page inspected
 - [ ] 7 submit + Screen tiles inspected
 - [ ] 8 report
 ```
@@ -58,8 +58,10 @@ Copy this checklist per paper and tick it off.
    resume that worker with the new evidence paths.
 5. For each new real exam, write the lecture and run the dual review in the
    [contract](../../../docs/import/agent-contract.md#当前公共卷增量与消费者).
-6. `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets
-   and the writing-reference outline, using the fast path's PDF inspection rules.
+6. `fast-import.mjs finish <id>`. Re-judge every edge the printed listening cut
+   check flags (`fast/listening-cut-check.json`) by R6 and record the outcome.
+   Inspect every page of the four contact sheets and the writing-reference
+   outline, using the fast path's PDF inspection rules.
 7. Nothing blocking: `fast-import.mjs submit <id>` uploads the Candidate and
    captures Screen tiles. Inspect the tiles.
 8. `fast-import.mjs report <id> --screen "<what was checked>" --pdf "<what was checked>"`.
