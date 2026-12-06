@@ -454,6 +454,16 @@
   opacity: 1;
 }
 
+/* 整卷页的卡片在工作台里能 Tab 到（选中一组）：键盘焦点画全站的墨色焦点环，鼠标点进去不画。 */
+.draft-sheet-surface .paper-browse-group-card:focus {
+  outline: none;
+}
+
+.draft-sheet-surface .paper-browse-group-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+
 /* 跨页 / 跨面的提示：左栏行名后面一个小字签，只是告诉老师，不给按钮（Owner 2026-12-06：不建议前置分页）。 */
 .draft-paper-rail-tag {
   margin-left: var(--eqb-space-2);

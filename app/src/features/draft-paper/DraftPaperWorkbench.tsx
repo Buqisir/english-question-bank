@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { Archive, ArrowDown, ArrowUp, Ellipsis, FolderPlus, PageBreak, PaperCheck, PaperStudent, RotateCcw, Save, Trash } from '../../icons'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -1053,6 +1053,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (sheetMode) {
       const card = colEl.querySelector<HTMLElement>(`[data-draft-sheet] .paper-browse-group-card[data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
       if (!card) return null
+      // 整卷页的卡片平时只能点着拿焦点（tabIndex -1）；工作台里要能 Tab 到，Tab 到就选中。
+      if (card.tabIndex !== 0) card.tabIndex = 0
       const box = card.getBoundingClientRect()
       const page = (card.closest('.paper-browse-zoom') ?? card).getBoundingClientRect()
       return {
@@ -1097,7 +1099,46 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return groupId && nonMissingItems.some((item) => item.groupId === groupId) ? groupId : null
   }
 
+  // 卷面上一组能拿焦点的那一块：整卷页是卡片，iframe 是第一块。
+  function groupBlock(groupId: string): HTMLElement | null {
+    if (sheetMode) {
+      return paperColRef.current?.querySelector<HTMLElement>(`[data-draft-sheet] .paper-browse-group-card[data-paper-browse-anchor="${CSS.escape(groupId)}"]`) ?? null
+    }
+    return iframeRef.current?.contentDocument?.querySelector<HTMLElement>(`[data-group-id="${CSS.escape(groupId)}"]`) ?? null
+  }
+
+  // 焦点挪回组块时不要再触发一次「Tab 到就选中」（Esc 取消选中后把焦点从工具条还给组块）。
+  const quietFocusRef = useRef(false)
+  function focusGroupBlockQuietly(groupId: string) {
+    const block = groupBlock(groupId)
+    if (!block) return
+    quietFocusRef.current = true
+    block.focus({ preventScroll: true })
+    quietFocusRef.current = false
+  }
+
+  // 键盘走法（审查 2026-12-06）：组块 → Tab 进这一组的工具条 → 再 Tab 到下一组的组块；工具条里 Shift+Tab 回到组块。
+  // 工具条在 DOM 末尾，不这样接的话 Tab 会一路穿过所有组块，只到得了最后一组的工具条。
+  function handleToolbarTab(event: ReactKeyboardEvent<HTMLElement>, groupId: string) {
+    if (event.key !== 'Tab' || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
+    if (!event.currentTarget.contains(event.target as Node)) return
+    if (event.shiftKey) {
+      const block = groupBlock(groupId)
+      if (!block) return
+      event.preventDefault()
+      block.focus()
+      return
+    }
+    const at = nonMissingItems.findIndex((item) => item.groupId === groupId)
+    const next = nonMissingItems[at + 1]
+    const block = next ? groupBlock(next.groupId) : null
+    if (!block) return
+    event.preventDefault()
+    block.focus()
+  }
+
   function handlePaperPointer(kind: 'click' | 'hover' | 'focus', target: EventTarget | null) {
+    if (kind === 'focus' && quietFocusRef.current) return
     const groupId = paperGroupAt(target)
     if (groupId === undefined) return
     if (kind === 'hover') {
@@ -1129,13 +1170,24 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       return
     }
     if (!selectedItem || mod) return
+    // Delete、Alt+↑↓ 只在焦点在卷面、工具条上（或没有焦点）时管：焦点在左栏的键上时，按键归左栏那一项。
+    const onPaper = !target || target === document.body || target.ownerDocument !== document
+      || Boolean(paperColRef.current?.contains(target))
     if (event.key === 'Escape' && !event.altKey) {
       event.preventDefault()
+      const inToolbar = Boolean(target?.closest('.draft-object-toolbar'))
       setSelectedGroupId(null)
-    } else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      // 焦点在工具条里时工具条要卸掉，焦点还给这一组的组块，不掉到 <body>。
+      if (inToolbar) focusGroupBlockQuietly(selectedItem.groupId)
+    } else if (event.key === 'Tab' && !event.shiftKey && !event.altKey && target && target === groupBlock(selectedItem.groupId)) {
+      const first = paperColRef.current?.querySelector<HTMLElement>('.draft-object-toolbar button:not([disabled])')
+      if (!first) return
+      event.preventDefault()
+      first.focus()
+    } else if (onPaper && event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault()
       moveItem(selectedItem.id, event.key === 'ArrowUp' ? -1 : 1)
-    } else if (event.key === 'Delete' && !event.altKey) {
+    } else if (onPaper && event.key === 'Delete' && !event.altKey && !event.repeat) {
       event.preventDefault()
       const from = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
       removeFromGroupMenu(selectedItem, from)
@@ -1162,6 +1214,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     doc.addEventListener('mouseleave', () => setHoverGroupId(null))
     doc.addEventListener('focusin', (event) => paperInputRef.current.pointer('focus', event.target))
     doc.addEventListener('keydown', (event) => paperInputRef.current.key(event))
+    // 新卷面换进来：上一张卷面上的悬停不留着。
+    setHoverGroupId(null)
     const seen = new Set<string>()
     for (const element of Array.from(doc.querySelectorAll<HTMLElement>('[data-group-id]'))) {
       const groupId = element.dataset.groupId!
@@ -1730,12 +1784,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       const pending = pendingRemovalRef.current
       if (intent.undo) {
         // 删还没回来就点了撤销（之后切到别的草稿卷也算）：删一回来马上恢复，中间不显示删掉的样子。
-        await restoreAfterDelete(result.draftPaper, {
+        const restored = await restoreAfterDelete(result.draftPaper, {
           groupId: result.removed.groupId,
           orderIndex: result.removed.orderIndex,
           pageBreakBefore: result.removed.pageBreakBefore,
-        }, item)
-        if (intent.restoreAfter?.length) await restoreEarlierNow(intent.restoreAfter)
+        }, item, intent.restoreAfter)
+        if (restored && intent.restoreAfter?.length) await restoreEarlierNow(intent.restoreAfter)
         return
       }
       if (!acceptDraft(result.draftPaper)) return
@@ -1757,6 +1811,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (pendingFocusRef.current?.kind === 'remove') pendingFocusRef.current = null
       if (!isCurrentDraft()) return
       const undoRequested = intent.undo
+      const earlier = intent.restoreAfter ?? []
       // 删没成功：这一组放回左栏，「撤销」提示收起。
       railFlip.arm()
       if (pendingRemovalRef.current?.item.id === item.id) setPendingRemoval(null)
@@ -1769,12 +1824,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         if (latest) {
           acceptDraft(latest)
           setSaveStatus('saved')
+          if (undoRequested && earlier.length) await restoreEarlierNow(earlier)
           return
         }
       }
-      // 删没成功、老师又已经点了撤销：服务器明确拒绝时，结果正是老师要的（这一组还在），不报错。
+      // 删没成功、老师又已经点了撤销：服务器明确拒绝时，结果正是老师要的（这一组还在），不报错；
+      // 连删的前面几组照样放回去。
       if (undoRequested && !isUncertainDraftWrite(error)) {
         setSaveStatus('saved')
+        if (earlier.length) await restoreEarlierNow(earlier)
         return
       }
       // 删的结果说不准（超时、断线）：按服务器现状显示；这一组真被删了，就把「撤销」提示给回来。
@@ -1785,14 +1843,21 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           acceptDraft(latest)
           if (latest.items.some(entry => entry.groupId === item.groupId)) {
             setSaveStatus('saved')
+            if (earlier.length) await restoreEarlierNow(earlier)
             return
           }
           setRemovedItem({ generation: draftGeneration, groupId: item.groupId, orderIndex: item.orderIndex,
             pageBreakBefore: item.pageBreakBefore, item })
+          setRemovedEarlier(earlier)
           setSaveStatus('error')
           setSaveError('这一组已经移出，撤销没来得及完成，可以再点「撤销」。')
           return
         }
+      }
+      // 连删的前面几组还在卷外：最近那一组顶到「撤销」提示上，其余跟着。
+      if (undoRequested && earlier.length) {
+        setRemovedItem(earlier[earlier.length - 1])
+        setRemovedEarlier(earlier.slice(0, -1))
       }
       setSaveStatus('error')
       setSaveError(saveFailureLine('删除题组', error))
@@ -1804,29 +1869,33 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     afterDelete: DraftPaper | null,
     removed: { groupId: string; orderIndex: number; pageBreakBefore: boolean },
     item: DraftPaperItem,
-  ) {
-    if (!draftPaper) return
+    earlier: RemovedDraftItem[] = [],
+  ): Promise<boolean> {
+    if (!draftPaper) return false
     try {
       const next = await restoreDraftPaperItem(draftPaper.id, removed)
       if (!isCurrentDraft()) {
         onDraftChanged?.(next)
-        return
+        return false
       }
       acceptDraft(next)
       setPendingRemoval(null)
       setOptimisticRestore(null)
       setRemovedItem(null)
       setSaveStatus('saved')
+      return true
     } catch (error) {
-      if (!isCurrentDraft()) return
+      if (!isCurrentDraft()) return false
       railFlip.arm()
       if (afterDelete) acceptDraft(afterDelete)
       setPendingRemoval(null)
       setOptimisticRestore(null)
-      // 「撤销」提示给回来，可以再点一次。
+      // 「撤销」提示给回来，可以再点一次；连删的前面几组也一起留着。
       setRemovedItem({ generation: draftGeneration, ...removed, item })
+      setRemovedEarlier(earlier)
       setSaveStatus('error')
       setSaveError(saveFailureLine('撤销删除', error))
+      return false
     }
   }
 
@@ -1872,6 +1941,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return withLayoutSave(async () => {
       const restored = await undoDeleteNow(snapshot)
       if (restored && earlier.length) await restoreEarlierNow(earlier)
+      // 最后一组没放回去：「撤销」提示回来了（undoDeleteNow），前面几组也跟着留在里面。
+      else if (!restored && earlier.length && isCurrentDraft()) setRemovedEarlier(earlier)
     }).finally(() => {
       setOptimisticRestore(current => (current === restoring ? null : current))
     })
@@ -1882,10 +1953,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   async function restoreEarlierNow(earlier: RemovedDraftItem[]) {
     if (!draftPaper) return
     let latest: DraftPaper | null = null
+    let left = [...earlier]
     try {
-      for (const snapshot of [...earlier].reverse()) {
-        const { groupId, orderIndex, pageBreakBefore } = snapshot
+      while (left.length > 0) {
+        const { groupId, orderIndex, pageBreakBefore } = left[left.length - 1]
         latest = await restoreDraftPaperItem(draftPaper.id, { groupId, orderIndex, pageBreakBefore })
+        left = left.slice(0, -1)
         if (!isCurrentDraft()) {
           onDraftChanged?.(latest)
           return
@@ -1896,6 +1969,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return
       if (latest) acceptDraft(latest)
+      // 还没放回的几组留在「撤销」提示里，可以再点一次。
+      setRemovedItem(left[left.length - 1])
+      setRemovedEarlier(left.slice(0, -1))
       setSaveStatus('error')
       setSaveError(saveFailureLine('撤销删除', error))
     }
@@ -2715,6 +2791,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 <div
                   className="draft-object-toolbar-anchor"
                   data-draft-tools-group-id={item.groupId}
+                  onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
                   style={{ top: `${first.top}px`, left: `${geometry.page.left}px`, width: `${geometry.page.width}px`, height: `${first.height}px` }}
                 >
                   <ObjectToolbar
