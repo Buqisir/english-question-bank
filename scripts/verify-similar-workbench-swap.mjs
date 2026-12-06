@@ -97,7 +97,10 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
   // 真正干活（清快照、发请求）的是 xNow；外层只多一层「正在重排」遮罩。两层一起查。
   function bodyWithLayoutSaveDelegate(name) {
     const body = fnBody(name)
-    return body.includes(`withLayoutSave(() => ${name}Now(`) ? `${body}\n${fnBody(`${name}Now`)}` : body
+    // BUB-376：撤销删除外层换成 `withLayoutSave(async () => { await undoDeleteNow(...); ... })`（连删一起撤销），也认。
+    const delegates = body.includes(`withLayoutSave(() => ${name}Now(`)
+      || (body.includes('withLayoutSave(async () => {') && body.includes(`await ${name}Now(`))
+    return delegates ? `${body}\n${fnBody(`${name}Now`)}` : body
   }
   for (const name of ['moveItem', 'handleDrop']) {
     assert(`${name} sends its intent to the serial order queue`, /queueOrder\(/.test(fnBody(name)))
