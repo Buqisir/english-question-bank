@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import plugin, { readShipCheck, readShipMain } from '../.amp/plugins/ship-check-watcher.js'
+import { VERIFY_REQUIRED_JOBS, VERIFY_WORKER_JOBS } from './lib/verifyWorkflowJobs.mjs'
 
 const head = 'a'.repeat(40)
 const otherHead = 'b'.repeat(40)
@@ -57,7 +58,7 @@ function run({
 }
 
 function job(name, {
-  id = ({ verify: 60, e2e: 61, 'e2e-render-1': 62, 'e2e-seams-1': 63, 'verify-1': 64, 'verify-2': 65, 'e2e-render-2': 66, 'e2e-seams-2': 67 })[name] ?? 68,
+  id = (VERIFY_REQUIRED_JOBS.includes(name) ? 60 + VERIFY_REQUIRED_JOBS.indexOf(name) : 99),
   runId = 40,
   attempt = 1,
   status = 'completed',
@@ -69,7 +70,7 @@ function job(name, {
 }
 
 function workflowJobs(options = {}, overrides = {}) {
-  return ['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map(name =>
+  return VERIFY_REQUIRED_JOBS.map(name =>
     job(name, { ...options, ...overrides[name] }))
 }
 
@@ -122,11 +123,11 @@ assert.deepEqual(run().pull_requests, [], 'an exact run-name routes the real emp
 assert.equal(success.run.runId, 40)
 assert.equal(success.run.attempt, 1)
 assert.equal(success.run.conclusion, 'success')
-assert.deepEqual(success.run.jobs.map(({ name }) => name).sort(), ['e2e', 'e2e-render-1', 'e2e-render-2', 'e2e-seams-1', 'e2e-seams-2', 'verify', 'verify-1', 'verify-2'])
+assert.deepEqual(success.run.jobs.map(({ name }) => name).sort(), [...VERIFY_REQUIRED_JOBS])
 
-const v4Jobs = ['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map((name, index) => job(name, { id: 60 + index }))
-assert.equal((await readShipCheck(target, actionsReader({ jobs: v4Jobs }))).run.jobs.length, 8)
-assert.equal((await readShipMain({ head }, mainReader({ jobs: v4Jobs }))).run.jobs.length, 8)
+const v5Jobs = VERIFY_REQUIRED_JOBS.map((name, index) => job(name, { id: 60 + index }))
+assert.equal((await readShipCheck(target, actionsReader({ jobs: v5Jobs }))).run.jobs.length, VERIFY_REQUIRED_JOBS.length)
+assert.equal((await readShipMain({ head }, mainReader({ jobs: v5Jobs }))).run.jobs.length, VERIFY_REQUIRED_JOBS.length)
 const historicalJobs = [job('e2e'), job('verify')]
 await assert.rejects(readShipCheck(target, actionsReader({ jobs: historicalJobs })), /missing or ambiguous/,
   'reject the historical successful v1 pair')
@@ -135,23 +136,24 @@ await assert.rejects(readShipMain({ head }, mainReader({ jobs: historicalJobs })
 for (const jobs of [
   ['verify-1', 'verify-2', 'verify', 'e2e-seams', 'e2e-render', 'e2e'].map((name, index) => job(name, { id: 60 + index })),
   ['verify', 'e2e', 'e2e-seams', 'e2e-render'].map((name, index) => job(name, { id: 60 + index })),
-  v4Jobs.filter(job => !['verify-1', 'verify-2'].includes(job.name)),
-  v4Jobs.filter(job => !['e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2'].includes(job.name)),
-  ...['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map(name => v4Jobs.filter(job => job.name !== name)),
-  [...v4Jobs, job('unknown', { id: 70 })],
-  [...v4Jobs, job('e2e-seams-1', { id: 70 })],
+  ['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map((name, index) => job(name, { id: 60 + index })),
+  v5Jobs.filter(job => !job.name.startsWith('verify-')),
+  v5Jobs.filter(job => !job.name.startsWith('e2e-')),
+  ...VERIFY_REQUIRED_JOBS.map(name => v5Jobs.filter(job => job.name !== name)),
+  [...v5Jobs, job('unknown', { id: 99 })],
+  [...v5Jobs, job(VERIFY_WORKER_JOBS.at(-1), { id: 99 })],
 ]) {
-  await assert.rejects(readShipCheck(target, actionsReader({ jobs })), undefined, 'reject incomplete or ambiguous v4 topology')
+  await assert.rejects(readShipCheck(target, actionsReader({ jobs })), undefined, 'reject historical v4, incomplete or ambiguous v5 topology')
   await assert.rejects(readShipMain({ head }, mainReader({ jobs })), undefined, 'exact-main rejects historical or ambiguous topology')
 }
-for (const name of ['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e']) {
-  const pendingJobs = v4Jobs.map(job => job.name === name ? { ...job, status: 'in_progress', conclusion: null } : job)
+for (const name of VERIFY_REQUIRED_JOBS) {
+  const pendingJobs = v5Jobs.map(job => job.name === name ? { ...job, status: 'in_progress', conclusion: null } : job)
   assert.deepEqual(await readShipCheck(target, actionsReader({ jobs: pendingJobs })), { pending: true },
     'pending worker cannot produce a terminal success hint')
   assert.deepEqual(await readShipMain({ head }, mainReader({ jobs: pendingJobs })), { pending: true },
     'pending worker cannot authorize exact-main success')
   for (const conclusion of ['failure', 'cancelled', 'skipped']) {
-    const jobs = v4Jobs.map(job => job.name === name ? { ...job, conclusion } : job)
+    const jobs = v5Jobs.map(job => job.name === name ? { ...job, conclusion } : job)
     await assert.rejects(readShipCheck(target, actionsReader({ jobs })), /terminal result/,
       'a green aggregate/run cannot conceal an unsuccessful worker')
     await assert.rejects(readShipMain({ head }, mainReader({ jobs })), /terminal result/,
@@ -263,7 +265,7 @@ assert.deepEqual(await readShipCheck(target, async endpoint => {
   if (endpoint.includes('/check-suites/51')) return suite({ id: 51 })
   if (endpoint.includes('/jobs?')) {
     const attempt = endpoint.includes('/attempts/2/') ? 2 : 1
-    return { jobs: workflowJobs({ attempt }), total_count: 8 }
+    return { jobs: workflowJobs({ attempt }), total_count: VERIFY_REQUIRED_JOBS.length }
   }
   return endpoint.endsWith('/attempts/2') ? run({ attempt: 2, suiteId: 51 }) : run()
 }), { pending: true }, 'a changed terminal snapshot is not accepted')
@@ -306,7 +308,7 @@ assert.equal((await readShipCheck(target, async endpoint => {
     ? { workflow_runs: hundredRuns, total_count: 101 }
     : { workflow_runs: [run({ id: 101 })], total_count: 101 }
   if (endpoint.includes('/check-suites/')) return suite()
-  if (endpoint.includes('/jobs?')) return { jobs: workflowJobs({ runId: 101 }), total_count: 8 }
+  if (endpoint.includes('/jobs?')) return { jobs: workflowJobs({ runId: 101 }), total_count: VERIFY_REQUIRED_JOBS.length }
   return run({ id: 101 })
 })).run.runId, 101)
 

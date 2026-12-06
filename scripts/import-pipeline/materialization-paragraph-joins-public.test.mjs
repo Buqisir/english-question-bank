@@ -1,3 +1,5 @@
+// Registered as part of verify-nck1-ocr-source-evidence, which held the render lane.
+// verify-resource: browser-render
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

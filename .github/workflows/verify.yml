@@ -2,7 +2,10 @@ name: Verify
 run-name: >-
   ${{ github.event_name == 'pull_request' && format('Verify PR #{0} head {1}', github.event.pull_request.number, github.event.pull_request.head.sha) || 'Verify' }}
 
-# Stable required checks: verify and e2e; verify aggregates two workers; e2e aggregates four.
+# Stable required checks: verify and e2e. verify aggregates the verify-N matrix;
+# e2e aggregates the two fixed seams and the e2e-render-N matrix. Shard counts
+# live in scripts/lib/verifyWorkflowJobs.mjs (Owner 2026-12-06: use up to 20
+# concurrent jobs; 18 workers leave room for rollback/deploy).
 on:
   pull_request:
   push:
@@ -21,10 +24,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify-1:
-    name: verify-1
+  verify-shard:
+    name: verify-${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,9 +94,9 @@ jobs:
       - &prepare_apt_cache
         name: Prepare apt archive cache
         id: apt_packages
-        if: ${{ !startsWith(github.job, 'e2e-render-') || steps.lane.outputs.count != '0' }}
+        if: ${{ !(github.job == 'e2e-render') || steps.lane.outputs.count != '0' }}
         env:
-          VERIFY_TOOLCHAIN: ${{ startsWith(github.job, 'verify-') && 'full' || 'render' }}
+          VERIFY_TOOLCHAIN: ${{ github.job == 'verify-shard' && 'full' || 'render' }}
         run: |
           packages=(ffmpeg poppler-utils imagemagick ghostscript fonts-noto-cjk fonts-liberation sqlite3 unzip zip)
           # Render lanes run import preflight, which requires soffice; shard membership can move.
@@ -111,7 +118,7 @@ jobs:
         with:
           path: ~/.cache/eqb-apt/*.deb
           # Each run saves what it downloaded under a new key, so slow-mirror progress accumulates.
-          key: eqb-apt-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.apt_packages.outputs.hash }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          key: eqb-apt-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.apt_packages.outputs.hash }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ strategy.job-index }}
           restore-keys: eqb-apt-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.apt_packages.outputs.hash }}-
       - &install_full_toolchain
         name: Install verification system dependencies
@@ -179,53 +186,23 @@ jobs:
       - name: Run selected verification pack
         env:
           VERIFY_PACK: ${{ steps.plan.outputs.pack }}
-        run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane verify --shard 1 --jobs 2
-      - name: Require tracked checkout to remain clean
-        run: git diff --exit-code && git diff --cached --exit-code
-
-  verify-2:
-    name: verify-2
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24.22.3
-      - *verify_pr_checkout
-      - *select_pack
-      - *enable_pnpm
-      - *install_app
-      - *install_server
-      - *prepare_apt_cache
-      - *restore_apt_cache
-      - *install_full_toolchain
-      - *save_apt_cache
-      - *install_chromium
-      - name: Run selected verification pack
-        env:
-          VERIFY_PACK: ${{ steps.plan.outputs.pack }}
-        run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane verify --shard 2 --jobs 2
+          VERIFY_SHARD: ${{ matrix.shard }}
+        run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane verify --shard "$VERIFY_SHARD" --jobs 2
       - name: Require tracked checkout to remain clean
         run: git diff --exit-code && git diff --cached --exit-code
 
   verify:
     name: verify
-    needs: [verify-1, verify-2]
+    needs: [verify-shard]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require both verify workers to succeed
+      - name: Require every verify worker to succeed
         env:
-          SHARD_1_RESULT: ${{ needs.verify-1.result }}
-          SHARD_2_RESULT: ${{ needs.verify-2.result }}
+          SHARDS_RESULT: ${{ needs.verify-shard.result }}
         run: |
-          test "$SHARD_1_RESULT" = success
-          test "$SHARD_2_RESULT" = success
+          test "$SHARDS_RESULT" = success
 
   e2e-seams-1:
     name: e2e-seams-1
@@ -285,10 +262,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: git diff --exit-code && git diff --cached --exit-code
 
-  e2e-render-1:
-    name: e2e-render-1
+  e2e-render:
+    name: e2e-render-${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -303,9 +284,10 @@ jobs:
         id: lane
         env:
           VERIFY_PACK: ${{ steps.plan.outputs.pack }}
+          VERIFY_SHARD: ${{ matrix.shard }}
         run: |
           lane="$RUNNER_TEMP/eqb-e2e-lane.json"
-          node scripts/verify-ci.mjs --plan-json --pack "$VERIFY_PACK" --lane e2e --shard 1 > "$lane"
+          node scripts/verify-ci.mjs --plan-json --pack "$VERIFY_PACK" --lane e2e --shard "$VERIFY_SHARD" > "$lane"
           count=$(jq -er '.scripts | arrays | length' "$lane")
           echo "count=$count" >> "$GITHUB_OUTPUT"
           if [ "$count" = 0 ]; then
@@ -343,71 +325,25 @@ jobs:
         if: ${{ steps.lane.outputs.count != '0' }}
         env:
           VERIFY_PACK: ${{ steps.plan.outputs.pack }}
-        run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane e2e --shard 1 --jobs 2
-      - name: Require tracked checkout to remain clean
-        if: ${{ !cancelled() }}
-        run: git diff --exit-code && git diff --cached --exit-code
-
-  e2e-render-2:
-    name: e2e-render-2
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24.22.3
-      - *verify_pr_checkout
-      - *select_pack
-      - name: Plan isolated render lane
-        id: lane
-        env:
-          VERIFY_PACK: ${{ steps.plan.outputs.pack }}
-        run: |
-          lane="$RUNNER_TEMP/eqb-e2e-lane.json"
-          node scripts/verify-ci.mjs --plan-json --pack "$VERIFY_PACK" --lane e2e --shard 2 > "$lane"
-          count=$(jq -er '.scripts | arrays | length' "$lane")
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          if [ "$count" = 0 ]; then
-            echo '所选 pack 合法空集合 (scripts=0)' | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-          { echo '## Isolated render lane'; echo '```json'; cat "$lane"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - *enable_render_pnpm
-      - *install_render_app
-      - *install_render_server
-      - *prepare_apt_cache
-      - *restore_apt_cache
-      - *install_render_toolchain
-      - *save_apt_cache
-      - *install_render_chromium
-      - name: Run selected verification pack (isolated render lane)
-        # The selected-pack runner owns its existing diff/build preflight.
-        if: ${{ steps.lane.outputs.count != '0' }}
-        env:
-          VERIFY_PACK: ${{ steps.plan.outputs.pack }}
-        run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane e2e --shard 2 --jobs 2
+          VERIFY_SHARD: ${{ matrix.shard }}
+        run: pnpm -C app verify:all -- --pack "$VERIFY_PACK" --lane e2e --shard "$VERIFY_SHARD" --jobs 2
       - name: Require tracked checkout to remain clean
         if: ${{ !cancelled() }}
         run: git diff --exit-code && git diff --cached --exit-code
 
   e2e:
     name: e2e
-    needs: [e2e-seams-1, e2e-seams-2, e2e-render-1, e2e-render-2]
+    needs: [e2e-seams-1, e2e-seams-2, e2e-render]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require all four E2E workers to succeed
+      - name: Require every E2E worker to succeed
         env:
           SEAMS_1_RESULT: ${{ needs.e2e-seams-1.result }}
           SEAMS_2_RESULT: ${{ needs.e2e-seams-2.result }}
-          RENDER_1_RESULT: ${{ needs.e2e-render-1.result }}
-          RENDER_2_RESULT: ${{ needs.e2e-render-2.result }}
+          RENDER_RESULT: ${{ needs.e2e-render.result }}
         run: |
           test "$SEAMS_1_RESULT" = success
           test "$SEAMS_2_RESULT" = success
-          test "$RENDER_1_RESULT" = success
-          test "$RENDER_2_RESULT" = success
+          test "$RENDER_RESULT" = success

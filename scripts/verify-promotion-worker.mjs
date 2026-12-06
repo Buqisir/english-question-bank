@@ -3,7 +3,7 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { ownershipReady, ownershipState } from '../server/paper-canonical/groupOwnership.mjs'
-import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -22,11 +22,21 @@ import { createPaperSurfaceAnalysisAvailability } from '../server/search/paperSu
 import { createTeachingFacetIndex } from '../server/search/teachingFacets.mjs'
 
 const onDemandOnly = process.argv.includes('--on-demand-only')
-if (!onDemandOnly) await verifyProcessExitSampling()
+// CI registers the pre-matrix checks and each slice of the isolated fault
+// matrix as separate entries (scripts/verify-promotion-worker-*.mjs) so they
+// run on different runners. Unset runs everything, as before.
+const part = process.env.EQB_PROMOTION_WORKER_PART ?? 'all'
+const faultSlice = part.match(/^faults-([1-9]\d*)-of-([1-9]\d*)$/u)
+if (!['all', 'pre'].includes(part) && !(faultSlice && Number(faultSlice[1]) <= Number(faultSlice[2]))) {
+  throw new Error(`Invalid EQB_PROMOTION_WORKER_PART: ${part}`)
+}
+const runPre = part !== 'all' ? part === 'pre' : true
+const slice = faultSlice ? { index: Number(faultSlice[1]), count: Number(faultSlice[2]) } : null
+if (!onDemandOnly && runPre) await verifyProcessExitSampling()
 const disk = statfsSync(tmpdir())
 assert.ok(disk.bavail * disk.bsize >= reviewDiskThresholds().wait, 'DISK_STOP_BELOW_10_GB')
 const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-promotion-worker-')))
-{
+if (runPre) {
   const db = new DatabaseSync(':memory:')
   db.exec('CREATE TABLE idx_review_promotion_unresolved(id)')
   assert.throws(() => ensurePromotionOperationShape(db))
@@ -53,7 +63,8 @@ process.env.QUESTION_BANK_FILE_STORE = 'local'
 process.env.QUESTION_BANK_BUILD_ID = 'fixture-original-renderer'
 process.env.EQB_REVIEW_COMPATIBILITY_AUTORUN = '0'
 let service, passed = false
-try {
+// A fault-slice run leaves this block once the seed is prepared; finally still cleans up.
+promotion: try {
   const store = createImportReviewStore({ dbPath: process.env.QUESTION_BANK_IMPORT_OPS_DB,
     filesRoot: process.env.QUESTION_BANK_IMPORT_OPS_ROOT, rendererBuildId: 'fixture-original-renderer', busyTimeoutMs: 0 })
   await store.ready()
@@ -85,6 +96,19 @@ try {
     // The existing fault matrix asserts historical compare-after-rollback.
     db.exec('UPDATE import_review_product_previews SET sealed_publication_manifest_digest=NULL')
     db.close()
+  }
+  // Fault trials start from the seed DB and the review files as they were when
+  // it was copied, not from files later pre-matrix publications added.
+  const seedFiles = path.join(root, 'seed-files')
+  cpSync(path.join(root, 'files'), seedFiles, { recursive: true })
+  const matrixInput = { root, seedDb, seedFiles, slice, ship: reviewed.approval,
+    scoped: { paperId: second.manifest.paperId, requestId, secretHash },
+    owner: { paperId: third.manifest.paperId, revisionId: third.revision.id, intent: 'publish',
+      bundleDigest: third.revision.bundleDigest, rendererBuildId: third.revision.rendererBuildId } }
+  if (!runPre) {
+    if (!onDemandOnly) await verifyPromotionWorkerMatrix(matrixInput)
+    passed = true
+    break promotion
   }
   const db = new DatabaseSync(process.env.QUESTION_BANK_DB)
   db.exec(readFileSync(new URL('../data/sql/schema.sql', import.meta.url), 'utf8'))
@@ -612,10 +636,7 @@ try {
       }
     } finally { bank.close(); review.close(); start.server.close() }
   }
-  if (!onDemandOnly) await verifyPromotionWorkerMatrix({ root, seedDb, ship: reviewed.approval,
-    scoped: { paperId: second.manifest.paperId, requestId, secretHash },
-    owner: { paperId: third.manifest.paperId, revisionId: third.revision.id, intent: 'publish',
-      bundleDigest: third.revision.bundleDigest, rendererBuildId: third.revision.rendererBuildId } })
+  if (!onDemandOnly && part === 'all') await verifyPromotionWorkerMatrix(matrixInput)
   passed = true
 } catch (error) {
   console.error({ root, error: String(error) })

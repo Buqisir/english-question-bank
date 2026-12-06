@@ -190,7 +190,7 @@ function actionsRun(sha, {
 }
 
 function actionsJob(sha, name, {
-  id = ({ verify: 60, e2e: 61, 'e2e-render-1': 62, 'e2e-seams-1': 63, 'verify-1': 64, 'verify-2': 65, 'e2e-render-2': 66, 'e2e-seams-2': 67 })[name] ?? 68,
+  id = (AMP_ORB_DEPLOY_REQUIRED_JOBS.includes(name) ? 60 + AMP_ORB_DEPLOY_REQUIRED_JOBS.indexOf(name) : 99),
   runId = 40,
   runAttempt = 1,
   status = 'completed',
@@ -339,7 +339,7 @@ else if (endpoint.endsWith('/check-suites/50')) {
     conclusion: 'success',
   }
 } else if (endpoint.includes('/attempts/1/jobs?')) {
-  payload = { jobs: ['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map((name, index) => ({
+  payload = { jobs: ${JSON.stringify(AMP_ORB_DEPLOY_REQUIRED_JOBS)}.map((name, index) => ({
     id: 60 + index, run_id: 40, run_attempt: 1, head_sha: sha, name, status: 'completed', conclusion: 'success',
   })) }
 } else process.exit(64)
@@ -403,30 +403,32 @@ assert(
     && actionsAuthority.workflowPath === AMP_ORB_DEPLOY_WORKFLOW_PATH
     && actionsAuthority.runId === 40
     && actionsAuthority.attempt === 1
-    && actionsAuthority.jobs.map(({ name }) => name).join(',') === 'e2e,e2e-render-1,e2e-render-2,e2e-seams-1,e2e-seams-2,verify,verify-1,verify-2',
-  'only the exact natural main workflow and all eight successful v4 jobs authorize deployment',
+    && actionsAuthority.jobs.map(({ name }) => name).join(',') === [...AMP_ORB_DEPLOY_REQUIRED_JOBS].sort().join(','),
+  'only the exact natural main workflow and every successful v5 job authorizes deployment',
 )
 
-const v4Jobs = ['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map((name, index) =>
+const v5Jobs = AMP_ORB_DEPLOY_REQUIRED_JOBS.map((name, index) =>
   actionsJob(newSha, name, { id: 60 + index }))
-const v4Authority = assertGitHubActionsDeploymentRun(
-  actionsEvidence(newSha, { jobs: v4Jobs }), newSha, AMP_ORB_DEPLOY_GITHUB_ACTIONS_APP_ID,
+const v5Authority = assertGitHubActionsDeploymentRun(
+  actionsEvidence(newSha, { jobs: v5Jobs }), newSha, AMP_ORB_DEPLOY_GITHUB_ACTIONS_APP_ID,
 )
-assert(v4Authority.jobs.length === 8, 'v4 exact sharded topology succeeds')
-const invalidV4Jobs = [
+assert(v5Authority.jobs.length === AMP_ORB_DEPLOY_REQUIRED_JOBS.length, 'v5 exact sharded topology succeeds')
+const invalidV5Jobs = [
   ['historical v3 successful six jobs', ['verify-1', 'verify-2', 'verify', 'e2e-seams', 'e2e-render', 'e2e'].map((name, index) => actionsJob(newSha, name, { id: 60 + index }))],
+  ['historical v4 successful eight jobs', ['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map((name, index) => actionsJob(newSha, name, { id: 60 + index }))],
   ['historical v2 successful four jobs', ['verify', 'e2e', 'e2e-seams', 'e2e-render'].map((name, index) => actionsJob(newSha, name, { id: 60 + index }))],
-  ...['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map(name => [`v4 pending ${name}`, v4Jobs.map(job =>
+  ...AMP_ORB_DEPLOY_REQUIRED_JOBS.map(name => [`v5 pending ${name}`, v5Jobs.map(job =>
     job.name === name ? { ...job, status: 'in_progress', conclusion: null } : job)]),
   ['historical v1 successful pair', ['e2e', 'verify'].map(name => actionsJob(newSha, name))],
-  ['v4 all E2E workers missing', v4Jobs.filter(job => !['e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2'].includes(job.name))],
-  ...['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].map(name => [`v4 missing ${name}`, v4Jobs.filter(job => job.name !== name)]),
-  ['v4 unknown job', [...v4Jobs, actionsJob(newSha, 'other', { id: 70 })]],
-  ['v4 duplicate job name', [...v4Jobs, actionsJob(newSha, 'e2e-seams-1', { id: 70 })]],
-  ...['verify-1', 'verify-2', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2', 'e2e'].flatMap(name => ['failure', 'cancelled', 'skipped'].map(conclusion =>
-    [`v4 ${name} ${conclusion}`, v4Jobs.map(job => job.name === name ? { ...job, conclusion } : job)])),
+  ['v5 all E2E workers missing', v5Jobs.filter(job => !job.name.startsWith('e2e-'))],
+  ['v5 all verify workers missing', v5Jobs.filter(job => !job.name.startsWith('verify-'))],
+  ...AMP_ORB_DEPLOY_REQUIRED_JOBS.map(name => [`v5 missing ${name}`, v5Jobs.filter(job => job.name !== name)]),
+  ['v5 unknown job', [...v5Jobs, actionsJob(newSha, 'other', { id: 70 })]],
+  ['v5 duplicate job name', [...v5Jobs, actionsJob(newSha, 'e2e-seams-1', { id: 70 })]],
+  ...AMP_ORB_DEPLOY_REQUIRED_JOBS.flatMap(name => ['failure', 'cancelled', 'skipped'].map(conclusion =>
+    [`v5 ${name} ${conclusion}`, v5Jobs.map(job => job.name === name ? { ...job, conclusion } : job)])),
 ]
-for (const [label, jobs] of invalidV4Jobs) {
+for (const [label, jobs] of invalidV5Jobs) {
   let rejected = false
   try {
     assertGitHubActionsDeploymentRun(actionsEvidence(newSha, { jobs }), newSha, AMP_ORB_DEPLOY_GITHUB_ACTIONS_APP_ID)
@@ -477,20 +479,20 @@ for (const [label, evidence] of [
     status: 'in_progress',
     conclusion: null,
   } })],
-  ['missing e2e', actionsEvidence(newSha, { jobs: v4Jobs.filter(job => job.name !== 'e2e') })],
-  ['failed e2e', actionsEvidence(newSha, { jobs: v4Jobs.map(job =>
+  ['missing e2e', actionsEvidence(newSha, { jobs: v5Jobs.filter(job => job.name !== 'e2e') })],
+  ['failed e2e', actionsEvidence(newSha, { jobs: v5Jobs.map(job =>
     job.name === 'e2e' ? { ...job, conclusion: 'failure' } : job) })],
-  ['cancelled e2e', actionsEvidence(newSha, { jobs: v4Jobs.map(job =>
+  ['cancelled e2e', actionsEvidence(newSha, { jobs: v5Jobs.map(job =>
     job.name === 'e2e' ? { ...job, conclusion: 'cancelled' } : job) })],
-  ['skipped verify', actionsEvidence(newSha, { jobs: v4Jobs.map(job =>
+  ['skipped verify', actionsEvidence(newSha, { jobs: v5Jobs.map(job =>
     job.name === 'verify' ? { ...job, conclusion: 'skipped' } : job) })],
   ['duplicate verify', actionsEvidence(newSha, { jobs: [
-    ...v4Jobs, actionsJob(newSha, 'verify', { id: 70 }),
+    ...v5Jobs, actionsJob(newSha, 'verify', { id: 70 }),
   ] })],
   ['unexpected job', actionsEvidence(newSha, { jobs: [
-    ...v4Jobs, actionsJob(newSha, 'other', { id: 70 }),
+    ...v5Jobs, actionsJob(newSha, 'other', { id: 70 }),
   ] })],
-  ['job from old attempt', actionsEvidence(newSha, { jobs: v4Jobs.map(job =>
+  ['job from old attempt', actionsEvidence(newSha, { jobs: v5Jobs.map(job =>
     job.name === 'e2e' ? { ...job, run_attempt: 2 } : job) })],
 ]) {
   assert((() => {

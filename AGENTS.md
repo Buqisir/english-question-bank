@@ -103,14 +103,14 @@ Medium is the implementation or revision model at medium effort, including lectu
 
 The natural [Verify workflow](.github/workflows/verify.yml) is the CI authority. Check its
 latest attempt for the reviewed PR candidate or exact main SHA. `verify` and `e2e` must
-succeed. Deploy only current `origin/main` after all eight jobs in its latest natural
+succeed. Deploy only current `origin/main` after all 20 jobs in its latest natural
 attempt succeed. See [ADR-0026](docs/adr/0026-github-actions-ci-authority.md).
 
 ## Owner Mac deployment
 
 - Use the persistent `eqb-prod` TCCLI profile and [server operations runbook](docs/ops/tencent-server-operations.md).
   Record verified procedures there. Keep credentials out of documentation and reuse the login for routine operations.
-- GitHub Actions `Deploy` is primary. After the latest main Verify attempt passes all eight jobs,
+- GitHub Actions `Deploy` is primary. After the latest main Verify attempt passes all 20 jobs,
   every change deploys automatically, protected persistence paths included; no Owner approval
   gate. Honor pauses. For protected-path diffs the plan classifies automatically and errs
   toward `migration` (DB snapshot, no code rollback afterwards): any changed hunk near schema

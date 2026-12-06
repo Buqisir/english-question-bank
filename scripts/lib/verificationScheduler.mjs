@@ -57,7 +57,9 @@ export function createOrderedResultFlusher(flush) {
 // import ledgers or renderer output directories. Whole scripts retain their
 // internal ordering; local verification still executes the complete pack.
 const e2eLaneScripts = new Set([
-  'scripts/verify-universal-nck1-publish.mjs',
+  'scripts/verify-universal-nck1-publish-analyses.mjs',
+  'scripts/verify-universal-nck1-publish-fixtures.mjs',
+  'scripts/verify-universal-nck1-publish-publication.mjs',
   'scripts/verify-universal-nck1-image-source-bundle.mjs',
   'scripts/verify-paper-canonical-legacy-opaque-writing-rendered-behavior.mjs',
   'scripts/verify-paper-canonical-seven-choices-rendered-behavior.mjs',

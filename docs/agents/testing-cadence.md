@@ -3,7 +3,7 @@
 ## 推前 L1
 
 交付分流、审查和部署条件见 [AGENTS.md](../../AGENTS.md#ship-to-main)。先同步
-`origin/main`，按当前 SHA 查最新自然 Verify 的 8 个 job 和仍影响该 SHA 的失败。
+`origin/main`，按当前 SHA 查最新自然 Verify 的 20 个 job 和仍影响该 SHA 的失败。
 红灯期间只推修复或撤销。
 
 - 前端 / UI 跑 `node scripts/verify-ci.mjs --pack ui`。工作台组件再跑 `node scripts/verify-similar-workbench-swap.mjs`。

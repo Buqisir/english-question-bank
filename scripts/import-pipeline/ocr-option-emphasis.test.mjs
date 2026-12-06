@@ -1,3 +1,5 @@
+// Registered as part of verify-nck1-ocr-source-evidence, which held the render lane.
+// verify-resource: browser-render
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { execFileSync } from 'node:child_process'

@@ -1,3 +1,5 @@
+// Registered as part of verify-nck1-ocr-source-evidence, which held the render lane.
+// verify-resource: browser-render
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import './in-image-option-labels-v2-light.test.mjs'
