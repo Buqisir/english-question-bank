@@ -55,6 +55,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # Full history for the protected-path diff against production, file contents on
+          # demand. A full clone took 79–99 s of each job (run 47655306689, 2026-12-06).
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
@@ -73,6 +76,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # Full history for the protected-path diff against production, file contents on
+          # demand. A full clone took 79–99 s of each job (run 47655306689, 2026-12-06).
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 24.22.3
