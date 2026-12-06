@@ -116,7 +116,9 @@ function ghJson(endpoint) {
 // main 已前进时只写 SKIP 就返回，job 照样 success。所以这段时间里 main 又被推过的不算，宁可多等。
 function lastDeployedAt() {
   const runs = ghJson('actions/workflows/deploy.yml/runs?status=success&per_page=20')?.workflow_runs ?? []
-  const pushes = (ghJson('actions/workflows/verify.yml/runs?branch=main&event=push&per_page=50')?.workflow_runs ?? [])
+  const verifyRuns = ghJson('actions/workflows/verify.yml/runs?branch=main&event=push&per_page=50')?.workflow_runs
+  if (!verifyRuns) return null // 查不到推送时间就判断不了是否真上线：按很久没部署处理
+  const pushes = verifyRuns
     .map((run) => ({ sha: run.head_sha, at: new Date(run.created_at).getTime() }))
   for (const run of runs) {
     const deployJob = ghJson(`actions/runs/${run.id}/jobs`)?.jobs?.find((job) => job.name === 'deploy')
@@ -129,8 +131,10 @@ function lastDeployedAt() {
   return null
 }
 const sleep = (ms) => new Promise((resolve) => {
-  const timer = setTimeout(resolve, ms)
-  abort.signal.addEventListener('abort', () => { clearTimeout(timer); resolve() }, { once: true })
+  if (abort.signal.aborted) return resolve()
+  const onAbort = () => { clearTimeout(timer); resolve() }
+  const timer = setTimeout(() => { abort.signal.removeEventListener('abort', onAbort); resolve() }, ms)
+  abort.signal.addEventListener('abort', onAbort, { once: true })
 })
 // main 当前提交的 Verify→Deploy 是否还在路上。
 function pipelineInFlight(sha) {
