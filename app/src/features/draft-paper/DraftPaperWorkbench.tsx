@@ -265,6 +265,34 @@ const SELECT_OUTSET_Y_PX = 4
 // 和邻组贴着时，框的上下沿往自己这组里收 2px，落在两组之间的行距里。
 const SELECT_NEIGHBOR_INSET_PX = 2
 
+/**
+ * 用户一动（滚轮、触摸、按键）就调 onUser，返回拆掉监听的函数。卷面在 iframe 里：鼠标停在纸上时滚轮事件只发给 iframe 自己的
+ * window，父窗口听不到（Owner 2026-12-06 上手：点缩略图以后 5 秒里往下滚，页面一次次被拽回去，「阻尼重、框跟不上」）。
+ * 所以每个预览 iframe 也挂一份。
+ */
+function listenUserScrollIntent(onUser: () => void): () => void {
+  const targets: Window[] = [window]
+  for (const frame of Array.from(document.querySelectorAll<HTMLIFrameElement>('.draft-a4-sheet iframe'))) {
+    try {
+      if (frame.contentWindow && frame.contentWindow.document) targets.push(frame.contentWindow)
+    } catch {
+      // 跨源的不管（预览都是 srcDoc，同源）。
+    }
+  }
+  for (const target of targets) {
+    target.addEventListener('wheel', onUser, { passive: true })
+    target.addEventListener('touchstart', onUser, { passive: true })
+    target.addEventListener('keydown', onUser)
+  }
+  return () => {
+    for (const target of targets) {
+      target.removeEventListener('wheel', onUser)
+      target.removeEventListener('touchstart', onUser)
+      target.removeEventListener('keydown', onUser)
+    }
+  }
+}
+
 /** 选中框的位置：内容盒子往外放，上下不压到同一页上左右重叠的别的组。 */
 function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
   let top = box.top - SELECT_OUTSET_Y_PX
@@ -1715,17 +1743,14 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     const from = window.scrollY
     const start = performance.now()
     let frame = 0
+    let unlisten = () => {}
     const cancel = () => {
       window.cancelAnimationFrame(frame)
-      window.removeEventListener('wheel', cancel)
-      window.removeEventListener('touchstart', cancel)
-      window.removeEventListener('keydown', cancel)
+      unlisten()
       if (scrollSettleCancelRef.current === cancel) scrollSettleCancelRef.current = null
     }
     scrollSettleCancelRef.current = cancel
-    window.addEventListener('wheel', cancel, { passive: true })
-    window.addEventListener('touchstart', cancel, { passive: true })
-    window.addEventListener('keydown', cancel)
+    unlisten = listenUserScrollIntent(cancel)
     const step = (time: number) => {
       const t = Math.min(1, (time - start) / LANDING_SCROLL_MS)
       const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
@@ -1820,18 +1845,15 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     const deadline = performance.now() + 5000
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    let unlisten = () => {}
     const cancel = () => {
       cancelled = true
       if (timer !== undefined) clearTimeout(timer)
-      window.removeEventListener('wheel', cancel)
-      window.removeEventListener('touchstart', cancel)
-      window.removeEventListener('keydown', cancel)
+      unlisten()
       if (scrollSettleCancelRef.current === cancel) scrollSettleCancelRef.current = null
     }
     scrollSettleCancelRef.current = cancel
-    window.addEventListener('wheel', cancel, { passive: true })
-    window.addEventListener('touchstart', cancel, { passive: true })
-    window.addEventListener('keydown', cancel)
+    unlisten = listenUserScrollIntent(cancel)
     let lastTarget = Number.NaN
     let stillChecks = 0
     const settle = () => {

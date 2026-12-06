@@ -11,6 +11,8 @@
 //  5. 卷面上按 /：目录直接打开（不带动效），焦点在筛选框；行按面分段（「第 1 页」）；当前选中的行 aria-current。
 //  6. 筛选：只剩对得上的行、写「清空筛选后可拖动」；Enter 跳到第一条（选中、关目录）。
 //  7. 对不上时写「没有对得上的题组。」；Esc 先清空（目录还开着），再按 Esc 关上、焦点回「目录」按钮。
+//  9. 点了缩略图（卷面滚过去、5 秒里还会校正位置）以后，鼠标停在纸上往下滚：页面不被拽回去（滚轮事件进的是 iframe，
+//     父窗口听不到；Owner 2026-12-06 上手「阻尼重、框跟不上」）。
 //  8. 筛选框按 ↓ 进列表，↓ 到下一行；Alt+↓ 把这一行挪下一格（左栏顺序变）；Delete 移出这一行，焦点留在目录里。
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -164,6 +166,20 @@ try {
   check('clicking low on page 2 selects its lowest group on the paper', JSON.stringify(await selected()) === '["group-A-6"]', JSON.stringify(await selected()))
   check('the rail block of the selected group turns selected', JSON.stringify(await railSelected()) === '["group-A-6"]', JSON.stringify(await railSelected()))
   check('the current face follows to page 2', (await currentFace()) === '2', String(await currentFace()))
+
+  // 9. 点了缩略图以后在纸上滚
+  {
+    const startY = await page.evaluate(() => scrollY)
+    await page.mouse.move(900, 500)
+    const ys = []
+    for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 80); await page.waitForTimeout(60); ys.push(await page.evaluate(() => Math.round(scrollY))) }
+    await settle(900)
+    ys.push(await page.evaluate(() => Math.round(scrollY)))
+    const yanked = ys.some((y, i) => i > 0 && y < ys[i - 1] - 4)
+    check('after a thumbnail jump, scrolling over the paper is not pulled back', !yanked && ys.at(-1) > startY, JSON.stringify({ startY, ys }))
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), startY)
+    await settle(200)
+  }
 
   // 3. 键盘 Enter
   await page.locator('.draft-page-rail-face').nth(2).locator('.draft-page-rail-thumb').focus()
