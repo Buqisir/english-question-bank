@@ -93,8 +93,19 @@ function harfbuzzFace(key, bytes) {
   return face
 }
 
-// Subset one face to `codepoints`. Returns a standalone OpenType font.
+// Subset one face to `codepoints`. Returns a standalone OpenType font. Any
+// failure drops the wasm instance, so a trap or a failed malloc cannot leave a
+// broken allocator behind for the next paper; the next call starts fresh.
 export function subsetFontFace(key, bytes, codepoints) {
+  try {
+    return subsetFontFaceWith(key, bytes, codepoints)
+  } catch (error) {
+    harfbuzz = null
+    throw error
+  }
+}
+
+function subsetFontFaceWith(key, bytes, codepoints) {
   const { exports: hb } = subsetter()
   const face = harfbuzzFace(key, bytes)
   const input = hb.hb_subset_input_create_or_fail()
