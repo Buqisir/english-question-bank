@@ -229,10 +229,14 @@ jobs:
       # Browser seams need Chromium OS dependencies, not the render-pack toolchain.
       - *install_chromium
       - name: Verify draft pagination renderer
+        # A hung browser seam fails here with its log instead of holding the job for 90 minutes.
+        timeout-minutes: 10
         run: node scripts/verify-draft-pagination-renderer.mjs
       - name: Verify reorder suggestions
+        timeout-minutes: 10
         run: node scripts/verify-reorder-suggest.mjs
       - name: Verify draft export notices
+        timeout-minutes: 10
         run: node scripts/verify-friendly-export-warning.mjs
       - name: Require tracked checkout to remain clean
         if: ${{ !cancelled() }}
@@ -260,12 +264,16 @@ jobs:
       # Browser seams need Chromium OS dependencies, not the render-pack toolchain.
       - *install_chromium
       - name: Verify draft pagination DOM contract
+        timeout-minutes: 10
         run: node scripts/verify-draft-pagination-dom-contract.mjs
       - name: Verify A3 imposition
+        timeout-minutes: 10
         run: node scripts/verify-a3-imposition.mjs
       - name: Verify grammar-fill browser geometry
+        timeout-minutes: 10
         run: node scripts/verify-paper-normalization-grammar-fill-browser.mjs
       - name: Verify golden path
+        timeout-minutes: 10
         run: node scripts/smoke-golden-path.mjs
       - name: Require tracked checkout to remain clean
         if: ${{ !cancelled() }}
