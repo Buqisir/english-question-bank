@@ -434,8 +434,8 @@ type PaperTitleHandlers = {
 // - 粘贴只要纯文字、换行变空格（tldraw handlePaste）；按键不往卷面键盘那边传（Delete、Esc 不会删组、取消选中）。
 // 改名改到一半，新卷面换上来（挪了一组、顶栏改名后重排）：旧页卸掉时不发 blur，改了一半的字会丢。
 // 换页那一刻把编辑原样搬到新页上接着改（字、原名、光标位置都带过去），不提交也不丢（eqb-reviewer 2026-12-06）。
-type PaperTitleEdit = { text: string, original: string, caret: number }
-const paperTitleEdits = new WeakMap<Document, { take: () => PaperTitleEdit | null, resume: (edit: PaperTitleEdit) => void }>()
+type PaperTitleEdit = { text: string, original: string, from: number, to: number }
+const paperTitleEdits = new WeakMap<Document, { take: () => PaperTitleEdit | null, resume: (edit: PaperTitleEdit) => boolean }>()
 
 function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }) {
   const heading = doc.querySelector<HTMLElement>('.paper-header h1')
@@ -673,14 +673,18 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
       if (!span.isContentEditable) return null
       const selection = doc.getSelection()
       const range = selection?.rangeCount ? selection.getRangeAt(0) : null
-      let at = (span.textContent ?? '').length
-      if (range && span.contains(range.endContainer)) {
+      // 选区两头都记（键盘进来是全选，换页后照样全选，再打字是替换不是追加）。
+      const offset = (node: Node, at: number) => {
         const before = doc.createRange()
         before.selectNodeContents(span)
-        before.setEnd(range.endContainer, range.endOffset)
-        at = before.toString().length
+        before.setEnd(node, at)
+        return before.toString().length
       }
-      const edit = { text: span.textContent ?? '', original, caret: at }
+      const length = (span.textContent ?? '').length
+      const inside = range && span.contains(range.startContainer) && span.contains(range.endContainer)
+      const edit = { text: span.textContent ?? '', original,
+        from: inside ? offset(range.startContainer, range.startOffset) : length,
+        to: inside ? offset(range.endContainer, range.endOffset) : length }
       // 悄悄收掉这一页上的编辑：不存、不报，让新页接着改。
       committing = true
       window.clearTimeout(liveTimer)
@@ -690,7 +694,7 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
       return edit
     },
     resume: (edit) => {
-      if (!handlers.current.editable) return
+      if (!handlers.current.editable) return false
       // 新页的 iframe 先拿到焦点，键盘才进得来（旧页卸掉时焦点落到了外面）。
       ;(doc.defaultView?.frameElement as HTMLElement | null)?.focus({ preventScroll: true })
       start()
@@ -698,13 +702,20 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
       span.textContent = edit.text
       const node = span.firstChild
       const range = doc.createRange()
-      if (node) range.setStart(node, Math.min(edit.caret, node.textContent?.length ?? 0))
-      else range.setStart(span, 0)
-      range.collapse(true)
+      const clamp = (at: number) => Math.min(at, node?.textContent?.length ?? 0)
+      if (node) {
+        range.setStart(node, clamp(edit.from))
+        range.setEnd(node, clamp(edit.to))
+      } else {
+        range.setStart(span, 0)
+      }
       const selection = doc.getSelection()
       selection?.removeAllRanges()
       selection?.addRange(range)
       placeCaret()
+      // 换页前还没跟到顶栏的那一下补上。
+      scheduleLive()
+      return true
     },
   })
 }
@@ -1678,7 +1689,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       const titleEdit = carryTitleEditRef.current
       carryTitleEditRef.current = null
       const shownDoc = iframeRef.current?.contentDocument
-      if (titleEdit && shownDoc) paperTitleEdits.get(shownDoc)?.resume(titleEdit)
+      // 续不上（写入状态不明、新页没有卷名）：顶栏退回原名，不留着一个没存的名字。
+      if (titleEdit && !(shownDoc && paperTitleEdits.get(shownDoc)?.resume(titleEdit))) paperTitleRef.current.live(titleEdit.original)
       const carry = carryFocusGroupRef.current
       carryFocusGroupRef.current = null
       if (carry) focusGroupBlockQuietly(carry)
