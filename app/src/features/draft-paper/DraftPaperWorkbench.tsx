@@ -258,7 +258,8 @@ type PreviewFrame = { id: number; html: string; a3: boolean }
 // BUB-376 第 2 步：一组在卷面上的位置，相对 .draft-paper-col。跨页的组有几块；page 是第一块所在那一页（A3 是那半面）。
 type PaperBox = { top: number; left: number; width: number; height: number }
 // obstacles：和这一组同一页、不属于任何组的字和线（大题标题、「第一节」那一行、分隔线），选中框不压上去。
-type GroupGeometry = { blocks: PaperBox[]; page: { top: number; left: number; width: number }; obstacles?: PaperBox[] }
+// startsPage：这一组是它那一页上的第一组（前面没有别的组），这时「前置分页」不会让卷面有任何变化。
+type GroupGeometry = { blocks: PaperBox[]; page: { top: number; left: number; width: number }; obstacles?: PaperBox[]; startsPage?: boolean }
 // 选中框（Owner 2026-12-06 上手后：原来 1px、离字 3px「小家子气」；第二次又说再大一点、呼吸感再强）：
 // 左右离内容 16px；上下离字 10px（框按字算，见 visibleGroupRect），但不越过和上一组 / 下一组之间空白的中线。
 const SELECT_OUTSET_X_PX = 16
@@ -1401,7 +1402,9 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     const page = toCol((elements[0].closest('.preview-page') ?? elements[0]).getBoundingClientRect())
     const areas = new Set(elements.map((element) => element.closest('.pagedjs_area')).filter((area): area is Element => area !== null))
     const obstacles = [...areas].flatMap((area) => pageObstacles(area).map(toCol))
-    return { blocks, page: { top: page.top, left: page.left, width: page.width }, obstacles }
+    const firstPage = elements[0].closest('.pagedjs_page')
+    const startsPage = Boolean(firstPage && firstPage.querySelector('[data-group-id]') === elements[0])
+    return { blocks, page: { top: page.top, left: page.left, width: page.width }, obstacles, startsPage }
   }
 
   // 页轨（第 4 步）：量卷面上的每一页和每一组在页上的位置。A4、A3 量 iframe 里的 .preview-page（A3 两页一面，
@@ -3304,11 +3307,15 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                     <button type="button" className="draft-tool-button draft-group-up" disabled={fullIndex <= 0} onClick={() => moveItem(item.id, -1)}>上移</button>
                     <button type="button" className="draft-tool-button draft-group-down" disabled={fullIndex >= draftPaper.items.length - 1} onClick={() => moveItem(item.id, 1)}>下移</button>
                     {/* 「前置分页」是开关（Owner 2026-11-14 决定 #15），第一组没有。 */}
+                    {/* 已经是那一页上的第一组、又没开前置分页：开了卷面也不会变，按钮变灰并说明（Owner 2026-12-06 演示站上
+                        点七选五的「前置分页」以为点不动——它本来就在新的一面顶上）。 */}
                     {fullIndex > 0 && (
                       <button
                         type="button"
                         className="draft-tool-button draft-group-page-break"
                         aria-pressed={Boolean(item.pageBreakBefore)}
+                        disabled={!item.pageBreakBefore && !sheetMode && groupGeometry[item.groupId]?.startsPage === true}
+                        title={!item.pageBreakBefore && !sheetMode && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : undefined}
                         onClick={() => void togglePageBreak(item, !item.pageBreakBefore)}
                       >
                         前置分页
