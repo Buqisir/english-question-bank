@@ -431,18 +431,30 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   span.dataset.draftTitle = ''
   span.textContent = heading.textContent ?? ''
   heading.replaceChildren(span)
-  const hover = 'rgba(31, 90, 122, 0.087)'
-  const ring = getComputedStyle(document.documentElement).getPropertyValue('--eqb-color-action').trim() || '#29424d'
+  // 样子和题组选中框同一套（shared-ui/selection.css 的清亮蓝线 + 贴线往外淡的光圈）：iframe 里没有外面的 CSS 变量，取了值写进去。
+  // 框画在 ::before 上，往四周让出 14px / 10px，不贴着字（宋体加粗的字会冒出行框）；悬停只铺浅灰，改的时候才出线。
+  const root = getComputedStyle(document.documentElement)
+  const token = (name: string, fallback: string) => root.getPropertyValue(name).trim() || fallback
+  const hover = token('--eqb-color-state-hover', 'rgba(31, 90, 122, 0.087)')
+  const ink = token('--eqb-select-ink', '37 99 160')
+  const line = `${token('--eqb-select-width', '1.75px')} solid rgb(${ink} / ${token('--eqb-select-line', '0.5')})`
+  const glow = token('--eqb-select-glow', 'none')
   const pencil = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z'/%3E%3C/svg%3E\")"
   const style = doc.createElement('style')
-  style.textContent = `[data-draft-title]{position:relative;border-radius:4px;cursor:text;transition:background-color 120ms,box-shadow 120ms;outline:none}`
-    + `[data-draft-title][data-ready]:not([contenteditable]):hover{background:${hover};box-shadow:0 0 0 6px ${hover}}`
-    + `[data-draft-title][data-ready]::after{content:'';position:absolute;left:100%;top:50%;width:14px;height:14px;margin:-7px 0 0 12px;`
+  // 卷子的中文字体按卷面上出现过的字切成小块，没出现过的字要现下载那一块；下载前浏览器用后备字体，
+  // 默认后备是黑体，一打字就像换了字体。改名时把系统宋体排在后面兜底（Mac 宋体、Windows 宋体、Linux 思源宋体）。
+  const serifFallback = `"Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC", serif`
+  const family = getComputedStyle(heading).fontFamily.replace(/,\s*serif\s*$/, '')
+  style.textContent = `[data-draft-title]{position:relative;z-index:0;cursor:text;outline:none;caret-color:rgb(${ink})}`
+    + `[data-draft-title][contenteditable]{font-family:${family}, ${serifFallback}}`
+    + `[data-draft-title]::before{content:'';position:absolute;inset:-10px -14px;border-radius:10px;border:1.75px solid transparent;`
+    + `pointer-events:none;z-index:-1;transition:background-color 120ms,border-color 120ms,box-shadow 120ms}`
+    + `[data-draft-title][data-ready]:not([contenteditable]):hover::before{background:${hover}}`
+    + `[data-draft-title][contenteditable]::before,[data-draft-title]:focus-visible::before{border:${line};box-shadow:${glow}}`
+    + `[data-draft-title]::selection{background:rgb(${ink} / 0.18)}`
+    + `[data-draft-title][data-ready]::after{content:'';position:absolute;left:100%;top:50%;width:14px;height:14px;margin:-7px 0 0 22px;`
     + `background:#5a6c75;-webkit-mask:${pencil} center/contain no-repeat;mask:${pencil} center/contain no-repeat;opacity:0;transition:opacity 120ms;pointer-events:none}`
     + `[data-draft-title][data-ready]:not([contenteditable]):hover::after{opacity:1}`
-    + `[data-draft-title][contenteditable]{background:#fff;box-shadow:0 0 0 6px #fff,0 0 0 8px ${ring}}`
-    + `[data-draft-title][contenteditable]::after{opacity:0}`
-    + `[data-draft-title]:focus-visible:not([contenteditable]){box-shadow:0 0 0 6px #fff,0 0 0 8px ${ring}}`
   doc.head.appendChild(style)
   let original = ''
   let committing = false
@@ -477,9 +489,11 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     selection?.removeAllRanges()
     selection?.addRange(range)
   }
+  let liveTimer = 0
   const finish = (keep: boolean) => {
     if (!span.isContentEditable || committing) return
     committing = true
+    window.clearTimeout(liveTimer)
     const next = text()
     span.removeAttribute('contenteditable')
     doc.getSelection()?.removeAllRanges()
@@ -526,8 +540,20 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     const selected = doc.getSelection()?.toString().length ?? 0
     if ((span.textContent ?? '').length - selected + adding.length > DRAFT_TITLE_MAX_LENGTH) event.preventDefault()
   })
-  span.addEventListener('input', () => {
-    if (span.isContentEditable) handlers.current.live(text() || original)
+  // 顶栏跟着变，但不每个键都跟：整个工作台重画一次约 50ms，逐键跟会让打字发涩；
+  // 中文输入法拼字时（还没上屏）不跟，停手 150ms 再跟一次。新打的字顺手去拉它所在的字体块。
+  const scheduleLive = () => {
+    window.clearTimeout(liveTimer)
+    liveTimer = window.setTimeout(() => {
+      if (span.isContentEditable) handlers.current.live(text() || original)
+    }, 150)
+    void doc.fonts?.load(`700 1em ${family}`, span.textContent ?? '').catch(() => {})
+  }
+  span.addEventListener('input', (event) => {
+    if (span.isContentEditable && !(event as InputEvent).isComposing) scheduleLive()
+  })
+  span.addEventListener('compositionend', () => {
+    if (span.isContentEditable) scheduleLive()
   })
   span.addEventListener('paste', (event) => {
     if (!span.isContentEditable) return

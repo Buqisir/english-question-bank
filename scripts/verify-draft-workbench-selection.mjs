@@ -385,7 +385,9 @@ try {
   check('clicking the paper title edits it in place with the name selected', paperEdit.editing && paperEdit.focused && paperEdit.selected, JSON.stringify(paperEdit))
   check('…and does not change the group selection', JSON.stringify(await selectedIds()) === selectedBefore, JSON.stringify(await selectedIds()))
   await page.keyboard.type('Draft P')
-  check('typing on the paper updates the top-bar title live', (await topTitle()) === 'Draft P', await topTitle())
+  // 顶栏不逐键跟（逐键重画工作台打字发涩），停手 150ms 跟一次。
+  await page.waitForFunction(() => document.querySelector('.topbar-page-title-text')?.textContent === 'Draft P', undefined, { timeout: 2_000 }).catch(() => {})
+  check('typing on the paper updates the top-bar title once you pause', (await topTitle()) === 'Draft P', await topTitle())
   await page.keyboard.press('Delete')
   await page.keyboard.press('Enter')
   await page.waitForTimeout(600)
