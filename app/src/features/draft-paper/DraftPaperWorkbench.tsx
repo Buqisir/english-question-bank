@@ -453,7 +453,7 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     + `[data-draft-title][contenteditable]{font-family:${family}, ${serifFallback}}`
     + `[data-draft-title]::before{content:'';position:absolute;pointer-events:none;z-index:-1;border-radius:8px;`
     + `top:calc(var(--ink-top,0px) - 8px);bottom:calc(var(--ink-bottom,0px) - 8px);`
-    + `left:calc(var(--ink-left,0px) - 12px);right:calc(var(--ink-right,0px) - 12px);`
+    + `left:-12px;right:-12px;`
     + `background:${token('--eqb-color-state-hover', 'rgba(31, 90, 122, 0.087)')};opacity:0;transition:opacity ${token('--motion-state', '120ms ease')}}`
     + `[data-draft-title][data-ready]:not([contenteditable]):hover::before{opacity:1}`
     + `[data-draft-title]:focus-visible:not([contenteditable])::before{opacity:1;outline:2px solid ${token('--eqb-color-action', '#29424d')};outline-offset:0}`
@@ -486,31 +486,24 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   }
   sync()
   // 量看得见的字（不是行框）离 span 四边多远，悬停灰块按字四周等距让开。字体块可能还在下载，下好了再量一次。
+  // 字墨上下按卷子两种字体的实测比例算（Termes 大写和数字顶 0.70em、底贴基线；思源宋体汉字顶 0.86em、底在基线下 0.09em），
+  // 基线从排出来的页面上直接量（放一个 0×0、按基线对齐的小块）。不用画布量字：Owner 的 Mac 上画布拿到的字体和卷面不一样，
+  // 量出来光标比字高、底比字低（2026-12-06）。光标底和字底齐平（Owner：「光标不应该是下齐平字体吗」），
+  // 小写的下伸（g、y）和括号不算，跟大多数编辑器一样只看字身。
   const measureInk = () => {
     const box = span.getBoundingClientRect()
-    const ctx = doc.createElement('canvas').getContext('2d')
-    if (!ctx || !box.width) return
-    const cs = getComputedStyle(span)
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
-    const m = ctx.measureText(span.textContent ?? '')
-    // 基线从排出来的页面上直接量（放一个 0×0、按基线对齐的小块），不靠字体的上下伸展去推：
-    // 卷子的字体按卷切过子集，没切进去的字由后备字体顶上，推出来的基线会偏（演示站上「OK」的灰块就偏小了）。
+    if (!box.width && !box.height) return
+    const size = parseFloat(getComputedStyle(span).fontSize) || 16
     const probe = doc.createElement('span')
     probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'
     span.after(probe)
     const baseline = probe.getBoundingClientRect().bottom
     probe.remove()
-    const scale = m.width ? box.width / m.width : 1
-    let top = baseline - m.actualBoundingBoxAscent - box.top
-    let bottom = box.bottom - baseline - m.actualBoundingBoxDescent
-    // 量出来的字高离谱（画布没拿到卷子的字体、拿了别的后备字），就退回按行框算，宁可上下略不匀，也不让灰块比字小。
-    const size = parseFloat(cs.fontSize) || 16
-    const inkHeight = box.height - top - bottom
-    if (!(inkHeight >= size * 0.6 && inkHeight <= size * 1.3)) top = bottom = 0
+    const han = /[\u3400-\u9fff\uf900-\ufaff]/.test(span.textContent ?? '')
+    const top = baseline - (han ? 0.86 : 0.7) * size - box.top
+    const bottom = box.bottom - baseline - (han ? 0.09 : 0) * size
     span.style.setProperty('--ink-top', `${top.toFixed(1)}px`)
     span.style.setProperty('--ink-bottom', `${bottom.toFixed(1)}px`)
-    span.style.setProperty('--ink-left', `${(m.actualBoundingBoxLeft * scale).toFixed(1)}px`)
-    span.style.setProperty('--ink-right', `${((m.width - m.actualBoundingBoxRight) * scale).toFixed(1)}px`)
   }
   measureInk()
   void doc.fonts?.ready.then(measureInk)
