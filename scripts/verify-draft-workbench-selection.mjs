@@ -182,9 +182,11 @@ try {
   const groupBox = await frame().locator('[data-group-id="group-A-2"]').first().boundingBox()
   check('one toolbar, named after its group', bar?.count === 1 && bar.group === 'group-A-2' && /的工具$/.test(bar.label), JSON.stringify(bar))
   const colBox = await page.locator('.draft-paper-col').boundingBox()
-  check('toolbar is one bar centred over the paper column, not on the group',
-    bar?.placement === 'bar' && Math.abs((bar.left + bar.right) / 2 - (colBox.x + colBox.width / 2)) < 4 && bar.top >= colBox.y - 1 && bar.top < colBox.y + 60,
-    JSON.stringify({ bar, colBox }))
+  // 工具条对着纸的中线（A4 页面中线、A3 中缝；Owner 2026-12-06），不是纸栏中线，也不跟着组。
+  const pageBox = await frame().locator('.preview-page').first().boundingBox()
+  check('toolbar is one bar centred on the paper midline, not on the group',
+    bar?.placement === 'bar' && Math.abs((bar.left + bar.right) / 2 - (pageBox.x + pageBox.width / 2)) < 2 && bar.top >= colBox.y - 1 && bar.top < colBox.y + 60,
+    JSON.stringify({ bar, pageBox }))
   const buttons = await page.evaluate(() => [...document.querySelectorAll('.draft-object-toolbar-anchor button')].map(b => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), disabled: b.disabled, keys: b.getAttribute('aria-keyshortcuts') })))
   const name = await page.locator('.draft-object-toolbar-name').textContent()
   check('the bar names the group and lays out 换篇 / 上移 / 下移 / 前置分页 (toggle) / 移除 / 取消选中, without key hints',
@@ -380,10 +382,14 @@ try {
   const paperEdit = await page.evaluate(() => {
     const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
     const span = doc.querySelector('[data-draft-title]')
-    return { editing: span.isContentEditable, focused: doc.activeElement === span, selected: doc.getSelection().toString() === span.textContent }
+    const selection = doc.getSelection()
+    return { editing: span.isContentEditable, focused: doc.activeElement === span, caret: selection.isCollapsed && span.contains(selection.anchorNode),
+      box: getComputedStyle(span, '::before').borderTopStyle === 'none' && getComputedStyle(span).outlineStyle === 'none' }
   })
-  check('clicking the paper title edits it in place with the name selected', paperEdit.editing && paperEdit.focused && paperEdit.selected, JSON.stringify(paperEdit))
+  // 鼠标点进来光标落在点的地方、不画框（Outline / Excalidraw 的做法，Owner 2026-12-06：框廉价、高亮难看）。
+  check('clicking the paper title edits it in place: caret where clicked, no box drawn', paperEdit.editing && paperEdit.focused && paperEdit.caret && paperEdit.box, JSON.stringify(paperEdit))
   check('…and does not change the group selection', JSON.stringify(await selectedIds()) === selectedBefore, JSON.stringify(await selectedIds()))
+  await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Draft P')
   // 顶栏不逐键跟（逐键重画工作台打字发涩），停手 150ms 跟一次。
   await page.waitForFunction(() => document.querySelector('.topbar-page-title-text')?.textContent === 'Draft P', undefined, { timeout: 2_000 }).catch(() => {})
@@ -401,7 +407,14 @@ try {
   check('Escape on the paper puts the name back in both places without saving',
     (await paperTitle()) === 'Draft P' && (await topTitle()) === 'Draft P' && titleWrites().length === writesBeforeEsc,
     JSON.stringify({ paper: await paperTitle(), top: await topTitle(), writes: titleWrites() }))
-  await frame().locator('[data-draft-title]').click()
+  // 键盘进来（Tab 到标题再按 Enter）是全选：直接退格就清空。
+  await frame().locator('[data-draft-title]').focus()
+  await page.keyboard.press('Enter')
+  const keyboardAll = await page.evaluate(() => {
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    return doc.getSelection().toString() === doc.querySelector('[data-draft-title]').textContent
+  })
+  check('entering the paper title from the keyboard selects the whole name', keyboardAll)
   await page.keyboard.press('Backspace')
   await page.keyboard.press('Enter')
   const hint = await page.locator('.topbar-page-title-hint').textContent().catch(() => '')

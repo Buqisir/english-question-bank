@@ -431,14 +431,14 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   span.dataset.draftTitle = ''
   span.textContent = heading.textContent ?? ''
   heading.replaceChildren(span)
-  // 样子和题组选中框同一套（shared-ui/selection.css 的清亮蓝线 + 贴线往外淡的光圈）：iframe 里没有外面的 CSS 变量，取了值写进去。
-  // 框画在 ::before 上，往四周让出 14px / 10px，不贴着字（宋体加粗的字会冒出行框）；悬停只铺浅灰，改的时候才出线。
+  // 改的时候不画框、不铺底，只有光标（Owner 2026-12-06：框廉价、高亮难看）。照 Excalidraw（编辑框 border 0、
+  // outline 0、背景透明）、Outline 文档标题（border 0、outline none，点哪光标就落哪）、tldraw（编辑时不另画框）。
+  // 只在还没点进去、鼠标移上来时铺一层浅灰（::before 往四周让 14px / 10px，不贴字）和小铅笔，告诉人这里能点。
+  // 选中文字用浏览器自己的选中色，不另调。
   const root = getComputedStyle(document.documentElement)
   const token = (name: string, fallback: string) => root.getPropertyValue(name).trim() || fallback
   const hover = token('--eqb-color-state-hover', 'rgba(31, 90, 122, 0.087)')
   const ink = token('--eqb-select-ink', '37 99 160')
-  const line = `${token('--eqb-select-width', '1.75px')} solid rgb(${ink} / ${token('--eqb-select-line', '0.5')})`
-  const glow = token('--eqb-select-glow', 'none')
   const pencil = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z'/%3E%3C/svg%3E\")"
   const style = doc.createElement('style')
   // 卷子的中文字体按卷面上出现过的字切成小块，没出现过的字要现下载那一块；下载前浏览器用后备字体，
@@ -447,11 +447,10 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   const family = getComputedStyle(heading).fontFamily.replace(/,\s*serif\s*$/, '')
   style.textContent = `[data-draft-title]{position:relative;z-index:0;cursor:text;outline:none;caret-color:rgb(${ink})}`
     + `[data-draft-title][contenteditable]{font-family:${family}, ${serifFallback}}`
-    + `[data-draft-title]::before{content:'';position:absolute;inset:-10px -14px;border-radius:10px;border:1.75px solid transparent;`
-    + `pointer-events:none;z-index:-1;transition:background-color 120ms,border-color 120ms,box-shadow 120ms}`
+    + `[data-draft-title]::before{content:'';position:absolute;inset:-10px -14px;border-radius:10px;`
+    + `pointer-events:none;z-index:-1;transition:background-color 120ms}`
     + `[data-draft-title][data-ready]:not([contenteditable]):hover::before{background:${hover}}`
-    + `[data-draft-title][contenteditable]::before,[data-draft-title]:focus-visible::before{border:${line};box-shadow:${glow}}`
-    + `[data-draft-title]::selection{background:rgb(${ink} / 0.18)}`
+    + `[data-draft-title]:focus-visible:not([contenteditable])::before{outline:2px solid ${token('--eqb-color-action', '#29424d')};outline-offset:0}`
     + `[data-draft-title][data-ready]::after{content:'';position:absolute;left:100%;top:50%;width:14px;height:14px;margin:-7px 0 0 22px;`
     + `background:#5a6c75;-webkit-mask:${pencil} center/contain no-repeat;mask:${pencil} center/contain no-repeat;opacity:0;transition:opacity 120ms;pointer-events:none}`
     + `[data-draft-title][data-ready]:not([contenteditable]):hover::after{opacity:1}`
@@ -475,7 +474,8 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   }
   sync()
   const text = () => (span.textContent ?? '').replace(/\s+/g, ' ').trim()
-  const start = () => {
+  // 鼠标点进来：光标落在点的那个字旁边（Outline、Excalidraw 都这样）；键盘（Enter / 空格）进来：全选（tldraw 的 select-all-text）。
+  const start = (at?: { x: number; y: number }) => {
     if (span.isContentEditable || !handlers.current.editable) return
     original = handlers.current.title || text()
     span.textContent = original
@@ -484,7 +484,17 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     span.setAttribute('aria-label', '卷名')
     span.focus({ preventScroll: true })
     const range = doc.createRange()
-    range.selectNodeContents(span)
+    // caretPositionFromPoint 是标准写法；Safari 旧版只有 caretRangeFromPoint。
+    const position = at && doc.caretPositionFromPoint?.(at.x, at.y)
+    const legacy = at && !position ? doc.caretRangeFromPoint?.(at.x, at.y) : null
+    const hit = position ? { node: position.offsetNode, offset: position.offset }
+      : legacy ? { node: legacy.startContainer, offset: legacy.startOffset } : null
+    if (hit && span.contains(hit.node)) {
+      range.setStart(hit.node, hit.offset)
+      range.collapse(true)
+    } else {
+      range.selectNodeContents(span)
+    }
     const selection = doc.getSelection()
     selection?.removeAllRanges()
     selection?.addRange(range)
@@ -513,7 +523,7 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   span.addEventListener('click', (event) => {
     if (!handlers.current.editable) return
     event.stopPropagation()
-    start()
+    start({ x: event.clientX, y: event.clientY })
   })
   span.addEventListener('keydown', (event) => {
     if (!span.isContentEditable) {
@@ -811,6 +821,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 第 3 步「两拍」：第二拍要落到哪一组（见 planLanding）；落地后闪一下的那一组；第一拍压到 60% 的组（挪、换）。
   // 第 4 步：页轨的一面一面（和选中框一起量），目录浮层开没开、是不是键盘（/）开的。
   const [railFaces, setRailFaces] = useState<RailFace[]>([])
+  // 卷面中线离纸栏中线差多少（px）：选中工具条对着纸的中线放，A3 对中缝、A4 对页面中线（Owner 2026-12-06）。
+  const [paperCenterShift, setPaperCenterShift] = useState(0)
   const [toc, setToc] = useState<{ open: boolean; instant: boolean }>({ open: false, instant: false })
   const tocButtonRef = useRef<HTMLButtonElement | null>(null)
   const landingRef = useRef<LandingPlan | null>(null)
@@ -1555,6 +1567,21 @@ ${rule(moving, DIM_MOVING_OPACITY)}
 
   // 页轨（第 4 步）：量卷面上的每一页和每一组在页上的位置。A4、A3 量 iframe 里的 .preview-page（A3 两页一面，
   // 和 applyA3Imposition 一样按顺序两两一对）。
+  // 纸的中线（A3 两页之间的中缝，A4 页面中线）相对纸栏中线的偏移。A3 的纸比纸栏窄、靠一边放，直接居中会偏 20 多 px。
+  function measurePaperCenterShift(): number {
+    const colEl = paperColRef.current
+    const iframeEl = iframeRef.current
+    const doc = iframeEl?.contentDocument
+    if (!colEl || !iframeEl || !doc) return 0
+    const pages = Array.from(doc.querySelectorAll<HTMLElement>('.preview-page')).slice(0, shownA3 ? 2 : 1)
+    if (!pages.length) return 0
+    const frame = iframeEl.getBoundingClientRect()
+    const left = frame.left + pages[0].getBoundingClientRect().left * previewScale
+    const right = frame.left + pages[pages.length - 1].getBoundingClientRect().right * previewScale
+    const col = colEl.getBoundingClientRect()
+    return Math.round((left + right) / 2 - (col.left + col.right) / 2)
+  }
+
   function measureRailFaces(): RailFace[] {
     const colEl = paperColRef.current
     if (!colEl) return []
@@ -1842,6 +1869,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
         return
       }
       setRailFaces(measureRailFaces())
+      setPaperCenterShift(measurePaperCenterShift())
       const next: Record<string, number> = {}
       const geometry: Record<string, GroupGeometry> = {}
       for (const item of nonMissingItems) {
@@ -3397,6 +3425,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
               return (
                 <div
                   className="draft-object-toolbar-anchor"
+                  style={paperCenterShift ? { transform: `translateX(${paperCenterShift}px)` } : undefined}
                   data-draft-tools-group-id={item.groupId}
                   onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
                 >
@@ -3452,7 +3481,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
             })()}
             {/* 没选中哪一组时排版慢：同一个位置出一枚只有「排版中」的小胶囊，样子同工具条。 */}
             {!selectedItem && slowShown && (
-              <div className="draft-object-toolbar-anchor">
+              <div className="draft-object-toolbar-anchor" style={paperCenterShift ? { transform: `translateX(${paperCenterShift}px)` } : undefined}>
                 <div className="eqb-object-toolbar draft-object-toolbar draft-wait-chip" data-placement="bar" data-busy="" role="status">
                   <span className="draft-object-toolbar-name draft-object-toolbar-wait"><InlineWaitDots pending size="sm" />排版中</span>
                 </div>
