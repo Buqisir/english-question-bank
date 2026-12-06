@@ -1611,10 +1611,16 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     style.textContent = '[data-group-id]:focus{outline:none}[data-group-id]:focus-visible{outline:2px solid '
       + (getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#1f2a33')
       + ';outline-offset:6px}[data-group-id][data-quiet-focus]:focus-visible{outline:none}'
-      // 读后续写有一截溢出到版心外（被挤到下一页的那部分）：Tab 到它、或脚本把它滚进视野时，浏览器会把
-      // 版心横着滚过去，整页字往左错开。版心本来就是 overflow: hidden，换成 clip 看着一样，但不能再被滚动。
-      + '.pagedjs_page,.pagedjs_sheet,.pagedjs_pagebox,.pagedjs_area,.pagedjs_page_content{overflow:clip}'
     doc.head.appendChild(style)
+    // 读后续写有一截溢出到版心外（被挤到下一页的那部分）：Tab 到它、或脚本把它滚进视野时，浏览器会把
+    // 分页容器横着滚过去，整页字往左错开。不改容器的 overflow（改成 clip 会切掉卷头大标题字的上沿，
+    // Owner 2026-12-06 截图「语法填空」），而是一滚就滚回去：元素的 scroll 事件不冒泡，在文档上用捕获阶段接。
+    doc.addEventListener('scroll', (event) => {
+      const target = event.target as Element | null
+      if (!target || target.nodeType !== Node.ELEMENT_NODE || !target.closest('.pagedjs_page')) return
+      if (target.scrollLeft !== 0) target.scrollLeft = 0
+      if (target.scrollTop !== 0) target.scrollTop = 0
+    }, true)
   }
 
   function handleIframeLoad() {
