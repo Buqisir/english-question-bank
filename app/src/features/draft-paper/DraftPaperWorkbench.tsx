@@ -1973,7 +1973,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (latest) acceptDraft(latest)
       setSaveStatus('saved')
     } catch (error) {
-      if (!isCurrentDraft()) return
+      if (!isCurrentDraft()) {
+        if (latest) onDraftChanged?.(latest)
+        return
+      }
       if (latest) acceptDraft(latest)
       // 还没放回的几组留在「撤销」提示里，可以再点一次。
       setRemovedItem(left[left.length - 1])
