@@ -21,10 +21,10 @@
 | `verify-review-process-isolation.mjs` | Review 子进程失去隔离 |
 | `verify-review-memory.mjs` | Review 内存回归 |
 | `verify-review-publication-content.mjs` | 封存内容与发布内容不一致，或 PDF 产品混入不属于该款的内容 |
-| `verify-review-publication-content-main.mjs` | CI part of `verify-review-publication-content.mjs`: native NCK1 publication content checks and source-reference figures, without the per-version re-runs | yes |
-| `verify-review-publication-content-v2.mjs` | CI part of `verify-review-publication-content.mjs`: `--v2-references --references-only` run | yes |
-| `verify-review-publication-content-v3.mjs` | CI part of `verify-review-publication-content.mjs`: `--v3-figures --references-only` run | yes |
-| `verify-review-publication-content-v4.mjs` | CI part of `verify-review-publication-content.mjs`: `--v4-scoring-figures --references-only` run | yes |
+| `verify-review-publication-content-main.mjs` | CI part of `verify-review-publication-content.mjs`: native NCK1 publication content checks and source-reference figures, without the per-version re-runs |
+| `verify-review-publication-content-v2.mjs` | CI part of `verify-review-publication-content.mjs`: `--v2-references --references-only` run |
+| `verify-review-publication-content-v3.mjs` | CI part of `verify-review-publication-content.mjs`: `--v3-figures --references-only` run |
+| `verify-review-publication-content-v4.mjs` | CI part of `verify-review-publication-content.mjs`: `--v4-scoring-figures --references-only` run |
 
 
 听核包只读命令：`node scripts/import-pipeline/listening-owner-review-pack.mjs --help`。

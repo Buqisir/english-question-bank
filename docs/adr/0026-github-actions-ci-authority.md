@@ -37,7 +37,8 @@ pre-matrix part plus six fault-matrix slices (each slice starts from the same
 seed database and seed-time files snapshot), and the page-boundary node:test
 files of `verify-nck1-ocr-source-evidence` run as their own registered entries. `verify-universal-nck1-publish` runs as
 three parts (analyses, top-level fixtures, publication functions) in the e2e
-lane.
+lane. `verify-review-publication-content` runs as its main checks plus one
+part per reference version (v2, v3, v4).
 Packs and classification still name the parent; every pack that selects the
 parent selects all its parts.
 All verify/render shards retain `--jobs 2`, existing resource locks, setup and diff/build

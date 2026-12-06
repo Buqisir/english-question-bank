@@ -269,7 +269,7 @@ try {
   const toolbarFor = groupId => page.waitForFunction(id => {
     const bar = document.querySelector(`.draft-object-toolbar-anchor[data-draft-tools-group-id="${CSS.escape(id)}"] .eqb-object-toolbar`)
     return Boolean(bar && bar.getClientRects().length > 0)
-  }, groupId)
+  }, groupId, { timeout: 5000 })
   await frame().locator('[data-group-id="group-A-1"]').focus()
   await settle()
   await toolbarFor('group-A-1')
