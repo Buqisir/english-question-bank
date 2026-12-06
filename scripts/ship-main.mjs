@@ -112,15 +112,26 @@ function ghJson(endpoint) {
   if (result.status !== 0) return null
   try { return JSON.parse(result.stdout) } catch { return null }
 }
-// 最近一次 deploy job 成功（真正上线，不是 plan 判定跳过）的完成时间。
+// 最近一次真正上线的完成时间。deploy job 成功还不够：amp-orb-deploy.mjs 的 ci-deploy 发现 plan 之后
+// main 已前进时只写 SKIP 就返回，job 照样 success。所以这段时间里 main 又被推过的不算，宁可多等。
 function lastDeployedAt() {
   const runs = ghJson('actions/workflows/deploy.yml/runs?status=success&per_page=20')?.workflow_runs ?? []
+  const pushes = (ghJson('actions/workflows/verify.yml/runs?branch=main&event=push&per_page=50')?.workflow_runs ?? [])
+    .map((run) => ({ sha: run.head_sha, at: new Date(run.created_at).getTime() }))
   for (const run of runs) {
     const deployJob = ghJson(`actions/runs/${run.id}/jobs`)?.jobs?.find((job) => job.name === 'deploy')
-    if (deployJob?.conclusion === 'success') return new Date(deployJob.completed_at)
+    if (deployJob?.conclusion !== 'success') continue
+    const from = new Date(run.created_at).getTime()
+    const to = new Date(deployJob.completed_at).getTime()
+    if (pushes.some((push) => push.sha !== run.head_sha && push.at > from && push.at <= to)) continue
+    return new Date(to)
   }
   return null
 }
+const sleep = (ms) => new Promise((resolve) => {
+  const timer = setTimeout(resolve, ms)
+  abort.signal.addEventListener('abort', () => { clearTimeout(timer); resolve() }, { once: true })
+})
 // main 当前提交的 Verify→Deploy 是否还在路上。
 function pipelineInFlight(sha) {
   const verify = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=1`)?.workflow_runs?.[0]
@@ -143,7 +154,7 @@ async function yieldToDeploy(sha) {
   if (!state) return
   console.log(`最近一次部署在 ${last ? `${Math.round(ageMinutes)} 分钟前` : '查不到'}，main ${sha.slice(0, 9)} 的 ${state}：先等它结束再推（--no-wait 跳过）`)
   while (state && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 30_000))
+    await sleep(30_000)
     if (abort.signal.aborted) fail('已中断')
     state = pipelineInFlight(sha)
     if (state) console.log(`  还在等：${state}`)
