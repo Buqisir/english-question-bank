@@ -231,8 +231,8 @@ try {
   const backJumps = tops.slice(1).filter((sample, i) => sample.text - tops[i].text > 2)
   check('the next group never jumps back down (collapse, swap and landing are one motion)', backJumps.length === 0, JSON.stringify(backJumps.slice(0, 3)))
   const ringGaps = samples.filter((sample) => sample.text !== null && sample.ring !== null).map((sample) => sample.ring - sample.text)
-  // 框的上沿贴着上一组时收在缝里（selectionRingBox），收拢途中这段缝会变，差几像素正常；慢一拍时差几十像素
-  check('the selection ring follows the next group while it slides', ringGaps.length > 5 && Math.max(...ringGaps) - Math.min(...ringGaps) < 8, JSON.stringify([Math.min(...ringGaps), Math.max(...ringGaps)]))
+  // 框的上沿最多到和上一组之间空白的中线（selectionRingBox），收拢途中这段空白会变，差到上下留白 10px 都正常；慢一拍时差几十像素
+  check('the selection ring follows the next group while it slides', ringGaps.length > 5 && Math.max(...ringGaps) - Math.min(...ringGaps) < 12, JSON.stringify([Math.min(...ringGaps), Math.max(...ringGaps)]))
   check('no whole-paper dark mask while waiting', await page.evaluate(() => !document.querySelector('.draft-a4-wait.is-slow') || getComputedStyle(document.querySelector('.draft-a4-wait')).backgroundColor === 'rgba(0, 0, 0, 0)'))
   const after = await screenTop('group-A-5')
   check('after a removal the next group is selected', JSON.stringify(await selected()) === '["group-A-5"]', JSON.stringify(await selected()))

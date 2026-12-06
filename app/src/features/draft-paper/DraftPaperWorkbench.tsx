@@ -258,12 +258,10 @@ type PreviewFrame = { id: number; html: string; a3: boolean }
 // BUB-376 第 2 步：一组在卷面上的位置，相对 .draft-paper-col。跨页的组有几块；page 是第一块所在那一页（A3 是那半面）。
 type PaperBox = { top: number; left: number; width: number; height: number }
 type GroupGeometry = { blocks: PaperBox[]; page: { top: number; left: number; width: number } }
-// 选中框（Owner 2026-12-06 上手后：原来 1px、离字 3px「小家子气」）：左右离内容 12px 留出呼吸；
-// 上下照旧 4px，但不越过紧挨着的上一组 / 下一组（组和组在卷面上是贴着排的，框往外放就会划过邻组最后一行）。
-const SELECT_OUTSET_X_PX = 12
-const SELECT_OUTSET_Y_PX = 4
-// 和邻组贴着时，框的上下沿往自己这组里收 2px，落在两组之间的行距里。
-const SELECT_NEIGHBOR_INSET_PX = 2
+// 选中框（Owner 2026-12-06 上手后：原来 1px、离字 3px「小家子气」；第二次又说再大一点、呼吸感再强）：
+// 左右离内容 16px；上下离字 10px（框按字算，见 visibleGroupRect），但不越过和上一组 / 下一组之间空白的中线。
+const SELECT_OUTSET_X_PX = 16
+const SELECT_OUTSET_Y_PX = 10
 
 /**
  * 用户一动（滚轮、触摸、按键）就调 onUser，返回拆掉监听的函数。卷面在 iframe 里：鼠标停在纸上时滚轮事件只发给 iframe 自己的
@@ -311,24 +309,35 @@ function visibleGroupRect(element: Element): DOMRect {
     if (rect.top <= top + 1 && rect.bottom > top) top = rect.bottom
   }
   const right = Math.min(box.right, clip.right)
-  let bottom = Math.min(box.bottom, clip.bottom)
-  // 溢出到版心外的元素，高度也是撑开的（一直到页底）：底边改按这一页上真看得见的那几行字算。
-  if (box.right > clip.right + 1) {
-    const doc = element.ownerDocument
-    const range = doc.createRange()
-    const walker = doc.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-    let seen = top
-    // 只看字（文字节点的行框）；块元素自己的框也是撑开的，不算。
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (!node.textContent?.trim()) continue
-      range.selectNodeContents(node)
-      for (const line of range.getClientRects()) {
-        if (line.width > 0 && line.height > 0 && line.left < clip.right && line.right > clip.left && line.top < clip.bottom) seen = Math.max(seen, Math.min(line.bottom, clip.bottom))
-      }
-    }
-    bottom = Math.min(bottom, seen)
+  const bottom = Math.min(box.bottom, clip.bottom)
+  // 上下按这一块里真看得见的字和图算（Owner 2026-12-06 第二次说框要有呼吸感）：组和组的盒子是贴着排的，
+  // 两组之间的空白其实落在盒子里面；按字算，这段空白才腾得出来给选中框留白。溢出到版心外的元素（读后续写）
+  // 高度一直撑到页底，按字算也顺带截掉。块元素自己的框也是撑开的，不算。
+  const ink = inkExtent(element, { left, right, top, bottom })
+  return ink
+    ? new DOMRect(left, ink.top, Math.max(0, right - left), Math.max(0, ink.bottom - ink.top))
+    : new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
+}
+
+// 一块里看得见的字（文字节点的行框）和图、表、线在 clip 里的上下沿。什么都没有时返回 null。
+function inkExtent(element: Element, clip: { left: number; right: number; top: number; bottom: number }): { top: number; bottom: number } | null {
+  const doc = element.ownerDocument
+  const range = doc.createRange()
+  let top = Infinity
+  let bottom = -Infinity
+  const take = (rect: DOMRect) => {
+    if (rect.width <= 0 || rect.height <= 0 || rect.left >= clip.right || rect.right <= clip.left || rect.top >= clip.bottom || rect.bottom <= clip.top) return
+    top = Math.min(top, Math.max(rect.top, clip.top))
+    bottom = Math.max(bottom, Math.min(rect.bottom, clip.bottom))
   }
-  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
+  const walker = doc.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue
+    range.selectNodeContents(node)
+    for (const line of range.getClientRects()) take(line)
+  }
+  for (const figure of element.querySelectorAll('img, svg, canvas, table, hr, input, textarea')) take(figure.getBoundingClientRect())
+  return top < bottom ? { top, bottom } : null
 }
 
 function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
@@ -338,10 +347,11 @@ function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
     const overlapsX = other.left < box.left + box.width && box.left < other.left + other.width
     if (!overlapsX) continue
     const otherBottom = other.top + other.height
-    if (otherBottom <= box.top + 1 && otherBottom > top - SELECT_NEIGHBOR_INSET_PX) {
-      top = Math.max(top, otherBottom + SELECT_NEIGHBOR_INSET_PX)
-    } else if (other.top >= box.top + box.height - 1 && other.top < bottom + SELECT_NEIGHBOR_INSET_PX) {
-      bottom = Math.min(bottom, other.top - SELECT_NEIGHBOR_INSET_PX)
+    // 邻组在上面 / 下面：框沿最多走到两组字之间空白的中线，选中框和邻组的悬停框不会叠在一起。
+    if (otherBottom <= box.top + 1 && otherBottom > top) {
+      top = Math.max(top, (otherBottom + box.top) / 2)
+    } else if (other.top >= box.top + box.height - 1 && other.top < bottom) {
+      bottom = Math.min(bottom, (other.top + box.top + box.height) / 2)
     }
   }
   return { top, left: box.left - SELECT_OUTSET_X_PX, width: box.width + SELECT_OUTSET_X_PX * 2, height: Math.max(0, bottom - top) }
@@ -1555,6 +1565,9 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     style.textContent = '[data-group-id]:focus{outline:none}[data-group-id]:focus-visible{outline:2px solid '
       + (getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#1f2a33')
       + ';outline-offset:6px}[data-group-id][data-quiet-focus]:focus-visible{outline:none}'
+      // 读后续写有一截溢出到版心外（被挤到下一页的那部分）：Tab 到它、或脚本把它滚进视野时，浏览器会把
+      // 版心横着滚过去，整页字往左错开。版心本来就是 overflow: hidden，换成 clip 看着一样，但不能再被滚动。
+      + '.pagedjs_page,.pagedjs_sheet,.pagedjs_pagebox,.pagedjs_area,.pagedjs_page_content{overflow:clip}'
     doc.head.appendChild(style)
   }
 

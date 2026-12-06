@@ -189,7 +189,7 @@ try {
     name === '阅读' && /^阅读的工具$/.test(bar.label) && JSON.stringify(buttons.map(b => b.text || b.label)) === '["换篇","上移","下移","前置分页","移除","取消选中"]'
       && buttons[3].pressed === 'false' && buttons.every(b => !b.keys), JSON.stringify({ name, buttons }))
   const ringBox = await page.locator('.draft-selection-ring[data-state="selected"]').first().boundingBox()
-  check('the selection ring leaves 12px either side of the group', Math.abs((groupBox.x - ringBox.x) - 12) <= 1 && Math.abs((ringBox.x + ringBox.width) - (groupBox.x + groupBox.width) - 12) <= 1,
+  check('the selection ring leaves 16px either side of the group', Math.abs((groupBox.x - ringBox.x) - 16) <= 1 && Math.abs((ringBox.x + ringBox.width) - (groupBox.x + groupBox.width) - 16) <= 1,
     JSON.stringify({ ringBox, groupBox }))
 
   // 3
