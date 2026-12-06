@@ -264,13 +264,21 @@ try {
     if (active?.tagName === 'IFRAME') return { where: 'paper', group: active.contentDocument.activeElement?.dataset?.groupId ?? null }
     return { where: active?.closest('.draft-object-toolbar') ? 'toolbar' : 'page', group: active?.closest('[data-draft-tools-group-id]')?.dataset.draftToolsGroupId ?? null, text: active?.textContent?.trim() }
   })
+  // The toolbar mounts once the restored layout has measured the group, which
+  // can take longer than a fixed settle on a loaded runner; wait for it.
+  const toolbarFor = groupId => page.waitForFunction(id => {
+    const bar = document.querySelector(`.draft-object-toolbar-anchor[data-draft-tools-group-id="${CSS.escape(id)}"] .eqb-object-toolbar`)
+    return Boolean(bar && bar.getClientRects().length > 0)
+  }, groupId)
   await frame().locator('[data-group-id="group-A-1"]').focus()
   await settle()
+  await toolbarFor('group-A-1')
   await page.keyboard.press('Tab')
   let at = await focusInfo()
   check('Tab from a selected group block goes into its toolbar', at.where === 'toolbar' && at.group === 'group-A-1', JSON.stringify(at))
   await page.keyboard.press('Tab')
   await settle()
+  await toolbarFor('group-A-3')
   at = await focusInfo()
   check('Tab out of the toolbar lands on the next group block and selects it',
     at.where === 'paper' && at.group === 'group-A-3' && JSON.stringify(await selectedIds()) === '["group-A-3"]', JSON.stringify({ at, sel: await selectedIds() }))
