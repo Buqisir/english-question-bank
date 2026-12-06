@@ -1055,10 +1055,13 @@ async function installListening(ctx) {
 
 // Report-only listening cut check (rules.md R6). Findings go to the log and fast/; nothing is blocked.
 export function reportListeningCuts(ctx, check = checkPaperListeningCuts) {
+  const output = path.join(ctx.fast, 'listening-cut-check.json')
+  // A stale report must never outlive the review it described.
+  rmSync(output, { force: true })
   try {
     const result = check(ctx.paperDir)
     if (!result) return null
-    writeFileSync(path.join(ctx.fast, 'listening-cut-check.json'), `${JSON.stringify(result, null, 2)}\n`)
+    writeFileSync(output, `${JSON.stringify(result, null, 2)}\n`)
     const message = formatListeningCutFindings(result)
     if (result.findings.length) console.warn(message)
     else console.log(message)

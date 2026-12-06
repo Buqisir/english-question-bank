@@ -37,12 +37,27 @@ test('an end inside the last word clips it, and an end right after it is a tight
   assert.deepEqual(codes(tight), ['end:CUT_TIGHT_TAIL'])
 })
 
-test('one engine is enough to flag a clip; the evidence names that engine', () => {
-  const whisper = [run('mind', 12.2, 15.4)]
-  const result = checkListeningCuts({ review: review([{ startSeconds: 11.3, endSeconds: 15.25 }]),
-    asr: [{ path: 'apple.json', runs }, { path: 'whisper-2-0.json', runs: whisper }], pauses })
-  assert.deepEqual(codes(result), ['end:CUT_CLIPS_WORD'])
+test('one engine is enough to flag a clip outside silence; the evidence names that engine', () => {
+  const whisper = [run('mind', 12.2, 14.8)]
+  const result = checkListeningCuts({ review: review([{ startSeconds: 11.3, endSeconds: 14.6 }]),
+    asr: [{ path: 'apple.json', runs: runs.filter(r => r.text !== 'mind?') }, { path: 'whisper-2-0.json', runs: whisper }], pauses })
+  assert.deepEqual(codes(result), ['end:CUT_CLIPS_WORD', 'end:CUT_OUTSIDE_SILENCE'])
   assert.equal(result.findings[0].evidence[0].evidencePath, 'whisper-2-0.json')
+})
+
+test('a word stretched into measured silence is an engine note, not a clip', () => {
+  const stretched = runs.map(r => r.text === 'mind?' ? run('mind?', 12.2, 15.6) : r)
+  const result = checkListeningCuts({ review: review([{ startSeconds: 11.3, endSeconds: 15.25 }]),
+    asr: [{ path: 'apple.json', runs: stretched }], pauses })
+  assert.deepEqual(codes(result), ['end:CUT_ENGINE_EDGE_IN_SILENCE'])
+  assert.match(formatListeningCutFindings(result), /0 处需按 R6 复核，1 条引擎时标提示/u)
+})
+
+test('the recording start and end need no surrounding silence; zero-length words never clip', () => {
+  const words = [run('Hi', 0.3, 0.6), run('there', 1.0, 1.0), run('bye', 1.2, 1.9)]
+  const result = checkListeningCuts({ review: review([{ startSeconds: 0, endSeconds: 2.0 }]),
+    asr: [{ path: 'whisper.json', runs: words }], pauses: [], durationSeconds: 2.0 })
+  assert.deepEqual(codes(result), ['end:CUT_TIGHT_TAIL'])
 })
 
 test('an end that runs into the next announcement includes the cue', () => {
@@ -101,9 +116,10 @@ test('finish reports findings to fast/ without blocking, and survives a failed c
     asr: [{ path: 'apple.json', runs }], pauses })
   const warn = t.mock.method(console, 'warn', () => {})
   assert.equal(reportListeningCuts(ctx, () => result), result)
-  assert.match(warn.mock.calls[0].arguments[0], /2 处需按 R6 复核/u)
+  assert.match(warn.mock.calls[0].arguments[0], /2 处需按 R6 复核，0 条引擎时标提示/u)
   assert.deepEqual(JSON.parse(readFileSync(path.join(dir, 'listening-cut-check.json'), 'utf8')).findings, result.findings)
   assert.equal(reportListeningCuts(ctx, () => { throw new Error('boom') }), null)
   assert.match(warn.mock.calls[1].arguments[0], /听力切点体检未完成：boom/u)
   assert.equal(reportListeningCuts(ctx, () => null), null)
+  assert.throws(() => readFileSync(path.join(dir, 'listening-cut-check.json')), /ENOENT/u)
 })

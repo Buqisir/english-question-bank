@@ -86,7 +86,9 @@
   [`listening-cut-check.mjs`](../../scripts/import-pipeline/listening-cut-check.mjs)，不论切点来自 v8 还是 Agent，
   对每个可用段的每个起止点查四件事：任一引擎的词被切（`CUT_CLIPS_WORD`）、不在测得的静音里
   （`CUT_OUTSIDE_SILENCE`）、片内含“Text N”口播（`CUT_INCLUDES_CUE`）、尾点离末词不足 0.15 秒
-  （`CUT_TIGHT_TAIL`）。结果写 `fast/listening-cut-check.json` 并打印；每条都要按本条复核并在报告里交代。
+  （`CUT_TIGHT_TAIL`）。切点在静音里、只是某引擎把词时标拉进静音时，记为提示
+  `CUT_ENGINE_EDGE_IN_SILENCE`，不要求改。结果写 `fast/listening-cut-check.json` 并打印；
+  前四种每条都要按本条复核并在报告里交代。中文口播（“第N段”）目前不在体检范围。
   目前只报告、不拦截，先在已导卷上校准误报率，再决定是否改为送审门禁（Owner 2026-12-06 定做此项）。
   Agent 改过的切点另由 `shared/paper-canonical/listeningRuleEvidence.mjs` 的准入校验检查。
 - 起因补充：同一份录音“偶尔切错、重切又对”。机器判为可用的切点原先没有独立复核，

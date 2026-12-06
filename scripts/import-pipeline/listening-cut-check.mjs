@@ -57,7 +57,7 @@ function edgesOf(group) {
 }
 
 // asr: [{ path, runs }], pauses: [{ startSeconds, endSeconds }] from silencedetect.
-export function checkListeningCuts({ review, asr, pauses }) {
+export function checkListeningCuts({ review, asr, pauses, durationSeconds = review.subject?.durationSeconds }) {
   const { minimumTailSeconds: tail, wordOverlapToleranceSeconds: tol, cueWindowSeconds: cue } = LISTENING_CUT_CHECK
   const findings = []
   let checkedEdges = 0
@@ -73,10 +73,15 @@ export function checkListeningCuts({ review, asr, pauses }) {
         .filter(run => run.endSeconds > run.startSeconds
           && run.startSeconds < at - tol && run.endSeconds > at + tol)
         .map(run => ({ evidencePath, ...run })))
-      if (clipped.length) found('CUT_CLIPS_WORD', `cut at ${at.toFixed(2)} s falls inside a recognized word`, clipped)
-      if (!pauses.some(pause => pause.startSeconds <= at && at <= pause.endSeconds)) {
-        found('CUT_OUTSIDE_SILENCE', `cut at ${at.toFixed(2)} s is not inside measured silence`)
-      }
+      // The recording's own start and end need no surrounding silence.
+      const atFileEdge = at <= tol || (Number.isFinite(durationSeconds) && at >= durationSeconds - tol)
+      const inSilence = atFileEdge || pauses.some(pause => pause.startSeconds <= at && at <= pause.endSeconds)
+      // An ASR run often stretches into the following or preceding silence. When the cut is inside
+      // measured silence, a straddling run is an engine timing note, not proof of a clipped word.
+      if (clipped.length && inSilence) {
+        found('CUT_ENGINE_EDGE_IN_SILENCE', `cut at ${at.toFixed(2)} s is inside measured silence, but an engine stretches a word across it`, clipped)
+      } else if (clipped.length) found('CUT_CLIPS_WORD', `cut at ${at.toFixed(2)} s falls inside a recognized word`, clipped)
+      if (!inSilence) found('CUT_OUTSIDE_SILENCE', `cut at ${at.toFixed(2)} s is not inside measured silence`)
       const cues = asr.flatMap(({ path: evidencePath, runs }) => runs.flatMap((run, i) => {
         const inside = edge.side === 'start'
           ? run.startSeconds >= at - tol && run.startSeconds < at + cue
@@ -125,10 +130,13 @@ export function checkPaperListeningCuts(paperDir, { measure = measureListeningSi
 
 export function formatListeningCutFindings(result) {
   if (!result?.findings.length) return `听力切点体检：${result?.checkedEdges ?? 0} 个切点未发现问题`
+  // Notes keep the engine detail, but do not ask for a re-judgment.
+  const notes = new Set(['CUT_ENGINE_EDGE_IN_SILENCE'])
+  const actionable = result.findings.filter(item => !notes.has(item.code))
   const lines = result.findings.map(item =>
     `- ${item.segmentId}（第 ${item.questionNumbers?.join('、') ?? '?'} 题）第 ${item.occurrence} 遍 ${item.side === 'start' ? '起点' : '尾点'} `
     + `${item.seconds.toFixed(2)} 秒：${item.code}`)
-  return [`听力切点体检：${result.checkedEdges} 个切点中 ${result.findings.length} 处需按 R6 复核`, ...lines].join('\n')
+  return [`听力切点体检：${result.checkedEdges} 个切点中 ${actionable.length} 处需按 R6 复核，${result.findings.length - actionable.length} 条引擎时标提示`, ...lines].join('\n')
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
