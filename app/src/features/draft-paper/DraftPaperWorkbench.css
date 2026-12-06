@@ -1190,3 +1190,10 @@
     width: 72px;
   }
 }
+
+/* 卷面标题「点击改卷名」提示的定位块：和标题那段字一样大，只给 Tooltip 定位，不接鼠标、看不见。 */
+.draft-paper-title-tip-anchor {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}

@@ -60,12 +60,20 @@ export type TooltipProps = {
   disabled?: boolean
   children: ReactElement<ChildProps>
   className?: string
+  /**
+   * 由调用处说什么时候出（目标不在这个文档里时用，比如卷面 iframe 里的标题）：'pointer' 照悬停的时机出，
+   * 'focus' 立刻出，null 关。给了它，孩子身上的悬停、焦点仍照常接，但通常孩子只是一个不接鼠标的定位块。
+   */
+  request?: 'pointer' | 'focus' | null
+  /** 和 request 一起用：提示贴着哪个元素放（不给就贴着最后悬停、聚焦过的孩子）。 */
+  anchorElement?: HTMLElement | null
 }
 
-export function Tooltip({ content, placement = 'right', disabled = false, children, className }: TooltipProps) {
+export function Tooltip({ content, placement = 'right', disabled = false, children, className, request, anchorElement }: TooltipProps) {
   const id = useId()
   // 目标元素：在悬停、焦点事件里记下（event.currentTarget），不碰孩子自己的 ref。
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [hoveredAnchor, setAnchor] = useState<HTMLElement | null>(null)
+  const anchor = anchorElement ?? hoveredAnchor
   const floatingRef = useRef<HTMLDivElement | null>(null)
   const timerRef = useRef<number | undefined>(undefined)
   // open：开着；instant：这次出现不淡入。
@@ -96,6 +104,14 @@ export function Tooltip({ content, placement = 'right', disabled = false, childr
   }, [state.open])
 
   useEffect(() => () => window.clearTimeout(timerRef.current), [])
+  // 调用处要求出 / 关（request 没给时不管）。
+  useEffect(() => {
+    if (request === undefined) return
+    // 外面来的信号（目标在 iframe 里，收不到孩子身上的事件），只能在这里接；show 本身要排计时器。
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (request) show(request === 'focus')
+    else hide()
+  }, [request, show, hide])
   // disabled 时不画（不在 effect 里 setState，免得多渲染一轮）。
   const open = state.open && !disabled
 

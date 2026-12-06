@@ -11,6 +11,7 @@ import { Field, SelectField, TextField } from '../../shared-ui/Field.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
+import { Tooltip } from '../../shared-ui/Tooltip.tsx'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { PaperGroupSkeleton, Skeleton, SkeletonOver } from '../../shared-ui/Skeleton.tsx'
@@ -414,6 +415,8 @@ type PaperTitleHandlers = {
   commit: (title: string) => void
   live: (title: string) => void
   empty: () => void
+  /** 卷面标题该出「点击改卷名」提示了（pointer 照悬停时机，focus 立刻），null 收起；target 是标题那段字。 */
+  hint: (kind: 'pointer' | 'focus' | null, target?: HTMLElement) => void
 }
 
 // 卷面上的大标题原地改名（Owner 2026-12-06：除了顶栏，在卷子上点一点也能改）。
@@ -433,8 +436,10 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   heading.replaceChildren(span)
   // 改的时候不画框、不铺底，只有光标（Owner 2026-12-06：框廉价、高亮难看）。照 Excalidraw（编辑框 border 0、
   // outline 0、背景透明）、Outline 文档标题（border 0、outline none，点哪光标就落哪）、tldraw（编辑时不另画框）。
-  // 还没点进去时，鼠标移上来只在字下面浮出一条细线（不铺灰块：宋体粗字在行框里偏上，灰块上下总不匀）。
-  // 不挂铅笔：标题居中，铅笔挂在右边会把整体往右拽，看着不正（Owner 2026-12-06）；光标变成输入样、悬停提示「点击改卷名」。
+  // 还没点进去时，鼠标移上来照全站悬停：整块垫悬停灰（DESIGN「整块响应」，--motion-state 只变透明度）。灰块按看得见的字算，
+  // 上下各让 8px、左右 12px：宋体粗字在行框里偏上，按行框算上下总不匀（Owner 2026-12-06「不太对齐」）。
+  // 不挂铅笔：标题居中，铅笔挂在右边会把整体往右拽，看着不正（Owner 2026-12-06）。「点击改卷名」用全站的 Tooltip
+  // （画在外面那层，iframe 里只报什么时候出），不用浏览器自带的 title 提示（字号、样子都不归我们管）。
   // 选中文字用浏览器自己的选中色，不另调。
   const root = getComputedStyle(document.documentElement)
   const token = (name: string, fallback: string) => root.getPropertyValue(name).trim() || fallback
@@ -446,15 +451,24 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   const family = getComputedStyle(heading).fontFamily.replace(/,\s*serif\s*$/, '')
   style.textContent = `[data-draft-title]{position:relative;z-index:0;cursor:text;outline:none;caret-color:rgb(${ink})}`
     + `[data-draft-title][contenteditable]{font-family:${family}, ${serifFallback}}`
-    // 悬停：字下面一条细线从中间向两边展开（0.6→1 宽、淡入 180ms），用卷面字色 35%；离字底 6px，左右与字齐。
-    // 键盘聚焦：同一条线加粗到 2px、用操作色，看得见又不罩住字。改的时候线收起，只剩光标。
-    + `[data-draft-title]::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:1px;`
-    + `background:currentColor;opacity:0;transform:scaleX(.6);transform-origin:50% 50%;pointer-events:none;`
-    + `transition:opacity 180ms cubic-bezier(.2,0,0,1),transform 180ms cubic-bezier(.2,0,0,1)}`
-    + `[data-draft-title][data-ready]:not([contenteditable]):hover::after{opacity:.35;transform:none}`
-    + `[data-draft-title]:focus-visible:not([contenteditable])::after{opacity:1;transform:none;height:2px;background:${token('--eqb-color-action', '#29424d')}}`
-    + `@media (prefers-reduced-motion:reduce){[data-draft-title]::after{transition:opacity 120ms;transform:none}}`
+    + `[data-draft-title]::before{content:'';position:absolute;pointer-events:none;z-index:-1;border-radius:8px;`
+    + `top:calc(var(--ink-top,0px) - 8px);bottom:calc(var(--ink-bottom,0px) - 8px);`
+    + `left:calc(var(--ink-left,0px) - 12px);right:calc(var(--ink-right,0px) - 12px);`
+    + `background:${token('--eqb-color-state-hover', 'rgba(31, 90, 122, 0.087)')};opacity:0;transition:opacity ${token('--motion-state', '120ms ease')}}`
+    + `[data-draft-title][data-ready]:not([contenteditable]):hover::before{opacity:1}`
+    + `[data-draft-title]:focus-visible:not([contenteditable])::before{opacity:1;outline:2px solid ${token('--eqb-color-action', '#29424d')};outline-offset:0}`
+    // 自己画光标：浏览器的光标按字体的整个上下伸展画，英文大写下面拖出一截、和字对不齐（Owner 2026-12-06）。
+    // 照 tldraw / Figma 自绘光标：竖线从看得见的字顶画到字底，1.5px，停着时 1.06 秒一闪，一动就先亮着。
+    + `[data-draft-title][contenteditable]{caret-color:transparent}`
+    + `.draft-title-caret{position:absolute;width:1.5px;border-radius:1px;background:rgb(${ink});pointer-events:none;z-index:1;`
+    + `animation:draft-title-caret 1.06s steps(1) .5s infinite}`
+    + `@keyframes draft-title-caret{0%{opacity:0}50%{opacity:1}}`
   doc.head.appendChild(style)
+  const caret = doc.createElement('div')
+  caret.className = 'draft-title-caret'
+  caret.hidden = true
+  caret.setAttribute('aria-hidden', 'true')
+  doc.body.appendChild(caret)
   let original = ''
   let committing = false
   const sync = () => {
@@ -463,22 +477,61 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
       span.tabIndex = 0
       span.setAttribute('role', 'button')
       span.setAttribute('aria-label', `卷名：${span.textContent}，点击修改`)
-      span.title = '点击改卷名'
     } else {
       delete span.dataset.ready
       span.removeAttribute('tabindex')
       span.removeAttribute('role')
       span.removeAttribute('aria-label')
-      span.removeAttribute('title')
     }
   }
   sync()
+  // 量看得见的字（不是行框）离 span 四边多远，悬停灰块按字四周等距让开。字体块可能还在下载，下好了再量一次。
+  const measureInk = () => {
+    const box = span.getBoundingClientRect()
+    const ctx = doc.createElement('canvas').getContext('2d')
+    if (!ctx || !box.width) return
+    const cs = getComputedStyle(span)
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+    const m = ctx.measureText(span.textContent ?? '')
+    const baseline = box.top + (box.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent
+    const scale = m.width ? box.width / m.width : 1
+    span.style.setProperty('--ink-top', `${(baseline - m.actualBoundingBoxAscent - box.top).toFixed(1)}px`)
+    span.style.setProperty('--ink-bottom', `${(box.bottom - baseline - m.actualBoundingBoxDescent).toFixed(1)}px`)
+    span.style.setProperty('--ink-left', `${(m.actualBoundingBoxLeft * scale).toFixed(1)}px`)
+    span.style.setProperty('--ink-right', `${((m.width - m.actualBoundingBoxRight) * scale).toFixed(1)}px`)
+  }
+  measureInk()
+  void doc.fonts?.ready.then(measureInk)
+  const px = (name: string) => parseFloat(span.style.getPropertyValue(name)) || 0
+  const placeCaret = () => {
+    const selection = doc.getSelection()
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null
+    if (!span.isContentEditable || !range || !range.collapsed || !span.contains(range.startContainer)) {
+      caret.hidden = true
+      return
+    }
+    measureInk()
+    const box = span.getBoundingClientRect()
+    const at = range.getClientRects()[0] ?? null
+    const x = at && (at.width || at.height) ? at.left : (range.startOffset > 0 ? box.right : box.left)
+    const view = doc.defaultView
+    caret.hidden = false
+    caret.style.left = `${x - 0.75 + (view?.scrollX ?? 0)}px`
+    caret.style.top = `${box.top + px('--ink-top') + (view?.scrollY ?? 0)}px`
+    caret.style.height = `${Math.max(4, box.height - px('--ink-top') - px('--ink-bottom'))}px`
+    // 一动就先亮着，停下半秒后再开始闪。
+    caret.style.animation = 'none'
+    void caret.offsetWidth
+    caret.style.animation = ''
+  }
+  doc.addEventListener('selectionchange', placeCaret)
   const text = () => (span.textContent ?? '').replace(/\s+/g, ' ').trim()
   // 鼠标点进来：光标落在点的那个字旁边（Outline、Excalidraw 都这样）；键盘（Enter / 空格）进来：全选（tldraw 的 select-all-text）。
   const start = (at?: { x: number; y: number }) => {
     if (span.isContentEditable || !handlers.current.editable) return
     original = handlers.current.title || text()
     span.textContent = original
+    handlers.current.hint(null)
     span.contentEditable = 'plaintext-only'
     span.setAttribute('role', 'textbox')
     span.setAttribute('aria-label', '卷名')
@@ -498,6 +551,7 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     const selection = doc.getSelection()
     selection?.removeAllRanges()
     selection?.addRange(range)
+    placeCaret()
   }
   let liveTimer = 0
   const finish = (keep: boolean) => {
@@ -516,10 +570,21 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
       if (next !== original) handlers.current.commit(next)
     }
     sync()
+    measureInk()
+    caret.hidden = true
     if (doc.activeElement === span) span.blur()
     committing = false
   }
-  span.addEventListener('mouseenter', sync)
+  span.addEventListener('mouseenter', () => {
+    sync()
+    if (handlers.current.editable && !span.isContentEditable) handlers.current.hint('pointer', span)
+  })
+  span.addEventListener('mouseleave', () => {
+    if (doc.activeElement !== span || !span.matches(':focus-visible')) handlers.current.hint(null)
+  })
+  span.addEventListener('focus', () => {
+    if (handlers.current.editable && !span.isContentEditable && span.matches(':focus-visible')) handlers.current.hint('focus', span)
+  })
   span.addEventListener('click', (event) => {
     if (!handlers.current.editable) return
     event.stopPropagation()
@@ -560,6 +625,7 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     void doc.fonts?.load(`700 1em ${family}`, span.textContent ?? '').catch(() => {})
   }
   span.addEventListener('input', (event) => {
+    placeCaret()
     if (span.isContentEditable && !(event as InputEvent).isComposing) scheduleLive()
   })
   span.addEventListener('compositionend', () => {
@@ -574,6 +640,7 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     if (plain && room > 0) doc.execCommand('insertText', false, plain.slice(0, room))
   })
   span.addEventListener('blur', () => {
+    handlers.current.hint(null)
     // 切到别的窗口、标签页：焦点还在这里，回来接着改；点到别处才算改完。
     if (!document.hasFocus()) {
       window.addEventListener('focus', () => {
@@ -583,6 +650,36 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     }
     finish(true)
   })
+}
+
+type PaperTitleHint = (kind: 'pointer' | 'focus' | null, target?: HTMLElement) => void
+
+// 卷面标题的「点击改卷名」提示：用全站 Tooltip，贴着一个和标题字一样大的定位块（画在卷面外面这层、不接鼠标）。
+// 状态放在这个小构件里，悬停进出不重画整个工作台（重画一次约 50ms）。
+function PaperTitleTip({ register, sheetRef }: { register: (hint: PaperTitleHint | null) => void, sheetRef: { current: HTMLElement | null } }) {
+  const [tip, setTip] = useState<{ kind: 'pointer' | 'focus' | null, box: CSSProperties | null }>({ kind: null, box: null })
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    register((kind, target) => {
+      const sheet = sheetRef.current
+      const frame = target?.ownerDocument.defaultView?.frameElement
+      if (!kind || !target || !sheet || !frame) {
+        setTip((prev) => (prev.kind ? { ...prev, kind: null } : prev))
+        return
+      }
+      const r = target.getBoundingClientRect()
+      const f = frame.getBoundingClientRect()
+      const s = sheet.getBoundingClientRect()
+      const scale = f.width && (frame as HTMLElement).offsetWidth ? f.width / (frame as HTMLElement).offsetWidth : 1
+      setTip({ kind, box: { left: f.left - s.left + r.left * scale, top: f.top - s.top + r.top * scale, width: r.width * scale, height: r.height * scale } })
+    })
+    return () => register(null)
+  }, [register, sheetRef])
+  return (
+    <Tooltip content="点击改卷名" placement="bottom" request={tip.kind} anchorElement={anchor}>
+      <span ref={setAnchor} className="draft-paper-title-tip-anchor" aria-hidden="true" style={tip.box ?? undefined} />
+    </Tooltip>
+  )
 }
 
 // BUB-376 第 3 步「两拍」（Owner 2026-12-06 定稿）。第一拍（点下去那一下）：删的组原地收拢（见下），挪、换的组压到 60%，
@@ -1736,14 +1833,17 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   // iframe 里的监听只挂一次，调到的总是这一轮渲染的处理函数。
   const paperInputRef = useRef({ pointer: handlePaperPointer, key: handlePaperKey })
   const liveTitle = useCallback((value: string) => setTitleDraft(value), [])
+  const paperTitleHintRef = useRef<PaperTitleHint | null>(null)
+  const paperTitleHint = useCallback<PaperTitleHint>((kind, target) => paperTitleHintRef.current?.(kind, target), [])
+  const registerTitleHint = useCallback((hint: PaperTitleHint | null) => { paperTitleHintRef.current = hint }, [])
   const paperTitleRef = useRef<PaperTitleHandlers>({
-    editable: false, title: '', commit: updateTitle, live: liveTitle, empty: showEmptyTitleHint,
+    editable: false, title: '', commit: updateTitle, live: liveTitle, empty: showEmptyTitleHint, hint: paperTitleHint,
   })
   useLayoutEffect(() => {
     paperInputRef.current = { pointer: handlePaperPointer, key: handlePaperKey }
     paperTitleRef.current = {
       editable: !writeUncertain, title: titleDraft || draftPaper?.title || '',
-      commit: updateTitle, live: liveTitle, empty: showEmptyTitleHint,
+      commit: updateTitle, live: liveTitle, empty: showEmptyTitleHint, hint: paperTitleHint,
     }
   })
   // 顶栏改了名：卷面上的大标题马上跟着换，不等重新排版（卷面那个入口正在改时不动它）。
@@ -3492,6 +3592,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
               ref={a4SheetRef}
               style={{ height: `${nativeContentHeight * previewScale}px` }}
             >
+              <PaperTitleTip register={registerTitleHint} sheetRef={a4SheetRef} />
               {draftPaper.items.length === 0 ? (
                 <div className="draft-a4-empty">
                   <EmptyState illustration="board-list" action={{ label: '去找题', onClick: onBackToWorkbench }}>

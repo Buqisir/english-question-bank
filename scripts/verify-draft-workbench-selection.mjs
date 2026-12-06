@@ -378,6 +378,12 @@ try {
   check('…as one title write', JSON.stringify(titleWrites()) === '["Draft Z"]', JSON.stringify(titleWrites()))
   const orderBefore = JSON.stringify(await railOrder())
   const selectedBefore = JSON.stringify(await selectedIds())
+  // 悬停提示用全站 Tooltip（字号、样子归 DESIGN 管），不用浏览器的 title（Owner 2026-12-06「不符合规范」）。
+  await frame().locator('[data-draft-title]').hover()
+  await page.waitForSelector('.eqb-tooltip', { timeout: 2000 }).catch(() => null)
+  const tip = await page.locator('.eqb-tooltip').textContent().catch(() => null)
+  const nativeTitle = await frame().locator('[data-draft-title]').getAttribute('title')
+  check('hovering the paper title shows the shared tooltip 点击改卷名, no native title', tip === '点击改卷名' && nativeTitle === null, JSON.stringify({ tip, nativeTitle }))
   await frame().locator('[data-draft-title]').click()
   const paperEdit = await page.evaluate(() => {
     const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
@@ -389,6 +395,18 @@ try {
   // 鼠标点进来光标落在点的地方、不画框（Outline / Excalidraw 的做法，Owner 2026-12-06：框廉价、高亮难看）。
   check('clicking the paper title edits it in place: caret where clicked, no box drawn', paperEdit.editing && paperEdit.focused && paperEdit.caret && paperEdit.box, JSON.stringify(paperEdit))
   check('…and does not change the group selection', JSON.stringify(await selectedIds()) === selectedBefore, JSON.stringify(await selectedIds()))
+  // 光标自己画，从看得见的字顶到字底（浏览器的光标按字体整个上下伸展画，英文下面拖一截，Owner 2026-12-06「光标不对齐」）。
+  const drawnCaret = await page.evaluate(() => {
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const span = doc.querySelector('[data-draft-title]')
+    const caret = doc.querySelector('.draft-title-caret')
+    const s = span.getBoundingClientRect(); const c = caret.getBoundingClientRect()
+    const inkTop = s.top + (parseFloat(span.style.getPropertyValue('--ink-top')) || 0)
+    const inkBottom = s.bottom - (parseFloat(span.style.getPropertyValue('--ink-bottom')) || 0)
+    return { hidden: caret.hidden, native: getComputedStyle(span).caretColor, top: c.top - inkTop, bottom: c.bottom - inkBottom, tip: document.querySelectorAll('.eqb-tooltip').length }
+  })
+  check('the caret is drawn from the ink top to the ink bottom, the browser caret hidden, the tooltip gone',
+    !drawnCaret.hidden && /rgba\(0, 0, 0, 0\)|transparent/.test(drawnCaret.native) && Math.abs(drawnCaret.top) <= 1 && Math.abs(drawnCaret.bottom) <= 1 && drawnCaret.tip === 0, JSON.stringify(drawnCaret))
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Draft P')
   // 顶栏不逐键跟（逐键重画工作台打字发涩），停手 150ms 跟一次。
