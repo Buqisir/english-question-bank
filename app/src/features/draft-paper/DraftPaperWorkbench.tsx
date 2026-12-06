@@ -257,7 +257,8 @@ type PreviewFrame = { id: number; html: string; a3: boolean }
 
 // BUB-376 第 2 步：一组在卷面上的位置，相对 .draft-paper-col。跨页的组有几块；page 是第一块所在那一页（A3 是那半面）。
 type PaperBox = { top: number; left: number; width: number; height: number }
-type GroupGeometry = { blocks: PaperBox[]; page: { top: number; left: number; width: number } }
+// obstacles：和这一组同一页、不属于任何组的字和线（大题标题、「第一节」那一行、分隔线），选中框不压上去。
+type GroupGeometry = { blocks: PaperBox[]; page: { top: number; left: number; width: number }; obstacles?: PaperBox[] }
 // 选中框（Owner 2026-12-06 上手后：原来 1px、离字 3px「小家子气」；第二次又说再大一点、呼吸感再强）：
 // 左右离内容 16px；上下离字 10px（框按字算，见 visibleGroupRect），但不越过和上一组 / 下一组之间空白的中线。
 const SELECT_OUTSET_X_PX = 16
@@ -336,8 +337,49 @@ function inkExtent(element: Element, clip: { left: number; right: number; top: n
     range.selectNodeContents(node)
     for (const line of range.getClientRects()) take(line)
   }
-  for (const figure of element.querySelectorAll('img, svg, canvas, table, hr, input, textarea')) take(figure.getBoundingClientRect())
+  for (const figure of element.querySelectorAll('*')) {
+    if (drawsInk(figure)) take(figure.getBoundingClientRect())
+  }
   return top < bottom ? { top, bottom } : null
+}
+
+// 自己画得出东西的元素：图、表、线、输入框，或者带边框 / 底色 / 底图的盒子（作文的答题框没有字，只有框线）。
+const drawsInkCache = new WeakMap<Element, boolean>()
+function drawsInk(element: Element): boolean {
+  const cached = drawsInkCache.get(element)
+  if (cached !== undefined) return cached
+  let ink = /^(IMG|SVG|CANVAS|TABLE|HR|INPUT|TEXTAREA)$/i.test(element.tagName)
+  const style = ink ? null : element.ownerDocument.defaultView?.getComputedStyle(element)
+  if (style) {
+    const visible = (color: string) => color !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(color)
+    ink = (['Top', 'Right', 'Bottom', 'Left'] as const).some((side) => Number.parseFloat(style[`border${side}Width`]) > 0
+      && style[`border${side}Style`] !== 'none' && style[`border${side}Style`] !== 'hidden' && visible(style[`border${side}Color`]))
+      || visible(style.backgroundColor)
+      // 作文答题框的四条边是用渐变底图画的（.writing-answer-box），不是边框。
+      || style.backgroundImage !== 'none'
+      || (style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0)
+  }
+  drawsInkCache.set(element, ink)
+  return ink
+}
+
+// 一页版心里不属于任何组的字和线（卷头标题、大题说明、分隔线），每一行 / 每一条一个框。
+function pageObstacles(area: Element): DOMRect[] {
+  const doc = area.ownerDocument
+  const range = doc.createRange()
+  const boxes: DOMRect[] = []
+  const walker = doc.createTreeWalker(area, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim() || node.parentElement?.closest('[data-group-id]')) continue
+    range.selectNodeContents(node)
+    for (const line of range.getClientRects()) if (line.width > 0 && line.height > 0) boxes.push(line)
+  }
+  for (const element of area.querySelectorAll('*')) {
+    if (element.closest('[data-group-id]') || element.querySelector('[data-group-id]') || !drawsInk(element)) continue
+    const rect = element.getBoundingClientRect()
+    if (rect.width > 0 && rect.height > 0) boxes.push(rect)
+  }
+  return boxes
 }
 
 function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
@@ -1062,9 +1104,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const col = paperColRef.current
     if (!col) return
     const measured = new Map<string, PaperBox[]>()
+    const obstaclesOf = new Map<string, PaperBox[]>()
     for (const item of nonMissingItems) {
       const geometry = measureGroupGeometry(item.groupId)
       if (geometry) measured.set(item.groupId, geometry.blocks)
+      if (geometry?.obstacles) obstaclesOf.set(item.groupId, geometry.obstacles)
     }
     const all = [...measured.entries()]
     const seen = new Map<string, number>()
@@ -1074,7 +1118,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       seen.set(id, index + 1)
       const block = measured.get(id)?.[index]
       if (!block) continue
-      const box = selectionRingBox(block, all.flatMap(([other, boxes]) => (other === id ? [] : boxes)))
+      const box = selectionRingBox(block, [...all.flatMap(([other, boxes]) => (other === id ? [] : boxes)), ...(obstaclesOf.get(id) ?? [])])
       ring.style.top = `${box.top}px`
       ring.style.height = `${box.height}px`
     }
@@ -1358,7 +1402,9 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     const blocks = elements.map((element) => toCol(visibleGroupRect(element))).filter((box) => box.width > 0 && box.height > 0)
     if (blocks.length === 0) return null
     const page = toCol((elements[0].closest('.preview-page') ?? elements[0]).getBoundingClientRect())
-    return { blocks, page: { top: page.top, left: page.left, width: page.width } }
+    const areas = new Set(elements.map((element) => element.closest('.pagedjs_area')).filter((area): area is Element => area !== null))
+    const obstacles = [...areas].flatMap((area) => pageObstacles(area).map(toCol))
+    return { blocks, page: { top: page.top, left: page.left, width: page.width }, obstacles }
   }
 
   // 页轨（第 4 步）：量卷面上的每一页和每一组在页上的位置。A4、A3 量 iframe 里的 .preview-page（A3 两页一面，
@@ -3399,7 +3445,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
               if (!geometry) return null
               const state = item.groupId === selectedGroupId ? 'selected' : item.groupId === hoverGroupId ? 'hover' : 'none'
               const flash = landingFlash?.groupId === item.groupId ? landingFlash.token : null
-              const others = nonMissingItems.flatMap((other) => (other.groupId === item.groupId ? [] : groupGeometry[other.groupId]?.blocks ?? []))
+              const others = [...nonMissingItems.flatMap((other) => (other.groupId === item.groupId ? [] : groupGeometry[other.groupId]?.blocks ?? [])), ...(geometry.obstacles ?? [])]
               return geometry.blocks.map((block, index) => {
                 const box = selectionRingBox(block, others)
                 return (
