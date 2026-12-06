@@ -30,7 +30,8 @@
 // bookkeeping attributes. Empirically confirmed (this cut's dev probe against a
 // real multi-page render, not checked in): EVERY fragment of the SAME original
 // group — split or not, including the hidden
-// `<template data-ref="pagedjs-content">` master copy paged.js always emits —
+// `<template data-ref="pagedjs-content">` master copy paged.js always emits
+// (the renderer drops it before serializing since BUB-325) —
 // shares the exact same `data-ref` UUID. A group that never gets split still
 // carries a single `data-ref`, just with no `data-split-*` attributes at all.
 // This module therefore never reads `data-split-*`: grouping fragments by

@@ -196,7 +196,8 @@ function failureFields(error) {
 // `task` owns the page for the duration of the call (set content, paginate,
 // serialize, PDF — draft-desk-b's locked single-page-produces-both-
 // artifacts contract lives in paginationRenderer.mjs, not here); this
-// module closes the page afterward regardless of success or failure.
+// module closes the page afterward regardless of success or failure, except
+// a `resident` page (BUB-325), which it keeps for the next draft preview.
 export function withChromiumPage(task, { timing: callerTiming = null, resident = false } = {}) {
   // BUB-323 A4: every task logs one `chromium-task` line (queue wait, phases,
   // outcome) tagged with the request that enqueued it. Callers that pass their
@@ -230,13 +231,14 @@ export function withChromiumPage(task, { timing: callerTiming = null, resident =
     timing.pageSetupMs = milliseconds(performance.now() - setupAt - (timing.chromiumLaunchMs || 0))
     const renderAt = performance.now()
     try {
-      const result = await task(page, { reused: resident && residentUses > 1 })
+      const result = await task(page)
       ok = true
       return result
     } catch (error) {
       failure = error
-      // A failed render may leave the page in any state: never reuse it.
-      if (resident && page === residentPage) await dropResidentPage()
+      // A failed render may leave the page in any state: never reuse it. A data
+      // error raised after a clean layout (the paper overflows) leaves it intact.
+      if (resident && page === residentPage && error?.code !== 'PAPER_LAYOUT_OVERFLOW') await dropResidentPage()
       throw error
     } finally {
       // Task time includes pagination, inspection and serialization; the

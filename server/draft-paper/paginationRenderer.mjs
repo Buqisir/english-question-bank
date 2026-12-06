@@ -451,7 +451,8 @@ export async function renderPaginatedPaper(printHtml, {
     // `<div ` tag prefix (mirroring paginationDomContract.mjs's identical
     // invariant check) targets ONLY real `.pagedjs_page` page containers:
     // paged.js preserves a verbatim copy of the source body inside a hidden
-    // `<template data-ref="pagedjs-content">`, and Chromium's `outerHTML`
+    // `<template data-ref="pagedjs-content">` (removed above since BUB-325,
+    // so only rendered pages remain), and Chromium's `outerHTML`
     // serializer does not re-escape `"` inside text content — so a passage
     // / stem / explanation carrying the literal substring
     // `class="pagedjs_page"` (which buildPrintHtml's escapeHtml HTML-escapes
