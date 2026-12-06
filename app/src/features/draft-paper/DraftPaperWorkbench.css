@@ -514,27 +514,6 @@
   color: var(--eqb-color-text-muted);
 }
 
-/* 整卷页的卡片被点到时自己会画一圈「当前题组」的虚线（paperBrowsePage.css data-dock-active）。
-   工作台里选中归上面的选中框管，那圈不画，剪刀线照旧。
-   覆盖：本条 (0,4,1) 盖过 paperBrowsePage.css 的 (0,3,1)。 */
-.draft-sheet-surface .paper-browse-group-card.paper-browse-group-card[data-dock-active='true']::after {
-  opacity: 0;
-}
-
-.draft-sheet-surface .paper-browse-group-card[data-dock-active='true'] > .paper-browse-scissor-line {
-  opacity: 1;
-}
-
-/* 整卷页的卡片在工作台里能 Tab 到（选中一组）：键盘焦点画全站的墨色焦点环，鼠标点进去不画。 */
-.draft-sheet-surface .paper-browse-group-card:focus {
-  outline: none;
-}
-
-.draft-sheet-surface .paper-browse-group-card:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 6px;
-}
-
 /* 跨页 / 跨面的提示：左栏行名后面一个小字签，只是告诉老师，不给按钮（Owner 2026-12-06：不建议前置分页）。 */
 .draft-paper-rail-tag {
   margin-left: var(--eqb-space-2);

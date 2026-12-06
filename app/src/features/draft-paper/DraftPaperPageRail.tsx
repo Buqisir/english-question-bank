@@ -1,6 +1,6 @@
 // BUB-376 第 4、5 步：左边的页轨（72px）和「目录」浮层（Owner 2026-12-06 定稿，规格「改动三」「改动四」）。
 //
-// 页轨：顶上一个「目录」键；下面一面一张缩略图（A3 两页一对，标「1 正」「1 反」；A4 一页一张；卷面一张长条），
+// 页轨：顶上一个「目录」键；下面一面一张缩略图（A3 两页一对，标「1 正」「1 反」；A4 一页一张），
 // 图上用灰块画每一组的位置和长短，下半截空着就是还能放东西。正在看的那一面描墨边、标签加粗；
 // 选中那一组的灰块是雾蓝 42%，卷面上悬停的组 24%，正在删的 30% 透明。整面缩略图都能点：点到哪个高度，
 // 选中那里最近的一组并滚过去；点标签滚到那一面。悬停或键盘焦点到一面上，出一个只有字的提示（Tooltip）。
@@ -25,10 +25,8 @@ import { groupTypeLabel, type DraftPaperItem } from '../../domain/questionBank'
 import { draftItemLabel } from './draftItemLabel.ts'
 import { groupFaceIndex, groupPageRange, nearestGroupOnFace, type RailFace } from './draftPaperFaces.ts'
 
-// 单页缩略图 28 × 40（A4 比例）；卷面长条宽 56，高照比例、最多 480。
+// 单页缩略图 28 × 40（A4 比例）。
 const THUMB_PAGE_WIDTH = 28
-const SHEET_THUMB_WIDTH = 56
-const SHEET_THUMB_MAX_HEIGHT = 480
 
 export type DraftPaperPageRailProps = {
   /** 左栏顺序（挪动、删除马上反映在这里，服务器回话以后再定）。 */
@@ -118,9 +116,8 @@ export function DraftPaperPageRail(props: DraftPaperPageRailProps): ReactNode {
       </button>
       <ol className="draft-page-rail-faces">
         {faces.map((face) => {
-          const sheet = face.pageNumbers.length === 0
-          const pageWidth = sheet ? SHEET_THUMB_WIDTH : THUMB_PAGE_WIDTH
-          const pageHeight = sheet ? Math.min(SHEET_THUMB_MAX_HEIGHT, Math.round(SHEET_THUMB_WIDTH * face.aspect)) : Math.round(THUMB_PAGE_WIDTH * face.aspect)
+          const pageWidth = THUMB_PAGE_WIDTH
+          const pageHeight = Math.round(THUMB_PAGE_WIDTH * face.aspect)
           const current = face.index === currentFaceIndex
           return (
             <li key={face.index} className={`draft-page-rail-face${current ? ' is-current' : ''}`} aria-current={current ? 'location' : undefined}>
@@ -141,7 +138,7 @@ export function DraftPaperPageRail(props: DraftPaperPageRailProps): ReactNode {
                     <span
                       key={slot}
                       aria-hidden="true"
-                      className={`draft-page-rail-page${slot === 1 && face.pageNumbers.length < 2 && !sheet ? ' is-blank' : ''}`}
+                      className={`draft-page-rail-page${slot === 1 && face.pageNumbers.length < 2 ? ' is-blank' : ''}`}
                       style={{ width: `${pageWidth}px` }}
                     >
                       {face.blocks.filter((block) => block.page === slot).map((block) => (

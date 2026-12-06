@@ -28,12 +28,14 @@ import { DatabaseSync } from 'node:sqlite'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 
+// BUB-376 第 4 步：题组名单收进「目录」浮层，平时不挂；页轨上的 data-draft-order 是同一份顺序。
+const draftOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
+const waitForDraftGroup = (page, groupId) => page.waitForFunction((id) => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').includes(id), groupId, { timeout: 10_000 })
+
 // BUB-376 第 2 步：「换篇」在跟着选中走的工具条上，先在卷面上选中一组能换篇的题组。
 async function selectSwappableDraftGroup(page) {
   const swap = page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true })
-  const sheetCards = page.locator('[data-draft-sheet] .paper-browse-group-card[data-paper-browse-anchor]')
-  const printGroups = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]')
-  const groups = await sheetCards.count() ? sheetCards : printGroups
+  const groups = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]')
   const total = await groups.count()
   for (let index = 0; index < total; index += 1) {
     await groups.nth(index).click({ position: { x: 40, y: 12 } })
@@ -757,7 +759,7 @@ async function runOwnerFlow(browser) {
     await page.locator('.basket-chip').click()
     await page.waitForURL(/view=draft-paper/)
     await page.locator('.draft-workbench-shell').waitFor({ timeout: 10_000 })
-    await page.locator(`[data-draft-group-id="${OWNER_GROUP_ID}"]`).waitFor({ timeout: 10_000 })
+    await waitForDraftGroup(page, OWNER_GROUP_ID)
     pass('Owner basket-chip opens the draft workbench with the added group in the outline')
 
     // Ticket 16: the teacher-facing output matrix is behavioral, not a source
@@ -887,9 +889,8 @@ async function runMemberFlow(browser, ownerDraftPaperId) {
     await page.locator('.basket-chip').click()
     await page.waitForURL(/view=draft-paper/)
     await page.locator('.draft-workbench-shell').waitFor({ timeout: 10_000 })
-    await page.locator(`[data-draft-group-id="${MEMBER_GROUP_ID}"]`).waitFor({ timeout: 10_000 })
-    const memberOutlineHasOwnerGroup = await page.locator(`[data-draft-group-id="${OWNER_GROUP_ID}"]`).count()
-    if (memberOutlineHasOwnerGroup !== 0) {
+    await waitForDraftGroup(page, MEMBER_GROUP_ID)
+    if ((await draftOrder(page)).includes(OWNER_GROUP_ID)) {
       fail("Member's workbench outline must not contain the owner's group")
     }
     pass("Member walks find -> detail -> add -> workbench with full user-data isolation")

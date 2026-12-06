@@ -159,7 +159,7 @@ import {
   projectAssetBlocksToCanonicalConsumption,
 } from './paperBrowseCanonicalAssetProjection.ts'
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
-import { cachedPaperSlice, loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
+import { loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
 import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
 import {
   buildClozeAnalysisSurfaceModel,
@@ -559,11 +559,6 @@ export type PaperBrowsePageProps = {
   paperId: string
   /** BUB-325 trial: draw these draft groups, from several source papers, on one sheet. */
   sheet?: { title: string; items: ReadonlyArray<PaperSheetItem> }
-  /** BUB-325: the draft workbench draws its sheet with this page. Only the
-   * paper itself shows (no top bar, rail, group dock or draft chip); an edit
-   * keeps the shown sheet until the new one is ready, and slices are reused
-   * across edits. Pass a stable paperId (the draft id). */
-  embeddedSheet?: boolean
   version?: string | null
   invalidTarget?: boolean
   draftReadClock?: PaperBrowseDraftClock
@@ -1411,12 +1406,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     onBackToWorkbench,
     shellNav,
     sheet,
-    embeddedSheet: embeddedSheetProp,
   } = props
-  const embeddedSheet = Boolean(sheet && embeddedSheetProp)
   const sheetKey = sheet ? JSON.stringify(sheet) : ''
-  // An embedded sheet keeps what it shows while an edit is being drawn.
-  const embeddedSheetShownRef = useRef(false)
   const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
   const [loadedAssetBase, setAssetBase] = useState<string | null>(null)
   const [unofficialEssays, setUnofficialEssays] = useState<Record<string, UnofficialReferenceEssay[]>>({})
@@ -1453,7 +1444,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [notebookReceipt, setNotebookReceipt] = useState<{ key: string; message: string } | null>(null)
   const notebookVersion = canonicalConsumption?.sourceAssetVersion
   const notebookDigest = canonicalConsumption?.publicationDigest
-  const notebookSource = user && user.accountKind !== 'import_agent' && !embeddedReview && !embeddedSheet && !reviewRevision
+  const notebookSource = user && user.accountKind !== 'import_agent' && !embeddedReview && !reviewRevision
     && paperId === canonicalConsumption?.paperId && notebookVersion && notebookDigest
     && assetBase === `/paper-assets/${paperId}/versions/v${notebookVersion}`
     ? { paperId, sourceAssetVersion: notebookVersion, publicationDigest: notebookDigest }
@@ -1681,9 +1672,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     let sheetBootClaim: ReturnType<typeof claimPaperSheetBoot> = null
     focusAppliedRef.current = false
     setRailClickedAnchor(null)
-    const keepShownSheet = embeddedSheet && embeddedSheetShownRef.current
-    if (!keepShownSheet) {
-    embeddedSheetShownRef.current = false
     setLoading(true)
     setError(null)
     setErrorReason('')
@@ -1707,7 +1695,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     setLectureSelection(null)
     setOpenReadingOverviewGroupIds(new Set())
     setOpenSevenChoiceQuestionIds([])
-    }
 
     async function load(allowPrefetch = true): Promise<void> {
       let claim: ReturnType<PaperBrowsePrefetch['claim']> = null
@@ -1728,9 +1715,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           sheetBootClaim = authLease.user?.accountKind === 'import_agent' ? null : claimPaperSheetBoot(urls, authLease)
           const opened = await Promise.allSettled(paperIds.map((id, index) => {
             const bootResponse = sheetBootClaim?.responses.get(urls[index])
-            return embeddedSheet && !bootResponse
-              ? cachedPaperSlice(id, groupsByPaper.get(id)!, authLease, signal)
-              : loadPaperSlice(id, groupsByPaper.get(id)!, authLease, signal, bootResponse)
+            return loadPaperSlice(id, groupsByPaper.get(id)!, authLease, signal, bootResponse)
           }))
           if (signal.aborted) return
           sheetBootClaim?.finish()
@@ -1794,7 +1779,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           setError(null)
           setErrorReason('')
           setLoading(false)
-          if (embeddedSheet) embeddedSheetShownRef.current = true
           return
         }
         const target = { paperId, version: version ?? null, reviewRevision: reviewRevision ?? null }
@@ -1876,13 +1860,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       controller.abort()
       similarAbortRef.current?.abort()
     }
-  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, claimListPrefetch, notePaperOpenFailure, onOpenData, productTargetKey, sheetKey, embeddedSheet])
+  }, [paperId, version, invalidTarget, reviewRevision, authLease, draftReadClock, claimListPrefetch, notePaperOpenFailure, onOpenData, productTargetKey, sheetKey])
 
   useLayoutEffect(() => {
-    if (!(embeddedReview || embeddedSheet) || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return
+    if (!embeddedReview || !onEmbeddedScreenReady || loading || error || !asset || !canonicalConsumption) return
     onEmbeddedScreenReady(true)
     return () => onEmbeddedScreenReady(false)
-  }, [embeddedReview, embeddedSheet, onEmbeddedScreenReady, loading, error, asset, canonicalConsumption, groupModels])
+  }, [embeddedReview, onEmbeddedScreenReady, loading, error, asset, canonicalConsumption, groupModels])
 
   // Writing and listening sidecars are admitted only when lecture opens.
   useEffect(() => {
@@ -4913,8 +4897,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
   if (loading) {
     return (
-      <div className={`paper-browse-page${embeddedSheet ? ' paper-browse-page--embedded-sheet' : ''}`}>
-        {embeddedSheet ? null : embeddedReview ? renderEmbeddedToolbar?.()
+      <div className="paper-browse-page">
+        {embeddedReview ? renderEmbeddedToolbar?.()
           : <AppTopbar {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
         <PaperBrowseOpeningSkeleton showSkeleton={openingPhase === 'waiting'} />
       </div>
@@ -4922,10 +4906,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }
 
   if (error || !asset) {
-    const ErrorSurface = embeddedReview || embeddedSheet ? 'div' : 'main'
+    const ErrorSurface = embeddedReview ? 'div' : 'main'
     return (
-      <div className={`paper-browse-page${embeddedSheet ? ' paper-browse-page--embedded-sheet' : ''}`}>
-        {embeddedSheet ? null : embeddedReview ? renderEmbeddedToolbar?.()
+      <div className="paper-browse-page">
+        {embeddedReview ? renderEmbeddedToolbar?.()
           : <AppTopbar {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
         <ErrorSurface className="paper-browse-error" data-error-reason={errorReason || undefined}>
           {/* 共用提示行：哪里没成功、东西还在不在（自己的话），后面是 errorCopy 换好的中文（卷已经不在了、暂时没连上…），
@@ -4933,9 +4917,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           <Notice
             kind="error"
             detail={error || null}
-            action={embeddedSheet ? undefined : { label: embeddedReview ? '返回列表' : '返回找题', icon: <ArrowLeft size={16} aria-hidden="true" />, onClick: onBackToWorkbench }}
+            action={{ label: embeddedReview ? '返回列表' : '返回找题', icon: <ArrowLeft size={16} aria-hidden="true" />, onClick: onBackToWorkbench }}
           >
-            {embeddedSheet ? '卷面没画出来，草稿卷没动，可以点「A4 散页」看打印效果' : '整卷预览没打开，题库和草稿卷都没动'}
+            整卷预览没打开，题库和草稿卷都没动
           </Notice>
         </ErrorSurface>
       </div>
@@ -4978,27 +4962,25 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       listeningQuestions: entry?.kind === 'listening' ? entry.model.surfaceData.questions : [],
     }
   }))
-  // The draft workbench has its own group tools and draft actions.
-  const activeDockGroup = embeddedSheet ? undefined : dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
-  const hasGroupDock = !reviewRevision && !embeddedSheet && Boolean(activeDockGroup)
-  const embeddedShell = embeddedSheet ? ' paper-browse-shell--embedded-sheet' : ''
+  const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
+  const hasGroupDock = !reviewRevision && Boolean(activeDockGroup)
   const shellLectureOpen = lectureOpen || Boolean(paperSelection.dictionaryPanel)
   const showGroupDock = pickingGroups && Boolean(activeDockGroup)
   return (
-    <div className={`paper-browse-page${reviewRevision || (isOwnerView && !embeddedSheet) ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}${embeddedSheet ? ' paper-browse-page--embedded-sheet' : ''}`}>
+    <div className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}`}>
       {notebookSelection?.sourceKey === notebookSourceKey
         && <AddNotebookDialog key={notebookSourceKey} selection={notebookSelection} onClose={() => setNotebookSelection(null)}
           onAdded={message => setNotebookReceipt({ key: notebookSourceKey, message })} />}
       {notebookSourceKey && <Toast message={notebookReceipt?.key === notebookSourceKey ? notebookReceipt.message : null}
         kind="success" token={notebookReceipt} duration={5000} onClose={() => setNotebookReceipt(null)} />}
       {embeddedReview && (renderEmbeddedToolbar ? renderEmbeddedToolbar(lectureToggle) : lectureToggle)}
-      {!embeddedReview && !embeddedSheet && <AppTopbar
+      {!embeddedReview && <AppTopbar
         {...shellNav}
         pageTitle={displayTitle}
         onBack={onBackToWorkbench}
         actionsSlot={topbarActionsSlot}
       />}
-      {!embeddedReview && !embeddedSheet && !openMode && (reviewRevision || (isOwnerView && canonicalConsumption?.publicationDigest && canonicalConsumption.sourceAssetVersion)) && <PaperReviewControls
+      {!embeddedReview && !openMode && (reviewRevision || (isOwnerView && canonicalConsumption?.publicationDigest && canonicalConsumption.sourceAssetVersion)) && <PaperReviewControls
         key={`${paperId}:${reviewRevision || canonicalConsumption?.publicationDigest}`}
         paperId={paperId}
         paperName={displayTitle}
@@ -5015,23 +4997,23 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       {analysisPdfError && <Notice kind="error" className="paper-browse-export-error">{analysisPdfError}</Notice>}
       {/* PDF 版本没读到：和 PaperReviewControls 一样用共用 Notice（出错图标 + 出错色小字，role=alert 由 Notice 给），
           「刷新 PDF 版本」是 Notice 自带的小号键；放在导出出错那一行的位置，不进顶栏。只在顶栏有 PDF 控件时出（非审阅、非内嵌）。 */}
-      {!embeddedReview && !embeddedSheet && !reviewRevision && pdfProductsError && <Notice kind="error" className="paper-browse-export-error"
+      {!embeddedReview && !reviewRevision && pdfProductsError && <Notice kind="error" className="paper-browse-export-error"
         action={{ label: '刷新 PDF 版本', onClick: retryPdfProducts }}>{pdfProductsError}</Notice>}
       {(lecturePaperFontError || (!lectureOpen && (lectureRailFontError || analysisLoadError))) && (
         <Notice kind="error" className="paper-browse-export-error">{lecturePaperFontError || lectureRailFontError || analysisLoadError}</Notice>
       )}
       <div
-        className={`paper-browse-shell${embeddedShell}${shellLectureOpen ? ' paper-browse-shell--lecture-open' : ''}`}
+        className={`paper-browse-shell${shellLectureOpen ? ' paper-browse-shell--lecture-open' : ''}`}
         ref={shellRef}
         style={paperBrowseShellStyle}
         data-paper-id={asset.paper.paperId}
         data-source-asset-version={canonicalConsumption?.sourceAssetVersion ?? asset.paper.assetVersion}
         data-publication-digest={canonicalConsumption?.publicationDigest}
-        role={embeddedReview || embeddedSheet ? 'region' : 'main'}
+        role={embeddedReview ? 'region' : 'main'}
         aria-labelledby="paper-browse-title"
       >
         <h1 id="paper-browse-title" className="visually-hidden">{displayTitle}</h1>
-        {!embeddedSheet && <nav
+        <nav
           className={`paper-browse-rail${
             railVerticallyCentered && !reviewRevision ? ' paper-browse-rail--centered' : ''
           }`}
@@ -5039,7 +5021,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           aria-label="目录"
         >
           {renderQuietRail(dockedLecture)}
-        </nav>}
+        </nav>
         {paperSelection.overlay}
         <div className="paper-browse-content" ref={scrollerRef} style={paperBrowseContentMergedStyle}>
           <VerifiedPaperFontScope>

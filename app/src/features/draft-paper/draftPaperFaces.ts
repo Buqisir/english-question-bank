@@ -1,12 +1,12 @@
 // BUB-376 第 4 步：页轨（72px）上的一面。A4 一面一页；A3 一面两页（第 2f+1、2f+2 版，和 applyA3Imposition 的拼法一样）；
-// 整卷「卷面」不分页，算一面。题组在每一页上的位置按页高的比例记，页轨照比例画灰块。
+// 题组在每一页上的位置按页高的比例记，页轨照比例画灰块。
 
 /** 题组在一面里某一页上的一块：page 是这一面里的第几页（0 或 1），top / height 是占这一页高的比例。 */
 export type RailFaceBlock = { groupId: string; page: number; top: number; height: number }
 
 export type RailFace = {
   index: number
-  /** 页轨上的短标签：A3「1 正」「1 反」，A4「1」，卷面空。 */
+  /** 页轨上的短标签：A3「1 正」「1 反」，A4「1」。 */
   label: string
   /** 完整叫法：「第 1 张 · 正面」「第 3 页」「卷面」。 */
   title: string
@@ -26,7 +26,7 @@ export type MeasuredPage = { top: number; height: number; colTop: number; colBot
 export type MeasuredBlock = { groupId: string; page: number; top: number; bottom: number }
 
 /** 把量好的页和题组块拼成页轨的一面一面。blocks 里的 top / bottom 是相对那一页上沿的像素。 */
-export function buildRailFaces(pages: MeasuredPage[], blocks: MeasuredBlock[], form: 'a4' | 'a3' | 'sheet'): RailFace[] {
+export function buildRailFaces(pages: MeasuredPage[], blocks: MeasuredBlock[], form: 'a4' | 'a3'): RailFace[] {
   const perFace = form === 'a3' ? 2 : 1
   // 同一组在同一页上可能有好几个块（paged.js 拆开的段落）：并成一块。
   const merged = new Map<string, MeasuredBlock>()
@@ -45,9 +45,9 @@ export function buildRailFaces(pages: MeasuredPage[], blocks: MeasuredBlock[], f
     const front = index % 2 === 0
     faces.push({
       index,
-      label: form === 'a3' ? `${sheet} ${front ? '正' : '反'}` : form === 'a4' ? String(index + 1) : '',
-      title: form === 'a3' ? `第 ${sheet} 张 · ${front ? '正面' : '反面'}` : form === 'a4' ? `第 ${index + 1} 页` : '卷面',
-      pageNumbers: form === 'sheet' ? [] : facePages.map((_, offset) => start + offset + 1),
+      label: form === 'a3' ? `${sheet} ${front ? '正' : '反'}` : String(index + 1),
+      title: form === 'a3' ? `第 ${sheet} 张 · ${front ? '正面' : '反面'}` : `第 ${index + 1} 页`,
+      pageNumbers: facePages.map((_, offset) => start + offset + 1),
       slots: perFace === 2 ? 2 : 1,
       aspect: facePages[0]?.aspect ?? 1.414,
       blocks: [...merged.values()]

@@ -56,7 +56,6 @@ import type { SortableVia } from '../../shared-ui/Sortable.tsx'
 import { draftItemLabel } from './draftItemLabel.ts'
 import { useFlipRows } from './useFlipRows.ts'
 import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
-import { DraftSheetSurface } from './DraftSheetSurface'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
 import './DraftPaperWorkbench.css'
@@ -583,21 +582,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 卷面上真数出来的页数。还没排出来、正在重排、排没成功时没有数，左栏不写「共 1 页」这种猜的数。
   const [pageCount, setPageCount] = useState<number | null>(null)
   const [previewReady, setPreviewReady] = useState(false)
-  // BUB-325: editing happens on the paper page's sheet (surface 'sheet'); the
-  // paged print is only fetched when the teacher picks A4 or A3 to see it.
-  // `&surface=print` opens straight on the print view (links and checks that look at the paged print).
-  const [surface, setSurface] = useState<'sheet' | 'print'>(() =>
-    new URLSearchParams(window.location.search).get('surface') === 'print' ? 'print' : 'sheet')
-  const sheetMode = surface === 'sheet'
-  // Bumped each time the sheet finishes drawing or changes size, so the group
-  // tools and the rail highlight measure it again.
-  const [sheetVersion, setSheetVersion] = useState(0)
-  const [sheetReady, setSheetReady] = useState(false)
-  const handleSheetReady = useCallback((ready: boolean) => {
-    setSheetReady(ready)
-    if (ready) setSheetVersion(version => version + 1)
-  }, [])
-  const surfaceReady = sheetMode ? sheetReady : previewReady
+  // 草稿卷只在 A4 / A3 的打印排版上编辑（Owner 2026-12-06 去掉「卷面」：排版提速到零点几秒后，
+  // 所见即所印更要紧；选中框、页轨、原地收拢、前置分页都按分页后的纸做）。
+  // Bumped when the paged print changes size under the same frame (a group
+  // collapsing in place), so the group tools and the rail measure it again.
+  const [measureVersion, setMeasureVersion] = useState(0)
+  const surfaceReady = previewReady
   const [activeRailGroupId, setActiveRailGroupId] = useState<string | null>(null)
   // draft-desk-b step3 (MF-3, plan.md "步3"): server-rendered pagination HTML
   // (raw, before buildA4PreviewHtml's thin screen-CSS wrap) + its fetch status.
@@ -919,8 +909,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       return
     }
     if (layoutSaveInFlight) return
-    // 编辑时卷面在浏览器里画（BUB-325），不请服务器排版；选了 A4 或 A3 才排。
-    if (sheetMode) return
     // 保存回来、题组表和已经排好的那份一样（比如保存失败退回原样）：不用再排一次。
     if (renderedPaginationKey === paginationKey && paginationStatus === 'ready') return
     // The debounce only batches edits. Opening a draft (nothing shown yet
@@ -966,7 +954,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // is excluded from the render signature, see draftPaperStore.mjs) nor the
     // suggestions (both forms arrive in one response), so it sends nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginationKey, layoutSaveInFlight, sheetMode])
+  }, [paginationKey, layoutSaveInFlight])
 
   // a3-imposition (plan.md Must Do 1, 裁点4): the a4 branch is the exact
   // same call this useMemo made before this cut — applyA3Imposition only
@@ -1020,11 +1008,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     : 1
   const previewScale = scaleFor(shownA3)
   // 卷面落后于左栏：分页还没按当前的题组表排出来，或者删、加的保存还没回来。
-  // On the sheet only an unanswered save makes it lag behind the rail; on the
-  // print, a new page still loading behind the shown one counts too.
-  const previewStale = sheetMode ? layoutSavesPending > 0
-    : renderedPaginationKey !== paginationKey || layoutSavesPending > 0 || loadingFrame !== null
-  const previewFailed = !sheetMode && !previewStale && paginationStatus === 'error'
+  // A new page still loading behind the shown one counts too.
+  const previewStale = renderedPaginationKey !== paginationKey || layoutSavesPending > 0 || loadingFrame !== null
+  const previewFailed = !previewStale && paginationStatus === 'error'
   // 即时反馈（Owner 2026-12-06「操作立刻在旧页面上有反应」）：重排一般零点几秒就回来，
   // 先不出那一行字，只挡着点；等过 SLOW_WAIT_MS 还没回来才写「正在重排」（不压暗）。
   // 删掉的题组在旧页上原地收拢（见 collapseRemovedGroups）。
@@ -1082,7 +1068,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (instant) {
       apply(1)
       collapseUntilRef.current = 0
-      setSheetVersion((version) => version + 1)
+      setMeasureVersion((version) => version + 1)
       return
     }
     apply(0)
@@ -1096,7 +1082,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       apply(ease(t))
       followRings()
       if (t < 1) window.requestAnimationFrame(step)
-      else setSheetVersion((version) => version + 1)
+      else setMeasureVersion((version) => version + 1)
     }
     window.requestAnimationFrame(step)
   }
@@ -1127,7 +1113,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 删掉（含正在删、还能撤销的）题组：旧页上那一组立刻变淡，新分页换上来时它已经不在了。
   // 撤销删时左栏把它放回来，这里随之恢复。样式只写进预览 iframe 自己的文档，不进打印稿和 PDF。
   useEffect(() => {
-    if (sheetMode || !previewReady) return
+    if (!previewReady) return
     const doc = iframeRef.current?.contentDocument
     if (!doc?.head) return
     const kept = new Set((railItems ?? []).map(item => item.groupId))
@@ -1150,7 +1136,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   section.question-group { transition: opacity 120ms ease-out; }
 ${rule(moving, DIM_MOVING_OPACITY)}
 }`
-  }, [railItems, previewReady, sheetMode, shownFrame?.id, previewStale, movingGroupIds])
+  }, [railItems, previewReady, shownFrame?.id, previewStale, movingGroupIds])
   // 第一拍压暗的组：卷面跟上了（或没改成）就不再压。
   useEffect(() => {
     function clearMoving() { setMovingGroupIds((ids) => (ids.length === 0 ? ids : [])) }
@@ -1171,7 +1157,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   // 等待第四轮（2026-11-15）：打开草稿卷、第一次排出卷面之前，纸的位置画灰块。两段（读草稿卷、分页）接成一段等，
   // 走同一个门槛：读完草稿卷换上真目录时，纸上的灰块不断、不重新数 300ms。
   const sheetPending = loadStatus === 'loading'
-    || (!sheetMode && loadStatus === 'loaded' && draftPaper !== null && draftPaper.items.length > 0 && !previewHtml
+    || (loadStatus === 'loaded' && draftPaper !== null && draftPaper.items.length > 0 && !previewHtml
       && !(renderedPaginationKey === paginationKey && paginationStatus === 'error' && paginationError))
   const sheetPhase = useDelayedBusy(sheetPending)
 
@@ -1322,12 +1308,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownFrame?.id])
 
-  // Where a group starts on screen, on the sheet or in the paged print.
+  // Where a group starts on screen in the paged print.
   function groupClientTop(groupId: string): number | null {
-    if (sheetMode) {
-      const el = paperColRef.current?.querySelector(`[data-draft-sheet] [data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
-      return el ? el.getBoundingClientRect().top : null
-    }
     const iframeEl = iframeRef.current
     const offsetTop = getGroupIframeOffsetTop(groupId)
     if (!iframeEl || offsetTop == null) return null
@@ -1368,24 +1350,11 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   }
 
   // 一组在卷面上的每一块和它第一块所在那一页，相对 .draft-paper-col（和 computeGroupAnchorTop 一样不随滚动变）。
-  // 整卷页：组是一张卡片，页是卡片所在的白纸（.paper-browse-zoom）。
   // iframe：跨页的组每页一块（paged.js 给每一块都写了同一个 data-group-id），页是 .preview-page（A3 是那半面）。
   function measureGroupGeometry(groupId: string): GroupGeometry | null {
     const colEl = paperColRef.current
     if (!colEl) return null
     const col = colEl.getBoundingClientRect()
-    if (sheetMode) {
-      const card = colEl.querySelector<HTMLElement>(`[data-draft-sheet] .paper-browse-group-card[data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
-      if (!card) return null
-      // 整卷页的卡片平时只能点着拿焦点（tabIndex -1）；工作台里要能 Tab 到，Tab 到就选中。
-      if (card.tabIndex !== 0) card.tabIndex = 0
-      const box = card.getBoundingClientRect()
-      const page = (card.closest('.paper-browse-zoom') ?? card).getBoundingClientRect()
-      return {
-        blocks: [{ top: box.top - col.top, left: box.left - col.left, width: box.width, height: box.height }],
-        page: { top: page.top - col.top, left: page.left - col.left, width: page.width },
-      }
-    }
     const iframeEl = iframeRef.current
     const doc = iframeEl?.contentDocument
     if (!iframeEl || !doc) return null
@@ -1408,22 +1377,11 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   }
 
   // 页轨（第 4 步）：量卷面上的每一页和每一组在页上的位置。A4、A3 量 iframe 里的 .preview-page（A3 两页一面，
-  // 和 applyA3Imposition 一样按顺序两两一对）；卷面量整卷页的纸（.paper-browse-zoom）和题组卡片，算一面。
+  // 和 applyA3Imposition 一样按顺序两两一对）。
   function measureRailFaces(): RailFace[] {
     const colEl = paperColRef.current
     if (!colEl) return []
     const col = colEl.getBoundingClientRect()
-    if (sheetMode) {
-      const zoom = colEl.querySelector<HTMLElement>('[data-draft-sheet] .paper-browse-zoom')
-      if (!zoom) return []
-      const paper = zoom.getBoundingClientRect()
-      if (!paper.height) return []
-      const blocks: MeasuredBlock[] = [...zoom.querySelectorAll<HTMLElement>('.paper-browse-group-card[data-paper-browse-anchor]')].map((card) => {
-        const box = card.getBoundingClientRect()
-        return { groupId: card.dataset.paperBrowseAnchor ?? '', page: 0, top: box.top - paper.top, bottom: box.bottom - paper.top }
-      }).filter((block) => block.groupId)
-      return buildRailFaces([{ top: 0, height: paper.height, colTop: paper.top - col.top, colBottom: paper.bottom - col.top, aspect: paper.height / paper.width }], blocks, 'sheet')
-    }
     const iframeEl = iframeRef.current
     const doc = iframeEl?.contentDocument
     if (!iframeEl || !doc) return []
@@ -1460,20 +1418,14 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     if (!target) return undefined
     if (target.closest('.draft-object-toolbar, .eqb-menu, .eqb-notice')) return undefined
     let groupId: string | null = null
-    if (target.ownerDocument === document) {
-      if (!target.closest('[data-draft-sheet]')) return undefined
-      groupId = target.closest('.paper-browse-group-card[data-paper-browse-anchor]')?.getAttribute('data-paper-browse-anchor') ?? null
-    } else {
-      groupId = target.closest('[data-group-id]')?.getAttribute('data-group-id') ?? null
-    }
+    // 组只在预览 iframe 里；工作台自己的文档里（工具条、页轨）不算点到纸上。
+    if (target.ownerDocument === document) return undefined
+    groupId = target.closest('[data-group-id]')?.getAttribute('data-group-id') ?? null
     return groupId && nonMissingItems.some((item) => item.groupId === groupId) ? groupId : null
   }
 
-  // 卷面上一组能拿焦点的那一块：整卷页是卡片，iframe 是第一块。
+  // 卷面上一组能拿焦点的那一块：iframe 里它的第一块。
   function groupBlock(groupId: string): HTMLElement | null {
-    if (sheetMode) {
-      return paperColRef.current?.querySelector<HTMLElement>(`[data-draft-sheet] .paper-browse-group-card[data-paper-browse-anchor="${CSS.escape(groupId)}"]`) ?? null
-    }
     return iframeRef.current?.contentDocument?.querySelector<HTMLElement>(`[data-group-id="${CSS.escape(groupId)}"]`) ?? null
   }
 
@@ -1678,7 +1630,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surfaceReady, sheetMode, nonMissingItems, previewScale, sheetVersion])
+  }, [surfaceReady, nonMissingItems, previewScale, measureVersion])
 
   // draft-desk-b step3 (MF-5): persistent per-group overlay button anchors —
   // recomputed whenever the preview finishes (re)loading or the fit-to-width
@@ -1709,26 +1661,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       setGroupGeometry(geometry)
     }
     updateAnchors()
-    // Switching between the sheet and the print measures the other surface.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surfaceReady, sheetMode, nonMissingItems, previewScale, sheetVersion])
-
-  // The sheet changes height when it redraws, wraps differently on resize, or
-  // grows above a group: measure the tools again.
-  useEffect(() => {
-    const sheetEl = sheetMode && sheetReady ? paperColRef.current?.querySelector('[data-draft-sheet]') : null
-    if (!sheetEl) return
-    let frame = 0
-    const observer = new ResizeObserver(() => {
-      window.cancelAnimationFrame(frame)
-      frame = window.requestAnimationFrame(() => setSheetVersion(version => version + 1))
-    })
-    observer.observe(sheetEl)
-    return () => {
-      observer.disconnect()
-      window.cancelAnimationFrame(frame)
-    }
-  }, [sheetMode, sheetReady])
+  }, [surfaceReady, nonMissingItems, previewScale, measureVersion])
 
   // 删后焦点（2026-11-15，DESIGN.md §5 Interaction「删后焦点」；记录 design/components-2026-11-13/migrate-followup/README.md 第二节）。
   // 从题组「⋯」菜单移出：菜单关上时焦点先回到这一组的「更多题组操作」，等服务器回话后这一组的工具条没了，
@@ -1850,7 +1784,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   }
 
   useLayoutEffect(() => {
-    if (sheetMode || paginationStatus !== 'error' || !paginationError) return
+    if (paginationStatus !== 'error' || !paginationError) return
     if (rollbackSeenRef.current === renderedPaginationKey) return
     rollbackSeenRef.current = renderedPaginationKey
     const rendered = renderedShapeRef.current
@@ -1864,7 +1798,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     // 闸门没让它发出去（不会有保存回来）：不留提示，照旧写「卷面没刷新」。
     if (!layoutOwnerRef.current) setRollbackToast(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheetMode, paginationStatus, paginationError, renderedPaginationKey])
+  }, [paginationStatus, paginationError, renderedPaginationKey])
 
   // 退回的保存回来了：题组表回到排好的那一版才给「重试」；没退回去（保存没成功）就不留这条提示，顶栏照旧说哪里没成功。
   // 退回以后又改了别的：「重试」对不上了，提示收起。
@@ -1983,7 +1917,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     // 删不闪；下一组看得见时钉在原处（换新页那一下窗口跟着滚，见 shownFrame 换页的 layout effect）。
     landingRef.current = null
     removalAnchorRef.current = null
-    const neighbour = neighbourId && !sheetMode && surfaceReady ? measureGroupGeometry(neighbourId) : null
+    const neighbour = neighbourId && surfaceReady ? measureGroupGeometry(neighbourId) : null
     const col = paperColRef.current?.getBoundingClientRect()
     if (neighbourId && neighbour && col) {
       const top = col.top + neighbour.blocks[0].top
@@ -2966,28 +2900,17 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   // 窄屏（≤980px）放在顶栏下面单独一行（走查卡点 5），紧挨着「导出」那一侧。
   const formToggleControl = (
     <SegmentedField
-      label="卷面和打印效果"
+      label="打印效果"
       hideLabel
       layout="inline"
       className="draft-form-field"
       controlClassName="draft-form-toggle"
-      value={sheetMode ? 'sheet' : draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
+      value={draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
       options={[
-        // BUB-325: 「卷面」是编辑用的整卷页那张纸；A4、A3 是看打印效果，这时才排版分页。
-        { value: 'sheet', label: '卷面' },
         { value: 'a4', label: 'A4 散页', disabled: writeUncertain },
         { value: 'a3', label: 'A3 对折', disabled: writeUncertain },
       ]}
-      onChange={(value) => {
-        if (value === 'sheet') {
-          setSurface('sheet')
-          // The print iframe unmounts; coming back it loads again and measures then.
-          setPreviewReady(false)
-          return
-        }
-        setSurface('print')
-        void setPrintForm(value)
-      }}
+      onChange={(value) => { void setPrintForm(value) }}
     />
   )
 
@@ -3020,12 +2943,12 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   // 页轨：已经从左栏拿掉、旧卷面上还在的组（删除中，30% 透明）；跨页 / 跨面的小字签。
   const railGroupIds = new Set((railItems ?? draftPaper.items).map((item) => item.groupId))
   const removingGroupIds = new Set(railFaces.flatMap((face) => face.blocks.map((block) => block.groupId)).filter((groupId) => !railGroupIds.has(groupId)))
-  const crossingTags = sheetMode || previewStale || previewFailed ? undefined : new Map(pageBreakSuggestions.map((entry) => [
+  const crossingTags = previewStale || previewFailed ? undefined : new Map(pageBreakSuggestions.map((entry) => [
     entry.groupId,
     { label: draftPaper.printForm === 'a3' ? '跨面' : '跨页', reason: entry.reason },
   ]))
   // 只写真数出来的页数：卷面排好了、和左栏是同一份才写。正在排、没排成、空卷都不写，不猜数，也不写「计算中」。
-  const pageCountReady = !sheetMode && pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
+  const pageCountReady = pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
   const pagesMetaText = pageCountReady
     ? draftPaper.printForm === 'a3'
       ? `共 ${pageCount} 页 · A3 ${Math.ceil(pageCount / 2)} 面 · ${Math.ceil(pageCount / 4)} 张纸`
@@ -3264,12 +3187,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
           )}
 
           <div
-            className={`draft-paper-col${!sheetMode && shownA3 ? ' is-a3' : ''}${sheetMode ? ' is-sheet' : ''}`}
+            className={`draft-paper-col${shownA3 ? ' is-a3' : ''}`}
             ref={paperColRef}
-            onClick={sheetMode ? (event) => handlePaperPointer('click', event.target) : undefined}
-            onMouseMove={sheetMode ? (event) => handlePaperPointer('hover', event.target) : undefined}
-            onMouseLeave={sheetMode ? () => setHoverGroupId(null) : undefined}
-            onFocus={sheetMode ? (event) => handlePaperPointer('focus', event.target) : undefined}
           >
             {/* 选中一组的工具（Owner 2026-12-06 上手后改）：原来贴在那一页右上角的浮钮「没有贴住任何东西」，挪到卷面上方一条，
                 写出组名，换篇 / 上移 / 下移 / 前置分页 / 移除直接摆出来，✕ 取消选中。滚下去时停在窗口顶上（参考 Canva 选中后的
@@ -3320,8 +3239,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                         type="button"
                         className="draft-tool-button draft-group-page-break"
                         aria-pressed={Boolean(item.pageBreakBefore)}
-                        disabled={!item.pageBreakBefore && !sheetMode && groupGeometry[item.groupId]?.startsPage === true}
-                        title={!item.pageBreakBefore && !sheetMode && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : undefined}
+                        disabled={!item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true}
+                        title={!item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : undefined}
                         onClick={() => void togglePageBreak(item, !item.pageBreakBefore)}
                       >
                         前置分页
@@ -3343,17 +3262,6 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                 </div>
               </div>
             )}
-            {sheetMode && draftPaper.items.length > 0 ? (
-              <DraftSheetSurface
-                draftPaperId={draftPaper.id}
-                title={draftPaper.title}
-                items={railItems ?? draftPaper.items}
-                questionGroupById={questionGroupById}
-                shellNav={props.shellNav}
-                onBack={onBackToWorkbench}
-                onReady={handleSheetReady}
-              />
-            ) : (
             <div
               className={`draft-a4-sheet${shownA3 ? ' is-a3' : ''}${previewKeyFocus ? ' is-key-focus' : ''}`}
               ref={a4SheetRef}
@@ -3458,7 +3366,6 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                 </div>
               )}
             </div>
-            )}
 
             {/* BUB-376 第 2 步「选中一组」：每一组一个选中框（平时不显示，悬停 0.4，选中 1，只渐变透明度），
                 跨页的组每一块一个。工具条只有一条，贴在被选那一组所在那一页的右上角；组在一页最上面时放进组里。

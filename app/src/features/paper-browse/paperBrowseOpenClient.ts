@@ -6,7 +6,6 @@ import { paperBrowseOpenUrl, paperSliceUrl, requestPaperBrowseOpen, type PaperBr
 import type { AuthLease } from '../../auth/session.ts'
 import { ApiError, apiErrorFromResponse } from '../../services/httpClient.ts'
 import { parseCurrentDraftPaperSummary } from '../../services/draftPapers.ts'
-import { onPaperPublicationChange } from './paperPublicationNotice.ts'
 import { parseScreenConsumption, type WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import type { PaperFigureManifestEntry, ReviewedReadingChoiceAnalysisV1 } from '../paper-intelligence/paperAssetSurfaceAdapter.ts'
 import type { ReviewedSevenChoicesAnalysisV1 } from '../paper-intelligence/sevenChoicesSurfaceAdapter.ts'
@@ -141,56 +140,4 @@ export async function loadPaperSlice(paperId: string, groupIds: ReadonlyArray<st
     readingAnalysis: payload.legacyAnalysis['reading-choice-analysis-v1.json'] ?? null,
     sevenChoicesAnalysis: payload.legacyAnalysis['seven-choices-analysis-v1.json'] ?? null,
   }
-}
-
-// BUB-325: the draft workbench draws its sheet from slices and redraws it on
-// every edit. A reorder asks for the same groups of each source paper again,
-// so keep the decoded slices of the confirmed session and reuse them. Keyed by
-// paper and the set of groups (a slice does not depend on their order). A
-// failed read is dropped, so the next edit asks again.
-type PaperSlice = Awaited<ReturnType<typeof loadPaperSlice>>
-const SLICE_CACHE_LIMIT = 24
-let sliceCacheLease: AuthLease | null = null
-const sliceCache = new Map<string, Promise<PaperSlice>>()
-
-export function cachedPaperSlice(paperId: string, groupIds: ReadonlyArray<string>, lease: AuthLease, signal: AbortSignal) {
-  if (sliceCacheLease !== lease) {
-    sliceCache.clear()
-    sliceCacheLease = lease
-  }
-  const key = JSON.stringify([paperId, [...groupIds].sort()])
-  let read = sliceCache.get(key)
-  if (read) {
-    // Most recently used last.
-    sliceCache.delete(key)
-    sliceCache.set(key, read)
-  } else {
-    read = loadPaperSlice(paperId, groupIds, lease, lease.generation)
-    sliceCache.set(key, read)
-    const settled = read
-    settled.catch(() => {
-      if (sliceCache.get(key) === settled) sliceCache.delete(key)
-    })
-    while (sliceCache.size > SLICE_CACHE_LIMIT) sliceCache.delete(sliceCache.keys().next().value!)
-  }
-  return abortable(read, signal)
-}
-
-// A paper's publication changed (edited or published here or in another tab):
-// drop its slices, as App does for the paper page's prefetch.
-onPaperPublicationChange(invalidatePaperSlices)
-
-function invalidatePaperSlices(paperId: string) {
-  for (const key of [...sliceCache.keys()]) {
-    if ((JSON.parse(key) as [string, string[]])[0] === paperId) sliceCache.delete(key)
-  }
-}
-
-function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
-  signal.throwIfAborted()
-  return new Promise<T>((resolve, reject) => {
-    const onAbort = () => reject(signal.reason)
-    signal.addEventListener('abort', onAbort, { once: true })
-    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort))
-  })
 }

@@ -300,7 +300,7 @@ async function runPhaseB(browser) {
         JSON.stringify({ mixedTarget, mixedPagesBefore, mixedPagesAfter }))
     }
 
-    // ─── ⑧ BUB-325: the workbench opens on the paper page's sheet; only A4 / A3 paginate ───
+    // ─── ⑧ The workbench opens on the paged print (Owner 2026-12-06 removed 「卷面」: edit on A4 / A3 only) ───
     {
       const apiRequests = []
       const track = (request) => {
@@ -308,71 +308,37 @@ async function runPhaseB(browser) {
         if (pathname.startsWith('/api/')) apiRequests.push(`${request.method()} ${pathname}`)
       }
       page.on('request', track)
-      const sheetOrder = () => page.evaluate(() => [...document.querySelectorAll('[data-draft-sheet] [data-paper-browse-anchor]')]
-        .map((node) => node.getAttribute('data-paper-browse-anchor')).filter((id) => !id.startsWith('sheet-part-')))
+      const printOrder = () => page.evaluate(() => {
+        const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')?.contentDocument
+        return [...new Set([...(doc?.querySelectorAll('[data-group-id]') ?? [])].map((node) => node.getAttribute('data-group-id')))]
+      })
       await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}`, { waitUntil: 'domcontentloaded' })
-      await page.waitForFunction((expected) => document.querySelectorAll('[data-draft-sheet] [data-paper-browse-anchor^="group-"]').length >= expected,
-        mixedGroupIds.length, { timeout: 60_000 })
-      const opened = await sheetOrder()
-      assert('the draft opens on the sheet, in draft order, with no paged preview',
-        JSON.stringify(opened) === JSON.stringify(mixedGroupIds) && (await page.locator('.draft-a4-sheet iframe').count()) === 0,
-        JSON.stringify({ opened, mixedGroupIds }))
-      const sheetFont = await page.evaluate(() => getComputedStyle(document.querySelector('[data-draft-sheet] .paper-browse-zoom')).fontSize)
-      assert('the sheet uses the paper page type size, not the shrunk print', sheetFont === '14px', sheetFont)
-      // BUB-376 第 2 步：每组一个选中框；工具条只跟着选中的那一组出现，先点一下第一组。
-      await page.waitForFunction((expected) => new Set([...document.querySelectorAll('.draft-selection-ring')].map(r => r.dataset.ringGroupId)).size >= expected,
-        mixedGroupIds.length, { timeout: 15_000 })
-      await page.locator(`[data-draft-sheet] [data-paper-browse-anchor="${mixedGroupIds[0]}"]`).click({ position: { x: 40, y: 12 } })
-      await page.locator('.draft-object-toolbar-anchor').waitFor({ state: 'attached', timeout: 5_000 })
-      // Owner 2026-12-06 上手后：工具条挪到卷面上方一条，不再贴着组；这里改量选中框是不是落在工具条写的那一组上。
-      const toolsMatch = async (surfaceSelector) => page.evaluate((selector) => {
-        const anchor = document.querySelector('.draft-object-toolbar-anchor')
-        const tools = anchor && document.querySelector(`.draft-selection-ring[data-state="selected"][data-ring-group-id="${CSS.escape(anchor.getAttribute('data-draft-tools-group-id'))}"]`)
-        const groupId = anchor?.getAttribute('data-draft-tools-group-id')
-        const frame = document.querySelector('.draft-a4-sheet iframe')
-        const target = selector === 'sheet'
-          ? document.querySelector(`[data-draft-sheet] [data-paper-browse-anchor="${CSS.escape(groupId)}"]`)
-          : frame?.contentDocument?.querySelector(`[data-group-id="${CSS.escape(groupId)}"]`)
-        if (!tools || !target) return null
-        const targetTop = selector === 'sheet' ? target.getBoundingClientRect().top
-          : frame.getBoundingClientRect().top + target.getBoundingClientRect().top * (frame.getBoundingClientRect().height / frame.offsetHeight)
-        return Math.abs(tools.getBoundingClientRect().top - targetTop)
-      }, surfaceSelector)
-      const sheetToolsGap = await toolsMatch('sheet')
-      assert('group tools sit at their group on the sheet', sheetToolsGap !== null && sheetToolsGap < 48, String(sheetToolsGap))
-      assert('opening the draft asks for no pagination',
-        !apiRequests.some((entry) => entry.includes('/pagination')), JSON.stringify(apiRequests))
-
-      apiRequests.length = 0
-      await tocAction(page, (await railItemOrder(page))[0], '下移')
-      await page.waitForFunction((first) => {
-        const ids = [...document.querySelectorAll('[data-draft-sheet] [data-paper-browse-anchor^="group-"]')]
-          .map((node) => node.getAttribute('data-paper-browse-anchor'))
-        return ids[1] === first
-      }, mixedGroupIds[0], { timeout: 5_000 })
-      await page.waitForLoadState('networkidle')
-      assert('a reorder redraws the sheet without pagination or new slices',
-        !apiRequests.some((entry) => entry.includes('/pagination') || entry.includes('/paper-browse/slice')),
-        JSON.stringify(apiRequests))
-
-      await page.getByRole('radio', { name: 'A4 散页' }).click()
-      await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 120_000 })
-      await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.preview-page'),
+      await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader)')?.contentDocument?.querySelector('.preview-page [data-group-id]'),
         undefined, { timeout: 120_000 })
-      assert('A4 asks the server to paginate once', apiRequests.filter((entry) => entry.includes('/pagination')).length === 1,
+      const opened = await printOrder()
+      assert('the draft opens on the paged print, in draft order, with no 卷面 option or sheet',
+        JSON.stringify(opened) === JSON.stringify(mixedGroupIds)
+          && (await page.getByRole('radio', { name: '卷面' }).count()) === 0
+          && (await page.locator('[data-draft-sheet]').count()) === 0,
+        JSON.stringify({ opened, mixedGroupIds }))
+      assert('opening the draft paginates once', apiRequests.filter((entry) => entry.includes('/pagination')).length === 1,
         JSON.stringify(apiRequests))
-      await page.getByRole('radio', { name: '卷面' }).click()
-      await page.waitForFunction(() => document.querySelector('[data-draft-sheet] [data-paper-browse-anchor^="group-"]'), undefined, { timeout: 15_000 })
-      await page.getByRole('radio', { name: 'A4 散页' }).click()
-      await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
-      await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.preview-page'),
-        undefined, { timeout: 15_000 })
+      // Owner 2026-12-06 上手后：工具条挪到卷面上方一条，不再贴着组；这里量选中框是不是落在工具条写的那一组上。
+      const toolsMatch = async () => page.evaluate(() => {
+        const anchor = document.querySelector('.draft-object-toolbar-anchor')
+        const groupId = anchor?.getAttribute('data-draft-tools-group-id')
+        const tools = groupId && document.querySelector(`.draft-selection-ring[data-state="selected"][data-ring-group-id="${CSS.escape(groupId)}"]`)
+        const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')
+        const target = groupId && frame?.contentDocument?.querySelector(`[data-group-id="${CSS.escape(groupId)}"]`)
+        if (!tools || !target) return null
+        const targetTop = frame.getBoundingClientRect().top + target.getBoundingClientRect().top * (frame.getBoundingClientRect().height / frame.offsetHeight)
+        return Math.abs(tools.getBoundingClientRect().top - targetTop)
+      })
       await page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]').first().click()
       const printToolsGap = await page.waitForFunction(() => document.querySelector('.draft-object-toolbar-anchor'), undefined, { timeout: 15_000 })
-        .then(() => toolsMatch('print'))
-      assert('back on A4 the group tools are measured on the print again', printToolsGap !== null && printToolsGap < 48,
-        JSON.stringify({ printToolsGap, tools: await page.locator('.draft-object-toolbar-anchor').count(),
-          frameGroups: await page.evaluate(() => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelectorAll('[data-group-id]').length) }))
+        .then(() => toolsMatch())
+      assert('the group tools are measured on the print', printToolsGap !== null && printToolsGap < 48,
+        JSON.stringify({ printToolsGap, tools: await page.locator('.draft-object-toolbar-anchor').count() }))
       // A change on the print loads the new pages out of sight; the shown page never goes blank.
       await page.evaluate(() => {
         window.__printSamples = []

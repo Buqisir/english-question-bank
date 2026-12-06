@@ -2929,35 +2929,3 @@
 .paper-browse-shell [data-pending-lecture-paper-font] {
   visibility: hidden;
 }
-
-/* BUB-325: the draft workbench draws its sheet with this page (embeddedSheet).
- * Only the paper shows, in the workbench's paper column: no rail column, no
- * shell padding, and the desk colour comes from the workbench. */
-.paper-browse-page.paper-browse-page--embedded-sheet {
-  min-height: 0;
-  background: transparent;
-}
-
-.paper-browse-shell.paper-browse-shell--embedded-sheet,
-.paper-browse-page--embedded-sheet .paper-browse-skeleton-shell {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
-  background: transparent;
-}
-
-.paper-browse-shell.paper-browse-shell--embedded-sheet .paper-browse-content,
-.paper-browse-page--embedded-sheet .paper-browse-skeleton-content {
-  transform: none;
-  background: transparent;
-}
-
-.paper-browse-page--embedded-sheet .paper-browse-skeleton-rail {
-  display: none;
-}
-
-/* The workbench has its own group tools and no draft chip on its own sheet. */
-.paper-browse-page--embedded-sheet .paper-browse-group-dock,
-.paper-browse-page--embedded-sheet .basket-chip {
-  display: none;
-}
