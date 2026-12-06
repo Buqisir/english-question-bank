@@ -9,3 +9,12 @@
   background: var(--eqb-color-paper);
   box-shadow: var(--elev-2);
 }
+
+/* 手指按住 250ms 才拎起（Sortable.tsx）。拎起前要能照常划着滚页面，所以不写 touch-action: none；
+   manipulation 关掉双击缩放，免得按住期间被当成缩放手势。长按也不弹系统的选字和菜单。 */
+.eqb-sortable-item [aria-roledescription='可排序'] {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

@@ -239,7 +239,10 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   // do not re-trigger the scroll. Collapsing clears the gating ref so
   // the next expand fires again.
   const primaryHitRef = useRef<HTMLLIElement | null>(null)
-  const lastScrolledForExpandRef = useRef(false)
+  // 挂载时就已展开（从详情「返回找题」或浏览器后退回来，列表重新挂上）不算「刚展开」：
+  // 这时页面要回到离开时的位置（App 的 returnScroll），再滚到命中题组会把它冲掉
+  // （实测回到 218，原来在 298；UI 名词调研 2026-12-06「滚动位置恢复」）。
+  const lastScrolledForExpandRef = useRef(expanded)
   useEffect(() => {
     if (!expanded) {
       lastScrolledForExpandRef.current = false

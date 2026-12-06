@@ -4,7 +4,10 @@
  * 替换原生 draggable：原生拖拽拿起来是一张半透明截图，别的行不动，松手才跳，Owner 说「手感不好」。
  * 这里用 dnd-kit（@dnd-kit/core + sortable）：拖的时候别的行实时让位，空位就是落点。
  *
- * - 指针：按住拖 4px 才算拖（点一下照常是点）；拖起的那一行用 e2；只上下走。
+ * - 鼠标和笔：按住拖 4px 才算拖（点一下照常是点）；拖起的那一行用 e2；只上下走。
+ * - 手指：按住 250ms、期间晃动不超过 5px 才拎起；没到 250ms 就划开，算滚动页面（手势消歧，
+ *   UI 名词调研 2026-12-06，照 dnd-kit 触屏建议）。原来手指也是拖 4px 就算拖，列表行就是把手，
+ *   手指在列表上划着滚页面会被当成拖动。
  * - 键盘（焦点在把手上，把手通常就是行的主按钮）：空格拎起，↑↓ 挪，空格或回车放下，Esc 取消并回到原位；
  *   Alt+↑↓ 不用拎起，直接移一格。键盘操作不带动效（DESIGN §5「有用才动」），别的行直接到位。
  * - disabled：比如列表正在按筛选显示一部分时，不能拖；调用处同时藏起把手并说一句「清空筛选后可拖动」。
@@ -20,6 +23,7 @@ import {
   KeyboardCode,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type Announcements,
@@ -66,6 +70,25 @@ export type SortableListProps = {
 // 只上下走。
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 
+/** 手指按住多久、期间最多晃多远才算拎起（DESIGN §5 Interaction「手感参数」）。 */
+export const TOUCH_LIFT_DELAY_MS = 250
+export const TOUCH_LIFT_TOLERANCE_PX = 5
+
+/**
+ * 只认鼠标和笔的 PointerSensor：手指交给 TouchSensor（按住才拎起）。
+ * 不这样分开，手指按下时 PointerSensor 先接手，4px 就算拖，划着滚页面也会拖起一行。
+ */
+class MouseAndPenSensor extends PointerSensor {
+  static activators: typeof PointerSensor.activators = [{
+    eventName: 'onPointerDown',
+    handler: ({ nativeEvent: event }, { onActivation }) => {
+      if (!event.isPrimary || event.button !== 0 || event.pointerType === 'touch') return false
+      onActivation?.({ event })
+      return true
+    },
+  }]
+}
+
 const keyboardCodes = {
   start: [KeyboardCode.Space],
   cancel: [KeyboardCode.Esc],
@@ -75,7 +98,8 @@ const keyboardCodes = {
 export function SortableList({ items, getLabel, onMove, disabled = false, renderItem, className, itemClassName }: SortableListProps) {
   const [via, setVia] = useState<SortableVia | null>(null)
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MouseAndPenSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: TOUCH_LIFT_DELAY_MS, tolerance: TOUCH_LIFT_TOLERANCE_PX } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates, keyboardCodes }),
   )
 

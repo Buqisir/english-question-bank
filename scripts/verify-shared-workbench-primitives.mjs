@@ -14,6 +14,7 @@
 // - Menu shortcut：项最右边显示提示、aria-keyshortcuts 写上，提示字 aria-hidden。
 // - SortableList：指针拖动其他行让位、松手顺序变；键盘空格拎起、↓ 挪、空格放下；Esc 取消回原位；
 //   Alt+↓ 直接移一格（拎起时不再另挪）；disabled 时拖不动，但按钮不念成不可用。
+//   手指（2026-12-06 UI 名词调研「手势消歧」）：按下就划算滚动、不拖；按住 250ms 后再挪才拖。
 // - ObjectToolbar 只占一个 Tab 停点；菜单里的 Home/End 不被工具条抢走。
 import { createServer as createNetServer } from 'node:net'
 import { createRequire } from 'node:module'
@@ -361,6 +362,43 @@ try {
   check('sortable: disabled list does not reorder', (await order()) === 'cabd', await order())
   const dis = await page.evaluate(() => { const b = document.querySelector('[data-row="d"]'); return { dis: b.getAttribute('aria-disabled'), rd: b.getAttribute('aria-roledescription') } })
   check('sortable: disabled rows are still announced as usable buttons', dis.dis === null && dis.rd === null, JSON.stringify(dis))
+
+  // ── SortableList：手指 ──
+  // 手指按下就划开是在滚页面，不能拖起一行；按住 250ms 不动再挪才拖。
+  const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const touchPage = await touchContext.newPage()
+  touchPage.on('pageerror', (error) => pageErrors.push(error.message))
+  await touchPage.goto(`http://127.0.0.1:${port}/`)
+  await touchPage.waitForSelector('[data-row="a"]')
+  const cdp = await touchContext.newCDPSession(touchPage)
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  const touchOrder = () => touchPage.evaluate(() => [...document.querySelectorAll('[data-row]')].map((x) => x.dataset.row).join(''))
+  const touchMoves = () => touchPage.evaluate(() => window.__moves.length)
+  const ta = await touchPage.locator('[data-row="a"]').boundingBox()
+  const tc = await touchPage.locator('[data-row="c"]').boundingBox()
+  const tx = ta.x + 20
+  await touch('touchStart', tx, ta.y + 20)
+  for (let step = 1; step <= 8; step += 1) {
+    await touch('touchMove', tx, ta.y + 20 + step * 10)
+    await sleep(16)
+  }
+  await touch('touchEnd')
+  await sleep(300)
+  check('sortable touch: a quick swipe from a row does not drag it',
+    (await touchOrder()) === 'abcd' && (await touchMoves()) === 0, `${await touchOrder()} moves=${await touchMoves()}`)
+  await touch('touchStart', tx, ta.y + 20)
+  await sleep(350)
+  for (let step = 1; step <= 8; step += 1) {
+    await touch('touchMove', tx, ta.y + 20 + ((tc.y + 30 - ta.y - 20) * step) / 8)
+    await sleep(16)
+  }
+  await sleep(100)
+  await touch('touchEnd')
+  await sleep(350)
+  check('sortable touch: press and hold 250ms, then move, reorders', (await touchOrder()) === 'bcad', await touchOrder())
+  const handleStyle = await touchPage.evaluate(() => getComputedStyle(document.querySelector('[data-row="a"]')).touchAction)
+  check('sortable touch: handle keeps scrolling but drops double-tap zoom', handleStyle === 'manipulation', handleStyle)
+  await touchContext.close()
 
   check('no page errors', pageErrors.length === 0, pageErrors.join('\n'))
 } finally {

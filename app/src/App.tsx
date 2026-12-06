@@ -880,15 +880,40 @@ function App() {
     }
   }, [recentlyOpenedScope])
 
+  // 从列表进详情再回来，回到原来那一行（UI 名词调研 2026-12-06「滚动位置恢复」）。实测原来「返回找题」
+  // 回到页顶（y 0，原来在 298），浏览器后退回到 218。列表的位置记两处：详情这一条 history 记录上
+  // （「返回找题」用），列表那一条记录上（浏览器后退用）。复用草稿卷回来的同一套恢复（returnScroll）。
   function openDetail(id: string) {
     returnToBrowse.current = browseRouteActive
-    navigate('detail', { groupId: id, draftPaperId: null, focusGroupId: null, paperId: null, questionId: null, lecture: null, similar: null })
+    const { search, hash } = window.location
+    const origin = readDraftReturnOrigin({ scope: draftReturnScope, search, hash, top: window.scrollY }, draftReturnScope)
+    if (origin) {
+      try {
+        window.history.replaceState({ ...window.history.state, listReturnOrigin: origin }, '')
+      } catch {
+        // 记不下就照旧回页顶。
+      }
+    }
+    const entryState = { ...window.history.state }
+    delete entryState.listReturnOrigin
+    navigate('detail', { groupId: id, draftPaperId: null, focusGroupId: null, paperId: null, questionId: null, lecture: null, similar: null }, {
+      state: { ...entryState, detailReturnOrigin: origin },
+    })
     void loadDetail(id)
   }
 
   function backToList() {
     detailRequestRef.current += 1
-    navigate(returnToBrowse.current ? 'browse' : null, { groupId: null }, { replace: true })
+    const origin = readDraftReturnOrigin(window.history.state?.detailReturnOrigin, draftReturnScope)
+    const destination = origin ? parseAppRoute(origin.search).view : null
+    if (origin && (destination === null || destination === 'browse')) {
+      returnScrollPendingRef.current = true
+      setDestinationReturnState('pending')
+      setReturnScroll(origin)
+      navigate(destination, { groupId: null }, { replace: true, returnOrigin: origin })
+    } else {
+      navigate(returnToBrowse.current ? 'browse' : null, { groupId: null }, { replace: true })
+    }
     setViewMode('list')
   }
 
@@ -914,6 +939,21 @@ function App() {
       window.removeEventListener('popstate', onPopState)
     }
   }, [loadDetail])
+
+  // 浏览器后退回到列表：上面的 onPopState 先把恢复清空（它先注册、先跑），这里再按列表那条记录上记的位置恢复。
+  // 两个监听在同一次 popstate 里依次跑，React 合并更新，以后跑的这个为准。
+  useEffect(() => {
+    function onListPopState(event: PopStateEvent) {
+      const origin = readDraftReturnOrigin(event.state?.listReturnOrigin, draftReturnScope)
+      if (!origin || origin.search !== window.location.search) return
+      const view = parseAppRoute(origin.search).view
+      if (view !== null && view !== 'browse') return
+      returnScrollPendingRef.current = true
+      setReturnScroll(origin)
+    }
+    window.addEventListener('popstate', onListPopState)
+    return () => window.removeEventListener('popstate', onListPopState)
+  }, [draftReturnScope])
 
   // 删除题组：从题库删掉，不可恢复，也没有回收站，照 DESIGN.md Deletion-Cost Rule 用具名确认框（Dialog alert），
   // 不改成即删撤销（构件收尾 2026-11-15，原来是浏览器自带的 window.confirm / window.alert）。
