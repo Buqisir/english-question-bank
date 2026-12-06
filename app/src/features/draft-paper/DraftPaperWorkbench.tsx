@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { Archive, Ellipsis, FolderPlus, PaperCheck, PaperStudent, RotateCcw, Save, X } from '../../icons'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
+import { Archive, ChevronDown, FolderPlus, PaperCheck, PaperStudent, RotateCcw, Save, X } from '../../icons'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
@@ -406,6 +406,11 @@ const PREVIEW_SHADOW_GUTTER_PX = 48
 const SLOW_WAIT_MS = 1200
 // 连着改（连删几组、连点上移）只排最后那一次。服务器重排约 0.3 秒（BUB-325 常驻页），等太久反而显慢。
 const PAGINATION_DEBOUNCE_MS = 150
+// 等待一定有出口（DESIGN §5，Owner 2026-12-06）：排一次卷面平时 0.3–2.5 秒（本地实测冷排 1.8 秒，常驻页 0.3 秒），
+// 取约 3 倍，过 8 秒还没回来就当没排成：退回原样、给「重试」，不让工具条一直灰着。
+const PAGINATION_TIMEOUT_MS = 8000
+// 忙的时候点了工具条上的键：不默默吞掉，组名那里说一句为什么，停这么久。
+const BUSY_NOTE_MS = 2400
 // 卷名最多留多少字（顶栏、卷面两个改名入口一样）。
 const DRAFT_TITLE_MAX_LENGTH = 60
 
@@ -658,6 +663,23 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
     }
     finish(true)
   })
+}
+
+// 工具条上的键：做了也没变化时不禁死（disabled 的键收不到悬停，没法说为什么），而是 aria-disabled、点了不做，
+// 悬停或键盘焦点出 Tooltip 写原因（DESIGN §5「按了一定有回应」，Owner 2026-12-06）。Tooltip 一直包着，原因来去不重挂、焦点不丢。
+function ToolButton({ reason, onClick, children, ...rest }: { reason?: string | null } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <Tooltip content={reason ?? ''} placement="bottom" disabled={!reason}>
+      <button
+        type="button"
+        {...rest}
+        aria-disabled={reason ? true : undefined}
+        onClick={reason ? (event) => event.preventDefault() : onClick}
+      >
+        {children}
+      </button>
+    </Tooltip>
+  )
 }
 
 type PaperTitleHint = (kind: 'pointer' | 'focus' | null, target?: HTMLElement) => void
@@ -1214,6 +1236,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       previewAbortRef.current?.abort()
       const controller = new AbortController()
       previewAbortRef.current = controller
+      let timedOut = false
+      const timeout = window.setTimeout(() => {
+        timedOut = true
+        controller.abort()
+      }, PAGINATION_TIMEOUT_MS)
       fetchDraftPaperPagination(draftPaper.id, controller.signal)
         .then((result) => {
           if (paginationRequestIdRef.current !== requestId || generation !== draftGenerationRef.current) return
@@ -1226,8 +1253,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           setPaginationSuggestions({ pageBreakSuggestions: result.pageBreakSuggestions, pageBreakSuggestionsByForm: result.pageBreakSuggestionsByForm })
           renderedShapeRef.current = { surface: surfaceKey, shape: layoutShape(draftPaper.items) }
         })
-        .catch((error) => {
-          if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) return
+        .catch((caught) => {
+          const error = timedOut ? new Error(`排版超过 ${PAGINATION_TIMEOUT_MS / 1000} 秒没回来`) : caught
+          if (!timedOut && (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError'))) return
           if (paginationRequestIdRef.current !== requestId || generation !== draftGenerationRef.current) return
           // 不清 paginatedHtml：同一份草稿的旧卷面留着，上面写一行没成功
           // （见下面 previewHtml 和卷面状态行）。
@@ -1236,6 +1264,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           setPaginationError(withRetry(failure('排卷面', error), () => setPaginationRetry((count) => count + 1)))
         })
         .finally(() => {
+          window.clearTimeout(timeout)
           if (previewAbortRef.current === controller) previewAbortRef.current = null
         })
     }, delay)
@@ -1320,6 +1349,23 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return () => window.clearTimeout(timer)
   }, [previewStale])
   const slowShown = useToastPresence(previewStale && slowWait ? 'slow' : null, 120).rendered !== null
+  // 忙的时候点了工具条上的键（DESIGN §5「等待一定有出口」）：不收这一下，组名那里写「正在排版，好了再点」。
+  // 键盘上一步一步的 Alt+↑↓ 照样收、排队累加（moveItem 接在乐观顺序上），这里只管点。
+  const [busyNoteAt, setBusyNoteAt] = useState(0)
+  const busyNote = previewStale && busyNoteAt > 0
+  useEffect(() => {
+    if (!busyNoteAt) return undefined
+    const timer = window.setTimeout(() => setBusyNoteAt(0), BUSY_NOTE_MS)
+    return () => window.clearTimeout(timer)
+  }, [busyNoteAt])
+  function holdBusyClick(event: ReactMouseEvent<HTMLElement>) {
+    if (!previewStale) return
+    const button = asElement(event.target)?.closest('button')
+    if (!button || button.classList.contains('draft-group-deselect')) return
+    event.preventDefault()
+    event.stopPropagation()
+    setBusyNoteAt(performance.now())
+  }
   // 原地收拢（见 COLLAPSE_* 上面的说明）。只改预览 iframe 里那几块的行内样式，不进打印稿和 PDF。
   // 撤销删时那一组放回来：去掉行内样式，直接恢复（新卷面随后就到）。
   function collapseRemovedGroups(doc: Document, removed: ReadonlySet<string>) {
@@ -3314,10 +3360,11 @@ ${rule(moving, DIM_MOVING_OPACITY)}
         <>
           {/* Low-frequency document fields remain in More; save status stays by the title. */}
           <div className="draft-more-menu" ref={moreMenuRef}>
+            {/* 入口不只靠悬停（DESIGN §5，Owner 2026-12-06）：原来是一枚「⋯」，Owner 找不到里面有学生和最近草稿卷。
+                现在静止时就写出来：「学生：某某 ▾」，▾ 说明点开还有东西（最近草稿卷在同一块里）。照 Figma / Penpot 文件名旁的 ▾。 */}
             <Button
               tone="subtle"
               size="sm"
-              icon={<Ellipsis size={16} />}
               // CR SW-1: save errors must stay visible with the menu closed —
               // the trigger wears a danger dot while saveStatus is 'error'.
               className={`draft-more-menu-trigger${saveStatus === 'error' ? ' has-save-error' : ''}`}
@@ -3325,10 +3372,13 @@ ${rule(moving, DIM_MOVING_OPACITY)}
               // 开的是弹层（role=group），不是菜单，不加 aria-haspopup；data-opens-popup 只给 button.css 认「打开着垫底」（Owner 2026-11-14 第 18 条）。
               data-opens-popup=""
               aria-controls="draft-more-information"
-              label={saveStatus === 'error' ? `草稿卷更多信息（保存出错：${saveError}）` : '草稿卷更多信息'}
-              title={saveStatus === 'error' ? `保存出错：${saveError}` : '学生 / 最近草稿卷'}
+              aria-label={saveStatus === 'error' ? `学生和最近草稿卷（保存出错：${saveError}）` : `学生：${draftPaper.studentLabel || '未填写'}；最近草稿卷`}
+              title={saveStatus === 'error' ? `保存出错：${saveError}` : undefined}
               onClick={() => setMoreMenuOpen((open) => !open)}
-            />
+            >
+              <span className="draft-more-menu-label">学生：{draftPaper.studentLabel || '未填写'}</span>
+              <ChevronDown size={14} aria-hidden="true" className="draft-more-menu-chevron" />
+            </Button>
             {moreMenuPresence.mounted && (
               <div id="draft-more-information" className="draft-more-menu-panel" role="group" aria-label="草稿卷更多信息" data-visible={moreMenuPresence.visible} inert={!moreMenuOpen}>
                 {/* 字段构件（shared-ui/Field.tsx）：大号 36，和原来一样高。类名 draft-student-field / draft-recent-select 留给脚本认。 */}
@@ -3536,11 +3586,16 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                   style={paperCenterShift ? { transform: `translateX(${paperCenterShift}px)` } : undefined}
                   data-draft-tools-group-id={item.groupId}
                   onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
+                  onClickCapture={holdBusyClick}
                 >
                   <ObjectToolbar label={`${title}的工具`} placement="bar" busy={previewStale} className={`draft-object-toolbar${slowShown ? ' is-slow' : ''}`}>
                     {/* 排版慢（过 SLOW_WAIT_MS）时组名换成「排版中」，按钮变灰；排好换回组名（Owner 2026-12-06 选「放进选中工具条」，
                         借鉴 Carbon inline loading：状态出在触发它的控件上，不另开浮层盖卷面）。 */}
-                    {slowShown ? (
+                    {busyNote ? (
+                      <span className="draft-object-toolbar-name draft-object-toolbar-wait draft-busy-note" role="status">
+                        <InlineWaitDots pending size="sm" />正在排版，好了再点
+                      </span>
+                    ) : slowShown ? (
                       <span className="draft-object-toolbar-name draft-object-toolbar-wait" role="status">
                         <InlineWaitDots pending size="sm" />排版中
                       </span>
@@ -3562,22 +3617,20 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                         换篇
                       </button>
                     )}
-                    <button type="button" className="draft-tool-button draft-group-up" disabled={fullIndex <= 0} onClick={() => moveItem(item.id, -1)}>上移</button>
-                    <button type="button" className="draft-tool-button draft-group-down" disabled={fullIndex >= draftPaper.items.length - 1} onClick={() => moveItem(item.id, 1)}>下移</button>
+                    <ToolButton className="draft-tool-button draft-group-up" reason={fullIndex <= 0 ? '已经是第一组' : null} onClick={() => moveItem(item.id, -1)}>上移</ToolButton>
+                    <ToolButton className="draft-tool-button draft-group-down" reason={fullIndex >= draftPaper.items.length - 1 ? '已经是最后一组' : null} onClick={() => moveItem(item.id, 1)}>下移</ToolButton>
                     {/* 「前置分页」是开关（Owner 2026-11-14 决定 #15），第一组没有。 */}
                     {/* 已经是那一页上的第一组、又没开前置分页：开了卷面也不会变，按钮变灰并说明（Owner 2026-12-06 演示站上
                         点七选五的「前置分页」以为点不动——它本来就在新的一面顶上）。 */}
                     {fullIndex > 0 && (
-                      <button
-                        type="button"
+                      <ToolButton
                         className="draft-tool-button draft-group-page-break"
                         aria-pressed={Boolean(item.pageBreakBefore)}
-                        disabled={!item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true}
-                        title={!item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : undefined}
+                        reason={!item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : null}
                         onClick={() => void togglePageBreak(item, !item.pageBreakBefore)}
                       >
                         前置分页
-                      </button>
+                      </ToolButton>
                     )}
                     <button type="button" className="draft-tool-button draft-group-remove" onClick={(event) => removeFromGroupMenu(item, event.currentTarget)}>移除</button>
                     <button type="button" className="draft-tool-button draft-group-deselect" aria-label="取消选中" title="取消选中（Esc）" onClick={() => setSelectedGroupId(null)}>

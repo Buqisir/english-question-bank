@@ -69,6 +69,7 @@ let restoreSeq = 10
 let saveDelay = 0
 let failNextPagination = false
 let paginations = 0
+let paginationDelay = 0
 // 三组一页，每组 300 高。
 function paginatedHtml() {
   const groups = draft.items.map(i => i.groupId)
@@ -113,6 +114,7 @@ await page.route('**/api/**', async route => {
   if (pathname === '/api/draft-papers') return json({ draftPapers: [draft] })
   if (pathname.endsWith('/pagination')) {
     paginations += 1
+    if (paginationDelay) await new Promise(resolve => setTimeout(resolve, paginationDelay))
     if (failNextPagination) {
       failNextPagination = false
       return route.fulfill({ status: 500, json: { error: 'Synthetic pagination failure' } })
@@ -290,6 +292,26 @@ try {
   await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').includes('group-A-3'))
   await landed()
   check('重试 removes it again', writes.slice(writesBefore).filter(w => w.method === 'DELETE').length === 1 && !(await railOrder()).includes('group-A-3'))
+
+  // 8. 等待一定有出口（DESIGN §5）：忙的时候点工具条上的键，不收这一下，在原处说为什么。
+  await select('group-A-1')
+  paginationDelay = 1500
+  writesBefore = writes.length
+  await page.locator('.draft-object-toolbar-anchor .draft-group-down').click()
+  await page.waitForSelector('.draft-object-toolbar-anchor .eqb-object-toolbar[data-busy]')
+  await page.locator('.draft-object-toolbar-anchor .draft-group-down').click()
+  const note = await page.locator('.draft-busy-note').textContent().catch(() => null)
+  check('a click on the busy toolbar is held and explained in place (正在排版，好了再点)', note?.includes('正在排版，好了再点') === true, String(note))
+  await landed()
+  check('…and only the first move was made', writes.slice(writesBefore).filter(w => w.method === 'PATCH').length === 1, JSON.stringify(writes.slice(writesBefore)))
+  // 排版太久（过 8 秒上限）：当没排成，退回原样、给「重试」，不让工具条一直灰着。
+  paginationDelay = 12000
+  const orderBeforeSlow = JSON.stringify(await railOrder())
+  await page.locator('.draft-object-toolbar-anchor .draft-group-down').click()
+  await page.locator('.draft-rollback-toast').getByText('没排成，已恢复').waitFor({ timeout: 11000 })
+  paginationDelay = 0
+  await page.waitForFunction(() => !document.querySelector('.eqb-object-toolbar[data-busy]'), null, { timeout: 15000 })
+  check('a repaginate past the 8s cap turns into 没排成，已恢复 · 重试 and the order goes back', JSON.stringify(await railOrder()) === orderBeforeSlow, JSON.stringify({ before: orderBeforeSlow, after: await railOrder() }))
   check('no page errors', errors.length === 0, errors.join('\n'))
 } catch (error) {
   failed += 1

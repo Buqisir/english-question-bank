@@ -453,7 +453,8 @@
    覆盖：本条 (0,3,0) 盖过 objectToolbar.css .eqb-object-toolbar[data-busy] (0,2,0) 的 opacity: 0。 */
 .draft-object-toolbar-anchor .eqb-object-toolbar[data-busy] {
   opacity: 1;
-  pointer-events: none;
+  /* 点得到：点了不做，组名那里说「正在排版，好了再点」（DESIGN §5「等待一定有出口」），不让点击穿到底下的卷面。 */
+  pointer-events: auto;
 }
 
 .draft-object-toolbar .draft-tool-button,
@@ -502,8 +503,8 @@
   color: var(--eqb-color-danger-text, #b4433a);
 }
 
-.draft-object-toolbar .draft-tool-button:disabled,
-.draft-object-toolbar .draft-tool-button:disabled:hover {
+.draft-object-toolbar .draft-tool-button:is(:disabled, [aria-disabled='true']),
+.draft-object-toolbar .draft-tool-button:is(:disabled, [aria-disabled='true']):hover {
   color: var(--eqb-color-text-muted);
   cursor: default;
   background: transparent;
@@ -1162,14 +1163,14 @@
   display: inline-flex;
   height: 28px;
   justify-content: center;
-  opacity: 0;
-  transition: opacity var(--motion-state);
+  transition: color var(--motion-state);
   width: 28px;
 }
 
+/* 入口不只靠悬停（DESIGN §5，Owner 2026-12-06）：「⋯」静止时就在，弱墨；悬停、焦点、选中这一行时变深。 */
 .draft-toc-row:is(:hover, :focus-within, .is-selected) .draft-toc-row-more,
 .draft-toc-row-more[aria-expanded='true'] {
-  opacity: 1;
+  color: var(--eqb-color-text);
 }
 
 @media (max-width: 900px) {
@@ -1196,4 +1197,21 @@
   position: absolute;
   pointer-events: none;
   visibility: hidden;
+}
+
+/* 顶栏「学生：某某 ▾」（原来的「⋯」）：名字太长截断，▾ 弱墨。 */
+.draft-more-menu-label {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-more-menu-chevron {
+  color: var(--eqb-color-text-muted);
+  flex-shrink: 0;
+}
+
+.draft-more-menu-trigger .draft-more-menu-chevron {
+  margin-inline-start: 2px;
 }
