@@ -33,7 +33,7 @@ import {
 } from './analysisText.mjs'
 import { renderPaginatedPaper } from './paginationRenderer.mjs'
 import { recordServerPhase } from '../serverTiming.mjs'
-import { withWebPaperFonts } from '../paper-fonts.mjs'
+import { withEmbeddedPaperFonts, withRendererPaperFonts, withWebPaperFontsFromRenderer } from '../paper-fonts.mjs'
 import { createDraftPreviewHistory } from './draftPreviewHistory.mjs'
 // planStudentProductPdf / renderExplicitStudentProductPdf serve only
 // getAssemblyPaperProduct (the standard-paper editions). Teacher drafts render
@@ -1820,8 +1820,18 @@ export function createDraftPaperStore({
     return input
   }
 
+  // Exports, print HTML and My Space: standalone HTML (fonts embedded) and the
+  // PDF from the same render. The preview path skips both (BUB-325).
+  const embeddedHtmlByRender = new WeakMap()
   async function getDraftPaperProduct(userId, draftPaperId, product) {
-    return renderDraftProduct(prepareDraftProductInput(userId, draftPaperId, product), product, userId)
+    const { render, ...result } = await renderDraftProduct(prepareDraftProductInput(userId, draftPaperId, product), product, userId)
+    const pdfBytes = await render.pdf
+    let paginatedHtml = embeddedHtmlByRender.get(render)
+    if (!paginatedHtml) {
+      paginatedHtml = withEmbeddedPaperFonts(render.renderHtml)
+      embeddedHtmlByRender.set(render, paginatedHtml)
+    }
+    return { ...result, paginatedHtml, pdfBytes }
   }
 
   // BUB-368: the workbench preview (?fonts=web). Returning to a layout already
@@ -1842,7 +1852,7 @@ export function createDraftPaperStore({
     if (hit) return withSuggestions(hit, { reused: true, previewHistory: true })
     const result = await renderDraftProduct(input, product, userId)
     const started = performance.now()
-    const entry = previewHistory.add(key, result, () => withWebPaperFonts(result.paginatedHtml))
+    const entry = previewHistory.add(key, result, () => withWebPaperFontsFromRenderer(result.render.renderHtml))
     recordServerPhase('webfonts', performance.now() - started)
     return withSuggestions(entry, { reused: result.reused })
   }
@@ -2072,7 +2082,7 @@ export function createDraftPaperStore({
     const spansFor = result => {
       let spans = draftPageSpansByRender.get(result)
       if (!spans) {
-        spans = draftPageSpans(result.paginatedHtml)
+        spans = draftPageSpans(result.renderHtml)
         draftPageSpansByRender.set(result, spans)
       }
       return spans
@@ -2080,41 +2090,54 @@ export function createDraftPaperStore({
     const suggestionsFor = result => product === 'answerOnly' ? []
       : derivePageBreakSuggestionsFromSpans(spansFor(result), { itemsByGroupId, printForm: draftPaper.printForm })
     const pageSpansFor = result => product === 'answerOnly' ? undefined : spansFor(result)
-    if (cached?.signature === signature) {
-      return { ...cached, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(cached), pageSpans: pageSpansFor(cached) }
-    }
+    const answer = (render, reused) => ({ render, signature: render.signature, pageCount: render.pageCount, product,
+      sourcePublications: render.sourcePublications, draftPaper, reused,
+      pageBreakSuggestions: suggestionsFor(render), pageSpans: pageSpansFor(render) })
+    if (cached?.signature === signature) return answer(cached, true)
 
     const inFlightKey = JSON.stringify([userId, draftPaper.id, product, signature])
     const inFlight = inFlightDraftProductRenders.get(inFlightKey)
-    if (inFlight) {
-      const result = await inFlight
-      return { ...result, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(result), pageSpans: pageSpansFor(result) }
-    }
+    if (inFlight) return answer(await inFlight, true)
 
     // The browser may stop reading one response, but the render also serves
     // exports. Shared rendering consumes only the prepared product data.
     // DP2-SPEC-3: both products number every Question from 1 in draft order.
-    const html = product === 'answerOnly'
+    // BUB-325: swap the ~32 MB embedded fonts for render-origin URLs before
+    // any string work (the layout pass, DOM contract and page spans each
+    // scanned or copied it). The renderer loads either form identically.
+    const html = withRendererPaperFonts(product === 'answerOnly'
       ? buildAnswerOnlyProductHtml(draftPaper, prepared, { teacherDraft: true })
-      : applyDraftStudentLayout(buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
+      : buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
         includeListening: true, canonicalConsumption, exportItems, sequentialQuestionNumbers: true }))
+    const productHtml = product === 'answerOnly' ? html : applyDraftStudentLayout(html)
     const groupIds = product === 'answerOnly' ? null : selected.map(item => item.groupId)
     const timing = {}
-    const render = renderPaginatedPaper(html, { timing }).then(rendered => {
-      const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
-      const result = { paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount,
-        signature, product, sourcePublications }
+    // The paginated HTML is ready before page.pdf() runs on the same page: the
+    // preview answers then, exports await render.pdf (BUB-325, ~150 ms).
+    let serialized
+    const serializedReady = new Promise((resolve) => { serialized = resolve })
+    const full = renderPaginatedPaper(productHtml, {
+      timing, embedFonts: false, onSerialized: serialized, resident: true })
+    const render = Promise.race([serializedReady, full]).then(rendered => {
+      const renderHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
+      const pdf = full.then(done => done.pdfBytes)
+      const result = { renderHtml, pdf, pageCount: rendered.pageCount, signature, product, sourcePublications }
       draftPaginationCacheSet(cacheKey, result)
+      // A failed PDF must not leave a cached render whose export always fails.
+      pdf.catch(() => {
+        if (draftPaginationCache.get(cacheKey) === result) draftPaginationCache.delete(cacheKey)
+      })
       return result
     })
     inFlightDraftProductRenders.set(inFlightKey, render)
     try {
       const result = await render
-      // BUB-368: only the request that started the render reports its phases.
+      // BUB-368: only the request that started the render reports its phases
+      // (the PDF phase, if still running, is not part of this response).
       for (const name of RENDER_TIMING_PHASES) {
         if (Number.isFinite(timing[name])) recordServerPhase(`render-${name.replace(/Ms$/, '')}`, timing[name])
       }
-      return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(result), pageSpans: pageSpansFor(result) }
+      return answer(result, false)
     } finally {
       if (inFlightDraftProductRenders.get(inFlightKey) === render) inFlightDraftProductRenders.delete(inFlightKey)
     }

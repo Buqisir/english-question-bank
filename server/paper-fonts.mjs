@@ -72,7 +72,7 @@ function replaceEmbeddedPaperFontCss(html, replacement) {
 // Before headless Chromium loads print HTML: fetch fonts by URL instead of
 // parsing ~32 MB of base64 per render. Pair with routePaperFonts(page).
 export function withRendererPaperFonts(html) {
-  return replaceEmbeddedPaperFontCss(html, paperFontFaceCss(path => `${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}${path}`))
+  return replaceEmbeddedPaperFontCss(html, rendererPaperFontCss())
 }
 
 const renderOriginUrl = new RegExp(
@@ -135,6 +135,26 @@ function paperWebFontCss() {
 export function withWebPaperFonts(html) {
   const swapped = replaceEmbeddedPaperFontCss(html, paperWebFontCss())
   if (swapped === html) throw new Error('Preview HTML has no embedded paper font block to swap')
+  return swapped
+}
+
+// The draft preview keeps rendered HTML in renderer form (fonts named by the
+// render origin, a few KB) instead of re-embedding ~32 MB of base64 that the
+// preview immediately swaps out again (BUB-325: ~600 ms per render went to
+// copying and scanning that string). Exports call withEmbeddedPaperFonts.
+export function rendererPaperFontCss() {
+  return paperFontFaceCss(path => `${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}${path}`)
+}
+
+// Renderer-form HTML -> website preview fonts. Throws if the renderer block is
+// missing or any render-origin URL would be left behind.
+export function withWebPaperFontsFromRenderer(html) {
+  const css = rendererPaperFontCss()
+  if (!html.includes(css)) throw new Error('Rendered preview HTML has no renderer paper font block to swap')
+  const swapped = html.split(css).join(paperWebFontCss())
+  if (swapped.includes(PAPER_FONT_RENDER_ORIGIN)) {
+    throw new Error(`Preview HTML still names the paper font render origin ${PAPER_FONT_RENDER_ORIGIN}`)
+  }
   return swapped
 }
 
@@ -235,8 +255,13 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
 
 // Load print HTML into a headless page with the paper fonts served by URL,
 // and fail closed before the caller measures, paginates or prints.
+const routedPages = new WeakSet()
 export async function setPaperContent(page, html) {
-  await routePaperFonts(page)
+  // A resident page (BUB-325) keeps its font route across renders: route once.
+  if (!routedPages.has(page)) {
+    await routePaperFonts(page)
+    routedPages.add(page)
+  }
   await page.setContent(withRendererPaperFonts(html), { waitUntil: 'load' })
   await assertPaperFontsLoaded(page)
 }

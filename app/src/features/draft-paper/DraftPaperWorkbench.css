@@ -351,8 +351,13 @@
      缺口登记在 docs/design-gaps.md「2026-11-14 草稿卷重排遮罩」。
      本条覆盖 .draft-a4-wait 的 pointer-events: none，因为等的时候旧卷面不该被点。 */
   .draft-a4-wait.is-waiting {
-    background: color-mix(in srgb, var(--eqb-color-desk) 60%, transparent);
     pointer-events: auto;
+  }
+
+  /* 即时反馈（Owner 2026-12-06）：重排一般零点几秒就回来，先只挡点不压暗，删掉的题组在旧页上自己变淡；
+     等过 1.2 秒（DraftPaperWorkbench.tsx SLOW_WAIT_MS）还没回来才压这层桌色、出那一行字。 */
+  .draft-a4-wait.is-waiting.is-slow {
+    background: color-mix(in srgb, var(--eqb-color-desk) 60%, transparent);
   }
 
   /* 改动已保存、卷面没刷新（DraftPaperWorkbench.tsx previewOutdated，2026-12-02）：旧卷面是改之前的样子，

@@ -50,7 +50,7 @@
 // assumes non-instant renders). Cold start (chromium.launch() + first
 // render) ~1.3-1.5s, comfortably inside the <=3s budget.
 
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { abcdLayoutRules } from '../../shared/paper-canonical/abcdLayout.mjs'
@@ -69,11 +69,11 @@ const rootDir = path.resolve(__dirname, '..', '..')
 // This candidate-path lookup mirrors draftPaperStore.mjs's existing
 // vivliostyleBin lookup (same repo, same problem shape: multiple possible
 // install layouts — hoisted to repo root vs local to server/).
-const PAGEDJS_POLYFILL_CANDIDATES = [
-  path.join(rootDir, 'server', 'node_modules', 'pagedjs', 'dist', 'paged.polyfill.js'),
-  path.join(rootDir, 'node_modules', 'pagedjs', 'dist', 'paged.polyfill.js'),
-  path.join(rootDir, 'app', 'node_modules', 'pagedjs', 'dist', 'paged.polyfill.js'),
-]
+const PAGEDJS_POLYFILL_CANDIDATES = ['paged.polyfill.min.js', 'paged.polyfill.js'].flatMap(file => [
+  path.join(rootDir, 'server', 'node_modules', 'pagedjs', 'dist', file),
+  path.join(rootDir, 'node_modules', 'pagedjs', 'dist', file),
+  path.join(rootDir, 'app', 'node_modules', 'pagedjs', 'dist', file),
+])
 
 function resolvePagedjsPolyfillPath() {
   for (const candidate of PAGEDJS_POLYFILL_CANDIDATES) {
@@ -92,6 +92,28 @@ function resolvePagedjsPolyfillPath() {
   throw error
 }
 
+// paged.js 0.4.3 runs its layout queue on requestAnimationFrame: every page
+// waits for a frame (~16.7 ms), which was most of the paged phase (BUB-325:
+// 9 pages 250 ms, of which ~40 ms layout). Tick on a MessageChannel task
+// instead — still one task per step, so observers and layout run between
+// steps; the per-page signatures (text, group page, top, height) measured
+// identical across 9/18/26-page papers. Read and patched once per process.
+let pagedjsSource = null
+function pagedjsPolyfillSource() {
+  if (pagedjsSource) return pagedjsSource
+  const source = readFileSync(resolvePagedjsPolyfillPath(), 'utf8')
+  const tick = /this\.tick ?= ?requestAnimationFrame/g
+  const matches = source.match(tick) || []
+  if (matches.length !== 1) {
+    throw Object.assign(new Error(`paged.js queue tick not found exactly once (${matches.length}); pagedjs changed?`),
+      { code: 'RENDERER_MISSING' })
+  }
+  const scheduler = '(function(){var c=new MessageChannel(),q=[];c.port1.onmessage=function(){var f=q.shift();f&&f()};'
+    + 'return function(f){q.push(f);c.port2.postMessage(0)}})()'
+  pagedjsSource = source.replace(tick, `this.tick=${scheduler}`)
+  return pagedjsSource
+}
+
 // Spike used the same ceiling (spike-pagedjs-gate.mjs); real renders finish
 // in ~130ms of that budget, so this is slack for a cold/loaded machine, not
 // an expected normal wait.
@@ -105,11 +127,24 @@ function stripScriptTags(html) {
 // the paged.js polyfill script stripped) plus a same-source PDF and page
 // count. See module header for the locked render order this function
 // implements.
-export async function renderPaginatedPaper(printHtml, { inspect = null, timing = null, generatePdf = true } = {}) {
+//
+// BUB-325 preview options (the draft workbench's ?fonts=web preview):
+// - embedFonts: false returns renderer-form HTML (fonts named by the render
+//   origin) instead of re-embedding ~32 MB of base64; callers that hand HTML
+//   to a consumer must run withEmbeddedPaperFonts themselves.
+// - onSerialized(result) is called with { paginatedHtml, pageCount,
+//   inspection } as soon as the paginated DOM is serialized, before page.pdf()
+//   runs on the same page, so a preview need not wait for the PDF.
+// - resident: true renders on the pool's kept page, whose paper fonts are
+//   already loaded (~550 ms per render on a fresh page). setContent replaces
+//   the whole document each time, so nothing from the last render is read.
+export async function renderPaginatedPaper(printHtml, {
+  inspect = null, timing = null, generatePdf = true, embedFonts = true, onSerialized = null, resident = false,
+} = {}) {
   if (typeof printHtml !== 'string' || !printHtml.trim()) {
     throw new Error('renderPaginatedPaper: printHtml must be a non-empty string')
   }
-  const polyfillPath = resolvePagedjsPolyfillPath()
+  const polyfillSource = pagedjsPolyfillSource()
 
   return withChromiumPage(async (page) => {
     // Paper fonts load by URL from verified in-memory bytes, not as ~32 MB of
@@ -241,7 +276,7 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     // at script-eval time and (document is already 'load'-complete) starts
     // pagination immediately.
     phaseDone('prepareMs')
-    await page.addScriptTag({ path: polyfillPath })
+    await page.addScriptTag({ content: polyfillSource })
 
     // Step 4: wait for pagination to finish.
     try {
@@ -396,8 +431,15 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     // see module header for why an un-stripped replay double-paginates.
     if (!generatePdf) return { pageCount, inspection }
     phaseDone('checkMs')
+    // paged.js keeps a hidden copy of the whole source body in a <template>;
+    // nothing reads it after pagination (~270 KB per preview). Drop it and the
+    // polyfill script in the page before serializing; the PDF is unaffected.
+    await page.evaluate(() => {
+      for (const node of document.querySelectorAll('template[data-ref="pagedjs-content"], script')) node.remove()
+    })
     const rawHtml = await page.content()
-    const paginatedHtml = withEmbeddedPaperFonts(stripScriptTags(rawHtml))
+    const strippedHtml = stripScriptTags(rawHtml)
+    const paginatedHtml = embedFonts ? withEmbeddedPaperFonts(strippedHtml) : strippedHtml
     phaseDone('serializeMs')
 
     // Sanity check: paged.js's own reported page count should match the
@@ -435,6 +477,8 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
       )
     }
 
+    onSerialized?.({ paginatedHtml, pageCount, inspection })
+
     // Step 6: page.pdf() from THIS SAME page — the locked contract this
     // whole module exists to enforce. Do not extract this into a separate
     // function that could be called against an unpaginated page.
@@ -451,5 +495,5 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     }
 
     return { paginatedHtml, pdfBytes, pageCount, inspection }
-  }, { timing })
+  }, { timing, resident })
 }

@@ -255,6 +255,10 @@ type PreviewFrame = { id: number; html: string; a3: boolean }
 
 // 纸边投影（0 12px 32px）往外最多约 44px；iframe 会切掉画在自己外面的部分。
 const PREVIEW_SHADOW_GUTTER_PX = 48
+// 重排超过这么久还没回来，才压暗旧卷面、写「正在重排」（服务器一般 0.3 秒内回来）。
+const SLOW_WAIT_MS = 1200
+// 连着改（连删几组、连点上移）只排最后那一次。服务器重排约 0.3 秒（BUB-325 常驻页），等太久反而显慢。
+const PAGINATION_DEBOUNCE_MS = 150
 
 // The iframe is the paper's native width plus a shadow gutter on each side, scaled
 // to fit, and shifted left so the paper itself stays centered in the box.
@@ -720,9 +724,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (sheetMode) return
     // 保存回来、题组表和已经排好的那份一样（比如保存失败退回原样）：不用再排一次。
     if (renderedPaginationKey === paginationKey && paginationStatus === 'ready') return
-    // The 400ms debounce only batches edits. Opening a draft (nothing shown yet
+    // The debounce only batches edits. Opening a draft (nothing shown yet
     // for it) and recovering from a failed render (重试) start at once.
-    const delay = renderedSurfaceKey !== surfaceKey || paginationStatus === 'error' ? 0 : 400
+    const delay = renderedSurfaceKey !== surfaceKey || paginationStatus === 'error' ? 0 : PAGINATION_DEBOUNCE_MS
     paginationDebounceRef.current = window.setTimeout(() => {
       if (generation !== draftGenerationRef.current) return
       setPaginationStatus('loading')
@@ -816,6 +820,44 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const previewStale = sheetMode ? layoutSavesPending > 0
     : renderedPaginationKey !== paginationKey || layoutSavesPending > 0 || loadingFrame !== null
   const previewFailed = !sheetMode && !previewStale && paginationStatus === 'error'
+  // 即时反馈（Owner 2026-12-06「操作立刻在旧页面上有反应」）：重排一般零点几秒就回来，
+  // 先不压整页桌色、不出那一行字，只挡着点；等过 SLOW_WAIT_MS 还没回来才压暗、写「正在重排」。
+  // 删掉的题组在旧页上立刻变淡（见下面 dimRemovedGroups 的 effect）。
+  const [slowWait, setSlowWait] = useState(false)
+  useEffect(() => {
+    function markSlow() { setSlowWait(true) }
+    function clearSlow() { setSlowWait(false) }
+    if (!previewStale) {
+      clearSlow()
+      return
+    }
+    const timer = window.setTimeout(markSlow, SLOW_WAIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [previewStale])
+  const slowShown = useToastPresence(previewStale && slowWait ? 'slow' : null, 120).rendered !== null
+  // 删掉（含正在删、还能撤销的）题组：旧页上那一组立刻变淡，新分页换上来时它已经不在了。
+  // 撤销删时左栏把它放回来，这里随之恢复。样式只写进预览 iframe 自己的文档，不进打印稿和 PDF。
+  useEffect(() => {
+    if (sheetMode || !previewReady) return
+    const doc = iframeRef.current?.contentDocument
+    if (!doc?.head) return
+    const kept = new Set((railItems ?? []).map(item => item.groupId))
+    const removed = new Set<string>()
+    for (const section of doc.querySelectorAll<HTMLElement>('section.question-group[data-group-id]')) {
+      const id = section.dataset.groupId
+      if (id && !kept.has(id)) removed.add(id)
+    }
+    let style = doc.getElementById('draft-optimistic-dim')
+    if (!style) {
+      style = doc.createElement('style')
+      style.id = 'draft-optimistic-dim'
+      doc.head.append(style)
+    }
+    style.textContent = removed.size === 0 ? '' : `@media screen {
+  section.question-group { transition: opacity 120ms ease-out; }
+  ${[...removed].map(id => `section.question-group[data-group-id="${CSS.escape(id)}"]`).join(',\n  ')} { opacity: 0.22; }
+}`
+  }, [railItems, previewReady, sheetMode, shownFrame?.id])
   // 改动已经存上、重排卷面却没成功（2026-12-02，Owner 报「删了还在」）：留着的旧卷面是改之前的样子，
   // 删掉的题组还印在上面。这时卷面压暗、写明「已保存，卷面没刷新」，顶栏也不只写「已保存」。
   const previewOutdated = previewFailed && Boolean(previewHtml) && paginatedLayoutKey !== previewLayoutKey
@@ -2431,16 +2473,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                   {/* 淡出时读屏不再念它（aria-hidden），也不再挡着点旧卷面（.is-leaving 去掉 pointer-events）；淡完 hidden。 */}
                   {/* 改动存上了、卷面没刷新（previewOutdated）：旧卷面也压暗（.is-outdated），删掉的题组看着不像还在卷上。 */}
                   <div
-                    className={`draft-a4-wait${waitShown === 'waiting' ? ' is-waiting' : ''}${waitShown === 'failed' && previewOutdated ? ' is-outdated' : ''}${waitLeaving ? ' is-leaving' : ''}`}
+                    className={`draft-a4-wait${waitShown === 'waiting' ? ' is-waiting' : ''}${waitShown === 'waiting' && slowShown ? ' is-slow' : ''}${waitShown === 'failed' && previewOutdated ? ' is-outdated' : ''}${waitLeaving ? ' is-leaving' : ''}`}
                     hidden={waitShown === null}
                     aria-hidden={waitLeaving || undefined}
                   >
                     {/* 共用提示行的 over 放法（垫桌色、e1）；sticky 的位置仍由 .draft-a4-wait-line 给。 */}
-                    {waitShown === 'waiting' ? (
+                    {waitShown === 'waiting' ? (slowShown ? (
                       <Notice kind="waiting" placement="over" className="draft-a4-wait-line">
                         {previewStale ? '正在重排卷面，旧卷面先留着' : waitLineText ?? ''}
                       </Notice>
-                    ) : waitShown === 'failed' && paginationError && previewOutdated ? (
+                    ) : null) : waitShown === 'failed' && paginationError && previewOutdated ? (
                       // 改动已保存、卷面没刷新：先说存上了（顶栏也这么写），再说下面是旧卷面，给「重试」。
                       <Notice
                         kind="error"

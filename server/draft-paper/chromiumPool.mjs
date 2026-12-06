@@ -57,6 +57,21 @@ let launchedAt = null
 let lastLaunchError = null // { at, code } of the latest failed launch, cleared by a good launch
 let lastUnexpectedDisconnectAt = null // cleared by the next good launch
 let closingIntentionally = false
+// BUB-325: one page kept across draft preview renders. Its paper fonts and
+// paged.js stay loaded, which took ~550 ms of every render on a fresh page.
+// Replaced after RESIDENT_PAGE_MAX_USES renders, after any failure, and with
+// its context. Renders are serialized by `queue`, so one page is enough.
+const RESIDENT_PAGE_MAX_USES = 40
+let residentPage = null
+let residentContext = null
+let residentUses = 0
+async function dropResidentPage() {
+  const page = residentPage
+  residentPage = null
+  residentContext = null
+  residentUses = 0
+  if (page) await page.close().catch(() => {})
+}
 
 function registerExitHookOnce() {
   if (exitHookRegistered) return
@@ -182,7 +197,7 @@ function failureFields(error) {
 // serialize, PDF — draft-desk-b's locked single-page-produces-both-
 // artifacts contract lives in paginationRenderer.mjs, not here); this
 // module closes the page afterward regardless of success or failure.
-export function withChromiumPage(task, { timing: callerTiming = null } = {}) {
+export function withChromiumPage(task, { timing: callerTiming = null, resident = false } = {}) {
   // BUB-323 A4: every task logs one `chromium-task` line (queue wait, phases,
   // outcome) tagged with the request that enqueued it. Callers that pass their
   // own timing object keep getting it filled in as before.
@@ -199,21 +214,35 @@ export function withChromiumPage(task, { timing: callerTiming = null } = {}) {
     timing.queueWaitMs = milliseconds(performance.now() - queuedAt)
     const setupAt = performance.now()
     const activeContext = await getContext(timing)
-    const page = await activeContext.newPage()
+    let page
+    if (resident) {
+      if (residentPage && (residentContext !== activeContext || residentPage.isClosed()
+        || residentUses >= RESIDENT_PAGE_MAX_USES)) await dropResidentPage()
+      if (!residentPage) {
+        residentPage = await activeContext.newPage()
+        residentContext = activeContext
+      }
+      residentUses += 1
+      page = residentPage
+    } else {
+      page = await activeContext.newPage()
+    }
     timing.pageSetupMs = milliseconds(performance.now() - setupAt - (timing.chromiumLaunchMs || 0))
     const renderAt = performance.now()
     try {
-      const result = await task(page)
+      const result = await task(page, { reused: resident && residentUses > 1 })
       ok = true
       return result
     } catch (error) {
       failure = error
+      // A failed render may leave the page in any state: never reuse it.
+      if (resident && page === residentPage) await dropResidentPage()
       throw error
     } finally {
       // Task time includes pagination, inspection and serialization; the
       // renderer records its nested PDF phase separately.
       timing.renderMs = milliseconds(performance.now() - renderAt - (timing.pdfMs || 0))
-      await page.close().catch(() => {})
+      if (!resident) await page.close().catch(() => {})
     }
   }
   const logTask = (error) => {
