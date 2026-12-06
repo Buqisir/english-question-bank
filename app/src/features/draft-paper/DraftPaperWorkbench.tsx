@@ -294,6 +294,43 @@ function listenUserScrollIntent(onUser: () => void): () => void {
 }
 
 /** 选中框的位置：内容盒子往外放，上下不压到同一页上左右重叠的别的组。 */
+// 一组在这一页上看得见的那一块：截到它所在页的版心（.pagedjs_area）里。分页时被挤到下一页的内容
+// 有时还撑在这一页的元素里（读后续写的分栏溢出，实测元素宽 2436px、版心只有 643px，高度撑到页底），
+// 不截的话选中框会把整张 A3 都框进去（Owner 2026-12-06 上手截图）。
+function visibleGroupRect(element: Element): DOMRect {
+  const box = element.getBoundingClientRect()
+  const area = element.closest('.pagedjs_area')
+  if (!area) return box
+  const clip = area.getBoundingClientRect()
+  const left = Math.max(box.left, clip.left)
+  let top = Math.max(box.top, clip.top)
+  // 卷头大标题和第一组叠在同一处起头（实测两者 top 相同）：框从标题下沿开始，不压在标题字上。
+  for (const heading of area.querySelectorAll('h1')) {
+    if (heading.closest('[data-group-id]')) continue
+    const rect = heading.getBoundingClientRect()
+    if (rect.top <= top + 1 && rect.bottom > top) top = rect.bottom
+  }
+  const right = Math.min(box.right, clip.right)
+  let bottom = Math.min(box.bottom, clip.bottom)
+  // 溢出到版心外的元素，高度也是撑开的（一直到页底）：底边改按这一页上真看得见的那几行字算。
+  if (box.right > clip.right + 1) {
+    const doc = element.ownerDocument
+    const range = doc.createRange()
+    const walker = doc.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    let seen = top
+    // 只看字（文字节点的行框）；块元素自己的框也是撑开的，不算。
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent?.trim()) continue
+      range.selectNodeContents(node)
+      for (const line of range.getClientRects()) {
+        if (line.width > 0 && line.height > 0 && line.left < clip.right && line.right > clip.left && line.top < clip.bottom) seen = Math.max(seen, Math.min(line.bottom, clip.bottom))
+      }
+    }
+    bottom = Math.min(bottom, seen)
+  }
+  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
+}
+
 function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
   let top = box.top - SELECT_OUTSET_Y_PX
   let bottom = box.top + box.height + SELECT_OUTSET_Y_PX
@@ -312,15 +349,22 @@ function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
 
 // 纸边投影（0 12px 32px）往外最多约 44px；iframe 会切掉画在自己外面的部分。
 const PREVIEW_SHADOW_GUTTER_PX = 48
-// 重排超过这么久还没回来，才压暗旧卷面、写「正在重排」（服务器一般 0.3 秒内回来）。
+// 重排超过这么久还没回来，才写「正在重排」（服务器一般 0.3 秒内回来）。不再压暗卷面。
 const SLOW_WAIT_MS = 1200
 // 连着改（连删几组、连点上移）只排最后那一次。服务器重排约 0.3 秒（BUB-325 常驻页），等太久反而显慢。
 const PAGINATION_DEBOUNCE_MS = 150
 
-// BUB-376 第 3 步「两拍」（Owner 2026-12-06 定稿）。第一拍（点下去那一下）：删的组压到 30%，挪、换的组压到 60%，
+// BUB-376 第 3 步「两拍」（Owner 2026-12-06 定稿）。第一拍（点下去那一下）：删的组原地收拢（见下），挪、换的组压到 60%，
 // 工具条淡出。第二拍（新卷面到了）：新旧两页同时交叉淡变（--motion-state 120ms），目标组看不见时滚过去
 // （220ms，停在离顶约 120px），位置真变了才闪一下雾蓝底（160 进、停 0.9 秒、220 出；删不闪）。
-const DIM_REMOVED_OPACITY = 0.3
+// 删的那一组不再压到 30% 干等（Owner 2026-12-06 12:12「不是一个连贯的动画」）：在旧页上原地收拢——
+// 先淡出（0–200ms），80ms 起高度收成 0（到 360ms），下面的内容跟着滑上来，选中框跟着下一组走；
+// 新卷面哪怕更早回来，也等收拢走完才换（Owner：「哪怕能快到极致，也不要太快，要有过渡的感觉」），换时交叉淡变 160ms。
+// 键盘删照「有用才动」直接收掉。借鉴 formkit/auto-animate（退场和补位同时）、WinJS 列表删除（中间不停顿）、iOS 列表删行（收高）。
+const COLLAPSE_FADE_MS = 200
+const COLLAPSE_HEIGHT_DELAY_MS = 80
+const COLLAPSE_HEIGHT_MS = 280
+const COLLAPSE_TOTAL_MS = COLLAPSE_HEIGHT_DELAY_MS + COLLAPSE_HEIGHT_MS
 const DIM_MOVING_OPACITY = 0.6
 const LANDING_SCROLL_MS = 220
 const LANDING_SCROLL_TOP_PX = 120
@@ -555,6 +599,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [movingGroupIds, setMovingGroupIds] = useState<readonly string[]>([])
   // 删后「下一组钉在原处」：删之前它在纸栏里的位置；新卷面换上那一下把窗口滚回去，旧页反着挪同样多，看着不跳。
   const removalAnchorRef = useRef<{ groupId: string; top: number } | null>(null)
+  // 原地收拢：哪一页（文档）上收了哪几组；收拢走到哪一刻（换新页要等到它）；下一次删是不是键盘做的（不动）；
+  // 收过以后换页那一下的交叉淡变放软到 160ms。
+  const collapsedRef = useRef<{ doc: Document | null; ids: Set<string> }>({ doc: null, ids: new Set() })
+  const collapseUntilRef = useRef(0)
+  const instantRemovalRef = useRef(false)
+  const softLeaveRef = useRef(false)
   // 排版没成功时退回去：上一次排好的题组表，和「没排成，已恢复 · 重试」提示。
   const renderedShapeRef = useRef<{ surface: string; shape: LayoutShape } | null>(null)
   const rollbackSeenRef = useRef<string | null>(null)
@@ -891,6 +941,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // 第 3 步第二拍：刚被换下来的旧页，盖在新页上面淡走（120ms），淡完卸掉。
     leaving: PreviewFrame | null
     leavingShift: number
+    leavingSoft?: boolean
   }>({ html: '', seq: 0, shown: null, loading: null, leaving: null, leavingShift: 0 })
   if (previewFrames.html !== previewHtml) {
     const seq = previewFrames.seq + 1
@@ -922,8 +973,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     : renderedPaginationKey !== paginationKey || layoutSavesPending > 0 || loadingFrame !== null
   const previewFailed = !sheetMode && !previewStale && paginationStatus === 'error'
   // 即时反馈（Owner 2026-12-06「操作立刻在旧页面上有反应」）：重排一般零点几秒就回来，
-  // 先不压整页桌色、不出那一行字，只挡着点；等过 SLOW_WAIT_MS 还没回来才压暗、写「正在重排」。
-  // 删掉的题组在旧页上立刻变淡（见下面 dimRemovedGroups 的 effect）。
+  // 先不出那一行字，只挡着点；等过 SLOW_WAIT_MS 还没回来才写「正在重排」（不压暗）。
+  // 删掉的题组在旧页上原地收拢（见 collapseRemovedGroups）。
   const [slowWait, setSlowWait] = useState(false)
   useEffect(() => {
     function markSlow() { setSlowWait(true) }
@@ -936,6 +987,88 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return () => window.clearTimeout(timer)
   }, [previewStale])
   const slowShown = useToastPresence(previewStale && slowWait ? 'slow' : null, 120).rendered !== null
+  // 原地收拢（见 COLLAPSE_* 上面的说明）。只改预览 iframe 里那几块的行内样式，不进打印稿和 PDF。
+  // 撤销删时那一组放回来：去掉行内样式，直接恢复（新卷面随后就到）。
+  function collapseRemovedGroups(doc: Document, removed: ReadonlySet<string>) {
+    const record = collapsedRef.current
+    if (record.doc !== doc) collapsedRef.current = { doc, ids: new Set() }
+    const done = collapsedRef.current.ids
+    const blocksOf = (id: string) => Array.from(doc.querySelectorAll<HTMLElement>(`[data-group-id="${CSS.escape(id)}"]`))
+    for (const id of [...done]) {
+      if (removed.has(id)) continue
+      done.delete(id)
+      for (const el of blocksOf(id)) el.removeAttribute('data-collapsing')
+      for (const el of blocksOf(id)) for (const prop of ['height', 'opacity', 'overflow', 'box-sizing', 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom', 'transition']) el.style.removeProperty(prop)
+    }
+    const fresh = [...removed].filter((id) => !done.has(id))
+    if (fresh.length === 0) return
+    const instant = instantRemovalRef.current || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    instantRemovalRef.current = false
+    const blocks = fresh.flatMap((id) => { done.add(id); return blocksOf(id) })
+    // 高度由脚本逐帧收（不用 CSS 过渡）：同一帧里收完一点、马上量下一组、挪选中框，框和字一起走，不慢一拍。
+    // 透明度照旧用 CSS 过渡。每一块从现在的高度、外边距、内边距收到 0。
+    const sides = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom'] as const
+    const from = blocks.map((el) => {
+      const style = doc.defaultView?.getComputedStyle(el)
+      return { el, height: el.getBoundingClientRect().height, sides: sides.map((side) => Number.parseFloat(style?.[side] ?? '0') || 0) }
+    })
+    const apply = (progress: number) => {
+      for (const block of from) {
+        block.el.style.height = `${block.height * (1 - progress)}px`
+        sides.forEach((side, index) => { block.el.style[side] = `${block.sides[index] * (1 - progress)}px` })
+      }
+    }
+    for (const block of from) {
+      block.el.setAttribute('data-collapsing', '')
+      block.el.style.boxSizing = 'border-box'
+      block.el.style.overflow = 'hidden'
+      block.el.style.transition = instant ? 'none' : `opacity ${COLLAPSE_FADE_MS}ms ease-out`
+      block.el.style.opacity = '0'
+    }
+    softLeaveRef.current = !instant
+    if (instant) {
+      apply(1)
+      collapseUntilRef.current = 0
+      setSheetVersion((version) => version + 1)
+      return
+    }
+    apply(0)
+    const start = performance.now()
+    collapseUntilRef.current = start + COLLAPSE_TOTAL_MS
+    // 和 Material「标准」缓动同一条曲线 cubic-bezier(0.4, 0, 0.2, 1)，这里用三次方近似的缓进缓出。
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const step = (time: number) => {
+      if (collapsedRef.current.doc !== doc) return
+      const t = Math.min(1, Math.max(0, (time - start - COLLAPSE_HEIGHT_DELAY_MS) / COLLAPSE_HEIGHT_MS))
+      apply(ease(t))
+      followRings()
+      if (t < 1) window.requestAnimationFrame(step)
+      else setSheetVersion((version) => version + 1)
+    }
+    window.requestAnimationFrame(step)
+  }
+  // 收拢途中直接挪选中框（不等 React 重画）：量每一组现在的位置，照 selectionRingBox 摆。收完由正常的重量接手。
+  function followRings() {
+    const col = paperColRef.current
+    if (!col) return
+    const measured = new Map<string, PaperBox[]>()
+    for (const item of nonMissingItems) {
+      const geometry = measureGroupGeometry(item.groupId)
+      if (geometry) measured.set(item.groupId, geometry.blocks)
+    }
+    const all = [...measured.entries()]
+    const seen = new Map<string, number>()
+    for (const ring of col.querySelectorAll<HTMLElement>('.draft-selection-ring[data-ring-group-id]')) {
+      const id = ring.dataset.ringGroupId ?? ''
+      const index = seen.get(id) ?? 0
+      seen.set(id, index + 1)
+      const block = measured.get(id)?.[index]
+      if (!block) continue
+      const box = selectionRingBox(block, all.flatMap(([other, boxes]) => (other === id ? [] : boxes)))
+      ring.style.top = `${box.top}px`
+      ring.style.height = `${box.height}px`
+    }
+  }
   // 删掉（含正在删、还能撤销的）题组：旧页上那一组立刻变淡，新分页换上来时它已经不在了。
   // 撤销删时左栏把它放回来，这里随之恢复。样式只写进预览 iframe 自己的文档，不进打印稿和 PDF。
   useEffect(() => {
@@ -948,6 +1081,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       const id = section.dataset.groupId
       if (id && !kept.has(id)) removed.add(id)
     }
+    collapseRemovedGroups(doc, removed)
     let style = doc.getElementById('draft-optimistic-dim')
     if (!style) {
       style = doc.createElement('style')
@@ -957,9 +1091,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // 第 3 步第一拍：挪、换的那一组压到 60%，等新卷面到了随旧页一起淡走。
     const moving = previewStale ? movingGroupIds.filter((id) => !removed.has(id)) : []
     const rule = (ids: Iterable<string>, opacity: number) => `  ${[...ids].map(id => `section.question-group[data-group-id="${CSS.escape(id)}"]`).join(',\n  ')} { opacity: ${opacity}; }`
-    style.textContent = removed.size === 0 && moving.length === 0 ? '' : `@media screen {
+    style.textContent = moving.length === 0 ? '' : `@media screen {
   section.question-group { transition: opacity 120ms ease-out; }
-${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0 ? rule(moving, DIM_MOVING_OPACITY) : ''].filter(Boolean).join('\n')}
+${rule(moving, DIM_MOVING_OPACITY)}
 }`
   }, [railItems, previewReady, sheetMode, shownFrame?.id, previewStale, movingGroupIds])
   // 第一拍压暗的组：卷面跟上了（或没改成）就不再压。
@@ -1076,21 +1210,33 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
         ? shownEl.contentDocument?.activeElement?.closest<HTMLElement>('[data-group-id]')?.dataset.groupId ?? null
         : null
       carryFocusGroupRef.current = focused
+      // 删后钉位按换页这一刻下一组在屏幕上的位置算（旧页上刚收拢过，它已经往上走了）。
+      const anchor = removalAnchorRef.current
+      const anchorNow = anchor ? measureGroupGeometry(anchor.groupId) : null
+      if (anchor && anchorNow) removalAnchorRef.current = { groupId: anchor.groupId, top: anchorNow.blocks[0].top }
       swappedFrameRef.current = frameId
+      const soft = softLeaveRef.current
+      softLeaveRef.current = false
       setPreviewFrames((current) => current.loading?.id === frameId
         // 换纸型（A4↔A3）不交叉淡变：纸框跟着新页一下变了，旧页在新框里对不上，直接换。
-        ? { ...current, shown: current.loading, loading: null, leaving: current.shown?.a3 === current.loading.a3 ? current.shown : null, leavingShift: 0 }
+        ? { ...current, shown: current.loading, loading: null, leaving: current.shown?.a3 === current.loading.a3 ? current.shown : null, leavingShift: 0, leavingSoft: soft }
         : current)
     }
     // Force a layout first so the page's text has asked for its fonts; on a cold
     // cache fonts.ready would otherwise resolve before any font started loading.
     void doc.body?.offsetHeight
+    // 旧页上的收拢还没走完：等它走完再换，不抢拍。
+    const swapAfterCollapse = () => {
+      const wait = collapseUntilRef.current - performance.now()
+      if (wait > 0) window.setTimeout(swap, wait)
+      else swap()
+    }
     const fontsReady = doc.fonts?.ready
-    if (fontsReady) fontsReady.then(swap, swap)
-    else swap()
+    if (fontsReady) fontsReady.then(swapAfterCollapse, swapAfterCollapse)
+    else swapAfterCollapse()
   }
   function dropLeavingFrame(frameId: number) {
-    setPreviewFrames((current) => (current.leaving?.id === frameId ? { ...current, leaving: null, leavingShift: 0 } : current))
+    setPreviewFrames((current) => (current.leaving?.id === frameId ? { ...current, leaving: null, leavingShift: 0, leavingSoft: false } : current))
   }
   // 淡走的动画没跑完（标签页在后台、动画被关掉）也按时卸掉旧页。
   useEffect(() => {
@@ -1199,7 +1345,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
       height: rect.height * previewScale,
     })
     const elements = Array.from(doc.querySelectorAll<HTMLElement>(`[data-group-id="${CSS.escape(groupId)}"]`))
-    const blocks = elements.map((element) => toCol(element.getBoundingClientRect())).filter((box) => box.width > 0 && box.height > 0)
+    const blocks = elements.map((element) => toCol(visibleGroupRect(element))).filter((box) => box.width > 0 && box.height > 0)
     if (blocks.length === 0) return null
     const page = toCol((elements[0].closest('.preview-page') ?? elements[0]).getBoundingClientRect())
     return { blocks, page: { top: page.top, left: page.left, width: page.width } }
@@ -1240,7 +1386,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
       const page = pageEls.indexOf(element.closest<HTMLElement>('.preview-page') as HTMLElement)
       const groupId = element.dataset.groupId
       if (page < 0 || !groupId) continue
-      const box = element.getBoundingClientRect()
+      const box = visibleGroupRect(element)
       if (!box.height) continue
       blocks.push({ groupId, page, top: box.top - rects[page].top, bottom: box.bottom - rects[page].top })
     }
@@ -1370,6 +1516,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     } else if (onPaper && event.key === 'Delete' && !event.altKey && !event.repeat) {
       event.preventDefault()
       const from = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
+      instantRemovalRef.current = true
       removeFromGroupMenu(selectedItem, from)
     }
   }
@@ -3146,7 +3293,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
                     onAnimationEnd={frame === leavingFrame ? () => dropLeavingFrame(frame.id) : undefined}
                     tabIndex={frame === shownFrame ? undefined : -1}
                     aria-hidden={frame === shownFrame ? undefined : true}
-                    className={frame === shownFrame ? undefined : frame === loadingFrame ? 'draft-preview-loader' : 'draft-preview-leaving'}
+                    className={frame === shownFrame ? undefined : frame === loadingFrame ? 'draft-preview-loader' : previewFrames.leavingSoft ? 'draft-preview-leaving is-soft' : 'draft-preview-leaving'}
                     style={{
                       ...(frame === leavingFrame && previewFrames.leavingShift ? { translate: `0 ${previewFrames.leavingShift}px` } : null),
                       height: `${nativeContentHeight}px`,

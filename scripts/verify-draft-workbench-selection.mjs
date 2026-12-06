@@ -327,6 +327,8 @@ try {
   await page.keyboard.press('Delete')
   await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-4'))
   await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
+  // 删后原地收拢时下一组的选中框立刻就在（不等新卷面）；卷面排好、工具条不忙了再按第二下。
+  await page.waitForFunction(() => document.querySelector('.eqb-object-toolbar') && !document.querySelector('.eqb-object-toolbar[data-busy]'))
   await page.keyboard.press('Delete')
   await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2'))
   failNextRestore = true

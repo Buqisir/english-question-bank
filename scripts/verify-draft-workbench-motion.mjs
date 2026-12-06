@@ -190,15 +190,53 @@ try {
   await settle()
   await select('group-A-4')
   const before = await screenTop('group-A-5')
-  saveDelay = 400
+  // 删除改成原地收拢（Owner 2026-12-06 12:12）：删的组淡出、高度收成 0，下一组跟着滑上来，选中框跟着走；
+  // 新卷面哪怕 0.1 秒就回来，也等收拢走完（360ms）才换；换页那一下下一组不跳。每一帧记下一组的字和选中框在屏幕上的位置。
+  saveDelay = 100
+  await page.evaluate(() => {
+    const samples = []
+    window.__collapseSamples = samples
+    const start = performance.now()
+    const step = () => {
+      const iframe = document.querySelector('iframe[title="草稿卷 A4 预览"]')
+      const el = iframe?.contentDocument?.querySelector('[data-group-id="group-A-5"]')
+      const ring = document.querySelector('.draft-selection-ring[data-ring-group-id="group-A-5"]')
+      const box = iframe?.getBoundingClientRect()
+      const scale = box && iframe.offsetHeight ? box.height / iframe.offsetHeight : 1
+      samples.push({
+        t: performance.now() - start,
+        text: el && box ? box.top + el.getBoundingClientRect().top * scale : null,
+        ring: ring ? ring.getBoundingClientRect().top : null,
+        leaving: Boolean(document.querySelector('iframe.draft-preview-leaving')),
+        removed: !iframe?.contentDocument?.querySelector('[data-group-id="group-A-4"]'),
+      })
+      if (performance.now() - start < 1600) requestAnimationFrame(step)
+    }
+    window.__collapseStart = () => requestAnimationFrame(step)
+  })
+  await page.evaluate(() => window.__collapseStart())
   await menu('移除')
-  await settle(150)
-  check('beat 1: the removed group dims to 30%', await opacityIn('group-A-4') === 0.3, String(await opacityIn('group-A-4')))
+  await settle(120)
+  const midOpacity = await opacityIn('group-A-4')
+  check('beat 1: the removed group fades out (not a fixed dim)', midOpacity !== null && midOpacity < 0.9 && midOpacity > 0, String(midOpacity))
   await page.waitForFunction(() => !document.querySelector('iframe[title="草稿卷 A4 预览"]')?.contentDocument?.querySelector('[data-group-id="group-A-4"]'))
   await landed()
+  await settle(1300)
+  const samples = await page.evaluate(() => window.__collapseSamples)
+  const firstSwap = samples.find((sample) => sample.leaving || sample.removed)
+  check('the new layout waits until the collapse has run (≥ 340ms)', firstSwap !== undefined && firstSwap.t >= 340, String(firstSwap?.t))
+  const tops = samples.filter((sample) => sample.text !== null)
+  const lowest = Math.min(...tops.map((sample) => sample.text))
+  check('the next group slides up into the gap', before !== null && lowest < before - 20, JSON.stringify({ before, lowest }))
+  const backJumps = tops.slice(1).filter((sample, i) => sample.text - tops[i].text > 2)
+  check('the next group never jumps back down (collapse, swap and landing are one motion)', backJumps.length === 0, JSON.stringify(backJumps.slice(0, 3)))
+  const ringGaps = samples.filter((sample) => sample.text !== null && sample.ring !== null).map((sample) => sample.ring - sample.text)
+  // 框的上沿贴着上一组时收在缝里（selectionRingBox），收拢途中这段缝会变，差几像素正常；慢一拍时差几十像素
+  check('the selection ring follows the next group while it slides', ringGaps.length > 5 && Math.max(...ringGaps) - Math.min(...ringGaps) < 8, JSON.stringify([Math.min(...ringGaps), Math.max(...ringGaps)]))
+  check('no whole-paper dark mask while waiting', await page.evaluate(() => !document.querySelector('.draft-a4-wait.is-slow') || getComputedStyle(document.querySelector('.draft-a4-wait')).backgroundColor === 'rgba(0, 0, 0, 0)'))
   const after = await screenTop('group-A-5')
   check('after a removal the next group is selected', JSON.stringify(await selected()) === '["group-A-5"]', JSON.stringify(await selected()))
-  check('after a removal the next group stays where it was on screen', before !== null && after !== null && Math.abs(after - before) < 3, JSON.stringify({ before, after }))
+  check('after a removal the next group stays where the collapse left it', after !== null && Math.abs(after - tops.at(-1).text) < 3, JSON.stringify({ after, last: tops.at(-1).text }))
   check('a removal does not flash', (await flashing()).length === 0)
 
   // 5. 撤销删：落地闪

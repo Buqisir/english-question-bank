@@ -355,11 +355,8 @@
     pointer-events: auto;
   }
 
-  /* 即时反馈（Owner 2026-12-06）：重排一般零点几秒就回来，先只挡点不压暗，删掉的题组在旧页上自己变淡；
-     等过 1.2 秒（DraftPaperWorkbench.tsx SLOW_WAIT_MS）还没回来才压这层桌色、出那一行字。 */
-  .draft-a4-wait.is-waiting.is-slow {
-    background: color-mix(in srgb, var(--eqb-color-desk) 60%, transparent);
-  }
+  /* 即时反馈（Owner 2026-12-06）：重排一般零点几秒就回来，只挡点不压暗；等过 1.2 秒（DraftPaperWorkbench.tsx SLOW_WAIT_MS）
+     还没回来只出那一行字。整页压桌色去掉了（Owner 2026-12-06 12:12：删除时「全面灰暗」把动作切断了）。 */
 
   /* 改动已保存、卷面没刷新（DraftPaperWorkbench.tsx previewOutdated，2026-12-02）：旧卷面是改之前的样子，
      删掉的题组还印在上面，和「正在重排」一样压一层桌色，看着不像现在的卷。和 .is-waiting 不同：不挡点和滚，
@@ -848,6 +845,11 @@
   position: absolute;
   top: 0;
   z-index: 1;
+}
+
+/* 删后原地收拢走完再换页（DraftPaperWorkbench.tsx COLLAPSE_*）：这一下交叉淡变放软到 160ms（Owner 2026-12-06「要有过渡的感觉」）。 */
+.draft-a4-sheet iframe.draft-preview-leaving.is-soft {
+  animation-duration: 160ms;
 }
 
 @keyframes draft-preview-leave {
