@@ -33,7 +33,7 @@ other than exactly 1..N fail closed. Each shard runs its scripts longest first.
 
 Two long checks are registered as parts so that LPT can place them
 (`splitChecks` in `scripts/verify-ci.mjs`): `verify-promotion-worker` runs as a
-pre-matrix part plus four fault-matrix slices (each slice starts from the same
+pre-matrix part plus six fault-matrix slices (each slice starts from the same
 seed database and seed-time files snapshot), and the page-boundary node:test
 files of `verify-nck1-ocr-source-evidence` run as their own registered entries. `verify-universal-nck1-publish` runs as
 three parts (analyses, top-level fixtures, publication functions) in the e2e

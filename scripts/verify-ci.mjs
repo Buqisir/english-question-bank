@@ -430,6 +430,8 @@ const splitChecks = Object.freeze({
     'scripts/verify-promotion-worker-faults-2.mjs',
     'scripts/verify-promotion-worker-faults-3.mjs',
     'scripts/verify-promotion-worker-faults-4.mjs',
+    'scripts/verify-promotion-worker-faults-5.mjs',
+    'scripts/verify-promotion-worker-faults-6.mjs',
   ]),
   'scripts/verify-universal-nck1-publish.mjs': Object.freeze([
     'scripts/verify-universal-nck1-publish-analyses.mjs',

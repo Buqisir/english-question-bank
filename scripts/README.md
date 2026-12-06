@@ -389,10 +389,12 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-universal-nck1-publish-publication.mjs` | CI part of `verify-universal-nck1-publish.mjs`: source-reference publication, Owner HTTP/browser promotion, CLI promotion and hydration | yes |
 | `verify-promotion-worker.mjs` | Independent bounded promotion supervisor/executor: durable receipts, cache invalidation, exact replay, host-slot exclusion, same-lease retained native-group admission, and named independent exit/forged/truncated/out-of-order/native deadline/RSS/OOM failures with exact durable reasons and process-group death before cleanup | yes |
 | `verify-promotion-worker-pre.mjs` | CI part of `verify-promotion-worker.mjs`: everything before the fault matrix (receipts, cache invalidation, exact replay, slot exclusion, native-group admission, process-exit sampling, migrations) | yes |
-| `verify-promotion-worker-faults-1.mjs` | CI part of `verify-promotion-worker.mjs`: fault-matrix slice 1 of 4 (trials 1, 5, 9, …) from the seed DB and seed-time files snapshot; fails if the slice selects no trial | yes |
-| `verify-promotion-worker-faults-2.mjs` | Fault-matrix slice 2 of 4, as above | yes |
-| `verify-promotion-worker-faults-3.mjs` | Fault-matrix slice 3 of 4, as above | yes |
-| `verify-promotion-worker-faults-4.mjs` | Fault-matrix slice 4 of 4, as above | yes |
+| `verify-promotion-worker-faults-1.mjs` | CI part of `verify-promotion-worker.mjs`: fault-matrix slice 1 of 6 (trials 1, 7, 13, …) from the seed DB and seed-time files snapshot; fails if the slice selects no trial | yes |
+| `verify-promotion-worker-faults-2.mjs` | Fault-matrix slice 2 of 6, as above | yes |
+| `verify-promotion-worker-faults-3.mjs` | Fault-matrix slice 3 of 6, as above | yes |
+| `verify-promotion-worker-faults-4.mjs` | Fault-matrix slice 4 of 6, as above | yes |
+| `verify-promotion-worker-faults-5.mjs` | Fault-matrix slice 5 of 6, as above | yes |
+| `verify-promotion-worker-faults-6.mjs` | Fault-matrix slice 6 of 6, as above | yes |
 | `verify-paper-header-title.mjs` | Subject-free first-page title: suffix/bracket/adjacent-grade rules and lexical counterexamples; opt-in only via import config; Publication `paperHeader` binding rejects invalid, digest-recomputed or compatibility-asset injected titles; historical papers keep their title | yes |
 | `verify-nck1-analyzed-package-candidate.mjs` | Trusted NCK1 analyzed-package import: candidate keeps its historical authority distinct from the current raw-materialization authority; analysis-member changes invalidate confirmation; unrelated JSON pointers and fake MP3 bytes are rejected | yes |
 | `verify-scoped-publication.mjs` | Rejects missing Owner grants, cross-paper capabilities, expired/revoked or replaced approvals, concurrent revoke/redeem overwrites, lost-response renewal and implicit publication retries; preserves exact v2/v3 public identity and reloadable two-step confirmation | yes |
