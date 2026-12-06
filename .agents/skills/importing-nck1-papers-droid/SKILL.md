@@ -12,7 +12,7 @@ Read before the first paper of a session:
 
 - [Import rules](../../../docs/import/rules.md): the nine rules R1–R9, where each
   declaration goes, and which step to redo after a change. They override older
-  wording elsewhere.
+  import wording elsewhere; AGENTS.md still wins.
 - [Droid fast path](../../../docs/import/droid-fast-path.md): command options,
   helper commands, batch runs, PDF inspection and known pitfalls.
 
@@ -54,7 +54,8 @@ Copy this checklist per paper and tick it off.
 4. Dispatch the printed round-2 prompts (summaries, metadata, listening) in
    parallel. Judge every listening boundary left `review_required` by
    [R6](../../../docs/import/rules.md#r6-听力边界由-agent-判到-001-秒); rerun a drifting
-   window with `fast-import.mjs asr-extra <id> --start … --end … --tag …`.
+   window with `fast-import.mjs asr-extra <id> --start … --end … --tag …`, then
+   resume that worker with the new evidence paths.
 5. For each new real exam, write the lecture and run the dual review in the
    [contract](../../../docs/import/agent-contract.md#当前公共卷增量与消费者).
 6. `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets
@@ -75,10 +76,12 @@ are reused by ID; do not redispatch workers.
 - A failure you cannot classify: read `fast/logs/<step>.log`, fix the cause
   (data by declaration, tooling under the root delivery rule), and record it.
   Never edit outputs, locks or state to pass a gate.
-- Run Review-bound steps one paper at a time (R7). No formal verification suites
+- Run Review-bound steps one paper at a time (R7). Only `batch-run.mjs` enforces
+  this with a lock; when you drive `fast-import.mjs` directly, serialize yourself.
+  No formal verification suites
   before the Owner says Ship.
-- A tooling fix also updates [rules.md](../../../docs/import/rules.md#改规则的流程)
-  in the same commit.
+- A fix that changes import behavior also updates
+  [rules.md](../../../docs/import/rules.md#改规则的流程) in the same commit.
 
 ## Deliver
 

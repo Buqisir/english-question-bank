@@ -533,7 +533,7 @@ report PRE-PUBLISH and skip the "did the copy step run" check.
 ## 8. Publish (local DB only — hard discipline from `scripts/import-pipeline/README.md`)
 
 > **已退役（Owner 2026-12-04 定）：** Agent 不运行本步。试卷由 Owner 在[审卷页](https://eqbank.cc/?view=ops-review)发布，
-> 见[导题合同](agent-contract.md#历史-cli-发布与恢复已退役)。下面的命令只作历史记录。
+> 见[导题合同](agent-contract.md#历史-cli-发布与恢复已退役)。本步及其后依赖本地发布的第 9、10 步只作历史记录。
 
 ```bash
 # 1. Stop the local API to release the SQLite write lock:
