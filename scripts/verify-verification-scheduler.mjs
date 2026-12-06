@@ -21,7 +21,9 @@ const registry = JSON.parse(execFileSync(process.execPath, [
   'scripts/verify-ci.mjs', '--list-json',
 ], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }))
 const transferredScripts = [
-  'scripts/verify-universal-nck1-publish.mjs',
+  'scripts/verify-universal-nck1-publish-analyses.mjs',
+  'scripts/verify-universal-nck1-publish-fixtures.mjs',
+  'scripts/verify-universal-nck1-publish-publication.mjs',
   'scripts/verify-universal-nck1-image-source-bundle.mjs',
   'scripts/verify-paper-canonical-legacy-opaque-writing-rendered-behavior.mjs',
   'scripts/verify-paper-canonical-seven-choices-rendered-behavior.mjs',
@@ -86,8 +88,15 @@ const ocrWorker = 'scripts/verify-import-review-ocr-worker.mjs'
 const ocrPolicy = verificationSchedulingPolicy(ocrWorker, readFileSync(new URL(`../${ocrWorker}`, import.meta.url), 'utf8'))
 assert.equal(ocrPolicy.exclusive, true)
 assert.equal(verificationSchedulingPolicy('other/verify-import-review-ocr-worker.mjs', '').exclusive, false)
-assert.equal(planFor('--pack', 'all', '--lane', 'verify', '--shard', '2').scripts[0], ocrWorker,
-  'the exclusive OCR check runs before the shared queue')
+{
+  const { verificationShardCounts } = await import('./lib/verificationShards.mjs')
+  const shards = Array.from({ length: verificationShardCounts.verify }, (_, index) =>
+    planFor('--pack', 'all', '--lane', 'verify', '--shard', String(index + 1)).scripts)
+  const ocrShard = shards.find(scripts => scripts.includes(ocrWorker))
+  const leadingExclusive = ocrShard.slice(0, ocrShard.findIndex(script =>
+    !verificationSchedulingPolicy(script, readFileSync(new URL(`../${script}`, import.meta.url), 'utf8')).exclusive))
+  assert(leadingExclusive.includes(ocrWorker), 'the exclusive OCR check runs before the shared queue on its runner')
+}
 const items = [
   { name: 'a', delay: 35, status: 0, resourceKeys: [], exclusive: false },
   { name: 'render-a', delay: 20, status: 1, resourceKeys: ['browser-render'], exclusive: false },

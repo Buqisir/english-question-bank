@@ -29,7 +29,7 @@ import {
 
 import {
   createVerificationShards,
-  e2eRenderShardOverrides,
+  verificationShardCounts,
   verificationShardScripts,
 } from './lib/verificationShards.mjs'
 
@@ -418,7 +418,46 @@ const importPaperScripts = uniqueRegistered([
   'scripts/verify-figure-render.mjs',
   'scripts/verify-import-paper-routing.mjs',
 ])
-const packs = Object.freeze({
+// Owner 2026-12-06 (CI split across runners): a long check runs as several
+// registered entries so the parts can land on different runners. Packs and
+// change classification are written against the original check; every pack
+// that selects it runs all of its parts. A parent listed among its own parts
+// still runs; otherwise only the parts run.
+const splitChecks = Object.freeze({
+  'scripts/verify-promotion-worker.mjs': Object.freeze([
+    'scripts/verify-promotion-worker-pre.mjs',
+    'scripts/verify-promotion-worker-faults-1.mjs',
+    'scripts/verify-promotion-worker-faults-2.mjs',
+    'scripts/verify-promotion-worker-faults-3.mjs',
+    'scripts/verify-promotion-worker-faults-4.mjs',
+    'scripts/verify-promotion-worker-faults-5.mjs',
+    'scripts/verify-promotion-worker-faults-6.mjs',
+  ]),
+  'scripts/verify-universal-nck1-publish.mjs': Object.freeze([
+    'scripts/verify-universal-nck1-publish-analyses.mjs',
+    'scripts/verify-universal-nck1-publish-fixtures.mjs',
+    'scripts/verify-universal-nck1-publish-publication.mjs',
+  ]),
+  'scripts/verify-review-publication-content.mjs': Object.freeze([
+    'scripts/verify-review-publication-content-main.mjs',
+    'scripts/verify-review-publication-content-v2.mjs',
+    'scripts/verify-review-publication-content-v3.mjs',
+    'scripts/verify-review-publication-content-v4.mjs',
+  ]),
+  'scripts/verify-nck1-ocr-source-evidence.mjs': Object.freeze([
+    'scripts/verify-nck1-ocr-source-evidence.mjs',
+    // Previously run inside verify-nck1-ocr-source-evidence with --test-concurrency=1.
+    'scripts/import-pipeline/ocr-page-top-figures.test.mjs',
+    'scripts/import-pipeline/materialization-paragraph-joins-public.test.mjs',
+    'scripts/import-pipeline/materialization-listening-source.test.mjs',
+    'scripts/import-pipeline/in-image-option-labels.test.mjs',
+    'scripts/import-pipeline/ocr-option-emphasis.test.mjs',
+  ]),
+})
+const expandSplitChecks = scripts => [...new Set(scripts.flatMap(script => splitChecks[script] ?? [script]))]
+const splitParentOf = file => Object.keys(splitChecks).find(parent => splitChecks[parent].includes(file))
+const unsplitRegistryScripts = Object.freeze([...registry.scripts])
+const unsplitPacks = Object.freeze({
   ui: uniqueRegistered(uiScripts),
   'paper-data': uniqueRegistered(paperDataScripts),
   'import-paper': importPaperScripts,
@@ -427,6 +466,9 @@ const packs = Object.freeze({
   security: uniqueRegistered(securityScripts),
   all: [...registry.scripts],
 })
+const packs = Object.freeze(Object.fromEntries(Object.entries(unsplitPacks)
+  .map(([name, scripts]) => [name, expandSplitChecks(scripts)])))
+registry.scripts = expandSplitChecks(registry.scripts)
 
 function argumentValues(flag) {
   const values = []
@@ -463,22 +505,24 @@ function changedPlan(files) {
   // A registered verification script or test changes no production seam
   // directly, so it resolves to the domain of the pack tier that already covers
   // it; a script covered only by Full keeps the existing fallback behavior.
-  const verificationDomain = (file) => {
+  const verificationDomain = (changed) => {
     // The runner is the CI toolchain itself: it keeps the Full escalation.
-    if (file === 'scripts/verify-ci.mjs') return 'unknown'
-    if (!registry.scripts.includes(file)) return null
-    if (packs['paper-data'].includes(file)) return 'paper-data'
-    if (packs.security.includes(file)) return 'security'
-    if (packs['import-paper'].includes(file)) return 'import-paper'
-    if (packs.paper.includes(file)) return 'paper'
-    if (packs.feature.includes(file)) return 'feature'
-    if (packs.ui.includes(file)) return 'ui'
+    if (changed === 'scripts/verify-ci.mjs') return 'unknown'
+    // A split part classifies as the check it was split from.
+    const file = splitParentOf(changed) ?? changed
+    if (!unsplitRegistryScripts.includes(file)) return null
+    if (unsplitPacks['paper-data'].includes(file)) return 'paper-data'
+    if (unsplitPacks.security.includes(file)) return 'security'
+    if (unsplitPacks['import-paper'].includes(file)) return 'import-paper'
+    if (unsplitPacks.paper.includes(file)) return 'paper'
+    if (unsplitPacks.feature.includes(file)) return 'feature'
+    if (unsplitPacks.ui.includes(file)) return 'ui'
     return 'unknown'
   }
   // Unregistered test/verification helpers do not escalate a PR on their own:
   // they change no production seam, so they contribute no domain (like .md).
   const testHelperPattern = /(?:^|\/)[^/]*(?:\.test|Fixture)\.mjs$/u
-  const isTestHelper = (file) => !registry.scripts.includes(file)
+  const isTestHelper = (file) => !registry.scripts.includes(file) && !unsplitRegistryScripts.includes(file)
     && (testHelperPattern.test(file)
       || /^scripts\/verify-[^/]*\.mjs$/u.test(file)
       || (file.startsWith('test-fixtures/') && !touchesAny([file], paperDataPatterns)))
@@ -707,10 +751,12 @@ function verificationPlan() {
 let plan
 let concurrency
 try {
-  const shardAllocations = {
-    verify: createVerificationShards(verificationLaneScripts(registry.scripts, 'verify')),
-    e2e: createVerificationShards(verificationLaneScripts(registry.scripts, 'e2e'), e2eRenderShardOverrides),
+  const policyOf = (script) => {
+    const policy = verificationSchedulingPolicy(script, readFileSync(path.join(rootDir, script), 'utf8'))
+    return { serial: policy.resourceKeys.includes('browser-render'), exclusive: policy.exclusive }
   }
+  const shardAllocations = Object.fromEntries(['verify', 'e2e'].map(lane => [lane, createVerificationShards(
+    verificationLaneScripts(registry.scripts, lane), { count: verificationShardCounts[lane], policyOf })]))
   plan = verificationPlan()
   const lanes = argumentValues('--lane')
   const laneFlagCount = process.argv.filter((arg) => arg === '--lane').length
@@ -737,6 +783,7 @@ if (process.argv.includes('--list-json')) {
   console.log(JSON.stringify({
     ...registry,
     packs,
+    splitChecks,
     scheduling: {
       availableParallelism: availableParallelism(),
       concurrency,

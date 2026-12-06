@@ -28,7 +28,14 @@ assert.equal(materialization.pack, 'import-paper')
 const ownershipGuard = 'scripts/verify-paper-group-ownership.mjs'
 assert.equal(materialization.scripts.filter(script => script === ownershipGuard).length, 1,
   'import pack runs the ownership layer exactly once')
-const importFailureLayers = materialization.scripts.filter(script => script !== ownershipGuard)
+// CI registers some long checks as parts (verify-ci.mjs splitChecks); count each
+// parent check once so the bounds keep measuring independent failure layers.
+const { splitChecks } = JSON.parse(spawnSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'], {
+  cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+}).stdout)
+const parentOf = script => Object.keys(splitChecks).find(parent => splitChecks[parent].includes(script)) ?? script
+const materializationChecks = [...new Set(materialization.scripts.map(parentOf))]
+const importFailureLayers = materializationChecks.filter(script => script !== ownershipGuard)
 assert(importFailureLayers.length >= 10, 'import pack keeps independent failure layers')
 assert(importFailureLayers.length <= 32, 'import pack includes signal audio, Review target, summary, search metadata and public consumer failure layers')
 for (const required of [
@@ -58,7 +65,7 @@ for (const required of [
   'scripts/verify-print-renderer.mjs',
   'scripts/verify-figure-render.mjs',
 ]) {
-  assert(materialization.scripts.includes(required), `${required} remains an independent import failure layer`)
+  assert(materializationChecks.includes(required), `${required} remains an independent import failure layer`)
 }
 
 const raster = plan('server/paper-canonical/pdfRegionRaster.mjs')

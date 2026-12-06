@@ -16,36 +16,55 @@ thread, but neither a notification nor its absence changes the Checks.
 PRs still need current-main ancestry and strict/up-to-date protection.
 
 The selected pack is partitioned into disjoint `verify` and `e2e` lanes.
-Six independent runner workspaces resolve the same immutable event through
-the same trusted-base planner; lane/shard selection never changes risk or pack
-selection. `verify-1`/`verify-2` and `e2e-render-1`/`e2e-render-2` partition their lanes using the balance
-overrides in `scripts/lib/verificationShards.mjs`; unlisted registry paths use
-their SHA-256 integer modulo 2 plus 1. New scripts need no shard registration;
-add an explicit override only to rebalance. Before selecting a pack, the runner
-generates the full allocation and asserts no duplicates or omissions against the
-entire registry for each lane. Stale overrides and shard keys other than exactly
-`{1, 2}` fail closed. Filtering preserves registry order within each shard.
+Eighteen independent runner workspaces (Owner 2026-12-06: use the free
+20-job concurrency, leave two for rollback/deploy) resolve the same immutable
+event through the same trusted-base planner; lane/shard selection never changes
+risk or pack selection. The worker list lives in
+`scripts/lib/verifyWorkflowJobs.mjs`: `verify-1`..`verify-12`, `e2e-seams-1`,
+`e2e-seams-2` and `e2e-render-1`..`e2e-render-4`. `scripts/lib/verificationShards.mjs`
+packs each lane's full registry into those shards by longest-processing-time
+first, using measured medians in `scripts/lib/verificationDurations.json`
+(refresh with `node scripts/update-verification-durations.mjs`; unknown scripts
+count 30s). A shard's cost counts its two slots, and its browser-render and
+exclusive scripts serially. New scripts need no shard registration. Before
+selecting a pack, the runner generates the full allocation and asserts no
+duplicates or omissions against the entire registry for each lane; shard keys
+other than exactly 1..N fail closed. Each shard runs its scripts longest first.
+
+Two long checks are registered as parts so that LPT can place them
+(`splitChecks` in `scripts/verify-ci.mjs`): `verify-promotion-worker` runs as a
+pre-matrix part plus six fault-matrix slices (each slice starts from the same
+seed database and seed-time files snapshot), and the page-boundary node:test
+files of `verify-nck1-ocr-source-evidence` run as their own registered entries. `verify-universal-nck1-publish` runs as
+three parts (analyses, top-level fixtures, publication functions) in the e2e
+lane. `verify-review-publication-content` runs as its main checks plus one
+part per reference version (v2, v3, v4).
+Packs and classification still name the parent; every pack that selects the
+parent selects all its parts.
 All verify/render shards retain `--jobs 2`, existing resource locks, setup and diff/build
 preflight. Local Full remains unpartitioned.
 
 `e2e-seams-1` runs renderer + reorder + draft export notices; `e2e-seams-2` runs DOM contract + A3 +
 grammar-fill + golden path. All seven fixed seams execute exactly once for every
-pack. `e2e-render-1` runs universal-nck1-publish; `e2e-render-2` runs the other
-five registered render scripts, with stable hashing for future unlisted lane
-scripts. Render workers retain `--jobs 2`, resource locks and registry order.
+pack. `e2e-render-*` share the registered render scripts by the same LPT packing. Render workers retain `--jobs 2` and resource locks, and run their scripts longest first.
 Browser seams install Chromium with its OS dependencies; only a nonempty render
 shard installs the broader render toolchain and runs its existing diff/build
 preflight. A legitimate empty render shard succeeds with an explicit selected-pack
 empty-set message (`scripts=0`), never a skipped job. Seams workers do not add
 another pack preflight.
 
-The required `verify` job uses `needs: [verify-1, verify-2]`; `e2e` uses
-`needs: [e2e-seams-1, e2e-seams-2, e2e-render-1, e2e-render-2]`. Both use `always()` and explicitly require each
+The `verify-N` and `e2e-render-N` workers are `strategy.matrix` jobs with
+`fail-fast: false`. The required `verify` job uses `needs: [verify-shard]`; `e2e` uses
+`needs: [e2e-seams-1, e2e-seams-2, e2e-render]`. Both use `always()` and explicitly require each
 worker result to be `success`. Failed, cancelled, skipped or missing worker
 results fail that check. Required names remain `verify` and `e2e`; no
 branch-protection change or matrix skip is introduced.
 
 #### Shard timing basis
+
+The v4 basis below is historical. v5 packs by the measured medians file; the
+expected critical worker and the natural PR run measurement are recorded with
+the v5 change.
 
 Main [run 39213815569](https://github.com/Buqisir/english-question-bank/actions/runs/39213815569)
 at `9eb492a165dd94c28ce731a5c8061ca5bdaaa9b2` took 817s overall. The original
@@ -73,16 +92,17 @@ confirmation on the natural PR run; replay does not establish actual savings.
 
 The Deployment reader validates the fixed repository/workflow, native App,
 natural main push, exact current main SHA and latest attempt. It accepts only
-the exact v4 topology `{verify-1, verify-2, verify, e2e-seams-1, e2e-seams-2,
-e2e-render-1, e2e-render-2, e2e}`.
+the exact v5 topology `VERIFY_REQUIRED_JOBS` (`verify`, `e2e` and every worker in
+`scripts/lib/verifyWorkflowJobs.mjs`, 20 jobs).
 Every job must complete successfully; unknown, missing or duplicate jobs fail
-closed. The reader and workflow ship together; historical v1/v2/v3 compatibility
+closed. The reader and workflow ship together; historical v1–v4 compatibility
 would permit missing workers. Deployment always resolves latest main, so the
 six-job main `9eb492a165dd94c28ce731a5c8061ca5bdaaa9b2` uses its old reader
-before v4 lands, and latest main uses the new reader/workflow after merge.
+before v4 lands, and latest main uses the new reader/workflow after merge (v5
+follows the same rule).
 Historical-main deployment is not required. A whole-change revert restores the
 matching old reader. The reader rechecks main before dispatch. The read-only
-Ship watcher requires the same exact v4 topology and reports unsuccessful
+Ship watcher requires the same exact v5 topology and reports unsuccessful
 workers. A manual diagnostic, same-name foreign workflow, old success, skipped
 job or pending attempt is not authority.
 

@@ -9,10 +9,13 @@ import { classifyActionsChanges, planPullRequest, parseRiskAdvice, applyAgentCho
 import {
   assertVerificationShardCoverage,
   createVerificationShards,
-  e2eRenderShardOverrides,
-  verificationShardOverrides,
+  DEFAULT_SCRIPT_SECONDS,
+  verificationDurations,
+  verificationShardCounts,
   verificationShardScripts,
 } from './lib/verificationShards.mjs'
+import { VERIFY_REQUIRED_JOBS, VERIFY_WORKER_JOBS } from './lib/verifyWorkflowJobs.mjs'
+const shardKeysFor = lane => Array.from({ length: verificationShardCounts[lane] }, (_, index) => String(index + 1))
 
 const identity = { head: 'a'.repeat(40), base: 'b'.repeat(40), pack: 'all' }
 const suggestion = { head: identity.head, base: identity.base, pack: 'ui', reason: 'Only local presentation changed.' }
@@ -169,12 +172,28 @@ const workflow = expandedCommands.replace(/^      - &\w+\n        name: /gm, '  
   .replace(/^      - \*(\w+)$/gm, (_line, name) => `      - name: ${steps[name]}`)
 const jobEntries = [...workflow.slice(workflow.indexOf('\njobs:')).matchAll(/^  ([a-z][a-z0-9-]*):\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:|$(?![\s\S]))/gm)]
 const jobs = Object.fromEntries(jobEntries.map(([, name, body]) => [name, body]))
-const workerNames = ['verify-1', 'verify-2', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render-1', 'e2e-render-2']
-assert.deepEqual(Object.keys(jobs), ['verify-1', 'verify-2', 'verify', ...workerNames.slice(2), 'e2e'],
-  'preserve the exact v4 worker and required-check topology')
-const verifyJobs = ['verify-1', 'verify-2'].map(name => jobs[name])
+const workerNames = ['verify-shard', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render']
+assert.deepEqual(Object.keys(jobs), ['verify-shard', 'verify', 'e2e-seams-1', 'e2e-seams-2', 'e2e-render', 'e2e'],
+  'preserve the exact v5 worker and required-check topology')
+const verifyJobs = [jobs['verify-shard']]
 const seamsJobs = ['e2e-seams-1', 'e2e-seams-2'].map(name => jobs[name])
-const renderJobs = ['e2e-render-1', 'e2e-render-2'].map(name => jobs[name])
+const renderJobs = [jobs['e2e-render']]
+// Matrix legs are named <prefix>-<shard>; together with the fixed seams and the
+// two aggregates they are exactly the jobs deployment and ship tooling require.
+const matrixShards = job => job.match(/^    strategy:\n      fail-fast: false\n      matrix:\n        shard: \[([0-9, ]+)\]\n/mu)?.[1]
+  .split(',').map(value => value.trim())
+const workflowWorkerJobs = []
+for (const [lane, job, prefix] of [['verify', jobs['verify-shard'], 'verify'], ['e2e', jobs['e2e-render'], 'e2e-render']]) {
+  assert.deepEqual(matrixShards(job), shardKeysFor(lane), `${lane}: matrix lists every shard 1..${verificationShardCounts[lane]}`)
+  assert(job.includes(`    name: ${prefix}-\${{ matrix.shard }}\n`), `${lane}: matrix legs are named ${prefix}-N`)
+  assert.equal(job.split('VERIFY_SHARD: ${{ matrix.shard }}').length - 1, lane === 'verify' ? 1 : 2,
+    `${lane}: every shard-selecting step reads its own matrix shard`)
+  workflowWorkerJobs.push(...shardKeysFor(lane).map(shard => `${prefix}-${shard}`))
+}
+workflowWorkerJobs.push(...seamsJobs.map((_job, index) => `e2e-seams-${index + 1}`))
+assert.deepEqual([...workflowWorkerJobs].sort(), [...VERIFY_WORKER_JOBS].sort(), 'workflow workers match the shared topology')
+assert.deepEqual(VERIFY_REQUIRED_JOBS, ['verify', 'e2e', ...workflowWorkerJobs].sort(), 'required jobs are the workflow jobs')
+assert(VERIFY_WORKER_JOBS.length <= 18, 'leave two of the 20 concurrent Actions jobs for rollback and deploy')
 const verifyJob = verifyJobs[0]
 const checkoutShell = job => job.match(/- name: Verify natural PR checkout\n[\s\S]*?\n        run: \|\n((?: {10}.+\n)+)/u)?.[1]
 const packShell = job => job.match(/- name: Select verification from the trusted PR base\n[\s\S]*?\n        run: \|\n((?: {10}.+\n)+)/u)?.[1]
@@ -185,8 +204,8 @@ for (const name of workerNames) assert.equal(checkoutShell(jobs[name]), checkout
 for (const worker of [...verifyJobs, ...renderJobs]) assert.equal(packShell(worker), packShell(verifyJob))
 for (const worker of seamsJobs) assert.equal(packShell(worker), undefined, 'fixed seams do not select a pack')
 for (const [lane, workers] of [['verify', verifyJobs], ['e2e', renderJobs]]) {
-  for (const [index, worker] of workers.entries()) {
-    assert(worker.includes(`--pack "$VERIFY_PACK" --lane ${lane} --shard ${index + 1} --jobs 2`))
+  for (const worker of workers) {
+    assert(worker.includes(`--pack "$VERIFY_PACK" --lane ${lane} --shard "$VERIFY_SHARD" --jobs 2`))
   }
 }
 for (const worker of seamsJobs) assert(!worker.includes('verify:all'), 'fixed seams do not repeat pack preflight or scripts')
@@ -228,8 +247,8 @@ for (const script of seamScripts) {
   assert(seamStep && !/\bif:/.test(seamStep), `${script} is mandatory, never conditionally skipped`)
 }
 for (const [name, needs, variables] of [
-  ['verify', ['verify-1', 'verify-2'], ['SHARD_1_RESULT', 'SHARD_2_RESULT']],
-  ['e2e', workerNames.slice(2), ['SEAMS_1_RESULT', 'SEAMS_2_RESULT', 'RENDER_1_RESULT', 'RENDER_2_RESULT']],
+  ['verify', ['verify-shard'], ['SHARDS_RESULT']],
+  ['e2e', workerNames.slice(1), ['SEAMS_1_RESULT', 'SEAMS_2_RESULT', 'RENDER_RESULT']],
 ]) {
   const aggregate = jobs[name]
   assert(aggregate.includes(`    name: ${name}\n`))
@@ -289,18 +308,21 @@ const storageChildren = [
   'scripts/verify-review-memory.mjs',
   'scripts/verify-review-publication-content.mjs',
 ]
-for (const script of storageChildren) {
-  assert.equal(registry.packs.all.filter(entry => entry === script).length, 1)
-  assert(registry.packs.security.includes(script), `${script}: storage/Review coverage`)
-  for (const pack of ['ui', 'feature', 'paper', 'paper-data', 'import-paper']) {
-    assert(!registry.packs[pack].includes(script), `${script}: exclude from ${pack}`)
+for (const child of storageChildren) {
+  // A split check is registered through its parts; check every part.
+  for (const script of registry.splitChecks[child] ?? [child]) {
+    assert.equal(registry.packs.all.filter(entry => entry === script).length, 1)
+    assert(registry.packs.security.includes(script), `${script}: storage/Review coverage`)
+    for (const pack of ['ui', 'feature', 'paper', 'paper-data', 'import-paper']) {
+      assert(!registry.packs[pack].includes(script), `${script}: exclude from ${pack}`)
+    }
   }
 }
 for (const file of reviewEntryPaths) {
   const plan = JSON.parse(execFileSync(process.execPath,
     ['scripts/verify-ci.mjs', '--plan-json', '--changed-file', file], { encoding: 'utf8' }))
   assert.equal(plan.pack, 'security', file)
-  for (const script of storageChildren) assert(plan.scripts.includes(script), `${file}: retain ${script}`)
+  for (const script of storageChildren.flatMap(child => registry.splitChecks[child] ?? [child])) assert(plan.scripts.includes(script), `${file}: retain ${script}`)
 }
 for (const pack of Object.keys(registry.packs)) {
   const plan = (lane, shard = 'all') => JSON.parse(execFileSync(process.execPath,
@@ -308,7 +330,7 @@ for (const pack of Object.keys(registry.packs)) {
   const complete = plan('all')
   const partition = []
   for (const lane of ['verify', 'e2e']) {
-    const shards = ['1', '2'].map(shard => plan(lane, shard))
+    const shards = shardKeysFor(lane).map(shard => plan(lane, shard))
     const scripts = shards.flatMap(shard => shard.scripts)
     assert.equal(new Set(scripts).size, scripts.length, `${pack}/${lane}: no duplicate shard scripts`)
     assert.deepEqual([...scripts].sort(), [...plan(lane).scripts].sort(), `${pack}/${lane}: preserve full lane union`)
@@ -319,47 +341,45 @@ for (const pack of Object.keys(registry.packs)) {
   assert.deepEqual([...partition].sort(), [...complete.scripts].sort(), `${pack}: workers preserve the complete pack union`)
   assert.deepEqual(complete.scripts, registry.packs[pack], 'local Full remains unpartitioned')
 }
-for (const overrides of [verificationShardOverrides, e2eRenderShardOverrides]) {
-  const allocated = Object.values(overrides).flat()
-  const allocation = createVerificationShards(allocated, overrides)
-  assert.deepEqual(allocation, overrides, 'balance overrides retain every current destination')
-  assertVerificationShardCoverage(allocated, allocation)
-  const futureScript = 'scripts/future-check.mjs'
-  const futureRegistry = [...allocated, futureScript]
-  const futureAllocation = createVerificationShards(futureRegistry, overrides)
-  assert(!futureAllocation['1'].includes(futureScript))
-  assert(futureAllocation['2'].includes(futureScript), 'fixture SHA-256 ends in 2b: modulo 2 plus 1 is shard 2')
-  assertVerificationShardCoverage(futureRegistry, futureAllocation)
-  for (const pack of Object.values(registry.packs)) {
-    const selected = [...pack.filter(script => allocated.includes(script)), futureScript]
-    const shards = ['1', '2'].map(shard => verificationShardScripts(selected, shard, futureAllocation))
-    assert.equal(new Set(shards.flat()).size, selected.length, 'new script has exactly one destination in each pack')
-    assert.deepEqual(shards.flat().sort(), [...selected].sort(), 'new script preserves each pack union')
+// Packing: longest first onto the least-loaded runner, deterministic per script set.
+{
+  const durations = { a: 300, b: 290, c: 120, d: 100, e: 40, f: 30, g: 10, render: 200 }
+  const seconds = script => durations[script] ?? DEFAULT_SCRIPT_SECONDS
+  const policyOf = script => ({ serial: script === 'render' || script === 'c', exclusive: script === 'g' })
+  const scripts = Object.keys(durations)
+  const allocation = createVerificationShards(scripts, { count: 3, seconds, policyOf })
+  assertVerificationShardCoverage(scripts, allocation, 3)
+  const shardOf = script => Object.keys(allocation).find(key => allocation[key].includes(script))
+  assert.equal(new Set(['a', 'b', 'render'].map(shardOf)).size, 3, 'the three longest scripts land on three runners')
+  assert.notEqual(shardOf('render'), shardOf('c'), 'serialized render scripts are spread before they stack')
+  for (const list of Object.values(allocation)) {
+    if (list.includes('g')) assert.equal(list[0], 'g', 'an exclusive script starts first on its runner')
   }
-  const reordered = createVerificationShards([...futureRegistry].reverse(), {
-    '2': overrides['2'], '1': overrides['1'],
-  })
-  for (const shard of ['1', '2']) assert.deepEqual([...reordered[shard]].sort(), [...futureAllocation[shard]].sort(),
-    'hash assignment is independent of registry and override key order')
-  assert.throws(() => assertVerificationShardCoverage(futureRegistry, allocation), /missing/)
-  assert.throws(() => createVerificationShards(allocated.slice(1), overrides), /stale/,
-    'retired or moved scripts require removing their balance override')
-  assert.throws(() => createVerificationShards(allocated, {
-    ...overrides, '2': [...overrides['2'], allocated[0]],
-  }), /duplicate/)
-  assert.throws(() => createVerificationShards([...allocated, allocated[0]], overrides), /Invalid verify shard allocation/)
-  for (const invalid of [
-    { ...overrides, '3': [] },
-    { '1': overrides['1'], '3': overrides['2'] },
-    { ...overrides, extra: [] },
-    { '1': allocated },
-  ]) {
-    assert.throws(() => createVerificationShards(allocated, invalid), /expected exactly 1 and 2/)
-    assert.throws(() => assertVerificationShardCoverage(allocated, invalid), /expected exactly 1 and 2/)
+  assert.deepEqual(createVerificationShards([...scripts].reverse(), { count: 3, seconds, policyOf }), allocation,
+    'allocation is independent of registry order')
+  const future = createVerificationShards([...scripts, 'future'], { count: 3, seconds, policyOf })
+  assert.equal(Object.values(future).flat().filter(script => script === 'future').length, 1,
+    'an unmeasured script gets exactly one destination')
+  assert.throws(() => assertVerificationShardCoverage([...scripts, 'future'], allocation, 3), /missing/)
+  assert.throws(() => assertVerificationShardCoverage(scripts.slice(1), allocation, 3), /stale/)
+  assert.throws(() => assertVerificationShardCoverage(scripts, { ...allocation, '2': [...allocation['2'], 'a'] }, 3), /duplicate/)
+  assert.throws(() => createVerificationShards([...scripts, 'a'], { count: 3, seconds }), /duplicate/)
+  for (const invalid of [{ ...allocation, '4': [] }, { '1': allocation['1'], '2': allocation['2'] }, { ...allocation, extra: [] }]) {
+    assert.throws(() => assertVerificationShardCoverage(scripts, invalid, 3), /expected exactly 1 through 3/)
   }
+  for (const count of [0, 33, 1.5, undefined]) {
+    assert.throws(() => createVerificationShards(scripts, { count, seconds }), /Invalid verify shard count/)
+  }
+  assert.throws(() => createVerificationShards(['x'], { count: 1, seconds: () => Number.NaN }), /Invalid verify duration/)
+}
+// Measured durations name only registered checks, so a retired check cannot
+// keep skewing the packing.
+for (const script of Object.keys(verificationDurations)) {
+  assert(registry.scripts.includes(script), `stale duration entry: ${script}`)
 }
 for (const args of [
-  ['--shard'], ['--shard', '3'], ['--shard', '1'], ['--lane', 'e2e', '--shard', '3'],
+  ['--shard'], ['--shard', '3'], ['--shard', '1'], ['--lane', 'e2e', '--shard', String(verificationShardCounts.e2e + 1)],
+  ['--lane', 'verify', '--shard', String(verificationShardCounts.verify + 1)], ['--lane', 'verify', '--shard', '0'],
   ['--lane', 'verify', '--shard', '1', '--shard', '2'], ['--lane', 'verify', '--shard', '1', '--shard'],
 ]) {
   assert.equal(spawnSync(process.execPath, ['scripts/verify-ci.mjs', '--plan-json', ...args]).status, 1,
@@ -380,21 +400,30 @@ const write = (file, contents) => {
 }
 const commit = label => { git('add', '.'); git('commit', '-qm', label); return git('rev-parse', 'HEAD') }
 try {
-  const runLanePlan = (pack, laneShell) => execFileSync('bash', ['-e', '-o', 'pipefail', '-c', laneShell], {
+  const runLanePlan = (pack, laneShell, shard) => execFileSync('bash', ['-e', '-o', 'pipefail', '-c', laneShell], {
     cwd: new URL('..', import.meta.url), stdio: 'pipe', env: {
-      ...process.env, VERIFY_PACK: pack, RUNNER_TEMP: runnerTemp,
+      ...process.env, VERIFY_PACK: pack, VERIFY_SHARD: shard, RUNNER_TEMP: runnerTemp,
       GITHUB_OUTPUT: path.join(runnerTemp, 'lane-output'), GITHUB_STEP_SUMMARY: path.join(runnerTemp, 'lane-summary'),
     },
   })
-  for (const [index, laneShell] of laneShells.entries()) {
-    for (const [pack, counts] of [['all', [1, 6]], ['ui', [0, 0]], ['feature', [0, 1]], ['paper-data', [0, 0]], ['import-paper', [1, 2]]]) {
-      const count = counts[index]
-      const output = runLanePlan(pack, laneShell).toString()
-      assert(readFileSync(path.join(runnerTemp, 'lane-output'), 'utf8').endsWith(`count=${count}\n`),
-        `${pack}/${index + 1}: extra setup/execution follows actual selected scripts`)
-      assert.equal(output.includes('所选 pack 合法空集合 (scripts=0)'), count === 0, 'successful empty shard records its legitimate selected-pack empty set')
+  assert.equal(laneShells.length, 1, 'one render matrix job plans every render shard')
+  for (const laneShell of laneShells) {
+    const emptyPacks = new Set()
+    for (const pack of ['all', 'ui', 'feature', 'paper-data', 'import-paper']) {
+      let packTotal = 0
+      for (const shard of shardKeysFor('e2e')) {
+        const count = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--plan-json', '--pack', pack,
+          '--lane', 'e2e', '--shard', shard], { encoding: 'utf8' })).scripts.length
+        packTotal += count
+        const output = runLanePlan(pack, laneShell, shard).toString()
+        assert(readFileSync(path.join(runnerTemp, 'lane-output'), 'utf8').endsWith(`count=${count}\n`),
+          `${pack}/${shard}: extra setup/execution follows actual selected scripts`)
+        assert.equal(output.includes('所选 pack 合法空集合 (scripts=0)'), count === 0, 'successful empty shard records its legitimate selected-pack empty set')
+      }
+      if (packTotal === 0) emptyPacks.add(pack)
     }
-    assert.throws(() => runLanePlan('invalid-pack', laneShell), 'lane planning errors fail the job instead of skipping coverage')
+    assert.deepEqual([...emptyPacks].sort(), ['paper-data', 'ui'], 'only packs without render scripts plan empty render shards')
+    assert.throws(() => runLanePlan('invalid-pack', laneShell, '1'), 'lane planning errors fail the job instead of skipping coverage')
   }
   git('init', '-q', '-b', 'main')
   git('config', 'user.name', 'CI fixture')
@@ -482,4 +511,23 @@ assert(workflow.includes("pack=$(jq -er '.pack'"), 'execution reads the trusted 
 assert(!/^\s*cat "\$plan"\s*$/mu.test(selectionShell), 'untrusted reason must never be printed as an Actions stdout command')
 assert(workflow.includes("github.event.pull_request.head.sha) || 'Verify' }}"),
   'main run.name must remain Verify for the deployment authority reader')
+// Split checks: a pack that selects any part of a parent check selects every
+// part, and changing a part file routes like changing its parent.
+assert(Object.keys(registry.splitChecks).length >= 3, 'list-json exposes split checks')
+for (const [parent, parts] of Object.entries(registry.splitChecks)) {
+  assert(!registry.scripts.includes(parent) || parts.includes(parent), `${parent} is registered only through its parts`)
+  for (const [pack, scripts] of Object.entries(registry.packs)) {
+    const selected = parts.filter(part => scripts.includes(part))
+    assert(selected.length === 0 || selected.length === parts.length, `${pack} selects all or none of ${parent}`)
+  }
+  const routeOf = file => JSON.parse(execFileSync(process.execPath,
+    ['scripts/verify-ci.mjs', '--plan-json', '--changed-file', file], { encoding: 'utf8' }))
+  const parentRoute = routeOf(parent)
+  for (const part of parts) {
+    const partRoute = routeOf(part)
+    assert(parts.every(other => partRoute.scripts.includes(other)), `changing ${part} runs every part of ${parent}`)
+    assert(['all', parentRoute.pack].includes(partRoute.pack) || partRoute.scripts.length >= parentRoute.scripts.length,
+      `changing ${part} routes at least as wide as ${parent}`)
+  }
+}
 console.log('verify-ci-pr-plan: PASS (risk packs, escalation, immutable identities, candidate policy isolation)')

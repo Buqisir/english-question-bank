@@ -1,133 +1,104 @@
-import { createHash } from 'node:crypto'
+import durations from './verificationDurations.json' with { type: 'json' }
+import { VERIFY_SHARD_COUNTS } from './verifyWorkflowJobs.mjs'
 
-// Balance from main run 39294229572 at 90a69085, retaining jobs=2 and locks.
-// OCR projection: 973.702s * local 373.02/554.59 = 654.917s.
-// Registry-order replay: 662.736s / 589.482s (script wall, before runner setup).
-// Unlisted lane paths use SHA-256 modulo 2; retired overrides are errors.
-export const verificationShardOverrides = Object.freeze({
-  '1': Object.freeze([
-    'scripts/verify-universal-nck1-source-only-boundaries.mjs',
-    'scripts/verify-import-review-target.mjs',
-    'scripts/verify-nck1-pdf-crop-recipe-replay.mjs',
-    'scripts/verify-paper-canonical-legacy-opaque-continuation.mjs',
-    'scripts/verify-paper-canonical-cloze-grammar-publication.mjs',
-    'scripts/verify-paper-canonical-listening-inactive-closure.mjs',
-    'scripts/verify-paper-canonical-abcd-layout.mjs',
-    'scripts/verify-paper-normalization-cloze-analysis.mjs',
-    'scripts/verify-paper-normalization-grammar-fill-surface.mjs',
-    'scripts/verify-ci-pr-plan.mjs',
-    'scripts/verify-c7-paper-import-publish.mjs',
-    'scripts/verify-c8-draft-paper-render-model.mjs',
-    'scripts/verify-grammar-facets-v2.mjs',
-    'scripts/verify-auth-gate.mjs',
-    'scripts/verify-launch-deploy.mjs',
-    'scripts/verify-sentence-analysis-server.mjs',
-    'scripts/verify-sentence-analysis-interaction.mjs',
-    'scripts/verify-generated-docx-output-deleted.mjs',
-  ]),
-  '2': Object.freeze([
-    'scripts/verify-review-subject-backfill.mjs',
-    'scripts/verify-docx-source-media-input.mjs',
-    'scripts/verify-listening-signal.mjs',
-    'scripts/verify-scoped-publication.mjs',
-    'scripts/verify-nck1-analyzed-package-candidate.mjs',
-    'scripts/verify-paper-browse.mjs',
-    'scripts/verify-file-save-as.mjs',
-    'scripts/verify-production-canonical-publication-backfill.mjs',
-    'scripts/verify-nck1-reading-figure-options.mjs',
-    'scripts/verify-paper-canonical-foundation.mjs',
-    'scripts/verify-listening-audio-intake.mjs',
-    'scripts/verify-listening-audio-serving.mjs',
-    'scripts/verify-paper-canonical-listening-zero-occurrence.mjs',
-    'scripts/verify-paper-canonical-reading-rendered-behavior.mjs',
-    'scripts/verify-paper-normalization-cloze.mjs',
-    'scripts/verify-source-intake-webhook.mjs',
-    'scripts/verify-nck1-analysis-agent-plugin.mjs',
-    'scripts/verify-ship-check-watcher.mjs',
-    'scripts/verify-canonical-paper-group-surface-adapter-declaration-parity.mjs',
-    'scripts/verify-paper-draft.mjs',
-    'scripts/verify-basket-persistence.mjs',
-    'scripts/verify-concierge-desk.mjs',
-    'scripts/verify-draft-chromium-pool-lifecycle.mjs',
-    'scripts/verify-c8-print-ready-gate.mjs',
-    'scripts/verify-companion-analysis-export.mjs',
-    'scripts/verify-verification-command-runner.mjs',
-    'scripts/verify-lecture-panel-css.mjs',
-    'scripts/verify-i0e-seven-choices-entry.mjs',
-    'scripts/verify-h1e-export-routes.mjs',
-    'scripts/verify-h5a-export-implementation.mjs',
-    'scripts/verify-h5d-completion-runner.mjs',
-    'scripts/verify-h5e-verify-question-group.mjs',
-    'scripts/verify-h5l-question-group-parse.mjs',
-    'scripts/verify-h10a-paper-set-routes.mjs',
-    'scripts/verify-h10b-ai-proxy-routes.mjs',
-    'scripts/verify-i3-cloze-ai-import.mjs',
-    'scripts/verify-i4-grammar-fill-ai-import.mjs',
-    'scripts/verify-i7-application-given.mjs',
-    'scripts/verify-i8-cloze-analysis.mjs',
-    'scripts/verify-i10-blank-rendering.mjs',
-    'scripts/verify-i11-symbol-normalization.mjs',
-    'scripts/verify-i13-grammar-fill-analysis.mjs',
-    'scripts/verify-similar-workbench-swap.mjs',
-    'scripts/verify-h11a-http-client.mjs',
-    'scripts/verify-restart1-local-search-intent.mjs',
-    'scripts/verify-restart3-teacher-analysis.mjs',
-    'scripts/verify-ai-server-key-fallback.mjs',
-    'scripts/verify-ops-mcp.mjs',
-    'scripts/verify-owner-gate.mjs',
-    'scripts/verify-user-scope.mjs',
-    'scripts/verify-classic-retire-2.mjs',
-    'scripts/verify-paper-assets-consistency.mjs',
-    'scripts/verify-paper-selection-browser.mjs',
-    'scripts/verify-sentence-analysis-contract.mjs',
-    'scripts/verify-paper-dictionary.mjs',
-    'scripts/verify-reading-analysis-retire.mjs',
-    'scripts/verify-r2-trap-audit.mjs',
-  ]),
-})
+// Owner 2026-12-06: spread Verify over up to 20 Actions jobs. Shards are packed
+// from measured wall time (verificationDurations.json, refreshed with
+// scripts/update-verification-durations.mjs) instead of fixed override lists.
+// Unmeasured scripts count as DEFAULT_SCRIPT_SECONDS until the next refresh.
+export const verificationShardCounts = VERIFY_SHARD_COUNTS
+export const verificationDurations = Object.freeze({ ...durations })
+export const DEFAULT_SCRIPT_SECONDS = 30
+// Each runner executes its shard with --jobs 2.
+const RUNNER_SLOTS = 2
 
-// Keep the longest render script on its own runner; preserve the lane registry.
-export const e2eRenderShardOverrides = Object.freeze({
-  '1': Object.freeze([]),
-  '2': Object.freeze([
-    'scripts/verify-paper-canonical-legacy-opaque-writing-rendered-behavior.mjs',
-  ]),
-})
+const scriptSeconds = script => (Object.hasOwn(verificationDurations, script)
+  ? verificationDurations[script] : DEFAULT_SCRIPT_SECONDS)
 
-function assertShardKeys(shards) {
-  const keys = Reflect.ownKeys(shards)
-  if (keys.length !== 2 || !keys.includes('1') || !keys.includes('2')) {
-    throw new Error('Invalid verify shard keys: expected exactly 1 and 2')
-  }
-  if (!Array.isArray(shards['1']) || !Array.isArray(shards['2'])) {
-    throw new Error('Invalid verify shard allocation: expected script arrays')
+function assertShardCount(count) {
+  if (!Number.isInteger(count) || count < 1 || count > 32) {
+    throw new Error(`Invalid verify shard count: ${count}`)
   }
 }
 
-export function createVerificationShards(scripts, overrides = verificationShardOverrides) {
-  assertShardKeys(overrides)
-  const registered = new Set(scripts)
-  const destinations = new Map()
-  for (const [shard, entries] of Object.entries(overrides)) {
-    for (const script of entries) {
-      if (!registered.has(script)) throw new Error(`Invalid verify shard allocation: stale override ${script}`)
-      if (destinations.has(script)) throw new Error(`Invalid verify shard allocation: duplicate override ${script}`)
-      destinations.set(script, shard)
+function shardKeys(count) {
+  return Array.from({ length: count }, (_, index) => String(index + 1))
+}
+
+// A shard finishes no sooner than its longest script, its serialized scripts
+// (browser-render or exclusive run one at a time) or its total over two slots.
+function shardCost({ total, serial, longest }) {
+  return Math.max(total / RUNNER_SLOTS, serial, longest)
+}
+
+// Longest-processing-time-first packing. Deterministic for a given script set:
+// ties break by path and then by the lower shard number. Within a shard,
+// exclusive scripts run first, then longer scripts before shorter ones.
+export function createVerificationShards(scripts, {
+  count,
+  seconds = scriptSeconds,
+  policyOf = () => ({ serial: false, exclusive: false }),
+} = {}) {
+  assertShardCount(count)
+  if (new Set(scripts).size !== scripts.length) {
+    throw new Error('Invalid verify shard allocation: duplicate registered script')
+  }
+  const entries = scripts.map(script => ({ script, seconds: seconds(script), ...policyOf(script) }))
+  for (const entry of entries) {
+    if (!Number.isFinite(entry.seconds) || entry.seconds < 0) {
+      throw new Error(`Invalid verify duration for ${entry.script}`)
     }
   }
-  const shards = { '1': [], '2': [] }
-  for (const script of scripts) {
-    // Registry paths are stable identities; use the entire SHA-256 integer.
-    const shard = destinations.get(script)
-      ?? String(Number(BigInt(`0x${createHash('sha256').update(script).digest('hex')}`) % 2n) + 1)
-    shards[shard].push(script)
+  const ordered = [...entries].sort((a, b) => b.seconds - a.seconds || (a.script < b.script ? -1 : 1))
+  const bins = shardKeys(count).map(key => ({ key, total: 0, serial: 0, longest: 0, entries: [] }))
+  for (const entry of ordered) {
+    let best = null
+    let bestCost = Infinity
+    for (const bin of bins) {
+      const cost = shardCost({
+        total: bin.total + entry.seconds,
+        serial: bin.serial + (entry.serial || entry.exclusive ? entry.seconds : 0),
+        longest: Math.max(bin.longest, entry.seconds),
+      })
+      if (cost < bestCost) { best = bin; bestCost = cost }
+    }
+    best.total += entry.seconds
+    if (entry.serial || entry.exclusive) best.serial += entry.seconds
+    best.longest = Math.max(best.longest, entry.seconds)
+    best.entries.push(entry)
   }
-  assertVerificationShardCoverage(scripts, shards)
-  return Object.freeze({ '1': Object.freeze(shards['1']), '2': Object.freeze(shards['2']) })
+  const shards = Object.fromEntries(bins.map(bin => [bin.key, Object.freeze(
+    [...bin.entries]
+      .sort((a, b) => Number(Boolean(b.exclusive)) - Number(Boolean(a.exclusive))
+        || b.seconds - a.seconds || (a.script < b.script ? -1 : 1))
+      .map(entry => entry.script),
+  )]))
+  assertVerificationShardCoverage(scripts, shards, count)
+  return Object.freeze(shards)
 }
 
-export function assertVerificationShardCoverage(scripts, shards) {
-  assertShardKeys(shards)
+export function estimateVerificationShards(shards, {
+  seconds = scriptSeconds,
+  policyOf = () => ({ serial: false, exclusive: false }),
+} = {}) {
+  return Object.fromEntries(Object.entries(shards).map(([key, list]) => {
+    const total = list.reduce((sum, script) => sum + seconds(script), 0)
+    const serial = list.reduce((sum, script) => {
+      const policy = policyOf(script)
+      return sum + (policy.serial || policy.exclusive ? seconds(script) : 0)
+    }, 0)
+    const longest = Math.max(0, ...list.map(seconds))
+    return [key, { scripts: list.length, total, estimate: shardCost({ total, serial, longest }) }]
+  }))
+}
+
+export function assertVerificationShardCoverage(scripts, shards, count = Object.keys(shards).length) {
+  assertShardCount(count)
+  const keys = Reflect.ownKeys(shards)
+  const expected = shardKeys(count)
+  if (keys.length !== expected.length || expected.some(key => !keys.includes(key))
+    || expected.some(key => !Array.isArray(shards[key]))) {
+    throw new Error(`Invalid verify shard keys: expected exactly 1 through ${count}`)
+  }
   const assigned = Object.values(shards).flat()
   const registered = new Set(scripts)
   const duplicates = assigned.filter((script, index) => assigned.indexOf(script) !== index)
@@ -138,9 +109,10 @@ export function assertVerificationShardCoverage(scripts, shards) {
   }
 }
 
+// Returns the selected scripts of one shard in that shard's run order.
 export function verificationShardScripts(scripts, shard = 'all', shards) {
   if (shard === 'all') return scripts
   if (!Object.hasOwn(shards, shard)) throw new Error(`Unknown verification shard: ${shard}`)
-  const assigned = new Set(shards[shard])
-  return scripts.filter(script => assigned.has(script))
+  const selected = new Set(scripts)
+  return shards[shard].filter(script => selected.has(script))
 }

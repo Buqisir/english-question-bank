@@ -51,17 +51,12 @@ import { SOURCE_INSTRUCTION_SLOTS } from '../shared/paper-canonical/sourcePresen
 import { productPdfBytes } from '../test-fixtures/paper-import/frozen-products-v1/fixture.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
-// Keep page-boundary compile/resolver regressions in the existing OCR pack;
-// verify-ci does not automatically discover node:test files.
-execFileSync(process.execPath, ['--test', '--test-concurrency=1',
-  'scripts/import-pipeline/ocr-page-top-figures.test.mjs',
-  'scripts/import-pipeline/materialization-paragraph-joins-public.test.mjs',
-  'scripts/import-pipeline/materialization-listening-source.test.mjs',
-
-  'scripts/import-pipeline/in-image-option-labels.test.mjs',
-  'scripts/import-pipeline/ocr-option-emphasis.test.mjs',
-  'server/paper-import/nck1OcrContentVisuals.test.mjs',
-], { cwd: root, stdio: 'inherit' })
+// Its slower page-boundary compile/resolver node:test files are registered next
+// to this check in scripts/verify-ci.mjs (splitChecks), so every pack that runs
+// this check runs them too, on any runner. The OCR content-visual resolver test
+// lives under server/, which pack summaries do not list, so it stays here.
+execFileSync(process.execPath, ['--test', 'server/paper-import/nck1OcrContentVisuals.test.mjs'],
+  { cwd: root, stdio: 'inherit' })
 execFileSync(process.execPath, ['scripts/generate-ocr-option-emphasis-authority.mjs', '--check'], { cwd: root, stdio: 'inherit' })
 const cliPath = path.join(root, 'scripts/import-pipeline/universal-nck1.mjs')
 const paperId = `paper-synthetic-ocr-evidence-${process.pid}`

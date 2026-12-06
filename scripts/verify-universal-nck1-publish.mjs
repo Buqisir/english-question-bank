@@ -2699,8 +2699,16 @@ if (process.argv.includes('--screen-contract-regressions')) {
   process.exit(0)
 }
 
+// CI registers this check as three parts (scripts/verify-ci.mjs splitChecks) so
+// they can run on separate runners; a direct run still executes every part.
+const universalPublishPart = process.env.EQB_UNIVERSAL_PUBLISH_PART ?? 'all'
+if (!['all', 'analyses', 'fixtures', 'publication'].includes(universalPublishPart)) {
+  throw new Error(`Unknown EQB_UNIVERSAL_PUBLISH_PART ${universalPublishPart}`)
+}
+const runUniversalPublishPart = part => universalPublishPart === 'all' || universalPublishPart === part
 if (process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY !== '1') {
 await reviewBuildIdentityProvider().ready()
+if (runUniversalPublishPart('analyses')) {
 await verifyPublicPaperTeachingAnalyses()
 verifyHistoricalAuthorityReplay()
 verifyPaperHeaderTitlePublication()
@@ -2757,6 +2765,8 @@ for (const legacy of [true, false]) {
     console.log(`PASS ${legacy ? 'historical waveform fixture' : 'new candidate without waveform'}: read -> sealed Review reload/preview -> publish -> Screen/Print consumption; exact bundle and Candidate digests retained`)
   } finally { close(context) }
 }
+}
+if (runUniversalPublishPart('fixtures')) {
 const historicalAudioRoot = mkdtempSync(path.join(tmpdir(), 'published-historical-audio-'))
 const historicalAudioVersions = path.join(historicalAudioRoot, paperId, 'versions')
 const listeningPublication = makeContext('listening-publication', { listening: true, sourceType: '模拟题' })
@@ -3837,12 +3847,15 @@ try {
   close(preCommit)
 }
 
+}
+if (runUniversalPublishPart('publication')) {
 await verifyUniversalSourceReferencePublication()
 await verifyUniversalOwnerPromotion()
 await verifyUniversalCliPromotion()
 await verifyUniversalCliHistoricalSourceReferenceHydration()
 await verifyUniversalCliHydration()
-console.log('verify-universal-nck1-publish: PASS')
+}
+console.log(universalPublishPart === 'all' ? 'verify-universal-nck1-publish: PASS' : `verify-universal-nck1-publish ${universalPublishPart}: PASS`)
 }
 
 export async function verifyUniversalSourceReferencePublication() {

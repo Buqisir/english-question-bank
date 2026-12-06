@@ -130,8 +130,15 @@ function api(env) {
     },
   }
 }
-export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, owner }) {
+export async function verifyPromotionWorkerMatrix({ root, seedDb, seedFiles, ship, scoped, owner, slice = null }) {
+  // Trials are isolated (own DBs, files and lock root), so a slice runs every
+  // count-th trial by declaration order; the slices together run each trial once.
+  let declared = 0
+  const selected = []
   async function trial(label, stage, action, body, budget = {}) {
+    const index = declared++
+    if (slice && index % slice.count !== slice.index - 1) return
+    selected.push(label)
     if (process.env.EQB_PROMOTION_VERIFY_FILTER && !label.includes(process.env.EQB_PROMOTION_VERIFY_FILTER)) return
     const disk = statfsSync(tmpdir())
     if (disk.bavail * disk.bsize < reviewDiskThresholds().wait) throw new Error('DISK_STOP_BELOW_10_GB')
@@ -139,7 +146,7 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
     const directory = mkdtempSync(path.join(outputRoot || tmpdir(), 'eqb-promotion-fault-'))
     const dbPath = path.join(directory, 'review.sqlite')
     copyFileSync(seedDb, dbPath)
-    cpSync(path.join(root, 'files'), path.join(directory, 'files'), { recursive: true })
+    cpSync(seedFiles, path.join(directory, 'files'), { recursive: true })
     mkdirSync(path.join(directory, 'assets'))
     mkdirSync(path.join(directory, 'locks'), { mode: 0o700 })
     const bank = new DatabaseSync(path.join(directory, 'bank.sqlite'))
@@ -1471,4 +1478,6 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
       assert.equal(t.promotions().length, 0)
       assert.equal(query(t.dbPath, 'SELECT state FROM import_review_publication_requests WHERE id=?', [scoped.requestId])[0].state, 'granted')
     })
+  assert.ok(selected.length > 0, 'every fault slice runs at least one trial')
+  console.log(`PROMOTION_FAULT_SLICE ${slice ? `${slice.index}/${slice.count}` : 'all'} ran=${selected.length} declared=${declared}`)
 }
