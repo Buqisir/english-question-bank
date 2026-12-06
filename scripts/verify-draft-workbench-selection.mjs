@@ -147,8 +147,12 @@ const toolbar = () => page.evaluate(() => {
     right: r.right, top: r.top, bottom: r.bottom, count: document.querySelectorAll('.eqb-object-toolbar').length }
 })
 const settle = () => page.waitForTimeout(350)
-const railOrder = () => page.locator('.draft-paper-rail .draft-paper-rail-item')
-  .evaluateAll(rows => rows.map(row => row.getAttribute('data-draft-group-id')))
+// 第 4 步起左栏是页轨，题组列表在「目录」浮层里；顺序从页轨的 data-draft-order 读，不用每次打开目录。
+const railOrder = () => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
+async function openToc() {
+  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
+  await page.locator('.draft-toc').waitFor()
+}
 
 try {
   await page.goto(url)
@@ -159,9 +163,12 @@ try {
   // 1
   check('opens with no toolbar', (await toolbar()) === null)
   check('no 建议前置分页 badges on A4', await page.locator('.draft-group-suggestion, .draft-seam-suggestion').count() === 0)
-  const tag = await page.locator('.draft-paper-rail-item[data-draft-group-id="group-A-3"] .draft-paper-rail-tag').textContent().catch(() => null)
-  check('crossing group gets a quiet 跨页 tag in the rail', tag === '跨页', String(tag))
-  check('non-crossing groups have no tag', await page.locator('.draft-paper-rail-item[data-draft-group-id="group-A-2"] .draft-paper-rail-tag').count() === 0)
+  await openToc()
+  const tag = await page.locator('.draft-toc .draft-paper-rail-item[data-draft-group-id="group-A-3"] .draft-paper-rail-tag').textContent().catch(() => null)
+  check('crossing group gets a quiet 跨页 tag in the 目录', tag === '跨页', String(tag))
+  check('non-crossing groups have no tag', await page.locator('.draft-toc .draft-paper-rail-item[data-draft-group-id="group-A-2"] .draft-paper-rail-tag').count() === 0)
+  await page.keyboard.press('Escape')
+  await page.locator('.draft-toc').waitFor({ state: 'detached' })
 
   // 2
   await frame().locator('[data-group-id="group-A-2"]').first().click()
@@ -208,7 +215,7 @@ try {
   await settle()
   const writesBefore = writes.length
   await page.keyboard.press('Alt+ArrowDown')
-  await page.waitForFunction(() => document.querySelector('.draft-paper-rail .draft-paper-rail-item:nth-child(3)')?.getAttribute('data-draft-group-id') === 'group-A-2')
+  await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean)[2] === 'group-A-2')
   const orderWrite = writes.slice(writesBefore).find(w => w.method === 'PATCH' && w.body?.items)
   check('Alt+ArrowDown on the paper moves the selected group one place down',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]' && Boolean(orderWrite), JSON.stringify(await railOrder()))
@@ -219,12 +226,12 @@ try {
   // 7
   await frame().locator('[data-group-id="group-A-2"]').first().click()
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]'))
+  await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2'))
   await page.locator('.draft-undo-toast[data-visible="true"]').waitFor()
   await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-4'))
   check('Delete removes the group and selects the next one', JSON.stringify(await selectedIds()) === '["group-A-4"]', JSON.stringify(await selectedIds()))
   await page.keyboard.press('ControlOrMeta+z')
-  await page.waitForFunction(() => document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]'))
+  await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2'))
   await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
   check('Ctrl/⌘+Z brings it back to its place and selects it',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]' && JSON.stringify(await selectedIds()) === '["group-A-2"]',
@@ -232,29 +239,41 @@ try {
 
   // 8
   await page.keyboard.press('Escape')
-  await page.locator('.draft-paper-rail').focus().catch(() => {})
   await page.evaluate(() => document.activeElement?.blur())
   await frame().locator('[data-group-id="group-A-1"]').focus()
   await settle()
   check('focusing a group on the paper (Tab) selects it', JSON.stringify(await selectedIds()) === '["group-A-1"]')
 
   // 9
-  await page.locator('.draft-paper-rail-item[data-draft-group-id="group-A-4"] .eqb-row-hit').evaluate((hit) => hit.click())
+  await openToc()
+  await page.locator('.draft-toc .draft-paper-rail-item[data-draft-group-id="group-A-4"] .draft-toc-row-main').click()
   await settle()
-  check('clicking a rail row selects that group on the paper', JSON.stringify(await selectedIds()) === '["group-A-4"]')
+  check('clicking a 目录 row selects that group on the paper and closes the 目录',
+    JSON.stringify(await selectedIds()) === '["group-A-4"]' && await page.locator('.draft-toc').count() === 0)
+  await page.locator('.draft-page-rail-block[data-rail-group-id="group-A-1"]').first().evaluate((block) => {
+    const thumb = block.closest('.draft-page-rail-thumb')
+    const box = block.getBoundingClientRect()
+    thumb.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }))
+  })
+  await settle()
+  check('clicking a block on the page rail selects that group (two-way link)', JSON.stringify(await selectedIds()) === '["group-A-1"]')
+  const railState = await page.evaluate(() => [...document.querySelectorAll('.draft-page-rail-block[data-state="selected"]')].map(b => b.dataset.railGroupId))
+  check('the selected group\'s block on the rail turns mist', railState.length > 0 && railState.every(id => id === 'group-A-1'), JSON.stringify(railState))
+  await frame().locator('[data-group-id="group-A-4"]').first().click()
+  await settle()
 
   // 10
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-4"]'))
+  await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-4'))
   await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
   check('removing the last group selects the one before it', JSON.stringify(await selectedIds()) === '["group-A-2"]')
   await frame().locator('[data-group-id="group-A-2"]').first().focus()
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]'))
+  await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2'))
   const toastText = await page.locator('.draft-undo-toast[data-visible="true"]').textContent()
   check('the toast counts both removals', toastText.includes('已移出 2 组'), toastText)
   await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
-  await page.waitForFunction(() => document.querySelectorAll('.draft-paper-rail .draft-paper-rail-item').length === 4)
+  await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length === 4)
   check('one undo puts both back in their places',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
 
@@ -270,6 +289,8 @@ try {
     const bar = document.querySelector(`.draft-object-toolbar-anchor[data-draft-tools-group-id="${CSS.escape(id)}"] .eqb-object-toolbar`)
     return Boolean(bar && bar.getClientRects().length > 0)
   }, groupId, { timeout: 5000 })
+  // 撤销后的新卷面换上、旧页淡走完再把焦点放进卷面：焦点放在还要被换下的那一页里会跟着它一起没了。
+  await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 1 && !document.querySelector('.eqb-object-toolbar[data-busy]'))
   await frame().locator('[data-group-id="group-A-1"]').focus()
   await settle()
   await toolbarFor('group-A-1')
@@ -294,31 +315,31 @@ try {
   // 12
   await frame().locator('[data-group-id="group-A-4"]').first().click()
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-4"]'))
+  await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-4'))
   await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]'))
+  await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2'))
   failNextRestore = true
   await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
   await page.waitForFunction(() => document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('已移出 2 组'))
   check('a failed batch undo keeps both groups undoable', true)
   await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
-  await page.waitForFunction(() => document.querySelectorAll('.draft-paper-rail .draft-paper-rail-item').length === 4)
+  await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length === 4)
   check('retrying the undo puts both back in their places',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
 
   // 13
   await frame().locator('[data-group-id="group-A-4"]').first().click()
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => !document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-4"]'))
+  await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-4'))
   await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
   failNextDelete = true
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => document.querySelector('.draft-paper-rail-item[data-draft-group-id="group-A-2"]')
+  await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2')
     && document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('题组已移出'))
   check('a failed second removal hands the toast back to the first one', true)
   await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
-  await page.waitForFunction(() => document.querySelectorAll('.draft-paper-rail .draft-paper-rail-item').length === 4)
+  await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length === 4)
   check('…and its undo still puts the first group back',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
 

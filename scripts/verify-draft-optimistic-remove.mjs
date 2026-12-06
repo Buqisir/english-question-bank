@@ -107,12 +107,12 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
     }
     return json({ draftPaper: structuredClone(draft) })
   })
-  const railGroups = () => page.locator('.draft-paper-rail .draft-paper-rail-item')
-    .evaluateAll(rows => rows.map(row => row.getAttribute('data-draft-group-id')))
+  // 第 4 步起左栏是页轨（题组列表在「目录」浮层里）：顺序从页轨的 data-draft-order 读。
+  const railGroups = () => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
   const undo = page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' })
   const expectRail = async (expected, label) => {
-    await page.waitForFunction(groups => JSON.stringify([...document.querySelectorAll('.draft-paper-rail .draft-paper-rail-item')]
-      .map(row => row.getAttribute('data-draft-group-id'))) === JSON.stringify(groups), expected, { timeout: 2000 })
+    await page.waitForFunction(groups => JSON.stringify((document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
+      === JSON.stringify(groups), expected, { timeout: 2000 })
       .catch(async () => assert.deepEqual(await railGroups(), expected, label))
   }
   try {

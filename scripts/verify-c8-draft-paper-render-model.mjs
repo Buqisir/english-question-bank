@@ -258,7 +258,9 @@ const workbench = read('app/src/features/draft-paper/DraftPaperWorkbench.tsx')
 // delete actions. Assertions below updated in lockstep; see draft-desk-a's
 // plan.md Forbidden clause (verify assertions may be updated同刀 when they
 // directly conflict with the assigned refactor).
-const rail = read('app/src/features/draft-paper/DraftPaperRail.tsx')
+// BUB-376 第 4 步：题组列表从 164px 左栏搬进 72px 页缩略栏上的「目录」浮层（DraftPaperPageRail.tsx）；
+// DraftPaperRail.tsx 只剩换篇时的抽屉。下面几条「左栏行」的断言照新家读，意思不变。
+const rail = read('app/src/features/draft-paper/DraftPaperPageRail.tsx')
 const workbenchCss = read('app/src/features/draft-paper/DraftPaperWorkbench.css')
 const previewHtml = read('app/src/features/draft-paper/draftPaperPreviewHtml.ts')
 // BUB-325: the shown and the loading frame each carry their own previewHtml snapshot.
@@ -309,7 +311,7 @@ assert('preview outer desk keeps subtle paper mat', /\.draft-preview-desk(?:,\s*
 assert('preview iframe height is driven by measured content, not a fixed CSS pin', !workbenchCss.includes('height: 1188px') && workbench.includes('nativeContentHeight'))
 assert('workbench no longer opens a separate HTML print document', !/document\.write\(paginatedHtml\)/.test(workbench))
 assert('A4 preview has no edit callbacks inside iframe', !/iframe[\s\S]{0,200}onClick/.test(workbench))
-assert('rail extraction lives in its own component', workbench.includes("from './DraftPaperRail'") && workbench.includes('<DraftPaperRail'))
+assert('rail extraction lives in its own component', workbench.includes("from './DraftPaperPageRail'") && workbench.includes('<DraftPaperPageRail'))
 // 裁点1 (plan.md): the rail is a pure list (title + count, no source
 // metadata) — move/page-break/delete now live on the paper-hover sticker in
 // Workbench.tsx itself, not on a per-row outline control.
@@ -326,7 +328,7 @@ assert(
 assert(
   'rail row carries a title tooltip with the full label · 题型 · N 题',
   // 2026-11-14 起主名后面多了「（原卷 X 篇）」，rowTitle 拆成了几行；2026-11-15 左栏换 Row 时照现在的写法改这条（没运行）。
-  /const rowTitle = isMissing\s*\?\s*undefined\s*:\s*`\$\{label\}[\s\S]*?· \$\{groupTypeText\} · \$\{questionCount\} 题`/.test(rail) &&
+  /const rowTitle = item\.groupMissing\s*\?\s*undefined\s*:[\s\S]{0,40}`\$\{label\}[\s\S]*?· \$\{groupTypeText\} · \$\{questionCount\} 题`/.test(rail) &&
     rail.includes('title={rowTitle}'),
 )
 // BUB-376 第 2 步：每组一条的工具条换成跟着选中走的一条，「前置分页」照旧只给第一组以外的组。
@@ -342,7 +344,7 @@ assert('workbench gates the page-break menu item on non-first items (fullIndex >
 // presentational wrapper; see that module's own updated doc comment).
 // BUB-376（Owner 2026-12-06）：「建议前置分页」按钮取消，跨页 / 跨面只在左栏写一个小字签，不给按钮。
 assert('page-break suggestions no longer render as a 建议前置分页 button (Owner 2026-12-06)', !workbench.includes('draft-group-suggestion') && !workbench.includes('draft-seam-suggestion') && !workbench.includes('建议前置分页'))
-assert('crossing groups get a quiet rail tag fed by pageBreakSuggestions', /crossing=\{[\s\S]{0,200}pageBreakSuggestions\.map/.test(workbench) && rail.includes('draft-paper-rail-tag'))
+assert('crossing groups get a quiet rail tag fed by pageBreakSuggestions', /crossingTags = [\s\S]{0,200}pageBreakSuggestions\.map/.test(workbench) && workbench.includes('crossing={crossingTags}') && rail.includes('draft-paper-rail-tag'))
 assert('the preview iframe HTML itself still carries no suggestion markup (draftPaperPreviewHtml.ts stays presentational-only)', !previewHtml.includes('break-hint') && !previewHtml.includes('draft-group-suggestion'))
 assert('workbench no longer owns outline rendering details', !workbench.includes('compactSource(item)') && !workbench.includes('draft-outline-panel'))
 assert('workbench exposes PDF download', workbench.includes("label: '下载学生卷'") && workbench.includes('先加题组，才能下载 PDF'))

@@ -236,6 +236,7 @@ const registry = {
   'scripts/verify-draft-optimistic-remove.mjs',
   'scripts/verify-draft-workbench-selection.mjs',
   'scripts/verify-draft-workbench-motion.mjs',
+  'scripts/verify-draft-page-rail.mjs',
   'scripts/verify-search-thinking-toggle.mjs',
   'scripts/verify-h11a-http-client.mjs',
   'scripts/verify-h12a-entry-modal.mjs',

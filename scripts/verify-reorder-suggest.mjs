@@ -30,6 +30,20 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 
+// BUB-376 第 4 步：左栏是 72px 页轨，题组列表在「目录」浮层里。顺序读页轨的 data-draft-order / data-draft-item-order；
+// 上移 / 下移 / 移除在每一行的「…」里，做完按 Esc 关上目录（不挡卷面）。
+async function tocAction(page, itemId, label) {
+  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
+  const row = page.locator(`.draft-toc [data-flip-key="${itemId}"]`)
+  await row.hover()
+  await row.locator('.draft-toc-row-more').click()
+  await page.getByRole('menuitem', { name: label, exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('.draft-toc').waitFor({ state: 'detached' })
+}
+const railItemOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftItemOrder ?? '').split(' ').filter(Boolean))
+
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
 const require = createRequire(import.meta.url)
@@ -244,7 +258,7 @@ async function runPhaseB(browser) {
     await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}&surface=print`, { waitUntil: 'networkidle' })
     await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 60_000 })
     await page.waitForFunction(
-      (expected) => document.querySelectorAll('.draft-paper-rail-item').length >= expected,
+      (expected) => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length >= expected,
       groupIds.length,
       { timeout: 60_000 },
     )
@@ -328,7 +342,7 @@ async function runPhaseB(browser) {
         !apiRequests.some((entry) => entry.includes('/pagination')), JSON.stringify(apiRequests))
 
       apiRequests.length = 0
-      await page.locator('.draft-paper-rail-item').first().getByRole('button', { name: /下移/ }).click()
+      await tocAction(page, (await railItemOrder(page))[0], '下移')
       await page.waitForFunction((first) => {
         const ids = [...document.querySelectorAll('[data-draft-sheet] [data-paper-browse-anchor^="group-"]')]
           .map((node) => node.getAttribute('data-paper-browse-anchor'))
@@ -371,7 +385,7 @@ async function runPhaseB(browser) {
         tick()
       })
       apiRequests.length = 0
-      await page.locator('.draft-paper-rail-item').first().getByRole('button', { name: /下移/ }).click()
+      await tocAction(page, (await railItemOrder(page))[0], '下移')
       await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 2, undefined, { timeout: 120_000 })
       await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 1, undefined, { timeout: 30_000 })
       const samples = await page.evaluate(() => { window.__stopPrintSamples = true; return window.__printSamples })

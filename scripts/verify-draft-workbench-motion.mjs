@@ -125,8 +125,7 @@ await page.route('**/api/**', async route => {
 const shown = 'iframe[title="草稿卷 A4 预览"]'
 const frame = () => page.frameLocator(shown)
 const settle = (ms = 350) => page.waitForTimeout(ms)
-const railOrder = () => page.locator('.draft-paper-rail .draft-paper-rail-item')
-  .evaluateAll(rows => rows.map(row => row.getAttribute('data-draft-group-id')))
+const railOrder = () => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
 const opacityIn = (groupId) => page.evaluate(([sel, id]) => {
   const doc = document.querySelector(sel)?.contentDocument
   const el = doc?.querySelector(`[data-group-id="${id}"]`)
@@ -251,7 +250,7 @@ try {
   check('the rail has the group again', (await railOrder()).includes('group-A-3'))
   writesBefore = writes.length
   await page.locator('.draft-rollback-toast').getByRole('button', { name: '重试' }).click()
-  await page.waitForFunction(() => !document.querySelector('[data-draft-group-id="group-A-3"]'))
+  await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').includes('group-A-3'))
   await landed()
   check('重试 removes it again', writes.slice(writesBefore).filter(w => w.method === 'DELETE').length === 1 && !(await railOrder()).includes('group-A-3'))
   check('no page errors', errors.length === 0, errors.join('\n'))

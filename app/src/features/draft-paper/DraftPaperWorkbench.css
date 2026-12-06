@@ -251,7 +251,8 @@
   background: var(--paper-desk-bg);
   display: grid;
   gap: 24px;
-  grid-template-columns: 164px minmax(0, 1fr);
+  /* BUB-376 第 4 步：左栏从 164px 的题组列表改成 72px 的页轨，卷面多拿回宽度。 */
+  grid-template-columns: 72px minmax(0, 1fr);
   min-width: 0;
   padding: 24px 24px 96px;
 }
@@ -549,54 +550,11 @@
   grid-template-columns: 208px minmax(0, 1fr);
 }
 
-/* 当前项的白底板和目录列表共用这一层量位置（DraftPaperRail.tsx）：板在前、列表在后，列表从 0,0 起排。 */
-.draft-paper-rail-panel {
-  position: relative;
-}
+/* BUB-376 第 4 步：原来 164px 左栏的题组列表（Row、白底板、滑块、把手、每行三颗键）退役，题组列表搬进「目录」浮层
+   （DraftPaperPageRail.tsx，样子见文件末尾 .draft-toc 一节）。目录行沿用 .draft-paper-rail-item / -label / -source / -tag
+   这几个类名当脚本挂钩，下面只留它们还要的几条。 */
 
-/* 目录列表：<ul>，FluidHoverList 的滑块画悬停底（8 圆角跟着行）。行间 4px 空隙、没有分隔线，所以不用 RowList。 */
-.draft-paper-rail-list {
-  --fh-radius: var(--eqb-radius-control);
-  display: flex;
-  flex-direction: column;
-  gap: var(--eqb-space-1);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.draft-paper-rail-current {
-  background: var(--eqb-color-paper);
-  border-radius: var(--eqb-radius-control);
-  box-shadow: var(--elev-1);
-  left: 0;
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  z-index: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* 动效角色：相邻两格之间「滑块」滑过去；跳远了不滑，原地「出现」。 */
-  .draft-paper-rail-current--adjacent {
-    transition: transform var(--motion-glide);
-  }
-
-  .draft-paper-rail-current--relocate {
-    animation: draft-paper-rail-relocate var(--motion-reveal);
-  }
-}
-
-@keyframes draft-paper-rail-relocate {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* workbench-header-unify Locked Decision 5: relocated真值 annotation —
-   same visual register as .draft-paper-meta before it (12px 暖墨,
-   tabular-nums), now living at the rail's top instead of a retired
-   meta-row above the paper.
-   左右内衬跟目录项一样（2026-11-15 换 Row 时 10 → --eqb-space-2，字往左 2px，和目录项对齐）。 */
+/* 目录标题下面的统计一行（「共 6 页 · A3 3 面 · 2 张纸」）：12px 次要灰、等宽数字。 */
 .draft-paper-rail-meta {
   color: var(--eqb-color-text-muted);
   font-size: var(--eqb-font-size-xs);
@@ -606,81 +564,19 @@
   padding: 0 var(--eqb-space-2);
 }
 
-/* 目录项是共用行 Row（shared-ui/row.css，size="sm" 最小高 44，padding="none"）：次要灰字（本页 --ink-soft 指到 --desk-muted，
-   就是 --eqb-color-text-muted #5A6C75，照原色）、无边框、无底色块，
-   当前位置由白底板指出（北极星只让动作用墨）。最小高、定位、整行目标、键盘焦点（桌色底 + 向里 2px 墨环）、
-   按下（深一档底）都归 row.css，这里只管排法、字、圆角。
-   显式层叠：.draft-paper-rail-item（0,1,0）和 row.css 的 .eqb-row（0,1,0）不写同一项，互不覆盖；
-   行的圆角 8 写在这里，整行目标的圆角写 inherit 跟着它，焦点环、焦点 / 按下的底也就是 8 圆角。
-   原来 36 高、内衬 0 10、z-index 1（压在白底板上）；现在 44 高，内衬换成 --eqb-space-2，
-   不再要 z-index：白底板在列表外面、排在前面，列表里有定位的行按文档顺序画在它上面。 */
-.draft-paper-rail-item {
-  align-items: center;
-  border-radius: var(--eqb-radius-control);
-  color: var(--eqb-color-text-muted);
-  display: grid;
-  font-size: var(--eqb-font-size-control);
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--eqb-space-1);
-  padding: var(--eqb-space-1) var(--eqb-space-2);
-  user-select: none;
-  transition: color var(--motion-state);
-}
-
-/* 滑块停在整行目标上（DraftPaperRail.tsx itemSelector），悬停时字提到墨色。 */
-.draft-paper-rail-item:has(> .eqb-row-hit[data-fluid-hover-active]) {
-  color: var(--eqb-color-text);
-}
-
-/* The current row already owns the white plate; its hover surface stays
-   transparent so location and hover never read as two selected states. */
-.draft-paper-rail-list:has(> .draft-paper-rail-item.active > .eqb-row-hit[data-fluid-hover-active])::before {
-  visibility: hidden;
-}
-
-/* 卷面上看不到的项（缺题）不可点，没有悬停：滑块停在它上面时藏起来（它在滑块的停靠表里，只是为了鼠标停在它上面时滑块不去挑别的项）。
-   这两条都用 visibility 藏，不用 opacity: 0：App.css .fluid-hover-list::before 的 opacity 有过渡，
-   写 opacity: 0 灰块会先闪一下再淡掉；visibility 不过渡，也不和那边的 var(--fh-o) 争层叠。 */
-.draft-paper-rail-list:has(> .draft-paper-rail-item.is-off-paper[data-fluid-hover-active])::before {
-  visibility: hidden;
-}
-
-/* 老师改顺序时行走过去（DraftPaperWorkbench.tsx useFlipRows，Owner 2026-11-20）：transform 由脚本先挪回原处再放开，
-   这里给「移动」角色走回 0；新出来的行（撤销删）只淡入（「出现」）。本条覆盖上面 .draft-paper-rail-item 的
-   transition，所以把那条的字色过渡也带上。减少动态效果时 --motion-travel 是 1ms，直接到位。 */
+/* 「…」里上移下移时行走过去（DraftPaperWorkbench.tsx useFlipRows）：transform 先挪回原处再放开，走「移动」角色；
+   撤销删回来的行只淡入（「出现」）。键盘挪的不演（有用才动）。 */
 .draft-paper-rail-item[data-flip='move'] {
-  transition: color var(--motion-state), transform var(--motion-travel);
+  transition: transform var(--motion-travel);
 }
 
 .draft-paper-rail-item[data-flip='enter'] {
   animation: draft-paper-rail-relocate var(--motion-reveal);
 }
 
-/* 当前格的白底板跟着它那一行走：它自己用 transform 定位，FLIP 走独立的 translate 属性，不和定位打架。 */
-.draft-paper-rail-current[data-flip='move'] {
-  transition: translate var(--motion-travel);
-}
-
-.draft-paper-rail-item.active {
-  color: var(--eqb-color-text);
-  font-weight: 500;
-}
-
-/* 缺题：字用警示色、斜体（照原来）。行不可点，没有整行目标、没有手形、没有悬停。 */
-.draft-paper-rail-item.is-missing .draft-paper-rail-label {
-  color: var(--eqb-color-warning);
-  font-style: italic;
-}
-
-.draft-paper-rail-grip {
-  align-items: center;
-  color: var(--eqb-color-text-muted);
-  cursor: grab;
-  display: grid;
-  justify-items: center;
-  min-height: 24px;
-  min-width: 24px;
-  position: relative;
+@keyframes draft-paper-rail-relocate {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .draft-paper-rail-label {
@@ -690,43 +586,12 @@
   white-space: nowrap;
 }
 
-/* Owner 2026-11-14（走查 find-compose-export 第四节第 1 条）：原卷字母当来源，
-   跟在左栏主名后面的一行小字。本条覆盖 .draft-paper-rail-item.active 继承下来的
-   500 字重和墨色，因来源只是次要说明，当前项也不该让它变实。 */
+/* 原卷字母当来源，跟在主名后面的小字；选中行的 600 字重不传给它。 */
 .draft-paper-rail-source {
   color: var(--eqb-color-text-muted);
   font-size: var(--eqb-font-size-xs);
   font-weight: 400;
-  margin-left: var(--eqb-space-2);
-}
-
-.draft-paper-rail-acts {
-  align-items: center;
-  display: flex;
-  gap: var(--eqb-space-1);
-  grid-column: 1 / -1;
-  justify-content: flex-end;
-}
-
-.draft-paper-rail-acts .eqb-button {
-  min-height: 24px;
-  min-width: 24px;
-}
-
-@media (max-width: 900px) and (pointer: coarse) {
-  .draft-paper-rail-item .draft-paper-rail-grip,
-  .draft-paper-rail-acts .eqb-button {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
-
-/* 「移除」平时是次要灰（每一行都有，不能一列红），指上去或键盘停上去时字换危险小字色（DESIGN.md §5 危险键：
-   字用 --eqb-color-danger-text，图标跟字走）。
-   覆盖：本条（0,5,0）压过 button.css 里 .eqb-button[data-tone='subtle']:hover:not(...)（0,4,0）的墨字，只换字色，
-   悬停底照 button.css。 */
-.draft-paper-rail .draft-paper-rail-acts .eqb-button.draft-paper-rail-remove:is(:hover, :focus-visible) {
-  color: var(--eqb-color-danger-text);
+  white-space: nowrap;
 }
 
 .draft-paper-rail-empty {
@@ -995,4 +860,279 @@
 .draft-object-toolbar .draft-tool-button:focus-visible {
   outline: 2px solid var(--action);
   outline-offset: 2px;
+}
+
+/* ─── BUB-376 第 4、5 步：72px 页轨 + 「目录」浮层（DraftPaperPageRail.tsx） ───
+   页轨直接放在桌面上（不是白板）：缩略图本身是白纸。正在看的那一面描 1.5px 墨边、标签加粗；
+   缩略图上的灰块：平时淡墨，选中雾蓝 42%，卷面上悬停的组 24%，删除中 30% 透明（Owner 2026-12-06）。 */
+.draft-paper-rail.draft-page-rail {
+  /* 卷面 iframe 两侧有一条投影沟、A3 有整张纸的底，会伸到页轨这一列下面：页轨压在上面。 */
+  z-index: 2;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  max-width: 72px;
+  overflow-y: auto;
+  padding: 0;
+  scrollbar-width: none;
+  width: 72px;
+}
+
+.draft-page-rail-toc {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  color: var(--eqb-color-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  gap: 2px;
+  padding: 6px 10px;
+  transition: background var(--motion-state);
+}
+
+.draft-page-rail-toc:hover,
+.draft-page-rail-toc[aria-expanded='true'] {
+  background: var(--eqb-color-state-selected);
+}
+
+.draft-page-rail-toc:focus-visible,
+.draft-page-rail-thumb:focus-visible,
+.draft-toc-row-main:focus-visible,
+.draft-toc-row-more:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+.draft-page-rail-faces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--eqb-space-3);
+}
+
+.draft-page-rail-face {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.draft-page-rail-label {
+  background: transparent;
+  border: 0;
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  padding: 0 4px;
+}
+
+.draft-page-rail-face.is-current .draft-page-rail-label {
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+.draft-page-rail-thumb {
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(27 43 51 / 0.12);
+  cursor: pointer;
+  display: flex;
+  gap: 2px;
+  padding: 0;
+  transition: box-shadow var(--motion-state);
+}
+
+.draft-page-rail-face.is-current .draft-page-rail-thumb {
+  box-shadow: 0 0 0 1.5px var(--eqb-color-text);
+}
+
+.draft-page-rail-page {
+  background: var(--eqb-color-paper, #fff);
+  border-radius: 2px;
+  height: 100%;
+  position: relative;
+}
+
+.draft-page-rail-page.is-blank {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(27 43 51 / 0.12);
+}
+
+.draft-page-rail-block {
+  background: rgb(27 43 51 / 0.16);
+  border-radius: 1px;
+  left: 3px;
+  position: absolute;
+  right: 3px;
+  transition: background var(--motion-state), opacity var(--motion-state);
+}
+
+.draft-page-rail-block[data-state='hover'] {
+  background: rgb(31 90 122 / 0.24);
+}
+
+.draft-page-rail-block[data-state='selected'] {
+  background: rgb(31 90 122 / 0.42);
+}
+
+.draft-page-rail-block[data-removing] {
+  opacity: 0.3;
+}
+
+.draft-page-rail-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 目录浮层：宽 312（调用处给）、e3、圆角 12 归 Popover。顶上标题和统计一行，下面筛选框，再下面列表。 */
+.draft-toc {
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 640px);
+  padding: var(--eqb-space-3);
+}
+
+.draft-toc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+  min-height: 0;
+}
+
+.draft-toc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.draft-toc-title {
+  font-size: var(--eqb-font-size-control);
+  font-weight: 600;
+  margin: 0;
+}
+
+.draft-toc .draft-toc-stats {
+  margin: 0;
+  padding: 0;
+}
+
+.draft-toc-hint {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  margin: 0;
+}
+
+.draft-toc-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.draft-toc-heading {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  margin: var(--eqb-space-2) var(--eqb-space-2) 2px;
+}
+
+.draft-toc-row {
+  align-items: center;
+  background: var(--eqb-color-paper, #fff);
+  border-radius: var(--eqb-radius-control);
+  display: flex;
+  min-height: 36px;
+}
+
+.draft-toc-row.is-selected {
+  background: var(--eqb-color-state-selected);
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+/* 拖起来的那一行：e2、白底，跟手走；不放大、不倾斜。 */
+.draft-toc-row.is-dragging {
+  background: var(--eqb-color-paper, #fff);
+  box-shadow: var(--elev-2);
+  position: relative;
+  z-index: 1;
+}
+
+.draft-toc-row-main {
+  align-items: baseline;
+  background: transparent;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  gap: var(--eqb-space-2);
+  min-width: 0;
+  padding: 8px var(--eqb-space-2);
+  text-align: left;
+}
+
+.draft-toc-row-main:hover {
+  background: var(--eqb-color-state-selected);
+}
+
+.draft-toc-row.is-missing .draft-toc-row-main {
+  color: var(--eqb-color-warning-text);
+  font-style: italic;
+}
+
+.draft-toc-pages {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  margin-left: auto;
+}
+
+/* 「…」：选中或悬停（含键盘焦点在行里）时才显出来。 */
+.draft-toc-row-more {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--motion-state);
+  width: 28px;
+}
+
+.draft-toc-row:is(:hover, :focus-within, .is-selected) .draft-toc-row-more,
+.draft-toc-row-more[aria-expanded='true'] {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  /* 窄屏这次只保证不坏：页轨收起，只留「目录」键（/ 照样能开）。 */
+  .draft-paper-rail.draft-page-rail {
+    align-items: flex-start;
+    max-width: none;
+    width: auto;
+  }
+
+  .draft-page-rail-faces {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .draft-preview-desk:has(> .draft-paper-col:not(.is-a3)) > .draft-paper-rail.draft-page-rail {
+    width: 72px;
+  }
 }

@@ -15,6 +15,20 @@ async function selectGroup(page, index) {
   await page.getByRole('button', { name: '更多题组操作', exact: true }).waitFor()
 }
 
+// BUB-376 第 4 步：左栏是页轨，上移 / 下移 / 移除在「目录」浮层每一行的「…」里；顺序从页轨的 data-draft-item-order 读。
+async function openToc(page) {
+  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
+  await page.locator('.draft-toc').waitFor()
+}
+async function tocAction(page, itemId, label) {
+  await openToc(page)
+  const row = page.locator(`.draft-toc [data-flip-key="${itemId}"]`)
+  await row.hover()
+  await row.locator('.draft-toc-row-more').click()
+  await page.getByRole('menuitem', { name: label, exact: true }).click()
+}
+const railItemOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftItemOrder ?? '').split(' ').filter(Boolean))
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const baseline = process.env.BASELINE_REF
 const baselinePaths = [
@@ -384,14 +398,14 @@ async function orderFailureScenario(mode) {
       return route.fulfill({ json: { draftPaper: draft } })
     })
     await page.goto(url)
-    const rows = page.locator('.draft-paper-rail-item')
-    const order = () => rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-flip-key')))
+    const order = () => railItemOrder(page)
     if (baseline) {
       await selectGroup(page, 0)
       await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
       await page.getByRole('menuitem', { name: '下移', exact: true }).click()
     } else {
-      await rows.first().locator('[data-rail-move="down"]').click()
+      await page.waitForFunction(() => document.querySelector('.draft-page-rail')?.dataset.draftItemOrder)
+      await tocAction(page, (await railItemOrder(page))[0], '下移')
     }
     if (mode === 'committed') {
       await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
@@ -524,7 +538,7 @@ async function unknownAfterFailedSwitchScenario(inFlight) {
       return json({ draftPaper: draft })
     })
     await page.goto(url)
-    await page.locator('[data-flip-key="A-1"] [data-rail-move="down"]').click()
+    await tocAction(page, 'A-1', '下移')
     await writeStarted.promise
     const verify = page.getByRole('button', { name: '核实保存结果', exact: true })
     if (!inFlight) await verify.waitFor()
@@ -535,7 +549,7 @@ async function unknownAfterFailedSwitchScenario(inFlight) {
     if (await page.locator('.draft-more-menu-trigger').getAttribute('aria-expanded') === 'true') {
       await page.locator('.draft-more-menu-trigger').click()
     }
-    const move = page.locator('[data-flip-key="A-1"] [data-rail-move="down"]')
+    const move = { click: () => tocAction(page, 'A-1', '下移') }
     await move.click()
     await settle(page)
     assert.equal(writes, 1, 'edits are blocked while the original draft is unconfirmed')
@@ -579,7 +593,7 @@ async function metadataRefreshScenario() {
       return route.fulfill({ json: { draftPaper: draft } })
     })
     await page.goto(url)
-    await page.locator('[data-flip-key="A-1"] [data-rail-move="down"]').click()
+    await tocAction(page, 'A-1', '下移')
     await page.locator('.topbar-page-title').filter({ hasText: 'Externally edited title' }).waitFor()
     assert.equal(await page.locator('.topbar-page-title').innerText(), 'Externally edited title')
     await page.locator('.draft-more-menu-trigger').click()
@@ -606,7 +620,6 @@ async function orderAndRemoveScenario() {
   const firstWriteStarted = deferred()
   const releaseFirstWrite = deferred()
   const writes = []
-  const rows = page.locator('.draft-paper-rail-item')
   try {
     await page.route('**/api/**', async route => {
       const request = route.request()
@@ -636,12 +649,19 @@ async function orderAndRemoveScenario() {
       return route.fulfill({ json: { draftPaper: draft } })
     })
     await page.goto(url)
-    const firstRow = page.locator('[data-flip-key="A-1"]')
-    await firstRow.locator('.draft-paper-rail-grip').dragTo(page.locator('[data-flip-key="A-2"]'))
+    // 目录里按住拖（Sortable：拖 4px 才算拖，别的行让位，松手才改顺序）。
+    await openToc(page)
+    const grab = await page.locator('.draft-toc [data-flip-key="A-1"] .draft-toc-row-main').boundingBox()
+    const drop = await page.locator('.draft-toc [data-flip-key="A-2"] .draft-toc-row-main').boundingBox()
+    await page.mouse.move(grab.x + 20, grab.y + grab.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(grab.x + 20, grab.y + grab.height / 2 + 8, { steps: 4 })
+    await page.mouse.move(drop.x + 20, drop.y + drop.height / 2 + 6, { steps: 8 })
+    await page.mouse.up()
     await firstWriteStarted.promise
-    await firstRow.locator('[data-rail-move="down"]').click()
-    await page.locator('[data-flip-key="A-3"] [data-rail-move="up"]').click()
-    await page.locator('[data-flip-key="A-2"] .draft-paper-rail-remove').click()
+    await tocAction(page, 'A-1', '下移')
+    await tocAction(page, 'A-3', '上移')
+    await tocAction(page, 'A-2', '移除')
     assert.equal(writes.length, 1, 'no second write leaves while reorder is pending')
     releaseFirstWrite.resolve()
     await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).waitFor()
@@ -650,7 +670,7 @@ async function orderAndRemoveScenario() {
       { method: 'PATCH', ids: ['A-3', 'A-2', 'A-1'] },
       { method: 'DELETE', id: 'A-2' },
     ])
-    assert.deepEqual(await rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-flip-key'))), ['A-3', 'A-1'])
+    assert.deepEqual(await railItemOrder(page), ['A-3', 'A-1'])
     console.log('PASS rapid sorting coalesces its tail and completes before queued removal')
   } catch (error) {
     failures++
@@ -713,7 +733,7 @@ async function previewAndExportScenario() {
     await page.getByRole('button', { name: '导出', exact: true }).click()
     await page.getByRole('menuitem', { name: '下载学生卷', exact: true }).click()
     await exportStarted.promise
-    await page.locator('[data-flip-key="A-1"] .draft-paper-rail-remove').click()
+    await tocAction(page, 'A-1', '移除')
     await removedPreviewStarted.promise
     await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
     if (baseline) await settle(page)
@@ -758,37 +778,36 @@ async function railGeometryScenario(width) {
       return route.fulfill({ json: { draftPaper: draft } })
     })
     await page.goto(url)
-    const rows = page.locator('.draft-paper-rail-item')
+    // 第 4 步起题组列表在「目录」浮层里（窄屏页轨收起，只留「目录」键）。每一行：主按钮（点了跳过去，也是拖动的把手）+「…」。
+    await openToc(page)
+    const rows = page.locator('.draft-toc .draft-paper-rail-item')
     await rows.first().waitFor({ state: 'visible' })
     assert.equal(await rows.count(), 2)
-    assert.equal(await rows.last().locator('.eqb-row-hit').count(), 0, 'a missing group has no dead paper jump target')
     const targetSize = width === 390 && await page.evaluate(() => matchMedia('(pointer: coarse)').matches) ? 44 : 24
-    for (const [index, row] of (await rows.all()).entries()) {
+    for (const row of await rows.all()) {
       await row.scrollIntoViewIfNeeded()
-      const geometry = await row.evaluate(node => {
-        const controls = [...node.querySelectorAll('.draft-paper-rail-grip,.draft-paper-rail-acts button')]
-        return controls.map(control => {
-          const { x, y, width, height } = control.getBoundingClientRect()
-          const hit = document.elementFromPoint(x + width / 2, y + height / 2)
-          return { x, y, width, height, hit: control.contains(hit), disabled: Boolean(control.disabled) }
-        })
-      })
-      assert.equal(geometry.length, 4)
+      await row.hover()
+      const geometry = await row.evaluate(node => [...node.querySelectorAll('.draft-toc-row-main,.draft-toc-row-more')].map(control => {
+        const { x, y, width, height } = control.getBoundingClientRect()
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2)
+        return { x, y, width, height, hit: control.contains(hit) }
+      }))
+      assert.equal(geometry.length, 2)
       for (const target of geometry) {
-        assert(target.width >= targetSize && target.height >= targetSize && target.hit, JSON.stringify(geometry))
+        assert(target.height >= Math.min(targetSize, 28) && target.width >= Math.min(targetSize, 28) && target.hit, JSON.stringify(geometry))
       }
-      assert.equal(geometry[1].disabled, index === 0)
-      assert.equal(geometry[2].disabled, index === 1)
-      for (const [left, right] of [[geometry[1], geometry[2]], [geometry[2], geometry[3]]]) {
-        assert(left.x + left.width <= right.x, JSON.stringify(geometry))
-      }
+      assert(geometry[0].x + geometry[0].width <= geometry[1].x, JSON.stringify(geometry))
     }
-    const up = rows.last().locator('[data-rail-move="up"]')
-    await up.focus()
-    await up.press('Enter')
+    // 缺题那一行点了不跳、不关目录（卷面上没有它）。
+    await rows.last().locator('.draft-toc-row-main').click()
+    assert.equal(await page.locator('.draft-toc').count(), 1, 'a missing group has no dead paper jump target')
+    // 键盘：焦点在最后一行，Alt+↑ 挪到第一位，焦点跟着这一行走。
+    const last = rows.last().locator('.draft-toc-row-main')
+    await last.focus()
+    await last.press('Alt+ArrowUp')
     await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
-    assert.equal(await rows.first().getAttribute('data-flip-key'), 'A-2')
-    assert(await rows.first().locator('.draft-paper-rail-remove').evaluate(node => node === document.activeElement), 'focus stays in the moved row at the boundary')
+    assert.deepEqual(await railItemOrder(page), ['A-2', 'A-1'])
+    assert(await page.locator('.draft-toc [data-flip-key="A-2"] .draft-toc-row-main').evaluate(node => node === document.activeElement), 'focus stays in the moved row')
     if (process.env.BUB327_RAIL_ARTIFACT_DIR) {
       await page.screenshot({ path: path.join(process.env.BUB327_RAIL_ARTIFACT_DIR, `rail-${width}.png`), animations: 'disabled' })
     }

@@ -47,6 +47,20 @@ import { derivePageBreakSuggestions } from '../server/draft-paper/draftPaperStor
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 
+// BUB-376 第 4 步：左栏是 72px 页轨，题组列表在「目录」浮层里。顺序读页轨的 data-draft-order / data-draft-item-order；
+// 上移 / 下移 / 移除在每一行的「…」里，做完按 Esc 关上目录（不挡卷面）。
+async function tocAction(page, itemId, label) {
+  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
+  const row = page.locator(`.draft-toc [data-flip-key="${itemId}"]`)
+  await row.hover()
+  await row.locator('.draft-toc-row-more').click()
+  await page.getByRole('menuitem', { name: label, exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('.draft-toc').waitFor({ state: 'detached' })
+}
+const railItemOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftItemOrder ?? '').split(' ').filter(Boolean))
+
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
 const require = createRequire(import.meta.url)
@@ -719,7 +733,7 @@ async function runPhaseB(browser) {
         && doc.querySelectorAll('.preview-page').length >= 3
     }, undefined, { timeout: 15_000 })
     await page.waitForFunction(
-      (expected) => document.querySelectorAll('.draft-paper-rail-item').length >= expected,
+      (expected) => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length >= expected,
       groupIds.length,
       { timeout: 15_000 },
     )
@@ -776,8 +790,17 @@ async function runPhaseB(browser) {
       assert('only the right half of the final rendered A3 face is blank',
         await lastFace.locator('.a3-half-blank').count() === 1
           && await lastFace.locator('.a3-half-blank').evaluate(node => node.previousElementSibling?.classList.contains('a3-half')))
+      // 第 4 步起这一行在「目录」浮层的标题下面（Owner 2026-12-06：页数统计不常驻）；页轨上两页一对标「1 正」「1 反」…
+      await page.getByRole('button', { name: '目录', exact: true }).click()
+      const stats = await page.locator('.draft-toc-stats').innerText()
+      await page.keyboard.press('Escape')
+      await page.locator('.draft-toc').waitFor({ state: 'detached' })
+      const faceLabels = await page.locator('.draft-page-rail-label').allInnerTexts()
       assert('A3 directory distinguishes page, face, sheet and the odd blank half',
-        /共5页 · A3共3面（2张）[\s\S]*A3 对折最后一面右半空白/.test(await page.locator('.draft-paper-rail').innerText()))
+        /共 5 页 · A3 3 面 · 2 张纸 · 最后一面右半空白/.test(stats)
+          && JSON.stringify(faceLabels) === JSON.stringify(['1 正', '1 反', '2 正'])
+          && await page.locator('.draft-page-rail-face').last().locator('.draft-page-rail-page.is-blank').count() === 1,
+        JSON.stringify({ stats, faceLabels }))
       const print = await page.request.get(new URL(`/api/draft-papers/${draftId}/print-html?product=student`, page.url()).href)
       const printCounts = await page.evaluate(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html')
@@ -893,15 +916,14 @@ async function runPhaseB(browser) {
       try {
         const reconciliation = page.waitForResponse(response =>
           response.request().method() === 'GET' && response.url().startsWith(`${fullDraftPath}?versionType=student`))
-        const firstDown = page.locator('.draft-paper-rail-item').first().locator('[data-rail-move="down"]')
-        await firstDown.click()
+        await tocAction(page, (await railItemOrder(page))[0], '下移')
         const { draftPaper: reconciled } = await (await reconciliation).json()
         assert('a real committed ordering PATCH with a lost receipt converges through one authoritative GET',
           lostRequests === 1 && committed?.status === 200
             && JSON.stringify(reconciled.items.map(item => item.id)) === JSON.stringify(requestedOrder)
             && JSON.stringify(committed.body.draftPaper.items.map(item => item.id)) === JSON.stringify(requestedOrder))
         await page.waitForFunction(() => Boolean(document.querySelector('.draft-save-status.saved')))
-        const updatedGroups = await page.locator('.draft-paper-rail-item').evaluateAll(rows => rows.map(row => row.dataset.flipKey))
+        const updatedGroups = await railItemOrder(page)
         assert('the real sidebar stays in the committed order after a lost acknowledgement',
           JSON.stringify(updatedGroups) === JSON.stringify(requestedOrder))
       } finally {
@@ -910,13 +932,12 @@ async function runPhaseB(browser) {
       await waitForRevisedA3Preview(reorderPatch, Date.now() + 180_000, requestsBeforeLostReceipt)
     }
 
-    // ── Real click: rail item scrolls the desk to the target group's face ──
+    // ── Real click: the last face on the page rail scrolls the desk to a group on that face ──
     const scrollYBefore = await page.evaluate(() => window.scrollY)
-    const lastRailItem = page.locator('.draft-paper-rail-item').last()
-    await lastRailItem.locator('.eqb-row-hit').click({ position: { x: 44, y: 10 } })
+    await page.locator('.draft-page-rail-thumb').last().click({ position: { x: 6, y: 6 } })
     await page.waitForFunction((before) => window.scrollY > before + 40, scrollYBefore, { timeout: 8000 }).catch(() => null)
     const scrollYAfter = await page.evaluate(() => window.scrollY)
-    assert('real click on last rail item scrolls the desk down (A3 mode)', scrollYAfter > scrollYBefore, `${scrollYBefore} -> ${scrollYAfter}`)
+    assert('real click on the last rail face scrolls the desk down (A3 mode)', scrollYAfter > scrollYBefore, `${scrollYBefore} -> ${scrollYAfter}`)
 
     // Give control back to a real scrolling gesture after the rail jump.
     // Scripted scrollTo alone cannot interrupt the rail's settle behavior.
@@ -924,24 +945,25 @@ async function runPhaseB(browser) {
     await page.mouse.move(view.width * 0.74, view.height * 0.65)
     await page.mouse.wheel(0, -16000)
     await page.waitForFunction(() => window.scrollY <= 2)
-    const firstRailGroup = await page.locator('.draft-paper-rail-item').first().getAttribute('data-draft-group-id')
-    await page.waitForFunction(groupId =>
-      document.querySelector('.draft-paper-rail-item.active')?.getAttribute('data-draft-group-id') === groupId, firstRailGroup)
-    const activeAtTop = firstRailGroup
+    // 页轨上「正在看的那一面」描墨边（is-current）：滚到顶是第一面，滚到底换成后面的一面。
+    await page.waitForFunction(() => document.querySelector('.draft-page-rail-face.is-current .draft-page-rail-label')?.textContent === '1 正')
+    const activeAtTop = '1 正'
     await page.mouse.wheel(0, 16000)
     await page.waitForFunction(() => document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2)
-    await page.waitForFunction(groupId => {
-      const active = document.querySelector('.draft-paper-rail-item.active')?.getAttribute('data-draft-group-id')
-      return active && active !== groupId
+    await page.waitForFunction(label => {
+      const active = document.querySelector('.draft-page-rail-face.is-current .draft-page-rail-label')?.textContent
+      return active && active !== label
     }, activeAtTop)
-    const activeAtBottom = await page.locator('.draft-paper-rail-item.active').getAttribute('data-draft-group-id')
-    assert('scrollspy active rail item changes after a real scroll from top to bottom (A3 mode)',
+    const activeAtBottom = await page.locator('.draft-page-rail-face.is-current .draft-page-rail-label').innerText()
+    assert('scrollspy current face on the page rail changes after a real scroll from top to bottom (A3 mode)',
       Boolean(activeAtTop) && Boolean(activeAtBottom) && activeAtTop !== activeAtBottom,
       `${activeAtTop} -> ${activeAtBottom}`)
 
     // ── 「建议前置分页」小签取消了（BUB-376，Owner 2026-12-06）：A3 接缝上不再有按钮，跨面只在左栏写小字签 ──
     assert('A3 renders no seam suggestion pill', await page.locator('.draft-seam-suggestion, .draft-group-suggestion').count() === 0)
-    const crossingTags = await page.locator('.draft-paper-rail-tag').allInnerTexts()
+    await page.getByRole('button', { name: '目录', exact: true }).click()
+    const crossingTags = await page.locator('.draft-toc .draft-paper-rail-tag').allInnerTexts()
+    await page.keyboard.press('Escape')
     assert('A3 crossing tags (if any) read 跨面', crossingTags.every(text => text === '跨面'), JSON.stringify(crossingTags))
 
     // ── Narrow viewport: a3 stays within the page, no horizontal overflow ──

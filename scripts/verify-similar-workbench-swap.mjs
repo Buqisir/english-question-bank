@@ -12,7 +12,7 @@
  *   2. 替换 and undo use the same atomic service call with a full
  *      draft precondition and a fresh replacement item ID.
  *   3. Undo-snapshot mutual exclusion: every "other mutation" handler
- *      (moveItem/handleDrop/togglePageBreak/deleteItem/undoDelete) clears
+ *      (moveItem/moveItemToIndex/togglePageBreak/deleteItem/undoDelete) clears
  *      clearReplaceUndo(), and both swap actions (replace/add) clear it
  *      before mutating. The reorder-suggestion undo snapshot was retired
  *      with 排序建议 (DP2-SPEC-2), so it must not come back.
@@ -102,7 +102,8 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
       || (body.includes('withLayoutSave(async () => {') && body.includes(`await ${name}Now(`))
     return delegates ? `${body}\n${fnBody(`${name}Now`)}` : body
   }
-  for (const name of ['moveItem', 'handleDrop']) {
+  // BUB-376 第 4 步：左栏原生拖放（handleDrop）退役，目录里的拖动 / Alt+↑↓ 走 moveItemToIndex。
+  for (const name of ['moveItem', 'moveItemToIndex']) {
     assert(`${name} sends its intent to the serial order queue`, /queueOrder\(/.test(fnBody(name)))
   }
   assert('the order queue clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('queueOrder')))

@@ -50,6 +50,9 @@ import { ApiError } from '../../services/httpClient.ts'
 import { usePresence, useToastPresence } from '../shared/useToastPresence.ts'
 import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
 import { DraftPaperRail } from './DraftPaperRail'
+import { DraftPaperPageRail } from './DraftPaperPageRail'
+import { buildRailFaces, groupFaceIndex, type MeasuredBlock, type MeasuredPage, type RailFace } from './draftPaperFaces.ts'
+import type { SortableVia } from '../../shared-ui/Sortable.tsx'
 import { draftItemLabel } from './draftItemLabel.ts'
 import { useFlipRows } from './useFlipRows.ts'
 import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
@@ -183,17 +186,6 @@ function reorderItems(items: DraftPaperItem[], itemId: string, direction: -1 | 1
   const next = [...items]
   const [item] = next.splice(index, 1)
   next.splice(nextIndex, 0, item)
-  return renumberItems(next)
-}
-
-function moveItemTo(items: DraftPaperItem[], draggedId: string, targetId: string) {
-  if (draggedId === targetId) return items
-  const from = items.findIndex((item) => item.id === draggedId)
-  const to = items.findIndex((item) => item.id === targetId)
-  if (from < 0 || to < 0) return items
-  const next = [...items]
-  const [item] = next.splice(from, 1)
-  next.splice(to, 0, item)
   return renumberItems(next)
 }
 
@@ -382,7 +374,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     pendingRemovalRef.current = next
     setPendingRemovalState(next)
   }, [])
-  const [draggedItemId, setDraggedItemId] = useState<string | null>(null)
   // 构件厂第 4 步（2026-11-13）：「导出」菜单和题组「⋯」菜单换成 shared-ui/Menu，
   // 开关、点外面关、Esc 关并还焦点都由构件自己管，这里不再存它们的开关状态。
   // workbench-header-unify Locked Decision 2: the retired `.draft-toolbar`'s
@@ -508,6 +499,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 每一组的选中框和工具条的位置，和 groupAnchors 一起量。
   const [groupGeometry, setGroupGeometry] = useState<Record<string, GroupGeometry>>({})
   // 第 3 步「两拍」：第二拍要落到哪一组（见 planLanding）；落地后闪一下的那一组；第一拍压到 60% 的组（挪、换）。
+  // 第 4 步：页轨的一面一面（和选中框一起量），目录浮层开没开、是不是键盘（/）开的。
+  const [railFaces, setRailFaces] = useState<RailFace[]>([])
+  const [toc, setToc] = useState<{ open: boolean; instant: boolean }>({ open: false, instant: false })
+  const tocButtonRef = useRef<HTMLButtonElement | null>(null)
   const landingRef = useRef<LandingPlan | null>(null)
   const [landingTick, setLandingTick] = useState(0)
   const [landingFlash, setLandingFlash] = useState<{ groupId: string; token: number } | null>(null)
@@ -1020,6 +1015,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
   }
   const loaderRef = useRef<HTMLIFrameElement | null>(null)
   const swappedFrameRef = useRef<number | null>(null)
+  const carryFocusGroupRef = useRef<string | null>(null)
   function handleLoaderLoad(frameId: number) {
     const doc = loaderRef.current?.contentDocument
     if (!doc) return
@@ -1028,6 +1024,12 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
       // Size the box for the new page before it shows, so it is never cut at the old height.
       const height = doc.documentElement?.scrollHeight || doc.body?.scrollHeight
       if (height) setNativeContentHeight(height)
+      // 焦点在眼前这一页的某一组上（键盘用户）：记下来，新页换上以后放到新页的同一组上，不跟着旧页一起没了。
+      const shownEl = iframeRef.current
+      const focused = shownEl && document.activeElement === shownEl
+        ? shownEl.contentDocument?.activeElement?.closest<HTMLElement>('[data-group-id]')?.dataset.groupId ?? null
+        : null
+      carryFocusGroupRef.current = focused
       swappedFrameRef.current = frameId
       setPreviewFrames((current) => current.loading?.id === frameId
         // 换纸型（A4↔A3）不交叉淡变：纸框跟着新页一下变了，旧页在新框里对不上，直接换。
@@ -1055,9 +1057,12 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
   useLayoutEffect(() => {
     if (shownFrame && swappedFrameRef.current === shownFrame.id) {
       swappedFrameRef.current = null
+      handleIframeLoad()
+      const carry = carryFocusGroupRef.current
+      carryFocusGroupRef.current = null
+      if (carry) focusGroupBlockQuietly(carry)
       // Focus inside the old page fell to <body> when it was removed; drop its ring.
       if (document.activeElement !== iframeRef.current) setPreviewKeyFocus(false)
-      handleIframeLoad()
       // 删后选中的下一组钉在原处（第 3 步）：它在新页上往上挪了多少，窗口就跟着滚多少；
       // 还在淡走的旧页反着挪同样多，换页那一下两页上的字都不跳。
       const anchor = removalAnchorRef.current
@@ -1154,6 +1159,48 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     return { blocks, page: { top: page.top, left: page.left, width: page.width } }
   }
 
+  // 页轨（第 4 步）：量卷面上的每一页和每一组在页上的位置。A4、A3 量 iframe 里的 .preview-page（A3 两页一面，
+  // 和 applyA3Imposition 一样按顺序两两一对）；卷面量整卷页的纸（.paper-browse-zoom）和题组卡片，算一面。
+  function measureRailFaces(): RailFace[] {
+    const colEl = paperColRef.current
+    if (!colEl) return []
+    const col = colEl.getBoundingClientRect()
+    if (sheetMode) {
+      const zoom = colEl.querySelector<HTMLElement>('[data-draft-sheet] .paper-browse-zoom')
+      if (!zoom) return []
+      const paper = zoom.getBoundingClientRect()
+      if (!paper.height) return []
+      const blocks: MeasuredBlock[] = [...zoom.querySelectorAll<HTMLElement>('.paper-browse-group-card[data-paper-browse-anchor]')].map((card) => {
+        const box = card.getBoundingClientRect()
+        return { groupId: card.dataset.paperBrowseAnchor ?? '', page: 0, top: box.top - paper.top, bottom: box.bottom - paper.top }
+      }).filter((block) => block.groupId)
+      return buildRailFaces([{ top: 0, height: paper.height, colTop: paper.top - col.top, colBottom: paper.bottom - col.top, aspect: paper.height / paper.width }], blocks, 'sheet')
+    }
+    const iframeEl = iframeRef.current
+    const doc = iframeEl?.contentDocument
+    if (!iframeEl || !doc) return []
+    const frame = iframeEl.getBoundingClientRect()
+    const pageEls = [...doc.querySelectorAll<HTMLElement>('.preview-page')]
+    const rects = pageEls.map((page) => page.getBoundingClientRect())
+    const pages: MeasuredPage[] = rects.map((rect) => ({
+      top: rect.top,
+      height: rect.height,
+      colTop: frame.top - col.top + rect.top * previewScale,
+      colBottom: frame.top - col.top + rect.bottom * previewScale,
+      aspect: rect.width ? rect.height / rect.width : 1.414,
+    }))
+    const blocks: MeasuredBlock[] = []
+    for (const element of doc.querySelectorAll<HTMLElement>('[data-group-id]')) {
+      const page = pageEls.indexOf(element.closest<HTMLElement>('.preview-page') as HTMLElement)
+      const groupId = element.dataset.groupId
+      if (page < 0 || !groupId) continue
+      const box = element.getBoundingClientRect()
+      if (!box.height) continue
+      blocks.push({ groupId, page, top: box.top - rects[page].top, bottom: box.bottom - rects[page].top })
+    }
+    return buildRailFaces(pages, blocks, shownA3 ? 'a3' : 'a4')
+  }
+
   // 卷面上点到 / 悬停到 / Tab 到哪一组。返回组 id；点在纸上空白处返回 null；不在纸上（工具条、菜单、提示行）返回 undefined。
   // iframe 里的节点是另一个窗口的 Element，instanceof 认不出来，按 nodeType 认。
   function asElement(target: EventTarget | null): Element | null {
@@ -1238,6 +1285,12 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], .eqb-menu')) return
     if (document.querySelector('.eqb-menu, [role="dialog"][aria-modal="true"]')) return
     const mod = event.metaKey || event.ctrlKey
+    // 按 / 打开目录（Owner 2026-12-06；全站没有别处用 /）。键盘打开不带动效。
+    if (event.key === '/' && !mod && !event.altKey) {
+      event.preventDefault()
+      setToc({ open: true, instant: true })
+      return
+    }
     if (mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
       if (!removedItem) return
       event.preventDefault()
@@ -1376,8 +1429,10 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
       if (!surfaceReady || nonMissingItems.length === 0) {
         setGroupAnchors({})
         setGroupGeometry({})
+        setRailFaces([])
         return
       }
+      setRailFaces(measureRailFaces())
       const next: Record<string, number> = {}
       const geometry: Record<string, GroupGeometry> = {}
       for (const item of nonMissingItems) {
@@ -1690,14 +1745,15 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
   // 这几个键都在左栏，不随卷面重排卸掉，所以不等卷面排好（railOnly）：服务器回话、左栏重画那一下就落。
   // 删的是最后一个缺题项时卷面要重新排几十秒，等排好再落的话焦点在 <body> 上待这么久（换前实测）。
   // 认项用 <li> 上的 data-draft-group-id，左栏重画以后也找得回来。
-  function removeFromRail(item: DraftPaperItem, trigger: HTMLButtonElement) {
+  // 第 4 步起这几个键在「目录」浮层里：落下一行的主按钮 → 上一行的 → 目录的筛选框；浮层关着时兜底同上面那个 effect。
+  function removeFromRail(item: DraftPaperItem, trigger: HTMLElement) {
     if (layoutOwnerRef.current === 'edit' || writeUncertainRef.current) return
     const next = planFocusAfterRemoval(trigger, {
       item: '.draft-paper-rail-item',
       key: 'data-draft-group-id',
-      control: '.draft-paper-rail-remove',
-      fallback: () => null,
-      scope: trigger.closest('nav') ?? document,
+      control: '.draft-toc-row-main',
+      fallback: () => document.querySelector<HTMLElement>('.draft-toc .eqb-search-input'),
+      scope: trigger.closest('.draft-toc') ?? document,
     })
     pendingFocusRef.current = { kind: 'remove', generation: draftGeneration, find: next, from: trigger, placed: null, railOnly: true }
     void deleteItem(item)
@@ -1713,7 +1769,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
   // 只认这种项：卷上的题组左栏也有「移除」了，但撤销后要等它卷面上的「更多题组操作」挂上（见上面 waitForGroupId）。
   function railRemoveTrigger(groupId: string): HTMLElement | null {
     const row = document.querySelector<HTMLElement>(`.draft-paper-rail-item.is-off-paper[data-draft-group-id="${CSS.escape(groupId)}"]`)
-    const trigger = row?.querySelector<HTMLElement>('.draft-paper-rail-remove')
+    const trigger = row?.querySelector<HTMLElement>('.draft-toc-row-main')
     return trigger && trigger.isConnected && trigger.getClientRects().length > 0 ? trigger : null
   }
 
@@ -1847,14 +1903,15 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     if (desired) queueOrder(desired)
   }
 
-  function queueOrder(items: DraftPaperItem[]) {
+  // flip=false：键盘挪的，目录里的行直接到位（有用才动）。
+  function queueOrder(items: DraftPaperItem[], flip = true) {
     if (!isCurrentDraft() || writeUncertainRef.current || layoutOwnerRef.current === 'edit') return false
     clearReplaceUndo()
     orderFailureRef.current = null
     setSaveAction(null)
     setSaveError('')
     setSaveStatus('saving')
-    railFlip.arm()
+    if (flip) railFlip.arm()
     updateOptimisticOrder(items)
     pendingOrderRef.current = items.map(item => item.id)
     if (!layoutOwnerRef.current) void withLayoutSave(drainOrder, 'order')
@@ -1980,7 +2037,7 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     const items = optimisticOrderRef.current ?? confirmedDraftRef.current?.items
     if (!items) return false
     const next = reorderItems(items, itemId, direction)
-    if (next === items || !queueOrder(next)) return false
+    if (next === items || !queueOrder(next, animate)) return false
     const groupId = items.find((item) => item.id === itemId)?.groupId
     if (groupId) {
       planLanding(groupId, animate)
@@ -1989,16 +2046,18 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     return true
   }
 
-  function handleDrop(targetId: string) {
+  // 目录里拖动或 Alt+↑↓（Sortable）：挪到第 toIndex 位。键盘挪的落地不带动效。
+  function moveItemToIndex(itemId: string, toIndex: number, via: SortableVia) {
     const items = optimisticOrderRef.current ?? confirmedDraftRef.current?.items
-    if (!items || !draggedItemId) return
-    const next = moveItemTo(items, draggedItemId, targetId)
-    setDraggedItemId(null)
-    const groupId = items.find((item) => item.id === draggedItemId)?.groupId
-    if (next !== items && queueOrder(next) && groupId) {
-      planLanding(groupId, true)
-      setMovingGroupIds([groupId])
-    }
+    if (!items) return
+    const from = items.findIndex((item) => item.id === itemId)
+    if (from < 0 || toIndex < 0 || toIndex >= items.length || from === toIndex) return
+    const next = [...items]
+    const [moved] = next.splice(from, 1)
+    next.splice(toIndex, 0, moved)
+    if (!queueOrder(renumberItems(next), via === 'pointer')) return
+    planLanding(moved.groupId, via === 'pointer')
+    setMovingGroupIds([moved.groupId])
   }
 
   // 走查卡点 2：分页、删、撤销删、换篇、撤销换篇、加入这六处都套一层
@@ -2700,11 +2759,18 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
     />
   )
 
+  // 页轨：已经从左栏拿掉、旧卷面上还在的组（删除中，30% 透明）；跨页 / 跨面的小字签。
+  const railGroupIds = new Set((railItems ?? draftPaper.items).map((item) => item.groupId))
+  const removingGroupIds = new Set(railFaces.flatMap((face) => face.blocks.map((block) => block.groupId)).filter((groupId) => !railGroupIds.has(groupId)))
+  const crossingTags = sheetMode || previewStale || previewFailed ? undefined : new Map(pageBreakSuggestions.map((entry) => [
+    entry.groupId,
+    { label: draftPaper.printForm === 'a3' ? '跨面' : '跨页', reason: entry.reason },
+  ]))
   // 只写真数出来的页数：卷面排好了、和左栏是同一份才写。正在排、没排成、空卷都不写，不猜数，也不写「计算中」。
   const pageCountReady = !sheetMode && pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
   const pagesMetaText = pageCountReady
     ? draftPaper.printForm === 'a3'
-      ? `共${pageCount}页 · A3共${Math.ceil(pageCount / 2)}面（${Math.ceil(pageCount / 4)}张）`
+      ? `共 ${pageCount} 页 · A3 ${Math.ceil(pageCount / 2)} 面 · ${Math.ceil(pageCount / 4)} 张纸`
       : `共 ${pageCount} 页 · 双面 ${Math.ceil(pageCount / 2)} 张`
     : undefined
 
@@ -2888,46 +2954,56 @@ ${[removed.size > 0 ? rule(removed, DIM_REMOVED_OPACITY) : '', moving.length > 0
         <section className="draft-preview-desk" aria-label="A4 预览">
           {/* ui-northstar: 目录在纸的左边，与整卷页同侧（DOM 顺序即视觉
               顺序，不用 grid order 绕）。 */}
+          {swapSeedItem && swapRequest ? (
           <DraftPaperRail
             items={railItems ?? draftPaper.items}
-            crossing={sheetMode || previewStale || previewFailed ? undefined : new Map(pageBreakSuggestions.map((entry) => [
-              entry.groupId,
-              { label: draftPaper.printForm === 'a3' ? '跨面' : '跨页', reason: entry.reason },
-            ]))}
-            activeGroupId={activeRailGroupId}
-            onItemClick={(groupId) => {
-              // 左栏点一项：卷面滚到这一组，并选中它（目录和卷面双向联动）。
+            swapDrawer={{
+              seedItemId: swapSeedItem.id,
+              recipeSummary: similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading'),
+              request: swapRequest,
+              existingGroupIds: draftGroupIds,
+              questionGroupById: new Map([
+                ...questionGroupById,
+                ...(swapRequest.status === 'ready' ? swapRequest.data.groupCards ?? [] : [])
+                  .map(card => [card.id, card] as const),
+              ]),
+              onCollapse: handleSwapCollapse,
+              onRetry: handleSwapRetry,
+              onReplace: (groupId) => void applySwapReplace(groupId),
+              onAdd: (groupId) => void applySwapAdd(groupId),
+            }}
+          />
+          ) : (
+          // BUB-376 第 4、5 步：72px 页轨 + 「目录」浮层（筛选、跳转、排序合一；拖动用 Sortable）。
+          <DraftPaperPageRail
+            items={railItems ?? draftPaper.items}
+            faces={railFaces}
+            currentFaceIndex={activeRailGroupId ? groupFaceIndex(railFaces, activeRailGroupId) : null}
+            selectedGroupId={selectedGroupId}
+            hoverGroupId={hoverGroupId}
+            removingGroupIds={removingGroupIds}
+            crossing={crossingTags}
+            statsText={pagesMetaText}
+            blankHalf={pageCountReady && draftPaper.printForm === 'a3' && pageCount % 2 === 1}
+            tocOpen={toc.open}
+            tocInstant={toc.instant}
+            onTocOpenChange={(open, instant = false) => setToc({ open, instant })}
+            tocButtonRef={tocButtonRef}
+            onPickGroup={(groupId) => {
+              // 页轨、目录里点一组：卷面滚到这一组，并选中它（双向联动）。
               setSelectedGroupId(groupId)
               scrollToGroupInPaper(groupId)
             }}
-            onDragStart={(itemId) => setDraggedItemId(itemId)}
-            onDragEnd={() => setDraggedItemId(null)}
-            onDrop={handleDrop}
+            onJumpFace={(face) => {
+              const col = paperColRef.current?.getBoundingClientRect()
+              if (col) window.scrollTo({ top: Math.max(0, window.scrollY + col.top + face.colTop - 24), behavior: 'instant' })
+            }}
             onMoveItem={moveItem}
+            onMoveTo={moveItemToIndex}
             onDeleteItem={removeFromRail}
-            metaText={pagesMetaText}
-            blankHalf={pageCountReady && draftPaper.printForm === 'a3' && pageCount % 2 === 1}
             listRef={railFlip.containerRef}
-            swapDrawer={
-              swapSeedItem && swapRequest
-                ? {
-                    seedItemId: swapSeedItem.id,
-                    recipeSummary: similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading'),
-                    request: swapRequest,
-                    existingGroupIds: draftGroupIds,
-                    questionGroupById: new Map([
-                      ...questionGroupById,
-                      ...(swapRequest.status === 'ready' ? swapRequest.data.groupCards ?? [] : [])
-                        .map(card => [card.id, card] as const),
-                    ]),
-                    onCollapse: handleSwapCollapse,
-                    onRetry: handleSwapRetry,
-                    onReplace: (groupId) => void applySwapReplace(groupId),
-                    onAdd: (groupId) => void applySwapAdd(groupId),
-                  }
-                : null
-            }
           />
+          )}
 
           <div
             className={`draft-paper-col${!sheetMode && shownA3 ? ' is-a3' : ''}${sheetMode ? ' is-sheet' : ''}`}
