@@ -259,7 +259,7 @@ try {
   await page.mouse.move(1100, 700)
   await sleep(250)
   const r = await ring('a')
-  check('selection: selected shows the 50% blue line, 1.75px, with an outer 5px stepped glow', r.opacity === 1 && /rgba?\(37, 99, 160, 0\.5\)/.test(r.border) && (r.shadow.match(/rgba\(56, 132, 205/g) ?? []).length === 5 && /0px 0px 0px 5px/.test(r.shadow) && r.token === '1.75px', JSON.stringify(r))
+  check('selection: selected shows the 50% blue line, 1.75px, with an outer 5px ramp glow with 1px blur', r.opacity === 1 && /rgba?\(37, 99, 160, 0\.5\)/.test(r.border) && (r.shadow.match(/rgba\(56, 132, 205/g) ?? []).length === 5 && /0px 0px 1px 5px/.test(r.shadow) && r.token === '1.75px', JSON.stringify(r))
   check('selection: only opacity transitions (no box-shadow animation)', r.transition === 'opacity', r.transition)
 
   // ── ObjectToolbar ──
