@@ -6,8 +6,13 @@
 `origin/main`，按当前 SHA 查最新自然 Verify 的 20 个 job 和仍影响该 SHA 的失败。
 红灯期间只推修复或撤销。
 
-- 前端 / UI 跑 `node scripts/verify-ci.mjs --pack ui`。工作台组件再跑 `node scripts/verify-similar-workbench-swap.mjs`。
-- 其他改动先用 `node scripts/verify-ci.mjs --changed --base-ref origin/main --plan-json` 看档位；非 `all` 时去掉 `--plan-json` 执行，`all` 时只跑直接受影响的脚本。
+- 推 main 一律经 `node scripts/ship-main.mjs --push`。它先跑推前小检：CI 中位 ≤5 秒的全部检查、
+  源码里引用了改动文件的检查、`scripts/lib/frequentlyRedChecks.json` 里 ≤30 秒的常红检查，改了
+  `app/` 或 `shared/` 再加 app build/typecheck；慢检查列为留给 CI。失败的检查会在 origin/main 上复跑，
+  main 上也失败的算本机环境问题，不拦。云端容器实测约 1 到 2 分钟。不加 `--push` 只检查不推，
+  `--plan` 只看会跑哪些。（Owner 2026-12-06 定：改哪里先小检，常红的重点关注。）
+- 推前小检之外，改动风险大时仍可用 `node scripts/verify-ci.mjs --changed --base-ref origin/main --plan-json`
+  看档位；非 `all` 时去掉 `--plan-json` 执行。
 - 跑 `git diff --check origin/main...HEAD`，实际操作受影响行为。检查改动和直接调用方，改共享 token 时按实际使用页面选检查。
 - 可见改动在目标页面和准确状态实点，部署后交 Owner QA。句子解析、讲评交互的 CSS 或颜色变量可用 `node scripts/verify-sentence-analysis-browser.mjs`。
 - 已知形态加卷沿用现有适配器、schema、发布和渲染路径。严格校验输入、不可变来源和 Candidate 身份、同 Candidate 的 Teacher Confirmation、确定性数据、原子发布和重载，并做轻量 canary。单纯加卷无需叠加独立代码审查、Full、提权或逐卷深查三面产物，新增题型或改共享行为时重新评估。

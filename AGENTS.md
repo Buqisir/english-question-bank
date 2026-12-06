@@ -85,9 +85,12 @@ Medium is the implementation or revision model at medium effort, including lectu
 
 - Use trunk-based delivery. Default to a task branch from current `origin/main` and deliver
   directly to main outside the PR exceptions below (Owner 2026-12-04 定). Check main CI at startup and before
-  pushing. Synchronize and review the clean committed candidate before
-  `git push origin HEAD:refs/heads/main`. While main is red, push only a fix or revert.
-  Never force-push or bypass protection.
+  pushing. Synchronize and review the clean committed candidate, then push with
+  `node scripts/ship-main.mjs --push`: it refuses a stale or non-linear candidate and a red main,
+  and runs the pre-push checks first. While main is red, push only a fix or revert (`--fix-red`).
+  A Verify still running on main does not block a push; the newer run covers both.
+  Never force-push or bypass protection. (Owner 2026-12-06 定。起因：6d92b8c4 推 main 后，一个本地
+  不到 1 秒就能复现的检查红了，部署被拦约 1 小时。)
 - Open PRs only for CI and deployment tooling: `.github/workflows/`, `scripts/ci-pr-plan.mjs`,
   `.agents/setup`, the pack/planner logic in `scripts/verify-ci.mjs`, deployment scripts,
   controllers and host configuration. Require the independent review in

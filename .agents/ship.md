@@ -12,6 +12,8 @@ Follow [Verify the changed risk](../AGENTS.md#verify-the-changed-risk).
 ## Direct push and delivery
 
 Use [Ship to main](../AGENTS.md#ship-to-main) for the push, follow-up and Linear record.
+Push with `node scripts/ship-main.mjs --push` after the review; record its summary line
+(checks run, failures that also fail on origin/main, checks left to CI) in the ticket.
 Reconcile the exact SHA and latest attempt under [GitHub Actions CI authority](../AGENTS.md#github-actions-ci-authority).
 For Actions deployment or the Mac backup, see [Owner Mac deployment](../AGENTS.md#owner-mac-deployment)
 and [Goal authorization](../AGENTS.md#goal-authorization) for UNKNOWN outcomes.

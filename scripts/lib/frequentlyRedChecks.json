@@ -1,0 +1,28 @@
+{
+  "note": "Checks that failed at least 3 times in Verify (main and PR runs) 2026-10-15..2026-12-06, counted from job logs by the CI split thread. ship-main.mjs runs the fast ones before every push. Refresh by hand when the list goes stale.",
+  "asOf": "2026-12-06",
+  "failures": {
+    "scripts/verify-published-products-storage.mjs": 25,
+    "scripts/verify-universal-nck1-publish.mjs": 20,
+    "scripts/verify-promotion-worker.mjs": 15,
+    "scripts/verify-nck1-answer-source-shapes.mjs": 9,
+    "scripts/verify-universal-nck1-image-source-bundle.mjs": 8,
+    "scripts/verify-architecture-housekeeping.mjs": 8,
+    "scripts/verify-source-intake.mjs": 7,
+    "scripts/verify-paper-browse.mjs": 7,
+    "scripts/verify-nck1-writing-notice-numbering.mjs": 6,
+    "scripts/verify-review-compatibility-store.mjs": 5,
+    "scripts/verify-paper-canonical-cloze-grammar-consumption.mjs": 5,
+    "scripts/import-pipeline/ocr-semantic-tables.test.mjs": 5,
+    "scripts/verify-similar-workbench-swap.mjs": 4,
+    "scripts/verify-sentence-analysis-browser.mjs": 4,
+    "scripts/verify-i1-paper-import-analysis.mjs": 4,
+    "scripts/verify-scoped-publication.mjs": 3,
+    "scripts/verify-motion-tokens.mjs": 3,
+    "scripts/verify-import-review-media-derivation.mjs": 3,
+    "scripts/verify-import-review-finalize-worker.mjs": 3,
+    "scripts/verify-import-paper-routing.mjs": 3,
+    "scripts/verify-classic-retire-2.mjs": 3,
+    "scripts/import-pipeline/ocr-generation.test.mjs": 3
+  }
+}
