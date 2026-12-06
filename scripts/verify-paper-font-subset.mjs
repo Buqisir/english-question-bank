@@ -118,7 +118,7 @@ async function render(html, fontSubset) {
 
 const report = []
 const scratch = mkdtempSync(path.join(tmpdir(), 'eqb-font-subset-'))
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 try {
   const cases = []
   for (const [rootDir, paperIds] of stores) {
