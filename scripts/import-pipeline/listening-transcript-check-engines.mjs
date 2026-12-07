@@ -31,7 +31,10 @@ export async function engineFingerprint() {
   for (const file of [clipAdapter, parakeetAdapter, asrPython]) {
     if (!existsSync(file)) throw new Error(`缺少本地转写环境：${file}（先运行 .agents/setup --import-tools-only）`)
   }
-  return { clips: await readFile(clipAdapter), parakeet: await readFile(parakeetAdapter) }
+  // Adapters pin both model revisions; an EQB_*_MODEL override swaps the model, so it keys the cache too.
+  const models = Buffer.from(JSON.stringify({ whisper: process.env.EQB_ASR_MODEL || null,
+    parakeet: process.env.EQB_PARAKEET_MODEL || null }))
+  return { clips: await readFile(clipAdapter), parakeet: await readFile(parakeetAdapter), models }
 }
 
 async function cacheFile(file, produce) {

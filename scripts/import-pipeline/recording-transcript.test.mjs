@@ -47,6 +47,23 @@ test('recording merge uses Transcribe only at a disagreement and leaves three-wa
   assert.equal(unresolved.text, 'Please bring two tickets today.')
 })
 
+test('cloud pair keeps Parakeet as the base reading and an unavailable Transcribe vote leaves the base text', async () => {
+  const group = { key: '01', occurrence: { startSeconds: 10, endSeconds: 16 } }
+  const reading = (word, end = '.') => `Please bring ${word} tickets today${end}`.split(' ')
+    .map((text, start) => ({ text, start, end: start + 0.5 }))
+  // Whisper drops punctuation after its first window; the Parakeet base keeps it.
+  const engines = word => ({ 'parakeet-v2': { '01': reading('two') }, 'whisper-turbo': { '01': reading(word, '') } })
+  assert.deepEqual(await mergeReadings(group, engines('two'), () => assert.fail('local engines agree')),
+    { text: 'Please bring two tickets today.', disagreements: [] })
+  const offline = await mergeReadings(group, engines('three'), async () => ({ text: '', unavailable: true }))
+  assert.equal(offline.text, 'Please bring two tickets today.')
+  assert.deepEqual(offline.disagreements.map(({ parakeet, accepted, ...rest }) => [parakeet, rest['whisper-turbo'], accepted]),
+    [['two', 'three', null]])
+  assert.equal(Object.hasOwn(offline.disagreements[0], 'gpt-transcribe'), false)
+  const voted = await mergeReadings(group, engines('three'), async () => ({ text: 'Please bring three tickets today.' }))
+  assert.equal(voted.text, 'Please bring three tickets today.')
+})
+
 test('recording merge compares and replaces the whole signed amount', async () => {
   const group = { key: '01', occurrence: { startSeconds: 10, endSeconds: 16 } }
   const sentence = amount => `It was ${amount} yesterday.`

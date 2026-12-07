@@ -2335,7 +2335,7 @@ function legacySourcePresentation({ body, positions, question, issues, profileId
       source: located(listeningStart).source } }
 }
 
-function errorCorrectionGroup({ paperId, items, answerBody, documentId, answerDocumentId, issues }) {
+export function errorCorrectionGroup({ paperId, items, answerBody, documentId, answerDocumentId, issues }) {
   const slotId = 'writing.short-error-correction'
   const blocks = contentBlocks(items.filter(item => item.kind !== 'paragraph' || normalized(item.text)), {
     paperId, slotId, documentId, issues, role: 'body', blanks: new Map(),
@@ -2358,11 +2358,16 @@ function errorCorrectionGroup({ paperId, items, answerBody, documentId, answerDo
       if (!collecting || !line.trim()) continue
       // A printed line may carry several numbered corrections: 「1. but改成and 2. me改成mine」.
       const numbered = [...line.matchAll(/(?:^|\s)(\d{1,2})[.．、]\s*(.+?)(?=\s+\d{1,2}[.．、]|\s*$)/gu)]
-      const entries = !hasAnswerLabel && numbered.length > 1 && line.trim().startsWith(numbered[0][0].trim())
+      // Split only a run of consecutive numbers whose every piece reads as a correction, so a
+      // number inside a correction (「4. 将 2. 改为 second」「3. 1.5改成 2.5 hours」) stays whole.
+      const correction = value => /[A-Za-z]/u.test(value) && /→|->|改为|改成|删除|删去|去掉|加/u.test(value)
+      const split = !hasAnswerLabel && numbered.length > 1 && line.trim().startsWith(numbered[0][0].trim())
+        && numbered.every((match, i) => Number(match[1]) === Number(numbered[0][1]) + i && correction(match[2]))
+      const entries = split
         ? numbered.map(match => [match[1], match[2]])
         : [/^\s*(?:(\d+)[.．、]\s*)?(.+?)\s*$/u.exec(line)].filter(Boolean).map(match => [match[1], match[2]])
       for (const [number, value] of entries) {
-        if (hasAnswerLabel || (/[A-Za-z]/u.test(value) && /→|->|改为|改成|删除|删去|去掉|加/u.test(value))) selected.push({
+        if (hasAnswerLabel || correction(value)) selected.push({
           sourceNumber: number ? Number(number) : null, value,
           authority: sourceLocator(answerDocumentId, item.sourceIndex) })
       }

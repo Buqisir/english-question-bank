@@ -79,6 +79,13 @@ def download(s, f, dest):
     print(json.dumps({"file": str(dest), "bytes": dest.stat().st_size, "md5": digest.hexdigest()}, ensure_ascii=False))
 
 
+def local_name(name):
+    # Drive names are free text: refuse any that would leave the destination folder.
+    if not name or name in (".", "..") or "/" in name or "\\" in name or "\0" in name:
+        sys.exit(f"Refusing unsafe Drive file name: {name!r}")
+    return name
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -100,9 +107,16 @@ def main():
             print(f"{f['name']}\t{f['id']}\t{f.get('size', '')}\t{'folder' if f['mimeType'] == FOLDER else ''}")
     else:
         args.dest.mkdir(parents=True, exist_ok=True)
-        for f in listing(s, f"'{args.folder}' in parents"):
-            if f["mimeType"] != FOLDER and not f["mimeType"].startswith("application/vnd.google-apps."):
-                download(s, f, args.dest / f["name"])
+        files = [f for f in listing(s, f"'{args.folder}' in parents")
+                 if f["mimeType"] != FOLDER and not f["mimeType"].startswith("application/vnd.google-apps.")]
+        targets = {}
+        for f in files:
+            targets.setdefault(local_name(f["name"]), []).append(f["id"])
+        clashes = {name: ids for name, ids in targets.items() if len(ids) > 1}
+        if clashes:
+            sys.exit(f"Drive folder holds several files with the same name: {sorted(clashes)}")
+        for f in files:
+            download(s, f, args.dest / local_name(f["name"]))
 
 
 if __name__ == "__main__":
