@@ -392,8 +392,20 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.region !== undefined || filters.sourceType !== undefined
   const showAllFilterDims = filtersExpanded || hasHiddenActiveFilter
   const visibleFilterDims = showAllFilterDims ? ALL_FILTER_DIMS : DEFAULT_FILTER_DIMS
-  const canToggleFilters = !hasHiddenActiveFilter
+  // 「更多筛选」只在地区、来源里真有可选的（去掉 0 条后至少两项）时才出。
+  const hiddenDimsHaveChoices = (['region', 'sourceType'] as const).some(
+    (dimension) => filterOptions[dimension].filter((option) => option.count > 0).length > 1,
+  )
+  const canToggleFilters = !hasHiddenActiveFilter && hiddenDimsHaveChoices
   const clearFilters = () => setFilters({})
+  // 筛选面板（首页找题第二轮，2026-12-07）：0 条的选项不再列出（原来变淡但还能点，点了就筛空）；
+  // 已选的那一项即使变成 0 也留着，好取消。去掉 0 以后只剩一个选项的一整行（比如只有「真题」的来源、空的地区）不显示。
+  // 参照 Algolia RefinementList / Typesense facet：只列当前结果里真有的值。
+  function panelOptions(dimension: (typeof ALL_FILTER_DIMS)[number]) {
+    return filterOptions[dimension].filter(
+      (option) => option.count > 0 || String(filters[dimension] ?? '') === option.value,
+    )
+  }
   // The dimension the teacher last switched on from the filter panel: when the
   // results filter down to nothing, that is the one the zero line offers to drop.
   const [lastPickedFilter, setLastPickedFilter] = useState<keyof ConciergeFilters | null>(null)
@@ -887,7 +899,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           aria-label="结构化筛选"
           data-visible={filterPanelPresence.visible}
         >
-          {visibleFilterDims.map((dimension) => (
+          {visibleFilterDims.filter((dimension) => panelOptions(dimension).length > 1 || filters[dimension] !== undefined).map((dimension) => (
             <div key={dimension} className="concierge-filter-dim-row">
               <span className="concierge-filter-dim-label">{FILTER_DIM_LABEL[dimension]}</span>
               <FluidHoverList
@@ -899,7 +911,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               >
                 {/* 胶囊第二轮（2026-11-14）：筛选胶囊换成 shared-ui/Chip.tsx 的 ChipToggle（aria-pressed），样子在 chip.css。
                     类名 concierge-starter-chip 留给 FluidHoverList 的 itemSelector 和脚本当钩子；is-zero（这一项 0 条）的变淡还在 App.css。 */}
-                {filterOptions[dimension].map((option) => {
+                {panelOptions(dimension).map((option) => {
                   const selected = String(filters[dimension] ?? '') === option.value
                   const isZero = option.count === 0
                   return (

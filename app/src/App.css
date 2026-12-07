@@ -3422,6 +3422,14 @@ p.concierge-empty {
   transition: opacity var(--motion-dismiss), transform var(--motion-dismiss);
 }
 
+/* 首页找题第二轮：筛选面板是一块浅卡（和卷行列表同一种板），看得出它是从「筛选」键里出来的一块，不是散在页面上的字。 */
+.concierge-filter-row {
+  padding: 14px 16px;
+  border-radius: var(--eqb-radius-card);
+  background: var(--desk-raised, #fff);
+  box-shadow: var(--elev-1);
+}
+
 .concierge-filter-row[data-visible='true'] {
   opacity: 1;
   transform: translateY(0);
