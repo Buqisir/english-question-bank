@@ -135,13 +135,23 @@ test('store loads only vectors whose profileHash matches the published profile',
     assert.equal(store.getSnapshot().stats.missing, 2)
 
     const stale = { ...b, profileHash: `sha256:${'0'.repeat(64)}` }
-    const written = store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ ...a, vector: unit(1) }, { ...stale, vector: unit(2) }]))
+    const written = store.writePaperVectors('paper-a', { ...vectorDoc('paper-a', [{ ...a, vector: unit(1) }, { ...stale, vector: unit(2) }]), extra: 'x'.repeat(10) })
     assert.equal(written.groups, 2)
+    const savedDoc = JSON.parse(readFileSync(path.join(vectorsDir, 'paper-a.json'), 'utf8'))
+    assert.equal(savedDoc.extra, undefined, 'only validated fields are stored')
+    assert.deepEqual(readdirSync(vectorsDir), ['paper-a.json'])
     const snapshot = store.getSnapshot()
     assert.deepEqual(snapshot.ids, ['group:paper-a:reading-a'])
     assert.equal(snapshot.stats.stale, 1)
     assert.equal(snapshot.rows[0].slot, 1)
     assert.ok(warnings.some(message => message.includes('过期 1')))
+
+    // A fresh file shipped in the published version fills a group the side store has stale.
+    writeFileSync(path.join(assets, 'paper-a', 'latest', 'similar-vectors-v1.json'), JSON.stringify(vectorDoc('paper-a', [{ ...b, vector: unit(3) }])))
+    store.invalidate()
+    assert.deepEqual(store.getSnapshot().ids, ['group:paper-a:reading-a', 'group:paper-a:reading-b'])
+    assert.equal(store.getSnapshot().stats.stale, 0)
+    rmSync(path.join(assets, 'paper-a', 'latest', 'similar-vectors-v1.json'))
 
     writeFileSync(path.join(vectorsDir, 'paper-a.json'), '{"broken"')
     store.invalidate()

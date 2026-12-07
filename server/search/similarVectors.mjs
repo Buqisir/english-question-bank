@@ -9,7 +9,7 @@
 // published paragraph summaries + public search metadata and drops any vector
 // whose hash no longer matches, so a stale or early file can only fall back
 // to the rules engine, never show a wrong neighbour.
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
@@ -115,12 +115,13 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
         const paperId = String(publicSearchMetadata.paperId || entry.name)
         const profiles = buildPaperProfiles({ paragraphSummaries: readJson(summariesPath), publicSearchMetadata })
         if (profiles.size === 0) continue
-        let stored = null
+        // Per group the first candidate whose profile still matches wins, so a
+        // stale side-store entry does not hide a fresh one shipped in the version.
+        const storedDocs = []
         for (const file of vectorDocumentCandidates(vectorsDir, baseDir, paperId)) {
           if (!existsSync(file)) continue
           try {
-            stored = validateSimilarVectorsDocument(readJson(file), paperId)
-            break
+            storedDocs.push(validateSimilarVectorsDocument(readJson(file), paperId))
           } catch (error) {
             stats.invalidFiles += 1
             warn(`[similar-vectors] 忽略 ${file}：${error.message}`)
@@ -129,9 +130,9 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
         const metadataByGroup = new Map((publicSearchMetadata.groups || []).map(group => [String(group.groupId), group]))
         let used = 0
         for (const [groupId, profile] of profiles) {
-          const vector = stored?.get(groupId)
-          if (!vector) { stats.missing += 1; continue }
-          if (vector.profileHash !== profile.profileHash) { stats.stale += 1; continue }
+          const found = storedDocs.map(doc => doc.get(groupId)).filter(Boolean)
+          const vector = found.find(item => item.profileHash === profile.profileHash)
+          if (!vector) { stats[found.length ? 'stale' : 'missing'] += 1; continue }
           const metadata = metadataByGroup.get(groupId) || {}
           ids.push(groupId)
           rows.push({
@@ -178,8 +179,26 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
     mkdirSync(vectorsDir, { recursive: true })
     const file = path.join(vectorsDir, `${paperId}.json`)
     const temp = `${file}.tmp-${process.pid}-${Date.now()}`
-    writeFileSync(temp, `${JSON.stringify(document)}\n`)
-    renameSync(temp, file)
+    // Store only the validated fields, never extra keys from the request body.
+    const normalized = {
+      schemaVersion: document.schemaVersion,
+      embeddingVersion: document.embeddingVersion,
+      paperId: document.paperId,
+      ...(document.model && typeof document.model === 'object' ? { model: {
+        id: String(document.model.id ?? ''), dtype: String(document.model.dtype ?? ''),
+        dimensions: Number(document.model.dimensions) || null, encoding: String(document.model.encoding ?? ''),
+      } } : {}),
+      groups: Object.fromEntries(Object.entries(document.groups).map(([groupId, group]) => [groupId, {
+        family: group.family, profileHash: group.profileHash, textHash: group.textHash || null, vector: group.vector,
+      }])),
+    }
+    try {
+      writeFileSync(temp, `${JSON.stringify(normalized)}\n`)
+      renameSync(temp, file)
+    } catch (error) {
+      rmSync(temp, { force: true })
+      throw error
+    }
     invalidate()
     return { paperId, groups: decoded.size, embeddingVersion: document.embeddingVersion }
   }

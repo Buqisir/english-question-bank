@@ -3024,13 +3024,15 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     loadSwapCandidates(swapSeedItem.groupId)
   }
 
+  const pendingReplaceFeedbackRef = useRef<(ReturnType<typeof similarFeedbackFields> & { seedGroupId: string }) | null>(null)
   function applySwapReplace(candidateGroupId: string) {
     if (!swapSeedItem) return
     // 第一拍：被换走的那一篇压到 60%；换篇不闪（这一组没挪地方）。
     setMovingGroupIds([swapSeedItem.groupId])
-    if (swapRequest?.status === 'ready') {
-      sendSimilarPassageFeedback({ event: 'replaced', seedGroupId: swapSeedItem.groupId, ...similarFeedbackFields(swapRequest.data, candidateGroupId) })
-    }
+    // 换篇成功后才记 replaced（和加入、撤回一致）；在 showResult 的成功分支里发出。
+    pendingReplaceFeedbackRef.current = swapRequest?.status === 'ready'
+      ? { seedGroupId: swapSeedItem.groupId, ...similarFeedbackFields(swapRequest.data, candidateGroupId) }
+      : null
     return withLayoutSave(() => replaceItem(swapSeedItem.id, candidateGroupId))
   }
 
@@ -3076,6 +3078,9 @@ ${rule(moving, DIM_MOVING_OPACITY)}
         // 选中跟着换上来的那一篇走（原来选的是被换走的那一篇时）。
         setSelectedGroupId((current) => (current === originalGroupId ? targetGroupId : current))
         if (!undoFingerprint) {
+          const feedback = pendingReplaceFeedbackRef.current
+          pendingReplaceFeedbackRef.current = null
+          if (feedback?.candidateGroupId === targetGroupId) sendSimilarPassageFeedback({ event: 'replaced', ...feedback })
           setReplaceUndoSnapshot({
             addedItemId: request.replacementItemId,
             originalGroupId,

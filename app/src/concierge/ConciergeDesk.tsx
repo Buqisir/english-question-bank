@@ -278,7 +278,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   function handleRefreshSimilar(): void {
     if (!expandedSimilarGroupId || similarPassagesRequest?.status !== 'ready') return
     const seen = similarSeenRef.current.groupId === expandedSimilarGroupId ? similarSeenRef.current.ids : []
-    const ids = [...new Set([...seen, ...similarPassagesRequest.data.results.map(row => row.groupId)])]
+    // 服务器最多收 200 个排除项；超出时丢掉最早看过的。
+    const ids = [...new Set([...seen, ...similarPassagesRequest.data.results.map(row => row.groupId)])].slice(-200)
     similarSeenRef.current = { groupId: expandedSimilarGroupId, ids }
     sendSimilarPassageFeedback({ event: 'refresh', seedGroupId: expandedSimilarGroupId, engine: similarPassagesRequest.data.engine ?? 'rules' })
     void loadSimilarPassages(expandedSimilarGroupId, ids)
@@ -290,6 +291,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       return
     }
     setExpandedSimilarGroupId(groupId)
+    similarSeenRef.current = { groupId: '', ids: [] }
     void loadSimilarPassages(groupId)
   }
   // home-blank — rotation gating state: the input's own focus, so typing (or

@@ -1150,8 +1150,15 @@ async function handleSimilarVectorsUpload({ request, response, match, context })
     context.sendJson(response, 400, { error: routeErrorMessage(error) })
     return
   }
+  let paperId
   try {
-    const stored = context.similarVectorStore.writePaperVectors(decodeURIComponent(match[1]), body)
+    paperId = decodeURIComponent(match[1])
+  } catch {
+    context.sendJson(response, 400, { error: 'paperId 格式不对' })
+    return
+  }
+  try {
+    const stored = context.similarVectorStore.writePaperVectors(paperId, body)
     context.sendJson(response, 200, { ok: true, ...stored })
   } catch (error) {
     context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
