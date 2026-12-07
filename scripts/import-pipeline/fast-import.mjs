@@ -1933,6 +1933,9 @@ async function lecture(ctx) {
       await run(ctx, 'lecture-prepare', cli('lecture-redo.mjs', 'prepare', '--paper', ctx.paperId, '--work', work), { review: true })
       return { work: path.relative(root, work) }
     }, true)
+    const fresh = readdirSync(requests).find(file => file.endsWith('.request.json'))
+    const sealed = fresh ? readJson(path.join(requests, fresh)).baseRevisionId : null
+    if (sealed !== candidate) fail(`Review 的最新 Candidate ${sealed} 不是本次 preview-local ${candidate}；先核对 Review 再写讲评`)
   }
   const groups = readdirSync(requests).filter(file => file.endsWith('.request.json')).sort()
     .map(file => ({ key: file.slice(0, -'.request.json'.length), request: path.join(requests, file) }))
@@ -1953,8 +1956,8 @@ async function lecture(ctx) {
     try {
       await run(ctx, 'lecture-merge', cli('lecture-redo.mjs', 'merge', '--work', work, '--only', groups.map(({ key }) => key).join(',')), { review: true })
     } catch (error) {
-      // Environment and baseline failures are not the writer's to fix.
-      if (/请求内容与当前 Candidate|草稿路径或请求基线|TARGET_MISMATCH|Local Review is not running|ENOENT|ECONN/u.test(error.message)) throw error
+      // Only a draft the validators reject goes back to its writer; anything else is a plain failure.
+      if (!/(question|blank|group|text|sentence):paper-|analysis V\d+ failed|analysis schema invalid|Writing |草稿文件名|缺少草稿|有且只有|精确匹配原文|targetCue|引文|字数/u.test(error.message)) throw error
       throw new Stop(`讲评合稿校验未过。把报错交回写该组的 worker 改草稿（只改它的 draft），再运行 ${resume}\n${error.message}`,
         { resume, log: logFromMessage(error.message), drafts: groups.map(({ draft }) => path.relative(root, draft)) })
     }
