@@ -27,7 +27,9 @@ export function startImportOpsPruneSchedule({
     if (child) return schedule(intervalMs)
     let stdout = ''
     let stderr = ''
-    child = spawnProcess(process.execPath, [path.join(rootDir, 'scripts/prune-import-ops.mjs'), '--auto'], {
+    // The scan holds one batch at a time; the heap cap keeps a surprise from
+    // crowding the API on a small host.
+    child = spawnProcess(process.execPath, ['--max-old-space-size=384', path.join(rootDir, 'scripts/prune-import-ops.mjs'), '--auto'], {
       cwd: rootDir, env, stdio: ['ignore', 'pipe', 'pipe'],
     })
     try { setPriority(child.pid, 19) } catch { /* best effort */ }

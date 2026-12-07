@@ -11,7 +11,9 @@
 //   5. one exclusive lock; the CLI dry run deletes nothing; --auto obeys the policy;
 //   6. the root scan pages in short statements: a busy_timeout=0 writer (as in
 //      the service) is never blocked for longer than one small batch;
-//   7. with a real finalized paper: after its superseded revision is pruned the
+//   7. the scan holds one batch in memory: 300 MB of rows pass through a
+//      process whose peak RSS grows by less than 120 MB;
+//   8. with a real finalized paper: after its superseded revision is pruned the
 //      Review list, paper detail and latest preview still answer 200, and a
 //      preview of the pruned revision answers 410 (never 500).
 import assert from 'node:assert/strict'
@@ -226,6 +228,7 @@ try {
   on.stop()
   assert.equal(spawned.length, 0)
   await scanDoesNotStarveWriters()
+  await scanStaysWithinMemory()
   await realPaperCheck()
   console.log('verify-import-ops-prune: ok')
 } finally {
@@ -351,4 +354,35 @@ async function scanDoesNotStarveWriters() {
   assert.ok(writes > 10, `writers keep committing during the scan (${writes})`)
   assert.ok(longest < Math.min(250, scanMs / 3),
     `no writer is blocked longer than one batch (longest ${longest} ms of a ${scanMs} ms scan)`)
+}
+
+async function scanStaysWithinMemory() {
+  const dir = path.join(root, 'memory')
+  const filesRoot = path.join(dir, 'files')
+  const dbPath = path.join(dir, 'ops.sqlite')
+  mkdirSync(filesRoot, { recursive: true })
+  const store = createImportReviewStore({ dbPath, filesRoot, rendererBuildId: 'memory-fixture' })
+  await store.ready?.()
+  const db = new DatabaseSync(dbPath)
+  db.exec('PRAGMA foreign_keys = OFF')
+  const big = 'y'.repeat(1024 * 1024) + ' sha256:' + 'b'.repeat(64)
+  db.exec('BEGIN')
+  const add = db.prepare(`INSERT INTO import_review_issue_messages (id, issue_id, author_kind, author_name, message, created_at) VALUES (?, 'i', 'owner', 'o', ?, 'now')`)
+  for (let index = 0; index < 300; index += 1) add.run(`m-${index}`, big)
+  db.exec('COMMIT')
+  db.close()
+  // Peak RSS (VmHWM) of a fresh process before and after the scan.
+  const probe = spawnSync(process.execPath, ['--no-warnings', '--input-type=module', '-e', `
+    import { readFileSync } from 'node:fs'
+    const peak = () => Number(/VmHWM:\\s+(\\d+)/.exec(readFileSync('/proc/self/status', 'utf8'))[1]) * 1024
+    const { collectBlobRoots } = await import(${JSON.stringify(new URL('../server/import-review/importOpsPrune.mjs', import.meta.url).href)})
+    const before = peak()
+    const roots = collectBlobRoots({ opsDbPath: ${JSON.stringify(dbPath)}, filesRoot: ${JSON.stringify(filesRoot)} })
+    console.log(JSON.stringify({ grown: peak() - before, marked: roots.marks.has('${'b'.repeat(64)}') }))
+  `], { encoding: 'utf8' })
+  assert.equal(probe.status, 0, probe.stderr)
+  const { grown, marked } = JSON.parse(probe.stdout)
+  assert.equal(marked, true)
+  assert.ok(grown < 120 * 1024 * 1024, `the scan holds about one batch, not 300 MB of rows (peak grew ${Math.round(grown / 1048576)} MB)`)
+  rmSync(dir, { recursive: true, force: true })
 }

@@ -65,33 +65,38 @@ function tableNames(db) {
 // SHARED lock is held for one small batch at a time and the service's writers
 // (busy_timeout 0, rollback journal) are not starved by a long scan. A pause
 // between batches keeps the duty cycle low.
-const BATCH_ROWS = 200
+const BATCH_MAX_ROWS = 500
+const BATCH_TARGET_BYTES = 4 * 1024 * 1024
 const BATCH_PAUSE_MS = 10
 const pause = new Int32Array(new SharedArrayBuffer(4))
-export function scanRows(db, sql, params = [], { pauseMs = BATCH_PAUSE_MS } = {}) {
-  // `sql` selects from one table aliased t; batches page by rowid, or by
-  // OFFSET for WITHOUT ROWID tables.
-  const rows = []
+const rowBytes = row => Object.values(row).reduce((sum, value) =>
+  sum + (typeof value === 'string' ? value.length : value?.byteLength || 8), 0)
+
+// `sql` selects from one table aliased t and ends in a WHERE clause. Each batch
+// goes to `callback` and is dropped before the next is read, so memory stays at
+// one batch. Batch size adapts toward BATCH_TARGET_BYTES; pages by rowid, or by
+// OFFSET for WITHOUT ROWID tables.
+export function forEachRow(db, sql, params, callback, { pauseMs = BATCH_PAUSE_MS } = {}) {
   let byRowid = true
   try { db.prepare(`${sql} AND t.rowid > ? ORDER BY t.rowid LIMIT 1`) } catch { byRowid = false }
   let last = -Infinity
   let offset = 0
+  let limit = 50
   for (;;) {
     const batch = byRowid
-      ? db.prepare(`SELECT * FROM (${sql.replace(/^SELECT /, 'SELECT t.rowid AS __rowid, ')} AND t.rowid > ? ORDER BY t.rowid LIMIT ${BATCH_ROWS})`).all(...params, last)
-      : db.prepare(`${sql} LIMIT ${BATCH_ROWS} OFFSET ?`).all(...params, offset)
+      ? db.prepare(`SELECT * FROM (${sql.replace(/^SELECT /, 'SELECT t.rowid AS __rowid, ')} AND t.rowid > ? ORDER BY t.rowid LIMIT ?)`).all(...params, last, limit)
+      : db.prepare(`${sql} LIMIT ? OFFSET ?`).all(...params, limit, offset)
+    let bytes = 0
     for (const row of batch) {
       if (byRowid) { last = row.__rowid; delete row.__rowid }
-      rows.push(row)
+      bytes += rowBytes(row)
+      callback(row)
     }
     offset += batch.length
-    if (batch.length < BATCH_ROWS) return rows
+    if (batch.length < limit) return
+    limit = Math.max(1, Math.min(BATCH_MAX_ROWS, Math.round(limit * BATCH_TARGET_BYTES / Math.max(bytes, 1))))
     if (pauseMs > 0) Atomics.wait(pause, 0, 0, pauseMs)
   }
-}
-
-function forEachRow(db, sql, params, callback) {
-  for (const row of scanRows(db, sql, params)) callback(row)
 }
 
 function markText(marks, value) {
