@@ -475,6 +475,10 @@ node scripts/import-pipeline/review.mjs push <paperId>
 不覆盖标题、选项、说明、听力稿、表格/媒体或续写给定段首。七选五/完形/语法填空可用
 权威答案理解补全语篇，但不得修改公开源。通常一至两句中文；不得添加教学策略、逐题解释、
 高亮、Embedding、taxonomy 外标签，或虚构性别、动机、因果和后续情节。
+同一摘要 worker 顺手给每组写 6–8 个中文关键词，并给应用文写一句中文大意（写谁、给谁、为什么写），
+`fast-import` 合并时逐条检查后写入 `public-search-metadata-v1` 组上的可选字段 `keywords`、`gist`；
+不合格停单退回该 worker，不静默丢弃。关键词只作解释标签和检索辅助，不参与相似度计算；
+没有这两个字段的旧卷照常有效（Owner 2026-12-07 定，要求见 `prompts/group-keywords-v1.md`）。
 - 阅读 Word 细线框（框里只有能打的字和矩形表）：写成 Canonical `framed_columns`（nck1 §8）；观感见 `docs/product/exam-paper-format-standards.md` §3c。不要截整图当 Canonical 正文，不要为单卷改 CSS。下一卷步骤见 `docs/cuts/reading-framed-columns/spec.md`「下一卷怎么干」。
 - 旧格式①/②/③脚本只保留已接入存量卷回退；新卷不得向旧脚本添加 `paperId`、CONTENT 登记或 shape association 特例。
 

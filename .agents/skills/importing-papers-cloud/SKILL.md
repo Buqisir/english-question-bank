@@ -55,6 +55,10 @@ report 后本卷已 `local_ready`；Owner 不要讲评的模拟卷到此结束�
 合稿没过时把报错交回写该组的子代理改它的草稿，再运行 `lecture`。`status: done` 即讲评版也已上传。
 送生产前的讲评须按 [云端讲评](../../../docs/agents/cloud-lecture-review.md) 双审并经 Owner 授权，脚本只传本机。
 
+摘要 worker 同时写每组 6–8 个中文关键词、给应用文写一句中文大意（`groupNotes`，Owner 2026-12-07 定，
+要求见 `prompts/group-keywords-v1.md`）。`finish` 报“关键词或应用文大意不合格”时，把报错原样交回写该分片的 worker，
+只改 `groupNotes`，不重写摘要。
+
 上游修好后用 `--redo-from <step>` 重跑；第二轮产物按 ID 复用，不要重派 worker。
 
 ## 3. 判断规则（只摘要，细节见原 skill 的 Rules）

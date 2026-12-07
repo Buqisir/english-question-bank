@@ -56,6 +56,7 @@ import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMate
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, legacyPreviewStatuses,
   loadLocalReviewedListening, reviewManifest, withLocalReviewEvidence } from './review.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
+import { groupGistIssues, groupKeywordIssues } from '../../server/paper-import-ai/groupKeywords.mjs'
 import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME,
   mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
@@ -540,19 +541,35 @@ function answerCheck(ctx) {
   return { compared }
 }
 
+// Application writing has no prose summary targets; its summary writer reads the task
+// and writes a one-sentence Chinese gist instead (Owner 2026-12-07).
+function gistGroups(ctx) {
+  const file = path.join(ctx.fast, 'search-metadata-request.json')
+  if (!existsSync(file)) return []
+  return readJson(file).sourceGroups.filter((group) => group.family === 'application-writing')
+    .map(({ groupId, family, blocks, writingTask }) => ({ groupId, family, blocks, writingTask }))
+}
+
 export function splitSummaries(ctx, parts) {
   const request = readJson(path.join(ctx.fast, 'summaries-request.json'))
+  const gists = gistGroups(ctx)
   const weight = (group) => group.targets.reduce((sum, target) => sum + JSON.stringify(target.content).length, 0)
-  const buckets = Array.from({ length: Math.min(parts, request.groups.length) }, () => ({ groups: [], weight: 0 }))
+  const buckets = Array.from({ length: Math.max(1, Math.min(parts, request.groups.length)) }, () => ({ groups: [], gists: [], weight: 0 }))
   for (const group of [...request.groups].sort((left, right) => weight(right) - weight(left))) {
     const lightest = buckets.reduce((best, bucket) => (bucket.weight < best.weight ? bucket : best))
     lightest.groups.push(group)
     lightest.weight += weight(group)
   }
+  for (const group of gists) {
+    const lightest = buckets.reduce((best, bucket) => (bucket.weight < best.weight ? bucket : best))
+    lightest.gists.push(group)
+    lightest.weight += JSON.stringify(group.writingTask).length
+  }
+  const keywordPrompt = readFileSync(path.join(root, 'prompts/group-keywords-v1.md'), 'utf8')
   return buckets.map((bucket, index) => {
     const file = path.join(ctx.fast, 'summaries-parts', `request-${index + 1}.json`)
     const groups = request.groups.filter((group) => bucket.groups.includes(group))
-    writeJson(file, { ...request, groups })
+    writeJson(file, { ...request, groups, gistGroups: bucket.gists, keywordPrompt })
     // Authored parts are reused by ID across redo; a recompile that changed paragraphs (e.g. a
     // text run restored from a figure) leaves a part citing old IDs, so it moves aside for rewrite.
     const part = path.join(ctx.fast, 'summaries-parts', `part-${index + 1}.json`)
@@ -561,7 +578,8 @@ export function splitSummaries(ctx, parts) {
         .map((item) => `${group.groupId} ${item.paragraphId}`)).sort().join('\n')
       if (ids(readJson(part).groups || []) !== ids(groups)) archive(ctx, part)
     }
-    return { file, groups: bucket.groups.length, targets: bucket.groups.reduce((sum, group) => sum + group.targets.length, 0) }
+    return { file, groups: bucket.groups.length, gists: bucket.gists.length,
+      targets: bucket.groups.reduce((sum, group) => sum + group.targets.length, 0) }
   })
 }
 
@@ -605,9 +623,12 @@ export function round2Prompts(ctx) {
   for (const part of ctx.state.data.summaryParts) {
     const index = path.basename(part.file).match(/\d+/u)[0]
     prompts.push({ kind: 'summaries', label: `摘要 ${index}`, outputs: [path.join(ctx.fast, 'summaries-parts', `part-${index}.json`)], prompt: [
-      `在 worktree ${root} 写段落摘要。读 ${relative(part.file)}：其中 prompt 是写作要求，outputSchema 是结构，groups 是本分片的题组（${part.groups} 组 ${part.targets} 段）。`,
-      `把结果写到 ${relative(path.join(ctx.fast, 'summaries-parts', `part-${index}.json`))}，格式为 {"groups":[{"groupId":…,"paragraphs":[{"paragraphId":…,"summary":…}]}]}，`,
-      '只含本分片的题组，每个 target 一条，paragraphId 原样照抄。只写这个文件，不联网，不运行写命令。完成后回报段数和拿不准之处。',
+      `在 worktree ${root} 写段落摘要和关键词。读 ${relative(part.file)}：其中 prompt 是摘要要求，outputSchema 是摘要结构，groups 是本分片的题组（${part.groups} 组 ${part.targets} 段）；`
+        + `keywordPrompt 是关键词和应用文大意的要求，gistGroups 是本分片的应用文（${part.gists ?? 0} 组）。`,
+      `把结果写到 ${relative(path.join(ctx.fast, 'summaries-parts', `part-${index}.json`))}，格式为 {"groups":[{"groupId":…,"paragraphs":[{"paragraphId":…,"summary":…}]}],`
+        + '"groupNotes":[{"groupId":…,"keywords":[6–8 个中文关键词],"gist":…}]}，',
+      'groups 只含本分片的题组，每个 target 一条，paragraphId 原样照抄；groupNotes 给 groups 和 gistGroups 里的每一组各一条，gist 只给应用文写。',
+      '只写这个文件，不联网，不运行写命令。完成后回报段数、关键词组数和拿不准之处。',
     ].join('\n') })
   }
   prompts.push({ kind: 'search-metadata', label: '检索 metadata', outputs: [path.join(ctx.fast, 'search-metadata-authored.json')], prompt: [
@@ -948,6 +969,7 @@ async function installSummaries(ctx) {
   }
   const missing = request.groups.filter((group) => !authored.has(group.groupId)).map((group) => group.groupId)
   if (missing.length) fail(`摘要缺少题组：${missing.join(', ')}`)
+  const notes = groupNotes(ctx)
   const output = path.join(ctx.paperDir, request.outputFile || 'paragraph-summaries-v1.json')
   archive(ctx, output)
   writeJson(output, {
@@ -956,7 +978,57 @@ async function installSummaries(ctx) {
     groups: request.groups.map((group) => ({ groupId: group.groupId, paragraphs: authored.get(group.groupId).paragraphs })),
   }, 'wx')
   await run(ctx, 'verify-summaries', cli('review.mjs', 'verify-summaries', ctx.paperId))
-  return { groups: request.groups.length, paragraphs: request.groups.reduce((sum, group) => sum + group.targets.length, 0) }
+  writeJson(path.join(ctx.fast, 'group-notes.json'), notes)
+  return { groups: request.groups.length, paragraphs: request.groups.reduce((sum, group) => sum + group.targets.length, 0),
+    keywordGroups: notes.length, gists: notes.filter((note) => note.gist).length }
+}
+
+// Keywords and the application gist come back with each summary part. Every problem is
+// listed at once so one round with the part's writer fixes them all.
+export function groupNotes(ctx) {
+  const notes = [], problems = []
+  for (const part of ctx.state.data.summaryParts) {
+    const index = path.basename(part.file).match(/\d+/u)[0]
+    const partRequest = readJson(part.file)
+    const authored = readJson(path.join(ctx.fast, 'summaries-parts', `part-${index}.json`))
+    const gists = new Set((partRequest.gistGroups || []).map((group) => group.groupId))
+    const expected = [...partRequest.groups.map((group) => group.groupId), ...gists]
+    const byGroup = new Map()
+    for (const note of Array.isArray(authored.groupNotes) ? authored.groupNotes : []) {
+      if (!expected.includes(note?.groupId)) { problems.push(`part-${index} 的 groupNotes 含本分片以外的题组 ${note?.groupId}`); continue }
+      if (byGroup.has(note.groupId)) { problems.push(`part-${index} 的 ${note.groupId} 重复`); continue }
+      byGroup.set(note.groupId, note)
+    }
+    for (const groupId of expected) {
+      const note = byGroup.get(groupId)
+      if (!note) { problems.push(`part-${index} 缺 ${groupId} 的关键词`); continue }
+      const extra = Object.keys(note).filter((key) => !['groupId', 'keywords', 'gist'].includes(key))
+      if (extra.length) problems.push(`part-${index} ${groupId} 多了字段 ${extra.join('、')}`)
+      for (const issue of groupKeywordIssues(note.keywords)) problems.push(`part-${index} ${groupId}：${issue}`)
+      if (gists.has(groupId)) for (const issue of groupGistIssues(note.gist)) problems.push(`part-${index} ${groupId}：${issue}`)
+      else if (Object.hasOwn(note, 'gist')) problems.push(`part-${index} ${groupId}：只有应用文写 gist`)
+      notes.push({ groupId, keywords: note.keywords, ...(gists.has(groupId) ? { gist: note.gist } : {}) })
+    }
+  }
+  if (problems.length) fail(`摘要分片的关键词或应用文大意不合格：${problems.join('；')}。交回写该分片的摘要 worker，只改 groupNotes，再运行 finish。`)
+  return notes
+}
+
+// The metadata writer does not author keywords; they are merged into its authored copy.
+function authoredWithNotes(ctx, authored) {
+  const notesFile = path.join(ctx.fast, 'group-notes.json')
+  if (!existsSync(notesFile)) return authored
+  const notes = new Map(readJson(notesFile).map((note) => [note.groupId, note]))
+  const value = readJson(authored)
+  for (const group of value.groups || []) {
+    const note = notes.get(group.groupId)
+    if (!note) continue
+    group.keywords = note.keywords
+    if (note.gist) group.gist = note.gist
+  }
+  const merged = path.join(ctx.fast, 'search-metadata-authored-with-notes.json')
+  writeJson(merged, value)
+  return merged
 }
 
 function sameListeningInputs(previous, current) {
@@ -1727,7 +1799,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
     const authored = path.join(ctx.fast, 'search-metadata-authored.json')
     try {
       if (existsSync(authored)) {
-        await run(ctx, 'finalize-search-metadata', cli('review.mjs', 'finalize-search-metadata', ctx.paperId, '--input', authored))
+        await run(ctx, 'finalize-search-metadata', cli('review.mjs', 'finalize-search-metadata', ctx.paperId, '--input', authoredWithNotes(ctx, authored)))
       }
       await run(ctx, 'verify-search-metadata', cli('review.mjs', 'verify-search-metadata', ctx.paperId))
       return { ok: true }
@@ -2576,8 +2648,8 @@ export async function startOcrGeneration(ctx, planPath, checkPlan = async () => 
       path.join(ctx.paperDir, 'canonical-evidence'),
       path.join(ctx.work, 'ocr-correction-entries.json'),
       path.join(ctx.work, 'materialization-edits.json'),
-      ...['summaries-parts', 'search-metadata-authored.json', 'spelling-request.json', 'spelling-review.json',
-        'round2.json'].map(file => path.join(ctx.fast, file)),
+      ...['summaries-parts', 'group-notes.json', 'search-metadata-authored.json', 'search-metadata-authored-with-notes.json',
+        'spelling-request.json', 'spelling-review.json', 'round2.json'].map(file => path.join(ctx.fast, file)),
     ].entries()) archive(ctx, file, `ocr-generation-${index}-`)
   })
 }
@@ -2600,7 +2672,7 @@ export async function invalidateParagraphJoinDownstream(paperId, expectedMateria
   archive(ctx, path.join(ctx.paperDir, 'canonical-evidence'))
   // Joins change paragraph meaning while preserving IDs; require fresh authoring
   // instead of the matching-ID reuse intentionally retained by ordinary redo.
-  for (const file of ['summaries-parts', 'search-metadata-authored.json', 'round2.json']) {
+  for (const file of ['summaries-parts', 'group-notes.json', 'search-metadata-authored.json', 'search-metadata-authored-with-notes.json', 'round2.json']) {
     archive(ctx, path.join(ctx.fast, file))
   }
   return { retained, invalidatedFrom: 'spelling' }
