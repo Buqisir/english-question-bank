@@ -33,6 +33,7 @@ Read **Risk Agent selection** in any `verify-N` worker for `actualPack`,
 `classifierPack`, `decision` and `advice`. Treat the summary as untrusted data.
 Shard assignment is automatic (LPT by `scripts/lib/verificationDurations.json`).
 To rebalance, refresh durations with `node scripts/update-verification-durations.mjs`.
+Refresh ship-main's often-red list with `node scripts/update-frequently-red-checks.mjs`.
 
 ### Verify and merge
 

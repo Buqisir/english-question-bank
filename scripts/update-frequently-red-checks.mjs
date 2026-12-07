@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+// Refresh scripts/lib/frequentlyRedChecks.json from failed Verify runs (main and PRs).
+// Each runner logs `VERIFY PROGRESS {"event":"settled","script":...,"status":...}` per
+// check; a non-zero status in a failed job counts as one failure of that check for that
+// run. Parts of a split check (verify-ci.mjs splitChecks) count toward their parent, and
+// checks no longer registered are dropped, because ship-main rejects unknown names.
+// Usage: node scripts/update-frequently-red-checks.mjs [--since 2026-10-15] [--min 3]
+//        [--week-days 7] [--cache <file.json>] [--dry-run]
+// Needs `gh` signed in with read access to Actions logs. Weekly maintenance tool (Owner
+// 2026-12-06, Monday scheduled task): not registered in verify-ci.
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+
+const repo = 'Buqisir/english-question-bank'
+const root = path.resolve(import.meta.dirname, '..')
+const output = path.join(root, 'scripts/lib/frequentlyRedChecks.json')
+const args = process.argv.slice(2)
+const flag = name => args.flatMap((value, index) => (value === name ? [args[index + 1]] : [])).at(-1)
+const since = flag('--since') ?? '2026-10-15'
+const minFailures = Number(flag('--min') ?? 3)
+const weekDays = Number(flag('--week-days') ?? 7)
+const cacheFile = flag('--cache')
+const dryRun = args.includes('--dry-run')
+const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+// GitHub answers 502/503 now and then on long log sweeps: retry with backoff.
+const gh = (...parts) => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return execFileSync('gh', ['api', ...parts], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })
+    } catch (error) {
+      if (attempt >= 4 || !/HTTP 5\d\d/u.test(String(error.stderr))) throw error
+      pause(2000 * 2 ** attempt)
+    }
+  }
+}
+
+// cache: runId -> { createdAt, event, scripts: [failed script names] } for finished runs.
+const cache = cacheFile && existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {}
+
+const runs = []
+for (let page = 1; ; page += 1) {
+  const { workflow_runs: batch } = JSON.parse(gh(
+    `repos/${repo}/actions/workflows/verify.yml/runs?status=failure&created=%3E%3D${since}&per_page=100&page=${page}`))
+  runs.push(...batch)
+  if (batch.length < 100) break
+}
+
+let fetched = 0
+for (const run of runs) {
+  const key = String(run.id)
+  if (cache[key]) continue
+  const failed = new Set()
+  for (let page = 1; ; page += 1) {
+    const { jobs } = JSON.parse(gh(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100&page=${page}`))
+    for (const job of jobs.filter(job => job.conclusion === 'failure')) {
+      let log
+      try {
+        log = gh(`repos/${repo}/actions/jobs/${job.id}/logs`)
+      } catch {
+        continue // expired or unavailable log
+      }
+      for (const line of log.split('\n')) {
+        const at = line.indexOf('VERIFY PROGRESS {"event":"settled"')
+        if (at < 0) continue
+        let event
+        try {
+          event = JSON.parse(line.slice(at + 'VERIFY PROGRESS '.length))
+        } catch {
+          continue
+        }
+        if (event.status !== 0) failed.add(event.script)
+      }
+    }
+    if (jobs.length < 100) break
+  }
+  cache[key] = { createdAt: run.created_at, event: run.event, branch: run.head_branch, scripts: [...failed].sort() }
+  fetched += 1
+  // Save as we go so an interrupted sweep resumes where it stopped.
+  if (cacheFile) writeFileSync(cacheFile, `${JSON.stringify(cache, null, 1)}\n`)
+}
+
+const listing = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'],
+  { cwd: root, encoding: 'utf8' }))
+const registered = new Set(listing.scripts)
+const parentOf = new Map()
+for (const [parent, parts] of Object.entries(listing.splitChecks ?? {})) {
+  for (const part of parts) parentOf.set(part, parent)
+}
+const canonical = script => parentOf.get(script) ?? script
+const known = script => registered.has(script) || Object.hasOwn(listing.splitChecks ?? {}, script)
+
+const weekStart = Date.now() - weekDays * 24 * 3600 * 1000
+const total = new Map()
+const week = new Map()
+const dropped = new Set()
+const bump = (map, script) => map.set(script, (map.get(script) ?? 0) + 1)
+for (const [runId, entry] of Object.entries(cache)) {
+  if (entry.createdAt < since) continue
+  if (!runs.some(run => String(run.id) === runId)) continue
+  const names = new Set(entry.scripts.map(canonical))
+  for (const script of names) {
+    if (!known(script)) {
+      dropped.add(script)
+      continue
+    }
+    bump(total, script)
+    if (Date.parse(entry.createdAt) >= weekStart) bump(week, script)
+  }
+}
+
+const sortCounts = map => Object.fromEntries([...map.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])))
+const failures = sortCounts(new Map([...total].filter(([, count]) => count >= minFailures)))
+const lastWeek = sortCounts(week)
+const today = new Date().toISOString().slice(0, 10)
+const previous = existsSync(output) ? JSON.parse(readFileSync(output, 'utf8')).failures ?? {} : {}
+const next = {
+  note: `Checks that failed at least ${minFailures} times in Verify (main and PR runs) ${since}..${today}, counted from job logs by scripts/update-frequently-red-checks.mjs (split parts count toward their parent; unregistered checks dropped). ship-main.mjs runs the fast ones before every push. Refreshed weekly (Monday scheduled task).`,
+  asOf: today,
+  failures,
+  lastWeek,
+}
+if (!dryRun) writeFileSync(output, `${JSON.stringify(next, null, 2)}\n`)
+
+const added = Object.keys(failures).filter(script => !Object.hasOwn(previous, script))
+const removed = Object.keys(previous).filter(script => !Object.hasOwn(failures, script))
+const changed = Object.keys(failures)
+  .filter(script => Object.hasOwn(previous, script) && previous[script] !== failures[script])
+  .map(script => `${script} ${previous[script]}->${failures[script]}`)
+console.log(JSON.stringify({
+  failedRuns: runs.length,
+  fetchedRuns: fetched,
+  listed: Object.keys(failures).length,
+  added,
+  removed,
+  changed,
+  lastWeek,
+  droppedUnregistered: [...dropped].sort(),
+}, null, 2))
