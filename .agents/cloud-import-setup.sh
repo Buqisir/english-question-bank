@@ -28,7 +28,7 @@ bash scripts/init-db.sh
 
 # Drive inbox reader (scripts/import-pipeline/drive-inbox.py, key in EQB_DRIVE_SA_JSON_B64).
 if ! python3 -c 'import google.oauth2.service_account, requests' >/dev/null 2>&1; then
-  python3 -m pip install --disable-pip-version-check --quiet google-auth requests \
-    || python3 -m pip install --disable-pip-version-check --quiet --break-system-packages google-auth requests
+  python3 -m pip install --disable-pip-version-check --quiet google-auth==2.63.3 requests==2.34.2 \
+    || python3 -m pip install --disable-pip-version-check --quiet --break-system-packages google-auth==2.63.3 requests==2.34.2
 fi
 echo "[cloud-import-setup] ready"
