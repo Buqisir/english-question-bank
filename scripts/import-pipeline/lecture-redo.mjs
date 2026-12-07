@@ -10,6 +10,8 @@ import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/im
 import { buildNck1AnalysisGroup, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { buildNck1SealedReviewProjection } from '../../server/import-review/revisionProjection.mjs'
 import { buildClozeAnalysisMessages } from '../../server/paper-import-ai/analyzeCloze.mjs'
+import { deriveClozeLegacyFields } from '../../server/paper-import-ai/clozeMainLine.mjs'
+import { deriveSevenChoicesLegacyFields } from '../../server/paper-import-ai/sevenChoicesTeaching.mjs'
 import { buildGrammarFillAnalysisMessages } from '../../server/paper-import-ai/analyzeGrammarFill.mjs'
 import { buildListeningAnalysisAgentRequest } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { buildNarrativeContinuationStagedAnalysisContract } from '../../server/paper-import-ai/analyzeNarrativeContinuation.mjs'
@@ -96,6 +98,17 @@ export function draftsForMerge(work, base, requested, only) {
     checkDraftIdentity(draft, request, base)
     return { key, output, request, bytes, draft }
   })
+}
+
+// The seven-choice and cloze prompts tell the writer to leave out the fields the
+// server derives (optionFit.fitSummary, correctFit.reason and the like); the stored
+// analysis carries them, as the provider path writes them before it validates.
+export function completeStagedDraft(key, draft, request) {
+  if (key !== 'seven' && key !== 'cloze') return null
+  const analysis = structuredClone(draft)
+  if (key === 'seven') deriveSevenChoicesLegacyFields(analysis, request.sourceGroup.material.group)
+  else deriveClozeLegacyFields(analysis)
+  return analysis
 }
 
 function listening(directory, projection) {
@@ -225,12 +238,12 @@ function merge(work, only, resolves) {
     cpSync(path.join(work, 'bundle'), bundle, { recursive: true })
     for (const { key, output, request, bytes, draft } of drafts) {
       const isListening = key === NCK1_LISTENING_STAGED_ANALYSIS.key
-      const analysis = isListening
+      const completed = isListening
         ? mergeReviewedListeningAnalysis(effective, aligned, { authored: draft, requireHeardDistractors: true })
-        : draft
-      const { warnings } = validateNck1StagedAnalysis(request, analysis)
+        : completeStagedDraft(key, draft, request)
+      const { warnings } = validateNck1StagedAnalysis(request, completed ?? draft)
       for (const warning of warnings) console.warn('WARNING', JSON.stringify(warning))
-      writeFileSync(path.join(bundle, output), isListening ? `${JSON.stringify(analysis, null, 2)}\n` : bytes)
+      writeFileSync(path.join(bundle, output), completed ? `${JSON.stringify(completed, null, 2)}\n` : bytes)
     }
     const merged = drafts.map(({ output }) => output)
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)

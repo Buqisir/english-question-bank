@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, draftsForMerge, pushPreparedCandidate } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -215,4 +215,13 @@ test('picture options close against the authoritative answer and are rejected by
 
   analysis.questions[question.questionId].optionAnalysis[0].status = 'correct'
   throws(() => validateNck1StagedAnalysis(request, analysis), /有且只有一个 correct/u)
+})
+
+test('merge fills the server-derived cloze fields the prompt leaves out, without touching the draft', () => {
+  const draft = { blanks: { 'blank:41': { context: '她重新骑车。', find: { check: 'collocation', text: 'turn into a passion' },
+    correctFit: { optionLabel: 'A', dictMeaning: '激情' } } } }
+  const completed = completeStagedDraft('cloze', draft, {})
+  equal(draft.blanks['blank:41'].correctFit.reason, undefined)
+  equal(completed.blanks['blank:41'].correctFit.reason, '她重新骑车。看搭配：turn into a passion')
+  equal(completeStagedDraft('reading-a', draft, {}), null)
 })

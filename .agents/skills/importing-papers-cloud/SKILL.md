@@ -44,13 +44,16 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 | kind | 做什么 |
 |---|---|
-| `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 由你自己做。worker 只写 `outputs` 里的文件。haiku worker 可能不交回报：以 `outputs` 和自检 compile 为准；它弱在段落边界（首行缩进才是新段），after-proofread 前抽看一页。 |
-| `lecture` | 新真题写讲评并双审（合同「当前公共卷增量与消费者」）；模拟卷跳过。 |
-| `judgement` | 读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
-| `inspect` | 目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
+| `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 用 opus。worker 只写 `outputs` 里的文件。haiku worker 可能不交回报：以 `outputs` 和自检 compile 为准；它弱在段落边界（首行缩进才是新段），after-proofread 前抽看一页。 |
+| `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
+| `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
+| `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
 
-`next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …`；
-`status: done` 即本卷完成（`local_ready`）。
+`next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …` → `lecture`。
+report 后本卷已 `local_ready`；Owner 不要讲评的模拟卷到此结束。
+`lecture` 每次做下一段：准备请求并派写稿 → 合稿并目检解析 PDF → 传本机 Review。
+合稿没过时把报错交回写该组的子代理改它的草稿，再运行 `lecture`。`status: done` 即讲评版也已上传。
+送生产前的讲评须按 [云端讲评](../../../docs/agents/cloud-lecture-review.md) 双审并经 Owner 授权，脚本只传本机。
 
 上游修好后用 `--redo-from <step>` 重跑；第二轮产物按 ID 复用，不要重派 worker。
 
@@ -67,5 +70,5 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 ## 4. 交付
 
-用中文报告：本机 Screen 链接、四份 PDF 路径和页数、预处理报告路径、revision id、
+用中文报告：本机 Screen 链接、四份 PDF 路径和页数、预处理报告路径、revision id（有讲评时加讲评版 revision 和解析 PDF）、
 保留的疑点、总耗时（机器秒数取 report 输出的 `machineSeconds`），每项检查标“已做 / 跳过 / 受限”。

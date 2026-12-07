@@ -35,6 +35,18 @@ export function normalizeContinuationText(text) {
   return String(text).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim()
 }
 
+/**
+ * The words a model essay paragraph opens with. Some papers print the starter as
+ * "Paragraph 1: … an album (唱片)." and the source keeps it that way; the essay
+ * repeats the starter without the "Paragraph N:" label and without Chinese glosses.
+ */
+export function essayStarter(starter) {
+  return String(starter)
+    .replace(/^\s*Paragraph\s*\d+\s*[:：]\s*/iu, '')
+    .replace(/\s*[(（][^()（）]*[㐀-鿿豈-﫿][^()（）]*[)）]/gu, '')
+    .trim()
+}
+
 /** Percent of words inside double quotation marks. */
 export function directSpeechShare(text) {
   const all = countContinuationWords(text)
@@ -280,9 +292,10 @@ export function checkContinuationAnalysisV3(analysis, { material = '', starters 
     problems.push(`word-count target ${wordCountTarget ?? 'missing'} is not supported by V3; handle manually`)
     return { problems, warnings, wordCounts, directSpeech }
   }
-  const sources = [material, ...starters]
+  const opening = starters.map(essayStarter)
+  const sources = [material, ...starters, ...opening]
   const shared = {
-    starters,
+    starters: opening,
     runs: copyRuns(material),
     known: new Set(sources.flatMap(source => (source.match(WORD) || []).map(word => word.toLowerCase()))),
     sourceShare: directSpeechShare(material),

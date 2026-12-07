@@ -8,6 +8,7 @@ import {
 import {
   CONTINUATION_ANALYSIS_V3,
   checkContinuationAnalysisV3,
+  essayStarter,
 } from '../../shared/writing/continuationAnalysisV3.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -55,10 +56,7 @@ function buildPromptInput(writingTask) {
     taskType: 'continuation',
     instruction: writingTask.instruction,
     materialText: writingTask.materialText,
-    paragraphStarters: [
-      writingTask.continuationStarters[0],
-      writingTask.continuationStarters[1],
-    ],
+    paragraphStarters: writingTask.continuationStarters.map(essayStarter),
     wordCountTarget: Number(writingTask.wordCountTarget || 150),
   }
 }

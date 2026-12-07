@@ -8,17 +8,18 @@ import path from 'node:path'
 
 export const NEXT_SCHEMA = 'fast-import-next-v1'
 
-// Model tier per worker kind. small = Haiku-class, medium = Sonnet-class, strong = the
-// orchestrator's model. Owner 2026-12-07 after two same-prompt comparisons (2024 全国甲卷,
-// 2025 青岛一模): question-page OCR proofreading and search metadata go to small; answer
-// pages stay medium (Haiku dropped an answer and left a column unmerged there), and so do
-// summaries and listening explanations.
+// Model tier per worker kind. small = Haiku-class, medium = Sonnet-class, strong =
+// Opus-class (judgement and inspect items are the orchestrator's own work). Owner
+// 2026-12-07 after two same-prompt comparisons (2024 全国甲卷, 2025 青岛一模): question-page
+// OCR proofreading and search metadata go to small; answer pages stay medium (Haiku
+// dropped an answer and left a column unmerged there), and so do summaries.
 export const WORKER_TIERS = Object.freeze({
   'ocr-proofread': 'small',
   'ocr-proofread-answers': 'medium',
   summaries: 'medium',
   'search-metadata': 'small',
-  'listening-analysis': 'medium',
+  // Lectures, listening included, are written by the strong tier (Owner 2026-12-07).
+  'listening-analysis': 'strong',
 })
 
 // Round-1 tier for one worker: any answer page in its share keeps it medium.

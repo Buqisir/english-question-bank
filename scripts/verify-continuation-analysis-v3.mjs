@@ -20,6 +20,7 @@ import {
 } from '../server/paper-import-ai/analyzeNarrativeContinuation.mjs'
 import {
   CONTINUATION_ANALYSIS_V3,
+  essayStarter,
   isContinuationAnalysisV3,
 } from '../shared/writing/continuationAnalysisV3.mjs'
 import {
@@ -119,6 +120,17 @@ const failures = [
 for (const [label, pattern, change] of failures) {
   assert.throws(() => run(mutate(change)), pattern, label)
 }
+
+// A paper that prints "Paragraph 1:" and a Chinese gloss in its starters: the essay
+// opens with the starter words alone, and copying the gloss still fails.
+const labelled = mutate((_out, task) => {
+  task.continuationStarters = [`Paragraph 1: ${starter1}`, `Paragraph 2: ${starter2.replace(/\.$/u, ' (汽车).')}`]
+})
+assert.equal(essayStarter(labelled.writingTask.continuationStarters[1]), starter2)
+assert.equal(run(labelled).writing.modelAnswer, base.output.standard.essay)
+const glossCopied = structuredClone(labelled)
+glossCopied.output.standard.essay = glossCopied.output.standard.essay.replace(starter2, glossCopied.writingTask.continuationStarters[1].slice('Paragraph 2: '.length))
+assert.throws(() => run(glossCopied), /standard\.essay contains Chinese/)
 
 // Warning: direct speech far above the source (2026 Ⅰ quotes nothing).
 const chatty = mutate((out) => {

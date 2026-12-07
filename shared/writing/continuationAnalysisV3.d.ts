@@ -6,6 +6,7 @@ export declare const CONTINUATION_V3_WORD_RANGES: Readonly<{
 export declare const CONTINUATION_V3_WORD_TARGET: 150
 export declare function countContinuationWords(text: string): number
 export declare function normalizeContinuationText(text: string): string
+export declare function essayStarter(starter: string): string
 export declare function directSpeechShare(text: string): number
 export declare function continuationAnalysisV3ShapeProblems(value: unknown): string[]
 export declare function isContinuationAnalysisV3(value: unknown): boolean
