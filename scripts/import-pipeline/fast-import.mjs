@@ -105,8 +105,9 @@ class Stop extends Error {
 
 // What the orchestrating Agent must do after this command; written to fast/next.json.
 const nextFeed = createNextFeed()
-// Set once the lecture revision is uploaded: next.json then reports the paper as done.
-let lectureDone = false
+// next.json reports the paper as done after a production report, or once the local
+// lecture revision is uploaded.
+let paperDone = false
 
 function fail(message) {
   throw new Error(message)
@@ -1909,10 +1910,23 @@ export function lecturePrompt(request, draft) {
 // Each run does the next missing piece: prepare the requests and queue the writers,
 // merge the drafts and queue the analysis PDF check, then upload to the local Review.
 async function lecture(ctx) {
-  if (!ctx.state.steps['local-preview']?.finishedAt && !ctx.state.steps.push?.finishedAt) fail('先完成 preview-local 再写讲评')
+  if (!target.local) fail('生产讲评按 docs/agents/cloud-lecture-review.md 双审，并经 Owner 授权后再 push')
+  const candidate = ctx.state.steps['local-preview']?.result?.revisionId
+  if (!ctx.state.steps['local-preview']?.finishedAt || !candidate) fail('先完成 preview-local 再写讲评')
   const work = path.join(ctx.fast, 'lecture')
   const resume = `node scripts/import-pipeline/fast-import.mjs lecture ${ctx.paperId}`
   const requests = path.join(work, 'requests')
+  // A redo after the lectures were prepared seals a new Candidate: start the lectures over on it.
+  const prepared = existsSync(requests) && readdirSync(requests).find(file => file.endsWith('.request.json'))
+  const base = prepared ? readJson(path.join(requests, prepared)).baseRevisionId : null
+  if (existsSync(work) && base !== candidate) {
+    renameSync(work, `${work}-${base ?? 'partial'}-${Date.now()}`)
+    delete ctx.state.steps['lecture-prepare']
+    delete ctx.state.steps['lecture-push']
+    delete ctx.state.data.lectureRevision
+    save(ctx)
+    say(`讲评基线 ${base ?? '未完成'} 不是当前 Candidate ${candidate}，旧讲评目录已归档，重新准备。`)
+  }
   if (!existsSync(path.join(requests, 'INDEX.md'))) {
     mkdirSync(work, { recursive: true })
     await step(ctx, 'lecture-prepare', async () => {
@@ -1939,19 +1953,23 @@ async function lecture(ctx) {
     try {
       await run(ctx, 'lecture-merge', cli('lecture-redo.mjs', 'merge', '--work', work, '--only', groups.map(({ key }) => key).join(',')), { review: true })
     } catch (error) {
+      // Environment and baseline failures are not the writer's to fix.
+      if (/请求内容与当前 Candidate|草稿路径或请求基线|TARGET_MISMATCH|Local Review is not running|ENOENT|ECONN/u.test(error.message)) throw error
       throw new Stop(`讲评合稿校验未过。把报错交回写该组的 worker 改草稿（只改它的 draft），再运行 ${resume}\n${error.message}`,
         { resume, log: logFromMessage(error.message), drafts: groups.map(({ draft }) => path.relative(root, draft)) })
     }
-    const qa = path.join(work, 'qa')
+  }
+  const qa = path.join(work, 'qa')
+  const sheet = path.join(qa, 'contact-analysis.png')
+  if (!existsSync(sheet)) {
     mkdirSync(qa, { recursive: true })
-    contactSheet(pdf, path.join(qa, 'contact-analysis.png'), path.join(qa, 'analysis.txt'))
+    contactSheet(pdf, sheet, path.join(qa, 'analysis.txt'))
     say(`讲评已合稿：${path.relative(root, pdf)}。目检解析 PDF 后运行：${resume}`)
     enqueue(nextFeed, { kind: 'inspect', label: '解析 PDF 目检', tier: 'strong',
-      files: [path.relative(root, pdf), path.relative(root, path.join(qa, 'contact-analysis.png')), path.relative(root, path.join(qa, 'analysis.txt'))] })
+      files: [path.relative(root, pdf), path.relative(root, sheet), path.relative(root, path.join(qa, 'analysis.txt'))] })
     setNext(nextFeed, resume)
     return
   }
-  if (!target.local) fail('生产讲评按 docs/agents/cloud-lecture-review.md 双审，并经 Owner 授权后再 push')
   const pushed = await step(ctx, 'lecture-push', async () => {
     const result = await run(ctx, 'lecture-push', cli('lecture-redo.mjs', 'push', '--work', work), { review: true })
     return { revisionId: result.revisionId }
@@ -1962,7 +1980,7 @@ async function lecture(ctx) {
   save(ctx)
   say(JSON.stringify({ ok: true, lectureRevision: pushed.revisionId, screen: screen?.href ?? null,
     analysisPdf: path.relative(root, pdf) }, null, 2))
-  lectureDone = true
+  paperDone = true
 }
 
 // ---------- report ----------
@@ -2036,6 +2054,10 @@ async function report(ctx, args) {
   const total = Object.values(steps).reduce((sum, entry) => sum + (entry.seconds || 0), 0)
   say(JSON.stringify({ ok: true, evidence: path.relative(root, evidencePath), report: path.relative(root, output),
     revisionId: pushed.revisionId, status: localOnly ? 'local_ready' : 'reported', machineSeconds: Math.round(total) }, null, 2))
+  if (!localOnly) {
+    paperDone = true
+    return
+  }
   say(`讲评：运行 fast-import.mjs lecture ${ctx.paperId}（模拟卷 Owner 不要讲评时到此结束）`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs lecture ${ctx.paperId}`)
 }
@@ -2639,7 +2661,7 @@ async function runCommand(command, paperId, args) {
     }
     throw error
   }
-  if (record({ status: lectureDone ? 'done' : 'ready' })) say(`next: ${path.relative(root, path.join(ctx.fast, 'next.json'))}`)
+  if (record({ status: paperDone ? 'done' : 'ready' })) say(`next: ${path.relative(root, path.join(ctx.fast, 'next.json'))}`)
 }
 
 async function runCommandBody(ctx, command, args) {
