@@ -817,9 +817,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               )}
             </div>
           )}
+          {/* 结果数的播报区一直挂着、只换字（审查 2026-12-07）：第一次出结果和点筛选后数变了，读屏都会念；看得见的那句在下面的结果栏里。 */}
+          <p className="visually-hidden" role="status">
+            {state.kind === 'results' && !dataLoading && (paperResults.length > 0 || hasActiveFilters) ? resultsSummaryText : ''}
+          </p>
           {state.kind === 'results' && !dataLoading && (paperResults.length > 0 || hasActiveFilters) && (
             <div className="concierge-results-bar">
-              <p className="concierge-results-summary">
+              <p className="concierge-results-summary" aria-hidden="true">
                 {resultsSummaryText}
               </p>
             {/* 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时用构件的
