@@ -55,7 +55,7 @@ try {
   server = started.server
   const url = `${started.origin}/api/import-agent-reviews/papers/${paperId}/revisions/${revision.id}/soft-publish`
   const valid = { intent: 'publish', bundleDigest: revision.bundleDigest, rendererBuildId: revision.rendererBuildId }
-  const agentHeaders = { 'x-synthetic-owner': '1', 'x-synthetic-role': 'member', 'x-synthetic-kind': 'import_agent',
+  const agentHeaders = { connection: 'close', 'x-synthetic-owner': '1', 'x-synthetic-role': 'member', 'x-synthetic-kind': 'import_agent',
     'x-synthetic-user': 'agent-cloud-import', 'content-type': 'application/json' }
   const post = (body = valid, headers = agentHeaders, target = url) =>
     fetch(target, { method: 'POST', headers, body: JSON.stringify(body) })
@@ -106,6 +106,73 @@ try {
   assert.equal(duplicate.status, 200)
   assert.equal((await duplicate.json()).promotion.promotionId, body.promotion.promotionId)
   console.log('ok agent soft publish: import account only, staff only, latest Candidate only, idempotent')
+
+  // Spec S2: a public paper keeps its public version; a newer Candidate is pending for the Owner.
+  const publicId = 'paper-agent-soft-public-probe'
+  const ownerHeaders = { connection: 'close', 'x-synthetic-owner': '1', 'content-type': 'application/json',
+    origin: started.origin, 'x-eqb-csrf': 'owner-review' }
+  const pendingUrl = `${started.origin}/api/import-reviews/papers/${publicId}/pending-publication`
+  const first = makeReviewRoot(path.join(directory, 'public-1'), publicId)
+  const firstRevision = finalizeReviewFixture({ directory: first.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(first.reviewRoot) }).revision
+  const ownerPublic = await fetch(`${started.origin}/api/import-reviews/papers/${publicId}/revisions/${firstRevision.id}/publish`, {
+    method: 'POST', headers: ownerHeaders, body: JSON.stringify({ intent: 'publish',
+      bundleDigest: firstRevision.bundleDigest, rendererBuildId: firstRevision.rendererBuildId }) })
+  assert.equal(ownerPublic.status, 200, await ownerPublic.clone().text())
+  const settled = await (await fetch(pendingUrl, { headers: ownerHeaders })).json()
+  assert.equal(settled.currentPublication.visibility, 'public')
+  assert.equal(settled.currentPublication.revisionId, firstRevision.id)
+  assert.equal(settled.pending, false)
+  assert.equal(settled.candidate, null)
+  const second = makeReviewRoot(path.join(directory, 'public-2'), publicId, 'agent repaired source 2')
+  const secondRevision = finalizeReviewFixture({ directory: second.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(second.reviewRoot) }).revision
+  const waiting = await (await fetch(pendingUrl, { headers: ownerHeaders })).json()
+  assert.equal(waiting.pending, true)
+  assert.equal(waiting.publishable, true)
+  assert.equal(waiting.candidate.revisionId, secondRevision.id)
+  assert.equal(waiting.currentPublication.revisionId, firstRevision.id, 'teachers keep the public version')
+  // Soft publication of a public paper stays refused; the Owner promotes the Candidate.
+  const refused = await post({ intent: 'publish', bundleDigest: secondRevision.bundleDigest,
+    rendererBuildId: secondRevision.rendererBuildId }, agentHeaders,
+  `${started.origin}/api/import-agent-reviews/papers/${publicId}/revisions/${secondRevision.id}/soft-publish`)
+  assert.equal(refused.status, 409)
+  for (const headers of [{}, { ...ownerHeaders, 'x-synthetic-role': 'member' }, agentHeaders]) {
+    assert.equal((await fetch(pendingUrl, { headers })).status, 403, JSON.stringify(headers))
+  }
+  const promoted = await fetch(`${started.origin}/api/import-reviews/papers/${publicId}/revisions/${secondRevision.id}/publish`, {
+    method: 'POST', headers: ownerHeaders, body: JSON.stringify({ intent: 'publish',
+      bundleDigest: waiting.candidate.bundleDigest, rendererBuildId: waiting.candidate.rendererBuildId }) })
+  assert.equal(promoted.status, 200, await promoted.clone().text())
+  const done = await (await fetch(pendingUrl, { headers: ownerHeaders })).json()
+  assert.equal(done.pending, false)
+  assert.equal(done.currentPublication.revisionId, secondRevision.id)
+  console.log('ok pending publication: public version stays, newer Candidate pending, Owner promotes it')
+
+  // Review Must Fix: a staff-target approval left without a promotion (soft
+  // publication killed after approval) cannot be shipped public with the token.
+  const orphanId = 'paper-agent-soft-orphan-probe'
+  const orphan = makeReviewRoot(path.join(directory, 'orphan'), orphanId)
+  const orphanRevision = finalizeReviewFixture({ directory: orphan.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(orphan.reviewRoot) }).revision
+  const orphanApproval = store.approveRevision(orphanId, orphanRevision.id, {
+    bundleDigest: orphanRevision.bundleDigest, approvalTarget: 'staff',
+    ...(orphanRevision.manifest.importProfile ? {
+      approvalScope: orphanRevision.manifest.analysisDigest ? 'layout_and_analysis' : 'layout_only' } : {}),
+  }, 'agent-cloud-import')
+  assert.equal(orphanApproval.approvalTarget, 'staff')
+  assert.throws(() => store.approveRevision(orphanId, orphanRevision.id, { bundleDigest: orphanRevision.bundleDigest,
+    approvalTarget: 'public' }, 'x'), error => error.status === 400 || error.code === 'IMPORT_REVIEW_REVISION_NOT_REVIEWABLE')
+  const shipped = await fetch(`${started.origin}/api/import-agent-reviews/papers/${orphanId}/promotions`, {
+    method: 'POST', headers: { connection: 'close', authorization: 'Bearer synthetic-ship-token', 'content-type': 'application/json' },
+    body: JSON.stringify({ ...orphanApproval, intent: 'ship' }) })
+  assert.equal(shipped.status, 403, await shipped.clone().text())
+  assert.equal(store.latestPromotion(orphanId), null)
+  const bankAfter = new DatabaseSync(bankPath, { readOnly: true })
+  try {
+    assert.equal(bankAfter.prepare('SELECT count(*) n FROM canonical_paper_publications WHERE paper_id = ?').get(orphanId).n, 0)
+  } finally { bankAfter.close() }
+  console.log('ok shipping token refuses a staff-target approval')
 } finally {
   server?.close()
   rmSync(directory, { recursive: true, force: true })

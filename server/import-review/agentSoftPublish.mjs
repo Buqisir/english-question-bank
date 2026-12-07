@@ -38,3 +38,14 @@ export function agentSoftPublishActor(context) {
   if (session?.accountKind !== 'import_agent' || typeof session.username !== 'string' || !session.username) return null
   return session.username
 }
+
+// The shipping token publishes public from an existing approval. An approval made
+// for a staff publication (including an import account's soft publication) never
+// stands in for the Owner's public approval, even if no promotion row exists yet.
+export function assertShippableApproval(store, input) {
+  const approval = typeof input?.revisionId === 'string' ? store.getRevision(input.revisionId)?.approval : null
+  if (approval?.approvalTarget === 'staff' && approval.approvalId === input?.approvalId) {
+    throw softPublishError('IMPORT_REVIEW_PROMOTION_APPROVAL_STAFF_ONLY',
+      'This approval was made for a staff publication and cannot ship public', 403)
+  }
+}

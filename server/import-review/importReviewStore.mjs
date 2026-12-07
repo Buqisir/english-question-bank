@@ -2625,6 +2625,9 @@ export function createImportReviewStore({
         if (!['awaiting_review', 'changes_requested'].includes(revision.state)) {
           throw storeError('IMPORT_REVIEW_REVISION_NOT_REVIEWABLE', 'Revision is not awaiting review')
         }
+        if (input?.approvalTarget !== undefined && input.approvalTarget !== 'staff') {
+          throw storeError('IMPORT_REVIEW_APPROVAL_TARGET_INVALID', 'Approval target must be staff when given', 400)
+        }
         if (input?.bundleDigest !== revision.bundleDigest) {
           throw storeError('IMPORT_REVIEW_STALE_REVISION', 'Browser revision digest is stale')
         }
@@ -2728,6 +2731,9 @@ export function createImportReviewStore({
           rendererBuildId: revision.rendererBuildId,
           approvedAt,
           approvedBy: actor,
+          // Approval made for a staff publication (Owner or import account soft
+          // publication); the shipping token must not reuse it for public (BUB-379).
+          ...(input?.approvalTarget === 'staff' ? { approvalTarget: 'staff' } : {}),
           ...(externalListeningReview ? { externalListeningReview } : {}),
         }
         db.prepare(`

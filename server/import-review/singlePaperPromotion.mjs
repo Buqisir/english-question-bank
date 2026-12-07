@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { agentSoftPublishInput } from './agentSoftPublish.mjs'
+import { agentSoftPublishInput, assertShippableApproval } from './agentSoftPublish.mjs'
 import path from 'node:path'
 import { restoreSealedReviewPublication } from './sealedPublication.mjs'
 import { matchesPublicPromotionSource, promotionOperationError, publicPromotionOutcome } from './promotionOperationStore.mjs'
@@ -665,6 +665,7 @@ export function createSinglePaperPromotionService({
       }
       const approval = revision.approval || store.approveRevision(paperId, revisionId, {
         bundleDigest: input.bundleDigest,
+        ...(input.targetVisibility === 'staff' ? { approvalTarget: 'staff' } : {}),
         ...(revision.manifest.importProfile ? {
           approvalScope: revision.manifest.analysisDigest ? 'layout_and_analysis' : 'layout_only',
         } : {}),
@@ -678,10 +679,16 @@ export function createSinglePaperPromotionService({
         requireCurrentEqual: Boolean(operation) })
     },
     promoteAgentSoft(paperId, revisionId, input, actor, operation = null) {
-      return service.promoteOwner(paperId, revisionId, agentSoftPublishInput(input), actor, operation)
+      const expected = agentSoftPublishInput(input)
+      // Refuse a public paper before promoteOwner records an approval or a staff
+      // receipt, which would block the Owner's later public publication of it.
+      const db = openDatabase({ readOnly: true })
+      try { assertPaperImportVisibility(db, paperId, 'staff') } finally { db.close() }
+      return service.promoteOwner(paperId, revisionId, expected, actor, operation)
     },
     promote(paperId, input, actor, operation = null) {
       const store = getStore()
+      if (!operation) assertShippableApproval(store, input)
       return execute(paperId, { ...store.beginPromotion(paperId, input, actor, operation),
         requireCurrentEqual: Boolean(operation) })
     },
