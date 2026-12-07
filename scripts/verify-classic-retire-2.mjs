@@ -164,7 +164,7 @@ assert(
 )
 assert(
   '已绑定话题标签展示 stays unconditional (member-visible, C2)',
-  /selectedDetail\.topicLabels\?\.length/.test(detailView),
+  /selectedDetail\.topicLabels\b/.test(detailView),
 )
 // detail-slim (owner 2026-07-08): these four production-scaffolding
 // surfaces are fully DELETED (not just owner-gated) — absence guards
@@ -184,7 +184,7 @@ assert(
 assert(
   'topic-label confidence percentage is gone (labels themselves still render, just no %)',
   !/topicLabel\.confidence/.test(detailView) &&
-    /selectedDetail\.topicLabels\?\.length/.test(detailView),
+    /selectedDetail\.topicLabels\b/.test(detailView),
 )
 assert(
   '看解析 entry (paperSurfaceLabel-driven) is present, gated on hasPaperSurfaceAnalysis + paperSurfaceHref + paperSurfaceLabel (detail-slim add)',

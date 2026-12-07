@@ -30,8 +30,6 @@ import type { PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import {
   ArrowLeft,
   ReadingAnalysis,
-  ChevronDown,
-  ChevronUp,
   Eye,
   Papers,
   Pencil,
@@ -41,11 +39,11 @@ import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import type { QuestionGroupCard, QuestionGroupDetail, ReadingParseQuestionGroupResult, TopicLabel } from '../../domain/questionBank'
 import { sourceTypeLabel } from '../../domain/questionBank'
 import { compactGroupMeta } from './detailHelpers'
+import { paperSourceName } from '../../domain/paperSourceName'
 import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
 import { buildPaperBrowseLectureHref } from '../../concierge/paperSurfaceHref'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
-import { Chip } from '../../shared-ui/Chip.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
@@ -90,17 +88,6 @@ function topicLabelPath(topicLabel: TopicLabel): string | undefined {
 
 function topicLabelLeaf(topicLabel: TopicLabel): string {
   return (topicLabel.subtopic || topicLabel.label.split('-').pop() || topicLabel.label).trim()
-}
-
-function renderSourceKind(sourceType: QuestionGroupDetail['sourceType']): ReactNode {
-  const label = sourceTypeLabel[sourceType]
-  if (sourceType === 'real_exam') {
-    return <span className="peek-meta-badge">{label}</span>
-  }
-  if (sourceType === 'mock_exam') {
-    return <span>{label}</span>
-  }
-  return <span>{label}</span>
 }
 
 export type QuestionGroupDetailViewProps = {
@@ -311,18 +298,21 @@ function DetailOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
     <section className="peek-root detail-opening-skeleton" role="status" aria-busy="true">
       <span className="visually-hidden">正在读取题组详情</span>
       {showSkeleton && <>
-        <div className="peek-hero" aria-hidden="true">
-          <div className="peek-meta-line"><span><Skeleton width={120} height={10} /></span></div>
-          <h3 className="peek-title"><Skeleton width={280} height={16} /></h3>
-          <p className="peek-summary"><Skeleton width={420} height={10} /></p>
-          <div className="peek-actions">
-            {[104, 88, 88].map((width, index) => <Skeleton key={index} width={width} height={32} />)}
+        <aside className="peek-rail" aria-hidden="true">
+          <div className="peek-hero">
+            <h3 className="peek-title"><Skeleton width={160} height={20} /></h3>
+            <dl className="peek-props">
+              {[140, 100, 80, 180].map((width, index) => (
+                <div className="peek-prop" key={index}><dt><Skeleton width={28} height={10} /></dt><dd><Skeleton width={width} height={10} /></dd></div>
+              ))}
+            </dl>
+            <div className="peek-actions">
+              <Skeleton width="100%" height={40} />
+            </div>
           </div>
-        </div>
+        </aside>
         <div className="peek-paper" aria-hidden="true">
-          <div className="peek-paper-clip">
-            <div className="peek-paper-skeleton"><PaperGroupSkeleton /></div>
-          </div>
+          <div className="peek-paper-skeleton"><PaperGroupSkeleton /></div>
         </div>
       </>}
     </section>
@@ -349,14 +339,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   // 等待第五轮（2026-11-15）：读题组详情、读卷面两段接成一段等，走一个门槛：整页灰块换成真速览头时，纸上的灰块不断、不重新数 300ms。
   const paperPhase = useDelayedBusy(selectedDetail ? load.status === 'loading' : detailStatus === 'loading')
-  const [expanded, setExpanded] = useState(false)
-
-  function toggleExpanded(next: boolean): void {
-    setExpanded(next)
-  }
-
   useEffect(() => {
-    setExpanded(false)
     if (!selectedDetail) return
     const detail = selectedDetail
     if (!paperId) {
@@ -514,11 +497,21 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const [similarPassagesOpen, setSimilarPassagesOpen] = useState(false)
   const [similarPassagesRequest, setSimilarPassagesRequest] = useState<SimilarPassagesRequestState | null>(null)
   const similarAbortRef = useRef<AbortController | null>(null)
+  // 2026-12-07 改版：相似篇章不再等点，打开详情就在侧栏里列出来（Owner 选「跟随侧栏 + 相似篇章」）；「相似篇章」键改成收起 / 展开这一块。
+  const similarSupported = Boolean(
+    selectedDetail && SIMILAR_SUPPORTED_GROUP_TYPES.has(selectedDetail.groupType) && selectedDetail.paperSurfaceHref,
+  )
   useEffect(() => {
     setSimilarPassagesOpen(false)
     setSimilarPassagesRequest(null)
+    if (selectedDetail && similarSupported) {
+      setSimilarPassagesOpen(true)
+      void loadSimilarPassages(selectedDetail.id)
+    }
     return () => similarAbortRef.current?.abort()
-  }, [selectedDetail?.id])
+    // loadSimilarPassages 每次渲染都是新函数；这里只在换题组时跑一次。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDetail?.id, similarSupported])
 
   async function loadSimilarPassages(groupId: string): Promise<void> {
     similarAbortRef.current?.abort()
@@ -576,152 +569,167 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
       </SkeletonGate>
     )
 
+  // 出处：这篇出自哪张卷子（2026-12-07 改版前标题区看不出来），后面跟真题 / 模拟。
+  const sourceName = paperSourceName(selectedDetail.paperName)
+  const sourceLine = [sourceName, sourceTypeLabel[selectedDetail.sourceType]].filter(Boolean).join(' · ')
+  // 篇幅：库里算好的词数，取整到十（老师挑题看长短，不看个位）。没有就不写这一行。
+  const wordCount = selectedDetail.passage?.wordCount
+  const lengthLine = wordCount && wordCount > 0 ? `约 ${Math.max(10, Math.round(wordCount / 10) * 10)} 词` : ''
+  const topicLabels = selectedDetail.topicLabels ?? []
+  const showSimilar = SIMILAR_SUPPORTED_GROUP_TYPES.has(selectedDetail.groupType) && Boolean(selectedDetail.paperSurfaceHref)
+
   return (
     <div className="detail-view">
       <Button className="detail-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBack}>
         返回找题
       </Button>
 
+      {/* 题组详情改版（Owner 2026-12-07 选「跟随侧栏 + 相似篇章」）：左边一张原大 A4 纸（和整卷页同一张纸），
+          右边一条侧栏：标题、属性表、动作、相似篇章。侧栏往下滚时停在窗口顶上。窄屏按「侧栏头 → 纸 → 相似篇章」排成一列。 */}
       <section className="peek-root" aria-label="题组速览">
-        <header className="peek-hero">
-          <div className="peek-meta-line">
-            <span>{compactGroupMeta(selectedDetail.groupType, selectedDetail.questionCount)}</span>
-            <span className="peek-meta-dot">·</span>
-            {renderSourceKind(selectedDetail.sourceType)}
-          </div>
-          <h3 className="peek-title">{groupSlot(selectedDetail) ? groupDisplayName(selectedDetail) : selectedDetail.title}</h3>
-          {selectedDetail.summary && <p className="peek-summary">{selectedDetail.summary}</p>}
-          {chips.length > 0 && (
-            // 胶囊第二轮（2026-11-14）：题型分布、话题小签都是状态标记，换成 shared-ui/Chip（不可点、桌色底、次要灰字）。
-            // 类名 peek-chip / peek-topic 留作钩子。
-            <div className="peek-chips" aria-label="题型/考点分布">
-              {chips.map((chip) => (
-                <Chip key={chip.label} className="peek-chip">
-                  {chip.label}
-                  {chip.count !== undefined && <b> ×{chip.count}</b>}
-                </Chip>
-              ))}
-            </div>
-          )}
-          {selectedDetail.topicLabels?.length > 0 && (
-            <div className="peek-topics" aria-label="话题标签">
-              {selectedDetail.topicLabels.map((topicLabel) => {
-                const path = topicLabelPath(topicLabel)
-                return (
-                  <Chip
-                    key={topicLabel.label}
-                    className="peek-topic"
-                    title={path}
-                  >
-                    {topicLabelLeaf(topicLabel)}
-                  </Chip>
-                )
-              })}
-            </div>
-          )}
-
-          <div className="peek-actions">
-            {/* 走查第四节第 6 条：换成共用加入键。加入前仍是这一页唯一的雾薄荷主键；加入后是「已加入 · 撤回」那块纸，不再是薄荷底。 */}
-            <DraftAddButton className="peek-add" target={selectedDetail} tone="primary" />
-            {selectedDetail.draftPaperButtonState === 'disabled' && (
-              <span className="peek-unavailable-note">这组题还在整理，整理好就能加入草稿卷</span>
-            )}
-            {selectedDetail.canonicalPaperId && (
-              <Button tone="strong" icon={<Eye size={16} />} onClick={() => onOpenPaperBrowse(selectedDetail)}>
-                看整卷
-              </Button>
-            )}
-            {selectedDetail.hasPaperSurfaceAnalysis &&
-              selectedDetail.paperSurfaceHref &&
-              selectedDetail.paperSurfaceLabel && (
-              <ButtonLink
-                tone="strong"
-                icon={<ReadingAnalysis size={16} />}
-                href={buildPaperBrowseLectureHref(selectedDetail.paperSurfaceHref) || selectedDetail.paperSurfaceHref}
-                data-ra-entry="detail-view"
-                data-ra-group-id={selectedDetail.id}
-                onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-                  if (event.defaultPrevented || event.button !== 0) return
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                  event.preventDefault()
-                  onOpenPaperBrowseLecture(selectedDetail)
-                }}
-              >
-                {selectedDetail.paperSurfaceLabel}
-              </ButtonLink>
-            )}
-            {SIMILAR_SUPPORTED_GROUP_TYPES.has(selectedDetail.groupType) && selectedDetail.paperSurfaceHref && (
-              <Button
-                tone="strong"
-                icon={<Papers size={16} />}
-                data-ra-entry="detail-view-similar"
-                data-ra-group-id={selectedDetail.id}
-                onClick={handleToggleSimilarPassages}
-              >
-                相似篇章
-              </Button>
-            )}
-            {isOwnerView && selectedDetail.canEdit && (
-              <div className="peek-actions-menu">
-                <Menu
-                  label="更多操作"
-                  items={[
-                    {
-                      key: 'edit',
-                      label: '编辑',
-                      icon: <Pencil size={16} aria-hidden="true" />,
-                      onSelect: () => onEdit(selectedDetail),
-                    },
-                    {
-                      key: 'delete',
-                      label: '删除',
-                      icon: <Trash size={16} aria-hidden="true" />,
-                      tone: 'danger',
-                      onSelect: () => onDelete(selectedDetail),
-                    },
-                  ]}
-                />
+        <aside className="peek-rail" aria-label="题组信息和操作">
+          <header className="peek-hero">
+            <h3 className="peek-title">{groupSlot(selectedDetail) ? groupDisplayName(selectedDetail) : selectedDetail.title}</h3>
+            {/* 属性表（借鉴 Outline 文档属性、Zotero 条目信息区）：左列灰字字段名，右列墨字值。话题、考法从胶囊改成一行字（Owner 2026-12-07）。 */}
+            <dl className="peek-props">
+              {sourceLine && (
+                <div className="peek-prop">
+                  <dt>出处</dt>
+                  <dd title={selectedDetail.paperName || undefined}>{sourceLine}</dd>
+                </div>
+              )}
+              <div className="peek-prop">
+                <dt>题型</dt>
+                <dd>{compactGroupMeta(selectedDetail.groupType, selectedDetail.questionCount)}</dd>
               </div>
-            )}
-          </div>
-        </header>
+              {lengthLine && (
+                <div className="peek-prop">
+                  <dt>篇幅</dt>
+                  <dd>{lengthLine}</dd>
+                </div>
+              )}
+              {chips.length > 0 && (
+                <div className="peek-prop peek-chips" aria-label="题型/考点分布">
+                  <dt>考法</dt>
+                  <dd>
+                    {chips.map((chip, index) => (
+                      <span key={chip.label} className="peek-chip">
+                        {index > 0 && <span className="peek-sep" aria-hidden="true"> · </span>}
+                        {chip.label}
+                        {chip.count !== undefined && <b> ×{chip.count}</b>}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {topicLabels.length > 0 && (
+                <div className="peek-prop peek-topics" aria-label="话题标签">
+                  <dt>话题</dt>
+                  <dd>
+                    {topicLabels.map((topicLabel, index) => (
+                      <span key={topicLabel.label} className="peek-topic" title={topicLabelPath(topicLabel)}>
+                        {index > 0 && <span className="peek-sep" aria-hidden="true"> · </span>}
+                        {topicLabelLeaf(topicLabel)}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {selectedDetail.summary && (
+                <div className="peek-prop peek-summary">
+                  <dt>大意</dt>
+                  <dd>{selectedDetail.summary}</dd>
+                </div>
+              )}
+            </dl>
 
-        {similarPassagesOpen && similarPassagesRequest && (
-          <SimilarPassagesPanel
-            recipeSummary={similarPassagesRecipeSummary(selectedDetail.groupType)}
-            request={similarPassagesRequest}
-            questionGroupById={onSimilarCards || similarPassagesRequest.status !== 'ready'
-              ? questionGroupById
-              : new Map([
-                  ...(similarPassagesRequest.data.groupCards ?? []).map(card => [card.id, card] as const),
-                  ...questionGroupById,
-                ])}
-            onCollapse={() => setSimilarPassagesOpen(false)}
-            onRetry={() => selectedDetail && void loadSimilarPassages(selectedDetail.id)}
-          />
-        )}
+            <div className="peek-actions">
+              {/* 加入前仍是这一页唯一的雾薄荷主键（侧栏里拉满一行）；加入后是「已加入 · 撤回」那块纸。 */}
+              <DraftAddButton className="peek-add" target={selectedDetail} tone="primary" />
+              {selectedDetail.draftPaperButtonState === 'disabled' && (
+                <span className="peek-unavailable-note">这组题还在整理，整理好就能加入草稿卷</span>
+              )}
+              {selectedDetail.canonicalPaperId && (
+                <Button tone="strong" icon={<Eye size={16} />} onClick={() => onOpenPaperBrowse(selectedDetail)}>
+                  看整卷
+                </Button>
+              )}
+              {selectedDetail.hasPaperSurfaceAnalysis &&
+                selectedDetail.paperSurfaceHref &&
+                selectedDetail.paperSurfaceLabel && (
+                <ButtonLink
+                  tone="strong"
+                  icon={<ReadingAnalysis size={16} />}
+                  href={buildPaperBrowseLectureHref(selectedDetail.paperSurfaceHref) || selectedDetail.paperSurfaceHref}
+                  data-ra-entry="detail-view"
+                  data-ra-group-id={selectedDetail.id}
+                  onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+                    if (event.defaultPrevented || event.button !== 0) return
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                    event.preventDefault()
+                    onOpenPaperBrowseLecture(selectedDetail)
+                  }}
+                >
+                  {selectedDetail.paperSurfaceLabel}
+                </ButtonLink>
+              )}
+              {showSimilar && (
+                <Button
+                  tone="strong"
+                  icon={<Papers size={16} />}
+                  data-ra-entry="detail-view-similar"
+                  data-ra-group-id={selectedDetail.id}
+                  aria-expanded={similarPassagesOpen}
+                  onClick={handleToggleSimilarPassages}
+                >
+                  相似篇章
+                </Button>
+              )}
+              {isOwnerView && selectedDetail.canEdit && (
+                <div className="peek-actions-menu">
+                  <Menu
+                    label="更多操作"
+                    items={[
+                      {
+                        key: 'edit',
+                        label: '编辑',
+                        icon: <Pencil size={16} aria-hidden="true" />,
+                        onSelect: () => onEdit(selectedDetail),
+                      },
+                      {
+                        key: 'delete',
+                        label: '删除',
+                        icon: <Trash size={16} aria-hidden="true" />,
+                        tone: 'danger',
+                        onSelect: () => onDelete(selectedDetail),
+                      },
+                    ]}
+                  />
+                </div>
+              )}
+            </div>
+          </header>
 
-        <div className={`peek-paper${load.status === 'ready' ? ' peek-paper--ready' : ''}${expanded ? ' peek-paper--expanded' : ''}`} style={psTokenStyle}>
-          <div className="peek-paper-clip">
-            {paperBody}
-          </div>
-          {/* 「展开卷面 / 收起卷面」原来是手写的胶囊键（构件收尾 2026-11-15）：点了是动作，照 DESIGN.md
-              「胶囊只给标签类、有字的按钮一律 8px」归 Button（墨字中号 32）；浮在卷面上的白底、e2 在
-              QuestionGroupDetailView.css .eqb-button.peek-expand（和草稿丸一样的写法）。键盘焦点环、按下、悬停照 Button。 */}
-          {load.status === 'ready' && !expanded && (
-            <div className="peek-expand-wrap">
-              <Button tone="strong" className="peek-expand" icon={<ChevronDown size={16} />} onClick={() => toggleExpanded(true)}>
-                展开卷面
-              </Button>
-            </div>
+          {similarPassagesOpen && similarPassagesRequest && (
+            <SimilarPassagesPanel
+              variant="rail"
+              limit={3}
+              recipeSummary={similarPassagesRecipeSummary(selectedDetail.groupType)}
+              request={similarPassagesRequest}
+              questionGroupById={onSimilarCards || similarPassagesRequest.status !== 'ready'
+                ? questionGroupById
+                : new Map([
+                    ...(similarPassagesRequest.data.groupCards ?? []).map(card => [card.id, card] as const),
+                    ...questionGroupById,
+                  ])}
+              onCollapse={() => setSimilarPassagesOpen(false)}
+              onRetry={() => selectedDetail && void loadSimilarPassages(selectedDetail.id)}
+            />
           )}
-          {load.status === 'ready' && expanded && (
-            <div className="peek-expand-sticky">
-              <Button tone="strong" className="peek-expand peek-expand--collapse" icon={<ChevronUp size={16} />} onClick={() => toggleExpanded(false)}>
-                收起卷面
-              </Button>
-            </div>
-          )}
+        </aside>
+
+        <div className={`peek-paper${load.status === 'ready' ? ' peek-paper--ready' : ''}`} style={psTokenStyle}>
+          {paperBody}
         </div>
       </section>
     </div>

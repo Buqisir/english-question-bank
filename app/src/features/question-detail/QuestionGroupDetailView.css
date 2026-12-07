@@ -1,190 +1,172 @@
 /**
- * QuestionGroupDetailView.css — 速览头 + 一张纸露一角（northstar detail,
- * 2026-09-03). Shared chrome (.detail-view / .back-button / .detail-message)
- * lives in App.css; this sheet owns every class this component renders.
+ * QuestionGroupDetailView.css — 题组详情：左边一张原大 A4 纸，右边一条跟随侧栏。
+ *
+ * 2026-12-07 改版（Owner：原来「扁扁的」「乱」，选了「跟随侧栏 + 相似篇章」）：
+ *   - 页面走宽档版心（--eqb-page-width-wide 1200，App.tsx 给题库栏和顶栏传 wide）。
+ *   - 纸：宽 --eqb-paper-width（794，和整卷页同一张纸），页边距、字号用 PaperSurface 自己的 token，整组直接展开，
+ *     不再「露一角 + 展开卷面」。原来把卷面拉满 1040 版心、页边距 48，英文一行约 160 字符，就是「扁」的来源。
+ *   - 侧栏：标题、属性表（出处 / 题型 / 篇幅 / 考法 / 话题 / 大意）、动作、相似篇章；往下滚时停在窗口顶上
+ *     （借鉴 Forem 文章页操作栏、GitHub 仓库页 About 栏）。属性表借鉴 Outline 文档属性、Zotero 条目信息区。
+ *   - 窄于 900：一列，侧栏头在上、纸在中间、相似篇章在最后（侧栏 display: contents + order）。
+ * 共用外壳（.detail-view / .detail-message）在 App.css。
  */
 
 .peek-root {
-  display: flex;
-  flex-direction: column;
-  /* 宽度跟题库栏（版心）走，自己不再限 920。 */
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, var(--eqb-paper-width)) minmax(280px, 1fr);
+  column-gap: 40px;
+  align-items: start;
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
 }
 
-/* ── 速览头 ───────────────────────────────────────────────── */
+.peek-root > .peek-paper {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* ── 侧栏 ─────────────────────────────────────────────────── */
+
+.peek-rail {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: var(--eqb-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
 
 .peek-hero {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.peek-meta-line {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 8px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.peek-meta-dot {
-  color: var(--muted);
-}
-
-.peek-meta-badge {
-  font-size: 12px;
-  color: var(--ink);
-  background: var(--surface-strong);
-  border-radius: 4px;
-  padding: 1px 6px;
-  line-height: 1.5;
+  container: peek-hero / inline-size;
 }
 
 .peek-title {
-  margin: 0 0 8px;
-  font-size: 20px;
+  margin: 0 0 18px;
+  font-size: 30px;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 
-.peek-summary {
-  margin: 0 0 12px;
-  max-width: 68ch;
-  font-size: 13px;
-  line-height: 1.6;
+/* 属性表：两列，左列字段名（灰）、右列值（墨）。每一项包一层 div（dl 里允许），方便整行隐藏和读屏成对念。 */
+.peek-props {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.peek-prop {
+  display: contents;
+}
+
+.peek-prop > dt {
   color: var(--muted);
+}
+
+.peek-prop > dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
-.peek-chips,
-.peek-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+/* 大意是一段话，颜色退半档（淡墨），和上面几行短值分开。 */
+.peek-summary > dd {
+  color: var(--ink-soft);
 }
 
-.peek-chips + .peek-topics {
-  margin-top: 8px;
+.peek-sep {
+  color: var(--muted);
 }
 
-/* 胶囊第二轮（2026-11-14）：.peek-chip / .peek-topic 换成 shared-ui/Chip，样子在 shared-ui/chip.css；
- * 原来墨字、12px、上下 3 左右 10 的那条删了。只留题数「×N」：比题型字重一档、数字等宽；颜色跟胶囊的次要灰走。 */
+/* 考法里的题数「×N」：比题型字重一档、数字等宽。 */
 .peek-chip b {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .peek-unavailable-note {
+  flex: 1 0 100%;
   font-size: 13px;
   color: var(--muted);
 }
 
+/* 动作：上面一条细线和属性表分开；主键拉满一行，下面一行是墨字次级键，「更多」靠右。 */
 .peek-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  margin-bottom: 24px;
+  gap: 2px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--eqb-color-border);
+}
+
+.peek-actions > .peek-add {
+  flex: 1 0 100%;
+  margin-bottom: 6px;
+}
+
+/* 主键拉满侧栏宽：DraftAddButton 外层是 .eqb-draft-add，里面的键（加入前一个、加入后「已加入 · 撤回」两个）跟着撑满。 */
+.peek-actions > .peek-add > .eqb-button,
+.peek-actions > .eqb-button.peek-add {
+  flex: 1;
+  width: 100%;
+  min-height: 40px;
 }
 
 .peek-actions-menu {
   margin-left: auto;
 }
 
-/* 构件厂第 4 步（2026-11-13）：这一行的「加入草稿卷」「看整卷」「阅读解析」「相似篇章」换成了 Button / ButtonLink
- * （app/src/shared-ui/Button.tsx），原来的 .peek-btn、.peek-btn--primary 两块删掉了，样子由 button.css 管。
- * 下面只留页面自己的排布。 */
-
-/* 主键和后面几个次级键之间多空一格，原来 .peek-btn--primary 的 margin-right: 8px 照搬（8 = --eqb-space-2）。 */
-.peek-actions > .peek-add {
-  margin-right: var(--eqb-space-2);
+/* 侧栏窄（版心 1200 以下、侧栏只剩 280 左右）时，三个次要键收紧左右内边距，保证和「⋯」排在一行，不折到第二行。 */
+@container peek-hero (max-width: 339px) {
+  .peek-actions > .eqb-button:not(.peek-add) {
+    padding-inline: var(--eqb-space-1);
+  }
 }
 
 /* 「返回找题」换成 Button（次要灰、小号）。按钮有了左右内边距，往左挪同样的距离，
- * 让箭头还和下面的标题左边对齐；往上挪一格，抵掉一部分按钮比原来纯文字高出来的 10px。 */
+ * 让箭头还和下面的纸左边对齐；往上挪一格，抵掉一部分按钮比原来纯文字高出来的 10px。 */
 .detail-view > .detail-back {
   justify-self: start;
   margin: calc(-1 * var(--eqb-space-1)) 0 var(--eqb-space-2) calc(-1 * var(--eqb-space-2));
 }
 
-/* ── 一张纸（露一角） ─────────────────────────────────────── */
+/* ── 一张纸 ───────────────────────────────────────────────── */
 
 .peek-paper {
   position: relative;
   min-width: 0;
   width: 100%;
+  max-width: var(--eqb-paper-width);
   box-sizing: border-box;
   border-radius: 4px;
   background: #fff;
-  /* DESIGN.md §4 Sheet 纸面（--elev-sheet，tokens.css；等待第五轮从字面量收进来，值不变）。 */
+  /* DESIGN.md §4 Sheet 纸面（--elev-sheet）。 */
   box-shadow: var(--elev-sheet);
-  overflow: hidden;
 }
 
-.peek-paper-clip {
-  position: relative;
-  max-height: 300px;
-  overflow: hidden;
-}
-
-.peek-paper--expanded .peek-paper-clip {
-  max-height: none;
-  overflow: visible;
-}
-
-.peek-paper--expanded {
-  overflow: visible;
-}
-
-/* Fade only real, clipped paper; a short loading/error line must stay readable. */
-.peek-paper--ready:not(.peek-paper--expanded) .peek-paper-clip::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 160px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.85) 45%,
-    #fff 70%,
-    #fff 100%
-  );
-  pointer-events: none;
-}
-
-.peek-expand-wrap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 16px;
-  display: flex;
-  justify-content: center;
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* 卷面在等的灰块（SkeletonGate + PaperGroupSkeleton，2026-11-15 第二轮）：灰块画在真卷面文字的位置上，
- * 四周内边距照抄下面 .peek-paper .ps-page 的 32 / 48 / 40（真卷面的页边），不另取值。 */
+/* 卷面在等的灰块（SkeletonGate + PaperGroupSkeleton）：灰块画在真卷面文字的位置上，四周内边距照抄下面 .ps-page 的页边。 */
 .peek-paper-skeleton {
-  padding: 32px 48px 40px;
+  padding: var(--ps-page-margin-top, 79px) var(--ps-page-margin-x, 91px);
 }
 
-/* 整页在等题组详情的灰块（等待第五轮 2026-11-15，DetailOpeningSkeleton）：速览头、纸都用真页面的 class，这里只管灰块怎么坐进去。
- * 覆盖：放在字的位置（span、h3、p）的灰块，(0,2,1) 盖过 waiting.css .eqb-skeleton (0,1,0) 的 display: block——
- * 改成行内块，那一行的高度仍由真规则的字号、行高给，和有字时一样高。 */
-.detail-opening-skeleton :is(span, h3, p) > .eqb-skeleton {
+/* 整页在等题组详情的灰块（DetailOpeningSkeleton）：放在字的位置（span、h3、dt、dd）的灰块改成行内块，
+ * 那一行的高度仍由真规则的字号、行高给，和有字时一样高。 */
+.detail-opening-skeleton :is(span, h3, dt, dd) > .eqb-skeleton {
   display: inline-block;
   vertical-align: middle;
 }
@@ -196,7 +178,7 @@
   text-align: center;
 }
 
-/* Detail peek: the outer sheet IS the paper — flatten PaperSurface desk/page. */
+/* 外层 .peek-paper 就是那张纸：PaperSurface 自己的桌面和纸影压平，页宽、页边距照它自己的 token（和整卷页一样）。 */
 .peek-paper .ps-surface {
   background: transparent;
   background-image: none;
@@ -209,77 +191,44 @@
   box-shadow: none;
   border: 0;
   margin: 0;
-  width: 100%;
   max-width: 100%;
   min-height: 0;
-  padding: 32px 48px 40px;
   box-sizing: border-box;
 }
 
-.peek-expand-sticky {
-  position: sticky;
-  bottom: 24px;
-  height: 0;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 2;
-}
+/* ── 窄屏：一列 ───────────────────────────────────────────── */
 
-/* 「展开卷面 / 收起卷面」换成 shared-ui/Button（墨字中号 32，构件收尾 2026-11-15）：字 13/500、圆角 8、悬停桌色、
- * 键盘焦点环、按下缩放都由 button.css 管。原来的胶囊（999px）、白底悬停变 surface-strong、手写的内边距删了，
- * 键盘焦点原来是浏览器默认的细黑框，现在是 Button 的墨环。这里只留浮件该有的：白底、e2、一圈透明边、能点（外层 pointer-events: none）。
- * 覆盖：本条 (0,2,0) 盖过 button.css .eqb-button (0,1,0) 的透明底和 0 边，因为它浮在卷面上，要像草稿丸一样是白件；
- * 悬停的桌色底那条是 (0,4,0)，照旧赢过这里的白底。 */
-.eqb-button.peek-expand {
-  border: 1px solid transparent;
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-2);
-  pointer-events: auto;
-}
+@media screen and (max-width: 899px) {
+  .peek-root {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
 
-/* 居中用 translate 属性，不用 transform：Button 按下时把 transform 换成 scale(0.97)（button.css），
- * 写在 transform 里的居中位移会被它顶掉，键一按就往右跳半个身子。两个属性各管各的，叠在一起生效。 */
-.peek-expand-sticky .peek-expand {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  translate: -50% 0;
-}
+  .peek-rail {
+    display: contents;
+  }
 
-/* .peek-expand svg 的 flex、:hover 的 surface-strong 底、减少动态效果时去掉过渡三条删了：图标、悬停、减少动态效果都归 button.css。 */
+  .peek-hero {
+    order: 1;
+  }
+
+  .peek-root > .peek-paper {
+    order: 2;
+  }
+
+  .peek-rail > .similar-passages-panel {
+    order: 3;
+  }
+
+  .peek-title {
+    font-size: 26px;
+  }
+}
 
 @media screen and (max-width: 640px) {
-  .peek-meta-line {
-    flex-wrap: wrap;
-  }
-
-  .peek-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .peek-unavailable-note {
-    grid-column: 1 / -1;
-  }
-
-  .peek-actions-menu {
-    grid-column: 1 / -1;
-    margin-left: 0;
-    justify-self: end;
-  }
-
-  /* 窄屏两列网格里不需要主键后面那一格（本条覆盖上面 .peek-actions > .peek-add 的 margin-right，因为网格自己有间距）。
-   * Button 本来就居中，原来 .peek-btn 的 justify-content: center 不用再写。 */
-  .peek-actions > .peek-add {
-    margin-right: 0;
-  }
-
-  .peek-paper-clip {
+  .peek-paper {
     min-width: 0;
     overflow-x: auto;
     overscroll-behavior-inline: contain;

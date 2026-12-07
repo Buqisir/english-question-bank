@@ -39,6 +39,9 @@ import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { SimilarCardSkeletons } from './SimilarCardSkeletons.tsx'
 import type { QuestionGroupCard, SimilarPassagesResponse } from '../../domain/questionBank'
+import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
+import { paperSourceName } from '../../domain/paperSourceName'
+import './similarPassagesPanel.css'
 
 export type SimilarPassagesRequestState =
   | { status: 'loading' }
@@ -63,10 +66,16 @@ export type SimilarPassagesPanelProps = {
   questionGroupById: Map<string, QuestionGroupCard>
   onCollapse: () => void
   onRetry: () => void
+  /** panel（默认）：原样，首页题组卡下面原地展开。rail：题组详情右侧栏里的紧凑样子（2026-12-07 改版）——
+   * 不出配方说明和「收起」（侧栏上方的「相似篇章」键管收起），卡片用中文题组名和卷名短写，只列前 limit 条，
+   * 每张只出前两个相似理由（第三个「同话题·…」常常很长，侧栏放不下）。 */
+  variant?: 'panel' | 'rail'
+  limit?: number
 }
 
 export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNode {
-  const { recipeSummary, request, questionGroupById, onCollapse, onRetry } = props
+  const { recipeSummary, request, questionGroupById, onCollapse, onRetry, variant = 'panel', limit } = props
+  const rail = variant === 'rail'
   // 等待第六轮（2026-11-15）：读取中原来是一行「加载中」，换成照真卡画的 3 张灰卡，走门槛（300ms 内不出、出了至少留 500ms，
   // 这期间结果到了也先不换上）。listWaiting = 灰卡那一块还占着位置。
   const pending = request.status === 'loading'
@@ -78,13 +87,15 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
   useRowReveal(panelRef, '.similar-rcard', request.status === 'ready' && !listWaiting)
 
   return (
-    <div className="similar-passages-panel" ref={panelRef}>
+    <div className="similar-passages-panel" data-variant={variant} ref={panelRef}>
       <div className="similar-passages-head">
         <h4 className="paper-browse-lecture-title">相似篇章</h4>
-        <span className="similar-passages-sub">{recipeSummary}</span>
-        <Button tone="quiet" size="sm" className="similar-backlink" onClick={onCollapse}>
-          收起 <ChevronUp size={12} aria-hidden="true" />
-        </Button>
+        {!rail && <span className="similar-passages-sub">{recipeSummary}</span>}
+        {!rail && (
+          <Button tone="quiet" size="sm" className="similar-backlink" onClick={onCollapse}>
+            收起 <ChevronUp size={12} aria-hidden="true" />
+          </Button>
+        )}
       </div>
 
       {listWaiting && (
@@ -105,16 +116,18 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
             </p>
           ) : (
             <div className="similar-rcard-list">
-              {request.data.results.map((result) => {
+              {(limit ? request.data.results.slice(0, limit) : request.data.results).map((result) => {
                 const card = questionGroupById.get(result.groupId)
                 const isThin = !card
+                const title = rail && card && groupSlot(card) ? groupDisplayName(card) : result.title
+                const source = rail && card?.paperName ? paperSourceName(card.paperName) : result.sourceLabel
                 return (
                   <div key={result.groupId} className="similar-rcard" data-group-id={result.groupId}>
                     <div className="similar-rcard-body">
-                      <div className="similar-rcard-title">{result.title}</div>
-                      <div className="similar-rcard-source">{result.sourceLabel}</div>
+                      <div className="similar-rcard-title">{title}</div>
+                      <div className="similar-rcard-source" title={rail ? result.sourceLabel : undefined}>{source}</div>
                       <div className="similar-rcard-chips">
-                        {result.reasons.map((reason, index) => (
+                        {(rail ? result.reasons.slice(0, 2) : result.reasons).map((reason, index) => (
                           <Chip key={`${reason.kind}-${index}`} className="similar-chip">
                             {reason.label}
                           </Chip>
@@ -145,9 +158,12 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
               })}
             </div>
           )}
-          <p className="similar-pool-note">
-            库内同话题还剩 {Math.max(request.data.poolStats.totalInPool - request.data.poolStats.returned, 0)} 组
-          </p>
+{/* 侧栏只列前几条，「还剩 N 组」对不上看得见的条数，不出。 */}
+          {!rail && (
+                      <p className="similar-pool-note">
+              库内同话题还剩 {Math.max(request.data.poolStats.totalInPool - request.data.poolStats.returned, 0)} 组
+            </p>
+          )}
         </>
       )}
 

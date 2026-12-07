@@ -1535,7 +1535,8 @@ function App() {
         adminActive={adminRouteActive}
         onToggleAdmin={toggleAdminRoute}
         hideBrand={false}
-        pageWidth="standard"
+        // 题组详情走宽档（左纸右栏，2026-12-07 改版），顶栏跟正文栏同宽同左边线。
+        pageWidth={viewMode === 'detail' ? 'wide' : 'standard'}
         // 顶栏全站一个高度（Owner 2026-11-16 定）：找题台原来导航用大号 36、顶栏 64，现在和别的页一样用默认小号、顶栏 48。
       />
 
@@ -1543,7 +1544,7 @@ function App() {
 
       {!adminRouteActive && (
       <main className="workbench" aria-label="獭石">
-        <section {...pageColumnProps('standard', 'library-panel')} aria-label="题库">
+        <section {...pageColumnProps(viewMode === 'detail' ? 'wide' : 'standard', 'library-panel')} aria-label="题库">
           {missingPage && viewMode === 'list' && (
             <Notice kind="info" className="app-missing-page" action={{ label: '知道了', onClick: () => setMissingPage(false) }}>
               这个页面不存在，已回到首页

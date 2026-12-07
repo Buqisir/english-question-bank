@@ -1,0 +1,89 @@
+/* 相似篇章面板的侧栏样子（data-variant="rail"，题组详情右侧栏，2026-12-07 改版，Owner 选「跟随侧栏 + 相似篇章」）。
+ * 只管 rail；默认 panel 的样子仍在 paperBrowsePage.css 的 .similar-* 那一块，这里不动。
+ * 这一份自己写全，不靠 paperBrowsePage.css：详情页单独打开时那份样式不一定已经加载（整卷页是懒加载的）。
+ * 卡片照 DESIGN.md §4「板」：白底、一圈 1px 边、不投影、圆角 12；卡上的加入键是墨字小号键（Owner 2026-11-14 决定 #17）。 */
+
+.similar-passages-panel[data-variant='rail'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-passages-head {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+}
+
+.similar-passages-panel[data-variant='rail'] .paper-browse-lecture-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  margin: 0;
+  padding: 12px 12px 12px 16px;
+  background: var(--eqb-color-paper);
+  border: 0;
+  border-radius: var(--eqb-radius-card);
+  box-shadow: 0 0 0 1px var(--eqb-color-border);
+  cursor: default;
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard-source {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: var(--eqb-space-2);
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard-chips:empty {
+  display: none;
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-rcard-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.similar-passages-panel[data-variant='rail'] .similar-pool-note,
+.similar-passages-panel[data-variant='rail'] .paper-browse-lecture-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}

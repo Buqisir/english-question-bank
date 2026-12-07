@@ -116,14 +116,17 @@
   --wait-breathe-cycle: 1800ms;
 
   /* 版心（DESIGN.md §5「版心」，Owner 2026-12-07 定）：全站正文栏只有两档，加纸面页。
-     标准 1040：找题、浏览、搜索、题组详情、管理、生词本、过生词、词典。顶栏（Owner 账号八个导航键）一行要约 980，960 会折行。
-     宽 1200：带侧栏或分两栏的页（个人空间、听力题本、试卷审核）。纸面页（整卷、草稿卷）宽度跟 A4 走，不用这两档。
+     标准 1040：找题、浏览、搜索、管理、生词本、过生词、词典。顶栏（Owner 账号八个导航键）一行要约 980，960 会折行。
+     宽 1200：带侧栏或分两栏的页（题组详情、个人空间、听力题本、试卷审核）。纸面页（整卷、草稿卷）宽度跟 A4 走，不用这两档。
      gutter 是正文栏左右的边距，桌面 24、窄于 600 时 16（Material 3 窗口分档）；measure 是阅读长文的行宽，在版心里靠左。
      页面不自己写版心宽度，用 shared-ui/PageColumn（scripts/verify-page-width.mjs 把关）。 */
   --eqb-page-width: 1040px;
   --eqb-page-width-wide: 1200px;
   --eqb-page-gutter: 24px;
   --eqb-measure: 720px;
+  /* 一张 A4 纸在屏幕上的宽（210mm @ 96dpi），和 PaperSurface 的 --ps-page-width 同值。版心里要放一张纸的页面
+     （题组详情）用它定纸的宽，不再把卷面拉满版心（2026-12-07 Owner：详情页卷面一行约 160 字符，「扁扁的」）。 */
+  --eqb-paper-width: 794px;
 }
 
 @media (max-width: 599px) {
