@@ -59,6 +59,9 @@ report 后本卷已 `local_ready`；Owner 不要讲评的模拟卷到此结束�
 要求见 `prompts/group-keywords-v1.md`）。`finish` 报“关键词或应用文大意不合格”时，把报错原样交回写该分片的 worker，
 只改 `groupNotes`，不重写摘要。
 
+`finish` 在检索 metadata 之后算相似篇章向量（本机模型，写 `fast/similar-vectors-v1.json`）。没装依赖时只告警：
+`npm ci --prefix scripts/similar` 后 `finish <id> --redo-from similar-vectors`（首次下载约 600 MB）。送生产前必须有当前版本的向量文件；送审后脚本自动上传，失败只告警。
+
 上游修好后用 `--redo-from <step>` 重跑；第二轮产物按 ID 复用，不要重派 worker。
 
 ## 3. 判断规则（只摘要，细节见原 skill 的 Rules）

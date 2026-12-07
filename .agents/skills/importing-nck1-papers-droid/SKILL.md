@@ -25,6 +25,9 @@ there only for papers inside a current Owner batch authorization.
    Summary workers also write 6–8 Chinese keywords per group and a one-sentence Chinese
    gist for application writing (`groupNotes`, Owner 2026-12-07). When `finish` rejects
    them, return the listed problems to that part's worker to fix `groupNotes` only.
+   `finish` then embeds similar-passage vectors locally (`npm ci --prefix scripts/similar`
+   once; ~600 MB model on first run). `submit` refuses a production push without current
+   vectors and uploads them after the push; an upload failure only warns.
 3. A listening group left `review_required` because its first reading drifts at a
    window boundary: `fast-import.mjs asr-extra <id> --start … --end … --tag …`, then
    resume that worker with the new evidence paths. Judge the boundary as described

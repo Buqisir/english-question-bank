@@ -57,6 +57,7 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
   loadLocalReviewedListening, reviewManifest, withLocalReviewEvidence } from './review.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
+import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME } from '../../shared/similar/profile.mjs'
 import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME,
   mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
@@ -983,6 +984,58 @@ async function installSummaries(ctx) {
     keywordGroups: notes.length, gists: notes.filter((note) => note.gist).length }
 }
 
+// Similar passages v3 (Spec S4, Owner 2026-12-07): after the summaries and search metadata,
+// embed each group's Chinese profile with the pinned local model. The vectors live outside
+// the Review bundle (imports/ is untracked) and are uploaded on their own after push.
+const SIMILAR_DEPENDENCY = path.join(root, 'scripts/similar/node_modules/@huggingface/transformers')
+const SIMILAR_INSTALL = 'npm ci --prefix scripts/similar'
+
+function similarVectorsPath(ctx) {
+  return path.join(ctx.fast, SIMILAR_VECTORS_FILE_NAME)
+}
+
+// A missing model or a failed run must not stop a local preview; submit enforces the file.
+async function embedSimilarVectors(ctx) {
+  if (!existsSync(SIMILAR_DEPENDENCY)) return { skipped: `未装向量依赖，先运行 ${SIMILAR_INSTALL}，再 finish --redo-from similar-vectors` }
+  try {
+    const result = await run(ctx, 'similar-vectors', [path.join(root, 'scripts/similar/embed-revision.mjs'), ctx.paperDir, '--out', similarVectorsPath(ctx)])
+    return { embeddingVersion: result.embeddingVersion, groups: result.groups, embedded: result.embedded, reused: result.reused,
+      missingTextHash: result.missingTextHash }
+  } catch (error) {
+    return { skipped: tail(error.message, 3) }
+  }
+}
+
+// Gate before a production push: the file exists, has the current embeddingVersion and is
+// bound to this Candidate's summaries.
+export function assertSimilarVectorsReady(ctx) {
+  const file = similarVectorsPath(ctx)
+  const vectors = existsSync(file) ? readJson(file) : null
+  const summaries = path.join(ctx.paperDir, 'paragraph-summaries-v1.json')
+  const candidateDigest = existsSync(summaries) ? readJson(summaries).candidateDigest : null
+  const problem = !vectors ? '没有向量文件'
+    : vectors.embeddingVersion !== EMBEDDING_VERSION ? `向量版本 ${vectors.embeddingVersion} 不是当前的 ${EMBEDDING_VERSION}`
+      : vectors.paperId !== ctx.paperId || vectors.candidateDigest !== candidateDigest ? '向量文件不是本卷当前 Candidate 的' : null
+  if (problem) {
+    throw new Stop(`相似篇章向量未就绪：${problem}。先运行 ${SIMILAR_INSTALL}（首次会下载约 600 MB 模型），`
+      + `再 node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId} --redo-from similar-vectors。`)
+  }
+}
+
+// Uploads after the revision exists; a failure only warns (the server falls back to rules).
+async function uploadSimilarVectors(ctx) {
+  const file = similarVectorsPath(ctx)
+  if (!existsSync(file)) return
+  try {
+    const result = await run(ctx, 'similar-vectors-upload', cli('review.mjs', 'push-similar-vectors', ctx.paperId, '--file', file), { review: true })
+    ctx.state.data.similarVectorsUpload = { ok: true, groups: result.groups, embeddingVersion: result.embeddingVersion, at: new Date().toISOString() }
+  } catch (error) {
+    ctx.state.data.similarVectorsUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
+    say(`⚠ 相似篇章向量上传失败（不影响送审）：${tail(error.message, 3)}`)
+  }
+  save(ctx)
+}
+
 // Every problem is listed at once so one round with the part's writer fixes them all.
 export function groupNotes(ctx) {
   const { notes, problems } = groupNotesCheck(ctx.fast, ctx.state.data.summaryParts)
@@ -1787,6 +1840,8 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
       return { ok: false, warning: error.message }
     }
   })
+  await step(ctx, 'similar-vectors', () => embedSimilarVectors(ctx))
+  if (ctx.state.steps['similar-vectors']?.result?.skipped) say(`⚠ 相似篇章向量未生成：${ctx.state.steps['similar-vectors'].result.skipped}`)
   if (hasListening(ctx) && !await retainFastListening(ctx)) await step(ctx, 'listening-review', () => installListening(ctx))
   if (hasListening(ctx)) await refreshListeningSentences(ctx)
   await step(ctx, 'ocr-correction-report', async () => {
@@ -1889,6 +1944,7 @@ export async function submit(ctx, args) {
   }
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
+  if (!localPreview && !target.local) assertSimilarVectorsReady(ctx)
   const pushed = await step(ctx, localPreview ? 'local-preview' : 'push', async () => {
     const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : [])), { review: true })
     return { revisionId: result.revisionId, state: result.state ?? result.status ?? null, target: target.local ? 'local' : target.origin,
@@ -1902,6 +1958,7 @@ export async function submit(ctx, args) {
   if (pushed.reconciled) {
     say(`已核对最新送审版本 ${pushed.revisionId}，上传回执已补齐。`)
   }
+  await uploadSimilarVectors(ctx)
   await finishSubmissionHandoff(ctx, pushed, localPreview)
 }
 
@@ -2127,7 +2184,7 @@ function status(ctx) {
 const STEP_ORDER = [
   'flags-present', 'compile', 'ocr-review', 'materialize', 'chinese-numbering', 'presentation', 'figure-sizes', 'subtitles-watermarks',
   'spelling', 'verify', 'answer-check', 'build', 'round2-requests', 'asr-wait', 'asr-apple-rule-v2',
-  'summaries', 'search-metadata', 'listening-review', 'listening-sentences', 'ocr-correction-report', 'source-references', 'pagination-run',
+  'summaries', 'search-metadata', 'similar-vectors', 'listening-review', 'listening-sentences', 'ocr-correction-report', 'source-references', 'pagination-run',
   'pagination-plan', 'freeze', 'pdf-qa', 'local-preview', 'local-screen', 'push', 'screen',
 ]
 
