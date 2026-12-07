@@ -251,7 +251,9 @@ const asBuffer = bytes => Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes.buf
 async function storeRevisionTask(store, revisionId, task) {
   if (typeof store.revisionTask === 'function') return store.revisionTask(revisionId, task)
   const { revision, projection: full } = store.projectionForRevision(revisionId)
-  const { result, error } = runRevisionTask(full, task, store.revisionDirectory?.(revision?.id ?? revisionId))
+  const directory = ['sourceVisual', 'ocrPage'].includes(task.kind)
+    ? store.revisionDirectory?.(revision?.id ?? revisionId) : undefined
+  const { result, error } = runRevisionTask(full, task, directory)
   return { revision, projection: result, taskError: error ? Object.assign(new Error(error.message), error) : null }
 }
 

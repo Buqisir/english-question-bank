@@ -85,7 +85,8 @@ function workerFor(limits) {
 
 export async function runReviewDetailWorker(directory, revision, task = { kind: 'detail' }, limits = REVIEW_DETAIL_WORKER_LIMITS) {
   await acquireSlot(limits)
-  const entry = workerFor(limits)
+  let entry
+  try { entry = workerFor(limits) } catch (error) { releaseSlot(); throw error }
   entry.jobs += 1
   const id = ++nextId
   let timeout

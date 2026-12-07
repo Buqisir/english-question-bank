@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks'
 import {
-  createImportReviewStore, DETAIL_VIEW_CACHE_LIMIT, PROJECTION_CACHE_LIMIT,
+  createImportReviewStore, DETAIL_VIEW_CACHE_LIMIT, PARTS_CACHE_LIMIT, PROJECTION_CACHE_LIMIT,
 } from '../server/import-review/importReviewStore.mjs'
 import { createImportReviewRoutes, publicPaperReviewDetail } from '../server/import-review/importReviewRoutes.mjs'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -160,6 +160,7 @@ try {
   const missingVisual = await bytes(`/api/import-review-preview/revisions/${revisionId}/source-visuals/nope`)
   assert.equal(missingVisual.status, 404)
   assert.equal(store.cacheStats().projections, 0, 'preview routes keep no full projection in the main process')
+  assert.ok(store.cacheStats().parts <= PARTS_CACHE_LIMIT)
 
   // Sync detail callers (issue create/update/message responses) reuse the view
   // under the same gates instead of building a full projection in-process.
@@ -177,6 +178,16 @@ try {
   assert.equal(second.status, 'rejected')
   assert.equal(second.reason.code, 'IMPORT_REVIEW_DETAIL_BUSY')
   assert.equal(second.reason.status, 503)
+  // Waiting is bounded: a queued caller gets 503 after timeoutMs, and the slot is not leaked.
+  // jobsPerWorker 1: a fresh worker, so the job is a cold build far longer than 1 ms.
+  const short = { ...REVIEW_DETAIL_WORKER_LIMITS, maxWaiting: 1, timeoutMs: 1, jobsPerWorker: 1 }
+  const raced = await Promise.allSettled([
+    runReviewDetailWorker(store.revisionDirectory(revision.id), revision, { kind: 'detail' }, short),
+    runReviewDetailWorker(store.revisionDirectory(revision.id), revision, { kind: 'detail' }, short),
+  ])
+  assert.ok(raced.every(outcome => outcome.status === 'fulfilled' || outcome.reason.status === 503))
+  assert.ok(raced.some(outcome => outcome.status === 'rejected'), 'a 1 ms budget times out a queued or running job')
+  assert.equal((await runReviewDetailWorker(store.revisionDirectory(revision.id), revision, { kind: 'detail' }, limits)).result.paperId, ids[0])
 
   // The stored-file hash gate still applies on the new path (streamed hash).
   const tampered = store.paperDetail(ids[1], { includeProjection: false }).latestRevisionId
