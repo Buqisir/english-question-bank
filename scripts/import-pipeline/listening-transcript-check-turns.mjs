@@ -27,7 +27,9 @@ function withoutAnnouncements(runs) {
   })
 }
 
-const turnEngines = ['parakeet-v2', REMOTE_TRANSCRIBE_MODEL, 'apple']
+// The non-Parakeet local engine: Whisper turbo, or Apple on the historical macOS pair.
+const baseEngine = engines => Object.keys(engines).find(name => name !== 'parakeet-v2' && name !== REMOTE_TRANSCRIBE_MODEL)
+const turnEngines = ['parakeet-v2', REMOTE_TRANSCRIBE_MODEL, 'apple', 'whisper-turbo']
 const turnCompounds = new Map([
   ['any more', 'anymore'], ['story book', 'storybook'], ['story books', 'storybooks'],
   ['text book', 'textbook'], ['text books', 'textbooks'], ['note book', 'notebook'], ['note books', 'notebooks'],
@@ -71,7 +73,7 @@ function turnTimes(group, text, engines, turns) {
     // The checker transcribes one reviewed occurrence at a time.
     document: { listening: { transcript: [{ segmentId, text, instruction: 'Read once.' }] } },
     review: { groups: [{ segmentId, playback: occurrence, occurrences: [occurrence] }] },
-    apple: window('apple', 'runs'), whisper: [window('parakeet-v2', 'words')],
+    apple: window(baseEngine(engines), 'runs'), whisper: [window('parakeet-v2', 'words')],
   })
   if (alignment.degraded) return null
   const times = turns.map(turn => {
@@ -144,7 +146,8 @@ export async function rewriteTurns(group, text, readings, engines, audioSha256, 
   const cleaned = Object.fromEntries(runs.map(([engine, spoken]) => [engine, { [group.key]: spoken }]))
   const times = turns?.length && turnTimes(group, text, cleaned, turns)
   if (!times?.length) return manual('逐句时间不足，无法确认全部说话轮次，请整段听核。')
-  const apple = timedReading(cleaned.apple[group.key], [])
+  const second = baseEngine(engines)
+  const apple = timedReading(cleaned[second][group.key], [])
   const parakeet = timedReading(cleaned['parakeet-v2'][group.key], [])
   const appleTurns = timedTurns(apple, times, occurrence)
   const recorded = timedTurns(parakeet, times, occurrence)
@@ -155,8 +158,8 @@ export async function rewriteTurns(group, text, readings, engines, audioSha256, 
     const { start, end } = turn
     const before = text.slice(start, end)
     const last = i === turns.length - 1
-    const evidence = { apple: turnText(apple, appleTurns[i], last), 'parakeet-v2': turnText(parakeet, recorded[i], last) }
-    if (!evidence.apple || !evidence['parakeet-v2']) return manual('录音句界与说话人边界不兼容，请整段听核。')
+    const evidence = { [second]: turnText(apple, appleTurns[i], last), 'parakeet-v2': turnText(parakeet, recorded[i], last) }
+    if (!evidence[second] || !evidence['parakeet-v2']) return manual('录音句界与说话人边界不兼容，请整段听核。')
     let after = chooseListeningTurn(before, evidence)
     if (after === null && remote) {
       const { text: heard } = await remote({ startSeconds, endSeconds })

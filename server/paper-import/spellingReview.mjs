@@ -199,7 +199,8 @@ export function verifyListeningInsertionOccurrences(reportBytes, readReview) {
   }
 }
 
-const listeningEditEngines = new Set(['apple', 'parakeet-v2', 'gpt-transcribe'])
+// whisper-turbo: faster-whisper large-v3-turbo, the second local engine since 2026-12-07.
+const listeningEditEngines = new Set(['apple', 'parakeet-v2', 'whisper-turbo', 'gpt-transcribe'])
 export const listeningEditSpeakerLabels = /^[ \t]*([A-Z]\d?|[MW]\/[MW]|Speaker \d+|Man|Woman)[ \t]*[:：][ \t]*/gimu
 // Keep this subset in sync with the labels recognized by listeningSourceTurns.
 const speakerEditLabel = /(^|\n)(M|W|Speaker \d+):[ \t]?(?=\S)/gu

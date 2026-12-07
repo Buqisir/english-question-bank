@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import { applySpellingReview, listeningEditEvidenceMatch, listeningEditSpeakerLabels as speakerLabels,
   listeningEditWords, touchesListeningSpeakerBoundary } from '../../server/paper-import/spellingReview.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { appleSource, localEngines, parakeet, readJson, REMOTE_TRANSCRIBE_MODEL, remoteEngine, withWork } from './listening-transcript-check-engines.mjs'
+import { ENGINE_LABELS, engineFingerprint, localEngines, readJson, REMOTE_TRANSCRIBE_MODEL, remoteEngine, withWork } from './listening-transcript-check-engines.mjs'
 import { align, nearProperName, observation, sites, timedReading, units } from './listening-transcript-check-alignment.mjs'
 import { questionMarkerSpan, sentenceSites } from './listening-transcript-check-sentences.mjs'
 import { rewriteTurns } from './listening-transcript-check-turns.mjs'
@@ -145,7 +145,8 @@ export async function adjudicate(group, text, engines, remote, audioSha256, orig
           startSeconds: Math.min(interval.startSeconds, expanded?.startSeconds ?? interval.startSeconds),
           endSeconds: Math.max(interval.endSeconds, expanded?.endSeconds ?? interval.endSeconds), evidence,
           reason: site.sentenceStart !== undefined ? '改写密集，按两家录音共识整句替换。'
-            : localAgree ? 'Apple 与 Parakeet v2 独立转写一致。' : '本地引擎有分歧，短片复核后两家转写一致。' })
+            : localAgree ? `${Object.keys(engines).map(name => ENGINE_LABELS[name] ?? name).join(' 与 ')} 独立转写一致。`
+              : '本地引擎有分歧，短片复核后两家转写一致。' })
         continue
       }
     }
@@ -201,8 +202,8 @@ async function main() {
       occurrence: { startSeconds: occurrence.startSeconds, endSeconds: occurrence.endSeconds } }
   })
   if (!groups.length) throw new Error('没有可核对的听力分段')
-  const cache = path.join(output, digestJson({ audioSha256, groups,
-    apple: sha256(await readFile(appleSource)), parakeet: sha256(await readFile(parakeet)) }).slice(7))
+  const fingerprint = Object.fromEntries(Object.entries(await engineFingerprint()).map(([name, bytes]) => [name, sha256(bytes)]))
+  const cache = path.join(output, digestJson({ audioSha256, groups, ...fingerprint }).slice(7))
   await mkdir(cache, { recursive: true, mode: 0o700 })
   const engines = await withWork((work, env) => localEngines(audio, groups, cache, work, env))
   const listeningEdits = [], rewritten = [], needsReview = review.groups.filter(group => group.decision !== 'usable')
