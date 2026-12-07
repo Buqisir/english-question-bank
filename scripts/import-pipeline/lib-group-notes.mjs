@@ -43,4 +43,3 @@ export function groupNotesCheck(fast, summaryParts) {
   }
   return { notes, problems }
 }
-
