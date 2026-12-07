@@ -5,8 +5,21 @@ import importlib.metadata
 import json
 import subprocess
 import tempfile
+import wave
+
+import numpy
 
 from faster_whisper import WhisperModel
+
+
+def model_label(model):
+    # A cached snapshot path is machine-specific; record "<repo>@<revision>" instead.
+    parts = model.rstrip("/").split("/")
+    if "snapshots" in parts and parts.index("snapshots") >= 1:
+        index = parts.index("snapshots")
+        repo = parts[index - 1].removeprefix("models--").replace("--", "/")
+        return f"{repo}@{parts[index + 1]}" if index + 1 < len(parts) else repo
+    return model
 
 
 def main():
@@ -26,14 +39,19 @@ def main():
             "ffmpeg", "-v", "error", "-y", "-i", args.audio,
             "-t", str(args.max_seconds), "-ac", "1", "-ar", "16000", sample.name,
         ], check=True)
+        # Decode the 16 kHz mono PCM ourselves: faster-whisper's file path route calls
+        # av.open(metadata_errors=...), which PyAV 15+ rejects (same fix as
+        # transcribe-listening-windows.py).
+        with wave.open(sample.name, "rb") as pcm:
+            samples = numpy.frombuffer(pcm.readframes(pcm.getnframes()), dtype=numpy.int16)
         segments, info = model.transcribe(
-            sample.name, beam_size=5, language="en", vad_filter=False,
+            samples.astype(numpy.float32) / 32768.0, beam_size=5, language="en", vad_filter=False,
         )
         segments = list(segments)
     output = {
         "engine": {
             "name": "faster-whisper",
-            "model": args.model,
+            "model": model_label(args.model),
             "version": importlib.metadata.version("faster-whisper"),
             "computeType": "int8",
         },

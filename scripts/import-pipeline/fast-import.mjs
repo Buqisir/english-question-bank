@@ -61,6 +61,7 @@ import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
+import { WORKER_TIERS, createNextFeed, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -93,7 +94,17 @@ const reviewEnv = target.local ? env : {
   QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: '',
 }
 
-class Stop extends Error {}
+// A judgement stop. `details` (optional) lands in next.json: evidence paths, the file the
+// Agent writes its decision to, and the command that resumes after it.
+class Stop extends Error {
+  constructor(message, details = {}) {
+    super(message)
+    this.details = details
+  }
+}
+
+// What the orchestrating Agent must do after this command; written to fast/next.json.
+const nextFeed = createNextFeed()
 
 function fail(message) {
   throw new Error(message)
@@ -446,7 +457,12 @@ async function prep(ctx, args) {
   })
   const workersPlan = readJson(path.join(ctx.fast, 'round1.json'))
   say(`\n第一轮：并行派发 ${plan.workers} 个 worker（complexity medium），提示词如下；全部完成后运行 after-proofread。`)
-  for (const [index, worker] of workersPlan.entries()) say(`\n--- worker ${index + 1}（${worker.pages.join(', ')}）\n${worker.prompt}`)
+  for (const [index, worker] of workersPlan.entries()) {
+    say(`\n--- worker ${index + 1}（${worker.pages.join(', ')}）\n${worker.prompt}`)
+    enqueue(nextFeed, { kind: 'worker', round: 1, label: `worker ${index + 1}`, tier: WORKER_TIERS['ocr-proofread'],
+      pages: worker.pages, outputs: worker.outputs.map(file => path.relative(root, file)), prompt: worker.prompt })
+  }
+  setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId}`)
 }
 
 // ---------- after-proofread ----------
@@ -585,13 +601,13 @@ export function round2Prompts(ctx) {
   const relative = (file) => path.relative(root, file)
   for (const part of ctx.state.data.summaryParts) {
     const index = path.basename(part.file).match(/\d+/u)[0]
-    prompts.push({ label: `摘要 ${index}`, outputs: [path.join(ctx.fast, 'summaries-parts', `part-${index}.json`)], prompt: [
+    prompts.push({ kind: 'summaries', label: `摘要 ${index}`, outputs: [path.join(ctx.fast, 'summaries-parts', `part-${index}.json`)], prompt: [
       `在 worktree ${root} 写段落摘要。读 ${relative(part.file)}：其中 prompt 是写作要求，outputSchema 是结构，groups 是本分片的题组（${part.groups} 组 ${part.targets} 段）。`,
       `把结果写到 ${relative(path.join(ctx.fast, 'summaries-parts', `part-${index}.json`))}，格式为 {"groups":[{"groupId":…,"paragraphs":[{"paragraphId":…,"summary":…}]}]}，`,
       '只含本分片的题组，每个 target 一条，paragraphId 原样照抄。只写这个文件，不联网，不运行写命令。完成后回报段数和拿不准之处。',
     ].join('\n') })
   }
-  prompts.push({ label: '检索 metadata', outputs: [path.join(ctx.fast, 'search-metadata-authored.json')], prompt: [
+  prompts.push({ kind: 'search-metadata', label: '检索 metadata', outputs: [path.join(ctx.fast, 'search-metadata-authored.json')], prompt: [
     'topicLabels、facetKey、route、features 只能从 request 的 controlledValues 原样复制。',
     '语法分类返工以整道题为单位，允许依据答案和原句重新判断 facetKey、role、route、features；错误路径只定位问题，不锁定已有 facet。不得把未知 route 自动映射到近义 route，不得新增词表值。',
     `在 worktree ${root} 写公开检索 metadata。读 ${relative(path.join(ctx.fast, 'search-metadata-request.json'))}，按其中说明与结构`,
@@ -611,7 +627,7 @@ export function round2Prompts(ctx) {
     }
     if (existsSync(output) && readJson(output)?.requestDigest !== request.requestDigest) archive(ctx, output)
     writeJson(file, request)
-    if (!existsSync(output)) prompts.push({ label: '听力讲解', outputs: [output], prompt:
+    if (!existsSync(output)) prompts.push({ kind: 'listening-analysis', label: '听力讲解', outputs: [output], prompt:
       `读 ${relative(file)}，只写 ${relative(output)}。回复为 {"requestDigest":…,"analysis":…}，`
       + '原样复制所读请求的 requestDigest，把按 outputContract 写的讲解放在 analysis 中。' })
   }
@@ -651,7 +667,10 @@ async function afterProofread(ctx, args) {
     fail('录音转写需要听力音频；已物化时请加 --redo-from materialize')
   }
   if (hasListening(ctx) && !recordingSealed && !audioTranscript && !ctx.state.steps.materialize?.finishedAt) {
-    throw new Stop(`请用 after-proofread ${ctx.paperId} --audio-transcript <review.json> 提供十段听力切点`)
+    throw new Stop(`请用 after-proofread ${ctx.paperId} --audio-transcript <review.json> 提供十段听力切点`, {
+      evidence: [path.relative(root, ctx.fast)],
+      resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --audio-transcript <review.json>`,
+    })
   }
   const operationPath = path.join(ctx.fast, 'ocr-generation-operation.json')
   if (existsSync(path.join(ctx.fast, 'ocr-generation.lock'))
@@ -665,7 +684,7 @@ async function afterProofread(ctx, args) {
   await step(ctx, 'flags-present', () => {
     const covered = new Set(readFlags(ctx).flatMap((flag) => flag.pages || []))
     const missing = readJson(path.join(ctx.work, 'trace.json')).pages.map((page) => page.key).filter((key) => !covered.has(key))
-    if (missing.length) throw new Stop(`这些页还没有 source-flags：${missing.join(', ')}`)
+    if (missing.length) throw new Stop(`这些页还没有 source-flags：${missing.join(', ')}`, { pages: missing })
     return { pages: covered.size }
   })
   await step(ctx, 'compile', () => run(ctx, 'compile', cli('ocr-proofread.mjs', 'compile', ctx.paperId)))
@@ -704,7 +723,8 @@ async function afterProofread(ctx, args) {
     const later = STEP_ORDER.slice(STEP_ORDER.indexOf('chinese-numbering') + 1)
     if (later.some(name => ctx.state.steps[name])
       && normalizeMaterializationNumbering(readJson(materializationPath(ctx))).changes.length) {
-      throw new Stop(`中文编号标准化需要重建下游：after-proofread ${ctx.paperId} --redo-from chinese-numbering`)
+      throw new Stop(`中文编号标准化需要重建下游：after-proofread ${ctx.paperId} --redo-from chinese-numbering`,
+        { resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --redo-from chinese-numbering` })
     }
     return run(ctx, 'chinese-numbering', cli('ocr-proofread.mjs', 'numbering', ctx.paperId))
   })
@@ -716,7 +736,11 @@ async function afterProofread(ctx, args) {
   const issues = materialization.issues || []
   if (issues.length && !args.includes('--issues-resolved')) {
     throw new Stop(`Materialization 有 ${issues.length} 条 issues，需要主 Agent 对照原页处理并记入 materialization-edits.json，然后加 --issues-resolved 重跑：\n${
-      issues.map((item) => JSON.stringify(item)).join('\n')}`)
+      issues.map((item) => JSON.stringify(item)).join('\n')}`, {
+      issues, pages: path.relative(root, path.join(ctx.work, 'pages')),
+      writeTo: path.relative(root, path.join(ctx.work, 'materialization-edits.json')),
+      resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --issues-resolved`,
+    })
   }
   await step(ctx, 'presentation', () => run(ctx, 'presentation', cli('ocr-proofread.mjs', 'presentation', ctx.paperId)))
   await step(ctx, 'figure-sizes', async () => {
@@ -826,7 +850,13 @@ async function afterProofread(ctx, args) {
   const prompts = round2Prompts(ctx)
   writeJson(path.join(ctx.fast, 'round2.json'), prompts)
   say(`\n第二轮：并行派发 ${prompts.length} 个 worker（complexity medium）。全部完成后运行 finish。`)
-  for (const { label, prompt } of prompts) say(`\n--- ${label}\n${prompt}`)
+  for (const { label, prompt, outputs, kind } of prompts) {
+    say(`\n--- ${label}\n${prompt}`)
+    enqueue(nextFeed, { kind: 'worker', round: 2, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
+  }
+  enqueue(nextFeed, { kind: 'lecture', label: '讲评与双审', tier: 'strong',
+    detail: '新真题按 docs/import/agent-contract.md「当前公共卷增量与消费者」写讲评并双审；模拟卷跳过' })
+  setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
 }
 
 // ---------- finish ----------
@@ -1760,6 +1790,10 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   say(`- 写作源参考分段：${JSON.stringify(steps['source-references'].result.outline)}`)
   say(`- 拼写审查：${JSON.stringify(steps.spelling.result)}；页数：${JSON.stringify(steps.freeze.result)}`)
   say(`没有阻塞问题再送审：fast-import.mjs submit ${ctx.paperId}（目标 ${target.local ? '本地 Review' : target.origin}）`)
+  enqueue(nextFeed, { kind: 'inspect', label: 'PDF 目检', tier: 'strong',
+    files: productSet(ctx).products.flatMap(product => [`${qa.dir}/contact-${product}.png`, `${qa.dir}/${product}.txt`]),
+    pages: steps.freeze.result, spelling: steps.spelling.result, writingOutline: steps['source-references'].result.outline })
+  setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
 
 // The Candidate upload. Under the batch submission rule it runs only after PDF QA found nothing
@@ -1847,6 +1881,10 @@ export async function finishSubmissionHandoff(ctx, pushed, localPreview, capture
   say(`\n${localPreview ? '已建立本机隔离预览' : '已送审'} ${pushed.revisionId}（${pushed.target}）。`)
   say(`- Screen：${screen.tiles ? `${path.relative(root, qa)}/screen-tile-NN.png（共 ${screen.tiles} 张）${screen.url}` : `未自动截图（${screen.skipped}）`}`)
   say(`抽查 Screen 后运行：fast-import.mjs report ${ctx.paperId}${localPreview ? ' --local-only' : ''} --screen "<抽查了什么>" --pdf "<看了什么>"`)
+  enqueue(nextFeed, { kind: 'inspect', label: 'Screen 抽查', tier: 'strong', url: screen.url ?? null,
+    files: screen.tiles ? Array.from({ length: screen.tiles }, (_, index) =>
+      `${path.relative(root, qa)}/screen-tile-${String(index + 1).padStart(2, '0')}.png`) : [], skipped: screen.skipped ?? null })
+  setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs report ${ctx.paperId}${localPreview ? ' --local-only' : ''} --screen "<抽查了什么>" --pdf "<看了什么>"`)
 }
 
 // ---------- report ----------
@@ -2490,8 +2528,32 @@ export async function invalidateExplanationFigureDownstream(paperId, expectedMat
   return { invalidatedFrom: 'source-references' }
 }
 
+const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'listening-redo', 'submit', 'preview-local', 'report', 'asr-extra'])
+
 async function runCommand(command, paperId, args) {
   const ctx = context(paperId)
+  if (!NEXT_COMMANDS.has(command)) return runCommandBody(ctx, command, args)
+  const resume = `node scripts/import-pipeline/fast-import.mjs ${[command, paperId, ...args].join(' ')}`
+  try {
+    await runCommandBody(ctx, command, args)
+    writeNextFile(ctx.fast, { paperId, command, status: command === 'report' ? 'done' : 'ready', feed: nextFeed })
+  } catch (error) {
+    nextFeed.queue.length = 0
+    if (error instanceof Stop) {
+      enqueue(nextFeed, { kind: 'judgement', tier: 'strong', message: error.message, ...error.details })
+      setNext(nextFeed, error.details.resume ?? resume)
+      writeNextFile(ctx.fast, { paperId, command, status: 'blocked', feed: nextFeed, message: error.message })
+    } else {
+      setNext(nextFeed, null)
+      writeNextFile(ctx.fast, { paperId, command, status: 'failed', feed: nextFeed, message: error.message,
+        log: logFromMessage(error.message) })
+    }
+    throw error
+  }
+  say(`next: ${path.relative(root, path.join(ctx.fast, 'next.json'))}`)
+}
+
+async function runCommandBody(ctx, command, args) {
   if (args.includes('--audio-transcript') && (command !== 'after-proofread'
     || !option(args, '--audio-transcript') || option(args, '--audio-transcript').startsWith('--'))) {
     fail('--audio-transcript <review.json> 仅用于 after-proofread')

@@ -176,6 +176,9 @@ function normalizedAsr(raw, paperId, playbackAudioSha256, durationSeconds) {
   return asr
 }
 
+const OPENING_WHISPER_SNAPSHOT = path.join(homedir(),
+  '.cache/huggingface/hub/models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf')
+
 function transcribe(playbackPath, fixturePath = null) {
   if (fixturePath) return readJson(path.resolve(fixturePath), 'ASR fixture')
   const python = process.env.QUESTION_BANK_LISTENING_ASR_PYTHON
@@ -186,7 +189,10 @@ function transcribe(playbackPath, fixturePath = null) {
       'LISTENING_AUDIO_ASR_UNAVAILABLE',
     )
   }
-  const model = process.env.QUESTION_BANK_LISTENING_ASR_MODEL || 'small.en'
+  // Opening check uses the pinned, already cached Whisper turbo snapshot (Owner 2026-12-07:
+  // turbo replaces small.en); small.en stays only as the fallback where setup has not cached it.
+  const model = process.env.QUESTION_BANK_LISTENING_ASR_MODEL
+    || (existsSync(OPENING_WHISPER_SNAPSHOT) ? OPENING_WHISPER_SNAPSHOT : 'small.en')
   try {
     return JSON.parse(execFileSync(python, [
       path.join(import.meta.dirname, 'transcribe-listening.py'),

@@ -353,7 +353,7 @@ immutable Review records and Owner-only approval/publication gates remain;
 changing the preview entrypoint does not approve or publish the paper.
 
 Imports and their summary/metadata workers run locally, with one writer per paper.
-Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用 `importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
+Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用 `importing-nck1-papers-droid`；云端会话从 Drive 收件、只做本机预览时使用 `importing-papers-cloud`（按 `fast/next.json` 队列推进，Owner 2026-12-07）；已有卷按本合同从实际状态恢复。
 生产送审、批次修订和 Owner 网页发布见[当前规则](#当前送审网页发布owner-2026-12-04-定)。
 Before any Review network access, bind the exact authorized API origin in the
 local `.amp/import-review-origin` file (one HTTP(S) origin, no credentials).

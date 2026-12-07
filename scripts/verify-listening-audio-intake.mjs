@@ -609,14 +609,14 @@ try {
   // Execute the real Python crop path with a model stub: no model download or
   // paid call, and fail if the model ever receives the full 240-second file.
   const pythonResult = execFileSync('python3', ['-c', `
-import sys, types, runpy, wave, importlib.metadata
+import sys, types, runpy, importlib.metadata
 calls = []
 class Model:
     def __init__(self, *args, **kwargs): pass
     def transcribe(self, audio, **kwargs):
-        with wave.open(audio) as sample:
-            assert sample.getnframes() / sample.getframerate() == 180
-        calls.append(audio)
+        # The script hands over decoded 16 kHz mono samples (PyAV 15+ workaround).
+        assert len(audio) / 16000 == 180
+        calls.append(len(audio))
         return [], types.SimpleNamespace(language='en', language_probability=1)
 sys.modules['faster_whisper'] = types.SimpleNamespace(WhisperModel=Model)
 importlib.metadata.version = lambda name: 'fixture'

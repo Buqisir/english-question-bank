@@ -1,0 +1,69 @@
+---
+name: importing-papers-cloud
+description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a local Review preview, driven by fast-import.mjs and its fast/next.json queue. Use in a cloud session when the Owner asks to 导题/试导 papers from Drive; never submits to production. For a Mac/Droid run use importing-nck1-papers-droid."
+---
+
+# 云端导题（精简版）
+
+脚本把能做的机器步骤一次跑完，每条命令结束写 `imports/ocr-proofread/<id>/fast/next.json`。
+你只读 next.json，按其中 `queue` 逐条处理，再运行 `next`。不读整份日志、合同和操作卡；
+`status` 为 `failed` 时只读 `log` 指向的那份日志末尾。用中文回报 Owner，先说结论。
+
+权威仍是 [AGENTS.md](../../../AGENTS.md) 和 [导题合同](../../../docs/import/agent-contract.md)；
+本文件只写云端跑通一卷要用的步骤。遇到这里没写的停单，查合同对应一节，不整份读。
+
+## 0. 环境与边界
+
+- 新线程先确认依赖：`command -v tesseract magick && test -x ~/.local/share/eqbank-listening-asr/bin/python`。
+  缺就运行 `bash .agents/cloud-import-setup.sh`（幂等，首装约 1 分钟，模型约 2 GB 进 `~/.cache/huggingface`）。
+- `export PATH="$HOME/.local/node-24/bin:$PATH"`；Review 绑定必须是 loopback
+  （`cat .amp/import-review-origin` 为 `http://127.0.0.1:…`）。
+- 只做本机预览：用 `preview-local` 和 `report --local-only`，不 `submit`，不碰生产，
+  不批量请求任何生产接口（2026-12-07 事故：串行读 348 卷详情把生产拖到 502）。
+- 跑测试时去掉生产 origin：`env -u QUESTION_BANK_IMPORT_OPS_ORIGIN node --test …`。
+
+## 1. 收件
+
+```bash
+python3 scripts/import-pipeline/drive-inbox.py find <卷名片段>      # 找文件夹 ID
+python3 scripts/import-pipeline/drive-inbox.py get <folderId> <工作目录>   # 试题.pdf / 答案.pdf / 听力.mp3，md5 校验
+```
+
+## 2. 循环
+
+```bash
+node scripts/import-pipeline/fast-import.mjs prep <id> --profile <nck1|national-legacy> \
+  --audio <听力.mp3> --proofreaders <N> -- --paper-name "<卷名>" --provenance "<来源>" \
+  --year <年> --month <月> --source question_source=<试题.pdf> --source official_answers=<答案.pdf>
+cat imports/ocr-proofread/<id>/fast/next.json
+```
+
+按 `queue[].kind` 处理，全部处理完再运行 `next`：
+
+| kind | 做什么 |
+|---|---|
+| `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 由你自己做。worker 只写 `outputs` 里的文件。 |
+| `lecture` | 新真题写讲评并双审（合同「当前公共卷增量与消费者」）；模拟卷跳过。 |
+| `judgement` | 读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件），然后运行 `next`（已带续跑参数）。 |
+| `inspect` | 目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
+
+`next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …`；
+`status: done` 即本卷完成（`local_ready`）。
+
+上游修好后用 `--redo-from <step>` 重跑；第二轮产物按 ID 复用，不要重派 worker。
+
+## 3. 判断规则（只摘要，细节见原 skill 的 Rules）
+
+- 传阅版里明显的拼写、标点、粘连、漏词直接改，并在校对报告写“原文 → 改后 + 理由”；
+  可能改变意思的保留原文并写明原因。生效答案要改，先问 Owner。
+- 听力原文稿：Parakeet TDT v2 与 Whisper large-v3-turbo 一致就按录音改；分歧默认保留印刷原文并写进报告；
+  听核包只在机器无法判定、又影响题目或答案时才出（Owner 2026-12-07）。人名、拼法、数字不自动改。
+- 听力切点由你判到 0.01 秒：起点在首词前的静音里且不含“Text N”提示，终点在末词衰减后
+  0.15–0.3 秒的静音里；v8 机器切点已在静音里且不夹词就原样用。证据窗口漂移用 `asr-extra` 重跑。
+- 永远不为保住旧时间轴、旧绑定或门禁而保留夹词的切点；工具输出错了就修工具并报告。
+- 每个 CLI 门禁保留，不编辑产物绕门禁。
+
+## 4. 交付
+
+用中文报告：本机 Screen 链接、四份 PDF 路径和页数、预处理报告路径、revision id、
+保留的疑点、总耗时（机器秒数取 report 输出的 `machineSeconds`），每项检查标“已做 / 跳过 / 受限”。
