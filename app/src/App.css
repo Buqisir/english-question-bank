@@ -2564,11 +2564,13 @@ button:disabled {
   display: none;
 }
 
+.concierge-desk[data-screen='browse'] .concierge-browse-chips {
+  flex: 0 0 auto;
+}
+
 .concierge-desk[data-screen='browse'] .concierge-command-bar {
-  flex-direction: row;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  /* 首页找题改版第 1 条（2026-12-07）：浏览页也用首页那个大搜索框，胶囊放在框下一行（原来 320 宽的小框挤在胶囊左边）。 */
+  gap: 12px;
 }
 
 .concierge-browse-chips {
@@ -2597,11 +2599,7 @@ button:disabled {
   flex: 1 1 auto;
 }
 
-.concierge-desk[data-screen='browse'] .concierge-intent-bar {
-  flex: 0 0 320px;
-  width: 320px;
-  max-width: 320px;
-}
+
 
 /* 窄屏：五个命令行元素挤在一行会互相重叠。搜索框独占一行，思考模式/筛选/
    计数换到第二行——沿用 .concierge-paper-row 已定的 640px 断点。 */
@@ -3235,7 +3233,8 @@ p.concierge-empty {
 }
 
 .app-shell.home-mode-ai .concierge-desk[data-screen='browse'] {
-  padding-top: 0;
+  /* 首页找题改版第 1 条：浏览页的大搜索框和首页停在同一高度，进出浏览页框不跳。 */
+  padding-top: 40px;
 }
 
 /* Push the headline into the upper third of the viewport. */
@@ -3320,10 +3319,19 @@ p.concierge-empty {
     gap: 8px;
     padding-block: 10px;
   }
-  .concierge-desk[data-screen='browse'] .concierge-intent-bar {
-    flex: 1 1 100%;
-    width: 100%;
-    max-width: none;
+  /* 首页找题改版第 2 条：窄屏胶囊一行横滑，不折成两行。 */
+  .concierge-browse-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--eqb-page-gutter, 16px));
+    padding-inline: var(--eqb-page-gutter, 16px);
+  }
+  .concierge-browse-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .concierge-browse-chips > * {
+    flex: 0 0 auto;
   }
   .app-shell.home-mode-ai .concierge-desk[data-screen='home'] {
     padding-top: 24px;
@@ -3867,16 +3875,16 @@ p.concierge-empty {
    (the year group head above them already carries it); the first grid
    track disappears rather than sitting empty. Search rows (variant=search,
    ungrouped) keep the year column exactly as round 1 shipped it. */
-.concierge-paper-row[data-variant='feed'] .concierge-paper-row-head {
+/* 首页找题改版第 5 条（2026-12-07）：搜索结果行和浏览行同一种（不再有左侧大年份格、中间「命中 N 个篇章 / 推荐理由」一栏）。 */
+.concierge-paper-row .concierge-paper-row-head {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.concierge-paper-row[data-variant='feed'] .concierge-row-expand,
-.concierge-paper-row[data-variant='feed'] .concierge-paper-body {
+.concierge-paper-row .concierge-row-expand {
   display: none;
 }
 
-.concierge-paper-row[data-variant='feed'] .concierge-paper-actions {
+.concierge-paper-row .concierge-paper-actions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3963,12 +3971,9 @@ p.concierge-empty {
 /* 窄屏：三列 grid 会把中列挤成 0 宽（文字竖排溢出），改为标题+操作一行、
    命中信息整行铺下方 */
 @media (max-width: 640px) {
-  .concierge-paper-row-head {
-    grid-template-columns: 40px 1fr auto;
-    gap: 8px 12px;
-  }
-  .concierge-paper-row[data-variant='feed'] .concierge-paper-row-head {
+  .concierge-paper-row .concierge-paper-row-head {
     grid-template-columns: 1fr auto;
+    gap: 8px 12px;
   }
   .concierge-paper-row .concierge-paper-year {
     font-size: 14px; /* 窄屏年份列只有 40px：落到四级字号里的 14，600 粗也放得下四位数 */
@@ -4052,6 +4057,75 @@ p.concierge-empty {
 .concierge-paper-row:focus-within .concierge-paper-sourcetype,
 .concierge-paper-row.is-expanded .concierge-paper-sourcetype {
   background: #FFFFFF;
+}
+
+/* 首页找题改版（2026-12-07）：搜索结果行首的年份，和首页「最近上新」行首年份同一档。 */
+.concierge-paper-inline-year {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-muted);
+}
+
+/* 搜索结果：卷行下面最多两篇命中的篇章，名称 + 一句摘要，命中词加底色（Algolia Snippet / Open Library 的做法）。 */
+.concierge-paper-hits {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.concierge-paper-hit {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--eqb-color-text-muted);
+}
+
+.concierge-paper-hit-name {
+  flex: 0 0 auto;
+  color: var(--eqb-color-text);
+  font-weight: 500;
+}
+
+.concierge-paper-hit-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-paper-hit-more {
+  font-size: 12px;
+}
+
+.concierge-hit-mark {
+  background: color-mix(in srgb, var(--eqb-color-accent-fill) 26%, transparent);
+  color: var(--eqb-color-text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* 结果栏：左边一句结果数（读屏会念），右边「筛选」。 */
+.concierge-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.concierge-results-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--desk-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* home-editorial — 主题升位: plain text line under the headline, replacing

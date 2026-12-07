@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { QuestionBank, RotateCcw } from '../icons'
+import { QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { ConciergePaperRow } from './ConciergePaperRow.tsx'
@@ -119,7 +119,7 @@ export type ConciergeDeskProps = {
 const ROTATING_PLACEHOLDERS = [
   '比如：找一道讲生态恢复的阅读 C，主旨概括',
   '比如：2024 新课标Ⅰ 的七选五',
-  '比如：讲 AI 的说明文，高难',
+  '比如：2025 新课标Ⅰ 阅读 C',
 ] as const
 
 /** Default feed shows this many papers before the "显示全部" expander. */
@@ -176,18 +176,6 @@ function isAllWeakResultsState(
   return state.kind === 'results' && state.hits.length > 0 && state.hits.every((hit) => hit.weak === true)
 }
 
-/**
- * CR-5 SW-1 fix — the true vacuum state is `state.kind === 'results'` with
- * zero hits (a search actually ran and found nothing honest to show), not
- * `state.kind === 'empty'` (no search has run yet). The plan's cut ⑤
- * acceptance line "真空态+起始 chip 呈现" and "乱码 query 必须走到真空态"
- * both name this exact state — a teacher who typed a gibberish query and hit
- * the true "没找到匹配" message must still see the starter chips as the next
- * action, not a dead end.
- */
-function isVacuumResultsState(state: ConciergeRetrievalView['state']): boolean {
-  return state.kind === 'results' && state.hits.length === 0
-}
 
 /**
  * home-editorial round 2 (方向 C) — 年份分组（feed 态 only）.
@@ -229,8 +217,6 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     dataStatus,
     dataError = null,
     onRetryData,
-    thinkingMode,
-    onThinkingModeChange,
     browseActive,
     onEnterBrowse,
     recentlyOpened = [],
@@ -429,7 +415,6 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 比出来（「出现 · 自己占一块的」160ms）快一档（shared-ui/motion.css；2026-11-20 从 80 跟着改）。
   const filterPanelPresence = usePresence(filterPanelExpanded, 120)
   const filterPanelId = useId()
-  const thinkingHintId = useId()
   const activeFilterCount = [
     filters.groupType,
     filters.year,
@@ -528,9 +513,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 结果列表取代 feed，同今天行为); 诚实真空态 (isVacuumResultsState — a
   // search actually ran and found nothing) still shows the feed regardless
   // of browse/filter state, exactly as before this cut.
-  const showFeed =
-    !dataLoading &&
-    (state.kind === 'empty' || isVacuumResultsState(state))
+  // 首页找题改版第 7 条（2026-12-07）：搜了没找到时只留「没找到」卡片和它的退路，不再把首页（接着做、最近上新）
+  // 整套接在下面，搜索页只放搜索的结果；回首页靠 logo 或卡片上的键。
+  const showFeed = !dataLoading && state.kind === 'empty'
   // Filters only make the browse screen while no search is running. Once the
   // teacher has searched, a chip narrows the results in place: same heading,
   // same hero search box, nothing above the filter panel moves. (Before
@@ -556,6 +541,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // Browse retains the full year-grouped catalog and truthful year totals.
   // Only the home additions list below is capped.
   const feedByYear = useMemo(() => groupFeedByYear(defaultFeed), [defaultFeed])
+  // 浏览卷行的篇章数：和大多数卷一样时不显示（首页找题改版第 4 条），只在不一样的卷上露出来。
+  const usualGroupCount = useMemo(() => {
+    const counts = new Map<number, number>()
+    for (const paper of defaultFeed) counts.set(paper.hitCount, (counts.get(paper.hitCount) ?? 0) + 1)
+    let best: number | null = null
+    for (const [count, times] of counts) if (best === null || times > (counts.get(best) ?? 0)) best = count
+    return best
+  }, [defaultFeed])
   const homeRecentFeed = useMemo(
     () => (showFeed && !feedShowsCatalog ? buildRecentFeed(questionGroups, DEFAULT_FEED_PAGE_SIZE) : []),
     [showFeed, feedShowsCatalog, questionGroups],
@@ -624,6 +617,20 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 精确信息匹配。」) or AI paragraph would read as a match next to it.
   const filtersEmptiedResults =
     searchResultsShown && paperResults.length > 0 && filteredPaperResults.length === 0
+  // 结果栏一句话（首页找题改版第 6 条）：几套卷、几个篇章；全是勉强相关时直说「没有完全对上的」。
+  const resultGroupCount = filteredPaperResults.reduce((sum, paper) => sum + paper.hitContext.hitGroupIds.length, 0)
+  const resultsSummaryText =
+    state.kind !== 'results' || filteredPaperResults.length === 0
+      ? ''
+      : isAllWeakResultsState(state)
+        ? `没有完全对上的，下面是相近的 ${filteredPaperResults.length} 套卷`
+        : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章`
+  // 命中摘要里加底色的词：只标老师原样打进去的整词（按空格分开的每一段），不标拆出来的二字碎片，
+  // 免得「说明文」里的「说明」把摘要里不相干的「说明」也标出来。
+  const highlightTerms = useMemo(
+    () => (state.kind === 'results' ? state.query.split(/\s+/).filter((part) => part.length >= 2) : []),
+    [state],
+  )
   const zeroLineEntry =
     activeFilterEntries.find((entry) => entry.key === lastPickedFilter) ?? activeFilterEntries.at(-1)
   // 数据到了，真行从上到下依次淡入（DESIGN §5；shared-ui/useRowReveal.ts）。
@@ -654,7 +661,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 清除键：Owner 2026-11-14 决定 #14，清完把焦点放回输入框。不放的话清除键跟着空字一起卸掉，焦点掉到 body，
                 键盘用户要从页首重新 Tab，鼠标用户也得再点一次输入框才能接着打字。 */}
             <SearchField
-              tier={isBrowseScreen ? 'compact' : 'hero'}
+              tier="hero"
               label="自然语言搜索"
               hooks={{
                 form: 'concierge-intent-bar',
@@ -725,7 +732,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 >
                   模拟
                 </ChipToggle>
-                {browseRecentYears.map((year) => (
+                {browseYears.map((year) => (
                   <ChipToggle
                     key={year}
                     className="concierge-browse-chip"
@@ -735,7 +742,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     {year}
                   </ChipToggle>
                 ))}
-                {browseYears.length > 4 && browseOlderCutoff !== undefined && (
+                {filters.yearBefore !== undefined && browseOlderCutoff !== undefined && (
                   <ChipToggle
                     className="concierge-browse-chip"
                     pressed={filters.yearBefore === browseOlderCutoff}
@@ -775,29 +782,21 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               )}
             </div>
           )}
-          {state.kind !== 'empty' && onThinkingModeChange && (
-            // 说明不占位置（home-editorial 第二轮定的）：鼠标停上去看 title，读屏念 aria-describedby。
-            // 开了以后 AI 规划找题前先推理一步，等得更久（最长 60 秒，关着 20 秒，conciergeSearch.ts）。
-            <label className="concierge-thinking-toggle" title="AI 先多想一步再找题，适合复杂的要求，会慢一些">
-              <input
-                type="checkbox"
-                checked={Boolean(thinkingMode)}
-                aria-describedby={thinkingHintId}
-                onChange={(event) => onThinkingModeChange(event.target.checked)}
-              />
-              思考模式
-              <span id={thinkingHintId} className="visually-hidden">AI 先多想一步再找题，适合复杂的要求，会慢一些</span>
-            </label>
-          )}
-          {state.kind === 'results' && !dataLoading && (
-            // 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时用构件的
-            // 「打开着」样子（桌色底、墨字），原来是把细描边换成石板墨色。
-            // 开的是筛选面板，不是菜单，不加 aria-haspopup；挂 data-opens-popup 让 button.css 认它是弹出类，
-            // 展开时照旧垫桌色（Owner 2026-11-14 第 18 条：就地展开的键不垫，「筛选」保持 11-14 认下的样子）。
+          {state.kind === 'results' && !dataLoading && (paperResults.length > 0 || hasActiveFilters) && (
+            <div className="concierge-results-bar">
+              <p className="concierge-results-summary" role="status">
+                {resultsSummaryText}
+              </p>
+            {/* 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时用构件的
+                「打开着」样子（桌色底、墨字），原来是把细描边换成石板墨色。
+                开的是筛选面板，不是菜单，不加 aria-haspopup；挂 data-opens-popup 让 button.css 认它是弹出类，
+                展开时照旧垫桌色（Owner 2026-11-14 第 18 条：就地展开的键不垫，「筛选」保持 11-14 认下的样子）。
+                首页找题改版第 6 条（2026-12-07）：和结果数同一行，放在右边。 */}
             <Button
               className="concierge-command-filter-toggle"
-              tone="strong"
-              size="lg"
+              tone="subtle"
+              size="md"
+              icon={<Sliders size={16} aria-hidden="true" />}
               aria-expanded={filterPanelExpanded}
               data-opens-popup=""
               aria-controls={filterPanelId}
@@ -805,6 +804,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             >
               筛选{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
             </Button>
+            </div>
           )}
         </div>
 
@@ -937,7 +937,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         </div>
       )}
 
-      {state.kind === 'results' && state.usedFallback && !filtersEmptiedResults && (
+      {/* 首页找题改版第 6 条（2026-12-07）：「已按本地题库精确信息匹配」这类讲系统怎么做的话不再单独占一行；
+          「没有完全对上」并进结果栏那一句。只有 AI 额度用完这件事还单独说（它改变老师下一步做什么）。 */}
+      {state.kind === 'results' && state.usedFallback && !filtersEmptiedResults && state.fallbackReason === 'daily-limit-exceeded' && (
         <Notice kind="info" className="concierge-notice">
           {pickResultsNoticeLine(isAllWeakResultsState(state), state.assistantMessage, state.fallbackReason)}
         </Notice>
@@ -1055,6 +1057,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     onOpenPaperBrowse={onOpenPaperBrowse}
                     onPaperBrowseIntent={onPaperBrowseIntent}
                     hideYear={hideYear}
+                    highlightTerms={highlightTerms}
                     questionGroupById={questionGroupById}
                     expandedSimilarGroupId={expandedSimilarGroupId}
                     similarPassagesRequest={similarPassagesRequest}
@@ -1093,6 +1096,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                         <ConciergePaperRow
                           paper={paper}
                           variant="feed"
+                          showGroupCount={paper.hitCount !== usualGroupCount}
                           expanded={expandedPaperKey === paper.key}
                           onTogglePaper={togglePaper}
                           onOpenDetail={onOpenDetail}

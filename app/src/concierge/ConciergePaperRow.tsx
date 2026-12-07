@@ -46,7 +46,9 @@ import { iconMotionInput } from '../icons/motionInput'
 import { type QuestionGroupCard } from '../domain/questionBank.ts'
 import { collectionDate } from './defaultFeed.ts'
 import { paperHeadline } from './paperHeadline.ts'
-import type { PaperHitContext, PaperResult, PaperResultGroup } from './aggregatePaperResults.ts'
+import { shortPaperName } from './paperShortName.ts'
+import { compactPassageTitle, compactSummary } from './passageText.ts'
+import type { PaperResult, PaperResultGroup } from './aggregatePaperResults.ts'
 import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
 import { Button } from '../shared-ui/Button.tsx'
@@ -68,6 +70,45 @@ function buildHeadline(paper: PaperResult): string {
 }
 
 /**
+ * 首页找题改版第 3 条（2026-12-07）：行上显示去掉套话的短卷名，月份已有小标签时连月份也去掉。
+ * 完整卷名留在 title 和整卷页。
+ */
+function buildShortHeadline(paper: PaperResult, headline: string): string {
+  if (paper.isFallback) return headline
+  // 整卷行（canonical）的 headline 是原卷名，年份还在前面；年份已在组头或行首，这里先去掉。
+  const withoutYear = paper.year ? headline.replace(new RegExp(`^\\s*${paper.year}\\s*年?\\s*`), '') || headline : headline
+  return shortPaperName(withoutYear, { stripMonth: Boolean(paper.year && paper.month) }) || headline
+}
+
+/** 搜索结果：命中词（≥2 个字或一个英文词）在摘要里加底色；不改摘要本身。 */
+const HIGHLIGHT_STOP_WORDS = new Set(['主题', '话题', '题型', '一道', '一篇', '文章', '阅读', '相关'])
+
+function splitHighlight(text: string, terms: readonly string[]): ReactNode[] {
+  const usable = terms.map((term) => term.trim()).filter((term) => term.length >= 2 && !HIGHLIGHT_STOP_WORDS.has(term))
+  if (usable.length === 0) return [text]
+  const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const pattern = new RegExp(`(${usable.sort((a, b) => b.length - a.length).map(escape).join('|')})`, 'gi')
+  return text.split(pattern).map((part, index) =>
+    index % 2 === 1 ? <mark key={index} className="concierge-hit-mark">{part}</mark> : part,
+  )
+}
+
+/** 摘要太长时从第一个命中词前面一点开始截，保证命中词看得见。 */
+function snippetAround(text: string, terms: readonly string[], max = 64): string {
+  if (text.length <= max) return text
+  const lower = text.toLowerCase()
+  let first = -1
+  for (const term of terms) {
+    if (term.trim().length < 2) continue
+    const at = lower.indexOf(term.trim().toLowerCase())
+    if (at >= 0 && (first < 0 || at < first)) first = at
+  }
+  const start = first > 12 ? first - 12 : 0
+  const slice = text.slice(start, start + max)
+  return `${start > 0 ? '…' : ''}${slice}${start + max < text.length ? '…' : ''}`
+}
+
+/**
  * Distinct topic-label leaves ("生态环境", not the full
  * "人与自然-自然生态-生态环境" path) across every matched group inside this
  * paper row, in first-seen order. Capped small — this is a scan aid on the
@@ -83,30 +124,6 @@ function buildTopicChips(paper: PaperResult, max = 3): string[] {
     if (seen.size >= max) break
   }
   return Array.from(seen)
-}
-
-/**
- * Cut 6 — badge wording switches by hit scope. The badge text uses
- * `paper.hitCount` as the dynamic count so existing verify regexes
- * (`/命中\s*\{paper\.hitCount\}\s*[组个]\s*[篇组]/`) keep matching.
- *
- * - 'passage' (V1's only emitted scope): "命中 N 个篇章"
- * - 'paper'   : "试卷匹配 · N 个篇章可选"  (reserved for a future intent)
- * - 'mixed'   : "试卷 + N 个篇章命中"      (reserved for a future intent)
- *
- * The renderer always prints `paper.hitCount` (not `hitContext.hitGroupIds.length`)
- * so we have one statement that ties UI text to the source-of-truth count
- * the existing verify already pins.
- */
-function badgePrefix(scope: PaperHitContext['scope']): string {
-  if (scope === 'paper') return '试卷匹配 · '
-  if (scope === 'mixed') return '试卷 + '
-  return '命中 '
-}
-function badgeSuffix(scope: PaperHitContext['scope']): string {
-  if (scope === 'paper') return ' 个篇章可选'
-  if (scope === 'mixed') return ' 个篇章命中'
-  return ' 个篇章'
 }
 
 /** Only whole-paper Screen admission advertises a whole-paper entry. */
@@ -181,6 +198,10 @@ export type ConciergePaperRowProps = {
   hideYear?: boolean
   /** Home-only two-line catalog entry; browse/search retain their compact rows. */
   recentAddition?: boolean
+  /** 浏览：篇章数和大多数卷一样时不显示（首页找题改版第 4 条）。 */
+  showGroupCount?: boolean
+  /** 搜索：在命中摘要里加底色的词。 */
+  highlightTerms?: readonly string[]
 
   /** similar-passages-entry (E6): full corpus lookup, single expanded-groupId
    * slot, and its request state — threaded straight through to each row's
@@ -204,6 +225,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
     variant = 'search',
     hideYear = false,
     recentAddition = false,
+    showGroupCount = true,
+    highlightTerms = [],
     questionGroupById,
     expandedSimilarGroupId,
     similarPassagesRequest,
@@ -219,6 +242,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   }, [intentOwner, onPaperBrowseIntent, rowPaperId])
 
   const headline = buildHeadline(paper)
+  const shortHeadline = buildShortHeadline(paper, headline)
   const sourceTypeLabel = buildSourceTypeLabel(paper)
   const collected = recentAddition ? collectionDate(paper.importedAt) : null
   const topicChips = buildTopicChips(paper)
@@ -262,6 +286,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   }, [expanded, paper.hitContext.primaryGroupId])
 
   const hitIds = new Set(paper.hitContext.hitGroupIds)
+  // 收起时卷行下面列出最多 2 篇命中的篇章（名称 + 截一句摘要，命中词加底色），代替原来的「命中 N 个篇章 / 推荐理由」。
+  const hitRows = sortByPaperOrder(paper.groups.filter(({ group }) => hitIds.has(group.id)), (item) => item.group).slice(0, expanded ? 0 : 2)
 
   return (
     <article
@@ -280,11 +306,6 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
         padding={recentAddition ? 'home' : 'paper'}
         action={{ kind: 'button', label: rowLabel, onClick: () => onTogglePaper(paper.key), expanded, controls: detailId }}
       >
-      {variant !== 'feed' && (
-        <div className="concierge-paper-year" aria-hidden="true">
-          {hideYear ? '' : paper.year ?? '—'}
-        </div>
-      )}
 
       <div className="concierge-paper-anchor">
         {recentAddition && (
@@ -312,12 +333,15 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
               {/* 原来标题本身是一个展开键；2026-11-15 起整行目标（Row 的 action）就是展开键，标题回成一行字。 */}
               <span className="concierge-recent-title">
                 {paper.year && <span className="concierge-recent-year">{paper.year}</span>}
-                {headline}
+                <span title={paper.paperName || headline}>{shortHeadline}</span>
               </span>
             </>
           ) : (
             <div className="concierge-paper-title-line">
-              <strong className="concierge-paper-headline" title={headline}>{headline}</strong>
+              {variant !== 'feed' && paper.year && (
+                <span className="concierge-paper-inline-year" aria-hidden={hideYear || undefined}>{paper.year}</span>
+              )}
+              <strong className="concierge-paper-headline" title={paper.paperName || headline}>{shortHeadline}</strong>
               {paper.year && paper.month && (
                 <time className="concierge-paper-sourcetype" dateTime={`${paper.year}-${String(paper.month).padStart(2, '0')}`}>
                   {paper.month}月
@@ -328,43 +352,34 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
               )}
             </div>
           )}
-          {topicChips.length > 0 && (
+          {variant === 'feed' && topicChips.length > 0 && (
             <p className="concierge-paper-topics-line" aria-label="题组主题">
               {topicChips.join(' · ')}
             </p>
           )}
+          {variant !== 'feed' && hitRows.length > 0 && (
+            <ul className="concierge-paper-hits" aria-label="命中的篇章">
+              {hitRows.map(({ group }) => {
+                const summary = compactSummary(group)
+                return (
+                  <li key={group.id} className="concierge-paper-hit">
+                    <span className="concierge-paper-hit-name">{compactPassageTitle(group)}</span>
+                    {summary && <span className="concierge-paper-hit-text">{splitHighlight(snippetAround(summary, highlightTerms), highlightTerms)}</span>}
+                  </li>
+                )
+              })}
+              {hitIds.size > hitRows.length && (
+                <li className="concierge-paper-hit concierge-paper-hit-more">还有 {hitIds.size - hitRows.length} 篇命中，展开看全部</li>
+              )}
+            </ul>
+          )}
         </div>
-      </div>
-
-      <div className="concierge-paper-body">
-        <p className="concierge-paper-meta">
-          {/* feed=库存事实「全卷 · N 篇章」；搜索=命中语义。二者互斥不叠报
-              （曾双渲重复报数），且搜索场景 hitCount 是命中数≠篇章总数，
-              不得冠「全卷」。 */}
-          <span
-            className="concierge-paper-hitcount"
-            data-ra-hit-scope={paper.hitContext.scope}
-          >
-            {variant === 'feed'
-              ? `${paper.hitCount} 篇章`
-              : `${badgePrefix(paper.hitContext.scope)}${paper.hitCount}${badgeSuffix(paper.hitContext.scope)}`}
-          </span>
-        </p>
-        {paper.hitContext.displayReason && (
-          <p
-            className="concierge-paper-reason"
-            title={paper.hitContext.displayReason}
-          >
-            <span className="concierge-group-reason-label">推荐理由：</span>
-            <span>{paper.hitContext.displayReason}</span>
-          </p>
-        )}
       </div>
 
       <div className="concierge-paper-actions" aria-label="来源卷操作">
         {recentAddition && collected ? (
           <time className="concierge-recent-date" dateTime={collected.iso}>{collected.label}</time>
-        ) : variant === 'feed' ? (
+        ) : variant === 'feed' && showGroupCount ? (
           <span className="concierge-paper-hitcount">{paper.hitCount} 篇章</span>
         ) : null}
         {!rowPaperId && <span className="concierge-paper-hitcount">整卷未上线</span>}
@@ -388,15 +403,9 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
             看整卷
           </Button>
         )}
-        {variant === 'feed' ? (
-          <span className="concierge-row-chevron" aria-hidden="true">
-            <ChevronDown size={14} />
-          </span>
-        ) : (
-          <span className="concierge-row-expand-hint" aria-hidden="true">
-            {expanded ? '收起' : '展开题组'} <DisclosureIcon size={12} expanded={expanded} />
-          </span>
-        )}
+        <span className="concierge-row-chevron" aria-hidden="true">
+          <ChevronDown size={14} />
+        </span>
       </div>
       </Row>
 
