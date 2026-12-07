@@ -56,7 +56,7 @@ import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMate
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, legacyPreviewStatuses,
   loadLocalReviewedListening, reviewManifest, withLocalReviewEvidence } from './review.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
-import { groupGistIssues, groupKeywordIssues } from '../../server/paper-import-ai/groupKeywords.mjs'
+import { groupNotesCheck } from './lib-group-notes.mjs'
 import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME,
   mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
@@ -983,44 +983,23 @@ async function installSummaries(ctx) {
     keywordGroups: notes.length, gists: notes.filter((note) => note.gist).length }
 }
 
-// Keywords and the application gist come back with each summary part. Every problem is
-// listed at once so one round with the part's writer fixes them all.
+// Every problem is listed at once so one round with the part's writer fixes them all.
 export function groupNotes(ctx) {
-  const notes = [], problems = []
-  for (const part of ctx.state.data.summaryParts) {
-    const index = path.basename(part.file).match(/\d+/u)[0]
-    const partRequest = readJson(part.file)
-    const authored = readJson(path.join(ctx.fast, 'summaries-parts', `part-${index}.json`))
-    const gists = new Set((partRequest.gistGroups || []).map((group) => group.groupId))
-    const expected = [...partRequest.groups.map((group) => group.groupId), ...gists]
-    const byGroup = new Map()
-    for (const note of Array.isArray(authored.groupNotes) ? authored.groupNotes : []) {
-      if (!expected.includes(note?.groupId)) { problems.push(`part-${index} 的 groupNotes 含本分片以外的题组 ${note?.groupId}`); continue }
-      if (byGroup.has(note.groupId)) { problems.push(`part-${index} 的 ${note.groupId} 重复`); continue }
-      byGroup.set(note.groupId, note)
-    }
-    for (const groupId of expected) {
-      const note = byGroup.get(groupId)
-      if (!note) { problems.push(`part-${index} 缺 ${groupId} 的关键词`); continue }
-      const extra = Object.keys(note).filter((key) => !['groupId', 'keywords', 'gist'].includes(key))
-      if (extra.length) problems.push(`part-${index} ${groupId} 多了字段 ${extra.join('、')}`)
-      for (const issue of groupKeywordIssues(note.keywords)) problems.push(`part-${index} ${groupId}：${issue}`)
-      if (gists.has(groupId)) for (const issue of groupGistIssues(note.gist)) problems.push(`part-${index} ${groupId}：${issue}`)
-      else if (Object.hasOwn(note, 'gist')) problems.push(`part-${index} ${groupId}：只有应用文写 gist`)
-      notes.push({ groupId, keywords: note.keywords, ...(gists.has(groupId) ? { gist: note.gist } : {}) })
-    }
-  }
-  if (problems.length) fail(`摘要分片的关键词或应用文大意不合格：${problems.join('；')}。交回写该分片的摘要 worker，只改 groupNotes，再运行 finish。`)
+  const { notes, problems } = groupNotesCheck(ctx.fast, ctx.state.data.summaryParts)
+  if (problems.length) fail(`摘要分片的关键词或应用文大意不合格：${problems.map((problem) => problem.message).join('；')}。交回写该分片的摘要 worker，只改 groupNotes，再运行 finish。`)
   return notes
 }
 
 // The metadata writer does not author keywords; they are merged into its authored copy.
-function authoredWithNotes(ctx, authored) {
+export function authoredWithNotes(ctx, authored) {
   const notesFile = path.join(ctx.fast, 'group-notes.json')
   if (!existsSync(notesFile)) return authored
   const notes = new Map(readJson(notesFile).map((note) => [note.groupId, note]))
   const value = readJson(authored)
   for (const group of value.groups || []) {
+    // Only the summary writer's checked notes count; drop anything the metadata writer added.
+    delete group.keywords
+    delete group.gist
     const note = notes.get(group.groupId)
     if (!note) continue
     group.keywords = note.keywords

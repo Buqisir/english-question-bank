@@ -9,7 +9,7 @@ Return one `groupNotes` entry per group in `groups` and per group in `gistGroups
 
 Keywords, 6 to 8 per group:
 
-- Chinese words or short noun phrases, 2 to 12 characters each, one concept per item,
+- Chinese words or short noun phrases, 1 to 12 characters each, one concept per item,
   most important first. Write the Chinese concept even though the passage is in English.
 - Say what the passage is about: the core things, people's roles, events, problems and
   viewpoints. A core concept that the passage repeats through synonyms still counts
