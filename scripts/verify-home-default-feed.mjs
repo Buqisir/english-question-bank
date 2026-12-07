@@ -170,9 +170,10 @@ console.log('\nTest 5: ConciergeDesk renders the feed only on the browse surface
     /state\.kind === ['"]empty['"]/.test(showFeedMatch),
     showFeedMatch,
   )
+  // 首页找题改版（Owner 2026-12-07）：搜了没找到时不再把首页各栏接在下面。
   assert(
-    'showFeed reuses isVacuumResultsState (true vacuum: results + zero hits)',
-    /isVacuumResultsState\(state\)/.test(showFeedMatch),
+    'showFeed no longer shows the feed after a zero-hit search',
+    !/isVacuumResultsState/.test(showFeedMatch),
     showFeedMatch,
   )
   // The feed block itself must be gated on showFeed, not on a broader condition.
@@ -239,8 +240,8 @@ console.log('\nTest 9: feed rows reuse ConciergePaperRow with the same wiring as
   assert('feed rows pass variant="feed"', /variant="feed"/.test(feedBlockMatch), '')
   const paperRow = readSrc('app/src/concierge/ConciergePaperRow.tsx')
   assert(
-    'ConciergePaperRow renders the 全卷 badge for the feed variant (single count, no double-reporting)',
-    /variant === 'feed'[\s\S]{0,80}\$\{paper\.hitCount\} 篇章/.test(paperRow),
+    'feed variant shows the 篇章 count only when it differs from the usual count (showGroupCount)',
+    /variant === 'feed' && showGroupCount[\s\S]{0,120}\{paper\.hitCount\} 篇章/.test(paperRow),
     '',
   )
   assert(
@@ -249,8 +250,8 @@ console.log('\nTest 9: feed rows reuse ConciergePaperRow with the same wiring as
     '',
   )
   assert(
-    'search variant keeps 命中 badge wording (default unchanged)',
-    /badgePrefix\(paper\.hitContext\.scope\)/.test(paperRow),
+    'search variant lists hit passages instead of a 命中 badge (首页找题改版 2026-12-07)',
+    /className="concierge-paper-hits"/.test(paperRow) && !/badgePrefix/.test(paperRow),
     '',
   )
 }
@@ -329,12 +330,8 @@ console.log('\nTest 13: forbidden-scope guard — conciergeSearch.ts / aggregate
 console.log('\nTest 21: home-editorial — row-first year column + retired groupType strip')
 {
   const paperRow = readSrc('app/src/concierge/ConciergePaperRow.tsx')
-  assert('ConciergePaperRow renders a concierge-paper-year column', /concierge-paper-year/.test(paperRow), '')
-  assert(
-    'groupType strip replaced by fixed "全卷 · N 篇章" (N = paper.hitCount)',
-    /\$\{paper\.hitCount\} 篇章/.test(paperRow),
-    '',
-  )
+  // 首页找题改版（2026-12-07）：年份列退役，搜索行年份改成卷名前一个小字。
+  assert('ConciergePaperRow renders the year inline (year column retired)', /concierge-paper-inline-year/.test(paperRow) && !/concierge-paper-year\b/.test(paperRow), '')
   assert(
     '卷种标注 uses the Songti serif token (owner 2026-07-09 拍板)',
     /\.concierge-paper-sourcetype[\s\S]{0,200}background:\s*var\(--eqb-color-desk\)/.test(readSrc('app/src/App.css')),
@@ -347,16 +344,16 @@ console.log('\nTest 23: home-editorial round 2 (方向 C) — feed rows drop the
 {
   const paperRow = readSrc('app/src/concierge/ConciergePaperRow.tsx')
   assert(
-    'year column conditionally rendered only for variant !== feed',
-    /variant !== ['"]feed['"] && \([\s\S]{0,120}concierge-paper-year/.test(paperRow),
+    'inline year rendered only for variant !== feed',
+    /variant !== ['"]feed['"] && paper\.year && \([\s\S]{0,120}concierge-paper-inline-year/.test(paperRow),
     '',
   )
   assert('article carries data-variant={variant} for CSS gating', /data-variant=\{variant\}/.test(paperRow), '')
 
   const css = readSrc('app/src/App.css')
   assert(
-    "feed-variant row overrides grid-template-columns (year track dropped)",
-    /\.concierge-paper-row\[data-variant='feed'\]\s+\.concierge-paper-row-head\s*\{[^}]*grid-template-columns/.test(css),
+    'paper rows use one two-track grid (no year track)',
+    /\.concierge-paper-row \.concierge-paper-row-head\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\) auto;/.test(css),
     '',
   )
 }
@@ -399,8 +396,8 @@ console.log('\nTest 25: home-editorial round 2 — 命令行一行 (search + thi
 {
   const desk = readSrc('app/src/concierge/ConciergeDesk.tsx')
   assert('concierge-command-bar wraps the intent bar', /concierge-command-bar/.test(desk), '')
-  assert('browse chips include 全部 / 真题 / 模拟', /全部[\s\S]{0,400}真题[\s\S]{0,400}模拟/.test(desk), '')
-  assert('browse year chips render the four most recent years', /browseRecentYears\.map\(\(year\)/.test(desk) && /browseYears\.slice\(0, 4\)/.test(desk), '')
+  assert('browse chips include 全部 / 真题 / 模拟 (模拟 only when the bank has mock papers)', /全部[\s\S]{0,400}真题[\s\S]{0,1200}hasMockPapers[\s\S]{0,400}模拟/.test(desk), '')
+  assert('browse year chips render every year (首页找题改版 2026-12-07)', /browseYears\.map\(\(year\)/.test(desk), '')
   assert('browse older years collapse to a 更早 chip', /更早/.test(desk) && /selectBrowseOlder/.test(desk), '')
   assert('browse rows do not render a hover + add control', !/showHoverAdd|concierge-row-add/.test(desk), '')
   assert('full catalog count remains available for browse and recovery', /const catalogPaperCount = catalogFeed.length/.test(desk), '')
@@ -465,11 +462,6 @@ console.log('\nTest 27: home-blank — feed gate moves from bare state.kind===\'
   assert(
     "showFeed's empty-state branch is state.kind === 'empty' (home always shows the date stream)",
     /state\.kind === ['"]empty['"]/.test(showFeedMatch) && !/browseSurfaceActive && state\.kind === ['"]empty['"]/.test(showFeedMatch),
-    showFeedMatch,
-  )
-  assert(
-    'true-vacuum branch (isVacuumResultsState) still shows the feed regardless of browse/filter state',
-    /isVacuumResultsState\(state\)/.test(showFeedMatch),
     showFeedMatch,
   )
 }

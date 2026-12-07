@@ -4001,27 +4001,6 @@ p.concierge-empty {
     grid-template-columns: 1fr auto;
     gap: 8px 12px;
   }
-  .concierge-paper-row .concierge-paper-year {
-    font-size: 14px; /* 窄屏年份列只有 40px：落到四级字号里的 14，600 粗也放得下四位数 */
-  }
-  .concierge-paper-row .concierge-paper-body {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    min-width: 0;
-  }
-}
-
-/* home-editorial — row-first year column (行首独立列). Kept aria-hidden on
-   the element itself; the article's aria-label already carries the full
-   headline text a screen reader needs (year not repeated there either —
-   Should Watch, see buildHeadline / stripLeadingYearToken). */
-.concierge-paper-year {
-  font-size: 20px; /* DESIGN §3 Year：20/600，和浏览页年份组头一档 */
-  font-weight: 600;
-  color: var(--desk-ink);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  line-height: 1;
 }
 
 .concierge-paper-anchor {
@@ -4131,13 +4110,6 @@ p.concierge-empty {
   font-size: 12px;
 }
 
-.concierge-hit-mark {
-  background: color-mix(in srgb, var(--eqb-color-accent-fill) 26%, transparent);
-  color: var(--eqb-color-text);
-  border-radius: 3px;
-  padding: 0 2px;
-}
-
 /* 结果栏：左边一句结果数（读屏会念），右边「筛选」。 */
 .concierge-results-bar {
   display: flex;
@@ -4165,31 +4137,10 @@ p.concierge-empty {
   text-overflow: ellipsis;
 }
 
-.concierge-paper-body {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.concierge-paper-meta {
-  margin: 0;
-  font-size: 12px;
-  color: var(--desk-muted);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
 .concierge-paper-hitcount {
   font-weight: 400;
   font-size: 13px;
   color: var(--eqb-color-text-muted);
-}
-
-.concierge-paper-row[data-variant='feed'] .concierge-paper-meta {
-  display: none;
 }
 
 .concierge-paper-row[data-variant='feed'] .concierge-paper-hitcount {
@@ -4199,16 +4150,6 @@ p.concierge-empty {
 .concierge-paper-row[data-variant='feed'] .concierge-paper-actions .concierge-paper-hitcount,
 .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text + .concierge-paper-hitcount {
   display: inline;
-}
-
-.concierge-paper-reason {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--desk-muted); /* 推荐理由是老师判断依据，正文级对比度（≥4.5:1），不用极弱墨 */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .concierge-paper-actions {
@@ -4373,20 +4314,6 @@ p.concierge-empty {
   color: var(--eqb-color-text-muted);
 }
 
-.concierge-group-row-reason {
-  margin: 0;
-  font-size: 12px;
-  color: var(--desk-muted);
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.concierge-group-reason-label {
-  color: var(--desk-muted); /* 全角冒号自带右边空白，不再加 margin，否则看着像两个空格 */
-}
-
 /* 非命中行整体降灰 — plain ink-faint, no side-stripe/no gradient tint. */
 .concierge-group-row.is-dim .concierge-group-row-title,
 .concierge-group-row.is-dim .concierge-group-row-summary,
@@ -4521,31 +4448,15 @@ p.concierge-empty {
   --sa-chrome-muted: var(--eqb-color-text-secondary, #3F525B);
 }
 
-/* ===== 原型：首页找题第二轮 A / B（待 Owner 挑，挑完删掉没选的） ===== */
-.concierge-paper-facts { display: none; }
-html[data-proto='a'] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) 200px auto; }
-html[data-proto='a'] .concierge-paper-facts { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin: 0; font-size: 12px; color: var(--desk-muted); font-variant-numeric: tabular-nums; }
-html[data-proto='a'] .concierge-paper-fact[data-strong] { color: var(--eqb-color-accent); font-weight: 500; }
-html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
-html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .eqb-row[data-padding='paper'],
-html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-row-head { padding-block: 6px; min-height: 44px; }
-html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
-html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
-html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
-html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-row-head { padding-block: 6px; min-height: 44px; }
-html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
-html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
-html[data-proto='c'] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) auto auto; }
-html[data-proto='c'] .concierge-paper-facts { display: flex; margin: 0; font-size: 12px; }
-html[data-proto='c'] .concierge-paper-fact:not([data-strong]) { display: none; }
-html[data-proto='c'] .concierge-paper-fact[data-strong] { color: var(--eqb-color-accent); font-weight: 500; }
+/* 首页浏览卷行（2026-12-07 Owner 定 C 版）：桌面一卷一行，卷名和代表主题并排；窄屏回成两行。
+ * 行高、内衬走共享 Row 的 dense 档（row.css）。 */
+.concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
+.concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
+.concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
+.concierge-paper-indraft { font-size: 12px; color: var(--eqb-color-accent); font-weight: 500; white-space: nowrap; }
+.concierge-paper-indraft[data-at='title'] { display: none; }
 @media (max-width: 640px) {
-  html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text,
-  html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: column; gap: 2px; }
-  html[data-proto='c'] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) auto; }
-  html[data-proto='c'] .concierge-paper-facts { grid-column: 1; grid-row: 2; }
-}
-@media (max-width: 640px) {
-  html[data-proto] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) auto; }
-  html[data-proto] .concierge-paper-row .concierge-paper-anchor-text { max-width: 100%; }
+  .concierge-paper-indraft[data-at='title'] { display: inline; }
+  .concierge-paper-indraft[data-at='actions'] { display: none; }
+  .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
 }

@@ -134,16 +134,12 @@ assert(
   'ConciergeDeskProps must include thinkingMode?: boolean',
 )
 
+// 首页找题改版（Owner 2026-12-07「我们不是不接思考模式了吗」）：首页不再出「思考模式」开关；
+// 后端参数留到 BUB-324 去掉 AI 那一步一起删。
 assert(
-  '(d2) ConciergeDesk renders a checkbox for thinking toggle',
-  /type=["']checkbox["']/.test(conciergeDesk),
-  'ConciergeDesk must render an <input type="checkbox"> for the thinking toggle',
-)
-
-assert(
-  '(d3) ConciergeDesk renders 思考模式 label',
-  /思考模式/.test(conciergeDesk),
-  'ConciergeDesk must render a label containing 思考模式',
+  '(d2) ConciergeDesk no longer renders the thinking toggle',
+  !/type=["']checkbox["']/.test(conciergeDesk) && !/思考模式/.test(conciergeDesk),
+  'ConciergeDesk must not render the 思考模式 checkbox',
 )
 
 // ── Summary ───────────────────────────────────────────────────────────────────

@@ -22,6 +22,10 @@
   padding: 10px 14px;
 }
 
+.eqb-row[data-padding='dense'] {
+  padding: 6px 14px;
+}
+
 .eqb-row[data-padding='home'] {
   padding: var(--eqb-space-3) var(--eqb-space-4);
 }

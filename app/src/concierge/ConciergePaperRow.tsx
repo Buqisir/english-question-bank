@@ -47,12 +47,13 @@ import { type QuestionGroupCard } from '../domain/questionBank.ts'
 import { collectionDate } from './defaultFeed.ts'
 import { paperHeadline } from './paperHeadline.ts'
 import { shortPaperName } from './paperShortName.ts'
-import { compactPassageTitle, compactSummary, topicLeaf } from './passageText.ts'
+import { compactPassageTitle, compactSummary, HIGHLIGHT_STOP_WORDS, topicLeaf } from './passageText.ts'
 import type { PaperResult, PaperResultGroup } from './aggregatePaperResults.ts'
 import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
 import { Button } from '../shared-ui/Button.tsx'
 import { Row } from '../shared-ui/Row.tsx'
+import { HighlightText } from '../shared-ui/HighlightText.tsx'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
@@ -89,33 +90,6 @@ function headlineTitle(paper: PaperResult, shortHeadline: string): string {
   return shortHeadline === '浙江卷' && !full.includes('浙江') ? `${full}（1 月考试，按月份认作浙江卷）` : full
 }
 
-/** 搜索结果：命中词（≥2 个字或一个英文词）在摘要里加底色；不改摘要本身。 */
-const HIGHLIGHT_STOP_WORDS = new Set(['主题', '话题', '题型', '一道', '一篇', '文章', '阅读', '相关'])
-
-function splitHighlight(text: string, terms: readonly string[]): ReactNode[] {
-  const usable = terms.map((term) => term.trim()).filter((term) => term.length >= 2 && !HIGHLIGHT_STOP_WORDS.has(term))
-  if (usable.length === 0) return [text]
-  const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const pattern = new RegExp(`(${usable.sort((a, b) => b.length - a.length).map(escape).join('|')})`, 'gi')
-  return text.split(pattern).map((part, index) =>
-    index % 2 === 1 ? <mark key={index} className="concierge-hit-mark">{part}</mark> : part,
-  )
-}
-
-/** 摘要太长时从第一个命中词前面一点开始截，保证命中词看得见。 */
-function snippetAround(text: string, terms: readonly string[], max = 64): string {
-  if (text.length <= max) return text
-  const lower = text.toLowerCase()
-  let first = -1
-  for (const term of terms) {
-    if (term.trim().length < 2) continue
-    const at = lower.indexOf(term.trim().toLowerCase())
-    if (at >= 0 && (first < 0 || at < first)) first = at
-  }
-  const start = first > 12 ? first - 12 : 0
-  const slice = text.slice(start, start + max)
-  return `${start > 0 ? '…' : ''}${slice}${start + max < text.length ? '…' : ''}`
-}
 
 /**
  * Distinct topic-label leaves ("生态环境", not the full
@@ -205,16 +179,6 @@ export type ConciergePaperRowProps = {
    * browsing — nothing was searched, so the badge must not claim a hit.
    */
   variant?: 'search' | 'feed'
-  /**
-   * C7 (trust-cracks) — 搜索结果年份列去复读: when this row directly follows
-   * another row with the same year in a flat search list, the desk passes
-   * `hideYear` so the year column renders blank instead of repeating the
-   * digits down the column. The row's aria-label always carries the year
-   * regardless (see below), so a screen reader loses nothing. Ignored for
-   * `variant='feed'` (feed rows already don't render the year column at all —
-   * they're grouped under a year head instead).
-   */
-  hideYear?: boolean
   /** Home-only two-line catalog entry; browse/search retain their compact rows. */
   recentAddition?: boolean
   /** 浏览：篇章数和大多数卷一样时不显示（首页找题改版第 4 条）。 */
@@ -246,7 +210,6 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
     onOpenPaperBrowse,
     onPaperBrowseIntent,
     variant = 'search',
-    hideYear = false,
     recentAddition = false,
     showGroupCount = true,
     highlightTerms = [],
@@ -311,8 +274,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   }, [expanded, paper.hitContext.primaryGroupId])
 
   const hitIds = new Set(paper.hitContext.hitGroupIds)
-  // 原型（首页找题第二轮方案 A，待 Owner 挑）：右侧可比较的两件事——几篇有讲评、草稿卷里已有几篇。
-  const analysisCount = paper.groups.filter(({ group }) => group.hasPaperSurfaceAnalysis).length
+  // 2026-12-07 Owner 定 C 版：卷行右边只在草稿卷已用过这套卷的篇章时提一句（讲评数每套卷都一样，不列）。
   const inDraftCount = paper.groups.filter(({ group }) => group.draftPaperButtonState === 'in_current_draft').length
   // 收起时卷行下面列出最多 2 篇命中的篇章（名称 + 截一句摘要，命中词加底色），代替原来的「命中 N 个篇章 / 推荐理由」。
   const hitRows = sortByPaperOrder(paper.groups.filter(({ group }) => hitIds.has(group.id)), (item) => item.group).slice(0, expanded ? 0 : 2)
@@ -331,7 +293,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
       <Row
         as="div"
         className="concierge-paper-row-head"
-        padding={recentAddition ? 'home' : 'paper'}
+        padding={recentAddition ? 'home' : variant === 'feed' ? 'dense' : 'paper'}
+        size={!recentAddition && variant === 'feed' ? 'sm' : 'md'}
         action={{ kind: 'button', label: rowLabel, onClick: () => onTogglePaper(paper.key), expanded, controls: detailId }}
       >
 
@@ -367,7 +330,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
           ) : (
             <div className="concierge-paper-title-line">
               {variant !== 'feed' && paper.year && (
-                <span className="concierge-paper-inline-year" aria-hidden={hideYear || undefined}>{paper.year}</span>
+                <span className="concierge-paper-inline-year" aria-hidden="true">{paper.year}</span>
               )}
               <strong className="concierge-paper-headline" title={headlineTitle(paper, shortHeadline)}>{shortHeadline}</strong>
               {paper.year && paper.month && (
@@ -378,6 +341,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
               {sourceTypeLabel === '真题' && (
                 <span className="concierge-paper-sourcetype">{sourceTypeLabel}</span>
               )}
+              {/* 窄屏行尾只放得下两个图标，「草稿卷已用」挪到卷名这一行；宽屏这份藏起来，用行尾那份（同时只出一份，读屏不念两遍）。 */}
+              {inDraftCount > 0 && <span className="concierge-paper-indraft" data-at="title">已用 {inDraftCount} 篇</span>}
             </div>
           )}
           {variant === 'feed' && topicChips.length > 0 && (
@@ -392,7 +357,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
                 return (
                   <li key={group.id} className="concierge-paper-hit">
                     {!hideHitName && <span className="concierge-paper-hit-name">{compactPassageTitle(group)}</span>}
-                    {summary && <span className="concierge-paper-hit-text">{splitHighlight(snippetAround(summary, highlightTerms), highlightTerms)}</span>}
+                    {summary && <HighlightText className="concierge-paper-hit-text" text={summary} terms={highlightTerms} stopWords={HIGHLIGHT_STOP_WORDS} snippet={64} />}
                   </li>
                 )
               })}
@@ -404,11 +369,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
         </div>
       </div>
 
-      <p className="concierge-paper-facts">
-        <span className="concierge-paper-fact">{analysisCount > 0 ? `讲评 ${analysisCount}/${paper.groups.length}` : '暂无讲评'}</span>
-        <span className="concierge-paper-fact" data-strong={inDraftCount > 0 || undefined}>{inDraftCount > 0 ? `草稿卷已用 ${inDraftCount} 篇` : ''}</span>
-      </p>
       <div className="concierge-paper-actions" aria-label="来源卷操作">
+        {inDraftCount > 0 && <span className="concierge-paper-indraft" data-at="actions">草稿卷已用 {inDraftCount} 篇</span>}
         {recentAddition && collected ? (
           <time className="concierge-recent-date" dateTime={collected.iso}>{collected.label}</time>
         ) : variant === 'feed' && showGroupCount ? (
@@ -462,7 +424,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
                   <div className="concierge-group-section-head">{bucket.label}</div>
                 )}
                 <ul className="concierge-group-index-rows">
-                  {bucket.rows.map(({ group, reason }) => {
+                  {bucket.rows.map(({ group }) => {
                     const isHit = hitIds.has(group.id)
                     const isPrimaryHit =
                       isHit && group.id === paper.hitContext.primaryGroupId
@@ -475,7 +437,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
                       >
                         <ConciergeGroupCard
                           group={group}
-                          reason={reason}
+                          highlightTerms={isHit ? highlightTerms : undefined}
                           onOpenDetail={onOpenDetail}
                           dimmed={!isHit}
                           questionGroupById={questionGroupById}

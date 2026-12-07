@@ -4,7 +4,8 @@
  * 从清点来（design/components-2026-11-13/inventory.md「行」row-01，15 处）：清点按「干什么」分成两种——
  * 打开一项（整行可点）12 处、列表里的一项（不可点）3 处。照 DESIGN.md §5 Cards / Rows：
  * - 最小高 48（size="sm" 是 44，只给卷行展开后里面的题组行，见下）；
- * - 内衬 padding：paper 卷行 10 / 14，home 首页行 12 / 16（DESIGN.md §8「卡片内衬随组件」），none 由调用处给；
+ * - 内衬 padding：paper 卷行 10 / 14，dense 密排卷行 6 / 14（配 size="sm"，一行一卷的列表，2026-12-07 Owner 定首页浏览卷行），
+ *   home 首页行 12 / 16（DESIGN.md §8「卡片内衬随组件」），none 由调用处给；
  * - 行间 1px 分隔线画在 RowList 里，行自己不画；
  * - 整行悬停铺悬停底：由放行的那张列表（FluidHoverList 的悬停灰块，App.css .fluid-hover-list）画，行自己不垫底，
  *   这样鼠标在行缝里灰块不闪（2026-09-15 起全站这样；2026-11-20 起灰块原地出现，不滑）。不可点的行不加悬停。
@@ -37,7 +38,7 @@ import { FluidHoverList, type FluidHoverListProps } from '../components/FluidHov
 import { surfaceProps } from './surfaceProps.ts'
 import './row.css'
 
-export type RowPadding = 'paper' | 'home' | 'none'
+export type RowPadding = 'paper' | 'dense' | 'home' | 'none'
 export type RowSize = 'md' | 'sm'
 
 /** 就地做一件事：<button>。 */
@@ -63,9 +64,9 @@ export type RowAction = RowButtonAction | RowLinkAction
 export type RowProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   /** li（默认，放在 RowList 里）；div（行头在别的容器里，<li> 由外面给）；article（一行是一件独立的东西）。 */
   as?: 'li' | 'div' | 'article'
-  /** paper 卷行 10 / 14（默认）；home 首页行 12 / 16；none 内衬由调用处给。 */
+  /** paper 卷行 10 / 14（默认）；dense 密排 6 / 14（一行一卷的列表，配 size="sm"）；home 首页行 12 / 16；none 内衬由调用处给。 */
   padding?: RowPadding
-  /** md 最小高 48（默认）；sm 最小高 44，只给卷行展开后里面的题组行。 */
+  /** md 最小高 48（默认）；sm 最小高 44，给卷行展开后里面的题组行和 dense 密排卷行。 */
   size?: RowSize
   /** 给了就是整行可点。 */
   action?: RowAction

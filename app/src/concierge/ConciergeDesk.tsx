@@ -532,11 +532,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const handleInputFocus = () => setInputFocused(true)
   const handleInputBlur = () => setInputFocused(false)
 
-  // Default feed — home-blank 硬契约: feed 显示条件从「state.kind === 'empty'」
-  // 改为「browseSurfaceActive && state.kind === 'empty'」(浏览态里发起搜索后
-  // 结果列表取代 feed，同今天行为); 诚实真空态 (isVacuumResultsState — a
-  // search actually ran and found nothing) still shows the feed regardless
-  // of browse/filter state, exactly as before this cut.
+  // Default feed — home-blank 硬契约: 只在没发起搜索时显示（浏览态里发起搜索后结果列表取代 feed）。
   // 首页找题改版第 7 条（2026-12-07）：搜了没找到时只留「没找到」卡片和它的退路，不再把首页（接着做、最近上新）
   // 整套接在下面，搜索页只放搜索的结果；回首页靠 logo 或卡片上的键。
   const showFeed = !dataLoading && state.kind === 'empty'
@@ -1073,13 +1069,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
 
         {searchResultsShown && filteredPaperResults.length > 0 && (
           <RowList className="concierge-paper-list" itemSelector=".concierge-paper-row-head" hitArea={paperRowHitArea}>
-            {filteredPaperResults.map((paper, index) => {
-              // C7 (trust-cracks) — search-result year column: only the first
-              // of a run of consecutive same-year rows shows the year digits;
-              // a null year never counts as a repeat (each "—" stays its own).
-              const previous = filteredPaperResults[index - 1]
-              const hideYear =
-                index > 0 && paper.year !== null && previous !== undefined && paper.year === previous.year
+            {filteredPaperResults.map((paper) => {
               return (
                 <li key={paper.key}>
                   <ConciergePaperRow
@@ -1089,7 +1079,6 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     onOpenDetail={onOpenDetail}
                     onOpenPaperBrowse={onOpenPaperBrowse}
                     onPaperBrowseIntent={onPaperBrowseIntent}
-                    hideYear={hideYear}
                     highlightTerms={highlightTerms}
                     questionGroupById={questionGroupById}
                     topicFrequency={topicFrequency}

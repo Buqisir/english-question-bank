@@ -452,7 +452,9 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   // 原来 article 上的整行 onClick 和「点的是不是键」判断（target.closest(...)）删了，这条跟着改成查 Row。
   assert('Paper row head is shared Row with a button whole-row target', /<Row[\s\S]{0,120}className="concierge-paper-row-head"[\s\S]{0,200}action=\{\{ kind: 'button'[\s\S]{0,120}onTogglePaper\(paper\.key\)[\s\S]{0,40}expanded, controls: detailId/.test(paperRowSource) && !/target\.closest\(/.test(paperRowSource), '')
   assert('Paper row chevron toggles via onTogglePaper(paper.key)', /onClick=\{\(\)\s*=>\s*onTogglePaper\(paper\.key\)\}/.test(paperRowSource), '')
-  assert('Paper row uses 命中 N 个篇章 wording (Cut 6)', /['"]命中\s*['"]/.test(paperRowSource) && /['"]\s*个篇章['"]/.test(paperRowSource) && /paper\.hitCount/.test(paperRowSource), '')
+  // 首页找题改版（Owner 2026-12-07）：搜索行不再说「命中 N 个篇章」，改成列出最多 2 篇命中的篇章 + 摘要（命中词用 shared-ui/HighlightText 标出）。
+  assert('Search row lists hit passages with highlighted snippets (no 命中 N 个篇章 count)',
+    /className="concierge-paper-hits"/.test(paperRowSource) && /<HighlightText[\s\S]{0,160}snippet=\{64\}/.test(paperRowSource) && !/个篇章['"]/.test(paperRowSource), '')
   assert('Paper row does NOT say 共 N 组', !/共\s*\{paper\.hitCount\}\s*组/.test(paperRowSource), '')
   assert('Paper row does NOT use the old "命中 N 组" template (Cut 6 dropped it)', !/命中\s*\{paper\.hitCount\}\s*组(?!\w)/.test(paperRowSource), '')
   assert('Paper row reads paper.hitContext.scope for badge wording', /paper\.hitContext\.scope/.test(paperRowSource), '')
@@ -717,11 +719,10 @@ console.log('\nTest 12: Quiet first-screen — landing hero gone; STARTER_CHIPS 
     /\{!dataLoading && \(state\.kind === ['"]empty['"] \|\| state\.kind === ['"]results['"]\)/.test(desk),
     '',
   )
+  // 首页找题改版（Owner 2026-12-07）：查不到时只说一句并给出口，不再把首页各栏接在下面。
   assert(
-    'isVacuumResultsState is defined as results-with-zero-hits (not merely referenced)',
-    /function isVacuumResultsState[\s\S]{0,200}state\.kind === ['"]results['"][\s\S]{0,80}state\.hits\.length === 0/.test(
-      desk,
-    ),
+    'home sections show only on the empty state (not after a search with zero hits)',
+    /const showFeed = !dataLoading && state\.kind === ['"]empty['"]/.test(desk) && !/isVacuumResultsState/.test(desk),
     '',
   )
 
@@ -746,7 +747,8 @@ console.log('\nTest 12: Quiet first-screen — landing hero gone; STARTER_CHIPS 
   // （.eqb-search 框、data-tier='hero' 首页一档）；App.css 的 .concierge-intent-bar 只剩摆法（flex / 宽度）。
   const searchCss = readFileSync(path.resolve(here, '..', 'app', 'src', 'shared-ui', 'search.css'), 'utf8')
   const deskSrc = readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')
-  assert('intent bar renders through SearchField (hero on home, compact on browse)', /<SearchField\s[\s\S]{0,200}tier=\{isBrowseScreen \? 'compact' : 'hero'\}/.test(deskSrc), '')
+  // 首页找题改版（Owner 2026-12-07）：浏览页也用同一个大搜索框。
+  assert('intent bar renders through SearchField (hero on home and browse)', /<SearchField\s[\s\S]{0,200}tier="hero"/.test(deskSrc), '')
   const barRule = searchCss.match(/\.eqb-search\s*\{[^}]*\}/)?.[0] || ''
   const heroRule = searchCss.match(/\.eqb-search\[data-tier='hero'\]\s*\{[^}]*\}/)?.[0] || ''
   // texture 2026-11-13 (DESIGN.md §4): home search is paper at e1 — the elev ring
@@ -1154,33 +1156,22 @@ console.log('\nTest 21: C5 卷名结巴 fix — stripLeadingYearToken month form
 }
 
 // ------------------------------------------------------------------ Test 22
-console.log('\nTest 22: C7 搜索结果年份列去复读 — Desk computes hideYear for consecutive same-year rows')
+console.log('\nTest 22: 搜索行年份（首页找题改版 2026-12-07 取代 C7 去复读）')
 {
   const here = path.dirname(new URL(import.meta.url).pathname)
   const srcRoot = path.resolve(here, '..', 'app', 'src')
   const deskSource = readFileSync(path.join(srcRoot, 'concierge', 'ConciergeDesk.tsx'), 'utf8')
   const paperRowSource = readFileSync(path.join(srcRoot, 'concierge', 'ConciergePaperRow.tsx'), 'utf8')
+  // 年份成了卷名前的小字：每行都画（空着一块像缩进，看着反而乱）；读屏靠行名念年份，小字本身藏起来不念两遍。
+  assert('Desk no longer computes hideYear', !/hideYear/.test(deskSource), '')
   assert(
-    'Desk computes hideYear from consecutive same non-null year rows',
-    /const hideYear =\s*\n?\s*index > 0 && paper\.year !== null && previous !== undefined && paper\.year === previous\.year/.test(
-      deskSource,
-    ),
-    '',
-  )
-  assert('Desk passes hideYear to ConciergePaperRow in the search list', /hideYear=\{hideYear\}/.test(deskSource), '')
-
-  // ConciergePaperRow itself: hideYear blanks the year column but the row's
-  // accessible name (aria-label) still always carries the year.
-  const paperRowRuleSource = paperRowSource
-  assert(
-    'ConciergePaperRow year column honors hideYear (blank, not the digits)',
-    /\{hideYear \? '' : paper\.year \?\? '—'\}/.test(paperRowRuleSource),
+    'inline year is drawn on every search row and hidden from screen readers',
+    /className="concierge-paper-inline-year" aria-hidden="true">\{paper\.year\}/.test(paperRowSource),
     '',
   )
   assert(
-    'ConciergePaperRow aria-label always carries the year regardless of hideYear',
-    (/aria-label=\{paper\.year \? `\$\{paper\.year\} 年 \$\{headline\}` : headline\}/.test(paperRowRuleSource)
-      || (/const rowLabel = paper\.year \? `\$\{paper\.year\} 年 \$\{headline\}` : headline/.test(paperRowRuleSource) && /aria-label=\{rowLabel\}/.test(paperRowRuleSource))),
+    'ConciergePaperRow aria-label always carries the year',
+    /const rowLabel = paper\.year \? `\$\{paper\.year\} 年 \$\{headline\}` : headline/.test(paperRowSource) && /aria-label=\{rowLabel\}/.test(paperRowSource),
     '',
   )
 }

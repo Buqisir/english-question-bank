@@ -4,7 +4,7 @@
  * renders a dense index row, not a card — the file name is kept unchanged
  * per the cut's contract even though the visual is a list row).
  *
- * Carries the per-group reason and the teacher-facing actions (加入草稿卷
+ * Carries the teacher-facing actions (加入草稿卷
  * as a `+` icon, plus 相似篇章 / 详情 / 阅读解析 inside a `…` menu).
  * Clicking the row (outside `+` / `…` / the menu) opens the same detail
  * view as the 详情 item.
@@ -19,6 +19,8 @@ import { type QuestionGroupCard } from '../domain/questionBank.ts'
 import { buildTopicText, compactPassageTitle, compactSummary } from './passageText.ts'
 import { Menu, type MenuAction } from '../shared-ui/Menu.tsx'
 import { Row, type RowAction } from '../shared-ui/Row.tsx'
+import { HighlightText } from '../shared-ui/HighlightText.tsx'
+import { HIGHLIGHT_STOP_WORDS } from './passageText.ts'
 import { buildPaperBrowseLectureHref } from './paperSurfaceHref.ts'
 import {
   SimilarPassagesPanel,
@@ -35,7 +37,8 @@ const SIMILAR_SUPPORTED_GROUP_TYPES = new Set(['reading', 'cloze', 'seven_choice
 
 export type ConciergeGroupCardProps = {
   group: QuestionGroupCard
-  reason: string
+  /** 首页找题改版（2026-12-07）：命中的篇章在摘要里标出检索词，代替原来的「推荐理由」一行（AI 写的理由，BUB-324 去掉 AI 后也没了）。 */
+  highlightTerms?: readonly string[]
   /** classic-retire-2-detail-view — opens the read-only detail view for this group. */
   onOpenDetail?: (group: QuestionGroupCard) => void
   /**
@@ -64,7 +67,7 @@ export type ConciergeGroupCardProps = {
 export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
   const {
     group,
-    reason,
+    highlightTerms,
     onOpenDetail,
     dimmed,
     questionGroupById,
@@ -148,16 +151,10 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
             </strong>
             {summary && (
               <span className="concierge-group-row-summary" title={summary}>
-                {summary}
+                <HighlightText text={summary} terms={highlightTerms ?? []} stopWords={HIGHLIGHT_STOP_WORDS} />
               </span>
             )}
           </div>
-          {reason && (
-            <p className="concierge-group-row-reason" title={reason}>
-              <span className="concierge-group-reason-label">推荐理由：</span>
-              {reason}
-            </p>
-          )}
         </div>
 
         <div className="concierge-group-row-trail">

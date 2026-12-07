@@ -58,3 +58,6 @@ export function buildTopicText(group: QuestionGroupCard): string | null {
 export function topicLeaf(label: { subtopic?: string | null; label: string }): string {
   return (label.subtopic || label.label.split('-').pop() || '').trim()
 }
+
+/** 检索词高亮时不标的泛词（一标满屏都是）。首页卷行命中摘要和展开后的篇章摘要共用。 */
+export const HIGHLIGHT_STOP_WORDS: ReadonlySet<string> = new Set(['主题', '话题', '题型', '一道', '一篇', '文章', '阅读', '相关'])
