@@ -150,11 +150,14 @@ try {
     .map(name => path.join(directory, name)).find(file => statSync(file).isFile() && file.endsWith('.json'))
   const original = readFileSync(victim)
   writeFileSync(victim, Buffer.from(original).fill(0x20, 0, 1))
-  const rejected = await fetch(`${base}/api/import-reviews/papers/${ids[1]}`)
-  const rejectedBody = await rejected.json()
-  assert.equal(rejected.status, 409)
-  assert.equal(rejectedBody.code, 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
-  writeFileSync(victim, original)
+  try {
+    const rejected = await fetch(`${base}/api/import-reviews/papers/${ids[1]}`)
+    const rejectedBody = await rejected.json()
+    assert.equal(rejected.status, 409)
+    assert.equal(rejectedBody.code, 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
+    // The sync view-reuse path keeps the same gate.
+    assert.throws(() => store.paperDetail(ids[1]), { code: 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH' })
+  } finally { writeFileSync(victim, original) }
   console.log('PASS import review detail: same body, bounded caches, off-loop projection, 503 back-pressure')
 } finally {
   server?.close()

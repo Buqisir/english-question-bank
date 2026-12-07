@@ -42,10 +42,16 @@ function retire(entry) {
   if (!entry) return Promise.resolve()
   clearTimeout(entry.idle)
   if (current === entry) current = null
-  return entry.worker.terminate().catch(() => {})
+  // Bounded: a worker stuck in native code must not hold the slot forever.
+  let timer
+  return Promise.race([
+    entry.worker.terminate().catch(() => {}),
+    new Promise(resolve => { timer = setTimeout(resolve, 5_000).unref() }),
+  ]).finally(() => clearTimeout(timer))
 }
 
 function workerFor(limits) {
+  // `exited` is defensive; a job racing an exit is rejected by its onExit.
   if (current && !current.exited && current.jobs < limits.jobsPerWorker) {
     clearTimeout(current.idle)
     return current
