@@ -932,7 +932,10 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     if (!requireOwner(response, context)) return
     const paperId = decodeURIComponent(match[1])
     const detail = store.paperDetail(paperId, { includeProjection: false })
-    const current = ownerCurrentPublications(store, openDatabase, paperId).receipts?.get(paperId) ?? null
+    // An unreadable publication record must not read as "nothing pending".
+    const { receipts } = ownerCurrentPublications(store, openDatabase, paperId)
+    if (!receipts) throw reviewError('IMPORT_REVIEW_PUBLICATION_UNREADABLE', '发布记录暂时读不到，请稍后刷新。', 503)
+    const current = receipts.get(paperId) ?? null
     const latest = detail.latest
     const unresolvedIssueCount = detail.issues.filter(issue => ['open', 'fixed_pending_review'].includes(issue.state)).length
     const candidate = latest?.reviewKind === 'candidate' && ['awaiting_review', 'approved'].includes(latest.state) ? latest : null
