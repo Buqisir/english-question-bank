@@ -1,0 +1,168 @@
+# Agent 软发布、软发布区走查与 Owner 转正 规格
+
+Status: Draft，待 Owner 定「待定问题」三项后转 Accepted。未实现、未部署。
+Ticket: [BUB-379](https://linear.app/bubububu/issue/BUB-379)
+Owner 决定来源：2026-12-07 项目线程「让 Agent 软发布返修版本」（时间均为太平洋时间）。
+方案与调研：[方案文档](https://claude.ai/artifact/7pc2ob6uj2xyzs26FPYE9m)。
+相关：[BUB-300](https://linear.app/bubububu/issue/BUB-300)（软发布读侧，2026-11-29）、
+[试卷远端接管](../paper-remote-handoff/spec.md)（hydrate 取回）。
+
+## Problem
+
+Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端取回卷子改，改完的新版本能替换线上任何东西，包括冻结 PDF；
+不再依赖本机或临时工作区的原材料，也不想维护审核页。
+
+现在卡在三处（证据：读 main `15d8444c` 代码，未实测）：
+
+1. **Agent 不能软发布。** staff 和 public 发布都只走 Owner 审核页
+   `POST /api/import-reviews/papers/:p/revisions/:r/publish`（Owner 人类会话 + 同源）。
+   发布令牌 `/api/import-agent-reviews/papers/:p/promotions` 只能发 public，且要 Owner 批准记录。
+   AGENTS.md 写着「Agents never publish」。
+2. **已公开的卷挂不上 staff 新版。** `canonical_paper_publications` 每卷只有一行 `is_current = 1`。
+   `assertPaperImportVisibility` 对已公开卷发 staff 报 `IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT`
+   （「已有公开版本，修订请留在审卷预览」），这是 BUB-300 决定 1 的实现。
+3. **软发布区要 Owner 一个人逐卷查。** 软发布区现有很多卷，Owner 说一个人查太累（2026-12-07 07:10）。
+
+已有、可以复用的：
+
+- 文件层：staff 发布是 `version_only`，只装 `versions/vN`，不动公开的 `latest`（`server/paper-import/storage.mjs`）。
+- staff 转 public：`promote_public` 同版晋级，核对版本和 digest 后换 `latest`，不重建，可回滚（`importReviewStore.mjs`、`runPromotionWorker.mjs`）。
+- 读侧：所有老师侧入口都经过 `createPublicationReader`（`server/paper-canonical/visibility.mjs`），
+  只有 role=owner、accountKind=human、非 Agent 令牌的会话能读 staff。
+- 线上号 `agent-cloud` 是 owner 角色、accountKind=human，已能读软发布版本；
+  [云端讲评抽查](../../agents/cloud-lecture-review.md)已在用它逐卷读讲评。
+
+## User outcome
+
+- Agent 取回、改完、送审后自己软发布。Owner 不用打开审核页。
+- 已公开的卷：老师继续看公开旧版；Owner 打开同一张卷看到软发布的新版（Screen、四款 PDF、听力、讲评）。
+- 走查 Agent 用 `agent-cloud` 替 Owner 逐卷走查软发布区，报告只把需要 Owner 判断的事交给 Owner。
+- 硬发布（public）的放权范围由 Owner 定（见待定问题 2）。转正复用同版晋级，不重建，可一键回滚。
+
+## User stories
+
+1. 作为 Owner，我在聊天里提出改卷需求，Agent 改完就软发布，我在真实页面里看新版。
+2. 作为 Owner，我打开一张已公开的卷，顶部有一条只有我看得到的提示：有 Agent 软发布的新版，可看改动、转正或撤回。
+3. 作为老师，Agent 软发布期间我看到的一直是公开旧版，搜索、整卷、PDF、听力、草稿卷都不受影响。
+4. 作为 Owner，我不用自己逐卷查软发布区。走查 Agent 按固定清单走完，报告里标好每个问题属于哪类、谁来修。
+5. 作为 Owner，发布出错时我能一键回滚，记录里能看出是哪个 Agent 发的。
+
+## Accepted decisions
+
+| # | 决定 | 来源 |
+| --- | --- | --- |
+| D1 | Agent 改完就软发布（staff，仅 Owner 人类会话可见） | Owner 2026-12-07 06:58 |
+| D2 | 硬发布（public）先由 Owner 来；放权范围见待定问题 2 | Owner 2026-12-07 06:58、07:06 |
+| D3 | 要一个走查 Agent，用线上号查软发布区的呈现问题（第一批上线那类），不审代码改动 | Owner 2026-12-07 07:10 |
+| D4 | 不把原材料放 Google Drive；返修从云端封存版本取回 | Owner 2026-12-07 06:54 |
+| D5 | 讲评由 Opus 写（导题线程已定）；走查中需判断的部分同样用 Opus | Owner 2026-12-07（导题线程）；本线程提议 |
+| D6 | 严禁批量遍历生产接口；走查一次一卷、卷间留间隔、只读 | 项目规则，2026-12-07 03:55–05:35 PT 生产 502 事故 |
+
+### S1 Agent 软发布入口
+
+- 新路由 `POST /api/import-agent-reviews/papers/:p/revisions/:r/soft-publish`。
+- 只认导题账号会话（`accountKind === 'import_agent'`）。导题令牌、发布令牌、普通账号、Owner 会话都返回 401/403。
+- 服务端固定 `targetVisibility = 'staff'`；请求里出现 public 返回 403 `IMPORT_REVIEW_PROMOTION_VISIBILITY_FORBIDDEN`。
+- 门槛同 Owner 发 staff：必须是该卷最新 Candidate，bundle 和渲染构建一致，硬门通过。
+  复用现有发布槽位、leader 锁和幂等；同一张卷同时只跑一个发布。
+- 不需要 Owner 批准记录。审计新增模式 `agent_soft_publish`，actor 记导题账号名。
+- 卷从没公开过：走现有 staff 当前版逻辑。已公开：走 S2。
+
+### S2 公开旧版与 staff 新版并存
+
+- `canonical_paper_publications` 加列 `is_staff_preview INTEGER NOT NULL DEFAULT 0 CHECK (is_staff_preview IN (0,1))`，
+  加部分唯一索引 `(paper_id) WHERE is_staff_preview = 1`：每卷最多一个预览版。
+- 不变式：预览行 `visibility = 'staff'` 且 `is_current = 0`；公开当前行不因软发布改变。
+- 写：已公开卷的软发布走 `version_only`，插入预览行；同卷旧预览行清标记，留档不删目录。
+- 读：`createPublicationReader` 中 staff 读者先取预览行，没有再取当前行；其他读者只取当前行。
+  BUB-300 收口过的所有入口（列表、详情、整卷、PDF、静态资产、音频 Range、讲评、草稿卷、个人空间、题本、Agent 目录）随之生效。
+- 搜索索引只按公开当前版建；Owner 搜到的仍是公开版文字（接受，转正后自然更新）。
+- 转正：扩展 `promote_public` 的来源核对，接受预览行；同一事务里预览行变 `visibility='public', is_current=1, is_staff_preview=0`，
+  旧公开行 `is_current=0`；文件层换 `latest`，走现有日志和中断恢复。
+- 撤回：清 `is_staff_preview`，不删版本目录。
+- 迁移只加列和索引，不改旧数据。加列写进受保护路径文件（如 `server/paper-import/publisher.mjs` 的建表函数），
+  部署按 migration 分类（先拍 DB 快照）。`server/paper-canonical/publicationSchema.mjs` 不在受保护列表，不能只改那里。
+
+### S3 Owner 转正提示条
+
+- 卷详情页顶部，只有 Owner 人类会话可见。用共享组件 `app/src/shared-ui/Notice.tsx`，不另写一套。
+- 内容：「Agent 已软发布新版 vN」、时间（太平洋时间）、哪个 Agent、改动摘要、「转正」「撤回」两个按钮、切回公开版查看的链接。
+- 「转正」调用现有 Owner 发布接口的同版晋级；「撤回」调用新的 Owner 专用撤回接口。
+- 先录屏给 Owner 看样式，Owner 点头后再跑全量验证和提交（Owner 2026-12-06 偏好）。
+
+### S4 软发布区走查 Agent
+
+- 账号：`agent-cloud`（线上号，owner 角色）。只读；写入只限 Linear 报告和标签。
+- 范围：一次一张卷；卷间留间隔（初定 ≥ 2 分钟，按服务器负载调）；只请求这张卷自己的页面和资产。
+  要拿软发布区的卷名列表，只读一次列表，不逐卷调用详情接口统计。
+- 机械检查用 Playwright 脚本，不用模型：页面能打开、无 404、无「试卷字体加载失败」、听力每段能播、
+  三款题目 PDF 不含答案、PDF 能下载。
+- 需要判断的用 Opus：看截图判断排版、逐题读讲评（按[讲评审阅标准](../../agents/lecture-review-standard.md)）、核对答案和题号对应、
+  有公开旧版时只有预期的地方变了。
+- 走查清单（来自第一批上线暴露过的问题）：
+
+| 位置 | 查什么 | 来源 |
+| --- | --- | --- |
+| 整卷页（桌面） | 能打开，无字体加载失败；下标、音标等特殊字符正常 | BUB-372 |
+| 整卷页（手机 390 宽） | 导航面板不盖正文 | BUB-373 |
+| 整卷页 | 不外露英文内部代号；没有 404 资源 | BUB-331 |
+| 题面 | 跨页无误分段；篇章标题在且居中 | BUB-239、BUB-227 |
+| 题面 | 图片选项 A/B/C/D 没印两遍 | BUB-349 |
+| 题面 | 表格是原生表格，不是整图 | BUB-190 |
+| 七选五 | 「全部隐藏」后没有残留色块 | BUB-239 |
+| 听力 | 每段能播，首尾不截字；选项排版正常；原文稿与录音一致 | BUB-221、BUB-212、BUB-237 |
+| 答案 | 每题有答案，题号对得上；有勘误的显示勘误 | BUB-236、BUB-308 |
+| 讲评 | 逐题读；不空、不串题 | 讲评审阅标准 |
+| 解析 PDF | 页眉题型正确；段落标签、项目符号、日期行没认错；引文引号完整 | BUB-291、BUB-297、BUB-288、BUB-299 |
+| 其他 PDF | 三款题目 PDF 不含答案；能下载，页数合理 | PDF 产品规范 |
+| 新旧对照 | 有公开旧版时，只有预期的地方变了 | 新增 |
+
+- 报告：每张卷一条 Linear 评论，写卷名、位置、截图、类别、严重程度（挡发布 / 可先发）；全卷无问题写「本卷无问题」。
+
+### S5 问题分类与修复
+
+| 类别 | 例子 | 怎么修 | 谁拍板 |
+| --- | --- | --- | --- |
+| A 卷内容 | 错字、分段、讲评讲错、听力切段 | 云端返修：hydrate 取回 → 改 → 送新 Candidate → 软发布 → 走查 Agent 只复查该项 | Agent；**改有效答案先问 Owner**（AGENTS.md，BUB-343） |
+| B 渲染代码 | 字体、手机布局、PDF 页眉逻辑 | 同一问题一张工单，改代码上线；需要时统一重出受影响卷的冻结 PDF | 按 AGENTS.md 推 main 流程 |
+| C 拿不准 | 原卷看不清、可能是原卷就这样 | 不改，配截图汇总给 Owner，一次看完 | Owner |
+
+当前云端返修能力（[远端返修评估](https://claude.ai/artifact/UXNVmC5GSWaVKAJP2AkvHV)，2026-12-07 实测一张卷）：
+讲评重写、听力重切、追补、重出 PDF 可做；文字、答案、表格类返修取回后缺起步状态种子，由另一线程补齐。
+
+### S6 规则
+
+- AGENTS.md「Agents never publish」改为：Agent 可以软发布（只发 staff，经 S1 入口）；硬发布按待定问题 2 的结论；
+  写明日期、起因（Owner 2026-12-07 要求只跟 Agent 聊、不维护审核页）。
+- 云端导题和返修 skill 在送审后加一步软发布。与线程「从取回卷起步」的编排入口对齐后只加一个调用，不改其结构。
+
+## Test seams
+
+- S1：路由测试覆盖导题会话成功；令牌、普通账号、Owner 会话被拒；public 被拒；非最新 Candidate 409；重复请求幂等。
+- S2：扩展 BUB-300「普通账号遍历全部入口」测试，加预览行场景，普通账号只看到公开版、Owner 看到预览版；
+  部分唯一索引拒绝第二个预览行；转正各故障点（版本已装、DB 已提交、latest 已换）中断恢复；转正后回滚回到旧公开版；撤回后 Owner 回到公开版。
+- S3：真实页面交互检查（Owner 可见、非 Owner 不可见、转正和撤回按钮状态），先录屏。
+- S4：走查脚本在本地测试库跑通一张卷；对生产只在 Owner 同意节奏后跑。
+- 所有验证在云端容器的本地测试库做，不请求生产。
+
+## Out of scope
+
+- 删除或改造审核页（保留，只是不再是必经之路）。
+- 搜索索引包含预览版。
+- 文字、答案、表格类云端返修的起步状态种子（另一线程）。
+- 原材料云端存储方案变更（D4 已定不用 Drive）。
+- 自动下架、自动回滚。
+
+## QA
+
+- 本地：S1–S3 测试通过；`git diff --check`；受影响检查按 testing-cadence 重跑。
+- 高风险：S1、S2 各自推 main 前由新开的 eqb-reviewer 独立审查，审查范围先经 Owner 认可。
+- 生产：S2 部署按 migration；第一次 Agent 软发布、第一次走查各需 Owner 单独授权，都只做一张卷。
+
+## Open questions
+
+1. **已公开卷的新版怎么处理**：新旧并存 + 详情页一键转正（推荐，即 S2/S3），还是沿用 BUB-300 决定 1 只留在审卷预览。
+2. **硬发布放权到什么程度**：分级（推荐：讲评、解析、重出 PDF、拼写排版由走查 Agent 核对后硬发布，
+   每天给 Owner 清单、可一键回滚；改答案、新卷首发、增删题仍等 Owner）/ 全部交给 Agent / 维持只由 Owner。
+   若选分级或全部，需在 S1 之外加一个走查 Agent 专用、带类别校验的硬发布入口，不借用 Owner 审核页按钮。
+3. **走查怎么开跑**：先走 1 张样板卷看报告格式（推荐）/ 直接一张张走完全部 / 等 S1–S3 做完再走。
