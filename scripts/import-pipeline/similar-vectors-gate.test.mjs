@@ -15,7 +15,7 @@ test('a production push needs vectors bound to this Candidate and to the current
   const candidateDigest = `sha256:${'b'.repeat(64)}`
   const summaries = (text) => writeFileSync(path.join(paperDir, 'paragraph-summaries-v1.json'), JSON.stringify({ candidateDigest,
     groups: [{ groupId: 'g:reading-a', paragraphs: [{ paragraphId: 'p1', summary: text }] }] }))
-  const metadata = { groups: [{ groupId: 'g:reading-a', family: 'reading', topicLabels: ['人与自然-环境保护'], genre: '说明' },
+  const metadata = { candidateDigest, groups: [{ groupId: 'g:reading-a', family: 'reading', topicLabels: ['人与自然-环境保护'], genre: '说明' },
     { groupId: 'g:writing', family: 'application-writing', topicLabels: ['人与社会-学校生活'], genre: '应用' }] }
   writeFileSync(path.join(paperDir, 'public-search-metadata-v1.json'), JSON.stringify(metadata))
   summaries('介绍城市屋顶养蜂。')
@@ -36,6 +36,8 @@ test('a production push needs vectors bound to this Candidate and to the current
   assert.throws(() => assertSimilarVectorsReady(ctx), /对不上（g:reading-a）/u)
   vectors(current({ 'g:reading-a': { profileHash: hashOf() }, 'g:gone': { profileHash: 'x' } }))
   assert.throws(() => assertSimilarVectorsReady(ctx), /对不上（g:gone）/u)
+  writeFileSync(path.join(paperDir, 'public-search-metadata-v1.json'), JSON.stringify({ ...metadata, candidateDigest: `sha256:${'d'.repeat(64)}` }))
+  assert.throws(() => assertSimilarVectorsReady(ctx), /Candidate 不一致/u)
 })
 
 test('push-similar-vectors PUTs the file bytes to the paper route with the agent credential', async (t) => {

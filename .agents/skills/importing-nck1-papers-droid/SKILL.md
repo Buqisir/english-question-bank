@@ -26,8 +26,10 @@ there only for papers inside a current Owner batch authorization.
    gist for application writing (`groupNotes`, Owner 2026-12-07). When `finish` rejects
    them, return the listed problems to that part's worker to fix `groupNotes` only.
    `finish` then embeds similar-passage vectors locally (`npm ci --prefix scripts/similar`
-   once; ~600 MB model on first run). `submit` refuses a production push without current
-   vectors and uploads them after the push; an upload failure only warns.
+   once; ~600 MB model on first run; unchanged groups are reused). `submit` re-embeds in
+   place, refuses a production push without vectors matching the current summaries and
+   metadata, and uploads them after the push; an upload failure only warns. After installing
+   the dependency just rerun `finish` or `submit`; no `--redo-from` is needed.
 3. A listening group left `review_required` because its first reading drifts at a
    window boundary: `fast-import.mjs asr-extra <id> --start … --end … --tag …`, then
    resume that worker with the new evidence paths. Judge the boundary as described

@@ -1022,6 +1022,9 @@ export function assertSimilarVectorsReady(ctx) {
   const stored = Object.entries(vectors?.groups || {})
   const stale = [...profiles].filter(([groupId, profile]) => vectors?.groups?.[groupId]?.profileHash !== profile.profileHash).map(([groupId]) => groupId)
   const extra = stored.filter(([groupId]) => !profiles.has(groupId)).map(([groupId]) => groupId)
+  if (paragraphSummaries?.candidateDigest !== publicSearchMetadata?.candidateDigest) {
+    throw new Stop('摘要和检索 metadata 绑定的 Candidate 不一致，补算向量修不了：先按导题流程重做 summaries 或 search-metadata。')
+  }
   const problem = !vectors ? '没有向量文件'
     : vectors.embeddingVersion !== EMBEDDING_VERSION ? `向量版本 ${vectors.embeddingVersion} 不是当前的 ${EMBEDDING_VERSION}`
       : vectors.paperId !== ctx.paperId || vectors.candidateDigest !== paragraphSummaries?.candidateDigest ? '向量文件不是本卷当前 Candidate 的'
