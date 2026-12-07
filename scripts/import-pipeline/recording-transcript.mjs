@@ -5,7 +5,7 @@ import path from 'node:path'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { LISTENING_REVIEW_VERSION, LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { RECORDING_TRANSCRIPT_ID, RECORDING_TRANSCRIPT_TITLE } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
-import { appleSource, localEngines, parakeet, REMOTE_TRANSCRIBE_MODEL, remoteEngine, withWork } from './listening-transcript-check-engines.mjs'
+import { engineFingerprint, localEngines, REMOTE_TRANSCRIBE_MODEL, remoteEngine, SECOND_ENGINE, withWork } from './listening-transcript-check-engines.mjs'
 import { align, timedReading, units } from './listening-transcript-check-alignment.mjs'
 import { withPaperWriterLock } from './nck1-docx-materialize.mjs'
 
@@ -92,7 +92,13 @@ function recordingUnits(text) {
 }
 
 export async function mergeReadings(group, engines, remote) {
-  const [apple, parakeet] = [engines.apple, engines['parakeet-v2']]
+  // The base reading supplies punctuation and casing: Apple on the historical macOS pair,
+  // otherwise Parakeet (Whisper drops punctuation after its first 30-second window).
+  const other = Object.keys(engines).find(name => name !== 'parakeet-v2')
+  const base = other === 'apple' ? 'apple' : 'parakeet-v2'
+  const alternate = base === 'apple' ? 'parakeet-v2' : other
+  const evidenceKey = name => name === 'parakeet-v2' ? 'parakeet' : name
+  const [apple, parakeet] = [engines[base], engines[alternate]]
     .map(engine => timedReading(engine[group.key] || [], [], recordingUnits))
   const exact = (a, b) => a.token === b.token
   const { changes } = align(apple.words, parakeet.words, exact)
@@ -110,11 +116,13 @@ export async function mergeReadings(group, engines, remote) {
     const origin = group.occurrence.startSeconds
     const range = { startSeconds: Math.max(origin, origin + Math.min(...context.map(w => w.startSeconds)) - 0.2),
       endSeconds: Math.min(group.occurrence.endSeconds, origin + Math.max(...context.map(w => w.endSeconds)) + 0.2) }
-    const evidence = { ...range, apple: excerpt(apple, start, end),
-      parakeet: excerpt(parakeet, heardStart, heardEnd), accepted: null }
+    const evidence = { ...range, [evidenceKey(base)]: excerpt(apple, start, end),
+      [evidenceKey(alternate)]: excerpt(parakeet, heardStart, heardEnd), accepted: null }
     disagreements.unshift(evidence)
     if (range.endSeconds > range.startSeconds) {
-      const clip = (await remote(range)).text
+      const answer = await remote(range)
+      if (answer.unavailable) continue
+      const clip = answer.text
       evidence[REMOTE_TRANSCRIBE_MODEL] = clip
       const heard = recordingUnits(clip)
       const { matches } = align(reference, heard, exact)
@@ -122,7 +130,7 @@ export async function mergeReadings(group, engines, remote) {
       const after = end === apple.words.length ? heard.length : matches.find(m => m.start === end - left)?.heardStart
       if (heard.length && Number.isInteger(before) && Number.isInteger(after) && after >= before) {
         const replacement = before === after ? '' : clip.slice(heard[before].start, heard[after - 1].end)
-        const local = [evidence.apple, evidence.parakeet].find(value => tokens(value) === tokens(replacement))
+        const local = [evidence[evidenceKey(base)], evidence[evidenceKey(alternate)]].find(value => tokens(value) === tokens(replacement))
         if (local === undefined) continue
         evidence.accepted = local
         const from = apple.words[start]?.start ?? apple.words.at(-1).end
@@ -176,8 +184,8 @@ export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
   }).find(item => item.schemaVersion === LISTENING_RULE_EVIDENCE_VERSION && item.input.audioSha256 === audioSha256)
   if (review.schemaVersion === LISTENING_REVIEW_VERSION && !ruleNotes) throw new Error('缺少与本卷录音绑定的听力切段规则证据')
   const groups = recordingReviewCuts(review, manifest.paperId, audioSha256, segments.durationSeconds, ruleNotes)
-  if (!existsSync(parakeet)) throw new Error('未找到 BUB-237 的 Parakeet v2 运行器')
-  const input = { audioSha256, groups, apple: sha256(readFileSync(appleSource)), parakeet: sha256(readFileSync(parakeet)) }
+  const fingerprint = Object.fromEntries(Object.entries(await engineFingerprint()).map(([name, bytes]) => [name, sha256(bytes)]))
+  const input = { audioSha256, groups, ...fingerprint }
   const evidence = digestJson(input)
   const cache = path.join(path.dirname(audio), 'recording-transcript', evidence.slice(7))
   mkdirSync(cache, { recursive: true })
@@ -203,7 +211,7 @@ export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
   }
   const blocked = []
   const remoteUsed = draft.some(group => group.disagreements.some(site => Object.hasOwn(site, REMOTE_TRANSCRIBE_MODEL)))
-  const engineSummary = ['Apple SpeechAnalyzer', 'Parakeet v2', ...(remoteUsed ? [REMOTE_TRANSCRIBE_MODEL] : [])].join('、')
+  const engineSummary = [SECOND_ENGINE === 'apple' ? 'Apple SpeechAnalyzer' : 'Whisper large-v3-turbo', 'Parakeet v2', ...(remoteUsed ? [REMOTE_TRANSCRIBE_MODEL] : [])].join('、')
   const paragraphs = [RECORDING_TRANSCRIPT_TITLE, `录音 SHA-256：${audioSha256}`,
     `ASR attempt：${evidence}`, `evidence.json：${evidence}；摘要：${engineSummary} 与 Agent 听核`]
   for (const [index, group] of draft.entries()) {

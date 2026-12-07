@@ -16,6 +16,9 @@ const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
 const write = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' })
 const scripts = import.meta.dirname
+// Secondary engine (Owner 2026-12-07): faster-whisper large-v3-turbo replaces small.en.
+export const WHISPER_TURBO_SNAPSHOT = path.join(homedir(),
+  '.cache/huggingface/hub/models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf')
 const whisperSettings = Object.freeze({ language: 'en', beam_size: 5, temperature: 0,
   condition_on_previous_text: false, vad_filter: false, word_timestamps: true,
   device: 'cpu', compute_type: 'int8', cpu_threads: 4, num_workers: 1,
@@ -164,7 +167,7 @@ function engineDescriptor(file, bytes, record, durationSeconds) {
 
 // One attempt, one retained primary. Identical raw fallback work is shared;
 // every group still receives an independent source comparison.
-export function segmentListening({ paperDir, request, appleEvidence, output, whisperPython, whisperModel, pauses = null,
+export function segmentListening({ paperDir, request, primaryEvidence, appleEvidence = primaryEvidence, output, whisperPython, whisperModel, pauses = null,
   runWhisper = null, replayAttempt = null, retainedReview = null, fuzzyAnchors = LISTENING_SEGMENT_RULE.fuzzyAnchorsEnabled }) {
   mkdirSync(output, { recursive: true })
   assertListeningDiskSpace(output)
@@ -230,11 +233,14 @@ export function segmentListening({ paperDir, request, appleEvidence, output, whi
         throw new Error('LISTENING_REPLAY_EVIDENCE_CHANGED')
       }
     }
-    const primary = replay.review.evidence.find(e => e.path.endsWith('-apple.json'))
+    const primary = replay.review.evidence.find(e => /-(?:apple|parakeet)\.json$/u.test(e.path))
     if (!primary) throw new Error('LISTENING_REPLAY_APPLE_EVIDENCE_REQUIRED')
     appleEvidence = path.join(replay.directory, primary.path)
   }
-  const primaryWindow = retain(appleEvidence, 'apple')
+  // Primary engine: Parakeet TDT (cloud and Mac) or historical Apple SpeechAnalyzer evidence.
+  const primaryKind = String(json(appleEvidence).engine?.name || '').startsWith('Parakeet') ? 'parakeet' : 'apple'
+  const primaryEngine = primaryKind === 'parakeet' ? 'Parakeet TDT' : 'Apple SpeechAnalyzer'
+  const primaryWindow = retain(appleEvidence, primaryKind)
   if (primaryWindow.audioSha256 !== audioHash) throw new Error('LISTENING_APPLE_INPUT_BINDING_MISMATCH')
   const playbackEndSeconds = Math.min(durationSeconds, primaryWindow.endSeconds ?? durationSeconds)
   const ruleCodeSha256 = digest(readFileSync(path.join(scripts, 'lib-listening-segment-rule.mjs')))
@@ -275,7 +281,7 @@ export function segmentListening({ paperDir, request, appleEvidence, output, whi
   write(path.join(attempt, 'input.json'), input)
   const base = { groups, instructions, pauses, durationSeconds, fuzzyAnchors,
     questions: materialization.listening.questions, globalAnchorWindows: [primaryWindow] }
-  const apple = evaluateListeningEngine({ ...base, windows: [primaryWindow] })
+  const apple = evaluateListeningEngine({ ...base, windows: [primaryWindow], engine: primaryEngine })
   // Preserve the primary result at the same point as the historical writer;
   // scheduling below may append queue issues to apple.groups.
   const appleDiagnostic = structuredClone(apple)
@@ -474,16 +480,16 @@ export function segmentListening({ paperDir, request, appleEvidence, output, whi
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const option = name => process.argv[process.argv.indexOf(name) + 1]
   const required = ['--paper-dir', '--request', '--output',
-    process.argv.includes('--replay-attempt') ? '--replay-attempt' : '--apple-evidence']
+    process.argv.includes('--replay-attempt') ? '--replay-attempt'
+      : process.argv.includes('--primary-evidence') ? '--primary-evidence' : '--apple-evidence']
   if (required.some(name => !process.argv.includes(name))) throw new Error(`Required: ${required.join(' ')}`)
   const venv = process.env.EQB_ASR_VENV || path.join(homedir(), '.local/share/eqbank-listening-asr')
-  const model = process.env.EQB_ASR_MODEL || path.join(homedir(),
-    '.cache/huggingface/hub/models--Systran--faster-whisper-small.en/snapshots/d1d751a5f8271d482d14ca55d9e2deeebbae577f')
+  const model = process.env.EQB_ASR_MODEL || WHISPER_TURBO_SNAPSHOT
   console.log(JSON.stringify(segmentListening({ paperDir: path.resolve(option('--paper-dir')),
     request: json(option('--request')),
     ...(process.argv.includes('--replay-attempt')
       ? { replayAttempt: path.resolve(option('--replay-attempt')) }
-      : { appleEvidence: path.resolve(option('--apple-evidence')) }),
+      : { primaryEvidence: path.resolve(option(required.at(-1))) }),
     output: path.resolve(option('--output')), whisperPython: path.join(venv, 'bin/python'), whisperModel: model,
     fuzzyAnchors: process.argv.includes('--no-fuzzy-anchors') ? false
       : process.argv.includes('--fuzzy-anchors') ? true : LISTENING_SEGMENT_RULE.fuzzyAnchorsEnabled }), null, 2))

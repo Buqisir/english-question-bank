@@ -43,7 +43,7 @@ import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-f
 import { isVoidedUpload } from './lib-review-upload.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { LISTENING_SEGMENT_RULE, expectedListeningReadings } from './lib-listening-segment-rule.mjs'
-import { segmentListening } from './listening-segment.mjs'
+import { WHISPER_TURBO_SNAPSHOT, segmentListening } from './listening-segment.mjs'
 import { stageRecordingTranscript } from './recording-transcript.mjs'
 import { buildRecordingReviewPack } from './listening-owner-review-pack.mjs'
 import { comparePageAnswers } from './lib-answer-key-comparison.mjs'
@@ -65,8 +65,12 @@ import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
 const ASR_VENV = process.env.EQB_ASR_VENV || path.join(os.homedir(), '.local/share/eqbank-listening-asr')
-const ASR_MODEL = process.env.EQB_ASR_MODEL || path.join(os.homedir(),
-  '.cache/huggingface/hub/models--Systran--faster-whisper-small.en/snapshots/d1d751a5f8271d482d14ca55d9e2deeebbae577f')
+const ASR_MODEL = process.env.EQB_ASR_MODEL || WHISPER_TURBO_SNAPSHOT
+// Primary listening ASR (Owner 2026-12-07): Parakeet TDT v2 on every host; Apple
+// SpeechAnalyzer stays selectable on macOS 26 with EQB_LISTENING_PRIMARY_ASR=apple.
+const PRIMARY_ASR = process.env.EQB_LISTENING_PRIMARY_ASR || 'parakeet'
+if (!['parakeet', 'apple'].includes(PRIMARY_ASR)) throw new Error('EQB_LISTENING_PRIMARY_ASR 只能是 parakeet 或 apple')
+const PRIMARY_ASR_DIR = PRIMARY_ASR === 'apple' ? 'asr-apple-v2' : 'asr-parakeet-v1'
 // In-process projections (pagination merge) and every child share the page-replay cache.
 process.env.EQB_OCR_RASTER_CACHE_DIR ||= path.join(os.homedir(), '.cache/eqbank/ocr-raster-v1')
 const env = {
@@ -281,14 +285,16 @@ async function restartLocalReview(ctx) {
 function startAsr(ctx, { tag = null, extent = ['--whole-file'] } = {}) {
   const playback = path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')
   if (!tag) {
-    const name = 'asr-apple-v2'
+    const name = PRIMARY_ASR_DIR
     const out = path.join(ctx.fast, name)
     const completed = path.join(out, 'completed.json')
-    // A failed Apple run still writes completed.json (with error); never reuse it as evidence.
+    // A failed primary run still writes completed.json (with error); never reuse it as evidence.
     if (existsSync(completed) && !readJson(completed).error
       && readJson(completed).audioSha256 === sha256(readFileSync(playback))) return [name]
-    if (!alive(ctx.state.background[name]?.pid)) background(ctx, name, 'python3', [
-      path.join(scripts, 'asr-slot.py'), 'python3', path.join(scripts, 'transcribe-listening-apple.py'), playback, out,
+    const python = PRIMARY_ASR === 'apple' ? 'python3' : path.join(ASR_VENV, 'bin/python')
+    const adapter = PRIMARY_ASR === 'apple' ? 'transcribe-listening-apple.py' : 'transcribe-listening-parakeet.py'
+    if (!alive(ctx.state.background[name]?.pid)) background(ctx, name, python, [
+      path.join(scripts, 'asr-slot.py'), python, path.join(scripts, adapter), playback, out,
     ])
     return [name]
   }
@@ -802,10 +808,10 @@ async function afterProofread(ctx, args) {
             === sha256(readFileSync(path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')))
         if (!ready()) await waitBackground(ctx, name, ready)
       }
-      const primary = replayAttempt ? null : readJson(path.join(ctx.fast, 'asr-apple-v2/completed.json'))
+      const primary = replayAttempt ? null : readJson(path.join(ctx.fast, PRIMARY_ASR_DIR, 'completed.json'))
       const result = await run(ctx, 'listening-segment-v2', cli('listening-segment.mjs',
         '--paper-dir', ctx.paperDir, '--request', path.join(ctx.fast, 'listening-review-request.json'),
-        ...(replayAttempt ? ['--replay-attempt', path.resolve(replayAttempt)] : ['--apple-evidence', primary.evidence]),
+        ...(replayAttempt ? ['--replay-attempt', path.resolve(replayAttempt)] : ['--primary-evidence', primary.evidence]),
         '--output', path.join(ctx.fast, 'listening-segment-attempts')))
       ctx.state.data.listeningSegmentAttempt = result
       // An old cached installation must not survive a fresh stricter rule run.
@@ -1887,7 +1893,7 @@ async function report(ctx, args) {
         [path.join(ctx.work, 'materialization-edits.json'), paper('source-references-v1.json')]),
       answerTranscription: check(`校对 worker 对照答案页原图逐题抄录，与答案键比对 ${steps['answer-check'].result.compared}/${steps['answer-check'].result.compared} 一致，无 AI 解题。`,
         [qa('answer-key-comparison.json'), paper('signals/ai-answer-check.json')]),
-      ...(listening ? { listeningPlayback: check(`Apple SpeechAnalyzer 主转写，失败组 Whisper 单次复核；按 ${listening.ruleVersion} 判定，${listening.groups} 组中 ${listening.usable} 组 usable，保留 ${listening.evidence} 份证据。仅为 ASR 与源文比对的教师导航结论，不是直接听审、逐字或全录音认证。`,
+      ...(listening ? { listeningPlayback: check(`${PRIMARY_ASR === 'apple' ? 'Apple SpeechAnalyzer' : 'Parakeet TDT v2'} 主转写，失败组 Whisper large-v3-turbo 单次复核；按 ${listening.ruleVersion} 判定，${listening.groups} 组中 ${listening.usable} 组 usable，保留 ${listening.evidence} 份证据。仅为 ASR 与源文比对的教师导航结论，不是直接听审、逐字或全录音认证。`,
         [paper('listening-review-v1.json')]) } : !selection.hasListening ? {
         listeningPlayback: { status: 'not_applicable', detail: '来源明确声明原卷设计无听力，Canonical 听力题组为零，不执行音频与 ASR 步骤。' },
       } : {}),
@@ -2258,16 +2264,16 @@ export async function listeningRedo(ctx, args, {
     const audioSha256 = sha256(readFileSync(path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')))
     const sidecar = path.join(ctx.paperDir, 'listening-review-v1.json')
     for (const file of existsSync(sidecar) ? readJson(sidecar).evidence : []) {
-      if (file.kind !== 'asr_window' || !file.settings?.engine?.startsWith('Apple SpeechAnalyzer/')) continue
+      if (file.kind !== 'asr_window' || !/^(?:Apple SpeechAnalyzer|Parakeet TDT)\//u.test(file.settings?.engine ?? '')) continue
       const evidence = path.join(ctx.paperDir, file.path)
       const bytes = readFileSync(evidence)
-      if (sha256(bytes) !== file.sha256 || bytes.length !== file.byteLength) fail('保留的 Apple 证据 digest 不匹配')
+      if (sha256(bytes) !== file.sha256 || bytes.length !== file.byteLength) fail('保留的主转写证据 digest 不匹配')
       if (JSON.parse(bytes).audioSha256 === audioSha256 && !JSON.parse(bytes).error) return evidence
     }
-    const completed = path.join(ctx.fast, 'asr-apple-v2/completed.json')
+    const completed = path.join(ctx.fast, PRIMARY_ASR_DIR, 'completed.json')
     if (existsSync(completed) && readJson(completed).audioSha256
       !== sha256(readFileSync(path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')))) {
-      if (alive(ctx.state.background['asr-apple-v2']?.pid)) fail('旧音频 ASR 仍在运行')
+      if (alive(ctx.state.background[PRIMARY_ASR_DIR]?.pid)) fail('旧音频 ASR 仍在运行')
       archive(ctx, path.dirname(completed))
     }
     for (const name of startAsr(ctx)) {
@@ -2277,7 +2283,7 @@ export async function listeningRedo(ctx, args, {
           === sha256(readFileSync(path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')))
       if (!ready()) await waitBackground(ctx, name, ready)
     }
-    return readJson(path.join(ctx.fast, 'asr-apple-v2/completed.json')).evidence
+    return readJson(path.join(ctx.fast, PRIMARY_ASR_DIR, 'completed.json')).evidence
   },
   install = () => installListening(ctx), qa = () => pdfContactSheets(ctx),
 } = {}) {
@@ -2312,7 +2318,7 @@ export async function listeningRedo(ctx, args, {
   await step(ctx, 'listening-redo-segment', async () => {
     const evidence = await ensureAsr()
     const result = await execute(ctx, 'listening-segment-v2', cli('listening-segment.mjs',
-      '--paper-dir', ctx.paperDir, '--request', request, '--apple-evidence', evidence,
+      '--paper-dir', ctx.paperDir, '--request', request, '--primary-evidence', evidence,
       '--output', path.join(ctx.fast, 'listening-segment-attempts')))
     ctx.state.data.listeningSegmentAttempt = result
     // Never retain an AI decision from a superseded attempt.

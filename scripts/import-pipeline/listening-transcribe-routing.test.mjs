@@ -81,7 +81,7 @@ globalThis.fetch = async (url, { method, body }) => {
   return Response.json({ text: ${JSON.stringify(heard)}, languages: [{ code: 'en' }] })
 }`
     const run = (args, preload = mockFetch) => execFileSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(preload)}`, ...args],
-      { env: { ...process.env, HOME: transcribeHome, USERPROFILE: transcribeHome }, stdio: 'pipe', timeout: 15_000 })
+      { env: { ...process.env, EQB_TRANSCRIPT_ENGINES: 'apple', HOME: transcribeHome, USERPROFILE: transcribeHome }, stdio: 'pipe', timeout: 15_000 })
 
     const recordingModule = new URL('./recording-transcript.mjs', import.meta.url)
     const checkScript = fileURLToPath(new URL('./listening-transcript-check.mjs', import.meta.url))

@@ -58,8 +58,9 @@ reused by ID, so do not redispatch workers.
   [root approval rule](../../../AGENTS.md#product-and-import-boundaries).
   (Owner 2026-12-04 定.)
 - Listening boundaries are judged by the agent to 0.01 s, not handed to the Owner
-  (Owner 2026-11-28). Evidence: Apple word-level ASR and faster-whisper word times
-  over about 3 s on each side of the boundary, plus the ffmpeg `silencedetect` or
+  (Owner 2026-11-28). Evidence: Parakeet TDT v2 word-level ASR and faster-whisper large-v3-turbo
+  word times over about 3 s on each side of the boundary (Parakeet times run about
+  0.3 s late; energy decides the time), plus the ffmpeg `silencedetect` or
   `astats` energy envelope; rerun a drifting window with `asr-extra`. A start sits in
   the silence before the first word and excludes the "Text N" announcement; an end
   sits 0.15–0.3 s after the last word's decay, inside silence, before the next

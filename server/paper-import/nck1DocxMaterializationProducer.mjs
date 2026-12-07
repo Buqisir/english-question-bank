@@ -2335,7 +2335,7 @@ function legacySourcePresentation({ body, positions, question, issues, profileId
       source: located(listeningStart).source } }
 }
 
-function errorCorrectionGroup({ paperId, items, answerBody, documentId, answerDocumentId, issues }) {
+export function errorCorrectionGroup({ paperId, items, answerBody, documentId, answerDocumentId, issues }) {
   const slotId = 'writing.short-error-correction'
   const blocks = contentBlocks(items.filter(item => item.kind !== 'paragraph' || normalized(item.text)), {
     paperId, slotId, documentId, issues, role: 'body', blanks: new Map(),
@@ -2346,18 +2346,31 @@ function errorCorrectionGroup({ paperId, items, answerBody, documentId, answerDo
   const hasAnswerLabel = answerItems.some(item => (item.text ?? '').split('\n')
     .some(line => /【答案】|\[答案\]|^答案[:：]/u.test(line)))
   const selected = []
-  let collecting = !hasAnswerLabel && /^短文改错[:：]\s*$/u.test(answerBody[start]?.text?.trim() ?? '')
+  // Unlabelled answer keys follow either a bare 「短文改错：」 line or a section heading such as
+  // 「第一节短文改错（共10小题；每小题1分，满分10分）」.
+  const answerHeading = line => /^短文改错[:：]\s*$/u.test(line) || /^第[一二三四]节\s*短文改错[（(][^）)]*[）)]\s*$/u.test(line)
+  let collecting = !hasAnswerLabel && answerHeading(answerBody[start]?.text?.trim() ?? '')
   for (const item of answerItems) {
     for (let line of (item.text ?? '').split('\n')) {
       if (/^短文改错[:：]\s*$/u.test(line.trim())) { collecting = !hasAnswerLabel; continue }
       if (/【答案】|\[答案\]|^答案[:：]/u.test(line)) { collecting = true; line = line.replace(/^.*?(?:【答案】|\[答案\]|答案[:：])/u, '') }
       if (/【解析】|【详解】|\[解析\]|\[详解\]|^解析[:：]/u.test(line)) collecting = false
       if (!collecting || !line.trim()) continue
-      const match = /^\s*(?:(\d+)[.．、]\s*)?(.+?)\s*$/u.exec(line)
-      if (match && (hasAnswerLabel || (/[A-Za-z]/u.test(match[2])
-        && /→|->|改为|删除|删去|去掉|加/u.test(match[2])))) selected.push({
-        sourceNumber: match[1] ? Number(match[1]) : null, value: match[2],
-        authority: sourceLocator(answerDocumentId, item.sourceIndex) })
+      // A printed line may carry several numbered corrections: 「1. but改成and 2. me改成mine」.
+      const numbered = [...line.matchAll(/(?:^|\s)(\d{1,2})[.．、]\s*(.+?)(?=\s+\d{1,2}[.．、]|\s*$)/gu)]
+      // Split only a run of consecutive numbers whose every piece reads as a correction, so a
+      // number inside a correction (「4. 将 2. 改为 second」「3. 1.5改成 2.5 hours」) stays whole.
+      const correction = value => /[A-Za-z]/u.test(value) && /→|->|改为|改成|删除|删去|去掉|加/u.test(value)
+      const split = !hasAnswerLabel && numbered.length > 1 && line.trim().startsWith(numbered[0][0].trim())
+        && numbered.every((match, i) => Number(match[1]) === Number(numbered[0][1]) + i && correction(match[2]))
+      const entries = split
+        ? numbered.map(match => [match[1], match[2]])
+        : [/^\s*(?:(\d+)[.．、]\s*)?(.+?)\s*$/u.exec(line)].filter(Boolean).map(match => [match[1], match[2]])
+      for (const [number, value] of entries) {
+        if (hasAnswerLabel || correction(value)) selected.push({
+          sourceNumber: number ? Number(number) : null, value,
+          authority: sourceLocator(answerDocumentId, item.sourceIndex) })
+      }
     }
   }
   if (selected.length !== 10) addIssue(issues, 'NCK1_OCR_ERROR_CORRECTION_ANSWERS_INCOMPLETE',

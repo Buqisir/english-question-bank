@@ -14,18 +14,23 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 ## 前置
 
 - Node 24：每条命令前缀 `PATH="/opt/homebrew/opt/node@24/bin:$PATH"`。
-- 听力主引擎：macOS 26 的 Apple SpeechAnalyzer，需已安装 `en_US` 资源和 Swift 编译器；
-  不弹授权、不自动下载资源。失败组用 Whisper 单次复核，严格规则和本地产物见
-  [listening-segment-rule-v2.md](listening-segment-rule-v2.md)。
-- Whisper 复核 venv：`~/.local/share/eqbank-listening-asr`（faster-whisper 1.2.1），模型
-  `Systran/faster-whisper-small.en@d1d751a5…` 已在 HF 缓存。可用 `EQB_ASR_VENV`、`EQB_ASR_MODEL` 覆盖。
-- 原文稿核对引擎（Owner 2026-11-19，BUB-237）：用 Apple SpeechAnalyzer 和 Parakeet TDT 0.6B v2
-  （FluidAudio Core ML 6-bit，模型 `~/.cache/eqbank/asr-trial/fluid-model/`，运行器 `fluid-runner/`）
-  两台本地引擎各自独立听录音，不拿原文稿当提示；两台一致即按录音更正原文稿，有分歧的那几秒再交
-  OpenAI `gpt-transcribe`。faster-whisper 不再用于原文稿核对，现有切段复核路径换掉之前照旧。
+- 听力引擎（Owner 2026-12-07 定，云端与 Mac 相同）：主引擎 Parakeet TDT 0.6B v2
+  （onnx-asr 0.12 int8，CPU，`transcribe-listening-parakeet.py`），失败组用 faster-whisper
+  large-v3-turbo（int8）单次复核。两者都装在 `~/.local/share/eqbank-listening-asr`，模型按固定
+  revision 放在 HF 缓存，由 `.agents/setup --import-tools-only` 安装，运行时不下载。
+  可用 `EQB_ASR_VENV`、`EQB_ASR_MODEL`、`EQB_PARAKEET_MODEL` 覆盖。Apple SpeechAnalyzer
+  只在 macOS 26 用 `EQB_LISTENING_PRIMARY_ASR=apple` 重放旧证据时使用。
+  严格规则和本地产物见 [listening-segment-rule-v2.md](listening-segment-rule-v2.md)。
+- 原文稿核对引擎：Parakeet TDT v2 与 Whisper large-v3-turbo 两台本地引擎各自独立听录音，
+  不拿原文稿当提示；两台一致即按录音更正原文稿。有分歧的那几秒交 OpenAI `gpt-transcribe`
+  三取二，没有配置（云端网络策略不放行）时分歧不改原文，记进报告。
+  旧的 Apple + FluidAudio Parakeet 组合（BUB-237）只在 `EQB_TRANSCRIPT_ENGINES=apple` 时使用。
   答案卷未印听力原文时，可在 `after-proofread` 加 `--audio-transcript <review.json>`，已物化的卷另加 `--redo-from materialize`。直接使用听力切段的 `review.json`，十段均须有已判定可用的一次完整播放；无印刷原文时，先由 Agent 按录音和 ASR 判定段号，再用这些段的暂定转写运行听力切段规则。
-  2024 全国甲卷实测（约 623 秒录音，Owner 亲耳核对过的 5 处三台都认对）：Parakeet v2 转写 7 秒
-  （首次加载 40 秒）、峰值约 100 MiB；Apple 59 秒；faster-whisper 303 秒、峰值约 1 GiB。
+  2024 全国甲卷实测（云端 4 核，约 1364 秒整卷录音）：Parakeet 整卷 94 秒、峰值约 1.7 GB；
+  十段首遍约 6 分钟片段上 Whisper turbo 约 5 分钟。Parakeet 词时比能量包络晚约 0.3 秒，
+  切点时间以能量为准。
+- 收件（云端）：`scripts/import-pipeline/drive-inbox.py ls|find|get`，Drive 只读服务账号，
+  密钥在环境变量 `EQB_DRIVE_SA_JSON_B64`（原始 JSON 或 base64 都可）。
 - ASR（包括 VAD / 非 VAD 和 `asr-extra`）跨卷、跨 worktree 共用 `~/.cache/eqbank/asr-slots` 系统文件锁，整机默认同时只转写 1 个，其余后台排队，进程退出或崩溃自动释放；所有调用统一设置 `EQB_ASR_CONCURRENCY` 可调并发，`EQB_ASR_LOCK_DIR` 可覆盖锁目录（同机调用须保持一致）。
 - `tesseract`（chi_sim+eng）、`magick`、`pdftoppm`、`pdftotext`、`ffmpeg`。
 - 页面重放缓存：`EQB_OCR_RASTER_CACHE_DIR`（编排脚本默认 `~/.cache/eqbank/ocr-raster-v1`），

@@ -129,6 +129,11 @@ fi
 EOF
 fi
 export PATH="$import_python/bin:$PATH"
+# Some images ship a system SciPy built for another NumPy; give the venv its own pair then.
+if ! python3 -c 'import numpy, scipy' >/dev/null 2>&1; then
+  step "installing NumPy and SciPy into the signal Python" \
+    "$import_python/bin/pip" install --disable-pip-version-check --ignore-installed numpy scipy
+fi
 step "checking signal audio dependencies" python3 -c 'import numpy, scipy; print("signal audio ready")'
 
 if [[ "$analysis_only" == --import ]]; then
@@ -149,23 +154,31 @@ listening_asr_home="$HOME/.local/share/eqbank-listening-asr"
 listening_asr_python="$listening_asr_home/bin/python"
 listening_asr_version="1.2.1"
 ctranslate2_version="4.8.2"
-listening_asr_model="Systran/faster-whisper-small.en"
-listening_asr_revision="d1d751a5f8271d482d14ca55d9e2deeebbae577f"
+# Owner 2026-12-07: listening ASR is Parakeet TDT 0.6B v2 (onnx-asr int8, primary and
+# transcript check) plus faster-whisper large-v3-turbo (secondary), on Linux and macOS.
+onnx_asr_version="0.12.0"
+onnxruntime_version="1.32.0"
+listening_asr_model="mobiuslabsgmbh/faster-whisper-large-v3-turbo"
+listening_asr_revision="0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
+parakeet_model="istupakov/parakeet-tdt-0.6b-v2-onnx"
+parakeet_revision="0bbb45a3365852604aef28b538a8f066f4ccaa85"
 if ! "$listening_asr_python" -c \
-  "import importlib.metadata; assert importlib.metadata.version('faster-whisper') == '$listening_asr_version'; assert importlib.metadata.version('ctranslate2') == '$ctranslate2_version'" \
+  "import importlib.metadata as m; assert m.version('faster-whisper') == '$listening_asr_version'; assert m.version('ctranslate2') == '$ctranslate2_version'; assert m.version('onnx-asr') == '$onnx_asr_version'; assert m.version('onnxruntime') == '$onnxruntime_version'; import scipy" \
   >/dev/null 2>&1; then
   rm -rf "$listening_asr_home"
   step "creating the listening ASR Python environment" python3 -m venv "$listening_asr_home"
   step "installing locked listening ASR dependencies" \
     "$listening_asr_home/bin/pip" install --disable-pip-version-check \
-      "faster-whisper==$listening_asr_version" "ctranslate2==$ctranslate2_version"
+      "faster-whisper==$listening_asr_version" "ctranslate2==$ctranslate2_version" \
+      "onnx-asr==$onnx_asr_version" "onnxruntime==$onnxruntime_version" numpy scipy
 else
-  echo "[orb-setup] faster-whisper $listening_asr_version and ctranslate2 $ctranslate2_version already installed"
+  echo "[orb-setup] faster-whisper $listening_asr_version, onnx-asr $onnx_asr_version already installed"
 fi
-step "caching the pinned default listening ASR model" "$listening_asr_python" -c \
-  "from pathlib import Path; from huggingface_hub import snapshot_download; p=Path(snapshot_download('$listening_asr_model', revision='$listening_asr_revision')); r=p.parent.parent/'refs'/'main'; r.parent.mkdir(exist_ok=True); r.write_text('$listening_asr_revision')"
-step "checking offline loading of the default listening ASR model" env HF_HUB_OFFLINE=1 "$listening_asr_python" -c \
-  "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8', local_files_only=True); print('small.en offline cache ready')"
+# The HF cache keeps models across runs; snapshot_download only fetches what is missing.
+step "caching the pinned listening ASR models" "$listening_asr_python" -c \
+  "from huggingface_hub import snapshot_download as s; s('$listening_asr_model', revision='$listening_asr_revision'); s('$parakeet_model', revision='$parakeet_revision', allow_patterns=['config.json', 'vocab.txt', '*.int8.onnx'])"
+step "checking offline loading of the listening ASR models" env HF_HUB_OFFLINE=1 "$listening_asr_python" -c \
+  "from pathlib import Path; import onnx_asr; from faster_whisper import WhisperModel; h=Path.home()/'.cache/huggingface/hub'; WhisperModel(str(h/'models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/$listening_asr_revision'), device='cpu', compute_type='int8'); onnx_asr.load_model('nemo-parakeet-tdt-0.6b-v2', h/'models--istupakov--parakeet-tdt-0.6b-v2-onnx/snapshots/$parakeet_revision', quantization='int8'); print('Parakeet v2 and Whisper turbo offline cache ready')"
 step "checking English and Simplified Chinese OCR data" bash -c \
   "tesseract --list-langs 2>/dev/null | grep -Fxq eng && tesseract --list-langs 2>/dev/null | grep -Fxq chi_sim"
 
@@ -173,7 +186,7 @@ if [[ "$analysis_only" == --import-tools-only ]]; then
   step "installing locked import dependencies" npm ci --prefix server --no-audit --no-fund
   step "checking import runtime modules" node --input-type=module -e \
     "await import('./server/paper-import-ai/publicSearchMetadata.mjs'); await import('./server/import-review/revisionProjection.mjs'); console.log('import runtime ready');"
-  echo "[orb-setup] import tools ready: OCR eng+chi_sim; ASR model $listening_asr_model@$listening_asr_revision"
+  echo "[orb-setup] import tools ready: OCR eng+chi_sim; ASR $parakeet_model@$parakeet_revision + $listening_asr_model@$listening_asr_revision"
   exit 0
 fi
 
