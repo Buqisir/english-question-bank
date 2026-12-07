@@ -5,7 +5,8 @@
 
 export const GROUP_KEYWORDS_MIN = 6
 export const GROUP_KEYWORDS_MAX = 8
-const KEYWORD_MIN_CHARS = 2
+// One character is allowed: 茶、竹、雪 can be a passage's core concept.
+const KEYWORD_MIN_CHARS = 1
 const KEYWORD_MAX_CHARS = 12
 const GIST_MIN_CHARS = 8
 const GIST_MAX_CHARS = 120

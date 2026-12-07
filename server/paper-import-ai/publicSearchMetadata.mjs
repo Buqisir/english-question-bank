@@ -190,9 +190,7 @@ function authoredOutputContract(groups) {
       type: 'object', additionalProperties: false, required: ['groupId', 'family', 'topicLabels', 'genre', 'metadata'],
       properties: { groupId: { enum: groups.map((group) => group.groupId) }, family: { enum: [...supportedFamilies] },
         topicLabels: { type: 'array', minItems: 1, uniqueItems: true, items: { enum: [...topicLabels] } },
-        genre: { enum: PUBLIC_GENRES }, metadata: { type: 'object' },
-        // Optional, merged in by the import pipeline from the summary writer (Owner 2026-12-07).
-        keywords: { type: 'array', items: { type: 'string' } }, gist: { type: 'string' } },
+        genre: { enum: PUBLIC_GENRES }, metadata: { type: 'object' } },
     }, { oneOf: [
       family('reading', { type: 'object', additionalProperties: false, required: ['slot', 'questions'], properties: {
         slot: { enum: ['A', 'B', 'C', 'D'] }, questions: questions({ questionId: string, similarityProfile: { type: 'object', additionalProperties: false, required: ['family', 'subtype', 'detailScope', 'technique'], properties: { family: { enum: [...readingSubtypes.keys()] }, subtype: string, detailScope: { type: ['string', 'null'] }, technique: { type: ['string', 'null'] } } } }),
@@ -207,8 +205,18 @@ function authoredOutputContract(groups) {
 }
 
 /** Adds all authority-owned identities and deterministic values after model classification. */
-export function finalizePublicSearchMetadata({ authored, materialization, sourceDigest, candidateDigest }) {
+export function finalizePublicSearchMetadata({ authored: input, materialization, sourceDigest, candidateDigest }) {
   const prepared = preparePublicSearchMetadataRequest({ materialization, sourceDigest, candidateDigest })
+  // keywords/gist come from the summary writer and are merged by the import pipeline
+  // (Owner 2026-12-07). The metadata writer's contract does not offer them; they are
+  // checked by validatePublicSearchMetadata below.
+  const notesById = new Map()
+  const authored = Array.isArray(input?.groups) ? { ...input, groups: input.groups.map((group) => {
+    if (!group || typeof group !== 'object' || Array.isArray(group)) return group
+    const { keywords, gist, ...rest } = group
+    if (Object.hasOwn(group, 'keywords') || Object.hasOwn(group, 'gist')) notesById.set(group.groupId, group)
+    return rest
+  }) } : input
   const validateAuthored = new Ajv({ strict: true, allErrors: true }).compile(prepared.outputContract)
   if (!validateAuthored(authored)) {
     const branches = prepared.outputContract.properties.groups.items.allOf[1].oneOf
@@ -236,7 +244,7 @@ export function finalizePublicSearchMetadata({ authored, materialization, source
     if (!source || seen.has(group.groupId)) throw new Error('PUBLIC_METADATA_AUTHORED_GROUP_COVERAGE_INVALID')
     seen.add(group.groupId)
     if (group.family !== source.family) throw new Error('PUBLIC_METADATA_AUTHORED_FAMILY_INVALID')
-    if (Object.hasOwn(group, 'gist') && group.family !== 'application-writing') throw new Error('PUBLIC_METADATA_AUTHORED_GIST_FAMILY_INVALID')
+    if (Object.hasOwn(notesById.get(group.groupId) || {}, 'gist') && group.family !== 'application-writing') throw new Error('PUBLIC_METADATA_AUTHORED_GIST_FAMILY_INVALID')
     if (Array.isArray(group.metadata.questions)) {
       const expected = source.questions.map(({ questionId }) => questionId).sort()
       const actual = group.metadata.questions.map(({ questionId }) => questionId).sort()
@@ -255,6 +263,7 @@ export function finalizePublicSearchMetadata({ authored, materialization, source
     candidateDigest,
     groups: prepared.deterministic.map((deterministic) => {
       const source = authoredById.get(deterministic.groupId) || {}
+      const notes = notesById.get(deterministic.groupId) || {}
       const metadata = structuredClone(source.metadata)
       const sourceGroup = materialization.groups.find((group) => group.groupId === deterministic.groupId)
       if (Array.isArray(metadata?.questions)) metadata.questions = metadata.questions.map((item) => {
@@ -277,8 +286,8 @@ export function finalizePublicSearchMetadata({ authored, materialization, source
       return { groupId: deterministic.groupId, family: deterministic.family,
         paragraphIds: deterministic.paragraphIds, questionIds: deterministic.questionIds, counts: deterministic.counts,
         topicLabels: source.topicLabels, genre: source.genre, metadata,
-        ...(Object.hasOwn(source, 'keywords') ? { keywords: [...source.keywords] } : {}),
-        ...(Object.hasOwn(source, 'gist') ? { gist: source.gist } : {}) }
+        ...(Object.hasOwn(notes, 'keywords') ? { keywords: Array.isArray(notes.keywords) ? [...notes.keywords] : notes.keywords } : {}),
+        ...(Object.hasOwn(notes, 'gist') ? { gist: notes.gist } : {}) }
     }),
   }
   const issues = validatePublicSearchMetadata({ sidecar, materialization, sourceDigest, candidateDigest })

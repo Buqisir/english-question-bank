@@ -10,6 +10,7 @@ import path from 'node:path'
 import tls from 'node:tls'
 import { pathToFileURL } from 'node:url'
 import { checkSearchMetadataFiles, ensureSearchMetadata } from './search-metadata-check.mjs'
+import { groupNotesCheck } from './lib-group-notes.mjs'
 import { importEconomyPageLimit, importLargePageLimits, largePageLimitArgs } from './lib-economy-page-allowance.mjs'
 import { productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { answerOnlyCoveredNumbers } from './answer-only-coverage.mjs'
@@ -902,6 +903,27 @@ export async function metadataWorker(ctx, paper, worker, label, outputs, { initi
       outputs, { retries: 0, timeout: METADATA_AGENT_TIMEOUT }),
   })
 }
+// Keywords and the application gist (Owner 2026-12-07) would stop finish unattended; like
+// metadata, each failing summary part goes back to its writer with the listed problems.
+export async function keywordWorkers(ctx, paper, workers, { maxRewrites = 2 } = {}) {
+  const fast = fastDir(paper.paperId)
+  const check = () => groupNotesCheck(fast, json(path.join(fast, 'state.json')).data?.summaryParts || []).problems
+  for (let attempt = 1; ; attempt += 1) {
+    const problems = check()
+    if (!problems.length) return
+    if (attempt > maxRewrites) throw new Blocked('keywords_check_failed', `关键词返工 ${maxRewrites} 次仍不合格：${problems.map(p => p.message).join('；')}`)
+    await Promise.all([...new Set(problems.map(problem => problem.part))].map(part => {
+      const output = path.join(fast, 'summaries-parts', `part-${part}.json`)
+      const worker = workers.find(item => item.kind === 'summaries' && (item.outputs || []).some(file => path.resolve(file) === output))
+      if (!worker) throw new Blocked('needs_code_fix', `第二轮计划缺少摘要分片 ${part} 的 worker`)
+      const list = problems.filter(problem => problem.part === part).map(problem => `- ${problem.message}`).join('\n')
+      return agent(ctx, paper, `round2-${worker.label}-关键词返工-${attempt}`, 'sol',
+        `${worker.prompt}\n写权限仅限列出的期望产出文件。\n摘要已合格，只改这个文件里的 groupNotes，按 keywordPrompt 修好下列问题：\n${list}`,
+        [output], { retries: 0 })
+    }))
+  }
+}
+
 // Each issue carries its allowed values; repeating a large taxonomy per issue buried the
 // actual errors (a 14k-line prompt), so large value sets are listed once per error code.
 function compactMetadataIssues(feedback) {
@@ -1004,6 +1026,7 @@ async function processPaper(ctx, paper) {
       const worker = workers.find(worker => /metadata/iu.test(worker.label || ''))
       if (!worker) throw new Blocked('needs_code_fix', '第二轮计划缺少检索 metadata worker')
       await metadataWorker(ctx, paper, worker, `round2-${worker.label}`, worker.outputs, { initial: false })
+      await keywordWorkers(ctx, paper, workers)
       const result = await fast(ctx, paper, 'finish', economyFinishArgs(paper.item))
       if (result.exit) throw new Blocked('finish_failed', 'finish 失败，需检查本地日志', result.log)
       paper.done.finish = true; ctx.save()

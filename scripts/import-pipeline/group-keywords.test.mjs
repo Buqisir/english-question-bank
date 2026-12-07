@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { groupNotes, round2Prompts, splitSummaries } from './fast-import.mjs'
+import { authoredWithNotes, groupNotes, round2Prompts, splitSummaries } from './fast-import.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
 import { enumerateParagraphSummaryTargets } from '../../server/paper-import-ai/paragraphSummaries.mjs'
 import { preparePublicSearchMetadataRequest } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
@@ -35,7 +35,7 @@ function setup(t) {
       json(part.file.replace(/request-(\d+)\.json$/u, 'part-$1.json'), { groups: [], groupNotes: edit(notes) })
     }
   }
-  return { ctx, application, write, materialization }
+  return { ctx, application, write, materialization, json, digest }
 }
 
 test('summary parts carry the application task and the keyword prompt, and the worker is asked for groupNotes', (t) => {
@@ -64,9 +64,52 @@ test('groupNotes lists every problem at once', (t) => {
     : { ...note, keywords: [...keywords.slice(0, 4), '阅读理解'], gist })
     .concat([{ groupId: 'group:foreign', keywords }]))
   assert.throws(() => groupNotes(ctx), (error) => {
-    for (const fragment of ['缺', '本分片以外', '要 6–8 个', '题型词或泛词', '只有应用文写 gist', 'gist 长度']) {
+    for (const fragment of ['缺', '不需要关键词的题组', '要 6–8 个', '题型词或泛词', '只有应用文写 gist', 'gist 长度']) {
       assert.ok(error.message.includes(fragment), `${fragment} in ${error.message}`)
     }
     return true
   })
+})
+
+test('a part requested before keywords existed owes none; notes may sit in another part after a redo', (t) => {
+  const { ctx, application, write } = setup(t)
+  write()
+  const parts = ctx.state.data.summaryParts
+  const owner = parts.find(part => JSON.parse(readFileSync(part.file)).gistGroups.length)
+  const other = parts.find(part => part !== owner)
+  // Move the application note into another part: still accepted.
+  const read = part => JSON.parse(readFileSync(part.file.replace(/request-(\d+)\.json$/u, 'part-$1.json')))
+  const save = (part, value) => writeFileSync(part.file.replace(/request-(\d+)\.json$/u, 'part-$1.json'), JSON.stringify(value))
+  const ownerPart = read(owner), otherPart = read(other)
+  const moved = ownerPart.groupNotes.find(note => note.groupId === application)
+  ownerPart.groupNotes = ownerPart.groupNotes.filter(note => note !== moved)
+  otherPart.groupNotes.push(moved)
+  save(owner, ownerPart); save(other, otherPart)
+  assert.ok(groupNotes(ctx).some(note => note.groupId === application && note.gist))
+  // Legacy parts: no keywordPrompt and no groupNotes at all.
+  for (const part of parts) {
+    const request = JSON.parse(readFileSync(part.file)); delete request.keywordPrompt
+    writeFileSync(part.file, JSON.stringify(request))
+    save(part, { groups: [] })
+  }
+  assert.deepEqual(groupNotes(ctx), [])
+})
+
+test('only checked notes reach the sidecar; keywords or gist written by the metadata writer are dropped', (t) => {
+  const { ctx, application, materialization } = setup(t)
+  const request = JSON.parse(readFileSync(path.join(ctx.fast, 'search-metadata-request.json')))
+  const reading = materialization.groups.find(group => group.family === 'reading').groupId
+  const authoredFile = path.join(ctx.fast, 'search-metadata-authored.json')
+  // A stray gist on reading would otherwise make finalize throw and the metadata step drop everything.
+  const authored = { groups: request.sourceGroups.map(group => ({ groupId: group.groupId, family: group.family,
+    ...(group.groupId === reading ? { gist: '阅读组不该有的大意句子。', keywords: ['乱写'] } : {}) })) }
+  writeFileSync(authoredFile, JSON.stringify(authored))
+  writeFileSync(path.join(ctx.fast, 'group-notes.json'), JSON.stringify([{ groupId: application, keywords, gist }]))
+  const merged = JSON.parse(readFileSync(authoredWithNotes(ctx, authoredFile)))
+  assert.equal(Object.hasOwn(merged.groups.find(group => group.groupId === reading), 'gist'), false)
+  assert.equal(Object.hasOwn(merged.groups.find(group => group.groupId === reading), 'keywords'), false)
+  assert.deepEqual(merged.groups.find(group => group.groupId === application), { groupId: application, family: 'application-writing', keywords, gist })
+  // The metadata writer's contract does not offer keywords or gist.
+  const groupProps = request.outputContract.properties.groups.items.allOf[0].properties
+  assert.equal(Object.hasOwn(groupProps, 'keywords') || Object.hasOwn(groupProps, 'gist'), false)
 })
