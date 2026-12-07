@@ -14,6 +14,12 @@ export function checkSearchMetadataFiles({ fastDirectory, paperDirectory }) {
     return [{ code: 'PUBLIC_METADATA_AUTHORED_JSON_INVALID', path: '$', message: error.message,
       allowedValues: request.outputContract }]
   }
+  // keywords/gist belong to the summary writer and are dropped before finalize; do not rework metadata for them.
+  if (Array.isArray(authored?.groups)) authored = { ...authored, groups: authored.groups.map((group) => {
+    if (!group || typeof group !== 'object' || Array.isArray(group)) return group
+    const { keywords, gist, ...rest } = group
+    return rest
+  }) }
   return validateAuthoredPublicSearchMetadata({
     authored,
     materialization: json(path.join(paperDirectory, manifest.materializationPath)),
