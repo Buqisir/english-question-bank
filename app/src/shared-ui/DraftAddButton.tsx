@@ -46,9 +46,11 @@ export type DraftAddButtonProps = {
   /** 紧凑档：加入前、加入中只有加号（首页结果行；加入中加号换成所以点）。加入后照样是「已加入」那块纸。 */
   compact?: boolean
   className?: string
+  /** 加入或撤回成功之后告诉调用方（相似篇章面板用它记反馈）。只通知，不改键的行为。 */
+  onDone?: (event: 'added' | 'undo') => void
 }
 
-export function DraftAddButton({ target, tone = 'strong', size = 'md', compact = false, className }: DraftAddButtonProps) {
+export function DraftAddButton({ target, tone = 'strong', size = 'md', compact = false, className, onDone }: DraftAddButtonProps) {
   const actions = useContext(DraftAddContext)
   const [busy, setBusy] = useState<'adding' | 'undoing' | null>(null)
   const [receipt, setReceipt] = useState<DraftAddReceipt | null>(null)
@@ -136,6 +138,7 @@ export function DraftAddButton({ target, tone = 'strong', size = 'md', compact =
         || (currentId !== null && currentId !== next.draftPaperId)) return
       setReceipt(next)
       setAnnouncement('已加入草稿卷')
+      onDone?.('added')
       if (hadFocus) focusNextRef.current = next.itemId !== null ? 'undo' : 'open'
     } catch (addError) {
       if (!isCurrentOperation(operation)) return
@@ -156,6 +159,7 @@ export function DraftAddButton({ target, tone = 'strong', size = 'md', compact =
       if (!isCurrentOperation(operation)) return
       setReceipt(null)
       setAnnouncement('已从草稿卷移出')
+      onDone?.('undo')
       if (hadFocus) focusNextRef.current = 'main'
     } catch (undoError) {
       if (!isCurrentOperation(operation)) return

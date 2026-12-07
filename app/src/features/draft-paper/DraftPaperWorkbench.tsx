@@ -45,7 +45,7 @@ import {
   ASSEMBLY_BASKET_STORAGE_KEY,
   parseAssemblyBasket,
 } from '../../paperAssembly/basketPersistence'
-import { fetchSimilarPassages } from '../../services/similarQuestions.ts'
+import { fetchSimilarPassages, sendSimilarPassageFeedback, similarFeedbackFields } from '../../services/similarQuestions.ts'
 import { describeError, errorCopy, isChineseReason, isDraftItemAlreadyGone, notFoundSubject } from '../shared/errorCopy'
 import { ApiError } from '../../services/httpClient.ts'
 import { usePresence, useToastPresence } from '../shared/useToastPresence.ts'
@@ -3028,6 +3028,9 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     if (!swapSeedItem) return
     // 第一拍：被换走的那一篇压到 60%；换篇不闪（这一组没挪地方）。
     setMovingGroupIds([swapSeedItem.groupId])
+    if (swapRequest?.status === 'ready') {
+      sendSimilarPassageFeedback({ event: 'replaced', seedGroupId: swapSeedItem.groupId, ...similarFeedbackFields(swapRequest.data, candidateGroupId) })
+    }
     return withLayoutSave(() => replaceItem(swapSeedItem.id, candidateGroupId))
   }
 

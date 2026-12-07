@@ -1,0 +1,9 @@
+{
+  "name": "eqb-similar-embeddings",
+  "private": true,
+  "type": "module",
+  "description": "Offline embedding tool for similar passages (runs on Mac or cloud, never on the production server)",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

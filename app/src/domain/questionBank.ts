@@ -677,6 +677,9 @@ export type SimilarPassageResult = {
   sourceLabel: string
   score: number
   reasons: SimilarQuestionReason[]
+  /** v3 vector engine only: cosine of the two content profiles, and its band. */
+  similarity?: number
+  band?: '很像' | '相近'
 }
 
 export type SimilarPassagesSeedProfile = {
@@ -685,6 +688,8 @@ export type SimilarPassagesSeedProfile = {
 }
 
 export type SimilarPassagesResponse = {
+  /** v3 (相似篇章 v3 Spec): which engine produced `results`. Absent = rules. */
+  engine?: 'rules' | 'vector'
   seedProfile: SimilarPassagesSeedProfile
   results: SimilarPassageResult[]
   poolStats: { totalInPool: number; returned: number }

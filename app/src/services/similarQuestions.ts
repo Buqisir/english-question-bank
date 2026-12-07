@@ -40,11 +40,14 @@ export async function fetchSimilarPassages(
   groupId: string,
   limit?: number,
   signal?: AbortSignal,
+  /** 「换一批」：已经给老师看过的题组，服务器不再返回（只对向量引擎生效）。 */
+  exclude?: string[],
 ): Promise<SimilarPassagesResponse> {
   const response = await apiFetch(apiPath('/api/similar-passages'), {
     body: JSON.stringify({
       groupId,
       ...(limit != null ? { limit } : {}),
+      ...(exclude?.length ? { exclude } : {}),
     }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
@@ -54,4 +57,40 @@ export async function fetchSimilarPassages(
     throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as SimilarPassagesResponse
+}
+
+export type SimilarPassageFeedback = {
+  event: 'added' | 'replaced' | 'undo' | 'refresh'
+  seedGroupId: string
+  candidateGroupId?: string
+  rank?: number
+  similarity?: number
+  band?: '很像' | '相近'
+  engine?: 'rules' | 'vector'
+}
+
+/**
+ * 相似篇章 v3 反馈日志（Spec 第 7 节）：老师加入、换篇、撤回、换一批时记一笔，
+ * 以后用来校准阈值。只发不等，失败不打扰老师。
+ */
+export function sendSimilarPassageFeedback(feedback: SimilarPassageFeedback): void {
+  void apiFetch(apiPath('/api/similar-passages/feedback'), {
+    body: JSON.stringify(feedback),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+    keepalive: true,
+  }).catch(() => {})
+}
+
+/** One result's feedback fields (rank counts from 1, as shown). */
+export function similarFeedbackFields(response: SimilarPassagesResponse, groupId: string) {
+  const index = response.results.findIndex(row => row.groupId === groupId)
+  const row = index >= 0 ? response.results[index] : null
+  return {
+    candidateGroupId: groupId,
+    ...(index >= 0 ? { rank: index + 1 } : {}),
+    ...(row?.similarity != null ? { similarity: row.similarity } : {}),
+    ...(row?.band ? { band: row.band } : {}),
+    engine: response.engine ?? 'rules',
+  }
 }

@@ -62,6 +62,8 @@ export type ConciergeGroupCardProps = {
   similarPassagesRequest: SimilarPassagesRequestState | null
   onToggleSimilar: (groupId: string) => void
   onRetrySimilar: () => void
+  /** 相似篇章 v3「换一批」。 */
+  onRefreshSimilar?: () => void
 }
 
 export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
@@ -75,6 +77,7 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
     similarPassagesRequest,
     onToggleSimilar,
     onRetrySimilar,
+    onRefreshSimilar,
   } = props
   const passageTitle = compactPassageTitle(group)
   const summary = compactSummary(group)
@@ -179,6 +182,8 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
           questionGroupById={questionGroupById}
           onCollapse={() => onToggleSimilar(group.id)}
           onRetry={onRetrySimilar}
+          seedGroupId={group.id}
+          onRefresh={onRefreshSimilar}
         />
       )}
     </div>

@@ -199,6 +199,7 @@ export type ConciergePaperRowProps = {
   similarPassagesRequest: SimilarPassagesRequestState | null
   onToggleSimilar: (groupId: string) => void
   onRetrySimilar: () => void
+  onRefreshSimilar?: () => void
 }
 
 export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
@@ -220,6 +221,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
     similarPassagesRequest,
     onToggleSimilar,
     onRetrySimilar,
+    onRefreshSimilar,
   } = props
   const rowPaperId = onOpenPaperBrowse ? findRowPaperId(paper) : null
   const intentOwner = useId()
@@ -446,6 +448,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
                           similarPassagesRequest={expandedSimilarGroupId === group.id ? similarPassagesRequest : null}
                           onToggleSimilar={onToggleSimilar}
                           onRetrySimilar={onRetrySimilar}
+                          onRefreshSimilar={onRefreshSimilar}
                         />
                       </li>
                     )

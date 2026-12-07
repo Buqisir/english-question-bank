@@ -235,6 +235,7 @@ const registry = {
   // audits, not reproducible daily checks. Prerequisites: scripts/README.md.
   'scripts/verify-grammar-facets-v2.mjs',
   'scripts/verify-similar-v2.mjs',
+  'server/search/similarVectors.test.mjs',
   'scripts/verify-similar-workbench-swap.mjs',
   'scripts/verify-draft-optimistic-remove.mjs',
   'scripts/verify-draft-workbench-selection.mjs',
