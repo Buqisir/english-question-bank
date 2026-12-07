@@ -7,6 +7,9 @@
 //   2. a cold detail no longer blocks the event loop for the projection build;
 //   3. full projections and detail views stay within their cache limits;
 //   4. excess concurrent cold details get a retryable 503, not a queue.
+//   5. the other Review preview routes (teaching, pagination, print, source
+//      references, source visuals) return the in-process bytes without a full
+//      projection in the main process.
 // Usage: node --expose-gc scripts/verify-import-review-detail-memory.mjs [papers=6]
 import assert from 'node:assert/strict'
 import './lib/reviewTestLockRoot.mjs'
@@ -22,6 +25,10 @@ import { createImportReviewRoutes, publicPaperReviewDetail } from '../server/imp
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { REVIEW_DETAIL_WORKER_LIMITS, runReviewDetailWorker } from '../server/import-review/runReviewDetailWorker.mjs'
 import { runRoutes } from '../server/router/index.mjs'
+import { buildPrintHtml } from '../server/print-renderer.mjs'
+import { buildCompanionAnalysisHtml } from '../server/exports/companionAnalysisRenderer.mjs'
+import { reviewPaginationMetadata, reviewPrintHtml } from '../server/import-review/reviewPagination.mjs'
+import { runRevisionTask } from '../server/import-review/reviewRevisionTasks.mjs'
 import { freezeReviewFixture, finalizeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
@@ -82,7 +89,8 @@ try {
   // New path: the real route through runRoutes.
   const store = createImportReviewStore({ dbPath, filesRoot, rendererBuildId })
   await store.ready()
-  const routes = createImportReviewRoutes({ getStore: () => store, buildPrintHtml: async () => '' })
+  // Production renderer, so print HTML is built in the worker.
+  const routes = createImportReviewRoutes({ getStore: () => store, buildPrintHtml })
   server = createServer(async (request, response) => {
     const context = {
       session: { role: 'owner', accountKind: 'human', username: 'synthetic-owner' },
@@ -126,6 +134,33 @@ try {
   assert.equal(warm.status, 200)
   await warm.arrayBuffer()
 
+  // The other Review preview routes: same bytes as the in-process projection
+  // (old path), without a full projection in the main process.
+  const revisionId = store.paperDetail(ids[0], { includeProjection: false }).latestRevisionId
+  const full = oldStore.projectionForRevision(revisionId).projection
+  const bytes = async url => {
+    const response = await fetch(`${base}${url}`)
+    return { status: response.status, body: Buffer.from(await response.arrayBuffer()) }
+  }
+  const same = async (url, expectedBody) => {
+    const { status, body } = await bytes(url)
+    assert.equal(status, 200, `${url}: ${body.toString().slice(0, 300)}`)
+    assert.ok(body.equals(Buffer.from(expectedBody)), `${url}: body equals the in-process result`)
+  }
+  await same(`/api/import-reviews/papers/${ids[0]}/revisions/${revisionId}/teaching`, buildCompanionAnalysisHtml({ projection: full }))
+  await same(`/api/import-review-preview/revisions/${revisionId}/pagination`, JSON.stringify(reviewPaginationMetadata(full)))
+  await same(`/api/import-review-preview/revisions/${revisionId}/print?version=student`, reviewPrintHtml(full, 'student', buildPrintHtml))
+  await same(`/api/import-review-preview/revisions/${revisionId}/asset/source-references-v1.json`, JSON.stringify(full.sourceReferences))
+  const visualId = full.sourceVisuals.find(visual => visual.state === 'paired').visualId
+  await same(`/api/import-review-preview/revisions/${revisionId}/source-visuals/${encodeURIComponent(visualId)}`,
+    runRevisionTask(full, { kind: 'sourceVisual', visualId }, store.revisionDirectory(revisionId)).result.sourceVisualImage.bytes)
+  const badVersion = await bytes(`/api/import-review-preview/revisions/${revisionId}/print?version=bogus`)
+  assert.equal(badVersion.status, 400)
+  assert.equal(JSON.parse(badVersion.body).code, 'IMPORT_REVIEW_VERSION_INVALID')
+  const missingVisual = await bytes(`/api/import-review-preview/revisions/${revisionId}/source-visuals/nope`)
+  assert.equal(missingVisual.status, 404)
+  assert.equal(store.cacheStats().projections, 0, 'preview routes keep no full projection in the main process')
+
   // Sync detail callers (issue create/update/message responses) reuse the view
   // under the same gates instead of building a full projection in-process.
   assert.equal(JSON.stringify(store.paperDetail(ids[0])), JSON.stringify(oldStore.paperDetail(ids[0])))
@@ -135,8 +170,8 @@ try {
   const revision = store.getRevision(store.paperDetail(ids[0], { includeProjection: false }).latestRevisionId)
   const limits = { ...REVIEW_DETAIL_WORKER_LIMITS, maxWaiting: 0 }
   const [first, second] = await Promise.allSettled([
-    runReviewDetailWorker(store.revisionDirectory(revision.id), revision, limits),
-    runReviewDetailWorker(store.revisionDirectory(revision.id), revision, limits),
+    runReviewDetailWorker(store.revisionDirectory(revision.id), revision, { kind: 'detail' }, limits),
+    runReviewDetailWorker(store.revisionDirectory(revision.id), revision, { kind: 'detail' }, limits),
   ])
   assert.equal(first.status, 'fulfilled')
   assert.equal(second.status, 'rejected')

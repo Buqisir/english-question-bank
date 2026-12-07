@@ -118,15 +118,16 @@ export async function renderReviewFixedEdition(projection, edition, buildPrintHt
   largeCompletePageLimit = productPageLimitsForPlan(projection.paginationPlan).largeCompletePageLimit,
   largeNoListeningPageLimit = productPageLimitsForPlan(projection.paginationPlan).largeNoListeningPageLimit,
   restoreAnswerBoxes = false,
+  // Optional (includeListening) => student print HTML built elsewhere, e.g. in
+  // the Review projection worker; defaults to building it here.
+  studentHtml = includeListening => reviewPrintHtml(projection, 'student', buildPrintHtml, { includeListening }),
 } = {}) {
   const listeningCount = projection.paginationSlotBindings.filter((entry) =>
     entry.familyContractId === 'listening').length
   const product = STUDENT_PRODUCT_EDITIONS.includes(edition)
   const policy = product ? studentProductPolicy(edition, listeningCount, { economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit })
     : fixedPageLayoutPolicy(edition, listeningCount, listeningCount === 2)
-  const html = reviewPrintHtml(projection, 'student', buildPrintHtml, {
-    includeListening: policy.includeListening,
-  })
+  const html = await studentHtml(policy.includeListening)
   const explicit = paginationPlanEdition(
     projection.paginationPlan,
     edition,

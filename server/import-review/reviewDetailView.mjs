@@ -6,7 +6,7 @@
 // loop for 2–75 s per paper and kept every full projection resident until the
 // 4 GB host OOMed and swap-thrashed.
 
-const IDENTITY_FIELDS = [
+export const IDENTITY_FIELDS = [
   'paperId', 'reviewKind', 'importProfile', 'sourceSetDigest', 'evidenceDigest', 'reviewStructureDigest',
   'sourceDigest', 'candidateDigest', 'visibleStructureDigest', 'analysisDigest',
   'paragraphSummariesDigest', 'publicSearchMetadataDigest',

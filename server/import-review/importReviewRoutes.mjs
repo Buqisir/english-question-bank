@@ -11,13 +11,10 @@ import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
-import { buildCompanionAnalysisHtml } from '../exports/companionAnalysisRenderer.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
 import { FILE_PART_BYTES, receiveReviewFilePart } from '../import-ops/reviewFileParts.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
-import { rasterPdfRegion } from '../paper-canonical/pdfRegionRaster.mjs'
-import { cropNck1SourceImage } from '../paper-import/nck1ImageSourceBundle.mjs'
 import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
 import { FIXED_PAGINATION_EDITIONS } from '../paper-import/paginationPlan.mjs'
 import { frozenProductResult, PRODUCT_MANIFEST } from '../paper-import/frozenProducts.mjs'
@@ -25,7 +22,8 @@ import { frozenProductInventory, frozenProductLabel, manifestProductFiles } from
 import { SOURCE_REFERENCES_FILE } from '../paper-import/sourceReferences.mjs'
 import { ANSWER_CORRECTIONS_FILE, answerCorrectionChanges } from '../paper-import/answerCorrections.mjs'
 import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
-import { resolveReviewFile } from './revisionProjection.mjs'
+import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS } from './reviewRevisionTasks.mjs'
+import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
 import {
   renderReviewFixedEdition,
   reviewPaginationMetadata,
@@ -244,6 +242,18 @@ function candidateProjectionForRevision(store, revisionId) {
   return assertCandidateProjection(store.projectionForRevision(revisionId))
 }
 
+// Worker results may deserialize as plain Uint8Array; String() of that is not text.
+const asBuffer = bytes => Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+
+// Off-event-loop projection use (2026-12-07 incident): the store builds the
+// projection in a worker and returns only what the task needs.
+async function revisionTaskResult(store, revisionId, task, { candidate = true } = {}) {
+  const result = await store.revisionTask(revisionId, task)
+  if (candidate) assertCandidateProjection(result)
+  if (result.taskError) throw result.taskError
+  return result
+}
+
 function assertCandidateProjection(result) {
   if (result.revision?.reviewKind === 'ocr' || result.projection.reviewKind === 'ocr') {
     throw reviewError(
@@ -382,6 +392,20 @@ export function createImportReviewRoutes({
     },
   })
   const routes = []
+  // Print HTML is built in the projection worker with the production renderer.
+  // An injected renderer (tests) builds in-process from PRINT_PARTS, as before.
+  const workerPrintHtml = buildPrintHtml === defaultBuildPrintHtml
+  async function printProjection(revisionId) {
+    return (await revisionTaskResult(store, revisionId,
+      { kind: 'parts', keys: workerPrintHtml ? FIXED_EDITION_PARTS : PRINT_PARTS })).projection
+  }
+  // String or UTF-8 bytes of the same HTML.
+  async function printHtml(revisionId, projection, version, includeListening = true) {
+    if (!workerPrintHtml) return reviewPrintHtml(projection, version, buildPrintHtml, { includeListening })
+    return asBuffer((await revisionTaskResult(store, revisionId, { kind: 'printHtml', version, includeListening })).projection.printHtml)
+  }
+  const fixedEdition = (revisionId, projection, edition) => renderReviewFixedEdition(projection, edition, buildPrintHtml,
+    undefined, { studentHtml: async includeListening => String(await printHtml(revisionId, projection, 'student', includeListening)) })
 
   function correctionSummary(paperId, revisionId) {
     const detail = store.paperDetail(paperId, { includeProjection: false })
@@ -962,19 +986,20 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, { ...detail, currentPublication: receipts?.get(paperId) ?? null })
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/teaching$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/teaching$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireOwner(response, context)) return
     const paperId = decodeURIComponent(match[1])
-    const { projection } = candidateProjectionForRevision(store, match[2])
-    if (projection.paperId !== paperId) {
+    const result = assertCandidateProjection(await store.revisionTask(match[2], { kind: 'teaching' }))
+    if (result.projection.paperId !== paperId) {
       context.sendJson(response, 404, { error: 'Review revision not found for paper' })
       return
     }
-    sendHtml(response, buildCompanionAnalysisHtml({ projection }))
+    if (result.taskError) throw result.taskError
+    sendHtml(response, asBuffer(result.projection.teachingHtml))
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/product-review$/, route(({
@@ -1101,14 +1126,14 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, preview.consumption)
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/media\/([^/]+)\/(source|candidate)$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/media\/([^/]+)\/(source|candidate)$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireReviewer(response, context)) return
-    const { projection } = candidateProjectionForRevision(store, match[1])
     const mediaId = decodeURIComponent(match[2])
+    const { projection } = await revisionTaskResult(store, match[1], { kind: 'parts', keys: ['mediaDerivations'], mediaId })
     const rendition = match[3]
     const derivation = projection.mediaDerivations?.find((candidate) =>
       candidate.mediaId === mediaId)
@@ -1147,16 +1172,16 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     )
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/source-visuals\/([^/]+)$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/source-visuals\/([^/]+)$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireReviewer(response, context)) return
-    let revision
-    let projection
+    const visualId = decodeURIComponent(match[2])
+    let result
     try {
-      ({ revision, projection } = candidateProjectionForRevision(store, match[1]))
+      result = assertCandidateProjection(await store.revisionTask(match[1], { kind: 'sourceVisual', visualId }))
     } catch (error) {
       if (error?.code === 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH') {
         throw reviewError(
@@ -1167,68 +1192,12 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       }
       throw error
     }
-    const visualId = decodeURIComponent(match[2])
-    const visual = projection.sourceVisuals?.find((candidate) =>
-      candidate.visualId === visualId)
-    if (!visual) {
-      throw reviewError(
-        'IMPORT_REVIEW_SOURCE_VISUAL_NOT_FOUND',
-        'Source visual not found',
-        404,
-      )
-    }
-    if (
-      visual.state !== 'paired'
-      || !visual.region
-      || !['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
-        .includes(visual.mediaType)
-    ) {
-      throw reviewError(
-        'IMPORT_REVIEW_SOURCE_LOCATOR_UNAVAILABLE',
-        'Source visual has no exact source region',
-        409,
-      )
-    }
-    const sourcePath = resolveReviewFile(
-      store.revisionDirectory(revision.id),
-      visual.path,
-      'Source visual document',
-    )
-    if (!existsSync(sourcePath)) {
-      throw reviewError(
-        'IMPORT_REVIEW_SOURCE_DIGEST_MISMATCH',
-        'Source visual document is unavailable',
-        409,
-      )
-    }
-    const sourceBytes = new Uint8Array(readFileSync(sourcePath))
-    if (sha256(sourceBytes) !== visual.sourceDigest) {
-      throw reviewError(
-        'IMPORT_REVIEW_SOURCE_DIGEST_MISMATCH',
-        'Source visual document no longer matches its immutable digest',
-        409,
-      )
-    }
-    let crop
-    try {
-      crop = visual.mediaType === 'application/pdf'
-        ? rasterPdfRegion({
-            pdfBytes: sourceBytes,
-            page: visual.page,
-            region: visual.region,
-            density: 150,
-          })
-        : cropNck1SourceImage(sourceBytes, visual.region)
-    } catch {
-      throw reviewError(
-        'IMPORT_REVIEW_SOURCE_LOCATOR_UNAVAILABLE',
-        'Source visual region cannot be rendered',
-        409,
-      )
-    }
+    if (result.taskError) throw result.taskError
+    // Lookup, digest check and raster run where the projection lives.
+    const { visual, bytes, pixelWidth, pixelHeight } = result.projection.sourceVisualImage
     sendBinary(
       response,
-      crop.bytes,
+      Buffer.from(bytes),
       'image/png',
       `${visual.visualId.replaceAll(':', '-')}.png`,
       'inline',
@@ -1236,96 +1205,60 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
         'x-eqb-source-digest': visual.sourceDigest,
         'x-eqb-source-page': String(visual.page),
         'x-eqb-source-region': JSON.stringify(visual.region),
-        'x-eqb-pixel-width': String(crop.pixelWidth),
-        'x-eqb-pixel-height': String(crop.pixelHeight),
+        'x-eqb-pixel-width': String(pixelWidth),
+        'x-eqb-pixel-height': String(pixelHeight),
       },
     )
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/ocr\/pages\/([^/]+)\/(\d+)$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/ocr\/pages\/([^/]+)\/(\d+)$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireReviewer(response, context)) return
-    const { revision, projection } = store.projectionForRevision(match[1])
     const documentId = decodeURIComponent(match[2])
     const pageNumber = Number(match[3])
-    const page = projection.reviewKind === 'ocr'
-      ? projection.ocrReview?.documents
-        ?.find((document) => document.documentId === documentId)
-        ?.pages?.find((candidate) => candidate.page === pageNumber)
-      : null
-    if (!page) {
-      throw reviewError(
-        'IMPORT_REVIEW_OCR_PAGE_NOT_FOUND',
-        'OCR source page not found',
-        404,
-      )
-    }
-    const sourcePath = resolveReviewFile(
-      store.revisionDirectory(revision.id),
-      page.source.path,
-      'OCR source page',
-    )
-    if (!existsSync(sourcePath)) {
-      throw reviewError(
-        'IMPORT_REVIEW_SOURCE_DIGEST_MISMATCH',
-        'OCR source page is unavailable',
-        409,
-      )
-    }
-    const sourceBytes = new Uint8Array(readFileSync(sourcePath))
-    if (sha256(sourceBytes) !== page.source.sha256) {
-      throw reviewError(
-        'IMPORT_REVIEW_SOURCE_DIGEST_MISMATCH',
-        'OCR source page no longer matches its immutable digest',
-        409,
-      )
-    }
+    const { projection } = await revisionTaskResult(store, match[1],
+      { kind: 'ocrPage', documentId, pageNumber }, { candidate: false })
+    const { source, raster, bytes, pixelWidth, pixelHeight } = projection.ocrPageImage
     const headers = {
-      'x-eqb-source-digest': page.source.sha256,
-      'x-eqb-source-page': String(page.page),
+      'x-eqb-source-digest': source.sha256,
+      'x-eqb-source-page': String(source.page),
     }
-    if (page.source.mediaType === 'application/pdf') {
-      const raster = rasterPdfRegion({
-        pdfBytes: sourceBytes,
-        page: page.page,
-        region: { x: 0, y: 0, width: 1, height: 1 },
-        density: 150,
-      })
+    if (raster) {
       sendBinary(
         response,
-        raster.bytes,
+        Buffer.from(bytes),
         'image/png',
-        `${documentId}-page-${page.page}.png`,
+        `${documentId}-page-${source.page}.png`,
         'inline',
         {
           ...headers,
-          'x-eqb-pixel-width': String(raster.pixelWidth),
-          'x-eqb-pixel-height': String(raster.pixelHeight),
+          'x-eqb-pixel-width': String(pixelWidth),
+          'x-eqb-pixel-height': String(pixelHeight),
         },
       )
       return
     }
     sendBinary(
       response,
-      sourceBytes,
-      page.source.mediaType,
-      `${documentId}-page-${page.page}`,
+      Buffer.from(bytes),
+      source.mediaType,
+      `${documentId}-page-${source.page}`,
       'inline',
       headers,
     )
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/asset\/(.+)$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/asset\/(.+)$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireReviewer(response, context)) return
     if (match[2] === 'source-references-v1.json') {
-      const { projection } = candidateProjectionForRevision(store, match[1])
+      const { projection } = await revisionTaskResult(store, match[1], { kind: 'parts', keys: ['sourceReferences'] })
       context.sendJson(response, 200, projection.sourceReferences)
       return
     }
@@ -1355,13 +1288,13 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, readReviewProductInventory(store, revisionId))
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/pagination$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/pagination$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireReviewer(response, context)) return
-    const { projection } = candidateProjectionForRevision(store, match[1])
+    const { projection } = await revisionTaskResult(store, match[1], { kind: 'parts', keys: PAGINATION_PARTS })
     context.sendJson(response, 200, reviewPaginationMetadata(projection))
   })))
 
@@ -1380,16 +1313,16 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       sendHtml(response, rendered.paginatedHtml)
       return
     }
-    const { projection } = candidateProjectionForRevision(store, match[1])
+    const projection = await printProjection(match[1])
     const pageLayout = url.searchParams.get('pageLayout') || 'natural'
     if (pageLayout === 'natural') {
-      sendHtml(response, reviewPrintHtml(projection, url.searchParams.get('version'), buildPrintHtml))
+      sendHtml(response, await printHtml(match[1], projection, url.searchParams.get('version')))
       return
     }
     if (!FIXED_PAGINATION_EDITIONS.includes(pageLayout) || url.searchParams.get('version') !== 'student') {
       throw reviewError('IMPORT_REVIEW_PAGE_LAYOUT_INVALID', 'Fixed editions require a supported student page layout', 400)
     }
-    const rendered = await renderReviewFixedEdition(projection, pageLayout, buildPrintHtml)
+    const rendered = await fixedEdition(match[1], projection, pageLayout)
     sendHtml(response, rendered.paginatedHtml)
   })))
 
@@ -1415,14 +1348,14 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       })
       return
     }
-    const { projection } = candidateProjectionForRevision(store, match[1])
+    const projection = await printProjection(match[1])
     const version = url.searchParams.get('version')
     const pageLayout = url.searchParams.get('pageLayout') || 'natural'
     if (pageLayout !== 'natural') {
       if (!FIXED_PAGINATION_EDITIONS.includes(pageLayout) || version !== 'student') {
         throw reviewError('IMPORT_REVIEW_PAGE_LAYOUT_INVALID', 'Fixed editions require a supported student page layout', 400)
       }
-      const rendered = await renderReviewFixedEdition(projection, pageLayout, buildPrintHtml)
+      const rendered = await fixedEdition(match[1], projection, pageLayout)
       const fileName = `${projection.paperId}-${pageLayout}${rendered.fontSizePt ? `-${rendered.fontSizePt}pt-${rendered.pageCount}页` : pageLayout.startsWith('long') ? `-${rendered.pageCount}页` : ''}.pdf`
       sendBinary(response, rendered.pdfBytes, 'application/pdf', fileName, 'inline', {
         'x-eqb-pagination-edition': pageLayout,
@@ -1433,7 +1366,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       })
       return
     }
-    const html = reviewPrintHtml(projection, version, buildPrintHtml)
+    const html = String(await printHtml(match[1], projection, version))
     const pdf = await withChromiumPage(async (page) => {
       await setPaperContent(page, html)
       return page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })

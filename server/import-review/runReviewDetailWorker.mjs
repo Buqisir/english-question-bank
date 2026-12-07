@@ -2,14 +2,16 @@ import { Worker } from 'node:worker_threads'
 import { deserialize } from 'node:v8'
 import { restoreFinalizeError } from './runFinalizeWorker.mjs'
 
-// One detail worker at a time: the host has 2 cores and Chromium renders share
-// them. Excess callers get a retryable 503 instead of an unbounded queue, so a
-// bulk walk of the route cannot pile up work (2026-12-07 incident).
+// One projection worker at a time: the host has 2 cores and Chromium renders
+// share them. Excess callers get a retryable 503 instead of an unbounded queue,
+// so a bulk walk of the Review routes cannot pile up work (2026-12-07 incident).
+// The queue allows one open Review page's parallel image/print requests; the
+// worker keeps that page's projection, so those are quick after the first.
 // The worker is kept for a short idle period and recycled after a few jobs, so
 // its memory is returned to the OS and module-level caches cannot accumulate.
 // Its heap is capped so a runaway projection fails this request, not the server.
 export const REVIEW_DETAIL_WORKER_LIMITS = Object.freeze({
-  concurrency: 1, maxWaiting: 4, timeoutMs: 120_000, idleMs: 60_000, jobsPerWorker: 16, heapMb: 1024,
+  concurrency: 1, maxWaiting: 64, timeoutMs: 120_000, idleMs: 60_000, jobsPerWorker: 256, heapMb: 1024,
 })
 
 let running = 0
@@ -71,7 +73,7 @@ function workerFor(limits) {
   return entry
 }
 
-export async function runReviewDetailWorker(directory, revision, limits = REVIEW_DETAIL_WORKER_LIMITS) {
+export async function runReviewDetailWorker(directory, revision, task = { kind: 'detail' }, limits = REVIEW_DETAIL_WORKER_LIMITS) {
   await acquireSlot(limits)
   const entry = workerFor(limits)
   entry.jobs += 1
@@ -103,7 +105,7 @@ export async function runReviewDetailWorker(directory, revision, limits = REVIEW
       entry.worker.on('message', onMessage)
       entry.worker.once('error', onError)
       entry.worker.once('exit', onExit)
-      entry.worker.postMessage({ id, directory, revision })
+      entry.worker.postMessage({ id, directory, revision, task })
     })
   } finally {
     clearTimeout(timeout)

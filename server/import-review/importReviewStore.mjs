@@ -39,7 +39,7 @@ import { reviewBuildIdentityProvider } from './reviewBuildIdentity.mjs'
 import { beginReviewActivity } from './reviewCompatibilityScheduling.mjs'
 import { restoreFinalizeError, runFinalizeWorker } from './runFinalizeWorker.mjs'
 import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
-import { projectionDetailView } from './reviewDetailView.mjs'
+import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
 import {
   buildImportReviewProjection,
   buildNck1SealedReviewProjection,
@@ -1947,8 +1947,11 @@ export function createImportReviewStore({
     return { revision, projection: projectionCache.get(revisionId) }
   }
 
+  const DETAIL_TASK = Object.freeze({ kind: 'detail' })
+  const taskCacheKey = (revision, task) => `${revision.id}\0${revision.bundleDigest}\0${revisionTaskKey(task)}`
+
   function cachedDetailView(revision) {
-    return revision ? detailViewCache.get(`${revision.id}\0${revision.bundleDigest}`) || null : null
+    return revision ? detailViewCache.get(taskCacheKey(revision, DETAIL_TASK)) || null : null
   }
 
   // Sync detail callers (issue create/update/message responses) reuse a view
@@ -1967,37 +1970,53 @@ export function createImportReviewStore({
     return projectionForRevision(revisionId).projection
   }
 
-  // Async, worker-backed twin of projectionForRevision for the detail route.
+  // Async, worker-backed twin of projectionForRevision for the Review routes.
   // Same gates (finalized, compatible, stored file hashes, identity) but the
-  // hashes are streamed and the projection is built off the event loop.
-  async function detailViewForRevision(revisionId) {
+  // hashes are streamed and the projection is built and used off the event
+  // loop; only the task's result (reviewRevisionTasks.mjs) comes back.
+  // Returns { revision, projection: identity + result, taskError }: callers
+  // check the Candidate requirement before surfacing taskError, as before.
+  async function revisionTask(revisionId, task) {
     const revision = getRevision(revisionId)
     if (!revision?.finalizedAt) {
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
     }
     if (revision.reviewKind === 'candidate') withDb(false, db => assertReviewCompatible(db, revision))
     await assertStoredRevisionFilesAsync(revision)
+    const directory = revisionDirectory(revisionId)
+    const inProcess = projection => {
+      const { result, error } = runRevisionTask(projection, task, directory)
+      return { revision, projection: result, taskError: error ? restoreFinalizeError(error) : null }
+    }
     const cachedProjection = projectionCache.get(revisionId)
-    if (cachedProjection) return { revision, projection: projectionDetailView(cachedProjection) }
-    const key = `${revisionId}\0${revision.bundleDigest}`
-    const cachedView = cachedDetailView(revision)
-    if (cachedView) return { revision, projection: cachedView }
-    if (projectRevision !== buildImportReviewProjection) {
-      // Injected test projectors run in-process, as before.
-      return { revision, projection: projectionDetailView(projectionForRevision(revisionId).projection) }
-    }
-    let pending = detailViewsInFlight.get(key)
+    if (cachedProjection) return inProcess(cachedProjection)
+    const key = taskCacheKey(revision, task)
+    const cacheable = cacheableRevisionTask(task)
+    const cached = cacheable ? detailViewCache.get(key) : null
+    if (cached) return { revision, projection: cached, taskError: null }
+    // Injected test projectors run in-process, as before.
+    if (projectRevision !== buildImportReviewProjection) return inProcess(projectionForRevision(revisionId).projection)
+    let pending = cacheable ? detailViewsInFlight.get(key) : null
     if (!pending) {
-      pending = runReviewDetailWorker(revisionDirectory(revisionId), revision)
-        .then(view => {
-          assertProjectionIdentity(view, revision)
-          detailViewCache.set(key, view)
-          return view
+      pending = runReviewDetailWorker(directory, revision, task)
+        .then(({ result, error }) => {
+          assertProjectionIdentity(result, revision)
+          if (cacheable && !error) detailViewCache.set(key, result)
+          return { result, error }
         })
-        .finally(() => detailViewsInFlight.delete(key))
-      detailViewsInFlight.set(key, pending)
+      if (cacheable) {
+        pending = pending.finally(() => detailViewsInFlight.delete(key))
+        detailViewsInFlight.set(key, pending)
+      }
     }
-    return { revision, projection: await pending }
+    const { result, error } = await pending
+    return { revision, projection: result, taskError: error ? restoreFinalizeError(error) : null }
+  }
+
+  async function detailViewForRevision(revisionId) {
+    const { revision, projection, taskError } = await revisionTask(revisionId, DETAIL_TASK)
+    if (taskError) throw taskError
+    return { revision, projection }
   }
 
   async function paperDetailAsync(paperId) {
@@ -4007,6 +4026,7 @@ export function createImportReviewStore({
     paperDetail,
     paperDetailAsync,
     detailViewForRevision,
+    revisionTask,
     cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size }),
     prepareProductPreview,
     productPreviewForRevision,

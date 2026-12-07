@@ -1,19 +1,37 @@
 import { parentPort } from 'node:worker_threads'
 import { serialize } from 'node:v8'
 import { buildImportReviewProjection, buildNck1SealedReviewProjection } from './revisionProjection.mjs'
-import { projectionDetailView } from './reviewDetailView.mjs'
+import { runRevisionTask } from './reviewRevisionTasks.mjs'
 
-// Same constructor as the store's projectStoredRevision with the default
-// projector. Source bytes, the compilation and PDF bytes stay in this worker;
-// only the detail view crosses back (see reviewDetailView.mjs). The worker is
-// reused for a few jobs so module loading is not paid per request.
-parentPort.on('message', ({ id, directory, revision }) => {
+// Builds projections with the same constructor as the store's
+// projectStoredRevision (default projector) and runs one route task on them.
+// Source bytes, the compilation and PDF bytes stay in this worker; only the
+// task result crosses back (see reviewRevisionTasks.mjs). The two most recent
+// projections are kept here so the many image/print requests of one open
+// Review page do not rebuild it; the worker itself is recycled by its runner.
+const PROJECTIONS_KEPT = 2
+const projections = new Map()
+
+function projectionFor(directory, revision) {
+  const key = `${revision.id}\0${revision.bundleDigest}\0${directory}`
+  if (projections.has(key)) {
+    const value = projections.get(key)
+    projections.delete(key)
+    projections.set(key, value)
+    return value
+  }
+  const options = { reviewKind: revision.reviewKind, requireAnalyses: false, expectedCandidateDigest: revision.candidateDigest }
+  const projection = revision.reviewKind === 'candidate'
+    ? buildNck1SealedReviewProjection(directory, revision, options)
+    : buildImportReviewProjection(directory, options)
+  projections.set(key, projection)
+  while (projections.size > PROJECTIONS_KEPT) projections.delete(projections.keys().next().value)
+  return projection
+}
+
+parentPort.on('message', ({ id, directory, revision, task }) => {
   try {
-    const options = { reviewKind: revision.reviewKind, requireAnalyses: false, expectedCandidateDigest: revision.candidateDigest }
-    const projection = revision.reviewKind === 'candidate'
-      ? buildNck1SealedReviewProjection(directory, revision, options)
-      : buildImportReviewProjection(directory, options)
-    const bytes = serialize(projectionDetailView(projection))
+    const bytes = serialize(runRevisionTask(projectionFor(directory, revision), task, directory))
     parentPort.postMessage({ id, bytes }, [bytes.buffer])
   } catch (error) {
     parentPort.postMessage({ id, error: { message: error.message, code: error.code, status: error.status, details: error.details } })
