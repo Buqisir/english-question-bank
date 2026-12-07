@@ -13,14 +13,9 @@
   color: var(--eqb-color-text);
 }
 
-.vocabulary-review-shell,
-.vocabulary-review-page > .topbar {
-  width: min(808px, 100%);
-  margin-inline: auto;
-}
-
+/* 宽度、左右边距和顶栏对齐归版心（标准 1040，shared-ui/PageColumn，Owner 2026-12-07 定），原来写死 808。 */
 .vocabulary-review-shell {
-  padding: var(--eqb-space-5);
+  padding-block: var(--eqb-space-5);
 }
 
 .vocabulary-review-heading,
@@ -660,7 +655,7 @@
 
 @media (max-width: 640px) {
   .vocabulary-review-shell {
-    padding: var(--eqb-space-4);
+    padding-block: var(--eqb-space-4);
   }
 
   .vocabulary-review-heading {

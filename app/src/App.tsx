@@ -31,6 +31,7 @@ import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
+import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
 import { Button } from './shared-ui/Button.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
@@ -1456,8 +1457,8 @@ function App() {
     const wordSearch = window.history.state?.wordSearch
     return (
       <div className="app-shell">
-        <AppTopbar {...shellNav} currentNav="dictionary" variant="sub" pageTitle="獭獭词典" onBack={paperBrowseOnBackToWorkbench} />
-        <main className="otter-page">
+        <AppTopbar {...shellNav} currentNav="dictionary" variant="sub" pageTitle="獭獭词典" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
+        <main {...pageColumnProps('standard', 'otter-page')}>
           {/* 每页一个 h1（BUB-332）：查到词条时词条名是 h1，还没查时给读屏一个页名。 */}
           {!route.word && <h1 className="visually-hidden">獭獭词典</h1>}
           <DictionarySearch onFound={result => navigate('word', {
@@ -1534,6 +1535,7 @@ function App() {
         adminActive={adminRouteActive}
         onToggleAdmin={toggleAdminRoute}
         hideBrand={false}
+        pageWidth="standard"
         // 顶栏全站一个高度（Owner 2026-11-16 定）：找题台原来导航用大号 36、顶栏 64，现在和别的页一样用默认小号、顶栏 48。
       />
 
@@ -1541,7 +1543,7 @@ function App() {
 
       {!adminRouteActive && (
       <main className="workbench" aria-label="獭石">
-        <section className="library-panel" aria-label="题库">
+        <section {...pageColumnProps('standard', 'library-panel')} aria-label="题库">
           {missingPage && viewMode === 'list' && (
             <Notice kind="info" className="app-missing-page" action={{ label: '知道了', onClick: () => setMissingPage(false) }}>
               这个页面不存在，已回到首页

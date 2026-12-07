@@ -7,26 +7,10 @@
   background: var(--eqb-color-bg, #F3F5F1);
 }
 
+/* 列表页的宽度、左右边距和顶栏对齐归版心（标准 1040，shared-ui/PageColumn，Owner 2026-12-07 定）；
+ * 原来这里写死 720、顶栏只在宽于 640 时对齐。打开一张纸（.notebook-desk）时不用版心，顶栏铺满。 */
 .notebook-main {
-  width: min(720px, calc(100% - 48px));
-  margin: 0 auto;
-  padding: 32px 0 64px;
-}
-
-/* 顶栏跟本页内容栏对齐（Owner 2026-11-16 定，DESIGN.md §5）：列表页内容是 720 一栏，顶栏原来铺满整页，
- * 「返回」和卷名比列表左边线往左出去一大截。这里和 .notebook-main 用同一个宽度、左右不再留内边距，
- * 返回箭头落在列表左边线上（.topbar-back 自己往左让 8px，和别的页一样）。
- * 打开一张纸（.notebook-desk）时不动：那是居中的一张纸，和整卷预览一样，顶栏铺满。
- * 只在宽于 640 时这样：手机宽内容栏只剩 342，「生词本」加四个图标键一行放不下会折成两行（实测 84 高），
- * 所以 ≤640 顶栏照旧铺满（左右 18），和内容左边线差 6px。
- * 覆盖：本条 (0,3,1) 盖过 App.css .topbar-sub (0,1,0) 的 padding: 0 24px。 */
-@media (min-width: 641px) {
-  .notebook-page:has(> .notebook-main) > header.topbar {
-    box-sizing: border-box;
-    margin-inline: auto;
-    padding-inline: 0;
-    width: min(720px, calc(100% - 48px));
-  }
+  padding-block: 32px 64px;
 }
 
 /* 列表页的出错行：样子归 shared-ui/Notice（2026-11-15）；原来的 .notebook-empty 灰字规则删了。 */

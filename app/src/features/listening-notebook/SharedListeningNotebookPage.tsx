@@ -3,6 +3,7 @@ import { Notice } from '../../shared-ui/Notice'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { NotebookError, readSharedNotebook } from './api'
 import { NotebookWorkspace, type AnswerState } from './NotebookPractice'
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import '../paper-browse/paperBrowsePage.css'
 import './listeningNotebook.css'
 
@@ -69,7 +70,7 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
   }, [current?.id])
 
   return <div className="notebook-page notebook-page--shared">
-    <main className="notebook-shell" aria-labelledby="shared-notebook-title">
+    <main {...pageColumnProps('wide', 'notebook-shell')} aria-labelledby="shared-notebook-title">
       <h1 id="shared-notebook-title" ref={heading} tabIndex={-1}>{data?.notebook.name ?? '分享题本'}</h1>
       {!shareId ? <Notice kind="error">{unavailable}</Notice>
         : problem ? <Notice kind="error" action={problem === unavailable ? undefined : { label: '重试', onClick: refresh }}>{problem}</Notice>

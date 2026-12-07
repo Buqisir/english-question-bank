@@ -1,12 +1,8 @@
-/* 管理台跟首页同一张奶绿书桌：920 内容宽、32 侧垫，不套白卡片。
+/* 管理台跟首页同一张书桌、同一个版心（标准 1040，shared-ui/PageColumn），不套白卡片。
    这里只有低频 owner 工具，不做后台看板。 */
 
 .admin-workbench {
-  box-sizing: border-box;
-  margin: 0 auto;
-  max-width: 920px;
-  padding: 24px 32px 64px;
-  width: 100%;
+  padding-block: 24px 64px;
 }
 
 .admin-workbench-head h1 {

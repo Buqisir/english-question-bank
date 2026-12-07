@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   height: 56px;
-  padding: 0 max(20px, calc((100vw - 1040px) / 2));
+  padding: 0 max(var(--eqb-page-gutter), calc((100% - var(--eqb-page-width)) / 2));
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
@@ -35,9 +35,7 @@
     "card controls"
     "list list";
   gap: 16px;
-  width: min(1040px, calc(100% - 40px));
-  margin: 0 auto;
-  padding: 28px 0 72px;
+  padding-block: 28px 72px;
 }
 
 .vocabulary-listen-card,
@@ -477,17 +475,12 @@
 }
 
 @media (max-width: 760px) {
-  .vocabulary-listen-header {
-    padding: 0 16px;
-  }
-
   .vocabulary-listen-shell {
     grid-template-columns: 1fr;
     grid-template-areas:
       "card"
       "controls"
       "list";
-    width: min(100% - 28px, 560px);
     padding-top: 14px;
   }
 

@@ -6,10 +6,9 @@
   color: var(--eqb-color-text);
 }
 
+/* 宽度、左右边距和顶栏对齐归版心（宽 1200，shared-ui/PageColumn，Owner 2026-12-07 定），原来写死 1120。 */
 .vocabulary-practice-shell {
-  width: min(1120px, 100%);
-  margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding-block: 20px 48px;
 }
 
 /* 返回键是共享 Button 淡墨（2026-11-17）；左边负边距抵掉按钮内边距，字贴齐下面标题的左边。 */
@@ -345,7 +344,7 @@
 
 @media (max-width: 640px) {
   .vocabulary-practice-shell {
-    padding: 14px 12px 32px;
+    padding-block: 14px 32px;
   }
 
   .vocabulary-practice-heading {

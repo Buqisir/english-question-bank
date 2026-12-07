@@ -1,3 +1,4 @@
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { refreshSession } from '../../auth/session'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
@@ -164,8 +165,8 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     : ''
 
   return <div className="notebook-page">
-    <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} />
-    <main className="notebook-shell">
+    <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
+    <main {...pageColumnProps('wide', 'notebook-shell')}>
       <div className="notebook-heading">
         <h1>{data?.notebook.name ?? '听力题本'}</h1>
         {data && <NotebookShareDialog notebookId={notebookId} notebookName={data.notebook.name}

@@ -3156,13 +3156,10 @@ p.concierge-empty {
   background: var(--eqb-color-state-hover);
 }
 
+/* 找题台顶栏和题库栏的宽度、左右边距归版心（shared-ui/pageColumn.css，Owner 2026-12-07 定标准 1040），原来这里写死 920、左右 32。 */
+/* 上下内边距照旧为 0：不吃 .topbar 窄屏的 18 / 10，也不吃 .library-panel 的 22。 */
 .app-shell.home-mode-ai > .topbar {
-  max-width: 920px;
-  width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  padding: 0 32px;
-  box-sizing: border-box;
+  padding-block: 0;
 }
 
 /* Cut ⑥ P3 — `.eyebrow` reads `--muted` (slate #64748b) at :root; C1 has
@@ -3183,9 +3180,7 @@ p.concierge-empty {
   background: var(--desk-page, #F3F5F1);
   border: none;
   box-shadow: none;
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 0 32px;
+  padding-block: 0;
 }
 
 /* Hide the library-header (eyebrow / count / view tabs) on AI desk first screen.
@@ -3225,15 +3220,13 @@ p.concierge-empty {
 .app-shell.home-mode-ai .concierge-notice,
 .app-shell.home-mode-ai .concierge-assistant,
 .app-shell.home-mode-ai .concierge-error {
-  max-width: 820px;
+  /* 和搜索框、卷行同宽（版心），不再单独缩成居中 820（Owner 2026-12-07：别缩在中间）。 */
   width: 100%;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 /* Make detail view sit center too, no border anchor */
 .app-shell.home-mode-ai .detail-view {
-  max-width: 920px;
+  /* 宽度跟题库栏（版心）走，自己不再限宽。 */
   margin: 0 auto;
   /* 左右不留内边距：详情页内容和顶栏同一条左边线（DESIGN.md「同宽同左边线」；原来左右各 24，标题比顶栏往里 24px）。 */
   padding: 24px 0;
@@ -3290,10 +3283,7 @@ p.concierge-empty {
   /* 找题台窄屏顶栏原来上 16 下 8、键 36，共 64 高；Owner 2026-11-16 定全站 48，上下改成 10（同上面 ≤640 那条）。 */
   .app-shell:has(.concierge-desk) > .topbar {
     gap: 8px;
-    padding: 10px 24px;
-  }
-  .app-shell:has(.concierge-desk) .library-panel {
-    padding: 0 24px;
+    padding-block: 10px;
   }
   .concierge-desk[data-screen='browse'] .concierge-intent-bar {
     flex: 1 1 100%;
@@ -3355,13 +3345,7 @@ p.concierge-empty {
   --fh-radius: var(--eqb-radius-pill);
 }
 
-/* In AI mode, keep the hint and chips centered with the intent bar. */
-.app-shell.home-mode-ai .concierge-subhead-hint,
-.app-shell.home-mode-ai .concierge-starter-chips {
-  max-width: 820px;
-  margin-left: auto;
-  margin-right: auto;
-}
+/* 提示语和起手芯片跟搜索框同宽（版心），原来单独居中 820，2026-12-07 拿掉。 */
 
 /* Cut ai-mode-filter-chips: the structured filter row. 胶囊本身的样子在 shared-ui/chip.css（ChipToggle）。 */
 .concierge-filter-row {

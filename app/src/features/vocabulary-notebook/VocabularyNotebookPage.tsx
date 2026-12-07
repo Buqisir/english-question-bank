@@ -27,6 +27,7 @@ import {
   type NotebookPaperDetail,
 } from '../../services/vocabularyNotebook.ts'
 import './vocabularyNotebook.css'
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 
 type PaperTitles = {
   title: string
@@ -446,6 +447,7 @@ export function VocabularyNotebookPage({
         {...shellNav}
         pageTitle="生词本"
         onBack={paperId ? onOpenList : onBack}
+        pageWidth={paperId ? undefined : 'standard'}
       />
       {paperId ? (
         // 等待第五轮（2026-11-15）：灰块在 PaperFontGate 外面，一打开就走门槛，不等纸面字体；字体照旧由 PaperFontGate 管真纸。
@@ -466,7 +468,7 @@ export function VocabularyNotebookPage({
           </SkeletonGate>
         </main>
       ) : (
-        <main className="notebook-main" ref={paperListRef}>
+        <main {...pageColumnProps('standard', 'notebook-main')} ref={paperListRef}>
           <h1 className="visually-hidden">生词本</h1>
           {error ? <Notice kind="error" className="notebook-error" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</Notice> : null}
           {papers && papers.length === 0 ? (

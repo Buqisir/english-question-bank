@@ -1,3 +1,4 @@
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { Folder, FolderPlus, Paper, Pencil, Save, Trash } from '../../icons'
 import { DownloadFeedbackIcon } from '../../icons/MotionIcons'
@@ -568,8 +569,8 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
 
   return (
     <div className="my-space-page">
-      <AppTopbar {...shellNav} onBack={onBackToWorkbench} />
-      <div className="my-space-shell">
+      <AppTopbar {...shellNav} onBack={onBackToWorkbench} pageWidth="wide" />
+      <div {...pageColumnProps('wide', 'my-space-shell')}>
         {/* 用 div 不用 header：它在 <main> 外面，header 会成第二个 banner（顶栏已经是 banner；Impeccable audit 2026-11-20）。 */}
         <div className="my-space-heading">
           <h1>个人空间</h1>

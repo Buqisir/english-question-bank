@@ -48,15 +48,7 @@
   --desk-border: var(--eqb-color-border);
 }
 
-.notebook-page > .topbar,
-.notebook-shell {
-  box-sizing: border-box;
-  margin-inline: auto;
-  max-width: 1244px;
-  padding-inline: var(--eqb-space-5);
-  width: 100%;
-}
-
+/* 听力题本的宽度、左右边距和顶栏对齐归版心（宽 1200，shared-ui/PageColumn，Owner 2026-12-07 定），原来写死 1244。 */
 .notebook-shell {
   display: grid;
   gap: var(--eqb-space-4);
@@ -215,11 +207,6 @@
 }
 
 @media (max-width: 700px) {
-  .notebook-page > .topbar,
-  .notebook-shell {
-    padding-inline: var(--eqb-space-4);
-  }
-
   .notebook-shell h1 {
     font-size: 23px;
   }

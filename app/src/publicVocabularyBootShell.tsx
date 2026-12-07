@@ -2,6 +2,8 @@
 // 入口文件只放启动逻辑，组件放这里，react-refresh/only-export-components 不报）。
 // 这里只能拿样式、不能拿页面代码：本文件被 main.tsx 静态引入，进入口 JS（verify-launch-deploy Slice 1 入口 ≤450KB）。
 // 听写启动壳用听写页同一套容器规则和灰块样子画灰块，两份都只有 CSS。
+// 版心只拿 CSS（不拿 pageColumnProps 的 JS），class 和 data-page-width 手写，和听写页同位。
+import './shared-ui/pageColumn.css'
 import './features/vocabulary-dictation/vocabularyDictationPage.css'
 import './shared-ui/waiting.css'
 
@@ -37,7 +39,7 @@ export function PublicVocabularyDictationBootShell({ phaseDelay }: { phaseDelay?
         <a href="/" aria-label="返回獭石首页">獭石</a>
         <span>自动听写</span>
       </header>
-      <main className="vocabulary-dictation-shell vocabulary-dictation-skeleton" role="status" aria-busy="true">
+      <main className="eqb-page-column vocabulary-dictation-shell vocabulary-dictation-skeleton" data-page-width="standard" role="status" aria-busy="true">
         <span className="visually-hidden">正在准备听写</span>
         <div className="public-vocabulary-boot-skeleton" aria-hidden="true">
           <section className="vocabulary-dictation-stage">

@@ -1,10 +1,11 @@
+/* 宽度、左右边距归版心（标准 1040，Owner 2026-12-07 定）；词条是阅读长文，在版心里靠左限阅读宽度，不居中缩窄。 */
 .otter-page {
-  max-width: 720px;
-  margin: var(--eqb-space-5) auto;
-  padding: 0 var(--eqb-space-4);
+  margin-block: var(--eqb-space-5);
   display: grid;
   gap: var(--eqb-space-3);
 }
+
+.otter-page > * { max-width: var(--eqb-measure); }
 
 .otter-page > .eqb-search { width: min(100%, 320px); }
 

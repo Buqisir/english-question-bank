@@ -18,6 +18,7 @@ import {
   type VocabularyAudioAccent,
 } from './vocabularyAudioVariants'
 import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import './vocabularyListenPage.css'
 
 // 「发音」「每词播放」的选项（SegmentedField 的值是字符串，播放遍数进出时换成数字）。
@@ -347,7 +348,7 @@ export function VocabularyListenPage({ shareId }: { shareId: string }) {
         <span>扫码听音频</span>
       </header>
 
-      <main className="vocabulary-listen-shell">
+      <main {...pageColumnProps('standard', 'vocabulary-listen-shell')}>
         <section className="vocabulary-listen-card" ref={mainCardRef} aria-live="polite">
           <div className="vocabulary-listen-position">
             <span>{set.title}</span>

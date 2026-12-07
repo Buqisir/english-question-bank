@@ -7,14 +7,7 @@
   min-height: 100vh;
 }
 
-.my-space-page > .topbar,
-.my-space-shell {
-  box-sizing: border-box;
-  margin-inline: auto;
-  max-width: 1244px;
-  padding-inline: 32px;
-  width: 100%;
-}
+/* 个人空间的宽度、左右边距和顶栏对齐归版心（宽 1200，shared-ui/PageColumn，Owner 2026-12-07 定），原来写死 1244、左右 32，窄屏再改 20、16。 */
 
 .my-space-shell {
   color: var(--eqb-color-text);
@@ -267,8 +260,6 @@ button.my-space-folder-button { cursor: pointer; }
 /* 确认框「取消」（墨字）、「删除 PDF」（危险字）换成 Button 大号（36），原来三条手写规则删掉。 */
 
 @media (max-width: 760px) {
-  .my-space-page > .topbar,
-  .my-space-shell { padding-inline: 20px; }
   .my-space-shell { padding-top: 24px; }
   .eqb-notice.my-space-message { margin-left: 0; }
   .my-space-workspace { gap: 20px; grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
@@ -280,8 +271,6 @@ button.my-space-folder-button { cursor: pointer; }
 }
 
 @media (max-width: 520px) {
-  .my-space-page > .topbar,
-  .my-space-shell { padding-inline: 16px; }
   .my-space-heading h1 { font-size: 23px; }
   .my-space-file-row { align-items: start; gap: 10px; grid-template-columns: 24px minmax(0, 1fr); padding: 14px 12px; }
   .my-space-file-icon { margin-top: 2px; }

@@ -1,3 +1,4 @@
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import {
   Card,
   ChevronLeft,
@@ -117,7 +118,7 @@ const SKELETON_SET_ROWS = 3
 
 function DictationWorkbenchSkeleton({ show }: { show: boolean }) {
   return (
-    <main className="dictation-workbench-shell" aria-busy="true">
+    <main {...pageColumnProps('wide', 'dictation-workbench-shell')} aria-busy="true">
       <h1 className="dictation-visually-hidden">单词复习</h1>
       <p className="dictation-visually-hidden" role="status">正在读取学生与听写记录</p>
       {/* 门槛内（300ms）整块占位置、看不见；inert：里面垫的键和框点不到、不进读屏。 */}
@@ -1074,6 +1075,7 @@ export function VocabularyDictationWorkbench({
       variant="sub"
       pageTitle="单词复习"
       {...shellNav}
+      pageWidth="wide"
       onBack={() => { void leaveWorkbench(() => onBackToVocabulary(programId, activeStudentId)) }}
       onLogout={() => { void leaveWorkbench(shellNav.onLogout) }}
       onOpenVocabularyReview={shellNav.onOpenVocabularyReview
@@ -1101,7 +1103,7 @@ export function VocabularyDictationWorkbench({
   return (
     <div className="dictation-workbench">
       {topbar}
-      <main className="dictation-workbench-shell">
+      <main {...pageColumnProps('wide', 'dictation-workbench-shell')}>
         <h1 className="dictation-visually-hidden">单词复习</h1>
         <div className="dictation-workbench-navigation">
           <FluidHoverList as="nav" className="dictation-workbench-tabs" aria-label="单词复习分区" axis="x" itemSelector="button">

@@ -185,6 +185,7 @@ const registry = {
   'scripts/verify-motion-tokens.mjs',
   'scripts/verify-lecture-panel-css.mjs',
   'scripts/verify-radius-family.mjs',
+  'scripts/verify-page-width.mjs',
   'scripts/verify-no-ui-emoji.mjs',
   'scripts/verify-h1-router-skeleton.mjs',
   'scripts/verify-h1d-analysis-availability.mjs',
@@ -294,6 +295,7 @@ const uiScripts = [
   'scripts/verify-motion-tokens.mjs',
   'scripts/verify-lecture-panel-css.mjs',
   'scripts/verify-radius-family.mjs',
+  'scripts/verify-page-width.mjs',
   'scripts/verify-no-ui-emoji.mjs',
 ]
 const paperScriptPattern = /(?:paper|canonical|print|draft|export|docx|figure|cloze|grammar|seven-choices|writing|genre)/u

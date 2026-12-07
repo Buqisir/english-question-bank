@@ -16,6 +16,7 @@ import { getPublicVocabularyDictationSet, VocabularyApiError } from '../../servi
 import { getVocabularyAudioPath, type VocabularyAudioAccent } from '../vocabulary-listen/vocabularyAudioVariants'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import './vocabularyDictationPage.css'
 
 type DictationStatus = 'idle' | 'countdown' | 'playing' | 'waiting' | 'paused' | 'ended' | 'error'
@@ -62,7 +63,7 @@ function DictationOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
         <a href="/" aria-label="返回獭石首页">獭石</a>
         <span>自动听写</span>
       </header>
-      <main className="vocabulary-dictation-shell vocabulary-dictation-skeleton" role="status" aria-busy="true">
+      <main {...pageColumnProps('standard', 'vocabulary-dictation-shell vocabulary-dictation-skeleton')} role="status" aria-busy="true">
         <span className="visually-hidden">正在准备听写</span>
         {showSkeleton && <>
           <section className="vocabulary-dictation-stage" aria-hidden="true">
@@ -478,7 +479,7 @@ export function VocabularyDictationPage({
         <span>自动听写</span>
       </header>
 
-      <main className="vocabulary-dictation-shell">
+      <main {...pageColumnProps('standard', 'vocabulary-dictation-shell')}>
         {resumePrompt ? (
           <section className="vocabulary-dictation-resume" aria-labelledby="dictation-resume-title">
             <RotateCcw size={32} aria-hidden="true" />

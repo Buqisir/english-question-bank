@@ -6,14 +6,11 @@
 }
 
 .ops-review-main {
-  width: min(100%, 1440px);
-  margin-inline: auto;
-  padding: var(--eqb-space-5);
+  /* 宽度、左右边距和顶栏对齐归版心（宽 1200，shared-ui/PageColumn，Owner 2026-12-07 定）；原来批次页 1160、全部试卷 1440。 */
+  padding-block: var(--eqb-space-5);
   display: grid;
   gap: var(--eqb-space-4);
 }
-
-.ops-review-main:not([data-view="all"]) { max-width: 1160px; }
 
 .ops-review-heading > :is(h1, h2),
 .ops-review-batch > :is(h2, p),
@@ -220,5 +217,6 @@
 @media (max-width: 640px) {
   .ops-review-batches { grid-template-columns: minmax(0, 1fr); }
   .ops-review-batch--screen { grid-row: auto; }
-  .ops-review-main, .ops-review-toolbar { padding: var(--eqb-space-3); }
+  .ops-review-main { padding-block: var(--eqb-space-3); }
+  .ops-review-toolbar { padding: var(--eqb-space-3); }
 }

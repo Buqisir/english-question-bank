@@ -1,3 +1,4 @@
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { describeError, errorCopy } from '../shared/errorCopy.ts'
 import { picturePracticeAnswerPaths } from './picturePracticeAnswerPaths'
@@ -1695,9 +1696,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         pageTitle="过生词"
         onBack={props.onBackToWorkbench}
         {...props.shellNav}
+        pageWidth="standard"
       />
 
-      <main className="vocabulary-review-shell" aria-label="过生词">
+      <main {...pageColumnProps('standard', 'vocabulary-review-shell')} aria-label="过生词">
         <header className="vocabulary-review-heading">
           <h1 className={showingWord || (showSetupTools && programs.length > 1 && !headingSkeletonPending) ? 'visually-hidden' : undefined}>
             {programLoadState === 'ready' && program.id === activeProgramId

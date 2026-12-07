@@ -21,10 +21,9 @@
   color: inherit;
 }
 
+/* 宽度、左右边距和顶栏对齐归版心（宽 1200，shared-ui/PageColumn，Owner 2026-12-07 定），原来写死 1240、窄屏缩成居中 760。 */
 .dictation-workbench-shell {
-  width: min(1240px, calc(100% - 48px));
-  margin: 0 auto;
-  padding: 20px 0 72px;
+  padding-block: 20px 72px;
 }
 
 .dictation-visually-hidden {
@@ -1602,10 +1601,6 @@
 }
 
 @media (max-width: 900px) {
-  .dictation-workbench-shell {
-    width: min(100% - 32px, 760px);
-  }
-
   .dictation-combine-settings,
   .dictation-records-workspace {
     grid-template-columns: 1fr;
@@ -1664,8 +1659,7 @@
 
 @media (max-width: 600px) {
   .dictation-workbench-shell {
-    width: 100%;
-    padding: 24px 12px 48px;
+    padding-block: 24px 48px;
   }
 
   .dictation-workbench-navigation {

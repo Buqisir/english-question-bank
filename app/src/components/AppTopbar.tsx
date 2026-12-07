@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Archive, ArrowLeft, DictionaryLookup, Headphones, PaperCheck, VocabularyNotebook, VocabularyReview, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
+import { pageColumnProps, type PageWidth } from '../shared-ui/pageColumnProps.ts'
 
 /* BRAND.md §3.1: the logo mark is drawn at 20px tall. On 1x screens the
    hand-placed 32-grid pixel version is crisper than the scaled-down vector;
@@ -103,6 +104,9 @@ export type AppTopbarProps = AppTopbarNav & {
      AppTopbar does not interpret this content. undefined (every page but
      the draft workbench) = no divider, no extra markup, zero change. */
   actionsSlot?: ReactNode
+  /* 版心（DESIGN.md §5「版心」，Owner 2026-12-07 定）：顶栏和本页正文栏同宽同左边线，传和正文 PageColumn 同一档。
+     不传 = 铺满整页、左右各 24：只给纸面页（整卷、草稿卷、生词本打开的那张纸）。 */
+  pageWidth?: PageWidth
 }
 
 export function AppTopbar(props: AppTopbarProps): ReactNode {
@@ -149,7 +153,9 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   }
 
   return (
-    <header className={variant === 'home' ? 'topbar' : 'topbar topbar-sub'}>
+    <header {...(props.pageWidth
+      ? pageColumnProps(props.pageWidth, variant === 'home' ? 'topbar' : 'topbar topbar-sub')
+      : { className: variant === 'home' ? 'topbar' : 'topbar topbar-sub' })}>
       <div className="topbar-brand">
         {props.onBack && variant === 'sub' && (
           <Button className="topbar-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} />} onClick={props.onBack}>

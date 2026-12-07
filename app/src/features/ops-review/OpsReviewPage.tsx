@@ -1,3 +1,4 @@
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
@@ -533,8 +534,8 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     <AppTopbar {...shellNav} pageTitle="试卷审核" onBack={goHome} actionsSlot={<div role="group" aria-label="试卷审核">
         <ChipToggle pressed={view !== 'all'} onClick={() => open('home')}>待处理批次</ChipToggle>
         <ChipToggle pressed={view === 'all'} onClick={() => open('all')}>全部试卷</ChipToggle>
-      </div>} />
-    <main className="ops-review-main" data-view={view}>
+      </div>} pageWidth="wide" />
+    <main {...pageColumnProps('wide', 'ops-review-main')} data-view={view}>
       <header className="ops-review-heading">
         {view !== 'home' && view !== 'all' && <Button onClick={() => open('home')}>返回批次</Button>}
         <h1>{view === 'home' ? '待处理批次' : view === 'all' ? '全部试卷' : batches[view].title}
