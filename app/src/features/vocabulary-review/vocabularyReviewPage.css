@@ -32,20 +32,11 @@
 .vocabulary-set-list-heading,
 .vocabulary-collected-heading,
 .vocabulary-round-actions,
-.vocabulary-stage-meta,
-.vocabulary-stage-meta p {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--eqb-space-2);
-}
-
 .vocabulary-review-heading,
 .vocabulary-progress-explorer-heading,
 .vocabulary-set-head,
 .vocabulary-set-list-heading,
-.vocabulary-collected-heading,
-.vocabulary-stage-meta {
+.vocabulary-collected-heading {
   justify-content: space-between;
 }
 
@@ -98,7 +89,6 @@
 }
 
 .vocabulary-context-student,
-.vocabulary-stage-meta p,
 .vocabulary-run-position p,
 .vocabulary-completion-state > p,
 .vocabulary-round-actions > span,
@@ -223,10 +213,6 @@
 .vocabulary-review-layout {
   display: grid;
   gap: var(--eqb-space-5);
-}
-
-.vocabulary-stage-meta p {
-  gap: var(--eqb-space-3);
 }
 
 .vocabulary-word-card {

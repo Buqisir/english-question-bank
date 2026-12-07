@@ -107,6 +107,24 @@ export type AppTopbarProps = AppTopbarNav & {
   /* 版心（DESIGN.md §5「版心」，Owner 2026-12-07 定）：顶栏和本页正文栏同宽同左边线，传和正文 PageColumn 同一档。
      不传 = 铺满整页、左右各 24：只给纸面页（整卷、草稿卷、生词本打开的那张纸）。 */
   pageWidth?: PageWidth
+  /* 任务模式（Owner 2026-12-07 定「任务中收起」）：进了一件连续的事（过词进行中、趣味练习），顶栏只留
+     「← 退出 · 任务名 · 进度」，主导航、头像和「退出登录」都收起来；回到入口页时照常显示。
+     不做鼠标移上去再出（平板、手机没有鼠标，一闪一闪更打扰），出去只走这个明确的退出键。
+     调研：Moodle 安全窗口 secure 布局、Monkeytype 专注模式、Anki 复习态顶栏、Open edX 课程顶栏。 */
+  task?: AppTopbarTask
+}
+
+export type AppTopbarTask = {
+  /** 退出键的字，比如「退出过词」「返回生词组」。 */
+  exitLabel: string
+  onExit: () => void
+  exitDisabled?: boolean
+  /** 任务名，比如「过生词」。 */
+  title: string
+  /** 任务名后面的一小段位置，比如「默认学生 · Day 1」。 */
+  detail?: ReactNode
+  /** 靠右的进度，比如「第 12 词」。 */
+  progress?: ReactNode
 }
 
 export function AppTopbar(props: AppTopbarProps): ReactNode {
@@ -150,6 +168,31 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
 
   function cancelTitleEdit() {
     setEditingTitle(false)
+  }
+
+  if (props.task) {
+    const task = props.task
+    const taskClass = 'topbar topbar-sub topbar-task'
+    return (
+      <header {...(props.pageWidth ? pageColumnProps(props.pageWidth, taskClass) : { className: taskClass })}>
+        <div className="topbar-brand">
+          <Button className="topbar-task-exit" tone="subtle" size="sm" icon={<ArrowLeft size={16} />}
+            onClick={task.onExit} disabled={task.exitDisabled}>
+            {task.exitLabel}
+          </Button>
+          <div className="topbar-identity topbar-task-identity">
+            <span className="topbar-page-title">{task.title}</span>
+            {task.detail && (
+              <>
+                <span className="topbar-page-sep" aria-hidden="true">·</span>
+                <span className="topbar-task-detail">{task.detail}</span>
+              </>
+            )}
+          </div>
+        </div>
+        {task.progress && <span className="topbar-task-progress">{task.progress}</span>}
+      </header>
+    )
   }
 
   return (

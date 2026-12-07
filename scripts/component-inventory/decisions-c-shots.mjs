@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Owner 2026-11-14 决定第 2 条（描边键：不加描边那一种，带描边的手写键换成没有描边的 Button 现有语气）改前改后对照。
 // 换的键：选词浮条翻译出错时的「重试」、过生词「新建学生 / 取消」和新建学生表单的「保存」、
-// 过词时的「暂停并返回」「重播」、展开后的音标发音键。
+// 过词时顶栏的「退出过词」「重播」、展开后的音标发音键。
 // 一起拍、但这次不换的（用来证明没被带着变）：词典卡「本文义」出错时的行内「重试」（本来就没有描边，带下划线）、
 // 句子分析卡出错时的「重试」（和选词浮条的「重试」共用 .paper-selection-retry 那条手写规则）。
 // 每个键拍静止、悬停、键盘焦点；「保存」再拍禁用（没填名字）；「新建学生」再拍展开后（字变「取消」）。宽屏 1440 和窄屏 390。
@@ -222,7 +222,7 @@ const SEL_RETRY = `${OVERLAY} .paper-selection-retry`
 const SENSE_RETRY = `${OVERLAY} .paper-dictionary-sense-retry`
 const STUDENT_ADD = '.vocabulary-student-add-button'
 const STUDENT_SAVE = '.vocabulary-student-create button[type="submit"]'
-const PAUSE = '.vocabulary-stage-meta button'
+const PAUSE = '.topbar-task-exit'
 const REPLAY = '.vocabulary-word-replay'
 const PRON = '.vocabulary-pronunciation'
 
@@ -334,7 +334,7 @@ try {
       await page.locator(STUDENT_ADD).first().click(); await sleep(400)
     })
 
-    // ---------- 过生词：过词时「暂停并返回」「重播」、展开后的音标发音键 ----------
+    // ---------- 过生词：过词时顶栏「退出过词」、「重播」、展开后的音标发音键 ----------
     await step('session', async () => {
       await page.goto(rig.base + '/?view=vocabulary-review')
       // 上一个宽度暂停后，页面可能直接回到进行中的这一轮（不出开始设置），两种都认
@@ -346,7 +346,7 @@ try {
       }
       await page.locator(PAUSE).first().waitFor({ timeout: 20000 }); await settle(page, 1200)
       await page.evaluate(() => window.scrollTo(0, 0)); await sleep(200)
-      rec.pause = await states('pause', PAUSE, page.locator('.vocabulary-stage-meta').first(), 12)
+      rec.pause = await states('pause', PAUSE, page.locator('.topbar-task').first(), 12)
       rec.replay = await states('replay', REPLAY, page.locator('.vocabulary-word-block').first(), 12)
       await page.locator('.vocabulary-review-stage').first().screenshot({ path: path.join(OUT, 'shots', `stage${suffix}.png`) })
       await page.locator('.vocabulary-reveal-prompt').click(); await page.locator(PRON).waitFor({ timeout: 10000 }); await sleep(600)

@@ -12,10 +12,6 @@
 }
 
 /* 返回键是共享 Button 淡墨（2026-11-17）；左边负边距抵掉按钮内边距，字贴齐下面标题的左边。 */
-.vocabulary-practice-back {
-  margin-left: calc(-1 * var(--eqb-space-3));
-}
-
 .vocabulary-practice-heading {
   display: flex;
   align-items: end;

@@ -7,7 +7,6 @@ import { useAudioIconState } from '../../hooks/useAudioIconState'
 import { iconMotionInput } from '../../icons/motionInput'
 import { useClipboardCopy } from '../../hooks/useClipboardCopy'
 import {
-  ArrowLeft,
   BookMarked,
   Check,
   BoardCheck,
@@ -1045,7 +1044,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     const isTypingTarget = (target: EventTarget | null) => {
       const element = target instanceof HTMLElement ? target : null
       return Boolean(element?.closest('input, textarea, select, [contenteditable="true"], [role="menu"], dialog')
-        || (element?.closest('a, button') && !element.closest('.vocabulary-review-stage')))
+        || (element?.closest('a, button') && !element.closest('.vocabulary-review-stage, .topbar-task')))
     }
 
     function onKeyDown(event: KeyboardEvent) {
@@ -1697,6 +1696,14 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         onBack={props.onBackToWorkbench}
         {...props.shellNav}
         pageWidth="standard"
+        task={showingWord && currentEntry ? {
+          exitLabel: '退出过词',
+          onExit: pauseReview,
+          exitDisabled: requestBusy,
+          title: '过生词',
+          detail: [activeStudent?.displayName, `Day ${currentEntry.source.group}`].filter(Boolean).join(' · '),
+          progress: `第 ${currentGlobalOrder} 词`,
+        } : undefined}
       />
 
       <main {...pageColumnProps('standard', 'vocabulary-review-shell')} aria-label="过生词">
@@ -1952,14 +1959,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           <section className="vocabulary-review-stage" aria-live="polite">
             {completion === 'active' && currentEntry && !vocabularySet ? (
               <>
-                <div className="vocabulary-stage-meta">
-                  <p>
-                    <span>{activeStudent?.displayName}</span>
-                    <span>Day {currentEntry.source.group}</span>
-                    <span>第 {currentGlobalOrder} 词</span>
-                  </p>
-                  <Button tone="quiet" size="sm" icon={<ArrowLeft size={14} />} onClick={pauseReview} disabled={requestBusy}>暂停并返回</Button>
-                </div>
+                {/* 学生、Day、第几词和「退出过词」在任务顶栏里（AppTopbar task，Owner 2026-12-07 定「任务中收起」）。
+                    第几词仍在这块播报区里给读屏念一遍（顶栏不在播报区里）。 */}
+                <span className="visually-hidden">第 {currentGlobalOrder} 词</span>
                 <Surface as="article" variant="sheet" className="vocabulary-word-card" aria-labelledby="vocabulary-current-word">
                   <div className="vocabulary-word-block">
                     <h2 lang="en" id="vocabulary-current-word">{currentEntry.headword}</h2>

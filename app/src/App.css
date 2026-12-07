@@ -147,6 +147,41 @@
   margin-inline-start: calc(-1 * var(--eqb-space-2));
 }
 
+/* 任务模式（AppTopbar task，Owner 2026-12-07 定「任务中收起」）：一行「← 退出 · 任务名 · 位置」，进度靠右。
+ * 窄屏也不竖排、不把退出键收成只剩图标：这一行只有三样东西，放得下，而且「退出」要一眼认得出。 */
+.topbar.topbar-task {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.topbar-task-exit {
+  flex-shrink: 0;
+  margin-inline-start: calc(-1 * var(--eqb-space-2));
+}
+
+.topbar-task-identity {
+  min-width: 0;
+}
+
+.topbar-task-detail,
+.topbar-task-progress {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar-task-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.topbar-task-progress {
+  flex-shrink: 0;
+}
+
 .topbar-sub .topbar-brand-title {
   font-size: 13px;
   /* 子页的主角是卷子：站名退成弱墨 500，卷名（.topbar-page-title）升成墨色。

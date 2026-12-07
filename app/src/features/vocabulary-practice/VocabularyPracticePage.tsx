@@ -1,5 +1,5 @@
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { ArrowLeft, ArrowRight, Card, Check, RotateCcw, Volume } from '../../icons'
+import { ArrowRight, Card, Check, RotateCcw, Volume } from '../../icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { useAudioIconState } from '../../hooks/useAudioIconState'
@@ -209,13 +209,10 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
 
   return (
     <div className="vocabulary-practice-page">
-      <AppTopbar variant="sub" pageTitle="趣味练习" {...shellNav} pageWidth="wide" />
+      {/* 翻牌整页是一件连续的事：顶栏收成「← 返回生词组 · 趣味练习」（AppTopbar task，Owner 2026-12-07 定「任务中收起」）。 */}
+      <AppTopbar variant="sub" pageTitle="趣味练习" {...shellNav} pageWidth="wide"
+        task={{ exitLabel: '返回生词组', onExit: onBackToSet, title: '趣味练习' }} />
       <main {...pageColumnProps('wide', 'vocabulary-practice-shell')}>
-        {/* 2026-11-17 统一：返回键换成共享 Button 淡墨，和过生词、单词复习的返回一个样。 */}
-        <Button className="vocabulary-practice-back" tone="quiet" icon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBackToSet}>
-          返回生词组
-        </Button>
-
         {opening && (
           <section className="vocabulary-practice-loading" role="status" aria-busy="true">
             <span className="visually-hidden">正在准备卡片</span>

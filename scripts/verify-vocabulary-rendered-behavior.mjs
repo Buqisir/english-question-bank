@@ -609,7 +609,8 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
   await page.keyboard.press('Enter')
   await page.getByRole('button', { name: '返回过词' }).click()
   await page.getByRole('heading', { name: 'about', exact: true }).waitFor()
-  assert.equal(await page.getByText('Day 1', { exact: true }).count(), 1)
+  // 学生 · Day 在过词时的任务顶栏里（Owner 2026-12-07「任务中收起」）。
+  assert.match(await page.locator('.topbar-task-detail').innerText(), /(^| · )Day 1$/)
   await page.setViewportSize({ width: 888, height: 640 })
   const mark = page.getByRole('button', { name: '不认识，收下', exact: true })
   const beforeHint = await mark.boundingBox()
@@ -618,7 +619,7 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
   assert.deepEqual(await mark.boundingBox(), beforeHint)
   assert.equal(await page.getByText('上升；升起；提高；起床；变得更加成功（或重要、强大等）；升起；增加；提高', { exact: true }).count(), 1)
   await page.screenshot({ path: path.join(evidenceRoot, 'review-core-meanings-desktop.png'), fullPage: true })
-  await page.getByRole('button', { name: '暂停并返回' }).click()
+  await page.getByRole('button', { name: '退出过词' }).click()
   await page.getByRole('button', { name: '继续过词' }).waitFor()
   assert.equal(await page.getByLabel('目标生词数').isDisabled(), true)
   assert.equal(await page.evaluate(() => window.localStorage.getItem('eqb-vocabulary-review-paused-wanwei-round-one-v1:student-default')), 'run-continuity')
