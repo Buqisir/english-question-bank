@@ -50,6 +50,7 @@ import {
   NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3,
   NCK1_OCR_EVIDENCE_FILE_NAME,
   buildNck1OcrSourceEvidence,
+  nck1OcrSourceDocuments,
   nck1OcrSourceSetDigest,
   resolveReferenceSourceDocuments,
   resolveConfirmedNck1OcrEvidence,
@@ -892,7 +893,10 @@ export function compileOcrDrafts({ paperId, documents, trace, drafts, noFigures 
 }
 
 function compile(paperId) {
-  const { documents, work, paperDir } = context(paperId)
+  const { documents: manifestDocuments, work, paperDir } = context(paperId)
+  // A sealed recording transcript (unofficial_listening) is not an OCR source; a redo
+  // after it was sealed must close over the same documents as the first compile.
+  const documents = nck1OcrSourceDocuments(manifestDocuments)
   const declarationPath = path.join(paperDir, 'ocr-revision-declaration.json')
   if (existsSync(declarationPath)) {
     if (option('--pages')) fail('OCR text revision compile requires the complete confirmation')
