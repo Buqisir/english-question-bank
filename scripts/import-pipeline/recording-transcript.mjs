@@ -92,9 +92,13 @@ function recordingUnits(text) {
 }
 
 export async function mergeReadings(group, engines, remote) {
-  // The base reading is the non-Parakeet engine (Whisper turbo, or Apple on the macOS pair).
-  const base = Object.keys(engines).find(name => name !== 'parakeet-v2')
-  const [apple, parakeet] = [engines[base], engines['parakeet-v2']]
+  // The base reading supplies punctuation and casing: Apple on the historical macOS pair,
+  // otherwise Parakeet (Whisper drops punctuation after its first 30-second window).
+  const other = Object.keys(engines).find(name => name !== 'parakeet-v2')
+  const base = other === 'apple' ? 'apple' : 'parakeet-v2'
+  const alternate = base === 'apple' ? 'parakeet-v2' : other
+  const evidenceKey = name => name === 'parakeet-v2' ? 'parakeet' : name
+  const [apple, parakeet] = [engines[base], engines[alternate]]
     .map(engine => timedReading(engine[group.key] || [], [], recordingUnits))
   const exact = (a, b) => a.token === b.token
   const { changes } = align(apple.words, parakeet.words, exact)
@@ -112,8 +116,8 @@ export async function mergeReadings(group, engines, remote) {
     const origin = group.occurrence.startSeconds
     const range = { startSeconds: Math.max(origin, origin + Math.min(...context.map(w => w.startSeconds)) - 0.2),
       endSeconds: Math.min(group.occurrence.endSeconds, origin + Math.max(...context.map(w => w.endSeconds)) + 0.2) }
-    const evidence = { ...range, [base]: excerpt(apple, start, end),
-      parakeet: excerpt(parakeet, heardStart, heardEnd), accepted: null }
+    const evidence = { ...range, [evidenceKey(base)]: excerpt(apple, start, end),
+      [evidenceKey(alternate)]: excerpt(parakeet, heardStart, heardEnd), accepted: null }
     disagreements.unshift(evidence)
     if (range.endSeconds > range.startSeconds) {
       const answer = await remote(range)
@@ -126,7 +130,7 @@ export async function mergeReadings(group, engines, remote) {
       const after = end === apple.words.length ? heard.length : matches.find(m => m.start === end - left)?.heardStart
       if (heard.length && Number.isInteger(before) && Number.isInteger(after) && after >= before) {
         const replacement = before === after ? '' : clip.slice(heard[before].start, heard[after - 1].end)
-        const local = [evidence[base], evidence.parakeet].find(value => tokens(value) === tokens(replacement))
+        const local = [evidence[evidenceKey(base)], evidence[evidenceKey(alternate)]].find(value => tokens(value) === tokens(replacement))
         if (local === undefined) continue
         evidence.accepted = local
         const from = apple.words[start]?.start ?? apple.words.at(-1).end
