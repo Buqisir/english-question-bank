@@ -29,11 +29,16 @@ process. (Owner 2026-12-05 定：云端主导开发，skill 和用到的东西�
 
 - A bounded Owner goal authorizes in-scope work, diagnosis, health checks and agreed recovery.
   Ordinary code delivery has standing authority. Honor “先别推”, “先别上”, and “停自动部署”.
-- Use “部署” for code deployment and “发布” for paper publication. Only the Owner publishes papers
-  from [the review page](https://eqbank.cc/?view=ops-review) using its publication controls.
-  Agents never publish. An Owner authorization to submit a batch for review covers subsequent
-  revisions in that batch. (Owner 2026-12-04 定, [BUB-341](https://linear.app/bubububu/issue/BUB-341)
-  and [BUB-343](https://linear.app/bubububu/issue/BUB-343).)
+- Use “部署” for code deployment and “发布” for paper publication. An import account may
+  soft-publish (staff only, visible to the Owner) the latest Candidate through
+  `POST /api/import-agent-reviews/papers/:p/revisions/:r/soft-publish`. Public publication
+  (“硬发布”) stays with the Owner until the walkthrough hard-publish entry in the
+  [agent soft-publish spec](docs/cuts/agent-soft-publish/spec.md) ships; Agents never use the
+  Owner's review-page controls or the shipping token to publish. An Owner authorization to submit
+  a batch for review covers subsequent revisions in that batch. (Owner 2026-12-04 定,
+  [BUB-341](https://linear.app/bubububu/issue/BUB-341) and [BUB-343](https://linear.app/bubububu/issue/BUB-343);
+  soft publication Owner 2026-12-07 定, [BUB-379](https://linear.app/bubububu/issue/BUB-379)。起因：Owner
+  要只跟 Agent 聊、云端取回改、新版本顶替线上，不再维护审核页。)
 - Production actions require Owner authorization. Migration, schema, DB/R2 operations, paper
   publication, and host changes each need separate explicit authorization. Follow the
   [current server runbook](docs/ops/tencent-server-operations.md) and check the
@@ -146,7 +151,8 @@ For visible changes, prepare and smoke-check the exact service, data/login, URL 
 state after deployment. On `eqbank.cc` use `agent-local` on Mac and `agent-cloud` in cloud
 sessions. Owner intentionally assigned `agent-cloud` the owner role. The import accounts
 `droid-import` and `agent-cloud-import` use the `import_agent` capability. Agents never
-approve, publish or delete others' data. (Owner 2026-12-04 定.) See the [QA template](docs/agents/owner-qa-handoff-template.md).
+approve, publish or delete others' data, except an import account's soft publication, which records
+its own approval of that revision (Owner 2026-12-07 定, BUB-379). (Owner 2026-12-04 定.) See the [QA template](docs/agents/owner-qa-handoff-template.md).
 
 ## Product and import boundaries
 

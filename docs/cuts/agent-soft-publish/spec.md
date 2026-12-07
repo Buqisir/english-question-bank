@@ -69,7 +69,8 @@ Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端
 - 服务端固定 `targetVisibility = 'staff'`；请求里出现 public 返回 403 `IMPORT_REVIEW_PROMOTION_VISIBILITY_FORBIDDEN`。
 - 门槛同 Owner 发 staff：必须是该卷最新 Candidate，bundle 和渲染构建一致，硬门通过。
   复用现有发布槽位、leader 锁和幂等；同一张卷同时只跑一个发布。
-- 不需要 Owner 批准记录。审计新增模式 `agent_soft_publish`，actor 记导题账号名。
+- 不需要 Owner 批准记录：发布时由导题账号记下对这个 revision 的批准。操作复用 `owner_publish` 模式（不改操作表的 CHECK 约束，免迁移），
+  审计靠 actor：操作、批准和回执都记导题账号名（如 `agent-cloud-import`），与 Owner 账号区分。
 - 卷从没公开过：走现有 staff 当前版逻辑。已公开：走 S2。
 
 ### S2 公开旧版与 staff 新版并存
