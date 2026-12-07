@@ -1139,11 +1139,15 @@ export function createImportReviewStore({
       db.exec('BEGIN IMMEDIATE')
       try {
         assertPaperNotShipping(db, manifest.paperId)
+        const prunedTable = db.prepare(`SELECT 1 FROM sqlite_master
+          WHERE type = 'table' AND name = 'import_review_pruned_revisions'`).get()
+        // BUB-378: a pruned revision has no files left to reuse.
         const candidates = db.prepare(`
           SELECT * FROM import_review_revisions
           WHERE paper_id = ? AND bundle_digest = ? AND void_receipt_json IS NULL
           ORDER BY revision_number DESC
-        `).all(manifest.paperId, manifest.bundleDigest)
+        `).all(manifest.paperId, manifest.bundleDigest).filter(row => !prunedTable || !db.prepare(
+          'SELECT 1 FROM import_review_pruned_revisions WHERE revision_id = ?').get(row.id))
         const latestId = db.prepare('SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?')
           .get(manifest.paperId)?.latest_revision_id
         const existing = candidates.find(row => row.state === 'uploading'

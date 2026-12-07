@@ -28,6 +28,7 @@ export const PRUNE_LOCK_FILE = '.prune.lock'
 export const PRUNE_TRASH_DIR = '.pruned-trash'
 export const PRUNE_POLICY_FILE = '.prune-policy.json'
 const DAY = 86400000
+const LOCK_STALE_MS = 12 * 60 * 60 * 1000
 const REVISION_DIR = /^rev-[a-f0-9-]{36}$/
 const SHA = /sha256:([0-9a-f]{64})/g
 const BLOB_KEY = /^[0-9a-f]{64}$/
@@ -60,6 +61,39 @@ function tableNames(db) {
   return db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`).all().map(row => row.name)
 }
 
+// Short statements only. Each SELECT finishes before the next starts, so the
+// SHARED lock is held for one small batch at a time and the service's writers
+// (busy_timeout 0, rollback journal) are not starved by a long scan. A pause
+// between batches keeps the duty cycle low.
+const BATCH_ROWS = 200
+const BATCH_PAUSE_MS = 10
+const pause = new Int32Array(new SharedArrayBuffer(4))
+export function scanRows(db, sql, params = [], { pauseMs = BATCH_PAUSE_MS } = {}) {
+  // `sql` selects from one table aliased t; batches page by rowid, or by
+  // OFFSET for WITHOUT ROWID tables.
+  const rows = []
+  let byRowid = true
+  try { db.prepare(`${sql} AND t.rowid > ? ORDER BY t.rowid LIMIT 1`) } catch { byRowid = false }
+  let last = -Infinity
+  let offset = 0
+  for (;;) {
+    const batch = byRowid
+      ? db.prepare(`SELECT * FROM (${sql.replace(/^SELECT /, 'SELECT t.rowid AS __rowid, ')} AND t.rowid > ? ORDER BY t.rowid LIMIT ${BATCH_ROWS})`).all(...params, last)
+      : db.prepare(`${sql} LIMIT ${BATCH_ROWS} OFFSET ?`).all(...params, offset)
+    for (const row of batch) {
+      if (byRowid) { last = row.__rowid; delete row.__rowid }
+      rows.push(row)
+    }
+    offset += batch.length
+    if (batch.length < BATCH_ROWS) return rows
+    if (pauseMs > 0) Atomics.wait(pause, 0, 0, pauseMs)
+  }
+}
+
+function forEachRow(db, sql, params, callback) {
+  for (const row of scanRows(db, sql, params)) callback(row)
+}
+
 function markText(marks, value) {
   if (typeof value !== 'string') return
   for (const match of value.matchAll(SHA)) marks.add(match[1])
@@ -89,7 +123,9 @@ export function acquirePruneLock(filesRoot, { owner = 'cli' } = {}) {
       let holder = null
       try { holder = JSON.parse(readFileSync(lockPath, 'utf8')) } catch { /* partial write: treat as held */ }
       // Only a lock whose writer is gone on this host is stale.
-      if (attempt === 0 && Number.isInteger(holder?.pid) && !processAlive(holder.pid)) {
+      // A pid can be reused, so a lock older than LOCK_STALE_MS is stale too.
+      const expired = Date.parse(holder?.at) < Date.now() - LOCK_STALE_MS
+      if (attempt === 0 && Number.isInteger(holder?.pid) && (!processAlive(holder.pid) || expired)) {
         try { unlinkSync(lockPath) } catch (unlinkError) { if (unlinkError.code !== 'ENOENT') throw unlinkError }
         continue
       }
@@ -112,16 +148,21 @@ const KEEP_SQL = `
         AND q.state IN ('pending', 'granted')) THEN 'publication_request'
       WHEN EXISTS (SELECT 1 FROM import_review_issues i WHERE (i.revision_id = r.id OR i.resolution_revision_id = r.id)
         AND i.state IN ('open', 'fixed_pending_review')) THEN 'open_issue'
-      -- An upload that names this one as its base still reads its files at finalize.
-      WHEN EXISTS (SELECT 1 FROM import_review_revisions c WHERE c.state = 'uploading' AND c.id <> r.id
-        AND (json_extract(c.manifest_json, '$.expectedBaseRevisionId') = r.id
-          OR json_extract(c.manifest_json, '$.confirmationRevision.baseRevisionId') = r.id)) THEN 'base_of_upload'
       ELSE NULL
     END AS keepReason
   FROM import_review_revisions r JOIN import_review_papers p ON p.paper_id = r.paper_id`
 
-function revisionDecision(row, now, revisionGraceDays) {
+// An upload that names a revision as its base still reads its files at
+// finalize. Few uploads are open, so this is one short query.
+function uploadBases(db) {
+  return new Set(db.prepare(`SELECT json_extract(manifest_json, '$.expectedBaseRevisionId') AS a,
+      json_extract(manifest_json, '$.confirmationRevision.baseRevisionId') AS b
+    FROM import_review_revisions WHERE state = 'uploading'`).all().flatMap(row => [row.a, row.b]).filter(Boolean))
+}
+
+function revisionDecision(row, now, revisionGraceDays, bases = new Set()) {
   if (row.keepReason) return row.keepReason
+  if (bases.has(row.id)) return 'base_of_upload'
   const updated = Date.parse(row.updatedAt)
   if (!Number.isFinite(updated) || now - updated < revisionGraceDays * DAY) return 'grace'
   return null
@@ -143,21 +184,23 @@ export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, delet
     for (const row of ops.prepare(`SELECT id FROM import_review_revisions`).all()) {
       if (!deleting.has(row.id) && !pruned.has(row.id)) kept.add(row.id)
     }
-    for (const row of ops.prepare(`SELECT r.id, r.manifest_json, r.approval_receipt_json, v.payload_json, v.sealed_publication_manifest_digest
-      FROM import_review_revisions r LEFT JOIN import_review_product_previews v ON v.revision_id = r.id`).iterate()) {
-      if (!kept.has(row.id)) continue
+    forEachRow(ops, `SELECT t.id, t.manifest_json, t.approval_receipt_json FROM import_review_revisions t WHERE 1`, [], row => {
+      if (!kept.has(row.id)) return
       markText(marks, row.manifest_json); markText(marks, row.approval_receipt_json)
+    })
+    forEachRow(ops, `SELECT t.revision_id, t.payload_json, t.sealed_publication_manifest_digest FROM import_review_product_previews t WHERE 1`, [], row => {
+      if (!kept.has(row.revision_id)) return
       markText(marks, row.payload_json); markText(marks, row.sealed_publication_manifest_digest)
-    }
-    for (const row of ops.prepare('SELECT revision_id, sha256 FROM import_review_files').iterate()) {
+    })
+    forEachRow(ops, 'SELECT t.revision_id, t.sha256 FROM import_review_files t WHERE 1', [], row => {
       if (kept.has(row.revision_id)) markText(marks, row.sha256)
-    }
+    })
     const revisionTables = new Set(['import_review_revisions', 'import_review_files', 'import_review_product_previews'])
     for (const name of tableNames(ops)) {
       if (revisionTables.has(name)) continue
-      for (const row of ops.prepare(`SELECT * FROM "${name.replaceAll('"', '""')}"`).iterate()) {
+      forEachRow(ops, `SELECT t.* FROM "${name.replaceAll('"', '""')}" t WHERE 1`, [], row => {
         for (const value of Object.values(row)) markText(marks, value)
-      }
+      })
     }
   } finally { ops.close() }
   // Sealed publication files are not rows of import_review_files; their
@@ -178,9 +221,9 @@ export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, delet
     if (!db) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Main database is missing: ${dbPath}`)
     try {
       for (const name of tableNames(db)) {
-        for (const row of db.prepare(`SELECT * FROM "${name.replaceAll('"', '""')}"`).iterate()) {
+        forEachRow(db, `SELECT t.* FROM "${name.replaceAll('"', '""')}" t WHERE 1`, [], row => {
           for (const value of Object.values(row)) markText(marks, value)
-        }
+        })
       }
     } finally { db.close() }
   }
@@ -212,8 +255,10 @@ export function planImportOpsPrune({
   if (!ops) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Review database is missing: ${opsDbPath}`)
   const rows = new Map()
   let pruned
+  let bases
   try {
     pruned = prunedIds(ops)
+    bases = uploadBases(ops)
     for (const row of ops.prepare(KEEP_SQL).all()) rows.set(row.id, row)
   } finally { ops.close() }
 
@@ -234,7 +279,7 @@ export function planImportOpsPrune({
       group = reason ? 'keep' : 'orphan'
       if (!reason) orphans.push({ id: entry.name, directory })
     } else {
-      reason = pruned.has(entry.name) ? null : revisionDecision(row, now, revisionGraceDays)
+      reason = pruned.has(entry.name) ? null : revisionDecision(row, now, revisionGraceDays, bases)
       group = reason ? 'keep' : 'revision'
       if (!reason) revisions.push({ id: row.id, paperId: row.paperId, updatedAt: row.updatedAt, directory })
     }
@@ -292,11 +337,11 @@ export function planImportOpsPrune({
 
 // ---- apply ------------------------------------------------------------------
 
-function recordPruned(db, revisionId, now) {
+function recordPruned(db, revisionId, now, revisionGraceDays) {
   // Re-check the retention rule inside the write transaction; any change since
   // the plan (new latest, new issue, promotion) keeps the revision.
   const row = db.prepare(`${KEEP_SQL} WHERE r.id = ?`).get(revisionId)
-  if (!row || revisionDecision(row, now, 0)) return false
+  if (!row || revisionDecision(row, now, revisionGraceDays, uploadBases(db))) return false
   db.prepare(`INSERT OR IGNORE INTO import_review_pruned_revisions (revision_id, paper_id, pruned_at)
     VALUES (?, ?, ?)`).run(revisionId, row.paperId, new Date(now).toISOString())
   return true
@@ -324,7 +369,7 @@ export function applyImportOpsPrune(plan, {
         db.exec('BEGIN IMMEDIATE')
         let recorded
         try {
-          recorded = recordPruned(db, item.id, now)
+          recorded = recordPruned(db, item.id, now, plan.policy.revisionGraceDays)
           db.exec('COMMIT')
         } catch (error) { db.exec('ROLLBACK'); throw error }
         if (!recorded) { result.revisionsKept += 1; continue }

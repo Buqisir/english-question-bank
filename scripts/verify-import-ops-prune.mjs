@@ -9,7 +9,9 @@
 //   4. apply re-checks inside the transaction (a revision made latest after the
 //      plan stays); records the prune; the store answers 410, not 500;
 //   5. one exclusive lock; the CLI dry run deletes nothing; --auto obeys the policy;
-//   6. with a real finalized paper: after its superseded revision is pruned the
+//   6. the root scan pages in short statements: a busy_timeout=0 writer (as in
+//      the service) is never blocked for longer than one small batch;
+//   7. with a real finalized paper: after its superseded revision is pruned the
 //      Review list, paper detail and latest preview still answer 200, and a
 //      preview of the pruned revision answers 410 (never 500).
 import assert from 'node:assert/strict'
@@ -23,6 +25,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { Worker } from 'node:worker_threads'
 import { createServer } from 'node:http'
 import { createImportReviewStore, reviewBundleDigest } from '../server/import-review/importReviewStore.mjs'
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
@@ -222,6 +225,7 @@ try {
   const on = startImportOpsPruneSchedule({ rootDir, env: {}, firstDelayMs: 60_000, spawnProcess: (...a) => spawned.push(a) })
   on.stop()
   assert.equal(spawned.length, 0)
+  await scanDoesNotStarveWriters()
   await realPaperCheck()
   console.log('verify-import-ops-prune: ok')
 } finally {
@@ -291,4 +295,60 @@ async function realPaperCheck() {
     assert.equal(old.status, 410, old.body.slice(0, 300))
     assert.equal(JSON.parse(old.body).code, 'IMPORT_REVIEW_REVISION_PRUNED')
   } finally { await new Promise(resolve => server.close(resolve)) }
+}
+
+async function scanDoesNotStarveWriters() {
+  const dir = path.join(root, 'scan')
+  const filesRoot = path.join(dir, 'files')
+  const dbPath = path.join(dir, 'ops.sqlite')
+  mkdirSync(filesRoot, { recursive: true })
+  const store = createImportReviewStore({ dbPath, filesRoot, rendererBuildId: 'scan-fixture' })
+  await store.ready?.()
+  const db = new DatabaseSync(dbPath)
+  db.exec('PRAGMA foreign_keys = OFF')
+  db.exec(`CREATE TABLE writes (n INTEGER)`)
+  const big = 'x'.repeat(60_000) + ' sha256:' + 'a'.repeat(64)
+  db.exec('BEGIN')
+  const add = db.prepare(`INSERT INTO import_review_issue_messages (id, issue_id, author_kind, author_name, message, created_at) VALUES (?, 'i', 'owner', 'o', ?, 'now')`)
+  for (let index = 0; index < 4000; index += 1) add.run(`m-${index}`, big)
+  db.exec('COMMIT')
+  db.close()
+  const worker = new Worker(`
+    import { workerData, parentPort } from 'node:worker_threads'
+    const { collectBlobRoots } = await import(workerData.module)
+    const started = Date.now()
+    collectBlobRoots({ opsDbPath: workerData.dbPath, filesRoot: workerData.filesRoot })
+    parentPort.postMessage(Date.now() - started)
+  `, { eval: true, type: 'module', workerData: { dbPath, filesRoot,
+    module: new URL('../server/import-review/importOpsPrune.mjs', import.meta.url).href } })
+  const writer = new DatabaseSync(dbPath)
+  writer.exec('PRAGMA busy_timeout=0')
+  let done = false
+  let scanMs = 0
+  const finished = new Promise((resolve, reject) => {
+    worker.once('message', ms => { scanMs = ms; done = true; resolve() })
+    worker.once('error', reject)
+  })
+  let streakStart = null
+  let longest = 0
+  let writes = 0
+  while (!done) {
+    try {
+      writer.prepare('INSERT INTO writes VALUES (1)').run()
+      writes += 1
+      if (streakStart !== null) longest = Math.max(longest, Date.now() - streakStart)
+      streakStart = null
+    } catch (error) {
+      if (!/locked|busy/i.test(error.message)) throw error
+      streakStart ??= Date.now()
+    }
+    await new Promise(resolve => setTimeout(resolve, 2))
+  }
+  await finished
+  writer.close()
+  await worker.terminate()
+  assert.ok(scanMs > 150, `the fixture scan is long enough to matter (${scanMs} ms)`)
+  assert.ok(writes > 10, `writers keep committing during the scan (${writes})`)
+  assert.ok(longest < Math.min(250, scanMs / 3),
+    `no writer is blocked longer than one batch (longest ${longest} ms of a ${scanMs} ms scan)`)
 }
