@@ -275,7 +275,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
 
   const hitIds = new Set(paper.hitContext.hitGroupIds)
   // 2026-12-07 Owner 定 C 版：卷行右边只在草稿卷已用过这套卷的篇章时提一句（讲评数每套卷都一样，不列）。
-  const inDraftCount = paper.groups.filter(({ group }) => group.draftPaperButtonState === 'in_current_draft').length
+  // 只给浏览 / 搜索卷行；首页「最近上新」行不在这次范围里，不加。
+  const inDraftCount = recentAddition ? 0 : paper.groups.filter(({ group }) => group.draftPaperButtonState === 'in_current_draft').length
   // 收起时卷行下面列出最多 2 篇命中的篇章（名称 + 截一句摘要，命中词加底色），代替原来的「命中 N 个篇章 / 推荐理由」。
   const hitRows = sortByPaperOrder(paper.groups.filter(({ group }) => hitIds.has(group.id)), (item) => item.group).slice(0, expanded ? 0 : 2)
 

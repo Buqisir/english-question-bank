@@ -202,7 +202,8 @@ async function main() {
   // since that one was never the contract.
   console.log('\nStep 3: paper-level wording')
   const firstPaper = page.locator('.concierge-paper-list > li').first()
-  step('paper row shows 命中 N 个篇章', /命中\s*\d+\s*个篇章/.test(await firstPaper.innerText()))
+  // 首页找题改版（2026-12-07）：命中数改由结果栏说（「找到 X 套卷里的 Y 个篇章」），卷行下面列命中的篇章。
+  step('results bar shows 找到 X 套卷里的 Y 个篇章', /找到\s*\d+\s*套卷里的\s*\d+\s*个篇章/.test(await page.locator('.concierge-results-summary').innerText().catch(() => '')))
   step('paper row does NOT say 共 N 组', !/共\s*\d+\s*组/.test(await firstPaper.innerText()))
   step('paper row has 展开题组 button (or 收起 if auto-expanded)',
     await firstPaper.locator('button.concierge-action', { hasText: /展开题组|收起/ }).first().isVisible().catch(() => false))

@@ -2626,105 +2626,6 @@ button:disabled {
 
 /* 搜索框的聚焦、输入框、占位符、提交键（悬停、按下、焦点、禁用、正在搜）搬进 shared-ui/search.css（2026-11-15）。 */
 
-/* home-editorial round 2 — rides inline in .concierge-command-bar now
-   (was its own row below the intent bar with a hint sentence visible next
-   to it; the hint moved to title/aria-describedby, see ConciergeDesk.tsx). */
-.concierge-thinking-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  /* 只占开关加字那么宽：父级不是 flex 行时（比如搜出结果后），整行都算 label，点一行空白也会切换（2026-11-20 实测宽 856）。 */
-  width: fit-content;
-  white-space: nowrap;
-}
-
-.concierge-thinking-toggle input[type='checkbox'] {
-  appearance: none;
-  position: relative;
-  width: 32px;
-  height: 18px;
-  margin: 0;
-  /* 迁移第 10 条（2026-11-13）：关着时轨道原来是桌色 + 最淡的线，和页面几乎一样，
-     只看得见白色圆钮，像被切掉一半。轨道改用控件强边线色平涂，整只开关看得出来（目测）。 */
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--eqb-color-border-strong);
-  cursor: pointer;
-}
-
-.concierge-thinking-toggle input[type='checkbox']::before {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--elev-2);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .concierge-thinking-toggle input[type='checkbox'] {
-    transition:
-      background-color var(--motion-state),
-      border-color var(--motion-state);
-  }
-
-  /* 动效角色「换向」：圆钮在原地滑过去。 */
-  .concierge-thinking-toggle input[type='checkbox']::before {
-    transition: transform var(--motion-turn);
-  }
-}
-
-/* 点击区域补到 24 高（WCAG 2.2 2.5.8，清点 field-04 量到 32×18；构件收尾 2026-11-15）：开关的 ::before 是圆钮，
- * 用 ::after 画一块透明的外扩，上下各伸 3px（min(0px, 50% − 12px) 算出来），样子不变；点在外扩上照样切换开关。
- * 24px 没有变量，缺口见 docs/design-gaps.md。
- * z-index: 1（2026-11-15 后续，migrate-followup 第四节）：这一行上贴搜索框、下贴「筛选」键，开关上下离它们各只有 2px，
- * 外扩伸出去的 3px 里有 1px 压在它们上面。「筛选」键（.eqb-button 带 position: relative）在文档里排在后面，原来画在外扩上面，
- * 点那 1px 落到「筛选」，开关只量到 32 × 22.75（目测是 22.5，见 migrate-finish）。外扩提到 1 层以后两头的 1px 都归开关，到 32 × 24；
- * 代价是搜索框底边、「筛选」顶边各让出 1px 能点的地方（54 → 53、36 → 35，都还远过 24）。外扩是透明的，看不出来；布局不动。 */
-.concierge-thinking-toggle input[type='checkbox']::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: min(0px, calc(50% - 12px));
-}
-
-.concierge-thinking-toggle input[type='checkbox']:checked {
-  background: var(--action);
-  border-color: var(--action);
-}
-
-.concierge-thinking-toggle input[type='checkbox']:checked::before {
-  transform: translateX(14px);
-}
-
-.concierge-thinking-toggle input[type='checkbox']:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-  transition: none;
-}
-
-.concierge-thinking-toggle input[type='checkbox']:focus-visible::before {
-  transition: none;
-}
-
-/* 字号写在开关这一层（UI 体检 2026-11-16 第 6 条）：.concierge-thinking-toggle 本身就是 <label>，
- * 原来写成 .concierge-thinking-toggle label（找里面的 label）一处也没命中，「思考模式」四个字一直是 16 号，
- * 比下面「筛选」（13 号）大一圈。 */
-.concierge-thinking-toggle {
-  font-size: 13px;
-  color: var(--desk-ink);
-  cursor: pointer;
-}
-
-.concierge-thinking-hint {
-  font-size: 12px;
-  color: var(--desk-muted);
-}
-
 /* Clarification + notices */
 /* 追问提示是一块灰底，不再垫深薄荷淡底（BRAND.md §1.5：界面表面用 08 雾海桌面色阶；2026-11-16 色板外颜色收回）。 */
 .concierge-clarification {
@@ -4158,33 +4059,6 @@ p.concierge-empty {
   gap: 10px;
 }
 
-/* home-editorial — the explicit "展开题组"/"收起" button is retired; the
-   whole row stays clickable (unchanged handler) and this text hint reveals
-   at the row's trailing edge on hover/focus instead. Pure opacity, no
-   layout shift — emil hover-显形 prescription. */
-.concierge-row-expand-hint {
-  font-size: 12px;
-  color: var(--eqb-color-text-muted);
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity var(--motion-state);
-  /* quiet-chrome: hint 末尾的 ↑/↓ 字形换 Lucide SVG，inline-flex 对齐。 */
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.concierge-paper-row-head[data-fluid-hover-active] .concierge-row-expand-hint,
-.concierge-paper-row:focus-within .concierge-row-expand-hint {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .concierge-row-expand-hint {
-    opacity: 1;
-  }
-}
-
 .concierge-paper-detail {
   min-width: 0;
   max-width: 100%;
@@ -4450,13 +4324,13 @@ p.concierge-empty {
 
 /* 首页浏览卷行（2026-12-07 Owner 定 C 版）：桌面一卷一行，卷名和代表主题并排；窄屏回成两行。
  * 行高、内衬走共享 Row 的 dense 档（row.css）。 */
-.concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
-.concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
+.concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
+.concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-title-line { flex: 0 0 auto; }
 .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
 .concierge-paper-indraft { font-size: 12px; color: var(--eqb-color-accent); font-weight: 500; white-space: nowrap; }
 .concierge-paper-indraft[data-at='title'] { display: none; }
 @media (max-width: 640px) {
   .concierge-paper-indraft[data-at='title'] { display: inline; }
   .concierge-paper-indraft[data-at='actions'] { display: none; }
-  .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
+  .concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
 }

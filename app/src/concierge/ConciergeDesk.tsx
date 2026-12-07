@@ -399,12 +399,18 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const canToggleFilters = !hasHiddenActiveFilter && hiddenDimsHaveChoices
   const clearFilters = () => setFilters({})
   // 筛选面板（首页找题第二轮，2026-12-07）：0 条的选项不再列出（原来变淡但还能点，点了就筛空）；
-  // 已选的那一项即使变成 0 也留着，好取消。去掉 0 以后只剩一个选项的一整行（比如只有「真题」的来源、空的地区）不显示。
+  // 已选的那一项即使变成 0 也留着，好取消。地区、来源去掉 0 以后不到两项（只有「真题」的来源、空的地区）整行不显示；
+  // 题型、年份、月份、主题只要有一项就显示（审查 2026-12-07：结果很少时四行全藏，「筛选」点开会是一块空板）。
   // 参照 Algolia RefinementList / Typesense facet：只列当前结果里真有的值。
   function panelOptions(dimension: (typeof ALL_FILTER_DIMS)[number]) {
     return filterOptions[dimension].filter(
       (option) => option.count > 0 || String(filters[dimension] ?? '') === option.value,
     )
+  }
+  function showFilterDim(dimension: (typeof ALL_FILTER_DIMS)[number]) {
+    if (filters[dimension] !== undefined) return true
+    const minimum = dimension === 'region' || dimension === 'sourceType' ? 2 : 1
+    return panelOptions(dimension).length >= minimum
   }
   // The dimension the teacher last switched on from the filter panel: when the
   // results filter down to nothing, that is the one the zero line offers to drop.
@@ -813,7 +819,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           )}
           {state.kind === 'results' && !dataLoading && (paperResults.length > 0 || hasActiveFilters) && (
             <div className="concierge-results-bar">
-              <p className="concierge-results-summary" role="status">
+              <p className="concierge-results-summary">
                 {resultsSummaryText}
               </p>
             {/* 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时用构件的
@@ -895,7 +901,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           aria-label="结构化筛选"
           data-visible={filterPanelPresence.visible}
         >
-          {visibleFilterDims.filter((dimension) => panelOptions(dimension).length > 1 || filters[dimension] !== undefined).map((dimension) => (
+          {visibleFilterDims.filter(showFilterDim).map((dimension) => (
             <div key={dimension} className="concierge-filter-dim-row">
               <span className="concierge-filter-dim-label">{FILTER_DIM_LABEL[dimension]}</span>
               <FluidHoverList

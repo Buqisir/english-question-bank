@@ -457,7 +457,11 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
     /className="concierge-paper-hits"/.test(paperRowSource) && /<HighlightText[\s\S]{0,160}snippet=\{64\}/.test(paperRowSource) && !/个篇章['"]/.test(paperRowSource), '')
   assert('Paper row does NOT say 共 N 组', !/共\s*\{paper\.hitCount\}\s*组/.test(paperRowSource), '')
   assert('Paper row does NOT use the old "命中 N 组" template (Cut 6 dropped it)', !/命中\s*\{paper\.hitCount\}\s*组(?!\w)/.test(paperRowSource), '')
-  assert('Paper row reads paper.hitContext.scope for badge wording', /paper\.hitContext\.scope/.test(paperRowSource), '')
+  // 徽标退役（首页找题改版 2026-12-07）：命中数改由结果栏一句话说（「找到 X 套卷里的 Y 个篇章」）。
+  // 审查 2026-12-07：结果少时主维度（题型、年份、月份、主题）只剩一项也要显示，免得「筛选」点开是一块空板；地区、来源要两项才出。
+  assert('filter panel keeps single-option main dims, hides region/source below two',
+    /function showFilterDim[\s\S]{0,240}dimension === 'region' \|\| dimension === 'sourceType' \? 2 : 1/.test(readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')), '')
+  assert('Desk results bar states papers + passages found', /找到 \$\{[^}]+\} 套卷里的 \$\{[^}]+\} 个篇章/.test(readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')), '')
   // High-frequency expansion navigation is immediate for pointer and keyboard.
   assert(
     'Paper row scrolls primary hit into view on expand',
