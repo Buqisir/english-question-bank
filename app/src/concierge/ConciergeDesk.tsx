@@ -48,7 +48,7 @@ import type {
   ConciergeRetrievalActions,
   ConciergeRetrievalView,
 } from './useConciergeDesk.ts'
-import { fetchSimilarPassages } from '../services/similarQuestions.ts'
+import { fetchSimilarPassages, sendSimilarPassageFeedback } from '../services/similarQuestions.ts'
 import { usePresence } from '../features/shared/useToastPresence.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import './ConciergeDesk.css'
@@ -260,10 +260,10 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const [expandedSimilarGroupId, setExpandedSimilarGroupId] = useState<string | null>(null)
   const [similarPassagesRequest, setSimilarPassagesRequest] = useState<SimilarPassagesRequestState | null>(null)
 
-  async function loadSimilarPassages(groupId: string): Promise<void> {
+  async function loadSimilarPassages(groupId: string, exclude?: string[]): Promise<void> {
     setSimilarPassagesRequest({ status: 'loading' })
     try {
-      const data = await fetchSimilarPassages(groupId)
+      const data = await fetchSimilarPassages(groupId, undefined, undefined, exclude)
       setSimilarPassagesRequest({ status: 'ready', data })
     } catch (error) {
       setSimilarPassagesRequest({
@@ -271,6 +271,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         message: `相似篇章没加载出来：${errorText(error)}`,
       })
     }
+  }
+
+  // 相似篇章 v3「换一批」：把已经看过的这批也排除掉，再要一批。
+  const similarSeenRef = useRef<{ groupId: string; ids: string[] }>({ groupId: '', ids: [] })
+  function handleRefreshSimilar(): void {
+    if (!expandedSimilarGroupId || similarPassagesRequest?.status !== 'ready') return
+    const seen = similarSeenRef.current.groupId === expandedSimilarGroupId ? similarSeenRef.current.ids : []
+    const ids = [...new Set([...seen, ...similarPassagesRequest.data.results.map(row => row.groupId)])]
+    similarSeenRef.current = { groupId: expandedSimilarGroupId, ids }
+    sendSimilarPassageFeedback({ event: 'refresh', seedGroupId: expandedSimilarGroupId, engine: similarPassagesRequest.data.engine ?? 'rules' })
+    void loadSimilarPassages(expandedSimilarGroupId, ids)
   }
 
   function handleToggleSimilar(groupId: string): void {
@@ -1097,6 +1108,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     similarPassagesRequest={similarPassagesRequest}
                     onToggleSimilar={handleToggleSimilar}
                     onRetrySimilar={() => expandedSimilarGroupId && void loadSimilarPassages(expandedSimilarGroupId)}
+                    onRefreshSimilar={handleRefreshSimilar}
                   />
                 </li>
               )
@@ -1142,6 +1154,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           similarPassagesRequest={similarPassagesRequest}
                           onToggleSimilar={handleToggleSimilar}
                           onRetrySimilar={() => expandedSimilarGroupId && void loadSimilarPassages(expandedSimilarGroupId)}
+                          onRefreshSimilar={handleRefreshSimilar}
                         />
                       </li>
                     ))}
@@ -1182,6 +1195,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           similarPassagesRequest={similarPassagesRequest}
                           onToggleSimilar={handleToggleSimilar}
                           onRetrySimilar={() => expandedSimilarGroupId && void loadSimilarPassages(expandedSimilarGroupId)}
+                          onRefreshSimilar={handleRefreshSimilar}
                         />
                       </li>
                     ))}

@@ -63,6 +63,9 @@ import { listCanonicalPaperCatalog } from './search/canonicalPaperCatalog.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
 import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
+import { createSimilarVectorStore } from './search/similarVectors.mjs'
+import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
+import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
 import { createListeningMaterialProjectionRoutes } from './search/listeningMaterialProjection.mjs'
 import { createVocabularyRoutes } from './vocabulary/vocabularyRoutes.mjs'
 import { renderVocabularySetPdf } from './vocabulary/vocabularyPdfRenderer.mjs'
@@ -106,6 +109,13 @@ const userSpaceFilesDir = process.env.QUESTION_BANK_USER_SPACE_ROOT || path.join
 const importReviewDbPath = process.env.QUESTION_BANK_IMPORT_OPS_DB || path.join(rootDir, 'data/import-ops.sqlite')
 const importReviewFilesRoot = process.env.QUESTION_BANK_IMPORT_OPS_ROOT || path.join(rootDir, 'data/import-ops/files')
 const promptsDir = path.join(__dirname, 'prompts')
+// Similar passages v3: uploaded vectors and the feedback log live next to the
+// import-ops data (on the host: /opt/eqb/shared/data), outside the release dir.
+const similarVectorsDir = process.env.QUESTION_BANK_SIMILAR_VECTORS_ROOT
+  || path.resolve(importReviewFilesRoot, '../../similar-vectors')
+const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
+  || path.resolve(importReviewFilesRoot, '../../logs/similar-feedback')
+const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const verifyAuditLogPath = process.env.QUESTION_BANK_VERIFY_AUDIT_LOG || path.join(rootDir, 'server', 'logs', 'verify-audit.log')
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
@@ -147,7 +157,11 @@ const singlePaperPromotionService = createPromotionWorkerService({
 })
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
 const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
-const similarQuestionsStore = createSimilarQuestionsStore({ getTeachingFacetIndex, paperAssetsDir })
+const similarVectorStore = createSimilarVectorStore({ paperAssetsDir, vectorsDir: similarVectorsDir })
+const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
+const similarQuestionsStore = createSimilarQuestionsStore({
+  getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
+})
 const exportImplementation = createExportImplementation({
   rootDir,
   exportDir,
@@ -187,6 +201,8 @@ const serverContext = {
   invalidatePaperSurfaceAnalysisAvailability,
   invalidateTeachingFacetIndex,
   similarQuestionsStore,
+  similarVectorStore,
+  similarFeedbackLog,
   listPaperSets,
   listQuestionGroups,
   parseClozeByQuestionGroup,
@@ -4103,6 +4119,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || pathname.startsWith('/api/import-agent-reviews')
     || pathname.startsWith('/api/import-agent-source-intakes')
     || (method === 'GET' && pathname.startsWith('/api/import-review-preview/'))
+    // Similar passages v3: the import agent uploads offline-computed vectors.
+    || (method === 'PUT' && /^\/api\/similar-vectors\/[^/]+$/.test(pathname))
   )
 }
 

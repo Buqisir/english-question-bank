@@ -724,6 +724,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                   ])}
               onCollapse={() => setSimilarPassagesOpen(false)}
               onRetry={() => selectedDetail && void loadSimilarPassages(selectedDetail.id)}
+              seedGroupId={selectedDetail.id}
             />
           )}
         </aside>

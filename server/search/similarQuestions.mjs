@@ -4,6 +4,8 @@ import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { analysisConfigs, readPublicFacetEntries } from './teachingFacets.mjs'
+import { rankByVector } from './similarVectors.mjs'
+import { parseClientFeedback } from './similarFeedbackLog.mjs'
 
 /**
  * similar-engine v2 (E5, docs/cuts/similar-v2-engine/plan.md).
@@ -424,7 +426,7 @@ function parseGroupIdInput(input) {
   return groupId
 }
 
-function findSimilarPassages(db, input, { getTeachingFacetIndex, getRawIndex }) {
+function findSimilarPassagesByRules(db, input, { getTeachingFacetIndex, getRawIndex }) {
   const groupId = parseGroupIdInput(input)
   const limit = parseLimit(input)
 
@@ -537,6 +539,129 @@ function findSimilarPassages(db, input, { getTeachingFacetIndex, getRawIndex }) 
     poolStats: { totalInPool, returned: results.length },
     notice: null,
   }
+}
+
+// ─── v3 vector path (Spec「相似篇章 v3：向量召回 + 规则重排」) ────────────
+//
+// Engine mode (QUESTION_BANK_SIMILAR_PASSAGES_ENGINE):
+//   rules  — v2 rules only (the 2026-07-15 recipe above).
+//   shadow — default. Teachers still see the rules result; the vector result
+//            is computed alongside and both go to the feedback log, so the
+//            Owner can compare a week of real seeds before switching.
+//   vector — show the vector result; seeds without a usable vector, or any
+//            vector failure, fall back to the rules result (engine: 'rules').
+export const SIMILAR_PASSAGE_ENGINE_MODES = new Set(['rules', 'shadow', 'vector'])
+const VECTOR_DEFAULT_LIMIT = 5
+const VECTOR_MAX_LIMIT = 20
+const MAX_EXCLUDE = 200
+export const SIMILAR_POOL_EXHAUSTED_NOTICE = '库里和这篇相近的就这些'
+
+function parseVectorLimit(input) {
+  if (input?.limit == null) return VECTOR_DEFAULT_LIMIT
+  return Math.min(parseLimit(input), VECTOR_MAX_LIMIT)
+}
+
+function parseExclude(input) {
+  const raw = input?.exclude
+  if (raw == null) return new Set()
+  if (!Array.isArray(raw) || raw.length > MAX_EXCLUDE || raw.some(id => typeof id !== 'string')) {
+    throw new SimilarQuestionsError(`exclude 必须是不超过 ${MAX_EXCLUDE} 个题组 id 的数组`)
+  }
+  return new Set(raw.map(id => id.trim()).filter(Boolean))
+}
+
+function findSimilarPassagesByVector(db, input, { getTeachingFacetIndex, getRawIndex, getVectorSnapshot }) {
+  const groupId = parseGroupIdInput(input)
+  const limit = parseVectorLimit(input)
+  const exclude = parseExclude(input)
+  const snapshot = getVectorSnapshot?.()
+  if (!snapshot || !snapshot.indexById.has(groupId)) return null
+
+  const facetIndex = getTeachingFacetIndex()
+  const ranked = rankByVector(snapshot, groupId, {
+    limit,
+    exclude,
+    isEligible: candidateId => facetIndex.has(candidateId),
+    fetchMeta: ids => fetchGroupDbMeta(db, ids),
+  })
+  if (!ranked) return null
+
+  const pickedIds = ranked.results.map(row => row.groupId)
+  const dbMetaByGroupId = fetchGroupDbMeta(db, pickedIds)
+  const topicLabelsByGroupId = fetchTopicLabels(db, [groupId, ...pickedIds])
+  const seedTopicLabels = topicLabelsByGroupId.get(groupId) || new Set()
+  const rawIndex = getRawIndex()
+
+  const results = ranked.results.map(row => {
+    const dbMeta = dbMetaByGroupId.get(row.groupId) || {}
+    const paperMeta = rawIndex.paperMetaByGroupId.get(row.groupId) || {}
+    const reasons = [
+      { kind: 'similarity-band', label: row.band },
+      passageTopicReason(seedTopicLabels, topicLabelsByGroupId.get(row.groupId) || new Set()),
+      row.slotReason,
+      row.realExam ? { kind: 'authentic-source', label: '真题' } : null,
+    ].filter(Boolean)
+    return {
+      groupId: row.groupId,
+      paperId: paperMeta.paperId || row.paperId,
+      title: dbMeta.title || paperMeta.groupTitle || row.groupId,
+      sourceLabel:
+        [dbMeta.year, dbMeta.region, dbMeta.paperName].filter(Boolean).join(' ') || paperMeta.paperTitle || '',
+      score: row.final,
+      similarity: row.similarity,
+      band: row.band,
+      reasons,
+    }
+  })
+
+  return {
+    engine: 'vector',
+    seedProfile: { groupType: GROUP_TYPE_BY_FAMILY[ranked.seed.family] || ranked.seed.family, topicLabels: [...seedTopicLabels] },
+    results,
+    poolStats: { totalInPool: ranked.totalInPool, returned: results.length },
+    notice: results.length < limit ? SIMILAR_POOL_EXHAUSTED_NOTICE : null,
+  }
+}
+
+const GROUP_TYPE_BY_FAMILY = {
+  reading: 'reading', cloze: 'cloze', 'seven-choices': 'seven_choices', 'grammar-fill': 'grammar_cloze',
+}
+
+function compactPassageResult(result) {
+  return {
+    engine: result.engine,
+    totalInPool: result.poolStats?.totalInPool ?? 0,
+    results: result.results.map((row, index) => ({
+      groupId: row.groupId, rank: index + 1, score: row.score,
+      ...(row.similarity != null ? { similarity: row.similarity, band: row.band } : {}),
+    })),
+  }
+}
+
+function findSimilarPassages(db, input, deps) {
+  const mode = deps.engineMode || 'shadow'
+  // Seed checks (hidden → 404, writing / unsupported type → 400, not indexed)
+  // stay exactly as in v2, so every mode answers the same errors.
+  const rules = () => ({ engine: 'rules', ...findSimilarPassagesByRules(db, input, deps) })
+  if (mode === 'rules') return { result: rules() }
+
+  let vector = null
+  let vectorError = null
+  const ruleResult = rules()
+  try {
+    vector = findSimilarPassagesByVector(db, input, deps)
+  } catch (error) {
+    if (error instanceof SimilarQuestionsError) throw error
+    vectorError = error
+    deps.warn?.(`[similar-passages] 向量路径失败，退回规则：${error?.message || error}`)
+  }
+  const shadow = {
+    rules: compactPassageResult(ruleResult),
+    vector: vector ? compactPassageResult(vector) : null,
+    ...(vectorError ? { vectorError: String(vectorError?.message || vectorError).slice(0, 200) } : {}),
+  }
+  if (mode === 'vector' && vector) return { result: vector, shadow }
+  return { result: ruleResult, shadow }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -872,7 +997,12 @@ function findSimilar(db, input, { getTeachingFacetIndex, getRawIndex }) {
 
 // ─── store factory ──────────────────────────────────────────────────────────
 
-export function createSimilarQuestionsStore({ getTeachingFacetIndex, paperAssetsDir }) {
+export function createSimilarQuestionsStore({
+  getTeachingFacetIndex, paperAssetsDir, vectorStore = null, engineMode = 'shadow', warn = console.warn,
+}) {
+  if (!SIMILAR_PASSAGE_ENGINE_MODES.has(engineMode)) {
+    throw new Error(`Unknown similar-passages engine mode: ${engineMode}`)
+  }
   let rawIndexCache = null
 
   function getRawIndex() {
@@ -884,11 +1014,20 @@ export function createSimilarQuestionsStore({ getTeachingFacetIndex, paperAssets
 
   function invalidate() {
     rawIndexCache = null
+    vectorStore?.invalidate()
+  }
+
+  const passageDeps = {
+    getTeachingFacetIndex, getRawIndex, engineMode, warn,
+    getVectorSnapshot: vectorStore ? () => vectorStore.getSnapshot() : null,
   }
 
   return {
     findSimilar: (db, input) => findSimilar(db, input, { getTeachingFacetIndex, getRawIndex }),
-    findSimilarPassages: (db, input) => findSimilarPassages(db, input, { getTeachingFacetIndex, getRawIndex }),
+    // Returns { result, shadow? }; the route shows `result` and logs `shadow`.
+    findSimilarPassagesWithShadow: (db, input) => findSimilarPassages(db, input, passageDeps),
+    findSimilarPassages: (db, input) => findSimilarPassages(db, input, passageDeps).result,
+    engineMode,
     invalidate,
   }
 }
@@ -925,12 +1064,19 @@ async function handleSimilarSearch({ request, response, context }, search) {
     const db = context.openDatabase({ readOnly: true })
     let result
     try {
+      let shadow = null
       result = context.withQuestionGroupWorkset(db, workset => {
-        const searchResult = context.similarQuestionsStore[search](db, input)
+        let searchResult
+        if (search === 'findSimilarPassages' && context.similarQuestionsStore.findSimilarPassagesWithShadow) {
+          ;({ result: searchResult, shadow = null } = context.similarQuestionsStore.findSimilarPassagesWithShadow(db, input))
+        } else {
+          searchResult = context.similarQuestionsStore[search](db, input)
+        }
         const ids = searchResult.results.map(row => row.groupId)
         const { draftContext } = context.draftPaperStore.projectCurrentDraftPaper(refs, workset)
         return { ...searchResult, groupCards: context.selectBoundedQuestionGroupCards(db, ids, draftContext) }
       })
+      if (search === 'findSimilarPassages') logPassagesShown(context, input, result, shadow)
     } finally {
       db.close()
     }
@@ -942,9 +1088,81 @@ async function handleSimilarSearch({ request, response, context }, search) {
   }
 }
 
+function feedbackUserId(context) {
+  try {
+    return context.resolveDataUserId?.(context) || context.session?.userId || null
+  } catch {
+    return null
+  }
+}
+
+// S5: what the teacher was shown, plus (shadow mode) what the other engine
+// would have shown. Logging never affects the response.
+function logPassagesShown(context, input, result, shadow) {
+  const log = context.similarFeedbackLog
+  if (!log) return
+  const userId = feedbackUserId(context)
+  const seedGroupId = typeof input?.groupId === 'string' ? input.groupId.trim() : ''
+  const exclude = Array.isArray(input?.exclude) ? input.exclude.length : 0
+  log.append({
+    event: 'shown', seedGroupId, engine: result.engine || 'rules', exclude,
+    results: result.results.map((row, index) => ({
+      groupId: row.groupId, rank: index + 1, score: row.score,
+      ...(row.similarity != null ? { similarity: row.similarity, band: row.band } : {}),
+    })),
+  }, { userId })
+  if (shadow) log.append({ event: 'shadow', seedGroupId, exclude, ...shadow }, { userId })
+}
+
+async function handleSimilarFeedback({ request, response, context }) {
+  let entry
+  try {
+    entry = parseClientFeedback(await context.readJsonBody(request))
+  } catch (error) {
+    context.sendJson(response, error.status || 400, { error: routeErrorMessage(error) })
+    return
+  }
+  context.similarFeedbackLog?.append(entry, { userId: feedbackUserId(context) })
+  context.sendJson(response, 202, { ok: true })
+}
+
+const VECTOR_UPLOAD_MAX_BYTES = 2_000_000
+
+// Offline-computed vectors for one paper (scripts/similar/embed-revision.mjs).
+// Owner or an import agent account; the body is validated and written
+// atomically. Upload never changes what is published: vectors are used only
+// while their profileHash matches the published summaries and topics.
+async function handleSimilarVectorsUpload({ request, response, match, context }) {
+  const session = context.session
+  const allowed = session?.role === 'owner' || session?.accountKind === 'import_agent'
+  if (context.authMode === 'enforced' && !allowed) {
+    context.sendJson(response, 403, { error: 'forbidden' })
+    return
+  }
+  if (!context.similarVectorStore) {
+    context.sendJson(response, 503, { error: '相似篇章向量存储未启用' })
+    return
+  }
+  let body
+  try {
+    body = await context.readJsonBody(request, { maxBytes: VECTOR_UPLOAD_MAX_BYTES })
+  } catch (error) {
+    context.sendJson(response, 400, { error: routeErrorMessage(error) })
+    return
+  }
+  try {
+    const stored = context.similarVectorStore.writePaperVectors(decodeURIComponent(match[1]), body)
+    context.sendJson(response, 200, { ok: true, ...stored })
+  } catch (error) {
+    context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
+  }
+}
+
 export function createSimilarQuestionsRoutes() {
   return [
     defineRoute('POST', /^\/api\/similar-questions$/, input => handleSimilarSearch(input, 'findSimilar')),
     defineRoute('POST', /^\/api\/similar-passages$/, input => handleSimilarSearch(input, 'findSimilarPassages')),
+    defineRoute('POST', /^\/api\/similar-passages\/feedback$/, handleSimilarFeedback),
+    defineRoute('PUT', /^\/api\/similar-vectors\/([^/]+)$/, handleSimilarVectorsUpload),
   ]
 }

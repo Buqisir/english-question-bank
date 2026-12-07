@@ -39,6 +39,7 @@ import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { SimilarCardSkeletons } from './SimilarCardSkeletons.tsx'
 import type { QuestionGroupCard, SimilarPassagesResponse } from '../../domain/questionBank'
+import { sendSimilarPassageFeedback, similarFeedbackFields } from '../../services/similarQuestions.ts'
 import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
 import { paperSourceName } from '../../domain/paperSourceName'
 import './similarPassagesPanel.css'
@@ -52,7 +53,11 @@ export type SimilarPassagesRequestState =
  * 篇位 only ever scores for reading (server findSimilarPassages), so only
  * reading's line mentions it (CR SW-4: no overclaiming for the other three).
  * Purely presentational — the real ordering/scoring lives server-side. */
-export function similarPassagesRecipeSummary(groupType: string): string {
+export function similarPassagesRecipeSummary(groupType: string, engine: 'rules' | 'vector' = 'rules'): string {
+  // 相似篇章 v3（2026-12-07）：向量引擎按内容相近排，篇位、真题只做微调。
+  if (engine === 'vector') {
+    return groupType === 'reading' ? '内容相近优先 · 同篇位、真题微调' : '内容相近优先 · 真题微调'
+  }
   return groupType === 'reading'
     ? '同话题硬门槛 · 同篇位优先 · 真题优先'
     : '同话题硬门槛 · 真题优先 · 年份新优先'
@@ -71,11 +76,26 @@ export type SimilarPassagesPanelProps = {
    * 每张只出前两个相似理由（第三个「同话题·…」常常很长，侧栏放不下）。 */
   variant?: 'panel' | 'rail'
   limit?: number
+  /** 种子题组 id。给了才记老师的反馈（加入、撤回）。 */
+  seedGroupId?: string
+  /** 「换一批」：只在向量引擎、库里还有更多相近篇章时出现。 */
+  onRefresh?: () => void
 }
 
 export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNode {
-  const { recipeSummary, request, questionGroupById, onCollapse, onRetry, variant = 'panel', limit } = props
+  const { request, questionGroupById, onCollapse, onRetry, variant = 'panel', limit, seedGroupId, onRefresh } = props
   const rail = variant === 'rail'
+  const vector = request.status === 'ready' && request.data.engine === 'vector'
+  const recipeSummary = vector
+    ? similarPassagesRecipeSummary(request.data.seedProfile.groupType, 'vector')
+    : props.recipeSummary
+  const remaining = request.status === 'ready'
+    ? Math.max(request.data.poolStats.totalInPool - request.data.poolStats.returned, 0)
+    : 0
+  function recordFeedback(groupId: string, event: 'added' | 'undo') {
+    if (!seedGroupId || request.status !== 'ready') return
+    sendSimilarPassageFeedback({ event, seedGroupId, ...similarFeedbackFields(request.data, groupId) })
+  }
   // 等待第六轮（2026-11-15）：读取中原来是一行「加载中」，换成照真卡画的 3 张灰卡，走门槛（300ms 内不出、出了至少留 500ms，
   // 这期间结果到了也先不换上）。listWaiting = 灰卡那一块还占着位置。
   const pending = request.status === 'loading'
@@ -140,7 +160,13 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
                           走查第四节第 6 条：能加的换成共用加入键（加入后「已加入 · 撤回」就在卡片上），
                           原来点完不管成没成都弹的「已把「…」加入草稿卷」提示条去掉了。 */}
                       {card ? (
-                        <DraftAddButton className="similar-btn" target={card} tone="strong" size="sm" />
+                        <DraftAddButton
+                          className="similar-btn"
+                          target={card}
+                          tone="strong"
+                          size="sm"
+                          onDone={(event) => recordFeedback(result.groupId, event)}
+                        />
                       ) : (
                         <Button
                           tone="strong"
@@ -159,10 +185,27 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
             </div>
           )}
 {/* 侧栏只列前几条，「还剩 N 组」对不上看得见的条数，不出。 */}
-          {!rail && (
-                      <p className="similar-pool-note">
-              库内同话题还剩 {Math.max(request.data.poolStats.totalInPool - request.data.poolStats.returned, 0)} 组
+          {!rail && !vector && (
+            <p className="similar-pool-note">
+              库内同话题还剩 {remaining} 组
             </p>
+          )}
+          {/* 向量引擎（v3）没有「同话题」的边界：库里还有就给「换一批」，没有就照服务器的话直说。 */}
+          {!rail && vector && request.data.results.length > 0 && (
+            <div className="similar-pool-note">
+              {remaining > 0 ? (
+                <>
+                  还有 {remaining} 篇相近
+                  {onRefresh && (
+                    <Button tone="quiet" size="sm" className="similar-refresh" onClick={onRefresh}>
+                      换一批
+                    </Button>
+                  )}
+                </>
+              ) : (
+                request.data.notice || '库里和这篇相近的就这些'
+              )}
+            </div>
           )}
         </>
       )}

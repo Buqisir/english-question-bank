@@ -1,0 +1,368 @@
+// Similar passages v3 (Spec 第 8 节 测试接缝): profile, codec, store binding,
+// read-time ranking, engine modes and fallback, feedback log, upload route.
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import {
+  EMBEDDING_DIMENSIONS, EMBEDDING_VERSION, buildPaperProfiles, buildProfileText, groupSummaryText, profileHash, textHash,
+} from '../../shared/similar/profile.mjs'
+import { decodeFloat16Base64, encodeFloat16Base64 } from '../../shared/similar/vectorCodec.mjs'
+import { runRoutes } from '../router/index.mjs'
+import { createSimilarFeedbackLog, parseClientFeedback } from './similarFeedbackLog.mjs'
+import { createSimilarQuestionsRoutes, createSimilarQuestionsStore } from './similarQuestions.mjs'
+import {
+  BAND_STRONG, SIMILARITY_FLOOR, createSimilarVectorStore, rankByVector, validateSimilarVectorsDocument,
+} from './similarVectors.mjs'
+
+const D = EMBEDDING_DIMENSIONS
+
+// Deterministic unit vectors: `axis` sets the main direction, `mix` blends in a second axis.
+function unit(axis, mix = null, weight = 0) {
+  const vector = new Float32Array(D)
+  vector[axis] = 1
+  if (mix != null) vector[mix] += weight
+  let norm = 0
+  for (const value of vector) norm += value * value
+  norm = Math.sqrt(norm)
+  return vector.map(value => value / norm)
+}
+
+// cos(seed, unit(0, k, w)) = 1/sqrt(1+w²): w for a wanted similarity s.
+const weightFor = similarity => Math.sqrt(1 / (similarity * similarity) - 1)
+
+function snapshotOf(rows) {
+  const matrix = new Float32Array(rows.length * D)
+  rows.forEach((row, index) => matrix.set(row.vector, index * D))
+  return {
+    generation: 1,
+    ids: rows.map(row => row.groupId),
+    rows: rows.map(({ vector, ...row }) => ({ family: 'reading', slot: null, textHash: null, ...row })),
+    indexById: new Map(rows.map((row, index) => [row.groupId, index])),
+    matrix,
+  }
+}
+
+test('profile text joins summaries, unique leaf topics and genre; hashes bind the version', () => {
+  assert.equal(groupSummaryText({ paragraphs: [{ summary: '第一段。' }, { summary: ' 第二段 ' }, { summary: '' }] }), '第一段。第二段')
+  const text = buildProfileText({
+    summary: '大意', topicLabels: ['人与自我-生活与学习-个人生活', '人与社会-生活与学习-个人生活', '人与自然-环境保护-人与环境'], genre: '说明',
+  })
+  assert.equal(text, '大意。话题：个人生活、人与环境。体裁：说明')
+  assert.equal(buildProfileText({ summary: '  ', topicLabels: ['a-b-c'] }), null)
+  assert.match(profileHash(text), /^sha256:[0-9a-f]{64}$/)
+  assert.notEqual(profileHash(text), profileHash(`${text} `))
+  // Same article, different numbering / blanks / punctuation → same textHash.
+  const article = 'The quick brown fox jumps over the lazy dog near the river bank today.'
+  assert.equal(textHash(article), textHash(`21. ${article.toUpperCase()} __1__`))
+  assert.equal(textHash('short'), null)
+
+  const profiles = buildPaperProfiles({
+    paragraphSummaries: { groups: [{ groupId: 'g:r', paragraphs: [{ summary: '讲旅行' }] }, { groupId: 'g:w', paragraphs: [{ summary: '写作' }] }] },
+    publicSearchMetadata: { groups: [
+      { groupId: 'g:r', family: 'reading', genre: '应用', topicLabels: ['人与自我-生活与学习-个人生活'] },
+      { groupId: 'g:w', family: 'application-writing', genre: '应用', topicLabels: [] },
+      { groupId: 'g:c', family: 'cloze', genre: '记叙', topicLabels: [] },
+    ] },
+  })
+  assert.deepEqual([...profiles.keys()], ['g:r'], 'writing and groups without summaries have no profile')
+})
+
+test('float16 codec round-trips unit vectors within 1e-3 cosine', () => {
+  const vector = new Float32Array(D)
+  for (let i = 0; i < D; i += 1) vector[i] = Math.sin(i * 12.9898) * 43758.5453 % 1
+  let norm = 0
+  for (const value of vector) norm += value * value
+  const normalized = vector.map(value => value / Math.sqrt(norm))
+  const decoded = decodeFloat16Base64(encodeFloat16Base64(normalized), D)
+  let cos = 0
+  for (let i = 0; i < D; i += 1) cos += decoded[i] * normalized[i]
+  assert.ok(cos > 0.999, `cos ${cos}`)
+  assert.equal(decodeFloat16Base64(encodeFloat16Base64(normalized.slice(0, 10)), D), null)
+})
+
+function vectorDoc(paperId, groups) {
+  return {
+    schemaVersion: 'similar-vectors-v1', embeddingVersion: EMBEDDING_VERSION, paperId,
+    groups: Object.fromEntries(groups.map(group => [group.groupId, {
+      family: group.family || 'reading', profileHash: group.profileHash, textHash: group.textHash ?? null,
+      vector: encodeFloat16Base64(group.vector),
+    }])),
+  }
+}
+
+test('upload validation rejects wrong version, foreign groups and unnormalised vectors', () => {
+  const good = vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1) }])
+  assert.equal(validateSimilarVectorsDocument(good, 'paper-a').size, 1)
+  assert.throws(() => validateSimilarVectorsDocument({ ...good, embeddingVersion: 'other' }), /embeddingVersion/)
+  assert.throws(() => validateSimilarVectorsDocument(good, 'paper-b'), /paperId/)
+  const foreign = vectorDoc('paper-a', [{ groupId: 'group:paper-b:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1) }])
+  assert.throws(() => validateSimilarVectorsDocument(foreign), /不属于/)
+  const loose = vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1).map(v => v * 2) }])
+  assert.throws(() => validateSimilarVectorsDocument(loose), /归一化/)
+})
+
+function writePaper(root, paperId, groups) {
+  const dir = path.join(root, paperId, 'latest')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(path.join(dir, 'paper-asset.json'), JSON.stringify({ paper: { paperId }, content: { groups: {} } }))
+  writeFileSync(path.join(dir, 'paragraph-summaries-v1.json'), JSON.stringify({
+    schemaVersion: 'paragraph-summaries-v1', paperId,
+    groups: groups.map(group => ({ groupId: group.groupId, paragraphs: [{ summary: group.summary }] })),
+  }))
+  writeFileSync(path.join(dir, 'public-search-metadata-v1.json'), JSON.stringify({
+    schemaVersion: 'public-search-metadata-v1', paperId,
+    groups: groups.map(group => ({ groupId: group.groupId, family: 'reading', genre: '说明', topicLabels: ['人与自然-自然生态-人与动植物'], metadata: { slot: group.slot } })),
+  }))
+  return groups.map(group => ({
+    ...group, profileHash: profileHash(buildProfileText({ summary: group.summary, topicLabels: ['x-x-人与动植物'], genre: '说明' })),
+  }))
+}
+
+test('store loads only vectors whose profileHash matches the published profile', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'similar-vectors-'))
+  try {
+    const assets = path.join(root, 'assets')
+    const vectorsDir = path.join(root, 'vectors')
+    const [a, b] = writePaper(assets, 'paper-a', [
+      { groupId: 'group:paper-a:reading-a', summary: '熊猫保护', slot: 'A' },
+      { groupId: 'group:paper-a:reading-b', summary: '海洋污染', slot: 'B' },
+    ])
+    const warnings = []
+    const store = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, warn: message => warnings.push(message) })
+    assert.equal(store.getSnapshot().stats.groups, 0)
+    assert.equal(store.getSnapshot().stats.missing, 2)
+
+    const stale = { ...b, profileHash: `sha256:${'0'.repeat(64)}` }
+    const written = store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ ...a, vector: unit(1) }, { ...stale, vector: unit(2) }]))
+    assert.equal(written.groups, 2)
+    const snapshot = store.getSnapshot()
+    assert.deepEqual(snapshot.ids, ['group:paper-a:reading-a'])
+    assert.equal(snapshot.stats.stale, 1)
+    assert.equal(snapshot.rows[0].slot, 1)
+    assert.ok(warnings.some(message => message.includes('过期 1')))
+
+    writeFileSync(path.join(vectorsDir, 'paper-a.json'), '{"broken"')
+    store.invalidate()
+    assert.equal(store.getSnapshot().stats.invalidFiles, 1)
+    assert.equal(store.getSnapshot().stats.groups, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('ranking: pool filters, floor, text dedupe, micro bonuses, MMR and stable ties', () => {
+  const s = similarity => unit(0, 1, weightFor(similarity))
+  const rows = [
+    { groupId: 'group:seed:a', paperId: 'seed', vector: unit(0), slot: 3, textHash: 'sha256:seed' },
+    { groupId: 'group:seed:b', paperId: 'seed', vector: s(0.95) }, // same paper
+    { groupId: 'group:p1:a', paperId: 'p1', vector: s(0.80), slot: 1 },
+    { groupId: 'group:p2:a', paperId: 'p2', vector: s(0.79), slot: 3 }, // same slot +0.04 → beats p1
+    { groupId: 'group:p3:a', paperId: 'p3', vector: s(0.90), textHash: 'sha256:seed' }, // same article as seed
+    { groupId: 'group:p4:a', paperId: 'p4', vector: s(0.70), textHash: 'sha256:dup' },
+    { groupId: 'group:p5:a', paperId: 'p5', vector: s(0.71), textHash: 'sha256:dup' }, // dup of p4; p4 is 真题
+    { groupId: 'group:p6:a', paperId: 'p6', vector: s(0.40) }, // below floor
+    { groupId: 'group:p7:a', paperId: 'p7', vector: s(0.85) }, // excluded
+    { groupId: 'group:p8:a', paperId: 'p8', vector: s(0.88) }, // hidden
+    { groupId: 'group:p9:a', paperId: 'p9', vector: s(0.65), family: 'cloze' }, // other family
+    { groupId: 'group:p10:a', paperId: 'p10', vector: s(0.60) }, // same passage id as seed
+  ]
+  const meta = new Map([
+    ['group:seed:a', { passageId: 'passage-seed' }],
+    ['group:p4:a', { sourceType: 'real_exam', year: 2020 }],
+    ['group:p5:a', { sourceType: 'mock', year: 2026 }],
+    ['group:p10:a', { passageId: 'passage-seed' }],
+  ])
+  const snapshot = snapshotOf(rows)
+  const ranked = rankByVector(snapshot, 'group:seed:a', {
+    limit: 5, exclude: new Set(['group:p7:a']), isEligible: id => id !== 'group:p8:a', fetchMeta: () => meta,
+  })
+  assert.deepEqual(ranked.results.map(row => row.groupId), ['group:p2:a', 'group:p1:a', 'group:p4:a'])
+  assert.equal(ranked.totalInPool, 3)
+  assert.equal(ranked.results[0].slotReason.label, '同为C篇')
+  assert.equal(ranked.results[0].band, '很像')
+  assert.equal(ranked.results[2].realExam, true)
+  assert.ok(Math.abs(ranked.results[2].final - (ranked.results[2].similarity + 0.02)) < 1e-4)
+  assert.equal(rankByVector(snapshot, 'group:missing', { limit: 5 }), null)
+  assert.ok(SIMILARITY_FLOOR === 0.45 && BAND_STRONG === 0.6)
+
+  // MMR: three near-identical candidates and one different one; λ 0.7 picks the different one second.
+  const mmrRows = [
+    { groupId: 'group:s:a', paperId: 's', vector: unit(0) },
+    { groupId: 'group:x1:a', paperId: 'x1', vector: unit(0, 1, weightFor(0.80)) },
+    { groupId: 'group:x2:a', paperId: 'x2', vector: unit(0, 1, weightFor(0.79)) },
+    { groupId: 'group:y1:a', paperId: 'y1', vector: unit(0, 2, weightFor(0.75)) },
+  ]
+  const mmr = rankByVector(snapshotOf(mmrRows), 'group:s:a', { limit: 2 })
+  assert.deepEqual(mmr.results.map(row => row.groupId), ['group:x1:a', 'group:y1:a'])
+
+  // Equal scores: newer year first, then groupId.
+  const tieRows = [
+    { groupId: 'group:s:a', paperId: 's', vector: unit(0) },
+    { groupId: 'group:b:a', paperId: 'b', vector: unit(0, 1, 1) },
+    { groupId: 'group:a:a', paperId: 'a', vector: unit(0, 2, 1) },
+    { groupId: 'group:c:a', paperId: 'c', vector: unit(0, 3, 1) },
+  ]
+  const tieMeta = new Map([['group:c:a', { year: 2025 }], ['group:a:a', { year: 2020 }], ['group:b:a', { year: 2020 }]])
+  const ties = rankByVector(snapshotOf(tieRows), 'group:s:a', { limit: 3, fetchMeta: () => tieMeta })
+  assert.deepEqual(ties.results.map(row => row.groupId), ['group:c:a', 'group:a:a', 'group:b:a'])
+})
+
+test('ranking 3000 groups stays under 20 ms per request', () => {
+  const rows = []
+  let seed = 7
+  const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648) - 0.5
+  for (let i = 0; i < 3000; i += 1) {
+    const vector = new Float32Array(D)
+    let norm = 0
+    for (let j = 0; j < D; j += 1) { vector[j] = random(); norm += vector[j] * vector[j] }
+    for (let j = 0; j < D; j += 1) vector[j] /= Math.sqrt(norm)
+    // Mix half of them toward the seed so the floor keeps a realistic pool.
+    if (i % 2 && i) for (let j = 0; j < D; j += 1) vector[j] = 0.7 * rows[0].vector[j] + 0.7 * vector[j]
+    let n2 = 0
+    for (const value of vector) n2 += value * value
+    rows.push({ groupId: `group:p${i}:a`, paperId: `p${i}`, vector: vector.map(value => value / Math.sqrt(n2)) })
+  }
+  const snapshot = snapshotOf(rows)
+  rankByVector(snapshot, 'group:p0:a', { limit: 5 })
+  const started = performance.now()
+  const runs = 20
+  for (let i = 0; i < runs; i += 1) rankByVector(snapshot, `group:p${i * 2}:a`, { limit: 5 })
+  const perRequest = (performance.now() - started) / runs
+  assert.ok(perRequest < 20, `${perRequest.toFixed(1)} ms per request`)
+})
+
+function fakeDb(groups) {
+  // Answers only the two queries the vector path issues for its picks.
+  return {
+    prepare(sql) {
+      return {
+        all: (...ids) => {
+          if (sql.includes('question_group_topic_labels')) {
+            return ids.flatMap(id => (groups[id]?.topics || []).map(label => ({ question_group_id: id, label })))
+          }
+          return ids.filter(id => groups[id]).map(id => ({
+            group_id: id, title: groups[id].title || id, passage_id: groups[id].passageId || id, group_type: 'reading',
+            year: groups[id].year ?? null, region: null, paper_name: groups[id].paper || '', source_type: groups[id].sourceType || 'mock',
+          }))
+        },
+        get: id => (groups[id] ? { group_id: id, group_type: 'reading', passage_id: groups[id].passageId || id } : undefined),
+      }
+    },
+  }
+}
+
+test('engine modes: shadow shows rules, vector shows vectors, seeds without a vector fall back', () => {
+  const vectorRows = [
+    { groupId: 'group:s:reading-a', paperId: 's', vector: unit(0) },
+    { groupId: 'group:t:reading-a', paperId: 't', vector: unit(0, 1, weightFor(0.7)) },
+  ]
+  const snapshot = snapshotOf(vectorRows)
+  const vectorStore = { getSnapshot: () => snapshot, invalidate() {} }
+  const facetIndex = new Map([
+    ['group:s:reading-a', { groupType: 'reading', paperId: 's' }],
+    ['group:t:reading-a', { groupType: 'reading', paperId: 't' }],
+    ['group:u:reading-a', { groupType: 'reading', paperId: 'u' }],
+  ])
+  const db = fakeDb({
+    'group:s:reading-a': { topics: ['人与自然-自然生态-人与动植物'] },
+    'group:t:reading-a': { topics: ['人与自然-自然生态-人与动植物'], year: 2024, sourceType: 'real_exam', title: 'Pandas' },
+    'group:u:reading-a': { topics: ['人与自然-自然生态-人与动植物'] },
+  })
+  const make = engineMode => createSimilarQuestionsStore({
+    getTeachingFacetIndex: () => facetIndex, paperAssetsDir: '/nonexistent', vectorStore, engineMode, warn: () => {},
+  })
+
+  const shadow = make('shadow').findSimilarPassagesWithShadow(db, { groupId: 'group:s:reading-a' })
+  assert.equal(shadow.result.engine, 'rules')
+  assert.deepEqual(shadow.shadow.vector.results.map(row => row.groupId), ['group:t:reading-a'])
+
+  const vector = make('vector').findSimilarPassages(db, { groupId: 'group:s:reading-a' })
+  assert.equal(vector.engine, 'vector')
+  assert.equal(vector.results[0].band, '很像')
+  assert.deepEqual(vector.results[0].reasons.map(reason => reason.kind), ['similarity-band', 'topic-match', 'authentic-source'])
+  assert.equal(vector.notice, '库里和这篇相近的就这些')
+  assert.equal(vector.results[0].score, vector.results[0].similarity + 0.02)
+
+  const fallback = make('vector').findSimilarPassages(db, { groupId: 'group:u:reading-a' })
+  assert.equal(fallback.engine, 'rules', 'seed without a vector uses the v2 rules')
+
+  const broken = createSimilarQuestionsStore({
+    getTeachingFacetIndex: () => facetIndex, paperAssetsDir: '/nonexistent', engineMode: 'vector', warn: () => {},
+    vectorStore: { getSnapshot: () => { throw new Error('disk gone') }, invalidate() {} },
+  }).findSimilarPassagesWithShadow(db, { groupId: 'group:s:reading-a' })
+  assert.equal(broken.result.engine, 'rules')
+  assert.match(broken.shadow.vectorError, /disk gone/)
+
+  assert.equal(make('rules').findSimilarPassages(db, { groupId: 'group:s:reading-a' }).engine, 'rules')
+  assert.throws(() => make('vector').findSimilarPassages(db, { groupId: 'group:s:reading-a', exclude: 'x' }), /exclude/)
+  assert.throws(() => make('fast'), /Unknown/)
+})
+
+test('feedback: client events are validated; log appends per day and prunes after 180 days', async () => {
+  assert.equal(parseClientFeedback({ event: 'added', seedGroupId: 'group:a:reading-a', candidateGroupId: 'group:b:reading-a', rank: 2, band: '很像' }).rank, 2)
+  assert.throws(() => parseClientFeedback({ event: 'shown', seedGroupId: 'group:a:x' }), /event/)
+  assert.throws(() => parseClientFeedback({ event: 'added', seedGroupId: 'group:a:x' }), /candidateGroupId/)
+  assert.throws(() => parseClientFeedback({ event: 'refresh', seedGroupId: 'group:a:x', rank: 99 }), /范围/)
+
+  const dir = mkdtempSync(path.join(tmpdir(), 'similar-feedback-'))
+  try {
+    writeFileSync(path.join(dir, 'similar-feedback-2026-01-01.jsonl'), '{}\n')
+    writeFileSync(path.join(dir, 'similar-feedback-2026-11-01.jsonl'), '{}\n')
+    const log = createSimilarFeedbackLog({ dir, now: () => new Date('2026-12-07T10:00:00Z'), embeddingVersion: EMBEDDING_VERSION })
+    await log.append({ event: 'added', seedGroupId: 'group:a:x', candidateGroupId: 'group:b:x' }, { userId: 'user-1' })
+    await log.append({ event: 'bogus' })
+    const lines = readFileSync(path.join(dir, 'similar-feedback-2026-12-07.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+    assert.equal(lines.length, 1)
+    assert.equal(lines[0].embeddingVersion, EMBEDDING_VERSION)
+    assert.match(lines[0].session, /^[0-9a-f]{16}$/)
+    assert.ok(!JSON.stringify(lines[0]).includes('user-1'), 'account id never written')
+    assert.deepEqual(readdirSync(dir).sort(), ['similar-feedback-2026-11-01.jsonl', 'similar-feedback-2026-12-07.jsonl'])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+async function call(method, pathname, body, context) {
+  let status = null
+  let payload = null
+  const handled = await runRoutes(createSimilarQuestionsRoutes(), {
+    request: { method }, response: {}, url: new URL(`http://x${pathname}`),
+    context: {
+      authMode: 'enforced',
+      readJsonBody: async () => body,
+      sendJson: (_response, code, value) => { status = code; payload = value },
+      ...context,
+    },
+  })
+  return { handled, status, payload }
+}
+
+test('routes: vector upload needs owner or import agent; feedback accepts valid events', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'similar-upload-'))
+  try {
+    const vectorsDir = path.join(root, 'vectors')
+    const similarVectorStore = createSimilarVectorStore({ paperAssetsDir: path.join(root, 'assets'), vectorsDir, warn: () => {} })
+    const doc = vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1) }])
+    const member = await call('PUT', '/api/similar-vectors/paper-a', doc, { session: { role: 'member', accountKind: 'human' }, similarVectorStore })
+    assert.equal(member.status, 403)
+    assert.equal(existsSync(path.join(vectorsDir, 'paper-a.json')), false)
+    const agent = await call('PUT', '/api/similar-vectors/paper-a', doc, { session: { role: 'member', accountKind: 'import_agent' }, similarVectorStore })
+    assert.equal(agent.status, 200)
+    assert.equal(agent.payload.groups, 1)
+    assert.ok(existsSync(path.join(vectorsDir, 'paper-a.json')))
+    const mismatch = await call('PUT', '/api/similar-vectors/paper-b', doc, { session: { role: 'owner', accountKind: 'human' }, similarVectorStore })
+    assert.equal(mismatch.status, 400)
+
+    const entries = []
+    const similarFeedbackLog = { append: entry => entries.push(entry) }
+    const ok = await call('POST', '/api/similar-passages/feedback', { event: 'refresh', seedGroupId: 'group:a:x' }, { session: { role: 'member' }, similarFeedbackLog })
+    assert.equal(ok.status, 202)
+    assert.equal(entries[0].event, 'refresh')
+    const bad = await call('POST', '/api/similar-passages/feedback', { event: 'shown', seedGroupId: 'group:a:x' }, { similarFeedbackLog })
+    assert.equal(bad.status, 400)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
