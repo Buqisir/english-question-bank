@@ -130,12 +130,9 @@ EOF
 fi
 export PATH="$import_python/bin:$PATH"
 # Some images ship a system SciPy built for another NumPy; give the venv its own pair then.
-# Pinned (2026-12-07): unpinned installs drifted between threads.
-numpy_version="2.5.5"
-scipy_version="1.18.1"
 if ! python3 -c 'import numpy, scipy' >/dev/null 2>&1; then
   step "installing NumPy and SciPy into the signal Python" \
-    "$import_python/bin/pip" install --disable-pip-version-check --ignore-installed "numpy==$numpy_version" "scipy==$scipy_version"
+    "$import_python/bin/pip" install --disable-pip-version-check --ignore-installed numpy scipy
 fi
 step "checking signal audio dependencies" python3 -c 'import numpy, scipy; print("signal audio ready")'
 
@@ -161,23 +158,19 @@ ctranslate2_version="4.8.2"
 # transcript check) plus faster-whisper large-v3-turbo (secondary), on Linux and macOS.
 onnx_asr_version="0.12.0"
 onnxruntime_version="1.32.0"
-# PyAV is pinned too: faster-whisper's file-path decode breaks on PyAV 15+ (av.open
-# metadata_errors), so our scripts decode PCM themselves; pin to keep that surface fixed.
-av_version="19.0.2"
 listening_asr_model="mobiuslabsgmbh/faster-whisper-large-v3-turbo"
 listening_asr_revision="0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
 parakeet_model="istupakov/parakeet-tdt-0.6b-v2-onnx"
 parakeet_revision="0bbb45a3365852604aef28b538a8f066f4ccaa85"
 if ! "$listening_asr_python" -c \
-  "import importlib.metadata as m; assert m.version('faster-whisper') == '$listening_asr_version'; assert m.version('ctranslate2') == '$ctranslate2_version'; assert m.version('onnx-asr') == '$onnx_asr_version'; assert m.version('onnxruntime') == '$onnxruntime_version'; assert m.version('av') == '$av_version'; assert m.version('numpy') == '$numpy_version'; assert m.version('scipy') == '$scipy_version'" \
+  "import importlib.metadata as m; assert m.version('faster-whisper') == '$listening_asr_version'; assert m.version('ctranslate2') == '$ctranslate2_version'; assert m.version('onnx-asr') == '$onnx_asr_version'; assert m.version('onnxruntime') == '$onnxruntime_version'; import scipy" \
   >/dev/null 2>&1; then
   rm -rf "$listening_asr_home"
   step "creating the listening ASR Python environment" python3 -m venv "$listening_asr_home"
   step "installing locked listening ASR dependencies" \
     "$listening_asr_home/bin/pip" install --disable-pip-version-check \
       "faster-whisper==$listening_asr_version" "ctranslate2==$ctranslate2_version" \
-      "onnx-asr==$onnx_asr_version" "onnxruntime==$onnxruntime_version" "av==$av_version" \
-      "numpy==$numpy_version" "scipy==$scipy_version"
+      "onnx-asr==$onnx_asr_version" "onnxruntime==$onnxruntime_version" numpy scipy
 else
   echo "[orb-setup] faster-whisper $listening_asr_version, onnx-asr $onnx_asr_version already installed"
 fi

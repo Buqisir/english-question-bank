@@ -2528,29 +2528,38 @@ export async function invalidateExplanationFigureDownstream(paperId, expectedMat
   return { invalidatedFrom: 'source-references' }
 }
 
-const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'listening-redo', 'submit', 'preview-local', 'report', 'asr-extra'])
+// asr-extra prints JSON for pipes and listening-redo has its own flow; neither writes next.json.
+const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report'])
 
 async function runCommand(command, paperId, args) {
   const ctx = context(paperId)
   if (!NEXT_COMMANDS.has(command)) return runCommandBody(ctx, command, args)
-  const resume = `node scripts/import-pipeline/fast-import.mjs ${[command, paperId, ...args].join(' ')}`
+  // next.json is advisory: a failure to write it must never change the command's outcome.
+  const record = (fields) => {
+    try {
+      writeNextFile(ctx.fast, { paperId, command, feed: nextFeed, ...fields })
+      return true
+    } catch (error) {
+      console.error(`next.json 未写入：${error.message}`)
+      return false
+    }
+  }
   try {
     await runCommandBody(ctx, command, args)
-    writeNextFile(ctx.fast, { paperId, command, status: command === 'report' ? 'done' : 'ready', feed: nextFeed })
   } catch (error) {
     nextFeed.queue.length = 0
     if (error instanceof Stop) {
       enqueue(nextFeed, { kind: 'judgement', tier: 'strong', message: error.message, ...error.details })
-      setNext(nextFeed, error.details.resume ?? resume)
-      writeNextFile(ctx.fast, { paperId, command, status: 'blocked', feed: nextFeed, message: error.message })
+      // Only a stop that names its resume command gets one; otherwise the message says what to run.
+      setNext(nextFeed, error.details.resume ?? null)
+      record({ status: 'blocked', message: error.message })
     } else {
       setNext(nextFeed, null)
-      writeNextFile(ctx.fast, { paperId, command, status: 'failed', feed: nextFeed, message: error.message,
-        log: logFromMessage(error.message) })
+      record({ status: 'failed', message: error.message, log: logFromMessage(error.message) })
     }
     throw error
   }
-  say(`next: ${path.relative(root, path.join(ctx.fast, 'next.json'))}`)
+  if (record({ status: command === 'report' ? 'done' : 'ready' })) say(`next: ${path.relative(root, path.join(ctx.fast, 'next.json'))}`)
 }
 
 async function runCommandBody(ctx, command, args) {

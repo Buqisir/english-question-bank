@@ -10,7 +10,7 @@ description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a 
 `status` 为 `failed` 时只读 `log` 指向的那份日志末尾。用中文回报 Owner，先说结论。
 
 权威仍是 [AGENTS.md](../../../AGENTS.md) 和 [导题合同](../../../docs/import/agent-contract.md)；
-本文件只写云端跑通一卷要用的步骤。遇到这里没写的停单，查合同对应一节，不整份读。
+本文件只写云端跑通一卷要用的步骤。遇到这里没写的停单，按合同目录查对应一节。
 
 ## 0. 环境与边界
 
@@ -44,7 +44,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 |---|---|
 | `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 由你自己做。worker 只写 `outputs` 里的文件。 |
 | `lecture` | 新真题写讲评并双审（合同「当前公共卷增量与消费者」）；模拟卷跳过。 |
-| `judgement` | 读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件），然后运行 `next`（已带续跑参数）。 |
+| `judgement` | 读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
 | `inspect` | 目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
 
 `next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …`；
