@@ -99,6 +99,7 @@ try {
     method: 'POST', headers: { connection: 'close', authorization: 'Bearer synthetic-ship-token', 'content-type': 'application/json' },
     body: JSON.stringify({ ...store.getRevision(revision.id).approval, intent: 'ship' }) })
   assert.equal(reship.status, 403, await reship.clone().text())
+  assert.equal((await reship.json()).code, 'IMPORT_REVIEW_PROMOTION_APPROVAL_STAFF_ONLY')
   // Staff publication installs a version only; the public latest is untouched.
   assert.equal(existsSync(path.join(assets, paperId, 'latest')), false)
   assert.equal(existsSync(publishedAssetPaths(assets, paperId).assetPath), false)
@@ -174,6 +175,7 @@ try {
     method: 'POST', headers: { connection: 'close', authorization: 'Bearer synthetic-ship-token', 'content-type': 'application/json' },
     body: JSON.stringify({ ...orphanApproval, intent: 'ship' }) })
   assert.equal(shipped.status, 403, await shipped.clone().text())
+  assert.equal((await shipped.json()).code, 'IMPORT_REVIEW_PROMOTION_APPROVAL_STAFF_ONLY')
   assert.equal(store.latestPromotion(orphanId), null)
   const bankAfter = new DatabaseSync(bankPath, { readOnly: true })
   try {
