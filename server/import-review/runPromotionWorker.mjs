@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { agentSoftPublishInput } from './agentSoftPublish.mjs'
+import { agentSoftPublishInput, assertShippableApproval } from './agentSoftPublish.mjs'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { realpathSync } from 'node:fs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
@@ -510,6 +510,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       if (input?.targetVisibility !== undefined && input.targetVisibility !== 'public') {
         throw Object.assign(new Error('Shipping token only supports public publication'), { status: 403 })
       }
+      assertShippableApproval(getStore(), input)
       return start(paperId, input?.intent, input, actor)
     },
     promoteOwner(paperId, revisionId, input, actor) {

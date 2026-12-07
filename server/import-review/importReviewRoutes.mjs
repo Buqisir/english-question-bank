@@ -923,6 +923,33 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, { papers })
   })))
 
+  // Spec docs/cuts/agent-soft-publish S2 (Owner 2026-12-07): a public paper keeps
+  // its public version while a newer finalized Candidate waits for the Owner to
+  // promote it. One paper, no projection; the paper page asks only for its own paper.
+  routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/pending-publication$/, route(({
+    response, context, match,
+  }) => {
+    if (!requireOwner(response, context)) return
+    const paperId = decodeURIComponent(match[1])
+    const detail = store.paperDetail(paperId, { includeProjection: false })
+    const current = ownerCurrentPublications(store, openDatabase, paperId).receipts?.get(paperId) ?? null
+    const latest = detail.latest
+    const unresolvedIssueCount = detail.issues.filter(issue => ['open', 'fixed_pending_review'].includes(issue.state)).length
+    const candidate = latest?.reviewKind === 'candidate' && ['awaiting_review', 'approved'].includes(latest.state) ? latest : null
+    const pending = Boolean(current?.visibility === 'public' && candidate && candidate.id !== current.revisionId)
+    context.sendJson(response, 200, {
+      paperId,
+      currentPublication: current,
+      pending,
+      publishable: pending && unresolvedIssueCount === 0 && detail.compatibility?.result === 'equal',
+      unresolvedIssueCount,
+      candidate: pending ? {
+        revisionId: candidate.id, revisionNumber: candidate.revisionNumber, finalizedAt: candidate.finalizedAt,
+        bundleDigest: candidate.bundleDigest, rendererBuildId: candidate.rendererBuildId,
+      } : null,
+    })
+  })))
+
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/review-state$/, route(({
     response, context, match,
   }) => {

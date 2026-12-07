@@ -56,7 +56,7 @@ Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端
 | D3 | 要一个走查 Agent，用线上号查软发布区的呈现问题（第一批上线那类），不审代码改动 | Owner 2026-12-07 07:10 |
 | D4 | 不把原材料放 Google Drive；返修从云端封存版本取回 | Owner 2026-12-07 06:54 |
 | D5 | 讲评由 Opus 写（导题线程已定）；走查中需判断的部分同样用 Opus | Owner 2026-12-07（导题线程）；本线程提议 |
-| D7 | 已公开卷：新旧并存，卷详情页一键转正（S2/S3）；取代 BUB-300 决定 1 | Owner 2026-12-07 07:34 |
+| D7 | 已公开卷：新版走现有预览、卷详情页一键转正（S2/S3）；取代 BUB-300 决定 1。07:47 改定：不加预览指针、不动数据库 | Owner 2026-12-07 07:34、07:47 |
 | D8 | 硬发布分级放权：讲评、解析、重出 PDF、拼写排版由走查 Agent 核对后硬发布，每天给 Owner 清单、可一键回滚；改答案、新卷首发、增删题仍由 Owner 转正 | Owner 2026-12-07 07:34 |
 | D9 | 走查先做 1 张样板卷给 Owner 看报告格式，满意后一张一张走完 | Owner 2026-12-07 07:34 |
 | D10 | 硬发布后出重问题，只由 Owner 回滚或转回 | Owner 2026-12-07 07:34 |
@@ -69,30 +69,37 @@ Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端
 - 服务端固定 `targetVisibility = 'staff'`；请求里出现 public 返回 403 `IMPORT_REVIEW_PROMOTION_VISIBILITY_FORBIDDEN`。
 - 门槛同 Owner 发 staff：必须是该卷最新 Candidate，bundle 和渲染构建一致，硬门通过。
   复用现有发布槽位、leader 锁和幂等；同一张卷同时只跑一个发布。
-- 不需要 Owner 批准记录：发布时由导题账号记下对这个 revision 的批准。操作复用 `owner_publish` 模式（不改操作表的 CHECK 约束，免迁移），
+- 不需要 Owner 批准记录：发布时由导题账号记下对这个 revision 的批准，批准回执带 `approvalTarget: 'staff'`；
+  发布令牌（ship / retry_ship）拒绝这类批准，不能借它发 public（独立审查 Must Fix）。卷已公开时在记批准前就拒。
+- 操作复用 `owner_publish` 模式（不改操作表的 CHECK 约束，免迁移），
   审计靠 actor：操作、批准和回执都记导题账号名（如 `agent-cloud-import`），与 Owner 账号区分。
 - 卷从没公开过：走现有 staff 当前版逻辑。已公开：走 S2。
 
-### S2 公开旧版与 staff 新版并存
+### S2 已公开卷：新版待转正（Owner 2026-12-07 07:47 PT 改定）
 
-- `canonical_paper_publications` 加列 `is_staff_preview INTEGER NOT NULL DEFAULT 0 CHECK (is_staff_preview IN (0,1))`，
-  加部分唯一索引 `(paper_id) WHERE is_staff_preview = 1`：每卷最多一个预览版。
-- 不变式：预览行 `visibility = 'staff'` 且 `is_current = 0`；公开当前行不因软发布改变。
-- 写：已公开卷的软发布走 `version_only`，插入预览行；同卷旧预览行清标记，留档不删目录。
-- 读：`createPublicationReader` 中 staff 读者先取预览行，没有再取当前行；其他读者只取当前行。
-  BUB-300 收口过的所有入口（列表、详情、整卷、PDF、静态资产、音频 Range、讲评、草稿卷、个人空间、题本、Agent 目录）随之生效。
-- 搜索索引只按公开当前版建；Owner 搜到的仍是公开版文字（接受，转正后自然更新）。
-- 转正：扩展 `promote_public` 的来源核对，接受预览行；同一事务里预览行变 `visibility='public', is_current=1, is_staff_preview=0`，
-  旧公开行 `is_current=0`；文件层换 `latest`，走现有日志和中断恢复。
-- 撤回：清 `is_staff_preview`，不删版本目录。
-- 迁移只加列和索引，不改旧数据。加列写进受保护路径文件（如 `server/paper-import/publisher.mjs` 的建表函数），
-  部署按 migration 分类（先拍 DB 快照）。`server/paper-canonical/publicationSchema.mjs` 不在受保护列表，不能只改那里。
+原方案（`is_staff_preview` 列 + 预览读者）不做。原因（读 `server/paper-import/publisher.mjs` 约 864 行）：题库表
+`question_groups`、`questions`、`options`、`passages`、`sources` 每张卷只存一份，发布原地覆盖，公开旧版和 staff 新版
+无法同时入库；能做到新旧并存的只有读版本文件的部分（整卷页、PDF、听力、讲评），而现有审卷预览已用同一个整卷页组件
+（`PaperBrowsePage` + `reviewRevision`）做到。Owner 选「改用现有预览，不动数据库」。
+
+- 已公开卷：Agent 送审新 Candidate 即可，不再软发布（软发布接口对已公开卷仍返回 409，且在记批准前就拒）。
+- 新接口 `GET /api/import-reviews/papers/:p/pending-publication`（仅 Owner 人类会话，只读一张卷、不读投影）：
+  返回当前发布、`pending`（当前是 public 且最新 Candidate 不是当前发布的 revision）、`publishable`
+  （无未解决问题且兼容性 equal）、未解决问题数、待转正 Candidate 的 revision 和绑定摘要。
+- 预览：现有 `?view=paper-browse&paper=<p>&reviewRevision=<r>`。
+- 转正：现有 Owner 公开发布（`POST /api/import-reviews/papers/:p/revisions/:r/publish`，`intent: 'publish'`），
+  写题库表、换 latest，旧版留档，可用现有单卷回滚退回。
+- 从没公开过的卷：照 S1 软发布成 staff；转公开用现有同版晋级 `promote_public`。
+- 搜索、找题、题组详情、草稿卷在转正前都是公开旧版（两种方案都一样）。
 
 ### S3 Owner 转正提示条
 
-- 卷详情页顶部，只有 Owner 人类会话可见。用共享组件 `app/src/shared-ui/Notice.tsx`，不另写一套。
-- 内容：「Agent 已软发布新版 vN」、时间（太平洋时间）、哪个 Agent、改动摘要、「转正」「撤回」两个按钮、切回公开版查看的链接。
-- 「转正」调用现有 Owner 发布接口的同版晋级；「撤回」调用新的 Owner 专用撤回接口。
+- 卷详情页（整卷页，非预览模式）顶部，只有 Owner 人类会话可见，`pending` 为真时出现。用共享组件
+  `app/src/shared-ui/Notice.tsx`，不另写一套。
+- 内容：「有新版待转正：第 N 次送审」、送审时间（太平洋时间）、「看新版」（进预览）、「转正」两个操作；
+  `publishable` 为假时说明原因（未解决问题或需重新核验），不给转正。
+- 预览模式顶部同样一条：「你在看待转正的新版」、「转正」、「回到公开版」。
+- 「撤回」不做：不转正就是不动，有问题在聊天里告诉 Agent 返修，送新 Candidate 后自动替换待转正版本。
 - 先录屏给 Owner 看样式，Owner 点头后再跑全量验证和提交（Owner 2026-12-06 偏好）。
 
 ### S4 软发布区走查 Agent
@@ -165,8 +172,7 @@ Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端
 ## Test seams
 
 - S1：路由测试覆盖导题会话成功；令牌、普通账号、Owner 会话被拒；public 被拒；非最新 Candidate 409；重复请求幂等。
-- S2：扩展 BUB-300「普通账号遍历全部入口」测试，加预览行场景，普通账号只看到公开版、Owner 看到预览版；
-  部分唯一索引拒绝第二个预览行；转正各故障点（版本已装、DB 已提交、latest 已换）中断恢复；转正后回滚回到旧公开版；撤回后 Owner 回到公开版。
+- S2：`pending-publication` 在公开后为假、新 Candidate 送审后为真、转正后为假；非 Owner 403；已公开卷软发布 409 且不留批准；Owner 转正后当前发布换成新 revision。
 - S3：真实页面交互检查（Owner 可见、非 Owner 不可见、转正和撤回按钮状态），先录屏。
 - S7：Owner 回滚按钮回到上一公开版、普通账号随之看到旧版；首发卷转回后老师侧 404、Owner 仍可见、可再次转正；非 Owner 调用被拒。
 - S4：走查脚本在本地测试库跑通一张卷；对生产只在 Owner 同意节奏后跑。
@@ -184,7 +190,7 @@ Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端
 
 - 本地：S1–S3 测试通过；`git diff --check`；受影响检查按 testing-cadence 重跑。
 - 高风险：S1、S2 各自推 main 前由新开的 eqb-reviewer 独立审查，审查范围先经 Owner 认可。
-- 生产：S2 部署按 migration；第一次 Agent 软发布、第一次走查各需 Owner 单独授权，都只做一张卷。
+- 生产：不改表结构；`importReviewStore.mjs` 是受保护路径，部署分类以计划为准；第一次 Agent 软发布、第一次走查各需 Owner 单独授权，都只做一张卷。
 
 ## Open questions
 
