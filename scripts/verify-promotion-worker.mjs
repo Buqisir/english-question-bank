@@ -479,6 +479,56 @@ promotion: try {
     } finally { bank.close(); start.server.close() }
   }
   {
+    // Spec docs/cuts/agent-soft-publish S1: the worker runs an import account's soft
+    // publication as a durable staff operation; the Owner then promotes it in place.
+    const paperId = 'paper-promotion-worker-agent-soft'
+    const openDatabase = options => new DatabaseSync(process.env.QUESTION_BANK_DB, options)
+    const start = await startPromotionServer({ reviewStore: store, openDatabase }, service)
+    const bank = openDatabase({ readOnly: true })
+    try {
+      const fixture = makeReviewRoot(path.join(root, 'agent-soft'), paperId)
+      usePublicPaperFixtureProfile(fixture)
+      const { revision } = finalizeReviewFixture({ directory: fixture.reviewRoot, output: root,
+        projection: freezeReviewFixture(fixture.reviewRoot), store, approve: false })
+      const binding = { bundleDigest: revision.bundleDigest, rendererBuildId: revision.rendererBuildId }
+      const agent = { connection: 'close', 'content-type': 'application/json', 'x-synthetic-owner': 'yes',
+        'x-synthetic-role': 'member', 'x-synthetic-kind': 'import_agent', 'x-synthetic-user': 'agent-cloud-import' }
+      const soft = (rev = revision) => fetch(`${start.origin}/api/import-agent-reviews/papers/${paperId}/revisions/${rev.id}/soft-publish`, {
+        method: 'POST', headers: agent, body: JSON.stringify({ intent: 'publish', ...binding }) })
+        .then(async response => ({ httpStatus: response.status, ...await response.json() }))
+      const softened = await soft()
+      assert.equal(softened.httpStatus, 200, JSON.stringify(softened))
+      assert.equal(softened.promotion.targetVisibility, 'staff')
+      assert.equal(softened.promotion.requestedBy, 'agent-cloud-import')
+      assert.equal(operations.get(softened.operationId).mode, 'owner_publish')
+      assert.equal(operations.get(softened.operationId).actor, 'agent-cloud-import')
+      assert.equal(bank.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(paperId).visibility, 'staff')
+      assert.equal(existsSync(path.join(paperAssetsDir, paperId, 'latest')), false)
+      assert.equal((await soft()).promotion.promotionId, softened.promotion.promotionId)
+      const { promotionId, versionName, canonicalPublicationDigest } = softened.promotion
+      const promoted = await fetch(`${start.origin}/api/import-reviews/papers/${paperId}/revisions/${revision.id}/publish`, {
+        method: 'POST', headers: { connection: 'close', 'content-type': 'application/json', 'x-synthetic-owner': 'yes',
+          origin: start.origin, 'x-eqb-csrf': 'owner-review' },
+        body: JSON.stringify({ ...binding, intent: 'promote_public', sourcePromotionId: promotionId, versionName, canonicalPublicationDigest }),
+      }).then(async response => ({ httpStatus: response.status, ...await response.json() }))
+      assert.equal(promoted.httpStatus, 200, JSON.stringify(promoted))
+      assert.equal(bank.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(paperId).visibility, 'public')
+      assert.equal(existsSync(path.join(paperAssetsDir, paperId, 'latest')), true)
+      // Until spec S2 lands, a public paper keeps rejecting a staff revision.
+      const next = makeReviewRoot(path.join(root, 'agent-soft-v2'), paperId, 'agent soft revision 2')
+      usePublicPaperFixtureProfile(next)
+      const second = finalizeReviewFixture({ directory: next.reviewRoot, output: root,
+        projection: freezeReviewFixture(next.reviewRoot), store, approve: false }).revision
+      const blocked = await fetch(`${start.origin}/api/import-agent-reviews/papers/${paperId}/revisions/${second.id}/soft-publish`, {
+        method: 'POST', headers: agent, body: JSON.stringify({ intent: 'publish',
+          bundleDigest: second.bundleDigest, rendererBuildId: second.rendererBuildId }) })
+      assert.equal(blocked.status, 409)
+      assert.equal(bank.prepare('SELECT version_name FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(paperId).version_name, versionName)
+      assert.deepEqual(operations.unresolved(), [])
+      console.log('PASS import account soft publication runs as a durable staff operation and the Owner promotes it in place')
+    } finally { bank.close(); start.server.close() }
+  }
+  {
     const openDatabase = options => new DatabaseSync(process.env.QUESTION_BANK_DB, options)
     const start = await startPromotionServer({ reviewStore: store, openDatabase }, service)
     const bank = openDatabase({ readOnly: true })

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { agentSoftPublishInput } from './agentSoftPublish.mjs'
 import path from 'node:path'
 import { restoreSealedReviewPublication } from './sealedPublication.mjs'
 import { matchesPublicPromotionSource, promotionOperationError, publicPromotionOutcome } from './promotionOperationStore.mjs'
@@ -613,7 +614,7 @@ export function createSinglePaperPromotionService({
         db.close()
       }
   }
-  return {
+  const service = {
     inspectPublicPromotion(row, operationIds) {
       const store = getStore()
       const promotion = store.operationPromotion(row.expected.sourcePromotionId)
@@ -676,6 +677,9 @@ export function createSinglePaperPromotionService({
       }, actor, operation),
         requireCurrentEqual: Boolean(operation) })
     },
+    promoteAgentSoft(paperId, revisionId, input, actor, operation = null) {
+      return service.promoteOwner(paperId, revisionId, agentSoftPublishInput(input), actor, operation)
+    },
     promote(paperId, input, actor, operation = null) {
       const store = getStore()
       return execute(paperId, { ...store.beginPromotion(paperId, input, actor, operation),
@@ -687,4 +691,5 @@ export function createSinglePaperPromotionService({
         requireCurrentEqual: Boolean(operation) })
     },
   }
+  return service
 }

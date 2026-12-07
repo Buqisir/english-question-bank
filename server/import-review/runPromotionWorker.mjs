@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { agentSoftPublishInput } from './agentSoftPublish.mjs'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { realpathSync } from 'node:fs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
@@ -528,6 +529,10 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       return start(paperId, 'retry_ship', { ...approval, intent: 'retry_ship', targetVisibility: expected.targetVisibility }, actor)
     },
     promoteScoped: (paperId, requestId, secretHash, actor) => start(paperId, 'scoped', { requestId }, actor, secretHash),
+    // Spec S1: same durable owner_publish operation, staff forced, actor = import account.
+    promoteAgentSoft(paperId, revisionId, input, actor) {
+      return start(paperId, 'owner_publish', { ...agentSoftPublishInput(input), revisionId }, actor)
+    },
     reconcile,
     ready() {
       recoveryTimer ||= setInterval(() => { void reconcile().catch(() => {}) }, 5000)

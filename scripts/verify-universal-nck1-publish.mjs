@@ -1344,7 +1344,8 @@ export async function startPromotionServer(context, promotionService) {
       context: {
         session: request.headers['x-synthetic-owner']
           ? { role: request.headers['x-synthetic-role'] || 'owner',
-              accountKind: request.headers['x-synthetic-kind'] || 'human', username: 'synthetic-owner' }
+              accountKind: request.headers['x-synthetic-kind'] || 'human',
+              username: request.headers['x-synthetic-user'] || 'synthetic-owner' }
           : null,
         readJsonBody: readJsonRouteBody,
         sendJson(target, status, body) {

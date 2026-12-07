@@ -1,3 +1,4 @@
+import { agentSoftPublishActor } from './agentSoftPublish.mjs'
 import { timingSafeEqual } from 'node:crypto'
 import {
   existsSync,
@@ -938,6 +939,33 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireOwner(response, context)) return
     context.sendJson(response, 200, correctionSummary(decodeURIComponent(match[1]), match[2]))
+  })))
+
+  // Spec docs/cuts/agent-soft-publish S1 (Owner 2026-12-07): an import account
+  // soft-publishes the latest Candidate to staff only; public stays with the Owner.
+  routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/soft-publish$/, route(async ({
+    request, response, context, match,
+  }) => {
+    const actor = agentSoftPublishActor(context)
+    if (!actor) { context.sendJson(response, 401, { error: 'import_agent_session_required' }); return }
+    if (!promotionService?.promoteAgentSoft) {
+      throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', 'Soft publication service is unavailable', 503)
+    }
+    const input = await context.readJsonBody(request, { maxBytes: 2_048 })
+    const result = await promotionService.promoteAgentSoft(decodeURIComponent(match[1]), match[2], input, actor)
+    if (result.status === 'failed') {
+      const { failureMessage: _internalMessage, ...promotion } = result.promotion ?? {}
+      context.sendJson(response, 409, {
+        status: result.status, promotion,
+        code: result.failure?.failureCode ?? result.promotion?.failureCode,
+        ...(result.operationId ? { operationId: result.operationId } : {}),
+      })
+      return
+    }
+    context.sendJson(response, result.status === 'publishing' ? 202 : 200, {
+      status: result.status, promotion: result.promotion,
+      ...(result.operationId ? { operationId: result.operationId } : {}),
+    })
   })))
 
   routes.push(defineRoute('POST', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/publish$/, route(async ({
