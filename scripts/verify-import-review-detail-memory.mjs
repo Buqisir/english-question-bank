@@ -19,7 +19,8 @@ import {
   createImportReviewStore, DETAIL_VIEW_CACHE_LIMIT, PROJECTION_CACHE_LIMIT,
 } from '../server/import-review/importReviewStore.mjs'
 import { createImportReviewRoutes, publicPaperReviewDetail } from '../server/import-review/importReviewRoutes.mjs'
-import { runReviewDetailWorker } from '../server/import-review/runReviewDetailWorker.mjs'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { REVIEW_DETAIL_WORKER_LIMITS, runReviewDetailWorker } from '../server/import-review/runReviewDetailWorker.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { freezeReviewFixture, finalizeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 
@@ -125,9 +126,14 @@ try {
   assert.equal(warm.status, 200)
   await warm.arrayBuffer()
 
+  // Sync detail callers (issue create/update/message responses) reuse the view
+  // under the same gates instead of building a full projection in-process.
+  assert.equal(JSON.stringify(store.paperDetail(ids[0])), JSON.stringify(oldStore.paperDetail(ids[0])))
+  assert.equal(store.cacheStats().projections, 0, 'sync detail after the route reuses the detail view')
+
   // Back-pressure: one running, none waiting -> the second caller gets 503.
   const revision = store.getRevision(store.paperDetail(ids[0], { includeProjection: false }).latestRevisionId)
-  const limits = { concurrency: 1, maxWaiting: 0, timeoutMs: 60_000 }
+  const limits = { ...REVIEW_DETAIL_WORKER_LIMITS, maxWaiting: 0 }
   const [first, second] = await Promise.allSettled([
     runReviewDetailWorker(store.revisionDirectory(revision.id), revision, limits),
     runReviewDetailWorker(store.revisionDirectory(revision.id), revision, limits),
@@ -136,6 +142,19 @@ try {
   assert.equal(second.status, 'rejected')
   assert.equal(second.reason.code, 'IMPORT_REVIEW_DETAIL_BUSY')
   assert.equal(second.reason.status, 503)
+
+  // The stored-file hash gate still applies on the new path (streamed hash).
+  const tampered = store.paperDetail(ids[1], { includeProjection: false }).latestRevisionId
+  const directory = store.revisionDirectory(tampered)
+  const victim = readdirSync(directory, { recursive: true })
+    .map(name => path.join(directory, name)).find(file => statSync(file).isFile() && file.endsWith('.json'))
+  const original = readFileSync(victim)
+  writeFileSync(victim, Buffer.from(original).fill(0x20, 0, 1))
+  const rejected = await fetch(`${base}/api/import-reviews/papers/${ids[1]}`)
+  const rejectedBody = await rejected.json()
+  assert.equal(rejected.status, 409)
+  assert.equal(rejectedBody.code, 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
+  writeFileSync(victim, original)
   console.log('PASS import review detail: same body, bounded caches, off-loop projection, 503 back-pressure')
 } finally {
   server?.close()

@@ -39,14 +39,14 @@ function releaseSlot() {
 }
 
 function retire(entry) {
-  if (!entry) return
+  if (!entry) return Promise.resolve()
   clearTimeout(entry.idle)
   if (current === entry) current = null
-  entry.worker.terminate().catch(() => {})
+  return entry.worker.terminate().catch(() => {})
 }
 
 function workerFor(limits) {
-  if (current && current.jobs < limits.jobsPerWorker) {
+  if (current && !current.exited && current.jobs < limits.jobsPerWorker) {
     clearTimeout(current.idle)
     return current
   }
@@ -55,9 +55,12 @@ function workerFor(limits) {
     resourceLimits: { maxOldGenerationSizeMb: limits.heapMb },
   })
   worker.unref()
-  const entry = { worker, jobs: 0, idle: null }
+  const entry = { worker, jobs: 0, idle: null, exited: false }
   // A crash or heap-limit exit retires this worker; the pending job rejects below.
-  worker.once('exit', () => { if (current === entry) current = null })
+  worker.once('exit', () => {
+    entry.exited = true
+    if (current === entry) current = null
+  })
   current = entry
   return entry
 }
@@ -101,9 +104,11 @@ export async function runReviewDetailWorker(directory, revision, limits = REVIEW
     entry.worker.off('message', onMessage)
     entry.worker.off('error', onError)
     entry.worker.off('exit', onExit)
-    // A timed-out or crashed worker may still be computing: never reuse it.
-    if (!responded || entry.jobs >= limits.jobsPerWorker) retire(entry)
-    else if (current === entry) entry.idle = setTimeout(() => retire(entry), limits.idleMs).unref()
-    releaseSlot()
+    // A timed-out or crashed worker may still be computing: never reuse it, and
+    // do not admit the next job until it has stopped (at most one worker alive).
+    try {
+      if (!responded || entry.jobs >= limits.jobsPerWorker) await retire(entry)
+      else if (current === entry) entry.idle = setTimeout(() => retire(entry), limits.idleMs).unref()
+    } finally { releaseSlot() }
   }
 }

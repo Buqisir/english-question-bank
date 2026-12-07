@@ -1862,7 +1862,8 @@ export function createImportReviewStore({
     const latestProjection = includeProjection && latest && latest.state !== 'uploading'
       && (latest.reviewKind === 'ocr' || compatibility.result === 'equal')
       ? (projectionView?.revisionId === latest.id ? projectionView.projection
-        : cachedProjectionOnly ? projectionCache.get(latest.id) || null : projectionForRevision(latest.id).projection)
+        : cachedProjectionOnly ? projectionCache.get(latest.id) || cachedDetailView(latest) || null
+          : projectionOrCachedView(latest.id))
       : null
     const visibleStructure = latestProjection?.consumption?.visibleStructure || []
     const sourceVisuals = latestProjection?.sourceVisuals || []
@@ -1946,6 +1947,26 @@ export function createImportReviewStore({
     return { revision, projection: projectionCache.get(revisionId) }
   }
 
+  function cachedDetailView(revision) {
+    return revision ? detailViewCache.get(`${revision.id}\0${revision.bundleDigest}`) || null : null
+  }
+
+  // Sync detail callers (issue create/update/message responses) reuse a view
+  // the detail route already built, under the same gates projectionForRevision
+  // applies, instead of a cold in-process build of the full projection.
+  function projectionOrCachedView(revisionId) {
+    if (!projectionCache.has(revisionId)) {
+      const revision = getRevision(revisionId)
+      const view = revision?.finalizedAt ? cachedDetailView(revision) : null
+      if (view) {
+        if (revision.reviewKind === 'candidate') withDb(false, db => assertReviewCompatible(db, revision))
+        assertStoredRevisionFiles(revision)
+        return view
+      }
+    }
+    return projectionForRevision(revisionId).projection
+  }
+
   // Async, worker-backed twin of projectionForRevision for the detail route.
   // Same gates (finalized, compatible, stored file hashes, identity) but the
   // hashes are streamed and the projection is built off the event loop.
@@ -1959,7 +1980,7 @@ export function createImportReviewStore({
     const cachedProjection = projectionCache.get(revisionId)
     if (cachedProjection) return { revision, projection: projectionDetailView(cachedProjection) }
     const key = `${revisionId}\0${revision.bundleDigest}`
-    const cachedView = detailViewCache.get(key)
+    const cachedView = cachedDetailView(revision)
     if (cachedView) return { revision, projection: cachedView }
     if (projectRevision !== buildImportReviewProjection) {
       // Injected test projectors run in-process, as before.
