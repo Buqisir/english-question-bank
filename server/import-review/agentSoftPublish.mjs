@@ -42,6 +42,9 @@ export function agentSoftPublishActor(context) {
 // The shipping token publishes public from an existing approval. An approval made
 // for a staff publication (including an import account's soft publication) never
 // stands in for the Owner's public approval, even if no promotion row exists yet.
+// Consequence (review round 2): if the Owner publishes public from such an
+// approval and it fails, recovery goes through the Owner's own retry, not the
+// token's retry_ship.
 export function assertShippableApproval(store, input) {
   const approval = typeof input?.revisionId === 'string' ? store.getRevision(input.revisionId)?.approval : null
   if (approval?.approvalTarget === 'staff' && approval.approvalId === input?.approvalId) {

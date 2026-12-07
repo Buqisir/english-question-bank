@@ -93,6 +93,12 @@ try {
   assert.equal(body.promotion.targetVisibility, 'staff')
   assert.equal(body.promotion.requestedBy, 'agent-cloud-import')
   assert.equal(store.getRevision(revision.id).approval.approvedBy, 'agent-cloud-import')
+  assert.equal(store.getRevision(revision.id).approval.approvalTarget, 'staff', 'soft publication marks its approval staff-only')
+  // The shipping token cannot reuse the soft publication's approval to go public.
+  const reship = await fetch(`${started.origin}/api/import-agent-reviews/papers/${paperId}/promotions`, {
+    method: 'POST', headers: { connection: 'close', authorization: 'Bearer synthetic-ship-token', 'content-type': 'application/json' },
+    body: JSON.stringify({ ...store.getRevision(revision.id).approval, intent: 'ship' }) })
+  assert.equal(reship.status, 403, await reship.clone().text())
   // Staff publication installs a version only; the public latest is untouched.
   assert.equal(existsSync(path.join(assets, paperId, 'latest')), false)
   assert.equal(existsSync(publishedAssetPaths(assets, paperId).assetPath), false)
@@ -155,14 +161,15 @@ try {
   const orphan = makeReviewRoot(path.join(directory, 'orphan'), orphanId)
   const orphanRevision = finalizeReviewFixture({ directory: orphan.reviewRoot, output, store, approve: false,
     projection: freezeReviewFixture(orphan.reviewRoot) }).revision
+  // Only 'staff' is a valid marker; checked while the revision is still reviewable.
+  assert.throws(() => store.approveRevision(orphanId, orphanRevision.id, { bundleDigest: orphanRevision.bundleDigest,
+    approvalTarget: 'public' }, 'x'), error => error.status === 400 && error.code === 'IMPORT_REVIEW_APPROVAL_TARGET_INVALID')
   const orphanApproval = store.approveRevision(orphanId, orphanRevision.id, {
     bundleDigest: orphanRevision.bundleDigest, approvalTarget: 'staff',
     ...(orphanRevision.manifest.importProfile ? {
       approvalScope: orphanRevision.manifest.analysisDigest ? 'layout_and_analysis' : 'layout_only' } : {}),
   }, 'agent-cloud-import')
   assert.equal(orphanApproval.approvalTarget, 'staff')
-  assert.throws(() => store.approveRevision(orphanId, orphanRevision.id, { bundleDigest: orphanRevision.bundleDigest,
-    approvalTarget: 'public' }, 'x'), error => error.status === 400 || error.code === 'IMPORT_REVIEW_REVISION_NOT_REVIEWABLE')
   const shipped = await fetch(`${started.origin}/api/import-agent-reviews/papers/${orphanId}/promotions`, {
     method: 'POST', headers: { connection: 'close', authorization: 'Bearer synthetic-ship-token', 'content-type': 'application/json' },
     body: JSON.stringify({ ...orphanApproval, intent: 'ship' }) })
