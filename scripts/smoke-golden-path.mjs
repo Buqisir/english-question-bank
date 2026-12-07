@@ -1846,7 +1846,8 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
       await assertSameDetail()
     }
 
-    await similarToggle.click()
+    // 2026-12-07 详情页改版：相似篇章在侧栏里打开页面就自动展开，键只在收着时点开。
+    if (await similarToggle.getAttribute('aria-expanded') !== 'true') await similarToggle.click()
     if (scenario === 'positive') {
       await verifyFromSimilar(triggerIds[0], true, 1)
       await undo.waitFor()
