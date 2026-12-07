@@ -7,6 +7,7 @@ import { TOPIC_LABEL_TAXONOMY } from '../../shared/topics/topicTaxonomy.mjs'
 import { stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { grammarFillAnswerAlternatives, isSupportedAppositiveGerundAnswer, isSupportedCleftThatAnswer, stampGrammarFillDerivedFields } from './analyzeGrammarFill.mjs'
 import { enumerateParagraphSummaryTargets } from './paragraphSummaries.mjs'
+import { groupGistIssues, groupKeywordIssues } from './groupKeywords.mjs'
 
 export const PUBLIC_SEARCH_METADATA_VERSION = 'public-search-metadata-v1'
 export const PUBLIC_GENRES = Object.freeze(['记叙', '说明', '议论', '应用', '新闻'])
@@ -64,6 +65,17 @@ function proseParagraphs(materialization, group) {
 /** Counts only source prose text runs. Blank inline nodes, hints, options and chrome are not text runs in this scope. */
 export function countPublicSourceWords(blocks) {
   return (blocks || []).reduce((count, block) => count + (textOf(block).match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || []).length, 0)
+}
+
+const groupRequiredKeys = ['groupId', 'family', 'paragraphIds', 'questionIds', 'counts', 'topicLabels', 'genre', 'metadata']
+const groupOptionalKeys = new Set(['keywords', 'gist'])
+
+// Required keys are exact; keywords and gist are optional so sidecars sealed before 2026-12-07 stay valid.
+function groupShapeValid(item) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return false
+  const keys = Object.keys(item)
+  return groupRequiredKeys.every((key) => keys.includes(key))
+    && keys.every((key) => groupRequiredKeys.includes(key) || groupOptionalKeys.has(key))
 }
 
 function topicLabelsValid(value) {
@@ -178,7 +190,9 @@ function authoredOutputContract(groups) {
       type: 'object', additionalProperties: false, required: ['groupId', 'family', 'topicLabels', 'genre', 'metadata'],
       properties: { groupId: { enum: groups.map((group) => group.groupId) }, family: { enum: [...supportedFamilies] },
         topicLabels: { type: 'array', minItems: 1, uniqueItems: true, items: { enum: [...topicLabels] } },
-        genre: { enum: PUBLIC_GENRES }, metadata: { type: 'object' } },
+        genre: { enum: PUBLIC_GENRES }, metadata: { type: 'object' },
+        // Optional, merged in by the import pipeline from the summary writer (Owner 2026-12-07).
+        keywords: { type: 'array', items: { type: 'string' } }, gist: { type: 'string' } },
     }, { oneOf: [
       family('reading', { type: 'object', additionalProperties: false, required: ['slot', 'questions'], properties: {
         slot: { enum: ['A', 'B', 'C', 'D'] }, questions: questions({ questionId: string, similarityProfile: { type: 'object', additionalProperties: false, required: ['family', 'subtype', 'detailScope', 'technique'], properties: { family: { enum: [...readingSubtypes.keys()] }, subtype: string, detailScope: { type: ['string', 'null'] }, technique: { type: ['string', 'null'] } } } }),
@@ -222,6 +236,7 @@ export function finalizePublicSearchMetadata({ authored, materialization, source
     if (!source || seen.has(group.groupId)) throw new Error('PUBLIC_METADATA_AUTHORED_GROUP_COVERAGE_INVALID')
     seen.add(group.groupId)
     if (group.family !== source.family) throw new Error('PUBLIC_METADATA_AUTHORED_FAMILY_INVALID')
+    if (Object.hasOwn(group, 'gist') && group.family !== 'application-writing') throw new Error('PUBLIC_METADATA_AUTHORED_GIST_FAMILY_INVALID')
     if (Array.isArray(group.metadata.questions)) {
       const expected = source.questions.map(({ questionId }) => questionId).sort()
       const actual = group.metadata.questions.map(({ questionId }) => questionId).sort()
@@ -261,7 +276,9 @@ export function finalizePublicSearchMetadata({ authored, materialization, source
       })
       return { groupId: deterministic.groupId, family: deterministic.family,
         paragraphIds: deterministic.paragraphIds, questionIds: deterministic.questionIds, counts: deterministic.counts,
-        topicLabels: source.topicLabels, genre: source.genre, metadata }
+        topicLabels: source.topicLabels, genre: source.genre, metadata,
+        ...(Object.hasOwn(source, 'keywords') ? { keywords: [...source.keywords] } : {}),
+        ...(Object.hasOwn(source, 'gist') ? { gist: source.gist } : {}) }
     }),
   }
   const issues = validatePublicSearchMetadata({ sidecar, materialization, sourceDigest, candidateDigest })
@@ -386,7 +403,15 @@ export function validatePublicSearchMetadata({ sidecar, materialization, sourceD
     const group = byGroup.get(item?.groupId)
     if (!group || seen.has(item?.groupId)) { push(issues, 'PUBLIC_METADATA_GROUP_COVERAGE_INVALID', `${path}.groupId`, 'foreign or duplicate group'); continue }
     seen.add(item.groupId)
-    if (!exact(item, ['groupId', 'family', 'paragraphIds', 'questionIds', 'counts', 'topicLabels', 'genre', 'metadata'])) push(issues, 'PUBLIC_METADATA_GROUP_SHAPE_INVALID', path, 'group fields are closed')
+    if (!groupShapeValid(item)) push(issues, 'PUBLIC_METADATA_GROUP_SHAPE_INVALID', path, 'group fields are closed')
+    if (Object.hasOwn(item, 'keywords')) {
+      const problems = groupKeywordIssues(item.keywords)
+      if (problems.length) push(issues, 'PUBLIC_METADATA_KEYWORDS_INVALID', `${path}.keywords`, problems.join('；'))
+    }
+    if (Object.hasOwn(item, 'gist')) {
+      const problems = item.family === 'application-writing' ? groupGistIssues(item.gist) : ['gist is only for application-writing']
+      if (problems.length) push(issues, 'PUBLIC_METADATA_GIST_INVALID', `${path}.gist`, problems.join('；'))
+    }
     if (item.family !== group.family) push(issues, 'PUBLIC_METADATA_FAMILY_INVALID', `${path}.family`, 'family changed')
     const deterministic = deterministicGroup(materialization, group, answers)
     for (const key of ['paragraphIds', 'questionIds', 'counts']) if (JSON.stringify(item[key]) !== JSON.stringify(deterministic[key])) push(issues, 'PUBLIC_METADATA_DETERMINISTIC_MISMATCH', `${path}.${key}`, `${key} must be replayed deterministically`)

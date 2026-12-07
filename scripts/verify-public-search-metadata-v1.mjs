@@ -624,6 +624,44 @@ assert.deepEqual(final.groups.find((group) => group.family === 'continuation-wri
 assert.equal(final.groups.find((group) => group.family === 'application-writing').metadata.form, 'thank-you email')
 assert.equal(final.groups[0].topicLabels.length, 2)
 
+// Import-time keywords and application gist (Owner 2026-12-07) are optional group fields.
+assert.equal(final.groups.some((group) => Object.hasOwn(group, 'keywords') || Object.hasOwn(group, 'gist')), false,
+  'sidecars without keywords stay unchanged')
+const keywordWords = ['城市养蜂', '蜜蜂授粉', '屋顶花园', '社区志愿者', '生物多样性', '食品安全']
+const withNotes = structuredClone(authored)
+for (const group of withNotes.groups) {
+  group.keywords = [...keywordWords]
+  if (group.family === 'application-writing') group.gist = '给外国朋友写邮件，感谢对方在交流活动中的帮助。'
+}
+const finalWithNotes = finalizePublicSearchMetadata({ authored: withNotes, ...binding })
+assert.deepEqual(finalWithNotes.groups[0].keywords, keywordWords)
+assert.equal(finalWithNotes.groups.find((group) => group.family === 'application-writing').gist, '给外国朋友写邮件，感谢对方在交流活动中的帮助。')
+assert.equal(finalWithNotes.groups.filter((group) => Object.hasOwn(group, 'gist')).length, 1)
+assert.deepEqual(validatePublicSearchMetadata({ sidecar: finalWithNotes, ...binding }), [])
+assert.equal(schemaValidate(finalWithNotes), true, JSON.stringify(schemaValidate.errors))
+{
+  const readingGist = structuredClone(withNotes)
+  readingGist.groups.find((group) => group.family === 'reading').gist = '这是一篇关于城市养蜂的说明文。'
+  assert.throws(() => finalizePublicSearchMetadata({ authored: readingGist, ...binding }), /PUBLIC_METADATA_AUTHORED_GIST_FAMILY_INVALID/)
+}
+const keywordCodes = (keywords) => {
+  const value = structuredClone(finalWithNotes); value.groups[0].keywords = keywords
+  return validatePublicSearchMetadata({ sidecar: value, ...binding }).filter((issue) => issue.code === 'PUBLIC_METADATA_KEYWORDS_INVALID')
+}
+assert.equal(keywordCodes(keywordWords.slice(0, 5)).length, 1, 'fewer than 6 keywords fail')
+assert.equal(keywordCodes([...keywordWords, '蜂蜜', '城市生态', '花粉']).length, 1, 'more than 8 keywords fail')
+assert.equal(keywordCodes([...keywordWords.slice(0, 5), 'beekeeping']).length, 1, 'English keywords fail')
+assert.equal(keywordCodes([...keywordWords.slice(0, 5), '阅读理解']).length, 1, 'question-type words fail')
+assert.equal(keywordCodes([...keywordWords.slice(0, 5), '蜜蜂、花粉']).length, 1, 'packed lists fail')
+assert.equal(keywordCodes([...keywordWords.slice(0, 5), keywordWords[0]]).length, 1, 'duplicates fail')
+{
+  const value = structuredClone(finalWithNotes)
+  value.groups[0].gist = '不该出现在阅读组的大意。'
+  assert.ok(validatePublicSearchMetadata({ sidecar: value, ...binding }).some((issue) => issue.code === 'PUBLIC_METADATA_GIST_INVALID'))
+  value.groups[0].extra = true
+  assert.ok(validatePublicSearchMetadata({ sidecar: value, ...binding }).some((issue) => issue.code === 'PUBLIC_METADATA_GROUP_SHAPE_INVALID'), 'unknown group fields still fail')
+}
+
 const metadataBytes = Buffer.from(`${JSON.stringify(final)}\n`)
 const sourceDocument = materialization.documents.find((document) =>
   ['question_source', 'question_and_answers'].includes(document.role))
