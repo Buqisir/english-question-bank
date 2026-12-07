@@ -112,12 +112,15 @@ const userSpaceFilesDir = process.env.QUESTION_BANK_USER_SPACE_ROOT || path.join
 const importReviewDbPath = process.env.QUESTION_BANK_IMPORT_OPS_DB || path.join(rootDir, 'data/import-ops.sqlite')
 const importReviewFilesRoot = process.env.QUESTION_BANK_IMPORT_OPS_ROOT || path.join(rootDir, 'data/import-ops/files')
 const promptsDir = path.join(__dirname, 'prompts')
-// Similar passages v3: uploaded vectors and the feedback log live next to the
-// import-ops data (on the host: /opt/eqb/shared/data), outside the release dir.
+// Similar passages v3: uploaded vectors and the feedback log live under data/,
+// which every release links to the host's shared data (deploy controller
+// sealRelease: release/data → /opt/eqb/shared/data). Not derived from the
+// import-ops root: on the host that root is configured elsewhere and its
+// grandparent is not writable (2026-12-07: EACCES mkdir /srv/similar-vectors).
 const similarVectorsDir = process.env.QUESTION_BANK_SIMILAR_VECTORS_ROOT
-  || path.resolve(importReviewFilesRoot, '../../similar-vectors')
+  || path.join(rootDir, 'data/similar-vectors')
 const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
-  || path.resolve(importReviewFilesRoot, '../../logs/similar-feedback')
+  || path.join(rootDir, 'data/logs/similar-feedback')
 // 听力「再练同类」的离线标签（按卷上传），放 release/data（线上链到 /opt/eqb/shared/data）。
 const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || path.join(rootDir, 'data/listening-rec')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
