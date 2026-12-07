@@ -371,7 +371,8 @@ async function scanStaysWithinMemory() {
   for (let index = 0; index < 300; index += 1) add.run(`m-${index}`, big)
   db.exec('COMMIT')
   db.close()
-  // Peak RSS (VmHWM) of a fresh process before and after the scan.
+  // Peak RSS (VmHWM) of a fresh process before and after the scan; Linux only.
+  if (!existsSync('/proc/self/status')) { console.log('skip: memory peak check needs /proc (Linux)'); return }
   const probe = spawnSync(process.execPath, ['--no-warnings', '--input-type=module', '-e', `
     import { readFileSync } from 'node:fs'
     const peak = () => Number(/VmHWM:\\s+(\\d+)/.exec(readFileSync('/proc/self/status', 'utf8'))[1]) * 1024
