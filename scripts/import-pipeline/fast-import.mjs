@@ -993,8 +993,7 @@ export function groupNotes(ctx) {
 // The metadata writer does not author keywords; they are merged into its authored copy.
 export function authoredWithNotes(ctx, authored) {
   const notesFile = path.join(ctx.fast, 'group-notes.json')
-  if (!existsSync(notesFile)) return authored
-  const notes = new Map(readJson(notesFile).map((note) => [note.groupId, note]))
+  const notes = new Map(existsSync(notesFile) ? readJson(notesFile).map((note) => [note.groupId, note]) : [])
   const value = readJson(authored)
   for (const group of value.groups || []) {
     // Only the summary writer's checked notes count; drop anything the metadata writer added.

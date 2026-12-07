@@ -21,7 +21,8 @@ export function groupNotesCheck(fast, summaryParts) {
   for (const part of summaryParts) {
     const index = path.basename(part.file).match(/\d+/u)[0]
     const file = path.join(fast, 'summaries-parts', `part-${index}.json`)
-    const authored = existsSync(file) ? readJson(file) : {}
+    let authored = {}
+    try { if (existsSync(file)) authored = readJson(file) } catch (error) { report(index, `JSON 无法解析：${error.message}`); continue }
     for (const note of Array.isArray(authored.groupNotes) ? authored.groupNotes : []) {
       if (!expected.has(note?.groupId)) { report(index, `的 groupNotes 含本卷不需要关键词的题组 ${note?.groupId}`); continue }
       if (found.has(note.groupId)) { report(index, `的 ${note.groupId} 重复`); continue }
