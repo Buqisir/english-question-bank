@@ -9,6 +9,7 @@
 | `reviewFileParts.test.mjs` | 捕获服务端分片续传在请求超时或重启后丢失已确认偏移、错误分片污染暂存文件，以及整文件摘要不符仍被接纳 |
 | `import-pipeline/review-upload.test.mjs` | 捕获上传 CLI 在响应丢失后跳过状态核对、从错误偏移续传、重复上传已确认文件，或在文件未传完整时发起封存 |
 | `verify-import-review-finalize-worker.mjs` | 封存 worker 阻塞主线程或错误接纳 |
+| `verify-import-review-detail-memory.mjs` | 卷详情接口在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或详情响应与旧路径不一致 |
 | `verify-import-review-bundle-reuse.mjs` | 重复 bundle 创建错误 revision |
 | `verify-import-review-file-hash.mjs` | 上传文件哈希验证漂移 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |

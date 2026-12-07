@@ -38,6 +38,8 @@ import { compareReviewSubjects, REVIEW_COMPARATOR_VERSION } from './reviewCompat
 import { reviewBuildIdentityProvider } from './reviewBuildIdentity.mjs'
 import { beginReviewActivity } from './reviewCompatibilityScheduling.mjs'
 import { restoreFinalizeError, runFinalizeWorker } from './runFinalizeWorker.mjs'
+import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
+import { projectionDetailView } from './reviewDetailView.mjs'
 import {
   buildImportReviewProjection,
   buildNck1SealedReviewProjection,
@@ -846,6 +848,33 @@ function promotionRow(db, row) {
   }
 }
 
+// Full projections are only for the few revisions being worked on at once.
+// Detail views are small (about the size of the detail response).
+export const PROJECTION_CACHE_LIMIT = 4
+export const DETAIL_VIEW_CACHE_LIMIT = 32
+
+function boundedCache(limit) {
+  const entries = new Map()
+  return {
+    get size() { return entries.size },
+    has: key => entries.has(key),
+    get(key) {
+      if (!entries.has(key)) return undefined
+      const value = entries.get(key)
+      entries.delete(key)
+      entries.set(key, value)
+      return value
+    },
+    set(key, value) {
+      entries.delete(key)
+      entries.set(key, value)
+      while (entries.size > limit) entries.delete(entries.keys().next().value)
+      return this
+    },
+    delete: key => entries.delete(key),
+  }
+}
+
 function sha256File(filePath) {
   const descriptor = openSync(filePath, 'r')
   try {
@@ -890,7 +919,12 @@ export function createImportReviewStore({
     } finally { initialize.close() }
   }
   initializeWhenAvailable()
-  const projectionCache = new Map()
+  // Bounded LRU caches. A full projection of a real paper retains tens of MB
+  // (source bytes, Candidate compilation, frozen PDF bytes); the old unbounded
+  // Map kept one per paper ever opened until the 4 GB host OOMed (2026-12-07).
+  const projectionCache = boundedCache(PROJECTION_CACHE_LIMIT)
+  const detailViewCache = boundedCache(DETAIL_VIEW_CACHE_LIMIT)
+  const detailViewsInFlight = new Map()
   const paperListMetadataCache = new Map()
   const targetBuild = reviewBuildIdentityProvider()
 
@@ -1794,7 +1828,7 @@ export function createImportReviewStore({
     })
   }
 
-  function paperDetail(paperId, { includeProjection = true, cachedProjectionOnly = false } = {}) {
+  function paperDetail(paperId, { includeProjection = true, cachedProjectionOnly = false, projectionView = null } = {}) {
     const paper = withDb(false, (db) => db.prepare(`
       SELECT * FROM import_review_papers WHERE paper_id = ?
     `).get(paperId))
@@ -1827,7 +1861,8 @@ export function createImportReviewStore({
     const compatibility = latest ? withDb(false, db => compatibilityFor(db, latest, null, true)) : null
     const latestProjection = includeProjection && latest && latest.state !== 'uploading'
       && (latest.reviewKind === 'ocr' || compatibility.result === 'equal')
-      ? (cachedProjectionOnly ? projectionCache.get(latest.id) || null : projectionForRevision(latest.id).projection)
+      ? (projectionView?.revisionId === latest.id ? projectionView.projection
+        : cachedProjectionOnly ? projectionCache.get(latest.id) || null : projectionForRevision(latest.id).projection)
       : null
     const visibleStructure = latestProjection?.consumption?.visibleStructure || []
     const sourceVisuals = latestProjection?.sourceVisuals || []
@@ -1909,6 +1944,48 @@ export function createImportReviewStore({
       projectionCache.set(revisionId, projection)
     }
     return { revision, projection: projectionCache.get(revisionId) }
+  }
+
+  // Async, worker-backed twin of projectionForRevision for the detail route.
+  // Same gates (finalized, compatible, stored file hashes, identity) but the
+  // hashes are streamed and the projection is built off the event loop.
+  async function detailViewForRevision(revisionId) {
+    const revision = getRevision(revisionId)
+    if (!revision?.finalizedAt) {
+      throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
+    }
+    if (revision.reviewKind === 'candidate') withDb(false, db => assertReviewCompatible(db, revision))
+    await assertStoredRevisionFilesAsync(revision)
+    const cachedProjection = projectionCache.get(revisionId)
+    if (cachedProjection) return { revision, projection: projectionDetailView(cachedProjection) }
+    const key = `${revisionId}\0${revision.bundleDigest}`
+    const cachedView = detailViewCache.get(key)
+    if (cachedView) return { revision, projection: cachedView }
+    if (projectRevision !== buildImportReviewProjection) {
+      // Injected test projectors run in-process, as before.
+      return { revision, projection: projectionDetailView(projectionForRevision(revisionId).projection) }
+    }
+    let pending = detailViewsInFlight.get(key)
+    if (!pending) {
+      pending = runReviewDetailWorker(revisionDirectory(revisionId), revision)
+        .then(view => {
+          assertProjectionIdentity(view, revision)
+          detailViewCache.set(key, view)
+          return view
+        })
+        .finally(() => detailViewsInFlight.delete(key))
+      detailViewsInFlight.set(key, pending)
+    }
+    return { revision, projection: await pending }
+  }
+
+  async function paperDetailAsync(paperId) {
+    const summary = paperDetail(paperId, { includeProjection: false })
+    const latest = summary.latest
+    if (!latest || latest.state === 'uploading'
+      || (latest.reviewKind !== 'ocr' && summary.compatibility?.result !== 'equal')) return summary
+    const { projection } = await detailViewForRevision(latest.id)
+    return paperDetail(paperId, { projectionView: { revisionId: latest.id, projection } })
   }
 
   function saveProductPreview(db, revision, rendererId, projection, sealedPublicationManifestDigest = null) {
@@ -3907,6 +3984,9 @@ export function createImportReviewStore({
     mintExternalListeningPublicationProof,
     mediaConfirmation,
     paperDetail,
+    paperDetailAsync,
+    detailViewForRevision,
+    cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size }),
     prepareProductPreview,
     productPreviewForRevision,
     originalReviewEvidenceForRevision,

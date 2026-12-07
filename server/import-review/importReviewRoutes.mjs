@@ -241,7 +241,10 @@ function reviewError(code, message, status) {
 }
 
 function candidateProjectionForRevision(store, revisionId) {
-  const result = store.projectionForRevision(revisionId)
+  return assertCandidateProjection(store.projectionForRevision(revisionId))
+}
+
+function assertCandidateProjection(result) {
   if (result.revision?.reviewKind === 'ocr' || result.projection.reviewKind === 'ocr') {
     throw reviewError(
       'IMPORT_REVIEW_CANDIDATE_REQUIRED',
@@ -290,15 +293,32 @@ function paragraphText(block) {
   return ''
 }
 
-export function publicPaperReviewDetail(store, paperId) {
-  const detail = store.paperDetail(paperId)
-  if (
+function needsPublicPaperProjection(detail) {
+  return !(
     !detail.latestRevisionId
     || detail.latest?.state === 'uploading'
     || detail.latest?.reviewKind === 'ocr'
     || detail.rendererStale
-  ) return detail
+  )
+}
+
+export function publicPaperReviewDetail(store, paperId) {
+  const detail = store.paperDetail(paperId)
+  if (!needsPublicPaperProjection(detail)) return detail
   const { projection } = candidateProjectionForRevision(store, detail.latestRevisionId)
+  return withPublicPaperSummaries(detail, projection)
+}
+
+// Route version: the projection is built in a worker and only the detail view
+// returns to the event loop (2026-12-07 incident, see reviewDetailView.mjs).
+export async function publicPaperReviewDetailAsync(store, paperId) {
+  const detail = await store.paperDetailAsync(paperId)
+  if (!needsPublicPaperProjection(detail)) return detail
+  const { projection } = assertCandidateProjection(await store.detailViewForRevision(detail.latestRevisionId))
+  return withPublicPaperSummaries(detail, projection)
+}
+
+function withPublicPaperSummaries(detail, projection) {
   if (projection.importProfile !== 'public-paper-v1') return detail
 
   const sourceParagraphs = new Map()
@@ -930,14 +950,14 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     }
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireOwner(response, context)) return
     const paperId = decodeURIComponent(match[1])
-    const detail = publicPaperReviewDetail(store, paperId)
+    const detail = await publicPaperReviewDetailAsync(store, paperId)
     const { receipts } = ownerCurrentPublications(store, openDatabase, paperId)
     context.sendJson(response, 200, { ...detail, currentPublication: receipts?.get(paperId) ?? null })
   })))
