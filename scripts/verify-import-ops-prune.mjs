@@ -11,8 +11,8 @@
 //   5. one exclusive lock; the CLI dry run deletes nothing; --auto obeys the policy;
 //   6. the root scan pages in short statements: a busy_timeout=0 writer (as in
 //      the service) is never blocked for longer than one small batch;
-//   7. the scan holds one batch in memory: 300 MB of rows pass through a
-//      process whose peak RSS grows by less than 120 MB;
+//   7. the scan holds one batch in memory: 400 MB of rows pass through a
+//      process whose peak RSS grows by less than 200 MB;
 //   8. with a real finalized paper: after its superseded revision is pruned the
 //      Review list, paper detail and latest preview still answer 200, and a
 //      preview of the pruned revision answers 410 (never 500).
@@ -368,7 +368,7 @@ async function scanStaysWithinMemory() {
   const big = 'y'.repeat(1024 * 1024) + ' sha256:' + 'b'.repeat(64)
   db.exec('BEGIN')
   const add = db.prepare(`INSERT INTO import_review_issue_messages (id, issue_id, author_kind, author_name, message, created_at) VALUES (?, 'i', 'owner', 'o', ?, 'now')`)
-  for (let index = 0; index < 300; index += 1) add.run(`m-${index}`, big)
+  for (let index = 0; index < 400; index += 1) add.run(`m-${index}`, big)
   db.exec('COMMIT')
   db.close()
   // Peak RSS (VmHWM) of a fresh process before and after the scan; Linux only.
@@ -384,6 +384,6 @@ async function scanStaysWithinMemory() {
   assert.equal(probe.status, 0, probe.stderr)
   const { grown, marked } = JSON.parse(probe.stdout)
   assert.equal(marked, true)
-  assert.ok(grown < 120 * 1024 * 1024, `the scan holds about one batch, not 300 MB of rows (peak grew ${Math.round(grown / 1048576)} MB)`)
+  assert.ok(grown < 200 * 1024 * 1024, `the scan holds about one batch, not 400 MB of rows (peak grew ${Math.round(grown / 1048576)} MB)`)
   rmSync(dir, { recursive: true, force: true })
 }

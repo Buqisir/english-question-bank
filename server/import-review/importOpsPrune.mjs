@@ -81,7 +81,8 @@ export function forEachRow(db, sql, params, callback, { pauseMs = BATCH_PAUSE_MS
   try { db.prepare(`${sql} AND t.rowid > ? ORDER BY t.rowid LIMIT 1`) } catch { byRowid = false }
   let last = -Infinity
   let offset = 0
-  let limit = 50
+  // Start small: a first batch of unknown rows must not be large.
+  let limit = 8
   for (;;) {
     const batch = byRowid
       ? db.prepare(`SELECT * FROM (${sql.replace(/^SELECT /, 'SELECT t.rowid AS __rowid, ')} AND t.rowid > ? ORDER BY t.rowid LIMIT ?)`).all(...params, last, limit)
