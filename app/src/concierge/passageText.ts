@@ -53,3 +53,8 @@ export function buildTopicText(group: QuestionGroupCard): string | null {
   return tag || null
 }
 
+
+/** 一个主题标签的叶子（「人与自然-自然生态-生态环境」→「生态环境」）。卷行挑代表性主题、全库计数共用。 */
+export function topicLeaf(label: { subtopic?: string | null; label: string }): string {
+  return (label.subtopic || label.label.split('-').pop() || '').trim()
+}

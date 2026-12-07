@@ -19,6 +19,7 @@ import { QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { ConciergePaperRow } from './ConciergePaperRow.tsx'
+import { topicLeaf } from './passageText.ts'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCopy.ts'
 import { buildDefaultFeed, buildRecentFeed } from './defaultFeed.ts'
@@ -241,6 +242,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     () => new Map(questionGroups.map((group) => [group.id, group])),
     [questionGroups],
   )
+  // 卷行主题挑「少见的」：全库每个子主题出现在几个篇章里（首页找题第二轮，2026-12-07）。
+  const topicFrequency = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const group of questionGroups) {
+      const leaves = new Set((group.topicLabels ?? []).map(topicLeaf).filter(Boolean))
+      for (const leaf of leaves) counts.set(leaf, (counts.get(leaf) ?? 0) + 1)
+    }
+    return counts
+  }, [questionGroups])
+  // 库里有没有模拟卷：没有就不出「模拟」胶囊（点了只会筛空）。
+  const hasMockPapers = useMemo(() => questionGroups.some((group) => group.sourceType === 'mock_exam'), [questionGroups])
   // similar-passages-entry (E6): only one search-card's候选面板 open at a
   // time across the whole desk（"切卡自动收起"）— a single expanded-groupId
   // + single request slot (mirrors PaperBrowsePage's similarSeed/similarRequest
@@ -627,6 +639,11 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章`
   // 命中摘要里加底色的词：只标老师原样打进去的整词（按空格分开的每一段），不标拆出来的二字碎片，
   // 免得「说明文」里的「说明」把摘要里不相干的「说明」也标出来。
+  // 命中的全是同一种非阅读题型（比如都是完形）时，每行写一遍「完形填空」是噪音，篇章名省掉。
+  const hideHitName = useMemo(() => {
+    const types = new Set(liveHits.map((hit) => hit.group.groupType))
+    return types.size === 1 && !types.has('reading')
+  }, [liveHits])
   const highlightTerms = useMemo(
     () => (state.kind === 'results' ? state.query.split(/\s+/).filter((part) => part.length >= 2) : []),
     [state],
@@ -725,13 +742,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 >
                   真题
                 </ChipToggle>
-                <ChipToggle
-                  className="concierge-browse-chip"
-                  pressed={filters.sourceType === 'mock_exam'}
-                  onClick={() => selectBrowseSource(filters.sourceType === 'mock_exam' ? undefined : 'mock_exam')}
-                >
-                  模拟
-                </ChipToggle>
+                {(hasMockPapers || filters.sourceType === 'mock_exam') && (
+                  <ChipToggle
+                    className="concierge-browse-chip"
+                    pressed={filters.sourceType === 'mock_exam'}
+                    onClick={() => selectBrowseSource(filters.sourceType === 'mock_exam' ? undefined : 'mock_exam')}
+                  >
+                    模拟
+                  </ChipToggle>
+                )}
+                {/* 来源和年份是两组：中间一道细竖线隔开（首页找题第二轮）。 */}
+                <span className="concierge-browse-chip-divider" aria-hidden="true" />
                 {browseYears.map((year) => (
                   <ChipToggle
                     key={year}
@@ -1059,6 +1080,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     hideYear={hideYear}
                     highlightTerms={highlightTerms}
                     questionGroupById={questionGroupById}
+                    topicFrequency={topicFrequency}
+                    hideHitName={hideHitName}
                     expandedSimilarGroupId={expandedSimilarGroupId}
                     similarPassagesRequest={similarPassagesRequest}
                     onToggleSimilar={handleToggleSimilar}
@@ -1103,6 +1126,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           onOpenPaperBrowse={onOpenPaperBrowse}
                           onPaperBrowseIntent={onPaperBrowseIntent}
                           questionGroupById={questionGroupById}
+                          topicFrequency={topicFrequency}
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
                           onToggleSimilar={handleToggleSimilar}
@@ -1142,6 +1166,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           onOpenPaperBrowse={onOpenPaperBrowse}
                           onPaperBrowseIntent={onPaperBrowseIntent}
                           questionGroupById={questionGroupById}
+                          topicFrequency={topicFrequency}
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
                           onToggleSimilar={handleToggleSimilar}

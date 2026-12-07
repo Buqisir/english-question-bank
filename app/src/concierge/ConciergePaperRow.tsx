@@ -40,14 +40,14 @@
  */
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { ChevronDown, Paper } from '../icons'
+import { ChevronDown, Eye, Paper } from '../icons'
 import { DisclosureIcon } from '../icons/MotionIcons'
 import { iconMotionInput } from '../icons/motionInput'
 import { type QuestionGroupCard } from '../domain/questionBank.ts'
 import { collectionDate } from './defaultFeed.ts'
 import { paperHeadline } from './paperHeadline.ts'
 import { shortPaperName } from './paperShortName.ts'
-import { compactPassageTitle, compactSummary } from './passageText.ts'
+import { compactPassageTitle, compactSummary, topicLeaf } from './passageText.ts'
 import type { PaperResult, PaperResultGroup } from './aggregatePaperResults.ts'
 import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
@@ -77,7 +77,16 @@ function buildShortHeadline(paper: PaperResult, headline: string): string {
   if (paper.isFallback) return headline
   // 整卷行（canonical）的 headline 是原卷名，年份还在前面；年份已在组头或行首，这里先去掉。
   const withoutYear = paper.year ? headline.replace(new RegExp(`^\\s*${paper.year}\\s*年?\\s*`), '') || headline : headline
-  return shortPaperName(withoutYear, { stripMonth: Boolean(paper.year && paper.month) }) || headline
+  const short = shortPaperName(withoutYear, { stripMonth: Boolean(paper.year && paper.month) }) || headline
+  // 1 月的全国统一考试只有浙江在考（BUB-324 Owner 2026-12-03 第 2 条按这条认卷），原卷名里没有地名，这里按月份认作浙江卷；
+  // 推断，不是数据里存的，所以 title 里写明。
+  if (short === '全国统一考试' && paper.month === 1) return '浙江卷'
+  return short
+}
+
+function headlineTitle(paper: PaperResult, shortHeadline: string): string {
+  const full = paper.paperName || shortHeadline
+  return shortHeadline === '浙江卷' && !full.includes('浙江') ? `${full}（1 月考试，按月份认作浙江卷）` : full
 }
 
 /** 搜索结果：命中词（≥2 个字或一个英文词）在摘要里加底色；不改摘要本身。 */
@@ -114,16 +123,26 @@ function snippetAround(text: string, terms: readonly string[], max = 64): string
  * paper row, in first-seen order. Capped small — this is a scan aid on the
  * collapsed row, not a full topic index.
  */
-function buildTopicChips(paper: PaperResult, max = 3): string[] {
+function buildTopicChips(paper: PaperResult, topicFrequency?: ReadonlyMap<string, number>, max = 3): string[] {
+  // 首页找题第二轮（2026-12-07）：取全卷所有篇章的所有子主题（不只每篇第一个），去重；
+  // 给了全库出现次数时，少见的排前面（「大型体育赛事」比「个人生活」更能说明这套卷）。同次数保持卷内顺序。
+  const leaves: string[] = []
   const seen = new Set<string>()
   for (const { group } of paper.groups) {
-    const first = group.topicLabels?.[0]
-    if (!first) continue
-    const leaf = (first.subtopic || first.label.split('-').pop() || '').trim()
-    if (leaf) seen.add(leaf)
-    if (seen.size >= max) break
+    for (const label of group.topicLabels ?? []) {
+      const leaf = topicLeaf(label)
+      if (leaf && !seen.has(leaf)) {
+        seen.add(leaf)
+        leaves.push(leaf)
+      }
+    }
   }
-  return Array.from(seen)
+  if (!topicFrequency) return leaves.slice(0, max)
+  return leaves
+    .map((leaf, index) => ({ leaf, index, count: topicFrequency.get(leaf) ?? 0 }))
+    .sort((a, b) => a.count - b.count || a.index - b.index)
+    .slice(0, max)
+    .map((item) => item.leaf)
 }
 
 /** Only whole-paper Screen admission advertises a whole-paper entry. */
@@ -202,6 +221,10 @@ export type ConciergePaperRowProps = {
   showGroupCount?: boolean
   /** 搜索：在命中摘要里加底色的词。 */
   highlightTerms?: readonly string[]
+  /** 搜索：所有命中都是同一种非阅读题型时，篇章名（「完形填空」）每行都一样，不显示。 */
+  hideHitName?: boolean
+  /** 全库每个子主题出现在几个篇章里，用来挑「这套卷最有代表性的主题」。 */
+  topicFrequency?: ReadonlyMap<string, number>
 
   /** similar-passages-entry (E6): full corpus lookup, single expanded-groupId
    * slot, and its request state — threaded straight through to each row's
@@ -227,6 +250,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
     recentAddition = false,
     showGroupCount = true,
     highlightTerms = [],
+    hideHitName = false,
+    topicFrequency,
     questionGroupById,
     expandedSimilarGroupId,
     similarPassagesRequest,
@@ -245,7 +270,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   const shortHeadline = buildShortHeadline(paper, headline)
   const sourceTypeLabel = buildSourceTypeLabel(paper)
   const collected = recentAddition ? collectionDate(paper.importedAt) : null
-  const topicChips = buildTopicChips(paper)
+  const topicChips = buildTopicChips(paper, topicFrequency)
   // 卷内题组一律按卷面顺序排（Owner 2026-12-02：「顺序要一样」），搜索命中只靠深浅区分，不再决定先后。
   const groupBuckets = bucketGroupsBySection(sortByPaperOrder(paper.groups, (item) => item.group))
 
@@ -286,6 +311,9 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   }, [expanded, paper.hitContext.primaryGroupId])
 
   const hitIds = new Set(paper.hitContext.hitGroupIds)
+  // 原型（首页找题第二轮方案 A，待 Owner 挑）：右侧可比较的两件事——几篇有讲评、草稿卷里已有几篇。
+  const analysisCount = paper.groups.filter(({ group }) => group.hasPaperSurfaceAnalysis).length
+  const inDraftCount = paper.groups.filter(({ group }) => group.draftPaperButtonState === 'in_current_draft').length
   // 收起时卷行下面列出最多 2 篇命中的篇章（名称 + 截一句摘要，命中词加底色），代替原来的「命中 N 个篇章 / 推荐理由」。
   const hitRows = sortByPaperOrder(paper.groups.filter(({ group }) => hitIds.has(group.id)), (item) => item.group).slice(0, expanded ? 0 : 2)
 
@@ -333,7 +361,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
               {/* 原来标题本身是一个展开键；2026-11-15 起整行目标（Row 的 action）就是展开键，标题回成一行字。 */}
               <span className="concierge-recent-title">
                 {paper.year && <span className="concierge-recent-year">{paper.year}</span>}
-                <span title={paper.paperName || headline}>{shortHeadline}</span>
+                <span title={headlineTitle(paper, shortHeadline)}>{shortHeadline}</span>
               </span>
             </>
           ) : (
@@ -341,7 +369,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
               {variant !== 'feed' && paper.year && (
                 <span className="concierge-paper-inline-year" aria-hidden={hideYear || undefined}>{paper.year}</span>
               )}
-              <strong className="concierge-paper-headline" title={paper.paperName || headline}>{shortHeadline}</strong>
+              <strong className="concierge-paper-headline" title={headlineTitle(paper, shortHeadline)}>{shortHeadline}</strong>
               {paper.year && paper.month && (
                 <time className="concierge-paper-sourcetype" dateTime={`${paper.year}-${String(paper.month).padStart(2, '0')}`}>
                   {paper.month}月
@@ -363,7 +391,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
                 const summary = compactSummary(group)
                 return (
                   <li key={group.id} className="concierge-paper-hit">
-                    <span className="concierge-paper-hit-name">{compactPassageTitle(group)}</span>
+                    {!hideHitName && <span className="concierge-paper-hit-name">{compactPassageTitle(group)}</span>}
                     {summary && <span className="concierge-paper-hit-text">{splitHighlight(snippetAround(summary, highlightTerms), highlightTerms)}</span>}
                   </li>
                 )
@@ -376,6 +404,10 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
         </div>
       </div>
 
+      <p className="concierge-paper-facts">
+        <span className="concierge-paper-fact">{analysisCount > 0 ? `讲评 ${analysisCount}/${paper.groups.length}` : '暂无讲评'}</span>
+        <span className="concierge-paper-fact" data-strong={inDraftCount > 0 || undefined}>{inDraftCount > 0 ? `草稿卷已用 ${inDraftCount} 篇` : ''}</span>
+      </p>
       <div className="concierge-paper-actions" aria-label="来源卷操作">
         {recentAddition && collected ? (
           <time className="concierge-recent-date" dateTime={collected.iso}>{collected.label}</time>
@@ -389,6 +421,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
           <Button
             tone="strong"
             size="sm"
+            className="concierge-open-paper"
+            icon={<Eye size={14} aria-hidden="true" />}
             data-open-paper-id={rowPaperId}
             onPointerEnter={event => {
               if (event.pointerType !== 'touch') onPaperBrowseIntent?.(rowPaperId, intentOwner + '/pointer', true)

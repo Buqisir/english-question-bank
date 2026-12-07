@@ -2583,6 +2583,15 @@ button:disabled {
 
 /* 浏览页筛选胶囊换成 shared-ui/Chip.tsx 的 ChipToggle（胶囊构件，2026-11-14）。原来的高 28、白底细边、次要灰字、
  * 滑块停住时让出白底、选中桌色底墨字 600 都搬进 chip.css，这里只留滑块的圆角和颜色（列表的事，不是胶囊的事）。 */
+/* 首页找题第二轮：来源（真题 / 模拟）和年份之间一道细竖线。 */
+.concierge-browse-chip-divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin-block: 6px;
+  margin-inline: 4px;
+  background: var(--eqb-color-border, rgb(27 43 51 / 0.12));
+}
+
 .concierge-browse-chips.fluid-hover-list {
   --fh-radius: var(--eqb-radius-pill);
 }
@@ -3318,6 +3327,15 @@ p.concierge-empty {
   .app-shell:has(.concierge-desk) > .topbar {
     gap: 8px;
     padding-block: 10px;
+  }
+  /* 首页找题第二轮：窄屏卷行的「看整卷」只留眼睛图标，字仍给读屏念（visually-hidden 写法），行不再被挤得折行。 */
+  .concierge-open-paper .eqb-button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   /* 首页找题改版第 2 条：窄屏胶囊一行横滑，不折成两行。 */
   .concierge-browse-chips {
@@ -4493,4 +4511,33 @@ p.concierge-empty {
   /* 句子分析卡自己的淡墨在卡上就解析了，这里也要重设。 */
   --sa-muted: var(--eqb-color-text-secondary, #3F525B);
   --sa-chrome-muted: var(--eqb-color-text-secondary, #3F525B);
+}
+
+/* ===== 原型：首页找题第二轮 A / B（待 Owner 挑，挑完删掉没选的） ===== */
+.concierge-paper-facts { display: none; }
+html[data-proto='a'] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) 200px auto; }
+html[data-proto='a'] .concierge-paper-facts { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin: 0; font-size: 12px; color: var(--desk-muted); font-variant-numeric: tabular-nums; }
+html[data-proto='a'] .concierge-paper-fact[data-strong] { color: var(--eqb-color-accent); font-weight: 500; }
+html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
+html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .eqb-row[data-padding='paper'],
+html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-row-head { padding-block: 6px; min-height: 44px; }
+html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
+html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
+html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
+html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-row-head { padding-block: 6px; min-height: 44px; }
+html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
+html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
+html[data-proto='c'] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) auto auto; }
+html[data-proto='c'] .concierge-paper-facts { display: flex; margin: 0; font-size: 12px; }
+html[data-proto='c'] .concierge-paper-fact:not([data-strong]) { display: none; }
+html[data-proto='c'] .concierge-paper-fact[data-strong] { color: var(--eqb-color-accent); font-weight: 500; }
+@media (max-width: 640px) {
+  html[data-proto='b'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text,
+  html[data-proto='c'] .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: column; gap: 2px; }
+  html[data-proto='c'] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-proto='c'] .concierge-paper-facts { grid-column: 1; grid-row: 2; }
+}
+@media (max-width: 640px) {
+  html[data-proto] .concierge-paper-row .concierge-paper-row-head { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-proto] .concierge-paper-row .concierge-paper-anchor-text { max-width: 100%; }
 }
