@@ -561,6 +561,17 @@ async function freezeSubmission(paperId, paperDir, fast, status) {
   } finally { rmSync(stage, { recursive: true, force: true }) }
 }
 
+// Similar passages v3 (Spec S4): vectors are stored beside, not inside, the Review bundle.
+async function pushSimilarVectors(paperId) {
+  const file = option('--file')
+  if (!file) fail('push-similar-vectors requires --file <similar-vectors-v1.json>')
+  const body = readFileSync(path.resolve(file))
+  const result = await api(`/api/similar-vectors/${encodeURIComponent(paperId)}`, {
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body,
+  })
+  console.log(JSON.stringify({ paperId, ...result, status: 'similar_vectors_uploaded' }))
+}
+
 async function pushRevision(paperId) {
   const paperDir = paperDirectory(paperId)
   const fast = path.join(root, 'imports/ocr-proofread', paperId, 'fast')
@@ -2098,6 +2109,7 @@ async function main() {
     }
   }
   if (command === 'push') await pushRevision(paperId)
+  else if (command === 'push-similar-vectors') await pushSimilarVectors(paperId)
   else if (['search-sidecar-input', 'get-search-sidecar', 'upload-search-sidecar'].includes(command)) await searchSidecar(command, paperId)
   else if (['prepare-listening-instruction-correction', 'finalize-listening-instruction-correction', 'verify-listening-instruction-correction'].includes(command)) {
     withLocalReviewEvidence(paperDirectory(paperId), () => listeningInstructionCorrection(paperId, command))
