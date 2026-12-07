@@ -308,6 +308,7 @@ const storageChildren = [
   'scripts/verify-review-process-isolation.mjs',
   'scripts/verify-review-memory.mjs',
   'scripts/verify-review-publication-content.mjs',
+  'scripts/verify-import-ops-prune.mjs',
 ]
 for (const child of storageChildren) {
   // A split check is registered through its parts; check every part.

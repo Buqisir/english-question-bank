@@ -634,6 +634,11 @@ function ensureShape(db) {
       promotion_id TEXT REFERENCES import_review_promotions(id),
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS import_review_pruned_revisions (
+      revision_id TEXT PRIMARY KEY REFERENCES import_review_revisions(id) ON DELETE CASCADE,
+      paper_id TEXT NOT NULL,
+      pruned_at TEXT NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_import_review_revisions_paper
       ON import_review_revisions(paper_id, revision_number DESC);
     CREATE INDEX IF NOT EXISTS idx_import_review_issues_paper
@@ -1020,12 +1025,24 @@ export function createImportReviewStore({
     }
   }
 
-  function revisionDirectory(revisionId) {
+  function revisionDirectory(revisionId, { mustExist = true } = {}) {
     if (!/^rev-[a-f0-9-]{36}$/.test(revisionId || '')) {
       throw storeError('IMPORT_REVIEW_REVISION_INVALID', 'revisionId is invalid', 400)
     }
     assertPaperStorageMounted([filesRoot])
-    return path.join(filesRoot, revisionId)
+    const directory = path.join(filesRoot, revisionId)
+    // BUB-378: superseded revisions may have had their files pruned. Only a
+    // missing directory pays for the lookup, so live revisions are unaffected.
+    if (mustExist && !existsSync(directory) && revisionPruned(revisionId)) {
+      throw storeError('IMPORT_REVIEW_REVISION_PRUNED', 'Historical revision files have been pruned', 410)
+    }
+    return directory
+  }
+
+  function revisionPruned(revisionId) {
+    return Boolean(withDb(false, db => db.prepare(`
+      SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'import_review_pruned_revisions'
+    `).get() && db.prepare('SELECT 1 FROM import_review_pruned_revisions WHERE revision_id = ?').get(revisionId)))
   }
 
   function getRevision(revisionId) {
@@ -1201,7 +1218,7 @@ export function createImportReviewStore({
         throw error
       }
     })
-    mkdirSync(revisionDirectory(result.revision.id), { recursive: true })
+    mkdirSync(revisionDirectory(result.revision.id, { mustExist: false }), { recursive: true })
     return { ...result, missingFiles: uploadStatus(result.revision.id).missingFiles }
   }
 

@@ -56,6 +56,7 @@ const storageScripts = [
   'scripts/verify-review-process-isolation.mjs',
   'scripts/verify-review-memory.mjs',
   'scripts/verify-review-publication-content.mjs',
+  'scripts/verify-import-ops-prune.mjs',
 ]
 
 const registry = {

@@ -1,0 +1,387 @@
+// BUB-378: reclaim disk held by superseded Review revisions and by blobs that
+// nothing references any more. Owner 2026-12-07: the server need not keep
+// historical revision products; latest revisions and published papers stay.
+//
+// Design (see the BUB-378 plan doc):
+// - Revision directories follow a retention rule read from the database
+//   (restic forget style): superseded, not latest, not shipping-guarded, never
+//   in a promotion, no open issue, superseded for >= revisionGraceDays.
+// - Blobs follow mark-and-sweep (Docker Distribution / Nix style). Roots are
+//   every sha256 that a kept revision (files, manifest, approval, preview,
+//   sealed-publication/manifest.json), any other import-ops table or any table
+//   of the main database mentions. A blob is swept only after blobGraceDays
+//   without change (git gc.pruneExpire / GitLab online GC delay) and only if
+//   the roots, recomputed just before deletion, still do not mention it.
+// - Deletion records the revision as pruned in the database first, then
+//   renames the directory into a trash directory and removes it. Bytes are
+//   reported per inode, so hard links shared with kept files count as kept.
+// - One exclusive lock file serializes the CLI and the in-service daily job.
+import {
+  closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync,
+  readdirSync, renameSync, rmSync, statfsSync, unlinkSync, writeSync,
+} from 'node:fs'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+
+export const PRUNE_DEFAULTS = Object.freeze({ revisionGraceDays: 7, blobGraceDays: 14, orphanGraceDays: 14 })
+export const PRUNE_LOCK_FILE = '.prune.lock'
+export const PRUNE_TRASH_DIR = '.pruned-trash'
+export const PRUNE_POLICY_FILE = '.prune-policy.json'
+const DAY = 86400000
+const REVISION_DIR = /^rev-[a-f0-9-]{36}$/
+const SHA = /sha256:([0-9a-f]{64})/g
+const BLOB_KEY = /^[0-9a-f]{64}$/
+
+function pruneError(code, message) {
+  return Object.assign(new Error(message), { code })
+}
+
+function* walkFiles(directory) {
+  let entries
+  try { entries = readdirSync(directory, { withFileTypes: true }) } catch (error) {
+    if (error.code === 'ENOENT') return
+    throw error
+  }
+  for (const entry of entries) {
+    const full = path.join(directory, entry.name)
+    if (entry.isDirectory()) yield* walkFiles(full)
+    else if (entry.isFile()) yield full
+  }
+}
+
+function openReadOnly(dbPath) {
+  if (!existsSync(dbPath)) return null
+  const db = new DatabaseSync(dbPath, { readOnly: true })
+  db.exec('PRAGMA busy_timeout=5000')
+  return db
+}
+
+function tableNames(db) {
+  return db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`).all().map(row => row.name)
+}
+
+function markText(marks, value) {
+  if (typeof value !== 'string') return
+  for (const match of value.matchAll(SHA)) marks.add(match[1])
+}
+
+// ---- lock -----------------------------------------------------------------
+
+function processAlive(pid) {
+  try { process.kill(pid, 0); return true } catch (error) { return error.code === 'EPERM' }
+}
+
+export function acquirePruneLock(filesRoot, { owner = 'cli' } = {}) {
+  const lockPath = path.join(filesRoot, PRUNE_LOCK_FILE)
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const fd = openSync(lockPath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, 0o600)
+      writeSync(fd, JSON.stringify({ pid: process.pid, owner, at: new Date().toISOString() }))
+      closeSync(fd)
+      let released = false
+      return () => {
+        if (released) return
+        released = true
+        try { unlinkSync(lockPath) } catch (error) { if (error.code !== 'ENOENT') throw error }
+      }
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error
+      let holder = null
+      try { holder = JSON.parse(readFileSync(lockPath, 'utf8')) } catch { /* partial write: treat as held */ }
+      // Only a lock whose writer is gone on this host is stale.
+      if (attempt === 0 && Number.isInteger(holder?.pid) && !processAlive(holder.pid)) {
+        try { unlinkSync(lockPath) } catch (unlinkError) { if (unlinkError.code !== 'ENOENT') throw unlinkError }
+        continue
+      }
+      throw pruneError('IMPORT_OPS_PRUNE_LOCKED', `Another prune holds ${lockPath}${holder ? ` (pid ${holder.pid}, ${holder.owner})` : ''}`)
+    }
+  }
+  throw pruneError('IMPORT_OPS_PRUNE_LOCKED', `Another prune holds ${lockPath}`)
+}
+
+// ---- retention ----------------------------------------------------------------
+
+const KEEP_SQL = `
+  SELECT r.id, r.paper_id AS paperId, r.state, r.updated_at AS updatedAt,
+    CASE
+      WHEN p.latest_revision_id = r.id THEN 'latest'
+      WHEN r.state <> 'superseded' THEN 'state_' || r.state
+      WHEN EXISTS (SELECT 1 FROM import_review_shipping_guards g WHERE g.revision_id = r.id) THEN 'shipping_guard'
+      WHEN EXISTS (SELECT 1 FROM import_review_promotions m WHERE m.revision_id = r.id) THEN 'promotion'
+      WHEN EXISTS (SELECT 1 FROM import_review_publication_requests q WHERE q.revision_id = r.id
+        AND q.state IN ('pending', 'granted')) THEN 'publication_request'
+      WHEN EXISTS (SELECT 1 FROM import_review_issues i WHERE (i.revision_id = r.id OR i.resolution_revision_id = r.id)
+        AND i.state IN ('open', 'fixed_pending_review')) THEN 'open_issue'
+      -- An upload that names this one as its base still reads its files at finalize.
+      WHEN EXISTS (SELECT 1 FROM import_review_revisions c WHERE c.state = 'uploading' AND c.id <> r.id
+        AND (json_extract(c.manifest_json, '$.expectedBaseRevisionId') = r.id
+          OR json_extract(c.manifest_json, '$.confirmationRevision.baseRevisionId') = r.id)) THEN 'base_of_upload'
+      ELSE NULL
+    END AS keepReason
+  FROM import_review_revisions r JOIN import_review_papers p ON p.paper_id = r.paper_id`
+
+function revisionDecision(row, now, revisionGraceDays) {
+  if (row.keepReason) return row.keepReason
+  const updated = Date.parse(row.updatedAt)
+  if (!Number.isFinite(updated) || now - updated < revisionGraceDays * DAY) return 'grace'
+  return null
+}
+
+function prunedIds(db) {
+  const exists = db.prepare(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'import_review_pruned_revisions'`).get()
+  return new Set(exists ? db.prepare('SELECT revision_id FROM import_review_pruned_revisions').all().map(row => row.revision_id) : [])
+}
+
+// Roots for the blob sweep. Revisions listed in `deleting` are treated as gone.
+export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, deleting = new Set() }) {
+  const marks = new Set()
+  const ops = openReadOnly(opsDbPath)
+  if (!ops) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Review database is missing: ${opsDbPath}`)
+  const kept = new Set()
+  try {
+    const pruned = prunedIds(ops)
+    for (const row of ops.prepare(`SELECT id FROM import_review_revisions`).all()) {
+      if (!deleting.has(row.id) && !pruned.has(row.id)) kept.add(row.id)
+    }
+    for (const row of ops.prepare(`SELECT r.id, r.manifest_json, r.approval_receipt_json, v.payload_json, v.sealed_publication_manifest_digest
+      FROM import_review_revisions r LEFT JOIN import_review_product_previews v ON v.revision_id = r.id`).iterate()) {
+      if (!kept.has(row.id)) continue
+      markText(marks, row.manifest_json); markText(marks, row.approval_receipt_json)
+      markText(marks, row.payload_json); markText(marks, row.sealed_publication_manifest_digest)
+    }
+    for (const row of ops.prepare('SELECT revision_id, sha256 FROM import_review_files').iterate()) {
+      if (kept.has(row.revision_id)) markText(marks, row.sha256)
+    }
+    const revisionTables = new Set(['import_review_revisions', 'import_review_files', 'import_review_product_previews'])
+    for (const name of tableNames(ops)) {
+      if (revisionTables.has(name)) continue
+      for (const row of ops.prepare(`SELECT * FROM "${name.replaceAll('"', '""')}"`).iterate()) {
+        for (const value of Object.values(row)) markText(marks, value)
+      }
+    }
+  } finally { ops.close() }
+  // Sealed publication files are not rows of import_review_files; their
+  // manifest lives in the kept revision directory.
+  let sealedManifests = 0
+  for (const id of kept) {
+    const manifest = path.join(filesRoot, id, 'sealed-publication', 'manifest.json')
+    let text
+    try { text = readFileSync(manifest, 'utf8') } catch (error) {
+      if (error.code === 'ENOENT' || error.code === 'ENOTDIR') continue
+      throw error
+    }
+    markText(marks, text)
+    sealedManifests += 1
+  }
+  for (const dbPath of mainDbPaths) {
+    const db = openReadOnly(dbPath)
+    if (!db) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Main database is missing: ${dbPath}`)
+    try {
+      for (const name of tableNames(db)) {
+        for (const row of db.prepare(`SELECT * FROM "${name.replaceAll('"', '""')}"`).iterate()) {
+          for (const value of Object.values(row)) markText(marks, value)
+        }
+      }
+    } finally { db.close() }
+  }
+  return { marks, keptRevisions: kept.size, sealedManifests }
+}
+
+// ---- plan -------------------------------------------------------------------
+
+function addInode(inodes, stat, group) {
+  const key = `${stat.dev}:${stat.ino}`
+  const node = inodes.get(key) || { size: stat.size, blocks: stat.blocks * 512, nlink: stat.nlink, links: new Map() }
+  node.links.set(group, (node.links.get(group) || 0) + 1)
+  inodes.set(key, node)
+}
+
+function diskUsage(target) {
+  try {
+    const stat = statfsSync(target)
+    return { totalBytes: stat.blocks * stat.bsize, freeBytes: stat.bavail * stat.bsize }
+  } catch { return null }
+}
+
+export function planImportOpsPrune({
+  opsDbPath, mainDbPaths = [], filesRoot, blobRoot = null, now = Date.now(),
+  revisionGraceDays = PRUNE_DEFAULTS.revisionGraceDays, blobGraceDays = PRUNE_DEFAULTS.blobGraceDays,
+  orphanGraceDays = PRUNE_DEFAULTS.orphanGraceDays, includeOrphans = false, includeBlobs = true,
+}) {
+  const ops = openReadOnly(opsDbPath)
+  if (!ops) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Review database is missing: ${opsDbPath}`)
+  const rows = new Map()
+  let pruned
+  try {
+    pruned = prunedIds(ops)
+    for (const row of ops.prepare(KEEP_SQL).all()) rows.set(row.id, row)
+  } finally { ops.close() }
+
+  const keptByReason = {}
+  const revisions = []
+  const orphans = []
+  const inodes = new Map()
+  const directories = existsSync(filesRoot) ? readdirSync(filesRoot, { withFileTypes: true }) : []
+  for (const entry of directories) {
+    if (!entry.isDirectory() || !REVISION_DIR.test(entry.name)) continue
+    const directory = path.join(filesRoot, entry.name)
+    const row = rows.get(entry.name)
+    let group
+    let reason
+    if (!row) {
+      const age = now - lstatSync(directory).mtimeMs
+      reason = pruned.has(entry.name) ? null : (!includeOrphans ? 'orphan_not_requested' : age < orphanGraceDays * DAY ? 'orphan_grace' : null)
+      group = reason ? 'keep' : 'orphan'
+      if (!reason) orphans.push({ id: entry.name, directory })
+    } else {
+      reason = pruned.has(entry.name) ? null : revisionDecision(row, now, revisionGraceDays)
+      group = reason ? 'keep' : 'revision'
+      if (!reason) revisions.push({ id: row.id, paperId: row.paperId, updatedAt: row.updatedAt, directory })
+    }
+    if (reason) keptByReason[reason] = (keptByReason[reason] || 0) + 1
+    for (const file of walkFiles(directory)) addInode(inodes, lstatSync(file), group)
+  }
+  // Everything else under filesRoot (source intakes, upload parts) holds its links.
+  for (const entry of directories) {
+    if (entry.isDirectory() && REVISION_DIR.test(entry.name)) continue
+    if (entry.name === PRUNE_TRASH_DIR) continue
+    const full = path.join(filesRoot, entry.name)
+    if (entry.isDirectory()) for (const file of walkFiles(full)) addInode(inodes, lstatSync(file), 'keep')
+  }
+
+  const blobs = []
+  const blobSummary = { total: 0, referenced: 0, grace: 0, unreferenced: 0, skipped: null }
+  let roots = null
+  if (includeBlobs && blobRoot && existsSync(blobRoot)) {
+    const deleting = new Set([...revisions.map(item => item.id), ...orphans.map(item => item.id)])
+    roots = collectBlobRoots({ opsDbPath, mainDbPaths, filesRoot, deleting })
+    for (const file of walkFiles(blobRoot)) {
+      const stat = lstatSync(file)
+      const name = path.basename(file)
+      blobSummary.total += 1
+      if (!BLOB_KEY.test(name) || path.basename(path.dirname(file)) !== 'sha256') {
+        addInode(inodes, stat, 'keep'); blobSummary.referenced += 1; continue
+      }
+      if (roots.marks.has(name)) { addInode(inodes, stat, 'keep'); blobSummary.referenced += 1; continue }
+      if (now - Math.max(stat.mtimeMs, stat.ctimeMs) < blobGraceDays * DAY) {
+        addInode(inodes, stat, 'keep'); blobSummary.grace += 1; continue
+      }
+      addInode(inodes, stat, 'blob')
+      blobSummary.unreferenced += 1
+      blobs.push({ sha256: `sha256:${name}`, file, byteLength: stat.size })
+    }
+  } else if (includeBlobs && blobRoot) blobSummary.skipped = 'blob root is absent'
+  else blobSummary.skipped = 'blob sweep disabled'
+
+  // Freed space per inode: only when every link sits in a deleted group.
+  const estimate = { apparentBytes: 0, allocatedBytes: 0, pinnedApparentBytes: 0 }
+  for (const node of inodes.values()) {
+    const deleted = (node.links.get('revision') || 0) + (node.links.get('orphan') || 0) + (node.links.get('blob') || 0)
+    if (!deleted) continue
+    if (deleted >= node.nlink) { estimate.apparentBytes += node.size; estimate.allocatedBytes += node.blocks }
+    else estimate.pinnedApparentBytes += node.size
+  }
+  return {
+    schemaVersion: 'import-ops-prune-plan-v1', at: new Date(now).toISOString(),
+    policy: { revisionGraceDays, blobGraceDays, orphanGraceDays, includeOrphans, includeBlobs },
+    revisions, orphans, blobs, keptByReason, blobSummary,
+    roots: roots && { distinct: roots.marks.size, keptRevisions: roots.keptRevisions, sealedManifests: roots.sealedManifests },
+    estimate, disk: diskUsage(filesRoot),
+  }
+}
+
+// ---- apply ------------------------------------------------------------------
+
+function recordPruned(db, revisionId, now) {
+  // Re-check the retention rule inside the write transaction; any change since
+  // the plan (new latest, new issue, promotion) keeps the revision.
+  const row = db.prepare(`${KEEP_SQL} WHERE r.id = ?`).get(revisionId)
+  if (!row || revisionDecision(row, now, 0)) return false
+  db.prepare(`INSERT OR IGNORE INTO import_review_pruned_revisions (revision_id, paper_id, pruned_at)
+    VALUES (?, ?, ?)`).run(revisionId, row.paperId, new Date(now).toISOString())
+  return true
+}
+
+function moveToTrash(trash, source, name) {
+  mkdirSync(trash, { recursive: true, mode: 0o700 })
+  const destination = path.join(trash, `${name}-${process.pid}-${Date.now()}`)
+  renameSync(source, destination)
+  return destination
+}
+
+export function applyImportOpsPrune(plan, {
+  opsDbPath, mainDbPaths = [], filesRoot, blobRoot = null, now = Date.now(), log = () => {},
+}) {
+  const trash = path.join(filesRoot, PRUNE_TRASH_DIR)
+  const before = diskUsage(filesRoot)
+  const result = { revisions: 0, revisionsKept: 0, orphans: 0, blobs: 0, blobsKept: 0, errors: [] }
+  const db = new DatabaseSync(opsDbPath)
+  try {
+    db.exec('PRAGMA busy_timeout=5000')
+    for (const item of plan.revisions) {
+      const directory = path.join(filesRoot, item.id)
+      try {
+        db.exec('BEGIN IMMEDIATE')
+        let recorded
+        try {
+          recorded = recordPruned(db, item.id, now)
+          db.exec('COMMIT')
+        } catch (error) { db.exec('ROLLBACK'); throw error }
+        if (!recorded) { result.revisionsKept += 1; continue }
+        // The database says pruned before the bytes go; a crash here leaves a
+        // directory that the next run removes as an already-pruned revision.
+        if (existsSync(directory)) rmSync(moveToTrash(trash, directory, item.id), { recursive: true, force: true })
+        result.revisions += 1
+        log({ event: 'import-ops-prune-revision', revisionId: item.id, paperId: item.paperId })
+      } catch (error) {
+        result.errors.push({ revisionId: item.id, message: error.message })
+      }
+    }
+  } finally { db.close() }
+  for (const item of plan.orphans) {
+    try {
+      const directory = path.join(filesRoot, item.id)
+      if (existsSync(directory)) rmSync(moveToTrash(trash, directory, item.id), { recursive: true, force: true })
+      result.orphans += 1
+      log({ event: 'import-ops-prune-orphan', revisionId: item.id })
+    } catch (error) { result.errors.push({ revisionId: item.id, message: error.message }) }
+  }
+  if (plan.blobs.length && blobRoot) {
+    // Recompute the roots now: anything referenced since the plan stays.
+    const roots = collectBlobRoots({ opsDbPath, mainDbPaths, filesRoot })
+    for (const blob of plan.blobs) {
+      const hex = blob.sha256.slice(7)
+      const file = path.join(blobRoot, 'eqb-blobs', 'v1', 'sha256', hex)
+      try {
+        if (roots.marks.has(hex)) { result.blobsKept += 1; continue }
+        const stat = lstatSync(file)
+        if (!stat.isFile() || now - Math.max(stat.mtimeMs, stat.ctimeMs) < plan.policy.blobGraceDays * DAY) { result.blobsKept += 1; continue }
+        unlinkSync(file)
+        result.blobs += 1
+      } catch (error) {
+        if (error.code === 'ENOENT') continue
+        result.errors.push({ sha256: blob.sha256, message: error.message })
+      }
+    }
+  }
+  if (existsSync(trash)) rmSync(trash, { recursive: true, force: true })
+  const after = diskUsage(filesRoot)
+  return { ...result, disk: { before, after, freedBytes: before && after ? after.freeBytes - before.freeBytes : null } }
+}
+
+// ---- policy switch for the in-service job -------------------------------------
+
+export function readPrunePolicy(filesRoot) {
+  try {
+    const value = JSON.parse(readFileSync(path.join(filesRoot, PRUNE_POLICY_FILE), 'utf8'))
+    return value?.mode === 'apply' ? 'apply' : 'dry-run'
+  } catch { return 'dry-run' }
+}
+
+export function summarizePrunePlan(plan) {
+  return {
+    at: plan.at, policy: plan.policy, revisions: plan.revisions.length, orphans: plan.orphans.length,
+    blobs: plan.blobs.length, keptByReason: plan.keptByReason, blobSummary: plan.blobSummary, roots: plan.roots,
+    estimate: plan.estimate, disk: plan.disk,
+  }
+}

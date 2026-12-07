@@ -1,0 +1,294 @@
+#!/usr/bin/env node
+// BUB-378 regression: pruning superseded Review revisions and unreferenced blobs
+// never touches what is still in use. Synthetic database rows and files only.
+//   1. retention: latest, live states, promotion, shipping guard, publication
+//      request, open issue, base of an open upload and the grace period keep;
+//   2. hard links shared with kept files survive; freed bytes count per inode;
+//   3. blob roots: kept files, sealed-publication manifest, main-database
+//      publication records; young blobs stay; others go;
+//   4. apply re-checks inside the transaction (a revision made latest after the
+//      plan stays); records the prune; the store answers 410, not 500;
+//   5. one exclusive lock; the CLI dry run deletes nothing; --auto obeys the policy;
+//   6. with a real finalized paper: after its superseded revision is pruned the
+//      Review list, paper detail and latest preview still answer 200, and a
+//      preview of the pruned revision answers 410 (never 500).
+import assert from 'node:assert/strict'
+import './lib/reviewTestLockRoot.mjs'
+import { spawnSync } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
+import {
+  existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'node:http'
+import { createImportReviewStore, reviewBundleDigest } from '../server/import-review/importReviewStore.mjs'
+import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
+import { runRoutes } from '../server/router/index.mjs'
+import { freezeReviewFixture, finalizeReviewFixture, reviewFixtureManifest } from './lib/reviewPublicationFixture.mjs'
+import {
+  acquirePruneLock, applyImportOpsPrune, planImportOpsPrune, PRUNE_POLICY_FILE,
+} from '../server/import-review/importOpsPrune.mjs'
+import { startImportOpsPruneSchedule } from '../server/import-review/importOpsPruneSchedule.mjs'
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = mkdtempSync(path.join(tmpdir(), 'eqb-prune-'))
+const DAY = 86400000
+const now = Date.now() + 30 * DAY // every file on disk is >= 30 days old relative to `now`
+const iso = days => new Date(now - days * DAY).toISOString()
+const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+const rev = () => `rev-${randomUUID()}`
+
+try {
+  const opsDbPath = path.join(root, 'import-ops.sqlite')
+  const mainDbPath = path.join(root, 'question-bank.sqlite')
+  const filesRoot = path.join(root, 'files')
+  const blobRoot = path.join(root, 'blobs')
+  const blobDir = path.join(blobRoot, 'eqb-blobs', 'v1', 'sha256')
+  mkdirSync(blobDir, { recursive: true })
+  const store = createImportReviewStore({ dbPath: opsDbPath, filesRoot, rendererBuildId: 'prune-fixture' })
+  await store.ready?.()
+
+  const db = new DatabaseSync(opsDbPath)
+  db.exec('PRAGMA foreign_keys = OFF')
+  const ids = {
+    latest: rev(), prunable: rev(), recent: rev(), promoted: rev(), guarded: rev(), requested: rev(),
+    issue: rev(), base: rev(), uploading: rev(), uploadingTarget: rev(), laterLatest: rev(), pruned: rev(),
+  }
+  let number = 0
+  const insert = (id, state, updatedDaysAgo, manifest = {}, paperId = 'paper-a') => db.prepare(`
+    INSERT INTO import_review_revisions (id, paper_id, revision_number, state, source_digest, candidate_digest,
+      visible_structure_digest, bundle_digest, producer_build_id, manifest_json, created_at, updated_at)
+    VALUES (?, ?, ?, ?, 'sha256:s', 'sha256:c', 'sha256:v', 'sha256:b', 'fixture', ?, ?, ?)
+  `).run(id, paperId, ++number, state, JSON.stringify(manifest), iso(updatedDaysAgo), iso(updatedDaysAgo))
+  db.prepare(`INSERT INTO import_review_papers (paper_id, paper_name, latest_revision_id, created_at, updated_at)
+    VALUES ('paper-a', 'A', ?, ?, ?), ('paper-b', 'B', ?, ?, ?)`).run(ids.latest, iso(60), iso(1), ids.laterLatest, iso(60), iso(1))
+  insert(ids.latest, 'approved', 1)
+  insert(ids.prunable, 'superseded', 20)
+  insert(ids.recent, 'superseded', 2)
+  insert(ids.promoted, 'superseded', 20)
+  insert(ids.guarded, 'superseded', 20)
+  insert(ids.requested, 'superseded', 20)
+  insert(ids.issue, 'superseded', 20)
+  insert(ids.base, 'superseded', 20)
+  insert(ids.uploading, 'uploading', 40, { expectedBaseRevisionId: ids.base })
+  insert(ids.uploadingTarget, 'superseded', 20, {}, 'paper-b')
+  insert(ids.laterLatest, 'awaiting_review', 1, {}, 'paper-b')
+  insert(ids.pruned, 'superseded', 20)
+  db.prepare(`INSERT INTO import_review_promotions (id, paper_id, revision_id, approval_id, source_digest, candidate_digest,
+    visible_structure_digest, analysis_digest, bundle_digest, guard_id, state, requested_by, requested_at, updated_at)
+    VALUES ('prom-1', 'paper-a', ?, 'appr-1', 's', 'c', 'v', 'a', 'b', 'guard-x', 'published', 'owner', ?, ?)`).run(ids.promoted, iso(20), iso(20))
+  db.prepare(`INSERT INTO import_review_shipping_guards (id, paper_id, revision_id, approval_id, acquired_by, acquired_at)
+    VALUES ('guard-1', 'paper-a', ?, 'appr-2', 'owner', ?)`).run(ids.guarded, iso(20))
+  db.prepare(`INSERT INTO import_review_publication_requests (id, paper_id, revision_id, source_digest, candidate_digest,
+    visible_structure_digest, analysis_digest, bundle_digest, renderer_build_id, secret_hash, requested_by, state,
+    created_at, expires_at, updated_at) VALUES ('req-1', 'paper-a', ?, 's', 'c', 'v', 'a', 'b', 'r', 'h', 'agent', 'pending', ?, ?, ?)`)
+    .run(ids.requested, iso(20), iso(-1), iso(20))
+  db.prepare(`INSERT INTO import_review_issues (id, paper_id, revision_id, surface, message, state, created_by, created_at, updated_at)
+    VALUES ('issue-1', 'paper-a', ?, 'screen', 'm', 'open', 'owner', ?, ?)`).run(ids.issue, iso(20), iso(20))
+  db.prepare(`INSERT INTO import_review_pruned_revisions (revision_id, paper_id, pruned_at) VALUES (?, 'paper-a', ?)`).run(ids.pruned, iso(5))
+
+  // Files. `shared` is one inode in the latest and in the prunable revision.
+  const write = (id, file, bytes) => {
+    const target = path.join(filesRoot, id, file)
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, bytes)
+    return target
+  }
+  for (const id of Object.values(ids)) if (id !== ids.pruned) write(id, 'config.json', Buffer.from(`{"id":"${id}"}`))
+  const shared = Buffer.alloc(300_000, 1)
+  const unique = Buffer.alloc(200_000, 2)
+  const sharedPath = write(ids.latest, 'audio.mp3', shared)
+  mkdirSync(path.join(filesRoot, ids.prunable), { recursive: true })
+  linkSync(sharedPath, path.join(filesRoot, ids.prunable, 'audio.mp3'))
+  const uniquePath = write(ids.prunable, 'source.pdf', unique)
+  db.prepare(`INSERT INTO import_review_files (revision_id, path, sha256, byte_length, media_type, role, uploaded_at)
+    VALUES (?, 'audio.mp3', ?, ?, 'audio/mpeg', 'audio', ?), (?, 'audio.mp3', ?, ?, 'audio/mpeg', 'audio', ?),
+           (?, 'source.pdf', ?, ?, 'application/pdf', 'source', ?)`)
+    .run(ids.latest, `sha256:${sha(shared)}`, shared.length, iso(1), ids.prunable, `sha256:${sha(shared)}`, shared.length, iso(20),
+      ids.prunable, `sha256:${sha(unique)}`, unique.length, iso(20))
+  db.close()
+
+  // Blobs: adopted hard links like the real store, plus standalone ones.
+  linkSync(sharedPath, path.join(blobDir, sha(shared)))
+  linkSync(uniquePath, path.join(blobDir, sha(unique)))
+  const blob = (bytes, mtimeDaysAgo = 30) => {
+    const file = path.join(blobDir, sha(bytes))
+    writeFileSync(file, bytes)
+    const at = (now - mtimeDaysAgo * DAY) / 1000
+    utimesSync(file, at, at)
+    return sha(bytes)
+  }
+  const sealedOnly = blob(Buffer.from('sealed source asset'))
+  mkdirSync(path.join(filesRoot, ids.latest, 'sealed-publication'), { recursive: true })
+  writeFileSync(path.join(filesRoot, ids.latest, 'sealed-publication', 'manifest.json'),
+    JSON.stringify({ files: [{ path: 'canonical/source-asset.bin', sha256: `sha256:${sealedOnly}` }] }))
+  const published = blob(Buffer.from('published product of an older asset version'))
+  const young = blob(Buffer.from('just adopted, not yet in any table'), 3)
+  const dead = blob(Buffer.alloc(100_000, 3))
+  const main = new DatabaseSync(mainDbPath)
+  main.exec(`CREATE TABLE paper_import_runs (id TEXT, publish_report_json TEXT)`)
+  main.prepare(`INSERT INTO paper_import_runs VALUES ('run-1', ?)`).run(JSON.stringify({ fileStorage: { files: { x: { sha256: `sha256:${published}` } } } }))
+  main.close()
+  // An orphan directory without a database row.
+  const orphan = rev()
+  write(orphan, 'config.json', Buffer.from('{}'))
+  const orphanAt = (Date.now() - 20 * DAY) / 1000
+  utimesSync(path.join(filesRoot, orphan), orphanAt, orphanAt)
+  // A leftover directory of an already-pruned revision (crash after the record).
+  write(ids.pruned, 'leftover.bin', Buffer.from('left over'))
+
+  const options = { opsDbPath, mainDbPaths: [mainDbPath], filesRoot, blobRoot, now }
+
+  // 1–3. Plan.
+  const plan = planImportOpsPrune(options)
+  assert.deepEqual(plan.revisions.map(item => item.id).sort(), [ids.prunable, ids.pruned, ids.uploadingTarget].sort(),
+    'only superseded revisions without any keep reason are planned')
+  assert.deepEqual(plan.keptByReason, {
+    latest: 2, state_uploading: 1, grace: 1, promotion: 1, shipping_guard: 1, publication_request: 1,
+    open_issue: 1, base_of_upload: 1, orphan_not_requested: 1,
+  })
+  assert.deepEqual(plan.orphans, [], 'orphans need --include-orphans')
+  assert.deepEqual(plan.blobs.map(item => item.sha256).sort(), [`sha256:${dead}`, `sha256:${sha(unique)}`].sort(),
+    'blobs referenced by kept files, sealed manifests or publications stay; young blobs stay')
+  assert.equal(plan.blobSummary.grace, 1)
+  assert.equal(plan.estimate.apparentBytes, unique.length + 100_000 + 'left over'.length
+    + `{"id":"${ids.prunable}"}`.length + `{"id":"${ids.uploadingTarget}"}`.length,
+  'freed bytes count each inode once and never the shared audio')
+  assert.equal(plan.estimate.pinnedApparentBytes, shared.length, 'the shared inode is reported as pinned')
+  assert.ok(plan.estimate.allocatedBytes > 0 && plan.disk.freeBytes > 0)
+
+  // 4. Apply re-checks: make one planned revision the latest of its paper.
+  const change = new DatabaseSync(opsDbPath)
+  change.prepare(`UPDATE import_review_papers SET latest_revision_id = ? WHERE paper_id = 'paper-b'`).run(ids.uploadingTarget)
+  change.close()
+  const release = acquirePruneLock(filesRoot)
+  assert.throws(() => acquirePruneLock(filesRoot), { code: 'IMPORT_OPS_PRUNE_LOCKED' }, 'a second prune cannot start')
+  const applied = applyImportOpsPrune(plan, options)
+  release()
+  assert.deepEqual(applied.errors, [])
+  assert.equal(applied.revisions, 2)
+  assert.equal(applied.revisionsKept, 1, 'a revision made latest after the plan is kept')
+  assert.equal(applied.blobs, 2)
+  assert.ok(existsSync(path.join(filesRoot, ids.uploadingTarget, 'config.json')))
+  assert.ok(!existsSync(path.join(filesRoot, ids.prunable)) && !existsSync(path.join(filesRoot, ids.pruned)))
+  assert.ok(!existsSync(path.join(filesRoot, '.pruned-trash')))
+  assert.deepEqual(readFileSync(sharedPath), shared, 'the latest revision keeps its hard-linked audio')
+  assert.deepEqual(readFileSync(path.join(blobDir, sha(shared))), shared)
+  for (const hex of [sealedOnly, published, young]) assert.ok(existsSync(path.join(blobDir, hex)), `blob ${hex.slice(0, 8)} stays`)
+  assert.ok(!existsSync(path.join(blobDir, dead)))
+  const check = new DatabaseSync(opsDbPath, { readOnly: true })
+  assert.ok(check.prepare('SELECT 1 FROM import_review_pruned_revisions WHERE revision_id = ?').get(ids.prunable))
+  assert.ok(!check.prepare('SELECT 1 FROM import_review_pruned_revisions WHERE revision_id = ?').get(ids.uploadingTarget))
+  assert.ok(check.prepare('SELECT 1 FROM import_review_revisions WHERE id = ?').get(ids.prunable), 'the revision row stays')
+  check.close()
+  assert.throws(() => store.revisionDirectory(ids.prunable), error => error.code === 'IMPORT_REVIEW_REVISION_PRUNED' && error.status === 410)
+  assert.equal(store.revisionDirectory(ids.latest), path.join(filesRoot, ids.latest))
+  assert.equal(store.revisionDirectory(rev(), { mustExist: false }).startsWith(filesRoot), true)
+
+  // A second plan finds nothing more to do in revisions; the orphan needs the flag.
+  const again = planImportOpsPrune({ ...options, includeOrphans: true })
+  assert.deepEqual(again.revisions, [])
+  assert.deepEqual(again.orphans.map(item => item.id), [orphan])
+
+  // 5. CLI: dry run deletes nothing; --auto obeys the policy file.
+  const env = {
+    ...process.env, QUESTION_BANK_IMPORT_OPS_DB: opsDbPath, QUESTION_BANK_IMPORT_OPS_ROOT: filesRoot,
+    QUESTION_BANK_BLOB_ROOT: blobRoot, QUESTION_BANK_DB: mainDbPath, QUESTION_BANK_FILE_STORE: 'local',
+  }
+  const cli = (...args) => spawnSync(process.execPath, [path.join(rootDir, 'scripts/prune-import-ops.mjs'), ...args],
+    { env, encoding: 'utf8' })
+  const dry = cli('--include-orphans')
+  assert.equal(dry.status, 0, dry.stderr)
+  assert.equal(JSON.parse(dry.stdout).mode, 'dry-run')
+  assert.equal(JSON.parse(dry.stdout).orphans, 1)
+  assert.ok(existsSync(path.join(filesRoot, orphan)), 'dry run deletes nothing')
+  const auto = cli('--auto')
+  assert.equal(auto.status, 0, auto.stderr)
+  assert.equal(JSON.parse(auto.stdout).mode, 'dry-run', '--auto dry-runs without the policy file')
+  assert.equal(cli('--enable-auto').status, 0)
+  assert.equal(JSON.parse(readFileSync(path.join(filesRoot, PRUNE_POLICY_FILE), 'utf8')).mode, 'apply')
+  assert.equal(JSON.parse(cli('--auto').stdout).mode, 'apply')
+  assert.equal(cli('--disable-auto').status, 0)
+  assert.ok(!existsSync(path.join(filesRoot, PRUNE_POLICY_FILE)))
+  assert.equal(cli('--bogus').status, 2)
+
+  // The schedule is off by env and otherwise starts unref'd without running.
+  const spawned = []
+  const off = startImportOpsPruneSchedule({ rootDir, env: { QUESTION_BANK_IMPORT_OPS_PRUNE: 'off' }, spawnProcess: (...a) => spawned.push(a) })
+  off.stop()
+  const on = startImportOpsPruneSchedule({ rootDir, env: {}, firstDelayMs: 60_000, spawnProcess: (...a) => spawned.push(a) })
+  on.stop()
+  assert.equal(spawned.length, 0)
+  await realPaperCheck()
+  console.log('verify-import-ops-prune: ok')
+} finally {
+  rmSync(root, { recursive: true, force: true })
+}
+
+async function realPaperCheck() {
+  const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+  let makeReviewRoot
+  try {
+    process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
+    ;({ makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs'))
+  } finally {
+    if (previous === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+    else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = previous
+  }
+  const output = path.join(root, 'real')
+  const dbPath = path.join(output, 'review.sqlite')
+  const filesRoot = path.join(output, 'files')
+  const store = createImportReviewStore({ dbPath, filesRoot, rendererBuildId: 'fixture-original-renderer' })
+  await store.ready()
+  const paperId = 'paper-prune-real'
+  const fixture = makeReviewRoot(path.join(output, 'source'), paperId, undefined, { listening: true })
+  const projection = freezeReviewFixture(fixture.reviewRoot)
+  const first = finalizeReviewFixture({ directory: fixture.reviewRoot, output, projection, store, approve: false })
+  const manifest = { ...reviewFixtureManifest(fixture.reviewRoot, projection),
+    producerBuildId: 'prune-fixture-second', expectedBaseRevisionId: first.revision.id }
+  manifest.bundleDigest = reviewBundleDigest(manifest)
+  const second = finalizeReviewFixture({ directory: fixture.reviewRoot, output, manifest, projection, store, approve: false })
+  assert.equal(store.getRevision(first.revision.id).state, 'superseded')
+  const age = new DatabaseSync(dbPath)
+  age.prepare('UPDATE import_review_revisions SET updated_at = ? WHERE id = ?').run(new Date(Date.now() - 10 * DAY).toISOString(), first.revision.id)
+  age.close()
+  const options = { opsDbPath: dbPath, mainDbPaths: [], filesRoot, blobRoot: null, includeBlobs: false }
+  const plan = planImportOpsPrune(options)
+  assert.deepEqual(plan.revisions.map(item => item.id), [first.revision.id])
+  assert.ok(plan.estimate.pinnedApparentBytes >= 0)
+  const applied = applyImportOpsPrune(plan, options)
+  assert.equal(applied.revisions, 1)
+  assert.ok(existsSync(path.join(filesRoot, second.revision.id)))
+
+  const fresh = createImportReviewStore({ dbPath, filesRoot, rendererBuildId: 'fixture-original-renderer' })
+  await fresh.ready()
+  const routes = createImportReviewRoutes({ getStore: () => fresh })
+  const server = createServer(async (request, response) => {
+    const context = {
+      session: { role: 'owner', accountKind: 'human', username: 'synthetic-owner' },
+      sendJson(target, status, body) { target.writeHead(status, { 'content-type': 'application/json' }); target.end(JSON.stringify(body)) },
+    }
+    if (!await runRoutes(routes, { request, response, context, url: new URL(request.url, 'http://fixture') })) response.writeHead(404).end()
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const get = async url => {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}${url}`)
+      return { status: response.status, body: await response.text() }
+    }
+    const list = await get('/api/import-reviews')
+    assert.equal(list.status, 200, list.body)
+    assert.match(list.body, new RegExp(paperId))
+    const detail = await get(`/api/import-reviews/papers/${paperId}`)
+    assert.equal(detail.status, 200, detail.body)
+    assert.match(detail.body, new RegExp(second.revision.id))
+    const latest = await get(`/api/import-review-preview/revisions/${second.revision.id}/consumption`)
+    assert.equal(latest.status, 200, latest.body.slice(0, 300))
+    const old = await get(`/api/import-review-preview/revisions/${first.revision.id}/consumption`)
+    assert.equal(old.status, 410, old.body.slice(0, 300))
+    assert.equal(JSON.parse(old.body).code, 'IMPORT_REVIEW_REVISION_PRUNED')
+  } finally { await new Promise(resolve => server.close(resolve)) }
+}

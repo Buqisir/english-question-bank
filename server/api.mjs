@@ -43,6 +43,7 @@ import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.m
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
 import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudioFile } from './paper-import/paperAssetStatic.mjs'
 import { configuredBlobStore, loadStoredPlayback } from './paper-import/blobStore.mjs'
+import { startImportOpsPruneSchedule } from './import-review/importOpsPruneSchedule.mjs'
 import { createQuestionGroupRoutes } from './question-bank/questionGroupRoutes.mjs'
 import { createPaperSetRoutes } from './paper-sets/routes.mjs'
 import { createAiProxyRoutes } from './ai-proxy/routes.mjs'
@@ -4313,7 +4314,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     backfillStore: createAutomaticReviewSubjectBackfillStore({ dbPath: importReviewDbPath, filesRoot: importReviewFilesRoot }),
     onError(error) { console.error('[review-compatibility]', error.code || 'WORKER_FAILED') },
   })
-  server.once('close', () => { singlePaperPromotionService.stop(); void compatibilityWorker.stop() })
+  // BUB-378: daily prune pass in a child process; dry-run until the Owner enables it.
+  const importOpsPrune = startImportOpsPruneSchedule({ rootDir })
+  server.once('close', () => { singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within
   // SHUTDOWN_DRAIN_MS, then close Chromium ourselves and exit. Must stay below
