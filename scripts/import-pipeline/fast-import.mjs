@@ -61,7 +61,7 @@ import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
-import { WORKER_TIERS, createNextFeed, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -456,10 +456,10 @@ async function prep(ctx, args) {
     return { workers: workersPlan.length }
   })
   const workersPlan = readJson(path.join(ctx.fast, 'round1.json'))
-  say(`\n第一轮：并行派发 ${plan.workers} 个 worker（complexity medium），提示词如下；全部完成后运行 after-proofread。`)
+  say(`\n第一轮：并行派发 ${plan.workers} 个 worker（题卷页 small，答案页 medium），提示词如下；全部完成后运行 after-proofread。`)
   for (const [index, worker] of workersPlan.entries()) {
     say(`\n--- worker ${index + 1}（${worker.pages.join(', ')}）\n${worker.prompt}`)
-    enqueue(nextFeed, { kind: 'worker', round: 1, label: `worker ${index + 1}`, tier: WORKER_TIERS['ocr-proofread'],
+    enqueue(nextFeed, { kind: 'worker', round: 1, label: `worker ${index + 1}`, tier: proofreadTier(worker.pages),
       pages: worker.pages, outputs: worker.outputs.map(file => path.relative(root, file)), prompt: worker.prompt })
   }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId}`)
@@ -849,7 +849,7 @@ async function afterProofread(ctx, args) {
   }
   const prompts = round2Prompts(ctx)
   writeJson(path.join(ctx.fast, 'round2.json'), prompts)
-  say(`\n第二轮：并行派发 ${prompts.length} 个 worker（complexity medium）。全部完成后运行 finish。`)
+  say(`\n第二轮：并行派发 ${prompts.length} 个 worker（tier 见 next.json）。全部完成后运行 finish。`)
   for (const { label, prompt, outputs, kind } of prompts) {
     say(`\n--- ${label}\n${prompt}`)
     enqueue(nextFeed, { kind: 'worker', round: 2, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })

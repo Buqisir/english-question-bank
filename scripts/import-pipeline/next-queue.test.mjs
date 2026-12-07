@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { NEXT_SCHEMA, WORKER_TIERS, createNextFeed, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { NEXT_SCHEMA, WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
 
 test('next.json carries the queue and the one next command', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'eqb-next-'))
@@ -16,7 +16,9 @@ test('next.json carries the queue and the one next command', () => {
     assert.equal(document.schemaVersion, NEXT_SCHEMA)
     assert.equal(document.writtenAt, '2026-12-07T11:00:00Z')
     assert.equal(document.queue.length, 1)
-    assert.equal(document.queue[0].tier, 'medium')
+    assert.equal(document.queue[0].tier, 'small')
+    assert.equal(proofreadTier(['question-source-1-p01', 'question-source-1-p02']), 'small')
+    assert.equal(proofreadTier(['question-source-1-p08', 'official-answers-2-p01']), 'medium')
     assert.match(document.next, /after-proofread paper-x$/u)
   } finally {
     rmSync(dir, { recursive: true, force: true })

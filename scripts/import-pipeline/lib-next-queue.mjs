@@ -9,14 +9,22 @@ import path from 'node:path'
 export const NEXT_SCHEMA = 'fast-import-next-v1'
 
 // Model tier per worker kind. small = Haiku-class, medium = Sonnet-class, strong = the
-// orchestrator's model. Round-1 OCR proofreading stays medium until a comparison shows a
-// smaller model misses no more corrections (2024 全国甲卷 trial, 2026-12-07).
+// orchestrator's model. Owner 2026-12-07 after two same-prompt comparisons (2024 全国甲卷,
+// 2025 青岛一模): question-page OCR proofreading and search metadata go to small; answer
+// pages stay medium (Haiku dropped an answer and left a column unmerged there), and so do
+// summaries and listening explanations.
 export const WORKER_TIERS = Object.freeze({
-  'ocr-proofread': 'medium',
+  'ocr-proofread': 'small',
+  'ocr-proofread-answers': 'medium',
   summaries: 'medium',
-  'search-metadata': 'medium',
+  'search-metadata': 'small',
   'listening-analysis': 'medium',
 })
+
+// Round-1 tier for one worker: any answer page in its share keeps it medium.
+export function proofreadTier(pages) {
+  return pages.some(page => /^official-answers-/u.test(page)) ? WORKER_TIERS['ocr-proofread-answers'] : WORKER_TIERS['ocr-proofread']
+}
 
 export function createNextFeed() {
   return { queue: [], next: null }

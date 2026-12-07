@@ -44,7 +44,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 | kind | 做什么 |
 |---|---|
-| `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 由你自己做。worker 只写 `outputs` 里的文件。 |
+| `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 由你自己做。worker 只写 `outputs` 里的文件。haiku worker 可能不交回报：以 `outputs` 和自检 compile 为准；它弱在段落边界（首行缩进才是新段），after-proofread 前抽看一页。 |
 | `lecture` | 新真题写讲评并双审（合同「当前公共卷增量与消费者」）；模拟卷跳过。 |
 | `judgement` | 读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
 | `inspect` | 目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
