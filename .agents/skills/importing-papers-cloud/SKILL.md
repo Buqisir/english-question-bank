@@ -5,7 +5,9 @@ description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a 
 
 # 云端导题（精简版）
 
-脚本把能做的机器步骤一次跑完，每条命令结束写 `imports/ocr-proofread/<id>/fast/next.json`。
+脚本把能做的机器步骤一次跑完，`prep`、`after-proofread`、`finish`、`preview-local`、`report` 结束时写
+`imports/ocr-proofread/<id>/fast/next.json`（`asr-extra`、`listening-redo` 不写）。先核对其中 `command` 和 `writtenAt`
+是刚跑的那条，命令在加锁前就失败时文件不会更新。
 你只读 next.json，按其中 `queue` 逐条处理，再运行 `next`。不读整份日志、合同和操作卡；
 `status` 为 `failed` 时只读 `log` 指向的那份日志末尾。用中文回报 Owner，先说结论。
 
