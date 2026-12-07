@@ -31,7 +31,17 @@ async function acquireSlot(limits) {
     return
   }
   if (waiting.length >= limits.maxWaiting) throw busyError()
-  await new Promise(resolve => waiting.push(resolve))
+  // Waiting is bounded too: a caller never queues longer than one job may run.
+  await new Promise((resolve, reject) => {
+    const entry = () => { clearTimeout(timer); resolve() }
+    const timer = setTimeout(() => {
+      const index = waiting.indexOf(entry)
+      if (index >= 0) waiting.splice(index, 1)
+      reject(busyError())
+    }, limits.timeoutMs)
+    timer.unref?.()
+    waiting.push(entry)
+  })
 }
 
 function releaseSlot() {

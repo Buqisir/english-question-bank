@@ -20,12 +20,13 @@ function projectionFor(directory, revision) {
     projections.set(key, value)
     return value
   }
+  // Evict first so at most PROJECTIONS_KEPT projections exist at once.
+  while (projections.size >= PROJECTIONS_KEPT) projections.delete(projections.keys().next().value)
   const options = { reviewKind: revision.reviewKind, requireAnalyses: false, expectedCandidateDigest: revision.candidateDigest }
   const projection = revision.reviewKind === 'candidate'
     ? buildNck1SealedReviewProjection(directory, revision, options)
     : buildImportReviewProjection(directory, options)
   projections.set(key, projection)
-  while (projections.size > PROJECTIONS_KEPT) projections.delete(projections.keys().next().value)
   return projection
 }
 

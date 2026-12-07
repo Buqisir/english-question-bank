@@ -852,6 +852,7 @@ function promotionRow(db, row) {
 // Detail views are small (about the size of the detail response).
 export const PROJECTION_CACHE_LIMIT = 4
 export const DETAIL_VIEW_CACHE_LIMIT = 32
+export const PARTS_CACHE_LIMIT = 8
 
 function boundedCache(limit) {
   const entries = new Map()
@@ -924,6 +925,9 @@ export function createImportReviewStore({
   // Map kept one per paper ever opened until the 4 GB host OOMed (2026-12-07).
   const projectionCache = boundedCache(PROJECTION_CACHE_LIMIT)
   const detailViewCache = boundedCache(DETAIL_VIEW_CACHE_LIMIT)
+  // Route parts (print/pagination/source references) are larger; keep fewer,
+  // and apart from detail views so they never evict those.
+  const partsCache = boundedCache(PARTS_CACHE_LIMIT)
   const detailViewsInFlight = new Map()
   const paperListMetadataCache = new Map()
   const targetBuild = reviewBuildIdentityProvider()
@@ -1992,7 +1996,8 @@ export function createImportReviewStore({
     if (cachedProjection) return inProcess(cachedProjection)
     const key = taskCacheKey(revision, task)
     const cacheable = cacheableRevisionTask(task)
-    const cached = cacheable ? detailViewCache.get(key) : null
+    const resultCache = task.kind === 'detail' ? detailViewCache : partsCache
+    const cached = cacheable ? resultCache.get(key) : null
     if (cached) return { revision, projection: cached, taskError: null }
     // Injected test projectors run in-process, as before.
     if (projectRevision !== buildImportReviewProjection) return inProcess(projectionForRevision(revisionId).projection)
@@ -2001,7 +2006,7 @@ export function createImportReviewStore({
       pending = runReviewDetailWorker(directory, revision, task)
         .then(({ result, error }) => {
           assertProjectionIdentity(result, revision)
-          if (cacheable && !error) detailViewCache.set(key, result)
+          if (cacheable && !error) resultCache.set(key, result)
           return { result, error }
         })
       if (cacheable) {
@@ -4027,7 +4032,7 @@ export function createImportReviewStore({
     paperDetailAsync,
     detailViewForRevision,
     revisionTask,
-    cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size }),
+    cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size, parts: partsCache.size }),
     prepareProductPreview,
     productPreviewForRevision,
     originalReviewEvidenceForRevision,

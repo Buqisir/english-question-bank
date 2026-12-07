@@ -22,7 +22,7 @@ import { frozenProductInventory, frozenProductLabel, manifestProductFiles } from
 import { SOURCE_REFERENCES_FILE } from '../paper-import/sourceReferences.mjs'
 import { ANSWER_CORRECTIONS_FILE, answerCorrectionChanges } from '../paper-import/answerCorrections.mjs'
 import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
-import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS } from './reviewRevisionTasks.mjs'
+import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
 import {
   renderReviewFixedEdition,
@@ -247,8 +247,16 @@ const asBuffer = bytes => Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes.buf
 
 // Off-event-loop projection use (2026-12-07 incident): the store builds the
 // projection in a worker and returns only what the task needs.
+// Stores without revisionTask (route-level test doubles) run the same task in-process.
+async function storeRevisionTask(store, revisionId, task) {
+  if (typeof store.revisionTask === 'function') return store.revisionTask(revisionId, task)
+  const { revision, projection: full } = store.projectionForRevision(revisionId)
+  const { result, error } = runRevisionTask(full, task, store.revisionDirectory?.(revision?.id ?? revisionId))
+  return { revision, projection: result, taskError: error ? Object.assign(new Error(error.message), error) : null }
+}
+
 async function revisionTaskResult(store, revisionId, task, { candidate = true } = {}) {
-  const result = await store.revisionTask(revisionId, task)
+  const result = await storeRevisionTask(store, revisionId, task)
   if (candidate) assertCandidateProjection(result)
   if (result.taskError) throw result.taskError
   return result
@@ -993,7 +1001,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireOwner(response, context)) return
     const paperId = decodeURIComponent(match[1])
-    const result = assertCandidateProjection(await store.revisionTask(match[2], { kind: 'teaching' }))
+    const result = assertCandidateProjection(await storeRevisionTask(store, match[2], { kind: 'teaching' }))
     if (result.projection.paperId !== paperId) {
       context.sendJson(response, 404, { error: 'Review revision not found for paper' })
       return
@@ -1181,7 +1189,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const visualId = decodeURIComponent(match[2])
     let result
     try {
-      result = assertCandidateProjection(await store.revisionTask(match[1], { kind: 'sourceVisual', visualId }))
+      result = assertCandidateProjection(await storeRevisionTask(store, match[1], { kind: 'sourceVisual', visualId }))
     } catch (error) {
       if (error?.code === 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH') {
         throw reviewError(
