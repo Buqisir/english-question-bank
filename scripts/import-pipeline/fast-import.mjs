@@ -57,7 +57,7 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
   loadLocalReviewedListening, reviewManifest, withLocalReviewEvidence } from './review.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
-import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME } from '../../shared/similar/profile.mjs'
+import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
 import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME,
   mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
@@ -994,9 +994,12 @@ function similarVectorsPath(ctx) {
   return path.join(ctx.fast, SIMILAR_VECTORS_FILE_NAME)
 }
 
+// Not a cached step: it runs on every finish and before every production submit, so a redo of
+// summaries or metadata can never leave stale vectors, and no product/PDF step is invalidated.
+// Unchanged profiles are reused by the script without loading the model.
 // A missing model or a failed run must not stop a local preview; submit enforces the file.
 async function embedSimilarVectors(ctx) {
-  if (!existsSync(SIMILAR_DEPENDENCY)) return { skipped: `未装向量依赖，先运行 ${SIMILAR_INSTALL}，再 finish --redo-from similar-vectors` }
+  if (!existsSync(SIMILAR_DEPENDENCY)) return { skipped: `未装向量依赖，先运行 ${SIMILAR_INSTALL}` }
   try {
     const result = await run(ctx, 'similar-vectors', [path.join(root, 'scripts/similar/embed-revision.mjs'), ctx.paperDir, '--out', similarVectorsPath(ctx)])
     return { embeddingVersion: result.embeddingVersion, groups: result.groups, embedded: result.embedded, reused: result.reused,
@@ -1006,19 +1009,26 @@ async function embedSimilarVectors(ctx) {
   }
 }
 
-// Gate before a production push: the file exists, has the current embeddingVersion and is
-// bound to this Candidate's summaries.
+// Gate before a production push: the file has the current embeddingVersion, this paper and
+// Candidate, and exactly one vector per profile with the profile hash the current summaries
+// and metadata produce (the server would otherwise treat it as stale and fall back to rules).
 export function assertSimilarVectorsReady(ctx) {
   const file = similarVectorsPath(ctx)
   const vectors = existsSync(file) ? readJson(file) : null
-  const summaries = path.join(ctx.paperDir, 'paragraph-summaries-v1.json')
-  const candidateDigest = existsSync(summaries) ? readJson(summaries).candidateDigest : null
+  const read = (name) => { const target = path.join(ctx.paperDir, name); return existsSync(target) ? readJson(target) : null }
+  const paragraphSummaries = read('paragraph-summaries-v1.json')
+  const publicSearchMetadata = read('public-search-metadata-v1.json')
+  const profiles = buildPaperProfiles({ paragraphSummaries, publicSearchMetadata })
+  const stored = Object.entries(vectors?.groups || {})
+  const stale = [...profiles].filter(([groupId, profile]) => vectors?.groups?.[groupId]?.profileHash !== profile.profileHash).map(([groupId]) => groupId)
+  const extra = stored.filter(([groupId]) => !profiles.has(groupId)).map(([groupId]) => groupId)
   const problem = !vectors ? '没有向量文件'
     : vectors.embeddingVersion !== EMBEDDING_VERSION ? `向量版本 ${vectors.embeddingVersion} 不是当前的 ${EMBEDDING_VERSION}`
-      : vectors.paperId !== ctx.paperId || vectors.candidateDigest !== candidateDigest ? '向量文件不是本卷当前 Candidate 的' : null
+      : vectors.paperId !== ctx.paperId || vectors.candidateDigest !== paragraphSummaries?.candidateDigest ? '向量文件不是本卷当前 Candidate 的'
+        : stale.length || extra.length ? `向量和当前大意、话题对不上（${[...stale, ...extra].join('、')}）` : null
   if (problem) {
     throw new Stop(`相似篇章向量未就绪：${problem}。先运行 ${SIMILAR_INSTALL}（首次会下载约 600 MB 模型），`
-      + `再 node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId} --redo-from similar-vectors。`)
+      + `再重跑 submit，它会就地补算向量。`)
   }
 }
 
@@ -1840,8 +1850,8 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
       return { ok: false, warning: error.message }
     }
   })
-  await step(ctx, 'similar-vectors', () => embedSimilarVectors(ctx))
-  if (ctx.state.steps['similar-vectors']?.result?.skipped) say(`⚠ 相似篇章向量未生成：${ctx.state.steps['similar-vectors'].result.skipped}`)
+  const similar = await embedSimilarVectors(ctx)
+  if (similar.skipped) say(`⚠ 相似篇章向量未生成（本机预览不受影响，送生产前须补上）：${similar.skipped}`)
   if (hasListening(ctx) && !await retainFastListening(ctx)) await step(ctx, 'listening-review', () => installListening(ctx))
   if (hasListening(ctx)) await refreshListeningSentences(ctx)
   await step(ctx, 'ocr-correction-report', async () => {
@@ -1944,7 +1954,11 @@ export async function submit(ctx, args) {
   }
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
-  if (!localPreview && !target.local) assertSimilarVectorsReady(ctx)
+  if (!localPreview && !target.local) {
+    const similar = await embedSimilarVectors(ctx)
+    if (similar.skipped) say(`⚠ 相似篇章向量补算未成功：${similar.skipped}`)
+    assertSimilarVectorsReady(ctx)
+  }
   const pushed = await step(ctx, localPreview ? 'local-preview' : 'push', async () => {
     const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : [])), { review: true })
     return { revisionId: result.revisionId, state: result.state ?? result.status ?? null, target: target.local ? 'local' : target.origin,
@@ -2185,7 +2199,7 @@ function status(ctx) {
 const STEP_ORDER = [
   'flags-present', 'compile', 'ocr-review', 'materialize', 'chinese-numbering', 'presentation', 'figure-sizes', 'subtitles-watermarks',
   'spelling', 'verify', 'answer-check', 'build', 'round2-requests', 'asr-wait', 'asr-apple-rule-v2',
-  'summaries', 'search-metadata', 'similar-vectors', 'listening-review', 'listening-sentences', 'ocr-correction-report', 'source-references', 'pagination-run',
+  'summaries', 'search-metadata', 'listening-review', 'listening-sentences', 'ocr-correction-report', 'source-references', 'pagination-run',
   'pagination-plan', 'freeze', 'pdf-qa', 'local-preview', 'local-screen', 'push', 'screen',
 ]
 

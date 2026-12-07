@@ -60,7 +60,7 @@ report 后本卷已 `local_ready`；Owner 不要讲评的模拟卷到此结束�
 只改 `groupNotes`，不重写摘要。
 
 `finish` 在检索 metadata 之后算相似篇章向量（本机模型，写 `fast/similar-vectors-v1.json`）。没装依赖时只告警：
-`npm ci --prefix scripts/similar` 后 `finish <id> --redo-from similar-vectors`（首次下载约 600 MB）。送生产前必须有当前版本的向量文件；送生产后脚本自动上传，失败只告警；本机预览不上传。
+`npm ci --prefix scripts/similar` 后重跑 `finish`（首次下载约 600 MB；没改的组直接复用，不重算）。送生产时 `submit` 也会就地补算。送生产前必须有当前版本的向量文件；送生产后脚本自动上传，失败只告警；本机预览不上传。
 
 上游修好后用 `--redo-from <step>` 重跑；第二轮产物按 ID 复用，不要重派 worker。
 
