@@ -145,6 +145,20 @@ try {
   assert.equal(fromPeek.players, 1, 'only one player is visible while pulling up from peek')
   await settled('half', 'peek → up')
 
+  // Snap changed from outside while the release is still sliding (收起 tapped right after letting go):
+  // the sheet must still finish, and the handle must work again afterwards.
+  await touchDrag(150, { steps: 6, pauseMs: 20, holdMs: 160 })
+  const closedWhileSettling = await page.evaluate(() => {
+    const node = document.querySelector('.eqb-docked-sheet')
+    const settling = node.hasAttribute('data-settling')
+    node.querySelector('.eqb-docked-sheet-close').click()
+    return settling
+  })
+  assert.equal(closedWhileSettling, true, 'close was pressed while the release was still sliding')
+  await settled('peek', 'close during settle')
+  await page.locator('.eqb-docked-sheet-handle').tap()
+  await settled('half', 'handle tap after interrupted settle')
+
   // 4: 上一段/下一段 stay above the sheet at the bottom of the page.
   for (const snap of ['half', 'peek']) {
     if (snap === 'peek') {
@@ -155,8 +169,10 @@ try {
     await page.waitForTimeout(300)
     const gap = await page.evaluate(() => {
       const next = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === '下一段')
+      if (!next) return null
       return document.querySelector('.eqb-docked-sheet').getBoundingClientRect().top - next.getBoundingClientRect().bottom
     })
+    assert.notEqual(gap, null, `${snap}: 下一段 button not found`)
     assert.ok(gap >= 0, `${snap}: 下一段 is covered by the sheet (gap ${Math.round(gap)}px)`)
   }
   assert.deepEqual(pageErrors, [], 'page has no runtime errors')
