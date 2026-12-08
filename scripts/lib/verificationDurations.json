@@ -231,6 +231,7 @@
   "scripts/verify-shared-menu-scroll.mjs": 13.8,
   "scripts/verify-shared-workbench-primitives.mjs": 11.9,
   "scripts/verify-ship-check-watcher.mjs": 0.1,
+  "scripts/verify-ship-main-queue.mjs": 1.0,
   "scripts/verify-ship-main-selection.mjs": 0.2,
   "scripts/verify-similar-v2.mjs": 0.1,
   "scripts/verify-similar-vectors.mjs": 0.6,

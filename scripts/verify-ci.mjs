@@ -183,6 +183,7 @@ const registry = {
   'scripts/verify-verification-command-runner.mjs',
   'scripts/verify-verification-scheduler.mjs',
   'scripts/verify-ship-main-selection.mjs',
+  'scripts/verify-ship-main-queue.mjs',
   'scripts/verify-architecture-housekeeping.mjs',
   'scripts/verify-motion-tokens.mjs',
   'scripts/verify-lecture-panel-css.mjs',
@@ -377,6 +378,7 @@ const fullOnlyScripts = new Set([
   'scripts/verify-verification-command-runner.mjs',
   'scripts/verify-verification-scheduler.mjs',
   'scripts/verify-ship-main-selection.mjs',
+  'scripts/verify-ship-main-queue.mjs',
   'scripts/verify-ci-pr-plan.mjs',
   'scripts/verify-import-review-ocr-worker.mjs',
 ])

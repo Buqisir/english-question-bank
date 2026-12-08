@@ -11,9 +11,11 @@
   `app/` 或 `shared/` 再加 app build/typecheck；慢检查列为留给 CI。失败的检查会在 origin/main 上复跑，
   main 上也失败的算本机环境问题，不拦。云端容器实测约 1 到 2 分钟。不加 `--push` 只检查不推，
   `--plan` 只看会跑哪些。（Owner 2026-12-06 定：改哪里先小检，常红的重点关注。）
-- 最近一次真正部署超过 45 分钟、main 当前提交的 Verify 或 Deploy 还在路上时，`ship-main` 先等它们
-  结束再推（最多 25 分钟，`--no-wait` 跳过）。（Owner 2026-12-06 定。起因：main 上新推送会取消在跑的
-  Verify，连续快推会让部署一直排不上。）
+- `ship-main --push` 排队：main 当前提交的 Verify 或 Deploy 还在路上（含刚推送、run 还没创建）时先等
+  它们结束再推；几个线程同时推时由 fast-forward 决定先后，被拒的自动变基、重跑推前小检、再排队，最多
+  5 轮；变基有冲突、等超过 40 分钟或等到红灯就停下报告。`--no-wait` 只在 Owner 要求急推时用。
+  （Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，部署失败，
+  ecc24cc8 没有单独上线。）
 - 推前小检之外，改动风险大时仍可用 `node scripts/verify-ci.mjs --changed --base-ref origin/main --plan-json`
   看档位；非 `all` 时去掉 `--plan-json` 执行。
 - 跑 `git diff --check origin/main...HEAD`，实际操作受影响行为。检查改动和直接调用方，改共享 token 时按实际使用页面选检查。

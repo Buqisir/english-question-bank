@@ -10,11 +10,13 @@
 //   --ci-unknown-ok  查不到 main 的 Verify 状态时仍放行（例如本机没有 gh）
 //   --jobs N         并发数，默认 CPU 核数
 //   --plan           只打印会跑哪些检查
-//   --no-wait        超过 45 分钟没部署时也不等在跑的 Verify/Deploy（见下）
+//   --no-wait        不排队，不等上一次推送的 Verify/Deploy（只在 Owner 要求急推时用）
 //
-// 防一直不部署（Owner 2026-12-06 选「推送脚本里让一让」）：main 上新推送会取消在跑的 Verify，
-// 推得太勤就一直部署不了。最近一次真正部署超过 45 分钟时，若 main 当前提交的 Verify 或
-// Deploy 还在进行，先等它们结束（最多 25 分钟）再推。
+// 推送排队（Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，
+// 部署按规则失败，ecc24cc8 一直没单独上线）：推之前一律等 main 当前提交的 Verify 和 Deploy
+// 都结束。几个线程同时推时由 GitHub 的 fast-forward 决定先后：没抢到的推送被拒，本脚本自动
+// git rebase origin/main（有冲突就停），重跑推前小检，再排队，最多 5 轮。一次等超过
+// 40 分钟就停下报告，不硬推。
 //
 // 失败的检查会在 origin/main 的临时 worktree 上再跑一次：main 上也失败的算本机环境或原有问题，
 // 列出来但不拦；只在本分支失败的才拦。慢检查（CI 中位数超过上限）留给 CI，并逐个列出。
@@ -25,6 +27,9 @@ import { availableParallelism, tmpdir } from 'node:os'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
+import {
+  isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
+} from './lib/shipMainQueue.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
 import { runVerificationSchedule, verificationSchedulingPolicy } from './lib/verificationScheduler.mjs'
@@ -37,6 +42,8 @@ const value = (name) => {
   return index === -1 ? undefined : args[index + 1]
 }
 const known = new Set(['--push', '--fix-red', '--ci-unknown-ok', '--plan', '--jobs', '--no-wait'])
+const POLL_MS = Number(process.env.EQB_SHIP_POLL_MS ?? 30_000)
+const round = Number(process.env.EQB_SHIP_ROUND ?? 1)
 for (const [index, arg] of args.entries()) {
   if (arg.startsWith('--') && !known.has(arg)) fail(`未知参数 ${arg}`)
   if (!arg.startsWith('--') && args[index - 1] !== '--jobs') fail(`未知参数 ${arg}`)
@@ -95,9 +102,11 @@ function readMainVerify(sha) {
   const result = spawnSync('gh', ['api',
     `repos/${repo}/actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=5`,
     '--jq', '.workflow_runs[0] | [.status, (.conclusion // ""), .html_url] | @tsv'], { encoding: 'utf8' })
-  if (result.status !== 0 || !result.stdout.trim()) {
-    return { state: 'unknown', detail: `gh 查询失败：${(result.stderr || 'no run').trim().split('\n')[0]}` }
+  if (result.status !== 0) {
+    return { state: 'unknown', detail: `gh 查询失败：${(result.stderr || 'no output').trim().split('\n')[0]}` }
   }
+  // 刚推送几秒，GitHub 还没建出 run：按在跑处理，后面排队会等它（自动变基重来时最常见）。
+  if (!result.stdout.trim()) return { state: 'running', detail: `${sha.slice(0, 9)} Verify 待创建` }
   const [status, conclusion, url] = result.stdout.trim().split('\t')
   const detail = `${sha.slice(0, 9)} Verify ${status}${conclusion ? `/${conclusion}` : ''} ${url}`
   if (status !== 'completed') return { state: 'running', detail }
@@ -112,58 +121,43 @@ function ghJson(endpoint) {
   if (result.status !== 0) return null
   try { return JSON.parse(result.stdout) } catch { return null }
 }
-// 最近一次真正上线的完成时间。deploy job 成功还不够：amp-orb-deploy.mjs 的 ci-deploy 发现 plan 之后
-// main 已前进时只写 SKIP 就返回，job 照样 success。所以这段时间里 main 又被推过的不算，宁可多等。
-function lastDeployedAt() {
-  const runs = ghJson('actions/workflows/deploy.yml/runs?status=success&per_page=20')?.workflow_runs ?? []
-  const verifyRuns = ghJson('actions/workflows/verify.yml/runs?branch=main&event=push&per_page=50')?.workflow_runs
-  if (!verifyRuns) return null // 查不到推送时间就判断不了是否真上线：按很久没部署处理
-  const pushes = verifyRuns
-    .map((run) => ({ sha: run.head_sha, at: new Date(run.created_at).getTime() }))
-  for (const run of runs) {
-    const deployJob = ghJson(`actions/runs/${run.id}/jobs`)?.jobs?.find((job) => job.name === 'deploy')
-    if (deployJob?.conclusion !== 'success') continue
-    const from = new Date(run.created_at).getTime()
-    const to = new Date(deployJob.completed_at).getTime()
-    if (pushes.some((push) => push.sha !== run.head_sha && push.at > from && push.at <= to)) continue
-    return new Date(to)
-  }
-  return null
-}
 const sleep = (ms) => new Promise((resolve) => {
   if (abort.signal.aborted) return resolve()
   const onAbort = () => { clearTimeout(timer); resolve() }
   const timer = setTimeout(() => { abort.signal.removeEventListener('abort', onAbort); resolve() }, ms)
   abort.signal.addEventListener('abort', onAbort, { once: true })
 })
-// main 当前提交的 Verify→Deploy 是否还在路上。
-function pipelineInFlight(sha) {
-  const verify = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=1`)?.workflow_runs?.[0]
-  if (!verify) return false
-  if (verify.status !== 'completed') return `Verify ${verify.status}`
-  if (verify.conclusion !== 'success') return false
-  const deploys = ghJson(`actions/workflows/deploy.yml/runs?head_sha=${sha}&per_page=5`)?.workflow_runs ?? []
-  const open = deploys.find((run) => run.status !== 'completed')
-  if (open) return `Deploy ${open.status}`
-  // Verify 刚绿、Deploy 还没被创建出来的几秒到一分钟。
-  if (deploys.length === 0 && Date.now() - new Date(verify.updated_at).getTime() < 3 * 60_000) return 'Deploy 待创建'
-  return false
-}
-async function yieldToDeploy(sha) {
-  const last = lastDeployedAt()
-  const ageMinutes = last ? (Date.now() - last.getTime()) / 60_000 : Infinity
-  if (ageMinutes <= 45) return
-  const deadline = Date.now() + 25 * 60_000
-  let state = pipelineInFlight(sha)
-  if (!state) return
-  console.log(`最近一次部署在 ${last ? `${Math.round(ageMinutes)} 分钟前` : '查不到'}，main ${sha.slice(0, 9)} 的 ${state}：先等它结束再推（--no-wait 跳过）`)
-  while (state && Date.now() < deadline) {
-    await sleep(30_000)
-    if (abort.signal.aborted) fail('已中断')
-    state = pipelineInFlight(sha)
-    if (state) console.log(`  还在等：${state}`)
+// 排队（scripts/lib/shipMainQueue.mjs）：等 main 当前提交的 Verify 和 Deploy 都结束。
+async function queueBehindMain(sha) {
+  const { result, state } = await waitForQueue(sha, {
+    inFlight: (target) => pipelineInFlight(target, { ghJson, ciUnknownOk: flag('--ci-unknown-ok') }),
+    mainHead: () => { git('fetch', '--quiet', 'origin', 'main'); return git('rev-parse', 'origin/main') },
+    sleep,
+    pollMs: POLL_MS,
+    log: (line) => console.log(line),
+    aborted: () => abort.signal.aborted,
+  })
+  if (result === 'aborted') fail('已中断')
+  if (result === 'timeout') {
+    fail(`等了 ${QUEUE_LIMIT_MINUTES} 分钟 main ${sha.slice(0, 9)} 的 ${state} 仍未结束；去 GitHub Actions 看是否卡住，不要硬推`)
   }
-  if (state) console.log('等了 25 分钟仍未结束，不再等，继续推')
+  return result
+}
+// main 前进了：变基到最新 main，再从头跑一遍本脚本（推前小检要按新候选重跑）。
+function restartOnNewMain(reason) {
+  // 排队可能等很久：期间本工作区若又加了提交，变基会把没审过的提交一起推出去。
+  if (git('rev-parse', 'HEAD') !== head) fail('排队期间 HEAD 变了（有新提交或切了分支）；确认后重跑本脚本')
+  if (round >= MAX_ROUNDS) fail(`${reason}；已经重来 ${MAX_ROUNDS} 轮，停下。git rebase origin/main 后手动重跑`)
+  step(`${reason}：git rebase origin/main 后重来（第 ${round + 1} 轮）`)
+  git('fetch', '--quiet', 'origin', 'main')
+  const rebase = rebaseOntoMain(rootDir)
+  if (!rebase.ok) {
+    process.stderr.write(rebase.output)
+    fail('变基到最新 main 没成功（有冲突，或工作区有未提交改动），已撤回变基；处理后重跑本脚本')
+  }
+  const again = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...args],
+    { cwd: rootDir, stdio: 'inherit', env: { ...process.env, EQB_SHIP_ROUND: String(round + 1) } })
+  process.exit(again.status ?? 1)
 }
 function repoSlug() {
   const url = git('remote', 'get-url', 'origin')
@@ -291,16 +285,16 @@ if (!flag('--push')) {
   console.log('没加 --push，不推。')
   process.exit(0)
 }
-if (!flag('--no-wait')) {
-  step('部署让行')
-  await yieldToDeploy(base)
-}
-// 检查要跑一两分钟（加上让行可能更久）：推之前确认 HEAD 没变、main 没前进、main 的 Verify 没变红。
+// 检查要跑一两分钟（加上排队可能更久）：推之前确认 HEAD 没变、main 没前进、main 的 Verify 没变红。
 if (git('rev-parse', 'HEAD') !== head) fail('检查期间 HEAD 变了；重跑本脚本')
 git('fetch', '--quiet', 'origin', 'main')
-if (git('rev-parse', 'origin/main') !== base) fail('检查期间 main 已前进；git rebase origin/main 后重跑本脚本')
+if (git('rev-parse', 'origin/main') !== base) restartOnNewMain('检查期间 main 已前进')
+if (!flag('--no-wait')) {
+  step('排队：等 main 上一次推送的 Verify 和 Deploy')
+  if (await queueBehindMain(base) === 'moved') restartOnNewMain('排队期间 main 已前进')
+}
 const ciAgain = readMainVerify(base)
-if (ciAgain.state === 'red' && !flag('--fix-red')) fail(`检查期间 main 的 Verify 变红了：${ciAgain.detail}`)
+if (ciAgain.state === 'red' && !flag('--fix-red')) fail(`main 的 Verify 是红的：${ciAgain.detail}`)
 step(`git push origin ${head.slice(0, 9)}:refs/heads/main`)
 for (let attempt = 1; attempt <= 4; attempt += 1) {
   const push = spawnSync('git', ['push', 'origin', `${head}:refs/heads/main`], { cwd: rootDir, encoding: 'utf8' })
@@ -310,10 +304,9 @@ for (let attempt = 1; attempt <= 4; attempt += 1) {
     console.log(`已推 ${head.slice(0, 9)}。接着跟这个 SHA 的自然 main Verify 和 Deploy。`)
     process.exit(0)
   }
+  // 几乎同时推的另一个线程先到了：GitHub 只接受 fast-forward，本次被拒（或没抢到 ref 锁）。
+  if (isNonFastForward(push.stderr)) restartOnNewMain('推送被拒（main 已前进）')
   if (/remote rejected|protected branch/u.test(push.stderr)) fail('远端拒绝（分支保护或权限），看上面的输出，不要绕过保护')
-  if (/rejected|non-fast-forward|fetch first/u.test(push.stderr)) {
-    fail('main 已前进，推送被拒。git rebase origin/main 后重跑本脚本')
-  }
   if (attempt < 4) {
     const wait = 2 ** attempt
     console.log(`推送失败，${wait}s 后重试（第 ${attempt + 1} 次）`)

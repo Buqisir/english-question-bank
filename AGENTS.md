@@ -88,7 +88,9 @@ Medium is the implementation or revision model at medium effort, including lectu
   pushing. Synchronize and review the clean committed candidate, then push with
   `node scripts/ship-main.mjs --push`: it refuses a stale or non-linear candidate and a red main,
   and runs the pre-push checks first. While main is red, push only a fix or revert (`--fix-red`).
-  A Verify still running on main does not block a push; the newer run covers both.
+  ship-main queues: it waits until main's current Verify and Deploy finish, and when another
+  push wins the race it rebases, reruns the pre-push checks and queues again (Owner 2026-12-08 定。
+  起因：12-08 ecc24cc8 部署中途被下一次推送顶掉，没有单独上线).
   Never force-push or bypass protection. (Owner 2026-12-06 定。起因：6d92b8c4 推 main 后，一个本地
   不到 1 秒就能复现的检查红了，部署被拦约 1 小时。)
 - Open PRs only for CI and deployment tooling: `.github/workflows/`, `scripts/ci-pr-plan.mjs`,

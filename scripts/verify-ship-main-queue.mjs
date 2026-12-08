@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Verification: ship-main push queue (scripts/lib/shipMainQueue.mjs).
+// Guards the failure that prompted it: on 2026-12-08 9:52 PT ecc24cc8 was mid-deploy when
+// af154c75 was pushed, the deploy failed closed and ecc24cc8 never went live on its own.
+// Also proves the rule the queue relies on instead of a lock: of two pushes racing to the same
+// main, the remote accepts exactly one fast-forward and rejects the other as non-fast-forward.
+import assert from 'node:assert/strict'
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import {
+  isNonFastForward, pipelineInFlight, rebaseOntoMain, waitForQueue,
+} from './lib/shipMainQueue.mjs'
+
+let passed = 0
+const check = async (name, fn) => {
+  await fn()
+  passed += 1
+  console.log(`PASS ${name}`)
+}
+const sha = 'a'.repeat(40)
+const now = Date.parse('2026-12-08T18:00:00Z')
+const fakeGh = ({ verify, deploys = [] }) => (endpoint) => {
+  if (endpoint.startsWith('actions/workflows/verify.yml/')) return verify === null ? null : { workflow_runs: verify ? [verify] : [] }
+  if (endpoint.startsWith('actions/workflows/deploy.yml/')) return { workflow_runs: deploys }
+  throw new Error(`unexpected ${endpoint}`)
+}
+const green = { status: 'completed', conclusion: 'success', updated_at: '2026-12-08T17:50:00Z' }
+
+await check('a just-pushed main with no Verify run yet counts as running', () => {
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: undefined }), now }), 'Verify 待创建')
+})
+await check('a running Verify or Deploy holds the queue', () => {
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: { status: 'in_progress' } }), now }), 'Verify in_progress')
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: green, deploys: [{ status: 'queued' }] }), now }), 'Deploy queued')
+})
+await check('green Verify waits up to 3 minutes for its Deploy to be created', () => {
+  const justGreen = { ...green, updated_at: '2026-12-08T17:59:00Z' }
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: justGreen }), now }), 'Deploy 待创建')
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: green }), now }), false)
+})
+await check('finished, red and cancelled pipelines release the queue (red is refused by the caller)', () => {
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: green, deploys: [{ status: 'completed' }] }), now }), false)
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: { status: 'completed', conclusion: 'failure' } }), now }), false)
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: { status: 'completed', conclusion: 'cancelled' } }), now }), false)
+})
+await check('an unreadable CI state queues unless --ci-unknown-ok', () => {
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: null }), now }), 'Verify 状态查不到')
+  assert.equal(pipelineInFlight(sha, { ghJson: fakeGh({ verify: null }), ciUnknownOk: true, now }), false)
+  const deployUnreadable = (endpoint) => (endpoint.startsWith('actions/workflows/verify.yml/') ? { workflow_runs: [green] } : null)
+  assert.equal(pipelineInFlight(sha, { ghJson: deployUnreadable, now }), 'Deploy 状态查不到')
+  assert.equal(pipelineInFlight(sha, { ghJson: deployUnreadable, ciUnknownOk: true, now }), false)
+})
+await check('ship-main treats a main whose Verify run is not created yet as running, not unknown', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('./ship-main.mjs', import.meta.url), 'utf8')
+  assert.match(source, /if \(!result\.stdout\.trim\(\)\) return \{ state: 'running'/u)
+  assert.match(source, /function restartOnNewMain\(reason\) \{\n[^\n]*\n  if \(git\('rev-parse', 'HEAD'\) !== head\)/u)
+})
+
+const clock = () => {
+  let t = 0
+  return { now: () => t, sleep: async (ms) => { t += ms } }
+}
+await check('waitForQueue returns idle once the pipeline finishes', async () => {
+  const states = ['Verify in_progress', 'Deploy in_progress', false]
+  const { now: tick, sleep } = clock()
+  const lines = []
+  const outcome = await waitForQueue(sha, { inFlight: () => states.shift(), mainHead: () => sha, sleep, now: tick, log: (l) => lines.push(l) })
+  assert.deepEqual(outcome, { result: 'idle' })
+  assert.equal(lines.length, 2)
+})
+await check('waitForQueue returns moved when another thread pushes first', async () => {
+  const { now: tick, sleep } = clock()
+  const outcome = await waitForQueue(sha, { inFlight: () => 'Verify in_progress', mainHead: () => 'b'.repeat(40), sleep, now: tick })
+  assert.deepEqual(outcome, { result: 'moved' })
+})
+await check('waitForQueue times out after the limit instead of pushing', async () => {
+  const { now: tick, sleep } = clock()
+  const outcome = await waitForQueue(sha, { inFlight: () => 'Deploy in_progress', mainHead: () => sha, sleep, now: tick, pollMs: 60_000, limitMs: 40 * 60_000 })
+  assert.deepEqual(outcome, { result: 'timeout', state: 'Deploy in_progress' })
+})
+await check('no wait when main is already idle', async () => {
+  let slept = 0
+  const outcome = await waitForQueue(sha, { inFlight: () => false, mainHead: () => sha, sleep: async () => { slept += 1 } })
+  assert.deepEqual(outcome, { result: 'idle' })
+  assert.equal(slept, 0)
+})
+await check('push stderr classification', () => {
+  assert.equal(isNonFastForward(' ! [rejected]        abc -> main (fetch first)\nerror: failed to push'), true)
+  assert.equal(isNonFastForward(' ! [rejected]        abc -> main (non-fast-forward)'), true)
+  assert.equal(isNonFastForward(" ! [remote rejected] HEAD -> main (failed to update ref)\nremote: error: cannot lock ref 'refs/heads/main'"), true)
+  assert.equal(isNonFastForward(' ! [remote rejected] abc -> main (protected branch hook declined)'), false)
+  assert.equal(isNonFastForward(' ! [remote rejected] abc -> main (permission denied)'), false)
+  assert.equal(isNonFastForward('fatal: unable to access: Could not resolve host'), false)
+})
+
+// Real git: two clones race to push to one bare remote; then the loser rebases.
+const root = mkdtempSync(path.join(tmpdir(), 'eqb-ship-queue-'))
+const run = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+const env = { ...process.env, GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'f@example.invalid', GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'f@example.invalid' }
+Object.assign(process.env, env)
+const push = (cwd) => new Promise((resolve) => {
+  const child = spawn('git', ['push', 'origin', 'HEAD:refs/heads/main'], { cwd, env })
+  let stderr = ''
+  child.stderr.on('data', (chunk) => { stderr += chunk })
+  child.on('close', (status) => resolve({ status, stderr }))
+})
+try {
+  const remote = path.join(root, 'remote.git')
+  run(root, 'init', '--quiet', '--bare', '--initial-branch=main', remote)
+  const seed = path.join(root, 'seed')
+  run(root, 'clone', '--quiet', remote, seed)
+  writeFileSync(path.join(seed, 'shared.txt'), 'line 1\n')
+  run(seed, 'add', '.')
+  run(seed, 'commit', '--quiet', '-m', 'seed')
+  run(seed, 'push', '--quiet', 'origin', 'HEAD:refs/heads/main')
+  const clones = ['a', 'b'].map((name) => {
+    const dir = path.join(root, name)
+    run(root, 'clone', '--quiet', remote, dir)
+    writeFileSync(path.join(dir, `${name}.txt`), `${name}\n`)
+    run(dir, 'add', '.')
+    run(dir, 'commit', '--quiet', '-m', `change ${name}`)
+    return dir
+  })
+  const results = await Promise.all(clones.map(push))
+  await check('two pushes at the same moment: the remote accepts exactly one', () => {
+    assert.equal(results.filter((r) => r.status === 0).length, 1, JSON.stringify(results))
+    const loser = results.find((r) => r.status !== 0)
+    assert.equal(isNonFastForward(loser.stderr), true, loser.stderr)
+  })
+  const loserDir = clones[results.findIndex((r) => r.status !== 0)]
+  await check('the loser rebases onto the new main and then fast-forwards', async () => {
+    run(loserDir, 'fetch', '--quiet', 'origin', 'main')
+    assert.equal(rebaseOntoMain(loserDir).ok, true)
+    run(loserDir, 'merge-base', '--is-ancestor', 'origin/main', 'HEAD')
+    assert.equal((await push(loserDir)).status, 0)
+  })
+  await check('a conflicting rebase is aborted and leaves the branch unchanged', () => {
+    const [x, y] = clones
+    for (const dir of [x, y]) run(dir, 'fetch', '--quiet', 'origin', 'main')
+    run(x, 'reset', '--quiet', '--hard', 'origin/main')
+    run(y, 'reset', '--quiet', '--hard', 'origin/main')
+    writeFileSync(path.join(x, 'shared.txt'), 'line from x\n')
+    run(x, 'commit', '--quiet', '-am', 'x edits shared')
+    run(x, 'push', '--quiet', 'origin', 'HEAD:refs/heads/main')
+    writeFileSync(path.join(y, 'shared.txt'), 'line from y\n')
+    run(y, 'commit', '--quiet', '-am', 'y edits shared')
+    const before = run(y, 'rev-parse', 'HEAD')
+    run(y, 'fetch', '--quiet', 'origin', 'main')
+    const outcome = rebaseOntoMain(y)
+    assert.equal(outcome.ok, false)
+    assert.equal(run(y, 'rev-parse', 'HEAD'), before)
+    assert.equal(run(y, 'status', '--porcelain'), '')
+  })
+  await check('uncommitted changes are never stashed through the rebase, even with rebase.autoStash', () => {
+    const [, y] = clones
+    run(y, 'config', 'rebase.autoStash', 'true')
+    run(y, 'reset', '--quiet', '--hard', 'origin/main')
+    writeFileSync(path.join(y, 'y-only.txt'), 'committed\n')
+    run(y, 'add', 'y-only.txt')
+    run(y, 'commit', '--quiet', '-m', 'y adds a file')
+    const [x] = clones
+    run(x, 'fetch', '--quiet', 'origin', 'main')
+    run(x, 'reset', '--quiet', '--hard', 'origin/main')
+    writeFileSync(path.join(x, 'x-later.txt'), 'x\n')
+    run(x, 'add', 'x-later.txt')
+    run(x, 'commit', '--quiet', '-m', 'x lands later')
+    run(x, 'push', '--quiet', 'origin', 'HEAD:refs/heads/main')
+    writeFileSync(path.join(y, 'shared.txt'), 'uncommitted edit\n')
+    const before = run(y, 'rev-parse', 'HEAD')
+    run(y, 'fetch', '--quiet', 'origin', 'main')
+    assert.equal(rebaseOntoMain(y).ok, false)
+    assert.equal(run(y, 'rev-parse', 'HEAD'), before)
+    assert.equal(run(y, 'status', '--porcelain'), 'M shared.txt')
+    assert.equal(run(y, 'stash', 'list'), '')
+  })
+} finally {
+  rmSync(root, { recursive: true, force: true })
+}
+console.log(`ship-main queue: ${passed} passed`)
