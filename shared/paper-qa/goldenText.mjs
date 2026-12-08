@@ -21,7 +21,7 @@ const TEXT_RULES = [
     message: '直撇号或直单引号，金样用 ’ ‘' },
   { id: 'T2.hyphen-as-dash', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?;:”’]) -{1,2} (?=[${LATIN}0-9“‘])|(?<=[${LATIN}])--(?=[${LATIN}])`, 'gu'),
     message: '连字符当破折号，金样破折号是「 – 」' },
-  { id: 'T2.em-dash-in-english', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?”’]) ?— ?(?=[${LATIN}“‘])`, 'gu'),
+  { id: 'T2.em-dash-in-english', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?”’]) ?— ?(?=[${LATIN}“‘]|\\s*$)`, 'gmu'),
     message: '英文里用了 em-dash，金样是前后各一空格的 en-dash「 – 」' },
   { id: 'T2.en-dash-spacing', level: 'fail', pattern: new RegExp(`(?<=[${LATIN}])–|–(?=[${LATIN}])`, 'gu'),
     message: 'en-dash 前后缺空格' },
@@ -34,6 +34,25 @@ const TEXT_RULES = [
     message: '金额小数点后多空格，例如「£9. 15」' },
   { id: 'T3.space-inside-thousands', level: 'candidate', pattern: /(?<=\b\d{1,3}), (?=\d{3}\b(?![,.]?\d))/gu,
     message: '疑似千分位里多空格，例如「800, 000」' },
+  { id: 'T3.space-before-punctuation', level: 'fail',
+    // "the __47__ ." – a space before a closing English mark (also after a blank's number).
+    pattern: new RegExp(`(?<=[${LATIN}0-9_]) +[.,;!?](?=\\s|$|[”’)])`, 'gmu'),
+    message: '英文标点前多了空格（如空后「47 .」）' },
+  { id: 'T3.time-colon-spacing', level: 'fail', pattern: /(?<=\b\d{1,2}) ?: (?=\d{2}\b)|(?<=\b\d{1,2}) :(?=\d{2}\b)/gu,
+    message: '时间冒号两侧多空格，例如「8 : 30」' },
+  { id: 'T3.no-space-after-percent', level: 'fail', pattern: new RegExp(`%(?=[${LATIN}])`, 'gu'),
+    message: '% 后缺空格' },
+  { id: 'T3.bullet-spacing', level: 'fail', pattern: /(?<=^|\s)[●•▪◆](?=\S)/gmu,
+    message: '项目符号后缺空格' },
+  { id: 'T4.mixed-gloss-brackets', level: 'fail',
+    pattern: new RegExp(`\\([${CJK}][^()（）\\n]{0,20}）|（[${CJK}][^()（）\\n]{0,20}\\)`, 'gu'),
+    message: '中文注释半角、全角括号混成一对' },
+  { id: 'T5.section-heading-spacing', level: 'fail',
+    pattern: /(?<=^[ \t]*第[一二三四五六七八九十]+(?:部分|节))(?=\S)/gmu,
+    message: '「第X部分 / 第X节」后缺半角空格（标准 §4）' },
+  { id: 'T5.section-heading-number-spacing', level: 'fail',
+    pattern: /(?<=^[ \t]*第[一二三四五六七八九十]+节[^\n]*?[㐀-鿿])(?=\d)|(?<=^[ \t]*第[一二三四五六七八九十]+节[^\n]*?\d)(?=[㐀-鿿])/gmu,
+    message: '节标题里数字与中文之间缺半角空格（标准 §4）' },
   { id: 'T4.gloss-bracket-spacing', level: 'fail',
     pattern: new RegExp(`(?<=[${LATIN}])\\((?=[${CJK}])|(?<=[${CJK}])\\)(?=[${LATIN}])`, 'gu'),
     message: '中文注释半角括号外侧缺空格，金样「word (中文) word」' },
@@ -126,11 +145,15 @@ export function checkOptionPunctuation(options) {
 // S6: a question number left inside running text (e.g. "47." before a continuation-writing
 // prompt). Only a number at the start of a paragraph or line counts; it is a hard failure when it
 // falls inside this paper's question range.
-export function checkStrayQuestionNumbers(text, { questionNumbers = [] } = {}) {
+export function checkStrayQuestionNumbers(text, { questionNumbers = [], prose = false } = {}) {
   const known = new Set(questionNumbers.map(Number))
   const findings = []
   const value = String(text ?? '')
-  for (const match of value.matchAll(/(?:^|\n)\s*(\d{1,2})\s*[.．、](?=\s*[A-Z“‘㐀-鿿])/gu)) {
+  // In a whole page a numbered English stem is normal, so only a number before Chinese counts
+  // there; `prose` (a passage or writing prompt field) also counts a number before English.
+  const pattern = prose ? /(?:^|\n)\s*(\d{1,2})\s*[.．、](?=\s*[A-Z“‘㐀-鿿])/gu
+    : /(?:^|\n)\s*(\d{1,2})\s*[.．、](?=\s*[㐀-鿿])/gu
+  for (const match of value.matchAll(pattern)) {
     const number = Number(match[1])
     const index = match.index + match[0].indexOf(match[1])
     findings.push({ ruleId: 'S6.stray-question-number', level: known.has(number) ? 'fail' : 'candidate', index,

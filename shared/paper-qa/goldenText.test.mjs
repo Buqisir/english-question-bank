@@ -70,7 +70,7 @@ test('option sentence stops must agree within a question', () => {
 
 test('stray question numbers in running text', () => {
   const text = 'Paragraph 1:\n47. Read the passage below and continue it.'
-  assert.equal(checkStrayQuestionNumbers(text, { questionNumbers: [46, 47] })[0].level, 'fail')
+  assert.equal(checkStrayQuestionNumbers(text, { questionNumbers: [46, 47], prose: true })[0].level, 'fail')
   assert.deepEqual(checkStrayQuestionNumbers('In 1990, 47 students came.', { questionNumbers: [47] }), [])
 })
 
@@ -88,4 +88,27 @@ test('calibration false positives from the four walked papers stay quiet', () =>
   assert.deepEqual(checkGoldenText('the word “charts” in paragraph 2?'), [])
   assert.deepEqual(checkGoldenText('Screen （在新标签页打开） 下载 PDF'), [])
   assert.deepEqual(checkGoldenText('Date\tTime\tMeeting Location'), [])
+})
+
+test('misses reported by the walk-through on 2026-12-08 are caught', () => {
+  const cases = {
+    'art lovers—\njust like you': 'T2.em-dash-in-english',
+    'At 8 : 30 we met.': 'T3.time-colon-spacing',
+    'About 75%of us came.': 'T3.no-space-after-percent',
+    '●Stay positive.': 'T3.bullet-spacing',
+    'into the 47 .': 'T3.space-before-punctuation',
+    'the popcorn (爆米花）, then': 'T4.mixed-gloss-brackets',
+    '第一部分听力（共两节）': 'T5.section-heading-spacing',
+  }
+  for (const [text, ruleId] of Object.entries(cases)) assert.ok(ids(checkGoldenText(text)).includes(ruleId), text)
+  assert.deepEqual(ids(checkGoldenText('第一节 （共 5 小题；每小题 1.5 分，满分 7.5 分）')), [])
+  assert.deepEqual(ids(checkGoldenText('第一节（共5小题）')),
+    ['T5.section-heading-spacing', 'T5.section-heading-number-spacing', 'T5.section-heading-number-spacing'])
+  assert.deepEqual(checkGoldenText('● Stay positive. At 8:30, 75% of us came. A. 9 : 1'), [])
+})
+
+test('stray numbers in a whole page only count before Chinese unless the field is prose', () => {
+  assert.deepEqual(checkStrayQuestionNumbers('1. What is Kate doing?', { questionNumbers: [1] }), [])
+  assert.equal(checkStrayQuestionNumbers('47. 阅读下面短文', { questionNumbers: [47] })[0].level, 'fail')
+  assert.equal(checkStrayQuestionNumbers('47. Read the passage', { questionNumbers: [47], prose: true })[0].level, 'fail')
 })
