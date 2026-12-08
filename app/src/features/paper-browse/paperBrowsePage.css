@@ -1540,14 +1540,6 @@
   padding-top: 16px;
 }
 
-.similar-cta-why {
-  font-size: 12px;
-  color: var(--paper-ink-muted);
-  /* 不再 flex:1 把按钮推到右缘——按钮紧跟文案靠左（owner 拍板
-   * 2026-07-10）：远离右下角草稿卷 chip 的火线，文案末尾的破折号
-   * 正好把动作接住。 */
-}
-
 /* `.similar-btn` / `.similar-btn--primary` 的样子删了（构件厂第 4 步，2026-11-13，提案 · 单一来源）：
  * 「配相似 / 相似篇章」、相似栏的「重试 / 加入草稿卷」、相似篇章面板和草稿卷换篇栏的键都换成了
  * Button（app/src/shared-ui/Button.tsx）：普通的用 strong sm（墨字、高 28），带底的用 primary sm
@@ -1570,7 +1562,15 @@
 }
 
 .similar-rail-head .paper-browse-lecture-title {
-  flex: 1;
+  flex: 0 1 auto;
+}
+
+/* 标题旁的 ⓘ「怎么配的？」（docs/cuts/ui-hint-layers/spec.md #2）：紧跟标题，把右边的「返回解析」推到行尾。
+ * 相似篇章面板、草稿卷换篇栏的标题行同样处理。 */
+.similar-rail-head .eqb-info-button,
+.similar-passages-head .eqb-info-button {
+  margin-left: -4px;
+  margin-right: auto;
 }
 
 /* 相似栏「← 返回解析」、相似篇章面板「收起」、草稿卷换篇栏「返回目录」（三处共用这个类）：
@@ -1588,16 +1588,6 @@
   display: inline-flex;
   align-items: center;
   gap: calc(var(--eqb-space-1) / 2);
-}
-
-.similar-seed-line {
-  font-size: 12px;
-  color: var(--desk-muted);
-  margin: 0;
-}
-
-.similar-seed-line b {
-  color: var(--desk-ink);
 }
 
 /* 相似题 / 相似篇章出错那一行（.similar-rail-error）构件收尾（2026-11-15）换成共用 Notice：
@@ -1754,14 +1744,8 @@
 
 .similar-passages-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-}
-
-.similar-passages-sub {
-  flex: 1;
-  font-size: 12px;
-  color: var(--desk-muted);
 }
 
 .similar-rcard-actions {

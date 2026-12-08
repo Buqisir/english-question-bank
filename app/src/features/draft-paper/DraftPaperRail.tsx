@@ -9,7 +9,8 @@ import { Surface } from '../../shared-ui/Surface.tsx'
 import type { DraftPaperItem, QuestionGroupCard } from '../../domain/questionBank'
 import { groupDisplayName } from '../../domain/groupDisplayName'
 import { draftItemLabel } from './draftItemLabel.ts'
-import type { SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
+import { SimilarRecipeInfo, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
+import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { SimilarCardSkeletons } from '../similar-passages/SimilarCardSkeletons.tsx'
 
 /** similar-workbench-swap (E7, plan.md "抽屉"): the swap drawer's own props,
@@ -57,11 +58,13 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
     <div className="draft-swap-drawer" ref={drawerRef}>
       <div className="similar-passages-head">
         <h4 className="paper-browse-lecture-title">相似篇章 · {seedTitle}</h4>
+        <InfoButton question="怎么配的？" topic="相似篇章配法">
+          <SimilarRecipeInfo summary={recipeSummary} />
+        </InfoButton>
         <Button tone="quiet" size="sm" className="similar-backlink" onClick={onCollapse}>
           返回目录
         </Button>
       </div>
-      <p className="similar-passages-sub">{recipeSummary}</p>
 
       {listWaiting && (
         <SkeletonGate pending={pending} phase={listPhase} label="相似篇章加载中" skeleton={<SimilarCardSkeletons variant="drawer" />} />
@@ -136,9 +139,6 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
               })}
             </div>
           )}
-          <p className="similar-pool-note">
-            库内同话题还剩 {Math.max(request.data.poolStats.totalInPool - request.data.poolStats.returned, 0)} 组
-          </p>
         </>
       )}
     </div>

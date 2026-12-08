@@ -1247,7 +1247,7 @@ export function VocabularyDictationWorkbench({
                   <div><strong>已选 {selectedSets.length} 组</strong><span>{rawSelectedCount === uniqueSelectedEntries.length ? `${uniqueSelectedEntries.length} 词` : `原始 ${rawSelectedCount} 词 · 合并去重 ${uniqueSelectedEntries.length} 词`}</span></div>
                   <button type="button" onClick={() => setSelectedSets([])}>清空</button>
                 </div>
-                {rawSelectedCount > 120 && <p className="dictation-volume-warning">这次合集超过 120 词，打印会自动分页；二维码听写仍按 60 词拆分。</p>}
+                {rawSelectedCount > 120 && <p className="dictation-volume-warning">超过 120 词：打印自动分页，扫码听写每 60 词一份。</p>}
                 <details className="dictation-selection-settings">
                   <summary>设置</summary>
                   <div className="dictation-combine-settings">

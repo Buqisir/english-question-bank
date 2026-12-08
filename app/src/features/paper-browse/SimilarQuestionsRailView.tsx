@@ -35,10 +35,12 @@ import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
 import { Chip } from '../../shared-ui/Chip.tsx'
-import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
+import { SkeletonGate } from '../../shared-ui/Skeleton.tsx'
+import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { SimilarCardSkeletons } from '../similar-passages/SimilarCardSkeletons.tsx'
+import { SimilarRecipeInfo } from '../similar-passages/SimilarPassagesPanel.tsx'
 import { RotateCcw } from '../../icons'
 import type {
   QuestionGroupCard,
@@ -130,7 +132,9 @@ export function SimilarQuestionsRailView(props: SimilarQuestionsRailViewProps): 
 
   const retryIds = toastMessage?.kind === 'error' ? toastMessage.retryIds : undefined
   const questionLabel = seed.questionNo != null ? `第${seed.questionNo}题` : ''
-  const seedLine = [seed.groupTitle, questionLabel].filter(Boolean).join(' · ')
+  // 有的题组标题还是内部代号（「seven-choices」），这种就用题型名。
+  const seedTitle = /^[a-z0-9.-]+$/u.test(seed.groupTitle) ? seed.groupTypeLabel : seed.groupTitle
+  const seedLine = [seedTitle, questionLabel].filter(Boolean).join(' · ')
   const headLabel = seed.mode === 'passages' ? '相似篇章' : '配相似'
   // 等待第六轮（2026-11-15）：读取中原来是一行「配相似加载中」，换成照真卡画的 3 张灰卡（连上面的种子行），走门槛
   // （300ms 内不出、出了至少留 500ms，这期间结果到了也先不换上）。listWaiting = 灰块那一块还占着位置。
@@ -148,6 +152,9 @@ export function SimilarQuestionsRailView(props: SimilarQuestionsRailViewProps): 
         <h4 className="paper-browse-lecture-title">
           {headLabel} · {seed.groupTypeLabel}
         </h4>
+        <InfoButton question="怎么配的？" topic={`${headLabel}配法`}>
+          <SimilarRecipeInfo summary={seed.recipeSummary} seedLine={seedLine} excludesPaper />
+        </InfoButton>
         <Button tone="quiet" size="sm" className="similar-backlink" onClick={onBack}>
           ← 返回解析
         </Button>
@@ -159,21 +166,11 @@ export function SimilarQuestionsRailView(props: SimilarQuestionsRailViewProps): 
           phase={listPhase}
           label={`${headLabel}加载中`}
           className="similar-rail-skeleton"
-          skeleton={<>
-            {/* 种子行（种子、配方、已排除本卷）在讲评栏里一般折成两行。 */}
-            <p className="similar-seed-line" aria-hidden="true">
-              <Skeleton inline width="96%" height={10} /><br /><Skeleton inline width="28%" height={10} />
-            </p>
-            <SimilarCardSkeletons variant="rail" />
-          </>}
+          skeleton={<SimilarCardSkeletons variant="rail" />}
         />
       )}
 
-      {!listWaiting && (
-        <p className="similar-seed-line">
-          种子：<b>{seedLine}</b>　配方：{seed.recipeSummary}　<span>已排除本卷</span>
-        </p>
-      )}
+      {/* 种子行（种子、配方、已排除本卷）2026-12-08 起收进标题旁的 ⓘ（H4，docs/cuts/ui-hint-layers/spec.md #2）。 */}
 
       {!listWaiting && request.status === 'error' && (
         <Notice kind="error" className="similar-rail-error" action={{ label: '重试', onClick: onRetry }}>
@@ -183,7 +180,6 @@ export function SimilarQuestionsRailView(props: SimilarQuestionsRailViewProps): 
 
       {!listWaiting && request.status === 'ready' && (() => {
         const results = toUnifiedResults(request.data)
-        const poolStats = request.data.response.poolStats
         const notice = request.data.kind === 'passages' ? request.data.response.notice : null
         return (
           <>
@@ -222,9 +218,6 @@ export function SimilarQuestionsRailView(props: SimilarQuestionsRailViewProps): 
                 })}
               </FluidHoverList>
             )}
-            <p className="similar-pool-note">
-              库内同类还剩 {Math.max(poolStats.totalInPool - poolStats.returned, 0)} 组
-            </p>
           </>
         )
       })()}

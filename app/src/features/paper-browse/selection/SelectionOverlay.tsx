@@ -7,6 +7,9 @@ import { CopyFeedbackIcon } from '../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../icons/motionInput'
 import { useClipboardCopy } from '../../../hooks/useClipboardCopy'
 import { Button } from '../../../shared-ui/Button.tsx'
+import { InfoButton } from '../../../shared-ui/InfoButton.tsx'
+import { FirstUseTip, firstUseTipBody } from '../../../shared-ui/FirstUseTip.tsx'
+import { FIRST_USE_TIPS } from '../../../shared-ui/firstUseTips.ts'
 import { InlineWaitDots } from '../../../shared-ui/WaitDots.tsx'
 import { useSlowWait } from '../../../shared-ui/useDelayedBusy.ts'
 
@@ -72,6 +75,7 @@ export function SelectionOverlay({
   analysis,
 }: SelectionOverlayProps) {
   const floatingRef = useRef<HTMLDivElement | null>(null)
+  const privacyRef = useRef<HTMLParagraphElement | null>(null)
   const clipboard = useClipboardCopy()
   // 等待第四轮（2026-11-15）：翻译等过 10 秒，「正在翻译」那一行多说一句。
   const translateSlow = useSlowWait(phase === 'loading')
@@ -313,7 +317,17 @@ export function SelectionOverlay({
 
           {phrases}
           {phase !== 'loading' ? (
-            <p className="paper-selection-privacy">机器参考译文 · Qwen-MT（阿里云）· 选中文字及相邻句会发送到服务区域</p>
+            // 来源和外发声明（H2）缩成一个小标签；发了什么收进 ⓘ（H4），第一次出译文时提示一次（H5）。
+            // docs/cuts/ui-hint-layers/spec.md 第 3 节 #5。
+            <>
+              <p className="paper-selection-privacy" ref={privacyRef}>
+                机器译文
+                <InfoButton question={FIRST_USE_TIPS['selection-translation'].title} topic="翻译发送的内容" placement="top-start">
+                  {firstUseTipBody('selection-translation')}
+                </InfoButton>
+              </p>
+              <FirstUseTip id="selection-translation" anchorRef={privacyRef} when={phase === 'result'} variant="inline" />
+            </>
           ) : null}
         </div>
       )}

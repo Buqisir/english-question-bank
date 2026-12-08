@@ -21,6 +21,9 @@ import { useAudioIconState } from '../../hooks/useAudioIconState'
 import { DisclosureIcon, DownloadFeedbackIcon, VolumeFeedbackIcon } from '../../icons/MotionIcons'
 import { iconMotionInput } from '../../icons/motionInput'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { InfoButton } from '../../shared-ui/InfoButton.tsx'
+import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip.tsx'
+import { FIRST_USE_TIPS } from '../../shared-ui/firstUseTips.ts'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
 import { TextField } from '../../shared-ui/Field.tsx'
 import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
@@ -140,6 +143,7 @@ export function VocabularyMeaningRecallPanel({
   const lastSaveSucceededRef = useRef(true)
   const savePendingRef = useRef(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const recallTitleRef = useRef<HTMLDivElement | null>(null)
 
   const flushPendingSaves = useCallback(async () => {
     await saveQueueRef.current.catch(() => undefined)
@@ -494,9 +498,8 @@ export function VocabularyMeaningRecallPanel({
         </header>
         <div className="meaning-recall-word" aria-live="polite">
           <h2 id="meaning-recall-word" lang="en">{currentEntry.headword}</h2>
-          {!revealWrong ? (
-            <p>学生说出中文意思后，老师判对错。</p>
-          ) : (
+          {/* 原来每个词下面都有一句「学生说出中文意思后，老师判对错。」，和首页说明重复，2026-12-08 删（H5 已讲过）。 */}
+          {!revealWrong ? null : (
             <div className="meaning-recall-reveal">
               <span>{currentEntry.phonetics?.[accent] ?? currentEntry.phonetic}</span>
               <strong>{currentEntry.teachingSense}</strong>
@@ -580,7 +583,9 @@ export function VocabularyMeaningRecallPanel({
             </FluidHoverList>
           </details>
           <button type="button" className="is-primary" onClick={() => void generateTask(forgotten)} disabled={!forgotten.length || !dictationTitle.trim() || busy}><QrCode size={16} />生成错词听写</button>
-          <span>下载不会创建听写任务；需要扫码练习时再生成听写。</span>
+          <InfoButton question="下载和生成听写有什么区别？" topic="下载和生成听写的区别" placement="top-end">
+            下载只是存下纸质资料，不会建听写任务。要学生扫码听写，再点「生成错词听写」。
+          </InfoButton>
         </div>
         <div className="meaning-recall-result-list">
           {activeRecord.entries.map((entry) => (
@@ -602,7 +607,12 @@ export function VocabularyMeaningRecallPanel({
   return (
     <section className="meaning-recall-home">
       <header className="meaning-recall-heading">
-        <div><h2>看词说义</h2><p>给学生看英文，让他说中文；老师判对错。</p></div>
+        {/* 玩法说明只有第一次需要（H5，docs/cuts/ui-hint-layers/spec.md 第 3 节 #6）：常驻那句收进标题旁的 ⓘ，第一次进来提示一次。 */}
+        <div className="meaning-recall-title" ref={recallTitleRef}>
+          <h2>看词说义</h2>
+          <InfoButton question={FIRST_USE_TIPS['meaning-recall'].title} topic="看词说义玩法">{firstUseTipBody('meaning-recall')}</InfoButton>
+          <FirstUseTip id="meaning-recall" anchorRef={recallTitleRef} when placement="right" />
+        </div>
         {latestDraft && <button type="button" disabled={busy} onClick={() => void resumeRecord(latestDraft.id)}><Play size={16} />继续上次</button>}
       </header>
       {error && <Notice kind="error" className="meaning-recall-error" danger={saveState === 'error'}>{error}</Notice>}
@@ -645,7 +655,7 @@ export function VocabularyMeaningRecallPanel({
       </div>
 
       {!selectedSets.length && <div className="meaning-recall-suggestion">
-        <div><strong>直接推荐一轮</strong><span>优先选择重点、常错和较久没检查的词。</span></div>
+        <div><strong>直接推荐一轮<InfoButton question="按什么挑词？" topic="推荐挑词的规则">先挑标了重点的、常错的，再挑很久没检查过的词。</InfoButton></strong></div>
         {/* 切换组那一轮（2026-11-15）：「[n] 词」换成 TextField。原来没有标签，读屏只念「数值 20」；
             加一个只给读屏的标签「推荐词数」（hideLabel，看得见的样子不变），「词」跟在框后面、挂进 aria-describedby。 */}
         <TextField

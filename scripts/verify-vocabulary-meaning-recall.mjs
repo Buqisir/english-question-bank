@@ -367,7 +367,9 @@ assert.match(panelSource, /share: true/u, '本轮错词复听写必须原子创�
 assert.doesNotMatch(panelSource, /shareVocabularyDictationTask/u, '本轮错词复听写不得拆成任务创建与分享两次请求')
 assert.match(panelSource, /setDictationTitle\(`\$\{activeRecord\.recallDate\} 错词听写`\)/u, '本轮错词听写文件名必须默认使用认词日期')
 assert.match(panelSource, /title: normalizedTitle/u, '本轮错词听写任务标题必须使用老师编辑后的文件名')
-assert.match(panelSource, /<h2>看词说义<\/h2>[\s\S]{0,180}给学生看英文，让他说中文；老师判对错。/u, '认词首页必须使用老师一眼能懂的说明')
+// 说明文字分层（docs/cuts/ui-hint-layers/spec.md）：用法说明不常驻，收进标题旁的 ⓘ 和第一次用到时的提示。
+assert.match(panelSource, /<h2>看词说义<\/h2>[\s\S]{0,300}<InfoButton[\s\S]{0,400}<FirstUseTip id="meaning-recall"/u, '认词首页的用法说明必须收进 ⓘ 和第一次提示')
+assert.doesNotMatch(panelSource, /<h2>看词说义<\/h2><p>/u, '认词首页标题下不得再常驻说明句')
 
 bankDb.close()
 userDb.close()

@@ -303,6 +303,9 @@
 }
 
 .paper-selection-privacy {
+  display: flex;
+  align-items: center;
+  gap: 2px;
   margin: 10px 0 0;
   padding-top: 8px;
   border-top: 1px solid var(--desk-line, #E3E8DF);

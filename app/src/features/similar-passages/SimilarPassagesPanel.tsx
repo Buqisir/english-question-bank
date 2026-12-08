@@ -32,6 +32,7 @@ import { useRef, type ReactNode } from 'react'
 import { ChevronUp } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import { Chip } from '../../shared-ui/Chip.tsx'
 import { SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -61,6 +62,40 @@ export function similarPassagesRecipeSummary(groupType: string, engine: 'rules' 
   return groupType === 'reading'
     ? '同话题硬门槛 · 同篇位优先 · 真题优先'
     : '同话题硬门槛 · 真题优先 · 年份新优先'
+}
+
+// 配方说明的白话（H4，docs/cuts/ui-hint-layers/spec.md 第 3 节 #2）：常驻的「同话题硬门槛 · 真题优先」这类
+// 内部说法不再挂在标题旁，收进 ⓘ 弹层，用老师、学生都看得懂的话写。认不出的段原样留着。
+const RECIPE_PLAIN: Record<string, string> = {
+  同话题硬门槛: '只找同一话题的',
+  同篇位优先: '同一篇位（比如都是阅读 C）的排前面',
+  真题优先: '真题排在模拟题前面',
+  年份新优先: '年份新的排前面',
+  内容相近优先: '内容越相近越靠前',
+  '同篇位、真题微调': '同篇位、真题的稍微往前挪',
+  真题微调: '真题稍微往前挪',
+  同小题题型命中: '先找有同类小题的',
+  同话题优先: '同话题的排前面',
+}
+
+export function plainRecipeLines(summary: string): string[] {
+  return summary
+    .split(/\s*(?:·|→)\s*/u)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => RECIPE_PLAIN[part] ?? part)
+}
+
+/** 相似篇章 / 配相似的「怎么配的？」弹层正文。 */
+export function SimilarRecipeInfo({ summary, seedLine, excludesPaper }: { summary: string; seedLine?: string; excludesPaper?: boolean }) {
+  const lines = plainRecipeLines(summary)
+  return (
+    <>
+      {seedLine ? <p>照「{seedLine}」找。</p> : null}
+      {lines.length ? <p>{lines.join('；')}。</p> : null}
+      {excludesPaper ? <p>不出这份卷里的题。</p> : null}
+    </>
+  )
 }
 
 export type SimilarPassagesPanelProps = {
@@ -110,7 +145,11 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
     <div className="similar-passages-panel" data-variant={variant} ref={panelRef}>
       <div className="similar-passages-head">
         <h4 className="paper-browse-lecture-title">相似篇章</h4>
-        {!rail && <span className="similar-passages-sub">{recipeSummary}</span>}
+        {!rail && (
+          <InfoButton question="怎么配的？" topic="相似篇章配法">
+            <SimilarRecipeInfo summary={recipeSummary} />
+          </InfoButton>
+        )}
         {!rail && (
           <Button tone="quiet" size="sm" className="similar-backlink" onClick={onCollapse}>
             收起 <ChevronUp size={12} aria-hidden="true" />
@@ -184,12 +223,7 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
               })}
             </div>
           )}
-{/* 侧栏只列前几条，「还剩 N 组」对不上看得见的条数，不出。 */}
-          {!rail && !vector && (
-            <p className="similar-pool-note">
-              库内同话题还剩 {remaining} 组
-            </p>
-          )}
+{/* 「库内同话题还剩 N 组」没有对应的动作（规则引擎不给「换一批」），2026-12-08 起不出（H3：说明跟着能做的事走）。 */}
           {/* 向量引擎（v3）没有「同话题」的边界：库里还有就给「换一批」，没有就照服务器的话直说。 */}
           {!rail && vector && request.data.results.length > 0 && (
             <div className="similar-pool-note">

@@ -793,7 +793,8 @@ export function usePaperSelectionTranslation({
     }
     const onPointerDown = (event: PointerEvent) => {
       const overlay = document.querySelector('.paper-selection-overlay')
-      if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.otter-menu'))) return
+      // 译文卡里 ⓘ 和「第一次用到」提示的弹层挂在 body 上（eqb-info-popover），点它不算点外面。
+      if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.otter-menu, .eqb-info-popover'))) return
       dismissSelection()
     }
     window.addEventListener('scroll', onScroll, true)

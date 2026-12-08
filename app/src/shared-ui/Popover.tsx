@@ -37,6 +37,8 @@ export type PopoverProps = {
   instant?: boolean
   /** 打开后焦点给谁；不给就给面板本身。 */
   initialFocusRef?: RefObject<HTMLElement | null>
+  /** false：打开时不把焦点拿进来（「第一次用到」的提示用，不打断正在做的事）。默认 true。 */
+  takeFocus?: boolean
   className?: string
   style?: CSSProperties
   children: ReactNode
@@ -53,6 +55,7 @@ export function Popover({
   placement = 'right-start',
   instant = false,
   initialFocusRef,
+  takeFocus = true,
   className,
   style,
   children,
@@ -82,10 +85,10 @@ export function Popover({
 
   // 打开后把焦点交进去。
   useEffect(() => {
-    if (!open) return
+    if (!open || !takeFocus) return
     const target = initialFocusRef?.current ?? panelRef.current
     target?.focus({ preventScroll: true })
-  }, [open, initialFocusRef])
+  }, [open, initialFocusRef, takeFocus])
 
   // Esc 和点外面。
   useEffect(() => {

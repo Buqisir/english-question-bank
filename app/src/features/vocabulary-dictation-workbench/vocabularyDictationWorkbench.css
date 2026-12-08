@@ -164,7 +164,7 @@
 .dictation-task-date-heading button,
 .dictation-task-list button,
 .dictation-task-list a,
-.dictation-task-selection-panel button:where(:not(.eqb-segmented-option)),
+.dictation-task-selection-panel button:where(:not(.eqb-segmented-option, .eqb-info-button)),
 .dictation-record-list button,
 .dictation-suggestion-control button,
 .dictation-suggestion-panel button,
@@ -197,7 +197,7 @@
 .dictation-task-date-heading button:hover,
 .dictation-task-list button:hover,
 .dictation-task-list a:hover,
-.dictation-task-selection-panel button:where(:not(.eqb-segmented-option)):hover,
+.dictation-task-selection-panel button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover,
 .dictation-record-list button:hover,
 .dictation-suggestion-control button:hover,
 .dictation-suggestion-panel button:hover,
@@ -1284,8 +1284,8 @@
 /* 认词首页「顺序」、结果页「听写发音」是 SegmentedField（切换组那一轮 2026-11-15）：用 :where(:not(.eqb-segmented-option)) 排除，
  * 不然这三条（底、悬停、焦点）会盖过 field.css 分段选择的透明底、无边、胶囊圆角和选中项的 e1。
  * 包 :where 是为了权重不变：下载菜单里的键（.dictation-download-menu > div button 等）原来靠权重赢这几条，照旧赢。 */
-.meaning-recall-home button:where(:not(.eqb-segmented-option)),
-.meaning-recall-result button:where(:not(.eqb-segmented-option)),
+.meaning-recall-home button:where(:not(.eqb-segmented-option, .eqb-info-button)),
+.meaning-recall-result button:where(:not(.eqb-segmented-option, .eqb-info-button)),
 .meaning-recall-stage button {
   display: inline-flex;
   align-items: center;
@@ -1302,8 +1302,8 @@
   font-weight: 500;
 }
 
-.meaning-recall-home button:where(:not(.eqb-segmented-option)):hover:not(:disabled),
-.meaning-recall-result button:where(:not(.eqb-segmented-option)):hover:not(:disabled),
+.meaning-recall-home button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover:not(:disabled),
+.meaning-recall-result button:where(:not(.eqb-segmented-option, .eqb-info-button)):hover:not(:disabled),
 .meaning-recall-stage button:hover:not(:disabled) {
   border-color: transparent;
   background: var(--eqb-color-state-hover);
@@ -1319,8 +1319,8 @@
   color: var(--eqb-color-paper);
 }
 
-.meaning-recall-home button:where(:not(.eqb-segmented-option)):focus-visible,
-.meaning-recall-result button:where(:not(.eqb-segmented-option)):focus-visible,
+.meaning-recall-home button:where(:not(.eqb-segmented-option, .eqb-info-button)):focus-visible,
+.meaning-recall-result button:where(:not(.eqb-segmented-option, .eqb-info-button)):focus-visible,
 .meaning-recall-stage button:focus-visible,
 .meaning-recall-home input:focus-visible,
 .meaning-recall-result input:focus-visible {
@@ -1881,7 +1881,7 @@
   }
 
   .meaning-recall-suggestion-result button,
-  .meaning-recall-result-actions button:where(:not(.eqb-segmented-option)),
+  .meaning-recall-result-actions button:where(:not(.eqb-segmented-option, .eqb-info-button)),
   .meaning-recall-stage > footer button {
     flex: 1;
   }
@@ -1952,4 +1952,16 @@
 .dictation-set-row.is-selected[data-fluid-hover-active],
 .dictation-review-row button.is-active:hover {
   background: var(--eqb-color-state-selected-hover);
+}
+
+/* 看词说义标题旁的 ⓘ（docs/cuts/ui-hint-layers/spec.md #6）：标题和 ⓘ 一行。 */
+.meaning-recall-title {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 2px;
+}
+
+.meaning-recall-suggestion strong .eqb-info-button {
+  margin-left: 2px;
 }

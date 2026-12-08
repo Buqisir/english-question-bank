@@ -4374,7 +4374,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             >
               {SIMILAR_PASSAGES_MODE_GROUP_TYPES.has(group.groupType) ? '相似篇章' : '配相似'}
             </Button>
-            <span className="similar-cta-why">——从库里配同配方的相似题</span>
           </div>
         )}
       </div>
