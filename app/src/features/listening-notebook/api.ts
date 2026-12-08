@@ -69,6 +69,8 @@ export function notebookErrorCopy(error: unknown, action: string) {
   return `${action}失败，请重试。`
 }
 
+export { MISTAKES_NOTEBOOK_ID } from './mistakesRoute'
+
 export function notebookHref(id: string) {
   return `?${new URLSearchParams({ view: 'listening-notebook', notebookId: id })}`
 }
@@ -126,7 +128,7 @@ export async function readSharedNotebook(shareId: string, signal: AbortSignal) {
 }
 
 // 听力「再练同类」（Spec v2 第一刀）：核对时记作答，按错题推同类材料。
-export type AttemptItem = AddQuestion & { choice: string | null }
+export type AttemptItem = AddQuestion & { choice: string | null; marked?: boolean }
 
 /** 推荐卡片：只有离线快照里的信息，题和录音等学生点开时再取（readSimilarMaterial）。 */
 export type SimilarCard = {
@@ -140,27 +142,56 @@ export type SimilarCard = {
 
 export type SimilarMaterial = SimilarCard & { entries: ReadyEntry[] }
 
+export type SimilarFocus = 'similar' | 'trap'
+
 export type SimilarResult = {
   available: boolean
   mode: 'new' | 'seen'
   seed: { stemType: { id: string; label: string }; trap: { id: string; label: string } | null } | null
+  /** 这类坑现在还错着几道（含这一道）。 */
+  trapMisses?: number
   materials: SimilarCard[]
 }
 
-export async function readSimilarMaterial(card: SimilarCard, signal?: AbortSignal): Promise<SimilarMaterial> {
-  const search = new URLSearchParams({ paperId: card.paperId, segmentId: card.segmentId })
+export type MistakeItem = Source & {
+  sourceAssetVersion: number
+  segmentId: string
+  choice: string | null
+  attemptedAt: string
+  /** 考完在整卷页自己记的（不是在网站上做错的）。 */
+  marked: boolean
+  /** 那次一起核对的这段材料里每题选的字母。 */
+  segmentChoices: Record<string, string | null>
+  paperTitle: string | null
+  questionNo: number
+  stemType: { id: string; label: string } | null
+}
+
+export type MistakeGroup = { trap: { id: string; label: string; hint: string } | null; items: MistakeItem[] }
+
+export async function readMistakes(signal?: AbortSignal) {
+  return readResponse<{ total: number; groups: MistakeGroup[] }>(await apiFetchKeepingNetworkErrors('/api/listening-mistakes', { cache: 'no-store', signal }))
+}
+
+/** 一段材料的题和录音（当前发布版本）：推荐卡片和我的错题点开时才取，服务器读一卷约 1 秒。 */
+export async function readMaterialEntries(paperId: string, segmentId: string, signal?: AbortSignal) {
+  const search = new URLSearchParams({ paperId, segmentId })
   const { entries } = await readResponse<{ entries: ReadyEntry[] }>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations/material?${search}`, { cache: 'no-store', signal }))
-  return { ...card, entries }
+  return entries
+}
+
+export async function readSimilarMaterial(card: SimilarCard, signal?: AbortSignal): Promise<SimilarMaterial> {
+  return { ...card, entries: await readMaterialEntries(card.paperId, card.segmentId, signal) }
 }
 
 export async function recordListeningAttempts(items: AttemptItem[]) {
-  return readResponse<{ recorded: number }>(await apiFetchKeepingNetworkErrors('/api/listening-attempts', {
+  return readResponse<{ recorded: number; answeredCorrectly?: string[] }>(await apiFetchKeepingNetworkErrors('/api/listening-attempts', {
     method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
   }))
 }
 
-export async function readSimilarMaterials(seed: { paperId: string; questionId: string; choice: string | null }, mode: 'new' | 'seen', signal: AbortSignal) {
-  const search = new URLSearchParams({ paperId: seed.paperId, questionId: seed.questionId, mode })
+export async function readSimilarMaterials(seed: { paperId: string; questionId: string; choice: string | null }, mode: 'new' | 'seen', signal: AbortSignal, focus: SimilarFocus = 'similar') {
+  const search = new URLSearchParams({ paperId: seed.paperId, questionId: seed.questionId, mode, focus })
   if (seed.choice) search.set('choice', seed.choice)
   return readResponse<SimilarResult>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations?${search}`, { cache: 'no-store', signal }))
 }

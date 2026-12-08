@@ -75,6 +75,7 @@ import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot,
   type PaperBrowseDraftClock, type PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import { recheckSession } from '../../auth/session.ts'
 import { AddNotebookDialog, type NotebookSelection } from '../listening-notebook/AddNotebookDialog'
+import { MarkMistakesDialog, type MistakeSelection } from '../listening-notebook/MarkMistakesDialog'
 import { Toast } from '../../shared-ui/Toast'
 import { firstListeningSectionRange, wholeListeningPaperRange } from '../../../../shared/paper-canonical/listeningPlayback.mjs'
 // one-sheet-paper: 卷面字体/边距 token 只读消费——同 PaperSurface.tsx /
@@ -603,6 +604,8 @@ export type PaperBrowsePageProps = {
   onOpenDraftPaperWorkbench: (draftPaperId?: string | null) => void
   onBackToWorkbench: () => void
   shellNav: AppTopbarNav
+  /** 「记错题」之后的「去听一遍」：到我的错题打开这一道。 */
+  onOpenMistake?: (paperId: string, questionId: string) => void
 }
 
 export function hasExplicitLectureIntent({
@@ -1406,6 +1409,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     onBackToWorkbench,
     shellNav,
     sheet,
+    onOpenMistake,
   } = props
   const sheetKey = sheet ? JSON.stringify(sheet) : ''
   const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
@@ -1441,7 +1445,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const inventory = boundOpenProducts?.pdfInventory ?? (boundOpenProducts && onOpenData ? null : undefined)
   const reviewSummary = boundOpenProducts?.productReview ?? (boundOpenProducts && onOpenData ? null : undefined)
   const [notebookSelection, setNotebookSelection] = useState<(NotebookSelection & { sourceKey: string }) | null>(null)
-  const [notebookReceipt, setNotebookReceipt] = useState<{ key: string; message: string } | null>(null)
+  const [notebookReceipt, setNotebookReceipt] = useState<{ key: string; message: string; listen?: { paperId: string; questionId: string } } | null>(null)
+  const [mistakeSelection, setMistakeSelection] = useState<(MistakeSelection & { sourceKey: string }) | null>(null)
   const notebookVersion = canonicalConsumption?.sourceAssetVersion
   const notebookDigest = canonicalConsumption?.publicationDigest
   const notebookSource = user && user.accountKind !== 'import_agent' && !embeddedReview && !reviewRevision
@@ -1452,6 +1457,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const notebookSourceKey = notebookSource ? JSON.stringify([user?.id, paperId, notebookVersion, notebookDigest]) : ''
   useEffect(() => {
     setNotebookSelection(null)
+    setMistakeSelection(null)
     setNotebookReceipt(null)
   }, [notebookSourceKey])
   // URL 的 lecture=1 在首次渲染就展开讲评，避免先闪一下挑题态。
@@ -4970,8 +4976,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       {notebookSelection?.sourceKey === notebookSourceKey
         && <AddNotebookDialog key={notebookSourceKey} selection={notebookSelection} onClose={() => setNotebookSelection(null)}
           onAdded={message => setNotebookReceipt({ key: notebookSourceKey, message })} />}
+      {mistakeSelection?.sourceKey === notebookSourceKey
+        && <MarkMistakesDialog key={notebookSourceKey} selection={mistakeSelection} onClose={() => setMistakeSelection(null)}
+          onSaved={(message, recorded) => setNotebookReceipt({ key: notebookSourceKey, message,
+            listen: recorded[0] && { paperId: mistakeSelection.paperId, questionId: recorded[0].questionId } })} />}
       {notebookSourceKey && <Toast message={notebookReceipt?.key === notebookSourceKey ? notebookReceipt.message : null}
-        kind="success" token={notebookReceipt} duration={5000} onClose={() => setNotebookReceipt(null)} />}
+        kind="success" token={notebookReceipt} duration={notebookReceipt?.listen ? 8000 : 5000} onClose={() => setNotebookReceipt(null)}
+        action={notebookReceipt?.listen && onOpenMistake ? { label: '去听一遍', onClick: () => {
+          const { paperId: target, questionId } = notebookReceipt.listen!
+          onOpenMistake(target, questionId)
+        } } : undefined} />}
       {embeddedReview && (renderEmbeddedToolbar ? renderEmbeddedToolbar(lectureToggle) : lectureToggle)}
       {!embeddedReview && <AppTopbar
         {...shellNav}
@@ -5163,6 +5177,24 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                   })}
                 >
                   加入题本
+                </Button>
+              )}
+              {notebookSource && listeningQuestions.length > 0 && (
+                <Button
+                  tone="subtle"
+                  size="md"
+                  aria-haspopup="dialog"
+                  onClick={(event) => setMistakeSelection({
+                    ...notebookSource,
+                    sourceKey: notebookSourceKey,
+                    groupId,
+                    trigger: event.currentTarget,
+                    questions: listeningQuestions.map(({ id, questionNo, stem, options }) => ({
+                      questionId: id, questionNo, stem, options: options.map(({ label, text }) => ({ label, text })),
+                    })),
+                  })}
+                >
+                  记错题
                 </Button>
               )}
             </div>

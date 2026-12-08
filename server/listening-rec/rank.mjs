@@ -30,9 +30,10 @@ export function seedOf(snapshot, { paperId, questionId, choice }) {
  * @param snapshot  from createListeningRecLabelStore().getSnapshot()
  * @param seed      from seedOf()
  * @param options.attempted  Set of materialKey the user has practised
+ * @param options.sameTrapOnly  「我的错题」里的「同坑新题」：只要有题和种子掉的是同一类坑的材料
  * @returns ordered candidates [{ material, score, reasons }]; callers keep the first readable ones.
  */
-export function rankMaterials(snapshot, seed, { mode = 'new', attempted = new Set(), limit = 3 } = {}) {
+export function rankMaterials(snapshot, seed, { mode = 'new', attempted = new Set(), limit = 3, sameTrapOnly = false } = {}) {
   const own = seed.material
   const scored = []
   for (const material of snapshot.materials) {
@@ -49,6 +50,15 @@ export function rankMaterials(snapshot, seed, { mode = 'new', attempted = new Se
       const score = SCORE.stemType * sameStem + SCORE.trap * trapWeight(seed.trap) * sameTrap
         + SCORE.topic * topic + SCORE.rate * Boolean(nearRate)
       if (!best || score > best.score) best = { score, sameStem, sameTrap, questionId: question.questionId }
+    }
+    if (sameTrapOnly) {
+      // 同坑优先：在同坑的题里取最高分（设问、话题再加分）。
+      const trapped = material.questions.filter(question => seed.trap && question.traps.has(seed.trap))
+      if (!trapped.length) continue
+      const sameStem = trapped.some(question => question.stemType === seed.stemType)
+      const score = SCORE.trap + SCORE.stemType * sameStem + SCORE.topic * topic + SCORE.rate * Boolean(nearRate)
+      scored.push({ material, score, sameStem, sameTrap: true, questionId: trapped[0].questionId, topic })
+      continue
     }
     // 设问、陷阱、话题一样都不沾的不推（只剩语速相近不算同类）。
     if (best.sameStem || best.sameTrap || topic > 0) scored.push({ material, ...best, topic })

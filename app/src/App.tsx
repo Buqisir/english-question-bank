@@ -58,6 +58,7 @@ const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/Voc
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
+import { MISTAKES_NOTEBOOK_ID } from './features/listening-notebook/mistakesRoute'
 // 整卷页按需加载（BUB-332）：直接打开整卷页时 main.tsx 先把代码块拿好，这里当场渲染；从首页点进去时等代码块到了再画。
 const PaperBrowsePage = lazy(paperBrowsePageForLazy)
 // 题组详情要画卷面（PaperSurface），也按需加载（BUB-332），首页列表不带这块代码。
@@ -1447,6 +1448,8 @@ function App() {
           shellNav={{ ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' : 'my-space' }}
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
           onBrowse={enterBrowse}
+          openMistake={route.notebookId === MISTAKES_NOTEBOOK_ID && route.paperId && route.questionId
+            ? { paperId: route.paperId, questionId: route.questionId } : undefined}
         />
       </Suspense>
     )
@@ -1510,6 +1513,10 @@ function App() {
         currentDraftPaperId={currentDraftPaperId}
         currentDraftGroupCount={currentDraftGroupCount}
         onOpenDraftPaperWorkbench={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
+        onOpenMistake={notebookUserId ? (paperId, questionId) => navigate('listening-notebook', {
+          notebookId: MISTAKES_NOTEBOOK_ID, paperId, questionId, reviewRevision: null, lecture: null, similar: null,
+          focusGroupId: null, focusParagraphId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
+        }) : undefined}
         onBackToWorkbench={paperBrowseOnBackToWorkbench}
         shellNav={shellNav}
       />
