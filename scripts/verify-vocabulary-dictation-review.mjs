@@ -701,7 +701,7 @@ assert.match(optionFieldSource, /role="radio"[\s\S]{0,120}aria-checked=\{checked
 const workbenchCss = readFileSync(path.join(import.meta.dirname, '../app/src/features/vocabulary-dictation-workbench/vocabularyDictationWorkbench.css'), 'utf8')
 assert.match(workbenchCss, /dictation-task-selection-panel button:focus-visible[\s\S]{0,160}outline: 2px solid var\(--action\)/u, '新增任务操作必须有可见的墨色键盘焦点')
 // 切换组那一轮（2026-11-15）：拼成分段的方角键几条删了（样子归 field.css），面板的通用键样式排除分段选择的项。
-assert.match(workbenchCss, /\.dictation-task-selection-panel button:where\(:not\(\.eqb-segmented-option\)\),/u, '面板的通用键样式不得盖过分段选择')
+assert.match(workbenchCss, /\.dictation-task-selection-panel button:where\(:not\(\.eqb-segmented-option, \.eqb-info-button\)\),/u, '面板的通用键样式不得盖过分段选择和 ⓘ 说明键')
 assert.match(workbenchCss, /用 :where\(:not\(\.eqb-segmented-option\)\) 排除/u, '排除分段选择时必须显式说明 cascade 原因')
 const createReviewTaskSource = workbenchSource.slice(
   workbenchSource.indexOf('async function createTaskFromReviewEntries'),
