@@ -345,6 +345,11 @@
   font-size: var(--eqb-font-size-control);
 }
 
+.material-similar-failed {
+  color: var(--eqb-color-danger-text);
+  font-size: var(--eqb-font-size-control);
+}
+
 .material-similar-actions {
   display: flex;
   gap: var(--eqb-space-2);

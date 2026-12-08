@@ -1,16 +1,20 @@
 // 听力「再练同类」接口（Spec v2 第一刀）：
 //   POST /api/listening-attempts             核对答案后记作答
 //   GET  /api/listening-recommendations      按一道错题推 3 段同类材料（mode=new 只推没做过的，mode=seen 只在做过的里挑）
+//   GET  /api/listening-recommendations/material  学生点「练这段 / 加入题本」时再取那一段的题和录音
+// 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（只限 Owner）
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
+import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { STEM_TYPES, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
 import { attemptedMaterials, recordAttempts } from './attempts.mjs'
 import { rankMaterials, seedOf } from './rank.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
+const SEGMENT_ID_PATTERN = /^[a-z0-9][a-z0-9:_-]{0,127}$/
 const MAX_ATTEMPTS = 20
 const LABEL_UPLOAD_MAX_BYTES = 200_000
 const RECOMMENDATIONS = 3
@@ -107,23 +111,22 @@ function recommendations({ context, url }) {
   const snapshot = store?.getSnapshot()
   const seed = snapshot && seedOf(snapshot, { paperId, questionId, choice })
   if (!seed) return { available: false, mode, seed: null, materials: [] }
-  const projection = createListeningNotebookProjection(context)
-  // 种子题本身这个账号要读得到，且标签和当前发布版本是同一版（卷子刚重发、缓存还没过期时不推）。
-  const own = projection.presentCurrent({ paperId, groupId: seed.material.groupId, questionId })
-  if (!own || own.publication.sourceAssetVersion !== snapshot.labels.get(paperId)?.sourceAssetVersion) {
-    return { available: false, mode, seed: null, materials: [] }
+  // 这个账号读得到、且标签和当前发布版本是同一版的卷才算（卷子刚重发、快照缓存还没过期时不推）。
+  const reader = requestPublicationReader()
+  const readable = id => {
+    const row = reader?.resolveReadablePublication(id)
+    return Boolean(row && row.source_asset_version === snapshot.labels.get(id)?.sourceAssetVersion)
   }
+  if (!readable(paperId)) return { available: false, mode, seed: null, materials: [] }
   const attempted = withUserDb(context, true, (db, userId) => attemptedMaterials(db, userId))
   const materials = []
   for (const candidate of rankMaterials(snapshot, seed, { mode, attempted, limit: RECOMMENDATIONS })) {
     const { material } = candidate
-    const entries = material.questionIds.map(id => projection.presentCurrent({ paperId: material.paperId, groupId: material.groupId, questionId: id }))
-    // 推荐出来就要能直接练：录音、题都得在当前发布版本里对得上。
-    if (entries.some(entry => !entry?.audio || entry.audio.segmentId !== material.segmentId
-      || entry.publication.sourceAssetVersion !== snapshot.labels.get(material.paperId)?.sourceAssetVersion)) continue
+    if (!readable(material.paperId)) continue
     materials.push({
-      paperId: material.paperId, segmentId: material.segmentId, paperTitle: entries[0].paperTitle,
-      topic: material.topic, reasons: candidate.reasons, entries,
+      paperId: material.paperId, segmentId: material.segmentId, paperTitle: material.paperTitle,
+      questionNumbers: material.questionIds.map(id => Number(id.split(':').at(-1))),
+      topic: material.topic, reasons: candidate.reasons,
     })
     if (materials.length === RECOMMENDATIONS) break
   }
@@ -136,6 +139,22 @@ function recommendations({ context, url }) {
     },
     materials,
   }
+}
+
+function recommendedMaterial({ context, url }) {
+  const paperId = url.searchParams.get('paperId') ?? ''
+  const segmentId = url.searchParams.get('segmentId') ?? ''
+  if (!PAPER_ID_PATTERN.test(paperId) || !SEGMENT_ID_PATTERN.test(segmentId)) throw invalid('缺少材料或参数不对。')
+  const snapshot = context.listeningRecLabelStore?.getSnapshot()
+  const material = snapshot?.materials.find(entry => entry.paperId === paperId && entry.segmentId === segmentId)
+  const unavailable = () => requestError(404, 'LISTENING_REC_MATERIAL_UNAVAILABLE', '这段材料暂时打不开。')
+  if (!material) throw unavailable()
+  const projection = createListeningNotebookProjection(context)
+  const entries = material.questionIds.map(id => projection.presentCurrent({ paperId, groupId: material.groupId, questionId: id }))
+  // 推荐出来就要能直接练：录音、题都得在当前发布版本里对得上。
+  if (entries.some(entry => !entry?.audio || entry.audio.segmentId !== segmentId
+    || entry.publication.sourceAssetVersion !== snapshot.labels.get(paperId)?.sourceAssetVersion)) throw unavailable()
+  return { entries }
 }
 
 async function uploadLabels({ request, response, match, context }) {
@@ -170,6 +189,7 @@ export function createListeningRecRoutes() {
   return [
     userRoute('POST', /^\/api\/listening-attempts$/, saveAttempts, { json: true }),
     userRoute('GET', /^\/api\/listening-recommendations$/, recommendations),
+    userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
   ]
 }

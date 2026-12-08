@@ -128,20 +128,29 @@ export async function readSharedNotebook(shareId: string, signal: AbortSignal) {
 // 听力「再练同类」（Spec v2 第一刀）：核对时记作答，按错题推同类材料。
 export type AttemptItem = AddQuestion & { choice: string | null }
 
-export type SimilarMaterial = {
+/** 推荐卡片：只有离线快照里的信息，题和录音等学生点开时再取（readSimilarMaterial）。 */
+export type SimilarCard = {
   paperId: string
   segmentId: string
   paperTitle: string | null
+  questionNumbers: number[]
   topic: { themeGroup: string | null; subtopic: string | null }
   reasons: { kind: 'stemType' | 'trap' | 'topic'; label: string }[]
-  entries: ReadyEntry[]
 }
+
+export type SimilarMaterial = SimilarCard & { entries: ReadyEntry[] }
 
 export type SimilarResult = {
   available: boolean
   mode: 'new' | 'seen'
   seed: { stemType: { id: string; label: string }; trap: { id: string; label: string } | null } | null
-  materials: SimilarMaterial[]
+  materials: SimilarCard[]
+}
+
+export async function readSimilarMaterial(card: SimilarCard, signal?: AbortSignal): Promise<SimilarMaterial> {
+  const search = new URLSearchParams({ paperId: card.paperId, segmentId: card.segmentId })
+  const { entries } = await readResponse<{ entries: ReadyEntry[] }>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations/material?${search}`, { cache: 'no-store', signal }))
+  return { ...card, entries }
 }
 
 export async function recordListeningAttempts(items: AttemptItem[]) {

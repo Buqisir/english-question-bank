@@ -28,7 +28,7 @@ function material(segmentId, questionIds, { subtopic, themeGroup = '生活与学
 function writePaper(root, paperId, materials, { version = 1 } = {}) {
   const dir = path.join(root, paperId, 'latest')
   mkdirSync(path.join(dir, 'analyses'), { recursive: true })
-  writeFileSync(path.join(dir, 'paper-asset.json'), JSON.stringify({ paper: { paperId }, content: { groups: {} } }))
+  writeFileSync(path.join(dir, 'paper-asset.json'), JSON.stringify({ paper: { paperId, title: `Title ${paperId}` }, content: { groups: {} } }))
   writeFileSync(path.join(dir, 'analyses', 'listening-analysis-v1.json'), JSON.stringify({
     schemaVersion: 'listening-analysis-v1', paperId, sourceAssetVersion: version,
     materials: Object.fromEntries(materials.map(item => [item.segmentId, item])), questions: {},
@@ -104,6 +104,7 @@ test('store binds labels to the published analysis version and builds one row pe
     assert.deepEqual(multi.questionIds, ['question:listening:2', 'question:listening:3'])
     assert.equal(multi.groupId, 'group:paper-b:listening')
     assert.equal(multi.rate, 2.5)
+    assert.equal(multi.paperTitle, 'Title paper-b', 'cards show the paper title without loading the paper')
     assert.deepEqual(Object.keys(JSON.parse(readFileSync(path.join(labelsDir, 'paper-b.json'), 'utf8'))).sort(),
       ['labelVersion', 'paperId', 'questions', 'schemaVersion', 'sourceAssetVersion'])
   } finally { rmSync(root, { recursive: true, force: true }) }
@@ -200,5 +201,12 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.equal(bad.status, 400)
     const unknown = await call('GET', '/api/listening-recommendations?paperId=paper-x&questionId=question:listening:1', null, human)
     assert.deepEqual(unknown.payload, { available: false, mode: 'new', seed: null, materials: [] })
+
+    const anonymousMaterial = await call('GET', '/api/listening-recommendations/material?paperId=paper-b&segmentId=listening-text-2', null, { listeningRecLabelStore: store })
+    assert.equal(anonymousMaterial.status, 401)
+    const badMaterial = await call('GET', '/api/listening-recommendations/material?paperId=paper-b&segmentId=', null, human)
+    assert.equal(badMaterial.status, 400)
+    const missingMaterial = await call('GET', '/api/listening-recommendations/material?paperId=paper-b&segmentId=listening-text-9', null, human)
+    assert.equal(missingMaterial.status, 404)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

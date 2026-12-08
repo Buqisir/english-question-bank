@@ -82,7 +82,16 @@ export function speechRate(sentences) {
   return seconds > 0 && words > 0 ? words / seconds : null
 }
 
-function materialsOf(analysis, labels) {
+function paperTitleOf(baseDir, paperId) {
+  try {
+    const asset = readJson(path.join(baseDir, 'paper-asset.json'))
+    return asset.paper?.paperId === paperId && typeof asset.paper.title === 'string' ? asset.paper.title : null
+  } catch {
+    return null
+  }
+}
+
+function materialsOf(analysis, labels, paperTitle) {
   const out = []
   for (const material of Object.values(analysis.materials || {})) {
     const questionIds = Array.isArray(material?.questionIds) ? material.questionIds : []
@@ -94,6 +103,7 @@ function materialsOf(analysis, labels) {
     if (new Set(questions.map(question => question.groupId)).size !== 1) continue
     out.push({
       paperId: labels.paperId,
+      paperTitle,
       segmentId: material.segmentId,
       groupId: questions[0].groupId,
       questionIds: [...questionIds],
@@ -145,7 +155,7 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
           if (!found) continue
           labels.set(entry.name, found)
           stats.labelled += 1
-          materials.push(...materialsOf(analysis, found))
+          materials.push(...materialsOf(analysis, found, paperTitleOf(paths.baseDir, entry.name)))
         } catch (error) {
           warn(`[listening-rec] 忽略 ${entry.name}：${error.message}`)
         }

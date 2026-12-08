@@ -5,8 +5,11 @@ export type PracticeItem = SharedNotebookEntry | Extract<NotebookEntry, { availa
 export type MaterialEntry = ReadyEntry & { audio: NonNullable<ReadyEntry['audio']> }
 
 export function materialHeading(entries: readonly ReadyEntry[]) {
-  const segment = entries[0]?.audio?.segmentId.match(/^listening-text-(\d+)$/)?.[1]
-  const numbers = entries.map(entry => entry.question.questionNo)
+  return segmentHeading(entries[0]?.audio?.segmentId, entries.map(entry => entry.question.questionNo))
+}
+
+export function segmentHeading(segmentId: string | undefined, numbers: readonly number[]) {
+  const segment = segmentId?.match(/^listening-text-(\d+)$/)?.[1]
   const range = numbers.length > 1 && numbers.every((no, index) => no === numbers[0] + index)
     ? `${numbers[0]}–${numbers.at(-1)}` : numbers.join('、')
   return [segment && `第 ${segment} 段材料`, `第 ${range} 题`].filter(Boolean).join(' · ')
