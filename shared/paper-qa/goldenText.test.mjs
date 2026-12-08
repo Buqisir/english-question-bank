@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  checkGoldenText, checkOptionPunctuation, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers,
+} from './goldenText.mjs'
+
+const ids = (findings) => findings.map((finding) => finding.ruleId)
+
+// Positive cases are excerpts the 2026-12-08 online walk-through found on soft-published papers.
+test('straight quotes and apostrophes fail; curly ones pass', () => {
+  assert.deepEqual(ids(checkGoldenText('He said, "Go home."')), ['T1.straight-double-quote', 'T1.straight-double-quote'])
+  assert.deepEqual(ids(checkGoldenText("the students' folks' car isn't")),
+    ['T1.straight-apostrophe', 'T1.straight-apostrophe', 'T1.straight-apostrophe'])
+  assert.deepEqual(checkGoldenText('He said, “Go home.” The students’ car isn’t here.'), [])
+})
+
+test('hyphen, double hyphen and em dash used as a dash fail; compounds and ranges pass', () => {
+  assert.deepEqual(ids(checkGoldenText('It was late - too late.')), ['T2.hyphen-as-dash'])
+  assert.deepEqual(ids(checkGoldenText('It was late--too late.')), ['T2.hyphen-as-dash'])
+  assert.deepEqual(ids(checkGoldenText('book lovers— just like you')), ['T2.em-dash-in-english'])
+  assert.deepEqual(ids(checkGoldenText('book lovers–just like you')), ['T2.en-dash-spacing'])
+  assert.deepEqual(checkGoldenText('A well-known writer, 1990-2000, pages 3 - 5, book lovers – just like you.'), [])
+  assert.deepEqual(checkGoldenText('中文注释——破折号不查'), [])
+})
+
+test('missing space after English punctuation fails; abbreviations and decimals pass', () => {
+  assert.deepEqual(ids(checkGoldenText('visualize,sketch and plan')), ['T3.no-space-after-punctuation'])
+  assert.deepEqual(ids(checkGoldenText('thesaurus (同义词词典).I use it')), ['T3.no-space-after-punctuation'])
+  assert.deepEqual(ids(checkGoldenText('it ended.Then we left')), ['T3.no-space-after-punctuation'])
+  assert.deepEqual(checkGoldenText('e.g. Paris, i.e. France, at 9 a.m. The U.S. team scored 3.5 points. Mr. Smith left.'), [])
+})
+
+test('spaces inside numbers', () => {
+  assert.deepEqual(ids(checkGoldenText('It costs £9. 15 now.')), ['T3.space-inside-currency'])
+  assert.deepEqual(ids(checkGoldenText('about 800, 000 people')), ['T3.space-inside-thousands'])
+  assert.deepEqual(checkGoldenText('In 2019, 30 people and 800,000 more came.'), [])
+})
+
+test('Chinese gloss brackets follow the golden form only on rendered text', () => {
+  assert.deepEqual(ids(checkGoldenText('an insignia(徽章) on it')), ['T4.gloss-bracket-spacing'])
+  assert.deepEqual(ids(checkGoldenText('an insignia (徽章)on it')), ['T4.gloss-bracket-spacing'])
+  assert.deepEqual(ids(checkGoldenText('invasive（侵入的）plants')), ['T4.full-width-gloss-bracket'])
+  assert.deepEqual(checkGoldenText('invasive（侵入的） plants', { rendered: false }), [])
+  assert.deepEqual(checkGoldenText('an insignia (徽章) on it'), [])
+})
+
+test('character hygiene', () => {
+  assert.deepEqual(ids(checkGoldenText('Yes，he did')), ['T6.chinese-punctuation-in-english'])
+  assert.deepEqual(ids(checkGoldenText('a​word')), ['T6.invisible-character'])
+  assert.deepEqual(ids(checkGoldenText('ﬁnal')), ['T6.ligature'])
+  assert.deepEqual(ids(checkGoldenText('pаper')), ['T6.mixed-script-word'])
+  assert.deepEqual(ids(checkGoldenText('I saw the the dog')), ['T7.doubled-word'])
+  assert.deepEqual(checkGoldenText('He said that that was fine. They had had enough.'), [])
+  assert.deepEqual(ids(checkGoldenText('“Come in, he said.')), ['T7.unbalanced-quotes'])
+  assert.deepEqual(checkGoldenText('（换乘，转车）'), [])
+})
+
+test('paragraph split candidates', () => {
+  const found = checkParagraphSplits(['Some students were able', 'to pick their own books.', 'New paragraph here.'])
+  assert.deepEqual(found.map((f) => f.paragraphIndex), [0])
+  assert.deepEqual(checkParagraphSplits(['We are book lovers—', 'just like you.']).map((f) => f.paragraphIndex), [0])
+  assert.deepEqual(checkParagraphSplits(['It ended well.', 'then a lowercase start after a stop is fine', '“Quote,” she said.']), [])
+})
+
+test('option sentence stops must agree within a question', () => {
+  assert.deepEqual(checkOptionPunctuation(['To go home.', 'To stay there.', 'To leave early.', 'To call him'])[0].optionIndexes, [3])
+  assert.deepEqual(checkOptionPunctuation(['happy', 'sad', 'angry', 'calm']), [])
+  assert.deepEqual(checkOptionPunctuation(['Go home.', 'Stay.', 'Leave.', 'Call him.']), [])
+})
+
+test('stray question numbers in running text', () => {
+  const text = 'Paragraph 1:\n47. Read the passage below and continue it.'
+  assert.equal(checkStrayQuestionNumbers(text, { questionNumbers: [46, 47] })[0].level, 'fail')
+  assert.deepEqual(checkStrayQuestionNumbers('In 1990, 47 students came.', { questionNumbers: [47] }), [])
+})
+
+test('seven-choice fill keeps exactly one sentence stop', () => {
+  assert.equal(checkSevenChoiceFill({ before: 'We met. ', after: '. Then we left.', answer: 'It was fun.' })[0].ruleId,
+    'S4.seven-double-terminal')
+  assert.equal(checkSevenChoiceFill({ before: 'We met. ', after: ' Then we left.', answer: 'It was fun' })[0].ruleId,
+    'S4.seven-missing-terminal')
+  assert.deepEqual(checkSevenChoiceFill({ before: 'We met. ', after: ' Then we left.', answer: 'It was fun.' }), [])
+  assert.deepEqual(checkSevenChoiceFill({ before: 'We met because ', after: '. Then we left.', answer: 'it was fun' }), [])
+})

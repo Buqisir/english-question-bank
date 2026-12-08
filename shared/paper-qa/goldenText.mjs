@@ -1,0 +1,163 @@
+// Golden-paper text rules shared by import QA (Candidate effective text, frozen PDF text)
+// and the online walk-through (page innerText, online PDF text). Pure functions: the same
+// input always gives the same findings, so both sides judge a paper identically.
+// Standard: docs/product/exam-paper-format-standards.md §6–7 (golden reference paper).
+//
+// A finding is { ruleId, level, index, length, excerpt, message }.
+//   level: 'fail' (排版失败 or worse) | 'candidate' (an Agent or the Owner decides).
+// index/length are UTF-16 offsets into the checked text.
+
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v1'
+
+const LATIN = 'A-Za-z'
+const CJK = '\\u3400-\\u9fff'
+
+// Each rule: id, level, pattern (global), message; optional `rendered` (only valid on text as
+// it is rendered: the renderer normalizes full-width gloss brackets, so raw data would misfire).
+const TEXT_RULES = [
+  { id: 'T1.straight-double-quote', level: 'fail', pattern: /"/gu,
+    message: '直双引号，金样用弯引号 “ ”' },
+  { id: 'T1.straight-apostrophe', level: 'fail', pattern: new RegExp(`(?<=[${LATIN}])'|'(?=[${LATIN}])`, 'gu'),
+    message: '直撇号或直单引号，金样用 ’ ‘' },
+  { id: 'T2.hyphen-as-dash', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?;:”’]) -{1,2} (?=[${LATIN}0-9“‘])|(?<=[${LATIN}])--(?=[${LATIN}])`, 'gu'),
+    message: '连字符当破折号，金样破折号是「 – 」' },
+  { id: 'T2.em-dash-in-english', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?”’]) ?— ?(?=[${LATIN}“‘])`, 'gu'),
+    message: '英文里用了 em-dash，金样是前后各一空格的 en-dash「 – 」' },
+  { id: 'T2.en-dash-spacing', level: 'fail', pattern: new RegExp(`(?<=[${LATIN}])–|–(?=[${LATIN}])`, 'gu'),
+    message: 'en-dash 前后缺空格' },
+  { id: 'T3.no-space-after-punctuation', level: 'fail',
+    // `e.g.`, `i.e.`, `a.m.`, `U.S.` keep their inner periods; only a lowercase/closing letter
+    // followed by a capitalized word after a period, or any letter after , ; ! ? counts.
+    pattern: new RegExp(`(?<=[a-z)”’])[,;!?](?=[${LATIN}])|(?<=[a-z]{2}|[a-z${CJK}][)”’])\\.(?=[A-Z][a-z]|I\\b)`, 'gu'),
+    message: '英文标点后缺空格' },
+  { id: 'T3.space-inside-currency', level: 'fail', pattern: /(?<=[£$€¥]\d{1,6})\. (?=\d{2}\b)/gu,
+    message: '金额小数点后多空格，例如「£9. 15」' },
+  { id: 'T3.space-inside-thousands', level: 'candidate', pattern: /(?<=\b\d{1,3}), (?=\d{3}\b(?![,.]?\d))/gu,
+    message: '疑似千分位里多空格，例如「800, 000」' },
+  { id: 'T4.gloss-bracket-spacing', level: 'fail',
+    pattern: new RegExp(`(?<=[${LATIN}])\\((?=[${CJK}])|(?<=[${CJK}])\\)(?=[${LATIN}])`, 'gu'),
+    message: '中文注释半角括号外侧缺空格，金样「word (中文) word」' },
+  { id: 'T4.full-width-gloss-bracket', level: 'fail', rendered: true,
+    pattern: new RegExp(`(?<=[${LATIN}]\\s?)（(?=[${CJK}])`, 'gu'),
+    message: '英文后的中文注释用了全角括号，金样用半角' },
+  { id: 'T6.chinese-punctuation-in-english', level: 'fail',
+    pattern: new RegExp(`(?<=[${LATIN}])[，。；：？！“”](?= ?[${LATIN}])`, 'gu'),
+    message: '英文句子里混入中文标点' },
+  { id: 'T6.invisible-character', level: 'fail', pattern: /[​-‍⁠﻿­]/gu,
+    message: '不可见字符（零宽、软连字符）' },
+  { id: 'T6.nbsp-or-tab', level: 'candidate', pattern: /[ \t]/gu,
+    message: '不换行空格或制表符' },
+  { id: 'T6.ligature', level: 'fail', pattern: /[ﬀ-ﬆ]/gu,
+    message: 'OCR 连字（如 ﬁ），应为普通字母' },
+  { id: 'T6.mixed-script-word', level: 'fail',
+    pattern: /(?<=[A-Za-z])[Ͱ-ϿЀ-ӿ]|[Ͱ-ϿЀ-ӿ](?=[A-Za-z])/gu,
+    message: '英文单词里夹了希腊或西里尔同形字母' },
+  { id: 'T7.doubled-word', level: 'candidate', pattern: /\b([A-Za-z]{2,}) \1\b/giu,
+    message: '叠词（例如 the the），确认是否原文如此' },
+]
+
+// Words where a doubled form is ordinary English.
+const DOUBLE_OK = new Set(['that', 'had', 'is', 'do', 'bye', 'very', 'so', 'no', 'knock', 'well', 'ha', 'oh'])
+
+function excerptAt(text, index, length, pad = 16) {
+  return text.slice(Math.max(0, index - pad), index + length + pad).replace(/\s+/gu, ' ')
+}
+
+export function checkGoldenText(text, { rendered = true } = {}) {
+  const findings = []
+  const value = String(text ?? '')
+  for (const rule of TEXT_RULES) {
+    if (rule.rendered && !rendered) continue
+    for (const match of value.matchAll(rule.pattern)) {
+      if (rule.id === 'T7.doubled-word' && DOUBLE_OK.has(match[1].toLowerCase())) continue
+      const length = Math.max(1, match[0].length)
+      findings.push({ ruleId: rule.id, level: rule.level, index: match.index, length,
+        excerpt: excerptAt(value, match.index, length), message: rule.message })
+    }
+  }
+  findings.push(...unbalancedQuotes(value))
+  return findings.sort((a, b) => a.index - b.index || a.ruleId.localeCompare(b.ruleId))
+}
+
+// Curly double quotes must pair within one paragraph. A quote running over several paragraphs
+// legitimately repeats the opening mark, so this is only a candidate.
+function unbalancedQuotes(paragraph) {
+  const open = (paragraph.match(/“/gu) || []).length
+  const close = (paragraph.match(/”/gu) || []).length
+  if (open === close) return []
+  const index = Math.max(0, paragraph.search(open > close ? /“/u : /”/u))
+  return [{ ruleId: 'T7.unbalanced-quotes', level: 'candidate', index, length: 1,
+    excerpt: excerptAt(paragraph, index, 1), message: `弯双引号不成对（“ ${open} 个，” ${close} 个）` }]
+}
+
+const TERMINAL = /[.!?:;…"”’)\]—–]$/u
+
+// S1: consecutive paragraphs of one passage that look like one paragraph split by OCR line
+// breaks. Candidates only: the Agent compares with the source page.
+export function checkParagraphSplits(paragraphs) {
+  const findings = []
+  for (let index = 0; index + 1 < paragraphs.length; index += 1) {
+    const current = String(paragraphs[index] ?? '').trimEnd()
+    const next = String(paragraphs[index + 1] ?? '').trimStart()
+    if (!current || !next || !/[A-Za-z]/u.test(current)) continue
+    const lowerStart = /^[a-z]/u.test(next)
+    const hangingDash = /[-–—]$/u.test(current)
+    if (hangingDash || (!TERMINAL.test(current) && lowerStart)) {
+      findings.push({ ruleId: 'S1.paragraph-split', level: 'candidate', paragraphIndex: index,
+        excerpt: `${current.slice(-24)} ⏎ ${next.slice(0, 24)}`,
+        message: hangingDash ? '段末是连字符或破折号，疑似误拆段' : '段末无结束标点且下段小写开头，疑似误拆段' })
+    }
+  }
+  return findings
+}
+
+// S3: within one question, options are either all sentences ending in . ? ! or none are.
+export function checkOptionPunctuation(options) {
+  const texts = options.map((option) => String(option ?? '').trim()).filter(Boolean)
+  if (texts.length < 2) return []
+  const ends = texts.map((text) => /[.?!]["”’]?$/u.test(text))
+  const withStop = ends.filter(Boolean).length
+  if (withStop === 0 || withStop === texts.length) return []
+  const odd = withStop * 2 >= texts.length ? ends.flatMap((end, i) => (end ? [] : [i])) : ends.flatMap((end, i) => (end ? [i] : []))
+  return [{ ruleId: 'S3.option-period-mismatch', level: 'candidate', optionIndexes: odd,
+    excerpt: odd.map((i) => texts[i]).join(' | '), message: '同一题选项句末句号不一致' }]
+}
+
+// S6: a question number left inside running text (e.g. "47." before a continuation-writing
+// prompt). Only a number at the start of a paragraph or line counts; it is a hard failure when it
+// falls inside this paper's question range.
+export function checkStrayQuestionNumbers(text, { questionNumbers = [] } = {}) {
+  const known = new Set(questionNumbers.map(Number))
+  const findings = []
+  const value = String(text ?? '')
+  for (const match of value.matchAll(/(?:^|\n)\s*(\d{1,2})\s*[.．、](?=\s*[A-Z“‘㐀-鿿])/gu)) {
+    const number = Number(match[1])
+    const index = match.index + match[0].indexOf(match[1])
+    findings.push({ ruleId: 'S6.stray-question-number', level: known.has(number) ? 'fail' : 'candidate', index,
+      length: match[1].length + 1, excerpt: excerptAt(value, index, match[1].length + 1),
+      message: known.has(number) ? `正文里多出本卷题号「${number}.」` : `正文段首像题号的「${number}.」` })
+  }
+  return findings
+}
+
+// S4: put the correct option into a seven-choice blank and check the joined sentence has exactly
+// one terminal mark where the blank closes a sentence: no doubled ".." and no missing stop.
+export function checkSevenChoiceFill({ before, after, answer }) {
+  const left = String(before ?? '')
+  const right = String(after ?? '')
+  const fill = String(answer ?? '').trim()
+  const fillEnds = /[.?!]["”’]?$/u.test(fill)
+  const rightStarts = right.trimStart()
+  const rightPunct = /^[.?!]/u.test(rightStarts)
+  const nextIsNewSentence = rightStarts === '' || /^[A-Z“‘]/u.test(rightStarts)
+  const startsSentence = left.trim() === '' || /[.?!]["”’]?\s*$/u.test(left)
+  const findings = []
+  if (fillEnds && rightPunct) {
+    findings.push({ ruleId: 'S4.seven-double-terminal', level: 'fail', excerpt: `${fill.slice(-20)}${rightStarts.slice(0, 8)}`,
+      message: '七选五代入后句末标点重复' })
+  } else if (!fillEnds && !rightPunct && startsSentence && nextIsNewSentence && /^[A-Z]/u.test(fill)) {
+    findings.push({ ruleId: 'S4.seven-missing-terminal', level: 'fail', excerpt: `${fill.slice(-20)} ${rightStarts.slice(0, 12)}`,
+      message: '七选五代入后句子没有句末标点' })
+  }
+  return findings
+}
