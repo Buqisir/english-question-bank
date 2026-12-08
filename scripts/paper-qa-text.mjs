@@ -7,7 +7,7 @@
 //     --raw  the text is raw Canonical data, not rendered output (skips rendered-only rules)
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText } from '../shared/paper-qa/goldenText.mjs'
+import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, unbalancedQuotes } from '../shared/paper-qa/goldenText.mjs'
 
 const args = process.argv.slice(2)
 const rendered = !args.includes('--raw')
@@ -20,12 +20,13 @@ if (!files.length) {
 let failed = false
 for (const file of files) {
   const text = readFileSync(file, 'utf8')
-  // Blank lines separate paragraphs; quote pairing is judged per paragraph.
-  const findings = []
+  // Extracted text does not keep real paragraphs (PDF lines, page breaks), so quote pairing is
+  // judged once over the whole file.
+  const findings = [...unbalancedQuotes(text)]
   let offset = 0
   for (const paragraph of text.split(/(\n\s*\n)/u)) {
     if (/\S/u.test(paragraph)) {
-      for (const finding of checkGoldenText(paragraph, { rendered })) findings.push({ ...finding, index: finding.index + offset })
+      for (const finding of checkGoldenText(paragraph, { rendered, pairQuotes: false })) findings.push({ ...finding, index: finding.index + offset })
     }
     offset += paragraph.length
   }

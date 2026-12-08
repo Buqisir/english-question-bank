@@ -38,15 +38,15 @@ const TEXT_RULES = [
     pattern: new RegExp(`(?<=[${LATIN}])\\((?=[${CJK}])|(?<=[${CJK}])\\)(?=[${LATIN}])`, 'gu'),
     message: '中文注释半角括号外侧缺空格，金样「word (中文) word」' },
   { id: 'T4.full-width-gloss-bracket', level: 'fail', rendered: true,
-    pattern: new RegExp(`(?<=[${LATIN}]\\s?)（(?=[${CJK}])`, 'gu'),
+    pattern: new RegExp(`(?<=[a-z])（(?=[${CJK}])`, 'gu'),
     message: '英文后的中文注释用了全角括号，金样用半角' },
   { id: 'T6.chinese-punctuation-in-english', level: 'fail',
-    pattern: new RegExp(`(?<=[${LATIN}])[，。；：？！“”](?= ?[${LATIN}])`, 'gu'),
+    pattern: new RegExp(`(?<=[${LATIN}])[，。；：？！](?= ?[${LATIN}])`, 'gu'),
     message: '英文句子里混入中文标点' },
   { id: 'T6.invisible-character', level: 'fail', pattern: /[​-‍⁠﻿­]/gu,
     message: '不可见字符（零宽、软连字符）' },
-  { id: 'T6.nbsp-or-tab', level: 'candidate', pattern: /[ \t]/gu,
-    message: '不换行空格或制表符' },
+  { id: 'T6.nbsp', level: 'candidate', pattern: /\u00a0/gu,
+    message: '不换行空格' },
   { id: 'T6.ligature', level: 'fail', pattern: /[ﬀ-ﬆ]/gu,
     message: 'OCR 连字（如 ﬁ），应为普通字母' },
   { id: 'T6.mixed-script-word', level: 'fail',
@@ -63,7 +63,7 @@ function excerptAt(text, index, length, pad = 16) {
   return text.slice(Math.max(0, index - pad), index + length + pad).replace(/\s+/gu, ' ')
 }
 
-export function checkGoldenText(text, { rendered = true } = {}) {
+export function checkGoldenText(text, { rendered = true, pairQuotes = true } = {}) {
   const findings = []
   const value = String(text ?? '')
   for (const rule of TEXT_RULES) {
@@ -75,13 +75,13 @@ export function checkGoldenText(text, { rendered = true } = {}) {
         excerpt: excerptAt(value, match.index, length), message: rule.message })
     }
   }
-  findings.push(...unbalancedQuotes(value))
+  if (pairQuotes) findings.push(...unbalancedQuotes(value))
   return findings.sort((a, b) => a.index - b.index || a.ruleId.localeCompare(b.ruleId))
 }
 
 // Curly double quotes must pair within one paragraph. A quote running over several paragraphs
 // legitimately repeats the opening mark, so this is only a candidate.
-function unbalancedQuotes(paragraph) {
+export function unbalancedQuotes(paragraph) {
   const open = (paragraph.match(/“/gu) || []).length
   const close = (paragraph.match(/”/gu) || []).length
   if (open === close) return []

@@ -82,3 +82,10 @@ test('seven-choice fill keeps exactly one sentence stop', () => {
   assert.deepEqual(checkSevenChoiceFill({ before: 'We met. ', after: ' Then we left.', answer: 'It was fun.' }), [])
   assert.deepEqual(checkSevenChoiceFill({ before: 'We met because ', after: '. Then we left.', answer: 'it was fun' }), [])
 })
+
+test('calibration false positives from the four walked papers stay quiet', () => {
+  // Curly quotes next to English words, UI chrome in Chinese, table tabs.
+  assert.deepEqual(checkGoldenText('the word “charts” in paragraph 2?'), [])
+  assert.deepEqual(checkGoldenText('Screen （在新标签页打开） 下载 PDF'), [])
+  assert.deepEqual(checkGoldenText('Date\tTime\tMeeting Location'), [])
+})
