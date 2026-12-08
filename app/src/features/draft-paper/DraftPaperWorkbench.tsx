@@ -778,6 +778,7 @@ const COLLAPSE_FADE_MS = 200
 const COLLAPSE_HEIGHT_DELAY_MS = 80
 const COLLAPSE_HEIGHT_MS = 280
 const COLLAPSE_TOTAL_MS = COLLAPSE_HEIGHT_DELAY_MS + COLLAPSE_HEIGHT_MS
+const RING_FOLLOW_GRACE_MS = 1000
 const DIM_MOVING_OPACITY = 0.6
 const LANDING_SCROLL_MS = 220
 const LANDING_SCROLL_TOP_PX = 120
@@ -1017,6 +1018,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 收过以后换页那一下的交叉淡变放软到 160ms。
   const collapsedRef = useRef<{ doc: Document | null; ids: Set<string> }>({ doc: null, ids: new Set() })
   const collapseUntilRef = useRef(0)
+  // 选中框位置最近一次量的时间（performance.now()），收拢收尾时判断量到的是不是收完以后的位置。
+  const geometryMeasuredAtRef = useRef(0)
+  // 非 0 时：收拢动画在走或刚走完，每次重画后都照现在的位置重摆选中框，到这个时间以后量过一次为止。
+  const ringFollowUntilRef = useRef(0)
   const instantRemovalRef = useRef(false)
   const softLeaveRef = useRef(false)
   // 排版没成功时退回去：上一次排好的题组表，和「没排成，已恢复 · 重试」提示。
@@ -1469,6 +1474,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     apply(0)
     const start = performance.now()
     collapseUntilRef.current = start + COLLAPSE_TOTAL_MS
+    ringFollowUntilRef.current = collapseUntilRef.current
     // 和 Material「标准」缓动同一条曲线 cubic-bezier(0.4, 0, 0.2, 1)，这里用三次方近似的缓进缓出。
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
     const step = (time: number) => {
@@ -1505,6 +1511,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       ring.style.height = `${box.height}px`
     }
   }
+  // 收拢途中和刚收完时，React 重画会用早先量的位置把选中框写回去（删一组会改 nonMissingItems，触发重量；
+  // 那次量的时候收拢还没走完），慢机器上框会退回一帧。画到屏上之前再照现在的位置摆一次，
+  // 直到收完以后重新量过的位置已经画上去。
+  useLayoutEffect(() => {
+    if (ringFollowUntilRef.current === 0) return
+    followRings()
+    // 收拢被打断（新页先换上来）时也许等不到收完后的那次量：最多再跟 1 秒。
+    if (geometryMeasuredAtRef.current >= ringFollowUntilRef.current || performance.now() > ringFollowUntilRef.current + RING_FOLLOW_GRACE_MS) ringFollowUntilRef.current = 0
+  })
   // 删掉（含正在删、还能撤销的）题组：旧页上那一组立刻变淡，新分页换上来时它已经不在了。
   // 撤销删时左栏把它放回来，这里随之恢复。样式只写进预览 iframe 自己的文档，不进打印稿和 PDF。
   useEffect(() => {
@@ -2080,6 +2095,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     // above) rather than a bare top-level setState call.
     function updateAnchors() {
       if (!surfaceReady || nonMissingItems.length === 0) {
+        geometryMeasuredAtRef.current = performance.now()
         setGroupAnchors({})
         setGroupGeometry({})
         setRailFaces([])
@@ -2095,6 +2111,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
         const measured = measureGroupGeometry(item.groupId)
         if (measured) geometry[item.groupId] = measured
       }
+      geometryMeasuredAtRef.current = performance.now()
       setGroupAnchors(next)
       setGroupGeometry(geometry)
     }
