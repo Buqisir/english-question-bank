@@ -1917,7 +1917,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   say(`没有阻塞问题再送审：fast-import.mjs submit ${ctx.paperId}（目标 ${target.local ? '本地 Review' : target.origin}）`)
   enqueue(nextFeed, { kind: 'inspect', label: 'PDF 目检', tier: 'strong',
     files: [...productSet(ctx).products.flatMap(product => [`${qa.dir}/contact-${product}.png`, `${qa.dir}/${product}.txt`]),
-      `${qa.dir}/${PAPER_QA_REPORT}`],
+      ...(paperQa.checked ? [`${qa.dir}/${PAPER_QA_REPORT}`] : [])],
     paperQa: { open: paperQa.open.length, candidates: paperQa.candidates.length,
       decisions: path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS)) },
     pages: steps.freeze.result, spelling: steps.spelling.result, writingOutline: steps['source-references'].result.outline })
@@ -1933,7 +1933,7 @@ function paperQaCheck(ctx) {
     mkdirSync(path.join(ctx.work, 'handoff/qa'), { recursive: true })
     writePaperQaReport(path.join(ctx.work, 'handoff/qa', PAPER_QA_REPORT), report)
   }
-  return summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS)))
+  return { ...summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS))), checked: report.products.length > 0 }
 }
 
 // The Candidate upload. Under the batch submission rule it runs only after PDF QA found nothing

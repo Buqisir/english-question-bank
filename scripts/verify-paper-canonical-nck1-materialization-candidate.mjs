@@ -50,7 +50,7 @@ import {
 } from '../server/paper-canonical/nck1MaterializationAdapter.mjs'
 import { extractDocxDocumentParagraphs } from '../server/paper-canonical/docxSourceAdapter.mjs'
 import { mapSourceEmphasisEdits } from '../server/paper-canonical/sourceEmphasis.mjs'
-import { applySpellingReview, enumerateSpellingTargets, loadSpellingReview, prepareSpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY_V4 } from '../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, enumerateSpellingTargets, loadSpellingReview, prepareSpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5 } from '../server/paper-import/spellingReview.mjs'
 import { buildNck1ReviewConsumption, loadNck1ReviewSource, printConsumption, listeningReviewProjection } from '../server/import-review/revisionProjection.mjs'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { studentProductPolicy, applyStudentProductLayout } from '../server/draft-paper/studentProductPdf.mjs'
@@ -1149,7 +1149,7 @@ function compoundReview(text, before, after, policy = TEXT_REVIEW_POLICY) {
   }
   return { bytes, reviewed, apply: () => applySpellingReview(bytes, textEncoder.encode(JSON.stringify(reviewed))) }
 }
-for (const policy of ['spelling-only-v1', TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4]) {
+for (const policy of ['spelling-only-v1', TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]) {
   for (const [text, before, after] of [
     [compoundText, 'lemon-favoured', 'lemon-flavoured'],
     [ageText, '7-year-year-old', '7-year-old'],

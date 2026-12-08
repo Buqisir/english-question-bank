@@ -22,7 +22,7 @@ import { materializeNck1CanonicalRequest, admitLiveConfirmedNck1MaterializationI
 import { buildNck1ReviewConsumption, loadNck1ReviewSource } from '../server/import-review/revisionProjection.mjs'
 import { reviewPrintHtml } from '../server/import-review/reviewPagination.mjs'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
-import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY } from '../server/paper-import/spellingReview.mjs'
+import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY_V5 } from '../server/paper-import/spellingReview.mjs'
 import { inspectNck1Materialization, runNck1MaterializationJob } from './import-pipeline/nck1-docx-materialize.mjs'
 import {
   nck1OcrProducerSourceDigest,
@@ -1762,7 +1762,7 @@ try {
   assert.deepEqual(readFileSync(pdfReviewPath), pdfReviewBytes)
   assert.match(run('confirm-ocr', paperId, confirmationPath), /"confirmedItems":/u)
   assert.match(run('materialize', paperId), /"disposition": "ready_for_verification"/u)
-  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, fixture.manifest.materializationPath))), TEXT_REVIEW_POLICY)
+  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, fixture.manifest.materializationPath))), TEXT_REVIEW_POLICY_V5)
   spellingReview.reviewedBy = 'import_agent'
   spellingReview.reviewedAt = '2026-09-21T00:00:00Z'
   spellingReview.targets.forEach(target => { target.decision = 'unchanged' })

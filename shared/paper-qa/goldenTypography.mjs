@@ -11,6 +11,11 @@
 //   G3 hyphen used as a dash between English words ( - , -- , word--word) → spaced en dash.
 // Every edit keeps letters and digits exactly; only these marks and the spaces around a
 // replaced dash change.
+//
+// REPLAY CONTRACT: finalized source-text-review-v5 reports are re-validated against this
+// function (spellingReview.mjs, revision projection, NCK1 adapter). Any change to a proposal's
+// start, before, after or reason breaks their replay: put changed rules under a new policy
+// (v6) and keep this version's output frozen. goldenTypography.test.mjs pins it.
 
 export const GOLDEN_TYPOGRAPHY_VERSION = 'golden-typography-v1'
 

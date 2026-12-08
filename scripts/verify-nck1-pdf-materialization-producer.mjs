@@ -14,7 +14,7 @@ import path from 'node:path'
 
 import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
-import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY } from '../server/paper-import/spellingReview.mjs'
+import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY_V5 } from '../server/paper-import/spellingReview.mjs'
 import {
   produceNck1PdfMaterialization,
 } from '../server/paper-import/nck1PdfMaterializationProducer.mjs'
@@ -237,8 +237,8 @@ try {
   assert.throws(() => run('verify', cliPaperId), /required review is missing/u)
   // These authored synthetic fixture strings are known; no real-paper review
   // or semantic model result is manufactured by this test.
-  assert.equal(JSON.parse(readFileSync(path.join(cliPaperDir, 'config.json'))).spellingReview, TEXT_REVIEW_POLICY)
-  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, fixture.manifest.materializationPath))), TEXT_REVIEW_POLICY)
+  assert.equal(JSON.parse(readFileSync(path.join(cliPaperDir, 'config.json'))).spellingReview, TEXT_REVIEW_POLICY_V5)
+  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, fixture.manifest.materializationPath))), TEXT_REVIEW_POLICY_V5)
   spellingReview.reviewedBy = 'import_agent'
   spellingReview.reviewedAt = '2026-09-21T00:00:00Z'
   spellingReview.targets.forEach(target => { target.decision = 'unchanged' })

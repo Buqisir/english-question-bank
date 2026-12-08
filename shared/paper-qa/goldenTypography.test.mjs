@@ -38,3 +38,81 @@ test('after fixing, the golden text checker finds no T1/T2 issue in the fixed sp
   assert.deepEqual(checkGoldenText(fixed).filter((f) => /^T[12]\./u.test(f.ruleId)), [])
   for (const proposal of proposeGoldenTypography(text)) assert.match(proposal.reason, /\p{Script=Han}/u)
 })
+
+test('v5 replay contract: proposals for a fixed text stay byte-identical', () => {
+  const text = 'He said, "It\'s the dogs\' ability - not luck." The word \'home\' -- \'90s--yes 5\'6" tall.'
+  assert.equal(JSON.stringify(proposeGoldenTypography(text)), JSON.stringify(SNAPSHOT))
+})
+
+const SNAPSHOT = [
+  {
+    "start": 9,
+    "before": "\"",
+    "after": "“",
+    "ruleId": "G1.straight-double-quote",
+    "reason": "直双引号按金样改为开引号 “（后接文字）。"
+  },
+  {
+    "start": 12,
+    "before": "'",
+    "after": "’",
+    "ruleId": "G2.straight-apostrophe",
+    "reason": "词内撇号（缩写或所有格）按金样用 ’。"
+  },
+  {
+    "start": 23,
+    "before": "'",
+    "after": "’",
+    "ruleId": "G2.straight-apostrophe",
+    "reason": "词尾撇号或闭单引号按金样用 ’。"
+  },
+  {
+    "start": 32,
+    "before": " - ",
+    "after": " – ",
+    "ruleId": "G3.hyphen-as-dash",
+    "reason": "英文词语间用连字符「 - 」当破折号，按金样改为前后各一空格的 en dash「 – 」。"
+  },
+  {
+    "start": 44,
+    "before": "\"",
+    "after": "”",
+    "ruleId": "G1.straight-double-quote",
+    "reason": "直双引号按金样改为闭引号 ”（前接文字）。"
+  },
+  {
+    "start": 55,
+    "before": "'",
+    "after": "‘",
+    "ruleId": "G2.straight-apostrophe",
+    "reason": "直单引号按金样改为开单引号 ‘（后文有对应的闭引号）。"
+  },
+  {
+    "start": 60,
+    "before": "'",
+    "after": "’",
+    "ruleId": "G2.straight-apostrophe",
+    "reason": "词尾撇号或闭单引号按金样用 ’。"
+  },
+  {
+    "start": 61,
+    "before": " -- ",
+    "after": " – ",
+    "ruleId": "G3.hyphen-as-dash",
+    "reason": "英文词语间用连字符「 -- 」当破折号，按金样改为前后各一空格的 en dash「 – 」。"
+  },
+  {
+    "start": 65,
+    "before": "'",
+    "after": "’",
+    "ruleId": "G2.straight-apostrophe",
+    "reason": "年代省略撇号（如 ’90s）按金样用 ’。"
+  },
+  {
+    "start": 69,
+    "before": "--",
+    "after": " – ",
+    "ruleId": "G3.hyphen-as-dash",
+    "reason": "英文词语间用连字符「--」当破折号，按金样改为前后各一空格的 en dash「 – 」。"
+  }
+]

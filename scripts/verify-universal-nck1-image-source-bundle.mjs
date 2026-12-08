@@ -29,7 +29,7 @@ import { SOURCE_REFERENCES_FILE } from '../server/paper-import/sourceReferences.
 import { reviewBuildIdentityProvider } from '../server/import-review/reviewBuildIdentity.mjs'
 import { NCK1_OCR_EVIDENCE_FILE_NAME, NCK1_OCR_CONFIRMATION_FILE_NAME } from '../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { freezeReviewFixture, finalizeReviewFixture, reviewFixtureManifest } from './lib/reviewPublicationFixture.mjs'
-import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY } from '../server/paper-import/spellingReview.mjs'
+import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY_V5 } from '../server/paper-import/spellingReview.mjs'
 import {
   NCK1_IMAGE_BUNDLE_MEDIA_TYPE,
   assertNck1ImageBundlePageArtifacts,
@@ -449,7 +449,7 @@ try {
   assert.match(run('materialize', paperId), /"disposition": "needs_agent_review"/u)
   assert.match(run('confirm-ocr', paperId, confirmationPath), /"confirmedItems":/u)
   assert.match(run('materialize', paperId), /"disposition": "ready_for_verification"/u)
-  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, manifest.materializationPath))), TEXT_REVIEW_POLICY)
+  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, manifest.materializationPath))), TEXT_REVIEW_POLICY_V5)
   spellingReview.reviewedBy = 'import_agent'
   spellingReview.reviewedAt = '2026-09-21T00:00:00Z'
   spellingReview.targets.forEach(target => { target.decision = 'unchanged' })

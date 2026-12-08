@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY } from '../server/paper-import/spellingReview.mjs'
+import { prepareSpellingReview, SPELLING_REVIEW_FILE, TEXT_REVIEW_POLICY_V5 } from '../server/paper-import/spellingReview.mjs'
 import {
   compileNck1MaterializationCandidatePreview,
   importCanonicalCandidate,
@@ -48,6 +48,13 @@ execFileSync(process.execPath, [
   'scripts/import-pipeline/source-reference-whole-absence.test.mjs',
   'server/paper-import/sourceReferenceCellContinuation.test.mjs',
   'server/paper-import/sourceReferenceSourceTitles.test.mjs',
+  // Import paper QA gate and golden typography (source-text-review-v5).
+  'shared/paper-qa/goldenText.test.mjs',
+  'shared/paper-qa/goldenTypography.test.mjs',
+  'shared/paper-qa/listeningEdges.test.mjs',
+  'shared/paper-qa/pdfLayout.test.mjs',
+  'scripts/import-pipeline/lib-paper-qa.test.mjs',
+  'scripts/import-pipeline/text-review-flags.test.mjs',
 ], { cwd: root, stdio: 'inherit' })
 
 function sourceInput(produced, documents) {
@@ -780,7 +787,7 @@ try {
   assert.match(run('materialize', cliPaperId), /"disposition": "ready_for_verification"/u)
   assert.throws(() => run('verify', cliPaperId), /required review is missing/u)
   // Complete the new preprocessing stage for known synthetic test content.
-  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, 'materialization/nck1-source-materialization-v1.json'))), TEXT_REVIEW_POLICY)
+  const spellingReview = prepareSpellingReview(new Uint8Array(readFileSync(path.join(cliPaperDir, 'materialization/nck1-source-materialization-v1.json'))), TEXT_REVIEW_POLICY_V5)
   spellingReview.reviewedBy = 'import_agent'
   spellingReview.reviewedAt = '2026-09-21T00:00:00Z'
   spellingReview.targets.forEach(target => { target.decision = 'unchanged' })

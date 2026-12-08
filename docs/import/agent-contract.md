@@ -123,7 +123,7 @@ This is not a source error or a `source-text-review-v3` punctuation correction.
 New raw-source workspaces carry `config.spellingReview: "source-text-review-v5"` (v3 before 2026-12-08).
 Historical `spelling-only-v1` and `source-text-review-v2` records retain their exact replay rules.
 For an Owner-requested correction of an existing paper, preserve its finalized
-report/revision, set the working config to v3 and author a new complete review;
+report/revision, set the working config to the current default (v5) and author a new complete review;
 never relabel an old attestation as a new review. CLI names and the sidecar filename
 remain compatible; `schemaVersion` identifies the applicable policy.
 After faithful materialization and before answer checks, summaries and metadata:
