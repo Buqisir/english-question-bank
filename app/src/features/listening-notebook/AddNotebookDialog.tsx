@@ -2,23 +2,28 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Dialog } from '../../shared-ui/Dialog'
 import { SelectField, TextField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
-import { addNotebookItems, createNotebook, listNotebooks, NotebookError, notebookErrorCopy, validNotebookName, type AddQuestion, type Notebook } from './api'
+import { addNotebookItems, createNotebook, listNotebooks, NotebookError, notebookErrorCopy, validNotebookName, type AddQuestion, type Notebook, type NotebookEntry } from './api'
 import './listeningNotebook.css'
 
 export type NotebookSelection = Omit<AddQuestion, 'questionId'> & {
   questions: { questionId: string; questionNo: string; stem: string }[]
+  /** 整段材料一起收（「再练同类」）：打开时题目都勾上。 */
+  preselectAll?: boolean
   trigger: HTMLButtonElement
 }
 
-export function AddNotebookDialog({ selection, onClose, onAdded }: {
+export function AddNotebookDialog({ selection, onClose, onAdded, defaultNotebookId, onItemsAdded }: {
   selection: NotebookSelection
   onClose: () => void
   onAdded: (message: string) => void
+  /** 打开时默认选中的题本（在题本里加，就默认加到这本）。 */
+  defaultNotebookId?: string
+  onItemsAdded?: (notebookId: string, items: NotebookEntry[]) => void
 }) {
   const [notebooks, setNotebooks] = useState<Notebook[] | null>(null)
   const [target, setTarget] = useState('')
   const [name, setName] = useState('')
-  const [chosen, setChosen] = useState<string[]>([])
+  const [chosen, setChosen] = useState<string[]>(() => selection.preselectAll ? selection.questions.map(question => question.questionId) : [])
   const [attempt, setAttempt] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState<unknown>(null)
@@ -36,12 +41,12 @@ export function AddNotebookDialog({ selection, onClose, onAdded }: {
     listNotebooks().then(result => {
       if (!current) return
       setNotebooks(result.notebooks)
-      setTarget(result.notebooks[0]?.id ?? '')
+      setTarget(result.notebooks.find(item => item.id === defaultNotebookId)?.id ?? result.notebooks[0]?.id ?? '')
     }).catch(reason => {
       if (current) setLoadError(notebookErrorCopy(reason, '读取题本'))
     })
     return () => { current = false }
-  }, [attempt])
+  }, [attempt, defaultNotebookId])
 
   function retryList() {
     setNotebooks(null)
@@ -70,7 +75,8 @@ export function AddNotebookDialog({ selection, onClose, onAdded }: {
       const items = selection.questions.filter(question => chosen.includes(question.questionId)).map(({ questionId }) => ({
         paperId, groupId, sourceAssetVersion, publicationDigest, questionId,
       }))
-      const { addedCount } = await addNotebookItems(notebook.id, items)
+      const { addedCount, items: addedItems } = await addNotebookItems(notebook.id, items)
+      onItemsAdded?.(notebook.id, addedItems)
       if (!active.current) return
       const duplicates = items.length - addedCount
       onAdded(`已向「${notebook.name}」加入 ${addedCount} 题${duplicates ? `，${duplicates} 题已在本中` : ''}`)

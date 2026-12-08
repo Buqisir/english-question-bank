@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react'
+import { Button } from '../../shared-ui/Button'
+import { ChipToggle } from '../../shared-ui/Chip'
+import { InfoButton } from '../../shared-ui/InfoButton'
+import { Notice } from '../../shared-ui/Notice'
+import { readSimilarMaterials, type SimilarMaterial, type SimilarResult } from './api'
+import { materialHeading, type MaterialEntry } from './practiceUnits'
+
+/**
+ * 「再练同类」（Spec「听力题本 · 听后训练与相似推荐 Spec v2」第一刀，Owner 2026-12-08「开干」）：
+ * 核对后有错题时，在题目下面给 3 段同类材料，直接在这里练，也可以加入题本。
+ * 默认只推没做过的；「做过的」只在学生自己点时才出现。说明收进 ⓘ（DESIGN.md §5 Hints H4）。
+ */
+
+export type SimilarSeed = { paperId: string; questionId: string; choice: string | null }
+
+type Mode = 'new' | 'seen'
+type State = { key: string } & ({ status: 'error' } | { status: 'ready'; result: SimilarResult })
+
+const isPlayableMaterial = (material: SimilarMaterial): material is SimilarMaterial & { entries: MaterialEntry[] } =>
+  material.entries.every(entry => entry.audio !== null)
+
+export function SimilarSuggestions({ seed, onPractise, onAdd }: {
+  seed: SimilarSeed
+  onPractise: (material: SimilarMaterial & { entries: MaterialEntry[] }) => void
+  onAdd: (material: SimilarMaterial, trigger: HTMLButtonElement) => void
+}) {
+  const [mode, setMode] = useState<Mode>('new')
+  const [loaded, setLoaded] = useState<State | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const { paperId, questionId, choice } = seed
+  const key = JSON.stringify([paperId, questionId, choice, mode, attempt])
+  // 换了种子题或范围，旧结果不算数，显示「正在挑」。
+  const state = loaded?.key === key ? loaded : { status: 'loading' as const }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    readSimilarMaterials({ paperId, questionId, choice }, mode, controller.signal)
+      .then(result => setLoaded({ key, status: 'ready', result }))
+      .catch(() => { if (!controller.signal.aborted) setLoaded({ key, status: 'error' }) })
+    return () => controller.abort()
+  }, [paperId, questionId, choice, mode, key])
+
+  // 这卷还没标好同类标签：整块不出现，不留空架子。
+  if (state.status === 'ready' && !state.result.available) return null
+  const materials = state.status === 'ready' ? state.result.materials.filter(isPlayableMaterial) : []
+
+  return <section className="material-similar" aria-labelledby="material-similar-title">
+    <header className="material-similar-head">
+      <h3 id="material-similar-title">再练同类</h3>
+      <InfoButton question="怎么挑的？" topic="再练同类">
+        <p>按你错的这道题挑：先看问法一样不一样（比如都问原因），再看你掉进的坑一样不一样，最后看话题和语速。</p>
+        <p>不推这套卷里的，也不推同一段录音在别的卷里的重复收录。默认只推你没做过的。</p>
+      </InfoButton>
+      <div className="material-similar-modes" role="group" aria-label="推荐范围">
+        <ChipToggle pressed={mode === 'new'} onClick={() => setMode('new')}>新题</ChipToggle>
+        <ChipToggle pressed={mode === 'seen'} onClick={() => setMode('seen')}>做过的</ChipToggle>
+      </div>
+    </header>
+    {state.status === 'loading' ? <Notice kind="waiting">正在挑同类材料</Notice>
+      : state.status === 'error' ? <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt(value => value + 1) }}>同类材料没取到。</Notice>
+      : !materials.length ? <p className="notebook-muted">{mode === 'new' ? '暂时没有合适的新材料。' : '还没有做过的同类材料。'}</p>
+      : <ul className="material-similar-list">
+        {materials.map(material => <li key={`${material.paperId}|${material.segmentId}`} className="material-similar-item">
+          <div className="material-similar-text">
+            <span className="material-similar-title">{material.paperTitle ?? material.paperId}</span>
+            <span className="notebook-muted">{[materialHeading(material.entries), material.topic.subtopic].filter(Boolean).join(' · ')}</span>
+            {!!material.reasons.length && <span className="material-similar-reasons">{material.reasons.map(reason => reason.label).join(' · ')}</span>}
+          </div>
+          <div className="material-similar-actions">
+            <Button tone="primary" size="sm" onClick={() => onPractise(material)}>练这段</Button>
+            <Button tone="strong" size="sm" onClick={event => onAdd(material, event.currentTarget)}>加入题本</Button>
+          </div>
+        </li>)}
+      </ul>}
+  </section>
+}

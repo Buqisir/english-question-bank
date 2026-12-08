@@ -273,6 +273,103 @@
   min-width: 0;
 }
 
+.material-review-main {
+  display: grid;
+  gap: var(--eqb-space-5);
+  min-width: 0;
+}
+
+/* 「再练同类」（Spec v2 第一刀）：题目下面一张清单，每段一行，操作键在行尾；手机上键换到下一行。 */
+.material-similar {
+  display: grid;
+  gap: var(--eqb-space-3);
+  min-width: 0;
+}
+
+.material-similar-head {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  flex-wrap: wrap;
+}
+
+.material-similar-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.material-similar-modes {
+  display: flex;
+  gap: var(--eqb-space-2);
+  margin-left: auto;
+}
+
+.material-similar-list {
+  display: grid;
+  gap: var(--eqb-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.material-similar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-3) var(--eqb-space-4);
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+}
+
+.material-similar-text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.material-similar-title {
+  font-weight: 600;
+}
+
+.material-similar-reasons {
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-control);
+}
+
+.material-similar-actions {
+  display: flex;
+  gap: var(--eqb-space-2);
+  flex: none;
+}
+
+@media (max-width: 699px) {
+  .material-similar-item {
+    flex-wrap: wrap;
+  }
+
+  .material-similar-actions {
+    width: 100%;
+  }
+}
+
+.notebook-similar-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  flex-wrap: wrap;
+  padding: var(--eqb-space-2) var(--eqb-space-3);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-bg-warm);
+}
+
+.notebook-similar-bar > span {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
 .material-question {
   display: grid;
   gap: var(--eqb-space-2);

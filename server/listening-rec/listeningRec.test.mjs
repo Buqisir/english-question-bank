@@ -1,0 +1,202 @@
+// 听力「再练同类」（Spec v2 第一刀）：标签校验、按卷读取、打分排序、作答记录、上传接口。
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { test } from 'node:test'
+import { runRoutes } from '../router/index.mjs'
+import { attemptedMaterials, ensureListeningAttemptsShape, recordAttempts } from './attempts.mjs'
+import { createListeningRecLabelStore, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
+import { materialKey, rankMaterials, seedOf } from './rank.mjs'
+import { createListeningRecRoutes } from './routes.mjs'
+
+const words = count => Array.from({ length: count }, (_, index) => `word${String.fromCharCode(97 + (index % 26))}`).join(' ')
+
+let unique = 0
+const uniqueWord = () => { unique += 1; return [...String(unique)].map(digit => String.fromCharCode(107 + Number(digit))).join('') }
+
+function material(segmentId, questionIds, { subtopic, themeGroup = '生活与学习', transcript, seconds = 10, wordCount = 25 }) {
+  return {
+    segmentId, questionIds, summaryZh: '', translationZh: '',
+    topic: { theme: '人与自我', themeGroup, subtopic },
+    transcript: transcript ?? `Text 1 M: ${uniqueWord()} ${words(30)}`,
+    sentences: [{ en: words(wordCount), passes: [{ start: 0, end: seconds }, { start: 20, end: 20 + seconds }] }],
+  }
+}
+
+function writePaper(root, paperId, materials, { version = 1 } = {}) {
+  const dir = path.join(root, paperId, 'latest')
+  mkdirSync(path.join(dir, 'analyses'), { recursive: true })
+  writeFileSync(path.join(dir, 'paper-asset.json'), JSON.stringify({ paper: { paperId }, content: { groups: {} } }))
+  writeFileSync(path.join(dir, 'analyses', 'listening-analysis-v1.json'), JSON.stringify({
+    schemaVersion: 'listening-analysis-v1', paperId, sourceAssetVersion: version,
+    materials: Object.fromEntries(materials.map(item => [item.segmentId, item])), questions: {},
+  }))
+}
+
+function labels(paperId, questions, { version = 1 } = {}) {
+  return {
+    schemaVersion: 'listening-rec-labels-v1', paperId, sourceAssetVersion: version, labelVersion: 'stem-v3+trap-v2',
+    questions: Object.fromEntries(Object.entries(questions).map(([number, [stemType, traps = {}]]) => [
+      `question:listening:${number}`, { groupId: `group:${paperId}:listening`, stemType, traps },
+    ])),
+  }
+}
+
+test('label documents: only known stem types and traps, groups of the same paper, extra keys dropped', () => {
+  const doc = labels('paper-a', { 1: ['reason', { A: 'ting_ci_lian_xiang', B: 'zhang_guan_li_dai' }] })
+  const normalized = validateListeningRecLabels({ ...doc, extra: 1 }, 'paper-a')
+  assert.equal(normalized.extra, undefined)
+  assert.deepEqual(normalized.questions['question:listening:1'].traps, { A: 'ting_ci_lian_xiang', B: 'zhang_guan_li_dai' })
+  assert.throws(() => validateListeningRecLabels(doc, 'paper-b'), /地址不一致/)
+  assert.throws(() => validateListeningRecLabels(labels('paper-a', { 1: ['why'] })), /stemType/)
+  assert.throws(() => validateListeningRecLabels(labels('paper-a', { 1: ['reason', { A: 'nope' }] })), /陷阱/)
+  const foreign = labels('paper-a', { 1: ['reason'] })
+  foreign.questions['question:listening:1'].groupId = 'group:paper-b:listening'
+  assert.throws(() => validateListeningRecLabels(foreign), /不属于这套卷/)
+  assert.throws(() => validateListeningRecLabels({ ...doc, questions: { 'question:reading:1': doc.questions['question:listening:1'] } }), /不是听力题/)
+})
+
+test('transcript key ignores numbering, speakers and punctuation; speech rate uses the first pass', () => {
+  const body = 'Excuse me, is there a flower shop near here? Yes. Do you see the bakery over there?'
+  assert.equal(transcriptKey(`Text 1 M: ${body}`), transcriptKey(`W: ${body.toUpperCase()}`))
+  assert.notEqual(transcriptKey(body), transcriptKey(`${body} No.`))
+  assert.equal(transcriptKey('short'), null)
+  assert.equal(speechRate([{ en: 'one two three four', passes: [{ start: 1, end: 3 }, { start: 9, end: 11 }] }]), 2)
+  assert.equal(speechRate([{ en: 'no time' }]), null)
+})
+
+function fixture() {
+  const root = mkdtempSync(path.join(tmpdir(), 'listening-rec-'))
+  const assets = path.join(root, 'assets')
+  const labelsDir = path.join(root, 'labels')
+  const shared = `Text 9 W: ${words(40)} repeated across papers`
+  writePaper(assets, 'paper-seed', [
+    material('listening-text-1', ['question:listening:1'], { subtopic: '社区生活' }),
+    material('listening-text-2', ['question:listening:2'], { subtopic: '学校生活', transcript: shared }),
+  ])
+  writePaper(assets, 'paper-b', [
+    material('listening-text-1', ['question:listening:1'], { subtopic: '社区生活' }), // topic only
+    material('listening-text-2', ['question:listening:2', 'question:listening:3'], { subtopic: '旅行', themeGroup: '其他' }), // stem + trap
+  ])
+  writePaper(assets, 'paper-c', [
+    material('listening-text-1', ['question:listening:1'], { subtopic: '运动', themeGroup: '其他' }), // stem only
+    material('listening-text-2', ['question:listening:2'], { subtopic: '学校生活', transcript: shared }), // same recording as the seed paper's text 2
+  ])
+  writePaper(assets, 'paper-d', [material('listening-text-1', ['question:listening:1'], { subtopic: '社区生活' })], { version: 2 })
+  const store = createListeningRecLabelStore({ paperAssetsDir: assets, labelsDir, warn: () => {} })
+  store.writePaperLabels('paper-seed', labels('paper-seed', { 1: ['reason', { A: 'zhang_guan_li_dai', B: 'ting_ci_lian_xiang' }], 2: ['place'] }))
+  store.writePaperLabels('paper-b', labels('paper-b', { 1: ['detail'], 2: ['detail'], 3: ['reason', { C: 'zhang_guan_li_dai' }] }))
+  store.writePaperLabels('paper-c', labels('paper-c', { 1: ['reason', { B: 'ting_ci_lian_xiang' }], 2: ['place'] }))
+  store.writePaperLabels('paper-d', labels('paper-d', { 1: ['reason', { A: 'zhang_guan_li_dai' }] })) // labelled for version 1, published 2
+  return { root, store, labelsDir }
+}
+
+test('store binds labels to the published analysis version and builds one row per material', () => {
+  const { root, store, labelsDir } = fixture()
+  try {
+    const snapshot = store.getSnapshot()
+    assert.equal(snapshot.stats.labelled, 3)
+    assert.equal(snapshot.stats.stale, 1, 'paper-d labels belong to an older version')
+    assert.equal(snapshot.materials.length, 6)
+    const multi = snapshot.materials.find(item => item.paperId === 'paper-b' && item.segmentId === 'listening-text-2')
+    assert.deepEqual(multi.questionIds, ['question:listening:2', 'question:listening:3'])
+    assert.equal(multi.groupId, 'group:paper-b:listening')
+    assert.equal(multi.rate, 2.5)
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(path.join(labelsDir, 'paper-b.json'), 'utf8'))).sort(),
+      ['labelVersion', 'paperId', 'questions', 'schemaVersion', 'sourceAssetVersion'])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('ranking: same stem type and trap first, then stem only, then topic; same paper and duplicate recordings excluded', () => {
+  const { root, store } = fixture()
+  try {
+    const snapshot = store.getSnapshot()
+    const seed = seedOf(snapshot, { paperId: 'paper-seed', questionId: 'question:listening:1', choice: 'A' })
+    assert.equal(seed.stemType, 'reason')
+    assert.equal(seed.trap, 'zhang_guan_li_dai')
+    const ranked = rankMaterials(snapshot, seed)
+    assert.deepEqual(ranked.map(item => materialKey(item.material.paperId, item.material.segmentId)),
+      ['paper-b|listening-text-2', 'paper-c|listening-text-1'], 'one per paper; the seed paper never shows')
+    assert.equal(ranked[0].questionId, 'question:listening:3')
+    assert.deepEqual(ranked[0].reasons.map(reason => reason.kind), ['stemType', 'trap'])
+
+    // 听词联想 counts half: a stem match with that trap still beats topic, but the topic tie-break works.
+    const common = seedOf(snapshot, { paperId: 'paper-seed', questionId: 'question:listening:1', choice: 'B' })
+    assert.equal(common.trap, 'ting_ci_lian_xiang')
+    const commonRanked = rankMaterials(snapshot, common)
+    assert.equal(commonRanked[0].material.paperId, 'paper-c')
+    assert.equal(commonRanked[0].score, 3 + 1 + 0.5)
+
+    const duplicate = seedOf(snapshot, { paperId: 'paper-seed', questionId: 'question:listening:2', choice: null })
+    assert.ok(!rankMaterials(snapshot, duplicate).some(item => item.material.paperId === 'paper-c' && item.material.segmentId === 'listening-text-2'),
+      'the same recording in another paper is not a recommendation')
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('ranking modes: new skips practised materials, seen only offers them', () => {
+  const { root, store } = fixture()
+  try {
+    const snapshot = store.getSnapshot()
+    const seed = seedOf(snapshot, { paperId: 'paper-seed', questionId: 'question:listening:1', choice: 'A' })
+    const attempted = new Set(['paper-b|listening-text-2'])
+    assert.ok(!rankMaterials(snapshot, seed, { attempted }).some(item => item.material.paperId === 'paper-b' && item.material.segmentId === 'listening-text-2'))
+    assert.equal(rankMaterials(snapshot, seed, { attempted }).find(item => item.material.paperId === 'paper-b').material.segmentId, 'listening-text-1')
+    assert.deepEqual(rankMaterials(snapshot, seed, { mode: 'seen', attempted }).map(item => item.material.segmentId), ['listening-text-2'])
+    assert.deepEqual(rankMaterials(snapshot, seed, { mode: 'seen' }), [])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('attempts: recorded per user, practised materials keyed by paper and segment', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  ensureListeningAttemptsShape(db)
+  const base = { paperId: 'paper-b', groupId: 'group:paper-b:listening', sourceAssetVersion: 1, segmentId: 'listening-text-2' }
+  assert.equal(recordAttempts(db, 'u1', [
+    { ...base, questionId: 'question:listening:2', choice: 'A', correct: true },
+    { ...base, questionId: 'question:listening:3', choice: null, correct: null },
+  ]), 2)
+  recordAttempts(db, 'u2', [{ ...base, segmentId: 'listening-text-1', questionId: 'question:listening:1', choice: 'B', correct: false }])
+  assert.deepEqual([...attemptedMaterials(db, 'u1')], ['paper-b|listening-text-2'])
+  assert.deepEqual(db.prepare('SELECT choice_label, correct FROM listening_attempts WHERE user_id = ? ORDER BY question_id').all('u1')
+    .map(row => [row.choice_label, row.correct]), [['A', 1], [null, null]])
+})
+
+async function call(method, pathname, body, context) {
+  let status = null
+  let payload = null
+  const handled = await runRoutes(createListeningRecRoutes(), {
+    request: { method, headers: {} }, response: { setHeader() {} }, url: new URL(`http://x${pathname}`),
+    context: {
+      authMode: 'enforced',
+      readJsonBody: async () => body,
+      sendJson: (_response, code, value) => { status = code; payload = value },
+      ...context,
+    },
+  })
+  return { handled, status, payload }
+}
+
+test('routes: label upload needs owner or import agent; recommendations need a signed-in human', async () => {
+  const { root, store, labelsDir } = fixture()
+  try {
+    const doc = labels('paper-e', { 1: ['detail'] })
+    const member = await call('PUT', '/api/listening-rec-labels/paper-e', doc, { session: { role: 'member', accountKind: 'human' }, listeningRecLabelStore: store })
+    assert.equal(member.status, 403)
+    assert.equal(existsSync(path.join(labelsDir, 'paper-e.json')), false)
+    const agent = await call('PUT', '/api/listening-rec-labels/paper-e', doc, { session: { role: 'member', accountKind: 'import_agent' }, listeningRecLabelStore: store })
+    assert.equal(agent.status, 200)
+    assert.equal(agent.payload.questions, 1)
+    const mismatch = await call('PUT', '/api/listening-rec-labels/paper-f', doc, { session: { role: 'owner', accountKind: 'human' }, listeningRecLabelStore: store })
+    assert.equal(mismatch.status, 400)
+
+    const anonymous = await call('GET', '/api/listening-recommendations?paperId=paper-seed&questionId=question:listening:1', null, { listeningRecLabelStore: store })
+    assert.equal(anonymous.status, 401)
+    const human = { session: { role: 'member', accountKind: 'human' }, listeningRecLabelStore: store }
+    const bad = await call('GET', '/api/listening-recommendations?paperId=paper-seed&questionId=1', null, human)
+    assert.equal(bad.status, 400)
+    const unknown = await call('GET', '/api/listening-recommendations?paperId=paper-x&questionId=question:listening:1', null, human)
+    assert.deepEqual(unknown.payload, { available: false, mode: 'new', seed: null, materials: [] })
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

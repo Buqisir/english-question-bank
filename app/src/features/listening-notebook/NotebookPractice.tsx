@@ -4,10 +4,13 @@ import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
 import { Popover } from '../../shared-ui/Popover'
 import { Surface } from '../../shared-ui/Surface'
+import { Toast } from '../../shared-ui/Toast'
 import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
-import type { ReadyEntry, SharedNotebookEntry } from './api'
+import { AddNotebookDialog, type NotebookSelection } from './AddNotebookDialog'
+import { recordListeningAttempts, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarMaterial } from './api'
 import { MaterialPractice } from './MaterialPractice'
-import { isMaterialEntry, type AnswerState, type MaterialEntry, type PracticeUnit } from './practiceUnits'
+import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit } from './practiceUnits'
+import { SimilarSuggestions } from './SimilarPractice'
 
 const blankAnswer: AnswerState = { choice: null, checked: false }
 
@@ -129,8 +132,32 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
   </>
 }
 
+/** 核对时记一笔作答，只给自己的题本用；失败不打扰学生（作答照样留在本机）。 */
+function recordAttempts(attempts: { entry: MaterialEntry; choice: string | null }[]) {
+  void recordListeningAttempts(attempts.map(({ entry, choice }) => ({
+    ...entry.source, sourceAssetVersion: entry.publication.sourceAssetVersion,
+    publicationDigest: entry.publication.publicationDigest, choice,
+  }))).catch(() => {})
+}
+
+function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonElement): NotebookSelection {
+  const [lead] = material.entries
+  return {
+    paperId: lead.source.paperId, groupId: lead.source.groupId,
+    sourceAssetVersion: lead.publication.sourceAssetVersion, publicationDigest: lead.publication.publicationDigest,
+    questions: material.entries.map(entry => ({
+      questionId: entry.source.questionId, questionNo: String(entry.question.questionNo), stem: entry.question.stem,
+    })),
+    preselectAll: true,
+    trigger,
+  }
+}
+
+const similarAnswerKey = (entry: SharedNotebookEntry) =>
+  `eqb:listening-similar:${JSON.stringify([entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`
+
 export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoose, onAudio,
-  audioBlocked = false, refreshAudio, renderUnitActions, headingRef }: {
+  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar }: {
   units: readonly PracticeUnit[]
   current: PracticeUnit
   answerKeyFor: (item: SharedNotebookEntry) => string
@@ -141,6 +168,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   refreshAudio?: () => void
   renderUnitActions?: (unit: PracticeUnit, row: number) => ReactNode
   headingRef?: Ref<HTMLHeadingElement>
+  /** 自己的题本：核对时记作答，有错题时给「再练同类」。分享页不给。 */
+  similar?: { notebookId: string; onItemsAdded: (notebookId: string, items: NotebookEntry[]) => void }
 }) {
   const index = units.findIndex(unit => unit.id === current.id)
   const lead = current.items[0]
@@ -148,6 +177,18 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   const material = current.items.every(isMaterialEntry) ? current.items as MaterialEntry[] : null
   const [listOpen, setListOpen] = useState(false)
   const listButton = useRef<HTMLButtonElement>(null)
+  // 正在练的推荐材料（不进题本，换段就收起）。
+  const [picked, setExtra] = useState<(SimilarMaterial & { entries: MaterialEntry[]; unitId: string }) | null>(null)
+  const extra = picked?.unitId === current.id ? picked : null
+  const [adding, setAdding] = useState<NotebookSelection | null>(null)
+  const [added, setAdded] = useState<string | null>(null)
+  const similarBlock = similar && ((seed: Parameters<typeof SimilarSuggestions>[0]['seed']) =>
+    <SimilarSuggestions seed={seed} onPractise={material => { setExtra({ ...material, unitId: current.id }); window.scrollTo({ top: 0 }) }}
+      onAdd={(material, trigger) => setAdding(notebookSelectionOf(material, trigger))} />)
+  const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
+    <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
+      memory={memory} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
+      onChecked={similar ? recordAttempts : undefined} similar={similarBlock || undefined} />
   // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
   return <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">
     <header className="notebook-practice-head">
@@ -176,13 +217,23 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
         })}
       </RowList>
     </Popover>
-    {material ? <MaterialPractice key={material.map(answerKeyFor).join('|')} entries={material} keyFor={answerKeyFor}
-      memory={memory} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked} />
+    {extra ? <>
+      <div className="notebook-similar-bar">
+        <Button tone="strong" size="sm" onClick={() => setExtra(null)}>回到题本</Button>
+        <span><b>再练同类</b> · {[extra.paperTitle, materialHeading(extra.entries)].filter(Boolean).join(' · ')}</span>
+        <Button tone="strong" size="sm" onClick={event => setAdding(notebookSelectionOf(extra, event.currentTarget))}>加入题本</Button>
+      </div>
+      {practise(extra.entries, similarAnswerKey)}
+    </>
+      : material ? practise(material, answerKeyFor)
       : lead.availability !== 'unavailable' && <NotebookPractice key={`${answerKeyFor(lead)}:${lead.availability}`} memory={memory}
         answerKey={answerKeyFor(lead)} entry={lead} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio} />}
     <div className="notebook-controls notebook-turn">
       <Button tone="strong" disabled={index <= 0} onClick={() => onChoose(units[index - 1].id)}>上一段</Button>
       <Button tone="strong" disabled={index >= units.length - 1} onClick={() => onChoose(units[index + 1].id)}>下一段</Button>
     </div>
+    {similar && adding && <AddNotebookDialog selection={adding} defaultNotebookId={similar.notebookId}
+      onClose={() => setAdding(null)} onAdded={setAdded} onItemsAdded={similar.onItemsAdded} />}
+    {similar && <Toast kind="success" message={added} token={added} duration={4000} onClose={() => setAdded(null)} />}
   </Surface>
 }

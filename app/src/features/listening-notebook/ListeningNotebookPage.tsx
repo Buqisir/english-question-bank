@@ -196,6 +196,13 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       {current && <NotebookWorkspace units={units} current={current} memory={answers.current}
         answerKeyFor={item => `eqb:listening-notebook:${JSON.stringify([userId, notebookId, item.id, item.publication.publicationDigest])}`}
         onChoose={choose} onAudio={registerAudio}
+        similar={{ notebookId, onItemsAdded: (target, added) => {
+          // 加到这本题本时，题单马上多出这段；加到别的题本不动这里。
+          if (target !== notebookId || !alive.current) return
+          setData(value => value && { ...value, items: [...value.items.filter(item => !added.some(next => next.id === item.id)), ...added]
+            .sort((a, b) => a.position - b.position) })
+          void ensurePaperFonts(added).catch(() => {})
+        } }}
         audioBlocked={busy?.operation === 'remove' && current.items.some(item => busy.ids.includes(item.id))}
         renderUnitActions={(unit, row) => {
           const ids = unit.items.map(item => item.id)

@@ -124,3 +124,34 @@ export async function readSharedNotebook(shareId: string, signal: AbortSignal) {
     }),
   )
 }
+
+// 听力「再练同类」（Spec v2 第一刀）：核对时记作答，按错题推同类材料。
+export type AttemptItem = AddQuestion & { choice: string | null }
+
+export type SimilarMaterial = {
+  paperId: string
+  segmentId: string
+  paperTitle: string | null
+  topic: { themeGroup: string | null; subtopic: string | null }
+  reasons: { kind: 'stemType' | 'trap' | 'topic'; label: string }[]
+  entries: ReadyEntry[]
+}
+
+export type SimilarResult = {
+  available: boolean
+  mode: 'new' | 'seen'
+  seed: { stemType: { id: string; label: string }; trap: { id: string; label: string } | null } | null
+  materials: SimilarMaterial[]
+}
+
+export async function recordListeningAttempts(items: AttemptItem[]) {
+  return readResponse<{ recorded: number }>(await apiFetchKeepingNetworkErrors('/api/listening-attempts', {
+    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
+  }))
+}
+
+export async function readSimilarMaterials(seed: { paperId: string; questionId: string; choice: string | null }, mode: 'new' | 'seen', signal: AbortSignal) {
+  const search = new URLSearchParams({ paperId: seed.paperId, questionId: seed.questionId, mode })
+  if (seed.choice) search.set('choice', seed.choice)
+  return readResponse<SimilarResult>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations?${search}`, { cache: 'no-store', signal }))
+}

@@ -171,9 +171,29 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     }
   }
 
+  /** 当前发布版本里的一道题，形状同题本里可用的条目；「再练同类」用它把推荐的材料直接摆出来练。 */
+  function presentCurrent({ paperId, groupId, questionId }) {
+    const paper = current(paperId)
+    if (!paper) return null
+    try {
+      const found = questionFrom(paper, groupId, questionId)
+      if (!found) return null
+      return {
+        id: `rec:${paperId}:${questionId}`, position: 0, source: { paperId, groupId, questionId },
+        availability: 'ready', publication: publication(paper.source), paperTitle: paper.source.paperTitle,
+        question: found.question, ...segmentContent(paper, found.segment, found.question),
+      }
+    } catch (error) {
+      if (['CANONICAL_CONSUMPTION_REJECTED', 'SOURCE_REFERENCE_PUBLICATION_INVALID', 'LISTENING_NOTEBOOK_SOURCE_INVALID']
+        .includes(error.code)) return null
+      throw error
+    }
+  }
+
   return {
     selection,
     present,
+    presentCurrent,
     listeningAudio: paperId => current(paperId)?.consumption.listeningAudio,
   }
 }

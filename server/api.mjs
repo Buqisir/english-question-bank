@@ -53,6 +53,9 @@ import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
 import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
+import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
+import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
+import { createListeningRecRoutes } from './listening-rec/routes.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -115,6 +118,8 @@ const similarVectorsDir = process.env.QUESTION_BANK_SIMILAR_VECTORS_ROOT
   || path.resolve(importReviewFilesRoot, '../../similar-vectors')
 const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
   || path.resolve(importReviewFilesRoot, '../../logs/similar-feedback')
+// 听力「再练同类」的离线标签（按卷上传），放 release/data（线上链到 /opt/eqb/shared/data）。
+const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || path.join(rootDir, 'data/listening-rec')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const verifyAuditLogPath = process.env.QUESTION_BANK_VERIFY_AUDIT_LOG || path.join(rootDir, 'server', 'logs', 'verify-audit.log')
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
@@ -158,6 +163,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
 const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
 const similarVectorStore = createSimilarVectorStore({ paperAssetsDir, vectorsDir: similarVectorsDir })
+const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -453,6 +459,7 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 // without importing auth.mjs directly (same post-hoc pattern as draftPaperStore above,
 // since resolveDataUserId is destructured/used before serverContext's later fields exist).
 serverContext.resolveDataUserId = resolveDataUserId
+serverContext.listeningRecLabelStore = listeningRecLabelStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -486,6 +493,7 @@ const serverRoutes = [
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
   ...createMySpaceRoutes(),
   ...createListeningNotebookRoutes(),
+  ...createListeningRecRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -680,6 +688,7 @@ export function ensureUserDatabaseShape(db) {
   ensureAgentSubmissionShape(db)
   ensureUserVocabularyShape(db)
   ensureListeningNotebookDatabaseShape(db)
+  ensureListeningAttemptsShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)

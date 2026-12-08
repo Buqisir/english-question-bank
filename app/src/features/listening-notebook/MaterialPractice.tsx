@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Button } from '../../shared-ui/Button'
 import { ChipToggle } from '../../shared-ui/Chip'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
@@ -7,6 +7,7 @@ import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-br
 import { ListeningSegmentPlayer, ListeningTransport, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
 import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
 import { materialHeading, type AnswerState, type MaterialEntry } from './practiceUnits'
+import type { SimilarSeed } from './SimilarPractice'
 
 /**
  * 一段听力材料的练习（Owner 2026-12-07 定，第一步只做「做题 + 对照精听」）：
@@ -48,13 +49,17 @@ function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   return { choice: null, checked: false }
 }
 
-export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked }: {
+export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked, onChecked, similar }: {
   entries: MaterialEntry[]
   keyFor: (entry: MaterialEntry) => string
   memory: Map<string, AnswerState>
   onAudio: (node: HTMLAudioElement | null) => void
   refreshAudio?: () => void
   audioBlocked: boolean
+  /** 核对答案时（不含「不作答直接看」）：每题选的字母，没选的是 null。 */
+  onChecked?: (attempts: { entry: MaterialEntry; choice: string | null }[]) => void
+  /** 有错题时，在题目下面放「再练同类」。 */
+  similar?: (seed: SimilarSeed) => ReactNode
 }) {
   const wide = useWide()
   const first = entries[0]
@@ -128,6 +133,9 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
       const next = answers.map(answer => ({ ...answer, checked: answer.choice !== null }))
       next.forEach((answer, index) => remember(index, answer))
       setAnswers(next)
+      onChecked?.(entries.map((entry, index) => ({
+        entry, choice: entry.question.options.find(option => option.optionId === answers[index].choice)?.label ?? null,
+      })))
     }
     const wrong = entries.find((entry, index) => {
       const choice = entry.question.options.find(option => option.optionId === answers[index].choice)
@@ -200,6 +208,13 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   </div>
 
   const answered = answers.some(answer => answer.checked)
+  const missed = entries.findIndex((entry, index) => {
+    const mine = entry.question.options.find(option => option.optionId === answers[index].choice)
+    return answers[index].checked && mine && entry.question.answer && mine.label !== entry.question.answer
+  })
+  const seedEntry = missed >= 0 ? entries[missed] : null
+  const seedChoice = seedEntry?.question.options.find(option => option.optionId === answers[missed].choice)?.label ?? null
+  const similarBlock = seedEntry && similar?.({ paperId: seedEntry.source.paperId, questionId: seedEntry.source.questionId, choice: seedChoice })
   const questions = <div className="material-review-questions">
     {entries.map((entry, index) => {
       const analysis = analyses[index]
@@ -262,10 +277,11 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
       <Button tone="strong" size="sm" onClick={redo}>重做这段</Button>
     </div>
     {wide ? <div className="material-review">
-      {questions}
+      <div className="material-review-main">{questions}{similarBlock}</div>
       <aside className="material-transcript" aria-label="原文对照">{transcript}</aside>
     </div> : <>
       {questions}
+      {similarBlock}
       <DockedSheet label="原文对照" snap={snap} onSnapChange={setSnap} className="material-sheet"
         peek={snap === 'peek' && !audioBlocked ? <ListeningTransport audio={audio} onActivate={activate} /> : undefined}>
         <div className="material-transcript">{transcript}</div>
