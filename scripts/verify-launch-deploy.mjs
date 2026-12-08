@@ -152,6 +152,13 @@ assert(unit.includes('--env-file-if-exists='), 'eqb.service loads .env via --env
 assert(/ExecStart=.*server\/api\.mjs/.test(unit), 'eqb.service ExecStart launches server/api.mjs')
 assert(unit.includes('WorkingDirectory=/opt/eqb/english-question-bank'), 'eqb.service WorkingDirectory pinned')
 
+// 2026-12-07 incident: the production unit caps its cgroup so a runaway Node
+// is OOM-killed and restarted instead of swap-thrashing the 4 GB host.
+const releaseUnit = readText(ROOT, 'deploy/eqb-release.service')
+for (const line of ['MemoryHigh=2200M', 'MemoryMax=2700M', 'MemorySwapMax=256M', 'OOMPolicy=stop', 'Restart=always']) {
+  assert(new RegExp(`^${line}$`, 'm').test(releaseUnit), `eqb-release.service sets ${line}`)
+}
+
 const nvmrc = readText(ROOT, '.nvmrc').trim()
 assert(nvmrc === '24', `.nvmrc pins Node 24 (found "${nvmrc}")`)
 
