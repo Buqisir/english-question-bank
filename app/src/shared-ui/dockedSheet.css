@@ -1,5 +1,5 @@
-/* 底部停靠面板（DockedSheet.tsx）。颜色、间距、影子、圆角只用 tokens.css 的变量；高度变化用 motion.css 的
- * --motion-travel（成块移动），减少动态效果时它是 1ms，直接到位。 */
+/* 底部停靠面板（DockedSheet.tsx）。颜色、间距、影子、圆角只用 tokens.css 的变量；换档和拖完松手用 motion.css 的
+ * --motion-reveal-drawer（抽屉出场的 ease-out），减少动态效果时改用 --motion-travel（1ms，直接到位）。 */
 
 .eqb-docked-sheet {
   position: fixed;
@@ -15,7 +15,14 @@
   background: var(--eqb-color-paper);
   box-shadow: var(--elev-3);
   color: var(--eqb-color-text);
-  transition: height var(--motion-travel);
+  /* 点把手换档：一开始就快、慢慢停（和侧边抽屉同一条曲线），不用先慢后快的 travel，免得像黏住了才动。 */
+  transition: height var(--motion-reveal-drawer);
+  /* 面板里的滚动区滚到头，也不把滚动交给整页（配合 DockedSheet.tsx 里拦 touchmove，防下拉刷新）。 */
+  overscroll-behavior: contain;
+}
+
+.eqb-docked-sheet * {
+  overscroll-behavior: contain;
 }
 
 .eqb-docked-sheet[data-snap='half'] {
@@ -34,6 +41,23 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* 量高度用的探针：和下面 data-snap 的两档高度写法一致，看不见、不占位。 */
+.eqb-docked-sheet-probe {
+  position: absolute;
+  top: 0;
+  width: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.eqb-docked-sheet-probe[data-probe='half'] {
+  height: 52dvh;
+}
+
+.eqb-docked-sheet-probe[data-probe='full'] {
+  height: calc(100dvh - 56px);
 }
 
 .eqb-docked-sheet-head {
@@ -55,7 +79,36 @@
   color: var(--eqb-color-text-muted);
   font: inherit;
   font-size: var(--eqb-font-size-xs);
-  cursor: pointer;
+  cursor: grab;
+  /* 把手上的手指上下滑是拖面板，不让浏览器拿去滚页面。 */
+  touch-action: none;
+}
+
+/* 拖动中：面板撑到全屏高、靠 translate 跟手，不要过渡；收起档拖出来时正文也露出来（仍然 inert，松手定档后才可操作）。 */
+.eqb-docked-sheet[data-dragging] {
+  transition: none;
+  user-select: none;
+  will-change: translate;
+}
+
+/* 松手后滑到那一档。 */
+.eqb-docked-sheet[data-settling] {
+  transition: translate var(--motion-reveal-drawer);
+}
+
+/* 减少动态效果时 --motion-travel 是 1ms linear，直接到位（仍会发 transitionend）。 */
+@media (prefers-reduced-motion: reduce) {
+  .eqb-docked-sheet {
+    transition: height var(--motion-travel);
+  }
+
+  .eqb-docked-sheet[data-settling] {
+    transition: translate var(--motion-travel);
+  }
+}
+
+.eqb-docked-sheet[data-dragging] .eqb-docked-sheet-handle {
+  cursor: grabbing;
 }
 
 .eqb-docked-sheet-grip {
@@ -105,6 +158,15 @@
   overflow: hidden;
 }
 
-.eqb-docked-sheet[data-snap='peek'] .eqb-docked-sheet-body {
+.eqb-docked-sheet[data-snap='peek']:not([data-dragging]) .eqb-docked-sheet-body {
   display: none;
+}
+
+/*
+ * 面板盖在页面底部，所以页面末尾要让出面板现在这么高的空白，最后的内容（比如「上一段 / 下一段」）
+ * 才滚得到面板上面（Owner 12-08：平常被挡住）。高度由 DockedSheet.tsx 量好写进 --eqb-docked-sheet-height，
+ * 收起时空白就小，半屏时就大，不再固定留半屏。
+ */
+body:has(.eqb-docked-sheet) {
+  padding-bottom: calc(var(--eqb-docked-sheet-height, 52dvh) + var(--eqb-space-3));
 }

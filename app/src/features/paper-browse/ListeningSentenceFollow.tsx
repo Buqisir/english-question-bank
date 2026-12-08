@@ -73,10 +73,14 @@ function sampleFollowCurve(curve: FollowCurve, progress: number, duration: numbe
   return { offset, velocity: dy / (dx * duration) }
 }
 
+// A container may move the focus line with --listening-follow-focus (a 0–1
+// ratio), e.g. the phone sheet keeps the current line higher.
 function sentenceFocusTop(row: HTMLElement, height: number) {
   const bounds = row.getBoundingClientRect()
   const english = row.querySelector('.listening-follow-sentence')?.getBoundingClientRect() ?? bounds
-  return english.top - bounds.top + english.height / 2 - height * FOLLOW_FOCUS
+  const scroller = row.closest<HTMLElement>('.listening-follow-lines')
+  const ratio = scroller ? Number.parseFloat(getComputedStyle(scroller).getPropertyValue('--listening-follow-focus')) : Number.NaN
+  return english.top - bounds.top + english.height / 2 - height * (Number.isFinite(ratio) ? ratio : FOLLOW_FOCUS)
 }
 
 const noSentences: ListeningSentence[] = []
