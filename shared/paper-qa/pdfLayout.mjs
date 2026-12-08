@@ -47,7 +47,7 @@ export function visualRows(lines) {
   }).sort((a, b) => a.yMin - b.yMin)
 }
 
-export function checkPdfLayout(pages) {
+export function checkPdfLayout(pages, { product = '' } = {}) {
   const findings = []
   for (const { page, width, lines: rawLines } of pages) {
     const lines = visualRows(rawLines)
@@ -74,7 +74,9 @@ export function checkPdfLayout(pages) {
       }
     }
   }
-  findings.push(...questionOptionSplits(pages), ...optionBlockSplits(pages))
+  findings.push(...questionOptionSplits(pages), ...optionBlockSplits(pages), ...singleColumnShortOptions(pages),
+    ...splitTableDates(pages), ...dashAtRowStart(pages))
+  if (product === 'economy8') findings.push(...emptyPageBottoms(pages))
   return findings
 }
 
@@ -120,5 +122,68 @@ function optionBlockSplits(pages) {
     else if (block.length && !/^\s*$/u.test(row.text)) flush()
   }
   flush()
+  return findings
+}
+
+const bodyRows = ({ height, lines }) => visualRows(lines).filter((row) => row.yMin > height * 0.07 && row.yMax < height * 0.93)
+
+// P5: four short options stacked one per row although they would fit two per row: the layout
+// fell back too far (standard: one row, else two rows two columns, else one column).
+function singleColumnShortOptions(pages) {
+  const findings = []
+  for (const sheet of pages) {
+    const rows = bodyRows(sheet)
+    if (!rows.length) continue
+    const textWidth = Math.max(...rows.map((row) => row.xMax)) - Math.min(...rows.map((row) => row.xMin))
+    for (let i = 0; i + 3 < rows.length; i += 1) {
+      const four = rows.slice(i, i + 4)
+      if (!four.every((row, k) => new RegExp(`^${'ABCD'[k]}\\s*[.．]`, 'u').test(row.text) && !/\s[B-D]\s*[.．]\s*\S/u.test(row.text.slice(2)))) continue
+      const widest = Math.max(...four.map((row) => row.xMax - row.xMin))
+      if (widest > textWidth * 0.45) continue
+      findings.push({ ruleId: 'P5.options-fell-to-one-column', level: widest <= textWidth * 0.4 ? 'fail' : 'candidate', page: sheet.page,
+        text: four.map((row) => row.text).join(' | '), message: '短选项排成一列，应为一行或两行两列' })
+    }
+  }
+  return findings
+}
+
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December'
+
+// P6: a date broken inside a narrow table column ("September 23 – October" / "13").
+function splitTableDates(pages) {
+  const findings = []
+  for (const sheet of pages) {
+    const rows = bodyRows(sheet)
+    for (const line of sheet.lines) {
+      if (!new RegExp(`(?:${MONTHS})$`, 'u').test(line.text.trim())) continue
+      const below = sheet.lines.find((other) => other !== line && Math.abs(other.xMin - line.xMin) < 6
+        && other.yMin > line.yMax - 1 && other.yMin - line.yMax < (line.yMax - line.yMin) * 0.8)
+      if (below && /^\d{1,2}\b/u.test(below.text.trim())) {
+        findings.push({ ruleId: 'P6.date-split-in-cell', level: 'candidate', page: sheet.page, text: `${line.text} / ${below.text}`,
+          message: '表格窄列把日期拆成两行' })
+      }
+    }
+    void rows
+  }
+  return findings
+}
+
+// P7: a dash at the start of a row (it must stay with the word before it).
+function dashAtRowStart(pages) {
+  return pages.flatMap((sheet) => bodyRows(sheet).filter((row) => /^[–—]\s/u.test(row.text))
+    .map((row) => ({ ruleId: 'P7.dash-at-line-start', level: 'fail', page: sheet.page, text: row.text, message: '破折号落在行首' })))
+}
+
+// P8: the paper-saving edition leaves more than 30% of a page empty before the last page.
+function emptyPageBottoms(pages) {
+  const findings = []
+  for (const sheet of pages.slice(0, -1)) {
+    const rows = bodyRows(sheet)
+    if (!rows.length) continue
+    const bottom = Math.max(...rows.map((row) => row.yMax))
+    const empty = (sheet.height * 0.93 - bottom) / (sheet.height * 0.86)
+    if (empty > 0.3) findings.push({ ruleId: 'P8.page-bottom-empty', level: 'candidate', page: sheet.page,
+      text: rows.at(-1).text, message: `省纸版本页底空着约 ${Math.round(empty * 100)}%` })
+  }
   return findings
 }

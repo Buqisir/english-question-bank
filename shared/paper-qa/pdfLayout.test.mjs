@@ -39,3 +39,18 @@ test('a paragraph whose last line is one character at the left margin is not a t
   const pages = parseBboxLayout(page(line('阅读下面短文，从每题所给的四个选项中选出可以填入空白处的最佳选', 57, 100, 538, 112), line('项。', 57, 114, 80, 126)))
   assert.deepEqual(checkPdfLayout(pages), [])
 })
+
+test('short options stacked in one column, a split table date, a leading dash, an empty economy page', () => {
+  const body = (y) => line('Body text that spans the whole text column from margin to margin.', 57, y, 538, y + 12)
+  const stacked = parseBboxLayout(page(body(200), line('28. Which aspect?', 57, 220, 300, 232),
+    line('A. Its design.', 74, 240, 138, 252), line('B. Its findings.', 74, 260, 145, 272),
+    line('C. Its purposes.', 74, 280, 149, 292), line('D. Its significance.', 74, 300, 165, 312), body(320)))
+  assert.deepEqual(checkPdfLayout(stacked).map((f) => [f.ruleId, f.level]), [['P5.options-fell-to-one-column', 'fail']])
+  const date = parseBboxLayout(page(line('September 23 – October', 60, 200, 160, 212), line('13', 60, 214, 75, 226)))
+  assert.deepEqual(checkPdfLayout(date).map((f) => f.ruleId), ['P6.date-split-in-cell'])
+  const dash = parseBboxLayout(page(line('– his uncle, who was a well-known actor.', 57, 200, 400, 212)))
+  assert.deepEqual(checkPdfLayout(dash).map((f) => f.ruleId), ['P7.dash-at-line-start'])
+  const sparse = parseBboxLayout(page(body(100), body(200)) + page(body(100)))
+  assert.deepEqual(checkPdfLayout(sparse, { product: 'economy8' }).map((f) => f.ruleId), ['P8.page-bottom-empty'])
+  assert.deepEqual(checkPdfLayout(sparse, { product: 'largeComplete' }), [])
+})

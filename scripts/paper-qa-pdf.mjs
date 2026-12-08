@@ -21,7 +21,7 @@ const products = files.map((file) => {
   const xhtml = execFileSync('pdftotext', ['-bbox-layout', file, '-'], { maxBuffer: 256 * 1024 * 1024 }).toString('utf8')
   const pages = parseBboxLayout(xhtml)
   return { file: path.basename(file), md5: createHash('md5').update(bytes).digest('hex'), pages: pages.length,
-    findings: checkPdfLayout(pages) }
+    findings: checkPdfLayout(pages, { product: path.basename(file, '.pdf') }) }
 })
 
 const shared = []

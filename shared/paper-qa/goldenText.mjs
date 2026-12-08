@@ -38,6 +38,8 @@ const TEXT_RULES = [
     // "the __47__ ." – a space before a closing English mark (also after a blank's number).
     pattern: new RegExp(`(?<=[${LATIN}0-9_]) +[.,;!?](?=\\s|$|[”’)])`, 'gmu'),
     message: '英文标点前多了空格（如空后「47 .」）' },
+  { id: 'T3.option-label-spacing', level: 'fail', pattern: /(?<=^|[ \t]{2,})[A-G][.．](?=[A-Za-z“‘])/gmu,
+    message: '选项字母后缺空格，例如「A.Students’」' },
   { id: 'T3.time-colon-spacing', level: 'fail', pattern: /(?<=\b\d{1,2}) ?: (?=\d{2}\b)|(?<=\b\d{1,2}) :(?=\d{2}\b)/gu,
     message: '时间冒号两侧多空格，例如「8 : 30」' },
   { id: 'T3.no-space-after-percent', level: 'fail', pattern: new RegExp(`%(?=[${LATIN}])`, 'gu'),

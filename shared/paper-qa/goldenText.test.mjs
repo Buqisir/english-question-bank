@@ -118,3 +118,8 @@ test('a numbered Chinese list is not a stray question number', () => {
   const found = checkStrayQuestionNumbers(page)
   assert.deepEqual(found.map((finding) => [finding.excerpt.includes('47.'), finding.level]), [[true, 'fail']])
 })
+
+test('option label spacing', () => {
+  assert.deepEqual(ids(checkGoldenText('A.Students’ choices')), ['T3.option-label-spacing'])
+  assert.deepEqual(checkGoldenText('A. Students’ choices    B. Teachers’ views'), [])
+})
