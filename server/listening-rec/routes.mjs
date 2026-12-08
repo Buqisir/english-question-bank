@@ -3,6 +3,7 @@
 //   GET  /api/listening-recommendations      按一道错题推 3 段同类材料（mode=new 只推没做过的，mode=seen 只在做过的里挑）
 //   GET  /api/listening-recommendations/material  学生点「练这段 / 加入题本」时再取那一段的题和录音
 //   GET  /api/listening-mistakes             我的错题（第二刀）：最近一次还错的题，按掉进的坑分组
+//   GET  /api/listening-mistakes/material    点开一道错题时取它那一段（不依赖推荐标签）
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（只限 Owner）
 import { defineRoute } from '../router/index.mjs'
@@ -210,6 +211,25 @@ function recommendedMaterial({ context, url }) {
   return { entries }
 }
 
+/** 我的错题点开一道：按题找它所在的那段录音，取当前发布版本里这一段的全部题。不看推荐标签，没标签的卷也能打开。 */
+function mistakeMaterial({ context, url }) {
+  const paperId = url.searchParams.get('paperId') ?? ''
+  const groupId = url.searchParams.get('groupId') ?? ''
+  const questionId = url.searchParams.get('questionId') ?? ''
+  if (!PAPER_ID_PATTERN.test(paperId) || !groupId || groupId.length > 200 || !QUESTION_ID_PATTERN.test(questionId)) {
+    throw invalid('缺少错题或参数不对。')
+  }
+  const unavailable = () => requestError(404, 'LISTENING_REC_MATERIAL_UNAVAILABLE', '这道题暂时打不开。')
+  const projection = createListeningNotebookProjection(context)
+  const seed = projection.presentCurrent({ paperId, groupId, questionId })
+  if (!seed?.audio?.segmentId) throw unavailable()
+  const { segmentId, questionNumbers } = seed.audio
+  const entries = questionNumbers.map(no => `question:listening:${no}`)
+    .map(id => id === questionId ? seed : projection.presentCurrent({ paperId, groupId, questionId: id }))
+  if (entries.some(entry => !entry?.audio || entry.audio.segmentId !== segmentId)) throw unavailable()
+  return { entries }
+}
+
 async function uploadLabels({ request, response, match, context }) {
   const session = context.session
   // 第一刀只有 Owner 能传（离线回填）。导题 Agent 上传要另加账号白名单（server/api.mjs importAgentAccountRouteAllowed），接导题时再做。
@@ -244,6 +264,7 @@ export function createListeningRecRoutes() {
     userRoute('GET', /^\/api\/listening-recommendations$/, recommendations),
     userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial),
     userRoute('GET', /^\/api\/listening-mistakes$/, mistakes),
+    userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
   ]
 }

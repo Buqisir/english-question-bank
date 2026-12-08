@@ -180,6 +180,13 @@ export async function readMaterialEntries(paperId: string, segmentId: string, si
   return entries
 }
 
+/** 我的错题点开一道：服务器按题找所在那段，没标签的卷也能打开。 */
+export async function readMistakeMaterial(item: { paperId: string; groupId: string; questionId: string }, signal?: AbortSignal) {
+  const search = new URLSearchParams({ paperId: item.paperId, groupId: item.groupId, questionId: item.questionId })
+  const { entries } = await readResponse<{ entries: ReadyEntry[] }>(await apiFetchKeepingNetworkErrors(`/api/listening-mistakes/material?${search}`, { cache: 'no-store', signal }))
+  return entries
+}
+
 export async function readSimilarMaterial(card: SimilarCard, signal?: AbortSignal): Promise<SimilarMaterial> {
   return { ...card, entries: await readMaterialEntries(card.paperId, card.segmentId, signal) }
 }
