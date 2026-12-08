@@ -69,6 +69,10 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
   const drag = useRef<Drag | null>(null)
   const pendingReset = useRef(false)
   const stopWatching = useRef<() => void>(() => {})
+  // 松手后的滑动收尾还没完时，用它停掉定时器和 transitionend 监听。
+  const stopSettling = useRef<() => void>(() => {})
+  // 最新的档位。收尾期间档位可能被外部改掉（点「收起」、按 Esc、点「听原句」），finish 要和最新的比。
+  const latestSnap = useRef(snap)
 
   /** 上一次处在收起档时量到的真实高度（把手 + 收起那一行），没量过就按一行播放条估。 */
   const peekHeight = useRef(0)
@@ -170,16 +174,21 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     node.style.translate = `0 ${state.full - heights[target]}px`
     let done = false
     let timer = 0
-    const finish = () => {
-      if (done) return
+    const stop = () => {
       done = true
       node.removeEventListener('transitionend', onEnd)
       window.clearTimeout(timer)
+      stopSettling.current = () => {}
+    }
+    const finish = () => {
+      if (done) return
+      stop()
       pendingReset.current = true
-      if (target !== snap) onSnapChange(target)
+      if (target !== latestSnap.current) onSnapChange(target)
       else resetDrag()
     }
     const onEnd = (end: TransitionEvent) => { if (end.target === node && end.propertyName === 'translate') finish() }
+    stopSettling.current = stop
     // 松手处离那一档不到 2px：没东西可动，浏览器也不会发 transitionend，直接收尾，别干等。
     if (Math.abs(heights[target] - state.height) < 2) {
       finish()
@@ -205,7 +214,7 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     delete node.dataset.settling
   }
   // 档位换好、新高度生效的同一帧里撤掉拖动时的临时样式，不闪。顺手记下收起档的真实高度。
-  useEffect(() => () => stopWatching.current(), [])
+  useEffect(() => () => { stopWatching.current(); stopSettling.current() }, [])
 
   // 把面板现在的高度告诉页面（--eqb-docked-sheet-height），页面底部按它留空白，最后的内容不被挡住。
   // 拖动中面板临时撑到全屏高，不算；松手定档后再量。
@@ -234,9 +243,11 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
   useEffect(() => {
     const node = sheet.current
     if (!node) return
+    let lastX = 0
     let lastY = 0
     let scroller: HTMLElement | null = null
     const onStart = (event: TouchEvent) => {
+      lastX = event.touches[0]?.clientX ?? 0
       lastY = event.touches[0]?.clientY ?? 0
       scroller = null
       for (let el = event.target instanceof Element ? event.target : null; el && el !== node; el = el.parentElement) {
@@ -248,10 +259,14 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
       }
     }
     const onMove = (event: TouchEvent) => {
+      const x = event.touches[0]?.clientX ?? lastX
       const y = event.touches[0]?.clientY ?? lastY
       const down = y > lastY
+      const sideways = Math.abs(x - lastX) > Math.abs(y - lastY)
+      lastX = x
       lastY = y
-      if (!event.cancelable) return
+      // 双指缩放、横着滑不拦（只有竖着滑才会变成下拉刷新）。
+      if (!event.cancelable || event.touches.length > 1 || sideways) return
       const canScroll = scroller && (down ? scroller.scrollTop > 0 : scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1)
       if (!canScroll) event.preventDefault()
     }
@@ -263,7 +278,12 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     }
   }, [])
   useLayoutEffect(() => {
-    if (pendingReset.current) resetDrag()
+    latestSnap.current = snap
+    // 收尾中档位被外部改了：不再等滑动结束，直接按新档位收尾，不然拖动标记会一直留着、把手按不动。
+    if (drag.current?.settling) {
+      stopSettling.current()
+      resetDrag()
+    } else if (pendingReset.current) resetDrag()
     if (snap === 'peek' && sheet.current) peekHeight.current = sheet.current.getBoundingClientRect().height
   }, [snap])
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
