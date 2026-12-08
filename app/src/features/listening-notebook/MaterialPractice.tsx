@@ -280,9 +280,11 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
       <span ref={reviewHint} className="material-review-hint">
         <InfoButton question="怎么对照？" topic="原文对照"><p>{firstUseTipBody('material-review')}</p></InfoButton>
       </span>
-      <FirstUseTip id="material-review" anchorRef={reviewHint} when />
+
       <Button tone="strong" size="sm" onClick={redo}>重做这段</Button>
     </div>
+    {/* 就地占一块，不浮起来：浮层会盖住手机底部原文面板的把手。 */}
+    <FirstUseTip id="material-review" anchorRef={reviewHint} when variant="inline" />
     {wide ? <div className="material-review">
       <div className="material-review-main">{questions}{similarBlock}</div>
       <aside className="material-transcript" aria-label="原文对照">{transcript}</aside>
