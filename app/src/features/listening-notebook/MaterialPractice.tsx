@@ -91,6 +91,15 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     }
   }, [audio, phase, first.audio.endSeconds])
 
+  // 解析阶段：点了某题会把原文停在它的证据句上（暂停跟随）。一按播放就重新跟上正在读的句子，
+  // 不然手机半屏里看到的是证据句，听到的却是开头，还得自己找「回到当前句」。
+  useEffect(() => {
+    if (!audio || phase !== 'review') return
+    const refollow = () => audio.dispatchEvent(new Event(listeningPlayerSeekEvent))
+    audio.addEventListener('play', refollow)
+    return () => audio.removeEventListener('play', refollow)
+  }, [audio, phase])
+
   const analyses = useMemo(() => entries.map(entry =>
     entry.analysis?.questionId === entry.source.questionId ? entry.analysis : null), [entries])
   const sentenceMarks = useMemo(() => material
