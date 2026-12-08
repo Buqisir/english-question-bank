@@ -97,8 +97,12 @@ export function verificationSchedulingPolicy(script, source) {
     script,
     // Intake mutates release-identity inputs. The OCR verifier measures
     // wall-clock responsiveness and runs its own concurrent HTTP requests.
+    // The compatibility store asserts event-loop/timer delay below 50 ms; next to
+    // a browser-render check on a 2-vCPU runner it read 55 ms and failed main
+    // (2026-12-07 e6ee65dd, 2026-12-08 a9cd5d8c), so it runs alone.
     exclusive: script === 'scripts/verify-source-intake.mjs'
-      || script === 'scripts/verify-import-review-ocr-worker.mjs',
+      || script === 'scripts/verify-import-review-ocr-worker.mjs'
+      || script === 'scripts/verify-review-compatibility-store.mjs',
     resourceKeys: [
       ...new Set([
         ...declaredResources,

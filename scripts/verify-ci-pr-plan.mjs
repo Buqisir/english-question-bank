@@ -216,7 +216,11 @@ for (const name of workerNames) {
   for (const setup of ['actions/checkout@v4', 'actions/setup-node@v4',
     "fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}",
     'persist-credentials: false', 'pnpm -C app install --frozen-lockfile', 'npm --prefix server ci',
-    'pnpm -C app exec playwright install --with-deps --no-shell chromium']) assert(worker.includes(setup), setup)
+    'pnpm -C app exec playwright install --no-shell chromium',
+    'pnpm -C app exec playwright install-deps --dry-run chromium',
+    'actions/cache/restore@v4', 'actions/cache/save@v4']) assert(worker.includes(setup), setup)
+  // 2026-12-08: an uncached `--with-deps` apt download doubled Verify on a slow mirror.
+  assert(!worker.includes('--with-deps'), 'Chromium libraries come from the cached apt step')
 }
 const nonemptyLane = "if: ${{ steps.lane.outputs.count != '0' }}"
 for (const worker of renderJobs) {
@@ -271,7 +275,12 @@ for (const [name, needs, variables] of [
 const systemInstall = job => job.match(/sudo apt-get install --yes [^\n]+/)?.[0]
 assert(systemInstall(verifyJob))
 for (const worker of [...verifyJobs, ...renderJobs]) assert.equal(systemInstall(worker), systemInstall(verifyJob), 'share the system dependency installer')
-for (const worker of seamsJobs) assert(!systemInstall(worker), 'browser seams retain Playwright OS dependencies only')
+// Browser seams share the cached installer but select only Chromium's libraries (profile browser).
+for (const worker of seamsJobs) {
+  assert.equal(systemInstall(worker), systemInstall(verifyJob), 'browser seams share the cached system dependency installer')
+  assert(worker.includes("startsWith(github.job, 'e2e-seams') && 'browser'"), 'browser seams retain Playwright OS dependencies only')
+  assert(worker.includes('if [ "$VERIFY_TOOLCHAIN" != browser ]; then'), 'browser seams skip the render toolchain')
+}
 const laneShells = renderJobs.map(renderJob => {
   const shell = renderJob.match(/        run: \|\n(          lane=[\s\S]*?)\n      - name: Enable pinned pnpm/u)?.[1]
   assert(shell, 'exercise the actual render shard planning shell')

@@ -97,6 +97,10 @@ assert.equal(verificationSchedulingPolicy('other/verify-import-review-ocr-worker
     !verificationSchedulingPolicy(script, readFileSync(new URL(`../${script}`, import.meta.url), 'utf8')).exclusive))
   assert(leadingExclusive.includes(ocrWorker), 'the exclusive OCR check runs before the shared queue on its runner')
 }
+const compatibilityStore = 'scripts/verify-review-compatibility-store.mjs'
+assert.equal(verificationSchedulingPolicy(compatibilityStore,
+  readFileSync(new URL(`../${compatibilityStore}`, import.meta.url), 'utf8')).exclusive, true,
+'the timer-delay compatibility check never shares its runner with another script')
 const items = [
   { name: 'a', delay: 35, status: 0, resourceKeys: [], exclusive: false },
   { name: 'render-a', delay: 20, status: 1, resourceKeys: ['browser-render'], exclusive: false },
