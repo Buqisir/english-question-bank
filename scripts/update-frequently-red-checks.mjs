@@ -6,6 +6,10 @@
 // checks no longer registered are dropped, because ship-main rejects unknown names.
 // Usage: node scripts/update-frequently-red-checks.mjs [--since 2026-10-15] [--min 3]
 //        [--week-days 7] [--cache <file.json>] [--dry-run]
+// Known-flaky checks that failed and then passed on verify-ci's single rerun
+// (scripts/lib/retryOnceChecks.json) leave a green job, so they are counted from the
+// "EQB retried check" annotations of every Verify run since the retry started (2026-12-08):
+// a pass on retry counts as one failure, so retries never hide a check from this list.
 // Needs `gh` signed in with read access to Actions logs. Weekly maintenance tool (Owner
 // 2026-12-06, Monday scheduled task): not registered in verify-ci.
 import { execFileSync } from 'node:child_process'
@@ -80,6 +84,38 @@ for (const run of runs) {
   if (cacheFile) writeFileSync(cacheFile, `${JSON.stringify(cache, null, 1)}\n`)
 }
 
+// Retries that passed: one count per run and check, from check-run annotations.
+const RETRY_SINCE = '2026-12-08'
+const retryTitle = 'EQB retried check'
+const retryRuns = []
+for (let page = 1; ; page += 1) {
+  const { workflow_runs: batch } = JSON.parse(gh(
+    `repos/${repo}/actions/workflows/verify.yml/runs?status=completed&created=%3E%3D${since > RETRY_SINCE ? since : RETRY_SINCE}&per_page=100&page=${page}`))
+  retryRuns.push(...batch)
+  if (batch.length < 100) break
+}
+for (const run of retryRuns) {
+  const key = `retry:${run.id}`
+  if (cache[key]) continue
+  const retried = new Set()
+  const checkRuns = []
+  for (let page = 1; ; page += 1) {
+    const { check_runs: batch } = JSON.parse(gh(`repos/${repo}/commits/${run.head_sha}/check-runs?filter=all&per_page=100&page=${page}`))
+    checkRuns.push(...batch)
+    if (batch.length < 100) break
+  }
+  for (const checkRun of checkRuns) {
+    if (checkRun.check_suite?.id !== run.check_suite_id || !(checkRun.output?.annotations_count > 0)) continue
+    for (const annotation of JSON.parse(gh(`repos/${repo}/check-runs/${checkRun.id}/annotations?per_page=100`))) {
+      if (annotation.title !== retryTitle || !/ passed on retry$/u.test(annotation.message)) continue
+      retried.add(annotation.message.split(' ')[0])
+    }
+  }
+  cache[key] = { createdAt: run.created_at, event: run.event, branch: run.head_branch, retried: [...retried].sort() }
+  fetched += 1
+  if (cacheFile) writeFileSync(cacheFile, `${JSON.stringify(cache, null, 1)}\n`)
+}
+
 const listing = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'],
   { cwd: root, encoding: 'utf8' }))
 const registered = new Set(listing.scripts)
@@ -95,10 +131,21 @@ const total = new Map()
 const week = new Map()
 const dropped = new Set()
 const bump = (map, script) => map.set(script, (map.get(script) ?? 0) + 1)
+const retriedWeek = new Map()
 for (const [runId, entry] of Object.entries(cache)) {
   if (entry.createdAt < since) continue
-  if (!runs.some(run => String(run.id) === runId)) continue
-  const names = new Set(entry.scripts.map(canonical))
+  const retryKey = runId.startsWith('retry:')
+  if (retryKey && !retryRuns.some(run => `retry:${run.id}` === runId)) continue
+  if (!retryKey && !runs.some(run => String(run.id) === runId)) continue
+  // A run's final failures and its passed retries are different checks of one run: count each once.
+  const failedInRun = retryKey ? [] : entry.scripts
+  // Skip a passed retry when the same run is red and its logs already counted that check.
+  const countedFailures = retryKey ? new Set(cache[runId.slice('retry:'.length)]?.scripts ?? []) : new Set()
+  const retriedInRun = retryKey ? entry.retried.filter(script => !countedFailures.has(script)) : []
+  for (const script of retriedInRun) {
+    if (Date.parse(entry.createdAt) >= weekStart) bump(retriedWeek, canonical(script))
+  }
+  const names = new Set([...failedInRun, ...retriedInRun].map(canonical))
   for (const script of names) {
     if (!known(script)) {
       dropped.add(script)
@@ -113,13 +160,16 @@ const sortCounts = map => Object.fromEntries([...map.entries()]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])))
 const failures = sortCounts(new Map([...total].filter(([, count]) => count >= minFailures)))
 const lastWeek = sortCounts(week)
+const retriedLastWeek = sortCounts(retriedWeek)
 const today = new Date().toISOString().slice(0, 10)
 const previous = existsSync(output) ? JSON.parse(readFileSync(output, 'utf8')).failures ?? {} : {}
 const next = {
-  note: `Checks that failed at least ${minFailures} times in Verify (main and PR runs) ${since}..${today}, counted from job logs by scripts/update-frequently-red-checks.mjs (split parts count toward their parent; unregistered checks dropped). ship-main.mjs runs the fast ones before every push. Refreshed weekly (Monday scheduled task).`,
+  note: `Checks that failed at least ${minFailures} times in Verify (main and PR runs) ${since}..${today}, counted from job logs and from passed-on-retry annotations by scripts/update-frequently-red-checks.mjs (split parts count toward their parent; unregistered checks dropped). ship-main.mjs runs the fast ones before every push. Refreshed weekly (Monday scheduled task).`,
   asOf: today,
   failures,
   lastWeek,
+  // Passed only on verify-ci's rerun (retryOnceChecks.json). More than 3 in a week: fix the root cause.
+  retriedLastWeek,
 }
 if (!dryRun) writeFileSync(output, `${JSON.stringify(next, null, 2)}\n`)
 
@@ -136,5 +186,7 @@ console.log(JSON.stringify({
   removed,
   changed,
   lastWeek,
+  retriedLastWeek,
+  retriedOver3: Object.keys(retriedLastWeek).filter(script => retriedLastWeek[script] > 3),
   droppedUnregistered: [...dropped].sort(),
 }, null, 2))
