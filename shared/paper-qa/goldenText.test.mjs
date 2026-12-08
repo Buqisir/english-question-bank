@@ -46,9 +46,9 @@ test('Chinese gloss brackets follow the golden form only on rendered text', () =
 
 test('character hygiene', () => {
   assert.deepEqual(ids(checkGoldenText('Yes，he did')), ['T6.chinese-punctuation-in-english'])
-  assert.deepEqual(ids(checkGoldenText('a​word')), ['T6.invisible-character'])
+  assert.deepEqual(ids(checkGoldenText('a\u200bword')), ['T6.invisible-character'])
   assert.deepEqual(ids(checkGoldenText('ﬁnal')), ['T6.ligature'])
-  assert.deepEqual(ids(checkGoldenText('pаper')), ['T6.mixed-script-word'])
+  assert.deepEqual(ids(checkGoldenText('p\u0430per')), ['T6.mixed-script-word'])
   assert.deepEqual(ids(checkGoldenText('I saw the the dog')), ['T7.doubled-word'])
   assert.deepEqual(checkGoldenText('He said that that was fine. They had had enough.'), [])
   assert.deepEqual(ids(checkGoldenText('“Come in, he said.')), ['T7.unbalanced-quotes'])
@@ -102,8 +102,8 @@ test('misses reported by the walk-through on 2026-12-08 are caught', () => {
   }
   for (const [text, ruleId] of Object.entries(cases)) assert.ok(ids(checkGoldenText(text)).includes(ruleId), text)
   assert.deepEqual(ids(checkGoldenText('第一节 （共 5 小题；每小题 1.5 分，满分 7.5 分）')), [])
-  assert.deepEqual(ids(checkGoldenText('第一节（共5小题）')),
-    ['T5.section-heading-spacing', 'T5.section-heading-number-spacing', 'T5.section-heading-number-spacing'])
+  assert.deepEqual(ids(checkGoldenText('第一节（共5小题）')).sort(),
+    ['T5.section-heading-number-spacing', 'T5.section-heading-spacing'])
   assert.deepEqual(checkGoldenText('● Stay positive. At 8:30, 75% of us came. A. 9 : 1'), [])
 })
 
@@ -111,4 +111,10 @@ test('stray numbers in a whole page only count before Chinese unless the field i
   assert.deepEqual(checkStrayQuestionNumbers('1. What is Kate doing?', { questionNumbers: [1] }), [])
   assert.equal(checkStrayQuestionNumbers('47. 阅读下面短文', { questionNumbers: [47] })[0].level, 'fail')
   assert.equal(checkStrayQuestionNumbers('47. Read the passage', { questionNumbers: [47], prose: true })[0].level, 'fail')
+})
+
+test('a numbered Chinese list is not a stray question number', () => {
+  const page = '内容包括：\n1. 展览时间、地点；\n2. 观展感受；\n3. 推荐观展。\n第二节读后续写（满分25分）\n47. 阅读下面短文'
+  const found = checkStrayQuestionNumbers(page)
+  assert.deepEqual(found.map((finding) => [finding.excerpt.includes('47.'), finding.level]), [[true, 'fail']])
 })

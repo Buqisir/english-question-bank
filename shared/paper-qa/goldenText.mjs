@@ -51,7 +51,8 @@ const TEXT_RULES = [
     pattern: /(?<=^[ \t]*第[一二三四五六七八九十]+(?:部分|节))(?=\S)/gmu,
     message: '「第X部分 / 第X节」后缺半角空格（标准 §4）' },
   { id: 'T5.section-heading-number-spacing', level: 'fail',
-    pattern: /(?<=^[ \t]*第[一二三四五六七八九十]+节[^\n]*?[㐀-鿿])(?=\d)|(?<=^[ \t]*第[一二三四五六七八九十]+节[^\n]*?\d)(?=[㐀-鿿])/gmu,
+    // One finding per heading line, however many digit/Chinese boundaries it has.
+    pattern: /^[ \t]*第[一二三四五六七八九十]+节[^\n]*?(?:[\u3400-\u9fff]\d|\d[\u3400-\u9fff])[^\n]*/gmu,
     message: '节标题里数字与中文之间缺半角空格（标准 §4）' },
   { id: 'T4.gloss-bracket-spacing', level: 'fail',
     pattern: new RegExp(`(?<=[${LATIN}])\\((?=[${CJK}])|(?<=[${CJK}])\\)(?=[${LATIN}])`, 'gu'),
@@ -62,14 +63,14 @@ const TEXT_RULES = [
   { id: 'T6.chinese-punctuation-in-english', level: 'fail',
     pattern: new RegExp(`(?<=[${LATIN}])[，。；：？！](?= ?[${LATIN}])`, 'gu'),
     message: '英文句子里混入中文标点' },
-  { id: 'T6.invisible-character', level: 'fail', pattern: /[​-‍⁠﻿­]/gu,
+  { id: 'T6.invisible-character', level: 'fail', pattern: /[\u200b-\u200d\u2060\ufeff\u00ad]/gu,
     message: '不可见字符（零宽、软连字符）' },
   { id: 'T6.nbsp', level: 'candidate', pattern: /\u00a0/gu,
     message: '不换行空格' },
-  { id: 'T6.ligature', level: 'fail', pattern: /[ﬀ-ﬆ]/gu,
+  { id: 'T6.ligature', level: 'fail', pattern: /[\ufb00-\ufb06]/gu,
     message: 'OCR 连字（如 ﬁ），应为普通字母' },
   { id: 'T6.mixed-script-word', level: 'fail',
-    pattern: /(?<=[A-Za-z])[Ͱ-ϿЀ-ӿ]|[Ͱ-ϿЀ-ӿ](?=[A-Za-z])/gu,
+    pattern: /(?<=[A-Za-z])[\u0370-\u03ff\u0400-\u04ff]|[\u0370-\u03ff\u0400-\u04ff](?=[A-Za-z])/gu,
     message: '英文单词里夹了希腊或西里尔同形字母' },
   { id: 'T7.doubled-word', level: 'candidate', pattern: /\b([A-Za-z]{2,}) \1\b/giu,
     message: '叠词（例如 the the），确认是否原文如此' },
@@ -147,18 +148,23 @@ export function checkOptionPunctuation(options) {
 // falls inside this paper's question range.
 export function checkStrayQuestionNumbers(text, { questionNumbers = [], prose = false } = {}) {
   const known = new Set(questionNumbers.map(Number))
-  const findings = []
   const value = String(text ?? '')
   // In a whole page a numbered English stem is normal, so only a number before Chinese counts
   // there; `prose` (a passage or writing prompt field) also counts a number before English.
-  const pattern = prose ? /(?:^|\n)\s*(\d{1,2})\s*[.．、](?=\s*[A-Z“‘㐀-鿿])/gu
-    : /(?:^|\n)\s*(\d{1,2})\s*[.．、](?=\s*[㐀-鿿])/gu
-  for (const match of value.matchAll(pattern)) {
-    const number = Number(match[1])
-    const index = match.index + match[0].indexOf(match[1])
-    findings.push({ ruleId: 'S6.stray-question-number', level: known.has(number) ? 'fail' : 'candidate', index,
-      length: match[1].length + 1, excerpt: excerptAt(value, index, match[1].length + 1),
-      message: known.has(number) ? `正文里多出本卷题号「${number}.」` : `正文段首像题号的「${number}.」` })
+  const pattern = prose ? /(?:^|\n)[ \t]*(\d{1,2})[ \t]*[.．、](?=[ \t]*[A-Z“‘\u3400-\u9fff])/gu
+    : /(?:^|\n)[ \t]*(\d{1,2})[ \t]*[.．、](?=[ \t]*[\u3400-\u9fff])/gu
+  const hits = [...value.matchAll(pattern)].map((match) => ({
+    number: Number(match[1]), index: match.index + match[0].indexOf(match[1]), length: match[1].length + 1 }))
+  const numbers = new Set(hits.map((hit) => hit.number))
+  const findings = []
+  for (const hit of hits) {
+    // A run such as "1. 展览时间 2. 观展感受 3. 推荐" is a numbered list, not a question number.
+    const inList = numbers.has(hit.number - 1) || numbers.has(hit.number + 1)
+    if (inList && !known.has(hit.number)) continue
+    const fail = known.size ? known.has(hit.number) : hit.number > 1
+    findings.push({ ruleId: 'S6.stray-question-number', level: fail ? 'fail' : 'candidate', index: hit.index,
+      length: hit.length, excerpt: excerptAt(value, hit.index, hit.length),
+      message: `正文里多出像题号的「${hit.number}.」` })
   }
   return findings
 }

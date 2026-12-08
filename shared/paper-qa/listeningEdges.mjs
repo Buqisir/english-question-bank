@@ -1,0 +1,147 @@
+// Listening single-segment edge rules shared by import QA and the online walk-through.
+// Calibrated 2026-12-08 on 4 soft-published papers (40 segments) by the walk-through thread:
+// the "something before the first word" at a segment head was always the residue of the
+// two-tone cue ("叮", ~2.5 kHz + ~2.04 kHz), never Chinese speech; Whisper language ID
+// hallucinates English on a pure tone, so the cue is recognized by loudness + dominant frequency.
+//
+// Times: a head window starts HEAD_LEAD seconds before the cut start; a tail window starts
+// TAIL_LEAD seconds before the cut end. Engine words are { text, start, end } relative to their window.
+
+export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v1'
+export const LISTENING_EDGE = Object.freeze({
+  headLeadSeconds: 1, tailLeadSeconds: 4,
+  frameSeconds: 0.025, loudDb: -45, minLoudSeconds: 0.15,
+  cueLowHz: 1900, cueHighHz: 2700,
+  firstWordsMatched: 2, firstWordsLooked: 4, maxFirstWordSeconds: 3,
+  // A word ending this close before the cut start is the previous segment's, not an overcut.
+  boundaryTolerance: 0.05,
+})
+
+const norm = (text) => String(text ?? '').toLowerCase().replace(/’/gu, "'").replace(/[^a-z0-9]/gu, '')
+const tokens = (text) => String(text ?? '').split(/\s+/u).map(norm).filter(Boolean)
+
+// Transcript shapes seen online: materials[].sentences[].en, or transcript text with "W:"/"M:" prefixes.
+export function transcriptSentences(material) {
+  if (Array.isArray(material?.sentences)) return material.sentences.map((sentence) => sentence.en).filter(Boolean)
+  return String(material?.transcript ?? '').split('\n').map((line) => line.replace(/^\s*[A-Z][a-z]?\s*:\s*/u, '').trim())
+    .filter(Boolean)
+}
+
+// samples: mono PCM in [-1, 1] at `rate`; the span [from, to] seconds is the stretch between the
+// cut start and just before the first transcript word.
+export function measureHeadSpill(samples, rate, from, to) {
+  const { frameSeconds, loudDb } = LISTENING_EDGE
+  const frame = Math.round(frameSeconds * rate)
+  const start = Math.max(0, Math.round(from * rate))
+  const stop = Math.min(samples.length, Math.round(to * rate))
+  const loud = []
+  for (let at = start; at + frame <= stop; at += frame) {
+    let sum = 0
+    for (let i = at; i < at + frame; i += 1) sum += samples[i] * samples[i]
+    if (20 * Math.log10(Math.sqrt(sum / frame) + 1e-9) > loudDb) loud.push(at)
+  }
+  if (!loud.length) return { loudSeconds: 0, lastLoudSeconds: 0, peakHz: null }
+  const chunk = samples.subarray(loud[0], loud.at(-1) + frame)
+  return { loudSeconds: round(loud.length * frameSeconds), lastLoudSeconds: round((loud.at(-1) + frame - start) / rate),
+    peakHz: Math.round(dominantFrequency(chunk, rate)) }
+}
+
+function round(value) { return Math.round(value * 100) / 100 }
+
+// Hann-windowed power spectrum on the next power of two; returns the strongest bin's frequency.
+function dominantFrequency(chunk, rate) {
+  let size = 1
+  while (size < chunk.length) size *= 2
+  const re = new Float64Array(size)
+  const im = new Float64Array(size)
+  for (let i = 0; i < chunk.length; i += 1) re[i] = chunk[i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / Math.max(1, chunk.length - 1)))
+  fft(re, im)
+  let best = 1
+  for (let k = 2; k < size / 2; k += 1) if (re[k] ** 2 + im[k] ** 2 > re[best] ** 2 + im[best] ** 2) best = k
+  return (best * rate) / size
+}
+
+function fft(re, im) {
+  const n = re.length
+  for (let i = 1, j = 0; i < n; i += 1) {
+    let bit = n >> 1
+    for (; j & bit; bit >>= 1) j ^= bit
+    j ^= bit
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]] }
+  }
+  for (let len = 2; len <= n; len *= 2) {
+    const angle = (-2 * Math.PI) / len
+    for (let i = 0; i < n; i += len) {
+      for (let k = 0; k < len / 2; k += 1) {
+        const wr = Math.cos(angle * k)
+        const wi = Math.sin(angle * k)
+        const a = i + k
+        const b = a + len / 2
+        const tr = re[b] * wr - im[b] * wi
+        const ti = re[b] * wi + im[b] * wr
+        re[b] = re[a] - tr; im[b] = im[a] - ti
+        re[a] += tr; im[a] += ti
+      }
+    }
+  }
+}
+
+function headOf(words, first) {
+  const { headLeadSeconds: lead, firstWordsMatched, boundaryTolerance } = LISTENING_EDGE
+  for (let i = 0; i < words.length; i += 1) {
+    if (words[i].end <= lead - 0.1) continue
+    const score = first.reduce((sum, token, k) => sum + (norm(words[i + k]?.text) === token ? 1 : 0), 0)
+    if (score >= Math.min(firstWordsMatched, first.length)) {
+      return {
+        firstStart: round(words[i].start - lead),
+        extra: words.slice(0, i).filter((word) => word.end > lead + boundaryTolerance).map((word) => word.text),
+        straddle: words.filter((word) => word.start < lead - boundaryTolerance && word.end > lead + boundaryTolerance).map((word) => word.text),
+      }
+    }
+  }
+  return null
+}
+
+function tailOf(words, last) {
+  const lead = LISTENING_EDGE.tailLeadSeconds
+  let found = null
+  for (const word of words) if (last.includes(norm(word.text)) && word.start < lead) found = word
+  return found ? round(found.end - lead) : null
+}
+
+// engines: { [name]: { head: words[], tail: words[] } }; spill: measureHeadSpill() result or null.
+export function judgeListeningEdges({ sentences, engines, spill }) {
+  const first = tokens(sentences[0]).slice(0, LISTENING_EDGE.firstWordsLooked)
+  const last = tokens(sentences.at(-1)).slice(-3)
+  const names = Object.keys(engines)
+  const per = Object.fromEntries(names.map((name) => [name, {
+    head: headOf(engines[name].head || [], first), tailEnd: tailOf(engines[name].tail || [], last) }]))
+  const findings = []
+  const byAll = (test) => names.length > 0 && names.every((name) => test(per[name]))
+  const bySome = (test) => names.some((name) => test(per[name]))
+  const add = (ruleId, all, message, detail) => findings.push({ ruleId, level: all ? 'fail' : 'candidate', message, detail })
+
+  const { minLoudSeconds, cueLowHz, cueHighHz, maxFirstWordSeconds } = LISTENING_EDGE
+  if (spill && spill.loudSeconds >= minLoudSeconds) {
+    const cue = spill.peakHz !== null && spill.peakHz > cueLowHz && spill.peakHz < cueHighHz
+    findings.push({ ruleId: cue ? 'L1.cue-tone-residue' : 'L1.sound-before-first-word', level: cue ? 'fail' : 'candidate',
+      message: cue ? `开头残留提示音 ${spill.loudSeconds} 秒` : `开头首词前有 ${spill.loudSeconds} 秒人声或杂音`, detail: spill })
+  }
+  const extra = (entry) => entry.head?.extra.length > 0
+  if (bySome(extra)) add('L1.words-before-first-word', byAll(extra), '起点到原文稿首词之间识别出别的词',
+    Object.fromEntries(names.map((name) => [name, per[name].head?.extra])))
+  const missing = (entry) => !entry.head || entry.head.firstStart > maxFirstWordSeconds
+  if (bySome(missing)) add('L2.first-words-missing', byAll(missing), '原文稿首句前几个词不在起点后 3 秒内，疑似开头少切',
+    Object.fromEntries(names.map((name) => [name, per[name].head?.firstStart ?? null])))
+  const straddle = (entry) => entry.head?.straddle.length > 0
+  if (bySome(straddle)) findings.push({ ruleId: 'L2.start-inside-word', level: 'candidate', message: '起点切在词中间',
+    detail: Object.fromEntries(names.map((name) => [name, per[name].head?.straddle])) })
+  const clipped = (entry) => entry.tailEnd !== null && entry.tailEnd > 0
+  if (bySome(clipped)) add('L3.tail-clipped', byAll(clipped), '末词结束晚于切点终点，疑似截字',
+    Object.fromEntries(names.map((name) => [name, per[name].tailEnd])))
+  const noTail = (entry) => entry.tailEnd === null
+  if (bySome(noTail)) findings.push({ ruleId: 'L3.last-words-not-found', level: 'candidate', message: '终点前找不到原文稿末句的词',
+    detail: Object.fromEntries(names.map((name) => [name, per[name].tailEnd])) })
+  return { firstStart: Object.fromEntries(names.map((name) => [name, per[name].head?.firstStart ?? null])),
+    tailEnd: Object.fromEntries(names.map((name) => [name, per[name].tailEnd])), findings }
+}

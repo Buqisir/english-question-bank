@@ -7,7 +7,7 @@
 //     --raw  the text is raw Canonical data, not rendered output (skips rendered-only rules)
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, unbalancedQuotes } from '../shared/paper-qa/goldenText.mjs'
+import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkStrayQuestionNumbers, unbalancedQuotes } from '../shared/paper-qa/goldenText.mjs'
 
 const args = process.argv.slice(2)
 const rendered = !args.includes('--raw')
@@ -22,7 +22,8 @@ for (const file of files) {
   const text = readFileSync(file, 'utf8')
   // Extracted text does not keep real paragraphs (PDF lines, page breaks), so quote pairing is
   // judged once over the whole file.
-  const findings = [...unbalancedQuotes(text)]
+  // A whole page: a question number is only stray when Chinese follows it (e.g. "47. 阅读下面短文").
+  const findings = [...unbalancedQuotes(text), ...checkStrayQuestionNumbers(text)]
   let offset = 0
   for (const paragraph of text.split(/(\n\s*\n)/u)) {
     if (/\S/u.test(paragraph)) {
