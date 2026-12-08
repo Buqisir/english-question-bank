@@ -647,7 +647,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
               {/* 加入前仍是这一页唯一的雾薄荷主键（侧栏里拉满一行）；加入后是「已加入 · 撤回」那块纸。 */}
               <DraftAddButton className="peek-add" target={selectedDetail} tone="primary" />
               {selectedDetail.draftPaperButtonState === 'disabled' && (
-                <span className="peek-unavailable-note">这组题还在整理，整理好就能加入草稿卷</span>
+                <span className="peek-unavailable-note">还在整理，暂时不能加入</span>
               )}
               {selectedDetail.canonicalPaperId && (
                 <Button tone="strong" icon={<Eye size={16} />} onClick={() => onOpenPaperBrowse(selectedDetail)}>

@@ -4182,7 +4182,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const groupId = panelGroupId
     const group = groupId ? asset.content.groups[groupId] : undefined
     if (!groupId || !group) {
-      return <p className="paper-browse-lecture-empty">点左边的题目后，这里显示讲评</p>
+      return <p className="paper-browse-lecture-empty">选一道题看讲评</p>
     }
     const range = buildGroupRangeLabel(asset, group)
     const answerRow = buildAnswerRowText(asset, group)

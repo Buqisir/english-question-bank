@@ -1652,7 +1652,7 @@ assert(
   'lecture empty-state asks for a left-side click, not scroll-follow',
   !/滚动到题组查看速览/.test(pageSrc)
     && !/滚动卷面或点选题目后/.test(pageSrc)
-    && /点左边的题目后，这里显示讲评/.test(pageSrc),
+    && /选一道题看讲评/.test(pageSrc),
   'empty-state copy still describes scroll-follow',
 )
 assert(
@@ -2271,7 +2271,7 @@ try {
       && !markup.includes('pi-ps-analysis-qno') && !markup.includes('pi-ps-analysis-answer'))
   assert('no-selection and unpublished analysis keep distinct honest empty states',
     renderToStaticMarkup(createElement(PaperAssetAnalysisPanel, { ...props, hasActiveQuestion: false }))
-      .includes('点击左侧题目查看解析')
+      .includes('选一道题看讲评')
       && renderToStaticMarkup(createElement(PaperAssetAnalysisPanel, { ...props, analysis: null }))
         .includes('解析未发布'))
 

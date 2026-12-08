@@ -88,7 +88,7 @@ export function LoginPage({ expired = false }: { expired?: boolean }) {
         </div>
         <section className="login-card" aria-labelledby="login-title">
           <h1 id="login-title">题海三千，只取一瓢</h1>
-          <p className="login-subtitle">登录后，接着上次的备课。</p>
+          <p className="login-subtitle">登录后，接着上次的进度。</p>
           {error
             ? <p className="login-error" role="alert">{error}</p>
             : expired && <p className="login-error" role="status">{SESSION_EXPIRED_TEXT}</p>}

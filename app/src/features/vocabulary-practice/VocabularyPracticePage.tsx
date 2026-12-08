@@ -7,6 +7,9 @@ import { VolumeFeedbackIcon } from '../../icons/MotionIcons'
 import { iconMotionInput } from '../../icons/motionInput'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { InfoButton } from '../../shared-ui/InfoButton.tsx'
+import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip.tsx'
+import { FIRST_USE_TIPS } from '../../shared-ui/firstUseTips.ts'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import type { VocabularySetDto } from '../../services/vocabulary'
@@ -90,6 +93,7 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
   const matchTimerRef = useRef<number | null>(null)
   const boardRef = useRef<HTMLDivElement | null>(null)
   const completionActionRef = useRef<HTMLButtonElement | null>(null)
+  const titleRef = useRef<HTMLDivElement | null>(null)
 
   const rounds = useMemo(
     () => splitVocabularyMatchRounds(vocabularySet?.entries ?? []),
@@ -236,9 +240,12 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
           <>
             <header className="vocabulary-practice-heading">
               <div>
-                <h1>翻牌消消乐</h1>
+                <div className="vocabulary-practice-title" ref={titleRef}>
+                  <h1>翻牌消消乐</h1>
+                  <InfoButton question={FIRST_USE_TIPS['match-game'].title} topic="翻牌消消乐玩法">{firstUseTipBody('match-game')}</InfoButton>
+                  <FirstUseTip id="match-game" anchorRef={titleRef} when placement="right" />
+                </div>
                 <p className="vocabulary-practice-set">{vocabularySet.title}</p>
-                <p>翻开英文和对应的中文核心义。点到英文卡时会朗读一次。</p>
               </div>
               <div className="vocabulary-practice-round" aria-label={`第 ${roundIndex + 1} 轮，共 ${rounds.length} 轮，已配对 ${game.matchedPairCount} 对，共 ${game.totalPairCount} 对`}>
                 <strong>第 {roundIndex + 1} / {rounds.length} 轮</strong>
@@ -303,7 +310,7 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
                   <Check size={32} aria-hidden="true" />
                   <div>
                     <h2>{allComplete ? '全部完成' : '本轮完成'}</h2>
-                    <p>{allComplete ? `这组 ${vocabularySet.entryCount} 个生词已经全部配对。` : '下一轮会继续使用生词组中的后续单词。'}</p>
+                    {allComplete && <p>这组 {vocabularySet.entryCount} 个生词已经全部配对。</p>}
                   </div>
                   <div>
                     <Button tone="quiet" onClick={onBackToSet}>返回生词组</Button>

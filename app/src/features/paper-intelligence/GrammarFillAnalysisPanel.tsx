@@ -59,7 +59,7 @@ export function GrammarFillAnalysisPanel({
 
       {!hasActiveQuestion && (
         <div className="pi-ps-analysis-empty">
-          <p>点击左侧空格查看解析</p>
+          <p>选一道题看讲评</p>
         </div>
       )}
 

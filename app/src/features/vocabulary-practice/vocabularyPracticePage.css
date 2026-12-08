@@ -36,11 +36,12 @@
   letter-spacing: -0.02em;
 }
 
-.vocabulary-practice-heading > div:first-child > p:last-child {
-  margin: 4px 0 0;
-  color: var(--eqb-color-text-muted);
-  font-size: 13px;
-  line-height: 1.5;
+/* 标题和 ⓘ 一行（玩法说明收进 ⓘ 和第一次提示，docs/cuts/ui-hint-layers/spec.md #10）。 */
+.vocabulary-practice-title {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 2px;
 }
 
 /* 轮次和配对数：原来是一个带边的小白框，2026-11-17 改成标题右边的几行字，不再多一层框。 */
