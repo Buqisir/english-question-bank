@@ -153,8 +153,6 @@ function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonEleme
   }
 }
 
-const similarAnswerKey = (entry: SharedNotebookEntry) =>
-  `eqb:listening-similar:${JSON.stringify([entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`
 
 export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoose, onAudio,
   audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar }: {
@@ -169,7 +167,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   renderUnitActions?: (unit: PracticeUnit, row: number) => ReactNode
   headingRef?: Ref<HTMLHeadingElement>
   /** 自己的题本：核对时记作答，有错题时给「再练同类」。分享页不给。 */
-  similar?: { notebookId: string; onItemsAdded: (notebookId: string, items: NotebookEntry[]) => void }
+  similar?: { userId: string | undefined; notebookId: string; onItemsAdded: (notebookId: string, items: NotebookEntry[]) => void }
 }) {
   const index = units.findIndex(unit => unit.id === current.id)
   const lead = current.items[0]
@@ -180,6 +178,10 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   // 正在练的推荐材料（不进题本，换段就收起）。
   const [picked, setExtra] = useState<(SimilarMaterial & { entries: MaterialEntry[]; unitId: string }) | null>(null)
   const extra = picked?.unitId === current.id ? picked : null
+  const choose = (id: string) => { setExtra(null); onChoose(id) }
+  // 推荐材料的作答也按账号分开记（同一台设备换账号不串）。
+  const similarAnswerKey = (entry: SharedNotebookEntry) => `eqb:listening-similar:${JSON.stringify([
+    similar?.userId, entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`
   const [adding, setAdding] = useState<NotebookSelection | null>(null)
   const [added, setAdded] = useState<string | null>(null)
   const similarBlock = similar && ((seed: Parameters<typeof SimilarSuggestions>[0]['seed']) =>
@@ -207,7 +209,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
           const first = unit.items[0]
           return <Row key={unit.id} aria-current={unit.id === current.id ? 'true' : undefined}
             data-notebook-item={unit.id} action={{ kind: 'button', label: unit.title,
-              onClick: () => { setListOpen(false); onChoose(unit.id) }, controls: 'listening-practice' }}>
+              onClick: () => { setListOpen(false); choose(unit.id) }, controls: 'listening-practice' }}>
             <div className="notebook-row-title">
               <span>{unit.title}</span>
               {first.availability !== 'unavailable' && first.paperTitle && <span className="notebook-muted">{first.paperTitle}</span>}
@@ -229,8 +231,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
       : lead.availability !== 'unavailable' && <NotebookPractice key={`${answerKeyFor(lead)}:${lead.availability}`} memory={memory}
         answerKey={answerKeyFor(lead)} entry={lead} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio} />}
     <div className="notebook-controls notebook-turn">
-      <Button tone="strong" disabled={index <= 0} onClick={() => onChoose(units[index - 1].id)}>上一段</Button>
-      <Button tone="strong" disabled={index >= units.length - 1} onClick={() => onChoose(units[index + 1].id)}>下一段</Button>
+      <Button tone="strong" disabled={index <= 0} onClick={() => choose(units[index - 1].id)}>上一段</Button>
+      <Button tone="strong" disabled={index >= units.length - 1} onClick={() => choose(units[index + 1].id)}>下一段</Button>
     </div>
     {similar && adding && <AddNotebookDialog selection={adding} defaultNotebookId={similar.notebookId}
       onClose={() => setAdding(null)} onAdded={setAdded} onItemsAdded={similar.onItemsAdded} />}

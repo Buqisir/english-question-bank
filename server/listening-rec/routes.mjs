@@ -1,7 +1,7 @@
 // 听力「再练同类」接口（Spec v2 第一刀）：
 //   POST /api/listening-attempts             核对答案后记作答
 //   GET  /api/listening-recommendations      按一道错题推 3 段同类材料（mode=new 只推没做过的，mode=seen 只在做过的里挑）
-//   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（owner 或导题 Agent）
+//   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（只限 Owner）
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
@@ -107,14 +107,20 @@ function recommendations({ context, url }) {
   const snapshot = store?.getSnapshot()
   const seed = snapshot && seedOf(snapshot, { paperId, questionId, choice })
   if (!seed) return { available: false, mode, seed: null, materials: [] }
-  const attempted = withUserDb(context, true, (db, userId) => attemptedMaterials(db, userId))
   const projection = createListeningNotebookProjection(context)
+  // 种子题本身这个账号要读得到，且标签和当前发布版本是同一版（卷子刚重发、缓存还没过期时不推）。
+  const own = projection.presentCurrent({ paperId, groupId: seed.material.groupId, questionId })
+  if (!own || own.publication.sourceAssetVersion !== snapshot.labels.get(paperId)?.sourceAssetVersion) {
+    return { available: false, mode, seed: null, materials: [] }
+  }
+  const attempted = withUserDb(context, true, (db, userId) => attemptedMaterials(db, userId))
   const materials = []
   for (const candidate of rankMaterials(snapshot, seed, { mode, attempted, limit: RECOMMENDATIONS })) {
     const { material } = candidate
     const entries = material.questionIds.map(id => projection.presentCurrent({ paperId: material.paperId, groupId: material.groupId, questionId: id }))
     // 推荐出来就要能直接练：录音、题都得在当前发布版本里对得上。
-    if (entries.some(entry => !entry?.audio || entry.audio.segmentId !== material.segmentId)) continue
+    if (entries.some(entry => !entry?.audio || entry.audio.segmentId !== material.segmentId
+      || entry.publication.sourceAssetVersion !== snapshot.labels.get(material.paperId)?.sourceAssetVersion)) continue
     materials.push({
       paperId: material.paperId, segmentId: material.segmentId, paperTitle: entries[0].paperTitle,
       topic: material.topic, reasons: candidate.reasons, entries,
@@ -134,7 +140,8 @@ function recommendations({ context, url }) {
 
 async function uploadLabels({ request, response, match, context }) {
   const session = context.session
-  const allowed = session?.role === 'owner' || session?.accountKind === 'import_agent'
+  // 第一刀只有 Owner 能传（离线回填）。导题 Agent 上传要另加账号白名单（server/api.mjs importAgentAccountRouteAllowed），接导题时再做。
+  const allowed = session?.role === 'owner' && session?.accountKind === 'human'
   if (context.authMode === 'enforced' && !allowed) {
     context.sendJson(response, 403, { error: 'forbidden' })
     return

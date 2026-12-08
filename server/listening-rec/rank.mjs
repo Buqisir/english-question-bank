@@ -50,7 +50,8 @@ export function rankMaterials(snapshot, seed, { mode = 'new', attempted = new Se
         + SCORE.topic * topic + SCORE.rate * Boolean(nearRate)
       if (!best || score > best.score) best = { score, sameStem, sameTrap, questionId: question.questionId }
     }
-    scored.push({ material, ...best, topic })
+    // 设问、陷阱、话题一样都不沾的不推（只剩语速相近不算同类）。
+    if (best.sameStem || best.sameTrap || topic > 0) scored.push({ material, ...best, topic })
   }
   // 同分时按种子打散，别总挑字母序靠前的卷。
   const tie = material => createHash('md5').update(`${own.paperId}|${own.segmentId}|${material.paperId}|${material.segmentId}`).digest('hex')

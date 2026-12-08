@@ -178,7 +178,7 @@ async function call(method, pathname, body, context) {
   return { handled, status, payload }
 }
 
-test('routes: label upload needs owner or import agent; recommendations need a signed-in human', async () => {
+test('routes: label upload is owner only; recommendations need a signed-in human', async () => {
   const { root, store, labelsDir } = fixture()
   try {
     const doc = labels('paper-e', { 1: ['detail'] })
@@ -186,8 +186,10 @@ test('routes: label upload needs owner or import agent; recommendations need a s
     assert.equal(member.status, 403)
     assert.equal(existsSync(path.join(labelsDir, 'paper-e.json')), false)
     const agent = await call('PUT', '/api/listening-rec-labels/paper-e', doc, { session: { role: 'member', accountKind: 'import_agent' }, listeningRecLabelStore: store })
-    assert.equal(agent.status, 200)
-    assert.equal(agent.payload.questions, 1)
+    assert.equal(agent.status, 403, 'import agents are not on the account allowlist yet')
+    const owner = await call('PUT', '/api/listening-rec-labels/paper-e', doc, { session: { role: 'owner', accountKind: 'human' }, listeningRecLabelStore: store })
+    assert.equal(owner.status, 200)
+    assert.equal(owner.payload.questions, 1)
     const mismatch = await call('PUT', '/api/listening-rec-labels/paper-f', doc, { session: { role: 'owner', accountKind: 'human' }, listeningRecLabelStore: store })
     assert.equal(mismatch.status, 400)
 

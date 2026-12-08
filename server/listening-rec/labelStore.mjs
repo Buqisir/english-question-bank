@@ -125,12 +125,14 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
         const analysisPath = path.join(paths.baseDir, 'analyses', 'listening-analysis-v1.json')
         if (!existsSync(analysisPath)) continue
         stats.papers += 1
+        // 先看有没有标签，没有就不读讲评（大文件），免得每次重建白读一遍全库。
+        const labelFiles = [path.join(labelsDir, `${entry.name}.json`), path.join(paths.baseDir, LISTENING_REC_LABELS_FILE)].filter(existsSync)
+        if (!labelFiles.length) continue
         try {
           const analysis = readJson(analysisPath)
           if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== entry.name) continue
           let found = null
-          for (const file of [path.join(labelsDir, `${entry.name}.json`), path.join(paths.baseDir, LISTENING_REC_LABELS_FILE)]) {
-            if (!existsSync(file)) continue
+          for (const file of labelFiles) {
             try {
               const doc = validateListeningRecLabels(readJson(file), entry.name)
               if (doc.sourceAssetVersion === analysis.sourceAssetVersion) { found = doc; break }
