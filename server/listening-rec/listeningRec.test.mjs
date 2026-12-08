@@ -189,11 +189,11 @@ test('mistakes: only the latest attempt counts, with the other choices of that c
   assert.deepEqual([marked.questionId, marked.choice, marked.marked], ['question:listening:1', null, true])
 })
 
-async function call(method, pathname, body, context) {
+async function call(method, pathname, body, context, headers = {}) {
   let status = null
   let payload = null
   const handled = await runRoutes(createListeningRecRoutes(), {
-    request: { method, headers: {} }, response: { setHeader() {} }, url: new URL(`http://x${pathname}`),
+    request: { method, headers }, response: { setHeader() {} }, url: new URL(`http://x${pathname}`),
     context: {
       authMode: 'enforced',
       readJsonBody: async () => body,
@@ -251,5 +251,19 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.equal(badMaterial.status, 400)
     const missingMaterial = await call('GET', '/api/listening-recommendations/material?paperId=paper-b&segmentId=listening-text-9', null, human)
     assert.equal(missingMaterial.status, 404)
+
+    // 我的错题点开不依赖推荐标签（没标签的 paper-x 也走这里）；读不到发布版本就 404。
+    const mistakeAnonymous = await call('GET', '/api/listening-mistakes/material?paperId=paper-x&groupId=g&questionId=question:listening:1', null, { listeningRecLabelStore: store })
+    assert.equal(mistakeAnonymous.status, 401)
+    const mistakeBad = await call('GET', '/api/listening-mistakes/material?paperId=paper-x&groupId=&questionId=question:listening:1', null, human)
+    assert.equal(mistakeBad.status, 400)
+    const mistakeUnpublished = await call('GET', '/api/listening-mistakes/material?paperId=paper-x&groupId=group:paper-x:listening&questionId=question:listening:1', null, human)
+    assert.equal(mistakeUnpublished.status, 404)
+
+    const attempt = { paperId: 'paper-x', groupId: 'group:paper-x:listening', questionId: 'question:listening:1', sourceAssetVersion: 1,
+      publicationDigest: `sha256:${'a'.repeat(64)}`, choice: null }
+    const badMarked = await call('POST', '/api/listening-attempts', { items: [{ ...attempt, marked: 'yes' }] }, human,
+      { origin: 'http://localhost:5173', 'content-type': 'application/json' })
+    assert.equal(badMarked.status, 400, 'marked must be a boolean')
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

@@ -8,7 +8,7 @@ import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
-import { notebookErrorCopy, readMaterialEntries, readMistakes, type MistakeGroup, type MistakeItem, type ReadyEntry, type SharedNotebookEntry } from './api'
+import { notebookErrorCopy, readMistakeMaterial, readMistakes, type MistakeGroup, type MistakeItem, type ReadyEntry, type SharedNotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
 import { practiceUnits, type AnswerState } from './practiceUnits'
 import './listeningNotebook.css'
@@ -83,12 +83,13 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
     setOpened({ item, group, status: 'loading' })
     window.scrollTo({ top: 0 })
     try {
-      const entries = await readMaterialEntries(item.paperId, item.segmentId)
+      const entries = await readMistakeMaterial(item)
       if (!alive.current) return
       // 在网站上做错的：回到当时的选择，直接进解析对照。考完自己记的、或卷子重发过（选项字母可能变了）：先盲听作答。
       for (const entry of entries) {
         if (item.marked || entry.publication.sourceAssetVersion !== item.sourceAssetVersion) continue
         const label = item.segmentChoices[entry.source.questionId]
+        if (label === undefined) continue
         const optionId = entry.question.options.find(option => option.label === label)?.optionId ?? null
         answers.set(answerKey(entry), { choice: optionId, checked: true })
       }
@@ -140,7 +141,7 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
           : opened.status === 'error' ? <Notice kind="error" action={{ label: '重试', onClick: () => void open(opened.item, opened.group) }}>这道题暂时打不开。</Notice>
           : units[0] && <NotebookWorkspace single units={units} current={units[0]} memory={answers}
             answerKeyFor={answerKey} onChoose={() => {}} onAudio={registerAudio}
-            similar={{ userId, focus: opened.group.trap ? 'trap' : 'similar' }} />}
+            similar={{ userId, focus: opened.group.trap && opened.group.trap.id !== 'other' ? 'trap' : 'similar' }} />}
       </> : data && (data.total === 0
         ? <EmptyState illustration="board-list" action={{ label: '去听力题本', onClick: onBack }}>还没有错题。</EmptyState>
         : data.groups.map(group => <section key={group.trap?.id ?? 'unlabelled'} className="mistake-group"
