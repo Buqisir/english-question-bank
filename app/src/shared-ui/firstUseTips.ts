@@ -30,6 +30,11 @@ export const FIRST_USE_TIPS = {
     body: '翻两张卡，英文和它的中文意思对上就消掉。点到英文卡会读一遍。',
     where: '学生趣味练习「翻牌消消乐」。玩法只有第一次需要讲。',
   },
+  'material-review': {
+    title: '怎么对照？',
+    body: '点题目，原文跳到它的证据句；点「听原句」或原文里的句子，从那句开始播。',
+    where: '听力题本核对答案后的对照。操作只有第一次需要讲（原先常驻一行，电脑和手机两种说法）。',
+  },
 } satisfies Record<string, FirstUseTipEntry>
 
 export type FirstUseTipId = keyof typeof FIRST_USE_TIPS

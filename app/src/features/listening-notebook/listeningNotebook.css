@@ -256,8 +256,14 @@
   font-weight: 650;
 }
 
-.material-review-summary > .notebook-muted {
-  flex: 1 1 240px;
+.material-play-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.material-review-summary > .material-review-hint {
+  flex: 1 1 auto;
 }
 
 .material-review {

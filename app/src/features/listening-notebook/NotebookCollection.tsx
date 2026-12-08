@@ -78,7 +78,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     } }}>{loadError}</Notice> : !notebooks && <Notice kind="waiting">正在读取听力题本</Notice>}
     {notebooks?.length === 0 && <EmptyState illustration="board-list" action={{
       label: '新建题本', onClick: () => openEdit({ kind: 'create' }, document.activeElement as HTMLElement | null),
-    }}>还没有听力题本。新建一本后，可以从整卷加入听力题。</EmptyState>}
+    }}>还没有听力题本。</EmptyState>}
     {!!notebooks?.length && <RowList aria-labelledby="notebook-collection-heading">
       {notebooks.map(notebook => <Row key={notebook.id} data-notebook-id={notebook.id} action={{
         kind: 'link', href: notebookHref(notebook.id), label: notebook.name, onNavigate: () => onOpen(notebook.id),

@@ -191,7 +191,7 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
         : !notebookId ? <Notice kind="error">缺少题本编号，请从个人空间重新打开。</Notice>
         : !data && !problem && <Notice kind="waiting">正在读取题本</Notice>}
       {data && !items.length && <EmptyState illustration="board-list" action={{ label: '去选听力题', onClick: onBrowse }}>
-        题本里还没有题。打开一份整卷，就可以加入听力题。
+        题本里还没有题。
       </EmptyState>}
       {current && <NotebookWorkspace units={units} current={current} memory={answers.current}
         answerKeyFor={item => `eqb:listening-notebook:${JSON.stringify([userId, notebookId, item.id, item.publication.publicationDigest])}`}

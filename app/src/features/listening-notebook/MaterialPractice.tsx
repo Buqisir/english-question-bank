@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Button } from '../../shared-ui/Button'
 import { ChipToggle } from '../../shared-ui/Chip'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
+import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip'
+import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-browse/listeningEvidence'
 import { ListeningSegmentPlayer, ListeningTransport, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
@@ -74,6 +76,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   const [reviewedSentence, setReviewedSentence] = useState<{ index: number } | null>(null)
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [failed, setFailed] = useState(false)
+  const reviewHint = useRef<HTMLSpanElement>(null)
 
   const attach = useCallback((_: string, node: HTMLAudioElement | null) => {
     onAudio(node)
@@ -183,12 +186,15 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
 
   if (phase === 'answer') return <div className="material-practice" data-phase="answer">
     {player}
-    <Notice kind="info">先听，再选。原文和解析在核对答案后出现。</Notice>
+    <Notice kind="info">先听，再选。核对后出原文。</Notice>
     {!audioBlocked && <div className="material-answer-player">
       <ListeningTransport audio={capped ? null : audio} onActivate={activate}
         onPlaybackError={refreshAudio ? () => setFailed(true) : undefined} />
       <div className="material-answer-player-meta">
-        <span className="notebook-muted">{capped ? '已按考场听完一遍，可以核对答案了' : '和考场一样整段播一次（该读两遍的材料，录音里本来就读两遍）'}</span>
+        <span className="notebook-muted material-play-note">{capped ? '已按考场听完一遍，可以核对答案了' : '整段播一次'}
+          {!capped && <InfoButton question="为什么只播一次？" topic="播放遍数">
+            <p>和考场一样整段只播一次。要读两遍的材料，录音里本来就读了两遍。想多听就打开「不限遍数」。</p>
+          </InfoButton>}</span>
         <ChipToggle pressed={unlimited} onClick={() => setUnlimited(value => !value)}>不限遍数</ChipToggle>
       </div>
     </div>}
@@ -271,9 +277,10 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     {player}
     <div className="material-review-summary">
       <b>{answered ? `答对 ${score} / ${entries.length}` : '没作答，直接看解析'}</b>
-      <span className="notebook-muted">{wide
-        ? '原文在右边对照。点题目，右边滚到它的证据句；点句子从这句开始播。'
-        : '原文在下面的面板里。点「听原句」跳到证据句。'}</span>
+      <span ref={reviewHint} className="material-review-hint">
+        <InfoButton question="怎么对照？" topic="原文对照"><p>{firstUseTipBody('material-review')}</p></InfoButton>
+      </span>
+      <FirstUseTip id="material-review" anchorRef={reviewHint} when />
       <Button tone="strong" size="sm" onClick={redo}>重做这段</Button>
     </div>
     {wide ? <div className="material-review">
