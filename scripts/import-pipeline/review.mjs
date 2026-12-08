@@ -68,6 +68,8 @@ import {
   TEXT_REVIEW_INSTRUCTIONS_V2,
   TEXT_REVIEW_POLICY_V4,
   TEXT_REVIEW_INSTRUCTIONS_V4,
+  TEXT_REVIEW_POLICY_V5,
+  TEXT_REVIEW_INSTRUCTIONS_V5,
   verifyListeningInsertionOccurrences,
 } from '../../server/paper-import/spellingReview.mjs'
 import {
@@ -1445,7 +1447,8 @@ function spellingReview(paperId, command) {
     const output = option('--output')
     if (!output) fail('prepare-spelling requires --output <request.json>')
     writeFileSync(path.resolve(output), `${JSON.stringify({
-      instructions: loaded.config.spellingReview === TEXT_REVIEW_POLICY_V4 ? TEXT_REVIEW_INSTRUCTIONS_V4
+      instructions: loaded.config.spellingReview === TEXT_REVIEW_POLICY_V5 ? TEXT_REVIEW_INSTRUCTIONS_V5
+        : loaded.config.spellingReview === TEXT_REVIEW_POLICY_V4 ? TEXT_REVIEW_INSTRUCTIONS_V4
         : loaded.config.spellingReview === TEXT_REVIEW_POLICY ? TEXT_REVIEW_INSTRUCTIONS
         : loaded.config.spellingReview === TEXT_REVIEW_POLICY_V2 ? TEXT_REVIEW_INSTRUCTIONS_V2 : SPELLING_REVIEW_INSTRUCTIONS,
       paperId,

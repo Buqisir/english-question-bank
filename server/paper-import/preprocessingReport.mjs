@@ -4,7 +4,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { PAPER_PDF_PRODUCTS } from '../../shared/paperPdfProducts.mjs'
-import { TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY_V4 } from './spellingReview.mjs'
+import { TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5 } from './spellingReview.mjs'
 import { economyPageLimitForPlan, productPageLimitsForPlan } from './paginationPlan.mjs'
 import { ABSENT_BY_EXAM_DESIGN, sourceProductEditions } from './pdfProductSet.mjs'
 
@@ -144,8 +144,8 @@ export function buildPreprocessingReport(projection, evidence, { baseDirectory =
   }
   const spelling = projection.sourceInput.spellingReviewBytes
     ? JSON.parse(new TextDecoder().decode(projection.sourceInput.spellingReviewBytes)) : null
-  const modern = [TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4].includes(spelling?.schemaVersion)
-  const punctuationReview = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4].includes(spelling?.schemaVersion)
+  const modern = [TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5].includes(spelling?.schemaVersion)
+  const punctuationReview = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5].includes(spelling?.schemaVersion)
   const corrections = spelling?.targets.flatMap(target => target.corrections.map(correction => ({ ...correction, jsonPointer: target.jsonPointer }))) ?? []
   const doubts = spelling?.targets.filter(target => target.decision === 'uncertain') ?? []
   const paragraphs = projection.paragraphSummaries?.groups.reduce((sum, group) => sum + group.paragraphs.length, 0)
@@ -156,7 +156,7 @@ export function buildPreprocessingReport(projection, evidence, { baseDirectory =
     ['官方答案抄录核对', ...checked('answerTranscription')],
     ['正文逐段摘要', paragraphs === undefined ? '未提供' : '已通过绑定校验', paragraphs === undefined ? '无当前候选卷的摘要记录' : `${paragraphs} 段`],
     ['结构化检索元数据', metadata === undefined ? '未提供' : '已通过绑定校验', metadata === undefined ? '无当前候选卷的元数据记录' : `${metadata} 组`],
-    [spelling?.schemaVersion === TEXT_REVIEW_POLICY_V4 ? '全卷拼写、明确语法、重复空格、英文标点及选项尾空白审校' : punctuationReview ? '全卷拼写、明确语法、重复空格及英文标点审校' : modern ? '全卷拼写、明确语法及重复空格审校' : '全卷拼写专项', spelling ? '已完成并应用' : '尚未运行', spelling ? `${spelling.targets.length} 个文本目标；${corrections.length} 处修正；${doubts.length} 个保留疑点（不阻塞）` : '没有本卷审校记录，不能以通用代码完成代替本卷完成'],
+    [spelling?.schemaVersion === TEXT_REVIEW_POLICY_V5 ? '全卷拼写、明确语法、重复空格、英文标点、金样引号与破折号及选项尾空白审校' : spelling?.schemaVersion === TEXT_REVIEW_POLICY_V4 ? '全卷拼写、明确语法、重复空格、英文标点及选项尾空白审校' : punctuationReview ? '全卷拼写、明确语法、重复空格及英文标点审校' : modern ? '全卷拼写、明确语法及重复空格审校' : '全卷拼写专项', spelling ? '已完成并应用' : '尚未运行', spelling ? `${spelling.targets.length} 个文本目标；${corrections.length} 处修正；${doubts.length} 个保留疑点（不阻塞）` : '没有本卷审校记录，不能以通用代码完成代替本卷完成'],
     [modern ? '不地道表达、文风润色' : '不地道表达、语法润色', '按约定不做', '保留原文，不改写命题内容'],
     ['听力播放', ...checked('listeningPlayback')],
     ['听力语义核验', audio?.contentValidation === 'not_performed' ? '未做' : '未在本报告中验证', '播放、分段及答案抄录不等于音频语义核验'],
@@ -166,7 +166,7 @@ export function buildPreprocessingReport(projection, evidence, { baseDirectory =
     ['PDF 可视检查', ...checked('pdfVisual')],
     ['OCR', ...checked('ocr')],
   ]
-  const categories = { spelling: '拼写', grammar: '明确语法', whitespace: '重复空格', punctuation: '英文标点与空格', source_mark: '流传版标点与空格', terminal_whitespace: '选项尾部空白' }
+  const categories = { spelling: '拼写', grammar: '明确语法', whitespace: '重复空格', punctuation: '英文标点与空格', source_mark: '流传版标点与空格', terminal_whitespace: '选项尾部空白', golden_typography: '金样引号与破折号' }
   const correctionTable = corrections.length
     ? '| 文本定位 | 类别 | 原文 | 修正 | 原因 |\n| --- | --- | --- | --- | --- |\n' + corrections.map(c => `| ${[c.jsonPointer, categories[c.category], c.before.replaceAll(' ', '␠').replaceAll('\t', '⇥'), c.after.replaceAll(' ', '␠').replaceAll('\t', '⇥'), c.sourceParagraphLocator ? `${c.reason}（源段 ${c.sourceParagraphLocator}）` : c.reason].map(cell).join(' | ')} |`).join('\n') + '\n\n表中 ␠ 表示普通空格，⇥ 表示 tab，仅用于显示差异，不写入试卷。'
     : spelling ? '本次审校未应用文本修正。' : '尚未运行，不能据此断言没有错误。'

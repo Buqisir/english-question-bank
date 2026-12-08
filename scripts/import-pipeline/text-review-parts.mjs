@@ -11,14 +11,16 @@
 //
 // `auto` builds the complete report from the source flags OCR proofreaders record while
 // reading every page (ocr-proofread-rules.md) plus the policy's mechanical punctuation and
-// whitespace classes. The proofreaders own every spelling/grammar/uncertain judgement.
+// whitespace classes, and under source-text-review-v5 the golden quote/dash typography
+// (shared/paper-qa/goldenTypography.mjs). The proofreaders own every spelling/grammar/uncertain judgement.
 // Source emphasis comes from the paper's retained evidence (default: papers/<paperId>).
 // Mechanical edits crossing a mark are skipped; authored edits stay in the report.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { crossesSourceEmphasis, loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
-import { isSourceMarkCorrection, isSpellingTokenCorrection } from '../../server/paper-import/spellingReview.mjs'
+import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
+import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
 function fail(message) {
   console.error(message)
@@ -196,6 +198,15 @@ const PUNCTUATION_SPANS = [
 const GRAMMAR_WORDS = /^[A-Za-z]+(?:['’][A-Za-z]+)*['’]?(?: [A-Za-z]+(?:['’][A-Za-z]+)*['’]?)*$/u
 const WORD_CHAR = /[\p{L}\p{N}'’_-]/u
 
+// v5 golden typography after the v3 mechanical classes: an edit overlapping one of them is
+// dropped (the v3 edit already fixes that mark, e.g. a contraction apostrophe).
+function withGoldenTypography(text, corrections) {
+  const overlaps = (proposal) => corrections.some((correction) => proposal.start < correction.start + correction.before.length
+    && correction.start < proposal.start + proposal.before.length)
+  return [...corrections, ...proposeGoldenTypography(text).filter((proposal) => !overlaps(proposal))
+    .map(({ start, before, after, reason }) => ({ start, before, after, category: 'golden_typography', certainty: 'unambiguous', reason }))]
+}
+
 function mechanicalCorrections(text) {
   const spans = PUNCTUATION_SPANS
     .flatMap((pattern) => [...text.matchAll(pattern)].map((match) => [match.index, match.index + match[0].length]))
@@ -318,7 +329,9 @@ function auto(requestPath) {
   const targets = request.report.targets.map((target) => {
     const slot = applied.get(target.jsonPointer)
     const ranges = emphasis.get(target.jsonPointer) || []
-    const mechanicalCorrectionsKept = mechanicalCorrections(target.before).filter(correction => {
+    const mechanical = request.report.schemaVersion === TEXT_REVIEW_POLICY_V5
+      ? withGoldenTypography(target.before, mechanicalCorrections(target.before)) : mechanicalCorrections(target.before)
+    const mechanicalCorrectionsKept = mechanical.filter(correction => {
       // A whole-token source correction owns any intersecting typography.
       if (slot.corrections.some(edit => correction.start < edit.start + edit.before.length
         && edit.start < correction.start + correction.before.length)) return false
@@ -338,11 +351,11 @@ function auto(requestPath) {
         problems.push(`${target.jsonPointer}: “${previous.before}” overlaps “${corrections[index].before}”`)
       }
     }
-    const mechanical = corrections.some((correction) => ['punctuation', 'whitespace'].includes(correction.category))
+    const typography = corrections.some((correction) => ['punctuation', 'whitespace', 'golden_typography'].includes(correction.category))
     const decision = slot.notes.length ? 'uncertain' : corrections.length ? 'correct' : 'unchanged'
     const note = [...new Set([...slot.notes, ...slot.reasons,
       ...(skipped ? ['跨强调边界，保留原排印'] : []),
-      ...(mechanical ? ['统一英文语境中的破折号、引号空格或词间空格排印。'] : [])])].join('；')
+      ...(typography ? ['统一英文语境中的破折号、引号空格或词间空格排印。'] : [])])].join('；')
     return { ...target, decision, note, corrections }
   })
   if (problems.length) fail(`Source flags need attention before the report can be built:\n${problems.join('\n')}`)
@@ -351,7 +364,7 @@ function auto(requestPath) {
   console.log(JSON.stringify({ ok: true, output, targets: targets.length, unchanged: count('unchanged'),
     correct: count('correct'), uncertain: count('uncertain'),
     mechanical: targets.reduce((sum, target) => sum + target.corrections.filter((correction) =>
-      ['punctuation', 'whitespace'].includes(correction.category)).length, 0),
+      ['punctuation', 'whitespace', 'golden_typography'].includes(correction.category)).length, 0),
     skippedMechanical, crossingAgentCorrections,
     flags: mapping }, null, 2))
 }

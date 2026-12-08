@@ -3,11 +3,14 @@
 // the "something before the first word" at a segment head was always the residue of the
 // two-tone cue ("叮", ~2.5 kHz + ~2.04 kHz), never Chinese speech; Whisper language ID
 // hallucinates English on a pure tone, so the cue is recognized by loudness + dominant frequency.
+// 2026-12-08 (2026 Zhejiang Jan, segments 1–3): a spoken Chinese prompt (「回答第一小题」) can also
+// spill past the cut. Parakeet hears no Chinese, so Chinese words from any one engine between the
+// cut start and the first transcript word fail on their own (L1.cjk-prompt-before-first-word).
 //
 // Times: a head window starts HEAD_LEAD seconds before the cut start; a tail window starts
 // TAIL_LEAD seconds before the cut end. Engine words are { text, start, end } relative to their window.
 
-export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v1'
+export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v2'
 export const LISTENING_EDGE = Object.freeze({
   headLeadSeconds: 1, tailLeadSeconds: 4,
   frameSeconds: 0.025, loudDb: -45, minLoudSeconds: 0.15,
@@ -86,6 +89,17 @@ function fft(re, im) {
   }
 }
 
+const CJK_WORD = /[\p{Script=Han}]/u
+
+// Chinese words that end after the cut start and begin before the first transcript word (or
+// within the first-word limit when the first words were not found).
+function cjkBeforeFirst(words, head) {
+  const { headLeadSeconds: lead, boundaryTolerance, maxFirstWordSeconds } = LISTENING_EDGE
+  const limit = lead + (head ? head.firstStart : maxFirstWordSeconds)
+  return words.filter((word) => CJK_WORD.test(word.text) && word.end > lead + boundaryTolerance && word.start < limit)
+    .map((word) => word.text)
+}
+
 function headOf(words, first) {
   const { headLeadSeconds: lead, firstWordsMatched, boundaryTolerance } = LISTENING_EDGE
   for (let i = 0; i < words.length; i += 1) {
@@ -95,7 +109,9 @@ function headOf(words, first) {
       return {
         firstStart: round(words[i].start - lead),
         extra: words.slice(0, i).filter((word) => word.end > lead + boundaryTolerance).map((word) => word.text),
-        straddle: words.filter((word) => word.start < lead - boundaryTolerance && word.end > lead + boundaryTolerance).map((word) => word.text),
+        // A Chinese prompt across the cut is reported by L1.cjk-prompt-before-first-word.
+        straddle: words.filter((word) => word.start < lead - boundaryTolerance && word.end > lead + boundaryTolerance
+          && !CJK_WORD.test(word.text)).map((word) => word.text),
       }
     }
   }
@@ -114,8 +130,10 @@ export function judgeListeningEdges({ sentences, engines, spill }) {
   const first = tokens(sentences[0]).slice(0, LISTENING_EDGE.firstWordsLooked)
   const last = tokens(sentences.at(-1)).slice(-3)
   const names = Object.keys(engines)
-  const per = Object.fromEntries(names.map((name) => [name, {
-    head: headOf(engines[name].head || [], first), tailEnd: tailOf(engines[name].tail || [], last) }]))
+  const per = Object.fromEntries(names.map((name) => {
+    const head = headOf(engines[name].head || [], first)
+    return [name, { head, cjk: cjkBeforeFirst(engines[name].head || [], head), tailEnd: tailOf(engines[name].tail || [], last) }]
+  }))
   const findings = []
   const byAll = (test) => names.length > 0 && names.every((name) => test(per[name]))
   const bySome = (test) => names.some((name) => test(per[name]))
@@ -127,7 +145,11 @@ export function judgeListeningEdges({ sentences, engines, spill }) {
     findings.push({ ruleId: cue ? 'L1.cue-tone-residue' : 'L1.sound-before-first-word', level: cue ? 'fail' : 'candidate',
       message: cue ? `开头残留提示音 ${spill.loudSeconds} 秒` : `开头首词前有 ${spill.loudSeconds} 秒人声或杂音`, detail: spill })
   }
-  const extra = (entry) => entry.head?.extra.length > 0
+  // One engine is enough: the English-only engine cannot hear Chinese at all.
+  const cjk = (entry) => entry.cjk.length > 0
+  if (bySome(cjk)) findings.push({ ruleId: 'L1.cjk-prompt-before-first-word', level: 'fail', message: '开头混入中文提示语',
+    detail: Object.fromEntries(names.map((name) => [name, per[name].cjk])) })
+  const extra = (entry) => entry.head?.extra.length > 0 && !cjk(entry)
   if (bySome(extra)) add('L1.words-before-first-word', byAll(extra), '起点到原文稿首词之间识别出别的词',
     Object.fromEntries(names.map((name) => [name, per[name].head?.extra])))
   const missing = (entry) => !entry.head || entry.head.firstStart > maxFirstWordSeconds

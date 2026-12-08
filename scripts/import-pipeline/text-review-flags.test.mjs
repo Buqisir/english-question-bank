@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findSourceFlagTargets } from './text-review-parts.mjs'
-import { applySpellingReview, isSourceMarkCorrection, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, isSourceMarkCorrection, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
 import { listeningSourceTurns } from './lib-listening-segment-rule.mjs'
 
@@ -437,7 +437,7 @@ test('existing exact bindings are preserved when another target wraps the phrase
 
 // Exercise the real auto CLI and final admission together, with a minimal
 // source workspace. Only short Heze/Zaozhuang excerpts are retained here.
-function autoFixture(text, quote, after, run, category = 'spelling') {
+function autoFixture(text, quote, after, run, category = 'spelling', policy = TEXT_REVIEW_POLICY) {
   const scratch = path.resolve(import.meta.dirname, '../../.scratch')
   mkdirSync(scratch, { recursive: true })
   const dir = mkdtempSync(path.join(scratch, 'eqb-spelling-flags-'))
@@ -446,7 +446,7 @@ function autoFixture(text, quote, after, run, category = 'spelling') {
       groups: [{ family: 'continuation-writing', blocks: [], questions: [],
         writingTask: { material: [text, text] } }] }
     const bytes = Buffer.from(JSON.stringify(materialization))
-    const report = prepareSpellingReview(bytes, TEXT_REVIEW_POLICY)
+    const report = prepareSpellingReview(bytes, policy)
     const save = (name, value) => writeFileSync(path.join(dir, name), JSON.stringify(value))
     mkdirSync(path.join(dir, 'flags'))
     save('materialization.json', materialization)
@@ -690,4 +690,38 @@ test('source_mark keeps an enclosing underline aligned at UTF-16 offsets', () =>
   assert.equal(mapped.text, `😀 ${after} end`)
   assert.deepEqual(mapped.ranges, [{ start: 3, end: 3 + after.length, marks: ['underline'] }])
   assert.equal(mapped.text.slice(mapped.ranges[0].start, mapped.ranges[0].end), after)
+})
+
+test('v5 auto corrects golden quotes, apostrophes and hyphen dashes, keeping original text and reason', () => {
+  const text = 'He said, "It\'s the dogs\' ability - not luck." 5\'6" tall, pages 10-12.'
+  const after = 'He said, “It’s the dogs’ ability – not luck.” 5\'6" tall, pages 10-12.'
+  autoFixture(text, undefined, undefined, ({ result, output, bytes }) => {
+    assert.equal(result.status, 0, result.stderr)
+    const review = JSON.parse(readFileSync(output))
+    const golden = review.targets[0].corrections.filter((correction) => correction.category === 'golden_typography')
+    assert.deepEqual(golden.map((correction) => [correction.before, correction.after]),
+      [['"', '“'], ["'", '’'], [' - ', ' – '], ['"', '”']])
+    for (const correction of golden) assert.match(correction.reason, /金样/u)
+    assert.deepEqual(applySpellingReview(bytes, Buffer.from(JSON.stringify(review))).groups[0].writingTask.material, [after, after])
+  }, 'spelling', TEXT_REVIEW_POLICY_V5)
+})
+
+test('golden_typography is admitted only as the exact code proposal and only under v5', () => {
+  const before = 'the word "home" here'
+  const bytes = Buffer.from(JSON.stringify({ groups: [{ questions: [{ stem: before }] }] }))
+  const edit = { start: 9, before: '"', after: '“', category: 'golden_typography', certainty: 'unambiguous',
+    reason: '直双引号按金样改为开引号 “（后接文字）。' }
+  const review = (policy, change = {}) => {
+    const report = prepareSpellingReview(bytes, policy)
+    report.reviewedBy = 'import_agent'
+    report.reviewedAt = '2026-12-08T00:00:00Z'
+    Object.assign(report.targets[0], { decision: 'correct', corrections: [{ ...edit, ...change }] })
+    return Buffer.from(JSON.stringify(report))
+  }
+  assert.equal(applySpellingReview(bytes, review(TEXT_REVIEW_POLICY_V5)).groups[0].questions[0].stem, 'the word “home" here')
+  for (const [policy, change] of [
+    [TEXT_REVIEW_POLICY_V4, {}], [TEXT_REVIEW_POLICY, {}],
+    [TEXT_REVIEW_POLICY_V5, { after: '”' }], [TEXT_REVIEW_POLICY_V5, { start: 14 }],
+    [TEXT_REVIEW_POLICY_V5, { reason: '改引号' }], [TEXT_REVIEW_POLICY_V5, { before: '"h', after: '“h' }],
+  ]) assert.throws(() => applySpellingReview(bytes, review(policy, change)), /only exact/, `${policy} ${JSON.stringify(change)}`)
 })

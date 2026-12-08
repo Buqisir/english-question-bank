@@ -4,13 +4,18 @@ import { listeningSentenceTargets } from '../../scripts/import-pipeline/listenin
 import { speakerLabel } from '../../scripts/import-pipeline/ocr-line-roles.mjs'
 import { digestJson, exactKeys, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { extractDocxDocumentParagraphs, DOCX_MEDIA_TYPE } from '../paper-canonical/docxSourceAdapter.mjs'
+import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
 export const SPELLING_REVIEW_FILE = 'spelling-review-v1.json'
 export const SPELLING_REVIEW_POLICY = 'spelling-only-v1'
 export const TEXT_REVIEW_POLICY_V2 = 'source-text-review-v2'
 export const TEXT_REVIEW_POLICY = 'source-text-review-v3'
 export const TEXT_REVIEW_POLICY_V4 = 'source-text-review-v4'
-const reviewPolicies = [SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4]
+export const TEXT_REVIEW_POLICY_V5 = 'source-text-review-v5'
+const reviewPolicies = [SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]
+// Policies that keep v3 punctuation/source_mark and v4 terminal_whitespace.
+const punctuationPolicies = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]
+const terminalWhitespacePolicies = [TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]
 
 // Shared by source-flag authoring and final admission. Policies keep their
 // existing envelopes and every legacy apostrophe form; compounds are additive.
@@ -102,6 +107,16 @@ within four paragraphs after the inherited numeric question-stem locator;
 the inherited question-stem sourceLocator is not the option paragraph. Never remove internal
 whitespace, visible characters, answer text, or text from any other field with this category.
 Preserve the original source and prior review. Record a Chinese reason for each exact edit.`
+
+// v5 (Owner 2026-12-08): golden-paper typography is corrected, every edit keeping its original
+// text and reason. Code proposes the edits (shared/paper-qa/goldenTypography.mjs); finalize
+// admits a golden_typography edit only where that function makes the same edit on the original.
+export const TEXT_REVIEW_INSTRUCTIONS_V5 = TEXT_REVIEW_INSTRUCTIONS_V4 + `
+Category golden_typography is proposed by code for straight quotes, straight apostrophes and
+hyphens used as dashes between English words (golden paper: “ ” ‘ ’ and a spaced en dash).
+Keep a proposal only when the English context confirms it; drop one that is a measurement
+(5'6"), code, a quoted source mark or otherwise not typography. Never edit its start, before,
+after or reason: finalize re-derives each from the original target text and rejects any change.`
 
 // Only permit the declared typography operations. The agent still establishes
 // English context; this validator does not infer semantics or author reviews.
@@ -612,13 +627,18 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
     }
     let end = 0
     let corrected = ''
+    let proposals
     for (const correction of target.corrections) {
       const modern = report.schemaVersion !== SPELLING_REVIEW_POLICY
       const whitespace = modern && correction.category === 'whitespace'
       const grammar = modern && correction.category === 'grammar'
-      const punctuation = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4].includes(report.schemaVersion) && correction.category === 'punctuation'
-      const sourceMark = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4].includes(report.schemaVersion) && correction.category === 'source_mark'
-      const terminalWhitespace = report.schemaVersion === TEXT_REVIEW_POLICY_V4 && correction.category === 'terminal_whitespace'
+      const punctuation = punctuationPolicies.includes(report.schemaVersion) && correction.category === 'punctuation'
+      const sourceMark = punctuationPolicies.includes(report.schemaVersion) && correction.category === 'source_mark'
+      const terminalWhitespace = terminalWhitespacePolicies.includes(report.schemaVersion) && correction.category === 'terminal_whitespace'
+      const golden = report.schemaVersion === TEXT_REVIEW_POLICY_V5 && correction.category === 'golden_typography'
+      const goldenValid = golden && (proposals ??= proposeGoldenTypography(target.before)).some(proposal =>
+        proposal.start === correction.start && proposal.before === correction.before
+        && proposal.after === correction.after && proposal.reason === correction.reason)
       const terminalValid = terminalWhitespace
         && exactKeys(correction, ['start', 'before', 'after', 'category', 'certainty', 'reason', 'sourceParagraphLocator'])
         && /^\/groups\/\d+\/questions\/\d+\/options\/\d+\/text$/u.test(target.jsonPointer)
@@ -632,11 +652,12 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
       if (!(terminalWhitespace
           ? terminalValid
           : exactKeys(correction, ['start', 'before', 'after', 'category', 'certainty', 'reason']))
-        || !(correction.category === 'spelling' || whitespace || grammar || punctuation || sourceMark || terminalWhitespace) || correction.certainty !== 'unambiguous'
+        || !(correction.category === 'spelling' || whitespace || grammar || punctuation || sourceMark || terminalWhitespace || golden) || correction.certainty !== 'unambiguous'
         || typeof correction.reason !== 'string' || !correction.reason.trim()
         || !Number.isInteger(correction.start) || correction.start < end
         || typeof correction.before !== 'string' || typeof correction.after !== 'string'
         || (terminalWhitespace ? false
+          : golden ? !goldenValid
           : sourceMark ? !isSourceMarkCorrection(correction.before, correction.after) || !/\p{Script=Han}/u.test(correction.reason)
           : punctuation ? !correction.before.length
             // Retained reports keep the exact typography accepted before apostrophe normalization.
@@ -648,7 +669,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
           : !isSpellingTokenCorrection(correction.before, correction.after))
         || correction.before.toLowerCase() === correction.after.toLowerCase()
         || target.before.slice(correction.start, correction.start + correction.before.length) !== correction.before
-        || (!terminalWhitespace && !punctuation && !sourceMark && (whitespace
+        || (!terminalWhitespace && !punctuation && !sourceMark && !golden && (whitespace
           ? !/\S/u.test(target.before[correction.start - 1] ?? '')
             || !/\S/u.test(target.before[correction.start + correction.before.length] ?? '')
           : /[\p{L}\p{N}'’_-]/u.test(target.before[correction.start - 1] ?? '')
@@ -680,7 +701,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
 export function verifyTerminalWhitespaceSourceEvidence(materializationBytes, reportBytes, documents) {
   const materialization = JSON.parse(new TextDecoder().decode(materializationBytes))
   const report = JSON.parse(new TextDecoder().decode(reportBytes))
-  if (report.schemaVersion !== TEXT_REVIEW_POLICY_V4) return
+  if (!terminalWhitespacePolicies.includes(report.schemaVersion)) return
   const paragraphsByDocument = new Map()
   for (const target of report.targets) {
     for (const correction of target.corrections) {

@@ -120,7 +120,7 @@ This is not a source error or a `source-text-review-v3` punctuation correction.
 
 ### Source-text preprocessing, without intermediate Owner approval
 
-New raw-source workspaces carry `config.spellingReview: "source-text-review-v3"`.
+New raw-source workspaces carry `config.spellingReview: "source-text-review-v5"` (v3 before 2026-12-08).
 Historical `spelling-only-v1` and `source-text-review-v2` records retain their exact replay rules.
 For an Owner-requested correction of an existing paper, preserve its finalized
 report/revision, set the working config to v3 and author a new complete review;
@@ -326,6 +326,14 @@ Missing review or stale/corrupt evidence is an agent-side technical repair, not
 an Owner spelling-approval step. Historical workspaces without the policy remain
 compatible; adding a report explicitly opts their current Candidate into the
 overlay. Do not rewrite an existing finalized revision or claim it was reviewed.
+`source-text-review-v5` (Owner 2026-12-08: 自动改，每处留原文和理由) extends v4 with
+category `golden_typography`: straight double quotes, straight apostrophes and hyphens
+used as dashes between English words become the golden-paper “ ” ‘ ’ and spaced en dash.
+`shared/paper-qa/goldenTypography.mjs` proposes them and `text-review-parts.mjs auto`
+writes them with the exact original span and a Chinese reason; finalize re-derives the
+proposals from the original target and admits only an identical edit, so an Agent may
+drop a proposal (measurements such as 5'6", code) but never alter one. Ambiguous marks
+are not proposed and stay for paper QA (`paper-qa.json`) to report.
 
 ### 当前送审、网页发布（Owner 2026-12-04 定）
 

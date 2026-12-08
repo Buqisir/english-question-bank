@@ -68,3 +68,16 @@ test('both transcript shapes give sentences', () => {
   assert.deepEqual(transcriptSentences({ sentences: [{ en: 'Hi.' }, { en: 'Bye.' }] }), ['Hi.', 'Bye.'])
   assert.deepEqual(transcriptSentences({ transcript: 'W: Hi, Tom.\nM: Bye.\n' }), ['Hi, Tom.', 'Bye.'])
 })
+
+test('a Chinese prompt heard by one engine fails on its own', () => {
+  // 2026 Zhejiang Jan segment 2: Whisper hears 「回答第二小题」 from 0.1 s before to 0.5 s after
+  // the cut; Parakeet outputs nothing there.
+  const whisper = { ...clean, head: words([['回答第二小题', 0.9, 1.5], ...clean.head.map((w) => [w.text, w.start + 0.6, w.end + 0.6])]) }
+  const parakeet = { ...clean, head: words(clean.head.map((w) => [w.text, w.start + 0.6, w.end + 0.6])) }
+  const findings = judgeListeningEdges({ sentences, engines: { P: parakeet, W: whisper }, spill: null }).findings
+  assert.deepEqual(findings.map((f) => [f.ruleId, f.level]), [['L1.cjk-prompt-before-first-word', 'fail']])
+  assert.deepEqual(findings[0].detail, { P: [], W: ['回答第二小题'] })
+  // A Chinese word that ended before the cut start belongs to the previous segment.
+  const before = { ...clean, head: words([['回答', 0.2, 0.9], ...clean.head.map((w) => [w.text, w.start, w.end])]) }
+  assert.deepEqual(judgeListeningEdges({ sentences, engines: { P: clean, W: before }, spill: null }).findings, [])
+})

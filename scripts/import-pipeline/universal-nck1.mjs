@@ -68,7 +68,7 @@ import {
   stageSignalListeningAudio,
 } from './listening-audio.mjs'
 import { buildNck1ReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
-import { TEXT_REVIEW_POLICY } from '../../server/paper-import/spellingReview.mjs'
+import { TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
 import { retireRecoveredSourceBlock } from './recovered-source-block.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -435,7 +435,7 @@ function initializeCompleteSourceSet({
     ...(formatProfileBinding ? { formatProfileBinding } : {}),
     importProfile: 'public-paper-v1',
     pdfProductsRequired: true,
-    spellingReview: TEXT_REVIEW_POLICY,
+    spellingReview: TEXT_REVIEW_POLICY_V5,
     provenance: { paperName, source: provenance, ...examDate },
     universalSourceManifestPath: 'universal-source-manifest.json',
     canonicalRequestPath: manifest.canonicalRequestPath,
