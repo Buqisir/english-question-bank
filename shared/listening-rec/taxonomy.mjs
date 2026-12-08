@@ -30,6 +30,19 @@ export const TRAP_TYPES = Object.freeze({
   other: '其他',
 })
 
+// 「我的错题」里每类坑的 ⓘ 说明：这类错项长什么样、下次听的时候盯什么。
+export const TRAP_HINTS = Object.freeze({
+  ting_ci_lian_xiang: '选项里有录音里出现过的词或近音词，意思却不对。别见词就选，要听整句在说什么。',
+  zhang_guan_li_dai: '选项内容录音里有，但说的是另一个人或另一件事。听的时候记住“谁、对什么”。',
+  fou_ding_zhuan_zhe: '选项被录音明确否定或被 but、actually 推翻。听到否定和转折词，答案多在后面。',
+  shu_zi_ji_suan: '选项是录音里的另一个数字或时间，或要算一下才对。边听边记下所有数字。',
+  shi_tai_wei_fa_sheng: '选项是过去或以后的事，题目问的却是另一个时间。注意时态和 used to、will。',
+  yi_pian_gai_quan: '题目问主旨或目的，选项只是顺带提到的细节。先想整段为什么说这些。',
+  cai_ce_ti_wen: '选项只是有人猜测、提问或建议，不是最后的结论。听到最后确定的说法再选。',
+  ji_hua_bei_gai: '选项是原来的安排，录音后面改了或取消了。听到 change、instead、cancel 要留意。',
+  other: '这道题的错项不属于常见的几类坑，回到原文找答案依据。',
+})
+
 // 听词联想占全部错项一半以上，同陷阱时只算半分，不然它会盖过设问类型和话题。
 export const TRAP_WEIGHTS = Object.freeze({ ting_ci_lian_xiang: 0.5, other: 0 })
 

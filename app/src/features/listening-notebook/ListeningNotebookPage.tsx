@@ -7,24 +7,36 @@ import { Menu } from '../../shared-ui/Menu'
 import { Notice, type NoticeAction } from '../../shared-ui/Notice'
 import { Toast } from '../../shared-ui/Toast'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
-import { moveNotebookItem, NotebookError, notebookErrorCopy, readNotebook, removeNotebookItem, restoreNotebookItem, type NotebookEntry } from './api'
+import { MISTAKES_NOTEBOOK_ID, moveNotebookItem, NotebookError, notebookErrorCopy, readNotebook, removeNotebookItem, restoreNotebookItem, type NotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
 import { practiceUnits, type AnswerState } from './practiceUnits'
 import { NotebookShareDialog } from './NotebookShareDialog'
+import { ListeningMistakesPage } from './ListeningMistakesPage'
 import './listeningNotebook.css'
 
 type Data = Awaited<ReturnType<typeof readNotebook>>
 type Operation = 'up' | 'down' | 'remove' | 'restore'
 type Problem = { text: string; action?: NoticeAction; blocksWrites?: boolean }
 
-export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturnContentReady }: {
+type PageProps = {
   notebookId: string
   userId: string | undefined
   shellNav: AppTopbarNav
   onBack: () => void
   onBrowse: () => void
   onReturnContentReady?: (state: 'pending' | 'ready' | 'unavailable') => void
-}) {
+  /** 我的错题：打开后直接点开这一道（整卷页「记错题」后的「去听一遍」）。 */
+  openMistake?: { paperId: string; questionId: string }
+}
+
+/** 「我的错题」借题本的地址打开（notebookId = mistakes），其余是自己的题本。 */
+export function ListeningNotebookPage(props: PageProps) {
+  return props.notebookId === MISTAKES_NOTEBOOK_ID
+    ? <ListeningMistakesPage userId={props.userId} shellNav={props.shellNav} onBack={props.onBack} onReturnContentReady={props.onReturnContentReady} openFirst={props.openMistake} />
+    : <NotebookPage {...props} />
+}
+
+function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturnContentReady }: PageProps) {
   const [data, setData] = useState<Data | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [busy, setBusy] = useState<{ ids: string[]; operation: Operation } | null>(null)

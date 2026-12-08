@@ -2,14 +2,15 @@
 //   POST /api/listening-attempts             核对答案后记作答
 //   GET  /api/listening-recommendations      按一道错题推 3 段同类材料（mode=new 只推没做过的，mode=seen 只在做过的里挑）
 //   GET  /api/listening-recommendations/material  学生点「练这段 / 加入题本」时再取那一段的题和录音
+//   GET  /api/listening-mistakes             我的错题（第二刀）：最近一次还错的题，按掉进的坑分组
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（只限 Owner）
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
-import { STEM_TYPES, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
-import { attemptedMaterials, recordAttempts } from './attempts.mjs'
+import { STEM_TYPES, TRAP_HINTS, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
+import { attemptedMaterials, currentMistakes, recordAttempts } from './attempts.mjs'
 import { rankMaterials, seedOf } from './rank.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
@@ -30,15 +31,15 @@ function attemptItems(input) {
     throw invalid(`一次记 1 到 ${MAX_ATTEMPTS} 道题。`)
   }
   return input.items.map(item => {
-    const { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice } = item || {}
+    const { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice, marked = false } = item || {}
     if (typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId)
       || typeof groupId !== 'string' || !groupId || typeof questionId !== 'string' || !QUESTION_ID_PATTERN.test(questionId)
       || !Number.isSafeInteger(sourceAssetVersion) || sourceAssetVersion < 1
       || typeof publicationDigest !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(publicationDigest)
-      || !(choice === null || (typeof choice === 'string' && /^[A-D]$/.test(choice)))) {
+      || !(choice === null || (typeof choice === 'string' && /^[A-D]$/.test(choice))) || typeof marked !== 'boolean') {
       throw invalid('作答缺少精确的试卷版本、题目或选项。')
     }
-    return { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice }
+    return { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice, marked }
   })
 }
 
@@ -85,17 +86,32 @@ function withUserDb(context, readOnly, action) {
 function saveAttempts({ context, input }) {
   const items = attemptItems(input)
   const projection = createListeningNotebookProjection(context)
-  const attempts = items.map(item => {
-    const { choice, ...source } = item
+  const attempts = []
+  const answeredCorrectly = []
+  for (const item of items) {
+    const { choice, marked, ...source } = item
     const selected = projection.selection(source)
     if (choice && !selected.question.options.some(option => option.label === choice)) throw invalid('所选选项不属于这道题。')
     const segmentId = selected.audio?.segmentId ?? selected.material?.segmentId
     if (!segmentId) throw requestError(409, 'LISTENING_REC_SEGMENT_UNAVAILABLE', '这道题找不到对应的录音段。')
     const answer = selected.question.answer
-    return { ...source, segmentId, choice, correct: choice && answer ? choice === answer : null }
-  })
-  const recorded = withUserDb(context, false, (db, userId) => recordAttempts(db, userId, attempts))
-  return { recorded }
+    // 自己记的错题（考完在整卷页记）：选的其实是正确答案就不记，告诉学生是哪几道；选「忘了」也算错题。
+    if (marked && choice && choice === answer) {
+      answeredCorrectly.push(source.questionId)
+      continue
+    }
+    attempts.push({ ...source, segmentId, choice, marked, correct: marked ? false : choice && answer ? choice === answer : null })
+  }
+  const recorded = attempts.length ? withUserDb(context, false, (db, userId) => recordAttempts(db, userId, attempts)) : 0
+  return { recorded, answeredCorrectly }
+}
+
+/** 这道错题选的错项掉进了哪类坑；标签版本和作答时的版本不一样就不算（选项字母可能变了）。 */
+function trapOf(snapshot, { paperId, questionId, choice, sourceAssetVersion }) {
+  const labels = snapshot?.labels.get(paperId)
+  if (!choice || !labels || labels.sourceAssetVersion !== sourceAssetVersion) return null
+  const trap = labels.questions[questionId]?.traps[choice]
+  return trap && Object.hasOwn(TRAP_TYPES, trap) ? trap : null
 }
 
 function recommendations({ context, url }) {
@@ -103,8 +119,9 @@ function recommendations({ context, url }) {
   const questionId = url.searchParams.get('questionId') ?? ''
   const choice = url.searchParams.get('choice') || null
   const mode = url.searchParams.get('mode') ?? 'new'
+  const focus = url.searchParams.get('focus') ?? 'similar'
   if (!PAPER_ID_PATTERN.test(paperId) || !QUESTION_ID_PATTERN.test(questionId)
-    || (choice !== null && !/^[A-D]$/.test(choice)) || !['new', 'seen'].includes(mode)) {
+    || (choice !== null && !/^[A-D]$/.test(choice)) || !['new', 'seen'].includes(mode) || !['similar', 'trap'].includes(focus)) {
     throw invalid('缺少种子题或参数不对。')
   }
   const store = context.listeningRecLabelStore
@@ -118,9 +135,14 @@ function recommendations({ context, url }) {
     return Boolean(row && row.source_asset_version === snapshot.labels.get(id)?.sourceAssetVersion)
   }
   if (!readable(paperId)) return { available: false, mode, seed: null, materials: [] }
-  const attempted = withUserDb(context, true, (db, userId) => attemptedMaterials(db, userId))
+  const { attempted, mistakes } = withUserDb(context, true, (db, userId) => ({
+    attempted: attemptedMaterials(db, userId), mistakes: currentMistakes(db, userId),
+  }))
+  // 同一类坑现在还错着几道（这一道 + 别的题；这一道的作答可能还在路上，不从库里数它）：到 2 道起，核对页温和提示一次。
+  const trapMisses = seed.trap ? 1 + mistakes.filter(item => !(item.paperId === paperId && item.questionId === questionId)
+    && trapOf(snapshot, item) === seed.trap).length : 0
   const materials = []
-  for (const candidate of rankMaterials(snapshot, seed, { mode, attempted, limit: RECOMMENDATIONS })) {
+  for (const candidate of rankMaterials(snapshot, seed, { mode, attempted, limit: RECOMMENDATIONS, sameTrapOnly: focus === 'trap' })) {
     const { material } = candidate
     if (!readable(material.paperId)) continue
     materials.push({
@@ -137,7 +159,38 @@ function recommendations({ context, url }) {
       stemType: { id: seed.stemType, label: STEM_TYPES[seed.stemType] },
       trap: seed.trap ? { id: seed.trap, label: TRAP_TYPES[seed.trap] } : null,
     },
+    trapMisses,
     materials,
+  }
+}
+
+function mistakes({ context }) {
+  const snapshot = context.listeningRecLabelStore?.getSnapshot()
+  const items = withUserDb(context, true, (db, userId) => currentMistakes(db, userId))
+  const titles = new Map((snapshot?.materials ?? []).map(material => [material.paperId, material.paperTitle]))
+  const groups = new Map()
+  for (const item of items) {
+    const trap = trapOf(snapshot, item)
+    const key = trap ?? 'unlabelled'
+    if (!groups.has(key)) {
+      groups.set(key, {
+        trap: trap ? { id: trap, label: TRAP_TYPES[trap], hint: TRAP_HINTS[trap] } : null,
+        items: [],
+      })
+    }
+    const stemType = snapshot?.labels.get(item.paperId)?.questions[item.questionId]?.stemType
+    groups.get(key).items.push({
+      ...item,
+      paperTitle: titles.get(item.paperId) ?? null,
+      questionNo: Number(item.questionId.split(':').at(-1)),
+      stemType: stemType ? { id: stemType, label: STEM_TYPES[stemType] } : null,
+    })
+  }
+  // 最常掉的坑排前面；「其他」和没标的放最后。
+  const rank = group => (!group.trap ? 2 : group.trap.id === 'other' ? 1 : 0)
+  return {
+    total: items.length,
+    groups: [...groups.values()].sort((a, b) => rank(a) - rank(b) || b.items.length - a.items.length),
   }
 }
 
@@ -190,6 +243,7 @@ export function createListeningRecRoutes() {
     userRoute('POST', /^\/api\/listening-attempts$/, saveAttempts, { json: true }),
     userRoute('GET', /^\/api\/listening-recommendations$/, recommendations),
     userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial),
+    userRoute('GET', /^\/api\/listening-mistakes$/, mistakes),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
   ]
 }

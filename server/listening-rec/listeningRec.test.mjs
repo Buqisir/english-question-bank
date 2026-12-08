@@ -6,7 +6,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { runRoutes } from '../router/index.mjs'
-import { attemptedMaterials, ensureListeningAttemptsShape, recordAttempts } from './attempts.mjs'
+import { attemptedMaterials, currentMistakes, ensureListeningAttemptsShape, recordAttempts } from './attempts.mjs'
 import { createListeningRecLabelStore, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
 import { createListeningRecRoutes } from './routes.mjs'
@@ -130,6 +130,10 @@ test('ranking: same stem type and trap first, then stem only, then topic; same p
     assert.equal(commonRanked[0].material.paperId, 'paper-c')
     assert.equal(commonRanked[0].score, 3 + 1 + 0.5)
 
+    // 我的错题「同坑新题」：只要同一类坑的材料（paper-c 只是同设问，不要）。
+    assert.deepEqual(rankMaterials(snapshot, seed, { sameTrapOnly: true }).map(item => materialKey(item.material.paperId, item.material.segmentId)),
+      ['paper-b|listening-text-2'])
+
     const duplicate = seedOf(snapshot, { paperId: 'paper-seed', questionId: 'question:listening:2', choice: null })
     assert.ok(!rankMaterials(snapshot, duplicate).some(item => item.material.paperId === 'paper-c' && item.material.segmentId === 'listening-text-2'),
       'the same recording in another paper is not a recommendation')
@@ -162,6 +166,27 @@ test('attempts: recorded per user, practised materials keyed by paper and segmen
   assert.deepEqual([...attemptedMaterials(db, 'u1')], ['paper-b|listening-text-2'])
   assert.deepEqual(db.prepare('SELECT choice_label, correct FROM listening_attempts WHERE user_id = ? ORDER BY question_id').all('u1')
     .map(row => [row.choice_label, row.correct]), [['A', 1], [null, null]])
+})
+
+test('mistakes: only the latest attempt counts, with the other choices of that check', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  const base = { paperId: 'paper-b', groupId: 'group:paper-b:listening', sourceAssetVersion: 1, segmentId: 'listening-text-2' }
+  recordAttempts(db, 'u1', [
+    { ...base, questionId: 'question:listening:2', choice: 'A', correct: false },
+    { ...base, questionId: 'question:listening:3', choice: 'C', correct: false },
+  ], '2026-12-08T01:00:00.000Z')
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:2', choice: 'B', correct: true }], '2026-12-08T02:00:00.000Z')
+  recordAttempts(db, 'u2', [{ ...base, questionId: 'question:listening:2', choice: 'A', correct: false }], '2026-12-08T03:00:00.000Z')
+  const mistakes = currentMistakes(db, 'u1')
+  assert.deepEqual(mistakes.map(item => [item.questionId, item.choice]), [['question:listening:3', 'C']], 'redone correctly drops out')
+  assert.deepEqual(mistakes[0].segmentChoices, { 'question:listening:2': 'B', 'question:listening:3': 'C' })
+  assert.equal(mistakes[0].marked, false)
+
+  // 考完在整卷页自己记的错题：「忘了选什么」也算。
+  recordAttempts(db, 'u1', [{ ...base, segmentId: 'listening-text-1', questionId: 'question:listening:1', choice: null, correct: false, marked: true }], '2026-12-08T04:00:00.000Z')
+  const marked = currentMistakes(db, 'u1')[0]
+  assert.deepEqual([marked.questionId, marked.choice, marked.marked], ['question:listening:1', null, true])
 })
 
 async function call(method, pathname, body, context) {
@@ -199,6 +224,24 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     const human = { session: { role: 'member', accountKind: 'human' }, listeningRecLabelStore: store }
     const bad = await call('GET', '/api/listening-recommendations?paperId=paper-seed&questionId=1', null, human)
     assert.equal(bad.status, 400)
+    const db = new DatabaseSync(':memory:')
+    ensureListeningAttemptsShape(db)
+    recordAttempts(db, 'u1', [
+      { paperId: 'paper-b', groupId: 'group:paper-b:listening', sourceAssetVersion: 1, segmentId: 'listening-text-2', questionId: 'question:listening:3', choice: 'C', correct: false },
+      { paperId: 'paper-b', groupId: 'group:paper-b:listening', sourceAssetVersion: 1, segmentId: 'listening-text-2', questionId: 'question:listening:2', choice: 'A', correct: false },
+      { paperId: 'paper-x', groupId: 'group:paper-x:listening', sourceAssetVersion: 1, segmentId: 'listening-text-1', questionId: 'question:listening:1', choice: 'A', correct: false },
+    ])
+    const withDb = { ...human, openUserDatabase: () => ({ prepare: sql => db.prepare(sql), exec: sql => db.exec(sql), close() {} }), resolveDataUserId: () => 'u1' }
+    const mine = await call('GET', '/api/listening-mistakes', null, withDb)
+    assert.equal(mine.status, 200)
+    assert.equal(mine.payload.total, 3)
+    assert.deepEqual(mine.payload.groups.map(group => [group.trap?.id ?? null, group.items.length]), [['zhang_guan_li_dai', 1], [null, 2]],
+      'labelled traps first; unlabelled papers and options last')
+    assert.equal(mine.payload.groups[0].items[0].paperTitle, 'Title paper-b')
+    assert.equal(mine.payload.groups[0].items[0].stemType.label, '原因')
+    assert.ok(mine.payload.groups[0].trap.hint)
+    assert.equal((await call('GET', '/api/listening-mistakes', null, { listeningRecLabelStore: store })).status, 401)
+
     const unknown = await call('GET', '/api/listening-recommendations?paperId=paper-x&questionId=question:listening:1', null, human)
     assert.deepEqual(unknown.payload, { available: false, mode: 'new', seed: null, materials: [] })
 

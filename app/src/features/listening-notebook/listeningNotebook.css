@@ -581,3 +581,68 @@
 .material-sheet[data-dragging] > .eqb-docked-sheet-peek {
   display: none;
 }
+
+/* 我的错题（Spec v2 第二刀） */
+.notebook-mistakes-entry {
+  margin-bottom: var(--eqb-space-2);
+}
+
+.mistake-group {
+  display: grid;
+  gap: var(--eqb-space-2);
+  margin-top: var(--eqb-space-5);
+}
+
+.mistake-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.mistake-group-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.mistake-opened-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2);
+  margin: 0 0 var(--eqb-space-3);
+  color: var(--eqb-color-text-muted);
+}
+
+/* 整卷页「记错题」 */
+.mark-mistakes-list {
+  display: grid;
+}
+
+.mark-mistakes-list {
+  gap: var(--eqb-space-1);
+}
+
+.mark-mistakes-question {
+  display: grid;
+  gap: var(--eqb-space-1);
+}
+
+.mark-mistakes-options {
+  display: grid;
+  gap: var(--eqb-space-1);
+  margin: 0 0 var(--eqb-space-2) var(--eqb-space-5);
+  padding: 0;
+  border: 0;
+}
+
+.mark-mistakes-options legend {
+  padding: 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
+}
+
+.mark-mistakes-question > .notebook-choice > span:first-of-type {
+  flex: none;
+  white-space: nowrap;
+}

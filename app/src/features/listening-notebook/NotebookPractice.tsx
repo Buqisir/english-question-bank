@@ -7,7 +7,7 @@ import { Surface } from '../../shared-ui/Surface'
 import { Toast } from '../../shared-ui/Toast'
 import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
 import { AddNotebookDialog, type NotebookSelection } from './AddNotebookDialog'
-import { recordListeningAttempts, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarMaterial } from './api'
+import { recordListeningAttempts, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarFocus, type SimilarMaterial } from './api'
 import { MaterialPractice } from './MaterialPractice'
 import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit } from './practiceUnits'
 import { SimilarSuggestions } from './SimilarPractice'
@@ -155,7 +155,7 @@ function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonEleme
 
 
 export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoose, onAudio,
-  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar }: {
+  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false }: {
   units: readonly PracticeUnit[]
   current: PracticeUnit
   answerKeyFor: (item: SharedNotebookEntry) => string
@@ -167,7 +167,16 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   renderUnitActions?: (unit: PracticeUnit, row: number) => ReactNode
   headingRef?: Ref<HTMLHeadingElement>
   /** 自己的题本：核对时记作答，有错题时给「再练同类」。分享页不给。 */
-  similar?: { userId: string | undefined; notebookId: string; onItemsAdded: (notebookId: string, items: NotebookEntry[]) => void }
+  similar?: {
+    userId: string | undefined
+    /** 加入题本时默认选中的题本。 */
+    notebookId?: string
+    onItemsAdded?: (notebookId: string, items: NotebookEntry[]) => void
+    /** trap：「我的错题」里只推同一类坑的新题。 */
+    focus?: SimilarFocus
+  }
+  /** 只练这一段（我的错题点开一道）：不给题单和上一段 / 下一段。 */
+  single?: boolean
 }) {
   const index = units.findIndex(unit => unit.id === current.id)
   const lead = current.items[0]
@@ -185,7 +194,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   const [adding, setAdding] = useState<NotebookSelection | null>(null)
   const [added, setAdded] = useState<string | null>(null)
   const similarBlock = similar && ((seed: Parameters<typeof SimilarSuggestions>[0]['seed']) =>
-    <SimilarSuggestions seed={seed} onPractise={material => { setExtra({ ...material, unitId: current.id }); window.scrollTo({ top: 0 }) }}
+    <SimilarSuggestions seed={seed} focus={similar.focus} onPractise={material => { setExtra({ ...material, unitId: current.id }); window.scrollTo({ top: 0 }) }}
       onAdd={(material, trigger) => setAdding(notebookSelectionOf(material, trigger))} />)
   const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
     <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
@@ -196,10 +205,10 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
     <header className="notebook-practice-head">
       <div>
         <h2 id="notebook-question" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{current.title}</h2>
-        <p className="notebook-muted">{[paperTitle, `第 ${index + 1} / ${units.length} 段`].filter(Boolean).join(' · ')}</p>
+        <p className="notebook-muted">{[paperTitle, !single && `第 ${index + 1} / ${units.length} 段`].filter(Boolean).join(' · ')}</p>
       </div>
-      <Button tone="strong" ref={listButton} aria-expanded={listOpen} aria-haspopup="dialog"
-        onClick={() => setListOpen(value => !value)}>题单 · {units.length} 段</Button>
+      {!single && <Button tone="strong" ref={listButton} aria-expanded={listOpen} aria-haspopup="dialog"
+        onClick={() => setListOpen(value => !value)}>题单 · {units.length} 段</Button>}
     </header>
     <Popover open={listOpen} onClose={() => setListOpen(false)} anchorRef={listButton} label="题单" placement="bottom-end"
       className="notebook-unit-popover">
@@ -221,8 +230,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
     </Popover>
     {extra ? <>
       <div className="notebook-similar-bar">
-        <Button tone="strong" size="sm" onClick={() => setExtra(null)}>回到题本</Button>
-        <span><b>再练同类</b> · {[extra.paperTitle, materialHeading(extra.entries)].filter(Boolean).join(' · ')}</span>
+        <Button tone="strong" size="sm" onClick={() => setExtra(null)}>{single ? '回到这道错题' : '回到题本'}</Button>
+        <span><b>{similar?.focus === 'trap' ? '同坑新题' : '再练同类'}</b> · {[extra.paperTitle, materialHeading(extra.entries)].filter(Boolean).join(' · ')}</span>
         <Button tone="strong" size="sm" onClick={event => setAdding(notebookSelectionOf(extra, event.currentTarget))}>加入题本</Button>
       </div>
       {practise(extra.entries, similarAnswerKey)}
@@ -230,10 +239,10 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
       : material ? practise(material, answerKeyFor)
       : lead.availability !== 'unavailable' && <NotebookPractice key={`${answerKeyFor(lead)}:${lead.availability}`} memory={memory}
         answerKey={answerKeyFor(lead)} entry={lead} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio} />}
-    <div className="notebook-controls notebook-turn">
+    {!single && <div className="notebook-controls notebook-turn">
       <Button tone="strong" disabled={index <= 0} onClick={() => choose(units[index - 1].id)}>上一段</Button>
       <Button tone="strong" disabled={index >= units.length - 1} onClick={() => choose(units[index + 1].id)}>下一段</Button>
-    </div>
+    </div>}
     {similar && adding && <AddNotebookDialog selection={adding} defaultNotebookId={similar.notebookId}
       onClose={() => setAdding(null)} onAdded={setAdded} onItemsAdded={similar.onItemsAdded} />}
     {similar && <Toast kind="success" message={added} token={added} duration={4000} onClose={() => setAdded(null)} />}

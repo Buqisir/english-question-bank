@@ -7,7 +7,7 @@ import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
-import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, renameNotebook, validNotebookName, type Notebook } from './api'
+import { createNotebook, deleteNotebook, listNotebooks, MISTAKES_NOTEBOOK_ID, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
 import './listeningNotebook.css'
 
 type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook }
@@ -16,6 +16,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   const [notebooks, setNotebooks] = useState<Notebook[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [mistakes, setMistakes] = useState<number | null>(null)
   const [edit, setEdit] = useState<Edit | null>(null)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -32,6 +33,13 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     })
     return () => { active = false }
   }, [attempt])
+
+  // 我的错题（Spec v2 第二刀）放在题本列表最上面；读不到就不出这一行，不挡题本。
+  useEffect(() => {
+    const controller = new AbortController()
+    readMistakes(controller.signal).then(result => setMistakes(result.total)).catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   function openEdit(next: Edit, trigger: HTMLElement | null) {
     returnFocus.current = () => trigger?.isConnected ? trigger : heading.current
@@ -72,6 +80,12 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       <h2 id="notebook-collection-heading" ref={heading} tabIndex={-1}>听力题本</h2>
       {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
     </div>
+    {mistakes !== null && <RowList aria-label="我的错题" className="notebook-mistakes-entry">
+      <Row action={{ kind: 'link', href: notebookHref(MISTAKES_NOTEBOOK_ID), label: '我的错题', onNavigate: () => onOpen(MISTAKES_NOTEBOOK_ID) }}>
+        <span className="notebook-row-title">我的错题</span>
+        <span className="notebook-muted">{mistakes} 道</span>
+      </Row>
+    </RowList>}
     {loadError ? <Notice kind="error" action={{ label: '重试', onClick: () => {
       setLoadError('')
       setAttempt(value => value + 1)
