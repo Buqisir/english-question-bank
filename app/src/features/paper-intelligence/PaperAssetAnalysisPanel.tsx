@@ -36,7 +36,7 @@ export function PaperAssetAnalysisPanel({
     return (
       <div className="pi-ps-analysis-empty">
         <ObjectiveTeachingContent content={teachingContent ?? null} />
-        <p>点击左侧题目查看解析</p>
+        <p>选一道题看讲评</p>
       </div>
     )
   }

@@ -103,7 +103,7 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
       tab?.close()
       setManualCopy(text)
       setContinueUrl(threadUrl)
-      setNotice('浏览器未允许复制。手动复制下面的信息，再去 Amp 粘贴。')
+      setNotice('浏览器没让复制。手动复制下面的信息，再到 Amp 粘贴。')
       setBusy(false)
       return
     }
@@ -117,12 +117,12 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
       }
     }
     if (opened) {
-      setNotice('已复制试卷信息。在 Amp 粘贴后直接聊，尚未发送消息。')
+      setNotice('已复制。到 Amp 粘贴就能聊，还没发出。')
     } else if (threadUrl) {
       setContinueUrl(threadUrl)
-      setNotice('已复制试卷信息。浏览器未打开新标签，请点下面的链接。')
+      setNotice('已复制。新标签没打开，点下面的链接。')
     } else {
-      setNotice('已复制试卷信息。这份卷尚未关联线程，先在 Amp 粘贴给我。')
+      setNotice('已复制。这份卷还没关联线程，到 Amp 粘贴给我。')
     }
     setBusy(false)
   }

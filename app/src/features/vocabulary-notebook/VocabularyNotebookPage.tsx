@@ -278,8 +278,8 @@ function NotebookSheet({
         onClose={() => setRemoval(null)}
         title={removal?.context ? `删除「${removal.entry.headword}」的例句？` : `删除词条「${removal?.entry.headword || ''}」？`}
         description={removal?.context
-          ? '此操作不可恢复。如果这是最后一条例句，词条也会一并删除。'
-          : `词条及其 ${removal?.entry.contexts.length ?? 0} 条例句将一并删除。此操作不可恢复。`}
+          ? '删掉后找不回。这是最后一条例句时，词条一起删。'
+          : `词条及其 ${removal?.entry.contexts.length ?? 0} 条例句一起删，删掉后找不回。`}
         returnFocus={() => returnFocus.current?.()}
         cancel={{ label: '取消' }}
         confirm={{ label: verifying ? '核实结果' : removal?.context ? '删除例句' : '删除词条', busy,

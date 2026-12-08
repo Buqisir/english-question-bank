@@ -25,6 +25,11 @@ export const FIRST_USE_TIPS = {
     body: '给学生看英文，他说出中文意思，你判对错。答错的词会留下，可以生成错词听写。',
     where: '听写工作台「看词说义」。玩法只有第一次需要讲。',
   },
+  'match-game': {
+    title: '怎么玩？',
+    body: '翻两张卡，英文和它的中文意思对上就消掉。点到英文卡会读一遍。',
+    where: '学生趣味练习「翻牌消消乐」。玩法只有第一次需要讲。',
+  },
 } satisfies Record<string, FirstUseTipEntry>
 
 export type FirstUseTipId = keyof typeof FIRST_USE_TIPS

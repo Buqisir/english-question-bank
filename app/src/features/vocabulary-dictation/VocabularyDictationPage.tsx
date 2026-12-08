@@ -504,7 +504,7 @@ export function VocabularyDictationPage({
                 <span className={status === 'playing' ? 'is-playing' : undefined} aria-hidden="true"><i /><i /><i /></span>
               </div>
               <p className={status === 'error' ? 'vocabulary-dictation-status is-error' : 'vocabulary-dictation-status'}>{statusText}</p>
-              <p className="vocabulary-dictation-instruction">请在纸上写下英文单词、词性和一个中文义。</p>
+              <p className="vocabulary-dictation-instruction">在纸上写英文单词、词性和一个中文义。</p>
               <div
                 className="vocabulary-dictation-progress"
                 role="progressbar"

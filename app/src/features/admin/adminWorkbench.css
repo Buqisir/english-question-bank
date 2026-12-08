@@ -14,13 +14,6 @@
   margin: 0;
 }
 
-.admin-workbench-head p {
-  color: var(--eqb-color-text-muted);
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 8px 0 0;
-}
-
 :is(.agent-tokens, .agent-reports) {
   margin-top: 32px;
   color: var(--eqb-color-text);
