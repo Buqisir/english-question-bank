@@ -112,11 +112,11 @@
   overflow-y: auto;
 }
 
-/* 作答时一栏居中，读题、听录音不用扫过整页宽（原型第二版）。 */
+/* 作答时一栏居中，宽同一张纸（--eqb-paper-width），读题、听录音不用扫过整页宽（原型第二版）。 */
 .notebook-shell:has(.material-practice[data-phase='answer']) > :is(.notebook-heading, .eqb-notice),
 .notebook-practice:has(> .material-practice[data-phase='answer']) {
   width: 100%;
-  max-width: 808px;
+  max-width: var(--eqb-paper-width);
   margin-inline: auto;
   box-sizing: border-box;
 }
