@@ -20,6 +20,7 @@ import {
   closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync,
   readdirSync, renameSync, rmSync, statfsSync, unlinkSync, writeSync,
 } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -111,17 +112,26 @@ function processAlive(pid) {
   try { process.kill(pid, 0); return true } catch (error) { return error.code === 'EPERM' }
 }
 
-export function acquirePruneLock(filesRoot, { owner = 'cli' } = {}) {
+// reclaimStale: a run that will delete may take over a lock whose writer died
+// or that is older than LOCK_STALE_MS. A dry run passes false, so it only ever
+// creates and removes its own lock, and stops on any lock it finds.
+export function acquirePruneLock(filesRoot, { owner = 'cli', reclaimStale = true } = {}) {
   const lockPath = path.join(filesRoot, PRUNE_LOCK_FILE)
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const fd = openSync(lockPath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, 0o600)
-      writeSync(fd, JSON.stringify({ pid: process.pid, owner, at: new Date().toISOString() }))
+      const content = JSON.stringify({ pid: process.pid, owner, at: new Date().toISOString(), token: randomUUID() })
+      writeSync(fd, content)
       closeSync(fd)
       let released = false
       return () => {
         if (released) return
         released = true
+        // Remove the lock only while it is still ours: another run may have taken
+        // it over as stale, and its lock must stay.
+        let current
+        try { current = readFileSync(lockPath, 'utf8') } catch (error) { if (error.code === 'ENOENT') return; throw error }
+        if (current !== content) return
         try { unlinkSync(lockPath) } catch (error) { if (error.code !== 'ENOENT') throw error }
       }
     } catch (error) {
@@ -131,11 +141,11 @@ export function acquirePruneLock(filesRoot, { owner = 'cli' } = {}) {
       // Only a lock whose writer is gone on this host is stale.
       // A pid can be reused, so a lock older than LOCK_STALE_MS is stale too.
       const expired = Date.parse(holder?.at) < Date.now() - LOCK_STALE_MS
-      if (attempt === 0 && Number.isInteger(holder?.pid) && (!processAlive(holder.pid) || expired)) {
+      if (reclaimStale && attempt === 0 && Number.isInteger(holder?.pid) && (!processAlive(holder.pid) || expired)) {
         try { unlinkSync(lockPath) } catch (unlinkError) { if (unlinkError.code !== 'ENOENT') throw unlinkError }
         continue
       }
-      throw pruneError('IMPORT_OPS_PRUNE_LOCKED', `Another prune holds ${lockPath}${holder ? ` (pid ${holder.pid}, ${holder.owner})` : ''}`)
+      throw pruneError('IMPORT_OPS_PRUNE_LOCKED', `Another prune holds ${lockPath}${holder ? ` (pid ${holder.pid}, ${holder.owner}, since ${holder.at})` : ''}`)
     }
   }
   throw pruneError('IMPORT_OPS_PRUNE_LOCKED', `Another prune holds ${lockPath}`)

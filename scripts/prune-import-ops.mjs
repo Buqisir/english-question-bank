@@ -40,14 +40,15 @@ const options = {
 }
 const MiB = bytes => Math.round(bytes / 1048576 * 10) / 10
 
+const apply = args.has('--apply') || (args.has('--auto') && readPrunePolicy(options.filesRoot) === 'apply')
 let release
 try {
-  release = acquirePruneLock(options.filesRoot, { owner: args.has('--auto') ? 'service' : 'cli' })
+  // Only a run that will delete takes over a stale lock; a dry run stops on any lock.
+  release = acquirePruneLock(options.filesRoot, { owner: args.has('--auto') ? 'service' : 'cli', reclaimStale: apply })
 } catch (error) {
   console.error(`${error.code || 'ERROR'}: ${error.message}`)
   process.exit(3)
 }
-const apply = args.has('--apply') || (args.has('--auto') && readPrunePolicy(options.filesRoot) === 'apply')
 let exitCode = 0
 try {
   if (args.has('--enable-auto') || args.has('--disable-auto')) {

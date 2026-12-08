@@ -8,7 +8,8 @@
 //      publication records; young blobs stay; others go;
 //   4. apply re-checks inside the transaction (a revision made latest after the
 //      plan stays); records the prune; the store answers 410, not 500;
-//   5. one exclusive lock; the CLI dry run deletes nothing; --auto obeys the policy;
+//   5. one exclusive lock; a dry run never removes a lock it did not create; the CLI
+//      dry run deletes nothing; --auto obeys the policy;
 //   6. the root scan pages in short statements: a busy_timeout=0 writer (as in
 //      the service) is never blocked for longer than one small batch;
 //   7. the scan holds one batch in memory: 400 MB of rows pass through a
@@ -219,6 +220,32 @@ try {
   assert.equal(cli('--disable-auto').status, 0)
   assert.ok(!existsSync(path.join(filesRoot, PRUNE_POLICY_FILE)))
   assert.equal(cli('--bogus').status, 2)
+
+  // A dry run never removes a lock it did not create, even a stale one;
+  // a deleting run takes over a stale lock, and the old holder's release
+  // then leaves the new lock in place.
+  const lockPath = path.join(filesRoot, '.prune.lock')
+  const deadPid = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' }).stdout
+  const staleLock = JSON.stringify({ pid: Number(deadPid), owner: 'cli', at: new Date(Date.now() - 13 * 3600_000).toISOString() })
+  writeFileSync(lockPath, staleLock)
+  const blocked = cli('--include-orphans')
+  assert.equal(blocked.status, 3, 'a dry run stops on an existing lock')
+  assert.match(blocked.stderr, /IMPORT_OPS_PRUNE_LOCKED/)
+  assert.equal(readFileSync(lockPath, 'utf8'), staleLock, 'the dry run leaves the stale lock alone')
+  assert.throws(() => acquirePruneLock(filesRoot, { reclaimStale: false }), { code: 'IMPORT_OPS_PRUNE_LOCKED' })
+  assert.equal(readFileSync(lockPath, 'utf8'), staleLock)
+  const firstRelease = acquirePruneLock(filesRoot)
+  assert.notEqual(readFileSync(lockPath, 'utf8'), staleLock, 'a deleting run takes over the stale lock')
+  const taken = readFileSync(lockPath, 'utf8')
+  rmSync(lockPath)
+  writeFileSync(lockPath, staleLock)
+  const secondRelease = acquirePruneLock(filesRoot)
+  const second = readFileSync(lockPath, 'utf8')
+  firstRelease()
+  assert.equal(readFileSync(lockPath, 'utf8'), second, 'releasing never removes a lock someone else now holds')
+  secondRelease()
+  assert.ok(!existsSync(lockPath), 'a run removes its own lock')
+  assert.notEqual(taken, second)
 
   // The schedule is off by env and otherwise starts unref'd without running.
   const spawned = []
