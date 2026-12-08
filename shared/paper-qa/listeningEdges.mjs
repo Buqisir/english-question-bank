@@ -97,7 +97,6 @@ function cjkBeforeFirst(words, head) {
   const { headLeadSeconds: lead, boundaryTolerance, maxFirstWordSeconds } = LISTENING_EDGE
   const limit = lead + (head ? head.firstStart : maxFirstWordSeconds)
   return words.filter((word) => CJK_WORD.test(word.text) && word.end > lead + boundaryTolerance && word.start < limit)
-    .map((word) => word.text)
 }
 
 function headOf(words, first) {
@@ -108,10 +107,10 @@ function headOf(words, first) {
     if (score >= Math.min(firstWordsMatched, first.length)) {
       return {
         firstStart: round(words[i].start - lead),
-        extra: words.slice(0, i).filter((word) => word.end > lead + boundaryTolerance).map((word) => word.text),
+        extra: words.slice(0, i).filter((word) => word.end > lead + boundaryTolerance),
         // A Chinese prompt across the cut is reported by L1.cjk-prompt-before-first-word.
         straddle: words.filter((word) => word.start < lead - boundaryTolerance && word.end > lead + boundaryTolerance
-          && !CJK_WORD.test(word.text)).map((word) => word.text),
+          && !CJK_WORD.test(word.text)),
       }
     }
   }
@@ -147,17 +146,26 @@ export function judgeListeningEdges({ sentences, engines, spill }) {
   }
   // One engine is enough: the English-only engine cannot hear Chinese at all.
   const cjk = (entry) => entry.cjk.length > 0
+  const texts = (list) => list?.map((word) => word.text)
   if (bySome(cjk)) findings.push({ ruleId: 'L1.cjk-prompt-before-first-word', level: 'fail', message: '开头混入中文提示语',
-    detail: Object.fromEntries(names.map((name) => [name, per[name].cjk])) })
-  const extra = (entry) => entry.head?.extra.length > 0 && !cjk(entry)
+    detail: Object.fromEntries(names.map((name) => [name, texts(per[name].cjk)])) })
+  // Once a Chinese prompt is found, any engine's words in the same time span are that prompt
+  // misheard (Parakeet: 「With a teacher tea.」), not separate findings.
+  const prompt = names.flatMap((name) => per[name].cjk)
+  const inPrompt = (word) => prompt.some((cue) => word.start < cue.end && cue.start < word.end)
+  for (const name of names) {
+    const head = per[name].head
+    if (head) per[name].head = { ...head, extra: head.extra.filter((word) => !inPrompt(word)), straddle: head.straddle.filter((word) => !inPrompt(word)) }
+  }
+  const extra = (entry) => entry.head?.extra.length > 0
   if (bySome(extra)) add('L1.words-before-first-word', byAll(extra), '起点到原文稿首词之间识别出别的词',
-    Object.fromEntries(names.map((name) => [name, per[name].head?.extra])))
+    Object.fromEntries(names.map((name) => [name, texts(per[name].head?.extra)])))
   const missing = (entry) => !entry.head || entry.head.firstStart > maxFirstWordSeconds
   if (bySome(missing)) add('L2.first-words-missing', byAll(missing), '原文稿首句前几个词不在起点后 3 秒内，疑似开头少切',
     Object.fromEntries(names.map((name) => [name, per[name].head?.firstStart ?? null])))
   const straddle = (entry) => entry.head?.straddle.length > 0
   if (bySome(straddle)) findings.push({ ruleId: 'L2.start-inside-word', level: 'candidate', message: '起点切在词中间',
-    detail: Object.fromEntries(names.map((name) => [name, per[name].head?.straddle])) })
+    detail: Object.fromEntries(names.map((name) => [name, texts(per[name].head?.straddle)])) })
   const clipped = (entry) => entry.tailEnd !== null && entry.tailEnd > 0
   if (bySome(clipped)) add('L3.tail-clipped', byAll(clipped), '末词结束晚于切点终点，疑似截字',
     Object.fromEntries(names.map((name) => [name, per[name].tailEnd])))
