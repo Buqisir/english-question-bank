@@ -1,0 +1,110 @@
+/* 底部停靠面板（DockedSheet.tsx）。颜色、间距、影子、圆角只用 tokens.css 的变量；高度变化用 motion.css 的
+ * --motion-travel（成块移动），减少动态效果时它是 1ms，直接到位。 */
+
+.eqb-docked-sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--eqb-radius-card) var(--eqb-radius-card) 0 0;
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-3);
+  color: var(--eqb-color-text);
+  transition: height var(--motion-travel);
+}
+
+.eqb-docked-sheet[data-snap='half'] {
+  height: 52dvh;
+}
+
+/* 全屏也在顶上留一条，看得出后面还有页面（Apple HIG：sheet 不盖满）。 */
+.eqb-docked-sheet[data-snap='full'] {
+  height: calc(100dvh - 56px);
+}
+
+.eqb-docked-sheet-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.eqb-docked-sheet-head {
+  position: relative;
+  flex: none;
+}
+
+.eqb-docked-sheet-handle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--eqb-space-2) var(--eqb-space-5) var(--eqb-space-1);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--eqb-color-text-muted);
+  font: inherit;
+  font-size: var(--eqb-font-size-xs);
+  cursor: pointer;
+}
+
+.eqb-docked-sheet-grip {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--eqb-radius-pill);
+  background: var(--eqb-color-border-strong);
+}
+
+.eqb-docked-sheet-close {
+  position: absolute;
+  top: var(--eqb-space-1);
+  right: var(--eqb-space-2);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+}
+
+.eqb-docked-sheet :is(.eqb-docked-sheet-handle, .eqb-docked-sheet-close):focus-visible {
+  outline: 2px solid var(--eqb-color-accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .eqb-docked-sheet-close:hover {
+    background: var(--eqb-color-state-hover);
+  }
+}
+
+.eqb-docked-sheet-peek {
+  flex: none;
+  padding: 0 var(--eqb-space-4) var(--eqb-space-2);
+}
+
+.eqb-docked-sheet-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--eqb-space-4) var(--eqb-space-2);
+  overflow: hidden;
+}
+
+.eqb-docked-sheet[data-snap='peek'] .eqb-docked-sheet-body {
+  display: none;
+}

@@ -1,3 +1,4 @@
+import './listeningPlayer.css'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { QuestionMark, type QuestionMarkSegment } from '../paper-intelligence/QuestionMark'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'

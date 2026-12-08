@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Notice } from '../../shared-ui/Notice'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { NotebookError, readSharedNotebook } from './api'
-import { NotebookWorkspace, type AnswerState } from './NotebookPractice'
+import { NotebookWorkspace } from './NotebookPractice'
+import { practiceUnits, type AnswerState } from './practiceUnits'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import '../paper-browse/paperBrowsePage.css'
 import './listeningNotebook.css'
@@ -54,7 +55,8 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
   }, [shareId, attempt])
 
   const items = data?.items ?? []
-  const current = items.find(item => item.id === selected) ?? items[0]
+  const units = practiceUnits(items)
+  const current = units.find(unit => unit.items.some(item => item.id === selected)) ?? units[0]
 
   function choose(id: string) {
     if (current?.id === id) return
@@ -76,8 +78,8 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
         : problem ? <Notice kind="error" action={problem === unavailable ? undefined : { label: '重试', onClick: refresh }}>{problem}</Notice>
         : !data ? <Notice kind="waiting">正在打开分享题本</Notice>
         : !current ? <Notice kind="info">这本题本还没有题。</Notice>
-        : <NotebookWorkspace items={items} current={current} memory={answers.current}
-          answerKey={`eqb:listening-notebook-share:${JSON.stringify([shareId, current.id, current.publication.publicationDigest])}`}
+        : <NotebookWorkspace units={units} current={current} memory={answers.current}
+          answerKeyFor={item => `eqb:listening-notebook-share:${JSON.stringify([shareId, item.id, item.publication.publicationDigest])}`}
           onChoose={choose} onAudio={registerAudio} refreshAudio={refresh} headingRef={questionHeading} />}
     </main>
   </div>
