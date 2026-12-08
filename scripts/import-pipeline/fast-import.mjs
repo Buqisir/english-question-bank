@@ -64,6 +64,7 @@ import { alignReviewedListeningSentences, listeningSentenceTargets } from './lis
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport } from './lib-paper-qa.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -1907,15 +1908,32 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   }
   const qa = ctx.state.steps['pdf-qa'].result
   const steps = ctx.state.steps
+  const paperQa = paperQaCheck(ctx)
+  say(`\n${paperQa.text}`)
   say('\n待主 Agent 目检 PDF：')
   say(`- ${productSet(ctx).products.length} 份 PDF 缩略总览：${qa.dir}/contact-{${productSet(ctx).products.join(',')}}.png；文字版 ${qa.dir}/<产品>.txt`)
   say(`- 写作源参考分段：${JSON.stringify(steps['source-references'].result.outline)}`)
   say(`- 拼写审查：${JSON.stringify(steps.spelling.result)}；页数：${JSON.stringify(steps.freeze.result)}`)
   say(`没有阻塞问题再送审：fast-import.mjs submit ${ctx.paperId}（目标 ${target.local ? '本地 Review' : target.origin}）`)
   enqueue(nextFeed, { kind: 'inspect', label: 'PDF 目检', tier: 'strong',
-    files: productSet(ctx).products.flatMap(product => [`${qa.dir}/contact-${product}.png`, `${qa.dir}/${product}.txt`]),
+    files: [...productSet(ctx).products.flatMap(product => [`${qa.dir}/contact-${product}.png`, `${qa.dir}/${product}.txt`]),
+      `${qa.dir}/${PAPER_QA_REPORT}`],
+    paperQa: { open: paperQa.open.length, candidates: paperQa.candidates.length,
+      decisions: path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS)) },
     pages: steps.freeze.result, spelling: steps.spelling.result, writingOutline: steps['source-references'].result.outline })
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
+}
+
+// Paper QA shared with the online walk-through (lib-paper-qa.mjs). Not cached: it reads the
+// current frozen products every time, so it can never report on stale PDFs.
+function paperQaCheck(ctx) {
+  const report = runPaperQa({ paperDir: ctx.paperDir, products: productSet(ctx).products })
+  // Nothing checked (no real PDF yet) leaves the handoff untouched.
+  if (report.products.length) {
+    mkdirSync(path.join(ctx.work, 'handoff/qa'), { recursive: true })
+    writePaperQaReport(path.join(ctx.work, 'handoff/qa', PAPER_QA_REPORT), report)
+  }
+  return summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS)))
 }
 
 // The Candidate upload. Under the batch submission rule it runs only after PDF QA found nothing
@@ -1957,6 +1975,13 @@ export async function submit(ctx, args) {
   }
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
+  // Re-run on the current products: a fix made since finish clears its own finding.
+  const paperQa = paperQaCheck(ctx)
+  if (paperQa.open.length) {
+    throw new Stop(`${paperQa.text}\n排版自检有未处理的失败项。能在本卷改的（文字、段落、题号）改后重跑 finish；`
+      + `原卷如此或属渲染代码问题的，在 ${path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS))} 写 `
+      + `{ "decisions": [{ "key", "decision": "source-as-is" | "code-issue", "reason" }] } 后再送审。`)
+  }
   if (!localPreview && !target.local) {
     const similar = await embedSimilarVectors(ctx)
     if (similar.skipped) say(`⚠ 相似篇章向量补算未成功：${similar.skipped}`)
