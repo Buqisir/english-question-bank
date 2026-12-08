@@ -8,7 +8,8 @@ import { Notice, type NoticeAction } from '../../shared-ui/Notice'
 import { Toast } from '../../shared-ui/Toast'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { moveNotebookItem, NotebookError, notebookErrorCopy, readNotebook, removeNotebookItem, restoreNotebookItem, type NotebookEntry } from './api'
-import { NotebookWorkspace, type AnswerState } from './NotebookPractice'
+import { NotebookWorkspace } from './NotebookPractice'
+import { practiceUnits, type AnswerState } from './practiceUnits'
 import { NotebookShareDialog } from './NotebookShareDialog'
 import './listeningNotebook.css'
 
@@ -26,8 +27,8 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
 }) {
   const [data, setData] = useState<Data | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
-  const [busy, setBusy] = useState<{ id: string; operation: Operation } | null>(null)
-  const [removed, setRemoved] = useState<string | null>(null)
+  const [busy, setBusy] = useState<{ ids: string[]; operation: Operation } | null>(null)
+  const [removed, setRemoved] = useState<string[] | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [attempt, setAttempt] = useState(0)
   const alive = useRef(false)
@@ -78,7 +79,8 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
   }, [data, notebookId, onReturnContentReady, problem, userId])
 
   const items = data?.items ?? []
-  const current = items.find(item => item.id === selected) ?? items[0]
+  const units = practiceUnits(items)
+  const current = units.find(unit => unit.items.some(item => item.id === selected)) ?? units[0]
   const writesDisabled = !!busy || !!problem?.blocksWrites
 
   function choose(id: string) {
@@ -99,22 +101,27 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     refreshSession()
   }
 
-  async function mutate(id: string, operation: Operation) {
+  async function mutate(ids: string[], operation: Operation) {
     if (!data || !alive.current || writePending.current || problem?.blocksWrites) return
     writePending.current = true
-    if (operation === 'remove' && current?.id === id) audio.current?.pause()
-    setBusy({ id, operation })
+    const [id] = ids
+    if (operation === 'remove' && current?.items.some(item => ids.includes(item.id))) audio.current?.pause()
+    setBusy({ ids, operation })
     setProblem(null)
-    const affectedIndex = items.findIndex(item => item.id === id)
+    const affectedIndex = units.findIndex(unit => unit.items.some(item => item.id === id))
+    // 一段材料几题一起移出、一起撤销；中途失败时已经做完的留着，提示里的「重试」接着做剩下的。
+    let done: string[] = []
+    const restored: NotebookEntry[] = []
     try {
       let nextItems: NotebookEntry[]
       if (operation === 'remove') {
-        await removeNotebookItem(notebookId, id)
-        nextItems = items.filter(item => item.id !== id)
+        for (const target of ids) { await removeNotebookItem(notebookId, target); done = [...done, target] }
+        nextItems = items.filter(item => !ids.includes(item.id))
       } else if (operation === 'restore') {
-        const { item } = await restoreNotebookItem(notebookId, id)
-        nextItems = [...items.filter(existing => existing.id !== item.id), item].sort((a, b) => a.position - b.position)
-        void ensurePaperFonts(item).catch(() => {})
+        for (const target of ids) { restored.push((await restoreNotebookItem(notebookId, target)).item); done = [...done, target] }
+        nextItems = [...items.filter(existing => !restored.some(item => item.id === existing.id)), ...restored]
+          .sort((a, b) => a.position - b.position)
+        void ensurePaperFonts(restored).catch(() => {})
       } else {
         const { positions } = await moveNotebookItem(notebookId, id, operation)
         const byId = new Map(items.map(item => [item.id, item]))
@@ -128,17 +135,23 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       if (!alive.current) return
       setData(value => value && { notebook: value.notebook, items: nextItems })
       if (operation === 'remove') {
-        const neighbor = items[affectedIndex + 1] ?? items[affectedIndex - 1]
+        const neighbor = units[affectedIndex + 1] ?? units[affectedIndex - 1]
         setSelected(value => {
-          const selectedId = items.find(item => item.id === value)?.id ?? items[0]?.id
-          return selectedId === id ? neighbor?.id ?? null : value
+          const selectedId = units.find(unit => unit.items.some(item => item.id === value))?.id ?? units[0]?.id
+          return selectedId === units[affectedIndex]?.id ? neighbor?.id ?? null : value
         })
-        setRemoved(id)
+        setRemoved(ids)
       } else if (operation === 'restore') {
-        setRemoved(value => value === id ? null : value)
+        setRemoved(value => value?.[0] === id ? null : value)
       }
     } catch (error) {
       if (!alive.current) return
+      const remaining = ids.filter(target => !done.includes(target))
+      if (done.length) {
+        setData(value => value && { notebook: value.notebook, items: operation === 'remove'
+          ? value.items.filter(item => !done.includes(item.id))
+          : [...value.items, ...restored].sort((a, b) => a.position - b.position) })
+      }
       if (error instanceof NotebookError && (error.status === 401 || error.status === 404)) {
         handleNotebookUnavailable(error.status)
         return
@@ -152,7 +165,7 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
         // The server may already have committed the swap without a response.
         setProblem({ text, blocksWrites: true, action: { label: '重试', onClick: retryRead } })
       } else {
-        setProblem({ text, action: { label: '重试', onClick: () => void mutate(id, operation) } })
+        setProblem({ text, action: { label: '重试', onClick: () => void mutate(remaining, operation) } })
       }
     } finally {
       writePending.current = false
@@ -160,9 +173,6 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     }
   }
 
-  const answerKey = current && current.availability !== 'unavailable'
-    ? `eqb:listening-notebook:${JSON.stringify([userId, notebookId, current.id, current.publication.publicationDigest])}`
-    : ''
 
   return <div className="notebook-page">
     <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
@@ -183,15 +193,26 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       {data && !items.length && <EmptyState illustration="board-list" action={{ label: '去选听力题', onClick: onBrowse }}>
         题本里还没有题。打开一份整卷，就可以加入听力题。
       </EmptyState>}
-      {current && <NotebookWorkspace items={items} current={current} answerKey={answerKey} memory={answers.current}
-        onChoose={choose} onAudio={registerAudio} audioBlocked={busy?.operation === 'remove' && busy.id === current.id}
-        renderItemActions={(id, title, row) => <Menu label={`${title}的更多操作`} gapClick={false} items={[
-          { key: 'up', label: '上移', disabled: writesDisabled || row === 0, onSelect: () => void mutate(id, 'up') },
-          { key: 'down', label: '下移', disabled: writesDisabled || row === items.length - 1, onSelect: () => void mutate(id, 'down') },
-          { key: 'remove', label: '移出题本', tone: 'danger', disabled: writesDisabled, onSelect: () => void mutate(id, 'remove') },
-        ]} />} />}
+      {current && <NotebookWorkspace units={units} current={current} memory={answers.current}
+        answerKeyFor={item => `eqb:listening-notebook:${JSON.stringify([userId, notebookId, item.id, item.publication.publicationDigest])}`}
+        onChoose={choose} onAudio={registerAudio}
+        audioBlocked={busy?.operation === 'remove' && current.items.some(item => busy.ids.includes(item.id))}
+        renderUnitActions={(unit, row) => {
+          const ids = unit.items.map(item => item.id)
+          // 一段材料有几题时按整段移出（按材料收的规格第 6 节第 2 步）；整段上移下移以后再做，先只给单题的。
+          const single = ids.length === 1
+          return <Menu label={`${unit.title}的更多操作`} gapClick={false} items={[
+            ...single ? [
+              { key: 'up', label: '上移', disabled: writesDisabled || row === 0, onSelect: () => void mutate(ids, 'up') },
+              { key: 'down', label: '下移', disabled: writesDisabled || row === units.length - 1, onSelect: () => void mutate(ids, 'down') },
+            ] : [],
+            { key: 'remove', label: single ? '移出题本' : '整段移出题本', tone: 'danger', disabled: writesDisabled,
+              onSelect: () => void mutate(ids, 'remove') },
+          ]} />
+        }} />}
     </main>
-    <Toast message={removed ? '已移出听力题' : null} token={removed} duration={6000} onClose={() => setRemoved(null)}
+    <Toast message={removed ? (removed.length > 1 ? `已移出这段材料（${removed.length} 题）` : '已移出听力题') : null}
+      token={removed?.join('|') ?? null} duration={6000} onClose={() => setRemoved(null)}
       action={data && removed && !problem?.blocksWrites ? { label: '撤销', busy: busy?.operation === 'restore', onClick: () => void mutate(removed, 'restore') } : undefined} />
   </div>
 }

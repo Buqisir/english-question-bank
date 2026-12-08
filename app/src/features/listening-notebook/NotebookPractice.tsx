@@ -2,12 +2,13 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type Re
 import { Button } from '../../shared-ui/Button'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
+import { Popover } from '../../shared-ui/Popover'
 import { Surface } from '../../shared-ui/Surface'
 import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
-import type { NotebookEntry, ReadyEntry, SharedNotebookEntry } from './api'
+import type { ReadyEntry, SharedNotebookEntry } from './api'
+import { MaterialPractice } from './MaterialPractice'
+import { isMaterialEntry, type AnswerState, type MaterialEntry, type PracticeUnit } from './practiceUnits'
 
-export type AnswerState = { choice: string | null; checked: boolean }
-type PracticeItem = SharedNotebookEntry | Extract<NotebookEntry, { availability: 'unavailable' }>
 const blankAnswer: AnswerState = { choice: null, checked: false }
 
 function readAnswer(key: string, entry: SharedNotebookEntry): AnswerState {
@@ -128,56 +129,60 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
   </>
 }
 
-function entryTitle(item: PracticeItem) {
-  return item.availability === 'unavailable' ? '原题暂不可用' : `第 ${item.question.questionNo} 题`
-}
-
-export function NotebookWorkspace({ items, current, answerKey, memory, onChoose, onAudio,
-  audioBlocked = false, refreshAudio, renderItemActions, headingRef }: {
-  items: readonly PracticeItem[]
-  current: PracticeItem
-  answerKey: string
+export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoose, onAudio,
+  audioBlocked = false, refreshAudio, renderUnitActions, headingRef }: {
+  units: readonly PracticeUnit[]
+  current: PracticeUnit
+  answerKeyFor: (item: SharedNotebookEntry) => string
   memory: Map<string, AnswerState>
   onChoose: (id: string) => void
   onAudio: (node: HTMLAudioElement | null) => void
   audioBlocked?: boolean
   refreshAudio?: () => void
-  renderItemActions?: (id: string, title: string, row: number) => ReactNode
+  renderUnitActions?: (unit: PracticeUnit, row: number) => ReactNode
   headingRef?: Ref<HTMLHeadingElement>
 }) {
-  const index = items.findIndex(item => item.id === current.id)
-  return <div className="notebook-workspace">
-    <nav aria-label="题单">
-      <div className="notebook-heading">
-        <h2>题单</h2>
-        <span className="notebook-muted">{items.length} 题</span>
+  const index = units.findIndex(unit => unit.id === current.id)
+  const lead = current.items[0]
+  const paperTitle = lead.availability !== 'unavailable' ? lead.paperTitle : null
+  const material = current.items.every(isMaterialEntry) ? current.items as MaterialEntry[] : null
+  const [listOpen, setListOpen] = useState(false)
+  const listButton = useRef<HTMLButtonElement>(null)
+  // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
+  return <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">
+    <header className="notebook-practice-head">
+      <div>
+        <h2 id="notebook-question" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{current.title}</h2>
+        <p className="notebook-muted">{[paperTitle, `第 ${index + 1} / ${units.length} 段`].filter(Boolean).join(' · ')}</p>
       </div>
+      <Button tone="strong" ref={listButton} aria-expanded={listOpen} aria-haspopup="dialog"
+        onClick={() => setListOpen(value => !value)}>题单 · {units.length} 段</Button>
+    </header>
+    <Popover open={listOpen} onClose={() => setListOpen(false)} anchorRef={listButton} label="题单" placement="bottom-end"
+      className="notebook-unit-popover">
+      <p className="notebook-muted">{units.length} 段 · {units.reduce((sum, unit) => sum + unit.items.length, 0)} 题</p>
       <RowList className="notebook-question-list" gapClick={false}>
-        {items.map((item, row) => {
-          const title = entryTitle(item)
-          return <Row key={item.id} aria-current={item.id === current.id ? 'true' : undefined}
-            data-notebook-item={item.id} action={{ kind: 'button', label: title,
-              onClick: () => onChoose(item.id), controls: 'listening-practice' }}>
+        {units.map((unit, row) => {
+          const first = unit.items[0]
+          return <Row key={unit.id} aria-current={unit.id === current.id ? 'true' : undefined}
+            data-notebook-item={unit.id} action={{ kind: 'button', label: unit.title,
+              onClick: () => { setListOpen(false); onChoose(unit.id) }, controls: 'listening-practice' }}>
             <div className="notebook-row-title">
-              <span>{title}</span>
-              {item.availability !== 'unavailable' && item.paperTitle && <span className="notebook-muted">{item.paperTitle}</span>}
+              <span>{unit.title}</span>
+              {first.availability !== 'unavailable' && first.paperTitle && <span className="notebook-muted">{first.paperTitle}</span>}
             </div>
-            {renderItemActions?.(item.id, title, row)}
+            {renderUnitActions?.(unit, row)}
           </Row>
         })}
       </RowList>
-    </nav>
-    <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">
-      <div>
-        <h2 id="notebook-question" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{entryTitle(current)}</h2>
-        {current.availability !== 'unavailable' && current.paperTitle && <p className="notebook-muted">{current.paperTitle}</p>}
-      </div>
-      {current.availability !== 'unavailable' && <NotebookPractice key={`${answerKey}:${current.availability}`} memory={memory}
-        answerKey={answerKey} entry={current} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio} />}
-      <div className="notebook-controls notebook-turn">
-        <Button tone="strong" disabled={index <= 0} onClick={() => onChoose(items[index - 1].id)}>上一题</Button>
-        <Button tone="strong" disabled={index >= items.length - 1} onClick={() => onChoose(items[index + 1].id)}>下一题</Button>
-      </div>
-    </Surface>
-  </div>
+    </Popover>
+    {material ? <MaterialPractice key={material.map(answerKeyFor).join('|')} entries={material} keyFor={answerKeyFor}
+      memory={memory} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked} />
+      : lead.availability !== 'unavailable' && <NotebookPractice key={`${answerKeyFor(lead)}:${lead.availability}`} memory={memory}
+        answerKey={answerKeyFor(lead)} entry={lead} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio} />}
+    <div className="notebook-controls notebook-turn">
+      <Button tone="strong" disabled={index <= 0} onClick={() => onChoose(units[index - 1].id)}>上一段</Button>
+      <Button tone="strong" disabled={index >= units.length - 1} onClick={() => onChoose(units[index + 1].id)}>下一段</Button>
+    </div>
+  </Surface>
 }

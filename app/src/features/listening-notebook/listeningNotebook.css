@@ -92,22 +92,33 @@
   overflow-wrap: anywhere;
 }
 
-.notebook-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  align-items: start;
-  gap: var(--eqb-space-5);
+/* 题单收在练习区顶上的浮层里（2026-12-08）。 */
+.notebook-practice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--eqb-space-3);
 }
 
-.notebook-workspace nav {
-  min-width: 0;
+.notebook-unit-popover {
   display: grid;
   gap: var(--eqb-space-2);
+  width: min(360px, calc(100vw - 2 * var(--eqb-space-4)));
+  padding: var(--eqb-space-3);
 }
 
 .notebook-question-list.eqb-row-list {
-  max-height: 58vh;
+  max-height: min(58vh, 480px);
   overflow-y: auto;
+}
+
+/* 作答时一栏居中，读题、听录音不用扫过整页宽（原型第二版）。 */
+.notebook-shell:has(.material-practice[data-phase='answer']) > :is(.notebook-heading, .eqb-notice),
+.notebook-practice:has(> .material-practice[data-phase='answer']) {
+  width: 100%;
+  max-width: 808px;
+  margin-inline: auto;
+  box-sizing: border-box;
 }
 
 .notebook-practice {
@@ -206,17 +217,222 @@
   flex: none;
 }
 
+/* ─── 一段材料的练习（MaterialPractice.tsx）：① 听并作答 → ② 解析对照 ─── */
+
+.material-practice {
+  display: grid;
+  gap: var(--eqb-space-4);
+  min-width: 0;
+}
+
+.material-answer-player {
+  display: grid;
+  gap: var(--eqb-space-2);
+  padding: var(--eqb-space-3) var(--eqb-space-4);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-bg);
+}
+
+.material-answer-player-meta,
+.material-review-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+  flex-wrap: wrap;
+}
+
+.material-answer-actions {
+  padding-top: var(--eqb-space-4);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.material-skip {
+  margin-inline-start: auto;
+}
+
+.material-review-summary > b {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.material-review-summary > .notebook-muted {
+  flex: 1 1 240px;
+}
+
+.material-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: var(--eqb-space-5);
+}
+
+.material-review-questions {
+  display: grid;
+  gap: var(--eqb-space-3);
+  min-width: 0;
+}
+
+.material-question {
+  display: grid;
+  gap: var(--eqb-space-2);
+  padding: var(--eqb-space-3) var(--eqb-space-4);
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  scroll-margin-block: var(--eqb-space-5);
+}
+
+.material-question[data-selected] {
+  border-color: var(--eqb-color-action);
+  box-shadow: 0 0 0 1px var(--eqb-color-action);
+}
+
+.material-question-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--eqb-space-3);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.material-question-head > .notebook-paper {
+  flex: 1;
+}
+
+.material-question-result {
+  flex: none;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
+  font-weight: 600;
+}
+
+.material-question[data-result='right'] .material-question-result {
+  color: var(--eqb-color-success);
+}
+
+.material-question[data-result='wrong'] .material-question-result {
+  color: var(--eqb-color-danger-text);
+}
+
+.material-options {
+  display: grid;
+  gap: var(--eqb-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.material-options > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+  padding: var(--eqb-space-1) var(--eqb-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--eqb-radius-control);
+}
+
+.material-options > li[data-right] {
+  border-color: var(--eqb-color-success);
+  background: var(--eqb-color-success-soft);
+}
+
+.material-options > li[data-mine]:not([data-right]) {
+  border-color: var(--eqb-color-danger);
+  background: var(--eqb-color-danger-soft);
+}
+
+.material-option-mark {
+  flex: none;
+  color: var(--eqb-color-text-secondary);
+  font-size: var(--eqb-font-size-xs);
+}
+
+.material-explanation {
+  display: grid;
+  justify-items: start;
+  gap: var(--eqb-space-2);
+  padding-top: var(--eqb-space-2);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+  font-size: var(--eqb-font-size-sm);
+  line-height: 1.7;
+}
+
+.material-explanation p {
+  margin: 0;
+}
+
+.material-distractor {
+  color: var(--eqb-color-text-secondary);
+}
+
+.material-translation {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--eqb-space-3);
+}
+
+/* 宽屏：右边的原文对照跟着页面停住（sticky），左边的题怎么滚它都在。 */
+.material-review > .material-transcript {
+  position: sticky;
+  top: var(--eqb-space-4);
+  display: grid;
+  gap: var(--eqb-space-2);
+  min-width: 0;
+  padding: var(--eqb-space-3) var(--eqb-space-4);
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+}
+
+/* 覆盖 listeningPlayer.css 的 min(44dvh, 420px)：这里原文是主角，占得高一些。 */
+.material-review > .material-transcript .listening-follow-lines {
+  height: min(62dvh, 620px);
+}
+
+/* 窄屏：原文在底部停靠面板里，跟读框撑满面板剩下的高度。 */
+.material-sheet .material-transcript {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+}
+
+.material-sheet .listening-transcript {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 覆盖 listeningPlayer.css 的固定高：面板多高，跟读框就多高。 */
+.material-sheet .listening-follow-lines {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.material-sheet .listening-transcript > h6 {
+  margin: 0;
+}
+
+@media (max-width: 899px) {
+  /* 题目列表底下留出半屏面板的高度，最后一题也能滚到面板上面。 */
+  .material-practice[data-phase='review'] {
+    padding-bottom: 54dvh;
+  }
+}
+
 @media (max-width: 700px) {
   .notebook-shell h1 {
     font-size: 23px;
-  }
-
-  .notebook-workspace {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--eqb-space-4);
-  }
-
-  .notebook-question-list.eqb-row-list {
-    max-height: min(36vh, 264px);
   }
 }

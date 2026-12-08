@@ -3,23 +3,8 @@ import type { ListeningAnalysisV1, ListeningMaterialAnalysis } from '../../domai
 import { ListeningTransport } from './ListeningSegmentPlayer'
 import { ListeningSentenceFollow, scrollListeningTarget } from './ListeningSentenceFollow'
 import { QuestionMark } from '../paper-intelligence/QuestionMark'
-import { questionMarkRuns, quoteRanges, rangesInPiece } from '../../../../shared/analysis/questionMarks.mjs'
-
-function spokenWords(text: string) {
-  return text.normalize('NFKC').toLowerCase().replace(/[’‘'ʼ]/g, '').match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? ''
-}
-
-function findQuoteStart(quote: string, sentences: string[]) {
-  if (!quote) return undefined
-  const matches = sentences.flatMap((sentence, index) => {
-    if (` ${sentence} `.includes(` ${quote} `)) return [index]
-    // A multi-sentence quote can still have a unique, verbatim first sentence.
-    if (sentence && quote.startsWith(`${sentence} `)
-      && `${sentences.slice(index).join(' ')} `.startsWith(`${quote} `)) return [index]
-    return []
-  })
-  return matches.length === 1 ? matches[0] : undefined
-}
+import { questionMarkRuns } from '../../../../shared/analysis/questionMarks.mjs'
+import { evidenceMarkOptions, findQuoteStart, listeningEvidenceMarks, spokenWords } from './listeningEvidence'
 
 export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestionIds, activeQuestionId, segments,
   segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable }: {
@@ -92,16 +77,7 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
   const questionsRef = useRef<HTMLDivElement>(null)
   const questions = material.questionIds.filter((id) => allowed.has(id)).map((id) => analysis.questions[id]).filter(Boolean)
   const sentenceWords = (material.sentences ?? []).map(({ en }) => spokenWords(en))
-  // Each question's quote, marked by the shared rule: listening answers are
-  // option letters, so the quote is where the question is answered and takes
-  // its bracketed number in front ([3]); a quote over several sentences is
-  // numbered once, where it starts.
-  const markOptions = { questionNo: (id: string) => id.split(':').at(-1), answersInText: false }
-  const ranges = quoteRanges(material.transcript, questions.map((question) =>
-    ({ quote: question.evidence.quote, questionIds: [question.questionId] })))
-  const codePoint = (utf16: number) => Array.from(material.transcript.slice(0, utf16)).length
-  const sentenceMarks = material.sentences?.map(({ en, utf16Start, utf16End }) => questionMarkRuns(en,
-    rangesInPiece(material.transcript, ranges, codePoint(utf16Start), codePoint(utf16End)), markOptions))
+  const { ranges, sentenceMarks } = listeningEvidenceMarks(material, questions)
 
   useLayoutEffect(() => {
     materialRef.current?.closest('.paper-browse-lecture-panel')?.scrollTo({ top: 0, behavior: 'instant' })
@@ -126,7 +102,7 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
       {!material.sentences?.length && <section className="listening-transcript listening-transcript-plain">
         <h6>录音稿</h6>
         <p className="listening-analysis-summary">本段可整段播放</p>
-        <p lang="en">{questionMarkRuns(material.transcript, ranges, markOptions)
+        <p lang="en">{questionMarkRuns(material.transcript, ranges, evidenceMarkOptions)
           .map((run, part) => <QuestionMark key={part} segment={run} />)}</p>
         <p className="listening-follow-translation">{material.translationZh}</p>
       </section>}

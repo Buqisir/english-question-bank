@@ -1,0 +1,266 @@
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Button } from '../../shared-ui/Button'
+import { ChipToggle } from '../../shared-ui/Chip'
+import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
+import { Notice } from '../../shared-ui/Notice'
+import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-browse/listeningEvidence'
+import { ListeningSegmentPlayer, ListeningTransport, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
+import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
+import { materialHeading, type AnswerState, type MaterialEntry } from './practiceUnits'
+
+/**
+ * 一段听力材料的练习（Owner 2026-12-07 定，第一步只做「做题 + 对照精听」）：
+ * ① 听并作答：只有录音和题，不给原文，默认像考场一样整段只播一次（录音里该读两遍的本来就读两遍），
+ *    可以打开「不限遍数」。
+ * ② 解析对照：核对后原文自动出现。宽屏左题右稿；窄屏原文在底部停靠面板（DockedSheet）。
+ *    点题，原文滚到它的证据句；「听原句」从证据句开始播；点原文里的「第 N 题」回到那道题。
+ */
+
+
+const WIDE = '(min-width: 900px)'
+
+/** 从某一秒开始播，并告诉跟读原文这是一次跳转（它会重新跟上并滚过去）。 */
+function playFrom(audio: HTMLAudioElement, seconds: number) {
+  audio.currentTime = seconds
+  audio.dispatchEvent(new Event(listeningPlayerSeekEvent))
+  return playListeningAudio(audio)
+}
+
+function useWide() {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia(WIDE)
+      query.addEventListener('change', notify)
+      return () => query.removeEventListener('change', notify)
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => true,
+  )
+}
+
+function readAnswer(key: string, entry: MaterialEntry): AnswerState {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+    if (entry.question.options.some(option => option.optionId === saved?.choice)) {
+      return { choice: saved.choice, checked: saved.checked === true }
+    }
+  } catch { /* This browser may disable storage. */ }
+  return { choice: null, checked: false }
+}
+
+export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked }: {
+  entries: MaterialEntry[]
+  keyFor: (entry: MaterialEntry) => string
+  memory: Map<string, AnswerState>
+  onAudio: (node: HTMLAudioElement | null) => void
+  refreshAudio?: () => void
+  audioBlocked: boolean
+}) {
+  const wide = useWide()
+  const first = entries[0]
+  const material = first.material?.segmentId === first.audio.segmentId ? first.material : null
+  const sentences = material?.sentences
+  const [answers, setAnswers] = useState(() => entries.map(entry => memory.get(keyFor(entry)) ?? readAnswer(keyFor(entry), entry)))
+  const [phase, setPhase] = useState<'answer' | 'review'>(() => answers.every(answer => answer.checked) ? 'review' : 'answer')
+  const [selected, setSelected] = useState<string | null>(null)
+  const [unlimited, setUnlimited] = useState(false)
+  const [heardOnce, setHeardOnce] = useState(false)
+  const [snap, setSnap] = useState<DockedSheetSnap>('half')
+  const [reviewedSentence, setReviewedSentence] = useState<{ index: number } | null>(null)
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  const attach = useCallback((_: string, node: HTMLAudioElement | null) => {
+    onAudio(node)
+    setAudio(node)
+  }, [onAudio])
+  const activate = useCallback((node: HTMLAudioElement) => {
+    // Assign the public clip only from a playback action.
+    if (refreshAudio && !node.hasAttribute('src')) node.src = first.audio.url
+  }, [first.audio.url, refreshAudio])
+
+  // 整段播到头算听过一遍。
+  useEffect(() => {
+    if (!audio || phase !== 'answer') return
+    const check = () => { if (audio.currentTime >= first.audio.endSeconds - 0.3) setHeardOnce(true) }
+    audio.addEventListener('timeupdate', check)
+    audio.addEventListener('ended', check)
+    return () => {
+      audio.removeEventListener('timeupdate', check)
+      audio.removeEventListener('ended', check)
+    }
+  }, [audio, phase, first.audio.endSeconds])
+
+  const analyses = useMemo(() => entries.map(entry =>
+    entry.analysis?.questionId === entry.source.questionId ? entry.analysis : null), [entries])
+  const sentenceMarks = useMemo(() => material
+    ? listeningEvidenceMarks(material, analyses.filter(analysis => analysis !== null)).sentenceMarks
+    : undefined, [material, analyses])
+  const evidence = useMemo(() => {
+    const words = (sentences ?? []).map(({ en }) => spokenWords(en))
+    return analyses.map(analysis => analysis ? findQuoteStart(spokenWords(analysis.evidence.quote), words) : undefined)
+  }, [sentences, analyses])
+
+  function remember(index: number, next: AnswerState) {
+    const key = keyFor(entries[index])
+    memory.set(key, next)
+    try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* Keep this attempt in memory. */ }
+  }
+
+  function pick(index: number, optionId: string) {
+    const next = answers.map((answer, at) => at === index ? { choice: optionId, checked: false } : answer)
+    remember(index, next[index])
+    setAnswers(next)
+  }
+
+  function openReview(checking: boolean) {
+    audio?.pause()
+    if (checking) {
+      const next = answers.map(answer => ({ ...answer, checked: answer.choice !== null }))
+      next.forEach((answer, index) => remember(index, answer))
+      setAnswers(next)
+    }
+    const wrong = entries.find((entry, index) => {
+      const choice = entry.question.options.find(option => option.optionId === answers[index].choice)
+      return choice?.label !== entry.question.answer
+    })
+    selectQuestion((wrong ?? first).id)
+    setSnap('half')
+    setPhase('review')
+  }
+
+  function redo() {
+    audio?.pause()
+    const blank = entries.map(() => ({ choice: null, checked: false }))
+    blank.forEach((answer, index) => remember(index, answer))
+    setAnswers(blank)
+    setHeardOnce(false)
+    setSelected(null)
+    setPhase('answer')
+  }
+
+  function selectQuestion(id: string) {
+    setSelected(id)
+    const index = evidence[entries.findIndex(entry => entry.id === id)]
+    if (index !== undefined) setReviewedSentence({ index })
+  }
+
+  function playEvidence(index: number) {
+    const sentence = sentences?.[index]
+    if (!audio || !sentence) return
+    activate(audio)
+    if (!wide && snap === 'peek') setSnap('half')
+    void playFrom(audio, sentence.passes[0].start).catch(() => {})
+  }
+
+  const capped = phase === 'answer' && !unlimited && heardOnce
+  const picked = answers.filter(answer => answer.choice !== null).length
+  const score = entries.filter((entry, index) =>
+    entry.question.options.find(option => option.optionId === answers[index].choice)?.label === entry.question.answer).length
+
+  const player = <span hidden><ListeningSegmentPlayer src={refreshAudio ? undefined : first.audio.url}
+    label={materialHeading(entries)} startSeconds={first.audio.startSeconds} endSeconds={first.audio.endSeconds}
+    playerId={`material:${first.id}`} onActivate={() => {}} onPlayerAudio={attach} lecture /></span>
+
+  if (failed && refreshAudio) return <Notice kind="error" action={{ label: '刷新题本', onClick: refreshAudio }}>录音暂不可用。</Notice>
+
+  if (phase === 'answer') return <div className="material-practice" data-phase="answer">
+    {player}
+    <Notice kind="info">先听，再选。原文和解析在核对答案后出现。</Notice>
+    {!audioBlocked && <div className="material-answer-player">
+      <ListeningTransport audio={capped ? null : audio} onActivate={activate}
+        onPlaybackError={refreshAudio ? () => setFailed(true) : undefined} />
+      <div className="material-answer-player-meta">
+        <span className="notebook-muted">{capped ? '已按考场听完一遍，可以核对答案了' : '和考场一样整段播一次（该读两遍的材料，录音里本来就读两遍）'}</span>
+        <ChipToggle pressed={unlimited} onClick={() => setUnlimited(value => !value)}>不限遍数</ChipToggle>
+      </div>
+    </div>}
+    {entries.map((entry, index) => <fieldset key={entry.id} className="notebook-choices">
+      <legend className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</legend>
+      {entry.question.options.map(option => <label className="notebook-choice" key={option.optionId}>
+        <input type="radio" name={`material-answer-${entry.id}`} checked={answers[index].choice === option.optionId}
+          onChange={() => pick(index, option.optionId)} />
+        <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
+      </label>)}
+    </fieldset>)}
+    <div className="notebook-controls material-answer-actions">
+      <Button tone="primary" disabled={!picked} onClick={() => openReview(true)}>核对答案，看原文</Button>
+      <span className="notebook-muted">{picked === entries.length ? `${entries.length} 题都选好了` : `已选 ${picked} / ${entries.length}`}</span>
+      <Button tone="subtle" className="material-skip" onClick={() => openReview(false)}>不作答，直接看原文和解析</Button>
+    </div>
+  </div>
+
+  const answered = answers.some(answer => answer.checked)
+  const questions = <div className="material-review-questions">
+    {entries.map((entry, index) => {
+      const analysis = analyses[index]
+      const mine = entry.question.options.find(option => option.optionId === answers[index].choice)
+      const right = entry.question.answer
+      const isSelected = selected === entry.id
+      const result = !answers[index].checked || !mine ? '没作答' : mine.label === right ? '对' : '错'
+      return <article key={entry.id} className="material-question" data-selected={isSelected || undefined}
+        data-result={result === '对' ? 'right' : result === '错' ? 'wrong' : 'none'}>
+        <button type="button" className="material-question-head" aria-expanded={isSelected}
+          onClick={() => isSelected ? setSelected(null) : selectQuestion(entry.id)}>
+          <span className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</span>
+          <span className="material-question-result">{result}</span>
+        </button>
+        <ul className="material-options">
+          {entry.question.options.map(option => {
+            const isRight = option.label === right
+            const isMine = answers[index].checked && option.optionId === mine?.optionId
+            return <li key={option.optionId} data-right={isRight || undefined} data-mine={isMine || undefined}>
+              <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
+              {isRight ? <span className="material-option-mark">正确答案</span>
+                : isMine ? <span className="material-option-mark">你的选择</span> : null}
+            </li>
+          })}
+        </ul>
+        {isSelected && (analysis ? <div className="material-explanation">
+          {evidence[index] !== undefined && sentences && <Button tone="strong" size="sm"
+            onClick={() => playEvidence(evidence[index]!)}>听原句</Button>}
+          <p>{analysis.reasonZh}</p>
+          {analysis.distractors?.map(item => <p key={item.label} className="material-distractor">
+            <b>{item.label} 项</b>：{item.explanationZh}</p>)}
+          <p className="notebook-muted material-translation">
+            <span>{analysis.stemTranslationZh}</span>
+            {(['A', 'B', 'C'] as const).map(label => <span key={label}>{label} {analysis.optionTranslationsZh[label]}</span>)}
+          </p>
+        </div> : <Notice kind="info">讲评尚未发布</Notice>)}
+      </article>
+    })}
+  </div>
+
+  const transcript = sentences?.length
+    ? <ListeningSentenceFollow sentences={sentences} marks={sentenceMarks} audio={audioBlocked ? null : audio}
+      onActivate={activate} reviewedSentence={reviewedSentence}
+      onQuestion={(number) => {
+        const entry = entries.find(item => item.question.questionNo === number)
+        if (entry) setSelected(entry.id)
+      }} />
+    : <>
+      {!audioBlocked && <ListeningTransport audio={audio} onActivate={activate} />}
+      {first.transcript && <p className="notebook-paper notebook-transcript" lang="en">{first.transcript}</p>}
+    </>
+
+  return <div className="material-practice" data-phase="review">
+    {player}
+    <div className="material-review-summary">
+      <b>{answered ? `答对 ${score} / ${entries.length}` : '没作答，直接看解析'}</b>
+      <span className="notebook-muted">{wide
+        ? '原文在右边对照。点题目，右边滚到它的证据句；点句子从这句开始播。'
+        : '原文在下面的面板里。点「听原句」跳到证据句。'}</span>
+      <Button tone="strong" size="sm" onClick={redo}>重做这段</Button>
+    </div>
+    {wide ? <div className="material-review">
+      {questions}
+      <aside className="material-transcript" aria-label="原文对照">{transcript}</aside>
+    </div> : <>
+      {questions}
+      <DockedSheet label="原文对照" snap={snap} onSnapChange={setSnap} className="material-sheet"
+        peek={snap === 'peek' && !audioBlocked ? <ListeningTransport audio={audio} onActivate={activate} /> : undefined}>
+        <div className="material-transcript">{transcript}</div>
+      </DockedSheet>
+    </>}
+  </div>
+}

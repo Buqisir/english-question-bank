@@ -1,0 +1,37 @@
+import type { NotebookEntry, ReadyEntry, SharedNotebookEntry } from './api'
+
+export type AnswerState = { choice: string | null; checked: boolean }
+export type PracticeItem = SharedNotebookEntry | Extract<NotebookEntry, { availability: 'unavailable' }>
+export type MaterialEntry = ReadyEntry & { audio: NonNullable<ReadyEntry['audio']> }
+
+export function materialHeading(entries: readonly ReadyEntry[]) {
+  const segment = entries[0]?.audio?.segmentId.match(/^listening-text-(\d+)$/)?.[1]
+  const numbers = entries.map(entry => entry.question.questionNo)
+  const range = numbers.length > 1 && numbers.every((no, index) => no === numbers[0] + index)
+    ? `${numbers[0]}–${numbers.at(-1)}` : numbers.join('、')
+  return [segment && `第 ${segment} 段材料`, `第 ${range} 题`].filter(Boolean).join(' · ')
+}
+
+function entryTitle(item: PracticeItem) {
+  return item.availability === 'unavailable' ? '原题暂不可用' : `第 ${item.question.questionNo} 题`
+}
+
+export const isMaterialEntry = (item: PracticeItem): item is MaterialEntry =>
+  item.availability === 'ready' && item.audio !== null
+
+/** 题本里的一段材料：同一卷、同一段录音的题放一起练（第 6 节第 2 步，按材料练）。 */
+export type PracticeUnit = { id: string; items: PracticeItem[]; title: string }
+
+export function practiceUnits(items: readonly PracticeItem[]): PracticeUnit[] {
+  const units = new Map<string, PracticeItem[]>()
+  for (const item of items) {
+    const key = isMaterialEntry(item) ? JSON.stringify([item.source.paperId, item.audio.segmentId]) : item.id
+    units.set(key, [...units.get(key) ?? [], item])
+  }
+  return [...units.values()].map(group => {
+    const sorted = group.every(isMaterialEntry)
+      ? [...group].sort((a, b) => (a as MaterialEntry).question.questionNo - (b as MaterialEntry).question.questionNo) : group
+    return { id: sorted[0].id, items: sorted,
+      title: sorted.every(isMaterialEntry) ? materialHeading(sorted as MaterialEntry[]) : entryTitle(sorted[0]) }
+  })
+}
