@@ -1306,8 +1306,10 @@ export async function sourceReferences(ctx, execute = run) {
 
 function screenAccount() {
   if (!target.local) {
-    const password = execFileSync('security', ['find-generic-password', '-a', target.username, '-s', AGENT_KEYCHAIN_SERVICE, '-w'],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\n$/u, '')
+    // Same order as review.mjs: the environment password (cloud) before the macOS Keychain.
+    const password = String(process.env.QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD || '')
+      || execFileSync('security', ['find-generic-password', '-a', target.username, '-s', AGENT_KEYCHAIN_SERVICE, '-w'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\n$/u, '')
     return { appOrigin: target.origin, username: target.username, password }
   }
   const localReview = path.join(scripts, 'local-review.mjs')
