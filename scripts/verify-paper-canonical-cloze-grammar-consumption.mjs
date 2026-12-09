@@ -1275,7 +1275,16 @@ function assertGrammarFillPrintChromeReadsAtRestCapture({
       .filter((version) => existsSync(path.join(copyRoot, canonicalConsumption.paperId, 'versions', version,
         SOURCE_CAPTURE_ARTIFACT_PATH)))
     const wholeBefore = wholeCaptures().length
+    // A paper with an open public-promotion journal is never touched.
+    const journalPaper = readdirSync(copyRoot, { withFileTypes: true }).find((entry) => entry.isDirectory()
+      && entry.name !== canonicalConsumption.paperId && existsSync(path.join(copyRoot, entry.name, 'versions')))?.name
+    assert.ok(journalPaper, 'fixture store has a second paper')
+    const journalPaperWhole = () => readdirSync(path.join(copyRoot, journalPaper, 'versions'))
+      .filter((version) => existsSync(path.join(copyRoot, journalPaper, 'versions', version, SOURCE_CAPTURE_ARTIFACT_PATH)))
+    const journalPaperBefore = journalPaperWhole()
+    writeFileSync(path.join(copyRoot, journalPaper, '.latest-swap.json'), '{}')
     const dryRun = migrateSourceCaptures({ paperAssetsDir: copyRoot })
+    assert.equal(dryRun['version:skip_latest_swap_in_progress']?.directories, 1)
     assert.ok(dryRun['version:would_migrate']?.directories > 0, JSON.stringify(dryRun))
     assert.ok(dryRun['version:would_migrate'].savedBytes > 0)
     assert.equal(wholeCaptures().length, wholeBefore, 'dry run changes nothing')
@@ -1291,6 +1300,7 @@ function assertGrammarFillPrintChromeReadsAtRestCapture({
     })
     assert.equal(applied['version:migrated']?.directories, dryRun['version:would_migrate'].directories)
     assert.ok(tamperTargets.length > 0, 'fixture Source Capture detaches to at-rest form')
+    assert.deepEqual(journalPaperWhole(), journalPaperBefore, 'journal paper keeps its whole Captures')
     assert.equal(
       migrateSourceCaptures({ paperAssetsDir: copyRoot })['version:would_migrate'],
       undefined,

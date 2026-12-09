@@ -92,7 +92,11 @@ async function verifySealedSourceCaptureMigration({ store, filesRoot, revisionId
   assert.ok(dry.savedBytes > 0, JSON.stringify(dry))
   assert.ok(existsSync(path.join(sealedRoot, WHOLE)) && !existsSync(path.join(sealedRoot, AT_REST)), 'dry run changes nothing')
 
+  const staleTemporary = path.join(sealedRoot, `${AT_REST}.${randomUUID()}.tmp`)
+  writeFileSync(staleTemporary, 'partial')
+  assert.equal(migrateSealedSourceCapture(revisionDir, { blobRoot }).staleTemporaries, 1)
   const applied = migrateSealedSourceCapture(revisionDir, { blobRoot, apply: true })
+  assert.ok(!existsSync(staleTemporary), 'a real run removes a crashed run\'s temporary')
   assert.equal(applied.status, 'migrated')
   assert.ok(!existsSync(path.join(sealedRoot, WHOLE)) && !existsSync(blobPath))
   assert.deepEqual(readFileSync(path.join(sealedRoot, AT_REST)), atRestOriginal, 'migration writes the step-1 at-rest bytes')
@@ -107,6 +111,18 @@ async function verifySealedSourceCaptureMigration({ store, filesRoot, revisionId
   rmSync(path.join(sealedRoot, AT_REST))
   writeFileSync(path.join(sealedRoot, AT_REST), JSON.stringify(tampered))
   assert.throws(() => restore(commitment), error => error.code === 'IMPORT_REVIEW_SEALED_PUBLICATION_INVALID')
+  // A self-consistent at-rest file for some other Capture still differs from
+  // the manifest's digest, so the sealed reader rejects it.
+  const other = JSON.parse(atRestOriginal)
+  other.capture.migrationProbe = true
+  const otherWhole = JSON.parse(whole)
+  otherWhole.migrationProbe = true
+  const otherBytes = stableUtf8Bytes(otherWhole)
+  other.target = { ...other.target, sha256: `sha256:${sha(otherBytes)}`, byteLength: otherBytes.length }
+  rmSync(path.join(sealedRoot, AT_REST))
+  writeFileSync(path.join(sealedRoot, AT_REST), stableUtf8Bytes(other))
+  assert.throws(() => restore(commitment), error => error.code === 'IMPORT_REVIEW_SEALED_PUBLICATION_INVALID'
+    && /differs from the manifest/.test(error.message))
   rmSync(path.join(sealedRoot, AT_REST))
   writeFileSync(path.join(sealedRoot, AT_REST), atRestOriginal)
   assert.deepEqual(restore(commitment).sealed.artifacts, expected.sealed.artifacts)

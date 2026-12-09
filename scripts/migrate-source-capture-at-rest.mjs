@@ -8,7 +8,8 @@
 //   node scripts/migrate-source-capture-at-rest.mjs --apply    # change files (production: Owner authorization)
 //
 // Run from the release directory as the service user, at a quiet time (no
-// promotion running). --apply holds the BUB-378 prune lock so the daily prune
+// promotion running; a reader that races the swap fails once and can retry,
+// it never sees wrong bytes). --apply holds the BUB-378 prune lock so the daily prune
 // cannot run at the same time. Paths follow server/api.mjs.
 import { statfsSync } from 'node:fs'
 import path from 'node:path'
@@ -44,7 +45,7 @@ try {
   const summary = migrateSourceCaptures({ ...options, apply,
     onResult: result => { if (args.has('--list')) lines.push(result) } })
   const totals = Object.fromEntries(Object.entries(summary).map(([key, value]) => [key,
-    { directories: value.directories, wholeMiB: MiB(value.wholeBytes), savedMiB: MiB(value.savedBytes) }]))
+    { directories: value.directories, wholeMiB: MiB(value.wholeBytes), savedMiB: MiB(value.savedBytes), staleTemporaries: value.staleTemporaries }]))
   console.log(JSON.stringify({ mode: apply ? 'apply' : 'dry-run', paths: options, totals,
     freeMiB: { before: freeBefore, after: free() }, ...(lines.length ? { directories: lines } : {}) }, null, 2))
 } catch (error) {

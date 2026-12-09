@@ -20,6 +20,7 @@ import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import {
   SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, attachSourceCaptureBytes, detachSourceCaptureBytes,
 } from '../paper-canonical/sourceCaptureAtRest.mjs'
+import { importOwnershipJournal } from '../paper-import/assetPaths.mjs'
 
 const SEALED_DIR = 'sealed-publication'
 const BLOB_PREFIX = path.join('eqb-blobs', 'v1', 'sha256')
@@ -62,20 +63,26 @@ function writeNew(file, bytes) {
 function migrateDirectory({ directory, expected, evidence, apply, blobRoot }) {
   const wholePath = path.join(directory, SOURCE_CAPTURE_ARTIFACT_PATH)
   const atRestPath = path.join(directory, SOURCE_CAPTURE_AT_REST_PATH)
+  // A crash before rename leaves `<at-rest>.<uuid>.tmp`; only this tool writes
+  // that name, so a real run removes it and a dry run reports it.
+  const canonicalDir = path.dirname(atRestPath)
+  const temporaries = (() => { try { return readdirSync(canonicalDir) } catch { return [] } })()
+    .filter(name => name.startsWith(`${path.basename(atRestPath)}.`) && name.endsWith('.tmp'))
+  if (apply) for (const name of temporaries) unlinkSync(path.join(canonicalDir, name))
   const wholeStat = regularFile(wholePath)
-  if (!wholeStat) return { status: regularFile(atRestPath) ? 'already_at_rest' : 'skip_no_capture' }
+  if (!wholeStat) return { status: regularFile(atRestPath) ? 'already_at_rest' : 'skip_capture_missing', staleTemporaries: temporaries.length }
   const whole = readExact(wholePath, expected)
-  if (!whole) return { status: 'skip_whole_differs_from_manifest' }
+  if (!whole) return { status: 'skip_whole_differs_from_manifest', staleTemporaries: temporaries.length }
   const evidenceBytes = new Map()
   for (const file of evidence) {
     const bytes = readExact(path.join(directory, file.relativePath), file)
     if (bytes) evidenceBytes.set(file.relativePath, bytes)
   }
   const atRest = detachSourceCaptureBytes(whole, evidenceBytes)
-  if (!atRest) return { status: 'skip_not_detachable' }
+  if (!atRest) return { status: 'skip_not_detachable', staleTemporaries: temporaries.length }
   const existing = regularFile(atRestPath)
   if (existing && Buffer.compare(readFileSync(atRestPath), Buffer.from(atRest)) !== 0) {
-    return { status: 'skip_conflicting_at_rest' }
+    return { status: 'skip_conflicting_at_rest', staleTemporaries: temporaries.length }
   }
   const blobPath = blobRoot ? path.join(blobRoot, BLOB_PREFIX, expected.sha256.slice('sha256:'.length)) : null
   const blobStat = blobPath && regularFile(blobPath)
@@ -83,6 +90,7 @@ function migrateDirectory({ directory, expected, evidence, apply, blobRoot }) {
   const linksRemoved = 1 + (blobLinked ? 1 : 0)
   const freesWhole = wholeStat.nlink === linksRemoved
   const result = {
+    staleTemporaries: temporaries.length,
     wholeBytes: whole.byteLength, atRestBytes: atRest.byteLength, nlink: wholeStat.nlink, blobLinked,
     // Allocated bytes this directory gives back once done (the whole inode
     // only when no other directory still links it), minus the new file.
@@ -150,6 +158,7 @@ export function migrateSourceCaptures({ filesRoot, paperAssetsDir, blobRoot = nu
     entry.directories += 1
     entry.savedBytes += result.savedBytes || 0
     entry.wholeBytes += result.wholeBytes || 0
+    entry.staleTemporaries = (entry.staleTemporaries || 0) + (result.staleTemporaries || 0)
     onResult({ kind, directory, ...result })
   }
   const list = dir => { try { return readdirSync(dir, { withFileTypes: true }) } catch { return [] } }
@@ -165,6 +174,13 @@ export function migrateSourceCaptures({ filesRoot, paperAssetsDir, blobRoot = nu
   if (paperAssetsDir) {
     for (const paper of list(paperAssetsDir)) {
       if (!paper.isDirectory()) continue
+      // A public promotion records the whole version tree's digest in this
+      // journal and later compares it; never change a paper while one is open
+      // (same rule as cleanupPaperImportTempArtifacts).
+      if (existsSync(path.join(paperAssetsDir, paper.name, importOwnershipJournal))) {
+        record('version', paper.name, { status: 'skip_latest_swap_in_progress' })
+        continue
+      }
       const versions = path.join(paperAssetsDir, paper.name, 'versions')
       for (const version of list(versions)) {
         if (!version.isDirectory()) continue
