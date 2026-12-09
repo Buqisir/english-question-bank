@@ -180,6 +180,7 @@ const registry = {
   'scripts/verify-draft-chromium-pool-lifecycle.mjs',
   'scripts/verify-print-pdf-error-classification.mjs',
   'scripts/verify-server-observability.mjs',
+  'scripts/verify-alert-watcher.mjs',
   'scripts/verify-c8-print-ready-gate.mjs',
   'scripts/verify-print-form.mjs',
   'scripts/verify-print-renderer.mjs',

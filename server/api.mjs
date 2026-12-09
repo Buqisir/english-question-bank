@@ -14,6 +14,7 @@ import { buildPrintHtml } from './print-renderer.mjs'
 import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
+import { startAlertWatcher } from './monitoring/alertWatcher.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
 import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
@@ -4377,6 +4378,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   enableServerEventLogs()
   const lifecycle = installProcessLifecycleLogging()
   startEventLoopMonitor()
+  // 体检 B2/S7/D7: heartbeat + rule alerts (disabled unless EQB_ALERT_* is set).
+  startAlertWatcher({
+    dirs: [
+      { label: '数据库所在盘', dir: path.dirname(dbPath) },
+      { label: '试卷资源所在盘', dir: paperAssetsDir },
+      { label: '导题文件所在盘', dir: importReviewFilesRoot },
+      { label: '用户文件所在盘', dir: userSpaceFilesDir },
+    ],
+  })
 
   {
     const db = openUserDatabase({ readOnly: true })
