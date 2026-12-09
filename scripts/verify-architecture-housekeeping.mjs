@@ -51,11 +51,14 @@ assert(
 )
 assert('app pins Playwright exactly', appPackage.devDependencies?.playwright === '1.60.0')
 assert('server pins playwright-core to the same version', serverPackage.dependencies?.['playwright-core'] === appPackage.devDependencies?.playwright)
+// 2026-12-09 (体检 S5/B6): @vivliostyle/cli brought most of the server's npm audit
+// alerts and no route used it; it stays out, and the server keeps one playwright-core.
 assert(
-  'Vivliostyle reuses the pinned playwright-core authority',
-  serverPackage.overrides?.['@vivliostyle/cli']?.['playwright-core'] === appPackage.devDependencies?.playwright &&
+  'server has no Vivliostyle dependency and one pinned playwright-core',
+  !serverPackage.dependencies?.['@vivliostyle/cli'] && !serverPackage.overrides?.['@vivliostyle/cli'] &&
+    !Object.keys(serverLock.packages || {}).some(key => key.includes('node_modules/@vivliostyle/')) &&
     serverLock.packages?.['node_modules/playwright-core']?.version === appPackage.devDependencies?.playwright &&
-    !serverLock.packages?.['node_modules/@vivliostyle/cli/node_modules/playwright-core'],
+    Object.keys(serverLock.packages || {}).filter(key => key.endsWith('node_modules/playwright-core')).length === 1,
 )
 
 function sourceFiles(relDir) {

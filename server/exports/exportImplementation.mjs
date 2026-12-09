@@ -1,15 +1,3 @@
-import { execFileSync } from 'node:child_process'
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
 import {
   loadCanonicalGrammarFillPrintChrome,
 } from '../paper-canonical/grammarFillPrintSourceBinding.mjs'
@@ -39,20 +27,8 @@ function requiredEnum(value, allowed, label) {
   return value
 }
 
-function defaultTimestampPrefix() {
-  return new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
-}
-
 function safeFileTitle(value) {
   return String(value || '').replace(/[\\/:*?"<>|]/gu, '-').trim()
-}
-
-function assertContainedIn(outputPath, dir) {
-  const resolvedOutput = path.resolve(outputPath)
-  const resolvedDir = path.resolve(dir)
-  if (resolvedOutput !== resolvedDir && !resolvedOutput.startsWith(resolvedDir + path.sep)) {
-    throw new Error('export path escapes exportDir')
-  }
 }
 
 function sendBinary(response, { body, fileName, outputPath, contentType }) {
@@ -109,33 +85,17 @@ function normalizedQuestionNumberStart(input) {
     : 1
 }
 
-function resolveVivliostyleBin(rootDir) {
-  const vivliostylePaths = [
-    path.join(rootDir, 'node_modules', '.bin', 'vivliostyle'),
-    path.join(rootDir, 'server', 'node_modules', '.bin', 'vivliostyle'),
-  ]
-
-  for (const candidate of vivliostylePaths) {
-    if (existsSync(candidate)) return candidate
-  }
-
-  throw new Error('vivliostyle CLI not found. Install with: npm install @vivliostyle/cli')
-}
-
-function renderPrintPdfWithVivliostyle({ htmlPath, pdfPath, rootDir }) {
-  execFileSync(resolveVivliostyleBin(rootDir), ['build', htmlPath, '-o', pdfPath], { timeout: 120000 })
-}
-
+// 2026-12-09 (体检 S5/B6): the Vivliostyle-CLI PDF exports (exportPrintPdf,
+// exportCompanionAnalysisPdf) were removed with @vivliostyle/cli, the source of
+// most of the server's npm audit alerts. No route called them: print/paper PDFs
+// come from the draft-paper Paged.js + Chromium pipeline, and the companion
+// analysis export route answers 410.
 export function createExportImplementation({
   rootDir,
-  exportDir,
   getQuestionGroupDetail,
   buildPrintHtml,
-  renderPrintPdf = renderPrintPdfWithVivliostyle,
-  timestampPrefix = defaultTimestampPrefix,
-  // Used to pick the right <img> URL scheme for Print/PDF:
-  // exportPrintHtml uses web-relative paths while exportPrintPdf uses
-  // same-directory file URLs inside its temporary Chromium input.
+  // Picks the <img> URL scheme for Print HTML: web-relative paths by default,
+  // same-directory file names with imageMode 'file'.
   paperAssetsDir = null,
   resolveCanonicalConsumption = null,
 }) {
@@ -148,14 +108,12 @@ export function createExportImplementation({
   // figure-render cut: `imageMode` is an internal option (never taken from
   // `input`, so it isn't attacker/caller controllable over the public
   // export HTTP input) — 'web' (default) for the browser-rendered preview
-  // route, 'file' only from exportPrintPdf's internal call below. See
+  // route, 'file' for a caller that prints the HTML from a tempdir. See
   // print-renderer.mjs's `figureImageSrc` doc comment.
   // figure-render cut: `images` is an out-parameter buildPrintHtml
-  // populates ONLY in imageMode:'file' (see print-renderer.mjs's
-  // figureImageSrc doc comment) — exportPrintHtml returns it so
-  // exportPrintPdf can copy the real PNGs into the SAME tempdir as the
-  // HTML before invoking Vivliostyle. Destructuring callers (sendHtml
-  // picks only `{ body, fileName }`) safely ignore the extra field.
+  // populates ONLY in imageMode:'file' — exportPrintHtml returns it so such
+  // a caller can copy the real PNGs next to the HTML. Destructuring callers
+  // (sendHtml picks only `{ body, fileName }`) safely ignore the extra field.
   function exportPrintHtml(input, { imageMode = 'web' } = {}) {
     const title = requiredString(input.title, 'title')
     const versionType = requiredEnum(input.versionType, ['student', 'teacher'], 'versionType')
@@ -198,43 +156,6 @@ export function createExportImplementation({
     return { body: html, fileName, images, normalizationDiagnostics }
   }
 
-  function exportPrintPdf(input) {
-    const htmlResult = exportPrintHtml(input, { imageMode: 'file' })
-    const title = requiredString(input.title, 'title')
-    const versionType = requiredEnum(input.versionType, ['student', 'teacher'], 'versionType')
-    const versionLabel = versionType === 'student' ? '学生版' : '教师版'
-
-    mkdirSync(exportDir, { recursive: true })
-    const tempDir = mkdtempSync(path.join(tmpdir(), 'question-bank-print-'))
-    const htmlPath = path.join(tempDir, 'paper.html')
-    const pdfPath = path.join(tempDir, 'paper.pdf')
-
-    try {
-      writeFileSync(htmlPath, htmlResult.body)
-      // figure-render cut: copy each referenced PNG into the SAME tempdir
-      // as paper.html, using the relative filename buildPrintHtml already
-      // baked into the <img src> — same-directory file:// resource
-      // loading works with headless Chromium; cross-directory does not
-      // (browser-QA finding, see print-renderer.mjs's figureImageSrc doc).
-      for (const image of htmlResult.images) {
-        copyFileSync(image.absoluteSourcePath, path.join(tempDir, image.relativeName))
-      }
-      renderPrintPdf({ html: htmlResult.body, htmlPath, pdfPath, rootDir })
-      const fileName = `${safeFileTitle(title)}-${versionLabel}-精排.pdf`
-      const outputPath = path.join(exportDir, `${timestampPrefix()}-${fileName}`)
-      assertContainedIn(outputPath, exportDir)
-      copyFileSync(pdfPath, outputPath)
-      return {
-        body: readFileSync(outputPath),
-        fileName,
-        outputPath,
-        normalizationDiagnostics: htmlResult.normalizationDiagnostics,
-      }
-    } finally {
-      rmSync(tempDir, { recursive: true, force: true })
-    }
-  }
-
   function exportCompanionAnalysisHtml(input) {
     const paperId = requiredString(input.paperId, 'paperId')
     const source = loadCompanionAnalysisSource({ paperAssetsDir, paperId })
@@ -244,37 +165,9 @@ export function createExportImplementation({
     }
   }
 
-  function exportCompanionAnalysisPdf(input) {
-    const paperId = requiredString(input.paperId, 'paperId')
-    const source = loadCompanionAnalysisSource({ paperAssetsDir, paperId })
-    const html = buildCompanionAnalysisHtml(source)
-
-    mkdirSync(exportDir, { recursive: true })
-    const tempDir = mkdtempSync(path.join(tmpdir(), 'question-bank-companion-analysis-'))
-    const htmlPath = path.join(tempDir, 'companion-analysis.html')
-    const pdfPath = path.join(tempDir, 'companion-analysis.pdf')
-
-    try {
-      writeFileSync(htmlPath, html)
-      renderPrintPdf({ html, htmlPath, pdfPath, rootDir })
-      const fileName = companionAnalysisFileName(source.paperAsset)
-      const outputPath = path.join(exportDir, `${timestampPrefix()}-${fileName}`)
-      copyFileSync(pdfPath, outputPath)
-      return {
-        body: readFileSync(outputPath),
-        fileName,
-        outputPath,
-      }
-    } finally {
-      rmSync(tempDir, { recursive: true, force: true })
-    }
-  }
-
   return {
     exportCompanionAnalysisHtml,
-    exportCompanionAnalysisPdf,
     exportPrintHtml,
-    exportPrintPdf,
     sendBinary,
     sendPdf,
   }

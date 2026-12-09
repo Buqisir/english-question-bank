@@ -774,8 +774,7 @@ async function runOwnerFlow(browser) {
     pass('Draft workbench export menu exposes PDF and no generated-DOCX control')
 
     // C3: export PDF — fetch bytes directly from the page (plan.md 参考实现).
-    // CI has confirmed vivliostyle is available in Actions (PR #276), so the
-    // pre-approved 503 degrade path is no longer needed — this is a hard
+    // The draft PDF comes from the Paged.js + Chromium pipeline: a hard
     // requirement for 200 + %PDF in every environment.
     const draftInfo = await page.evaluate(async () => {
       const response = await fetch('/api/draft-papers/current')

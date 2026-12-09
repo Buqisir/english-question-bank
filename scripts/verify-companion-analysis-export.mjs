@@ -399,16 +399,14 @@ try {
   const htmlResult = implementation.exportCompanionAnalysisHtml({ paperId: 'paper-2025-i' })
   assert.equal(htmlResult.fileName, '2025年新课标I卷-配套解析.html')
   assert.equal(htmlResult.body, html)
-
-  const pdfResult = implementation.exportCompanionAnalysisPdf({ paperId: 'paper-2025-i' })
-  assert.equal(pdfResult.fileName, '2025年新课标I卷-配套解析.pdf')
-  assert.equal(pdfResult.body.subarray(0, 4).toString(), '%PDF')
-  assert.equal(readFileSync(pdfResult.outputPath).subarray(0, 4).toString(), '%PDF')
+  // 2026-12-09 (体检 S5/B6): the Vivliostyle PDF export left with @vivliostyle/cli;
+  // the companion-analysis route already answers 410.
+  assert.equal('exportCompanionAnalysisPdf' in implementation, false)
 } finally {
   rmSync(tempDir, { recursive: true, force: true })
 }
 
-console.log('Companion analysis HTML/PDF export: PASS')
+console.log('Companion analysis HTML export: PASS')
 
 // One function, one component, one look: every class on the page and every
 // class the stylesheet styles belongs to a component in components.mjs.

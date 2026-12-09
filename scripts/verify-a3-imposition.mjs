@@ -46,6 +46,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { derivePageBreakSuggestions } from '../server/draft-paper/draftPaperStore.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
+import { pdfPageSizes } from './lib/pdfPageSizes.mjs'
 
 // BUB-376 第 4 步：左栏是 72px 页轨，题组列表在「目录」浮层里。顺序读页轨的 data-draft-order / data-draft-item-order；
 // 上移 / 下移 / 移除在每一行的「…」里，做完按 Esc 关上目录（不挡卷面）。
@@ -814,11 +815,7 @@ async function runPhaseB(browser) {
       const pdfPath = path.join(pdfDirectory, 'a3-screen-student-a4.pdf')
       const pdfBytes = await pdf.body()
       writeFileSync(pdfPath, pdfBytes)
-      // The server's pinned Vivliostyle install includes the PDF parser.
-      const requirePdfParser = createRequire(path.join(rootDir, 'server/node_modules/@vivliostyle/cli/package.json'))
-      const { PDFDocument } = requirePdfParser('pdf-lib')
-      const document = await PDFDocument.load(pdfBytes)
-      const pageSizes = document.getPages().map(pdfPage => pdfPage.getSize())
+      const pageSizes = pdfPageSizes(pdfBytes)
       assert('student PDF still has five physical A4 pages', pdf.ok() && pageSizes.length === 5
         && pageSizes.every(({ width, height }) => Math.abs(width - 595.28) < 2 && Math.abs(height - 841.89) < 2),
       JSON.stringify(pageSizes))

@@ -4,7 +4,6 @@ import './lib/reviewTestLockRoot.mjs'
 
 // Isolated synthetic package; never connects to a production database or approves audio.
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { createServer } from 'node:http'
@@ -246,15 +245,12 @@ try {
     'both synthetic continuation paragraphs survive sealed projection and companion rendering')
   const teaching = await page.context().request.get(origin + teachingPath)
   assert.equal(teaching.status(), 200)
-  const htmlPath = path.join(temporary, 'companion.html')
-  const pdfPath = path.join(temporary, 'companion.pdf')
-  fs.writeFileSync(htmlPath, await teaching.text())
-  // Use the production companion export engine, not Chromium's different column pagination.
-  execFileSync(path.join(root, 'server/node_modules/.bin/vivliostyle'), ['build', htmlPath, '-o', pdfPath], { timeout: 120_000, stdio: 'pipe' })
-  const firstPage = execFileSync('pdftotext', ['-f', '1', '-l', '1', pdfPath, '-'], { encoding: 'utf8' })
-  assert.match(firstPage, /答案速查/)
-  assert.match(firstPage, /听力材料/, 'teaching starts on the first sheet, not after an empty cover remainder')
-  if (artifactDir) fs.copyFileSync(pdfPath, path.join(artifactDir, 'external-review-companion.pdf'))
+  // 2026-12-09 (体检 S5/B6): the Vivliostyle print of this page left with
+  // @vivliostyle/cli (the companion export route answers 410); check the page itself.
+  const teachingHtml = await teaching.text()
+  assert.match(teachingHtml, /答案速查/)
+  assert.match(teachingHtml, /听力材料/)
+  if (artifactDir) fs.writeFileSync(path.join(artifactDir, 'external-review-companion.html'), teachingHtml)
   assert.equal(store.projectionForRevision(revision.id).revision.state, 'awaiting_review')
   console.log('PASS external package real sealed Review: six sidecars, 10 listening materials, 12s MP3 playback, compact Owner candidate link, teaching route, directory/ZIP no-overwrite regressions; no approval/publication')
 } finally {

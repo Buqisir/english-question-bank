@@ -461,9 +461,7 @@ assert.deepEqual(
   Object.keys(implementation).sort(),
   [
     'exportCompanionAnalysisHtml',
-    'exportCompanionAnalysisPdf',
     'exportPrintHtml',
-    'exportPrintPdf',
     'sendBinary',
     'sendPdf',
   ],
