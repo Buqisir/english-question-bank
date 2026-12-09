@@ -110,6 +110,12 @@ function newRequestId() {
 }
 
 /** `{ reqId, route }` of the request this async context belongs to, or {}. */
+// B9: aborted when the client goes away before the response finished, so a
+// queued render (chromiumPool.mjs) for a closed tab is dropped, not run.
+export function currentRequestSignal() {
+  return requestStore.getStore()?.controller?.signal ?? null
+}
+
 export function currentRequestFields() {
   const state = requestStore.getStore()
   return state ? { reqId: state.id, route: state.route } : {}
@@ -180,7 +186,7 @@ export function observeRequest(request, response, handler) {
   const startedAt = performance.now()
   const method = request.method || '?'
   const pathname = String(request.url || '').split('?')[0]
-  const state = { id, route: null }
+  const state = { id, route: null, controller: new AbortController() }
   let bytes = 0
   let logged = false
 
@@ -219,7 +225,10 @@ export function observeRequest(request, response, handler) {
     notify(requestListeners, { method, route, status: response.statusCode, ms, aborted })
   }
   response.once('finish', () => finish(false))
-  response.once('close', () => finish(!response.writableFinished))
+  response.once('close', () => {
+    if (!response.writableFinished) state.controller.abort(new Error('Client disconnected'))
+    finish(!response.writableFinished)
+  })
 
   return requestStore.run(state, () => handler())
 }

@@ -87,7 +87,7 @@ export function sendVocabularyError(response, context, error) {
   }
   // BUB-323 B2: 词汇 PDF 排版超时或 Chromium 断开时回 503 + 中文 + 可重试，不再落到全局 500 英文原文。
   // 只接排版这两类：数据库正忙照旧走全局 409；响应头已发出时交给全局处理器（只记一次）。
-  if (!response.headersSent && ['RENDER_TIMEOUT', 'RENDERER_DISCONNECTED'].includes(transientErrorCode(error))) {
+  if (!response.headersSent && ['RENDER_TIMEOUT', 'RENDERER_DISCONNECTED', 'RENDERER_BUSY', 'RENDERER_CANCELLED'].includes(transientErrorCode(error))) {
     const transient = transientErrorResponse(error, { lane: 'vocabulary' })
     context.sendJson(response, transient.status, { ...transient.body, message: transient.body.error })
     return

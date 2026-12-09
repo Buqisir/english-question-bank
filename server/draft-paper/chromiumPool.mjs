@@ -41,7 +41,7 @@
 
 import { createRequire } from 'node:module'
 import { milliseconds } from './paginationTiming.mjs'
-import { currentRequestFields, errorFields, logError, logEvent } from '../observability.mjs'
+import { currentRequestFields, currentRequestSignal, errorFields, logError, logEvent } from '../observability.mjs'
 
 const require = createRequire(import.meta.url)
 
@@ -65,6 +65,27 @@ const RESIDENT_PAGE_MAX_USES = 40
 let residentPage = null
 let residentContext = null
 let residentUses = 0
+
+// B9 (health check 2026-12-09): the queue had no length limit, no wait limit
+// and no cancellation. A ticket that has not started yet is now refused when
+// too many are waiting, given up after waiting too long, and dropped when its
+// request's client disconnects (the request signal from observability.mjs, or
+// an explicit `signal`); all three fail as a retryable 503 (RENDERER_BUSY /
+// RENDERER_CANCELLED) without touching the browser. A render that has started
+// always runs to the end, so writes the caller already accepted keep their
+// durable state. A long export (vocabulary ZIP) takes one ticket per render so
+// others interleave; its later tickets drop once its client leaves.
+export const CHROMIUM_QUEUE_LIMITS = Object.freeze({ maxWaiting: 16, waitTimeoutMs: 60_000 })
+let queueLimits = CHROMIUM_QUEUE_LIMITS
+// Test seam: adjust the limits (verify scripts), or restore the defaults with null.
+export function setChromiumQueueLimits(limits) {
+  queueLimits = limits ? Object.freeze({ ...CHROMIUM_QUEUE_LIMITS, ...limits }) : CHROMIUM_QUEUE_LIMITS
+}
+function queueError(code, message) {
+  // No `status`: routes map these through renderErrors.mjs (503, Chinese, retryable).
+  return Object.assign(new Error(message), { code, retryable: true })
+}
+
 async function dropResidentPage() {
   const page = residentPage
   residentPage = null
@@ -197,20 +218,45 @@ function failureFields(error) {
 // artifacts contract lives in paginationRenderer.mjs, not here); this
 // module closes the page afterward regardless of success or failure, except
 // a `resident` page (BUB-325), which it keeps for the next draft preview.
-export function withChromiumPage(task, { timing: callerTiming = null, resident = false } = {}) {
+export function withChromiumPage(task, {
+  timing: callerTiming = null, resident = false, signal = currentRequestSignal(),
+} = {}) {
   // BUB-323 A4: every task logs one `chromium-task` line (queue wait, phases,
   // outcome) tagged with the request that enqueued it. Callers that pass their
   // own timing object keep getting it filled in as before.
   const timing = callerTiming || {}
   const requestFields = currentRequestFields()
+  const limits = queueLimits
+  if (waiting.size >= limits.maxWaiting) {
+    logEvent('chromium-task', { ...requestFields, queueAhead: pending, totalMs: 0, ok: false, code: 'RENDERER_BUSY' })
+    return Promise.reject(queueError('RENDERER_BUSY', 'Renderer queue is full'))
+  }
+  if (signal?.aborted) return Promise.reject(queueError('RENDERER_CANCELLED', 'Render request was cancelled'))
   const queuedAt = performance.now()
   const queueAhead = pending
   pending += 1
   waiting.add(queuedAt)
   let ok = false
   let failure = null
+  // Set while the ticket waits; settles it early (timeout or cancellation).
+  let giveUp = null
+  let started = false
+  const gaveUp = new Promise((resolve) => { giveUp = resolve })
+  const waitTimer = setTimeout(() => giveUp(queueError('RENDERER_BUSY', 'Renderer queue wait timed out')), limits.waitTimeoutMs)
+  waitTimer.unref?.()
+  const onAbort = () => giveUp(queueError('RENDERER_CANCELLED', 'Render request was cancelled'))
+  signal?.addEventListener('abort', onAbort, { once: true })
+  const stopWaiting = () => {
+    clearTimeout(waitTimer)
+    signal?.removeEventListener('abort', onAbort)
+  }
+  let abandoned = null
+  void gaveUp.then((error) => { if (!started) abandoned = error })
   const run = async () => {
+    stopWaiting()
     waiting.delete(queuedAt)
+    if (abandoned) throw abandoned
+    started = true
     timing.queueWaitMs = milliseconds(performance.now() - queuedAt)
     const setupAt = performance.now()
     const activeContext = await getContext(timing)
@@ -263,13 +309,21 @@ export function withChromiumPage(task, { timing: callerTiming = null, resident =
       ...(failed && !ok ? failureFields(failed) : {}),
     })
   }
-  const ticket = queue.then(run, run)
-  ticket.then(() => logTask(null), error => logTask(error))
+  const queued = queue.then(run, run)
+  // The caller hears about a timeout or cancellation at once; the queue slot
+  // itself is released when its turn comes (run() returns without rendering).
+  const ticket = Promise.race([queued, gaveUp.then((error) => {
+    if (started) return queued
+    waiting.delete(queuedAt)
+    throw error
+  })])
+  queued.then(() => logTask(null), error => logTask(error))
+  ticket.catch(() => {})
   // Keep the queue chain alive for the NEXT caller even when this render
   // fails — `ticket` (returned below) still carries the real rejection to
   // THIS call's caller; only the internal chain is failure-swallowing so one
   // bad render can't wedge everyone queued behind it.
-  queue = ticket.then(
+  queue = queued.then(
     () => undefined,
     () => undefined,
   )

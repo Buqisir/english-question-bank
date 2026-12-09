@@ -14,11 +14,15 @@ export const TRANSIENT_ERROR_TEXT = {
   RENDER_TIMEOUT: '排版超时了，稍后再试',
   RENDERER_DISCONNECTED: '排版服务刚断开了，稍后再试',
   DATABASE_BUSY: '数据库正忙，稍后重试',
+  RENDERER_BUSY: '排版的人有点多，稍后再试',
+  RENDERER_CANCELLED: '请求已取消',
 }
 
 export function transientErrorCode(error) {
   const message = error instanceof Error ? error.message : String(error)
   if (error?.code === 'RENDER_TIMEOUT' || error?.name === 'TimeoutError') return 'RENDER_TIMEOUT'
+  // B9: the shared Chromium queue refused or dropped a ticket before it ran.
+  if (error?.code === 'RENDERER_BUSY' || error?.code === 'RENDERER_CANCELLED') return error.code
   if (/Target page, context or browser has been closed|Browser has been closed|browser has disconnected|Target closed/i.test(message)) {
     return 'RENDERER_DISCONNECTED'
   }
