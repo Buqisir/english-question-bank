@@ -77,6 +77,8 @@ async function post(fetchImpl, url, { body = '', contentType = 'text/plain; char
     headers: { 'content-type': contentType },
     signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
   })
+  // Release the connection now instead of at GC.
+  try { await response.body?.cancel() } catch { /* nothing to release */ }
   if (!response.ok) throw Object.assign(new Error(`delivery answered HTTP ${response.status}`), { code: `HTTP_${response.status}` })
 }
 
@@ -177,7 +179,8 @@ export function evaluateRules({ buckets, disks, thresholds }) {
 /** Usage and growth for one disk from its sample history ([{ at, usedBytes, totalBytes, freeBytes }]). */
 export function diskStatus(label, history) {
   const latest = history[history.length - 1]
-  const usedPct = Math.round((latest.usedBytes / latest.totalBytes) * 100)
+  // Same as df: reserved blocks count as neither used nor available.
+  const usedPct = Math.round((latest.usedBytes / (latest.usedBytes + latest.freeBytes)) * 100)
   const status = { label, usedPct, freeGb: Math.round(latest.freeBytes / 1e9) }
   const oldest = history[0]
   const span = latest.at - oldest.at
@@ -269,7 +272,7 @@ export function startAlertWatcher({
       for (const breach of breaches) {
         const previous = active.get(breach.key)
         const due = !previous || (breach.urgent && !previous.urgent) || at - previous.notifiedAt >= RENOTIFY_MS
-        next.set(breach.key, { ...breach, notifiedAt: due ? at : previous.notifiedAt })
+        next.set(breach.key, { ...breach, notifiedAt: previous?.notifiedAt ?? -Infinity, wasUrgent: previous?.urgent })
         if (due) fresh.push(breach)
       }
       const resolved = [...active.keys()].filter(key => !next.has(key))
@@ -280,11 +283,14 @@ export function startAlertWatcher({
 
       if (fresh.length) {
         const urgent = fresh.some(breach => breach.urgent)
-        await delivery.fail({
+        const sent = await delivery.fail({
           title: `EQB ${urgent ? '紧急' : '告警'}：${active.size} 条规则越线`,
           text: [...active.values()].map(breach => `• ${breach.text}`).join('\n'),
           urgent,
         })
+        // Only a note that reached somewhere counts; otherwise retry next minute.
+        if (sent.heartbeat || sent.ntfy) for (const breach of fresh) active.get(breach.key).notifiedAt = at
+        else for (const breach of fresh) active.get(breach.key).urgent = active.get(breach.key).wasUrgent ?? false
       } else if (active.size === 0) {
         if (resolved.length) await delivery.recovered({ title: 'EQB 已恢复', text: `已恢复：${resolved.join('、')}` })
         await delivery.ok()

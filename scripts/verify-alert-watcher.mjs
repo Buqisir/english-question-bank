@@ -192,6 +192,21 @@ assert('C. failed delivery is logged by target and code, never with the URL or t
   && deliveryErrors.every(line => !line.includes('SECRET-TOKEN') && !line.includes(TOPIC) && line.includes('ECONNREFUSED')), deliveryErrors.join('\n'))
 assert('C. alert lines in the server log name rules only', lines.some(line => line.includes('"ev":"alert"') && line.includes('"state":"resolved"')), lines.join('\n'))
 
+disk.state.usedGb = 86
+clock += 5 * MIN
+await tick()
+fetch.fail(null)
+fetch.calls.length = 0
+await tick()
+assert('C. a breach whose delivery failed everywhere is sent again the next minute', fetch.calls.some(call => call.url.endsWith('/fail') && /系统盘已用 86%/.test(call.body)),
+  JSON.stringify(fetch.calls))
+
+const unsubscribe = (await import('../server/observability.mjs')).onRequestFinished(() => { throw new Error('listener boom') })
+lines.length = 0
+await hit(200)
+unsubscribe()
+assert('C. a throwing listener does not stop the request log line', lines.some(line => line.includes('"ev":"req"') && line.includes('"status":200')), lines.join('\n'))
+
 watcher.stop()
 restoreLogs()
 server.close()
