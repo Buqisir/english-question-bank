@@ -169,6 +169,38 @@ Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端
 - 回滚、转回都是 Owner 操作。Agent 只能在报告里建议，并写明理由和影响范围。
 - 老师草稿卷和题本绑定的历史版本按现有规则保留（AGENTS.md「Preserve historical bindings」）；回滚后的具体表现需实测。
 
+### S8 走查 Agent 分级硬发布（D8 细则，2026-12-09）
+
+Owner 2026-12-09 定顺序 S6 → S7 → D8，并认可第一版收紧（经协调转达）。首发卷「转回仅 Owner 可见」后移，
+D8 不依赖它：D8 只发已公开卷的返修，这类卷都有上一公开版，可用 S7 回滚。
+
+第一版只放行同时满足下面四条的新版，其余一律留给 Owner 在 S3 提示条转正：
+
+1. **已公开卷的返修**：当前公开版存在，新版是这张卷最新、渲染构建一致、没有未解决问题的 Candidate。新卷首发不走这里。
+2. **类别由服务端判定**：服务端读当前公开版和新版的 `paper-asset.json` 逐项比较，不信请求方自报。
+   - 锁定项（任何不同都转 Owner）：`answerKey`；题组的 id、类型、顺序；每组题号和小题 id；每题选项个数和标号；
+     空格 id；写作任务；`sources` 里的音频和图片摘要。
+   - 允许项：讲评 `analysis`；版面 `layoutTree` 和 PDF；题面文字（`text`/`stem`/`title`/`instruction`）的拼写修正——
+     同一字符串词数不变，最多改 2 个词，每词编辑距离不超过 3，不碰数字；全卷不超过 20 处。
+     增删词、改写整词、改范文都转 Owner。一字之差改了词义（如干扰项 book→look）答案键仍锁定，由走查和每日清单兜底。
+3. **走查要干净**：请求必须带走查报告（卷号、新版 revision、0 条「挡发布」、0 条「排版失败」）和它的 sha256；
+   服务端存进收据。走查脚本跑在 Agent 侧，服务端只核对报告绑定的卷和版本，所以类别判定是硬门，走查是记录。
+4. **身份**：只认导题账号（import_agent）会话；不收发布令牌，不收 Owner 会话（Owner 走 S3）。
+
+入口 `POST /api/import-agent-reviews/papers/:p/revisions/:r/agent-hard-publish`，请求体
+`{ bundleDigest, rendererBuildId, walkReport, walkReportSha256 }`（摘要用 `digestJson`）。
+放行后复用现有 Owner 公开发布路径（同一发布位、幂等和中断恢复），收据记 `actor`、类别判定结果和走查报告摘要
+（表 `import_review_agent_hard_publications`，每个版本一行，先记 requested 再记结果）。
+Owner 有每日清单：`GET /api/import-reviews/agent-hard-publications?since=` 列出 Agent 硬发布的卷、版本、类别和报告摘要，
+卷详情页照常给 S7「回滚」按钮。结果不明时不重发，报 operationId 给 Owner。
+
+调研：Renovate 按更新类型自动合并（[automerge](https://docs.renovatebot.com/key-concepts/automerge)，
+只放行 patch/minor 且检查通过）；MediaWiki FlaggedRevs 对可信编辑自动接受、其余进待审
+（[FlaggedRevisions](https://www.mediawiki.org/wiki/Extension:FlaggedRevisions)）；Weblate 的已审/待审工作流
+（[workflows](https://docs.weblate.org/en/latest/workflows.html)）。借鉴：按变更类别而不是按身份放权、
+类别由系统判定、放行后可一键撤回。不选「信任 Agent 自报类别」和「按改动行数放行」：前者无法核实，
+后者把一字之差的改答案当成小改。
+
 ### S6 规则
 
 - AGENTS.md「Agents never publish」改为：Agent 可以软发布（只发 staff，经 S1 入口）；硬发布按待定问题 2 的结论；

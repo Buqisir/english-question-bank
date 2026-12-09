@@ -1037,6 +1037,36 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     })
   })))
 
+  // Spec S8 / D8 (Owner 2026-12-09): the walkthrough agent, signed in as an import
+  // account, hard-publishes a repair of a public paper only when the server finds that
+  // it changed lecture, layout or spelling alone. Everything else stays with the Owner.
+  routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/agent-hard-publish$/, route(async ({
+    request, response, context, match,
+  }) => {
+    const actor = agentSoftPublishActor(context)
+    if (!actor) { context.sendJson(response, 401, { error: 'import_agent_session_required' }); return }
+    if (!promotionService?.promoteAgentHard) {
+      throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', 'Hard publication service is unavailable', 503)
+    }
+    const input = await context.readJsonBody(request, { maxBytes: 24_576 })
+    const result = await promotionService.promoteAgentHard(decodeURIComponent(match[1]), match[2], input, actor)
+    const { failureMessage: _internalMessage, ...promotion } = result.promotion ?? {}
+    context.sendJson(response, result.status === 'failed' ? 409 : result.status === 'publishing' ? 202 : 200, {
+      status: result.status, promotion, classification: result.classification,
+      ...(result.operationId ? { operationId: result.operationId } : {}),
+    })
+  })))
+
+  // The Owner's daily list of agent hard publications (S8), newest first.
+  routes.push(defineRoute('GET', /^\/api\/import-reviews\/agent-hard-publications$/, route(({
+    request, response, context,
+  }) => {
+    if (!requireOwner(response, context)) return
+    const since = new URL(request.url || '/', 'http://local').searchParams.get('since') || ''
+    if (since && Number.isNaN(Date.parse(since))) throw reviewError('IMPORT_REVIEW_INPUT_INVALID', 'since must be a date', 400)
+    context.sendJson(response, 200, { publications: store.agentHardPublications({ since: since ? new Date(since).toISOString() : '' }) })
+  })))
+
   routes.push(defineRoute('POST', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/publish$/, route(async ({
     request, response, context, match,
   }) => {

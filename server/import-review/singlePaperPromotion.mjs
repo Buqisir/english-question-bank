@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { agentSoftPublishInput, assertShippableApproval } from './agentSoftPublish.mjs'
+import { prepareAgentHardPublication } from './agentHardPublish.mjs'
 import path from 'node:path'
 import { restoreSealedReviewPublication } from './sealedPublication.mjs'
 import { matchesPublicPromotionSource, promotionOperationError, publicPromotionOutcome } from './promotionOperationStore.mjs'
@@ -685,6 +686,15 @@ export function createSinglePaperPromotionService({
       const db = openDatabase({ readOnly: true })
       try { assertPaperImportVisibility(db, paperId, 'staff') } finally { db.close() }
       return service.promoteOwner(paperId, revisionId, expected, actor, operation)
+    },
+    async promoteAgentHard(paperId, revisionId, input, actor) {
+      const prepared = prepareAgentHardPublication({ store: getStore(), openDatabase, paperAssetsDir,
+        paperId, revisionId, input, actor })
+      let result
+      try { result = await service.promoteOwner(paperId, revisionId, prepared.publish, actor) }
+      catch (error) { prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
+      prepared.settle(result)
+      return { ...result, classification: prepared.classification }
     },
     promote(paperId, input, actor, operation = null) {
       const store = getStore()

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { agentSoftPublishInput, assertShippableApproval } from './agentSoftPublish.mjs'
+import { prepareAgentHardPublication } from './agentHardPublish.mjs'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { realpathSync } from 'node:fs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
@@ -566,6 +567,17 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     // Spec S1: same durable owner_publish operation, staff forced, actor = import account.
     promoteAgentSoft(paperId, revisionId, input, actor) {
       return start(paperId, 'owner_publish', { ...agentSoftPublishInput(input), revisionId }, actor)
+    },
+    // Spec S8 / D8: the server decides the category; public publication then runs the
+    // Owner publication path under the import account's name.
+    async promoteAgentHard(paperId, revisionId, input, actor) {
+      const prepared = prepareAgentHardPublication({ store: getStore(), paperId, revisionId, input, actor,
+        openDatabase: options => openPromotionBank(config, options), paperAssetsDir: config.paperAssetsDir })
+      let result
+      try { result = await start(paperId, 'owner_publish', { ...prepared.publish, revisionId }, actor) }
+      catch (error) { prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
+      prepared.settle(result)
+      return { ...result, classification: prepared.classification }
     },
     reconcile,
     ready() {

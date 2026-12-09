@@ -634,6 +634,21 @@ function ensureShape(db) {
       promotion_id TEXT REFERENCES import_review_promotions(id),
       updated_at TEXT NOT NULL
     );
+    -- Walkthrough agent hard publications (docs/cuts/agent-soft-publish S8 / D8, Owner 2026-12-09):
+    -- the server's category decision and the walk report digest, for the Owner's daily list.
+    CREATE TABLE IF NOT EXISTS import_review_agent_hard_publications (
+      paper_id TEXT NOT NULL,
+      revision_id TEXT NOT NULL,
+      operation_id TEXT,
+      actor TEXT NOT NULL,
+      status TEXT NOT NULL,
+      classification_json TEXT NOT NULL,
+      walk_report_sha256 TEXT NOT NULL,
+      walk_report_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (paper_id, revision_id)
+    );
     CREATE TABLE IF NOT EXISTS import_review_pruned_revisions (
       revision_id TEXT PRIMARY KEY REFERENCES import_review_revisions(id) ON DELETE CASCADE,
       paper_id TEXT NOT NULL,
@@ -4013,7 +4028,33 @@ export function createImportReviewStore({
     })
   }
 
+  function recordAgentHardPublication(entry) {
+    return withDb(true, db => {
+      const now = new Date().toISOString()
+      // One row per revision: requested before the publication starts, then its outcome.
+      db.prepare(`INSERT INTO import_review_agent_hard_publications
+        (paper_id, revision_id, operation_id, actor, status, classification_json, walk_report_sha256, walk_report_json, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(paper_id, revision_id) DO UPDATE SET status = excluded.status,
+          operation_id = coalesce(excluded.operation_id, operation_id), updated_at = excluded.updated_at`).run(
+        entry.paperId, entry.revisionId, entry.operationId ?? null, entry.actor, entry.status,
+        JSON.stringify(entry.classification), entry.walkReportSha256, JSON.stringify(entry.walkReport), now, now)
+    })
+  }
+
+  function agentHardPublications({ since } = {}) {
+    return withDb(false, db => db.prepare(`SELECT * FROM import_review_agent_hard_publications
+      WHERE updated_at >= ? ORDER BY updated_at DESC LIMIT 200`).all(since || '1970-01-01').map(row => ({
+      operationId: row.operation_id, paperId: row.paper_id, revisionId: row.revision_id, actor: row.actor,
+      status: row.status, classification: JSON.parse(row.classification_json),
+      walkReportSha256: row.walk_report_sha256, walkReport: JSON.parse(row.walk_report_json),
+      createdAt: row.created_at, updatedAt: row.updated_at,
+    })))
+  }
+
   return {
+    recordAgentHardPublication,
+    agentHardPublications,
     createRevisionUpload,
     finalizeUploadedRevision,
     beginFileUpload,

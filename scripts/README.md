@@ -9,6 +9,7 @@
 | `reviewFileParts.test.mjs` | 捕获服务端分片续传在请求超时或重启后丢失已确认偏移、错误分片污染暂存文件，以及整文件摘要不符仍被接纳 |
 | `import-pipeline/review-upload.test.mjs` | 捕获上传 CLI 在响应丢失后跳过状态核对、从错误偏移续传、重复上传已确认文件，或在文件未传完整时发起封存 |
 | `import-pipeline/review-soft-publish.test.mjs` | 捕获导题账号软发布带错版本（非最新、OCR 版、渲染过期）或缺摘要仍发出请求，或请求体自带可见性字段 |
+| `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |
 | `verify-import-review-finalize-worker.mjs` | 封存 worker 阻塞主线程或错误接纳 |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |
 | `verify-import-review-bundle-reuse.mjs` | 重复 bundle 创建错误 revision |

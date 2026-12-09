@@ -10,6 +10,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { createSinglePaperPromotionService } from '../server/import-review/singlePaperPromotion.mjs'
 import { agentSoftPublishInput } from '../server/import-review/agentSoftPublish.mjs'
+import { digestJson } from '../shared/paper-canonical/stable.mjs'
 import { createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { publishedAssetPaths } from '../server/paper-canonical/visibility.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
@@ -186,6 +187,47 @@ try {
     ['rollback', publicId, operationId, { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }],
     ['status', publicId, operationId]])
   console.log('ok Owner rollback: previous public version offered, Owner session and same origin only')
+
+  // Spec S8 / D8: the walkthrough agent hard-publishes a repair of a public paper only
+  // when the server finds no locked change, with a clean walk report bound to it.
+  const third = makeReviewRoot(path.join(directory, 'public-3'), publicId, 'agent repaired source 3')
+  const thirdRevision = finalizeReviewFixture({ directory: third.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(third.reviewRoot) }).revision
+  const hardUrl = `${started.origin}/api/import-agent-reviews/papers/${publicId}/revisions/${thirdRevision.id}/agent-hard-publish`
+  const walkReport = { paperId: publicId, revisionId: thirdRevision.id, blockers: 0, layoutFailures: 0, checkedAt: '2026-12-09T08:00:00Z' }
+  const hardBody = (report = walkReport, digest = digestJson(report)) => ({ bundleDigest: thirdRevision.bundleDigest,
+    rendererBuildId: thirdRevision.rendererBuildId, walkReport: report, walkReportSha256: digest })
+  for (const headers of [ownerHeaders, { 'content-type': 'application/json' },
+    { authorization: 'Bearer synthetic-ship-token', 'content-type': 'application/json' }]) {
+    assert.equal((await post(hardBody(), headers, hardUrl)).status, 401, JSON.stringify(headers))
+  }
+  const forged = await post(hardBody(walkReport, digestJson({ ...walkReport, blockers: 1 })), agentHeaders, hardUrl)
+  assert.equal(forged.status, 400)
+  const dirty = await post(hardBody({ ...walkReport, layoutFailures: 2 }), agentHeaders, hardUrl)
+  assert.equal(dirty.status, 409)
+  assert.equal((await dirty.json()).code, 'AGENT_HARD_PUBLISH_WALK_NOT_CLEAN')
+  const otherRevision = await post(hardBody({ ...walkReport, revisionId: secondRevision.id }), agentHeaders, hardUrl)
+  assert.equal((await otherRevision.json()).code, 'AGENT_HARD_PUBLISH_WALK_MISMATCH')
+  const firstPaper = await post(hardBody({ ...walkReport, paperId, revisionId: revision.id }), agentHeaders,
+    `${started.origin}/api/import-agent-reviews/papers/${paperId}/revisions/${revision.id}/agent-hard-publish`)
+  assert.equal(firstPaper.status, 409, 'a staff-only paper is the Owner\'s first publication')
+  assert.equal((await firstPaper.json()).code, 'AGENT_HARD_PUBLISH_NOT_PUBLIC')
+  const hard = await post(hardBody(), agentHeaders, hardUrl)
+  const hardResult = await hard.json()
+  assert.equal(hard.status, 200, JSON.stringify(hardResult))
+  assert.equal(hardResult.status, 'published')
+  assert.equal(hardResult.classification.allowed, true)
+  assert.equal(hardResult.classification.fromVersion, 'v2')
+  const afterHard = await (await fetch(pendingUrl, { headers: ownerHeaders })).json()
+  assert.equal(afterHard.currentPublication.revisionId, thirdRevision.id)
+  assert.equal(afterHard.currentPublication.visibility, 'public')
+  assert.equal(afterHard.rollbackTarget?.versionName, 'v2', 'the Owner can roll the agent publication back')
+  const listUrl = `${started.origin}/api/import-reviews/agent-hard-publications`
+  assert.equal((await fetch(listUrl, { headers: agentHeaders })).status, 403)
+  const listed = (await (await fetch(listUrl, { headers: ownerHeaders })).json()).publications
+  assert.deepEqual(listed.map(entry => [entry.paperId, entry.revisionId, entry.status, entry.actor, entry.walkReportSha256]),
+    [[publicId, thirdRevision.id, 'published', 'agent-cloud-import', digestJson(walkReport)]])
+  console.log('ok agent hard publish: import account, public repair only, clean bound walk report, Owner daily list')
 
   // Review Must Fix: a staff-target approval left without a promotion (soft
   // publication killed after approval) cannot be shipped public with the token.
