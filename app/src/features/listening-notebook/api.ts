@@ -23,7 +23,13 @@ export type NotebookQuestion = {
 }
 
 type Entry = { id: string; position: number; source: Source }
-type ReadableEntry = Entry & { publication: Publication; paperTitle: string | null; question: NotebookQuestion }
+type ReadableEntry = Entry & {
+  publication: Publication
+  paperTitle: string | null
+  question: NotebookQuestion
+  /** 分享页：答案、原文和讲评要交了这段的作答才从服务器取（体检 S13）。 */
+  answersHidden?: boolean
+}
 export type ReadyEntry = ReadableEntry & {
   availability: 'ready'
   audio: {
@@ -123,6 +129,24 @@ export async function readSharedNotebook(shareId: string, signal: AbortSignal) {
   return readResponse<{ notebook: Pick<Notebook, 'id' | 'name' | 'itemCount'>; items: SharedNotebookEntry[] }>(
     await fetch(`/api/public/listening-notebooks/${encodeURIComponent(shareId)}`, {
       cache: 'no-store', credentials: 'omit', signal,
+    }),
+  )
+}
+
+/** 交一段材料的作答，取回这段的答案、原文和讲评（optionId 为 null 是这题没选）。 */
+export type SharedReview = {
+  id: string
+  question: Pick<NotebookQuestion, 'officialAnswer' | 'answer'>
+  transcript?: string | null
+  material?: ListeningMaterialAnalysis | null
+  analysis?: ListeningQuestionAnalysis | null
+}
+
+export async function reviewSharedNotebook(shareId: string, items: { itemId: string; optionId: string | null }[]) {
+  return readResponse<{ items: SharedReview[] }>(
+    await fetch(`/api/public/listening-notebooks/${encodeURIComponent(shareId)}/review`, {
+      method: 'POST', cache: 'no-store', credentials: 'omit',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
     }),
   )
 }

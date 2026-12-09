@@ -34,7 +34,7 @@ create-user 列为前置步骤（M1 plan 引用本条）。
 ### 2. 单点闸在主 handler，session 经 context 下发
 
 闸在 `server/api.mjs` 的主 handler 中，OPTIONS 预检与 cookie 会话白名单分别处理。
-Owner 2026-12-04 追认以下 14 条 method/path 匹配规则（`AUTH_PUBLIC_ROUTES`）。
+Owner 2026-12-04 追认以下 14 条（2026-12-09 加分享题本 `review` 后为 15 条） method/path 匹配规则（`AUTH_PUBLIC_ROUTES`）。
 匹配只绕过通用登录闸，端点仍执行自身校验。
 
 | 数量 | 请求 | 端点校验 |
@@ -42,7 +42,7 @@ Owner 2026-12-04 追认以下 14 条 method/path 匹配规则（`AUTH_PUBLIC_ROU
 | 2 | `POST /api/auth/login`、`GET /api/auth/me` | 登录校验凭据；me 只报告当前会话 |
 | 1 | `GET /api/health` | 对外只读健康探针 |
 | 2 | `GET /api/public/vocabulary/listen/:code` 与 `/dictation/:code` | 各自校验分享码 |
-| 3 | `GET /api/public/listening-notebooks/:code`，及 `GET`、`HEAD` 同前缀的 `/:code/items/:item/audio/:clip` | 校验分享码和音频项绑定 |
+| 4 | `GET /api/public/listening-notebooks/:code`、`POST /:code/review`，及 `GET`、`HEAD` 同前缀的 `/:code/items/:item/audio/:clip` | 校验分享码和音频项绑定；打开只给题和录音，`review` 收一段材料的作答（至少选一题）才给这段的答案、原文和讲评（Owner 2026-12-09 定，体检 S13：原先打开就下发全部答案） |
 | 4 | `GET`、`POST`、`PUT`、`DELETE /api/import-agent-reviews[/…]` | Review 路由校验 Agent 口令或有权会话；历史写入另有 ship token 门 |
 | 2 | `GET`、`POST /api/import-agent-source-intakes[/…]` | 收件路由校验 Agent Bearer 口令或有权会话 |
 

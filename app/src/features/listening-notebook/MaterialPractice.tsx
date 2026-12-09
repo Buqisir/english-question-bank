@@ -8,7 +8,7 @@ import { Notice } from '../../shared-ui/Notice'
 import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-browse/listeningEvidence'
 import { ListeningSegmentPlayer, ListeningTransport, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
 import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
-import { materialHeading, type AnswerState, type MaterialEntry } from './practiceUnits'
+import { materialHeading, type AnswerState, type MaterialEntry, type UnlockAnswers } from './practiceUnits'
 import type { SimilarSeed } from './SimilarPractice'
 
 /**
@@ -51,7 +51,7 @@ function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   return { choice: null, checked: false }
 }
 
-export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked, onChecked, similar }: {
+export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock }: {
   entries: MaterialEntry[]
   keyFor: (entry: MaterialEntry) => string
   memory: Map<string, AnswerState>
@@ -62,6 +62,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   onChecked?: (attempts: { entry: MaterialEntry; choice: string | null }[]) => void
   /** 有错题时，在题目下面放「再练同类」。 */
   similar?: (seed: SimilarSeed) => ReactNode
+  /** 分享页：答案、原文和讲评要交了作答才取（体检 S13）；没有「不作答直接看」。 */
+  unlock?: UnlockAnswers
 }) {
   const wide = useWide()
   const first = entries[0]
@@ -77,6 +79,11 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [failed, setFailed] = useState(false)
   const reviewHint = useRef<HTMLSpanElement>(null)
+  // 进解析后先停在第一道错题上；分享页要等答案取回来才知道哪道错。
+  const [focusWrong, setFocusWrong] = useState(false)
+  const [unlocking, setUnlocking] = useState(false)
+  const [unlockFailed, setUnlockFailed] = useState(false)
+  const locked = entries.some(entry => entry.answersHidden)
 
   const attach = useCallback((_: string, node: HTMLAudioElement | null) => {
     onAudio(node)
@@ -130,8 +137,22 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     setAnswers(next)
   }
 
-  function openReview(checking: boolean) {
+  const fetchAnswers = useCallback(async (choices: readonly AnswerState[]) => {
+    if (!unlock) return true
+    setUnlocking(true)
+    setUnlockFailed(false)
+    try {
+      await unlock(entries.map((entry, index) => ({ entry, optionId: choices[index].choice })))
+      return true
+    } catch {
+      setUnlockFailed(true)
+      return false
+    } finally { setUnlocking(false) }
+  }, [entries, unlock])
+
+  async function openReview(checking: boolean) {
     audio?.pause()
+    if (locked && !(await fetchAnswers(answers))) return
     if (checking) {
       const next = answers.map(answer => ({ ...answer, checked: answer.choice !== null }))
       next.forEach((answer, index) => remember(index, answer))
@@ -140,14 +161,20 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
         entry, choice: entry.question.options.find(option => option.optionId === answers[index].choice)?.label ?? null,
       })))
     }
-    const wrong = entries.find((entry, index) => {
-      const choice = entry.question.options.find(option => option.optionId === answers[index].choice)
-      return choice?.label !== entry.question.answer
-    })
-    selectQuestion((wrong ?? first).id)
+    setSelected(null)
+    setFocusWrong(true)
     setSnap('half')
     setPhase('review')
   }
+
+  // 分享页刷新后停在解析（这段每题都核对过）：用本机记下的作答再取一次答案。
+  const restoring = useRef(false)
+  useEffect(() => {
+    if (phase !== 'review' || !locked || !unlock || restoring.current) return
+    restoring.current = true
+    unlock(entries.map((entry, index) => ({ entry, optionId: answers[index].choice })))
+      .catch(() => setUnlockFailed(true))
+  }, [phase, locked, unlock, entries, answers])
 
   function redo() {
     audio?.pause()
@@ -163,6 +190,16 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     setSelected(id)
     const index = evidence[entries.findIndex(entry => entry.id === id)]
     if (index !== undefined) setReviewedSentence({ index })
+  }
+
+  // 答案到手后（分享页要等服务器）停在第一道错题上；渲染时就地调整，不另起一轮 effect。
+  if (focusWrong && !locked) {
+    setFocusWrong(false)
+    const wrong = entries.find((entry, index) => {
+      const choice = entry.question.options.find(option => option.optionId === answers[index].choice)
+      return choice?.label !== entry.question.answer
+    })
+    selectQuestion((wrong ?? first).id)
   }
 
   function playEvidence(index: number) {
@@ -206,11 +243,19 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
         <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
       </label>)}
     </fieldset>)}
+    {unlockFailed && <Notice kind="error">没取到答案，可以再核对一次。</Notice>}
     <div className="notebook-controls material-answer-actions">
-      <Button tone="primary" disabled={!picked} onClick={() => openReview(true)}>核对答案，看原文</Button>
+      <Button tone="primary" disabled={!picked} busy={unlocking} onClick={() => void openReview(true)}>核对答案，看原文</Button>
       <span className="notebook-muted">{picked === entries.length ? `${entries.length} 题都选好了` : `已选 ${picked} / ${entries.length}`}</span>
-      <Button tone="subtle" className="material-skip" onClick={() => openReview(false)}>不作答，直接看原文和解析</Button>
+      {!unlock && <Button tone="subtle" className="material-skip" onClick={() => void openReview(false)}>不作答，直接看原文和解析</Button>}
     </div>
+  </div>
+
+  if (locked) return <div className="material-practice" data-phase="review">
+    {player}
+    {unlockFailed
+      ? <Notice kind="error" action={{ label: '重试', onClick: () => void fetchAnswers(answers) }}>没取到答案和原文。</Notice>
+      : <Notice kind="waiting">正在取答案和原文</Notice>}
   </div>
 
   const answered = answers.some(answer => answer.checked)

@@ -1,4 +1,4 @@
-import { defineRoute } from '../router/index.mjs'
+import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { boundPublicationPaths, withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
 import { createListeningNotebookProjection } from './projection.mjs'
@@ -7,10 +7,13 @@ import { listeningNotebookStore, notebookError, readSharedNotebook, shareUnavail
 
 const publicPath = '/api/public/listening-notebooks'
 const detailPattern = /^\/api\/public\/listening-notebooks\/([^/]+)$/
+// 作答后才给答案（体检 S13，Owner 2026-12-09 定）：打开分享只给题和录音，交了一段的作答才下发这段的答案、原文和讲评。
+const reviewPattern = /^\/api\/public\/listening-notebooks\/([^/]+)\/review$/
 const audioPattern = /^\/api\/public\/listening-notebooks\/([^/]+)\/items\/([^/]+)\/audio\/([^/]+)$/
 const maxInFlightAudio = 4
 export const publicListeningNotebookRoutes = [
   { method: 'GET', pattern: detailPattern },
+  { method: 'POST', pattern: reviewPattern },
   { method: 'GET', pattern: audioPattern },
   { method: 'HEAD', pattern: audioPattern },
 ]
@@ -122,13 +125,14 @@ function publicAnalysis(analysis) {
   }
 }
 
+/** 打开分享时的一题：题干、选项和录音，不含答案、原文、译文和讲评。 */
 function publicItem(item, shareId, projection) {
   const { id, position, source, availability, publication, question, paperTitle } = item
-  const { questionId, questionNo, stem, options, officialAnswer, answer } = question
+  const { questionId, questionNo, stem, options } = question
   const base = {
-    id, position, source, availability, publication, paperTitle,
+    id, position, source, availability, publication, paperTitle, answersHidden: true,
     question: {
-      questionId, questionNo, stem, officialAnswer, answer,
+      questionId, questionNo, stem, officialAnswer: null, answer: null,
       options: options.map(({ optionId, label, text }) => ({ optionId, label, text })),
     },
   }
@@ -141,10 +145,52 @@ function publicItem(item, shareId, projection) {
       segmentId: item.audio.segmentId, firstQuestionId: questionId, questionNumbers: [questionNo],
       startSeconds: 0, endSeconds: clip.endSeconds - clip.startSeconds,
     } : null,
+    transcript: null, material: null, analysis: null,
+  }
+}
+
+/** 交了作答之后这一题才给的部分。 */
+function reviewedItem(item, projection) {
+  const { id, availability, question } = item
+  const answers = { id, question: { officialAnswer: question.officialAnswer, answer: question.answer } }
+  if (availability === 'changed') return answers
+  const clip = sharedClip(item, projection.listeningAudio(item.source.paperId))
+  return {
+    ...answers,
     transcript: typeof item.transcript === 'string' ? item.transcript : null,
     material: publicMaterial(item.material, question, clip),
     analysis: publicAnalysis(item.analysis),
   }
+}
+
+function reviewRejected() {
+  return notebookError(400, 'LISTENING_NOTEBOOK_REVIEW_INVALID', '先选答案再核对。')
+}
+
+/** 同一段材料（同卷同一段录音）的题一起核对；没有录音或原卷已更新的题一题一核。 */
+function practiceUnitKey(item) {
+  return item.availability === 'ready' && item.audio?.segmentId
+    ? JSON.stringify([item.source.paperId, item.audio.segmentId]) : `item:${item.id}`
+}
+
+/** 读作答：只认这次分享里、同一段材料的题，至少选了一题。 */
+function readReviewRequest(body, items) {
+  const attempts = body?.items
+  if (!Array.isArray(attempts) || !attempts.length || attempts.length > items.length) throw reviewRejected()
+  const byId = new Map(items.map(item => [item.id, item]))
+  const seen = new Set()
+  let answered = 0
+  const chosen = attempts.map(attempt => {
+    const item = typeof attempt?.itemId === 'string' ? byId.get(attempt.itemId) : undefined
+    if (!item || seen.has(item.id) || item.availability === 'unavailable') throw reviewRejected()
+    seen.add(item.id)
+    const { optionId } = attempt
+    if (optionId !== null && !item.question.options.some(option => option.optionId === optionId)) throw reviewRejected()
+    if (optionId !== null) answered++
+    return item
+  })
+  if (!answered || new Set(chosen.map(practiceUnitKey)).size !== 1) throw reviewRejected()
+  return chosen
 }
 
 function readAuthorizedClip(context, shareId, itemId, clipIdentity) {
@@ -223,6 +269,16 @@ export function createPublicListeningNotebookRoutes() {
       const result = await read(() => {
         const { notebook, items, projection } = readPublicNotebook(context, shareId)
         return { notebook, items: items.map(item => publicItem(item, shareId, projection)) }
+      })
+      context.sendJson(response, 200, result)
+    }),
+    publicRoute('POST', reviewPattern, async ({ request, response, context, match: [, shareId], read }) => {
+      let body
+      try { body = await readJsonRouteBody(request, { maxBytes: 64 * 1024, requireBody: true }) }
+      catch { throw reviewRejected() }
+      const result = await read(() => {
+        const { items, projection } = readPublicNotebook(context, shareId)
+        return { items: readReviewRequest(body, items).map(item => reviewedItem(item, projection)) }
       })
       context.sendJson(response, 200, result)
     }),

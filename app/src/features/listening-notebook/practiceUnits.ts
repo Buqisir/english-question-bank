@@ -1,6 +1,8 @@
 import type { NotebookEntry, ReadyEntry, SharedNotebookEntry } from './api'
 
 export type AnswerState = { choice: string | null; checked: boolean }
+/** 分享页：交这段作答，从服务器取回答案、原文和讲评（体检 S13）。失败时抛错。 */
+export type UnlockAnswers = (attempts: { entry: SharedNotebookEntry; optionId: string | null }[]) => Promise<void>
 export type PracticeItem = SharedNotebookEntry | Extract<NotebookEntry, { availability: 'unavailable' }>
 export type MaterialEntry = ReadyEntry & { audio: NonNullable<ReadyEntry['audio']> }
 

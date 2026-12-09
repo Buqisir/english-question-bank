@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Button } from '../../shared-ui/Button'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
@@ -9,7 +9,7 @@ import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/List
 import { AddNotebookDialog, type NotebookSelection } from './AddNotebookDialog'
 import { recordListeningAttempts, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarFocus, type SimilarMaterial } from './api'
 import { MaterialPractice } from './MaterialPractice'
-import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit } from './practiceUnits'
+import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit, type UnlockAnswers } from './practiceUnits'
 import { SimilarSuggestions } from './SimilarPractice'
 
 const blankAnswer: AnswerState = { choice: null, checked: false }
@@ -81,20 +81,52 @@ function QuestionAnalysis({ entry }: { entry: ReadyEntry }) {
   </div>
 }
 
-function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, refreshAudio }: {
+function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, refreshAudio, unlock }: {
   entry: SharedNotebookEntry
   answerKey: string
   memory: Map<string, AnswerState>
   audioBlocked: boolean
   onAudio: (node: HTMLAudioElement | null) => void
   refreshAudio?: () => void
+  unlock?: UnlockAnswers
 }) {
   const { question } = entry
   const [response, setResponse] = useState(() => memory.get(answerKey) ?? readAnswer(answerKey, entry))
   const [showTranscript, setShowTranscript] = useState(false)
   const [showAnalysis, setShowAnalysis] = useState(false)
+  const [unlocking, setUnlocking] = useState(false)
+  const [unlockFailed, setUnlockFailed] = useState(false)
   const picked = question.options.find(option => option.optionId === response.choice)
   const ready = entry.availability === 'ready' ? entry : null
+  // 分享页：答案、原文和讲评交了作答才取（体检 S13）。
+  const locked = !!unlock && entry.answersHidden === true
+
+  const fetchAnswers = useCallback(async (optionId: string) => {
+    if (!unlock) return true
+    setUnlocking(true)
+    setUnlockFailed(false)
+    try {
+      await unlock([{ entry, optionId }])
+      return true
+    } catch {
+      setUnlockFailed(true)
+      return false
+    } finally { setUnlocking(false) }
+  }, [entry, unlock])
+
+  // 刷新后这题已核对过：用本机记下的选项再取一次答案。
+  const restoring = useRef(false)
+  useEffect(() => {
+    if (!locked || !response.checked || !response.choice || restoring.current) return
+    restoring.current = true
+    void fetchAnswers(response.choice)
+  }, [locked, response, fetchAnswers])
+
+  async function check() {
+    if (!picked) return
+    if (locked && !(await fetchAnswers(picked.optionId))) return
+    remember({ ...response, checked: true })
+  }
 
   function remember(next: AnswerState) {
     memory.set(answerKey, next)
@@ -116,13 +148,14 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
       </label>)}
     </fieldset>
     <div className="notebook-controls">
-      <Button tone="primary" disabled={!picked} onClick={() => remember({ ...response, checked: true })}>核对答案</Button>
+      <Button tone="primary" disabled={!picked} busy={unlocking} onClick={() => void check()}>核对答案</Button>
       {ready?.transcript && <Button tone="strong" aria-expanded={showTranscript}
         onClick={() => setShowTranscript(value => !value)}>{showTranscript ? '收起原文' : '查看原文'}</Button>}
-      {ready && <Button tone="strong" aria-expanded={showAnalysis}
+      {ready && !locked && <Button tone="strong" aria-expanded={showAnalysis}
         onClick={() => setShowAnalysis(value => !value)}>{showAnalysis ? '收起讲评' : '查看讲评'}</Button>}
     </div>
-    {response.checked && picked && <Notice kind={question.answer === picked.label ? 'success' : 'info'}>
+    {unlockFailed && <Notice kind="error">没取到答案，可以再核对一次。</Notice>}
+    {response.checked && picked && !locked && <Notice kind={question.answer === picked.label ? 'success' : 'info'}>
       {question.answer ? `作答${question.answer === picked.label ? '正确' : '有误'}。所选 ${picked.label}，参考答案 ${question.answer}。` : '本题暂无可核对的答案。'}
     </Notice>}
     {ready?.transcript && showTranscript && <section className="notebook-explanation" aria-label="听力原文">
@@ -155,7 +188,7 @@ function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonEleme
 
 
 export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoose, onAudio,
-  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false }: {
+  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false, unlock }: {
   units: readonly PracticeUnit[]
   current: PracticeUnit
   answerKeyFor: (item: SharedNotebookEntry) => string
@@ -177,6 +210,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   }
   /** 只练这一段（我的错题点开一道）：不给题单和上一段 / 下一段。 */
   single?: boolean
+  /** 分享页：答案、原文和讲评交了作答才从服务器取。 */
+  unlock?: UnlockAnswers
 }) {
   const index = units.findIndex(unit => unit.id === current.id)
   const lead = current.items[0]
@@ -199,7 +234,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
     <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
       memory={memory} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
-      onChecked={similar ? recordAttempts : undefined} similar={similarBlock || undefined} />
+      onChecked={similar ? recordAttempts : undefined} similar={similarBlock || undefined} unlock={unlock} />
   // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
   return <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">
     <header className="notebook-practice-head">
@@ -238,7 +273,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
     </>
       : material ? practise(material, answerKeyFor)
       : lead.availability !== 'unavailable' && <NotebookPractice key={`${answerKeyFor(lead)}:${lead.availability}`} memory={memory}
-        answerKey={answerKeyFor(lead)} entry={lead} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio} />}
+        answerKey={answerKeyFor(lead)} entry={lead} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio}
+        unlock={unlock} />}
     {!single && <div className="notebook-controls notebook-turn">
       <Button tone="strong" disabled={index <= 0} onClick={() => choose(units[index - 1].id)}>上一段</Button>
       <Button tone="strong" disabled={index >= units.length - 1} onClick={() => choose(units[index + 1].id)}>下一段</Button>

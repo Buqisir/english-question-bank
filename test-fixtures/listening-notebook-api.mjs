@@ -608,6 +608,23 @@ export async function verifyListeningNotebookApi() {
       request(actor, `${notebook}/share`, status, { method: 'DELETE', ...options })
     const sharedPath = token => `${sharingApi}/${token}`
     const shared = (url, status = 200, actor = null) => request(actor, url, status)
+    // 作答后才给答案（体检 S13）：打开只给题和录音，交一段作答才下发答案、原文和讲评。
+    const review = (url, items, status = 200) => request(null, `${url}/review`, status, { method: 'POST', body: { items } })
+    const answered = item => ({ itemId: item.id, optionId: item.question.options[0].optionId })
+    function assertAnswersHidden(item) {
+      assert.equal(item.answersHidden, true)
+      assert.equal(item.question.officialAnswer, null)
+      assert.equal(item.question.answer, null)
+      if (item.availability !== 'ready') return
+      assert.equal(item.transcript, null)
+      assert.equal(item.material, null)
+      assert.equal(item.analysis, null)
+    }
+    const reviewed = async (url, item) => {
+      const { items: [result] } = await review(url, [answered(item)])
+      assert.equal(result.id, item.id)
+      return result
+    }
     const shareMissing = await shared(sharedPath('bogus'), 404)
     assert.equal(shareMissing.code, 'LISTENING_NOTEBOOK_SHARE_NOT_FOUND')
     const audio = async (url, status, { method = 'GET', range, actor = null } = {}) => {
@@ -643,7 +660,11 @@ export async function verifyListeningNotebookApi() {
     assert.deepEqual(memberView.notebook, { id: memberNotebook.id, name: '练习本', itemCount: 2 })
     const publicSnapshot = memberView.items.find(item => item.id === unofficialItem.id)
     assert.equal(publicSnapshot.availability, 'changed')
-    assert.deepEqual(publicSnapshot.question, unofficialSnapshot.question)
+    assertAnswersHidden(publicSnapshot)
+    assert.deepEqual({ ...publicSnapshot.question, officialAnswer: null, answer: null },
+      { ...unofficialSnapshot.question, officialAnswer: null, answer: null })
+    assert.deepEqual(await reviewed(sharedMemberPath, publicSnapshot),
+      { id: publicSnapshot.id, question: { officialAnswer: null, answer: 'A' } })
     assert.equal(Object.hasOwn(publicSnapshot, 'audio'), false)
     await staleAudio(oldSnapshotClip)
 
@@ -697,20 +718,32 @@ export async function verifyListeningNotebookApi() {
       questionNumbers: [6], startSeconds: 0, endSeconds: 1,
     })
     assert.match(publicItem.audio.url, new RegExp(`^${practiceUrl}/items/${practice.id}/audio/[a-f0-9]{64}$`))
-    assert.deepEqual(publicItem.material.questionIds, [questionId(6)])
-    assert.deepEqual(publicItem.material.sentences, [
+    for (const item of firstPublic.items) assertAnswersHidden(item)
+    const rejectedReview = await review(practiceUrl, [{ itemId: practice.id, optionId: null }], 400)
+    assert.equal(rejectedReview.code, 'LISTENING_NOTEBOOK_REVIEW_INVALID')
+    for (const items of [[], [{ itemId: 'missing', optionId: null }], [answered(publicItem), answered(publicItem)],
+      [answered(publicItem), answered(publicOpening)], [{ itemId: practice.id, optionId: 'not-an-option' }]]) {
+      assert.deepEqual(await review(practiceUrl, items, 400), rejectedReview)
+    }
+    assert.deepEqual(await review(sharedPath('bogus'), [answered(publicItem)], 404), shareMissing)
+    const reviewedItem = await reviewed(practiceUrl, publicItem)
+    assert.equal(JSON.stringify(reviewedItem).includes('/paper-assets/'), false)
+    assert.deepEqual(Object.keys(reviewedItem).sort(), ['analysis', 'id', 'material', 'question', 'transcript'])
+    assert.deepEqual(reviewedItem.question, { officialAnswer: practice.question.officialAnswer, answer: practice.question.answer })
+    assert.deepEqual(reviewedItem.material.questionIds, [questionId(6)])
+    assert.deepEqual(reviewedItem.material.sentences, [
       { id: 's1', en: 'Hello.', utf16Start: 0, utf16End: 6, questionNumbers: [6],
         passes: [{ start: 0, end: 0.125 }, { start: 0.5, end: 0.625 }] },
       { id: 's2', en: 'Goodbye.', utf16Start: 7, utf16End: 15,
         passes: [{ start: 0.125, end: 0.25 }, { start: 0.625, end: 0.75 }] },
     ])
-    assert.deepEqual(Object.keys(publicItem.analysis.optionTranslationsZh), ['A', 'B', 'C'])
-    assert.deepEqual(Object.keys(publicItem.analysis.evidence), ['quote'])
-    assert.equal(Object.hasOwn(publicItem.analysis, 'groupAnswers'), false)
+    assert.deepEqual(Object.keys(reviewedItem.analysis.optionTranslationsZh), ['A', 'B', 'C'])
+    assert.deepEqual(Object.keys(reviewedItem.analysis.evidence), ['quote'])
+    assert.equal(Object.hasOwn(reviewedItem.analysis, 'groupAnswers'), false)
     assert.equal(publicOpening.id, practiceOpening.id)
     material.sentences[1].passes[1].end = 2.51
     writeSidecar()
-    const downgraded = (await shared(practiceUrl)).items[0].material
+    const downgraded = (await reviewed(practiceUrl, publicItem)).material
     assert.equal(Object.hasOwn(downgraded, 'sentences'), false)
     assert.equal(downgraded.transcript, material.transcript)
     material.sentences[1].passes[1].end = 2.25
@@ -719,8 +752,10 @@ export async function verifyListeningNotebookApi() {
     writePlaybackUi()
     const noAudio = (await shared(practiceUrl)).items[0]
     assert.equal(noAudio.audio, null)
-    assert.equal(Object.hasOwn(noAudio.material, 'sentences'), false)
-    assert.equal(noAudio.material.transcript, material.transcript)
+    assertAnswersHidden(noAudio)
+    const noAudioReview = await reviewed(practiceUrl, noAudio)
+    assert.equal(Object.hasOwn(noAudioReview.material, 'sentences'), false)
+    assert.equal(noAudioReview.material.transcript, material.transcript)
     playbackUi.segments.push(segment)
     assert.equal(digestJson(playbackUi), originalUiDigest)
     writePlaybackUi()
@@ -1010,8 +1045,10 @@ export async function verifyListeningNotebookApi() {
     const missingFfmpeg = await duringEncoding('encoder exit 127', v2Item.audio.url, () => {}, 503, 'missing')
     assert.equal((await missingFfmpeg.json()).code, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE')
     const v2Clip = Buffer.from(await (await audio(v2Item.audio.url, 200)).arrayBuffer())
-    assert.equal(v2Item.analysis, null)
-    assert.equal(v2Item.question.answer, 'A')
+    assertAnswersHidden(v2Item)
+    const v2Review = await reviewed(replaceUrl, v2Item)
+    assert.equal(v2Review.analysis, null)
+    assert.equal(v2Review.question.answer, 'A')
     assertClipTone(ffmpeg, v2Clip, 1.5)
 
     setVisibility.run('public', fixtureA, 'v2')

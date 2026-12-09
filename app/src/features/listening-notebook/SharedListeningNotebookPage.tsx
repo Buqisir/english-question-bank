@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Notice } from '../../shared-ui/Notice'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
-import { NotebookError, readSharedNotebook } from './api'
+import { NotebookError, readSharedNotebook, reviewSharedNotebook, type SharedNotebookEntry, type SharedReview } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
-import { practiceUnits, type AnswerState } from './practiceUnits'
+import { practiceUnits, type AnswerState, type UnlockAnswers } from './practiceUnits'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import '../paper-browse/paperBrowsePage.css'
 import './listeningNotebook.css'
@@ -11,6 +11,15 @@ import './listeningNotebook.css'
 // 分享失效（BUB-332）：只给说明，不给「刷新」，刷新也拿不回来。
 const unavailable = '这个分享已失效，可以请老师重新发一个链接。'
 type Data = Awaited<ReturnType<typeof readSharedNotebook>>
+
+/** 交了作答之后服务器给的答案、原文和讲评，并回这一题（体检 S13）。 */
+function withReview(item: SharedNotebookEntry, review: SharedReview | undefined): SharedNotebookEntry {
+  if (!review) return item
+  const question = { ...item.question, ...review.question }
+  if (item.availability !== 'ready') return { ...item, answersHidden: false, question }
+  return { ...item, answersHidden: false, question,
+    transcript: review.transcript ?? null, material: review.material ?? null, analysis: review.analysis ?? null }
+}
 
 export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
   const [data, setData] = useState<Data | null>(null)
@@ -22,6 +31,11 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
   const focusQuestion = useRef(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   const answers = useRef(new Map<string, AnswerState>())
+  const [reviews, setReviews] = useState<Record<string, SharedReview>>({})
+  const unlock = useCallback<UnlockAnswers>(async attempts => {
+    const result = await reviewSharedNotebook(shareId, attempts.map(({ entry, optionId }) => ({ itemId: entry.id, optionId })))
+    setReviews(previous => ({ ...previous, ...Object.fromEntries(result.items.map(item => [item.id, item])) }))
+  }, [shareId])
 
   const registerAudio = useCallback((node: HTMLAudioElement | null) => {
     if (audio.current !== node) audio.current?.pause()
@@ -33,6 +47,7 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
     heading.current?.focus()
     setProblem('')
     setData(null)
+    setReviews({})
     setAttempt(value => value + 1)
   }, [])
 
@@ -54,7 +69,7 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
     return () => controller.abort()
   }, [shareId, attempt])
 
-  const items = data?.items ?? []
+  const items = (data?.items ?? []).map(item => withReview(item, reviews[item.id]))
   const units = practiceUnits(items)
   const current = units.find(unit => unit.items.some(item => item.id === selected)) ?? units[0]
 
@@ -80,7 +95,7 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
         : !current ? <Notice kind="info">这本题本还没有题。</Notice>
         : <NotebookWorkspace units={units} current={current} memory={answers.current}
           answerKeyFor={item => `eqb:listening-notebook-share:${JSON.stringify([shareId, item.id, item.publication.publicationDigest])}`}
-          onChoose={choose} onAudio={registerAudio} refreshAudio={refresh} headingRef={questionHeading} />}
+          onChoose={choose} onAudio={registerAudio} refreshAudio={refresh} headingRef={questionHeading} unlock={unlock} />}
     </main>
   </div>
 }
