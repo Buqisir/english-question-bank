@@ -27,6 +27,7 @@ import {
   createCanonicalConsumerRuntime,
 } from '../server/paper-canonical/consumerRuntime.mjs'
 import {
+  createCanonicalValidationCache,
   createFileSystemCanonicalPublicationStore,
   immutablePublicationSourceForConsumption,
   loadPaperForConsumptionSync,
@@ -104,6 +105,46 @@ try {
       })
     }
   }
+
+  // B8 (health check 2026-12-09): the paper open needs the validated Screen
+  // source too; it used to bypass the cache and revalidate every open.
+  console.log('2b. callers that need the validated source are served from cache with that source')
+  for (const paperId of PAPERS) {
+    check(`${paperId} screen with source`, () => {
+      const sources = []
+      const freshSources = []
+      const before = canonicalValidationCacheStats()
+      const first = runtime().load({ paperId, consumerId: 'screen' }, source => sources.push(source))
+      const second = runtime().load({ paperId, consumerId: 'screen' }, source => sources.push(source))
+      const after = canonicalValidationCacheStats()
+      assert.equal(second, first)
+      assert.equal(sources.length, 2, 'every caller receives the validated source')
+      assert.equal(after.hits - before.hits >= 1, true, 'a caller needing the source is a cache hit once one is kept')
+      assert.equal(sources[1], sources[0], 'the kept source record is shared')
+      assert.ok(deeplyFrozen(sources[0].compatibilityAsset ?? null), 'a shared compatibility asset is frozen')
+      const fresh = loadPaperForConsumptionSync({ paperId, consumerId: 'screen' },
+        createFileSystemCanonicalPublicationStore({ rootDir: paperAssetsDir, db }), source => freshSources.push(source))
+      assert.equal(fresh.disposition, 'ready')
+      assert.ok(Buffer.from(sources[0].sourceAsset).equals(Buffer.from(freshSources[0].sourceAsset)), 'cached source bytes differ')
+      assert.ok(isDeepStrictEqual(plain(sources[0].compatibilityAsset ?? null), plain(freshSources[0].compatibilityAsset ?? null)))
+      assert.equal(sources[0].compatibilityIsSealed, freshSources[0].compatibilityIsSealed)
+    })
+  }
+  check('source records stay within their byte budget; entries without one never serve a source caller', () => {
+    const cache = createCanonicalValidationCache({ maxEntries: 4, maxSourceBytes: 10 })
+    cache.set('a', 'f', { id: 'a' }, { record: { id: 'source-a' }, byteLength: 6 })
+    assert.deepEqual(cache.get('a', 'f', { requireSource: true }), { consumption: { id: 'a' }, source: { id: 'source-a' } })
+    cache.set('b', 'f', { id: 'b' }, { record: { id: 'source-b' }, byteLength: 6 })
+    assert.equal(cache.get('a', 'f', { requireSource: true }), null, 'over budget, the older source record is dropped')
+    assert.deepEqual(cache.get('a', 'f'), { id: 'a' }, 'its consumption stays for callers without a source')
+    assert.equal(cache.stats().sourceBytes, 6)
+    cache.set('c', 'f', { id: 'c' }, { record: { id: 'huge' }, byteLength: 11 })
+    assert.equal(cache.get('c', 'f', { requireSource: true }), null, 'a record larger than the budget is never kept')
+    cache.set('b', 'f', { id: 'b' })
+    assert.deepEqual(cache.get('b', 'f', { requireSource: true })?.source, { id: 'source-b' }, 'a plain store keeps the proven source')
+    assert.equal(cache.get('b', 'g', { requireSource: true }), null, 'a new fingerprint drops the entry')
+    assert.equal(cache.stats().sourceBytes, 0)
+  })
 
   console.log('3. composed draft from two papers')
   check('resolveForItems over cache hits', () => {

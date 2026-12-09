@@ -5,7 +5,7 @@ import {
   createFileSystemCanonicalPublicationStore,
   loadPaperForConsumptionSync,
 } from './publication.mjs'
-import { timeServerPhase } from '../serverTiming.mjs'
+import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
 import {
   selectedFamilyContractIdForGroup,
   selectConsumerGroupMode,
@@ -194,6 +194,7 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       disposition: 'incompatible',
       diagnostics: [{ code: 'CONSUMER_CONTRACT_UNAVAILABLE' }],
     })
+    const hitsBefore = validationCache.stats().hits
     const result = timeServerPhase('canonical', () => loadPaperForConsumptionSync({
       paperId,
       consumerId,
@@ -201,6 +202,8 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
     }, listeningPlaybackMaxBytes === undefined ? store
       : createFileSystemCanonicalPublicationStore({ rootDir, db, listeningPlaybackMaxBytes }), onValidatedSource,
     validationCache))
+    // B8: the request log tells warm (validation cache hit) from cold opens.
+    recordServerPhase(validationCache.stats().hits > hitsBefore ? 'canonical_hit' : 'canonical_miss', 0)
     if (result.disposition !== 'ready') throw rejected(result)
     if (row && (row.publication_digest !== result.publicationDigest
       || row.source_asset_version !== result.sourceAssetVersion)) throw publicationNotFound()

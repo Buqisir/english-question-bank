@@ -2043,36 +2043,65 @@ function deepFreezeInPlace(value, seen = new Set()) {
 /**
  * Bounded least-recently-used cache of validated ready consumptions. The
  * runtime owns one per process; loadPaperForConsumptionSync uses it only for
- * stores that can fingerprint a version directory, and only when the caller
- * does not need the validated source bytes.
+ * stores that can fingerprint a version directory.
+ *
+ * B8 (health check 2026-12-09): an entry may also keep the validated source
+ * record handed to `onValidatedSource` (the paper open passes one for its
+ * Screen asset; before, such callers always revalidated, which was most of an
+ * open's main-thread time). Source records are bounded by bytes as well as by
+ * entry count; an entry without one never serves a caller that needs one.
  */
-export function createCanonicalValidationCache({ maxEntries = 32 } = {}) {
+export function createCanonicalValidationCache({ maxEntries = 32, maxSourceBytes = 64 * 1024 * 1024 } = {}) {
   const entries = new Map()
   let hits = 0
   let misses = 0
+  let sourceBytes = 0
+  const remove = (key) => {
+    const entry = entries.get(key)
+    if (!entry) return
+    sourceBytes -= entry.sourceBytes
+    entries.delete(key)
+  }
   return Object.freeze({
-    get(key, fingerprint) {
+    get(key, fingerprint, { requireSource = false } = {}) {
       const entry = entries.get(key)
-      if (!entry || entry.fingerprint !== fingerprint) {
-        if (entry) entries.delete(key)
+      if (!entry || entry.fingerprint !== fingerprint || (requireSource && !entry.source)) {
+        if (entry && entry.fingerprint !== fingerprint) remove(key)
         misses += 1
         return null
       }
       entries.delete(key)
       entries.set(key, entry)
       hits += 1
-      return entry.consumption
+      return requireSource ? { consumption: entry.consumption, source: entry.source } : entry.consumption
     },
-    set(key, fingerprint, consumption) {
-      entries.delete(key)
-      entries.set(key, { fingerprint, consumption })
-      while (entries.size > maxEntries) entries.delete(entries.keys().next().value)
+    set(key, fingerprint, consumption, source = null) {
+      const previous = entries.get(key)
+      // Keep a source record already proven for this exact fingerprint.
+      if (!source && previous?.fingerprint === fingerprint && previous.source) {
+        source = { record: previous.source, byteLength: previous.sourceBytes }
+      }
+      const bytes = source ? source.byteLength : 0
+      remove(key)
+      const kept = source && bytes <= maxSourceBytes ? source : null
+      entries.set(key, { fingerprint, consumption, source: kept?.record ?? null, sourceBytes: kept ? bytes : 0 })
+      sourceBytes += kept ? bytes : 0
+      while (entries.size > maxEntries) remove(entries.keys().next().value)
+      // Over the byte budget, the oldest entries drop their source records first.
+      for (const [oldKey, entry] of entries) {
+        if (sourceBytes <= maxSourceBytes) break
+        if (oldKey === key || !entry.source) continue
+        sourceBytes -= entry.sourceBytes
+        entry.source = null
+        entry.sourceBytes = 0
+      }
     },
     clear() {
       entries.clear()
+      sourceBytes = 0
     },
     stats() {
-      return { size: entries.size, hits, misses }
+      return { size: entries.size, hits, misses, sourceBytes }
     },
   })
 }
@@ -2635,8 +2664,9 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
   // The cache sits after reference selection: the published refs (and the
   // caller's visibility check) are read on every call, and the cached entry is
   // bound to the exact selected version, digest and on-disk files.
-  const cacheable = Boolean(validationCache) && !onValidatedSource
+  const cacheable = Boolean(validationCache)
     && typeof store.versionFingerprint === 'function' && typeof store.validationCacheScope === 'string'
+  const requireSource = typeof onValidatedSource === 'function'
   let code
   for (let attempt = 0; attempt < 2; attempt++) {
     const refs = store.readPublishedRefs(request.paperId, request.version)
@@ -2662,7 +2692,11 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
           ref.publicationDigest,
           ref.sourceAssetVersion,
         ])
-        const cached = validationCache.get(cacheKey, fingerprint)
+        const cached = validationCache.get(cacheKey, fingerprint, { requireSource })
+        if (cached && requireSource) {
+          onValidatedSource(cached.source)
+          return cached.consumption
+        }
         if (cached) return cached
       }
     }
@@ -2714,15 +2748,28 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
         mediaArtifacts,
         publicationSource,
       )
-      onValidatedSource?.({ sourceAsset, compatibilityAsset,
+      const validatedSource = requireSource ? { sourceAsset, compatibilityAsset,
         compatibilityIsSealed: compatibilityAssetBytes !== null && Buffer.from(sourceAsset.buffer, sourceAsset.byteOffset, sourceAsset.byteLength)
-          .equals(compatibilityAssetBytes) })
+          .equals(compatibilityAssetBytes) } : null
       if (cacheKey !== null) {
         deepFreezeInPlace(consumption)
+        // A cached source record is shared by later opens: its parsed asset is
+        // frozen like the consumption, and its bytes are a private copy.
+        if (validatedSource) {
+          validatedSource.sourceAsset = Buffer.from(sourceAsset)
+          deepFreezeInPlace(validatedSource.compatibilityAsset)
+          Object.freeze(validatedSource)
+        }
         // A writer racing this validation leaves a different fingerprint; such
         // a result is returned once but never reused.
-        if (store.versionFingerprint(ref) === fingerprint) validationCache.set(cacheKey, fingerprint, consumption)
+        if (store.versionFingerprint(ref) === fingerprint) {
+          validationCache.set(cacheKey, fingerprint, consumption, validatedSource ? {
+            record: validatedSource,
+            byteLength: sourceAsset.byteLength + (compatibilityAssetBytes?.byteLength ?? 0),
+          } : null)
+        }
       }
+      if (validatedSource) onValidatedSource(validatedSource)
       return consumption
     } catch (error) {
       // Public synchronous consumers are strict: an admitted-but-invalid

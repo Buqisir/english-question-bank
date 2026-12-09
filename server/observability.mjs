@@ -12,6 +12,7 @@
 // Every line carries `ev` (event kind) and `t` (ISO time) so a line can be
 // filtered by kind and lined up with Caddy and deploy timestamps.
 
+import { responsePhaseFields as phaseFields } from './serverTiming.mjs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
 import { realpathSync } from 'node:fs'
@@ -213,6 +214,7 @@ export function observeRequest(request, response, handler) {
       ms,
       bytes,
       ...(aborted ? { aborted: true } : {}),
+      ...(phaseFields(response) ? { phases: phaseFields(response) } : {}),
     })
     notify(requestListeners, { method, route, status: response.statusCode, ms, aborted })
   }

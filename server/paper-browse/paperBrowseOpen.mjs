@@ -11,6 +11,7 @@ import { loadStoredProductsFromReport, PRODUCT_MANIFEST, publishedProductReport 
 import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
 import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
+import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { readSliceGroupIds, sliceOpenPayload } from '../../shared/paper-browse/paperSlice.mjs'
 
 export const PAPER_BROWSE_OPEN_PATH = '/api/paper-browse/open'
@@ -168,7 +169,7 @@ function sendRouteError(context, response, error) {
 // publication is loaded and validated exactly as for the paper page; only the
 // response is cut down. No draft data, cards, PDF inventory or review summary.
 function paperSliceRoute() {
-  return defineRoute('GET', /^\/api\/paper-browse\/slice$/, async input => {
+  return defineRoute('GET', /^\/api\/paper-browse\/slice$/, input => withServerTiming(input.response, async () => {
     const { context, response, url } = input
     const { paperAssetsDir, session, authMode } = context
     try {
@@ -197,12 +198,13 @@ function paperSliceRoute() {
     } catch (error) {
       sendRouteError(context, response, error)
     }
-  })
+  }))
 }
 
 export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowseGroupCards }) {
   // The open route stays first: callers and verify scripts take it as [0].
-  return [defineRoute('GET', /^\/api\/paper-browse\/open$/, async input => {
+  // B8: Server-Timing and the request log split each open into phases.
+  return [defineRoute('GET', /^\/api\/paper-browse\/open$/, input => withServerTiming(input.response, async () => {
     const { context, response, url } = input
     const { draftPaperStore, paperAssetsDir, session, authMode } = context
     try {
@@ -241,12 +243,14 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
       }
 
       const { payload, inventory } = context.withReadablePaperGroupWorkset(target, ({ db, workset, consumption, publication, screenSource }) => {
-        const asset = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
-        const { summary: draftSummary, draftContext } = draftPaperStore.projectCurrentDraftPaper(draftRefs, workset)
+        const asset = timeServerPhase('screen_asset', () => publishedAsset(paperAssetsDir, db, publication, consumption, screenSource))
+        const { summary: draftSummary, draftContext } = timeServerPhase('draft',
+          () => draftPaperStore.projectCurrentDraftPaper(draftRefs, workset))
         const groupIds = [...new Set(consumption.selections.flatMap(selection => selection.groupIds))]
         const read = file => readCommittedAssetJson(paperAssetsDir, paperId, publication, file, { preferLatest: false })
         const figures = read('figures/manifest.json')?.figures
-        const groupCards = projectPaperBrowseGroupCards({ db, workset, asset, consumption, publication, groupIds, draftContext, read })
+        const groupCards = timeServerPhase('group_cards',
+          () => projectPaperBrowseGroupCards({ db, workset, asset, consumption, publication, groupIds, draftContext, read }))
         return {
           payload: { ...target, version: publication.version_name, actorScope, consumption, asset, draftSummary, groupCards,
             sourceAssetVersion: consumption.sourceAssetVersion, publicationDigest: consumption.publicationDigest,
@@ -262,10 +266,13 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
           sourceAssetVersion: consumption.sourceAssetVersion, publicationDigest: consumption.publicationDigest,
         })
       }
+      const started = performance.now()
       const pdfInventory = await readInventory(input, inventory, consumption)
+      recordServerPhase('inventory', performance.now() - started)
+      // The rest of the request's total is encoding and sending the body.
       if (!response.destroyed) await sendPaperBrowseOpen(input, { ...payload, pdfInventory })
     } catch (error) {
       sendRouteError(context, response, error)
     }
-  }), paperSliceRoute()]
+  })), paperSliceRoute()]
 }

@@ -4,6 +4,9 @@ import { performance } from 'node:perf_hooks'
 // Per-request phase timings, reported in a Server-Timing response header so
 // production latency can be split into phases from the browser's network panel.
 const requestTimings = new AsyncLocalStorage()
+// The request log (observability.mjs) reads a response's phases from here, so
+// production `req` lines carry the same split as the Server-Timing header.
+export const RESPONSE_PHASES = Symbol('eqb.responsePhases')
 
 function timingName(name) {
   return String(name).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 40) || 'phase'
@@ -13,6 +16,7 @@ function timingName(name) {
 export function withServerTiming(response, action) {
   const phases = new Map()
   const start = performance.now()
+  try { response[RESPONSE_PHASES] = phases } catch { /* diagnostic only */ }
   const writeHead = response.writeHead
   response.writeHead = function writeHeadWithServerTiming(...args) {
     try {
@@ -55,4 +59,11 @@ export function recordServerPhase(name, durationMs) {
   entry.dur += durationMs
   entry.count += 1
   phases.set(key, entry)
+}
+
+/** Phases recorded for a response, rounded to whole ms, for the request log. */
+export function responsePhaseFields(response) {
+  const phases = response?.[RESPONSE_PHASES]
+  if (!phases?.size) return null
+  return Object.fromEntries([...phases].map(([name, { dur }]) => [name, Math.round(dur)]))
 }
