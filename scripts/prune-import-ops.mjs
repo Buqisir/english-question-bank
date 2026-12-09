@@ -41,13 +41,18 @@ const options = {
 const MiB = bytes => Math.round(bytes / 1048576 * 10) / 10
 
 const apply = args.has('--apply') || (args.has('--auto') && readPrunePolicy(options.filesRoot) === 'apply')
-let release
-try {
-  // Only a run that will delete takes over a stale lock; a dry run stops on any lock.
-  release = acquirePruneLock(options.filesRoot, { owner: args.has('--auto') ? 'service' : 'cli', reclaimStale: apply })
-} catch (error) {
-  console.error(`${error.code || 'ERROR'}: ${error.message}`)
-  process.exit(3)
+// A dry run only reads, so it takes no lock and never touches one: it writes
+// nothing at all. A run that deletes or changes the policy takes the lock and
+// may take over a stale one (writer gone or older than 12 h).
+const writes = apply || args.has('--enable-auto') || args.has('--disable-auto')
+let release = () => {}
+if (writes) {
+  try {
+    release = acquirePruneLock(options.filesRoot, { owner: args.has('--auto') ? 'service' : 'cli' })
+  } catch (error) {
+    console.error(`${error.code || 'ERROR'}: ${error.message}`)
+    process.exit(3)
+  }
 }
 let exitCode = 0
 try {

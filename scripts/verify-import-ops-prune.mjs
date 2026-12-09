@@ -8,8 +8,8 @@
 //      publication records; young blobs stay; others go;
 //   4. apply re-checks inside the transaction (a revision made latest after the
 //      plan stays); records the prune; the store answers 410, not 500;
-//   5. one exclusive lock; a dry run never removes a lock it did not create; the CLI
-//      dry run deletes nothing; --auto obeys the policy;
+//   5. one exclusive lock for runs that write; a dry run takes no lock and writes
+//      nothing; --auto obeys the policy;
 //   6. the root scan pages in short statements: a busy_timeout=0 writer (as in
 //      the service) is never blocked for longer than one small batch;
 //   7. the scan holds one batch in memory: 400 MB of rows pass through a
@@ -229,10 +229,15 @@ try {
   const deadPid = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' }).stdout
   const staleLock = JSON.stringify({ pid: Number(deadPid), owner: 'cli', at: new Date(Date.now() - 13 * 3600_000).toISOString() })
   writeFileSync(lockPath, staleLock)
-  const blocked = cli('--include-orphans')
-  assert.equal(blocked.status, 3, 'a dry run stops on an existing lock')
-  assert.match(blocked.stderr, /IMPORT_OPS_PRUNE_LOCKED/)
+  const lockFree = cli('--include-orphans')
+  assert.equal(lockFree.status, 0, 'a dry run takes no lock, so an existing one does not stop it')
+  assert.equal(JSON.parse(lockFree.stdout).mode, 'dry-run')
   assert.equal(readFileSync(lockPath, 'utf8'), staleLock, 'the dry run leaves the stale lock alone')
+  writeFileSync(lockPath, JSON.stringify({ pid: process.pid, owner: 'cli', at: new Date().toISOString() }))
+  const held = cli('--apply')
+  assert.equal(held.status, 3, 'a deleting run stops on a live lock')
+  assert.match(held.stderr, /IMPORT_OPS_PRUNE_LOCKED/)
+  writeFileSync(lockPath, staleLock)
   assert.throws(() => acquirePruneLock(filesRoot, { reclaimStale: false }), { code: 'IMPORT_OPS_PRUNE_LOCKED' })
   assert.equal(readFileSync(lockPath, 'utf8'), staleLock)
   const firstRelease = acquirePruneLock(filesRoot)
@@ -470,5 +475,25 @@ async function scanStaysWithinMemory() {
   const { grown, marked } = JSON.parse(probe.stdout)
   assert.equal(marked, true)
   assert.ok(grown < 200 * 1024 * 1024, `the scan holds about one batch, not 400 MB of rows (peak grew ${Math.round(grown / 1048576)} MB)`)
+  // One value far larger than the heap of the scanning process (as with the
+  // largest production rows) is read in chunks, and a digest that straddles a
+  // chunk edge is still found.
+  const huge = new DatabaseSync(dbPath)
+  huge.exec('PRAGMA foreign_keys = OFF')
+  const edge = 8 * 1024 * 1024 - 20
+  const straddle = 'c'.repeat(64)
+  const tail = 'd'.repeat(64)
+  const body = Buffer.alloc(96 * 1024 * 1024, 'z')
+  body.write(`sha256:${straddle}`, edge - 7, 'latin1')
+  body.write(`sha256:${tail}`, body.length - 80, 'latin1')
+  huge.prepare(`INSERT INTO import_review_issue_messages (id, issue_id, author_kind, author_name, message, created_at) VALUES ('huge', 'i', 'owner', 'o', ?, 'now')`).run(body.toString('latin1'))
+  huge.close()
+  const capped = spawnSync(process.execPath, ['--no-warnings', '--max-old-space-size=64', '--input-type=module', '-e', `
+    const { collectBlobRoots } = await import(${JSON.stringify(new URL('../server/import-review/importOpsPrune.mjs', import.meta.url).href)})
+    const roots = collectBlobRoots({ opsDbPath: ${JSON.stringify(dbPath)}, filesRoot: ${JSON.stringify(filesRoot)} })
+    console.log(JSON.stringify({ straddle: roots.marks.has('${straddle}'), tail: roots.marks.has('${tail}') }))
+  `], { encoding: 'utf8' })
+  assert.equal(capped.status, 0, `a 96 MB value is scanned under a 64 MB heap: ${capped.stderr.slice(-400)}`)
+  assert.deepEqual(JSON.parse(capped.stdout), { straddle: true, tail: true })
   rmSync(dir, { recursive: true, force: true })
 }

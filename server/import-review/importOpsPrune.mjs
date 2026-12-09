@@ -70,38 +70,113 @@ const BATCH_MAX_ROWS = 500
 const BATCH_TARGET_BYTES = 4 * 1024 * 1024
 const BATCH_PAUSE_MS = 10
 const pause = new Int32Array(new SharedArrayBuffer(4))
-const rowBytes = row => Object.values(row).reduce((sum, value) =>
-  sum + (typeof value === 'string' ? value.length : value?.byteLength || 8), 0)
+// A value this large is never materialized as one JS string: it arrives as a
+// ChunkedValue read in CHUNK_BYTES pieces (substr over its bytes), so one big
+// row cannot exhaust the 384 MB heap of the daily pass.
+const LARGE_VALUE_BYTES = 8 * 1024 * 1024
+const CHUNK_BYTES = 8 * 1024 * 1024
+// sha256 hex is 64 ASCII bytes; consecutive chunks overlap so a digest split by
+// a chunk edge is still seen whole.
+const CHUNK_OVERLAP = 128
+const quoteName = name => `"${String(name).replaceAll('"', '""')}"`
 
-// `sql` selects from one table aliased t and ends in a WHERE clause. Each batch
-// goes to `callback` and is dropped before the next is read, so memory stays at
-// one batch. Batch size adapts toward BATCH_TARGET_BYTES; pages by rowid, or by
-// OFFSET for WITHOUT ROWID tables.
+class ChunkedValue {
+  constructor(read, byteLength) { this.read = read; this.byteLength = byteLength }
+  * chunks() {
+    for (let start = 0; start < this.byteLength; start += CHUNK_BYTES) {
+      const end = Math.min(this.byteLength, start + CHUNK_BYTES + CHUNK_OVERLAP)
+      // latin1 keeps one char per byte; the hex digests we look for are ASCII.
+      yield Buffer.from(this.read(start, end - start)).toString('latin1')
+    }
+  }
+}
+
+// `sql` selects from one table aliased t and ends in a WHERE clause. Rows go to
+// `callback` one batch at a time. A first pass reads only each row's byte size
+// (octet_length), so a batch is sized by bytes before any value is loaded; a
+// value over LARGE_VALUE_BYTES is passed as a ChunkedValue. Pages by rowid, or
+// by OFFSET for WITHOUT ROWID tables.
 export function forEachRow(db, sql, params, callback, { pauseMs = BATCH_PAUSE_MS } = {}) {
   let byRowid = true
   try { db.prepare(`${sql} AND t.rowid > ? ORDER BY t.rowid LIMIT 1`) } catch { byRowid = false }
+  const names = db.prepare(sql).columns().map(column => column.name)
+  const inner = byRowid ? sql.replace(/^SELECT /, 'SELECT t.rowid AS __key, ') : sql
+  const sizeList = names.map(name => `coalesce(octet_length(${quoteName(name)}), 0)`).join(', ')
+  const sizesSql = byRowid
+    ? `SELECT __key, ${sizeList} FROM (${inner} AND t.rowid > ? ORDER BY t.rowid LIMIT ?)`
+    : `SELECT ${sizeList} FROM (${inner} LIMIT ? OFFSET ?)`
+  const rowsSql = byRowid
+    ? `SELECT * FROM (${inner} AND t.rowid >= ? AND t.rowid <= ? ORDER BY t.rowid)`
+    : `SELECT * FROM (${inner} LIMIT ? OFFSET ?)`
+  const pick = (selectList, key) => byRowid
+    ? db.prepare(`SELECT ${selectList} FROM (${inner} AND t.rowid = ?)`).get(...params, key)
+    : db.prepare(`SELECT ${selectList} FROM (${inner} LIMIT 1 OFFSET ?)`).get(...params, key)
+  const wait = () => { if (pauseMs > 0) Atomics.wait(pause, 0, 0, pauseMs) }
+
+  const emitLarge = (key, sizes) => {
+    const row = {}
+    names.forEach((name, index) => {
+      if (sizes[index] <= LARGE_VALUE_BYTES) { row[name] = pick(quoteName(name), key)[name]; return }
+      // substr is 1-based over the value's bytes.
+      const sql = byRowid
+        ? `SELECT substr(CAST(${quoteName(name)} AS BLOB), ?, ?) AS piece FROM (${inner} AND t.rowid = ?)`
+        : `SELECT substr(CAST(${quoteName(name)} AS BLOB), ?, ?) AS piece FROM (${inner} LIMIT 1 OFFSET ?)`
+      row[name] = new ChunkedValue((start, length) =>
+        db.prepare(sql).get(start + 1, length, ...params, key)?.piece ?? new Uint8Array(0), sizes[index])
+    })
+    callback(row)
+  }
+
   let last = -Infinity
   let offset = 0
-  // Start small: a first batch of unknown rows must not be large.
-  let limit = 8
   for (;;) {
-    const batch = byRowid
-      ? db.prepare(`SELECT * FROM (${sql.replace(/^SELECT /, 'SELECT t.rowid AS __rowid, ')} AND t.rowid > ? ORDER BY t.rowid LIMIT ?)`).all(...params, last, limit)
-      : db.prepare(`${sql} LIMIT ? OFFSET ?`).all(...params, limit, offset)
-    let bytes = 0
-    for (const row of batch) {
-      if (byRowid) { last = row.__rowid; delete row.__rowid }
-      bytes += rowBytes(row)
-      callback(row)
+    const sizeRows = byRowid
+      ? db.prepare(sizesSql).all(...params, last, BATCH_MAX_ROWS)
+      : db.prepare(sizesSql).all(...params, BATCH_MAX_ROWS, offset)
+    const entries = sizeRows.map((row, index) => {
+      const values = Object.values(row)
+      const key = byRowid ? values.shift() : offset + index
+      return { key, sizes: values, bytes: values.reduce((sum, value) => sum + value, 0) }
+    })
+    // Group consecutive small rows up to BATCH_TARGET_BYTES; a row with any
+    // large value is read on its own.
+    let group = []
+    let groupBytes = 0
+    const flush = () => {
+      if (!group.length) return
+      const first = group[0].key
+      const rows = byRowid
+        ? db.prepare(rowsSql).all(...params, first, group.at(-1).key)
+        : db.prepare(rowsSql).all(...params, group.length, first)
+      for (const row of rows) { delete row.__key; callback(row) }
+      group = []
+      groupBytes = 0
+      wait()
     }
-    offset += batch.length
-    if (batch.length < limit) return
-    limit = Math.max(1, Math.min(BATCH_MAX_ROWS, Math.round(limit * BATCH_TARGET_BYTES / Math.max(bytes, 1))))
-    if (pauseMs > 0) Atomics.wait(pause, 0, 0, pauseMs)
+    for (const entry of entries) {
+      if (entry.sizes.some(size => size > LARGE_VALUE_BYTES)) {
+        flush()
+        emitLarge(entry.key, entry.sizes)
+        wait()
+        continue
+      }
+      if (group.length && groupBytes + entry.bytes > BATCH_TARGET_BYTES) flush()
+      group.push(entry)
+      groupBytes += entry.bytes
+    }
+    flush()
+    if (byRowid && entries.length) last = entries.at(-1).key
+    offset += entries.length
+    if (entries.length < BATCH_MAX_ROWS) return
+    wait()
   }
 }
 
 function markText(marks, value) {
+  if (value instanceof ChunkedValue) {
+    for (const chunk of value.chunks()) markText(marks, chunk)
+    return
+  }
   if (typeof value !== 'string') return
   for (const match of value.matchAll(SHA)) marks.add(match[1])
 }
