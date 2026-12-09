@@ -17,6 +17,7 @@ import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
 import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
+import { createSecurityEventCounter } from './securityEvents.mjs'
 import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, observeRequest, routeTemplate,
   setRequestRoute, startEventLoopMonitor,
@@ -4043,7 +4044,12 @@ function noteMatchedRoute(route) {
 let draining = false
 const SERVER_RESTARTING_BODY = { error: '服务正在重启，请稍后再试', code: 'SERVER_RESTARTING', retryable: true }
 
+// Health check S7: aggregate 401/403/429 and login outcomes per minute.
+const securityEvents = createSecurityEventCounter()
+serverContext.noteSecurityEvent = name => securityEvents.note(name)
+
 const server = createServer((request, response) => {
+  response.once('finish', () => securityEvents.noteResponseStatus(response.statusCode))
   observeRequest(request, response, () => handleRequest(request, response)).catch((error) => {
     // The error path itself failed (e.g. a write after headers were sent).
     // Log and cut the connection instead of letting the rejection crash the process.
@@ -4216,6 +4222,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   process.once('SIGTERM', () => { void shutdown('SIGTERM') })
   process.once('SIGINT', () => { void shutdown('SIGINT') })
   enableServerEventLogs()
+  securityEvents.start()
   const lifecycle = installProcessLifecycleLogging()
   startEventLoopMonitor()
 

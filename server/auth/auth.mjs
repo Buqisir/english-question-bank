@@ -187,6 +187,15 @@ export function createSession(db, userId) {
   return token
 }
 
+// Health check B7 (2026-12-09): expired sessions were never deleted. Reads
+// already ignore them, so this only bounds table growth. Runs on login in a
+// small batch so it never holds the write lock long.
+export function purgeExpiredSessions(db, { limit = 200 } = {}) {
+  return db
+    .prepare('DELETE FROM sessions WHERE token_hash IN (SELECT token_hash FROM sessions WHERE expires_at <= ? LIMIT ?)')
+    .run(nowIso(), limit).changes
+}
+
 export function destroySessionByToken(db, token) {
   if (!token) return
   db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token))

@@ -64,9 +64,12 @@ export function LoginPage({ expired = false }: { expired?: boolean }) {
       window.location.reload()
     } catch (submitError) {
       // 401 是用户名或密码不对；断网和服务器出错分开说（BUB-332），都按 errorCopy 换成中文，不登状态码。
+      // 429 是体检 S2 的登录限流：同一账号或同一网络试错太多次。
       setError(submitError instanceof ApiError && submitError.status === 401
         ? '用户名或密码不正确'
-        : `登录没成功：${connectionErrorText(submitError)}`)
+        : submitError instanceof ApiError && submitError.status === 429
+          ? '尝试次数太多，请过 15 分钟再试'
+          : `登录没成功：${connectionErrorText(submitError)}`)
       setSubmitting(false)
     }
   }

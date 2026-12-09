@@ -376,6 +376,51 @@ async function main() {
       `cli output: ${agentCliOutput}`,
     )
 
+    // (c0) Health check S2 / S11 (2026-12-09).
+    async function timedLogin(username, password) {
+      const startedAt = performance.now()
+      const result = await req('/api/auth/login', { method: 'POST', body: { username, password } })
+      return { ...result, ms: performance.now() - startedAt }
+    }
+    const median = values => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]
+    const unknownTimes = []
+    const knownTimes = []
+    for (let i = 0; i < 5; i += 1) {
+      unknownTimes.push((await timedLogin(`no-such-user-${i}`, 'Wrong-Pass-1')).ms)
+      knownTimes.push((await timedLogin('verify-owner', 'Wrong-Pass-1')).ms)
+    }
+    assert(
+      '(c0) S11: an unknown username costs about as much as a wrong password',
+      median(unknownTimes) >= median(knownTimes) * 0.5,
+      `unknown=${unknownTimes.map(Math.round)} known=${knownTimes.map(Math.round)}`,
+    )
+    const unlock = await req('/api/auth/login', { method: 'POST', body: { username: 'verify-owner', password: 'Verify-Pass-123' } })
+    assert('(c0) S2: a correct password still logs in after a few failures', unlock.status === 200, `got ${unlock.status}`)
+    const lockStatuses = []
+    for (let i = 0; i < 10; i += 1) lockStatuses.push((await req('/api/auth/login', { method: 'POST', body: { username: 'Throttle-Probe', password: 'x' } })).status)
+    const lockResponse = await fetch(`http://127.0.0.1:${apiPort}/api/auth/login`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'throttle-probe', password: 'x' }),
+    })
+    assert(
+      '(c0) S2: the 11th failure for one account answers 429 with Retry-After',
+      lockStatuses.every(status => status === 401) && lockResponse.status === 429 && Number(lockResponse.headers.get('retry-after')) > 0,
+      `statuses=${lockStatuses} final=${lockResponse.status} retry-after=${lockResponse.headers.get('retry-after')}`,
+    )
+    const sprayStatuses = []
+    for (let i = 0; i < 61; i += 1) {
+      const response = await fetch(`http://127.0.0.1:${apiPort}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.77' },
+        body: JSON.stringify({ username: `spray-${i}`, password: 'x' }),
+      })
+      sprayStatuses.push(response.status)
+    }
+    assert(
+      '(c0) S2: one source address gets 60 attempts per window, then 429',
+      sprayStatuses.slice(0, 60).every(status => status === 401) && sprayStatuses[60] === 429,
+      `last=${sprayStatuses.slice(-3)}`,
+    )
+
     // (c) forced mode now that a user exists.
     const forcedNoCookie = await req('/api/draft-papers')
     assert(

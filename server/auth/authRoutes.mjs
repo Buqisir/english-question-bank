@@ -8,12 +8,25 @@ import {
   createSession,
   destroySessionByToken,
   findUserByUsername,
+  hashPassword,
   isRequestSecure,
+  purgeExpiredSessions,
   readSessionTokenFromRequest,
   rowToUser,
   verifyPassword,
 } from './auth.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { createLoginThrottle, loginSourceAddress } from './loginThrottle.mjs'
+import { randomBytes } from 'node:crypto'
+
+// Health check S11: an unknown or disabled username still pays for one argon2
+// verify against this throwaway hash, so response time does not reveal which
+// usernames exist.
+let dummyHashPromise = null
+function dummyPasswordHash() {
+  dummyHashPromise ||= hashPassword(randomBytes(24).toString('base64url'))
+  return dummyHashPromise
+}
 
 // sendJson() (server/api.mjs) hardcodes its header set and has no room for
 // Set-Cookie without changing its signature for every existing caller (plan.md
@@ -34,31 +47,69 @@ function sendAuthJson(response, status, body, { setCookie } = {}) {
   response.end(JSON.stringify(body))
 }
 
-export function createAuthRoutes() {
+export function createAuthRoutes({ loginThrottle = createLoginThrottle() } = {}) {
+  void dummyPasswordHash()
   return [
     defineRoute('POST', /^\/api\/auth\/login$/, async ({ request, response, context }) => {
       const input = await context.readJsonBody(request, { maxBytes: 10_000 })
       const username = String(input?.username || '').trim()
       const password = String(input?.password || '')
+      const note = event => context.noteSecurityEvent?.(event)
+
+      // Health check S2: per-source, per-account and global budgets.
+      const blocked = loginThrottle.admit({ source: loginSourceAddress(request), username })
+      if (blocked) {
+        note('login-throttled')
+        response.setHeader('retry-after', String(Math.max(1, Math.ceil(blocked.retryAfterMs / 1000))))
+        sendAuthJson(response, 429, { error: 'too_many_attempts', retryable: true })
+        return
+      }
       if (!username || !password) {
+        note('login-failed')
         sendAuthJson(response, 401, { error: 'invalid_credentials' })
         return
       }
 
+      // Look up and verify on a read-only connection: an unauthenticated
+      // login never opens the database for writing unless it succeeds.
+      const readDb = context.openUserDatabase({ readOnly: true })
+      let userRow
+      try {
+        userRow = findUserByUsername(readDb, username)
+      } finally {
+        readDb.close()
+      }
+      // Same 401 body whether the user doesn't exist or the password is
+      // wrong — avoids leaking which case it was (plan.md decision 6) — and,
+      // since S11, the same argon2 cost too.
+      const usable = Boolean(userRow) && userRow.status === 'active'
+      let passwordOk
+      try {
+        passwordOk = await loginThrottle.withHashSlot(async () => {
+          if (!usable) {
+            await verifyPassword(await dummyPasswordHash(), password)
+            return false
+          }
+          return verifyPassword(userRow.password_hash, password)
+        })
+      } catch (error) {
+        if (error?.code !== 'LOGIN_BUSY') throw error
+        note('login-throttled')
+        response.setHeader('retry-after', '2')
+        sendAuthJson(response, 503, { error: 'login_busy', retryable: true })
+        return
+      }
+      if (!passwordOk) {
+        loginThrottle.recordFailure({ username })
+        note('login-failed')
+        sendAuthJson(response, 401, { error: 'invalid_credentials' })
+        return
+      }
+      loginThrottle.recordSuccess({ username })
+
       const db = context.openUserDatabase({ readOnly: false })
       try {
-        const userRow = findUserByUsername(db, username)
-        // Same 401 body whether the user doesn't exist or the password is
-        // wrong — avoids leaking which case it was (plan.md decision 6).
-        if (!userRow || userRow.status !== 'active') {
-          sendAuthJson(response, 401, { error: 'invalid_credentials' })
-          return
-        }
-        const passwordOk = await verifyPassword(userRow.password_hash, password)
-        if (!passwordOk) {
-          sendAuthJson(response, 401, { error: 'invalid_credentials' })
-          return
-        }
+        purgeExpiredSessions(db)
         const token = createSession(db, userRow.id)
         const cookie = buildSessionCookie(token, { secure: isRequestSecure(request) })
         sendAuthJson(response, 200, { user: rowToUser(userRow) }, { setCookie: cookie })
