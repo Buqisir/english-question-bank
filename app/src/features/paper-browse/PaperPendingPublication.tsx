@@ -41,33 +41,56 @@ function blockedReason(state: PendingPublication) {
 }
 
 type RollbackResult = { status?: string; reason?: string; reservationRetained?: boolean }
+type RollbackState = PromoteState | { kind: 'unknown'; operationId: string }
+
+// 只有服务端明确说「没动」（入场前被拒、not_committed）才说公开版没变、可重试；
+// 其他失败（结果未知、5xx、响应丢失）一律按结果待核对处理，不让 Owner 重试。
+function rollbackUnchanged(failure: unknown) {
+  return failure instanceof ReviewRequestError && [400, 401, 403, 409].includes(failure.status ?? 0)
+    && !String(failure.code ?? '').endsWith('_UNKNOWN')
+}
 
 function PaperRollback({ paperId, current, target }: { paperId: string; current: string; target: string }) {
-  const [state, setState] = useState<PromoteState>({ kind: 'idle' })
+  const [state, setState] = useState<RollbackState>({ kind: 'idle' })
   async function rollback() {
     if (state.kind === 'busy') return
     if (state.kind !== 'armed') { setState({ kind: 'armed' }); return }
     setState({ kind: 'busy' })
+    // 每次点击一个新操作号：上一次若已退成功，当前版已不是 current，服务端会拒绝，不会退两次。
+    let operationId = ''
     try {
-      // 每次点击一个新操作号：上一次若已退成功，当前版已不是 current，服务端会拒绝，不会退两次。
+      operationId = crypto.randomUUID()
       const result = await writeReview<RollbackResult>(
-        `/api/import-reviews/papers/${encodeURIComponent(paperId)}/rollbacks/${crypto.randomUUID()}`,
+        `/api/import-reviews/papers/${encodeURIComponent(paperId)}/rollbacks/${operationId}`,
         { expectedVersion: current, targetVersion: target, confirm: true })
-      if (result.status === 'committed' && !result.reservationRetained) {
+      if (result.status === 'committed') {
         notifyPaperPublicationChange(paperId)
-        setState({ kind: 'done', message: `已回滚，老师现在看到的是 ${target}` })
+        setState({ kind: 'done', message: result.reservationRetained
+          ? `已回滚到 ${target}，收尾还在核对。操作编号 ${operationId}` : `已回滚，老师现在看到的是 ${target}` })
       } else if (result.status === 'not_committed') {
         setState({ kind: 'error', message: result.reason ? `没有退回（${result.reason}）` : '没有退回' })
       } else {
-        setState({ kind: 'done', message: '回滚结果还在核对，先别重试，稍后刷新看公开版' })
+        notifyPaperPublicationChange(paperId)
+        setState({ kind: 'unknown', operationId })
       }
     } catch (failure) {
-      setState({ kind: 'error', message: failure instanceof ReviewRequestError ? failure.message : errorText(failure) })
+      if (!operationId || rollbackUnchanged(failure)) {
+        const precondition = failure instanceof ReviewRequestError && failure.status === 409 && !failure.code
+        setState({ kind: 'error', message: precondition ? `公开版已不是 ${current}，或目标版缺题组，刷新后再看`
+          : failure instanceof ReviewRequestError ? failure.message : errorText(failure) })
+      } else {
+        notifyPaperPublicationChange(paperId)
+        setState({ kind: 'unknown', operationId })
+      }
     }
   }
   if (state.kind === 'done') {
     return <Notice kind="success" className="paper-review-notice"
       action={{ label: '刷新', onClick: () => window.location.assign(paperUrl(paperId)) }}>{state.message}</Notice>
+  }
+  if (state.kind === 'unknown') {
+    return <Notice kind="info" className="paper-review-notice" detail={`操作编号 ${state.operationId}，告诉 Agent 可以帮你查`}
+      action={{ label: '刷新', onClick: () => window.location.assign(paperUrl(paperId)) }}>回滚结果还在核对，先别重试，稍后刷新看公开版</Notice>
   }
   if (state.kind === 'error') {
     return <Notice kind="error" className="paper-review-notice" detail={state.message}
