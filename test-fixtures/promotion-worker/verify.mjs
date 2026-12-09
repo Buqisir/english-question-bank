@@ -765,7 +765,9 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, seedFiles, shi
       }
       const health = await request('/api/health')
       assert.equal(health.status, 200, output)
-      assert.equal(health.body.dbPath, t.env.QUESTION_BANK_DB)
+      // Health check S4: /api/health reports the release, never a database path.
+      assert.equal(health.body.ok, true, output)
+      assert.equal('dbPath' in health.body, false, output)
       assert.equal((await request('/api/question-groups?limit=1')).status, 200)
       writeFileSync(`${delayFile}.reset`, '')
       await until(() => existsSync(delayFile) && JSON.parse(readFileSync(delayFile)).reset, 'API loop monitor reset')

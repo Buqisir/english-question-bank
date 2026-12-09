@@ -318,7 +318,12 @@ async function main() {
       prodDeep.status === 503 && prodDeep.json?.checks?.auth?.ok === false,
       `got status=${prodDeep.status} body=${JSON.stringify(prodDeep.json)}`,
     )
-    for (const [method, urlPath] of [['GET', '/api/draft-papers'], ['GET', '/api/auth/me'], ['POST', '/api/auth/login'], ['GET', '/api/question-groups'], ['DELETE', '/api/question-groups/x']]) {
+    // Gate-public routes behave as for an anonymous visitor: no open mode, no user.
+    const prodMe = await req('/api/auth/me')
+    assert('(a2) production + empty users: /api/auth/me answers with no user', prodMe.status === 200 && !prodMe.json?.user, `got status=${prodMe.status} body=${JSON.stringify(prodMe.json)}`)
+    const prodLogin = await req('/api/auth/login', { method: 'POST', body: { username: 'nobody', password: 'wrong-password' } })
+    assert('(a2) production + empty users: login cannot succeed', prodLogin.status >= 400 && prodLogin.status !== 500, `got status=${prodLogin.status}`)
+    for (const [method, urlPath] of [['GET', '/api/draft-papers'], ['GET', '/api/question-groups'], ['DELETE', '/api/question-groups/x']]) {
       const refused = await req(urlPath, { method, body: method === 'GET' ? undefined : {} })
       assert(
         `(a2) production + empty users: ${method} ${urlPath} is 503 auth_not_ready`,
