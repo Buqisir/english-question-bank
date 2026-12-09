@@ -183,7 +183,13 @@ export function migrateSourceCaptures({ filesRoot, paperAssetsDir, blobRoot = nu
       }
       const versions = path.join(paperAssetsDir, paper.name, 'versions')
       for (const version of list(versions)) {
-        if (!version.isDirectory()) continue
+        // Staging directories (`.tmp-<version>-<uuid>`) are not versions; and
+        // check the journal again in case a promotion opened mid-run.
+        if (!version.isDirectory() || version.name.startsWith('.')) continue
+        if (existsSync(path.join(paperAssetsDir, paper.name, importOwnershipJournal))) {
+          record('version', paper.name, { status: 'skip_latest_swap_in_progress' })
+          break
+        }
         const result = migrateVersionSourceCapture(path.join(versions, version.name), { apply })
         if (result.status !== 'skip_no_capture') record('version', `${paper.name}/versions/${version.name}`, result)
       }
