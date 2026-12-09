@@ -49,6 +49,7 @@ execFileSync(process.execPath, [
   'server/paper-import/sourceReferenceCellContinuation.test.mjs',
   'server/paper-import/sourceReferenceSourceTitles.test.mjs',
   // Import paper QA gate and golden typography (source-text-review-v5).
+  'shared/paper-qa/answerKey.test.mjs',
   'shared/paper-qa/goldenText.test.mjs',
   'shared/paper-qa/goldenTypography.test.mjs',
   'shared/paper-qa/listeningEdges.test.mjs',
