@@ -2210,6 +2210,8 @@ async function report(ctx, args) {
   say(JSON.stringify({ ok: true, evidence: path.relative(root, evidencePath), report: path.relative(root, output),
     revisionId: pushed.revisionId, status: localOnly ? 'local_ready' : 'reported', machineSeconds: Math.round(total) }, null, 2))
   if (!localOnly) {
+    ctx.state.data.reportedRevisionId = pushed.revisionId
+    save(ctx)
     say(`软发布（只对 Owner 可见）：fast-import.mjs soft-publish ${ctx.paperId}`)
     setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs soft-publish ${ctx.paperId}`)
     return
@@ -2225,16 +2227,23 @@ async function softPublish(ctx) {
   if (target.local) fail('软发布只对生产送审的版本；本机预览没有这一步')
   const pushed = ctx.state.steps.push?.result
   if (!ctx.state.steps.push?.finishedAt || !pushed?.revisionId) fail('先 submit 送审')
-  const evidence = path.join(ctx.work, 'handoff', 'evidence.json')
-  if (!existsSync(evidence) || readJson(evidence).screen?.revisionId !== pushed.revisionId) {
+  if (ctx.state.data.reportedRevisionId !== pushed.revisionId) {
     fail('先对这次送审的版本运行 report，写明抽查了 Screen 和 PDF，再软发布')
   }
+  const started = ctx.state.steps['soft-publish']
+  if (started && !started.finishedAt && ctx.state.data.softPublishRevisionId === pushed.revisionId) {
+    fail(`上次软发布 ${pushed.revisionId} 没有完成，不重发。日志 ${path.relative(root, path.join(ctx.logs, 'soft-publish.log'))}；`
+      + '把 operationId 报给 Owner，等发布服务对账')
+  }
+  ctx.state.data.softPublishRevisionId = pushed.revisionId
+  save(ctx)
   // A later submit makes a new revision; its soft publication is a new step.
-  const previous = ctx.state.steps['soft-publish']?.result
+  const previous = started?.result
   const result = await step(ctx, 'soft-publish', () => run(ctx, 'soft-publish',
     cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId), { review: true }),
   Boolean(previous) && previous.revisionId !== pushed.revisionId)
-  say(`已软发布 ${pushed.revisionId}（仅 Owner 可见，${result.versionName ?? '版本待对账'}）。公开发布由 Owner 在卷详情页转正。`)
+  say(result.status === 'owner_promotes' ? `${result.reason}。`
+    : `已软发布 ${pushed.revisionId}（仅 Owner 可见，${result.versionName ?? '版本待对账'}）。公开发布由 Owner 在卷详情页转正。`)
   paperDone = true
 }
 
@@ -2503,7 +2512,7 @@ async function feedbackFix(ctx, args, readStatus, listeningOnly = false) {
   const qa = path.join(ctx.work, 'handoff/qa')
   if (existsSync(qa)) for (const file of readdirSync(qa).filter(file => file.startsWith('screen-tile-'))) archive(ctx, path.join(qa, file))
   for (const step of ['push', 'screen', 'local-preview', 'local-screen', 'report', 'preprocessing-report', 'soft-publish']) delete ctx.state.steps[step]
-  for (const field of ['candidateRevisionId', 'revisionId', 'localReport', 'status']) delete ctx.state.data[field]
+  for (const field of ['candidateRevisionId', 'revisionId', 'localReport', 'status', 'reportedRevisionId', 'softPublishRevisionId']) delete ctx.state.data[field]
   ctx.state.data.feedbackFix = { baseRevisionId, issues, at: new Date().toISOString(),
     ...(restore ? { bundleDigest: restore.bundleDigest } : {}) }
   save(ctx)

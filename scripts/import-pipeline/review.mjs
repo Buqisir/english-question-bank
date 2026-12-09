@@ -2010,6 +2010,10 @@ export function softPublishBody(status, revisionId) {
     return { error: `--revision 必须是这张卷最新的送审版本（现在是 ${status?.latestRevisionId || '无'}）` }
   }
   if (latest.reviewKind !== 'candidate') return { error: '最新版本不是 Candidate，不能软发布' }
+  // A public paper keeps its public version; the Owner promotes the new one (spec S2/S3).
+  if (status.promotion?.targetVisibility === 'public' && status.promotion.state === 'published') {
+    return { skip: '这张卷已公开，新版由 Owner 在卷详情页转正，不软发布' }
+  }
   if (status.rendererStale) return { error: '最新版本的渲染构建已过期，先重新送审' }
   if (typeof latest.bundleDigest !== 'string' || typeof latest.rendererBuildId !== 'string') {
     return { error: '状态里缺少 bundleDigest 或 rendererBuildId' }
@@ -2021,8 +2025,12 @@ async function softPublish(paperId) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
   const status = await api(`/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}`)
-  const { body, error } = softPublishBody(status, revisionId)
+  const { body, error, skip } = softPublishBody(status, revisionId)
   if (error) fail(error)
+  if (skip) {
+    console.log(JSON.stringify({ paperId, revisionId, status: 'owner_promotes', reason: skip }, null, 2))
+    return
+  }
   const result = await api(
     `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
     { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },

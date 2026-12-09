@@ -946,7 +946,8 @@ function compactMetadataIssues(feedback) {
   return JSON.stringify({ ...feedback, issues: list, sharedAllowedValues: shared }, null, 2)
 }
 async function processPaper(ctx, paper) {
-  if (['blocked', 'reported', 'soft-published'].includes(paper.state)) return
+  // An interrupted production step must surface even after the paper was reported.
+  if (['blocked', 'reported', 'soft-published'].includes(paper.state) && !paper.pendingProduction) return
   try {
     checkPaused(ctx)
     if (paper.pendingProduction) throw new Paused('production_unknown', `上次 ${paper.pendingProduction} 未留完整收据，禁止重放`, paper.lastLog)
