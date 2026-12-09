@@ -2,6 +2,7 @@
 // the latest Candidate to staff only, through the real route and promotion service.
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -51,6 +52,11 @@ try {
     getStore: () => store, openDatabase: () => new DatabaseSync(bankPath),
     paperAssetsDir: assets, blobStore: createBlobStore({ rootDir: path.join(output, 'blobs') }),
   })
+  // The rollback service itself is exercised in verify-promotion-worker; here only the
+  // Owner route's identity, origin and exact arguments are checked.
+  const rollbackCalls = []
+  promotion.rollback = (...args) => { rollbackCalls.push(['rollback', ...args]); return { status: 'committed', operationId: args[1] } }
+  promotion.rollbackStatus = (...args) => { rollbackCalls.push(['status', ...args]); return { status: 'committed', operationId: args[1] } }
   const started = await startPromotionServer({ reviewStore: store, openDatabase: () => new DatabaseSync(bankPath) }, promotion)
   server = started.server
   const url = `${started.origin}/api/import-agent-reviews/papers/${paperId}/revisions/${revision.id}/soft-publish`
@@ -155,6 +161,31 @@ try {
   assert.equal(done.pending, false)
   assert.equal(done.currentPublication.revisionId, secondRevision.id)
   console.log('ok pending publication: public version stays, newer Candidate pending, Owner promotes it')
+
+  // Spec S7: the Owner rolls a public paper back to its previous public version.
+  assert.equal(settled.rollbackTarget, null, 'a first public version has nothing to roll back to')
+  assert.equal(done.currentPublication.versionName, 'v2')
+  assert.equal(done.rollbackTarget?.versionName, 'v1')
+  const operationId = randomUUID()
+  const rollbackUrl = `${started.origin}/api/import-reviews/papers/${publicId}/rollbacks/${operationId}`
+  const rollbackBody = JSON.stringify({ expectedVersion: 'v2', targetVersion: 'v1', confirm: true })
+  const { 'x-eqb-csrf': _csrf, ...crossSite } = ownerHeaders
+  for (const headers of [{ ...ownerHeaders, 'x-synthetic-role': 'member' }, agentHeaders, crossSite,
+    { ...ownerHeaders, origin: 'https://elsewhere.example' },
+    { connection: 'close', authorization: 'Bearer synthetic-ship-token', 'content-type': 'application/json' }]) {
+    const denied = await fetch(rollbackUrl, { method: 'POST', headers, body: rollbackBody })
+    assert.ok([401, 403].includes(denied.status), JSON.stringify(headers))
+  }
+  assert.equal((await fetch(rollbackUrl, { headers: agentHeaders })).status, 403)
+  assert.deepEqual(rollbackCalls, [])
+  const rolled = await fetch(rollbackUrl, { method: 'POST', headers: ownerHeaders, body: rollbackBody })
+  assert.equal(rolled.status, 200, await rolled.clone().text())
+  assert.equal((await rolled.json()).status, 'committed')
+  assert.equal((await fetch(rollbackUrl, { headers: ownerHeaders })).status, 200)
+  assert.deepEqual(rollbackCalls, [
+    ['rollback', publicId, operationId, { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }],
+    ['status', publicId, operationId]])
+  console.log('ok Owner rollback: previous public version offered, Owner session and same origin only')
 
   // Review Must Fix: a staff-target approval left without a promotion (soft
   // publication killed after approval) cannot be shipped public with the token.

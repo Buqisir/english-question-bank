@@ -152,6 +152,27 @@ function ownerCurrentPublications(store, openDatabase, paperId = null) {
   } finally { db?.close() }
 }
 
+// Spec docs/cuts/agent-soft-publish S7 (Owner 2026-12-07): the newest earlier public
+// version a public paper can roll back to, or null. One paper, one read.
+export function ownerRollbackTarget(openDatabase, paperId, current) {
+  if (current?.visibility !== 'public' || !/^v[1-9]\d*$/u.test(current.versionName || '')) return null
+  let db
+  try {
+    db = openDatabase?.({ readOnly: true })
+    if (!db) return null
+    const currentNumber = Number(current.versionName.slice(1))
+    const rows = db.prepare(`SELECT * FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 0`).all(paperId)
+    const earlier = rows
+      .filter(row => (Object.hasOwn(row, 'visibility') ? row.visibility : 'public') === 'public')
+      .map(row => ({ versionName: row.version_name, number: Number(String(row.version_name).slice(1)), createdAt: row.created_at }))
+      .filter(row => /^v[1-9]\d*$/u.test(row.versionName) && row.number < currentNumber)
+      .sort((a, b) => b.number - a.number)[0]
+    return earlier ? { versionName: earlier.versionName, createdAt: earlier.createdAt } : null
+  } catch {
+    return null // No button is safer than a wrong one; the rollback itself rechecks everything.
+  } finally { db?.close() }
+}
+
 function requireReviewer(response, context) {
   if (
     context.session?.role === 'owner'
@@ -946,12 +967,30 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       pending,
       publishable: pending && unresolvedIssueCount === 0 && detail.compatibility?.result === 'equal',
       unresolvedIssueCount,
+      rollbackTarget: ownerRollbackTarget(openDatabase, paperId, current),
       candidate: pending ? {
         revisionId: candidate.id, revisionNumber: candidate.revisionNumber, finalizedAt: candidate.finalizedAt,
         bundleDigest: candidate.bundleDigest, rendererBuildId: candidate.rendererBuildId,
       } : null,
     })
   })))
+
+  // Spec S7 (Owner 2026-12-07): the Owner rolls a public paper back to an earlier
+  // public version from the paper page. Same rollback service as the shipping
+  // token; an Owner human session and same origin instead of a token.
+  for (const method of ['GET', 'POST']) {
+    routes.push(defineRoute(method, /^\/api\/import-reviews\/papers\/([^/]+)\/rollbacks\/([a-f0-9-]{36})$/, route(async ({
+      request, response, context, match,
+    }) => {
+      if (!requireOwner(response, context)
+        || (method === 'POST' && !requireSameOrigin(request, response, context, trustedPublicOrigin, 'owner-review'))) return
+      if (!promotionService?.rollback) throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', '回滚服务暂不可用。', 503)
+      const paperId = decodeURIComponent(match[1]), operationId = match[2]
+      const result = method === 'GET' ? promotionService.rollbackStatus(paperId, operationId)
+        : promotionService.rollback(paperId, operationId, await context.readJsonBody(request, { maxBytes: 1024 }))
+      context.sendJson(response, 200, result)
+    })))
+  }
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/review-state$/, route(({
     response, context, match,
