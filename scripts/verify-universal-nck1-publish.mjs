@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readDirectoryArtifactAtRest } from '../server/paper-canonical/sourceCaptureAtRest.mjs'
 import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import { createHash } from 'node:crypto'
 import './lib/reviewTestLockRoot.mjs'
@@ -2924,7 +2925,7 @@ try {
   const manifest = JSON.parse(readFileSync(path.join(result.publish.versionDir, 'canonical',
     `canonical-paper-publication-v${result.publish.consumers.screen.authorityRef.manifestVersion}.json`), 'utf8'))
   for (const descriptor of manifest.artifacts) {
-    const bytes = readFileSync(path.join(result.publish.versionDir, descriptor.relativePath))
+    const bytes = Buffer.from(readDirectoryArtifactAtRest(result.publish.versionDir, descriptor.relativePath))
     const oldBytes = Buffer.from(stableStringify(JSON.parse(bytes)) + '\n')
     assert.ok(bytes.equals(oldBytes), `listening publication keeps canonical bytes: ${descriptor.relativePath}`)
     assert.equal(sha256(bytes), descriptor.sha256)
