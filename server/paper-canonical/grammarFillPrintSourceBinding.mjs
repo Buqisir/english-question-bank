@@ -259,7 +259,8 @@ export function loadCanonicalGrammarFillPrintChrome({
         versionDir,
         sourceCaptureDescriptor.relativePath,
       )
-    } catch {
+    } catch (error) {
+      if (error?.code !== 'SOURCE_CAPTURE_AT_REST_INVALID') throw error
       sourceCaptureBytes = null
     }
     if (!sourceCaptureBytes) {
