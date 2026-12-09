@@ -1,0 +1,48 @@
+name: Dependency audit
+
+# 体检 S5/B6 (2026-12-09): weekly npm/pnpm audit of server/ and app/ against
+# docs/ops/dependency-audit-allowlist.json. A new advisory, or an allowlisted one
+# past its reviewBy date, fails the run (GitHub mails the failure) and, when the
+# EQB_ALERT_NTFY_TOPIC secret is set, pushes one ntfy note to the Owner's phone.
+# Reads lockfiles only; never deploys, never writes to the repository.
+on:
+  schedule:
+    # Mondays 16:00 UTC = 08:00 PST / 09:00 PDT (Owner is in California).
+    - cron: '0 16 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - name: Enable pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.34.9 --activate
+      - name: Audit server and app dependencies
+        run: node scripts/check-dependency-audit.mjs
+      - name: Push a phone note on failure
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.EQB_ALERT_NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$NTFY_TOPIC" ] || exit 0
+          node -e '
+            const body = JSON.stringify({ topic: process.env.NTFY_TOPIC, title: "EQB 依赖扫描发现新告警", message: "每周依赖扫描未通过：" + process.env.RUN_URL, priority: 3, tags: ["package"] })
+            fetch("https://ntfy.sh", { method: "POST", headers: { "content-type": "application/json" }, body }).then(r => process.exit(r.ok ? 0 : 1))
+          '
