@@ -455,10 +455,13 @@ async function scanStaysWithinMemory() {
   await store.ready?.()
   const db = new DatabaseSync(dbPath)
   db.exec('PRAGMA foreign_keys = OFF')
-  const big = 'y'.repeat(1024 * 1024) + ' sha256:' + 'b'.repeat(64)
+  // Every row carries its own digest, as production rows do: a kept mark must
+  // not pin the multi-MB row it was found in.
+  const pad = 'y'.repeat(1024 * 1024)
+  const rowDigest = index => index === 0 ? 'b'.repeat(64) : sha(Buffer.from(`row-${index}`))
   db.exec('BEGIN')
   const add = db.prepare(`INSERT INTO import_review_issue_messages (id, issue_id, author_kind, author_name, message, created_at) VALUES (?, 'i', 'owner', 'o', ?, 'now')`)
-  for (let index = 0; index < 400; index += 1) add.run(`m-${index}`, big)
+  for (let index = 0; index < 400; index += 1) add.run(`m-${index}`, `${pad} sha256:${rowDigest(index)}`)
   db.exec('COMMIT')
   db.close()
   // Peak RSS (VmHWM) of a fresh process before and after the scan; Linux only.
@@ -491,9 +494,11 @@ async function scanStaysWithinMemory() {
   const capped = spawnSync(process.execPath, ['--no-warnings', '--max-old-space-size=64', '--input-type=module', '-e', `
     const { collectBlobRoots } = await import(${JSON.stringify(new URL('../server/import-review/importOpsPrune.mjs', import.meta.url).href)})
     const roots = collectBlobRoots({ opsDbPath: ${JSON.stringify(dbPath)}, filesRoot: ${JSON.stringify(filesRoot)} })
-    console.log(JSON.stringify({ straddle: roots.marks.has('${straddle}'), tail: roots.marks.has('${tail}') }))
+    const rows = ${JSON.stringify(Array.from({ length: 400 }, (_, index) => rowDigest(index)))}
+    console.log(JSON.stringify({ straddle: roots.marks.has('${straddle}'), tail: roots.marks.has('${tail}'),
+      rows: rows.filter(hex => roots.marks.has(hex)).length }))
   `], { encoding: 'utf8' })
-  assert.equal(capped.status, 0, `a 96 MB value is scanned under a 64 MB heap: ${capped.stderr.slice(-400)}`)
-  assert.deepEqual(JSON.parse(capped.stdout), { straddle: true, tail: true })
+  assert.equal(capped.status, 0, `400 MB of rows with distinct digests and a 96 MB value are scanned under a 64 MB heap: ${capped.stderr.slice(-400)}`)
+  assert.deepEqual(JSON.parse(capped.stdout), { straddle: true, tail: true, rows: 400 })
   rmSync(dir, { recursive: true, force: true })
 }

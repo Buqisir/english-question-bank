@@ -178,7 +178,9 @@ function markText(marks, value) {
     return
   }
   if (typeof value !== 'string') return
-  for (const match of value.matchAll(SHA)) marks.add(match[1])
+  // A regex match is a slice that keeps its whole source string alive. Copy the
+  // 64 hex chars so a kept mark does not pin a multi-MB row in the heap.
+  for (const match of value.matchAll(SHA)) marks.add(Buffer.from(match[1], 'latin1').toString('latin1'))
 }
 
 // ---- lock -----------------------------------------------------------------
