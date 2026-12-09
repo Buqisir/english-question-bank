@@ -1,0 +1,20 @@
+{
+  "note": "Browser checks that verify-ci reruns once, alone, at the end of their shard after a failure. A pass on the rerun counts as green but is logged (VERIFY PROGRESS retried event + a ::warning:: annotation titled 'EQB retried check') and counted by the weekly often-red refresh. Adding a check needs the Owner's OK; a check retried more than 3 times in a week goes to the weekly report to fix its root cause, then leaves this list. Owner 2026-12-08.",
+  "checks": {
+    "scripts/verify-shared-menu-scroll.mjs": {
+      "since": "2026-12-08",
+      "reason": "Menu focus/close assertions time out on a busy 2-vCPU runner next to another browser check; passes on rerun.",
+      "seen": ["2026-12-08 af154c75 verify-3: opening a second menu closes the first without refocusing its trigger"]
+    },
+    "scripts/verify-draft-workbench-motion.mjs": {
+      "since": "2026-12-08",
+      "reason": "Animation timing assertion misses its window on a busy runner; passes on rerun.",
+      "seen": ["2026-12-08 af154c75 verify-6: the selection ring follows the next group while it slides"]
+    },
+    "scripts/verify-draft-workbench-selection.mjs": {
+      "since": "2026-12-08",
+      "reason": "Harness locator.waitFor 8000 ms timeout on a busy runner; passes on rerun.",
+      "seen": ["2026-12-08 e24eaa82 verify-6: harness locator.waitFor: Timeout 8000ms exceeded"]
+    }
+  }
+}

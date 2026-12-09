@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { setMaxListeners } from 'node:events'
 import {
+  appendFileSync,
   closeSync,
   mkdtempSync,
   openSync,
@@ -12,6 +13,7 @@ import { availableParallelism, tmpdir } from 'node:os'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
+import { retryAnnotation, retryFlakyFailures } from './lib/verificationRetry.mjs'
 import {
   changedFiles,
   touchesAny,
@@ -185,6 +187,7 @@ const registry = {
   'scripts/verify-verification-scheduler.mjs',
   'scripts/verify-ship-main-selection.mjs',
   'scripts/verify-ship-main-queue.mjs',
+  'scripts/verify-verification-retry.mjs',
   'scripts/verify-architecture-housekeeping.mjs',
   'scripts/verify-motion-tokens.mjs',
   'scripts/verify-lecture-panel-css.mjs',
@@ -381,6 +384,7 @@ const fullOnlyScripts = new Set([
   'scripts/verify-verification-scheduler.mjs',
   'scripts/verify-ship-main-selection.mjs',
   'scripts/verify-ship-main-queue.mjs',
+  'scripts/verify-verification-retry.mjs',
   'scripts/verify-ci-pr-plan.mjs',
   'scripts/verify-import-review-ocr-worker.mjs',
 ])
@@ -878,6 +882,7 @@ const flushResult = createOrderedResultFlusher((_index, result) => {
   rmSync(result.logPath, { force: true })
 })
 let results = []
+let retries = []
 let scheduleFailure = null
 const progress = createVerificationProgress({ emit: (line) => console.log(line) })
 const heartbeat = setInterval(() => progress.snapshot(), 30_000)
@@ -914,6 +919,24 @@ try {
       return flushResult(index, result)
     },
   })
+  // Known-flaky browser checks (scripts/lib/retryOnceChecks.json) get one rerun, alone, after
+  // the shard has finished. The first failure above stays in the log and its settled event.
+  const retried = await retryFlakyFailures(results, {
+    skipExitCode: SKIP_EXIT_CODE,
+    aborted: () => abortController.signal.aborted,
+    log: (event) => console.log(`VERIFY PROGRESS ${JSON.stringify(event)}`),
+    async runOnce(script) {
+      console.log(`\n==> retry ${script}`)
+      const write = (chunk) => process.stdout.write(chunk)
+      return runVerificationCommand(process.execPath, [script], {
+        abortSignal: abortController.signal, cwd: rootDir, stdout: write, stderr: write,
+      })
+    },
+  })
+  results = retried.results
+  retries = retried.retries
+  // Interrupted during a rerun: exit 130/143 like an interrupted schedule, not as a failure.
+  if (interruptedSignal) throw new Error(`interrupted by ${interruptedSignal} during a rerun`)
 } catch (error) {
   scheduleFailure = error
   progress.snapshot('scheduler-error')
@@ -944,6 +967,19 @@ console.log(`PASS ${passed.length} / SKIP ${skipped.length} / FAIL ${failed.leng
 if (skipped.length > 0) {
   console.log('SKIPPED (declared limitation — not actually tested):')
   for (const r of skipped) console.log(`  - ${r.script}`)
+}
+if (retries.length > 0) {
+  console.log('RETRIED (failed once, rerun alone at the end; scripts/lib/retryOnceChecks.json):')
+  const summaryLines = []
+  for (const retry of retries) {
+    const outcome = retry.status === 0 ? 'passed on retry' : `failed again (exit ${retry.status})`
+    console.log(`  - ${retry.script} (first exit ${retry.firstStatus}, ${outcome})`)
+    console.log(retryAnnotation(retry))
+    summaryLines.push(`- \`${retry.script}\`: first exit ${retry.firstStatus}, ${outcome}`)
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Retried checks\n\n${summaryLines.join('\n')}\n`)
+  }
 }
 if (failed.length > 0) {
   console.log('FAILED:')
