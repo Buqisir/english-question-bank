@@ -351,6 +351,34 @@ promotion: try {
     assert.equal(inspectPromotionReservation().state, 'reserved')
     assert.equal(inspectPromotionReservation().operationId, interrupted.id)
     assert.equal(readFileSync(journal, 'utf8'), '{}')
+    {
+      // 2026-12-08 incident: a host reboot cleared /tmp, so the UNKNOWN operation
+      // lost its slot and process evidence and fenced every publication as BUSY.
+      // Model it: the operation's processes belonged to a previous boot, and the
+      // slot directory is gone. Same-boot loss must stay fenced.
+      const slotDir = path.join(process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT, 'promotion')
+      const token = inspectPromotionReservation().token
+      const evidence = path.join(root, 'cleared-slot-evidence')
+      cpSync(slotDir, evidence, { recursive: true })
+      rmSync(slotDir, { recursive: true })
+      assert.equal(inspectPromotionReservation().state, 'missing')
+      assert.equal((await service.reconcile()).recoverable, undefined, 'a same-boot slot loss is not a reboot')
+      assert.equal(inspectPromotionReservation().state, 'missing')
+      const reviewDb = new DatabaseSync(process.env.QUESTION_BANK_IMPORT_OPS_DB)
+      try { reviewDb.prepare('UPDATE import_review_promotion_operations SET owner_boot_id=? WHERE id=?').run('previous-boot', interrupted.id) }
+      finally { reviewDb.close() }
+      assert.equal((await service.reconcile()).recoverable, interrupted.id)
+      const restored = inspectPromotionReservation()
+      assert.equal(restored.state, 'reserved')
+      assert.equal(restored.token, token)
+      assert.equal(restored.operationId, interrupted.id)
+      const restoration = JSON.parse(readFileSync(path.join(slotDir, 'reboot-restoration.json'), 'utf8'))
+      assert.equal(restoration.ownerBootId, 'previous-boot')
+      assert.equal(restoration.currentBootId, (await reviewProcessIdentity()).bootId)
+      assert.equal(operations.get(interrupted.id).state, 'unknown')
+      assert.equal(readFileSync(journal, 'utf8'), '{}')
+      console.log('PASS host reboot that cleared the slot restores the exact UNKNOWN slot for explicit retry only after the boot changed')
+    }
     // Remove only the synthetic ambiguous evidence to exercise proven no-write recovery.
     rmSync(journal)
     const stopped = await service.promote(third.manifest.paperId, { ...approval, intent: 'retry_ship' }, 'synthetic-ship')

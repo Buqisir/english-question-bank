@@ -464,6 +464,52 @@ export function reservePromotionSlot(lease, { operationId, dbIdentity, releaseId
     return record
   } finally { rmSync(stage, { recursive: true, force: true }) }
 }
+// A host reboot clears /tmp, and with it the slot of an operation that every
+// process of the previous boot held. Without its slot that operation can never
+// be reconciled, and it fences every later publication (2026-12-08 incident:
+// one Owner staff publication failed on 12-06, the host rebooted on 12-07, and
+// all publications answered BUSY). Restore that exact slot, same token, with a
+// restoration record as evidence, so the normal explicit retry can hand it off.
+// The caller proves the boot changed; a closed slot of the same token stays closed.
+export function restoreRebootedPromotionSlot(lease, { token, operationId, dbIdentity, releaseIdentity, ownerBootId, currentBootId }) {
+  if (!validReviewCompatibilityLease(lease) || inspectPromotionReservation().state !== 'missing') return null
+  if (!uuid.test(token) || !uuid.test(operationId) || typeof releaseIdentity !== 'string'
+    || typeof ownerBootId !== 'string' || !ownerBootId || typeof currentBootId !== 'string' || !currentBootId
+    || ownerBootId === currentBootId) throw new Error('Invalid rebooted promotion slot restoration')
+  const root = initialize()
+  if (lstatSync(path.join(root, `.promotion-closed-${token}`), { throwIfNoEntry: false })) return null
+  const stage = path.join(root, `.promotion-stage-${token}`)
+  mkdirSync(stage, { mode: 0o700 })
+  const createdAt = new Date().toISOString()
+  const record = { version: 1, token, operationId, dbIdentity: realpathSync(dbIdentity), releaseIdentity, createdAt }
+  try {
+    durableRecord(path.join(stage, 'reservation.json'), record)
+    durableRecord(path.join(stage, rebootRestorationName), { operationId, token, ownerBootId, currentBootId, restoredAt: createdAt })
+    syncDirectory(stage)
+    renameSync(stage, path.join(root, 'promotion'))
+    syncDirectory(root)
+    return record
+  } finally { rmSync(stage, { recursive: true, force: true }) }
+}
+const rebootRestorationName = 'reboot-restoration.json'
+// The restoration record of the active slot, or null when it was not restored.
+export function promotionSlotRebootRestoration(token) {
+  const reservation = inspectPromotionReservation()
+  if (reservation.state !== 'reserved' || reservation.token !== token) return null
+  const file = path.join(initialize(), 'promotion', rebootRestorationName)
+  try {
+    const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+    try {
+      const stat = fstatSync(fd)
+      if (!stat.isFile() || stat.size > 4096 || stat.uid !== process.getuid() || (stat.mode & 0o077)) throw new Error('Unsafe reboot restoration record')
+      const record = JSON.parse(readFileSync(fd, 'utf8'))
+      if (record?.token !== token || typeof record.ownerBootId !== 'string' || typeof record.currentBootId !== 'string') {
+        throw new Error('Malformed reboot restoration record')
+      }
+      return record
+    } finally { closeSync(fd) }
+  } catch (error) { if (error.code === 'ENOENT') return null; throw error }
+}
 // Append-only process evidence. No truncation window in the sole slot record.
 export function recordPromotionSlotProcess(token, role, identity) {
   if (!/^(supervisor|executor)(?:-inspect-[a-f0-9-]{36})?$/.test(role)) throw new Error('Invalid promotion process role')

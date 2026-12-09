@@ -87,9 +87,16 @@ const groupTypeMap = {
   cloze: 'cloze',
   sevenChoices: 'seven_choices',
   grammarFill: 'grammar_cloze',
-  errorCorrection: 'errorCorrection',
+  // The bank's group_type CHECK has no error-correction value. 'errorCorrection'
+  // made every paper with 短文改错 fail at INSERT (2026-12-06 全国乙卷 staff
+  // publication). The Canonical Paper keeps the exact type; the bank row is 'other'.
+  errorCorrection: 'other',
   listening: 'listening',
   writing: 'writing',
+}
+
+export function bankGroupType(groupType) {
+  return groupTypeMap[groupType] || 'other'
 }
 
 const sourceTypeMap = {
@@ -761,7 +768,7 @@ function upsertPaperAssetToDb(db, packageData, version, options = {}) {
     const tail = stableTail(group.groupId)
     const sourceId = `src-${tail}`
     const passageId = `passage-${tail}`
-    const dbGroupType = groupTypeMap[group.groupType] || 'other'
+    const dbGroupType = bankGroupType(group.groupType)
     const difficulty = difficultyMap[groupMeta.difficulty] || 'medium'
     const sectionTitle = findSectionTitleForGroup(paperAsset, group.groupId)
     const materialText = getGroupMaterialText(group)

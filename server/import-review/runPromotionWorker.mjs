@@ -14,7 +14,7 @@ import { createPromotionOperationStore, promotionOperationError, PROMOTION_PROTO
 import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reservePromotionSlot,
   releasePromotionSlot, reviewCompatibilityBusy, readPromotionSlotProcess,
   promotionSlotProcessRecords, handoffPromotionSlot, reconcileDeadReviewCompatibilityLeader,
-  closedPromotionSlot } from './reviewCompatibilityScheduling.mjs'
+  closedPromotionSlot, restoreRebootedPromotionSlot, promotionSlotRebootRestoration } from './reviewCompatibilityScheduling.mjs'
 import { reviewProcessIdentity, matchingReviewProcess, reviewProcessGroupMembers,
   killReviewProcessTree } from './reviewProcessTree.mjs'
 
@@ -219,20 +219,53 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       send('prepare')
     })
   }
+  // Restore the slot of the sole unresolved operation when the host has rebooted
+  // since it started (its boot ID differs) and /tmp lost the slot. Anything less
+  // exact stays fenced for an operator.
+  function restoreRebootedSlot(pending, currentBootId) {
+    if (pending.length !== 1 || !currentBootId) return false
+    const [row] = pending
+    if (!['running', 'unknown'].includes(row.state) || !row.host_slot_token || !row.owner_boot_id
+      || row.owner_boot_id === currentBootId) return false
+    const leader = acquireReviewCompatibilityLeader()
+    if (!leader) return false
+    try {
+      return Boolean(restoreRebootedPromotionSlot(leader.lease, {
+        token: row.host_slot_token, operationId: row.id, dbIdentity: config.reviewDbPath,
+        releaseIdentity: row.release_identity, ownerBootId: row.owner_boot_id, currentBootId,
+      }))
+    } finally { leader.release() }
+  }
   // Startup is reconciliation only: never begin/retry a publication. A live
   // independent supervisor keeps ownership after API restart.
   async function reconcileOnce() {
     await reconcileDeadReviewCompatibilityLeader()
     getStore()
-    const slot = inspectPromotionReservation()
+    let slot = inspectPromotionReservation()
     const pending = operations.unresolved()
-    if (slot.state === 'missing') return { pending: pending.map(row => row.id) }
+    const currentBootId = (await reviewProcessIdentity())?.bootId
+    if (slot.state === 'missing') {
+      if (!restoreRebootedSlot(pending, currentBootId)) return { pending: pending.map(row => row.id) }
+      slot = inspectPromotionReservation()
+    }
     if (slot.state !== 'reserved' || slot.dbIdentity !== realpathSync(config.reviewDbPath)) return { blocked: 'AMBIGUOUS_RESERVATION' }
     if (slot.rollback) return rollbackService.reconcileRollback(slot)
     let row = operations.get(slot.operationId)
     if (!row || row.host_slot_token !== slot.token) return { blocked: 'FILE_WITHOUT_OPERATION', operationId: slot.operationId }
+    // Every process of a restored slot belonged to the previous boot, so none
+    // is alive; its process evidence was in the cleared /tmp with the slot.
+    const restoration = promotionSlotRebootRestoration(slot.token)
+    const rebooted = Boolean(restoration && restoration.operationId === row.id
+      && restoration.ownerBootId === row.owner_boot_id && currentBootId && restoration.ownerBootId !== currentBootId)
+    // After an explicit retry hands the restored slot off, the successor is an
+    // ordinary current-boot operation and takes the ordinary checks below.
+    if (restoration?.operationId === row.id && !rebooted) return { blocked: 'REBOOT_RESTORATION_MISMATCH', operationId: row.id }
     const supervisor = readPromotionSlotProcess(slot.token, 'supervisor')
-    if (!supervisor && !row.supervisor_pid) {
+    if (rebooted) {
+      if (supervisor || readPromotionSlotProcess(slot.token, 'executor')) {
+        return { blocked: 'PROCESS_EVIDENCE_CHANGED', operationId: row.id }
+      }
+    } else if (!supervisor && !row.supervisor_pid) {
       // A live API may be between COMMIT and supervisor registration. Its
       // periodic recovery (or another API) must never reject that launch.
       const owner = await matchingReviewProcess({
@@ -241,7 +274,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       if (owner === 'live') return { pending: [row.id] }
       if (owner !== 'dead') return { blocked: 'PROCESS_IDENTITY_AMBIGUOUS', operationId: row.id }
     }
-    if (supervisor) {
+    if (rebooted) { /* no live process can hold a previous-boot slot */ } else if (supervisor) {
       const state = await matchingReviewProcess(supervisor)
       if (state === 'live') return { pending: [row.id] }
       if (state !== 'dead') return { blocked: 'PROCESS_IDENTITY_AMBIGUOUS', operationId: row.id }
@@ -260,7 +293,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         await killReviewProcessTree({ pid: executor.pid })
       }
       if ((await reviewProcessGroupMembers(executor.pid)).length) return { blocked: 'PROCESS_TREE_REMAINS', operationId: row.id }
-    } else if (row.worker_pid || supervisor) return { blocked: 'EXECUTOR_START_WINDOW', operationId: row.id }
+    } else if (!rebooted && (row.worker_pid || supervisor)) return { blocked: 'EXECUTOR_START_WINDOW', operationId: row.id }
     for (const identity of promotionSlotProcessRecords(slot.token)) {
       const state = await matchingReviewProcess(identity)
       if (state !== 'dead') return { blocked: state === 'live' ? 'RECOVERY_IN_PROGRESS' : 'PROCESS_IDENTITY_AMBIGUOUS', operationId: row.id }
