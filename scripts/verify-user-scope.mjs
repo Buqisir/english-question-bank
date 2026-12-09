@@ -24,7 +24,7 @@
 //      (PA MF-2 crash-reentry path).
 import { createHash, randomUUID } from 'node:crypto'
 import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -1032,6 +1032,35 @@ function buildHalfMigratedUserDb(dbPath) {
   db.close()
 }
 
+// Health check D2: the shape check runs once per database file, but a file that is
+// deleted and recreated while the server runs (ext4 reuses its inode at once) or a
+// file below the shape version must still be repaired on its next writable open.
+function verifyShapeOncePerFile() {
+  const tempRoot = mkdtempSync(path.join(tmpdir(), 'eqb-verify-user-shape-once-'))
+  const dbPath = path.join(tempRoot, 'user-data.sqlite')
+  try {
+    const probe = `
+      import { rmSync } from 'node:fs'
+      import { DatabaseSync } from 'node:sqlite'
+      const api = await import(process.argv[1])
+      const tables = () => { const db = api.openUserDatabase(); try { return db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name IN ('users', 'draft_papers')").get().n } finally { db.close() } }
+      const out = [tables()]
+      for (let i = 0; i < 3; i += 1) { rmSync(process.env.USER_DATA_DB); out.push(tables()) }
+      const raw = new DatabaseSync(process.env.USER_DATA_DB); raw.exec('DROP TABLE draft_papers; PRAGMA user_version = 0'); raw.close()
+      out.push(tables())
+      console.log(JSON.stringify(out)); process.exit(0)`
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', probe, path.join(rootDir, 'server/api.mjs')], {
+      cwd: rootDir, encoding: 'utf8', timeout: 60_000,
+      env: { ...process.env, USER_DATA_DB: dbPath, QUESTION_BANK_DB: path.join(tempRoot, 'missing-bank.sqlite'), NODE_ENV: 'development' },
+    })
+    const line = result.stdout.trim().split('\n').filter(row => row.startsWith('[')).pop()
+    assert('D2. user database shape is repaired after delete-and-recreate and below its version',
+      line === JSON.stringify([2, 2, 2, 2, 2]), `${line} ${result.stderr.slice(-400)}`)
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true })
+  }
+}
+
 async function verifyMigration() {
   const { ensureUserDatabaseShape } = await import(path.join(rootDir, 'server/api.mjs'))
 
@@ -1224,6 +1253,7 @@ async function main() {
   await verifyTwoUserIsolation()
   await verifyCanonicalDraftMutationPreflight()
   await verifyMigration()
+  verifyShapeOncePerFile()
   await verifySummaryProjection()
 }
 

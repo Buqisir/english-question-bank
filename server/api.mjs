@@ -3,6 +3,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import { createServer } from 'node:http'
@@ -634,11 +635,34 @@ function resolveCanonicalConsumption(input) {
 // Exported so scripts/create-user.mjs can open the same user database the
 // server uses at runtime (plan.md decision 8 — reuse, do not duplicate the
 // connection/ensure logic).
+// Health check D2 (2026-12-09): the shape check (dozens of CREATE/ALTER/PRAGMA
+// statements) used to run on every writable open. It now runs once per database
+// file. The file is identified by device, inode and birth time (ext4 reuses an
+// inode at once after a delete, birth time tells the new file apart), and any
+// open that finds user_version below the shape's version runs it again, so a
+// deleted-and-recreated or older file is always repaired. After restoring a backup
+// in place over the same file, restart the service (required, not automatic).
+const USER_DATABASE_SHAPE_VERSION = 3
+let userDatabaseShapeIdentity = null
+
 export function openUserDatabase({ readOnly = false } = {}) {
   mkdirSync(path.dirname(userDataDbPath), { recursive: true })
   const db = new DatabaseSync(userDataDbPath, { readOnly })
   db.exec('PRAGMA foreign_keys = ON')
-  if (!readOnly) ensureUserDatabaseShape(db)
+  if (!readOnly) {
+    try {
+      const stat = statSync(userDataDbPath)
+      const identity = `${stat.dev}:${stat.ino}:${stat.birthtimeMs}`
+      const version = Number(db.prepare('PRAGMA user_version').get()?.user_version || 0)
+      if (userDatabaseShapeIdentity !== identity || version < USER_DATABASE_SHAPE_VERSION) {
+        ensureUserDatabaseShape(db)
+        userDatabaseShapeIdentity = identity
+      }
+    } catch (error) {
+      db.close()
+      throw error
+    }
+  }
   return db
 }
 
@@ -792,7 +816,7 @@ export function ensureUserDatabaseShape(db) {
   `)
 
   if (userVersion < 3) {
-    db.exec('PRAGMA user_version = 3')
+    db.exec(`PRAGMA user_version = ${USER_DATABASE_SHAPE_VERSION}`)
   }
 }
 
@@ -3932,10 +3956,12 @@ const AUTH_OPEN_MODE_ALLOWED = process.env.NODE_ENV !== 'production'
 const AUTH_HEALTH_PATHS = new Set(['/api/health', '/api/health/deep'])
 
 // 'ready' (users exist) | 'empty' (no users) | 'unavailable' (cannot be read).
-function readAuthStoreState() {
+// Health check D2: the auth gate passes its own read connection so one request opens
+// the user database once for both the store state and the session lookup.
+function readAuthStoreState(sharedDb = null) {
   let readDb
   try {
-    readDb = openUserDatabase({ readOnly: true })
+    readDb = sharedDb ?? openUserDatabase({ readOnly: true })
     return countUsers(readDb) > 0 ? 'ready' : 'empty'
   } catch (error) {
     // A busy database is transient: let the request's normal 409 path answer it.
@@ -3943,7 +3969,7 @@ function readAuthStoreState() {
     logError('auth-store-unavailable', error)
     return 'unavailable'
   } finally {
-    try { readDb?.close() } catch { /* open failed */ }
+    if (!sharedDb) try { readDb?.close() } catch { /* open failed */ }
   }
 }
 
@@ -3961,7 +3987,18 @@ function applyAuthGate(request, response, pathname) {
   if (pathname.startsWith('/api/agent/v1/')) return agentAuthGate(request, response, pathname)
   const isPublic = isAuthPublicRoute(request.method, pathname)
 
-  const authState = readAuthStoreState()
+  // One read connection serves the store state and the session lookup. An open that
+  // fails is handled by readAuthStoreState exactly as before (it opens on its own).
+  let readDb = null
+  try { readDb = openUserDatabase({ readOnly: true }) } catch { readDb = null }
+  let authState
+  let session
+  try {
+    authState = readAuthStoreState(readDb)
+    if (authState === 'ready') session = readSession(readDb, readSessionTokenFromRequest(request))
+  } finally {
+    try { readDb?.close() } catch { /* already closed */ }
+  }
   if (authState !== 'ready') {
     if (AUTH_OPEN_MODE_ALLOWED) {
       // Bootstrap-open mode (development only): behave like the pre-M0-2 server.
@@ -3973,15 +4010,6 @@ function applyAuthGate(request, response, pathname) {
     if (isPublic || (request.method === 'GET' && AUTH_HEALTH_PATHS.has(pathname))) return { session: null, authMode: 'enforced' }
     sendJson(response, 503, { error: 'auth_not_ready', retryable: true })
     return null
-  }
-
-  const token = readSessionTokenFromRequest(request)
-  const readDbForSession = openUserDatabase({ readOnly: true })
-  let session
-  try {
-    session = readSession(readDbForSession, token)
-  } finally {
-    readDbForSession.close()
   }
 
   if (!session) {
