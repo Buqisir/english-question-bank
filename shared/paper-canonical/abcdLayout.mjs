@@ -1,11 +1,20 @@
-import metrics from '../papersurface/termes-source-han-metrics-v1.json' with { type: 'json' }
+// Compact advance table (default width + exceptions, ~8 KB) generated from
+// termes-source-han-metrics-v1.json; scripts/verify-paper-font-advance-table.mjs
+// proves equal advances and the precomputed fontMetricsDigest. The full table
+// and the renderer font closure live in the server/test-only abcdFontClosure.mjs.
+import advances from '../papersurface/termes-source-han-advances-v1.json' with { type: 'json' }
 import rendererTypography from '../../standards/paper-canonical/rendering/paper-typography-v10.json' with { type: 'json' }
 import adaptiveRendererTypography from '../../standards/paper-canonical/rendering/paper-typography-v11.json' with { type: 'json' }
 
-import { digestJson, sha256 } from './stable.mjs'
+import { digestJson } from './stable.mjs'
 
 const LABELS = Object.freeze(['A', 'B', 'C', 'D'])
 const LISTENING_LABELS = Object.freeze(['A', 'B', 'C'])
+
+const ADVANCE_UNITS = new Map()
+for (const [units, characters] of Object.entries(advances.advanceUnitsByWidth)) {
+  for (const character of characters) ADVANCE_UNITS.set(character, Number(units))
+}
 
 const SHAPING_IMPLEMENTATION = Object.freeze({
   id: 'pinned-termes-source-han-unshaped-advance',
@@ -17,13 +26,13 @@ const RULES = Object.freeze({
   rulesetId: 'abcd-option-layout-v1',
   shapingImplementation: `${SHAPING_IMPLEMENTATION.id}-v${SHAPING_IMPLEMENTATION.version}`,
   shapingImplementationDigest: digestJson(SHAPING_IMPLEMENTATION),
-  fontMetricsDigest: digestJson(metrics),
-  fontFaceId: metrics.fontFaceId,
+  fontMetricsDigest: advances.fontMetricsDigest,
+  fontFaceId: advances.fontFaceId,
   fontSizeHalfPoint: 21,
   optionRowWidthTwip: rendererTypography.optionAnchorFramework.rowWidthTwip,
   minimumGutterTwip: 420,
   fitSafetyTwip: 20,
-  unknownGlyphAdvanceUnits: metrics.unitsPerEm,
+  unknownGlyphAdvanceUnits: advances.unitsPerEm,
   fourColumnPitchTwip:
     rendererTypography.optionAnchorFramework.reading.fourColumnStartsTwip[1],
   twoColumnSecondTabTwip:
@@ -52,67 +61,6 @@ const CLOZE_FOUR_COLUMN_STARTS_TWIP = Object.freeze([
 ])
 
 const RULESET_DIGEST = digestJson(RULES)
-const VERIFIED_FONT_CLOSURES = new WeakSet()
-
-function deeplyFreeze(value) {
-  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value
-  Object.freeze(value)
-  for (const nested of Object.values(value)) deeplyFreeze(nested)
-  return value
-}
-
-export const expectedAbcdRendererFontClosure = deeplyFreeze({
-  primary: {
-    fontFaceId: metrics.fontFaceId,
-    fontFileSha256: metrics.fontFileSha256,
-    fontVersion: metrics.fontVersion,
-  },
-  fallbacks: metrics.fallbacks.map((fallback) => ({ ...fallback })),
-  fontMetricsDigest: RULES.fontMetricsDigest,
-  shapingImplementationDigest: RULES.shapingImplementationDigest,
-})
-
-const EXPECTED_FONT_CLOSURE_DIGEST = digestJson(expectedAbcdRendererFontClosure)
-
-export function resolveAbcdRendererFontClosure(candidate) {
-  const primaryBytes = candidate?.primary?.fontBytes
-  const fallbackCandidates = candidate?.fallbacks
-  if (
-    !(primaryBytes instanceof Uint8Array)
-    || !Array.isArray(fallbackCandidates)
-    || fallbackCandidates.some(({ fontBytes }) => !(fontBytes instanceof Uint8Array))
-  ) {
-    return {
-      status: 'needs_review',
-      reason: 'pinned_renderer_font_closure_unavailable',
-    }
-  }
-  const measuredClosure = {
-    primary: {
-      fontFaceId: candidate.primary.fontFaceId,
-      fontFileSha256: sha256(primaryBytes),
-      fontVersion: candidate.primary.fontVersion,
-    },
-    fallbacks: fallbackCandidates.map((fallback) => ({
-      fontFaceId: fallback.fontFaceId,
-      characters: fallback.characters,
-      fontFileSha256: sha256(fallback.fontBytes),
-      fontVersion: fallback.fontVersion,
-    })),
-    fontMetricsDigest: candidate.fontMetricsDigest,
-    shapingImplementationDigest: candidate.shapingImplementationDigest,
-  }
-  if (digestJson(measuredClosure) !== EXPECTED_FONT_CLOSURE_DIGEST) {
-    return {
-      status: 'needs_review',
-      reason: 'pinned_renderer_font_closure_unavailable',
-    }
-  }
-  const closure = deeplyFreeze(measuredClosure)
-  VERIFIED_FONT_CLOSURES.add(closure)
-  return { status: 'ready', closure }
-}
-
 function notApplicable() {
   return {
     status: 'not_applicable',
@@ -130,19 +78,16 @@ function optionText(option) {
   return parts.join('')
 }
 
+// Glyphs missing from the font take one em, like the default width; the
+// pinned metrics carry no kerning (CSS disables it).
+export function abcdGlyphAdvanceUnits(character) {
+  return ADVANCE_UNITS.get(character) ?? advances.defaultAdvanceUnits
+}
+
 function advanceTwip(text) {
   let units = 0
-  const characters = [...text]
-  for (let index = 0; index < characters.length; index += 1) {
-    const character = characters[index]
-    const advance = metrics.glyphAdvanceUnits[character]
-      ?? RULES.unknownGlyphAdvanceUnits
-    units += advance
-    if (index > 0 && Object.hasOwn(metrics.glyphAdvanceUnits, character)) units += metrics.kerningAdjustmentUnits[
-      `${characters[index - 1]}${character}`
-    ] || 0
-  }
-  return Math.ceil((units * RULES.fontSizeHalfPoint) / (metrics.unitsPerEm / 10))
+  for (const character of text) units += abcdGlyphAdvanceUnits(character)
+  return Math.ceil((units * RULES.fontSizeHalfPoint) / (advances.unitsPerEm / 10))
 }
 
 function measureOption(option) {
@@ -411,15 +356,6 @@ function assertAuthoritativePlan(plan) {
   }
 }
 
-function assertTranslatable(plan, fontClosure) {
-  assertAuthoritativePlan(plan)
-  if (!VERIFIED_FONT_CLOSURES.has(fontClosure)) {
-    const error = new Error('The pinned renderer font closure is unavailable')
-    error.code = 'ABCD_RENDERER_FONT_CLOSURE_UNAVAILABLE'
-    throw error
-  }
-}
-
 export function abcdPlacementSignature(plan) {
   return digestJson({
     mode: plan.mode,
@@ -469,27 +405,6 @@ export function translateAbcdPlanToPointPlacement(plan) {
     ),
     placements: pointPlacements(plan),
   }
-}
-
-function translateAbcdPlanToPointSurface(plan, fontClosure, renderer) {
-  assertTranslatable(plan, fontClosure)
-  const placement = translateAbcdPlanToPointPlacement(plan)
-  return {
-    renderer,
-    ...placement,
-    fontSizeHalfPoint: RULES.fontSizeHalfPoint,
-    denseWhiteSpace: plan.mode === 'one_column' ? 'normal' : 'nowrap',
-    clipping: 'forbidden',
-    shrinkToFit: false,
-  }
-}
-
-export function translateAbcdPlanToPaperSurface(plan, fontClosure) {
-  return translateAbcdPlanToPointSurface(plan, fontClosure, 'paper_surface')
-}
-
-export function translateAbcdPlanToPrintPdf(plan, fontClosure) {
-  return translateAbcdPlanToPointSurface(plan, fontClosure, 'print_pdf')
 }
 
 export const abcdLayoutRules = RULES

@@ -150,6 +150,7 @@ const registry = {
   'scripts/verify-paper-canonical-application-writing-rendered-behavior.mjs',
   'scripts/verify-paper-canonical-cloze-grammar-consumption.mjs',
   'scripts/verify-paper-canonical-abcd-layout.mjs',
+  'scripts/verify-paper-font-advance-table.mjs',
   'scripts/verify-paper-normalization-cloze.mjs',
   'scripts/verify-paper-normalization-grammar-fill.mjs',
   'scripts/verify-paper-normalization-cloze-surface.mjs',

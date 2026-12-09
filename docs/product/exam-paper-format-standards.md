@@ -343,6 +343,10 @@ Termes + 思源宋统一使用 `sectionHeadingRuntime` 的 `0em` 下移量，替
 拒绝旧度量 plan。共享 `fontRendering.css` 禁用 kerning/ligature 和伪字重，
 使 Screen/Print/PDF 与该宽度模型一致。复现入口为
 `python3 scripts/generate-paper-font-metrics.py --check`（fonttools 4.59.2）。
+浏览器只带由它派生的紧凑字宽表 `termes-source-han-advances-v1.json`（默认 1 em
+加例外字符，约 8 KB，摘要预先算好）；改完全量度量后运行
+`node scripts/verify-paper-font-advance-table.mjs --write` 重新生成，CI 核对两者逐字一致。
+完整度量和渲染字体闭包只在服务端与测试里用（`abcdFontClosure.mjs`）。
 新字体允许统一后的换行变化，不承诺复刻 Windows/macOS 字体分页。
 
 ## 按职责区分的机器绑定（含本地候选）

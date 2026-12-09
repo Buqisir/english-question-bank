@@ -20,14 +20,16 @@ import {
   adaptiveAbcdLayoutRules,
   abcdPlacementSignature,
   layoutAbcdOptionGroup,
-  expectedAbcdRendererFontClosure,
   layoutAbcdOptionSet,
   layoutFixedFourColumnClozeOptionSet,
+  translateAbcdPlanToPointPlacement,
+} from '../shared/paper-canonical/abcdLayout.mjs'
+import {
+  expectedAbcdRendererFontClosure,
   resolveAbcdRendererFontClosure,
   translateAbcdPlanToPaperSurface,
-  translateAbcdPlanToPointPlacement,
   translateAbcdPlanToPrintPdf,
-} from '../shared/paper-canonical/abcdLayout.mjs'
+} from '../shared/paper-canonical/abcdFontClosure.mjs'
 import {
   canonicalAuthorityRef,
   resolveCanonicalAuthority,

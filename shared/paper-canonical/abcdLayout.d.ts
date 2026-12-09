@@ -65,38 +65,6 @@ export type AbcdLayoutResult =
         | 'fixed_four_column_contains_unrenderable_content'
     }
 
-export type AbcdRendererFontClosure = {
-  readonly primary: {
-    readonly fontFaceId: string
-    readonly fontFileSha256: string
-    readonly fontVersion: string
-  }
-  readonly fallbacks: readonly {
-    readonly fontFaceId: string
-    readonly characters: string
-    readonly fontFileSha256: string
-    readonly fontVersion: string
-  }[]
-  readonly fontMetricsDigest: string
-  readonly shapingImplementationDigest: string
-}
-
-export type VerifiedAbcdRendererFontClosure = AbcdRendererFontClosure
-export type AbcdRendererFontMaterial = {
-  readonly primary: {
-    readonly fontFaceId: string
-    readonly fontVersion: string
-    readonly fontBytes: Uint8Array
-  }
-  readonly fallbacks: readonly {
-    readonly fontFaceId: string
-    readonly characters: string
-    readonly fontVersion: string
-    readonly fontBytes: Uint8Array
-  }[]
-  readonly fontMetricsDigest: string
-  readonly shapingImplementationDigest: string
-}
 
 export function layoutAbcdOptionSet(
   optionSet: AbcdOptionSet,
@@ -110,25 +78,9 @@ export function layoutFixedFourColumnClozeOptionSet(
   optionSet: AbcdOptionSet,
 ): AbcdLayoutResult
 export function abcdPlacementSignature(plan: SelectedAbcdLayoutPlan): string
-export const expectedAbcdRendererFontClosure: AbcdRendererFontClosure
-export function resolveAbcdRendererFontClosure(
-  candidate: AbcdRendererFontMaterial,
-):
-  | { readonly status: 'ready'; readonly closure: VerifiedAbcdRendererFontClosure }
-  | {
-      readonly status: 'needs_review'
-      readonly reason: 'pinned_renderer_font_closure_unavailable'
-    }
 export function translateAbcdPlanToPointPlacement(
   plan: SelectedAbcdLayoutPlan,
 ): object
-export function translateAbcdPlanToPaperSurface(
-  plan: SelectedAbcdLayoutPlan,
-  fontClosure: VerifiedAbcdRendererFontClosure,
-): object
-export function translateAbcdPlanToPrintPdf(
-  plan: SelectedAbcdLayoutPlan,
-  fontClosure: VerifiedAbcdRendererFontClosure,
-): object
+export function abcdGlyphAdvanceUnits(character: string): number
 export const abcdLayoutRules: Readonly<Record<string, string | number>>
 export const adaptiveAbcdLayoutRules: Readonly<Record<string, string | number>>
