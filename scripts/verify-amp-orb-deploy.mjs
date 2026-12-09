@@ -5442,6 +5442,8 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   'server/paper-sentence-analysis/analysisStore.mjs',
   'server/paper-translation/cacheStore.mjs',
   'server/paper-translation/usageLedger.mjs',
+  // B4: host-wide short-lived coordination state (runtime-state.sqlite), rows expire in minutes.
+  'server/runtimeState.mjs',
 ])
 const schemaModules = execFileSync('git', ['-C', ROOT, 'grep', '-lE',
   'CREATE (TABLE|INDEX|UNIQUE INDEX|TRIGGER|VIEW)|ALTER TABLE|PRAGMA user_version *=', '--', 'server/*.mjs'],
