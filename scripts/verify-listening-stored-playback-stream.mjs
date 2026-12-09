@@ -132,11 +132,25 @@ try {
   // slow browser (paused <audio>) still receives the whole 206 body.
   {
     const { S3Client } = createRequire(new URL('../server/api.mjs', import.meta.url))('@aws-sdk/client-s3')
-    const fakeR2 = createServer((request, response) => {
+    // The fake R2 dribbles its body (8 KB every 30 ms, well past the 300 ms
+    // header deadline), so a deadline that still covered the body would cut it.
+    let etag = '"v1"'
+    const fakeRequests = []
+    const fakeR2 = createServer(async (request, response) => {
       const match = /bytes=(\d+)-(\d+)/.exec(request.headers.range || '')
+      fakeRequests.push({ range: match ? match[0] : 'whole', ifMatch: request.headers['if-match'] || null })
+      if (request.headers['if-match'] && request.headers['if-match'] !== etag) {
+        response.writeHead(412, { 'content-type': 'application/xml' })
+        response.end('<Error><Code>PreconditionFailed</Code><Message>x</Message></Error>')
+        return
+      }
       const body = match ? audio.subarray(Number(match[1]), Number(match[2]) + 1) : audio
-      response.writeHead(match ? 206 : 200, { 'content-length': body.length, etag: '"v1"' })
-      response.end(body)
+      response.writeHead(match ? 206 : 200, { 'content-length': body.length, etag })
+      for (let offset = 0; offset < body.length && !response.destroyed; offset += 8192) {
+        response.write(body.subarray(offset, offset + 8192))
+        await new Promise(resolve => setTimeout(resolve, 30))
+      }
+      response.end()
     })
     await new Promise(resolve => fakeR2.listen(0, '127.0.0.1', resolve))
     const sdk = new S3Client({ region: 'auto', endpoint: `http://127.0.0.1:${fakeR2.address().port}`, forcePathStyle: true,
@@ -157,6 +171,18 @@ try {
         }).on('error', reject))
       })
       assert.equal(received, audio.length, 'a slow client gets the whole body past the header deadline')
+      assert.ok(fakeRequests.some(({ range, ifMatch }) => range !== 'whole' && ifMatch === '"v1"'), 'ranges carry If-Match of the proven ETag')
+      // A new object version answers 412: that request fails closed, and the
+      // proof is forgotten so the next request verifies the new version once.
+      etag = '"v2"'
+      const wholeBefore = fakeRequests.filter(({ range }) => range === 'whole').length
+      const changed = await fetch(slow.origin, { headers: { range: 'bytes=0-9' } })
+      await changed.arrayBuffer().catch(() => null)
+      assert.notEqual(changed.status, 206, 'a changed R2 object is not served from the old proof')
+      const again = await fetch(slow.origin, { headers: { range: 'bytes=0-9' } })
+      assert.equal(again.status, 206, 'the next request re-verifies and serves the new version')
+      assert.deepEqual(Buffer.from(await again.arrayBuffer()), audio.subarray(0, 10))
+      assert.equal(fakeRequests.filter(({ range }) => range === 'whole').length, wholeBefore + 1, 'the new version is verified exactly once')
     } finally { slow.server.close(); fakeR2.close(); sdk.destroy() }
   }
 

@@ -2754,7 +2754,8 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
       if (cacheKey !== null) {
         deepFreezeInPlace(consumption)
         // A cached source record is shared by later opens: its parsed asset is
-        // frozen like the consumption, and its bytes are a private copy.
+        // frozen like the consumption, and its bytes are a private copy that
+        // callers only read (a Buffer cannot be frozen; hits skip re-hashing).
         if (validatedSource) {
           validatedSource.sourceAsset = Buffer.from(sourceAsset)
           deepFreezeInPlace(validatedSource.compatibilityAsset)
@@ -2765,7 +2766,10 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
         if (store.versionFingerprint(ref) === fingerprint) {
           validationCache.set(cacheKey, fingerprint, consumption, validatedSource ? {
             record: validatedSource,
-            byteLength: sourceAsset.byteLength + (compatibilityAssetBytes?.byteLength ?? 0),
+            // Budget the private byte copy plus the parsed compatibility asset,
+            // whose heap is estimated at twice its JSON bytes (it is parsed
+            // from the source bytes when no separate compatibility file).
+            byteLength: sourceAsset.byteLength + 2 * (compatibilityAssetBytes?.byteLength ?? sourceAsset.byteLength),
           } : null)
         }
       }

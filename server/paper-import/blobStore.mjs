@@ -203,7 +203,7 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
       } finally { clearTimeout(deadline) }
       if (result.ContentLength !== length || (ifMatch && result.ETag && result.ETag !== ifMatch)) {
         result.Body?.destroy?.()
-        throw new Error('Remote blob length mismatch')
+        throw Object.assign(new Error('Remote blob length mismatch'), { code: 'REMOTE_BLOB_CHANGED' })
       }
       return result
     }
@@ -218,7 +218,19 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
           if (ETag) verifiedEtags.set(verifiedKey, ETag)
           else verifiedEtags.delete(verifiedKey)
         })
-        return (await fetchRange(`bytes=${start}-${end}`, end - start + 1, verifiedEtags.get(verifiedKey))).Body
+        const ifMatch = verifiedEtags.get(verifiedKey)
+        try {
+          return (await fetchRange(`bytes=${start}-${end}`, end - start + 1, ifMatch)).Body
+        } catch (error) {
+          // The object changed since it was proven (412 / ETag mismatch): forget
+          // the proof so the next request verifies the new version once more.
+          const status = error?.$metadata?.httpStatusCode
+          if (ifMatch && (status === 412 || error?.name === 'PreconditionFailed' || error?.code === 'REMOTE_BLOB_CHANGED')) {
+            verifiedIdentities.delete(verifiedKey)
+            verifiedEtags.delete(verifiedKey)
+          }
+          throw error
+        }
       },
     }
   }

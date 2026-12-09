@@ -138,9 +138,11 @@ function stripScriptTags(html) {
 // - resident: true renders on the pool's kept page, whose paper fonts are
 //   already loaded (~550 ms per render on a fresh page). setContent replaces
 //   the whole document each time, so nothing from the last render is read.
+// - signal: left undefined, a queued render is withdrawn when the requesting
+//   client disconnects (B9). Pass null for a render other requests share.
 export async function renderPaginatedPaper(printHtml, {
   inspect = null, timing = null, generatePdf = true, embedFonts = true, onSerialized = null, resident = false,
-  fontSubset = !resident,
+  fontSubset = !resident, signal,
 } = {}) {
   if (typeof printHtml !== 'string' || !printHtml.trim()) {
     throw new Error('renderPaginatedPaper: printHtml must be a non-empty string')
@@ -500,5 +502,5 @@ export async function renderPaginatedPaper(printHtml, {
     }
 
     return { paginatedHtml, pdfBytes, pageCount, inspection }
-  }, { timing, resident })
+  }, { timing, resident, signal })
 }

@@ -1859,6 +1859,10 @@ export function createImportReviewStore({
   // blocks the event loop students share. The target identity is read here,
   // exactly as listPapers would, and handed to the worker.
   async function listPapersAsync({ includeMetadata = false } = {}) {
+    // The worker opens with initializeSchema: false; build the schema here
+    // first, as withDb would, in case the list is the first request after a
+    // deferred initialization.
+    initializeWhenAvailable()
     let target
     try { target = { value: targetBuild() } } catch (error) {
       target = { error: { message: error.message, code: error.code, reasonCode: error.reasonCode } }

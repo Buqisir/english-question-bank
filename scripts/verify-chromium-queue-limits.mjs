@@ -88,9 +88,12 @@ try {
     const block = deferred()
     const busy = withChromiumPage(async () => { await block.promise })
     let settled
+    let shared
     const server = createServer((request, response) => observeRequest(request, response, async () => {
       check('a request has a signal', currentRequestSignal() instanceof AbortSignal)
       settled = withChromiumPage(async () => { ran.push('disconnected') }).then(() => 'ran', error => code(error))
+      // A render other requests join (draft preview) opts out with signal: null.
+      shared = withChromiumPage(async () => { ran.push('shared') }, { signal: null }).then(() => 'ran', error => code(error))
       await settled
       if (!response.destroyed) response.end('ok')
     }))
@@ -106,6 +109,7 @@ try {
     await busy
     server.close()
     check('the disconnected ticket never rendered', !ran.includes('disconnected'))
+    check('a shared render (signal: null) survives its first caller leaving', (await shared) === 'ran' && ran.includes('shared'))
     await withChromiumPage(async () => {}) // the dropped tickets release their slots when their turn comes
     check('the queue is empty afterwards', chromiumPoolStatus().queue === 0 && chromiumPoolStatus().oldestWaitMs === 0)
   })

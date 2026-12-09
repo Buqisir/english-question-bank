@@ -2116,8 +2116,10 @@ export function createDraftPaperStore({
     // preview answers then, exports await render.pdf (BUB-325, ~150 ms).
     let serialized
     const serializedReady = new Promise((resolve) => { serialized = resolve })
+    // Joined requests await this same render, so the first caller's
+    // disconnect must not withdraw its queued ticket (signal: null).
     const full = renderPaginatedPaper(productHtml, {
-      timing, embedFonts: false, onSerialized: serialized, resident: true })
+      timing, embedFonts: false, onSerialized: serialized, resident: true, signal: null })
     const render = Promise.race([serializedReady, full]).then(rendered => {
       const renderHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
       const pdf = full.then(done => done.pdfBytes)
