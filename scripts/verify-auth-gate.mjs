@@ -446,6 +446,15 @@ async function main() {
       `got status=${forcedHealth.status}`,
     )
 
+    // Health check O2: the deploy controller reads 401 from /api/health/ready as
+    // "older release without the route", so the route must stay public.
+    const forcedReady = await req('/api/health/ready')
+    assert(
+      '(c) forced mode: GET /api/health/ready answers its own 200/503 with no cookie, never 401',
+      (forcedReady.status === 200 || forcedReady.status === 503) && typeof forcedReady.json?.ok === 'boolean',
+      `got status=${forcedReady.status} body=${JSON.stringify(forcedReady.json)}`,
+    )
+
     const productInventoryPath = '/api/exports/papers/paper-auth-missing/products'
     const privateProductInventory = await req(productInventoryPath)
     assert(

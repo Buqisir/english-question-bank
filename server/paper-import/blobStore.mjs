@@ -5,7 +5,7 @@ import {
 import { chmod, lstat, mkdir, readFile, writeFile, link, unlink, rename } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
-import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
+import { S3Client, GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { assertPaperStorageMounted } from './paperStorageMount.mjs'
 
@@ -186,7 +186,29 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
       try { unlinkSync(temporary) } catch (error) { if (error.code !== 'ENOENT') throw error }
     }
   }
-  return { identity, get, put, ...(!s3 ? { adoptLocalFile, reuseLocalFile } : {}) }
+  // Presence and length only, no bytes read (readiness probe, health check O2).
+  async function has(file, { signal } = {}) {
+    const name = key(file)
+    if (!s3) {
+      assertPaperStorageMounted([rootDir], storageEnv)
+      try {
+        const stat = await lstat(path.join(rootDir, name))
+        return stat.isFile() && stat.size === file.byteLength
+      } catch (error) {
+        if (error.code === 'ENOENT') return false
+        throw error
+      }
+    }
+    try {
+      const result = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: name }),
+        { abortSignal: signal || AbortSignal.timeout(10_000) })
+      return result.ContentLength === file.byteLength
+    } catch (error) {
+      if (error?.$metadata?.httpStatusCode === 404 || error?.name === 'NotFound') return false
+      throw error
+    }
+  }
+  return { identity, get, has, put, ...(!s3 ? { adoptLocalFile, reuseLocalFile } : {}) }
 }
 
 export function configuredBlobStore(env = process.env) {
