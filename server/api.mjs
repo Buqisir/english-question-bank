@@ -3960,7 +3960,10 @@ function applyAuthGate(request, response, pathname) {
       // Bootstrap-open mode (development only): behave like the pre-M0-2 server.
       return { session: null, authMode: 'open' }
     }
-    if (request.method === 'GET' && AUTH_HEALTH_PATHS.has(pathname)) return { session: null, authMode: 'enforced' }
+    // Routes that are public at this gate (health, login, CSP reports, the
+    // import-agent routes that check their own bearer token) behave exactly as
+    // they do for a visitor without a session; only session-only routes refuse.
+    if (isPublic || (request.method === 'GET' && AUTH_HEALTH_PATHS.has(pathname))) return { session: null, authMode: 'enforced' }
     sendJson(response, 503, { error: 'auth_not_ready', retryable: true })
     return null
   }
