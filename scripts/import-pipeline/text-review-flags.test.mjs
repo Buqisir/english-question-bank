@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -438,9 +439,9 @@ test('existing exact bindings are preserved when another target wraps the phrase
 // Exercise the real auto CLI and final admission together, with a minimal
 // source workspace. Only short Heze/Zaozhuang excerpts are retained here.
 function autoFixture(text, quote, after, run, category = 'spelling', policy = TEXT_REVIEW_POLICY) {
-  const scratch = path.resolve(import.meta.dirname, '../../.scratch')
-  mkdirSync(scratch, { recursive: true })
-  const dir = mkdtempSync(path.join(scratch, 'eqb-spelling-flags-'))
+  // Outside the repository: a directory created and removed under the checkout breaks the
+  // review build-identity watcher of checks running alongside (verify-review-subject-backfill).
+  const dir = mkdtempSync(path.join(tmpdir(), 'eqb-spelling-flags-'))
   try {
     const materialization = { paperId: 'paper-spelling-test', documents: [], media: [],
       groups: [{ family: 'continuation-writing', blocks: [], questions: [],
