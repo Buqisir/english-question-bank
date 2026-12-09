@@ -31,6 +31,7 @@ import {
 } from '../../shared/paper-selection/sourceProjection.mjs'
 import { buildAdjacentContext } from '../../shared/paper-selection/segmentation.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
+import { createRuntimeState } from '../runtimeState.mjs'
 import { createTranslationCacheStore } from '../paper-translation/cacheStore.mjs'
 import { readPaperTranslationConfig } from '../paper-translation/config.mjs'
 import { createTranslationScheduler } from '../paper-translation/scheduler.mjs'
@@ -65,6 +66,7 @@ export function createPaperDictionaryRuntime({
   loadSource,
   env = process.env,
   now = () => Date.now(),
+  sharedState = null,
   gaokaoVocabulary = sharedGaokaoVocabulary,
   fetchImpl = fetch,
   sensePickAdapter,
@@ -165,7 +167,6 @@ export function createPaperDictionaryRuntime({
     maxEntries: DICTIONARY_MEMORY_CACHE_MAX_ENTRIES,
     maxBytes: DICTIONARY_MEMORY_CACHE_MAX_BYTES,
   })
-  const rateWindows = new Map()
 
   function status() {
     const current = dictionary()
@@ -189,21 +190,14 @@ export function createPaperDictionaryRuntime({
     }
   }
 
+  // The API passes the host-wide runtime state, so a user has one budget
+  // across every API process (B4); other callers keep a private one.
+  const budgets = sharedState || createRuntimeState({ filePath: ':memory:' })
   function admit(userId) {
-    const key = userId || 'anonymous'
-    const at = now()
-    let slot = rateWindows.get(key)
-    if (!slot || at - slot.start >= 60_000) {
-      slot = { start: at, count: 0 }
-    }
-    slot.count += 1
-    rateWindows.delete(key)
-    rateWindows.set(key, slot)
-    while (rateWindows.size > 10_000) {
-      const oldest = rateWindows.keys().next().value
-      rateWindows.delete(oldest)
-    }
-    if (slot.count > DICTIONARY_LOOKUP_RPM) {
+    const { allowed } = budgets.admit('paper-dictionary-lookup', userId || 'anonymous', {
+      limit: DICTIONARY_LOOKUP_RPM, windowMs: 60_000, at: now(),
+    })
+    if (!allowed) {
       throw serviceError('DICTIONARY_RATE_LIMITED', '查词正忙，请稍后再试', 429)
     }
   }

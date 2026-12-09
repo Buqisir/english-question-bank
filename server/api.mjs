@@ -74,6 +74,7 @@ import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
 import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
 import { createListeningMaterialProjectionRoutes } from './search/listeningMaterialProjection.mjs'
 import { createVocabularyRoutes } from './vocabulary/vocabularyRoutes.mjs'
+import { runtimeState } from './runtimeState.mjs'
 import { renderVocabularySetPdf } from './vocabulary/vocabularyPdfRenderer.mjs'
 import { ensureSharedVocabularyShape, ensureUserVocabularyShape } from './vocabulary/vocabularyStore.mjs'
 import { safeTruncate } from './ai-providers/jsonExtraction.mjs'
@@ -471,6 +472,7 @@ serverContext.paperTranslation = paperTranslationRuntime
 const paperDictionaryRuntime = createPaperDictionaryRuntime({
   rootDir,
   loadCanonicalConsumption,
+  sharedState: runtimeState(),
 })
 serverContext.paperDictionary = paperDictionaryRuntime
 serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({

@@ -184,6 +184,7 @@ const registry = {
   'scripts/verify-draft-pagination-cache-trigger.mjs',
   'scripts/verify-draft-chromium-pool-lifecycle.mjs',
   'scripts/verify-chromium-queue-limits.mjs',
+  'scripts/verify-runtime-state.mjs',
   'scripts/verify-print-pdf-error-classification.mjs',
   'scripts/verify-server-observability.mjs',
   'scripts/verify-alert-watcher.mjs',

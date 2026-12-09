@@ -1,0 +1,112 @@
+// Short-lived coordination state that every API process on the host must see
+// the same way (B4: prepare for more than one process). Caches stay per process;
+// what lives here is state whose meaning breaks when a second process keeps its
+// own copy:
+// - vocabulary print jobs: created by one request, read by the Chromium page's
+//   own request, which a load balancer may send to another process;
+// - fixed-window request budgets (dictionary lookups): N processes with
+//   private windows would allow N times the budget.
+//
+// SQLite in WAL mode is enough for several processes on one host. Moving to
+// several hosts means swapping this module's backend (Redis, Postgres) behind
+// the same small interface; callers do not change.
+//
+// The file holds nothing worth backing up: rows expire within minutes.
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+
+const DEFAULT_FILE = path.join(import.meta.dirname, '..', 'data', 'runtime-state.sqlite')
+const SWEEP_EVERY_MS = 60_000
+
+export function createRuntimeState({ filePath, now = () => Date.now() } = {}) {
+  const file = filePath === ':memory:' ? filePath : path.resolve(filePath)
+  if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true })
+  const db = new DatabaseSync(file)
+  db.exec('PRAGMA busy_timeout = 2000')
+  if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL')
+  db.exec('PRAGMA synchronous = NORMAL')
+  db.exec(`CREATE TABLE IF NOT EXISTS rate_windows (
+    scope TEXT NOT NULL, key TEXT NOT NULL, window_start INTEGER NOT NULL, count INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL, PRIMARY KEY (scope, key)) WITHOUT ROWID`)
+  db.exec(`CREATE TABLE IF NOT EXISTS ephemeral_records (
+    kind TEXT NOT NULL, id TEXT NOT NULL, owner TEXT NOT NULL, payload TEXT NOT NULL,
+    expires_at INTEGER NOT NULL, PRIMARY KEY (kind, id)) WITHOUT ROWID`)
+  db.exec('CREATE INDEX IF NOT EXISTS rate_windows_expiry ON rate_windows (expires_at)')
+  db.exec('CREATE INDEX IF NOT EXISTS ephemeral_records_expiry ON ephemeral_records (expires_at)')
+
+  // One statement per admission keeps the read-modify-write atomic across
+  // processes: a window that has run out restarts at this request.
+  const admitStatement = db.prepare(`INSERT INTO rate_windows (scope, key, window_start, count, expires_at)
+    VALUES (:scope, :key, :now, 1, :now + :windowMs)
+    ON CONFLICT (scope, key) DO UPDATE SET
+      window_start = CASE WHEN :now - window_start >= :windowMs THEN :now ELSE window_start END,
+      count = CASE WHEN :now - window_start >= :windowMs THEN 1 ELSE count + 1 END,
+      expires_at = CASE WHEN :now - window_start >= :windowMs THEN :now + :windowMs ELSE expires_at END
+    RETURNING window_start AS windowStart, count`)
+  const putRecord = db.prepare(`INSERT OR REPLACE INTO ephemeral_records (kind, id, owner, payload, expires_at)
+    VALUES (?, ?, ?, ?, ?)`)
+  const getRecord = db.prepare('SELECT owner, payload FROM ephemeral_records WHERE kind = ? AND id = ? AND expires_at > ?')
+  const deleteRecord = db.prepare('DELETE FROM ephemeral_records WHERE kind = ? AND id = ?')
+  const sweepWindows = db.prepare('DELETE FROM rate_windows WHERE expires_at <= ?')
+  const sweepRecords = db.prepare('DELETE FROM ephemeral_records WHERE expires_at <= ?')
+  let lastSweep = 0
+
+  function sweep(at) {
+    if (at - lastSweep < SWEEP_EVERY_MS) return
+    lastSweep = at
+    sweepWindows.run(at)
+    sweepRecords.run(at)
+  }
+
+  return {
+    // Counts this request and says whether it is within `limit` for the
+    // current fixed window of `windowMs`.
+    admit(scope, key, { limit, windowMs, at = now() }) {
+      sweep(at)
+      const { windowStart, count } = admitStatement.get({ scope, key: String(key), now: at, windowMs })
+      return { allowed: count <= limit, count, retryAfterMs: Math.max(0, windowStart + windowMs - at) }
+    },
+    putRecord(kind, id, owner, payload, ttlMs) {
+      const at = now()
+      sweep(at)
+      putRecord.run(kind, id, String(owner), JSON.stringify(payload), at + ttlMs)
+    },
+    // Returns a fresh copy of the payload, or null when missing, expired or
+    // owned by someone else.
+    readRecord(kind, id, owner) {
+      const row = getRecord.get(kind, String(id), now())
+      if (!row || row.owner !== String(owner)) return null
+      return JSON.parse(row.payload)
+    },
+    deleteRecord(kind, id) {
+      deleteRecord.run(kind, String(id))
+    },
+    close() { db.close() },
+  }
+}
+
+let shared = null
+// The process-wide store. QUESTION_BANK_RUNTIME_STATE_DB names the file every
+// process of one deployment shares; production (NODE_ENV=production, set by
+// the systemd unit) defaults to runtime-state.sqlite beside the user-data
+// database. Development and verification runs default to a private in-memory
+// store, so parallel test processes never see each other's budgets (the old
+// per-process behaviour). A file that cannot open falls back to memory: one
+// process keeps working exactly as before B4.
+export function runtimeState() {
+  if (!shared) {
+    const dataFile = process.env.USER_DATA_DB || process.env.QUESTION_BANK_DB
+    const filePath = process.env.QUESTION_BANK_RUNTIME_STATE_DB
+      || (process.env.NODE_ENV === 'production'
+        ? (dataFile ? path.join(path.dirname(dataFile), 'runtime-state.sqlite') : DEFAULT_FILE)
+        : ':memory:')
+    try {
+      shared = createRuntimeState({ filePath })
+    } catch (error) {
+      console.error(JSON.stringify({ t: new Date().toISOString(), ev: 'runtime-state-fallback', filePath, error: error.message }))
+      shared = createRuntimeState({ filePath: ':memory:' })
+    }
+  }
+  return shared
+}
