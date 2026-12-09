@@ -235,7 +235,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
         <ChipToggle pressed={unlimited} onClick={() => setUnlimited(value => !value)}>不限遍数</ChipToggle>
       </div>
     </div>}
-    {entries.map((entry, index) => <fieldset key={entry.id} className="notebook-choices">
+    {entries.map((entry, index) => <fieldset key={entry.id} className="notebook-choices" disabled={unlocking}>
       <legend className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</legend>
       {entry.question.options.map(option => <label className="notebook-choice" key={option.optionId}>
         <input type="radio" name={`material-answer-${entry.id}`} checked={answers[index].choice === option.optionId}

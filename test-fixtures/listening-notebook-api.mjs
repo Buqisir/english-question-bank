@@ -726,6 +726,9 @@ export async function verifyListeningNotebookApi() {
       assert.deepEqual(await review(practiceUrl, items, 400), rejectedReview)
     }
     assert.deepEqual(await review(sharedPath('bogus'), [answered(publicItem)], 404), shareMissing)
+    const notJson = await fetch(`${origin}${practiceUrl}/review`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{' })
+    assert.equal(notJson.status, 400)
+    assert.deepEqual(await notJson.json(), rejectedReview)
     const reviewedItem = await reviewed(practiceUrl, publicItem)
     assert.equal(JSON.stringify(reviewedItem).includes('/paper-assets/'), false)
     assert.deepEqual(Object.keys(reviewedItem).sort(), ['analysis', 'id', 'material', 'question', 'transcript'])

@@ -164,7 +164,7 @@ function reviewedItem(item, projection) {
 }
 
 function reviewRejected() {
-  return notebookError(400, 'LISTENING_NOTEBOOK_REVIEW_INVALID', '先选答案再核对。')
+  return notebookError(400, 'LISTENING_NOTEBOOK_REVIEW_INVALID', '作答无法核对，请刷新后重试。')
 }
 
 /** 同一段材料（同卷同一段录音）的题一起核对；没有录音或原卷已更新的题一题一核。 */
@@ -274,6 +274,7 @@ export function createPublicListeningNotebookRoutes() {
     }),
     publicRoute('POST', reviewPattern, async ({ request, response, context, match: [, shareId], read }) => {
       let body
+      // 一本题本的作答远小于 64 KB；超出时连接会被断开，不再回 400。
       try { body = await readJsonRouteBody(request, { maxBytes: 64 * 1024, requireBody: true }) }
       catch { throw reviewRejected() }
       const result = await read(() => {

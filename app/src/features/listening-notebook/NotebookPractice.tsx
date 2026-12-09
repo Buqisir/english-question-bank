@@ -139,7 +139,7 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
     {ready && (ready.audio ? !audioBlocked && <Segment key={ready.audio.url} entry={{ ...ready, audio: ready.audio }}
       onAudio={onAudio} refreshAudio={refreshAudio} />
       : <Notice kind="info">本题暂无可播放的音频片段</Notice>)}
-    <fieldset className="notebook-choices">
+    <fieldset className="notebook-choices" disabled={unlocking}>
       <legend className="notebook-paper" lang="en">{question.stem}</legend>
       {question.options.map(option => <label className="notebook-choice" key={option.optionId}>
         <input type="radio" name="notebook-answer" checked={response.choice === option.optionId}

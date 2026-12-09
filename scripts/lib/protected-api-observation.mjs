@@ -15,6 +15,7 @@ const allowed = new Map([
   ])],
   ['app/src/features/listening-notebook/api.ts', new Map([
     ['`/api/public/listening-notebooks/${encodeURIComponent(shareId)}`', 'public notebook share'],
+    ['`/api/public/listening-notebooks/${encodeURIComponent(shareId)}/review`', 'public notebook share review'],
   ])],
   ['app/src/features/vocabulary-listen/vocabularyAudioVariants.ts', new Map([
     ['`${BRITISH_AUDIO_ROOT}/ready.json`', 'static audio readiness manifest'],
