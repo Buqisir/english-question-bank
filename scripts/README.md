@@ -12,6 +12,7 @@
 | `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |
 | `verify-import-review-finalize-worker.mjs` | 封存 worker 阻塞主线程或错误接纳 |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |
+| `verify-import-review-list-worker.mjs` | The owner Review list is built in a worker (B8): equal to the in-process list with/without metadata and with a pending target identity, the main event loop stays responsive, identical lists share a run, excess ones get a retryable 503, an overrun worker is replaced, and a changed stored review subject is re-validated in full | yes |
 | `verify-import-review-bundle-reuse.mjs` | 重复 bundle 创建错误 revision |
 | `verify-import-review-file-hash.mjs` | 上传文件哈希验证漂移 |
 | `verify-import-ops-prune.mjs` | 清理（BUB-378）误删最新/进行中/发布在用的修订或 blob、硬链接共享文件，长查询占库锁挡住服务写入或整表进内存，已清理修订返回 500 而非 410 |

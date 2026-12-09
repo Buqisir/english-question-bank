@@ -578,7 +578,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, { request: store.revokePublicationRequest(match[1], context.session.username) })
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-agent-reviews$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-agent-reviews$/, route(async ({
     request,
     response,
     context,
@@ -587,7 +587,8 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 401, { error: 'agent_auth_required' })
       return
     }
-    context.sendJson(response, 200, { papers: store.listPapers() })
+    context.sendJson(response, 200, { papers: typeof store.listPapersAsync === 'function'
+      ? await store.listPapersAsync() : store.listPapers() })
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/papers\/([^/]+)$/, route(({
@@ -927,9 +928,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     ))
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-reviews$/, route(({ response, context }) => {
+  routes.push(defineRoute('GET', /^\/api\/import-reviews$/, route(async ({ response, context }) => {
     if (!requireOwner(response, context)) return
-    const papers = store.listPapers({ includeMetadata: true })
+    // B8: built off the main thread where the store supports it (test doubles do not).
+    const papers = typeof store.listPapersAsync === 'function'
+      ? await store.listPapersAsync({ includeMetadata: true }) : store.listPapers({ includeMetadata: true })
     const { counts, receipts } = ownerCurrentPublications(store, openDatabase)
     for (const paper of papers) {
       if (paper.promotionState === 'failed') {

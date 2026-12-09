@@ -40,6 +40,7 @@ import { beginReviewActivity } from './reviewCompatibilityScheduling.mjs'
 import { restoreFinalizeError, runFinalizeWorker } from './runFinalizeWorker.mjs'
 import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
 import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
+import { runReviewListWorker } from './runReviewListWorker.mjs'
 import {
   buildImportReviewProjection,
   buildNck1SealedReviewProjection,
@@ -924,6 +925,8 @@ export function createImportReviewStore({
   deduplicateSealedFiles = false,
   busyTimeoutMs = 5000,
   initializeSchema = true,
+  // B8: the list worker passes the main thread's executing target identity in.
+  targetBuildIdentity = null,
 }) {
   if (!Number.isInteger(busyTimeoutMs) || busyTimeoutMs < 0 || busyTimeoutMs > 5000) throw new Error('Invalid Review busy timeout')
   assertPaperStorageMounted([filesRoot])
@@ -950,7 +953,7 @@ export function createImportReviewStore({
   const partsCache = boundedCache(PARTS_CACHE_LIMIT)
   const detailViewsInFlight = new Map()
   const paperListMetadataCache = new Map()
-  const targetBuild = reviewBuildIdentityProvider()
+  const targetBuild = targetBuildIdentity || reviewBuildIdentityProvider()
 
   function currentRendererBuildId() {
     return requiredString(
@@ -1849,6 +1852,19 @@ export function createImportReviewStore({
         } : {}),
       }
       })
+    })
+  }
+
+  // B8: the same list, built in the list worker so the owner Review page never
+  // blocks the event loop students share. The target identity is read here,
+  // exactly as listPapers would, and handed to the worker.
+  async function listPapersAsync({ includeMetadata = false } = {}) {
+    let target
+    try { target = { value: targetBuild() } } catch (error) {
+      target = { error: { message: error.message, code: error.code, reasonCode: error.reasonCode } }
+    }
+    return runReviewListWorker({
+      store: { dbPath, filesRoot, rendererBuildId: currentRendererBuildId(), busyTimeoutMs }, target, includeMetadata,
     })
   }
 
@@ -4097,6 +4113,7 @@ export function createImportReviewStore({
     agentMediaForRevision,
     agentRevisionIdsForGroup,
     listPapers,
+    listPapersAsync,
     markPromotionFailed,
     markPromotionPublished,
     mintExternalListeningPublicationProof,

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { digestJson, stableStringify as json } from '../../shared/paper-canonical/stable.mjs'
 import { REVIEW_COMPONENTS, REVIEW_SUBJECT_VERSION, validateReviewSubject } from './reviewSubject.mjs'
 import { REVIEW_COMPARATOR_VERSION } from './reviewCompatibility.mjs'
@@ -13,9 +14,25 @@ const compatibilityInsert = `INSERT INTO review_compatibility
   (revision_id, target_build_id, comparator_version, attempt_no, subject_digest, bundle_digest,
    result, reason_code, evidence_digest, evidence_json, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
+// B8 (health check 2026-12-09): the owner Review list re-validated and
+// re-digested every stored subject on every request (~13 ms a paper on the
+// main thread). A row whose exact bytes (subject JSON hash plus every column the
+// check reads) already passed in this process passes again without the
+// canonical re-digest; any changed byte misses and is checked in full. Only
+// passing rows are remembered, bounded.
+const TRUSTED_SUBJECT_LIMIT = 4096
+const trustedSubjectRows = new Set()
+function subjectRowKey(row) {
+  return [row.revision_id, row.bundle_digest, row.source_renderer_build_id, row.subject_digest,
+    ...REVIEW_COMPONENTS.map(key => row[`${key}_digest`]),
+    createHash('sha256').update(String(row.subject_json)).digest('base64')].join('\0')
+}
+
 export function checkedStoredReviewSubject(row) {
   if (!row) return null
   const subject = JSON.parse(row.subject_json)
+  const key = subjectRowKey(row)
+  if (trustedSubjectRows.has(key)) return { row, subject }
   const checked = validateReviewSubject(subject)
   if (!checked.ok || checked.subjectDigest !== row.subject_digest
     || subject.revisionId !== row.revision_id || subject.bundleDigest !== row.bundle_digest
@@ -23,6 +40,8 @@ export function checkedStoredReviewSubject(row) {
     || REVIEW_COMPONENTS.some(key => digestJson(subject.components[key]) !== row[`${key}_digest`])) {
     throw error('BASELINE_UNTRUSTED')
   }
+  trustedSubjectRows.add(key)
+  if (trustedSubjectRows.size > TRUSTED_SUBJECT_LIMIT) trustedSubjectRows.delete(trustedSubjectRows.values().next().value)
   return { row, subject }
 }
 
