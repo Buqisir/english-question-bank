@@ -14,12 +14,13 @@
 // Run: node scripts/verify-server-observability.mjs
 
 import { spawn, execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DatabaseSync } from 'node:sqlite'
 import {
   captureLogLines, observeRequest, routeTemplate, setRequestRoute, startEventLoopMonitor,
 } from '../server/observability.mjs'
@@ -264,6 +265,107 @@ if (launched) {
   assert('G. a render in flight when only the Node process gets SIGTERM still completes',
     renderOut.includes('GOT_SIGTERM') && renderOut.includes('RENDER_OK held'),
     renderOut.split('\n').filter(line => !line.startsWith('{')).join(' | '))
+}
+
+// --- H. readiness (health check O2/B2) -----------------------------------------
+{
+  const root = mkdtempSync(path.join(tmpdir(), 'eqb-ready-'))
+  try {
+    const bankPath = path.join(root, 'bank.sqlite')
+    const userPath = path.join(root, 'user.sqlite')
+    const opsPath = path.join(root, 'ops.sqlite')
+    const bank = new DatabaseSync(bankPath)
+    bank.exec(`CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, source_asset_version INTEGER,
+        visibility TEXT, is_current INTEGER, created_at TEXT);
+      CREATE TABLE paper_import_runs (paper_id TEXT, asset_version INTEGER, status TEXT, publish_report_json TEXT)`)
+    bank.close()
+    const users = new DatabaseSync(userPath)
+    users.exec('CREATE TABLE users (id TEXT)')
+    users.close()
+    new DatabaseSync(opsPath).close()
+    const open = file => ({ readOnly = true } = {}) => new DatabaseSync(file, { readOnly })
+    const manifest = { sha256: `sha256:${'a'.repeat(64)}`, byteLength: 10, mediaType: 'application/json' }
+    const audio = { sha256: `sha256:${'b'.repeat(64)}`, byteLength: 20, mediaType: 'audio/mpeg' }
+    const present = new Set()
+    let opens = 0
+    let clock = 0
+    const routes = createHealthRoutes({
+      openDatabase: options => { opens += 1; return open(bankPath)(options) },
+      openUserDatabase: open(userPath),
+      importOpsDbPath: opsPath,
+      paperAssetsDir: path.join(root, 'assets'),
+      blobStore: () => ({ identity: 'local', async has(file) { return present.has(file.sha256) } }),
+      now: () => clock,
+    })
+    const route = routes.find(candidate => candidate.pattern.test('/api/health/ready'))
+    const ready = async () => {
+      clock += 60_000 // past the cache window unless a test says otherwise
+      const response = { headers: {}, setHeader(name, value) { this.headers[name] = value } }
+      let result
+      await route.handle({ response, context: { sendJson(_res, status, body) { result = { status, body } } } })
+      return { ...result, headers: response.headers }
+    }
+    let result = await ready()
+    assert('H. ready is 503 while the user database has no users (bootstrap-open login)',
+      result.status === 503 && result.body.ok === false && result.body.checks.authEnforced === false, JSON.stringify(result.body))
+    const usersWrite = new DatabaseSync(userPath)
+    usersWrite.exec("INSERT INTO users VALUES ('u1')")
+    usersWrite.close()
+    result = await ready()
+    assert('H. ready is 503 without a public paper', result.status === 503 && result.body.checks.authEnforced === true
+      && result.body.checks.publicPaper === false, JSON.stringify(result.body))
+    const bankWrite = new DatabaseSync(bankPath)
+    bankWrite.exec(`INSERT INTO canonical_paper_publications VALUES ('p1', 'v1', 3, 'public', 1, '2026-12-09 00:00:00');
+      INSERT INTO canonical_paper_publications VALUES ('p0', 'v1', 1, 'staff', 1, '2026-12-10 00:00:00')`)
+    bankWrite.prepare("INSERT INTO paper_import_runs VALUES ('p1', 3, 'published', ?)").run(JSON.stringify({
+      fileStorage: { store: 'local', files: { 'products/manifest-v1.json': manifest, 'audio/listening.mp3': audio } },
+    }))
+    bankWrite.close()
+    result = await ready()
+    assert('H. ready is 503 when the newest public paper files are missing from storage',
+      result.status === 503 && result.body.checks.paperFiles === false && result.body.checks.paperAudio === false, JSON.stringify(result.body))
+    present.add(manifest.sha256)
+    present.add(audio.sha256)
+    result = await ready()
+    assert('H. ready is 200 with users, three databases, and the public paper manifest and audio present',
+      result.status === 200 && result.body.ok === true && result.headers['cache-control'] === 'no-store', JSON.stringify(result.body))
+    assert('H. ready names checks only (no paths, paper ids or accounts)',
+      !/p1|sqlite|\/|u1/u.test(JSON.stringify(result.body)), JSON.stringify(result.body))
+    const before = opens
+    const cachedResponse = { headers: {}, setHeader() {} }
+    let cachedResult
+    await route.handle({ response: cachedResponse, context: { sendJson(_res, status, body) { cachedResult = { status, body } } } })
+    assert('H. a probe inside the cache window reuses the result without reopening databases',
+      opens === before && cachedResult.status === 200)
+    present.delete(audio.sha256)
+    result = await ready()
+    assert('H. missing listening audio makes ready 503', result.status === 503 && result.body.checks.paperAudio === false)
+    present.add(audio.sha256)
+    // Frozen PDF products are optional: a publication without a committed manifest
+    // (no pdfProducts, no fileStorage) is ready; one that commits it needs the file.
+    const legacy = new DatabaseSync(bankPath)
+    legacy.exec(`INSERT INTO canonical_paper_publications VALUES ('p2', 'v2', 5, 'public', 1, '2026-12-11 00:00:00')`)
+    legacy.close()
+    result = await ready()
+    assert('H. the newest public paper without committed PDF products is ready (no paperFiles check)',
+      result.status === 200 && !('paperFiles' in result.body.checks), JSON.stringify(result.body))
+    const committed = new DatabaseSync(bankPath)
+    committed.prepare("INSERT INTO paper_import_runs VALUES ('p2', 5, 'published', ?)").run(JSON.stringify({ pdfProducts: { manifestDigest: 'x' } }))
+    committed.close()
+    result = await ready()
+    assert('H. a pre-storage publication that commits PDF products needs its manifest beside the asset version',
+      result.status === 503 && result.body.checks.paperFiles === false, JSON.stringify(result.body))
+    mkdirSync(path.join(root, 'assets', 'p2', 'versions', 'v2', 'products'), { recursive: true })
+    writeFileSync(path.join(root, 'assets', 'p2', 'versions', 'v2', 'products', 'manifest-v1.json'), '{}')
+    result = await ready()
+    assert('H. ... and is ready once that manifest exists', result.status === 200 && result.body.checks.paperFiles === true,
+      JSON.stringify(result.body))
+    rmSync(opsPath)
+    result = await ready()
+    assert('H. an unreadable import-ops database makes ready 503', result.status === 503 && result.body.checks.importOpsDb === false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 }
 
 // --- F. the real server --------------------------------------------------------

@@ -490,7 +490,10 @@ serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 
 const serverRoutes = [
   ...h1Routes,
-  ...createHealthRoutes({ openDatabase, openUserDatabase, authReadiness: () => authReadiness() }),
+  ...createHealthRoutes({
+    openDatabase, openUserDatabase, authReadiness: () => authReadiness(),
+    importOpsDbPath: importReviewDbPath, blobStore: configuredBlobStore, paperAssetsDir,
+  }),
   createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
@@ -3876,6 +3879,7 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'GET', pattern: /^\/api\/auth\/me$/ },
   { method: 'GET', pattern: /^\/api\/health$/ },
   { method: 'GET', pattern: /^\/api\/health\/deep$/ },
+  { method: 'GET', pattern: /^\/api\/health\/ready$/ },
   // Health check S3: browsers post CSP Report-Only violations without a session.
   { method: 'POST', pattern: /^\/api\/csp-report$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
