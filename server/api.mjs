@@ -3931,7 +3931,8 @@ function readAuthStoreState() {
     readDb = openUserDatabase({ readOnly: true })
     return countUsers(readDb) > 0 ? 'ready' : 'empty'
   } catch (error) {
-    if (AUTH_OPEN_MODE_ALLOWED) throw error
+    // A busy database is transient: let the request's normal 409 path answer it.
+    if (AUTH_OPEN_MODE_ALLOWED || error?.errcode === 5 || /database is (locked|busy)/.test(String(error?.message))) throw error
     logError('auth-store-unavailable', error)
     return 'unavailable'
   } finally {

@@ -406,8 +406,13 @@ async function main() {
       lockStatuses.every(status => status === 401) && lockResponse.status === 429 && Number(lockResponse.headers.get('retry-after')) > 0,
       `statuses=${lockStatuses} final=${lockResponse.status} retry-after=${lockResponse.headers.get('retry-after')}`,
     )
+    const fromElsewhere = await fetch(`http://127.0.0.1:${apiPort}/api/auth/login`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '198.51.100.20' },
+      body: JSON.stringify({ username: 'throttle-probe', password: 'x' }),
+    })
+    assert('(c0) S2: failures from one network do not lock the account elsewhere', fromElsewhere.status === 401, String(fromElsewhere.status))
     const sprayStatuses = []
-    for (let i = 0; i < 61; i += 1) {
+    for (let i = 0; i < 31; i += 1) {
       const response = await fetch(`http://127.0.0.1:${apiPort}/api/auth/login`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.77' },
@@ -416,8 +421,8 @@ async function main() {
       sprayStatuses.push(response.status)
     }
     assert(
-      '(c0) S2: one source address gets 60 attempts per window, then 429',
-      sprayStatuses.slice(0, 60).every(status => status === 401) && sprayStatuses[60] === 429,
+      '(c0) S2: one source address gets 30 failures per window, then 429',
+      sprayStatuses.slice(0, 30).every(status => status === 401) && sprayStatuses[30] === 429,
       `last=${sprayStatuses.slice(-3)}`,
     )
 

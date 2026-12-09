@@ -164,7 +164,7 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
     ['第 3 题选项 C 为空', '第 3 题选项 C 为空'],
     ['七选五选项要 A-G 七个', '七选五选项要 A-G 七个'],
     ['DeepSeek 未返回有效题目解析。', 'DeepSeek 未返回有效题目解析'],
-    ['未设置 API Key。请在右上角输入 DeepSeek Key 或设环境变量 DEEPSEEK_API_KEY。', '未设置 API Key。请在右上角输入 DeepSeek Key 或设环境变量 DEEPSEEK_API_KEY'],
+    ['未设置 API Key。请在右上角输入自己的 DeepSeek Key。', '未设置 API Key。请在右上角输入自己的 DeepSeek Key'],
     ['单文件超过 5MB。', '单文件超过 5MB'],
     ['只允许 .docx、.pdf 和 .json。', '只允许 .docx、.pdf 和 .json'],
     ['听写日期必须是有效的 YYYY-MM-DD。', '听写日期必须是有效的 YYYY-MM-DD'],

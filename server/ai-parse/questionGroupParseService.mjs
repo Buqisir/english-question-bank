@@ -159,7 +159,7 @@ async function parseReadingByQuestionGroup(questionGroupId, apiKey, model, parse
   const keySource = describeKeySource(apiKey)
   const key = String(apiKey || DEEPSEEK_API_KEY).trim()
   if (!key) {
-    throw new Error('未设置 API Key。请在右上角输入 DeepSeek Key 或设环境变量 DEEPSEEK_API_KEY。')
+    throw new Error('未设置 API Key。请在右上角输入自己的 DeepSeek Key。')
   }
 
   const selectedModel = normalizeDeepSeekModel(model)
@@ -296,7 +296,7 @@ async function parseClozeByQuestionGroup(questionGroupId, apiKey, model, parseRe
   const keySource = describeKeySource(apiKey)
   const key = String(apiKey || DEEPSEEK_API_KEY).trim()
   if (!key) {
-    throw new Error('未设置 API Key。请在右上角输入 DeepSeek Key 或设环境变量 DEEPSEEK_API_KEY。')
+    throw new Error('未设置 API Key。请在右上角输入自己的 DeepSeek Key。')
   }
   const selectedModel = normalizeDeepSeekModel(model)
   const resolvedParseRequestId = parseRequestId || randomUUID()
@@ -491,7 +491,7 @@ async function parseSevenChoicesByQuestionGroup(questionGroupId, apiKey, model, 
   const keySource = describeKeySource(apiKey)
   const key = String(apiKey || DEEPSEEK_API_KEY).trim()
   if (!key) {
-    throw new Error('未设置 API Key。请在右上角输入 DeepSeek Key 或设环境变量 DEEPSEEK_API_KEY。')
+    throw new Error('未设置 API Key。请在右上角输入自己的 DeepSeek Key。')
   }
   const selectedModel = normalizeDeepSeekModel(model)
   const resolvedParseRequestId = parseRequestId || randomUUID()

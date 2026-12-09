@@ -30,38 +30,41 @@ assert(
 )
 
 // --- budgets
+assert('source: IPv6 addresses in one /64 share a budget',
+  loginSourceAddress({ socket: { remoteAddress: '2001:db8:1:2::5' }, headers: {} }) === loginSourceAddress({ socket: { remoteAddress: '2001:db8:1:2:aaaa::9' }, headers: {} }))
 let clock = 0
 const now = () => clock
 {
-  const throttle = createLoginThrottle({ now, perSourceAttempts: 3, perAccountFailures: 2, globalFailures: 100 })
-  for (let i = 0; i < 3; i += 1) throttle.admit({ source: 'a', username: `u${i}` })
+  const throttle = createLoginThrottle({ now, perSourceFailures: 3, perAccountFailures: 100, globalFailures: 1000 })
+  for (let i = 0; i < 3; i += 1) throttle.recordFailure({ source: 'a', username: `u${i}` })
   const blocked = throttle.admit({ source: 'a', username: 'fresh' })
-  assert('per-source: the fourth attempt in the window is refused', blocked?.reason === 'source', JSON.stringify(blocked))
+  assert('per-source: after 3 failures the source is refused', blocked?.reason === 'source', JSON.stringify(blocked))
   assert('per-source: another source is unaffected', throttle.admit({ source: 'b', username: 'fresh' }) === null)
+  for (let i = 0; i < 50; i += 1) throttle.admit({ source: 'school', username: `student${i}` })
+  assert('per-source: admitted (successful) logins never count', throttle.admit({ source: 'school', username: 'x' }) === null)
   clock += 15 * 60_000
   assert('per-source: the window expires', throttle.admit({ source: 'a', username: 'fresh' }) === null)
 }
 {
   clock = 0
-  const throttle = createLoginThrottle({ now, perSourceAttempts: 100, perAccountFailures: 2, globalFailures: 100 })
-  throttle.recordFailure({ username: 'Teacher' })
-  throttle.recordFailure({ username: 'teacher' })
-  const blocked = throttle.admit({ source: 'c', username: 'TEACHER' })
-  assert('per-account: failures count case-insensitively from any source', blocked?.reason === 'account', JSON.stringify(blocked))
+  const throttle = createLoginThrottle({ now, perSourceFailures: 100, perAccountFailures: 2, globalFailures: 1000 })
+  throttle.recordFailure({ source: 'attacker', username: 'Owner' })
+  throttle.recordFailure({ source: 'attacker', username: 'owner' })
+  const blocked = throttle.admit({ source: 'attacker', username: 'OWNER' })
+  assert('per-account: failures count case-insensitively for that source', blocked?.reason === 'account', JSON.stringify(blocked))
   assert('per-account: retry-after is within the window', blocked && blocked.retryAfterMs > 0 && blocked.retryAfterMs <= 15 * 60_000)
-  const other = createLoginThrottle({ now, perAccountFailures: 2 })
-  other.recordFailure({ username: 'x' })
-  other.recordSuccess({ username: 'x' })
-  other.recordFailure({ username: 'x' })
-  assert('per-account: a success clears the failure count', other.admit({ source: null, username: 'x' }) === null)
+  assert('per-account: a stranger cannot lock the owner out of their own network', throttle.admit({ source: 'owner-home', username: 'owner' }) === null)
+  throttle.recordSuccess({ source: 'attacker', username: 'owner' })
+  assert('per-account: a success clears that source\'s failures', throttle.admit({ source: 'attacker', username: 'owner' }) === null)
 }
 {
   clock = 0
-  const throttle = createLoginThrottle({ now, perSourceAttempts: 100, perAccountFailures: 100, globalFailures: 3 })
-  for (const name of ['a', 'b', 'c']) throttle.recordFailure({ username: name })
-  assert('global: failures across accounts trip the site budget', throttle.admit({ source: null, username: 'd' })?.reason === 'global')
+  const throttle = createLoginThrottle({ now, perSourceFailures: 100, perAccountFailures: 100, globalFailures: 3, perSourceFailuresUnderAttack: 1 })
+  for (const source of ['s1', 's2', 's3']) throttle.recordFailure({ source, username: 'x' })
+  assert('site-wide: an attack never refuses a source with no failures', throttle.admit({ source: 'teacher', username: 'teacher' }) === null)
+  throttle.recordFailure({ source: 's4', username: 'y' })
+  assert('site-wide: under attack, a failing source is cut off sooner', throttle.admit({ source: 's4', username: 'z' })?.reason === 'global')
 }
-
 // --- hash slots
 {
   const throttle = createLoginThrottle({ maxConcurrentHashes: 1, maxQueuedHashes: 1 })

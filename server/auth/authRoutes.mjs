@@ -52,7 +52,8 @@ export function createAuthRoutes({ loginThrottle = createLoginThrottle() } = {})
       const note = event => context.noteSecurityEvent?.(event)
 
       // Health check S2: per-source, per-account and global budgets.
-      const blocked = loginThrottle.admit({ source: loginSourceAddress(request), username })
+      const source = loginSourceAddress(request)
+      const blocked = loginThrottle.admit({ source, username })
       if (blocked) {
         note('login-throttled')
         response.setHeader('retry-after', String(Math.max(1, Math.ceil(blocked.retryAfterMs / 1000))))
@@ -60,6 +61,7 @@ export function createAuthRoutes({ loginThrottle = createLoginThrottle() } = {})
         return
       }
       if (!username || !password) {
+        loginThrottle.recordFailure({ source, username })
         note('login-failed')
         sendAuthJson(response, 401, { error: 'invalid_credentials' })
         return
@@ -95,12 +97,12 @@ export function createAuthRoutes({ loginThrottle = createLoginThrottle() } = {})
         return
       }
       if (!passwordOk) {
-        loginThrottle.recordFailure({ username })
+        loginThrottle.recordFailure({ source, username })
         note('login-failed')
         sendAuthJson(response, 401, { error: 'invalid_credentials' })
         return
       }
-      loginThrottle.recordSuccess({ username })
+      loginThrottle.recordSuccess({ source, username })
 
       const db = context.openUserDatabase({ readOnly: false })
       try {

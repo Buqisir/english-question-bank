@@ -1,4 +1,5 @@
 import { publishedAssetPaths, groupHidden, publicationNotFound } from '../paper-canonical/visibility.mjs'
+import { publicErrorMessage } from '../publicError.mjs'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
@@ -1035,6 +1036,9 @@ export function createSimilarQuestionsStore({
 // ─── route factory ──────────────────────────────────────────────────────────
 
 function routeErrorMessage(error) {
+  // S11：5xx 不把内部报错原文（路径、SQLite 报错）回给浏览器。
+  const status = error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.status || 400
+  if (status >= 500) return publicErrorMessage(error)
   return error instanceof Error ? error.message : String(error)
 }
 

@@ -145,8 +145,9 @@ export function createCompletionRunner(deps) {
       const data = parseJsonFromString(rawStatusText)
 
       if (!response.ok) {
-        const errorText = safeTruncate(rawStatusText, 240)
-        throw new Error(`DeepSeek API 返回错误 ${response.status}: ${errorText}`)
+        // Health check S9: the provider's error body can quote part of the key,
+        // so only the status leaves this function (responses and logs alike).
+        throw new Error(`DeepSeek API 返回错误 ${response.status}`)
       }
 
       if (!data) {
@@ -154,8 +155,7 @@ export function createCompletionRunner(deps) {
           await delay(DEEPSEEK_HTTP_RETRY_DELAY_MS)
           continue
         }
-        const errorText = safeTruncate(rawStatusText, 240)
-        throw new Error(`DeepSeek API 返回非 JSON：${errorText}`)
+        throw new Error('DeepSeek API 返回的内容无法解析')
       }
 
       const raw = getDeepSeekMessageText(data?.choices?.[0]?.message || data)
