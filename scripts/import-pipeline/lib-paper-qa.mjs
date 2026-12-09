@@ -98,10 +98,17 @@ export function dataQaIssues(materialization) {
       .map((block) => block.content.map((item) => item.kind === 'blank_ref' ? ` __${numberOf.get(item.blankId)}__ ` : item.text).join(''))
     const byNumber = new Map((group.questions || []).map((question) => [question.canonicalNumber, answers.get(question.questionId)])
       .filter(([, value]) => typeof value === 'string'))
+    // A capitalized prompt word (China, Europe) makes a proper adjective (Chinese, European):
+    // the capital is right there, so it is only a candidate with no suggested change.
+    const properPrompt = new Set((group.questions || []).filter((question) => /^[\s(（]*\p{Lu}/u.test(question.prompt ?? ''))
+      .map((question) => question.canonicalNumber))
     for (const finding of checkGrammarAnswerCase({ paragraphs, answers: byNumber })) {
+      const proper = properPrompt.has(finding.questionNo)
       const excerpt = `${finding.context} → ${finding.answer}`
-      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt }), ruleId: finding.ruleId, level: finding.level,
-        message: `${finding.message}${finding.suggested ? `，应为「${finding.suggested}」（用答案更正改写）` : ''}`,
+      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${finding.questionNo}:${finding.answer}` }),
+        ruleId: finding.ruleId, level: proper ? 'candidate' : finding.level,
+        message: proper ? `${finding.message}；提示词首字母大写，可能是专有形容词，确认后不改`
+          : `${finding.message}${finding.suggested ? `，应为「${finding.suggested}」（用答案更正改写，须 Owner 批准）` : ''}`,
         excerpt, products: [{ product: 'data' }] })
     }
   }

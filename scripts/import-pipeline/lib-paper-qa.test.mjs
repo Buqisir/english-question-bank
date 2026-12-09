@@ -63,3 +63,19 @@ test('A1 on the effective materialization: a grammar answer capitalized mid-sent
     [['A1.grammar-answer-capitalized-mid-sentence', 'fail', 'data']])
   assert.match(issues[0].message, /compared/u)
 })
+
+test('A1: a proper adjective from a capitalized prompt is only a candidate; sentence-initial answers pass', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const issues = dataQaIssues({
+    groups: [{ family: 'grammar-fill', blocks: [{ kind: 'paragraph', content: [
+      { kind: 'text', text: 'He loves ' }, { kind: 'blank_ref', blankId: 'b56' }, { kind: 'text', text: ' (China) food. ' },
+      { kind: 'blank_ref', blankId: 'b57' }, { kind: 'text', text: ' (what) a day!' },
+    ] }], questions: [
+      { questionId: 'q56', canonicalNumber: 56, blankId: 'b56', prompt: 'China' },
+      { questionId: 'q57', canonicalNumber: 57, blankId: 'b57', prompt: 'what' },
+    ] }],
+    answers: [{ questionId: 'q56', value: 'Chinese' }, { questionId: 'q57', value: 'What' }],
+  })
+  assert.deepEqual(issues.map((issue) => [issue.ruleId, issue.level]), [['A1.grammar-answer-capitalized-mid-sentence', 'candidate']])
+  assert.doesNotMatch(issues[0].message, /chinese/u)
+})

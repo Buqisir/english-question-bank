@@ -1933,7 +1933,9 @@ function paperQaCheck(ctx) {
   // Data rules read the effective Candidate source. A workspace without one (fixtures, legacy)
   // has nothing for them to judge; the product rules above still ran.
   let source = null
-  try { source = loadNck1ReviewSource(ctx.paperDir) } catch { report = { ...report, dataSkipped: true } }
+  const hasSource = ['config.json', 'universal-source-manifest.json'].every(file => existsSync(path.join(ctx.paperDir, file)))
+  if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
+  else report = { ...report, dataSkipped: true }
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections))
   // Nothing checked (no real PDF yet) leaves the handoff untouched.
   if (report.products.length || report.issues.length) {
@@ -1986,6 +1988,7 @@ export async function submit(ctx, args) {
   const paperQa = paperQaCheck(ctx)
   if (paperQa.open.length) {
     throw new Stop(`${paperQa.text}\n排版自检有未处理的失败项。能在本卷改的（文字、段落、题号）改后重跑 finish；`
+      + `题目数据项（如语法填空答案大写）改生效答案须先得 Owner 批准再写答案更正；`
       + `原卷如此或属渲染代码问题的，在 ${path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS))} 写 `
       + `{ "decisions": [{ "key", "decision": "source-as-is" | "code-issue", "reason" }] } 后再送审。`)
   }
