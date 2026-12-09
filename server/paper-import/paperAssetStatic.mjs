@@ -68,7 +68,19 @@ export function sendListeningAudioFile(request, response, filePath, {
   cacheControl = 'private, max-age=31536000, immutable',
   bytes = null,
 } = {}) {
-  const size = bytes ? bytes.length : statSync(filePath).size
+  const source = bytes
+    ? { byteLength: bytes.length, open: (start, end) => bytes.subarray(start, end + 1) }
+    : { byteLength: statSync(filePath).size, open: (start, end) => createReadStream(filePath, { start, end }) }
+  return sendListeningAudio(request, response, source, { cacheControl })
+}
+
+// B1: one Range/HEAD implementation for every playback source. `source.open`
+// returns a Buffer, a readable, or a promise of either, for bytes start..end;
+// HEAD and 416 never open the source. Returns a promise only for async sources.
+export function sendListeningAudio(request, response, source, {
+  cacheControl = 'private, max-age=31536000, immutable',
+} = {}) {
+  const size = source.byteLength
   let start = 0
   let end = size - 1
   const range = request.headers.range
@@ -89,18 +101,32 @@ export function sendListeningAudioFile(request, response, filePath, {
       return
     }
   }
-  response.writeHead(range === undefined ? 200 : 206, {
+  const headers = {
     'content-type': 'audio/mpeg',
     'content-length': end - start + 1,
     'accept-ranges': 'bytes',
     'cache-control': cacheControl,
     'x-content-type-options': 'nosniff',
     ...(range === undefined ? {} : { 'content-range': `bytes ${start}-${end}/${size}` }),
-  })
-  if (request.method === 'HEAD') return response.end()
-  if (bytes) return response.end(bytes.subarray(start, end + 1))
-  const stream = createReadStream(filePath, { start, end })
-  stream.on('error', () => response.destroy())
-  response.on('close', () => stream.destroy())
-  stream.pipe(response)
+  }
+  if (request.method === 'HEAD') {
+    response.writeHead(range === undefined ? 200 : 206, headers)
+    return response.end()
+  }
+  // Open (and, the first time, verify) before the status line, so a missing or
+  // corrupt blob still fails as an error response instead of a truncated 200.
+  // Sync sources (file path, Buffer) deliver synchronously, as before.
+  const deliver = (body) => {
+    if (response.destroyed || response.closed) {
+      if (!Buffer.isBuffer(body)) body.destroy?.()
+      return
+    }
+    response.writeHead(range === undefined ? 200 : 206, headers)
+    if (Buffer.isBuffer(body)) return response.end(body)
+    body.on('error', () => response.destroy())
+    response.on('close', () => body.destroy?.())
+    body.pipe(response)
+  }
+  const opened = source.open(start, end)
+  return typeof opened?.then === 'function' ? opened.then(deliver) : deliver(opened)
 }

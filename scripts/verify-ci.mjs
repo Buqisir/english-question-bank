@@ -41,6 +41,7 @@ const rootDir = path.resolve(__dirname, '..')
 // Storage/Review checks are independent registry entries so Full can shard them.
 const storageScripts = [
   'scripts/verify-published-products-storage.mjs',
+  'scripts/verify-listening-stored-playback-stream.mjs',
   'scripts/verify-import-review-upload-reuse.mjs',
   'server/import-ops/reviewFileParts.test.mjs',
   'server/paper-canonical/sourceCaptureAtRest.test.mjs',

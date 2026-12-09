@@ -2,7 +2,7 @@ import {
   createReadStream, constants, openSync, closeSync, fstatSync, readSync,
   mkdirSync, linkSync, unlinkSync, lstatSync,
 } from 'node:fs'
-import { chmod, lstat, mkdir, readFile, writeFile, link, unlink, rename } from 'node:fs/promises'
+import { chmod, lstat, mkdir, open as openFile, readFile, writeFile, link, unlink, rename } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { S3Client, GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
@@ -63,6 +63,48 @@ function checkLocalFile(filePath, file) {
   } finally { if (fd !== undefined) closeSync(fd) }
 }
 
+// B1 (health check 2026-12-09): playback is served by byte range from disk or
+// R2 instead of reading the whole blob into memory and re-hashing it on every
+// request (each Range and HEAD did). Integrity is still proven by a full
+// sha256 over the stored bytes, once per process per stored file identity:
+// local (dev, inode, size, mtime) — an opened descriptor must match a verified
+// identity before any byte is sent — or the content address for R2, whose
+// objects are immutable and private. Bounded so a long-lived process cannot grow it.
+const VERIFIED_LIMIT = 2048
+const verifiedIdentities = new Map()
+const verifications = new Map()
+function rememberVerified(identity) {
+  verifiedIdentities.delete(identity)
+  verifiedIdentities.set(identity, true)
+  if (verifiedIdentities.size > VERIFIED_LIMIT) verifiedIdentities.delete(verifiedIdentities.keys().next().value)
+}
+function verifyOnce(identity, verify) {
+  if (verifiedIdentities.has(identity)) return Promise.resolve()
+  let pending = verifications.get(identity)
+  if (!pending) {
+    pending = verify().then(() => rememberVerified(identity))
+      .finally(() => verifications.delete(identity))
+    verifications.set(identity, pending)
+  }
+  return pending
+}
+async function hashStream(stream, file) {
+  const hash = createHash('sha256')
+  let size = 0
+  for await (const chunk of stream) {
+    size += chunk.length
+    if (size > file.byteLength) throw new Error('Immutable blob byte integrity failure')
+    hash.update(chunk)
+  }
+  if (size !== file.byteLength || `sha256:${hash.digest('hex')}` !== file.sha256) {
+    throw new Error('Immutable blob byte integrity failure')
+  }
+}
+// Test seam: forget verified identities (a verify script corrupts a blob in place).
+export function resetVerifiedBlobIdentities() {
+  verifiedIdentities.clear()
+}
+
 export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, credentials, client, storageEnv = process.env } = {}) {
   if (!['local', 'r2'].includes(backend)) throw new Error('Unknown file-storage backend')
   if (backend === 'local' && !rootDir) throw new Error('Private blob directory is required')
@@ -108,6 +150,60 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
       if (!body?.readableEnded) body?.destroy()
     }
   }
+  // A byte-range source over one immutable blob: { byteLength, open(start, end) }.
+  // open() resolves to a readable of exactly bytes start..end (inclusive), after
+  // the whole blob has been proven once against its descriptor (see above).
+  function rangeSource(file) {
+    const name = key(file)
+    if (!s3) {
+      assertPaperStorageMounted([rootDir], storageEnv)
+      const filePath = path.join(rootDir, name)
+      return {
+        byteLength: file.byteLength,
+        async open(start, end) {
+          const handle = await openFile(filePath, constants.O_RDONLY | constants.O_NOFOLLOW)
+          try {
+            const stat = await handle.stat()
+            if (!stat.isFile() || stat.size !== file.byteLength) throw new Error('Immutable blob byte integrity failure')
+            const identity = `local:${file.sha256}:${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}`
+            await verifyOnce(identity, async () => {
+              const verifier = await openFile(filePath, constants.O_RDONLY | constants.O_NOFOLLOW)
+              try {
+                const again = await verifier.stat()
+                if (again.dev !== stat.dev || again.ino !== stat.ino) throw new Error('Immutable blob byte integrity failure')
+                await hashStream(verifier.createReadStream({ autoClose: false }), file)
+              } finally { await verifier.close() }
+            })
+            return handle.createReadStream({ start, end })
+          } catch (error) {
+            await handle.close().catch(() => {})
+            throw error
+          }
+        },
+      }
+    }
+    const fetchRange = async (range, length) => {
+      const abortSignal = AbortSignal.timeout(120_000)
+      const result = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: name, ...(range ? { Range: range } : {}) }),
+        { abortSignal })
+      if (result.ContentLength !== length) {
+        result.Body?.destroy?.()
+        throw new Error('Remote blob length mismatch')
+      }
+      return result.Body
+    }
+    return {
+      byteLength: file.byteLength,
+      async open(start, end) {
+        await verifyOnce(`r2:${identity}:${file.sha256}`, async () => {
+          const body = await fetchRange(null, file.byteLength)
+          try { await hashStream(body, file) } finally { if (!body?.readableEnded) body?.destroy?.() }
+        })
+        return fetchRange(`bytes=${start}-${end}`, end - start + 1)
+      },
+    }
+  }
+
   async function put(bytes, mediaType = 'application/octet-stream') {
     const file = { sha256: sha256(bytes), byteLength: bytes.length, mediaType }
     const name = key(file)
@@ -208,7 +304,7 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
       throw error
     }
   }
-  return { identity, get, has, put, ...(!s3 ? { adoptLocalFile, reuseLocalFile } : {}) }
+  return { identity, get, has, put, rangeSource, ...(!s3 ? { adoptLocalFile, reuseLocalFile } : {}) }
 }
 
 export function configuredBlobStore(env = process.env) {
@@ -234,7 +330,7 @@ export async function archiveReviewFiles({ rootDir, manifest, blobStore }) {
     bundleDigest: manifest.bundleDigest, reviewManifest, files }
 }
 
-export async function loadStoredPlayback({ db, consumption, blobStore = configuredBlobStore() }) {
+function storedPlaybackFile({ db, consumption, blobStore }) {
   if (!consumption.listeningAudio) throw new Error('This publication has no listening audio')
   const runs = db.prepare(`SELECT publish_report_json FROM paper_import_runs
     WHERE paper_id = ? AND asset_version = ? AND status = 'published'`).all(consumption.paperId, consumption.sourceAssetVersion)
@@ -248,5 +344,12 @@ export async function loadStoredPlayback({ db, consumption, blobStore = configur
   const file = Object.values(storage.files).find(file => file.sha256 === consumption.listeningAudio.sha256
     && file.byteLength === consumption.listeningAudio.byteLength && file.mediaType === 'audio/mpeg')
   if (!file) throw new Error('Published playback is absent from formal storage')
-  return blobStore.get(file)
+  return file
+}
+
+// Resolves the stored playback descriptor for a publication (null for
+// immutable pre-storage publications) and returns a byte-range source over it.
+export function storedPlaybackSource({ db, consumption, blobStore = configuredBlobStore() }) {
+  const file = storedPlaybackFile({ db, consumption, blobStore })
+  return file ? blobStore.rangeSource(file) : null
 }

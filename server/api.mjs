@@ -45,8 +45,8 @@ import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime }
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
-import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudioFile } from './paper-import/paperAssetStatic.mjs'
-import { configuredBlobStore, loadStoredPlayback } from './paper-import/blobStore.mjs'
+import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudio } from './paper-import/paperAssetStatic.mjs'
+import { configuredBlobStore, storedPlaybackSource } from './paper-import/blobStore.mjs'
 import { startImportOpsPruneSchedule } from './import-review/importOpsPruneSchedule.mjs'
 import { createQuestionGroupRoutes } from './question-bank/questionGroupRoutes.mjs'
 import { createPaperSetRoutes } from './paper-sets/routes.mjs'
@@ -4128,13 +4128,13 @@ async function handleRequest(request, response) {
         if (audio && !resolved.legacy) {
           const consumption = loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
           const db = openDatabase({ readOnly: true })
-          try {
-            const bytes = await loadStoredPlayback({ db, consumption })
-            if (bytes) {
-              sendListeningAudioFile(request, response, null, { bytes, cacheControl: resolved.cacheControl })
-              return true
-            }
-          } finally { db.close() }
+          let source
+          try { source = storedPlaybackSource({ db, consumption }) } finally { db.close() }
+          if (source) {
+            // B1: byte-range streaming; the visibility gate above is unchanged.
+            await sendListeningAudio(request, response, source, { cacheControl: resolved.cacheControl })
+            return true
+          }
         }
         sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
         return true
