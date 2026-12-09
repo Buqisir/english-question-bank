@@ -31,7 +31,7 @@ design/brand-2026-10-13/manual/
 
 ## 怎么重新生成
 
-脚本只用仓库里已装的东西：`app/` 的 vite（自带 oxc 转 JSX）、react、react-dom/server、Playwright，`server/` 的 pdf-lib。仓库里没有加新依赖。
+脚本只用仓库里已装的东西：`app/` 的 vite（自带 oxc 转 JSX）、react、react-dom/server、Playwright。仓库里没有加新依赖。（2026-12-09 起 server 不再带 pdf-lib，脚本改用 Chromium 一次打印多页。）
 
 1. 后备字体装到仓库外的临时目录（两个 npm 公共包，只在生成时读，不进仓库）：
 
