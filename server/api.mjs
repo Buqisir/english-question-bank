@@ -3932,7 +3932,7 @@ function readAuthStoreState() {
     return countUsers(readDb) > 0 ? 'ready' : 'empty'
   } catch (error) {
     // A busy database is transient: let the request's normal 409 path answer it.
-    if (AUTH_OPEN_MODE_ALLOWED || error?.errcode === 5 || /database is (locked|busy)/.test(String(error?.message))) throw error
+    if (AUTH_OPEN_MODE_ALLOWED || error?.errcode === 5 || error?.errcode === 6 || /database (table )?is (locked|busy)/.test(String(error?.message))) throw error
     logError('auth-store-unavailable', error)
     return 'unavailable'
   } finally {

@@ -227,13 +227,11 @@ export function createCompletionRunner(deps) {
       const data = parseJsonFromString(rawStatusText)
 
       if (!response.ok) {
-        const errorText = safeTruncate(rawStatusText, 240)
-        throw new Error(`本地 Qwen 服务返回错误 ${response.status}: ${errorText}`)
+        throw new Error(`本地 Qwen 服务返回错误 ${response.status}`)
       }
 
       if (!data) {
-        const errorText = safeTruncate(rawStatusText, 240)
-        throw new Error(`本地 Qwen 服务返回非 JSON：${errorText}`)
+        throw new Error('本地 Qwen 服务返回的内容无法解析')
       }
 
       const raw = getDeepSeekMessageText(data?.choices?.[0]?.message || data)

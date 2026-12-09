@@ -118,5 +118,21 @@ const now = () => clock
   db.close()
 }
 
+{
+  // Flooding new sources past the bucket cap must not reset a blocked source
+  // or the site-wide count (re-review Must Fix).
+  let clock = 0
+  const now = () => clock
+  const throttle = createLoginThrottle({ now, perSourceFailures: 3, perSourceFailuresUnderAttack: 2, perAccountFailures: 2, globalFailures: 50, maxBuckets: 40 })
+  for (let i = 0; i < 3; i += 1) throttle.recordFailure({ source: 'evil', username: 'owner' })
+  for (let i = 0; i < 500; i += 1) throttle.recordFailure({ source: `flood-${i}`, username: `u${i}` })
+  assert('eviction: blocked source stays blocked after a flood', throttle.admit({ source: 'evil', username: 'x' }) !== null)
+  throttle.recordFailure({ source: 'fresh', username: 'y' })
+  throttle.recordFailure({ source: 'fresh', username: 'z' })
+  assert('eviction: site-wide count survives the flood (tightened budget applies)', throttle.admit({ source: 'fresh', username: 'w' })?.reason === 'global')
+  clock += 16 * 60 * 1000
+  assert('eviction: window expiry still releases the source', throttle.admit({ source: 'evil', username: 'x' }) === null)
+}
+
 console.log(`\nLogin throttle verify ${failed ? 'FAILED' : 'passed'}: ${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

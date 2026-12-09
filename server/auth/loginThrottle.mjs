@@ -34,7 +34,9 @@ export const LOGIN_THROTTLE_DEFAULTS = Object.freeze({
   maxBuckets: 20_000,
 })
 
-function createMemoryCounterStore({ now, maxBuckets }) {
+// protectAtCount: counters at or above it are kept when the cap forces
+// eviction, so flooding new sources cannot reset an already-blocked one.
+function createMemoryCounterStore({ now, maxBuckets, protectAtCount = Infinity }) {
   const buckets = new Map()
   let lastSweep = 0
   function live(key, windowMs) {
@@ -48,6 +50,12 @@ function createMemoryCounterStore({ now, maxBuckets }) {
       lastSweep = now()
       for (const [key, entry] of buckets) if (now() - entry.startedAt >= windowMs) buckets.delete(key)
     }
+    if (buckets.size <= maxBuckets) return
+    for (const [key, entry] of buckets) {
+      if (buckets.size <= maxBuckets) return
+      if (entry.count < protectAtCount) buckets.delete(key)
+    }
+    // Everything left is a blocked counter: drop the oldest as a last resort.
     while (buckets.size > maxBuckets) buckets.delete(buckets.keys().next().value)
   }
   return {
@@ -102,18 +110,27 @@ export function loginSourceAddress(request) {
 export function createLoginThrottle(options = {}) {
   const config = { ...LOGIN_THROTTLE_DEFAULTS, ...options }
   const now = options.now || Date.now
-  const store = options.store || createMemoryCounterStore({ now, maxBuckets: config.maxBuckets })
+  const store = options.store || createMemoryCounterStore({
+    now,
+    maxBuckets: config.maxBuckets,
+    protectAtCount: Math.min(config.perSourceFailuresUnderAttack, config.perAccountFailures),
+  })
   const { windowMs } = config
   let runningHashes = 0
   const waiting = []
 
   const sourceKey = source => `source:${source ?? 'local'}`
   const accountKey = (username, source) => `account:${String(username).toLowerCase()}|${source ?? 'local'}`
-  const GLOBAL_KEY = 'global:failures'
+  // The site-wide count lives outside the evictable store on purpose.
+  let globalWindow = { startedAt: now(), count: 0 }
+  function globalCount() {
+    if (now() - globalWindow.startedAt >= windowMs) globalWindow = { startedAt: now(), count: 0 }
+    return globalWindow.count
+  }
 
   // Returns null when the attempt may proceed, else { reason, retryAfterMs }.
   function admit({ source, username }) {
-    const underAttack = store.count(GLOBAL_KEY, windowMs) >= config.globalFailures
+    const underAttack = globalCount() >= config.globalFailures
     const sourceLimit = underAttack ? config.perSourceFailuresUnderAttack : config.perSourceFailures
     if (source && store.count(sourceKey(source), windowMs) >= sourceLimit) {
       return { reason: underAttack ? 'global' : 'source', retryAfterMs: store.retryAfterMs(sourceKey(source), windowMs) }
@@ -127,7 +144,8 @@ export function createLoginThrottle(options = {}) {
   function recordFailure({ source, username }) {
     if (source) store.hit(sourceKey(source), windowMs)
     if (username) store.hit(accountKey(username, source), windowMs)
-    store.hit(GLOBAL_KEY, windowMs)
+    globalCount()
+    globalWindow.count += 1
   }
 
   // A success clears that account's failures from this source only.

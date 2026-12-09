@@ -1036,10 +1036,11 @@ export function createSimilarQuestionsStore({
 // ─── route factory ──────────────────────────────────────────────────────────
 
 function routeErrorMessage(error) {
-  // S11：5xx 不把内部报错原文（路径、SQLite 报错）回给浏览器。
-  const status = error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.status || 400
-  if (status >= 500) return publicErrorMessage(error)
-  return error instanceof Error ? error.message : String(error)
+  // S11：只有带明确 4xx 状态的业务错误才原样回给浏览器；其余（fs、SQLite 等
+  // 内部错误）一律走 publicErrorMessage，不带路径或 SQL 原文。
+  const status = error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.status
+  if (status >= 400 && status < 500) return error instanceof Error ? error.message : String(error)
+  return publicErrorMessage(error)
 }
 
 /**
