@@ -8,6 +8,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { ExternalLink } from '../../icons'
 import './paperReviewControls.css'
 import { errorText } from '../shared/errorCopy'
+import { PaperPendingPublication } from './PaperPendingPublication.tsx'
 
 type ReviewDetail = {
   paperId: string
@@ -128,6 +129,8 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
   }
 
   return <section className="paper-review-controls" aria-label="检查这份卷">
+    {/* 已公开卷的新版待转正（agent-soft-publish S3）：只给 Owner，接口 403/读不到就不出。 */}
+    <PaperPendingPublication paperId={paperId} reviewRevision={revisionId} />
     <div className="paper-review-controls-row">
       {/* 字段构件第二轮（2026-11-15）：原来套 .ghost-button 的原生下拉换成 shared-ui/SelectField 大号（36，和这一排大号键同高），
           标签「查看哪款 PDF」只给读屏（原来是 aria-label）。 */}
