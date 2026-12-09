@@ -64,7 +64,7 @@ import { alignReviewedListeningSentences, listeningSentenceTargets } from './lis
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
-import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport } from './lib-paper-qa.mjs'
+import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa } from './lib-paper-qa.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -1929,13 +1929,18 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
 // Paper QA shared with the online walk-through (lib-paper-qa.mjs). Not cached: it reads the
 // current frozen products every time, so it can never report on stale PDFs.
 function paperQaCheck(ctx) {
-  const report = runPaperQa({ paperDir: ctx.paperDir, products: productSet(ctx).products })
+  let report = runPaperQa({ paperDir: ctx.paperDir, products: productSet(ctx).products })
+  // Data rules read the effective Candidate source. A workspace without one (fixtures, legacy)
+  // has nothing for them to judge; the product rules above still ran.
+  let source = null
+  try { source = loadNck1ReviewSource(ctx.paperDir) } catch { report = { ...report, dataSkipped: true } }
+  if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections))
   // Nothing checked (no real PDF yet) leaves the handoff untouched.
-  if (report.products.length) {
+  if (report.products.length || report.issues.length) {
     mkdirSync(path.join(ctx.work, 'handoff/qa'), { recursive: true })
     writePaperQaReport(path.join(ctx.work, 'handoff/qa', PAPER_QA_REPORT), report)
   }
-  return { ...summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS))), checked: report.products.length > 0 }
+  return { ...summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS))), checked: report.products.length > 0 || report.issues.length > 0 }
 }
 
 // The Candidate upload. Under the batch submission rule it runs only after PDF QA found nothing

@@ -6,13 +6,15 @@
 // Not a cached step: finish and submit both run it on the current products. A `fail` finding
 // blocks submit until it is fixed (the next finish no longer reports it) or recorded in
 // <fast>/paper-qa-decisions.json as { key, decision: 'source-as-is' | 'code-issue', reason }.
-// Candidates are listed for the Agent and never block.
+// Candidates are listed for the Agent and never block. Data rules (A1, shared/paper-qa/answerKey.mjs)
+// run on the effective materialization and report under product "data".
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
+import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 
 export const PAPER_QA_VERSION = 'import-paper-qa-v1'
 export const PAPER_QA_REPORT = 'paper-qa.json'
@@ -82,6 +84,35 @@ export function runPaperQa({ paperDir, products }) {
     products: checked.filter((product) => !skipped.includes(product)), skipped, issues: [...issues.values()].sort((a, b) => (a.level === b.level ? a.ruleId.localeCompare(b.ruleId) : a.level === 'fail' ? -1 : 1)) }
 }
 
+// Data rules on the Candidate's effective materialization (spelling overlay and answer corrections
+// applied), reported in the same issue list as product "data". A1: a grammar-fill answer
+// capitalized mid-sentence; repair with a lowercase answer correction, or record a decision.
+export function dataQaIssues(materialization) {
+  const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
+  const issues = []
+  for (const group of materialization?.groups || []) {
+    if (group.family !== 'grammar-fill') continue
+    const numberOf = new Map((group.questions || []).filter((question) => question.blankId)
+      .map((question) => [question.blankId, question.canonicalNumber]))
+    const paragraphs = (group.blocks || []).filter((block) => Array.isArray(block.content))
+      .map((block) => block.content.map((item) => item.kind === 'blank_ref' ? ` __${numberOf.get(item.blankId)}__ ` : item.text).join(''))
+    const byNumber = new Map((group.questions || []).map((question) => [question.canonicalNumber, answers.get(question.questionId)])
+      .filter(([, value]) => typeof value === 'string'))
+    for (const finding of checkGrammarAnswerCase({ paragraphs, answers: byNumber })) {
+      const excerpt = `${finding.context} → ${finding.answer}`
+      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt }), ruleId: finding.ruleId, level: finding.level,
+        message: `${finding.message}${finding.suggested ? `，应为「${finding.suggested}」（用答案更正改写）` : ''}`,
+        excerpt, products: [{ product: 'data' }] })
+    }
+  }
+  return issues
+}
+
+export function withDataQa(report, materialization) {
+  const issues = dataQaIssues(materialization)
+  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION], issues: [...issues, ...report.issues] }
+}
+
 export function readPaperQaDecisions(file) {
   if (!existsSync(file)) return new Map()
   const value = JSON.parse(readFileSync(file, 'utf8'))
@@ -113,7 +144,7 @@ export function writePaperQaReport(file, report) {
 export function summarizePaperQa(report, decisions) {
   const open = openPaperQaFailures(report, decisions)
   const candidates = report.issues.filter((issue) => issue.level === 'candidate')
-  const where = (issue) => issue.products.map((entry) => entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
+  const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
   // Grouped by rule: the same kind of problem is one batch of repairs (合格标准「同类问题一次批量返修」).
   const grouped = (issues) => {
     const byRule = new Map()

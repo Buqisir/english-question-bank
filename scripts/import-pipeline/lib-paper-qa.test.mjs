@@ -46,3 +46,20 @@ test('a rule-wide decision covers every spot of that rule', () => {
   const decisions = new Map([['rule:P1.orphan-chars', { decision: 'code-issue', reason: '渲染代码问题，另有工单' }]])
   assert.deepEqual(openPaperQaFailures(report, decisions).map((issue) => issue.key), ['a1'])
 })
+
+test('A1 on the effective materialization: a grammar answer capitalized mid-sentence', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const materialization = {
+    groups: [{ family: 'grammar-fill', blocks: [{ kind: 'paragraph', content: [
+      { kind: 'text', text: 'The trip, ' }, { kind: 'blank_ref', blankId: 'b60' }, { kind: 'text', text: ' (compare) with last year, was cheap. ' },
+      { kind: 'blank_ref', blankId: 'b61' }, { kind: 'text', text: ' (we) went home.' },
+    ] }], questions: [
+      { questionId: 'q60', canonicalNumber: 60, blankId: 'b60' }, { questionId: 'q61', canonicalNumber: 61, blankId: 'b61' },
+    ] }],
+    answers: [{ questionId: 'q60', value: 'Compared' }, { questionId: 'q61', value: 'We' }],
+  }
+  const issues = dataQaIssues(materialization)
+  assert.deepEqual(issues.map((issue) => [issue.ruleId, issue.level, issue.products[0].product]),
+    [['A1.grammar-answer-capitalized-mid-sentence', 'fail', 'data']])
+  assert.match(issues[0].message, /compared/u)
+})
