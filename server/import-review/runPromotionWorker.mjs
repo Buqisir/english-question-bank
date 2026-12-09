@@ -346,7 +346,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
   function reconcile() {
     return recovery ||= reconcileOnce().finally(() => { recovery = null })
   }
-  async function start(paperId, mode, input, actor, secretHash = null) {
+  async function start(paperId, mode, input, actor, secretHash = null, { precondition } = {}) {
     const store = getStore()
     const expected = store.preparePromotionOperation(paperId, mode, input, actor, secretHash)
     const { targetVisibility } = expected
@@ -455,6 +455,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
           const current = exactPublicPromotionCurrent(bank, paperId, expected)
           if (!replacesOperationId && current.visibility !== 'staff') throw promotionOperationError('UNKNOWN')
         } else assertPaperImportVisibility(bank, paperId, targetVisibility)
+        precondition?.(bank)
       } finally { bank.close() }
       // Match the exact approval the executor could link, under the same
       // admission lock as rollback and before creating an operation or slot.
@@ -572,9 +573,10 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     // Owner publication path under the import account's name.
     async promoteAgentHard(paperId, revisionId, input, actor) {
       const prepared = prepareAgentHardPublication({ store: getStore(), paperId, revisionId, input, actor,
-        openDatabase: options => openPromotionBank(config, options), paperAssetsDir: config.paperAssetsDir })
+        openDatabase: options => openPromotionBank(config, options) })
       let result
-      try { result = await start(paperId, 'owner_publish', { ...prepared.publish, revisionId }, actor) }
+      try { result = await start(paperId, 'owner_publish', { ...prepared.publish, revisionId }, actor, null,
+        { precondition: prepared.precondition }) }
       catch (error) { prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
       prepared.settle(result)
       return { ...result, classification: prepared.classification }

@@ -688,8 +688,9 @@ export function createSinglePaperPromotionService({
       return service.promoteOwner(paperId, revisionId, expected, actor, operation)
     },
     async promoteAgentHard(paperId, revisionId, input, actor) {
-      const prepared = prepareAgentHardPublication({ store: getStore(), openDatabase, paperAssetsDir,
-        paperId, revisionId, input, actor })
+      const prepared = prepareAgentHardPublication({ store: getStore(), openDatabase, paperId, revisionId, input, actor })
+      const bank = openDatabase({ readOnly: true })
+      try { prepared.precondition(bank) } finally { bank.close() }
       let result
       try { result = await service.promoteOwner(paperId, revisionId, prepared.publish, actor) }
       catch (error) { prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }

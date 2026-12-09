@@ -7,7 +7,7 @@ import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 
 const asset = () => ({
   schemaVersion: 'paper-asset-v1',
-  paper: { paperId: 'paper-x', assetVersion: 2, title: 'x' },
+  paper: { paperId: 'paper-x', assetVersion: 2, title: 'x', source: 'real' },
   sources: { primarySourceType: 'pdf', sourceType: '真题' },
   answerKey: { answers: { 'question:21': { answer: 'A', questionId: 'question:21', questionNo: 21 } } },
   analysis: {},
@@ -21,11 +21,21 @@ const asset = () => ({
     blanks: {}, writingTasks: { w: { instruction: 'Write 80 words.', officialModelAnswer: 'Model answer.' } },
   },
 })
-const edit = change => { const value = asset(); change(value); return classifyAgentHardPublication(asset(), value) }
+const payload = () => ({ paperAsset: asset(),
+  analysisSidecars: { 'reading-choice-analysis-v1.json': { groups: { a: 'old lecture' } },
+    'listening-analysis-v1.json': { materials: { m1: { transcript: 'W: Where is the bowl?' } } } },
+  consumption: { sourceAssetVersion: 2, sourceAssetDigest: 'sha256:a', visibleStructure: [{ kind: 'instruction', text: 'Read the passage.' }],
+    listeningAudio: { sha256: 'sha256:audio', segments: [{ start: 0, end: 5 }], url: '/rev-1/playback' } },
+})
+const edit = change => { const value = payload(); change(value.paperAsset, value); return classifyAgentHardPublication(payload(), value) }
 
 test('identical assets, lecture, layout and the new asset version are allowed', () => {
-  assert.equal(classifyAgentHardPublication(asset(), asset()).allowed, true)
-  const result = edit(value => { value.analysis = { groups: ['new lecture'] }; value.layoutTree = { pages: [1, 2] }; value.paper.assetVersion = 3 })
+  assert.equal(classifyAgentHardPublication(payload(), payload()).allowed, true)
+  const result = edit((value, whole) => {
+    value.analysis = { groups: ['new lecture'] }; value.layoutTree = { pages: [1, 2] }; value.paper.assetVersion = 3
+    whole.analysisSidecars['reading-choice-analysis-v1.json'] = { groups: { a: 'rewritten lecture' } }
+    whole.consumption.sourceAssetVersion = 3; whole.consumption.sourceAssetDigest = 'sha256:b'; whole.consumption.listeningAudio.url = '/rev-2/playback'
+  })
   assert.deepEqual([result.allowed, result.edits], [true, []])
 })
 
@@ -47,6 +57,13 @@ test('answers, options, structure, digits, added words and model answers are loc
     ['model answer', value => { value.content.writingTasks.w.officialModelAnswer = 'Model answers.' }],
     ['source', value => { value.sources.sourceType = '模拟题' }],
     ['new field', value => { value.content.questions['question:21'].media = [] }],
+    ['paper source', value => { value.paper.source = 'other' }],
+    ['negation', value => { value.content.questions['question:21'].stem = "What didn't the students get?" }],
+    ['affix', value => { value.content.groups['group:a'].passage.paragraphs[0].text = 'In 2019 the students recieved a prize for their homework.' }],
+    ['Chinese instruction', value => { value.content.writingTasks.w.instruction = '选出错误答案' }],
+    ['listening audio', (_asset, whole) => { whole.consumption.listeningAudio.sha256 = 'sha256:other' }],
+    ['listening segments', (_asset, whole) => { whole.consumption.listeningAudio.segments[0].end = 6 }],
+    ['listening transcript', (_asset, whole) => { whole.analysisSidecars['listening-analysis-v1.json'].materials.m1.transcript = 'W: Where is the ball?' }],
   ]) {
     const result = edit(change)
     assert.equal(result.allowed, false, name)
@@ -58,6 +75,9 @@ test('more than two changed words in one string, or a long rewrite of one word, 
   assert.equal(spellingEdit('the cat sat on mat', 'teh cta sta on mat'), null)
   assert.equal(spellingEdit('environment', 'surroundings'), null)
   assert.deepEqual(spellingEdit('the colour', 'the color'), [{ from: 'colour', to: 'color' }])
+  assert.equal(spellingEdit('Which statement is true?', "Which statement isn't true?"), null)
+  assert.equal(spellingEdit('It is likely.', 'It is unlikely.'), null)
+  assert.equal(spellingEdit('选出正确答案', '选出错误答案'), null)
 })
 
 test('the walk report is bound to the paper and revision, clean, and digested by the server', () => {

@@ -2,8 +2,6 @@
 // Owner 2026-12-09). The server, not the caller, decides whether a repaired revision of a
 // public paper only changed what an agent may publish: lecture analysis, layout and PDFs,
 // and small spelling fixes in visible text. Everything else stays with the Owner (S3).
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 
@@ -14,8 +12,15 @@ function hardPublishError(code, message, status, extra = {}) {
 // Visible prose where a spelling fix is allowed. Answers, model answers, ids, numbers,
 // labels, media digests and every other leaf are locked.
 const TEXT_KEYS = new Set(['text', 'stem', 'title', 'instruction'])
-// Free to change: lecture analysis and layout; `paper` carries the new asset version.
-const FREE_TOP_LEVEL = new Set(['analysis', 'layoutTree', 'paper', 'schemaVersion'])
+// Free to change, by path from the preview payload root: lecture analysis (except
+// listening, whose materials carry the transcript), layout, and per-version identities.
+const FREE_PATHS = new Set(['paperAsset.analysis', 'paperAsset.layoutTree', 'paperAsset.paper.assetVersion',
+  'paperAsset.paper.status', 'consumption.sourceAssetVersion', 'consumption.sourceAssetDigest',
+  'consumption.listeningAudio.url'])
+const FREE_SIDECARS = /^analysisSidecars\.(?!listening-)[a-z0-9-]+-analysis-v\d+\.json$/u
+// Meaning flips that stay within three characters: negation and edge affixes.
+const NEGATION = /^(?:not|no|nor|never|none|nobody|nothing|neither|cannot)$|n['’]t$/iu
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 export const AGENT_HARD_PUBLISH_LIMITS = Object.freeze({ wordsPerString: 2, charsPerWord: 3, editsPerPaper: 20 })
 
 function editDistance(a, b) {
@@ -39,7 +44,11 @@ export function spellingEdit(before, after) {
   const changed = []
   for (let index = 0; index < a.length; index++) {
     if (a[index] === b[index]) continue
-    if (/\d/u.test(a[index]) || /\d/u.test(b[index])) return null
+    if (/\d/u.test(a[index]) || /\d/u.test(b[index]) || CJK.test(a[index]) || CJK.test(b[index])) return null
+    const [x, y] = [a[index], b[index]].map(word => word.toLowerCase().replace(/^[^\p{L}]+|[^\p{L}'’]+$/gu, ''))
+    if (NEGATION.test(x) || NEGATION.test(y)) return null
+    // An added or removed prefix or suffix (likely/unlikely, is/isn't) changes meaning.
+    if (x !== y && (x.startsWith(y) || y.startsWith(x) || x.endsWith(y) || y.endsWith(x))) return null
     const distance = editDistance(a[index], b[index])
     if (distance > AGENT_HARD_PUBLISH_LIMITS.charsPerWord) return null
     changed.push({ from: a[index], to: b[index] })
@@ -47,7 +56,8 @@ export function spellingEdit(before, after) {
   return changed.length <= AGENT_HARD_PUBLISH_LIMITS.wordsPerString ? changed : null
 }
 
-// Compares the public asset with the candidate asset. Returns { allowed, locked, edits }:
+// Compares the preview payload ({ paperAsset, analysisSidecars, consumption }) of the
+// current public revision with the candidate's. Returns { allowed, locked, edits }:
 // `locked` lists the first paths that changed outside the allowed categories.
 export function classifyAgentHardPublication(current, candidate) {
   const locked = [], edits = []
@@ -70,8 +80,9 @@ export function classifyAgentHardPublication(current, candidate) {
       const keys = Object.keys(a)
       if (keys.length !== Object.keys(b).length || keys.some(name => !Object.hasOwn(b, name))) { lock(where, 'fields changed'); return }
       for (const name of keys) {
-        if (!where && FREE_TOP_LEVEL.has(name)) continue
-        walk(a[name], b[name], where ? `${where}.${name}` : name, name)
+        const next = where ? `${where}.${name}` : name
+        if (FREE_PATHS.has(next) || FREE_SIDECARS.test(next)) continue
+        walk(a[name], b[name], next, name)
       }
       return
     }
@@ -122,7 +133,7 @@ export function assertAgentHardPublishAllowed(classification) {
 
 // Shared by both promotion services: validate, classify against the current public
 // version, and record the request before the publication starts.
-export function prepareAgentHardPublication({ store, openDatabase, paperAssetsDir, paperId, revisionId, input, actor }) {
+export function prepareAgentHardPublication({ store, openDatabase, paperId, revisionId, input, actor }) {
   const parsed = agentHardPublishInput(input, paperId, revisionId)
   const db = openDatabase({ readOnly: true })
   let current
@@ -130,12 +141,32 @@ export function prepareAgentHardPublication({ store, openDatabase, paperAssetsDi
   if (current?.visibility !== 'public') {
     throw hardPublishError('AGENT_HARD_PUBLISH_NOT_PUBLIC', 'Only a repair of a public paper; the Owner publishes a new paper', 409)
   }
-  const currentAsset = JSON.parse(readFileSync(path.join(paperAssetsDir, paperId, 'versions', current.versionName, 'paper-asset.json'), 'utf8'))
-  const candidateAsset = store.productPreviewForRevision(revisionId).preview.paperAsset
-  const classification = { ...classifyAgentHardPublication(currentAsset, candidateAsset), fromVersion: current.versionName }
+  const receiptRow = store.currentPublicationReceipts([current]).get(paperId)
+  const ownerRequired = message => hardPublishError('AGENT_HARD_PUBLISH_OWNER_REQUIRED', message, 409)
+  if (!receiptRow?.revisionId) throw ownerRequired('The current public version has no review revision to compare with')
+  const before = store.getRevision(receiptRow.revisionId), after = store.getRevision(revisionId)
+  // Raw source documents (question and answer PDFs, audio) are not a lecture or layout fix.
+  if (!before || !after || before.sourceDigest !== after.sourceDigest) throw ownerRequired('The source documents changed')
+  let previews
+  try {
+    previews = [receiptRow.revisionId, revisionId].map(id => {
+      const { preview } = store.productPreviewForRevision(id)
+      return { paperAsset: preview.paperAsset, analysisSidecars: preview.analysisSidecars ?? {}, consumption: preview.consumption }
+    })
+  } catch (cause) { throw Object.assign(ownerRequired('A preview to compare is unavailable'), { cause }) }
+  const classification = { ...classifyAgentHardPublication(...previews), fromVersion: current.versionName,
+    fromRevisionId: receiptRow.revisionId }
   assertAgentHardPublishAllowed(classification)
   const receipt = { paperId, revisionId, actor, classification, walkReportSha256: parsed.walkReportSha256, walkReport: parsed.walkReport }
   store.recordAgentHardPublication({ ...receipt, status: 'requested' })
-  return { publish: parsed.publish, settle: result => store.recordAgentHardPublication({ ...receipt,
+  // Re-run under the publication admission lock: an Owner rollback in between must win.
+  const precondition = bank => {
+    const now = getCurrentCanonicalPublication(bank, paperId)
+    if (now?.visibility !== 'public' || now.versionName !== current.versionName
+      || now.publicationDigest !== current.publicationDigest) {
+      throw hardPublishError('AGENT_HARD_PUBLISH_CURRENT_CHANGED', 'The public version changed after classification', 409)
+    }
+  }
+  return { publish: parsed.publish, precondition, settle: result => store.recordAgentHardPublication({ ...receipt,
     operationId: result?.operationId ?? null, status: result?.status ?? 'unknown' }), classification }
 }

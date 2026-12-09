@@ -190,7 +190,18 @@ try {
 
   // Spec S8 / D8: the walkthrough agent hard-publishes a repair of a public paper only
   // when the server finds no locked change, with a clean walk report bound to it.
-  const third = makeReviewRoot(path.join(directory, 'public-3'), publicId, 'agent repaired source 3')
+  // Changed raw source documents always go to the Owner.
+  const newSource = makeReviewRoot(path.join(directory, 'public-3-source'), publicId, 'agent replaced source 3')
+  const newSourceRevision = finalizeReviewFixture({ directory: newSource.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(newSource.reviewRoot) }).revision
+  const newSourceReport = { paperId: publicId, revisionId: newSourceRevision.id, blockers: 0, layoutFailures: 0 }
+  const sourceRefused = await post({ bundleDigest: newSourceRevision.bundleDigest, rendererBuildId: newSourceRevision.rendererBuildId,
+    walkReport: newSourceReport, walkReportSha256: digestJson(newSourceReport) }, agentHeaders,
+  `${started.origin}/api/import-agent-reviews/papers/${publicId}/revisions/${newSourceRevision.id}/agent-hard-publish`)
+  assert.equal(sourceRefused.status, 409)
+  assert.equal((await sourceRefused.json()).code, 'AGENT_HARD_PUBLISH_OWNER_REQUIRED')
+  // The same sources, re-rendered: nothing locked changed.
+  const third = makeReviewRoot(path.join(directory, 'public-3'), publicId, 'agent repaired source 2')
   const thirdRevision = finalizeReviewFixture({ directory: third.reviewRoot, output, store, approve: false,
     projection: freezeReviewFixture(third.reviewRoot) }).revision
   const hardUrl = `${started.origin}/api/import-agent-reviews/papers/${publicId}/revisions/${thirdRevision.id}/agent-hard-publish`

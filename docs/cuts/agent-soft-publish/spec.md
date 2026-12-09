@@ -191,6 +191,10 @@ D8 不依赖它：D8 只发已公开卷的返修，这类卷都有上一公开�
 `{ bundleDigest, rendererBuildId, walkReport, walkReportSha256 }`（摘要用 `digestJson`）。
 放行后复用现有 Owner 公开发布路径（同一发布位、幂等和中断恢复），收据记 `actor`、类别判定结果和走查报告摘要
 （表 `import_review_agent_hard_publications`，每个版本一行，先记 requested 再记结果）。
+比较对象是当前公开版对应的审核版本与新版的预览载荷（卷文件、讲评附件、consumption 含听力音频摘要和分段），
+原始源文件摘要（`sourceDigest`）必须相同；听力讲评附件整份锁定（其中带原文稿）。发布前在发布准入锁内再核一次
+当前公开版仍是判定时那一版，Owner 在这之间回滚则拒绝。发布会以导题账号名义记下公开批准；中断后令牌可用它重发，
+发出的仍是判定过的同一版本。
 Owner 有每日清单：`GET /api/import-reviews/agent-hard-publications?since=` 列出 Agent 硬发布的卷、版本、类别和报告摘要，
 卷详情页照常给 S7「回滚」按钮。结果不明时不重发，报 operationId 给 Owner。
 

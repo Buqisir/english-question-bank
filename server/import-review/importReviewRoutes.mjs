@@ -1053,6 +1053,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const { failureMessage: _internalMessage, ...promotion } = result.promotion ?? {}
     context.sendJson(response, result.status === 'failed' ? 409 : result.status === 'publishing' ? 202 : 200, {
       status: result.status, promotion, classification: result.classification,
+      ...(result.status === 'failed' ? { code: result.failure?.failureCode ?? result.promotion?.failureCode ?? 'IMPORT_REVIEW_PROMOTION_FAILED' } : {}),
       ...(result.operationId ? { operationId: result.operationId } : {}),
     })
   })))

@@ -4035,7 +4035,10 @@ export function createImportReviewStore({
       db.prepare(`INSERT INTO import_review_agent_hard_publications
         (paper_id, revision_id, operation_id, actor, status, classification_json, walk_report_sha256, walk_report_json, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(paper_id, revision_id) DO UPDATE SET status = excluded.status,
+        ON CONFLICT(paper_id, revision_id) DO UPDATE SET
+          status = CASE WHEN status IN ('published', 'idempotent') AND excluded.status = 'requested' THEN status ELSE excluded.status END,
+          classification_json = excluded.classification_json, walk_report_sha256 = excluded.walk_report_sha256,
+          walk_report_json = excluded.walk_report_json,
           operation_id = coalesce(excluded.operation_id, operation_id), updated_at = excluded.updated_at`).run(
         entry.paperId, entry.revisionId, entry.operationId ?? null, entry.actor, entry.status,
         JSON.stringify(entry.classification), entry.walkReportSha256, JSON.stringify(entry.walkReport), now, now)
