@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process'
 import { setPriority } from 'node:os'
 import path from 'node:path'
+import { pruneFilesRoot, removeServiceLock } from './importOpsPrune.mjs'
 
 export const PRUNE_FIRST_DELAY_MS = 60 * 60 * 1000
 export const PRUNE_INTERVAL_MS = 24 * 60 * 60 * 1000
@@ -15,6 +16,16 @@ export function startImportOpsPruneSchedule({
   log = line => console.info(line), spawnProcess = spawn,
 } = {}) {
   if (env.QUESTION_BANK_IMPORT_OPS_PRUNE === 'off') return { stop() {} }
+  const filesRoot = pruneFilesRoot(rootDir, env)
+  const dropLock = (pid, reason) => {
+    try {
+      if (removeServiceLock(filesRoot, { pid })) log(JSON.stringify({ event: 'import-ops-prune-lock-removed', reason, pid }))
+    } catch (error) {
+      log(JSON.stringify({ event: 'import-ops-prune-lock-remove-failed', reason, message: error.message }))
+    }
+  }
+  // A pass killed with the previous service process left its lock behind.
+  dropLock(null, 'startup')
   let timer = null
   let child = null
   let stopped = false
@@ -36,11 +47,14 @@ export function startImportOpsPruneSchedule({
     child.stdout.on('data', chunk => { if (stdout.length < OUTPUT_LIMIT) stdout += chunk })
     child.stderr.on('data', chunk => { if (stderr.length < OUTPUT_LIMIT) stderr += chunk })
     child.once('error', error => log(JSON.stringify({ event: 'import-ops-prune-failed', message: error.message })))
-    child.once('close', code => {
+    const pid = child.pid
+    child.once('close', (code, signal) => {
       child = null
+      // Killed or out of heap: the child could not remove its own lock.
+      if (code !== 0) dropLock(pid, signal || `exit-${code}`)
       let summary = null
       try { summary = JSON.parse(stdout.slice(stdout.indexOf('{'), stdout.lastIndexOf('}') + 1)) } catch { /* keep raw */ }
-      log(JSON.stringify({ event: 'import-ops-prune-pass', exitCode: code,
+      log(JSON.stringify({ event: 'import-ops-prune-pass', exitCode: code, signal,
         ...(summary ? { summary } : { stdout: stdout.slice(0, 4096) }), ...(stderr ? { stderr: stderr.slice(-4096) } : {}) }))
       schedule(intervalMs)
     })
@@ -50,7 +64,11 @@ export function startImportOpsPruneSchedule({
     stop() {
       stopped = true
       if (timer) clearTimeout(timer)
-      child?.kill('SIGTERM')
+      if (child) {
+        const pid = child.pid
+        child.kill('SIGTERM')
+        dropLock(pid, 'service-stop')
+      }
     },
   }
 }

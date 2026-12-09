@@ -18,7 +18,7 @@ import { writeFileSync, renameSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  acquirePruneLock, applyImportOpsPrune, planImportOpsPrune, PRUNE_POLICY_FILE, readPrunePolicy, summarizePrunePlan,
+  acquirePruneLock, applyImportOpsPrune, pruneFilesRoot, planImportOpsPrune, PRUNE_POLICY_FILE, readPrunePolicy, summarizePrunePlan,
 } from '../server/import-review/importOpsPrune.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -31,7 +31,7 @@ if (args.has('--enable-auto') && args.has('--disable-auto')) { console.error('Ch
 const env = process.env
 const options = {
   opsDbPath: env.QUESTION_BANK_IMPORT_OPS_DB || path.join(rootDir, 'data/import-ops.sqlite'),
-  filesRoot: env.QUESTION_BANK_IMPORT_OPS_ROOT || path.join(rootDir, 'data/import-ops/files'),
+  filesRoot: pruneFilesRoot(rootDir, env),
   blobRoot: (env.QUESTION_BANK_FILE_STORE || 'local') === 'local'
     ? env.QUESTION_BANK_BLOB_ROOT || path.join(rootDir, 'data/published-blobs') : null,
   mainDbPaths: [env.QUESTION_BANK_DB || path.join(rootDir, 'data/question-bank.sqlite')],

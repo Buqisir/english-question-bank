@@ -151,6 +151,25 @@ export function acquirePruneLock(filesRoot, { owner = 'cli', reclaimStale = true
   throw pruneError('IMPORT_OPS_PRUNE_LOCKED', `Another prune holds ${lockPath}`)
 }
 
+// The service's daily pass runs the CLI as a child. A child killed by a
+// restart (SIGTERM/SIGKILL) or by the heap cap cannot remove its own lock, so
+// the service removes a lock only when it names that child's pid (after the
+// child ended) or, at startup, a 'service' lock whose pid is gone. Any other
+// lock (a CLI run, a live process) is left alone. Returns true when removed.
+export function removeServiceLock(filesRoot, { pid = null } = {}) {
+  const lockPath = path.join(filesRoot, PRUNE_LOCK_FILE)
+  let holder
+  try { holder = JSON.parse(readFileSync(lockPath, 'utf8')) } catch { return false }
+  if (holder?.owner !== 'service' || !Number.isInteger(holder.pid)) return false
+  if (pid == null ? processAlive(holder.pid) : holder.pid !== pid) return false
+  try { unlinkSync(lockPath) } catch (error) { if (error.code !== 'ENOENT') throw error; return false }
+  return true
+}
+
+export function pruneFilesRoot(rootDir, env = process.env) {
+  return env.QUESTION_BANK_IMPORT_OPS_ROOT || path.join(rootDir, 'data/import-ops/files')
+}
+
 // ---- retention ----------------------------------------------------------------
 
 const KEEP_SQL = `

@@ -30,6 +30,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import { createServer } from 'node:http'
+import { EventEmitter } from 'node:events'
 import { createImportReviewStore, reviewBundleDigest } from '../server/import-review/importReviewStore.mjs'
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
@@ -251,15 +252,72 @@ try {
   const spawned = []
   const off = startImportOpsPruneSchedule({ rootDir, env: { QUESTION_BANK_IMPORT_OPS_PRUNE: 'off' }, spawnProcess: (...a) => spawned.push(a) })
   off.stop()
-  const on = startImportOpsPruneSchedule({ rootDir, env: {}, firstDelayMs: 60_000, spawnProcess: (...a) => spawned.push(a) })
+  const scheduleEnv = { QUESTION_BANK_IMPORT_OPS_ROOT: filesRoot }
+  const on = startImportOpsPruneSchedule({ rootDir, env: scheduleEnv, firstDelayMs: 60_000, spawnProcess: (...a) => spawned.push(a) })
   on.stop()
   assert.equal(spawned.length, 0)
+  await serviceLockCleanup(filesRoot, scheduleEnv, Number(deadPid))
   await scanDoesNotStarveWriters()
   await scanStaysWithinMemory()
   await realPaperCheck()
   console.log('verify-import-ops-prune: ok')
 } finally {
   rmSync(root, { recursive: true, force: true })
+}
+
+// A daily pass killed with the service (deploy restart) or by its heap cap
+// cannot remove its own lock. The service removes only a 'service' lock whose
+// pid is gone at startup, or its own child's lock once that child ended; a CLI
+// lock or a live holder is never touched.
+async function serviceLockCleanup(filesRoot, env, deadPid) {
+  const lockPath = path.join(filesRoot, '.prune.lock')
+  const lock = (pid, owner) => writeFileSync(lockPath, JSON.stringify({ pid, owner, at: new Date().toISOString() }))
+  const logs = []
+  const start = spawnProcess => startImportOpsPruneSchedule({ rootDir, env, firstDelayMs: 1, intervalMs: 60_000,
+    log: line => logs.push(JSON.parse(line)), spawnProcess })
+  const never = () => { throw new Error('no pass expected') }
+
+  lock(deadPid, 'cli')
+  start(never).stop()
+  assert.ok(existsSync(lockPath), 'a CLI lock is never removed by the service')
+  lock(process.pid, 'service')
+  start(never).stop()
+  assert.ok(existsSync(lockPath), 'a live service lock stays')
+  lock(deadPid, 'service')
+  start(never).stop()
+  assert.ok(!existsSync(lockPath), 'startup removes the lock of a pass killed with the previous service')
+  assert.equal(logs.at(-1).reason, 'startup')
+
+  // A child that dies without releasing (signal or heap) has its lock removed;
+  // a lock it did not create (exit 3, someone else holds it) stays.
+  const fakeChild = () => {
+    const child = new EventEmitter()
+    child.pid = 900000 + Math.floor(Math.random() * 1000)
+    child.stdout = new EventEmitter()
+    child.stderr = new EventEmitter()
+    child.kill = signal => { child.killed = signal }
+    return child
+  }
+  for (const [code, signal, ownsLock, removed] of [[null, 'SIGKILL', true, true], [134, null, true, true], [3, null, false, false]]) {
+    let child
+    const schedule = start(() => (child = fakeChild()))
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.ok(child, 'the pass started')
+    if (ownsLock) lock(child.pid, 'service')
+    else lock(process.pid, 'cli')
+    child.emit('close', code, signal)
+    schedule.stop()
+    assert.equal(!existsSync(lockPath), removed, `close ${code ?? signal}: lock removed = ${removed}`)
+    rmSync(lockPath, { force: true })
+  }
+  // Service stop kills the running pass and removes its lock.
+  let child
+  const schedule = start(() => (child = fakeChild()))
+  await new Promise(resolve => setTimeout(resolve, 20))
+  lock(child.pid, 'service')
+  schedule.stop()
+  assert.equal(child.killed, 'SIGTERM')
+  assert.ok(!existsSync(lockPath), 'stopping the service removes the killed pass lock')
 }
 
 async function realPaperCheck() {
