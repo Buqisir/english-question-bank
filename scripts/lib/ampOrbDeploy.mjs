@@ -46,17 +46,31 @@ export const EQB_RELEASE_BOOTSTRAP_COMPLETION_SCHEMA_VERSION = 'eqb-release-boot
 export const EQB_RELEASE_BOOTSTRAP_ABANDONMENT_SCHEMA_VERSION = 'eqb-release-bootstrap-abandonment-v2'
 export const EQB_RELEASE_BOOTSTRAP_CANCELLATION_SCHEMA_VERSION = 'eqb-release-bootstrap-cancellation-v1'
 export const EQB_MAINTENANCE_INSTALL_READINESS_SCHEMA_VERSION = 'eqb-maintenance-install-readiness-v1'
+// Health check O1 (2026-12-09): every module that runs DDL against the three
+// snapshotted databases at startup is listed, so its schema changes are classified
+// (scripts/verify-amp-orb-deploy.mjs checks the list stays complete).
 export const EQB_PERSISTENCE_AUTHORITY_PATHS = Object.freeze([
   'data/sql',
+  'server/agent-api/agentSubmissions.mjs',
+  'server/agent-api/agentTokens.mjs',
   'server/api.mjs',
   'server/auth/auth.mjs',
   'server/draft-paper/draftPaperStore.mjs',
   'server/import-review/importReviewStore.mjs',
+  'server/import-review/promotionOperationStore.mjs',
+  'server/import-review/reviewCompatibilitySchema.mjs',
+  'server/listening-notebook/store.mjs',
+  'server/listening-rec/attempts.mjs',
   'server/my-space/mySpace.mjs',
+  'server/paper-canonical/groupOwnership.mjs',
+  'server/paper-canonical/groupOwnershipAssets.mjs',
+  'server/paper-canonical/publicationSchema.mjs',
   'server/paper-import/publisher.mjs',
   'server/paper-import/storage.mjs',
+  'server/search/searchSidecars.mjs',
   'server/source-intake/sourceIntakeStore.mjs',
   'server/user-data',
+  'server/vocabulary-notebook/store.mjs',
   'server/vocabulary/vocabularyStore.mjs',
 ])
 export const EQB_HOST_CONFIGURATION_PATHS = Object.freeze([
