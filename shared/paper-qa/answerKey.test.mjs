@@ -28,6 +28,11 @@ test('names, I and acronyms keep their capital mid-sentence', () => {
   assert.deepEqual(checkGrammarAnswerCase({ paragraphs, answers: { 60: 'Monday', 61: 'I', 62: 'UN' } }), [])
 })
 
+test('a capitalized hint asks for a proper adjective, which keeps its capital', () => {
+  const paragraphs = ['He loves __56__ (China) food and __57__ (Europe) cities, but __58__ (compare) with them ours are small.']
+  assert.deepEqual(checkGrammarAnswerCase({ paragraphs, answers: { 56: 'Chinese', 57: 'European', 58: 'Compared' } }).map((finding) => finding.questionNo), [58])
+})
+
 test('alternatives are checked one by one and get no single suggestion', () => {
   const paragraphs = ['the countries __62__ had higher BMIs']
   const [finding] = checkGrammarAnswerCase({ paragraphs, answers: new Map([[62, 'Studied/studied']]) })

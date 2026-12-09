@@ -46,6 +46,10 @@ export function checkGrammarAnswerCase({ paragraphs, answers }) {
       if (typeof answer !== 'string' || !answer.trim()) continue
       const before = text.slice(0, match.index)
       if (SENTENCE_END.test(before)) continue
+      // A capitalized hint after the blank ("__56__ (China) food" → Chinese) asks for a proper
+      // adjective, which keeps its capital.
+      const hint = /^\s*[(（]\s*([^)）]*)[)）]/u.exec(text.slice(match.index + match[0].length))
+      if (hint && /^\p{Lu}/u.test(hint[1])) continue
       const capitalized = alternatives(answer).filter((part) => /^\p{Lu}/u.test(part))
         .filter((part) => !isExempt(part.split(/\s+/u)[0], paragraphs))
       if (!capitalized.length) continue
