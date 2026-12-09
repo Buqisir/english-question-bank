@@ -64,7 +64,7 @@ test('A1 on the effective materialization: a grammar answer capitalized mid-sent
   assert.match(issues[0].message, /compared/u)
 })
 
-test('A1: a proper adjective from a capitalized prompt is only a candidate; sentence-initial answers pass', async () => {
+test('A1: a proper adjective from a capitalized prompt and a sentence-initial answer pass', async () => {
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const issues = dataQaIssues({
     groups: [{ family: 'grammar-fill', blocks: [{ kind: 'paragraph', content: [
@@ -76,6 +76,7 @@ test('A1: a proper adjective from a capitalized prompt is only a candidate; sent
     ] }],
     answers: [{ questionId: 'q56', value: 'Chinese' }, { questionId: 'q57', value: 'What' }],
   })
-  assert.deepEqual(issues.map((issue) => [issue.ruleId, issue.level]), [['A1.grammar-answer-capitalized-mid-sentence', 'candidate']])
-  assert.doesNotMatch(issues[0].message, /chinese/u)
+  // answerKey.mjs exempts a capitalized hint itself since f14c6bd4; the prompt fallback in
+  // dataQaIssues only ever lowers a finding, so neither reports here.
+  assert.deepEqual(issues, [])
 })
