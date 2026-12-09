@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createExportImplementation } from '../server/exports/exportImplementation.mjs'
@@ -56,9 +56,6 @@ try {
     exportDir: tempExportDir,
     getQuestionGroupDetail: detailForGroup,
     buildPrintHtml: htmlSummary,
-    renderPrintPdf({ html, pdfPath }) {
-      writeFileSync(pdfPath, Buffer.from(`pdf:${html}`))
-    },
     timestampPrefix: () => fixture.fixedTimestampPrefix,
   })
 
@@ -67,11 +64,8 @@ try {
     implementation.exportPrintHtml(fixture.inputs.printHtml),
     fixture.expected.printHtml,
   )
-  assertResult(
-    'print PDF',
-    implementation.exportPrintPdf(fixture.inputs.printPdf),
-    fixture.expected.printPdf,
-  )
+  // 2026-12-09 (体检 S5/B6): the Vivliostyle PDF export left with @vivliostyle/cli.
+  verifier.assert(!('exportPrintPdf' in implementation), 'implementation exposes no Vivliostyle PDF export')
 } finally {
   rmSync(tempExportDir, { recursive: true, force: true })
 }
@@ -82,7 +76,9 @@ const apiSource = readText(root, 'server/api.mjs')
 const routesSource = readText(root, 'server/exports/exportRoutes.mjs')
 const implementationSource = readText(root, 'server/exports/exportImplementation.mjs')
 
-for (const name of ['exportPrintHtml', 'exportPrintPdf']) {
+verifier.assert(!/execFileSync|\.bin', 'vivliostyle'/.test(implementationSource), 'implementation no longer shells out to Vivliostyle')
+
+for (const name of ['exportPrintHtml']) {
   verifier.assert(!new RegExp(`function\\s+${name}\\s*\\(`).test(apiSource), `api no longer defines ${name}`)
   verifier.assert(implementationSource.includes(`function ${name}(`), `implementation defines ${name}`)
   verifier.assert(!routesSource.includes(`context.${name}`), `export routes do not call context.${name}`)

@@ -1,16 +1,13 @@
 #!/usr/bin/env node
 /**
- * Verification: Print renderer HTML generation, CSS contract, Vivliostyle smoke test.
+ * Verification: Print renderer HTML generation and CSS contract.
  */
 
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { paperFontStack } from '../shared/papersurface/paperFonts.mjs'
 import { existsSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { proxyFreeEnv } from './lib/proxyFreeEnv.mjs'
 
 let passed = 0, failed = 0
 function assert(name, condition, detail) {
@@ -335,41 +332,9 @@ console.log('\nTest 4: Handout style')
   assert('group-meta visible in handout CSS', html.includes('.group-meta'), '')
 }
 
-// --- Test 5: Vivliostyle smoke test ---
-console.log('\nTest 5: Vivliostyle CLI smoke test')
-{
-  const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
-  const vivliostylePaths = [
-    path.join(rootDir, 'node_modules', '.bin', 'vivliostyle'),
-    path.join(rootDir, 'server', 'node_modules', '.bin', 'vivliostyle'),
-  ]
-  let vivliostyleBin = null
-  for (const p of vivliostylePaths) {
-    if (existsSync(p)) { vivliostyleBin = p; break }
-  }
-
-  if (!vivliostyleBin) {
-    console.log('  ⊘ SKIP: vivliostyle CLI not installed (install with: npm install @vivliostyle/cli)')
-    console.log('    This is expected in CI or dev environments without Vivliostyle.')
-  } else {
-    const html = buildPrintHtml({ title: 'Smoke Test', versionType: 'student', printStyle: 'exam', items, blocks, questionNumberStart: 1 })
-    const tempDir = mkdtempSync(path.join(tmpdir(), 'print-smoke-'))
-    const htmlPath = path.join(tempDir, 'test.html')
-    const pdfPath = path.join(tempDir, 'test.pdf')
-    writeFileSync(htmlPath, html)
-    try {
-      execFileSync(vivliostyleBin, ['build', htmlPath, '-o', pdfPath], { timeout: 60000, env: proxyFreeEnv() })
-      const pdfBytes = readFileSync(pdfPath)
-      assert('PDF generated', pdfBytes.length > 0, `size: ${pdfBytes.length}`)
-      assert('PDF starts with %PDF', pdfBytes.slice(0, 4).toString() === '%PDF', '')
-    } catch (error) {
-      console.log(`  ⊘ SKIP: vivliostyle build failed: ${error.message}`)
-      console.log('    This may be due to missing browser/chromium dependency.')
-    } finally {
-      rmSync(tempDir, { recursive: true, force: true })
-    }
-  }
-}
+// --- Test 5 (removed 2026-12-09, 体检 S5/B6): the Vivliostyle CLI smoke test left
+// with @vivliostyle/cli. No route prints buildPrintHtml output through Vivliostyle;
+// paper PDFs come from the draft-paper Paged.js + Chromium pipeline and its checks.
 
 // --- Test 8: REAL paper-2026-i asset payload (PA F2 — no synthetic-only fixtures) ---
 // I10 fake-green lesson: a verifier fed synthetic strings can pass while real
@@ -534,34 +499,7 @@ console.log('\nTest 8: Real paper-2026-i asset payload — behavioral blank coun
       assert('renderer-local legacy .passage-letter CSS rule remains retired', !buildPrintHtml({ title: 'CSS', versionType: 'student', printStyle: 'exam', items: [], blocks: [], questionNumberStart: 1 }).includes('.passage-letter {'), '')
     }
 
-    // --- Test 9: real-PDF byte-level smoke from the REAL payload HTML ---
-    console.log('\nTest 9: Real paper-2026-i payload → Vivliostyle PDF byte smoke')
-    const vivliostylePaths = [
-      path.join(rootDir, 'node_modules', '.bin', 'vivliostyle'),
-      path.join(rootDir, 'server', 'node_modules', '.bin', 'vivliostyle'),
-    ]
-    let vivliostyleBin = null
-    for (const p of vivliostylePaths) {
-      if (existsSync(p)) { vivliostyleBin = p; break }
-    }
-    if (!vivliostyleBin) {
-      console.log('  ⊘ SKIP: vivliostyle CLI not installed (install with: npm install @vivliostyle/cli)')
-    } else {
-      const tempDir = mkdtempSync(path.join(tmpdir(), 'print-real-asset-smoke-'))
-      const htmlPath = path.join(tempDir, 'real.html')
-      const pdfPath = path.join(tempDir, 'real.pdf')
-      try {
-        writeFileSync(htmlPath, html)
-        execFileSync(vivliostyleBin, ['build', htmlPath, '-o', pdfPath], { timeout: 60000, stdio: 'pipe', env: proxyFreeEnv() })
-        const pdfBytes = readFileSync(pdfPath)
-        assert('real-asset PDF generated', pdfBytes.length > 0, `size: ${pdfBytes.length}`)
-        assert('real-asset PDF starts with %PDF', pdfBytes.slice(0, 4).toString() === '%PDF', '')
-      } catch (error) {
-        console.log(`  ⊘ SKIP: vivliostyle build failed: ${error.message}`)
-      } finally {
-        rmSync(tempDir, { recursive: true, force: true })
-      }
-    }
+    // --- Test 9 (removed 2026-12-09, 体检 S5/B6): Vivliostyle PDF byte smoke, see Test 5.
   }
 }
 

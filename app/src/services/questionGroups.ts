@@ -329,13 +329,13 @@ export async function exportPrintHtml(input: PrintExportInput): Promise<PrintExp
  * Pure function for use by exportPrintPdf and verification scripts.
  *
  * Precedence:
- *   1. Vivliostyle / 503 (renderer not installed) — most specific.
+ *   1. 503 (renderer unavailable or busy) — most specific.
  *   2. 404 / "not found" — route missing (likely stale backend process).
  *   3. Other 5xx — generic wrapper.
  */
 export function mapPrintPdfError(status: number, rawMessage: string): string {
-  if (status === 503 || /vivliostyle/i.test(rawMessage)) {
-    return '精排 PDF 渲染器未就绪：请在 server 目录运行 npm install 以安装 @vivliostyle/cli'
+  if (status === 503) {
+    return '精排 PDF 渲染器暂时不可用，请稍后再试'
   }
   if (status === 404 || /not\s*found/i.test(rawMessage)) {
     return '后端未加载精排 PDF 路由，请重启题库 API 服务（旧进程可能还在监听）'

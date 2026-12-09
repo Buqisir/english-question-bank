@@ -16,7 +16,7 @@
  *      plain .ts file but not a .tsx component's JSX).
  *   3. Server — print-renderer.mjs (covers PDF / 工作台 A4 预览 / 草稿卷预览
  *      in one call — all three wrap this module's output unchanged), both
- *      imageMode: 'web' (browser surfaces) and 'file' (Vivliostyle PDF).
+ *      imageMode: 'web' (browser surfaces) and 'file' (same-directory print input).
  * Plus:
  *   - MF-4 invariant re-asserted against PUBLISHED paper-assets (the
  *     import-time version lives in
@@ -39,12 +39,9 @@
  *     verify-print-renderer.mjs).
  */
 
-import { existsSync, readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
-import { tmpdir } from 'node:os'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { createVerifier, repoRootFrom } from './lib/verifyScope.mjs'
-import { proxyFreeEnv } from './lib/proxyFreeEnv.mjs'
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const root = repoRootFrom(import.meta.url)
@@ -244,44 +241,8 @@ section('4. Server — print-renderer.mjs (web + file imageMode)')
         assert(html.includes(`<img src="${images[0]?.relativeName}"`), `${paperId}/${entry.groupId} (file): print HTML <img> src matches the collected relativeName exactly`)
         assert(images[0]?.absoluteSourcePath === path.join(paperAssetsDir, paperId, 'latest', 'figures', entry.file), `${paperId}/${entry.groupId} (file): the collected image's absoluteSourcePath points at the real on-disk PNG`)
 
-        // Real end-to-end: build the PDF the way exportPrintPdf/
-        // exportDraftPaperPdf actually do (copy the image into the SAME
-        // tempdir as the HTML, THEN run Vivliostyle), and compare against
-        // a CONTROL run that skips the copy (reproducing the exact broken
-        // case this check exists to catch). The real PDF must come out
-        // meaningfully larger — proof the PNG's bytes are actually
-        // embedded, not just referenced by a src string that resolves to
-        // nothing.
-        const vivliostyleBin = [
-          path.join(root, 'node_modules/.bin/vivliostyle'),
-          path.join(root, 'server/node_modules/.bin/vivliostyle'),
-          path.join(root, 'app/node_modules/.bin/vivliostyle'),
-        ].find((p) => existsSync(p))
-        if (!vivliostyleBin) {
-          console.log(`  ⋆ SKIP: vivliostyle CLI not found -- real end-to-end PDF-embed check skipped for ${paperId}/${entry.groupId} (verify-print-renderer.mjs's own Vivliostyle smoke test already requires it elsewhere; not re-asserting the dependency here)`)
-        } else {
-          const buildPdf = ({ copyImage }) => {
-            const dir = mkdtempSync(path.join(tmpdir(), 'verify-figure-render-pdf-'))
-            try {
-              const htmlPath = path.join(dir, 'paper.html')
-              const pdfPath = path.join(dir, 'paper.pdf')
-              writeFileSync(htmlPath, html)
-              if (copyImage) {
-                writeFileSync(path.join(dir, images[0].relativeName), readFileSync(images[0].absoluteSourcePath))
-              }
-              execFileSync(vivliostyleBin, ['build', htmlPath, '-o', pdfPath], { timeout: 60000, env: proxyFreeEnv() })
-              return readFileSync(pdfPath).length
-            } finally {
-              rmSync(dir, { recursive: true, force: true })
-            }
-          }
-          const realPdfSize = buildPdf({ copyImage: true })
-          const brokenControlPdfSize = buildPdf({ copyImage: false })
-          assert(
-            realPdfSize > brokenControlPdfSize + 20000,
-            `${paperId}/${entry.groupId} (file): PDF with the image actually copied in is meaningfully larger than the broken-reference control (real=${realPdfSize} control=${brokenControlPdfSize}) -- proves the PNG bytes are really embedded`,
-          )
-        }
+        // 2026-12-09 (体检 S5/B6): the Vivliostyle PDF-embed sub-check left with
+        // @vivliostyle/cli; no route prints this HTML through Vivliostyle any more.
       }
 
       // SW-2: figure sizing rules present in the emitted <style> block.
