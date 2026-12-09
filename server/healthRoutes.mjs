@@ -65,15 +65,18 @@ function readOnly(open, use) {
   }
 }
 
-// The newest current public publication and the files its publish report commits.
+// The newest current publication (public preferred) and the files its publish report
+// commits. Staff-only (soft-published) papers still prove formal storage is readable;
+// whether any paper is public is an editorial state, reported but not a readiness gate.
 function samplePublication(db) {
   const row = db.prepare(`
-    SELECT p.paper_id AS paperId, p.version_name AS versionName, r.publish_report_json AS report
+    SELECT p.paper_id AS paperId, p.version_name AS versionName, p.visibility AS visibility,
+      r.publish_report_json AS report
     FROM canonical_paper_publications p
     LEFT JOIN paper_import_runs r
       ON r.paper_id = p.paper_id AND r.asset_version = p.source_asset_version AND r.status = 'published'
-    WHERE p.is_current = 1 AND p.visibility = 'public'
-    ORDER BY p.created_at DESC, p.paper_id
+    WHERE p.is_current = 1 AND p.visibility IN ('public', 'staff')
+    ORDER BY p.visibility = 'public' DESC, p.created_at DESC, p.paper_id
     LIMIT 1
   `).get()
   if (!row) return null
@@ -82,6 +85,7 @@ function samplePublication(db) {
   return {
     paperId: row.paperId,
     versionName: row.versionName,
+    isPublic: row.visibility === 'public',
     // Frozen PDF products are optional for a publication; only a committed one is checked.
     productsCommitted: Boolean(report?.pdfProducts),
     storage: report?.fileStorage || null,
@@ -130,7 +134,7 @@ export async function runReadinessChecks({ openDatabase, openUserDatabase, impor
     const db = new DatabaseSync(importOpsDbPath, { readOnly: true })
     try { return db.prepare('SELECT 1 AS ok').get().ok === 1 } finally { db.close() }
   })
-  checks.publicPaper = Boolean(sample)
+  checks.publishedPaper = Boolean(sample)
   if (sample) {
     await attempt('paperFiles', async () => {
       const present = await sampleAssetsPresent(sample, { store: blobStore(), paperAssetsDir })
@@ -141,6 +145,8 @@ export async function runReadinessChecks({ openDatabase, openUserDatabase, impor
     if (checks.paperFiles === 'not-applicable') delete checks.paperFiles
   }
   const ok = Object.values(checks).every(value => value === true)
+  // Informational only (Owner decides hard publishing); never turns readiness red.
+  checks.publicPaper = Boolean(sample?.isPublic)
   return { ok, checks }
 }
 

@@ -312,7 +312,14 @@ if (launched) {
     usersWrite.exec("INSERT INTO users VALUES ('u1')")
     usersWrite.close()
     result = await ready()
-    assert('H. ready is 503 without a public paper', result.status === 503 && result.body.checks.authEnforced === true
+    assert('H. ready is 503 without any current publication', result.status === 503 && result.body.checks.authEnforced === true
+      && result.body.checks.publishedPaper === false && result.body.checks.publicPaper === false, JSON.stringify(result.body))
+    const staffOnly = new DatabaseSync(bankPath)
+    staffOnly.exec("INSERT INTO canonical_paper_publications VALUES ('s1', 'v1', 1, 'staff', 1, '2026-12-08 00:00:00')")
+    staffOnly.close()
+    result = await ready()
+    assert('H. ready is 200 when only staff (soft-published) papers are current; publicPaper is informational',
+      result.status === 200 && result.body.ok === true && result.body.checks.publishedPaper === true
       && result.body.checks.publicPaper === false, JSON.stringify(result.body))
     const bankWrite = new DatabaseSync(bankPath)
     bankWrite.exec(`INSERT INTO canonical_paper_publications VALUES ('p1', 'v1', 3, 'public', 1, '2026-12-09 00:00:00');
