@@ -80,6 +80,30 @@ export function logError(ev, error, fields = {}) {
   emit(process.stderr, ev, { ...currentRequestFields(), ...fields, ...errorFields(error) })
 }
 
+// 体检 B2/S7: the alert watcher (server/monitoring/alertWatcher.mjs) counts
+// finished requests and loop stalls through these hooks. A listener sees only
+// method, route template, status and timings; a throwing listener is ignored.
+const requestListeners = new Set()
+const stallListeners = new Set()
+
+function notify(listeners, payload) {
+  for (const listener of listeners) {
+    try { listener(payload) } catch { /* a listener never breaks logging */ }
+  }
+}
+
+/** Calls `listener({ method, route, status, ms, aborted })` for every finished request. Returns unsubscribe. */
+export function onRequestFinished(listener) {
+  requestListeners.add(listener)
+  return () => requestListeners.delete(listener)
+}
+
+/** Calls `listener({ ms })` for every event-loop stall startEventLoopMonitor detects. Returns unsubscribe. */
+export function onLoopStall(listener) {
+  stallListeners.add(listener)
+  return () => stallListeners.delete(listener)
+}
+
 function newRequestId() {
   return randomBytes(6).toString('hex')
 }
@@ -180,15 +204,17 @@ export function observeRequest(request, response, handler) {
     const route = state.route || fallbackRoute(pathname)
     recentlyFinished.push({ id, method, route, endedAt: performance.now() })
     if (recentlyFinished.length > RECENT_FINISHED_MAX) recentlyFinished.shift()
+    const ms = Math.round(performance.now() - startedAt)
     logEvent('req', {
       reqId: id,
       method,
       route,
       status: response.statusCode,
-      ms: Math.round(performance.now() - startedAt),
+      ms,
       bytes,
       ...(aborted ? { aborted: true } : {}),
     })
+    notify(requestListeners, { method, route, status: response.statusCode, ms, aborted })
   }
   response.once('finish', () => finish(false))
   response.once('close', () => finish(!response.writableFinished))
@@ -222,6 +248,7 @@ export function startEventLoopMonitor({ thresholdMs = 200, intervalMs = 100, sum
     expected = now + intervalMs
     if (lateMs < thresholdMs) return
     const since = now - lateMs - intervalMs
+    notify(stallListeners, { ms: Math.round(lateMs) })
     logEvent('loop-stall', {
       ms: Math.round(lateMs),
       inflight: inflightRequests(),
