@@ -43,6 +43,6 @@ jobs:
         run: |
           [ -n "$NTFY_TOPIC" ] || exit 0
           node -e '
-            const body = JSON.stringify({ topic: process.env.NTFY_TOPIC, title: "EQB 依赖扫描发现新告警", message: "每周依赖扫描未通过：" + process.env.RUN_URL, priority: 3, tags: ["package"] })
+            const body = JSON.stringify({ topic: process.env.NTFY_TOPIC, title: "EQB 每周依赖扫描未通过", message: "有新告警、白名单过期或扫描没跑起来：" + process.env.RUN_URL, priority: 3, tags: ["package"] })
             fetch("https://ntfy.sh", { method: "POST", headers: { "content-type": "application/json" }, body }).then(r => process.exit(r.ok ? 0 : 1))
           '

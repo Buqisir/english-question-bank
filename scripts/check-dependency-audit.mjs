@@ -18,7 +18,7 @@ const allowlistPath = path.join(root, 'docs/ops/dependency-audit-allowlist.json'
 
 function runAudit(command, args, cwd) {
   try {
-    return execFileSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })
+    return execFileSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], timeout: 180_000 })
   } catch (error) {
     // Both tools exit non-zero when they find something; the JSON is still on stdout.
     if (error.stdout) return error.stdout
@@ -30,6 +30,8 @@ const advisoryId = url => String(url || '').split('/').pop()
 
 /** npm audit --json -> [{ scope, advisory, package, severity, title }] */
 export function npmAdvisories(json, scope = 'server') {
+  // A registry failure still prints JSON ({ message, error }) and must not read as "0 advisories".
+  if (json.error || !json.vulnerabilities || !json.metadata) throw new Error(`npm audit did not return a report: ${json.error?.summary || json.message || 'no vulnerabilities/metadata'}`)
   const seen = new Map()
   for (const vulnerability of Object.values(json.vulnerabilities || {})) {
     for (const via of vulnerability.via || []) {
@@ -43,6 +45,7 @@ export function npmAdvisories(json, scope = 'server') {
 
 /** pnpm audit --json -> same shape */
 export function pnpmAdvisories(json, scope = 'app') {
+  if (json.error || !json.advisories || !json.metadata) throw new Error(`pnpm audit did not return a report: ${json.error?.message || json.message || 'no advisories/metadata'}`)
   return Object.values(json.advisories || {}).map(advisory => ({
     scope,
     advisory: advisory.github_advisory_id || advisoryId(advisory.url),

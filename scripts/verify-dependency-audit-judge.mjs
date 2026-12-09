@@ -8,9 +8,13 @@ const npm = npmAdvisories({ vulnerabilities: {
   glob: { via: [{ name: 'glob', url: 'https://github.com/advisories/GHSA-aaaa', severity: 'moderate', title: 't' }] },
   'archiver-utils': { via: ['glob'] },
   ws: { via: [{ name: 'ws', url: 'https://github.com/advisories/GHSA-bbbb', severity: 'high', title: 'w' }] },
-} })
+}, metadata: {} })
 assert.deepEqual(npm.map(entry => `${entry.advisory} ${entry.package}`), ['GHSA-aaaa glob', 'GHSA-bbbb ws'])
-const pnpm = pnpmAdvisories({ advisories: { 1: { github_advisory_id: 'GHSA-cccc', module_name: 'minimatch', severity: 'moderate', title: 'm' } } })
+const pnpm = pnpmAdvisories({ advisories: { 1: { github_advisory_id: 'GHSA-cccc', module_name: 'minimatch', severity: 'moderate', title: 'm' } }, metadata: {} })
+// A registry failure must fail the check, never read as a clean report.
+assert.throws(() => npmAdvisories({ message: 'request to registry failed, reason: connect ECONNREFUSED', error: { code: 'ECONNREFUSED' } }), /did not return a report/u)
+assert.throws(() => npmAdvisories({}), /did not return a report/u)
+assert.throws(() => pnpmAdvisories({ error: { code: 'ERR_PNPM_AUDIT_BAD_RESPONSE', message: 'bad' } }), /did not return a report/u)
 assert.deepEqual(pnpm, [{ scope: 'app', advisory: 'GHSA-cccc', package: 'minimatch', severity: 'moderate', title: 'm' }])
 
 const allowlist = { entries: [
