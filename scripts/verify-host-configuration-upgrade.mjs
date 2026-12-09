@@ -108,7 +108,7 @@ function fixture({ engineMode = 'success', preflightFailure = false, changed = [
       }
       if (command === '/usr/bin/systemctl') return Buffer.from(args[0] === 'is-active' ? 'active\n'
         : args[0] === 'show' ? 'LoadState=not-found\nActiveState=inactive\nMainPID=0\nControlPID=0\nControlGroup=\n' : '')
-      if (command === '/usr/bin/curl') return Buffer.from('')
+      if (command === '/usr/bin/curl') return Buffer.from(args.includes('--write-out') ? '200' : '')
       if (command === '/usr/bin/caddy') { state.reloads++; return Buffer.from('') }
       throw Error(`Unexpected fixture command: ${command}`)
     },

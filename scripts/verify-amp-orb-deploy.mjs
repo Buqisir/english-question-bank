@@ -120,6 +120,7 @@ import {
 import { createVerifier, readText, repoRootFrom } from './lib/verifyScope.mjs'
 import { verifyDeployBarrier } from './lib/verifyDeployBarrier.mjs'
 import { verifyBarrierBootstrap } from './lib/verifyBarrierBootstrap.mjs'
+import { verifyControllerDatabaseFiles } from './lib/verifyControllerDatabaseFiles.mjs'
 import { verifyHostConfigurationUpgrade } from './verify-host-configuration-upgrade.mjs'
 import { CONTROLLED_ENTRY_FILES, buildControlledEntryTat, executeControlledEntryTat } from './lib/controlledEntryTat.mjs'
 
@@ -3418,6 +3419,7 @@ function writeReleaseMarker(root, sha, controllerVersion = EQB_DEPLOY_CONTROLLER
 function controllerFixture({
   failCandidateHealth = false,
   failPostTrafficHealth = false,
+  candidateReadinessStatus = '200',
   failLiveDatabaseOnce = false,
   failSnapshotOnce = false,
   failHostConfigurationReloadOnce = false,
@@ -3640,6 +3642,12 @@ function controllerFixture({
         }
         if (failPostTrafficHealth && state.trafficOpened && currentSha() === newSha) {
           throw new Error('fixture post-traffic health failure')
+        }
+        if (args.includes('--write-out')) {
+          const url = args.at(-1)
+          state.readinessProbes = [...(state.readinessProbes || []), url]
+          if (!url.endsWith('/api/health/ready')) return ''
+          return currentSha() === newSha ? candidateReadinessStatus : '200'
         }
         return ''
       }
@@ -3948,6 +3956,10 @@ assert(deployWorkflow.includes('EQB_DEPLOY_MODE: ${{ needs.plan.outputs.mode }}'
 assert(deployWorkflow.includes('EQB_TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}')
   && /cancel-in-progress: false/u.test(deployWorkflow) && deployWorkflow.includes("&& 'eqb-production-deployment' ||"),
   'deploy workflow queues without cancelling, keeps non-deploying runs out of the shared group and passes the trigger SHA')
+const rollbackWorkflow = readText(ROOT, '.github/workflows/rollback.yml')
+assert(/^concurrency:\n(?:  .*\n|  #.*\n)*?  queue: max$/mu.test(deployWorkflow)
+  && /^concurrency:\n  group: eqb-production-deployment\n  cancel-in-progress: false\n(?:  #.*\n)*  queue: max$/mu.test(rollbackWorkflow),
+  'O1: Deploy and rollback share one group with queue: max, so a waiting rollback is never replaced by a newer Deploy')
 assert(/^  cancel-in-progress: true$/mu.test(readText(ROOT, '.github/workflows/verify.yml')),
   'Verify cancels a superseded run on main and on PRs')
 
@@ -4430,6 +4442,23 @@ for (const unsafeCandidateDirectory of ['app', 'app/public', 'server']) {
   rmSync(unsafeCandidate.root, { recursive: true, force: true })
 }
 
+for (const [status, deploys] of [['503', false], ['000', false], ['500', false], ['401', true], ['404', true]]) {
+  const readiness = controllerFixture({ candidateReadinessStatus: status })
+  const readinessResult = await runController({
+    originalCommand: `deploy ${newSha}`,
+    config: readiness.config,
+    dependencies: readiness.dependencies,
+  })
+  const probes = readiness.state.readinessProbes || []
+  assert(deploys
+    ? readinessResult.exitCode === 0 && readiness.currentSha() === newSha
+    : readinessResult.exitCode === 1 && readiness.currentSha() === oldSha && readinessResult.output.rolledBack,
+  `O2: candidate readiness ${status} ${deploys ? 'keeps the liveness-only standard of a release without the route' : 'fails health and restores the previous release'}`)
+  assert(probes.includes('http://127.0.0.1:8787/api/health/ready')
+    && (!deploys || probes.includes('https://eqbank.cc/api/health/ready')),
+  `O2: readiness is probed locally${deploys ? ' and through Caddy' : ''} (${status})`)
+  rmSync(readiness.root, { recursive: true, force: true })
+}
 const fixedRollback = controllerFixture({ failCandidateHealth: true })
 const fixedRollbackResult = await runController({
   originalCommand: `deploy ${newSha}`,
@@ -5383,12 +5412,44 @@ const bootstrapProtectedBlock = bootstrapSource.slice(
 )
 const bootstrapProtectedPaths = [...bootstrapProtectedBlock.matchAll(/^  (\S+)(?: \\|\))$/gmu)]
   .map((match) => match[1])
+// The one-time legacy baseline and bootstrap scripts validated a fixed historical diff
+// and keep the original path set; health check O1 (2026-12-09) only widened the live set.
+const LEGACY_PERSISTENCE_AUTHORITY_PATHS = [
+  'data/sql',
+  'server/api.mjs',
+  'server/auth/auth.mjs',
+  'server/draft-paper/draftPaperStore.mjs',
+  'server/import-review/importReviewStore.mjs',
+  'server/my-space/mySpace.mjs',
+  'server/paper-import/publisher.mjs',
+  'server/paper-import/storage.mjs',
+  'server/source-intake/sourceIntakeStore.mjs',
+  'server/user-data',
+  'server/vocabulary/vocabularyStore.mjs',
+]
 assert(
   JSON.stringify(PERSISTENCE_AUTHORITY_PATHS) === JSON.stringify(EQB_PERSISTENCE_AUTHORITY_PATHS)
-    && JSON.stringify(baselineProtectedPaths) === JSON.stringify(EQB_PERSISTENCE_AUTHORITY_PATHS)
-    && JSON.stringify(bootstrapProtectedPaths) === JSON.stringify(EQB_PERSISTENCE_AUTHORITY_PATHS),
-  'Orb, baseline, bootstrap, and fixed controller use one exact persistence-authority path set',
+    && LEGACY_PERSISTENCE_AUTHORITY_PATHS.every(entry => EQB_PERSISTENCE_AUTHORITY_PATHS.includes(entry))
+    && JSON.stringify(baselineProtectedPaths) === JSON.stringify(LEGACY_PERSISTENCE_AUTHORITY_PATHS)
+    && JSON.stringify(bootstrapProtectedPaths) === JSON.stringify(LEGACY_PERSISTENCE_AUTHORITY_PATHS),
+  'Orb and fixed controller use one exact persistence-authority path set that covers the legacy baseline set',
 )
+// O1: a server module that creates or alters tables in the snapshotted databases must be
+// a persistence-authority path, or its schema change would deploy as code-only (no
+// snapshot) and leave rollback able to start old code on a migrated database.
+// Modules below keep their own SQLite files, which deploy snapshots do not cover.
+const OWN_DATABASE_FILE_MODULES = new Set([
+  'server/paper-sentence-analysis/analysisStore.mjs',
+  'server/paper-translation/cacheStore.mjs',
+  'server/paper-translation/usageLedger.mjs',
+])
+const schemaModules = execFileSync('git', ['-C', ROOT, 'grep', '-lE',
+  'CREATE (TABLE|INDEX|UNIQUE INDEX|TRIGGER|VIEW)|ALTER TABLE|PRAGMA user_version *=', '--', 'server/*.mjs'],
+{ encoding: 'utf8' }).split('\n').filter(file => file && !/\.test\.mjs$/u.test(file))
+const uncoveredSchemaModules = schemaModules.filter(file => !OWN_DATABASE_FILE_MODULES.has(file)
+  && !EQB_PERSISTENCE_AUTHORITY_PATHS.some(entry => file === entry || file.startsWith(`${entry}/`)))
+assert(uncoveredSchemaModules.length === 0,
+  `every server module with schema DDL is a persistence-authority path (uncovered: ${uncoveredSchemaModules.join(', ') || 'none'})`)
 assert(
   JSON.stringify(HOST_CONFIGURATION_PATHS) === JSON.stringify(EQB_HOST_CONFIGURATION_PATHS)
     && JSON.stringify(STABLE_LAUNCHER_PATHS) === JSON.stringify(EQB_STABLE_LAUNCHER_PATHS),
@@ -6319,7 +6380,8 @@ assert(
 )
 for (const protectedPath of EQB_PERSISTENCE_AUTHORITY_PATHS) {
   assert(
-    controllerSource.includes(`'${protectedPath}'`) && bootstrapSource.includes(protectedPath),
+    controllerSource.includes(`'${protectedPath}'`)
+      && (!LEGACY_PERSISTENCE_AUTHORITY_PATHS.includes(protectedPath) || bootstrapSource.includes(protectedPath)),
     `${protectedPath} is protected in both ordinary deployment and initial bootstrap`,
   )
 }
@@ -6758,4 +6820,5 @@ section('One-time TAT delivery uses the reviewed installer without another state
 await verifyHostConfigurationUpgrade()
 await verifyDeployBarrier(ROOT)
 await verifyBarrierBootstrap(ROOT)
+await verifyControllerDatabaseFiles({ assert, section })
 summary()

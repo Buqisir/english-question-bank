@@ -26,6 +26,11 @@ concurrency:
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
       && 'eqb-production-deployment' || format('eqb-deploy-noop-{0}', github.run_id) }}
   cancel-in-progress: false
+  # Health check O1 (2026-12-09): the default queue keeps one pending run per group and a
+  # newer run replaces it, so a waiting manual rollback could be cancelled by the next
+  # Deploy. queue: max keeps every waiting run (up to 100, FIFO); superseded Deploys
+  # still skip themselves (supersededTrigger) and a rollback pauses later Deploys.
+  queue: max
 env:
   GH_TOKEN: ${{ github.token }}
   # Empty for manual dispatch; see supersededTrigger in scripts/amp-orb-deploy.mjs.

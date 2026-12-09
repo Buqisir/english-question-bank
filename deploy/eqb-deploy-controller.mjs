@@ -17,6 +17,7 @@ import {
   mkdtempSync,
   openSync,
   readFileSync,
+  readSync,
   readdirSync,
   readlinkSync,
   realpathSync,
@@ -58,17 +59,31 @@ export const STABLE_LAUNCHER_PATHS = Object.freeze([
   'deploy/eqb-deploy-transport',
   'deploy/eqb-deploy-controller',
 ])
+// Health check O1 (2026-12-09): every module that runs DDL against the three
+// snapshotted databases at startup is listed, so its schema changes are classified
+// (scripts/verify-amp-orb-deploy.mjs checks the list stays complete).
 export const PERSISTENCE_AUTHORITY_PATHS = Object.freeze([
   'data/sql',
+  'server/agent-api/agentSubmissions.mjs',
+  'server/agent-api/agentTokens.mjs',
   'server/api.mjs',
   'server/auth/auth.mjs',
   'server/draft-paper/draftPaperStore.mjs',
   'server/import-review/importReviewStore.mjs',
+  'server/import-review/promotionOperationStore.mjs',
+  'server/import-review/reviewCompatibilitySchema.mjs',
+  'server/listening-notebook/store.mjs',
+  'server/listening-rec/attempts.mjs',
   'server/my-space/mySpace.mjs',
+  'server/paper-canonical/groupOwnership.mjs',
+  'server/paper-canonical/groupOwnershipAssets.mjs',
+  'server/paper-canonical/publicationSchema.mjs',
   'server/paper-import/publisher.mjs',
   'server/paper-import/storage.mjs',
+  'server/search/searchSidecars.mjs',
   'server/source-intake/sourceIntakeStore.mjs',
   'server/user-data',
+  'server/vocabulary-notebook/store.mjs',
   'server/vocabulary/vocabularyStore.mjs',
 ])
 
@@ -167,6 +182,26 @@ function privateWrite(filePath, value) {
 
 function sha256(value) {
   return createHash('sha256').update(value).digest('hex')
+}
+
+// Health check D8 (2026-12-09): database snapshots are hashed in fixed chunks.
+// readFileSync held the whole 1.7 GB import-ops snapshot in memory on every deploy
+// and throws ERR_FS_FILE_TOO_LARGE once a file passes 2 GiB.
+const FILE_HASH_CHUNK_BYTES = 8 * 1024 * 1024
+function sha256File(filePath) {
+  const hash = createHash('sha256')
+  const buffer = Buffer.allocUnsafe(FILE_HASH_CHUNK_BYTES)
+  const descriptor = openSync(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW)
+  try {
+    for (;;) {
+      const bytes = readSync(descriptor, buffer, 0, buffer.length, null)
+      if (bytes === 0) break
+      hash.update(bytes === buffer.length ? buffer : buffer.subarray(0, bytes))
+    }
+  } finally {
+    closeSync(descriptor)
+  }
+  return hash.digest('hex')
 }
 
 function changedPathDigest(paths) {
@@ -903,13 +938,25 @@ function assertRegularPrivateDatabase(filePath) {
   return state
 }
 
-function verifySqliteDatabase(dependencies, filePath) {
+// SQLite sidecars of a database file. A rollback journal or WAL left by an
+// interrupted writer is replayed onto whatever file next sits at that path.
+function databaseSidecarPaths(filePath) {
+  return ['-journal', '-wal', '-shm'].map(suffix => `${filePath}${suffix}`)
+}
+
+// A snapshot is a quiescent private copy: open it immutable so the check never
+// leaves -wal/-shm beside it (a WAL-mode source yields a WAL-mode backup file).
+function verifySqliteDatabase(dependencies, filePath, { immutable = false } = {}) {
   if (typeof dependencies.verifyDatabase === 'function') {
-    return dependencies.verifyDatabase(filePath)
+    return dependencies.verifyDatabase(filePath, { immutable })
   }
   const script = `
+    import { pathToFileURL } from 'node:url'
     import { DatabaseSync } from 'node:sqlite'
-    const db = new DatabaseSync(process.argv[1], { readOnly: true })
+    const target = process.argv[2] === 'immutable'
+      ? pathToFileURL(process.argv[1]).href + '?mode=ro&immutable=1'
+      : process.argv[1]
+    const db = new DatabaseSync(target, { readOnly: true })
     try {
       const integrity = db.prepare('PRAGMA integrity_check').all()
       const foreignKeys = db.prepare('PRAGMA foreign_key_check').all()
@@ -917,9 +964,28 @@ function verifySqliteDatabase(dependencies, filePath) {
     } finally { db.close() }
   `
   dependencies.runSystem('/usr/bin/node', [
-    '--no-warnings', '--input-type=module', '-e', script, filePath,
+    '--no-warnings', '--input-type=module', '-e', script, filePath, immutable ? 'immutable' : 'shared',
   ], { timeout: COMMAND_TIMEOUT_MS, stdio: 'ignore' })
   return true
+}
+
+// The snapshot must be one self-contained file: copyFileSync/restore and the digest
+// see only the main file. Readers of a WAL-mode backup leave an empty -wal and a
+// -shm behind; a non-empty -wal would mean the copy is incomplete.
+function removeSnapshotSidecars(snapshot) {
+  for (const sidecar of databaseSidecarPaths(snapshot)) {
+    let state
+    try {
+      state = lstatSync(sidecar)
+    } catch (error) {
+      if (error.code === 'ENOENT') continue
+      throw error
+    }
+    if (!state.isFile() || (!sidecar.endsWith('-shm') && state.size !== 0)) {
+      throw new Error(`Database snapshot has unexpected sidecar: ${path.basename(sidecar)}`)
+    }
+    rmSync(sidecar, { force: true })
+  }
 }
 
 function snapshotDatabases(config, dependencies, directory) {
@@ -940,10 +1006,12 @@ function snapshotDatabases(config, dependencies, directory) {
     if (before.dev !== after.dev || before.ino !== after.ino) {
       throw new Error(`Production database changed during snapshot: ${name}`)
     }
+    removeSnapshotSidecars(snapshot)
     chmodSync(snapshot, 0o600)
     chownSync(snapshot, config.controllerUid, config.controllerGid)
     const snapshotState = assertRegularPrivateDatabase(snapshot)
-    verifySqliteDatabase(dependencies, snapshot)
+    verifySqliteDatabase(dependencies, snapshot, { immutable: true })
+    removeSnapshotSidecars(snapshot)
     const descriptor = openSync(
       snapshot,
       fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW,
@@ -954,7 +1022,7 @@ function snapshotDatabases(config, dependencies, directory) {
       closeSync(descriptor)
     }
     snapshots[name] = {
-      digest: sha256(readFileSync(snapshot)),
+      digest: sha256File(snapshot),
       gid: before.gid,
       mode: before.mode & 0o7777,
       path: snapshot,
@@ -975,11 +1043,11 @@ function restoreDatabaseSnapshots(config, dependencies, snapshots) {
       || snapshotState.uid !== config.controllerUid
       || (snapshotState.mode & 0o7777) !== 0o600
       || snapshotState.size !== snapshot.size
-      || sha256(readFileSync(snapshot.path)) !== snapshot.digest
+      || sha256File(snapshot.path) !== snapshot.digest
     ) {
       throw new Error(`Database snapshot is unavailable or changed: ${name}`)
     }
-    verifySqliteDatabase(dependencies, snapshot.path)
+    verifySqliteDatabase(dependencies, snapshot.path, { immutable: true })
     const temporary = `${filePath}.restore-${process.pid}-${randomUUID()}`
     try {
       copyFileSync(snapshot.path, temporary, fsConstants.COPYFILE_EXCL)
@@ -991,6 +1059,11 @@ function restoreDatabaseSnapshots(config, dependencies, snapshots) {
       } finally {
         closeSync(descriptor)
       }
+      // Services are stopped. A hot journal or WAL from the interrupted candidate
+      // belongs to the replaced file; left in place it would be replayed onto the
+      // restored snapshot (D8). Remove it before the snapshot takes the path.
+      for (const sidecar of databaseSidecarPaths(filePath)) rmSync(sidecar, { force: true })
+      syncDirectory(path.dirname(filePath))
       renameSync(temporary, filePath)
       syncDirectory(path.dirname(filePath))
       verifySqliteDatabase(dependencies, filePath)
@@ -999,6 +1072,14 @@ function restoreDatabaseSnapshots(config, dependencies, snapshots) {
     }
   }
 }
+
+// Exposed for scripts/lib/verifyControllerDatabaseFiles.mjs only: real SQLite files,
+// real hashing, no production wiring.
+export const DATABASE_FILE_OPERATIONS_FOR_VERIFICATION = Object.freeze({
+  sha256File,
+  snapshotDatabases,
+  restoreDatabaseSnapshots,
+})
 
 function runImportOpsPersistenceEnsures(config, dependencies, sha) {
   const release = readReleaseMarker(config, sha).directory
@@ -1060,13 +1141,31 @@ async function localHealthCheck(config, dependencies) {
       '/usr/bin/curl',
       ['--fail', '--silent', '--show-error', '--max-time', '10', '--output', '/dev/null',
         'http://127.0.0.1:8787/api/health'],
-    )
+    ) && readinessHealthy(dependencies, ['--max-time', '10', `http://127.0.0.1:8787${READINESS_PATH}`])
     if (healthy) return true
     if (attempt < HEALTH_ATTEMPTS && Date.now() < deadline) {
       await dependencies.sleep(Math.min(HEALTH_INTERVAL_MS, deadline - Date.now()))
     }
   }
   return false
+}
+
+// Health check O2 (2026-12-09): /api/health only proves the process answers. The
+// readiness route also proves login is enforced (users exist, so the auth gate is
+// not bootstrap-open), the three databases open, and the newest public paper's PDF
+// manifest and audio are in storage. A release older than the route does not know it:
+// its auth gate answers 401 before routing (login enforced) or, without users, 404.
+// Both keep the previous liveness-only standard, so rolling back to it stays possible.
+const READINESS_PATH = '/api/health/ready'
+function readinessHealthy(dependencies, args, timeout = 15_000) {
+  try {
+    const status = String(dependencies.runSystem('/usr/bin/curl', [
+      '--silent', '--show-error', '--output', '/dev/null', '--write-out', '%{http_code}', ...args,
+    ], { timeout, stdio: ['ignore', 'pipe', 'ignore'] }) ?? '').trim()
+    return status === '200' || status === '401' || status === '404'
+  } catch {
+    return false
+  }
 }
 
 function commandHealthy(dependencies, command, args, timeout = 15_000) {
@@ -1093,6 +1192,13 @@ async function healthCheck(config, dependencies) {
       Math.max(1, Math.min(maximumTimeout, Math.ceil(remaining))),
     )
   }
+  const ready = (args) => {
+    const remaining = deadline - Date.now()
+    if (remaining <= 0) return false
+    return readinessHealthy(dependencies, [
+      '--max-time', Math.max(0.001, Math.min(10, remaining / 1000)).toFixed(3), ...args,
+    ], Math.max(1, Math.min(15_000, Math.ceil(remaining))))
+  }
   const curl = (args) => {
     const remaining = deadline - Date.now()
     if (remaining <= 0) return false
@@ -1114,7 +1220,9 @@ async function healthCheck(config, dependencies) {
       '/usr/bin/systemctl',
       ['is-active', '--quiet', config.caddyService],
     ) && curl(['http://127.0.0.1:8787/api/health'])
+      && ready([`http://127.0.0.1:8787${READINESS_PATH}`])
       && curl(['--resolve', 'eqbank.cc:443:127.0.0.1', 'https://eqbank.cc/api/health'])
+      && ready(['--resolve', 'eqbank.cc:443:127.0.0.1', `https://eqbank.cc${READINESS_PATH}`])
       && curl(['--resolve', 'eqbank.cc:443:127.0.0.1', 'https://eqbank.cc/'])
       && curl(['https://eqbank.cc/api/health'])
       && curl(['https://eqbank.cc/'])

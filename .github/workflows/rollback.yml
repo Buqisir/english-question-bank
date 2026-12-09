@@ -12,6 +12,9 @@ permissions:
 concurrency:
   group: eqb-production-deployment
   cancel-in-progress: false
+  # Health check O1 (2026-12-09): keep this run queued behind a running Deploy instead of
+  # letting the next Deploy replace it while it waits (see deploy.yml).
+  queue: max
 jobs:
   rollback:
     if: github.ref == 'refs/heads/main' && inputs.confirmation == 'ROLLBACK'
