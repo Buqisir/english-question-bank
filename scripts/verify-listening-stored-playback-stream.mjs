@@ -14,6 +14,7 @@ import { mkdtempSync, rmSync, readFileSync, writeFileSync, chmodSync, utimesSync
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { Readable } from 'node:stream'
+import { createRequire } from 'node:module'
 import { monitorEventLoopDelay } from 'node:perf_hooks'
 import { createBlobStore, resetVerifiedBlobIdentities } from '../server/paper-import/blobStore.mjs'
 import { sendListeningAudio, sendListeningAudioFile } from '../server/paper-import/paperAssetStatic.mjs'
@@ -127,6 +128,38 @@ try {
     assert.equal((await fetch(r2.origin, { headers: { range: 'bytes=0-9' } })).status, 500, 'corrupt R2 object fails closed')
   } finally { r2.server.close() }
 
+  // R2 through the real SDK: the request deadline ends once headers arrive, so a
+  // slow browser (paused <audio>) still receives the whole 206 body.
+  {
+    const { S3Client } = createRequire(new URL('../server/api.mjs', import.meta.url))('@aws-sdk/client-s3')
+    const fakeR2 = createServer((request, response) => {
+      const match = /bytes=(\d+)-(\d+)/.exec(request.headers.range || '')
+      const body = match ? audio.subarray(Number(match[1]), Number(match[2]) + 1) : audio
+      response.writeHead(match ? 206 : 200, { 'content-length': body.length, etag: '"v1"' })
+      response.end(body)
+    })
+    await new Promise(resolve => fakeR2.listen(0, '127.0.0.1', resolve))
+    const sdk = new S3Client({ region: 'auto', endpoint: `http://127.0.0.1:${fakeR2.address().port}`, forcePathStyle: true,
+      credentials: { accessKeyId: 'a', secretAccessKey: 'b' }, maxAttempts: 1 })
+    resetVerifiedBlobIdentities()
+    const slowStore = createBlobStore({ backend: 'r2', bucket: 'b', endpoint: 'https://r2.example', client: sdk, remoteHeaderTimeoutMs: 300 })
+    const slowSource = slowStore.rangeSource(file)
+    const slow = await serve((request, response) => sendListeningAudio(request, response, slowSource))
+    try {
+      const received = await new Promise((resolve, reject) => {
+        import('node:http').then(({ get }) => get(`${slow.origin}/`, { headers: { range: 'bytes=0-' } }, response => {
+          let size = 0
+          response.on('data', chunk => { size += chunk.length; response.pause(); setTimeout(() => response.resume(), 20) })
+          response.on('end', () => resolve(size))
+          response.on('aborted', () => reject(new Error(`slow client cut at ${size}`)))
+          response.on('close', () => { if (!response.complete) reject(new Error(`slow client cut at ${size}`)) })
+          response.on('error', reject)
+        }).on('error', reject))
+      })
+      assert.equal(received, audio.length, 'a slow client gets the whole body past the header deadline')
+    } finally { slow.server.close(); fakeR2.close(); sdk.destroy() }
+  }
+
   // Sync sources (legacy file path, Buffer) still answer synchronously.
   const legacy = path.join(root, 'legacy.mp3')
   writeFileSync(legacy, audio.subarray(0, 20))
@@ -135,6 +168,12 @@ try {
   sendListeningAudioFile({ method: 'GET', headers: { range: 'bytes=3-8' } }, fake, null, { bytes: audio.subarray(0, 20) })
   assert.equal(output.code, 206)
   assert.equal(output.body, audio.subarray(3, 9).toString('hex'))
+  const legacyServer = await serve((request, response) => sendListeningAudioFile(request, response, legacy))
+  try {
+    const response = await fetch(legacyServer.origin, { headers: { range: 'bytes=4-7' } })
+    assert.equal(response.status, 206)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), audio.subarray(4, 8))
+  } finally { legacyServer.server.close() }
   assert.equal(statSync(legacy).size, 20)
 
   if (process.argv.includes('--bench')) {

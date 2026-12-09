@@ -73,10 +73,15 @@ function checkLocalFile(filePath, file) {
 const VERIFIED_LIMIT = 2048
 const verifiedIdentities = new Map()
 const verifications = new Map()
+const verifiedEtags = new Map() // R2 verified key -> ETag of the proven object
 function rememberVerified(identity) {
   verifiedIdentities.delete(identity)
   verifiedIdentities.set(identity, true)
-  if (verifiedIdentities.size > VERIFIED_LIMIT) verifiedIdentities.delete(verifiedIdentities.keys().next().value)
+  if (verifiedIdentities.size > VERIFIED_LIMIT) {
+    const oldest = verifiedIdentities.keys().next().value
+    verifiedIdentities.delete(oldest)
+    verifiedEtags.delete(oldest)
+  }
 }
 function verifyOnce(identity, verify) {
   if (verifiedIdentities.has(identity)) return Promise.resolve()
@@ -103,9 +108,11 @@ async function hashStream(stream, file) {
 // Test seam: forget verified identities (a verify script corrupts a blob in place).
 export function resetVerifiedBlobIdentities() {
   verifiedIdentities.clear()
+  verifiedEtags.clear()
 }
 
-export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, credentials, client, storageEnv = process.env } = {}) {
+export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, credentials, client, storageEnv = process.env,
+  remoteHeaderTimeoutMs = 120_000 } = {}) {
   if (!['local', 'r2'].includes(backend)) throw new Error('Unknown file-storage backend')
   if (backend === 'local' && !rootDir) throw new Error('Private blob directory is required')
   if (backend === 'r2' && (!bucket || !endpoint || (!client && (!credentials?.accessKeyId || !credentials?.secretAccessKey)))) {
@@ -182,24 +189,36 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
         },
       }
     }
-    const fetchRange = async (range, length) => {
-      const abortSignal = AbortSignal.timeout(120_000)
-      const result = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: name, ...(range ? { Range: range } : {}) }),
-        { abortSignal })
-      if (result.ContentLength !== length) {
+    // The 120 s deadline covers the request until R2 answers with headers only:
+    // the body is then piped to a browser that may read slowly (a paused
+    // <audio> stops reading), and a whole-request abort would truncate a 206
+    // that is already on the wire. A closed client destroys the body instead.
+    const fetchRange = async (range, length, ifMatch) => {
+      const controller = new AbortController()
+      const deadline = setTimeout(() => controller.abort(new Error('Remote blob request timed out')), remoteHeaderTimeoutMs)
+      let result
+      try {
+        result = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: name,
+          ...(range ? { Range: range } : {}), ...(ifMatch ? { IfMatch: ifMatch } : {}) }), { abortSignal: controller.signal })
+      } finally { clearTimeout(deadline) }
+      if (result.ContentLength !== length || (ifMatch && result.ETag && result.ETag !== ifMatch)) {
         result.Body?.destroy?.()
         throw new Error('Remote blob length mismatch')
       }
-      return result.Body
+      return result
     }
+    const verifiedKey = `r2:${identity}:${file.sha256}`
     return {
       byteLength: file.byteLength,
       async open(start, end) {
-        await verifyOnce(`r2:${identity}:${file.sha256}`, async () => {
-          const body = await fetchRange(null, file.byteLength)
+        await verifyOnce(verifiedKey, async () => {
+          const { Body: body, ETag } = await fetchRange(null, file.byteLength)
           try { await hashStream(body, file) } finally { if (!body?.readableEnded) body?.destroy?.() }
+          // Later ranges must come from the very object version that was proven.
+          if (ETag) verifiedEtags.set(verifiedKey, ETag)
+          else verifiedEtags.delete(verifiedKey)
         })
-        return fetchRange(`bytes=${start}-${end}`, end - start + 1)
+        return (await fetchRange(`bytes=${start}-${end}`, end - start + 1, verifiedEtags.get(verifiedKey))).Body
       },
     }
   }
