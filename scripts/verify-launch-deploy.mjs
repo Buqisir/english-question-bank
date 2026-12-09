@@ -259,7 +259,7 @@ try {
   const bin = join(fixtureDir, 'bin')
   mkdirSync(bin)
   // Make the no-rclone case deterministic without hiding backup dependencies.
-  for (const command of ['bash', 'date', 'dirname', 'grep', 'mkdir', 'node', 'sort', 'sqlite3']) {
+  for (const command of ['bash', 'date', 'dirname', 'env', 'grep', 'mkdir', 'node', 'sort', 'sqlite3']) {
     const executable = execFileSync('sh', ['-c', 'command -v "$1"', 'sh', command], { encoding: 'utf8' }).trim()
     symlinkSync(executable, join(bin, command))
   }
@@ -286,6 +286,8 @@ try {
     EQB_R2_REMOTE: backupRemote,
     EQB_SNAPSHOT_DIR: snapshotDir,
     EQB_R2_BWLIMIT: '2M',
+    // Never let a host's real app env file redirect fixture paths.
+    EQB_APP_ENV_FILE: join(fixtureDir, 'no-app.env'),
   }
   const run = spawnSync(backupScriptPath, ['--dry-run'], { encoding: 'utf8', env: backupEnv })
   assert(
@@ -303,6 +305,29 @@ try {
         && line.trimEnd().endsWith(' --exclude /.review-upload-parts/\\*\\*')),
     'without rclone, the printed Import Ops command quotes the source and root staging exclusion',
   )
+
+  // D5 (2026-12-09): the live paper-asset root comes from the app env file even when
+  // the backup unit names another directory; small mutable app data is included.
+  const livePaperAssets = join(fixtureDir, 'live paper assets')
+  const similarVectors = join(fixtureDir, 'similar-vectors')
+  mkdirSync(livePaperAssets)
+  mkdirSync(similarVectors)
+  const appEnv = join(fixtureDir, 'app.env')
+  writeFileSync(appEnv, `export QUESTION_BANK_PAPER_ASSET_ROOT="${livePaperAssets}" # live\r\nQUESTION_BANK_SIMILAR_VECTORS_ROOT=${similarVectors}\nQUESTION_BANK_BLOB_ROOT=/elsewhere\nOTHER_SECRET=not-read\n`)
+  const appEnvRun = spawnSync(backupScriptPath, ['--dry-run'], { encoding: 'utf8', env: { ...backupEnv, EQB_APP_ENV_FILE: appEnv } })
+  assert(appEnvRun.status === 0
+    && appEnvRun.stdout.includes(`${livePaperAssets}/ (paper-assets, incl. versions/)`)
+    && !appEnvRun.stdout.includes(`${paperAssetRoot}/ (paper-assets`)
+    && appEnvRun.stdout.includes(`${similarVectors}/ (similar-vectors)`)
+    && appEnvRun.stderr.includes('QUESTION_BANK_PAPER_ASSET_ROOT follows the app env file')
+    && !`${appEnvRun.stdout}${appEnvRun.stderr}`.includes('not-read')
+    && appEnvRun.stdout.includes(`${blobRoot}/ (private immutable blobs)`),
+  `D5: backup follows the app env file's paper-asset root and adds similar-vector data${appEnvRun.status !== 0 ? ` — ${appEnvRun.stderr}` : ''}`)
+  rmSync(livePaperAssets, { recursive: true })
+  const missingRun = spawnSync(backupScriptPath, ['--dry-run'], { encoding: 'utf8', env: { ...backupEnv, EQB_APP_ENV_FILE: appEnv } })
+  assert(missingRun.status !== 0 && missingRun.stderr.includes('is not a directory'),
+    'D5: a missing live paper-asset root fails the backup instead of skipping it')
+  rmSync(similarVectors, { recursive: true })
 
   writeFileSync(join(bin, 'rclone'), String.raw`#!/bin/sh
 {

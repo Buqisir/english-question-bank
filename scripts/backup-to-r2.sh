@@ -44,6 +44,13 @@
 #                                  them); otherwise a mktemp -d dir is used and
 #                                  cleaned up via trap.
 #   EQB_BACKUP_RETENTION_COUNT     default: 14 (dated prefixes to keep)
+#   QUESTION_BANK_SIMILAR_VECTORS_ROOT / QUESTION_BANK_SIMILAR_FEEDBACK_ROOT /
+#   QUESTION_BANK_LISTENING_REC_ROOT  small app data, defaults as server/api.mjs
+#   EQB_APP_ENV_FILE               default: /opt/eqb/shared/.env. When readable, the
+#                                  app-owned path keys it sets (not IMPORT_OPS_ROOT or
+#                                  BLOB_ROOT, which stay with the unit) win over the variables
+#                                  above (health check D5, 2026-12-09); point it at a
+#                                  missing file to use only the variables above.
 #
 # rclone reads R2 credentials from rclone.conf (gitignored) — never embed
 # creds in this script or pass them as literal flags.
@@ -63,6 +70,39 @@ for arg in "$@"; do
   esac
 done
 
+# Health check D5 (2026-12-09): back up what the running app reads. The backup unit
+# set QUESTION_BANK_PAPER_ASSET_ROOT=/opt/eqb/shared/paper-assets (an old 3.8 MB
+# directory) while the app's env file points it at the live 1.7 GB asset root, so
+# R2 never received the live paper assets. A path the app env file sets wins.
+APP_ENV_FILE="${EQB_APP_ENV_FILE:-/opt/eqb/shared/.env}"
+# Keys the storage EnvironmentFile and the disk guard own (import-ops files, blob
+# root) stay with the unit; only these app-owned paths follow the app env file.
+APP_PATH_KEYS=(QUESTION_BANK_DB USER_DATA_DB QUESTION_BANK_IMPORT_OPS_DB QUESTION_BANK_PAPER_ASSET_ROOT
+  QUESTION_BANK_USER_SPACE_ROOT QUESTION_BANK_SIMILAR_VECTORS_ROOT QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
+  QUESTION_BANK_LISTENING_REC_ROOT)
+if [[ -r "$APP_ENV_FILE" ]]; then
+  # Parse exactly as the app does (node --env-file), in a clean environment so the
+  # file's value is read even when the unit sets the same key; print only these keys.
+  app_paths="$(env -i PATH="$PATH" node --env-file="$APP_ENV_FILE" -e '
+    for (const key of process.argv.slice(1)) {
+      const value = process.env[key]
+      if (value !== undefined) process.stdout.write(`${key}\t${value}\n`)
+    }' "${APP_PATH_KEYS[@]}")"
+  while IFS=$'\t' read -r key value; do
+    # An empty value means the app falls back to its default (`||` in server/api.mjs).
+    [[ -n "$key" && -n "$value" ]] || continue
+    if [[ "$value" != /* ]]; then
+      echo "FATAL: $key in the app env file is not an absolute path" >&2
+      exit 1
+    fi
+    if [[ "$value" != "${!key:-}" ]]; then
+      [[ -n "${!key:-}" ]] && echo "NOTE: $key follows the app env file ($APP_ENV_FILE), not the backup unit" >&2
+      printf -v "$key" '%s' "$value"
+      export "${key?}"
+    fi
+  done <<< "$app_paths"
+fi
+
 QUESTION_BANK_DB="${QUESTION_BANK_DB:-$ROOT_DIR/data/question-bank.sqlite}"
 USER_DATA_DB="${USER_DATA_DB:-$ROOT_DIR/data/user-data.sqlite}"
 PAPER_ASSET_ROOT="${QUESTION_BANK_PAPER_ASSET_ROOT:-$ROOT_DIR/app/public/paper-assets}"
@@ -70,6 +110,17 @@ USER_SPACE_ROOT="${QUESTION_BANK_USER_SPACE_ROOT:-$ROOT_DIR/data/user-space/file
 IMPORT_OPS_DB="${QUESTION_BANK_IMPORT_OPS_DB:-$ROOT_DIR/data/import-ops.sqlite}"
 IMPORT_OPS_ROOT="${QUESTION_BANK_IMPORT_OPS_ROOT:-$ROOT_DIR/data/import-ops/files}"
 BLOB_ROOT="${QUESTION_BANK_BLOB_ROOT:-$ROOT_DIR/data/published-blobs}"
+# On the host (app env file present) the paper assets must exist: a missing root would otherwise skip silently.
+if [[ -r "$APP_ENV_FILE" && ! -d "$PAPER_ASSET_ROOT" ]]; then
+  echo "FATAL: paper-asset root $PAPER_ASSET_ROOT is not a directory" >&2
+  exit 1
+fi
+# Small mutable app data that nothing else rebuilds (D5): uploaded similar-passage
+# vectors, the similar-passage feedback log and listening practice labels.
+SIMILAR_VECTORS_ROOT="${QUESTION_BANK_SIMILAR_VECTORS_ROOT:-$ROOT_DIR/data/similar-vectors}"
+SIMILAR_FEEDBACK_ROOT="${QUESTION_BANK_SIMILAR_FEEDBACK_ROOT:-$ROOT_DIR/data/logs/similar-feedback}"
+LISTENING_REC_ROOT="${QUESTION_BANK_LISTENING_REC_ROOT:-$ROOT_DIR/data/listening-rec}"
+EXTRA_ROOTS=("$SIMILAR_VECTORS_ROOT:similar-vectors" "$SIMILAR_FEEDBACK_ROOT:similar-feedback" "$LISTENING_REC_ROOT:listening-rec")
 R2_REMOTE="${EQB_R2_REMOTE:-r2:eqb-backup}"
 RETENTION_COUNT="${EQB_BACKUP_RETENTION_COUNT:-14}"
 
@@ -145,6 +196,7 @@ echo "    $SNAPSHOT_DIR/user-data.sqlite"
 echo "    $SNAPSHOT_DIR/import-ops.sqlite"
 [[ -d "$PAPER_ASSET_ROOT" ]] && echo "    $PAPER_ASSET_ROOT/ (paper-assets, incl. versions/)"
 [[ -d "$USER_SPACE_ROOT" ]] && echo "    $USER_SPACE_ROOT/ (user-space files)"
+for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && echo "    ${entry%:*}/ (${entry##*:})"; done
 [[ -d "$IMPORT_OPS_ROOT" ]] && echo "    $IMPORT_OPS_ROOT/ (import-review files) -> $FILES_PREFIX/import-ops/files (excludes $IMPORT_OPS_BACKUP_EXCLUDE)"
 [[ -d "$BLOB_ROOT" ]] && echo "    $BLOB_ROOT/ (private immutable blobs) -> $FILES_PREFIX/published-blobs"
 
@@ -169,6 +221,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "  rclone copy \"$SNAPSHOT_DIR/import-ops.sqlite\" \"$REMOTE_PREFIX/\""
     [[ -d "$PAPER_ASSET_ROOT" ]] && echo "  rclone copy \"$PAPER_ASSET_ROOT\" \"$REMOTE_PREFIX/paper-assets\""
     [[ -d "$USER_SPACE_ROOT" ]] && echo "  rclone copy \"$USER_SPACE_ROOT\" \"$REMOTE_PREFIX/user-space\""
+    for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && echo "  rclone copy \"${entry%:*}\" \"$REMOTE_PREFIX/${entry##*:}\""; done
     echo "==> Dry run complete (no rclone binary present, no push attempted)."
     exit 0
   fi
@@ -181,6 +234,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" --dry-run
   [[ -d "$PAPER_ASSET_ROOT" ]] && rclone copy "$PAPER_ASSET_ROOT" "$REMOTE_PREFIX/paper-assets" --dry-run
   [[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" --dry-run
+  for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && rclone copy "${entry%:*}" "$REMOTE_PREFIX/${entry##*:}" --dry-run; done
   echo "==> Dry run complete."
   exit 0
 fi
@@ -202,6 +256,9 @@ rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" --bwlimit "${EQB_
 rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 [[ -d "$PAPER_ASSET_ROOT" ]] && rclone copy "$PAPER_ASSET_ROOT" "$REMOTE_PREFIX/paper-assets" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 [[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
+for entry in "${EXTRA_ROOTS[@]}"; do
+  [[ -d "${entry%:*}" ]] && rclone copy "${entry%:*}" "$REMOTE_PREFIX/${entry##*:}" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
+done
 
 echo "==> Push complete. Remote size/manifest:"
 rclone size "$REMOTE_PREFIX" || true
