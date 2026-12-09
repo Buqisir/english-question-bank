@@ -18,22 +18,39 @@ import { DatabaseSync } from 'node:sqlite'
 
 const DEFAULT_FILE = path.join(import.meta.dirname, '..', 'data', 'runtime-state.sqlite')
 const SWEEP_EVERY_MS = 60_000
+const BUSY_RETRIES = 100 // x 20 ms, start-up only
+
+function withBusyRetry(task) {
+  for (let attempt = 0; ; attempt++) {
+    try { return task() } catch (error) {
+      if (error?.errcode !== 5 || attempt >= BUSY_RETRIES) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+    }
+  }
+}
 
 export function createRuntimeState({ filePath, now = () => Date.now() } = {}) {
   const file = filePath === ':memory:' ? filePath : path.resolve(filePath)
   if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true })
   const db = new DatabaseSync(file)
   db.exec('PRAGMA busy_timeout = 2000')
-  if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL')
-  db.exec('PRAGMA synchronous = NORMAL')
-  db.exec(`CREATE TABLE IF NOT EXISTS rate_windows (
-    scope TEXT NOT NULL, key TEXT NOT NULL, window_start INTEGER NOT NULL, count INTEGER NOT NULL,
-    expires_at INTEGER NOT NULL, PRIMARY KEY (scope, key)) WITHOUT ROWID`)
-  db.exec(`CREATE TABLE IF NOT EXISTS ephemeral_records (
-    kind TEXT NOT NULL, id TEXT NOT NULL, owner TEXT NOT NULL, payload TEXT NOT NULL,
-    expires_at INTEGER NOT NULL, PRIMARY KEY (kind, id)) WITHOUT ROWID`)
-  db.exec('CREATE INDEX IF NOT EXISTS rate_windows_expiry ON rate_windows (expires_at)')
-  db.exec('CREATE INDEX IF NOT EXISTS ephemeral_records_expiry ON ephemeral_records (expires_at)')
+  // Switching to WAL needs a moment of exclusive access, which busy_timeout
+  // does not wait for: processes starting together retry briefly instead of
+  // falling back to memory. Once one has switched, the mode is persistent.
+  withBusyRetry(() => {
+    if (file !== ':memory:' && db.prepare('PRAGMA journal_mode').get().journal_mode !== 'wal') {
+      db.exec('PRAGMA journal_mode = WAL')
+    }
+    db.exec('PRAGMA synchronous = NORMAL')
+    db.exec(`CREATE TABLE IF NOT EXISTS rate_windows (
+      scope TEXT NOT NULL, key TEXT NOT NULL, window_start INTEGER NOT NULL, count INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL, PRIMARY KEY (scope, key)) WITHOUT ROWID`)
+    db.exec(`CREATE TABLE IF NOT EXISTS ephemeral_records (
+      kind TEXT NOT NULL, id TEXT NOT NULL, owner TEXT NOT NULL, payload TEXT NOT NULL,
+      expires_at INTEGER NOT NULL, PRIMARY KEY (kind, id)) WITHOUT ROWID`)
+    db.exec('CREATE INDEX IF NOT EXISTS rate_windows_expiry ON rate_windows (expires_at)')
+    db.exec('CREATE INDEX IF NOT EXISTS ephemeral_records_expiry ON ephemeral_records (expires_at)')
+  })
 
   // One statement per admission keeps the read-modify-write atomic across
   // processes: a window that has run out restarts at this request.
