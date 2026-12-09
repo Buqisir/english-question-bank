@@ -9,6 +9,7 @@ import {
 import { immutablePublicationSourceForConsumption } from './publication.mjs'
 import { canonicalSourceConsumptionForPaper } from './consumerRuntime.mjs'
 import { loadCanonicalSourceAssetRepresentation, readSealedPublicationSource } from './sourceAssetRepresentation.mjs'
+import { readDirectoryArtifactAtRest } from './sourceCaptureAtRest.mjs'
 
 const docxMediaType =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -252,14 +253,18 @@ export function loadCanonicalGrammarFillPrintChrome({
       sourceCaptureDescriptor?.relativePath,
       'Source Capture descriptor',
     )
-    const sourceCapturePath = path.join(
-      versionDir,
-      sourceCaptureDescriptor.relativePath,
-    )
-    if (!existsSync(sourceCapturePath)) {
+    let sourceCaptureBytes = null
+    try {
+      sourceCaptureBytes = readDirectoryArtifactAtRest(
+        versionDir,
+        sourceCaptureDescriptor.relativePath,
+      )
+    } catch {
+      sourceCaptureBytes = null
+    }
+    if (!sourceCaptureBytes) {
       reject('Canonical Grammar Fill Source Capture is unavailable')
     }
-    const sourceCaptureBytes = readFileSync(sourceCapturePath)
     if (
       digestBytes(sourceCaptureBytes) !== sourceCaptureDescriptor.sha256
       || sourceCaptureBytes.byteLength !== sourceCaptureDescriptor.byteLength

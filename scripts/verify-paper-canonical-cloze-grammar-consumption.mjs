@@ -66,6 +66,11 @@ import {
   loadPublicationBoundSourceAssetRepresentation,
 } from '../server/paper-canonical/sourceAssetRepresentation.mjs'
 import { createExportImplementation } from '../server/exports/exportImplementation.mjs'
+import {
+  SOURCE_CAPTURE_ARTIFACT_PATH,
+  SOURCE_CAPTURE_AT_REST_PATH,
+  detachSourceCaptureBytes,
+} from '../server/paper-canonical/sourceCaptureAtRest.mjs'
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { applyStudentProductLayout } from '../server/draft-paper/studentProductPdf.mjs'
@@ -1253,6 +1258,70 @@ function mixedDraftDetail(consumption, groupId) {
   }
 }
 
+// ADR-0028: a republished version dir keeps Source Capture at rest
+// (canonical/source-capture-v1.at-rest.json). The Grammar Fill Print reader
+// must rebuild it byte-exactly, and fail closed when the at-rest file is tampered.
+function assertGrammarFillPrintChromeReadsAtRestCapture({
+  exportItems,
+  canonicalConsumption,
+  expected,
+}) {
+  const copyRoot = mkdtempSync(path.join(tmpdir(), 'eqb-grammar-at-rest-'))
+  try {
+    cpSync(ticket35PublicationStore, copyRoot, { recursive: true })
+    const versionsDir = path.join(copyRoot, canonicalConsumption.paperId, 'versions')
+    let detached = 0
+    const tamperTargets = []
+    for (const version of readdirSync(versionsDir)) {
+      const versionDir = path.join(versionsDir, version)
+      const wholePath = path.join(versionDir, SOURCE_CAPTURE_ARTIFACT_PATH)
+      if (!existsSync(wholePath)) continue
+      const evidenceDir = path.join(versionDir, 'source-evidence')
+      const evidence = new Map(
+        (existsSync(evidenceDir) ? readdirSync(evidenceDir) : []).map((name) => [
+          `source-evidence/${name}`,
+          new Uint8Array(readFileSync(path.join(evidenceDir, name))),
+        ]),
+      )
+      const atRest = detachSourceCaptureBytes(new Uint8Array(readFileSync(wholePath)), evidence)
+      if (!atRest) continue
+      writeFileSync(path.join(versionDir, SOURCE_CAPTURE_AT_REST_PATH), atRest)
+      rmSync(wholePath)
+      detached += 1
+      tamperTargets.push(path.join(versionDir, SOURCE_CAPTURE_AT_REST_PATH))
+    }
+    assert.ok(detached > 0, 'fixture Source Capture detaches to at-rest form')
+    const atRestChrome = loadCanonicalGrammarFillPrintChrome({
+      exportItems,
+      canonicalConsumption,
+      paperAssetsDir: copyRoot,
+      versionType: 'student',
+    })
+    assert.deepEqual(
+      atRestChrome.sourceBinding,
+      expected.sourceBinding,
+      'Grammar Fill Print chrome is identical from at-rest Source Capture',
+    )
+    for (const target of tamperTargets) {
+      const atRest = JSON.parse(readFileSync(target, 'utf8'))
+      atRest.target.byteLength += 1
+      writeFileSync(target, JSON.stringify(atRest))
+    }
+    assert.throws(
+      () => loadCanonicalGrammarFillPrintChrome({
+        exportItems,
+        canonicalConsumption,
+        paperAssetsDir: copyRoot,
+        versionType: 'student',
+      }),
+      /Source Capture is unavailable/,
+      'tampered at-rest Source Capture fails closed',
+    )
+  } finally {
+    rmSync(copyRoot, { recursive: true, force: true })
+  }
+}
+
 function assertMixedSourceDraftCanonicalComposition() {
   const mixedDb = new DatabaseSync(
     path.join(ticket35PublicationStore, 'publication.sqlite'),
@@ -1281,6 +1350,11 @@ function assertMixedSourceDraftCanonicalComposition() {
       canonicalConsumption: publicGrammarConsumption,
       paperAssetsDir: ticket35PublicationStore,
       versionType: 'student',
+    })
+    assertGrammarFillPrintChromeReadsAtRestCapture({
+      exportItems: [{ detail: publicGrammarDetail }],
+      canonicalConsumption: publicGrammarConsumption,
+      expected: publicGrammarChrome,
     })
     for (const supplement of publicGrammarChrome.sourceBinding.questionSupplements) {
       const question = publicGrammarDetail.questions.find(

@@ -444,12 +444,13 @@ export function planImportOpsPrune({
     if (deleted >= node.nlink) { estimate.apparentBytes += node.size; estimate.allocatedBytes += node.blocks }
     else estimate.pinnedApparentBytes += node.size
   }
+  const disk = diskUsage(filesRoot)
   return {
     schemaVersion: 'import-ops-prune-plan-v1', at: new Date(now).toISOString(),
     policy: { revisionGraceDays, blobGraceDays, orphanGraceDays, includeOrphans, includeBlobs },
     revisions, orphans, blobs, keptByReason, blobSummary,
     roots: roots && { distinct: roots.marks.size, keptRevisions: roots.keptRevisions, sealedManifests: roots.sealedManifests },
-    estimate, disk: diskUsage(filesRoot), storage: storageReport(storage, diskUsage(filesRoot)),
+    estimate, disk, storage: storageReport(storage, disk),
   }
 }
 
