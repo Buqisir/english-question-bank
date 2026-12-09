@@ -11,7 +11,7 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto'
 import argon2 from 'argon2'
 
-const SESSION_COOKIE_NAME = 'eqb_session'
+export const SESSION_COOKIE_NAME = 'eqb_session'
 const SESSION_TTL_DAYS = 30
 const SESSION_RENEW_THRESHOLD_DAYS = 15
 const MS_PER_DAY = 24 * 60 * 60 * 1000

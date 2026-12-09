@@ -1,4 +1,5 @@
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
+import { readSessionTokenFromRequest, SESSION_COOKIE_NAME } from '../auth/auth.mjs'
 import { VocabularyStoreError } from './vocabularyStore.mjs'
 
 const RENDER_TIMEOUT_MS = 45_000
@@ -20,8 +21,34 @@ export async function renderVocabularySetPdf({
   url.searchParams.set('printAccent', accent)
   url.searchParams.set('vocabularyPrintMode', kind)
 
-  return withChromiumPage(async (page) => {
-    if (cookie) await page.setExtraHTTPHeaders({ cookie })
+  // Health check S12 (2026-12-09): this render navigates the real site as the
+  // requesting teacher, so it must not share the pool's context, where the
+  // SPA's localStorage and any Set-Cookie would carry over to the next user's
+  // render. It runs in its own browser context, closed afterwards, holding only
+  // the session cookie, scoped to the site origin (an extra Cookie header
+  // would go to every host the page touched).
+  const sessionToken = readSessionTokenFromRequest({ headers: { cookie } })
+  return withChromiumPage(async (pooledPage) => {
+    const isolated = await pooledPage.context().browser().newContext()
+    try {
+      if (sessionToken) {
+        await isolated.addCookies([{
+          name: SESSION_COOKIE_NAME,
+          value: sessionToken,
+          url: url.origin,
+          httpOnly: true,
+          secure: url.protocol === 'https:',
+          sameSite: 'Lax',
+        }])
+      }
+      const page = await isolated.newPage()
+      return await renderInPage(page)
+    } finally {
+      await isolated.close().catch(() => {})
+    }
+  })
+
+  async function renderInPage(page) {
     await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: RENDER_TIMEOUT_MS })
     await page.waitForFunction(() => {
       const state = document.querySelector('[data-vocabulary-print-state]')
@@ -83,5 +110,5 @@ export async function renderVocabularySetPdf({
       preferCSSPageSize: true,
     })
     return { pdfBytes, pageCount: inspection.pageCount }
-  })
+  }
 }
