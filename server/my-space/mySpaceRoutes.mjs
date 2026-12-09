@@ -61,7 +61,6 @@ function sendMySpaceArtifactStatic(response, urlPath, context) {
       return
     }
     response.writeHead(200, {
-      'access-control-allow-origin': '*',
       'content-disposition': `inline; filename="${encodeURIComponent(artifact.fileName)}"; filename*=UTF-8''${encodeURIComponent(artifact.fileName)}`,
       'content-type': 'application/pdf',
       'x-file-name': encodeURIComponent(artifact.fileName),

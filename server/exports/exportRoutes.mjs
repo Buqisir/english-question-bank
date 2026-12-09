@@ -21,7 +21,6 @@ function sendExportError(response, context, error) {
 
 function sendHtml(response, { body, fileName }, headOnly = false) {
   response.writeHead(200, {
-    'access-control-allow-origin': 'http://127.0.0.1:5173',
     'content-type': 'text/html; charset=utf-8',
     'content-length': Buffer.byteLength(body),
     'x-file-name': encodeURIComponent(fileName),

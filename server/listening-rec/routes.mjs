@@ -6,6 +6,7 @@
 //   GET  /api/listening-mistakes/material    点开一道错题时取它那一段（不依赖推荐标签）
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（只限 Owner）
+import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
@@ -254,7 +255,8 @@ async function uploadLabels({ request, response, match, context }) {
   try {
     context.sendJson(response, 200, { ok: true, ...context.listeningRecLabelStore.writePaperLabels(paperId, body) })
   } catch (error) {
-    context.sendJson(response, error.status || 500, { error: error.message })
+    const status = error.status || 500
+    context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message })
   }
 }
 

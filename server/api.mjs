@@ -18,6 +18,8 @@ import { createExportRoutes } from './exports/exportRoutes.mjs'
 import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
 import { createSecurityEventCounter } from './securityEvents.mjs'
+import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mjs'
+import { publicErrorMessage } from './publicError.mjs'
 import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, observeRequest, routeTemplate,
   setRequestRoute, startEventLoopMonitor,
@@ -101,6 +103,7 @@ export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
+const DEPLOYED_RELEASE = /\/releases\/([0-9a-f]{40})(?:\/|$)/u.exec(rootDir)?.[1] || null
 const dbPath = process.env.QUESTION_BANK_DB || path.join(rootDir, 'data/question-bank.sqlite')
 const userDataDbPath = process.env.USER_DATA_DB || path.join(rootDir, 'data/user-data.sqlite')
 const exportDir = path.join(rootDir, 'exports')
@@ -221,7 +224,9 @@ const serverContext = {
 }
 const h1Routes = [
   defineRoute('GET', /^\/api\/health$/, ({ response, context }) => {
-    context.sendJson(response, 200, { ok: true, dbPath: context.dbPath })
+    // Health check S4: no storage paths in a public response. `release` is the
+    // deployed commit (from /opt/eqb/releases/<sha>/), which batch-run.mjs reads.
+    context.sendJson(response, 200, { ok: true, release: DEPLOYED_RELEASE })
   }),
 ]
 const groupTypeLabels = {
@@ -486,6 +491,7 @@ serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 const serverRoutes = [
   ...h1Routes,
   ...createHealthRoutes({ openDatabase, openUserDatabase, authReadiness: () => authReadiness() }),
+  createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
   ...createMySpaceRoutes(),
@@ -569,11 +575,6 @@ function buildDraftButtonState(printReady, draftContext, groupId) {
 
 function sendJson(response, status, body) {
   response.writeHead(status, {
-    'access-control-allow-origin': 'http://127.0.0.1:5173',
-    'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'access-control-allow-headers': 'content-type',
-    'access-control-allow-credentials': 'true',
-    'access-control-expose-headers': 'x-verify-request-id, x-parse-request-id',
     'content-type': 'application/json; charset=utf-8',
   })
   response.end(JSON.stringify(body))
@@ -3875,6 +3876,8 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'GET', pattern: /^\/api\/auth\/me$/ },
   { method: 'GET', pattern: /^\/api\/health$/ },
   { method: 'GET', pattern: /^\/api\/health\/deep$/ },
+  // Health check S3: browsers post CSP Report-Only violations without a session.
+  { method: 'POST', pattern: /^\/api\/csp-report$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/dictation\/[^/]+$/ },
   ...publicListeningNotebookRoutes,
@@ -4049,6 +4052,7 @@ const securityEvents = createSecurityEventCounter()
 serverContext.noteSecurityEvent = name => securityEvents.note(name)
 
 const server = createServer((request, response) => {
+  applySecurityHeaders(response)
   response.once('finish', () => securityEvents.noteResponseStatus(response.statusCode))
   observeRequest(request, response, () => handleRequest(request, response)).catch((error) => {
     // The error path itself failed (e.g. a write after headers were sent).
@@ -4160,7 +4164,7 @@ async function handleRequest(request, response) {
       response.destroy()
       return
     }
-    sendJson(response, 500, { error: message, requestId: response.getHeader('x-request-id') })
+    sendJson(response, 500, { error: publicErrorMessage(error), requestId: response.getHeader('x-request-id') })
   }
 }
 
@@ -4217,6 +4221,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     // would read as a crash; the exit stays a clean signal exit.
     const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool()])
     for (const step of steps) if (step.status === 'rejected') logError('shutdown-step-failed', step.reason, { signal })
+    securityEvents.stop()
     process.exit(0)
   }
   process.once('SIGTERM', () => { void shutdown('SIGTERM') })

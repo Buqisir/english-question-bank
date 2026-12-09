@@ -1334,7 +1334,11 @@ function progress() {
 async function refreshProductionSnapshot() {
   const origin = reviewOrigin()
   const healthResponse = await request(origin, '/api/health')
-  const release = /\/releases\/([0-9a-f]{40})\//u.exec((await healthResponse.json()).dbPath || '')?.[1]
+  // Health check S4: /api/health now reports `release` and no longer the database path;
+  // the dbPath fallback reads servers deployed before that change.
+  const health = await healthResponse.json()
+  const release = (/^[0-9a-f]{40}$/u.test(health.release || '') ? health.release : null)
+    || /\/releases\/([0-9a-f]{40})\//u.exec(health.dbPath || '')?.[1]
   if (!release) fail('健康响应没有给出生产 release，不能确认卷列表修复已部署')
   const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', LIST_FIX_COMMIT, release], { cwd: root })
   if (ancestor.status !== 0) fail(`生产 release ${release} 不包含卷列表修复 ${LIST_FIX_COMMIT}（或本地缺这个提交，先 git fetch origin）`)

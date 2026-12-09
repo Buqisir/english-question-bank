@@ -35,11 +35,6 @@ function dummyPasswordHash() {
 // headers plus Set-Cookie where needed.
 function sendAuthJson(response, status, body, { setCookie } = {}) {
   const headers = {
-    'access-control-allow-origin': 'http://127.0.0.1:5173',
-    'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'access-control-allow-headers': 'content-type',
-    'access-control-allow-credentials': 'true',
-    'access-control-expose-headers': 'x-verify-request-id, x-parse-request-id',
     'content-type': 'application/json; charset=utf-8',
   }
   if (setCookie) headers['set-cookie'] = setCookie

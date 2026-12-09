@@ -9,8 +9,6 @@ function sendPrivateJson(response, status, body) {
   response.writeHead(status, {
     'cache-control': 'private, no-store',
     'content-type': 'application/json; charset=utf-8',
-    'access-control-allow-origin': 'http://127.0.0.1:5173',
-    'access-control-allow-credentials': 'true',
   })
   response.end(JSON.stringify(body))
 }

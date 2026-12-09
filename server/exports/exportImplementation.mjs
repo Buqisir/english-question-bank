@@ -57,10 +57,6 @@ function assertContainedIn(outputPath, dir) {
 
 function sendBinary(response, { body, fileName, outputPath, contentType }) {
   response.writeHead(200, {
-    'access-control-allow-origin': 'http://127.0.0.1:5173',
-    'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
-    'access-control-allow-headers': 'content-type',
-    'access-control-expose-headers': 'content-disposition, x-file-name, x-output-path',
     'content-disposition': `attachment; filename="${encodeURIComponent(fileName)}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
     'content-type': contentType,
     'x-file-name': encodeURIComponent(fileName),

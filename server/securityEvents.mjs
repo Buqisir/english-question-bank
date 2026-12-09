@@ -11,6 +11,7 @@ export const SECURITY_EVENT_NAMES = Object.freeze([
   'rate-limited', // 429 from any route
   'login-failed',
   'login-throttled',
+  'csp-violation', // CSP Report-Only report received (S3)
 ])
 
 export function createSecurityEventCounter({ intervalMs = 60_000, log = logEvent } = {}) {
