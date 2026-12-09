@@ -1,0 +1,59 @@
+{
+  "note": "Known npm/pnpm audit advisories judged unreachable. scripts/check-dependency-audit.mjs fails on any advisory not listed here, or listed past its reviewBy date. Record why each one cannot be reached; remove an entry once the fix ships.",
+  "entries": [
+    {
+      "scope": "server",
+      "advisory": "GHSA-3g3m-2fjr-6pw4",
+      "package": "glob",
+      "via": "archiver 7 -> archiver-utils -> glob",
+      "reason": "Only archiver.glob()/directory() walk the filesystem through glob; the server only append()s in-memory PDF buffers (server/vocabulary/vocabularyRoutes.mjs). archiver 8 still pulls a vulnerable minimatch through readdir-glob.",
+      "addedAt": "2026-12-09",
+      "reviewBy": "2027-03-09"
+    },
+    {
+      "scope": "server",
+      "advisory": "GHSA-c6wh-w8c3-cv3g",
+      "package": "glob",
+      "via": "archiver 7 -> archiver-utils -> glob",
+      "reason": "Same as GHSA-3g3m-2fjr-6pw4: no glob pattern or ignore option ever reaches archiver.",
+      "addedAt": "2026-12-09",
+      "reviewBy": "2027-03-09"
+    },
+    {
+      "scope": "server",
+      "advisory": "GHSA-g3hv-75wg-m249",
+      "package": "minimatch",
+      "via": "archiver 7 -> archiver-utils/readdir-glob -> minimatch",
+      "reason": "Pattern matching runs only for archiver.glob()/directory(), which the server never calls.",
+      "addedAt": "2026-12-09",
+      "reviewBy": "2027-03-09"
+    },
+    {
+      "scope": "server",
+      "advisory": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "via": "archiver 7 -> archiver-utils/readdir-glob -> minimatch",
+      "reason": "minimatch.escape() is never called on server input; archiver glob paths are unused.",
+      "addedAt": "2026-12-09",
+      "reviewBy": "2027-03-09"
+    },
+    {
+      "scope": "app",
+      "advisory": "GHSA-g3hv-75wg-m249",
+      "package": "minimatch",
+      "via": "eslint -> minimatch",
+      "reason": "Lint-time only, on the repository's own trusted config and file globs; not in the production bundle (pnpm audit --prod is clean).",
+      "addedAt": "2026-12-09",
+      "reviewBy": "2027-03-09"
+    },
+    {
+      "scope": "app",
+      "advisory": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "via": "eslint -> minimatch",
+      "reason": "Lint-time only, trusted input; not shipped.",
+      "addedAt": "2026-12-09",
+      "reviewBy": "2027-03-09"
+    }
+  ]
+}
