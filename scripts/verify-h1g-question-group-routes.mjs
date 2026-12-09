@@ -110,7 +110,8 @@ const scriptsReadme = read('scripts/README.md')
 assert('question-group routes module exports createQuestionGroupRoutes', /export function createQuestionGroupRoutes\(\)/.test(routeSource))
 assert('question-group routes module uses minimal router helper', routeSource.includes("from '../router/index.mjs'"))
 assert('question-group routes preserve parse save body limit', routeSource.includes('maxBytes: 3_000_000'))
-assert('question-group routes preserve topic-label body limit', routeSource.includes('maxBytes: 1_000_000'))
+// Health check S9 (Owner 2026-12-09): AI topic labelling and its manual bind route are gone.
+assert('question-group routes no longer register topic-label routes', !routeSource.includes('topic-labels$'))
 assert('question difficulty route preserves small body limit', routeSource.includes('maxBytes: 20_000'))
 assert('synonym difficulty disabled route preserves 410 replacement', routeSource.includes("replacement: 'POST /api/question-groups/:id/reading-parse'"))
 
@@ -122,7 +123,6 @@ for (const routeText of [
   '/api\\/question-groups\\/([^/]+)\\/seven-choices-parse$',
   '/api\\/question-groups\\/([^/]+)\\/grammar-parse$',
   '/api\\/question-groups\\/([^/]+)\\/summary$',
-  '/api\\/question-groups\\/([^/]+)\\/topic-labels$',
   '/api\\/question-groups\\/([^/]+)\\/synonym-difficulty$',
   '/api\\/questions\\/([^/]+)\\/difficulty-rating$',
 ]) {
@@ -137,12 +137,10 @@ assert('api imports question-group routes module', api.includes("from './questio
 assert('api registers question-group routes in serverRoutes', api.includes('...createQuestionGroupRoutes(),'))
 
 for (const contextName of [
-  'bindTopicLabelsToQuestionGroup',
   'createQuestionGroup',
   'deleteQuestionGroup',
   'generateQuestionGroupSummary',
   'generateSynonymDifficultyByQuestionGroup',
-  'generateTopicLabelsByQuestionGroup',
   'getQuestionGroupDetail',
   'listQuestionGroups',
   'parseClozeByQuestionGroup',
@@ -175,7 +173,7 @@ assert(
 )
 
 const routes = createQuestionGroupRoutes()
-assert('createQuestionGroupRoutes returns eighteen routes', routes.length === 18)
+assert('createQuestionGroupRoutes returns sixteen routes', routes.length === 16)
 
 const listResponse = await dispatch(routes, 'GET', '/api/question-groups', makeContext())
 assert('GET /api/question-groups returns questionGroups array', listResponse.statusCode === 200 && listResponse.body.includes('group-1'))
@@ -219,9 +217,6 @@ const synonymDisabled = await dispatch(routes, 'POST', '/api/question-groups/gro
 assert('disabled synonym difficulty maps to 410', synonymDisabled.statusCode === 410 && synonymDisabled.body.includes('synonymDifficulty'))
 assert('disabled synonym difficulty does not read request body', !synonymDisabledContext.calls.some((call) => call.startsWith('readJsonBody')))
 
-const topicContext = makeContext()
-const topicPut = await dispatch(routes, 'PUT', '/api/question-groups/group-1/topic-labels', topicContext, { topicLabels: [] })
-assert('PUT topic labels preserves 1MB body limit', topicPut.statusCode === 200 && topicContext.calls.includes('readJsonBody:1000000'))
 
 const difficultyThrow = await dispatch(
   routes,

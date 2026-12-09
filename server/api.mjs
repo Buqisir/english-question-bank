@@ -46,7 +46,6 @@ import { configuredBlobStore, loadStoredPlayback } from './paper-import/blobStor
 import { startImportOpsPruneSchedule } from './import-review/importOpsPruneSchedule.mjs'
 import { createQuestionGroupRoutes } from './question-bank/questionGroupRoutes.mjs'
 import { createPaperSetRoutes } from './paper-sets/routes.mjs'
-import { createAiProxyRoutes } from './ai-proxy/routes.mjs'
 import { defineRoute, readJsonRouteBody, runRoutes } from './router/index.mjs'
 import { ensureMySpaceDatabaseShape, ensureMySpaceFilesRoot } from './my-space/mySpace.mjs'
 import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
@@ -76,10 +75,7 @@ import { ensureSharedVocabularyShape, ensureUserVocabularyShape } from './vocabu
 import { safeTruncate } from './ai-providers/jsonExtraction.mjs'
 import { createCompletionRunner } from './ai-providers/completionRunner.mjs'
 import { createDailyLimitCounter, resolveDailyLimit } from './ai-providers/dailyLimitCounter.mjs'
-import { createVerifyImplementation } from './ai-verify/verifyQuestionGroupService.mjs'
 import { createReadingDifficultyNormalizer, isEntityPurposeMentionStem } from './reading-analysis/readingDifficultyNormalizer.mjs'
-import { createSemanticSearchImplementation } from './search/semanticSearchService.mjs'
-import { createQuestionBankStewardImplementation } from './search/questionBankStewardService.mjs'
 import { createSynonymDifficultyImplementation, loadSynonymDifficultyKnowledge, normalizeSynonymCardId, normalizeSynonymConfidence, normalizeSynonymBoolean, uniqueSynonymFlags, formatSynonymDifficultyKnowledgeForReadingPrompt } from './ai-parse/synonymDifficultyService.mjs'
 import { createQuestionGroupParseImplementation } from './ai-parse/questionGroupParseService.mjs'
 import { createImportReviewStore } from './import-review/importReviewStore.mjs'
@@ -124,7 +120,6 @@ const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
 // 听力「再练同类」的离线标签（按卷上传），放 release/data（线上链到 /opt/eqb/shared/data）。
 const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || path.join(rootDir, 'data/listening-rec')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
-const verifyAuditLogPath = process.env.QUESTION_BANK_VERIFY_AUDIT_LOG || path.join(rootDir, 'server', 'logs', 'verify-audit.log')
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
 
@@ -196,13 +191,11 @@ const serverContext = {
   sendPdf: exportImplementation.sendPdf,
   renderVocabularySetPdf: (input) => renderVocabularySetPdf({ ...input, origin: vocabularyAppOrigin }),
   sendJson,
-  bindTopicLabelsToQuestionGroup,
   createPaperSet,
   createQuestionGroup,
   deleteQuestionGroup,
   generateQuestionGroupSummary,
   generateSynonymDifficultyByQuestionGroup,
-  generateTopicLabelsByQuestionGroup,
   getPaperSet,
   getQuestionGroupDetail,
   getPaperSurfaceAnalysisAvailabilityByGroupId,
@@ -491,7 +484,7 @@ serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 
 const serverRoutes = [
   ...h1Routes,
-  ...createHealthRoutes({ openDatabase, openUserDatabase }),
+  ...createHealthRoutes({ openDatabase, openUserDatabase, authReadiness: () => authReadiness() }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
   ...createMySpaceRoutes(),
@@ -521,7 +514,6 @@ const serverRoutes = [
   }),
   ...createQuestionGroupRoutes(),
   ...createPaperSetRoutes(),
-  ...createAiProxyRoutes(),
   ...createTeachingFacetRoutes(),
   ...createSimilarQuestionsRoutes(),
   ...createListeningMaterialProjectionRoutes(),
@@ -946,11 +938,8 @@ function getSavedReadingParseResult(db, questionGroupId) {
 
   const payload = parseSavedJson(row.payload_json)
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.questions) || payload.questions.length === 0) return null
-  const keyFingerprint = optionalString(payload.keyFingerprint) || optionalString(payload.keyMask)
-  const normalizedPayload = {
-    ...payload,
-    keyFingerprint: keyFingerprint || optionalString(payload.keyFingerprint),
-  }
+  // S9: saved results never echo a key fragment back, even ones stored before the fix.
+  const { keyFingerprint: _keyFingerprint, keyMask: _keyMask, ...normalizedPayload } = payload
 
   return {
     ...normalizedPayload,
@@ -982,11 +971,8 @@ function getSavedReadingVerifyResult(db, questionGroupId) {
 
   const payload = parseSavedJson(row.verify_payload_json)
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.results)) return null
-  const keyFingerprint = optionalString(payload.keyFingerprint) || optionalString(payload.keyMask)
-  const normalizedPayload = {
-    ...payload,
-    keyFingerprint: keyFingerprint || optionalString(payload.keyFingerprint),
-  }
+  // S9: saved results never echo a key fragment back, even ones stored before the fix.
+  const { keyFingerprint: _keyFingerprint, keyMask: _keyMask, ...normalizedPayload } = payload
 
   return {
     ...normalizedPayload,
@@ -1002,10 +988,9 @@ function getSavedGrammarParseResult(db, questionGroupId) {
   if (!row) return null
   const payload = parseSavedJson(row.grammar_payload_json)
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.questions) || payload.questions.length === 0) return null
-  const keyFingerprint = optionalString(payload.keyFingerprint) || optionalString(payload.keyMask)
+  const { keyFingerprint: _keyFingerprint, keyMask: _keyMask, ...rest } = payload
   return {
-    ...payload,
-    keyFingerprint: keyFingerprint || optionalString(payload.keyFingerprint),
+    ...rest,
     savedAt: row.updated_at,
   }
 }
@@ -1017,10 +1002,9 @@ function getSavedClozeParseResult(db, questionGroupId) {
   if (!row) return null
   const payload = parseSavedJson(row.cloze_payload_json)
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.questions) || payload.questions.length === 0) return null
-  const keyFingerprint = optionalString(payload.keyFingerprint) || optionalString(payload.keyMask)
+  const { keyFingerprint: _keyFingerprint, keyMask: _keyMask, ...rest } = payload
   return {
-    ...payload,
-    keyFingerprint: keyFingerprint || optionalString(payload.keyFingerprint),
+    ...rest,
     savedAt: row.updated_at,
   }
 }
@@ -1032,10 +1016,9 @@ function getSavedSevenChoicesParseResult(db, questionGroupId) {
   if (!row) return null
   const payload = parseSavedJson(row.seven_choices_payload_json)
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.questions) || payload.questions.length === 0) return null
-  const keyFingerprint = optionalString(payload.keyFingerprint) || optionalString(payload.keyMask)
+  const { keyFingerprint: _keyFingerprint, keyMask: _keyMask, ...rest } = payload
   return {
-    ...payload,
-    keyFingerprint: keyFingerprint || optionalString(payload.keyFingerprint),
+    ...rest,
     savedAt: row.updated_at,
   }
 }
@@ -1221,7 +1204,6 @@ function saveClozeParseResult(questionGroupId, input) {
       provider: optionalString(payload.provider) || 'deepseek',
       model: optionalString(payload.model),
       keySource: optionalString(payload.keySource),
-      keyFingerprint: optionalString(payload.keyFingerprint) || optionalString(payload.keyMask),
       thinkingMode: payload.thinkingMode === true,
       totalLatencyMs: Number(payload.totalLatencyMs || 0) || undefined,
     }
@@ -1291,7 +1273,6 @@ function saveSevenChoicesParseResult(questionGroupId, input) {
       provider: optionalString(payload.provider) || 'deepseek',
       model: optionalString(payload.model),
       keySource: optionalString(payload.keySource),
-      keyFingerprint: optionalString(payload.keyFingerprint) || optionalString(payload.keyMask),
       thinkingMode: payload.thinkingMode === true,
       totalLatencyMs: Number(payload.totalLatencyMs || 0) || undefined,
     }
@@ -2893,7 +2874,10 @@ function sanitizePaperSetLayout(rawLayoutJson, items) {
   }
 }
 
-const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || ''
+// Health check S9 (Owner 2026-12-09): the server never holds a model key. AI question
+// search, AI verify and the server-key fallback are gone; the owner-only curation tools
+// run only with a key the owner pastes in for that request. Never read DEEPSEEK_API_KEY.
+const DEEPSEEK_API_KEY = ''
 // cut m0-5-ai-daily-limit: override hook so verify scripts can spawn the real server
 // and point its DeepSeek out-station at a local mock HTTP server instead of the real
 // DeepSeek endpoint (mirrors the existing LOCAL_QWEN_CHAT_API_URL env-override
@@ -2913,9 +2897,6 @@ const SYNONYM_DIFFICULTY_KNOWLEDGE_PATH = path.join(
   'synonym-difficulty',
   'synonym_difficulty_cards.v1.json',
 )
-const SEMANTIC_SEARCH_PREFILTER_TOP_K = Number(process.env.SEMANTIC_SEARCH_PREFILTER_TOP_K || 72)
-const SEMANTIC_SEARCH_TOP_K = Number(process.env.SEMANTIC_SEARCH_TOP_K || 12)
-const QUESTION_BANK_STEWARD_TOP_K = Number(process.env.QUESTION_BANK_STEWARD_TOP_K || 8)
 const DEEPSEEK_MODEL_ALIASES = {
   'deepseek-v4-pro': 'deepseek-v4-pro',
   'deepseek-v4-flash': 'deepseek-v4-flash',
@@ -2951,66 +2932,6 @@ const {
   callLocalQwenCompletion,
   callDeepSeekWithFallback,
 } = completionRunner
-const verifyImplementation = createVerifyImplementation({
-  getQuestionGroupDetail,
-  appendVerifyAudit,
-  callDeepSeekWithFallback,
-  normalizeDeepSeekModel,
-  describeKeySource,
-  maskApiKey,
-  elapsedMs,
-  groupTypeLabels,
-  DEEPSEEK_API_KEY,
-})
-const { verifyQuestionGroup } = verifyImplementation
-const semanticSearchImplementation = createSemanticSearchImplementation({
-  openDatabase,
-  selectQuestionGroupCards,
-  getDraftSearchContext,
-  callDeepSeekWithFallback,
-  describeKeySource,
-  optionalString,
-  objectValue,
-  parseSavedJson,
-  normalizeSynonymCardId,
-  maskApiKey,
-  elapsedMs,
-  groupTypeLabels,
-  SEMANTIC_SEARCH_PREFILTER_TOP_K,
-  SEMANTIC_SEARCH_TOP_K,
-  DEFAULT_DEEPSEEK_MODEL,
-  DEEPSEEK_API_KEY,
-})
-const { semanticSearchQuestionGroups } = semanticSearchImplementation
-const questionBankStewardImplementation = createQuestionBankStewardImplementation({
-  callDeepSeekWithFallback,
-  semanticSearchQuestionGroups,
-  describeKeySource,
-  optionalString,
-  objectValue,
-  normalizeSynonymCardId,
-  maskApiKey,
-  elapsedMs,
-  DEEPSEEK_API_KEY,
-  DEFAULT_DEEPSEEK_MODEL,
-  QUESTION_BANK_STEWARD_TOP_K,
-})
-const { questionBankStewardSearch } = questionBankStewardImplementation
-// Expose the AI-proxy route owners on serverContext (consumed by createAiProxyRoutes / H10-B PR2).
-// Post-hoc assignment (cf. serverContext.draftPaperStore) because these are destructured after the
-// serverContext literal. DEFAULT_DEEPSEEK_MODEL is forwarded for the verify-question-group log line.
-serverContext.semanticSearchQuestionGroups = semanticSearchQuestionGroups
-serverContext.questionBankStewardSearch = questionBankStewardSearch
-serverContext.verifyQuestionGroup = verifyQuestionGroup
-serverContext.DEFAULT_DEEPSEEK_MODEL = DEFAULT_DEEPSEEK_MODEL
-// cut ai-key-server-fallback (MF-1): boolean only, never the key itself or any substring of it.
-// Post-hoc (same pattern as above) because DEEPSEEK_API_KEY is declared at :2833, after the
-// serverContext literal at :93 and the createAiProxyRoutes() call at :482 — assigning in the
-// literal would TDZ-crash module load. Route handler reads context.serverKeyAvailable at request time.
-serverContext.serverKeyAvailable = Boolean(DEEPSEEK_API_KEY)
-// cut m0-5-ai-daily-limit (C4): status route reads this to report { limit, used, exceeded }.
-// Same post-hoc-assignment reasoning as serverKeyAvailable above (TDZ-safe, no key leak).
-serverContext.getAiDailyLimitStatus = () => aiDailyLimitCounter.getStatus()
 const synonymDifficultyImplementation = createSynonymDifficultyImplementation({
   optionalString,
   clamp01,
@@ -3481,7 +3402,6 @@ function normalizeSavedVerifyResult(questionGroupId, group, payload) {
     provider: optionalString(payload.provider) || 'deepseek',
     model: optionalString(payload.model),
     keySource: optionalString(payload.keySource),
-    keyFingerprint: optionalString(payload.keyFingerprint) || optionalString(payload.keyMask),
     calledCount: Number(payload.calledCount || 0) || results.filter((item) => item.apiCall).length || undefined,
     thinkingMode: payload.thinkingMode === true,
     allApiCalled: payload.allApiCalled === true,
@@ -3623,7 +3543,6 @@ function saveReadingParseResult(questionGroupId, input) {
       provider: optionalString(payload?.provider) || 'deepseek',
       model: optionalString(payload?.model),
       keySource: optionalString(payload?.keySource),
-      keyFingerprint: optionalString(payload?.keyFingerprint) || optionalString(payload?.keyMask),
       requestMs: Number(payload?.requestMs || 0) || undefined,
       thinkingMode: payload?.thinkingMode === true,
       totalLatencyMs: Number(payload?.totalLatencyMs || 0) || undefined,
@@ -3686,31 +3605,14 @@ function saveReadingParseResult(questionGroupId, input) {
   })
 }
 
+// S9: report only whether a key was supplied — never any part of it or its length,
+// in responses or in logs.
 function maskApiKey(apiKey) {
-  const value = String(apiKey || '').trim()
-  if (!value) return 'missing'
-  if (value.length <= 10) return `${'*'.repeat(Math.max(0, value.length - 1))}X`
-  return `${value.slice(0, 4)}...${value.slice(-4)} (${value.length}位)`
+  return String(apiKey || '').trim() ? 'provided' : 'missing'
 }
 
 function elapsedMs(startAt) {
   return Date.now() - startAt
-}
-
-function appendVerifyAudit(entry) {
-  try {
-    mkdirSync(path.dirname(verifyAuditLogPath), { recursive: true })
-    const safeEntry = {
-      time: new Date().toISOString(),
-      ...entry,
-    }
-    writeFileSync(verifyAuditLogPath, `${JSON.stringify(safeEntry, null, 0)}\n`, {
-      flag: 'a',
-      encoding: 'utf8',
-    })
-  } catch {
-    // 持久化日志失败不能影响验证主流程
-  }
 }
 
 // The 4 DeepSeek per-type parse owners (reading / cloze / grammar-fill / seven-choices) now live in
@@ -3923,8 +3825,6 @@ async function generateQuestionGroupSummary(questionGroupId, apiKey, model, requ
     model: selectedModel,
     thinkingMode: false,
     keySource: keySource.source,
-    keyFingerprint: maskApiKey(key),
-    keyMask: maskApiKey(key),
     requestId: resolvedRequestId,
     totalLatencyMs: elapsedMs(startedAt),
   }
@@ -3942,66 +3842,6 @@ export function buildTopicLabelMessages(detail) {
       content: `请为以下题组/篇章推荐话题标签，并严格只从清单中选择。\n\n${formatQuestionGroupForTopicLabel(detail)}`,
     },
   ]
-}
-
-async function callDeepSeekTopicLabels(context) {
-  const result = await callDeepSeekWithFallback({
-    apiKey: context.apiKey,
-    model: context.model,
-    provider: context.provider,
-    messages: buildTopicLabelMessages(context.detail),
-    temperature: 0.1,
-    maxTokens: context.thinkingMode ? 4096 : 2500,
-    thinkingMode: context.provider === LOCAL_QWEN_PROVIDER ? false : context.thinkingMode,
-  })
-
-  return result.parsed
-}
-
-async function generateTopicLabelsByQuestionGroup(questionGroupId, apiKey, model, requestId, thinkingMode = false) {
-  const resolvedRequestId = requestId || randomUUID()
-  const startedAt = Date.now()
-  const detail = getQuestionGroupDetail(questionGroupId)
-  if (!detail) {
-    throw new Error('题组未找到。')
-  }
-
-  const selectedModel = normalizeDeepSeekModel(model)
-  const keySource = describeKeySource(apiKey)
-  const key = String(apiKey || DEEPSEEK_API_KEY).trim()
-  console.log(
-    `AI topic labels trace=${resolvedRequestId} group=${questionGroupId} model=${selectedModel} provider=deepseek thinking=off`,
-  )
-
-  const topicLabels = normalizeTopicLabelPayload(
-    await callDeepSeekTopicLabels({
-      apiKey: key,
-      model: selectedModel,
-      provider: 'deepseek',
-      detail,
-      thinkingMode: false,
-    }),
-  )
-
-  if (topicLabels.length === 0) {
-    throw new Error('DeepSeek 未返回有效话题标签。')
-  }
-
-  return {
-    questionGroupId,
-    title: detail.title,
-    topicLabels,
-    provider: 'deepseek',
-    model: selectedModel,
-    thinkingMode: false,
-    keySource: keySource.source,
-    keyFingerprint: maskApiKey(key),
-    keyMask: maskApiKey(key),
-    requestId: resolvedRequestId,
-    totalLatencyMs: elapsedMs(startedAt),
-    pipeline: 'deepseek-flash-topic-labels',
-    fallbackUsed: false,
-  }
 }
 
 export function bindTopicLabelsToQuestionGroup(questionGroupId, input) {
@@ -4072,21 +3912,52 @@ function isAuthPublicRoute(method, pathname) {
 // from an absent session — a whitelisted auth route with no cookie also has a null
 // session, and that must NOT read as bootstrap-open.
 const agentAuthGate = createAgentAuthGate({ openUserDatabase, sendJson })
+
+// Health check S1 (Owner 2026-12-09): bootstrap-open mode (no users -> no login,
+// owner routes open) exists only for local development and the verify scripts.
+// In production a missing, empty or unreadable user database refuses every
+// request except the two health probes, instead of silently opening the site.
+const AUTH_OPEN_MODE_ALLOWED = process.env.NODE_ENV !== 'production'
+const AUTH_HEALTH_PATHS = new Set(['/api/health', '/api/health/deep'])
+
+// 'ready' (users exist) | 'empty' (no users) | 'unavailable' (cannot be read).
+function readAuthStoreState() {
+  let readDb
+  try {
+    readDb = openUserDatabase({ readOnly: true })
+    return countUsers(readDb) > 0 ? 'ready' : 'empty'
+  } catch (error) {
+    if (AUTH_OPEN_MODE_ALLOWED) throw error
+    logError('auth-store-unavailable', error)
+    return 'unavailable'
+  } finally {
+    try { readDb?.close() } catch { /* open failed */ }
+  }
+}
+
+// Deep health reports auth readiness so a probe catches a production server
+// that would refuse every login.
+function authReadiness() {
+  try {
+    return { ok: AUTH_OPEN_MODE_ALLOWED || readAuthStoreState() === 'ready' }
+  } catch {
+    return { ok: false }
+  }
+}
+
 function applyAuthGate(request, response, pathname) {
   if (pathname.startsWith('/api/agent/v1/')) return agentAuthGate(request, response, pathname)
   const isPublic = isAuthPublicRoute(request.method, pathname)
 
-  const readDb = openUserDatabase({ readOnly: true })
-  let usersExist
-  try {
-    usersExist = countUsers(readDb) > 0
-  } finally {
-    readDb.close()
-  }
-
-  if (!usersExist) {
-    // Bootstrap-open mode: behave exactly like the pre-M0-2 server.
-    return { session: null, authMode: 'open' }
+  const authState = readAuthStoreState()
+  if (authState !== 'ready') {
+    if (AUTH_OPEN_MODE_ALLOWED) {
+      // Bootstrap-open mode (development only): behave like the pre-M0-2 server.
+      return { session: null, authMode: 'open' }
+    }
+    if (request.method === 'GET' && AUTH_HEALTH_PATHS.has(pathname)) return { session: null, authMode: 'enforced' }
+    sendJson(response, 503, { error: 'auth_not_ready', retryable: true })
+    return null
   }
 
   const token = readSessionTokenFromRequest(request)
@@ -4259,36 +4130,6 @@ async function handleRequest(request, response) {
           : { ...serverContext, authMode: authResult.authMode, ...(authResult.agent ? { agent: authResult.agent } : {}) },
       }, { beforeHandle: ownerGateBeforeHandle, onMatch: noteMatchedRoute })) return true
 
-      if (request.method === 'GET' && url.pathname === '/api/ai/verify-trace') {
-        setRequestRoute('/api/ai/verify-trace')
-        const traceId = url.searchParams.get('traceId')?.trim()
-        if (!traceId) {
-          sendJson(response, 400, { error: 'Missing traceId' })
-          return true
-        }
-        if (!existsSync(verifyAuditLogPath)) {
-          sendJson(response, 200, { traceId, events: [] })
-          return true
-        }
-
-        const events = []
-        const raw = readFileSync(verifyAuditLogPath, 'utf8')
-        for (const line of raw.split('\n')) {
-          if (!line.trim()) continue
-          try {
-            const parsed = JSON.parse(line)
-            if (parsed.traceId === traceId) {
-              events.push(parsed)
-            }
-          } catch {
-            // ignore invalid lines
-          }
-        }
-        const groups = new Set(events.map(event => event.questionGroupId).filter(Boolean))
-        if ([...groups].some(id => !getQuestionGroupDetail(id))) throw publicationNotFound()
-        sendJson(response, 200, { traceId, events })
-        return true
-      }
       return false
     })
     if (handled) return
@@ -4382,9 +4223,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const db = openUserDatabase({ readOnly: true })
     try {
       if (countUsers(db) === 0) {
-        console.warn(
-          '[auth] users 表为空，登录未启用 — 运行 node scripts/create-user.mjs 创建账号（上线部署前必须先建号，见 ADR-0012 决策 1）',
-        )
+        console.warn(AUTH_OPEN_MODE_ALLOWED
+          ? '[auth] users 表为空，登录未启用 — 运行 node scripts/create-user.mjs 创建账号（上线部署前必须先建号，见 ADR-0012 决策 1）'
+          : '[auth] users 表为空：生产环境除健康检查外一律 503 auth_not_ready，先运行 node scripts/create-user.mjs 建号')
       }
     } finally {
       db.close()

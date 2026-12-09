@@ -184,3 +184,6 @@ Keep AI features out of production for now. Sentence analysis is to be turned of
 [BUB-340](https://linear.app/bubububu/issue/BUB-340). Question search follows
 [BUB-324](https://linear.app/bubububu/issue/BUB-324). Agents author explanations and code
 outside the production service. (Owner 2026-12-04 定.)
+The production server holds no model key: AI question search, AI verify, AI topic labelling and
+the server-key fallback were removed, and sentence analysis is off unless explicitly enabled with
+its own key. (Owner 2026-12-09 定。起因：体检 S9，member 账号能调 AI 接口且响应带密钥片段。)

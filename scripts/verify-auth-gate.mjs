@@ -305,6 +305,50 @@ async function main() {
       `got status=${openDraftPapers.status}`,
     )
 
+    // (a2) Health check S1 (Owner 2026-12-09): production never runs bootstrap-open.
+    // Same empty users table, NODE_ENV=production -> every non-health request 503s.
+    await stopServer(server)
+    server = startServer({ NODE_ENV: 'production' })
+    await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
+    const prodHealth = await req('/api/health')
+    assert('(a2) production + empty users: GET /api/health still 200', prodHealth.status === 200, `got ${prodHealth.status}`)
+    const prodDeep = await req('/api/health/deep')
+    assert(
+      '(a2) production + empty users: deep health 503 with auth not ready',
+      prodDeep.status === 503 && prodDeep.json?.checks?.auth?.ok === false,
+      `got status=${prodDeep.status} body=${JSON.stringify(prodDeep.json)}`,
+    )
+    for (const [method, urlPath] of [['GET', '/api/draft-papers'], ['GET', '/api/auth/me'], ['POST', '/api/auth/login'], ['GET', '/api/question-groups'], ['DELETE', '/api/question-groups/x']]) {
+      const refused = await req(urlPath, { method, body: method === 'GET' ? undefined : {} })
+      assert(
+        `(a2) production + empty users: ${method} ${urlPath} is 503 auth_not_ready`,
+        refused.status === 503 && refused.json?.error === 'auth_not_ready',
+        `got status=${refused.status} body=${JSON.stringify(refused.json)}`,
+      )
+    }
+    await stopServer(server)
+
+    // (a3) production + unreadable user database: the server serves no business traffic
+    // (it either refuses to start or answers 503).
+    const corruptUserDb = path.join(tempRoot, 'corrupt-user-data.sqlite')
+    writeFileSync(corruptUserDb, 'not a sqlite database'.repeat(64))
+    server = startServer({ NODE_ENV: 'production', USER_DATA_DB: corruptUserDb })
+    const corruptOutcome = await Promise.race([
+      new Promise((resolve) => server.once('exit', (code) => resolve({ exited: true, code }))),
+      (async () => {
+        await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`, 10_000)
+        return { exited: false, draft: await req('/api/draft-papers') }
+      })().catch(() => ({ exited: false, draft: null })),
+    ])
+    assert(
+      '(a3) production + unreadable user db: no business traffic served',
+      corruptOutcome.exited ? corruptOutcome.code !== 0 : corruptOutcome.draft?.status === 503,
+      JSON.stringify(corruptOutcome),
+    )
+    await stopServer(server)
+    server = startServer()
+    await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
+
     // (b) create-user.mjs run as a real child process.
     const cliOutput = await runCli(['--username', 'verify-owner', '--password', 'Verify-Pass-123', '--role', 'owner'])
     assert(

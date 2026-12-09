@@ -227,7 +227,7 @@ console.log('\n-- 4. Hard-filter dimensions (section / group type / region) --')
   const zjReading2025 = makeGroup({ id: 'restart1-zj-reading-2025', groupType: 'reading', region: '浙江', year: 2025, section: '阅读理解 B' })
   const pool = [zjCloze2025, nkCloze2023, zjReading2025]
 
-  const yearRegion = await runConciergeSearch({ intent: '2025 浙江卷', apiKey: '', questionGroups: pool })
+  const yearRegion = await runConciergeSearch({ intent: '2025 浙江卷', questionGroups: pool })
   assertEqual('"2025 浙江卷" outcome kind', yearRegion.kind, 'results')
   assert(
     '"2025 浙江卷" only returns 2025 浙江 groups (region+year hard signal)',
@@ -235,7 +235,7 @@ console.log('\n-- 4. Hard-filter dimensions (section / group type / region) --')
     yearRegion.kind === 'results' ? JSON.stringify(yearRegion.hits.map((h) => h.group.id)) : '',
   )
 
-  const clozeOnly = await runConciergeSearch({ intent: '全国甲卷 完形', apiKey: '', questionGroups: pool })
+  const clozeOnly = await runConciergeSearch({ intent: '全国甲卷 完形', questionGroups: pool })
   assertEqual('"全国甲卷 完形" outcome kind', clozeOnly.kind, 'results')
   assertEqual(
     '"全国甲卷 完形" resolves to the one matching group',
@@ -247,7 +247,7 @@ console.log('\n-- 4. Hard-filter dimensions (section / group type / region) --')
 {
   const scGroup = makeGroup({ id: 'restart1-sc', groupType: 'seven_choices', region: '浙江', year: 2025, section: '七选五' })
   const readingGroup = makeGroup({ id: 'restart1-reading-noise', groupType: 'reading', region: '浙江', year: 2025, section: '阅读理解 A' })
-  const out = await runConciergeSearch({ intent: '七选五', apiKey: '', questionGroups: [scGroup, readingGroup] })
+  const out = await runConciergeSearch({ intent: '七选五', questionGroups: [scGroup, readingGroup] })
   assertEqual('"七选五" outcome kind', out.kind, 'results')
   assertEqual(
     '"七选五" hard-filters out non-seven_choices groups',
@@ -269,22 +269,15 @@ console.log('\n-- 5. Non-regression: plain English / empty query / no-label grou
 }
 {
   // A query that matches nothing recognizable in a no-topic-label dataset
-  // must NOT hard-filter itself into a false "confident" local match — it
-  // should still be eligible to reach the (mocked) steward.
-  let stewardCalled = false
-  const stub = async () => {
-    stewardCalled = true
-    return { needsClarification: false, assistantMessage: 'x', matches: [] }
-  }
-  await runConciergeSearch({
+  // must NOT hard-filter itself into a false "confident" local match.
+  // (Health check S9, 2026-12-09: search is local-only now, no steward.)
+  const out = await runConciergeSearch({
     intent: '生态主题 C 篇',
-    apiKey: 'fake-key',
     questionGroups: sampleQuestionGroups,
-    doStewardCall: stub,
   })
   assert(
-    'weak query without any real topic/section signal still reaches steward (no false local lock-in)',
-    stewardCalled,
+    'weak query without any real topic/section signal is not a local-direct lock-in',
+    !(out.kind === 'results' && out.fallbackReason === 'local-direct-match'),
   )
 }
 
@@ -335,45 +328,11 @@ console.log('\n-- 6. Regression: bare digit ordinals glued to CJK must not lock 
     makeGroup({ id: 'reg6-gr-2026', groupType: 'grammar_cloze', region: '浙江', year: 2026, section: '语法填空', title: '2026 语法 摩擦', summary: '讲物理摩擦' }),
   ]
 
-  for (const n of ['2', '3', '4', '5']) {
-    const intent = `阅读第${n}篇`
-    let stewardCalled = false
-    const stub = async () => {
-      stewardCalled = true
-      return { needsClarification: false, assistantMessage: 's', matches: [] }
-    }
-    const out = await runConciergeSearch({ intent, apiKey: 'fake-key', questionGroups: pool, doStewardCall: stub })
+  for (const intent of ['阅读第2篇', '阅读第3篇', '阅读第4篇', '阅读第5篇', '第3篇']) {
+    const out = await runConciergeSearch({ intent, questionGroups: pool })
     assert(
-      `"${intent}" reaches the steward, not a false local-direct lock-in`,
-      stewardCalled &&
-        !(out.kind === 'results' && out.source === 'fallback' && out.fallbackReason === 'local-direct-match'),
-      `stewardCalled=${stewardCalled} kind=${out.kind} source=${out.kind === 'results' ? out.source : ''} reason=${out.kind === 'results' ? out.fallbackReason : ''}`,
-    )
-  }
-
-  // The bare form "第3篇" (no 阅读) never locked in (第 matches no section) —
-  // it should still reach the steward after the fix.
-  {
-    let stewardCalled = false
-    const stub = async () => {
-      stewardCalled = true
-      return { needsClarification: false, assistantMessage: 's', matches: [] }
-    }
-    await runConciergeSearch({ intent: '第3篇', apiKey: 'fake-key', questionGroups: pool, doStewardCall: stub })
-    assert('"第3篇" (bare, no 阅读) still reaches the steward', stewardCalled)
-  }
-
-  // No-API-key path: before the fix, the local-direct lock-in fired BEFORE
-  // the missing-key check, so a keyless teacher got a confidently wrong
-  // "已按本地题库精确信息匹配。" card. After the fix it falls through to the
-  // honest missing-key fallback, never claiming a precise local match.
-  {
-    const out = await runConciergeSearch({ intent: '阅读第3篇', apiKey: '', questionGroups: pool })
-    assert(
-      '"阅读第3篇" with no API key falls through to the missing-key fallback, not a precise local-direct match',
-      out.kind === 'results' &&
-        out.source === 'fallback' &&
-        out.fallbackReason === 'missing-api-key',
+      `"${intent}" falls through to the keyword ranking, not a false local-direct lock-in`,
+      out.kind === 'results' && out.source === 'fallback' && out.fallbackReason === 'local-keyword',
       `kind=${out.kind} source=${out.kind === 'results' ? out.source : ''} reason=${out.kind === 'results' ? out.fallbackReason : ''}`,
     )
   }
@@ -427,7 +386,7 @@ console.log('\n-- 7. Regression: real-DB section format ("Reading C" in title, n
   })
   const pool = [realC, realD, realWriting, realCloze]
 
-  const cOnly = await runConciergeSearch({ intent: '生态主题 C 篇', apiKey: '', questionGroups: pool })
+  const cOnly = await runConciergeSearch({ intent: '生态主题 C 篇', questionGroups: pool })
   assertEqual('"生态主题 C 篇" against real-shape data returns results', cOnly.kind, 'results')
   assert(
     '"生态主题 C 篇" hard-filters to reading-C only (real "Reading C" title format resolves the letter)',
@@ -530,7 +489,7 @@ console.log('\n-- 9. Regression: dimension words are not rendered as topic conte
     tags: ['真题', '2025', '浙江卷', '1月', '完形填空'],
     topicLabels: [],
   })
-  const out1 = await runConciergeSearch({ intent: '2025 浙江卷', apiKey: '', questionGroups: [clozeGroup] })
+  const out1 = await runConciergeSearch({ intent: '2025 浙江卷', questionGroups: [clozeGroup] })
   assertEqual('"2025 浙江卷" outcome kind (dimension-only match)', out1.kind, 'results')
   assert(
     '"2025 浙江卷" reason does not use 讲X的 phrasing for a pure dimension match',
@@ -553,7 +512,7 @@ console.log('\n-- 9. Regression: dimension words are not rendered as topic conte
     tags: ['真题', '2026', '浙江卷', '七选五'],
     topicLabels: [],
   })
-  const out2 = await runConciergeSearch({ intent: '七选五', apiKey: '', questionGroups: [scGroup] })
+  const out2 = await runConciergeSearch({ intent: '七选五', questionGroups: [scGroup] })
   assertEqual('"七选五" outcome kind (dimension-only match)', out2.kind, 'results')
   assert(
     '"七选五" reason does not render "讲七选五的 七选五"',
@@ -575,7 +534,7 @@ console.log('\n-- 9. Regression: dimension words are not rendered as topic conte
       { label: '人与自然-自然生态-生态环境', theme: '人与自然', themeGroup: '自然生态', subtopic: '生态环境' },
     ],
   })
-  const out3 = await runConciergeSearch({ intent: '生态环境', apiKey: '', questionGroups: [contentGroup] })
+  const out3 = await runConciergeSearch({ intent: '生态环境', questionGroups: [contentGroup] })
   assertEqual('"生态环境" outcome kind (real content match)', out3.kind, 'results')
   assert(
     '"生态环境" reason still uses 讲X的 phrasing for genuine topic-label content',
@@ -633,7 +592,6 @@ const gibberishNoisePool = [
 
   const gibberishOutcome = await runConciergeSearch({
     intent: 'zzxqwqxyz 不存在的题目 12345',
-    apiKey: '',
     questionGroups: gibberishNoisePool,
   })
   assertEqual('gibberish query outcome kind (empty results, not error)', gibberishOutcome.kind, 'results')
@@ -701,7 +659,6 @@ const gibberishNoisePool = [
 
   const vagueOutcome = await runConciergeSearch({
     intent: '随便 教学反思',
-    apiKey: '',
     questionGroups: dfRealisticPool,
   })
   assertEqual('vague query outcome kind', vagueOutcome.kind, 'results')
@@ -753,7 +710,7 @@ console.log('\n-- 11b. Restart cut ⑤ CR-5 MF-1 fix: unspaced Chinese content-w
     techPoolGroup('restart5-tech-noise', { title: 'Reading', summary: '本文围绕一次家庭旅行展开，与科技话题完全无关，但意外存在一个巧合词。' }),
   ]
   for (const q of ['找篇科技文', '讲科技的文章', '科技文章']) {
-    const out = await runConciergeSearch({ intent: q, apiKey: '', questionGroups: techPool })
+    const out = await runConciergeSearch({ intent: q, questionGroups: techPool })
     assertEqual(`"${q}" outcome kind`, out.kind, 'results')
     assert(
       `"${q}" (unspaced Chinese content word) resolves to >= 1 hit, not a false vacuum state`,
@@ -793,7 +750,6 @@ console.log('\n-- 11b. Restart cut ⑤ CR-5 MF-1 fix: unspaced Chinese content-w
   ]
   const out = await runConciergeSearch({
     intent: 'zzxqwqxyz 不存在的题目 12345',
-    apiKey: '',
     questionGroups: techPool,
   })
   assertEqual('CR-5 gibberish redline outcome kind', out.kind, 'results')
@@ -856,7 +812,6 @@ console.log('\n-- 12. Restart cut ⑤ redline: cut ① acceptance queries must s
   }
   const envOutcome = await runConciergeSearch({
     intent: '找一篇讲环境保护的阅读，中等难度，最好是近三年的',
-    apiKey: '',
     questionGroups: [envGroup],
   })
   assert(
@@ -876,7 +831,7 @@ console.log('\n-- 12. Restart cut ⑤ redline: cut ① acceptance queries must s
     year: 2025,
     section: '完形填空',
   }
-  const zjOutcome = await runConciergeSearch({ intent: '2025 浙江卷', apiKey: '', questionGroups: [zjGroup] })
+  const zjOutcome = await runConciergeSearch({ intent: '2025 浙江卷', questionGroups: [zjGroup] })
   assert(
     'redline "2025 浙江卷" (region+year dimension hit) resolves non-weak',
     zjOutcome.kind === 'results' && zjOutcome.hits.every((h) => h.weak !== true),
@@ -892,7 +847,7 @@ console.log('\n-- 12. Restart cut ⑤ redline: cut ① acceptance queries must s
     year: 2025,
     section: '七选五',
   }
-  const scOutcome = await runConciergeSearch({ intent: '七选五', apiKey: '', questionGroups: [scGroup] })
+  const scOutcome = await runConciergeSearch({ intent: '七选五', questionGroups: [scGroup] })
   assert(
     'redline "七选五" (groupType dimension hit) resolves non-weak',
     scOutcome.kind === 'results' && scOutcome.hits.every((h) => h.weak !== true),

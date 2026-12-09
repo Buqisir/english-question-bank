@@ -1,22 +1,15 @@
 /**
  * conciergeSearch — runs a natural-language intent against the question bank.
  *
- * Strategy:
- *   1. If apiKey is present, ask the question-bank steward (DeepSeek backend).
- *   2. If steward returns needsClarification=true, surface that without ranking.
- *   3. If apiKey is missing or the call throws, run a local keyword fallback
- *      across title / passageTitle / summary / hit / source / region / tags.
+ * Local only (health check S9, Owner 2026-12-09: no AI question search). Exact
+ * metadata matches come first; otherwise a keyword ranking across title /
+ * passageTitle / summary / hit / source / region / tags.
  *
- * Pure-ish: only side effect is the network call inside doStewardCall.
+ * Pure: no network calls.
  */
 
 import { groupTypeLabel, type GroupType, type QuestionGroupCard, type TopicLabel } from '../domain/questionBank.ts'
 import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
-import {
-  askQuestionBankSteward,
-  type QuestionBankStewardResult,
-  type SemanticSearchMatch,
-} from '../services/questionGroups.ts'
 
 export type ConciergeSearchInput = {
   /** Raw user intent text. */
@@ -25,30 +18,6 @@ export type ConciergeSearchInput = {
   pendingQuery?: string | null
   /** All known question groups; required for keyword fallback rendering. */
   questionGroups: QuestionGroupCard[]
-  /** DeepSeek key. Empty string means "go straight to fallback" unless serverKeyAvailable. */
-  apiKey: string
-  /**
-   * True when the server holds its own DeepSeek key (cut ai-key-server-fallback:
-   * GET /api/ai/status). Lets the steward call proceed with an empty apiKey — the
-   * server's own `apiKey || DEEPSEEK_API_KEY` fallback picks it up. Defaults to false,
-   * which preserves the pre-cut behavior (local fallback whenever apiKey is empty).
-   */
-  serverKeyAvailable?: boolean
-  /**
-   * True when today's server-key AI daily quota is exhausted (cut m0-5-ai-daily-limit,
-   * GET /api/ai/status dailyLimit.exceeded). When true AND no client key is present,
-   * the search goes straight to the local keyword fallback — same as serverKeyAvailable
-   * being false, but with distinct fallback-reason / assistant-message text so a
-   * teacher can tell "no key configured" apart from "today's quota ran out". Defaults
-   * to false, which preserves pre-cut behavior.
-   */
-  dailyLimitExceeded?: boolean
-  /** Whether to enable thinking mode for the steward DeepSeek calls. Defaults to false. */
-  thinkingMode?: boolean
-  /** Optional override for tests; defaults to the real ask call. */
-  doStewardCall?: (message: string, apiKey: string, thinkingMode?: boolean) => Promise<QuestionBankStewardResult>
-  /** Test hook; production keeps this short enough to avoid a stuck search UI. */
-  stewardTimeoutMs?: number
 }
 
 export type ConciergeSearchHit = {
@@ -1073,20 +1042,6 @@ function highConfidenceLocalHits(
     .map(toSearchHit)
 }
 
-function hitsFromStewardMatches(
-  matches: SemanticSearchMatch[],
-  questionGroups: QuestionGroupCard[],
-): ConciergeSearchHit[] {
-  const groupById = new Map(questionGroups.map((g) => [g.id, g]))
-  return matches
-    .map((match) => {
-      const group = groupById.get(match.questionGroupId) || match.questionGroup
-      if (!group) return null
-      return { group, reason: (match.reason || '').trim() }
-    })
-    .filter((hit): hit is ConciergeSearchHit => hit !== null)
-}
-
 function buildSentMessage(intent: string, pendingQuery: string | null | undefined): string {
   const trimmed = intent.trim()
   if (pendingQuery && trimmed && trimmed !== pendingQuery) {
@@ -1095,37 +1050,11 @@ function buildSentMessage(intent: string, pendingQuery: string | null | undefine
   return trimmed
 }
 
-const DEFAULT_STEWARD_TIMEOUT_MS = 20000
-const THINKING_STEWARD_TIMEOUT_MS = 60000
-
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = globalThis.setTimeout(() => {
-      reject(new Error(`${label} timed out after ${timeoutMs}ms`))
-    }, timeoutMs)
-    promise.then(
-      (value) => {
-        globalThis.clearTimeout(timer)
-        resolve(value)
-      },
-      (error) => {
-        globalThis.clearTimeout(timer)
-        reject(error)
-      },
-    )
-  })
-}
-
 export async function runConciergeSearch(
   input: ConciergeSearchInput,
 ): Promise<ConciergeSearchOutcome> {
   const intent = input.intent.trim()
   const sentMessage = buildSentMessage(intent, input.pendingQuery)
-  const apiKey = (input.apiKey || '').trim()
-  const serverKeyAvailable = input.serverKeyAvailable ?? false
-  const dailyLimitExceeded = input.dailyLimitExceeded ?? false
-  const thinkingMode = input.thinkingMode ?? false
-  const doStewardCall = input.doStewardCall || askQuestionBankSteward
   const candidates = rankKeywordCandidates(input.questionGroups, intent)
   const localDirectHits = highConfidenceLocalHits(candidates)
 
@@ -1144,79 +1073,15 @@ export async function runConciergeSearch(
     }
   }
 
-  if (!apiKey && !serverKeyAvailable) {
-    const hits = fallbackKeywordHits(input.questionGroups, candidates)
-    return {
-      kind: 'results',
-      hits,
-      assistantMessage: '没填 AI 密钥，先用本地题库帮你找。',
-      query: intent,
-      sentMessage,
-      source: 'fallback',
-      fallbackReason: 'missing-api-key',
-      allWeak: hits.length > 0 && hits.every((hit) => hit.weak),
-    }
-  }
-
-  // cut m0-5-ai-daily-limit (C5): server key exists but today's quota is exhausted
-  // AND the teacher has not pasted their own key -> same local fallback path as
-  // missing-api-key, but with a distinct reason/message (teacher can tell "no key
-  // configured" apart from "AI ran out for today, back tomorrow").
-  if (!apiKey && dailyLimitExceeded) {
-    const hits = fallbackKeywordHits(input.questionGroups, candidates)
-    return {
-      kind: 'results',
-      hits,
-      assistantMessage: '今天的 AI 额度用完了，先用本地题库帮你找，明天自动恢复。',
-      query: intent,
-      sentMessage,
-      source: 'fallback',
-      fallbackReason: 'daily-limit-exceeded',
-      allWeak: hits.length > 0 && hits.every((hit) => hit.weak),
-    }
-  }
-
-  try {
-    const defaultTimeoutMs = thinkingMode ? THINKING_STEWARD_TIMEOUT_MS : DEFAULT_STEWARD_TIMEOUT_MS
-    const result = await withTimeout(
-      doStewardCall(sentMessage, apiKey, thinkingMode),
-      input.stewardTimeoutMs ?? defaultTimeoutMs,
-      'question-bank steward',
-    )
-    if (result.needsClarification) {
-      return {
-        kind: 'clarification',
-        assistantMessage: result.assistantMessage || '能再说细一点吗？',
-        clarificationQuestion: result.clarificationQuestion || result.assistantMessage || '能再说细一点吗？',
-        query: intent,
-        sentMessage,
-      }
-    }
-    const matches = result.search?.matches || result.matches || []
-    return {
-      kind: 'results',
-      hits: hitsFromStewardMatches(matches, input.questionGroups),
-      assistantMessage: result.assistantMessage || '找到一些可能匹配的题组。',
-      query: intent,
-      sentMessage,
-      source: 'steward',
-    }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    // Surface the technical error in the dev console only; UI gets a soft Chinese line.
-    if (typeof console !== 'undefined' && console.warn) {
-      console.warn('[concierge] steward call failed; using keyword fallback:', message)
-    }
-    const fallbackHits = fallbackKeywordHits(input.questionGroups, candidates)
-    return {
-      kind: 'results',
-      hits: fallbackHits,
-      assistantMessage: '管家暂时没连上，我先用本地题库帮你找。',
-      query: intent,
-      sentMessage,
-      source: 'fallback',
-      fallbackReason: 'api-error',
-      allWeak: fallbackHits.length > 0 && fallbackHits.every((hit) => hit.weak),
-    }
+  const hits = fallbackKeywordHits(input.questionGroups, candidates)
+  return {
+    kind: 'results',
+    hits,
+    assistantMessage: '已按本地题库关键词匹配。',
+    query: intent,
+    sentMessage,
+    source: 'fallback',
+    fallbackReason: 'local-keyword',
+    allWeak: hits.length > 0 && hits.every((hit) => hit.weak),
   }
 }

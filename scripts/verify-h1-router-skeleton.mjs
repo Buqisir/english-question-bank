@@ -125,10 +125,8 @@ assert('api defines H1 route registry', /const h1Routes = \[/.test(apiSource))
 assert('api moves only health route into H1 registry', /defineRoute\('GET', \/\^\\\/api\\\/health/.test(apiSource))
 assert('api no longer has inline health if branch', !apiSource.includes("url.pathname === '/api/health'"))
 assert('api uses server route registry', apiSource.includes('await runRoutes(serverRoutes'))
-assert(
-  'api uses runRoutes before remaining inline AI routes',
-  apiSource.indexOf('await runRoutes(serverRoutes') < apiSource.indexOf("url.pathname === '/api/ai/verify-trace'"),
-)
+// Health check S9 (Owner 2026-12-09): every /api/ai/* route is gone, inline ones included.
+assert('api has no /api/ai/* routes left', !apiSource.includes("'/api/ai/"))
 assert('router does not contain Draft Paper routes', !/draft-papers|my-space|paper-import|exports\/pdf/.test(routerSource))
 assert('verify-ci includes H1 router skeleton verify', verifyCiSource.includes('verify-h1-router-skeleton.mjs'))
 assert('scripts README documents H1 router skeleton verify', scriptsReadme.includes('verify-h1-router-skeleton.mjs'))

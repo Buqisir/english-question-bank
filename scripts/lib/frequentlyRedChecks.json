@@ -35,7 +35,6 @@
     "scripts/verify-listening-audio-serving.mjs": 2,
     "scripts/verify-paper-canonical-cloze-grammar-consumption.mjs": 2,
     "scripts/verify-similar-workbench-swap.mjs": 2,
-    "scripts/verify-ai-daily-limit.mjs": 1,
     "scripts/verify-amp-orb-deploy.mjs": 1,
     "scripts/verify-c8-draft-paper-contracts.mjs": 1,
     "scripts/verify-c8-draft-paper-render-model.mjs": 1,

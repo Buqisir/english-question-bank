@@ -23,7 +23,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
-import { fetchAiStatus } from '../services/aiStatus.ts'
 import {
   runConciergeSearch,
   type ConciergeSearchHit,
@@ -42,13 +41,8 @@ export type ConciergeDeskState =
 export type UseConciergeDeskInput = {
   enabled?: boolean
   questionGroups: QuestionGroupCard[]
-  apiKey: string
-  /** Whether to enable thinking mode for AI steward search. */
-  thinkingMode?: boolean
   /** Test seam — replace network call. */
   searchOverride?: typeof runConciergeSearch
-  /** Test seam — replace the AI-status fetch (cut ai-key-server-fallback). */
-  aiStatusFetchOverride?: typeof fetchAiStatus
 }
 
 /** View slice of the 取题流: read-only render input for ConciergeDesk. */
@@ -83,32 +77,6 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
   useEffect(() => () => {
     searchRequestRef.current += 1
   }, [])
-  // cut ai-key-server-fallback (MF-2 seam a): mount-time probe for whether the server
-  // holds its own DeepSeek key. Defaults false — pre-fetch-resolution searches behave
-  // exactly like before this cut (honest degradation, no loading gate; plan.md §3).
-  const [serverKeyAvailable, setServerKeyAvailable] = useState(false)
-  // cut m0-5-ai-daily-limit (C5): same mount-time probe now also reports whether
-  // today's server-key AI quota is exhausted. Defaults false (pre-fetch-resolution
-  // searches behave exactly like before this cut).
-  const [dailyLimitExceeded, setDailyLimitExceeded] = useState(false)
-
-  const fetchStatus = input.aiStatusFetchOverride || fetchAiStatus
-  const statusEnabled = input.enabled !== false
-
-  useEffect(() => {
-    if (!statusEnabled) return
-    let cancelled = false
-    fetchStatus().then((status) => {
-      if (!cancelled) {
-        setServerKeyAvailable(status.serverKeyAvailable)
-        setDailyLimitExceeded(status.dailyLimitExceeded)
-      }
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [fetchStatus, statusEnabled])
-
   // Single-paper auto-expand: when a fresh result set resolves to exactly one
   // bucket, open it ONCE. After that, the user's explicit collapse (set to
   // null via togglePaper) wins — do not snap it back open. We track which
@@ -180,10 +148,6 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
           intent: trimmed,
           pendingQuery,
           questionGroups: input.questionGroups,
-          apiKey: input.apiKey,
-          serverKeyAvailable,
-          dailyLimitExceeded,
-          thinkingMode: input.thinkingMode ?? false,
         })
         if (requestId !== searchRequestRef.current) return
         if (outcome.kind === 'clarification') {
@@ -218,12 +182,8 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
     },
     [
       clearExpansion,
-      input.apiKey,
       input.questionGroups,
       input.searchOverride,
-      input.thinkingMode,
-      serverKeyAvailable,
-      dailyLimitExceeded,
     ],
   )
 

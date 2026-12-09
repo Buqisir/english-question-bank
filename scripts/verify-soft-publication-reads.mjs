@@ -328,18 +328,10 @@ try {
       await measure('whole canonical screen', () => check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status))
     } else await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status)
     await check(headers, `/api/papers/${paperId}/listening-materials`, status)
-    const trace = JSON.parse(await check(headers, '/api/ai/verify-trace?traceId=probe', status))
-    if (visible) assert.deepEqual(trace.events, events)
-    else assert.deepEqual(trace, { error: 'Publication not found' })
     const facets = JSON.parse(await check(headers, '/api/teaching-facets', 200)).groups
     assert.equal(Object.hasOwn(facets, groupId), visible)
     await check(headers, '/api/similar-passages', status, { body: { groupId } })
     await check(headers, '/api/similar-questions', status, { body: { seeds: [{ questionId: reading.questionIds[0] }] } })
-    for (const endpoint of ['semantic-search', 'question-bank-steward']) {
-      prompts.length = 0
-      await check(headers, `/api/ai/${endpoint}`, 200, { body: { query: '阅读' } })
-      assert.equal(prompts.some(prompt => prompt.includes(groupId)), visible, endpoint)
-    }
     assert.equal(JSON.parse(await check(headers, '/api/paper-sets', 200)).paperSets.some(set => set.id === 'probe'), visible)
     await check(headers, '/api/paper-sets/probe', status)
     for (const edition of ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly']) {

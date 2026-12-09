@@ -4,10 +4,8 @@
  *
  * Covers:
  *   1. Default home mode is 'ai' (state initializer).
- *   2. AI search path: stub steward returns matches → outcome.kind='results', source='steward'.
- *   3. needsClarification: stub returns clarification → outcome.kind='clarification'.
- *   4. API key missing: keyword fallback runs without calling steward.
- *   5. API failure: steward throws → keyword fallback runs.
+ *   2–6. Local-only search (health check S9, Owner 2026-12-09: AI question search
+ *        removed): keyword ranking, pending-query merge, no network.
  *   6. (retired — similar-entrypoints E3 retired the buildSimilarIntent
  *      text-search-fill hack; 配相似 is now a plain deep-link, see
  *      verify-paper-browse.mjs items 47-48 + ConciergeGroupCard's own href.)
@@ -127,123 +125,50 @@ console.log('=== Concierge Desk Verification ===\n')
 // (asserts App.tsx contains no `homeMode` at all).
 
 // ------------------------------------------------------------------ Test 2
-console.log('\nTest 2: AI search success → results from steward')
+console.log('\nTest 2: Search is local-only — no AI inputs, no network')
 {
-  let receivedMessage = ''
-  let receivedKey = ''
-  const stub = async (message, apiKey) => {
-    receivedMessage = message
-    receivedKey = apiKey
-    return {
-      query: message,
-      assistantMessage: '为你找了 2 个候选',
-      needsClarification: false,
-      matches: [
-        { questionGroupId: 'g-2025-n1-b', score: 0.91, reason: '主题匹配：写作教育', questionGroup: sampleGroups[0] },
-        { questionGroupId: 'g-2024-zj-jan-b', score: 0.62, reason: '叙事结构相近', questionGroup: sampleGroups[1] },
-      ],
-    }
-  }
-  const out = await runConciergeSearch({
-    intent: '找一道讲写作教学反思的阅读',
-    pendingQuery: null,
-    questionGroups: sampleGroups,
-    apiKey: 'sk-test',
-    doStewardCall: stub,
-  })
-  assert('outcome.kind = results', out.kind === 'results', `got: ${out.kind}`)
-  assert('source = steward', out.source === 'steward', `got: ${out.source}`)
-  assert('hits length = 2', out.hits.length === 2, `got: ${out.hits.length}`)
-  assert('hit[0].group.id correct', out.hits[0].group.id === 'g-2025-n1-b', '')
-  assert('hit[0].reason from steward', out.hits[0].reason === '主题匹配：写作教育', '')
-  assert('forwards key to steward', receivedKey === 'sk-test', '')
-  assert('forwards intent text to steward', receivedMessage.includes('写作教学反思'), '')
-  assert('assistantMessage propagated', out.assistantMessage === '为你找了 2 个候选', '')
-}
-
-// ------------------------------------------------------------------ Test 3
-console.log('\nTest 3: needsClarification → outcome.kind = clarification')
-{
-  const stub = async () => ({
-    query: '写作',
-    assistantMessage: '能再说细一点吗？',
-    needsClarification: true,
-    clarificationQuestion: '是要找写作训练材料还是写作教学反思的阅读？',
-    matches: [],
-  })
-  const out = await runConciergeSearch({
-    intent: '写作',
-    pendingQuery: null,
-    questionGroups: sampleGroups,
-    apiKey: 'sk-test',
-    doStewardCall: stub,
-  })
-  assert('outcome.kind = clarification', out.kind === 'clarification', `got: ${out.kind}`)
-  assert('clarificationQuestion present', out.clarificationQuestion.includes('教学反思'), '')
-  assert('query is the original raw intent', out.query === '写作', `got: ${out.query}`)
+  const here = path.dirname(new URL(import.meta.url).pathname)
+  const search = readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'conciergeSearch.ts'), 'utf8')
+  assert('conciergeSearch imports no network service', !/services\/questionGroups/.test(search), '')
+  assert('conciergeSearch has no steward call', !/doStewardCall|askQuestionBankSteward|apiKey/.test(search), '')
 }
 
 // ------------------------------------------------------------------ Test 4
 console.log('\nTest 4: Pending query merge for clarification follow-up')
 {
-  let observed = ''
-  const stub = async (message) => {
-    observed = message
-    return {
-      query: message,
-      assistantMessage: 'ok',
-      needsClarification: false,
-      matches: [{ questionGroupId: 'g-2025-n1-b', score: 0.5, reason: '匹配', questionGroup: sampleGroups[0] }],
-    }
-  }
   const out = await runConciergeSearch({
     intent: '想要中等难度',
     pendingQuery: '找写作教学反思的阅读',
     questionGroups: sampleGroups,
-    apiKey: 'sk-test',
-    doStewardCall: stub,
   })
-  assert('sentMessage uses 原 query；补充说明： format', observed === '找写作教学反思的阅读；补充说明：想要中等难度', `got: ${observed}`)
-  assert('outcome.sentMessage matches', out.kind === 'results' && out.sentMessage === observed, '')
+  assert('outcome.sentMessage uses 原 query；补充说明： format', out.kind === 'results' && out.sentMessage === '找写作教学反思的阅读；补充说明：想要中等难度', `got: ${out.sentMessage}`)
   assert('outcome.query is the new user reply', out.query === '想要中等难度', '')
 }
 
 // ------------------------------------------------------------------ Test 5
-console.log('\nTest 5: Missing API key → keyword fallback (no steward call)')
+console.log('\nTest 5: Keyword ranking')
 {
-  let stewardCalled = false
-  const stub = async () => { stewardCalled = true; return null }
   const out = await runConciergeSearch({
     intent: '写作 教学',
     pendingQuery: null,
     questionGroups: [...sampleGroups, ...dfFillerGroups],
-    apiKey: '',
-    doStewardCall: stub,
   })
-  assert('steward NOT called when key missing', stewardCalled === false, '')
   assert('outcome.kind = results', out.kind === 'results', '')
   assert('source = fallback', out.source === 'fallback', '')
-  assert('fallbackReason = missing-api-key', out.fallbackReason === 'missing-api-key', `got: ${out.fallbackReason}`)
+  assert('fallbackReason = local-keyword', out.fallbackReason === 'local-keyword', `got: ${out.fallbackReason}`)
   assert('hits include 写作 教学 group', out.hits.some((h) => h.group.id === 'g-2025-n1-b'), '')
 }
 
 // ------------------------------------------------------------------ Test 6
-console.log('\nTest 6: Steward error → fallback runs, page does not blow up')
+console.log('\nTest 6: Content word ranks a matching group')
 {
-  const stub = async () => { throw new Error('DeepSeek 503') }
   const out = await runConciergeSearch({
     intent: '汽车',
     pendingQuery: null,
     questionGroups: [...sampleGroups, ...dfFillerGroups],
-    apiKey: 'sk-test',
-    doStewardCall: stub,
   })
   assert('outcome.kind = results (no throw)', out.kind === 'results', `got: ${out.kind}`)
-  assert('source = fallback', out.source === 'fallback', '')
-  assert('fallbackReason = api-error', out.fallbackReason === 'api-error', '')
   assert('hits include the car/physics group', out.hits.some((h) => h.group.id === 'g-self-grammar-car'), '')
-  assert('assistantMessage is soft Chinese', /管家|本地题库|稍后/.test(out.assistantMessage), `got: ${out.assistantMessage}`)
-  assert('assistantMessage hides technical detail (no 503 / Failed)', !/503|Failed|question-bank|steward/.test(out.assistantMessage), `got: ${out.assistantMessage}`)
 }
 
 // ------------------------------------------------------------------ Test 7
@@ -902,32 +827,12 @@ console.log('\nTest 16: paperResults aggregation (找类似/triggerSimilar retir
 }
 
 // ------------------------------------------------------------------ Test 18
-console.log('\nTest 18: cut ai-key-server-fallback — runSearch dep array + serverKeyAvailable plumbing (MF-2/MF-4)')
+console.log('\nTest 18: health check S9 — the desk no longer probes /api/ai/status')
 {
   const here = path.dirname(new URL(import.meta.url).pathname)
   const hook = readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'useConciergeDesk.ts'), 'utf8')
-
-  // MF-4: input.thinkingMode was missing from the runSearch useCallback dependency array,
-  // producing a stale closure — a thinkingMode toggle between renders would not reach the
-  // next runSearch call. Assert it is now present in that exact array.
-  const depArrayMatch = hook.match(/\[\s*clearExpansion,[\s\S]*?\]\s*,?\s*\)/)
-  assert('runSearch dependency array found', Boolean(depArrayMatch), 'could not locate the runSearch useCallback deps array')
-  if (depArrayMatch) {
-    assert('runSearch deps include input.thinkingMode (MF-4 stale-closure fix)', /input\.thinkingMode/.test(depArrayMatch[0]), depArrayMatch[0])
-    assert('runSearch deps include serverKeyAvailable (MF-2 seam c)', /\bserverKeyAvailable\b/.test(depArrayMatch[0]), depArrayMatch[0])
-  }
-
-  // MF-2 seam a: mount-time fetch of AI status lives in the desk (not App-owned).
-  assert('hook imports fetchAiStatus', /import\s*\{\s*fetchAiStatus\s*\}\s*from\s*['"]\.\.\/services\/aiStatus\.ts['"]/.test(hook), '')
-  assert('hook holds serverKeyAvailable state', /const \[serverKeyAvailable, setServerKeyAvailable\] = useState\(false\)/.test(hook), '')
-  assert('hook fetches AI status inside a useEffect on mount', /useEffect\(\(\)\s*=>\s*\{[\s\S]{0,300}fetchStatus\(\)/.test(hook), '')
-
-  // MF-2 seam b: serverKeyAvailable is forwarded into the runConciergeSearch call.
-  const searchCallMatch = hook.match(/const outcome: ConciergeSearchOutcome = await search\(\{[\s\S]*?\}\)/)
-  assert('runConciergeSearch call site found', Boolean(searchCallMatch), '')
-  if (searchCallMatch) {
-    assert('runConciergeSearch call forwards serverKeyAvailable', /serverKeyAvailable,/.test(searchCallMatch[0]), searchCallMatch[0])
-  }
+  assert('hook does not fetch AI status', !/fetchAiStatus|aiStatus|serverKeyAvailable/.test(hook), '')
+  assert('hook passes no API key or thinking mode', !/apiKey|thinkingMode/.test(hook), '')
 }
 
 // ------------------------------------------------------------------ Test 19

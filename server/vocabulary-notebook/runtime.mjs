@@ -120,9 +120,12 @@ export function createVocabularyNotebookRuntime({
     if (!dictionary) dictionary = openPaperDictionary(dictionaryPath)
     return dictionary
   }
+  // Health check S9: the sense picker is a model call too, so it obeys the same
+  // translation switch and needs a configured monthly budget, like translate does.
+  const senseModelAllowed = config.enabled && config.monthlyBudgetCny != null
   const generatedAdapter = pickSense ? null : createNotebookSenseAdapter({
     endpoint: config.endpoint,
-    apiKey: config.apiKey,
+    apiKey: senseModelAllowed ? config.apiKey : '',
     model: 'qwen-flash',
     fetchImpl,
   })

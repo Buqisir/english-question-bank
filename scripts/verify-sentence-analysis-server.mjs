@@ -65,7 +65,7 @@ function runtimeWith(replies, extra = {}) {
   let used = 0
   const runtime = createPaperSentenceAnalysisRuntime({
     loadSource: () => source,
-    env: { DEEPSEEK_API_KEY: 'test-key', ...extra.env },
+    env: { SENTENCE_ANALYSIS_API_KEY: 'test-key', QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED: '1', ...extra.env },
     fetchImpl: async (url, init) => {
       calls.push(JSON.parse(init.body))
       const next = replies[Math.min(calls.length - 1, replies.length - 1)]
@@ -222,19 +222,19 @@ async function rejects(promise) {
   const bulletedBody = { ...body, start: bulleted.indexOf('Each'), end: bulleted.indexOf('Each') + item.length, sentenceText: item }
   const bulletedGood = { translationZh: '每一项都仍然可用。', spans: [{ text: 'Each item', role: 'subject' }, { text: 'stays', role: 'predicate' }, { text: 'available', role: 'predicative' }] }
   {
-    const bound = createPaperSentenceAnalysisRuntime({ loadSource: () => bulletedSource, env: { DEEPSEEK_API_KEY: 'k' }, fetchImpl: async () => reply(bulletedGood) })
+    const bound = createPaperSentenceAnalysisRuntime({ loadSource: () => bulletedSource, env: { SENTENCE_ANALYSIS_API_KEY: 'k', QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED: '1' }, fetchImpl: async () => reply(bulletedGood) })
     const result = await bound.analyze({ body: bulletedBody, context: {}, userId: 'u1', signal: new AbortController().signal })
     check('a bullet marker is excluded from the sentence target', result.analysis.status === 'ok' && result.analysis.source.sentenceText === item && result.analysis.source.start === bulletedBody.start, JSON.stringify(result.analysis.source))
   }
   {
-    const bound = createPaperSentenceAnalysisRuntime({ loadSource: () => bulletedSource, env: { DEEPSEEK_API_KEY: 'k' }, fetchImpl: async () => reply(bulletedGood) })
+    const bound = createPaperSentenceAnalysisRuntime({ loadSource: () => bulletedSource, env: { SENTENCE_ANALYSIS_API_KEY: 'k', QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED: '1' }, fetchImpl: async () => reply(bulletedGood) })
     const error = await rejects(bound.analyze({ body: { ...bulletedBody, start: bulleted.indexOf('●'), end: bulletedBody.end, sentenceText: `● ${item}` }, context: {}, userId: 'u1', signal: new AbortController().signal }))
     check('a sentence that still carries the bullet marker is refused', error?.code === 'SELECTION_SOURCE_MISMATCH', error?.code)
   }
   const numbered = '1. Teams register online. 2. Judges confirm the list.'
   const numberedSource = { ...source, streams: [{ streamId: 's1', role: 'passage-body', text: numbered }] }
   const numberedBody = { ...body, start: numbered.indexOf('Teams'), end: numbered.indexOf('Teams') + 'Teams register online.'.length, sentenceText: 'Teams register online.' }
-  const numberedBound = createPaperSentenceAnalysisRuntime({ loadSource: () => numberedSource, env: { DEEPSEEK_API_KEY: 'k' }, fetchImpl: async () => reply({ translationZh: '队伍在线报名。', spans: [{ text: 'Teams', role: 'subject' }, { text: 'register', role: 'predicate' }, { text: 'online', role: 'adverbial' }] }) })
+  const numberedBound = createPaperSentenceAnalysisRuntime({ loadSource: () => numberedSource, env: { SENTENCE_ANALYSIS_API_KEY: 'k', QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED: '1' }, fetchImpl: async () => reply({ translationZh: '队伍在线报名。', spans: [{ text: 'Teams', role: 'subject' }, { text: 'register', role: 'predicate' }, { text: 'online', role: 'adverbial' }] }) })
   const numberedResult = await numberedBound.analyze({ body: numberedBody, context: {}, userId: 'u1', signal: new AbortController().signal })
   check('a numbered list marker is excluded from the sentence target', numberedResult.analysis.status === 'ok' && numberedResult.analysis.source.sentenceText === 'Teams register online.', JSON.stringify(numberedResult.analysis.source))
   const split = (text) => analysisSentences(text).map((sentence) => sentence.text.trim())

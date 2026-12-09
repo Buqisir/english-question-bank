@@ -186,16 +186,6 @@ export function createQuestionGroupRoutes() {
       { ownerOnly: true },
     ),
 
-    defineRoute(
-      'POST',
-      /^\/api\/question-groups\/([^/]+)\/topic-labels$/,
-      async ({ request, response, match, context }) => {
-        const input = await context.readJsonBody(request)
-        const result = await context.generateTopicLabelsByQuestionGroup(decodeRouteId(match), ...parseRequestArgs(input))
-        context.sendJson(response, 200, result)
-      },
-      { ownerOnly: true },
-    ),
 
     defineRoute(
       'POST',
@@ -215,16 +205,6 @@ export function createQuestionGroupRoutes() {
       { ownerOnly: true },
     ),
 
-    defineRoute(
-      'PUT',
-      /^\/api\/question-groups\/([^/]+)\/topic-labels$/,
-      async ({ request, response, match, context }) => {
-        const input = await context.readJsonBody(request, { maxBytes: 1_000_000 })
-        const result = context.bindTopicLabelsToQuestionGroup(decodeRouteId(match), input)
-        context.sendJson(response, 200, result)
-      },
-      { ownerOnly: true },
-    ),
 
     defineRoute(
       'PUT',

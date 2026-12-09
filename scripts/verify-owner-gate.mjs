@@ -149,9 +149,7 @@ const GATED_ROUTES = [
   { method: 'POST', path: `/api/question-groups/${FAKE_ID}/grammar-parse`, body: {} },
   { method: 'PUT', path: `/api/question-groups/${FAKE_ID}/grammar-parse`, body: {} },
   { method: 'POST', path: `/api/question-groups/${FAKE_ID}/summary`, body: {} },
-  { method: 'POST', path: `/api/question-groups/${FAKE_ID}/topic-labels`, body: {} },
   { method: 'POST', path: `/api/question-groups/${FAKE_ID}/synonym-difficulty`, body: {} },
-  { method: 'PUT', path: `/api/question-groups/${FAKE_ID}/topic-labels`, body: {} },
   { method: 'PUT', path: `/api/questions/${FAKE_ID}/difficulty-rating`, body: {} },
 
   // server/paper-sets/routes.mjs (2 of its routes; GETs excluded)

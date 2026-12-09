@@ -83,11 +83,6 @@ export type ConciergeDeskProps = {
   /** 「题库没连上」那一行的「重试」。 */
   onRetryData?: () => void
 
-  /** Whether thinking mode is currently enabled for AI search. */
-  thinkingMode?: boolean
-  /** Called when the user toggles thinking mode. */
-  onThinkingModeChange?: (value: boolean) => void
-
   /**
    * home-blank — whether `?view=browse` is active (owned by App.tsx, same
    * boot-read-URL-once + popstate pattern as its sibling routes). Feeds the

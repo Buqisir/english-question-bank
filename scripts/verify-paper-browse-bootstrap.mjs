@@ -541,8 +541,6 @@ try {
     if (url.pathname === '/api/question-groups') {
       await route.fulfill({ json: { questionGroups: [{ ...initialData.groupCards[0],
         year: 2022, canonicalPublishedAt: '2026-11-01T00:00:00.000Z' }] } })
-    } else if (url.pathname === '/api/ai/status') {
-      await route.fulfill({ json: { serverKeyAvailable: false } })
     } else return false
     return true
   }
@@ -1025,22 +1023,19 @@ try {
 
   for (const entry of ['?view=admin', '?view=paper-browse']) {
     await scenario('BUB-356 home fallback starts its own reads ' + entry, () => {
-      const groups = deferred(), ai = deferred()
-      return { groups, ai, auth: approveAuth(member),
+      const groups = deferred()
+      return { groups, auth: approveAuth(member),
         async handle(route, url) {
           if (url.pathname === '/api/question-groups') {
             await route.fulfill({ json: { questionGroups: [] } })
             groups.resolve()
-          } else if (url.pathname === '/api/ai/status') {
-            await route.fulfill({ json: { serverKeyAvailable: true } })
-            ai.resolve()
           } else return false
           return true
         },
       }
     }, async (page, calls, setup) => {
       await page.locator('.app-shell.home-mode-ai').waitFor()
-      await within(Promise.all([setup.groups.promise, setup.ai.promise]), 'fallback corpus and AI reads for ' + entry)
+      await within(setup.groups.promise, 'fallback corpus read for ' + entry)
       await page.locator('input.concierge-intent-input:not([disabled])').waitFor()
       assert.equal(calls.open, 0)
     }, entry)

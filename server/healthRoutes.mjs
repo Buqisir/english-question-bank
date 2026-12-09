@@ -26,13 +26,15 @@ function checkDatabase(name, open) {
 
 export const DEEP_HEALTH_PATH = '/api/health/deep'
 
-export function createHealthRoutes({ openDatabase, openUserDatabase, chromiumStatus = chromiumPoolStatus }) {
+export function createHealthRoutes({ openDatabase, openUserDatabase, chromiumStatus = chromiumPoolStatus, authReadiness = () => ({ ok: true }) }) {
   return [
     defineRoute('GET', /^\/api\/health\/deep$/, ({ response, context }) => {
       const checks = {
         questionBankDb: checkDatabase('questionBankDb', openDatabase),
         userDb: checkDatabase('userDb', openUserDatabase),
         chromium: chromiumStatus(),
+        // Health check S1: in production an empty or unreadable user database is not ready.
+        auth: authReadiness(),
       }
       const ok = Object.values(checks).every(check => check.ok)
       response.setHeader('cache-control', 'no-store')

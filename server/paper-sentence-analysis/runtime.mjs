@@ -29,10 +29,11 @@ function serviceError(code, message, status, extra = {}) {
   return error
 }
 
+// Health check S9 (Owner 2026-12-09): off unless explicitly turned on, and never
+// borrows the old shared DEEPSEEK_API_KEY — production holds no model key at all.
 function featureEnabled(env) {
-  const raw = env.QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED
-  if (raw == null || raw === '') return true
-  return !['0', 'false', 'off', 'no'].includes(String(raw).toLowerCase())
+  const raw = String(env.QUESTION_BANK_SENTENCE_ANALYSIS_ENABLED ?? '').toLowerCase()
+  return ['1', 'true', 'on', 'yes'].includes(raw)
 }
 
 function occurrences(text, piece) {
@@ -105,7 +106,7 @@ export function createPaperSentenceAnalysisRuntime({
   rootDir = null,
 } = {}) {
   const enabled = featureEnabled(env)
-  const apiKey = String(env.DEEPSEEK_API_KEY || '').trim()
+  const apiKey = String(env.SENTENCE_ANALYSIS_API_KEY || '').trim()
   const endpoint = env.DEEPSEEK_API_URL || DEEPSEEK_CHAT_URL
   const model = String(env.SENTENCE_ANALYSIS_MODEL || DEFAULT_SENTENCE_ANALYSIS_MODEL).trim()
   const publicOrigin = env.QUESTION_BANK_PUBLIC_ORIGIN || ''

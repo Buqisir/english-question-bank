@@ -202,7 +202,7 @@ for (const [changedFile, expectedRisk, expectedPack] of [
   // it instead of escalating to unknown.
   ['scripts/verify-paper-canonical-reading-publication.mjs', 'shared-renderer-contract', 'paper'],
   ['scripts/verify-scoped-publication.mjs', 'auth-persistence-migration', 'security'],
-  ['scripts/verify-h5h-semantic-search.mjs', 'ordinary-local-feature', 'feature'],
+  ['scripts/verify-concierge-filters.mjs', 'ordinary-local-feature', 'feature'],
   ['scripts/verify-ci.mjs', 'unknown-fallback', 'all'],
   ['scripts/verify-ci-pr-plan.mjs', 'unknown-fallback', 'all'],
   // Unregistered test/verification helpers contribute no domain.

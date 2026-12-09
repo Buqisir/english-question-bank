@@ -145,41 +145,6 @@ export async function updatePaperSet(id: string, input: CreatePaperSetInput) {
   return data.paperSet
 }
 
-// cut m0-5-ai-daily-limit (C6): verify-question-group has no local fallback, so the
-// UI needs to distinguish "AI daily quota exhausted" from any other failure. The
-// server returns 429 + { error, code: 'ai-daily-limit-exceeded' } (server/ai-proxy/
-// routes.mjs). Kept local to this function rather than folded into the shared
-// errorMessageFromResponse/readErrorMessage helper (httpClient.ts), which many other
-// services reuse and whose signature stays untouched by this cut.
-export const AI_DAILY_LIMIT_EXCEEDED_CODE = 'ai-daily-limit-exceeded'
-
-export class AiDailyLimitExceededError extends Error {
-  code = AI_DAILY_LIMIT_EXCEEDED_CODE
-  constructor(message: string) {
-    super(message)
-    this.name = 'AiDailyLimitExceededError'
-  }
-}
-
-export async function verifyQuestionGroup(questionGroupId: string, apiKey: string, model: string, thinkingMode = false): Promise<import('../domain/questionBank').VerifyQuestionGroupResult> {
-  const response = await apiFetch(apiPath('/api/ai/verify-question-group'), {
-    body: JSON.stringify({ questionGroupId, apiKey, model, thinkingMode }),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
-  })
-  if (!response.ok) {
-    const fallbackMessage = '今天的 AI 次数用完了'
-    if (response.status === 429) {
-      const data = (await response.clone().json().catch(() => null)) as { error?: string; code?: string } | null
-      if (data?.code === AI_DAILY_LIMIT_EXCEEDED_CODE) {
-        throw new AiDailyLimitExceededError(data.error || fallbackMessage)
-      }
-    }
-    throw await apiErrorFromResponse(response)
-  }
-  return (await response.json()) as import('../domain/questionBank').VerifyQuestionGroupResult
-}
-
 export async function parseGrammarGroup(questionGroupId: string, apiKey: string, model: string, thinkingMode = false): Promise<import('../domain/questionBank').GrammarParseQuestionGroupResult> {
   const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/grammar-parse`), {
     body: JSON.stringify({ apiKey, model, thinkingMode, requestId: crypto.randomUUID?.() || '' }),
@@ -327,88 +292,6 @@ export async function generateQuestionGroupSummary(
     throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as GenerateQuestionGroupSummaryResult
-}
-
-export type SemanticSearchMatch = {
-  questionGroupId: string
-  score: number
-  reason: string
-  questionGroup: QuestionGroupCard
-}
-
-export type SemanticSearchResult = {
-  query: string
-  matches: SemanticSearchMatch[]
-  provider?: string
-  model?: string
-  thinkingMode?: boolean
-  keySource?: string
-  keyFingerprint?: string
-  keyMask?: string
-  requestId?: string
-  totalLatencyMs?: number
-  pipeline?: string
-  fallbackUsed?: boolean
-}
-
-export type QuestionBankStewardResult = {
-  query: string
-  assistantMessage: string
-  needsClarification: boolean
-  clarificationQuestion?: string
-  intent?: {
-    intent?: string
-    similarityDimension?: string
-    rewrittenQuery?: string
-    filters?: Record<string, unknown>
-  }
-  search?: SemanticSearchResult
-  matches: SemanticSearchMatch[]
-  provider?: string
-  model?: string
-  thinkingMode?: boolean
-  keySource?: string
-  keyFingerprint?: string
-  keyMask?: string
-  requestId?: string
-  totalLatencyMs?: number
-  pipeline?: string
-}
-
-export async function semanticSearchQuestionGroups(query: string, apiKey: string): Promise<SemanticSearchResult> {
-  const response = await apiFetch(apiPath('/api/ai/semantic-search'), {
-    body: JSON.stringify({
-      query,
-      apiKey,
-      model: 'deepseek-v4-flash',
-      thinkingMode: false,
-      requestId: crypto.randomUUID?.() || '',
-    }),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
-  })
-  if (!response.ok) {
-    throw await apiErrorFromResponse(response)
-  }
-  return (await response.json()) as SemanticSearchResult
-}
-
-export async function askQuestionBankSteward(message: string, apiKey: string, thinkingMode = false): Promise<QuestionBankStewardResult> {
-  const response = await apiFetch(apiPath('/api/ai/question-bank-steward'), {
-    body: JSON.stringify({
-      message,
-      apiKey,
-      model: 'deepseek-v4-flash',
-      thinkingMode: thinkingMode,
-      requestId: crypto.randomUUID?.() || '',
-    }),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
-  })
-  if (!response.ok) {
-    throw await apiErrorFromResponse(response)
-  }
-  return (await response.json()) as QuestionBankStewardResult
 }
 
 export function paperProductPdfUrl(paperId: string, edition: FrozenPaperPdfEdition, publicationDigest: string) {
