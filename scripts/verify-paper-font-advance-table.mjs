@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The browser lays out A-D options from a compact advance table: one default
-// width plus the characters whose width differs, grouped by width (~4 KB
+// width plus the characters whose width differs, grouped by width (~8 KB
 // instead of the 880 KB full glyph table). This check rebuilds the compact
 // table from the full metrics (itself reproduced from the font bytes by
 // scripts/generate-paper-font-metrics.py) and proves the two give the same
@@ -68,7 +68,9 @@ const { expectedAbcdRendererFontClosure } = await import('../shared/paper-canoni
 assert.equal(expectedAbcdRendererFontClosure.fontMetricsDigest, digestJson(metrics))
 
 // Browser code never imports the full table or the server-only closure.
-const FORBIDDEN_IMPORT = /(?:from|import)\s*\(?\s*['"][^'"]*(?:termes-source-han-metrics-v1\.json|abcdFontClosure(?:\.mjs)?)['"]/
+// Any specifier naming the full table or the closure, with or without an
+// extension or a Vite query (?raw, ?url).
+const FORBIDDEN_IMPORT = /(?:from|import)\s*\(?\s*['"][^'"]*(?:termes-source-han-metrics-v1\.json|abcdFontClosure(?:\.m?js)?)(?:\?[^'"]*)?['"]/
 const offenders = []
 const walk = directory => {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {

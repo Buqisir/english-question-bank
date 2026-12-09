@@ -15,6 +15,8 @@
 `runtime-state.sqlite`（WAL），也可用 `QUESTION_BANK_RUNTIME_STATE_DB` 指定；
 开发和检查脚本默认每进程一份内存库，行为和以前一样。文件打不开时退回内存库并记
 `runtime-state-fallback` 日志，单进程照常工作。文件里只有几分钟内过期的行，不用备份。
+`server/runtimeState.mjs` 是生产 SQLite 的新写入方，但还不在部署控制器的
+`PERSISTENCE_AUTHORITY_PATHS` 里；改它的表结构前先和部署负责人确认要不要加进去。
 跨机器时把这个模块的后端换成 Redis 或 Postgres，调用方不用改。
 检查：`scripts/verify-runtime-state.mjs`（4 个真实进程抢同一额度，恰好放行上限数）。
 
@@ -27,6 +29,7 @@
 | Agent 令牌限流 `windows` | `server/agent-api/agentTokens.mjs` | 安全线程正在改鉴权相关代码，避免冲突；Agent 调用量小 | 安全改动上 main 后，换成 `runtimeState().admit('agent-token', …)` |
 | AI 每日计数 `aiDailyLimitCounter` | `server/api.mjs` | 安全线程负责（句子分析仍在用），本线程不动 | 由安全线程决定 |
 | 句子分析限流 `windows` | `server/paper-sentence-analysis/runtime.mjs` | 属 AI 功能，去留由安全线程定 | 同上 |
+| 发布后失效的索引缓存：`similarQuestionsStore`、`teachingFacetIndex`、`paperSurfaceAnalysisAvailability` | `server/api.mjs`（`afterPublish` 里 `invalidate()`） | 只有执行发布的进程会失效；单进程没问题 | 发布放在管理进程后，学生端进程要能收到失效通知（如 runtime state 里存一个发布代次，读时比较），否则重启前看不到新卷 |
 
 ## 三、每进程一份也正确的状态（缓存、资源池、观测）
 
