@@ -31,6 +31,24 @@ eqbank.cc, www.eqbank.cc {
 		}
 	}
 
+	# Health check S3 (2026-12-09): security headers for the whole site. The API
+	# (server/securityHeaders.mjs) sets the same values; `?` only fills in a header
+	# the upstream did not send, so the two never disagree. CSP is Report-Only
+	# (reports count at /api/csp-report) except frame-ancestors, which is enforced:
+	# the workbench embeds our own print HTML in same-origin iframes. HSTS starts at
+	# one day without includeSubDomains until subdomains are confirmed HTTPS-only.
+	header {
+		Strict-Transport-Security "max-age=86400"
+		?Content-Security-Policy "frame-ancestors 'self'"
+		?Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /api/csp-report"
+		?X-Content-Type-Options "nosniff"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?Cross-Origin-Opener-Policy "same-origin"
+		?Permissions-Policy "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+		?X-Permitted-Cross-Domain-Policies "none"
+		-Server
+	}
+
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8787
 	}
