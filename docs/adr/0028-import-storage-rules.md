@@ -33,6 +33,17 @@
 - 读口：`restoreSealedReviewPublication`（封存版）、`validateCanonicalPublicationBundle`（所有发布目录读取都经它）。
 - 旧卷不动；旧 rule.json 和旧卷 source-capture 脱水放第 2 步，需 Owner 单独授权。
 
+## 第 2 步：旧卷原卷记录迁移（Owner 2026-12-09 同意“给卷子瘦身”）
+
+- 生产只读实测（inv-uc7gr3g17q）：旧原卷记录 334 份在封存版里（多数与 blob 去重副本共用一个 inode，约 11.2 GiB），
+  30 份在已发布版本目录（约 0.6 GiB）。
+- `server/import-review/sourceCaptureMigration.mjs` + `scripts/migrate-source-capture-at-rest.mjs`：默认只读预演；
+  `--apply` 持 BUB-378 清理锁，逐目录写 at-rest、从盘上拼回核对与清单 sha256 一致后，才删 blob 去重链接和整份文件。
+  不改 manifest.json、数据库承诺摘要或任何摘要；异常（摘要不符、证据缺失、已有不同 at-rest、符号链接）跳过并报告。
+- 封存版读取（`restoreSealedReviewPublication`）：清单列整份、盘上只有 at-rest 时读 at-rest，拼回后必须等于清单的 sha256 和长度。
+- blob 去重副本只供后来相同封存复用 inode，没有读者按摘要取原卷记录，删掉不影响任何读取。
+- 旧格式听力规则文件（`*-rule.json`，约 3.7 GiB，修订原文件 + 正式存储回执都引用）和 S4 另行设计。
+
 ## 借鉴
 
 OCI 镜像 descriptor 与仓库 GC、Git LFS 指针与 clean/smudge、BagIt（RFC 8493）、Nix GC roots、

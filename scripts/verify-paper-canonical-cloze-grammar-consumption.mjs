@@ -69,8 +69,8 @@ import { createExportImplementation } from '../server/exports/exportImplementati
 import {
   SOURCE_CAPTURE_ARTIFACT_PATH,
   SOURCE_CAPTURE_AT_REST_PATH,
-  detachSourceCaptureBytes,
 } from '../server/paper-canonical/sourceCaptureAtRest.mjs'
+import { migrateSourceCaptures } from '../server/import-review/sourceCaptureMigration.mjs'
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { applyStudentProductLayout } from '../server/draft-paper/studentProductPdf.mjs'
@@ -1269,28 +1269,45 @@ function assertGrammarFillPrintChromeReadsAtRestCapture({
   const copyRoot = mkdtempSync(path.join(tmpdir(), 'eqb-grammar-at-rest-'))
   try {
     cpSync(ticket35PublicationStore, copyRoot, { recursive: true })
-    const versionsDir = path.join(copyRoot, canonicalConsumption.paperId, 'versions')
-    let detached = 0
+    // ADR-0028 step 2: the one-off migration rests every published Capture
+    // detached; a dry run changes nothing, a rerun finds nothing left to do.
+    const wholeCaptures = () => readdirSync(path.join(copyRoot, canonicalConsumption.paperId, 'versions'))
+      .filter((version) => existsSync(path.join(copyRoot, canonicalConsumption.paperId, 'versions', version,
+        SOURCE_CAPTURE_ARTIFACT_PATH)))
+    const wholeBefore = wholeCaptures().length
+    const dryRun = migrateSourceCaptures({ paperAssetsDir: copyRoot })
+    assert.ok(dryRun['version:would_migrate']?.directories > 0, JSON.stringify(dryRun))
+    assert.ok(dryRun['version:would_migrate'].savedBytes > 0)
+    assert.equal(wholeCaptures().length, wholeBefore, 'dry run changes nothing')
     const tamperTargets = []
-    for (const version of readdirSync(versionsDir)) {
-      const versionDir = path.join(versionsDir, version)
-      const wholePath = path.join(versionDir, SOURCE_CAPTURE_ARTIFACT_PATH)
-      if (!existsSync(wholePath)) continue
-      const evidenceDir = path.join(versionDir, 'source-evidence')
-      const evidence = new Map(
-        (existsSync(evidenceDir) ? readdirSync(evidenceDir) : []).map((name) => [
-          `source-evidence/${name}`,
-          new Uint8Array(readFileSync(path.join(evidenceDir, name))),
-        ]),
+    const applied = migrateSourceCaptures({
+      paperAssetsDir: copyRoot,
+      apply: true,
+      onResult: (result) => {
+        if (result.status === 'migrated') {
+          tamperTargets.push(path.join(copyRoot, result.directory, SOURCE_CAPTURE_AT_REST_PATH))
+        }
+      },
+    })
+    assert.equal(applied['version:migrated']?.directories, dryRun['version:would_migrate'].directories)
+    assert.ok(tamperTargets.length > 0, 'fixture Source Capture detaches to at-rest form')
+    assert.equal(
+      migrateSourceCaptures({ paperAssetsDir: copyRoot })['version:would_migrate'],
+      undefined,
+      'a rerun finds nothing left to migrate',
+    )
+    const migratedDb = new DatabaseSync(path.join(copyRoot, 'publication.sqlite'), { readOnly: true })
+    try {
+      const migratedConsumption = createCanonicalConsumerRuntime({ rootDir: copyRoot, db: migratedDb })
+        .load({ paperId: canonicalConsumption.paperId, consumerId: 'print_pdf' })
+      assert.deepEqual(
+        migratedConsumption,
+        canonicalConsumption,
+        'published consumption is identical after the migration',
       )
-      const atRest = detachSourceCaptureBytes(new Uint8Array(readFileSync(wholePath)), evidence)
-      if (!atRest) continue
-      writeFileSync(path.join(versionDir, SOURCE_CAPTURE_AT_REST_PATH), atRest)
-      rmSync(wholePath)
-      detached += 1
-      tamperTargets.push(path.join(versionDir, SOURCE_CAPTURE_AT_REST_PATH))
+    } finally {
+      migratedDb.close()
     }
-    assert.ok(detached > 0, 'fixture Source Capture detaches to at-rest form')
     const atRestChrome = loadCanonicalGrammarFillPrintChrome({
       exportItems,
       canonicalConsumption,
@@ -1305,6 +1322,7 @@ function assertGrammarFillPrintChromeReadsAtRestCapture({
     for (const target of tamperTargets) {
       const atRest = JSON.parse(readFileSync(target, 'utf8'))
       atRest.target.byteLength += 1
+      rmSync(target)
       writeFileSync(target, JSON.stringify(atRest))
     }
     assert.throws(

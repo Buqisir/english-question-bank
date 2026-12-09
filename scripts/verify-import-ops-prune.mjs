@@ -41,6 +41,76 @@ import {
 import { startImportOpsPruneSchedule } from '../server/import-review/importOpsPruneSchedule.mjs'
 import { reviewBundleFilePaths } from '../server/import-review/revisionProjection.mjs'
 import { auditReviewFiles } from '../shared/import-storage/reviewFileRegistry.mjs'
+import { restoreSealedReviewPublication } from '../server/import-review/sealedPublication.mjs'
+import { migrateSealedSourceCapture } from '../server/import-review/sourceCaptureMigration.mjs'
+import { stableUtf8Bytes } from '../shared/paper-canonical/stable.mjs'
+
+// ADR-0028 step 2. Recreate the pre-step-1 layout of a real sealing (manifest
+// names the whole Capture, a blob link shares its inode), then migrate it in
+// place: manifest.json and the database commitment never change, the restore
+// is identical, a rerun finds nothing to do and a tampered at-rest file fails closed.
+async function verifySealedSourceCaptureMigration({ store, filesRoot, revisionId, output }) {
+  const WHOLE = 'canonical/source-capture-v1.json'
+  const AT_REST = 'canonical/source-capture-v1.at-rest.json'
+  const revisionDir = path.join(filesRoot, revisionId)
+  const sealedRoot = path.join(revisionDir, 'sealed-publication')
+  const revision = store.getRevision(revisionId)
+  const asBuffers = value => Object.fromEntries(Object.entries(value).map(([key, bytes]) => [key, Buffer.from(bytes)]))
+  const restore = commitment => {
+    const restored = restoreSealedReviewPublication({ directory: revisionDir, revision, ...commitment })
+    restored.sealed.artifacts = asBuffers(restored.sealed.artifacts)
+    return restored
+  }
+  const current = store.sealedPublicationCommitmentForRevision(revisionId)
+  const expected = restore(current)
+  const whole = Buffer.from(expected.sealed.artifacts[WHOLE])
+  const manifest = JSON.parse(readFileSync(path.join(sealedRoot, 'manifest.json'), 'utf8'))
+  const index = manifest.files.findIndex(file => file.path === AT_REST)
+  assert.ok(index >= 0, 'step-1 sealing lists the at-rest form')
+  const wholeDescriptor = { ...manifest.files[index], path: WHOLE, sha256: `sha256:${sha(whole)}`, byteLength: whole.length }
+  manifest.files[index] = wholeDescriptor
+  const atRestOriginal = readFileSync(path.join(sealedRoot, AT_REST))
+  rmSync(path.join(sealedRoot, AT_REST))
+  writeFileSync(path.join(sealedRoot, WHOLE), whole)
+  const manifestBytes = stableUtf8Bytes(manifest)
+  rmSync(path.join(sealedRoot, 'manifest.json'))
+  writeFileSync(path.join(sealedRoot, 'manifest.json'), manifestBytes)
+  const commitment = { ...current, commitment: `sha256:${sha(manifestBytes)}` }
+  const db = new DatabaseSync(path.join(output, 'review.sqlite'))
+  db.prepare('UPDATE import_review_product_previews SET sealed_publication_manifest_digest = ? WHERE revision_id = ?')
+    .run(commitment.commitment, revisionId)
+  db.close()
+  const blobRoot = path.join(output, 'migration-blobs')
+  const blobPath = path.join(blobRoot, 'eqb-blobs', 'v1', 'sha256', sha(whole))
+  mkdirSync(path.dirname(blobPath), { recursive: true })
+  linkSync(path.join(sealedRoot, WHOLE), blobPath)
+  assert.deepEqual(restore(commitment).sealed.artifacts, expected.sealed.artifacts, 'old layout restores')
+
+  const dry = migrateSealedSourceCapture(revisionDir, { blobRoot })
+  assert.equal(dry.status, 'would_migrate')
+  assert.equal(dry.blobLinked, true)
+  assert.ok(dry.savedBytes > 0, JSON.stringify(dry))
+  assert.ok(existsSync(path.join(sealedRoot, WHOLE)) && !existsSync(path.join(sealedRoot, AT_REST)), 'dry run changes nothing')
+
+  const applied = migrateSealedSourceCapture(revisionDir, { blobRoot, apply: true })
+  assert.equal(applied.status, 'migrated')
+  assert.ok(!existsSync(path.join(sealedRoot, WHOLE)) && !existsSync(blobPath))
+  assert.deepEqual(readFileSync(path.join(sealedRoot, AT_REST)), atRestOriginal, 'migration writes the step-1 at-rest bytes')
+  assert.deepEqual(readFileSync(path.join(sealedRoot, 'manifest.json')), Buffer.from(manifestBytes), 'manifest.json is never rewritten')
+  const migrated = restore(commitment)
+  assert.deepEqual(migrated.sealed.artifacts, expected.sealed.artifacts, 'migrated restore is byte-identical')
+  assert.deepEqual(migrated.packageData, expected.packageData)
+  assert.equal(migrateSealedSourceCapture(revisionDir, { blobRoot, apply: true }).status, 'already_at_rest')
+
+  const tampered = JSON.parse(atRestOriginal)
+  tampered.target.byteLength += 1
+  rmSync(path.join(sealedRoot, AT_REST))
+  writeFileSync(path.join(sealedRoot, AT_REST), JSON.stringify(tampered))
+  assert.throws(() => restore(commitment), error => error.code === 'IMPORT_REVIEW_SEALED_PUBLICATION_INVALID')
+  rmSync(path.join(sealedRoot, AT_REST))
+  writeFileSync(path.join(sealedRoot, AT_REST), atRestOriginal)
+  assert.deepEqual(restore(commitment).sealed.artifacts, expected.sealed.artifacts)
+}
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-prune-'))
@@ -361,6 +431,7 @@ async function realPaperCheck() {
   const sealedCanonical = path.join(filesRoot, second.revision.id, 'sealed-publication', 'canonical')
   assert.ok(existsSync(path.join(sealedCanonical, 'source-capture-v1.at-rest.json')))
   assert.ok(!existsSync(path.join(sealedCanonical, 'source-capture-v1.json')))
+  await verifySealedSourceCaptureMigration({ store, filesRoot, revisionId: second.revision.id, output })
   const age = new DatabaseSync(dbPath)
   age.prepare('UPDATE import_review_revisions SET updated_at = ? WHERE id = ?').run(new Date(Date.now() - 10 * DAY).toISOString(), first.revision.id)
   age.close()

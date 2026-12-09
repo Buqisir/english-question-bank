@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson, sha256, stableUtf8Bytes } from '../../shared/paper-canonical/stable.mjs'
 import { consumerContractRefsForAuthority } from '../../shared/paper-canonical/consumers.mjs'
@@ -142,6 +142,24 @@ export function sealReviewPublication(directory, revision, projection, blobStore
   } finally { if (!installation) cleanup() }
 }
 
+// Storage rule S6 (ADR-0028 step 2): a sealing made before step 1 lists its
+// whole Source Capture in manifest.json. The one-off migration may later rest it
+// detached beside the manifest (never rewriting manifest.json, whose digest the
+// database commits to). Read the at-rest file in its place; the rebuilt bytes
+// must equal the manifest's sha256 and length, so nothing is trusted on its own.
+function sealedPhysicalFiles(root, own) {
+  if (own.some(item => item.path === SOURCE_CAPTURE_AT_REST_PATH)) return own
+  return own.map(file => {
+    if (file.path !== SOURCE_CAPTURE_ARTIFACT_PATH || existsSync(path.join(root, file.path))) return file
+    let stat
+    try { stat = lstatSync(path.join(root, SOURCE_CAPTURE_AT_REST_PATH)) } catch { return file }
+    if (!stat.isFile()) return file
+    // The placeholder digest is never compared (restsFor); the rebuilt bytes are.
+    return { path: SOURCE_CAPTURE_AT_REST_PATH, sha256: `sha256:${'0'.repeat(64)}`, byteLength: stat.size,
+      role: file.role, mediaType: 'application/json', origin: 'sealed', restsFor: file }
+  })
+}
+
 // Never treats missing/corrupt bytes as a historical revision. All reads use
 // the existing no-symlink snapshot boundary and the committed manifest digest.
 export function restoreSealedReviewPublication({ directory, revision, commitment, previewDigest }) {
@@ -162,14 +180,15 @@ export function restoreSealedReviewPublication({ directory, revision, commitment
         || digestJson(original.map(({ origin: _origin, ...file }) => file)) !== digestJson(revision.manifest.files)) {
         reject('revision inventory differs')
       }
-      return withSealedReviewSnapshot(root, own, sealedSnapshot =>
+      const physical = sealedPhysicalFiles(root, own)
+      return withSealedReviewSnapshot(root, physical, sealedSnapshot =>
         withSealedReviewSnapshot(directory, original, revisionSnapshot => {
-          for (const [snapshot, expected] of [[sealedSnapshot, own], [revisionSnapshot, original]]) {
-            if (snapshot.fileEvidence.some((file, i) => file.sha256 !== expected[i].sha256
+          for (const [snapshot, expected] of [[sealedSnapshot, physical], [revisionSnapshot, original]]) {
+            if (snapshot.fileEvidence.some((file, i) => (!expected[i].restsFor && file.sha256 !== expected[i].sha256)
               || file.byteLength !== expected[i].byteLength)) reject('file bytes differ')
           }
           const bytes = (file, origin = 'sealed') => {
-            const inventory = origin === 'sealed' ? own : original
+            const inventory = origin === 'sealed' ? physical : original
             if (!inventory.some(item => item.path === file)) reject(`undeclared file ${file}`)
             return readFileSync(path.join(origin === 'sealed' ? sealedSnapshot.directory : revisionSnapshot.directory, file))
           }
@@ -177,11 +196,16 @@ export function restoreSealedReviewPublication({ directory, revision, commitment
           const publication = manifest.publication
           const sealed = { manifest: publication, sourceAsset: bytes('canonical/source-asset.bin'),
             artifacts: Object.fromEntries(publication.artifacts.map(file => [file.relativePath,
-              readArtifactAtRest(relativePath => own.some(item => item.path === relativePath) ? bytes(relativePath) : null,
+              readArtifactAtRest(relativePath => physical.some(item => item.path === relativePath) ? bytes(relativePath) : null,
                 file.relativePath) ?? bytes(file.relativePath)])),
             sourceEvidence: Object.fromEntries([...publication.sourceEvidence,
               ...(publication.listeningAudio ? [publication.listeningAudio] : [])].map(file => [file.relativePath, bytes(file.relativePath)])),
             playbackDerivatives: Object.fromEntries(manifest.playbackDerivatives.map(file => [file, bytes(file)])) }
+          for (const file of physical.filter(item => item.restsFor)) {
+            const rebuilt = sealed.artifacts[file.restsFor.path]
+            if (!rebuilt || rebuilt.byteLength !== file.restsFor.byteLength
+              || sha256(rebuilt) !== file.restsFor.sha256) reject('at-rest Source Capture differs from the manifest')
+          }
           const packageData = { ...manifest.packageEnvelope,
             ...Object.fromEntries(Object.entries(manifest.packageFiles).map(([key, file]) => [key, json(file)])) }
           for (const key of Object.keys(analyses)) packageData[key] ??= null
