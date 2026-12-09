@@ -294,7 +294,7 @@ export function prepArgs(item) {
     '--source', `question_source=${item.question}`, '--source', `official_answers=${item.answer}`]
 }
 async function fast(ctx, paper, stage, args = []) {
-  if (!['prep', 'after-proofread', 'finish', 'submit', 'report'].includes(stage)) fail(`不允许的阶段：${stage}`)
+  if (!['prep', 'after-proofread', 'finish', 'submit', 'report', 'soft-publish'].includes(stage)) fail(`不允许的阶段：${stage}`)
   checkPaused(ctx)
   paper.stage = stage
   paper.state = 'running'
@@ -837,6 +837,14 @@ async function submitPaper(ctx, paper) {
     if (result.exit) throw new Paused('production_unknown', '报告写入结果未知，不重试', result.log)
     paper.pendingProduction = null; paper.done.report = true; paper.state = 'reported'; ctx.save()
   })
+  // Spec docs/cuts/agent-soft-publish S6 (Owner 2026-12-07): staff only, never public.
+  // Papers a resumed batch finds already reported are left as they were.
+  await production(ctx, paper, 'soft-publish', async () => {
+    paper.pendingProduction = 'soft-publish'; ctx.save()
+    const result = await fast(ctx, paper, 'soft-publish')
+    if (result.exit) throw new Paused('production_unknown', '软发布结果未知，不重试；人工只读核对发布状态', result.log)
+    paper.pendingProduction = null; paper.done.softPublish = true; paper.state = 'soft-published'; ctx.save()
+  })
 }
 
 // Proofreaders have no Execute tool, so the orchestrator runs the self-check from their prompt
@@ -938,7 +946,7 @@ function compactMetadataIssues(feedback) {
   return JSON.stringify({ ...feedback, issues: list, sharedAllowedValues: shared }, null, 2)
 }
 async function processPaper(ctx, paper) {
-  if (['blocked', 'reported'].includes(paper.state)) return
+  if (['blocked', 'reported', 'soft-published'].includes(paper.state)) return
   try {
     checkPaused(ctx)
     if (paper.pendingProduction) throw new Paused('production_unknown', `上次 ${paper.pendingProduction} 未留完整收据，禁止重放`, paper.lastLog)

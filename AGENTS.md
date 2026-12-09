@@ -31,7 +31,8 @@ process. (Owner 2026-12-05 定：云端主导开发，skill 和用到的东西�
   Ordinary code delivery has standing authority. Honor “先别推”, “先别上”, and “停自动部署”.
 - Use “部署” for code deployment and “发布” for paper publication. An import account may
   soft-publish (staff only, visible to the Owner) the latest Candidate through
-  `POST /api/import-agent-reviews/papers/:p/revisions/:r/soft-publish`. Public publication
+  `POST /api/import-agent-reviews/papers/:p/revisions/:r/soft-publish` (`fast-import.mjs soft-publish <id>` after
+  a production report). Public publication
   (“硬发布”) stays with the Owner until the walkthrough hard-publish entry in the
   [agent soft-publish spec](docs/cuts/agent-soft-publish/spec.md) ships; Agents never use the
   Owner's review-page controls or the shipping token to publish. An Owner authorization to submit

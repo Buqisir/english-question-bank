@@ -2210,11 +2210,32 @@ async function report(ctx, args) {
   say(JSON.stringify({ ok: true, evidence: path.relative(root, evidencePath), report: path.relative(root, output),
     revisionId: pushed.revisionId, status: localOnly ? 'local_ready' : 'reported', machineSeconds: Math.round(total) }, null, 2))
   if (!localOnly) {
-    paperDone = true
+    say(`软发布（只对 Owner 可见）：fast-import.mjs soft-publish ${ctx.paperId}`)
+    setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs soft-publish ${ctx.paperId}`)
     return
   }
   say(`讲评：运行 fast-import.mjs lecture ${ctx.paperId}（模拟卷 Owner 不要讲评时到此结束）`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs lecture ${ctx.paperId}`)
+}
+
+// Spec docs/cuts/agent-soft-publish S6 (Owner 2026-12-07): after the production report,
+// the import account publishes the submitted Candidate to staff only. Public stays
+// with the Owner. A result other than published is reported once and never replayed.
+async function softPublish(ctx) {
+  if (target.local) fail('软发布只对生产送审的版本；本机预览没有这一步')
+  const pushed = ctx.state.steps.push?.result
+  if (!ctx.state.steps.push?.finishedAt || !pushed?.revisionId) fail('先 submit 送审')
+  const evidence = path.join(ctx.work, 'handoff', 'evidence.json')
+  if (!existsSync(evidence) || readJson(evidence).screen?.revisionId !== pushed.revisionId) {
+    fail('先对这次送审的版本运行 report，写明抽查了 Screen 和 PDF，再软发布')
+  }
+  // A later submit makes a new revision; its soft publication is a new step.
+  const previous = ctx.state.steps['soft-publish']?.result
+  const result = await step(ctx, 'soft-publish', () => run(ctx, 'soft-publish',
+    cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId), { review: true }),
+  Boolean(previous) && previous.revisionId !== pushed.revisionId)
+  say(`已软发布 ${pushed.revisionId}（仅 Owner 可见，${result.versionName ?? '版本待对账'}）。公开发布由 Owner 在卷详情页转正。`)
+  paperDone = true
 }
 
 function status(ctx) {
@@ -2481,7 +2502,7 @@ async function feedbackFix(ctx, args, readStatus, listeningOnly = false) {
   for (const file of ['evidence.json', '校正报告与预处理完成表.md']) archive(ctx, path.join(ctx.work, 'handoff', file))
   const qa = path.join(ctx.work, 'handoff/qa')
   if (existsSync(qa)) for (const file of readdirSync(qa).filter(file => file.startsWith('screen-tile-'))) archive(ctx, path.join(qa, file))
-  for (const step of ['push', 'screen', 'local-preview', 'local-screen', 'report', 'preprocessing-report']) delete ctx.state.steps[step]
+  for (const step of ['push', 'screen', 'local-preview', 'local-screen', 'report', 'preprocessing-report', 'soft-publish']) delete ctx.state.steps[step]
   for (const field of ['candidateRevisionId', 'revisionId', 'localReport', 'status']) delete ctx.state.data[field]
   ctx.state.data.feedbackFix = { baseRevisionId, issues, at: new Date().toISOString(),
     ...(restore ? { bundleDigest: restore.bundleDigest } : {}) }
@@ -2786,7 +2807,7 @@ export async function invalidateExplanationFigureDownstream(paperId, expectedMat
 }
 
 // asr-extra prints JSON for pipes and listening-redo has its own flow; neither writes next.json.
-const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'lecture'])
+const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'soft-publish', 'lecture'])
 
 async function runCommand(command, paperId, args) {
   const ctx = context(paperId)
@@ -2861,10 +2882,11 @@ async function runCommandBody(ctx, command, args) {
   else if (command === 'preview-local') await submit(ctx, [...args, '--local-preview'])
   else if (command === 'reopen') say(JSON.stringify(await reopenLocalPreview(ctx), null, 2))
   else if (command === 'report') await report(ctx, args)
+  else if (command === 'soft-publish') await softPublish(ctx)
   else if (command === 'lecture') await lecture(ctx)
   else if (command === 'status') status(ctx)
   else if (command === 'asr-extra') await asrExtra(ctx, args)
-  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|lecture|status|asr-extra> <paperId> …')
+  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|soft-publish|lecture|status|asr-extra> <paperId> …')
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try {
@@ -2872,7 +2894,7 @@ if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try 
   if (command === 'reopen' && args.length) fail('Usage: fast-import.mjs reopen <paperId>')
   const run = () => runCommand(command, paperId, args)
   const writesState = ['prep', 'after-proofread', 'finish', 'listening-redo', 'submit', 'preview-local', 'reopen',
-    'reconcile-push', 'reconcile-ocr-generation', 'report', 'lecture', 'asr-extra'].includes(command)
+    'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'lecture', 'asr-extra'].includes(command)
   if (!writesState && args.some(arg => arg === '--redo-from' || arg.startsWith('--redo-from='))) {
     fail(`${command} 不接受 --redo-from`)
   }

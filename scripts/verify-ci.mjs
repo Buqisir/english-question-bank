@@ -46,6 +46,7 @@ const storageScripts = [
   'server/paper-canonical/sourceCaptureAtRest.test.mjs',
   'shared/import-storage/reviewFileRegistry.test.mjs',
   'scripts/import-pipeline/review-upload.test.mjs',
+  'scripts/import-pipeline/review-soft-publish.test.mjs',
   'scripts/verify-import-review-finalize-worker.mjs',
   'scripts/verify-import-review-detail-memory.mjs',
   'scripts/verify-import-review-bundle-reuse.mjs',

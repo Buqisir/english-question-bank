@@ -1,12 +1,14 @@
 ---
 name: importing-nck1-papers-droid
-description: "Fast NCK1 paper import in Droid: drives scripts/import-pipeline/fast-import.mjs (prep, after-proofread, finish, submit, report) for a scanned-PDF paper with listening audio through Source Materialization, the four frozen PDFs, a Review revision and the preprocessing report, with two rounds of parallel subagents. The Review target is the worktree binding (local runtime or production via the import_agent account). Use when the Owner asks Droid to 导题/试导 papers; promotion and publication stay with the Owner."
+description: "Fast NCK1 paper import in Droid: drives scripts/import-pipeline/fast-import.mjs (prep, after-proofread, finish, submit, report, soft-publish) for a scanned-PDF paper with listening audio through Source Materialization, the four frozen PDFs, a Review revision and the preprocessing report, with two rounds of parallel subagents. The Review target is the worktree binding (local runtime or production via the import_agent account). Use when the Owner asks Droid to 导题/试导 papers; after a production submit the import account soft-publishes to staff, and public publication stays with the Owner."
 ---
 
 # Importing NCK1 papers in Droid (fast path)
 
 Follow `docs/import/droid-fast-path.md`; `docs/import/agent-contract.md` remains the
-authority. Talk to the Owner in Chinese. Never promote or publish.
+authority. Talk to the Owner in Chinese. The only publication step is the staff-only
+soft publication below (Owner 2026-12-07, BUB-379); never publish public, promote, or use
+the Owner's review-page controls or the shipping token.
 
 Review commands go to the origin in `.amp/import-review-origin`. A loopback origin is
 the local runtime. Any other origin is production, reached as the `droid-import`
@@ -40,6 +42,9 @@ there only for papers inside a current Owner batch authorization.
 5. Nothing blocking: `fast-import.mjs submit <id>` uploads the Candidate and captures
    Screen tiles. Inspect the tiles.
 6. `fast-import.mjs report <id> --screen "<what was checked>" --pdf "<what was checked>"`.
+7. Production target only: `fast-import.mjs soft-publish <id>` publishes the submitted
+   Candidate to staff (visible to the Owner only). If it does not answer published,
+   report the operationId to the Owner and do not rerun it.
 
 After any upstream fix, rerun with `--redo-from <step>`; authored round-2 parts are
 reused by ID, so do not redispatch workers.

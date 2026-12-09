@@ -48,6 +48,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 | 6 | 主 Agent 目检 PDF | 四款缩略总览逐页、写作源参考分段 | 约 2 分 |
 | 7 | `fast-import.mjs submit <id> [--resolves <ids>]` | 听力音频与题段归属核对；匹配的非 usable 组标记待听核，中文半角编号只提示 → push Candidate → 登录 Review 截 Screen | 约 1 分 |
 | 8 | 主 Agent 抽查 Screen 截图后 `fast-import.mjs report <id> --screen "…" --pdf "…"` | 写 evidence v4 与 `校正报告与预处理完成表.md` | 数秒 |
+| 9 | 生产送审时 `fast-import.mjs soft-publish <id>` | 导题账号把这次送审的 Candidate 软发布（只对 Owner 可见）；公开发布由 Owner 在卷详情页转正。结果不是 published 时报 operationId 给 Owner，不重发（[BUB-379](https://linear.app/bubububu/issue/BUB-379)，Owner 2026-12-07 定） | 待实测 |
 
 脚本遇到需要判断的情况以退出码 2 停下并说明（Materialization issues、答案不一致等），
 处理后加 `--issues-resolved` 重跑同一命令；已完成步骤自动跳过。

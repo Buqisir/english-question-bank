@@ -2000,6 +2000,41 @@ async function rollback(paperId, args, inspect) {
   if (!inspect && (result.status !== 'committed' || result.reservationRetained)) process.exitCode = 1
 }
 
+// Spec docs/cuts/agent-soft-publish S1/S6 (Owner 2026-12-07): after a Candidate is
+// submitted and its Screen inspected, the import account publishes it to staff only
+// (visible to the Owner). Public publication stays with the Owner. One paper, one
+// status read and one POST; a failed or unknown result is reported, never replayed.
+export function softPublishBody(status, revisionId) {
+  const latest = status?.latest
+  if (status?.latestRevisionId !== revisionId || latest?.id !== revisionId) {
+    return { error: `--revision 必须是这张卷最新的送审版本（现在是 ${status?.latestRevisionId || '无'}）` }
+  }
+  if (latest.reviewKind !== 'candidate') return { error: '最新版本不是 Candidate，不能软发布' }
+  if (status.rendererStale) return { error: '最新版本的渲染构建已过期，先重新送审' }
+  if (typeof latest.bundleDigest !== 'string' || typeof latest.rendererBuildId !== 'string') {
+    return { error: '状态里缺少 bundleDigest 或 rendererBuildId' }
+  }
+  return { body: { intent: 'publish', bundleDigest: latest.bundleDigest, rendererBuildId: latest.rendererBuildId } }
+}
+
+async function softPublish(paperId) {
+  const revisionId = option('--revision')
+  if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
+  const status = await api(`/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}`)
+  const { body, error } = softPublishBody(status, revisionId)
+  if (error) fail(error)
+  const result = await api(
+    `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+  )
+  console.log(JSON.stringify({ paperId, revisionId, status: result.status, operationId: result.operationId ?? null,
+    visibility: result.promotion?.targetVisibility ?? null, versionName: result.promotion?.versionName ?? null }, null, 2))
+  if (!['published', 'idempotent'].includes(result.status)) {
+    console.error('软发布未完成。不要重发；把 operationId 报给 Owner，等发布服务对账。')
+    process.exitCode = 1
+  }
+}
+
 async function requestPublication(paperId) {
   const revisionId = option('--revision')
   if (!revisionId) fail('request-publication requires --revision <exact preview revision ID>')
@@ -2124,6 +2159,7 @@ async function main() {
   }
   else if (['prepare-listening-review', 'finalize-listening-review', 'verify-listening-review'].includes(command)) listeningReview(paperId, command)
   else if (command === 'pagination-qa') await paginationQa(paperId)
+  else if (command === 'soft-publish') await softPublish(paperId)
   else if (command === 'hydrate') await hydrate(paperId)
   else if (command === 'link-thread') await linkThread(paperId)
   else if (command === 'cleanup-plan') await cleanupPlan(paperId)
@@ -2175,6 +2211,7 @@ async function main() {
       + 'accept <paperId> | publish <paperId> | '
       + 'promote <paperId> --owner-said-ship|--owner-said-retry-ship | '
       + 'request-publication <paperId> --revision <exact-preview-id> | publication-status <paperId> | redeem-publication <paperId> | '
+      + 'soft-publish <paperId> --revision <exact latest Candidate> (import account, staff only) | '
       + 'release-ship-guard <paperId> <guardId> --owner-said-abort-ship',
   )
 }
