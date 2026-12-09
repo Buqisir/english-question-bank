@@ -233,6 +233,11 @@ try {
   assert.equal(afterHard.currentPublication.revisionId, thirdRevision.id)
   assert.equal(afterHard.currentPublication.visibility, 'public')
   assert.equal(afterHard.rollbackTarget?.versionName, 'v2', 'the Owner can roll the agent publication back')
+  const retried = await post(hardBody(), agentHeaders, hardUrl)
+  assert.equal(retried.status, 409, 'a retry after publication does not reclassify the revision against itself')
+  assert.equal((await retried.json()).code, 'AGENT_HARD_PUBLISH_ALREADY_PUBLIC')
+  store.recordAgentHardPublication({ paperId: publicId, revisionId: thirdRevision.id, actor: 'agent-cloud-import',
+    status: 'AGENT_HARD_PUBLISH_CURRENT_CHANGED', classification: { allowed: false }, walkReportSha256: 'x', walkReport: {} })
   const listUrl = `${started.origin}/api/import-reviews/agent-hard-publications`
   assert.equal((await fetch(listUrl, { headers: agentHeaders })).status, 403)
   const listed = (await (await fetch(listUrl, { headers: ownerHeaders })).json()).publications

@@ -23,7 +23,8 @@ const asset = () => ({
 })
 const payload = () => ({ paperAsset: asset(),
   analysisSidecars: { 'reading-choice-analysis-v1.json': { groups: { a: 'old lecture' } },
-    'listening-analysis-v1.json': { materials: { m1: { transcript: 'W: Where is the bowl?' } } } },
+    'listening-analysis-v1.json': { materials: { m1: { transcript: 'W: Where is the bowl?' } } },
+    'writing-analysis-v1.json': { tasks: { w: { modelAnswer: 'Dear Tom, I am writing to invite you.' } } } },
   consumption: { sourceAssetVersion: 2, sourceAssetDigest: 'sha256:a', visibleStructure: [{ kind: 'instruction', text: 'Read the passage.' }],
     listeningAudio: { sha256: 'sha256:audio', segments: [{ start: 0, end: 5 }], url: '/rev-1/playback' } },
 })
@@ -63,6 +64,7 @@ test('answers, options, structure, digits, added words and model answers are loc
     ['Chinese instruction', value => { value.content.writingTasks.w.instruction = '选出错误答案' }],
     ['listening audio', (_asset, whole) => { whole.consumption.listeningAudio.sha256 = 'sha256:other' }],
     ['listening segments', (_asset, whole) => { whole.consumption.listeningAudio.segments[0].end = 6 }],
+    ['writing model essay', (_asset, whole) => { whole.analysisSidecars['writing-analysis-v1.json'].tasks.w.modelAnswer = 'Dear Tom, I would like to ask you.' }],
     ['listening transcript', (_asset, whole) => { whole.analysisSidecars['listening-analysis-v1.json'].materials.m1.transcript = 'W: Where is the ball?' }],
   ]) {
     const result = edit(change)

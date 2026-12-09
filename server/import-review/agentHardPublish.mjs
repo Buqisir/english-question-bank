@@ -13,11 +13,12 @@ function hardPublishError(code, message, status, extra = {}) {
 // labels, media digests and every other leaf are locked.
 const TEXT_KEYS = new Set(['text', 'stem', 'title', 'instruction'])
 // Free to change, by path from the preview payload root: lecture analysis (except
-// listening, whose materials carry the transcript), layout, and per-version identities.
+// listening, whose materials carry the transcript, and writing, whose modelAnswer and
+// standard essays are the model essays students read), layout, and per-version identities.
 const FREE_PATHS = new Set(['paperAsset.analysis', 'paperAsset.layoutTree', 'paperAsset.paper.assetVersion',
   'paperAsset.paper.status', 'consumption.sourceAssetVersion', 'consumption.sourceAssetDigest',
   'consumption.listeningAudio.url'])
-const FREE_SIDECARS = /^analysisSidecars\.(?!listening-)[a-z0-9-]+-analysis-v\d+\.json$/u
+const FREE_SIDECARS = /^analysisSidecars\.(?!listening-|writing-)[a-z0-9-]+-analysis-v\d+\.json$/u
 // Meaning flips that stay within three characters: negation and edge affixes.
 const NEGATION = /^(?:not|no|nor|never|none|nobody|nothing|neither|cannot)$|n['’]t$/iu
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
@@ -144,6 +145,11 @@ export function prepareAgentHardPublication({ store, openDatabase, paperId, revi
   const receiptRow = store.currentPublicationReceipts([current]).get(paperId)
   const ownerRequired = message => hardPublishError('AGENT_HARD_PUBLISH_OWNER_REQUIRED', message, 409)
   if (!receiptRow?.revisionId) throw ownerRequired('The current public version has no review revision to compare with')
+  // A retry after this revision went public must not reclassify it against itself or
+  // overwrite the receipt the Owner's daily list reads.
+  if (receiptRow.revisionId === revisionId) {
+    throw hardPublishError('AGENT_HARD_PUBLISH_ALREADY_PUBLIC', 'This revision is already the public version', 409)
+  }
   const before = store.getRevision(receiptRow.revisionId), after = store.getRevision(revisionId)
   // Raw source documents (question and answer PDFs, audio) are not a lecture or layout fix.
   if (!before || !after || before.sourceDigest !== after.sourceDigest) throw ownerRequired('The source documents changed')
