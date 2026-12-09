@@ -479,6 +479,8 @@ export function restoreRebootedPromotionSlot(lease, { token, operationId, dbIden
   const root = initialize()
   if (lstatSync(path.join(root, `.promotion-closed-${token}`), { throwIfNoEntry: false })) return null
   const stage = path.join(root, `.promotion-stage-${token}`)
+  // A crash between mkdir and cleanup must not make every later restore fail.
+  rmSync(stage, { recursive: true, force: true })
   mkdirSync(stage, { mode: 0o700 })
   const createdAt = new Date().toISOString()
   const record = { version: 1, token, operationId, dbIdentity: realpathSync(dbIdentity), releaseIdentity, createdAt }
