@@ -3,20 +3,21 @@
 // (the import step used to hand the Agent only 28 dpi thumbnails). Ideas from lua-typo and
 // widows-and-orphans (LaTeX): flag post-layout flaws, never move content automatically.
 
-export const PDF_LAYOUT_RULES_VERSION = 'pdf-layout-rules-v1'
+export const PDF_LAYOUT_RULES_VERSION = 'pdf-layout-rules-v2'
 
 const decode = (text) => text.replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&quot;/gu, '"')
   .replace(/&#39;/gu, "'").replace(/&amp;/gu, '&')
 
-// → [{ page, width, height, lines: [{ text, xMin, yMin, xMax, yMax }] }]
+// → [{ page, width, height, lines: [{ text, xMin, yMin, xMax, yMax, words: [{ text, xMin, xMax }] }] }]
 export function parseBboxLayout(xhtml) {
   const pages = []
   for (const pageMatch of String(xhtml).matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/gu)) {
     const lines = []
     for (const lineMatch of pageMatch[3].matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([\s\S]*?)<\/line>/gu)) {
-      const words = [...lineMatch[5].matchAll(/<word [^>]*>([\s\S]*?)<\/word>/gu)].map((word) => decode(word[1]))
-      lines.push({ text: words.join(' '), xMin: Number(lineMatch[1]), yMin: Number(lineMatch[2]),
-        xMax: Number(lineMatch[3]), yMax: Number(lineMatch[4]) })
+      const words = [...lineMatch[5].matchAll(/<word xMin="([\d.]+)" yMin="[\d.]+" xMax="([\d.]+)"[^>]*>([\s\S]*?)<\/word>/gu)]
+        .map((word) => ({ text: decode(word[3]), xMin: Number(word[1]), xMax: Number(word[2]) }))
+      lines.push({ text: words.map((word) => word.text).join(' '), xMin: Number(lineMatch[1]), yMin: Number(lineMatch[2]),
+        xMax: Number(lineMatch[3]), yMax: Number(lineMatch[4]), words })
     }
     pages.push({ page: pages.length + 1, width: Number(pageMatch[1]), height: Number(pageMatch[2]), lines })
   }
@@ -75,7 +76,8 @@ export function checkPdfLayout(pages, { product = '' } = {}) {
     }
   }
   findings.push(...questionOptionSplits(pages), ...optionBlockSplits(pages), ...singleColumnShortOptions(pages),
-    ...splitTableDates(pages), ...dashAtRowStart(pages))
+    ...splitTableDates(pages), ...dashAtRowStart(pages), ...blankAloneAtPageTop(pages), ...crowdedOptionItems(pages),
+    ...optionTracksDiffer(pages))
   if (product === 'economy8') findings.push(...emptyPageBottoms(pages))
   return findings
 }
@@ -184,6 +186,63 @@ function emptyPageBottoms(pages) {
     const empty = (sheet.height * 0.93 - bottom) / (sheet.height * 0.86)
     if (empty > 0.3) findings.push({ ruleId: 'P8.page-bottom-empty', level: 'candidate', page: sheet.page,
       text: rows.at(-1).text, message: `省纸版本页底空着约 ${Math.round(empty * 100)}%` })
+  }
+  return findings
+}
+
+// P9 (2023 four provinces, economy8 p.5): a blank number alone as the first row of a page, cut
+// off from its sentence. Standard §6: a blank must show complete with its words at a row start/end.
+function blankAloneAtPageTop(pages) {
+  return pages.flatMap((sheet) => {
+    const first = bodyRows(sheet)[0]
+    return first && /^_*\d{1,2}_*$/u.test(first.text.trim())
+      ? [{ ruleId: 'P9.blank-alone-at-page-top', level: 'fail', page: sheet.page, text: first.text,
+        message: `空 ${first.text.replace(/_/gu, '').trim()} 单独落在页首` }]
+      : []
+  })
+}
+
+// P10 (2023 four provinces, largeComplete p.1 Q3): column items so close that pdftotext reads two
+// of them as one line: the next label sits under 1 em after the previous item's last word. The
+// standard falls back to fewer columns instead (the reverse of P5).
+function crowdedOptionItems(pages) {
+  const findings = []
+  for (const sheet of pages) {
+    for (const line of sheet.lines) {
+      const words = line.words || []
+      const first = words[0]?.text.match(/^([A-F])[.．]$/u)
+      if (!first) continue
+      const em = line.yMax - line.yMin
+      let expected = String.fromCharCode(first[1].charCodeAt(0) + 1)
+      for (let k = 1; k < words.length; k += 1) {
+        if (words[k].text !== `${expected}.` && words[k].text !== `${expected}．`) continue
+        const gap = words[k].xMin - words[k - 1].xMax
+        if (gap < em) findings.push({ ruleId: 'P10.option-items-crowded', level: 'fail', page: sheet.page, text: line.text,
+          message: `选项 ${expected} 与前一项只隔 ${gap.toFixed(1)}pt，放不下应整组转少一列` })
+        expected = String.fromCharCode(expected.charCodeAt(0) + 1)
+      }
+    }
+  }
+  return findings
+}
+
+// P11 (2023 four provinces, listening example vs questions): rows of three column items on one
+// page that start at different x positions: one section, two column grids.
+function optionTracksDiffer(pages) {
+  const findings = []
+  for (const sheet of pages) {
+    const tracks = []
+    const starts = sheet.lines.filter((line) => /^[A-C][.．]\s/u.test(line.text))
+    for (const a of starts.filter((line) => /^A/u.test(line.text))) {
+      const sameRow = (letter) => starts.find((line) => line.text.startsWith(letter) && Math.abs(line.yMin - a.yMin) < 2)
+      const b = sameRow('B'), c = sameRow('C')
+      const d = sheet.lines.some((line) => /^D[.．]\s/u.test(line.text) && Math.abs(line.yMin - a.yMin) < 2)
+      if (b && c && !d) tracks.push([a.xMin, b.xMin, c.xMin])
+    }
+    const distinct = tracks.filter((track, i) => tracks.findIndex((other) => other.every((x, k) => Math.abs(x - track[k]) < 2)) === i)
+    if (distinct.length > 1) findings.push({ ruleId: 'P11.option-tracks-differ', level: 'candidate', page: sheet.page,
+      text: distinct.map((track) => track.map((x) => x.toFixed(1)).join('/')).join(' vs '),
+      message: '同一页三列选项用了不同的列起点' })
   }
   return findings
 }

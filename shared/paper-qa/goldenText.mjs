@@ -91,7 +91,9 @@ export function checkGoldenText(text, { rendered = true, pairQuotes = true } = {
   for (const rule of TEXT_RULES) {
     if (rule.rendered && !rendered) continue
     for (const match of value.matchAll(rule.pattern)) {
-      if (rule.id === 'T7.doubled-word' && DOUBLE_OK.has(match[1].toLowerCase())) continue
+      // Doubled capitalized words are names (Walla Walla, Baden-Baden style), not typos.
+      if (rule.id === 'T7.doubled-word' && (DOUBLE_OK.has(match[1].toLowerCase())
+        || match[0].split(' ').every((word) => /^[A-Z]/u.test(word)))) continue
       const length = Math.max(1, match[0].length)
       findings.push({ ruleId: rule.id, level: rule.level, index: match.index, length,
         excerpt: excerptAt(value, match.index, length), message: rule.message })
@@ -189,6 +191,21 @@ export function checkSevenChoiceFill({ before, after, answer }) {
   } else if (!fillEnds && !rightPunct && startsSentence && nextIsNewSentence && /^[A-Z]/u.test(fill)) {
     findings.push({ ruleId: 'S4.seven-missing-terminal', level: 'fail', excerpt: `${fill.slice(-20)} ${rightStarts.slice(0, 12)}`,
       message: '七选五代入后句子没有句末标点' })
+  }
+  return findings
+}
+
+// Quote pairing per paragraph, after joining the paragraphs S1 suspects were split from one
+// (a quote opened before an OCR split closes in the next piece). Findings carry paragraphIndex
+// of the first piece.
+export function unbalancedQuotesByParagraph(paragraphs) {
+  const splits = new Set(checkParagraphSplits(paragraphs).map((finding) => finding.paragraphIndex))
+  const findings = []
+  for (let index = 0; index < paragraphs.length; index += 1) {
+    const first = index
+    let joined = String(paragraphs[index] ?? '')
+    while (splits.has(index) && index + 1 < paragraphs.length) joined += ` ${paragraphs[++index] ?? ''}`
+    for (const finding of unbalancedQuotes(joined)) findings.push({ ...finding, paragraphIndex: first })
   }
   return findings
 }

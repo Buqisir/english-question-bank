@@ -123,3 +123,11 @@ test('option label spacing', () => {
   assert.deepEqual(ids(checkGoldenText('A.Students’ choices')), ['T3.option-label-spacing'])
   assert.deepEqual(checkGoldenText('A. Students’ choices    B. Teachers’ views'), [])
 })
+
+test('2023 four provinces: a doubled place name and a quote split with its paragraph are not reported', async () => {
+  const { checkGoldenText: check, unbalancedQuotesByParagraph } = await import('./goldenText.mjs')
+  assert.deepEqual(check('They moved to Walla Walla in 1990.').filter((f) => f.ruleId === 'T7.doubled-word'), [])
+  assert.equal(check('I saw the the dog.').filter((f) => f.ruleId === 'T7.doubled-word').length, 1)
+  const paragraphs = ['He said, “Within 10 years, the towns where', 'they are will change.” Others agreed.', 'A “lonely quote.']
+  assert.deepEqual(unbalancedQuotesByParagraph(paragraphs).map((f) => f.paragraphIndex), [2])
+})

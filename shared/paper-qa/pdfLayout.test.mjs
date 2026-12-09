@@ -2,8 +2,18 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { checkPdfLayout, parseBboxLayout } from './pdfLayout.mjs'
 
-const line = (text, xMin, yMin, xMax, yMax) =>
-  `<line xMin="${xMin}" yMin="${yMin}" xMax="${xMax}" yMax="${yMax}">${text.split(' ').map((w) => `<word xMin="0" yMin="0" xMax="0" yMax="0">${w}</word>`).join('')}</line>`
+// Words get x positions: 5pt per character, a 3pt space, and a 30pt column gap before an
+// option label (B. C. D.) unless `crowded` puts it one space after the previous word.
+const line = (text, xMin, yMin, xMax, yMax, { crowded = false } = {}) => {
+  let x = xMin
+  const words = text.split(' ').map((w, k) => {
+    if (k > 0) x += !crowded && /^[B-F][.．]$/u.test(w) ? 30 : 3
+    const word = `<word xMin="${x}" yMin="${yMin}" xMax="${x + 5 * w.length}" yMax="${yMax}">${w}</word>`
+    x += 5 * w.length
+    return word
+  })
+  return `<line xMin="${xMin}" yMin="${yMin}" xMax="${xMax}" yMax="${yMax}">${words.join('')}</line>`
+}
 const page = (...lines) => `<page width="595" height="842"><flow><block>${lines.join('')}</block></flow></page>`
 
 test('a centered title whose last line is one character fails', () => {
@@ -53,4 +63,17 @@ test('short options stacked in one column, a split table date, a leading dash, a
   const sparse = parseBboxLayout(page(body(100), body(200)) + page(body(100)))
   assert.deepEqual(checkPdfLayout(sparse, { product: 'economy8' }).map((f) => f.ruleId), ['P8.page-bottom-empty'])
   assert.deepEqual(checkPdfLayout(sparse, { product: 'largeComplete' }), [])
+})
+
+test('2023 four provinces: a blank alone at a page top, crowded items and two column grids', () => {
+  const top = parseBboxLayout(page(line('the deep waters of the Atlantic.', 60, 780, 400, 792)) + page(line('36', 60, 70, 75, 82), line('Many species could disappear.', 60, 86, 400, 98)))
+  assert.deepEqual(checkPdfLayout(top).map((f) => [f.ruleId, f.page]), [['P9.blank-alone-at-page-top', 2]])
+  const crowded = parseBboxLayout(page(line('B. Bill has found a good job. C. Bill has finished a project.', 220, 427, 506, 439, { crowded: true })))
+  assert.deepEqual(checkPdfLayout(crowded).map((f) => f.ruleId), ['P10.option-items-crowded'])
+  const row = (y, xs) => xs.map((x, k) => line(`${'ABC'[k]}. Item ${y}.`, x, y, x + 60, y + 12)).join('')
+  const grids = parseBboxLayout(page(row(273, [77.7, 231.3, 384.9]), row(349, [74, 220, 366.1]), row(388, [74, 220, 366.1])))
+  assert.deepEqual(checkPdfLayout(grids).map((f) => [f.ruleId, f.level]), [['P11.option-tracks-differ', 'candidate']])
+  // A four-item row (another question type) is not a three-column grid.
+  const four = parseBboxLayout(page(row(349, [74, 220, 366.1]), row(388, [74, 178, 282]) + line('D. Item.', 386, 388, 440, 400)))
+  assert.deepEqual(checkPdfLayout(four).filter((f) => f.ruleId.startsWith('P11')), [])
 })
