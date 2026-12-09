@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readDirectoryArtifactAtRest } from '../server/paper-canonical/sourceCaptureAtRest.mjs'
 import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -138,10 +139,7 @@ for (const rootDir of [canaryRoot, 'test-fixtures/paper-canonical/publications/t
 
 function structuredSourceArtifact(rootDir, paperId) {
   const versionDir = path.join(rootDir, paperId, 'versions', 'v1')
-  const capture = JSON.parse(readFileSync(
-    path.join(versionDir, 'canonical', 'source-capture-v1.json'),
-    'utf8',
-  ))
+  const capture = JSON.parse(Buffer.from(readDirectoryArtifactAtRest(versionDir, 'canonical/source-capture-v1.json')))
   const document = capture.documents.find(
     (candidate) => candidate.roles?.includes('structured_source'),
   )

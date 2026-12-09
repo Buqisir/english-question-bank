@@ -3,6 +3,9 @@ import { assertNoOwnershipJournal, canonicalOwnershipJournal, observePublication
 import { ensureCanonicalPublicationDatabaseShape } from './publicationSchema.mjs'
 import { beginOwnershipWrite, captureOwnershipSelectorChange, refreshPublishedOwnership, verifyPublishedOwnership } from './groupOwnership.mjs'
 import { readSealedPublicationSource } from './sourceAssetRepresentation.mjs'
+import {
+  SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, detachSourceCaptureBytes, readArtifactAtRest,
+} from './sourceCaptureAtRest.mjs'
 import { randomUUID } from 'node:crypto'
 import { displayVariantArtifact } from '../../shared/paper-canonical/richContent.mjs'
 import {
@@ -591,7 +594,11 @@ export function admitApprovedSealedCanonicalPublication({ sealed, sourceAssetVer
   return { ok: true, sealed: rebound, consumers }
 }
 
-export function validateCanonicalPublicationBundle({ manifest, sourceAsset, readArtifact }) {
+export function validateCanonicalPublicationBundle({ manifest, sourceAsset, readArtifact: readStoredArtifact }) {
+  // Storage rule S1: a Source Capture may rest detached; every validated read
+  // rebuilds and digest-checks its original bytes through this one reader.
+  const readArtifact = (relativePath, ...rest) => readArtifactAtRest(
+    file => file === relativePath ? readStoredArtifact(file, ...rest) : readStoredArtifact(file), relativePath)
   const authority = resolveCanonicalAuthority(manifest?.authority)
   if (!authority.ok) throw publicationError('CANONICAL_PUBLICATION_AUTHORITY_INVALID', 'Publication authority closure is unknown or stale')
   const closure = authority.closure
@@ -1793,7 +1800,10 @@ export function publishCanonicalPaperPublication({
     mkdirSync(stageDir)
     stageIdentity = canonicalStageIdentity(stageDir)
     writeBytes(path.join(stageDir, 'paper-asset.json'), sealed.sourceAsset)
-    for (const [relativePath, bytes] of Object.entries(sealed.artifacts)) writeBytes(path.join(stageDir, relativePath), bytes)
+    for (const [relativePath, bytes] of Object.entries(sealed.artifacts)) {
+      const atRest = relativePath === SOURCE_CAPTURE_ARTIFACT_PATH ? detachSourceCaptureBytes(bytes, sealed.sourceEvidence) : null
+      writeBytes(path.join(stageDir, atRest ? SOURCE_CAPTURE_AT_REST_PATH : relativePath), atRest || bytes)
+    }
     for (const [relativePath, bytes] of Object.entries(sealed.sourceEvidence)) writeBytes(path.join(stageDir, relativePath), bytes)
     const manifestFileName = publicationFileNameFor(sealed.manifest.authority.manifestVersion)
     writeJson(path.join(stageDir, 'canonical', manifestFileName), sealed.manifest)
@@ -1801,7 +1811,7 @@ export function publishCanonicalPaperPublication({
     validateCanonicalPublicationBundle({
       manifest: reopenedManifest,
       sourceAsset: readFileSync(path.join(stageDir, 'paper-asset.json')),
-      readArtifact: (relativePath) => readFileSync(path.join(stageDir, relativePath)),
+      readArtifact: (relativePath) => existsSync(path.join(stageDir, relativePath)) ? readFileSync(path.join(stageDir, relativePath)) : null,
     })
     if (failurePoint === 'before-version-rename') throw publicationError('CANONICAL_PUBLICATION_FORCED_FAILURE', 'Forced pre-rename failure')
     const previous = currentDbRef(db, paperId)

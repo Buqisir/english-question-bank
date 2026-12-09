@@ -23,6 +23,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { classifyReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
 
 export const PRUNE_DEFAULTS = Object.freeze({ revisionGraceDays: 7, blobGraceDays: 14, orphanGraceDays: 14 })
 export const PRUNE_LOCK_FILE = '.prune.lock'
@@ -375,6 +376,7 @@ export function planImportOpsPrune({
   } finally { ops.close() }
 
   const keptByReason = {}
+  const storage = { counted: new Set(), byCategory: {} }
   const revisions = []
   const orphans = []
   const inodes = new Map()
@@ -396,7 +398,11 @@ export function planImportOpsPrune({
       if (!reason) revisions.push({ id: row.id, paperId: row.paperId, updatedAt: row.updatedAt, directory })
     }
     if (reason) keptByReason[reason] = (keptByReason[reason] || 0) + 1
-    for (const file of walkFiles(directory)) addInode(inodes, lstatSync(file), group)
+    for (const file of walkFiles(directory)) {
+      const stat = lstatSync(file)
+      addInode(inodes, stat, group)
+      if (group === 'keep') countStorage(storage, stat, path.relative(directory, file))
+    }
   }
   // Everything else under filesRoot (source intakes, upload parts) holds its links.
   for (const entry of directories) {
@@ -443,8 +449,33 @@ export function planImportOpsPrune({
     policy: { revisionGraceDays, blobGraceDays, orphanGraceDays, includeOrphans, includeBlobs },
     revisions, orphans, blobs, keptByReason, blobSummary,
     roots: roots && { distinct: roots.marks.size, keptRevisions: roots.keptRevisions, sealedManifests: roots.sealedManifests },
-    estimate, disk: diskUsage(filesRoot),
+    estimate, disk: diskUsage(filesRoot), storage: storageReport(storage, diskUsage(filesRoot)),
   }
+}
+
+// Storage rule S7: the daily pass reports what the kept revisions hold, by
+// registered category (each inode once), and flags low free space.
+const LOW_FREE_BYTES = 20 * 1024 ** 3
+function storageCategory(relativePath) {
+  if (relativePath.startsWith('sealed-publication/')) {
+    const name = path.basename(relativePath)
+    if (name === 'source-capture-v1.json') return 'sealed_source_capture_whole'
+    if (name === 'source-capture-v1.at-rest.json') return 'sealed_source_capture_at_rest'
+    return relativePath.includes('/source-evidence/') ? 'sealed_source_evidence' : 'sealed_other'
+  }
+  return classifyReviewFile({ path: relativePath })?.category || 'unregistered'
+}
+function countStorage(storage, stat, relativePath) {
+  const key = `${stat.dev}:${stat.ino}`
+  if (storage.counted.has(key)) return
+  storage.counted.add(key)
+  const category = storageCategory(relativePath)
+  const entry = storage.byCategory[category] || (storage.byCategory[category] = { files: 0, allocatedBytes: 0 })
+  entry.files += 1
+  entry.allocatedBytes += stat.blocks * 512
+}
+function storageReport(storage, disk) {
+  return { byCategory: storage.byCategory, lowFreeSpace: Boolean(disk && disk.freeBytes < LOW_FREE_BYTES) }
 }
 
 // ---- apply ------------------------------------------------------------------
@@ -539,6 +570,6 @@ export function summarizePrunePlan(plan) {
   return {
     at: plan.at, policy: plan.policy, revisions: plan.revisions.length, orphans: plan.orphans.length,
     blobs: plan.blobs.length, keptByReason: plan.keptByReason, blobSummary: plan.blobSummary, roots: plan.roots,
-    estimate: plan.estimate, disk: plan.disk,
+    estimate: plan.estimate, disk: plan.disk, storage: plan.storage,
   }
 }

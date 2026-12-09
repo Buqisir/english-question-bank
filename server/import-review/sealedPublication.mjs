@@ -11,6 +11,9 @@ import { reviewedPlaybackSegments } from '../paper-import/listeningReview.mjs'
 import { buildNck1CompatibilityPackage } from './revisionProjection.mjs'
 import { buildProductPreviewPayload, validReviewRelativePath } from './reviewSubject.mjs'
 import { withSealedReviewSnapshot } from './sealedReviewFiles.mjs'
+import {
+  SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, detachSourceCaptureBytes, readArtifactAtRest,
+} from '../paper-canonical/sourceCaptureAtRest.mjs'
 
 const directoryName = 'sealed-publication'
 const analyses = {
@@ -82,7 +85,13 @@ export function sealReviewPublication(directory, revision, projection, blobStore
   let installation
   try {
     add('canonical/source-asset.bin', sourceAsset)
-    for (const [file, bytes] of Object.entries(sealed.artifacts)) add(file, bytes)
+    for (const [file, bytes] of Object.entries(sealed.artifacts)) {
+      // Storage rule S1: the capture rests without base64 copies of evidence
+      // that this same sealing writes beside it; readers rebuild exact bytes.
+      const atRest = file === SOURCE_CAPTURE_ARTIFACT_PATH ? detachSourceCaptureBytes(bytes, sealed.sourceEvidence) : null
+      if (atRest) add(SOURCE_CAPTURE_AT_REST_PATH, atRest)
+      else add(file, bytes)
+    }
     for (const [file, bytes] of Object.entries(sealed.sourceEvidence)) add(file, bytes)
     const playback = projection.sourceInput.listeningAudio || projection.analyzedPackage?.listeningAudio
     const playbackDerivatives = []
@@ -167,7 +176,9 @@ export function restoreSealedReviewPublication({ directory, revision, commitment
           const json = (file, origin) => JSON.parse(bytes(file, origin))
           const publication = manifest.publication
           const sealed = { manifest: publication, sourceAsset: bytes('canonical/source-asset.bin'),
-            artifacts: Object.fromEntries(publication.artifacts.map(file => [file.relativePath, bytes(file.relativePath)])),
+            artifacts: Object.fromEntries(publication.artifacts.map(file => [file.relativePath,
+              readArtifactAtRest(relativePath => own.some(item => item.path === relativePath) ? bytes(relativePath) : null,
+                file.relativePath) ?? bytes(file.relativePath)])),
             sourceEvidence: Object.fromEntries([...publication.sourceEvidence,
               ...(publication.listeningAudio ? [publication.listeningAudio] : [])].map(file => [file.relativePath, bytes(file.relativePath)])),
             playbackDerivatives: Object.fromEntries(manifest.playbackDerivatives.map(file => [file, bytes(file)])) }

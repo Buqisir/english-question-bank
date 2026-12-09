@@ -22,7 +22,7 @@ import './lib/reviewTestLockRoot.mjs'
 import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import {
-  existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync,
+  existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -39,6 +39,8 @@ import {
   acquirePruneLock, applyImportOpsPrune, planImportOpsPrune, PRUNE_POLICY_FILE,
 } from '../server/import-review/importOpsPrune.mjs'
 import { startImportOpsPruneSchedule } from '../server/import-review/importOpsPruneSchedule.mjs'
+import { reviewBundleFilePaths } from '../server/import-review/revisionProjection.mjs'
+import { auditReviewFiles } from '../shared/import-storage/reviewFileRegistry.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-prune-'))
@@ -342,6 +344,11 @@ async function realPaperCheck() {
   await store.ready()
   const paperId = 'paper-prune-real'
   const fixture = makeReviewRoot(path.join(output, 'source'), paperId, undefined, { listening: true })
+  // Storage rule S3: every file a real listening paper sends for review is registered and within budget.
+  const bundle = reviewBundleFilePaths(fixture.reviewRoot)
+  assert.deepEqual(auditReviewFiles(bundle.map(file => ({ ...file,
+    byteLength: lstatSync(path.join(fixture.reviewRoot, file.path)).size })),
+  file => new Uint8Array(readFileSync(path.join(fixture.reviewRoot, file.path)))), [])
   const projection = freezeReviewFixture(fixture.reviewRoot)
   const first = finalizeReviewFixture({ directory: fixture.reviewRoot, output, projection, store, approve: false })
   const manifest = { ...reviewFixtureManifest(fixture.reviewRoot, projection),
@@ -349,6 +356,11 @@ async function realPaperCheck() {
   manifest.bundleDigest = reviewBundleDigest(manifest)
   const second = finalizeReviewFixture({ directory: fixture.reviewRoot, output, manifest, projection, store, approve: false })
   assert.equal(store.getRevision(first.revision.id).state, 'superseded')
+  // Storage rule S1: a real sealing rests the Source Capture detached, and the
+  // sealed inventory names only the at-rest form (the reader rebuilds it).
+  const sealedCanonical = path.join(filesRoot, second.revision.id, 'sealed-publication', 'canonical')
+  assert.ok(existsSync(path.join(sealedCanonical, 'source-capture-v1.at-rest.json')))
+  assert.ok(!existsSync(path.join(sealedCanonical, 'source-capture-v1.json')))
   const age = new DatabaseSync(dbPath)
   age.prepare('UPDATE import_review_revisions SET updated_at = ? WHERE id = ?').run(new Date(Date.now() - 10 * DAY).toISOString(), first.revision.id)
   age.close()
@@ -356,6 +368,10 @@ async function realPaperCheck() {
   const plan = planImportOpsPrune(options)
   assert.deepEqual(plan.revisions.map(item => item.id), [first.revision.id])
   assert.ok(plan.estimate.pinnedApparentBytes >= 0)
+  assert.equal(plan.storage.byCategory.sealed_source_capture_at_rest?.files, 1)
+  assert.equal(plan.storage.byCategory.sealed_source_capture_whole, undefined)
+  assert.equal(plan.storage.byCategory.unregistered, undefined, JSON.stringify(plan.storage.byCategory))
+  assert.equal(typeof plan.storage.lowFreeSpace, 'boolean')
   const applied = applyImportOpsPrune(plan, options)
   assert.equal(applied.revisions, 1)
   assert.ok(existsSync(path.join(filesRoot, second.revision.id)))

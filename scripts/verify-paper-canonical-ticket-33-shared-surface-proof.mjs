@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readDirectoryArtifactAtRest } from '../server/paper-canonical/sourceCaptureAtRest.mjs'
 import { fulfillPaperBrowseOpenScreen, routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -198,12 +199,12 @@ function immutablePublicationOracle({ root, paperId, versionName, manifestEntry 
   for (const role of ['source_capture', 'paper_plan', 'question_groups']) {
     const descriptor = artifacts.get(role)
     assert.ok(descriptor, `${paperId} must publish ${role}`)
-    const value = bytes(path.join(root, paperId, 'versions', versionName, descriptor.relativePath))
+    const value = readDirectoryArtifactAtRest(path.join(root, paperId, 'versions', versionName), descriptor.relativePath)
     assert.equal(value.byteLength, descriptor.byteLength, `${paperId} ${role} byte length must match publication manifest`)
     assert.equal(sha256(value), descriptor.sha256, `${paperId} ${role} hash must match publication manifest`)
   }
 
-  const sourceCapture = JSON.parse(bytes(path.join(root, paperId, 'versions', versionName, artifacts.get('source_capture').relativePath)))
+  const sourceCapture = JSON.parse(Buffer.from(readDirectoryArtifactAtRest(path.join(root, paperId, 'versions', versionName), artifacts.get('source_capture').relativePath)))
   const plan = JSON.parse(bytes(path.join(root, paperId, 'versions', versionName, artifacts.get('paper_plan').relativePath)))
   const groupsDocument = JSON.parse(bytes(path.join(root, paperId, 'versions', versionName, artifacts.get('question_groups').relativePath)))
   const groups = requireArray(groupsDocument.groups, `${paperId} canonical groups`)

@@ -94,6 +94,7 @@ import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { LISTENING_REVIEW_VERSION, assertListeningUploadBudget } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
+import { auditReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
 import { applyListeningInstructionCorrection, correctedListeningCount, LISTENING_INSTRUCTION_CORRECTION_FILE, LISTENING_INSTRUCTION_CORRECTION_POLICY } from '../../server/paper-import/listeningInstructionCorrection.mjs'
 import {
   renderReviewDiagnosticEdition,
@@ -293,9 +294,11 @@ function producerBuildId() {
   }
 }
 
-function fileDescriptors(paperDir, files = reviewBundleFilePaths(paperDir)) {
+function fileDescriptors(paperDir, files = reviewBundleFilePaths(paperDir), { audit = false } = {}) {
+  const issues = []
   const descriptors = files.map((file) => {
     const bytes = readFileSync(resolveReviewFile(paperDir, file.path))
+    if (audit) issues.push(...auditReviewFile({ ...file, byteLength: bytes.byteLength }, bytes))
     return {
       ...file,
       sha256: sha256(bytes),
@@ -303,6 +306,8 @@ function fileDescriptors(paperDir, files = reviewBundleFilePaths(paperDir)) {
     }
   })
   assertListeningUploadBudget(descriptors)
+  // Storage rules S3/S7: unregistered, over-budget or base64-embedding files never reach review.
+  if (issues.length) fail(`送审文件不符合存储规则：\n${issues.join('\n')}`)
   return descriptors
 }
 
@@ -403,7 +408,7 @@ export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buil
         }
       : { analysisDigest: projection.analysisDigest }),
     producerBuildId: buildId,
-    files: fileDescriptors(paperDir, reviewBundleFilePathsForProjection(paperDir, projection)),
+    files: fileDescriptors(paperDir, reviewBundleFilePathsForProjection(paperDir, projection), { audit: true }),
     resolvesIssueIds,
   }
   return { ...manifest, bundleDigest: reviewBundleDigest(manifest) }

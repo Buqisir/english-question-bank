@@ -23,6 +23,7 @@ import { assertListeningPlaybackUi, PUBLISHED_LISTENING_PLAYBACK_UI_FILE } from 
 import { loadBoundPaperPaginationPlan } from './paginationPlan.mjs'
 import { SOURCE_REFERENCES_FILE } from './sourceReferences.mjs'
 import { PRODUCT_MANIFEST, readFrozenProducts } from './frozenProducts.mjs'
+import { SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, detachSourceCaptureBytes } from '../paper-canonical/sourceCaptureAtRest.mjs'
 import {
   buildPaperNormalizedGroupsSidecar,
   rebindPaperNormalizedGroupsSidecar,
@@ -551,16 +552,23 @@ export function writePaperImportVersion({
 
   try {
     let corrupted = false
+    // Storage rule S1: the inventory stays logical (whole bytes, descriptor
+    // checked above); on disk the Source Capture rests detached when its
+    // evidence, written beside it, rebuilds it byte for byte.
+    const evidence = new Map(files.filter(file => file.source === 'sealed.sourceEvidence')
+      .map(file => [file.path, file.bytes]))
     for (const file of files) {
       if (file.source === 'generated.normalizedGroups' && forceFailureAt === 'sidecar-write') {
         throw new Error('Forced sidecar-write failure')
       }
-      const target = path.join(tempDir, file.path)
-      mkdirSync(path.dirname(target), { recursive: true })
       // The explicit failure hook corrupts only an already inventoried artifact.
       const corrupt = forceFailureAt === 'canonical-stage-corrupt'
         && file.source === 'sealed.artifacts' && !corrupted
-      writeFileSync(target, corrupt ? '{"corrupt":true}\n' : file.bytes, { flag: 'wx' })
+      const atRest = !corrupt && file.source === 'sealed.artifacts' && file.path === SOURCE_CAPTURE_ARTIFACT_PATH
+        ? detachSourceCaptureBytes(file.bytes, evidence) : null
+      const target = path.join(tempDir, atRest ? SOURCE_CAPTURE_AT_REST_PATH : file.path)
+      mkdirSync(path.dirname(target), { recursive: true })
+      writeFileSync(target, corrupt ? '{"corrupt":true}\n' : atRest || file.bytes, { flag: 'wx' })
       if (corrupt) corrupted = true
       if (file.path === 'paper-asset.json' && forceFailureAt === 'version-write') {
         throw new Error('Forced version-write failure')
