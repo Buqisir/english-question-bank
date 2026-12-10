@@ -68,4 +68,6 @@ export async function downloadCopybookPdf(input: { documentId?: string | null; r
   if (!response.ok) throw await apiErrorFromResponse(response)
   const name = decodeHeaderValue(response.headers.get('x-file-name')) || `${input.recipe.title || '字帖'}.pdf`
   await saveBlobToTarget(await response.blob(), name, target)
+  const count = (header: string) => Number.parseInt(response.headers.get(header) ?? '', 10) || 0
+  return { pageCount: count('x-copybook-page-count'), students: count('x-copybook-students'), skipped: count('x-copybook-skipped-students') }
 }
