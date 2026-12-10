@@ -3,8 +3,8 @@
 // 每份卷发布后在导题流程里跑一次（fast-import 走查之后），每日由云端定时任务跑 daily 兜底。
 //
 //   sense-judge.mjs run <paperId> [--work DIR] [--dry-run]   取待判清单 → 近邻/单义项写回 → 出 Agent 题包
-//   sense-judge.mjs apply <work>                               把 Agent 的答案写回，并把新判的并进近邻样本库
-//   sense-judge.mjs daily [--max N]                            有待判的卷逐份 run（一次一份，卷之间停 3 秒）
+//   sense-judge.mjs apply <work> [--max-rows M]                把 Agent 的答案写回（最多 M 处），并把新判的并进近邻样本库
+//   sense-judge.mjs daily [--max N] [--max-rows M]             有待判的卷逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处）
 //   sense-judge.mjs review [--count 50]                        抽近邻/单义项判过的处出复核题包（不给出近邻的答案）
 //   sense-judge.mjs review-apply <work>                        对比复核结果；不达标就停用近邻
 //
@@ -101,7 +101,7 @@ function libraryMajority() {
   return new Map([...counts].map(([entry, senses]) => [entry, [...senses].sort((a, b) => b[1] - a[1])[0][0]]))
 }
 
-async function run(paperId, { work, dryRun = false } = {}) {
+async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
   mkdirSync(dir, { recursive: true })
   const queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`)
@@ -111,7 +111,10 @@ async function run(paperId, { work, dryRun = false } = {}) {
   if (!library.length) say(`没有近邻样本库（${LIBRARY}），近邻跳过，单义项照判，其余全交 Agent`)
   execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'judge', '--queue', path.join(dir, 'queue.json'), ...library, '--out', picksFile],
     { stdio: ['ignore', 'inherit', 'inherit'] })
-  const { picks, rest } = readJson(picksFile)
+  const judged = readJson(picksFile)
+  // 写回上限：超出的近邻/单义项结果不写，留在待判里明天再判。
+  const picks = judged.picks.slice(0, Math.max(0, rowBudget))
+  const { rest } = judged
   const written = {}
   for (const source of ['single-sense', 'neighbor']) {
     const rows = picks.filter(pick => pick.source === source)
@@ -140,7 +143,7 @@ async function run(paperId, { work, dryRun = false } = {}) {
   return summary
 }
 
-async function apply(dir, { dryRun = false } = {}) {
+async function apply(dir, { dryRun = false, maxRows = Infinity } = {}) {
   const packet = readLines(path.join(dir, 'packet.ndjson'))
   const answers = readLines(path.join(dir, 'answers.ndjson'))
   const byIdx = new Map(packet.map(item => [item.idx, item]))
@@ -155,6 +158,8 @@ async function apply(dir, { dryRun = false } = {}) {
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
     rows.push({ ...anchorOf(item), entryId: entry.entryId, senseId: answer.pick, sentenceText: item.sentenceText })
   }
+  if (rows.length > maxRows) say(`只写回前 ${maxRows} 处，其余 ${rows.length - maxRows} 处留待以后`)
+  rows.splice(Math.max(0, maxRows))
   const result = await writeBack('agent', rows, { dryRun })
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
   const rejected = new Set(result.rejected.map(item => JSON.stringify(anchorOf(item.row))))
@@ -169,13 +174,22 @@ async function apply(dir, { dryRun = false } = {}) {
   return { accepted: result.accepted, rejected: result.rejected.length, newSenses: newSenses.length }
 }
 
-async function daily({ max = 20, dryRun = false } = {}) {
-  const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
+// Owner 2026-12-10 07:40 PT 定的上限：每轮 ≤20 卷、≤5000 处，串行，5xx 或变慢即停。
+async function daily({ max = 20, maxRows = 5000, dryRun = false } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > 50) throw new Error('--max 要是 1 到 50 的整数')
+  if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
+  let rowsLeft = maxRows
   const todo = papers.filter(paper => paper.pending > 0).slice(0, max)
   const results = []
   for (const paper of todo) {
-    try { results.push(await run(paper.paperId, { dryRun })) } catch (error) {
+    if (rowsLeft <= 0) { say(`已写回 ${maxRows} 处，今天到此为止`); break }
+    try {
+      const summary = await run(paper.paperId, { dryRun, rowBudget: rowsLeft })
+      rowsLeft -= (summary.singleSense?.accepted ?? 0) + (summary.neighbor?.accepted ?? 0)
+        + (summary.singleSense?.dryRun ?? 0) + (summary.neighbor?.dryRun ?? 0)
+      results.push(summary)
+    } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       results.push({ paperId: paper.paperId, error: error.message })
       // 服务端出错（5xx）就停下，不接着压生产。
@@ -184,7 +198,8 @@ async function daily({ max = 20, dryRun = false } = {}) {
     if (slowSeen) { say('接口单次超过 30 秒，站点变慢，今天到此为止'); break }
     await sleep(3000)
   }
-  console.log(JSON.stringify({ papers: todo.length, results }, null, 2))
+  // rowsLeft 留给当天 Agent 题包的写回（apply --max-rows）。
+  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, rowsLeft), results }, null, 2))
 }
 
 function review({ count = 50, work } = {}) {
@@ -260,13 +275,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const dryRun = args.includes('--dry-run')
   const main = {
     run: () => run(target, { work: option(args, '--work'), dryRun }),
-    apply: () => apply(target, { dryRun }),
-    daily: () => daily({ max: Number(option(args, '--max', 20)), dryRun }),
+    apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', Infinity)) }),
+    daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)), dryRun }),
     review: () => review({ count: Number(option(args, '--count', 50)) }),
     'review-apply': () => reviewApply(target),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> | daily [--max N] | review [--count 50] | review-apply <work>（可加 --dry-run 不写回）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] | review [--count 50] | review-apply <work>（可加 --dry-run 不写回）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
