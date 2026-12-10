@@ -201,6 +201,7 @@ const registry = {
   'scripts/verify-verification-scheduler.mjs',
   'scripts/verify-ship-main-selection.mjs',
   'scripts/verify-ship-main-queue.mjs',
+  'scripts/verify-ensure-deps.mjs',
   'scripts/verify-verification-retry.mjs',
   'scripts/verify-architecture-housekeeping.mjs',
   'scripts/verify-motion-tokens.mjs',

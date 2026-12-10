@@ -16,7 +16,9 @@ export PATH="$HOME/.local/node-24/bin:$PATH"
 
 # Website for the isolated local Review (local-review.mjs) and Screen captures.
 corepack enable >/dev/null 2>&1 || true
-CI=true pnpm -C app install --frozen-lockfile
+# Installs server/ and app/ from their lock files and stamps them, so the session-start hook
+# (.claude/hooks/session-start.sh) only reinstalls after the lock files change (缺口 #7).
+node scripts/ensure-deps.mjs --no-restart
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}"
 if ! node -e 'const { chromium } = require("./server/node_modules/playwright-core"); require("node:fs").accessSync(chromium.executablePath(), require("node:fs").constants.X_OK)'; then
   pnpm -C app exec playwright install --no-shell chromium

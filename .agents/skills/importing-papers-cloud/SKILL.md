@@ -18,6 +18,8 @@ description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a 
 
 - 新线程先确认依赖：`command -v tesseract magick && test -x ~/.local/share/eqbank-listening-asr/bin/python`。
   缺就运行 `bash .agents/cloud-import-setup.sh`（幂等，首装约 1 分钟，模型约 2 GB 进 `~/.cache/huggingface`）。
+- `server/`、`app/` 依赖由会话启动钩子比对锁文件，过期自动重装并重启本机 Review
+  （`node scripts/ensure-deps.mjs`，`local-review.mjs up` 也会先跑）。本机 Review 报 500 先跑它（2026-12-10 缺口 #7）。
 - `export PATH="$HOME/.local/node-24/bin:$PATH"`；Review 绑定必须是 loopback
   （`cat .amp/import-review-origin` 为 `http://127.0.0.1:…`）。
 - 只做本机预览：用 `preview-local` 和 `report --local-only`，不 `submit`，不碰生产，
