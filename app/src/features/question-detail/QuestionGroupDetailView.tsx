@@ -27,6 +27,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import type { PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
+import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import {
   ArrowLeft,
   ReadingAnalysis,
@@ -71,6 +72,7 @@ import {
 } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
 import { errorText } from '../shared/errorCopy'
+import { usePaperSelectionTranslation } from '../paper-browse/selection/usePaperSelectionTranslation'
 import './QuestionGroupDetailView.css'
 
 // similar-passages-entry (E6, was similar-entrypoints E3): the four
@@ -184,7 +186,7 @@ type PeekModel =
 type LoadState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; model: PeekModel }
+  | { status: 'ready'; model: PeekModel; consumption: WholePaperConsumption }
 
 export function QuestionGroupPaperSurface({ entry }: { entry: PeekModel }) {
   const surfaceData = entry.model.surfaceData
@@ -481,7 +483,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
         } else {
           throw new Error('这类题型暂不支持卷面预览。', { cause: familyContractId })
         }
-        if (!cancelled) setLoad({ status: 'ready', model })
+        if (!cancelled) setLoad({ status: 'ready', model, consumption: canonicalConsumption })
       } catch (e) {
         if (!cancelled) setLoad({ status: 'error', message: `卷面没打开：${errorText(e, { subject: '这份卷' })}` })
       }
@@ -492,6 +494,14 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
       cancelled = true
     }
   }, [paperId, selectedDetail?.id])
+
+  // ── 选中即查（獭獭词典第 3 期）：和整卷页同一套选词、词条卡、手机底部抽屉；完整词条换到侧栏位置。 ──
+  const paperHostRef = useRef<HTMLDivElement | null>(null)
+  const paperSelection = usePaperSelectionTranslation({
+    paperId: paperId ?? '',
+    consumption: load.status === 'ready' ? load.consumption : null,
+    hostRef: paperHostRef,
+  })
 
   // ── 相似篇章：fetch-on-expand 原地展开面板（similar-passages-entry E6） ──
   const [similarPassagesOpen, setSimilarPassagesOpen] = useState(false)
@@ -587,7 +597,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
       {/* 题组详情改版（Owner 2026-12-07 选「跟随侧栏 + 相似篇章」）：左边一张原大 A4 纸（和整卷页同一张纸），
           右边一条侧栏：标题、属性表、动作、相似篇章。侧栏往下滚时停在窗口顶上。窄屏按「侧栏头 → 纸 → 相似篇章」排成一列。 */}
       <section className="peek-root" aria-label="题组速览">
-        <aside className="peek-rail" aria-label="题组信息和操作">
+        <aside className={paperSelection.dictionaryPanel ? 'peek-rail peek-rail--away' : 'peek-rail'} aria-label="题组信息和操作">
           <header className="peek-hero">
             <h3 className="peek-title">{groupSlot(selectedDetail) ? groupDisplayName(selectedDetail) : selectedDetail.title}</h3>
             {/* 属性表（借鉴 Outline 文档属性、Zotero 条目信息区）：左列灰字字段名，右列墨字值。话题、考法从胶囊改成一行字（Owner 2026-12-07）。 */}
@@ -729,9 +739,11 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
           )}
         </aside>
 
-        <div className={`peek-paper${load.status === 'ready' ? ' peek-paper--ready' : ''}`} style={psTokenStyle}>
+        {paperSelection.dictionaryPanel ? <div className="peek-rail peek-rail--dictionary">{paperSelection.dictionaryPanel}</div> : null}
+        <div ref={paperHostRef} className={`peek-paper${load.status === 'ready' ? ' peek-paper--ready' : ''}`} style={psTokenStyle}>
           {paperBody}
         </div>
+        {paperSelection.overlay}
       </section>
     </div>
   )

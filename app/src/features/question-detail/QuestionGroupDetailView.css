@@ -271,3 +271,16 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* 选中即查：完整词条占侧栏的位置，原侧栏先收起（关上词条再回来）。 */
+.peek-rail--away { display: none !important; }
+.peek-rail--dictionary { grid-column: 2; grid-row: 1; position: sticky; top: 24px; }
+.peek-rail--dictionary .otter-panel {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: var(--eqb-space-4);
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-card, 12px);
+  background: var(--eqb-color-paper);
+  box-sizing: border-box;
+}
