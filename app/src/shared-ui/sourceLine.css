@@ -1,7 +1,8 @@
 /* 出处行（SourceLine.tsx）。颜色、间距、字号只用 tokens.css 的变量。 */
 .eqb-source-lines {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* 出处列最多占四成，长卷名换行，句子那列不被挤窄。 */
+  grid-template-columns: minmax(0, 1fr) fit-content(40%);
   column-gap: var(--eqb-space-3);
 }
 
@@ -63,7 +64,10 @@
   justify-self: end;
 }
 
+.eqb-source-line-source { flex-wrap: wrap; row-gap: 0; }
 .eqb-source-line-source .eqb-button { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+/* 卷名长时允许换行，覆盖 Button 的单行标签。 */
+.eqb-source-line-source a.eqb-button .eqb-button-label { white-space: normal; text-align: end; }
 
 /* 窄屏：一句一张卡，整句换行，出处排在句子下面。 */
 @media (max-width: 640px) {

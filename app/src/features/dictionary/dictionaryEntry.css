@@ -122,3 +122,5 @@
   .otter-occurrence-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--eqb-space-4)); padding-inline: var(--eqb-space-4); }
   .otter-occurrence-filters .eqb-chip { flex: none; }
 }
+.otter-occurrences-count { color: var(--eqb-color-text-muted); font-weight: 400; }
+.otter-occurrences-empty { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }

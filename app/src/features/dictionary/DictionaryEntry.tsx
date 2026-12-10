@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { X } from '../../icons'
 import { DisclosureIcon } from '../../icons/MotionIcons'
 import { Button, ButtonLink } from '../../shared-ui/Button'
@@ -9,7 +9,7 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { fetchOtterEntry, type OtterEntry, type OtterEntryLink, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { ExampleSentence } from './ExampleSentence'
-import { EntryOccurrences, occurrencesFromExamples } from './EntryOccurrences'
+import { EntryOccurrences } from './EntryOccurrences'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
@@ -33,7 +33,9 @@ type EntryProps = {
   }
   | { density: 'full'; entry?: OtterEntry; word?: string; returnHref?: string; alternatives?: OtterEntryLink[]
     /** 手机底部抽屉里：词头、读音已经在收起那一行里了，这里只放下面的内容。 */
-    headless?: boolean }
+    headless?: boolean
+    /** 「在卷子里」一节；词条页由 App 给（带题组卡片，能加入草稿卷），不给就出不带加入键的那一版。 */
+    occurrences?: (entry: OtterEntry) => ReactNode }
 )
 
 export function DictionaryEntry(props: EntryProps) {
@@ -99,14 +101,11 @@ export function DictionaryEntry(props: EntryProps) {
     ))
   }
 
-  // 原型：年份竖条先从真题例句数出来；出现索引上线后换成 entryStats.byYear（全量）。
-  const byYear = useMemo(() => {
-    if (!entry) return null
-    const years: Record<string, number> = {}
-    for (const row of occurrencesFromExamples(entry)) if (row.tier === 'gaokao' && row.year) years[row.year] = (years[row.year] ?? 0) + 1
-    return years
-  }, [entry])
-  const badge = entry && !isPhrase ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} byYear={byYear} lastYear={2025} /> : null
+  const frequency = entry?.frequency
+  const badge = entry && !isPhrase ? (frequency
+    ? <FrequencyBadge gaokao={frequency.counts.real} mock={frequency.counts.mock} papers={frequency.counts.papers}
+      realPapers={frequency.realPapers} byYear={frequency.counts.byYear} years={frequency.years} />
+    : <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} />) : null
   const quickSense = context ?? entry?.senses[0]
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
@@ -174,7 +173,7 @@ export function DictionaryEntry(props: EntryProps) {
           </ol>}
         </section>
       ))}
-      {full && entry && <EntryOccurrences entry={entry} />}
+      {full && entry && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
       {full && relatedPhrases.length > 0 && (
         <section aria-label="相关短语" className="otter-senses">
           <h3>相关短语</h3>
