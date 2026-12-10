@@ -24,8 +24,8 @@ import { enumerateSpellingTargets } from '../../server/paper-import/spellingRevi
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
 let dictionary
-// The site dictionary's headwords and inflected forms (about 10k), the word test for W1.
-function dictionaryWords() {
+// The site dictionary's headwords and inflected forms (about 10k), the word test for W1 and the common forms for T8.
+export function dictionaryWords() {
   if (dictionary) return dictionary
   dictionary = new Set()
   // Without the dictionary W1 would rest on in-paper counts alone and misfire: fail loudly.
@@ -124,7 +124,7 @@ function paperWordCounts(targets) {
   return counts
 }
 
-// The base dictionary (eqb-dictionary.sqlite, ~1M forms) for W3. Absent → W3 is skipped, never
+// The base dictionary (eqb-dictionary.sqlite, ~1M forms) for T8. Absent → T8 is skipped, never
 // run on the 10k site words alone (that flags real words such as "ranger", "users").
 const BASE_DICTIONARY = process.env.QUESTION_BANK_PAPER_DICTIONARY_PATH
   || path.resolve(import.meta.dirname, '../../data/paper-dictionary/eqb-dictionary.sqlite')
@@ -204,7 +204,7 @@ export function withDataQa(report, materialization, { base = openBaseDictionary(
   const rules = [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION]
   if (!base.has) {
     return { ...report, rules, issues: [...issues, ...report.issues],
-      skippedRules: [...(report.skippedRules || []), `W3 疑似识别错字（本机没有底层词典 ${path.basename(base.file)}）`] }
+      skippedRules: [...(report.skippedRules || []), `T8 疑似识别错字（本机没有底层词典 ${path.basename(base.file)}）`] }
   }
   const unknown = unknownWordIssues(materialization, dictionaryWords(), base)
   return { ...report, rules: [...rules, UNKNOWN_WORD_RULES_VERSION], issues: [...issues, ...unknown, ...report.issues] }
