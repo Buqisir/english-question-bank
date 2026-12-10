@@ -5,8 +5,6 @@ export type ResumeCopy<V = unknown> = { value: V; touchedAt: string; updatedAt?:
 
 export const LEARNER_RESUME_KINDS: readonly LearnerResumeKind[]
 export const RECENT_GROUP_CAP: number
-export const LISTENING_ANSWER_CAP: number
-export const LISTENING_ANSWER_TTL_DAYS: number
 export const MAX_BATCH_ITEMS: number
 export const MAX_VALUE_BYTES: number
 export const MAX_CLOCK_SKEW_MS: number
