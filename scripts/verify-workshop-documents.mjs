@@ -22,7 +22,7 @@ import {
 } from '../server/user-data/workshopDocuments.mjs'
 import { ensureUserVocabularyShape } from '../server/vocabulary/vocabularyStore.mjs'
 import { printCopybookHtml, planCopybookPdf } from '../server/workshop/copybookPdf.mjs'
-import { buildCopybookPdf, createWorkshopRoutes, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
+import { buildCopybookPdf, createWorkshopRoutes, pdfFileName, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
@@ -223,6 +223,9 @@ await call('PUT', `/api/workshop/documents/${id}`, { body: { title: emojiTitle, 
 const emojiPdf = await call('POST', '/api/workshop/pdf', { body: { documentId: id } })
 check('a title ending in an emoji at the cut point still downloads',
   emojiPdf.status === 200 && decodeURIComponent(emojiPdf.headers['x-file-name']).startsWith('字字'), String(emojiPdf.status))
+check('a title that already says 字帖 is not doubled in the file name',
+  pdfFileName('字帖', 5) === '字帖-每人一张-5人.pdf' && pdfFileName('第 3 周字帖', 1) === '第 3 周字帖.pdf'
+  && pdfFileName('邀请信', 1) === '邀请信-字帖.pdf' && pdfFileName('', 2) === '字帖-每人一张-2人.pdf')
 check('DELETE is 204 and the document is gone',
   (await call('DELETE', `/api/workshop/documents/${id}`)).status === 204
   && (await call('GET', `/api/workshop/documents/${id}`)).status === 404)
