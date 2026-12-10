@@ -77,6 +77,8 @@ export function cleanCopybookText(value) {
 // reaches the recipe as it was (verify-copybook-layout checks this).
 export function cleanPaperSourceText(value) {
   return cleanCopybookText(String(value ?? '')
+    // A gloss glued between two words (predators（捕食者）in) leaves one space.
+    .replace(/(?<=\S)[(（][^()（）]*[⺀-鿿][^()（）]*[)）](?=[A-Za-z0-9])/gu, ' ')
     .replace(/[(（][^()（）]*[⺀-鿿][^()（）]*[)）]/gu, '')
     .replace(/([,;:])(?=[A-Za-z“‘"])/gu, '$1 ')
     .replace(/([.!?])(?=[A-Z][a-z])/gu, '$1 ')
