@@ -17,6 +17,8 @@ import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
+import { applyMaterializationParagraphJoinPlan, planMaterializationParagraphJoin } from './materialization-paragraph-joins.mjs'
+import { STRUCTURE_RULES, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import {
   TEXT_REPAIR_RULES, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs,
@@ -27,13 +29,13 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
 const REVIEW_FILE = 'spelling-review-v1.json'
+const SUMMARIES_FILE = 'paragraph-summaries-v1.json'
 // Passage text runs; stems and options are not passage paragraphs.
 const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
 // Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
 const NOT_YET = {
   L: '听力开头或结尾要重切录音，这一版返修命令还不做',
-  W8: '段落拆分是结构改动，这一版返修命令还不做',
   W12: '标题排版是结构改动，这一版返修命令还不做',
   S: '结构类问题，这一版返修命令还不做',
 }
@@ -56,9 +58,11 @@ export function classifyFindings(report) {
   const answers = []
   const skipped = []
   const owner = []
+  const structure = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
+    else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
     else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
@@ -67,7 +71,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, skipped, owner }
+  return { text, options, answers, structure, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -161,13 +165,15 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const fixed = []
   const skipped = []
   const owner = []
-  const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
-  const materialization = JSON.parse(materializationBytes.toString('utf8'))
-
   // Lectures are read once and written once.
   const analysisFiles = readdirSync(bundle).filter(isAnalysis)
   const documents = Object.fromEntries(analysisFiles.map(name => [name, readJson(path.join(bundle, name))]))
   const originals = Object.fromEntries(analysisFiles.map(name => [name, readFileSync(path.join(bundle, name), 'utf8')]))
+
+  // 0. Structure first: a join changes the materialization every later step is bound to.
+  const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
+  const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
+  const materialization = JSON.parse(materializationBytes.toString('utf8'))
 
   // 1. Answers the Owner approved by rule.
   const answerItems = []
@@ -218,8 +224,10 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   let identity = null
   let policyUpgraded = false
   let reboundFiles = new Set()
-  if (changes.length) {
+  if (changes.length || joins.length) {
     next.reviewedAt = new Date().toISOString()
+    // A join adds a relation only; every review target still points at the same text run.
+    next.materializationSha256 = sha256(materializationBytes)
     applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), null)
     writeFileSync(path.join(bundle, REVIEW_FILE), jsonText(next))
     if (next.schemaVersion !== review.schemaVersion) {
@@ -274,7 +282,64 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+}
+
+// S1 joins proved by the OCR line boxes; W8 checked against them. Returns the joins made.
+function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner }) {
+  if (!plan.structure.length) return []
+  let { sourceInput } = loadNck1ReviewSource(bundle, { preparingSpelling: true })
+  const parse = bytes => JSON.parse(Buffer.from(bytes).toString('utf8'))
+  const sources = { materialization: parse(sourceInput.materializationBytes),
+    evidence: parse(sourceInput.ocrSourceBytes.evidenceBytes), confirmation: parse(sourceInput.ocrSourceBytes.confirmationBytes) }
+  const lectures = JSON.stringify(documents)
+  const joins = []
+  for (const finding of plan.structure) {
+    if (finding.ruleId === 'W8.paragraph-not-split') {
+      const verdict = verifyParagraphNotSplit(sources, finding)
+      if (verdict.verdict === 'split') owner.push({ key: finding.key, reason: verdict.reason })
+      else skipped.push({ key: finding.key, reason: verdict.reason })
+      continue
+    }
+    const join = verifyParagraphJoin(sources, finding)
+    if (!join.groupId) { skipped.push({ key: finding.key, reason: join.reason }); continue }
+    // The page and the phone report the same break: one join answers both.
+    if (joins.some(entry => entry.blockIds[1] === join.blockIds[1])) { fixed.push(finding.key); continue }
+    if (joins.some(entry => entry.blockIds.some(id => join.blockIds.includes(id)))) {
+      skipped.push({ key: finding.key, reason: '三页连续的段落这一版不合' })
+      continue
+    }
+    if (lectures.includes(JSON.stringify(join.blockIds[1]))) {
+      owner.push({ key: finding.key, reason: '讲评引用了下半段，合段后要重写讲评，交 Owner' })
+      continue
+    }
+    joins.push({ ...join, key: finding.key })
+    fixed.push(finding.key)
+  }
+  if (!joins.length) return []
+  const receipt = new Uint8Array(readFileSync(path.join(bundle, 'signals', 'agent-proofreading-receipt.json')))
+  for (const join of joins) {
+    const request = { groupId: join.groupId, itemIds: join.itemIds, reason: join.reason }
+    const applied = applyMaterializationParagraphJoinPlan(sourceInput, receipt,
+      planMaterializationParagraphJoin(sourceInput, receipt, request), { confirmed: true })
+    sourceInput = { ...sourceInput, materializationBytes: applied.materializationBytes }
+  }
+  const before = sha256(readFileSync(path.join(bundle, MATERIALIZATION_FILE)))
+  writeFileSync(path.join(bundle, MATERIALIZATION_FILE), sourceInput.materializationBytes)
+  // Earlier answer corrections are bound to the materialization bytes; a join leaves answers alone.
+  const answersFile = path.join(bundle, ANSWER_CORRECTIONS_FILE)
+  if (existsSync(answersFile)) {
+    const declaration = readJson(answersFile)
+    if (declaration.sourceDigest !== before) fail('已有答案更正绑的不是这版材料')
+    writeFileSync(answersFile, jsonText({ ...declaration, sourceDigest: sha256(sourceInput.materializationBytes) }))
+  }
+  const summariesFile = path.join(bundle, SUMMARIES_FILE)
+  if (existsSync(summariesFile)) {
+    let summaries = readJson(summariesFile)
+    for (const join of joins) summaries = mergeParagraphSummaries(summaries, ...join.blockIds)
+    writeFileSync(summariesFile, jsonText(summaries))
+  }
+  return joins.map(({ key, groupId, itemIds, blockIds, reason }) => ({ key, groupId, itemIds, blockIds, reason }))
 }
 
 function freezeAndCheck({ bundle, sealed, base, applied }) {
@@ -286,10 +351,11 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const after = listPdfs()
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) fail('重冻后的 PDF 款式与原版不同')
   const moved = Object.keys(before).filter(name => before[name] !== after[name])
-  if (moved.length) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
+  // A joined paragraph may reflow; a run that also edits text must keep every page.
+  if (moved.length && (!applied.joins.length || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
-  if (!applied.changes.length) {
+  if (!applied.changes.length && !applied.joins.length) {
     for (const key of ['sourceDigest', 'candidateDigest']) if (manifest[key] !== base.manifest[key]) fail(`${key} 发生变化`)
   }
   const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
@@ -297,7 +363,8 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
   const declared = file => file.startsWith('products/') || applied.lectureFiles.includes(file)
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
-    || (applied.changes.length && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
+    || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
+    || (applied.joins.length && [MATERIALIZATION_FILE, SUMMARIES_FILE, ANSWER_CORRECTIONS_FILE].includes(file))
     || (applied.policyUpgraded && file === 'config.json')
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
@@ -342,7 +409,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -368,7 +435,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       cpSync(sealed, bundle, { recursive: true })
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner] })
-      if (!applied.changes.length && !applied.answerItems.length) {
+      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length) {
         writeUploadReceipt(resultFile, result)
         return result
       }
@@ -380,7 +447,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
+        joins: applied.joins, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })
