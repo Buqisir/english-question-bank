@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { resolveDataUserId } from '../auth/auth.mjs'
-import { NOTEBOOK_BODY_LIMIT } from '../../shared/vocabulary-notebook/constants.mjs'
+import { NOTEBOOK_BATCH_BODY_LIMIT, NOTEBOOK_BODY_LIMIT } from '../../shared/vocabulary-notebook/constants.mjs'
+import { viewerFromContext } from './runtime.mjs'
 
 function send(response, status, body) {
   if (response.destroyed || response.writableEnded) return
@@ -38,17 +39,29 @@ export function createVocabularyNotebookRoutes() {
     defineRoute('GET', /^\/api\/vocabulary-notebook\/status$/, ({ response, context }) => {
       send(response, 200, context.vocabularyNotebook.capability())
     }),
-    defineRoute('GET', /^\/api\/vocabulary-notebook\/papers$/, ({ response, context }) => {
-      send(response, 200, context.vocabularyNotebook.listPapers(userIdFrom(context)))
+    defineRoute('GET', /^\/api\/vocabulary-notebook\/papers$/, async ({ response, context }) => {
+      await get(response, () => context.vocabularyNotebook.listPapers(userIdFrom(context)))
     }),
-    defineRoute('GET', /^\/api\/vocabulary-notebook\/papers\/([^/]+)$/, ({ response, context, match }) => {
-      send(response, 200, context.vocabularyNotebook.listPaper(userIdFrom(context), decodeURIComponent(match[1])))
+    defineRoute('GET', /^\/api\/vocabulary-notebook\/papers\/([^/]+)$/, async ({ response, context, match }) => {
+      await get(response, () => context.vocabularyNotebook.listPaper(userIdFrom(context), decodeURIComponent(match[1]), { viewer: viewerFromContext(context) }))
+    }),
+    defineRoute('GET', /^\/api\/vocabulary-notebook\/papers\/([^/]+)\/marks$/, async ({ response, context, match }) => {
+      await get(response, () => context.vocabularyNotebook.marks(userIdFrom(context), decodeURIComponent(match[1]), { viewer: viewerFromContext(context) }))
+    }),
+    defineRoute('GET', /^\/api\/vocabulary-notebook\/words$/, async ({ response, context, url }) => {
+      await get(response, () => context.vocabularyNotebook.listWords(userIdFrom(context), Object.fromEntries(url.searchParams), { viewer: viewerFromContext(context) }))
+    }),
+    defineRoute('GET', /^\/api\/vocabulary-notebook\/words\/([^/]+)$/, async ({ response, context, match }) => {
+      await get(response, () => context.vocabularyNotebook.getWordDetail(userIdFrom(context), decodeURIComponent(match[1]), { viewer: viewerFromContext(context) }))
     }),
     defineRoute('POST', /^\/api\/vocabulary-notebook\/selection-state$/, async ({ request, response, context }) => {
-      await post(request, response, context, (runtime, userId, body) => runtime.selectionState(userId, body))
+      await post(request, response, context, (runtime, userId, body) => runtime.selectionState(userId, body, { viewer: viewerFromContext(context) }))
     }),
     defineRoute('POST', /^\/api\/vocabulary-notebook\/contexts$/, async ({ request, response, context }) => {
-      await post(request, response, context, (runtime, userId, body) => runtime.add(userId, body))
+      await post(request, response, context, (runtime, userId, body) => runtime.add(userId, body, { viewer: viewerFromContext(context) }))
+    }),
+    defineRoute('POST', /^\/api\/vocabulary-notebook\/contexts\/batch$/, async ({ request, response, context }) => {
+      await post(request, response, context, (runtime, userId, body) => runtime.addBatch(userId, body, { viewer: viewerFromContext(context) }), NOTEBOOK_BATCH_BODY_LIMIT)
     }),
     defineRoute('POST', /^\/api\/vocabulary-notebook\/contexts\/([^/]+)\/enrich$/, async ({ request, response, context, match }) => {
       const runtime = context.vocabularyNotebook
@@ -77,10 +90,11 @@ export function createVocabularyNotebookRoutes() {
         sendError(response, error, '生词本暂时没有改成')
       }
     }),
-    defineRoute('DELETE', /^\/api\/vocabulary-notebook\/entries\/([^/]+)$/, ({ request, response, context, match }) => {
+    defineRoute('DELETE', /^\/api\/vocabulary-notebook\/entries\/([^/]+)$/, ({ request, response, context, match, url }) => {
       try {
         assertSameOrigin(request, { publicOrigin: runtimePublicOrigin(context), allowMissingOrigin: true })
-        send(response, 200, context.vocabularyNotebook.deleteEntry(userIdFrom(context), decodeURIComponent(match[1])))
+        const paperId = url?.searchParams?.get('paperId') || null
+        send(response, 200, context.vocabularyNotebook.deleteEntry(userIdFrom(context), decodeURIComponent(match[1]), { paperId }))
       } catch (error) {
         sendError(response, error, '生词本暂时没有改成')
       }
@@ -92,12 +106,20 @@ function runtimePublicOrigin(context) {
   return context.paperTranslation?.config?.publicOrigin || ''
 }
 
-async function post(request, response, context, run) {
+async function get(response, run) {
+  try {
+    send(response, 200, await run())
+  } catch (error) {
+    sendError(response, error, '生词本暂时打不开')
+  }
+}
+
+async function post(request, response, context, run, maxBytes = NOTEBOOK_BODY_LIMIT) {
   const requestId = randomUUID()
   try {
     assertSameOrigin(request, { publicOrigin: runtimePublicOrigin(context) })
     assertJsonContentType(request)
-    const body = await readJsonRouteBody(request, { maxBytes: NOTEBOOK_BODY_LIMIT })
+    const body = await readJsonRouteBody(request, { maxBytes })
     send(response, 200, await run(context.vocabularyNotebook, userIdFrom(context), body))
   } catch (error) {
     const tooLarge = error?.message === 'Request body too large'

@@ -758,7 +758,8 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
     assert.equal(await entryCount(initialPeerList), 1)
     await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
     await listing(desktop).click()
-    const entryPath = `/api/vocabulary-notebook/entries/${savedWord.entryId}`
+    // The per-paper page deletes only this paper's occurrences of the word (storage v2: ?paperId=).
+    const entryPath = `/api/vocabulary-notebook/entries/${savedWord.entryId}?paperId=${encodeURIComponent(paperId)}`
     const target = desktop.locator(`[data-entry-id="${savedWord.entryId}"] .notebook-delete-word`)
     await target.waitFor()
     return { listPeer, entryPath, target }

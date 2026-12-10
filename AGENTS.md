@@ -144,7 +144,7 @@ The union below preserves each path's existing gate. (Owner 2026-12-04 定.)
   `server/draft-paper/draftPaperStore.mjs`, `server/import-review/importReviewStore.mjs`,
   `server/my-space/mySpace.mjs`, `server/paper-import/publisher.mjs`,
   `server/paper-import/storage.mjs`, `server/source-intake/sourceIntakeStore.mjs`,
-  `server/user-data`, `server/vocabulary/vocabularyStore.mjs`.
+  `server/user-data`, `server/vocabulary-notebook/store.mjs`, `server/vocabulary/vocabularyStore.mjs`.
 - Host configuration: `deploy/Caddyfile.release`, `deploy/eqb-release.service`,
   `deploy/eqb-deploy-controller.mjs`.
 - Stable launchers: `deploy/eqb-deploy-transport`, `deploy/eqb-deploy-controller`.

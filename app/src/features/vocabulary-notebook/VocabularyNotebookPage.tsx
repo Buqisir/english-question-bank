@@ -171,7 +171,7 @@ function NotebookSheet({
           if (context) {
             receipt = await deleteNotebookContext(context.id)
           } else {
-            await deleteNotebookEntry(entry.id)
+            await deleteNotebookEntry(entry.id, entry.paperId)
             receipt = { entryId: entry.id, entryRemoved: true }
           }
           pending.set(key, receipt)
