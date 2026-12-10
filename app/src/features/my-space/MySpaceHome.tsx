@@ -359,11 +359,12 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
                 props 是 listening={overview.progress.listening ?? null}。没有作答数据时整层不出。 */}
 
             {/* 小海湾（人文关怀 K1）：三层下面一条，只有入口，没有数字、红点或「新」（八条底线：不催）。
-                K2 的 CoveScene 矮条（约 96px，只有画）上线后换掉这一行，数据用 overview.cove。 */}
+                K2 的 CoveScene 矮条（约 96px，只有画）上线后换掉这一行，数据用 overview.cove。
+                画面挂上之前只给 owner/staff（外层不给 onOpenCove 就不出），公测用户先看不到只有清单的半成品。 */}
             {overview.cove && nav.onOpenCove && (
               <section className="my-space-layer my-space-cove" aria-label={copy.cove}>
                 <RowList className="my-space-cove-list">
-                  <Row padding="home" className="my-space-line my-space-line--no-icon"
+                  <Row padding="home" className="my-space-line my-space-cove-line"
                     action={{ kind: 'link', label: copy.cove, href: href.cove, onNavigate: nav.onOpenCove }}>
                     <span className="my-space-line-text"><span className="my-space-line-title">{copy.cove}</span></span>
                     <span className="my-space-line-chevron" aria-hidden="true"><ChevronRight size={16} /></span>

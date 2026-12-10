@@ -113,6 +113,7 @@ export function ReportProblemDialog({ target, onClose, onSubmitted }: {
     try {
       const result = await submitMemberReport({
         paperId: target.paperId, groupId: target.groupId, questionId, kind, location: location(), note: note.trim(), label,
+        paperTitle: target.paperTitle,
       })
       if (!active.current) return
       onSubmitted({ ...result, label })

@@ -62,6 +62,9 @@ test('daily limit and local day follow the user time zone', () => {
   assert.equal(grantKeepsake(db, 'u1', { kind: 'clam', sourceKey: 'clam:p1:q2', dailyLimit: 1 }, la).granted, false, 'second clam same local day')
   const later = { now: new Date('2026-12-11T09:00:00Z'), timeZone: 'America/Los_Angeles' } // LA 12-11 01:00
   assert.equal(grantKeepsake(db, 'u1', { kind: 'clam', sourceKey: 'clam:p1:q2', dailyLimit: 1 }, later).granted, true)
+  // 改时区换个「本地日」也不能在 12 小时内再拿一只。
+  const tokyo = { now: new Date('2026-12-11T10:00:00Z'), timeZone: 'Asia/Tokyo' }
+  assert.equal(grantKeepsake(db, 'u1', { kind: 'clam', sourceKey: 'clam:p1:q3', dailyLimit: 1 }, tokyo).granted, false, 'time-zone hop within 12h')
   // 不合法的时区回退上海。
   const fallback = grantKeepsake(db, 'u1', { kind: 'stone', sourceKey: 'first-visit' }, { now, timeZone: 'Not/AZone' })
   assert.equal(db.prepare('SELECT local_day, time_zone FROM keepsakes WHERE id = ?').get(fallback.id).time_zone, 'Asia/Shanghai')
@@ -75,6 +78,10 @@ test('scallop: one per paper per local day', () => {
   assert.equal(grantKeepsake(db, 'u1', scallopGrant({ paperId: 'p1', label: '甲卷 阅读 B' }, day), { now }).granted, true)
   assert.equal(grantKeepsake(db, 'u1', scallopGrant({ paperId: 'p1', label: '甲卷 阅读 C' }, day), { now }).granted, false)
   assert.equal(grantKeepsake(db, 'u1', scallopGrant({ paperId: 'p2', label: '乙卷' }, day), { now }).granted, true)
+  assert.deepEqual(scallopGrant({ paperId: 'p3', label: '2024 全国甲卷 第 3 题', paperTitle: '2024 全国甲卷' }, day).detail,
+    { paperTitle: '2024 全国甲卷', label: '第 3 题' })
+  assert.deepEqual(scallopGrant({ paperId: 'p3', label: '别的写法', paperTitle: '2024 全国甲卷' }, day).detail, { label: '别的写法' })
+  assert.deepEqual(scallopGrant({ paperId: 'p3', label: '2024 全国甲卷', paperTitle: 2 }, day).detail, { label: '2024 全国甲卷' })
 })
 
 test('clam: only a site attempt wrong on an earlier local day, then right; marked mistakes never count', () => {
@@ -100,6 +107,11 @@ test('clam: only a site attempt wrong on an earlier local day, then right; marke
   assert.equal(grant.dailyLimit, 1)
   assert.equal(grant.detail.module, 'listening')
   assert.equal(grantKeepsake(db, 'u1', grant, { now, timeZone: tz }).granted, true)
+  // 跨午夜两分钟：本地日不同，但真实时间不足 12 小时，不算隔天。
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'q4', correct: false }], '2026-12-10T15:59:00.000Z') // 上海 23:59
+  assert.equal(clamGrantFor(db, 'u1', [right('q4')], { now: new Date('2026-12-10T16:01:00Z'), timeZone: tz }), null)
+  // 关联编号格式不对只是不存那一项，照发。
+  assert.equal(grantKeepsake(db, 'u9', { kind: 'clam', sourceKey: 'clam:p9:q9', groupId: 'bad id!' }).granted, true)
   // 这题已经发过：再做对也不再找它。
   assert.equal(clamGrantFor(db, 'u1', [right('q1')], { now: new Date('2026-12-12T02:00:00Z'), timeZone: tz }), null)
 })

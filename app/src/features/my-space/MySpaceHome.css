@@ -196,3 +196,6 @@
 
   .my-space-line-time { display: none; }
 }
+
+/* 小海湾入口（K1 临时一行）：没有图标，文字和上面几行的左边对齐；K2 矮条上线后整行替换。 */
+.my-space-cove-line { grid-template-columns: minmax(0, 1fr) auto; }

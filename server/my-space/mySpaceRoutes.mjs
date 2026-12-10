@@ -165,7 +165,19 @@ export function createMySpaceRoutes() {
       const bank = openBankSafely(context)
       const db = context.openUserDatabase({ readOnly: true })
       try {
-        const followUp = bank ? scallopFollowUps(db, userId, { livePublication: (paperId, version) => livePublicationAt(bank, paperId, version) }) : null
+        // 题库查不了（表缺、出错）时扇贝的后续给 null，整页照常返回（eqb-reviewer 12-10 Nit 2）。
+        const livePublication = (paperId, version) => {
+          try { return livePublicationAt(bank, paperId, version) } catch (error) {
+            console.warn(`[keepsakes] follow-up lookup skipped: ${error?.message ?? error}`)
+            return null
+          }
+        }
+        let followUp = null
+        if (bank) {
+          try { followUp = scallopFollowUps(db, userId, { livePublication }) } catch (error) {
+            console.warn(`[keepsakes] follow-ups skipped: ${error?.message ?? error}`)
+          }
+        }
         context.sendJson(response, 200, listKeepsakes(db, userId, { timeZone, followUp }))
       } finally {
         db.close()

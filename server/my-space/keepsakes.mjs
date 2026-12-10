@@ -74,14 +74,20 @@ function cleanDetail(detail) {
   return out
 }
 
+// 关联编号只是清单「回到这份卷」用的；格式不对就不存这一项，纪念物照发（不因为它丢一件）。
 function optionalId(value) {
-  if (value == null) return null
-  if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value)) throw new Error('keepsake: bad reference id')
-  return value
+  return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value) ? value : null
 }
 
 /**
- * 发一件纪念物。重复的来源键不发（返回 granted: false）；dailyLimit 给了时，这个人这一种在本地这一天已有这么多件也不发。
+ * 时区来自请求头，用户能改。有每日上限的种类另按真实时间再卡一道：同一种上一件发出后至少隔这么久，
+ * 改时区不能在同一个真实日里多拿（eqb-reviewer 12-10 Nit 1）。
+ */
+export const KEEPSAKE_DAILY_MIN_GAP_HOURS = 12
+
+/**
+ * 发一件纪念物。重复的来源键不发（返回 granted: false）；dailyLimit 给了时，这个人这一种在本地这一天已有这么多件也不发，
+ * 且离这一种上一件不足 KEEPSAKE_DAILY_MIN_GAP_HOURS 小时也不发。
  * 判断和插入是一条语句，不需要外层事务，也能在别的事务之后直接调。参数不对会抛错；功能代码请用 grantKeepsakeSafely。
  */
 export function grantKeepsake(db, userId, input, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE } = {}) {
@@ -101,9 +107,13 @@ export function grantKeepsake(db, userId, input, { now = new Date(), timeZone = 
     INSERT INTO keepsakes (id, user_id, kind, source_key, paper_id, group_id, question_id, detail_json, rule_version,
       occurred_at, local_day, time_zone, created_at)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-    WHERE ? = 0 OR (SELECT COUNT(*) FROM keepsakes WHERE user_id = ? AND kind = ? AND local_day = ?) < ?
+    WHERE ? = 0 OR (
+      (SELECT COUNT(*) FROM keepsakes WHERE user_id = ? AND kind = ? AND local_day = ?) < ?
+      AND NOT EXISTS (SELECT 1 FROM keepsakes WHERE user_id = ? AND kind = ? AND occurred_at > ?)
+    )
     ON CONFLICT (user_id, source_key) DO NOTHING
-  `).run(...values, dailyLimit, userId, kind, localDay, dailyLimit)
+  `).run(...values, dailyLimit, userId, kind, localDay, dailyLimit, userId, kind,
+    new Date(now.getTime() - KEEPSAKE_DAILY_MIN_GAP_HOURS * 3600_000).toISOString())
   return result.changes > 0 ? { granted: true, id, kind } : { granted: false, id: null, kind }
 }
 
@@ -151,9 +161,17 @@ export function hasFirstVisitStone(db, userId) {
   return Boolean(db.prepare('SELECT 1 FROM keepsakes WHERE user_id = ? AND source_key = ?').get(userId, FIRST_VISIT_STONE.sourceKey))
 }
 
-/** 报告了一处题目问题：一枚扇贝，同一本地日同一份卷合并成一枚。 */
-export function scallopGrant({ paperId, label }, localDay) {
-  return { kind: 'scallop', sourceKey: `scallop:${paperId}:${localDay}`, paperId, detail: { label } }
+/**
+ * 报告了一处题目问题：一枚扇贝，同一本地日同一份卷合并成一枚。
+ * label 是页面拼的「短卷名 + 位置」；页面另给了短卷名且 label 以它开头时拆成 paperTitle + label，清单里卷名单独加「」。
+ */
+export function scallopGrant({ paperId, label, paperTitle }, localDay) {
+  const title = typeof paperTitle === 'string' ? paperTitle.trim() : ''
+  const text = typeof label === 'string' ? label.trim() : ''
+  const detail = title && text.startsWith(title) && text.length > title.length
+    ? { paperTitle: title, label: text.slice(title.length).trim() }
+    : { label: text }
+  return { kind: 'scallop', sourceKey: `scallop:${paperId}:${localDay}`, paperId, detail }
 }
 
 /**
@@ -175,6 +193,8 @@ export function clamGrantFor(db, userId, attempts, { now = new Date(), timeZone 
     if (already.get(userId, `clam:${attempt.paperId}:${attempt.questionId}`)) continue
     const at = earliestWrong.get(userId, attempt.paperId, attempt.questionId)?.at
     if (!at) continue
+    // 「隔天」既要本地日更早，也要真实时间至少隔 KEEPSAKE_DAILY_MIN_GAP_HOURS 小时（时区头可改，23:59 错 00:01 对不算）。
+    if (now.getTime() - new Date(at).getTime() < KEEPSAKE_DAILY_MIN_GAP_HOURS * 3600_000) continue
     const wrongDay = keepsakeDay(at, timeZone)
     if (!wrongDay || wrongDay >= today) continue
     return {
