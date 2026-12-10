@@ -13,6 +13,9 @@ import { createBank } from '../../server/exports/official-products/bank.mjs'
 import { renderHandoutHtml } from '../../server/exports/official-products/handout.mjs'
 import { renderReaderHtml } from '../../server/exports/official-products/reader.mjs'
 import { handoutStyles, readerStyles } from '../../server/exports/official-products/styles.mjs'
+import { createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
+import { readMatchEntries } from '../../server/paper-dictionary/otterIndexer.mjs'
+import { isStandardSearchForm } from '../../server/paper-dictionary/store.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = path.resolve(process.argv[2] || path.join(root, 'tmp/official-products'))
@@ -39,50 +42,55 @@ const docs = [
 const issue = JSON.parse(readFileSync(path.join(root, 'scripts/official-products/samples/reader-issue-000.json'), 'utf8'))
 const chartRows = readFileSync(path.join(root, 'scripts/official-products/samples', issue.chart.dataFile), 'utf8')
   .trim().split('\n').slice(1).map((line) => line.split(',')).map(([, , year, value]) => ({ year: Number(year), value: Number(value) }))
+// 词汇栏的课标外记号由分类器定，不手写：词组里有一个词超纲就标。
+const classifyForGloss = createStrayClassifier({
+  known: knownWordForms(readMatchEntries(root), isStandardSearchForm),
+  lemmas: JSON.parse(readFileSync(path.join(root, 'shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas,
+})
+for (const a of issue.articles) {
+  for (const g of a.glossary) g.offList = g.word.toLowerCase().split(/\s+/u).some((w) => classifyForGloss(w).kind === 'offList')
+}
 const reader = renderReaderHtml({ issue, chartRows, fontBase })
 const readerA3 = renderReaderHtml({ issue, chartRows, fontBase, imposition: 'a3' })
 docs.push(['reader-issue-000', reader.html], ['reader-issue-000-a3', readerA3.html])
 report.reader = { wordCounts: reader.wordCounts, exerciseRefillEqualsOriginal: reader.exercise.refilledOk }
 
-// 词表覆盖：课标 3000 词（gaokao-frequency 源表）按粗略词形还原，专名不计。
-const list = new Set(JSON.parse(readFileSync(path.join(root, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8'))
-  .entries.map((e) => e.headword.toLowerCase()))
-const FUNCTION = new Set(['a', 'an', 'the', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'at', 'for', 'is', 'are', 'was', 'were', 'be', 'it', 'its', 'he', 'she', 'they', 'we', 'you', 'i', 'his', 'her', 'their', 'our', 'your'])
-// 不规则变化和英式拼写：源表只有词头。
-const IRREGULAR = { has: 'have', had: 'have', been: 'be', made: 'make', led: 'lead', brought: 'bring', held: 'hold', flew: 'fly',
-  built: 'build', became: 'become', gave: 'give', went: 'go', kept: 'keep', taught: 'teach', shown: 'show', said: 'say',
-  children: 'child', teens: 'teen', colour: 'color', flavours: 'flavor', metres: 'meter', according: 'accord', own: 'own' }
-const lemmas = (w) => {
-  const s = (IRREGULAR[w.toLowerCase()] || w.toLowerCase()).replace(/[’']s$/u, '').replace(/[’']$/u, '')
-  const c = [s]
-  if (s.endsWith('ies')) c.push(s.slice(0, -3) + 'y')
-  if (s.endsWith('es')) c.push(s.slice(0, -2))
-  if (s.endsWith('s')) c.push(s.slice(0, -1))
-  if (s.endsWith('ied')) c.push(s.slice(0, -3) + 'y')
-  if (s.endsWith('ed')) c.push(s.slice(0, -2), s.slice(0, -1), s.slice(0, -3))
-  if (s.endsWith('ing')) c.push(s.slice(0, -3), s.slice(0, -3) + 'e', s.slice(0, -4))
-  if (s.endsWith('er')) c.push(s.slice(0, -2), s.slice(0, -1), s.slice(0, -3))
-  if (s.endsWith('est')) c.push(s.slice(0, -3), s.slice(0, -2))
-  if (s.endsWith('ly')) c.push(s.slice(0, -2), s.slice(0, -3) + 'y')
-  if (s.endsWith('ier')) c.push(s.slice(0, -3) + 'y')
-  return c
-}
+// 词表覆盖：用词典的超纲分类器（shared/paper-dictionary/strayWord.mjs，课标 3100 词 + 构词法 + ECDICT 词形还原，
+// 和本卷词汇表、导题超纲检查同一个口径）：屈折、派生、合成都算课标内，只有 offList 是真超纲。专名不计。
+const classify = createStrayClassifier({
+  known: knownWordForms(readMatchEntries(root), isStandardSearchForm),
+  lemmas: JSON.parse(readFileSync(path.join(root, 'shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas,
+})
+const matchEntries = readMatchEntries(root)
+const listedPhrases = new Set([...matchEntries.values()].filter((e) => e.kind === 'phrase' && (e.lists ?? []).length)
+  .map((e) => e.headword.toLowerCase()))
 report.reader.coverage = {}
 for (const a of [...issue.articles]) {
   const text = a.paragraphs.join(' ')
-  const tokens = [...text.matchAll(/\p{L}[\p{L}’'-]*/gu)].map((m) => ({ w: m[0], at: m.index }))
+  const tokens = [...text.matchAll(/\p{L}[\p{L}’'-]*/gu)].map((m) => ({ w: m[0].replace(/[’'-]+$/u, ''), at: m.index }))
   const sentenceStart = (at) => at === 0 || /[.!?“"]\s*$/u.test(text.slice(Math.max(0, at - 3), at))
-  // 专名：在句中出现过大写的词，全文都不计；序数后缀 th 不计。
-  const proper = new Set(tokens.filter(({ w, at }) => /^\p{Lu}/u.test(w) && !sentenceStart(at)).map(({ w }) => w))
-  const counted = tokens.filter(({ w }) => !proper.has(w) && w !== 'th')
-  const parts = counted.flatMap(({ w }) => w.split('-'))
-  const off = parts.filter((w) => !FUNCTION.has(w.toLowerCase()) && !lemmas(w).some((l) => list.has(l)))
+  // 专名：在句中出现过大写的词，全文都不计。
+  // 专名：句中出现过大写的词；句首大写且后面紧跟大写词的（John Mustard）。序数后缀和单字母（17th、D.C.）不计。
+  const proper = new Set(tokens.filter(({ w, at }, i) => /^\p{Lu}/u.test(w)
+    && (!sentenceStart(at) || /^\p{Lu}/u.test(tokens[i + 1]?.w ?? ''))).map(({ w }) => w))
+  const counted = tokens.filter(({ w, at }) => !proper.has(w) && w.length > 1 && !/\d$/u.test(text.slice(at - 1, at)))
+  // 课标短语（according to）整体在表内。
+  const results = counted.map(({ w }, i) => {
+    const fold = w.toLowerCase().replace(/’/gu, "'")
+    if (listedPhrases.has(`${fold} ${counted[i + 1]?.w.toLowerCase()}`)) return { w: fold, kind: 'phrase', lemma: fold }
+    return { w: fold, ...classify(fold) }
+  })
+  const off = results.filter((r) => r.kind === 'offList')
   const glossed = new Set(a.glossary.flatMap((g) => g.word.toLowerCase().split(/\s+/u)))
-  const offUnique = [...new Set(off.map((w) => w.toLowerCase()))]
+  const isGlossed = (r) => glossed.has(r.w) || glossed.has(r.lemma)
+  const offUnique = [...new Map(off.map((r) => [r.lemma || r.w, r])).values()]
   report.reader.coverage[a.id] = {
-    tokens: parts.length,
-    coverage: Number(((parts.length - off.length) / parts.length * 100).toFixed(1)),
-    offListNotGlossed: offUnique.filter((w) => !lemmas(w).some((l) => glossed.has(l))),
+    tokens: results.length,
+    coverage: Number(((results.length - off.length) / results.length * 100).toFixed(1)),
+    kinds: results.reduce((acc, r) => ({ ...acc, [r.kind]: (acc[r.kind] || 0) + 1 }), {}),
+    offListGlossed: offUnique.filter(isGlossed).map((r) => r.lemma || r.w),
+    offListNotGlossed: offUnique.filter((r) => !isGlossed(r)).map((r) => r.lemma || r.w),
+    glossaryMarkedOffButListed: a.glossary.filter((g) => g.offList && !g.word.includes(' ') && classify(g.word.toLowerCase()).kind !== 'offList').map((g) => g.word),
   }
 }
 

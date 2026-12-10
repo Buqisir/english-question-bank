@@ -44,10 +44,13 @@ const SHARED = `
 }
 
 .glossary-off {
-  margin-left: 0.4em;
   color: var(--green-deep);
-  font-size: 0.85em;
-  white-space: nowrap;
+}
+
+.glossary-legend {
+  margin-top: 0.6mm;
+  color: var(--muted);
+  font-size: var(--small);
 }
 
 @media screen and (max-width: 640px) {
@@ -131,11 +134,11 @@ html {
 }
 
 .handout-row + .handout-row {
-  margin-top: calc(var(--lh) / 2);
+  margin-top: calc(var(--lh) / 3);
 }
 
 .handout-section {
-  margin-top: calc(var(--lh) * 1.4);
+  margin-top: var(--lh);
 }
 
 .section-head {
@@ -186,8 +189,9 @@ html {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   column-gap: 3mm;
-  row-gap: 1.2mm;
+  row-gap: 0.6mm;
   align-items: center;
+  line-height: 1.3;
 }
 
 .topic-form {
@@ -269,7 +273,7 @@ html {
 }
 
 .contrast-pair + .contrast-pair {
-  margin-top: calc(var(--lh) / 2);
+  margin-top: calc(var(--lh) / 3);
 }
 
 .contrast-line {
@@ -569,10 +573,35 @@ html {
   column-fill: balance;
 }
 
+/* 两篇短文一栏一篇，各自不跨栏；栏间那条发丝线就是双栏的栏线。 */
+.reader-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0;
+}
+
+.reader-pair > * {
+  padding-right: 3.5mm;
+}
+
+.reader-pair > * + * {
+  padding: 0 0 0 3.5mm;
+  border-left: 0.35pt solid var(--line);
+}
+
+.reader-pair .reader-article + .reader-article {
+  margin-top: 0;
+}
+
+.reader-pair .glossary {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .reader-body p {
   font-family: var(--en);
   text-indent: 1.4em;
-  hyphens: auto;
+  /* 学习者读物不断词，接受右边不齐。 */
+  hyphens: manual;
 }
 
 .reader-body p:first-child {
@@ -616,10 +645,11 @@ html {
   height: auto;
 }
 
+/* SVG 一个单位约 0.95pt（图宽约 100mm、viewBox 300），坐标字 8.5 单位约 8pt。 */
 .chart-axis,
 .chart-label {
   fill: var(--muted);
-  font: 400 7.5px var(--en);
+  font: 400 8.5px var(--en);
 }
 
 .chart-grid {
@@ -639,7 +669,7 @@ html {
 
 .chart-note {
   fill: var(--muted);
-  font: italic 400 6.8px var(--en);
+  font: italic 400 8px var(--en);
 }
 
 .chart-caption {
@@ -664,8 +694,7 @@ html {
 
 .chunk-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 4mm;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -687,6 +716,27 @@ html {
 
 .reader-answers b {
   font-family: var(--en);
+}
+
+.reader-qr {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  margin-top: auto;
+  color: var(--muted);
+  font: 400 9pt/1.5 var(--zh);
+}
+
+.reader-qr-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22mm;
+  height: 22mm;
+  border-radius: 2pt;
+  background: var(--tint);
+  color: var(--green-deep);
+  font-size: 8pt;
 }
 
 .credits {
@@ -759,6 +809,20 @@ html {
 
   .reader-columns {
     column-count: 1;
+  }
+
+  .reader-pair {
+    display: block;
+  }
+
+  .reader-pair > *,
+  .reader-pair > * + * {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .reader-pair .reader-article + .reader-article {
+    margin-top: 28px;
   }
 
   .reader-folio {

@@ -16,7 +16,7 @@
       "paragraphs": [
         "Humans spend about one third of their lives asleep. Sleep may look like doing nothing, but it is an active process. While you sleep, your brain stores memories and learns how to handle emotions. Experts recommend eight to ten hours of sleep a night for teenagers, yet many students get far less.",
         "Two systems control when we sleep. The first is the circadian rhythm, the body’s internal clock, which follows cues such as light and darkness. The second works like hunger: the longer you stay awake, the stronger your need for sleep becomes, and it resets once you sleep.",
-        "During the teenage years, these systems do not always work together. When it gets dark, the body releases melatonin, a hormone that makes people feel sleepy. In teenagers, this happens much later than in children or adults. As a result, many teens feel wide awake at night, even when they have to get up early for school. Blue light from phones and tablets makes the problem worse, because it slows the release of melatonin. Different sleep times on weekdays and weekends, sometimes called “social jetlag”, confuse the body clock further.",
+        "During the teenage years, these systems do not always work together. When it gets dark, the body releases melatonin, a hormone that makes people feel sleepy. In teenagers, this happens much later than in children or adults. As a result, many teenagers feel wide awake at night, even when they have to get up early for school. Blue light from phones and tablets makes the problem worse, because it slows the release of melatonin. Different sleep times on weekdays and weekends, sometimes called “social jetlag”, confuse the body clock further.",
         "Losing sleep has a cost. A tired brain finds it harder to pay attention, remember new material and make decisions. Poor sleep also makes stress and worry feel stronger, so a tired student is more likely to snap at a friend. In the long run, it weakens the immune system and is linked to unhealthy eating.",
         "The good news is that small habits help. Try to go to bed and get up at the same time every day, weekends included. Put screens away at least an hour before bed. Keep your bedroom cool, quiet and dark, and avoid coffee, tea or soft drinks in the afternoon. If you need a nap, keep it short, 15 to 30 minutes, and take it early in the day.",
         "Making sleep a priority is not a waste of study time. It is how your brain gets ready to learn."
@@ -25,50 +25,52 @@
         {
           "word": "circadian rhythm",
           "ipa": "/sɜːˈkeɪdiən ˈrɪðəm/",
-          "gloss": "（人体的）昼夜节律",
-          "offList": true
+          "gloss": "（人体的）昼夜节律"
         },
         {
           "word": "cue",
           "ipa": "/kjuː/",
-          "gloss": "提示，信号",
-          "offList": true
+          "gloss": "提示，信号"
         },
         {
           "word": "melatonin",
           "ipa": "/ˌmeləˈtəʊnɪn/",
-          "gloss": "褪黑素",
-          "offList": true
+          "gloss": "褪黑素"
         },
         {
           "word": "hormone",
           "ipa": "/ˈhɔːməʊn/",
-          "gloss": "激素",
-          "offList": true
+          "gloss": "激素"
         },
         {
           "word": "jetlag",
           "ipa": "/ˈdʒetlæɡ/",
-          "gloss": "时差反应；文中 social jetlag 指作息时差",
-          "offList": true
+          "gloss": "时差反应；文中 social jetlag 指作息时差"
+        },
+        {
+          "word": "confuse",
+          "ipa": "/kənˈfjuːz/",
+          "gloss": "使混乱，打乱"
         },
         {
           "word": "snap at",
           "ipa": "/snæp æt/",
-          "gloss": "对……发火、厉声说话",
-          "offList": false
+          "gloss": "对……发火、厉声说话"
         },
         {
           "word": "immune system",
           "ipa": "/ɪˈmjuːn ˈsɪstəm/",
-          "gloss": "免疫系统",
-          "offList": true
+          "gloss": "免疫系统"
         },
         {
           "word": "priority",
           "ipa": "/praɪˈɒrəti/",
-          "gloss": "优先要做的事",
-          "offList": false
+          "gloss": "优先要做的事"
+        },
+        {
+          "word": "nap",
+          "ipa": "/næp/",
+          "gloss": "小睡，打盹"
         }
       ],
       "source": {
@@ -91,9 +93,9 @@
       "column": "科学与自然",
       "theme": "人与自然",
       "title": "Why Is Mars Red?",
-      "standfirst": "A rusty mineral may explain the colour, and it hints at water.",
+      "standfirst": "A rusty mineral may explain the color, and it hints at water.",
       "paragraphs": [
-        "People have looked up at Mars and wondered about its colour for “hundreds, if not thousands, of years”, says the planetary scientist Adomas Valantinas. A new study he helped write suggests an answer: a mineral called ferrihydrite.",
+        "People have looked up at Mars and wondered about its color for “hundreds, if not thousands, of years”, says the planetary scientist Adomas Valantinas. A new study he helped write suggests an answer: a mineral called ferrihydrite.",
         "Ferrihydrite is an iron oxide, a close relative of rust. It looks reddish, and it can form in places rich in water. The study, published in the journal Nature Communications, was carried out by an international team led by Brown University in the United States and the University of Bern in Switzerland.",
         "Scientists had long suspected another mineral, hematite. To look at the question again, the team brought together data from several spacecraft circling the planet, including NASA’s Mars Reconnaissance Orbiter and the European Space Agency’s Mars Express and Trace Gas Orbiter, as well as data from rovers on the ground. They also made Mars-like dust in the laboratory to compare with what the spacecraft had measured.",
         "Finding large amounts of ferrihydrite in Martian dust adds to the evidence that the planet once held a large supply of liquid water, which would have made it possible for Mars to support some form of life.",
@@ -115,44 +117,37 @@
         {
           "word": "mineral",
           "ipa": "/ˈmɪnərəl/",
-          "gloss": "矿物",
-          "offList": false
+          "gloss": "矿物"
         },
         {
           "word": "ferrihydrite",
           "ipa": "/ˌferɪˈhaɪdraɪt/",
-          "gloss": "水铁矿",
-          "offList": true
+          "gloss": "水铁矿"
         },
         {
           "word": "iron oxide",
           "ipa": "/ˈaɪən ˈɒksaɪd/",
-          "gloss": "氧化铁",
-          "offList": true
+          "gloss": "氧化铁"
         },
         {
           "word": "rust",
           "ipa": "/rʌst/",
-          "gloss": "铁锈",
-          "offList": true
+          "gloss": "铁锈"
         },
         {
           "word": "hematite",
           "ipa": "/ˈhiːmətaɪt/",
-          "gloss": "赤铁矿",
-          "offList": true
+          "gloss": "赤铁矿"
         },
         {
           "word": "rover",
           "ipa": "/ˈrəʊvə/",
-          "gloss": "（行星）探测车",
-          "offList": true
+          "gloss": "（行星）探测车"
         },
         {
           "word": "react with",
           "ipa": "/riˈækt wɪð/",
-          "gloss": "与……发生化学反应",
-          "offList": false
+          "gloss": "与……发生化学反应"
         }
       ],
       "source": {
@@ -182,7 +177,7 @@
       "theme": "人与社会",
       "title": "Twelve Seconds That Changed Travel",
       "paragraphs": [
-        "On December 17th, 1903, on a windy stretch of sand near Kitty Hawk, North Carolina, Orville Wright flew a small plane 36 metres. He stayed in the air for just 12 seconds, but it was the world’s first flight in an engine-powered machine heavier than air.",
+        "On December 17th, 1903, on a windy stretch of sand near Kitty Hawk, North Carolina, Orville Wright flew a small plane 36 meters. He stayed in the air for just 12 seconds, but it was the world’s first flight in an engine-powered machine heavier than air.",
         "Orville and his older brother Wilbur built their ideas on years of experiments with a toy helicopter, kites, a printing machine and bicycles. Before the engine flight, they tested gliders again and again on the sandy hills, solving one problem at a time.",
         "Few newspapers reported the first flights. It was almost five years before the brothers became famous, after Wilbur gave flights in France in 1908. Even then, they were not seeking fame. They went home to Dayton, kept improving their planes and taught others to fly.",
         "Their first plane is now in the Air and Space Museum in Washington, D.C., a short walk from space vehicles and a rock from the moon."
@@ -191,14 +186,12 @@
         {
           "word": "glider",
           "ipa": "/ˈɡlaɪdə/",
-          "gloss": "滑翔机",
-          "offList": true
+          "gloss": "滑翔机"
         },
         {
           "word": "fame",
           "ipa": "/feɪm/",
-          "gloss": "名声",
-          "offList": false
+          "gloss": "名声"
         }
       ],
       "source": {
@@ -223,32 +216,28 @@
       "paragraphs": [
         "Filip Ondrušek is a chef whose cooking joins two traditions. In an interview with Global Voices, he described Austrian cooking as precise and carefully structured, and Slavic home cooking as more intuitive, born from whatever ingredients a family had. His aim is to bring the two together.",
         "His travels have shown him values that kitchens around the world share. One is respect for ingredients and the seasons. Another is that recipes are handed down not just as instructions but as carriers of culture and identity. “Food holds the memory of generations,” he said.",
-        "He also points out that fermenting, smoking, pickling and slow cooking appeared on their own in many places, as practical ways to keep food and waste nothing. Modern cooking, he believes, should not erase these traditions. It should give old flavours “a contemporary language”."
+        "He also points out that fermenting, smoking, pickling and slow cooking appeared on their own in many places, as practical ways to keep food and waste nothing. Modern cooking, he believes, should not erase these traditions. It should give old flavors “a contemporary language”."
       ],
       "glossary": [
         {
           "word": "intuitive",
           "ipa": "/ɪnˈtjuːɪtɪv/",
-          "gloss": "凭直觉的",
-          "offList": true
+          "gloss": "凭直觉的"
         },
         {
           "word": "ferment",
           "ipa": "/fəˈment/",
-          "gloss": "发酵",
-          "offList": true
+          "gloss": "发酵"
         },
         {
           "word": "pickle",
           "ipa": "/ˈpɪkl/",
-          "gloss": "腌制",
-          "offList": true
+          "gloss": "腌制"
         },
         {
           "word": "contemporary",
           "ipa": "/kənˈtemprəri/",
-          "gloss": "当代的",
-          "offList": false
+          "gloss": "当代的"
         }
       ],
       "source": {
@@ -388,7 +377,7 @@
     "kind": "应用文",
     "prompt": "你校英文报正在征集“健康作息”栏目稿件。请写一篇短文，内容包括：1. 你自己的作息情况；2. 读完本期头条后打算做出的一个改变；3. 给同学的一条建议。",
     "length": "约 80 词",
-    "starter": "After reading “Why Your Body Clock Says ‘Stay Up’”, I realised that …"
+    "starter": "After reading “Why Your Body Clock Says ‘Stay Up’”, I realized that …"
   },
   "contents": "头条 青少年为什么熬夜　科学与自然 火星为什么是红的　人物与文化 莱特兄弟；食物里的记忆　读图 世界识字率两百年"
 }

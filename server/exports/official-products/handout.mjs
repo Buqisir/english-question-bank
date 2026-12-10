@@ -2,8 +2,11 @@
 // 考什么、怎么想、真题例证、当堂练、易错辨析、课后练与答案页。题目全部取自题库
 // 真题和导题时存下的语法填空分析，讲义只重新编排，考点名由 grammarTopic 拼出。
 import { renderQuestionHeader } from '../companion-analysis/blocks.mjs'
-import { escapeHtml } from '../companion-analysis/text.mjs'
+import { escapeHtml as escapeRaw } from '../companion-analysis/text.mjs'
 import { handoutStyles } from './styles.mjs'
+
+// 中文引号照解析 PDF 的印法统一成“”，分析数据里的「」在印出前换掉。
+const escapeHtml = (value) => escapeRaw(String(value ?? '').replaceAll('「', '“').replaceAll('」', '”'))
 
 const FORM_ORDER = [
   ['to do', (a) => /^to\s/iu.test(a) && !/^to be\s/iu.test(a)],
@@ -70,9 +73,10 @@ export function renderHandoutHtml({ recipe, bank, stats, edition, large = false,
     `<span class="side-label">这一步看什么</span>${escapeHtml(step.why)}`, teacher)
   })
 
-  const exampleSection = recipe.examples.items.map((ref) => {
+  const exampleSection = recipe.examples.items.map((ref, index) => {
     const it = item(ref)
-    const head = renderQuestionHeader(it.no, it.answer, it.hint ? `提示词 ${it.hint}` : '')
+    // 题号块用讲义自己的编号，原卷题号只留在出处行。
+    const head = renderQuestionHeader(`例 ${index + 1}`, it.answer, it.hint ? `提示词 ${it.hint}` : '')
     return row(`<div class="question question--grammar"><div class="question-lead">${head}
       ${it.topic ? `<p class="grammar-topic"><span class="inline-label">考点</span>${escapeHtml(it.topic)}</p>` : ''}
       <p class="question-stem question-stem--en" lang="en">${bank.sentenceHtml(it, { mode: 'filled' })}</p>

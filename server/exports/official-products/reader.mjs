@@ -7,8 +7,10 @@ import { readerStyles } from './styles.mjs'
 const words = (text) => (text.match(/[A-Za-z][A-Za-z’'-]*/gu) || []).length
 const RUNNING = (issue, column) => `<div class="reader-running"><span>${escapeHtml(`${issue.product}　${issue.issue}`)}</span><span>${escapeHtml(column)}</span></div>`
 
+// 课标外的词在词后加一个 *，栏尾一行图例。
 function glossary(items) {
-  return `<dl class="glossary">${items.map((g) => `<div class="glossary-item"><dt class="glossary-word" lang="en">${escapeHtml(g.word)}<span class="glossary-ipa">${escapeHtml(g.ipa)}</span></dt><dd class="glossary-gloss">${escapeHtml(g.gloss)}${g.offList ? '<span class="glossary-off">课标外</span>' : ''}</dd></div>`).join('')}</dl>`
+  const legend = items.some((g) => g.offList) ? '<p class="glossary-legend">* 课标词表外</p>' : ''
+  return `<dl class="glossary">${items.map((g) => `<div class="glossary-item"><dt class="glossary-word" lang="en">${escapeHtml(g.word)}${g.offList ? '<span class="glossary-off">*</span>' : ''}<span class="glossary-ipa">${escapeHtml(g.ipa)}</span></dt><dd class="glossary-gloss">${escapeHtml(g.gloss)}</dd></div>`).join('')}</dl>${legend}`
 }
 
 function article(a, { short = false } = {}) {
@@ -41,26 +43,27 @@ function longSentence(ls) {
 // 1975) are drawn as two segments, the gap left open, because OWID warns the
 // two are measured differently.
 function chart(c, rows) {
-  const W = 300, H = 170, L = 26, R = 46, T = 10, B = 22
+  const W = 300, H = 185, L = 32, R = 52, T = 10, B = 26
   const x = (year) => L + (year - 1820) / (2024 - 1820) * (W - L - R)
   const y = (v) => T + (100 - v) / 100 * (H - T - B)
   const early = rows.filter((r) => r.year <= 1960)
   const late = rows.filter((r) => r.year >= 1975)
   const path = (set) => set.map((r, i) => `${i ? 'L' : 'M'}${x(r.year).toFixed(1)},${y(r.value).toFixed(1)}`).join(' ')
-  const grid = [0, 25, 50, 75, 100].map((v) => `<line class="chart-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="chart-axis" x="${L - 4}" y="${y(v) + 2.5}" text-anchor="end">${v}%</text>`).join('')
-  const ticks = [1820, 1870, 1920, 1970, 2024].map((year) => `<text class="chart-axis" x="${x(year)}" y="${H - B + 11}" text-anchor="middle">${year}</text>`).join('')
+  const grid = [0, 25, 50, 75, 100].map((v) => `<line class="chart-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="chart-axis" x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${v}%</text>`).join('')
+  const ticks = [1820, 1870, 1920, 1970, 2024].map((year) => `<text class="chart-axis" x="${x(year)}" y="${H - B + 13}" text-anchor="middle">${year}</text>`).join('')
   const first = rows[0], last = rows.at(-1), y1960 = early.at(-1)
   return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(c.title)}">
     ${grid}${ticks}
     <path class="chart-line" d="${path(early)}" stroke-dasharray="3 2"/>
     ${early.map((r) => `<circle class="chart-dot" cx="${x(r.year).toFixed(1)}" cy="${y(r.value).toFixed(1)}" r="1.6"/>`).join('')}
     <path class="chart-line" d="${path(late)}"/>
-    <text class="chart-label" x="${x(first.year) + 3}" y="${y(first.value) - 5}">${Math.round(first.value)}% (${first.year})</text>
+    <text class="chart-label" x="${x(first.year) + 2}" y="${y(first.value) - 12}">${Math.round(first.value)}% (${first.year})</text>
     <text class="chart-label" x="${x(y1960.year) - 3}" y="${y(y1960.value) - 6}" text-anchor="end">${Math.round(y1960.value)}% (${y1960.year})</text>
     <text class="chart-label" x="${x(last.year) + 3}" y="${y(last.value) + 2.5}">${last.value.toFixed(1)}%</text>
-    <text class="chart-label" x="${x(last.year) + 3}" y="${y(last.value) + 11}">(${last.year})</text>
-    <text class="chart-note" x="${L + 2}" y="${y(100) + 8}">Dashed: historical estimates. Solid: yearly data from 1975.</text>
-    <text class="chart-note" x="${L + 2}" y="${y(100) + 16}">The two are measured differently; compare with care.</text>
+    <text class="chart-label" x="${x(last.year) + 3}" y="${y(last.value) + 13}">(${last.year})</text>
+    <text class="chart-note" x="${L + 2}" y="${y(100) + 10}">Dashed: historical estimates.</text>
+    <text class="chart-note" x="${L + 2}" y="${y(100) + 20}">Solid: yearly data from 1975.</text>
+    <text class="chart-note" x="${L + 2}" y="${y(100) + 30}">Measured differently; compare with care.</text>
   </svg>`
 }
 
@@ -107,6 +110,7 @@ export function renderReaderHtml({ issue, chartRows, fontBase, imposition = 'a4'
       <p class="reader-contents"><span class="inline-label">本期</span>${escapeHtml(issue.contents)}</p>
       <div class="title-rule"></div></header>
     ${article(byId.lead)}
+    <aside class="reader-qr"><span class="reader-qr-box">二维码位</span><span>手机上读和听<br>正式刊期印本期手机版和朗读音频的二维码</span></aside>
     <p class="reader-folio">1</p></section>`
   const page2 = `<section class="reader-page">${RUNNING(issue, '科学与自然')}
     ${article(byId.science)}
@@ -115,7 +119,7 @@ export function renderReaderHtml({ issue, chartRows, fontBase, imposition = 'a4'
     <p class="reader-folio">2</p></section>`
   const rows = chartRows
   const page3 = `<section class="reader-page">${RUNNING(issue, '人物与文化')}
-    <div class="reader-columns">${article(byId.people, { short: true })}${article(byId.culture, { short: true })}</div>
+    <div class="reader-pair">${article(byId.people, { short: true })}${article(byId.culture, { short: true })}</div>
     <section class="reader-chart">
       <div><p class="reader-kicker">读图　人与社会</p><h2 class="reader-headline" lang="en">${escapeHtml(issue.chart.title)}</h2>${chart(issue.chart, rows)}
         <p class="reader-words">Data: UNESCO (1957) and other sources, processed by Our World in Data (CC BY 4.0). Redrawn by 獭石周读.</p></div>
