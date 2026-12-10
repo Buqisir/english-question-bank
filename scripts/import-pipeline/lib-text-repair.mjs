@@ -4,7 +4,7 @@
 // 2. carry those edits into the sealed lectures (exact quotes and code-point offsets);
 // 3. rebind the candidate-bound sidecars to the new digests.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
-import { isSourceMarkCorrection, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
+import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
 const LATIN = 'A-Za-z'
@@ -139,6 +139,55 @@ export function optionPunctuationEdits(review, prefix) {
       reason: addStop ? '同一题选项多数以句号结尾，补上句号。' : '同一题选项多数不带句号，删去句号。' }])
   })
   return edits.size ? edits : null
+}
+
+// T8: an OCR misread the dictionary flagged («uique» for «unique»). Fixed only when the walk gives
+// one suggestion, the change is a small whole-word spelling change, and the word sits in exactly
+// one place of the source text (the excerpt picks among repeats). Answers and listening transcripts
+// are never touched here.
+export const SPELLING_RULE = 'T8.unknown-word'
+
+function editDistance(a, b) {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i]
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+    previous = current
+  }
+  return previous[b.length]
+}
+
+export function spellingEdit(review, finding) {
+  const { word, suggestions } = finding.detail ?? {}
+  if (typeof word !== 'string' || !word || !Array.isArray(suggestions)) return { reason: '走查没给出错词和建议' }
+  if (suggestions.length !== 1) {
+    return { reason: suggestions.length ? `词典建议不止一个（${suggestions.join('、')}），要看原图选，交人工` : '词典没有建议' }
+  }
+  const [after] = suggestions
+  // A capitalised word may be a name the dictionary does not know (Matmata): a person looks.
+  if (/^\p{Lu}/u.test(word) || /^\p{Lu}/u.test(after)) return { reason: '首字母大写的词可能是专名，交人工看' }
+  const distance = editDistance(word.toLowerCase(), after.toLowerCase())
+  if (!isSpellingTokenCorrection(word, after) || distance === 0 || distance > 2) {
+    return { reason: '建议改动超过两个字母，不像识别错字' }
+  }
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+  const token = new RegExp(`(?<![\\p{L}\\p{N}'’_-])${escaped}(?![\\p{L}\\p{N}'’_-])`, 'gu')
+  const hits = review.targets.filter(target => !/^\/(?:answers|listening)\//u.test(target.jsonPointer))
+    .flatMap(target => [...target.before.matchAll(token)].map(match => ({ target, start: match.index })))
+  const excerpt = String(finding.excerpt ?? '').replace(/\s+/gu, '')
+  const near = hit => hit.target.before.slice(Math.max(0, hit.start - 6), hit.start + word.length + 6).replace(/\s+/gu, '')
+  const chosen = excerpt ? hits.filter(hit => excerpt.includes(near(hit))) : hits.length === 1 ? hits : []
+  if (!hits.length) return { reason: '源稿里没找到这个词，可能已改过或是渲染造成' }
+  if (chosen.length !== 1) {
+    return { reason: chosen.length || hits.length > 1 ? '这个错词在源稿里出现不止一处，前后文定不了是哪一处' : '走查标的那一处和源稿前后文对不上' }
+  }
+  const [{ target, start }] = chosen
+  const edit = { ruleId: SPELLING_RULE, start, before: word, after, category: 'spelling', certainty: 'unambiguous',
+    reason: `识别错字：${word} 应为 ${after}（词典核对）。` }
+  if (target.corrections.some(existing => overlaps(edit, existing))) return { reason: '这一处已有更正' }
+  return { pointer: target.jsonPointer, edit }
 }
 
 // --- lectures -------------------------------------------------------------------------------

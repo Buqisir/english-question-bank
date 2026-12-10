@@ -21,7 +21,7 @@ import { applyMaterializationParagraphJoinPlan, planMaterializationParagraphJoin
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import {
-  TEXT_REPAIR_RULES, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
+  SPELLING_RULE, TEXT_REPAIR_RULES, optionPunctuationEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs,
 } from './lib-text-repair.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -61,9 +61,11 @@ export function classifyFindings(report) {
   const owner = []
   const structure = []
   const listening = []
+  const spelling = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
+    else if (ruleId === SPELLING_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
@@ -74,7 +76,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -218,8 +220,26 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     for (const [pointer, list] of edits) extra.set(pointer, [...(extra.get(pointer) ?? []), ...list])
     fixed.push(finding.key)
   }
+  const spellingProposals = []
+  for (const finding of plan.spelling) {
+    const proposal = spellingEdit(review, finding)
+    if (!proposal.edit) { skipped.push({ key: finding.key, reason: proposal.reason }); continue }
+    const list = extra.get(proposal.pointer) ?? []
+    const same = edit => edit.ruleId === proposal.edit.ruleId && edit.start === proposal.edit.start
+      && edit.before === proposal.edit.before && edit.after === proposal.edit.after
+    // The page and the phone can report the same misread: one edit answers both.
+    if (!list.some(same)) extra.set(proposal.pointer, [...list, proposal.edit])
+    spellingProposals.push({ finding, proposal })
+  }
   const rules = new Set(plan.text.map(finding => finding.ruleId))
   const { review: next, changes } = planReviewTextEdits(review, rules, extra)
+  // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).
+  for (const { finding, proposal } of spellingProposals) {
+    const kept = changes.some(change => change.jsonPointer === proposal.pointer && change.edits.some(edit =>
+      edit.ruleId === proposal.edit.ruleId && edit.start === proposal.edit.start && edit.after === proposal.edit.after))
+    if (kept) fixed.push(finding.key)
+    else skipped.push({ key: finding.key, reason: '这一处同时有别的排版改动，拼写这次没改上，下一轮再改' })
+  }
   for (const finding of plan.text) {
     if (textFindingFixed(finding, changes)) fixed.push(finding.key)
     else skipped.push({ key: finding.key, reason: '源稿里没找到这一处，可能是渲染或分页造成，或者改动会碰到数字、括号、空位' })
@@ -423,7 +443,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result

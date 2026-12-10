@@ -111,6 +111,7 @@ node scripts/import-pipeline/repair-from-walk.mjs <paperId> <walk-findings.json>
 | T1 引号、T2 连字符当破折号 | 代码提议的金样排印（`shared/paper-qa/goldenTypography.mjs`），整卷同类一起改 | `golden_typography`（原文审查升到 v5，config 同步） |
 | T2 em-dash、en-dash 空格，T3 标点空格、% 和项目符号空格，T6 中文标点、不可见字符 | 规则对应的确定改法，改动扩到相邻单词，字母和数字必须不变 | `source_mark` |
 | W4 选项句号 | 按同题多数补或删；票数相同不改 | `source_mark` |
+| T8 识别错字（词典） | 只有一个建议、整词替换、字母差 ≤2、源稿里只有一处（多处用前后文挑）；答案和听力原文不改 | `spelling` |
 | A1 语法填空句中大写 | Owner 2026-12-09 已批规则；讲评说明要改写时交 Owner | `answer-corrections.json` |
 | L1–L3 听力切点、W12 标题、其余 S* 结构类 | 这一版不改，放 skipped 并写原因（S1、W8 见第三阶段） | — |
 

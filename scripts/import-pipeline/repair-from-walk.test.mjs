@@ -1,4 +1,4 @@
-import { deepStrictEqual, equal, throws } from 'node:assert/strict'
+import { deepStrictEqual, equal, ok, throws } from 'node:assert/strict'
 import test from 'node:test'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
@@ -199,4 +199,38 @@ test('W4 on a listening question edits only that question', () => {
   const edits = optionPunctuationEdits(review, '/listening/questions/1/options/')
   deepStrictEqual([...edits].map(([pointer, [edit]]) => [pointer, edit.before, edit.after]),
     [['/listening/questions/1/options/0/text', 'computer', 'computer.']])
+})
+
+test('T8 spelling: one suggestion, a small whole-word change, one place in the source', async () => {
+  const { spellingEdit } = await import('./lib-text-repair.mjs')
+  const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, corrections })
+  const review = { targets: [
+    target('/groups/0/blocks/1/content/0/text', 'Matmata, uique for underground cities.'),
+    target('/groups/0/blocks/2/content/0/text', 'The tuming point and a habital here.'),
+    target('/groups/0/blocks/3/content/0/text', 'Another habital there.'),
+    target('/answers/0/value', 'uique'),
+  ] }
+  const finding = (word, suggestions, excerpt = '') => ({ ruleId: 'T8.unknown-word', excerpt, detail: { word, suggestions } })
+  const fixed = spellingEdit(review, finding('uique', ['unique']))
+  equal(fixed.pointer, '/groups/0/blocks/1/content/0/text')
+  deepStrictEqual([fixed.edit.start, fixed.edit.before, fixed.edit.after, fixed.edit.category], [9, 'uique', 'unique', 'spelling'])
+  ok(/不止一个/u.test(spellingEdit(review, finding('tuming', ['timing', 'tuning'])).reason))
+  ok(/两个字母/u.test(spellingEdit(review, finding('tuming', ['twisting'])).reason))
+  ok(/不止一处/u.test(spellingEdit(review, finding('habital', ['habitat'])).reason))
+  equal(spellingEdit(review, finding('habital', ['habitat'], 'Another habital there')).edit.start, 8)
+  ok(/没找到/u.test(spellingEdit(review, finding('nowhere', ['nowhen'])).reason))
+  ok(/专名/u.test(spellingEdit(review, finding('Matmata', ['Mamata'])).reason))
+  ok(/两个字母/u.test(spellingEdit(review, finding('uique', ['uIque'])).reason))
+  ok(/对不上/u.test(spellingEdit(review, finding('uique', ['unique'], 'the answer is uique')).reason))
+  review.targets[0].corrections = [{ start: 9, before: 'uique', after: 'unique' }]
+  ok(/已有更正/u.test(spellingEdit(review, finding('uique', ['unique'])).reason))
+})
+
+test('a spelling edit that loses to an overlapping mark fix is not counted fixed', async () => {
+  const { spellingEdit, planReviewTextEdits } = await import('./lib-text-repair.mjs')
+  const review = { schemaVersion: 'source-text-review-v5', targets: [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before: 'It is uique,and old.', corrections: [], decision: 'unchanged' }] }
+  const proposal = spellingEdit(review, { detail: { word: 'uique', suggestions: ['unique'] } })
+  const { changes } = planReviewTextEdits(review, new Set(['T3.no-space-after-punctuation']), new Map([[proposal.pointer, [proposal.edit]]]))
+  equal(changes[0].edits.some(edit => edit.ruleId === 'T8.unknown-word'), false)
+  equal(changes[0].newText, 'It is uique, and old.')
 })
