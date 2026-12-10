@@ -56,7 +56,7 @@
  */
 import { useCommunityUsage, usedByLabel } from '../community/communityUsage.ts'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, PaperLined, Presentation, RefreshCw, Scissors } from '../../icons'
+import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, Maximize, PaperLined, Presentation, RefreshCw, Scissors } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -647,8 +647,35 @@ export function hasExplicitLectureIntent({
   return lecture === true
 }
 
+// 投屏开关（K1，2026-12-10）：只在 ≥1024px 视口给；更窄的屏（手机、小平板）不出开关，URL 带了也不生效。
+const PROJECTOR_MIN_WIDTH = 1024
+// 投屏时卷面正文 14px × 2 = 28px（教室 4–5 米能读，见 /mnt/project-files/projector-lecture/report.md）。
+// 讲评栏的放大写在 paperBrowsePage.css（zoom 1.6，正文 22.4px）。
+const PROJECTOR_PAPER_ZOOM = 2
 // 比它窄的屏，讲评栏放进底部停靠面板（和听力题本 MaterialPractice 的 WIDE 同一条线）。
 const LECTURE_SHEET_MAX_WIDTH = 900
+
+function readProjectorParam(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return new URL(window.location.href).searchParams.get('projector') === '1'
+  } catch {
+    return false
+  }
+}
+
+/** 投屏切题键不抢这些地方的键：能打字的、下拉、滑杆（播放器进度条）、对话框和查词卡里。 */
+function projectorKeyBlockedTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  if (target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"], [role="dialog"], audio, video')) return true
+  return false
+}
+
+/** 空格 / Enter 落在按钮、链接、展开条上时交给它们自己（按下那个键），不当成「显示答案」。 */
+function projectorKeyActivatesTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  return Boolean(target.closest('button, a[href], summary, [role="button"], [role="menuitem"], [role="tab"]'))
+}
 
 function cssAttr(value: string): string {
   if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
@@ -756,7 +783,8 @@ const DOCKED_LECTURE_MIN_WIDTH = 1440
  * 合并 main（2026-11-15）：能不能停靠讲评照 CSS 的视口断点判（滚动条把 shell 挤窄时也一样），
  * 宽度用去掉 shell 左右内衬后的内宽。
  */
-function paperScreenZoomForShell(shell: HTMLElement): number {
+function paperScreenZoomForShell(shell: HTMLElement, projector = false): number {
+  if (projector) return PROJECTOR_PAPER_ZOOM
   // Reserve the docked layout even while closed: toggling only moves the paper.
   // Match CSS's viewport breakpoint even when the scrollbar narrows the shell.
   const canDockLecture = window.matchMedia(`(min-width: ${DOCKED_LECTURE_MIN_WIDTH}px)`).matches
@@ -1046,14 +1074,29 @@ function LectureAnalysisSkeleton() {
 // (groupType === 'writing'); an empty-but-non-null case renders the
 // 答案未入库 fallback below. Logic moved from the撤刀 flow-hover Chunk B
 // (7c13124) — answerKey is already loaded on `asset`, zero new fetches.
-function buildAnswerRowText(asset: PaperAssetV1, group: PaperContentGroup): string | null {
+/** 投屏时本题答案还藏着：讲评正文（正确项、依据、干扰项）换成这块，点一下或按空格显示。 */
+function ProjectorAnswerCover({ onReveal }: { onReveal: () => void }) {
+  return (
+    <div className="paper-browse-projector-cover">
+      <Button tone="primary" size="md" onClick={onReveal}>显示答案</Button>
+      <span className="paper-browse-projector-cover-key" aria-hidden="true">空格</span>
+    </div>
+  )
+}
+
+function buildAnswerRowText(
+  asset: PaperAssetV1,
+  group: PaperContentGroup,
+  answerHidden: (questionId: string) => boolean = () => false,
+): string | null {
   if (group.groupType === 'writing') return null
   const entries = group.questionIds
     .map((qid) => asset.answerKey.answers[qid])
     .filter((entry): entry is AnswerKeyEntry => Boolean(entry))
     .sort((a, b) => a.questionNo - b.questionNo)
   if (entries.length === 0) return '答案未入库'
-  return entries.map((entry) => `${entry.questionNo}. ${entry.answer}`).join('　')
+  // 投屏先藏后显：没显过的题只留题号，答案位置画一条空线。
+  return entries.map((entry) => `${entry.questionNo}. ${answerHidden(entry.questionId) ? '＿' : entry.answer}`).join('　')
 }
 
 function buildGroupRangeLabel(asset: PaperAssetV1, group: PaperContentGroup): string {
@@ -1615,6 +1658,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
   const [reportThanks, setReportThanks] = useState<{ token: string; label: string; keptInCove: boolean } | null>(null)
   const coveVisible = useIsOwnerView()
+  // 投屏（K1，2026-12-10）：讲评态的放大并排模式，URL projector=1。显过答案的题记在本页会话里，切回来仍显着。
+  const [projector, setProjector] = useState(() => readProjectorParam())
+  const [revealedAnswerIds, setRevealedAnswerIds] = useState<ReadonlySet<string>>(() => new Set())
   const [openReadingOverviewGroupIds, setOpenReadingOverviewGroupIds] = useState<Set<string>>(
     () => new Set(),
   )
@@ -1708,6 +1754,17 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }, [groupDockFading, lectureLeaving])
   const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
+  const [projectorViewport, setProjectorViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(`(min-width: ${PROJECTOR_MIN_WIDTH}px)`).matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${PROJECTOR_MIN_WIDTH}px)`)
+    const sync = (): void => setProjectorViewport(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  const projectorActive = projector && lectureOpen && projectorViewport
   // 窄屏（<900，手机和竖着的小平板）讲评栏改放共享底部停靠面板（DockedSheet）：原来是 92vw 宽的抽屉，
   // 没选题时一整屏「选一道题看讲评」盖住卷面，点不到题（走查线程 12-10 线上自测报的）。
   // 没选题时停在收起档，只露一行提示；选了题自动拉到半屏，上半屏仍是卷面。
@@ -1730,6 +1787,22 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     // 换了题：收着就拉到半屏（render 里比对上一次的题，照 React 文档「根据 props 调整 state」的写法，不用 effect）。
     setLectureSheetSeenKey(lectureSheetSelectionKey)
     if (lectureSheetSelectionKey && lectureSheetSnap === 'peek') setLectureSheetSnap('half')
+  }
+  /** 投屏时这道题的答案还藏着吗（写作没有单一答案，不藏）。 */
+  const answerHidden = (questionId: string | null | undefined): boolean => {
+    if (!projectorActive || !questionId) return false
+    if (revealedAnswerIds.has(questionId)) return false
+    const groupId = asset?.content.questions[questionId]?.groupId
+    return asset?.content.groups[groupId ?? '']?.groupType !== 'writing'
+  }
+  function setAnswerRevealed(questionId: string, revealed: boolean): void {
+    setRevealedAnswerIds((previous) => {
+      if (previous.has(questionId) === revealed) return previous
+      const next = new Set(previous)
+      if (revealed) next.add(questionId)
+      else next.delete(questionId)
+      return next
+    })
   }
   // CR D-MF1：活跃沉降巡检的退场把手——scrollToAnchor 重入时先退旧循环
   // 再起新的（桌面端连点 rail 项不触发 wheel/touch/keydown，若无此把手
@@ -1803,7 +1876,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   useEffect(() => {
     if (!lectureOpen || dictionaryOpen) return
     function onKeyDown(event: KeyboardEvent): void {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      // 投屏时 Esc 先退投屏、讲评留着；再按一次才关讲评。
+      if (projectorActive) {
+        setProjector(false)
+        return
+      }
       closeLecturePanel()
       lectureToggleRef.current?.focus()
     }
@@ -1811,7 +1889,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [lectureOpen, dictionaryOpen])
+  }, [lectureOpen, dictionaryOpen, projectorActive])
 
   useEffect(() => {
     if (lectureTargetRef.current === productTargetKey) return
@@ -2313,12 +2391,15 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     try {
       const url = new URL(window.location.href)
       if (!lectureOpen) {
-        if (!url.searchParams.has('lecture')) return
+        if (!url.searchParams.has('lecture') && !url.searchParams.has('projector')) return
         url.searchParams.delete('lecture')
         url.searchParams.delete('questionId')
         url.searchParams.delete('similar')
+        url.searchParams.delete('projector')
       } else {
         url.searchParams.set('lecture', '1')
+        if (projector) url.searchParams.set('projector', '1')
+        else url.searchParams.delete('projector')
         if (lectureSelection) {
           url.searchParams.set('focusGroupId', lectureSelection.groupId)
           if (lectureSelection.questionId) {
@@ -2350,7 +2431,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }, [
     loading, settledTargetKey, productTargetKey, questionId, focusGroupId, asset, deepLinkQuestionHandled,
     lectureAnalysisFetched, analysisLoadError, embeddedReview, lectureOpen,
-    lectureSelection, similarView, similarSeed,
+    lectureSelection, similarView, similarSeed, projector,
   ])
 
   // similar-entrypoints (E3) / similar-passages-entry (E6): 入口带态
@@ -2630,10 +2711,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 「卷面显影原则」）；七选五"混血"用衔接句高亮（下方另一处修复），同样
   // 不做阅读式动线。
   const lastScrolledSelectionRef = useRef<typeof lectureSelection>(null)
+  const selectionAnswerHidden = answerHidden(lectureSelection?.questionId)
   useEffect(() => {
     if (!lectureOpen) return
     if (!lectureSelection?.evidenceId) return
     if (groupModels[lectureSelection.groupId]?.kind !== 'reading') return
+    // 投屏时答案没显：依据不画、也不往依据滚（显出来时这条 effect 再跑一次，滚过去）。
+    if (selectionAnswerHidden) return
     // Reopening notes is not a new selection: keep the teacher's reading position.
     if (lastScrolledSelectionRef.current === lectureSelection) return
     const scroller = scrollerRef.current
@@ -2645,7 +2729,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     lastScrolledSelectionRef.current = lectureSelection
     suppressScrollspyClear()
     target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
-  }, [lectureOpen, lectureSelection, groupModels])
+  }, [lectureOpen, lectureSelection, groupModels, selectionAnswerHidden])
 
   // rail-panel（owner 拍板 2026-07-15，原型 B「分段面板」胜出——四变体实拍
   // 对比后选定）：目录 rail 两级化，节层并入部分。sectionHeading 不再进
@@ -2745,7 +2829,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return parts
   }, [asset, canonicalConsumption, writingSkipIndices])
 
-  const dockedLecture = lectureOpen && viewportDocked
+  const dockedLecture = lectureOpen && (viewportDocked || projectorActive)
 
   const railGroupAnchors = useMemo(() => {
     const anchors = new Set<string>()
@@ -2891,7 +2975,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     function computeZoom(): void {
       const node = shellRef.current
       if (!node) return
-      setPaperScreenZoom(paperScreenZoomForShell(node))
+      setPaperScreenZoom(paperScreenZoomForShell(node, projectorActive))
     }
 
     computeZoom()
@@ -2900,7 +2984,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       observer.disconnect()
     }
-  }, [loading, asset])
+  }, [loading, asset, projectorActive])
 
   const paperBrowseContentMergedStyle = useMemo((): PaperBrowseContentStyle => ({
     ...paperBrowseContentStyle,
@@ -2972,14 +3056,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // PaperSurface 挂载，其余题组永远拿 null（讲评开着也不跨组高亮）。
   const lectureFocusForSelection: LectureFocus | null = useMemo(() => {
     if (!lectureSelection?.questionId) return null
-    return lectureSelection.evidenceId
+    return lectureSelection.evidenceId && !selectionAnswerHidden
       ? {
           kind: 'question',
           questionId: lectureSelection.questionId,
           activeEvidenceId: lectureSelection.evidenceId,
         }
       : { kind: 'question', questionId: lectureSelection.questionId }
-  }, [lectureSelection])
+  }, [lectureSelection, selectionAnswerHidden])
 
   // 七选五覆盖层与测量参照都在 .paper-browse-content 下。
   // 覆盖层放在 .paper-browse-zoom 外，避免已缩放的 DOM Range 坐标再次缩放。
@@ -3017,6 +3101,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     } as const
     if (!lectureOpen) return empty
     if (!lectureSelection?.questionId) return empty
+    if (selectionAnswerHidden) return empty
     if (panelGroupId !== lectureSelection.groupId) return empty
     if (panelGroupModel?.kind !== 'reading') return empty
     const evidenceId = lectureSelection.evidenceId
@@ -3039,7 +3124,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       paragraphId: row?.paragraphId ?? null,
       figureRegion: row?.figureRegion ?? null,
     }
-  }, [lectureOpen, lectureSelection, panelGroupId, panelGroupModel])
+  }, [lectureOpen, lectureSelection, panelGroupId, panelGroupModel, selectionAnswerHidden])
 
   // Canonical Reading renders its semantic blocks directly and therefore
   // does not mount the legacy textMap evidence spans that the shared dotted
@@ -3491,13 +3576,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const showSelectedEvidence = entry.kind !== 'sevenChoices'
       || (lectureSelection?.questionId != null && openSevenChoiceQuestionIds.includes(lectureSelection.questionId))
     const selectedTeachingEvidenceId = isPanelGroup && showSelectedEvidence && lectureSelection?.questionId
+      && !selectionAnswerHidden
       ? surfaceData.evidence.find((item) =>
           item.questionId === lectureSelection.questionId && item.id.includes(':source:'))?.id
       : undefined
     const surfaceLectureFocus = isPanelGroup && lectureFocusForSelection
       ? {
           ...lectureFocusForSelection,
-          activeEvidenceId: showSelectedEvidence
+          activeEvidenceId: showSelectedEvidence && !selectionAnswerHidden
             ? selectedTeachingEvidenceId ?? lectureFocusForSelection.activeEvidenceId
             : undefined,
         }
@@ -4347,7 +4433,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       return <p className="paper-browse-lecture-empty">选一道题看讲评</p>
     }
     const range = buildGroupRangeLabel(asset, group)
-    const answerRow = buildAnswerRowText(asset, group)
+    const answerRow = buildAnswerRowText(asset, group, answerHidden)
     const readingEntry = group.groupType === 'reading' && groupModels[groupId]?.kind === 'reading'
       ? groupModels[groupId]
       : null
@@ -4405,6 +4491,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         onReturnToPlayback={!followPlayback && playbackGroup ? () => setFollowPlayback(true) : undefined}
         fontError={analysisLoadError}
         unavailable={lectureAnalysisLoading ? '解析加载中…' : '解析未发布'}
+        answerHidden={projectorActive ? answerHidden : undefined}
+        onRevealAnswer={(questionId) => setAnswerRevealed(questionId, true)}
       />
     }
     const hasActiveQuestion = Boolean(activeQuestionId)
@@ -4456,8 +4544,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 className="paper-browse-reading-question-nav"
                 aria-label={`${lectureTitle ?? group.title}题目与答案`}
               >
-                {readingQuestions.map(({ questionId, question, answer }) => {
+                {readingQuestions.map(({ questionId, question, answer: officialAnswer }) => {
                   const selected = activeQuestionId === questionId
+                  // 投屏先藏后显：没显过的题只露题号。
+                  const answer = answerHidden(questionId) ? null : officialAnswer
                   return (
                     <button
                       key={questionId}
@@ -4465,7 +4555,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                       aria-pressed={selected}
                       aria-label={answer
                         ? `第 ${question.questionNo} 题，答案 ${answer}`
-                        : `第 ${question.questionNo} 题，答案未入库`}
+                        : officialAnswer ? `第 ${question.questionNo} 题` : `第 ${question.questionNo} 题，答案未入库`}
                       onClick={() => selectLectureQuestion(groupId, questionId)}
                     >
                       <span>{question.questionNo}</span>
@@ -4496,14 +4586,26 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             label="解析加载中"
             skeleton={<LectureAnalysisSkeleton />}
           >
-            {renderLectureAnalysisPanel({
-              groupId,
-              group,
-              hasActiveQuestion,
-              activeQuestionId,
-              activeEvidenceId,
-              activeOptionLabel,
-            })}
+            {activeQuestionId && answerHidden(activeQuestionId) ? (
+              <ProjectorAnswerCover onReveal={() => setAnswerRevealed(activeQuestionId, true)} />
+            ) : (
+              <>
+                {projectorActive && activeQuestionId && group.groupType !== 'writing' && (
+                  <Button tone="quiet" size="sm" className="paper-browse-projector-hide"
+                    onClick={() => setAnswerRevealed(activeQuestionId, false)}>
+                    收起答案
+                  </Button>
+                )}
+                {renderLectureAnalysisPanel({
+                  groupId,
+                  group,
+                  hasActiveQuestion,
+                  activeQuestionId,
+                  activeEvidenceId,
+                  activeOptionLabel,
+                })}
+              </>
+            )}
           </SkeletonGate>
         </div>
         {/* similar-rail (E2/E6), 已拍板设计 1: 当前选中题的解析下方「配相似」
@@ -4511,7 +4613,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             (program.md Q5) 渲染，写作/听力题组即便被选中也不出现这个按钮。
             E6: cloze/sevenChoices 的小题相似已下线——CTA 保留原位，文案改
             「相似篇章」，点击改调 /api/similar-passages（种子=当前题组）。 */}
-        {!reviewRevision && hasActiveQuestion && activeQuestionId && SIMILAR_SUPPORTED_GROUP_TYPES.has(group.groupType) && (
+        {!reviewRevision && hasActiveQuestion && activeQuestionId && SIMILAR_SUPPORTED_GROUP_TYPES.has(group.groupType) && !projectorActive && (
           <div className="similar-cta">
             {/* owner 拍板 2026-07-10：按钮在最左，说明文字跟在右边 */}
             <Button
@@ -4975,6 +5077,140 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     )
   }
 
+  // 投屏切题顺序：照卷面从上到下，每道小题一站（写作每篇一站）。
+  const projectorStops = useMemo(() => {
+    if (!asset) return []
+    const stops: { groupId: string; questionId: string }[] = []
+    const seen = new Set<string>()
+    for (const block of asset.content.blocks) {
+      if (block.type !== 'group' || seen.has(block.groupId)) continue
+      seen.add(block.groupId)
+      const group = asset.content.groups[block.groupId]
+      if (!group) continue
+      const questionIds = group.questionIds
+        .filter((questionId) => asset.content.questions[questionId])
+        .sort((a, b) => asset.content.questions[a].questionNo - asset.content.questions[b].questionNo)
+      for (const questionId of group.groupType === 'writing' ? questionIds.slice(0, 1) : questionIds) {
+        stops.push({ groupId: block.groupId, questionId })
+      }
+    }
+    return stops
+  }, [asset])
+
+  function scrollProjectorQuestionIntoView(groupId: string, questionId: string | null): void {
+    const scroller = scrollerRef.current
+    // 完形、七选五、语法填空先找文中的空（blank:…，和题号同尾），其次题干，都没有就到题组开头。
+    const blankId = questionId?.replace(/^question:/, 'blank:')
+    const target = (blankId ? scroller?.querySelector<HTMLElement>(`[data-paper-blank-id="${cssAttr(blankId)}"]`) : null)
+      ?? (questionId ? scroller?.querySelector<HTMLElement>(`[data-paper-question-id="${cssAttr(questionId)}"]`) : null)
+    // 不做平滑滚动：投屏上一跳到位最清楚，也照顾 prefers-reduced-motion。
+    if (target) target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' })
+    else scroller?.querySelector<HTMLElement>(`[data-paper-browse-anchor="${cssAttr(groupId)}"]`)
+      ?.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' })
+  }
+
+  // 开关投屏会把卷面放大一倍，原来看的那道题被挤走；放大量好以后滚回当前题（深链带 projector=1 进来也走这里）。
+  const projectorScrollRef = useRef({ projectorActive, selectionKey: '' })
+  useLayoutEffect(() => {
+    const previous = projectorScrollRef.current
+    const selectionKey = lectureSelection ? `${lectureSelection.groupId}|${lectureSelection.questionId ?? ''}` : ''
+    projectorScrollRef.current = { projectorActive, selectionKey }
+    if (!lectureSelection) return
+    const toggled = previous.projectorActive !== projectorActive
+    const firstSelection = projectorActive && previous.selectionKey === '' && selectionKey !== ''
+    if (!toggled && !firstSelection) return
+    const { groupId, questionId } = lectureSelection
+    // 等这一轮里新的放大倍数提交（放大倍数的 layout effect 在同一次提交里 setState）再量位置。
+    window.requestAnimationFrame(() => {
+      suppressScrollspyClear()
+      scrollProjectorQuestionIntoView(groupId, questionId)
+    })
+  }, [projectorActive, lectureSelection])
+
+  function goToProjectorStop(step: 1 | -1): void {
+    if (projectorStops.length === 0) return
+    const current = lectureSelection?.questionId
+      ? projectorStops.findIndex((stop) => stop.questionId === lectureSelection.questionId)
+      : -1
+    let index: number
+    if (current >= 0) index = current + step
+    else if (lectureSelection?.groupId) {
+      // 只选了题组（没选小题）：→ 到这组第一题，← 到上一组最后一题。
+      const first = projectorStops.findIndex((stop) => stop.groupId === lectureSelection.groupId)
+      index = first < 0 ? 0 : step === 1 ? first : first - 1
+    } else index = step === 1 ? 0 : projectorStops.length - 1
+    const stop = projectorStops[index]
+    if (!stop) return
+    suppressScrollspyClear()
+    selectLectureQuestion(stop.groupId, stop.questionId)
+    setActiveAnchor(stop.groupId)
+    scrollProjectorQuestionIntoView(stop.groupId, stop.questionId)
+  }
+
+  // 投屏键位（调研见 projector-lecture/plan.md）：← → 换题；空格 / Enter 显示或收起本题答案；
+  // 翻页笔只有 PageUp / PageDown 两个键，所以 PageDown 先显答案、再按才到下一题，PageUp 反过来先收答案、再回上一题。
+  const projectorKeyRef = useRef<(event: KeyboardEvent) => void>(() => {})
+  projectorKeyRef.current = (event: KeyboardEvent) => {
+    if (!projectorActive || dictionaryOpen || event.defaultPrevented) return
+    if (event.ctrlKey || event.altKey || event.metaKey) return
+    if (projectorKeyBlockedTarget(event.target)) return
+    const questionId = lectureSelection?.questionId ?? null
+    const canHide = Boolean(questionId) && asset?.content.groups[lectureSelection?.groupId ?? '']?.groupType !== 'writing'
+    const hidden = answerHidden(questionId)
+    switch (event.key) {
+      case 'ArrowRight':
+        event.preventDefault()
+        goToProjectorStop(1)
+        return
+      case 'ArrowLeft':
+        event.preventDefault()
+        goToProjectorStop(-1)
+        return
+      case 'PageDown':
+        event.preventDefault()
+        if (questionId && hidden) setAnswerRevealed(questionId, true)
+        else goToProjectorStop(1)
+        return
+      case 'PageUp':
+        event.preventDefault()
+        if (questionId && canHide && !hidden) setAnswerRevealed(questionId, false)
+        else goToProjectorStop(-1)
+        return
+      case ' ':
+      case 'Enter':
+        if (event.shiftKey || projectorKeyActivatesTarget(event.target)) return
+        if (!questionId || !canHide) return
+        event.preventDefault()
+        setAnswerRevealed(questionId, hidden)
+        return
+      default:
+    }
+  }
+  useEffect(() => {
+    if (!projectorActive) return
+    const onKeyDown = (event: KeyboardEvent): void => projectorKeyRef.current(event)
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [projectorActive])
+
+  const projectorToggle = lectureOpen && projectorViewport ? (
+    <Button
+      className="paper-browse-projector-toggle"
+      tone={projectorActive ? 'solid' : 'quiet'}
+      size="sm"
+      icon={<Maximize size={16} aria-hidden="true" />}
+      onClick={(event) => {
+        // 打开后把焦点从键上拿走：不然紧接着按的空格会再按一次这个键，把投屏又关掉。
+        if (!projectorActive) event.currentTarget.blur()
+        setProjector((value) => !value)
+      }}
+      aria-pressed={projectorActive}
+      title="投屏：卷面和讲评放大并排，答案先藏。← → 换题，空格显示答案，Esc 退出"
+    >
+      投屏
+    </Button>
+  ) : null
+
   const lectureToggle = (
     <Button
       ref={lectureToggleRef}
@@ -5061,6 +5297,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const topbarActionsSlot = !reviewRevision ? (
     <>
       {lectureToggle}
+      {projectorToggle}
       <ButtonLink size="sm" className="paper-browse-vocabulary-link" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
       {phonePdfMenuItems.length > 0 && <Menu
         triggerClassName="paper-browse-pdf-menu"
@@ -5116,7 +5353,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       </Button>}
       {/* 「PDF 版本加载失败」不再挤在顶栏里（原来是 16px 墨字加一个键，比卷名还响），挪到顶栏下面那一行共用 Notice，见下方 pdfProductsError。 */}
     </>
-  ) : lectureToggle
+  ) : <>{lectureToggle}{projectorToggle}</>
 
   // 不带参数：按下拉当前选的（答题卡或冻结版本）；手机菜单点某一版时带上那一版。
   async function downloadPaperProduct(chosen?: FrozenPaperPdfEdition): Promise<void> {
@@ -5274,7 +5511,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 讲评栏开时题组操作条淡出的那 120ms 还画着（不再响应）。
   const groupDockStillFading = groupDockFading && !reviewRevision && !dictionaryOpen && Boolean(activeDockGroup)
   return (
-    <div ref={pageRef} className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}${lectureSheet ? ' paper-browse-page--lecture-sheet' : ''}${lectureSheet && lectureSheetSnap !== 'peek' ? ' paper-browse-page--lecture-sheet-raised' : ''}`}>
+    <div ref={pageRef} className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}${projectorActive ? ' paper-browse-page--projector' : ''}${lectureSheet ? ' paper-browse-page--lecture-sheet' : ''}${lectureSheet && lectureSheetSnap !== 'peek' ? ' paper-browse-page--lecture-sheet-raised' : ''}`}>
       {notebookSelection?.sourceKey === notebookSourceKey
         && <AddNotebookDialog key={notebookSourceKey} selection={notebookSelection} onClose={() => setNotebookSelection(null)}
           onAdded={message => setNotebookReceipt({ key: notebookSourceKey, message })} />}
@@ -5394,7 +5631,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               主动清空 marks（只在 enabled 时才 setOverlay），若只看
               marks.length 会露出上一个七选五题组的残影。
             */}
-            {lectureOpen && panelGroupModel?.kind === 'sevenChoices' && sevenChoiceOverlay.marks.length > 0 && (
+            {lectureOpen && panelGroupModel?.kind === 'sevenChoices' && sevenChoiceOverlay.marks.length > 0 && !selectionAnswerHidden && (
               <div className="paper-browse-seven-blank-overlay" aria-hidden="true">
                 {sevenChoiceOverlay.marks
                   .filter((mark) => openSevenChoiceQuestionIds.includes(mark.questionId))
