@@ -95,7 +95,8 @@ export function createPaperDictionaryRoutes() {
     }),
     // 本卷词汇表（獭獭第五期）：超纲词、低频课标词、熟词生义、短语、考点词。要登录；卷面权限沿用卷子本身。
     defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocabulary$/, ({ response, match, url, context }) => {
-      const paperId = decodeURIComponent(match[1])
+      let paperId = ''
+      try { paperId = decodeURIComponent(match[1]) } catch { /* 坏编码按编号不对处理 */ }
       if (context?.authMode === 'enforced' && !context?.session?.userId) {
         sendPrivateJson(response, 401, { error: '请先登录后再看本卷词汇', code: 'not_authenticated' })
         return

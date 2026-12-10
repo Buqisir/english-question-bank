@@ -12,33 +12,36 @@
  * 不归这里的：开关（Menu 的可勾选项）、筛选（ChipToggle）、单选（OptionField）。
  */
 
-import { useEffect, useRef, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { useCallback, useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import './checkbox.css'
 
 type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'> & {
   /** 部分选中。 */
   indeterminate?: boolean
-  /** 框后面的字；不给时要给 aria-label。 */
+  /** 框后面的字；不给时要给 aria-label。className、style 落在外层 label 上。 */
   children?: ReactNode
   ref?: Ref<HTMLInputElement>
 }
 
 export function Checkbox({ indeterminate = false, children, className, style, ref, ...input }: CheckboxProps) {
   const inputRef = useRef<HTMLInputElement | null>(null)
-  useEffect(() => {
+  // 每次渲染后都写一遍：受控框点了却没改状态时，浏览器会清掉半选，这里再按 prop 写回去。
+  useLayoutEffect(() => {
     if (inputRef.current) inputRef.current.indeterminate = indeterminate
-  }, [indeterminate])
+  })
+  const setRef = useCallback((node: HTMLInputElement | null) => {
+    inputRef.current = node
+    if (typeof ref === 'function') return ref(node)
+    if (ref) ref.current = node
+  }, [ref])
+  const bare = children === undefined || children === null || children === false
   return (
     <label className={className ? `eqb-checkbox ${className}` : 'eqb-checkbox'} style={style}
-      data-bare={children === undefined ? '' : undefined}>
+      data-bare={bare ? '' : undefined}>
       <input
         {...input}
         type="checkbox"
-        ref={(node) => {
-          inputRef.current = node
-          if (typeof ref === 'function') ref(node)
-          else if (ref) ref.current = node
-        }}
+        ref={setRef}
       />
       {children}
     </label>

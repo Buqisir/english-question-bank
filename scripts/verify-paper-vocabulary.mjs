@@ -166,6 +166,7 @@ check('viewer: agent is not staff', paperVocabularyViewer({ authMode: 'enforced'
 
 // readPaperVocabulary：读权限由 withReadablePaperGroupWorkset 判断；底座就绪时按 viewer 取行。
 let indexedViewer = null
+let indexedCalls = 0
 const consumption = { paperId: 'paper-test', publicationDigest: 'digest-1', visibleStructure: {} }
 const context = {
   authMode: 'enforced',
@@ -176,7 +177,9 @@ const context = {
   },
   otterIndex: {
     ready: true,
+    generation: 1,
     listPaperOccurrences: (paperId, { viewer }) => {
+      indexedCalls += 1
       indexedViewer = viewer
       return occurrences
     },
@@ -186,6 +189,12 @@ const context = {
 const otter = { entryById: base.entryById, findId, paperRows: () => null }
 const read = readPaperVocabulary({ context, paperId: 'paper-test', otter })
 check('index path used', read?.source === 'index')
+const callsAfterFirst = indexedCalls
+readPaperVocabulary({ context, paperId: 'paper-test', otter })
+check('cache: same generation is served from cache', indexedCalls === callsAfterFirst)
+context.otterIndex.generation = 2
+readPaperVocabulary({ context, paperId: 'paper-test', otter })
+check('cache: a new index generation recomputes', indexedCalls === callsAfterFirst + 1)
 check('viewer passed to index', indexedViewer?.answers === true && indexedViewer?.staff === false)
 let refused = false
 try {
