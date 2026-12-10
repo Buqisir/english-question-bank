@@ -1,0 +1,74 @@
+// Snap a listening cut into measured quiet (listening-cut-snap-v1, 2026-12-10).
+//
+// Why: rule v8 padded each segment by up to 1.0 s, limited only by the midpoint to the previous
+// ASR word. A two-tone cue or the decay of the「Text N」announcement has no ASR word, so the
+// padding reached into it (2025 Taiyuan mock 2, segment 8: start 624.67 s lands in a cue tone
+// that ends at 625.12 s). At the tail, the -35 dB pause starts while a word is still decaying
+// (segment 4: cut 228.80 s, the word "it" fades below -50 dB only at ~228.85 s).
+//
+// Rule: the start must lie in the quiet stretch just before the first word and the end in the
+// quiet stretch just after the last word. "Quiet" comes from a second, stricter silence
+// measurement (edgePauses, -50 dB) and falls back to the rule's -35 dB pauses when the recording
+// never gets that quiet (hiss). The 1.0 s padding is kept wherever it already lies in quiet.
+// Pure function: no audio, no ASR, no I/O.
+
+export const LISTENING_CUT_SNAP = Object.freeze({
+  version: 'listening-cut-snap-v1',
+  edgeSilenceDb: -50,
+  // A dip inside a word (stop closure) stays shorter than this; only longer quiet counts.
+  edgeMinimumSilenceSeconds: 0.2,
+  // Stay this far inside the quiet stretch, at most half its length.
+  guardSeconds: 0.1,
+  // A quiet stretch further than this from the word edge is not this word's.
+  searchSeconds: 2,
+  // ASR word edges may be late or early by about 0.3 s (Parakeet vs energy, 2026-12-07).
+  asrSlackSeconds: 0.35,
+})
+
+const finite = (...values) => values.every(Number.isFinite)
+const longEnough = p => p.endSeconds - p.startSeconds >= LISTENING_CUT_SNAP.edgeMinimumSilenceSeconds
+
+// The last quiet stretch that ends at or before the first word's onset (allowing for ASR slack).
+export function quietBefore(pauses, word) {
+  const { searchSeconds, asrSlackSeconds } = LISTENING_CUT_SNAP
+  return pauses.filter(p => longEnough(p) && p.startSeconds < word.startSeconds
+    && p.endSeconds <= word.endSeconds + asrSlackSeconds
+    && word.startSeconds - p.endSeconds <= searchSeconds).at(-1) ?? null
+}
+
+// The first quiet stretch that starts at or after the last word's offset (allowing for ASR slack).
+export function quietAfter(pauses, word) {
+  const { searchSeconds, asrSlackSeconds } = LISTENING_CUT_SNAP
+  return pauses.find(p => longEnough(p) && p.endSeconds > word.endSeconds
+    && p.startSeconds >= word.startSeconds - asrSlackSeconds
+    && p.startSeconds - word.endSeconds <= searchSeconds) ?? null
+}
+
+function inside(value, pause) {
+  const guard = Math.min(LISTENING_CUT_SNAP.guardSeconds, (pause.endSeconds - pause.startSeconds) / 2)
+  return Math.min(Math.max(value, pause.startSeconds + guard), pause.endSeconds - guard)
+}
+
+// cut: { startSeconds, endSeconds }; firstWord / lastWord: { startSeconds, endSeconds } of the
+// segment's first and last spoken word; edgePauses: strict quiet; pauses: rule pauses (fallback).
+// Returns the snapped cut and which quiet stretch each side used (null = left as is).
+export function snapListeningCut({ cut, firstWord, lastWord, edgePauses = [], pauses = [] }) {
+  if (!finite(cut?.startSeconds, cut?.endSeconds, firstWord?.startSeconds, firstWord?.endSeconds,
+    lastWord?.startSeconds, lastWord?.endSeconds) || cut.endSeconds <= cut.startSeconds) {
+    return { ...cut, changed: false, before: null, after: null, reason: 'invalid-input' }
+  }
+  const pick = (find, word) => {
+    const strict = find(edgePauses, word)
+    if (strict) return { pause: strict, source: 'edge' }
+    const loose = find(pauses, word)
+    return loose ? { pause: loose, source: 'rule' } : null
+  }
+  const before = pick(quietBefore, firstWord)
+  const after = pick(quietAfter, lastWord)
+  const startSeconds = before ? inside(cut.startSeconds, before.pause) : cut.startSeconds
+  const endSeconds = after ? inside(cut.endSeconds, after.pause) : cut.endSeconds
+  return { startSeconds, endSeconds,
+    changed: startSeconds !== cut.startSeconds || endSeconds !== cut.endSeconds,
+    before: before && { ...before.pause, source: before.source },
+    after: after && { ...after.pause, source: after.source } }
+}

@@ -11,6 +11,7 @@ import { loadListeningResult, writeListeningEvidence } from './lib-listening-evi
 import {
   LISTENING_SEGMENT_RULE, LISTENING_EQUIVALENCES, evaluateListeningEngine, expectedListeningReadings, reconcileListeningEngines,
 } from './lib-listening-segment-rule.mjs'
+import { LISTENING_CUT_SNAP } from './lib-listening-cut-snap.mjs'
 
 const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -138,6 +139,18 @@ export function measureListeningSilence(audio, durationSeconds) {
     pauses: detected.status === 0 ? parseListeningPauses(detected.stderr, durationSeconds) : [],
     method: { noiseDb: LISTENING_SEGMENT_RULE.silenceThresholdDb,
       minimumSilenceSeconds: LISTENING_SEGMENT_RULE.minimumSilenceSeconds } }
+}
+
+// Stricter quiet for cut edges (rule v9): -50 dB, at least 0.2 s. Always measured fresh, also on
+// replay; the -35 dB rule pauses above keep their historical binding.
+export function measureListeningEdgeSilence(audio, durationSeconds) {
+  const { edgeSilenceDb: noiseDb, edgeMinimumSilenceSeconds: minimumSilenceSeconds } = LISTENING_CUT_SNAP
+  const detected = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', audio,
+    '-af', `silencedetect=noise=${noiseDb}dB:d=${minimumSilenceSeconds}`, '-f', 'null', '-'],
+  { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+  return { status: detected.status, error: detected.error?.message || null,
+    pauses: detected.status === 0 ? parseListeningPauses(detected.stderr, durationSeconds) : [],
+    method: { noiseDb, minimumSilenceSeconds, snap: LISTENING_CUT_SNAP.version } }
 }
 
 export function remeasureListeningReplaySilence(audio, durationSeconds, saved) {
@@ -278,8 +291,11 @@ export function segmentListening({ paperDir, request, primaryEvidence, appleEvid
     pauses = silence.pauses
   }
   input.silenceSha256 = fileDigest(path.join(attempt, 'silence.json'))
+  const edgeSilence = measureListeningEdgeSilence(audio, durationSeconds)
+  write(path.join(attempt, 'edge-silence.json'), edgeSilence)
+  input.edgeSilenceSha256 = fileDigest(path.join(attempt, 'edge-silence.json'))
   write(path.join(attempt, 'input.json'), input)
-  const base = { groups, instructions, pauses, durationSeconds, fuzzyAnchors,
+  const base = { groups, instructions, pauses, edgePauses: edgeSilence.pauses, durationSeconds, fuzzyAnchors,
     questions: materialization.listening.questions, globalAnchorWindows: [primaryWindow] }
   const apple = evaluateListeningEngine({ ...base, windows: [primaryWindow], engine: primaryEngine })
   // Preserve the primary result at the same point as the historical writer;
