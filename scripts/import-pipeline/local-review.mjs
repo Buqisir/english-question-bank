@@ -16,9 +16,13 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { installedStamps } from '../lib/dependencyStamp.mjs'
+import { installedStamps, preferredNodeBin } from '../lib/dependencyStamp.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
+// Run ensure-deps, the API and the website on the Node that built node_modules (.agents/setup's
+// Node 24), even when this CLI was started from a shell with Node 22 first on PATH (review 2026-12-10).
+const preferredBin = preferredNodeBin()
+const nodeBinary = preferredBin ? path.join(preferredBin, 'node') : process.execPath
 
 function fail(message) {
   console.error(message)
@@ -141,7 +145,7 @@ function listenerPid(port, service) {
 // Stale server/app modules made local Review answer 500 (缺口 #7): reinstall from the
 // lock files first, and restart a Review that was started on other modules.
 function ensureDependencies() {
-  const result = spawnSync(process.execPath, [path.join(root, 'scripts/ensure-deps.mjs'), '--no-restart'], {
+  const result = spawnSync(nodeBinary, [path.join(root, 'scripts/ensure-deps.mjs'), '--no-restart'], {
     // stdout carries up's JSON result: send install output to stderr.
     cwd: root, stdio: ['ignore', 2, 2],
   })
@@ -155,7 +159,7 @@ async function up() {
   // A Review recorded without a stamp predates this check: its modules are unknown, restart it too.
   if (previous && previous.depsStamp !== depsStamp) {
     console.error('[local-review] dependencies changed since this Review started; restarting it')
-    await down()
+    await down({ report: console.error }) // stdout stays one JSON result
   }
   const existing = readState()
   const apiPort = Number(option('--api-port', existing?.apiPort || 18890))
@@ -184,12 +188,12 @@ async function up() {
   bindOrigin(state.apiOrigin)
   const environment = serverEnvironment(state)
   const log = (name) => openSync(path.join(runtime, 'logs', name), 'a')
-  const api = activeApi ? null : spawn(process.execPath, [services.api.script], {
+  const api = activeApi ? null : spawn(nodeBinary, [services.api.script], {
     cwd: root, env: environment, detached: true, stdio: ['ignore', log('api.log'), log('api.log')],
   })
   api?.unref()
   await waitFor(`${state.apiOrigin}/api/health`, 'API')
-  const app = activeApp ? null : spawn(process.execPath, [
+  const app = activeApp ? null : spawn(nodeBinary, [
     services.app.script, '--host', '127.0.0.1', '--port', String(appPort), '--strictPort',
   ], {
     cwd: path.join(root, 'app'),
@@ -260,9 +264,9 @@ function status() {
     : { state: 'not_started', runtime }, null, 2))
 }
 
-async function down() {
+async function down({ report = console.log } = {}) {
   const state = readState()
-  if (!state) return console.log(JSON.stringify({ ok: true, state: 'not_started' }))
+  if (!state) return report(JSON.stringify({ ok: true, state: 'not_started' }))
   const listeners = () => [listenerPid(state.appPort, 'app'), listenerPid(state.apiPort, 'api')]
   for (const pid of listeners().filter(Boolean)) process.kill(-pid, 'SIGTERM')
   const deadline = Date.now() + 5000
@@ -270,7 +274,7 @@ async function down() {
     if (Date.now() >= deadline) throw new Error('Local Review listeners did not stop')
     await delay(150)
   }
-  console.log(JSON.stringify({ ok: true, state: 'stopped', runtime }, null, 2))
+  report(JSON.stringify({ ok: true, state: 'stopped', runtime }, null, 2))
 }
 
 const command = process.argv[2]
