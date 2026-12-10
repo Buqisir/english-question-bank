@@ -59,6 +59,7 @@ execFileSync(process.execPath, [
   'scripts/import-pipeline/listening-edge-gate.test.mjs',
   'shared/paper-qa/walkFindings.test.mjs',
   'shared/paper-canonical/sectionHeadingText.test.mjs',
+  'shared/analysis/readingProse.test.mjs',
   'scripts/import-pipeline/lib-paper-qa.test.mjs',
   'scripts/import-pipeline/text-review-flags.test.mjs',
 ], { cwd: root, stdio: 'inherit' })
