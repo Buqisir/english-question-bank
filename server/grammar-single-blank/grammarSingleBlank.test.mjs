@@ -210,7 +210,7 @@ function fixture() {
   return { root, store }
 }
 
-async function call(store, method, pathname, { body = null, session = { accountKind: 'human', role: 'member' }, enabled = true } = {}) {
+async function call(store, method, pathname, { body = null, session = { accountKind: 'human', role: 'member' }, enabled = true, reader = undefined } = {}) {
   let status = null
   let payload = null
   const handled = await runRoutes(createGrammarSingleBlankRoutes(), {
@@ -221,6 +221,7 @@ async function call(store, method, pathname, { body = null, session = { accountK
       authMode: 'enforced', session, env: { QUESTION_BANK_GRAMMAR_SINGLE_BLANK: enabled ? '1' : '0' },
       paperTranslation: { config: { publicOrigin: 'http://x' } },
       grammarSingleBlankStore: store,
+      ...(reader === undefined ? {} : { grammarSingleBlankPublicationReader: () => reader }),
       readJsonBody: async () => body,
       sendJson: (_response, code, value) => { status = code; payload = value },
     },
@@ -458,4 +459,42 @@ test('QC three tiers: both correct, one correct → judge, both wrong → widen,
   assert.equal(stats.ready, 2)
   assert.deepEqual(stats.firstRound, { bothCorrect: 1, oneCorrect: 1, bothWrong: 0 })
   assert.equal(stats.judge.altInvalid, 1)
+})
+
+test('routes: publication visibility — hidden papers, staff-only papers and stale cut versions never leak', async () => {
+  const { root, store } = fixture()
+  try {
+    store.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA,
+      entries: Object.fromEntries(store.qcQueue().items.map(entry => [entry.fingerprint, { status: 'ready', checkedBy: 'test-model' }])) })
+    // 读者按卷给当前发布行：mock 卷看不到（软发布只给 Owner），2023 卷当前发布是第 2 版（切题用的是第 1 版）。
+    const reader = { assetPublication: paperId => ({ 'paper-2024-i': { source_asset_version: 1 }, 'paper-2023-ii': { source_asset_version: 2 } })[paperId] ?? null }
+    const listed = await call(store, 'GET', '/api/grammar-single-blank/items', { reader })
+    assert.equal(listed.payload.total, 3, '2023 卷版本对不上，整道题不出')
+    for (const item of listed.payload.items) assert.deepEqual(item.sources.map(source => source.paperId), ['paper-2024-i'], 'mock 卷出处不列')
+    const hiddenItem = (await call(store, 'GET', '/api/grammar-single-blank/items')).payload.items.find(item => item.sources[0].paperId === 'paper-2023-ii')
+    for (const [method, pathname, body] of [
+      ['POST', '/api/grammar-single-blank/check', { itemId: hiddenItem.itemId, response: 'on' }],
+      ['GET', `/api/grammar-single-blank/similar?itemId=${hiddenItem.itemId}`, null],
+      ['GET', '/api/grammar-single-blank/by-question?paperId=paper-2023-ii&questionId=q-paper-2023-ii-61', null],
+    ]) assert.equal((await call(store, method, pathname, { body, reader })).status, 404, pathname)
+    const batch = await call(store, 'POST', '/api/grammar-single-blank/answers', { body: { itemIds: [hiddenItem.itemId] }, reader })
+    assert.deepEqual(batch.payload.items, [])
+    assert.deepEqual(batch.payload.missing, [hiddenItem.itemId])
+    // 读者什么都不给（撤卷）：一道都不出。
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/items', { reader: { assetPublication: () => null } })).payload.total, 0)
+    // 翻页游标指的题被过滤掉：当作翻到底，不从头再来。
+    const stale = await call(store, 'GET', `/api/grammar-single-blank/items?cursor=${hiddenItem.itemId}`, { reader })
+    assert.deepEqual([stale.payload.items.length, stale.payload.nextCursor], [0, null])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('spelling and quotes: practise is not practice; paired opening quotes stay', async () => {
+  const { answerMatchKind } = await import('./cut.mjs')
+  assert.equal(answerMatchKind('practise', ['practice']), null)
+  const paired = cut(['“Go,” he said, “I __56__ (be) fine.'], [
+    { questionId: 'q56', blankNo: 56, answerKey: 'am', analysis: { answer: 'am', facetKey: 'verb.tense', reason: 'r', evidence: [] } },
+  ])
+  assert.equal(paired.items[0].stem.before, '“Go,” he said, “I ')
 })
