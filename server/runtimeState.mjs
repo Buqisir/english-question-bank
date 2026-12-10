@@ -12,6 +12,7 @@
 // the same small interface; callers do not change.
 //
 // The file holds nothing worth backing up: rows expire within minutes.
+import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -65,6 +66,14 @@ export function createRuntimeState({ filePath, now = () => Date.now() } = {}) {
     VALUES (?, ?, ?, ?, ?)`)
   const getRecord = db.prepare('SELECT owner, payload FROM ephemeral_records WHERE kind = ? AND id = ? AND expires_at > ?')
   const deleteRecord = db.prepare('DELETE FROM ephemeral_records WHERE kind = ? AND id = ?')
+  // A lease is a record that only a missing or expired holder gives up, in one
+  // statement, so two processes can never both hold it.
+  const takeLease = db.prepare(`INSERT INTO ephemeral_records (kind, id, owner, payload, expires_at)
+    VALUES (:kind, :id, :owner, '{}', :expiresAt)
+    ON CONFLICT (kind, id) DO UPDATE SET owner = excluded.owner, expires_at = excluded.expires_at
+      WHERE ephemeral_records.expires_at <= :now
+    RETURNING owner`)
+  const releaseLease = db.prepare('DELETE FROM ephemeral_records WHERE kind = ? AND id = ? AND owner = ?')
   const sweepWindows = db.prepare('DELETE FROM rate_windows WHERE expires_at <= ?')
   const sweepRecords = db.prepare('DELETE FROM ephemeral_records WHERE expires_at <= ?')
   let lastSweep = 0
@@ -98,6 +107,16 @@ export function createRuntimeState({ filePath, now = () => Date.now() } = {}) {
     },
     deleteRecord(kind, id) {
       deleteRecord.run(kind, String(id))
+    },
+    // Returns a release function when (kind, id) was free or its holder's
+    // lease ran out, or null while another holder has it.
+    tryLease(kind, id, ttlMs) {
+      const at = now()
+      sweep(at)
+      const owner = randomUUID()
+      const row = takeLease.get({ kind, id: String(id), owner, expiresAt: at + ttlMs, now: at })
+      if (row?.owner !== owner) return null
+      return () => { releaseLease.run(kind, String(id), owner) }
     },
     close() { db.close() },
   }
