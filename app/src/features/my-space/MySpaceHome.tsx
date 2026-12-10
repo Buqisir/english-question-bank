@@ -166,7 +166,7 @@ function ShelfBoard({ which, overview, nav, quiet }: { which: BoardKey; overview
           {head({ icon: <Headphones size={16} />, title: copy.notebooks, meta: data ? copy.notebooksMeta(data.count) : empty(copy.boardEmpty.notebooks),
             label: copy.notebooks, href: href.notebooks, onOpen: () => nav.onOpenNotebooks?.() })}
           {data && data.mistakes > 0 && nav.onOpenMistakes && (
-            <Line title={copy.mistakes} meta={copy.mistakesMeta(data.mistakes)} label={`${copy.mistakes}，${copy.mistakesMeta(data.mistakes)}`}
+            <Line icon={<Target size={16} />} title={copy.mistakes} meta={copy.mistakesMeta(data.mistakes)} label={`${copy.mistakes}，${copy.mistakesMeta(data.mistakes)}`}
               href={href.mistakes()} onOpen={() => nav.onOpenMistakes?.()} />
           )}
           {data?.recent.map(item => (
