@@ -1,4 +1,5 @@
 import { useRef, type ReactNode, type RefObject } from 'react'
+import { Check, X } from 'lucide-react'
 import { Button } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
 import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip'
@@ -68,7 +69,11 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
         <button type="button" className="material-question-head" aria-expanded={isSelected}
           onClick={() => onToggleQuestion(entry.id)}>
           <span className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</span>
-          <span className="material-question-result">{result}</span>
+          {/* 做错不变红（DESIGN.md §9 关怀）：对是绿勾，错是灰叉，图形和字都给，不靠颜色。 */}
+          <span className="material-question-result">
+            {result === '对' ? <Check size={14} aria-hidden="true" /> : result === '错' ? <X size={14} aria-hidden="true" /> : null}
+            {result}
+          </span>
         </button>
         <ul className="material-options">
           {entry.question.options.map(option => {
@@ -76,8 +81,8 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
             const isMine = answers[index].checked && option.optionId === mine?.optionId
             return <li key={option.optionId} data-right={isRight || undefined} data-mine={isMine || undefined}>
               <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
-              {isRight ? <span className="material-option-mark">正确答案</span>
-                : isMine ? <span className="material-option-mark">你的选择</span> : null}
+              {isRight ? <span className="material-option-mark"><Check size={14} aria-hidden="true" />正确答案</span>
+                : isMine ? <span className="material-option-mark"><X size={14} aria-hidden="true" />你的选择</span> : null}
             </li>
           })}
         </ul>
