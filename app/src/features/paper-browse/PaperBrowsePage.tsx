@@ -1562,6 +1562,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 成员纠错（社区共建 T3）：打开的报告对话框，和提交后演一次的致谢时刻。
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
   const [reportThanks, setReportThanks] = useState<{ token: string; label: string; keptInCove: boolean } | null>(null)
+  const coveVisible = useIsOwnerView()
   const [openReadingOverviewGroupIds, setOpenReadingOverviewGroupIds] = useState<Set<string>>(
     () => new Set(),
   )
@@ -5027,7 +5028,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         onClose={() => setReportTarget(null)}
         onSubmitted={({ id, label, keepsake }) => {
           setReportTarget(null)
-          setReportThanks({ token: `${id}:${Date.now()}`, label, keptInCove: Boolean(keepsake) })
+          // 小海湾入口放开前（K2 画面挂上之前）只有 owner 看得到小海湾，别的成员不提「收进小海湾了」。
+          setReportThanks({ token: `${id}:${Date.now()}`, label, keptInCove: Boolean(keepsake) && coveVisible })
         }} />}
       <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label} keptInCove={reportThanks?.keptInCove}
         onClose={() => setReportThanks(null)} />

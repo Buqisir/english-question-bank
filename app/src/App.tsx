@@ -1430,7 +1430,7 @@ function App() {
     )
   }
 
-  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。
+  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。入口放开前只藏首页入口，直接打开地址仍可进：只读本人的数据，不泄露。
   if (view === 'my-space' && route.spaceSection === 'cove') {
     return (
       <Suspense fallback={routeFallback}>
