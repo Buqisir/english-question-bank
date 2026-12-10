@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
+import { ArrowLeft, Backpack, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
+import { backLabel, readBackOrigin } from './backOrigin.ts'
 import { pageColumnProps, type PageWidth } from '../shared-ui/pageColumnProps.ts'
 
 /* BRAND.md §3.1: the logo mark is drawn at 20px tall. On 1x screens the
@@ -78,9 +79,9 @@ export type AppTopbarProps = AppTopbarNav & {
   /* Sub pages: current page context shown next to the wordmark
      (e.g. 草稿卷 / 个人空间 / 卷名 · 题组名). */
   pageTitle?: string
-  /* Sub pages: navigate back to the find-questions home. The label is
-     fixed to 返回找题 across the whole app; the wordmark uses the same
-     handler. */
+  /* Sub pages: 返回键回到来处（backOrigin.ts，Owner 2026-12-10）。站内推进来的这一页，键上写「返回<来处>」，点了 history.back()；
+     直接打开、新标签、分享链接进来的（没有来处），退到层级上一级：个人空间一区的页（生词本、过生词、听力题本……）回个人空间
+     （onOpenMySpace），其他页走这里的 onBack，回找题。 */
   onBack?: () => void
   /* home-blank 硬契约 — 词标: the home list view (静止/浏览态, both) moves
      the wordmark into ConciergeDesk's centered stage and hides this bar's
@@ -137,6 +138,13 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   // 导航键全站一个大小（Owner 2026-11-16 定顶栏统一 48）：原来首页找题台单独用 lg（高 36），由 navSize 参数传进来，已拿掉。
   const navSize = 'sm'
   const inMySpace = props.currentNav !== undefined && MY_SPACE_SECTION.has(props.currentNav)
+  const backOrigin = readBackOrigin()
+  const upToMySpace = inMySpace && props.currentNav !== 'my-space' && props.onOpenMySpace !== undefined
+  const back = backOrigin
+    ? { label: backLabel(backOrigin.label), onClick: () => window.history.back() }
+    : upToMySpace
+      ? { label: '返回个人空间', onClick: props.onOpenMySpace }
+      : { label: '返回找题', onClick: props.onBack }
   const [editingTitle, setEditingTitle] = useState(false)
   // Uncommitted edit buffer — only meaningful while editingTitle is true.
   // Seeded from props.pageTitle at the moment editing starts (startTitleEdit
@@ -207,8 +215,8 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
       : { className: variant === 'home' ? 'topbar' : 'topbar topbar-sub' })}>
       <div className="topbar-brand">
         {props.onBack && variant === 'sub' && (
-          <Button className="topbar-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} />} onClick={props.onBack}>
-            返回找题
+          <Button className="topbar-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} />} onClick={back.onClick}>
+            {back.label}
           </Button>
         )}
         {variant === 'home' ? (
@@ -283,7 +291,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
       {/* 页面塞进来的按钮（actionsSlot）还是 .ghost-button，等那些页面迁移时再换；
           所以悬停灰块两种都认。「管理」和「退出」中间隔着头像和用户名：鼠标在它们上面时灰块淡出，
           不留在旁边的键上（gapMax，键之间平常只空 4–10px）。 */}
-      <FluidHoverList as="div" axis="x" className="topbar-actions" itemSelector=".ghost-button, .eqb-button" gapClick={false} gapMax={16}>
+      <FluidHoverList as="div" axis="x" className="topbar-actions" itemSelector=".ghost-button, .eqb-button:not([aria-current])" gapClick={false} gapMax={16}>
         {props.actionsSlot && (
           <>
             <span className="topbar-actions-page">{props.actionsSlot}</span>
@@ -293,7 +301,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenMySpace || inMySpace) && (
           <Button
             size={navSize}
-            icon={<Archive size={16} variant={inMySpace ? 'fill' : 'line'} />}
+            icon={<Backpack size={16} variant={inMySpace ? 'fill' : 'line'} />}
             onClick={props.onOpenMySpace}
             aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
           >

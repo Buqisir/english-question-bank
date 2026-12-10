@@ -54,6 +54,8 @@ G2 边距、G4 净空与洞由它判 PASS / FAIL；G1、G3、G5–G8 由出稿�
 | ~~BookMarked~~ | ~~圈出一词：老师圈生词~~（第 3 组作废，改「收下」） | CR:1222 |
 | VocabularyReview | 一张张翻过去：两张词卡一后一前错开，只在角上小交叠（2026-11-17 选 D） | — |
 | ~~DictionaryLookup~~ | ~~词在镜中~~（2026-11-17 去掉实心 A，查词与搜索同一枚） | CR:2331 |
+| DictionaryLookup | 拇指索引：合上的词典，右边两个半圆缺口（2026-12-10 Owner 改定，查词不再和搜索同一枚） | — |
+| Backpack | 书包：圆顶包身 + 平顶前兜，学生的东西都在里面（2026-12-10 个人空间，替公文包） | — |
 | ReadingAnalysis | 纸角相让：纸与镜互让一角 | CR:1101 |
 | Clipboard | 回形针别住左上角 | CR:1630 |
 | Scissors | 展开、刃头圆钝 | CR:1295 |
@@ -75,7 +77,7 @@ G2 边距、G4 净空与洞由它判 PASS / FAIL；G1、G3、G5–G8 由出稿�
 | 词卡 | 一个词：横卡，高 = 宽 × 0.825、圆角 = 短边 1/4，总是斜放（单词卡 +10°、收下 −10°、过生词 −6° / 13°；Owner 2026-11-17 定单词卡用词卡、向右斜） | Card（单词卡，向右斜）、BookMarked（收下）、VocabularyReview（过生词） |
 | 描线 A | 语言（不是「词」）；与「文」成对 = 翻译 | Translate |
 | 托盘 | 收进来 / 交出去 | Download、Upload、BookMarked（收下） |
-| 放大镜 | 找 / 看细 | Search、DictionaryLookup、ZoomIn/Out、FileSearch、ReadingAnalysis |
+| 放大镜 | 找 / 看细 | Search、ZoomIn/Out、FileSearch、ReadingAnalysis（DictionaryLookup 2026-12-10 起改拇指索引词典） |
 | 勾 | 确认、完成 | Check 家族 |
 | 前后两纸 | 复制 | Copy（叠页不再表示别的意思） |
 | 文件夹（台阶耳） | 一组东西；前片倒下 = 打开 | Folder、FolderOpen、FolderPlus |

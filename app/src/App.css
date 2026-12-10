@@ -471,6 +471,16 @@
   background: var(--eqb-color-state-hover);
 }
 
+/* 当前所在的区（aria-current，「个人空间」一区或词典页）常驻一块灰底，比悬停深一档，字提到墨色加粗，图标实心
+ * （Owner 2026-12-10 定，原来只有图标里一层 16% 淡底，手机只剩图标时看不出）。滑块不进这一项（AppTopbar 的 itemSelector 排除了），
+ * 所以鼠标移上去也不会再叠一层变色。参照 Material 3 导航栏的指示器加实心图标。
+ * 特指度 (0,6,0)：要盖过 button.css 里「.fluid-hover-list .eqb-button…:hover 透明」(0,5,0)，悬停时底不消失。 */
+.topbar-actions.fluid-hover-list .eqb-button[aria-current][aria-current]:not(:disabled) {
+  background: var(--eqb-color-state-selected-hover);
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
 .topbar-user-group {
   display: inline-flex;
   align-items: center;

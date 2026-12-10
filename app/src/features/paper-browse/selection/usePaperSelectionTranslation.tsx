@@ -27,6 +27,7 @@ import { Notice } from '../../../shared-ui/Notice'
 import { DockedSheet, type DockedSheetSnap } from '../../../shared-ui/DockedSheet'
 import { useClipboardCopy } from '../../../hooks/useClipboardCopy'
 import { stopDictionaryAudio } from './dictionaryAudio'
+import { backOriginState } from '../../../components/backOrigin'
 import { createPageTranslationCache } from './pageCache'
 import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysis/validate.mjs'
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
@@ -981,10 +982,11 @@ export function usePaperSelectionTranslation({
     }
     const sourceUrl = selectedSourceUrl()
     window.history.replaceState(window.history.state, '', sourceUrl)
+    const origin = backOriginState(sourceUrl.search)
     sourceUrl.searchParams.set('view', 'word')
     sourceUrl.searchParams.set('w', otter.entryId)
     if (otterSenseId) sourceUrl.searchParams.set('wordSense', otterSenseId)
-    window.history.pushState({ otterFromSelection: true }, '', sourceUrl)
+    window.history.pushState({ otterFromSelection: true, ...origin }, '', sourceUrl)
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
   const notebook = snapshot?.word ? (

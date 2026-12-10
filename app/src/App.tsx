@@ -30,6 +30,7 @@ import type { AddGroupsOutcome } from './features/paper-browse/PaperBrowsePage'
 import { loadPaperBrowsePage, paperBrowsePageForLazy } from './features/paper-browse/paperBrowsePageLoader.ts'
 import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
 import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
+import { backOriginState } from './components/backOrigin'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { EntryOccurrences } from './features/dictionary/EntryOccurrences'
 import { WordFrequencyBoard } from './features/dictionary/WordFrequencyBoard'
@@ -280,8 +281,11 @@ function App() {
       setReturnScroll(null)
       setDestinationReturnState('pending')
     }
+    const fromSearch = window.location.search
     const state = { ...(options.state ?? window.history.state) }
     if (view !== 'draft-paper') delete state.draftReturnOrigin
+    // 顶栏返回键回到来处（components/backOrigin.ts）：新推的一条记下从哪来；replace 照旧留着这一条原来的来处。
+    if (!options.replace) Object.assign(state, backOriginState(fromSearch))
     try {
       const method = options.replace ? 'replaceState' : 'pushState'
       window.history[method](state, '', `${url.pathname}${url.search}${url.hash}`)

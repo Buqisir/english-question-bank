@@ -318,6 +318,7 @@ const registry = {
   'scripts/verify-draft-workbench-visual-unify.mjs',
   'scripts/verify-my-space-shelf.mjs',
   'scripts/verify-my-space-overview.mjs',
+  'scripts/verify-topbar-back.mjs',
   'scripts/verify-c8-my-space-contracts.mjs',
   'scripts/smoke-c8-my-space.mjs',
   'scripts/verify-shared-menu-scroll.mjs',
