@@ -101,10 +101,16 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map()) {
       next.schemaVersion = TEXT_REVIEW_POLICY_V5
     }
     const oldText = effectiveText(target)
-    target.corrections = [...target.corrections, ...kept.map(({ ruleId: _rule, ...edit }) => edit)]
-      .sort((a, b) => a.start - b.start)
+    // One effective text per added edit, so every lecture region is a single exact edit.
+    const steps = [oldText]
+    const sealed = target.corrections
+    for (let count = 1; count <= kept.length; count++) {
+      const partial = [...sealed, ...kept.slice(0, count).map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
+      steps.push(effectiveText({ ...target, corrections: partial }))
+    }
+    target.corrections = [...sealed, ...kept.map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
     target.decision = 'correct'
-    changes.push({ jsonPointer: target.jsonPointer, oldText, newText: effectiveText(target), edits: kept })
+    changes.push({ jsonPointer: target.jsonPointer, oldText, newText: effectiveText(target), steps, edits: kept })
   }
   return { review: next, changes }
 }
@@ -155,9 +161,11 @@ export function remapRange(range, region, newText) {
   const delta = newEnd - oldEnd
   if (range.end <= start) return range
   if (range.start >= oldEnd) return { ...range, start: range.start + delta, end: range.end + delta, quote: range.quote }
-  const nextStart = Math.min(range.start, start)
-  const nextEnd = range.end >= oldEnd ? range.end + delta : newEnd
-  return { ...range, start: nextStart, end: nextEnd, quote: points(newText).slice(nextStart, nextEnd).join('') }
+  // A range that wholly contains the edit grows or shrinks with it; one that cuts into the
+  // edit cannot be carried exactly (returns null, the caller stops).
+  if (range.start > start || range.end < oldEnd) return null
+  const nextEnd = range.end + delta
+  return { ...range, end: nextEnd, quote: points(newText).slice(range.start, nextEnd).join('') }
 }
 
 // Finds the edited region of a paragraph inside another text that quotes it (a completed text
@@ -216,25 +224,38 @@ export function syncLectureParagraphs(documents, changes) {
           for (const annotation of teaching.annotations ?? []) {
             annotation.sourceRanges = annotation.sourceRanges?.map(range => {
               const carrier = range.paragraphId === change.paragraphId && carriers.get(range.textId)
-              return carrier ? remapRange(range, carrier.region, carrier.text) : range
+              const moved = carrier ? remapRange(range, carrier.region, carrier.text) : range
+              if (!moved) { unresolved.push(`${where} 标注 ${annotation.annotationId ?? ''} 切进了改动处`); return range }
+              return moved
             })
           }
         }
         for (const sentence of group.selectedLongSentences ?? []) {
           if (sentence.paragraphId !== change.paragraphId) continue
+          // Does this sentence cover the edit? Its source text sits once in the old paragraph.
+          const at = typeof sentence.sourceText === 'string' ? change.oldText.indexOf(sentence.sourceText) : -1
+          if (at === -1 || change.oldText.indexOf(sentence.sourceText, at + 1) !== -1) {
+            unresolved.push(`${where} 长难句 ${sentence.sentenceId} 在段落里定位不唯一`)
+            continue
+          }
+          const from = points(change.oldText.slice(0, at)).length
+          const to = from + points(sentence.sourceText).length
+          if (region.oldEnd < from || region.start > to) continue
           for (const key of ['sourceText', 'displayText']) {
             if (typeof sentence[key] !== 'string') continue
             const located = locateRegion(change.oldText, region, sentence[key])
             if (!located) {
-              if (sentence[key].includes(points(change.oldText).slice(region.start, region.oldEnd).join('') || '\u0000')) {
-                unresolved.push(`${where} 长难句 ${sentence.sentenceId} ${key}`)
-              }
+              unresolved.push(`${where} 长难句 ${sentence.sentenceId} ${key}`)
               continue
             }
             sentence[key] = spliceRegion(sentence[key], located, replacement)
             if (key === 'displayText' && sentence.underlineRanges) {
               const moved = { ...located, newEnd: located.start + points(replacement).length }
-              sentence.underlineRanges = sentence.underlineRanges.map(range => remapRange(range, moved, sentence.displayText))
+              sentence.underlineRanges = sentence.underlineRanges.map(range => {
+                const next = remapRange(range, moved, sentence.displayText)
+                if (!next) { unresolved.push(`${where} 长难句 ${sentence.sentenceId} 划线切进了改动处`); return range }
+                return next
+              })
             }
           }
         }
@@ -242,44 +263,6 @@ export function syncLectureParagraphs(documents, changes) {
     }
   }
   return unresolved
-}
-
-// Plain strings that quote edited text without offsets (evidence signals, option quotes). The
-// context-anchored window must match exactly once in a string; offsets elsewhere are left to the
-// final projection check, which stops the repair if anything still disagrees.
-export function syncQuotedStrings(documents, changes, skipKeys = new Set(['quote', 'start', 'end'])) {
-  let count = 0
-  const windows = changes.map(change => {
-    const region = codePointRegion(change.oldText, change.newText)
-    const a = points(change.oldText)
-    const b = points(change.newText)
-    const from = Math.max(0, region.start - 8)
-    return { old: a.slice(from, region.oldEnd + 8).join(''), next: [...a.slice(from, region.start), ...b.slice(region.start, region.newEnd), ...a.slice(region.oldEnd, region.oldEnd + 8)].join('') }
-  }).filter(window => window.old !== window.next && points(window.old).length >= 6)
-  const visit = node => {
-    if (Array.isArray(node)) return node.forEach((item, index) => {
-      if (typeof item === 'string') node[index] = replaceOnce(item)
-      else visit(item)
-    })
-    if (!node || typeof node !== 'object') return
-    for (const [key, value] of Object.entries(node)) {
-      if (skipKeys.has(key)) continue
-      if (typeof value === 'string') node[key] = replaceOnce(value)
-      else visit(value)
-    }
-  }
-  const replaceOnce = value => {
-    let out = value
-    for (const window of windows) {
-      const at = out.indexOf(window.old)
-      if (at === -1 || out.indexOf(window.old, at + 1) !== -1) continue
-      out = out.slice(0, at) + window.next + out.slice(at + window.old.length)
-      count++
-    }
-    return out
-  }
-  for (const document of Object.values(documents)) visit(document)
-  return count
 }
 
 // Candidate-bound sidecars keep their content; only the digests of the new candidate change.

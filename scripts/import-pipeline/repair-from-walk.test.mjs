@@ -4,7 +4,7 @@ import { applySpellingReview } from '../../server/paper-import/spellingReview.mj
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import {
   codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
-  rebindDigests, remapRange, syncLectureParagraphs, syncQuotedStrings,
+  rebindDigests, remapRange, syncLectureParagraphs,
 } from './lib-text-repair.mjs'
 import { classifyFindings, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
 
@@ -88,6 +88,7 @@ test('code-point regions move, requote and locate lecture ranges exactly', () =>
   equal(moved.start, 51)
   const over = remapRange({ start: 30, end: 42, quote: 'x' }, region, newText)
   equal(over.quote, Array.from(newText).slice(30, over.end).join(''))
+  equal(remapRange({ start: region.start + 1, end: 50, quote: 'x' }, region, newText), null)
   deepStrictEqual(remapRange({ start: 0, end: 7, quote: 'Numbers' }, region, newText), { start: 0, end: 7, quote: 'Numbers' })
   const completed = 'Numbers numbers are striking -- 22 in 1950. Then 😀 more.'
   const located = locateRegion(oldText, region, completed)
@@ -118,11 +119,22 @@ test('syncLectureParagraphs updates source and completed ranges and long sentenc
   deepStrictEqual(group.selectedLongSentences[0].underlineRanges[0], { start: 19, end: 23, quote: 'kind' })
 })
 
-test('syncQuotedStrings replaces unique quoted windows and leaves offsets alone', () => {
-  const documents = { a: { evidence: [{ signalText: 'was strong -- and kind', quote: 'strong -- and' }] } }
-  equal(syncQuotedStrings(documents, [{ oldText: 'He was strong -- and kind.', newText: 'He was strong – and kind.' }]), 1)
-  equal(documents.a.evidence[0].signalText, 'was strong – and kind')
-  equal(documents.a.evidence[0].quote, 'strong -- and')
+test('remapRange stops on a range that cuts into an edit and multi-edit steps stay exact', () => {
+  const oldText = 'Tom,Ann and Bob,Sue'
+  const first = 'Tom, Ann and Bob,Sue'
+  const region = codePointRegion(oldText, first)
+  equal(remapRange({ start: 3, end: 6, quote: ',An' }, { start: 2, oldEnd: 4, newEnd: 5 }, 'To – Ann'), null)
+  deepStrictEqual(remapRange({ start: 8, end: 11, quote: 'and' }, region, first), { start: 9, end: 12, quote: 'and' })
+  const review = { schemaVersion: 'source-text-review-v3', targets: [target('/groups/0/blocks/0/content/0/text', oldText)] }
+  const { changes } = planReviewTextEdits(review, new Set(['T3.no-space-after-punctuation']))
+  deepStrictEqual(changes[0].steps, [oldText, first, 'Tom, Ann and Bob, Sue'])
+  const documents = { 'analysis-reading-a.json': { groups: { g: { teachingContent: { sourceTextId: 'src', completedSourceTexts: [],
+    annotations: [{ sourceRanges: [{ textId: 'src', paragraphId: 'p', start: 8, end: 11, quote: 'and' }] }] } } } } }
+  for (let step = 1; step < changes[0].steps.length; step++) {
+    deepStrictEqual(syncLectureParagraphs(documents, [{ paragraphId: 'p', oldText: changes[0].steps[step - 1], newText: changes[0].steps[step] }]), [])
+  }
+  deepStrictEqual(documents['analysis-reading-a.json'].groups.g.teachingContent.annotations[0].sourceRanges[0],
+    { textId: 'src', paragraphId: 'p', start: 9, end: 12, quote: 'and' })
 })
 
 test('paragraphChangesFor needs one exact home for each edited run', () => {

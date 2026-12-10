@@ -19,7 +19,7 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import {
   TEXT_REPAIR_RULES, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
-  syncLectureParagraphs, syncQuotedStrings,
+  syncLectureParagraphs,
 } from './lib-text-repair.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, runNode, softPublish } from './repair.mjs'
@@ -27,6 +27,8 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
 const REVIEW_FILE = 'spelling-review-v1.json'
+// Passage text runs; stems and options are not passage paragraphs.
+const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
 // Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
 const NOT_YET = {
@@ -83,7 +85,7 @@ export function textFindingFixed(finding, changes) {
   if (!excerpt) return false
   return changes.some(change => change.edits.some(edit => {
     const near = normalize(change.oldText.slice(Math.max(0, edit.start - 4), edit.start + edit.before.length + 4))
-    return near.length >= 3 && (excerpt.includes(near) || near.includes(excerpt))
+    return near.length >= 6 && excerpt.includes(near)
   }))
 }
 
@@ -153,7 +155,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     const questionId = `question:${paperId}:${finding.detail.questionNo}`
     const official = materialization.answers.find(answer => answer.questionId === questionId)?.value
     const corrected = finding.detail.suggested
-    if (typeof official !== 'string' || typeof corrected !== 'string' || official.toLowerCase() !== corrected.toLowerCase()) {
+    if (typeof official !== 'string' || corrected !== official.charAt(0).toLowerCase() + official.slice(1) || corrected === official) {
       owner.push({ key: finding.key, reason: '答案原文或建议值对不上，交 Owner' })
       continue
     }
@@ -194,6 +196,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   let identity = null
   let policyUpgraded = false
+  let reboundFiles = new Set()
   if (changes.length) {
     next.reviewedAt = new Date().toISOString()
     applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), null)
@@ -209,26 +212,30 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     // One paragraph change per edited run, so every region stays a single exact splice.
     const paragraphs = passageParagraphs(sealed)
     const unresolved = []
-    for (const change of changes) {
-      for (const paragraphChange of paragraphChangesFor(paragraphs, [change])) {
-        unresolved.push(...syncLectureParagraphs(documents, [paragraphChange]))
-        paragraphs.set(paragraphChange.paragraphId, paragraphChange.newText)
+    for (const change of changes.filter(item => PASSAGE_TARGET.test(item.jsonPointer))) {
+      for (let step = 1; step < change.steps.length; step++) {
+        const single = { jsonPointer: change.jsonPointer, oldText: change.steps[step - 1], newText: change.steps[step] }
+        for (const paragraphChange of paragraphChangesFor(paragraphs, [single])) {
+          unresolved.push(...syncLectureParagraphs(documents, [paragraphChange]))
+          paragraphs.set(paragraphChange.paragraphId, paragraphChange.newText)
+        }
       }
     }
-    if (unresolved.length) fail(`讲评引用了改动处但定位不唯一：${unresolved.join('，')}`)
-    syncQuotedStrings(documents, changes)
+    if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
 
     // 3. Rebind candidate-bound sidecars.
     const oldIdentity = candidateIdentity(sealed)
     identity = candidateIdentity(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
     const rebound = []
+    reboundFiles = new Set()
     for (const file of jsonFiles(bundle).filter(name => !NOT_REBOUND.test(name))) {
       const bytes = readFileSync(path.join(bundle, file), 'utf8')
       const text = rebindDigests(bytes, pairs)
       if (text !== bytes) {
         writeFileSync(path.join(bundle, file), text)
         rebound.push({ file, before: createHash('sha256').update(bytes).digest('hex'), after: createHash('sha256').update(text).digest('hex') })
+        reboundFiles.add(file)
       }
     }
     // Files that record another rebound file's hash (listening review → its rule evidence).
@@ -236,7 +243,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     for (const file of jsonFiles(bundle).filter(name => !NOT_REBOUND.test(name))) {
       const bytes = readFileSync(path.join(bundle, file), 'utf8')
       const text = rebindDigests(bytes, hashPairs)
-      if (text !== bytes) writeFileSync(path.join(bundle, file), text)
+      if (text !== bytes) { writeFileSync(path.join(bundle, file), text); reboundFiles.add(file) }
     }
   }
   const lectureFiles = []
@@ -246,7 +253,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded }
+  return { fixed, skipped, owner, changes, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
 }
 
 function freezeAndCheck({ bundle, sealed, base, applied }) {
@@ -257,6 +264,8 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   runNode('freeze-products.mjs', '--paper-dir', bundle, '--parallel')
   const after = listPdfs()
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) fail('重冻后的 PDF 款式与原版不同')
+  const moved = Object.keys(before).filter(name => before[name] !== after[name])
+  if (moved.length) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
   if (!applied.changes.length) {
@@ -267,7 +276,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
   const declared = file => file.startsWith('products/') || applied.lectureFiles.includes(file)
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
-    || (applied.changes.length && (file === REVIEW_FILE || !NOT_REBOUND.test(file)))
+    || (applied.changes.length && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.policyUpgraded && file === 'config.json')
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
@@ -300,6 +309,11 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const directory = work ?? path.join(homedir(), '.cache', 'eqbank', 'repair-from-walk', paperId,
     `${report.revisionId}-r${round}-${sha256(bytes).slice(7, 19)}`)
   const resultFile = path.join(directory, 'result.json')
+  const identity = { paperId, baseRevisionId: report.revisionId, walkFindingsSha256: sha256(bytes), round }
+  const requestFile = path.join(directory, 'request.json')
+  if (existsSync(requestFile) && JSON.stringify(readJson(requestFile)) !== JSON.stringify(identity)) {
+    fail('工作目录属于另一份走查输入，换一个 --work 目录')
+  }
   const done = readUploadReceipt(resultFile)
   if (done) return done
   mkdirSync(directory, { recursive: true })
@@ -323,7 +337,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       : await prepareSealedCandidate(directory, paperId)
     if (!base) fail('dry run 需要 work/sealed 里已取回的封存版本')
     if (base.id !== report.revisionId) fail(`线上最新版本是 ${base.id}，不是走查的 ${report.revisionId}；先重新走查`)
-    writeFileSync(path.join(directory, 'request.json'), jsonText({ paperId, baseRevisionId: base.id, walkFindingsSha256: sha256(bytes), round }))
+    writeFileSync(requestFile, jsonText(identity))
     const ready = path.join(directory, 'ready')
     rmSync(ready, { recursive: true, force: true })
     const staging = mkdtempSync(path.join(directory, '.apply-'))
