@@ -86,7 +86,8 @@ export function flushOutbox(userId: string | null | undefined): Promise<void> {
         }
         if (response.ok) remove(item.id)
         // 登录过期、限流：后面的也发不出去，停。服务器出错：可能只是这一条的问题，留着它、接着发后面的（审查 Nit 7）。
-        else if (response.status === 401 || response.status === 429) return
+        // 502/503/504 是整个服务暂时不可用，也停，别每次把 200 条都发一遍。
+        else if ([401, 429, 502, 503, 504].includes(response.status)) return
         else if (retryable(response.status)) continue
         else {
           console.warn(`[listening-outbox] 服务器拒收一条作答（${response.status}），已丢弃`)

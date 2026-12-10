@@ -183,6 +183,8 @@ export function ensureListeningAttemptsShape(db) {
       PRIMARY KEY (user_id, learner, family)
     );
   `)
+  // 跑过本分支早期结构的开发库：补上后加的列。
+  addColumn(db, 'question_state', 'practice_stem_type', 'TEXT')
 }
 
 // ---------- 从日志重算（线上写入和重建脚本共用） ----------

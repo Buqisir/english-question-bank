@@ -40,7 +40,9 @@ export function ensureFreshState(db, userId, snapshot, openWritable, { maxRows =
   if (stateIsCurrent(db, userId, labelsVersion)) return false
   const rows = db.prepare(`SELECT (SELECT COUNT(*) FROM listening_attempts WHERE user_id = ?)
     + (SELECT COUNT(*) FROM listening_dictations WHERE user_id = ?) AS n`).get(userId, userId).n
-  if (rows > maxRows) return false
+  // 从没算过的人（没有 meta 行）不设上限，否则在他下次写入前错题和进度会是空的。
+  const computed = db.prepare('SELECT 1 FROM practice_state_meta WHERE user_id = ? LIMIT 1').get(userId)
+  if (computed && rows > maxRows) return false
   const writable = openWritable()
   try {
     // 读请求里也会写：别人（重建脚本、另一个写请求）拿着写锁时等一会儿，不直接 500（审查 Nit 5）。
