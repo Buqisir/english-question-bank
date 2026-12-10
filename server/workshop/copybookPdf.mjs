@@ -54,7 +54,9 @@ export function planCopybookPdf({ layout, students }) {
     throw new CopybookPdfError(`每人一张一次最多 ${COPYBOOK_MAX_STUDENTS} 人。`, 400, 'copybook_too_many_students')
   }
   const copies = Math.max(1, students.length)
-  const totalPages = pagesPerCopy * copies
+  // 挖空答案页 print once, after all copies.
+  const answerPages = Number.isInteger(layout?.answerPrintCount) ? layout.answerPrintCount : 0
+  const totalPages = pagesPerCopy * copies + answerPages
   if (totalPages > COPYBOOK_MAX_PAGES) {
     throw new CopybookPdfError(
       `一次最多生成 ${COPYBOOK_MAX_PAGES} 页，这次需要 ${totalPages} 页。请减少学生或内容。`,

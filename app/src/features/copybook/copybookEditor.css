@@ -434,3 +434,10 @@
 .copybook-sentence-chips .eqb-chip {
   max-width: 100%;
 }
+
+/* 整张的限时、装订、打印、答案：各一行下拉，默认态一屏看完。 */
+.copybook-paper-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+}

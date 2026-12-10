@@ -16,6 +16,7 @@ import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
 import { TextAreaField, TextField } from '../../shared-ui/Field.tsx'
+import { OptionSelectField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
 import { fetchQuestionGroups } from '../../services/questionGroups.ts'
@@ -41,17 +42,21 @@ const LAYOUT_NAMES: Record<CopybookBlock['layout'], string> = {
 const SAVE_DELAY_MS = 800
 
 type Option<T extends string> = readonly [T, string]
-const LAYOUT_OPTIONS: Option<CopybookBlock['layout']>[] = [
-  ['trace', '描红'], ['copy', '临摹'], ['write', '抄写'], ['recall', '默写'], ['cloze', '挖空'], ['sentences', '逐句'], ['fade', '渐隐'],
-]
+// 基础 four stay as phase 1 showed them; the phase 2 layouts sit in their own row.
+const BASIC_LAYOUTS: Option<CopybookBlock['layout']>[] = [['trace', '描红'], ['copy', '临摹'], ['write', '抄写'], ['recall', '默写']]
+const ADVANCED_LAYOUTS: Option<CopybookBlock['layout']>[] = [['cloze', '挖空'], ['sentences', '逐句'], ['fade', '渐隐']]
+const LAYOUT_OPTIONS = [...BASIC_LAYOUTS, ...ADVANCED_LAYOUTS]
 const HINT_OPTIONS: Option<CopybookBlock['hint']>[] = [['none', '不提示'], ['first', '首字母']]
 const STEP_OPTIONS: Option<CopybookBlock['steps']>[] = [['model', '范字 · 空行'], ['modelTrace', '范字 · 描 · 空行']]
-const TIMER_OPTIONS: Option<'off' | 'record' | '10' | '15' | '20' | '30'>[] = [
-  ['off', '不限时'], ['record', '只记用时'], ['10', '10 分钟'], ['15', '15 分钟'], ['20', '20 分钟'], ['30', '30 分钟'],
+type TimerValue = 'off' | 'record' | '10' | '15' | '20' | '30'
+const TIMER_OPTIONS: ChoiceOption<TimerValue>[] = [
+  { value: 'off', label: '不限时' }, { value: 'record', label: '只记用时' }, { value: '10', label: '10 分钟' },
+  { value: '15', label: '15 分钟' }, { value: '20', label: '20 分钟' }, { value: '30', label: '30 分钟' },
 ]
-const WEEK_OPTIONS: Option<'sheet' | 'week'>[] = [['sheet', '一张'], ['week', '一周练字册']]
-const FOLD_OPTIONS: Option<CopybookRecipe['paper']['fold']>[] = [['none', 'A4 单页'], ['a3', 'A3 对折小册']]
-const DAY_OPTIONS: Option<string>[] = COPYBOOK_DAY_NAMES.map((name, index) => [String(index + 1), name] as const)
+const WEEK_OPTIONS: ChoiceOption<'sheet' | 'week'>[] = [{ value: 'sheet', label: '一张' }, { value: 'week', label: '一周练字册' }]
+const FOLD_OPTIONS: ChoiceOption<CopybookRecipe['paper']['fold']>[] = [{ value: 'none', label: 'A4 单页' }, { value: 'a3', label: 'A3 对折小册' }]
+const ANSWER_OPTIONS: ChoiceOption<'on' | 'off'>[] = [{ value: 'on', label: '最后印一页' }, { value: 'off', label: '不印' }]
+const DAY_OPTIONS: ChoiceOption<string>[] = COPYBOOK_DAY_NAMES.map((name, index) => ({ value: String(index + 1), label: name }))
 const RULE_OPTIONS: Option<CopybookBlock['rule']>[] = [['four', '四线格'], ['single', '单横线']]
 const SIZE_OPTIONS: Option<CopybookBlock['size']>[] = [['exam', '考场'], ['standard', '标准'], ['large', '大字']]
 const INK_OPTIONS: Option<CopybookBlock['ink']>[] = [['grey', '灰'], ['red', '浅红']]
@@ -149,6 +154,8 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
   useEffect(() => { void ensurePaperFonts(recipe).catch(() => undefined) }, [recipe])
 
   const layout = useMemo(() => layoutCopybook(recipe, { preview: true }), [recipe])
+  // The answer page shows after the copybook's own pages, as it prints.
+  const previewLayout = useMemo(() => ({ ...layout, pages: [...layout.pages, ...layout.answerPages] }), [layout])
 
   // Save shortly after each change: create on the first change, then PUT
   // with the revision we last saw. One request at a time: a change made while
@@ -344,7 +351,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
               <p className="copybook-empty">{narrow ? '点下面「＋ 素材」，加一段英文到纸上。' : '从左边选素材，或者自己输入一段英文。'}</p>
             )}
             <CopybookPaper
-              layout={layout}
+              layout={previewLayout}
               selectedId={selectedId}
               describeBlock={(id) => {
                 const block = recipe.blocks.find(each => each.id === id)
@@ -362,6 +369,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
             {layout.errors.length > 0 && <p className="copybook-layout-error" role="alert">这张字帖有内容超出上限，打印前请删短一些。</p>}
             <p className="copybook-page-count">
               A4 · 共 {layout.pageCount} 页
+              {layout.answerPages.length > 0 && ` + 答案 ${layout.answerPages.length} 页`}
               {recipe.paper.fold === 'a3' && ` · 打印成 ${bookletSides(layout.pageCount).total / 4} 张 A3 双面`}
             </p>
           </div>
@@ -507,9 +515,10 @@ function BlockStylePanel({ block, recipe, narrow, onPatch, onPaper, onToggleBlan
   onToggleBlank: (index: number) => void
 }) {
   const hand = block && ['trace', 'copy', 'write', 'cloze', 'sentences', 'fade'].includes(block.layout)
-  const traceInk = block && (block.layout === 'trace' || block.layout === 'fade' || (block.layout === 'sentences' && block.steps === 'modelTrace') || (block.layout === 'cloze' && block.hint === 'first'))
+  const traceInk = block && (block.layout === 'trace' || block.layout === 'fade' || (block.layout === 'sentences' && block.steps === 'modelTrace'))
   const days = blockDays(recipe)
-  const timerValue = !recipe.paper.timer ? 'off' : recipe.paper.timer.minutes ? String(recipe.paper.timer.minutes) : 'record'
+  const timerValue = (!recipe.paper.timer ? 'off' : recipe.paper.timer.minutes ? String(recipe.paper.timer.minutes) : 'record') as TimerValue
+  const hasCloze = recipe.blocks.some(each => each.layout === 'cloze')
   const lines = block && (block.layout === 'write' || block.layout === 'recall') ? blockLineCount(block) : null
   return (
     <div className="copybook-panel">
@@ -517,7 +526,8 @@ function BlockStylePanel({ block, recipe, narrow, onPatch, onPaper, onToggleBlan
       {!block && <p className="copybook-panel-note">点纸上的一段来改版式。</p>}
       {block && (
         <>
-          <ChipGroup label="版式" options={LAYOUT_OPTIONS} value={block.layout} onChange={layout => onPatch({ layout })} />
+          <ChipGroup label="版式" options={BASIC_LAYOUTS} value={block.layout} onChange={layout => onPatch({ layout })} />
+          <ChipGroup label="进阶" options={ADVANCED_LAYOUTS} value={block.layout} onChange={layout => onPatch({ layout })} />
           {block.layout === 'cloze' && <ClozeOptions block={block} narrow={narrow} onPatch={onPatch} onToggleBlank={onToggleBlank} />}
           {block.layout === 'sentences' && <ChipGroup label="每句" options={STEP_OPTIONS} value={block.steps} onChange={steps => onPatch({ steps })} />}
           {(block.layout === 'sentences' || block.layout === 'fade') && <SentencePicker block={block} onPatch={onPatch} />}
@@ -531,8 +541,9 @@ function BlockStylePanel({ block, recipe, narrow, onPatch, onPaper, onToggleBlan
           )}
           {traceInk && <ChipGroup label="描红色" options={INK_OPTIONS} value={block.ink} onChange={ink => onPatch({ ink })} />}
           {recipe.paper.week && (
-            <ChipGroup
+            <OptionSelectField
               label="放在哪天"
+              layout="inline"
               options={DAY_OPTIONS}
               value={String(days[recipe.blocks.indexOf(block)] ?? 1)}
               onChange={day => onPatch({ day: Number(day) })}
@@ -558,19 +569,32 @@ function BlockStylePanel({ block, recipe, narrow, onPatch, onPaper, onToggleBlan
       )}
       <hr className="copybook-divider" />
       <ChipGroup label="整张 · 字体" options={FONT_OPTIONS} value={recipe.paper.font} onChange={font => onPaper({ font })} />
-      <ChipGroup
-        label="限时抄写"
-        options={TIMER_OPTIONS}
-        value={timerValue}
-        onChange={value => onPaper({ timer: value === 'off' ? null : { minutes: value === 'record' ? null : Number(value) } })}
-      />
-      <ChipGroup
-        label="装订"
-        options={WEEK_OPTIONS}
-        value={recipe.paper.week ? 'week' : 'sheet'}
-        onChange={value => onPaper({ week: value === 'week' })}
-      />
-      <ChipGroup label="打印" options={FOLD_OPTIONS} value={recipe.paper.fold} onChange={fold => onPaper({ fold })} />
+      <div className="copybook-paper-options">
+        <OptionSelectField
+          label="限时"
+          layout="inline"
+          options={TIMER_OPTIONS}
+          value={timerValue}
+          onChange={value => onPaper({ timer: value === 'off' ? null : { minutes: value === 'record' ? null : Number(value) } })}
+        />
+        <OptionSelectField
+          label="装订"
+          layout="inline"
+          options={WEEK_OPTIONS}
+          value={recipe.paper.week ? 'week' : 'sheet'}
+          onChange={value => onPaper({ week: value === 'week' })}
+        />
+        <OptionSelectField label="打印" layout="inline" options={FOLD_OPTIONS} value={recipe.paper.fold} onChange={fold => onPaper({ fold })} />
+        {hasCloze && (
+          <OptionSelectField
+            label="答案"
+            layout="inline"
+            options={ANSWER_OPTIONS}
+            value={recipe.paper.answerKey ? 'on' : 'off'}
+            onChange={value => onPaper({ answerKey: value === 'on' })}
+          />
+        )}
+      </div>
       {recipe.paper.fold === 'a3' && <p className="copybook-panel-note">A3 横向双面打印，选「短边翻转」，整叠对折就是小册。</p>}
     </div>
   )
@@ -591,11 +615,11 @@ function ClozeOptions({ block, narrow, onPatch, onToggleBlank }: {
       <div className="copybook-option" role="group" aria-label="挖哪些词">
         <p className="copybook-option-label">挖哪些词 · 已挖 {block.blanks.length} 个</p>
         <div className="copybook-chips">
-          {block.answerWords.length > 0 && <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: block.answerWords })}>挖答案位</Button>}
-          <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: connectiveBlanks(block.text) })}>挖连接词</Button>
-          <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: everyNthBlanks(block.text, 5, 'A') })}>每 5 词挖 1 · A 卷</Button>
-          <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: everyNthBlanks(block.text, 5, 'B') })}>B 卷</Button>
-          <Button size="sm" tone="quiet" disabled={!block.blanks.length} onClick={() => onPatch({ blanks: [] })}>清空</Button>
+          {block.answerWords.length > 0 && <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: block.answerWords, variant: null })}>挖答案位</Button>}
+          <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: connectiveBlanks(block.text), variant: null })}>挖连接词</Button>
+          <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: everyNthBlanks(block.text, 5, 'A'), variant: 'A' })}>每 5 词挖 1 · A 卷</Button>
+          <Button size="sm" tone="quiet" onClick={() => onPatch({ blanks: everyNthBlanks(block.text, 5, 'B'), variant: 'B' })}>B 卷</Button>
+          <Button size="sm" tone="quiet" disabled={!block.blanks.length} onClick={() => onPatch({ blanks: [], variant: null })}>清空</Button>
         </div>
         {!narrow && <p className="copybook-panel-note">也可以直接在纸上点词，挖掉或补回。</p>}
       </div>

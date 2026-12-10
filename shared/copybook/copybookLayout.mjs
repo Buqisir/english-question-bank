@@ -45,6 +45,9 @@ export const COPYBOOK_PAGE = Object.freeze({
   sentenceGap: 2.5,
   // Margin numbers (sentence ①, word-count ticks) and their size.
   marginSize: 2.6,
+  blankNumberSize: 2.1,
+  // 答案页: block heading and answer lines.
+  answerGap: 4,
 })
 
 // 挖空: a blank is wider than the printed word, since a student's hand runs
@@ -368,18 +371,34 @@ function blockUnits(block, context = {}) {
     const blanks = new Set(block.blanks)
     const { lines, blankWidth } = clozeLines(block.text, size, index => blanks.has(index), handWidth())
     const baseline = guideLines(rule, pitch).solid[0]
-    for (const tokens of lines) {
+    const numberSize = COPYBOOK_PAGE.blankNumberSize
+    let number = 0
+    lines.forEach((tokens, line) => {
       const placed = placeTokens(tokens, size, token => blanks.has(token.index), blankWidth)
       const items = ruleRow(0, placed.runs.map(run => ({ ...handText(0, run.text, 'dark'), x: x + HAND_INSET + run.x })))
       for (const hole of placed.holes) {
+        number += 1
         items.push({ type: 'gap', dy: baseline, x: x + HAND_INSET + hole.x, width: hole.width, tone: 'blank' })
-        if (block.hint === 'first') items.push({ ...handText(0, Array.from(hole.token.core)[0], block.ink), x: x + HAND_INSET + hole.x + 0.6 })
+        // The blank's number (答案页 lists answers by it), small, just under the stroke at its right end.
+        const label = String(number)
+        items.push({
+          type: 'serif', dy: baseline + 0.35, x: x + HAND_INSET + hole.x + hole.width - textWidthEm(label, 'serif') * numberSize,
+          text: label, italic: false, size: numberSize, lineHeight: numberSize, role: 'blank-number',
+        })
+        // 首字母 is read, not traced: printed in the muted ink so it stays legible (≥ 4.5:1).
+        if (block.hint === 'first') items.push({ ...handText(0, Array.from(hole.token.core)[0], 'hint'), x: x + HAND_INSET + hole.x + 0.6 })
+      }
+      if (line === 0 && block.variant) {
+        items.push({
+          type: 'serif', dy: baseline - baselineOffset('serif', COPYBOOK_PAGE.marginSize, COPYBOOK_PAGE.marginSize),
+          x: x - 6, text: `${block.variant}卷`, italic: false, size: COPYBOOK_PAGE.marginSize, lineHeight: COPYBOOK_PAGE.marginSize, role: 'number',
+        })
       }
       for (const word of placed.words) {
         items.push({ type: 'word', dy: 0, x: x + HAND_INSET + word.x, width: word.width, height: pitch, index: word.index, text: word.text, blank: blanks.has(word.index) })
       }
       units.push({ height: pitch, items })
-    }
+    })
     if (!lines.length) units.push({ height: pitch, items: ruleRow(0) })
     return units
   }
@@ -601,5 +620,53 @@ export function layoutCopybook(input, { preview = false } = {}) {
   if (!page) newPage(true, paper.week ? 1 : null, 0)
   for (const each of pages) each.count = pages.length
   const printPageCount = paper.fold === 'a3' ? bookletSides(pages.length).total : pages.length
-  return { recipe, pages, pageCount: pages.length, printPageCount, errors }
+  const answerPages = paper.answerKey ? layoutAnswers(recipe) : []
+  // Answer pages print once after every copy; in A3 they pair up on a side.
+  const answerPrintCount = paper.fold === 'a3' ? Math.ceil(answerPages.length / 2) * 2 : answerPages.length
+  return { recipe, pages, pageCount: pages.length, printPageCount, answerPages, answerPrintCount, errors }
+}
+
+// 答案页 for 挖空: per 挖空 block with blanks, 「第 N 段 · A 卷」 then the
+// answers in blank order, 「1 However   2 First …」, in the printed serif.
+export function answerEntries(recipe) {
+  return recipe.blocks.flatMap((block, position) => {
+    if (block.layout !== 'cloze' || !block.blanks.length) return []
+    const words = copybookWords(block.text)
+    const label = [`第 ${position + 1} 段`, block.variant ? `${block.variant} 卷` : '', block.source?.kind === 'bank' ? block.source.label : '']
+      .filter(Boolean).join(' · ')
+    return [{ blockId: block.id, label, answers: block.blanks.map(index => words[index]?.core).filter(Boolean) }]
+  })
+}
+
+function layoutAnswers(recipe) {
+  const entries = answerEntries(recipe)
+  if (!entries.length) return []
+  const pages = []
+  let page = null
+  let y = 0
+  const newPage = () => {
+    page = { number: pages.length + 1, items: [], blocks: [], day: null, timer: null, answer: true }
+    pages.push(page)
+    y = COPYBOOK_PAGE.bodyTop
+  }
+  newPage()
+  const line = COPYBOOK_PAGE.serifLineHeight
+  for (const entry of entries) {
+    // A number stays with its word and the dot with the answer before it.
+    const body = serifLines(entry.answers.map((answer, index) => `${index + 1}\u00a0${answer}`).join('\u00a0· '))
+    const height = line * (1 + body.length)
+    if (y + Math.min(height, 3 * line) > COPYBOOK_PAGE.bodyBottom && page.items.length) newPage()
+    if (page.items.length) y += COPYBOOK_PAGE.answerGap
+    const rows = [{ text: entry.label, role: 'answer-heading' }, ...body.map(text => ({ text, role: 'answer' }))]
+    for (const row of rows) {
+      if (y + line > COPYBOOK_PAGE.bodyBottom) newPage()
+      page.items.push({
+        type: 'serif', x: COPYBOOK_PAGE.contentLeft, y, text: row.text, italic: false,
+        size: COPYBOOK_PAGE.serifSize, lineHeight: line, role: row.role, blockId: entry.blockId,
+      })
+      y += line
+    }
+  }
+  for (const each of pages) each.count = pages.length
+  return pages
 }

@@ -6,8 +6,8 @@
 //
 // Version 2 (phase 2, 2026-12-10) adds the layouts 挖空默写 (cloze),
 // 好句逐句练 (sentences) and 渐隐 (fade), the block fields blanks, hint,
-// answerWords, picks, steps and day, and the paper fields timer (限时抄写),
-// week (一周练字册) and fold (A3 对折). A version 1 recipe reads as version 2
+// answerWords, picks, steps, day and variant, and the paper fields timer
+// (限时抄写), week (一周练字册), fold (A3 对折) and answerKey (挖空答案页). A version 1 recipe reads as version 2
 // with every new field at its default, so saved phase-1 copybooks print the
 // same; validate always returns version 2.
 
@@ -28,6 +28,8 @@ export const COPYBOOK_HINTS = Object.freeze(['none', 'first'])
 // 好句逐句练: each sentence as 范字 then 空行, or 范字, 描一遍, 空行.
 export const COPYBOOK_STEPS = Object.freeze(['model', 'modelTrace'])
 export const COPYBOOK_FOLDS = Object.freeze(['none', 'a3'])
+// 每 N 词挖 1 的 A 卷 / B 卷 (null: blanks picked another way).
+export const COPYBOOK_VARIANTS = Object.freeze(['A', 'B'])
 export const COPYBOOK_DAY_NAMES = Object.freeze(['周一', '周二', '周三', '周四', '周五', '周六', '周日'])
 export const COPYBOOK_SOURCE_PARTS = Object.freeze(['modelEssay', 'passage', 'filledText', 'sentence', 'transcript'])
 
@@ -63,6 +65,7 @@ const BLOCK_DEFAULTS = Object.freeze({
   picks: null,
   steps: 'model',
   day: null,
+  variant: null,
 })
 
 export function defaultCopybookRecipe(title = '字帖') {
@@ -70,7 +73,7 @@ export function defaultCopybookRecipe(title = '字帖') {
     schemaVersion: COPYBOOK_SCHEMA_VERSION,
     tool: COPYBOOK_TOOL,
     title,
-    paper: { size: 'A4', font: 'gel', nameField: 'blank', timer: null, week: false, fold: 'none' },
+    paper: { size: 'A4', font: 'gel', nameField: 'blank', timer: null, week: false, fold: 'none', answerKey: true },
     blocks: [],
   }
 }
@@ -283,6 +286,7 @@ export function validateCopybookRecipe(raw) {
         : readIndexes(block.picks, copybookSentences(text).length, COPYBOOK_LIMITS.picks, errors, `${where}.picks`),
       steps: oneOf(block.steps, COPYBOOK_STEPS, BLOCK_DEFAULTS.steps),
       day: readDay(block.day, errors, where),
+      variant: COPYBOOK_VARIANTS.includes(block.variant) ? block.variant : null,
     }
   })
   if (total > COPYBOOK_LIMITS.totalText) errors.push(`全部文字超过 ${COPYBOOK_LIMITS.totalText} 字符`)
@@ -297,6 +301,8 @@ export function validateCopybookRecipe(raw) {
       timer: readTimer(paper.timer, errors),
       week: paper.week === true,
       fold: oneOf(paper.fold, COPYBOOK_FOLDS, 'none'),
+      // 挖空的答案页：默认印（规划线程 12-10）。
+      answerKey: paper.answerKey !== false,
     },
     blocks,
   }

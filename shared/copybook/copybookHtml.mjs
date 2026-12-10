@@ -65,7 +65,9 @@ export const COPYBOOK_CSS = `
 .copybook-sheet .cb-hand.ink-dark { color: var(--cb-ink); }
 .copybook-sheet .cb-hand.ink-greyFaint { color: ${COPYBOOK_COLORS.greyFaint}; }
 .copybook-sheet .cb-hand.ink-redFaint { color: ${COPYBOOK_COLORS.redFaint}; }
+.copybook-sheet .cb-hand.ink-hint { color: ${COPYBOOK_COLORS.muted}; }
 .copybook-sheet .cb-margin { color: ${COPYBOOK_COLORS.muted}; }
+.copybook-sheet .cb-serif[data-role='answer-heading'] { font-weight: 700; }
 .copybook-sheet .cb-timer { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.bodyTop - 1)}; height: ${mm(COPYBOOK_PAGE.timerStrip - 2)}; display: flex; align-items: flex-end; gap: 7mm; font-family: ${paperFontStack}; font-size: 3.3mm; line-height: 1.2; }
 .copybook-sheet .cb-timer i { display: inline-block; width: 11mm; border-bottom: 0.2mm solid var(--cb-ink); margin: 0 1mm; }
 .copybook-sheet .cb-timer .cb-timer-note { margin-left: auto; color: ${COPYBOOK_COLORS.muted}; font-size: 2.8mm; }
@@ -111,7 +113,8 @@ function textItem(item, handStack) {
   if (item.type === 'hand') {
     return `<p class="cb-line cb-hand ink-${item.ink}" data-block-id="${escapeHtml(item.blockId)}" style="${box};font-family:${handStack.replace(/'/gu, '&#39;')}">${escapeHtml(item.text)}</p>`
   }
-  const margin = item.role ? ` cb-margin" data-role="${item.role}` : ''
+  const muted = item.role === 'tick' || item.role === 'number' || item.role === 'blank-number'
+  const margin = item.role ? `${muted ? ' cb-margin' : ''}" data-role="${item.role}` : ''
   return `<p class="cb-line cb-serif${item.italic ? ' is-italic' : ''}${margin}" data-block-id="${escapeHtml(item.blockId)}" style="${box}">${escapeHtml(item.text)}</p>`
 }
 
@@ -164,10 +167,12 @@ function renderPageList(layout, { student = null } = {}) {
   return pages.map(page => [
     `<section class="workshop-print-page copybook-page" data-copybook-page="${page.number}">`,
     guidesSvg(page.items),
-    `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)}${dayLabel(page)}</h1>${nameField(recipe, student)}</header>`,
+    page.answer
+      ? `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)} · 答案</h1></header>`
+      : `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)}${dayLabel(page)}</h1>${nameField(recipe, student)}</header>`,
     timerStrip(page),
     ...page.items.filter(item => item.type === 'hand' || item.type === 'serif').map(item => textItem(item, handStack)),
-    `<footer class="cb-foot"><span>${escapeHtml(source)}</span><span>第 ${page.number} / ${page.count} 页</span></footer>`,
+    `<footer class="cb-foot"><span>${escapeHtml(source)}</span><span>${page.answer ? '答案 · ' : ''}第 ${page.number} / ${page.count} 页</span></footer>`,
     '</section>',
   ].join(''))
 }
@@ -183,6 +188,14 @@ export function renderCopybookDocumentHtml(recipe, { students = null, fontUrls =
   const copies = students?.length
     ? students.map(student => `<div data-workshop-print-student="${escapeHtml(student.id ?? '')}">${render(layout, { student })}</div>`)
     : [`<div data-workshop-print-student="">${render(layout)}</div>`]
+  // 挖空答案页: once, after every copy (also after 每人一张).
+  if (layout.answerPages.length) {
+    const answers = renderPageList({ ...layout, pages: layout.answerPages })
+    const sides = booklet
+      ? Array.from({ length: Math.ceil(answers.length / 2) }, (_, side) => `<div class="cb-a3">${answers[2 * side]}${answers[2 * side + 1] ?? blankPage(0)}</div>`)
+      : answers
+    copies.push(`<div data-workshop-print-answers="">${sides.join('\n')}</div>`)
+  }
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -195,6 +208,7 @@ ${copybookFontFaceCss(fontUrls)}
 html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .copybook-sheet [data-workshop-print-student] { break-after: page; page-break-after: always; }
 .copybook-sheet [data-workshop-print-student]:last-child { break-after: auto; page-break-after: auto; }
+.copybook-sheet [data-workshop-print-answers] { break-before: page; page-break-before: always; }
 ${COPYBOOK_CSS}
 </style>
 </head>

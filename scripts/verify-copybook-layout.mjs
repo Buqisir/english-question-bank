@@ -177,14 +177,15 @@ const assertInColumn = (items) => {
   const { ok, recipe, errors } = validateCopybookRecipe(v1)
   assert.equal(ok, true, errors.join())
   assert.equal(recipe.schemaVersion, 2)
-  assert.deepEqual(recipe.paper, { size: 'A4', font: 'pen', nameField: 'blank', timer: null, week: false, fold: 'none' })
+  assert.deepEqual(recipe.paper, { size: 'A4', font: 'pen', nameField: 'blank', timer: null, week: false, fold: 'none', answerKey: true })
   const block = recipe.blocks[0]
-  assert.deepEqual([block.blanks, block.hint, block.answerWords, block.picks, block.steps, block.day], [[], 'none', [], null, 'model', null])
+  assert.deepEqual([block.blanks, block.hint, block.answerWords, block.picks, block.steps, block.day, block.variant], [[], 'none', [], null, 'model', null, null])
   assert.deepEqual(block.source, v1.blocks[0].source)
   const before = layoutCopybook(v1)
   const after = layoutCopybook(recipe)
   assert.deepEqual(after.pages.map(page => page.items), before.pages.map(page => page.items))
   assert.equal(after.printPageCount, after.pageCount)
+  assert.deepEqual([after.answerPages, after.answerPrintCount], [[], 0])
   assert.ok(!before.pages.some(page => page.timer || page.day))
   assert.equal(validateCopybookRecipe({ ...v1, schemaVersion: 3 }).ok, false)
 }
@@ -241,7 +242,32 @@ const assertInColumn = (items) => {
   const printed = hand.filter(item => item.ink === 'dark').map(item => item.text).join(' ')
   const once = index => words.filter(word => word.core === words[index].core).length === 1
   for (const index of blanks.filter(once)) assert.ok(!new RegExp(`\\b${words[index].core}\\b`, 'u').test(printed), `blank printed: ${words[index].core}`)
-  assert.deepEqual(hand.filter(item => item.ink === 'grey').map(item => item.text), blanks.map(index => words[index].core[0]))
+  // 首字母 in the muted ink (read, not traced), whatever the trace ink is.
+  assert.deepEqual(hand.filter(item => item.ink === 'hint').map(item => item.text), blanks.map(index => words[index].core[0]))
+  assert.ok(!hand.some(item => item.ink === 'grey' || item.ink === 'red'))
+  // Each blank numbered 1…n under the right end of its stroke.
+  const numbers = items.filter(item => item.role === 'blank-number')
+  assert.deepEqual(numbers.map(item => item.text), blanks.map((_, at) => String(at + 1)))
+  numbers.forEach((item, at) => {
+    assert.ok(item.x >= gaps[at].x && item.x + textWidthEm(item.text, 'serif') * item.size <= gaps[at].x + gaps[at].width + 1e-9)
+    assert.ok(item.y > gaps[at].y)
+  })
+  // Answer page: once, listing the blanks by number; off when the teacher turns it off.
+  assert.equal(layout.answerPages.length, 1)
+  const answerText = layout.answerPages[0].items.map(item => item.text).join(' ')
+  assert.ok(answerText.startsWith('第 1 段'))
+  blanks.forEach((index, at) => assert.ok(answerText.includes(`${at + 1}\u00a0${words[index].core}`), words[index].core))
+  const off = layoutCopybook({ ...recipeWith(createCopybookBlock('c', { text: essay, layout: 'cloze', blanks })), paper: { answerKey: false } })
+  assert.deepEqual(off.answerPages, [])
+  const doc = renderCopybookDocumentHtml(layout.recipe, { students: [{ id: 's1', displayName: 'A' }, { id: 's2', displayName: 'B' }, { id: 's3', displayName: 'C' }] })
+  assert.equal(doc.match(/data-workshop-print-answers=""/gu).length, 1)
+  assert.ok(doc.lastIndexOf('data-workshop-print-student') < doc.indexOf('data-workshop-print-answers=""'))
+  assert.equal(doc.match(/class="workshop-print-page/gu).length, 3 * layout.pageCount + 1)
+  assert.equal(planCopybookPdf({ layout, students: [{}, {}, {}] }).totalPages, 3 * layout.pageCount + 1)
+  // A/B 卷 labelled in the margin and on the answer page.
+  const b = layoutCopybook(recipeWith(createCopybookBlock('v', { text: essay, layout: 'cloze', blanks: everyNthBlanks(essay, 5, 'B'), variant: 'B' })))
+  assert.ok(b.pages[0].items.some(item => item.role === 'number' && item.text === 'B卷'))
+  assert.ok(b.answerPages[0].items[0].text.includes('B 卷'))
   const picks = items.filter(item => item.type === 'word')
   assert.equal(picks.length, words.length)
   assert.deepEqual(picks.filter(item => item.blank).map(item => item.index), blanks)
