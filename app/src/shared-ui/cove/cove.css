@@ -85,12 +85,18 @@
 .eqb-cove-wx[data-wx='cloudy'] { background: linear-gradient(180deg, rgb(201 214 220 / 0.5), transparent 62%); }
 .eqb-cove-wx[data-wx='rain'] { background: linear-gradient(180deg, rgb(127 147 157 / 0.52), rgb(127 147 157 / 0.22)); }
 .eqb-cove-wx[data-wx='snow'] { background: linear-gradient(180deg, rgb(214 226 232 / 0.6), rgb(255 255 255 / 0.28)); }
-.eqb-cove-wx[data-wx='fog'] {
+/* 雾：浓的一层（.eqb-cove-fog）排在岸石和纪念物后面，只盖远景和水面；罩在最上面的只是一层薄纱 */
+.eqb-cove-fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
-    radial-gradient(120% 60% at 30% 56%, rgb(255 255 255 / 0.88), transparent 70%),
+    radial-gradient(120% 60% at 40% 50%, rgb(255 255 255 / 0.85), transparent 70%),
     radial-gradient(100% 50% at 82% 40%, rgb(255 255 255 / 0.75), transparent 70%),
-    rgb(244 248 250 / 0.38);
+    rgb(244 248 250 / 0.42);
 }
+
+.eqb-cove-wx[data-wx='fog'] { background: linear-gradient(180deg, rgb(244 248 250 / 0.3), rgb(244 248 250 / 0.12)); }
 
 .eqb-cove-cloud {
   position: absolute;
@@ -224,10 +230,18 @@
   .eqb-cove-rise { opacity: 0; }
 }
 
-/* 「静止」开关：画面右上角（天空那块，不挡潮池和纪念物），盖在罩子上面 */
-.eqb-cove-still {
+/* 「静止 / 继续」开关：画面右上角（天空那块，不挡潮池和纪念物），盖在罩子上面。
+ * 共用 Button（strong 墨字，中号高 32，触屏点击区扩到 44）；垫半透明白底，压在任何天色上都看得清又不抢画。
+ * 覆盖 button.css 里 strong 透明底的那条（.eqb-button[data-tone='strong']），所以选择器带上 .eqb-cove 提一档。 */
+.eqb-cove .eqb-cove-still {
   position: absolute;
   right: 8px;
   top: 8px;
   z-index: 5;
+  background: rgb(255 255 255 / 0.72);
+  color: var(--eqb-color-text);
+}
+
+.eqb-cove .eqb-cove-still:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.9);
 }
