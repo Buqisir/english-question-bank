@@ -22,6 +22,9 @@ import {
   submitMemberReport,
 } from './reports.mjs'
 
+import { grantKeepsakeWithContext, keepsakeEligible, requestTimeZone, scallopGrant } from '../my-space/keepsakes.mjs'
+import { keepsakeDay } from '../../shared/keepsakes/keepsakes.mjs'
+
 const BODY_LIMIT = 8_000
 const PAPER_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/
 
@@ -80,7 +83,7 @@ function route(method, pattern, handle, { access, json = false } = {}) {
           throw memberReportError(400, 'MEMBER_REPORT_INVALID', '请求正文不是有效的 JSON。')
         }
       }
-      context.sendJson(response, 200, await handle({ context, input, url, match }))
+      context.sendJson(response, 200, await handle({ request, context, input, url, match }))
     } catch (error) {
       if (response.destroyed) return
       if (error.code === 'TRANSLATION_CSRF') {
@@ -93,7 +96,7 @@ function route(method, pattern, handle, { access, json = false } = {}) {
   })
 }
 
-function submit({ context, input }) {
+function submit({ request, context, input }) {
   const report = normalizeReportInput(input)
   const sourceAssetVersion = withBank(context, db => livePublicVersion(db, report.paperId))
   if (!sourceAssetVersion) {
@@ -120,7 +123,17 @@ function submit({ context, input }) {
     if (!found) throw memberReportError(404, 'MEMBER_REPORT_QUESTION_UNAVAILABLE', '这组题里找不到这道题。')
   }
   const userId = context.resolveDataUserId(context)
-  return withUserDb(context, false, db => submitMemberReport(db, userId, report, { sourceAssetVersion }))
+  const result = withUserDb(context, false, db => submitMemberReport(db, userId, report, { sourceAssetVersion }))
+  // 小海湾：新开的报告递一枚扇贝，同一本地日同一份卷只一枚；合并进已有报告的不递。
+  // 发放失败不影响报告本身；响应里的 keepsake 只在真的发了时有，页面据此在致谢下加「收进小海湾了」。
+  let keepsake = null
+  if (!result.merged && keepsakeEligible(context)) {
+    const timeZone = requestTimeZone(request)
+    const now = new Date()
+    const granted = grantKeepsakeWithContext(context, userId, scallopGrant(report, keepsakeDay(now, timeZone)), { now, timeZone })
+    if (granted.granted) keepsake = { kind: granted.kind }
+  }
+  return { ...result, keepsake }
 }
 
 function echoes({ context }) {
