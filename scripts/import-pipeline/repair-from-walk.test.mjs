@@ -182,3 +182,13 @@ test('optionsPointer finds reading and listening questions by printed number', (
   equal(optionsPointer(materialization, 3), '/listening/questions/1/options/')
   equal(optionsPointer(materialization, 99), null)
 })
+
+test('W4 on a listening question edits only that question', () => {
+  const review = { targets: [
+    ...['Buying a computer', 'Hiring an assistant.', 'Starting a business.'].map((text, index) => target(`/listening/questions/1/options/${index}/text`, text)),
+    ...['Ten', 'Eleven.'].map((text, index) => target(`/listening/questions/10/options/${index}/text`, text)),
+  ] }
+  const edits = optionPunctuationEdits(review, '/listening/questions/1/options/')
+  deepStrictEqual([...edits].map(([pointer, [edit]]) => [pointer, edit.before, edit.after]),
+    [['/listening/questions/1/options/0/text', 'computer', 'computer.']])
+})
