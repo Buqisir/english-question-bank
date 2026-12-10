@@ -42,6 +42,7 @@ export function encodeListeningOpus(playbackFile, outFile, renditionId = 'opus24
       '-map', '0:a:0', '-vn',
       '-ac', '1',
       '-c:a', 'libopus', '-b:a', String(rendition.bitrate), '-vbr', 'on', '-application', 'audio',
+      '-fflags', '+bitexact', '-flags:a', '+bitexact',
       '-f', 'webm', temporary,
     ], { stdio: 'pipe' })
     const bytes = new Uint8Array(readFileSync(temporary))

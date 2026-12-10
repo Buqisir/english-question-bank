@@ -596,10 +596,12 @@ async function pushListeningRendition(paperId) {
   if (!file) fail('push-listening-rendition requires --file <playback-opus24.webm>')
   const rendition = option('--rendition') || 'opus24'
   const body = readFileSync(path.resolve(file))
-  const result = await api(`/api/listening-renditions/${encodeURIComponent(paperId)}/${encodeURIComponent(rendition)}`, {
+  // 服务器上已有这份录音的音轨就不换（回 unchanged）；只有 Owner 账号加 --replace 才换。
+  const replace = process.argv.includes('--replace') ? '?replace=1' : ''
+  const result = await api(`/api/listening-renditions/${encodeURIComponent(paperId)}/${encodeURIComponent(rendition)}${replace}`, {
     method: 'PUT', headers: { 'content-type': 'audio/webm' }, body,
   })
-  console.log(JSON.stringify({ paperId, ...result, status: 'listening_rendition_uploaded' }))
+  console.log(JSON.stringify({ paperId, ...result, status: result.unchanged ? 'listening_rendition_unchanged' : 'listening_rendition_uploaded' }))
 }
 
 // 听力推荐标签 v2（陷阱 + 证据词组，按内容指纹绑定）：送审后上传侧库，和连读标注同一种放法。

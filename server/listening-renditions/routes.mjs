@@ -75,6 +75,15 @@ async function upload({ request, response, match, context }) {
     context.sendJson(response, error.status || 400, { error: error.message || '请求不对' })
     return
   }
+  // 同一份录音已经有这档音轨就留着：versions/vN 地址带 immutable 缓存，换文件会让浏览器把新旧字节按 Range 拼在一起；
+  // 学生听的音频也不该由导题账号随手换掉。真要换只有 Owner 加 ?replace=1。
+  const existing = store.read(playback.sha256, renditionId)
+  const replace = new URL(request.url || '/', 'http://x').searchParams.get('replace') === '1'
+  if (existing && !(replace && session?.role === 'owner' && session?.accountKind === 'human')) {
+    const { file: _file, ...meta } = existing
+    context.sendJson(response, 200, { ok: true, paperId, unchanged: true, ...meta })
+    return
+  }
   try {
     const meta = store.write(playback, renditionId, bytes)
     context.sendJson(response, 200, { ok: true, paperId, ...meta })

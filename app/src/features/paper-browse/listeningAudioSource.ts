@@ -96,7 +96,8 @@ export function noteOpusFailure(element: HTMLAudioElement): boolean {
   const code = element.error?.code ?? null
   // 1 = 用户中止，不算格式问题。
   if (code === 1) return false
-  if (!sessionFlag(FAILED_KEY)) {
+  // 2 = 网络断了：这次换回 MP3，但不记会话标记（Opus 本身能放，别让其它播放器跟着换）。
+  if (code !== 2 && !sessionFlag(FAILED_KEY)) {
     try { globalThis.sessionStorage?.setItem(FAILED_KEY, '1') } catch { /* 存不了就每次都先试 Opus，不影响播放 */ }
     void fetch('/api/listening-renditions/fallback', {
       method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', keepalive: true,

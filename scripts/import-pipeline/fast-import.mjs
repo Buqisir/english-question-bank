@@ -2489,7 +2489,7 @@ async function softPublish(ctx) {
 }
 
 // 听力省流量音轨（F2）：软发布之后卷子才能被导题账号看到，这时从 playback.mp3 转 Opus 并上传；
-// 侧库按 playback sha 绑定，返修重发但录音没变时不用再传。失败只告警，不挡走查。
+// 侧库按 playback sha 绑定，返修重发但录音没变时服务器回 unchanged、不换文件。失败只告警，不挡走查。
 async function uploadListeningOpus(ctx) {
   const playback = path.join(ctx.paperDir, PLAYBACK_RELATIVE)
   if (!hasListening(ctx) || !existsSync(playback)) return
@@ -2498,7 +2498,7 @@ async function uploadListeningOpus(ctx) {
     const result = await run(ctx, 'listening-opus-upload',
       cli('review.mjs', 'push-listening-rendition', ctx.paperId, '--file', encoded.file, '--rendition', 'opus24'), { review: true })
     ctx.state.data.listeningOpusUpload = { ok: true, byteLength: result.byteLength, playbackSha256: result.playbackSha256, at: new Date().toISOString() }
-    say(`省流量音轨：Opus ${(encoded.byteLength / 1048576).toFixed(1)} MB（MP3 ${(statSync(playback).size / 1048576).toFixed(1)} MB），已上传`)
+    say(`省流量音轨：Opus ${(encoded.byteLength / 1048576).toFixed(1)} MB（MP3 ${(statSync(playback).size / 1048576).toFixed(1)} MB），${result.unchanged ? '服务器上已有，没换' : '已上传'}`)
   } catch (error) {
     ctx.state.data.listeningOpusUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
     say(`⚠ 省流量音轨没传上去（不影响软发布和走查，之后可补）：${tail(error.message, 3)}`)

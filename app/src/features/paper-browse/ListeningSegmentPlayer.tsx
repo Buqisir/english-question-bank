@@ -75,7 +75,14 @@ function clock(seconds: number): string {
 export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, onActivate, playerId, onPlayerAudio, lecture = false, size = 'segment', marks, fallbackSrc, dataSaver }: Props) {
   // Opus 放不了时换成 MP3：src 由这里管，父组件之后换算出的 MP3 地址和它相同，不会再触发一次加载。
   const [usingFallback, setUsingFallback] = useState(false)
-  const activeSrc = usingFallback && fallbackSrc ? fallbackSrc : src
+  // 同一份录音（fallbackSrc 不变）只认第一次给的 src：别的播放器记了「本会话不用 Opus」后父组件重渲染，
+  // 这里正在正常放的 Opus 不跟着换（换 src 会停播、丢位置）。录音换了才重新取。
+  const [chosen, setChosen] = useState({ fallbackSrc, src })
+  if (chosen.fallbackSrc !== fallbackSrc || (!fallbackSrc && chosen.src !== src)) {
+    setChosen({ fallbackSrc, src })
+    setUsingFallback(false)
+  }
+  const activeSrc = usingFallback && fallbackSrc ? fallbackSrc : chosen.src
   const activeBytes = dataSaver ? listeningAudioBytes(dataSaver.audio, activeSrc) : null
   const pendingFallbackRef = useRef<{ at: number; resume: boolean } | null>(null)
   const saveData = useSaveData()
@@ -251,7 +258,7 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
       onEnded={() => setPlaying(false)}
       onError={() => {
         const audio = audioRef.current!
-        if (!usingFallback && fallbackSrc && fallbackSrc !== src && noteOpusFailure(audio)) {
+        if (!usingFallback && fallbackSrc && fallbackSrc !== chosen.src && noteOpusFailure(audio)) {
           const at = audio.currentTime
           // 放不了时元素可能已经回到暂停：10 秒内按过播放就当用户要放。
           const resume = playing || Date.now() - (playRequestedAt.get(audio) ?? 0) < 10_000

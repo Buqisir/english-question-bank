@@ -110,7 +110,7 @@ function fakeRequest(bytes) {
 
 async function callUpload({ session, bytes = webm(), consumption = { listeningAudio: playback }, path: urlPath = '/api/listening-renditions/paper-x/opus24', store }) {
   const [route] = createListeningRenditionRoutes()
-  const match = route.pattern.exec(urlPath)
+  const match = route.pattern.exec(urlPath.split('?')[0])
   const sent = {}
   const response = { setHeader() {} }
   const context = {
@@ -121,7 +121,8 @@ async function callUpload({ session, bytes = webm(), consumption = { listeningAu
     },
     sendJson: (_response, status, body) => { sent.status = status; sent.body = body },
   }
-  await route.handle({ request: fakeRequest(bytes), response, match, context, url: new URL(`http://x${urlPath}`) })
+  const request = Object.assign(fakeRequest(bytes), { url: urlPath })
+  await route.handle({ request, response, match, context, url: new URL(`http://x${urlPath}`) })
   return sent
 }
 
@@ -140,6 +141,15 @@ test('upload route: only Owner or the import agent, bound to the visible publica
     assert.equal(ok.status, 200)
     assert.equal(ok.body.playbackSha256, SHA)
     assert.ok(readFileSync(path.join(dir, `${'ab'.repeat(32)}.opus24.json`), 'utf8').includes('"rendition":"opus24"'))
+    // 已有就留着：导题账号重传（哪怕字节不同）不换；Owner 也要 ?replace=1 才换。
+    const other = webm({ padding: 2000 })
+    const kept = await callUpload({ session: agent, store, bytes: other })
+    assert.deepEqual([kept.status, kept.body.unchanged, kept.body.sha256, kept.body.file], [200, true, ok.body.sha256, undefined])
+    assert.equal((await callUpload({ session: agent, store, bytes: other, path: '/api/listening-renditions/paper-x/opus24?replace=1' })).body.unchanged, true)
+    assert.equal((await callUpload({ session: { role: 'owner', accountKind: 'human' }, store, bytes: other })).body.unchanged, true)
+    const replaced = await callUpload({ session: { role: 'owner', accountKind: 'human' }, store, bytes: other, path: '/api/listening-renditions/paper-x/opus24?replace=1' })
+    assert.equal(replaced.body.unchanged, undefined)
+    assert.notEqual(replaced.body.sha256, ok.body.sha256)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
