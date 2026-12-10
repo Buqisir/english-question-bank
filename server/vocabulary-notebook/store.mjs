@@ -314,6 +314,13 @@ export function createVocabularyNotebookStore(db) {
     `).all(userId, wordId).map(row => reviveProcessing(row, nowIso()))
   }
 
+  function occurrencesOfUser(userId) {
+    return db.prepare(`
+      SELECT * FROM vocabulary_notebook_occurrences WHERE user_id = ? AND ${live}
+      ORDER BY created_at DESC, id DESC
+    `).all(userId).map(row => reviveProcessing(row, nowIso()))
+  }
+
   function occurrencesOfPaper(userId, paperId) {
     return db.prepare(`
       SELECT * FROM vocabulary_notebook_occurrences WHERE user_id = ? AND paper_id = ? AND ${live}
@@ -593,6 +600,7 @@ export function createVocabularyNotebookStore(db) {
     listWords,
     latestOccurrences,
     occurrencesOfWord,
+    occurrencesOfUser,
     occurrencesOfPaper,
     wordsByIds,
     listPapers,
