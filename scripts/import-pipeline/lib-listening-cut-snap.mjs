@@ -68,14 +68,16 @@ export function snapListeningCut({ cut, firstWord, lastWord, edgePauses = [], pa
   }
   const previous = Number.isFinite(previousSpeechEndSeconds) ? previousSpeechEndSeconds : -Infinity
   const next = Number.isFinite(nextSpeechStartSeconds) ? nextSpeechStartSeconds : Infinity
-  const pick = (find, word, limit) => {
+  // Strict quiet wins unless a rule pause lies wholly between it and the word: then ASR-silent sound
+  // (a cue tone, music) separates the strict quiet from the word (eqb-reviewer, 2026-12-10).
+  const pick = (find, word, limit, closer) => {
     const strict = find(edgePauses, word, limit)
-    if (strict) return { pause: strict, source: 'edge' }
     const loose = find(pauses, word, limit)
+    if (strict && !(loose && closer(loose, strict))) return { pause: strict, source: 'edge' }
     return loose ? { pause: loose, source: 'rule' } : null
   }
-  const before = pick(quietBefore, firstWord, previous)
-  const after = pick(quietAfter, lastWord, next)
+  const before = pick(quietBefore, firstWord, previous, (loose, strict) => loose.startSeconds >= strict.endSeconds)
+  const after = pick(quietAfter, lastWord, next, (loose, strict) => loose.endSeconds <= strict.startSeconds)
   // Within the quiet, never start after the ASR first word or end before the ASR last word:
   // review validators bound the playback by those word times (repair thread, 2026-12-10).
   const { wordMarginSeconds: margin } = LISTENING_CUT_SNAP

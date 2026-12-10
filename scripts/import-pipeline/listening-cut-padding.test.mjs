@@ -102,3 +102,18 @@ test('v9 snap: the start moves out of an ASR-silent cue tone into strict quiet, 
   near(v9.playback.startSeconds, 9.6)
   assert.equal(v9.boundaryEvidence?.snap?.before?.source ?? v9.occurrences[0].boundaryEvidence.snap.before.source, 'edge')
 })
+test('v9 snap: strict quiet behind an ASR-silent cue tone is not used when a rule pause is closer', () => {
+  const text = 'Bright birds gather beside our quiet river near the peaceful village'
+  const words = text.split(' ').map((word, i) => ({word, start: 10 + i * 0.2, end: 10 + (i + 1) * 0.2}))
+  const result = evaluateListeningEngine({groups: [{segmentId: 'listening-text-1', questionNumbers: [1], text}],
+    instructions: [{slotId: 'listening.short-dialogue', text: '读一遍'}],
+    windows: [{startSeconds: 0, endSeconds: 30, result: {segments: [
+      {text: 'Text one', start: 6, end: 6.6, words: [{word: 'Text', start: 6, end: 6.3}, {word: 'one', start: 6.3, end: 6.6}]},
+      {text, start: 10, end: 12.2, words}]}}],
+    // Cue tone 8.6–9.5, then only room tone (never below -50 dB) before the first word.
+    pauses: [{startSeconds: 6.7, endSeconds: 8.6}, {startSeconds: 9.5, endSeconds: 9.95}, {startSeconds: 12.3, endSeconds: 30}],
+    edgePauses: [{startSeconds: 6.7, endSeconds: 8.6}, {startSeconds: 12.25, endSeconds: 30}],
+    durationSeconds: 30}).groups[0]
+  assert.equal(result.decision, 'usable', result.issues.join(','))
+  near(result.playback.startSeconds, 9.6)
+})
