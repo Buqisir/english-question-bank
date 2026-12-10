@@ -111,7 +111,9 @@ test('T8 runs only with the base dictionary; a decided candidate is not listed a
   // "ranger" and "deice" are real words the site dictionary lacks; "evervone" is marked a misspelling.
   const text = 'The ranger told everyone to deice the road, and evervone agreed.'
   const materialization = { groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text] } }], answers: [] }
-  const report = withDataQa({ rules: [], issues: [], products: [] }, materialization, { base: openBaseDictionary(file) })
+  const base = openBaseDictionary(file)
+  t.after(() => base.close())
+  const report = withDataQa({ rules: [], issues: [], products: [] }, materialization, { base })
   const w3 = report.issues.filter((issue) => issue.ruleId === 'T8.unknown-word')
   assert.deepEqual(w3.map((issue) => [issue.level, /「evervone」.*「everyone」/u.test(issue.message)]), [['candidate', true]])
   assert.deepEqual(openPaperQaFailures(report, new Map(), []), [])
@@ -120,5 +122,5 @@ test('T8 runs only with the base dictionary; a decided candidate is not listed a
 
   const skipped = withDataQa({ rules: [], issues: [], products: [] }, materialization, { base: openBaseDictionary(path.join(dir, 'none.sqlite')) })
   assert.equal(skipped.issues.filter((issue) => issue.ruleId === 'T8.unknown-word').length, 0)
-  assert.match(summarizePaperQa(skipped, new Map(), []).text, /未跑：T8 疑似识别错字/u)
+  assert.match(summarizePaperQa(skipped, new Map(), []).text, /未跑：T8 疑似识别错字（底层词典不在本机/u)
 })

@@ -129,13 +129,23 @@ function paperWordCounts(targets) {
 const BASE_DICTIONARY = process.env.QUESTION_BANK_PAPER_DICTIONARY_PATH
   || path.resolve(import.meta.dirname, '../../data/paper-dictionary/eqb-dictionary.sqlite')
 const REJECTED_FORM_TAGS = ['misspelling', 'error']
+// Known limit: a misspelling entry whose tag sits on its sense (Wiktionary "recieve") is stored as
+// a lemma row tagged ["lemma"], so it still counts as a word; T8 is a reminder only.
+const baseDictionaries = new Map()
 export function openBaseDictionary(file = BASE_DICTIONARY) {
+  // One read-only handle per file for the whole process (finish and submit each run paper QA).
+  if (baseDictionaries.has(file)) return baseDictionaries.get(file)
   const opened = openPaperDictionary(file)
-  if (!opened.available) return { reason: opened.reason, file }
-  const query = opened.db.prepare('SELECT tags_json FROM forms WHERE form_fold = ?')
-  // Any form of the word that is not itself marked a misspelling makes it a word.
-  const has = (word) => query.all(word).some(({ tags_json: tags }) => !REJECTED_FORM_TAGS.some((tag) => String(tags).includes(`"${tag}"`)))
-  return { has, file }
+  let base
+  if (!opened.available) base = { reason: opened.reason, file }
+  else {
+    const query = opened.db.prepare('SELECT tags_json FROM forms WHERE form_fold = ?')
+    // Any form of the word that is not itself marked a misspelling makes it a word.
+    const has = (word) => query.all(word).some(({ tags_json: tags }) => !REJECTED_FORM_TAGS.some((tag) => String(tags).includes(`"${tag}"`)))
+    base = { has, file, close: () => { opened.db.close(); baseDictionaries.delete(file) } }
+  }
+  baseDictionaries.set(file, base)
+  return base
 }
 
 function unknownWordIssues(materialization, words, base) {
@@ -204,7 +214,7 @@ export function withDataQa(report, materialization, { base = openBaseDictionary(
   const rules = [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION]
   if (!base.has) {
     return { ...report, rules, issues: [...issues, ...report.issues],
-      skippedRules: [...(report.skippedRules || []), `T8 疑似识别错字（本机没有底层词典 ${path.basename(base.file)}）`] }
+      skippedRules: [...(report.skippedRules || []), `T8 疑似识别错字（底层词典${base.reason === 'missing' ? '不在本机' : '打不开或版本不对'}：${base.file}）`] }
   }
   const unknown = unknownWordIssues(materialization, dictionaryWords(), base)
   return { ...report, rules: [...rules, UNKNOWN_WORD_RULES_VERSION], issues: [...issues, ...unknown, ...report.issues] }
@@ -285,7 +295,8 @@ export function writePaperQaReport(file, report) {
 export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues()) {
   const open = openPaperQaFailures(report, decisions, codeIssues)
   const site = report.issues.filter((issue) => issue.level === 'fail' && codeIssueOf(issue, codeIssues))
-  // A candidate decided "原卷如此" (e.g. a real misprint kept as printed) is not listed again.
+  // A candidate decided "原卷如此" (e.g. a real misprint kept as printed) is not listed again;
+  // a rule-wide decision ("rule:<id>") hides every candidate of that rule, as it does for fails.
   const candidates = report.issues.filter((issue) => issue.level === 'candidate' && !decided(issue, decisions))
   const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.product === 'listening' ? '听力' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
   // Grouped by rule: the same kind of problem is one batch of repairs (合格标准「同类问题一次批量返修」).
