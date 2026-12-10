@@ -132,7 +132,7 @@ export function buildRecLabelsV2({ paperId, questions }) {
     }
     out[fingerprint] = { traps, evidence }
   }
-  if (!Object.keys(out).length) return { document: null, problems: [...problems, '没有听力题'] }
+  if (!Object.keys(out).length) return { document: null, problems: [...problems, '没有可用的标签'] }
   return {
     document: validateRecLabelsV2({ schemaVersion: LISTENING_REC_LABELS_V2_SCHEMA, paperId, labelVersion: REC_LABEL_VERSION, fingerprintVersion: 1, questions: out }),
     problems,

@@ -252,7 +252,11 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
     // 所以迁移后侧库 v1 的内容会排在版本内 v1 之上（两份并存的情况只出现在旧的回填数据里）。
     const byFingerprint = new Map()
     const apply = document => {
-      for (const [fingerprint, label] of Object.entries(document?.questions ?? {})) byFingerprint.set(fingerprint, label)
+      for (const [fingerprint, label] of Object.entries(document?.questions ?? {})) {
+        // 空条目（什么都没标）不盖掉别处来的标签。
+        if (!Object.keys(label.traps).length && !label.evidence.length && byFingerprint.has(fingerprint)) continue
+        byFingerprint.set(fingerprint, label)
+      }
     }
     let v2 = readValid(files.v2, validateRecLabelsV2, paperId, stats)
     const sources = []
