@@ -268,7 +268,8 @@ export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3,
       score: round(logDice(pair.count, fx, freq.get(pair.entryId) ?? pair.count), 2), examples: pair.examples }))
     .sort((a, b) => b.score - a.score || b.count - a.count)
     .slice(0, limit)
-  return { entryId, version: INSIGHTS_VERSION, frequency: fx, before: ranked('before'), after: ranked('after') }
+  return { entryId, version: INSIGHTS_VERSION, frequency: fx, truncated: rows.length >= MAX_PAIR_ROWS,
+    before: ranked('before'), after: ranked('after') }
 }
 
 // 一篇文章 = 题组第一段的内容哈希；被多份卷复用的同一篇文章只算一篇。
@@ -322,11 +323,12 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
   const pos = posOf?.(entryId) ?? null
   for (const question of questions) {
     const article = articleOf(question.paper_id, question.group_id)
-    // question_id 按卷区分（question:<paperId>:<题号>）；复用的同一篇完形按文章哈希 + 题号去重。
-    const key = `${article}#${String(question.question_id).split(':').at(-1)}`
+    // question_id 按卷区分、题号也可能被改；复用的同一篇完形按「文章哈希 + 这道题的选项词集合」去重。
+    const options = optionsOf.all(question.paper_id, question.question_id).map(row => row.entry_id).sort()
+    const key = `${article}#${options.join(',')}`
     if (seen.has(key)) continue
     seen.add(key)
-    for (const { entry_id: other } of optionsOf.all(question.paper_id, question.question_id)) {
+    for (const other of options) {
       if (other === entryId) continue
       if (pos && posOf(other) && posOf(other) !== pos) continue
       if (!tally.has(other)) tally.set(other, { entryId: other, times: 0, articles: new Set(), example: null })
@@ -349,7 +351,7 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
  * { sentences: Map<sourceSentenceId, {start,end,textSha}>, marks: Map<sourceSentenceId, mark[]>, audioUrl }），
  * 原文摘要对不上的句子不出，和连读接口同口径。
  */
-export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5, perPaper = 1 } = {}) {
+export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5, perPaper = 1, maxPapers = 30 } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
   const rows = db.prepare(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, b.text, b.source_sentence_id,
@@ -368,7 +370,10 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   let bound = 0
   for (const { row } of ranked) {
     if ((perPaperCount.get(row.paper_id) ?? 0) >= perPaper) continue
-    if (!cache.has(row.paper_id)) cache.set(row.paper_id, listeningFor?.(row.paper_id) ?? null)
+    if (!cache.has(row.paper_id)) {
+      if (cache.size >= maxPapers) break
+      cache.set(row.paper_id, listeningFor?.(row.paper_id) ?? null)
+    }
     const listening = cache.get(row.paper_id)
     const timing = listening?.sentences.get(row.source_sentence_id)
     if (!timing || timing.textSha !== row.source_text_sha) continue
@@ -384,7 +389,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     })
     if (items.length >= limit) break
   }
-  return { entryId, version: INSIGHTS_VERSION, total: rows.length, shown: items.length, bound, items }
+  return { entryId, version: INSIGHTS_VERSION, total: bound, items }
 }
 
 function utf16Range(text, startCp, endCp) {

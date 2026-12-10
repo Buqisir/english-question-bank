@@ -79,6 +79,15 @@ export function listeningReader({ paperAssetsDir, connectedSpeechStore }) {
   }
 }
 
+// 索引内容指纹：卷数、卷编号总长、最新建索引时间、判义行数和最新判义时间。撤卷（removePaper 不更新
+// last_indexed_at）、换可见范围、写判义都会改变它，缓存随之失效。
+function indexFingerprint(db) {
+  if (!db) return ''
+  const papers = db.prepare('SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index').get()
+  const senses = db.prepare('SELECT COUNT(*) AS n, MAX(annotated_at) AS at FROM sense_annotation').get()
+  return [papers.n, papers.len, papers.at, senses.n, senses.at].join('|')
+}
+
 export function createOtterInsightRoutes() {
   let entryMeta = null
   const metaFor = context => (entryMeta ??= createEntryMeta(context.rootDir))()
@@ -90,7 +99,7 @@ export function createOtterInsightRoutes() {
   // 词条级统计按「词条 + 可见范围 + 索引最后更新时间」缓存，索引一变就失效。
   const cache = new Map()
   const cached = (context, key, compute) => {
-    const stamp = context.otterIndex.db?.prepare("SELECT value FROM meta WHERE key = 'last_indexed_at'").get()?.value ?? ''
+    const stamp = indexFingerprint(context.otterIndex.db)
     const full = `${key}\u0000${stamp}`
     if (cache.has(full)) return cache.get(full)
     const value = compute()
