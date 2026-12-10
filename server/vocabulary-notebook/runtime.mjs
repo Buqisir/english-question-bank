@@ -862,7 +862,7 @@ export function createVocabularyNotebookRuntime({
     const options = readWordsQuery(query)
     let words = withStore(false, store => store.listWords(userId))
     if (upgradeByForm(userId, words)) words = withStore(false, store => store.listWords(userId))
-    const occurrences = withStore(false, store => words.flatMap(word => store.occurrencesOfWord(userId, word.id)))
+    const occurrences = withStore(false, store => store.occurrencesOfUser(userId))
     const byWord = new Map()
     for (const row of occurrences) {
       if (!byWord.has(row.word_id)) byWord.set(row.word_id, [])
