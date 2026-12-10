@@ -243,10 +243,23 @@ function blockUnits(block) {
 // hand { x, y, text, size, lineHeight, ink }, serif { x, y, text, italic,
 // size, lineHeight }; each item has blockId. pages[].blocks lists each block's
 // extent on that page, { blockId, top, bottom }, for the editor's selection.
-export function layoutCopybook(input) {
-  // An invalid recipe still lays out (normalized), but errors says why, so a
-  // caller never shows truncated text without telling the teacher.
+//
+// An invalid recipe (over a limit, bad field) throws CopybookRecipeError: what
+// prints is never silently cut short. The editor passes { preview: true } to
+// keep drawing while the teacher fixes it; then errors says why and the
+// over-long text shows cut at the limit on screen only.
+export class CopybookRecipeError extends Error {
+  constructor(errors) {
+    super(`字帖配方不合规：${errors.join('；')}`)
+    this.name = 'CopybookRecipeError'
+    this.code = 'COPYBOOK_RECIPE_INVALID'
+    this.errors = errors
+  }
+}
+
+export function layoutCopybook(input, { preview = false } = {}) {
   const { recipe, errors } = validateCopybookRecipe(input)
+  if (errors.length && !preview) throw new CopybookRecipeError(errors)
   const pages = []
   let page = null
   let y = 0

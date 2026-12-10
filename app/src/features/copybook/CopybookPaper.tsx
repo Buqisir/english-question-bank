@@ -23,6 +23,8 @@ type Props = {
   onSelect: (blockId: string) => void
   onMove: (blockId: string, delta: -1 | 1) => void
   onRemove: (blockId: string) => void
+  /** Desktop: move/delete float in the page's right margin. Phone: they live in the sheet. */
+  showToolbar?: boolean
 }
 
 /** The paper shrinks to fit narrow columns; on a phone, pinch-zoom enlarges it. */
@@ -41,7 +43,7 @@ function usePaperScale() {
   return { ref, scale }
 }
 
-export function CopybookPaper({ layout, selectedId, describeBlock, onSelect, onMove, onRemove }: Props) {
+export function CopybookPaper({ layout, selectedId, describeBlock, onSelect, onMove, onRemove, showToolbar = true }: Props) {
   const { ref, scale } = usePaperScale()
   const pagesHtml = useMemo(() => layout.pages.map(page => renderCopybookPagesHtml({ ...layout, pages: [page] })), [layout])
   const order = layout.recipe.blocks.map(block => block.id)
@@ -87,7 +89,7 @@ export function CopybookPaper({ layout, selectedId, describeBlock, onSelect, onM
                       aria-label={`第 ${position + 1} 段 · ${describeBlock(extent.blockId)}`}
                       onClick={() => onSelect(extent.blockId)}
                     />
-                    {selected && isFirstPageOfSelected && firstOfSelected === extent && (
+                    {showToolbar && selected && isFirstPageOfSelected && firstOfSelected === extent && (
                       <ObjectToolbar label={`第 ${position + 1} 段的工具`} placement="outside" className="copybook-toolbar">
                         <Button size="sm" icon={<ArrowUp size={16} aria-hidden="true" />} label="上移" disabled={position === 0} onClick={() => onMove(extent.blockId, -1)} />
                         <Button size="sm" icon={<ArrowDown size={16} aria-hidden="true" />} label="下移" disabled={position === order.length - 1} onClick={() => onMove(extent.blockId, 1)} />

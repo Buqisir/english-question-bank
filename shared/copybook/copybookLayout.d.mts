@@ -32,4 +32,10 @@ export function blockRule(block: CopybookBlock): CopybookRule
 export function guideLines(rule: CopybookRule, pitch: number): { solid: number[]; dashed: number[] }
 export function autoLineCount(block: CopybookBlock): number
 export function blockLineCount(block: CopybookBlock): number
-export function layoutCopybook(recipe: unknown): CopybookLayoutResult
+export class CopybookRecipeError extends Error {
+  code: 'COPYBOOK_RECIPE_INVALID'
+  errors: string[]
+  constructor(errors: string[])
+}
+/** Throws CopybookRecipeError on an invalid recipe unless preview is set. */
+export function layoutCopybook(recipe: unknown, options?: { preview?: boolean }): CopybookLayoutResult

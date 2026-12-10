@@ -2,9 +2,9 @@
 // the editor and the server PDF share. Pure checks, no browser.
 import assert from 'node:assert/strict'
 import { GUANGDONG_LINE_PITCH, NATIONAL_LINE_PITCH } from '../shared/answer-sheet/answerSheetLayout.mjs'
-import { createCopybookBlock, defaultCopybookRecipe, validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
+import { cleanPaperSourceText, createCopybookBlock, defaultCopybookRecipe, validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import {
-  COPYBOOK_PAGE, autoLineCount, baselineOffset, guideLines, layoutCopybook, textWidthEm, wrapText,
+  COPYBOOK_PAGE, CopybookRecipeError, autoLineCount, baselineOffset, guideLines, layoutCopybook, textWidthEm, wrapText,
 } from '../shared/copybook/copybookLayout.mjs'
 import { renderCopybookDocumentHtml, renderCopybookPagesHtml } from '../shared/copybook/copybookHtml.mjs'
 
@@ -87,7 +87,25 @@ assert.equal(textWidthEm('中'), 1)
   assert.equal(items.filter(item => item.blockId === 'w' && item.type === 'rule').length, autoLineCount(writeBlock))
   assert.equal(layout.pageCount, layout.pages.length)
   assert.deepEqual(layout.errors, [])
-  assert.ok(layoutCopybook(recipeWith({ id: 'x', text: 'y'.repeat(4001) })).errors.length > 0)
+  // Over a limit: printing refuses (throws); only the editor preview draws it, and says why.
+  const tooLong = recipeWith({ id: 'x', text: 'y'.repeat(4001) })
+  assert.throws(() => layoutCopybook(tooLong), CopybookRecipeError)
+  assert.throws(() => renderCopybookDocumentHtml(tooLong), CopybookRecipeError)
+  assert.ok(layoutCopybook(tooLong, { preview: true }).errors.length > 0)
+  const tooMuch = recipeWith(...Array.from({ length: 6 }, (_, index) => ({ id: `t${index}`, text: 'z'.repeat(3900) })))
+  assert.throws(() => layoutCopybook(tooMuch), CopybookRecipeError)
+}
+
+// Paper text enters the recipe character for character: only Chinese glosses
+// go, and only whitespace is normalized (a missing space after punctuation).
+{
+  const source = 'It opens on February 1. “Wonderland Illustrated” was 1l Il ll. Don’t interfere(妨碍) with it,said Tom.Next, 3:30 p.m. (see Fig. 1) U.S.A.'
+  const cleaned = cleanPaperSourceText(source)
+  assert.equal(cleaned, 'It opens on February 1. “Wonderland Illustrated” was 1l Il ll. Don’t interfere with it, said Tom. Next, 3:30 p.m. (see Fig. 1) U.S.A.')
+  const strip = text => text.replace(/\s+/gu, '')
+  assert.equal(strip(cleaned), strip(source.replace('(妨碍)', '')))
+  const { recipe } = validateCopybookRecipe(recipeWith({ id: 'p', text: cleaned, source: { kind: 'bank', part: 'passage' } }))
+  assert.equal(recipe.blocks[0].text, cleaned)
 }
 
 // Pagination: a long block flows onto later pages; rows never straddle.

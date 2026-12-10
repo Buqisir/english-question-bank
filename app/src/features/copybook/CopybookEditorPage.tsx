@@ -8,14 +8,17 @@
 // server for the PDF.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { Printer } from '../../icons'
+import { ArrowDown, ArrowUp, Printer, Trash } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
+import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
+import { Menu } from '../../shared-ui/Menu.tsx'
 import { TextAreaField, TextField } from '../../shared-ui/Field.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
 import { fetchQuestionGroups } from '../../services/questionGroups.ts'
+import { listVocabularyStudents, type VocabularyStudentDto } from '../../services/vocabulary.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank.ts'
 import {
   COPYBOOK_LIMITS, createCopybookBlock, defaultCopybookRecipe, validateCopybookRecipe,
@@ -122,7 +125,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
   // The paper's serif (printed text, Chinese prompts) uses the site's paper fonts.
   useEffect(() => { void ensurePaperFonts(recipe).catch(() => undefined) }, [recipe])
 
-  const layout = useMemo(() => layoutCopybook(recipe), [recipe])
+  const layout = useMemo(() => layoutCopybook(recipe, { preview: true }), [recipe])
 
   // Save shortly after each change: create on the first change, then PUT
   // with the revision we last saw. A conflict keeps the teacher's version on
@@ -144,7 +147,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     } catch (error) {
       if (error instanceof WorkshopConflictError) {
         savedDoc.current = { id: error.document.id, revision: error.document.revision }
-        say('这份字帖在别的窗口改过，已按这里的样子另存一版', 'info')
+        say('另一处的修改已被这里覆盖', 'info')
         retrySave.current(current)
         return
       }
@@ -196,20 +199,55 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     if (narrow) setSheetPanel('style')
   }
 
-  const print = async () => {
+  // 每人一张 lists the teacher's own students (生词本 roster), not the
+  // account's built-in default student.
+  const [roster, setRoster] = useState<VocabularyStudentDto[]>([])
+  const [rosterOpen, setRosterOpen] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    listVocabularyStudents()
+      .then((students) => { if (!cancelled) setRoster(students.filter(student => !student.isDefault)) })
+      .catch(() => undefined)
+    return () => { cancelled = true }
+  }, [])
+
+  const print = async (studentIds?: string[]) => {
     if (!recipe.blocks.length) {
       say('纸上还没有内容，先从素材加一段', 'info')
-      return
+      return false
+    }
+    if (layout.errors.length) {
+      say('有内容超出上限，删短一些再打印', 'error')
+      return false
     }
     setPrinting(true)
     try {
-      await downloadCopybookPdf({ documentId: saveState === 'saved' ? savedDoc.current?.id : null, recipe })
+      const result = await downloadCopybookPdf({ documentId: saveState === 'saved' ? savedDoc.current?.id : null, recipe, studentIds })
+      if (result.skipped > 0) say(`有 ${result.skipped} 位学生已不在名单里，没有印`, 'info')
+      return true
     } catch {
       say('PDF 没有生成出来，请稍后再试', 'error')
+      return false
     } finally {
       setPrinting(false)
     }
   }
+  // Narrow: icon only (the name stays for screen readers), so it fits the back/title row.
+  const printFace = narrow ? { label: '打印 / 存为 PDF' } as const : { children: '打印 / 存为 PDF' } as const
+  const printButton = roster.length > 0 ? (
+    <Menu
+      label="打印 / 存为 PDF"
+      items={[
+        { key: 'one', label: '打印一份', onSelect: () => { void print() } },
+        { key: 'each', label: '每人一张…', onSelect: () => setRosterOpen(true) },
+      ]}
+      renderTrigger={trigger => (
+        <Button {...trigger} {...printFace} tone="solid" icon={<Printer size={16} aria-hidden="true" />} busy={printing} />
+      )}
+    />
+  ) : (
+    <Button {...printFace} tone="solid" icon={<Printer size={16} aria-hidden="true" />} busy={printing} onClick={() => void print()} />
+  )
 
   const statusText = saveState === 'saving' ? '保存中' : saveState === 'saved' ? '已保存' : saveState === 'error' ? '没保存上' : saveState === 'dirty' ? '有改动' : ''
 
@@ -233,11 +271,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
         onPageTitleChange={title => change(current => ({ ...current, title }))}
         pageStatus={statusText ? <span className="copybook-save-state" data-state={saveState}>{statusText}</span> : undefined}
         onBack={onBack}
-        actionsSlot={(
-          <Button tone="solid" icon={<Printer size={16} aria-hidden="true" />} busy={printing} onClick={() => void print()}>
-            {narrow ? '打印' : '打印 / 存为 PDF'}
-          </Button>
-        )}
+        actionsSlot={printButton}
       />
       {loadState === 'missing' ? (
         <main className="copybook-missing">
@@ -249,7 +283,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
           {!narrow && <aside className="copybook-rail copybook-rail-source" aria-label="素材">{sourcePanel}</aside>}
           <div className="copybook-paper-column">
             {recipe.blocks.length === 0 && loadState === 'ready' && (
-              <p className="copybook-empty">{narrow ? '点下面「素材」，加一段英文到纸上。' : '从左边选素材，或者自己输入一段英文。'}</p>
+              <p className="copybook-empty">{narrow ? '点下面「＋ 素材」，加一段英文到纸上。' : '从左边选素材，或者自己输入一段英文。'}</p>
             )}
             <CopybookPaper
               layout={layout}
@@ -264,6 +298,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
               }}
               onMove={moveBlock}
               onRemove={removeBlock}
+              showToolbar={!narrow}
             />
             {layout.errors.length > 0 && <p className="copybook-layout-error" role="alert">这张字帖有内容超出上限，打印前请删短一些。</p>}
             <p className="copybook-page-count">A4 · 共 {layout.pageCount} 页</p>
@@ -276,14 +311,23 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
           label={sheetPanel === 'style' ? '版式' : '素材'}
           snap={sheetSnap}
           onSnapChange={setSheetSnap}
-          hints={{ peek: '上拉看更多选项', half: '再拉高，全屏看', full: '收起' }}
+          hints={{ peek: '', half: '', full: '' }}
           peek={(
             <div className="copybook-sheet-peek">
-              {selected && (
-                <div className="copybook-chips" role="group" aria-label="版式">
-                  {LAYOUT_OPTIONS.map(([key, name]) => (
-                    <ChipToggle key={key} pressed={selected.layout === key} onClick={() => patchBlock(selected.id, { layout: key })}>{name}</ChipToggle>
-                  ))}
+              {selected && sheetSnap === 'peek' && (
+                <div className="copybook-sheet-selected">
+                  <div className="copybook-chips" role="group" aria-label="版式">
+                    {LAYOUT_OPTIONS.map(([key, name]) => (
+                      <ChipToggle key={key} pressed={selected.layout === key} onClick={() => patchBlock(selected.id, { layout: key })}>{name}</ChipToggle>
+                    ))}
+                  </div>
+                  <BlockActions
+                    blockId={selected.id}
+                    position={recipe.blocks.indexOf(selected)}
+                    count={recipe.blocks.length}
+                    onMove={moveBlock}
+                    onRemove={removeBlock}
+                  />
                 </div>
               )}
               <div className="copybook-sheet-switch">
@@ -296,7 +340,15 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
           <div className="copybook-sheet-body">{sheetPanel === 'style' ? stylePanel : sourcePanel}</div>
         </DockedSheet>
       )}
+      <RosterDialog
+        open={rosterOpen}
+        students={roster}
+        busy={printing}
+        onClose={() => setRosterOpen(false)}
+        onPrint={async (ids) => { if (await print(ids)) setRosterOpen(false) }}
+      />
       <Toast
+        className="copybook-toast"
         message={toast?.message ?? null}
         token={toast?.token}
         kind={toast?.kind ?? 'info'}
@@ -304,6 +356,75 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
         onClose={() => setToast(null)}
       />
     </div>
+  )
+}
+
+function BlockActions({ blockId, position, count, onMove, onRemove }: {
+  blockId: string
+  position: number
+  count: number
+  onMove: (id: string, delta: -1 | 1) => void
+  onRemove: (id: string) => void
+}) {
+  return (
+    <div className="copybook-block-actions" role="group" aria-label={`第 ${position + 1} 段`}>
+      <Button tone="subtle" icon={<ArrowUp size={16} aria-hidden="true" />} label="上移" disabled={position <= 0} onClick={() => onMove(blockId, -1)} />
+      <Button tone="subtle" icon={<ArrowDown size={16} aria-hidden="true" />} label="下移" disabled={position >= count - 1} onClick={() => onMove(blockId, 1)} />
+      <Button tone="danger" icon={<Trash size={16} aria-hidden="true" />} label="删除这一段" onClick={() => onRemove(blockId)} />
+    </div>
+  )
+}
+
+function RosterDialog({ open, students, busy, onClose, onPrint }: {
+  open: boolean
+  students: VocabularyStudentDto[]
+  busy: boolean
+  onClose: () => void
+  onPrint: (studentIds: string[]) => void
+}) {
+  const [picked, setPicked] = useState<Set<string>>(() => new Set())
+  const [wasOpen, setWasOpen] = useState(open)
+  // Each opening starts with everyone picked (up to the limit).
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setPicked(new Set(students.slice(0, COPYBOOK_LIMITS.roster).map(student => student.id)))
+  }
+  const over = picked.size > COPYBOOK_LIMITS.roster
+  const allPicked = students.length > 0 && students.every(student => picked.has(student.id))
+  const toggle = (id: string) => setPicked((current) => {
+    const next = new Set(current)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    return next
+  })
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="每人一张"
+      busy={busy}
+      cancel={{ label: '取消' }}
+      confirm={{
+        label: picked.size ? `印 ${picked.size} 张` : '印',
+        disabled: picked.size === 0 || over,
+        busy,
+        onClick: () => onPrint([...picked]),
+      }}
+    >
+      <div className="copybook-roster">
+        <Button
+          tone="quiet"
+          size="sm"
+          onClick={() => setPicked(allPicked ? new Set() : new Set(students.map(student => student.id)))}
+        >{allPicked ? '全不选' : '全选'}</Button>
+        <div className="copybook-chips" role="group" aria-label="学生">
+          {students.map(student => (
+            <ChipToggle key={student.id} pressed={picked.has(student.id)} onClick={() => toggle(student.id)}>{student.displayName}</ChipToggle>
+          ))}
+        </div>
+        {over && <p className="copybook-layout-error" role="alert">一次最多 {COPYBOOK_LIMITS.roster} 人，已选 {picked.size} 人，请分两次印。</p>}
+      </div>
+    </Dialog>
   )
 }
 
