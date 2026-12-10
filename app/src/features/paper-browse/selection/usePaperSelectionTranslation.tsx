@@ -1006,7 +1006,7 @@ export function usePaperSelectionTranslation({
             )}
             phrases={sentencePhrases}
             actions={otter ? <>
-              <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || snapshot.input === 'keyboard'} onClick={openFullEntry}>完整词条</Button>
+              <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || (snapshot.input === 'keyboard' && !snapshot.direct)} onClick={openFullEntry}>完整词条</Button>
               {otter.kind === 'phrase' && status?.enabled && (
                 <Button size="sm" onClick={() => { void runTranslate(snapshot) }}>翻译</Button>
               )}

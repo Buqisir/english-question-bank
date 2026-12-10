@@ -1391,13 +1391,11 @@ async function verifyBrowser() {
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })
     await page.evaluate(() => window.__select('adopted'))
-    await page.waitForSelector('.paper-selection-lookup')
-    await page.waitForFunction(() => window.__dictCalls.dictionary.length === 1)
-    check('a complete word shows the 查词 toolbar and only prefetches the dictionary', await page.evaluate(() => window.__dictCalls.sense.length) === 0
-      && await page.locator('.paper-dictionary-card').count() === 0)
-    await page.locator('.paper-selection-lookup').click()
+    // 选中即查（獭獭词典第 3 期）：选中一个完整单词直接出词条卡，不再经过「查词」键。
     await page.waitForSelector('.paper-dictionary-card')
-    check('clicking 查词 opens the card without a second lookup', await page.evaluate(() => window.__dictCalls.dictionary.length) === 1)
+    await page.waitForFunction(() => window.__dictCalls.dictionary.length === 1)
+    check('a complete word opens the card directly with one lookup and no early sense call', await page.evaluate(() => window.__dictCalls.sense.length) === 0
+      && await page.evaluate(() => window.__dictCalls.dictionary.length) === 1)
     await page.evaluate(() => window.__dictCalls.dictionary[0].complete({ headword: 'adopt', gloss: '采用；采纳', labels: ['过去式', '过去分词'] }))
     await page.waitForFunction(() => document.body.innerText.includes('采用；采纳'))
     const cardText = await page.locator('.paper-dictionary-card').innerText()
@@ -1429,13 +1427,10 @@ async function verifyBrowser() {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
       window.__select('policy')
     })
-    await page.waitForSelector('.paper-selection-lookup')
-    await page.waitForFunction((n) => window.__dictCalls.dictionary.length === n + 1, before)
-    check('a keyboard word selection prefetches but keeps the card closed', await page.evaluate(() => window.__dictCalls.sense.length) === 1
-      && await page.locator('.paper-dictionary-card').count() === 0)
-    await page.locator('.paper-selection-lookup').click()
     await page.waitForSelector('.paper-dictionary-card')
-    check('the keyboard card reuses the prefetched lookup', await page.evaluate((n) => window.__dictCalls.dictionary.length === n + 1, before))
+    await page.waitForFunction((n) => window.__dictCalls.dictionary.length === n + 1, before)
+    check('a keyboard word selection opens the card with one lookup and keeps focus in the text', await page.evaluate(() => window.__dictCalls.sense.length) === 1
+      && await page.evaluate(() => !document.activeElement?.closest('.paper-dictionary-card')))
     await page.evaluate((n) => window.__dictCalls.dictionary[n].complete({ otter: {
       entryId: 'w:policy', version: 1, headword: 'policy', lists: [], variants: [], forms: [], pronunciations: [],
       senses: [
@@ -1454,10 +1449,8 @@ async function verifyBrowser() {
     await page.goto(`http://127.0.0.1:${port}/dict?translation=off`)
     await page.waitForSelector('#passage')
     await page.evaluate(() => window.__select('adopted'))
-    await page.waitForSelector('.paper-selection-lookup')
-    await page.waitForFunction(() => window.__dictCalls.dictionary.length === 1)
-    await page.locator('.paper-selection-lookup').click()
     await page.waitForSelector('.paper-dictionary-card')
+    await page.waitForFunction(() => window.__dictCalls.dictionary.length === 1)
     await page.evaluate(() => window.__dictCalls.dictionary[0].complete({ headword: 'adopt', gloss: '采用；采纳', labels: ['过去式', '过去分词'] }))
     await page.waitForTimeout(400)
     check('dictionary hides the 本文义 row when it is off, with no upstream call', await page.evaluate(() => window.__dictCalls.sense.length) === 0

@@ -713,7 +713,6 @@
  * 用石板墨的淡底加一道墨色下划线；停 6 秒后分三步淡掉，老师点卷面就立刻清掉。不改卷面 DOM。 */
 ::highlight(otter-focus) {
   background-color: color-mix(in srgb, var(--eqb-color-action) 16%, transparent);
-  color: var(--eqb-color-text);
   text-decoration: underline 2px var(--eqb-color-action);
   text-underline-offset: 3px;
 }
@@ -733,7 +732,7 @@
   ::highlight(otter-focus), ::highlight(otter-focus-fade-1), ::highlight(otter-focus-fade-2),
   ::highlight(otter-focus-fade-3), ::highlight(notebook-mark) {
     background-color: transparent;
-    color: inherit;
+    color: currentcolor;
     text-decoration: none;
   }
 }

@@ -16,6 +16,7 @@ import { DictionaryEntry } from './DictionaryEntry'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
 import { Notice } from '../../shared-ui/Notice'
+import { useAuthLease } from '../../auth/AuthGate'
 
 const SHEET_QUERY = '(max-width: 640px)'
 const subscribeNarrow = (onChange: () => void) => {
@@ -40,12 +41,17 @@ function wordHref(entryId: string) {
   return `?${new URLSearchParams({ view: 'word', w: entryId })}`
 }
 
-export function useTextWordLookup({ hostRef, enabled = true }: { hostRef: RefObject<HTMLElement | null>; enabled?: boolean }): ReactNode {
+export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef: RefObject<HTMLElement | null>; enabled?: boolean }): ReactNode {
+  // 词典接口要登录：分享页（不在登录门里，没有登录租约）不查，免得学生每选一个词都弹报错。
+  const lease = useAuthLease()
+  const enabled = wanted && lease !== null
   const narrow = useSyncExternalStore(subscribeNarrow, narrowSnapshot, () => false)
   const [lookup, setLookup] = useState<Lookup | null>(null)
   const [snap, setSnap] = useState<DockedSheetSnap>('peek')
   const abortRef = useRef<AbortController | null>(null)
   const insideRef = useRef(false)
+  // 上一次处理过的选区：同一个选区不再查第二次（Esc 关卡后松键、Ctrl+C、松开 Shift 都会再来一次 keyup）。
+  const handledRef = useRef<Range | null>(null)
 
   const close = useCallback(() => {
     abortRef.current?.abort()
@@ -84,6 +90,10 @@ export function useTextWordLookup({ hostRef, enabled = true }: { hostRef: RefObj
         if (!selection || selection.isCollapsed || selection.rangeCount === 0) return
         const range = selection.getRangeAt(0)
         if (!host.contains(range.commonAncestorContainer)) return
+        const last = handledRef.current
+        if (last && last.startContainer === range.startContainer && last.startOffset === range.startOffset
+          && last.endContainer === range.endContainer && last.endOffset === range.endOffset) return
+        handledRef.current = range.cloneRange()
         const text = range.toString()
         const word = classifyCompleteEnglishWord(text, 0, text.length)
         if (!word) return
@@ -91,11 +101,15 @@ export function useTextWordLookup({ hostRef, enabled = true }: { hostRef: RefObj
         void run(word.surface, range.cloneRange(), anchor)
       }, 0)
     }
+    // 选区清掉后再选同一个词，照样要查。
+    const forget = () => { if (window.getSelection()?.isCollapsed) handledRef.current = null }
     document.addEventListener('pointerup', check)
     document.addEventListener('keyup', check)
+    document.addEventListener('selectionchange', forget)
     return () => {
       document.removeEventListener('pointerup', check)
       document.removeEventListener('keyup', check)
+      document.removeEventListener('selectionchange', forget)
     }
   }, [enabled, hostRef, run])
 

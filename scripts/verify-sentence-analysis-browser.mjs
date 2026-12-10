@@ -791,8 +791,8 @@ try {
 
   const wordStart = passage.indexOf('Reading')
   await page.evaluate(({ start, end }) => window.__saSelect(start, end), { start: wordStart, end: wordStart + 'Reading'.length })
-  await page.waitForSelector('.paper-selection-lookup')
-  await page.locator('.paper-selection-lookup').click()
+  // 选中即查：选中一个完整单词直接出词条卡（獭獭词典第 3 期）。
+  await page.waitForSelector('.paper-dictionary-card')
   await page.getByRole('button', { name: '更多查词操作', exact: true }).click()
   const analyzeWord = page.getByRole('menu', { name: '更多查词操作' })
     .getByRole('menuitem', { name: '分析所在句', exact: true })

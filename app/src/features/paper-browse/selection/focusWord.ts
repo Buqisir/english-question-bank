@@ -133,8 +133,11 @@ export function paintAnchors(name: string, anchors: readonly FocusWordTarget[], 
     const range = located && streamRangeToDomRange(source, host, located.streamId, located.start, located.end)
     if (range) ranges.push(range)
   }
-  api.highlights.set(name, new api.Highlight(...ranges))
-  return () => api.highlights.delete(name)
+  const highlight = new api.Highlight(...ranges)
+  api.highlights.set(name, highlight)
+  // 同名后来又画过一次的话，这个清除函数不动后来的那一份。
+  const registryWithGet = api.highlights as HighlightRegistry & { get?(name: string): unknown }
+  return () => { if (registryWithGet.get?.(name) === highlight) api.highlights.delete(name) }
 }
 
 /** 把那个词滚到卷面可见区上部三分之一处；已经在中间一带就不动。 */
