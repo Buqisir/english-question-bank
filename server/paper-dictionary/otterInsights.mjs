@@ -164,43 +164,49 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
 /**
  * 全部可见卷的每篇难度，按 groupId 取（找题「词汇难度」筛选、题组详情标签用）。
  * 只给有档位的题型；篇幅不够 minTokens 的篇不出。
- * cache（Map，调用方长期持有）按卷存结果，键 = 卷的发布版本 + 匹配版本 + 已知词口径版本 + 分档版本：
- * 覆盖率不随判义变，平时只重算新发布或换版本的卷；全量只在升版本或进程重启后发生一次。
- * 每算一卷让出一次事件循环（生产单进程）。卷按 staff 口径算一次，组装时再按 viewer 过滤可见性。
+ * cache（Map，调用方长期持有）按卷存结果，键 = 卷的发布版本、摘要、匹配版本、最近一次判义时间 + 已知词口径和分档版本
+ * （判义会把歧义候选定成另一个词，覆盖率可能跟着变）。平时只重算新发布、换版本或刚判过义的卷；
+ * 全量只在升版本或进程重启后发生一次。单卷分步算，超过 SLICE_MS 让出一次事件循环（生产单进程）。
+ * 卷按 staff 口径算，组装时按 viewer 过滤可见性。中途让出时卷可能被重建或改可见性，所以最后同步再核一遍
+ * 每卷的当前键和可见性，对不上的这一轮不出、不缓存。
  */
 const SLICE_MS = 15
+const paperStateSql = `SELECT p.paper_id, p.version_name, p.publication_digest, p.matcher_version, p.visibility,
+  (SELECT MAX(s.annotated_at) FROM sense_annotation s WHERE s.paper_id = p.paper_id) AS judged_at
+  FROM paper_index p WHERE p.status = 'indexed'`
+
 export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60, cache = new Map(),
   pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
-  const papers = db.prepare(`SELECT paper_id, version_name, publication_digest, matcher_version, visibility
-    FROM paper_index WHERE status = 'indexed'`).all()
-  const present = new Set()
-  const groups = {}
+  const keyOf = paper => [paper.version_name, paper.publication_digest, paper.matcher_version, paper.judged_at,
+    lexicon?.version, DIFFICULTY_BANDS.version, minTokens].join('|')
+  const statement = db.prepare(paperStateSql)
   let computed = 0
-  for (const paper of papers) {
-    present.add(paper.paper_id)
-    const key = [paper.version_name, paper.publication_digest, paper.matcher_version, lexicon?.version, DIFFICULTY_BANDS.version, minTokens].join('|')
-    let entry = cache.get(paper.paper_id)
-    if (entry?.key !== key) {
-      // 单卷也分几步算，超过 SLICE_MS 就让一次，单次阻塞压在几十毫秒以内。
-      const steps = passageDifficultySteps(index, paper.paper_id, { viewer: { staff: true }, lexicon, minTokens })
-      let sliceStart = performance.now()
-      let step = steps.next()
-      while (!step.done) {
-        if (performance.now() - sliceStart > SLICE_MS) { await pause(); sliceStart = performance.now() }
-        step = steps.next()
-      }
-      const passages = step.value?.passages ?? []
-      entry = { key, groups: passages.filter(passage => passage.band).map(({ groupId, coverage, band }) => ({ groupId, coverage, band })) }
-      cache.set(paper.paper_id, entry)
-      computed++
-      await pause()
+  for (const paper of statement.all()) {
+    const key = keyOf(paper)
+    if (cache.get(paper.paper_id)?.key === key) continue
+    const steps = passageDifficultySteps(index, paper.paper_id, { viewer: { staff: true }, lexicon, minTokens })
+    let sliceStart = performance.now()
+    let step = steps.next()
+    while (!step.done) {
+      if (performance.now() - sliceStart > SLICE_MS) { await pause(); sliceStart = performance.now() }
+      step = steps.next()
     }
+    const passages = step.value?.passages ?? []
+    cache.set(paper.paper_id, { key, groups: passages.filter(passage => passage.band).map(({ groupId, coverage, band }) => ({ groupId, coverage, band })) })
+    computed++
+    await pause()
+  }
+  // 同步收尾：按此刻的卷表核对键和可见性，再拼结果；撤掉的卷清出缓存。
+  const current = new Map(statement.all().map(paper => [paper.paper_id, paper]))
+  const groups = {}
+  for (const [paperId, entry] of cache) {
+    const paper = current.get(paperId)
+    if (!paper || entry.key !== keyOf(paper)) { cache.delete(paperId); continue }
     if (!viewer?.staff && paper.visibility !== 'public') continue
     for (const { groupId, coverage, band } of entry.groups) groups[groupId] = { coverage, band }
   }
-  for (const paperId of cache.keys()) if (!present.has(paperId)) cache.delete(paperId)
   return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, computed, groups }
 }
 
