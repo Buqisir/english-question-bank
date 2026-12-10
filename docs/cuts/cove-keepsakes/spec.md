@@ -52,7 +52,7 @@
 
 ## 接口
 
-- `GET /api/my-space/keepsakes` → `{ schemaVersion, coveSeed, today, items: [{ id, kind, occurredAt, day, paperId, groupId, questionId, detail, followUp, seen }] }`，按时间倒序，最多 1000 件。扇贝的 `followUp = { kind: 'fixed', at }` 读时现算：同日同卷的报告有 fixed 且那个版本已公开。
+- `GET /api/my-space/keepsakes` → `{ schemaVersion, coveSeed, today, items: [{ id, kind, occurredAt, day, paperId, groupId, questionId, detail, followUp, seen }] }`，按时间倒序，最多 1000 件。扇贝的 `followUp = { kind: 'fixed', at, day }` 读时现算：同日同卷的报告有 fixed 且那个版本已公开。
 - `POST /api/my-space/keepsakes/seen` `{ ids }`（≤50，同源）→ `{ changed }`。
 - `GET /api/my-space/overview` 多一段 `cove: { coveSeed, today, recent: [{ id, kind, occurredAt, day }]（≤24）, freshIds }`；没有纪念物就缺键。
 - `POST /api/community/reports` 响应多 `keepsake: { kind } | null`，只在真的发了时有，致谢时刻据此加「收进小海湾了」。

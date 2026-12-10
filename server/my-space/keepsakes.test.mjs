@@ -158,7 +158,7 @@ test('scallop follow-up appears only once the fixed version is live', () => {
   assert.equal(list.items[0].followUp, null)
   live = 4
   list = listKeepsakes(db, 'u1', { followUp: scallopFollowUps(db, 'u1', { livePublication }) })
-  assert.deepEqual(list.items[0].followUp, { kind: 'fixed', at: '2026-12-12T02:00:00.000Z' })
+  assert.deepEqual(list.items[0].followUp, { kind: 'fixed', at: '2026-12-12T02:00:00.000Z', day: '2026-12-12' })
   // u2 没有扇贝，别人的报告不会让 u1 以外的人多出东西。
   assert.equal(listKeepsakes(db, 'u2', { followUp: scallopFollowUps(db, 'u2', { livePublication }) }).items.length, 0)
 })
