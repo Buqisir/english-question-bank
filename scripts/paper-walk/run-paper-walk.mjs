@@ -145,6 +145,19 @@ if (open) {
   }
   for (const same of md5.values()) if (same.length > 1) add('PDF', { ruleId: 'P4.identical-products', level: 'fail', excerpt: same.join('、') })
 
+  // D1: a reading-type group card whose gist is still its slot key ("cloze", "reading.a"): the
+  // import's keyword/gist step did not run (太原二模 2026-12-10). Listening and writing cards carry
+  // the slot key on every paper, so they are left out.
+  for (const card of open.groupCards || []) {
+    const type = String(card.groupType || '')
+    if (/^(listening|writing)/u.test(type)) continue
+    const summary = String(card.summary ?? '').trim()
+    if (!summary || summary === type || /^[a-z][a-z0-9.-]*$/u.test(summary)) {
+      add('网页', { ruleId: 'D1.group-summary-placeholder', level: 'fail', excerpt: `${card.title ?? type}：大意是「${summary || '空'}」`,
+        detail: { groupId: card.id, groupType: type, summary } })
+    }
+  }
+
   say('[3/4] 答案')
   const answers = new Map()
   for (const entry of Object.values(open.asset?.answerKey?.answers || {})) {

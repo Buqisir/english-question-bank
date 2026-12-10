@@ -29,6 +29,7 @@ const ROUTES = [
   ['A1.', 1, 'answer'],
   ['P6.', 2, 'repair'], // date split across a table cell: source structure
   ['P', 5, 'code-ticket'], // PDF pagination and layout
+  ['D1.', 7, 'repair'], // group card gist left as its slot key: rerun the keyword/gist step
   ['L1.', 3, 'repair'], // listening clip head: re-cut
   ['L2.', 3, 'repair'],
   ['L3.', 3, 'repair'], // tail clipped or last words missing: re-cut or transcript
