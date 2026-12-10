@@ -93,7 +93,8 @@ function* visibleItems(snapshot, visible) {
   }
 }
 
-const sourceOf = occurrence => ({ ...occurrence.source, groupId: occurrence.groupId, questionId: occurrence.questionId, blankNo: occurrence.blankNo })
+const sourceOf = occurrence => ({ ...occurrence.source, label: `${occurrence.source.title} 第 ${occurrence.blankNo} 题`,
+  groupId: occurrence.groupId, questionId: occurrence.questionId, blankNo: occurrence.blankNo })
 
 /** 题面：不带本空答案、解析、依据。 */
 export function presentItem({ item, occurrences }) {
