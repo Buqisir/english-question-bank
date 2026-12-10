@@ -262,7 +262,12 @@ function styles(layout) {
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #fff; }
-body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a; font-size: 9pt; }
+body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a; font-size: 9pt;
+  --title: #1f1d1a; --frame: #1f1d1a; --label: #3b3832; --quiet: #5b5750; --soft: #8d8a83; --bubble-text: #6d6961;
+  --banner-bg: #ecebe8; --banner-fg: #3b3832; }
+/* 原卡红粉（Owner 2026-12-10：给想彩色打印的人选；默认墨色加灰）。定位块、作答线仍是黑灰。 */
+body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #d6303a; --quiet: #d6303a; --soft: #e8636a; --bubble-text: #e03a3e;
+  --banner-bg: #f8c6de; --banner-fg: #c8285a; }
 .sheet-page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
 .sheet-page:last-child { break-after: auto; }
 .mark { position: absolute; width: ${cornerMark.width}mm; height: ${cornerMark.height}mm; background: #1f1d1a; }
@@ -271,37 +276,37 @@ body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a;
 .top-bars { position: absolute; left: ${contentLeft + cornerMark.width + 4}mm; right: ${contentLeft + cornerMark.width + 4}mm; top: ${cornerMarkInset - 3}mm; height: 2mm;
   background: repeating-linear-gradient(90deg, #1f1d1a 0 3.2mm, transparent 3.2mm 5.6mm); }
 .content { position: absolute; left: ${contentLeft}mm; top: ${contentTop}mm; width: ${contentWidth}mm; display: flex; flex-direction: column; gap: ${BLOCK_GAP}mm; }
-.footer { position: absolute; left: 0; right: 0; bottom: ${cornerMarkInset - 4}mm; text-align: center; font-size: 8pt; color: #5b5750; line-height: ${cornerMark.height}mm; }
-.sheet-head h1 { text-align: center; font-weight: 600; font-size: 14pt; line-height: ${layout.headerHeight - 28}mm; letter-spacing: 0.02em; }
+.footer { position: absolute; left: 0; right: 0; bottom: ${cornerMarkInset - 4}mm; text-align: center; font-size: 8pt; color: var(--quiet); line-height: ${cornerMark.height}mm; }
+.sheet-head h1 { color: var(--title); text-align: center; font-weight: 600; font-size: 14pt; line-height: ${layout.headerHeight - 28}mm; letter-spacing: 0.02em; }
 .sheet-head h1 .sheet-name { margin-left: 3mm; }
 .info { display: flex; gap: 3mm; height: 26mm; margin-top: 1mm; }
-.notice { flex: 0 0 74mm; border: 0.25mm solid #8d8a83; padding: 1.2mm 2mm; font-size: 6.6pt; line-height: 1.4; }
+.notice { flex: 0 0 74mm; color: var(--label); border: 0.25mm solid var(--soft); padding: 1.2mm 2mm; font-size: 6.6pt; line-height: 1.4; }
 .notice b { font-size: 7.5pt; }
 .notice ol { padding-left: 3.4mm; }
 .notice .sample { margin-top: 0.6mm; }
-.fields { flex: 1; display: flex; flex-direction: column; justify-content: space-between; border: 0.25mm solid #8d8a83; padding: 1.6mm 2mm; }
+.fields { flex: 1; display: flex; flex-direction: column; justify-content: space-between; color: var(--label); border: 0.25mm solid var(--soft); padding: 1.6mm 2mm; }
 .field { display: flex; align-items: center; gap: 1.6mm; height: 6.5mm; font-size: 9pt; }
 .field-label { flex: 0 0 auto; width: 11mm; }
 .field-label.second { margin-left: 4mm; }
 .field-line { flex: 1; border-bottom: 0.25mm solid #1f1d1a; height: 5mm; }
-.grid { display: inline-flex; } .grid i { width: 5mm; height: 5.6mm; border: 0.25mm solid #8d8a83; margin-left: -0.25mm; }
-.class-box { flex: 0 0 40mm; border: 0.25mm dashed #8d8a83; padding: 3mm 2.5mm; display: flex; flex-direction: column; justify-content: space-around; font-size: 9pt; }
+.grid { display: inline-flex; } .grid i { width: 5mm; height: 5.6mm; border: 0.25mm solid var(--soft); margin-left: -0.25mm; }
+.class-box { flex: 0 0 40mm; color: var(--label); border: 0.25mm dashed var(--soft); padding: 3mm 2.5mm; display: flex; flex-direction: column; justify-content: space-around; font-size: 9pt; }
 .class-box div { display: flex; align-items: flex-end; gap: 2mm; height: 7mm; }
-.box { position: relative; border: 0.3mm solid #1f1d1a; padding: ${layout.boxPad}mm 4mm; flex: 0 0 auto; }
+.box { position: relative; border: 0.3mm solid var(--frame); padding: ${layout.boxPad}mm 4mm; flex: 0 0 auto; }
 .choices { display: flex; padding-left: 2mm; border-left: 0; border-right: 0; }
-.choice-label { writing-mode: vertical-rl; letter-spacing: 0.5em; font-size: 8pt; color: #5b5750; width: 5mm; align-self: center; }
+.choice-label { writing-mode: vertical-rl; letter-spacing: 0.5em; font-size: 8pt; color: var(--quiet); width: 5mm; align-self: center; }
 .choice-body { flex: 1; padding-left: 2mm; }
 .choice-band { display: flex; }
 .choice { display: flex; align-items: center; font-family: 'EQB Termes', serif; }
-.qno { width: ${NUMBER_WIDTH}mm; text-align: right; padding-right: 1.4mm; font-size: 7.5pt; }
+.qno { color: var(--label); width: ${NUMBER_WIDTH}mm; text-align: right; padding-right: 1.4mm; font-size: 7.5pt; }
 .bubble { display: inline-flex; align-items: center; justify-content: center; width: ${choiceBubble.width}mm; height: ${choiceBubble.height}mm;
-  margin-right: ${choiceBubble.gap}mm; border: 0.2mm solid #8d8a83; font-size: 5.6pt; color: #6d6961; line-height: 1; }
+  margin-right: ${choiceBubble.gap}mm; border: 0.2mm solid var(--soft); font-size: 5.6pt; color: var(--bubble-text); line-height: 1; }
 .bubble.filled { background: #1f1d1a; border-color: #1f1d1a; }
 .notice .bubble { vertical-align: -0.4mm; margin-right: 0.6mm; }
 .sync-col { position: absolute; top: 0; bottom: 0; width: 4mm; } .sync-col.left { left: -10mm; } .sync-col.right { right: -10mm; }
 .sync { position: absolute; left: 0; width: 4mm; height: 1.2mm; background: #1f1d1a; }
-.banner { background: #ecebe8; color: #3b3832; font-size: 8pt; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.section-title { height: ${SECTION_TITLE}mm; line-height: ${SECTION_TITLE - 1.5}mm; font-size: 9pt; color: #3b3832; }
+.banner { background: var(--banner-bg); color: var(--banner-fg); font-size: 8pt; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.section-title { height: ${SECTION_TITLE}mm; line-height: ${SECTION_TITLE - 1.5}mm; font-size: 9pt; color: var(--label); }
 .blank-row { display: flex; align-items: flex-end; padding-bottom: 1.5mm; }
 .blank { flex: 1; display: flex; align-items: flex-end; font-size: 10pt; }
 .blank-no { width: 8mm; }
@@ -327,11 +332,11 @@ export function buildAnswerSheetHtml(model) {
     <div class="footer">练习用答题卡 · ${esc(model.title)} · 第 ${index + 1} 面（共 ${total} 面）</div>
   </div>`).join('')
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(model.title)} 英语答题卡</title>
-<style>${embeddedPaperFontCss()}${styles(layout)}</style></head><body data-layout="${layout.id}" data-listening="${model.listening}" data-line-pitch="${fit.linePitch}" data-compact="${fit.compact}">${body}</body></html>`
+<style>${embeddedPaperFontCss()}${styles(layout)}</style></head><body class="color-${model.color === 'red' ? 'red' : 'ink'}" data-layout="${layout.id}" data-listening="${model.listening}" data-line-pitch="${fit.linePitch}" data-compact="${fit.compact}">${body}</body></html>`
 }
 
 export function answerSheetFileName(model) {
-  return `${model.title.replace(/[\\/:*?"<>|]/gu, '-')}-英语答题卡.pdf`
+  return `${model.title.replace(/[\\/:*?"<>|]/gu, '-')}-英语答题卡${model.color === 'red' ? '-红色版' : ''}.pdf`
 }
 
 export async function renderAnswerSheetPdf(asset, options = {}) {
