@@ -1451,7 +1451,7 @@ function App() {
         <MistakesPage
           key={notebookUserId}
           userId={notebookUserId}
-          onReturnContentReady={returnView === MISTAKES_VIEW ? setDestinationReturnState : undefined}
+          onReturnContentReady={returnView === MISTAKES_VIEW || (legacyMistakes && returnView === 'listening-notebook') ? setDestinationReturnState : undefined}
           shellNav={{ ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' : 'my-space' }}
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks', paperId: null, questionId: null }, { replace: true })}
           openFirst={route.paperId && route.questionId ? { paperId: route.paperId, questionId: route.questionId } : undefined}

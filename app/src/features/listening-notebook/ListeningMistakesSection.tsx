@@ -121,9 +121,11 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
       const entries = await readMistakeMaterial(item)
       if (!alive.current) return
       // 在网站上做错的：回到当时的选择，直接进解析对照。考完自己记的、或卷子重发过（选项字母可能变了）：先盲听作答。
+      // 一行有几道错题时，每道按它自己那次作答（有的是网站上做错的、有的是考完自己记的）；同段没错的题按领头那道的那次。
       for (const entry of entries) {
-        if (item.marked || entry.publication.sourceAssetVersion !== item.sourceAssetVersion) continue
-        const label = item.segmentChoices[entry.source.questionId]
+        const mine = row.items.find(other => other.questionId === entry.source.questionId) ?? item
+        if (mine.marked || entry.publication.sourceAssetVersion !== mine.sourceAssetVersion) continue
+        const label = mine.segmentChoices[entry.source.questionId]
         if (label === undefined) continue
         const optionId = entry.question.options.find(option => option.label === label)?.optionId ?? null
         answers.set(answerKey(entry), { choice: optionId, checked: true })
