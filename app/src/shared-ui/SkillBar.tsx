@@ -14,7 +14,7 @@
  * - 动效：条长不做动画（数是读出来的，不是演出来的），减少动效设置下也就无需处理。
  *
  * 版面：SkillBarList（<ul>）里放若干 SkillBar（<li>）。桌面一行四格，标签列宽一致，条的起点对齐；
- * 窄屏（≤ 520px）标签和数字一行、条占满第二行，下一步键跟在数字后面，触控区照 Button（触屏 44）。
+ * 窄屏（≤ 520px）标签和数字一行、条占满第二行，下一步键跟在数字后面，用中号 Button（触屏点击区扩到 44）。
  */
 
 import type { ReactNode } from 'react'
@@ -27,7 +27,7 @@ export type SkillBarProps = {
   attempted: number
   /** 做过不满这个数不画条（默认 5）。 */
   minAttempts?: number
-  /** 下一步，通常是一个 size="sm" 的 ButtonLink / Button。 */
+  /** 下一步，通常是一个中号（触屏扩到 44）带箭头的 ButtonLink / Button。 */
   action?: ReactNode
 }
 
