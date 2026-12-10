@@ -9,6 +9,7 @@ import { notebookErrorCopy, readMistakeMaterial, readMistakes, type MistakeGroup
 import { NotebookWorkspace } from './NotebookPractice'
 import { practiceUnits, type AnswerState } from './practiceUnits'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, type DictationCause } from '../../../../shared/listening-rec/dictation.mjs'
+import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import './listeningNotebook.css'
 
 /**
@@ -22,13 +23,41 @@ import './listeningNotebook.css'
  */
 
 type Data = { total: number; groups: MistakeGroup[] }
-type Opened = { item: MistakeItem; group: MistakeGroup } & ({ status: 'loading' | 'error' } | { status: 'ready'; entries: ReadyEntry[] })
+/** 一行 = 同一段材料里、掉进同一类坑的错题（和题本页「一段材料一行」一致）；点开进这段材料。 */
+type MistakeRow = { key: string; items: MistakeItem[] }
+type Opened = { row: MistakeRow; group: MistakeGroup } & ({ status: 'loading' | 'error' } | { status: 'ready'; entries: ReadyEntry[] })
 
-const itemKey = (item: MistakeItem) => `${item.paperId}|${item.questionId}`
+const materialKey = (item: MistakeItem) => `${item.paperId}|${item.segmentId}`
 
-function mistakeTitle(item: MistakeItem) {
-  return [`第 ${item.questionNo} 题`, item.stemType?.label].filter(Boolean).join(' · ')
+function mistakeRows(items: readonly MistakeItem[]): MistakeRow[] {
+  const rows = new Map<string, MistakeItem[]>()
+  for (const item of items) rows.set(materialKey(item), [...rows.get(materialKey(item)) ?? [], item])
+  return [...rows].map(([key, group]) => ({ key, items: group.toSorted((a, b) => a.questionNo - b.questionNo) }))
 }
+
+function questionNumbers(items: readonly MistakeItem[]) {
+  const numbers = items.map(item => item.questionNo)
+  return numbers.length > 1 && numbers.every((no, index) => no === numbers[0] + index)
+    ? `${numbers[0]}–${numbers.at(-1)}` : numbers.join('、')
+}
+
+function rowTitle({ items }: MistakeRow) {
+  return items.length > 1 ? `第 ${questionNumbers(items)} 题 · 错 ${items.length} 题`
+    : [`第 ${items[0].questionNo} 题`, items[0].stemType?.label].filter(Boolean).join(' · ')
+}
+
+function rowChoice({ items }: MistakeRow) {
+  if (items.every(item => item.marked)) {
+    const chosen = items.map(item => item.choice).filter(Boolean)
+    return chosen.length ? `考试时选了 ${chosen.join('、')}` : '考试错题'
+  }
+  return `选了 ${items.map(item => item.choice ?? '—').join('、')}`
+}
+
+const rowCauses = ({ items }: MistakeRow) =>
+  [...new Map(items.flatMap(item => item.cause ? [[item.cause.id, item.cause] as const] : [])).values()]
+
+const paperName = (item: MistakeItem) => item.paperTitle ? shortPaperTitle(item.paperId, item.paperTitle) : item.paperId
 
 export function ListeningMistakesSection({ userId, onReturnContentReady, openFirst, onEmpty, headingRef, onOpenedChange }: {
   userId: string | undefined
@@ -82,10 +111,11 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
 
   const answerKey = (entry: SharedNotebookEntry) => `eqb:listening-mistakes:${JSON.stringify([userId, entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`
 
-  async function open(item: MistakeItem, group: MistakeGroup) {
+  async function open(row: MistakeRow, group: MistakeGroup) {
+    const [item] = row.items
     audio.current?.pause()
-    listFocus.current = itemKey(item)
-    setOpened({ item, group, status: 'loading' })
+    listFocus.current = row.key
+    setOpened({ row, group, status: 'loading' })
     window.scrollTo({ top: 0 })
     try {
       const entries = await readMistakeMaterial(item)
@@ -99,10 +129,10 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
         answers.set(answerKey(entry), { choice: optionId, checked: true })
       }
       void ensurePaperFonts(entries).catch(() => {})
-      setOpened(current => current?.item === item ? { item, group, status: 'ready', entries } : current)
+      setOpened(current => current?.row === row ? { row, group, status: 'ready', entries } : current)
       headingRef.current?.focus()
     } catch {
-      if (alive.current) setOpened(current => current?.item === item ? { item, group, status: 'error' } : current)
+      if (alive.current) setOpened(current => current?.row === row ? { row, group, status: 'error' } : current)
     }
   }
 
@@ -113,8 +143,9 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
     if (!data || !target) return
     pendingOpen.current = undefined
     for (const group of data.groups) {
-      const item = group.items.find(entry => entry.paperId === target.paperId && entry.questionId === target.questionId)
-      if (item) { queueMicrotask(() => void open(item, group)); return }
+      const row = mistakeRows(group.items).find(({ items }) =>
+        items.some(entry => entry.paperId === target.paperId && entry.questionId === target.questionId))
+      if (row) { queueMicrotask(() => void open(row, group)); return }
     }
   })
 
@@ -146,12 +177,12 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
         : !data && <Notice kind="waiting">正在读取错题</Notice>}
       {opened ? <>
         <p className="mistake-opened-meta">
-          {opened.item.cause && <Chip>{opened.item.cause.label}</Chip>}
+          {rowCauses(opened.row).map(item => <Chip key={item.id}>{item.label}</Chip>)}
           {opened.group.trap && <Chip>{opened.group.trap.label}</Chip>}
-          <span>{[`错的是第 ${opened.item.questionNo} 题`, opened.item.marked && opened.item.choice && `考试时选了 ${opened.item.choice}`].filter(Boolean).join(' · ')}</span>
+          <span>{[`错的是第 ${questionNumbers(opened.row.items)} 题`, opened.row.items.every(item => item.marked) && rowChoice(opened.row) !== '考试错题' && rowChoice(opened.row)].filter(Boolean).join(' · ')}</span>
         </p>
         {opened.status === 'loading' ? <Notice kind="waiting">正在打开这道题</Notice>
-          : opened.status === 'error' ? <Notice kind="error" action={{ label: '重试', onClick: () => void open(opened.item, opened.group) }}>这道题暂时打不开。</Notice>
+          : opened.status === 'error' ? <Notice kind="error" action={{ label: '重试', onClick: () => void open(opened.row, opened.group) }}>这道题暂时打不开。</Notice>
           : units[0] && <NotebookWorkspace single units={units} current={units[0]} memory={answers}
             answerKeyFor={answerKey} onChoose={() => {}} onAudio={registerAudio}
             similar={{ userId, focus: opened.group.trap && opened.group.trap.id !== 'other' ? 'trap' : 'similar' }} />}
@@ -174,15 +205,15 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
             {group.trap && <InfoButton question="这类坑是什么？" topic={group.trap.label}><p>{group.trap.hint}</p></InfoButton>}
           </header>
           <RowList aria-labelledby={`mistake-group-${group.trap?.id ?? 'unlabelled'}`}>
-            {group.items.map(item => <Row key={itemKey(item)} data-mistake={itemKey(item)} action={{
-              kind: 'button', label: `${mistakeTitle(item)} ${item.paperTitle ?? ''}`, onClick: () => void open(item, group),
+            {mistakeRows(group.items).map(row => <Row key={row.key} data-mistake={row.key} action={{
+              kind: 'button', label: `${rowTitle(row)} ${paperName(row.items[0])}`, onClick: () => void open(row, group),
             }}>
               <div className="notebook-row-title">
-                <span>{mistakeTitle(item)}</span>
-                <span className="notebook-muted">{item.paperTitle ?? item.paperId}</span>
+                <span>{rowTitle(row)}</span>
+                <span className="notebook-muted">{paperName(row.items[0])}</span>
               </div>
-              {item.cause && <Chip>{item.cause.label}</Chip>}
-              <span className="notebook-muted">{item.marked ? (item.choice ? `考试时选了 ${item.choice}` : '考试错题') : `选了 ${item.choice ?? '—'}`}</span>
+              {rowCauses(row).map(item => <Chip key={item.id}>{item.label}</Chip>)}
+              <span className="notebook-muted">{rowChoice(row)}</span>
             </Row>)}
           </RowList>
         </section>)}

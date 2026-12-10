@@ -81,7 +81,8 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       <h2 id="notebook-collection-heading" ref={heading} tabIndex={-1}>听力题本</h2>
       {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
     </div>
-    {mistakes !== null && <RowList aria-label="我的错题" className="notebook-mistakes-entry">
+    {/* 没有错题就不出这一行（有了第一道再出现）。 */}
+    {!!mistakes && <RowList aria-label="我的错题" className="notebook-mistakes-entry">
       <Row action={{ kind: 'link', href: mistakesHref(), label: '我的错题', onNavigate: () => onOpen(MISTAKES_NOTEBOOK_ID) }}>
         <span className="notebook-row-title">我的错题</span>
         <span className="notebook-muted">{mistakes} 道</span>

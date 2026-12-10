@@ -77,7 +77,7 @@
   font-size: var(--eqb-font-size-control);
 }
 
-.eqb-row:is([data-notebook-id], [data-notebook-item]) {
+.eqb-row:is([data-notebook-id], [data-notebook-item], [data-mistake]) {
   display: flex;
   flex: none;
   align-items: center;
@@ -98,6 +98,17 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--eqb-space-3);
+}
+
+/* 题单键不被挤成「题…」：标题换行让位。 */
+.notebook-practice-head > :first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.notebook-practice-head > .eqb-button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .notebook-unit-popover {
