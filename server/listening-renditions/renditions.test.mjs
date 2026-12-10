@@ -227,3 +227,29 @@ test('fallback report: fixed fields, small body, rate-limited without 429', asyn
   await report('u1', {})
   assert.equal(logged.length, FALLBACK_LOG_LIMITS.total + 1)
 })
+
+test('save-data toggle: hidden on Apple WebKit (only MP3 there), kept elsewhere', async () => {
+  const source = await import('../../app/src/features/paper-browse/listeningAudioSource.ts')
+  const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 }
+  const ipad = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15', maxTouchPoints: 5 }
+  const android = { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36', maxTouchPoints: 5 }
+  assert.equal(source.OPUS_ON_APPLE_WEBKIT, false)
+  assert.equal(source.saveDataToggleAvailable(iphone), false)
+  assert.equal(source.saveDataToggleAvailable(ipad), false)
+  assert.equal(source.saveDataToggleAvailable(android), true)
+  const saved = new Map([['eqb-listening-save-data-v1', 'on']])
+  const storage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) }
+  const before = Object.getOwnPropertyDescriptors(globalThis)
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true })
+    Object.defineProperty(globalThis, 'navigator', { value: iphone, configurable: true })
+    assert.equal(source.prefersSaveData(), false, 'iPhone: no Apple save-data track yet, so never in save-data mode')
+    Object.defineProperty(globalThis, 'navigator', { value: android, configurable: true })
+    assert.equal(source.prefersSaveData(), true)
+  } finally {
+    for (const key of ['localStorage', 'navigator']) {
+      if (before[key]) Object.defineProperty(globalThis, key, before[key])
+      else delete globalThis[key]
+    }
+  }
+})

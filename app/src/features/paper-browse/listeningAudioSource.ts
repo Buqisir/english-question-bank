@@ -123,8 +123,17 @@ function browserSaveData(): boolean {
   return connection?.saveData === true
 }
 
-/** 现在是不是省流量模式：本机设过就按设的，没设过跟随浏览器 Save-Data（Chromium 才有）。 */
+/**
+ * 「省流量」开关在这台设备上有没有用。苹果 WebKit 现在只有 MP3 一条，开了也照样下整卷 MP3，
+ * 所以先不出现（Fable 12-10 定）；苹果专用省流量轨上线时把 OPUS_ON_APPLE_WEBKIT 或这里放开。
+ */
+export function saveDataToggleAvailable(nav: Pick<Navigator, 'userAgent' | 'maxTouchPoints'> | undefined = globalThis.navigator): boolean {
+  return OPUS_ON_APPLE_WEBKIT || !isAppleWebKit(nav)
+}
+
+/** 现在是不是省流量模式：本机设过就按设的，没设过跟随浏览器 Save-Data（Chromium 才有）。苹果上恒为 false。 */
 export function prefersSaveData(): boolean {
+  if (!saveDataToggleAvailable()) return false
   return storedSaveData() ?? browserSaveData()
 }
 
