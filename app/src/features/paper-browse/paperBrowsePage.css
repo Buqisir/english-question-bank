@@ -2334,6 +2334,147 @@
   visibility: hidden;
 }
 
+/* ─── 投屏（K1，2026-12-10，方案 /mnt/project-files/projector-lecture/plan.md） ───
+ * 讲评态的放大并排模式：任何 ≥1024 宽都把讲评栏放在第三栏（不落抽屉），卷面 zoom 2（正文 28px，
+ * 由 PaperBrowsePage.tsx 写 --paper-screen-zoom），讲评栏整体 zoom 1.6（正文 22.4px）。
+ * 卷面放不下 A4 宽就在屏幕上重排：纸宽跟着这一栏走、页边距收窄；只影响屏幕，Print / PDF 不经过这里。
+ * 覆盖：下面几条都带 .paper-browse-page--projector（多一个 class），盖过上面 ≤1439.98px 的抽屉规则和 ≥1440 的定宽三栏。 */
+.paper-browse-projector-toggle {
+  /* 和「讲评」键一样，见上面 .paper-browse-lecture-toggle。 */
+  font-size: 13px;
+}
+
+@media (max-width: 1023.98px) {
+  .paper-browse-projector-toggle {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .paper-browse-page--projector {
+    --pb-projector-panel-width: clamp(480px, 38vw, 760px);
+    --pb-projector-panel-zoom: 1.6;
+  }
+
+  .paper-browse-page--projector .paper-browse-shell {
+    grid-template-columns: 72px minmax(0, 1fr) var(--pb-projector-panel-width);
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 16px;
+  }
+
+  .paper-browse-page--projector .paper-browse-content {
+    transform: none;
+  }
+
+  /* 卷面重排：纸宽跟这一栏走，页边距收窄（照 ≤700px 手机那组覆盖，Print 的金样几何不经过这里）。 */
+  .paper-browse-page--projector .paper-browse-zoom {
+    --ps-page-margin-top: 20px;
+    --ps-page-margin-x: 24px;
+    max-width: none;
+  }
+
+  .paper-browse-page--projector .paper-browse-section-heading {
+    white-space: normal;
+  }
+
+  .paper-browse-page--projector .paper-browse-content :is(.ps-question, .ps-question-stem-button) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* 选项：纸变窄后量好的 A4 栏位放不下，一律一行一项（同手机）；覆盖内联的栏宽和缩进。 */
+  .paper-browse-page--projector .paper-browse-content :is(.ps-option-list, .ps-question-options-inline) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-left: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    white-space: normal;
+  }
+
+  /* 原来能一行排四项的（完形、短选项）都是短词，排两列，省一半竖向空间。 */
+  .paper-browse-page--projector .paper-browse-content :is(.ps-option-list--four_columns, .ps-question-options-inline--four_columns) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 1em;
+  }
+
+  .paper-browse-page--projector .paper-browse-content :is(.ps-option, .ps-option-text, .ps-question-options-inline-item) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 讲评栏：回到常驻栏的样子（上面 ≤1439.98px 把它改成了 fixed 抽屉）。zoom 之后栏里的长度都乘 1.6，
+   * 所以 top / height 先除回去，看起来仍是离顶 16px、占满一屏。 */
+  .paper-browse-page--projector .paper-browse-lecture-panel {
+    zoom: var(--pb-projector-panel-zoom);
+    position: sticky;
+    top: calc(16px / var(--pb-projector-panel-zoom));
+    right: auto;
+    width: auto;
+    height: calc((100vh - 32px) / var(--pb-projector-panel-zoom));
+    z-index: auto;
+    border-radius: 8px;
+    box-shadow: none;
+    overflow-y: auto;
+    padding-bottom: 24px;
+  }
+
+  .paper-browse-page--projector .paper-browse-lecture-backdrop {
+    display: none;
+  }
+
+  /* 依据连线：抽屉态不画（上面 ≤1439.98px），投屏是并排的，照常画。 */
+  .paper-browse-page--projector .paper-browse-shell .pi-line-overlay {
+    display: block;
+  }
+
+  /* 窄于 1440 时整卷页把 shell 改成自己滚（见上面 .paper-browse-page--group-dock），顶栏就一直占着上面 72–132px。
+   * 投屏改回整页滚：顶栏滚走，1366×768 也能多出两三行卷面；目录和讲评栏照旧 sticky。 */
+  .paper-browse-page--projector.paper-browse-page--group-dock {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .paper-browse-page--projector.paper-browse-page--group-dock > .paper-browse-shell {
+    flex: none;
+    min-height: auto;
+    overflow-y: visible;
+  }
+
+  /* 投屏时不放草稿卷浮丸：它压在讲评栏右下角，课上也用不到。 */
+  .paper-browse-page--projector > .basket-chip {
+    display: none;
+  }
+}
+
+.paper-browse-projector-cover {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-4) 0;
+}
+
+.paper-browse-projector-cover-key {
+  padding: 0 6px;
+  border: 1px solid var(--paper-border);
+  border-radius: 4px;
+  color: var(--eqb-color-text-muted, #5A6C75);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.paper-browse-projector-hide {
+  align-self: flex-start;
+}
+
+.listening-analysis-question--hidden {
+  display: flex;
+  align-items: baseline;
+  gap: var(--eqb-space-3);
+}
+
 /* ─── 窄屏讲评：共享底部停靠面板（DockedSheet，<900px） ───
  * 原来 <1440 一律是 92vw 宽的右侧抽屉，手机上没选题时一整屏空态盖住卷面（走查线程 12-10 报）。
  * 窄屏改由 PaperBrowsePage 把讲评内容放进 DockedSheet（收起 / 半屏 / 全屏），这里只把栏自己的抽屉样子去掉。

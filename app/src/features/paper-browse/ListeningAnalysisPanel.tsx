@@ -7,7 +7,7 @@ import { questionMarkRuns } from '../../../../shared/analysis/questionMarks.mjs'
 import { evidenceMarkOptions, findQuoteStart, listeningEvidenceMarks, spokenWords } from './listeningEvidence'
 
 export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestionIds, activeQuestionId, segments,
-  segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable }: {
+  segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable, answerHidden, onRevealAnswer }: {
   title: string
   answers: string | null
   analysis?: ListeningAnalysisV1
@@ -20,6 +20,9 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
   onReturnToPlayback?: () => void
   fontError: string
   unavailable: string
+  /** 投屏先藏后显：这道题答案还藏着吗。不给 = 不藏。 */
+  answerHidden?: (questionId: string) => boolean
+  onRevealAnswer?: (questionId: string) => void
 }) {
   const answersId = useId()
   const [openAnswerSection, setOpenAnswerSection] = useState<string | null>(null)
@@ -54,7 +57,7 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
     </header>
     {onReturnToPlayback && playback?.segmentId && playback.segmentId !== segmentId
       && <button type="button" className="listening-quiet-control" onClick={onReturnToPlayback}>回到当前句</button>}
-    {material && analysis ? <ListeningMaterial key={material.segmentId} {...{ material, analysis, allowed, heading, audio, onActivate }} />
+    {material && analysis ? <ListeningMaterial key={material.segmentId} {...{ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer }} />
       : <>
         {heading && <h5>{heading}</h5>}
         {audio && <ListeningTransport audio={audio} onActivate={onActivate} />}
@@ -63,13 +66,15 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
   </div>
 }
 
-function ListeningMaterial({ material, analysis, allowed, heading, audio, onActivate }: {
+function ListeningMaterial({ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer }: {
   material: ListeningMaterialAnalysis
   analysis: ListeningAnalysisV1
   allowed: Set<string>
   heading: string
   audio?: HTMLAudioElement | null
   onActivate: (audio: HTMLAudioElement) => void
+  answerHidden?: (questionId: string) => boolean
+  onRevealAnswer?: (questionId: string) => void
 }) {
   const [questionJump, setQuestionJump] = useState<{ number: number } | null>(null)
   const [reviewedSentence, setReviewedSentence] = useState<{ index: number } | null>(null)
@@ -77,7 +82,9 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
   const questionsRef = useRef<HTMLDivElement>(null)
   const questions = material.questionIds.filter((id) => allowed.has(id)).map((id) => analysis.questions[id]).filter(Boolean)
   const sentenceWords = (material.sentences ?? []).map(({ en }) => spokenWords(en))
-  const { ranges, sentenceMarks } = listeningEvidenceMarks(material, questions)
+  // 投屏时还藏着答案的题，录音稿里不画它的依据。
+  const { ranges, sentenceMarks } = listeningEvidenceMarks(material,
+    answerHidden ? questions.filter((question) => !answerHidden(question.questionId)) : questions)
 
   useLayoutEffect(() => {
     materialRef.current?.closest('.paper-browse-lecture-panel')?.scrollTo({ top: 0, behavior: 'instant' })
@@ -111,6 +118,12 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
         {questions.map((question) => {
           const number = question.questionId.split(':').at(-1)
           const quoteStart = findQuoteStart(spokenWords(question.evidence.quote), sentenceWords)
+          if (answerHidden?.(question.questionId)) {
+            return <div key={question.questionId} className="listening-analysis-question listening-analysis-question--hidden" data-question-number={number}>
+              <b>{number}</b>
+              <button type="button" className="listening-quiet-control" onClick={() => onRevealAnswer?.(question.questionId)}>显示答案</button>
+            </div>
+          }
           return <details key={question.questionId} className="listening-analysis-question" data-question-number={number}>
             <summary><b>{number}</b><span>答案 <b>{question.officialAnswer}</b></span></summary>
             <div className="listening-analysis-explanation">
