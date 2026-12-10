@@ -1,0 +1,68 @@
+// 个人空间首页汇总（第一期）：GET /api/my-space/overview 和草稿卷列表。字段见 server/my-space/overview.mjs。
+// 某个模块没数据或还没上线，那一段的键就不出现；页面按「没有就不显示」处理。
+import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
+
+// 今天：每个模块最多一行（听力、草稿卷；以后生词复习、老师布置的），服务器按最近动过排好、最多三行。
+type TodayBase = { module: 'listening' | 'drafts'; at: string | null }
+export type TodayRow = TodayBase & (
+  | { kind: 'continue'; source: 'listening-notebook'; id: string; title: string; remaining: number }
+  | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number }
+  | { kind: 'due'; source: 'listening-dictation'; count: number }
+  | { kind: 'weakness'; source: 'listening-trap'; trap: { id: string; label: string }; count: number; seed: { paperId: string; questionId: string } }
+)
+
+export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }
+export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }> }
+export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null }> }
+export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; pageCount: number; generatedAt: string | null }> }
+
+export type MySpaceOverview = {
+  schemaVersion: 1
+  learner: 'self'
+  generatedAt: string
+  today: { rows: TodayRow[] }
+  shelf: { notebooks?: ShelfNotebooks; vocabulary?: ShelfVocabulary; drafts?: ShelfDrafts; pdfs?: ShelfPdfs }
+  /** 二期「我的进展」：listening 来自 listeningProgress，vocabulary 等学生复习线程。 */
+  progress: { listening?: unknown; vocabulary?: unknown }
+}
+
+export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpaceOverview> {
+  const response = await apiFetch(apiPath('/api/my-space/overview'), { signal })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return (await response.json()) as MySpaceOverview
+}
+
+// 低带宽 / 断网（方案「手机端、低带宽地区与残障学生」）：汇总在本机留一份，读不到时先显示上次的。
+const CACHE_PREFIX = 'eqb.my-space.overview.v1:'
+
+export function readCachedOverview(userId: string): MySpaceOverview | null {
+  try {
+    const raw = window.localStorage.getItem(CACHE_PREFIX + userId)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as MySpaceOverview
+    return parsed?.schemaVersion === 1 && parsed.today && parsed.shelf ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export function writeCachedOverview(userId: string, overview: MySpaceOverview): void {
+  try {
+    window.localStorage.setItem(CACHE_PREFIX + userId, JSON.stringify(overview))
+  } catch {
+    // 本机存不下就不存，下次照常读服务器。
+  }
+}
+
+export type DraftShelfItem = { id: string; title: string; itemCount: number; updatedAt: string | null; isCurrent: boolean }
+
+export async function fetchDraftShelf(): Promise<DraftShelfItem[]> {
+  const response = await apiFetch(apiPath('/api/my-space/drafts'))
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return ((await response.json()) as { draftPapers: DraftShelfItem[] }).draftPapers
+}
+
+export async function deleteDraftPaper(id: string): Promise<void> {
+  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), { method: 'DELETE' })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+}

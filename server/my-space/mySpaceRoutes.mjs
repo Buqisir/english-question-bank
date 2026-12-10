@@ -8,6 +8,7 @@ import {
   saveMySpaceArtifact,
   updateMySpaceArtifact,
 } from './mySpace.mjs'
+import { buildMySpaceOverview, listDraftShelf, resolveLearner } from './overview.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -83,6 +84,42 @@ export function createMySpaceRoutes() {
       const db = context.openUserDatabase({ readOnly: true })
       try {
         context.sendJson(response, 200, listMySpace(db, userId, { folderId: url.searchParams.get('folderId') }))
+      } finally {
+        db.close()
+      }
+    }),
+
+    // 个人空间首页汇总（第一期）：一个请求拿齐「今天」「我的东西」两层要的数。learner 现在只认 self。
+    defineRoute('GET', /^\/api\/my-space\/overview$/, ({ response, url, context }) => {
+      response.setHeader('cache-control', 'private, no-store')
+      let learnerId
+      try {
+        learnerId = resolveLearner(context.resolveDataUserId(context), url.searchParams.get('learner') ?? 'self')
+      } catch (error) {
+        context.sendJson(response, error.status || 400, { error: routeError(error), code: error.code })
+        return
+      }
+      const db = context.openUserDatabase({ readOnly: true })
+      try {
+        context.sendJson(response, 200, buildMySpaceOverview({
+          db,
+          learnerId,
+          // 导题账号没有听力题本（前端 notebookUserId 同一条件）。
+          listening: context.session?.accountKind !== 'import_agent',
+          labelSnapshot: context.listeningRecLabelStore?.getSnapshot() ?? null,
+        }))
+      } finally {
+        db.close()
+      }
+    }),
+
+    // 草稿卷列表（N3）：全部在用的草稿卷和题数，不读题目内容（GET /api/draft-papers 只给最近 12 份且带全部题目）。
+    defineRoute('GET', /^\/api\/my-space\/drafts$/, ({ response, context }) => {
+      response.setHeader('cache-control', 'private, no-store')
+      const userId = context.resolveDataUserId(context)
+      const db = context.openUserDatabase({ readOnly: true })
+      try {
+        context.sendJson(response, 200, listDraftShelf(db, userId))
       } finally {
         db.close()
       }

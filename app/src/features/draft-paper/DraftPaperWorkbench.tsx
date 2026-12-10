@@ -69,6 +69,8 @@ import './DraftPaperWorkbench.css'
 const SWAP_SUPPORTED_GROUP_TYPES = new Set<GroupType>(['reading', 'cloze', 'seven_choices', 'grammar_cloze'])
 
 export type DraftPaperWorkbenchProps = {
+  /** 存完 PDF 后提示条上的「查看个人空间」：到个人空间的 PDF 文件柜子页（第一期）；不给时回个人空间首页。 */
+  onOpenSavedPdfs?: () => void
   draftPaperId?: string | null
   focusGroupId?: string | null
   onBackToWorkbench: () => void
@@ -3928,11 +3930,11 @@ ${rule(moving, DIM_MOVING_OPACITY)}
         kind="success"
         duration={6000}
         className="draft-undo-toast"
-        action={shellNav.onOpenMySpace ? {
+        action={(props.onOpenSavedPdfs ?? shellNav.onOpenMySpace) ? {
           label: '查看个人空间',
           onClick: () => {
             setSavedToast(null)
-            shellNav.onOpenMySpace?.()
+            ;(props.onOpenSavedPdfs ?? shellNav.onOpenMySpace)?.()
           },
         } : undefined}
         onClose={() => setSavedToast(null)}

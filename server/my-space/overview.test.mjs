@@ -1,0 +1,165 @@
+// 个人空间首页汇总（第一期）：缺模块就缺段、只许 self、今天三行的口径、草稿卷软删除后不再出现。
+import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import { test } from 'node:test'
+import { ensureMySpaceDatabaseShape } from './mySpace.mjs'
+import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from './overview.mjs'
+import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from '../listening-rec/attempts.mjs'
+import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
+import { listeningSummary } from '../listening-rec/summary.mjs'
+
+function draftTables(db) {
+  db.exec(`
+    CREATE TABLE draft_papers (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'deleted')),
+      current_marker INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL);
+    CREATE TABLE draft_paper_items (id TEXT PRIMARY KEY, draft_paper_id TEXT NOT NULL, group_id TEXT NOT NULL);
+  `)
+}
+
+function addDraft(db, id, userId, updatedAt, items = 0, status = 'active') {
+  db.prepare('INSERT INTO draft_papers (id, user_id, title, status, updated_at) VALUES (?, ?, ?, ?, ?)').run(id, userId, `卷 ${id}`, status, updatedAt)
+  for (let index = 0; index < items; index += 1) {
+    db.prepare('INSERT INTO draft_paper_items (id, draft_paper_id, group_id) VALUES (?, ?, ?)').run(`${id}-${index}`, id, `g${index}`)
+  }
+}
+
+const base = { paperId: 'p1', groupId: 'g1', segmentId: 's1', sourceAssetVersion: 1 }
+const snapshot = {
+  labels: new Map([['p1', { sourceAssetVersion: 1, questions: {
+    'question:listening:1': { traps: { A: 'zhang_guan_li_dai' } },
+    'question:listening:2': { traps: { B: 'zhang_guan_li_dai' } },
+    'question:listening:3': { traps: { C: 'other' } },
+    'question:listening:4': { traps: { C: 'other' } },
+  } }]]),
+}
+
+test('only self is allowed as learner', () => {
+  assert.equal(resolveLearner('u1'), 'u1')
+  assert.equal(resolveLearner('u1', 'self'), 'u1')
+  assert.throws(() => resolveLearner('u1', 'u2'), error => error.status === 403 && error.code === 'learner_not_allowed')
+})
+
+test('an empty database gives no today rows and no shelf boards', () => {
+  const db = new DatabaseSync(':memory:')
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1', now: new Date('2026-12-10T00:00:00Z') })
+  assert.deepEqual(overview.today.rows, [])
+  assert.deepEqual(overview.shelf, {})
+  assert.deepEqual(overview.progress, {})
+  assert.equal(overview.learner, 'self')
+  assert.ok(JSON.stringify(overview).length < 2048)
+})
+
+test('drafts: counts only own active papers, continue picks the latest one with items', () => {
+  const db = new DatabaseSync(':memory:')
+  draftTables(db)
+  addDraft(db, 'd1', 'u1', '2026-12-01 10:00:00', 3)
+  addDraft(db, 'd2', 'u1', '2026-12-02 10:00:00', 0)
+  addDraft(db, 'd3', 'u1', '2026-12-03 10:00:00', 2, 'deleted')
+  addDraft(db, 'd4', 'u2', '2026-12-04 10:00:00', 5)
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  assert.equal(overview.shelf.drafts.count, 2)
+  assert.deepEqual(overview.shelf.drafts.recent.map(row => row.id), ['d2', 'd1'])
+  assert.equal(overview.shelf.drafts.lastUsedAt, '2026-12-02T10:00:00Z')
+  assert.deepEqual(overview.today.rows, [{ module: 'drafts', kind: 'continue', source: 'draft-paper', id: 'd1', title: '卷 d1', itemCount: 3, at: '2026-12-01T10:00:00Z' }])
+  assert.deepEqual(listDraftShelf(db, 'u1').draftPapers.map(row => [row.id, row.itemCount]), [['d2', 0], ['d1', 3]])
+  assert.deepEqual(listDraftShelf(db, 'u2').draftPapers.map(row => row.id), ['d4'])
+})
+
+test('listening: due counts undictated mistakes, weakness needs two current misses in one real trap', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  ensureListeningNotebookDatabaseShape(db)
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: false }], '2026-12-08T01:00:00.000Z')
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:3', choice: 'C', correct: false }], '2026-12-08T01:30:00.000Z')
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:4', choice: 'C', correct: false }], '2026-12-08T01:40:00.000Z')
+  // 只错一道「张冠李戴」、两道「其他」：不提示弱点。
+  let summary = listeningSummary(db, 'u1', snapshot)
+  assert.equal(summary.mistakes, 3)
+  assert.equal(summary.topTrap, null)
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:2', choice: 'B', correct: false }], '2026-12-08T02:00:00.000Z')
+  recordDictation(db, 'u1', { paperId: 'p1', questionId: 'question:listening:2', sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
+    missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T02:05:00.000Z')
+  summary = listeningSummary(db, 'u1', snapshot)
+  assert.equal(summary.mistakes, 4)
+  assert.equal(summary.undictated, 3)
+  assert.deepEqual(summary.topTrap, { id: 'zhang_guan_li_dai', label: '张冠李戴', count: 2, seed: { paperId: 'p1', questionId: 'question:listening:2' } })
+  // 标签存储没开：不给弱点，其余照算。
+  assert.equal(listeningSummary(db, 'u1', null).topTrap, null)
+  // 版本对不上的标签不算。
+  const stale = { labels: new Map([['p1', { ...snapshot.labels.get('p1'), sourceAssetVersion: 2 }]]) }
+  assert.equal(listeningSummary(db, 'u1', stale).topTrap, null)
+  // 改对了就不再是错题。
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'C', correct: true }], '2026-12-08T03:00:00.000Z')
+  assert.equal(listeningSummary(db, 'u1', snapshot).topTrap, null)
+
+  // 听力一行：没有题本没做的题时，先给「该听写」；都听写了才给弱点。
+  let overview = buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: snapshot })
+  assert.deepEqual(overview.today.rows.map(row => [row.module, row.kind]), [['listening', 'due']])
+  assert.equal(overview.today.rows[0].count, 2)
+  for (const questionId of ['question:listening:3', 'question:listening:4']) {
+    recordDictation(db, 'u1', { paperId: 'p1', questionId, sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
+      missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T04:00:00.000Z')
+  }
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: false }], '2026-12-08T05:00:00.000Z')
+  recordDictation(db, 'u1', { paperId: 'p1', questionId: 'question:listening:1', sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
+    missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T05:05:00.000Z')
+  overview = buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: snapshot })
+  assert.deepEqual(overview.today.rows.map(row => [row.module, row.kind]), [['listening', 'weakness']])
+  assert.deepEqual(overview.today.rows[0].seed, { paperId: 'p1', questionId: 'question:listening:1' })
+  assert.equal(overview.shelf.notebooks.mistakes, 4)
+  // 别人看不到。
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u2', labelSnapshot: snapshot }).shelf, {})
+  // 导题账号不带听力。
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1', listening: false }).shelf.notebooks, undefined)
+})
+
+test('continue row prefers whichever of notebook or draft moved last', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  ensureListeningNotebookDatabaseShape(db)
+  draftTables(db)
+  db.prepare('INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+    .run('n1', 'u1', '错题精练', '2026-12-05T00:00:00.000Z', '2026-12-05T00:00:00.000Z')
+  const item = db.prepare(`INSERT INTO listening_notebook_items (id, notebook_id, paper_id, group_id, question_id, version_name,
+    source_asset_version, publication_digest, snapshot_json, position, added_at) VALUES (?, 'n1', 'p1', 'g1', ?, 'v', 1, 'd', '{}', ?, '2026-12-05')`)
+  item.run('i1', 'question:listening:1', 1)
+  item.run('i2', 'question:listening:2', 2)
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: true }], '2026-12-06T00:00:00.000Z')
+  addDraft(db, 'd1', 'u1', '2026-12-04 00:00:00', 2)
+  let overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  // 每个模块一行，按最近动过排。
+  assert.deepEqual(overview.today.rows.map(row => row.module), ['listening', 'drafts'])
+  assert.deepEqual(overview.today.rows[0], { module: 'listening', kind: 'continue', source: 'listening-notebook', id: 'n1', title: '错题精练', remaining: 1, at: '2026-12-05T00:00:00.000Z' })
+  assert.deepEqual(overview.shelf.notebooks.recent, [{ id: 'n1', name: '错题精练', itemCount: 2 }])
+  db.prepare("UPDATE draft_papers SET updated_at = '2026-12-07 00:00:00' WHERE id = 'd1'").run()
+  overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  assert.deepEqual(overview.today.rows.map(row => row.module), ['drafts', 'listening'])
+  // 题本做完了、也没有错题：只剩草稿卷一行。
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:2', choice: 'A', correct: true }], '2026-12-08T00:00:00.000Z')
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1' }).today.rows.map(row => row.source), ['draft-paper'])
+})
+
+test('pdf and vocabulary boards summarise counts and the latest two', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureMySpaceDatabaseShape(db)
+  const pdf = db.prepare(`INSERT INTO my_space_artifacts (id, user_id, title, file_name, file_path, source_draft_paper_id, page_count, generated_at)
+    VALUES (?, ?, ?, ?, 'x', 'd', 2, ?)`)
+  pdf.run('a1', 'u1', '一模', 'a1.pdf', '2026-12-01 00:00:00')
+  pdf.run('a2', 'u1', '', 'a2.pdf', '2026-12-03 00:00:00')
+  pdf.run('a3', 'u1', '三模', 'a3.pdf', '2026-12-02 00:00:00')
+  pdf.run('a4', 'u2', '别人', 'a4.pdf', '2026-12-09 00:00:00')
+  db.exec(`
+    CREATE TABLE vocabulary_notebook_entries (id TEXT, user_id TEXT, paper_id TEXT, paper_title TEXT);
+    CREATE TABLE vocabulary_notebook_contexts (id TEXT, user_id TEXT, entry_id TEXT, created_at TEXT);
+    INSERT INTO vocabulary_notebook_entries VALUES ('e1','u1','p1','卷一'),('e2','u1','p1','卷一'),('e3','u1','p2','卷二'),('e4','u1','p3','卷三');
+    INSERT INTO vocabulary_notebook_contexts VALUES ('c1','u1','e1','2026-12-01T00:00:00Z'),('c2','u1','e2','2026-12-05T00:00:00Z'),('c3','u1','e3','2026-12-02T00:00:00Z');
+  `)
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  assert.equal(overview.shelf.pdfs.count, 3)
+  assert.deepEqual(overview.shelf.pdfs.recent.map(row => row.title), ['a2.pdf', '三模'])
+  assert.equal(overview.shelf.vocabulary.count, 3)
+  assert.equal(overview.shelf.vocabulary.paperCount, 2)
+  assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'p1', paperTitle: '卷一', entryCount: 2 }, { paperId: 'p2', paperTitle: '卷二', entryCount: 1 }])
+  assert.equal(isoTime('2026-12-01T00:00:00Z'), '2026-12-01T00:00:00Z')
+})
