@@ -3,7 +3,7 @@
  *
  * 词条卡和词条页标题下的一行：「8/37 卷真题 · 模拟 157 次」，后面是全部真题年份的逐年竖条
  * （共享的 FrequencyBars xs 档，词频看板线程做的）。口径和词频看板一致（规划线程 2026-12-10 定）：
- * 主数字是「真题卷里有几卷出现过」，次数放在读屏和悬停提示里；没有卷数时退成「真题 N 次」。
+ * 主数字是「真题卷里有几卷出现过」，逐年次数悬停竖条看（FrequencyBars 自带提示）；没有卷数时退成「真题 N 次」。
  * 只是告诉老师一件事，按「提议是轻的」做：次要灰字、12px，没有边和底。读屏念一整句。
  */
 import { FrequencyBars } from './FrequencyBars'
@@ -32,7 +32,7 @@ export function FrequencyBadge({ gaokao, mock, papers, realPapers, byYear, years
     bars ? `逐年：${bars.map(year => `${year} 年 ${byYear?.[year] ?? 0} 次`).join('，')}` : '',
   ].filter(Boolean).join('；')
   return (
-    <span className={className ? `eqb-frequency ${className}` : 'eqb-frequency'} role="img" aria-label={spoken} title={spoken}>
+    <span className={className ? `eqb-frequency ${className}` : 'eqb-frequency'} role="img" aria-label={spoken}>
       {hasPapers
         ? <span className="eqb-frequency-count"><b>{papers}</b>/{realPapers} 卷真题</span>
         : <span className="eqb-frequency-count">真题 <b>{gaokao}</b> 次</span>}

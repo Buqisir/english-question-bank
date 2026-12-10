@@ -25,3 +25,22 @@
 .eqb-frequency-bars[data-size='xs'] { block-size: 12px; vertical-align: baseline; }
 .eqb-frequency-bars[data-size='xs'] .eqb-frequency-bar { inline-size: 3px; }
 .eqb-frequency-bars[data-size='xs'] .eqb-frequency-bar[data-empty] { block-size: 1px; }
+
+/* 悬停提示：一年一格，上年份、下次数；没出现的年次数淡一点。Tooltip 默认最宽 240，七年放不下就放开。 */
+.eqb-frequency-tooltip { max-width: none; }
+.eqb-frequency-tip {
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--eqb-space-2);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.4;
+}
+.eqb-frequency-tip-year { display: grid; color: var(--eqb-color-text-muted); }
+.eqb-frequency-tip-year b { color: var(--eqb-color-text); font-weight: 600; }
+.eqb-frequency-tip-year[data-empty] b { color: var(--eqb-color-text-muted); font-weight: 400; }
+/* 手机上竖条太细，点的地方往外扩一圈。 */
+.eqb-frequency-bars { position: relative; }
+@media (pointer: coarse) {
+  .eqb-frequency-bars::after { content: ''; position: absolute; inset: -12px -6px; }
+}
