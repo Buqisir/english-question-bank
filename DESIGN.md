@@ -482,7 +482,7 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 
   连续快速操作只演最后一次。服务器回来的整页替换不算键盘动作本身的动效，照常淡入，防跳变。依据：`.agents/skills/review-animations/STANDARDS.md` 和 `emil-design-eng` 的频次表；`design/icon-system-2026-09-15/motion-rules.md`「不给高频工具加弹跳」。
 - **等待**不在这七个里：灰块呼吸、所以点走 `waiting.css` 和 `--wait-*`（见下面 Waiting）。
-- **签名时刻**不走角色，代码里在同一条规则写注释 `motion-signature` 说明为什么：登录页獭獭（BRAND.md §4.6）、图标状态动效（`design/icon-system-2026-09-15/motion-rules.md`）、句子分析、选词卡上「文」的点、加卷计数小点（放大到 1.35 再回到 1，是一下脉冲，不越过 1 再弹回，不算回弹；2026-11-20 定留着）、配对成功、听写播放时的音量条。没人用的旧样式注 `motion-dead`，确认后就删（2026-11-20 删了 `.group-card`、`.basket-panel` 抽屉、`.pi-toast`、`.pi-basket-preview`、`.pi-insight`）。
+- **签名时刻**不走角色，代码里在同一条规则写注释 `motion-signature` 说明为什么：登录页獭獭（BRAND.md §4.6）、图标状态动效（`design/icon-system-2026-09-15/motion-rules.md`）、句子分析、选词卡上「文」的点、加卷计数小点（放大到 1.35 再回到 1，是一下脉冲，不越过 1 再弹回，不算回弹；2026-11-20 定留着）、配对成功、听写播放时的音量条、致谢时刻（`app/src/shared-ui/ThanksMoment.tsx`：獭獭手里的东西升起约 700ms，当天同一类只演一次完整版，减少动态效果时静态；BRAND.md 第 132 条，Owner 2026-12-10）。没人用的旧样式注 `motion-dead`，确认后就删（2026-11-20 删了 `.group-card`、`.basket-panel` 抽屉、`.pi-toast`、`.pi-basket-preview`、`.pi-insight`）。
 - **减少动态效果写在一处**：`motion.css` 在 `prefers-reduced-motion: reduce` 下把缩放改成 1、挪动距离改成 0、滑块 / 换向 / 移动改成 1ms。用角色写的地方不用再各写一段 `@media`。写 1ms 不写 0s：0s 的过渡不发 `transitionend`，以后有代码等这个事件时不会卡住（悬停灰块收起等的是淡出，淡出在减少动态效果下照常 120；卷面让位在减少动态效果下没有过渡，代码不等）。挪得远、没法靠挪动距离归零的（生词听写的底栏要升 100% + 24px），仍在自己文件里另关。
 - **JS 里的退场计时**跟着角色走：`usePresence` / `EXIT_MS` 写 120（`--motion-dismiss`）。
 - **守门**：`scripts/verify-motion-tokens.mjs`（挂在 UI 包里）查每一条 `transition` / `animation` 都用了角色变量、写 `none`、或者同一条规则里有 `motion-signature` / `motion-dead`；单独改 `transition-duration` 也算错。整份豁免的文件：`motion.css`、`waiting.css`、`index.css`（启动壳）、登录页、卷面 `papersurface/`、`icons/`、句子分析。
