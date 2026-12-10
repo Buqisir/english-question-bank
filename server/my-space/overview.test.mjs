@@ -7,6 +7,11 @@ import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from '.
 import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from '../listening-rec/attempts.mjs'
 import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
+import { createWorkshopDocument, ensureWorkshopDocumentsShape } from '../user-data/workshopDocuments.mjs'
+import { defaultCopybookRecipe, validateCopybookRecipe } from '../../shared/copybook/copybookRecipe.mjs'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 function draftTables(db) {
   db.exec(`
@@ -201,5 +206,57 @@ test('deleteDraftPaper soft-deletes only the owner\'s active draft and clears th
     }
   } finally {
     rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('copybooks: board only once the account has a 字帖, own rows only, latest two first', () => {
+  const db = new DatabaseSync(':memory:')
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.copybooks, undefined)
+  ensureWorkshopDocumentsShape(db)
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.copybooks, undefined)
+  const recipe = defaultCopybookRecipe('字帖')
+  const make = (userId, title) => createWorkshopDocument(db, userId, { tool: 'copybook', title, recipe: { ...recipe, title } }, { validateRecipe: validateCopybookRecipe })
+  const first = make('u1', '第一份')
+  make('u2', '别人的')
+  const second = make('u1', '第二份')
+  const third = make('u1', '第三份')
+  db.prepare('UPDATE workshop_documents SET updated_at = ? WHERE id = ?').run('2026-12-10T01:00:00.000Z', first.id)
+  db.prepare('UPDATE workshop_documents SET updated_at = ? WHERE id = ?').run('2026-12-10T02:00:00.000Z', second.id)
+  db.prepare('UPDATE workshop_documents SET updated_at = ? WHERE id = ?').run('2026-12-10T03:00:00.000Z', third.id)
+  const shelf = buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.copybooks
+  assert.deepEqual(shelf, {
+    count: 3,
+    lastUsedAt: '2026-12-10T03:00:00.000Z',
+    recent: [
+      { id: third.id, title: '第三份', updatedAt: '2026-12-10T03:00:00.000Z' },
+      { id: second.id, title: '第二份', updatedAt: '2026-12-10T02:00:00.000Z' },
+    ],
+  })
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u2' }).shelf.copybooks.count, 1)
+})
+
+test('copybooks: a read-only user database is enough (the overview never creates the table)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'my-space-copybook-'))
+  const file = join(dir, 'user.db')
+  const writer = new DatabaseSync(file)
+  ensureWorkshopDocumentsShape(writer)
+  createWorkshopDocument(writer, 'u1', { tool: 'copybook', title: '字帖', recipe: defaultCopybookRecipe('字帖') }, { validateRecipe: validateCopybookRecipe })
+  writer.close()
+  const reader = new DatabaseSync(file, { readOnly: true })
+  try {
+    assert.equal(buildMySpaceOverview({ db: reader, learnerId: 'u1' }).shelf.copybooks.count, 1)
+  } finally {
+    reader.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+  const empty = mkdtempSync(join(tmpdir(), 'my-space-copybook-'))
+  const emptyFile = join(empty, 'user.db')
+  new DatabaseSync(emptyFile).close()
+  const emptyReader = new DatabaseSync(emptyFile, { readOnly: true })
+  try {
+    assert.equal(buildMySpaceOverview({ db: emptyReader, learnerId: 'u1' }).shelf.copybooks, undefined)
+  } finally {
+    emptyReader.close()
+    rmSync(empty, { recursive: true, force: true })
   }
 })

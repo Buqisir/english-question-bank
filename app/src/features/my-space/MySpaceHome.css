@@ -196,3 +196,12 @@
 
   .my-space-line-time { display: none; }
 }
+
+/* 子页页题右边放一个动作（字帖列表的「新建字帖」）：宽屏同一行靠右，窄屏换到标题下面。 */
+.my-space-heading-row {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  justify-content: space-between;
+}

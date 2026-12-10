@@ -53,6 +53,7 @@ import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/
 const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaperWorkbench').then(module => ({ default: module.DraftPaperWorkbench })))
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
 const MySpaceHome = lazy(() => import('./features/my-space/MySpaceHome').then(module => ({ default: module.MySpaceHome })))
+const CopybookShelfPage = lazy(() => import('./features/my-space/CopybookShelfPage').then(module => ({ default: module.CopybookShelfPage })))
 const DraftShelfPage = lazy(() => import('./features/my-space/DraftShelfPage').then(module => ({ default: module.DraftShelfPage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
 const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then(module => ({ default: module.AdminWorkbench })))
@@ -1200,6 +1201,11 @@ function App() {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
   }, [navigate])
 
+  // 字帖列表（字帖二期）：首页字帖板和编辑器的返回都回这里。
+  const openCopybookShelf = useCallback(() => {
+    navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'copybooks' })
+  }, [navigate])
+
   // PDF 文件柜降为个人空间的子页（第一期）：存完 PDF 的「查看个人空间」直接到这里。
   const openMySpaceFiles = useCallback(() => {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'files' })
@@ -1351,14 +1357,14 @@ function App() {
     )
   }
 
-  // 字帖编辑器（1 期 A）：入口板以后由个人空间定，现在只认地址。
+  // 字帖编辑器（1 期 A）：从个人空间字帖板 / 字帖列表进来，返回回字帖列表（二期）。
   if (view === 'copybook') {
     return (
       <Suspense fallback={routeFallback}>
         <CopybookEditorPage
           documentId={route.documentId}
           shellNav={shellNav}
-          onBack={openMySpace}
+          onBack={openCopybookShelf}
           onDocumentCreated={documentId => navigate('copybook', { documentId }, { replace: true })}
         />
       </Suspense>
@@ -1426,6 +1432,21 @@ function App() {
     )
   }
 
+  // 字帖列表（字帖二期）：个人空间「我的东西」字帖板点进来；打开、改名、复制、删除。
+  if (view === 'my-space' && route.spaceSection === 'copybooks') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CopybookShelfPage
+          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          onBack={mySpaceOnBackToWorkbench}
+          onOpenHome={openMySpace}
+          onOpenCopybook={documentId => navigate('copybook', { documentId })}
+          onNewCopybook={() => navigate('copybook', { documentId: null })}
+        />
+      </Suspense>
+    )
+  }
+
   if (view === 'my-space' && route.spaceSection === 'drafts') {
     return (
       <Suspense fallback={routeFallback}>
@@ -1467,6 +1488,8 @@ function App() {
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
             onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
             onOpenPdfs: openMySpaceFiles,
+            onOpenCopybooks: openCopybookShelf,
+            onOpenCopybook: documentId => navigate('copybook', { documentId }),
           }}
         />
       </Suspense>

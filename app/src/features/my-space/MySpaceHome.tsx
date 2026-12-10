@@ -39,6 +39,9 @@ export type MySpaceHomeNav = {
   onOpenDrafts: () => void
   onOpenDraft: (draftPaperId: string) => void
   onOpenPdfs: () => void
+  /** 字帖列表和某一份字帖（字帖二期）；账号有过字帖才出这块板。 */
+  onOpenCopybooks: () => void
+  onOpenCopybook: (documentId: string) => void
 }
 
 export type MySpaceHomeProps = {
@@ -65,6 +68,8 @@ const href = {
   drafts: '?view=my-space&spaceSection=drafts',
   draft: (id: string) => `?view=draft-paper&draftPaperId=${encodeURIComponent(id)}`,
   pdfs: '?view=my-space&spaceSection=files',
+  copybooks: '?view=my-space&spaceSection=copybooks',
+  copybook: (id: string) => `?view=copybook&documentId=${encodeURIComponent(id)}`,
 }
 
 type LineProps = {
@@ -131,9 +136,10 @@ function todayLine(row: TodayRow, index: number, nav: MySpaceHomeNav): ReactNode
     href={href.mistakes(row.seed)} onOpen={() => nav.onOpenMistakes?.(row.seed)} />
 }
 
-type BoardKey = 'notebooks' | 'vocabulary' | 'drafts' | 'pdfs'
+type BoardKey = 'notebooks' | 'vocabulary' | 'drafts' | 'pdfs' | 'copybooks'
 // 新账号的默认顺序（方案「学生优先」）：练习在前；用过以后按最近用过的排。
-const DEFAULT_ORDER: BoardKey[] = ['notebooks', 'vocabulary', 'drafts', 'pdfs']
+// 字帖板（老师工具箱，字帖二期）只在账号有过字帖后出现，默认排最后。
+const DEFAULT_ORDER: BoardKey[] = ['notebooks', 'vocabulary', 'drafts', 'pdfs', 'copybooks']
 
 function boardOrder(overview: MySpaceOverview, available: Set<BoardKey>): BoardKey[] {
   const lastUsed = (key: BoardKey) => overview.shelf[key]?.lastUsedAt ?? ''
@@ -205,6 +211,21 @@ function ShelfBoard({ which, overview, nav, quiet }: { which: BoardKey; overview
             <Line key={item.id} className="my-space-line--recent" title={item.title} meta={copy.draftItems(item.itemCount)}
               aside={item.updatedAt ? relativeTimeLabel(item.updatedAt) : undefined}
               label={`${item.title}，${copy.draftItems(item.itemCount)}`} href={href.draft(item.id)} onOpen={() => nav.onOpenDraft(item.id)} />
+          ))}
+        </Board>
+    )
+  }
+  if (which === 'copybooks') {
+    const data = overview.shelf.copybooks
+    if (!data) return null
+    return (
+        <Board id={headId} title={copy.copybooks}>
+          {head({ icon: <PaperLined size={16} />, title: copy.copybooks, meta: copy.copybooksMeta(data.count),
+            label: copy.copybooks, href: href.copybooks, onOpen: nav.onOpenCopybooks })}
+          {data.recent.map(item => (
+            <Line key={item.id} className="my-space-line--recent" title={item.title}
+              aside={item.updatedAt ? relativeTimeLabel(item.updatedAt) : undefined}
+              label={item.title} href={href.copybook(item.id)} onOpen={() => nav.onOpenCopybook(item.id)} />
           ))}
         </Board>
     )
@@ -307,6 +328,7 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
     if (!overview) return []
     const available = new Set<BoardKey>(['vocabulary', 'drafts', 'pdfs'])
     if (nav.onOpenNotebooks) available.add('notebooks')
+    if (overview.shelf.copybooks) available.add('copybooks')
     return boardOrder(overview, available)
   }, [overview, nav.onOpenNotebooks])
   const allEmpty = overview !== null && todayLines.length === 0 && Object.keys(overview.shelf).length === 0

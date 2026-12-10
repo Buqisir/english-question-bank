@@ -5,6 +5,7 @@
 // 学习者是参数（方案「先给学生用，给老师和班级留位置」五条边界之一）：所有摘要函数按 learnerId 算；
 // 现在只允许算自己（learner = 'self'），以后班级授权后老师用同一个函数看学生的汇总，不另写一套。
 import { listeningSummary } from '../listening-rec/summary.mjs'
+import { summarizeWorkshopDocuments } from '../user-data/workshopDocuments.mjs'
 
 export const MY_SPACE_OVERVIEW_SCHEMA = 1
 const RECENT = 2
@@ -89,6 +90,19 @@ function pdfSummary(db, learnerId) {
   return { count, lastUsedAt: recent[0]?.generatedAt ?? null, recent }
 }
 
+// —— 字帖（老师工具箱，字帖二期）——
+// 账号有过字帖才出这块板：表不在（还没人存过）或没有字帖就缺键。表由 workshop 接口第一次写时建，这里只读不建。
+
+function copybookSummary(db, learnerId) {
+  if (!hasTable(db, 'workshop_documents')) return null
+  const summary = summarizeWorkshopDocuments(db, learnerId, { recent: 10 })
+  const count = summary.byTool.copybook || 0
+  if (!count) return null
+  const recent = summary.recent.filter(row => row.tool === 'copybook').slice(0, RECENT)
+    .map(row => ({ id: row.id, title: row.title, updatedAt: isoTime(row.updatedAt) }))
+  return { count, lastUsedAt: recent[0]?.updatedAt ?? null, recent }
+}
+
 // —— 生词本 ——
 // 词数口径同生词本列表（vocabulary-notebook/store.mjs listPapers）：有例句的词才算。
 
@@ -147,6 +161,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   const drafts = draftSummary(db, learnerId)
   const vocabulary = vocabularySummary(db, learnerId)
   const pdfs = pdfSummary(db, learnerId)
+  const copybooks = copybookSummary(db, learnerId)
 
   if (listen && (listen.notebooks.count || listen.mistakes)) {
     shelf.notebooks = {
@@ -159,6 +174,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   if (vocabulary) shelf.vocabulary = vocabulary
   if (drafts) shelf.drafts = { count: drafts.count, lastUsedAt: drafts.lastUsedAt, recent: drafts.recent }
   if (pdfs) shelf.pdfs = pdfs
+  if (copybooks) shelf.copybooks = copybooks
 
   // 今天：每个模块最多一行，个人空间只拼不算（Fable 规划线程 2026-12-10 定）。最多三行，超过时按最近动过取前三。
   // 行的 kind 是 continue / due / weakness；以后加生词复习、老师布置的，只是多一个模块，版面和接口都不改。
