@@ -122,6 +122,11 @@ test('explicit recording transcript keeps the answers and derives an audio-bound
   assert.deepEqual(materialization.issues, [])
   assert.deepEqual(materialization.listening.answers, printed.listening.answers)
   assert.equal(materialization.listening.transcript[9].text, 'This is spoken dialogue 10.')
+  // Speaker turns survive the docx as line breaks inside the material's paragraph.
+  const labelled = await supplemental([...paragraphs.slice(0, -1),
+    'Text 10 | 题号：17,18,19,20 | 据录音整理 | W: Hello, Tom.\nM: Hi, Ann.'])
+  assert.equal(produce(answerWithoutTranscript, labelled).listening.transcript[9].text, 'W: Hello, Tom.\nM: Hi, Ann.')
+  assert.equal(normalizeRecordingTranscript(' W:  Hello,  Tom. \n\n M: Hi. '), 'W: Hello, Tom.\nM: Hi.')
   const input = { kind: 'nck1-source-materialization', materializationBytes: Buffer.from(JSON.stringify(materialization)),
     documents: [...sources, document].map(({ documentId, bytes }) => ({ documentId, bytes })), media: [],
     listeningAudio: { relativePath: 'listening/playback.mp3', durationSeconds: 20, byteLength: 20, mediaType: 'audio/mpeg', sha256: hash } }
