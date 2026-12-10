@@ -72,6 +72,8 @@ import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store
 import { createListeningDictationRoutes, listeningDictationEnabled, publicListeningDictationRoutes } from './listening-dictation/routes.mjs'
 import { ensureListeningDictationShape } from './user-data/listeningDictationStore.mjs'
 import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
+import { ensureMemberReportsShape } from './community/reports.mjs'
+import { createMemberReportRoutes } from './community/reportRoutes.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
 import { ensureLearnerResumeShape } from './user-data/learnerResume.mjs'
@@ -641,6 +643,7 @@ const serverRoutes = [
   ...createListeningTodayRoutes(),
   ...createConnectedSpeechRoutes(),
   ...createListeningRenditionRoutes(),
+  ...createMemberReportRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -922,6 +925,7 @@ export function ensureUserDatabaseShape(db) {
   ensureListeningDictationShape(db)
   ensureListeningAttemptsShape(db)
   ensureLearnerResumeShape(db)
+  ensureMemberReportsShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)
@@ -4485,6 +4489,9 @@ function importAgentAccountRouteAllowed(method, pathname) {
     // Otter dictionary sense judging (獭獭词典判义队列): read the pending list, write senses back.
     || (method === 'GET' && /^\/api\/paper-dictionary\/sense-queue(?:\/[^/]+)?$/.test(pathname))
     || (method === 'POST' && pathname === '/api/paper-dictionary/sense-annotations')
+    // Member reports (成员纠错): the walk/repair flow reads the inbox and closes reports.
+    || (method === 'GET' && pathname === '/api/import-agent-member-reports')
+    || (method === 'POST' && pathname === '/api/import-agent-member-reports/resolve')
   )
 }
 
