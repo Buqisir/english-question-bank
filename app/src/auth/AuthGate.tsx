@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { CapabilityPreviewBanner } from '../features/admin/CapabilityPreviewBanner.tsx'
 import { SESSION_EXPIRED_EVENT } from '../services/httpClient.ts'
 import { AppBootShell } from './AppBootShell.tsx'
 import { LoginPage } from './LoginPage.tsx'
@@ -195,7 +196,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
     <CurrentUserContext.Provider value={currentUser} key={state.lease.generationNumber}>
       <IsOwnerViewContext.Provider value={isOwnerView}>
         <IsOpenModeContext.Provider value={state.status === 'open'}>
-          <AuthLeaseContext.Provider value={state.lease}>{children}</AuthLeaseContext.Provider>
+          <AuthLeaseContext.Provider value={state.lease}>
+            {currentUser?.preview ? <CapabilityPreviewBanner label={currentUser.preview.label} /> : null}
+            {children}
+          </AuthLeaseContext.Provider>
         </IsOpenModeContext.Provider>
       </IsOwnerViewContext.Provider>
     </CurrentUserContext.Provider>

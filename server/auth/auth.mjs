@@ -20,6 +20,7 @@ import {
   isPackKey,
   normalizeAccountType,
 } from '../../shared/capabilities/capabilities.mjs'
+import { readEffectivePacks } from '../capabilities/packAdjustmentStore.mjs'
 
 export const SESSION_COOKIE_NAME = 'eqb_session'
 const SESSION_TTL_DAYS = 30
@@ -111,6 +112,40 @@ export function ensureAuthDatabaseShape(db) {
     CREATE TRIGGER IF NOT EXISTS account_grants_append_only_delete
       BEFORE DELETE ON account_grants
       BEGIN SELECT RAISE(ABORT, 'account_grants is append-only'); END;
+  `)
+  // 管理台能力表（docs/cuts/capability-table/spec.md）：Owner 对能力包的调整，盖在仓库默认包上。
+  // 每行 = 一档（包）的一项能力被改成 有/无 和额度；和默认一样就删行。取值在代码里校验，不加 CHECK。
+  // 改动记录只追加（触发器拒绝改和删），全部恢复默认也只是记一行。
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS capability_pack_adjustments (
+      pack TEXT NOT NULL,
+      capability TEXT NOT NULL,
+      has INTEGER NOT NULL,
+      limit_value INTEGER,
+      updated_by TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (pack, capability)
+    );
+    CREATE TABLE IF NOT EXISTS capability_pack_adjustment_log (
+      id TEXT PRIMARY KEY,
+      pack TEXT NOT NULL,
+      capability TEXT NOT NULL,
+      action TEXT NOT NULL,
+      before_has INTEGER,
+      before_limit INTEGER,
+      after_has INTEGER,
+      after_limit INTEGER,
+      actor_user_id TEXT NOT NULL,
+      actor_username TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_capability_pack_adjustment_log_created ON capability_pack_adjustment_log(created_at);
+    CREATE TRIGGER IF NOT EXISTS capability_pack_adjustment_log_append_only_update
+      BEFORE UPDATE ON capability_pack_adjustment_log
+      BEGIN SELECT RAISE(ABORT, 'capability_pack_adjustment_log is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS capability_pack_adjustment_log_append_only_delete
+      BEFORE DELETE ON capability_pack_adjustment_log
+      BEGIN SELECT RAISE(ABORT, 'capability_pack_adjustment_log is append-only'); END;
   `)
 }
 
@@ -401,7 +436,7 @@ export function readSession(db, token) {
   // ADR-0030: 能力和额度每次读会话时现算（多查一次该用户的授权记录，按 user_id 有索引）。
   const access = readAccountAccess(db, {
     userId: row.user_id, role: row.role, accountKind, accountType: row.account_type,
-  })
+  }, { packs: readEffectivePacks(db) })
   return {
     tokenHash: row.token_hash,
     userId: row.user_id,
