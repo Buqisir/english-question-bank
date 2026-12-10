@@ -25,6 +25,8 @@ export type MemberReportInput = {
   note: string
   /** 给报告人自己看的一句「哪份卷第几题」，回音里用。 */
   label: string
+  /** label 开头那段短卷名（小海湾清单把它单独加「」）；可省。 */
+  paperTitle?: string
 }
 
 export type MemberReportEcho = {
