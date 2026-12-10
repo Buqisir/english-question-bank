@@ -1,8 +1,10 @@
 import { defineRoute } from '../router/index.mjs'
-import { isCommunityGroupId, isCommunityPaperId, readCommunityUsageSummary } from './usageStore.mjs'
+import { groupHidden, paperHidden } from '../paper-canonical/visibility.mjs'
+import { isCommunityGroupId, isCommunityPaperId, readCommunityUsageSummary, usagePaperIdsForGroups } from './usageStore.mjs'
 
-// 一次最多问这么多编号：找题列表一页的卷和题组都放得下，又挡住一次拉全库。
-export const COMMUNITY_SUMMARY_MAX_IDS = 300
+// 一次最多问这么多编号。编号放在查询串里，按最长约 60 字符算，120 个约 7 KB，
+// 加上 Cookie 仍在 Node 默认 16 KB 请求头上限以内；前端每批 80 个。
+export const COMMUNITY_SUMMARY_MAX_IDS = 120
 const CACHE_TTL_MS = 5 * 60_000
 const CACHE_MAX_ENTRIES = 500
 
@@ -14,10 +16,15 @@ function bad(response, context, message) {
   context.sendJson(response, 400, { error: message, code: 'COMMUNITY_SUMMARY_REQUEST_INVALID' })
 }
 
+// 调用者读得到的卷和题组：复用整卷可见性（公开卷人人可读，软发布卷只有 Owner 读得到）。
+// 读不到的编号当作没有，不回人数。
+const defaultVisibility = { paperHidden: id => Boolean(paperHidden(id)), groupHidden: id => Boolean(groupHidden(id)) }
+
 // GET /api/community/summary?papers=a,b&groups=c,d
 // 跨用户只读汇总（ADR-0029）。只给登录的人类成员；返回满门槛的人数，不返回任何个人记录。
-// 进程内缓存几分钟：同一组编号在缓存期内不重复数，人数晚几分钟更新可以接受。
-export function createCommunityRoutes({ openUserDatabase, now = () => new Date() }) {
+// 缓存的是不分人的原始人数（进程内几分钟）；可见性每次请求按调用者现算，所以 Owner 查过的
+// 软发布卷人数不会被成员从缓存里拿到。
+export function createCommunityRoutes({ openUserDatabase, now = () => new Date(), visibility = defaultVisibility }) {
   const cache = new Map()
 
   function cached(key, compute) {
@@ -49,15 +56,29 @@ export function createCommunityRoutes({ openUserDatabase, now = () => new Date()
         return
       }
       const key = `${[...paperIds].sort().join(',')}|${[...groupIds].sort().join(',')}`
-      const summary = cached(key, () => {
+      const { summary, groupPapers } = cached(key, () => {
         const userDb = openUserDatabase({ readOnly: true })
         try {
-          return readCommunityUsageSummary(userDb, { paperIds, groupIds, now: now() })
+          return {
+            summary: readCommunityUsageSummary(userDb, { paperIds, groupIds, now: now() }),
+            groupPapers: usagePaperIdsForGroups(userDb, groupIds),
+          }
         } finally {
           userDb.close()
         }
       })
-      context.sendJson(response, 200, summary)
+      const hiddenPaper = new Map()
+      const isPaperHidden = id => {
+        if (!hiddenPaper.has(id)) hiddenPaper.set(id, visibility.paperHidden(id))
+        return hiddenPaper.get(id)
+      }
+      const papers = Object.fromEntries(Object.entries(summary.papers).filter(([id]) => !isPaperHidden(id)))
+      const groups = Object.fromEntries(Object.entries(summary.groups).filter(([id]) => {
+        if (visibility.groupHidden(id)) return false
+        const owners = groupPapers.get(id) ?? []
+        return !owners.length || owners.some(paperId => !isPaperHidden(paperId))
+      }))
+      context.sendJson(response, 200, { ...summary, papers, groups })
     }),
   ]
 }

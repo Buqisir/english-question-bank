@@ -14,7 +14,7 @@ type Entry = { value: CommunityUsage | null; at: number }
 type Summary = { papers?: Record<string, CommunityUsage>; groups?: Record<string, CommunityUsage> }
 
 const TTL_MS = 5 * 60_000
-const MAX_IDS_PER_REQUEST = 300
+const MAX_IDS_PER_REQUEST = 80
 const cache = new Map<string, Entry>()
 const inFlight = new Set<string>()
 const queued = new Set<string>()

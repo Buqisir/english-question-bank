@@ -134,13 +134,32 @@ export function hasUsedGroup(userDb, userId, groupId) {
 }
 
 // 只算人类成员：排除导题账号（account_kind = import_agent）和 Agent QA 账号（agent-*）。
-// 开放模式的 'local' 没有 users 行，按一位成员算。
+// 有账号的库（强制登录）只数 users 里还在的账号：账号删了，它留下的行不再算人。
+// 没有账号的库（开放模式）只有 'local' 一位，照旧算一人。
+// TODO（账号类型底座上线后）：改成按账号标记排除 QA 账号，不再靠用户名前缀。
 function countedUsersJoin(db) {
-  if (!hasTable(db, 'users')) return { join: '', where: '' }
+  if (!hasTable(db, 'users') || !db.prepare('SELECT 1 FROM users LIMIT 1').get()) return { join: '', where: '' }
   return {
-    join: 'LEFT JOIN users member ON member.id = usage.user_id',
-    where: `AND COALESCE(member.account_kind, 'human') = 'human' AND COALESCE(member.username, '') NOT LIKE '${QA_AGENT_USERNAME_PATTERN}'`,
+    join: 'JOIN users member ON member.id = usage.user_id',
+    where: `AND member.account_kind = 'human' AND member.username NOT LIKE '${QA_AGENT_USERNAME_PATTERN}'`,
   }
+}
+
+// 题组在台账里记到过哪些卷（给汇总接口做可见性判断：卷不可读，题组也不出数）。
+export function usagePaperIdsForGroups(db, groupIds) {
+  const result = new Map()
+  const ids = [...new Set(groupIds.filter(isCommunityGroupId))]
+  if (!ids.length || !hasTable(db, 'community_usage')) return result
+  for (let start = 0; start < ids.length; start += 400) {
+    const batch = ids.slice(start, start + 400)
+    const rows = db.prepare(`SELECT DISTINCT group_id, paper_id FROM community_usage
+      WHERE paper_id <> '' AND group_id IN (${batch.map(() => '?').join(', ')})`).all(...batch)
+    for (const row of rows) {
+      if (!result.has(row.group_id)) result.set(row.group_id, [])
+      result.get(row.group_id).push(row.paper_id)
+    }
+  }
+  return result
 }
 
 function shown(count) {
