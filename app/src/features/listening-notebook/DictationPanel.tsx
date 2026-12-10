@@ -205,7 +205,7 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
         {missedKinds.length > 0 && <span className="notebook-muted"> · 漏 {missedKinds.map(([label, count]) => `${label} ${count}`).join('、')}</span>}
         <InfoButton question="怎么算的？" topic="听写对照">
           <p>大小写和标点不算；I'm 和 I am、15 和 fifteen 算一样；拼错一两个字母算听出来了（虚线）。</p>
-          <p>红色是漏写的，删除线是写成了别的词。</p>
+          <p>加粗下划线是漏写的，删除线是写成了别的词。</p>
         </InfoButton>
       </p>
       {save && missedWords.length > 0 && <div className="dictation-unknown" role="group" aria-label="本来就不认识的词">

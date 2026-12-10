@@ -108,10 +108,10 @@ function DictationOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
 
 function LoadState({ kind, onRetry }: { kind: 'missing' | 'revoked' | 'error'; onRetry: () => void }) {
   const content = kind === 'revoked'
-      ? { title: '这份听写练习已停止分享', detail: '请向老师索取新的听写纸。' }
+      ? { title: '这份听写练习已停止分享', detail: '可以找老师要一张新的听写纸。' }
       : kind === 'missing'
-        ? { title: '没有找到这份听写练习', detail: '链接可能不完整，请重新扫描纸上的二维码。' }
-        : { title: '听写练习暂时无法打开', detail: '请检查网络后再试一次。' }
+        ? { title: '没有找到这份听写练习', detail: '链接可能不完整，再扫一次纸上的二维码。' }
+        : { title: '听写练习暂时无法打开', detail: '过一会儿再试一次。' }
 
   return (
     <main className="vocabulary-dictation-message" aria-live="polite">
@@ -457,7 +457,7 @@ export function VocabularyDictationPage({
     if (status === 'waiting') return `书写时间 · ${gapSeconds} 秒`
     if (status === 'paused') return '已暂停，继续时会从本题重新播放'
     if (status === 'ended') return '本组听写完成'
-    if (status === 'error') return '当前单词加载失败，请重试'
+    if (status === 'error') return '这个词没取到，再试一次'
     return '准备开始'
   }, [countdown, gapSeconds, playedRepeat, status])
 

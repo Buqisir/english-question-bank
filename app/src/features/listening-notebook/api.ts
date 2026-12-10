@@ -1,4 +1,5 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
+import { isBrowserNetworkFailure } from '../shared/errorCopy'
 import type { DictationCause, DictationMissed, DictationMode } from '../../../../shared/listening-rec/dictation.mjs'
 import type { ListeningMaterialAnalysis, ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
@@ -63,18 +64,31 @@ export class NotebookError extends Error {
   }
 }
 
+// 先说哪样东西没拿到、没办成（「题本没读到」），不说「读取题本失败」。
+const MISSED: Record<string, string> = {
+  读取题本: '题本没读到', 读取错题: '错题没读到', 加入题本: '没加进题本', 记错题: '错题没记上',
+  删除题本: '题本没删掉', 保存题本: '题本没存上', 创建分享: '分享链接没建好', 撤销分享: '分享没撤掉',
+  移出题目: '题目没移出', 撤销移出: '题目没放回去', 移动题目: '题目没挪动',
+}
+
+/**
+ * 题本的报错（DESIGN.md §9 关怀）：确实是浏览器断网才说「网络没连上」；判不出的（服务器出错、超时）
+ * 用共用的「暂时没连上，稍后再试」，不把服务器的问题说成学生的网络问题。
+ */
 export function notebookErrorCopy(error: unknown, action: string) {
+  const missed = MISSED[action] ?? `${action}没成功`
+  if (isBrowserNetworkFailure(error)) return `网络没连上，${missed}。`
   if (error instanceof NotebookError) {
-    if (error.status === 401) return '登录已失效。请重新登录后重试。'
+    if (error.status === 401) return '登录过期了，重新登录后再试。'
     if (error.code === 'LISTENING_NOTEBOOK_NOT_FOUND') return '题本或题目已不存在，或当前账号无法访问。'
     if (error.code === 'LISTENING_NOTEBOOK_ITEM_ALREADY_ADDED') return '这道题已重新加入题本，原条目无法撤销移出。'
-    if (error.code === 'LISTENING_NOTEBOOK_SOURCE_CHANGED') return '原卷版本已更新。请刷新整卷后重新选题。'
+    if (error.code === 'LISTENING_NOTEBOOK_SOURCE_CHANGED') return '原卷版本已更新，刷新整卷后重新选题。'
     if (error.code === 'LISTENING_NOTEBOOK_QUESTION_INVALID' || error.code === 'LISTENING_NOTEBOOK_SOURCE_UNAVAILABLE') {
-      return '当前来源无法收题。请刷新整卷后重新选题。'
+      return '这一段现在收不了题，刷新整卷后重新选题。'
     }
-    if (error.status === 404) return `${action}失败，所需内容暂不可用。`
+    if (error.status === 404) return `${missed}，需要的内容已经不在了。`
   }
-  return `${action}失败，请重试。`
+  return `${missed}，稍后再试。`
 }
 
 export { MISTAKES_NOTEBOOK_ID } from './mistakesRoute'

@@ -162,7 +162,9 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
     </div>
     {unlockFailed && <Notice kind="error">没取到答案，可以再核对一次。</Notice>}
     {response.checked && picked && !locked && <Notice kind={question.answer === picked.label ? 'success' : 'info'}>
-      {question.answer ? `作答${question.answer === picked.label ? '正确' : '有误'}。所选 ${picked.label}，参考答案 ${question.answer}。` : '本题暂无可核对的答案。'}
+      {question.answer
+        ? question.answer === picked.label ? `答对了，答案是 ${question.answer}。` : `选的是 ${picked.label}，答案是 ${question.answer}。`
+        : '本题暂无可核对的答案。'}
     </Notice>}
     {ready?.transcript && showTranscript && <section ref={transcriptRef} className="notebook-explanation" aria-label="听力原文">
       <p className="notebook-paper notebook-transcript" lang="en">{ready.transcript}</p>

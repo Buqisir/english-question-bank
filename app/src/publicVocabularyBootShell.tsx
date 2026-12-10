@@ -95,7 +95,7 @@ export function PublicVocabularyListenBootShell() {
       <div>
         <BootBrandMark />
         <h1>正在准备词汇练习</h1>
-        <p>正在载入本次练习，请稍候。</p>
+        <p>正在载入这次练习…</p>
       </div>
     </main>
   )
@@ -107,7 +107,7 @@ export function BootstrapError() {
       <div>
         <BootBrandMark />
         <h1>页面暂时无法打开</h1>
-        <p>请检查网络后重新打开链接。</p>
+        <p>过一会儿重新打开这个链接。</p>
       </div>
     </main>
   )

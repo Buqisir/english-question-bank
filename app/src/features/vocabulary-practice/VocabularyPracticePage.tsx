@@ -84,7 +84,7 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
   const opening = loadState === 'loading' || openingPhase === 'waiting'
   const [roundIndex, setRoundIndex] = useState(0)
   const [game, setGame] = useState<VocabularyMatchGameState | null>(null)
-  const [liveMessage, setLiveMessage] = useState('全部卡片已盖好。请选择第一张卡。')
+  const [liveMessage, setLiveMessage] = useState('全部卡片已盖好。选第一张卡。')
   const [audioError, setAudioError] = useState('')
   const [accent, setAccent] = useState<VocabularyAudioAccent>(readVocabularyAudioAccent)
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -172,7 +172,7 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
     if (selection.spokenEntryId) playWord(selection.spokenEntryId)
 
     if (selection.outcome === 'first') {
-      setLiveMessage('已翻开第一张卡。请选择对应的另一张。')
+      setLiveMessage('已翻开第一张卡。选和它对应的另一张。')
     } else if (selection.outcome === 'mismatch') {
       setLiveMessage('这两张不匹配。再翻一张，会先盖回它们。')
     } else {
@@ -205,7 +205,7 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
     setRoundIndex(nextRoundIndex)
     setGame(createVocabularyMatchGame(entries))
     setAudioError('')
-    setLiveMessage(`第 ${nextRoundIndex + 1} 轮已重新洗牌。请选择第一张卡。`)
+    setLiveMessage(`第 ${nextRoundIndex + 1} 轮已重新洗牌。选第一张卡。`)
     window.requestAnimationFrame(() => {
       boardRef.current?.querySelector<HTMLButtonElement>('[data-card-status="hidden"]')?.focus()
     })

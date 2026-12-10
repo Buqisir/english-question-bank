@@ -426,18 +426,28 @@
 }
 
 .material-question-result {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 2px;
   color: var(--eqb-color-text-muted);
   font-size: var(--eqb-font-size-control);
   font-weight: 600;
 }
 
+/* 绿只给勾（图形 3.35:1，够非文字 3:1）；字用墨，绿字只有 3.35:1，不够小字 4.5:1。 */
 .material-question[data-result='right'] .material-question-result {
+  color: var(--eqb-color-text);
+}
+
+.material-question[data-result='right'] .material-question-result svg,
+.material-options > li[data-right] .material-option-mark svg {
   color: var(--eqb-color-success);
 }
 
+/* 做错不变红（DESIGN.md §9 关怀）：「✗ 错」用灰字，红色只留给没保存、会丢东西。 */
 .material-question[data-result='wrong'] .material-question-result {
-  color: var(--eqb-color-danger-text);
+  color: var(--eqb-color-text-secondary);
 }
 
 .material-options {
@@ -463,13 +473,16 @@
   background: var(--eqb-color-success-soft);
 }
 
+/* 选错的那项不加红框红底（DESIGN.md §9 关怀）：留一圈中性灰细边好找，后面写「✗ 你的选择」。 */
 .material-options > li[data-mine]:not([data-right]) {
-  border-color: var(--eqb-color-danger);
-  background: var(--eqb-color-danger-soft);
+  border-color: var(--eqb-color-border-strong);
 }
 
 .material-option-mark {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 2px;
   color: var(--eqb-color-text-secondary);
   font-size: var(--eqb-font-size-xs);
 }
@@ -712,9 +725,11 @@
   max-inline-size: 100%;
 }
 
+/* 漏写、写错的词用墨字加粗下划线，不用红（DESIGN.md §9 关怀）；读屏另念「（漏了）」「（写错）」。 */
 .dictation-word[data-status='missed'],
 .dictation-word[data-status='wrong'] {
-  color: var(--eqb-color-danger-text);
+  color: var(--eqb-color-text);
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;

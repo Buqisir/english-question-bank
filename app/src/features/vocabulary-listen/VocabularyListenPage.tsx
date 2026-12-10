@@ -57,10 +57,10 @@ function LoadState({ kind, onRetry }: { kind: 'loading' | 'missing' | 'revoked' 
   const content = kind === 'loading'
     ? { title: '正在打开听音词卡', detail: '图片、词卡和音频信息正在载入。' }
     : kind === 'revoked'
-      ? { title: '这份听音词卡已停止分享', detail: '请向老师索取新的听音链接。' }
+      ? { title: '这份听音词卡已停止分享', detail: '可以找老师要一个新的听音链接。' }
       : kind === 'missing'
-        ? { title: '没有找到这份听音词卡', detail: '链接可能不完整，请重新扫描纸上的二维码。' }
-        : { title: '听音词卡暂时无法打开', detail: '请检查网络后再试一次。' }
+        ? { title: '没有找到这份听音词卡', detail: '链接可能不完整，再扫一次纸上的二维码。' }
+        : { title: '听音词卡暂时无法打开', detail: '过一会儿再试一次。' }
 
   return (
     <main className="vocabulary-listen-message" aria-live="polite">
