@@ -185,10 +185,18 @@
 }
 
 @media print {
+  /* 字帖默认中性笔体；文件、许可和缺字见 app/public/fonts/copybook/README.md。
+     normal 和 italic 指向同一文件，衡水体不会被再斜一次，缺字回退的无衬线字体是斜的。 */
   @font-face {
-    /* 字帖默认中性笔体；文件和许可见 app/public/fonts/copybook/README.md */
     font-family: 'EQB Hengshui Gel';
     src: url('/fonts/copybook/hengshui-gel.woff2') format('woff2');
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'EQB Hengshui Gel';
+    src: url('/fonts/copybook/hengshui-gel.woff2') format('woff2');
+    font-style: italic;
     font-display: block;
   }
 
@@ -309,8 +317,9 @@
     display: block;
     max-width: 100%;
     overflow: hidden;
-    font-family: 'EQB Hengshui Gel', 'Times New Roman', serif;
+    font-family: 'EQB Hengshui Gel', 'Helvetica Neue', Arial, sans-serif;
     font-size: 18pt;
+    font-style: italic;
     font-weight: 400;
     line-height: 1;
     text-align: center;

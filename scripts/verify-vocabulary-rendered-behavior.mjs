@@ -1227,7 +1227,7 @@ async function verifyHandwritingPrint(page, count, expectedPages, mode = 'standa
       marker.remove()
       const style = getComputedStyle(strong)
       const context = document.createElement('canvas').getContext('2d')
-      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
       const xMetrics = context.measureText('x')
       const capMetrics = context.measureText('H')
       const descenderMetrics = context.measureText('p')
