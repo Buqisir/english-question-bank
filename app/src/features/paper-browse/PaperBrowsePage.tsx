@@ -70,7 +70,7 @@ import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceF
 import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
-import { listeningAudioBytes, pickListeningAudioSrc } from './listeningAudioSource'
+import { pickListeningAudioSrc } from './listeningAudioSource'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
 import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
@@ -3303,7 +3303,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             )}
             listeningPartPlayer={audio && (
               <ListeningSegmentPlayer key={`${audio.sha256}:full`} src={audioSrc} fallbackSrc={audio.url} label="整卷听力"
-                dataSaver={{ bytes: listeningAudioBytes(audio) }}
+                dataSaver={{ audio }}
                 startSeconds={wholePaper?.startSeconds ?? 0} endSeconds={wholePaper?.endSeconds ?? audio.durationSeconds} onActivate={activateAudio} size="full" lecture={useLecturePlayer}
                 playerId="whole-paper" onPlayerAudio={registerPlayerAudio}
                 marks={audioSegments?.map((segment) => ({

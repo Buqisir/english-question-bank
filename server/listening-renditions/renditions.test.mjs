@@ -6,7 +6,7 @@ import { PassThrough } from 'node:stream'
 import { test } from 'node:test'
 import { LISTENING_RENDITIONS, readWebmOpusHeader } from '../../shared/listening-renditions/format.mjs'
 import { createListeningRenditionStore, renditionForAssetPath, validateRendition } from './store.mjs'
-import { createListeningRenditionRoutes } from './routes.mjs'
+import { createListeningRenditionRoutes, FALLBACK_LOG_LIMITS } from './routes.mjs'
 
 // 拼一个最小的 WebM：EBML 头 + Segment(Info(TimecodeScale, Duration), Tracks(TrackEntry)) + 一个 Cluster。
 function vintSize(n) {
@@ -177,4 +177,43 @@ test('stored rendition streams with Range/206/HEAD, the WebM type and the caller
     server.close()
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('size label follows the track actually playing (MP3 on iPhone or after fallback)', async () => {
+  const { listeningAudioBytes, formatAudioSize } = await import('../../app/src/features/paper-browse/listeningAudioSource.ts')
+  const audio = {
+    url: '/paper-assets/p/latest/listening/playback.mp3', byteLength: 14_000_000,
+    renditions: [{ id: 'opus24', url: '/paper-assets/p/latest/listening/playback-opus24.webm', mediaType: 'audio/webm; codecs="opus"', byteLength: 3_800_000 }],
+  }
+  assert.equal(listeningAudioBytes(audio, audio.renditions[0].url), 3_800_000)
+  assert.equal(listeningAudioBytes(audio, audio.url), 14_000_000)
+  assert.equal(formatAudioSize(listeningAudioBytes(audio, audio.url)), '约 13 MB')
+  assert.equal(listeningAudioBytes(audio, '/elsewhere.mp3'), null)
+  assert.equal(listeningAudioBytes(null, audio.url), null)
+})
+
+test('fallback report: fixed fields, small body, rate-limited without 429', async () => {
+  let clock = 0
+  const logged = []
+  const routes = createListeningRenditionRoutes({ now: () => clock, log: (event, fields) => logged.push({ event, ...fields }) })
+  const route = routes.find(item => item.pattern.test('/api/listening-renditions/fallback'))
+  async function report(userId, body, ua = 'Mozilla/5.0 '.repeat(40)) {
+    const sent = {}
+    const response = { writeHead(status, headers) { sent.status = status; sent.headers = headers }, end() {} }
+    const context = { session: userId && { userId }, readJsonBody: async () => body }
+    await route.handle({ request: { headers: { 'user-agent': ua } }, response, context, match: [], url: new URL('http://x/api/listening-renditions/fallback') })
+    return sent
+  }
+  assert.equal((await report('u1', { rendition: 'opus24', mediaError: 4, extra: 'x'.repeat(50) })).status, 204)
+  assert.deepEqual(Object.keys(logged[0]).sort(), ['event', 'mediaError', 'rendition', 'userAgent'])
+  assert.equal(logged[0].userAgent.length, 200)
+  await report('u1', { rendition: '<script>', mediaError: 'x' })
+  assert.deepEqual([logged[1].rendition, logged[1].mediaError], ['unknown', null])
+  for (let i = 0; i < 5; i++) assert.equal((await report('u1', {})).status, 204)
+  assert.equal(logged.length, FALLBACK_LOG_LIMITS.perActor)
+  for (let i = 0; i < 100; i++) await report(`user-${i}`, {})
+  assert.equal(logged.length, FALLBACK_LOG_LIMITS.total)
+  clock += FALLBACK_LOG_LIMITS.windowMs
+  await report('u1', {})
+  assert.equal(logged.length, FALLBACK_LOG_LIMITS.total + 1)
 })

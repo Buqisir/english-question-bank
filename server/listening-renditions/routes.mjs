@@ -86,25 +86,54 @@ async function upload({ request, response, match, context }) {
 
 // 播放器 Opus 放不了、退回 MP3 时记一条（每个浏览器会话最多一次，前端记了就不再报）。
 // 上线后据此看哪些机型在退。只记音轨档、媒体错误码和截断的 UA，不记用户和卷子。
-async function reportFallback({ request, response, context }) {
-  let body
-  try {
-    body = await context.readJsonBody(request, { maxBytes: 2_000 })
-  } catch {
-    body = {}
+// 防刷日志：请求体最多 2 KB、只认两个固定字段；每个账号每分钟最多记 3 条，全站每分钟最多 30 条。
+// 超了照样回 204（不回 429，免得前端重试或触发限流告警），只是不记。
+export const FALLBACK_LOG_LIMITS = Object.freeze({ windowMs: 60_000, perActor: 3, total: 30 })
+
+function createFallbackLimiter({ now = Date.now, limits = FALLBACK_LOG_LIMITS } = {}) {
+  let windowStart = 0
+  let total = 0
+  const perActor = new Map()
+  return function allow(actor) {
+    const at = now()
+    if (at - windowStart >= limits.windowMs) {
+      windowStart = at
+      total = 0
+      perActor.clear()
+    }
+    const used = perActor.get(actor) || 0
+    if (total >= limits.total || used >= limits.perActor) return false
+    total += 1
+    perActor.set(actor, used + 1)
+    return true
   }
-  const rendition = Object.hasOwn(LISTENING_RENDITIONS, body?.rendition) ? body.rendition : 'unknown'
-  const mediaError = Number.isSafeInteger(body?.mediaError) && body.mediaError >= 0 && body.mediaError <= 9 ? body.mediaError : null
-  logEvent('listening-rendition-fallback', {
-    rendition, mediaError, userAgent: String(request.headers['user-agent'] || '').slice(0, 200),
-  })
-  response.writeHead(204, { 'cache-control': 'no-store' })
-  response.end()
 }
 
-export function createListeningRenditionRoutes() {
+function fallbackReporter({ now, log }) {
+  const allow = createFallbackLimiter({ now })
+  return async function reportFallback({ request, response, context }) {
+    let body
+    try {
+      body = await context.readJsonBody(request, { maxBytes: 2_000 })
+    } catch {
+      body = {}
+    }
+    const actor = context.session?.userId || context.session?.username || 'anonymous'
+    if (allow(String(actor))) {
+      const rendition = Object.hasOwn(LISTENING_RENDITIONS, body?.rendition) ? body.rendition : 'unknown'
+      const mediaError = Number.isSafeInteger(body?.mediaError) && body.mediaError >= 0 && body.mediaError <= 9 ? body.mediaError : null
+      log('listening-rendition-fallback', {
+        rendition, mediaError, userAgent: String(request.headers['user-agent'] || '').slice(0, 200),
+      })
+    }
+    response.writeHead(204, { 'cache-control': 'no-store' })
+    response.end()
+  }
+}
+
+export function createListeningRenditionRoutes({ now = Date.now, log = logEvent } = {}) {
   return [
     defineRoute('PUT', /^\/api\/listening-renditions\/([^/]+)\/([^/]+)$/, upload),
-    defineRoute('POST', /^\/api\/listening-renditions\/fallback$/, reportFallback),
+    defineRoute('POST', /^\/api\/listening-renditions\/fallback$/, fallbackReporter({ now, log })),
   ]
 }

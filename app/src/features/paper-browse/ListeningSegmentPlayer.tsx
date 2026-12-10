@@ -10,7 +10,8 @@ import { Menu } from '../../shared-ui/Menu'
 import { Tooltip } from '../../shared-ui/Tooltip'
 import { LISTENING_RATES, applyListeningRate, readListeningRate } from './listeningRate'
 import { LOOP_STEPS, useSentencePlayback } from './sentencePlayback'
-import { fallingBack, formatAudioSize, noteOpusFailure, playRequestedAt, setSaveDataPreference, useSaveData } from './listeningAudioSource'
+import { fallingBack, formatAudioSize, listeningAudioBytes, noteOpusFailure, playRequestedAt, setSaveDataPreference, useSaveData } from './listeningAudioSource'
+import type { ListeningAudioSource } from './listeningAudioSource'
 
 type Props = {
   src: string | undefined
@@ -28,7 +29,8 @@ type Props = {
   /** src 是省流量 Opus 音轨时，放不了就换回这条 MP3（listeningAudioSource.pickListeningAudioSrc）。 */
   fallbackSrc?: string
   /** 整卷播放条：卡片里多一个「⋯」，放全站的省流量开关；打开时显示这条录音要下载多大。 */
-  dataSaver?: { bytes: number | null }
+  /** 整卷条：给出这份录音（含 renditions），⋯ 里显示正在放的那条的大小。 */
+  dataSaver?: { audio: ListeningAudioSource }
 }
 
 export const listeningPlayerSeekEvent = 'listening-player-seek'
@@ -74,6 +76,7 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
   // Opus 放不了时换成 MP3：src 由这里管，父组件之后换算出的 MP3 地址和它相同，不会再触发一次加载。
   const [usingFallback, setUsingFallback] = useState(false)
   const activeSrc = usingFallback && fallbackSrc ? fallbackSrc : src
+  const activeBytes = dataSaver ? listeningAudioBytes(dataSaver.audio, activeSrc) : null
   const pendingFallbackRef = useRef<{ at: number; resume: boolean } | null>(null)
   const saveData = useSaveData()
   const rootRef = useRef<HTMLSpanElement>(null)
@@ -319,7 +322,7 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
       {dataSaver && <Menu label="录音的更多设置" triggerClassName="listening-player-more" triggerSize="md" gapClick={false} items={[{
         key: 'save-data', label: '省流量', checked: saveData,
         // 只在打开时说这条录音要下载多大（规划线程验收：平时不显示大小小字）。
-        ...(saveData && dataSaver.bytes ? { description: `整卷录音${formatAudioSize(dataSaver.bytes)}` } : {}),
+        ...(saveData && activeBytes ? { description: `整卷录音${formatAudioSize(activeBytes)}` } : {}),
         onSelect: () => setSaveDataPreference(!saveData),
       }]} />}
       {error && <span className="listening-player-error" role="alert">录音未能播放，点 ▶ 重试</span>}

@@ -70,10 +70,15 @@ export function pickListeningAudioSrc(audio: ListeningAudioSource | null | undef
 }
 
 /** 一条录音实际要下载多少字节（用于「约 x MB」）。 */
-export function listeningAudioBytes(audio: ListeningAudioSource | null | undefined): number | null {
-  if (!audio) return null
-  const rendition = pickListeningRendition(audio)
-  return rendition?.byteLength ?? audio.byteLength ?? null
+/**
+ * 正在放的那条音轨的大小：src 是某条 rendition 就用它的大小，否则就是 MP3 本身。
+ * iPhone 走 MP3、Opus 出错换回 MP3 时都显示 MP3 的真实大小，不显示 Opus 的。
+ */
+export function listeningAudioBytes(audio: ListeningAudioSource | null | undefined, src: string | null | undefined): number | null {
+  if (!audio || !src) return null
+  const rendition = audio.renditions?.find(item => item.url === src)
+  if (rendition) return rendition.byteLength
+  return src === audio.url ? audio.byteLength ?? null : null
 }
 
 /** 「约 4 MB」：1 MB 以下写一位小数，以上取整。 */
