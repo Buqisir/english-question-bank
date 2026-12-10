@@ -355,12 +355,22 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
           )}
           {variant !== 'feed' && hitRows.length > 0 && (
             <ul className="concierge-paper-hits" aria-label="命中的篇章">
-              {hitRows.map(({ group }) => {
+              {hitRows.map(({ group, excerpt, unpublished, locateKind }) => {
                 const summary = compactSummary(group)
                 return (
-                  <li key={group.id} className="concierge-paper-hit">
+                  <li key={group.id} className="concierge-paper-hit" data-locate={locateKind}>
                     {!hideHitName && <span className="concierge-paper-hit-name">{compactPassageTitle(group)}</span>}
-                    {summary && <HighlightText className="concierge-paper-hit-text" text={summary} terms={highlightTerms} stopWords={HIGHLIGHT_STOP_WORDS} snippet={64} />}
+                    {unpublished && <span className="concierge-paper-sourcetype" title="软发布，只有管理账号看得到">未公开</span>}
+                    {/* 找原卷（F1）：带空原文里命中的句子，逐字对上的片段垫底色；听力原文作答前不露，只说命中在哪。 */}
+                    {excerpt ? (
+                      <span lang="en" className="concierge-paper-hit-excerpt">
+                        <HighlightText className="concierge-paper-hit-text" text={excerpt.text} terms={excerpt.highlights} />
+                      </span>
+                    ) : locateKind === 'transcript' ? (
+                      <span className="concierge-paper-hit-text">听力原文里有这段</span>
+                    ) : locateKind ? null : (
+                      summary && <HighlightText className="concierge-paper-hit-text" text={summary} terms={highlightTerms} stopWords={HIGHLIGHT_STOP_WORDS} snippet={64} />
+                    )}
                   </li>
                 )
               })}

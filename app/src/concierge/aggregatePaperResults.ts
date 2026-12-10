@@ -28,6 +28,10 @@ const FALLBACK_KEY = 'paper:_其他来源_'
 export type PaperResultGroup = {
   group: QuestionGroupCard
   reason: string
+  /** 找原卷（F1）命中的原文摘录，见 ConciergeSearchHit.excerpt。 */
+  excerpt?: { text: string; highlights: string[] }
+  unpublished?: boolean
+  locateKind?: 'passage' | 'stems' | 'transcript'
 }
 
 /**
@@ -197,7 +201,8 @@ export function aggregatePaperResults(hits: ConciergeSearchHit[]): PaperResult[]
       bucket.groupTypes.push(group.groupType)
     }
     const cleanedReason = cleanReason(reason)
-    bucket.groups.push({ group, reason: cleanedReason })
+    bucket.groups.push({ group, reason: cleanedReason, ...(hit.excerpt ? { excerpt: hit.excerpt } : {}),
+      ...(hit.unpublished ? { unpublished: true } : {}), ...(hit.locateKind ? { locateKind: hit.locateKind } : {}) })
     const groupImportedAt = typeof group.importedAt === 'string' ? group.importedAt : ''
     if (groupImportedAt && groupImportedAt > bucket.importedAt) {
       bucket.importedAt = groupImportedAt

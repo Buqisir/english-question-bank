@@ -292,6 +292,7 @@ const registry = {
   'scripts/verify-sentence-analysis-browser.mjs',
   'scripts/verify-paper-dictionary.mjs',
   'scripts/verify-otter-index.mjs',
+  'scripts/verify-passage-locate.mjs',
   'scripts/verify-paper-vocabulary.mjs',
   'scripts/verify-otter-sense-queue.mjs',
   'scripts/verify-stray-word.mjs',

@@ -32,6 +32,15 @@ export type ConciergeSearchHit = {
    * confidence"; UI treats `undefined` the same as `false`.
    */
   weak?: boolean
+  /**
+   * 贴一段英文找原卷（F1）：带空原文里命中的那一两句，highlights 是逐字对上的片段。
+   * 只在「找原卷」结果上有；听力原文命中时没有（作答前不露原文）。
+   */
+  excerpt?: { text: string; highlights: string[] }
+  /** 找原卷命中的是软发布卷（只有 Owner 看得到）。 */
+  unpublished?: boolean
+  /** 找原卷命中在哪儿：正文、题干、听力原文。 */
+  locateKind?: 'passage' | 'stems' | 'transcript'
 }
 
 export type ConciergeSearchOutcome =

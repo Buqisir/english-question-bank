@@ -4011,6 +4011,28 @@ p.concierge-empty {
   font-size: 12px;
 }
 
+/* 找原卷（F1）：命中句照原文换行，最多两行（手机三行），英文字照正文的字。 */
+.concierge-paper-hit-excerpt {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--eqb-color-text);
+}
+
+.concierge-paper-hit-excerpt .concierge-paper-hit-text {
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .concierge-paper-hit-excerpt {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
 /* 结果栏：左边一句结果数（读屏会念），右边「筛选」。 */
 .concierge-results-bar {
   display: flex;

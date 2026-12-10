@@ -29,6 +29,7 @@ import { Button } from '../shared-ui/Button.tsx'
 import { ChipToggle } from '../shared-ui/Chip.tsx'
 import { Notice } from '../shared-ui/Notice.tsx'
 import { EmptyState } from '../shared-ui/EmptyState.tsx'
+import { passageLocateSummary } from './passageLocateHits.ts'
 import { SearchField } from '../shared-ui/SearchField.tsx'
 import { RowList } from '../shared-ui/Row.tsx'
 import { Skeleton } from '../shared-ui/Skeleton.tsx'
@@ -656,6 +657,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const resultsSummaryText =
     state.kind !== 'results' || filteredPaperResults.length === 0
       ? ''
+      : state.mode === 'locate'
+        ? passageLocateSummary(liveHits, filteredPaperResults.length)
       : isAllWeakResultsState(state)
         ? `没有完全对上的，下面是相近的 ${filteredPaperResults.length} 套卷`
         : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章`
@@ -663,11 +666,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 免得「说明文」里的「说明」把摘要里不相干的「说明」也标出来。
   // 命中的全是同一种非阅读题型（比如都是完形）时，每行写一遍「完形填空」是噪音，篇章名省掉。
   const hideHitName = useMemo(() => {
+    // 找原卷（F1）的行显示英文原句，篇章名（「语法填空」）要留着说明是哪一篇。
+    if (state.kind === 'results' && state.mode === 'locate') return false
     const types = new Set(liveHits.map((hit) => hit.group.groupType))
     return types.size === 1 && !types.has('reading')
-  }, [liveHits])
+  }, [liveHits, state])
   const highlightTerms = useMemo(
-    () => (state.kind === 'results' ? state.query.split(/\s+/).filter((part) => part.length >= 2) : []),
+    // 找原卷（F1）每行自带逐字对上的片段，不按空格拆查询去标。
+    () => (state.kind === 'results' && state.mode !== 'locate' ? state.query.split(/\s+/).filter((part) => part.length >= 2) : []),
     [state],
   )
   const zeroLineEntry =
@@ -1025,7 +1031,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       <div ref={resultsRef} className="concierge-results" aria-live="polite">
         {state.kind === 'loading' && (
           <Notice kind="waiting" className="concierge-loading">
-            {searchSlow ? `正在为「${state.query}」找题，比平时慢，可以先去做别的` : `正在为「${state.query}」找题`}
+            {state.mode === 'locate'
+              ? '正在按原文找这段英文出自哪套卷'
+              : searchSlow ? `正在为「${state.query}」找题，比平时慢，可以先去做别的` : `正在为「${state.query}」找题`}
           </Notice>
         )}
         {/* ui-p1-panels #7 — 找题主面状态三缺: an AI search in flight
@@ -1047,7 +1055,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             otter="not-found"
             action={{ label: `返回浏览全部 ${catalogPaperCount} 套卷`, tone: 'strong', onClick: () => actions.reset() }}
           >
-            没找到匹配。可以换个说法。
+            {state.kind === 'results' && state.mode === 'locate' ? '库里没找到这段原文。' : '没找到匹配。可以换个说法。'}
           </EmptyState>
         )}
 

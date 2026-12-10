@@ -43,6 +43,8 @@ import { setPaperOpenVary } from './paper-browse/paperBrowseMedia.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
+import { createPassageLocateService } from './search/passageLocateService.mjs'
+import { createPassageLocateRoutes } from './search/passageLocateRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
@@ -168,6 +170,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
   getStore: getImportReviewStore,
   afterPublish() {
     otterIndexService.schedule()
+    passageLocateService.schedule()
     similarQuestionsStore.invalidate()
     teachingFacetIndex.invalidate()
     paperSurfaceAnalysisAvailability.invalidate()
@@ -490,6 +493,9 @@ serverContext.paperDictionary = paperDictionaryRuntime
 const otterIndexService = createOtterIndexService({ rootDir, openDatabase, paperAssetsDir })
 serverContext.otterIndex = otterIndexService.index
 otterIndexService.start()
+// 贴一段英文找原卷（F1）：发布后对账的片段指纹侧库，QUESTION_BANK_PASSAGE_LOCATE_ENABLED=1 才启用。
+const passageLocateService = createPassageLocateService({ rootDir, openDatabase, paperAssetsDir })
+passageLocateService.start()
 serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -552,6 +558,7 @@ const serverRoutes = [
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),
   ...createPaperDictionaryRoutes(),
+  ...createPassageLocateRoutes({ getService: () => passageLocateService, sharedState: runtimeState() }),
   ...createSenseQueueRoutes({ rootDir }),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),

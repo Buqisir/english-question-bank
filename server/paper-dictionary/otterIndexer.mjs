@@ -80,7 +80,7 @@ function blockParts(block) {
 
 // Listening transcript sentences (listening-analysis-v1) become one block each, so the
 // listening-notebook and connected-speech layers can join by sentence id and text sha.
-function transcriptBlocks(paper) {
+export function transcriptBlocks(paper) {
   const materials = Object.entries(paper.listeningAnalysis?.materials ?? {})
   if (!materials.length) return []
   const groupOfQuestion = new Map()

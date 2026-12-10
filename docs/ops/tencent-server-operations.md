@@ -167,6 +167,20 @@ for task in response["InvocationTaskSet"]:
 
 `PENDING`、`DELIVERING`、`RUNNING` 等状态继续查同一 ID。确认 `InstanceId`、`TaskStatus=SUCCESS`、`ExitCode=0`，并读实际输出后再记录结论。`Dropped` 大于 0 表示输出有截断。提交超时或断连且拿不到 `InvocationId` 时，可用 `DescribeInvocationTasks --Filters '[{"Name":"instance-id","Values":["lhins-ifm2s9fx"]}]' --HideOutput true --profile eqb-prod` 查该实例的近期任务，按此次唯一 `CommandName`、时间和有无 `CommandId` 核对。空结果或多条匹配都不足以确定动作没有执行，继续按同一操作对账，保留原错误与记录。
 
+## 找原卷侧库（passage-locate.sqlite）
+
+首页「贴一段英文找原卷」（F1，2026-12-10）用的片段指纹侧库。内容全部从当前发布的卷子推出来，
+删掉会自动重建，不进主库、不需要备份。
+
+- 位置：`<rootDir>/data/search/passage-locate.sqlite`（生产即 `/opt/eqb/shared/data/search/`），
+  可用 `QUESTION_BANK_PASSAGE_LOCATE_PATH` 改。约 350 套卷时 30 MB 上下。
+- 开关：`QUESTION_BANK_PASSAGE_LOCATE_ENABLED=1` 才建库和对外查询；默认关，关着不建文件，
+  首页长英文仍走原来的找题。打开要 Owner 点头，经授权后写进 `/opt/eqb/shared/.env` 并重启服务。
+- 打开后：服务启动 60 秒后逐套读本机发布文件建库（每套间隔 300 ms，350 套约 2 分钟），之后每次发布
+  和每 5 分钟对账。实测（352 套，云端）：事件循环最长卡 35 ms，堆多 6 MB，查询约 1.5 ms。
+- 关掉或重建：去掉开关重启即可；要强制重建就停服务后删掉这个文件（连同 `-wal`、`-shm`）。
+- 接口：`GET /api/passage-locate?q=`，登录后可用，每人每分钟 30 次，最多读 2000 个字符。
+
 ## 网站发布、回退和结果对账
 
 ### GitHub Actions 主入口
