@@ -50,6 +50,8 @@ import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
+import { createWordReviewRoutes } from './word-review/routes.mjs'
+import { createWordReviewRuntime } from './word-review/runtime.mjs'
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
 import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudio } from './paper-import/paperAssetStatic.mjs'
 import { configuredBlobStore, storedPlaybackSource } from './paper-import/blobStore.mjs'
@@ -552,6 +554,7 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   getOtterDictionary: () => paperDictionaryRuntime.otterDictionary?.() ?? null,
 })
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
+serverContext.wordReview = createWordReviewRuntime({ openUserDatabase })
 
 const serverRoutes = [
   ...h1Routes,
@@ -602,6 +605,7 @@ const serverRoutes = [
   ...createSenseQueueRoutes({ rootDir }),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
+  ...createWordReviewRoutes(),
   // D1 (grammar-facets-v2): I16·C verb-profile sidecar + its backfill route
   // retired — tense/voice/agreementSensitive now live on the grammar-fill-
   // analysis-v2 blank entry itself (server/search/teachingFacets.mjs).

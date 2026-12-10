@@ -17,6 +17,7 @@
     "harfbuzzjs": "1.6.4",
     "mammoth": "^1.12.0",
     "pagedjs": "^0.4.3",
-    "playwright-core": "1.60.0"
+    "playwright-core": "1.60.0",
+    "ts-fsrs": "5.4.2"
   }
 }

@@ -1,0 +1,273 @@
+import { randomUUID } from 'node:crypto'
+import { fsrs, generatorParameters, Rating } from 'ts-fsrs'
+import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
+import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape } from './store.mjs'
+
+// 间隔参数（方案「间隔怎么排」）：目标记忆率 0.9，最长 365 天，新卡当天 10 分钟、1 小时各再见一次。
+export const SCHEDULER_PARAMS = Object.freeze({
+  request_retention: 0.9,
+  maximum_interval: 365,
+  enable_fuzz: true,
+  enable_short_term: true,
+  learning_steps: ['10m', '1h'],
+  relearning_steps: ['10m'],
+})
+// 认读卡稳定度到这个天数后，下一次改出填空卡。
+export const CLOZE_STABILITY_DAYS = 21
+const DUE_LIMIT = 100
+const RATINGS = { again: Rating.Again, good: Rating.Good }
+const GLOSS_LANGS = new Set(['zh-Hans', 'en', 'vi', 'id', 'es', 'th', 'ms', 'fil'])
+const MAX_ANSWERS = 200
+const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000
+const MAX_OFFLINE_AGE_MS = 7 * 24 * 60 * 60 * 1000
+
+function fail(code, message, status = 400) {
+  const error = new Error(message)
+  error.code = code
+  error.status = status
+  return error
+}
+
+/** 复习对象所在时区今天 0 点（UTC ISO）。时区名不认识就按北京时间。 */
+export function startOfLocalDay(now, timeZone) {
+  let zone = 'Asia/Shanghai'
+  try {
+    if (timeZone) {
+      new Intl.DateTimeFormat('en-US', { timeZone }).format(now)
+      zone = timeZone
+    }
+  } catch { /* 用默认时区 */ }
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(now).map((part) => [part.type, part.value]))
+  const localAsUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second)
+  const offset = localAsUtc - Math.floor(now.getTime() / 1000) * 1000
+  return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day) - offset).toISOString()
+}
+
+function parseLearner(value) {
+  const learner = value == null || value === '' ? 'self' : String(value)
+  // 第 1 步只做自己复习；名册学生（student:<id>）在第 3 步加归属校验后再开。
+  if (learner !== 'self') throw fail('WORD_REVIEW_LEARNER_UNSUPPORTED', '暂不支持这个复习对象', 400)
+  return learner
+}
+
+function firstIpa(pronunciationJson) {
+  try {
+    const list = JSON.parse(pronunciationJson || '[]')
+    for (const group of list) {
+      for (const item of group?.items || [group]) {
+        if (item?.ipa) return typeof item.ipa === 'string' ? item.ipa : item.ipa.us || item.ipa.uk || null
+      }
+    }
+  } catch { /* 没有音标就不显示 */ }
+  return null
+}
+
+function intervalLabel(from, to) {
+  const minutes = Math.max(1, Math.round((to.getTime() - from.getTime()) / 60000))
+  if (minutes < 60) return { unit: 'minute', value: minutes }
+  if (minutes < 24 * 60) return { unit: 'hour', value: Math.round(minutes / 60) }
+  return { unit: 'day', value: Math.round(minutes / (24 * 60)) }
+}
+
+export function createScheduler(overrides = {}) {
+  return fsrs(generatorParameters({ ...SCHEDULER_PARAMS, ...overrides }))
+}
+
+export function createWordReviewRuntime({ openUserDatabase, now: clock = () => new Date(), scheduler = createScheduler() }) {
+  function withStore(fn) {
+    const db = openUserDatabase({ readOnly: false })
+    try {
+      ensureVocabularyNotebookShape(db)
+      ensureWordReviewShape(db)
+      return fn(createWordReviewStore(db), db)
+    } finally {
+      db.close()
+    }
+  }
+
+  function readPrefs(store, userId, learner) {
+    const row = store.prefs(userId, learner)
+    if (!row) return { glossLangs: ['zh-Hans'], dailyNew: 15, autoFromNotebook: true }
+    let glossLangs = ['zh-Hans']
+    try { glossLangs = JSON.parse(row.gloss_langs) } catch { /* 默认中文 */ }
+    return { glossLangs, dailyNew: row.daily_new, autoFromNotebook: Boolean(row.auto_from_notebook) }
+  }
+
+  /** 生词本里每一处原句一张卡：缺的补上，生词本里删掉的跟着删。 */
+  function syncNotebook(store, db, userId, prefs, nowIso) {
+    if (!prefs.autoFromNotebook) return { added: 0, removed: 0 }
+    const contexts = db.prepare(`
+      SELECT c.id, c.paper_id, c.source_revision, c.group_id, c.stream_id, c.sentence_text, c.sentence_digest,
+             c.selection_start, c.selection_end, c.start_offset, c.end_offset, c.gloss_zh,
+             e.lexical_key, e.headword, e.pronunciation_json, e.paper_title, e.group_label
+      FROM vocabulary_notebook_contexts c JOIN vocabulary_notebook_entries e ON e.id = c.entry_id AND e.user_id = c.user_id
+      WHERE c.user_id = ?
+    `).all(userId)
+    const existing = store.cardSourceIds(userId, 'self', 'notebook')
+    let added = 0
+    db.exec('BEGIN')
+    try {
+      for (const context of contexts) {
+        existing.delete(context.id)
+        added += store.insertCard({
+          id: randomUUID(),
+          userId,
+          learner: 'self',
+          sourceKind: 'notebook',
+          sourceId: context.id,
+          lexicalKey: context.lexical_key,
+          headword: context.headword,
+          sentenceText: context.sentence_text,
+          targetStart: context.selection_start,
+          targetEnd: context.selection_end,
+          anchor: {
+            paperId: context.paper_id,
+            sourceRevision: context.source_revision,
+            groupId: context.group_id,
+            streamId: context.stream_id,
+            start: context.start_offset,
+            end: context.end_offset,
+            sentenceDigest: context.sentence_digest,
+          },
+          sourceLabel: [context.paper_title, context.group_label].filter(Boolean).join(' · '),
+          glossZh: context.gloss_zh,
+          ipa: firstIpa(context.pronunciation_json),
+        }, nowIso)
+      }
+      const removed = store.deleteCardsBySource(userId, 'self', 'notebook', existing)
+      db.exec('COMMIT')
+      return { added, removed }
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
+  }
+
+  function cardDto(row, at) {
+    const card = cardStateFromRow(row)
+    const preview = scheduler.repeat(card, at)
+    return {
+      id: row.id,
+      kind: row.card_kind,
+      headword: row.headword,
+      ipa: row.ipa,
+      sentence: row.sentence_text,
+      target: { start: row.target_start, end: row.target_end },
+      source: { label: row.source_label, kind: row.source_kind, anchor: JSON.parse(row.anchor_json) },
+      glosses: row.gloss_zh ? { 'zh-Hans': row.gloss_zh } : {},
+      isNew: row.state === 0,
+      next: {
+        again: intervalLabel(at, preview[Rating.Again].card.due),
+        good: intervalLabel(at, preview[Rating.Good].card.due),
+      },
+    }
+  }
+
+  return {
+    queue(userId, { learner: rawLearner, timeZone } = {}) {
+      const learner = parseLearner(rawLearner)
+      const at = clock()
+      const nowIso = at.toISOString()
+      return withStore((store, db) => {
+        const prefs = readPrefs(store, userId, learner)
+        syncNotebook(store, db, userId, prefs, nowIso)
+        const due = store.dueCards(userId, learner, nowIso, DUE_LIMIT)
+        const startedToday = store.newCardsStartedSince(userId, learner, startOfLocalDay(at, timeZone))
+        const fresh = store.newCards(userId, learner, Math.max(0, prefs.dailyNew - startedToday))
+        return {
+          asOf: nowIso,
+          prefs,
+          cards: [...due, ...fresh].map((row) => cardDto(row, at)),
+        }
+      })
+    },
+
+    summary(userId, { learner: rawLearner, timeZone } = {}) {
+      const learner = parseLearner(rawLearner)
+      const at = clock()
+      return withStore((store, db) => {
+        const prefs = readPrefs(store, userId, learner)
+        syncNotebook(store, db, userId, prefs, at.toISOString())
+        const counts = store.counts(userId, learner, at.toISOString())
+        const startedToday = store.newCardsStartedSince(userId, learner, startOfLocalDay(at, timeZone))
+        const newToday = Math.min(counts.fresh || 0, Math.max(0, prefs.dailyNew - startedToday))
+        return {
+          today: (counts.due || 0) + newToday,
+          due: counts.due || 0,
+          newToday,
+          mastery: { fresh: counts.fresh || 0, learning: counts.learning || 0, known: counts.known || 0 },
+          total: counts.total || 0,
+        }
+      })
+    },
+
+    answer(userId, body) {
+      const answers = Array.isArray(body?.answers) ? body.answers : null
+      if (!answers || answers.length === 0 || answers.length > MAX_ANSWERS) {
+        throw fail('WORD_REVIEW_REQUEST_INVALID', '作答记录不正确')
+      }
+      const at = clock()
+      const nowIso = at.toISOString()
+      return withStore((store, db) => {
+        const results = []
+        db.exec('BEGIN')
+        try {
+          for (const item of answers) {
+            const clientMutationId = typeof item?.clientMutationId === 'string' ? item.clientMutationId.slice(0, 80) : ''
+            const rating = RATINGS[item?.rating]
+            if (!clientMutationId || !rating || typeof item?.cardId !== 'string') {
+              throw fail('WORD_REVIEW_REQUEST_INVALID', '作答记录不正确')
+            }
+            if (store.hasLog(userId, clientMutationId)) {
+              results.push({ clientMutationId, status: 'duplicate' })
+              continue
+            }
+            const row = store.getCard(userId, item.cardId)
+            if (!row) {
+              results.push({ clientMutationId, status: 'missing' })
+              continue
+            }
+            // 离线作答带本地时间：太新（钟快）或太旧（超过 7 天）都按服务器现在算。
+            let reviewedAt = new Date(item.reviewedAt)
+            if (Number.isNaN(reviewedAt.getTime()) || reviewedAt.getTime() > at.getTime() + MAX_CLOCK_SKEW_MS
+              || reviewedAt.getTime() < at.getTime() - MAX_OFFLINE_AGE_MS) reviewedAt = at
+            const card = cardStateFromRow(row)
+            if (row.last_review && reviewedAt < card.last_review) reviewedAt = card.last_review
+            const next = scheduler.next(card, reviewedAt, rating).card
+            const cardKind = row.card_kind === 'recognize' && rating === Rating.Good && next.stability >= CLOZE_STABILITY_DAYS
+              ? 'cloze' : row.card_kind
+            const durationMs = Number.isFinite(item.durationMs) ? Math.max(0, Math.min(600000, Math.round(item.durationMs))) : null
+            store.saveAnswer({
+              userId, cardId: row.id, clientMutationId, rating, stateBefore: row.state, reviewedAt: reviewedAt.toISOString(),
+              next, cardKind, durationMs, logId: randomUUID(), nowIso,
+            })
+            results.push({ clientMutationId, status: 'saved', cardId: row.id, due: next.due.toISOString(), kind: cardKind })
+          }
+          db.exec('COMMIT')
+        } catch (error) {
+          db.exec('ROLLBACK')
+          throw error
+        }
+        return { results }
+      })
+    },
+
+    savePrefs(userId, body) {
+      const learner = parseLearner(body?.learner)
+      const glossLangs = Array.isArray(body?.glossLangs) ? [...new Set(body.glossLangs.map(String))] : null
+      const dailyNew = Number(body?.dailyNew)
+      if (!glossLangs || glossLangs.length === 0 || glossLangs.length > 2 || !glossLangs.every((lang) => GLOSS_LANGS.has(lang))
+        || !Number.isInteger(dailyNew) || dailyNew < 0 || dailyNew > 100 || typeof body?.autoFromNotebook !== 'boolean') {
+        throw fail('WORD_REVIEW_PREFS_INVALID', '复习设置不正确')
+      }
+      const prefs = { glossLangs, dailyNew, autoFromNotebook: body.autoFromNotebook }
+      return withStore((store) => {
+        store.savePrefs(userId, learner, prefs, clock().toISOString())
+        return prefs
+      })
+    },
+  }
+}
+
