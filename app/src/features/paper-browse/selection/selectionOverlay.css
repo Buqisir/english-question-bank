@@ -727,3 +727,13 @@
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
+
+/* 打印、导出 PDF 不带这些屏幕标记（卷面打印件和没打开词典时一模一样）。 */
+@media print {
+  ::highlight(otter-focus), ::highlight(otter-focus-fade-1), ::highlight(otter-focus-fade-2),
+  ::highlight(otter-focus-fade-3), ::highlight(notebook-mark) {
+    background-color: transparent;
+    color: inherit;
+    text-decoration: none;
+  }
+}
