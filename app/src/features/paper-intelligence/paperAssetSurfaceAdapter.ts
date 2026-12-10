@@ -12,7 +12,7 @@
  * - only the requested group is rendered in C6a-4
  */
 
-import type { CanonicalReadingSurfaceFigureBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
+import type { CanonicalReadingSurfaceFigureBlock, CanonicalReadingSurfaceParagraphBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { readingProseText, type ReadingProseGroup } from '../../../../shared/analysis/readingProse.mjs'
@@ -156,6 +156,12 @@ export type BuildPaperAssetSurfaceModelInput = {
    * (PaperBrowsePage.tsx) — this adapter stays pure (no fetch, I12).
    */
   canonicalFigures?: ReadonlyArray<CanonicalReadingSurfaceFigureBlock>
+  /**
+   * The Canonical reading paragraphs, when the group renders from Canonical: their title/subtitle
+   * roles and joined page-break paragraphs give the analysis's paragraph marks the same places the
+   * companion PDF prints (server/exports/companion-analysis/source.mjs).
+   */
+  canonicalParagraphs?: ReadonlyArray<CanonicalReadingSurfaceParagraphBlock>
   figures?: ReadonlyArray<PaperFigureManifestEntry>
   /**
    * figure-render cut: OPTIONAL — the resolved asset base
@@ -222,7 +228,8 @@ export function buildPaperAssetSurfaceModel(
 
   // The analysis names paragraphs as [[paragraphId]] / [[paragraphId|words]] (讲解, 错项理由, 定位关系);
   // print them the way this passage labels them, as the companion PDF does (投屏实测 2026-12-10).
-  const analysis = withPassagePlaces(input.analysis, groupId, group.questionIds, group)
+  const analysis = withPassagePlaces(input.analysis, groupId, group.questionIds,
+    proseGroup(group.passage.paragraphs, input.canonicalParagraphs))
 
   const paperSection = SECTION_BY_READING_GROUP_ID[groupId] ?? group.title.replace(/^Reading\s+/i, '').trim()
   if (!paperSection) {
@@ -542,6 +549,34 @@ function buildAnalysisViews(
     }
   }
   return out
+}
+
+// The paragraphs the analysis's marks address, as the companion PDF reads them: the asset's
+// paragraphs with the Canonical title/subtitle roles, and a paragraph cut at a page break (its right
+// half has no Canonical block of its own) carrying the joined Canonical text.
+function proseGroup(
+  paragraphs: ReadonlyArray<{ paragraphId: string; text: string }>,
+  canonicalParagraphs: ReadonlyArray<CanonicalReadingSurfaceParagraphBlock> = [],
+): ReadingProseGroup {
+  if (!canonicalParagraphs.length) return { passage: { paragraphs } }
+  const canonical = new Map(canonicalParagraphs.map((block) => [block.nodeId, block]))
+  const out: Array<{ paragraphId: string; text: string; role?: string }> = []
+  for (const paragraph of paragraphs) {
+    const block = canonical.get(paragraph.paragraphId)
+    if (!block) {
+      const joined = out.at(-1)
+      const joinedBlock = joined && canonical.get(joined.paragraphId)
+      if (joined && joinedBlock) joined.text = joinedBlock.text
+      else out.push({ paragraphId: paragraph.paragraphId, text: paragraph.text })
+      continue
+    }
+    out.push({
+      paragraphId: paragraph.paragraphId,
+      text: paragraph.text,
+      ...(block.role === 'title' || block.role === 'subtitle' ? { role: block.role } : {}),
+    })
+  }
+  return { passage: { paragraphs: out } }
 }
 
 // Every string of this group's analysis that carries a paragraph mark, with the mark printed as

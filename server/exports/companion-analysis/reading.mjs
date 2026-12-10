@@ -181,9 +181,6 @@ function renderLocateQuote(locate, group, correct, underlineTexts) {
 
 const SENTENCE_STEPS = ['', '一', '两']
 
-// 句位 of the 定位句, counted the way a teacher points on the paper: 首句,
-// 末句, 第 M 句. A one-sentence paragraph needs none.
-
 function placeWithSentence(group, locate) {
   const place = passagePlace(group, locate.paragraphId)
   const sentence = sentencePlace(group, locate.paragraphId, locate.sentence?.index)

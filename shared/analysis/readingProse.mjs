@@ -195,6 +195,8 @@ function paragraphTexts(group) {
   return new Map(array(group?.passage?.paragraphs).map(paragraph => [paragraph.paragraphId, paragraph.text]))
 }
 
+// 句位 of the 定位句, counted the way a teacher points on the paper: 首句,
+// 末句, 第 M 句. A one-sentence paragraph needs none.
 export function sentencePlace(group, paragraphId, index) {
   const count = passageSentences(paragraphTexts(group).get(paragraphId)).length
   if (!Number.isInteger(index) || count < 2 || index < 0 || index >= count) return ''

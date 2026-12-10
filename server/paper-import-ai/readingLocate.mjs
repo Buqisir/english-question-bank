@@ -65,8 +65,6 @@ const plainParagraph = (paragraphs, id) => {
 }
 const core = value => String(value ?? '').replace(EDGE, '')
 
-
-
 // Accept a complete copied quote across initial boundaries while preserving
 // the sentence indices and the original span used to locate cues and answers.
 function joinedLocateSentence(paragraph, sentences, targetCore) {
@@ -90,7 +88,6 @@ export function stemLocateItems(entry) {
   return (Array.isArray(entry?.locationParaphrases) ? entry.locationParaphrases : [])
     .filter(item => item?.sourceRole === 'stem' && item?.relationType === 'locationCue')
 }
-
 
 // Problems with the paragraph marks and wording of one piece of student-facing
 // prose. `strict` adds the rules new analyses follow: no counting of their
