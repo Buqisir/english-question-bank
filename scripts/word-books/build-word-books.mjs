@@ -1,0 +1,483 @@
+#!/usr/bin/env node
+// 獭獭背词词书目录与卡片内容（A1）。构建期脚本：读仓库里的 3000 词资料和獭獭词条快照，
+// 写出 data/vocabulary/word-books/ 下的静态文件。运行时只读这些文件，不调模型。
+//
+//   node scripts/word-books/build-word-books.mjs           生成
+//   node scripts/word-books/build-word-books.mjs --check   只核对已提交的文件是否和重新生成的一致
+//   node scripts/word-books/build-word-books.mjs --queue <file>   导出规则拿不准、复核表里也没有的教学义项
+//
+// 一个义项一张卡：卡的键与复习分支 server/word-review/runtime.mjs 的 siblingKey 同口径，
+// 即 `sense:${entryId}#${senseId}`（senseId 是完整编号，形如 w:approach#s1）。
+
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { ROOT, readJson, loadOtterEntries, buildHeadwordIndex, loadGaokao, matchOtterEntry } from './sources.mjs'
+import { rankSenses, confident, sourcePosSet } from './align-lib.mjs'
+import { pickDistractors, shortGloss } from './distractors.mjs'
+
+const VERSION = 'word-books-v1'
+const OUT = new URL('data/vocabulary/word-books/', ROOT)
+const args = process.argv.slice(2)
+const CHECK = args.includes('--check')
+const QUEUE = args.includes('--queue') ? args[args.indexOf('--queue') + 1] : null
+
+export function cardKey(entryId, senseId) {
+  return `sense:${entryId}#${senseId}`
+}
+
+const BOOKS = [
+  {
+    bookId: 'gaokao-core',
+    title: '高中课标词（必修 + 选修）',
+    description: '课标 3000 词里高中阶段新增的必修、选修词，按 EQB 收录的高考真题里出现的次数从多到少排。',
+    kind: 'main',
+    tags: ['required', 'elective'],
+  },
+  {
+    bookId: 'junior-screen',
+    title: '初中词查漏',
+    description: '课标 3000 词里初中已学的词。默认不背，先分频段抽查，只把不认识的词放进学习。',
+    kind: 'screen',
+    tags: ['initial'],
+    screenBands: 5,
+    screenSamplePerBand: 12,
+  },
+]
+
+// ---------- 读资料 ----------
+const otter = loadOtterEntries()
+const index = buildHeadwordIndex(otter)
+const gaokao = loadGaokao()
+const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
+const review = readJson('data/vocabulary/word-books/sense-alignment-review-v1.json')
+const reviewByKey = new Map(review.rows.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row]))
+const visuals = new Map(readJson('data/vocabulary/gaokao-frequency-visual-selection-v1.json').entries.map((e) => [e.entryId, e]))
+const imageReviewPath = new URL('data/vocabulary/word-books/image-review-v1.json', ROOT)
+const imageReview = existsSync(imageReviewPath) ? readJson('data/vocabulary/word-books/image-review-v1.json') : { rows: [] }
+const imageVerdict = new Map(imageReview.rows.map((row) => [row.gaokaoEntryId, row]))
+const audio = {}
+const audioBase = {}
+for (const accent of ['american', 'british']) {
+  const manifest = readJson(`data/vocabulary/gaokao-frequency-full-${accent}-audio-manifest-v1.json`)
+  if (manifest.status !== 'owner_approved') throw new Error(`${accent} audio manifest is not owner approved`)
+  audio[accent] = new Map(manifest.entries.map((e) => [e.entryId, { file: e.path, text: e.text }]))
+  audioBase[accent === 'american' ? 'us' : 'uk'] = manifest.publicBasePath
+}
+
+const senseById = new Map()
+for (const entry of otter.values()) for (const sense of entry.senses) senseById.set(sense.senseId, { entry, sense })
+
+// 义项被撤下改挂别处时跟过去；撤下且无去处的视为没有。
+function resolveMove(senseId) {
+  let id = senseId
+  for (let i = 0; i < 5 && id && Object.prototype.hasOwnProperty.call(moves, id); i += 1) id = moves[id]
+  return id && senseById.has(id) ? id : null
+}
+
+// ---------- 1. 教学义项对齐 ----------
+const alignment = []
+const pending = []
+const words = []
+for (const g of gaokao) {
+  const entry = matchOtterEntry(g, index)
+  const reviewed = g.reviewed
+  const word = { g, entry, teaching: [] }
+  words.push(word)
+  for (const teachingSense of reviewed.teachingSenses) {
+    const row = { gaokaoEntryId: g.entryId, headword: g.headword, teachingSense, entryId: entry?.entryId || null, senseId: null, method: 'none', score: null }
+    if (!entry) {
+      row.method = 'no-entry'
+    } else {
+      const live = entry.senses.filter((s) => !Object.prototype.hasOwnProperty.call(moves, s.senseId))
+      const decided = reviewByKey.get(`${g.entryId}|${teachingSense}`)
+      const ranked = rankSenses(teachingSense, live, { sourcePos: sourcePosSet(g.partOfSpeech) })
+      if (decided) {
+        row.method = 'review'
+        if (decided.pick) row.senseId = decided.pick.includes('#') ? decided.pick : `${entry.entryId}#${decided.pick}`
+        if (decided.note) row.note = decided.note
+      } else if (live.length === 1) {
+        row.method = 'single-sense'
+        row.senseId = live[0].senseId
+      } else if (confident(ranked)) {
+        row.method = 'rule'
+        row.senseId = ranked[0].senseId
+        row.score = ranked[0].score
+      } else {
+        row.method = 'pending'
+        pending.push({ id: g.entryId, t: teachingSense, ex: reviewed.examples.find((x) => x.teachingSense === teachingSense)?.english, c: ranked.slice(0, 6) })
+      }
+      if (row.senseId) {
+        const moved = resolveMove(row.senseId)
+        if (moved !== row.senseId) row.movedFrom = row.senseId
+        row.senseId = moved
+      }
+    }
+    alignment.push(row)
+    word.teaching.push(row)
+  }
+}
+
+if (QUEUE) {
+  writeFileSync(QUEUE, JSON.stringify(pending, null, 1))
+  console.log(`pending ${pending.length} → ${QUEUE}`)
+  process.exit(0)
+}
+if (pending.length) throw new Error(`${pending.length} 条教学义项还没对齐，先用 --queue 导出、判完写进 sense-alignment-review-v1.json`)
+
+// ---------- 2. 每个词的卡 ----------
+const gaokaoCount = (sense) => sense.counts?.gaokao || 0
+const mockCount = (sense) => sense.counts?.mock || 0
+
+function wordCandidates(word) {
+  const { entry, teaching } = word
+  const byId = new Map()
+  const aligned = new Set(teaching.map((row) => row.senseId).filter(Boolean))
+  const add = (senseId) => {
+    if (!senseId || byId.has(senseId)) return
+    const hit = senseById.get(senseId)
+    if (hit) byId.set(senseId, hit)
+  }
+  for (const sense of entry.senses) if (!Object.prototype.hasOwnProperty.call(moves, sense.senseId)) add(sense.senseId)
+  for (const id of aligned) {
+    add(id)
+    // 教学义项落在短语词条（refer → refer to）时，短语词条里真题考过的义项也算这个词的。
+    const hit = senseById.get(id)
+    if (hit && hit.entry.entryId !== entry.entryId) {
+      for (const sense of hit.entry.senses) if (gaokaoCount(sense) > 0 && !Object.prototype.hasOwnProperty.call(moves, sense.senseId)) add(sense.senseId)
+    }
+  }
+  return { list: [...byId.values()], aligned }
+}
+
+const cards = new Map()
+const examplesBySense = new Map()
+for (const word of words) {
+  for (const row of word.teaching) {
+    if (!row.senseId) continue
+    const list = examplesBySense.get(row.senseId) || []
+    for (const example of word.g.reviewed.examples) {
+      if (example.teachingSense === row.teachingSense && !list.some((x) => x.english === example.english)) {
+        list.push({ id: `${word.g.entryId}:${example.candidateId}`, english: example.english, chinese: example.chinese, highlight: example.highlight })
+      }
+    }
+    examplesBySense.set(row.senseId, list)
+  }
+}
+
+function phoneticsFor(word, cardEntry) {
+  const own = cardEntry.entryId === word.entry.entryId
+  const reviewed = word.g.reviewed
+  if (own && reviewed?.phonetics?.american) {
+    return {
+      us: reviewed.phonetics.american,
+      uk: reviewed.phonetics.british || null,
+      syllables: {
+        us: reviewed.pronunciationParts?.american?.map((p) => p.spelling).join(' ') || null,
+        uk: reviewed.pronunciationParts?.british?.map((p) => p.spelling).join(' ') || null,
+      },
+      source: 'gaokao-3000',
+    }
+  }
+  return { us: cardEntry.ipa?.us || null, uk: cardEntry.ipa?.uk || null, syllables: null, source: cardEntry.ipa?.us ? 'otter' : null }
+}
+
+function audioFor(word, cardEntry) {
+  if (cardEntry.entryId !== word.entry.entryId) return null
+  const accents = []
+  let file = null
+  for (const accent of ['american', 'british']) {
+    const hit = audio[accent].get(word.g.entryId)
+    // 一条收了几种写法（toward(s)）时录音只念其中一个；念的不是词条词头就不给。
+    if (hit && hit.text.toLowerCase().replace(/\s+/g, '') === cardEntry.headword.toLowerCase().replace(/\s+/g, '')) {
+      accents.push(accent === 'american' ? 'us' : 'uk')
+      file = hit.file
+    }
+  }
+  // 路径 = catalog.audio.basePath[口音] + '/' + file；两种口音文件名相同。
+  return file ? { file, accents } : null
+}
+
+// 词图只跟它画的那个义项走。
+function imageFor(word, alignedSenseOf) {
+  const visual = visuals.get(word.g.entryId)
+  if (!visual?.asset?.path) return null
+  const senseId = alignedSenseOf(visual.teachingSense)
+  const set = visual.asset.path.split('/')[4]
+  const ownerApproved = visual.qa?.status === 'owner_approved'
+  const verdict = imageVerdict.get(word.g.entryId) || null
+  const bound = visual.visualMode === 'sentence-scene' && visual.sentence
+    ? { exampleId: `${word.g.entryId}:${visual.sentence.candidateId}`, english: visual.sentence.english, chinese: visual.sentence.chinese, highlight: visual.sentence.highlight }
+    : null
+  // 能不能显示：Owner 批过的一律显示；其余看复查结论（ok 才显示）。复查没覆盖到的不显示。
+  let display = false
+  let displayReason = 'not-reviewed'
+  if (ownerApproved) {
+    display = true
+    displayReason = 'owner-approved'
+  } else if (verdict) {
+    display = verdict.verdict === 'ok'
+    displayReason = `review-${verdict.verdict}`
+  }
+  return {
+    senseId,
+    teachingSense: visual.teachingSense,
+    file: visual.asset.path.split('/').pop(),
+    set,
+    mode: visual.visualMode,
+    alt: visual.asset.alt || null,
+    width: visual.asset.width || null,
+    height: visual.asset.height || null,
+    boundExample: bound,
+    qaStatus: ownerApproved ? 'owner_approved' : 'machine_pass_pending_owner',
+    display,
+    displayReason,
+    review: verdict ? { verdict: verdict.verdict, reason: verdict.reason || null, by: verdict.by } : null,
+  }
+}
+
+const wordItems = new Map()
+for (const word of words) {
+  if (!word.entry) continue
+  const { list, aligned } = wordCandidates(word)
+  const alignedSenseOf = (teachingSense) => word.teaching.find((row) => row.teachingSense === teachingSense)?.senseId || null
+  const rankKey = ({ sense }) => [gaokaoCount(sense), mockCount(sense), aligned.has(sense.senseId) ? 1 : 0, sense.folded ? 0 : 1]
+  const sorted = [...list].sort((a, b) => {
+    const ka = rankKey(a)
+    const kb = rankKey(b)
+    for (let i = 0; i < ka.length; i += 1) if (ka[i] !== kb[i]) return kb[i] - ka[i]
+    return 0
+  })
+  const primary = sorted[0]
+  const chosen = sorted.filter((item, i) => i === 0 || gaokaoCount(item.sense) > 0)
+  const image = imageFor(word, alignedSenseOf)
+  const keys = []
+  chosen.forEach((item, i) => {
+    const key = cardKey(item.entry.entryId, item.sense.senseId)
+    keys.push(key)
+    const existing = cards.get(key)
+    if (existing) {
+      existing.words.push(word.g.entryId)
+      return
+    }
+    const teachingRow = word.teaching.find((row) => row.senseId === item.sense.senseId)
+    cards.set(key, {
+      key,
+      entryId: item.entry.entryId,
+      senseId: item.sense.senseId,
+      headword: item.entry.headword,
+      pos: item.sense.pos || null,
+      gloss: item.sense.glossZh,
+      glossShort: shortGloss(item.sense.glossZh),
+      teachingGloss: teachingRow?.teachingSense || null,
+      counts: { gaokao: gaokaoCount(item.sense), mock: mockCount(item.sense) },
+      examExamples: (item.sense.examples || []).filter((x) => x.tier === 'gaokao').length,
+      teachingExamples: examplesBySense.get(item.sense.senseId) || [],
+      phonetics: phoneticsFor(word, item.entry),
+      audio: audioFor(word, item.entry),
+      image: image && image.senseId === item.sense.senseId ? image : null,
+      words: [word.g.entryId],
+      _primaryOf: i === 0 ? word.g.entryId : null,
+    })
+  })
+  wordItems.set(word.g.entryId, {
+    word,
+    primaryKey: keys[0],
+    keys,
+    image,
+    imageSenseIsPrimary: image ? image.senseId === primary.sense.senseId : null,
+  })
+}
+
+// ---------- 3. 干扰项 ----------
+// 候选池：3000 词各自的主义项。同频段是按高中书和初中书各自的排序分五段。
+const pool = []
+for (const [gaokaoEntryId, item] of wordItems) {
+  const card = cards.get(item.primaryKey)
+  pool.push({ gaokaoEntryId, headword: card.headword, entryId: card.entryId, senseId: card.senseId, pos: card.pos, gloss: card.gloss, band: 0 })
+}
+
+// ---------- 4. 词书顺序 ----------
+const wordOrderKey = (item) => {
+  const e = item.word.entry
+  return [e.counts?.gaokao || 0, e.counts?.mock || 0, -item.word.g.frequencyRank]
+}
+const books = []
+for (const def of BOOKS) {
+  const members = [...wordItems.values()].filter((item) => def.tags.includes(item.word.g.curriculumTag))
+  members.sort((a, b) => {
+    const ka = wordOrderKey(a)
+    const kb = wordOrderKey(b)
+    for (let i = 0; i < ka.length; i += 1) if (ka[i] !== kb[i]) return kb[i] - ka[i]
+    return 0
+  })
+  const bands = def.screenBands || 5
+  const items = members.map((item, i) => {
+    const band = Math.floor((i * bands) / members.length) + 1
+    const poolRow = pool.find((p) => p.gaokaoEntryId === item.word.g.entryId)
+    poolRow.band = `${def.bookId}:${band}`
+    return {
+      order: i + 1,
+      gaokaoEntryId: item.word.g.entryId,
+      headword: item.word.g.headword,
+      entryId: item.word.entry.entryId,
+      curriculumTag: item.word.g.curriculumTag,
+      counts: { gaokao: item.word.entry.counts?.gaokao || 0, mock: item.word.entry.counts?.mock || 0 },
+      band,
+      cards: item.keys,
+    }
+  })
+  if (def.kind === 'screen') {
+    // 查漏抽样：每个频段等距取 N 个，固定下来，所有学生抽到的一样，结果可比。
+    for (let band = 1; band <= bands; band += 1) {
+      const inBand = items.filter((x) => x.band === band)
+      const step = inBand.length / def.screenSamplePerBand
+      for (let k = 0; k < def.screenSamplePerBand; k += 1) inBand[Math.floor(k * step + step / 2)].screenSample = true
+    }
+  }
+  books.push({ def, items })
+}
+
+for (const card of cards.values()) {
+  const poolRow = pool.find((p) => p.senseId === card.senseId)
+  const band = poolRow?.band || pool.find((p) => card.words.includes(p.gaokaoEntryId))?.band || 0
+  const entry = otter.get(card.entryId)
+  const siblingGlosses = entry.senses.filter((s) => s.senseId !== card.senseId).map((s) => s.glossZh)
+  card.distractors = pickDistractors({ ...card, band, siblingGlosses }, pool)
+}
+
+// ---------- 5. 写文件 ----------
+function stableCard(card) {
+  const { _primaryOf, ...rest } = card
+  return rest
+}
+
+function writeLines(path, head, key, rows) {
+  // 一行一条，改动时 diff 好读。
+  const lines = rows.map((row) => JSON.stringify(row))
+  const text = `${JSON.stringify(head, null, 1).replace(/\n}$/, '')},\n "${key}": [\n${lines.join(',\n')}\n ]\n}\n`
+  return [path, text]
+}
+
+const outputs = []
+const sortedCards = [...cards.values()].sort((a, b) => a.key.localeCompare(b.key)).map(stableCard)
+outputs.push(writeLines('cards-v1.json', {
+  schemaVersion: 'word-book-cards-v1',
+  version: VERSION,
+  note: '一个义项一张卡，跨词书共用。key 与复习分支 siblingKey 同口径。teachingExamples 是 3000 词已审例句；复习时轮换的真题句由运行时按 senseId 从獭獭词典取。image.display 为 false 的图不给学生看。distractors 是预制的两个干扰项（形近词的意思），运行时不调模型。',
+}, 'cards', sortedCards))
+for (const { def, items } of books) {
+  outputs.push(writeLines(`books/${def.bookId}-v1.json`, {
+    schemaVersion: 'word-book-v1',
+    version: VERSION,
+    bookId: def.bookId,
+    title: def.title,
+    description: def.description,
+    kind: def.kind,
+    order: 'otter counts.gaokao desc, then counts.mock desc, then 3000-list frequencyRank',
+    ...(def.kind === 'screen' ? { screen: { bands: def.screenBands, samplePerBand: def.screenSamplePerBand, rule: '每个频段抽查样本全部认识（≥90%）的整段算早就认识，其余频段逐词过筛' } } : {}),
+  }, 'items', items))
+}
+outputs.push(writeLines('sense-alignment-v1.json', {
+  schemaVersion: 'word-book-sense-alignment-v1',
+  version: VERSION,
+  note: '3000 词每条教学义项对到的獭獭义项。method：single-sense 词条只有一个义项；rule 释义相似度规则；review 复核表（sense-alignment-review-v1.json）；no-entry 词典没有这个词。senseId 为 null 的教学义项不出卡。',
+}, 'rows', alignment))
+
+// 统计
+const report = buildReport()
+outputs.push(['report-v1.json', `${JSON.stringify(report, null, 1)}\n`])
+outputs.push(['catalog-v1.json', `${JSON.stringify({
+  schemaVersion: 'word-book-catalog-v1',
+  version: VERSION,
+  cardsFile: 'cards-v1.json',
+  audio: { status: 'owner_approved', basePath: audioBase, note: '卡的 audio.file 接在对应口音的 basePath 后面' },
+  images: { basePath: '/vocabulary-assets/gaokao-frequency-v1/visuals', note: '卡的 image 路径 = basePath/image.set/image.file；display 为 false 的不给学生看' },
+  books: books.map(({ def, items }) => ({
+    bookId: def.bookId,
+    title: def.title,
+    description: def.description,
+    kind: def.kind,
+    file: `books/${def.bookId}-v1.json`,
+    words: items.length,
+    cards: new Set(items.flatMap((x) => x.cards)).size,
+    primaryCards: items.length,
+  })),
+  sources: {
+    gaokao3000: 'data/vocabulary/gaokao-frequency-source-content-v1.json + learning-reviewed-v1',
+    otter: 'server/paper-dictionary/otter-data/entries (git snapshot; counts as committed)',
+    images: 'data/vocabulary/gaokao-frequency-visual-selection-v1.json + data/vocabulary/word-books/image-review-v1.json',
+    audio: 'data/vocabulary/gaokao-frequency-full-{american,british}-audio-manifest-v1.json (owner_approved)',
+  },
+}, null, 1)}\n`])
+
+function buildReport() {
+  const core = books.find((b) => b.def.bookId === 'gaokao-core').items
+  const junior = books.find((b) => b.def.bookId === 'junior-screen').items
+  const methodCounts = {}
+  for (const row of alignment) methodCounts[row.method] = (methodCounts[row.method] || 0) + 1
+  const unaligned = alignment.filter((row) => !row.senseId).map((row) => `${row.headword}【${row.teachingSense}】`)
+  const imageStats = (items) => {
+    const keys = [...new Set(items.flatMap((x) => x.cards))]
+    const primaryKeys = items.map((x) => x.cards[0])
+    const withImage = (list, displayOnly) => list.filter((k) => cards.get(k).image && (!displayOnly || cards.get(k).image.display)).length
+    const mism = items.filter((x) => wordItems.get(x.gaokaoEntryId).imageSenseIsPrimary === false)
+    const noSense = items.filter((x) => { const img = wordItems.get(x.gaokaoEntryId).image; return img && !img.senseId })
+    const notCard = items.filter((x) => { const img = wordItems.get(x.gaokaoEntryId).image; return img && img.senseId && !x.cards.includes(cardKey(senseById.get(img.senseId).entry.entryId, img.senseId)) })
+    return {
+      cards: keys.length,
+      cardsWithImage: withImage(keys, false),
+      cardsWithDisplayableImage: withImage(keys, true),
+      primaryCards: primaryKeys.length,
+      primaryWithImage: withImage(primaryKeys, false),
+      primaryWithDisplayableImage: withImage(primaryKeys, true),
+      wordsWithImage: items.filter((x) => wordItems.get(x.gaokaoEntryId).image).length,
+      imageNotOnPrimarySense: mism.length,
+      imageSenseUnaligned: noSense.length,
+      imageSenseHasNoCard: notCard.length,
+      imageNotOnPrimarySenseWords: mism.map((x) => {
+        const it = wordItems.get(x.gaokaoEntryId)
+        return `${x.headword}: 图=${it.image.teachingSense} / 常考=${cards.get(it.primaryKey).glossShort}(${cards.get(it.primaryKey).counts.gaokao})`
+      }),
+    }
+  }
+  const distractorMethods = {}
+  let distractorShort = 0
+  for (const card of cards.values()) {
+    if (card.distractors.length < 2) distractorShort += 1
+    for (const d of card.distractors) distractorMethods[d.method] = (distractorMethods[d.method] || 0) + 1
+  }
+  const coreKoboyo = core.filter((x) => wordItems.get(x.gaokaoEntryId).image?.set === 'koboyo-full-v1').length
+  const coreOriginal = core.filter((x) => wordItems.get(x.gaokaoEntryId).image?.set === 'eqb-original-svg-v1').length
+  return {
+    schemaVersion: 'word-book-report-v1',
+    version: VERSION,
+    words: { total3000: gaokao.length, matchedOtter: words.filter((w) => w.entry).length, unmatched: words.filter((w) => !w.entry).map((w) => w.g.headword) },
+    books: books.map(({ def, items }) => ({ bookId: def.bookId, words: items.length, cards: new Set(items.flatMap((x) => x.cards)).size })),
+    cards: { total: cards.size, sharedByMoreThanOneWord: [...cards.values()].filter((c) => c.words.length > 1).length },
+    alignment: { teachingSenses: alignment.length, byMethod: methodCounts, unaligned },
+    distractors: { byMethod: distractorMethods, cardsWithFewerThanTwo: distractorShort },
+    images: {
+      gaokaoCore: { ...imageStats(core), sets: { 'eqb-original-svg-v1': coreOriginal, 'koboyo-full-v1': coreKoboyo } },
+      juniorScreen: imageStats(junior),
+    },
+  }
+}
+
+let drift = 0
+for (const [rel, text] of outputs) {
+  const url = new URL(rel, OUT)
+  if (CHECK) {
+    const now = existsSync(url) ? readFileSync(url, 'utf8') : null
+    if (now !== text) {
+      drift += 1
+      console.error(`过期：data/vocabulary/word-books/${rel}`)
+    }
+  } else {
+    mkdirSync(new URL('.', url), { recursive: true })
+    writeFileSync(url, text)
+  }
+}
+if (CHECK && drift) {
+  console.error('重新跑 node scripts/word-books/build-word-books.mjs')
+  process.exit(1)
+}
+console.log(JSON.stringify({ cards: report.cards, books: report.books, alignment: report.alignment.byMethod, distractors: report.distractors, images: { core: { ...report.images.gaokaoCore, imageNotOnPrimarySenseWords: undefined } } }, null, 1))

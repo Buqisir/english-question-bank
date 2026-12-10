@@ -1,0 +1,6163 @@
+{
+ "schemaVersion": "word-book-sense-alignment-review-v1",
+ "note": "3000 词教学义项对獭獭义项：规则拿不准的逐条判定（预制期由模型逐条看教学例句和各义项后判，不是 Owner 审核）。pick 是同词条的义项号（s3）或带词条的完整义项编号（短语词条）；null 表示词典里没有对应义项，这条教学义项不出卡。2026-12-10 线程「做獭獭背词的词书目录与内容」。",
+ "reviewer": "model-prefab-2026-12-10",
+ "rows": [
+  {
+   "gaokaoEntryId": "gaokao-frequency-0001-the",
+   "teachingSense": "表特指",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0001-the",
+   "teachingSense": "表类别",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0003-to",
+   "teachingSense": "向",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0004-a-an",
+   "teachingSense": "表示数量一（一个）",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0005-of",
+   "teachingSense": "属于… 的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0006-and",
+   "teachingSense": "接着",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0009-have",
+   "teachingSense": "吃；喝",
+   "pick": "s12",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0009-have",
+   "teachingSense": "使",
+   "pick": "s7",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0011-for",
+   "teachingSense": "为了",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0011-for",
+   "teachingSense": "对于",
+   "pick": "s13",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0013-do",
+   "teachingSense": "进行",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0016-on",
+   "teachingSense": "持续",
+   "pick": "s9",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0017-many",
+   "teachingSense": "许多(的)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0024-at",
+   "teachingSense": "在",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0030-make",
+   "teachingSense": "使得",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0033-but",
+   "teachingSense": "而是",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0035-by",
+   "teachingSense": "以",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0037-she",
+   "teachingSense": "她",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0038-his",
+   "teachingSense": "他的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0039-when",
+   "teachingSense": "当… 时",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0040-one",
+   "teachingSense": "人们",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0042-this",
+   "teachingSense": "这个",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0043-good",
+   "teachingSense": "好处",
+   "pick": "s17",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0045-work",
+   "teachingSense": "工作",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0045-work",
+   "teachingSense": "有效",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0048-time",
+   "teachingSense": "时间",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0049-how",
+   "teachingSense": "如何",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0049-how",
+   "teachingSense": "多么",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0050-get",
+   "teachingSense": "获得",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0052-take",
+   "teachingSense": "抱",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0053-well",
+   "teachingSense": "非常",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0055-out",
+   "teachingSense": "往外",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0056-year",
+   "teachingSense": "年",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0059-would",
+   "teachingSense": "老是",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0062-so",
+   "teachingSense": "因此",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0068-some",
+   "teachingSense": "一些",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0069-help",
+   "teachingSense": "帮助",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0073-use",
+   "teachingSense": "使用",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0079-think",
+   "teachingSense": "想",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0080-like",
+   "teachingSense": "像… 一样",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0087-read",
+   "teachingSense": "读",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0091-come",
+   "teachingSense": "达到",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0095-no",
+   "teachingSense": "没有",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0097-little",
+   "teachingSense": "少的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0098-man",
+   "teachingSense": "男人",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0100-look",
+   "teachingSense": "外表",
+   "pick": "s9",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0101-need",
+   "teachingSense": "需要（动词）",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0114-long",
+   "teachingSense": "长久的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0116-word",
+   "teachingSense": "话",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0118-show",
+   "teachingSense": "示范",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0118-show",
+   "teachingSense": "表演",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0123-live",
+   "teachingSense": "现场直播的",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0125-talk",
+   "teachingSense": "谈话",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0126-thing",
+   "teachingSense": "事物",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0131-back",
+   "teachingSense": "后面",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0132-write",
+   "teachingSense": "写",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0136-ask",
+   "teachingSense": "要求",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0137-even",
+   "teachingSense": "即使",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0138-try",
+   "teachingSense": "试图",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0141-these",
+   "teachingSense": "这些",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0143-old",
+   "teachingSense": "老的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0146-while",
+   "teachingSense": "当…时",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0146-while",
+   "teachingSense": "一会儿",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0148-call",
+   "teachingSense": "呼喊",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0149-through",
+   "teachingSense": "通过",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0150-play",
+   "teachingSense": "玩",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0150-play",
+   "teachingSense": "比赛",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0152-each",
+   "teachingSense": "每个",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0162-late",
+   "teachingSense": "晚",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0162-late",
+   "teachingSense": "迟",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0164-follow",
+   "teachingSense": "跟着",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0165-part",
+   "teachingSense": "部分",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0166-meet",
+   "teachingSense": "运动会",
+   "pick": "s9",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0168-still",
+   "teachingSense": "不动的",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0170-class",
+   "teachingSense": "阶级",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0171-small",
+   "teachingSense": "小的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0172-those",
+   "teachingSense": "那些",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0174-experience",
+   "teachingSense": "经验",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0174-experience",
+   "teachingSense": "经历",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0175-high",
+   "teachingSense": "高的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0175-high",
+   "teachingSense": "高高地",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0177-begin",
+   "teachingSense": "开始",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0181-story",
+   "teachingSense": "小说",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0183-walk",
+   "teachingSense": "散步",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0183-walk",
+   "teachingSense": "遛",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0187-put",
+   "teachingSense": "安置",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0188-run",
+   "teachingSense": "跑",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0189-art",
+   "teachingSense": "文科",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0190-parent",
+   "teachingSense": "家长",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0193-group",
+   "teachingSense": "组",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0193-group",
+   "teachingSense": "群",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0198-interest",
+   "teachingSense": "使… 感兴趣",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0199-bring",
+   "teachingSense": "带来",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0200-between",
+   "teachingSense": "在(或介于)……之间",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0201-every",
+   "teachingSense": "每个",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0210-set",
+   "teachingSense": "设置",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0210-set",
+   "teachingSense": "摆放",
+   "pick": "s7",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0213-love",
+   "teachingSense": "爱",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0214-understand",
+   "teachingSense": "理解",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0214-understand",
+   "teachingSense": "懂得",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0215-any",
+   "teachingSense": "完全(不)",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0217-course",
+   "teachingSense": "过程",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0221-kid",
+   "teachingSense": "小孩",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0221-kid",
+   "teachingSense": "年轻人",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0223-program-me",
+   "teachingSense": "程序",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0226-end",
+   "teachingSense": "末尾",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0226-end",
+   "teachingSense": "结束",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0227-research",
+   "teachingSense": "研究",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0227-research",
+   "teachingSense": "调查",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0229-hand",
+   "teachingSense": "传递",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0231-enjoy",
+   "teachingSense": "喜欢",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0231-enjoy",
+   "teachingSense": "享受",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0235-mind",
+   "teachingSense": "注意",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0238-visit",
+   "teachingSense": "访问",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0245-lead",
+   "teachingSense": "导致",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0247-stay",
+   "teachingSense": "停留",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0252-stop",
+   "teachingSense": "停止",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0254-lot",
+   "teachingSense": "许多",
+   "pick": "w:a-lot-of#s1",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0257-plan",
+   "teachingSense": "计划",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0260-teach",
+   "teachingSense": "教",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0265-improve",
+   "teachingSense": "改进",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0267-pay",
+   "teachingSense": "薪水",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0268-plant",
+   "teachingSense": "发电厂",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0270-right",
+   "teachingSense": "右边的",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0274-history",
+   "teachingSense": "历史课；历史学",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0274-history",
+   "teachingSense": "经历；履历",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0278-team",
+   "teachingSense": "组；小组",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0280-decide",
+   "teachingSense": "决定",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0280-decide",
+   "teachingSense": "断定",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0281-house",
+   "teachingSense": "房子",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0285-result",
+   "teachingSense": "造成",
+   "pick": "s7",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0286-far",
+   "teachingSense": "远的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0287-face",
+   "teachingSense": "面对",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0288-travel",
+   "teachingSense": "旅行",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0291-less",
+   "teachingSense": "更少",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0292-text",
+   "teachingSense": "课文",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0292-text",
+   "teachingSense": "文本",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0294-care",
+   "teachingSense": "在乎",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0294-care",
+   "teachingSense": "照顾",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0294-care",
+   "teachingSense": "小心",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0295-once",
+   "teachingSense": "一",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0298-question",
+   "teachingSense": "疑问",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0298-question",
+   "teachingSense": "盘问",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0300-break",
+   "teachingSense": "打破",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0300-break",
+   "teachingSense": "违犯",
+   "pick": "s14",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0303-free",
+   "teachingSense": "自由的",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0309-exercise",
+   "teachingSense": "锻炼",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0312-passage",
+   "teachingSense": "段落",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0320-explain",
+   "teachingSense": "说明",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0321-today",
+   "teachingSense": "今天",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0330-kind",
+   "teachingSense": "友好的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0333-report",
+   "teachingSense": "报告",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0333-report",
+   "teachingSense": "成绩单",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0336-park",
+   "teachingSense": "停车",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0339-test",
+   "teachingSense": "测验",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0341-phone",
+   "teachingSense": "打电话(给)",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0342-here",
+   "teachingSense": "这里",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0343-full",
+   "teachingSense": "满的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0345-practise-practice",
+   "teachingSense": "练习",
+   "pick": "s7",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0345-practise-practice",
+   "teachingSense": "实践",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0348-order",
+   "teachingSense": "命令",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0351-fall",
+   "teachingSense": "秋季",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0355-chinese",
+   "teachingSense": "中国人",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0359-street",
+   "teachingSense": "大街",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0360-design",
+   "teachingSense": "设计",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0360-design",
+   "teachingSense": "打算",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0363-enough",
+   "teachingSense": "足够(的)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0365-heart",
+   "teachingSense": "心",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0369-science",
+   "teachingSense": "理科",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0374-return",
+   "teachingSense": "返回",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0376-volunteer",
+   "teachingSense": "志愿者",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0376-volunteer",
+   "teachingSense": "自愿做",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0378-head",
+   "teachingSense": "前往",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0382-increase",
+   "teachingSense": "增加",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0382-increase",
+   "teachingSense": "增长",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0383-level",
+   "teachingSense": "水平",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0385-education",
+   "teachingSense": "教育",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0386-relationship",
+   "teachingSense": "关系",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0388-bear",
+   "teachingSense": "容忍",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0388-bear",
+   "teachingSense": "怀有",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0389-view",
+   "teachingSense": "观点",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0390-hope",
+   "teachingSense": "希望",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0391-check",
+   "teachingSense": "检查",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0395-feeling",
+   "teachingSense": "感觉",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0395-feeling",
+   "teachingSense": "感情",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0401-pass",
+   "teachingSense": "通过",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0402-encourage",
+   "teachingSense": "激发",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0403-activity",
+   "teachingSense": "活动",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0414-expect",
+   "teachingSense": "期待",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0415-waste",
+   "teachingSense": "浪费",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0420-raise",
+   "teachingSense": "增加",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0422-control",
+   "teachingSense": "控制",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0422-control",
+   "teachingSense": "按钮",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0424-surprise",
+   "teachingSense": "吃惊",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0427-carry",
+   "teachingSense": "拿",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0427-carry",
+   "teachingSense": "带",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0427-carry",
+   "teachingSense": "提",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0428-reason",
+   "teachingSense": "推理",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0433-dream",
+   "teachingSense": "梦想",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0439-focus",
+   "teachingSense": "聚焦",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0440-space",
+   "teachingSense": "空间",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0444-difficult",
+   "teachingSense": "费力的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0445-across",
+   "teachingSense": "穿越",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0448-centre-center",
+   "teachingSense": "中心",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0451-reward",
+   "teachingSense": "报答",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0451-reward",
+   "teachingSense": "奖",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0455-record",
+   "teachingSense": "记录",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0455-record",
+   "teachingSense": "录制",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0458-finding",
+   "teachingSense": "研究结果",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0464-service",
+   "teachingSense": "服务",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0464-service",
+   "teachingSense": "接待",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0472-healthy",
+   "teachingSense": "健康的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0473-along",
+   "teachingSense": "一道",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0476-value",
+   "teachingSense": "珍视",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0477-event",
+   "teachingSense": "事件",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0480-tea",
+   "teachingSense": "茶",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0481-paint",
+   "teachingSense": "涂料",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0481-paint",
+   "teachingSense": "画",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0483-arrive",
+   "teachingSense": "发生",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0485-short",
+   "teachingSense": "短的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0486-picture",
+   "teachingSense": "图画",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0492-risk",
+   "teachingSense": "冒险",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0494-boy",
+   "teachingSense": "少年",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0500-training",
+   "teachingSense": "训练",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0502-please",
+   "teachingSense": "取悦",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0503-goal",
+   "teachingSense": "射门",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0504-guide",
+   "teachingSense": "指引",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0506-past",
+   "teachingSense": "过去(的)",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0507-power",
+   "teachingSense": "力量",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0508-introduce",
+   "teachingSense": "介绍",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0509-answer",
+   "teachingSense": "回答",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0510-clean",
+   "teachingSense": "打扫",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0512-english",
+   "teachingSense": "英语的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0512-english",
+   "teachingSense": "英国",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0513-camp",
+   "teachingSense": "营地",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0514-community",
+   "teachingSense": "社团",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0517-rule",
+   "teachingSense": "统治",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0519-sell",
+   "teachingSense": "卖",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0522-fly",
+   "teachingSense": "飞",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0522-fly",
+   "teachingSense": "空运",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0527-field",
+   "teachingSense": "田野",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0528-pick",
+   "teachingSense": "挑选",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0529-plastic",
+   "teachingSense": "塑料",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0532-fast",
+   "teachingSense": "快",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0533-experiment",
+   "teachingSense": "试验",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0534-prepare",
+   "teachingSense": "准备",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0537-outside",
+   "teachingSense": "在外面",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0539-deal",
+   "teachingSense": "大量",
+   "pick": "w:a-great-deal-of#s1",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0539-deal",
+   "teachingSense": "处理",
+   "pick": "w:deal-with#s1",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0540-step",
+   "teachingSense": "脚步",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0540-step",
+   "teachingSense": "跨步",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0543-american",
+   "teachingSense": "美国人",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0550-list",
+   "teachingSense": "列举",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0556-attend",
+   "teachingSense": "看护",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0559-environment",
+   "teachingSense": "环境",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0570-rest",
+   "teachingSense": "休息",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0573-major",
+   "teachingSense": "专业",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0575-date",
+   "teachingSense": "约会",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0580-within",
+   "teachingSense": "在……里",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0582-communication",
+   "teachingSense": "通讯",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0584-personal",
+   "teachingSense": "亲自的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0586-under",
+   "teachingSense": "在…下",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0590-base",
+   "teachingSense": "基础",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0590-base",
+   "teachingSense": "基于",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0592-national",
+   "teachingSense": "民族的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0597-popular",
+   "teachingSense": "通俗的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0609-desire",
+   "teachingSense": "渴望",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0613-finish",
+   "teachingSense": "结束",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0615-meaning",
+   "teachingSense": "意思",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0620-least",
+   "teachingSense": "最少(的)",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0628-tend",
+   "teachingSense": "倾向于",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0629-win",
+   "teachingSense": "赢",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0630-concern",
+   "teachingSense": "涉及",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0633-model",
+   "teachingSense": "模型",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0635-possible",
+   "teachingSense": "可能的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0636-earn",
+   "teachingSense": "挣得",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0636-earn",
+   "teachingSense": "博得",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0637-lesson",
+   "teachingSense": "功课",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0637-lesson",
+   "teachingSense": "教训",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0640-bag",
+   "teachingSense": "袋",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0644-collect",
+   "teachingSense": "募集",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0650-shape",
+   "teachingSense": "使成形",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0651-promote",
+   "teachingSense": "促销",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0652-accept",
+   "teachingSense": "接受",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0652-accept",
+   "teachingSense": "同意",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0654-touch",
+   "teachingSense": "触摸",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0655-throw",
+   "teachingSense": "投",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0655-throw",
+   "teachingSense": "掷",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0658-drop",
+   "teachingSense": "掉下",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0664-serve",
+   "teachingSense": "接待",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0666-interview",
+   "teachingSense": "采访",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0666-interview",
+   "teachingSense": "面试",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0669-white",
+   "teachingSense": "白色(的)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0672-sport",
+   "teachingSense": "运动",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0672-sport",
+   "teachingSense": "体育",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0677-influence",
+   "teachingSense": "影响",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0681-force",
+   "teachingSense": "力气",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0684-medium",
+   "teachingSense": "媒介",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0685-behind",
+   "teachingSense": "劣于",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0686-prove",
+   "teachingSense": "证明",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0699-near",
+   "teachingSense": "在…附近",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0699-near",
+   "teachingSense": "接近",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0708-enter",
+   "teachingSense": "进入",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0722-climb",
+   "teachingSense": "攀登",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0725-evening",
+   "teachingSense": "晚上",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0728-mark",
+   "teachingSense": "标记",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0728-mark",
+   "teachingSense": "做标记",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0729-repair",
+   "teachingSense": "修理",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0737-against",
+   "teachingSense": "防备",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0743-whatever",
+   "teachingSense": "什么……都",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0744-compare",
+   "teachingSense": "比喻",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0747-beyond",
+   "teachingSense": "超出",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0747-beyond",
+   "teachingSense": "晚于",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0748-agree",
+   "teachingSense": "达成一致",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0749-wonder",
+   "teachingSense": "疑惑",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0749-wonder",
+   "teachingSense": "奇",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0750-busy",
+   "teachingSense": "热闹的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0751-green",
+   "teachingSense": "绿色(的)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0752-especially",
+   "teachingSense": "非常",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0760-worker",
+   "teachingSense": "工人",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0763-schedule",
+   "teachingSense": "日程表",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0766-demand",
+   "teachingSense": "要求",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0768-trust",
+   "teachingSense": "信任",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0779-forget",
+   "teachingSense": "忘记",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0780-manage",
+   "teachingSense": "经营",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0781-loud",
+   "teachingSense": "大声的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0782-relax",
+   "teachingSense": "放松",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0783-ignore",
+   "teachingSense": "忽视",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0789-wish",
+   "teachingSense": "祝福",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0790-fit",
+   "teachingSense": "适合",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0791-promise",
+   "teachingSense": "诺言",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0794-cut",
+   "teachingSense": "削减",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0794-cut",
+   "teachingSense": "伤口",
+   "pick": "s15",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0796-refer",
+   "teachingSense": "提及",
+   "pick": "w:refer-to#s2",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0796-refer",
+   "teachingSense": "参考",
+   "pick": "w:refer-to#s3",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0800-print",
+   "teachingSense": "印刷",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0806-thinking",
+   "teachingSense": "思考",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0810-condition",
+   "teachingSense": "条件",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0811-wild",
+   "teachingSense": "狂野的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0812-deep",
+   "teachingSense": "深的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0814-slow",
+   "teachingSense": "慢的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0816-track",
+   "teachingSense": "追踪",
+   "pick": "s7",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0818-nice",
+   "teachingSense": "好的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0818-nice",
+   "teachingSense": "友好的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0819-responsibility",
+   "teachingSense": "责任",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0821-damage",
+   "teachingSense": "损坏",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0821-damage",
+   "teachingSense": "破坏",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0821-damage",
+   "teachingSense": "伤害",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0822-race",
+   "teachingSense": "和……比赛",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0822-race",
+   "teachingSense": "赛跑",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0822-race",
+   "teachingSense": "人种",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0825-push",
+   "teachingSense": "挤",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0827-treat",
+   "teachingSense": "招待",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0830-stress",
+   "teachingSense": "压力",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0835-decline",
+   "teachingSense": "下降",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0835-decline",
+   "teachingSense": "衰落",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0836-depend",
+   "teachingSense": "信赖",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0838-hide",
+   "teachingSense": "隐藏",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0842-action",
+   "teachingSense": "行为",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0843-pressure",
+   "teachingSense": "压力",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0845-subject",
+   "teachingSense": "学科",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0847-seat",
+   "teachingSense": "使就座",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0847-seat",
+   "teachingSense": "能坐下…人",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0853-tired",
+   "teachingSense": "疲劳的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0855-image",
+   "teachingSense": "印象",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0856-scientific",
+   "teachingSense": "科学的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0872-feed",
+   "teachingSense": "喂(养)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0873-wrong",
+   "teachingSense": "出故障的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0874-doubt",
+   "teachingSense": "怀疑",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0877-conduct",
+   "teachingSense": "进行",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0881-block",
+   "teachingSense": "块",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0881-block",
+   "teachingSense": "堵塞",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0884-inside",
+   "teachingSense": "在… 里面",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0886-law",
+   "teachingSense": "法律",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0887-replace",
+   "teachingSense": "代替",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0895-attract",
+   "teachingSense": "吸引",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0897-bit",
+   "teachingSense": "一点",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0897-bit",
+   "teachingSense": "少量",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0899-remove",
+   "teachingSense": "移走",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0900-tool",
+   "teachingSense": "工具",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0902-visitor",
+   "teachingSense": "来访者",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0903-generation",
+   "teachingSense": "一代",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0904-speed",
+   "teachingSense": "加速",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0909-pack",
+   "teachingSense": "包",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0915-red",
+   "teachingSense": "红色(的)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0917-appeal",
+   "teachingSense": "呼吁",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0925-proud",
+   "teachingSense": "骄傲的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0926-disease",
+   "teachingSense": "弊端",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0929-pull",
+   "teachingSense": "拖",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0931-bridge",
+   "teachingSense": "桥梁",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0932-rate",
+   "teachingSense": "率",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0935-talent",
+   "teachingSense": "才能",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0936-vehicle",
+   "teachingSense": "交通工具",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0938-fix",
+   "teachingSense": "安装",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0939-essay",
+   "teachingSense": "文章",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0939-essay",
+   "teachingSense": "散文",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0941-winter",
+   "teachingSense": "冬天",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0945-request",
+   "teachingSense": "要求",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0945-request",
+   "teachingSense": "请求",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0951-fight",
+   "teachingSense": "打架",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0955-spread",
+   "teachingSense": "摊开",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0955-spread",
+   "teachingSense": "传播",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0956-rich",
+   "teachingSense": "有钱的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0958-impact",
+   "teachingSense": "影响",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0960-either",
+   "teachingSense": "任何一个",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0966-dear",
+   "teachingSense": "亲爱的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0982-collection",
+   "teachingSense": "作品集",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0986-gather",
+   "teachingSense": "采集",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0988-thought",
+   "teachingSense": "思考",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0990-funny",
+   "teachingSense": "滑稽的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0990-funny",
+   "teachingSense": "有趣的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0992-lecture",
+   "teachingSense": "演讲",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0995-delay",
+   "teachingSense": "耽误",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1000-joy",
+   "teachingSense": "欢乐",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1001-express",
+   "teachingSense": "快递",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1006-praise",
+   "teachingSense": "赞扬",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1014-professional",
+   "teachingSense": "专业的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1016-favo-u-rite",
+   "teachingSense": "最爱之物",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1017-noise",
+   "teachingSense": "噪音",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1017-noise",
+   "teachingSense": "声音",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1022-fine",
+   "teachingSense": "罚",
+   "pick": "s11",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1023-survive",
+   "teachingSense": "幸存",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1034-direct",
+   "teachingSense": "指引",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1036-struggle",
+   "teachingSense": "挣扎",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1037-access",
+   "teachingSense": "使用权",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1037-access",
+   "teachingSense": "进入",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1038-signal",
+   "teachingSense": "信号",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1039-couple",
+   "teachingSense": "一对",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1039-couple",
+   "teachingSense": "几个",
+   "pick": "w:a-couple-of#s1",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1042-pleasure",
+   "teachingSense": "愉快",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1045-device",
+   "teachingSense": "仪器",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1052-television",
+   "teachingSense": "电视",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1055-comfort",
+   "teachingSense": "安慰",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1055-comfort",
+   "teachingSense": "舒服",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1066-balance",
+   "teachingSense": "平衡",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1066-balance",
+   "teachingSense": "(使)平衡",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1068-soft",
+   "teachingSense": "软的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1070-above",
+   "teachingSense": "在…上方",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1070-above",
+   "teachingSense": "在上",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1075-uncle",
+   "teachingSense": "叔伯舅等",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1080-session",
+   "teachingSense": "一段时间",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1084-contact",
+   "teachingSense": "联系",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1084-contact",
+   "teachingSense": "接触",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1090-account",
+   "teachingSense": "叙述",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1090-account",
+   "teachingSense": "描写",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1094-complex",
+   "teachingSense": "难理解的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1107-economic",
+   "teachingSense": "省钱的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1112-transport",
+   "teachingSense": "运输",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1113-graduate",
+   "teachingSense": "授予(某人) 学位",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1117-burn",
+   "teachingSense": "烫伤",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1118-youth",
+   "teachingSense": "青年人",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1119-round",
+   "teachingSense": "在… 周围",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1121-comment",
+   "teachingSense": "评论",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1122-football",
+   "teachingSense": "足球",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1123-regular",
+   "teachingSense": "规律的",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1123-regular",
+   "teachingSense": "定期的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1123-regular",
+   "teachingSense": "常规的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1127-bar",
+   "teachingSense": "闩住",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1128-anger",
+   "teachingSense": "使发怒",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1130-application",
+   "teachingSense": "应用程序",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1131-attempt",
+   "teachingSense": "尝试",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1132-issue",
+   "teachingSense": "发行",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1134-match",
+   "teachingSense": "匹配",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1140-argue",
+   "teachingSense": "争辩",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1142-background",
+   "teachingSense": "背景",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1144-hunt",
+   "teachingSense": "打猎",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1148-charge",
+   "teachingSense": "收费",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1151-settle",
+   "teachingSense": "定居",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1156-feature",
+   "teachingSense": "面貌",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1158-respond",
+   "teachingSense": "回应",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1158-respond",
+   "teachingSense": "回答",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1167-kill",
+   "teachingSense": "消磨(时间)",
+   "pick": "w:kill-time#s1",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1170-monitor",
+   "teachingSense": "监视",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1174-examine",
+   "teachingSense": "检查",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1174-examine",
+   "teachingSense": "考核",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1178-review",
+   "teachingSense": "复习",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1181-heat",
+   "teachingSense": "热",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1182-movement",
+   "teachingSense": "活动",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1185-rush",
+   "teachingSense": "冲",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1186-thousand",
+   "teachingSense": "千",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1187-strength",
+   "teachingSense": "力气",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1192-source",
+   "teachingSense": "根源",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1194-neighbourhood",
+   "teachingSense": "社区",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1194-neighbourhood",
+   "teachingSense": "街坊",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1195-mail",
+   "teachingSense": "邮件",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1195-mail",
+   "teachingSense": "邮寄",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1198-suit",
+   "teachingSense": "西服",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1205-danger",
+   "teachingSense": "危险",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1209-screen",
+   "teachingSense": "隔板",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1211-count",
+   "teachingSense": "计数",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1213-shock",
+   "teachingSense": "震惊",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1215-whenever",
+   "teachingSense": "每当…时",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1215-whenever",
+   "teachingSense": "究竟何时",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1217-beat",
+   "teachingSense": "难倒",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1219-maybe",
+   "teachingSense": "大概",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1220-regard",
+   "teachingSense": "把…看作",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1221-tomorrow",
+   "teachingSense": "明天",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1229-response",
+   "teachingSense": "回答",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1230-register",
+   "teachingSense": "注册",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1231-consume",
+   "teachingSense": "吃，喝",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1232-progress",
+   "teachingSense": "进步，进展",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1236-nurse",
+   "teachingSense": "看护",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1238-mental",
+   "teachingSense": "精神的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1243-fashion",
+   "teachingSense": "时尚",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1246-upset",
+   "teachingSense": "烦恼的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1246-upset",
+   "teachingSense": "使生气",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1250-refuse",
+   "teachingSense": "拒绝",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1252-fat",
+   "teachingSense": "脂肪",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1255-section",
+   "teachingSense": "部分",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1259-creature",
+   "teachingSense": "产物",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1261-scene",
+   "teachingSense": "地点",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1262-achievement",
+   "teachingSense": "达成",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1263-assess",
+   "teachingSense": "估算",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1265-exactly",
+   "teachingSense": "恰好",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1268-brown",
+   "teachingSense": "棕色",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1271-repeat",
+   "teachingSense": "重复",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1275-assistant",
+   "teachingSense": "助手",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1281-uniform",
+   "teachingSense": "统一的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1283-exam",
+   "teachingSense": "检查",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1285-elderly",
+   "teachingSense": "年老的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1288-dry",
+   "teachingSense": "弄干",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1289-resource",
+   "teachingSense": "财力",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1291-aside",
+   "teachingSense": "在旁边",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1292-hang",
+   "teachingSense": "吊着",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1293-familiar",
+   "teachingSense": "熟悉的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1294-press",
+   "teachingSense": "压",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1296-display",
+   "teachingSense": "展示",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1296-display",
+   "teachingSense": "展览",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1300-instruction",
+   "teachingSense": "教导",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1312-dress",
+   "teachingSense": "衣服",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1313-master",
+   "teachingSense": "精通",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1319-grocery",
+   "teachingSense": "食品杂货",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1325-tough",
+   "teachingSense": "强硬的",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1330-cure",
+   "teachingSense": "矫正",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1332-tear",
+   "teachingSense": "撕扯",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1339-facility",
+   "teachingSense": "设备",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1341-hurt",
+   "teachingSense": "伤害（感情）",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1342-extend",
+   "teachingSense": "延伸",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1346-west",
+   "teachingSense": "西",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1346-west",
+   "teachingSense": "西方",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1348-pattern",
+   "teachingSense": "模式",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1349-advise",
+   "teachingSense": "忠告",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1350-trade",
+   "teachingSense": "交易",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1350-trade",
+   "teachingSense": "交换",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1352-valuable",
+   "teachingSense": "宝贵的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1354-homework",
+   "teachingSense": "家庭作业",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1364-evaluate",
+   "teachingSense": "评价",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1368-quit",
+   "teachingSense": "离(职)",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1369-rare",
+   "teachingSense": "稀有的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1371-guess",
+   "teachingSense": "猜测",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1371-guess",
+   "teachingSense": "猜想",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1372-separate",
+   "teachingSense": "分开的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1379-mix",
+   "teachingSense": "融合",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1382-sorry",
+   "teachingSense": "后悔的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1384-attack",
+   "teachingSense": "袭击",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1389-fair",
+   "teachingSense": "博览会",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1392-fa-n",
+   "teachingSense": "粉丝",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1403-chat",
+   "teachingSense": "聊天",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1406-fuel",
+   "teachingSense": "加燃料",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1408-railway",
+   "teachingSense": "铁路",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1409-preserve",
+   "teachingSense": "保护",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1409-preserve",
+   "teachingSense": "保存",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1411-expectation",
+   "teachingSense": "预料",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1411-expectation",
+   "teachingSense": "期待",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1411-expectation",
+   "teachingSense": "期望",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1412-root",
+   "teachingSense": "根",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1412-root",
+   "teachingSense": "生根",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1415-circle",
+   "teachingSense": "围绕",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1419-supply",
+   "teachingSense": "提供",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1419-supply",
+   "teachingSense": "供应",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1425-western",
+   "teachingSense": "西方的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1426-director",
+   "teachingSense": "主任",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1429-cell",
+   "teachingSense": "手机",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1444-conflict",
+   "teachingSense": "冲突",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1449-survey",
+   "teachingSense": "调查",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1452-surround",
+   "teachingSense": "环绕",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1462-crazy",
+   "teachingSense": "狂热的",
+   "pick": "w:be-crazy-about#s1",
+   "note": "义项在短语词条里"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1466-native",
+   "teachingSense": "本地的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1474-former",
+   "teachingSense": "前者",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1480-network",
+   "teachingSense": "网络",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1482-attach",
+   "teachingSense": "系",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1482-attach",
+   "teachingSense": "贴",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1487-abandon",
+   "teachingSense": "抛弃",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1488-characteristic",
+   "teachingSense": "独特的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1489-responsible",
+   "teachingSense": "有责任的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1493-tomato",
+   "teachingSense": "西红柿",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1496-contribution",
+   "teachingSense": "捐赠",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1496-contribution",
+   "teachingSense": "稿件",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1497-basketball",
+   "teachingSense": "篮球",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1498-psychology",
+   "teachingSense": "心理",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1499-diet",
+   "teachingSense": "饮食",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1501-weak",
+   "teachingSense": "弱的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1503-cup",
+   "teachingSense": "茶杯",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1508-route",
+   "teachingSense": "路线",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1511-ambitious",
+   "teachingSense": "有雄心的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1511-ambitious",
+   "teachingSense": "有野心的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1513-presentation",
+   "teachingSense": "讲述",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1514-rank",
+   "teachingSense": "等级",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1514-rank",
+   "teachingSense": "排列",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1517-routine",
+   "teachingSense": "日常",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1520-flow",
+   "teachingSense": "流动",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1529-escape",
+   "teachingSense": "逃跑",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1529-escape",
+   "teachingSense": "摆脱",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1529-escape",
+   "teachingSense": "泄漏",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1531-strike",
+   "teachingSense": "罢工",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1531-strike",
+   "teachingSense": "突然想到",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1533-introduction",
+   "teachingSense": "介绍",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1533-introduction",
+   "teachingSense": "引言",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1540-profit",
+   "teachingSense": "收益",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1541-devote",
+   "teachingSense": "致力于",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1547-entry",
+   "teachingSense": "条目",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1550-stare",
+   "teachingSense": "注视",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1554-sentence",
+   "teachingSense": "宣判",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1557-trap",
+   "teachingSense": "陷阱",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1567-option",
+   "teachingSense": "选项",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1568-fry",
+   "teachingSense": "油",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1570-credit",
+   "teachingSense": "信誉",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1575-aid",
+   "teachingSense": "帮助",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1577-hate",
+   "teachingSense": "讨厌",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1579-harm",
+   "teachingSense": "伤害",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1580-establish",
+   "teachingSense": "建立",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1582-debate",
+   "teachingSense": "讨论",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1589-harvest",
+   "teachingSense": "收获",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1589-harvest",
+   "teachingSense": "收割",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1592-borrow",
+   "teachingSense": "借",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1595-agency",
+   "teachingSense": "代办处",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1595-agency",
+   "teachingSense": "经销处",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1600-weigh",
+   "teachingSense": "重量为",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1601-yesterday",
+   "teachingSense": "昨天",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1606-collapse",
+   "teachingSense": "倒塌",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1606-collapse",
+   "teachingSense": "瓦解",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1607-capacity",
+   "teachingSense": "才能",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1609-transform",
+   "teachingSense": "使改观",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1609-transform",
+   "teachingSense": "使转化",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1616-straight",
+   "teachingSense": "直接地",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1618-ban",
+   "teachingSense": "禁止",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1634-worst",
+   "teachingSense": "最坏的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1635-sad",
+   "teachingSense": "伤心的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1637-stream",
+   "teachingSense": "小溪",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1637-stream",
+   "teachingSense": "一连串",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1638-edge",
+   "teachingSense": "刀口",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1645-conclusion",
+   "teachingSense": "达成",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1648-leaf",
+   "teachingSense": "(书)页",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1652-nutrition",
+   "teachingSense": "营养",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1653-blind",
+   "teachingSense": "瞎的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1653-blind",
+   "teachingSense": "视而不见的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1656-favo-u-r",
+   "teachingSense": "赞同",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1656-favo-u-r",
+   "teachingSense": "偏",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1659-dirty",
+   "teachingSense": "卑鄙的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1661-description",
+   "teachingSense": "形容",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1669-greet",
+   "teachingSense": "问候",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1673-assume",
+   "teachingSense": "认为",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1678-item",
+   "teachingSense": "项目",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1680-react",
+   "teachingSense": "反应",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1681-wood",
+   "teachingSense": "木头",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1685-guy",
+   "teachingSense": "男人",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1685-guy",
+   "teachingSense": "小伙子",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1688-dining",
+   "teachingSense": "吃饭",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1690-trick",
+   "teachingSense": "把戏",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1690-trick",
+   "teachingSense": "骗局",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1690-trick",
+   "teachingSense": "诱骗",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1692-spell",
+   "teachingSense": "拼写",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1693-address",
+   "teachingSense": "设法解决",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1696-entertainment",
+   "teachingSense": "娱乐",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1697-gallery",
+   "teachingSense": "美术馆",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1700-expense",
+   "teachingSense": "花费",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1703-shake",
+   "teachingSense": "发抖",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1704-sink",
+   "teachingSense": "洗涤槽",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1705-nod",
+   "teachingSense": "点头",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1708-instance",
+   "teachingSense": "例子",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1709-alive",
+   "teachingSense": "活的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1709-alive",
+   "teachingSense": "有生气的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1720-rude",
+   "teachingSense": "粗鲁的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1721-super",
+   "teachingSense": "超级的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1722-imply",
+   "teachingSense": "说明",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1726-battle",
+   "teachingSense": "与…作战",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1727-studio",
+   "teachingSense": "演播室",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1733-electronic",
+   "teachingSense": "电子的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1735-estimate",
+   "teachingSense": "估算",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1735-estimate",
+   "teachingSense": "估价",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1742-weekly",
+   "teachingSense": "周报",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1746-decorate",
+   "teachingSense": "点缀",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1747-pilot",
+   "teachingSense": "导航",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1757-conclude",
+   "teachingSense": "断定",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1757-conclude",
+   "teachingSense": "完成",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1758-recall",
+   "teachingSense": "回忆",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1760-broad",
+   "teachingSense": "宽的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1760-broad",
+   "teachingSense": "概括的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1765-female",
+   "teachingSense": "女子",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1771-essential",
+   "teachingSense": "本质的",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1771-essential",
+   "teachingSense": "最基本的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1781-accommodation",
+   "teachingSense": "工作场所",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1784-destroy",
+   "teachingSense": "毁坏",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1784-destroy",
+   "teachingSense": "消灭",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1786-consist",
+   "teachingSense": "构成",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1786-consist",
+   "teachingSense": "包括",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1788-mass",
+   "teachingSense": "块",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1788-mass",
+   "teachingSense": "大众的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1796-hike",
+   "teachingSense": "徒步",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1798-lovely",
+   "teachingSense": "可爱的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1799-encounter",
+   "teachingSense": "遇到",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1801-advocate",
+   "teachingSense": "支持",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1803-sculpture",
+   "teachingSense": "雕像",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1804-expose",
+   "teachingSense": "暴露",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1804-expose",
+   "teachingSense": "使面临",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1805-absolutely",
+   "teachingSense": "绝对地",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1808-relative",
+   "teachingSense": "相关的",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1808-relative",
+   "teachingSense": "亲戚",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1812-proper",
+   "teachingSense": "恰当的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1812-proper",
+   "teachingSense": "正确的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1817-fund",
+   "teachingSense": "基金",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1819-grandfather",
+   "teachingSense": "爷爷",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1819-grandfather",
+   "teachingSense": "外公",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1821-dive",
+   "teachingSense": "跳水",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1821-dive",
+   "teachingSense": "潜水",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1825-primary",
+   "teachingSense": "基本的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1836-stuff",
+   "teachingSense": "填满",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1838-precious",
+   "teachingSense": "宝贵",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1839-baseball",
+   "teachingSense": "棒球",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1846-blank",
+   "teachingSense": "空白",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1851-silent",
+   "teachingSense": "沉默的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1852-gap",
+   "teachingSense": "缺口",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1864-barrier",
+   "teachingSense": "关卡",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1868-brilliant",
+   "teachingSense": "聪颖的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1885-release",
+   "teachingSense": "释放",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1886-satisfaction",
+   "teachingSense": "满意",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1886-satisfaction",
+   "teachingSense": "令人满意的事",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1889-discount",
+   "teachingSense": "打折卖",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1892-discipline",
+   "teachingSense": "管",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1900-circumstance",
+   "teachingSense": "境况",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1905-lend",
+   "teachingSense": "借出",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1906-custom",
+   "teachingSense": "风俗",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1909-slice",
+   "teachingSense": "薄片",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1913-slide",
+   "teachingSense": "下滑",
+   "pick": "s8",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1914-kick",
+   "teachingSense": "踢",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1925-boost",
+   "teachingSense": "推进",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1925-boost",
+   "teachingSense": "使兴旺",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1934-contemporary",
+   "teachingSense": "同代人",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1940-yard",
+   "teachingSense": "庭院",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1943-ideal",
+   "teachingSense": "理想",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1945-height",
+   "teachingSense": "高度",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1947-claim",
+   "teachingSense": "索赔",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1952-acquire",
+   "teachingSense": "购得",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1953-recognition",
+   "teachingSense": "认出",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1954-reject",
+   "teachingSense": "拒绝",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1956-budget",
+   "teachingSense": "预算",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1957-contrast",
+   "teachingSense": "对比",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1961-ambition",
+   "teachingSense": "雄心",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1961-ambition",
+   "teachingSense": "野心",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1962-trial",
+   "teachingSense": "试验",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1962-trial",
+   "teachingSense": "审判",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1967-pace",
+   "teachingSense": "步伐",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1972-blame",
+   "teachingSense": "责备",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1974-valley",
+   "teachingSense": "河谷",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1975-treasure",
+   "teachingSense": "珍宝",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1975-treasure",
+   "teachingSense": "珍惜",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1976-skip",
+   "teachingSense": "跳",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1976-skip",
+   "teachingSense": "略过",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1978-absent",
+   "teachingSense": "没有的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1981-purple",
+   "teachingSense": "紫色",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1983-construction",
+   "teachingSense": "建设",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1988-i-llness",
+   "teachingSense": "病",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1992-juice",
+   "teachingSense": "汁",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1995-downtown",
+   "teachingSense": "市中心(的)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1996-fiction",
+   "teachingSense": "小说",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1999-tension",
+   "teachingSense": "紧张",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2009-element",
+   "teachingSense": "要素",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2009-element",
+   "teachingSense": "部件",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2013-shift",
+   "teachingSense": "轮班",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2014-vast",
+   "teachingSense": "巨大的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2018-flexible",
+   "teachingSense": "灵活的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2018-flexible",
+   "teachingSense": "有弹性的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2019-hug",
+   "teachingSense": "拥抱",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2021-forgive",
+   "teachingSense": "宽恕",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2022-insight",
+   "teachingSense": "感悟",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2026-belt",
+   "teachingSense": "皮带",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2036-thick",
+   "teachingSense": "浓密的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2048-faith",
+   "teachingSense": "信心",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2050-invention",
+   "teachingSense": "发明",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2052-antique",
+   "teachingSense": "古老的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2056-kindergarten",
+   "teachingSense": "学前班",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2057-whisper",
+   "teachingSense": "耳语",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2061-automatic",
+   "teachingSense": "不自觉的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2068-left",
+   "teachingSense": "左(边)",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2070-concentrate",
+   "teachingSense": "集中(注意力)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2077-threat",
+   "teachingSense": "威胁",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2085-string",
+   "teachingSense": "带子",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2087-conservation",
+   "teachingSense": "保护",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2090-broadcast",
+   "teachingSense": "广播",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2098-demonstrate",
+   "teachingSense": "展示",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2098-demonstrate",
+   "teachingSense": "表明",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2102-african",
+   "teachingSense": "非洲人",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2103-interpret",
+   "teachingSense": "解释",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2108-physics",
+   "teachingSense": "物理",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2116-proposal",
+   "teachingSense": "提议",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2120-unit",
+   "teachingSense": "单位",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2123-pour",
+   "teachingSense": "灌",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2125-pure",
+   "teachingSense": "纯的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2128-frightened",
+   "teachingSense": "恐惧的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2135-label",
+   "teachingSense": "贴标签于",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2138-shelf",
+   "teachingSense": "架子",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2142-sunny",
+   "teachingSense": "阳光充足的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2146-elder",
+   "teachingSense": "年长的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2147-grey-gray",
+   "teachingSense": "灰色(的)",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2157-maximum",
+   "teachingSense": "最大的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2159-flash",
+   "teachingSense": "闪亮",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2159-flash",
+   "teachingSense": "闪光灯",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2161-delicate",
+   "teachingSense": "纤细的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2162-false",
+   "teachingSense": "不正确的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2165-grab",
+   "teachingSense": "抓住",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2166-recite",
+   "teachingSense": "朗诵",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2173-tank",
+   "teachingSense": "罐",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2174-withdraw",
+   "teachingSense": "提取(存款)",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2175-angle",
+   "teachingSense": "角度",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2196-marry",
+   "teachingSense": "嫁",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2196-marry",
+   "teachingSense": "娶",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2197-depth",
+   "teachingSense": "深度",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2201-senior",
+   "teachingSense": "高级别的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2206-flat",
+   "teachingSense": "扁平的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2207-approve",
+   "teachingSense": "赞成",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2209-royal",
+   "teachingSense": "皇家的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2210-sweep",
+   "teachingSense": "打扫",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2211-shut",
+   "teachingSense": "关闭",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2212-silly",
+   "teachingSense": "愚蠢的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2218-fantastic",
+   "teachingSense": "美妙的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2220-fancy",
+   "teachingSense": "喜欢",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2223-shower",
+   "teachingSense": "淋浴",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2224-administration",
+   "teachingSense": "管理",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2224-administration",
+   "teachingSense": "行政",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2225-picnic",
+   "teachingSense": "野餐",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2226-export",
+   "teachingSense": "出口",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2240-toilet",
+   "teachingSense": "卫生间",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2241-exit",
+   "teachingSense": "退场",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2249-occupy",
+   "teachingSense": "占用",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2252-solid",
+   "teachingSense": "固体",
+   "pick": "s9",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2258-mad",
+   "teachingSense": "发疯的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2259-innovation",
+   "teachingSense": "革新",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2261-bonus",
+   "teachingSense": "额外所得",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2263-toast",
+   "teachingSense": "敬酒",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2269-priority",
+   "teachingSense": "优先",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2275-launch",
+   "teachingSense": "发射",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2280-click",
+   "teachingSense": "点击",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2281-barbecue",
+   "teachingSense": "烧烤",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2282-leadership",
+   "teachingSense": "领导力",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2284-arrangement",
+   "teachingSense": "整理",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2287-defend",
+   "teachingSense": "防御",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2292-roast",
+   "teachingSense": "烘，烤",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2296-underground",
+   "teachingSense": "地",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2297-decrease",
+   "teachingSense": "减少，变小",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2298-institution",
+   "teachingSense": "机构，制度",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2302-telephone",
+   "teachingSense": "打电话",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2304-drag",
+   "teachingSense": "拉",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2306-canadian",
+   "teachingSense": "加拿大人",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2308-ok",
+   "teachingSense": "不错",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2312-threaten",
+   "teachingSense": "威胁",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2313-occasion",
+   "teachingSense": "场合",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2314-debt",
+   "teachingSense": "欠债",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2320-extension",
+   "teachingSense": "扩大",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2322-sum",
+   "teachingSense": "总计",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2327-panel",
+   "teachingSense": "仪表盘",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2335-finance",
+   "teachingSense": "财政",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2340-instant",
+   "teachingSense": "立刻的",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2345-dramatic",
+   "teachingSense": "突然的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2346-politics",
+   "teachingSense": "政治",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2351-elegant",
+   "teachingSense": "精美的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2352-stretch",
+   "teachingSense": "伸开",
+   "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2361-vision",
+   "teachingSense": "视野",
+   "pick": "s6",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2366-alcohol",
+   "teachingSense": "含酒精饮品",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2369-jog",
+   "teachingSense": "慢跑",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2371-globe",
+   "teachingSense": "地球仪",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2381-minister",
+   "teachingSense": "大臣",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2382-splendid",
+   "teachingSense": "辉煌的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2387-plus",
+   "teachingSense": "加",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2387-plus",
+   "teachingSense": "还有",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2392-welfare",
+   "teachingSense": "幸福",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2393-bottom",
+   "teachingSense": "末尾",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2400-reform",
+   "teachingSense": "改革",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2404-division",
+   "teachingSense": "分开",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2406-facilitate",
+   "teachingSense": "促进",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2411-perceive",
+   "teachingSense": "感觉",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2411-perceive",
+   "teachingSense": "注意",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2416-kit",
+   "teachingSense": "成套工具",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2417-lamb",
+   "teachingSense": "羔羊肉",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2434-sponsor",
+   "teachingSense": "赞助者",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2436-preference",
+   "teachingSense": "偏爱",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2441-seize",
+   "teachingSense": "抓住",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2441-seize",
+   "teachingSense": "攻占",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2442-sustain",
+   "teachingSense": "保持",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2446-bless",
+   "teachingSense": "保佑",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2446-bless",
+   "teachingSense": "祝福",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2457-cast",
+   "teachingSense": "投",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2472-extinction",
+   "teachingSense": "消亡",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2477-depress",
+   "teachingSense": "使萧条",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2479-loose",
+   "teachingSense": "松的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2488-cap",
+   "teachingSense": "罩",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2494-poison",
+   "teachingSense": "毒害",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2497-bet",
+   "teachingSense": "打赌",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2499-gravity",
+   "teachingSense": "重力",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2500-memorial",
+   "teachingSense": "纪念的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2500-memorial",
+   "teachingSense": "纪念碑",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2501-monthly",
+   "teachingSense": "每月地",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2504-carve",
+   "teachingSense": "切成块",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2506-tackle",
+   "teachingSense": "解决",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2507-summary",
+   "teachingSense": "总结",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2508-temple",
+   "teachingSense": "寺院",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2512-barely",
+   "teachingSense": "刚刚",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2521-geography",
+   "teachingSense": "地理",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2523-lap",
+   "teachingSense": "大腿部",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2524-contrary",
+   "teachingSense": "反面",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2526-grasp",
+   "teachingSense": "抓住",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2531-ugly",
+   "teachingSense": "丑陋的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2532-button",
+   "teachingSense": "按钮",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2535-desperate",
+   "teachingSense": "拼命的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2536-dismiss",
+   "teachingSense": "摈弃",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2539-liv-ely",
+   "teachingSense": "活泼的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2542-fetch",
+   "teachingSense": "拿来",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2542-fetch",
+   "teachingSense": "请来",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2543-outstanding",
+   "teachingSense": "优秀的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2549-superior",
+   "teachingSense": "更有效的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2551-japanese",
+   "teachingSense": "日本人",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2560-output",
+   "teachingSense": "输出",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2566-asian",
+   "teachingSense": "亚洲人",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2571-horrible",
+   "teachingSense": "极坏的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2573-concrete",
+   "teachingSense": "混凝土",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2586-jaw",
+   "teachingSense": "下巴",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2587-leisure",
+   "teachingSense": "空闲",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2589-awesome",
+   "teachingSense": "令人赞叹的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2591-justify",
+   "teachingSense": "证明…正确（或正当、有理）",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2592-profile",
+   "teachingSense": "概述",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2592-profile",
+   "teachingSense": "形象",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2596-estate",
+   "teachingSense": "个人财产",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2601-satellite",
+   "teachingSense": "卫星",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2605-organic",
+   "teachingSense": "有机的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2605-organic",
+   "teachingSense": "器官的",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2607-sew",
+   "teachingSense": "缝",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2611-protest",
+   "teachingSense": "抗议，反对",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2611-protest",
+   "teachingSense": "抗议活动",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2612-bark",
+   "teachingSense": "狗叫",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2621-guard",
+   "teachingSense": "保卫",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2621-guard",
+   "teachingSense": "门卫",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2626-format",
+   "teachingSense": "版式",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2627-minor",
+   "teachingSense": "较小的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2632-indian",
+   "teachingSense": "印度人",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2635-spoon",
+   "teachingSense": "匙",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2638-import",
+   "teachingSense": "进口",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2642-envy",
+   "teachingSense": "嫉妒",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2645-legal",
+   "teachingSense": "法律上的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2649-visible",
+   "teachingSense": "明显",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2656-erupt",
+   "teachingSense": "喷出",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2657-march",
+   "teachingSense": "行军",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2657-march",
+   "teachingSense": "行进",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2657-march",
+   "teachingSense": "游行",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2660-extraordinary",
+   "teachingSense": "非凡的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2663-qualification",
+   "teachingSense": "资格",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2665-cough",
+   "teachingSense": "咳嗽",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2672-boot",
+   "teachingSense": "行李箱",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2680-worthy",
+   "teachingSense": "值得尊敬的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2683-bitter",
+   "teachingSense": "苦的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2683-bitter",
+   "teachingSense": "痛苦的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2685-handwriting",
+   "teachingSense": "字迹",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2694-literally",
+   "teachingSense": "字面上",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2717-arise",
+   "teachingSense": "引起",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2720-costume",
+   "teachingSense": "化妆服",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2722-integrate",
+   "teachingSense": "(使)合并",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2722-integrate",
+   "teachingSense": "成为一体",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2732-skate",
+   "teachingSense": "滑冰鞋",
+   "pick": "s4",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2733-sock",
+   "teachingSense": "短袜",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2735-atlantic",
+   "teachingSense": "大西洋",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2738-external",
+   "teachingSense": "外部的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2741-canteen",
+   "teachingSense": "餐厅",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2742-consistent",
+   "teachingSense": "连续的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2745-negotiate",
+   "teachingSense": "谈判",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2756-litter",
+   "teachingSense": "垃圾",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2761-tape",
+   "teachingSense": "磁带",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2766-download",
+   "teachingSense": "下载",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2778-frontier",
+   "teachingSense": "边界",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2780-liberty",
+   "teachingSense": "自由",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2783-murder",
+   "teachingSense": "谋杀",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2792-fork",
+   "teachingSense": "餐叉",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2799-circuit",
+   "teachingSense": "环形",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2804-correspond",
+   "teachingSense": "相一致",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2814-premier",
+   "teachingSense": "首相",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2815-primitive",
+   "teachingSense": "原始的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2824-anticipate",
+   "teachingSense": "预计",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2825-arrest",
+   "teachingSense": "逮捕",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2836-harmonious",
+   "teachingSense": "和谐的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2841-orbit",
+   "teachingSense": "轨道",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2842-prospect",
+   "teachingSense": "前途",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2845-rigid",
+   "teachingSense": "死板的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2846-salty",
+   "teachingSense": "咸",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2854-gentleman",
+   "teachingSense": "绅士",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2860-pardon",
+   "teachingSense": "宽恕",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2863-volleyball",
+   "teachingSense": "排球",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2873-buffet",
+   "teachingSense": "快餐部",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2874-capsule",
+   "teachingSense": "太空舱",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2875-celebrity",
+   "teachingSense": "名流",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2880-episode",
+   "teachingSense": "一期",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2882-golf",
+   "teachingSense": "高尔夫",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2885-logical",
+   "teachingSense": "合乎常理的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2886-mechanic",
+   "teachingSense": "技工",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2893-relay",
+   "teachingSense": "转播",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2893-relay",
+   "teachingSense": "转达",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2896-substantial",
+   "teachingSense": "大量的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2903-handsome",
+   "teachingSense": "健美的",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2920-justice",
+   "teachingSense": "公正",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2928-abuse",
+   "teachingSense": "滥用",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2928-abuse",
+   "teachingSense": "虐待",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2930-acid",
+   "teachingSense": "酸的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2931-anyhow",
+   "teachingSense": "尽管如此",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2937-bound",
+   "teachingSense": "必定的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2941-butcher",
+   "teachingSense": "肉贩",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2944-civilian",
+   "teachingSense": "百姓",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2945-comic",
+   "teachingSense": "喜剧的",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2949-consultation",
+   "teachingSense": "商量",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2955-entitle",
+   "teachingSense": "给……命名",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2957-fabric",
+   "teachingSense": "衣料",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2958-frequency",
+   "teachingSense": "频率",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2960-genuine",
+   "teachingSense": "真正的",
+   "pick": "s2",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2961-geometry",
+   "teachingSense": "几何",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2964-handkerchief",
+   "teachingSense": "纸巾",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2978-phase",
+   "teachingSense": "时期",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2979-plug",
+   "teachingSense": "插座",
+   "pick": null,
+   "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2981-proceed",
+   "teachingSense": "继续",
+   "pick": "s3",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2985-rhyme",
+   "teachingSense": "押韵",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2988-shave",
+   "teachingSense": "剃须",
+   "pick": "s1",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2988-shave",
+   "teachingSense": "刮脸",
+   "pick": "s5",
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "schemaVersion": "word-book-catalog-v1",
+ "version": "word-books-v1",
+ "cardsFile": "cards-v1.json",
+ "audio": {
+  "status": "owner_approved",
+  "basePath": {
+   "us": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1",
+   "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1"
+  },
+  "note": "卡的 audio.file 接在对应口音的 basePath 后面"
+ },
+ "images": {
+  "basePath": "/vocabulary-assets/gaokao-frequency-v1/visuals",
+  "note": "卡的 image 路径 = basePath/image.set/image.file；display 为 false 的不给学生看"
+ },
+ "books": [
+  {
+   "bookId": "gaokao-core",
+   "title": "高中课标词（必修 + 选修）",
+   "description": "课标 3000 词里高中阶段新增的必修、选修词，按 EQB 收录的高考真题里出现的次数从多到少排。",
+   "kind": "main",
+   "file": "books/gaokao-core-v1.json",
+   "words": 1499,
+   "cards": 2327,
+   "primaryCards": 1499
+  },
+  {
+   "bookId": "junior-screen",
+   "title": "初中词查漏",
+   "description": "课标 3000 词里初中已学的词。默认不背，先分频段抽查，只把不认识的词放进学习。",
+   "kind": "screen",
+   "file": "books/junior-screen-v1.json",
+   "words": 1501,
+   "cards": 3786,
+   "primaryCards": 1501
+  }
+ ],
+ "sources": {
+  "gaokao3000": "data/vocabulary/gaokao-frequency-source-content-v1.json + learning-reviewed-v1",
+  "otter": "server/paper-dictionary/otter-data/entries (git snapshot; counts as committed)",
+  "images": "data/vocabulary/gaokao-frequency-visual-selection-v1.json + data/vocabulary/word-books/image-review-v1.json",
+  "audio": "data/vocabulary/gaokao-frequency-full-{american,british}-audio-manifest-v1.json (owner_approved)"
+ }
+}
