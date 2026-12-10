@@ -51,7 +51,10 @@ there only for papers inside a current Owner batch authorization.
    `walk-findings.json` (each finding's root cause and route: repair, Owner or site-wide code
    ticket), `summary.md` and `hard-publish-walk-report.json` (the report D8 agent hard publish
    takes). Without `EQBANK_AGENT_CLOUD_PASSWORD` it skips; run it from a cloud session then.
-   Report the summary; answer changes outside the Owner-approved rules go to the Owner.
+   Findings routed to repair go to `scripts/import-pipeline/repair-from-walk.mjs` (when present),
+   which soft-publishes a new revision; that revision is walked again, at most 2 rounds, then
+   whatever is left goes to the Owner. Report the summary; answer changes outside the
+   Owner-approved rules go to the Owner.
 
 After any upstream fix, rerun with `--redo-from <step>`; authored round-2 parts are
 reused by ID, so do not redispatch workers.
