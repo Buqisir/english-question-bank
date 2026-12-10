@@ -109,6 +109,9 @@ const answersOf = result => result.answerWords.map(index => words(result.text)[i
   assert.deepEqual(alignIndexes(oldWords, oldWords, [0, 3]), { indexes: [0, 3], dropped: 0 })
   assert.deepEqual(alignIndexes(oldWords, newWords, [99, -1]), { indexes: [], dropped: 2 })
   assert.deepEqual(alignIndexes(oldWords, newWords, []), { indexes: [], dropped: 0 })
+  assert.deepEqual(alignIndexes(oldWords, oldWords, [1, 1]), { indexes: [1], dropped: 0 })
+  // 句中的大写字母加冒号不是说话人。
+  assert.equal(transcriptText({ transcript: 'Write the letter W: it is easy. Room M: 5.' }), 'Write the letter W: it is easy. Room M: 5.')
 }
 
 // 正文指纹：只改写法（引号、空白、大小写）不变；改了字（包括答案）就变。
