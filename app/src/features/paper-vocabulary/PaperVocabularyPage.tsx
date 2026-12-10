@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button'
+import { Checkbox } from '../../shared-ui/Checkbox'
 import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
@@ -10,6 +11,7 @@ import { SegmentedField } from '../../shared-ui/OptionField'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps'
 import { Row, RowList } from '../../shared-ui/Row'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
+import { StickyActionBar } from '../../shared-ui/StickyActionBar'
 import { useClipboardCopy } from '../../hooks/useClipboardCopy'
 import { ExampleSentence } from '../dictionary/ExampleSentence'
 import {
@@ -61,7 +63,7 @@ function VocabularyRow({ item, paperId, checked, onToggle, shownCategory }: {
   const headword = formChange ? `${formChange.prompt} → ${formChange.surface}` : item.headword
   return (
     <Row className="paper-vocabulary-row" padding="none" data-selected={checked ? '' : undefined}>
-      <input type="checkbox" className="paper-vocabulary-check" checked={checked} onChange={onToggle}
+      <Checkbox className="paper-vocabulary-check" checked={checked} onChange={onToggle}
         aria-label={`选中 ${item.headword}`} />
       <div className="paper-vocabulary-body">
         <div className="paper-vocabulary-head">
@@ -162,11 +164,6 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const recall = recallItems(selected)
   const title = data?.paper.shortTitle ?? data?.paper.title ?? '本卷'
   const allVisibleChecked = visible.length > 0 && selected.length === visible.length
-  const allCheckRef = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    // 部分选中显示半选。
-    if (allCheckRef.current) allCheckRef.current.indeterminate = selected.length > 0 && !allVisibleChecked
-  })
   const sections = filter === 'all'
     ? PAPER_VOCABULARY_CATEGORY_ORDER.map((category) => ({
       category,
@@ -226,11 +223,11 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
               onChange={setSortMode} />
           </div>
           {!data.answersIncluded && <Notice kind="info">登录后才列出考点（来自答案）</Notice>}
-          <div className="paper-vocabulary-actions" role="toolbar" aria-label="词表操作">
-            <label className="paper-vocabulary-all">
-              <input ref={allCheckRef} type="checkbox" checked={allVisibleChecked} onChange={toggleAll} />
+          <StickyActionBar stick="narrow" surface="paper" className="paper-vocabulary-actions" role="toolbar" aria-label="词表操作">
+            <Checkbox className="paper-vocabulary-all" checked={allVisibleChecked} onChange={toggleAll}
+              indeterminate={selected.length > 0 && !allVisibleChecked}>
               <span className="paper-vocabulary-wide">已选 </span>{selected.length} / {visible.length}
-            </label>
+            </Checkbox>
             <span className="paper-vocabulary-action-buttons">
               <span className="paper-vocabulary-dictation">
                 <Button tone="primary" disabled={!dictationWords.length || tooMany}
@@ -254,7 +251,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
                         disabled: !recall.length, onSelect: () => print('recall') },
                     ]} />}
             </span>
-          </div>
+          </StickyActionBar>
           {printBlocked && <Notice kind="info">这个应用里不能打印，可以复制词表，或用系统浏览器打开再打印</Notice>}
           {clipboard.error && <Notice kind="error">{clipboard.error}</Notice>}
           <div className="paper-vocabulary-print-head" aria-hidden="true">

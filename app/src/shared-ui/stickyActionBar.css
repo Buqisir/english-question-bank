@@ -1,0 +1,24 @@
+/* 吸底操作条（shared-ui/StickyActionBar.tsx）。 */
+.eqb-sticky-action-bar[data-stick='always'] {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--eqb-color-bg);
+  border-top: 1px solid var(--eqb-color-border);
+}
+.eqb-sticky-action-bar[data-stick='always'][data-surface='paper'] { background: var(--eqb-color-paper); }
+
+@media (max-width: 640px) {
+  .eqb-sticky-action-bar[data-stick='narrow'] {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--eqb-color-bg);
+    border-top: 1px solid var(--eqb-color-border);
+  }
+  .eqb-sticky-action-bar[data-stick='narrow'][data-surface='paper'] { background: var(--eqb-color-paper); }
+}
+
+@media print {
+  .eqb-sticky-action-bar { position: static !important; }
+}

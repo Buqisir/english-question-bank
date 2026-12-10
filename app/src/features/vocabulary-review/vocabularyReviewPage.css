@@ -519,15 +519,11 @@
 }
 
 .vocabulary-progress-selection {
-  position: sticky;
-  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--eqb-space-4);
   padding-block: var(--eqb-space-4);
-  background: var(--eqb-color-bg);
-  border-top: 1px solid var(--eqb-color-border);
 }
 
 .vocabulary-progress-selection > div {

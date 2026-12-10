@@ -65,19 +65,7 @@
   align-items: start;
   padding: var(--eqb-space-3) var(--eqb-space-4) var(--eqb-space-3) 0;
 }
-.paper-vocabulary-check {
-  justify-self: center;
-  width: 18px;
-  height: 18px;
-  margin: 6px 0 0;
-  accent-color: var(--eqb-color-action);
-  cursor: pointer;
-}
-/* 勾选框的点击区扩到 44×44（手机）：用伪元素铺开，不改框本身大小。 */
-.paper-vocabulary-all input { accent-color: var(--eqb-color-action); width: 18px; height: 18px; margin: 0; }
-.paper-vocabulary-all input,
-.paper-vocabulary-check { position: relative; }
-.paper-vocabulary-check::after { content: ''; position: absolute; inset: -13px; }
+.paper-vocabulary-check { justify-self: center; margin-top: 6px; }
 
 .paper-vocabulary-body { display: grid; gap: var(--eqb-space-1); min-width: 0; font-size: var(--eqb-font-size-sm); }
 .paper-vocabulary-body p { margin: 0; }
@@ -117,14 +105,9 @@
 @media (max-width: 640px) {
   .paper-vocabulary-page { padding-bottom: 96px; }
   .paper-vocabulary-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
     order: 99;
     margin-inline: calc(var(--eqb-space-4) * -1);
     padding: var(--eqb-space-2) var(--eqb-space-4) calc(var(--eqb-space-2) + env(safe-area-inset-bottom));
-    background: var(--eqb-color-paper);
-    border-top: 1px solid var(--eqb-color-border);
   }
   /* 一行放下：勾选数、听写（撑满）、说明、打印。 */
   .paper-vocabulary-actions { flex-wrap: nowrap; gap: var(--eqb-space-2); }

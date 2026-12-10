@@ -305,6 +305,17 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 - **Selected:** 选中底 `--eqb-color-state-selected` 配正文墨、字重 600，边透明（2026-11-07 起不用填充色）；再悬停用 `--eqb-color-state-selected-hover`。
 - 芯片：全部 · 真题 · 模拟 · 库中实际出现的年份。必须真过滤。
 
+### Checkbox 勾选框（`shared-ui/Checkbox.tsx`，2026-12-10 起，Owner 同意）
+- 原生勾选框包在 `<label>` 里，只染 `accent-color: --eqb-color-action`，框 18×18，字和框间距 8。
+- **半选：** `indeterminate` 给管着一组勾的「全选」框用，读屏念「部分选中」。
+- **不带字的框**必须给 `aria-label`，点击区由 label 的伪元素向外铺到 44×44，不占位置；带字的框点字就能勾，不另铺。
+- 不归它：菜单里的开关项（`Menu` 可勾选项）、筛选（`ChipToggle`）、单选（`OptionField`）。第一处用在本卷词汇。
+
+### StickyActionBar 吸底操作条（`shared-ui/StickyActionBar.tsx`，2026-12-10 起，Owner 同意）
+- 贴在可视区底部的一排键：上沿 1px `--eqb-color-border`，底色跟所在的面（`surface="desk"` 桌色、`"paper"` 白），不投影。
+- `stick="always"` 任何宽度都吸底（过生词「选择下一词」确认条）；`stick="narrow"` 只在 ≤640px 吸底（本卷词汇的勾选和打印条）。打印时不吸底。
+- 条里怎么排、内衬多少由调用处定；吸底时底部内衬要加 `env(safe-area-inset-bottom)`。
+
 ### Cards / Rows
 - **Card:** 12px 圆角，底是内容面 `--desk-surface`。首页和浏览的列表卡是板，用一圈 1px `--desk-border` 边、不投影（§4）；单独放在桌上的白卡是纸，用 e1。未迁移页面仍是白底加旧的卡片发丝阴影。
 - **卡片 / 板构件（`shared-ui/Surface.tsx`，2026-11-15 起）:** 只有两种样子。

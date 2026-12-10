@@ -4,6 +4,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { SelectField } from '../../shared-ui/Field'
 import { useState, type RefObject } from 'react'
 import type { VocabularyEntry, VocabularyProgram, VocabularyStage } from '../../domain/vocabulary'
+import { StickyActionBar } from '../../shared-ui/StickyActionBar'
 
 type VocabularyProgressExplorerProps = {
   program: VocabularyProgram
@@ -108,7 +109,7 @@ export function VocabularyProgressExplorer({
       </div>
 
       {selectedEntry && (
-        <div className="vocabulary-progress-selection">
+        <StickyActionBar className="vocabulary-progress-selection">
           <div>
             <strong>下一次将从 {selectedEntry.headword}（第 {selectedEntry.source.globalOrder} 词）开始</strong>
             <span>第 {selectedEntry.source.week} 周 · Day {selectedEntry.source.group}</span>
@@ -139,7 +140,7 @@ export function VocabularyProgressExplorer({
                 ? '放弃当前轮并从这里开始'
                 : '确认从这里开始'}
           </Button>
-        </div>
+        </StickyActionBar>
       )}
 
       {errorMessage && <Notice kind="error" className="vocabulary-request-error">{errorMessage}</Notice>}
