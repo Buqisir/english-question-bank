@@ -9,7 +9,7 @@ const isKnown = (word) => full.has(word)
 test('a misread letter is flagged as a candidate with same-length suggestions first', () => {
   const findings = checkUnknownWords('She needz more time beacuse of the rain.', { isKnown, commonForms: common })
   assert.deepEqual(findings.map((f) => [f.ruleId, f.level, f.word, f.suggestions]),
-    [['W3.unknown-word', 'candidate', 'needz', ['needs', 'need']], ['W3.unknown-word', 'candidate', 'beacuse', ['because']]])
+    [['T8.unknown-word', 'candidate', 'needz', ['needs', 'need']], ['T8.unknown-word', 'candidate', 'beacuse', ['because']]])
   assert.equal(findings[0].index, 4)
   assert.deepEqual(checkUnknownWords('a nosie room', { isKnown, commonForms: common })[0].suggestions, ['noise', 'nose'])
 })
