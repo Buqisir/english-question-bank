@@ -93,7 +93,17 @@ export function createScheduler(overrides = {}) {
   return fsrs(generatorParameters({ ...SCHEDULER_PARAMS, ...overrides }))
 }
 
-export function createWordReviewRuntime({ openUserDatabase, now: clock = () => new Date(), scheduler = createScheduler() }) {
+// 听写卡（今日听力）每天固定几句、做完就结束：不走当天内重学，「忘了」最短也排到明天。
+export const DICTATION_SCHEDULER_OVERRIDES = Object.freeze({ enable_short_term: false })
+
+export function createWordReviewRuntime({
+  openUserDatabase,
+  now: clock = () => new Date(),
+  scheduler = createScheduler(),
+  dictationScheduler = createScheduler(DICTATION_SCHEDULER_OVERRIDES),
+}) {
+  const schedulerFor = (row) => (row.card_kind === 'dictation' ? dictationScheduler : scheduler)
+
   function withStore(fn) {
     const db = openUserDatabase({ readOnly: false })
     try {
@@ -165,7 +175,7 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
 
   function cardDto(row, at) {
     const card = cardStateFromRow(row)
-    const preview = scheduler.repeat(card, at)
+    const preview = schedulerFor(row).repeat(card, at)
     return {
       id: row.id,
       kind: row.card_kind,
@@ -291,7 +301,7 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
               || reviewedAt.getTime() < at.getTime() - MAX_OFFLINE_AGE_MS) reviewedAt = at
             const card = cardStateFromRow(row)
             if (row.last_review && reviewedAt < card.last_review) reviewedAt = card.last_review
-            const next = scheduler.next(card, reviewedAt, rating).card
+            const next = schedulerFor(row).next(card, reviewedAt, rating).card
             const cardKind = row.card_kind === 'recognize' && rating === Rating.Good && next.stability >= CLOZE_STABILITY_DAYS
               ? 'cloze' : row.card_kind
             const durationMs = Number.isFinite(item.durationMs) ? Math.max(0, Math.min(600000, Math.round(item.durationMs))) : null
