@@ -4,6 +4,7 @@ import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { validateCanonicalPublicationBundle } from '../paper-canonical/publication.mjs'
 import { applySpellingReview } from './spellingReview.mjs'
+import { applyListeningInstructionCorrection } from './listeningInstructionCorrection.mjs'
 import { validateAnswerCorrections } from './answerCorrections.mjs'
 import { SOURCE_REFERENCES_FILE, assertSourceReferences, parseSourceReferencesBytes } from './sourceReferences.mjs'
 import { deriveNck1AnalyzedPackageBundle, NCK1_ANALYZED_PACKAGE_INPUT_KIND, parseStrictPackageJson } from '../paper-canonical/nck1AnalyzedPackageAdapter.mjs'
@@ -67,9 +68,18 @@ export function readSourceReferencePublication({ db, paperAssetsDir, consumption
   if (materializations.length === 1) {
     const materializationBytes = sourceBytes = decoded(materializations[0])
     const audio = documents.find(document => document.inputKey === 'listening_audio_descriptor')
+    const playback = audio && JSON.parse(decoded(audio))
     materialization = overlays.length
-      ? applySpellingReview(materializationBytes, decoded(overlays[0]), audio && JSON.parse(decoded(audio)))
+      ? applySpellingReview(materializationBytes, decoded(overlays[0]), playback)
       : JSON.parse(materializationBytes.toString('utf8'))
+    // The Review projection applies an admitted listening instruction correction
+    // after the spelling review; the commitment digests that same materialization.
+    const instructionCorrections = documents.filter(document => document.inputKey === 'listening_instruction_correction')
+    if (instructionCorrections.length > 1) reject('听力指令更正身份不唯一')
+    if (instructionCorrections.length) {
+      materialization = applyListeningInstructionCorrection(materializationBytes, decoded(instructionCorrections[0]),
+        playback, materialization).materialization
+    }
   } else {
     const packages = documents.filter(document => document.inputKey === 'nck1_analyzed_package_manifest')
     if (materializations.length || packages.length !== 1 || overlays.length) reject('此版本没有唯一可回放的源材料化或分析包')
