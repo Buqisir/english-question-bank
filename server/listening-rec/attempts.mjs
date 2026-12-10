@@ -194,12 +194,13 @@ const noLabels = () => null
  * labelOf({ paperId, questionId, sourceAssetVersion, contentFp }) → { stemType, traps: { [选项字母]: 陷阱 } } | null
  */
 export function recomputeQuestion(db, userId, family, paperId, questionId, labelOf = noLabels) {
-  const latest = db.prepare(`SELECT * FROM listening_attempts WHERE user_id = ? AND family = ? AND paper_id = ? AND question_id = ?
+  // INDEXED BY：见 recomputeUnit，免得走 (user_id, attempted_at) 索引扫这个人的全部作答。
+  const latest = db.prepare(`SELECT * FROM listening_attempts INDEXED BY idx_listening_attempts_question WHERE user_id = ? AND family = ? AND paper_id = ? AND question_id = ?
     ORDER BY attempted_at DESC, rowid DESC LIMIT 1`).get(userId, family, paperId, questionId)
-  const counts = db.prepare(`SELECT COUNT(*) AS attempts, COALESCE(SUM(correct = 0), 0) AS wrongs FROM listening_attempts
-    WHERE user_id = ? AND family = ? AND paper_id = ? AND question_id = ?`).get(userId, family, paperId, questionId)
+  const counts = db.prepare(`SELECT COUNT(*) AS attempts, COALESCE(SUM(correct = 0), 0) AS wrongs
+    FROM listening_attempts INDEXED BY idx_listening_attempts_question WHERE user_id = ? AND family = ? AND paper_id = ? AND question_id = ?`).get(userId, family, paperId, questionId)
   // 最近一次在网站上核对的作答（自记错题不算）：「我的进展」按它数做对 / 做过。
-  const practice = db.prepare(`SELECT correct, attempted_at FROM listening_attempts WHERE user_id = ? AND family = ? AND paper_id = ?
+  const practice = db.prepare(`SELECT correct, attempted_at FROM listening_attempts INDEXED BY idx_listening_attempts_question WHERE user_id = ? AND family = ? AND paper_id = ?
     AND question_id = ? AND source = 'practice' AND correct IS NOT NULL ORDER BY attempted_at DESC, rowid DESC LIMIT 1`)
     .get(userId, family, paperId, questionId)
   const dictation = db.prepare(`SELECT id, source_asset_version, dictated_at, cause FROM listening_dictations
@@ -226,7 +227,9 @@ export function recomputeQuestion(db, userId, family, paperId, questionId, label
  * 自记错题不算练习。听写按这段材料里的题数；只听（伴听 replay）按 session 数。
  */
 export function recomputeUnit(db, userId, family, paperId, unitId) {
-  const rows = db.prepare(`SELECT COALESCE(session_id, 'at:' || attempted_at) AS batch, attempted_at, correct FROM listening_attempts
+  // INDEXED BY：不写的话查询规划器为了省排序会走 (user_id, attempted_at) 索引，把这个人的全部作答扫一遍。
+  const rows = db.prepare(`SELECT COALESCE(session_id, 'at:' || attempted_at) AS batch, attempted_at, correct
+    FROM listening_attempts INDEXED BY idx_listening_attempts_material
     WHERE user_id = ? AND family = ? AND paper_id = ? AND segment_id = ? AND source = 'practice' AND correct IS NOT NULL
     ORDER BY attempted_at, rowid`).all(userId, family, paperId, unitId)
   const dictations = db.prepare(`SELECT COUNT(*) AS n, MAX(dictated_at) AS last FROM listening_dictations d

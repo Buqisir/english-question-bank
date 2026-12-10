@@ -28,10 +28,19 @@ export function labelLookup(snapshot) {
   }
 }
 
+/**
+ * 读请求里最多替一个人重算这么多行日志（实测 1 万行整人重算约 170 ms，内存库）。超过的先照旧读，
+ * 下次这个人写入时（写入发现状态过期会整人重算）再算，不让一次读页面卡住整个服务。
+ */
+export const READ_REBUILD_MAX_ROWS = 5000
+
 /** 路由用：读之前保证这个人的状态是按现在的规则和标签算的。openWritable 只在要重算时才打开可写库。 */
-export function ensureFreshState(db, userId, snapshot, openWritable) {
+export function ensureFreshState(db, userId, snapshot, openWritable, { maxRows = READ_REBUILD_MAX_ROWS } = {}) {
   const labelsVersion = labelsVersionOf(snapshot)
   if (stateIsCurrent(db, userId, labelsVersion)) return false
+  const rows = db.prepare(`SELECT (SELECT COUNT(*) FROM listening_attempts WHERE user_id = ?)
+    + (SELECT COUNT(*) FROM listening_dictations WHERE user_id = ?) AS n`).get(userId, userId).n
+  if (rows > maxRows) return false
   const writable = openWritable()
   try { return refreshUserStateIfStale(writable, userId, { labelOf: labelLookup(snapshot), labelsVersion }) }
   finally { writable.close?.() }

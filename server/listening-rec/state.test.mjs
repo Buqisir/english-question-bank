@@ -200,6 +200,9 @@ test('labels change: the next read recomputes stem types and skills for that per
   assert.equal(skillStates(db, 'u1').stem[0].key, 'opinion')
   assert.equal(db.prepare('SELECT stem_type FROM question_state').get().stem_type, 'opinion')
   assert.equal(ensureFreshState(db, 'u2', after, writable(db)), false, 'nobody else to recompute')
+  const big = snapshotOf('v3')
+  assert.equal(ensureFreshState(db, 'u1', big, writable(db), { maxRows: 0 }), false, 'too much log for a read: left to the next write')
+  assert.equal(db.prepare('SELECT labels_version FROM practice_state_meta').get().labels_version, labelsVersionOf(after))
   // 写入时发现状态是旧标签算的：整人重算，不留半新半旧。
   recordAttemptBatch(db, 'u1', [q('p1', 1, { choice: 'B', correct: false })], { labelOf: labelLookup(before), labelsVersion: labelsVersionOf(before) })
   assert.deepEqual(skillStates(db, 'u1').stem.map(cell => [cell.key, cell.seen]), [['detail', 2]], 'q3 counted again under v1 labels')
