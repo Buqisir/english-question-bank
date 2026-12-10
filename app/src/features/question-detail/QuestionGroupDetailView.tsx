@@ -340,7 +340,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
 
   // 报告问题（社区共建 T3）：打开的对话框，和提交后演一次的致谢时刻。
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
-  const [reportThanks, setReportThanks] = useState<{ token: string; label: string } | null>(null)
+  const [reportThanks, setReportThanks] = useState<{ token: string; label: string; keptInCove: boolean } | null>(null)
 
   // ── 一张纸：async 挂载（confirmed Canonical Consumption only） ───────
   const paperId = selectedDetail?.canonicalPaperId
@@ -590,11 +590,11 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     <div className="detail-view">
       {reportTarget && <ReportProblemDialog key={`${reportTarget.paperId}:${reportTarget.groupId}`} target={reportTarget}
         onClose={() => setReportTarget(null)}
-        onSubmitted={({ id, label }) => {
+        onSubmitted={({ id, label, keepsake }) => {
           setReportTarget(null)
-          setReportThanks({ token: `${id}:${Date.now()}`, label })
+          setReportThanks({ token: `${id}:${Date.now()}`, label, keptInCove: Boolean(keepsake) })
         }} />}
-      <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label}
+      <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label} keptInCove={reportThanks?.keptInCove}
         onClose={() => setReportThanks(null)} />
       <Button className="detail-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBack}>
         返回找题

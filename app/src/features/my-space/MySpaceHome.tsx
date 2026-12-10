@@ -39,6 +39,8 @@ export type MySpaceHomeNav = {
   onOpenDrafts: () => void
   onOpenDraft: (draftPaperId: string) => void
   onOpenPdfs: () => void
+  /** 小海湾整页（人文关怀 K1）。 */
+  onOpenCove?: () => void
 }
 
 export type MySpaceHomeProps = {
@@ -65,6 +67,7 @@ const href = {
   drafts: '?view=my-space&spaceSection=drafts',
   draft: (id: string) => `?view=draft-paper&draftPaperId=${encodeURIComponent(id)}`,
   pdfs: '?view=my-space&spaceSection=files',
+  cove: '?view=my-space&spaceSection=cove',
 }
 
 type LineProps = {
@@ -354,6 +357,20 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
 
             {/* 我的进展（二期）：「做技能条和我的进展」线程的 MyProgressSection 挂在这里，
                 props 是 listening={overview.progress.listening ?? null}。没有作答数据时整层不出。 */}
+
+            {/* 小海湾（人文关怀 K1）：三层下面一条，只有入口，没有数字、红点或「新」（八条底线：不催）。
+                K2 的 CoveScene 矮条（约 96px，只有画）上线后换掉这一行，数据用 overview.cove。 */}
+            {overview.cove && nav.onOpenCove && (
+              <section className="my-space-layer my-space-cove" aria-label={copy.cove}>
+                <RowList className="my-space-cove-list">
+                  <Row padding="home" className="my-space-line my-space-line--no-icon"
+                    action={{ kind: 'link', label: copy.cove, href: href.cove, onNavigate: nav.onOpenCove }}>
+                    <span className="my-space-line-text"><span className="my-space-line-title">{copy.cove}</span></span>
+                    <span className="my-space-line-chevron" aria-hidden="true"><ChevronRight size={16} /></span>
+                  </Row>
+                </RowList>
+              </section>
+            )}
           </>
         )}
       </main>

@@ -37,6 +37,9 @@ export const THANKS_LINES: Record<ThanksKind, readonly string[]> = {
   ],
 }
 
+/** 这次真的递了一件纪念物进小海湾时，感谢语下面加的一行（人文关怀 K1）。只陈述，不带数字、不引导去看。 */
+export const THANKS_KEPT_IN_COVE = '收进小海湾了'
+
 /** 按种子取一句；同一种子总是同一句（调用处可传报告编号，测试里稳定）。 */
 export function thanksLine(kind: ThanksKind, seed: string | number = Date.now()): string {
   const lines = THANKS_LINES[kind]

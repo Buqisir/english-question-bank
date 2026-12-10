@@ -1,6 +1,7 @@
 // 成员纠错（社区共建 C3，T3，2026-12-10）：页面用到的接口。服务器在 server/community/reportRoutes.mjs。
 import { requestJson } from '../../services/httpClient.ts'
 import { shortPaperName } from '../../concierge/paperShortName.ts'
+import { timeZoneHeaders } from '../cove/coveApi.ts'
 
 export type MemberReportKind = 'answer' | 'text' | 'audio' | 'layout' | 'analysis'
 export type MemberReportPart = 'stem' | 'option' | 'passage' | 'transcript' | 'answer' | 'analysis' | 'other'
@@ -40,7 +41,10 @@ export type MemberReportEcho = {
 const JSON_POST = { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' } } as const
 
 export function submitMemberReport(input: MemberReportInput) {
-  return requestJson<{ id: string; merged: boolean }>('/api/community/reports', { ...JSON_POST, body: JSON.stringify(input) })
+  // keepsake：只在服务器真的递了一枚扇贝时有（同日同卷只一枚，合并进已有报告的不递），致谢里据此加「收进小海湾了」。
+  return requestJson<{ id: string; merged: boolean; keepsake?: { kind: 'scallop' } | null }>('/api/community/reports', {
+    ...JSON_POST, headers: { ...JSON_POST.headers, ...timeZoneHeaders() }, body: JSON.stringify(input),
+  })
 }
 
 export function readMemberReportEchoes(signal?: AbortSignal) {

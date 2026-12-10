@@ -35,6 +35,7 @@ export const mySpaceCopy = {
   draftsMeta: (count: number) => `${count} 份`,
   draftItems: (count: number) => (count ? `${count} 个题组` : '空卷'),
   pdfs: '已保存的 PDF',
+  cove: '小海湾',
   pdfsMeta: (count: number) => `${count} 份`,
   pdfPages: (count: number) => `${count} 页`,
   boardEmpty: {

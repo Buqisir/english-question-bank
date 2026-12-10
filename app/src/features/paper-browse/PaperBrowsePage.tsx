@@ -1561,7 +1561,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [lectureSelection, setLectureSelection] = useState<LectureSelection | null>(null)
   // 成员纠错（社区共建 T3）：打开的报告对话框，和提交后演一次的致谢时刻。
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
-  const [reportThanks, setReportThanks] = useState<{ token: string; label: string } | null>(null)
+  const [reportThanks, setReportThanks] = useState<{ token: string; label: string; keptInCove: boolean } | null>(null)
   const [openReadingOverviewGroupIds, setOpenReadingOverviewGroupIds] = useState<Set<string>>(
     () => new Set(),
   )
@@ -5025,11 +5025,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             listen: recorded[0] && { paperId: mistakeSelection.paperId, questionId: recorded[0].questionId } })} />}
       {reportTarget && <ReportProblemDialog key={`${reportTarget.paperId}:${reportTarget.groupId}`} target={reportTarget}
         onClose={() => setReportTarget(null)}
-        onSubmitted={({ id, label }) => {
+        onSubmitted={({ id, label, keepsake }) => {
           setReportTarget(null)
-          setReportThanks({ token: `${id}:${Date.now()}`, label })
+          setReportThanks({ token: `${id}:${Date.now()}`, label, keptInCove: Boolean(keepsake) })
         }} />}
-      <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label}
+      <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label} keptInCove={reportThanks?.keptInCove}
         onClose={() => setReportThanks(null)} />
       {notebookSourceKey && <Toast message={notebookReceipt?.key === notebookSourceKey ? notebookReceipt.message : null}
         kind="success" token={notebookReceipt} duration={notebookReceipt?.listen ? 8000 : 5000} onClose={() => setNotebookReceipt(null)}

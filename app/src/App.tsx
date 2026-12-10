@@ -55,6 +55,7 @@ const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaper
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
 const MySpaceHome = lazy(() => import('./features/my-space/MySpaceHome').then(module => ({ default: module.MySpaceHome })))
 const DraftShelfPage = lazy(() => import('./features/my-space/DraftShelfPage').then(module => ({ default: module.DraftShelfPage })))
+const CovePage = lazy(() => import('./features/cove/CovePage').then(module => ({ default: module.CovePage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
 const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then(module => ({ default: module.AdminWorkbench })))
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
@@ -1429,6 +1430,20 @@ function App() {
     )
   }
 
+  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。
+  if (view === 'my-space' && route.spaceSection === 'cove') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CovePage
+          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          onBack={mySpaceOnBackToWorkbench}
+          onOpenHome={openMySpace}
+          onOpenPaper={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
+        />
+      </Suspense>
+    )
+  }
+
   // 个人空间首页（第一期）：没有分区时是三层首页；PDF 文件柜（files）和听力题本（listening-notebooks）是它下面的子页。
   if (view === 'my-space' && !route.spaceSection) {
     return (
@@ -1455,6 +1470,7 @@ function App() {
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
             onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
             onOpenPdfs: openMySpaceFiles,
+            onOpenCove: () => navigate('my-space', { spaceSection: 'cove' }),
           }}
         />
       </Suspense>

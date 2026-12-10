@@ -255,7 +255,7 @@ export function markKeepsakesSeen(db, userId, ids, now = new Date()) {
 }
 
 /**
- * 扇贝的后续：同一本地日、同一份卷、这个人的报告里，有修好（fixed）且那个版本已经公开的，就给 { kind: 'fixed', at }。
+ * 扇贝的后续：同一本地日、同一份卷、这个人的报告里，有修好（fixed）且那个版本已经公开的，就给 { kind: 'fixed', at, day }（day 是那个人的本地日）。
  * at = 结案时间和该版本最早公开时间里较晚的那个。livePublication(paperId, version) → { at } | null。
  */
 export function scallopFollowUps(db, userId, { livePublication }) {
@@ -275,6 +275,6 @@ export function scallopFollowUps(db, userId, { livePublication }) {
       const at = [report.resolved_at, live.at].filter(Boolean).sort().at(-1) ?? null
       if (!best || (at && at < best)) best = at
     }
-    return best ? { kind: 'fixed', at: best } : null
+    return best ? { kind: 'fixed', at: best, day: keepsakeDay(best, row.time_zone) } : null
   }
 }

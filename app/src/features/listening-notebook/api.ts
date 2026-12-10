@@ -2,6 +2,7 @@ import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import type { DictationCause, DictationMissed, DictationMode } from '../../../../shared/listening-rec/dictation.mjs'
 import type { ListeningMaterialAnalysis, ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
+import { timeZoneHeaders } from '../cove/coveApi.ts'
 
 export type Notebook = {
   id: string
@@ -242,7 +243,7 @@ export async function readSimilarMaterial(card: SimilarCard, signal?: AbortSigna
 
 export async function recordListeningAttempts(items: AttemptItem[]) {
   return readResponse<{ recorded: number; answeredCorrectly?: string[] }>(await apiFetchKeepingNetworkErrors('/api/listening-attempts', {
-    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
+    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', ...timeZoneHeaders() }, body: JSON.stringify({ items }),
   }))
 }
 
