@@ -5,7 +5,9 @@
 // Owner 2026-12-10: a cloud environment snapshot kept server/node_modules from an older
 // lock file, and local Review answered 500 until someone ran npm ci and restarted it.
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import path from 'node:path'
 
 export const STAMP_NAME = '.eqb-deps.sha256'
@@ -66,4 +68,29 @@ export function writeStamp(root, tree, expected) {
 // One value for "the dependencies a process was started with", recorded by local Review.
 export function installedStamps(root) {
   return DEPENDENCY_TREES.map((tree) => `${tree.name}:${installedStamp(root, tree) ?? '-'}`).join(' ')
+}
+
+// .agents/setup installs Node 24 under ~/.local/node-24 and builds node_modules with it, while
+// some cloud shells still put Node 22 first on PATH. The stamp includes the Node ABI, so running
+// under another Node would reinstall back and forth (review 2026-12-10): re-run under Node 24.
+export function preferredNodeBin(home = homedir()) {
+  const bin = path.join(home, '.local/node-24/bin')
+  return existsSync(path.join(bin, 'node')) ? bin : null
+}
+
+// Re-executes the current script under the preferred Node, with its bin first on PATH (npm, pnpm,
+// corepack). Returns only when already running under it or when there is none.
+export function reexecUnderPreferredNode(script, args) {
+  const bin = preferredNodeBin()
+  if (!bin || realpathSync(process.execPath) === realpathSync(path.join(bin, 'node'))) {
+    if (bin && !(process.env.PATH || '').split(path.delimiter).includes(bin)) {
+      process.env.PATH = `${bin}${path.delimiter}${process.env.PATH || ''}`
+    }
+    return
+  }
+  const result = spawnSync(path.join(bin, 'node'), [script, ...args], {
+    stdio: 'inherit',
+    env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH || ''}` },
+  })
+  process.exit(result.status ?? 1)
 }

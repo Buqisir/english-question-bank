@@ -11,7 +11,10 @@
 // npm ci and then local-review down/up by hand.
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
-import { dependencyStatus, writeStamp } from './lib/dependencyStamp.mjs'
+import { fileURLToPath } from 'node:url'
+import { dependencyStatus, reexecUnderPreferredNode, writeStamp } from './lib/dependencyStamp.mjs'
+
+reexecUnderPreferredNode(fileURLToPath(import.meta.url), process.argv.slice(2))
 
 const root = path.resolve(import.meta.dirname, '..')
 const args = new Set(process.argv.slice(2))
@@ -25,32 +28,38 @@ for (const arg of args) {
 const status = dependencyStatus(root)
 const stale = status.filter((entry) => entry.stale)
 for (const entry of status) {
-  console.log(`[ensure-deps] ${entry.tree.name}: ${entry.reason}`)
+  console.error(`[ensure-deps] ${entry.tree.name}: ${entry.reason}`)
 }
 if (args.has('--check')) process.exit(stale.length ? 1 : 0)
 if (!stale.length) process.exit(0)
 
+let failed = false
+let reinstalled = false
 for (const entry of stale) {
   const [command, commandArgs] = entry.tree.install
-  console.log(`[ensure-deps] ${entry.tree.name}: ${command} ${commandArgs.join(' ')}`)
+  console.error(`[ensure-deps] ${entry.tree.name}: ${command} ${commandArgs.join(' ')}`)
   const result = spawnSync(command, commandArgs, {
-    cwd: root, stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, CI: 'true' },
+    // Progress goes to stderr: stdout of a SessionStart hook lands in the session's context.
+    cwd: root, stdio: ['ignore', 2, 2], env: { ...process.env, CI: 'true' },
   })
   if (result.status !== 0) {
     console.error(`[ensure-deps] ${entry.tree.name} install failed (${result.error?.message ?? `exit ${result.status}`})`)
-    process.exit(1)
+    failed = true
+    break
   }
   writeStamp(root, entry.tree, entry.expected)
+  reinstalled = true
 }
 
-// A local Review started before the reinstall still runs the old modules: restart it.
-if (!args.has('--no-restart')) {
+// A local Review started before the reinstall still runs the old modules: restart it, also when a
+// later tree failed after an earlier one was already replaced under it.
+if (reinstalled && !args.has('--no-restart')) {
   const localReview = path.join(root, 'scripts/import-pipeline/local-review.mjs')
   const probe = spawnSync(process.execPath, [localReview, 'status'], { cwd: root, encoding: 'utf8' })
   if (probe.status === 0 && /"apiAlive":\s*true/u.test(probe.stdout)) {
-    console.log('[ensure-deps] restarting local Review on the new dependencies')
+    console.error('[ensure-deps] restarting local Review on the new dependencies')
     for (const step of ['down', 'up']) {
-      const result = spawnSync(process.execPath, [localReview, step], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] })
+      const result = spawnSync(process.execPath, [localReview, step], { cwd: root, stdio: ['ignore', 2, 2] })
       if (result.status !== 0) {
         console.error(`[ensure-deps] local-review ${step} failed; run it by hand`)
         process.exit(1)
@@ -58,4 +67,5 @@ if (!args.has('--no-restart')) {
     }
   }
 }
-console.log('[ensure-deps] ready')
+if (failed) process.exit(1)
+console.error('[ensure-deps] ready')
