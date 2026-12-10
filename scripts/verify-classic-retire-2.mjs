@@ -81,7 +81,8 @@ assert(
 // Kept owner-only, bank-editable control: 编辑 (低频纠错运维, D1/C3).
 assert(
   '编辑 button requires owner and canEdit (openEditEntry entry)',
-  /isOwnerView && selectedDetail\.canEdit && \([\s\S]{0,400}onSelect: \(\) => onEdit\(selectedDetail\)/.test(detailView),
+  // 2026-12-10 社区共建 T3：「⋯」对成员开放（只有「报告问题」），编辑、删除这两项仍要 isOwnerView && canEdit 才放进菜单。
+  /isOwnerView && selectedDetail\.canEdit (?:&& \(|\? \[)[\s\S]{0,400}onSelect: \(\) => onEdit\(selectedDetail\)/.test(detailView),
 )
 
 // Retired 现场生产 controls (D2/C1) — must be ABSENT now.
@@ -160,7 +161,7 @@ assert(
 // to ConciergeGroupRowMenu tone:'danger', gated by both isOwnerView and canEdit.
 assert(
   '删除 button requires owner and canEdit (kept, C3)',
-  /isOwnerView && selectedDetail\.canEdit && \([\s\S]*?tone: 'danger'[\s\S]*?onSelect: \(\) => onDelete\(selectedDetail\)/.test(detailView),
+  /isOwnerView && selectedDetail\.canEdit (?:&& \(|\? \[)[\s\S]*?tone: 'danger'[\s\S]*?onSelect: \(\) => onDelete\(selectedDetail\)/.test(detailView),
 )
 assert(
   '已绑定话题标签展示 stays unconditional (member-visible, C2)',

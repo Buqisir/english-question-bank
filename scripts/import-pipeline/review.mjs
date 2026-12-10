@@ -907,6 +907,20 @@ export async function listReviewPapers() {
   return (await api('/api/import-agent-reviews')).papers
 }
 
+// 成员纠错（社区共建 T3，2026-12-10）：返修环每轮前拉这张卷还没结案的成员报告，返修后按结果结案。
+// 只认 import_agent 账号；纯函数和走查行的转换在 lib-member-reports.mjs。
+export async function listMemberReports(paperId) {
+  return (await api(`/api/import-agent-member-reports?status=open&paperId=${encodeURIComponent(paperId)}`)).items
+}
+
+export async function resolveMemberReports({ ids, outcome, fixedInSourceVersion = null, resolutionNote = '' }) {
+  return api('/api/import-agent-member-reports/resolve', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ids, outcome, fixedInSourceVersion, resolutionNote }),
+  })
+}
+
 export async function reviewCandidate(paperId, requestedRevisionId) {
   const status = await api(`/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}`,
     {}, { allowNotFound: true })

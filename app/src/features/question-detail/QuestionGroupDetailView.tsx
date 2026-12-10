@@ -29,6 +29,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import type { PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import {
+  AlertTriangle,
   ArrowLeft,
   ReadingAnalysis,
   Eye,
@@ -45,6 +46,9 @@ import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
 import { buildPaperBrowseLectureHref } from '../../concierge/paperSurfaceHref'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
+import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
+import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
+import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
@@ -336,6 +340,10 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     onSimilarCards,
   } = props
 
+  // 报告问题（社区共建 T3）：打开的对话框，和提交后演一次的致谢时刻。
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
+  const [reportThanks, setReportThanks] = useState<{ token: string; label: string } | null>(null)
+
   // ── 一张纸：async 挂载（confirmed Canonical Consumption only） ───────
   const paperId = selectedDetail?.canonicalPaperId
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
@@ -590,6 +598,14 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
 
   return (
     <div className="detail-view">
+      {reportTarget && <ReportProblemDialog key={`${reportTarget.paperId}:${reportTarget.groupId}`} target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onSubmitted={({ id, label }) => {
+          setReportTarget(null)
+          setReportThanks({ token: `${id}:${Date.now()}`, label })
+        }} />}
+      <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label}
+        onClose={() => setReportThanks(null)} />
       <Button className="detail-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBack}>
         返回找题
       </Button>
@@ -695,24 +711,47 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                   相似篇章
                 </Button>
               )}
-              {isOwnerView && selectedDetail.canEdit && (
+              {/* 「⋯」：登录成员都有「报告问题」（社区共建 T3，只对已上线的卷）；编辑、删除仍只给 Owner，服务器照旧检查权限。 */}
+              {(selectedDetail.canonicalPaperId || (isOwnerView && selectedDetail.canEdit)) && (
                 <div className="peek-actions-menu">
                   <Menu
                     label="更多操作"
                     items={[
-                      {
-                        key: 'edit',
-                        label: '编辑',
-                        icon: <Pencil size={16} aria-hidden="true" />,
-                        onSelect: () => onEdit(selectedDetail),
-                      },
-                      {
-                        key: 'delete',
-                        label: '删除',
-                        icon: <Trash size={16} aria-hidden="true" />,
-                        tone: 'danger',
-                        onSelect: () => onDelete(selectedDetail),
-                      },
+                      ...(selectedDetail.canonicalPaperId ? [{
+                        key: 'report',
+                        label: '报告问题',
+                        icon: <AlertTriangle size={16} aria-hidden="true" />,
+                        restoreFocus: false,
+                        onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => setReportTarget({
+                          paperId: selectedDetail.canonicalPaperId!,
+                          groupId: selectedDetail.id,
+                          paperTitle: reportPaperTitle(selectedDetail.paperName),
+                          groupTitle: selectedDetail.section || selectedDetail.passageTitle,
+                          questions: selectedDetail.questions.map(question => ({
+                            questionId: question.id,
+                            questionNo: question.questionNo,
+                            options: question.options.map(option => option.label),
+                          })),
+                          listening: selectedDetail.groupType === 'listening',
+                          view: 'detail',
+                          trigger,
+                        }),
+                      }] : []),
+                      ...(isOwnerView && selectedDetail.canEdit ? [
+                        {
+                          key: 'edit',
+                          label: '编辑',
+                          icon: <Pencil size={16} aria-hidden="true" />,
+                          onSelect: () => onEdit(selectedDetail),
+                        },
+                        {
+                          key: 'delete',
+                          label: '删除',
+                          icon: <Trash size={16} aria-hidden="true" />,
+                          tone: 'danger' as const,
+                          onSelect: () => onDelete(selectedDetail),
+                        },
+                      ] : []),
                     ]}
                   />
                 </div>
