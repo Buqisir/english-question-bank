@@ -146,8 +146,9 @@ export function CoveScene({
   // 远处的巨藻（淡）
   const farKelp: [number, number, number, number, string, number, number, number][] = [[352, 150, 40, 300, COVE.kelpFar, 0.55, 7.5, -2], [322, 190, 34, 260, COVE.kelpFarther, 0.5, 9, -5]]
   if (wide) farKelp.push([640, 170, 40, 300, COVE.kelpFar, 0.5, 8.5, -3], [700, 200, 34, 260, COVE.kelpFarther, 0.45, 9.5, -6])
-  farKelp.forEach(([x, y, w, h, c, o, d, dl], i) => mover(lay(`fk${i}`, x, y, w, h, '0 0 40 300', <Kelp c1={c} c2={c} />,
-    { cls: 'eqb-cove-sway', style: { '--d': `${d}s`, '--o': `${dl}s`, '--a': '1.2deg', opacity: o } })))
+  const farLayers: ReactNode[] = []
+  farKelp.forEach(([x, y, w, h, c, o, d, dl], i) => { movers += 1; farLayers.push(lay(`fk${i}`, x, y, w, h, '0 0 40 300', <Kelp c1={c} c2={c} />,
+    { cls: 'eqb-cove-sway', style: { '--d': `${d}s`, '--o': `${dl}s`, '--a': '1.2deg', opacity: o } })) })
   if (wide) mover(lay('k2', 712, 250, 54, 250, '0 0 40 300', <Kelp c1={COVE.deepMint} c2={COVE.mint} />,
     { cls: 'eqb-cove-sway', style: { '--d': '9s', '--o': '-4s', '--a': '1.5deg' }, tap: { type: 'life', key: 'kelp' } }))
   // 近处的巨藻（常住）
@@ -320,13 +321,17 @@ export function CoveScene({
           </g>
         </svg>
 
+        {glintLayers}
+        {farLayers}
+        {/* 雾天的浓雾只盖远景和水面（排在岸石、纪念物前面画），纪念物在什么天气里都认得出 */}
+        {weather.state === 'fog' && <div className="eqb-cove-fog" />}
         <div className="eqb-cove-tod" data-tod={tod} />
         {night && <div className="eqb-cove-moon" />}
         {weather.state !== 'clear' && weather.state !== 'wind' && <div className="eqb-cove-wx" data-wx={weather.state} />}
         {clouds && ([['4%', '7%', '34%', '0s'], ['46%', '13%', '40%', '-30s'], ['70%', '4%', '28%', '-55s']] as const).map(([left, top, width, o], i) => (
           <svg key={`cl${i}`} className="eqb-cove-cloud" style={{ left, top, width, '--o': o } as CSSProperties} viewBox="0 0 120 40">
-            <g fill="#fff"><ellipse cx="38" cy="26" rx="30" ry="12" /><ellipse cx="62" cy="18" rx="26" ry="15" /><ellipse cx="88" cy="27" rx="24" ry="10" /></g>
-            <ellipse cx="62" cy="31" rx="46" ry="6" fill={COVE.cloudShade} opacity=".6" />
+            <g fill={weather.state === 'cloudy' ? '#fff' : COVE.cloudShade}><ellipse cx="38" cy="26" rx="30" ry="12" /><ellipse cx="62" cy="18" rx="26" ry="15" /><ellipse cx="88" cy="27" rx="24" ry="10" /></g>
+            <ellipse cx="62" cy="31" rx="46" ry="6" fill={weather.state === 'cloudy' ? COVE.cloudShade : COVE.rockLight} opacity=".6" />
           </svg>
         ))}
         {(weather.state === 'rain' || weather.state === 'snow') && <div className="eqb-cove-fall" data-kind={weather.state} />}
@@ -364,13 +369,12 @@ export function CoveScene({
           <g fill={COVE.pebbleTop}><ellipse cx="291" cy="472" rx="5" ry="2.6" /><ellipse cx="321" cy="490" rx="6" ry="2.4" /><ellipse cx="367" cy="484" rx="5" ry="2.4" /></g>
         </svg>
 
-        {glintLayers}
         {layers}
         {objectsLayer}
         {rings}
       </div>
-      <Button className="eqb-cove-still" tone="solid" size="sm" icon={still ? <Play size={16} /> : <Pause size={16} />}
-        aria-pressed={still} onClick={toggleStill}>{still ? '动起来' : '静止'}</Button>
+      <Button className="eqb-cove-still" tone="strong" icon={still ? <Play size={16} /> : <Pause size={16} />}
+        aria-pressed={still} onClick={toggleStill}>{still ? '继续' : '静止'}</Button>
     </div>
   )
 }
