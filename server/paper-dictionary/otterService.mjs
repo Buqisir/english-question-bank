@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { agentPaperDetail } from '../agent-api/agentCatalog.mjs'
 import { publishedAgentSource } from '../agent-api/agentSources.mjs'
@@ -86,6 +87,8 @@ export function createOtterIndexService({
   const filePath = otterIndexPath(rootDir, env)
   const disabled = ['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_INDEX_ENABLED ?? '').toLowerCase())
   let index = null
+  let readDb = null
+  const failedAt = new Map()
   let entries = givenEntries
   let running = null
   let again = false
@@ -99,12 +102,14 @@ export function createOtterIndexService({
     if (Date.now() - checkedAt < 30_000) return null
     checkedAt = Date.now()
     if (!existsSync(filePath)) return null
-    const opened = openOtterIndex({ filePath })
-    if (!opened.ready && !ignoreEnabled) {
-      opened.close()
-      return null
+    // Check readiness read-only first, so a file the backfill is still filling is never locked here.
+    if (!ignoreEnabled) {
+      const probe = openOtterIndex({ filePath, readOnly: true })
+      const ready = probe.ready
+      probe.close()
+      if (!ready) return null
     }
-    index = opened
+    index = openOtterIndex({ filePath })
     return index
   }
 
@@ -136,12 +141,22 @@ export function createOtterIndexService({
     const live = new Set(refs.map(ref => ref.paper_id))
     const indexed = target.indexedPapers()
     const removed = [...indexed.keys()].filter(id => !live.has(id) && (!only || only.has(id)))
-    for (const paperId of removed) target.removePaper(paperId)
+    const touched = new Set()
+    for (const paperId of removed) {
+      for (const id of target.removePaper(paperId, { recompute: false }).touchedIds) touched.add(id)
+    }
     const todo = refs.filter(ref => {
       if (only && !only.has(ref.paper_id)) return false
       const have = indexed.get(ref.paper_id)
       const same = have && have.versionName === ref.version_name && have.publicationDigest === ref.publication_digest
         && have.matcherVersion === matcherVersion
+      if (same && have.status === 'failed') {
+        // A failed paper is retried at most once an hour until its version changes.
+        const key = `${ref.paper_id}@${ref.version_name}@${ref.publication_digest}`
+        if (Date.now() - (failedAt.get(key) ?? 0) < 60 * 60_000) return false
+        failedAt.set(key, Date.now())
+        return true
+      }
       return !same || have.visibility !== ref.visibility
     })
     const bulk = todo.length > BULK_THRESHOLD
@@ -151,7 +166,8 @@ export function createOtterIndexService({
       try {
         const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref)
         if (!paper) { result.skipped++; continue }
-        indexPaper(target, paper, { match, matcherVersion, recompute: !bulk })
+        const done = indexPaper(target, paper, { match, matcherVersion, recompute: false })
+        if (!bulk) await recomputeInChunks(target, done.touchedIds)
         result.indexed++
       } catch (error) {
         result.failed++
@@ -159,9 +175,10 @@ export function createOtterIndexService({
       }
       await sleep(pauseMs)
     }
+    if (!bulk) await recomputeInChunks(target, [...touched])
     const yearChanged = Number(target.meta('stats_from_year')) !== target.recentFrom()
     if (bulk || yearChanged) {
-      await recomputeInChunks(target, target.db.prepare('SELECT DISTINCT entry_id FROM occurrence').all().map(r => r.entry_id))
+      await recomputeInChunks(target, target.statEntryIds())
       target.setMeta('stats_from_year', target.recentFrom())
     }
     if (result.indexed || result.removed || result.failed) logger.info?.(`[otter-index] ${JSON.stringify(result)}`)
@@ -200,7 +217,15 @@ export function createOtterIndexService({
     return target[name](...args)
   }]))
   Object.defineProperty(facade, 'ready', { get: () => Boolean(current()?.ready) })
-  Object.defineProperty(facade, 'db', { get: () => current()?.db ?? null })
+  // Consumers get a separate read-only connection for their own SQL.
+  Object.defineProperty(facade, 'db', { get: () => {
+    if (!current()) return null
+    if (!readDb) {
+      readDb = new DatabaseSync(filePath, { readOnly: true, timeout: 2000 })
+      readDb.exec('PRAGMA query_only = ON')
+    }
+    return readDb
+  } })
   facade.writeSenseAnnotations = (rows, options) => {
     const target = current()
     if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
@@ -221,7 +246,9 @@ export function createOtterIndexService({
       clearTimeout(timer)
       clearInterval(interval)
       index?.close()
+      readDb?.close()
       index = null
+      readDb = null
     },
   }
 }

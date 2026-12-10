@@ -164,7 +164,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     const ids = [...new Set(entryIds)].filter(Boolean)
     const fromYear = recentFrom()
     const rowsFor = q(`SELECT o.entry_id, o.sense_id, o.group_type, o.paper_id, p.tier, p.year, p.visibility
-      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       WHERE o.entry_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'`)
     const write = () => {
       for (const entryId of ids) {
@@ -194,8 +194,14 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     return ids.length
   }
 
+  // Every entry that has rows or still has counts, so entries that lost all rows are cleared too.
+  function statEntryIds() {
+    return q('SELECT entry_id FROM occurrence UNION SELECT entry_id FROM entry_stat UNION SELECT entry_id FROM sense_stat')
+      .all().map(row => row.entry_id)
+  }
+
   function recomputeAllStats() {
-    const ids = q('SELECT DISTINCT entry_id FROM occurrence').all().map(row => row.entry_id)
+    const ids = statEntryIds()
     transaction(() => {
       db.exec('DELETE FROM entry_stat; DELETE FROM sense_stat;')
       recomputeStats(ids)
@@ -269,7 +275,8 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       const touched = [...new Set([...before, ...after])]
       if (recompute) recomputeStats(touched)
       setMeta('last_indexed_at', new Date(now()).toISOString())
-      return { touched: touched.length, occurrences: q('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(paper.paperId).n }
+      return { touched: touched.length, touchedIds: recompute ? [] : touched,
+        occurrences: q('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(paper.paperId).n }
     })
   }
 
@@ -279,20 +286,21 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     q('DELETE FROM stray_word WHERE paper_id = ?').run(paperId)
   }
 
-  function removePaper(paperId) {
+  function removePaper(paperId, { recompute = true } = {}) {
     return transaction(() => {
       const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paperId).map(r => r.entry_id)
       deletePaperRows(paperId)
       q('DELETE FROM paper_index WHERE paper_id = ?').run(paperId)
-      recomputeStats(before)
-      return { touched: before.length }
+      if (recompute) recomputeStats(before)
+      return { touched: before.length, touchedIds: recompute ? [] : before }
     })
   }
 
   function markPaperFailed(paper, error) {
     q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
         matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'failed', ?)
-      ON CONFLICT(paper_id) DO UPDATE SET status = 'failed', error = excluded.error, indexed_at = excluded.indexed_at`)
+      ON CONFLICT(paper_id) DO UPDATE SET status = 'failed', error = excluded.error, indexed_at = excluded.indexed_at,
+        visibility = excluded.visibility`)
       .run(paper.paperId, paper.versionName ?? '', paper.publicationDigest ?? '', paper.visibility ?? 'staff', paper.tier ?? 'mock',
         paper.year ?? null, paper.title ?? paper.paperId, paper.shortTitle ?? paper.paperId, paper.matcherVersion ?? '',
         new Date(now()).toISOString(), String(error?.message ?? error).slice(0, 500))
@@ -307,10 +315,13 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     const at = new Date(now()).toISOString()
     const write = () => {
       for (const input of rows) {
-        const block = input.blockKey ? q('SELECT * FROM block WHERE paper_id = ? AND block_key = ?').get(input.paperId, input.blockKey) : null
+        const block = input.blockKey ? q('SELECT * FROM block WHERE paper_id = ? AND block_key = ?').get(input.paperId, input.blockKey)
+          : q('SELECT * FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?').get(input.paperId, input.groupId, input.locator)
         const groupId = block?.group_id ?? input.groupId
         const locator = block?.locator ?? input.locator
-        if (!groupId || !locator || !input.entryId || !input.senseId || !Number.isInteger(input.sentence)) {
+        if (!groupId || !locator || !input.entryId || typeof input.senseId !== 'string'
+          || !input.senseId.startsWith(`${input.entryId}#`)
+          || ![input.sentence, input.start, input.end].every(Number.isInteger)) {
           rejected.push({ row: input, reason: 'incomplete' })
           continue
         }
@@ -355,6 +366,9 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         lists_json = excluded.lists_json, data_version = excluded.data_version`)
       for (const entry of entries.values()) {
         upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(entry.lists ?? []), String(entry.version ?? 0))
+      }
+      for (const { entry_id: id } of q('SELECT entry_id FROM entry').all()) {
+        if (!entries.has(id)) q('DELETE FROM entry WHERE entry_id = ?').run(id)
       }
       setMeta('entries_digest', String(version.length) + ':' + entries.size)
     })
@@ -532,7 +546,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       }
     },
     replacePaper, removePaper, markPaperFailed, recomputeStats, recomputeAllStats, writeSenseAnnotations, syncEntries,
-    indexedPapers, recentFrom,
+    indexedPapers, recentFrom, statEntryIds,
     listPaperOccurrences, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
     close() { db.close() },
   }

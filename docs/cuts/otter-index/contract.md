@@ -74,7 +74,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 // headword/kind/q 过滤由调用方用词条元数据做（q 搜索建议先用现有 otter search 得 entryIds 再传进来）。
 ```
 
-需要别的聚合：可以在自己的模块里对 `index.db`（只读句柄）写只读 SQL，按第 6 节的表；**不要写库**。写回义项走第 7 节。
+需要别的聚合：可以在自己的模块里对 `index.db`（单独的只读连接，`query_only`）写 SQL，按第 6 节的表；写回义项走第 7 节。**直接查表时可见范围和答案隔离要自己做**：`paper_index.visibility='staff'` 的卷只给 viewer.staff；`block.block_kind='answer'`、`occurrence.role='answer'` 的行和 `block.is_correct` 只给 viewer.answers；只算 `paper_index.status='indexed'` 的卷。
 
 ## 6. 表（SQLite，表设计不用 SQLite 特有功能，以后可原样搬 Postgres）
 
