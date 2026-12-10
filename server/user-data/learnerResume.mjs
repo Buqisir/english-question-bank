@@ -14,11 +14,10 @@
 // 合并规则见 shared/learner-resume/merge.mjs。
 // 以后「我的数据」导出 / 删除、账号删除都要覆盖这张表（deleteLearnerResume）。
 // 学习者是参数（个人空间五条边界）：函数都收 learnerId，路由现在只传本人。
-import { LEARNER_RESUME_KINDS, clampTouchedAt, pickNewer } from '../../shared/learner-resume/merge.mjs'
+import { LEARNER_RESUME_KINDS, RECENT_GROUP_CAP, clampTouchedAt, pickNewer } from '../../shared/learner-resume/merge.mjs'
 
-// 删行的规则放在这里（受保护的持久化路径），改它们要过持久化审查。
+// 删行的规则放在这里（受保护的持久化路径），改它们要过持久化审查。最近打开的 12 条和页面共用 shared 的 RECENT_GROUP_CAP。
 // 作答上限放宽到 2000：墓碑很小，上限太紧会先删掉墓碑，离线设备补推的旧草稿就可能复活。
-export const RECENT_GROUP_CAP = 12
 export const LISTENING_ANSWER_CAP = 2000
 export const LISTENING_ANSWER_TTL_DAYS = 90
 
@@ -51,6 +50,9 @@ function rowCopy(row) {
  * 返回每条最后留下的那份（页面现在不用它，下次打开时 GET 再合并）。
  */
 export function writeLearnerResume(db, learnerId, items, now = new Date()) {
+  for (const item of items) {
+    if (!LEARNER_RESUME_KINDS.includes(item.kind)) throw new Error(`unknown learner resume kind ${item.kind}`)
+  }
   const updatedAt = now.toISOString()
   const read = db.prepare(`SELECT value_json, touched_at, updated_at FROM learner_resume_items
     WHERE user_id = ? AND kind = ? AND scope = ? AND item_key = ?`)
