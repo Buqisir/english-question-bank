@@ -73,7 +73,9 @@ export function listeningReader({ paperAssetsDir, connectedSpeechStore }) {
         accent.set(id, segment.accent)
       }
     }
-    return { sentences, marks, accent, audioUrl: `/paper-assets/${paperId}/latest/listening/playback.mp3` }
+    // 录音和讲评取自同一个发布目录（latest 或 versions/vN），时间才对得上。
+    const dir = path.relative(paperAssetsDir, paths.baseDir).split(path.sep).join('/')
+    return { sentences, marks, accent, audioUrl: `/paper-assets/${dir}/listening/playback.mp3` }
   }
 }
 
@@ -85,32 +87,50 @@ export function createOtterInsightRoutes() {
     send(response, 503, { error: '词典索引还没启用' })
     return false
   }
+  // 词条级统计按「词条 + 可见范围 + 索引最后更新时间」缓存，索引一变就失效。
+  const cache = new Map()
+  const cached = (context, key, compute) => {
+    const stamp = context.otterIndex.db?.prepare("SELECT value FROM meta WHERE key = 'last_indexed_at'").get()?.value ?? ''
+    const full = `${key}\u0000${stamp}`
+    if (cache.has(full)) return cache.get(full)
+    const value = compute()
+    if (cache.size >= 2000) cache.delete(cache.keys().next().value)
+    cache.set(full, value)
+    return value
+  }
   const guard = (handler) => ({ response, match, url, context }) => {
     try {
       if (!ready(context, response)) return
-      handler({ response, match, url, context, viewer: otterViewerFromRequest(context), meta: metaFor(context) })
+      handler({ response, match, url, context, viewer: otterViewerFromRequest(context), meta: metaFor(context), cached })
     } catch (error) {
       send(response, error.status || 500, { error: error.status ? error.message : '词典暂不可用' })
     }
   }
+  const decode = value => {
+    try { return decodeURIComponent(value) } catch { throw Object.assign(new Error('地址编码不对'), { status: 400 }) }
+  }
   const entryParam = match => {
-    const id = decodeURIComponent(match[1])
+    const id = decode(match[1])
     if (!ENTRY.test(id)) throw Object.assign(new Error('词条编号不对'), { status: 400 })
     return id
   }
   return [
     defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/difficulty$/, guard(({ response, match, context, viewer, meta }) => {
-      const paperId = decodeURIComponent(match[1])
+      const paperId = decode(match[1])
       if (!ID.test(paperId)) return send(response, 400, { error: 'paperId 格式不对' })
       const result = passageDifficulty(context.otterIndex, paperId, { viewer, known: meta.known })
       send(response, result ? 200 : 404, result ?? { error: '没有这份卷的索引' })
     })),
-    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, context, viewer, meta }) => {
-      const result = collocations(context.otterIndex, entryParam(match), { viewer, headwordOf: meta.headwordOf })
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, context, viewer, meta, cached }) => {
+      const id = entryParam(match)
+      const result = cached(context, `colloc:${id}:${viewer.staff}`,
+        () => collocations(context.otterIndex, id, { viewer, headwordOf: meta.headwordOf }))
       send(response, 200, { ...result, before: result.before.map(item => brief(meta, item)), after: result.after.map(item => brief(meta, item)) })
     })),
-    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/co-options$/, guard(({ response, match, context, viewer, meta }) => {
-      const result = clozeCoOptions(context.otterIndex, entryParam(match), { viewer, posOf: meta.posOf })
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/co-options$/, guard(({ response, match, context, viewer, meta, cached }) => {
+      const id = entryParam(match)
+      const result = cached(context, `co:${id}:${viewer.staff}`,
+        () => clozeCoOptions(context.otterIndex, id, { viewer, posOf: meta.posOf }))
       send(response, 200, { ...result, items: result.items.map(item => brief(meta, item)) })
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/heard$/, guard(({ response, match, context, viewer }) => {

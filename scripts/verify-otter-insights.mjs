@@ -15,6 +15,7 @@ import {
   clozeCoOptions, collocations, familyBase, heardSentences, lexicalSuspects, logDice, passageDifficulty, withinOneEdit,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
+import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
 const vocabulary = ['the', 'a', 'have', 'positive', 'negative', 'effect', 'on', 'study', 'show', 'research', 'student',
@@ -30,8 +31,9 @@ const posOf = id => ({ 'w:courage': 'n.', 'w:patience': 'n.', 'w:wisdom': 'n.', 
 const match = createIndexMatcher(entries)
 
 const shared = 'Research can have a positive effect on sleep. Students show a positive effect on study.'
-const listeningText = 'He will address the class tomorrow.'
-const paper = (paperId, { visibility = 'public', tier = 'gaokao', passage = shared, third = 'A positive effect on research.' } = {}) => ({
+const listeningText = 'Yes, OK. He will address the class tomorrow.'
+const clozeText = paperId => `She showed great __41__ in ${paperId} class.`
+const paper = (paperId, { visibility = 'public', tier = 'gaokao', passage = shared, third = 'A positive effect on research.', cloze = clozeText(paperId) } = {}) => ({
   paperId, title: paperId, versionName: 'v1', publicationDigest: `sha256:${paperId}`, visibility, tier, year: 2025,
   groups: [
     { groupId: `group:${paperId}:reading-a`, groupType: 'reading', passage: { paragraphs: [
@@ -39,7 +41,7 @@ const paper = (paperId, { visibility = 'public', tier = 'gaokao', passage = shar
       { paragraphId: `block:${paperId}:reading-a:2`, text: `${third} It's generally kind. Mr Farber didn't need an acupuncturist, generally.` },
     ] }, questions: [] },
     { groupId: `group:${paperId}:cloze`, groupType: 'cloze', passage: { paragraphs: [
-      { paragraphId: `block:${paperId}:cloze:1`, text: `She showed great __41__ in ${paperId.includes('mock') ? 'that' : paperId} class.` },
+      { paragraphId: `block:${paperId}:cloze:1`, text: cloze },
     ] }, questions: [{ questionId: `question:${paperId}:41`, number: 41, stem: '',
       options: [{ label: 'A', text: 'courage' }, { label: 'B', text: 'patience' }, { label: 'C', text: 'observe' }], answer: 'A' }] },
     { groupId: `group:${paperId}:listening.long-form`, groupType: 'listening', questions: [
@@ -79,7 +81,7 @@ try {
   // 两份真题，一份模拟卷复用真题 A 的阅读原文；一份软发布卷。
   indexPaper(index, paper('paper-gaokao-2025-a'), options)
   indexPaper(index, paper('paper-gaokao-2025-b', { passage: 'Screen time can have a negative effect on sleep. A positive effect on the class.' }), options)
-  indexPaper(index, paper('paper-mock-reuse', { tier: 'mock' }), options)
+  indexPaper(index, paper('paper-mock-reuse', { tier: 'mock', cloze: clozeText('paper-gaokao-2025-a') }), options)
   indexPaper(index, paper('paper-mock-staff', { tier: 'mock', visibility: 'staff', passage: 'A negative effect on sleep. A negative effect on study.' }), options)
   index.setMeta('index_enabled', '1')
 
@@ -111,7 +113,8 @@ try {
   // ---- cloze co-options ----
   const co = clozeCoOptions(index, 'w:courage', { posOf, minTimes: 2, minArticles: 2 })
   assert.deepEqual(co.items.map(item => item.entryId), ['w:patience'], 'same part of speech only; observe (v.) dropped')
-  assert.equal(co.items[0].times, 3, 'three distinct cloze passages (mock wording differs), staff paper excluded')
+  assert.equal(co.items[0].times, 2, 'the mock paper reuses cloze A word for word: counted once; staff paper excluded')
+  assert.equal(co.items[0].articles, 2)
   assert(!('isCorrect' in co.items[0]), 'no answer-derived data')
   console.log('ok cloze co-options: part of speech, dedupe, no answers')
 
@@ -120,15 +123,15 @@ try {
     audioUrl: `/audio/${paperId}.mp3`,
     sentences: new Map([['s1', { start: 12.5, end: 14.1, textSha: paperId.endsWith('-b') ? 'ffffffffffffffff' : sentenceTextSha(listeningText) }]]),
     marks: new Map([['s1', [
-      { type: 'linking', from: 8, to: 19, heard: 'ədres ðə', at: [13.0, 13.3] },
-      { type: 'weak', from: 24, to: 34, heard: 'təmɑroʊ', at: [13.8, 14.0] },
+      { type: 'linking', from: 17, to: 28, heard: 'ədres ðə', at: [13.0, 13.3] },
+      { type: 'weak', from: 35, to: 43, heard: 'təmɑroʊ', at: [13.8, 14.0] },
     ]]]),
   })
   const heard = heardSentences(index, 'w:address', { listeningFor })
   assert.deepEqual(heard.items.map(item => item.paperId).sort(), ['paper-gaokao-2025-a', 'paper-mock-reuse'],
     'paper b dropped: transcript digest does not match the timing; staff paper hidden')
   assert.equal(heard.items[0].paperId, 'paper-gaokao-2025-a', 'gaokao first')
-  assert.deepEqual(heard.items[0].target, [8, 15])
+  assert.deepEqual(heard.items[0].target, [17, 24], 'block offsets: sentence start + in-sentence code points')
   assert.deepEqual(heard.items[0].marks.map(mark => mark.type), ['linking'], 'only marks touching the word')
   assert.equal(heard.items[0].start, 12.5)
   console.log('ok heard sentences: digest binding, marks near the word, visibility, order')
@@ -142,6 +145,25 @@ try {
   const ocr = lexicalSuspects(index, 'paper-gaokao-2025-ocr', { isRealWord: () => false, commonForms: new Set(['need', 'needs']) })
   assert.deepEqual(ocr.items.map(item => [item.word, item.suggestions[0]]), [['needz', 'needs']])
   console.log('ok lexical suspects: one-edit neighbours, proper nouns and real words skipped')
+
+  // ---- routes: not ready, bad input, viewer from the real context ----
+  const routes = createOtterInsightRoutes()
+  const call = async (pathname, context) => {
+    const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    const out = { status: 0, body: null }
+    const response = { destroyed: false, writableEnded: false, writeHead(status) { out.status = status },
+      end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
+    await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context })
+    return out
+  }
+  const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+  assert.equal((await call('/api/paper-dictionary/entries/w:effect/collocations', { rootDir, otterIndex: { ready: false } })).status, 503)
+  assert.equal((await call('/api/paper-dictionary/entries/%E0/collocations', { rootDir, otterIndex: index })).status, 400)
+  assert.equal((await call('/api/paper-dictionary/papers/paper-mock-staff/difficulty', { rootDir, otterIndex: index,
+    session: { role: 'member', accountKind: 'human' } })).status, 404, 'members cannot see the staff paper')
+  assert.equal((await call('/api/paper-dictionary/papers/paper-mock-staff/difficulty', { rootDir, otterIndex: index,
+    session: { role: 'owner', accountKind: 'human' } })).status, 200, 'the Owner can')
+  console.log('ok insight routes: 503 before the index is enabled, 400 on bad input, viewer from context')
 
   index.close()
 } finally {

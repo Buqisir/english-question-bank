@@ -7,6 +7,8 @@ import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 
 export const INSIGHTS_VERSION = 'otter-insights-1'
 
+const cpSlice = (text, from, to) => [...text].slice(from, to).join('')
+
 const WORD = /[A-Za-z]+(?:['’][A-Za-z]+)*/gu
 const PASSAGE_TYPES = ['reading', 'cloze', 'grammarFill', 'sevenChoices']
 const visibleSql = viewer => viewer?.staff ? '1 = 1' : "p.visibility = 'public'"
@@ -93,6 +95,11 @@ export function familyBase(fold, known) {
   return null
 }
 
+// 句首（前面只有引号、括号、空白）的大写词不算专名。
+function sentenceInitial(text, stray) {
+  return cpSlice(text, stray.sentence_start, stray.sentence_start + stray.start_cp).replace(/[\s"“‘'(（[—–-]/gu, '') === ''
+}
+
 function bandFor(groupType, coverage) {
   const band = DIFFICULTY_BANDS.byGroupType[groupType]
   if (!band || coverage === null) return null
@@ -127,7 +134,8 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
       AND (o.ambiguous = 0 OR o.id = (SELECT MIN(id) FROM occurrence c WHERE c.paper_id = o.paper_id AND c.candidate_group = o.candidate_group))
     GROUP BY o.block_key`).all(paperId)
   const byBlock = new Map(hitWords.map(row => [row.block_key, row.n]))
-  const strays = db.prepare('SELECT block_key, surface, fold, start_cp FROM stray_word WHERE paper_id = ?').all(paperId)
+  const strays = db.prepare('SELECT block_key, surface, fold, sentence_start, start_cp FROM stray_word WHERE paper_id = ?').all(paperId)
+  const blockText = new Map(blocks.map(block => [block.block_key, block.text]))
   for (const group of groups.values()) {
     for (const key of group.keys) group.known += byBlock.get(key) ?? 0
   }
@@ -136,7 +144,7 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
   for (const stray of strays) {
     const group = groupOf.get(stray.block_key)
     if (!group || !/^[A-Za-z][A-Za-z'’-]*$/u.test(stray.fold)) continue
-    if (/^\p{Lu}/u.test(stray.surface) && stray.start_cp > 0) { group.proper++; continue }
+    if (/^\p{Lu}/u.test(stray.surface) && !sentenceInitial(blockText.get(stray.block_key) ?? '', stray)) { group.proper++; continue }
     const base = familyBase(stray.fold, known)
     const bucket = base ? group.familyWords : group.off
     const key = base ? `${stray.fold}→${base}` : stray.fold
@@ -187,12 +195,13 @@ const FUNCTION_WORDS = new Set(['a', 'an', 'the', 'be', 'is', 'are', 'was', 'wer
   'has', 'had', 'will', 'would', 'can', 'could', 'so', 'if', 'than', 'then', 'there', 'what', 'which', 'who', 'all'])
 const PREPOSITIONS = new Set(['to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'about', 'into', 'over', 'against'])
 const WINDOW = 4
+// 上限：最常见的实词在千份卷规模下也只取前这么多对，避免同步查询卡住服务（结果仍按版本缓存）。
+const MAX_PAIR_ROWS = 60000
 
 export function logDice(fxy, fx, fy) {
   return 14 + Math.log2((2 * fxy) / (fx + fy))
 }
 
-const cpSlice = (text, from, to) => [...text].slice(from, to).join('')
 
 function gapBetween(sentence, leftEnd, rightStart) {
   const between = cpSlice(sentence, leftEnd, rightStart)
@@ -207,41 +216,49 @@ export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3,
   const db = index?.db
   if (!db || !index.ready) return null
   const vis = visibleSql(viewer)
-  const sentences = db.prepare(`SELECT DISTINCT o.paper_id, o.block_key, o.sentence, o.sentence_start, b.block_hash, b.text,
-      b.group_id
-    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-    JOIN paper_index p ON p.paper_id = o.paper_id
-    WHERE o.entry_id = ? AND o.role = 'passage' AND o.ambiguous = 0 AND ${vis}`).all(entryId)
-  const hitsIn = db.prepare(`SELECT o.entry_id, o.start_cp, o.end_cp FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.block_key = ? AND o.sentence = ? AND o.ambiguous = 0 AND e.kind = 'word'
-    ORDER BY o.start_cp`)
-  const seen = new Set()
+  // 功能词本身不出搭配（the、be 的「搭配」没有教学意义，且命中最多、最费时）。
+  if (FUNCTION_WORDS.has(String(headwordOf?.(entryId) ?? '').toLowerCase())) {
+    return { entryId, version: INSIGHTS_VERSION, frequency: null, before: [], after: [], skipped: 'function-word' }
+  }
+  // 一条 SQL 取出目标词所在句子里的全部单词命中（按 paper_id + ordinal + sentence 走 occurrence_paper 索引），
+  // 不再逐句查询。
+  const rows = db.prepare(`SELECT t.paper_id, t.block_key, t.sentence, t.sentence_start, t.start_cp AS t_start,
+      t.end_cp AS t_end, o.entry_id, o.start_cp, o.end_cp, b.block_hash, b.text, b.group_id
+    FROM occurrence t
+    JOIN paper_index p ON p.paper_id = t.paper_id
+    JOIN block b ON b.paper_id = t.paper_id AND b.block_key = t.block_key
+    JOIN occurrence o ON o.paper_id = t.paper_id AND o.ordinal = t.ordinal AND o.sentence = t.sentence
+      AND o.block_key = t.block_key
+    JOIN entry e ON e.entry_id = o.entry_id
+    WHERE t.entry_id = ? AND t.role = 'passage' AND t.ambiguous = 0 AND ${vis}
+      AND o.entry_id <> t.entry_id AND o.ambiguous = 0 AND e.kind = 'word'
+    LIMIT ${MAX_PAIR_ROWS}`).all(entryId)
+  const articleOf = articleKeys(db)
+  const counted = new Set()
   const pairs = new Map()
-  for (const row of sentences) {
-    const key = `${row.block_hash}#${row.sentence}`
-    if (seen.has(key)) continue
-    seen.add(key)
-    const sentenceText = sentenceOf(row.text, row.sentence)
-    const hits = hitsIn.all(row.paper_id, row.block_key, row.sentence)
-    for (const target of hits.filter(hit => hit.entry_id === entryId)) {
-      for (const other of hits) {
-        if (other.entry_id === entryId) continue
-        const side = other.end_cp <= target.start_cp ? 'before' : other.start_cp >= target.end_cp ? 'after' : null
-        if (!side) continue
-        const gap = side === 'before' ? gapBetween(sentenceText, other.end_cp, target.start_cp)
-          : gapBetween(sentenceText, target.end_cp, other.start_cp)
-        const word = headwordOf?.(other.entry_id)?.toLowerCase() ?? other.entry_id
-        const functional = FUNCTION_WORDS.has(word)
-        if (gap.broken || gap.words > (functional ? 0 : WINDOW)) continue
-        if (functional && !(side === 'after' && PREPOSITIONS.has(word))) continue
-        const pairKey = `${side}:${other.entry_id}`
-        if (!pairs.has(pairKey)) pairs.set(pairKey, { side, entryId: other.entry_id, count: 0, articles: new Set(), examples: [] })
-        const pair = pairs.get(pairKey)
-        pair.count++
-        pair.articles.add(row.block_hash)
-        if (pair.examples.length < 2) pair.examples.push({ paperId: row.paper_id, groupId: row.group_id, blockKey: row.block_key, sentence: row.sentence })
-      }
-    }
+  const sentenceTexts = new Map()
+  for (const row of rows) {
+    // 同一篇文章被多份卷复用：段落哈希 + 句序 + 位置相同的一对只算一次。
+    const once = `${row.block_hash}#${row.sentence}#${row.t_start}#${row.entry_id}#${row.start_cp}`
+    if (counted.has(once)) continue
+    counted.add(once)
+    const side = row.end_cp <= row.t_start ? 'before' : row.start_cp >= row.t_end ? 'after' : null
+    if (!side) continue
+    const sentenceKey = `${row.paper_id}\u0000${row.block_key}\u0000${row.sentence}`
+    if (!sentenceTexts.has(sentenceKey)) sentenceTexts.set(sentenceKey, cpSlice(row.text, row.sentence_start))
+    const sentenceText = sentenceTexts.get(sentenceKey)
+    const gap = side === 'before' ? gapBetween(sentenceText, row.end_cp, row.t_start)
+      : gapBetween(sentenceText, row.t_end, row.start_cp)
+    const word = headwordOf?.(row.entry_id)?.toLowerCase() ?? row.entry_id
+    const functional = FUNCTION_WORDS.has(word)
+    if (gap.broken || gap.words > (functional ? 0 : WINDOW)) continue
+    if (functional && !(side === 'after' && PREPOSITIONS.has(word))) continue
+    const pairKey = `${side}:${row.entry_id}`
+    if (!pairs.has(pairKey)) pairs.set(pairKey, { side, entryId: row.entry_id, count: 0, articles: new Set(), examples: [] })
+    const pair = pairs.get(pairKey)
+    pair.count++
+    pair.articles.add(articleOf(row.paper_id, row.group_id))
+    if (pair.examples.length < 2) pair.examples.push({ paperId: row.paper_id, groupId: row.group_id, blockKey: row.block_key, sentence: row.sentence })
   }
   const freq = entryFrequencies(db, [entryId, ...[...pairs.values()].map(pair => pair.entryId)], vis)
   const fx = freq.get(entryId) ?? 0
@@ -254,18 +271,31 @@ export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3,
   return { entryId, version: INSIGHTS_VERSION, frequency: fx, before: ranked('before'), after: ranked('after') }
 }
 
-function sentenceOf(blockText, sentence) {
-  return splitSentences(blockText)[sentence - 1]?.text ?? ''
+// 一篇文章 = 题组第一段的内容哈希；被多份卷复用的同一篇文章只算一篇。
+function articleKeys(db) {
+  const statement = db.prepare(`SELECT block_hash FROM block WHERE paper_id = ? AND group_id = ? AND block_kind = 'paragraph'
+    ORDER BY ordinal LIMIT 1`)
+  const cache = new Map()
+  return (paperId, groupId) => {
+    const key = `${paperId}\u0000${groupId}`
+    if (!cache.has(key)) cache.set(key, statement.get(paperId, groupId)?.block_hash ?? key)
+    return cache.get(key)
+  }
 }
 
+// 词条在正文里的次数，按「段落哈希 + 句序 + 位置」去重；按 400 个一批一条 SQL。
 function entryFrequencies(db, entryIds, vis) {
   const ids = [...new Set(entryIds)]
-  const out = new Map()
-  const statement = db.prepare(`SELECT COUNT(DISTINCT b.block_hash || '#' || o.sentence || '#' || o.start_cp) AS n
-    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-    JOIN paper_index p ON p.paper_id = o.paper_id
-    WHERE o.entry_id = ? AND o.role = 'passage' AND o.ambiguous = 0 AND ${vis}`)
-  for (const id of ids) out.set(id, statement.get(id).n)
+  const out = new Map(ids.map(id => [id, 0]))
+  for (let i = 0; i < ids.length; i += 400) {
+    const batch = ids.slice(i, i + 400)
+    const rows = db.prepare(`SELECT o.entry_id, COUNT(DISTINCT b.block_hash || '#' || o.sentence || '#' || o.start_cp) AS n
+      FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id IN (${batch.map(() => '?').join(', ')}) AND o.role = 'passage' AND o.ambiguous = 0 AND ${vis}
+      GROUP BY o.entry_id`).all(...batch)
+    for (const row of rows) out.set(row.entry_id, row.n)
+  }
   return out
 }
 
@@ -283,8 +313,7 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
     FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     JOIN paper_index p ON p.paper_id = o.paper_id
     WHERE o.entry_id = ? AND o.role = 'option' AND o.ambiguous = 0 AND b.group_type = 'cloze' AND ${vis}`).all(entryId)
-  const articleOf = db.prepare(`SELECT block_hash FROM block WHERE paper_id = ? AND group_id = ? AND block_kind = 'paragraph'
-    ORDER BY ordinal LIMIT 1`)
+  const articleOf = articleKeys(db)
   const optionsOf = db.prepare(`SELECT DISTINCT o.entry_id FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     JOIN entry e ON e.entry_id = o.entry_id
     WHERE o.paper_id = ? AND b.question_id = ? AND b.block_kind = 'option' AND o.ambiguous = 0 AND e.kind = 'word'`)
@@ -292,8 +321,9 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
   const tally = new Map()
   const pos = posOf?.(entryId) ?? null
   for (const question of questions) {
-    const article = articleOf.get(question.paper_id, question.group_id)?.block_hash ?? `${question.paper_id}:${question.group_id}`
-    const key = `${article}#${question.question_id}`
+    const article = articleOf(question.paper_id, question.group_id)
+    // question_id 按卷区分（question:<paperId>:<题号>）；复用的同一篇完形按文章哈希 + 题号去重。
+    const key = `${article}#${String(question.question_id).split(':').at(-1)}`
     if (seen.has(key)) continue
     seen.add(key)
     for (const { entry_id: other } of optionsOf.all(question.paper_id, question.question_id)) {
@@ -322,42 +352,39 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
 export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5, perPaper = 1 } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
-  const rows = db.prepare(`SELECT o.paper_id, o.start_cp, o.end_cp, o.surface, b.text, b.source_sentence_id, b.source_text_sha,
-      b.group_id, p.tier, p.year, p.short_title
+  const rows = db.prepare(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, b.text, b.source_sentence_id,
+      b.source_text_sha, b.group_id, p.tier, p.year, p.short_title
     FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     JOIN paper_index p ON p.paper_id = o.paper_id
     WHERE o.entry_id = ? AND b.block_kind = 'transcript' AND o.ambiguous = 0 AND ${visibleSql(viewer)}`).all(entryId)
-  const candidates = []
+  // 先按真题、年份、句长排好，再逐卷读讲评文件，凑够 limit 就停，不读全部候选卷。
+  const ranked = rows.map(row => {
+    const words = (row.text.match(WORD) ?? []).length
+    return { row, rank: [row.tier === 'gaokao' ? 0 : 1, -(row.year ?? 0), words >= 6 && words <= 20 ? 0 : 1] }
+  }).sort((a, b) => compareRank(a.rank, b.rank))
   const cache = new Map()
-  for (const row of rows) {
+  const perPaperCount = new Map()
+  const items = []
+  let bound = 0
+  for (const { row } of ranked) {
+    if ((perPaperCount.get(row.paper_id) ?? 0) >= perPaper) continue
     if (!cache.has(row.paper_id)) cache.set(row.paper_id, listeningFor?.(row.paper_id) ?? null)
     const listening = cache.get(row.paper_id)
     const timing = listening?.sentences.get(row.source_sentence_id)
     if (!timing || timing.textSha !== row.source_text_sha) continue
-    // 连读标记偏移是 UTF-16；只留和目标词相交或紧挨着的。
-    const [from, to] = utf16Range(row.text, row.start_cp, row.end_cp)
+    bound++
+    // 索引偏移是句内 code point；换成 block 内 UTF-16，和连读标记同口径。只留和目标词相交或紧挨着的标记。
+    const [from, to] = utf16Range(row.text, row.sentence_start + row.start_cp, row.sentence_start + row.end_cp)
     const marks = (listening.marks.get(row.source_sentence_id) ?? []).filter(mark => mark.to >= from - 1 && mark.from <= to + 1)
-    const words = (row.text.match(WORD) ?? []).length
-    candidates.push({
+    perPaperCount.set(row.paper_id, (perPaperCount.get(row.paper_id) ?? 0) + 1)
+    items.push({
       paperId: row.paper_id, groupId: row.group_id, shortTitle: row.short_title, tier: row.tier, year: row.year,
       sentenceId: row.source_sentence_id, text: row.text, target: [from, to], start: timing.start, end: timing.end,
       audioUrl: listening.audioUrl ?? null, accent: listening.accent?.get?.(row.source_sentence_id) ?? null, marks,
-      rank: [row.tier === 'gaokao' ? 0 : 1, -(row.year ?? 0), marks.length ? 0 : 1, words >= 6 && words <= 20 ? 0 : 1],
     })
-  }
-  candidates.sort((a, b) => compareRank(a.rank, b.rank))
-  const perPaperCount = new Map()
-  const items = []
-  for (const item of candidates) {
-    const used = perPaperCount.get(item.paperId) ?? 0
-    if (used >= perPaper) continue
-    perPaperCount.set(item.paperId, used + 1)
-    const { rank, ...rest } = item
-    void rank
-    items.push(rest)
     if (items.length >= limit) break
   }
-  return { entryId, version: INSIGHTS_VERSION, total: candidates.length, items }
+  return { entryId, version: INSIGHTS_VERSION, total: rows.length, shown: items.length, bound, items }
 }
 
 function utf16Range(text, startCp, endCp) {
