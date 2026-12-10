@@ -169,7 +169,7 @@ try {
 
 
   // ---- routes: not ready, bad input, viewer from the real context ----
-  const routes = createOtterInsightRoutes()
+  const routes = createOtterInsightRoutes({ logger: {} })
   const call = async (pathname, context) => {
     const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, body: null }

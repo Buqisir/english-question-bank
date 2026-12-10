@@ -111,7 +111,7 @@ function indexFingerprint(db) {
 export const GROUP_BANDS_MIN_INTERVAL_MS = 60 * 1000
 
 export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinIntervalMs = GROUP_BANDS_MIN_INTERVAL_MS,
-  computeBands = groupDifficulties } = {}) {
+  computeBands = groupDifficulties, logger = console } = {}) {
   let entryMeta = null
   const metaFor = context => (entryMeta ??= createEntryMeta(context.rootDir))()
   const ready = (context, response) => {
@@ -143,8 +143,15 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     if (slot.stamp !== stamp && !slot.running && due) {
       slot.startedAt = now()
       slot.running = computeBands(context.otterIndex, { viewer, lexicon: meta.lexicon, cache: paperBands })
-        .then(value => { if (value) Object.assign(slot, { stamp, value }) })
-        .catch(() => {})
+        .then(value => {
+          if (!value) return
+          // 只记真算了卷的那几次：首次全量和新发布的卷（规划线程要上线后看单次最长阻塞和首次全量耗时）。
+          if (value.computed) logger.info?.(`[otter-bands] ${key} computed ${value.computed} papers in ${value.timing.ms} ms, worst slice ${value.timing.worstSliceMs} ms`)
+          const body = { ...value }
+          delete body.timing
+          Object.assign(slot, { stamp, value: body })
+        })
+        .catch(error => logger.warn?.(`[otter-bands] ${error.message}`))
         .finally(() => { slot.running = null })
     }
     return slot.value
