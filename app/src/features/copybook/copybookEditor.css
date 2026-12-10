@@ -34,7 +34,7 @@
 
 .copybook-paper {
   width: 100%;
-  max-width: 794px;
+  max-width: var(--eqb-paper-width);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -64,7 +64,7 @@
   position: absolute;
   border-radius: var(--eqb-radius-control);
   outline: 1px solid transparent;
-  transition: outline-color var(--motion-fast, 120ms);
+  transition: outline-color var(--motion-state);
 }
 
 .copybook-hit:hover {
