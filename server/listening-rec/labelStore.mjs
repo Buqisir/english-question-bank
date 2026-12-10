@@ -221,7 +221,7 @@ function writeJsonAtomic(file, document) {
 /**
  * @param {{paperAssetsDir: string, labelsDir: string, warn?: Function, now?: () => number}} options
  * getSnapshot() → { materials, labels: Map<paperId, labels>, byFingerprint: Map<题目指纹, {stemType, traps: Map<选项指纹, 陷阱>, evidence}>, stats }
- *   labels.questions[questionId] = { groupId, stemType, traps: {当前字母: 陷阱}, evidence, fingerprint }
+ *   labels = { paperId, sourceAssetVersion, labelVersion, questions }；labels.questions[questionId] = { groupId, stemType, traps: {当前字母: 陷阱}, evidence, fingerprint }
  */
 export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn = console.warn, now = Date.now }) {
   let cache = null
@@ -254,12 +254,14 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
       for (const [fingerprint, label] of Object.entries(document?.questions ?? {})) byFingerprint.set(fingerprint, label)
     }
     let v2 = readValid(files.v2, validateRecLabelsV2, paperId, stats)
+    const sources = []
     for (const file of [files.v1, files.inVersion]) {
       const v1 = readValid(file, validateListeningRecLabels, paperId, stats)
       if (!v1) continue
       if (v1.sourceAssetVersion !== version) { stats.stale += 1; continue }
       const converted = convertV1Labels(v1, index)
       apply(converted)
+      if (converted) sources.push(v1.labelVersion)
       // 一次性迁移：侧库 v1 和当前版本一致、还没有 v2 时写一份 v2（幂等；失败只记日志，读取照用内存里的转换结果）。
       if (file === files.v1 && converted && !v2) {
         try {
@@ -272,11 +274,14 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
       }
     }
     apply(v2)
+    if (v2) sources.push(v2.labelVersion)
     // 上传的 v2 一题都对不上当前题目：多半是导题时算指纹用的题干和发布出来的不一样，记下来查。
     const current = new Set([...index.values()].map(entry => entry.fingerprint))
     const unmatched = Boolean(v2 && !Object.keys(v2.questions).some(fingerprint => current.has(fingerprint)))
     const { questions, trapped, dropped } = questionLabels(analysis, index, byFingerprint)
-    const labels = { paperId, sourceAssetVersion: version, questions }
+    // labelVersion：设问规则版本 + 用到的标签来源版本；派生状态拿它判断要不要重算。
+    const labelVersion = `${STEM_TYPE_RULE_VERSION};${[...new Set(sources)].join(',')}`
+    const labels = { paperId, sourceAssetVersion: version, labelVersion, questions }
     return {
       stats,
       labels,

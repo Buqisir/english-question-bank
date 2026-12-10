@@ -470,6 +470,7 @@ test('labels v2: v1 migrates once, survives a republish with options reordered, 
     assert.ok(existsSync(path.join(labelsDir, 'paper-r.json')), 'the v1 file stays until v2 is confirmed')
     assert.deepEqual(first.labels.get('paper-r').questions['question:listening:1'].traps, { A: 'zhang_guan_li_dai', C: 'ting_ci_lian_xiang' })
     assert.equal(first.labels.get('paper-r').questions['question:listening:1'].stemType, 'reason')
+    assert.equal(first.labels.get('paper-r').labelVersion, 'stem-v3;stem-v3+trap-v2,stem-v3+trap-v2@v1-migrated')
     store.invalidate()
     assert.equal(store.getSnapshot().stats.migrated, 0, 'migration is idempotent')
 
