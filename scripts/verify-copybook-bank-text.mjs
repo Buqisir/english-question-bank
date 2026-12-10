@@ -61,6 +61,18 @@ const answersOf = result => result.answerWords.map(index => words(result.text)[i
   assert.equal(result.text, 'In 1941 my phone was dead, too. Room 3.42 was empty and cold.')
 }
 
+// 审查反例：老卷正文里有和题号相同的数字时分不清哪个是空，整段不出；答案「or」照样能填；
+// 「which（或 that）」取 which；直引号里不加空格；破折号原来隔着空格的照样隔着；缩写后的空不大写。
+{
+  assert.equal(fillBlankText({ kind: 'cloze', paragraphs: ['She was 41 years old. Then he 41 the door and 42 out.'], blanks: [{ questionNo: 41, answer: 'opened' }, { questionNo: 42, answer: 'walked' }] }).ok, false)
+  assert.equal(grammarAnswerText('or'), 'or')
+  assert.equal(grammarAnswerText('which（或 that）'), 'which')
+  assert.equal(grammarAnswerText('who or that'), 'who')
+  const quoted = fillBlankText({ kind: 'sevenChoices', paragraphs: ['He said, "__36__" and left. I was __37__ — but fine. At 7 p.m. __38__ came.'], blanks: [{ questionNo: 36, answer: 'Go home.' }, { questionNo: 37, answer: 'tired' }, { questionNo: 38, answer: 'nobody' }] })
+  assert.equal(quoted.ok, true)
+  assert.equal(quoted.text, 'He said, "Go home." and left. I was tired — but fine. At 7 p.m. nobody came.')
+}
+
 // 有下划线记号的卷子不认裸数字：正文里的「32」不会被当成第 32 空。
 {
   const result = fillBlankText({ kind: 'cloze', paragraphs: ['A game with 32 pieces __32__ popular.'], blanks: [{ questionNo: 32, answer: 'became' }] })
