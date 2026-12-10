@@ -189,7 +189,18 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
     return hidden
   }
 
+  let warming = null
   return {
+    /** 已经聚好时同步给一份摘要；还没聚好就在后台开始聚、这次返回 null（查词卡不为它多等 1 秒多）。 */
+    summary(entry, { isHidden = () => false } = {}) {
+      if (!index) {
+        warming ??= setImmediate(() => { try { load() } catch { /* 下次请求再试 */ } finally { warming = null } })
+        return null
+      }
+      const realPapers = [...index.papers.values()].filter(paper => paper.source === 'real' && !isHidden(paper.paperId)).length
+      return { counts: countsFor(index, entry.entryId, { isHidden, mockTotal: entry.counts?.mock }), years: realYears(index), realPapers }
+    },
+
     list({ sort = 'papers', level = 'senior', type = null, q = '', offset = 0, limit = 50, isHidden = () => false } = {}) {
       const current = load()
       const hidden = hiddenPapers(isHidden)

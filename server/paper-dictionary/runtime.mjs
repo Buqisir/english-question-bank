@@ -383,7 +383,15 @@ export function createPaperDictionaryRuntime({
     const senses = entry.senses.map(sense => ({
       ...sense, examples: sense.examples.filter(example => !paperHidden(example.source.paperId)),
     }))
-    return { ...entry, senses, ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }) }
+    // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
+    let frequency = null
+    try {
+      frequency = frequencyData().summary(entry, { isHidden: id => Boolean(paperHidden(id)) })
+    } catch {
+      frequency = null
+    }
+    return { ...entry, senses, ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+      ...(frequency && { frequency }) }
   }
 
   function entry({ surface, entryId, context, userId }) {

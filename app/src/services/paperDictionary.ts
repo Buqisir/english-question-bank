@@ -130,6 +130,8 @@ export type OtterEntry = {
   senses: OtterSense[]
   kind?: 'word' | 'phrase'
   relatedPhraseLinks?: OtterEntryLink[]
+  /** 频次徽章数据（真题卷数 n/realPapers + 逐年竖条）。服务器刚启动、还没聚好时没有这个字段。 */
+  frequency?: { counts: OtterFrequencyCounts; years: number[]; realPapers: number }
 }
 
 export async function fetchOtterEntry(word: string, signal: AbortSignal): Promise<OtterEntry | null> {

@@ -1519,6 +1519,14 @@ async function verifyBrowser() {
     && groupTypeOf('group:p:reading') === 'reading')
   check('phrases and off-list words get their own level', levelOf({ headword: 'take off', kind: 'phrase' }, levels) === 'phrase'
     && levelOf({ headword: 'zebrafish', kind: 'word', lists: [] }, levels) === 'beyond')
+  {
+    const cold = createOtterFrequency({ otter, readShards: () => shards, levels })
+    const first = cold.summary({ entryId: 'w:adopt', counts: { mock: 7 } })
+    await new Promise(resolve => setImmediate(resolve))
+    const warm = cold.summary({ entryId: 'w:adopt', counts: { mock: 7 } })
+    check('entry frequency summary warms in the background and then carries papers, years and the denominator',
+      first === null && warm?.counts.papers === 3 && warm.realPapers === 3 && warm.years.length === 7)
+  }
   check('frequency and passages routes are registered',
     Boolean(routeBy('GET', '/api/paper-dictionary/frequency')) && Boolean(routeBy('GET', '/api/paper-dictionary/entries/w%3Aadopt/passages')))
 }
