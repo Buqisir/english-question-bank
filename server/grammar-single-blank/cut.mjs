@@ -177,7 +177,21 @@ function shapeStem(before, hint, after) {
   if (head && headSpace && !/[(\[{“‘]$/u.test(head)) head += ' '
   tail = tail.replace(/^[ \t]+/, '')
   if (tail && !CLOSERS.test(tail) && !tail.startsWith('\n')) tail = ` ${tail}`
+  ;[head, tail] = dropStrayQuotes(head, tail)
   return { before: head, hint: hint ?? null, after: tail }
+}
+
+/** 片段首尾没配对的引号删掉（引号里的句子按句断开后会落单），中间的不动（Fable 12:56 PT）。 */
+function dropStrayQuotes(head, tail) {
+  const count = (text, mark) => text.split(mark).length - 1
+  const whole = () => `${head}${tail}`
+  if (count(whole(), '“') > count(whole(), '”') && /^“/.test(head)) head = head.slice(1).replace(/^\s+/, '')
+  if (count(whole(), '”') > count(whole(), '“') && /”\s*$/.test(tail)) tail = tail.replace(/\s*”\s*$/, '')
+  if (count(whole(), '"') % 2 === 1) {
+    if (/^"/.test(head)) head = head.slice(1).replace(/^\s+/, '')
+    else if (/"\s*$/.test(tail)) tail = tail.replace(/\s*"\s*$/, '')
+  }
+  return [head, tail]
 }
 
 const wordCount = text => (String(text).match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? []).length

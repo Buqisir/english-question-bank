@@ -45,6 +45,14 @@ test('abbreviations do not split sentences (B. C., A. D., U. S., a. m., Mr.)', (
     ['Her niece wrote, “The home was white. It was sweet. Mary loved it.” Then she left.', 4],
     ['“Stop!” she said. He stopped.', 2],
   ]) assert.equal(blankSentences(text).length, count, text)
+  const strayCut = cut(['“The home __56__ (paint) white. It was sweet. Mary loved it.” Then she left.'], [
+    { questionId: 'q56', blankNo: 56, answerKey: 'was painted', analysis: { answer: 'was painted', facetKey: 'verb.tense', reason: 'r', evidence: [] } },
+  ])
+  assert.equal(strayCut.items[0].stem.before, 'The home ')
+  const strayEnd = cut(['He smiled. “I like it. It was __57__ (paint) white.” Then she left.'], [
+    { questionId: 'q57', blankNo: 57, answerKey: 'painted', analysis: { answer: 'painted', facetKey: 'verb.form', reason: 'r', evidence: [] } },
+  ])
+  assert.equal(strayEnd.items[0].stem.after, ' white.')
   const quoted = '“He saved my son’s life,” said Mrs. Brown. “I don’t know how to thank him.”'
   assert.deepEqual(blankSentences(quoted).map(({ start, end }) => quoted.slice(start, end).trim()),
     ['“He saved my son’s life,” said Mrs. Brown.', '“I don’t know how to thank him.”'])
@@ -393,7 +401,9 @@ test('QC three tiers: both correct, one correct → judge, both wrong → widen,
   assert.throws(() => applyDecision(entry, valid, { action: 'keep', note: 'x' }), /rule/)
   assert.throws(() => applyDecision(entry, valid, { action: 'keep', rule: 'hint-copied' }), /note/)
   assert.equal(applyDecision(entry, valid, { action: 'keep', rule: 'hint-copied', note: '照抄提示词' }).tier, 'review-keep')
-  const accepted = applyDecision(entry, valid, { action: 'accept-alt', answers: ['giving'] })
+  assert.throws(() => applyDecision(entry, valid, { action: 'accept-alt', answers: ['giving'] }), /note/)
+  assert.throws(() => applyDecision(entry, valid, { action: 'accept-alt', answers: ['give'], note: 'x' }), /裁决判成立的那个答案/)
+  const accepted = applyDecision(entry, valid, { action: 'accept-alt', answers: ['giving'], note: '结果状语也成立' })
   assert.deepEqual(accepted.extraAnswers, ['giving'])
   assert.deepEqual(accepted.done, { status: 'ready', expand: 0 })
   const record = qcEntryOf(entry, { ...accepted, decidedBy: 'agent' })
@@ -411,7 +421,7 @@ test('QC three tiers: both correct, one correct → judge, both wrong → widen,
   assert.equal(qcEntryOf(entry, unchanged).status, 'review')
   assert.equal(qcEntryOf(entry, unchanged).tier, 'review-pending')
   assert.equal(qcEntryOf(entry, wrong1), null)
-  // Agent 选更宽宽度 → 回盲做；两个都对才 ready，否则 expand-failed 只能 accept-alt / reject。
+  // Agent 选更宽宽度 → 回盲做，新宽度上照样三档。
   const widened = applyDecision(entry, unchanged, { action: 'expand', expand: 2 })
   assert.equal(widened.phase, 'blind')
   assert.equal(widened.stage, 2)
@@ -419,9 +429,20 @@ test('QC three tiers: both correct, one correct → judge, both wrong → widen,
   const passed = gradeRound(entry, widened, pick('to give', 'to give'))
   assert.equal(passed.tier, 'review-expand')
   assert.deepEqual(passed.done, { status: 'ready', expand: 2 })
-  const failed = gradeRound(entry, widened, pick('to give', 'give'))
+  const split = gradeRound(entry, widened, pick('to give', 'giving'))
+  assert.equal(split.phase, 'judge')
+  assert.equal(split.judge, null)
+  const rejudged = applyJudge(entry, split, { model: 'opus', valid: false, reason: '新片段里不成立' })
+  assert.equal(rejudged.tier, 'review-expand')
+  assert.deepEqual(rejudged.done, { status: 'ready', expand: 2 })
+  assert.equal(rejudged.extraAnswers.length, 0)
+  const stillValid = applyJudge(entry, split, { model: 'opus', valid: true, reason: '也成立' })
+  assert.throws(() => applyDecision(entry, stillValid, { action: 'expand', expand: 1 }), /扩过一次/)
+  assert.equal(applyDecision(entry, stillValid, { action: 'accept-alt', answers: ['giving'], note: '复核也成立' }).tier, 'review-accept-alt')
+  // 新宽度上两个都错：expand-failed，不会变成 accept-alt。
+  const failed = gradeRound(entry, widened, pick('give', 'gives'))
   assert.equal(failed.reason, 'expand-failed')
-  assert.throws(() => applyDecision(entry, failed, { action: 'expand', expand: 1 }), /accept-alt 或 reject/)
+  assert.throws(() => applyDecision(entry, failed, { action: 'accept-alt', answers: ['give'], note: 'x' }), /裁决判成立/)
   assert.equal(applyDecision(entry, failed, { action: 'reject' }).done.status, 'rejected')
   assert.throws(() => applyDecision(entry, unchanged, { action: 'expand', expand: 3 }), /没有宽度/)
   assert.equal(applyDecision(entry, unchanged, { action: 'reject' }).done.status, 'rejected')
