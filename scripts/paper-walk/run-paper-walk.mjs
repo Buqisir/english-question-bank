@@ -41,8 +41,16 @@ mkdirSync(path.join(out, 'pdf'), { recursive: true })
 
 let cookie = ''
 async function login() {
-  const response = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: process.env.EQBANK_AGENT_CLOUD_PASSWORD }) })
+  // A deploy restarts the server for a minute or two (502/503); a repair round soft-publishes right
+  // before the next walk, often while main is deploying. Wait it out, a few slow tries only.
+  let response
+  for (let attempt = 1; attempt <= 6; attempt += 1) {
+    response = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: process.env.EQBANK_AGENT_CLOUD_PASSWORD }) })
+    if (![502, 503, 504].includes(response.status) || attempt === 6) break
+    say(`登录 HTTP ${response.status}，站点可能在部署，${attempt * 30} 秒后重试`)
+    await sleep(attempt * 30_000)
+  }
   if (response.status !== 200) throw new Error(`走查账号登录失败：HTTP ${response.status}`)
   cookie = response.headers.getSetCookie().map((entry) => entry.split(';')[0]).join('; ')
 }
