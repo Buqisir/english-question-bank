@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, DictionaryLookup, Headphones, PaperCheck, VocabularyNotebook, VocabularyReview, LogOut, Pencil, Settings } from '../icons'
+import { Archive, ArrowLeft, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
 import { pageColumnProps, type PageWidth } from '../shared-ui/pageColumnProps.ts'
@@ -52,21 +52,26 @@ function BrandWordmark(): ReactNode {
 export type AppTopbarNav = {
   user: { username: string } | null
   onLogout: () => void
-  onOpenVocabularyReview?: () => void
-  onOpenVocabularyNotebook?: () => void
+  /* 顶栏的个人入口只有「个人空间」一个（个人空间方案一期，Owner 2026-12-10 定「顶栏合并」）：
+     生词本、过生词、听力题本从个人空间首页进，不再各占顶栏一格。 */
   onOpenMySpace?: () => void
-  onOpenListeningNotebooks?: () => void
   /* 獭獭词典（BUB-332，Owner 2026-12-03 定进顶栏）。 */
   onOpenDictionary?: () => void
   /* 试卷审核（BUB-332）：只给管理账号传，别的账号顶栏上没有这一项。 */
   onOpenOpsReview?: () => void
-  /* 当前在哪一页：这一项照样留在顶栏（不在自己页上消失），图标用实心、aria-current="page"（DESIGN §5 Navigation「激活项 variant="fill"」）。
-     没传它的处理函数时点了不动；传了就照常走（比如从一张生词纸回到生词本列表）。 */
+  /* 当前在哪一页：这一项照样留在顶栏（不在自己页上消失），图标用实心（DESIGN §5 Navigation「激活项 variant="fill"」）。
+     生词本、过生词、听力题本归在个人空间下面：在这几页时顶栏「个人空间」点亮，aria-current="true"（在这一区里）；
+     只有个人空间首页本身是 aria-current="page"。没传 onOpenMySpace 时点了不动。 */
   currentNav?: 'vocabulary-notebook' | 'vocabulary-review' | 'my-space' | 'listening-notebooks' | 'dictionary'
   showAdmin?: boolean
   adminActive?: boolean
   onToggleAdmin?: () => void
 }
+
+/* 归在「个人空间」这一区下面的页：在这些页上顶栏「个人空间」点亮。 */
+const MY_SPACE_SECTION: ReadonlySet<NonNullable<AppTopbarNav['currentNav']>> = new Set([
+  'my-space', 'vocabulary-notebook', 'vocabulary-review', 'listening-notebooks',
+])
 
 export type AppTopbarProps = AppTopbarNav & {
   variant?: 'home' | 'sub'
@@ -131,6 +136,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   const variant = props.variant ?? 'sub'
   // 导航键全站一个大小（Owner 2026-11-16 定顶栏统一 48）：原来首页找题台单独用 lg（高 36），由 navSize 参数传进来，已拿掉。
   const navSize = 'sm'
+  const inMySpace = props.currentNav !== undefined && MY_SPACE_SECTION.has(props.currentNav)
   const [editingTitle, setEditingTitle] = useState(false)
   // Uncommitted edit buffer — only meaningful while editingTitle is true.
   // Seeded from props.pageTitle at the moment editing starts (startTitleEdit
@@ -284,49 +290,21 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             <span aria-hidden="true" className="topbar-actions-divider" />
           </>
         )}
-        {(props.onOpenVocabularyNotebook || props.currentNav === 'vocabulary-notebook') && (
+        {(props.onOpenMySpace || inMySpace) && (
           <Button
             size={navSize}
-            icon={<VocabularyNotebook size={16} variant={props.currentNav === 'vocabulary-notebook' ? 'fill' : 'line'} />}
-            onClick={props.onOpenVocabularyNotebook}
-            aria-current={props.currentNav === 'vocabulary-notebook' ? 'page' : undefined}
-          >
-            生词本
-          </Button>
-        )}
-        {(props.onOpenVocabularyReview || props.currentNav === 'vocabulary-review') && (
-          <Button
-            size={navSize}
-            icon={<VocabularyReview size={16} variant={props.currentNav === 'vocabulary-review' ? 'fill' : 'line'} />}
-            onClick={props.onOpenVocabularyReview}
-            aria-current={props.currentNav === 'vocabulary-review' ? 'page' : undefined}
-          >
-            过生词
-          </Button>
-        )}
-        {(props.onOpenMySpace || props.currentNav === 'my-space') && (
-          <Button
-            size={navSize}
-            icon={<Archive size={16} variant={props.currentNav === 'my-space' ? 'fill' : 'line'} />}
+            className="topbar-nav-labelled"
+            icon={<Archive size={16} variant={inMySpace ? 'fill' : 'line'} />}
             onClick={props.onOpenMySpace}
-            aria-current={props.currentNav === 'my-space' ? 'page' : undefined}
+            aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
           >
             个人空间
-          </Button>
-        )}
-        {(props.onOpenListeningNotebooks || props.currentNav === 'listening-notebooks') && (
-          <Button
-            size={navSize}
-            icon={<Headphones size={16} variant={props.currentNav === 'listening-notebooks' ? 'fill' : 'line'} />}
-            onClick={props.onOpenListeningNotebooks}
-            aria-current={props.currentNav === 'listening-notebooks' ? 'page' : undefined}
-          >
-            听力题本
           </Button>
         )}
         {(props.onOpenDictionary || props.currentNav === 'dictionary') && (
           <Button
             size={navSize}
+            className="topbar-nav-labelled"
             icon={<DictionaryLookup size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
             onClick={props.onOpenDictionary}
             aria-current={props.currentNav === 'dictionary' ? 'page' : undefined}

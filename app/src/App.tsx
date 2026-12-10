@@ -1314,10 +1314,7 @@ function App() {
   const shellNav: AppTopbarNav = {
     user: currentUser,
     onLogout: handleLogout,
-    onOpenVocabularyReview: openVocabularyReview,
-    onOpenVocabularyNotebook: () => openVocabularyNotebook(null),
     onOpenMySpace: openMySpace,
-    onOpenListeningNotebooks: notebookUserId ? openListeningNotebooks : undefined,
     onOpenDictionary: openDictionary,
     onOpenOpsReview: canOpenOpsReview ? openOpsReview : undefined,
   }
@@ -1362,7 +1359,7 @@ function App() {
           onOpenVocabularyDictationWorkbench={openVocabularyDictationWorkbench}
           onVocabularySetRouteChange={(setId) => setRoute((current) => ({ ...current, setId }))}
           requestedSetId={route.setId}
-          shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
+          shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
         />
       </Suspense>
     )
@@ -1394,7 +1391,7 @@ function App() {
           key={route.setId ?? 'missing-set'}
           setId={route.setId ?? ''}
           onBackToSet={() => vocabularyPracticeOnBackToSet(route.setId ?? '')}
-          shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
+          shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
         />
       </Suspense>
     )
@@ -1411,7 +1408,6 @@ function App() {
           shellNav={{
             ...shellNav,
             onOpenMySpace: listeningActive ? openMySpace : undefined,
-            onOpenListeningNotebooks: listeningActive ? undefined : shellNav.onOpenListeningNotebooks,
             currentNav: listeningActive ? 'listening-notebooks' : 'my-space',
           }}
           notebookUser={notebookUserId}
@@ -1520,10 +1516,7 @@ function App() {
         variant="home"
         user={currentUser}
         onLogout={handleLogout}
-        onOpenVocabularyNotebook={() => openVocabularyNotebook(null)}
-        onOpenVocabularyReview={openVocabularyReview}
         onOpenMySpace={openMySpace}
-        onOpenListeningNotebooks={shellNav.onOpenListeningNotebooks}
         onOpenDictionary={shellNav.onOpenDictionary}
         onOpenOpsReview={shellNav.onOpenOpsReview}
         showAdmin={isOwnerView}
