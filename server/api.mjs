@@ -128,8 +128,9 @@ const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
   || path.join(rootDir, 'data/logs/similar-feedback')
 // 听力「再练同类」的离线标签（按卷上传），放 release/data（线上链到 /opt/eqb/shared/data）。
 const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || path.join(rootDir, 'data/listening-rec')
-// 听力连读标注（导题时离线算，送审后按卷上传），同样放 release/data。
-const connectedSpeechDir = process.env.QUESTION_BANK_CONNECTED_SPEECH_ROOT || path.join(rootDir, 'data/listening-connected-speech')
+// 听力连读标注（导题时离线算，送审后按卷上传）放在推荐标签目录的子目录里：
+// scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），不用另改备份脚本。
+const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'

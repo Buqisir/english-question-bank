@@ -16,12 +16,16 @@ import re
 import subprocess
 import unicodedata
 
-RULE_VERSION = 'cs-rules-1'
+RULE_VERSION = 'cs-rules-2'
 TYPES = ('link', 'weak', 'flap', 'glottal', 'elision', 'h_drop', 'assim')
 VARIANTS = ('base', 'wide', 'narrow', 'slow', 'fast')
 STABLE_MIN = 4
 UK_R_RETENTION_BELOW = 0.5
 ACCENT_MIN_CODA_R = 6
+# Linking needs the two words to run together: no punctuation between them, no pause.
+# CTC phones are spiky: adjacent phones of the primary model are 0.06 s apart at the median and
+# 0.18 s at p95 (2026 浙江 1 月卷, 83 sentences), so a pause is a gap above 0.25 s.
+LINK_MAX_GAP = 0.25
 
 VOWELS = set('aeiouæɑɒɔəɛɪʊʌɜɐᵻɚɝy')
 MULTI = {'ɚ': ['ə', 'ɹ'], 'ɝ': ['ə', 'ɹ'], 'ɹ̩': ['ə', 'ɹ'], 'n̩': ['ə', 'n'], 'm̩': ['ə', 'm'], 'l̩': ['ə', 'l'], 'əl': ['ə', 'l'],
@@ -160,9 +164,28 @@ def realize(ws, tokens, canon):
     return real, spans, said
 
 
-def events(ws, tokens, canon):
+def joined(en, ws, k, spans):
+    """Words k and k+1 run together: nothing but spaces between them and no audible pause."""
+    if en is not None and en[utf16_index(en, ws[k][2]):utf16_index(en, ws[k + 1][1])].strip():
+        return False
+    if k in spans and k + 1 in spans and spans[k + 1][0] - spans[k][1] > LINK_MAX_GAP:
+        return False
+    return True
+
+
+def utf16_index(en, offset):
+    """Python string index of a UTF-16 offset."""
+    units = 0
+    for i, ch in enumerate(en):
+        if units >= offset:
+            return i
+        units += 2 if ord(ch) > 0xFFFF else 1
+    return len(en)
+
+
+def events(ws, tokens, canon, en=None):
     """Set of (word index, type) the tokens show. link/assim are anchored on the first word."""
-    real, _, _ = realize(ws, tokens, canon)
+    real, spans, _ = realize(ws, tokens, canon)
     found = set()
     for k, (w, _, _) in enumerate(ws):
         pairs, lw = real[k], w.lower()
@@ -185,7 +208,7 @@ def events(ws, tokens, canon):
                 found.add((k, 'weak'))
             if lw == 'and' and pairs and pairs[-1][0] == 'd' and pairs[-1][1] is None:
                 found.add((k, 'weak'))
-        if k + 1 < len(ws) and pairs and real[k + 1]:
+        if k + 1 < len(ws) and pairs and real[k + 1] and joined(en, ws, k, spans):
             c1, r1 = pairs[-1]
             c2, r2 = real[k + 1][0]
             if c1 in ('t', 'd') and c2 == 'j' and (r1 in ('tʃ', 'dʒ') or r2 in ('tʃ', 'dʒ')):
@@ -248,8 +271,8 @@ def score_sentence(en, heard, canon, accent_label):
     ws = words(en)
     if not ws:
         return [], {}
-    per_variant = {v: events(ws, heard['primary'][v], canon) for v in VARIANTS if v in heard['primary']}
-    voters = {m: events(ws, heard[m], canon) for m in voters_for(accent_label) if m in heard}
+    per_variant = {v: events(ws, heard['primary'][v], canon, en) for v in VARIANTS if v in heard['primary']}
+    voters = {m: events(ws, heard[m], canon, en) for m in voters_for(accent_label) if m in heard}
     candidates = set().union(*per_variant.values()) if per_variant else set()
     _, spans, said = realize(ws, heard['primary'].get('base', []), canon)
     marks, counts = [], {}
@@ -267,7 +290,7 @@ def score_sentence(en, heard, canon, accent_label):
         last = k + 1 if kind in ('link', 'assim') and k + 1 < len(ws) else k
         span = [spans[i] for i in range(k, last + 1) if i in spans]
         mark = {'type': kind, 'from': ws[k][1], 'to': ws[last][2],
-                'heard': ''.join(p for i in range(k, last + 1) for p in said[i]),
+                'heard': ''.join(p for i in range(k, last + 1) for p in said[i])[:64],
                 'votes': {'stable': stable, 'voters': agree}}
         if span:
             mark['at'] = [round(min(s for s, _ in span), 2), round(max(e for _, e in span), 2)]

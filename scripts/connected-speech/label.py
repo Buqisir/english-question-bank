@@ -160,6 +160,8 @@ def main():
                 if name == 'primary':
                     for cut, (ds, de, tempo) in CUTS.items():
                         start, end = p['start'] + ds, p['end'] + de
+                        if end - start < 0.1:  # too short to shift: use the plain cut
+                            start, end = p['start'], p['end']
                         entry['primary'][cut] = recognizer(decode(args.audio, start, end, tempo), max(0.0, start), tempo)
                 else:
                     entry[name] = recognizer(decode(args.audio, p['start'], p['end']), p['start'])

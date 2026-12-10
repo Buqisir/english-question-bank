@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rules  # noqa: E402
 
-DICT = {'that': 'ðæt', "i'm": 'aɪm', 'here': 'hɪɹ', 'off': 'ɔf', 'and': 'ænd', 'on': 'ɑn', 'should': 'ʃʊd', 'go': 'ɡoʊ',
+DICT = {'yes': 'jɛs', 'i': 'aɪ', 'do': 'du', 'that': 'ðæt', "i'm": 'aɪm', 'here': 'hɪɹ', 'off': 'ɔf', 'and': 'ænd', 'on': 'ɑn', 'should': 'ʃʊd', 'go': 'ɡoʊ',
         'get': 'ɡɛt', 'it': 'ɪt', 'car': 'kɑɹ', 'park': 'pɑɹk', 'four': 'fɔɹ', 'door': 'dɔɹ', 'store': 'stɔɹ', 'more': 'mɔɹ',
         'first': 'fɚst', 'start': 'stɑɹt', 'later': 'leɪtɚ'}
 
@@ -48,6 +48,14 @@ class RulesTest(unittest.TestCase):
         flap = next(m for m in marks if m['type'] == 'flap')
         self.assertEqual(flap['heard'], 'ðæɾ')
         self.assertEqual(flap['votes']['voters'], ['koel'])
+
+    def test_no_link_across_punctuation_or_a_pause(self):
+        h = heard('jɛsaɪdu', koel='jɛsaɪdu', lv60='jɛsaɪdu')
+        self.assertNotIn('link', {m['type'] for m in rules.score_sentence('Yes, I do.', h, canon, 'us')[0]})
+        self.assertIn('link', {m['type'] for m in rules.score_sentence('Yes I do.', h, canon, 'us')[0]})
+        timed = [['j', 0.0, 0.1], ['ɛ', 0.1, 0.2], ['s', 0.2, 0.3], ['aɪ', 0.9, 1.0], ['d', 1.0, 1.1], ['u', 1.1, 1.2]]
+        paused = {'primary': {v: timed for v in rules.VARIANTS}, 'koel': timed, 'lv60': timed}
+        self.assertNotIn('link', {m['type'] for m in rules.score_sentence('Yes I do.', paused, canon, 'us')[0]})
 
     def test_without_a_voter_it_is_tier_b_and_not_marked(self):
         h = heard('ðæɾaɪmhɪɹ', koel='ðætaɪmhɪɹ', lv60='ðætaɪmhɪɹ')

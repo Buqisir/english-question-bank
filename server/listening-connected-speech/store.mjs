@@ -113,8 +113,8 @@ function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 
-/** @param {{ paperAssetsDir: string, dir: string }} options */
-export function createConnectedSpeechStore({ paperAssetsDir, dir }) {
+/** @param {{ paperAssetsDir: string, dir: string, warn?: Function }} options */
+export function createConnectedSpeechStore({ paperAssetsDir, dir, warn = console.warn }) {
   function writePaper(paperId, document) {
     if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new ConnectedSpeechError('paperId 格式不对')
     const normalized = validateConnectedSpeech(document, paperId)
@@ -143,7 +143,13 @@ export function createConnectedSpeechStore({ paperAssetsDir, dir }) {
     if (!existsSync(analysisPath)) return null
     const analysis = readJson(analysisPath)
     if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== paperId) return null
-    const document = validateConnectedSpeech(readJson(file), paperId)
+    let document
+    try {
+      document = validateConnectedSpeech(readJson(file), paperId)
+    } catch (error) {
+      warn(`[connected-speech] 忽略 ${file}：${error.message}`)
+      return null
+    }
     const bound = bindToAnalysis(document, analysis, { segmentId })
     return { paperId, sourceAssetVersion: analysis.sourceAssetVersion ?? null, labelVersion: document.labelVersion, ...bound }
   }

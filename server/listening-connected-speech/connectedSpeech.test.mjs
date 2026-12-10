@@ -78,7 +78,7 @@ function setup() {
   mkdirSync(path.join(latest, 'analyses'), { recursive: true })
   writeFileSync(path.join(latest, 'paper-asset.json'), JSON.stringify({ paper: { paperId: PAPER }, content: { groups: {} } }))
   writeFileSync(path.join(latest, 'analyses', 'listening-analysis-v1.json'), JSON.stringify(analysis()))
-  return { root, store: createConnectedSpeechStore({ paperAssetsDir: assets, dir }) }
+  return { root, store: createConnectedSpeechStore({ paperAssetsDir: assets, dir, warn: () => {} }) }
 }
 
 test('store writes atomically and reads bound marks of the visible version', () => {
@@ -91,6 +91,8 @@ test('store writes atomically and reads bound marks of the visible version', () 
     assert.equal(read.matched, 2)
     assert.equal(store.readForPaper('paper-missing'), null)
     assert.throws(() => store.writePaper('../x', document()), /paperId/)
+    writeFileSync(path.join(root, 'marks', `${PAPER}.json`), '{"schemaVersion":"broken"}')
+    assert.equal(store.readForPaper(PAPER), null)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
