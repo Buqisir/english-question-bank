@@ -29,6 +29,7 @@ import {
   sortVocabulary,
   vocabularyListText,
   type PrintMode,
+  recallItems,
   type SortMode,
 } from './paperVocabularyModel'
 import { errorText } from '../shared/errorCopy.ts'
@@ -158,6 +159,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const visible = filter === 'all' ? items : items.filter((item) => item.categories.includes(filter))
   const selected = visible.filter(checkedOf)
   const dictationWords = selected.filter((item) => item.dictation)
+  const recall = recallItems(selected)
   const title = data?.paper.shortTitle ?? data?.paper.title ?? '本卷'
   const allVisibleChecked = visible.length > 0 && selected.length === visible.length
   const allCheckRef = useRef<HTMLInputElement>(null)
@@ -248,15 +250,29 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
                     triggerDisabled={!selected.length} items={[
                       { key: 'full', label: '完整版', description: '带原句和出处', onSelect: () => print('full') },
                       { key: 'compact', label: '紧凑版', description: '只有词、音标和释义', onSelect: () => print('compact') },
+                      { key: 'recall', label: '短语与超纲词默写', description: `看中文写英文，${recall.length} 条`,
+                        disabled: !recall.length, onSelect: () => print('recall') },
                     ]} />}
             </span>
           </div>
           {printBlocked && <Notice kind="info">这个应用里不能打印，可以复制词表，或用系统浏览器打开再打印</Notice>}
           {clipboard.error && <Notice kind="error">{clipboard.error}</Notice>}
           <div className="paper-vocabulary-print-head" aria-hidden="true">
-            <strong>{title} · 本卷词汇</strong>
-            <span>{selected.length} 词</span>
+            <strong>{title} · {printMode === 'recall' ? '短语与超纲词默写' : '本卷词汇'}</strong>
+            <span>{printMode === 'recall' ? `${recall.length} 条` : `${selected.length} 词`}</span>
           </div>
+          {recall.length > 0 && <div className="paper-vocabulary-recall" aria-hidden="true">
+            {(['phrase', 'outOfSyllabus'] as const).map((category) => {
+              const group = recall.filter((item) => item.categories.includes('phrase') === (category === 'phrase'))
+              return group.length > 0 && <section key={category}>
+                <h2>{PAPER_VOCABULARY_CATEGORY_LABELS[category]}<span>{group.length}</span></h2>
+                <ol>{group.map((item) => <li key={item.entryId}>
+                  <span>{category === 'phrase' ? '' : `${item.gloss?.pos ?? ''} `}{item.gloss?.glossZh}</span>
+                  <span className="paper-vocabulary-recall-blank" />
+                </li>)}</ol>
+              </section>
+            })}
+          </div>}
           {visible.length === 0 && <EmptyState otter="otter-sit">这一类没有词</EmptyState>}
           {sections.map((section) => (
             <section key={section.category} className="paper-vocabulary-section"

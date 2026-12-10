@@ -17,7 +17,13 @@ export const PAPER_VOCABULARY_CATEGORY_ORDER: PaperVocabularyCategory[] = ['newS
 export const DICTATION_WORD_LIMIT = 120
 
 export type SortMode = 'paper' | 'frequency'
-export type PrintMode = 'full' | 'compact'
+export type PrintMode = 'full' | 'compact' | 'recall'
+
+/** 默写清单：听写单收不了的短语和超纲词，看中文写英文，所以只收有释义的。 */
+export function recallItems(items: readonly PaperVocabularyItem[]) {
+  return items.filter((item) => !item.dictation && item.gloss?.glossZh
+    && (item.categories.includes('phrase') || item.categories.includes('outOfSyllabus')))
+}
 
 /** 微信、QQ、钉钉等应用内浏览器多半调不起系统打印：不给点了没反应的键，改成复制词表。 */
 export function inAppBrowser(userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent) {
