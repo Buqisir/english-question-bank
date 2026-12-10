@@ -174,7 +174,7 @@ export function withListeningQa(report, subject, result) {
     key: issueKey({ ruleId, excerpt }), ruleId, level, message, excerpt, detail, products: [{ product: 'listening' }] })
   let issues
   if (!result || result.key !== subject.key) {
-    issues = [issue('L0.listening-edges-stale', 'fail', '听力切点、录音或原文稿在上次核对后变了（或从未核对）：重跑 finish 重新核对开头结尾', 'listening')]
+    issues = [issue('L0.listening-edges-stale', 'fail', '听力切点、录音或原文稿在上次核对后变了（或从未核对）：重跑 finish（仅听力返修则重跑 listening-redo）重新核对开头结尾', 'listening')]
   } else if (result.error) {
     issues = [issue('L0.listening-edges-failed', 'fail', `听力开头结尾核对没跑成（${result.error}）：修好识别环境后重跑 finish`, 'listening')]
   } else {

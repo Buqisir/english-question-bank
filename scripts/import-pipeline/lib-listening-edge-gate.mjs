@@ -44,8 +44,9 @@ export function listeningEdgeSubject(paperDir, materialization) {
     sentences: groups.has(group.segmentId) ? transcriptSentences({ transcript: spokenText(groups.get(group.segmentId)) }) : [],
   }))
   if (!segments.length) return null
-  const scripts = ['transcribe-listening-clips.py', 'transcribe-listening-parakeet.py']
-    .map((name) => sha256(readFileSync(path.join(scriptsDir, name))))
+  // The judging code itself, not only its version string: a changed threshold re-checks.
+  const scripts = ['transcribe-listening-clips.py', 'transcribe-listening-parakeet.py', 'lib-listening-edge-gate.mjs',
+    '../../shared/paper-qa/listeningEdges.mjs'].map((name) => sha256(readFileSync(path.join(scriptsDir, name))))
   const key = sha256(JSON.stringify({ rules: LISTENING_EDGE_RULES_VERSION, edge: LISTENING_EDGE, scripts,
     audio: sha256(readFileSync(playback)), segments }))
   return { key, playback, segments }
