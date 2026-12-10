@@ -57,6 +57,8 @@ import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
 import { createWordReviewRoutes } from './word-review/routes.mjs'
 import { createWordReviewRuntime } from './word-review/runtime.mjs'
+import { ensureWorkshopDocumentsShape } from './user-data/workshopDocuments.mjs'
+import { createWorkshopRoutes } from './workshop/workshopRoutes.mjs'
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
 import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudio } from './paper-import/paperAssetStatic.mjs'
 import { configuredBlobStore, storedPlaybackSource } from './paper-import/blobStore.mjs'
@@ -717,6 +719,7 @@ const serverRoutes = [
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
   ...createWordReviewRoutes(),
+  ...createWorkshopRoutes(),
   // D1 (grammar-facets-v2): I16·C verb-profile sidecar + its backfill route
   // retired — tense/voice/agreementSensitive now live on the grammar-fill-
   // analysis-v2 blank entry itself (server/search/teachingFacets.mjs).
@@ -966,6 +969,7 @@ export function ensureUserDatabaseShape(db) {
   ensureMemberReportsShape(db)
   ensureKeepsakesShape(db)
   ensureCommunityUsageShape(db)
+  ensureWorkshopDocumentsShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)

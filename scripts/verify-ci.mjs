@@ -335,6 +335,7 @@ const registry = {
   'scripts/verify-vocabulary-notebook.mjs',
   'scripts/verify-word-review.mjs',
   'scripts/verify-word-review-client.mjs',
+  'scripts/verify-workshop-documents.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-precision.mjs',
   'scripts/verify-listening-line-wraps.mjs',
