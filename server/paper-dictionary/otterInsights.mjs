@@ -44,7 +44,11 @@ export const DIFFICULTY_BANDS = Object.freeze({
  */
 export function difficultyLexicon(entries, { lemmas = {} } = {}) {
   const forms = knownWordForms(entries)
-  return { knownEntries: new Set(forms.values()), classify: createStrayClassifier({ known: forms, lemmas }), version: STRAY_CLASSIFIER_VERSION }
+  const classifyOnce = createStrayClassifier({ known: forms, lemmas })
+  // 同一个游离词在各卷反复出现，分类结果记下来（全量时分类占单卷耗时的一半）。
+  const memo = new Map()
+  const classify = fold => memo.get(fold) ?? memo.set(fold, classifyOnce(fold)).get(fold)
+  return { knownEntries: new Set(forms.values()), classify, version: STRAY_CLASSIFIER_VERSION }
 }
 
 // 句首（前面只有引号、括号、空白）的大写词不算专名。
@@ -62,7 +66,16 @@ export function bandFor(groupType, coverage, bands = DIFFICULTY_BANDS) {
  * 一份卷每篇正文的词汇画像。lexicon = difficultyLexicon(...)（已知词口径同判义线程 stray-2）。
  * 分母：正文里的英文词，去掉句中大写的专名和带数字的词。认识 = 命中课标词条；词族 = 能还原到课标词；其余为超纲。
  */
-export function passageDifficulty(index, paperId, { viewer, lexicon, minTokens = 60 } = {}) {
+export function passageDifficulty(index, paperId, options = {}) {
+  const steps = passageDifficultySteps(index, paperId, options)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+// 同一算法拆成几步（取词、取游离词、每 STRAY_CHUNK 个游离词），全量时每步之间可以让出事件循环。
+const STRAY_CHUNK = 200
+function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 60 } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
   const paper = db.prepare(`SELECT p.paper_id, p.tier FROM paper_index p WHERE p.paper_id = ? AND p.status = 'indexed' AND ${visibleSql(viewer)}`)
@@ -82,24 +95,39 @@ export function passageDifficulty(index, paperId, { viewer, lexicon, minTokens =
     group.sentences += Math.max(1, splitSentences(block.text).length)
   }
   // 每篇正文里命中的单词词条：已知词条（lexicon.knownEntries）算认识；其余（只有教材词表标记的 w:、超纲 x:、
-  // 判成超纲的词条）算超纲，进分母不算覆盖，不能因为有了词条就从分母里消失。歧义的候选组只数一次。
-  const hits = db.prepare(`SELECT o.block_key, o.entry_id, e.headword, e.out_of_syllabus, COUNT(*) AS n
+  // 判成超纲的词条）算超纲，进分母不算覆盖，不能因为有了词条就从分母里消失。
+  // 歧义候选组只数一次（组里 id 最小的那条）。原来用相关子查询，生产大库上单卷要上百毫秒，改成取出后在这里去重。
+  const rows = db.prepare(`SELECT o.id, o.block_key, o.entry_id, o.ambiguous, o.candidate_group, e.headword, e.out_of_syllabus
     FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word'
-      AND (o.ambiguous = 0 OR o.id = (SELECT MIN(id) FROM occurrence c WHERE c.paper_id = o.paper_id AND c.candidate_group = o.candidate_group))
-    GROUP BY o.block_key, o.entry_id`).all(paperId)
+    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word'`).all(paperId)
+  yield
+  const firstOfGroup = new Map()
+  for (const row of rows) {
+    if (!row.ambiguous || row.candidate_group === null) continue
+    if (!firstOfGroup.has(row.candidate_group) || row.id < firstOfGroup.get(row.candidate_group)) firstOfGroup.set(row.candidate_group, row.id)
+  }
+  const hits = new Map()
+  for (const row of rows) {
+    if (row.ambiguous && row.candidate_group !== null && firstOfGroup.get(row.candidate_group) !== row.id) continue
+    const key = `${row.block_key}\u0000${row.entry_id}`
+    const hit = hits.get(key) ?? hits.set(key, { ...row, n: 0 }).get(key)
+    hit.n++
+  }
+  yield
   const strays = db.prepare('SELECT block_key, surface, fold, sentence_start, start_cp FROM stray_word WHERE paper_id = ?').all(paperId)
+  yield
   const blockText = new Map(blocks.map(block => [block.block_key, block.text]))
   const groupOf = new Map()
   for (const group of groups.values()) for (const key of group.keys) groupOf.set(key, group)
-  for (const row of hits) {
+  for (const row of hits.values()) {
     const group = groupOf.get(row.block_key)
     if (!group) continue
     if (lexicon.knownEntries.has(row.entry_id) && !row.out_of_syllabus) { group.known += row.n; continue }
     const word = String(row.headword).toLowerCase()
     group.off.set(word, (group.off.get(word) ?? 0) + row.n)
   }
-  for (const stray of strays) {
+  for (const [position, stray] of strays.entries()) {
+    if (position > 0 && position % STRAY_CHUNK === 0) yield
     const group = groupOf.get(stray.block_key)
     if (!group || !/^[A-Za-z][A-Za-z'’-]*$/u.test(stray.fold)) continue
     if (/^\p{Lu}/u.test(stray.surface) && !sentenceInitial(blockText.get(stray.block_key) ?? '', stray)) { group.proper++; continue }
@@ -134,22 +162,46 @@ export function passageDifficulty(index, paperId, { viewer, lexicon, minTokens =
 }
 
 /**
- * 全部可见卷的每篇难度，按 groupId 取（找题「词汇 易/中/难」筛选、题组详情标签用）。
- * 只给有档位的题型（阅读、完形、七选五）；篇幅不够 minTokens 的篇不出。异步分批算。
+ * 全部可见卷的每篇难度，按 groupId 取（找题「词汇难度」筛选、题组详情标签用）。
+ * 只给有档位的题型；篇幅不够 minTokens 的篇不出。
+ * cache（Map，调用方长期持有）按卷存结果，键 = 卷的发布版本 + 匹配版本 + 已知词口径版本 + 分档版本：
+ * 覆盖率不随判义变，平时只重算新发布或换版本的卷；全量只在升版本或进程重启后发生一次。
+ * 每算一卷让出一次事件循环（生产单进程）。卷按 staff 口径算一次，组装时再按 viewer 过滤可见性。
  */
-export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60, pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
+const SLICE_MS = 15
+export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60, cache = new Map(),
+  pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
-  const papers = db.prepare(`SELECT p.paper_id FROM paper_index p WHERE p.status = 'indexed' AND ${visibleSql(viewer)}`).all()
+  const papers = db.prepare(`SELECT paper_id, version_name, publication_digest, matcher_version, visibility
+    FROM paper_index WHERE status = 'indexed'`).all()
+  const present = new Set()
   const groups = {}
-  // 一卷一算，卷与卷之间让出事件循环：生产单进程，全量同步算会卡住全站。
-  for (const { paper_id: paperId } of papers) {
-    for (const passage of passageDifficulty(index, paperId, { viewer, lexicon, minTokens })?.passages ?? []) {
-      if (passage.band) groups[passage.groupId] = { coverage: passage.coverage, band: passage.band }
+  let computed = 0
+  for (const paper of papers) {
+    present.add(paper.paper_id)
+    const key = [paper.version_name, paper.publication_digest, paper.matcher_version, lexicon?.version, DIFFICULTY_BANDS.version, minTokens].join('|')
+    let entry = cache.get(paper.paper_id)
+    if (entry?.key !== key) {
+      // 单卷也分几步算，超过 SLICE_MS 就让一次，单次阻塞压在几十毫秒以内。
+      const steps = passageDifficultySteps(index, paper.paper_id, { viewer: { staff: true }, lexicon, minTokens })
+      let sliceStart = performance.now()
+      let step = steps.next()
+      while (!step.done) {
+        if (performance.now() - sliceStart > SLICE_MS) { await pause(); sliceStart = performance.now() }
+        step = steps.next()
+      }
+      const passages = step.value?.passages ?? []
+      entry = { key, groups: passages.filter(passage => passage.band).map(({ groupId, coverage, band }) => ({ groupId, coverage, band })) }
+      cache.set(paper.paper_id, entry)
+      computed++
+      await pause()
     }
-    await pause()
+    if (!viewer?.staff && paper.visibility !== 'public') continue
+    for (const { groupId, coverage, band } of entry.groups) groups[groupId] = { coverage, band }
   }
-  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, groups }
+  for (const paperId of cache.keys()) if (!present.has(paperId)) cache.delete(paperId)
+  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, computed, groups }
 }
 
 /** 用真题重新算四分位分界线（补录后跑一次，结果写回 DIFFICULTY_BANDS 并换版本号）。 */

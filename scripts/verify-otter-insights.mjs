@@ -219,6 +219,25 @@ try {
   assert(readingBand && ['easy', 'medium', 'hard'].includes(readingBand.band) && readingBand.coverage > 0)
   assert(!Object.keys(direct.groups).some(id => id.includes('paper-mock-staff')), 'staff papers stay out of the public map')
   assert(Object.keys((await groupDifficulties(index, { viewer: { staff: true }, lexicon, minTokens: 5 })).groups).some(id => id.includes('paper-mock-staff')))
+  // 按卷缓存：第二遍不重算；新进一卷只算那一卷；撤卷后从缓存和结果里消失；公开和员工共用同一份缓存。
+  const paperCache = new Map()
+  let slowest = 0
+  let lastYield = performance.now()
+  const measuredPause = () => {
+    slowest = Math.max(slowest, performance.now() - lastYield)
+    return new Promise(resolve => setImmediate(() => { lastYield = performance.now(); resolve() }))
+  }
+  const first = await groupDifficulties(index, { viewer: { staff: true }, lexicon, minTokens: 5, cache: paperCache, pause: measuredPause })
+  assert(first.computed >= 3)
+  assert(slowest < 50, `one paper blocks the event loop under 50 ms (was ${slowest.toFixed(1)} ms)`)
+  assert.equal((await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })).computed, 0, 'unchanged papers come from the cache')
+  indexPaper(index, paper('paper-gaokao-2025-d'), options)
+  const withNew = await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })
+  assert.equal(withNew.computed, 1, 'only the newly indexed paper is computed')
+  assert(withNew.groups['group:paper-gaokao-2025-d:reading-a'])
+  index.removePaper('paper-gaokao-2025-d')
+  assert(!(await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })).groups['group:paper-gaokao-2025-d:reading-a'])
+  assert(!paperCache.has('paper-gaokao-2025-d'), 'withdrawn papers leave the cache')
   const routeContext = { rootDir, otterIndex: index }
   const frequencyNow = async () => (await call('/api/paper-dictionary/entries/w:effect/collocations', routeContext)).body.frequency
   const beforeRemoval = await frequencyNow()
