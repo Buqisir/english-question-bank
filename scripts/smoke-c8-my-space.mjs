@@ -536,8 +536,8 @@ async function selectWordFromPaper(page, group, word, occurrence = 0) {
     return null
   }, { word, occurrence })
   assert.ok(point, `No visible occurrence ${occurrence} of ${word}`)
+  // 选中即查：双击后词卡直接出来，不再有「查词」按钮。
   await page.mouse.dblclick(point.x, point.y)
-  await page.getByRole('button', { name: '查词', exact: true }).click()
   return page.getByRole('button', { name: /加入生词本|加入此语境/ }).filter({ visible: true })
 }
 
