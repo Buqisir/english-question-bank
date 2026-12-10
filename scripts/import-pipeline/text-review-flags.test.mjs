@@ -438,7 +438,7 @@ test('existing exact bindings are preserved when another target wraps the phrase
 
 // Exercise the real auto CLI and final admission together, with a minimal
 // source workspace. Only short Heze/Zaozhuang excerpts are retained here.
-function autoFixture(text, quote, after, run, category = 'spelling', policy = TEXT_REVIEW_POLICY) {
+function autoFixture(text, quote, after, run, category = 'spelling', policy = TEXT_REVIEW_POLICY, page) {
   // Outside the repository: a directory created and removed under the checkout breaks the
   // review build-identity watcher of checks running alongside (verify-review-subject-backfill).
   const dir = mkdtempSync(path.join(tmpdir(), 'eqb-spelling-flags-'))
@@ -455,7 +455,7 @@ function autoFixture(text, quote, after, run, category = 'spelling', policy = TE
     save('universal-source-manifest.json', { schemaVersion: 'universal-nck1-source-manifest-v1',
       paperId: materialization.paperId, documents: [], materializationPath: 'materialization.json' })
     save('request.json', { paperId: materialization.paperId, materialization, report })
-    save('flags/source.json', { flags: quote === undefined ? [] : [{ quote, after, category, reason: '原印拼写有误，更正完整词形。' }] })
+    save('flags/source.json', { flags: quote === undefined ? [] : [{ quote, after, category, reason: '原印拼写有误，更正完整词形。', ...(page ? { page } : {}) }] })
     const output = path.join(dir, 'review.json')
     const result = spawnSync(process.execPath, [
       fileURLToPath(new URL('./text-review-parts.mjs', import.meta.url)), 'auto',
@@ -725,4 +725,16 @@ test('golden_typography is admitted only as the exact code proposal and only und
     [TEXT_REVIEW_POLICY_V5, { after: '”' }], [TEXT_REVIEW_POLICY_V5, { start: 14 }],
     [TEXT_REVIEW_POLICY_V5, { reason: '改引号' }], [TEXT_REVIEW_POLICY_V5, { before: '"h', after: '“h' }],
   ]) assert.throws(() => applySpellingReview(bytes, review(policy, change)), /only exact/, `${policy} ${JSON.stringify(change)}`)
+})
+
+test('an answer-page flag with no reviewable target only warns; a question-page one still fails', () => {
+  for (const [page, status] of [['official-answers-2-p01', 0], ['question-source-1-p02', 1]]) {
+    autoFixture('A plain sentence.', 'recieve', 'receive', ({ result, output }) => {
+      assert.equal(result.status, status, result.stderr)
+      if (status === 0) {
+        assert.match(result.stderr, /答案页 flag/u)
+        assert.equal(JSON.parse(readFileSync(output)).targets[0].decision, 'unchanged')
+      }
+    }, 'spelling', TEXT_REVIEW_POLICY, page)
+  }
 })

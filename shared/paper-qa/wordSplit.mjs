@@ -1,0 +1,43 @@
+// Broken words in English text (2026-12-10, 太原 2025 二模 import: 「struc k」 and
+// 「problems. leaving」 reached the soft-published paper because the proofreader marked them
+// uncertain and nothing else looked). Pure: the caller supplies the word test.
+//
+//   W1.split-word: two letter runs separated by one space join into a word, and at least one
+//      run is not a word by itself ("struc k" → struck). Two real words ("a part") stay.
+//   W2.period-before-lowercase: a sentence period followed by a lowercase word
+//      ("problems. leaving"), except abbreviations (e.g., etc., a.m., Mr.) and ellipses.
+
+export const WORD_SPLIT_RULES_VERSION = 'word-split-rules-v1'
+
+const ABBREVIATIONS = new Set(['e.g', 'i.e', 'etc', 'a.m', 'p.m', 'mr', 'mrs', 'ms', 'dr', 'st', 'no', 'vs', 'approx',
+  'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec', 'fig', 'ft', 'km', 'cm', 'kg',
+  'min', 'max', 'mt', 'jr', 'sr', 'prof', 'co', 'inc', 'ltd', 'u.s', 'u.k', 'esp', 'ca', 'cf', 'ed', 'vol', 'p', 'pp'])
+
+function excerpt(text, index, length) {
+  return text.slice(Math.max(0, index - 16), index + length + 16).replace(/\s+/gu, ' ')
+}
+
+export function checkWordSplits(text, isWord) {
+  const value = String(text ?? '')
+  const findings = []
+  for (const match of value.matchAll(/(?<![A-Za-z'’-])([A-Za-z]+) ([a-z]+)(?![A-Za-z'’-])/gu)) {
+    const [whole, left, right] = match
+    const joined = (left + right).toLowerCase()
+    if (joined.length < 4 || !isWord(joined)) continue
+    if (isWord(left.toLowerCase()) && isWord(right)) continue
+    // A capitalized name followed by a lowercase word ("Mc donald") is left to people.
+    if (/^[A-Z]/u.test(left) && !isWord(left.toLowerCase())) continue
+    findings.push({ ruleId: 'W1.split-word', level: 'fail', index: match.index, length: whole.length,
+      excerpt: excerpt(value, match.index, whole.length), suggested: left + right,
+      message: `「${whole}」疑为被空格拆开的「${left + right}」` })
+  }
+  for (const match of value.matchAll(/(?<=([A-Za-z.]+))\. ([a-z]+)/gu)) {
+    const before = match[1]
+    if (before.endsWith('.') || ABBREVIATIONS.has(before.toLowerCase()) || /^[A-Za-z]$/u.test(before)
+      || /\.[A-Za-z]$/u.test(before)) continue
+    findings.push({ ruleId: 'W2.period-before-lowercase', level: 'fail', index: match.index, length: match[0].length,
+      excerpt: excerpt(value, match.index, match[0].length),
+      message: `「${before}. ${match[2]}」句号后接小写词，疑为逗号误识或断句错误` })
+  }
+  return findings.sort((a, b) => a.index - b.index)
+}

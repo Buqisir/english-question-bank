@@ -10,11 +10,29 @@
 // run on the effective materialization and report under product "data".
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
+import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
+import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
+
+const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
+let dictionary
+// The site dictionary's headwords and inflected forms (about 10k), the word test for W1.
+function dictionaryWords() {
+  if (dictionary) return dictionary
+  dictionary = new Set()
+  for (const file of existsSync(DICTIONARY_DIR) ? readdirSync(DICTIONARY_DIR) : []) {
+    if (!file.endsWith('.json')) continue
+    const entry = JSON.parse(readFileSync(path.join(DICTIONARY_DIR, file), 'utf8'))
+    if (entry.kind !== 'word') continue
+    dictionary.add(String(entry.headword).toLowerCase())
+    for (const form of entry.forms || []) dictionary.add(String(form.form).toLowerCase())
+  }
+  return dictionary
+}
 
 export const PAPER_QA_VERSION = 'import-paper-qa-v1'
 export const PAPER_QA_REPORT = 'paper-qa.json'
@@ -87,7 +105,30 @@ export function runPaperQa({ paperDir, products }) {
 // Data rules on the Candidate's effective materialization (spelling overlay and answer corrections
 // applied), reported in the same issue list as product "data". A1: a grammar-fill answer
 // capitalized mid-sentence; repair with a lowercase answer correction, or record a decision.
-export function dataQaIssues(materialization) {
+// W1/W2 over every reviewable text target (error-correction passages excluded). A word is in the
+// site dictionary or occurs at least twice in this paper (names, rare words); a fragment such as
+// "struc" occurs once and is in neither.
+function wordSplitIssues(materialization, words) {
+  const targets = enumerateSpellingTargets(materialization)
+  const counts = new Map()
+  // Distinct texts only: a passage stored twice (duplicate representations) is one occurrence.
+  for (const text of new Set(targets.map(({ before }) => before))) {
+    for (const word of text.toLowerCase().match(/[a-z]+/gu) || []) counts.set(word, (counts.get(word) || 0) + 1)
+  }
+  const isWord = (word) => words.has(word.toLowerCase()) || (counts.get(word.toLowerCase()) || 0) >= 2
+  const issues = new Map()
+  for (const { jsonPointer, before } of targets) {
+    for (const finding of checkWordSplits(before, isWord)) {
+      const key = issueKey({ ruleId: finding.ruleId, excerpt: finding.excerpt })
+      // Duplicate representations (option text in two places) are one repair.
+      if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level,
+        message: `${finding.message}（${jsonPointer}；用 source-flags 的 source_mark 更正）`, excerpt: finding.excerpt, products: [{ product: 'data' }] })
+    }
+  }
+  return [...issues.values()]
+}
+
+export function dataQaIssues(materialization, { words = dictionaryWords() } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -112,12 +153,12 @@ export function dataQaIssues(materialization) {
         excerpt, products: [{ product: 'data' }] })
     }
   }
-  return issues
+  return [...issues, ...wordSplitIssues(materialization, words)]
 }
 
 export function withDataQa(report, materialization) {
   const issues = dataQaIssues(materialization)
-  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION], issues: [...issues, ...report.issues] }
+  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
 export function readPaperQaDecisions(file) {
@@ -140,16 +181,27 @@ export function readPaperQaDecisions(file) {
 // heading of a product rendered by code that is not yet fixed).
 const decided = (issue, decisions) => decisions.has(issue.key) || decisions.has(`rule:${issue.ruleId}`)
 
-export function openPaperQaFailures(report, decisions) {
-  return report.issues.filter((issue) => issue.level === 'fail' && !decided(issue, decisions))
+// Registered site-wide code issues (paper-qa-code-issues.json): reported, never asked of a paper.
+const CODE_ISSUES_FILE = path.resolve(import.meta.dirname, 'paper-qa-code-issues.json')
+export function readCodeIssues(file = CODE_ISSUES_FILE) {
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).codeIssues : []
+}
+export function codeIssueOf(issue, codeIssues = readCodeIssues()) {
+  return codeIssues.find((entry) => entry.ruleId === issue.ruleId
+    && (!entry.products || issue.products.every(({ product }) => entry.products.includes(product)))) ?? null
+}
+
+export function openPaperQaFailures(report, decisions, codeIssues = readCodeIssues()) {
+  return report.issues.filter((issue) => issue.level === 'fail' && !decided(issue, decisions) && !codeIssueOf(issue, codeIssues))
 }
 
 export function writePaperQaReport(file, report) {
   writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`)
 }
 
-export function summarizePaperQa(report, decisions) {
-  const open = openPaperQaFailures(report, decisions)
+export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues()) {
+  const open = openPaperQaFailures(report, decisions, codeIssues)
+  const site = report.issues.filter((issue) => issue.level === 'fail' && codeIssueOf(issue, codeIssues))
   const candidates = report.issues.filter((issue) => issue.level === 'candidate')
   const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
   // Grouped by rule: the same kind of problem is one batch of repairs (合格标准「同类问题一次批量返修」).
@@ -162,9 +214,9 @@ export function summarizePaperQa(report, decisions) {
       ...(list.length > 3 ? [`    …另 ${list.length - 3} 处，见 paper-qa.json`] : []),
     ])
   }
-  const decidedCount = report.issues.filter((issue) => issue.level === 'fail').length - open.length
-  return { open, candidates, text: [
-    `排版自检：须处理 ${open.length} 处，已表态 ${decidedCount} 处，候选 ${candidates.length} 处`
+  const decidedCount = report.issues.filter((issue) => issue.level === 'fail').length - open.length - site.length
+  return { open, candidates, siteWide: site, text: [
+    `排版自检：须处理 ${open.length} 处，已表态 ${decidedCount} 处，全站代码问题 ${site.length} 处（已登记，不拦），候选 ${candidates.length} 处`
       + (report.skipped?.length ? `；跳过（缺文件或不是 PDF）：${report.skipped.join('、')}` : ''),
     ...grouped(open), ...(candidates.length ? ['候选（不拦送审，请逐条看）：', ...grouped(candidates)] : []),
   ].join('\n') }

@@ -17,12 +17,12 @@ test('a fail blocks until decided with a reason; candidates never block', (t) =>
   const dir = mkdtempSync(path.join(os.tmpdir(), 'paper-qa-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const file = path.join(dir, 'paper-qa-decisions.json')
-  assert.deepEqual(openPaperQaFailures(report, readPaperQaDecisions(file)).map((issue) => issue.key), ['a1', 'b2'])
+  assert.deepEqual(openPaperQaFailures(report, readPaperQaDecisions(file), []).map((issue) => issue.key), ['a1', 'b2'])
   writeFileSync(file, JSON.stringify({ decisions: [{ key: 'b2', decision: 'code-issue', reason: '纯答案版标题换行是渲染代码问题' }] }))
   const decisions = readPaperQaDecisions(file)
-  assert.deepEqual(openPaperQaFailures(report, decisions).map((issue) => issue.key), ['a1'])
-  const summary = summarizePaperQa(report, decisions)
-  assert.match(summary.text, /须处理 1 处，已表态 1 处，候选 1 处/u)
+  assert.deepEqual(openPaperQaFailures(report, decisions, []).map((issue) => issue.key), ['a1'])
+  const summary = summarizePaperQa(report, decisions, [])
+  assert.match(summary.text, /须处理 1 处，已表态 1 处，全站代码问题 0 处（已登记，不拦），候选 1 处/u)
   assert.match(summary.text, /T1\.straight-double-quote ×1/u)
   writeFileSync(file, JSON.stringify({ decisions: [{ key: 'a1', decision: 'fixed', reason: 'x' }] }))
   assert.throws(() => readPaperQaDecisions(file), /source-as-is 或 code-issue/u)
@@ -44,7 +44,16 @@ test('missing or non-PDF products are listed as skipped, and the lecture is neve
 
 test('a rule-wide decision covers every spot of that rule', () => {
   const decisions = new Map([['rule:P1.orphan-chars', { decision: 'code-issue', reason: '渲染代码问题，另有工单' }]])
-  assert.deepEqual(openPaperQaFailures(report, decisions).map((issue) => issue.key), ['a1'])
+  assert.deepEqual(openPaperQaFailures(report, decisions, []).map((issue) => issue.key), ['a1'])
+})
+
+test('registered site-wide code issues are reported but never asked of a paper', () => {
+  // P1 is registered for every product; T5 heading spacing only for the answer-only edition.
+  assert.deepEqual(openPaperQaFailures(report, new Map()).map((issue) => issue.key), ['a1'])
+  const summary = summarizePaperQa(report, new Map())
+  assert.match(summary.text, /须处理 1 处，已表态 0 处，全站代码问题 1 处（已登记，不拦）/u)
+  const heading = (product) => ({ key: product, ruleId: 'T5.section-heading-spacing', level: 'fail', message: '', excerpt: '', products: [{ product }] })
+  assert.deepEqual(openPaperQaFailures({ issues: [heading('answerOnly'), heading('largeComplete')] }, new Map()).map((issue) => issue.key), ['largeComplete'])
 })
 
 test('A1 on the effective materialization: a grammar answer capitalized mid-sentence', async () => {
@@ -79,4 +88,11 @@ test('A1: a proper adjective from a capitalized prompt and a sentence-initial an
   // answerKey.mjs exempts a capitalized hint itself since f14c6bd4; the prompt fallback in
   // dataQaIssues only ever lowers a finding, so neither reports here.
   assert.deepEqual(issues, [])
+})
+
+test('W1/W2 on the effective materialization text (太原 2025 二模 「struc k」)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const text = 'The old tree was struc k by lightning. Many problems. leaving the town.'
+  const issues = dataQaIssues({ groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text, text] } }], answers: [] })
+  assert.deepEqual(issues.map((issue) => issue.ruleId), ['W1.split-word', 'W2.period-before-lowercase'])
 })
