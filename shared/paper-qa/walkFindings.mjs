@@ -51,7 +51,7 @@ export function routeOf(ruleId) {
 // Only when every spaced mark in the excerpt follows a number, so a real one beside it still counts.
 function blankNumberSpacing(row) {
   if (row.ruleId !== 'T3.space-before-punctuation') return false
-  const spaced = [...String(row.excerpt ?? '').matchAll(/(\S*) +[.,;!?](?=\s|$)/gu)]
+  const spaced = [...String(row.excerpt ?? '').matchAll(/(\S*) +[.,;!?](?=\s|$|[”’)])/gu)]
   return spaced.length > 0 && spaced.every((match) => /^\d{1,3}$/u.test(match[1]))
 }
 
