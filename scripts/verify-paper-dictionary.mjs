@@ -31,6 +31,7 @@ import { enrichWithGaokao } from '../server/paper-dictionary/gaokao.mjs'
 import { MAX_DICTIONARY_RESPONSE_BYTES } from '../shared/paper-dictionary/constants.mjs'
 import { installOtterPhraseFixture, laterText, officeText, takeOffText, source as phraseSource, text as phraseText } from './fixtures/otter-phrases.mjs'
 import { openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
+import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -1291,17 +1292,41 @@ async function verifyBrowser() {
       selection.setBaseAndExtent(node, start, node, start + surface.length)
     }
   `
+  // 真题词频看板：喂一页假数据，查默认排序、层级开关改请求和地址、手机上没有表头。
+  const boardHarness = `
+    import React from 'react'
+    import { createRoot } from 'react-dom/client'
+    import '/@fs/${rootDir}/app/src/index.css'
+    import { WordFrequencyBoard } from '/@fs/${rootDir}/app/src/features/dictionary/WordFrequencyBoard.tsx'
+    window.__boardCalls = []
+    window.fetch = (url) => {
+      window.__boardCalls.push(String(url))
+      const params = new URL(String(url), location.origin).searchParams
+      const phrase = params.get('level') === 'phrase'
+      const item = (rank, headword, papers) => ({ rank, entryId: 'w:' + headword, headword, kind: phrase ? 'phrase' : 'word',
+        level: phrase ? 'phrase' : 'required', counts: { real: papers * 2, recent: papers, mock: 9, papers, options: 1,
+        byYear: { 2024: 1, 2026: 3 }, byType: { reading: papers } } })
+      const items = phrase ? [item(1, 'take off', 4)] : [item(1, 'improve', 26), item(2, 'challenge', 23)]
+      return Promise.resolve(new Response(JSON.stringify({ total: items.length, sort: params.get('sort') || 'papers',
+        level: params.get('level') || 'senior', levels: { required: 2, elective: 1, phrase: 1, initial: 3 },
+        years: [2020, 2021, 2022, 2023, 2024, 2025, 2026], realPapers: 37, items }),
+        { status: 200, headers: { 'content-type': 'application/json' } }))
+    }
+    createRoot(document.getElementById('root')).render(React.createElement(WordFrequencyBoard, { onOpenWord: id => { window.__opened = id } }))
+  `
   const plugin = {
     name: 'paper-dictionary-harness',
     enforce: 'pre',
     resolveId(id, importer) {
       if (id === '/__dict-harness.js') return '\0dict-harness'
+      if (id === '/__board-harness.js') return '\0board-harness'
       if (id.endsWith('/sourceProjection.mjs') && importer?.endsWith('/selection/usePaperSelectionTranslation.tsx')) {
         return '\0dict-source'
       }
     },
     load(id) {
       if (id === '\0dict-harness') return harness
+      if (id === '\0board-harness') return boardHarness
       if (id === '\0dict-source') {
         return `export function buildSelectionSourceFromConsumption(consumption) {
           if (!consumption?.selectionSource) throw new Error('missing')
@@ -1313,8 +1338,9 @@ async function verifyBrowser() {
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const pathname = request.url?.split('?')[0]
-        if (pathname !== '/dict') return next()
-        const html = '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="module" src="/__dict-harness.js"></script></body></html>'
+        if (pathname !== '/dict' && pathname !== '/board') return next()
+        const script = pathname === '/board' ? '/__board-harness.js' : '/__dict-harness.js'
+        const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="module" src="${script}"></script></body></html>`
         void server.transformIndexHtml(request.url, html).then((transformed) => {
           response.setHeader('content-type', 'text/html; charset=utf-8')
           response.end(transformed)
@@ -1345,6 +1371,23 @@ async function verifyBrowser() {
     if (msg.type() === 'error') console.error(`CONSOLE ${msg.text()}`)
   })
   try {
+    await page.goto(`http://127.0.0.1:${port}/board`)
+    await page.waitForSelector('.word-frequency-row', { timeout: 15000 })
+    const firstUrl = await page.evaluate(() => window.__boardCalls[0])
+    check('word frequency board loads with the default (papers) sort and lists rows with 7 year bars',
+      /[?&]sort=papers/.test(firstUrl) && !page.url().includes('sort=') && await page.locator('.word-frequency-row').count() === 2
+      && await page.locator('.word-frequency-row').first().locator('.eqb-frequency-bar').count() === 7
+      && (await page.locator('.word-frequency-row').first().innerText()).includes('26'))
+    check('each board row is a link to the word page with a readable name',
+      await page.getByRole('link', { name: /improve，出现在 26 份真题卷/ }).getAttribute('href') === '?view=word&w=w%3Aimprove')
+    await page.getByRole('button', { name: '短语', exact: true }).click()
+    await page.waitForFunction(() => document.body.innerText.includes('take off'))
+    check('the 短语 switch refetches phrases and writes the filter into the address',
+      (await page.evaluate(() => window.__boardCalls.at(-1))).includes('level=phrase') && page.url().includes('level=phrase'))
+    await page.setViewportSize({ width: 390, height: 800 })
+    check('on a phone the board drops the column header', !(await page.locator('.word-frequency-columns').isVisible()))
+    await page.setViewportSize({ width: 1280, height: 800 })
+
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })
     await page.evaluate(() => window.__select('adopted'))
@@ -1448,6 +1491,99 @@ async function verifyBrowser() {
     await browser.close()
     await vite.close()
   }
+}
+
+// —— 真题词频看板、按词找篇章（2026-12-10）——
+{
+  const row = (paperId, group, entryId, extra = {}) => ({ paperId, groupId: `group:${paperId}:${group}`, entryId,
+    paragraphId: `block:${paperId}:${group}:1`, sentence: 1, start: 0, ...extra })
+  const shards = [
+    { paperId: 'paper-gaokao-2020-i', rows: [row('paper-gaokao-2020-i', 'reading-a', 'w:adopt')] },
+    { paperId: 'paper-gaokao-2025-i', rows: [
+      row('paper-gaokao-2025-i', 'reading-b', 'w:adopt'),
+      row('paper-gaokao-2025-i', 'reading-b', 'w:adopt'), // 同一处重复的行只算一次
+      row('paper-gaokao-2025-i', 'reading-b', 'w:adopt', { start: 9 }),
+      row('paper-gaokao-2025-i', 'cloze', 'w:adopt', { paragraphId: undefined, questionId: 'question:41#option=B' }),
+      row('paper-gaokao-2025-i', 'reading-b', 'w:paragraph', { paragraphId: undefined, questionId: 'question:paper-gaokao-2025-i:24' }),
+      row('paper-gaokao-2025-i', 'seven-choices', 'w:the'),
+    ] },
+    { paperId: 'paper-gaokao-2026-ii', rows: [row('paper-gaokao-2026-ii', 'listening.long-form', 'w:adopt')] },
+    { paperId: 'paper-mock-x-2026-05-test', rows: [row('paper-mock-x-2026-05-test', 'reading-c', 'w:adopt')] },
+  ]
+  const entries = [
+    { entryId: 'w:adopt', headword: 'adopt', kind: 'word', lists: ['3000'], counts: { gaokao: 5, mock: 7 } },
+    { entryId: 'w:paragraph', headword: 'paragraph', kind: 'word', lists: ['3000'], counts: { gaokao: 0, mock: 0 } },
+    { entryId: 'w:the', headword: 'the', kind: 'word', lists: ['3000'], counts: { gaokao: 1, mock: 0 } },
+  ]
+  const otter = {
+    listEntries: () => entries,
+    paperLabel: paperId => paperId.replace('paper-', ''),
+  }
+  const levels = new Map([['adopt', 'required'], ['paragraph', 'elective'], ['the', 'initial']])
+  const frequency = createOtterFrequency({ otter, readShards: () => shards, levels })
+  const board = (await frequency.list({}))
+  const adopt = board.items.find(item => item.entryId === 'w:adopt')
+  check('frequency board counts real occurrences once per position, by year and type',
+    adopt?.counts.real === 5 && adopt.counts.byYear[2025] === 3 && adopt.counts.byType.cloze === 1
+    && adopt.counts.byType.listening === 1 && adopt.counts.papers === 3, JSON.stringify(adopt?.counts))
+  check('frequency board years span every real year and recent counts the latest five',
+    JSON.stringify(board.years) === '[2020,2021,2022,2023,2024,2025,2026]' && adopt?.counts.recent === 4 && board.sort === 'papers')
+  check('frequency board takes the fuller mock total from the entry file', adopt?.counts.mock === 7)
+  check('question-stem words (paragraph 2 …) do not count', !board.items.some(item => item.entryId === 'w:paragraph'))
+  check('frequency board defaults to senior-school words', board.level === 'senior'
+    && !board.items.some(item => item.entryId === 'w:the') && (await frequency.list({ level: 'initial' })).items[0]?.entryId === 'w:the')
+  check('frequency board search ignores the level filter', (await frequency.list({ q: 'the' })).items[0]?.entryId === 'w:the')
+  check('frequency board hides papers the viewer cannot read',
+    (await frequency.list({ isHidden: id => id === 'paper-gaokao-2025-i' })).items.find(item => item.entryId === 'w:adopt')?.counts.real === 2)
+  {
+    const hideMock = id => id === 'paper-mock-x-2026-05-test'
+    const fromBoard = (await frequency.list({ isHidden: hideMock })).items.find(item => item.entryId === 'w:adopt')?.counts.mock
+    const fromSummary = frequency.summary({ entryId: 'w:adopt', counts: { mock: 7 } }, { isHidden: hideMock })?.counts.mock
+    const realHidden = (await frequency.list({ isHidden: id => id === 'paper-gaokao-2020-i' })).items.find(item => item.entryId === 'w:adopt')?.counts.mock
+    check('hidden mock papers come off the mock total the same way on the board and in the entry summary',
+      fromBoard === 6 && fromSummary === 6 && realHidden === 7, JSON.stringify({ fromBoard, fromSummary, realHidden }))
+  }
+  check('frequency board clamps page size', (await frequency.list({ limit: 9999 })).items.length <= 100)
+  const example = (paperId, group, n = 1) => ({ exampleId: `${paperId}-${group}-${n}`, text: 'They adopted it.',
+    source: { paperId, groupId: `group:${paperId}:${group}`, locator: { paragraphId: `block:${paperId}:${group}:1`, sentence: 1 } } })
+  const adoptEntry = { entryId: 'w:adopt', headword: 'adopt', counts: { mock: 7 }, senses: [
+    { senseId: 'w:adopt#s1', glossZh: '采用', examples: [example('paper-gaokao-2020-i', 'reading-a'), example('paper-gaokao-2025-i', 'reading-b'),
+      example('paper-gaokao-2025-i', 'cloze'), example('paper-gaokao-2026-ii', 'listening.long-form')] },
+    { senseId: 'w:adopt#s2', glossZh: '收养', examples: [example('paper-gaokao-2025-i', 'reading-b', 2), example('paper-mock-x-2026-05-test', 'reading-c')] },
+  ] }
+  const passages = (await frequency.passages(adoptEntry, {}))
+  check('passages list one row per group, real papers first and newest first',
+    passages.items.length === 5 && passages.items[0].year === 2026 && passages.items.at(-1).source === 'mock'
+    && passages.items.find(item => item.groupId.endsWith('reading-b'))?.hits === 2, JSON.stringify(passages.items.map(i => i.groupId)))
+  check('passages filter by source and type keep facet counts',
+    (await frequency.passages(adoptEntry, { source: 'real', type: 'reading' })).items.length === 2
+    && passages.facets.source.real === 4 && passages.facets.source.mock === 1)
+  check('passages carry their sentences, sense facets and option (考点) flag',
+    passages.items.find(item => item.groupId.endsWith('reading-b'))?.sentences.length === 2
+    && passages.facets.senses['w:adopt#s2'] === 2 && passages.items.find(item => item.groupId.endsWith('cloze'))?.tested === true
+    && (await frequency.passages(adoptEntry, { senseId: 'w:adopt#s2' })).items.length === 2)
+  check('passages hide groups that have no stored sentence yet',
+    (await frequency.passages({ ...adoptEntry, senses: [] }, {})).items.length === 0)
+  check('group types follow the otter index contract keys', groupTypeOf('group:p:seven-choices') === 'sevenChoices'
+    && groupTypeOf('group:p:grammar-fill') === 'grammarFill' && groupTypeOf('group:p:writing-short-error-correction') === 'errorCorrection'
+    && groupTypeOf('group:p:reading') === 'reading')
+  check('phrases and off-list words get their own level', levelOf({ headword: 'take off', kind: 'phrase' }, levels) === 'phrase'
+    && levelOf({ headword: 'zebrafish', kind: 'word', lists: [] }, levels) === 'beyond')
+  {
+    const cold = createOtterFrequency({ otter, readShards: () => shards, levels })
+    const first = cold.summary({ entryId: 'w:adopt', counts: { mock: 7 } })
+    let ticked = false
+    setImmediate(() => { ticked = true })
+    const midway = !cold.summary({ entryId: 'w:adopt', counts: { mock: 7 } })
+    await cold.ready()
+    check('building the frequency index yields to the event loop instead of blocking requests', ticked && midway)
+    check('the board does not sort by the undeduplicated mock count', (await cold.list({ sort: 'mock' })).sort === 'papers')
+    const warm = cold.summary({ entryId: 'w:adopt', counts: { mock: 7 } })
+    check('entry frequency summary warms in the background and then carries papers, years and the denominator',
+      first === null && warm?.counts.papers === 3 && warm.realPapers === 3 && warm.years.length === 7)
+  }
+  check('frequency and passages routes are registered',
+    Boolean(routeBy('GET', '/api/paper-dictionary/frequency')) && Boolean(routeBy('GET', '/api/paper-dictionary/entries/w%3Aadopt/passages')))
 }
 
 try {

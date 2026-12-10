@@ -29,11 +29,12 @@ import { loadPaperBrowsePage, paperBrowsePageForLazy } from './features/paper-br
 import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
 import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
+import { WordFrequencyBoard } from './features/dictionary/WordFrequencyBoard'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
-import { Button } from './shared-ui/Button.tsx'
+import { Button, ButtonLink } from './shared-ui/Button.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
 import { Notice } from './shared-ui/Notice.tsx'
 import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
@@ -114,6 +115,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'my-space':
     case 'listening-notebook':
     case 'word':
+    case 'word-frequency':
       return route.view
     default:
       return null
@@ -1477,12 +1479,31 @@ function App() {
             w: result.entryId, wordSense: null,
             ...(route.paperId && { version: route.paperVersion, reviewRevision: route.reviewRevision }),
           }, { state: { wordSearch: result } })} />
+          {!route.word && <ButtonLink size="sm" href={appRouteUrl('word-frequency', { w: null, wordSense: null }).search}
+            className="otter-frequency-link" onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              navigate('word-frequency', { w: null, wordSense: null })
+            }}>真题词频看板</ButtonLink>}
           {route.word && <Surface variant="board" padding="md">
             <DictionaryEntry key={route.word} density="full" word={route.word}
               alternatives={wordSearch?.entryId === route.word ? wordSearch.alternatives : undefined}
               senseId={route.paperId ? route.wordSense : undefined}
               returnHref={route.paperId ? `${source.pathname}${source.search}` : undefined} />
           </Surface>}
+        </main>
+      </div>
+    )
+  }
+
+  if (view === 'word-frequency') {
+    return (
+      <div className="app-shell">
+        <AppTopbar {...shellNav} currentNav="dictionary" variant="sub" pageTitle="真题词频" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
+        <main {...pageColumnProps('standard')}>
+          <WordFrequencyBoard onOpenWord={entryId => navigate('word', {
+            w: entryId, wordSense: null, sort: null, level: null, type: null, q: null,
+          })} />
         </main>
       </div>
     )

@@ -1,0 +1,95 @@
+/* 真题词频看板。只用 tokens.css 的变量。版心标准宽（1040）。 */
+.word-frequency {
+  margin-block: var(--eqb-space-5);
+  display: grid;
+  gap: var(--eqb-space-3);
+}
+.word-frequency-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--eqb-space-1) var(--eqb-space-3); }
+.word-frequency-head h1 { margin: 0; font-size: var(--eqb-font-size-xl); font-weight: 600; }
+.word-frequency-head p { margin: 0; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+
+.word-frequency-controls { display: grid; gap: var(--eqb-space-2); }
+.word-frequency-controls > .eqb-search { width: min(100%, 320px); }
+.word-frequency-filters { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2); }
+
+.word-frequency-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+  margin-block-start: var(--eqb-space-2);
+}
+.word-frequency-total { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); font-variant-numeric: tabular-nums; }
+
+.word-frequency-list[data-loading] { opacity: 0.6; }
+
+/* 列：名次 / 词 / 近五年次数 / 逐年频次条 / 真题卷 / 模拟。表头只给眼睛看，读屏读每行的名字。 */
+.word-frequency-columns,
+.word-frequency-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 96px 104px 72px 64px;
+  align-items: center;
+  column-gap: var(--eqb-space-3);
+}
+.word-frequency-columns {
+  list-style: none;
+  padding: var(--eqb-space-2) 14px;
+  border-bottom: 1px solid var(--eqb-color-border-subtle);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+}
+.word-frequency-columns > :nth-child(n + 3),
+.word-frequency-recent,
+.word-frequency-papers,
+.word-frequency-mock { text-align: end; justify-self: end; }
+.word-frequency-columns > :nth-child(4) { justify-self: start; text-align: start; }
+
+.word-frequency-rank { color: var(--eqb-color-text-faint); font-size: var(--eqb-font-size-xs); font-variant-numeric: tabular-nums; }
+.word-frequency-word { display: flex; align-items: baseline; gap: var(--eqb-space-2); min-width: 0; }
+.word-frequency-word [lang='en'] {
+  font-family: 'EQB Termes', 'EQB Source Han Serif', serif;
+  font-size: var(--eqb-font-size-md);
+  color: var(--eqb-color-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.word-frequency-word small,
+.word-frequency-recent small,
+.word-frequency-papers small,
+.word-frequency-mock small { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); font-weight: 400; }
+.word-frequency-recent { display: flex; align-items: baseline; gap: var(--eqb-space-1); }
+.word-frequency-recent b { font-size: var(--eqb-font-size-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.word-frequency-recent small { display: none; }
+.word-frequency-papers,
+.word-frequency-mock { color: var(--eqb-color-text-secondary); font-variant-numeric: tabular-nums; }
+.word-frequency-more { justify-self: start; }
+
+/* 手机：两行。上行名次、词、近五年次数；下行频次条和卷数、模拟次数。没有表头。 */
+@media (max-width: 640px) {
+  .word-frequency-columns { display: none; }
+  .word-frequency-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-areas: 'rank word recent' 'rank bars meta';
+    row-gap: var(--eqb-space-1);
+  }
+  .word-frequency-rank { grid-area: rank; align-self: start; padding-block-start: 3px; }
+  .word-frequency-word { grid-area: word; }
+  .word-frequency-recent { grid-area: recent; }
+  .word-frequency-recent small { display: inline; }
+  .word-frequency-row .eqb-frequency-bars { grid-area: bars; }
+  .word-frequency-papers { grid-area: meta; }
+  .word-frequency-mock { display: none; }
+}
+
+/* 手机：筛选开关一排横滑，不折成三行把列表压到第二屏。 */
+@media (max-width: 640px) {
+  .word-frequency-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--eqb-space-1));
+    padding-inline: var(--eqb-space-1);
+  }
+  .word-frequency-filters > * { flex: none; }
+}

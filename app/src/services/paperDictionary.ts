@@ -130,6 +130,8 @@ export type OtterEntry = {
   senses: OtterSense[]
   kind?: 'word' | 'phrase'
   relatedPhraseLinks?: OtterEntryLink[]
+  /** 频次徽章数据（真题卷数 n/realPapers + 逐年竖条）。服务器刚启动、还没聚好时没有这个字段。 */
+  frequency?: { counts: OtterFrequencyCounts; years: number[]; realPapers: number }
 }
 
 export async function fetchOtterEntry(word: string, signal: AbortSignal): Promise<OtterEntry | null> {
@@ -290,4 +292,114 @@ export async function fetchPaperVocabulary(paperId: string, version: string | nu
   }
   if (!response.ok) throw await apiErrorFromResponse(response)
   return readJsonResponse<PaperVocabulary>(response)
+}
+
+// —— 真题词频看板、按词找篇章（獭獭词典第一档，2026-12-10）——
+
+export type OtterGroupType = 'reading' | 'sevenChoices' | 'cloze' | 'grammarFill' | 'listening' | 'writing' | 'errorCorrection' | 'other'
+export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase'
+export type OtterLevelFilter = 'senior' | 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'all'
+export type OtterFrequencySort = 'recent' | 'real' | 'mock' | 'papers' | 'alpha'
+
+export type OtterFrequencyCounts = {
+  real: number
+  recent: number
+  mock: number
+  papers: number
+  /** 真题选项、选项库里的命中（考点）。 */
+  options: number
+  byYear: Record<string, number>
+  byType: Partial<Record<OtterGroupType, number>>
+}
+
+export type OtterFrequencyItem = {
+  rank: number
+  entryId: string
+  headword: string
+  kind: 'word' | 'phrase'
+  level: OtterLevel
+  counts: OtterFrequencyCounts
+}
+
+export type OtterFrequencyPage = {
+  total: number
+  sort: OtterFrequencySort
+  level: OtterLevelFilter
+  levels: Partial<Record<OtterLevel, number>>
+  years: number[]
+  realPapers: number
+  items: OtterFrequencyItem[]
+}
+
+export async function fetchOtterFrequency(
+  query: { sort?: OtterFrequencySort; level?: OtterLevelFilter; type?: OtterGroupType | null; q?: string; offset?: number; limit?: number },
+  signal?: AbortSignal,
+): Promise<OtterFrequencyPage> {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
+  const response = await apiFetch(`/api/paper-dictionary/frequency?${params}`, { signal })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<OtterFrequencyPage>(response)
+}
+
+export type OtterPassageSentence = {
+  sentenceText: string
+  highlightRanges: [start: number, end: number][] | null
+  senseId: string
+  glossZh: string
+  paragraphId: string | null
+  questionId: string | null
+  sentence: number | null
+  /** 底座全量位置接上后才有值。 */
+  sentenceStart: number | null
+  blockHash: string | null
+}
+
+/** 词条页「在卷子里」：一篇（题组）一行。界面由点词线程写，数据接口在这里（2026-12-10 两线程定）。 */
+export type OtterPassage = {
+  groupId: string
+  paperId: string
+  source: 'real' | 'mock'
+  year: number | null
+  type: OtterGroupType
+  hits: number
+  /** 这篇里在选项或选项库出现过（考点）。 */
+  tested: boolean
+  paperLabel: string
+  sectionLabel: string | null
+  sentences: OtterPassageSentence[]
+}
+
+export type OtterPassagesResponse = {
+  entryId: string
+  headword: string
+  counts: OtterFrequencyCounts
+  /** 库里有真题的全部年份（从早到晚）。 */
+  years: number[]
+  recentFrom: number | null
+  /** 真题卷总数（看得到的），徽章「n/37」的分母。 */
+  realPapers: number
+  total: number
+  facets: {
+    source: { real: number; mock: number }
+    type: Partial<Record<OtterGroupType, number>>
+    years: Record<string, number>
+    senses: Record<string, number>
+  }
+  items: OtterPassage[]
+}
+
+export async function fetchOtterPassages(
+  entryId: string,
+  query: { source?: 'real' | 'mock' | 'all'; type?: OtterGroupType | null; senseId?: string | null },
+  signal?: AbortSignal,
+): Promise<OtterPassagesResponse | null> {
+  const params = new URLSearchParams()
+  if (query.source && query.source !== 'all') params.set('source', query.source)
+  if (query.type) params.set('type', query.type)
+  if (query.senseId) params.set('senseId', query.senseId)
+  const response = await apiFetch(`/api/paper-dictionary/entries/${encodeURIComponent(entryId)}/passages?${params}`, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<OtterPassagesResponse>(response)
 }

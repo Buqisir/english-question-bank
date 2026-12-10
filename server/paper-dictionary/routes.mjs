@@ -14,6 +14,14 @@ function sendPrivateJson(response, status, body) {
   response.end(JSON.stringify(body))
 }
 
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return null
+  }
+}
+
 function userMessage(code) {
   switch (code) {
     case 'not_authenticated':
@@ -124,6 +132,35 @@ export function createPaperDictionaryRoutes() {
           error: notFound ? '没有找到这份卷' : '本卷词汇暂时打不开',
           code: error?.code || 'PAPER_VOCABULARY_FAILED',
         })
+      }
+    }),
+    defineRoute('GET', /^\/api\/paper-dictionary\/frequency$/, async ({ response, url, context }) => {
+      try {
+        const read = name => url.searchParams.get(name) ?? undefined
+        const result = await context.paperDictionary.frequency({
+          query: { sort: read('sort'), level: read('level'), type: read('type'), q: read('q')?.slice(0, 64),
+            offset: read('offset'), limit: read('limit') },
+          context,
+          userId: context.resolveDataUserId(context),
+        })
+        sendPrivateJson(response, 200, result)
+      } catch (error) {
+        sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
+      }
+    }),
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/passages$/, async ({ response, url, match, context }) => {
+      try {
+        const result = await context.paperDictionary.passages({
+          entryId: safeDecode(match[1]),
+          source: url.searchParams.get('source'),
+          type: url.searchParams.get('type'),
+          senseId: url.searchParams.get('senseId'),
+          context,
+          userId: context.resolveDataUserId(context),
+        })
+        sendPrivateJson(response, result ? 200 : 404, result || { error: '该词暂未加入' })
+      } catch (error) {
+        sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
       }
     }),
     defineRoute('POST', /^\/api\/paper-dictionary\/lookup$/, async ({ request, response, context }) => {
