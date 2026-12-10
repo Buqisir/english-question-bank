@@ -60,7 +60,7 @@ const curriculum = new Map([
   ['few', { headword: 'few', stage: 'high', rank: 90, level: 'initial', pos: 'adj.', meanings: ['很少的'] }],
 ])
 const familiarity = new Map([['w:present#s1', 'familiar'], ['w:present#s2', 'new']])
-const findId = (text) => ({ observe: 'w:observe', goal: 'w:goal', use: 'w:use', the: 'w:the' })[String(text).toLowerCase()] ?? null
+const findId = (text) => ({ observe: 'w:observe', goal: 'w:goal', use: 'w:use', the: 'w:the', arrangement: 'w:arrangement' })[String(text).toLowerCase()] ?? null
 
 const passage = 'They presented the results. A few people came, according to the report about biodiversity and membership. Users wore raincoats near the ridges.'
 const blocks = [
@@ -99,7 +99,8 @@ const occurrences = {
       blockKind: 'answer', paragraphId: null, questionId: 'question:p:61', sentence: 1, start: 0, end: 8, sentenceText: 'observed',
       role: 'answer', isCorrect: null, ambiguous: false },
   ],
-  strays: [stray('Users', 'users'), stray('raincoats'), stray('ridges')],
+  // arranged：课标只列了 arrangement，底座把 lemma 记成 arrangement，不进超纲词。
+  strays: [stray('Users', 'users'), stray('raincoats'), stray('ridges'), { ...stray('ridges'), surface: 'arranged', fold: 'arranged', lemma: 'arrangement' }],
 }
 entries.set('w:the', { entryId: 'w:the', kind: 'word', headword: 'the', lists: ['3000'], counts: { gaokao: 6000, mock: 9000 },
   senses: [{ senseId: 'w:the#s1', pos: 'det.', glossZh: '这', folded: false, counts: { gaokao: 6000, mock: 9000 } }] })
@@ -136,6 +137,7 @@ check('dictation only curriculum words', byId.get('w:membership')?.dictation ===
 check('stray: real off-list word kept as base form', byId.get('stray:ridge')?.categories[0] === 'outOfSyllabus' && byId.get('stray:ridge')?.headword === 'ridge', [...byId.keys()].join(','))
 check('stray: no invented gloss', byId.get('stray:ridge')?.gloss === null && byId.get('stray:ridge')?.dictation === false)
 check('stray: capitalised and derived forms dropped', !byId.has('stray:users') && !byId.has('stray:raincoats') && !byId.has('stray:raincoat'))
+check('stray: root of a listed derivative dropped', !byId.has('stray:arranged') && !byId.has('stray:arrangement'))
 check('paper order', withAnswers.items.findIndex((item) => item.entryId === 'w:goal') > withAnswers.items.findIndex((item) => item.entryId === 'w:present'))
 check('counts match items', Object.entries(withAnswers.counts).every(([category, count]) =>
   withAnswers.items.filter((item) => item.categories.includes(category)).length === count))

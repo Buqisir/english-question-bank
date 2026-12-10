@@ -23,9 +23,11 @@ export function createStrayLemmatizer(matchEntries) {
     lemmas: readJson(path.join(data, 'ecdict-lemmas.json')).lemmas,
   })
   // 只有超纲词记原形（x: 词条的键）；课标词的屈折、派生、合成形记词形本身，不把 strokes 记到 strike 名下。
+  // 课标只列了派生词的词根（arranged ← arrangement）记那个课标词的词头：本卷词表据此认出它已知，不当超纲词列。
   // 游离词本来就不进 occurrence，词频只算词条里认的词形，这里也不改它。
   return fold => {
     const result = classify(fold)
+    if (result.kind === 'rootOfListed') return matchEntries.get(result.base)?.headword.toLowerCase() ?? fold
     return result.kind === 'offList' ? result.lemma || fold : fold
   }
 }
