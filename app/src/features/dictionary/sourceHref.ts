@@ -43,4 +43,3 @@ export function passageSentenceHref(item: OtterPassage, sentence: OtterPassageSe
   }
   return `?${params}`
 }
-

@@ -178,4 +178,3 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
     document.body,
   )
 }
-
