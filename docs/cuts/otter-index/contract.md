@@ -85,7 +85,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ## 6. 表（SQLite，表设计不用 SQLite 特有功能，以后可原样搬 Postgres）
 
-- `meta(key PK, value)`：`schema_version`、`index_enabled`、`matcher_version`
+- `meta(key PK, value)`：`schema_version`（当前 `otter-index-v2`；版本不符时只读打开返回 ready=false 的空索引）、`index_enabled`、`matcher_version`
 - `paper_index(paper_id PK, version_name, publication_digest, visibility, tier, year, title, short_title, matcher_version, indexed_at, status, error)`
 - `block(paper_id, block_key, group_id, group_type, block_kind, paragraph_id, question_id, option_label, is_correct, text, block_hash, PK(paper_id, block_key))`
 - `entry(entry_id PK, kind, headword, lists_json, out_of_syllabus, data_version)`：从 git 词条同步的匹配用元数据（看板按 kind、headword 用）
@@ -94,7 +94,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - `entry_stat(entry_id, audience 'public'|'all', gaokao, mock, gaokao_recent5, papers, unassigned_gaokao, unassigned_mock, by_year_json, by_group_type_json, PK(entry_id, audience))`
 - `sense_stat(sense_id, audience, gaokao, mock, PK(sense_id, audience))`
 - 预留（本期建表、先不写数据）：`sense_gloss(sense_id, lang, gloss, short_gloss, source, review_status, version, PK(sense_id, lang))`（lang 用 BCP-47，zh-Hans 起步）、`sense_pin(sense_id, paper_id, block_key, sentence)`、`stray_word(paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface, fold, lemma)`（不在任何词条里的词，本期就写数据；lemma 由超纲词线程的归并函数填，可空）、`extra_entry(entry_id PK 'x:<lemma>', lemma, source, data_json, version, updated_at)`（超纲词条，判义/超纲线程写）。
-- block 另有 `ordinal`（卷内顺序）、`locator`、`source_sentence_id`、`source_text_sha` 列；occurrence 另有 `group_id`、`group_type`、`ordinal` 冗余列，表里偏移列名是 `start_cp`/`end_cp`。
+- block 另有 `ordinal`（卷内顺序）、`locator`、`source_sentence_id`、`source_text_sha`、`aliases_json` 列（`aliases_json` 自 schema `otter-index-v2`：七选五共享选项块按题的旧定位 `question:…#option=X` 列表，只用于把旧判义套回该块；读接口不返回、消费方不用管）；occurrence 另有 `group_id`、`group_type`、`ordinal` 冗余列，表里偏移列名是 `start_cp`/`end_cp`。
 
 ## 7. 写入（只给判义 / 超纲线程）
 
