@@ -1,0 +1,119 @@
+/* 技能条（SkillBar.tsx）。颜色、间距、字号只用 tokens.css 里的变量。
+ * 列表按自己的宽度换版（容器查询），不看整页宽：同一个组件放在宽板和窄栏里都对。 */
+
+.eqb-skill-bar-scope {
+  container-type: inline-size;
+}
+
+.eqb-skill-bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--eqb-space-1);
+}
+
+.eqb-skill-bar {
+  display: grid;
+  /* 标签 6.5em 放得下五个字（「下一步计划」）；数字列定宽、等宽数字，条的终点也对齐。 */
+  grid-template-columns: 6.5em minmax(0, 1fr) 8.5em auto;
+  grid-template-areas: 'label bar count action';
+  align-items: center;
+  column-gap: var(--eqb-space-3);
+  min-height: 44px;
+  font-size: var(--eqb-font-size-sm);
+  line-height: 1.5;
+  color: var(--eqb-color-text);
+}
+
+.eqb-skill-bar-label {
+  grid-area: label;
+  overflow-wrap: anywhere;
+}
+
+.eqb-skill-bar-track,
+.eqb-skill-bar-short {
+  grid-area: bar;
+}
+
+.eqb-skill-bar-track {
+  display: block;
+  position: relative;
+  height: 8px;
+  border-radius: var(--eqb-radius-badge, 4px);
+  background: var(--eqb-color-desk);
+  overflow: hidden;
+}
+
+.eqb-skill-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--eqb-color-action);
+  transform-origin: left center;
+}
+
+.eqb-skill-bar-short {
+  color: var(--eqb-color-text-muted);
+}
+
+.eqb-skill-bar-count {
+  grid-area: count;
+  color: var(--eqb-color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eqb-skill-bar-action {
+  grid-area: action;
+  justify-self: end;
+}
+
+/* 有一条带下一步键时，每条都给键留同样宽的一格，条的终点和数字列上下对齐。 */
+.eqb-skill-bar-list:has(.eqb-skill-bar-action) .eqb-skill-bar {
+  grid-template-columns: 6.5em minmax(0, 1fr) 8.5em 4.5em;
+}
+
+/* 宽（≥ 880px，比如电脑上 1200 版心里的整宽板）：排成两列。一条拉到上千像素，长短反而难比，行也太空。 */
+@container (min-width: 880px) {
+  .eqb-skill-bar-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(2 * var(--eqb-space-4));
+  }
+}
+
+/* 窄（手机单列）：标签、数字、下一步一行，条占满第二行。 */
+@container (max-width: 520px) {
+  .eqb-skill-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'label count action'
+      'bar bar bar';
+    row-gap: var(--eqb-space-1);
+    padding-block: var(--eqb-space-2);
+  }
+
+  .eqb-skill-bar-list:has(.eqb-skill-bar-action) .eqb-skill-bar {
+    grid-template-columns: minmax(0, 1fr) auto 4.5em;
+  }
+
+  /* 没练够的不画条，一行就够：标签、「还没练够」、做过几道。 */
+  .eqb-skill-bar[data-enough='false'] {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'label bar count action';
+  }
+
+  .eqb-skill-bar-list:has(.eqb-skill-bar-action) .eqb-skill-bar[data-enough='false'] {
+    grid-template-columns: minmax(0, 1fr) auto auto 4.5em;
+  }
+}
+
+@media (forced-colors: active) {
+  .eqb-skill-bar-track {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .eqb-skill-bar-fill {
+    background: CanvasText;
+  }
+}
