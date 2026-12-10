@@ -184,6 +184,24 @@ check('notebook v2: legacy places and anchored places both find the word in the 
     && row.entry_id === 'w:cafe' && row.sense_id === 's1' && anchor.paragraphId === 'p0' && anchor.blockId === 'b0' && anchor.start === 3
     && runtime.masteryByEntryIds('u5', ['w:cafe']).get('w:cafe') === 'new'
 })())
+check('a split phrase (pick ... up) gets a card covering the whole span', (() => {
+  const db = openUserDatabase()
+  db.prepare(`INSERT INTO vocabulary_notebook_words (id, user_id, word_key, entry_id, kind, headword, pronunciation_json, created_at, updated_at, last_added_at)
+    VALUES ('e-u6-0', 'u6', 'p:pick-up', 'p:pick-up', 'phrase', 'pick up', '[]', '2026-12-01', '2026-12-01', '2026-12-01')`).run()
+  db.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, source_kind, paper_id, paper_title, group_id, group_label, block_id, sentence,
+    start_cp, end_cp, parts_json, sentence_text, sentence_digest, surface, anchor_status, policy_version, created_at, updated_at)
+    VALUES ('c-u6-0', 'u6', 'e-u6-0', 'paper', 'paper-a', 'P', 'g', 'G', 'b', 1, 7, 17, '[[7,11],[15,17]]', 'Please pick it up now.', 'd', 'pick up',
+      'anchored', 'v1', '2026-12-01', '2026-12-01')`).run()
+  db.close()
+  const card = runtime.queue('u6', {}).cards[0]
+  return card && card.sentence.slice(card.target.start, card.target.end) === 'pick it up'
+})())
+check('a place whose position cannot be worked out keeps its existing card and history', (() => {
+  const db = openUserDatabase()
+  db.prepare(`UPDATE vocabulary_notebook_occurrences SET start_cp = NULL, end_cp = NULL, anchor_status = 'legacy', legacy_selection_start = NULL WHERE id = 'c-u6-0'`).run()
+  db.close()
+  return runtime.summary('u6', {}).total === 1
+})())
 check('mastery by word: answered is learning, unanswered and unknown words are new, other users never leak', (() => {
   const answeredKey = `lemma:${queue.cards[1].headword}`
   const m = runtime.masteryByEntryIds('u1', [answeredKey, 'lemma:word19', 'lemma:nothing', 'lemma:other'])

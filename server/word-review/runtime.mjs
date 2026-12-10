@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { fsrs, generatorParameters, Rating } from 'ts-fsrs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
+import { sentenceRange } from '../../shared/vocabulary-notebook/anchor.mjs'
 import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape, LISTENING_SOURCE_KINDS, WORD_SOURCE_KINDS } from './store.mjs'
 
 // 间隔参数（方案「间隔怎么排」）：目标记忆率 0.9，最长 365 天，新卡当天 10 分钟、1 小时各再见一次。
@@ -90,27 +91,19 @@ function intervalLabel(from, to) {
 }
 
 /**
- * 出处里目标词在原句中的 UTF-16 区间（卡片直接 slice）。有锚点时 start/end 是句内 code point，
- * 句子起点是去掉句首空白后；旧数据（anchor_status legacy）用收词时的句内偏移 + 词形长度；都对不上就在句里找词形。
+ * 出处里目标词在原句中的 UTF-16 区间（卡片直接 slice），和生词本 selectionInSentence 同口径：
+ * 有锚点就信锚点（句内 code point，短语 surface 是各段拼起来的，不拿来比对）；旧数据（legacy）用收词时的句内偏移。
+ * 算不出来返回 null：这一处先不出卡，但已有的卡不删。
  */
 export function targetInSentence(row) {
-  const text = row.sentence_text || ''
-  const surface = row.surface || ''
-  const fits = (start, end) => Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= text.length && end > start
-    && (!surface || text.slice(start, end).toLowerCase() === surface.toLowerCase())
-  if (Number.isInteger(row.start_cp) && Number.isInteger(row.end_cp)) {
-    const lead = text.length - text.trimStart().length
-    const cps = Array.from(text.slice(lead))
-    const start = lead + cps.slice(0, row.start_cp).join('').length
-    const end = lead + cps.slice(0, row.end_cp).join('').length
-    if (fits(start, end)) return { selection_start: start, selection_end: end }
+  if (row.anchor_status !== 'legacy' && row.start_cp != null) {
+    const range = sentenceRange(row.sentence_text || '', row.start_cp, row.end_cp)
+    if (range) return range
   }
-  if (Number.isInteger(row.legacy_selection_start)) {
-    const start = row.legacy_selection_start
-    if (fits(start, start + surface.length)) return { selection_start: start, selection_end: start + surface.length }
-  }
-  const found = surface ? text.toLowerCase().indexOf(surface.toLowerCase()) : -1
-  return found >= 0 ? { selection_start: found, selection_end: found + surface.length } : { selection_start: 0, selection_end: 0 }
+  const at = Number(row.legacy_selection_start)
+  const length = (row.surface || '').length
+  if (Number.isInteger(at) && at >= 0 && length > 0 && at + length <= (row.sentence_text || '').length) return { start: at, end: at + length }
+  return null
 }
 
 export function createScheduler(overrides = {}) {
@@ -159,13 +152,16 @@ export function createWordReviewRuntime({
       FROM vocabulary_notebook_occurrences o
       JOIN vocabulary_notebook_words w ON w.id = o.word_id AND w.user_id = o.user_id
       WHERE o.user_id = ? AND o.deleted_at IS NULL AND w.deleted_at IS NULL
-    `).all(userId).map((row) => ({ ...row, ...targetInSentence(row) })).filter((row) => row.selection_end > row.selection_start)
+    `).all(userId)
     const existing = store.cardSourceIds(userId, 'self', 'notebook')
     let added = 0
     db.exec('BEGIN')
     try {
-      for (const context of contexts) {
-        const known = existing.delete(context.id)
+      for (const row of contexts) {
+        const known = existing.delete(row.id)
+        const range = targetInSentence(row)
+        if (!range) continue
+        const context = { ...row, selection_start: range.start, selection_end: range.end }
         const card = {
           id: randomUUID(),
           userId,
@@ -292,7 +288,7 @@ export function createWordReviewRuntime({
      */
     masteryByEntryIds(userId, keys, { learner: rawLearner } = {}) {
       const learner = parseLearner(rawLearner)
-      const wanted = [...new Set((Array.isArray(keys) ? keys : []).filter((key) => typeof key === 'string' && key))].slice(0, 2000)
+      const wanted = [...new Set((Array.isArray(keys) ? keys : []).filter((key) => typeof key === 'string' && key))].slice(0, 20000)
       const result = new Map(wanted.map((key) => [key, 'new']))
       if (wanted.length === 0) return result
       let db
