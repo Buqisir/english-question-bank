@@ -79,8 +79,14 @@ export function listeningReader({ paperAssetsDir, connectedSpeechStore }) {
   }
 }
 
-// 索引内容指纹：卷数、卷编号总长、最新建索引时间、判义行数和最新判义时间。撤卷（removePaper 不更新
+// 缓存戳：优先用索引的 generation（建卷、撤卷、失败、写判义、重算都加 1）；没有该字段的旧索引退回内容指纹。
+// 内容指纹：卷数、卷编号总长、最新建索引时间、判义行数和最新判义时间。撤卷（removePaper 不更新
 // last_indexed_at）、换可见范围、写判义都会改变它，缓存随之失效。
+function indexStamp(index) {
+  if (Number.isInteger(index?.generation)) return `g${index.generation}`
+  return indexFingerprint(index?.db)
+}
+
 function indexFingerprint(db) {
   if (!db) return ''
   const papers = db.prepare('SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index').get()
@@ -96,10 +102,10 @@ export function createOtterInsightRoutes() {
     send(response, 503, { error: '词典索引还没启用' })
     return false
   }
-  // 词条级统计按「词条 + 可见范围 + 索引最后更新时间」缓存，索引一变就失效。
+  // 词条级统计按「词条 + 可见范围 + 索引戳」缓存，索引一变就失效。
   const cache = new Map()
   const cached = (context, key, compute) => {
-    const stamp = indexFingerprint(context.otterIndex.db)
+    const stamp = indexStamp(context.otterIndex)
     const full = `${key}\u0000${stamp}`
     if (cache.has(full)) return cache.get(full)
     const value = compute()
