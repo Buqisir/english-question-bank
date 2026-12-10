@@ -204,11 +204,11 @@ try {
         await page.locator('.vocabulary-set-title-control').waitFor({ timeout: 30000 }); await settle(page, 1000)
       },
       open: async () => {
-        // 打开它的是「下载」：先用键盘开下载列表，再在「衡水体练字纸」上按回车（列表会收起，这一项跟着没了）。
+        // 打开它的是「下载」：先用键盘开下载列表，再在「衡水体字帖」上按回车（列表会收起，这一项跟着没了）。
         const trigger = page.locator('.vocabulary-download-menu > button')
         await trigger.evaluate((e) => e.setAttribute('data-probe-opener', ''))
         await trigger.focus(); await page.keyboard.press('Enter'); await sleep(300)
-        await page.getByRole('button', { name: /^衡水体练字纸\s/u }).focus(); await page.keyboard.press('Enter')
+        await page.getByRole('button', { name: /^衡水体字帖\s/u }).focus(); await page.keyboard.press('Enter')
         await sleep(700)
       },
     },

@@ -835,7 +835,7 @@ export function vocabularyMeaningRecallRecordMaterialFileName(
   if (kind === 'bundle') return `${base}-${wrongCount}词-全套资料.zip`
   if (kind === 'answer') return `${base}-教师答案-${wrongCount}词.pdf`
   if (kind === 'dictation') return `${base}-听写纸-${wrongCount}词-${accent === 'american' ? '美式' : '英式'}.pdf`
-  if (kind === 'handwriting') return `${base}-衡水体练字纸${handwritingMode === 'single' ? '-每词1遍' : ''}-${wrongCount}词.pdf`
+  if (kind === 'handwriting') return `${base}-衡水体字帖${handwritingMode === 'single' ? '-每词1遍' : ''}-${wrongCount}词.pdf`
   return `${base}-${wrongCount}词-${accent === 'american' ? '美式' : '英式'}.pdf`
 }
 

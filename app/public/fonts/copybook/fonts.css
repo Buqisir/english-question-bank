@@ -1,0 +1,15 @@
+/* 字帖（copybook）手写体：两款 MIT 衡水体。不用 local()，只认本目录的文件。 */
+@font-face {
+  font-family: 'EQB Hengshui Gel';
+  src: url('./hengshui-gel.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'EQB Hengshui Pen';
+  src: url('./hengshui-pen.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
