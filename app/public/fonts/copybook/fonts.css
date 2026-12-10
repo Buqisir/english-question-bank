@@ -1,15 +1,7 @@
-/* 字帖（copybook）手写体：两款 MIT 衡水体。不用 local()，只认本目录的文件。 */
-@font-face {
-  font-family: 'EQB Hengshui Gel';
-  src: url('./hengshui-gel.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'EQB Hengshui Pen';
-  src: url('./hengshui-pen.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
+/* 字帖（copybook）手写体：两款 MIT 衡水体。不用 local()，只认本目录的文件。
+   每款登记 normal 和 italic 两条，指向同一文件：元素用 font-style: italic 时衡水体不会被再斜一次，
+   缺字回退的无衬线字体则是斜的（见 shared/copybook/copybookFonts.mjs）。 */
+@font-face { font-family: 'EQB Hengshui Gel'; src: url('./hengshui-gel.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'EQB Hengshui Gel'; src: url('./hengshui-gel.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: 'EQB Hengshui Pen'; src: url('./hengshui-pen.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'EQB Hengshui Pen'; src: url('./hengshui-pen.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: block; }
