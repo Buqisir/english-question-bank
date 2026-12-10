@@ -199,3 +199,12 @@
 
 /* 小海湾入口（K1 临时一行）：没有图标，文字和上面几行的左边对齐；K2 矮条上线后整行替换。 */
 .my-space-cove-line { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* 子页页题右边放一个动作（字帖列表的「新建字帖」）：宽屏同一行靠右，窄屏换到标题下面。 */
+.my-space-heading-row {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  justify-content: space-between;
+}

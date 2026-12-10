@@ -62,6 +62,7 @@ const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaper
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
 const MistakesPage = lazy(() => import('./features/mistakes/MistakesPage').then(module => ({ default: module.MistakesPage })))
 const MySpaceHome = lazy(() => import('./features/my-space/MySpaceHome').then(module => ({ default: module.MySpaceHome })))
+const CopybookShelfPage = lazy(() => import('./features/my-space/CopybookShelfPage').then(module => ({ default: module.CopybookShelfPage })))
 const DraftShelfPage = lazy(() => import('./features/my-space/DraftShelfPage').then(module => ({ default: module.DraftShelfPage })))
 const CovePage = lazy(() => import('./features/cove/CovePage').then(module => ({ default: module.CovePage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
@@ -1383,6 +1384,11 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
   }, [navigate])
 
+  // 字帖列表（字帖二期）：首页字帖板和编辑器的返回都回这里。
+  const openCopybookShelf = useCallback(() => {
+    navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'copybooks' })
+  }, [navigate])
+
   // PDF 文件柜降为个人空间的子页（第一期）：存完 PDF 的「查看个人空间」直接到这里。
   const openMySpaceFiles = useCallback(() => {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'files' })
@@ -1603,7 +1609,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
-  // 字帖编辑器（1 期 A）：入口板以后由个人空间定，现在只认地址。
+  // 字帖编辑器（1 期 A）：从个人空间字帖板 / 字帖列表进来，返回回字帖列表（二期）。
   if (view === 'copybook') {
     return (
       <Suspense fallback={routeFallback}>
@@ -1612,7 +1618,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           sourcePreset={route.copybookSourcePaper ? { paperId: route.copybookSourcePaper, groupId: route.copybookSourceGroup } : null}
           onSourcePresetUsed={() => navigate('copybook', { sourcePaper: null, sourceGroup: null }, { replace: true })}
           shellNav={shellNav}
-          onBack={openMySpace}
+          onBack={openCopybookShelf}
           onDocumentCreated={documentId => navigate('copybook', { documentId, sourcePaper: null, sourceGroup: null }, { replace: true })}
         />
       </Suspense>
@@ -1693,6 +1699,21 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
+  // 字帖列表（字帖二期）：个人空间「我的东西」字帖板点进来；打开、改名、复制、删除。
+  if (view === 'my-space' && route.spaceSection === 'copybooks') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CopybookShelfPage
+          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          onBack={mySpaceOnBackToWorkbench}
+          onOpenHome={openMySpace}
+          onOpenCopybook={documentId => navigate('copybook', { documentId })}
+          onNewCopybook={() => navigate('copybook', { documentId: null })}
+        />
+      </Suspense>
+    )
+  }
+
   if (view === 'my-space' && route.spaceSection === 'drafts') {
     return (
       <PageShellBoundary fallback={pageFallback}>
@@ -1750,6 +1771,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             onOpenPdfs: openMySpaceFiles,
             // 小海湾：K2 画面挂上之前只给 owner 看（规划线程 12-10）。
             onOpenCove: isOwnerView ? () => navigate('my-space', { spaceSection: 'cove' }) : undefined,
+            onOpenCopybooks: openCopybookShelf,
+            onOpenCopybook: documentId => navigate('copybook', { documentId }),
           }}
         />
       </PageShellBoundary>
