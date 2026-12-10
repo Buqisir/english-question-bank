@@ -566,7 +566,9 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     } finally { leader.release() }
     // Also after a crash between COMMIT and this line: an unchanged retry refreshes caches.
     afterPublish?.()
-    if (result.status === 'withdrawn') {
+    if (result.status === 'withdrawn' || (result.status === 'unchanged'
+      && getStore().latestPromotion?.(paperId)?.versionName === result.versionName
+      && getStore().latestPromotion(paperId).targetVisibility === 'public')) {
       getStore().recordPaperWithdrawal?.({ paperId, versionName: result.versionName,
         publicationDigest: result.publicationDigest, actor })
     }

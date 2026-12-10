@@ -268,6 +268,12 @@ try {
     assert.ok([401, 403].includes((await withdrawPost(withdrawBody, headers)).status), JSON.stringify(headers))
   }
   assert.equal((await withdrawPost({ expectedVersion: 'v1' })).status, 400, 'unconfirmed')
+  // A paper with an earlier public version rolls back instead; teacher bindings to it stay readable.
+  const publicCurrent = (await (await fetch(pendingUrl, { headers: ownerHeaders })).json()).currentPublication
+  const multi = await fetch(`${started.origin}/api/import-reviews/papers/${publicId}/withdraw`, { method: 'POST',
+    headers: ownerHeaders, body: JSON.stringify({ expectedVersion: publicCurrent.versionName, confirm: true }) })
+  assert.equal(multi.status, 409)
+  assert.equal((await multi.json()).code, 'IMPORT_REVIEW_WITHDRAW_HAS_EARLIER_PUBLIC')
   const stale = await withdrawPost({ expectedVersion: 'v2', confirm: true })
   assert.equal(stale.status, 409)
   assert.equal((await stale.json()).code, 'IMPORT_REVIEW_WITHDRAW_STALE')

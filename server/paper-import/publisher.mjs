@@ -457,6 +457,9 @@ export function withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expect
   db.exec('BEGIN IMMEDIATE')
   try {
     assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
+    if (observeLatestSwapJournal(paperAssetsDir, paperId).journal) {
+      throw refuse('IMPORT_REVIEW_WITHDRAW_PUBLICATION_ACTIVE', '这张卷上一次发布还在收尾，稍后再撤回。')
+    }
     const ownershipBefore = beginOwnershipWrite(db)
     const current = getCurrentCanonicalPublication(db, paperId)
     if (current?.visibility === 'staff' && current.versionName === expectedVersion) {
@@ -464,6 +467,12 @@ export function withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expect
     }
     if (current?.visibility !== 'public' || current.versionName !== expectedVersion) {
       throw refuse('IMPORT_REVIEW_WITHDRAW_STALE', `公开版已不是 ${expectedVersion}，刷新后再看。`)
+    }
+    // Only a first publication: with an earlier public version the Owner rolls back, and a
+    // staff current row would hide every teacher binding to the earlier versions too.
+    if (db.prepare(`SELECT 1 FROM canonical_paper_publications
+      WHERE paper_id = ? AND is_current = 0 AND visibility = 'public' LIMIT 1`).get(paperId)) {
+      throw refuse('IMPORT_REVIEW_WITHDRAW_HAS_EARLIER_PUBLIC', '这张卷有更早的公开版，请用回滚。')
     }
     // A staff row reads only its version directory; without it the Owner would lose the paper too.
     const asset = db.prepare(`SELECT version_dir, status FROM paper_asset_versions
