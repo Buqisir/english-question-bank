@@ -1,6 +1,6 @@
 ---
 name: importing-papers-cloud
-description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a local Review preview, driven by fast-import.mjs and its fast/next.json queue. Use in a cloud session when the Owner asks to 导题/试导 papers from Drive; never submits to production. For a Mac/Droid run use importing-nck1-papers-droid."
+description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a local Review preview, driven by fast-import.mjs and its fast/next.json queue, and — only when the Owner authorized sending that paper or batch — on to production submit, soft-publish and the online walk with auto-repair. Use in a cloud session when the Owner asks to 导题/试导 papers from Drive. For a Mac/Droid run use importing-nck1-papers-droid."
 ---
 
 # 云端导题（精简版）
@@ -20,8 +20,8 @@ description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a 
   缺就运行 `bash .agents/cloud-import-setup.sh`（幂等，首装约 1 分钟，模型约 2 GB 进 `~/.cache/huggingface`）。
 - `export PATH="$HOME/.local/node-24/bin:$PATH"`；Review 绑定必须是 loopback
   （`cat .amp/import-review-origin` 为 `http://127.0.0.1:…`）。
-- 只做本机预览：用 `preview-local` 和 `report --local-only`，不 `submit`，不碰生产，
-  不批量请求任何生产接口（2026-12-07 事故：串行读 348 卷详情把生产拖到 502）。
+- 默认只做本机预览：用 `preview-local` 和 `report --local-only`。送生产只在 Owner 对这张卷或这一批授权后做，
+  按第 5 节；任何时候都不批量请求生产接口（2026-12-07 事故：串行读 348 卷详情把生产拖到 502）。
 - 跑测试时去掉生产 origin：`env -u QUESTION_BANK_IMPORT_OPS_ORIGIN node --test …`。
 
 ## 1. 收件
@@ -75,7 +75,33 @@ report 后本卷已 `local_ready`；Owner 不要讲评的模拟卷到此结束�
 - 永远不为保住旧时间轴、旧绑定或门禁而保留夹词的切点；工具输出错了就修工具并报告。
 - 每个 CLI 门禁保留，不编辑产物绕门禁。
 
-## 4. 交付
+## 4. 交付（本机）
 
 用中文报告：本机 Screen 链接、四份 PDF 路径和页数、预处理报告路径、revision id（有讲评时加讲评版 revision 和解析 PDF）、
 保留的疑点、总耗时（机器秒数取 report 输出的 `machineSeconds`），每项检查标“已做 / 跳过 / 受限”。
+
+## 5. 送生产 → 软发布 → 走查（Owner 授权后）
+
+Owner 2026-12-10 定：云端导题要能一路送到生产（起因：同日太原 2025 二模实跑时只能手改绑定文件）。
+本机 `report --local-only` 通过后再做；软发布只对 Owner 可见，转正只由 Owner 做。
+
+```bash
+# 0. 先看 main 上没有运行中的 Verify/Deploy（部署重启时登录会 502，走查会白跑）
+gh api "repos/Buqisir/english-question-bank/actions/runs?branch=main&per_page=3" --jq '.workflow_runs[]|[.name,.status]|@tsv'
+# 1. 送生产要相似篇章向量依赖（首次约 600 MB）
+npm ci --prefix scripts/similar
+# 2. 绑定生产：本 worktree 的 Review 命令从此全部发往生产
+cp .amp/import-review-origin /tmp/import-review-origin.local && echo https://eqbank.cc > .amp/import-review-origin
+node scripts/import-pipeline/fast-import.mjs submit <id>          # 送审，约 3 分钟
+node scripts/import-pipeline/fast-import.mjs report <id> --screen "<抽查了什么>" --pdf "<看了什么>"
+node scripts/import-pipeline/fast-import.mjs soft-publish <id>    # 仅 Owner 可见
+node scripts/import-pipeline/fast-import.mjs walk <id>            # 线上只读走查；有返修项自动返修、再走查，最多 2 轮
+# 3. 换回本机绑定，再做下一张卷的本机预览
+cp /tmp/import-review-origin.local .amp/import-review-origin
+```
+
+- 需要环境变量 `QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME/PASSWORD`（导题账号）和走查用的 `EQBANK_AGENT_CLOUD_PASSWORD`。
+  `QUESTION_BANK_IMPORT_OPS_ORIGIN` 必须与绑定一致，否则命令在发请求前拒绝。
+- 送审前 `submit` 会重跑导题检查；未表态的失败项要先处理或写 `fast/paper-qa-decisions.json`。
+- 交付时补报：生产 revision id、软发布版本号、走查结论（挡发布/排版失败/返修轮数）和 `fast/walk/<revision>/summary.md`。
+  走查不合格不要自己改代码绕过，按报告去向交 Owner 或对应线程。

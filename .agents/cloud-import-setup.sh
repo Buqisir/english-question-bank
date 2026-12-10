@@ -31,4 +31,11 @@ if ! python3 -c 'import google.oauth2.service_account, requests' >/dev/null 2>&1
   python3 -m pip install --disable-pip-version-check --quiet google-auth==2.63.3 requests==2.34.2 \
     || python3 -m pip install --disable-pip-version-check --quiet --break-system-packages google-auth==2.63.3 requests==2.34.2
 fi
+# Production submit needs the similar-passage embedding model deps (scripts/similar, ~600 MB first time).
+# Owner 2026-12-10: cloud import must be able to go on to production; submit refuses without them.
+similar_lock="$(sha256sum scripts/similar/package-lock.json | cut -d' ' -f1)"
+if [[ "$(cat scripts/similar/node_modules/.eqb-lock-sha256 2>/dev/null)" != "$similar_lock" ]]; then
+  npm ci --prefix scripts/similar --no-audit --no-fund
+  echo "$similar_lock" > scripts/similar/node_modules/.eqb-lock-sha256
+fi
 echo "[cloud-import-setup] ready"
