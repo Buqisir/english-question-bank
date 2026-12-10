@@ -6,6 +6,7 @@ import { analysisSentences } from '../../shared/sentence-analysis/resolveTarget.
 import { normalizeContentText } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { grammarFillAnswerAlternatives } from '../paper-import-ai/analyzeGrammarFill.mjs'
+import { americanSpelling } from './spelling.mjs'
 
 export const CUT_RULE_VERSION = 'cut-1'
 export const MAX_FRAGMENT_SENTENCES = 3
@@ -28,10 +29,18 @@ const HINT_AFTER = /^[  ]*[(（][  ]*([A-Za-z][A-Za-z' -]{0,40}?)[  ]*[)）]/
 // 弯直撇号算同一个字（people’s = people's）：只统一写法，不删标点，不做词形还原。
 const ANSWER_FORM = text => String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[‘’ʼ′`´]/g, "'").toLowerCase()
 
-/** 冻结的四步归一化（trim → 合并空白 → 小写 → 按 / 拆），外加撇号统一：作答是否命中参考答案。不做词形还原。 */
+/** 冻结的四步归一化（trim → 合并空白 → 小写 → 按 / 拆），外加撇号统一、英美拼写当同一答案：作答是否命中参考答案。不做词形还原。 */
 export function matchesGrammarFillAnswer(response, answers) {
+  return answerMatchKind(response, answers) !== null
+}
+
+/** 作答怎样命中：'exact' 原样命中；'spelling' 只差英美拼写（判对）；null 没命中。 */
+export function answerMatchKind(response, answers) {
   const given = ANSWER_FORM(response)
-  return Boolean(given) && answers.some(answer => ANSWER_FORM(answer) === given)
+  if (!given) return null
+  if (answers.some(answer => ANSWER_FORM(answer) === given)) return 'exact'
+  const american = americanSpelling(given)
+  return answers.some(answer => americanSpelling(ANSWER_FORM(answer)) === american) ? 'spelling' : null
 }
 
 /** 答案表的一格 → 可接受答案列表（按现有规则用斜杠拆分，括号里的另一种写法也算）。 */
