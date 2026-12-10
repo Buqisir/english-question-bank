@@ -153,21 +153,6 @@
   white-space: nowrap;
 }
 
-.my-space-line-action {
-  color: var(--desk-ink);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-/* 全页唯一一处点睛：今天第一行的动作。雾薄荷底配墨字（7.89:1），不用薄荷字（小字对比不够）。 */
-.my-space-line-action--accent {
-  background: var(--eqb-color-accent-fill);
-  border-radius: var(--eqb-radius-pill);
-  color: var(--eqb-color-accent-fill-ink);
-  padding: 2px 10px;
-}
-
 .my-space-line-chevron {
   color: var(--desk-muted);
   display: grid;

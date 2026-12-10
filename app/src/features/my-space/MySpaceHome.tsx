@@ -14,7 +14,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { BoardList, ChevronRight, Headphones, Paper, Target, VocabularyNotebook, VocabularyReview, PaperLined } from '../../icons'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { Row, RowList } from '../../shared-ui/Row.tsx'
+import { Row, RowList, RowTag } from '../../shared-ui/Row.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -97,7 +97,7 @@ function Line({ icon, title, meta, aside, action, accent, label, href: target, o
       </span>
       <span className="my-space-line-aside">
         {aside && <span className="my-space-line-time">{aside}</span>}
-        {action && <span className={accent ? 'my-space-line-action my-space-line-action--accent' : 'my-space-line-action'}>{action}</span>}
+        {action && <RowTag tone={accent ? 'accent' : 'plain'}>{action}</RowTag>}
         <span className="my-space-line-chevron" aria-hidden="true"><ChevronRight size={14} /></span>
       </span>
     </Row>
