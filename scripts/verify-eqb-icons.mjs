@@ -319,7 +319,8 @@ try {
         if (Math.abs(box.x - 8.8) > 0.01 || Math.abs(box.width - 6.4) > 0.01) failures.push(`close-circle/${sample.size}: retain ① enlarged cross`)
         line.remove()
       }
-      if (['search', 'zoom-in', 'zoom-out', 'dictionary-lookup', 'reading-analysis'].includes(sample.name)) {
+      // 查词 2026-12-10 起是拇指索引词典（Owner 定，顶栏「獭獭词典」不再和搜索撞），不再共用搜索的镜。
+      if (['search', 'zoom-in', 'zoom-out', 'reading-analysis'].includes(sample.name)) {
         // 第 6 组：搜索、放大、缩小、查词、阅读解析是同一只镜（G2 收 0.99 后），镜内符号不另设线宽。
         const lens = parse(sample.line).querySelector('circle')
         if (!lens || Math.abs(+lens.getAttribute('cx') - 11.089) > 0.01 || Math.abs(+lens.getAttribute('cy') - 11.089) > 0.01 || Math.abs(+lens.getAttribute('r') - 8.613) > 0.01) failures.push(`${sample.name}/${sample.size}: share the search lens (11.089, r 8.613)`)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
-import { Archive, ChevronDown, FolderPlus, PaperCheck, PaperStudent, RotateCcw, Save, X } from '../../icons'
+import { Backpack, ChevronDown, FolderPlus, PaperCheck, PaperStudent, RotateCcw, Save, X } from '../../icons'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
@@ -60,6 +60,7 @@ import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from '
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
 import './DraftPaperWorkbench.css'
+import { backOriginState } from '../../components/backOrigin'
 
 // similar-workbench-swap (E7, plan.md 施工要点 2 "⇄ 入口 gate"): the four v2
 // engine groupTypes findSimilarPassages actually scores against
@@ -3394,11 +3395,11 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       items={[
         { key: 'student-download', label: '下载学生卷', icon: <PaperStudent size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('student') },
         { key: 'student-save-as', label: '学生卷另存为…', icon: <Save size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('student', 'save-as') },
-        { key: 'student-space', label: '学生卷存到个人空间', icon: <Archive size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('student') },
+        { key: 'student-space', label: '学生卷存到个人空间', icon: <Backpack size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('student') },
         { key: 'sep', separator: true },
         { key: 'answer-download', label: '下载答案', icon: <PaperCheck size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('answerOnly') },
         { key: 'answer-save-as', label: '答案另存为…', icon: <Save size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('answerOnly', 'save-as') },
-        { key: 'answer-space', label: '答案存到个人空间', icon: <Archive size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('answerOnly') },
+        { key: 'answer-space', label: '答案存到个人空间', icon: <Backpack size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('answerOnly') },
       ]}
     />
   )
@@ -3512,7 +3513,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                       if (generation !== draftGenerationRef.current) return
                       setDraftGeneration(generation)
                       verifyOnFailedSwitchRef.current = null
-                      window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
+                      window.history.pushState({ ...window.history.state, ...backOriginState(window.location.search) }, '', `${url.pathname}?${url.searchParams.toString()}`)
                       confirmedDraftRef.current = next
                       setDraftPaper(next)
                       setTitleDraft(next.title)

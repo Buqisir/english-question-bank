@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+/**
+ * 顶栏返回键回到来处（Owner 2026-12-10，顶栏合并遗留 a）。
+ * 守三件事：
+ *  1. 没有站内来处（直接打开、新标签、分享链接进来，history.state 里没有 eqbBack）时绝不 history.back()，免得退出站外；
+ *  2. 键上的字最长到「返回个人空间」，来处名字长了只写「返回」；
+ *  3. 站内 pushState 都记来处，replace 不改来处。
+ */
+
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const read = (rel) => readFileSync(path.join(rootDir, rel), 'utf8')
+let failed = 0
+function assert(name, condition, details = '') {
+  if (condition) console.log(`PASS ${name}`)
+  else {
+    failed += 1
+    console.error(`FAIL ${name}${details ? `\n  ${details}` : ''}`)
+  }
+}
+
+const { backLabel, backOriginState, originName, readBackOrigin } =
+  await import(pathToFileURL(path.join(rootDir, 'app/src/components/backOrigin.ts')).href)
+
+// 1. 站外进来：没有来处。
+for (const state of [null, undefined, {}, { otterFromSelection: true }, { listReturnOrigin: { search: '' } }, { eqbBack: null }, { eqbBack: 'x' }]) {
+  assert(`no in-app origin for state ${JSON.stringify(state)}`, readBackOrigin(state) === null)
+}
+assert('in-app origin is read back', readBackOrigin({ eqbBack: { label: '个人空间' } })?.label === '个人空间')
+
+// 2. 键上的字。
+assert('返回找题', backLabel(originName('')) === '返回找题')
+assert('返回个人空间', backLabel(originName('?view=my-space')) === '返回个人空间')
+assert('听力题本 section names itself', backLabel(originName('?view=my-space&spaceSection=listening-notebooks')) === '返回听力题本')
+assert('生词本', backLabel(originName('?view=vocabulary-notebook')) === '返回生词本')
+assert('unknown view falls back to plain 返回', backLabel(originName('?view=something-new')) === '返回')
+assert('names longer than 4 characters write only 返回', backLabel('很长很长的名字') === '返回')
+for (const view of ['browse', 'detail', 'paper-browse', 'draft-paper', 'my-space', 'vocabulary-notebook', 'vocabulary-review',
+  'vocabulary-dictation-workbench', 'vocabulary-practice', 'listening-notebook', 'word', 'ops-review']) {
+  const label = backLabel(originName(`?view=${view}`))
+  assert(`label for ${view} is at most 返回个人空间 long`, [...label].length <= [...'返回个人空间'].length && label.startsWith('返回'), label)
+}
+assert('push state carries the origin', backOriginState('?view=my-space').eqbBack.label === '个人空间')
+
+// 3. 接线：返回键只在有来处时 history.back()；navigate 只在 push 时记来处；两处手写 pushState 也记。
+const topbar = read('app/src/components/AppTopbar.tsx')
+assert('AppTopbar reads the origin before going back',
+  /const back = backOrigin\s*\?\s*\{[^}]*window\.history\.back\(\)/.test(topbar))
+assert('AppTopbar calls history.back() only once (inside the origin branch)', topbar.split('window.history.back()').length === 2)
+assert('personal-space section pages fall back to 个人空间', topbar.includes("{ label: '返回个人空间', onClick: props.onOpenMySpace }"))
+const app = read('app/src/App.tsx')
+assert('navigate records the origin on push only', app.includes('if (!options.replace) Object.assign(state, backOriginState(fromSearch))'))
+assert('draft switch push records the origin',
+  read('app/src/features/draft-paper/DraftPaperWorkbench.tsx').includes('...backOriginState(window.location.search) }'))
+assert('selection → dictionary push records the origin',
+  read('app/src/features/paper-browse/selection/usePaperSelectionTranslation.tsx').includes('otterFromSelection: true, ...origin'))
+
+// 激活态：滑块不进当前项（悬停不变色），aria-current 保留。
+assert('fluid hover skips the current item', topbar.includes('itemSelector=".ghost-button, .eqb-button:not([aria-current])"'))
+assert('aria-current stays on nav items', (topbar.match(/aria-current=/g) ?? []).length >= 2)
+
+if (failed) {
+  console.error(`\n${failed} topbar-back check(s) failed`)
+  process.exit(1)
+}
+console.log('\ntopbar-back verify passed')
