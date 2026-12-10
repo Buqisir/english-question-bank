@@ -2443,6 +2443,36 @@
     overflow-y: visible;
   }
 
+  /* 英文正文改左对齐：卷面放大、栏变窄以后两端对齐把词距拉得很开，后排难读。只盖英文正文这几种角色
+   * （paperLayout.css 的金样卷 justify），中文说明、应用文题目照旧；Print 不经过这里。 */
+  .paper-browse-page--projector .paper-browse-zoom p:is(
+    [data-canonical-reading-role="body"],
+    [data-canonical-seven-choices-rhythm-role="passage_body_line"],
+    [data-canonical-cloze-rhythm-role="passage_body_line"],
+    [data-canonical-grammar-fill-rhythm-role="passage_body_line"],
+    [data-canonical-continuation-writing-rhythm-role="material_paragraph"]
+  ) {
+    text-align: start;
+  }
+
+  /* 行尾的耳机等小尾巴（.ps-text-trail）是绝对定位挂在最后一个字后面的，纸窄以后会越出纸边；给这一行右边留出它的位置。 */
+  .paper-browse-page--projector .paper-browse-zoom :is(h2, h3, h4, p, div):has(> .ps-text-trail-anchor .ps-text-trail, > .ps-text-trail) {
+    padding-inline-end: 1.6em;
+  }
+
+  /* 录音稿说话人标签独占一行：原来 24px 宽的一栏放大后压住正文（「Speaker 1:」叠在 Honey 上）。 */
+  .paper-browse-page--projector .listening-follow-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .paper-browse-page--projector .listening-follow-speaker {
+    text-align: start;
+  }
+
+  .paper-browse-page--projector .listening-follow-speaker:empty {
+    display: none;
+  }
+
   /* 投屏时不放草稿卷浮丸：它压在讲评栏右下角，课上也用不到。 */
   .paper-browse-page--projector > .basket-chip {
     display: none;
@@ -2467,6 +2497,12 @@
 
 .paper-browse-projector-hide {
   align-self: flex-start;
+  /* 键的字和下面折叠项的箭头对齐：抵掉小号 Button 左内衬 8px。 */
+  margin-inline-start: -8px;
+}
+
+.listening-follow-lines[hidden] {
+  display: none;
 }
 
 .listening-analysis-question--hidden {

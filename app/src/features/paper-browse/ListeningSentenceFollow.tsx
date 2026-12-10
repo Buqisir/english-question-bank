@@ -91,7 +91,8 @@ function sentenceFocusTop(row: HTMLElement, height: number) {
 const noSentences: ListeningSentence[] = []
 
 export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children,
-  precision = false, connected: connectedMarks, cues = false, renderLookup }: {
+  precision = false, connected: connectedMarks, cues = false, renderLookup,
+  transcriptCollapsed = false, onShowTranscript }: {
   sentences?: ListeningSentence[]
   /** Per sentence, its text cut into question-mark runs (shared/analysis/questionMarks.mjs). */
   marks?: QuestionMarkSegment[][]
@@ -108,6 +109,9 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   cues?: boolean
   /** 逐句录音稿里选词查词（词典点词线程的 useTextWordLookup）；host 是逐句录音稿的滚动容器。 */
   renderLookup?: (host: RefObject<HTMLElement | null>) => ReactNode
+  /** 投屏先藏后显：录音稿先收着（行仍挂着，只是藏起来，跟读和滚动的 ref 不变）。 */
+  transcriptCollapsed?: boolean
+  onShowTranscript?: () => void
 }) {
   const [current, setCurrent] = useState(-1)
   const { controller, state: playback } = useSentencePlayback(audio, sentences)
@@ -383,11 +387,12 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     {sentences.length > 0 && <section className="listening-transcript" aria-label="录音稿">
       <h6>录音稿{precision && <TranscriptMarksInfo sentences={sentences.map(sentence => sentence.en)} runs={marks}
         connected={connected} cues={cues} />}</h6>
-      {hasConnected && connectedMarks && (markHit && connected
+      {transcriptCollapsed && <button type="button" className="listening-quiet-control" onClick={onShowTranscript}>显示录音稿</button>}
+      {!transcriptCollapsed && hasConnected && connectedMarks && (markHit && connected
         ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)} />
         : <ConnectedSpeechLegend marks={connectedMarks} shown={layerShown} onShownChange={(shown) => { setLayerShown(shown); setMarkHit(null) }} />)}
       {error && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
-      <div className="listening-follow-lines" ref={list} tabIndex={0} role="region" aria-label="逐句录音稿"
+      <div className="listening-follow-lines" ref={list} tabIndex={0} role="region" aria-label="逐句录音稿" hidden={transcriptCollapsed}
         data-focused={focused || undefined} data-auto-follow={focused && following || undefined}
         onWheel={(event) => { if (event.deltaY) setFollow(false) }}
         onTouchMove={() => setFollow(false)}
