@@ -13,9 +13,13 @@ import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { readSliceGroupIds, sliceOpenPayload } from '../../shared/paper-browse/paperSlice.mjs'
+import { renderAnswerSheetPdf } from '../exports/answerSheetRenderer.mjs'
+import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
+import { transientErrorResponse } from '../renderErrors.mjs'
 
 export const PAPER_BROWSE_OPEN_PATH = '/api/paper-browse/open'
 export const PAPER_BROWSE_SLICE_PATH = '/api/paper-browse/slice'
+export const PAPER_BROWSE_ANSWER_SHEET_PATH = '/api/paper-browse/answer-sheet'
 const INVENTORY_TIMEOUT_MS = 500
 const legacySidecars = new Map([
   ['reading', 'reading-choice-analysis-v1.json'],
@@ -201,6 +205,42 @@ function paperSliceRoute() {
   }))
 }
 
+// 练习用答题卡 (2026-12-10): a printable A4 answer sheet for one published
+// paper, drawn from its question numbers, option counts and writing tasks.
+// Same visibility as the paper page; the sheet carries no answers.
+function paperAnswerSheetRoute() {
+  return defineRoute('GET', /^\/api\/paper-browse\/answer-sheet$/, input => withServerTiming(input.response, async () => {
+    const { context, response, url } = input
+    const { paperAssetsDir } = context
+    try {
+      response.setHeader('cache-control', 'private, no-store')
+      if (url.searchParams.has('reviewRevision')) {
+        throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'An answer sheet reads published papers only')
+      }
+      const target = readTarget(url.searchParams)
+      const asset = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) =>
+        publishedAsset(paperAssetsDir, db, publication, consumption, screenSource), { includeScreenSource: true })
+      const { pdfBytes, fileName } = await renderAnswerSheetPdf(asset)
+      if (response.destroyed) return
+      response.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-length': pdfBytes.length,
+        'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+        'x-file-name': encodeURIComponent(fileName),
+      })
+      response.end(pdfBytes)
+    } catch (error) {
+      if (response.destroyed) return
+      if (error.code === 'ANSWER_SHEET_EMPTY') return context.sendJson(response, 409, { error: error.message, code: error.code })
+      const font = paperFontUnavailableResponse(error)
+      if (font) return context.sendJson(response, font.status, font.body)
+      const transient = transientErrorResponse(error, { lane: 'exports' })
+      if (transient) return context.sendJson(response, transient.status, transient.body)
+      sendRouteError(context, response, error)
+    }
+  }))
+}
+
 export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowseGroupCards }) {
   // The open route stays first: callers and verify scripts take it as [0].
   // B8: Server-Timing and the request log split each open into phases.
@@ -274,5 +314,5 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
     } catch (error) {
       sendRouteError(context, response, error)
     }
-  })), paperSliceRoute()]
+  })), paperSliceRoute(), paperAnswerSheetRoute()]
 }
