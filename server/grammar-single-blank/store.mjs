@@ -327,6 +327,8 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     for (const [item] of snapshot.items.values()) {
       if (out.length >= limit) break
       if (onlyPending && item.qc) continue
+      // 卷这会儿读不到（撤掉了、文件出错）：这次不进清单，免得质检工具把空宽度当成「需整篇」写死。
+      if (!groupsOf(item.paperId)?.some(group => group.groupId === item.groupId)) continue
       out.push({ fingerprint: item.fingerprint, itemId: item.itemId, facetKey: item.facetKey, route: item.route, answers: item.answers,
         stages: expansionsOf(item, groupsOf) })
     }
