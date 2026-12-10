@@ -287,7 +287,10 @@ export function verifyListeningEditOccurrences(reportBytes, current, readBaseRev
     if (base === undefined) base = readBaseReview() ?? null
     return base
   }
-  for (const { segmentId, audioSha256, occurrence, startSeconds, endSeconds, scope, evidence } of listeningEdits) {
+  for (const edit of listeningEdits) {
+    const { segmentId, audioSha256, occurrence, startSeconds, endSeconds, scope, evidence } = edit
+    // retainedReport: true for a byte-identical base report, or a predicate naming the base's own edits.
+    const retained = typeof retainedReport === 'function' ? retainedReport(edit) : retainedReport
     const speaker = scope === 'speaker'
     const matches = review => audioSha256 === review?.subject?.playbackAudioSha256
       && review.groups?.some(group => group.segmentId === segmentId && group.decision === 'usable'
@@ -298,7 +301,7 @@ export function verifyListeningEditOccurrences(reportBytes, current, readBaseRev
             && review.evidence?.some(file => file.path === evidence.path && file.sha256 === evidence.sha256
               && file.kind === 'asr_window' && file.window?.startSeconds <= item.startSeconds
               && item.endSeconds <= file.window?.endSeconds)
-          : retainedReport
+          : retained
           ? Math.max(item.startSeconds, startSeconds) < Math.min(item.endSeconds, endSeconds)
             && startSeconds >= item.startSeconds - retainedWindowToleranceSeconds
             && endSeconds <= item.endSeconds + retainedWindowToleranceSeconds

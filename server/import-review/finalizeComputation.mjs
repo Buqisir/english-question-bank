@@ -74,12 +74,24 @@ export function finalizeProjection(directory, revision, {
     // Speaker edits must match both the current navigation and the sealed base.
     const baseReport = baseManifest?.files?.find(file => file.path === SPELLING_REVIEW_FILE)
     const retainedReport = baseReport?.sha256 === sha256(spellingReview) && baseReport.byteLength === spellingReview.length
+      // A report that only appends edits keeps the retained check for the edits the sealed base already
+      // had (their pass may have been recut since); every new edit is checked exactly.
+      || retainedBaseEdits(baseReport, evidenceBase?.directory)
     verifyListeningEditOccurrences(spellingReview, listening, () => {
       const base = readBaseReview()
       return base?.subject?.paperId === revision.manifest.paperId ? base : null
     }, retainedReport)
   }
   return projection
+}
+
+// The listening edits of the sealed base report, as a predicate over edits (by exact content).
+function retainedBaseEdits(descriptor, directory) {
+  if (!descriptor || !directory) return false
+  const bytes = readFileSync(resolveReviewFile(directory, SPELLING_REVIEW_FILE))
+  if (bytes.length !== descriptor.byteLength || sha256(bytes) !== descriptor.sha256) return false
+  const sealed = new Set((JSON.parse(bytes).listeningEdits ?? []).map(edit => digestJson(edit)))
+  return sealed.size ? edit => sealed.has(digestJson(edit)) : false
 }
 
 export function finalizeInventory(directory, revision, projection = null) {

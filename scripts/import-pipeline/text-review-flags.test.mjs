@@ -357,6 +357,9 @@ test('retained listening edits must overlap a matching reviewed occurrence withi
   ]) {
     assert.throws(() => verify(entry, current, retained), /match a reviewed occurrence/, label)
   }
+  // An appended report keeps the retained check only for the base report's own edits.
+  verify(edit, recut, entry => entry.segmentId === edit.segmentId && entry.startSeconds === edit.startSeconds)
+  assert.throws(() => verify(edit, recut, () => false), /match a reviewed occurrence/)
 })
 
 test('whole-turn edits preserve named speakers and reject ambiguous speaker prefixes', () => {
