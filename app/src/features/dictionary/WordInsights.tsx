@@ -11,6 +11,7 @@ import {
   type OtterCoOption, type OtterCollocation, type OtterHeardItem,
 } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryClip, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
+import { errorText } from '../shared/errorCopy.ts'
 
 function useInsight<T>(entryId: string, load: (entryId: string, signal: AbortSignal) => Promise<T | null>) {
   const [state, setState] = useState<{ entryId: string; data: T | null } | null>(null)
@@ -59,7 +60,7 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
         play: () => {
           setError(null)
           playDictionaryClip(item.audioUrl!, item.start, item.end, key).catch((reason: unknown) =>
-            setError(reason instanceof Error ? reason.message : '暂时无法播放'))
+            setError(errorText(reason)))
         },
       }} />}
       {item.marks.map(mark => <Chip key={`${mark.from}-${mark.type}`}>
