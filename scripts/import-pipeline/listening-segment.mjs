@@ -14,6 +14,12 @@ import {
 import { LISTENING_CUT_SNAP } from './lib-listening-cut-snap.mjs'
 
 const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+
+// v9: the rule imports the cut snap; a change to either invalidates cached rule output.
+export function listeningRuleCodeSha256() {
+  return digest(Buffer.concat(['lib-listening-segment-rule.mjs', 'lib-listening-cut-snap.mjs']
+    .map(name => readFileSync(path.join(import.meta.dirname, name)))))
+}
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
 const write = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' })
 const scripts = import.meta.dirname
@@ -256,7 +262,7 @@ export function segmentListening({ paperDir, request, primaryEvidence, appleEvid
   const primaryWindow = retain(appleEvidence, primaryKind)
   if (primaryWindow.audioSha256 !== audioHash) throw new Error('LISTENING_APPLE_INPUT_BINDING_MISMATCH')
   const playbackEndSeconds = Math.min(durationSeconds, primaryWindow.endSeconds ?? durationSeconds)
-  const ruleCodeSha256 = digest(readFileSync(path.join(scripts, 'lib-listening-segment-rule.mjs')))
+  const ruleCodeSha256 = listeningRuleCodeSha256()
   const historicalInput = replay?.input
   const input = {
     rule: { ...LISTENING_SEGMENT_RULE, fuzzyAnchorsEnabled: fuzzyAnchors }, normalization: LISTENING_EQUIVALENCES,
@@ -292,6 +298,8 @@ export function segmentListening({ paperDir, request, primaryEvidence, appleEvid
   }
   input.silenceSha256 = fileDigest(path.join(attempt, 'silence.json'))
   const edgeSilence = measureListeningEdgeSilence(audio, durationSeconds)
+  // A failed strict measurement leaves pauses empty: the snap then uses rule pauses only (v8 edges);
+  // edge-silence.json keeps the status so the fallback stays visible.
   write(path.join(attempt, 'edge-silence.json'), edgeSilence)
   input.edgeSilenceSha256 = fileDigest(path.join(attempt, 'edge-silence.json'))
   write(path.join(attempt, 'input.json'), input)

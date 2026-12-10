@@ -54,3 +54,24 @@ test('a start later than the quiet is pulled back inside it', () => {
     edgePauses: [span(10.2, 10.6)] })
   assert.equal(Math.round(result.startSeconds * 1000), 10500)
 })
+
+// eqb-reviewer 2026-12-10: spliced recordings have digital silence before the announcement and
+// only room tone between it and the material. Strict quiet past the neighbouring speech is not ours.
+test('strict quiet beyond the announcement is ignored; the rule pause next to the word is used', () => {
+  const result = snapListeningCut({ cut: span(50.8, 101), firstWord: span(51, 51.4), lastWord: span(99.6, 100),
+    edgePauses: [span(48.5, 49.9), span(101.4, 103)], pauses: [span(50.62, 50.98), span(100.05, 100.75)],
+    previousSpeechEndSeconds: 50.6, nextSpeechStartSeconds: 100.8 })
+  assert.deepEqual([result.before.source, result.after.source], ['rule', 'rule'])
+  assert.ok(result.startSeconds >= 50.6 && result.startSeconds <= 50.98, String(result.startSeconds))
+  assert.ok(result.endSeconds >= 100.02 && result.endSeconds <= 100.8, String(result.endSeconds))
+})
+
+test('the guard never moves the start after the first word or the end before the last word', () => {
+  const result = snapListeningCut({ cut: span(9, 21), firstWord: span(10, 10.4), lastWord: span(18, 19),
+    edgePauses: [span(9.95, 10.3), span(18.9, 19.3)] })
+  assert.equal(Math.round(result.startSeconds * 1000), 9980)
+  assert.equal(Math.round(result.endSeconds * 1000), 19200)
+  const tail = snapListeningCut({ cut: span(9, 19.5), firstWord: span(10, 10.4), lastWord: span(18, 19),
+    edgePauses: [span(18.7, 19.05)] })
+  assert.equal(Math.round(tail.endSeconds * 1000), 19020)
+})

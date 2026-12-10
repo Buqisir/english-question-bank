@@ -32,7 +32,7 @@ export const LISTENING_DRAFT_CUTS = Object.freeze({
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 const plain = text => String(text ?? '').toLowerCase().replace(/[^a-z0-9]/gu, '')
-const announcementWord = token => ['text', 'texts', 'tech', 'techs', 'test', 'tex', 'next'].includes(token)
+const announcementWord = token => ['text', 'texts', 'tech', 'techs', 'test', 'tex'].includes(token)
 const numberValue = token => /^\d{1,2}$/u.test(token) ? Number(token) : NUMBER_WORDS.indexOf(token)
 
 // National default: Section 1 has five single-question materials, Section 2 five longer ones.
@@ -147,7 +147,8 @@ export function draftListeningCuts({ words, pauses = [], edgePauses = [], durati
     }
     const snap = snapListeningCut({ cut,
       firstWord: { startSeconds: firstWord.startSeconds, endSeconds: firstWord.endSeconds },
-      lastWord: { startSeconds: lastWord.startSeconds, endSeconds: lastWord.endSeconds }, edgePauses, pauses })
+      lastWord: { startSeconds: lastWord.startSeconds, endSeconds: lastWord.endSeconds }, edgePauses, pauses,
+      previousSpeechEndSeconds: words[from - 1]?.endSeconds, nextSpeechStartSeconds: words[last + 1]?.startSeconds })
     const playback = { startSeconds: round(snap.startSeconds), endSeconds: round(snap.endSeconds) }
     if (!snap.before || !snap.after) issues.push({ segmentId, code: 'EDGE_NOT_IN_QUIET' })
     if (playback.endSeconds - playback.startSeconds < LISTENING_DRAFT_CUTS.minimumReadingSeconds) issues.push({ segmentId, code: 'READING_TOO_SHORT' })

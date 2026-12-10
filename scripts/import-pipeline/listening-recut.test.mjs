@@ -9,11 +9,11 @@ const review = { groups: [
   { segmentId: 'listening-text-9', playback: { startSeconds: 784, endSeconds: 848 } },
 ] }
 
-test('evidence words use the window offset; announcements and Chinese are dropped', () => {
+test('evidence words use the window offset; announcements and Chinese are not edge words', () => {
   const words = evidenceWords({ startSeconds: 100, result: { segments: [{ runs: [
     { text: 'Tech', start: 1, end: 1.4 }, { text: '6.', start: 1.5, end: 1.8 }, { text: '回答', start: 2, end: 2.5 },
     { text: 'Hi,', start: 3, end: 3.3 }] }] } })
-  assert.deepEqual(words.map(word => word.startSeconds), [101, 101.5, 103])
+  assert.deepEqual(words.map(word => word.startSeconds), [101, 101.5, 102, 103])
   assert.deepEqual(dropAnnouncements(words).map(word => word.text), ['Hi,'])
 })
 
