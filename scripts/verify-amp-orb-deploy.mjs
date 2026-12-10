@@ -3655,8 +3655,12 @@ function controllerFixture({
       throw new Error(`Unexpected system command: ${command} ${args.join(' ')}`)
     },
     async sleep() {},
-    uid() {
-      return statSync(path.join(root, 'shared')).uid
+    uid(name) {
+      const owner = statSync(path.join(root, 'shared')).uid
+      // The controller refuses a root transport user (uid 0). Cloud containers run this suite as
+      // root, so every fixture file is owned by 0: give only the transport user a non-root uid there
+      // (CI runs as uid 1001 and is unaffected).
+      return name === 'fixture-transport' && owner === 0 ? 1000 : owner
     },
     chown() {},
     runRuntime(command, args, options) {

@@ -16,6 +16,7 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { installedStamps } from '../lib/dependencyStamp.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 
@@ -137,7 +138,25 @@ function listenerPid(port, service) {
   return Number(pid)
 }
 
+// Stale server/app modules made local Review answer 500 (缺口 #7): reinstall from the
+// lock files first, and restart a Review that was started on other modules.
+function ensureDependencies() {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/ensure-deps.mjs'), '--no-restart'], {
+    // stdout carries up's JSON result: send install output to stderr.
+    cwd: root, stdio: ['ignore', 2, 2],
+  })
+  if (result.status !== 0) throw new Error('Dependencies are not current; see ensure-deps output above')
+  return installedStamps(root)
+}
+
 async function up() {
+  const depsStamp = ensureDependencies()
+  const previous = readState()
+  // A Review recorded without a stamp predates this check: its modules are unknown, restart it too.
+  if (previous && previous.depsStamp !== depsStamp) {
+    console.error('[local-review] dependencies changed since this Review started; restarting it')
+    await down()
+  }
   const existing = readState()
   const apiPort = Number(option('--api-port', existing?.apiPort || 18890))
   const appPort = Number(option('--app-port', existing?.appPort || 51790))
@@ -186,7 +205,9 @@ async function up() {
     throw new Error('Local Review listeners changed during startup')
   }
   const reused = activeApi && activeApp
-  const saved = { ...state, apiPid, appPid, startedAt: (reused && existing?.startedAt) || new Date().toISOString() }
+  const saved = {
+    ...state, apiPid, appPid, depsStamp, startedAt: (reused && existing?.startedAt) || new Date().toISOString(),
+  }
   writeFileSync(`${statePath}.tmp`, `${JSON.stringify(saved, null, 2)}\n`)
   renameSync(`${statePath}.tmp`, statePath)
   console.log(JSON.stringify({ ok: true, state: reused ? 'already_running' : 'running', ...saved, binding: bindingPath }, null, 2))

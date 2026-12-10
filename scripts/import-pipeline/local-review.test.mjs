@@ -24,10 +24,14 @@ test('Review recovers a killed lock holder, reuses healthy listeners and isolate
     await run('down')
     rmSync(root, { recursive: true, force: true })
   })
-  for (const dir of ['scripts/import-pipeline', 'server', 'app/node_modules/vite/bin', 'data']) {
+  for (const dir of ['scripts/import-pipeline', 'scripts/lib', 'server', 'app/node_modules/vite/bin', 'data']) {
     mkdirSync(path.join(root, dir), { recursive: true })
   }
   copyFileSync(path.join(import.meta.dirname, 'local-review.mjs'), cli)
+  // up first runs ensure-deps; with no package.json in this fake root it has nothing to install.
+  for (const file of ['ensure-deps.mjs', 'lib/dependencyStamp.mjs']) {
+    copyFileSync(path.join(import.meta.dirname, '..', file), path.join(root, 'scripts', file))
+  }
   const listener = `const app = process.argv.includes('--port')
     const port = app ? process.argv[process.argv.indexOf('--port') + 1] : process.env.QUESTION_BANK_API_PORT
     const fs = require('node:fs')

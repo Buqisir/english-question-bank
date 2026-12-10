@@ -30,6 +30,8 @@ required_packages=(
   ghostscript
   imagemagick
   libreoffice-writer
+  # ssh-keygen: verify-amp-orb-deploy builds fixture keys; ship-main runs it before every push (2026-12-10).
+  openssh-client
   poppler-utils
   python3-numpy
   python3-scipy

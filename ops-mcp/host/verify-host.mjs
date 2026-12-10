@@ -237,6 +237,9 @@ export async function runHostVerify(assert, throws, throwsAsync, temp) {
       EQB_OPS_LOG_DIR: logDir,
       EQB_OPS_LOG_OUT: path.join(logDir, 'eqb.log'),
       EQB_OPS_JOURNALCTL: journal,
+      // As root (cloud containers) the exporter chowns to root:eqb-ops, a group only the host
+      // has; hand it this process's own owner so the test runs the same as on a CI runner.
+      EQB_OPS_LOG_CHOWN: `${process.getuid()}:${process.getgid()}`,
     },
   })
   assert('log export succeeds with atomic mv', exportRun.status === 0, exportRun.stderr)
