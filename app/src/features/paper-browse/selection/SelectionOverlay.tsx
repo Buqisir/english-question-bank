@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import './selectionOverlay.css'
 import type { PaperTranslationResultItem } from '../../../services/paperTranslation'
 import { autoUpdate, computePosition, flip, offset, shift, size, type Placement } from '@floating-ui/react-dom'
 import type { ReactNode } from 'react'

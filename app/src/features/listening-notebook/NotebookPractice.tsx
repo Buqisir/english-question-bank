@@ -13,6 +13,7 @@ import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry,
 import { SimilarSuggestions } from './SimilarPractice'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { unitProgressLabel, unitProgressOf, type UnitProgress } from './unitProgress'
+import { useTextWordLookup } from '../dictionary/useTextWordLookup'
 
 const blankAnswer: AnswerState = { choice: null, checked: false }
 
@@ -118,6 +119,9 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
 
   // 刷新后这题已核对过：用本机记下的选项再取一次答案。
   const restoring = useRef(false)
+  // 原文里选中一个词就查（獭獭词典，和卷面同一张词卡）。
+  const transcriptRef = useRef<HTMLElement>(null)
+  const wordLookup = useTextWordLookup({ hostRef: transcriptRef })
   useEffect(() => {
     if (!locked || !response.checked || !response.choice || restoring.current) return
     restoring.current = true
@@ -160,9 +164,10 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
     {response.checked && picked && !locked && <Notice kind={question.answer === picked.label ? 'success' : 'info'}>
       {question.answer ? `作答${question.answer === picked.label ? '正确' : '有误'}。所选 ${picked.label}，参考答案 ${question.answer}。` : '本题暂无可核对的答案。'}
     </Notice>}
-    {ready?.transcript && showTranscript && <section className="notebook-explanation" aria-label="听力原文">
+    {ready?.transcript && showTranscript && <section ref={transcriptRef} className="notebook-explanation" aria-label="听力原文">
       <p className="notebook-paper notebook-transcript" lang="en">{ready.transcript}</p>
     </section>}
+    {wordLookup}
     {ready && showAnalysis && <section aria-label="听力讲评"><QuestionAnalysis entry={ready} /></section>}
   </>
 }

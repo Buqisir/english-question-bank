@@ -1,0 +1,158 @@
+/**
+ * 选中即查（不在卷面上的英文：听力原文、录音稿等，獭獭词典第 3 期）。
+ *
+ * 卷面页走 usePaperSelectionTranslation（有卷面坐标，能判本文义）；这里没有卷面坐标，只拿选中的一个完整英文词：
+ * - 词形还原和候选交给 /api/paper-dictionary/search（规划线程 2026-12-10：不用 /entry?w= 直查），再读词条。
+ * - 卡片和卷面同一张（DictionaryEntry quick）；桌面贴着选区浮出（SelectionOverlay），手机进底部抽屉（DockedSheet），
+ *   上拉是完整词条；桌面「完整词条」新开词条页，不打断正在听的这一段。
+ * - 不判本文义（没有句子坐标）；不改原文 DOM。
+ */
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
+import { classifyCompleteEnglishWord } from '../../../../shared/paper-dictionary/wordToken.mjs'
+import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink } from '../../services/paperDictionary'
+import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
+import { DictionaryEntry } from './DictionaryEntry'
+import { Button, ButtonLink } from '../../shared-ui/Button'
+import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
+import { Notice } from '../../shared-ui/Notice'
+
+const SHEET_QUERY = '(max-width: 640px)'
+const subscribeNarrow = (onChange: () => void) => {
+  const query = window.matchMedia(SHEET_QUERY)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
+
+const IGNORE = 'button, a, input, textarea, select, [contenteditable="true"], .otter-sheet, .paper-selection-overlay'
+
+type Lookup = {
+  word: string
+  range: Range
+  anchor: { x: number; y: number } | null
+  status: 'loading' | 'ready' | 'not-found' | 'error'
+  entry: OtterEntry | null
+  alternatives: OtterEntryLink[]
+}
+
+export function wordHref(entryId: string) {
+  return `?${new URLSearchParams({ view: 'word', w: entryId })}`
+}
+
+export function useTextWordLookup({ hostRef, enabled = true }: { hostRef: RefObject<HTMLElement | null>; enabled?: boolean }): ReactNode {
+  const narrow = useSyncExternalStore(subscribeNarrow, narrowSnapshot, () => false)
+  const [lookup, setLookup] = useState<Lookup | null>(null)
+  const [snap, setSnap] = useState<DockedSheetSnap>('peek')
+  const abortRef = useRef<AbortController | null>(null)
+  const insideRef = useRef(false)
+
+  const close = useCallback(() => {
+    abortRef.current?.abort()
+    setLookup(null)
+  }, [])
+
+  const run = useCallback(async (word: string, range: Range, anchor: Lookup['anchor']) => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setSnap('peek')
+    setLookup({ word, range, anchor, status: 'loading', entry: null, alternatives: [] })
+    try {
+      const found = await searchOtterEntry(word, controller.signal)
+      const entry = found ? await fetchOtterEntry(found.entryId, controller.signal) : null
+      if (controller.signal.aborted) return
+      setLookup(prev => prev && prev.range === range ? {
+        ...prev, status: entry ? 'ready' : 'not-found', entry, alternatives: found?.alternatives ?? [],
+      } : prev)
+    } catch {
+      if (controller.signal.aborted) return
+      setLookup(prev => prev && prev.range === range ? { ...prev, status: 'error' } : prev)
+    }
+  }, [])
+
+  // 抬手、松键时看选区：只认宿主里的一个完整英文词。
+  useEffect(() => {
+    if (!enabled) return undefined
+    const check = (event: PointerEvent | KeyboardEvent) => {
+      const host = hostRef.current
+      if (!host) return
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest(IGNORE)) return
+      window.setTimeout(() => {
+        const selection = window.getSelection()
+        if (!selection || selection.isCollapsed || selection.rangeCount === 0) return
+        const range = selection.getRangeAt(0)
+        if (!host.contains(range.commonAncestorContainer)) return
+        const text = range.toString()
+        const word = classifyCompleteEnglishWord(text, 0, text.length)
+        if (!word) return
+        const anchor = 'clientX' in event ? { x: event.clientX, y: event.clientY } : null
+        void run(word.surface, range.cloneRange(), anchor)
+      }, 0)
+    }
+    document.addEventListener('pointerup', check)
+    document.addEventListener('keyup', check)
+    return () => {
+      document.removeEventListener('pointerup', check)
+      document.removeEventListener('keyup', check)
+    }
+  }, [enabled, hostRef, run])
+
+  // 点别处、Esc 收起；选区清掉也收（手机上点空白就是这样）。
+  useEffect(() => {
+    if (!lookup) return undefined
+    const onDown = (event: PointerEvent) => {
+      if (insideRef.current) return
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('.otter-sheet, .eqb-tooltip')) return
+      close()
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) close()
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [lookup, close])
+
+  useEffect(() => () => abortRef.current?.abort(), [])
+
+  if (!lookup || typeof document === 'undefined') return null
+  const { entry } = lookup
+  const quick = (
+    <DictionaryEntry
+      density="quick" entry={entry} onClose={close}
+      surface={lookup.word}
+      pending={lookup.status === 'loading'}
+      notice={<>
+        {lookup.status === 'not-found' && <Notice kind="info">该词暂未加入</Notice>}
+        {lookup.status === 'error' && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.word, lookup.range, lookup.anchor) } }}>没查到，网络不太稳</Notice>}
+      </>}
+      actions={entry ? (narrow
+        ? <Button size="sm" tone="strong" onClick={() => setSnap('full')}>完整词条</Button>
+        : <ButtonLink size="sm" tone="strong" href={wordHref(entry.entryId)} target="_blank" rel="noopener">完整词条</ButtonLink>)
+        : null}
+      menu={null}
+    />
+  )
+  if (narrow) {
+    return createPortal(
+      <DockedSheet label="查词" snap={snap} onSnapChange={setSnap} className="otter-sheet"
+        hints={{ peek: '', half: '', full: '' }} peek={quick}>
+        {entry ? <DictionaryEntry density="full" headless entry={entry} /> : null}
+      </DockedSheet>,
+      document.body,
+    )
+  }
+  return createPortal(
+    <SelectionOverlay phase="dictionary" range={lookup.range} anchor={lookup.anchor} liveMessage=""
+      onTranslate={() => {}} onRetry={() => {}} onClose={close} showTranslate={false}
+      onPointerInsideChange={inside => { insideRef.current = inside }}
+      dictionary={quick} />,
+    document.body,
+  )
+}
