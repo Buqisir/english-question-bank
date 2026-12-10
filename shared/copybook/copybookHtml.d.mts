@@ -1,7 +1,6 @@
 import type { CopybookLayoutResult } from './copybookLayout.mjs'
 import type { CopybookFont, CopybookRecipe } from './copybookRecipe.mjs'
 
-export const COPYBOOK_FONT_FAMILIES: Readonly<Record<CopybookFont, string>>
 export const COPYBOOK_FONT_URLS: Readonly<Record<CopybookFont, string>>
 export const COPYBOOK_COLORS: Readonly<Record<'ink' | 'grey' | 'red' | 'guide' | 'guideWeak' | 'muted', string>>
 export const COPYBOOK_CSS: string

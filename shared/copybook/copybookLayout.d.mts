@@ -12,7 +12,7 @@ export interface CopybookPageLayout {
   blocks: Array<{ blockId: string; top: number; bottom: number }>
 }
 
-export interface CopybookLayoutResult { recipe: CopybookRecipe; pages: CopybookPageLayout[]; pageCount: number }
+export interface CopybookLayoutResult { recipe: CopybookRecipe; pages: CopybookPageLayout[]; pageCount: number; errors: string[] }
 
 export const COPYBOOK_PAGE: Readonly<{
   width: number; height: number; contentLeft: number; contentWidth: number; top: number; headerHeight: number

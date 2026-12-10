@@ -1,0 +1,297 @@
+/* 字帖编辑器：纸是主角，桌面上放一张真实比例的 A4（沿用草稿卷「桌面上放纸」），
+   左素材、右版式两条窄栏；窄屏只留纸，两块面板收进一个底部停靠面板。
+   颜色只用 tokens.css 的变量；手写体只出现在纸面上（DESIGN.md §3 字道例外，Owner 2026-12-10）。 */
+
+.copybook-page {
+  min-height: 100vh;
+  background: var(--eqb-color-desk);
+  color: var(--eqb-color-text);
+}
+
+.copybook-desk {
+  display: grid;
+  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(260px, 300px);
+  align-items: start;
+  gap: var(--eqb-space-4);
+  padding: var(--eqb-space-5) var(--eqb-space-4) 64px;
+}
+
+.copybook-rail {
+  position: sticky;
+  top: var(--eqb-space-4);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.copybook-paper-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eqb-space-3);
+}
+
+.copybook-paper {
+  width: 100%;
+  max-width: 794px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eqb-space-4);
+}
+
+.copybook-page-frame {
+  position: relative;
+  flex: none;
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-1);
+}
+
+.copybook-page-scale {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+}
+
+.copybook-hit-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.copybook-hit {
+  position: absolute;
+  border-radius: var(--eqb-radius-control);
+  outline: 1px solid transparent;
+  transition: outline-color var(--motion-fast, 120ms);
+}
+
+.copybook-hit:hover {
+  outline-color: var(--eqb-color-border);
+}
+
+.copybook-hit[data-selected] {
+  outline: 2px solid var(--eqb-color-accent);
+}
+
+.copybook-hit-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: inherit;
+}
+
+.copybook-hit-button:focus-visible {
+  outline: 2px solid var(--eqb-color-accent);
+  outline-offset: 2px;
+}
+
+.copybook-toolbar {
+  pointer-events: auto;
+}
+
+.copybook-page-count,
+.copybook-empty {
+  margin: 0;
+  font-size: var(--eqb-font-size-xs);
+  color: var(--eqb-color-text-secondary);
+}
+
+.copybook-empty {
+  font-size: var(--eqb-font-size-sm);
+}
+
+.copybook-layout-error {
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+  color: var(--eqb-color-danger-text);
+}
+
+.copybook-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-4);
+}
+
+.copybook-panel-title {
+  margin: 0;
+  font-size: var(--eqb-font-size-md);
+  font-weight: 600;
+  color: var(--eqb-color-text-strong);
+}
+
+.copybook-panel-note {
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+  color: var(--eqb-color-text-secondary);
+}
+
+.copybook-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+}
+
+.copybook-option-label {
+  margin: 0;
+  font-size: var(--eqb-font-size-xs);
+  color: var(--eqb-color-text-secondary);
+}
+
+.copybook-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2);
+}
+
+.copybook-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.copybook-stepper output {
+  min-width: 48px;
+  text-align: center;
+  font-size: var(--eqb-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.copybook-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.copybook-input,
+.copybook-bank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+}
+
+.copybook-bank > .eqb-button {
+  align-self: flex-start;
+}
+
+.copybook-bank-paper {
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 600;
+  color: var(--eqb-color-text-strong);
+}
+
+.copybook-material-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copybook-material {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  padding: var(--eqb-space-2) 0;
+  border-bottom: 1px solid var(--eqb-color-border-subtle);
+}
+
+.copybook-material-main {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.copybook-material-title {
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copybook-material-kind {
+  margin-right: var(--eqb-space-2);
+  color: var(--eqb-color-text-secondary);
+}
+
+.copybook-save-state {
+  font-size: var(--eqb-font-size-xs);
+  color: var(--eqb-color-text-secondary);
+}
+
+.copybook-save-state[data-state='error'] {
+  color: var(--eqb-color-danger-text);
+}
+
+.copybook-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  padding: 96px var(--eqb-space-4);
+}
+
+/* 中等宽度：右栏放版式，素材栏挪到版式下面。 */
+@media (max-width: 1180px) {
+  .copybook-desk {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  }
+
+  .copybook-rail-source {
+    grid-column: 2;
+    grid-row: 2;
+    position: static;
+    max-height: none;
+  }
+
+  .copybook-rail-style {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .copybook-paper-column {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* 手机：纸占满宽，底下给停靠面板留出收起时的高度。 */
+@media (max-width: 760px) {
+  .copybook-desk {
+    display: block;
+    padding: var(--eqb-space-3) var(--eqb-space-3) 180px;
+  }
+
+  .copybook-paper {
+    gap: var(--eqb-space-3);
+  }
+
+  .copybook-sheet-peek {
+    display: flex;
+    flex-direction: column;
+    gap: var(--eqb-space-2);
+    padding: 0 var(--eqb-space-3) var(--eqb-space-2);
+  }
+
+  .copybook-sheet-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--eqb-space-2);
+  }
+
+  .copybook-sheet-body {
+    padding: var(--eqb-space-2) var(--eqb-space-4) var(--eqb-space-5);
+  }
+
+  .copybook-sheet-body .copybook-panel-title {
+    display: none;
+  }
+}

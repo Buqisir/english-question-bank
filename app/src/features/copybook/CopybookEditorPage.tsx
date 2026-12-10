@@ -1,0 +1,474 @@
+// 字帖编辑器（1 期 A）。Paper in the middle, materials on the left, the
+// selected block's layout on the right (prototype approved 2026-12-10, plan
+// doc 「老师衡水体字帖编辑器与老师工具箱规划」). On a phone the paper takes the
+// screen and both panels live in one docked bottom sheet.
+//
+// The recipe is the only state that matters: layoutCopybook turns it into
+// pages, the shared HTML renderer draws them, and the same recipe goes to the
+// server for the PDF.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
+import { Printer } from '../../icons'
+import { Button } from '../../shared-ui/Button.tsx'
+import { ChipToggle } from '../../shared-ui/Chip.tsx'
+import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
+import { TextAreaField, TextField } from '../../shared-ui/Field.tsx'
+import { Toast } from '../../shared-ui/Toast.tsx'
+import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
+import { fetchQuestionGroups } from '../../services/questionGroups.ts'
+import type { QuestionGroupCard } from '../../domain/questionBank.ts'
+import {
+  COPYBOOK_LIMITS, createCopybookBlock, defaultCopybookRecipe, validateCopybookRecipe,
+  type CopybookBlock, type CopybookRecipe,
+} from '../../../../shared/copybook/copybookRecipe.mjs'
+import { blockLineCount, layoutCopybook } from '../../../../shared/copybook/copybookLayout.mjs'
+import { COPYBOOK_FONTS } from '../../../../shared/copybook/copybookFonts.mjs'
+import {
+  WorkshopConflictError, createCopybookDocument, downloadCopybookPdf, fetchCopybookDocument, saveCopybookDocument,
+} from '../../services/copybook.ts'
+import { fetchPaperMaterials, type CopybookMaterial } from './copybookBankMaterials.ts'
+import { CopybookPaper } from './CopybookPaper.tsx'
+import './copybookEditor.css'
+
+const LAYOUT_NAMES: Record<CopybookBlock['layout'], string> = { trace: '描红', copy: '临摹', write: '抄写', recall: '默写' }
+const SAVE_DELAY_MS = 800
+
+type Option<T extends string> = readonly [T, string]
+const LAYOUT_OPTIONS: Option<CopybookBlock['layout']>[] = [['trace', '描红'], ['copy', '临摹'], ['write', '抄写'], ['recall', '默写']]
+const RULE_OPTIONS: Option<CopybookBlock['rule']>[] = [['four', '四线格'], ['single', '单横线']]
+const SIZE_OPTIONS: Option<CopybookBlock['size']>[] = [['exam', '考场'], ['standard', '标准'], ['large', '大字']]
+const INK_OPTIONS: Option<CopybookBlock['ink']>[] = [['grey', '灰'], ['red', '浅红']]
+const SHEET_OPTIONS: Option<CopybookBlock['sheet']>[] = [['guangdong', '广东式'], ['national', '全国式']]
+const FONT_OPTIONS = Object.values(COPYBOOK_FONTS).map(font => [font.key, font.label] as const)
+
+function ChipGroup<T extends string>({ label, options, value, onChange }: {
+  label: string
+  options: readonly Option<T>[]
+  value: T
+  onChange: (value: T) => void
+}) {
+  return (
+    <div className="copybook-option" role="group" aria-label={label}>
+      <p className="copybook-option-label">{label}</p>
+      <div className="copybook-chips">
+        {options.map(([key, name]) => (
+          <ChipToggle key={key} pressed={value === key} onClick={() => onChange(key)}>{name}</ChipToggle>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function blockLabel(block: CopybookBlock) {
+  const source = block.source.kind === 'bank' ? block.source.label || '题库' : '自己输入'
+  return `${source} · ${LAYOUT_NAMES[block.layout]}`
+}
+
+function useNarrow() {
+  const query = '(max-width: 760px)'
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
+  useEffect(() => {
+    const media = window.matchMedia(query)
+    const update = () => setNarrow(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  return narrow
+}
+
+type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
+
+export type CopybookEditorPageProps = {
+  documentId: string | null
+  shellNav: AppTopbarNav
+  onBack: () => void
+  /** A new document got its id: the address should carry it from now on. */
+  onDocumentCreated: (documentId: string) => void
+}
+
+export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCreated }: CopybookEditorPageProps) {
+  const [recipe, setRecipe] = useState<CopybookRecipe>(() => defaultCopybookRecipe())
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'missing'>(documentId ? 'loading' : 'ready')
+  const [saveState, setSaveState] = useState<SaveState>('idle')
+  const [toast, setToast] = useState<{ message: string; kind: 'success' | 'info' | 'error'; token: number } | null>(null)
+  const [printing, setPrinting] = useState(false)
+  const [sheetSnap, setSheetSnap] = useState<DockedSheetSnap>('peek')
+  const [sheetPanel, setSheetPanel] = useState<'style' | 'source'>('style')
+  const narrow = useNarrow()
+  const savedDoc = useRef<{ id: string; revision: number } | null>(null)
+  const nextBlockNumber = useRef(1)
+  const say = useCallback((message: string, kind: 'success' | 'info' | 'error' = 'info') => {
+    setToast({ message, kind, token: Date.now() })
+  }, [])
+
+  // Open a saved copybook.
+  useEffect(() => {
+    if (!documentId || savedDoc.current?.id === documentId) return
+    let cancelled = false
+    fetchCopybookDocument(documentId).then((document) => {
+      if (cancelled) return
+      const { recipe: loaded } = validateCopybookRecipe(document.recipe)
+      savedDoc.current = { id: document.id, revision: document.revision }
+      nextBlockNumber.current = loaded.blocks.length + 1
+      setRecipe(loaded)
+      setSelectedId(loaded.blocks[0]?.id ?? null)
+      setLoadState('ready')
+      setSaveState('saved')
+    }).catch(() => { if (!cancelled) setLoadState('missing') })
+    return () => { cancelled = true }
+  }, [documentId])
+
+  // The paper's serif (printed text, Chinese prompts) uses the site's paper fonts.
+  useEffect(() => { void ensurePaperFonts(recipe).catch(() => undefined) }, [recipe])
+
+  const layout = useMemo(() => layoutCopybook(recipe), [recipe])
+
+  // Save shortly after each change: create on the first change, then PUT
+  // with the revision we last saw. A conflict keeps the teacher's version on
+  // screen and says so; nothing is overwritten silently.
+  const pendingSave = useRef<number | null>(null)
+  const retrySave = useRef<(current: CopybookRecipe) => void>(() => {})
+  const saveNow = useCallback(async (current: CopybookRecipe) => {
+    setSaveState('saving')
+    try {
+      if (!savedDoc.current) {
+        const created = await createCopybookDocument(current)
+        savedDoc.current = { id: created.id, revision: created.revision }
+        onDocumentCreated(created.id)
+      } else {
+        const saved = await saveCopybookDocument(savedDoc.current.id, current, savedDoc.current.revision)
+        savedDoc.current = { id: saved.id, revision: saved.revision }
+      }
+      setSaveState('saved')
+    } catch (error) {
+      if (error instanceof WorkshopConflictError) {
+        savedDoc.current = { id: error.document.id, revision: error.document.revision }
+        say('这份字帖在别的窗口改过，已按这里的样子另存一版', 'info')
+        retrySave.current(current)
+        return
+      }
+      setSaveState('error')
+    }
+  }, [onDocumentCreated, say])
+  useEffect(() => { retrySave.current = (current) => { void saveNow(current) } }, [saveNow])
+
+  const change = useCallback((next: (current: CopybookRecipe) => CopybookRecipe) => {
+    setRecipe((current) => {
+      const updated = next(current)
+      setSaveState('dirty')
+      if (pendingSave.current) window.clearTimeout(pendingSave.current)
+      pendingSave.current = window.setTimeout(() => { pendingSave.current = null; void saveNow(updated) }, SAVE_DELAY_MS)
+      return updated
+    })
+  }, [saveNow])
+  useEffect(() => () => { if (pendingSave.current) window.clearTimeout(pendingSave.current) }, [])
+
+  const selected = recipe.blocks.find(block => block.id === selectedId) ?? null
+  const patchBlock = (id: string, fields: Partial<CopybookBlock>) =>
+    change(current => ({ ...current, blocks: current.blocks.map(block => (block.id === id ? { ...block, ...fields } : block)) }))
+  const moveBlock = (id: string, delta: -1 | 1) => change((current) => {
+    const blocks = current.blocks.slice()
+    const at = blocks.findIndex(block => block.id === id)
+    const to = at + delta
+    if (at < 0 || to < 0 || to >= blocks.length) return current
+    ;[blocks[at], blocks[to]] = [blocks[to], blocks[at]]
+    return { ...current, blocks }
+  })
+  const removeBlock = (id: string) => {
+    const at = recipe.blocks.findIndex(block => block.id === id)
+    change(current => ({ ...current, blocks: current.blocks.filter(block => block.id !== id) }))
+    const rest = recipe.blocks.filter(block => block.id !== id)
+    setSelectedId(rest[Math.min(at, rest.length - 1)]?.id ?? null)
+  }
+  const addBlocks = (presets: Array<Partial<CopybookBlock>>) => {
+    if (recipe.blocks.length + presets.length > COPYBOOK_LIMITS.blocks) {
+      say(`一张字帖最多 ${COPYBOOK_LIMITS.blocks} 段`, 'error')
+      return
+    }
+    const blocks = presets.map((preset) => {
+      let id = `b${nextBlockNumber.current++}`
+      while (recipe.blocks.some(block => block.id === id)) id = `b${nextBlockNumber.current++}`
+      return createCopybookBlock(id, preset)
+    })
+    change(current => ({ ...current, blocks: [...current.blocks, ...blocks] }))
+    setSelectedId(blocks[0].id)
+    if (narrow) setSheetPanel('style')
+  }
+
+  const print = async () => {
+    if (!recipe.blocks.length) {
+      say('纸上还没有内容，先从素材加一段', 'info')
+      return
+    }
+    setPrinting(true)
+    try {
+      await downloadCopybookPdf({ documentId: saveState === 'saved' ? savedDoc.current?.id : null, recipe })
+    } catch {
+      say('PDF 没有生成出来，请稍后再试', 'error')
+    } finally {
+      setPrinting(false)
+    }
+  }
+
+  const statusText = saveState === 'saving' ? '保存中' : saveState === 'saved' ? '已保存' : saveState === 'error' ? '没保存上' : saveState === 'dirty' ? '有改动' : ''
+
+  const stylePanel = (
+    <BlockStylePanel
+      block={selected}
+      recipe={recipe}
+      onPatch={fields => selected && patchBlock(selected.id, fields)}
+      onPaper={fields => change(current => ({ ...current, paper: { ...current.paper, ...fields } }))}
+    />
+  )
+  const sourcePanel = <SourcePanel onAdd={addBlocks} say={say} />
+
+  return (
+    <div className="copybook-page">
+      <AppTopbar
+        {...shellNav}
+        pageTitle={recipe.title}
+        pageTitleEditable
+        pageTitleMaxLength={COPYBOOK_LIMITS.title}
+        onPageTitleChange={title => change(current => ({ ...current, title }))}
+        pageStatus={statusText ? <span className="copybook-save-state" data-state={saveState}>{statusText}</span> : undefined}
+        onBack={onBack}
+        actionsSlot={(
+          <Button tone="solid" icon={<Printer size={16} aria-hidden="true" />} busy={printing} onClick={() => void print()}>
+            {narrow ? '打印' : '打印 / 存为 PDF'}
+          </Button>
+        )}
+      />
+      {loadState === 'missing' ? (
+        <main className="copybook-missing">
+          <p>没找到这份字帖，可能已被删除。</p>
+          <Button tone="strong" onClick={onBack}>返回</Button>
+        </main>
+      ) : (
+        <main className="copybook-desk" aria-busy={loadState === 'loading' || undefined}>
+          {!narrow && <aside className="copybook-rail copybook-rail-source" aria-label="素材">{sourcePanel}</aside>}
+          <div className="copybook-paper-column">
+            {recipe.blocks.length === 0 && loadState === 'ready' && (
+              <p className="copybook-empty">{narrow ? '点下面「素材」，加一段英文到纸上。' : '从左边选素材，或者自己输入一段英文。'}</p>
+            )}
+            <CopybookPaper
+              layout={layout}
+              selectedId={selectedId}
+              describeBlock={(id) => {
+                const block = recipe.blocks.find(each => each.id === id)
+                return block ? blockLabel(block) : ''
+              }}
+              onSelect={(id) => {
+                setSelectedId(id)
+                if (narrow) setSheetPanel('style')
+              }}
+              onMove={moveBlock}
+              onRemove={removeBlock}
+            />
+            {layout.errors.length > 0 && <p className="copybook-layout-error" role="alert">这张字帖有内容超出上限，打印前请删短一些。</p>}
+            <p className="copybook-page-count">A4 · 共 {layout.pageCount} 页</p>
+          </div>
+          {!narrow && <aside className="copybook-rail copybook-rail-style" aria-label="版式">{stylePanel}</aside>}
+        </main>
+      )}
+      {narrow && loadState !== 'missing' && (
+        <DockedSheet
+          label={sheetPanel === 'style' ? '版式' : '素材'}
+          snap={sheetSnap}
+          onSnapChange={setSheetSnap}
+          hints={{ peek: '上拉看更多选项', half: '再拉高，全屏看', full: '收起' }}
+          peek={(
+            <div className="copybook-sheet-peek">
+              {selected && (
+                <div className="copybook-chips" role="group" aria-label="版式">
+                  {LAYOUT_OPTIONS.map(([key, name]) => (
+                    <ChipToggle key={key} pressed={selected.layout === key} onClick={() => patchBlock(selected.id, { layout: key })}>{name}</ChipToggle>
+                  ))}
+                </div>
+              )}
+              <div className="copybook-sheet-switch">
+                <Button tone={sheetPanel === 'source' ? 'strong' : 'quiet'} aria-pressed={sheetPanel === 'source'} onClick={() => { setSheetPanel('source'); setSheetSnap('half') }}>＋ 素材</Button>
+                <Button tone={sheetPanel === 'style' ? 'strong' : 'quiet'} aria-pressed={sheetPanel === 'style'} onClick={() => { setSheetPanel('style'); setSheetSnap('half') }}>更多版式</Button>
+              </div>
+            </div>
+          )}
+        >
+          <div className="copybook-sheet-body">{sheetPanel === 'style' ? stylePanel : sourcePanel}</div>
+        </DockedSheet>
+      )}
+      <Toast
+        message={toast?.message ?? null}
+        token={toast?.token}
+        kind={toast?.kind ?? 'info'}
+        duration={toast?.kind === 'error' ? 6000 : 3000}
+        onClose={() => setToast(null)}
+      />
+    </div>
+  )
+}
+
+function BlockStylePanel({ block, recipe, onPatch, onPaper }: {
+  block: CopybookBlock | null
+  recipe: CopybookRecipe
+  onPatch: (fields: Partial<CopybookBlock>) => void
+  onPaper: (fields: Partial<CopybookRecipe['paper']>) => void
+}) {
+  const lines = block && (block.layout === 'write' || block.layout === 'recall') ? blockLineCount(block) : null
+  return (
+    <div className="copybook-panel">
+      <h2 className="copybook-panel-title">这一段</h2>
+      {!block && <p className="copybook-panel-note">点纸上的一段来改版式。</p>}
+      {block && (
+        <>
+          <ChipGroup label="版式" options={LAYOUT_OPTIONS} value={block.layout} onChange={layout => onPatch({ layout })} />
+          {block.layout === 'recall' ? (
+            <ChipGroup label="答题卡行距" options={SHEET_OPTIONS} value={block.sheet} onChange={sheet => onPatch({ sheet })} />
+          ) : (
+            <>
+              <ChipGroup label="线格" options={RULE_OPTIONS} value={block.rule} onChange={rule => onPatch({ rule })} />
+              <ChipGroup label="字号" options={SIZE_OPTIONS} value={block.size} onChange={size => onPatch({ size })} />
+            </>
+          )}
+          {block.layout === 'trace' && <ChipGroup label="描红色" options={INK_OPTIONS} value={block.ink} onChange={ink => onPatch({ ink })} />}
+          {lines !== null && (
+            <div className="copybook-option" role="group" aria-label="横线行数">
+              <p className="copybook-option-label">横线行数</p>
+              <div className="copybook-stepper">
+                <Button tone="subtle" label="少一行" icon={<span aria-hidden="true">−</span>} disabled={lines <= COPYBOOK_LIMITS.minLines} onClick={() => onPatch({ lines: Math.max(COPYBOOK_LIMITS.minLines, lines - 1) })} />
+                <output aria-live="polite">{lines} 行</output>
+                <Button tone="subtle" label="多一行" icon={<span aria-hidden="true">＋</span>} disabled={lines >= COPYBOOK_LIMITS.maxLines} onClick={() => onPatch({ lines: Math.min(COPYBOOK_LIMITS.maxLines, lines + 1) })} />
+              </div>
+            </div>
+          )}
+          {block.layout === 'recall' && (
+            <TextField label="题目要求" value={block.prompt} maxLength={COPYBOOK_LIMITS.prompt} onChange={event => onPatch({ prompt: event.target.value })} />
+          )}
+          {block.layout !== 'recall' && (
+            <TextAreaField label="文字" rows={4} value={block.text} maxLength={COPYBOOK_LIMITS.blockText} onChange={event => onPatch({ text: event.target.value })} />
+          )}
+        </>
+      )}
+      <hr className="copybook-divider" />
+      <ChipGroup label="整张 · 字体" options={FONT_OPTIONS} value={recipe.paper.font} onChange={font => onPaper({ font })} />
+    </div>
+  )
+}
+
+type PaperChoice = { paperId: string; name: string; groups: QuestionGroupCard[] }
+
+function SourcePanel({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlock>>) => void; say: (message: string, kind?: 'success' | 'info' | 'error') => void }) {
+  const [tab, setTab] = useState<'bank' | 'input'>('bank')
+  const [draft, setDraft] = useState('')
+  return (
+    <div className="copybook-panel">
+      <h2 className="copybook-panel-title">素材</h2>
+      <div className="copybook-chips" role="group" aria-label="素材来源">
+        <ChipToggle pressed={tab === 'bank'} onClick={() => setTab('bank')}>题库</ChipToggle>
+        <ChipToggle pressed={tab === 'input'} onClick={() => setTab('input')}>自己输入</ChipToggle>
+      </div>
+      {tab === 'bank' ? <BankSource onAdd={onAdd} say={say} /> : (
+        <div className="copybook-input">
+          <TextAreaField label="英文句子或段落" rows={6} value={draft} maxLength={COPYBOOK_LIMITS.blockText} onChange={event => setDraft(event.target.value)} />
+          <Button
+            tone="primary"
+            onClick={() => {
+              if (!draft.trim()) { say('先输入一段英文'); return }
+              onAdd([{ text: draft, layout: 'trace' }])
+              setDraft('')
+            }}
+          >加到纸上</Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function BankSource({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlock>>) => void; say: (message: string, kind?: 'success' | 'info' | 'error') => void }) {
+  const [cards, setCards] = useState<QuestionGroupCard[] | null>(null)
+  const [query, setQuery] = useState('')
+  const [paper, setPaper] = useState<PaperChoice | null>(null)
+  const [loaded, setMaterials] = useState<{ paperId: string; paperVersion: number | null; items: CopybookMaterial[] } | null>(null)
+  const materials = loaded && loaded.paperId === paper?.paperId ? loaded : null
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    fetchQuestionGroups().then((result) => { if (!cancelled) setCards(result) }).catch(() => { if (!cancelled) setError('题库暂时打不开') })
+    return () => { cancelled = true }
+  }, [])
+
+  // One paper per pick: read that paper's groups once, never others.
+  useEffect(() => {
+    if (!paper) return
+    const controller = new AbortController()
+    fetchPaperMaterials(paper.paperId, paper.groups.map(group => group.id), controller.signal)
+      .then(result => setMaterials({ paperId: paper.paperId, paperVersion: result.paperVersion, items: result.materials }))
+      .catch(() => { if (!controller.signal.aborted) setError('这套卷暂时读不出来') })
+    return () => controller.abort()
+  }, [paper])
+
+  const papers = useMemo(() => {
+    const byPaper = new Map<string, PaperChoice>()
+    for (const card of cards ?? []) {
+      if (!card.canonicalPaperId || !card.paperName.trim()) continue
+      const entry = byPaper.get(card.canonicalPaperId) ?? { paperId: card.canonicalPaperId, name: card.paperName.trim(), groups: [] }
+      entry.groups.push(card)
+      byPaper.set(card.canonicalPaperId, entry)
+    }
+    const words = query.trim().toLowerCase().split(/\s+/u).filter(Boolean)
+    return [...byPaper.values()].filter(each => words.every(word => each.name.toLowerCase().includes(word))).slice(0, 30)
+  }, [cards, query])
+
+  if (paper) {
+    return (
+      <div className="copybook-bank">
+        <Button tone="quiet" size="sm" onClick={() => { setPaper(null); setMaterials(null) }}>‹ 换一套卷</Button>
+        <p className="copybook-bank-paper">{paper.name}</p>
+        {!materials && !error && <p className="copybook-panel-note" role="status">正在读这套卷</p>}
+        {materials && materials.items.length === 0 && <p className="copybook-panel-note">这套卷里没有能直接抄写的原文。</p>}
+        <ul className="copybook-material-list">
+          {materials?.items.map(item => (
+            <li key={item.key} className="copybook-material">
+              <div className="copybook-material-main">
+                <p className="copybook-material-title"><span className="copybook-material-kind">{item.kind}</span>{item.title}</p>
+              </div>
+              <Button
+                tone="strong"
+                size="sm"
+                onClick={() => {
+                  const label = `${paper.name} · ${item.kind}`
+                  onAdd(item.presets.map(preset => ({
+                    text: item.text,
+                    ...preset,
+                    source: {
+                      kind: 'bank', paperId: paper.paperId, paperVersion: materials.paperVersion, groupId: item.groupId,
+                      part: item.part, fingerprint: null, label: label.slice(0, COPYBOOK_LIMITS.label),
+                    },
+                  })))
+                  say('已加到纸上', 'success')
+                }}
+              >加到纸上</Button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  return (
+    <div className="copybook-bank">
+      <TextField label="按卷名找" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="如 2024 全国甲卷" />
+      {error && <p className="copybook-panel-note" role="alert">{error}</p>}
+      {!cards && !error && <p className="copybook-panel-note" role="status">正在读题库</p>}
+      <ul className="copybook-material-list">
+        {papers.map(each => (
+          <li key={each.paperId} className="copybook-material">
+            <div className="copybook-material-main">
+              <p className="copybook-material-title">{each.name}</p>
+            </div>
+            <Button tone="quiet" size="sm" onClick={() => { setError(''); setPaper(each) }}>选这套</Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

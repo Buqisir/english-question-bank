@@ -238,13 +238,15 @@ function blockUnits(block) {
   return units
 }
 
-// layoutCopybook(recipe) → { recipe, pages: [{ number, items, blocks }], pageCount }.
+// layoutCopybook(recipe) → { recipe, pages: [{ number, items, blocks }], pageCount, errors }.
 // Items carry page coordinates (mm): rule { x, y, width, pitch, rule },
 // hand { x, y, text, size, lineHeight, ink }, serif { x, y, text, italic,
 // size, lineHeight }; each item has blockId. pages[].blocks lists each block's
 // extent on that page, { blockId, top, bottom }, for the editor's selection.
 export function layoutCopybook(input) {
-  const { recipe } = validateCopybookRecipe(input)
+  // An invalid recipe still lays out (normalized), but errors says why, so a
+  // caller never shows truncated text without telling the teacher.
+  const { recipe, errors } = validateCopybookRecipe(input)
   const pages = []
   let page = null
   let y = 0
@@ -276,5 +278,5 @@ export function layoutCopybook(input) {
     }
   }
   for (const each of pages) each.count = pages.length
-  return { recipe, pages, pageCount: pages.length }
+  return { recipe, pages, pageCount: pages.length, errors }
 }

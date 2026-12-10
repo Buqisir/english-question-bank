@@ -73,6 +73,7 @@ const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
 // 教材单元（BUB-385）：只对 staff 开，按需加载。
 const TextbookUnitsPage = lazy(() => import('./features/textbook-units/TextbookUnitsPage.tsx').then(module => ({ default: module.TextbookUnitsPage })))
+const CopybookEditorPage = lazy(() => import('./features/copybook/CopybookEditorPage.tsx').then(module => ({ default: module.CopybookEditorPage })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
 const WordReviewPage = lazy(() => import('./features/word-review/WordReviewPage.tsx').then(module => ({ default: module.WordReviewPage })))
 import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
@@ -123,6 +124,7 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     grammarFacet: params.get('facet'),
     grammarRoute: params.get('route'),
     unit: params.get('unit'),
+    documentId: params.get('documentId'),
   }
 }
 
@@ -151,6 +153,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'word':
     case 'word-frequency':
     case 'grammar-points':
+    case 'copybook':
       return route.view
     default:
       return null
@@ -366,6 +369,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
       ...(view !== 'grammar-points' && { node: null, facet: null, route: null }),
       ...(view !== 'textbook' && { unit: null, part: null }),
+      ...(view !== 'copybook' && { documentId: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1583,6 +1587,20 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           questionGroupById={questionGroupById}
         />
       </PageShellBoundary>
+    )
+  }
+
+  // 字帖编辑器（1 期 A）：入口板以后由个人空间定，现在只认地址。
+  if (view === 'copybook') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CopybookEditorPage
+          documentId={route.documentId}
+          shellNav={shellNav}
+          onBack={openMySpace}
+          onDocumentCreated={documentId => navigate('copybook', { documentId }, { replace: true })}
+        />
+      </Suspense>
     )
   }
 
