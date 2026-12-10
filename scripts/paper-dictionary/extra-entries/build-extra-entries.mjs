@@ -8,7 +8,8 @@
 // 收哪些词：分类器判成超纲（offList）的词，且 ECDICT 有中文释义，且是考试词（中考、高考、四六级、考研、
 // 雅思、托福、GRE 任一标签）或在 seen-lemmas.txt 里（2026-12 导出的 323 份卷中出现过的超纲词原形，一行一个）。
 // 输入文件钉死 sha256，输出排序固定、version 取内容哈希：同样的输入重跑逐字节一致。
-// 释义只留词性行，去掉 [网络] [经] 这类领域行（没有词性行时才留一行），最多三行；只有人名地名的词不收。
+// 释义只留词性行，去掉 [网络] [经] 这类领域行（没有词性行时才留一行），最多三行；只有人名地名或缩写释义的词不收；
+// 不是考试词又没有词频的词不收。
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -77,7 +78,8 @@ const short = line => {
 function glossesOf(translation) {
   const lines = translation.split('\\n').map(line => line.trim()).filter(Boolean)
   const posLines = lines.filter(line => /^[a-z]+\.\s*\S/u.test(line))
-  const kept = (posLines.length ? posLines : lines.filter(line => !line.startsWith('[网络]')).slice(0, 1)).filter(line => !NAME_ONLY.test(line))
+  const kept = (posLines.length ? posLines : lines.filter(line => !line.startsWith('[网络]')).slice(0, 1))
+    .filter(line => !NAME_ONLY.test(line) && !line.startsWith('abbr.') && !line.includes('人名'))
   return kept.slice(0, 3).map(short).filter(({ zh }) => zh)
 }
 
@@ -91,12 +93,14 @@ for (const row of rows) {
   if (!word || !/^[a-z][a-z'-]*[a-z]$/u.test(word) || !row[col.translation]) continue
   const tags = (row[col.tag] ?? '').split(' ').filter(tag => EXAM_TAGS.includes(tag))
   if (!tags.length && !seen.has(word)) continue
+  const ranks = [Number(row[col.bnc]), Number(row[col.frq])].filter(rank => rank > 0)
+  // 不是考试词、又没有词频的（neuro、https、easyjet）多半是缩写、片段或专名，不收。
+  if (!tags.length && !ranks.length) continue
   considered++
   const kind = classify(word)
   if (kind.kind !== 'offList' || kind.lemma !== word) continue
   const glosses = glossesOf(row[col.translation])
   if (!glosses.length) continue
-  const ranks = [Number(row[col.bnc]), Number(row[col.frq])].filter(rank => rank > 0)
   entries[`x:${word}`] = {
     headword: word,
     ...(row[col.phonetic] ? { phonetic: row[col.phonetic] } : {}),
