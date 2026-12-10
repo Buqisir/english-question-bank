@@ -55,6 +55,25 @@ export function glossSimilarity(teaching, otterGloss) {
   return best
 }
 
+// 规则对齐的漏洞：没有一段整段相等，最高分只来自「一段是另一段的子串」且长度差 ≥3 字
+// （structure「结构」→「按一定结构安排」、headache「头疼」→「令人头疼的难题」）。这种送复核。
+export function substringOnlyMatch(teaching, otterGloss) {
+  const left = splitGloss(teaching)
+  const right = splitGloss(otterGloss)
+  let bestSafe = 0
+  let bestRisky = 0
+  for (const a of left) {
+    for (const b of right) {
+      if (a === b) return false
+      const score = dice(a, b)
+      const sub = a.length >= 2 && b.length >= 2 && (a.includes(b) || b.includes(a))
+      if (sub && Math.abs(a.length - b.length) >= 3) bestRisky = Math.max(bestRisky, 0.85, score)
+      else bestSafe = Math.max(bestSafe, sub ? Math.max(score, 0.85) : score)
+    }
+  }
+  return bestRisky > bestSafe
+}
+
 export function normalizePos(pos) {
   const p = String(pos || '').trim().toLowerCase()
   if (!p) return null

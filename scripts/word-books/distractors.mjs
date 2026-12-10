@@ -79,6 +79,13 @@ function sameStem(a, b) {
  * 返回两个 { gloss, fromEntryId, fromSenseId, fromHeadword, method, similarity }。
  */
 // 去掉括号和省略号后读不通的释义不当干扰项：「（生物分类的）界」只剩「界」，「越……就越……」只剩「越越」。
+// 粗词性：n / v / adj / adv / 其他。卡上的词性可能是「n. / v.」，取第一个。
+export function coarsePos(pos) {
+  const p = normalizePos(String(pos || '').split(/[\s/&]+/).filter(Boolean)[0])
+  if (p === 'n.' || p === 'v.' || p === 'adj.' || p === 'adv.') return p
+  return 'other'
+}
+
 function glossShowable(gloss) {
   const text = String(gloss || '')
   if (/…|\.\.\./.test(text)) return false
@@ -90,7 +97,7 @@ export function pickDistractors(target, pool, { exclude = new Set() } = {}) {
   const word = target.headword.toLowerCase()
   const own = contentChars(target.gloss)
   const siblings = (target.siblingGlosses || []).map(contentChars)
-  const pos = normalizePos(target.pos)
+  const pos = coarsePos(target.pos)
   const usable = (cand) => {
     if (cand.entryId === target.entryId || exclude.has(cand.entryId)) return false
     const head = cand.headword.toLowerCase()
@@ -102,22 +109,29 @@ export function pickDistractors(target, pool, { exclude = new Set() } = {}) {
     if (siblings.some((set) => overlaps(chars, set))) return false
     return true
   }
+  const answerLen = shortGloss(target.gloss).length
   const scored = []
   for (const cand of pool) {
     const head = cand.headword
     if (Math.abs(head.length - word.length) > Math.max(4, word.length * 0.6)) continue
     if (!usable(cand)) continue
     const form = formSimilarity(word, cand.headword.toLowerCase())
-    const samePos = normalizePos(cand.pos) === pos
-    scored.push({ cand, form, score: form + (samePos ? 0.25 : 0) })
+    const samePos = coarsePos(cand.pos) === pos
+    // 答案比干扰项长很多时，长度本身成了线索：长度差超过 4 个字起每字扣一点。
+    const shortBy = answerLen - shortGloss(cand.gloss).length
+    const lengthPenalty = shortBy > 4 ? (shortBy - 4) * 0.02 : 0
+    scored.push({ cand, form, samePos, score: form - lengthPenalty })
   }
   scored.sort((a, b) => b.score - a.score || a.cand.headword.localeCompare(b.cand.headword))
   const picked = []
   const takenChars = []
+  const takenEntries = new Set()
   const take = (item, method) => {
+    if (takenEntries.has(item.cand.entryId)) return false
     const chars = contentChars(item.cand.gloss)
     if (takenChars.some((set) => overlaps(set, chars))) return false
     takenChars.push(chars)
+    takenEntries.add(item.cand.entryId)
     picked.push({
       gloss: shortGloss(item.cand.gloss),
       fromHeadword: item.cand.headword,
@@ -127,25 +141,18 @@ export function pickDistractors(target, pool, { exclude = new Set() } = {}) {
     })
     return true
   }
-  for (const item of scored) {
-    if (picked.length === 2) break
-    if (item.form < 0.45) break
-    take(item, 'form-near')
-  }
-  if (picked.length < 2) {
-    // 形近词不够：退到同词性、同频段的词，按形近度挑。
-    const fallback = scored.filter((item) => normalizePos(item.cand.pos) === pos && item.cand.band === target.band)
-    for (const item of fallback) {
-      if (picked.length === 2) break
-      if (picked.some((p) => p.fromEntryId === item.cand.entryId)) continue
-      take(item, 'same-pos-band')
-    }
-  }
-  if (picked.length < 2) {
+  // 题面带例句，词性不同一眼能排除：同粗词性是硬条件，凑不够两个才放宽。
+  const steps = [
+    ['form-near', (item) => item.samePos && item.form >= 0.45],
+    ['same-pos-band', (item) => item.samePos && item.cand.band === target.band],
+    ['same-pos', (item) => item.samePos],
+    ['form-near-other-pos', (item) => item.form >= 0.45],
+    ['any', () => true],
+  ]
+  for (const [method, ok] of steps) {
     for (const item of scored) {
       if (picked.length === 2) break
-      if (picked.some((p) => p.fromEntryId === item.cand.entryId)) continue
-      take(item, 'any')
+      if (ok(item)) take(item, method)
     }
   }
   return picked

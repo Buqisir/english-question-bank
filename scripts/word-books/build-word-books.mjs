@@ -11,7 +11,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries, buildHeadwordIndex, loadGaokao, matchOtterEntry } from './sources.mjs'
-import { rankSenses, confident, sourcePosSet } from './align-lib.mjs'
+import { rankSenses, confident, sourcePosSet, substringOnlyMatch } from './align-lib.mjs'
 import { pickDistractors, shortGloss } from './distractors.mjs'
 
 const VERSION = 'word-books-v1'
@@ -97,7 +97,7 @@ for (const g of gaokao) {
       } else if (live.length === 1) {
         row.method = 'single-sense'
         row.senseId = live[0].senseId
-      } else if (confident(ranked)) {
+      } else if (confident(ranked) && !substringOnlyMatch(teachingSense, ranked[0].gloss)) {
         row.method = 'rule'
         row.senseId = ranked[0].senseId
         row.score = ranked[0].score
@@ -296,9 +296,20 @@ for (const [gaokaoEntryId, item] of wordItems) {
 }
 
 // ---------- 4. 词书顺序 ----------
+// 按本书里这个词各张卡的义项真题次数之和排，不用词条的词形次数（found 76 次其实是 find 的过去式）。
+const senseCounts = (item) => {
+  let gaokao = 0
+  let mock = 0
+  for (const key of item.keys) {
+    const c = cards.get(key).counts
+    gaokao += c.gaokao
+    mock += c.mock
+  }
+  return { gaokao, mock }
+}
 const wordOrderKey = (item) => {
-  const e = item.word.entry
-  return [e.counts?.gaokao || 0, e.counts?.mock || 0, -item.word.g.frequencyRank]
+  const c = senseCounts(item)
+  return [c.gaokao, c.mock, -item.word.g.frequencyRank]
 }
 const books = []
 for (const def of BOOKS) {
@@ -320,7 +331,8 @@ for (const def of BOOKS) {
       headword: item.word.g.headword,
       entryId: item.word.entry.entryId,
       curriculumTag: item.word.g.curriculumTag,
-      counts: { gaokao: item.word.entry.counts?.gaokao || 0, mock: item.word.entry.counts?.mock || 0 },
+      counts: senseCounts(item),
+      formCounts: { gaokao: item.word.entry.counts?.gaokao || 0, mock: item.word.entry.counts?.mock || 0 },
       band,
       cards: item.keys,
     }
@@ -372,7 +384,7 @@ for (const { def, items } of books) {
     title: def.title,
     description: def.description,
     kind: def.kind,
-    order: 'otter counts.gaokao desc, then counts.mock desc, then 3000-list frequencyRank',
+    order: 'sum of this word\'s card senses counts.gaokao desc, then counts.mock sum desc, then 3000-list frequencyRank (formCounts = word-form counts, reference only)',
     ...(def.kind === 'screen' ? { screen: { bands: def.screenBands, samplePerBand: def.screenSamplePerBand, rule: '每个频段抽查样本全部认识（≥90%）的整段算早就认识，其余频段逐词过筛' } } : {}),
   }, 'items', items))
 }

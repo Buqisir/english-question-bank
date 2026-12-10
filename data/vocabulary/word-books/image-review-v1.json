@@ -6,7 +6,8 @@
   "verdict": "ok=显示 / bad=不显示",
   "reason": "unclear=看不出这个意思 / other-word=会被当成另一个词 / wrong=画错了 / mismatch=和例句矛盾",
   "by": "owner=Owner 已批 / planner-first200=规划线程看的前 200 张 / planner-rule-eqb-original=原创 SVG 按规则直接显示 / model-prefab-2026-12-10=本线程逐张看",
-  "plannerVerdict": "规划线程原判 weak（有歧义），这里按不通过"
+  "plannerVerdict": "规划线程原判 weak（有歧义），这里按不通过",
+  "regrade": "规划线程验收后按「典型实例/典型场景显示、只是联想到的东西不显示」把 other-word 重判，改成 ok 的带这个字段"
  },
  "rows": [
   {
@@ -2277,10 +2278,11 @@
    "teachingSense": "设备",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "哑铃，会当成 dumbbell / weight",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1563-submit",
@@ -2299,10 +2301,11 @@
    "teachingSense": "锋利的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "手术刀，会当成 knife",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1118-youth",
@@ -2354,10 +2357,11 @@
    "teachingSense": "昆虫",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "蝴蝶，会当成 butterfly",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1366-donate",
@@ -2849,10 +2853,11 @@
    "teachingSense": "交通工具",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "小汽车，会当成 car",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1020-position",
@@ -3322,10 +3327,11 @@
    "teachingSense": "竞争",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "穿号码布跑步的人，会当成 run / race",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1464-unusual",
@@ -4015,10 +4021,11 @@
    "teachingSense": "结冰",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "冰锥，会当成 icicle / ice",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1114-curious",
@@ -4235,10 +4242,11 @@
    "teachingSense": "树枝",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "树枝上的鸟，会当成 bird",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2206-flat",
@@ -4257,10 +4265,11 @@
    "teachingSense": "生物",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "水母，会当成 jellyfish",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2127-formal",
@@ -4884,10 +4893,11 @@
    "teachingSense": "娱乐",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "游戏手柄，会当成 game",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1736-entirely",
@@ -6809,10 +6819,11 @@
    "teachingSense": "宏伟的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "城堡，会当成 castle",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1700-expense",
@@ -7128,10 +7139,11 @@
    "teachingSense": "逗笑",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "大笑的女子，会当成 laugh",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2210-sweep",
@@ -7887,10 +7899,11 @@
    "teachingSense": "学院",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "学校楼，会当成 school",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2823-dolphin",
@@ -7975,10 +7988,11 @@
    "teachingSense": "反对",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "倒竖拇指，会当成 dislike（和 negative 同图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1331-intelligent",
@@ -8107,10 +8121,11 @@
    "teachingSense": "机构，制度",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "学校楼，会当成 school（和 institute 同图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1668-insurance",
@@ -8580,10 +8595,11 @@
    "teachingSense": "流动",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "河流，会当成 river / stream（和 stream 同图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1785-complain",
@@ -9163,10 +9179,11 @@
    "teachingSense": "法庭",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "拿法槌的人，会当成 judge",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2117-tale",
@@ -9284,10 +9301,11 @@
    "teachingSense": "巢",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "啄木鸟站在巢上，会当成 bird",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2028-nowadays",
@@ -9427,10 +9445,11 @@
    "teachingSense": "人们",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一群人，会当成 crowd / family",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2253-crew",
@@ -9801,10 +9820,11 @@
    "teachingSense": "谈判",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "三人围桌，会当成 meeting（和 conference 同图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2379-cupboard",
@@ -9823,10 +9843,11 @@
    "teachingSense": "古董",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "老式座钟，会当成 clock",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2346-politics",
@@ -10472,10 +10493,11 @@
    "teachingSense": "器官",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "心脏，会当成 heart",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2031-definitely",
@@ -10615,10 +10637,11 @@
    "teachingSense": "一串",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一串葡萄，会当成 grape",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2465-plot",
@@ -10780,10 +10803,11 @@
    "teachingSense": "团",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一群人，会当成 crowd（和 crowd 同类图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2035-suspect",
@@ -10802,10 +10826,11 @@
    "teachingSense": "发生场所",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "舞台幕布，会当成 stage",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2107-enormous",
@@ -11132,10 +11157,11 @@
    "teachingSense": "慢跑",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "跑步的女孩，会当成 run",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2448-wrinkle",
@@ -11341,10 +11367,11 @@
    "teachingSense": "橡胶",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "轮胎，会当成 tyre",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2474-altogether",
@@ -11385,10 +11412,11 @@
    "teachingSense": "等级",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一颗星，会当成 star",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2408-domestic",
@@ -11561,10 +11589,11 @@
    "teachingSense": "可爱的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "小狗，会当成 dog / puppy",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2719-cafeteria",
@@ -11682,10 +11711,11 @@
    "teachingSense": "校园",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一栋学校楼，会当成 school",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1947-claim",
@@ -12155,10 +12185,11 @@
    "teachingSense": "月球的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "月亮，会当成 moon",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1952-acquire",
@@ -12353,10 +12384,11 @@
    "teachingSense": "化妆服",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "女巫帽女孩，会当成 witch",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2220-fancy",
@@ -12430,10 +12462,11 @@
    "teachingSense": "输入",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "双手打键盘，会当成 type / keyboard",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2865-blog",
@@ -12441,10 +12474,11 @@
    "teachingSense": "博客",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "网页框，会当成 website",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2937-bound",
@@ -12595,10 +12629,11 @@
    "teachingSense": "新闻报道",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "电视里的主播，会当成 TV / news",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2604-guilty",
@@ -12650,10 +12685,11 @@
    "teachingSense": "池塘",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "水里的鸭子，会当成 duck",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2718-cabbage",
@@ -12771,10 +12807,11 @@
    "teachingSense": "娱乐",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "坐沙发看书，会当成 read",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2648-starve",
@@ -12859,10 +12896,11 @@
    "teachingSense": "皇家的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "王冠，会当成 crown",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2322-sum",
@@ -13090,10 +13128,11 @@
    "teachingSense": "大陆",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "地球仪，会当成 earth / globe",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2897-suburb",
@@ -13123,10 +13162,11 @@
    "teachingSense": "公司的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "办公楼，会当成 building / office",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2662-occupation",
@@ -13178,10 +13218,11 @@
    "teachingSense": "杆",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一根拐杖样的杆，会当成 stick / cane",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1922-vote",
@@ -13321,10 +13362,11 @@
    "teachingSense": "雷声",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "云和闪电，会当成 lightning / storm",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2846-salty",
@@ -13332,10 +13374,11 @@
    "teachingSense": "咸",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "盐瓶，会当成 salt",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2884-league",
@@ -13486,10 +13529,11 @@
    "teachingSense": "衣领",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一件衬衫，会当成 shirt",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2691-behalf",
@@ -13607,10 +13651,11 @@
    "teachingSense": "快乐的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "开心的女子，会当成 happy",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2941-butcher",
@@ -13640,10 +13685,11 @@
    "teachingSense": "目录",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "电话本，会当成 phone book",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2370-cancer",
@@ -14597,10 +14643,11 @@
    "teachingSense": "岸",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "椰树海滩，会当成 beach",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2751-thorough",
@@ -14685,10 +14732,11 @@
    "teachingSense": "资格",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "证书，会当成 certificate（和 certificate 同图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2983-radiation",
@@ -14707,10 +14755,11 @@
    "teachingSense": "手腕",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "看手表，会当成 watch",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2658-ankle",
@@ -14773,10 +14822,11 @@
    "teachingSense": "委员会",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "会议桌，会当成 meeting / table",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2866-downstairs",
@@ -14905,10 +14955,11 @@
    "teachingSense": "悲伤",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "难过的女子，会当成 sad",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2740-ambulance",
@@ -15488,10 +15539,11 @@
    "teachingSense": "武器",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "一把剑，会当成 sword",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2525-emperor",
@@ -15532,10 +15584,11 @@
    "teachingSense": "前额",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "手扶额头，会当成 headache",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2836-harmonious",
@@ -15686,10 +15739,11 @@
    "teachingSense": "贵族的",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "戴王冠的男孩，会当成 prince / king",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2661-fist",
@@ -15741,10 +15795,11 @@
    "teachingSense": "交响乐",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "拿指挥棒的人，会当成 conductor / conduct",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2812-minority",
@@ -15862,10 +15917,11 @@
    "teachingSense": "几何",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "三角形，会当成 triangle",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2966-idiom",
@@ -15939,10 +15995,11 @@
    "teachingSense": "拱",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "石拱桥，会当成 bridge",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2879-dormitory",
@@ -15994,10 +16051,11 @@
    "teachingSense": "猪肉",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "火腿腿肉，会当成 ham（和 ham 同图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2982-racial",
@@ -16104,10 +16162,11 @@
    "teachingSense": "选举",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "投票箱，会当成 vote（和 vote 几乎同图）",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2970-liberation",
@@ -16148,10 +16207,11 @@
    "teachingSense": "祝贺",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "鼓掌的男子，会当成 clap",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2831-comprise",
@@ -16390,10 +16450,11 @@
    "teachingSense": "海军",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "水手，会当成 sailor",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2926-yoghurt",
@@ -16467,10 +16528,11 @@
    "teachingSense": "茶托",
    "set": "koboyo-full-v1",
    "mode": "direct-sense",
-   "verdict": "bad",
+   "verdict": "ok",
    "reason": "other-word",
    "note": "茶杯和托盘，会当成 cup",
-   "by": "model-prefab-2026-12-10"
+   "by": "model-prefab-2026-12-10",
+   "regrade": "other-word→ok：图上是这个词的典型实例或典型场景（规划线程 12-10 口径）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2989-socialist",

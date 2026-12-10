@@ -6158,6 +6158,402 @@
    "teachingSense": "刮脸",
    "pick": "s5",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0107-feel",
+   "teachingSense": "感觉（动词）",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0114-long",
+   "teachingSense": "长的",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0123-live",
+   "teachingSense": "生活",
+   "pick": "s3",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0127-keep",
+   "teachingSense": "保持",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0151-mean",
+   "teachingSense": "意味着",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0190-parent",
+   "teachingSense": "父(母)亲",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0205-share",
+   "teachingSense": "分享",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0222-offer",
+   "teachingSense": "提出",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0223-program-me",
+   "teachingSense": "计划",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0238-visit",
+   "teachingSense": "参观",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0298-question",
+   "teachingSense": "问题",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0368-effort",
+   "teachingSense": "精力",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0402-encourage",
+   "teachingSense": "鼓励",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0536-theatre-theater",
+   "teachingSense": "剧院",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0555-role",
+   "teachingSense": "角色",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0565-voice",
+   "teachingSense": "声音",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s4"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0618-fill",
+   "teachingSense": "充满",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s3"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0619-explore",
+   "teachingSense": "探索",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0621-message",
+   "teachingSense": "信息",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s1"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0668-market",
+   "teachingSense": "市场",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0681-force",
+   "teachingSense": "力量",
+   "pick": "s6",
+   "note": "子串命中复核，规则原给 s5"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0726-finally",
+   "teachingSense": "最后",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0732-relate",
+   "teachingSense": "联系",
+   "pick": "s4",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0788-roll",
+   "teachingSense": "翻滚",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s17"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0890-trouble",
+   "teachingSense": "麻烦",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0907-range",
+   "teachingSense": "变化",
+   "pick": "s9",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0919-weight",
+   "teachingSense": "重量",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0989-content",
+   "teachingSense": "内容",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1005-dish",
+   "teachingSense": "待洗的餐具",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1014-professional",
+   "teachingSense": "职业的",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1020-position",
+   "teachingSense": "位置",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1037-access",
+   "teachingSense": "使用",
+   "pick": "s3",
+   "note": "子串命中复核，规则原给 s1"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1043-failure",
+   "teachingSense": "衰竭",
+   "pick": "s5",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1058-partner",
+   "teachingSense": "搭档",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1092-wave",
+   "teachingSense": "波浪",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s12"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1132-issue",
+   "teachingSense": "问题",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1132-issue",
+   "teachingSense": "一期",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1184-regret",
+   "teachingSense": "后悔",
+   "pick": "s3",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1378-manner",
+   "teachingSense": "方式",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1459-procedure",
+   "teachingSense": "步骤",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1512-bond",
+   "teachingSense": "联系",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1539-household",
+   "teachingSense": "家庭",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1574-structure",
+   "teachingSense": "结构",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s4"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1643-fee",
+   "teachingSense": "费用",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1699-crash",
+   "teachingSense": "撞车",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1713-constant",
+   "teachingSense": "不变的",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s3"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1723-interrupt",
+   "teachingSense": "打断",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1723-interrupt",
+   "teachingSense": "中断",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1743-mess",
+   "teachingSense": "混乱",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1791-pole",
+   "teachingSense": "极点",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1811-sensitive",
+   "teachingSense": "敏感的",
+   "pick": "s4",
+   "note": "子串命中复核，规则原给 s1"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1917-headache",
+   "teachingSense": "头疼",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1948-mission",
+   "teachingSense": "任务",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2035-suspect",
+   "teachingSense": "怀疑",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2146-elder",
+   "teachingSense": "长者",
+   "pick": "s4",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2183-breath",
+   "teachingSense": "气息",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2248-upper",
+   "teachingSense": "较高的",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2357-acknowledge",
+   "teachingSense": "感谢",
+   "pick": "s3",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2448-wrinkle",
+   "teachingSense": "皱纹",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2528-straightforward",
+   "teachingSense": "简单",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2600-exposure",
+   "teachingSense": "暴露",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2615-input",
+   "teachingSense": "投入，贡献",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2629-stimulate",
+   "teachingSense": "刺激",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2702-file",
+   "teachingSense": "文件",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2750-shadow",
+   "teachingSense": "阴影",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s10"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2840-mode",
+   "teachingSense": "模式",
+   "pick": "s2",
+   "note": "子串命中复核"
   }
  ]
 }
