@@ -1,0 +1,66 @@
+/* 词条页「真题里的分量」「含这个词的篇章」。只用 tokens.css 的变量。 */
+.otter-weight,
+.otter-passages { --otter-serif: 'EQB Termes', 'EQB Source Han Serif', serif; font-size: var(--eqb-font-size-sm); }
+.otter-weight :where(h3, p),
+.otter-passages :where(h3, p) { margin: 0; }
+.otter-weight-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--eqb-space-3) var(--eqb-space-5);
+  margin-block-start: var(--eqb-space-2);
+}
+.otter-weight-facts { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2) var(--eqb-space-5); }
+.otter-weight-facts > span { display: grid; gap: 2px; color: var(--eqb-color-text-muted); }
+.otter-weight-facts > span > span { white-space: nowrap; }
+.otter-weight-facts b {
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.otter-weight-facts small,
+.otter-weight-years,
+.otter-weight-types { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+.otter-weight-years { align-self: flex-end; }
+.otter-weight-types { margin-block-start: var(--eqb-space-2); }
+.otter-weight .otter-weight-board { margin-block-start: var(--eqb-space-2); }
+
+.otter-passages h3 { display: flex; align-items: baseline; gap: var(--eqb-space-2); }
+.otter-passages-count { color: var(--eqb-color-text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.otter-passages-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2);
+  margin-block-start: var(--eqb-space-2);
+}
+.otter-passages-list {
+  margin: var(--eqb-space-3) 0 var(--eqb-space-2);
+  padding: 0;
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+.otter-passages-empty { color: var(--eqb-color-text-muted); margin-block-start: var(--eqb-space-3); }
+
+.otter-passage-row { display: flex; align-items: flex-start; gap: var(--eqb-space-3); }
+.otter-passage-body { flex: 1; min-width: 0; display: grid; gap: var(--eqb-space-1); }
+.otter-passage-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--eqb-space-2);
+  font-weight: 500;
+}
+.otter-passage-topic { color: var(--eqb-color-text-muted); font-weight: 400; }
+.otter-passage-snippet {
+  font-family: var(--otter-serif);
+  font-size: var(--eqb-font-size-md);
+  line-height: 1.55;
+  color: var(--eqb-color-text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.otter-passage-snippet strong { color: var(--eqb-color-text-strong); font-weight: 600; }
+.otter-passage-side { display: flex; align-items: center; gap: var(--eqb-space-2); flex: none; }
+.otter-passage-hits { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); white-space: nowrap; }

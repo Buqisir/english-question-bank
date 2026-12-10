@@ -1,0 +1,29 @@
+/* 频次条（FrequencyBars.tsx）。只用 tokens.css 的变量。 */
+.eqb-frequency-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 20px;
+  vertical-align: middle;
+  flex: none;
+}
+.eqb-frequency-bars[data-size='md'] { block-size: 32px; gap: 3px; }
+
+.eqb-frequency-bar {
+  inline-size: 7px;
+  border-radius: 1px 1px 0 0;
+  background: var(--eqb-color-action);
+}
+.eqb-frequency-bars[data-size='md'] .eqb-frequency-bar { inline-size: 10px; }
+
+/* 没出现的年：一道底线占位（2px，边框色）。 */
+.eqb-frequency-bar[data-empty] {
+  block-size: 2px;
+  background: var(--eqb-color-border);
+  border-radius: 0;
+}
+
+/* xs：跟 12px 字同一行（频次徽章「8 真题 · 157 模拟」后面），底边落在文字基线上。 */
+.eqb-frequency-bars[data-size='xs'] { block-size: 12px; vertical-align: baseline; }
+.eqb-frequency-bars[data-size='xs'] .eqb-frequency-bar { inline-size: 3px; }
+.eqb-frequency-bars[data-size='xs'] .eqb-frequency-bar[data-empty] { block-size: 1px; }

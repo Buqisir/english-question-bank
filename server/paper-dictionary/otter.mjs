@@ -94,6 +94,11 @@ function shortPaperTitle(paperId, paperTitle) {
   return [year, compact || title].filter(Boolean).join(' ')
 }
 
+export function groupSectionLabel(groupId) {
+  const reading = /:reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
+  return reading ? `阅读 ${reading}` : SECTION_LABELS[groupId.split(':').at(-1)]
+}
+
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
     for (const example of sense.examples) {
@@ -101,9 +106,7 @@ function prepareEntry(entry, highlights) {
       const { paperId, paperTitle, groupId } = example.source
       const ranges = highlights?.[occurrenceKey(sense.senseId, example.exampleId)]
       if (ranges) example.highlightRanges = ranges
-      const reading = /:reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
-      const section = reading ? `阅读 ${reading}` : SECTION_LABELS[groupId.split(':').at(-1)]
-      example.source.label = [shortPaperTitle(paperId, paperTitle), section].filter(Boolean).join(' · ')
+      example.source.label = [shortPaperTitle(paperId, paperTitle), groupSectionLabel(groupId)].filter(Boolean).join(' · ')
     }
   }
   return entry
@@ -128,6 +131,7 @@ export function openOtterDictionary(rootDir) {
   const phraseAliases = new Map()
   const phraseEntries = new Map()
   const searchEntries = []
+  const paperTitles = new Map()
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = readOptional(
     () => JSON.parse(readFileSync(path.join(dir, 'occurrences', 'index.json'), 'utf8')), {},
   )
@@ -136,10 +140,15 @@ export function openOtterDictionary(rootDir) {
   const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
   const names = readOptional(() => readdirSync(entriesDir), []).filter(name => name.endsWith('.json')).sort()
   for (const name of names) {
-    const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses } = readEntry(name)
+    const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [] } = readEntry(name)
     const forms = allForms.filter(form => isStandardSearchForm(form.tags))
-    searchEntries.push({ entryId, headword, variants, forms, kind, counts, pattern,
+    searchEntries.push({ entryId, headword, variants, forms, kind, counts, pattern, lists,
       positions: new Set(senses.map(sense => sense.pos)) })
+    for (const sense of senses) {
+      for (const { source } of sense.examples) {
+        if (source?.paperId && source.paperTitle && !paperTitles.has(source.paperId)) paperTitles.set(source.paperId, source.paperTitle)
+      }
+    }
     if (kind === 'phrase') phraseEntries.set(entryId, { entryId, headword, counts })
     files.set(entryId, name)
     headwords.set(normalize(headword), entryId)
@@ -227,6 +236,10 @@ export function openOtterDictionary(rootDir) {
   return {
     available: files.size > 0,
     phrasesAvailable,
+    dir,
+    /** 词频看板用：全部词条的词头、种类、课标表和词条文件里的总频次。 */
+    listEntries: () => searchEntries,
+    paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
     findId,
     search: (surface, db) => search(surface, db, findId),

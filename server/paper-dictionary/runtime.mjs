@@ -41,6 +41,7 @@ import { lookupSurface, openPaperDictionary } from './store.mjs'
 import { openOtterDictionary, readOtterOccurrence } from './otter.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
+import { createOtterFrequency, GROUP_TYPES, readCurriculumLevels } from './frequency.mjs'
 
 function serviceError(code, message, status) {
   const error = new Error(message)
@@ -393,6 +394,31 @@ export function createPaperDictionaryRuntime({
     return withRelatedPhrases(found)
   }
 
+  let frequencyIndex
+  function frequencyData() {
+    if (!otter?.available) throw serviceError('DICTIONARY_UNAVAILABLE', '词典暂不可用', 503)
+    frequencyIndex ??= createOtterFrequency({ otter, levels: readCurriculumLevels(rootDir) })
+    return frequencyIndex
+  }
+
+  // 真题词频看板。数据源先用 git 里的出现位置；词典底座（otterIndex）补录完成后换成它的 frequencyBoard，接口不变。
+  function frequency({ query, context, userId }) {
+    admitEntry(context, userId)
+    return frequencyData().list({ ...query, isHidden: id => Boolean(paperHidden(id)) })
+  }
+
+  // 按词找篇章：一个词出现过的题组，一组一行，给词条页的「含这个词的篇章」。
+  function passages({ entryId, source, type, context, userId }) {
+    admitEntry(context, userId)
+    const found = entryId && entryId.length <= MAX_WORD_UTF16 && (otter.entryById(entryId) || otter.find(entryId))
+    if (!found) return null
+    return frequencyData().passages(withRelatedPhrases(found), {
+      source: source === 'real' || source === 'mock' ? source : 'all',
+      type: GROUP_TYPES.includes(type) ? type : null,
+      isHidden: id => Boolean(paperHidden(id)),
+    })
+  }
+
   function search({ surface, context, userId }) {
     admitEntry(context, userId)
     return surface && surface.length <= MAX_WORD_UTF16 ? otter.search(surface, dictionary().db) : null
@@ -569,6 +595,8 @@ export function createPaperDictionaryRuntime({
     entry,
     search,
     sense,
+    frequency,
+    passages,
     close() {
       opened?.db?.close()
       opened = null

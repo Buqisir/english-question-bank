@@ -227,3 +227,93 @@ export async function requestPaperDictionarySense(
   if (!data?.status) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
   return data
 }
+
+// —— 真题词频看板、按词找篇章（獭獭词典第一档，2026-12-10）——
+
+export type OtterGroupType = 'reading' | 'sevenChoices' | 'cloze' | 'grammarFill' | 'listening' | 'writing' | 'errorCorrection' | 'other'
+export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase'
+export type OtterLevelFilter = 'senior' | 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'all'
+export type OtterFrequencySort = 'recent' | 'real' | 'mock' | 'papers' | 'alpha'
+
+export type OtterFrequencyCounts = {
+  real: number
+  recent: number
+  mock: number
+  papers: number
+  byYear: Record<string, number>
+  byType: Partial<Record<OtterGroupType, number>>
+}
+
+export type OtterFrequencyItem = {
+  rank: number
+  entryId: string
+  headword: string
+  kind: 'word' | 'phrase'
+  level: OtterLevel
+  counts: OtterFrequencyCounts
+}
+
+export type OtterFrequencyPage = {
+  total: number
+  sort: OtterFrequencySort
+  level: OtterLevelFilter
+  levels: Partial<Record<OtterLevel, number>>
+  years: number[]
+  realPapers: number
+  items: OtterFrequencyItem[]
+}
+
+export async function fetchOtterFrequency(
+  query: { sort?: OtterFrequencySort; level?: OtterLevelFilter; type?: OtterGroupType | null; q?: string; offset?: number; limit?: number },
+  signal?: AbortSignal,
+): Promise<OtterFrequencyPage> {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== null && value !== '') params.set(key, String(value))
+  const response = await apiFetch(`/api/paper-dictionary/frequency?${params}`, { signal })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<OtterFrequencyPage>(response)
+}
+
+export type OtterPassage = {
+  groupId: string
+  paperId: string
+  source: 'real' | 'mock'
+  year: number | null
+  type: OtterGroupType
+  hits: number
+  paperLabel: string
+  sectionLabel: string | null
+  example?: {
+    text: string
+    highlightRanges?: [start: number, end: number][]
+    glossZh?: string
+    locator: { paragraphId?: string; questionId?: string }
+  }
+}
+
+export type OtterPassagesResponse = {
+  entryId: string
+  headword: string
+  counts: OtterFrequencyCounts
+  /** 库里有真题的全部年份（从早到晚）。 */
+  years: number[]
+  recentFrom: number | null
+  realPapers: number
+  total: number
+  facets: { source: { real: number; mock: number }; type: Partial<Record<OtterGroupType, number>> }
+  items: OtterPassage[]
+}
+
+export async function fetchOtterPassages(
+  entryId: string,
+  query: { source?: 'real' | 'mock' | 'all'; type?: OtterGroupType | null },
+  signal?: AbortSignal,
+): Promise<OtterPassagesResponse | null> {
+  const params = new URLSearchParams()
+  if (query.source && query.source !== 'all') params.set('source', query.source)
+  if (query.type) params.set('type', query.type)
+  const response = await apiFetch(`/api/paper-dictionary/entries/${encodeURIComponent(entryId)}/passages?${params}`, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<OtterPassagesResponse>(response)
+}
