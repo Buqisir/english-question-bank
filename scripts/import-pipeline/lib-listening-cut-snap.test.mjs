@@ -21,7 +21,8 @@ test('segment 4: an end before the last word has faded moves past the fade', () 
   const result = snapListeningCut({ cut: span(208.2695, 228.7995), firstWord: span(208.925, 209.3),
     lastWord: span(228.845, 229.165), edgePauses: [span(207.948, 208.99), span(228.834, 238.969)] })
   assert.equal(result.startSeconds, 208.2695)
-  assert.equal(Math.round(result.endSeconds * 1000), 228934)
+  // Past the fade (228.834 + 0.1) and also past the ASR end of "it." (229.165 + 0.02).
+  assert.equal(Math.round(result.endSeconds * 1000), 229185)
 })
 
 test('segment 10: a cut already in digital silence is left as is', () => {
