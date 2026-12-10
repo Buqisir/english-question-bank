@@ -96,3 +96,18 @@
   --fh-inset-x: var(--eqb-space-1);
   --fh-inset-y: var(--eqb-space-1);
 }
+
+/* 行尾动作标签（RowTag）：展示用，不是按钮。accent 是全页唯一的点睛，一页最多一个。 */
+.eqb-row-tag {
+  color: var(--eqb-color-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.eqb-row-tag[data-tone='accent'] {
+  background: var(--eqb-color-accent-fill);
+  border-radius: var(--eqb-radius-pill);
+  color: var(--eqb-color-accent-fill-ink);
+  padding: 2px 10px;
+}
