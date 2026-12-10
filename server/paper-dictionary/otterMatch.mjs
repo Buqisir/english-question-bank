@@ -15,7 +15,9 @@ const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 
 // ambiguous: keep every candidate of a form shared by several entries (flagged) instead of
 // dropping the occurrence. strays: also return letter tokens that no word entry knows.
-export function matcher(entries, { ambiguous = false, strays = false } = {}) {
+// sharedForms (ambiguous mode only): forms listed in otter-data/shared-forms.json give every listed entry as a
+// candidate instead of letting the entry with that exact headword take the occurrence.
+export function matcher(entries, { ambiguous = false, strays = false, sharedForms = {} } = {}) {
   const wordIndex = new Map()
   const phraseIndex = new Map()
   const formsOf = entry => [entry.headword, ...entry.variants,
@@ -67,7 +69,9 @@ export function matcher(entries, { ambiguous = false, strays = false } = {}) {
         const candidates = wordIndex.get(item.word)
         if (candidates?.size) {
           const exact = [...candidates].filter(e => fold(e.headword) === item.word)
-          const choices = exact.length ? exact : [...candidates]
+          const shared = ambiguous && Object.hasOwn(sharedForms, item.word)
+            ? sharedForms[item.word].map(id => entries.get(id)).filter(Boolean) : []
+          const choices = shared.length > 1 ? shared : exact.length ? exact : [...candidates]
           if (choices.length === 1) add(choices[0], [j])
           else if (ambiguous) for (const choice of choices) add(choice, [j], { ambiguous: true })
         } else if (strays && /^\p{L}/u.test(item.word)) {

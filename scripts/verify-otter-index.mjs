@@ -29,6 +29,8 @@ const entries = new Map([
   ['w:look-forward-to', { entryId: 'w:look-forward-to', kind: 'phrase', headword: 'look forward to', variants: [],
     forms: [], lists: [], pattern: null, version: 1 }],
 ])
+entries.sharedForms = { left: ['w:left', 'w:leave'] }
+entries.set('w:left', { entryId: 'w:left', kind: 'word', headword: 'left', variants: [], forms: [], lists: ['3000'], pattern: null, version: 1 })
 const match = createIndexMatcher(entries)
 const paperFor = (paperId, { visibility = 'public', tier = 'gaokao', text = null, version = 'v1', answer = 'observation' } = {}) => ({
   paperId, title: `${paperId} 英语`, versionName: version, publicationDigest: `sha256:${paperId}:${version}`, visibility, tier,
@@ -78,6 +80,8 @@ try {
   assert.deepEqual(leaves.map(row => [row.entryId, row.ambiguous]).sort(), [['w:leaf', true], ['w:leave', true]],
     'a form shared by two entries keeps both candidates, flagged')
   assert(built.rows.some(row => row.entryId === 'w:look-forward-to' && row.surface === 'look forward to'))
+  assert.deepEqual(built.rows.filter(row => row.surface === 'left').map(row => [row.entryId, row.ambiguous]).sort(),
+    [['w:leave', true], ['w:left', true]], 'a shared form gives every listed entry as a candidate')
   assert(built.blocks.some(block => block.blockKind === 'answer' && block.text === 'observation'))
   assert.equal(built.blocks.find(block => block.optionLabel === 'B' && block.questionId?.endsWith(':21')).isCorrect, true)
   assert.equal(built.rows.filter(row => row.blockKey.includes('grammar-fill') && row.blockKey.includes('paragraph')).length, 0,
@@ -130,7 +134,7 @@ try {
   assert.equal(publicStats['w:address'].gaokaoRecent5, 5)
   assert.deepEqual(publicStats['w:address'].byYear, { 2025: 5 })
   assert.equal(publicStats['w:address'].byGroupType.listening, 2)
-  assert.equal(publicStats['w:leave'].gaokao, 1, 'only the unambiguous "left" counts; the ambiguous "leaves" waits for a sense')
+  assert.equal(publicStats['w:leave'], undefined, 'ambiguous "leaves" and shared "left" wait for a sense before counting')
   assert.equal(publicStats['w:observation'], undefined, 'answer rows are not counted')
 
   // Settling an ambiguous candidate removes its rivals and counts it.
@@ -177,12 +181,31 @@ try {
   assert.deepEqual(passages.items.map(item => [item.groupId.split(':').at(-1), item.hits]), [['reading-a', 3], ['listening.long-form', 2]])
   const board = index.frequencyBoard({ sort: 'recent5', kind: 'word', limit: 3 })
   assert.deepEqual(board.items.slice(0, 2).map(item => item.entryId), ['w:the', 'w:address'])
-  assert.equal(index.frequencyBoard({ entryIds: ['w:leave'] }).items.length, 1)
+  assert.equal(index.frequencyBoard({ entryIds: ['w:address'] }).items.length, 1)
 
   // An entry that loses every row (deleted entry, full rebuild) is cleared by the full recompute.
   index.db.prepare("DELETE FROM occurrence WHERE entry_id = 'w:look-forward-to'").run()
   index.recomputeAllStats()
   assert.equal(index.entryStats(['w:look-forward-to'])['w:look-forward-to'], undefined)
+  // Deferred recompute is recorded with the row change, so a restart can catch up.
+  index.removePaper('paper-mock-otter-staff', { recompute: false })
+  assert(index.dirtyEntryIds().includes('w:address'))
+  assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 5, 'stale until recomputed')
+  index.recomputeStats(index.dirtyEntryIds())
+  assert.deepEqual(index.dirtyEntryIds(), [])
+  assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0)
+  indexPaper(index, paperFor('paper-mock-otter-staff', { visibility: 'staff', tier: 'mock' }), options)
+  // A failed paper shows nothing and records the failed version.
+  index.markPaperFailed({ paperId: 'paper-mock-otter-staff', versionName: 'v9', publicationDigest: 'x', visibility: 'staff' }, new Error('boom'))
+  assert.equal(index.listPaperOccurrences('paper-mock-otter-staff', { viewer: { staff: true } }), null)
+  assert.equal(index.indexedPapers().get('paper-mock-otter-staff').versionName, 'v9')
+  index.recomputeStats(index.dirtyEntryIds())
+  assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0)
+  indexPaper(index, paperFor('paper-mock-otter-staff', { visibility: 'staff', tier: 'mock' }), options)
+  assert.deepEqual(index.writeSenseAnnotations([{ paperId: 'paper-mock-otter-staff', groupId: 'g', locator: 'l', sentence: 1, start: 0,
+    end: 1, entryId: 'w:address', senseId: 'w:leaf#s1' }], { source: 'agent' }).rejected.map(item => item.reason), ['incomplete'],
+  'a sense of another entry is refused')
+
   // Withdrawal: the paper's rows go and the counts follow.
   index.removePaper('paper-gaokao-2025-otter')
   assert.equal(index.entryStats(['w:address'])['w:address'], undefined)

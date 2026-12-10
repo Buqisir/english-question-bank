@@ -141,10 +141,9 @@ export function createOtterIndexService({
     const live = new Set(refs.map(ref => ref.paper_id))
     const indexed = target.indexedPapers()
     const removed = [...indexed.keys()].filter(id => !live.has(id) && (!only || only.has(id)))
-    const touched = new Set()
-    for (const paperId of removed) {
-      for (const id of target.removePaper(paperId, { recompute: false }).touchedIds) touched.add(id)
-    }
+    // Catch up on counts a restart or an error left behind.
+    await recomputeInChunks(target, target.dirtyEntryIds())
+    for (const paperId of removed) target.removePaper(paperId, { recompute: false })
     const todo = refs.filter(ref => {
       if (only && !only.has(ref.paper_id)) return false
       const have = indexed.get(ref.paper_id)
@@ -166,16 +165,17 @@ export function createOtterIndexService({
       try {
         const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref)
         if (!paper) { result.skipped++; continue }
-        const done = indexPaper(target, paper, { match, matcherVersion, recompute: false })
-        if (!bulk) await recomputeInChunks(target, done.touchedIds)
+        indexPaper(target, paper, { match, matcherVersion, recompute: false })
         result.indexed++
       } catch (error) {
         result.failed++
+        failedAt.set(`${ref.paper_id}@${ref.version_name}@${ref.publication_digest}`, Date.now())
         logger.warn?.(`[otter-index] ${ref.paper_id} ${ref.version_name}: ${error.message}`)
       }
+      if (!bulk) await recomputeInChunks(target, target.dirtyEntryIds())
       await sleep(pauseMs)
     }
-    if (!bulk) await recomputeInChunks(target, [...touched])
+    if (!bulk) await recomputeInChunks(target, target.dirtyEntryIds())
     const yearChanged = Number(target.meta('stats_from_year')) !== target.recentFrom()
     if (bulk || yearChanged) {
       await recomputeInChunks(target, target.statEntryIds())

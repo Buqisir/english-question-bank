@@ -7,7 +7,7 @@ import { blocksOf, matcher, phraseWinners } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
 
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置。
-export const OTTER_MATCHER_VERSION = 'otter-match-1'
+export const OTTER_MATCHER_VERSION = 'otter-match-2'
 
 // 只读词条里影响匹配的字段（不含释义、例句、计数），重建索引用。
 export function readMatchEntries(rootDir) {
@@ -23,6 +23,12 @@ export function readMatchEntries(rootDir) {
     entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, pattern, version,
       forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
   }
+  try {
+    entries.sharedForms = JSON.parse(readFileSync(path.join(dir, '..', 'shared-forms.json'), 'utf8')).forms ?? {}
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    entries.sharedForms = {}
+  }
   return entries
 }
 
@@ -33,6 +39,7 @@ export function matcherVersionFor(entries) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.pattern,
       entry.forms.map(form => form.form)]))
   }
+  hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
 }
 
@@ -133,7 +140,7 @@ export function buildPaperIndex(paper, { match, lemmatize = null }) {
 const isPhrase = (row, match) => match.phraseIds.has(row.entryId)
 
 export function createIndexMatcher(entries) {
-  const match = matcher(entries, { ambiguous: true, strays: true })
+  const match = matcher(entries, { ambiguous: true, strays: true, sharedForms: entries.sharedForms ?? {} })
   match.phraseIds = new Set([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.entryId))
   return match
 }

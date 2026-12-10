@@ -55,19 +55,30 @@ const entries = readMatchEntries(rootDir)
 index.syncEntries(entries)
 index.setMeta('matcher_version', matcherVersionFor(entries))
 
-// 1. git 旧标注 → sense_annotation
+// 1. git 旧标注 → sense_annotation；同形词条清理的改挂表 sense-moves.json（null = 作废，留作待判）
+const movesFile = path.join(rootDir, 'server/paper-dictionary/otter-data/sense-moves.json')
+const moves = existsSync(movesFile) ? JSON.parse(readFileSync(movesFile, 'utf8')).moves ?? {} : {}
+let moved = 0
+let dropped = 0
 const occurrencesDir = path.join(rootDir, 'server/paper-dictionary/otter-data/occurrences')
 let legacy = 0
 for (const name of existsSync(occurrencesDir) ? readdirSync(occurrencesDir).filter(n => n.endsWith('.ndjson')).sort() : []) {
   const rows = readFileSync(path.join(occurrencesDir, name), 'utf8').split('\n').filter(line => line.trim()).map(JSON.parse)
     .filter(row => row.senseId && row.entryId)
+    .flatMap(row => {
+      if (!Object.hasOwn(moves, row.senseId)) return [row]
+      const target = moves[row.senseId]
+      if (target === null) { dropped++; return [] }
+      moved++
+      return [{ ...row, senseId: target, entryId: target.split('#')[0] }]
+    })
     .map(row => ({ paperId: row.paperId, groupId: row.groupId, locator: row.paragraphId ?? row.questionId,
       sentence: row.sentence, start: row.start, end: row.end, entryId: row.entryId, senseId: row.senseId,
       surface: row.surface ?? null, blockHash: row.blockHash ?? null }))
   legacy += index.writeSenseAnnotations(rows, { source: 'legacy', recompute: false }).accepted
 }
 index.close()
-console.error(`旧标注 ${legacy} 条已迁入`)
+console.error(`旧标注 ${legacy} 条已迁入（改挂 ${moved}，作废 ${dropped}）`)
 
 // 2. 逐卷建索引（与发布后对账同一段代码）
 const service = createOtterIndexService({
@@ -105,7 +116,7 @@ const passed = !result.error && result.failed === 0 && legacyRatio >= 0.95 && sa
 if (values.enable && passed) check.setMeta('index_enabled', '1')
 console.log(JSON.stringify({
   filePath, passed, enabled: Boolean(values.enable && passed), legacyRatio, sampleOff: sampleOff.map(item => item.entryId), seconds: Math.round((Date.now() - started) / 1000), reconcile: result,
-  status: check.status(), legacy: { imported: legacy, applied, papers: papersWithLegacy, notIndexedPapers: missingPapers },
+  status: check.status(), legacy: { imported: legacy, moved, dropped, applied, papers: papersWithLegacy, notIndexedPapers: missingPapers },
   sample,
 }, null, 2))
 check.close()

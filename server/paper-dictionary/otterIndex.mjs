@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS entry_stat (
   unassigned_mock INTEGER NOT NULL, by_year_json TEXT NOT NULL, by_group_type_json TEXT NOT NULL,
   PRIMARY KEY (entry_id, audience));
 CREATE INDEX IF NOT EXISTS entry_stat_recent ON entry_stat (audience, gaokao_recent5);
+CREATE TABLE IF NOT EXISTS stat_dirty (entry_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS sense_stat (
   sense_id TEXT NOT NULL, audience TEXT NOT NULL, entry_id TEXT NOT NULL, gaokao INTEGER NOT NULL,
   mock INTEGER NOT NULL, PRIMARY KEY (sense_id, audience));
@@ -174,6 +175,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
             addToStat(totals[audience], row, fromYear)
           }
         }
+        q('DELETE FROM stat_dirty WHERE entry_id = ?').run(entryId)
         q('DELETE FROM entry_stat WHERE entry_id = ?').run(entryId)
         q('DELETE FROM sense_stat WHERE entry_id = ?').run(entryId)
         for (const [audience, stat] of Object.entries(totals)) {
@@ -196,7 +198,8 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 
   // Every entry that has rows or still has counts, so entries that lost all rows are cleared too.
   function statEntryIds() {
-    return q('SELECT entry_id FROM occurrence UNION SELECT entry_id FROM entry_stat UNION SELECT entry_id FROM sense_stat')
+    return q(`SELECT entry_id FROM occurrence UNION SELECT entry_id FROM entry_stat UNION SELECT entry_id FROM sense_stat
+      UNION SELECT entry_id FROM stat_dirty`)
       .all().map(row => row.entry_id)
   }
 
@@ -274,11 +277,20 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       const after = new Set(rows.map(row => row.entryId))
       const touched = [...new Set([...before, ...after])]
       if (recompute) recomputeStats(touched)
+      else markDirty(touched)
       setMeta('last_indexed_at', new Date(now()).toISOString())
-      return { touched: touched.length, touchedIds: recompute ? [] : touched,
+      return { touched: touched.length,
         occurrences: q('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(paper.paperId).n }
     })
   }
+
+  // Entries whose counts still need recomputing, written in the same transaction as the row
+  // change, so a restart or an error before the recompute is caught up by the next reconcile.
+  function markDirty(ids) {
+    const insert = q('INSERT INTO stat_dirty (entry_id) VALUES (?) ON CONFLICT(entry_id) DO NOTHING')
+    for (const id of ids) insert.run(id)
+  }
+  const dirtyEntryIds = () => q('SELECT entry_id FROM stat_dirty').all().map(row => row.entry_id)
 
   function deletePaperRows(paperId) {
     q('DELETE FROM occurrence WHERE paper_id = ?').run(paperId)
@@ -292,23 +304,31 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       deletePaperRows(paperId)
       q('DELETE FROM paper_index WHERE paper_id = ?').run(paperId)
       if (recompute) recomputeStats(before)
-      return { touched: before.length, touchedIds: recompute ? [] : before }
+      else markDirty(before)
+      return { touched: before.length }
     })
   }
 
+  // A paper that fails to index shows nothing (its old rows go, their entries are recomputed later),
+  // and records the version that failed so it is retried hourly, not on every reconcile.
   function markPaperFailed(paper, error) {
-    q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
-        matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'failed', ?)
-      ON CONFLICT(paper_id) DO UPDATE SET status = 'failed', error = excluded.error, indexed_at = excluded.indexed_at,
-        visibility = excluded.visibility`)
-      .run(paper.paperId, paper.versionName ?? '', paper.publicationDigest ?? '', paper.visibility ?? 'staff', paper.tier ?? 'mock',
-        paper.year ?? null, paper.title ?? paper.paperId, paper.shortTitle ?? paper.paperId, paper.matcherVersion ?? '',
-        new Date(now()).toISOString(), String(error?.message ?? error).slice(0, 500))
+    transaction(() => {
+      markDirty(q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id))
+      deletePaperRows(paper.paperId)
+      q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
+          matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'failed', ?)
+        ON CONFLICT(paper_id) DO UPDATE SET version_name = excluded.version_name,
+          publication_digest = excluded.publication_digest, visibility = excluded.visibility,
+          matcher_version = excluded.matcher_version, status = 'failed', error = excluded.error, indexed_at = excluded.indexed_at`)
+        .run(paper.paperId, paper.versionName ?? '', paper.publicationDigest ?? '', paper.visibility ?? 'staff', paper.tier ?? 'mock',
+          paper.year ?? null, paper.title ?? paper.paperId, paper.shortTitle ?? paper.paperId, paper.matcherVersion ?? '',
+          new Date(now()).toISOString(), String(error?.message ?? error).slice(0, 500))
+    })
   }
 
   // rows: [{ paperId, blockKey | (groupId + locator), sentence, start, end, entryId, senseId, blockHash? }]
   function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true } = {}) {
-    if (!['agent', 'neighbor', 'editor', 'legacy'].includes(source)) throw new TypeError(`unknown annotation source ${source}`)
+    if (!['agent', 'neighbor', 'single-sense', 'editor', 'legacy'].includes(source)) throw new TypeError(`unknown annotation source ${source}`)
     const accepted = []
     const rejected = []
     const touched = new Set()
@@ -546,7 +566,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       }
     },
     replacePaper, removePaper, markPaperFailed, recomputeStats, recomputeAllStats, writeSenseAnnotations, syncEntries,
-    indexedPapers, recentFrom, statEntryIds,
+    indexedPapers, recentFrom, statEntryIds, dirtyEntryIds,
     listPaperOccurrences, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
     close() { db.close() },
   }
