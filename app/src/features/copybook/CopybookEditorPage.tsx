@@ -102,6 +102,8 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
   const narrow = useNarrow()
   const savedDoc = useRef<{ id: string; revision: number } | null>(null)
   const latest = useRef(recipe)
+  /** The recipe the server holds for savedDoc, so print can tell whether the screen is saved. */
+  const savedRecipe = useRef<CopybookRecipe | null>(null)
   const nextBlockNumber = useRef(1)
   const say = useCallback((message: string, kind: 'success' | 'info' | 'error' = 'info') => {
     setToast({ message, kind, token: Date.now() })
@@ -117,6 +119,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
       savedDoc.current = { id: document.id, revision: document.revision }
       nextBlockNumber.current = loaded.blocks.length + 1
       latest.current = loaded
+      savedRecipe.current = loaded
       setRecipe(loaded)
       setSelectedId(loaded.blocks[0]?.id ?? null)
       setLoadState('ready')
@@ -155,7 +158,9 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
         const saved = await saveCopybookDocument(savedDoc.current.id, current, savedDoc.current.revision)
         savedDoc.current = { id: saved.id, revision: saved.revision }
       }
-      if (!queuedSave.current) setSaveState('saved')
+      savedRecipe.current = current
+      // 已保存 only when nothing newer is waiting (queued, or still in its delay).
+      if (!queuedSave.current && !pendingSave.current && latest.current === current) setSaveState('saved')
     } catch (error) {
       if (error instanceof WorkshopConflictError) {
         savedDoc.current = { id: error.document.id, revision: error.document.revision }
@@ -172,7 +177,9 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     }
   }, [onDocumentCreated, say])
 
+  // While a saved copybook is still loading, nothing edits: an edit would start a new one.
   const change = useCallback((next: (current: CopybookRecipe) => CopybookRecipe) => {
+    if (loadState !== 'ready') return
     const updated = next(latest.current)
     if (updated === latest.current) return
     latest.current = updated
@@ -180,7 +187,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     setSaveState('dirty')
     if (pendingSave.current) window.clearTimeout(pendingSave.current)
     pendingSave.current = window.setTimeout(() => { pendingSave.current = null; void saveNow(updated) }, SAVE_DELAY_MS)
-  }, [saveNow])
+  }, [saveNow, loadState])
   useEffect(() => () => { if (pendingSave.current) window.clearTimeout(pendingSave.current) }, [])
 
   const selected = recipe.blocks.find(block => block.id === selectedId) ?? null
@@ -238,7 +245,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     }
     setPrinting(true)
     try {
-      const result = await downloadCopybookPdf({ documentId: saveState === 'saved' ? savedDoc.current?.id : null, recipe, studentIds })
+      const result = await downloadCopybookPdf({ documentId: savedRecipe.current === latest.current ? savedDoc.current?.id : null, recipe: latest.current, studentIds })
       if (result.skipped > 0) say(`有 ${result.skipped} 位学生已不在名单里，没有印`, 'info')
       return true
     } catch {
