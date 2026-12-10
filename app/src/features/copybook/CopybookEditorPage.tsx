@@ -93,7 +93,7 @@ export type CopybookEditorPageProps = {
 export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCreated }: CopybookEditorPageProps) {
   const [recipe, setRecipe] = useState<CopybookRecipe>(() => defaultCopybookRecipe())
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'missing'>(documentId ? 'loading' : 'ready')
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'missing' | 'failed'>(documentId ? 'loading' : 'ready')
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [toast, setToast] = useState<{ message: string; kind: 'success' | 'info' | 'error'; token: number } | null>(null)
   const [printing, setPrinting] = useState(false)
@@ -101,6 +101,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
   const [sheetPanel, setSheetPanel] = useState<'style' | 'source'>('style')
   const narrow = useNarrow()
   const savedDoc = useRef<{ id: string; revision: number } | null>(null)
+  const latest = useRef(recipe)
   const nextBlockNumber = useRef(1)
   const say = useCallback((message: string, kind: 'success' | 'info' | 'error' = 'info') => {
     setToast({ message, kind, token: Date.now() })
@@ -115,11 +116,16 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
       const { recipe: loaded } = validateCopybookRecipe(document.recipe)
       savedDoc.current = { id: document.id, revision: document.revision }
       nextBlockNumber.current = loaded.blocks.length + 1
+      latest.current = loaded
       setRecipe(loaded)
       setSelectedId(loaded.blocks[0]?.id ?? null)
       setLoadState('ready')
       setSaveState('saved')
-    }).catch(() => { if (!cancelled) setLoadState('missing') })
+    }).catch((error: unknown) => {
+      if (cancelled) return
+      const status = (error as { status?: number } | null)?.status
+      setLoadState(status === 404 ? 'missing' : 'failed')
+    })
     return () => { cancelled = true }
   }, [documentId])
 
@@ -129,11 +135,16 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
   const layout = useMemo(() => layoutCopybook(recipe, { preview: true }), [recipe])
 
   // Save shortly after each change: create on the first change, then PUT
-  // with the revision we last saw. A conflict keeps the teacher's version on
-  // screen and says so; nothing is overwritten silently.
+  // with the revision we last saw. One request at a time: a change made while
+  // a save is in flight waits and goes out right after it, so a slow first
+  // POST never creates a second document and two PUTs never share a
+  // revision. A conflict keeps the teacher's version and says so.
   const pendingSave = useRef<number | null>(null)
-  const retrySave = useRef<(current: CopybookRecipe) => void>(() => {})
-  const saveNow = useCallback(async (current: CopybookRecipe) => {
+  const saving = useRef(false)
+  const queuedSave = useRef<CopybookRecipe | null>(null)
+  const saveNow = useCallback(async function run(current: CopybookRecipe): Promise<void> {
+    if (saving.current) { queuedSave.current = current; return }
+    saving.current = true
     setSaveState('saving')
     try {
       if (!savedDoc.current) {
@@ -144,27 +155,31 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
         const saved = await saveCopybookDocument(savedDoc.current.id, current, savedDoc.current.revision)
         savedDoc.current = { id: saved.id, revision: saved.revision }
       }
-      setSaveState('saved')
+      if (!queuedSave.current) setSaveState('saved')
     } catch (error) {
       if (error instanceof WorkshopConflictError) {
         savedDoc.current = { id: error.document.id, revision: error.document.revision }
         say('另一处的修改已被这里覆盖', 'info')
-        retrySave.current(current)
-        return
+        queuedSave.current ??= current
+      } else {
+        setSaveState('error')
       }
-      setSaveState('error')
+    } finally {
+      saving.current = false
+      const next = queuedSave.current
+      queuedSave.current = null
+      if (next) void run(next)
     }
   }, [onDocumentCreated, say])
-  useEffect(() => { retrySave.current = (current) => { void saveNow(current) } }, [saveNow])
 
   const change = useCallback((next: (current: CopybookRecipe) => CopybookRecipe) => {
-    setRecipe((current) => {
-      const updated = next(current)
-      setSaveState('dirty')
-      if (pendingSave.current) window.clearTimeout(pendingSave.current)
-      pendingSave.current = window.setTimeout(() => { pendingSave.current = null; void saveNow(updated) }, SAVE_DELAY_MS)
-      return updated
-    })
+    const updated = next(latest.current)
+    if (updated === latest.current) return
+    latest.current = updated
+    setRecipe(updated)
+    setSaveState('dirty')
+    if (pendingSave.current) window.clearTimeout(pendingSave.current)
+    pendingSave.current = window.setTimeout(() => { pendingSave.current = null; void saveNow(updated) }, SAVE_DELAY_MS)
   }, [saveNow])
   useEffect(() => () => { if (pendingSave.current) window.clearTimeout(pendingSave.current) }, [])
 
@@ -260,7 +275,8 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
       onPaper={fields => change(current => ({ ...current, paper: { ...current.paper, ...fields } }))}
     />
   )
-  const sourcePanel = <SourcePanel onAdd={addBlocks} say={say} />
+  // Nothing can be added before a saved copybook has loaded: it would start a new one.
+  const sourcePanel = loadState === 'ready' ? <SourcePanel onAdd={addBlocks} say={say} /> : null
 
   return (
     <div className="copybook-page">
@@ -274,9 +290,9 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
         onBack={onBack}
         actionsSlot={printButton}
       />
-      {loadState === 'missing' ? (
+      {loadState === 'missing' || loadState === 'failed' ? (
         <main className="copybook-missing">
-          <p>没找到这份字帖，可能已被删除。</p>
+          <p>{loadState === 'missing' ? '没找到这份字帖，可能已被删除。' : '字帖没打开，请检查网络后刷新。'}</p>
           <Button tone="strong" onClick={onBack}>返回</Button>
         </main>
       ) : (
@@ -307,7 +323,7 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
           {!narrow && <aside className="copybook-rail copybook-rail-style" aria-label="版式">{stylePanel}</aside>}
         </main>
       )}
-      {narrow && loadState !== 'missing' && (
+      {narrow && (loadState === 'ready' || loadState === 'loading') && (
         <DockedSheet
           label={sheetPanel === 'style' ? '版式' : '素材'}
           snap={sheetSnap}
