@@ -9,7 +9,7 @@ import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { readMatchEntries, sentenceTextSha } from './otterIndexer.mjs'
-import { clozeCoOptions, collocations, heardSentences, passageDifficulty, phraseSpans } from './otterInsights.mjs'
+import { clozeCoOptions, collocations, groupDifficulties, heardSentences, passageDifficulty, phraseSpans } from './otterInsights.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 
 const ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/u
@@ -122,7 +122,23 @@ export function createOtterInsightRoutes() {
     cache.set(full, value)
     return value
   }
-  const guard = (handler) => ({ response, match, url, context }) => {
+  // 全库每篇难度：后台分批算（卷间让出事件循环），算完整体换上。索引戳变了照旧先给旧值；从没算完过时回 503，
+  // 前端按「这个维度不出现」处理。并发请求共用同一个进行中的计算。
+  const bands = new Map()
+  const groupBands = (context, viewer, meta) => {
+    const key = viewer.staff ? 'staff' : 'public'
+    const stamp = indexStamp(context.otterIndex)
+    const slot = bands.get(key) ?? { stamp: null, value: null, running: null }
+    bands.set(key, slot)
+    if (slot.stamp !== stamp && !slot.running) {
+      slot.running = groupDifficulties(context.otterIndex, { viewer, known: meta.known })
+        .then(value => { if (value) Object.assign(slot, { stamp, value }) })
+        .catch(() => {})
+        .finally(() => { slot.running = null })
+    }
+    return slot.value
+  }
+    const guard = (handler) => ({ response, match, url, context }) => {
     try {
       if (!ready(context, response)) return
       handler({ response, match, url, context, viewer: otterViewerFromRequest(context), meta: metaFor(context), cached })
@@ -144,6 +160,10 @@ export function createOtterInsightRoutes() {
       if (!ID.test(paperId)) return send(response, 400, { error: 'paperId 格式不对' })
       const result = passageDifficulty(context.otterIndex, paperId, { viewer, known: meta.known })
       send(response, result ? 200 : 404, result ?? { error: '没有这份卷的索引' })
+    })),
+    defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer, meta }) => {
+      const result = groupBands(context, viewer, meta)
+      send(response, result ? 200 : 503, result ?? { error: '难度还在计算' })
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, context, viewer, meta, cached }) => {
       const id = entryParam(match)

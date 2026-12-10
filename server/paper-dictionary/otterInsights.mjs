@@ -131,10 +131,15 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
     group.sentences += Math.max(1, splitSentences(block.text).length)
   }
   const hitWords = db.prepare(`SELECT o.block_key, COUNT(*) AS n FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word' AND e.lists_json <> '[]'
+    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word' AND e.lists_json <> '[]' AND e.out_of_syllabus = 0
       AND (o.ambiguous = 0 OR o.id = (SELECT MIN(id) FROM occurrence c WHERE c.paper_id = o.paper_id AND c.candidate_group = o.candidate_group))
     GROUP BY o.block_key`).all(paperId)
   const byBlock = new Map(hitWords.map(row => [row.block_key, row.n]))
+  // 有词条但不在课标词表里的词（超纲词条 x:、词表外的词头）算超纲，进分母不算覆盖；不能因为有了词条就从分母里消失。
+  const offEntries = db.prepare(`SELECT o.block_key, e.headword, COUNT(*) AS n FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
+    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word' AND (e.lists_json = '[]' OR e.out_of_syllabus = 1)
+      AND (o.ambiguous = 0 OR o.id = (SELECT MIN(id) FROM occurrence c WHERE c.paper_id = o.paper_id AND c.candidate_group = o.candidate_group))
+    GROUP BY o.block_key, e.headword`).all(paperId)
   const strays = db.prepare('SELECT block_key, surface, fold, sentence_start, start_cp FROM stray_word WHERE paper_id = ?').all(paperId)
   const blockText = new Map(blocks.map(block => [block.block_key, block.text]))
   for (const group of groups.values()) {
@@ -142,6 +147,12 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
   }
   const groupOf = new Map()
   for (const group of groups.values()) for (const key of group.keys) groupOf.set(key, group)
+  for (const row of offEntries) {
+    const group = groupOf.get(row.block_key)
+    if (!group) continue
+    const word = String(row.headword).toLowerCase()
+    group.off.set(word, (group.off.get(word) ?? 0) + row.n)
+  }
   for (const stray of strays) {
     const group = groupOf.get(stray.block_key)
     if (!group || !/^[A-Za-z][A-Za-z'’-]*$/u.test(stray.fold)) continue
@@ -169,6 +180,25 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
     })
   }
   return { paperId, tier: paper.tier, bandVersion: DIFFICULTY_BANDS.version, passages }
+}
+
+/**
+ * 全部可见卷的每篇难度，按 groupId 取（找题「词汇 易/中/难」筛选、题组详情标签用）。
+ * 只给有档位的题型（阅读、完形、七选五）；篇幅不够 minTokens 的篇不出。异步分批算。
+ */
+export async function groupDifficulties(index, { viewer, known, minTokens = 60, pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
+  const db = index?.db
+  if (!db || !index.ready) return null
+  const papers = db.prepare(`SELECT p.paper_id FROM paper_index p WHERE p.status = 'indexed' AND ${visibleSql(viewer)}`).all()
+  const groups = {}
+  // 一卷一算，卷与卷之间让出事件循环：生产单进程，全量同步算会卡住全站。
+  for (const { paper_id: paperId } of papers) {
+    for (const passage of passageDifficulty(index, paperId, { viewer, known, minTokens })?.passages ?? []) {
+      if (passage.band) groups[passage.groupId] = { coverage: passage.coverage, band: passage.band }
+    }
+    await pause()
+  }
+  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, groups }
 }
 
 /** 用真题重新算四分位分界线（补录后跑一次，结果写回 DIFFICULTY_BANDS 并换版本号）。 */
