@@ -3,7 +3,7 @@
 // otter-data/extra-entries.json；这里只把它同步进 otter.sqlite，并给还没有原形的游离词补上原形。
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { createStrayClassifier, curriculumWords, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
+import { createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
 import { isStandardSearchForm } from './store.mjs'
 
 export const EXTRA_ENTRY_SOURCE = 'ecdict'
@@ -20,7 +20,6 @@ export function createStrayLemmatizer(matchEntries) {
   const data = path.join(here, '../../shared/paper-dictionary/data')
   const classify = createStrayClassifier({
     known: knownWordForms(matchEntries, isStandardSearchForm),
-    curriculum: curriculumWords(readJson(path.join(data, 'curriculum-3100.json'))),
     lemmas: readJson(path.join(data, 'ecdict-lemmas.json')).lemmas,
   })
   return fold => classify(fold).lemma || null

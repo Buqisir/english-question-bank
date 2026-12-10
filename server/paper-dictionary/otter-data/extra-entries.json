@@ -1,4 +1,4 @@
-{"version":20261210,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2017 Linwei","note":"超纲词条：课标 3100 词和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改。","entries":{"x:aah":{"headword":"aah","phonetic":"ɑ:","glosses":[{"pos":"abbr.","zh":"[军] Armored Artillery Howitzer, 装甲榴弹炮"},{"pos":"abbr.","zh":"[军] Advanced Attack Helicopter, 先进攻击直升机"}],"rank":17447},
+{"version":3978287238,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"ed1fd886873fc5a1a64c031ef62620c061ac6a822fb4f3755d630c79067ecd65","entries":{"x:aah":{"headword":"aah","phonetic":"ɑ:","glosses":[{"pos":"abbr.","zh":"[军] Armored Artillery Howitzer, 装甲榴弹炮"},{"pos":"abbr.","zh":"[军] Advanced Attack Helicopter, 先进攻击直升机"}],"rank":17447},
 "x:aarp":{"headword":"aarp","glosses":[{"pos":"abbr.","zh":"美国退休者协会（American Association of Retired Persons）"}]},
 "x:ab":{"headword":"ab","phonetic":"æb","glosses":[{"pos":"prep.","zh":"从, 自"}],"rank":30644},
 "x:aback":{"headword":"aback","phonetic":"ә'bæk","glosses":[{"pos":"adv.","zh":"向后, 朝后, 突然, 船顶风地"}],"rank":11826},
@@ -90,6 +90,7 @@
 "x:accomplishment":{"headword":"accomplishment","phonetic":"ә'kʌmpliʃmәnt","glosses":[{"pos":"n.","zh":"成就, 完成"}],"tags":["cet6","toefl"],"rank":4308},
 "x:accord":{"headword":"accord","phonetic":"ә'kɒ:d","glosses":[{"pos":"n.","zh":"一致, 调和, 协定"},{"pos":"vt.","zh":"给与, 使一致"},{"pos":"vi.","zh":"相符合"}],"tags":["cet4","cet6","ky","toefl","ielts","gre"],"rank":5594},
 "x:accordance":{"headword":"accordance","phonetic":"ә'kɒ:dәns","glosses":[{"pos":"n.","zh":"一致, 和谐"}],"tags":["cet4","cet6","ky"],"rank":8086},
+"x:accordingly":{"headword":"accordingly","phonetic":"ә'kɒ:diŋli","glosses":[{"pos":"adv.","zh":"相应地, 因此, 于是"}],"tags":["cet4","cet6","ky"],"rank":3199},
 "x:accordion":{"headword":"accordion","phonetic":"ә'kɒ:djәn","glosses":[{"pos":"n.","zh":"手风琴"},{"pos":"a.","zh":"可折叠的"}],"tags":["toefl"],"rank":14592},
 "x:accost":{"headword":"accost","phonetic":"ә'kɒst","glosses":[{"pos":"vt.","zh":"招呼, 搭讪, 勾引"}],"tags":["toefl","gre"],"rank":19030},
 "x:accountability":{"headword":"accountability","phonetic":"ә.kauntә'biliti","glosses":[{"pos":"n.","zh":"负有责任, 可说明性"}],"tags":["gre"],"rank":4799},

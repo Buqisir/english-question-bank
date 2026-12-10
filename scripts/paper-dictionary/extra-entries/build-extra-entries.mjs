@@ -2,28 +2,32 @@
 // 离线生成超纲词条 server/paper-dictionary/otter-data/extra-entries.json（ECDICT，MIT）。
 //
 //   curl -LO https://raw.githubusercontent.com/skywind3000/ECDICT/master/ecdict.csv
-//   node scripts/paper-dictionary/extra-entries/build-extra-entries.mjs ecdict.csv [--seen lemmas.txt]
+//   python3 -I scripts/paper-dictionary/extra-entries/build-lemmas.py ecdict.csv lemma.en.txt   # 先重建词形表
+//   node scripts/paper-dictionary/extra-entries/build-extra-entries.mjs ecdict.csv
 //
 // 收哪些词：分类器判成超纲（offList）的词，且 ECDICT 有中文释义，且是考试词（中考、高考、四六级、考研、
-// 雅思、托福、GRE 任一标签）或在 --seen 清单里（卷子里出现过的超纲词原形，一行一个）。
+// 雅思、托福、GRE 任一标签）或在 seen-lemmas.txt 里（2026-12 导出的 323 份卷中出现过的超纲词原形，一行一个）。
+// 输入文件钉死 sha256，输出排序固定、version 取内容哈希：同样的输入重跑逐字节一致。
 // 释义只留词性行，去掉 [网络] [经] 这类领域行（没有词性行时才留一行），最多三行；只有人名地名的词不收。
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { createStrayClassifier, curriculumWords, knownWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
+import { createStrayClassifier, knownWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
-const args = process.argv.slice(2)
-const csvFile = args.find(arg => !arg.startsWith('--') && args[args.indexOf(arg) - 1] !== '--seen')
-if (!csvFile) throw new Error('usage: build-extra-entries.mjs ecdict.csv [--seen lemmas.txt]')
-const seenAt = args.indexOf('--seen')
-const seen = new Set(seenAt >= 0 ? readFileSync(args[seenAt + 1], 'utf8').split('\n').map(line => line.trim()).filter(Boolean) : [])
+const csvFile = process.argv[2]
+if (!csvFile) throw new Error('usage: build-extra-entries.mjs ecdict.csv')
+const ECDICT_SHA256 = 'd1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc'
+const sha256 = data => createHash('sha256').update(data).digest('hex')
+const text = readFileSync(csvFile, 'utf8')
+if (sha256(text) !== ECDICT_SHA256) throw new Error(`ecdict.csv is not the pinned file (sha256 ${ECDICT_SHA256})`)
+const seen = new Set(readFileSync(path.join(import.meta.dirname, 'seen-lemmas.txt'), 'utf8').split('\n').map(line => line.trim()).filter(Boolean))
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
 
 const classify = createStrayClassifier({
   known: knownWordForms(readMatchEntries(rootDir), isStandardSearchForm),
-  curriculum: curriculumWords(readJson('shared/paper-dictionary/data/curriculum-3100.json')),
   lemmas: readJson('shared/paper-dictionary/data/ecdict-lemmas.json').lemmas,
 })
 
@@ -77,7 +81,6 @@ function glossesOf(translation) {
   return kept.slice(0, 3).map(short).filter(({ zh }) => zh)
 }
 
-const text = readFileSync(csvFile, 'utf8')
 const rows = csvRows(text)
 const header = rows.next().value
 const col = Object.fromEntries(header.map((name, i) => [name, i]))
@@ -103,11 +106,15 @@ for (const row of rows) {
   }
 }
 
+const sorted = Object.fromEntries(Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+const entriesSha256 = sha256(JSON.stringify(sorted))
 const out = {
-  version: Number(new Date().toISOString().slice(0, 10).replaceAll('-', '')),
-  source: 'ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2017 Linwei',
-  note: '超纲词条：课标 3100 词和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改。',
-  entries: Object.fromEntries(Object.entries(entries).sort(([a], [b]) => a.localeCompare(b))),
+  version: Number.parseInt(entriesSha256.slice(0, 8), 16),
+  source: 'ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei',
+  inputs: { 'ecdict.csv': `sha256:${ECDICT_SHA256}` },
+  note: '超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。',
+  entriesSha256,
+  entries: sorted,
 }
 writeFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/extra-entries.json'), `${JSON.stringify(out, null, 0).replace(/,"x:/gu, ',\n"x:')}\n`)
 console.log(`considered ${considered}, wrote ${Object.keys(entries).length} extra entries`)

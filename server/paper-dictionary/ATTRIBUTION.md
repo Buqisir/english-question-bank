@@ -21,10 +21,40 @@ derivative of the pinned Open Dictionary v2.0 distribution
 ## Off-syllabus entries and lemma map (ECDICT)
 
 - `server/paper-dictionary/otter-data/extra-entries.json` (the `x:<lemma>` entries for words
-  the curriculum list does not cover) and `shared/paper-dictionary/data/ecdict-lemmas.json`
-  (inflected form → lemma) are offline derivatives of ECDICT
-  (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2017 Linwei.
-  Rebuild with `scripts/paper-dictionary/extra-entries/` (see the header of each script).
-- `shared/paper-dictionary/data/curriculum-3100.json` is the vocabulary list in appendix 2 of
-  《普通高中英语课程标准（2017 年版 2025 年修订）》, parsed from the PDF in the repository root.
-  It is used only to decide which words count as off-syllabus.
+  the curriculum entries and word formation do not cover) and
+  `shared/paper-dictionary/data/ecdict-lemmas.json` (inflected form → lemma) are offline
+  derivatives of ECDICT, https://github.com/skywind3000/ECDICT .
+- Version used: the `master` files as downloaded on 2026-12-10, pinned by content hash
+  (the build scripts refuse any other file):
+  - `ecdict.csv` sha256 `d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc`
+  - `lemma.en.txt` sha256 `e255b097404e3e0052060e2ddf6e15a1414f577071d63d51d2ca0ce9dacee0fc`
+- Rebuild with `scripts/paper-dictionary/extra-entries/` (see the header of each script). The
+  output is byte-identical for the same inputs; `scripts/verify-stray-word.mjs` rejects hand edits.
+- The curriculum word list (《普通高中英语课程标准（2017 年版 2025 年修订）》appendix 2) is not
+  stored separately: it is the `3000`/`3100` list marks on the otter entries.
+
+ECDICT license, reproduced in full:
+
+```
+MIT License
+
+Copyright (c) 2025 Linwei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

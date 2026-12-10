@@ -10,12 +10,19 @@ Keeps inflected form -> lemma where no otter entry already lists the form and th
 common word (BNC/COCA rank <= 40000 or an exam tag), so the file stays under 1 MB. A form that is
 itself a more common word than its lemma is left alone (stove is not "stave", data not "datum").
 """
-import csv, glob, hashlib, json, re, sys, datetime, os
+import csv, glob, hashlib, json, re, sys, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 csv.field_size_limit(10 ** 8)
 ok = re.compile(r"^[a-z][a-z'-]*[a-z]$")
 ecdict_path, lemma_path = sys.argv[1], sys.argv[2]
+# Pinned inputs: rebuilding from the same files gives a byte-identical output.
+PINNED = {'ecdict.csv': 'd1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc',
+          'lemma.en.txt': 'e255b097404e3e0052060e2ddf6e15a1414f577071d63d51d2ca0ce9dacee0fc'}
+sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+for name, path in (('ecdict.csv', ecdict_path), ('lemma.en.txt', lemma_path)):
+    if sha(path) != PINNED[name]:
+        sys.exit(f'{name} sha256 {sha(path)} is not the pinned {PINNED[name]}; update PINNED on purpose')
 rows = {r['word']: r for r in csv.DictReader(open(ecdict_path, encoding='utf-8')) if ok.match(r['word'])}
 
 def rank(word):
@@ -54,13 +61,14 @@ for path in glob.glob(os.path.join(ROOT, 'server/paper-dictionary/otter-data/ent
         continue
     for word in [entry['headword'], *entry.get('variants', []), *(f['form'] for f in entry.get('forms', []))]:
         known.add(word.lower())
-digest = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
+lemma_map = dict(sorted((f, l) for f, l in lemmas.items() if f not in known))
 out = {
-    'source': 'ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) Linwei. '
-              f'ecdict.csv exchange field + lemma.en.txt, built {datetime.date.today()} '
-              f'(ecdict.csv sha256 {digest(ecdict_path)}..., lemma.en.txt {digest(lemma_path)}...)',
-    'note': 'Inflected form -> lemma, only forms no otter entry lists. Built by scripts/paper-dictionary/extra-entries/build-lemmas.py.',
-    'lemmas': dict(sorted((f, l) for f, l in lemmas.items() if f not in known)),
+    'source': 'ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei. '
+              'ecdict.csv exchange field + lemma.en.txt',
+    'inputs': {name: f'sha256:{value}' for name, value in PINNED.items()},
+    'note': 'Inflected form -> lemma, only forms no otter entry lists. Built by scripts/paper-dictionary/extra-entries/build-lemmas.py; do not edit by hand.',
+    'lemmasSha256': hashlib.sha256(json.dumps(lemma_map, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest(),
+    'lemmas': lemma_map,
 }
 target = os.path.join(ROOT, 'shared/paper-dictionary/data/ecdict-lemmas.json')
 open(target, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n')

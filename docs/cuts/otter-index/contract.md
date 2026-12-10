@@ -115,7 +115,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ### 7.3 超纲词
 
-- 分类：`shared/paper-dictionary/strayWord.mjs` 的 `createStrayClassifier({ known, curriculum, lemmas })`，`classify(fold)` → `{ kind, lemma, base, entryId }`。kind：`contraction`（can't、author's）、`listed`（课标有、词典没词条，entryId `c:<word>`）、`inflection`、`derivation`、`compound`（这三种 entryId 指向课标词条）、`offList`（entryId `x:<lemma>`）。课标表是附录 2 的 3100 词（`shared/paper-dictionary/data/curriculum-3100.json`），说明 6 规定构词法能得出的词不单列，所以派生和合成不算超纲。分类器不管专名，出词表时按 stray_word 的大写比例另滤。
+- 分类：`shared/paper-dictionary/strayWord.mjs` 的 `createStrayClassifier({ known, lemmas })`，`classify(fold)` → `{ kind, lemma, base, entryId }`。kind：`contraction`（can't、author's）、`inflection`、`derivation`、`compound`（这四种 entryId 指向课标词条）、`offList`（entryId `x:<lemma>`）。课标表就是词条的 lists 3000/3100 标记（和附录 2 只差几个拼写变体，变体已在词条里），不另存一份；说明 6 规定构词法能得出的词不单列，所以派生和合成不算超纲。分类器不管专名，出词表时按 stray_word 的大写比例另滤。
 - 词条：`otter-data/extra-entries.json` 由 ECDICT（MIT）离线生成，收分类为 offList、有中文释义、且是考试词或卷子里出现过的词，`data_json` 是 `{ headword, phonetic?, glosses:[{pos, zh}], tags?, rank? }`。服务对账时按文件 version 整批替换 `source='ecdict'` 的行，别的来源不动。读：`getExtraEntry(index, 'x:<lemma>')`（`server/paper-dictionary/extraEntries.mjs`）。
 - `stray_word.lemma`：服务每轮对账给 lemma 为空的游离词补原形（每轮最多 5000 个词形），新卷在下一轮补上。
 

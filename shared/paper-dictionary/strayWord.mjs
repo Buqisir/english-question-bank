@@ -1,15 +1,14 @@
 // 不在任何獭獭词条里的词（stray）归类：是课标词的缩写/所有格、屈折、派生、合成，还是真超纲。
-// 课标附录 2 词汇表（3100 词）说明第 6 条：不列可根据构词法推导出的名词、形容词、副词。所以 physical、amazed、
+// 课标附录 2 词汇表（3100 词，獭獭词条的 lists 3000/3100 标记就是它）说明第 6 条：不列可根据构词法推导出的名词、形容词、副词。所以 physical、amazed、
 // wildlife 不在表里也不算超纲；只有 offList 才是本卷「超纲词」。超纲词条的 entryId 是 'x:<lemma>'。
 // 2026-12-10 线程「提速判义并收录超纲词」。词形表来自 ECDICT（MIT），见 data/ecdict-lemmas.json。
 //
 // createStrayClassifier({ known, lemmas }) → classify(fold) → { kind, lemma, base, entryId }
 //   known: Map<小写词形, entryId>，课标单词词条（3000/3100）的词头、变体和标准词形
 //   lemmas: { 屈折形: 原形 }（ecdict-lemmas.json 的 lemmas）
-//   curriculum: Set<小写词>，课标附录 2 全表（data/curriculum-3100.json，含没有獭獭词条的课标词，如 according）
-//   kind: 'contraction' 缩写或所有格 | 'listed' 课标表里有、獭獭还没收 | 'inflection' 课标词的屈折形 |
+//   kind: 'contraction' 缩写或所有格 | 'inflection' 课标词的屈折形 |
 //         'derivation' 派生 | 'compound' 合成 | 'offList' 超纲
-//   base: 能挂到的课标词条 entryId；课标词没有獭獭词条时是 'c:<词>'；offList 时为 null。
+//   base: 能挂到的课标词条 entryId；offList 时为 null。
 //   entryId: offList 时为 'x:<lemma>'，否则同 base。专名（人名、地名）这里分不出来，由调用方按大写比例另判。
 
 const CLITIC = /^(.+?)(?:['’](?:s|re|ve|ll|d|m)|n['’]t|s['’])$/u
@@ -37,9 +36,9 @@ const COMPOUND_TAILS = new Set(['life', 'phone', 'book', 'light', 'line', 'work'
 const PREFIXES = ['un', 'dis', 'in', 'im', 'il', 'ir', 're', 'non', 'over', 'under', 'mis', 'pre', 'post', 'inter',
   'multi', 'self', 'co', 'anti', 'sub', 'super', 'out', 'up', 'down', 'ex', 'semi', 'mid', 'tele', 'micro', 'bio']
 
-export function createStrayClassifier({ known, lemmas = {}, curriculum = new Set() }) {
+export function createStrayClassifier({ known, lemmas = {} }) {
   const lemmaOf = word => Object.hasOwn(lemmas, word) ? lemmas[word] : word
-  const listedBase = word => known.get(word) ?? (curriculum.has(word) ? `c:${word}` : null)
+  const listedBase = word => known.get(word) ?? null
   const knownBase = word => listedBase(word) ?? listedBase(lemmaOf(word)) ?? null
 
   const Y_SUFFIXES = new Set(['ly', 'ness', 'ful', 'less', 'ment', 'er', 'est', 'ed', 'es', 'ty', 'hood'])
@@ -103,7 +102,6 @@ export function createStrayClassifier({ known, lemmas = {}, curriculum = new Set
       if (base) return { kind: 'contraction', lemma: clitic[1], base, entryId: base }
     }
     const lemma = lemmaOf(word)
-    if (!known.has(word) && curriculum.has(word)) return { kind: 'listed', lemma: word, base: `c:${word}`, entryId: `c:${word}` }
     const listed = listedBase(lemma)
     if (listed) return { kind: 'inflection', lemma, base: listed, entryId: listed }
     // probable ↔ probably：形容词的副词在表里也算派生
@@ -117,18 +115,6 @@ export function createStrayClassifier({ known, lemmas = {}, curriculum = new Set
     const plain = clitic ? lemmaOf(clitic[1]) : lemma
     return { kind: 'offList', lemma: plain, base: null, entryId: `x:${plain}` }
   }
-}
-
-// 课标全表的小写词集合（含括号里的美式拼写和「mum, mom」这类并列词）。
-export function curriculumWords(doc) {
-  const words = new Set()
-  for (const item of doc.items ?? []) {
-    for (const word of [...item.words, ...(item.variants ?? [])]) words.add(word.toLowerCase())
-    if (item.note && !item.note.startsWith('=') && /^[a-z, ]+$/u.test(item.note)) {
-      for (const word of item.note.split(',')) if (word.trim().length > 2) words.add(word.trim())
-    }
-  }
-  return words
 }
 
 // known 表：课标单词词条的词头、变体和标准词形 → entryId（同一词形多个词条时取词头相同的那个）。
