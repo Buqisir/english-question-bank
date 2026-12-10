@@ -41,6 +41,8 @@ FUNCTION_WORDS = {'to', 'of', 'and', 'for', 'can', 'a', 'the', 'at', 'from', 'so
                   'shall', 'must', 'just', 'us', 'his', 'he', 'an', 'or', 'been', 'does'}
 H_WORDS = {'he', 'her', 'him', 'his', 'have', 'has', 'had'}
 WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?|\d+")
+# Speaker labels some transcripts carry before a turn (「W: …\nM: …」); they are not spoken.
+SPEAKER_LABEL = re.compile(r"(?:^|(?<=\n))\s*(?:M|W|Man|Woman|Q|A|Boy|Girl)\s*[:：]")
 
 
 def is_vowel(phone):
@@ -93,7 +95,10 @@ class Espeak:
 def words(en):
     """Words with UTF-16 offsets into en (the page indexes strings in UTF-16)."""
     out = []
+    labels = [m.span() for m in SPEAKER_LABEL.finditer(en)]
     for match in WORD.finditer(en):
+        if any(a <= match.start() < b for a, b in labels):
+            continue
         start = len(en[:match.start()].encode('utf-16-le')) // 2
         end = start + len(match.group().encode('utf-16-le')) // 2
         out.append((match.group().replace('’', "'"), start, end))
