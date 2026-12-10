@@ -1,0 +1,233 @@
+/*
+ * 小海湾画面（CoveScene，K2，2026-12-10）。
+ *
+ * 动效守则（规划线程「规划全站人文关怀点」的渲染调研，Owner 12-10 认可第五版原型）：
+ * - 只动 transform 和 opacity；不给模糊做动画（雾和光束是静态的径向渐变）。
+ * - 每个会动的东西是一块独立的小 svg（.eqb-cove-lay），svg 内部子元素做动画会整块重绘。
+ * - 同屏会动的手机 ≤30、电脑 ≤40（CoveScene 里按预算裁水光）。
+ * - 滚出屏幕、切到后台自动停（data-paused）；画面右上角「静止」开关（data-still）；减少动态效果全停。
+ * - 最快一个来回 5 秒；雨的 1.5 秒循环是例外（雨丝要落得像雨），可停、减少动态效果时不动，待 Owner 单独认。
+ * 整个画面是插画场景的签名时刻（DESIGN.md §5），下面每条动画注 motion-signature；时长写字面值，行尾注 token-exempt。
+ */
+
+.eqb-cove {
+  position: relative;
+}
+
+.eqb-cove-picture {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: var(--elev-1);
+  background: #f4f8fa;
+  contain: layout paint;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.eqb-cove-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eqb-cove-front {
+  pointer-events: none;
+}
+
+.eqb-cove-lay {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.eqb-cove-lay[data-tap] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.eqb-cove-ring {
+  position: absolute;
+  border: 1.5px dashed var(--eqb-color-action);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* 天色和天气的罩子：盖在景物上面（z-index 3），月亮再上一层 */
+.eqb-cove-tod,
+.eqb-cove-wx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.eqb-cove-tod[data-tod='dawn'] { background: linear-gradient(180deg, rgb(252 226 178 / 0.42), rgb(252 240 210 / 0.1) 60%, transparent); }
+.eqb-cove-tod[data-tod='dusk'] { background: linear-gradient(180deg, rgb(244 178 128 / 0.34), rgb(195 201 244 / 0.26) 55%, rgb(41 66 77 / 0.16)); }
+.eqb-cove-tod[data-tod='night'] { background: linear-gradient(180deg, rgb(27 43 51 / 0.62), rgb(41 66 77 / 0.5)); }
+
+.eqb-cove-moon {
+  position: absolute;
+  left: 68%;
+  top: 9%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fcf0d2;
+  box-shadow: 0 0 24px 8px rgb(252 240 210 / 0.35);
+  opacity: 0.95;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.eqb-cove-wx[data-wx='cloudy'] { background: linear-gradient(180deg, rgb(201 214 220 / 0.5), transparent 62%); }
+.eqb-cove-wx[data-wx='rain'] { background: linear-gradient(180deg, rgb(127 147 157 / 0.52), rgb(127 147 157 / 0.22)); }
+.eqb-cove-wx[data-wx='snow'] { background: linear-gradient(180deg, rgb(214 226 232 / 0.6), rgb(255 255 255 / 0.28)); }
+.eqb-cove-wx[data-wx='fog'] {
+  background:
+    radial-gradient(120% 60% at 30% 56%, rgb(255 255 255 / 0.88), transparent 70%),
+    radial-gradient(100% 50% at 82% 40%, rgb(255 255 255 / 0.75), transparent 70%),
+    rgb(244 248 250 / 0.38);
+}
+
+.eqb-cove-cloud {
+  position: absolute;
+  opacity: 0.92;
+  z-index: 3;
+  pointer-events: none;
+  /* motion-signature：云慢慢飘，80 秒一个来回 */
+  animation: eqb-cove-drift 80s ease-in-out var(--o, 0s) infinite alternate; /* token-exempt */
+}
+
+.eqb-cove-fall {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -120px;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-size: 90px 120px;
+}
+
+.eqb-cove-fall[data-kind='rain'] {
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2290%22%20height%3D%22120%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.9%22%3E%3Cpath%20d%3D%22M12%206l-4%2016M52%2030l-4%2016M78%2070l-4%2016M30%2084l-4%2016M66%202l-4%2012M8%2054l-4%2014%22/%3E%3C/g%3E%3C/svg%3E");
+  /* motion-signature：雨丝下落，1.5 秒一轮，是「最快 5 秒」守则的例外（待 Owner 单独认），可停 */
+  animation: eqb-cove-fall 1.5s linear infinite; /* token-exempt */
+}
+
+.eqb-cove-fall[data-kind='snow'] {
+  opacity: 0.95;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2290%22%20height%3D%22120%22%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%222.2%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2238%22%20r%3D%221.6%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2276%22%20r%3D%222.4%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2292%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%228%22%20r%3D%221.4%22/%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2260%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E");
+  /* motion-signature：雪慢慢落，9 秒一轮 */
+  animation: eqb-cove-fall 9s linear infinite; /* token-exempt */
+}
+
+/* 风大时摆得更开；雨里也略大 */
+.eqb-cove[data-wind='1'] { --w: 1.4; }
+.eqb-cove[data-wind='2'] { --w: 2.3; }
+
+.eqb-cove-sway {
+  transform-origin: 50% 100%;
+  /* motion-signature：花、草、巨藻、海葵随水和风摆，5–10 秒一个来回 */
+  animation: eqb-cove-sway var(--d, 6s) ease-in-out var(--o, 0s) infinite alternate; /* token-exempt */
+}
+
+.eqb-cove-glint {
+  /* motion-signature：水面反光左右滑，6–8 秒 */
+  animation: eqb-cove-glint var(--d, 7s) ease-in-out var(--o, 0s) infinite alternate; /* token-exempt */
+}
+
+.eqb-cove-rise {
+  /* motion-signature：潮池里冒泡，11 秒一个 */
+  animation: eqb-cove-rise 11s linear var(--o, 0s) infinite; /* token-exempt */
+}
+
+.eqb-cove-swim {
+  /* motion-signature：鱼群来回游，44 秒一圈 */
+  animation: eqb-cove-swim 44s linear infinite; /* token-exempt */
+}
+
+.eqb-cove-glide {
+  /* motion-signature：海鸥滑过天边，70 秒一次 */
+  animation: eqb-cove-glide 70s linear var(--o, 0s) infinite; /* token-exempt */
+}
+
+.eqb-cove-crawl {
+  /* motion-signature：寄居蟹在沙上挪，16 秒 */
+  animation: eqb-cove-crawl 16s ease-in-out infinite alternate; /* token-exempt */
+}
+
+.eqb-cove-grow {
+  transform-origin: 50% 100%;
+  /* motion-signature：新收的纪念物淡入一次（220 毫秒到 550 毫秒之间，只演一次，不循环） */
+  animation: eqb-cove-grow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; /* token-exempt */
+}
+
+@keyframes eqb-cove-drift { to { transform: translateX(46px); } }
+@keyframes eqb-cove-fall { to { transform: translateY(120px); } }
+@keyframes eqb-cove-sway {
+  from { transform: rotate(calc(var(--a, 1.6deg) * var(--w, 1) * -1)); }
+  to { transform: rotate(calc(var(--a, 1.6deg) * var(--w, 1))); }
+}
+@keyframes eqb-cove-glint {
+  from { transform: translateX(-7px); opacity: 0.15; }
+  to { transform: translateX(7px); opacity: 0.75; }
+}
+@keyframes eqb-cove-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.8; }
+  80% { opacity: 0.5; }
+  100% { transform: translateY(-120px); opacity: 0; }
+}
+@keyframes eqb-cove-swim {
+  0% { transform: translateX(0) scaleX(1); }
+  48% { transform: translateX(150px) scaleX(1); }
+  50% { transform: translateX(150px) scaleX(-1); }
+  98% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+@keyframes eqb-cove-glide {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 0.7; }
+  92% { opacity: 0.7; }
+  100% { transform: translate(300px, -26px); opacity: 0; }
+}
+@keyframes eqb-cove-crawl { from { transform: translateX(0); } to { transform: translateX(26px); } }
+@keyframes eqb-cove-grow { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* 静止（开关）和自动暂停（滚出屏幕、切到后台）：停在当前帧，不跳回原位 */
+.eqb-cove[data-still] .eqb-cove-picture *,
+.eqb-cove[data-paused] .eqb-cove-picture * {
+  /* motion-signature：只是暂停上面这些签名动效，不改时长和曲线 */
+  animation-play-state: paused;
+}
+
+.eqb-cove[data-still] .eqb-cove-rise { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eqb-cove-cloud,
+  .eqb-cove-fall,
+  .eqb-cove-sway,
+  .eqb-cove-glint,
+  .eqb-cove-rise,
+  .eqb-cove-swim,
+  .eqb-cove-glide,
+  .eqb-cove-crawl,
+  .eqb-cove-grow {
+    animation: none;
+  }
+
+  .eqb-cove-rise { opacity: 0; }
+}
+
+/* 「静止」开关：画面右上角（天空那块，不挡潮池和纪念物），盖在罩子上面 */
+.eqb-cove-still {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 5;
+}

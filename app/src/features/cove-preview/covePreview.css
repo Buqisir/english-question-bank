@@ -1,0 +1,126 @@
+/* 小海湾组件预览（K2，假数据，K1 真页面落地后删）。 */
+.cove-preview {
+  padding-block: 16px 48px;
+}
+
+.cove-preview-note {
+  margin: 0 0 12px;
+  color: var(--eqb-color-text-muted);
+  font-size: 13px;
+}
+
+.cove-preview-layout {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 900px) {
+  .cove-preview-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+.cove-preview-info {
+  min-height: 44px;
+  margin: 8px 0 0;
+  color: var(--eqb-color-text-muted);
+  font-size: 13px;
+}
+
+.cove-preview-info b {
+  color: var(--eqb-color-text);
+  font-weight: 500;
+}
+
+.cove-preview-info i {
+  font-style: normal;
+  font-family: 'EQB Termes', Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  color: var(--eqb-color-text);
+}
+
+.cove-preview-controls {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 12px 12px;
+  border: 1.5px dashed var(--eqb-color-text-faint);
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.cove-preview-controls legend {
+  color: var(--eqb-color-text-muted);
+  font-size: 12px;
+}
+
+.cove-preview-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cove-preview-controls input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--eqb-color-action);
+}
+
+.cove-preview-controls [role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cove-preview h2 {
+  margin: 0 0 8px;
+  color: var(--eqb-color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cove-preview-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--eqb-color-paper);
+  box-shadow: 0 0 0 1px var(--eqb-color-border);
+}
+
+.cove-preview-list li + li {
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.cove-preview-list button {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cove-preview-list button:hover,
+.cove-preview-list button[aria-expanded='true'] {
+  background: var(--eqb-color-state-hover);
+}
+
+.cove-preview-list small {
+  color: var(--eqb-color-text-muted);
+  font-size: 12px;
+}
+
+.cove-preview-what {
+  display: block;
+  margin-top: 2px;
+  color: var(--eqb-color-text-muted);
+  font-size: 13px;
+}

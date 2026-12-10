@@ -69,6 +69,8 @@ const PAPER_VOCABULARY_DICTATION_PROGRAM_ID = 'gaokao-curriculum-3000-frequency-
 const PaperVocabularyPage = lazy(() => import('./features/paper-vocabulary/PaperVocabularyPage.tsx').then(module => ({ default: module.PaperVocabularyPage })))
 // 题组详情要画卷面（PaperSurface），也按需加载（BUB-332），首页列表不带这块代码。
 const QuestionGroupDetailView = lazy(() => import('./features/question-detail/QuestionGroupDetailView').then(module => ({ default: module.QuestionGroupDetailView })))
+// 小海湾组件预览（K2，只给 owner，假数据；K1 的真页面落地后删）。
+const CovePreviewPage = lazy(() => import('./features/cove-preview/CovePreviewPage.tsx').then(module => ({ default: module.CovePreviewPage })))
 const routeFallback = <div className="auth-gate-loading" aria-busy="true" />
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
@@ -106,6 +108,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
   // 'mistakes' 即 MISTAKES_VIEW；case 写字面量，C8 合同检查按字面量读这段 switch。
   switch (route.view) {
     case 'admin': return isOwnerView ? route.view : null
+    case 'cove-preview': return isOwnerView ? route.view : null
     case 'paper-browse': return route.paperId ? route.view : null
     case 'paper-vocabulary': return route.paperId ? route.view : null
     case 'detail': return route.groupId ? route.view : null
@@ -1525,6 +1528,17 @@ function App() {
                 </DraftAddContext.Provider>
               )} />
           </Surface>}
+        </main>
+      </div>
+    )
+  }
+
+  if (view === 'cove-preview') {
+    return (
+      <div className="app-shell">
+        <AppTopbar {...shellNav} currentNav="my-space" variant="sub" pageTitle="小海湾预览" onBack={mySpaceOnBackToWorkbench} pageWidth="wide" />
+        <main {...pageColumnProps('wide')}>
+          <Suspense fallback={routeFallback}><CovePreviewPage /></Suspense>
         </main>
       </div>
     )
