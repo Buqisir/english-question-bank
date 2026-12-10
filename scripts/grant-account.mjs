@@ -6,6 +6,7 @@
 // scripts/create-user.mjs.
 //
 // Usage:
+//   Times need a zone: 2027-01-01T00:00-08:00 (California) or ...Z.
 //   node scripts/grant-account.mjs --username W --pack PACK
 //     [--from ISO] [--until ISO | --days N] [--source SRC] [--ref EXTERNAL] [--by NAME] [--note TEXT]
 //     Gives a capability pack (free_student, student_plus, teacher, teacher_plus, internal).
@@ -88,8 +89,17 @@ function chooseAction(args) {
   return actions[0]
 }
 
+// A bare date or a time without a zone would be read in the server's zone (or as
+// UTC midnight), which is never what the Owner in California means. Require one.
+const ZONED_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/
+
 function resolveWindow(args) {
   if (args.until !== undefined && args.days !== undefined) throw new Error('use only one of --until or --days')
+  for (const [flag, value] of [['--from', args.from], ['--until', args.until]]) {
+    if (value !== undefined && !ZONED_TIME.test(value)) {
+      throw new Error(`${flag} needs a time with its zone, e.g. 2027-01-01T00:00-08:00 (California) or ...Z`)
+    }
+  }
   const startsAt = args.from ?? null
   let endsAt = args.until ?? null
   if (args.days !== undefined) {
@@ -152,8 +162,18 @@ function main() {
     return
   }
 
+  let window
+  try {
+    window = action.kind === 'withdraw' || action.kind === 'list' ? { startsAt: null, endsAt: null } : resolveWindow(args)
+  } catch (error) {
+    fail(error.message)
+    return
+  }
+
   const db = openUserDatabase({ readOnly: false })
   try {
+    // The running service writes this database too; wait for its lock instead of failing.
+    db.exec('PRAGMA busy_timeout = 5000')
     const user = findUserByUsername(db, args.username)
     if (!user) {
       fail(`no such user: ${args.username}`)
@@ -167,7 +187,6 @@ function main() {
       fail('import_agent accounts have no product capabilities; grants would have no effect')
       return
     }
-    const window = action.kind === 'withdraw' ? { startsAt: null, endsAt: null } : resolveWindow(args)
     const id = appendAccountGrant(db, {
       userId: user.id,
       kind: action.kind,

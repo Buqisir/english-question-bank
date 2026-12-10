@@ -16,7 +16,7 @@ export type SessionUser = {
   accountKind?: 'human' | 'import_agent'
   // ADR-0030: computed by the server on every /api/auth/me (account type's pack + active grants).
   // Optional so an older server's response still parses; read them through useCapability.
-  accountType?: AccountType
+  accountType?: AccountType | null
   capabilities?: CapabilityKey[]
   limits?: AccountLimits
 }
