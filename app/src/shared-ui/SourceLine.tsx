@@ -1,0 +1,62 @@
+/**
+ * 出处行（獭獭词典第 2 期提议，待 Owner 敲定后才算定稿）。
+ *
+ * 一句原文 + 出处标签，关键词加粗。词条页「在卷子里」、生词本、本卷词汇表共用。
+ * 两种摆法，同一份 DOM：
+ * - 对齐（kwic，宽屏默认）：关键词排在同一条竖线上，左右各留一截上下文，一行一句，扫一眼就能比用法。
+ *   语料检索的老做法（BlackLab Frontend 的 before / match / after）。点这一行展开成整句。
+ * - 整句（sentence，窄屏一律用它）：整句换行显示，关键词加粗。
+ * 出处标签是一个链接，点了回到卷子并标出这个词。
+ */
+import { useState, type ReactNode } from 'react'
+import { ButtonLink } from './Button'
+import './sourceLine.css'
+
+export type SourceLineProps = {
+  /** 原句。 */
+  text: string
+  /** 关键词在原句里的区间，单位 code point；不给就不加粗。 */
+  span?: [start: number, end: number] | null
+  /** 出处，比如「2024 新课标 II 卷 · 阅读 D」。 */
+  label: ReactNode
+  href: string
+  /** 出处前面的小标记，比如「真题」。 */
+  tag?: ReactNode
+  layout?: 'kwic' | 'sentence'
+  lang?: string
+}
+
+export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang = 'en' }: SourceLineProps) {
+  const [open, setOpen] = useState(false)
+  const points = [...text]
+  const [from, to] = span ?? [0, 0]
+  const before = points.slice(0, from).join('')
+  const match = points.slice(from, to).join('')
+  const after = points.slice(to).join('')
+  const kwic = layout === 'kwic' && Boolean(match) && !open
+  return (
+    <div className="eqb-source-line" role="listitem" data-layout={kwic ? 'kwic' : 'sentence'}>
+      <p className="eqb-source-line-text" lang={lang}
+        {...(layout === 'kwic' && match ? {
+          role: 'button', tabIndex: 0, 'aria-expanded': open,
+          onClick: () => setOpen(!open),
+          onKeyDown: (event: React.KeyboardEvent) => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(!open) }
+          },
+        } : {})}>
+        <span className="eqb-source-line-before"><span>{before}</span></span>
+        {match && <strong>{match}</strong>}
+        <span className="eqb-source-line-after">{after}</span>
+      </p>
+      <span className="eqb-source-line-source">
+        {tag}
+        <ButtonLink size="sm" href={href}>{label}</ButtonLink>
+      </span>
+    </div>
+  )
+}
+
+/** 一组出处行。宽屏对齐摆法要靠它把每行的出处列拉成同宽，关键词才在同一条竖线上（CSS subgrid）。 */
+export function SourceLineList({ children, label }: { children: ReactNode; label?: string }) {
+  return <div className="eqb-source-lines" role="list" aria-label={label}>{children}</div>
+}

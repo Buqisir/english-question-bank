@@ -1,0 +1,77 @@
+/* 出处行（SourceLine.tsx）。颜色、间距、字号只用 tokens.css 的变量。 */
+.eqb-source-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--eqb-space-3);
+}
+
+/* 在列表里时借用列表的两列（subgrid），每行出处列同宽，关键词对齐。 */
+.eqb-source-lines > .eqb-source-line {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.eqb-source-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--eqb-space-3);
+  padding-block: var(--eqb-space-2);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.eqb-source-line-text {
+  margin: 0;
+  font-family: 'EQB Termes', 'EQB Source Han Serif', serif;
+  font-size: var(--eqb-font-size-md);
+  line-height: 1.55;
+  color: var(--eqb-color-text);
+}
+
+.eqb-source-line-text strong { font-weight: 700; }
+.eqb-source-line-text[role='button'] { cursor: pointer; border-radius: var(--eqb-radius-badge); }
+.eqb-source-line-text[role='button']:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
+
+/* 对齐：左截上下文靠右、从左边裁掉；关键词在同一条竖线上；右截从右边裁掉。 */
+.eqb-source-line[data-layout='kwic'] .eqb-source-line-text {
+  display: grid;
+  /* 左截定宽，关键词的起点在每行同一处（KWIC 对齐的是关键词的头，不是居中）。 */
+  grid-template-columns: minmax(0, 42%) auto minmax(0, 1fr);
+  white-space: nowrap;
+}
+
+.eqb-source-line[data-layout='kwic'] .eqb-source-line-before {
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 24px);
+}
+
+.eqb-source-line[data-layout='kwic'] .eqb-source-line-before > span { flex: none; }
+.eqb-source-line[data-layout='kwic'] strong { padding-inline: 0.25em; }
+
+.eqb-source-line[data-layout='kwic'] .eqb-source-line-after {
+  overflow: hidden;
+  mask-image: linear-gradient(to left, transparent, #000 24px);
+}
+
+.eqb-source-line-source {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  justify-self: end;
+}
+
+.eqb-source-line-source .eqb-button { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+
+/* 窄屏：一句一张卡，整句换行，出处排在句子下面。 */
+@media (max-width: 640px) {
+  .eqb-source-lines { grid-template-columns: minmax(0, 1fr); }
+  .eqb-source-line, .eqb-source-lines > .eqb-source-line { grid-template-columns: minmax(0, 1fr); gap: var(--eqb-space-1); }
+  .eqb-source-line[data-layout] .eqb-source-line-text { display: block; white-space: normal; }
+  .eqb-source-line[data-layout] .eqb-source-line-before { display: inline; mask-image: none; }
+  .eqb-source-line[data-layout] .eqb-source-line-after { mask-image: none; }
+  .eqb-source-line[data-layout] strong { padding-inline: 0; }
+  .eqb-source-line-source { justify-self: start; }
+}

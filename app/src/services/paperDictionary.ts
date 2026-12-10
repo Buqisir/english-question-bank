@@ -103,7 +103,7 @@ export type OtterExample = {
     paperId: string
     label: string
     groupId: string
-    locator: { paragraphId?: string; questionId?: string }
+    locator: { paragraphId?: string; questionId?: string; paragraph?: number; sentence?: number }
   }
 }
 

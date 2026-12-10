@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { X } from '../../icons'
 import { DisclosureIcon } from '../../icons/MotionIcons'
 import { Button, ButtonLink } from '../../shared-ui/Button'
@@ -9,6 +9,8 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { fetchOtterEntry, type OtterEntry, type OtterEntryLink, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { ExampleSentence } from './ExampleSentence'
+import { EntryOccurrences, occurrencesFromExamples } from './EntryOccurrences'
+import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
@@ -29,7 +31,9 @@ type EntryProps = {
     menu: ReactNode
     actions: ReactNode
   }
-  | { density: 'full'; entry?: OtterEntry; word?: string; returnHref?: string; alternatives?: OtterEntryLink[] }
+  | { density: 'full'; entry?: OtterEntry; word?: string; returnHref?: string; alternatives?: OtterEntryLink[]
+    /** 手机底部抽屉里：词头、读音已经在收起那一行里了，这里只放下面的内容。 */
+    headless?: boolean }
 )
 
 export function DictionaryEntry(props: EntryProps) {
@@ -50,6 +54,7 @@ export function DictionaryEntry(props: EntryProps) {
   const isPhrase = entry?.kind === 'phrase'
   const context = entry?.senses.find(sense => sense.senseId === props.senseId)
   const full = props.density === 'full'
+  const headless = props.density === 'full' && Boolean(props.headless)
   const relatedPhrases = entry?.relatedPhraseLinks ?? []
   const relatedOpen = openRelatedEntryId === entry?.entryId
   const morePhrases = relatedPhrases.length - RELATED_PHRASE_LIMIT
@@ -94,6 +99,14 @@ export function DictionaryEntry(props: EntryProps) {
     ))
   }
 
+  // 原型：年份竖条先从真题例句数出来；出现索引上线后换成 entryStats.byYear（全量）。
+  const byYear = useMemo(() => {
+    if (!entry) return null
+    const years: Record<string, number> = {}
+    for (const row of occurrencesFromExamples(entry)) if (row.tier === 'gaokao' && row.year) years[row.year] = (years[row.year] ?? 0) + 1
+    return years
+  }, [entry])
+  const badge = entry && !isPhrase ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} byYear={byYear} lastYear={2025} /> : null
   const quickSense = context ?? entry?.senses[0]
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
@@ -117,13 +130,14 @@ export function DictionaryEntry(props: EntryProps) {
         event.preventDefault()
         window.history.back()
       }}>回到原句</ButtonLink>}
-      <header className="otter-entry-heading">
+      {!headless && <header className="otter-entry-heading">
         {title && <Title ref={titleRef} tabIndex={full ? -1 : undefined} lang="en">{title}</Title>}
         {entry && !isPhrase && <Chip>{entry.lists.some(list => list === '3000' || list === '3100') ? '高考词汇' : '超纲'}</Chip>}
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
-      </header>
+        {badge}
+      </header>}
       {props.density === 'full' && Boolean(props.alternatives?.length) && (
         <p className="otter-alternatives">也可能是：{props.alternatives?.map(({ entryId, headword }, index) => (
           <span key={entryId}>{index > 0 && '、'}<a lang="en"
@@ -134,7 +148,7 @@ export function DictionaryEntry(props: EntryProps) {
       {error && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
       {!quick && entry === null && <Notice kind="info">该词暂未加入</Notice>}
       {quick?.notice}
-      {entry && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
+      {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {quick && <>
         {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
@@ -160,6 +174,7 @@ export function DictionaryEntry(props: EntryProps) {
           </ol>}
         </section>
       ))}
+      {full && entry && <EntryOccurrences entry={entry} />}
       {full && relatedPhrases.length > 0 && (
         <section aria-label="相关短语" className="otter-senses">
           <h3>相关短语</h3>

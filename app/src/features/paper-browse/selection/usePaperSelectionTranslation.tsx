@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { classifyCompleteEnglishWord } from '../../../../../shared/paper-dictionary/wordToken.mjs'
 import { SENSE_DEBOUNCE_MS } from '../../../../../shared/paper-dictionary/constants.mjs'
@@ -24,6 +24,7 @@ import { DictionaryEntry } from '../../dictionary/DictionaryEntry'
 import { Button } from '../../../shared-ui/Button'
 import { Menu } from '../../../shared-ui/Menu'
 import { Notice } from '../../../shared-ui/Notice'
+import { DockedSheet, type DockedSheetSnap } from '../../../shared-ui/DockedSheet'
 import { useClipboardCopy } from '../../../hooks/useClipboardCopy'
 import { stopDictionaryAudio } from './dictionaryAudio'
 import { createPageTranslationCache } from './pageCache'
@@ -31,6 +32,7 @@ import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysi
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
 import { SelectionOverlay, type SelectionOverlayPhase } from './SelectionOverlay'
+import { readFocusWordTarget, showFocusWord } from './focusWord'
 import { NotebookAddButton } from '../../vocabulary-notebook/NotebookAddButton.tsx'
 import { SENTENCE_ANALYSIS_ENABLED, SENTENCE_ANALYSIS_MODE } from './sentence-analysis/flag'
 import { paperTextSize } from './sentence-analysis/paperTextSize'
@@ -93,6 +95,15 @@ function teacherFacingError(error: unknown): string {
   return errorText(error)
 }
 
+// 手机上词条卡改成底部抽屉（獭獭词典第 3 期）：和听力题本的 DockedSheet 同一个构件，不挡卷面、不锁焦点。
+const SHEET_QUERY = '(max-width: 640px)'
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia(SHEET_QUERY)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
+
 type SelectionAction = 'dictionary' | 'lookup' | 'toolbar'
 
 type Snapshot = {
@@ -109,6 +120,8 @@ type Snapshot = {
   phraseProbe?: boolean
   analysisEligible: boolean
   input: 'pointer' | 'keyboard'
+  /** 选中单词后直接打开的词条卡：Esc 直接关掉，没有「查词」键可退回。 */
+  direct?: boolean
 }
 
 function translationCacheKey(current: Snapshot, segment: Snapshot['segments'][number]) {
@@ -161,6 +174,8 @@ export function usePaperSelectionTranslation({
   const [fullEntryOpen, setFullEntryOpen] = useState(false)
   const [restoreQuickFocus, setRestoreQuickFocus] = useState(false)
   const [sense, setSense] = useState<SelectionSenseState>({ status: 'loading' })
+  const narrow = useSyncExternalStore(subscribeNarrow, narrowSnapshot, () => false)
+  const [sheetSnap, setSheetSnap] = useState<DockedSheetSnap>('peek')
   const [playErrorId, setPlayErrorId] = useState('')
   const { state: copyState, copied, error: copyError, copy, reset: resetCopy } = useClipboardCopy()
   const [analysisState, setAnalysisState] = useState<SentenceAnalysisCardStatus>('loading')
@@ -199,6 +214,27 @@ export function usePaperSelectionTranslation({
   useEffect(() => {
     phaseRef.current = phase
   }, [phase])
+
+  // 从词条页跳回来时标出那个词（focusWord.ts）。卷面分页可能比选区投影晚到，最多等 4 秒。
+  const focusWordKey = source ? `${paperId}\n${source.sourceRevision}` : ''
+  useEffect(() => {
+    const target = readFocusWordTarget(new URLSearchParams(window.location.search))
+    if (!source || !target) return undefined
+    let clear: (() => void) | null = null
+    let frame = 0
+    const deadline = performance.now() + 4000
+    const attempt = () => {
+      const host = hostRef.current
+      clear = host ? showFocusWord(source, host, target) : null
+      if (!clear && performance.now() < deadline) frame = window.setTimeout(attempt, 120)
+    }
+    frame = window.setTimeout(attempt, 60)
+    return () => {
+      window.clearTimeout(frame)
+      clear?.()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 每份卷每个版本只标一次
+  }, [focusWordKey])
 
   const [gate] = useState(() => createLectureFocusGate({
     isNonCollapsedSelection: () => {
@@ -540,6 +576,7 @@ export function usePaperSelectionTranslation({
     const range = selectionRange()
     const overlay = document.querySelector('.paper-selection-overlay')
     if (range && overlay?.contains(range.commonAncestorContainer)) return
+    if (range && document.querySelector('.otter-sheet')?.contains(range.commonAncestorContainer)) return
     if (range && dismissedRangeRef.current
       && dismissedRangeRef.current.startContainer === range.startContainer
       && dismissedRangeRef.current.startOffset === range.startOffset
@@ -647,9 +684,16 @@ export function usePaperSelectionTranslation({
       return
     }
     if (action === 'lookup') {
-      setPhase('lookup')
-      setLiveMessage('已选中单词，可查词')
-      void runLookup(next)
+      // 选中即查（獭獭词典第 3 期）：选中一个完整单词直接出词条卡，不再经过「查词」键。
+      const opened: Snapshot = { ...next, action: 'dictionary', direct: true }
+      setSheetSnap('peek')
+      snapshotRef.current = opened
+      setSnapshot(opened)
+      setSense({ status: 'loading' })
+      setLookupState('loading')
+      setPhase('dictionary')
+      setLiveMessage('正在查词')
+      void runLookup(opened)
       return
     }
   }, [clearSenseTimer, close, consumption, dictionaryStatus, hostRef, paperId, phase, runLookup, source, status, resetCopy])
@@ -731,7 +775,7 @@ export function usePaperSelectionTranslation({
           return
         }
         const current = snapshotRef.current
-        if (phaseRef.current === 'dictionary' && current) {
+        if (phaseRef.current === 'dictionary' && current && !current.direct) {
           event.stopPropagation()
           const backTo = current.action === 'toolbar' ? 'toolbar' : 'lookup'
           const restored: Snapshot = { ...current, action: backTo, input: 'keyboard' }
@@ -794,7 +838,7 @@ export function usePaperSelectionTranslation({
     const onPointerDown = (event: PointerEvent) => {
       const overlay = document.querySelector('.paper-selection-overlay')
       // 译文卡里 ⓘ 和「第一次用到」提示的弹层挂在 body 上（eqb-info-popover），点它不算点外面。
-      if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.otter-menu, .eqb-info-popover'))) return
+      if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.otter-menu, .eqb-info-popover, .otter-sheet'))) return
       dismissSelection()
     }
     window.addEventListener('scroll', onScroll, true)
@@ -923,8 +967,13 @@ export function usePaperSelectionTranslation({
       return `${url.pathname}${url.search}${url.hash}`
     }} />
   ) : null
+  const useSheet = narrow && phase === 'dictionary'
   const openFullEntry = () => {
     if (!otter || !snapshot) return
+    if (useSheet) {
+      setSheetSnap('full')
+      return
+    }
     if (window.matchMedia('(width > 980px)').matches) {
       setRestoreQuickFocus(false)
       setFullEntryOpen(true)
@@ -941,7 +990,43 @@ export function usePaperSelectionTranslation({
   const notebook = snapshot?.word ? (
     <NotebookAddButton paperId={snapshot.paperId} sourceRevision={snapshot.sourceRevision} segment={snapshot.segments[0]} />
   ) : null
-  const overlay = !fullEntryOpen && snapshot && phase !== 'idle' && (
+  const quickCard = snapshot && phase === 'dictionary' ? (
+          <DictionaryEntry
+            density="quick" entry={otter} senseId={otterSenseId} onClose={dismissSelection}
+            surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
+            pending={lookupState === 'loading'}
+            notice={<>
+              {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}
+              {dictionaryResult?.status === 'not-found' && <Notice kind="info">该词暂未加入</Notice>}
+              {copyError && <Notice kind="error">{copyError}</Notice>}
+            </>}
+            fallback={fallback && (
+              <DictionaryFallback surface={surface} result={fallback} playErrorId={playErrorId} sense={shownSense}
+                onRetrySense={() => { void runSense(snapshot) }} onPlayError={setPlayErrorId} />
+            )}
+            phrases={sentencePhrases}
+            actions={otter ? <>
+              <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || snapshot.input === 'keyboard'} onClick={openFullEntry}>完整词条</Button>
+              {otter.kind === 'phrase' && status?.enabled && (
+                <Button size="sm" onClick={() => { void runTranslate(snapshot) }}>翻译</Button>
+              )}
+              {notebook}
+            </> : notebook}
+            menu={<Menu label="更多查词操作" className="otter-menu" triggerSize="sm" items={[
+              ...(SENTENCE_ANALYSIS_ENABLED && snapshot.analysisEligible
+                ? [{ key: 'analyze', label: '分析所在句', onSelect: openSentenceAnalysis, restoreFocus: false }] : []),
+              { key: 'copy', label: copied ? '已复制词条' : '复制词条', disabled: copyState === 'pending', onSelect: () => {
+                if (!otter) {
+                  void copy(dictionaryCopyText(surface, dictionaryResult, shownSense))
+                  return
+                }
+                const match = otter.senses.find(item => item.senseId === otterSenseId)
+                void copy([otter.headword, match && `本文义 ${match.pos} ${match.glossZh}`].filter(Boolean).join('\n'))
+              } },
+            ]} />}
+          />
+  ) : null
+  const overlay = !fullEntryOpen && snapshot && phase !== 'idle' && !useSheet && (
     phase === 'dictionary' || phase === 'lookup' || phase === 'sentence-analysis' || status?.enabled
     || (phase === 'toolbar' && (snapshot.analysisEligible || sentencePhrases))
   )
@@ -989,49 +1074,23 @@ export function usePaperSelectionTranslation({
         onPointerInsideChange={(inside) => {
           pointerInsideRef.current = inside
         }}
-        dictionary={phase === 'dictionary' ? (
-          <DictionaryEntry
-            density="quick" entry={otter} senseId={otterSenseId} onClose={dismissSelection}
-            surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
-            pending={lookupState === 'loading'}
-            notice={<>
-              {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}
-              {dictionaryResult?.status === 'not-found' && <Notice kind="info">该词暂未加入</Notice>}
-              {copyError && <Notice kind="error">{copyError}</Notice>}
-            </>}
-            fallback={fallback && (
-              <DictionaryFallback surface={surface} result={fallback} playErrorId={playErrorId} sense={shownSense}
-                onRetrySense={() => { void runSense(snapshot) }} onPlayError={setPlayErrorId} />
-            )}
-            phrases={sentencePhrases}
-            actions={otter ? <>
-              <Button size="sm" tone="strong" autoFocus={restoreQuickFocus || snapshot.input === 'keyboard'} onClick={openFullEntry}>完整词条</Button>
-              {otter.kind === 'phrase' && status?.enabled && (
-                <Button size="sm" onClick={() => { void runTranslate(snapshot) }}>翻译</Button>
-              )}
-              {notebook}
-            </> : notebook}
-            menu={<Menu label="更多查词操作" className="otter-menu" triggerSize="sm" items={[
-              ...(SENTENCE_ANALYSIS_ENABLED && snapshot.analysisEligible
-                ? [{ key: 'analyze', label: '分析所在句', onSelect: openSentenceAnalysis, restoreFocus: false }] : []),
-              { key: 'copy', label: copied ? '已复制词条' : '复制词条', disabled: copyState === 'pending', onSelect: () => {
-                if (!otter) {
-                  void copy(dictionaryCopyText(surface, dictionaryResult, shownSense))
-                  return
-                }
-                const match = otter.senses.find(item => item.senseId === otterSenseId)
-                void copy([otter.headword, match && `本文义 ${match.pos} ${match.glossZh}`].filter(Boolean).join('\n'))
-              } },
-            ]} />}
-          />
-        ) : null}
+        dictionary={phase === 'dictionary' ? quickCard : null}
       />,
       document.body,
     )
     : null
 
+  // 手机：词条卡放进底部抽屉。收起档露出词头、读音、本文义和两个键；上拉就是完整词条，不用离开卷面。
+  const sheet = useSheet && snapshot ? createPortal(
+    <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
+      hints={{ peek: '上拉看完整词条', half: '再拉高，全屏看', full: '收起' }}
+      peek={quickCard}>
+      {otter ? <DictionaryEntry density="full" headless entry={otter} senseId={otterSenseId} /> : null}
+    </DockedSheet>,
+    document.body,
+  ) : null
   return {
-    overlay,
+    overlay: <>{overlay}{sheet}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
         <DictionaryEntry density="full" entry={otter} senseId={otterSenseId} onClose={() => {

@@ -1,0 +1,32 @@
+/* 频次徽章（FrequencyBadge.tsx）。颜色、字号只用 tokens.css 的变量。 */
+.eqb-frequency {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--eqb-space-1);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.eqb-frequency b {
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+.eqb-frequency-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  margin-inline-start: var(--eqb-space-1);
+  align-self: center;
+}
+
+.eqb-frequency-bars > span {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--eqb-color-text-muted);
+}
+
+.eqb-frequency-bars > span[data-empty] { background: var(--eqb-color-border-strong); }
