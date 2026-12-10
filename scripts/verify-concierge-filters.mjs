@@ -358,5 +358,25 @@ console.log('\n-- region: import notes never display --')
     JSON.stringify(reasons))
 }
 
+{
+  // 词汇难度（獭獭词典第二档）：档位不在卡片上，另传 groupId → 档位的表；没有表时这一维没有选项、也不筛。
+  const vg = [makeGroup({ id: 'v1' }), makeGroup({ id: 'v2' }), makeGroup({ id: 'v3', groupType: 'cloze' }), makeGroup({ id: 'v4' })]
+  const bands = new Map([['v1', 'easy'], ['v2', 'hard'], ['v3', 'hard']])
+  const options = buildFilterOptions(vg, bands).vocabBand
+  assert('vocabBand options in 易/中/难 order, counts from the band map, unbanded groups not counted',
+    JSON.stringify(options.map((o) => [o.value, o.label, o.count])) === JSON.stringify([['easy', '易', 1], ['hard', '难', 2]]),
+    JSON.stringify(options))
+  assert('no band map → no vocabBand options (the row does not show)', buildFilterOptions(vg).vocabBand.length === 0)
+  assert('vocabBand filter keeps only that band',
+    applyConciergeFilters(vg, { vocabBand: 'hard' }, bands).map((g) => g.id).join() === 'v2,v3')
+  assert('vocabBand ANDs with other dimensions',
+    applyConciergeFilters(vg, { vocabBand: 'hard', groupType: 'reading' }, bands).map((g) => g.id).join() === 'v2')
+  assert('without band data a vocabBand filter does not empty the results',
+    applyConciergeFilters(vg, { vocabBand: 'hard' }, null).length === vg.length)
+  const faceted = buildFacetedFilterOptions(vg, { groupType: 'reading' }, vg, bands).vocabBand
+  assert('vocabBand counts narrow by the other active dimensions',
+    JSON.stringify(faceted.map((o) => [o.value, o.count])) === JSON.stringify([['easy', 1], ['hard', 1]]), JSON.stringify(faceted))
+}
+
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`)
 process.exit(failed > 0 ? 1 : 0)

@@ -40,6 +40,7 @@ import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import type { QuestionGroupCard, QuestionGroupDetail, ReadingParseQuestionGroupResult, TopicLabel } from '../../domain/questionBank'
 import { sourceTypeLabel } from '../../domain/questionBank'
 import { compactGroupMeta } from './detailHelpers'
+import { VocabBandChip } from '../dictionary/VocabBandChip'
 import { paperSourceName } from '../../domain/paperSourceName'
 import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
 import { buildPaperBrowseLectureHref } from '../../concierge/paperSurfaceHref'
@@ -614,7 +615,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
               )}
               <div className="peek-prop">
                 <dt>题型</dt>
-                <dd>{compactGroupMeta(selectedDetail.groupType, selectedDetail.questionCount)}</dd>
+                <dd>{compactGroupMeta(selectedDetail.groupType, selectedDetail.questionCount)} <VocabBandChip groupId={selectedDetail.id} /></dd>
               </div>
               {lengthLine && (
                 <div className="peek-prop">

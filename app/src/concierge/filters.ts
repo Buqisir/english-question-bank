@@ -44,7 +44,17 @@ export type ConciergeFilterOptions = {
   region: FilterOption[]
   sourceType: FilterOption[]
   topicGroup: FilterOption[]
+  vocabBand: FilterOption[]
 }
+
+/**
+ * 词汇难度（獭獭词典第二档，2026-12-10）：每篇正文课标词覆盖率按真题分位数分的三档。数据不在卡片上，
+ * 由 GET /api/paper-dictionary/group-difficulty 另取（groupId → 档位）；取不到时传 null，这一维没有选项，整行不出。
+ */
+export type VocabBand = 'easy' | 'medium' | 'hard'
+export type VocabBands = ReadonlyMap<string, VocabBand> | null
+const VOCAB_BAND_ORDER: VocabBand[] = ['easy', 'medium', 'hard']
+export const vocabBandLabel: Record<VocabBand, string> = { easy: '易', medium: '中', hard: '难' }
 
 /** All five dimensions optional; a missing field means "do not filter on this". */
 export type ConciergeFilters = {
@@ -62,6 +72,8 @@ export type ConciergeFilters = {
    * semantics against that group's set, not an exact single-value match.
    */
   topicGroup?: string
+  /** 词汇难度档（easy / medium / hard）；没有难度数据时不起作用。 */
+  vocabBand?: string
 }
 
 /** Business-fixed display order for 题型 (plan.md C1). Anything else sorts after. */
@@ -118,7 +130,7 @@ function orderedOptions<T extends string>(
  * counts, no hardcoding. Options recompute whenever `groups` changes, so a
  * newly-imported paper's region/year/groupType shows up automatically.
  */
-export function buildFilterOptions(groups: QuestionGroupCard[]): ConciergeFilterOptions {
+export function buildFilterOptions(groups: QuestionGroupCard[], bands: VocabBands = null): ConciergeFilterOptions {
   const groupTypeCounts = countBy(groups, (g) => g.groupType)
   const groupType = orderedOptions(
     groupTypeCounts,
@@ -174,7 +186,11 @@ export function buildFilterOptions(groups: QuestionGroupCard[]): ConciergeFilter
     .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'zh-Hans-CN'))
     .map(([value, count]) => ({ value, label: value, count }))
 
-  return { groupType, year, month, region, sourceType, topicGroup }
+  const vocabBand = bands
+    ? orderedOptions(countBy(groups, (g) => bands.get(g.id)), VOCAB_BAND_ORDER, (value) => vocabBandLabel[value] ?? value)
+    : []
+
+  return { groupType, year, month, region, sourceType, topicGroup, vocabBand }
 }
 
 /**
@@ -203,17 +219,18 @@ export function buildFacetedFilterOptions(
    * comes from `groups`, so chips never appear or disappear between searches.
    */
   countGroups: QuestionGroupCard[] = groups,
+  bands: VocabBands = null,
 ): ConciergeFilterOptions {
-  const fullOptions = buildFilterOptions(groups)
-  const dimensions = ['groupType', 'year', 'month', 'region', 'sourceType', 'topicGroup'] as const
+  const fullOptions = buildFilterOptions(groups, bands)
+  const dimensions = ['groupType', 'year', 'month', 'region', 'sourceType', 'topicGroup', 'vocabBand'] as const
 
   const result = { ...fullOptions }
   for (const dimension of dimensions) {
     const otherFilters: ConciergeFilters = { ...filters }
     delete otherFilters[dimension]
-    const facetGroups = applyConciergeFilters(countGroups, otherFilters)
+    const facetGroups = applyConciergeFilters(countGroups, otherFilters, bands)
     const facetCounts = new Map(
-      buildFilterOptions(facetGroups)[dimension].map((option) => [option.value, option.count]),
+      buildFilterOptions(facetGroups, bands)[dimension].map((option) => [option.value, option.count]),
     )
     result[dimension] = fullOptions[dimension].map((option) => ({
       ...option,
@@ -235,8 +252,11 @@ export function buildFacetedFilterOptions(
 export function applyConciergeFilters(
   groups: QuestionGroupCard[],
   filters: ConciergeFilters,
+  bands: VocabBands = null,
 ): QuestionGroupCard[] {
   const { groupType, year, month, yearBefore, region, sourceType, topicGroup } = filters
+  // 没有难度数据（接口没好或出错）时词汇这一维不起作用，不把结果筛空。
+  const vocabBand = bands ? filters.vocabBand : undefined
   if (
     groupType === undefined &&
     year === undefined &&
@@ -244,7 +264,8 @@ export function applyConciergeFilters(
     yearBefore === undefined &&
     region === undefined &&
     sourceType === undefined &&
-    topicGroup === undefined
+    topicGroup === undefined &&
+    vocabBand === undefined
   ) {
     return groups.slice()
   }
@@ -258,6 +279,7 @@ export function applyConciergeFilters(
     if (topicGroup !== undefined && !group.topicLabels?.some((l) => l.themeGroup === topicGroup)) {
       return false
     }
+    if (vocabBand !== undefined && bands?.get(group.id) !== vocabBand) return false
     return true
   })
 }

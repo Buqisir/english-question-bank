@@ -3346,7 +3346,8 @@ p.concierge-empty {
 
 .concierge-filter-dim-label {
   flex: 0 0 auto;
-  min-width: 34px;
+  /* 最长的「词汇难度」四个字（獭獭词典第二档，2026-12-10）；各行胶囊照旧左对齐。 */
+  min-width: 4em;
   font-size: 11px;
   font-weight: 500;
   color: var(--desk-muted);
