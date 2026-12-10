@@ -165,6 +165,15 @@ export function withDataQa(report, materialization) {
   return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
+// What to do about one listening edge finding, written into the Stop message.
+function listeningEdgeRemedy(ruleId) {
+  const move = ruleId.startsWith('L1.') ? '把起点往后挪到首词前的安静段（v9 切点规则会自动落在 -50 dB 静音里）'
+    : ruleId.startsWith('L2.') ? '把起点往前挪到首词之前的安静段'
+      : '把终点往后挪到末词之后的安静段'
+  return `处理：${move}。新卷重跑 after-proofread 的听力分段再 finish；已发布旧卷返修用 listening-redo 重切`
+    + '（旧卷带提示音残留被拦是预期，听力重切上线后会自动过）。录音里确实没有可切的安静段才表态 source-as-is 并写明原因'
+}
+
 // Listening edge rules (L1–L3) on the import's final cuts, read from the finish-time cache
 // (lib-listening-edge-gate.mjs). No subject = no reviewed listening = nothing to check.
 // A missing, stale or failed result blocks: the gate never passes because the check did not run.
@@ -181,7 +190,7 @@ export function withListeningQa(report, subject, result) {
     issues = result.findings.map((finding) => {
       const numbers = finding.questionNumbers.join('、')
       const where = `第 ${numbers} 题录音（${finding.segmentId}，${finding.startSeconds}–${finding.endSeconds} 秒）`
-      return issue(finding.ruleId, finding.level, `${finding.message}：调整该段切点后重跑 finish；原录音本就如此才表态 source-as-is`,
+      return issue(finding.ruleId, finding.level, `${finding.message}。${listeningEdgeRemedy(finding.ruleId)}`,
         `${where}`, finding.detail)
     })
   }
