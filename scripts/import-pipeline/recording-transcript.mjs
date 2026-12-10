@@ -8,6 +8,7 @@ import { RECORDING_TRANSCRIPT_ID, RECORDING_TRANSCRIPT_TITLE } from '../../serve
 import { engineFingerprint, localEngines, REMOTE_TRANSCRIBE_MODEL, remoteEngine, SECOND_ENGINE, withWork } from './listening-transcript-check-engines.mjs'
 import { align, timedReading, units } from './listening-transcript-check-alignment.mjs'
 import { withPaperWriterLock } from './nck1-docx-materialize.mjs'
+import { LISTENING_SPEAKERS, speakerDraft } from './lib-listening-speakers.mjs'
 
 export function recordingCuts(cuts, paperId, audioSha256, duration) {
   const groups = cuts?.groups
@@ -144,7 +145,12 @@ export async function mergeReadings(group, engines, remote) {
   return { text: normalizeRecordingTranscript(text), disagreements }
 }
 
+// Speaker turns ("W: …\nM: …") keep their line breaks; spacing inside a line is collapsed.
 export function normalizeRecordingTranscript(text) {
+  return String(text).split(/\n+/u).map(normalizeRecordingLine).filter(Boolean).join('\n')
+}
+
+function normalizeRecordingLine(text) {
   return text.replace(/\s+/gu, ' ').trim()
     .replace(/¢\s*(?=\d+(?:[.,]\d+)* cents?\b)/giu, '')
     .replace(/\$\s*(?=\d+(?:[.,]\d+)* dollars?\b)/giu, '')
@@ -155,7 +161,10 @@ export function normalizeRecordingTranscript(text) {
 export function recordingDocx(paragraphs, work) {
   mkdirSync(path.join(work, 'word'))
   mkdirSync(path.join(work, '_rels'))
-  const body = paragraphs.map(text => `<w:p><w:r><w:t>${text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</w:t></w:r></w:p>`).join('')
+  const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  // A speaker turn is a line break inside the material's one paragraph.
+  const body = paragraphs.map(text => `<w:p><w:r>${text.split('\n')
+    .map(line => `<w:t xml:space="preserve">${escape(line)}</w:t>`).join('<w:br/>')}</w:r></w:p>`).join('')
   const files = {
     '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
     '_rels/.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
@@ -166,6 +175,14 @@ export function recordingDocx(paragraphs, work) {
     utimesSync(path.join(work, file), 946684800, 946684800)
   }
   return execFileSync('zip', ['-q', '-X', '-', ...Object.keys(files)], { cwd: work, env: { ...process.env, TZ: 'UTC' } })
+}
+
+function speakerSamples(audio) {
+  const bytes = execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-i', audio, '-ac', '1',
+    '-ar', String(LISTENING_SPEAKERS.sampleRate), '-f', 's16le', '-'], { maxBuffer: 1 << 30 })
+  const samples = new Float32Array(bytes.length >> 1)
+  for (let i = 0; i < samples.length; i++) samples[i] = bytes.readInt16LE(2 * i) / 32768
+  return samples
 }
 
 export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
@@ -195,11 +212,16 @@ export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
   const decisionsPath = path.join(reviewDir, 'recording-transcript-decisions.json')
   const draft = await withWork(async (work, env) => {
     const engines = await localEngines(audio, groups, cache, work, env)
-    return Promise.all(groups.map(async (group, index) => ({
-      segmentId: `listening-text-${index + 1}`, questionNumbers: group.questionNumbers,
-      occurrence: group.occurrence,
-      ...await mergeReadings(group, engines, range => remoteEngine(audio, range, cache)),
-    })))
+    const samples = speakerSamples(audio)
+    return Promise.all(groups.map(async (group, index) => {
+      const merged = await mergeReadings(group, engines, range => remoteEngine(audio, range, cache))
+      // Owner 2026-12-10: label who speaks (W:/M:) by pitch; the Agent confirms against the questions.
+      const speakers = speakerDraft({ text: merged.text, runs: engines['parakeet-v2']?.[group.key] ?? [],
+        samples, offsetSeconds: group.occurrence.startSeconds })
+      return { segmentId: `listening-text-${index + 1}`, questionNumbers: group.questionNumbers,
+        occurrence: group.occurrence, ...merged, text: speakers.labelledText ?? merged.text,
+        speakers: { version: LISTENING_SPEAKERS.version, note: speakers.note, sentences: speakers.sentences } }
+    }))
   })
   const request = { paperId: manifest.paperId, audioSha256,
     sourceDigest: digestJson({ ...manifest, documents }), groups: draft }

@@ -778,7 +778,9 @@ async function afterProofread(ctx, args) {
         throw new Stop(`听力停单 · ${ids} · 判定 ${result.decisionsPath} · 听核包 ${output}${url}`)
       }
       if (!result.sealed) throw new Stop(`请对照录音、题目选项及官方答案审核 ${result.requestPath}。`
-        + ` 若有印刷稿，仅供人名、说话人与标点参考。将 requestDigest 和逐段 groups 写入 ${result.decisionsPath}。`
+        + ` 若有印刷稿，仅供人名、说话人与标点参考。草稿已按音高标 W:/M:（每段 speakers 列出逐句音高），`
+        + '核对说话人，印刷稿有标以印刷稿为准；speakers.note 为 ONE_VOICE_RANGE 的段（独白或同性两人）自行决定是否标。'
+        + ` 将 requestDigest 和逐段 groups 写入 ${result.decisionsPath}。`
         + ' 每段填写 segmentId、decision（confirmed、answer_conflict 或 unresolved_keyword）、reason，'
         + ' 并提供仍有分歧的段落的定稿 text。')
     }
