@@ -293,6 +293,7 @@ const registry = {
   'scripts/verify-vocabulary-notebook.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-share-page.mjs',
+  'scripts/verify-material-practice-machine.mjs',
   'scripts/verify-add-to-draft-feel.mjs',
   'scripts/verify-draft-workbench-visual-unify.mjs',
   'scripts/verify-my-space-shelf.mjs',
