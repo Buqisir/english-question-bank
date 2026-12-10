@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// 獭獭词典判义队列（第 4 期）。防住的错误：
+// - 待判清单漏了歧义组、把歧义组拆成几处，或原句取错；
+// - 预算算错：模拟卷每词每卷超过 2 处、真题和短语被限额；真题走了单义项捷径；
+// - 写回把义项写到不是这一处候选的词条上，或写到不属于该词条的义项上；blockHash 不符仍写入；
+// - 歧义组定案后其它候选没删、计数没跟着变；
+// - 导题账号以外的成员能调队列接口；
+// - 同形词表（shared-forms.json）漏了词条数据里新出现的同形词，或两张表互相打架。
+import './lib/reviewTestLockRoot.mjs'
+import assert from 'node:assert/strict'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { listQueuePapers, pendingForPaper, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
+import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
+import { findHomographs, readSharedForms, sharedFormProblems } from '../server/paper-dictionary/sharedForms.mjs'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-sense-queue-')))
+const word = (headword, forms = [], senses = 1) => [`w:${headword}`, { entryId: `w:${headword}`, kind: 'word', headword,
+  variants: [], forms: forms.map(form => ({ form, tags: [] })), lists: ['3000'], pattern: null, version: 1 }]
+const matchEntries = new Map([
+  word('address', ['addresses', 'addressed']), word('leave', ['leaves', 'left']), word('leaf', ['leaves']),
+  word('left'), word('sky'), word('problem'),
+])
+matchEntries.sharedForms = { left: ['w:left', 'w:leave'] }
+const senseEntry = (id, count, kind = 'word') => [id, { entryId: id, kind, headword: id.slice(2),
+  senses: Array.from({ length: count }, (_, i) => ({ senseId: `${id}#s${i + 1}`, pos: 'v.', glossZh: `义${i + 1}`, folded: false })) }]
+const senseEntries = new Map([senseEntry('w:address', 3), senseEntry('w:leave', 2), senseEntry('w:leaf', 1),
+  senseEntry('w:left', 2), senseEntry('w:sky', 1), senseEntry('w:problem', 1)])
+const text = 'We must address the leaves. Address it now. They address it again and address it more. The sky left.'
+const paperFor = (paperId, tier) => ({
+  paperId, title: `${paperId} 英语`, versionName: 'v1', publicationDigest: `sha256:${paperId}`, visibility: 'staff', tier,
+  year: 2026, groups: [{ groupId: `group:${paperId}:reading-a`, groupType: 'reading',
+    passage: { paragraphs: [{ paragraphId: `block:${paperId}:reading-a:1`, text }] }, questions: [] }],
+})
+
+try {
+  const match = createIndexMatcher(matchEntries)
+  const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite'), now: () => Date.UTC(2026, 11, 10) })
+  index.syncEntries(matchEntries)
+  indexPaper(index, paperFor('paper-mock-queue', 'mock'), { match, matcherVersion: 'test-1' })
+  indexPaper(index, paperFor('paper-gaokao-2026-queue', 'gaokao'), { match, matcherVersion: 'test-1' })
+  index.setMeta('index_enabled', '1')
+
+  // ---- pending list ----
+  const mock = pendingForPaper(index, senseEntries, 'paper-mock-queue')
+  const addresses = mock.items.filter(item => item.candidates.includes('w:address'))
+  assert.equal(addresses.length, 4, 'every pending address is listed')
+  assert.equal(addresses.filter(item => item.inBudget).length, 2, 'mock: at most 2 per entry per paper go to the Agent')
+  const budgetSentences = new Set(addresses.filter(item => item.inBudget).map(item => item.sentence))
+  assert.equal(budgetSentences.size, 2, 'mock budget prefers different sentences')
+  const leaves = mock.items.find(item => item.surface === 'leaves')
+  assert.deepEqual(leaves.candidates.sort(), ['w:leaf', 'w:leave'], 'an ambiguous group is one item with all candidates')
+  assert(leaves.ambiguous && leaves.inBudget, 'ambiguous groups are always in budget')
+  assert.equal(leaves.sentenceText, 'We must address the leaves.')
+  assert.equal(mock.items.find(item => item.surface === 'sky').singleSense, 'w:sky#s1', 'mock single-sense shortcut')
+  assert.equal(mock.entries['w:address'].senses.length, 3)
+  const gaokao = pendingForPaper(index, senseEntries, 'paper-gaokao-2026-queue')
+  assert(gaokao.items.every(item => item.inBudget), 'gaokao: everything goes to the Agent')
+  assert(gaokao.items.every(item => item.singleSense === null), 'gaokao never takes the single-sense shortcut')
+  assert.equal(singleSenseOf(senseEntries.get('w:sky'), 'gaokao'), null)
+  const withPriority = pendingForPaper(index, senseEntries, 'paper-mock-queue', { priority: new Set(['w:address']) })
+  assert(withPriority.items.filter(item => item.candidates.includes('w:address')).every(item => item.inBudget),
+    'priority entries are not capped')
+  assert.equal(pendingForPaper(index, senseEntries, 'paper-missing'), null)
+  const before = listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-queue').pending
+  console.log('ok sense queue: pending items, ambiguous groups, budget, single-sense shortcut')
+
+  // ---- write back ----
+  const anchor = item => ({ paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence, start: item.start,
+    end: item.end, blockHash: item.blockHash })
+  assert.throws(() => writeSenseRows(index, senseEntries, { source: 'legacy', ruleVersion: 'x', rows: [{}] }), /source/)
+  assert.throws(() => writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'Bad Version', rows: [{}] }), /ruleVersion/)
+  const result = writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'agent-v1', rows: [
+    { ...anchor(leaves), entryId: 'w:leave', senseId: 'w:leave#s2' },
+    { ...anchor(addresses[0]), entryId: 'w:address', senseId: 'w:leave#s1' },
+    { ...anchor(addresses[0]), entryId: 'w:sky', senseId: 'w:sky#s1' },
+    { ...anchor(addresses[1]), entryId: 'w:address', senseId: 'w:address#s3', blockHash: 'stale' },
+    { ...anchor(addresses[2]), entryId: 'w:address', senseId: 'w:address#s2' },
+  ] })
+  assert.equal(result.accepted, 2)
+  assert.deepEqual(result.rejected.map(item => item.reason).sort(), ['blockHashMismatch', 'notACandidate', 'unknownSense'])
+  const after = pendingForPaper(index, senseEntries, 'paper-mock-queue')
+  assert(!after.items.some(item => item.surface === 'leaves'), 'a settled ambiguous group leaves the queue')
+  const settled = index.listPaperOccurrences('paper-mock-queue', { viewer: { staff: true } }).rows.filter(row => row.surface === 'leaves')
+  assert.deepEqual(settled.map(row => [row.entryId, row.senseId, row.senseSource, row.ambiguous]),
+    [['w:leave', 'w:leave#s2', 'agent', false]], 'the other candidate is dropped')
+  assert.equal(listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-queue').pending, before - 3,
+    'pending falls by the settled group (2 rows) and one address')
+  const single = writeSenseRows(index, senseEntries, { source: 'single-sense', ruleVersion: 'single-sense-v1',
+    rows: [{ ...anchor(after.items.find(item => item.surface === 'sky')), entryId: 'w:sky', senseId: 'w:sky#s1' }] })
+  assert.equal(single.accepted, 1)
+  console.log('ok sense queue: write back checks sense, candidate and block hash; ambiguous groups settle')
+
+  // ---- routes: only Owner (human) and import accounts ----
+  const routes = createSenseQueueRoutes({ rootDir: root })
+  const call = async (method, url, session, body) => {
+    const route = routes.find(item => item.method === method && item.pattern.test(new URL(url, 'http://x').pathname))
+    const sent = {}
+    const response = { setHeader() {} }
+    const context = { authMode: 'enforced', session, otterIndex: index,
+      sendJson: (_response, status, payload) => Object.assign(sent, { status, payload }),
+      readJsonBody: async () => body }
+    await route.handle({ request: {}, response, context, url: new URL(url, 'http://x'),
+      match: new URL(url, 'http://x').pathname.match(route.pattern) })
+    return sent
+  }
+  assert.equal((await call('GET', '/api/paper-dictionary/sense-queue', { role: 'member', accountKind: 'human' })).status, 403)
+  assert.equal((await call('GET', '/api/paper-dictionary/sense-queue', { role: 'owner', accountKind: 'agent' })).status, 403,
+    'an owner-role agent account (agent-cloud) is not an import account')
+  assert.equal((await call('GET', '/api/paper-dictionary/sense-queue', { role: 'member', accountKind: 'import_agent' })).status, 200)
+  assert.equal((await call('GET', '/api/paper-dictionary/sense-queue/bad%20id', { role: 'owner', accountKind: 'human' })).status, 400)
+  const notReady = await (async () => {
+    const sent = {}
+    const route = routes[0]
+    await route.handle({ request: {}, response: { setHeader() {} }, url: new URL('http://x/api/paper-dictionary/sense-queue'),
+      context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human' }, otterIndex: { ready: false },
+        sendJson: (_r, status) => Object.assign(sent, { status }) } })
+    return sent.status
+  })()
+  assert.equal(notReady, 503)
+  console.log('ok sense queue routes: Owner and import accounts only, 503 before the index is enabled')
+
+  // ---- shared homograph forms stay complete against the real entry data ----
+  const real = readMatchEntries(root)
+  const shared = readSharedForms(root)
+  assert.deepEqual(sharedFormProblems(real, shared), [], 'every homograph is in shared-forms.json forms or exclusive')
+  const extra = new Map(real)
+  extra.set('w:zz-test', { entryId: 'w:zz-test', kind: 'word', headword: 'zz-test', variants: [], lists: ['3000'], forms: [] })
+  extra.set('w:zz-base', { entryId: 'w:zz-base', kind: 'word', headword: 'zz-base', variants: [], lists: ['3000'],
+    forms: [{ form: 'zz-test', tags: [] }] })
+  assert(sharedFormProblems(extra, shared).some(problem => problem.includes('zz-test')),
+    'a new homograph in entry data is reported')
+  assert(findHomographs(real).has('found'))
+  console.log('ok shared homograph forms cover the entry data')
+  index.close()
+} finally {
+  rmSync(directory, { recursive: true, force: true })
+}

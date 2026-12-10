@@ -43,6 +43,7 @@ import { setPaperOpenVary } from './paper-browse/paperBrowseMedia.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
+import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
@@ -551,6 +552,7 @@ const serverRoutes = [
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),
   ...createPaperDictionaryRoutes(),
+  ...createSenseQueueRoutes({ rootDir }),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
   // D1 (grammar-facets-v2): I16·C verb-profile sidecar + its backfill route
@@ -4101,6 +4103,9 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
     || (method === 'PUT' && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
+    // Otter dictionary sense judging (獭獭词典判义队列): read the pending list, write senses back.
+    || (method === 'GET' && /^\/api\/paper-dictionary\/sense-queue(?:\/[^/]+)?$/.test(pathname))
+    || (method === 'POST' && pathname === '/api/paper-dictionary/sense-annotations')
   )
 }
 

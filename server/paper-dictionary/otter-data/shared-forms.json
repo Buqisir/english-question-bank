@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。两张表要覆盖全部同形情况，scripts/verify-otter-shared-forms.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。",
+  "forms": {
+    "being": [
+      "w:being",
+      "w:be"
+    ],
+    "bit": [
+      "w:bit",
+      "w:bite"
+    ],
+    "building": [
+      "w:building",
+      "w:build"
+    ],
+    "crowded": [
+      "w:crowded",
+      "w:crowd"
+    ],
+    "disappointed": [
+      "w:disappointed",
+      "w:disappoint"
+    ],
+    "feeling": [
+      "w:feeling",
+      "w:feel"
+    ],
+    "finding": [
+      "w:finding",
+      "w:find"
+    ],
+    "found": [
+      "w:found",
+      "w:find"
+    ],
+    "gifted": [
+      "w:gifted",
+      "w:gift"
+    ],
+    "housing": [
+      "w:housing",
+      "w:house"
+    ],
+    "lay": [
+      "w:lay",
+      "w:lie"
+    ],
+    "left": [
+      "w:left",
+      "w:leave"
+    ],
+    "limited": [
+      "w:limited",
+      "w:limit"
+    ],
+    "living": [
+      "w:living",
+      "w:live"
+    ],
+    "lost": [
+      "w:lost",
+      "w:lose"
+    ],
+    "means": [
+      "w:means",
+      "w:mean"
+    ],
+    "meeting": [
+      "w:meeting",
+      "w:meet"
+    ],
+    "missing": [
+      "w:missing",
+      "w:miss"
+    ],
+    "parking": [
+      "w:parking",
+      "w:park"
+    ],
+    "rating": [
+      "w:rating",
+      "w:rate"
+    ],
+    "recording": [
+      "w:recording",
+      "w:record"
+    ],
+    "rose": [
+      "w:rose",
+      "w:rise"
+    ],
+    "saving": [
+      "w:saving",
+      "w:save"
+    ],
+    "saying": [
+      "w:saying",
+      "w:say"
+    ],
+    "setting": [
+      "w:setting",
+      "w:set"
+    ],
+    "surrounding": [
+      "w:surrounding",
+      "w:surround"
+    ],
+    "swimming": [
+      "w:swimming",
+      "w:swim"
+    ],
+    "thinking": [
+      "w:thinking",
+      "w:think"
+    ],
+    "thought": [
+      "w:thought",
+      "w:think"
+    ],
+    "training": [
+      "w:training",
+      "w:train"
+    ],
+    "used": [
+      "w:used",
+      "w:use"
+    ],
+    "warning": [
+      "w:warning",
+      "w:warn"
+    ],
+    "wound": [
+      "w:wound",
+      "w:wind"
+    ]
+  },
+  "exclusive": {
+    "able": [
+      "w:able",
+      "w:can"
+    ],
+    "ad": [
+      "w:ad",
+      "w:advertisement"
+    ],
+    "best": [
+      "w:best",
+      "w:good",
+      "w:well"
+    ],
+    "better": [
+      "w:better",
+      "w:good",
+      "w:well"
+    ],
+    "born": [
+      "w:born",
+      "w:bear"
+    ],
+    "bowling": [
+      "w:bowling",
+      "w:bowl"
+    ],
+    "boxing": [
+      "w:boxing",
+      "w:box"
+    ],
+    "cattle": [
+      "w:cattle",
+      "w:cow"
+    ],
+    "could": [
+      "w:could",
+      "w:can"
+    ],
+    "drug": [
+      "w:drug",
+      "w:drag"
+    ],
+    "elder": [
+      "w:elder",
+      "w:old"
+    ],
+    "further": [
+      "w:further",
+      "w:far"
+    ],
+    "goods": [
+      "w:goods",
+      "w:good"
+    ],
+    "his": [
+      "w:his",
+      "w:hi"
+    ],
+    "interesting": [
+      "w:interesting",
+      "w:interest"
+    ],
+    "later": [
+      "w:later",
+      "w:late"
+    ],
+    "least": [
+      "w:least",
+      "w:few",
+      "w:little"
+    ],
+    "less": [
+      "w:less",
+      "w:few",
+      "w:least",
+      "w:little"
+    ],
+    "lower": [
+      "w:lower",
+      "w:low"
+    ],
+    "meaning": [
+      "w:meaning",
+      "w:mean"
+    ],
+    "more": [
+      "w:more",
+      "w:many",
+      "w:much"
+    ],
+    "most": [
+      "w:most",
+      "w:many",
+      "w:much"
+    ],
+    "pen": [
+      "w:pen",
+      "w:pan"
+    ],
+    "people": [
+      "w:people",
+      "w:person"
+    ],
+    "seed": [
+      "w:seed",
+      "w:see"
+    ],
+    "shorts": [
+      "w:shorts",
+      "w:short"
+    ],
+    "stranger": [
+      "w:stranger",
+      "w:strange"
+    ],
+    "them": [
+      "w:them",
+      "w:it"
+    ],
+    "themselves": [
+      "w:themselves",
+      "w:herself",
+      "w:himself",
+      "w:itself"
+    ],
+    "these": [
+      "w:these",
+      "w:this"
+    ],
+    "they": [
+      "w:they",
+      "w:it"
+    ],
+    "those": [
+      "w:those",
+      "w:that"
+    ],
+    "worse": [
+      "w:worse",
+      "w:bad",
+      "w:ill"
+    ],
+    "worst": [
+      "w:worst",
+      "w:bad",
+      "w:ill"
+    ],
+    "would": [
+      "w:would",
+      "w:will"
+    ]
+  }
+}

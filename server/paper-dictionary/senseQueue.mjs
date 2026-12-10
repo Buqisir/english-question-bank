@@ -1,0 +1,184 @@
+// 判义队列：从 otter.sqlite 取待判清单、按判义规则写回义项（獭獭词典第 4 期）。
+// 只给 Owner 和导题账号用（routes 里校验）。写入一律走 index.writeSenseAnnotations。
+// 预算沿用 dict-update：真题和短语全判；模拟卷每词每卷最多 2 处（优先不同句子），
+// sense-priority.json 里的词不受这个上限。歧义组（同一处的几个候选词条）整组出、整组算一处。
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
+export const SENSE_QUEUE_SCHEMA = 'otter-sense-queue-v1'
+export const SENSE_SOURCES = new Set(['agent', 'neighbor', 'single-sense'])
+const MOCK_PER_ENTRY = 2
+const MAX_WRITE_ROWS = 5000
+const RULE_VERSION_PATTERN = /^[a-z0-9][a-z0-9.:_-]{0,63}$/
+
+// 词条里判义用到的部分（词头、义项），按文件只读一次；词条文件只随部署变。
+export function readSenseEntries(rootDir) {
+  const dir = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'entries')
+  const entries = new Map()
+  let names = []
+  try { names = readdirSync(dir).filter(name => name.endsWith('.json')) } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  for (const name of names) {
+    const { entryId, kind = 'word', headword, senses = [] } = JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
+    if (!entryId) continue
+    entries.set(entryId, { entryId, kind, headword, senses: senses.map(({ senseId, pos = null, glossZh = '', folded = false }) =>
+      ({ senseId, pos, glossZh, folded: Boolean(folded) })) })
+  }
+  return entries
+}
+
+export function readSensePriority(rootDir) {
+  try {
+    const { entries = [] } = JSON.parse(readFileSync(path.join(rootDir, 'server', 'paper-dictionary', 'otter-data',
+      'sense-priority.json'), 'utf8'))
+    return new Set(entries.filter(id => typeof id === 'string'))
+  } catch (error) {
+    if (error.code === 'ENOENT') return new Set()
+    throw error
+  }
+}
+
+// 真题 single-sense 捷径不用（规划线程 2026-12-10：新义最可能在真题里发现，真题全给 Agent）。
+export function singleSenseOf(entry, tier) {
+  if (tier === 'gaokao' || !entry) return null
+  const open = entry.senses.filter(sense => !sense.folded)
+  const senses = open.length ? open : entry.senses
+  return senses.length === 1 ? senses[0].senseId : null
+}
+
+export function listQueuePapers(index) {
+  const db = index.db
+  if (!db) return []
+  return db.prepare(`SELECT p.paper_id, p.version_name, p.tier, p.year, p.visibility, p.indexed_at,
+      SUM(CASE WHEN o.sense_id IS NULL THEN 1 ELSE 0 END) AS pending, COUNT(o.id) AS total
+    FROM paper_index p LEFT JOIN occurrence o ON o.paper_id = p.paper_id
+    WHERE p.status = 'indexed' GROUP BY p.paper_id ORDER BY pending DESC, p.paper_id`).all()
+    .map(row => ({ paperId: row.paper_id, versionName: row.version_name, tier: row.tier, year: row.year ?? null,
+      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending ?? 0, total: row.total ?? 0 }))
+}
+
+function sentenceBounds(db, paperId) {
+  const bounds = new Map()
+  for (const row of db.prepare(`SELECT DISTINCT block_key, sentence, sentence_start FROM (
+      SELECT block_key, sentence, sentence_start FROM occurrence WHERE paper_id = ?
+      UNION SELECT block_key, sentence, sentence_start FROM stray_word WHERE paper_id = ?)
+    ORDER BY block_key, sentence`).all(paperId, paperId)) {
+    if (!bounds.has(row.block_key)) bounds.set(row.block_key, [])
+    bounds.get(row.block_key).push(row)
+  }
+  return bounds
+}
+
+function sentenceText(text, list, sentence) {
+  const at = list.findIndex(item => item.sentence === sentence)
+  if (at < 0) return null
+  const points = [...text]
+  return points.slice(list[at].sentence_start, list[at + 1]?.sentence_start ?? points.length).join('').trim()
+}
+
+// 一份卷的待判清单。每一项是卷面上的一处（歧义组合成一处），带原句和各候选词条的义项。
+// inBudget 表示这处在 Agent 判义预算内；近邻和单义项可以判全部，不受预算限制。
+export function pendingForPaper(index, entries, paperId, { priority = new Set() } = {}) {
+  const db = index.db
+  if (!db) return null
+  const paper = db.prepare(`SELECT * FROM paper_index WHERE paper_id = ? AND status = 'indexed'`).get(paperId)
+  if (!paper) return null
+  const rows = db.prepare(`SELECT o.*, b.text, b.block_hash, b.block_kind FROM occurrence o
+      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.paper_id = ? AND o.sense_id IS NULL ORDER BY o.ordinal, o.sentence, o.start_cp, o.entry_id`).all(paperId)
+  const bounds = sentenceBounds(db, paperId)
+  const items = []
+  const byPlace = new Map()
+  for (const row of rows) {
+    const place = row.candidate_group !== null && row.candidate_group !== undefined
+      ? `g:${row.candidate_group}` : `o:${row.id}`
+    let item = byPlace.get(place)
+    if (!item) {
+      item = {
+        paperId, blockKey: row.block_key, groupId: row.group_id, groupType: row.group_type, blockKind: row.block_kind,
+        role: row.role, sentence: row.sentence, start: row.start_cp, end: row.end_cp, surface: row.surface,
+        blockHash: row.block_hash, sentenceText: sentenceText(row.text, bounds.get(row.block_key) ?? [], row.sentence),
+        ambiguous: Boolean(row.ambiguous), candidates: [], inBudget: false, singleSense: null,
+      }
+      byPlace.set(place, item)
+      items.push(item)
+    }
+    item.candidates.push(row.entry_id)
+  }
+  const used = new Map()
+  for (const item of items) {
+    const phrase = item.candidates.some(id => entries.get(id)?.kind === 'phrase')
+    const own = item.candidates.length === 1 ? entries.get(item.candidates[0]) : null
+    item.singleSense = own ? singleSenseOf(own, paper.tier) : null
+    if (paper.tier === 'gaokao' || phrase || item.ambiguous || item.candidates.some(id => priority.has(id))) {
+      item.inBudget = true
+      continue
+    }
+    const key = item.candidates[0]
+    const seen = used.get(key) ?? { count: 0, sentences: new Set() }
+    used.set(key, seen)
+    const sentenceKey = `${item.blockKey}#${item.sentence}`
+    if (seen.count < MOCK_PER_ENTRY && !seen.sentences.has(sentenceKey)) {
+      item.inBudget = true
+      seen.count++
+      seen.sentences.add(sentenceKey)
+    }
+  }
+  const used2 = new Map(used)
+  // 第二轮：同一句里的第二处在不同句子凑不满 2 处时补上（与 dict-update 的「优先不同句子」一致）。
+  for (const item of items) {
+    if (item.inBudget) continue
+    const seen = used2.get(item.candidates[0])
+    if (seen && seen.count < MOCK_PER_ENTRY) {
+      item.inBudget = true
+      seen.count++
+    }
+  }
+  const entryIds = new Set(items.flatMap(item => item.candidates))
+  const senseEntries = Object.fromEntries([...entryIds].map(id => {
+    const entry = entries.get(id)
+    return [id, entry ? { headword: entry.headword, kind: entry.kind, senses: entry.senses } : null]
+  }))
+  return {
+    schema: SENSE_QUEUE_SCHEMA,
+    paper: { paperId, versionName: paper.version_name, tier: paper.tier, year: paper.year ?? null,
+      visibility: paper.visibility, indexedAt: paper.indexed_at },
+    entries: senseEntries,
+    items,
+  }
+}
+
+// 校验并写回。每行 { paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }。
+// 义项必须属于该词条，词条必须是这一处的候选（歧义组任一候选都行）；对不上的行拒收、列在返回里。
+export function writeSenseRows(index, entries, body) {
+  const { source, ruleVersion, rows } = body ?? {}
+  if (!SENSE_SOURCES.has(source)) throw Object.assign(new Error('source 只能是 agent、neighbor 或 single-sense'), { status: 400 })
+  if (typeof ruleVersion !== 'string' || !RULE_VERSION_PATTERN.test(ruleVersion)) {
+    throw Object.assign(new Error('ruleVersion 格式不对'), { status: 400 })
+  }
+  if (!Array.isArray(rows) || rows.length === 0 || rows.length > MAX_WRITE_ROWS) {
+    throw Object.assign(new Error(`rows 要有 1 到 ${MAX_WRITE_ROWS} 行`), { status: 400 })
+  }
+  const db = index.db
+  if (!db) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+  const candidateAt = db.prepare(`SELECT o.entry_id, o.candidate_group FROM occurrence o WHERE o.paper_id = ? AND o.block_key = ?
+    AND o.sentence = ? AND o.start_cp = ? AND o.end_cp = ?`)
+  const accepted = []
+  const rejected = []
+  for (const row of rows) {
+    const valid = row && typeof row.paperId === 'string' && typeof row.blockKey === 'string'
+      && Number.isInteger(row.sentence) && Number.isInteger(row.start) && Number.isInteger(row.end)
+      && typeof row.entryId === 'string' && typeof row.senseId === 'string' && typeof row.blockHash === 'string'
+    if (!valid) { rejected.push({ row, reason: 'incomplete' }); continue }
+    const entry = entries.get(row.entryId)
+    if (!entry?.senses.some(sense => sense.senseId === row.senseId)) { rejected.push({ row, reason: 'unknownSense' }); continue }
+    const here = candidateAt.all(row.paperId, row.blockKey, row.sentence, row.start, row.end)
+    if (!here.some(hit => hit.entry_id === row.entryId)) { rejected.push({ row, reason: 'notACandidate' }); continue }
+    accepted.push({ paperId: row.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end,
+      entryId: row.entryId, senseId: row.senseId, blockHash: row.blockHash, surface: typeof row.surface === 'string' ? row.surface : undefined })
+  }
+  if (!accepted.length) return { accepted: 0, rejected, touched: 0 }
+  const result = index.writeSenseAnnotations(accepted, { source, ruleVersion })
+  return { accepted: result.accepted, rejected: [...rejected, ...result.rejected], touched: result.touched }
+}

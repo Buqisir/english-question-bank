@@ -293,6 +293,7 @@ const registry = {
   'scripts/verify-paper-dictionary.mjs',
   'scripts/verify-otter-index.mjs',
   'scripts/verify-paper-vocabulary.mjs',
+  'scripts/verify-otter-sense-queue.mjs',
   'scripts/verify-vocabulary-notebook.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-precision.mjs',
