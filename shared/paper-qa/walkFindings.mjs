@@ -19,6 +19,9 @@ const ROUTES = [
   ['W12.', 2, 'repair'], // passage title typeset as body text
   ['W', 5, 'code-ticket'], // page geometry: option columns, mobile chrome, rhythm
   ['T5.', 6, 'code-ticket'], // answer-only section headings
+  // The option letter is drawn by the renderer apart from the option text (data has no label in
+  // the text), so 「A.Trendy」 is the renderer's spacing (2026-12-10 太原二模, 2020 浙江 1 月卷).
+  ['T3.option-label-spacing', 5, 'code-ticket'],
   ['T', 1, 'repair'], // golden text: quotes, dashes, spacing, glosses
   ['G', 1, 'repair'],
   ['S1.', 2, 'repair'],
@@ -46,6 +49,13 @@ function blankNumberSpacing(row) {
   return spaced.length > 0 && spaced.every((match) => /^\d{1,3}$/u.test(match[1]))
 }
 
+// Known false positives, dropped before routing.
+// - An em dash in the answer-only writing sample: the official model essay prints it that way.
+function exempt(row) {
+  if (row.ruleId === 'T2.em-dash-in-english' && row.source === 'answerOnly' && /写作|范文|示例/u.test(String(row.excerpt ?? ''))) return true
+  return false
+}
+
 function keyOf(finding) {
   return `${finding.ruleId}|${finding.source}|${String(finding.excerpt ?? '').replace(/\s+/gu, '').slice(0, 80)}`
 }
@@ -59,13 +69,15 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
   const approved = new Set(approvedAnswerRules)
   const byKey = new Map()
   for (const row of rows || []) {
-    if (!row?.ruleId || !['fail', 'candidate'].includes(row.level)) continue
+    if (!row?.ruleId || !['fail', 'candidate'].includes(row.level) || exempt(row)) continue
     const { rootCause, route } = blankNumberSpacing(row) ? { rootCause: 5, route: 'code-ticket' } : routeOf(row.ruleId)
     const finding = {
       ruleId: row.ruleId, level: row.level, source: row.source, excerpt: row.excerpt ?? null,
       rootCause,
-      // A candidate is a hint for a person or the repair Agent to look at, never repaired blind.
-      route: route === 'answer' ? (approved.has(row.ruleId) ? 'repair' : 'owner') : row.level === 'candidate' && route === 'repair' ? 'owner' : route,
+      // Content candidates (listening cut, paragraph split) go to repair too: the repair command
+      // checks them against the audio or source and skips what it cannot confirm, and only those
+      // skipped ones reach the Owner (Owner 2026-12-10: 内容问题派给返修). Answers stay gated.
+      route: route === 'answer' ? (approved.has(row.ruleId) && row.level === 'fail' ? 'repair' : 'owner') : route,
       ...(row.detail ? { detail: row.detail } : {}),
     }
     const key = keyOf(finding)

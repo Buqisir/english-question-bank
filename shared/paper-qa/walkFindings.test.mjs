@@ -13,7 +13,7 @@ test('rules route by root cause: paper content to repair, site code to a ticket'
   assert.deepEqual(routeOf('X9.something-new'), { rootCause: 8, route: 'owner' })
 })
 
-test('answer changes repair only when the Owner allowed that rule; candidates go to a person', () => {
+test('answer changes repair only when the Owner allowed that rule; content candidates go to repair', () => {
   const rows = [
     { ruleId: 'A1.grammar-answer-capitalized-mid-sentence', level: 'fail', source: '答案', excerpt: '60 Compared' },
     { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: 'said, "Go' },
@@ -24,8 +24,8 @@ test('answer changes repair only when the Owner allowed that rule; candidates go
   const asked = buildWalkFindings({ paperId: 'p', rows })
   assert.equal(asked.findings.length, 4, 'the same finding twice is one entry')
   assert.equal(asked.findings.find((f) => f.ruleId.startsWith('A1')).route, 'owner')
-  assert.equal(asked.findings.find((f) => f.ruleId.startsWith('W8')).route, 'owner')
-  assert.deepEqual(asked.counts, { fail: 3, candidate: 1, repair: 1, owner: 2, codeTicket: 1 })
+  assert.equal(asked.findings.find((f) => f.ruleId.startsWith('W8')).route, 'repair')
+  assert.deepEqual(asked.counts, { fail: 3, candidate: 1, repair: 2, owner: 1, codeTicket: 1 })
   assert.equal(asked.clean, false)
 
   const allowed = buildWalkFindings({ paperId: 'p', rows, approvedAnswerRules: ['A1.grammar-answer-capitalized-mid-sentence'] })
@@ -75,4 +75,20 @@ test('a space between a blank number and its mark is the blank renderer, not the
     { ruleId: 'T3.space-before-punctuation', level: 'fail', source: '网页', excerpt: 'he looked at him , and said so' },
   ] })
   assert.deepEqual(report.findings.map((f) => f.route).sort(), ['code-ticket', 'repair'])
+})
+
+test('renderer spacing and known false positives do not reach repair (太原二模 2026-12-10)', () => {
+  const report = buildWalkFindings({ paperId: 'p', rows: [
+    { ruleId: 'T3.option-label-spacing', level: 'fail', source: '网页', excerpt: 'last paragraph? A.Trendy products' },
+    { ruleId: 'T2.em-dash-in-english', level: 'fail', source: 'answerOnly', excerpt: '写作示例： Wait — had I forgotten' },
+    { ruleId: 'T2.em-dash-in-english', level: 'fail', source: '网页', excerpt: 'he said — and left' },
+    { ruleId: 'L1.sound-before-first-word', level: 'candidate', source: '听力', excerpt: 'listening-text-8：开头首词前有 0.45 秒人声' },
+    { ruleId: 'S1.paragraph-split', level: 'candidate', source: '网页', excerpt: 'story-inspired ⏎ artworks' },
+  ] })
+  const route = (id, source) => report.findings.find((f) => f.ruleId === id && (!source || f.source === source))?.route
+  assert.equal(route('T3.option-label-spacing'), 'code-ticket')
+  assert.equal(route('T2.em-dash-in-english', 'answerOnly'), undefined)
+  assert.equal(route('T2.em-dash-in-english', '网页'), 'repair')
+  assert.equal(route('L1.sound-before-first-word'), 'repair')
+  assert.equal(route('S1.paragraph-split'), 'repair')
 })
