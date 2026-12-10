@@ -94,8 +94,7 @@ for (const [name, model] of [['listening', national], ['guangdong', gd], ['stand
   for (const page of pages) assert.ok(page.used <= height + 0.01, `${name} page overflows: ${page.used} > ${height}`)
   assert.ok(layout.linePitchSteps.includes(fit.linePitch), name)
   if (layout.id === 'national') assert.ok(fit.linePitch >= NATIONAL_LINE_PITCH_LAST, name)
-  const kinds = pages.flatMap(page => page.blocks.map(block => block.kind))
-  assert.equal(kinds.includes('zone'), false, name)
+  const kinds = pages.flatMap(page => page.blocks.map(block => block.kind)).filter(kind => kind !== 'zone')
   assert.deepEqual(kinds.slice(0, 3), ['choices', 'banner', 'blanks'], name)
   const continuation = pages.flatMap(page => page.blocks).filter(block => block.kind === 'writing' && block.section.kind === 'continuation')
   for (const block of continuation) assert.equal(block.rows.length % layout.continuationLinesPerParagraph, 0, name)
@@ -107,6 +106,8 @@ for (const [name, model] of [['listening', national], ['guangdong', gd], ['stand
   console.log(`PASS ${name}: ${model.layout}, ${model.choices.length} choices, ${pages.length} faces, line ${fit.linePitch} mm${fit.compact ? ' (compact)' : ''}`)
 }
 assert.deepEqual(packAnswerSheet(gd).fit, { compact: false, linePitch: GUANGDONG_LINE_PITCH })
+// 广东式 face 2: the 「请勿作答」 zone on top, then 写作第二节 (as on the original sheet).
+assert.deepEqual(packAnswerSheet(gd).pages[1].blocks.map(block => block.kind), ['zone', 'writing'])
 // The planning thread's floor: these samples stay at 9 mm or more.
 for (const model of [national, standard, cq]) assert.ok(packAnswerSheet(model).fit.linePitch >= NATIONAL_LINE_PITCH_9_0)
 assert.equal(ANSWER_SHEET_LAYOUTS.guangdong.applicationLines, 10)
@@ -118,7 +119,6 @@ for (const answer of Object.values(withListening.answerKey?.answers ?? {}).map(e
   assert.equal(html.includes(`>${answer}<`), false)
 }
 assert.ok(html.includes('练习用答题卡'))
-assert.equal(html.includes('请勿在此处作答'), false)
 assert.match(html, /<body class="color-ink"/)
 // 原卡红粉 is an opt-in colour, the layout is unchanged.
 const red = buildAnswerSheetModel(withListening, { color: 'red' })
