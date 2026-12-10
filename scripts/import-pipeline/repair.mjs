@@ -351,18 +351,22 @@ function softPublish(work) {
   if (!revisionId) stop('还没有上传回执，请先运行 push')
   const done = path.join(work, 'soft-publish.json')
   if (existsSync(done)) stop('已经软发布过；结果不明时只读对账，不要重发')
-  writeUploadReceipt(done, { revisionId, startedAt: new Date().toISOString() })
+  const startedAt = new Date().toISOString()
+  writeUploadReceipt(done, { revisionId, startedAt })
   let output
   try {
     output = execFileSync(process.execPath, [path.join(import.meta.dirname, 'review.mjs'), 'soft-publish', request.paperId,
       '--revision', revisionId], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
   } catch (error) {
     // Keep the operationId of an unfinished publication for read-only reconciliation (AGENTS.md UNKNOWN rule).
-    writeUploadReceipt(done, { revisionId, outcome: 'unknown', stdout: error.stdout ?? null, finishedAt: new Date().toISOString() })
+    writeUploadReceipt(done, { revisionId, startedAt, outcome: 'unknown', stdout: error.stdout ?? null, finishedAt: new Date().toISOString() })
     if (error.stdout) console.log(error.stdout)
     throw error
   }
-  writeUploadReceipt(done, { revisionId, outcome: 'done', result: JSON.parse(output), finishedAt: new Date().toISOString() })
+  let result = null
+  try { result = JSON.parse(output) } catch { /* keep the raw output below */ }
+  const outcome = result?.status === 'owner_promotes' ? 'skipped_owner_promotes' : result ? 'done' : 'unknown'
+  writeUploadReceipt(done, { revisionId, startedAt, outcome, result, stdout: result ? null : output, finishedAt: new Date().toISOString() })
   console.log(output)
 }
 
