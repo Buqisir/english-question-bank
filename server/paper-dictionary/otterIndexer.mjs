@@ -123,6 +123,7 @@ export function buildPaperIndex(paper, { match, lemmatize = null }) {
       locator: String(block.id), ...blockParts(block), isCorrect: block.correct ?? null, text: block.raw,
       blockHash: block.hash, sourceSentenceId: block.sourceSentenceId ?? null, sourceTextSha: block.sourceTextSha ?? null,
       ...(block.kind === 'transcript' ? { paragraphId: block.segmentId } : {}),
+      ...(block.aliases?.length ? { aliases: block.aliases.map(String) } : {}),
     })
     const matched = match(paper.paperId, block)
     const words = matched.filter(row => !isPhrase(row, match))

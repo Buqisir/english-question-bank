@@ -141,6 +141,22 @@ try {
   assert(index.listPaperStrays('paper-answer-otter', { viewer: { answers: true } }).some(stray => stray.role === 'answer' && stray.fold === 'zorbling'))
   index.removePaper('paper-answer-otter')
 
+  // A shared option bank is one block; an older annotation naming it per question still applies.
+  const bankPaper = paperFor('paper-bank-otter')
+  bankPaper.groups.push({ groupId: 'group:paper-bank-otter:seven-choices', groupType: 'seven-choices',
+    passage: { paragraphs: [{ paragraphId: 'block:paper-bank-otter:seven-choices:1', text: 'Fine.' }] },
+    optionBank: [{ label: 'A', text: 'They observed the sky.' }],
+    questions: [36, 37].map(number => ({ questionId: `question:paper-bank-otter:${number}`, number, stem: '', options: [], answer: 'A' })) })
+  const bankWrite = index.writeSenseAnnotations([{ paperId: 'paper-bank-otter', groupId: 'group:paper-bank-otter:seven-choices',
+    locator: 'question:paper-bank-otter:37#option=A', sentence: 1, start: 5, end: 13, entryId: 'w:observe',
+    senseId: 'w:observe#s1', surface: 'observed' }], { source: 'legacy', recompute: false })
+  assert.equal(bankWrite.accepted, 1)
+  indexPaper(index, bankPaper, options)
+  const bankRow = index.listPaperOccurrences('paper-bank-otter', {}).rows.find(row => row.surface === 'observed')
+  assert.equal(bankRow.optionLabel, 'A')
+  assert.deepEqual([bankRow.senseId, bankRow.senseSource], ['w:observe#s1', 'legacy'], 'bank annotation applied through its question alias')
+  index.removePaper('paper-bank-otter')
+
   const stats = viewer => index.entryStats(['w:address', 'w:leave', 'w:observation'], { viewer })
   const publicStats = stats(undefined)
   // address: paragraph 1 ("address"), paragraph 2 ("addressed"), stem 21, transcript; the listening stem too.

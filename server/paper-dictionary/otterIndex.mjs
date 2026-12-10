@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS block (
   paper_id TEXT NOT NULL, block_key TEXT NOT NULL, ordinal INTEGER NOT NULL, group_id TEXT NOT NULL,
   group_type TEXT NOT NULL, block_kind TEXT NOT NULL, locator TEXT NOT NULL, paragraph_id TEXT,
   question_id TEXT, option_label TEXT, is_correct INTEGER, text TEXT NOT NULL, block_hash TEXT NOT NULL,
-  source_sentence_id TEXT, source_text_sha TEXT, PRIMARY KEY (paper_id, block_key));
+  source_sentence_id TEXT, source_text_sha TEXT, aliases_json TEXT, PRIMARY KEY (paper_id, block_key));
 CREATE TABLE IF NOT EXISTS occurrence (
   id INTEGER PRIMARY KEY, paper_id TEXT NOT NULL, block_key TEXT NOT NULL, group_id TEXT NOT NULL,
   group_type TEXT NOT NULL, ordinal INTEGER NOT NULL, sentence INTEGER NOT NULL, sentence_start INTEGER NOT NULL,
@@ -219,6 +219,15 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     .get(row.paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId)
   const annotationApplies = (annotation, row, blockHash) => annotation
     && (annotation.block_hash ? annotation.block_hash === blockHash : annotation.surface === row.surface)
+  // A shared option bank (七选五) is one block; older annotations name it once per question
+  // (question:…#option=X), so its aliases are tried after its own locator.
+  const blockAnnotation = (row, block) => {
+    for (const locator of [block.locator, ...(block.aliases ?? [])]) {
+      const annotation = annotationFor({ ...row, groupId: block.groupId, locator })
+      if (annotationApplies(annotation, row, block.blockHash)) return annotation
+    }
+    return null
+  }
 
   // Replace one paper's whole index (blocks, occurrences, strays) in one transaction, apply saved
   // sense annotations by anchor, then recompute every entry the old or new rows touch.
@@ -236,14 +245,14 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
           paper.title, paper.shortTitle, paper.matcherVersion, new Date(now()).toISOString())
       const byKey = new Map()
       const insertBlock = q(`INSERT INTO block (paper_id, block_key, ordinal, group_id, group_type, block_kind, locator,
-        paragraph_id, question_id, option_label, is_correct, text, block_hash, source_sentence_id, source_text_sha)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        paragraph_id, question_id, option_label, is_correct, text, block_hash, source_sentence_id, source_text_sha, aliases_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       for (const block of blocks) {
         byKey.set(block.blockKey, block)
         insertBlock.run(paper.paperId, block.blockKey, block.ordinal, block.groupId, block.groupType, block.blockKind,
           block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
           block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
-          block.sourceSentenceId ?? null, block.sourceTextSha ?? null)
+          block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null)
       }
       // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
       const positions = Map.groupBy(rows, row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end]))
@@ -253,10 +262,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       let group = 0
       for (const candidates of positions.values()) {
         const block = byKey.get(candidates[0].blockKey)
-        const annotated = candidates.map(row => {
-          const annotation = annotationFor({ ...row, paperId: paper.paperId, groupId: block.groupId, locator: block.locator })
-          return annotationApplies(annotation, row, block.blockHash) ? annotation : null
-        })
+        const annotated = candidates.map(row => blockAnnotation({ ...row, paperId: paper.paperId }, block))
         const ambiguous = candidates.some(row => row.ambiguous)
         const settled = ambiguous ? annotated.findIndex(Boolean) : -1
         const keep = settled >= 0 ? [candidates[settled]] : candidates

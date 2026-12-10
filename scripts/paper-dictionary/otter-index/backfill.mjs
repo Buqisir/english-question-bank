@@ -102,27 +102,59 @@ const applied = check.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE sen
 const papersWithLegacy = check.db.prepare('SELECT COUNT(DISTINCT paper_id) AS n FROM sense_annotation').get().n
 const missingPapers = check.db.prepare(`SELECT DISTINCT a.paper_id FROM sense_annotation a
   LEFT JOIN paper_index p ON p.paper_id = a.paper_id WHERE p.paper_id IS NULL`).all().map(row => row.paper_id)
+// 旧标注按块归一：七选五共享选项旧数据按题各记一份（question:…#option=X），新索引是一块，去重后再算。
+const blockOf = new Map()
+for (const block of check.db.prepare(`SELECT b.paper_id, b.block_key, b.group_id, b.locator, b.aliases_json FROM block b
+  JOIN paper_index p ON p.paper_id = b.paper_id WHERE p.status = 'indexed'`).iterate()) {
+  for (const locator of [block.locator, ...JSON.parse(block.aliases_json ?? '[]')]) {
+    blockOf.set(JSON.stringify([block.paper_id, block.group_id, locator]), block.block_key)
+  }
+}
+const settled = new Set()
+for (const row of check.db.prepare(`SELECT paper_id, block_key, sentence, start_cp, end_cp, entry_id, sense_id FROM occurrence
+  WHERE sense_source IN ('legacy', 'legacy-moved')`).iterate()) {
+  settled.add(JSON.stringify([row.paper_id, row.block_key, row.sentence, row.start_cp, row.end_cp, row.entry_id, row.sense_id]))
+}
+const expected = new Map()
+for (const row of check.db.prepare(`SELECT a.* FROM sense_annotation a JOIN paper_index p ON p.paper_id = a.paper_id
+  WHERE p.status = 'indexed' AND a.source IN ('legacy', 'legacy-moved')`).iterate()) {
+  const blockKey = blockOf.get(JSON.stringify([row.paper_id, row.group_id, row.locator])) ?? `missing:${row.locator}`
+  const key = JSON.stringify([row.paper_id, blockKey, row.sentence, row.start_cp, row.end_cp, row.entry_id, row.sense_id])
+  expected.set(key, row.entry_id)
+}
+const perEntry = new Map()
+let found = 0
+for (const [key, entryId] of expected) {
+  const hit = settled.has(key)
+  if (hit) found++
+  const tally = perEntry.get(entryId) ?? { expected: 0, found: 0 }
+  tally.expected++
+  if (hit) tally.found++
+  perEntry.set(entryId, tally)
+}
+// 抽样：在已建索引的卷里有旧判义的词条中等距取 N 个（按 entryId 排序，结果可复现）。
 const sample = []
 const entryDir = path.join(rootDir, 'server/paper-dictionary/otter-data/entries')
-const names = existsSync(entryDir) ? readdirSync(entryDir).filter(n => n.endsWith('.json')).sort() : []
-const step = Math.max(1, Math.floor(names.length / Number(values.sample)))
-for (let at = 0; at < names.length && sample.length < Number(values.sample); at += step) {
-  const entry = JSON.parse(readFileSync(path.join(entryDir, names[at]), 'utf8'))
-  const now = check.entryStats([entry.entryId], { viewer: { staff: true } })[entry.entryId]
-  sample.push({ entryId: entry.entryId, git: entry.counts, index: now ? { gaokao: now.gaokao, mock: now.mock } : null })
+const judged = [...perEntry.keys()].sort()
+const step = Math.max(1, Math.floor(judged.length / Number(values.sample)))
+for (let at = 0; at < judged.length && sample.length < Number(values.sample); at += step) {
+  const entryId = judged[at]
+  const file = path.join(entryDir, `${entryId.replace(/^w:/, 'w-')}.json`)
+  const git = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).counts ?? null : null
+  const now = check.entryStats([entryId], { viewer: { staff: true } })[entryId]
+  sample.push({ entryId, legacyInIndexedPapers: perEntry.get(entryId), git, index: now ? { gaokao: now.gaokao, mock: now.mock } : null })
 }
 // 达标标准（规划线程 2026-12-10 建议，Owner 卡片写明）：无失败卷；已建索引的卷里旧标注套回 ≥ 95%；
-// 抽样词条真题、模拟计数与 git 旧计数各相差不超过 5% 或 2 处。
-const annotationsOfIndexed = check.db.prepare(`SELECT COUNT(*) AS n FROM sense_annotation a
-  JOIN paper_index p ON p.paper_id = a.paper_id WHERE p.status = 'indexed'`).get().n
-const legacyRatio = annotationsOfIndexed ? applied / annotationsOfIndexed : 1
+// 抽样词条在已建索引的卷里：旧判义处数与新索引套回处数相差不超过 5% 或 2 处。
+// git 的 counts 覆盖 git 里全部旧卷，生产当前卷少于它时两者不可比，只随报告列出。
+const legacyRatio = expected.size ? found / expected.size : 1
 const close = (a = 0, b = 0) => Math.abs(a - b) <= Math.max(2, 0.05 * Math.max(a, b))
-const sampleOff = sample.filter(item => !close(item.git?.gaokao, item.index?.gaokao) || !close(item.git?.mock, item.index?.mock))
-const passed = !result.error && result.failed === 0 && legacyRatio >= 0.95 && sampleOff.length === 0
+const sampleOff = sample.filter(item => !close(item.legacyInIndexedPapers.expected, item.legacyInIndexedPapers.found))
+const passed = !result.error && result.failed === 0 && result.indexed + result.skipped > 0 && legacyRatio >= 0.95 && sampleOff.length === 0
 if (values.enable && passed) check.setMeta('index_enabled', '1')
 console.log(JSON.stringify({
   filePath, passed, enabled: Boolean(values.enable && passed), legacyRatio, sampleOff: sampleOff.map(item => item.entryId), seconds: Math.round((Date.now() - started) / 1000), reconcile: result,
-  status: check.status(), legacy: { imported: legacy, moved, dropped, applied, papers: papersWithLegacy, notIndexedPapers: missingPapers },
+  status: check.status(), legacy: { imported: legacy, moved, dropped, applied, expected: expected.size, found, papers: papersWithLegacy, notIndexedPapers: missingPapers },
   sample,
 }, null, 2))
 check.close()
