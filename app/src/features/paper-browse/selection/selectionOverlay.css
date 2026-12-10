@@ -25,7 +25,8 @@
 
 .paper-selection-translate,
 .paper-selection-lookup,
-.paper-selection-analyze {
+.paper-selection-analyze,
+.paper-selection-report {
   appearance: none;
   margin: 0;
   border: 0;
@@ -63,7 +64,8 @@
 }
 
 .paper-selection-translate:hover,
-.paper-selection-lookup:hover {
+.paper-selection-lookup:hover,
+.paper-selection-report:hover {
   background: var(--eqb-color-state-hover);
 }
 
@@ -73,7 +75,8 @@
 
 .paper-selection-translate:active,
 .paper-selection-lookup:active,
-.paper-selection-analyze:active {
+.paper-selection-analyze:active,
+.paper-selection-report:active {
   transform: scale(var(--motion-press-scale));
 }
 
@@ -707,4 +710,10 @@
   .paper-selection-overlay {
     display: none !important;
   }
+}
+
+/* 「报告这里有错」（成员纠错，T3）：不是主动作，用正文次色，和翻译同一种灰态底。 */
+.paper-selection-report {
+  color: var(--eqb-color-text-muted);
+  font-weight: 400;
 }

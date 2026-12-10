@@ -141,10 +141,13 @@ export function usePaperSelectionTranslation({
   paperId,
   consumption,
   hostRef,
+  onReport,
 }: {
   paperId: string
   consumption: WholePaperConsumption | null
   hostRef: { current: HTMLElement | null }
+  /** 「报告这里有错」（成员纠错，T3）：带上选中的原文和它所在的题组。不给就不放这一项。 */
+  onReport?: (input: { groupId: string; quote: string; trigger: HTMLElement | null }) => void
 }) {
   const [status, setStatus] = useState<PaperTranslationStatus | null | undefined>(undefined)
   const [dictionaryStatus, setDictionaryStatus] = useState<PaperDictionaryStatus | null | undefined>(undefined)
@@ -938,12 +941,26 @@ export function usePaperSelectionTranslation({
     window.history.pushState({ otterFromSelection: true }, '', sourceUrl)
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
+  // 选中文字所在的题组（报告这里有错用）。
+  const reportGroupId = (() => {
+    const segment = snapshot?.segments[0]
+    return source?.streams.find(item => item.streamId === segment?.streamId)?.groupId ?? null
+  })()
+  // 多词选区：工具条上直接放「报告这里有错」（单词走查词卡 ⋯ 里那一项）。
+  const canReportSelection = Boolean(onReport && reportGroupId && snapshot && !snapshot.word)
+  const reportSelection = () => {
+    if (!snapshot || !onReport || !reportGroupId) return
+    const quote = snapshot.segments.map(segment => segment.selectedText).join(' ').trim()
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dismissSelection()
+    onReport({ groupId: reportGroupId, quote, trigger })
+  }
   const notebook = snapshot?.word ? (
     <NotebookAddButton paperId={snapshot.paperId} sourceRevision={snapshot.sourceRevision} segment={snapshot.segments[0]} />
   ) : null
   const overlay = !fullEntryOpen && snapshot && phase !== 'idle' && (
     phase === 'dictionary' || phase === 'lookup' || phase === 'sentence-analysis' || status?.enabled
-    || (phase === 'toolbar' && (snapshot.analysisEligible || sentencePhrases))
+    || (phase === 'toolbar' && (snapshot.analysisEligible || sentencePhrases || canReportSelection))
   )
     ? createPortal(
       <SelectionOverlay
@@ -965,6 +982,7 @@ export function usePaperSelectionTranslation({
         showAnalyze={SENTENCE_ANALYSIS_ENABLED && snapshot.analysisEligible && (phase === 'toolbar' || phase === 'lookup')}
         analyzeLabel={snapshot.word ? '分析所在句' : '分析此句'}
         onAnalyze={openSentenceAnalysis}
+        onReport={canReportSelection ? reportSelection : undefined}
         analysis={phase === 'sentence-analysis' ? (
           <SentenceAnalysisCard
             key={`${analysisTarget?.sentenceText || 'selection'}:${analysisState}`}
@@ -1014,6 +1032,12 @@ export function usePaperSelectionTranslation({
             menu={<Menu label="更多查词操作" className="otter-menu" triggerSize="sm" items={[
               ...(SENTENCE_ANALYSIS_ENABLED && snapshot.analysisEligible
                 ? [{ key: 'analyze', label: '分析所在句', onSelect: openSentenceAnalysis, restoreFocus: false }] : []),
+              ...(onReport && reportGroupId ? [{ key: 'report', label: '报告这里有错', restoreFocus: false,
+                onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => {
+                  const quote = snapshot.segments.map(segment => segment.selectedText).join(' ').trim()
+                  dismissSelection()
+                  onReport({ groupId: reportGroupId, quote, trigger })
+                } }] : []),
               { key: 'copy', label: copied ? '已复制词条' : '复制词条', disabled: copyState === 'pending', onSelect: () => {
                 if (!otter) {
                   void copy(dictionaryCopyText(surface, dictionaryResult, shownSense))

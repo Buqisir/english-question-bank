@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { PaperTranslationResultItem } from '../../../services/paperTranslation'
 import { autoUpdate, computePosition, flip, offset, shift, size, type Placement } from '@floating-ui/react-dom'
 import type { ReactNode } from 'react'
-import { Translate, DictionaryLookup, X, RefreshCw, SentenceAnalysis } from '../../../icons'
+import { AlertTriangle, Translate, DictionaryLookup, X, RefreshCw, SentenceAnalysis } from '../../../icons'
 import { CopyFeedbackIcon } from '../../../icons/MotionIcons'
 import { iconMotionInput } from '../../../icons/motionInput'
 import { useClipboardCopy } from '../../../hooks/useClipboardCopy'
@@ -36,6 +36,8 @@ export type SelectionOverlayProps = {
   showAnalyze?: boolean
   analyzeLabel?: string
   onAnalyze?: () => void
+  /** 多词选区工具条上的「报告这里有错」（成员纠错，T3）；单词走查词卡的 ⋯。不给就不放。 */
+  onReport?: () => void
   analysis?: ReactNode
 }
 
@@ -72,6 +74,7 @@ export function SelectionOverlay({
   showAnalyze = false,
   analyzeLabel = '分析此句',
   onAnalyze,
+  onReport,
   analysis,
 }: SelectionOverlayProps) {
   const floatingRef = useRef<HTMLDivElement | null>(null)
@@ -188,7 +191,7 @@ export function SelectionOverlay({
       <div className="paper-selection-live" aria-live="polite">{liveMessage}</div>
       {phase === 'toolbar' || phase === 'lookup' ? (
         <>
-        {(phase === 'lookup' || showTranslate || showAnalyze) && <div className="paper-selection-toolbar">
+        {(phase === 'lookup' || showTranslate || showAnalyze || (phase === 'toolbar' && onReport)) && <div className="paper-selection-toolbar">
           {phase === 'lookup' ? (
             <button
               type="button"
@@ -220,6 +223,17 @@ export function SelectionOverlay({
             >
               <SentenceAnalysis size={16} className="paper-selection-btn-icon" />
               <span>{analyzeLabel}</span>
+            </button>
+          ) : null}
+          {phase === 'toolbar' && onReport ? (
+            <button
+              type="button"
+              className="paper-selection-report"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={onReport}
+            >
+              <AlertTriangle size={16} className="paper-selection-btn-icon" />
+              <span>报告这里有错</span>
             </button>
           ) : null}
         </div>}

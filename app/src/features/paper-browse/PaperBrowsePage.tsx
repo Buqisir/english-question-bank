@@ -55,7 +55,12 @@
  * out of scope per aggregatePaperResults.ts:8-11).
  */
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowLeft, BoardList, BookOpen, ExternalLink, Presentation, RefreshCw, Scissors } from '../../icons'
+import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, Presentation, RefreshCw, Scissors } from '../../icons'
+import { Menu } from '../../shared-ui/Menu.tsx'
+import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
+import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
+import { PaperThanksLine } from '../member-reports/PaperThanksLine.tsx'
+import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -1554,6 +1559,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [lectureAnalysisLoading, setLectureAnalysisLoading] = useState(false)
   // 讲评态下的显式点选；null = 右边不显示解析，等待左边点击。
   const [lectureSelection, setLectureSelection] = useState<LectureSelection | null>(null)
+  // 成员纠错（社区共建 T3）：打开的报告对话框，和提交后演一次的致谢时刻。
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
+  const [reportThanks, setReportThanks] = useState<{ token: string; label: string } | null>(null)
   const [openReadingOverviewGroupIds, setOpenReadingOverviewGroupIds] = useState<Set<string>>(
     () => new Set(),
   )
@@ -1575,10 +1583,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const similarAddPendingRef = useRef(false)
   const scrollerRef = useRef<HTMLDivElement | null>(null)
   const groupDockRef = useRef<HTMLDivElement | null>(null)
+  // openReport 在下面卷子读好以后才有；查词浮条先拿这个引用。
+  const reportOpenerRef = useRef<((groupId: string, trigger: HTMLElement | null, quote?: string) => void) | null>(null)
   const paperSelection = usePaperSelectionTranslation({
     paperId,
     consumption: canonicalConsumption,
     hostRef: scrollerRef,
+    onReport: reviewRevision ? undefined
+      : ({ groupId, quote, trigger }) => reportOpenerRef.current?.(groupId, trigger, quote),
   })
   const dictionaryOpen = Boolean(paperSelection.dictionaryPanel)
   const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
@@ -4971,6 +4983,34 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }))
   const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
+  // 报告问题（社区共建 T3）：当前题组坞的「⋯」和查词浮条的「报告这里有错」都从这里开。
+  // 默认选讲评里选中的那题；录音问题时读播放器当前位置。
+  const openReport = (groupId: string, trigger: HTMLElement | null, quote?: string) => {
+    const group = asset.content.groups[groupId]
+    if (!group) return
+    const questions = group.questionIds.flatMap((questionId) => {
+      const question = asset.content.questions[questionId]
+      return question ? [{
+        questionId,
+        questionNo: question.questionNo,
+        options: question.options?.map(({ label }) => label),
+      }] : []
+    })
+    setReportTarget({
+      paperId,
+      groupId,
+      paperTitle: reportPaperTitle(displayTitle),
+      groupTitle: dockGroups.find(entry => entry.groupId === groupId)?.title ?? group.title ?? '',
+      questions,
+      questionId: lectureSelection?.groupId === groupId ? lectureSelection.questionId : null,
+      quote,
+      listening: group.groupType === 'listening',
+      audioSeconds: () => (activeAudio && activeAudio.currentTime > 0 ? activeAudio.currentTime : null),
+      view: 'paper',
+      trigger,
+    })
+  }
+  reportOpenerRef.current = openReport
   const hasGroupDock = !reviewRevision && Boolean(activeDockGroup)
   const shellLectureOpen = lectureOpen || Boolean(paperSelection.dictionaryPanel)
   const showGroupDock = pickingGroups && Boolean(activeDockGroup)
@@ -4983,6 +5023,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         && <MarkMistakesDialog key={notebookSourceKey} selection={mistakeSelection} onClose={() => setMistakeSelection(null)}
           onSaved={(message, recorded) => setNotebookReceipt({ key: notebookSourceKey, message,
             listen: recorded[0] && { paperId: mistakeSelection.paperId, questionId: recorded[0].questionId } })} />}
+      {reportTarget && <ReportProblemDialog key={`${reportTarget.paperId}:${reportTarget.groupId}`} target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onSubmitted={({ id, label }) => {
+          setReportTarget(null)
+          setReportThanks({ token: `${id}:${Date.now()}`, label })
+        }} />}
+      <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label}
+        onClose={() => setReportThanks(null)} />
       {notebookSourceKey && <Toast message={notebookReceipt?.key === notebookSourceKey ? notebookReceipt.message : null}
         kind="success" token={notebookReceipt} duration={notebookReceipt?.listen ? 8000 : 5000} onClose={() => setNotebookReceipt(null)}
         action={notebookReceipt?.listen && onOpenMistake ? { label: '去听一遍', onClick: () => {
@@ -5076,6 +5124,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             )}
           </div>
           </VerifiedPaperFontScope>
+          {/* 卷底致谢（社区共建 C3）：修好且已上线的成员纠错，按人数，不点名。 */}
+          {!reviewRevision && <PaperThanksLine paperId={paperId} />}
             {/*
               刀 2 修复轮 ②: 七选五衔接句高亮覆盖层。渲染条件与 hook 的
               `enabled` 同款门控（panelGroupModel?.kind === 'sevenChoices'）
@@ -5202,6 +5252,17 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               )}
             </div>
           ))}
+          <Menu
+            label="更多"
+            triggerClassName="paper-browse-group-dock-more"
+            items={[{
+              key: 'report',
+              label: '报告问题',
+              icon: <AlertTriangle size={16} aria-hidden="true" />,
+              restoreFocus: false,
+              onSelect: (_event, trigger) => openReport(activeDockGroup.groupId, trigger),
+            }]}
+          />
           <span className="paper-browse-group-dock-divider" aria-hidden="true" />
           <Button
             tone="strong"

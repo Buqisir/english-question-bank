@@ -1,0 +1,124 @@
+/* 致谢时刻（ThanksMoment.tsx）。颜色、间距、圆角、影子只用 tokens.css 的变量；
+ * 卡片的出现和离开走全站动效角色（「出现 · 自己占一块的」「离开」），手里东西升起是签名时刻（motion-signature）。 */
+
+/* float：和底部提示同一个位置（视口底部正中，离底 24；窄屏离底 16 加安全区），层级同提示（32）。 */
+.eqb-thanks-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--eqb-space-5);
+  z-index: 32;
+  display: grid;
+  justify-items: center;
+  padding: 0 var(--eqb-space-4);
+  pointer-events: none;
+}
+
+.eqb-thanks {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  min-width: 0;
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-sm);
+  line-height: 20px;
+}
+
+.eqb-thanks--float {
+  width: max-content;
+  max-width: min(420px, 100%);
+  padding: var(--eqb-space-2) var(--eqb-space-4) var(--eqb-space-2) var(--eqb-space-3);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-3);
+  pointer-events: auto;
+  overflow: hidden;
+  transition:
+    opacity var(--motion-dismiss),
+    transform var(--motion-dismiss);
+}
+
+.eqb-thanks--float[data-visible='false'] {
+  opacity: 0;
+  transform: translateY(calc(var(--motion-reveal-shift) * 2));
+}
+
+.eqb-thanks--float[data-visible='true'] {
+  transition:
+    opacity var(--motion-reveal-panel),
+    transform var(--motion-reveal-panel);
+}
+
+/* inline：嵌在调用处，没有自己的底和影子；入场只淡入。 */
+.eqb-thanks--inline {
+  padding: var(--eqb-space-2) 0 0;
+  transition: opacity var(--motion-reveal-panel);
+}
+
+.eqb-thanks--inline[data-visible='false'] {
+  opacity: 0;
+}
+
+/* 獭獭：72px 高（不小于 48px，BRAND.md 第 126 条）。半身底下那条浅色水面收在卡片里，不碰圆角。 */
+.eqb-thanks-figure {
+  flex: none;
+  display: block;
+  height: 72px;
+  align-self: flex-end;
+}
+
+.eqb-thanks-figure > svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+.eqb-thanks-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eqb-thanks-line {
+  font-weight: 500;
+}
+
+.eqb-thanks-detail {
+  color: var(--eqb-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* motion-signature：致谢时刻（2026-12-10 Owner 同意新建）。手里那样东西从爪子后面升起一小段，只演一次，
+ * 不循环、不回弹；在卡片淡入以后开始（160ms），共约 1 秒。SVG 里 CSS 位移的单位是图的用户坐标（半身高 715）。 */
+.eqb-thanks[data-play='full'] .eqb-thanks-figure #held {
+  /* motion-signature：致谢时刻，签名时刻自定时长（BRAND.md 第 132 条），token-exempt */
+  animation: eqb-thanks-rise 700ms var(--ease-out) 160ms both; /* token-exempt */
+}
+
+@keyframes eqb-thanks-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .eqb-thanks-region {
+    bottom: calc(var(--eqb-space-4) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 减少动态效果：只有静态画面和文字（组件也会直接走 still，这里再兜一层）。 */
+@media (prefers-reduced-motion: reduce) {
+  .eqb-thanks .eqb-thanks-figure #held {
+    animation: none;
+  }
+}

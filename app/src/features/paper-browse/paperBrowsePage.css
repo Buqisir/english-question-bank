@@ -2145,6 +2145,13 @@
   bottom: 84px;
 }
 
+/* 致谢时刻（报告问题以后）和底部提示一样让开窄屏的题组坞。 */
+@media (max-width: 1439.98px) {
+  body:has(.paper-browse-page--group-dock) .eqb-thanks-region {
+    bottom: 84px;
+  }
+}
+
 /* 当前题组沿用纸上的虚线边界。 */
 .paper-browse-group-card[data-dock-active="true"] > .paper-browse-scissor-line,
 .paper-browse-group-card--writing[data-dock-active="true"] .pi-writing-section + *::before {
@@ -2266,6 +2273,8 @@
     padding: 0;
   }
   .paper-browse-group-dock-divider { display: none; }
+  /* 竖排时「⋯」（报告问题）居中，和上面的键对齐。 */
+  .paper-browse-group-dock-more { align-self: center; }
 }
 @media (max-width: 1439.98px) {
   /* Keep the same scroller when the dock gives way to lecture or dictionary. */
