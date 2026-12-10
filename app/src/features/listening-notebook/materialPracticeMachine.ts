@@ -34,7 +34,12 @@ export type MaterialPracticeState = {
   /** 分享页正在取答案。 */
   unlocking: boolean
   unlockFailed: boolean
+  /** 这一次练习（数据底座的 practice_sessions）：从开始作答到核对；重做是新的一次。 */
+  session: PracticeSession
 }
+
+/** id、startedAt 由调用方给（状态机不碰随机数和时钟）。 */
+export type PracticeSession = { id: string; startedAt: string; plays: number }
 
 export type MaterialPracticeEvent =
   | { type: 'pick'; index: number; optionId: string }
@@ -45,7 +50,7 @@ export type MaterialPracticeEvent =
   | { type: 'unlockFailed' }
   /** checking：核对答案（选了的记为已核对）；false 是「不作答，直接看原文和解析」。 */
   | { type: 'openReview'; checking: boolean }
-  | { type: 'redo' }
+  | { type: 'redo'; session: { id: string; startedAt: string } }
   /** sentence：这道题证据句的序号，找不到时不动原文位置。 */
   | { type: 'select'; id: string; sentence: number | undefined }
   | { type: 'deselect' }
@@ -57,8 +62,10 @@ export type MaterialPracticeEvent =
   | { type: 'snap'; snap: DockedSheetSnap }
   /** 手机上从最低档听原句：面板升到半屏。 */
   | { type: 'raiseSheet' }
+  /** 作答阶段从头播了一遍整段。 */
+  | { type: 'played' }
 
-export function initialMaterialPractice(answers: readonly AnswerState[]): MaterialPracticeState {
+export function initialMaterialPractice(answers: readonly AnswerState[], session: { id: string; startedAt: string }): MaterialPracticeState {
   const phase: MaterialPhase = answers.every(answer => answer.checked) ? 'review' : 'answer'
   return {
     phase, answers: [...answers], unlimited: false, heardOnce: false,
@@ -67,6 +74,7 @@ export function initialMaterialPractice(answers: readonly AnswerState[]): Materi
     focusWrong: phase === 'review',
     dictating: null, dictationCompared: false, snap: 'half', reviewedSentence: null,
     unlocking: false, unlockFailed: false,
+    session: { ...session, plays: 0 },
   }
 }
 
@@ -94,7 +102,7 @@ export function materialPracticeReducer(state: MaterialPracticeState, event: Mat
     case 'redo':
       return {
         ...state, answers: state.answers.map(() => ({ choice: null, checked: false })), heardOnce: false,
-        selected: null, dictating: null, phase: 'answer',
+        selected: null, dictating: null, phase: 'answer', session: { ...event.session, plays: 0 },
       }
     case 'select':
       return { ...state, selected: event.id, reviewedSentence: event.sentence === undefined ? state.reviewedSentence : { index: event.sentence } }
@@ -110,6 +118,8 @@ export function materialPracticeReducer(state: MaterialPracticeState, event: Mat
       return state.dictationCompared === event.compared ? state : { ...state, dictationCompared: event.compared }
     case 'snap':
       return state.snap === event.snap ? state : { ...state, snap: event.snap }
+    case 'played':
+      return state.phase === 'answer' ? { ...state, session: { ...state.session, plays: state.session.plays + 1 } } : state
     case 'raiseSheet':
       return state.snap === 'peek' ? { ...state, snap: 'half' } : state
   }

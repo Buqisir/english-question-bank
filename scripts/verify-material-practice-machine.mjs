@@ -10,18 +10,23 @@ const blank = { choice: null, checked: false }
 const run = (state, ...events) => events.reduce(step, state)
 
 // Opening: answer phase unless every question was already checked; review opens on focusWrong.
-let state = initialMaterialPractice([blank, blank])
+const session = { id: 's1', startedAt: '2026-12-10T00:00:00Z' }
+let state = initialMaterialPractice([blank, blank], session)
 assert.equal(state.phase, 'answer')
 assert.equal(state.focusWrong, false)
-const reopened = initialMaterialPractice([{ choice: 'a', checked: true }, { choice: 'b', checked: true }])
+const reopened = initialMaterialPractice([{ choice: 'a', checked: true }, { choice: 'b', checked: true }], session)
 assert.equal(reopened.phase, 'review')
 assert.equal(reopened.focusWrong, true, 'reopening a checked material lands on the first wrong question')
-assert.equal(initialMaterialPractice([{ choice: 'a', checked: true }, blank]).phase, 'answer')
+assert.equal(initialMaterialPractice([{ choice: 'a', checked: true }, blank], session).phase, 'answer')
+assert.deepEqual(state.session, { ...session, plays: 0 })
 
 // Picking only touches its own question and keeps it unchecked.
 const picked = run(state, { type: 'pick', index: 1, optionId: 'q2:B' })
 assert.deepEqual(picked.answers, [blank, { choice: 'q2:B', checked: false }])
 assert.deepEqual(changedAnswers(state.answers, picked.answers), [1], 'only the picked answer is re-saved')
+
+// Plays from the start are counted in the answer phase only.
+assert.equal(run(picked, { type: 'played' }, { type: 'played' }).session.plays, 2)
 
 // Exam-style single play: capped after hearing once unless unlimited.
 state = run(picked, { type: 'heardOnce' })
@@ -65,14 +70,16 @@ review = run(review, { type: 'dictationCompared', compared: true }, { type: 'clo
 assert.equal(review.dictating, null)
 
 // Redo blanks every answer with fresh objects, forgets the single play and returns to answering.
-const redone = run(review, { type: 'redo' })
+const redone = run({ ...review, session: { ...session, plays: 3 } }, { type: 'redo', session: { id: 's2', startedAt: 't2' } })
 assert.equal(redone.phase, 'answer')
 assert.equal(redone.heardOnce, false)
 assert.equal(redone.selected, null)
 assert.equal(redone.dictating, null)
 assert.deepEqual(redone.answers, [blank, blank])
+assert.deepEqual(redone.session, { id: 's2', startedAt: 't2', plays: 0 }, 'redo starts a new practice session')
+assert.equal(run(checked, { type: 'played' }), checked, 'plays are not counted in review')
 assert.deepEqual(changedAnswers(review.answers, redone.answers), [0, 1], 'redo re-saves every question')
-assert.deepEqual(changedAnswers(redone.answers, run(redone, { type: 'redo' }).answers), [0, 1], 'a second redo saves again')
+assert.deepEqual(changedAnswers(redone.answers, run(redone, { type: 'redo', session }).answers), [0, 1], 'a second redo saves again')
 
 // Share-page unlock flags.
 let unlock = run(state, { type: 'unlockStart' })

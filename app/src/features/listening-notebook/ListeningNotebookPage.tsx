@@ -10,6 +10,7 @@ import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { moveNotebookItem, NotebookError, notebookErrorCopy, readNotebook, removeNotebookItem, restoreNotebookItem, type NotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
 import { practiceUnits, type AnswerState } from './practiceUnits'
+import { readUnitProgress, unitProgressOf, withCheck, type UnitProgress } from './unitProgress'
 import { NotebookShareDialog } from './NotebookShareDialog'
 import './listeningNotebook.css'
 
@@ -80,6 +81,23 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
     })
     return () => { current = false }
   }, [notebookId, userId, attempt, retryRead])
+
+  // 每段材料练过几次（服务器进度，换设备不丢）。读不到就不显示，不挡题本。
+  const [progress, setProgress] = useState<Map<string, UnitProgress> | null>(null)
+  const itemIds = data?.items.map(item => item.id).sort().join(',') ?? ''
+  useEffect(() => {
+    if (!userId || !notebookId || !itemIds) return
+    const controller = new AbortController()
+    void readUnitProgress(notebookId, controller.signal).then(result => {
+      if (!result || controller.signal.aborted) return
+      // 刚核对、发件箱还没送到时，本页记的那次比服务器新：取次数多的。
+      setProgress(previous => new Map([...result].map(([id, value]) => {
+        const local = previous?.get(id)
+        return [id, local && local.sessions > value.sessions ? local : value]
+      })))
+    })
+    return () => controller.abort()
+  }, [userId, notebookId, itemIds])
 
   useEffect(() => {
     onReturnContentReady?.(data ? 'ready' : problem || !userId || !notebookId ? 'unavailable' : 'pending')
@@ -210,6 +228,15 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
             .sort((a, b) => a.position - b.position) })
           void ensurePaperFonts(added).catch(() => {})
         } }}
+        progress={progress ?? undefined}
+        onUnitChecked={(unit, attempts) => {
+          const wrongs = attempts.filter(({ entry, choice }) => entry.question.answer && choice !== entry.question.answer).length
+          setProgress(previous => {
+            if (!previous) return previous
+            const next = withCheck(unitProgressOf(previous, unit), attempts.length, wrongs, new Date().toISOString())
+            return new Map([...previous, ...unit.items.map(item => [item.id, next] as const)])
+          })
+        }}
         audioBlocked={busy?.operation === 'remove' && current.items.some(item => busy.ids.includes(item.id))}
         renderUnitActions={(unit, row) => {
           const ids = unit.items.map(item => item.id)
