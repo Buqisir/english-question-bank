@@ -306,6 +306,7 @@ const registry = {
   'scripts/verify-otter-index.mjs',
   'scripts/verify-otter-incremental.mjs',
   'scripts/verify-otter-stat-deltas.mjs',
+  'scripts/verify-passage-locate.mjs',
   'scripts/verify-paper-vocabulary.mjs',
   'scripts/verify-otter-sense-queue.mjs',
   'scripts/verify-stray-word.mjs',

@@ -32,11 +32,14 @@ import {
 import { fetchGroupSearch } from '../services/groupSearch.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { errorCopy, errorText } from '../features/shared/errorCopy.ts'
+import { isPassageLocateQuery } from '../../../shared/passage-locate/fingerprint.mjs'
+import { locatePassage } from '../services/passageLocate.ts'
+import { passageLocateHits } from './passageLocateHits.ts'
 
 export type ConciergeDeskState =
   | { kind: 'empty' }
-  | { kind: 'loading'; query: string }
-  | { kind: 'results'; hits: ConciergeSearchHit[]; assistantMessage: string; query: string; usedFallback: boolean; fallbackReason?: string; hints?: ConciergeSearchHints }
+  | { kind: 'loading'; query: string; mode?: 'locate' }
+  | { kind: 'results'; hits: ConciergeSearchHit[]; assistantMessage: string; query: string; usedFallback: boolean; fallbackReason?: string; hints?: ConciergeSearchHints; mode?: 'locate' }
   | { kind: 'clarification'; question: string; assistantMessage: string; pendingQuery: string }
   | { kind: 'error'; message: string; query: string }
 
@@ -45,6 +48,8 @@ export type UseConciergeDeskInput = {
   questionGroups: QuestionGroupCard[]
   /** Test seam — replace network call. */
   searchOverride?: typeof runConciergeSearch
+  /** Test seam — replace the 找原卷 network call. */
+  locateOverride?: typeof locatePassage
 }
 
 /** View slice of the 取题流: read-only render input for ConciergeDesk. */
@@ -113,8 +118,10 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
   }, [latestGroupById, state])
   const paperResults = useMemo(() => aggregatePaperResults(liveHits), [liveHits])
 
+  // 找原卷（F1）不自动展开：收着的卷行才显示命中的原文句子，展开后换成整卷篇章列表。
+  const locateResults = state.kind === 'results' && state.mode === 'locate'
   useEffect(() => {
-    if (paperResults.length === 1) {
+    if (paperResults.length === 1 && !locateResults) {
       const onlyKey = paperResults[0].key
       if (lastAutoExpandKeyRef.current !== onlyKey) {
         lastAutoExpandKeyRef.current = onlyKey
@@ -125,7 +132,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
     // Multi-bucket / empty → forget the auto-expand sentinel so a future
     // single-bucket search can auto-open again.
     lastAutoExpandKeyRef.current = null
-  }, [paperResults])
+  }, [paperResults, locateResults])
 
   const togglePaper = useCallback((paperKey: string) => {
     // Toggle: if already expanded, collapse; otherwise switch to this one.
@@ -142,9 +149,20 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
         clearExpansion()
         return
       }
-      setState({ kind: 'loading', query: trimmed })
+      // 贴来一段英文（≥ 8 个英文词）：先按原文找原卷（F1）。侧库没开或还在建时照旧找题。
+      const locate = !pendingQuery && isPassageLocateQuery(trimmed)
+      setState(locate ? { kind: 'loading', query: trimmed, mode: 'locate' } : { kind: 'loading', query: trimmed })
       clearExpansion()
       try {
+        if (locate) {
+          const located = await (input.locateOverride || locatePassage)(trimmed)
+          if (requestId !== searchRequestRef.current) return
+          if (located.state === 'ready') {
+            setState({ kind: 'results', mode: 'locate', hits: passageLocateHits(located, latestGroupById), assistantMessage: '',
+              query: trimmed, usedFallback: false })
+            return
+          }
+        }
         const search = input.searchOverride || runConciergeSearch
         const outcome: ConciergeSearchOutcome = await search({
           intent: trimmed,
@@ -189,6 +207,8 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
       clearExpansion,
       input.questionGroups,
       input.searchOverride,
+      input.locateOverride,
+      latestGroupById,
     ],
   )
 

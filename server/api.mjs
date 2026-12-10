@@ -46,6 +46,8 @@ import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './p
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
 import { forbidMainThreadOtterWrites } from './paper-dictionary/otterIndex.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
+import { createPassageLocateService } from './search/passageLocateService.mjs'
+import { createPassageLocateRoutes } from './search/passageLocateRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
@@ -207,6 +209,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
     }
     try {
       step('otter', () => otterIndexService.schedule())
+      step('passageLocate', () => passageLocateService.schedule())
       step('similar', () => similarQuestionsStore.invalidate()) // also drops the vector snapshot
       step('vectors', () => similarVectorStore.rewarm())
       // Search phrases are re-checked against the newly published profiles (BUB-382).
@@ -560,6 +563,9 @@ forbidMainThreadOtterWrites()
 const otterIndexService = createOtterIndexService({ rootDir, openDatabase, paperAssetsDir, bankDbPath: dbPath })
 serverContext.otterIndex = otterIndexService.index
 otterIndexService.start()
+// 贴一段英文找原卷（F1）：发布后对账的片段指纹侧库，QUESTION_BANK_PASSAGE_LOCATE_ENABLED=1 才启用。
+const passageLocateService = createPassageLocateService({ rootDir, openDatabase, paperAssetsDir })
+passageLocateService.start()
 serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -631,6 +637,7 @@ const serverRoutes = [
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),
   ...createPaperDictionaryRoutes(),
+  ...createPassageLocateRoutes({ getService: () => passageLocateService, sharedState: runtimeState() }),
   ...createSenseQueueRoutes({ rootDir }),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
