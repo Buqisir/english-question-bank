@@ -57,6 +57,7 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, BoardList, BookOpen, ExternalLink, Presentation, RefreshCw, Scissors } from '../../icons'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
+import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -613,6 +614,9 @@ export function hasExplicitLectureIntent({
 }: Pick<PaperBrowsePageProps, 'focusGroupId' | 'lecture'>): boolean {
   return lecture === true
 }
+
+// 比它窄的屏，讲评栏放进底部停靠面板（和听力题本 MaterialPractice 的 WIDE 同一条线）。
+const LECTURE_SHEET_MAX_WIDTH = 900
 
 function cssAttr(value: string): string {
   if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
@@ -1582,6 +1586,29 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   })
   const dictionaryOpen = Boolean(paperSelection.dictionaryPanel)
   const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
+  // 窄屏（<900，手机和竖着的小平板）讲评栏改放共享底部停靠面板（DockedSheet）：原来是 92vw 宽的抽屉，
+  // 没选题时一整屏「选一道题看讲评」盖住卷面，点不到题（走查线程 12-10 线上自测报的）。
+  // 没选题时停在收起档，只露一行提示；选了题自动拉到半屏，上半屏仍是卷面。
+  const [lectureSheetViewport, setLectureSheetViewport] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia(`(min-width: ${LECTURE_SHEET_MAX_WIDTH}px)`).matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${LECTURE_SHEET_MAX_WIDTH}px)`)
+    const sync = (): void => setLectureSheetViewport(!mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  const lectureSheet = lectureOpen && lectureSheetViewport
+  const [lectureSheetSnap, setLectureSheetSnap] = useState<DockedSheetSnap>('peek')
+  const lectureSheetPanelRef = useRef<HTMLElement | null>(null)
+  const lectureSheetSelectionKey = lectureSelection ? `${lectureSelection.groupId}|${lectureSelection.questionId ?? ''}` : ''
+  const [lectureSheetSeenKey, setLectureSheetSeenKey] = useState('')
+  if (lectureSheetSelectionKey !== lectureSheetSeenKey) {
+    // 换了题：收着就拉到半屏（render 里比对上一次的题，照 React 文档「根据 props 调整 state」的写法，不用 effect）。
+    setLectureSheetSeenKey(lectureSheetSelectionKey)
+    if (lectureSheetSelectionKey && lectureSheetSnap === 'peek') setLectureSheetSnap('half')
+  }
   // CR D-MF1：活跃沉降巡检的退场把手——scrollToAnchor 重入时先退旧循环
   // 再起新的（桌面端连点 rail 项不触发 wheel/touch/keydown，若无此把手
   // 两个循环并存互抢滚动打 ping-pong）。
@@ -4901,7 +4928,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const fontScope = `${paperId}:${reviewRevision ?? ''}`
   const gateLectureFonts = lectureOpen && !loading && !error && Boolean(asset)
   useLecturePaperFonts(lecturePaperRef, gateLectureFonts, fontScope, setLecturePaperFontError)
-  useLecturePaperFonts(rightPanelRef, gateLectureFonts && !paperSelection.dictionaryPanel, fontScope, setLectureRailFontError)
+  useLecturePaperFonts(rightPanelRef, gateLectureFonts && !paperSelection.dictionaryPanel && !lectureSheet, fontScope, setLectureRailFontError)
+  useLecturePaperFonts(lectureSheetPanelRef, gateLectureFonts && !paperSelection.dictionaryPanel && lectureSheet, fontScope, setLectureRailFontError)
 
   if (loading) {
     return (
@@ -4975,7 +5003,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const shellLectureOpen = lectureOpen || Boolean(paperSelection.dictionaryPanel)
   const showGroupDock = pickingGroups && Boolean(activeDockGroup)
   return (
-    <div className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}`}>
+    <div className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}${lectureSheet ? ' paper-browse-page--lecture-sheet' : ''}${lectureSheet && lectureSheetSnap !== 'peek' ? ' paper-browse-page--lecture-sheet-raised' : ''}`}>
       {notebookSelection?.sourceKey === notebookSourceKey
         && <AddNotebookDialog key={notebookSourceKey} selection={notebookSelection} onClose={() => setNotebookSelection(null)}
           onAdded={message => setNotebookReceipt({ key: notebookSourceKey, message })} />}
@@ -5104,10 +5132,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         </div>
         {paperSelection.dictionaryPanel ?? (lectureOpen && (
           <aside className="paper-browse-lecture-panel" aria-label="讲评" ref={rightPanelRef}>
-            {renderLecturePanel()}
+            {lectureSheet ? null : renderLecturePanel()}
             {lectureRailFontError && <p className="paper-browse-lecture-empty" role="alert" data-paper-ui="">{lectureRailFontError}</p>}
           </aside>
         ))}
+        {!paperSelection.dictionaryPanel && lectureSheet && (
+          <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap} className="paper-browse-lecture-sheet"
+            hints={{ peek: lectureSelection ? '上拉看讲评' : '点卷面上的题看讲评' }}>
+            <section className="paper-browse-lecture-panel paper-browse-lecture-panel--sheet" ref={lectureSheetPanelRef}>{renderLecturePanel()}</section>
+          </DockedSheet>
+        )}
         {/*
           刀 2 修复轮 ③: 阅读跨栏证据动线 —— import-only 复用解析页 harness
           同款 `PaperIntelligenceEvidenceLine`（geometry 只 import 不改）。

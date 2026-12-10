@@ -2333,3 +2333,37 @@
 .paper-browse-shell [data-pending-lecture-paper-font] {
   visibility: hidden;
 }
+
+/* ─── 窄屏讲评：共享底部停靠面板（DockedSheet，<900px） ───
+ * 原来 <1440 一律是 92vw 宽的右侧抽屉，手机上没选题时一整屏空态盖住卷面（走查线程 12-10 报）。
+ * 窄屏改由 PaperBrowsePage 把讲评内容放进 DockedSheet（收起 / 半屏 / 全屏），这里只把栏自己的抽屉样子去掉。
+ * 覆盖：.eqb-docked-sheet .paper-browse-lecture-panel（0,2,0）盖过上面 ≤1439.98px 的 fixed 抽屉（0,1,0）。 */
+/* 窄屏时右栏那个空 aside 不出（内容在停靠面板里）。 */
+.paper-browse-page--lecture-sheet .paper-browse-shell > .paper-browse-lecture-panel {
+  display: none;
+}
+
+.eqb-docked-sheet .paper-browse-lecture-panel {
+  position: static;
+  width: auto;
+  height: auto;
+  z-index: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  padding: 0 0 var(--eqb-space-4);
+}
+
+/* 停靠面板不挡后面的卷面，蒙层也不要；草稿卷浮丸会压在面板上，讲评开着时先不放。 */
+.paper-browse-page--lecture-sheet .paper-browse-lecture-backdrop,
+.paper-browse-page--lecture-sheet > .basket-chip {
+  display: none;
+}
+
+/* 停靠面板拉到半屏 / 全屏时，顶栏只留第一行（返回 + 卷名），第二行起的页面按钮和审核行先收起，
+ * 卷面可见区从约四分之一回到四成多（iPhone 13：顶栏 214px → 48px）；面板落回一行时按钮回来。 */
+.paper-browse-page--lecture-sheet-raised > .topbar .topbar-actions,
+.paper-browse-page--lecture-sheet-raised > .paper-review-controls {
+  display: none;
+}
