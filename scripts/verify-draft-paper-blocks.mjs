@@ -28,9 +28,14 @@ const userDbPath = path.join(tempRoot, 'user-data.sqlite')
 const ID = n => `gsb-${String(n).padStart(16, '0')}`
 const OFFLINE = ID(9)
 // 题库假件：ID(9) 当作已下线，其余在线。答案只在题对象里，显示信息里不该出现。
-const resolveGrammarItems = ids => new Map(ids.map(id => [id, id === OFFLINE ? null : {
+// ID(20+) 当作「名词的数」，其余「谓语动词」（导出分组用）。
+const NOUN = id => Number(id.slice(4)) >= 20
+const resolveGrammarItems = ids => new Map(ids.map(id => [id, id === OFFLINE ? null : NOUN(id) ? {
+  itemId: id, stem: { before: 'There are three ', hint: 'box', after: ' on the desk.' }, facetKey: 'grammar-fill.given.noun.number', route: null,
+  contextKind: 'single', sources: [{ paperId: 'p-2024-x', title: 'p-2024-x', year: 2024, real: true, blankNo: 61 }], answers: ['boxes'], reason: 'three 后用复数', evidence: ['three'],
+} : {
   itemId: id, stem: { before: 'He ', hint: 'go', after: ' home.' }, facetKey: 'grammar-fill.given.verb.finite', route: 'past-context-cue',
-  contextKind: 'single', sources: [], answers: ['went'], reason: 'SECRET-REASON', evidence: [],
+  contextKind: 'single', sources: [], answers: ['went', 'had gone'], reason: 'SECRET-REASON', evidence: [],
 }]))
 
 try {
@@ -65,7 +70,7 @@ try {
   const draftId = first.draftPaper.id
   const b1 = first.draftPaper.blocks[0]
   assert('addBlockToCurrentDraftPaper creates the draft and returns the block', Boolean(draftId) && b1?.id === first.addedBlockId)
-  assert('payload keeps only itemIds (deduped) + answersAtEnd default true', JSON.stringify(b1.payload) === JSON.stringify({ itemIds: [ID(1), ID(2), OFFLINE], answersAtEnd: true }), JSON.stringify(b1.payload))
+  assert('payload keeps only itemIds (deduped) + answersAtEnd + showFacetHeadings default true', JSON.stringify(b1.payload) === JSON.stringify({ itemIds: [ID(1), ID(2), OFFLINE], answersAtEnd: true, showFacetHeadings: true }), JSON.stringify(b1.payload))
   assert('view counts online / offline and labels the block', b1.view.label === '单句语法填空 · 2 道' && b1.view.offlineCount === 1 && b1.view.itemCount === 3, JSON.stringify(b1.view))
   assert('view marks the offline item', b1.view.items.find(entry => entry.itemId === OFFLINE)?.offline === true)
   assert('view never carries answers or reasons', !JSON.stringify(first.draftPaper).includes('SECRET-REASON') && !JSON.stringify(b1.view).includes('"answers"'))
@@ -127,6 +132,66 @@ try {
   throws('another user cannot add to this draft', () => store.addDraftPaperBlock('u2', draftId, { kind: 'grammar-single-blank', payload: { itemIds: [ID(1)] } }), /Draft paper not found/)
   throws('another user cannot delete this block', () => store.deleteDraftPaperBlock('u2', draftId, b1.id), /Draft paper not found/)
   assert('another user does not see the draft', store.listDraftPapers('u2').length === 0)
+
+  // 8. 导出：块自成一部分、题号连续跳过下线、考点小标题、学生卷答案页另起一页、教师卷就地给答案、答案 PDF 一节
+  const exportDraft = store.addBlockToCurrentDraftPaper('u3', { kind: 'grammar-single-blank', payload: { itemIds: [ID(21), ID(1), OFFLINE, ID(22)] } })
+  const exportId = exportDraft.draftPaper.id
+  const blockA = exportDraft.addedBlockId
+  const blockB = store.addDraftPaperBlock('u3', exportId, { kind: 'grammar-single-blank', payload: { itemIds: [ID(3)], answersAtEnd: false } }).addedBlockId
+  const readDraft = () => {
+    const userDb = openUserDatabase({ readOnly: true })
+    try { return store.getDraftPaper({ userDb, bankDb: { close() {} } }, 'u3', exportId) } finally { userDb.close() }
+  }
+  const student = store.buildDraftPrintHtml(readDraft(), { versionType: 'student' })
+  const body = student.slice(student.indexOf('<body'))
+  const sectionCount = (body.match(/<section class="question-group/g) || []).length
+  assert('block-only draft prints (two blocks → two question-group sections)', sectionCount === 2, `sections=${sectionCount}`)
+  assert('block section class is exactly question-group (the pagination DOM contract counts that tag)',
+    (body.match(/<section class="question-group" data-content-block-kind="grammar-single-blank"/g) || []).length === 2)
+  assert('each block is its own part with a continuing part number',
+    body.includes('第一部分 单句语法填空</') && body.includes('第二部分 单句语法填空 · 谓语动词</'), body.slice(0, 600))
+  assert('direction line under the heading', body.includes('阅读下列句子，在空白处填入 1 个适当的单词或括号内单词的正确形式。'))
+  const numbersOf = html => [...html.matchAll(/<span class="qnum">(\d+)\.<\/span>/g)].map(match => Number(match[1]))
+  const questionPart = body.split('data-content-block-answers')[0]
+  assert('numbers continue across blocks and skip the offline item', JSON.stringify(numbersOf(questionPart)) === '[1,2,3,4]', JSON.stringify(numbersOf(questionPart)))
+  const order = [...questionPart.matchAll(/data-content-block-item="([^"]+)"/g)].map(match => match[1])
+  assert('multi-facet block groups by facet (first-seen order) with facet subheadings',
+    JSON.stringify(order) === JSON.stringify([ID(21), ID(22), ID(1), ID(3)])
+    && questionPart.indexOf('名词的数</h3>') > 0 && questionPart.indexOf('谓语动词</h3>') > questionPart.indexOf('名词的数</h3>'), JSON.stringify(order))
+  assert('single-facet block has no facet subheading', (questionPart.split('第二部分')[1] || '').indexOf('</h3>') < 0)
+  assert('blanks use the paper grammar-fill blank classes',
+    questionPart.includes('<span class="print-blank-unit" data-canonical-grammar-fill-unit=""><span class="print-blank print-blank--short"><span class="print-blank-num">1</span></span><span class="print-blank-hint"'))
+  assert('question pages carry no answers', !questionPart.includes('boxes') && !questionPart.includes('SECRET-REASON'))
+  const answerPage = body.split('data-content-block-answers')[1] || ''
+  assert('answer page starts on a new page at the end', /<div class="page-break"><\/div><section class="content-block-answers"/.test(body))
+  assert('answer page lists only answersAtEnd blocks, numbered like the questions',
+    JSON.stringify([...answerPage.matchAll(/content-block-answer-no">(\d+)\./g)].map(match => Number(match[1]))) === '[1,2,3]')
+  assert('answers join alternatives with 「/」, then reason and 考点 · 路线 · 出处',
+    answerPage.includes('went / had gone') && answerPage.includes('three 后用复数') && answerPage.includes('名词的数 · 2024 高考真题 第 61 题')
+    && answerPage.includes('谓语动词 · '), answerPage.slice(0, 800))
+  assert('answer meta never shows an internal paper id', !answerPage.includes('p-2024-x'))
+  const teacher = store.buildDraftPrintHtml(readDraft(), { versionType: 'teacher' })
+  assert('teacher version gives answers in place and no answer page',
+    teacher.includes('【答案】</strong>went / had gone') && !teacher.includes('data-content-block-answers'))
+
+  // 关掉考点小标题 → 照勾的顺序；块前分页
+  store.patchDraftPaperBlock('u3', exportId, blockA, { payload: { itemIds: [ID(21), ID(1), OFFLINE, ID(22)], showFacetHeadings: false } })
+  store.patchDraftPaperBlock('u3', exportId, blockB, { pageBreakBefore: true })
+  const plain = store.buildDraftPrintHtml(readDraft(), { versionType: 'student' })
+  const plainOrder = [...plain.matchAll(/data-content-block-item="([^"]+)"/g)].map(match => match[1])
+  assert('showFacetHeadings false keeps tick order and prints no facet subheading',
+    JSON.stringify(plainOrder) === JSON.stringify([ID(21), ID(1), ID(22), ID(3)]) && !plain.split('data-content-block-answers')[0].includes('名词的数</h3>'), JSON.stringify(plainOrder))
+  assert('pageBreakBefore on a block breaks before its part heading',
+    /<div class="page-break"><\/div>\s*<h2 class="section-header[^>]*>第二部分/.test(plain))
+  const { buildAssembledAnswerOnlyHtml } = await import(path.join(rootDir, 'server/answer-renderer.mjs'))
+  const { renderContentBlockAnswerSection, CONTENT_BLOCK_ANSWER_CSS } = await import(path.join(rootDir, 'server/draft-paper/contentBlockPrint.mjs'))
+  const contentBlock = { blockId: 'b', kind: 'grammar-single-blank', payload: { showFacetHeadings: true },
+    items: [ID(1), ID(21)].map(id => ({ itemId: id, ...resolveGrammarItems([id]).get(id) })) }
+  const answerOnly = buildAssembledAnswerOnlyHtml({ paperName: '练习', questionNumberStart: 5, items: [{ contentBlock, css: CONTENT_BLOCK_ANSWER_CSS,
+    render: ({ startNumber, label }) => renderContentBlockAnswerSection(contentBlock, { startNumber, label }) }] })
+  assert('answer PDF section numbers from questionNumberStart in display order',
+    answerOnly.includes('第1题组　单句语法填空</h2>') && /content-block-answer-no">5\.<\/span> <strong[^>]*>went/.test(answerOnly)
+    && /content-block-answer-no">6\.<\/span> <strong[^>]*>boxes/.test(answerOnly) && answerOnly.includes('.content-block-answer-meta{'))
 
   // 7. 只读库没有块表（新部署后还没写过）时列表照常
   const db2Path = path.join(tempRoot, 'legacy.sqlite')

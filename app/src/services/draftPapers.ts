@@ -100,6 +100,21 @@ export async function addGroupToCurrentDraftPaper(groupId: string): Promise<{ dr
   return { draftPaper: data.draftPaper, addedItemId: data.addedItemId ?? null }
 }
 
+/** 草稿卷内容块（单句语法填空等）放进当前草稿卷（没有就新建），放在最后。 */
+export async function addBlockToCurrentDraftPaper(
+  kind: string,
+  payload: Record<string, unknown>,
+): Promise<{ draftPaper: DraftPaper; addedBlockId: string | null }> {
+  const response = await draftWriteFetch(apiPath('/api/draft-papers/current/blocks'), {
+    body: JSON.stringify({ kind, payload }),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = (await response.json()) as { draftPaper: DraftPaper; addedBlockId?: string | null }
+  return { draftPaper: data.draftPaper, addedBlockId: data.addedBlockId ?? null }
+}
+
 export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Promise<{
   draftPaper: DraftPaper
   migratedCount: number

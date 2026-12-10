@@ -14,6 +14,7 @@ import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../shared/draftEditFingerprint.mjs'
 import {
+  DRAFT_BLOCK_ANCHOR_PREFIX,
   DRAFT_BLOCK_ID_PATTERN,
   createDraftBlockKinds,
   draftOrderCount,
@@ -58,6 +59,7 @@ import {
 } from '../paper-import/paginationPlan.mjs'
 import { ownsCompletePaperOpening } from '../../shared/paper-canonical/listeningPresentation.mjs'
 import { applyPaginationDomContract } from './paginationDomContract.mjs'
+import { CONTENT_BLOCK_ANSWER_CSS, grammarBlockHeadingText, renderContentBlockAnswerSection } from './contentBlockPrint.mjs'
 
 // draft-desk-b step2 (SW-A, cr-step1-lite.md — "步2/4 必验"): confirmed empirically
 // (this cut's dev probe against a real figure-bearing paper-asset group, not checked
@@ -151,6 +153,15 @@ export function draftPaperPaginationSignature(
       orderIndex: item.orderIndex,
       pageBreakBefore: item.pageBreakBefore,
     })),
+    // 内容块（草稿卷通用块）：没有块的草稿卷签名不变。
+    ...(draftPaper.blocks?.length ? { blocks: draftPaper.blocks.map((block) => ({
+      id: block.id,
+      kind: block.kind,
+      orderIndex: block.orderIndex,
+      pageBreakBefore: block.pageBreakBefore,
+      payload: block.payload,
+      offline: block.view?.items?.map((entry) => entry.offline === true),
+    })) } : {}),
   })
 }
 
@@ -558,11 +569,65 @@ export function createDraftPaperStore({
     return String(index)
   }
 
-  function buildDraftPaperBlocks(items) {
+  // 草稿卷内容块（单句语法填空等）导出要用的样子：现取题面和答案，只留在线的题；没有能印的题的块不出。
+  // 同一个 draftPaper 对象只取一次（一次导出里多处要用）。
+  const resolvedContentBlocks = new WeakMap()
+  function resolveDraftContentBlocks(draftPaper) {
+    if (!draftPaper?.blocks?.length) return []
+    const cached = resolvedContentBlocks.get(draftPaper)
+    if (cached) return cached
+    const result = []
+    for (const block of draftPaper.blocks) {
+      const kind = draftBlockKinds.kinds.get(block.kind)
+      if (!kind) continue
+      const view = kind.resolve(block.payload)
+      const items = view.items.filter((entry) => !entry.offline).map((entry) => ({ itemId: entry.itemId, ...entry.item }))
+      if (!items.length) continue
+      const contentBlock = { blockId: block.id, groupId: `${DRAFT_BLOCK_ANCHOR_PREFIX}${block.id}`, kind: block.kind,
+        orderIndex: block.orderIndex, pageBreakBefore: block.pageBreakBefore, payload: block.payload, items }
+      contentBlock.headingText = grammarBlockHeadingText(contentBlock)
+      result.push(contentBlock)
+    }
+    resolvedContentBlocks.set(draftPaper, result)
+    return result
+  }
+
+  // 题组和内容块合起来按 order_index 排（两张表共用一个序号空间）。
+  function mergedDraftEntries(items, contentBlocks) {
+    return [
+      ...items.map((item) => ({ item, orderIndex: Number(item.orderIndex || 0) })),
+      ...contentBlocks.map((contentBlock) => ({ contentBlock, orderIndex: Number(contentBlock.orderIndex || 0) })),
+    ].sort((a, b) => a.orderIndex - b.orderIndex)
+  }
+
+  // 卷面上的分页锚点顺序（applyPaginationDomContract 的 groupIds）：题组 id 和「block:<id>」按草稿卷顺序。
+  function draftAnchorGroupIds(items, contentBlocks) {
+    return mergedDraftEntries(items, contentBlocks).map((entry) => entry.item ? entry.item.groupId : entry.contentBlock.groupId)
+  }
+
+  // 分页建议：锚点 → 条目 id（块的条目 id 就是块 id，PATCH 草稿卷 items 两张表都认）。
+  function draftItemsByAnchor(items, contentBlocks) {
+    return new Map([...items.map((item) => [item.groupId, item.id]),
+      ...contentBlocks.map((contentBlock) => [contentBlock.groupId, contentBlock.blockId])])
+  }
+
+  function buildDraftPaperBlocks(items, contentBlocks = []) {
     const blocks = []
     let previousType = ''
     let sectionIndex = 0
-    for (const [index, item] of items.entries()) {
+    for (const [index, entry] of mergedDraftEntries(items, contentBlocks).entries()) {
+      if (entry.contentBlock) {
+        // 内容块自成一部分，部分序号和题组一起排；后面的题组再开新的一部分。
+        const contentBlock = entry.contentBlock
+        if (index > 0 && contentBlock.pageBreakBefore) blocks.push({ type: 'page_break' })
+        sectionIndex += 1
+        const title = `第${cnSectionNumber(sectionIndex)}部分 ${contentBlock.headingText}`
+        blocks.push({ type: 'section_header', title })
+        blocks.push({ type: 'content_block', contentBlock: { ...contentBlock, heading: title } })
+        previousType = contentBlock.groupId
+        continue
+      }
+      const item = entry.item
       if (item.groupMissing) continue
       const groupType = item.questionGroup?.groupType || item.groupType || ''
       if (index > 0 && item.pageBreakBefore) blocks.push({ type: 'page_break' })
@@ -883,7 +948,7 @@ export function createDraftPaperStore({
           sectionTitle: '',
           note: '',
         })),
-      blocks: buildDraftPaperBlocks(draftPaper.items),
+      blocks: buildDraftPaperBlocks(draftPaper.items, resolveDraftContentBlocks(draftPaper)),
     }
   }
 
@@ -962,19 +1027,22 @@ export function createDraftPaperStore({
   }
 
   function buildDraftPrintHtml(draftPaper, exportOptions = {}) {
-    if (!draftPaper.items.length) return ''
+    const hasContentBlocks = resolveDraftContentBlocks(draftPaper).length > 0
+    if (!draftPaper.items.length && !hasContentBlocks) return ''
     const input = buildDraftPaperExportInput(draftPaper, { questionNumberStart: draftPaper.questionNumberStart ?? 1, ...exportOptions })
-    if (!input.items.length) return ''
+    if (!input.items.length && !hasContentBlocks) return ''
     const hasBoundConsumption = Object.hasOwn(exportOptions, 'canonicalConsumption')
     const resolvedExportItems = input.versionType === 'teacher'
       ? resolveDraftExportItems(input, exportOptions.canonicalConsumption)
       : (exportOptions.exportItems ?? resolveDraftExportItems(input))
     const exportItems = resolvedExportItems.filter((item) =>
       exportOptions.includeListening !== false || item.detail.groupType !== 'listening')
-    if (!exportItems.length) return ''
+    if (!exportItems.length && !hasContentBlocks) return ''
+    // 只有内容块、没有题组的草稿卷：没有 Canonical 来源可取。
     const canonicalConsumption =
       hasBoundConsumption
         ? exportOptions.canonicalConsumption
+        : !exportItems.length ? null
         : resolveCanonicalConsumption
           ? resolveCanonicalConsumption({
               consumerId: 'print_pdf',
@@ -1058,7 +1126,47 @@ export function createDraftPaperStore({
       canonicalPageBreakAfterGroupIds,
       teacherPageBreakGroupIds(fallbackBlocks),
     )
-    return { blocks: canonicalBlocks || fallbackBlocks, grammarFillChrome }
+    return { blocks: canonicalBlocks ? spliceContentBlocks(canonicalBlocks, fallbackBlocks) : fallbackBlocks, grammarFillChrome }
+  }
+
+  // 单卷草稿卷走源卷的可见结构（照原卷的部分标题）：把内容块按草稿卷顺序插进去。
+  // 源卷标题不重编号，所以块的部分标题这里不带「第X部分」，只印块名。
+  // 每个题组连同它前面的标题、说明、分页算一段；块插在它后面那个题组那一段之前。
+  function spliceContentBlocks(canonicalBlocks, fallbackBlocks) {
+    if (!fallbackBlocks.some((block) => block.type === 'content_block')) return canonicalBlocks
+    const segmentByGroupId = new Map()
+    let pending = []
+    for (const block of canonicalBlocks) {
+      pending.push(block)
+      if (block.type === 'question_group') {
+        segmentByGroupId.set(block.questionGroupId, pending)
+        pending = []
+      }
+    }
+    const result = []
+    let pageBreakPending = false
+    for (const block of fallbackBlocks) {
+      if (block.type === 'page_break') pageBreakPending = true
+      else if (block.type === 'question_group') {
+        const segment = segmentByGroupId.get(block.questionGroupId) || []
+        // 老师给这个题组设了前置分页、源卷那一段里却没有（题组在源卷结构里排第一、前面只有块时）：补上。
+        if (pageBreakPending && result.length && segment.length && !segment.some((entry) => entry.type === 'page_break')) {
+          result.push({ type: 'page_break' })
+        }
+        result.push(...segment)
+        segmentByGroupId.delete(block.questionGroupId)
+        pageBreakPending = false
+      } else if (block.type === 'content_block') {
+        if (pageBreakPending && result.length) result.push({ type: 'page_break' })
+        pageBreakPending = false
+        const heading = block.contentBlock.headingText
+        result.push({ type: 'section_header', title: heading })
+        result.push({ type: 'content_block', contentBlock: { ...block.contentBlock, heading } })
+      }
+    }
+    for (const segment of segmentByGroupId.values()) result.push(...segment)
+    result.push(...pending)
+    return result
   }
 
   // Groups the teacher flagged 「前置分页」: buildDraftPaperBlocks puts a
@@ -1071,7 +1179,7 @@ export function createDraftPaperStore({
       else if (block.type === 'question_group') {
         if (pending) groupIds.add(block.questionGroupId)
         pending = false
-      }
+      } else if (block.type === 'content_block') pending = false // 那个分页是块自己的
     }
     return groupIds
   }
@@ -1997,7 +2105,7 @@ export function createDraftPaperStore({
     const withSuggestions = (entry, extra) => ({ ...extra, paginatedHtml: entry.html, pageCount: entry.pageCount,
       pageSpans: entry.pageSpans, draftPaper,
       pageBreakSuggestions: product === 'answerOnly' ? [] : derivePageBreakSuggestionsFromSpans(entry.pageSpans, {
-        itemsByGroupId: new Map(prepared.selected.map(item => [item.groupId, item.id])), printForm: draftPaper.printForm }) })
+        itemsByGroupId: draftItemsByAnchor(prepared.selected, prepared.contentBlocks ?? []), printForm: draftPaper.printForm }) })
     const hit = previewHistory.find(key, draftProductSignature(input, product))
     if (hit) return withSuggestions(hit, { reused: true, previewHistory: true })
     const result = await renderDraftProduct(input, product, userId)
@@ -2084,9 +2192,14 @@ export function createDraftPaperStore({
   function preparePaperProduct(draftPaper, bankDb, edition, { exactConsumption = null } = {}) {
       const draftStudent = edition === 'student'
       if (!draftStudent) requirePaperPdfEdition(edition)
-      if (!draftPaper.items.length) throw Object.assign(new Error('请先添加题组'), { code: 'PRODUCT_EMPTY' })
+      // 草稿卷内容块只进草稿卷的两种产品（学生卷、答案）；标准卷和拼卷没有块。
+      const contentBlocks = draftStudent || edition === 'answerOnly' ? resolveDraftContentBlocks(draftPaper) : []
+      if (!draftPaper.items.length && !contentBlocks.length) throw Object.assign(new Error('请先添加题组'), { code: 'PRODUCT_EMPTY' })
       if (draftPaper.items.some(item => item.groupMissing)) {
         throw Object.assign(new Error('选中的题组已缺失，不能生成不完整产品'), { code: 'PRODUCT_GROUP_MISSING' })
+      }
+      if (!draftPaper.items.length) {
+        return { canonicalConsumption: null, selected: [], exportItems: [], sourceByPaper: new Map(), contentBlocks }
       }
       const allExportItems = resolveDraftExportItems(buildDraftPaperExportInput(draftPaper))
       const canonicalConsumption = exactConsumption || resolveDraftCanonicalConsumption(draftPaper, allExportItems)
@@ -2110,7 +2223,7 @@ export function createDraftPaperStore({
           throw Object.assign(new Error('大字完整版需要同一源卷完整的两个听力题组'), { code: 'LISTENING_PAIR_SAME_SOURCE' })
         }
       }
-      return { canonicalConsumption, selected, exportItems, sourceByPaper }
+      return { canonicalConsumption, selected, exportItems, sourceByPaper, contentBlocks }
   }
 
   // answerOnly's HTML is string assembly (no Chromium), and its per-group answer
@@ -2118,7 +2231,7 @@ export function createDraftPaperStore({
   // DP2-SPEC-3: a teacher draft (`teacherDraft`) never takes the whole-paper
   // source-number booklet; it always counts from 1 in draft order, the same
   // as its 学生卷. Standard papers and assembly editions keep the branch.
-  function buildAnswerOnlyProductHtml(draftPaper, { canonicalConsumption, selected, exportItems, sourceByPaper },
+  function buildAnswerOnlyProductHtml(draftPaper, { canonicalConsumption, selected, exportItems, sourceByPaper, contentBlocks = [] },
     { teacherDraft = false } = {}) {
         const paperName = draftPaper.title || '未命名英语练习卷'
         const fullSource = sourceByPaper.size === 1 ? [...sourceByPaper.values()][0] : null
@@ -2127,15 +2240,20 @@ export function createDraftPaperStore({
         const wholePaper = !teacherDraft && (draftPaper.questionNumberStart ?? 1) === 1
           && selected.length === sourceGroupCount
           && ownsCompletePaperOpening(canonicalConsumption, selected.map(item => item.groupId))
-        return wholePaper && fullSource
-          ? buildAnswerOnlyHtml({ ...fullSource, paperName })
-          : buildAssembledAnswerOnlyHtml({ paperName, questionNumberStart: draftPaper.questionNumberStart ?? 1,
-            items: exportItems.map(item => {
-              const consumption = canonicalSourceConsumptionForGroup(canonicalConsumption, item.detail.id)
-              return { detail: item.detail, source: sourceByPaper.get(item.detail.paperId),
-                canonicalGroup: item.detail.groupType === 'listening' ? projectCanonicalConsumerGroup({ consumption,
-                  groupId: item.detail.id, familyContractId: selectedFamilyContractIdForGroup({ consumption, groupId: item.detail.id }) }) : null }
-            }) })
+        const groupEntries = exportItems.map(item => {
+          const consumption = canonicalSourceConsumptionForGroup(canonicalConsumption, item.detail.id)
+          return { detail: item.detail, source: sourceByPaper.get(item.detail.paperId),
+            canonicalGroup: item.detail.groupType === 'listening' ? projectCanonicalConsumerGroup({ consumption,
+              groupId: item.detail.id, familyContractId: selectedFamilyContractIdForGroup({ consumption, groupId: item.detail.id }) }) : null }
+        })
+        if (wholePaper && fullSource && !contentBlocks.length) return buildAnswerOnlyHtml({ ...fullSource, paperName })
+        // 内容块按草稿卷顺序插在题组之间，题号接着排（renderContentBlockAnswerSection 出这一节）。
+        const entryByGroupId = new Map(groupEntries.map(entry => [entry.detail.id, entry]))
+        const items = mergedDraftEntries(selected, contentBlocks).flatMap(entry => entry.contentBlock
+          ? [{ contentBlock: entry.contentBlock, css: CONTENT_BLOCK_ANSWER_CSS, render: ({ startNumber, label }) =>
+              renderContentBlockAnswerSection(entry.contentBlock, { startNumber, label }) }]
+          : entryByGroupId.has(entry.item.groupId) ? [entryByGroupId.get(entry.item.groupId)] : [])
+        return buildAssembledAnswerOnlyHtml({ paperName, questionNumberStart: draftPaper.questionNumberStart ?? 1, items })
   }
 
   // Product membership and source identity come from the inputs to a render.
@@ -2215,20 +2333,22 @@ export function createDraftPaperStore({
     'pagedMs', 'checkMs', 'serializeMs', 'pdfMs']
 
   function draftProductSignature({ draftPaper, prepared, sourcePublications }, product) {
-    const { canonicalConsumption, sourceByPaper } = prepared
+    const { canonicalConsumption, sourceByPaper, contentBlocks = [] } = prepared
     return draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
       canonical: consumptionSignature(canonicalConsumption),
       sourcePublications,
       references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
+      // 内容块现取的题面和答案也进签名：题下线、改了题面或答案，都要重排。
+      ...(contentBlocks.length ? { contentBlocks: createHash('sha256').update(JSON.stringify(contentBlocks)).digest('hex') } : {}),
     }))
   }
 
   async function renderDraftProduct({ draftPaper, prepared, sourcePublications }, product, userId) {
-    const { canonicalConsumption, selected, exportItems } = prepared
+    const { canonicalConsumption, selected, exportItems, contentBlocks = [] } = prepared
     const signature = draftProductSignature({ draftPaper, prepared, sourcePublications }, product)
     const cacheKey = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
     const cached = draftPaginationCacheGet(cacheKey)
-    const itemsByGroupId = new Map(selected.map(item => [item.groupId, item.id]))
+    const itemsByGroupId = draftItemsByAnchor(selected, contentBlocks)
     const spansFor = result => {
       let spans = draftPageSpansByRender.get(result)
       if (!spans) {
@@ -2260,7 +2380,7 @@ export function createDraftPaperStore({
       : buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
         includeListening: true, canonicalConsumption, exportItems, sequentialQuestionNumbers: true }))
     const productHtml = product === 'answerOnly' ? html : applyDraftStudentLayout(html)
-    const groupIds = product === 'answerOnly' ? null : selected.map(item => item.groupId)
+    const groupIds = product === 'answerOnly' ? null : draftAnchorGroupIds(selected, contentBlocks)
     const timing = {}
     // The paginated HTML is ready before page.pdf() runs on the same page: the
     // preview answers then, exports await render.pdf (BUB-325, ~150 ms).
@@ -2319,18 +2439,18 @@ export function createDraftPaperStore({
       input = withQuestionGroupWorkset(bankDb, () => {
         const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
         if (!draftPaper) throw new Error('Draft paper not found')
-        if (!draftPaper.items.length) throw new Error('请先添加题组')
+        if (!draftPaper.items.length && !resolveDraftContentBlocks(draftPaper).length) throw new Error('请先添加题组')
 
         // print-form (plan.md 裁点2): itemsByGroupId is built fresh from this call's
         // own draftPaper read regardless of cache hit/miss — printForm never enters
         // the signature below, so a print-form toggle alone must never invalidate
         // (or need to invalidate) the render cache; suggestions are cheaply
         // re-derived from whatever paginatedHtml this call ends up using.
-        const itemsByGroupId = new Map(
-          draftPaper.items.filter((item) => !item.groupMissing).map((item) => [item.groupId, item.id]),
+        const itemsByGroupId = draftItemsByAnchor(
+          draftPaper.items.filter((item) => !item.groupMissing), resolveDraftContentBlocks(draftPaper),
         )
 
-        const canonicalConsumption = resolveDraftCanonicalConsumption(draftPaper)
+        const canonicalConsumption = draftPaper.items.some((item) => !item.groupMissing) ? resolveDraftCanonicalConsumption(draftPaper) : null
         const resolvedConsumptionSignature =
           consumptionSignature(canonicalConsumption)
         const signature = draftPaperPaginationSignature(
@@ -2363,7 +2483,7 @@ export function createDraftPaperStore({
     // Same non-groupMissing, item-order group id list buildDraftPaperBlocks derives
     // its question_group blocks from (see buildDraftPaperBlocks above) — this is the
     // positional contract applyPaginationDomContract's header comment documents.
-    const groupIds = draftPaper.items.filter((item) => !item.groupMissing).map((item) => item.groupId)
+    const groupIds = draftAnchorGroupIds(draftPaper.items.filter((item) => !item.groupMissing), resolveDraftContentBlocks(draftPaper))
     const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
 
     draftPaginationCacheSet(cacheKey, { signature, teacherDigest, paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount })

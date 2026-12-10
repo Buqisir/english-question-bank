@@ -24,7 +24,9 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { Row, RowList } from '../../shared-ui/Row.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
+import { Toast } from '../../shared-ui/Toast.tsx'
 import { TreeNav, type TreeNavNode } from '../../shared-ui/TreeNav.tsx'
+import { addBlockToCurrentDraftPaper } from '../../services/draftPapers.ts'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { describeError } from '../shared/errorCopy.ts'
 import {
@@ -75,6 +77,9 @@ type Props = {
   legacyRoute: string | null
   onNavigate: (nodeId: string | null, replace?: boolean) => void
   onBack: () => void
+  /** 练习纸放进草稿卷以后：刷新顶栏草稿卷；「去草稿卷」打开它。 */
+  onDraftChanged: () => void
+  onOpenDraft: (draftPaperId: string) => void
 }
 
 function toTreeNav(nodes: readonly GrammarTreeNode[]): TreeNavNode[] {
@@ -83,7 +88,7 @@ function toTreeNav(nodes: readonly GrammarTreeNode[]): TreeNavNode[] {
 
 type Load<T> = { state: 'pending' } | { state: 'error'; message: string } | { state: 'ready'; value: T }
 
-export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, onNavigate, onBack }: Props): ReactNode {
+export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, onNavigate, onBack, onDraftChanged, onOpenDraft }: Props): ReactNode {
   const [facets, setFacets] = useState<Load<GrammarFacetCount[]>>({ state: 'pending' })
   // 每个考点的题各拉一次、留着：在层级里上下点不重复请求。
   const [facetItems, setFacetItems] = useState<Map<string, Load<GrammarBlankItem[]>>>(() => new Map())
@@ -94,6 +99,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
   // 现在练：pool 是这一轮的题源，mode 定「再来一组」怎么取——这一类就重新随机抽，已选的就按顺序取下一组。
   const [practice, setPractice] = useState<{ items: GrammarBlankItem[]; pool: GrammarBlankItem[]; mode: 'random' | 'picked'; next: number } | null>(null)
   const [preview, setPreview] = useState(false)
+  const [added, setAdded] = useState<{ draftPaperId: string; count: number; token: number } | null>(null)
   const [expanded, setExpanded] = useState<Set<string> | null>(null)
 
   useEffect(() => {
@@ -398,7 +404,17 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
           </StickyActionBar>
         )}
       </main>
-      <GrammarSheetPreview open={preview} items={sheetOrder([...picked.values()])} onClose={() => setPreview(false)} />
+      <GrammarSheetPreview open={preview} items={sheetOrder([...picked.values()])} onClose={() => setPreview(false)}
+        onAddToDraft={async (itemIds, answersAtEnd) => {
+          const { draftPaper } = await addBlockToCurrentDraftPaper('grammar-single-blank', { itemIds, answersAtEnd })
+          setPreview(false)
+          setPicked(new Map())
+          setAdded({ draftPaperId: draftPaper.id, count: itemIds.length, token: Date.now() })
+          onDraftChanged()
+        }} />
+      <Toast kind="success" message={added ? `已放进草稿卷 · 单句语法填空 ${added.count} 道` : null} token={added?.token}
+        duration={6000} onClose={() => setAdded(null)}
+        action={added ? { label: '去草稿卷', onClick: () => onOpenDraft(added.draftPaperId) } : undefined} />
     </div>
   )
 }

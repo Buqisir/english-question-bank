@@ -263,7 +263,9 @@ ${keyTable(slice(56, 65), 5)}</section>`
 // Assembly numbering is the question renderer's continuous item/question order.
 // Source content is never synthesized into a new materialization or Writing Question.
 export function buildAssembledAnswerOnlyHtml({ paperName, items, questionNumberStart = 1 }) {
-  if (!Array.isArray(items) || !items.length || new Set(items.map(item => item.detail?.id)).size !== items.length) {
+  // 草稿卷内容块（单句语法填空等）以 { contentBlock, render, css } 混在题组之间，自己出那一节、接着排题号。
+  const groupItems = items?.filter?.(item => !item.contentBlock) ?? []
+  if (!Array.isArray(items) || !items.length || new Set(groupItems.map(item => item.detail?.id)).size !== groupItems.length) {
     throw new Error('答案版需要唯一的所选题组')
   }
   if (!Number.isSafeInteger(questionNumberStart) || questionNumberStart < 1) throw new Error('起始题号必须是正整数')
@@ -272,7 +274,15 @@ export function buildAssembledAnswerOnlyHtml({ paperName, items, questionNumberS
   let number = questionNumberStart
   const labels = { reading: '阅读理解', 'seven-choices': '七选五', cloze: '完形填空',
     'grammar-fill': '语法填空', application: '应用文', continuation: '读后续写', listening: '听力' }
-  const content = items.map(({ detail, source, canonicalGroup }, index) => {
+  const extraCss = new Set()
+  const content = items.map(({ detail, source, canonicalGroup, contentBlock, render, css }, index) => {
+    if (contentBlock) {
+      const rendered = render({ startNumber: number, label: `第${index + 1}题组` })
+      if (!Number.isSafeInteger(rendered.nextNumber) || rendered.nextNumber < number) throw new Error('内容块题号无效')
+      number = rendered.nextNumber
+      if (css) extraCss.add(css)
+      return rendered.html
+    }
     if (!source) throw Object.assign(new Error('选中的题组没有同版本已审源参考答案；不能以教师卷替代'), { code: 'ANSWER_SOURCE_MISSING' })
     const { materialization, sourceReferences } = source
     if (detail.paperId !== materialization.paperId) throw new Error('选中的题组与答案源不属于同一卷')
@@ -332,10 +342,11 @@ export function buildAssembledAnswerOnlyHtml({ paperName, items, questionNumberS
     `<article data-transcript-segment="${escapeHtml(segment.segmentId)}"><h3 class="transcript-label">Text ${index + 1}${segment.provenance === 'unofficial' ? ` · ${unofficialTranscriptLabel}` : ''}</h3><p class="transcript">${textHtml(segment.text)}</p></article>`,
   ).join('\n')
   return answerDocument(paperName, content + (transcriptHtml
-    ? `<section data-answer-section="transcripts" aria-label="听力原文"><h2>听力原文</h2>${transcriptHtml}</section>` : ''))
+    ? `<section data-answer-section="transcripts" aria-label="听力原文"><h2>听力原文</h2>${transcriptHtml}</section>` : ''),
+  false, [...extraCss].join(''))
 }
 
-function answerDocument(paperName, content, scoringFigures = false) {
+function answerDocument(paperName, content, scoringFigures = false, extraCss = '') {
   // Override the essay illustration cap only for v4 scoring charts. The
   // printable A4 height is 297 - 21 - 24mm, less the figure's 12pt margins.
   // Keep historical v1/v2/v3 HTML bytes unchanged.
@@ -389,7 +400,7 @@ p{margin:0;orphans:2;widows:2;overflow-wrap:break-word}
 .reference-table tr{break-inside:avoid}
 .reference-figure{margin:6pt 0;break-inside:avoid;page-break-inside:avoid}
 .reference-figure img{display:block;max-width:100%;max-height:60mm;object-fit:contain;object-position:left center}
-${scoringFigureCss}.source-absent{color:${paperSurfaceTokens.paperMuted}}
+${scoringFigureCss}${extraCss}.source-absent{color:${paperSurfaceTokens.paperMuted}}
 .transcript-label{font-weight:700;margin-top:13pt}
 .transcript{white-space:normal}
 </style></head><body data-pdf-edition="answerOnly" data-answer-layout="reference-v2">

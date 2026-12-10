@@ -112,6 +112,7 @@ import {
   projectListeningGroupPresentation,
 } from '../shared/paper-canonical/listeningPresentation.mjs'
 import { resolveGroupFigures } from './figures/paperFigures.mjs'
+import { CONTENT_BLOCK_PRINT_CSS, renderContentBlockAnswerPage, renderContentBlockQuestions } from './draft-paper/contentBlockPrint.mjs'
 
 const readingLayoutCss = readFileSync(
   new URL('../shared/papersurface/readingLayout.css', import.meta.url),
@@ -1746,6 +1747,8 @@ export function buildPrintHtml({
     return `<div class="options-list">${options.map((o) => `<p>${escapeHtml(o.label)}. ${escapeHtml(o.content)}</p>`).join('')}</div>`
   }
 
+  const contentBlockAnswers = []
+  const hasContentBlocks = Array.isArray(blocks) && blocks.some(block => block.type === 'content_block')
   if (Array.isArray(blocks) && blocks.length > 0) {
     let questionNum = startNum
     let groupNum = 0
@@ -1902,6 +1905,15 @@ export function buildPrintHtml({
         } else sections.push(instructionHtml)
       } else if (block.type === 'page_break') {
         sections.push('<div class="page-break"></div>')
+      } else if (block.type === 'content_block' && block.contentBlock) {
+        // 草稿卷内容块（如单句语法填空）：题号接全卷连续编号；排版在 draft-paper/contentBlockPrint.mjs。
+        groupNum += 1
+        const rendered = renderContentBlockQuestions(block.contentBlock, { startNumber: questionNum, teacher: isTeacher })
+        sections.push(rendered.html)
+        questionNum = rendered.nextNumber
+        if (!isTeacher && block.contentBlock.payload?.answersAtEnd !== false) {
+          contentBlockAnswers.push({ blockId: block.contentBlock.blockId, heading: block.contentBlock.heading, answers: rendered.answers })
+        }
       } else if (block.type === 'question_group' && block.questionGroupId) {
         const item = itemByGroupId.get(block.questionGroupId)
         if (!item) continue
@@ -2353,6 +2365,9 @@ export function buildPrintHtml({
         sections.push(groupHtml)
       }
     }
+    // 学生卷：内容块的答案页放在全卷最后，另起一页。
+    const contentBlockAnswerPage = renderContentBlockAnswerPage(contentBlockAnswers)
+    if (contentBlockAnswerPage) sections.push(contentBlockAnswerPage)
   } else {
     // Legacy: render by items. draft-depassage-letter cut: never had
     // passage-letter rendering (nothing to retire) and is not given the new
@@ -3299,7 +3314,7 @@ ${isTeacher ? `
 .handout .question-group[data-canonical-group-type="reading"] .canonical-reading + .question {
   margin-top: 0;
 }
-</style>
+${hasContentBlocks ? CONTENT_BLOCK_PRINT_CSS : ''}</style>
 </head>
 <body class="${densityClass} paper-print">
 ${canonicalListeningOwnsOpening ? `<header class="canonical-paper-opening" data-canonical-paper-opening>${mockPaperCoverName(canonicalConsumption?.paperSourceType, title, canonicalConsumption?.paperHeaderTitle) ? `<p class="canonical-paper-mock-name" data-canonical-mock-name>${escapeHtml(mockPaperCoverName(canonicalConsumption.paperSourceType, title, canonicalConsumption.paperHeaderTitle))}</p>` : ''}<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(listeningOpening.title)}</h1><div class="canonical-paper-cover-notices" data-canonical-cover-notices><strong>注意事项：</strong>${coverNoticesHtml}</div></header>` : canonicalWritingChromeOwnsDocument ? '' : `

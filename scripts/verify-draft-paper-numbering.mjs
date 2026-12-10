@@ -18,6 +18,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { closeChromiumPool, withChromiumPage } from '../server/draft-paper/chromiumPool.mjs'
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
+import { createDraftBlockKinds } from '../server/draft-paper/draftPaperBlocks.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup } from '../shared/paper-canonical/consumerProjection.mjs'
 import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
@@ -82,6 +83,7 @@ async function draftWorld(label, { listening }) {
     isGroupPrintReady: () => ({ ok: true }),
     groupTypeLabels: {},
     resolveCanonicalConsumption: input => runtime.resolveForItems(input),
+    draftBlockKinds: createDraftBlockKinds({ resolveGrammarItems: fakeGrammarItems }),
   })
   const sourceGroupIds = consumption.selections
     .flatMap(selection => selection.groupIds)
@@ -104,7 +106,33 @@ async function draftWorld(label, { listening }) {
     return { groups, student: await inspectStudent(student.paginatedHtml), answer: inspectAnswer(answer.paginatedHtml),
       studentPdf: student.pdfBytes, answerPdf: answer.pdfBytes }
   }
-  return { paperId, sourceGroupIds, render }
+  // 草稿卷内容块（单句语法填空）夹在题组中间：blockAt 是块在条目里的位置。
+  async function renderWithBlock(groupIds, blockAt, itemIds, { blockBreak = false, groupBreaks = [] } = {}) {
+    const draftId = `draft-numbering-${label}-${++draftCount}`
+    const blockId = `draft-block-00000000-0000-4000-8000-${String(draftCount).padStart(12, '0')}`
+    const userDb = api.openUserDatabase()
+    try {
+      userDb.prepare("INSERT INTO draft_papers (id, user_id, title) VALUES (?, 'tester', ?)").run(draftId, `编号 ${draftId}`)
+      groupIds.forEach((groupId, index) => userDb.prepare(`INSERT INTO draft_paper_items
+        (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before) VALUES (?, ?, ?, ?, ?, ?)`)
+        .run(`${draftId}:${index}`, draftId, groupId, paperId, index < blockAt ? index + 1 : index + 2, groupBreaks.includes(index) ? 1 : 0))
+      userDb.prepare(`INSERT INTO draft_paper_blocks (id, draft_paper_id, order_index, page_break_before, kind, payload_json)
+        VALUES (?, ?, ?, ?, 'grammar-single-blank', ?)`).run(blockId, draftId, blockAt + 1, blockBreak ? 1 : 0, JSON.stringify({ itemIds, answersAtEnd: true }))
+    } finally { userDb.close() }
+    const student = await store.getDraftPaperProduct('tester', draftId, 'student')
+    const answer = await store.getDraftPaperProduct('tester', draftId, 'answerOnly')
+    return { blockId, studentHtml: student.paginatedHtml, answerHtml: answer.paginatedHtml,
+      studentPdf: student.pdfBytes, answerPdf: answer.pdfBytes }
+  }
+  return { paperId, sourceGroupIds, render, renderWithBlock, details }
+}
+
+// 假的语法单空题：OFFLINE 当已下线，其余在线。
+const OFFLINE_ITEM = 'gsb-00000000000000ff'
+function fakeGrammarItems(ids) {
+  return new Map(ids.map((id, index) => [id, id === OFFLINE_ITEM ? null : {
+    itemId: id, stem: { before: `Sentence ${index} he `, hint: 'go', after: ' home.' }, facetKey: 'grammar-fill.given.verb.finite',
+    route: 'past-context-cue', contextKind: 'single', sources: [], answers: [`went${index}`], reason: '过去时', evidence: [] }]))
 }
 
 // Visible numbers in the paginated 学生卷, read through a real DOM. paged.js
@@ -256,6 +284,42 @@ try {
     assert.equal(wholeSilent.answer.allNumbers[0], 1, '答案 starts at 1')
     assert.equal(Math.min(...Object.values(wholeSilent.student.qnums)), 1, '学生卷 starts at 1')
     assertSharedNumbering(wholeSilent, 'whole silent paper')
+  })
+
+  // 草稿卷内容块：题号接着前面的题组、跳过下线的题，后面的题组接着块排；答案 PDF 同号；分页契约给块贴上 block:<id>。
+  const firstTwo = silent.sourceGroupIds.filter(groupId => !/writing/u.test(silent.details.get(groupId).groupType)).slice(0, 2)
+  const itemIds = ['gsb-0000000000000001', OFFLINE_ITEM, 'gsb-0000000000000002', 'gsb-0000000000000003']
+  const withBlock = await silent.renderWithBlock(firstTwo, 1, itemIds)
+  await check('content block: numbers continue after the first group, skip the offline item, the next group continues after it', () => {
+    const before = silent.details.get(firstTwo[0]).questions.length
+    const after = silent.details.get(firstTwo[1]).questions.length
+    const page = withBlock.studentHtml.replace(/<template[^>]*>[\s\S]*?<\/template>/gu, '')
+    // paged.js adds data-ref attributes; only the first fragment of an item counts.
+    const firstNumbers = new Map()
+    for (const m of page.matchAll(/data-content-block-item="([^"]+)"[^>]*>[\s\S]*?<span class="qnum"[^>]*>(\d+)\./gu)) {
+      if (!firstNumbers.has(m[1])) firstNumbers.set(m[1], Number(m[2]))
+    }
+    const blockNumbers = [...firstNumbers.values()]
+    assert.deepEqual(blockNumbers, [before + 1, before + 2, before + 3], 'block numbers')
+    assert(page.includes(`data-group-id="block:${withBlock.blockId}"`), 'DOM contract tags the block section')
+    const answerPage = page.split('data-content-block-answers')[1] ?? ''
+    assert.deepEqual([...answerPage.matchAll(/content-block-answer-no"[^>]*>(\d+)\./gu)].map(m => Number(m[1])), blockNumbers, 'student answer page numbers')
+    const answers = withBlock.answerHtml.replace(/<template[^>]*>[\s\S]*?<\/template>/gu, '')
+    assert.deepEqual([...answers.matchAll(/content-block-answer-no"[^>]*>(\d+)\./gu)].map(m => Number(m[1])), blockNumbers, '答案 PDF block numbers')
+    const allAnswerNumbers = inspectAnswer(withBlock.answerHtml).allNumbers
+    assert.equal(allAnswerNumbers.length, before + after, 'group answers keep their count')
+    assert.equal(allAnswerNumbers.at(-1), before + 3 + after, 'the group after the block continues after it')
+    const text = pdfText(withBlock.studentPdf)
+    assert(text.includes('单句语法填空') && text.includes('答案与思考点') && text.includes(`went0`), 'PDF prints the block and its answer page')
+  })
+
+  // 前置分页：块的分页不能算到后面的题组头上；块后面题组自己的分页不能丢（单源卷走源卷结构那条路）。
+  const breaksOf = html => (html.replace(/<template[^>]*>[\s\S]*?<\/template>/gu, '').match(/<div class="page-break"/gu) || []).length
+  const blockBreakOnly = await silent.renderWithBlock(firstTwo, 1, itemIds, { blockBreak: true })
+  const groupAfterBlock = await silent.renderWithBlock(firstTwo.slice(0, 1), 0, itemIds, { groupBreaks: [0] })
+  await check('content block page breaks: the block\'s own break only, and a group\'s break after a block is kept', () => {
+    assert.equal(breaksOf(blockBreakOnly.studentHtml), 2, '[G1, B(分页), G2]: one break before B + the answer page')
+    assert.equal(breaksOf(groupAfterBlock.studentHtml), 2, '[B, G1(分页)]: one break before G1 + the answer page')
   })
 } finally {
   await closeChromiumPool()

@@ -12,7 +12,13 @@ import { fetchGrammarBlankAnswers, type GrammarBlankFeedback, type GrammarBlankI
 import { GrammarBlankStem } from './GrammarBlankStem.tsx'
 import { grammarFacetLabel, grammarRouteLabel, sourceLine } from './grammarPointsModel.ts'
 
-type Props = { open: boolean; items: GrammarBlankItem[]; onClose: () => void }
+type Props = {
+  open: boolean
+  items: GrammarBlankItem[]
+  onClose: () => void
+  /** 「放进草稿卷」：照预览的顺序和「印答案页」存成一个块；成功后由调用处关预览、给提示。 */
+  onAddToDraft: (itemIds: string[], answersAtEnd: boolean) => Promise<void>
+}
 
 function groupsByFacet(items: GrammarBlankItem[]) {
   const groups: Array<{ facetKey: string; items: Array<{ item: GrammarBlankItem; number: number }> }> = []
@@ -30,11 +36,26 @@ function answerMeta(item: GrammarBlankItem): string {
   return [grammarFacetLabel(item.facetKey), route, sourceLine(item)].filter(Boolean).join(' · ')
 }
 
-export function GrammarSheetPreview({ open, items, onClose }: Props): ReactNode {
+export function GrammarSheetPreview({ open, items, onClose, onAddToDraft }: Props): ReactNode {
   const [answers, setAnswers] = useState<Map<string, GrammarBlankFeedback> | null>(null)
   const [error, setError] = useState('')
   // 印答案页：默认印（存进块里就是 answersAtEnd）。
   const [withAnswers, setWithAnswers] = useState(true)
+  const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState('')
+
+  async function addToDraft() {
+    if (adding) return
+    setAdding(true)
+    setAddError('')
+    try {
+      await onAddToDraft(items.map((item) => item.itemId), withAnswers)
+    } catch (cause) {
+      setAddError(describeError('放进草稿卷', cause))
+    } finally {
+      setAdding(false)
+    }
+  }
 
   useEffect(() => {
     if (!open || items.length === 0) return
@@ -51,8 +72,9 @@ export function GrammarSheetPreview({ open, items, onClose }: Props): ReactNode 
   return (
     <Dialog open={open} onClose={onClose} title="练习纸预览" size="lg" closeLabel="关闭预览"
       description={`${items.length} 道 · 按考点分组，真题在前`} bodyClassName="gp-sheet-body"
-      confirm={{ label: '放进草稿卷', onClick: onClose }} cancel={{ label: '再挑挑' }}
-      footnote="原型：正式版放进草稿卷，在草稿卷里排版、打印">
+      confirm={{ label: '放进草稿卷', onClick: () => { void addToDraft() }, busy: adding }} cancel={{ label: '再挑挑' }}
+      footnote="放进去以后在草稿卷里排版、打印">
+      {addError && <Notice kind="error">{addError}</Notice>}
       <Checkbox className="gp-sheet-option" checked={withAnswers} onChange={(event) => setWithAnswers(event.target.checked)}>印答案页</Checkbox>
       <article className="gp-sheet" aria-label="题面页">
         <h3 className="gp-sheet-title">语法填空 · 单句练习</h3>

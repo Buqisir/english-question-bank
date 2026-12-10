@@ -13,8 +13,7 @@ import {
   type GrammarTreeNode,
 } from '../../../../shared/grammar-single-blank/hierarchy.mjs'
 import type { GrammarBlankItem } from '../../services/grammarSingleBlank.ts'
-import { paperHeadline } from '../../concierge/paperHeadline.ts'
-import { shortPaperName } from '../../concierge/paperShortName.ts'
+import { grammarSourceLine } from '../../../../shared/grammar-single-blank/sourceLine.mjs'
 
 /** 手机「现在练」一组最多几道（规划线程 12-10 定 10）。 */
 export const PRACTICE_SET_SIZE = 10
@@ -108,28 +107,10 @@ export function hasMock(items: GrammarBlankItem[]): boolean {
   return items.some((item) => item.sources.some((source) => !source.real))
 }
 
-/** 卷名能不能直接给人看：导题占位名（source / paper）、内部编号、空串都不行。 */
-function usableTitle(title: string | undefined, paperId: string): boolean {
-  const text = title?.trim() ?? ''
-  if (!text || text === paperId) return false
-  if (/^(source|paper|untitled)$/iu.test(text)) return false
-  return !/^[a-z0-9][a-z0-9._-]*$/iu.test(text)
-}
-
-/** 出处一行：「2023 新课标I卷 第 62 题」，模拟卷带「模拟」，多套卷收录时加「等 N 套」。卷名用找题卷行同一套短名；
- * 卷名不能用时只写「2024 高考真题」「2026 模拟卷」，绝不露内部编号。 */
+/** 出处一行：「2023年新课标Ⅰ卷 第 62 题」，多套卷收录时加「等 N 套」；卷名用不了时只写「2024 高考真题」，绝不露内部编号。
+ * 规则在 shared（草稿卷导出的答案页同用一个）。 */
 export function sourceLine(item: GrammarBlankItem): string {
-  const source = primary(item)
-  if (!source) return ''
-  const more = item.sources.length > 1 ? ` 等 ${item.sources.length} 套` : ''
-  const yearPrefix = source.year ? `${source.year} ` : ''
-  if (!usableTitle(source.title, source.paperId)) {
-    return `${yearPrefix}${source.real ? '高考真题' : '模拟卷'} 第 ${source.blankNo} 题${more}`
-  }
-  const raw = source.title.replace(/[-－—]\s*答案版$/u, '')
-  const name = shortPaperName(paperHeadline(raw, null, source.year))
-  const year = source.year && !name.startsWith(String(source.year)) ? yearPrefix : ''
-  return `${year}${name}${source.real ? '' : ' 模拟'} 第 ${source.blankNo} 题${more}`
+  return grammarSourceLine(item.sources)
 }
 
 /** 从一类里随机抽 n 道（Fisher–Yates，不改原数组）。 */

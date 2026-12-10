@@ -1540,6 +1540,8 @@ function App() {
           legacyRoute={route.grammarRoute}
           onNavigate={(node, replace) => navigate('grammar-points', { node, facet: null, route: null }, { replace })}
           onBack={paperBrowseOnBackToWorkbench}
+          onDraftChanged={() => onDraftChanged()}
+          onOpenDraft={draftPaperId => openDraftPaperWorkbench(draftPaperId)}
         />
       </Suspense>
     )

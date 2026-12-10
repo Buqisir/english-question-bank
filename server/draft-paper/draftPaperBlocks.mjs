@@ -114,7 +114,8 @@ export function createDraftBlockKinds({ resolveGrammarItems } = {}) {
       const itemIds = [...new Set(raw)]
       if (itemIds.length > GRAMMAR_BLOCK_MAX_ITEMS) throw blockInputError(`一块最多 ${GRAMMAR_BLOCK_MAX_ITEMS} 道`)
       if (itemIds.some(id => typeof id !== 'string' || !GRAMMAR_ITEM_ID.test(id))) throw blockInputError('题目 id 无效')
-      return { itemIds, answersAtEnd: payload.answersAtEnd !== false }
+      // showFacetHeadings：块里有多个考点时按考点分组、印考点小标题（默认印；关掉就照勾的顺序、不分组）。只有一个考点时不印小标题。
+      return { itemIds, answersAtEnd: payload.answersAtEnd !== false, showFacetHeadings: payload.showFacetHeadings !== false }
     },
     /** 显示用：每道题在不在（不在的给 offline），总数，考点（结构栏小字：只有一个考点时给它的名字）。 */
     resolve(payload) {
