@@ -664,10 +664,14 @@ function resolveCanonicalConsumption(input) {
 const USER_DATABASE_SHAPE_VERSION = 4
 let userDatabaseShapeIdentity = null
 
-export function openUserDatabase({ readOnly = false } = {}) {
+// busyTimeoutMs: command-line tools (create-user, grant-account) wait for the
+// running service's lock, including during the shape migration below. The service
+// itself keeps the default (fail fast, answered as a retryable 409).
+export function openUserDatabase({ readOnly = false, busyTimeoutMs = 0 } = {}) {
   mkdirSync(path.dirname(userDataDbPath), { recursive: true })
   const db = new DatabaseSync(userDataDbPath, { readOnly })
   db.exec('PRAGMA foreign_keys = ON')
+  if (busyTimeoutMs > 0) db.exec(`PRAGMA busy_timeout = ${Math.floor(busyTimeoutMs)}`)
   if (!readOnly) {
     try {
       const stat = statSync(userDataDbPath)
