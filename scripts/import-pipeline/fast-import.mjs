@@ -2308,7 +2308,7 @@ export async function submit(ctx, args) {
   if (paperQa.open.length) {
     throw new Stop(`${paperQa.text}\n排版自检有未处理的失败项。能在本卷改的（文字、段落、题号）改后重跑 finish；`
       + `题目数据项（如语法填空答案大写）改生效答案须先得 Owner 批准再写答案更正；`
-      + `原卷如此或属渲染代码问题的，在 ${path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS))} 写 `
+      + `全站渲染代码问题已单列、不用表态；本卷其余原卷如此或确属渲染的，在 ${path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS))} 写 `
       + `{ "decisions": [{ "key", "decision": "source-as-is" | "code-issue", "reason" }] } 后再送审。`)
   }
   if (!localPreview && !target.local) {

@@ -56,6 +56,15 @@ test('registered site-wide code issues are reported but never asked of a paper',
   assert.deepEqual(openPaperQaFailures({ issues: [heading('answerOnly'), heading('largeComplete')] }, new Map()).map((issue) => issue.key), ['largeComplete'])
 })
 
+test('a PDF blank number spaced from its mark is an extraction artifact, a real spaced mark still blocks', () => {
+  const issues = { issues: [
+    { key: 'n3', ruleId: 'T3.space-before-punctuation', level: 'fail', message: '标点前空格', excerpt: 'thers: 36 . But', products: [{ product: 'largeComplete', page: 8 }] },
+    { key: 'r4', ruleId: 'T3.space-before-punctuation', level: 'fail', message: '标点前空格', excerpt: 'at him , and', products: [{ product: 'largeComplete', page: 3 }] },
+  ] }
+  assert.deepEqual(openPaperQaFailures(issues, new Map(), []).map((issue) => issue.key), ['r4'])
+  assert.deepEqual(summarizePaperQa(issues, new Map(), []).siteWide.map((issue) => issue.key), ['n3'])
+})
+
 test('A1 on the effective materialization: a grammar answer capitalized mid-sentence', async () => {
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const materialization = {

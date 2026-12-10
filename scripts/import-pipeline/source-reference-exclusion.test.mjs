@@ -102,8 +102,12 @@ test('explicit explanation figure exclusion closes producer/admission and preser
     }
   }
   assert.deepEqual(sidecar.groups, expected.groups)
-  assert.equal(buildAnswerOnlyHtml({ ...input, sourceReferences: sidecar, includeScoring: true }),
-    buildAnswerOnlyHtml({ ...input, sourceReferences: expected, includeScoring: true }))
+  const booklet = buildAnswerOnlyHtml({ ...input, sourceReferences: sidecar, includeScoring: true })
+  assert.equal(booklet, buildAnswerOnlyHtml({ ...input, sourceReferences: expected, includeScoring: true }))
+  // Current sidecars take the golden section-heading spacing of the question papers (standard §4).
+  const headings = [...booklet.matchAll(/<h3 class="(?:key-section|writing-section)">([^<]*)<\/h3>/gu)].map(match => match[1])
+  assert.ok(headings.length > 0)
+  for (const heading of headings) assert.doesNotMatch(heading, /^第[一二]节（|\d[\u3400-\u9fff]|[\u3400-\u9fff]\d/u, heading)
   const absent = structuredClone(sidecar)
   absent.figureExclusions = []
   assert.throws(() => assertSourceReferenceAdmission({ ...input, sidecar: absent }), /schema|fewer|items/u)

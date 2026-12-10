@@ -5,6 +5,7 @@ import { validateNck1SourceMaterialization } from '../shared/paper-canonical/nck
 import { assertSourceReferences, sourceReferenceBlocks, sourceReferenceSourceView } from './paper-import/sourceReferences.mjs'
 import { deriveNck1AnalyzedPackageBundle } from './paper-canonical/nck1AnalyzedPackageAdapter.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
+import { goldenSectionHeadingText } from '../shared/paper-canonical/sectionHeadingText.mjs'
 import { sourceReferenceFigurePresentation, sourceReferenceFigureItemPresentation } from './paper-import/sourceReferencePresentation.mjs'
 import { projectEffectiveAnswers } from './paper-import/answerCorrections.mjs'
 import { continuationEssayDisplayText } from '../shared/writing/continuationAnalysis.mjs'
@@ -256,8 +257,19 @@ ${keyTable(slice(56, 65), 5)}</section>`
       `<article data-transcript-segment="${escapeHtml(segment.segmentId)}"><h3 class="transcript-label">Text ${index + 1}</h3><p class="transcript">${textHtml(segment.text)}</p></article>`,
     ).join('\n')}</section>`
     : ''
-  return answerDocument(paperName, `${keys}${references}${transcripts}`,
+  const body = historicalHeadingSidecars.has(sourceReferenceSourceView(sourceReferences).schemaVersion)
+    ? `${keys}${references}` : withGoldenSectionHeadings(`${keys}${references}`)
+  return answerDocument(paperName, `${body}${transcripts}`,
     includeScoring && ['source-references-v4', 'source-references-v5'].includes(sourceReferenceSourceView(sourceReferences).schemaVersion))
+}
+
+// Section headings follow the golden spacing of the question papers (standard §4):
+// 「第一节 （共 15 小题；每小题 2.5 分，满分 37.5 分）」. Booklets of the v1–v3 reference sidecars
+// replay their historical bytes unchanged (verify-source-reference-scoring-v4 pins them).
+const historicalHeadingSidecars = new Set(['source-references-v1', 'source-references-v2', 'source-references-v3'])
+const SECTION_HEADING_HTML = /(<h3 class="(?:key-section|writing-section)">|<span class="writing-section-source">)([^<]*)(?=<\/(?:h3|span)>)/gu
+function withGoldenSectionHeadings(html) {
+  return html.replace(SECTION_HEADING_HTML, (match, open, text) => open + goldenSectionHeadingText(text))
 }
 
 // Assembly numbering is the question renderer's continuous item/question order.
