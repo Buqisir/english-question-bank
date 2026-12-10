@@ -7,7 +7,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { CUT_RULE_VERSION, cutGrammarFillGroup } from './cut.mjs'
-import { paperShortLabel } from '../../shared/paperRegion.mjs'
+import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
+import { paperSourceLabel } from '../../shared/paperRegion.mjs'
 
 export const GRAMMAR_SINGLE_BLANK_QC_SCHEMA = 'grammar-single-blank-qc-v1'
 export const QC_STATUSES = Object.freeze(['ready', 'review', 'rejected'])
@@ -141,18 +142,22 @@ function sourceOf(paperId, asset, meta) {
   const paper = meta?.paper ?? {}
   const year = Number.isSafeInteger(paper.year) ? paper.year : null
   const real = typeof paper.sourceType === 'string' ? /真题|高考/.test(paper.sourceType) && !/模拟/.test(paper.sourceType) : false
-  return { paperId, title: sourceTitle(paperId, asset, paper, real), year, real, sourceType: paper.sourceType ?? null }
+  return { paperId, title: sourceTitle(paperId, asset, paper), year, real, sourceType: paper.sourceType ?? null }
 }
 
-// 卷名短形式「年份 地区或卷别」（Fable 12-10 13:08 PT；出处一行小字，年份和卷名不说两遍）：导入元数据有地区或卷名就用它；
-// 都没有才用资产标题，资产标题是占位（「source」「paper」、内部编号）就只留年份。出处里不出现内部编号（线程 B 12-10 发现）。
+// 卷名短形式（出处一行小字，Fable 12-10 13:08 PT）：和词条出处、听力题单、我的错题共用 shortPaperTitle
+// （真题「2025 新课标 I 卷」、模拟「2026 太原二模」）。输入优先导入元数据的卷名，资产标题是占位（「source」「paper」、内部编号）
+// 就不用；都没有只留年份和地区。出处里不出现内部编号（线程 B 12-10 发现）。
 const PLACEHOLDER_TITLE = /^(?:source|paper|untitled|paper-asset 试卷)$/i
-function sourceTitle(paperId, asset, paper, realExam) {
-  const short = paperShortLabel({ ...paper, realExam })
-  if (short && short !== String(paper.year ?? '')) return short
-  const title = String(asset.paper?.title ?? '').trim()
-  if (title && !PLACEHOLDER_TITLE.test(title) && title !== paperId && !/^paper-[\w-]+$/.test(title)) return title
-  return short || '试卷'
+function sourceTitle(paperId, asset, paper) {
+  const assetTitle = String(asset.paper?.title ?? '').trim()
+  const usable = assetTitle && !PLACEHOLDER_TITLE.test(assetTitle) && assetTitle !== paperId && !/^paper-[\w-]+$/.test(assetTitle) ? assetTitle : ''
+  const name = (typeof paper.paperName === 'string' ? paper.paperName.trim() : '') || usable
+  const year = Number.isSafeInteger(paper.year) ? String(paper.year) : ''
+  if (!name) return paperSourceLabel({ year: paper.year, region: paper.region }) || '试卷'
+  const short = shortPaperTitle(paperId, name)
+  // 共用函数没给出年份的（卷名里没印年份）补上；卷名本身以数字开头（「26.3…」）的不补，免得说两遍。
+  return year && !/(?:19|20)\d{2}/.test(short) && !/^\d/.test(short) ? `${year} ${short}` : short
 }
 
 /**
