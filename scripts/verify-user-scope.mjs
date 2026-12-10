@@ -274,7 +274,7 @@ async function verifyTwoUserIsolation() {
     await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
 
     await runCli(['--username', 'verify-scope-owner-a', '--password', 'Verify-Pass-123', '--role', 'owner'], env)
-    await runCli(['--username', 'verify-scope-member-b', '--password', 'Verify-Pass-123', '--role', 'member'], env)
+    await runCli(['--username', 'verify-scope-member-b', '--password', 'Verify-Pass-123', '--role', 'member', '--account-type', 'teacher'], env)
 
     const loginA = await req('/api/auth/login', { method: 'POST', body: { username: 'verify-scope-owner-a', password: 'Verify-Pass-123' } })
     assert('2. A (owner) login succeeds', loginA.status === 200 && Boolean(loginA.setCookie))
@@ -1109,7 +1109,7 @@ async function verifyMigration() {
       ensureUserDatabaseShape(db)
 
       const userVersion = db.prepare('PRAGMA user_version').get().user_version
-      assert('3. v2 migration: user_version bumped to 3', userVersion === 3, `got ${userVersion}`)
+      assert('3. v2 migration: user_version bumped to current (4, ADR-0030)', userVersion === 4, `got ${userVersion}`)
 
       const draftCols = db.prepare('PRAGMA table_info(draft_papers)').all().map((row) => row.name)
       assert('3. v2 migration: draft_papers has user_id column', draftCols.includes('user_id'))
@@ -1157,7 +1157,7 @@ async function verifyMigration() {
         secondRunThrew = true
       }
       assert('3. v2 migration: re-running ensure is idempotent (no throw)', !secondRunThrew)
-      assert('3. v2 migration: user_version stays 3 after re-run', db.prepare('PRAGMA user_version').get().user_version === 3)
+      assert('3. v2 migration: user_version stays 4 after re-run', db.prepare('PRAGMA user_version').get().user_version === 4)
     } finally {
       db.close()
     }
@@ -1182,7 +1182,7 @@ async function verifyMigration() {
       assert('3. half-migrated (PA MF-2): ensure does not throw', !threw)
 
       const userVersion = db.prepare('PRAGMA user_version').get().user_version
-      assert('3. half-migrated (PA MF-2): converges to user_version=3', userVersion === 3, `got ${userVersion}`)
+      assert('3. half-migrated (PA MF-2): converges to user_version=4', userVersion === 4, `got ${userVersion}`)
 
       const folderCols = db.prepare('PRAGMA table_info(my_space_folders)').all().map((row) => row.name)
       assert('3. half-migrated (PA MF-2): my_space_folders gained user_id via rebuild', folderCols.includes('user_id'))

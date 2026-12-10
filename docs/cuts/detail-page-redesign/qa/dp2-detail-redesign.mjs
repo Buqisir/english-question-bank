@@ -103,7 +103,7 @@ function resetPassword(username, password) {
 function ensureMember(username, password) {
   const create = spawnSync(
     'node',
-    ['scripts/create-user.mjs', '--username', username, '--role', 'member', '--password', password],
+    ['scripts/create-user.mjs', '--username', username, '--role', 'member', '--account-type', 'teacher', '--password', password],
     { cwd: rootDir, encoding: 'utf8' },
   )
   if (create.status === 0) return

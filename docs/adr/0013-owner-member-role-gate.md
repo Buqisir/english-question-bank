@@ -2,6 +2,8 @@
 
 - Status: Accepted（2026-07-03，PM 拍板；Owner 2026-12-04 追认 D2/D3）
 - 上游：roadmap 决策 #6；ADR-0012（邀请制登录）；ADR-0011（两库分离）
+- 修订：[ADR-0030](0030-account-types-and-capabilities.md)（2026-12-10）在同一个钩子里加了产品能力闸 `requires`；
+  运营权限仍只认 owner，本文其余决定不变
 
 ## 历史背景（当时的 AI 模式与经典模式已退役）
 

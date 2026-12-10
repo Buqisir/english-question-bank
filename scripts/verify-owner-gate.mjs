@@ -215,7 +215,7 @@ async function main() {
 
     // 1. build owner + member accounts, log both in.
     await runCli(['--username', 'verify-role-owner', '--password', 'Verify-Pass-123', '--role', 'owner'], env)
-    await runCli(['--username', 'verify-role-member', '--password', 'Verify-Pass-123', '--role', 'member'], env)
+    await runCli(['--username', 'verify-role-member', '--password', 'Verify-Pass-123', '--role', 'member', '--account-type', 'teacher'], env)
 
     const ownerLogin = await req('/api/auth/login', {
       method: 'POST',

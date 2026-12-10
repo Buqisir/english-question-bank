@@ -63,6 +63,7 @@ import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
+import { isCapabilityKey } from '../shared/capabilities/capabilities.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -659,7 +660,8 @@ function resolveCanonicalConsumption(input) {
 // open that finds user_version below the shape's version runs it again, so a
 // deleted-and-recreated or older file is always repaired. After restoring a backup
 // in place over the same file, restart the service (required, not automatic).
-const USER_DATABASE_SHAPE_VERSION = 3
+// 4 (ADR-0030): users.account_type + account_grants; existing human accounts backfilled to teacher once.
+const USER_DATABASE_SHAPE_VERSION = 4
 let userDatabaseShapeIdentity = null
 
 export function openUserDatabase({ readOnly = false } = {}) {
@@ -832,8 +834,21 @@ export function ensureUserDatabaseShape(db) {
     CREATE INDEX IF NOT EXISTS idx_my_space_artifacts_user ON my_space_artifacts(user_id, generated_at);
   `)
 
-  if (userVersion < 3) {
-    db.exec(`PRAGMA user_version = ${USER_DATABASE_SHAPE_VERSION}`)
+  if (userVersion < USER_DATABASE_SHAPE_VERSION) {
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      // ADR-0030: 迁移当天所有真人账号（Owner 和成员）归老师包，能力和今天一样。
+      // 只在第一次升到版本 4 时跑一次；之后新建的学生账号不会被改回老师。
+      // 导题 Agent 账号留默认值（它们的能力一律为空）。
+      if (userVersion < 4) {
+        db.exec("UPDATE users SET account_type = 'teacher' WHERE account_kind = 'human'")
+      }
+      db.exec(`PRAGMA user_version = ${USER_DATABASE_SHAPE_VERSION}`)
+      db.exec('COMMIT')
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
   }
 }
 
@@ -4083,6 +4098,10 @@ function applyAuthGate(request, response, pathname) {
       username: session.username,
       role: session.role,
       accountKind: session.accountKind || 'human',
+      // ADR-0030: computed for this request by readSession; never cached across requests.
+      accountType: session.accountType,
+      capabilities: session.capabilities,
+      limits: session.limits,
     },
     authMode: 'enforced',
   }
@@ -4115,12 +4134,32 @@ function importAgentAccountRouteAllowed(method, pathname) {
 // bootstrap-open mode. `applyAuthGate` above is responsible for making sure
 // authMode is always one of the two known strings in every reachable branch —
 // this function only trusts what it's given.
-function ownerGateBeforeHandle(route, { response, context }) {
-  if (!route.ownerOnly) return false
+//
+// ADR-0030: the same hook also checks a route's `requires` capability, in the
+// same place and with the same positive authMode check (open mode = Owner view,
+// every capability). ownerOnly is checked first and keeps its exact 403 body.
+// A missing capability answers 403 { error: 'capability_required', capability }
+// so the frontend can tell which one is missing.
+export function ownerGateBeforeHandle(route, { response, context }) {
   if (context?.authMode !== 'enforced') return false
-  if (context?.session?.role === 'owner') return false
-  sendJson(response, 403, { error: 'forbidden' })
-  return true
+  if (route.ownerOnly && context?.session?.role !== 'owner') {
+    sendJson(response, 403, { error: 'forbidden' })
+    return true
+  }
+  if (route.requires && !context?.session?.capabilities?.includes(route.requires)) {
+    sendJson(response, 403, { error: 'capability_required', capability: route.requires })
+    return true
+  }
+  return false
+}
+
+// ADR-0030: a typo in `requires` must fail at boot, not silently 403 every caller.
+export function assertRouteCapabilitiesKnown(routes) {
+  for (const route of routes) {
+    if (route.requires !== null && !isCapabilityKey(route.requires)) {
+      throw new Error(`route ${route.method} ${route.pattern} requires unknown capability: ${route.requires}`)
+    }
+  }
 }
 
 // BUB-323: route templates for the request log, one per route object.
@@ -4334,7 +4373,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     ],
   })
 
+  assertRouteCapabilitiesKnown(serverRoutes)
   {
+    // ADR-0030: one writable open at boot brings the user database to the current
+    // shape (account_type column, account_grants) before the first request reads a
+    // session on a read-only connection.
+    openUserDatabase({ readOnly: false }).close()
     const db = openUserDatabase({ readOnly: true })
     try {
       if (countUsers(db) === 0) {

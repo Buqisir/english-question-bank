@@ -9,7 +9,14 @@ export function defineRoute(method, pattern, handle, options = {}) {
     throw new TypeError('defineRoute handle must be a function')
   }
 
-  return Object.freeze({ method, pattern, handle, ownerOnly: Boolean(options.ownerOnly) })
+  // `requires` (ADR-0030): an optional capability key, checked by the caller's
+  // beforeHandle hook like ownerOnly. The router only carries the string.
+  const requires = options.requires ?? null
+  if (requires !== null && (typeof requires !== 'string' || !requires)) {
+    throw new TypeError('defineRoute requires must be a non-empty string')
+  }
+
+  return Object.freeze({ method, pattern, handle, ownerOnly: Boolean(options.ownerOnly), requires })
 }
 
 // Generic pre-handle hook (docs/cuts/m0-3-role-gate/plan.md 1a, PM revision

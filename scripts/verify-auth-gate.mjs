@@ -363,6 +363,7 @@ async function main() {
     )
     const memberCliOutput = await runCli([
       '--username', 'verify-member', '--password', 'Verify-Member-123', '--role', 'member',
+      '--account-type', 'teacher',
     ])
     assert(
       '(b) create-user.mjs creates a human member account',

@@ -985,7 +985,7 @@ async function main() {
   await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
   const users = ['short-member-a', 'a-long-local-member-username-for-mobile-b']
   for (const username of users) {
-    await start('node', ['scripts/create-user.mjs', '--username', username, '--password', password, '--role', 'member'], { env })
+    await start('node', ['scripts/create-user.mjs', '--username', username, '--password', password, '--role', 'member', '--account-type', 'teacher'], { env })
   }
   void start('node', ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
     cwd: path.join(rootDir, 'app'), env,

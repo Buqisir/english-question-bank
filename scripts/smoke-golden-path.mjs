@@ -114,7 +114,7 @@ function createTestUsers() {
   ]) {
     const result = spawnSync(
       'node',
-      ['scripts/create-user.mjs', '--username', username, '--password', password, '--role', role],
+      ['scripts/create-user.mjs', '--username', username, '--password', password, '--role', role, '--account-type', 'teacher'],
       {
         cwd: rootDir,
         env: { ...process.env, USER_DATA_DB: userDataDbPath },
