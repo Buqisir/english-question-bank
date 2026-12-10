@@ -92,6 +92,11 @@ assert.equal(textWidthEm('中'), 1)
   assert.throws(() => layoutCopybook(tooLong), CopybookRecipeError)
   assert.throws(() => renderCopybookDocumentHtml(tooLong), CopybookRecipeError)
   assert.ok(layoutCopybook(tooLong, { preview: true }).errors.length > 0)
+  for (const fields of [{ prompt: 'p'.repeat(201) }, { starter: 's'.repeat(401) }, { source: { kind: 'bank', paperId: 'x', part: 'passage', label: 'l'.repeat(81) } }]) {
+    assert.throws(() => layoutCopybook(recipeWith({ id: 'f', text: 'ok', ...fields })), CopybookRecipeError)
+  }
+  assert.throws(() => layoutCopybook({ ...recipeWith(), title: '字'.repeat(61) }), CopybookRecipeError)
+  assert.equal(validateCopybookRecipe({ ...recipeWith(), title: '😀'.repeat(60) }).ok, true)
   const tooMuch = recipeWith(...Array.from({ length: 6 }, (_, index) => ({ id: `t${index}`, text: 'z'.repeat(3900) })))
   assert.throws(() => layoutCopybook(tooMuch), CopybookRecipeError)
 }
