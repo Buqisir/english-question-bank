@@ -259,7 +259,7 @@ try {
   const bin = join(fixtureDir, 'bin')
   mkdirSync(bin)
   // Make the no-rclone case deterministic without hiding backup dependencies.
-  for (const command of ['bash', 'date', 'dirname', 'env', 'grep', 'mkdir', 'node', 'sort', 'sqlite3']) {
+  for (const command of ['bash', 'date', 'dirname', 'env', 'grep', 'mkdir', 'node', 'sort', 'sqlite3', 'timeout']) {
     const executable = execFileSync('sh', ['-c', 'command -v "$1"', 'sh', command], { encoding: 'utf8' }).trim()
     symlinkSync(executable, join(bin, command))
   }
@@ -395,6 +395,20 @@ writeFileSync(process.argv[process.argv.indexOf('--out') + 1], JSON.stringify({ 
     assert(failed.result.status !== 0 && failed.copies.length === 8 && failed.result.stdout.includes('==> Push complete.')
       && failed.result.stderr.includes('otter annotation export failed'),
     'otter: a failed export still pushes the rest of the backup, then fails the run')
+    writeFileSync(join(fixtureDir, 'empty-export.mjs'), `import { writeFileSync } from 'node:fs'
+writeFileSync(process.argv[process.argv.indexOf('--out') + 1], '')
+`)
+    const empty = runOtter('empty', { EQB_OTTER_EXPORT_FORCE: '1', EQB_OTTER_EXPORT_SCRIPT: join(fixtureDir, 'empty-export.mjs') })
+    assert(empty.result.status === 0 && empty.copies.length === 9, 'otter: an empty annotation table exports an empty file without failing')
+    const corrupt = join(fixtureDir, 'corrupt-otter.sqlite')
+    writeFileSync(corrupt, 'not a sqlite database at all, just bytes'.repeat(200))
+    const broken = runOtter('corrupt', { EQB_OTTER_EXPORT_FORCE: '1', QUESTION_BANK_OTTER_INDEX_PATH: corrupt })
+    assert(broken.result.status !== 0 && broken.copies.length === 7 && broken.result.stdout.includes('==> Push complete.')
+      && broken.result.stderr.includes('the rest of the backup continues'),
+    `otter: an unreadable index still pushes the other dbs and files, then fails the run (${broken.copies.length} copies)`)
+    const dryFailed = spawnSync(backupScriptPath, ['--dry-run'], { encoding: 'utf8',
+      env: { ...otterEnv, EQB_OTTER_EXPORT_FORCE: '1', EQB_TEST_OTTER_EXPORT_FAIL: '1', EQB_TEST_RCLONE_ARGS: join(fixtureDir, 'otter-dry.args') } })
+    assert(dryFailed.status !== 0 && dryFailed.stdout.includes('==> Dry run complete.'), 'otter: a dry run reports a failed export with a non-zero exit')
   }
 
   const snapPath = join(snapshotDir, 'question-bank.sqlite')

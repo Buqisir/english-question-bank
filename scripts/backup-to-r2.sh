@@ -200,24 +200,37 @@ snapshot_db "$QUESTION_BANK_DB" "question-bank.sqlite"
 snapshot_db "$USER_DATA_DB" "user-data.sqlite"
 snapshot_db "$IMPORT_OPS_DB" "import-ops.sqlite"
 
-# Dictionary sense index (otter): optional until it is backfilled on the host.
+# Dictionary sense index (otter): optional until it is backfilled on the host. Any otter
+# failure (snapshot, integrity, export) must not cost the day's backup: everything else
+# is pushed, then the run exits non-zero.
 HAVE_OTTER=0
 OTTER_EXPORT=""
-OTTER_EXPORT_FAILED=0
+OTTER_FAILED=0
+otter_failed() {
+  echo "ERROR: $1; the rest of the backup continues" >&2
+  OTTER_FAILED=1
+}
 if [[ -f "$OTTER_INDEX_DB" ]]; then
-  snapshot_db "$OTTER_INDEX_DB" "otter.sqlite"
-  HAVE_OTTER=1
-  if [[ "${EQB_OTTER_EXPORT_FORCE:-0}" == "1" || "$(date +%u)" == "${EQB_OTTER_EXPORT_WEEKDAY:-1}" ]]; then
+  otter_snap="$SNAPSHOT_DIR/otter.sqlite"
+  echo "==> Snapshotting $OTTER_INDEX_DB -> $otter_snap"
+  if ! sqlite3 "$OTTER_INDEX_DB" ".backup '$otter_snap'"; then
+    otter_failed "otter index snapshot failed"
+  elif [[ "$(sqlite3 "$otter_snap" "PRAGMA integrity_check" 2>&1)" != "ok" ]]; then
+    otter_failed "integrity_check failed for the otter index snapshot"
+  else
+    echo "    integrity_check: ok"
+    HAVE_OTTER=1
+  fi
+  if [[ "$HAVE_OTTER" -eq 1 ]] && [[ "${EQB_OTTER_EXPORT_FORCE:-0}" == "1" || "$(date +%u)" == "${EQB_OTTER_EXPORT_WEEKDAY:-1}" ]]; then
     if [[ -f "$OTTER_EXPORT_SCRIPT" ]]; then
       OTTER_EXPORT="$SNAPSHOT_DIR/otter-annotations-$STAMP.ndjson"
       echo "==> Exporting otter sense annotations from the snapshot -> $OTTER_EXPORT"
-      # Read the integrity-checked snapshot, never the live database. A failed export
-      # must not cost the day's backup: push everything else, then exit non-zero.
-      if ! QUESTION_BANK_OTTER_INDEX_PATH="$SNAPSHOT_DIR/otter.sqlite" node "$OTTER_EXPORT_SCRIPT" --out "$OTTER_EXPORT" \
-        || [[ ! -s "$OTTER_EXPORT" ]]; then
-        echo "ERROR: otter annotation export failed; the rest of the backup continues" >&2
+      # Read the integrity-checked snapshot, never the live database; bounded so a
+      # hung export cannot hold the push.
+      if ! QUESTION_BANK_OTTER_INDEX_PATH="$otter_snap" timeout "${EQB_OTTER_EXPORT_TIMEOUT:-1800}" \
+          node "$OTTER_EXPORT_SCRIPT" --out "$OTTER_EXPORT" || [[ ! -f "$OTTER_EXPORT" ]]; then
+        otter_failed "otter annotation export failed"
         OTTER_EXPORT=""
-        OTTER_EXPORT_FAILED=1
       fi
     else
       echo "NOTE: otter export script not in this release, skipping the weekly export: $OTTER_EXPORT_SCRIPT" >&2
@@ -266,7 +279,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     [[ -d "$USER_SPACE_ROOT" ]] && echo "  rclone copy \"$USER_SPACE_ROOT\" \"$REMOTE_PREFIX/user-space\""
     for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && echo "  rclone copy \"${entry%:*}\" \"$REMOTE_PREFIX/${entry##*:}\""; done
     echo "==> Dry run complete (no rclone binary present, no push attempted)."
-    exit "$OTTER_EXPORT_FAILED"
+    exit "$OTTER_FAILED"
   fi
 
   echo "==> Dry run: invoking rclone copy --dry-run"
@@ -281,7 +294,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   [[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" --dry-run
   for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && rclone copy "${entry%:*}" "$REMOTE_PREFIX/${entry##*:}" --dry-run; done
   echo "==> Dry run complete."
-  exit "$OTTER_EXPORT_FAILED"
+  exit "$OTTER_FAILED"
 fi
 
 # ── Real push ─────────────────────────────────────────────────────────────
@@ -331,8 +344,8 @@ else
   echo "    nothing to prune ($TOTAL_PREFIXES prefixes <= retention $RETENTION_COUNT)"
 fi
 
-if [[ "$OTTER_EXPORT_FAILED" -eq 1 ]]; then
-  echo "FATAL: backup pushed, but the weekly otter annotation export failed (see ERROR above)" >&2
+if [[ "$OTTER_FAILED" -eq 1 ]]; then
+  echo "FATAL: backup pushed, but the otter dictionary index step failed (see ERROR above)" >&2
   exit 1
 fi
 echo "==> Backup complete."
