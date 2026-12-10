@@ -6,6 +6,9 @@ import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, normalizeSearch } from './otterSearch.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
+
+// 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
+export { shortPaperTitle }
 import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 
 const normalize = (text) => text.normalize('NFC').trim()
