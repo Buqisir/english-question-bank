@@ -5,6 +5,7 @@
 //   GET  /api/listening-mistakes             我的错题（第二刀）：最近一次还错的题，按掉进的坑分组
 //   GET  /api/listening-mistakes/material    点开一道错题时取它那一段（不依赖推荐标签）
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
+//   GET  /api/listening-progress             我的进展：按设问类型数做对 / 做过（个人空间二期；汇总接口上线后由它转发）
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（只限 Owner）
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -15,6 +16,7 @@ import { STEM_TYPES, TRAP_HINTS, TRAP_TYPES } from '../../shared/listening-rec/t
 import { attemptedMaterials, currentMistakes, recordAttempts, recordDictation } from './attempts.mjs'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
+import { listeningProgress } from './progress.mjs'
 import { rankMaterials, seedOf } from './rank.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
@@ -237,6 +239,11 @@ function mistakes({ context }) {
   }
 }
 
+function progress({ context }) {
+  const snapshot = context.listeningRecLabelStore?.getSnapshot()
+  return withUserDb(context, true, (db, userId) => listeningProgress(db, userId, snapshot))
+}
+
 function recommendedMaterial({ context, url }) {
   const paperId = url.searchParams.get('paperId') ?? ''
   const segmentId = url.searchParams.get('segmentId') ?? ''
@@ -307,6 +314,7 @@ export function createListeningRecRoutes() {
     userRoute('GET', /^\/api\/listening-recommendations$/, recommendations),
     userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial),
     userRoute('GET', /^\/api\/listening-mistakes$/, mistakes),
+    userRoute('GET', /^\/api\/listening-progress$/, progress),
     userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial),
     userRoute('POST', /^\/api\/listening-dictations$/, saveDictation, { json: true }),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),

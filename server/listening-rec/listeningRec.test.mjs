@@ -9,6 +9,7 @@ import { runRoutes } from '../router/index.mjs'
 import { attemptedMaterials, currentMistakes, ensureListeningAttemptsShape, recordAttempts, recordDictation } from './attempts.mjs'
 import { compareDictation, dictationBlanks, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { createListeningRecLabelStore, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
+import { listeningProgress } from './progress.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
 import { createListeningRecRoutes } from './routes.mjs'
 
@@ -335,4 +336,30 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.equal(item.cause.label, '不认识词')
     assert.ok(!('dictation' in item))
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('progress: latest practice attempt per question, counted by stem type of the same label version', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  const q = (paperId, number, extra) => ({ paperId, groupId: `group:${paperId}:listening`, sourceAssetVersion: 1,
+    segmentId: 'listening-text-1', questionId: `question:listening:${number}`, choice: 'A', ...extra })
+  recordAttempts(db, 'u1', [q('p1', 1, { correct: false }), q('p1', 2, { correct: true }), q('p1', 3, { correct: null })], '2026-12-08T00:00:00.000Z')
+  // 第 1 题重做对了：只看最近一次。
+  recordAttempts(db, 'u1', [q('p1', 1, { correct: true })], '2026-12-09T00:00:00.000Z')
+  // 自己记的错题不算；标签版本对不上的不算；别人的不算。
+  recordAttempts(db, 'u1', [q('p1', 4, { correct: false, marked: true }), q('p2', 1, { correct: false, sourceAssetVersion: 2 })])
+  recordAttempts(db, 'u2', [q('p1', 2, { correct: false })])
+  const snapshot = { labels: new Map([
+    ['p1', { sourceAssetVersion: 1, questions: {
+      'question:listening:1': { stemType: 'detail' }, 'question:listening:2': { stemType: 'main_idea' },
+      'question:listening:3': { stemType: 'detail' }, 'question:listening:4': { stemType: 'detail' },
+    } }],
+    ['p2', { sourceAssetVersion: 1, questions: { 'question:listening:1': { stemType: 'reason' } } }],
+  ]) }
+  assert.deepEqual(listeningProgress(db, 'u1', snapshot), {
+    attempted: 2, correct: 2,
+    stemTypes: [{ id: 'main_idea', label: '主旨话题', attempted: 1, correct: 1 }, { id: 'detail', label: '细节事实', attempted: 1, correct: 1 }],
+  })
+  assert.deepEqual(listeningProgress(db, 'u1', null), { attempted: 0, correct: 0, stemTypes: [] }, 'no labels yet: nothing to count')
+  assert.deepEqual(listeningProgress(db, 'u2', snapshot).stemTypes, [{ id: 'main_idea', label: '主旨话题', attempted: 1, correct: 0 }])
 })

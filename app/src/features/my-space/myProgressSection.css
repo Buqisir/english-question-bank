@@ -1,0 +1,56 @@
+/* 个人空间「我的进展」（MyProgressSection.tsx）。标题照个人空间区块标题（MySpacePage.css .my-space-section-head h2）。 */
+.my-progress {
+  display: grid;
+  gap: var(--eqb-space-3);
+}
+
+.my-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+  min-height: 32px;
+}
+
+.my-progress-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--eqb-color-text);
+}
+
+.my-progress-toggle svg {
+  transition: transform var(--eqb-motion-duration-fast, 150ms) ease;
+}
+
+.my-progress-toggle[data-open='true'] svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-progress-toggle svg { transition: none; }
+}
+
+.my-progress-board {
+  display: grid;
+  gap: var(--eqb-space-2);
+}
+
+.my-progress-board-head {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+}
+
+.my-progress-board-title {
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 600;
+  color: var(--eqb-color-text);
+}
+
+.my-progress-skeleton {
+  display: grid;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-4);
+}
