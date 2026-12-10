@@ -1,24 +1,60 @@
+import { createHash } from 'node:crypto'
 import path from 'node:path'
-import { readSelection } from '../../shared/paper-selection/sourceProjection.mjs'
-import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
+import { readSelection, buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
 import { REQUEST_SCHEMA } from '../../shared/paper-selection/constants.mjs'
+import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
+import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { extractNotebookOccurrence } from '../../shared/vocabulary-notebook/occurrence.mjs'
+import {
+  anchorFromLegacy, anchorFromSelection, blockKeyOf, indexSourceBlocks, realign, sentenceDigest, sentenceRange, verifyAnchor,
+} from '../../shared/vocabulary-notebook/anchor.mjs'
 import { alignGloss } from '../../shared/vocabulary-notebook/highlight.mjs'
-import { NOTEBOOK_ADD_SCHEMA, NOTEBOOK_SCHEMA } from '../../shared/vocabulary-notebook/constants.mjs'
+import {
+  NOTEBOOK_ADD_SCHEMA, NOTEBOOK_ADD_V2_SCHEMA, NOTEBOOK_BATCH_LIMIT, NOTEBOOK_BATCH_SCHEMA, NOTEBOOK_CONTEXT_QUOTA,
+  NOTEBOOK_PAGE_SIZE, NOTEBOOK_SCHEMA, NOTEBOOK_SENTENCE_LIMIT,
+} from '../../shared/vocabulary-notebook/constants.mjs'
 import { buildSenseCandidates } from '../paper-dictionary/sensePick.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { lookupSurface, openPaperDictionary } from '../paper-dictionary/store.mjs'
 import { readPaperTranslationConfig } from '../paper-translation/config.mjs'
 import { createNotebookSenseAdapter } from './flashSense.mjs'
-import { createVocabularyNotebookStore, ensureVocabularyNotebookShape } from './store.mjs'
+import {
+  createVocabularyNotebookStore, ensureVocabularyNotebookShape, parseParts, parseRanges, storedAnchor,
+} from './store.mjs'
 
-const ALLOWED_ADD_KEYS = new Set(['schemaVersion', 'clientMutationId', 'paperId', 'sourceRevision', 'segments'])
+const V1_KEYS = new Set(['schemaVersion', 'clientMutationId', 'paperId', 'sourceRevision', 'segments'])
+const V2_KEYS = new Set(['schemaVersion', 'clientMutationId', 'item'])
+const BATCH_KEYS = new Set(['schemaVersion', 'clientMutationId', 'items'])
+const ITEM_KEYS = new Set(['paperId', 'sourceRevision', 'anchor', 'entryId', 'senseId'])
+const ANCHOR_KEYS = new Set(['source', 'groupId', 'blockKind', 'blockId', 'paragraphId', 'questionId', 'optionLabel',
+  'segmentId', 'sentenceId', 'sentenceText', 'sentence', 'sentenceStart', 'start', 'end', 'parts', 'blockHash', 'audio'])
+const FRAGMENT_ROLES = new Set(['option', 'option-bank', 'table-cell', 'question-stem', 'figure-caption', 'instruction'])
+const SORTS = new Set(['recent', 'frequency', 'alpha'])
+const GROUP_TYPES = new Set(['reading', 'cloze', 'grammarFill', 'sevenChoices', 'listening', 'writing', 'errorCorrection', 'other'])
 
 function fail(code, message, status = 400) {
   const error = new Error(message)
   error.code = code
   error.status = status
   return error
+}
+
+const invalid = () => fail('NOTEBOOK_REQUEST_INVALID', '加入生词本的请求不正确')
+const isEntryKey = key => typeof key === 'string' && !/^(?:lemma|surface):/u.test(key)
+const digestOf = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+
+// Same buckets as the otter index (otterIndexer.groupTypeOf), from the group id alone.
+export function groupTypeOf(groupId) {
+  const id = String(groupId ?? '')
+  const tail = id.split(':').at(-1)
+  if (/error-correction/u.test(id)) return 'errorCorrection'
+  if (/listening/u.test(tail)) return 'listening'
+  if (/grammar-fill|grammar_fill|grammarFill/u.test(tail)) return 'grammarFill'
+  if (/seven-choices|seven_choices|sevenChoices/u.test(tail)) return 'sevenChoices'
+  if (/cloze/u.test(tail)) return 'cloze'
+  if (/reading/u.test(tail)) return 'reading'
+  if (/writing/u.test(tail)) return 'writing'
+  return 'other'
 }
 
 function groupMeta(consumption) {
@@ -100,6 +136,50 @@ function lexicalSnapshot(dictionary, surface) {
   return { ...surfaceSnapshot(surface, 'ambiguous'), dictionaryVersion: version, choices }
 }
 
+// Otter entry → notebook word (pronunciation in the v1 shape the page already renders).
+function wordFromOtterEntry(entry) {
+  const items = []
+  const ipa = entry.ipa || entry.pronunciations?.[0]?.ipa || {}
+  if (ipa.uk) items.push({ dialect: '英', ipa: ipa.uk })
+  if (ipa.us) items.push({ dialect: '美', ipa: ipa.us })
+  return {
+    wordKey: entry.entryId,
+    entryId: entry.entryId,
+    kind: entry.kind === 'phrase' ? 'phrase' : 'word',
+    headword: entry.headword,
+    pronunciations: items.length ? [{ pos: '', items }] : [],
+  }
+}
+
+function wordFromLexical(lexical) {
+  return {
+    wordKey: lexical.lexicalKey,
+    entryId: null,
+    kind: 'word',
+    headword: lexical.headword,
+    pronunciations: lexical.pronunciations || [],
+  }
+}
+
+export function viewerFromContext(context) {
+  const session = context?.session
+  return { staff: session?.role === 'owner' && session?.accountKind === 'human' && !context?.agent, answers: false }
+}
+
+function encodeCursor(offset) {
+  return Buffer.from(JSON.stringify({ o: offset })).toString('base64url')
+}
+
+function decodeCursor(cursor) {
+  if (!cursor) return 0
+  try {
+    const value = JSON.parse(Buffer.from(String(cursor), 'base64url').toString('utf8')).o
+    return Number.isInteger(value) && value >= 0 ? value : 0
+  } catch {
+    return 0
+  }
+}
+
 export function createVocabularyNotebookRuntime({
   rootDir,
   openUserDatabase,
@@ -109,6 +189,9 @@ export function createVocabularyNotebookRuntime({
   pickHeadword,
   lookupWord,
   loadPaper: loadPaperOverride,
+  getOtterIndex = () => null,
+  getOtterDictionary = () => null,
+  masteryReader = null,
   env = process.env,
   fetchImpl = fetch,
 } = {}) {
@@ -132,15 +215,29 @@ export function createVocabularyNotebookRuntime({
   const sensePicker = pickSense || generatedAdapter.pickSense
   const headPicker = pickHeadword || generatedAdapter?.pickHeadword
   const inflight = new Map()
+  let shaped = false
 
   function writableStore() {
     const db = openUserDatabase({ readOnly: false })
     ensureVocabularyNotebookShape(db)
+    shaped = true
     return { db, store: createVocabularyNotebookStore(db) }
   }
   function readableStore() {
+    if (!shaped) {
+      const opened = writableStore()
+      opened.db.close()
+    }
     const db = openUserDatabase({ readOnly: true })
     return { db, store: createVocabularyNotebookStore(db) }
+  }
+  function withStore(write, action) {
+    const { db, store } = write ? writableStore() : readableStore()
+    try {
+      return action(store, db)
+    } finally {
+      db.close()
+    }
   }
 
   function loadPaper(paperId) {
@@ -151,46 +248,99 @@ export function createVocabularyNotebookRuntime({
       source,
       paperTitle: consumption.paperTitle || consumption.title || '未命名试卷',
       publicationDigest: consumption.publicationDigest || null,
+      versionName: consumption.versionName || consumption.publicationVersionName || null,
       groups: groupMeta(consumption),
     }
   }
-
-  function prepare(body) {
-    if (!body || body.schemaVersion !== NOTEBOOK_ADD_SCHEMA) {
-      throw fail('NOTEBOOK_REQUEST_INVALID', '加入生词本的请求不正确')
-    }
-    for (const key of Object.keys(body)) {
-      if (!ALLOWED_ADD_KEYS.has(key)) throw fail('NOTEBOOK_REQUEST_INVALID', '加入生词本的请求不正确')
-    }
-    if (typeof body.clientMutationId !== 'string' || body.clientMutationId.length < 8 || body.clientMutationId.length > 80) {
-      throw fail('NOTEBOOK_REQUEST_INVALID', '加入生词本的请求不正确')
-    }
-    if (!Array.isArray(body.segments) || body.segments.length !== 1) {
-      throw fail('NOTEBOOK_REQUEST_INVALID', '一次只能加入一个单词')
-    }
-    const paper = loadPaper(body.paperId)
-    if (paper.source.sourceRevision !== body.sourceRevision) {
-      throw fail('NOTEBOOK_SOURCE_MISMATCH', '卷子已经更新，请刷新后再加入', 409)
-    }
-    const segment = body.segments[0]
-    const slice = readSelection(paper.source, segment)
-    const streamIndex = paper.source.streams.findIndex((item) => item.streamId === segment.streamId)
-    const occurrence = extractNotebookOccurrence(slice.stream, segment.start, segment.end)
-    const group = paper.groups.get(occurrence.groupId) || { label: occurrence.groupId, order: 0 }
-    const lexical = lookupWord ? lookupWord(occurrence.surface) : lexicalSnapshot(lexicon(), occurrence.surface)
-    return {
-      paper,
-      occurrence,
-      lexical,
-      streamOrder: streamIndex < 0 ? 0 : streamIndex,
-      group,
-      segment,
-      clientMutationId: body.clientMutationId,
+  function tryLoadPaper(paperId) {
+    try {
+      return loadPaper(paperId)
+    } catch {
+      return null
     }
   }
 
+  // ---- dictionary identity -------------------------------------------------------------------
+
+  const otterIndex = () => {
+    const index = getOtterIndex()
+    return index && index.ready !== false && typeof index.listPaperOccurrences === 'function' ? index : null
+  }
+  const otterDictionary = () => {
+    const otter = getOtterDictionary()
+    return otter?.available ? otter : null
+  }
+  const indexCache = new Map()
+  function indexedPaper(paperId, viewer) {
+    const index = otterIndex()
+    if (!index) return null
+    const key = JSON.stringify([paperId, Boolean(viewer?.staff), index.generation ?? null])
+    if (!indexCache.has(key)) {
+      if (indexCache.size > 20) indexCache.clear()
+      let paper = null
+      try { paper = index.listPaperOccurrences(paperId, { viewer: { staff: Boolean(viewer?.staff), answers: false } }) } catch { paper = null }
+      indexCache.set(key, paper)
+    }
+    return indexCache.get(key)
+  }
+
+  // Index rows at an anchor: the block is matched by group + paragraph/question/option, as the index stores it.
+  function indexRowsAt(paperId, anchor, viewer) {
+    const paper = indexedPaper(paperId, viewer)
+    if (!paper) return null
+    const block = paper.blocks.find(item => item.groupId === anchor.groupId && (
+      anchor.source === 'listening'
+        ? item.blockKind === 'transcript' && item.paragraphId === anchor.segmentId && String(item.locator ?? '').endsWith(`:${anchor.sentenceId}`)
+        : (anchor.blockKind === 'paragraph' && item.blockKind === 'paragraph' && item.paragraphId === anchor.paragraphId)
+          || (anchor.blockKind === 'stem' && item.blockKind === 'stem' && item.questionId === anchor.questionId)
+          || (anchor.blockKind === 'option' && item.blockKind === 'option' && item.questionId === anchor.questionId && item.optionLabel === anchor.optionLabel)
+          || (anchor.blockKind === 'bank' && item.blockKind === 'bank' && item.optionLabel === anchor.optionLabel)))
+    if (!block) return { block: null, rows: [] }
+    const rows = paper.rows.filter(row => row.blockKey === block.blockKey && row.sentence === anchor.sentence
+      && row.start === anchor.start && row.end === anchor.end)
+    return { block, rows }
+  }
+
+  // Decide the word of one occurrence: otter index row → git otter occurrence → otter form → old dictionary.
+  async function resolveWord({ paperId, anchor, surface, sentenceText, stream, streamRange, entryIdHint, senseIdHint, viewer, refineHeadword = false }) {
+    const otter = otterDictionary()
+    const indexed = indexRowsAt(paperId, anchor, viewer)
+    if (entryIdHint !== undefined && entryIdHint !== null) {
+      if (typeof entryIdHint !== 'string' || !otter?.entryById(entryIdHint)) throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条在词典里找不到', 400)
+      if (indexed?.rows.length && !indexed.rows.some(row => row.entryId === entryIdHint)) {
+        throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条和卷面上的词对不上', 409)
+      }
+      const entry = otter.entryById(entryIdHint)
+      const row = indexed?.rows.find(item => item.entryId === entryIdHint && !item.ambiguous)
+      const senseId = typeof senseIdHint === 'string' && entry.senses.some(sense => sense.senseId === senseIdHint)
+        ? senseIdHint : row?.senseId ?? null
+      return { word: wordFromOtterEntry(entry), senseId, senseSource: senseId ? (senseIdHint === senseId ? 'client' : row?.senseSource ?? 'index') : null }
+    }
+    if (anchor.parts?.length) throw fail('NOTEBOOK_NOT_A_WORD', '短语要带词条编号', 400)
+    const fromIndex = indexed?.rows.filter(row => !row.ambiguous) ?? []
+    if (otter && fromIndex.length === 1) {
+      const entry = otter.entryById(fromIndex[0].entryId)
+      if (entry) return { word: wordFromOtterEntry(entry), senseId: fromIndex[0].senseId ?? null, senseSource: fromIndex[0].senseSource ?? null }
+    }
+    if (otter && stream && streamRange) {
+      const match = otter.findOccurrence(paperId, stream, { start: streamRange.start, end: streamRange.end, surface })
+      if (match?.entry) return { word: wordFromOtterEntry(match.entry), senseId: match.senseId ?? null, senseSource: 'legacy' }
+    }
+    if (otter) {
+      const id = otter.findId(surface)
+      const entry = id ? otter.entryById(id) : null
+      if (entry) return { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
+    }
+    const lexical = refineHeadword ? await resolveLexical(surface, sentenceText) : lookupLexical(surface)
+    return { word: wordFromLexical(lexical), senseId: null, senseSource: null, lexical }
+  }
+
+  function lookupLexical(surface) {
+    return lookupWord ? lookupWord(surface) : lexicalSnapshot(lexicon(), surface)
+  }
+
   async function resolveLexical(surface, sentence, signal) {
-    const looked = lookupWord ? lookupWord(surface) : lexicalSnapshot(lexicon(), surface)
+    const looked = lookupLexical(surface)
     if (!looked.choices || looked.choices.length < 2) return looked
     if (!headPicker || !sentence) return looked
     try {
@@ -211,137 +361,746 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
-  function selectionState(userId, body) {
-    const prepared = prepare(body)
-    const { db, store } = readableStore()
-    try {
-      const found = store.findOccurrence(userId, {
-        paperId: body.paperId,
-        sourceRevision: body.sourceRevision,
-        groupId: prepared.occurrence.groupId,
-        streamId: prepared.segment.streamId,
-        start: prepared.segment.start,
-        end: prepared.segment.end,
-      })
-      const hasEntry = found.state === 'occurrence-exists' || store.entryExists(userId, {
-        paperId: body.paperId,
-        sourceRevision: body.sourceRevision,
-        groupId: prepared.occurrence.groupId,
-        lexicalKey: prepared.lexical.lexicalKey,
-      })
-      return {
-        schemaVersion: NOTEBOOK_SCHEMA,
-        state: found.state === 'occurrence-exists' ? 'occurrence-exists' : hasEntry ? 'entry-exists' : 'not-added',
-        contextId: found.contextId || null,
-        entryId: found.entryId || null,
-      }
-    } finally {
-      db.close()
+  // gloss: this occurrence's judged sense; else the entry's first sense, pending; else the old model gloss.
+  function glossFor(word, row) {
+    const otter = otterDictionary()
+    const entry = word?.entry_id && otter ? otter.entryById(word.entry_id) : null
+    if (entry?.senses?.length) {
+      const sense = row?.sense_id ? entry.senses.find(item => item.senseId === row.sense_id) : null
+      if (sense) return { text: sense.glossZh || null, senseId: sense.senseId, pending: false }
+      return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
+    }
+    return row?.gloss_zh ? { text: row.gloss_zh, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
+  }
+
+  // ---- adding ----------------------------------------------------------------------------------
+
+  function paperGroup(paper, groupId) {
+    return paper.groups.get(groupId) || { label: groupId, order: 0 }
+  }
+
+  function prepareV1(body) {
+    if (!body || body.schemaVersion !== NOTEBOOK_ADD_SCHEMA) throw invalid()
+    for (const key of Object.keys(body)) if (!V1_KEYS.has(key)) throw invalid()
+    if (typeof body.clientMutationId !== 'string' || body.clientMutationId.length < 8 || body.clientMutationId.length > 80) throw invalid()
+    if (!Array.isArray(body.segments) || body.segments.length !== 1) throw fail('NOTEBOOK_REQUEST_INVALID', '一次只能加入一个单词')
+    const paper = loadPaper(body.paperId)
+    if (paper.source.sourceRevision !== body.sourceRevision) throw fail('NOTEBOOK_SOURCE_MISMATCH', '卷子已经更新，请刷新后再加入', 409)
+    const segment = body.segments[0]
+    const slice = readSelection(paper.source, segment)
+    const streamOrder = Math.max(0, paper.source.streams.findIndex((item) => item.streamId === segment.streamId))
+    const occurrence = extractNotebookOccurrence(slice.stream, segment.start, segment.end)
+    const located = anchorFromSelection(slice.stream, occurrence.wordStart, occurrence.wordEnd)
+    if (located.sentenceText.length > NOTEBOOK_SENTENCE_LIMIT) throw fail('NOTEBOOK_SENTENCE_TOO_LONG', '这句话太长，不能加入生词本', 413)
+    return {
+      paper,
+      paperId: body.paperId,
+      stream: slice.stream,
+      streamRange: { streamId: slice.stream.streamId, start: occurrence.wordStart, end: occurrence.wordEnd },
+      streamOrder,
+      role: occurrence.role,
+      ...located,
+      clientMutationId: body.clientMutationId,
+      digest: digestOf({ paperId: body.paperId, sourceRevision: body.sourceRevision, streamId: segment.streamId,
+        start: segment.start, end: segment.end, selectedText: segment.selectedText }),
     }
   }
 
-  async function add(userId, body) {
-    const prepared = prepare(body)
-    prepared.lexical = await resolveLexical(
-      prepared.occurrence.surface,
-      prepared.occurrence.sentenceText,
-    )
-    const { db, store } = writableStore()
-    try {
-      const saved = store.addContext(userId, {
-        clientMutationId: prepared.clientMutationId,
-        paperId: body.paperId,
-        sourceRevision: body.sourceRevision,
-        paperTitle: prepared.paper.paperTitle,
-        publicationDigest: prepared.paper.publicationDigest,
-        groupId: prepared.occurrence.groupId,
-        groupLabel: prepared.group.label,
-        groupOrder: prepared.group.order,
-        streamId: prepared.segment.streamId,
-        streamOrder: prepared.streamOrder,
-        start: prepared.segment.start,
-        end: prepared.segment.end,
-        selectedText: prepared.segment.selectedText,
-        sentenceStart: prepared.occurrence.sentenceStart,
-        sentenceEnd: prepared.occurrence.sentenceEnd,
-        sentenceText: prepared.occurrence.sentenceText,
-        sentenceDigest: prepared.occurrence.sentenceDigest,
-        selectionStart: prepared.occurrence.selectionInSentence.start,
-        selectionEnd: prepared.occurrence.selectionInSentence.end,
-        sourceKind: prepared.occurrence.sourceKind,
-        role: prepared.occurrence.role,
-        sourceProjectionVersion: prepared.occurrence.sourceProjectionVersion,
-        segmentationVersion: prepared.occurrence.segmentationVersion,
-        lexicalKey: prepared.lexical.lexicalKey,
-        headword: prepared.lexical.headword,
-        lexicalStrategy: prepared.lexical.lexicalStrategy,
-        dictionaryVersion: prepared.lexical.dictionaryVersion,
-        pronunciations: prepared.lexical.pronunciations,
-      })
-      return {
-        schemaVersion: NOTEBOOK_SCHEMA,
-        created: saved.created,
-        contextId: saved.contextId,
-        entryId: saved.entryId,
-        state: 'occurrence-exists',
+  function readAnchorInput(anchor) {
+    if (!anchor || typeof anchor !== 'object' || Array.isArray(anchor)) throw invalid()
+    for (const key of Object.keys(anchor)) if (!ANCHOR_KEYS.has(key)) throw invalid()
+    const source = anchor.source ?? 'paper'
+    if (!['paper', 'listening'].includes(source)) throw invalid()
+    if (typeof anchor.groupId !== 'string' || !anchor.groupId) throw invalid()
+    if (!Number.isInteger(anchor.start) || !Number.isInteger(anchor.end) || anchor.start < 0 || anchor.end <= anchor.start) throw invalid()
+    if (anchor.parts !== undefined && anchor.parts !== null && !Array.isArray(anchor.parts)) throw invalid()
+    if (anchor.audio !== undefined && anchor.audio !== null) {
+      const { startMs, endMs } = anchor.audio
+      if (!Number.isInteger(startMs) || !Number.isInteger(endMs) || startMs < 0 || endMs < startMs) throw invalid()
+    }
+    return { ...anchor, source }
+  }
+
+  function blockIdFor(anchor) {
+    if (typeof anchor.blockId === 'string' && anchor.blockId) return anchor.blockId
+    if (anchor.blockKind === 'paragraph' || (!anchor.blockKind && anchor.paragraphId)) return anchor.paragraphId
+    if (anchor.blockKind === 'stem') return anchor.questionId
+    if (anchor.blockKind === 'option' && anchor.questionId && anchor.optionLabel) return `${anchor.questionId}:${anchor.optionLabel}`
+    if (anchor.blockKind === 'bank') return anchor.optionLabel
+    return null
+  }
+
+  // A v2 item: { paperId, sourceRevision?, anchor, entryId?, senseId? }.
+  function prepareItem(item, viewer, papers = new Map()) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw invalid()
+    for (const key of Object.keys(item)) if (!ITEM_KEYS.has(key)) throw invalid()
+    if (typeof item.paperId !== 'string' || !item.paperId) throw invalid()
+    const anchor = readAnchorInput(item.anchor)
+    if (!papers.has(item.paperId)) papers.set(item.paperId, loadPaper(item.paperId))
+    const paper = papers.get(item.paperId)
+    if (item.sourceRevision !== undefined && item.sourceRevision !== paper.source.sourceRevision) {
+      throw fail('NOTEBOOK_SOURCE_MISMATCH', '卷子已经更新，请刷新后再加入', 409)
+    }
+    if (anchor.source === 'listening') return prepareListening(item, anchor, paper, viewer)
+    const blockId = blockIdFor(anchor)
+    if (!blockId) throw invalid()
+    const blocks = indexSourceBlocks(paper.source)
+    const block = blocks.get(blockKeyOf(anchor.groupId, blockId))
+    if (!block) throw fail('NOTEBOOK_ANCHOR_INVALID', '这一处在卷面上找不到，请刷新后再加入', 409)
+    if (!Number.isInteger(anchor.sentence) || anchor.sentence < 1) throw invalid()
+    const located = verifyAnchor(block, { ...anchor, blockId })
+    if (located.sentenceText.length > NOTEBOOK_SENTENCE_LIMIT) throw fail('NOTEBOOK_SENTENCE_TOO_LONG', '这句话太长，不能加入生词本', 413)
+    if (!located.anchor.parts) {
+      const word = classifyCompleteEnglishWord(block.stream.text, located.streamRange.start, located.streamRange.end)
+      if (!word || word.start !== located.streamRange.start || word.end !== located.streamRange.end) {
+        if (!item.entryId) throw fail('NOTEBOOK_NOT_A_WORD', '请选择一个完整的英文单词')
       }
-    } finally {
-      db.close()
+    }
+    return {
+      paper,
+      paperId: item.paperId,
+      stream: block.stream,
+      streamRange: located.anchor.parts ? null : located.streamRange,
+      streamOrder: block.streamOrder,
+      role: block.role || 'passage-body',
+      ...located,
+      entryIdHint: item.entryId,
+      senseIdHint: item.senseId,
     }
   }
+
+  // Listening transcript sentence: checked against the index's transcript block when the index is ready;
+  // otherwise the client's sentence is kept as is (it only ever reaches this learner's own notebook).
+  function prepareListening(item, anchor, paper, viewer) {
+    if (typeof anchor.segmentId !== 'string' || !anchor.segmentId || anchor.sentenceId === undefined || anchor.sentenceId === null) throw invalid()
+    if (typeof anchor.sentenceText !== 'string' || !anchor.sentenceText.trim()) throw invalid()
+    const text = anchor.sentenceText.trim()
+    if (text.length > NOTEBOOK_SENTENCE_LIMIT) throw fail('NOTEBOOK_SENTENCE_TOO_LONG', '这句话太长，不能加入生词本', 413)
+    const sentenceId = String(anchor.sentenceId)
+    const probe = { ...anchor, sentenceId, sentence: 1 }
+    const indexed = indexRowsAt(item.paperId, probe, viewer)
+    if (indexed?.block && indexed.block.text.trim() !== text) throw fail('NOTEBOOK_SOURCE_MISMATCH', '听力原文已经更新，请刷新后再加入', 409)
+    const range = sentenceRange(text, anchor.start, anchor.end)
+    if (!range) throw fail('NOTEBOOK_ANCHOR_INVALID', '这一处在原文里找不到', 400)
+    const parts = Array.isArray(anchor.parts) && anchor.parts.length ? anchor.parts : null
+    if (!parts) {
+      const word = classifyCompleteEnglishWord(text, range.start, range.end)
+      if (!word || word.start !== range.start || word.end !== range.end) {
+        if (!item.entryId) throw fail('NOTEBOOK_NOT_A_WORD', '请选择一个完整的英文单词')
+      }
+    }
+    const surface = parts
+      ? parts.map(([s, e]) => { const r = sentenceRange(text, s, e); if (!r) throw invalid(); return text.slice(r.start, r.end) }).join(' ')
+      : text.slice(range.start, range.end)
+    const blockId = `listening:${anchor.segmentId}:${sentenceId}`
+    return {
+      paper,
+      paperId: item.paperId,
+      stream: null,
+      streamRange: null,
+      streamOrder: 0,
+      role: 'listening-transcript',
+      anchor: {
+        source: 'listening',
+        groupId: anchor.groupId,
+        blockKind: 'transcript',
+        blockId,
+        segmentId: anchor.segmentId,
+        sentenceId,
+        sentence: 1,
+        sentenceStart: 0,
+        start: anchor.start,
+        end: anchor.end,
+        parts,
+        blockHash: hashPhraseBlock(text),
+        ...(anchor.audio ? { audio: { startMs: anchor.audio.startMs, endMs: anchor.audio.endMs } } : {}),
+      },
+      sentenceText: text,
+      surface,
+      entryIdHint: item.entryId,
+      senseIdHint: item.senseId,
+    }
+  }
+
+  async function save(userId, prepared, { viewer, clientMutationId, digest }) {
+    const resolved = await resolveWord({
+      paperId: prepared.paperId,
+      anchor: prepared.anchor,
+      surface: prepared.surface,
+      sentenceText: prepared.sentenceText,
+      stream: prepared.stream,
+      streamRange: prepared.streamRange,
+      entryIdHint: prepared.entryIdHint,
+      senseIdHint: prepared.senseIdHint,
+      viewer,
+      refineHeadword: true,
+    })
+    const group = paperGroup(prepared.paper, prepared.anchor.groupId)
+    return withStore(true, store => store.addOccurrence(userId, {
+      clientMutationId,
+      digest,
+      paperId: prepared.paperId,
+      versionName: prepared.paper.versionName ?? null,
+      sourceRevision: prepared.paper.source.sourceRevision,
+      publicationDigest: prepared.paper.publicationDigest,
+      paperTitle: prepared.paper.paperTitle,
+      groupLabel: group.label,
+      groupOrder: group.order,
+      anchor: prepared.anchor,
+      sentenceText: prepared.sentenceText,
+      sentenceDigest: sentenceDigest(prepared.sentenceText),
+      surface: prepared.surface,
+      role: prepared.role,
+      streamOrder: prepared.streamOrder,
+      word: resolved.word,
+      senseId: resolved.senseId,
+      senseSource: resolved.senseSource,
+    }))
+  }
+
+  function readClientMutationId(value, max = 80) {
+    if (typeof value !== 'string' || value.length < 8 || value.length > max) throw invalid()
+    return value
+  }
+
+  async function add(userId, body, { viewer } = {}) {
+    if (body?.schemaVersion === NOTEBOOK_ADD_V2_SCHEMA) {
+      for (const key of Object.keys(body)) if (!V2_KEYS.has(key)) throw invalid()
+      const clientMutationId = readClientMutationId(body.clientMutationId)
+      const prepared = prepareItem(body.item, viewer)
+      const saved = await save(userId, prepared, { viewer, clientMutationId, digest: digestOf(body.item) })
+      return { schemaVersion: NOTEBOOK_SCHEMA, created: saved.created, contextId: saved.contextId, entryId: saved.entryId, occurrenceId: saved.contextId, wordId: saved.entryId, state: 'occurrence-exists' }
+    }
+    const prepared = prepareV1(body)
+    const saved = await save(userId, prepared, { viewer, clientMutationId: prepared.clientMutationId, digest: prepared.digest })
+    return { schemaVersion: NOTEBOOK_SCHEMA, created: saved.created, contextId: saved.contextId, entryId: saved.entryId, occurrenceId: saved.contextId, wordId: saved.entryId, state: 'occurrence-exists' }
+  }
+
+  async function addBatch(userId, body, { viewer } = {}) {
+    if (!body || body.schemaVersion !== NOTEBOOK_BATCH_SCHEMA) throw invalid()
+    for (const key of Object.keys(body)) if (!BATCH_KEYS.has(key)) throw invalid()
+    const clientMutationId = readClientMutationId(body.clientMutationId, 72)
+    if (!Array.isArray(body.items) || body.items.length === 0) throw invalid()
+    if (body.items.length > NOTEBOOK_BATCH_LIMIT) throw fail('NOTEBOOK_LIMIT', `一次最多加入 ${NOTEBOOK_BATCH_LIMIT} 个`, 413)
+    const papers = new Map()
+    const results = []
+    for (const [index, item] of body.items.entries()) {
+      try {
+        const prepared = prepareItem(item, viewer, papers)
+        const saved = await save(userId, prepared, { viewer, clientMutationId: `${clientMutationId}#${index}`, digest: digestOf(item) })
+        results.push({ index, created: saved.created, occurrenceId: saved.contextId, wordId: saved.entryId })
+      } catch (error) {
+        if (!error.status || error.status >= 500) throw error
+        results.push({ index, error: { code: error.code || 'NOTEBOOK_REQUEST_INVALID', message: error.message } })
+        if (error.code === 'NOTEBOOK_QUOTA') {
+          for (let rest = index + 1; rest < body.items.length; rest += 1) results.push({ index: rest, error: { code: 'NOTEBOOK_QUOTA', message: error.message } })
+          break
+        }
+      }
+    }
+    return { schemaVersion: NOTEBOOK_SCHEMA, results }
+  }
+
+  async function selectionState(userId, body, { viewer } = {}) {
+    const prepared = prepareV1(body)
+    const key = {
+      sourceKind: 'paper', paperId: prepared.paperId, blockId: prepared.anchor.blockId,
+      sentenceDigest: sentenceDigest(prepared.sentenceText), start: prepared.anchor.start, end: prepared.anchor.end,
+    }
+    const found = withStore(false, store => store.findOccurrence(userId, key))
+    if (found) return { schemaVersion: NOTEBOOK_SCHEMA, state: 'occurrence-exists', contextId: found.contextId, entryId: found.entryId }
+    const resolved = await resolveWord({ ...prepared, viewer })
+    const word = withStore(false, store => store.findWordByKey(userId, resolved.word.wordKey))
+    return { schemaVersion: NOTEBOOK_SCHEMA, state: word ? 'entry-exists' : 'not-added', contextId: null, entryId: word?.id ?? null }
+  }
+
+  // ---- reading ---------------------------------------------------------------------------------
+
+  // Bring one paper's occurrences in line with its current version: convert v1 rows, re-align, write moves
+  // back, and give lemma:/surface: words their otter entry once the dictionary knows them.
+  async function syncPaper(userId, paperId, viewer) {
+    const paper = tryLoadPaper(paperId)
+    const rows = withStore(false, store => store.occurrencesOfPaper(userId, paperId))
+    if (!paper) return { paper: null, items: rows.map(row => ({ row, alignment: row.source_kind === 'listening' ? 'stored' : 'missing', anchor: storedAnchor(row) })) }
+    const blocks = indexSourceBlocks(paper.source)
+    const items = []
+    const writes = []
+    for (const row of rows) {
+      if (row.anchor_status === 'legacy') {
+        const located = anchorFromLegacy(paper.source, row)
+        if (!located) {
+          items.push({ row, alignment: 'missing', anchor: null })
+          continue
+        }
+        const block = blocks.get(blockKeyOf(located.anchor.groupId, located.anchor.blockId))
+        writes.push({ row, located, streamOrder: block?.streamOrder, role: block?.role })
+        const anchor = { ...located.anchor, paperId, sentenceText: located.sentenceText }
+        const aligned = realign(blocks, anchor)
+        items.push({ row, ...aligned, anchor: { ...aligned.anchor, sentenceText: located.sentenceText }, stream: block?.stream, legacyConverted: true })
+        continue
+      }
+      const stored = storedAnchor(row)
+      const aligned = realign(blocks, stored)
+      if (aligned.alignment === 'moved' || (aligned.alignment === 'exact' && aligned.anchor.sentenceStart !== stored.sentenceStart)) {
+        writes.push({ row, located: { anchor: aligned.anchor, sentenceText: row.sentence_text, surface: row.surface } })
+      }
+      const block = stored.blockId ? blocks.get(blockKeyOf(stored.groupId, stored.blockId)) : null
+      items.push({ row, ...aligned, stream: block?.stream })
+    }
+    if (writes.length) {
+      withStore(true, store => {
+        for (const { row, located, streamOrder, role } of writes) {
+          store.updateAnchor(userId, row.id, {
+            anchor: located.anchor,
+            sentenceText: located.sentenceText,
+            sentenceDigest: sentenceDigest(located.sentenceText),
+            surface: located.surface ?? row.surface,
+            streamOrder,
+            role,
+            versionName: paper.versionName,
+            sourceRevision: paper.source.sourceRevision,
+            publicationDigest: paper.publicationDigest,
+          })
+        }
+      })
+    }
+    await upgradeWords(userId, paperId, items, viewer)
+    const fresh = writes.length ? withStore(false, store => store.occurrencesOfPaper(userId, paperId)) : rows
+    const byId = new Map(fresh.map(row => [row.id, row]))
+    return { paper, blocks, items: items.filter(item => byId.has(item.row.id)).map(item => ({ ...item, row: byId.get(item.row.id) })) }
+  }
+
+  // lemma:/surface: words: re-check them against the otter dictionary at their current anchor (or by form).
+  async function upgradeWords(userId, paperId, items, viewer) {
+    if (!otterDictionary()) return
+    const words = withStore(false, store => store.wordsByIds(userId, items.map(item => item.row.word_id)))
+    const moves = []
+    for (const item of items) {
+      const word = words.get(item.row.word_id)
+      if (!word || isEntryKey(word.word_key)) continue
+      if (!item.anchor || !['exact', 'moved'].includes(item.alignment)) continue
+      const resolved = await resolveWord({
+        paperId, anchor: item.anchor, surface: item.row.surface, sentenceText: item.row.sentence_text,
+        stream: item.stream, streamRange: item.streamRange, viewer,
+      })
+      if (resolved.word.entryId) moves.push({ item, resolved })
+    }
+    if (!moves.length) return
+    withStore(true, store => {
+      for (const { item, resolved } of moves) {
+        store.moveOccurrence(userId, item.row.id, resolved.word)
+        if (resolved.senseId) store.updateAnchor(userId, item.row.id, {
+          anchor: item.anchor, sentenceText: item.row.sentence_text, sentenceDigest: item.row.sentence_digest,
+          surface: item.row.surface, senseId: resolved.senseId, senseSource: resolved.senseSource,
+        })
+      }
+    })
+  }
+
+  // Words list fallback upgrade: a lemma:/surface: word whose form the otter dictionary now knows.
+  function upgradeByForm(userId, rows) {
+    const otter = otterDictionary()
+    if (!otter) return false
+    const targets = []
+    for (const row of rows) {
+      if (isEntryKey(row.word_key)) continue
+      const id = otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
+      const entry = id ? otter.entryById(id) : null
+      if (entry) targets.push({ row, word: wordFromOtterEntry(entry) })
+    }
+    if (!targets.length) return false
+    withStore(true, store => {
+      for (const { row, word } of targets) store.relinkWord(userId, row.id, word)
+    })
+    return true
+  }
+
+  function focusFor(row, anchor, alignment) {
+    if (!anchor || alignment === 'missing') return null
+    if (anchor.source === 'listening') {
+      return { kind: 'listening', paperId: row.paper_id, groupId: anchor.groupId, segmentId: anchor.segmentId,
+        sentenceId: anchor.sentenceId, start: anchor.start, end: anchor.end, word: row.surface, audio: anchor.audio ?? null }
+    }
+    return {
+      kind: 'paper',
+      paperId: row.paper_id,
+      groupId: anchor.groupId,
+      ...(anchor.paragraphId ? { paragraphId: anchor.paragraphId } : {}),
+      ...(anchor.questionId ? { questionId: anchor.questionId } : {}),
+      ...(anchor.optionLabel ? { optionLabel: anchor.optionLabel } : {}),
+      ...(alignment === 'paragraph' ? {} : { sentence: anchor.sentence, start: anchor.start, end: anchor.end }),
+      word: row.surface,
+    }
+  }
+
+  function publicAnchor(anchor) {
+    if (!anchor) return null
+    const { sentenceText, ...rest } = anchor
+    return rest
+  }
+
+  function selectionInSentence(row) {
+    if (row.anchor_status !== 'legacy' && row.start_cp != null) {
+      const range = sentenceRange(row.sentence_text, row.start_cp, row.end_cp)
+      if (range) return range
+    }
+    const at = Number(row.legacy_selection_start)
+    return Number.isInteger(at) && at >= 0 ? { start: at, end: at + row.surface.length } : { start: 0, end: 0 }
+  }
+
+  function contextDto(row, word, aligned = {}) {
+    const gloss = glossFor(word, row)
+    const translation = row.translation_zh
+    const targetRanges = translation && gloss.text
+      ? (row.gloss_zh === gloss.text ? parseRanges(row) : alignGloss(translation, gloss.text).ranges)
+      : []
+    const anchor = aligned.anchor ?? storedAnchor(row)
+    const alignment = aligned.alignment ?? (row.source_kind === 'listening' ? 'stored' : row.anchor_status === 'legacy' ? 'missing' : 'stored')
+    return {
+      id: row.id,
+      occurrenceId: row.id,
+      entryId: row.word_id,
+      wordId: row.word_id,
+      source: {
+        kind: row.source_kind,
+        paperId: row.paper_id,
+        sourceRevision: row.source_revision,
+        versionName: row.version_name,
+        groupId: row.group_id,
+        selectedText: row.surface,
+        sentenceText: row.sentence_text,
+        selectionInSentence: selectionInSentence(row),
+        sourceKind: FRAGMENT_ROLES.has(row.role) ? 'fragment' : 'sentence',
+        role: row.role,
+        groupOrder: row.group_order,
+        streamOrder: row.stream_order,
+      },
+      anchor: publicAnchor(anchor),
+      parts: parseParts(row),
+      alignment,
+      focus: focusFor(row, anchor, alignment),
+      sense: { senseId: row.sense_id ?? gloss.senseId, pending: gloss.pending, source: row.sense_source },
+      glossZh: gloss.text,
+      translationZh: translation,
+      targetRanges,
+      enrichment: {
+        glossStatus: gloss.text ? 'ready' : row.gloss_status,
+        translationStatus: row.translation_status,
+        alignmentStatus: row.alignment_status,
+        alignmentMethod: row.alignment_method,
+        policyVersion: row.policy_version,
+        errorCode: row.error_code,
+        retryable: Boolean(row.retryable),
+      },
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      recordVersion: row.record_version,
+    }
+  }
+
+  function frequencyOf(entryIds, viewer) {
+    const result = new Map()
+    const ids = entryIds.filter(Boolean)
+    if (!ids.length) return result
+    const index = otterIndex()
+    if (index && typeof index.entryStats === 'function') {
+      try {
+        const stats = index.entryStats(ids, { viewer: { staff: Boolean(viewer?.staff), answers: false } }) || {}
+        for (const id of ids) if (stats[id]) result.set(id, { gaokao: stats[id].gaokao ?? 0, mock: stats[id].mock ?? 0, papers: stats[id].papers ?? null, source: 'index' })
+        return result
+      } catch { /* fall back to the dictionary counts */ }
+    }
+    const otter = otterDictionary()
+    for (const id of ids) {
+      const entry = otter?.entryById(id)
+      if (entry?.counts) result.set(id, { gaokao: entry.counts.gaokao ?? 0, mock: entry.counts.mock ?? 0, papers: null, source: 'dictionary' })
+    }
+    return result
+  }
+
+  function masteryOf(userId, entryIds) {
+    if (!masteryReader) return null
+    try {
+      return masteryReader(userId, entryIds.filter(Boolean)) || null
+    } catch {
+      return null
+    }
+  }
+
+  function readWordsQuery(query = {}) {
+    const q = typeof query.q === 'string' ? query.q.trim().toLowerCase().slice(0, 80) : ''
+    const sort = SORTS.has(query.sort) ? query.sort : 'recent'
+    const paperId = typeof query.paperId === 'string' && query.paperId ? query.paperId : null
+    const groupType = GROUP_TYPES.has(query.groupType) ? query.groupType : null
+    const mastery = ['new', 'learning', 'known', 'none'].includes(query.mastery) ? query.mastery : null
+    const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || NOTEBOOK_PAGE_SIZE))
+    return { q, sort, paperId, groupType, mastery, limit, offset: decodeCursor(query.cursor) }
+  }
+
+  function listWords(userId, query = {}, { viewer } = {}) {
+    const options = readWordsQuery(query)
+    let words = withStore(false, store => store.listWords(userId))
+    if (upgradeByForm(userId, words)) words = withStore(false, store => store.listWords(userId))
+    const occurrences = withStore(false, store => words.flatMap(word => store.occurrencesOfWord(userId, word.id)))
+    const byWord = new Map()
+    for (const row of occurrences) {
+      if (!byWord.has(row.word_id)) byWord.set(row.word_id, [])
+      byWord.get(row.word_id).push(row)
+    }
+    const titles = new Map()
+    const frequency = frequencyOf(words.map(word => word.entry_id), viewer)
+    const mastery = masteryOf(userId, words.map(word => word.entry_id))
+    let items = words.map(word => {
+      const rows = byWord.get(word.id) ?? []
+      const latest = rows[0]
+      const gloss = glossFor(word, latest)
+      return { word, rows, latest, gloss, frequency: word.entry_id ? frequency.get(word.entry_id) ?? null : null,
+        mastery: word.entry_id && mastery ? mastery.get?.(word.entry_id) ?? mastery[word.entry_id] ?? null : null }
+    })
+    if (options.q) {
+      items = items.filter(item => item.word.headword.toLowerCase().includes(options.q)
+        || item.rows.some(row => row.surface.toLowerCase().includes(options.q))
+        || (item.gloss.text ?? '').toLowerCase().includes(options.q))
+    }
+    if (options.paperId) items = items.filter(item => item.rows.some(row => row.paper_id === options.paperId))
+    if (options.groupType) items = items.filter(item => item.rows.some(row => groupTypeOf(row.group_id) === options.groupType))
+    if (options.mastery && mastery) items = items.filter(item => (item.mastery ?? 'none') === options.mastery)
+    const byHeadword = (a, b) => a.word.headword.localeCompare(b.word.headword, 'en', { sensitivity: 'base' }) || a.word.id.localeCompare(b.word.id)
+    if (options.sort === 'alpha') items.sort(byHeadword)
+    else if (options.sort === 'frequency') {
+      items.sort((a, b) => (b.frequency?.gaokao ?? -1) - (a.frequency?.gaokao ?? -1)
+        || (b.frequency?.mock ?? -1) - (a.frequency?.mock ?? -1) || byHeadword(a, b))
+    } else {
+      items.sort((a, b) => String(b.word.last_added_at).localeCompare(String(a.word.last_added_at)) || a.word.id.localeCompare(b.word.id))
+    }
+    const total = items.length
+    const page = items.slice(options.offset, options.offset + options.limit)
+    for (const item of page) {
+      if (item.latest && !titles.has(item.latest.paper_id)) titles.set(item.latest.paper_id, tryLoadPaper(item.latest.paper_id)?.paperTitle ?? null)
+    }
+    return {
+      schemaVersion: NOTEBOOK_SCHEMA,
+      total,
+      nextCursor: options.offset + options.limit < total ? encodeCursor(options.offset + options.limit) : null,
+      masteryAvailable: Boolean(masteryReader),
+      items: page.map(({ word, rows, latest, gloss, frequency: freq, mastery: state }) => ({
+        wordId: word.id,
+        wordKey: word.word_key,
+        entryId: word.entry_id,
+        kind: word.kind,
+        headword: word.headword,
+        pronunciations: JSON.parse(word.pronunciation_json || '[]'),
+        gloss,
+        occurrenceCount: rows.length,
+        paperCount: new Set(rows.map(row => row.paper_id)).size,
+        lastAddedAt: word.last_added_at,
+        latest: latest ? {
+          occurrenceId: latest.id,
+          paperId: latest.paper_id,
+          paperTitle: titles.get(latest.paper_id) ?? latest.paper_title,
+          groupLabel: latest.group_label,
+          sentenceText: latest.sentence_text,
+          highlight: selectionInSentence(latest),
+          focus: focusFor(latest, storedAnchor(latest), storedAnchor(latest) ? 'stored' : 'missing'),
+        } : null,
+        frequency: freq,
+        mastery: state,
+      })),
+    }
+  }
+
+  async function getWordDetail(userId, wordId, { viewer } = {}) {
+    let word = withStore(false, store => store.getWord(userId, wordId))
+    if (!word) throw fail('NOTEBOOK_NOT_FOUND', '没有找到这个单词', 404)
+    const paperIds = [...new Set(withStore(false, store => store.occurrencesOfWord(userId, wordId)).map(row => row.paper_id))]
+    const papers = []
+    for (const paperId of paperIds) {
+      const synced = await syncPaper(userId, paperId, viewer)
+      papers.push({ paperId, synced })
+    }
+    word = withStore(false, store => store.getWord(userId, wordId))
+    if (!word) throw fail('NOTEBOOK_NOT_FOUND', '没有找到这个单词', 404)
+    const frequency = word.entry_id ? frequencyOf([word.entry_id], viewer).get(word.entry_id) ?? null : null
+    const groups = papers.map(({ paperId, synced }) => {
+      const own = synced.items.filter(item => item.row.word_id === word.id)
+      return {
+        paperId,
+        paperTitle: synced.paper?.paperTitle ?? own[0]?.row.paper_title ?? '未命名试卷',
+        available: Boolean(synced.paper),
+        contexts: own.map(item => contextDto(item.row, word, item)),
+      }
+    }).filter(group => group.contexts.length)
+    return {
+      schemaVersion: NOTEBOOK_SCHEMA,
+      word: {
+        wordId: word.id, wordKey: word.word_key, entryId: word.entry_id, kind: word.kind, headword: word.headword,
+        pronunciations: JSON.parse(word.pronunciation_json || '[]'), frequency, lastAddedAt: word.last_added_at,
+      },
+      papers: groups,
+    }
+  }
+
+  function listPapers(userId) {
+    const rows = withStore(false, store => store.listPapers(userId))
+    return {
+      schemaVersion: NOTEBOOK_SCHEMA,
+      papers: rows.map(row => {
+        const paper = tryLoadPaper(row.paperId)
+        return {
+          paperId: row.paperId,
+          paperTitle: paper?.paperTitle ?? row.storedTitle ?? '未命名试卷',
+          available: Boolean(paper),
+          entryCount: row.entryCount,
+          occurrenceCount: row.occurrenceCount,
+          lastAddedAt: row.lastAddedAt,
+        }
+      }),
+    }
+  }
+
+  // Per-paper view, v1 response shape (one current revision bucket) plus anchor/alignment/focus per context.
+  async function listPaper(userId, paperId, { viewer } = {}) {
+    const synced = await syncPaper(userId, paperId, viewer)
+    const words = withStore(false, store => store.wordsByIds(userId, synced.items.map(item => item.row.word_id)))
+    const groups = new Map()
+    for (const item of synced.items) {
+      if (item.row.source_kind !== 'paper' && item.row.source_kind !== 'listening') continue
+      const word = words.get(item.row.word_id)
+      if (!word) continue
+      const meta = synced.paper?.groups.get(item.row.group_id)
+      if (!groups.has(item.row.group_id)) {
+        groups.set(item.row.group_id, {
+          groupId: item.row.group_id,
+          groupLabel: meta?.label ?? item.row.group_label,
+          groupOrder: meta?.order ?? item.row.group_order,
+          entries: new Map(),
+        })
+      }
+      const group = groups.get(item.row.group_id)
+      if (!group.entries.has(word.id)) {
+        group.entries.set(word.id, {
+          id: word.id,
+          wordId: word.id,
+          paperId,
+          sourceRevision: synced.paper?.source.sourceRevision ?? item.row.source_revision,
+          groupId: group.groupId,
+          groupLabel: group.groupLabel,
+          groupOrder: group.groupOrder,
+          lexicalKey: word.word_key,
+          entryKey: word.entry_id,
+          headword: word.headword,
+          kind: word.kind,
+          lexicalStrategy: word.entry_id ? 'otter' : word.word_key.startsWith('lemma:') ? 'dictionary' : 'surface',
+          pronunciations: JSON.parse(word.pronunciation_json || '[]'),
+          meanings: [],
+          contexts: [],
+        })
+      }
+      const entry = group.entries.get(word.id)
+      const context = contextDto(item.row, word, item)
+      entry.contexts.push(context)
+      if (context.glossZh && !entry.meanings.includes(context.glossZh)) entry.meanings.push(context.glossZh)
+    }
+    const ordered = [...groups.values()].sort((a, b) => a.groupOrder - b.groupOrder)
+      .map(group => ({ ...group, entries: [...group.entries.values()] }))
+    const entryCount = ordered.reduce((sum, group) => sum + group.entries.length, 0)
+    const paperTitle = synced.paper?.paperTitle ?? synced.items[0]?.row.paper_title ?? '未命名试卷'
+    return {
+      schemaVersion: NOTEBOOK_SCHEMA,
+      paperId,
+      paperTitle,
+      available: Boolean(synced.paper),
+      entryCount,
+      revisions: entryCount ? [{
+        sourceRevision: synced.paper?.source.sourceRevision ?? null,
+        paperTitle,
+        entryCount,
+        groups: ordered,
+      }] : [],
+    }
+  }
+
+  async function marks(userId, paperId, { viewer } = {}) {
+    const paper = loadPaper(paperId)
+    const synced = await syncPaper(userId, paperId, viewer)
+    const words = withStore(false, store => store.wordsByIds(userId, synced.items.map(item => item.row.word_id)))
+    const paint = []
+    const paragraphLevel = []
+    for (const item of synced.items) {
+      if (item.row.source_kind !== 'paper') continue
+      const word = words.get(item.row.word_id)
+      if (!word || !item.anchor) continue
+      const mark = {
+        occurrenceId: item.row.id,
+        wordId: word.id,
+        entryId: word.entry_id,
+        senseId: item.row.sense_id,
+        headword: word.headword,
+        surface: item.row.surface,
+        anchor: publicAnchor(item.anchor),
+        alignment: item.alignment,
+        ...(item.streamRange ? { streamRange: item.streamRange } : {}),
+      }
+      if (item.alignment === 'exact' || item.alignment === 'moved') paint.push(mark)
+      else if (item.alignment === 'paragraph') paragraphLevel.push(mark)
+    }
+    return {
+      schemaVersion: NOTEBOOK_SCHEMA,
+      paperId,
+      sourceRevision: paper.source.sourceRevision,
+      wordCount: new Set([...paint, ...paragraphLevel].map(mark => mark.wordId)).size,
+      marks: paint,
+      paragraphMarks: paragraphLevel,
+    }
+  }
+
+  // ---- enrichment (sentence translation keeps the existing switch) ---------------------------
 
   async function enrich(userId, contextId, { context, signal, requestId }) {
-    const current = inflight.get(`${userId}:${contextId}`)
+    const key = `${userId}:${contextId}`
+    const current = inflight.get(key)
     if (current) return current
-    const job = enrichOnce(userId, contextId, { context, signal, requestId })
-      .finally(() => inflight.delete(`${userId}:${contextId}`))
-    inflight.set(`${userId}:${contextId}`, job)
+    const job = enrichOnce(userId, contextId, { context, signal, requestId }).finally(() => inflight.delete(key))
+    inflight.set(key, job)
     return job
   }
 
   async function enrichOnce(userId, contextId, { context: requestContext, signal, requestId }) {
-    const opened = writableStore()
-    const row = opened.store.getContext(userId, contextId)
-    if (!row) {
-      opened.db.close()
-      throw fail('NOTEBOOK_NOT_FOUND', '没有找到这条生词', 404)
-    }
-    const version = row.record_version
-    opened.store.updateEnrichment(userId, contextId, version, {
+    const row = withStore(true, store => store.getOccurrence(userId, contextId))
+    if (!row) throw fail('NOTEBOOK_NOT_FOUND', '没有找到这条生词', 404)
+    const word = withStore(false, store => store.getWord(userId, row.word_id))
+    withStore(true, store => store.updateEnrichment(userId, contextId, row.record_version, {
       glossZh: row.gloss_zh,
       translationZh: row.translation_zh,
-      targetRanges: JSON.parse(row.target_ranges_json || '[]'),
+      targetRanges: parseRanges(row),
       glossStatus: row.gloss_zh ? 'ready' : 'processing',
       translationStatus: row.translation_zh ? 'ready' : 'processing',
       alignmentStatus: row.alignment_status,
       alignmentMethod: row.alignment_method,
       errorCode: null,
       retryable: false,
-    })
-    opened.db.close()
-
+    }))
     let gloss = row.gloss_zh
     let glossStatus = gloss ? 'ready' : 'empty'
     let translation = row.translation_zh
     let translationStatus = translation ? 'ready' : 'empty'
     let errorCode = null
     let retryable = false
-    const lexical = await resolveLexical(row.selected_text, row.sentence_text, signal)
-    if (lexical.lexicalStrategy === 'dictionary') {
-      const relink = writableStore()
-      relink.store.assignLemma(userId, contextId, lexical)
-      relink.db.close()
-    }
-    if (!gloss) {
+    const dictionaryGloss = glossFor(word, row)
+    if (word?.entry_id) {
+      // The otter dictionary gives the gloss; no model call for the sense.
+      gloss = dictionaryGloss.text
+      glossStatus = gloss ? 'ready' : 'unavailable'
+    } else if (!gloss) {
+      const lexical = await resolveLexical(row.surface, row.sentence_text, signal)
+      if (lexical.lexicalStrategy === 'dictionary' && word && lexical.lexicalKey !== word.word_key) {
+        withStore(true, store => store.moveOccurrence(userId, contextId, wordFromLexical(lexical)))
+      }
       try {
-        if (lexical.candidates.length === 0) {
+        if (!lexical.candidates?.length) {
           glossStatus = 'unavailable'
         } else {
-          const picked = await sensePicker({
-            word: row.selected_text,
-            sentence: row.sentence_text,
-            candidates: lexical.candidates,
-          }, signal)
+          const picked = await sensePicker({ word: row.surface, sentence: row.sentence_text, candidates: lexical.candidates }, signal)
           gloss = picked?.gloss || null
           glossStatus = gloss ? 'ready' : 'unavailable'
         }
@@ -351,60 +1110,58 @@ export function createVocabularyNotebookRuntime({
         retryable = true
       }
     }
-    if (!translation && translate) {
-      try {
-        const result = await translate({
-          body: {
-            schemaVersion: REQUEST_SCHEMA,
-            paperId: row.paper_id,
-            sourceRevision: row.source_revision,
-            segments: [{
-              streamId: row.stream_id,
-              start: row.sentence_start,
-              end: row.sentence_end,
-              selectedText: row.sentence_text,
-            }],
-          },
-          context: requestContext,
-          signal,
-          requestId,
-          userId,
-        })
-        translation = result?.results?.[0]?.translation || null
-        translationStatus = translation ? 'ready' : 'failed'
-        if (!translation) {
-          errorCode = errorCode || 'NOTEBOOK_TRANSLATION_FAILED'
-          retryable = true
+    if (!translation && translate && row.source_kind === 'paper') {
+      const synced = await syncPaper(userId, row.paper_id, viewerFromContext(requestContext))
+      const item = synced.items.find(entry => entry.row.id === contextId)
+      const range = item?.sentenceRange
+      if (!range || !synced.paper) {
+        translationStatus = 'unavailable'
+      } else {
+        try {
+          const result = await translate({
+            body: {
+              schemaVersion: REQUEST_SCHEMA,
+              paperId: row.paper_id,
+              sourceRevision: synced.paper.source.sourceRevision,
+              segments: [{ streamId: range.streamId, start: range.start, end: range.end, selectedText: item.row.sentence_text }],
+            },
+            context: requestContext,
+            signal,
+            requestId,
+            userId,
+          })
+          translation = result?.results?.[0]?.translation || null
+          translationStatus = translation ? 'ready' : 'failed'
+          if (!translation) {
+            errorCode = errorCode || 'NOTEBOOK_TRANSLATION_FAILED'
+            retryable = true
+          }
+        } catch (error) {
+          translationStatus = 'failed'
+          errorCode = error.code || 'NOTEBOOK_TRANSLATION_FAILED'
+          retryable = error.retryable !== false
         }
-      } catch (error) {
-        translationStatus = 'failed'
-        errorCode = error.code || 'NOTEBOOK_TRANSLATION_FAILED'
-        retryable = error.retryable !== false
       }
     } else if (!translation) {
       translationStatus = 'unavailable'
     }
     const aligned = gloss && translation ? alignGloss(translation, gloss) : { status: 'unavailable', ranges: [] }
-    const again = writableStore()
-    const latest = again.store.getContext(userId, contextId)
-    if (!latest) {
-      again.db.close()
-      return { schemaVersion: NOTEBOOK_SCHEMA, discarded: true }
-    }
-    again.store.updateEnrichment(userId, contextId, latest.record_version, {
-      glossZh: gloss,
-      translationZh: translation,
-      targetRanges: aligned.ranges,
-      glossStatus,
-      translationStatus,
-      alignmentStatus: aligned.status,
-      alignmentMethod: aligned.status === 'ready' ? 'unique-boundary-v1' : null,
-      errorCode,
-      retryable,
+    return withStore(true, store => {
+      const latest = store.getOccurrence(userId, contextId)
+      if (!latest) return { schemaVersion: NOTEBOOK_SCHEMA, discarded: true }
+      store.updateEnrichment(userId, contextId, latest.record_version, {
+        glossZh: gloss,
+        translationZh: translation,
+        targetRanges: aligned.ranges,
+        glossStatus,
+        translationStatus,
+        alignmentStatus: aligned.status,
+        alignmentMethod: aligned.status === 'ready' ? 'unique-boundary-v1' : null,
+        errorCode,
+        retryable,
+      })
+      return { schemaVersion: NOTEBOOK_SCHEMA, saved: true }
     })
-    const saved = again.store.getContext(userId, contextId)
-    again.db.close()
-    return { schemaVersion: NOTEBOOK_SCHEMA, context: saved ? undefined : null, saved: true }
   }
 
   return {
@@ -412,48 +1169,32 @@ export function createVocabularyNotebookRuntime({
       return {
         schemaVersion: NOTEBOOK_SCHEMA,
         enabled: true,
+        storage: 'notebook-v2',
         enrichEnabled: Boolean(config.enabled && config.keyAvailable),
-        contextQuota: 10000,
+        contextQuota: NOTEBOOK_CONTEXT_QUOTA,
+        batchLimit: NOTEBOOK_BATCH_LIMIT,
+        otterIndexReady: Boolean(otterIndex()),
+        masteryAvailable: Boolean(masteryReader),
       }
     },
     selectionState,
     add,
+    addBatch,
     enrich,
-    listPapers(userId) {
-      const { db, store } = readableStore()
-      try {
-        return { schemaVersion: NOTEBOOK_SCHEMA, papers: store.listPapers(userId) }
-      } finally {
-        db.close()
-      }
-    },
-    listPaper(userId, paperId) {
-      const { db, store } = readableStore()
-      try {
-        return { schemaVersion: NOTEBOOK_SCHEMA, ...store.listPaper(userId, paperId) }
-      } finally {
-        db.close()
-      }
-    },
+    listWords,
+    getWordDetail,
+    listPapers,
+    listPaper,
+    marks,
     deleteContext(userId, contextId) {
-      const { db, store } = writableStore()
-      try {
-        const result = store.deleteContext(userId, contextId)
-        if (!result.deleted) throw fail('NOTEBOOK_NOT_FOUND', '没有找到这条生词', 404)
-        return { schemaVersion: NOTEBOOK_SCHEMA, ...result }
-      } finally {
-        db.close()
-      }
+      const result = withStore(true, store => store.deleteOccurrence(userId, contextId))
+      if (!result.deleted) throw fail('NOTEBOOK_NOT_FOUND', '没有找到这条生词', 404)
+      return { schemaVersion: NOTEBOOK_SCHEMA, ...result }
     },
-    deleteEntry(userId, entryId) {
-      const { db, store } = writableStore()
-      try {
-        const result = store.deleteEntry(userId, entryId)
-        if (!result.deleted) throw fail('NOTEBOOK_NOT_FOUND', '没有找到这个单词', 404)
-        return { schemaVersion: NOTEBOOK_SCHEMA, ...result }
-      } finally {
-        db.close()
-      }
+    deleteEntry(userId, wordId, { paperId = null } = {}) {
+      const result = withStore(true, store => store.deleteWord(userId, wordId, { paperId }))
+      if (!result.deleted) throw fail('NOTEBOOK_NOT_FOUND', '没有找到这个单词', 404)
+      return { schemaVersion: NOTEBOOK_SCHEMA, ...result }
     },
   }
 }

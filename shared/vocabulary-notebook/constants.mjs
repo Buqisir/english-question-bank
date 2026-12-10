@@ -9,3 +9,7 @@ export const NOTEBOOK_PAGE_SIZE = 40
 export const GLOSS_STATUSES = ['empty', 'processing', 'ready', 'unavailable', 'failed']
 export const TRANSLATION_STATUSES = ['empty', 'processing', 'ready', 'unavailable', 'failed']
 export const ALIGNMENT_STATUSES = ['empty', 'ready', 'unavailable', 'failed']
+export const NOTEBOOK_ADD_V2_SCHEMA = 'vocabulary-notebook-add-v2'
+export const NOTEBOOK_BATCH_SCHEMA = 'vocabulary-notebook-batch-v1'
+export const NOTEBOOK_BATCH_LIMIT = 50
+export const NOTEBOOK_BATCH_BODY_LIMIT = 256 * 1024

@@ -55,6 +55,7 @@ export type NotebookContext = {
 
 export type NotebookEntry = {
   id: string
+  paperId?: string
   groupId: string
   groupLabel: string
   groupOrder: number
@@ -131,8 +132,10 @@ export function deleteNotebookContext(contextId: string) {
   )
 }
 
-export function deleteNotebookEntry(entryId: string) {
-  return deleteNotebookItem<{ deleted: true; contexts: number }>(
-    `/api/vocabulary-notebook/entries/${encodeURIComponent(entryId)}`,
+// With paperId only this paper's occurrences go; the word stays while other papers still hold it.
+export function deleteNotebookEntry(entryId: string, paperId?: string) {
+  const scope = paperId ? `?paperId=${encodeURIComponent(paperId)}` : ''
+  return deleteNotebookItem<{ deleted: true; contexts: number; remainingContexts: number; entryRemoved: boolean }>(
+    `/api/vocabulary-notebook/entries/${encodeURIComponent(entryId)}${scope}`,
   )
 }

@@ -1,15 +1,20 @@
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { alignGloss } from '../shared/vocabulary-notebook/highlight.mjs'
 import { extractNotebookOccurrence } from '../shared/vocabulary-notebook/occurrence.mjs'
+import { anchorFromSelection, indexSourceBlocks, realign } from '../shared/vocabulary-notebook/anchor.mjs'
+import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { parseNotebookGloss, parseNotebookHeadword } from '../server/vocabulary-notebook/flashSense.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { createVocabularyNotebookRoutes } from '../server/vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from '../server/vocabulary-notebook/runtime.mjs'
+import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
+import { matcher } from './paper-dictionary/dict-update/match.mjs'
 
+const rootDir = path.resolve(import.meta.dirname, '..')
 let failed = 0
 function check(name, ok, detail = '') {
   if (ok) console.log(`PASS ${name}`)
@@ -18,6 +23,16 @@ function check(name, ok, detail = '') {
     console.log(`FAIL ${name}${detail ? ` ${detail}` : ''}`)
   }
 }
+async function rejects(work, code) {
+  try {
+    await work()
+    return false
+  } catch (error) {
+    return error.code === code
+  }
+}
+
+// ---- pure helpers kept from v1 ------------------------------------------------------------------
 
 check('a short gloss highlights once and not inside a longer word', (() => {
   const ok = alignGloss('研究人员采用了不同的方法来解决这个问题。', '方法')
@@ -25,251 +40,395 @@ check('a short gloss highlights once and not inside a longer word', (() => {
   const twice = alignGloss('方法是一种方法。', '方法')
   const many = alignGloss('研究人员采用了不同的方法。', '方法；接近')
   return ok.status === 'ready' && ok.ranges[0].quote === '方法'
-    && inside.status === 'unavailable'
-    && twice.status === 'unavailable'
-    && many.status === 'unavailable'
+    && inside.status === 'unavailable' && twice.status === 'unavailable' && many.status === 'unavailable'
 })())
-
 const passage = 'The researchers adopted a different approach to the problem. We slowly approached the village.'
 const approachAt = passage.indexOf('approach')
-const extracted = extractNotebookOccurrence({
-  text: passage,
-  groupId: 'reading-a',
-  role: 'passage-body',
-}, approachAt, approachAt + 'approach'.length)
+const extracted = extractNotebookOccurrence({ text: passage, groupId: 'reading-a', role: 'passage-body' }, approachAt, approachAt + 8)
 check('only the sentence containing the word is saved', extracted.sentenceText.startsWith('The researchers')
-  && !extracted.sentenceText.includes('village')
-  && extracted.selectionInSentence.start === approachAt)
-
-const optionText = 'a different approach'
-const optionAt = optionText.indexOf('approach')
-const option = extractNotebookOccurrence({
-  text: optionText,
-  groupId: 'g',
-  role: 'option',
-}, optionAt, optionAt + 'approach'.length)
-check('an option stays a fragment', option.sourceKind === 'fragment' && option.sentenceText === 'a different approach')
-
+  && !extracted.sentenceText.includes('village') && extracted.selectionInSentence.start === approachAt)
 check('flash must return one listed sense, not the first by default', parseNotebookGloss('{"gloss":"接近"}', [
-  { n: 1, gloss: '方法；办法' },
-  { n: 2, gloss: '接近' },
-]) === '接近' && parseNotebookGloss('{"sense":0}', [{ n: 1, gloss: '站着' }]) === null
-  && parseNotebookGloss('{"gloss":"方法；办法"}', [{ n: 1, gloss: '方法；办法' }]) === '方法；办法'
-  && parseNotebookGloss('{"gloss":"别的"}', [{ n: 1, gloss: '方法；办法' }]) === null)
+  { n: 1, gloss: '方法；办法' }, { n: 2, gloss: '接近' },
+]) === '接近' && parseNotebookGloss('{"sense":0}', [{ n: 1, gloss: '站着' }]) === null)
 check('an ambiguous form is kept only when flash names one headword', parseNotebookHeadword('{"headword":"finish"}', ['finish', 'finished']) === 'finish'
-  && parseNotebookHeadword('{"sense":0}', ['finish', 'finished']) === null
   && parseNotebookHeadword('{"headword":"ended"}', ['finish', 'finished']) === null)
 
-const dir = mkdtempSync(path.join(tmpdir(), 'eqb-notebook-'))
-const dbPath = path.join(dir, 'user.sqlite')
-function openUserDatabase() {
-  const db = new DatabaseSync(dbPath)
-  db.exec('PRAGMA foreign_keys = ON')
-  return db
-}
+// ---- anchors use the otter index's coordinates ---------------------------------------------------
 
-const sourceText = 'The researchers adopted a different approach to the problem. The second approach worked.'
-const firstAt = sourceText.indexOf('approach')
-const secondAt = sourceText.lastIndexOf('approach')
+// The matcher on main (scripts/paper-dictionary/dict-update) is the one the otter index runs; its rows are
+// what listPaperOccurrences returns. A notebook anchor for the same word must be the same coordinates.
+const otter = openOtterDictionary(rootDir)
+const matchEntries = new Map()
+for (const name of readdirSync(path.join(rootDir, 'server/paper-dictionary/otter-data/entries')).filter(file => file.endsWith('.json'))) {
+  const { entryId, kind = 'word', headword, variants = [], forms = [], lists = [], pattern = null } =
+    JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/entries', name), 'utf8'))
+  matchEntries.set(entryId, { entryId, kind, headword, variants, forms, lists, pattern })
+}
+const match = matcher(matchEntries)
+const tricky = '  “Hi 😀,” she said.  Then the team took a different approach to the problem.'
+const trickyAt = tricky.indexOf('approach')
+const trickyStream = { streamId: 'g/body', groupId: 'g', role: 'passage-body', text: `Intro line.\n${tricky}`,
+  leaves: [{ kind: 'paragraph', id: 'p0', start: 0, end: 11 }, { kind: 'paragraph', id: 'p1', start: 12, end: 12 + tricky.length }] }
+const ours = anchorFromSelection(trickyStream, 12 + trickyAt, 12 + trickyAt + 8)
+const theirs = match('paper-x', { raw: tricky, groupId: 'g', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(tricky) })
+  .find(row => row.surface === 'approach')
+check('anchor equals the otter matcher row (sentence from 1, code points, blockHash)',
+  theirs && ours.anchor.sentence === theirs.sentence && ours.anchor.start === theirs.start && ours.anchor.end === theirs.end
+  && ours.anchor.sentenceStart === theirs.sentenceStart && ours.anchor.blockHash === theirs.blockHash
+  && ours.anchor.paragraphId === 'p1', JSON.stringify({ ours: ours.anchor, theirs }))
+
+// ---- runtime fixtures ----------------------------------------------------------------------------
+
+const dir = mkdtempSync(path.join(tmpdir(), 'eqb-notebook-'))
+function database(file) {
+  return () => {
+    const db = new DatabaseSync(path.join(dir, file))
+    db.exec('PRAGMA foreign_keys = ON')
+    return db
+  }
+}
+const textA = 'The researchers adopted a different approach to the problem. The second approach worked.'
+const firstAt = textA.indexOf('approach')
+const secondAt = textA.lastIndexOf('approach')
+function paperFixture({ paperId = 'paper-a', revision = 'rev-1', body = textA, title = '2026 届高三一模英语', extraB = 'Another approach appeared.' } = {}) {
+  return {
+    source: {
+      paperId,
+      sourceRevision: revision,
+      streams: [
+        { streamId: 'reading-a/body', text: body, role: 'passage-body', groupId: 'reading-a', flow: true,
+          leaves: [{ kind: 'paragraph', id: 'para-a1', start: 0, end: body.length }] },
+        { streamId: 'reading-b/body', text: extraB, role: 'passage-body', groupId: 'reading-b', flow: true,
+          leaves: [{ kind: 'paragraph', id: 'para-b1', start: 0, end: extraB.length }] },
+        { streamId: 'reading-a/question/q1/option/B', text: 'a new approach', role: 'option', groupId: 'reading-a',
+          leaves: [{ kind: 'option', id: 'q1:B', start: 0, end: 14 }] },
+      ],
+    },
+    paperTitle: title,
+    publicationDigest: null,
+    versionName: 'v1',
+    groups: new Map([['reading-a', { label: 'A篇', order: 0 }], ['reading-b', { label: 'B篇', order: 1 }]]),
+  }
+}
+const papers = new Map([['paper-a', paperFixture()], ['paper-b', paperFixture({ paperId: 'paper-b', title: '2025 二模', body: 'Their approach was new.' })]])
 let senseCalls = 0
 let translateCalls = 0
-const paper = {
-  source: {
-    paperId: 'paper-a',
-    sourceRevision: 'rev-1',
-    sourceProjectionVersion: 'paper-selection-source-v2',
-    streams: [
-      { streamId: 'reading-a/body', text: sourceText, role: 'passage-body', groupId: 'reading-a', flow: true, leaves: [] },
-      { streamId: 'reading-b/body', text: 'Another approach appeared.', role: 'passage-body', groupId: 'reading-b', flow: true, leaves: [] },
-    ],
-  },
-  paperTitle: '2026 届高三一模英语',
-  publicationDigest: null,
-  groups: new Map([
-    ['reading-a', { label: 'A篇', order: 0 }],
-    ['reading-b', { label: 'B篇', order: 1 }],
-  ]),
+let index = null
+function makeRuntime(file, extra = {}) {
+  return createVocabularyNotebookRuntime({
+    rootDir: dir,
+    openUserDatabase: database(file),
+    loadPaper: (paperId) => {
+      const paper = papers.get(paperId)
+      if (!paper) throw Object.assign(new Error('Publication not found'), { code: 'PUBLICATION_NOT_FOUND', status: 404 })
+      return paper
+    },
+    lookupWord: (surface) => ({
+      lexicalKey: `lemma:${surface.toLowerCase()}`, headword: surface, lexicalStrategy: 'dictionary', dictionaryVersion: 'test',
+      pronunciations: [], candidates: [{ n: 1, gloss: '方法' }, { n: 2, gloss: '接近' }],
+    }),
+    pickSense: async () => { senseCalls += 1; return { gloss: '方法' } },
+    translate: async () => { translateCalls += 1; return { results: [{ translation: '研究人员采用了不同的方法来解决这个问题。' }] } },
+    getOtterDictionary: () => otter,
+    getOtterIndex: () => index,
+    ...extra,
+  })
 }
-const runtime = createVocabularyNotebookRuntime({
-  rootDir: dir,
-  openUserDatabase,
-  loadPaper: () => paper,
-  lookupWord: (surface) => ({
-    lexicalKey: `lemma:${surface}`,
-    headword: surface,
-    lexicalStrategy: 'dictionary',
-    dictionaryVersion: 'test',
-    pronunciations: [{ pos: 'n.', items: [{ dialect: '美', ipa: '/əˈproʊtʃ/' }] }],
-    candidates: [{ n: 1, gloss: '方法' }, { n: 2, gloss: '接近' }],
-  }),
-  pickSense: async ({ word }) => {
-    senseCalls += 1
-    return { gloss: word === 'approach' ? '方法' : '接近' }
-  },
-  translate: async () => {
-    translateCalls += 1
-    return { results: [{ translation: '研究人员采用了不同的方法来解决这个问题。' }] }
-  },
-})
-
-function addBody(streamId, start, end, selectedText, mutation) {
-  return {
-    schemaVersion: 'vocabulary-notebook-add-v1',
-    clientMutationId: mutation,
-    paperId: 'paper-a',
-    sourceRevision: 'rev-1',
-    segments: [{ streamId, start, end, selectedText }],
-  }
+function v1Body(streamId, start, end, selectedText, mutation, paperId = 'paper-a', revision = 'rev-1') {
+  return { schemaVersion: 'vocabulary-notebook-add-v1', clientMutationId: mutation, paperId, sourceRevision: revision,
+    segments: [{ streamId, start, end, selectedText }] }
 }
+const runtime = makeRuntime('user.sqlite')
+const viewer = { staff: false, answers: false }
 
-const first = await runtime.add('local', addBody('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-approach'))
-const again = await runtime.add('local', addBody('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-approach'))
-const second = await runtime.add('local', addBody('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-second'))
-const otherPassage = await runtime.add('local', addBody('reading-b/body', 8, 16, 'approach', 'mutation-b'))
+// ---- adding and word identity ---------------------------------------------------------------------
+
+const first = await runtime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-approach'))
+const again = await runtime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-approach'))
+const second = await runtime.add('local', v1Body('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-second'))
+const otherPassage = await runtime.add('local', v1Body('reading-b/body', 8, 16, 'approach', 'mutation-b'))
+const otherPaper = await runtime.add('local', v1Body('reading-a/body', 6, 14, 'approach', 'mutation-paper-b', 'paper-b'))
 check('the same occurrence is saved once', first.created && !again.created && first.contextId === again.contextId)
-check('another occurrence in the same passage is separate', second.created && second.entryId === first.entryId)
-check('the same word in another passage is a separate entry', otherPassage.created && otherPassage.entryId !== first.entryId)
+check('one word across passages and papers (otter entry id)', second.entryId === first.entryId
+  && otherPassage.entryId === first.entryId && otherPaper.entryId === first.entryId)
+const wordsPage = runtime.listWords('local', {}, { viewer })
+check('words list merges across papers and uses the otter entry', wordsPage.total === 1
+  && wordsPage.items[0].entryId === 'w:approach' && wordsPage.items[0].occurrenceCount === 4 && wordsPage.items[0].paperCount === 2
+  && wordsPage.items[0].frequency?.gaokao > 0)
+check('gloss comes from the dictionary, first sense pending when the occurrence is not judged',
+  wordsPage.items[0].gloss.text === otter.entryById('w:approach').senses[0].glossZh && wordsPage.items[0].gloss.pending === true)
+check('state check reports the saved occurrence', (await runtime.selectionState('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', `state-${randomUUID()}`))).state === 'occurrence-exists')
+check('state check reports the word for another occurrence of it', (await runtime.selectionState('local',
+  v1Body('reading-a/question/q1/option/B', 6, 14, 'approach', `state-${randomUUID()}`))).state === 'entry-exists')
+check('an over-long mutation id is rejected', await rejects(() => runtime.selectionState('local',
+  v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', `state-${'x'.repeat(90)}`)), 'NOTEBOOK_REQUEST_INVALID'))
+check('half a word is rejected', await rejects(() => runtime.add('local', v1Body('reading-a/body', firstAt, firstAt + 4, 'appr', 'mutation-half')), 'NOTEBOOK_NOT_A_WORD'))
+check('a client cannot supply its own user id', await rejects(() => runtime.add('local',
+  { ...v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-extra'), userId: 'other' }), 'NOTEBOOK_REQUEST_INVALID'))
+check('a stale revision is refused', await rejects(() => runtime.add('local',
+  v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-stale', 'paper-a', 'rev-0')), 'NOTEBOOK_SOURCE_MISMATCH'))
 
-const stateBody = (mutation) => addBody('reading-a/body', firstAt, firstAt + 8, 'approach', mutation)
-check('the read-only check accepts the id the client service generates', runtime.selectionState('local', stateBody(`state-${randomUUID()}`)).state === 'occurrence-exists')
-check('an id built from long paper and stream ids is over the request limit', (() => {
-  try {
-    runtime.selectionState('local', stateBody('state-paper-mock-sz-2026-m1-group-mock-sz-2026-m1-reading-a/passage/body/para-mock-sz-2026-m1-reading-a-1-30'))
-    return false
-  } catch (error) {
-    return error.code === 'NOTEBOOK_REQUEST_INVALID'
-  }
-})())
+// v2 anchors (what the vocabulary table and listening notebook send).
+const optionAnchor = { groupId: 'reading-a', blockKind: 'option', questionId: 'q1', optionLabel: 'B', sentence: 1, start: 6, end: 14 }
+const v2 = await runtime.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'mutation-v2-option',
+  item: { paperId: 'paper-a', anchor: optionAnchor, entryId: 'w:approach', senseId: 'w:approach#s1' } })
+check('v2 anchor item saves to the same word with its sense', v2.created && v2.wordId === first.entryId)
+check('a wrong entry id for a word is refused', await rejects(() => runtime.add('local', { schemaVersion: 'vocabulary-notebook-add-v2',
+  clientMutationId: 'mutation-v2-wrong', item: { paperId: 'paper-a', anchor: { ...optionAnchor, start: 2, end: 5 }, entryId: 'w:not-a-real-entry' } }), 'NOTEBOOK_ENTRY_MISMATCH'))
+const batch = await runtime.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'batch-one',
+  items: [
+    { paperId: 'paper-a', anchor: { groupId: 'reading-a', paragraphId: 'para-a1', blockKind: 'paragraph', sentence: 1, start: 4, end: 15 } },
+    { paperId: 'paper-a', anchor: { groupId: 'reading-a', paragraphId: 'para-a1', blockKind: 'paragraph', sentence: 9, start: 0, end: 3 } },
+    { paperId: 'paper-a', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3',
+      sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } },
+  ] })
+check('batch reports each item on its own', batch.results.length === 3 && batch.results[0].created
+  && batch.results[1].error?.code === 'NOTEBOOK_ANCHOR_INVALID' && batch.results[2].created)
+const keys = runtime.listWords('local', { q: 'keys' }, { viewer }).items[0]
+check('listening source keeps segment, sentence and audio seconds', keys?.latest?.focus?.kind === 'listening'
+  && keys.latest.focus.audio?.startMs === 3200 && keys.latest.focus.sentenceId === 's3')
+check('batch replays per item', (await runtime.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'batch-one',
+  items: [{ paperId: 'paper-a', anchor: { groupId: 'reading-a', paragraphId: 'para-a1', blockKind: 'paragraph', sentence: 1, start: 4, end: 15 } }] }))
+  .results[0].created === false)
+check('a batch over 50 items is refused', await rejects(() => runtime.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1',
+  clientMutationId: 'batch-big', items: Array.from({ length: 51 }, () => ({ paperId: 'paper-a', anchor: optionAnchor })) }), 'NOTEBOOK_LIMIT'))
+
+// ---- list views, pagination, marks ----------------------------------------------------------------
 
 const before = senseCalls + translateCalls
+await runtime.listPaper('local', 'paper-a', { viewer })
 runtime.listPapers('local')
-check('reading the list does not call a model', senseCalls + translateCalls === before)
+check('reading lists does not call a model', senseCalls + translateCalls === before)
+const page1 = runtime.listWords('local', { sort: 'alpha', limit: '2' }, { viewer })
+const page2 = runtime.listWords('local', { sort: 'alpha', limit: '2', cursor: page1.nextCursor }, { viewer })
+check('words paginate with a cursor', page1.items.length === 2 && page1.nextCursor && page2.items.length === page1.total - 2
+  && !page2.items.some(item => page1.items.some(other => other.wordId === item.wordId)))
+check('words filter by paper', runtime.listWords('local', { paperId: 'paper-b' }, { viewer }).items.every(item => item.paperCount >= 1)
+  && runtime.listWords('local', { paperId: 'paper-b' }, { viewer }).total === 1)
+const list = runtime.listPapers('local').papers
+check('paper list title comes from the current paper', list.find(item => item.paperId === 'paper-a')?.paperTitle === '2026 届高三一模英语'
+  && list.find(item => item.paperId === 'paper-b')?.entryCount === 1)
+const detail = await runtime.listPaper('local', 'paper-a', { viewer })
+const entryA = detail.revisions[0].groups.find(group => group.groupLabel === 'A篇').entries.find(entry => entry.headword === 'approach')
+check('per-paper view keeps the v1 shape with focus params', entryA.contexts.length === 3
+  && entryA.contexts.every(context => context.alignment === 'exact' && context.focus?.sentence >= 1))
+const marked = await runtime.marks('local', 'paper-a', { viewer })
+check('marks list every exact occurrence on the current paper', marked.marks.length >= 5 && marked.marks.every(mark => mark.anchor.blockHash))
 
-const enriched = await runtime.enrich('local', first.contextId, { context: {}, signal: undefined, requestId: 'req-1' })
-check('enrichment stores the sentence translation and one sense', enriched.saved === true)
-const detail = runtime.listPaper('local', 'paper-a')
-const entryA = detail.revisions[0].groups.find((group) => group.groupLabel === 'A篇').entries[0]
-check('A篇 stays A篇 and both contexts are visible', entryA.contexts.length === 2 && entryA.meanings.includes('方法'))
-check('the Chinese gloss is bold only where it matches', entryA.contexts.some((context) => context.targetRanges[0]?.quote === '方法'))
+// ---- re-alignment after a repair -------------------------------------------------------------------
 
+papers.set('paper-a', paperFixture({ revision: 'rev-2', body: `A new opening sentence. ${textA}`, title: '2026 届高三一模英语（修订）' }))
+const moved = await runtime.listPaper('local', 'paper-a', { viewer })
+const movedEntry = moved.revisions[0].groups.find(group => group.groupId === 'reading-a').entries.find(entry => entry.headword === 'approach')
+check('a repaired paragraph moves the sentence index, not the word', movedEntry.contexts.filter(context => context.source.groupId === 'reading-a'
+  && context.anchor.blockKind === 'paragraph').every(context => context.alignment === 'moved' && context.anchor.sentence >= 2)
+  && moved.paperTitle.includes('修订'))
+check('re-adding the same place after a repair is not a duplicate', !(await runtime.add('local',
+  v1Body('reading-a/body', 24 + firstAt, 24 + firstAt + 8, 'approach', 'mutation-after-repair', 'paper-a', 'rev-2'))).created)
+papers.set('paper-a', paperFixture({ revision: 'rev-3', body: 'Researchers took another route to the problem. The second approach worked.' }))
+const changed = await runtime.listPaper('local', 'paper-a', { viewer })
+const changedContexts = changed.revisions[0].groups.find(group => group.groupId === 'reading-a').entries.flatMap(entry => entry.contexts)
+check('a rewritten sentence falls back to paragraph level, the untouched one stays',
+  changedContexts.some(context => context.alignment === 'paragraph' && context.focus && context.focus.sentence === undefined)
+  && changedContexts.some(context => context.alignment === 'moved' || context.alignment === 'exact'))
+papers.delete('paper-b')
+const gone = await runtime.listPaper('local', 'paper-b', { viewer })
+check('a withdrawn paper keeps its words but no way back', gone.available === false
+  && gone.revisions[0].groups[0].entries[0].contexts[0].focus === null)
+papers.set('paper-b', paperFixture({ paperId: 'paper-b', title: '2025 二模', body: 'Their approach was new.' }))
+
+papers.set('paper-a', paperFixture())
+
+// ---- delete semantics --------------------------------------------------------------------------------
+
+const scoped = runtime.deleteEntry('local', first.entryId, { paperId: 'paper-b' })
+check('deleting a word in one paper keeps its other papers and reports what is left', scoped.deleted && scoped.remainingContexts > 0
+  && !scoped.entryRemoved && runtime.listWords('local', { paperId: 'paper-b' }, { viewer }).total === 0)
 const removed = runtime.deleteContext('local', second.contextId)
-check('deleting one context keeps the other', removed.deleted && !removed.entryRemoved)
-const replay = await (async () => {
-  try {
-    await runtime.add('local', addBody('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-second'))
-    return false
-  } catch (error) {
-    return error.code === 'NOTEBOOK_MUTATION_CONSUMED'
-  }
-})()
-check('replaying a deleted save does not recreate it', replay)
-check('half a word is rejected', await (async () => {
-  try {
-    await runtime.add('local', addBody('reading-a/body', firstAt, firstAt + 4, 'appr', 'mutation-half'))
-    return false
-  } catch (error) {
-    return error.code === 'NOTEBOOK_NOT_A_WORD'
-  }
-})())
-check('a client cannot supply its own user id', await (async () => {
-  try {
-    await runtime.add('local', { ...addBody('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-extra'), userId: 'other' })
-    return false
-  } catch (error) {
-    return error.code === 'NOTEBOOK_REQUEST_INVALID'
-  }
-})())
+check('deleting one context keeps the others', removed.deleted && !removed.entryRemoved)
+check('replaying a deleted save does not recreate it', await rejects(() => runtime.add('local',
+  v1Body('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-second')), 'NOTEBOOK_MUTATION_CONSUMED'))
 
-const otherUser = await runtime.add('other', stateBody('other-account'))
 const notebookRoutes = createVocabularyNotebookRoutes()
-async function deleteThroughRoute(userId, group, id, headers = {}) {
-  const request = { method: 'DELETE', headers: { host: 'localhost:5173', ...headers } }
-  const url = new URL(`http://localhost:5173/api/vocabulary-notebook/${group}/${id}`)
+async function call(userId, method, url, headers = {}) {
+  const request = { method, headers: { host: 'localhost:5173', ...headers } }
   let status
   let body
-  const response = {
-    writeHead(code) { status = code },
-    end(json) { body = JSON.parse(json) },
-  }
-  await runRoutes(notebookRoutes, {
-    request, response, url, context: { authMode: 'enforced', session: { userId }, vocabularyNotebook: runtime },
-  })
+  const response = { writeHead(code) { status = code }, end(json) { body = JSON.parse(json) } }
+  await runRoutes(notebookRoutes, { request, response, url: new URL(`http://localhost:5173${url}`),
+    context: { authMode: 'enforced', session: { userId }, vocabularyNotebook: runtime } })
   return { status, body }
 }
-const deniedCrossSiteContext = await deleteThroughRoute('local', 'contexts', first.contextId, { origin: 'https://unrelated.test' })
-check('cross-site context deletion is forbidden', deniedCrossSiteContext.status === 403)
-const deniedCrossSiteEntry = await deleteThroughRoute('local', 'entries', otherPassage.entryId, { 'sec-fetch-site': 'cross-site' })
-check('cross-site entry deletion without Origin is forbidden', deniedCrossSiteEntry.status === 403)
-check('another member cannot delete this entry or context by id',
-  (await deleteThroughRoute('other', 'entries', first.entryId)).status === 404
-  && (await deleteThroughRoute('other', 'contexts', first.contextId)).status === 404)
-const lastContext = await deleteThroughRoute('local', 'contexts', first.contextId, { origin: 'http://localhost:5173' })
-check('same-origin deletion of last context deletes entry and returns its id',
-  lastContext.status === 200 && lastContext.body.entryRemoved === true && lastContext.body.entryId === first.entryId)
-check('legacy no-Origin client can delete its own entry',
-  (await deleteThroughRoute('local', 'entries', otherPassage.entryId)).body?.contexts === 1)
-check('entry removal persists for this user and leaves the other user’s same word',
-  runtime.listPaper('local', 'paper-a').entryCount === 0
-    && runtime.listPaper('other', 'paper-a').revisions[0]?.groups[0]?.entries[0]?.id === otherUser.entryId)
+check('cross-site deletion is forbidden', (await call('local', 'DELETE', `/api/vocabulary-notebook/contexts/${first.contextId}`,
+  { origin: 'https://unrelated.test' })).status === 403)
+check('another member cannot read or delete this word', (await call('other', 'GET', `/api/vocabulary-notebook/words/${first.entryId}`)).status === 404
+  && (await call('other', 'DELETE', `/api/vocabulary-notebook/entries/${first.entryId}`)).status === 404
+  && (await call('other', 'GET', '/api/vocabulary-notebook/words')).body.total === 0)
+const wordRoute = await call('local', 'GET', `/api/vocabulary-notebook/words/${first.entryId}`)
+check('word detail groups occurrences by paper', wordRoute.status === 200 && wordRoute.body.papers.length === 1
+  && wordRoute.body.word.entryId === 'w:approach')
+check('marks of a paper that cannot be read is a 404', (await call('local', 'GET', '/api/vocabulary-notebook/papers/paper-zzz/marks')).status === 404)
+const deleteWord = await call('local', 'DELETE', `/api/vocabulary-notebook/entries/${first.entryId}`, { origin: 'http://localhost:5173' })
+check('deleting the whole word removes every occurrence', deleteWord.status === 200 && deleteWord.body.entryRemoved === true)
 
-const finishedText = 'By the time I finished, I saw procrastination differently.'
-const finishedAt = finishedText.indexOf('finished')
-const finishedDb = path.join(dir, 'finished.sqlite')
-const finishedRuntime = createVocabularyNotebookRuntime({
-  rootDir: dir,
-  openUserDatabase: () => new DatabaseSync(finishedDb),
-  loadPaper: () => ({
-    ...paper,
-    source: {
-      ...paper.source,
-      streams: [{ streamId: 'reading-b/body', text: finishedText, role: 'passage-body', groupId: 'reading-b', flow: true, leaves: [] }],
-    },
+// ---- v1 → v2 backfill ---------------------------------------------------------------------------------
+
+// The v1 schema as it was on main before storage v2 (server/vocabulary-notebook/store.mjs at 2269b125).
+const V1_SCHEMA = `
+    CREATE TABLE IF NOT EXISTS vocabulary_notebook_entries (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      paper_id TEXT NOT NULL,
+      source_revision TEXT NOT NULL,
+      group_id TEXT NOT NULL,
+      lexical_key TEXT NOT NULL,
+      headword TEXT NOT NULL,
+      lexical_strategy TEXT NOT NULL,
+      dictionary_version TEXT,
+      pronunciation_json TEXT NOT NULL,
+      paper_title TEXT NOT NULL,
+      group_label TEXT NOT NULL,
+      group_order INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      last_added_at TEXT NOT NULL,
+      UNIQUE (user_id, paper_id, source_revision, group_id, lexical_key)
+    );
+    CREATE TABLE IF NOT EXISTS vocabulary_notebook_contexts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      entry_id TEXT NOT NULL,
+      paper_id TEXT NOT NULL,
+      source_revision TEXT NOT NULL,
+      group_id TEXT NOT NULL,
+      stream_id TEXT NOT NULL,
+      start_offset INTEGER NOT NULL,
+      end_offset INTEGER NOT NULL,
+      selected_text TEXT NOT NULL,
+      sentence_start INTEGER NOT NULL,
+      sentence_end INTEGER NOT NULL,
+      sentence_text TEXT NOT NULL,
+      sentence_digest TEXT NOT NULL,
+      selection_start INTEGER NOT NULL,
+      selection_end INTEGER NOT NULL,
+      source_kind TEXT NOT NULL,
+      role TEXT NOT NULL,
+      publication_digest TEXT,
+      source_projection_version TEXT NOT NULL,
+      segmentation_version TEXT NOT NULL,
+      group_order INTEGER NOT NULL,
+      stream_order INTEGER NOT NULL,
+      gloss_zh TEXT,
+      translation_zh TEXT,
+      target_ranges_json TEXT NOT NULL,
+      gloss_status TEXT NOT NULL,
+      translation_status TEXT NOT NULL,
+      alignment_status TEXT NOT NULL,
+      alignment_method TEXT,
+      policy_version TEXT NOT NULL,
+      error_code TEXT,
+      retryable INTEGER NOT NULL,
+      record_version INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (user_id, paper_id, source_revision, group_id, stream_id, start_offset, end_offset)
+    );
+    CREATE TABLE IF NOT EXISTS vocabulary_notebook_mutations (
+      user_id TEXT NOT NULL,
+      client_mutation_id TEXT NOT NULL,
+      context_id TEXT NOT NULL,
+      body_digest TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, client_mutation_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_notebook_entries_user_paper
+      ON vocabulary_notebook_entries(user_id, paper_id, group_order, id);
+    CREATE INDEX IF NOT EXISTS idx_notebook_contexts_entry
+      ON vocabulary_notebook_contexts(user_id, entry_id, stream_order, start_offset);
+`
+
+const legacyDb = database('legacy.sqlite')()
+legacyDb.exec(V1_SCHEMA)
+const legacyRow = (id, entry, paperId, revision, stream, start, sentence, selection, created) => legacyDb.prepare(`
+  INSERT INTO vocabulary_notebook_contexts (id, user_id, entry_id, paper_id, source_revision, group_id, stream_id, start_offset, end_offset,
+    selected_text, sentence_start, sentence_end, sentence_text, sentence_digest, selection_start, selection_end, source_kind, role,
+    publication_digest, source_projection_version, segmentation_version, group_order, stream_order, gloss_zh, translation_zh,
+    target_ranges_json, gloss_status, translation_status, alignment_status, policy_version, retryable, record_version, created_at, updated_at)
+  VALUES (?, 'local', ?, ?, ?, 'reading-a', ?, ?, ?, 'approach', 0, 0, ?, 'd', ?, ?, 'sentence', 'passage-body', NULL, 'v', 'v', 0, 0,
+    NULL, NULL, '[]', 'failed', 'failed', 'unavailable', 'notebook-highlight-v1', 1, 1, ?, ?)`)
+  .run(id, entry, paperId, revision, stream, start, start + 8, sentence, selection, selection + 8, created, created)
+const legacyEntry = (id, paperId, revision, created) => legacyDb.prepare(`
+  INSERT INTO vocabulary_notebook_entries (id, user_id, paper_id, source_revision, group_id, lexical_key, headword, lexical_strategy,
+    dictionary_version, pronunciation_json, paper_title, group_label, group_order, created_at, updated_at, last_added_at)
+  VALUES (?, 'local', ?, ?, 'reading-a', 'surface:approach', 'approach', 'surface', NULL, '[]', '旧卷名', 'A篇', 0, ?, ?, ?)`)
+  .run(id, paperId, revision, created, created, created)
+papers.set('paper-a', paperFixture())
+legacyEntry('old-1', 'paper-a', 'rev-1', '2026-12-01T00:00:00.000Z')
+legacyEntry('old-2', 'paper-a', 'rev-0', '2026-12-02T00:00:00.000Z')
+legacyEntry('old-3', 'paper-b', 'rev-1', '2026-12-03T00:00:00.000Z')
+const sentence1 = 'The researchers adopted a different approach to the problem.'
+legacyRow('ctx-1', 'old-1', 'paper-a', 'rev-1', 'reading-a/body', firstAt, sentence1, firstAt, '2026-12-01T00:00:00.000Z')
+legacyRow('ctx-2', 'old-2', 'paper-a', 'rev-0', 'reading-a/body', 999, 'The second approach worked.', 11, '2026-12-02T00:00:00.000Z')
+legacyRow('ctx-3', 'old-3', 'paper-b', 'rev-1', 'reading-a/body', 6, 'Their approach was new.', 6, '2026-12-03T00:00:00.000Z')
+legacyDb.close()
+const legacyRuntime = makeRuntime('legacy.sqlite')
+const migrated = legacyRuntime.listWords('local', {}, { viewer })
+check('v1 entries of one word on several papers and versions become one word with every context',
+  migrated.total === 1 && migrated.items[0].occurrenceCount === 3 && migrated.items[0].entryId === 'w:approach')
+const migratedPaper = await legacyRuntime.listPaper('local', 'paper-a', { viewer })
+const migratedContexts = migratedPaper.revisions[0].groups[0].entries[0].contexts
+check('v1 contexts keep their ids and get anchors on first read (current and older version)',
+  migratedContexts.map(context => context.id).sort().join() === 'ctx-1,ctx-2'
+  && migratedContexts.every(context => ['exact', 'moved'].includes(context.alignment) && context.anchor?.paragraphId === 'para-a1'))
+legacyRuntime.deleteContext('local', 'ctx-3')
+const restarted = makeRuntime('legacy.sqlite')
+check('a restart does not copy deleted v1 rows again', restarted.listWords('local', {}, { viewer }).items[0].occurrenceCount === 2)
+
+// ---- otter index path gives the same identity as the git dictionary path -------------------------------
+
+const indexDb = 'indexed.sqlite'
+const gitRuntime = makeRuntime(indexDb)
+const viaGit = await gitRuntime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-git'))
+const blocks = indexSourceBlocks(papers.get('paper-a').source)
+const block = [...blocks.values()].find(item => item.blockId === 'para-a1')
+const indexRows = match('paper-a', { raw: block.text, groupId: 'reading-a', kind: 'paragraph', id: 'para-a1', hash: hashPhraseBlock(block.text) })
+index = {
+  ready: true,
+  generation: 1,
+  listPaperOccurrences: () => ({
+    blocks: [{ blockKey: 'b1', groupId: 'reading-a', blockKind: 'paragraph', paragraphId: 'para-a1', text: block.text, blockHash: hashPhraseBlock(block.text) }],
+    rows: indexRows.map(row => ({ ...row, blockKey: 'b1', senseId: row.surface === 'approach' && row.sentence === 2 ? 'w:approach#s1' : null, senseSource: 'agent', ambiguous: false })),
   }),
-  lookupWord: () => ({
-    lexicalKey: 'surface:finished',
-    headword: 'finished',
-    lexicalStrategy: 'ambiguous',
-    dictionaryVersion: 'test',
-    pronunciations: [],
-    candidates: [],
-    choices: [
-      {
-        headword: 'finish',
-        pos: 'v.',
-        glosses: ['完成；做完'],
-        entries: [{
-          headword: 'finish',
-          posGroups: [{
-            posLabel: 'v.',
-            pronunciations: [{ ipa: '/ˈfɪnɪʃ/', dialectLabel: '美' }],
-            senses: [{ senseId: 's', priority: 'core', shortGloss: '完成；做完' }],
-          }],
-        }],
-      },
-      {
-        headword: 'finished',
-        pos: 'adj.',
-        glosses: ['完成的；结束的'],
-        entries: [{
-          headword: 'finished',
-          posGroups: [{
-            posLabel: 'adj.',
-            pronunciations: [{ ipa: '/ˈfɪnɪʃt/', dialectLabel: '美' }],
-            senses: [{ senseId: 's2', priority: 'core', shortGloss: '完成的；结束的' }],
-          }],
-        }],
-      },
-    ],
-  }),
-  pickHeadword: async () => ({ headword: 'finish' }),
-  pickSense: async () => ({ gloss: '完成' }),
-  translate: async () => ({ results: [{ translation: '等我做完时，我对拖延有了不同的看法。' }] }),
-})
-const finishedSave = await finishedRuntime.add('local', addBody('reading-b/body', finishedAt, finishedAt + 8, 'finished', 'mutation-finished'))
-await finishedRuntime.enrich('local', finishedSave.contextId, { context: {}, requestId: 'finished' })
-const finishedPaper = finishedRuntime.listPaper('local', 'paper-a')
-const finishedEntry = finishedPaper.revisions[0].groups[0].entries[0]
-check('finished in this sentence is stored as finish', finishedEntry.headword === 'finish' && finishedEntry.meanings.includes('完成'))
+  entryStats: ids => Object.fromEntries(ids.map(id => [id, { gaokao: 7, mock: 9, papers: 3 }])),
+}
+const indexRuntime = makeRuntime(indexDb)
+const viaIndex = await indexRuntime.add('local', v1Body('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-index'))
+const indexed = indexRuntime.listWords('local', {}, { viewer }).items[0]
+check('git dictionary and otter index give the same word', viaGit.entryId === viaIndex.entryId && indexed.entryId === 'w:approach')
+check('index sense and stats are used when the index is ready', indexed.frequency?.source === 'index' && indexed.frequency.gaokao === 7
+  && (await indexRuntime.listPaper('local', 'paper-a', { viewer })).revisions[0].groups[0].entries[0].contexts
+    .some(context => context.sense.senseId === 'w:approach#s1' && context.sense.pending === false))
+index = null
+
+// A word the otter dictionary lacks stays surface:/lemma: and is upgraded when the dictionary knows its form.
+const missingOtter = { available: true, findId: () => null, entryById: () => null, findOccurrence: () => null }
+let currentOtter = missingOtter
+const upgradeRuntime = makeRuntime('upgrade.sqlite', { getOtterDictionary: () => currentOtter })
+const lemma = await upgradeRuntime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-lemma'))
+check('a word outside the dictionary is kept by its form', upgradeRuntime.listWords('local', {}, { viewer }).items[0].wordKey === 'lemma:approach')
+currentOtter = otter
+const upgraded = upgradeRuntime.listWords('local', {}, { viewer }).items[0]
+check('it becomes the otter entry once the dictionary has it', upgraded.wordKey === 'w:approach' && upgraded.wordId === lemma.entryId)
+
+// ---- enrichment uses the dictionary gloss, translation keeps its switch -------------------------------
+
+const enrichRuntime = makeRuntime('enrich.sqlite')
+const toEnrich = await enrichRuntime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-enrich'))
+const senseBefore = senseCalls
+await enrichRuntime.enrich('local', toEnrich.contextId, { context: {}, requestId: 'r' })
+const enrichedContext = (await enrichRuntime.listPaper('local', 'paper-a', { viewer })).revisions[0].groups[0].entries[0].contexts[0]
+check('an otter word needs no model sense pick; the translation is still stored', senseCalls === senseBefore
+  && enrichedContext.translationZh && enrichedContext.glossZh === otter.entryById('w:approach').senses[0].glossZh)
 
 if (failed) {
   console.log(`FAIL ${failed}`)

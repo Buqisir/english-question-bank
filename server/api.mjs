@@ -496,6 +496,9 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   openUserDatabase,
   loadCanonicalConsumption,
   translate: (input) => paperTranslationRuntime.translate(input),
+  // Word identity: the otter occurrence index when it is installed and ready, else the bundled otter dictionary.
+  getOtterIndex: () => serverContext.otterIndex ?? null,
+  getOtterDictionary: () => paperDictionaryRuntime.otterDictionary?.() ?? null,
 })
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 
