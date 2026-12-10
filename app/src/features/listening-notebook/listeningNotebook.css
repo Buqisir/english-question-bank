@@ -646,3 +646,93 @@
   flex: none;
   white-space: nowrap;
 }
+
+/* 听写证据句（第三刀）：在题目卡片里就地展开。 */
+.material-evidence-actions,
+.dictation-controls,
+.dictation-unknown,
+.mistake-causes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.dictation {
+  display: grid;
+  gap: var(--eqb-space-3);
+  padding-top: var(--eqb-space-2);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.dictation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+}
+
+.dictation-head h3 {
+  margin: 0;
+  font-size: var(--eqb-font-size-control);
+}
+
+.dictation-modes {
+  display: inline-flex;
+  gap: var(--eqb-space-1);
+  margin-inline-start: auto;
+}
+
+.dictation-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--eqb-space-1) 0.35em;
+  margin: 0;
+  line-height: 2;
+}
+
+.dictation-blank {
+  display: inline-grid;
+}
+
+.dictation-blank .eqb-field-control {
+  min-inline-size: 4ch;
+  max-inline-size: 100%;
+}
+
+.dictation-word[data-status='missed'],
+.dictation-word[data-status='wrong'] {
+  color: var(--eqb-color-danger-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.dictation-word[data-status='spelling'] {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.dictation-word[data-status='given'] {
+  color: var(--eqb-color-text-secondary);
+}
+
+.dictation-typed {
+  margin-inline-start: 0.25em;
+  color: var(--eqb-color-text-muted);
+  font-size: 0.85em;
+}
+
+.dictation-score,
+.dictation-cause {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  margin: 0;
+}
+
+.mistake-causes {
+  margin-block-end: var(--eqb-space-3);
+}

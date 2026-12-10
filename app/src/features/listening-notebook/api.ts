@@ -1,4 +1,5 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
+import type { DictationCause, DictationMissed, DictationMode } from '../../../../shared/listening-rec/dictation.mjs'
 import type { ListeningMaterialAnalysis, ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
 
 export type Notebook = {
@@ -189,6 +190,29 @@ export type MistakeItem = Source & {
   paperTitle: string | null
   questionNo: number
   stemType: { id: string; label: string } | null
+  /** 这道错之后听写过证据句时的错因（第三刀）。 */
+  cause: DictationCauseInfo | null
+}
+
+export type DictationCauseInfo = { id: DictationCause; label: string; hint: string }
+
+export type DictationSave = {
+  id?: string
+  paperId: string
+  questionId: string
+  sourceAssetVersion: number
+  mode: DictationMode
+  asked: number
+  correct: number
+  missed: DictationMissed[]
+  unknown: string[]
+}
+
+/** 听写证据句对照后记一笔；带 id 时改那一笔（对照后再点「不认识」的词）。服务器按高考词表判错因。 */
+export async function saveDictation(dictation: DictationSave) {
+  return readResponse<{ id: string; cause: DictationCauseInfo }>(await apiFetchKeepingNetworkErrors('/api/listening-dictations', {
+    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dictation),
+  }))
 }
 
 export type MistakeGroup = { trap: { id: string; label: string; hint: string } | null; items: MistakeItem[] }

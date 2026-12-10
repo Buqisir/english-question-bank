@@ -12,7 +12,9 @@ import { assertJsonContentType, assertSameOrigin } from '../paper-translation/cs
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { STEM_TYPES, TRAP_HINTS, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
-import { attemptedMaterials, currentMistakes, recordAttempts } from './attempts.mjs'
+import { attemptedMaterials, currentMistakes, recordAttempts, recordDictation } from './attempts.mjs'
+import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictationCause } from '../../shared/listening-rec/dictation.mjs'
+import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { rankMaterials, seedOf } from './rank.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
@@ -108,6 +110,43 @@ function saveAttempts({ context, input }) {
   return { recorded, answeredCorrectly }
 }
 
+const DICTATION_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'’.-]{0,39}$/u
+const MAX_DICTATION_WORDS = 120
+
+function dictationInput(input) {
+  const { id = null, paperId, questionId, sourceAssetVersion, mode, asked, correct, missed, unknown = [] } = input || {}
+  const count = value => Number.isSafeInteger(value) && value >= 0 && value <= MAX_DICTATION_WORDS
+  if ((id !== null && (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)))
+    || typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId)
+    || typeof questionId !== 'string' || !QUESTION_ID_PATTERN.test(questionId)
+    || !Number.isSafeInteger(sourceAssetVersion) || sourceAssetVersion < 1
+    || !['sentence', 'blanks'].includes(mode) || !count(asked) || !count(correct) || correct > asked
+    || !Array.isArray(missed) || missed.length > MAX_DICTATION_WORDS || !Array.isArray(unknown) || unknown.length > MAX_DICTATION_WORDS
+    || missed.some(item => typeof item?.word !== 'string' || !DICTATION_WORD.test(item.word) || !Object.hasOwn(DICTATION_WORD_KINDS, item.kind))
+    || unknown.some(word => typeof word !== 'string' || !missed.some(item => item.word === word))) {
+    throw invalid('听写结果缺少题目、版本或词。')
+  }
+  return { id, paperId, questionId, sourceAssetVersion, mode, asked, correct,
+    missed: missed.map(({ word, kind }) => ({ word, kind })), unknown: [...new Set(unknown)] }
+}
+
+function knownWord() {
+  try {
+    const vocabulary = sharedGaokaoVocabulary()
+    return word => Boolean(vocabulary.find(word))
+  } catch {
+    // 词表读不到时不把词判成超纲。
+    return () => true
+  }
+}
+
+function saveDictation({ context, input }) {
+  const dictation = dictationInput(input)
+  const cause = dictationCause({ missed: dictation.missed, unknown: dictation.unknown, isKnown: knownWord() })
+  const id = withUserDb(context, false, (db, userId) => recordDictation(db, userId, { ...dictation, cause }))
+  return { id, cause: { id: cause, label: DICTATION_CAUSES[cause], hint: DICTATION_CAUSE_HINTS[cause] } }
+}
+
 /** 这道错题选的错项掉进了哪类坑；标签版本和作答时的版本不一样就不算（选项字母可能变了）。 */
 function trapOf(snapshot, { paperId, questionId, choice, sourceAssetVersion }) {
   const labels = snapshot?.labels.get(paperId)
@@ -181,8 +220,10 @@ function mistakes({ context }) {
       })
     }
     const stemType = snapshot?.labels.get(item.paperId)?.questions[item.questionId]?.stemType
+    const { dictation, ...rest } = item
     groups.get(key).items.push({
-      ...item,
+      ...rest,
+      cause: dictation ? { id: dictation.cause, label: DICTATION_CAUSES[dictation.cause], hint: DICTATION_CAUSE_HINTS[dictation.cause] } : null,
       paperTitle: titles.get(item.paperId) ?? null,
       questionNo: Number(item.questionId.split(':').at(-1)),
       stemType: stemType ? { id: stemType, label: STEM_TYPES[stemType] } : null,
@@ -267,6 +308,7 @@ export function createListeningRecRoutes() {
     userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial),
     userRoute('GET', /^\/api\/listening-mistakes$/, mistakes),
     userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial),
+    userRoute('POST', /^\/api\/listening-dictations$/, saveDictation, { json: true }),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
   ]
 }

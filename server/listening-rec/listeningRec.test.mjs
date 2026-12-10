@@ -6,7 +6,8 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { runRoutes } from '../router/index.mjs'
-import { attemptedMaterials, currentMistakes, ensureListeningAttemptsShape, recordAttempts } from './attempts.mjs'
+import { attemptedMaterials, currentMistakes, ensureListeningAttemptsShape, recordAttempts, recordDictation } from './attempts.mjs'
+import { compareDictation, dictationBlanks, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { createListeningRecLabelStore, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
 import { createListeningRecRoutes } from './routes.mjs'
@@ -189,6 +190,50 @@ test('mistakes: only the latest attempt counts, with the other choices of that c
   assert.deepEqual([marked.questionId, marked.choice, marked.marked], ['question:listening:1', null, true])
 })
 
+test('dictation: contractions, numbers and small typos count as heard; missed words get a kind', () => {
+  const sentence = "I'm afraid we can't meet at 3 o'clock, but Mr. Brown's office opens at fifteen past four."
+  const result = compareDictation(sentence, 'sentence', 'im afraid we can not meet at three oclock but brown ofice open at 15 four')
+  const status = Object.fromEntries(result.words.map(word => [word.display, word.status]))
+  assert.equal(status["I'm"], 'ok')
+  assert.equal(status["can't"], 'ok')
+  assert.equal(status['3'], 'ok')
+  assert.equal(status.fifteen, 'ok')
+  assert.equal(status.office, 'spelling', 'one letter off is a spelling slip, not a miss')
+  assert.deepEqual(result.missed, [{ word: 'Mr', kind: 'proper' }, { word: 'past', kind: 'content' }])
+  assert.equal(result.asked, 17)
+
+  const blanks = dictationBlanks(sentence)
+  assert.ok(blanks.length >= 2 && blanks.length <= 4)
+  const filled = compareDictation(sentence, 'blanks', { [blanks[0]]: 'wrong' })
+  assert.equal(filled.asked, blanks.length, 'only the blanks are asked')
+  assert.equal(filled.correct, 0)
+
+  assert.equal(dictationCause({ missed: [] }), 'synonym', 'heard every word but still answered wrong')
+  assert.equal(dictationCause({ missed: [{ word: 'to', kind: 'function' }] }), 'sound')
+  assert.equal(dictationCause({ missed: [{ word: 'studies', kind: 'content' }], isKnown: word => word === 'study' }), 'sound', 'inflected forms find the headword')
+  assert.equal(dictationCause({ missed: [{ word: 'cello', kind: 'content' }], isKnown: () => false }), 'vocabulary')
+  assert.equal(dictationCause({ missed: [{ word: 'to', kind: 'function' }], unknown: ['to'] }), 'vocabulary')
+})
+
+test('dictation: a mistake takes the cause of a dictation done after its latest attempt, same version', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  const base = { paperId: 'paper-b', groupId: 'group:paper-b:listening', sourceAssetVersion: 1, segmentId: 'listening-text-2', questionId: 'question:listening:3' }
+  const dictation = { paperId: 'paper-b', questionId: 'question:listening:3', sourceAssetVersion: 1, mode: 'sentence', asked: 8, correct: 7,
+    missed: [{ word: 'to', kind: 'function' }], unknown: [], cause: 'sound' }
+  recordDictation(db, 'u1', dictation, '2026-12-08T00:30:00.000Z')
+  recordAttempts(db, 'u1', [{ ...base, choice: 'C', correct: false }], '2026-12-08T01:00:00.000Z')
+  assert.equal(currentMistakes(db, 'u1')[0].dictation, null, 'a dictation before the attempt is not its cause')
+  const id = recordDictation(db, 'u1', dictation, '2026-12-08T01:10:00.000Z')
+  assert.equal(currentMistakes(db, 'u1')[0].dictation.cause, 'sound')
+  assert.equal(recordDictation(db, 'u1', { ...dictation, id, unknown: ['to'], cause: 'vocabulary' }), id, 'the same dictation is updated')
+  assert.equal(currentMistakes(db, 'u1')[0].dictation.cause, 'vocabulary')
+  assert.notEqual(recordDictation(db, 'u2', { ...dictation, id, cause: 'synonym' }), id, 'another user cannot change it')
+  assert.equal(currentMistakes(db, 'u1')[0].dictation.cause, 'vocabulary')
+  recordDictation(db, 'u1', { ...dictation, sourceAssetVersion: 2, cause: 'synonym' }, '2026-12-08T01:20:00.000Z')
+  assert.equal(currentMistakes(db, 'u1')[0].dictation, null, 'a dictation of another version does not count')
+})
+
 async function call(method, pathname, body, context, headers = {}) {
   let status = null
   let payload = null
@@ -265,5 +310,22 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     const badMarked = await call('POST', '/api/listening-attempts', { items: [{ ...attempt, marked: 'yes' }] }, human,
       { origin: 'http://localhost:5173', 'content-type': 'application/json' })
     assert.equal(badMarked.status, 400, 'marked must be a boolean')
+
+    const post = (body, context = withDb) => call('POST', '/api/listening-dictations', body, context,
+      { origin: 'http://localhost:5173', 'content-type': 'application/json' })
+    const heard = { paperId: 'paper-b', questionId: 'question:listening:3', sourceAssetVersion: 1, mode: 'sentence', asked: 6, correct: 5,
+      missed: [{ word: 'the', kind: 'function' }] }
+    assert.equal((await post(heard, { listeningRecLabelStore: store })).status, 401)
+    assert.equal((await post({ ...heard, unknown: ['office'] })).status, 400, 'unknown words must be missed words')
+    assert.equal((await post({ ...heard, correct: 9 })).status, 400)
+    const saved = await post(heard)
+    assert.equal(saved.status, 200)
+    assert.equal(saved.payload.cause.id, 'sound')
+    const marked = await post({ ...heard, id: saved.payload.id, unknown: ['the'] })
+    assert.deepEqual([marked.payload.id, marked.payload.cause.id], [saved.payload.id, 'vocabulary'])
+    const withCause = await call('GET', '/api/listening-mistakes', null, withDb)
+    const item = withCause.payload.groups.flatMap(group => group.items).find(entry => entry.questionId === 'question:listening:3')
+    assert.equal(item.cause.label, '不认识词')
+    assert.ok(!('dictation' in item))
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

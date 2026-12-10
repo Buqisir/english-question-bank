@@ -7,7 +7,7 @@ import { Surface } from '../../shared-ui/Surface'
 import { Toast } from '../../shared-ui/Toast'
 import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
 import { AddNotebookDialog, type NotebookSelection } from './AddNotebookDialog'
-import { recordListeningAttempts, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarFocus, type SimilarMaterial } from './api'
+import { recordListeningAttempts, saveDictation, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarFocus, type SimilarMaterial } from './api'
 import { MaterialPractice } from './MaterialPractice'
 import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit, type UnlockAnswers } from './practiceUnits'
 import { SimilarSuggestions } from './SimilarPractice'
@@ -234,7 +234,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
     <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
       memory={memory} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
-      onChecked={similar ? recordAttempts : undefined} similar={similarBlock || undefined} unlock={unlock} />
+      onChecked={similar ? recordAttempts : undefined} similar={similarBlock || undefined} unlock={unlock}
+      saveDictation={similar ? saveDictation : undefined} />
   // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
   return <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">
     <header className="notebook-practice-head">

@@ -2,7 +2,7 @@ import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button'
-import { Chip } from '../../shared-ui/Chip'
+import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
@@ -11,13 +11,14 @@ import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { notebookErrorCopy, readMistakeMaterial, readMistakes, type MistakeGroup, type MistakeItem, type ReadyEntry, type SharedNotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
 import { practiceUnits, type AnswerState } from './practiceUnits'
+import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, type DictationCause } from '../../../../shared/listening-rec/dictation.mjs'
 import './listeningNotebook.css'
 
 /**
  * 我的错题（Spec「听力题本 · 听后训练与相似推荐 Spec v2」第二刀，Owner 2026-12-08「开干」）：
  * 每道题只看最近一次作答，还错着的按掉进的坑分组，常掉的坑排前面。点开一道直接回到当时的解析对照，
  * 下面给「同坑新题」；不强制重做，学生自己点「重做这段」做对了，这道就不在这里了。
- * 错因（连读 / 生词 / 同义替换）要等第三刀听写，这一刀只按坑分。
+ * 错因（第三刀）：错了以后听写过证据句的题带错因，列表上面按错因筛，第二层还是按坑分。
  */
 
 type Data = { total: number; groups: MistakeGroup[] }
@@ -41,6 +42,7 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
   const [loadError, setLoadError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [opened, setOpened] = useState<Opened | null>(null)
+  const [cause, setCause] = useState<DictationCause | null>(null)
   const alive = useRef(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   const [answers] = useState(() => new Map<string, AnswerState>())
@@ -121,6 +123,13 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
   }
 
   const units = opened?.status === 'ready' ? practiceUnits(opened.entries) : []
+  const allItems = data?.groups.flatMap(group => group.items) ?? []
+  const causes = Object.entries(DICTATION_CAUSES)
+    .map(([id, label]) => ({ id: id as DictationCause, label, count: allItems.filter(item => item.cause?.id === id).length }))
+    .filter(item => item.count > 0)
+  const shownGroups = (data?.groups ?? [])
+    .map(group => ({ ...group, items: cause ? group.items.filter(item => item.cause?.id === cause) : group.items }))
+    .filter(group => group.items.length > 0)
 
   return <div className="notebook-page">
     <AppTopbar {...shellNav} pageTitle="我的错题" onBack={opened ? close : onBack} onOpenMySpace={onBack} pageWidth="wide" />
@@ -134,6 +143,7 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
         : !data && <Notice kind="waiting">正在读取错题</Notice>}
       {opened ? <>
         <p className="mistake-opened-meta">
+          {opened.item.cause && <Chip>{opened.item.cause.label}</Chip>}
           {opened.group.trap && <Chip>{opened.group.trap.label}</Chip>}
           <span>{[`错的是第 ${opened.item.questionNo} 题`, opened.item.marked && opened.item.choice && `考试时选了 ${opened.item.choice}`].filter(Boolean).join(' · ')}</span>
         </p>
@@ -144,7 +154,17 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
             similar={{ userId, focus: opened.group.trap && opened.group.trap.id !== 'other' ? 'trap' : 'similar' }} />}
       </> : data && (data.total === 0
         ? <EmptyState illustration="board-list" action={{ label: '去听力题本', onClick: onBack }}>还没有错题。</EmptyState>
-        : data.groups.map(group => <section key={group.trap?.id ?? 'unlabelled'} className="mistake-group"
+        : <>
+        {causes.length > 0 && <div className="mistake-causes" role="group" aria-label="按错因看">
+          <ChipToggle pressed={cause === null} onClick={() => setCause(null)}>全部 {data.total}</ChipToggle>
+          {causes.map(item => <ChipToggle key={item.id} pressed={cause === item.id}
+            onClick={() => setCause(value => value === item.id ? null : item.id)}>{item.label} {item.count}</ChipToggle>)}
+          <InfoButton question="错因从哪来？" topic="错因">
+            <p>题错了以后，在解析里点「听写这句」把证据原句写下来，对照后就知道是哪种错。</p>
+            {causes.map(item => <p key={item.id}><b>{item.label}</b>：{DICTATION_CAUSE_HINTS[item.id]}</p>)}
+          </InfoButton>
+        </div>}
+        {shownGroups.map(group => <section key={group.trap?.id ?? 'unlabelled'} className="mistake-group"
           aria-labelledby={`mistake-group-${group.trap?.id ?? 'unlabelled'}`}>
           <header className="mistake-group-head">
             <h2 id={`mistake-group-${group.trap?.id ?? 'unlabelled'}`}>{group.trap?.label ?? '未分类'} · {group.items.length} 道</h2>
@@ -158,10 +178,12 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
                 <span>{mistakeTitle(item)}</span>
                 <span className="notebook-muted">{item.paperTitle ?? item.paperId}</span>
               </div>
+              {item.cause && <Chip>{item.cause.label}</Chip>}
               <span className="notebook-muted">{item.marked ? (item.choice ? `考试时选了 ${item.choice}` : '考试错题') : `选了 ${item.choice ?? '—'}`}</span>
             </Row>)}
           </RowList>
-        </section>))}
+        </section>)}
+        </>)}
     </main>
   </div>
 }

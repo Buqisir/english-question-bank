@@ -10,6 +10,8 @@ import { ListeningSegmentPlayer, ListeningTransport, listeningPlayerSeekEvent, p
 import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
 import { materialHeading, type AnswerState, type MaterialEntry, type UnlockAnswers } from './practiceUnits'
 import type { SimilarSeed } from './SimilarPractice'
+import { DictationPanel } from './DictationPanel'
+import type { DictationCauseInfo, DictationSave } from './api'
 
 /**
  * 一段听力材料的练习（Owner 2026-12-07 定，第一步只做「做题 + 对照精听」）：
@@ -51,7 +53,7 @@ function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   return { choice: null, checked: false }
 }
 
-export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock }: {
+export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation }: {
   entries: MaterialEntry[]
   keyFor: (entry: MaterialEntry) => string
   memory: Map<string, AnswerState>
@@ -64,6 +66,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   similar?: (seed: SimilarSeed) => ReactNode
   /** 分享页：答案、原文和讲评要交了作答才取（体检 S13）；没有「不作答直接看」。 */
   unlock?: UnlockAnswers
+  /** 登录了才记听写结果（第三刀）；不给也能听写和对照。 */
+  saveDictation?: (dictation: DictationSave) => Promise<{ id: string; cause: DictationCauseInfo }>
 }) {
   const wide = useWide()
   const first = entries[0]
@@ -76,11 +80,15 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   const [heardOnce, setHeardOnce] = useState(false)
   const [snap, setSnap] = useState<DockedSheetSnap>('half')
   const [reviewedSentence, setReviewedSentence] = useState<{ index: number } | null>(null)
+  // 正在听写哪道题的证据句：这时原文先遮住，对照完、收起后再露出来。
+  const [dictating, setDictating] = useState<string | null>(null)
+  const [dictationCompared, setDictationCompared] = useState(false)
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [failed, setFailed] = useState(false)
   const reviewHint = useRef<HTMLSpanElement>(null)
   // 进解析后先停在第一道错题上；分享页要等答案取回来才知道哪道错。
-  const [focusWrong, setFocusWrong] = useState(false)
+  // 直接以解析打开（我的错题、回到做过的段）也先停在第一道错题上。
+  const [focusWrong, setFocusWrong] = useState(() => phase === 'review')
   const [unlocking, setUnlocking] = useState(false)
   const [unlockFailed, setUnlockFailed] = useState(false)
   const locked = entries.some(entry => entry.answersHidden)
@@ -183,6 +191,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     setAnswers(blank)
     setHeardOnce(false)
     setSelected(null)
+    setDictating(null)
     setPhase('answer')
   }
 
@@ -291,9 +300,23 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
             </li>
           })}
         </ul>
-        {isSelected && (analysis ? <div className="material-explanation">
-          {evidence[index] !== undefined && sentences && <Button tone="strong" size="sm"
-            onClick={() => playEvidence(evidence[index]!)}>听原句</Button>}
+        {isSelected && dictating === entry.id && evidence[index] !== undefined && sentences
+          ? <DictationPanel key={entry.id} audio={audioBlocked ? null : audio} activate={activate}
+            defaultMode={wide ? 'sentence' : 'blanks'} save={saveDictation}
+            onClose={() => setDictating(null)} onCompared={setDictationCompared}
+            target={{ sentence: sentences[evidence[index]!], questionNo: entry.question.questionNo, wrong: result === '错',
+              source: { paperId: entry.source.paperId, questionId: entry.source.questionId,
+                sourceAssetVersion: entry.publication.sourceAssetVersion } }} />
+          : isSelected && (analysis ? <div className="material-explanation">
+          {evidence[index] !== undefined && sentences && <div className="material-evidence-actions">
+            <Button tone="strong" size="sm" onClick={() => playEvidence(evidence[index]!)}>听原句</Button>
+            <Button tone="strong" size="sm" onClick={() => {
+              audio?.pause()
+              if (!wide) setSnap('peek')
+              setDictationCompared(false)
+              setDictating(entry.id)
+            }}>听写这句</Button>
+          </div>}
           <p>{analysis.reasonZh}</p>
           {analysis.distractors?.map(item => <p key={item.label} className="material-distractor">
             <b>{item.label} 项</b>：{item.explanationZh}</p>)}
@@ -306,7 +329,10 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     })}
   </div>
 
-  const transcript = sentences?.length
+  const dictatingNo = dictationCompared ? undefined : entries.find(entry => entry.id === dictating && entry.id === selected)?.question.questionNo
+  const transcript = dictatingNo !== undefined
+    ? <Notice kind="info">{`听写第 ${dictatingNo} 题的原句时，原文先遮住。`}</Notice>
+    : sentences?.length
     ? <ListeningSentenceFollow sentences={sentences} marks={sentenceMarks} audio={audioBlocked ? null : audio}
       onActivate={activate} reviewedSentence={reviewedSentence}
       onQuestion={(number) => {
