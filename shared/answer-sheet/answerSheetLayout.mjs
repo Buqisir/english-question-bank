@@ -9,6 +9,21 @@
 
 export const A4 = Object.freeze({ width: 210, height: 297 })
 
+// Writing line pitch (mm). Guangdong fits at full pitch. National steps down
+// only when two faces cannot hold it after the non-writing parts are
+// compacted: 10 → 9.5 → 9.0, and 8.5 as the very last step (planning thread
+// 2026-12-10: never a third face, never fewer lines — the line count is how
+// students judge their word count).
+export const GUANGDONG_LINE_PITCH = 8.2
+export const NATIONAL_LINE_PITCH = 10
+export const NATIONAL_LINE_PITCH_9_5 = 9.5
+export const NATIONAL_LINE_PITCH_9_0 = 9
+export const NATIONAL_LINE_PITCH_LAST = 8.5
+export const NATIONAL_LINE_PITCH_STEPS = Object.freeze([NATIONAL_LINE_PITCH, NATIONAL_LINE_PITCH_9_5, NATIONAL_LINE_PITCH_9_0, NATIONAL_LINE_PITCH_LAST])
+export const APPLICATION_LINES_NATIONAL = 14
+export const APPLICATION_LINES_GUANGDONG = 10
+export const CONTINUATION_LINES_PER_PARAGRAPH = 9
+
 const common = Object.freeze({
   // Content column: 12 mm side margins give the ~186 mm Guangdong writing line.
   contentLeft: 12,
@@ -18,13 +33,10 @@ const common = Object.freeze({
   contentBottom: 279,
   cornerMarkInset: 15,
   grammarFillPerRow: 3,
-  continuationLinesPerParagraph: 9,
+  continuationLinesPerParagraph: CONTINUATION_LINES_PER_PARAGRAPH,
   choiceBubble: Object.freeze({ width: 4, height: 2.6, gap: 0.9 }),
   // Sign-off lines (Yours, / Li Hua) are text rows, not answer lines.
   closingRowHeight: 7,
-  // When the full line pitch would need a third page, writing lines shrink
-  // in these steps (pitch × scale) before a third page is used.
-  writingScales: Object.freeze([1, 0.95, 0.9, 0.85]),
   maxPages: 2,
 })
 
@@ -36,15 +48,15 @@ export const ANSWER_SHEET_LAYOUTS = Object.freeze({
     cornerMark: Object.freeze({ width: 6, height: 4 }),
     choiceRowPitch: 3.7,
     choiceBandGap: 3,
+    // Compact form, tried before any writing line gets narrower.
+    compact: Object.freeze({ grammarFillRowPitch: 8.5, choiceBandGap: 1.8, boxPad: 2, headerHeight: 34 }),
     choiceGroupWidth: 41.5,
     choiceGroupSize: 5,
     choiceGroupsPerBand: 4,
     grammarFillRowPitch: 9.4,
     grammarFillLineLength: 45,
-    applicationLinePitch: 10,
-    applicationLines: 14,
-    continuationLinePitch: 10,
-    closingAlign: 'left',
+    linePitchSteps: NATIONAL_LINE_PITCH_STEPS,
+    applicationLines: APPLICATION_LINES_NATIONAL,
   }),
   // 广东式: papers without listening. Columns of at most nine questions.
   guangdong: Object.freeze({
@@ -56,10 +68,8 @@ export const ANSWER_SHEET_LAYOUTS = Object.freeze({
     choiceColumnGap: 5,
     grammarFillRowPitch: 11,
     grammarFillLineLength: 35,
-    applicationLinePitch: 8.2,
-    applicationLines: 10,
-    continuationLinePitch: 8.2,
-    closingAlign: 'right',
+    linePitchSteps: Object.freeze([GUANGDONG_LINE_PITCH]),
+    applicationLines: APPLICATION_LINES_GUANGDONG,
   }),
 })
 

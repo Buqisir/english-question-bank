@@ -14,6 +14,7 @@ import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { readSliceGroupIds, sliceOpenPayload } from '../../shared/paper-browse/paperSlice.mjs'
 import { renderAnswerSheetPdf } from '../exports/answerSheetRenderer.mjs'
+import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 
@@ -205,6 +206,20 @@ function paperSliceRoute() {
   }))
 }
 
+// The paper's province from its sources row (cleaned), '' when unknown. One
+// indexed lookup through the paper's first group.
+function paperRegion(db, asset) {
+  const groupId = Object.keys(asset?.content?.groups || {})[0]
+  if (!groupId) return ''
+  try {
+    const row = db.prepare(`SELECT s.region FROM question_groups qg JOIN passages p ON p.id = qg.passage_id
+      JOIN sources s ON s.id = p.source_id WHERE qg.id = ?`).get(groupId)
+    return displayPaperRegion(row?.region)
+  } catch {
+    return ''
+  }
+}
+
 // 练习用答题卡 (2026-12-10): a printable A4 answer sheet for one published
 // paper, drawn from its question numbers, option counts and writing tasks.
 // Same visibility as the paper page; the sheet carries no answers.
@@ -217,16 +232,23 @@ function paperAnswerSheetRoute() {
       if (url.searchParams.has('reviewRevision')) {
         throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'An answer sheet reads published papers only')
       }
+      const listening = url.searchParams.get('listening') ?? 'auto'
+      if (!['auto', 'with', 'without'].includes(listening) || url.searchParams.getAll('listening').length > 1) {
+        throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'listening must be auto, with or without')
+      }
       const target = readTarget(url.searchParams)
-      const asset = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) =>
-        publishedAsset(paperAssetsDir, db, publication, consumption, screenSource), { includeScreenSource: true })
-      const { pdfBytes, fileName } = await renderAnswerSheetPdf(asset)
+      const { asset, region } = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
+        const published = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
+        return { asset: published, region: paperRegion(db, published) }
+      }, { includeScreenSource: true })
+      const { pdfBytes, fileName, fit, model } = await renderAnswerSheetPdf(asset, { region, listening })
       if (response.destroyed) return
       response.writeHead(200, {
         'content-type': 'application/pdf',
         'content-length': pdfBytes.length,
         'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
         'x-file-name': encodeURIComponent(fileName),
+        'x-answer-sheet-fit': `${model.layout};listening=${model.listening};line=${fit.linePitch}mm;compact=${fit.compact}`,
       })
       response.end(pdfBytes)
     } catch (error) {
