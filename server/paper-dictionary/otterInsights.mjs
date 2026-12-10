@@ -192,7 +192,11 @@ export function calibrateBands(index, { known } = {}) {
 const FUNCTION_WORDS = new Set(['a', 'an', 'the', 'be', 'is', 'are', 'was', 'were', 'been', 'and', 'or', 'but', 'to', 'of',
   'in', 'on', 'at', 'by', 'for', 'with', 'from', 'about', 'into', 'as', 'it', 'its', 'this', 'that', 'these', 'those',
   'he', 'she', 'they', 'we', 'you', 'i', 'his', 'her', 'their', 'our', 'my', 'your', 'not', 'do', 'does', 'did', 'have',
-  'has', 'had', 'will', 'would', 'can', 'could', 'so', 'if', 'than', 'then', 'there', 'what', 'which', 'who', 'all'])
+  'has', 'had', 'will', 'would', 'can', 'could', 'so', 'if', 'than', 'then', 'there', 'what', 'which', 'who', 'all',
+  // 宾格代词、限定词、疑问词、程度副词和泛指名词：「look me」「some look」「how look」「people look」这类不是搭配。
+  'me', 'him', 'us', 'them', 'some', 'any', 'every', 'each', 'no', 'how', 'when', 'where', 'why', 'whom', 'whose',
+  'very', 'too', 'really', 'also', 'just', 'more', 'most', 'much', 'many', 'thing', 'things', 'people', 'person',
+  'someone', 'something', 'everyone', 'everything', 'anyone', 'anything', 'nothing', 'shall', 'should', 'may', 'might', 'must'])
 const PREPOSITIONS = new Set(['to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'about', 'into', 'over', 'against'])
 const WINDOW = 4
 // 上限：最常见的实词在千份卷规模下也只取前这么多对，避免同步查询卡住服务（结果仍按版本缓存）。
@@ -223,7 +227,7 @@ export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3,
   // 一条 SQL 取出目标词所在句子里的全部单词命中（按 paper_id + ordinal + sentence 走 occurrence_paper 索引），
   // 不再逐句查询。
   const rows = db.prepare(`SELECT t.paper_id, t.block_key, t.sentence, t.sentence_start, t.start_cp AS t_start,
-      t.end_cp AS t_end, o.entry_id, o.start_cp, o.end_cp, b.block_hash, b.text, b.group_id
+      t.end_cp AS t_end, o.entry_id, o.start_cp, o.end_cp, b.block_hash, b.text, b.group_id, p.short_title
     FROM occurrence t
     JOIN paper_index p ON p.paper_id = t.paper_id
     JOIN block b ON b.paper_id = t.paper_id AND b.block_key = t.block_key
@@ -258,7 +262,13 @@ export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3,
     const pair = pairs.get(pairKey)
     pair.count++
     pair.articles.add(articleOf(row.paper_id, row.group_id))
-    if (pair.examples.length < 2) pair.examples.push({ paperId: row.paper_id, groupId: row.group_id, blockKey: row.block_key, sentence: row.sentence })
+    if (pair.examples.length < 2) {
+      // 例句给整句文本和两处高亮（句内 code point），词条页直接画，不再回查。
+      const sentence = splitSentences(row.text)[row.sentence - 1]?.text ?? null
+      pair.examples.push({ paperId: row.paper_id, groupId: row.group_id, shortTitle: row.short_title,
+        blockKey: row.block_key, sentence: row.sentence, text: sentence?.trimEnd() ?? null,
+        highlights: [[row.t_start, row.t_end], [row.start_cp, row.end_cp]].sort((a, b) => a[0] - b[0]) })
+    }
   }
   const freq = entryFrequencies(db, [entryId, ...[...pairs.values()].map(pair => pair.entryId)], vis)
   const fx = freq.get(entryId) ?? 0
@@ -310,7 +320,7 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
   const db = index?.db
   if (!db || !index.ready) return null
   const vis = visibleSql(viewer)
-  const questions = db.prepare(`SELECT DISTINCT o.paper_id, b.question_id, b.group_id
+  const questions = db.prepare(`SELECT DISTINCT o.paper_id, b.question_id, b.group_id, p.short_title
     FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     JOIN paper_index p ON p.paper_id = o.paper_id
     WHERE o.entry_id = ? AND o.role = 'option' AND o.ambiguous = 0 AND b.group_type = 'cloze' AND ${vis}`).all(entryId)
@@ -335,7 +345,7 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
       const item = tally.get(other)
       item.times++
       item.articles.add(article)
-      item.example ??= { paperId: question.paper_id, groupId: question.group_id, questionId: question.question_id }
+      item.example ??= { paperId: question.paper_id, groupId: question.group_id, questionId: question.question_id, shortTitle: question.short_title }
     }
   }
   const items = [...tally.values()].filter(item => item.times >= minTimes && item.articles.size >= minArticles)

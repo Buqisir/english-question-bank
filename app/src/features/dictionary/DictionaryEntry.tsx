@@ -12,6 +12,7 @@ import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
+import { WordInsights } from './WordInsights'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
@@ -199,6 +200,7 @@ export function DictionaryEntry(props: EntryProps) {
         </section>
       ))}
       {full && entry && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
+      {full && entry && !isPhrase && <WordInsights entryId={entry.entryId} headword={entry.headword} />}
       {full && relatedPhrases.length > 0 && (
         <section aria-label="相关短语" className="otter-senses">
           <h3>相关短语</h3>

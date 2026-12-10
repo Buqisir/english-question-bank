@@ -102,6 +102,11 @@ try {
   // 真题 A 两句 + 第二段一句，真题 B 一句；模拟卷复用 A 的同一段落，按内容哈希去重不再计。
   assert.equal(positive.count, 4, 'reused passage in the mock paper is not counted twice')
   assert(publicColloc.after.some(item => item.entryId === 'w:on'), 'adjacent preposition after the word counts')
+  for (const example of positive.examples) {
+    const points = [...example.text]
+    assert.deepEqual(example.highlights.map(([a, b]) => points.slice(a, b).join('').toLowerCase()), ['positive', 'effect'], example.text)
+    assert(example.shortTitle && example.groupId, 'example carries its source')
+  }
   assert(!publicColloc.before.some(item => item.entryId === 'w:negative'), 'negative only in one public article: below threshold')
   const staffColloc = collocations(index, 'w:effect', { viewer: { staff: true }, headwordOf, minPairs: 2, minArticles: 2 })
   assert(staffColloc.before.some(item => item.entryId === 'w:negative'), 'staff sees the soft-published paper too')
