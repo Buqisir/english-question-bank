@@ -106,7 +106,12 @@ function indexFingerprint(db) {
   return [papers.n, papers.len, papers.at, senses.n, senses.at].join('|')
 }
 
-export function createOtterInsightRoutes() {
+// 全量分档在生产 106 份卷上约 10–20 秒（后台、一卷一让），索引戳每次判义、进卷都会变，
+// 有旧结果时至少隔这么久才重算一次；词汇覆盖率不随判义变，旧结果照常给。
+export const GROUP_BANDS_MIN_INTERVAL_MS = 10 * 60 * 1000
+
+export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinIntervalMs = GROUP_BANDS_MIN_INTERVAL_MS,
+  computeBands = groupDifficulties } = {}) {
   let entryMeta = null
   const metaFor = context => (entryMeta ??= createEntryMeta(context.rootDir))()
   const ready = (context, response) => {
@@ -131,10 +136,12 @@ export function createOtterInsightRoutes() {
   const groupBands = (context, viewer, meta) => {
     const key = viewer.staff ? 'staff' : 'public'
     const stamp = indexStamp(context.otterIndex)
-    const slot = bands.get(key) ?? { stamp: null, value: null, running: null }
+    const slot = bands.get(key) ?? { stamp: null, value: null, running: null, startedAt: -Infinity }
     bands.set(key, slot)
-    if (slot.stamp !== stamp && !slot.running) {
-      slot.running = groupDifficulties(context.otterIndex, { viewer, lexicon: meta.lexicon })
+    const due = slot.value === null || now() - slot.startedAt >= bandsMinIntervalMs
+    if (slot.stamp !== stamp && !slot.running && due) {
+      slot.startedAt = now()
+      slot.running = computeBands(context.otterIndex, { viewer, lexicon: meta.lexicon })
         .then(value => { if (value) Object.assign(slot, { stamp, value }) })
         .catch(() => {})
         .finally(() => { slot.running = null })

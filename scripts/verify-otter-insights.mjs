@@ -191,6 +191,29 @@ try {
   await tick()
   const bandsBody = (await call('/api/paper-dictionary/group-difficulty', bandsContext)).body
   assert(bandsBody.bandVersion && typeof bandsBody.groups === 'object')
+  // 有旧结果时，索引戳变了也至少隔 bandsMinIntervalMs 才重算（判义一批就变一次戳）。
+  let clock = 0
+  let runs = 0
+  const throttled = createOtterInsightRoutes({ now: () => clock, bandsMinIntervalMs: 600_000,
+    computeBands: async () => ({ run: ++runs, groups: {} }) })
+  const callWith = async (routeList, pathname, context) => {
+    const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    const out = { status: 0, body: null }
+    const response = { destroyed: false, writableEnded: false, writeHead(status) { out.status = status },
+      end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
+    await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context })
+    return out
+  }
+  const bandsOnce = async () => { const out = await callWith(throttled, '/api/paper-dictionary/group-difficulty', bandsContext); await tick(); return out }
+  assert.equal((await bandsOnce()).status, 503)
+  assert.equal((await bandsOnce()).body.run, 1)
+  indexPaper(index, paper('paper-gaokao-2025-c'), options)
+  clock = 60_000
+  assert.equal((await bandsOnce()).body.run, 1, 'a new index stamp within the interval keeps serving the old map')
+  clock = 700_000
+  await bandsOnce()
+  assert.equal((await bandsOnce()).body.run, 2, 'after the interval the map is recomputed')
+  index.removePaper('paper-gaokao-2025-c')
   const direct = await groupDifficulties(index, { lexicon, minTokens: 5 })
   const readingBand = direct.groups['group:paper-gaokao-2025-a:reading-a']
   assert(readingBand && ['easy', 'medium', 'hard'].includes(readingBand.band) && readingBand.coverage > 0)
