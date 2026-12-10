@@ -107,6 +107,7 @@
   "scripts/verify-listening-audio-intake.mjs": 6.3,
   "scripts/verify-listening-audio-serving.mjs": 35.7,
   "scripts/verify-listening-rec.mjs": 1.6,
+  "scripts/verify-listening-precision.mjs": 24,
   "scripts/verify-connected-speech.mjs": 1.0,
   "scripts/verify-listening-signal.mjs": 15.8,
   "scripts/verify-motion-tokens.mjs": 0.2,

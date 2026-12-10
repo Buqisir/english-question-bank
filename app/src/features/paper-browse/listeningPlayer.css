@@ -583,3 +583,133 @@
   color: var(--eqb-color-danger);
   font-size: 12px;
 }
+
+/* ─── 逐句精听键（ListeningTransport precision）─── */
+
+.listening-sentence-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-1);
+}
+
+.listening-sentence-keys .eqb-button[aria-pressed='true'] {
+  background: var(--eqb-color-state-selected);
+  color: var(--paper-ink-strong);
+  font-weight: 600;
+}
+
+/* 窄屏：一排图标键，字只给读屏；循环的遍数挂成角标。点按区 44px。 */
+@media (max-width: 699px) {
+  .listening-sentence-keys {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .listening-sentence-keys .eqb-button {
+    position: relative;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    width: 100%;
+    padding-block: var(--eqb-space-1);
+  }
+  .listening-sentence-key-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .listening-sentence-key-short {
+    font-size: var(--eqb-font-size-xs);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  /* 循环开着时图标旁挂遍数（3、5、∞），看得出是哪一档。 */
+  .listening-sentence-keys .eqb-button[data-loop]::after {
+    content: attr(data-loop);
+    position: absolute;
+    top: 4px;
+    inset-inline-start: calc(50% + 9px);
+    font-size: var(--eqb-font-size-xs);
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+@media (min-width: 700px) {
+  .listening-sentence-key-short {
+    display: none;
+  }
+}
+
+/* 题本页逐句录音稿：句首小播放键，句子本身是可选中的文字（点词查词）。 */
+.listening-follow-text > .listening-follow-sentence {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.listening-follow-play {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  margin-inline-end: var(--eqb-space-1);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper-ink-muted);
+  vertical-align: -4px;
+  cursor: pointer;
+}
+
+/* 键看着小，点按区放大到 44px（不占排版）。 */
+.listening-follow-play::before {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+
+.listening-follow-play:hover:enabled,
+.listening-follow-line[aria-current='true'] .listening-follow-play {
+  background: var(--eqb-color-state-hover);
+  color: var(--paper-ink-strong);
+}
+
+.listening-follow-play:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 旧卷说话人是「Speaker 1」这种长标签，窄栏放不下会压到正文：标签单占一行放在句子上面。 */
+.listening-follow-line[data-speaker-long] > .listening-follow-speaker {
+  grid-column: 1 / -1;
+  text-align: start;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.listening-follow-line[data-speaker-long] > :not(.listening-follow-speaker) {
+  grid-column: 2;
+}
+
+/* 触屏：小键看着不变，点按区扩到 44（照共享 Button 的写法）。 */
+@media (pointer: coarse) {
+  .listening-quiet-control {
+    position: relative;
+  }
+
+  .listening-quiet-control::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc(50% - var(--eqb-target-touch) / 2));
+  }
+
+  /* 逐句精听键是小号 Button（小号不扩），触屏直接给够高。 */
+  .listening-sentence-keys .eqb-button {
+    min-height: var(--eqb-target-touch);
+  }
+}

@@ -736,3 +736,12 @@
 .mistake-causes {
   margin-block-end: var(--eqb-space-3);
 }
+
+/* 看原文听：图例、说明行在上，跟读框不被拉开空档。半屏太挤，图例收起（全屏档和宽屏照常）。 */
+.material-transcript .listening-transcript {
+  align-content: start;
+}
+
+.material-sheet[data-snap='half'] .ts-legend {
+  display: none;
+}

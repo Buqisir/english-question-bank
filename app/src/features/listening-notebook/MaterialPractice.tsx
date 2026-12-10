@@ -11,7 +11,8 @@ import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow
 import { materialHeading, type AnswerState, type MaterialEntry, type UnlockAnswers } from './practiceUnits'
 import type { SimilarSeed } from './SimilarPractice'
 import { DictationPanel } from './DictationPanel'
-import type { DictationCauseInfo, DictationSave } from './api'
+import { readConnectedSpeech, type DictationCauseInfo, type DictationSave } from './api'
+import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 
 /**
  * 一段听力材料的练习（Owner 2026-12-07 定，第一步只做「做题 + 对照精听」）：
@@ -122,6 +123,19 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     audio.addEventListener('play', refollow)
     return () => audio.removeEventListener('play', refollow)
   }, [audio, phase])
+
+  // 看原文听：连读弱读层只在核对后（解析阶段）取；没标注的卷不显示这一层。
+  const [connected, setConnected] = useState<ConnectedSpeechMarks | null>(null)
+  const paperId = first.source.paperId
+  const segmentId = first.audio.segmentId
+  useEffect(() => {
+    if (phase !== 'review' || !sentences?.length) return
+    const controller = new AbortController()
+    void readConnectedSpeech(paperId, segmentId, controller.signal).then(marks => {
+      if (!controller.signal.aborted) setConnected(marks)
+    })
+    return () => controller.abort()
+  }, [phase, paperId, segmentId, sentences])
 
   const analyses = useMemo(() => entries.map(entry =>
     entry.analysis?.questionId === entry.source.questionId ? entry.analysis : null), [entries])
@@ -334,6 +348,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     ? <Notice kind="info">{`听写第 ${dictatingNo} 题的原句时，原文先遮住。`}</Notice>
     : sentences?.length
     ? <ListeningSentenceFollow sentences={sentences} marks={sentenceMarks} audio={audioBlocked ? null : audio}
+      precision cues connected={connected ?? undefined}
       onActivate={activate} reviewedSentence={reviewedSentence}
       onQuestion={(number) => {
         const entry = entries.find(item => item.question.questionNo === number)

@@ -1,0 +1,92 @@
+/**
+ * 连读标记呈现（共享构件，Owner 2026-12-10 选样式 C「单色墨」；听力题本规划 C）。
+ * 规则和数据在 connectedSpeechMarkRules.ts。用在听力题本「看原文听」，伴听连播、词典「听里怎么读」也用它，不各画一套。
+ * - MarkedSentence：一句英文带上答案依据、转折否定词、连读弱读标记（平铺小段，‿ 弧是伪元素）。
+ * - ConnectedSpeechLegend：图例一行 + 显隐开关。
+ * - ConnectedSpeechExplanation：点了标记以后就地出的说明行（不浮起来）。
+ */
+import './connectedSpeechMarks.css'
+import { Fragment, useId, type ReactNode } from 'react'
+import { CONNECTED_SPEECH_TYPES } from '../../../shared/listening-connected-speech/format.mjs'
+import { X } from '../icons'
+import { PlaybackIcon } from '../icons/MotionIcons'
+import { CONNECTED_SPEECH_NOTES, sentenceAtoms, type ConnectedSpeechMark, type ConnectedSpeechMarks,
+  type ConnectedSpeechType, type EvidenceRun, type TranscriptMarkHit } from './connectedSpeechMarkRules'
+
+/** 一句英文，带上三种标记。每个小段一个 span，data-at 是它在句里的 UTF-16 起点（点按命中用）。 */
+export function MarkedSentence({ text, runs, connected, cues, active }: {
+  text: string
+  runs?: EvidenceRun[]
+  connected?: ConnectedSpeechMark[]
+  cues?: boolean
+  active?: TranscriptMarkHit | null
+}): ReactNode {
+  const atoms = sentenceAtoms(text, { runs, connected, cues })
+  const activeMarks = new Set(active && connected ? active.marks.map(mark => connected.indexOf(mark)).filter(index => index >= 0) : [])
+  return atoms.map(atom => {
+    const piece = text.slice(atom.from, atom.to)
+    const types = [...atom.types].join(' ') || undefined
+    const evidence = atom.clue || atom.answer
+    const className = [
+      evidence && 'pi-objective-mark', atom.answer && 'is-answer', atom.clue && 'is-clue', atom.cue && 'ts-cue', types && 'ts-cs',
+    ].filter(Boolean).join(' ') || undefined
+    return <Fragment key={atom.from}>
+      {atom.before && <b className="pi-objective-mark-no">[{atom.before.join('、')}]</b>}
+      <span className={className} data-at={atom.from} data-cs={types} data-cs-gap={atom.linkGap || undefined}
+        data-cs-active={atom.marks.some(index => activeMarks.has(index)) || undefined}>{piece}</span>
+      {atom.after && <sup className="pi-objective-mark-clue-no">{atom.after.join(',')}</sup>}
+    </Fragment>
+  })
+}
+
+/** 图例一行：这段里出现了哪几种，每种画一个样子；右边是开关。 */
+export function ConnectedSpeechLegend({ marks, shown, onShownChange }: {
+  marks: ConnectedSpeechMarks
+  shown: boolean
+  onShownChange: (shown: boolean) => void
+}) {
+  const counts = new Map<ConnectedSpeechType, number>()
+  for (const list of Object.values(marks)) for (const mark of list) counts.set(mark.type, (counts.get(mark.type) ?? 0) + 1)
+  if (!counts.size) return null
+  const order = Object.keys(CONNECTED_SPEECH_TYPES) as ConnectedSpeechType[]
+  return <div className="ts-legend">
+    {shown && <span className="ts-legend-items" aria-hidden="true">
+      {order.filter(type => counts.has(type)).map(type => <span key={type} className="ts-legend-item">
+        <span className="ts-cs" data-cs={type} data-cs-gap={type === 'link' || type === 'assim' || undefined} lang="en">{type === 'link' || type === 'assim' ? ' ' : 'ab'}</span>
+        {CONNECTED_SPEECH_TYPES[type]}
+      </span>)}
+    </span>}
+    <button type="button" className="listening-quiet-control ts-legend-toggle" aria-pressed={shown} onClick={() => onShownChange(!shown)}>
+      {shown ? '隐藏连读标记' : '显示连读标记'}
+    </button>
+  </div>
+}
+
+/** 点了标记以后，原文上方那一行：读法、录音里听到的音、再听一遍。就地占位，不浮起来（不盖住底部面板的把手）。 */
+export function ConnectedSpeechExplanation({ hit, onPlay, onClose }: {
+  hit: TranscriptMarkHit
+  onPlay: (mark: ConnectedSpeechMark) => void
+  onClose: () => void
+}) {
+  const id = useId()
+  return <div className="ts-explain" role="status" aria-labelledby={id}>
+    <span id={id} className="visually-hidden">{hit.word ? `${hit.word} 上的标记` : '本句连读'}</span>
+    <ul>
+      {hit.marks.map((mark, index) => <li key={index}>
+        <button type="button" className="ts-explain-play" onClick={() => onPlay(mark)} disabled={!mark.at}
+          aria-label={`听「${hit.sentence.slice(mark.from, mark.to)}」这一处`}>
+          <PlaybackIcon playing={false} size={14} variant="fill" />
+        </button>
+        <span className="ts-explain-text">
+          <b>{CONNECTED_SPEECH_TYPES[mark.type]}</b>
+          <span lang="en" className="ts-explain-words">{hit.sentence.slice(mark.from, mark.to)}</span>
+          {mark.heard && <span className="ts-explain-heard" lang="en">/{mark.heard}/</span>}
+          <span className="ts-explain-note">{CONNECTED_SPEECH_NOTES[mark.type]}</span>
+        </span>
+      </li>)}
+    </ul>
+    <button type="button" className="listening-quiet-control ts-explain-close" aria-label="收起说明" onClick={onClose}>
+      <X size={16} aria-hidden="true" />
+    </button>
+  </div>
+}

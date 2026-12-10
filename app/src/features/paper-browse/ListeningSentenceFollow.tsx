@@ -1,10 +1,15 @@
 import './listeningPlayer.css'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { QuestionMark, type QuestionMarkSegment } from '../paper-intelligence/QuestionMark'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { Check } from '../../icons'
+import { PlaybackIcon } from '../../icons/MotionIcons'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
-import { ListeningTransport, listeningPlayerSeekEvent, listeningPlayerSwitchEvent, playListeningAudio } from './ListeningSegmentPlayer'
+import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
+import { useSentencePlayback } from './sentencePlayback'
+import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence } from '../../shared-ui/ConnectedSpeechMarks'
+import { describeMarks, marksAtWord, useConnectedSpeechLayer,
+  type ConnectedSpeechMark, type ConnectedSpeechMarks, type TranscriptMarkHit } from '../../shared-ui/connectedSpeechMarkRules'
 
 function sentenceStart(sentence: ListeningSentence, repeating: boolean) {
   return (repeating ? sentence.passes[1] ?? sentence.passes[0] : sentence.passes[0]).start
@@ -85,7 +90,8 @@ function sentenceFocusTop(row: HTMLElement, height: number) {
 
 const noSentences: ListeningSentence[] = []
 
-export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children }: {
+export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children,
+  precision = false, connected: connectedMarks, cues = false, renderLookup }: {
   sentences?: ListeningSentence[]
   /** Per sentence, its text cut into question-mark runs (shared/analysis/questionMarks.mjs). */
   marks?: QuestionMarkSegment[][]
@@ -94,21 +100,30 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   onQuestion: (question: number) => void
   reviewedSentence: { index: number } | null
   children?: ReactNode
+  /** 题本页：播放条带逐句精听键（上一句、回句首、下一句、循环 N 遍、句末停）和键盘操作。整卷页讲评栏不开，保持原样。 */
+  precision?: boolean
+  /** 连读弱读标注（GET /api/listening-connected-speech），按句 id。没有就不显示这一层。 */
+  connected?: ConnectedSpeechMarks
+  /** 标出转折和否定词。 */
+  cues?: boolean
+  /** 逐句录音稿里选词查词（词典点词线程的 useTextWordLookup）；host 是逐句录音稿的滚动容器。 */
+  renderLookup?: (host: RefObject<HTMLElement | null>) => ReactNode
 }) {
   const [current, setCurrent] = useState(-1)
-  const [loop, setLoop] = useState(false)
+  const { controller, state: playback } = useSentencePlayback(audio, sentences)
+  const loop = Boolean(playback.loop)
+  const [markHit, setMarkHit] = useState<TranscriptMarkHit | null>(null)
+  const [layerShown, setLayerShown] = useConnectedSpeechLayer()
+  const hasConnected = Boolean(connectedMarks && Object.values(connectedMarks).some(list => list.length))
+  const connected = hasConnected && layerShown ? connectedMarks : undefined
+  const describedBy = useId()
   const [error, setError] = useState(false)
   const [following, setFollowing] = useState(true)
   const [focused, setFocused] = useState(false)
   const follows = useRef(true)
-  const loopTarget = useRef(-1)
-  const loopRepeating = useRef(false)
   const list = useRef<HTMLDivElement>(null)
   const jumpToCurrent = useRef<() => void>(() => {})
   const repeatStart = sentences[0]?.passes[1]?.start ?? Infinity
-  const repeatEnd = sentences.at(-1)?.passes[1]?.end ?? Infinity
-  const isPlayingRepeat = (audio: HTMLAudioElement) =>
-    !audio.paused && audio.currentTime >= repeatStart && audio.currentTime < repeatEnd
 
   const setFollow = useCallback((enabled: boolean) => {
     follows.current = enabled
@@ -142,7 +157,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
 
   useEffect(() => {
     const scroller = list.current
-    if (!audio || !scroller || !sentences.length) return
+    if (!audio || !controller || !scroller || !sentences.length) return
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     let animTime = 0
@@ -194,10 +209,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       return top >= height * readingInset && top + row.offsetHeight <= height * (1 - readingInset)
     }
     const sync = (now: number, jump = false) => {
-      const target = sentences[loopTarget.current]
-      if (target && !audio.paused && !audio.seeking && audio.currentTime >= sentenceEnd(sentences, loopTarget.current, loopRepeating.current)) {
-        audio.currentTime = sentenceStart(target, loopRepeating.current)
-      }
+      // 单句循环由 sentencePlayback 执行（跳回句首、数遍数），这里只让跟读停在循环的那句上。
+      const target = controller.state.loop && sentences[controller.state.loop.index] ? controller.state.loop.index : -1
       const reportedTime = audio.currentTime
       const rollback = !jump && !audio.seeking && lastAudioTime !== undefined
         && reportedTime < lastAudioTime && lastAudioTime - reportedTime < 0.5
@@ -205,7 +218,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       const time = rollback ? lastAudioTime! : reportedTime
       lastAudioTime = time
       const repeating = time + 0.025 >= repeatStart
-      const index = target ? loopTarget.current
+      const index = target >= 0 ? target
         : sentences.findLastIndex((sentence) => sentenceStart(sentence, repeating) <= time + 0.025)
       if (index < 0 || !follows.current) {
         pending = null
@@ -224,7 +237,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
             pending = short ? null : { index, start: now }
             if (short && motion?.automatic) motion = null
           }
-          if (audio.paused || (!target && time >= sentenceEnd(sentences, index, repeating))) {
+          if (audio.paused || (target < 0 && time >= sentenceEnd(sentences, index, repeating))) {
             pending = null
             if (motion?.automatic) motion = null
           }
@@ -272,15 +285,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       focusTimeout = window.setTimeout(() => setFocused(false), 300)
       update()
     }
-    const stopLoop = () => {
-      loopTarget.current = -1
-      setLoop(false)
-    }
     const onPlayerSeek = () => {
-      const target = sentences[loopTarget.current]
-      const repeating = loopRepeating.current
-      if (target && (audio.currentTime < sentenceStart(target, repeating)
-        || audio.currentTime >= sentenceEnd(sentences, loopTarget.current, repeating))) stopLoop()
       setFollow(true)
       update(true)
     }
@@ -295,9 +300,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     audio.addEventListener('seeking', onSeeking)
     playbackEvents.forEach(event => audio.addEventListener(event, onMediaUpdate))
     audio.addEventListener(listeningPlayerSeekEvent, onPlayerSeek)
-    audio.addEventListener(listeningPlayerSwitchEvent, stopLoop)
+    const unsubscribe = controller.subscribe(() => { if (!frame) update() })
     jumpToCurrent.current = () => update(true)
-    stopLoop()
     setCurrent(-1)
     setError(false)
     setFocused(!audio.paused)
@@ -311,10 +315,10 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       audio.removeEventListener('seeking', onSeeking)
       playbackEvents.forEach(event => audio.removeEventListener(event, onMediaUpdate))
       audio.removeEventListener(listeningPlayerSeekEvent, onPlayerSeek)
-      audio.removeEventListener(listeningPlayerSwitchEvent, stopLoop)
+      unsubscribe()
       jumpToCurrent.current = () => {}
     }
-  }, [audio, sentences, repeatStart, positionList, setFollow])
+  }, [audio, controller, sentences, repeatStart, positionList, setFollow])
 
   useEffect(() => {
     const row = reviewedSentence && list.current?.children[reviewedSentence.index] as HTMLElement | undefined
@@ -336,48 +340,49 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   }, [reviewedSentence, positionList, setFollow])
 
   function playSentence(index: number) {
-    if (!audio) return
-    const repeating = isPlayingRepeat(audio)
+    if (!audio || !controller) return
     onActivate(audio)
     setFollow(true)
     setError(false)
     if (audio.error) audio.load()
-    if (loop) {
-      loopTarget.current = index
-      loopRepeating.current = repeating
-    }
-    audio.currentTime = sentenceStart(sentences[index], repeating)
+    controller.play(index).catch(() => setError(true))
     jumpToCurrent.current()
-    void playListeningAudio(audio).catch((reason) => {
-      if (!(reason instanceof DOMException && reason.name === 'AbortError')) setError(true)
-    })
   }
 
   function toggleLoop() {
-    if (!audio) return
-    loopTarget.current = loop ? -1 : Math.max(0, current)
-    const target = sentences[loopTarget.current]
-    if (target) {
-      loopRepeating.current = audio.currentTime + 0.025 >= repeatStart
-      const start = sentenceStart(target, loopRepeating.current)
-      if (audio.currentTime < start || audio.currentTime >= sentenceEnd(sentences, loopTarget.current, loopRepeating.current)) {
-        audio.currentTime = start
-      }
-      jumpToCurrent.current()
-    }
-    setLoop(!loop)
+    if (!controller) return
+    controller.cycleLoop([0, Infinity])
+    jumpToCurrent.current()
+  }
+
+  // 点了一处连读：只播那一小段（一个词上有几处就播它们合起来那段），原文上方出说明。
+  function playMarks(marks: ConnectedSpeechMark[]) {
+    const times = marks.flatMap(mark => mark.at ?? [])
+    if (!audio || !controller || !times.length) return
+    onActivate(audio)
+    setError(false)
+    controller.playClip(Math.min(...times), Math.max(...times)).catch(() => setError(true))
+  }
+
+  function showMarks(hit: TranscriptMarkHit, play: boolean) {
+    setMarkHit(hit)
+    if (play) playMarks(hit.marks)
   }
 
   return <>
-    <ListeningTransport audio={audio} onActivate={onActivate} sentenceControls={sentences.length ? <>
+    {precision ? <ListeningTransport audio={audio} onActivate={onActivate} precision={sentences.length > 0} />
+    : <ListeningTransport audio={audio} onActivate={onActivate} sentenceControls={sentences.length ? <>
       <button className="listening-quiet-control" type="button" disabled={!audio || current <= 0} onClick={() => playSentence(current - 1)}>上一句</button>
       <button className="listening-quiet-control" type="button" disabled={!audio || current >= sentences.length - 1} onClick={() => playSentence(current + 1)}>下一句</button>
       <button className="listening-quiet-control" type="button" disabled={!audio} aria-pressed={loop} onClick={toggleLoop}>
         {loop && <Check size={16} aria-hidden />}单句循环
       </button>
-    </> : undefined} />
+    </> : undefined} />}
     {sentences.length > 0 && <section className="listening-transcript" aria-label="录音稿">
       <h6>录音稿</h6>
+      {hasConnected && connectedMarks && (markHit && connected
+        ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)} />
+        : <ConnectedSpeechLegend marks={connectedMarks} shown={layerShown} onShownChange={(shown) => { setLayerShown(shown); setMarkHit(null) }} />)}
       {error && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
       <div className="listening-follow-lines" ref={list} tabIndex={0} role="region" aria-label="逐句录音稿"
         data-focused={focused || undefined} data-auto-follow={focused && following || undefined}
@@ -400,19 +405,48 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
           const speakerChange = previous?.speaker !== sentence.speaker
           return <div key={sentence.id} className="listening-follow-line"
             data-speaker-change={previous && speakerChange ? true : undefined}
+            data-speaker-long={speakerChange && (sentence.speaker?.length ?? 0) > 2 ? true : undefined}
             data-distance={current < 0 ? undefined : Math.min(4, Math.abs(index - current))}
             data-playable={audio ? '' : undefined} aria-current={audio && current === index ? 'true' : undefined}>
             <span className="listening-follow-speaker" style={{ fontFamily: paperSurfaceTokens.paperFontStack }}>
               {speakerChange && sentence.speaker && `${sentence.speaker}:`}
             </span>
             <div>
-              <button className="listening-follow-sentence" type="button" lang="en" disabled={!audio}
+              {precision ? <span className="listening-follow-text">
+                <button type="button" className="listening-follow-play" disabled={!audio}
+                  aria-label={`播放第 ${index + 1} 句`} aria-describedby={`${describedBy}-${index}`} onClick={() => playSentence(index)}>
+                  <PlaybackIcon playing={false} size={12} variant="fill" />
+                </button>
+                {/* 文字可以选中（点词查词）；没选中东西时点一下照旧播这句，点在连读标记的词上只播那一处。 */}
+                <span className="listening-follow-sentence" lang="en" data-playable={audio ? '' : undefined}
+                  style={{ fontFamily: paperSurfaceTokens.paperFontStack }}
+                  onClick={(event) => {
+                    if (!audio || !window.getSelection()?.isCollapsed) return
+                    const list = connected?.[sentence.id]
+                    const atom = list?.length ? (event.target as Element).closest?.('[data-at]') : null
+                    const found = atom && list ? marksAtWord(sentence.en, list, Number(atom.getAttribute('data-at'))) : null
+                    if (found?.marks.length) showMarks({ sentence: sentence.en, sentenceId: sentence.id, ...found }, true)
+                    else playSentence(index)
+                  }}>
+                  <MarkedSentence text={sentence.en} runs={marks?.[index]} connected={connected?.[sentence.id]} cues={cues}
+                    active={markHit?.sentenceId === sentence.id ? markHit : null} />
+                </span>
+              </span> : <button className="listening-follow-sentence" type="button" lang="en" disabled={!audio}
                 aria-description={sentence.zh} style={{ fontFamily: paperSurfaceTokens.paperFontStack }}
                 onClick={() => playSentence(index)}>
                 {marks?.[index]?.some((run) => run.clue)
                   ? marks[index].map((run, part) => <QuestionMark key={part} segment={run} />)
                   : sentence.en}
-              </button>
+              </button>}
+              {precision && <span id={`${describedBy}-${index}`} className="visually-hidden">
+                {[sentence.zh, connected?.[sentence.id]?.length && `本句标记：${describeMarks(sentence.en, connected[sentence.id])}`]
+                  .filter(Boolean).join('。')}
+              </span>}
+              {connected?.[sentence.id]?.length && (current === index || markHit?.sentenceId === sentence.id) ? <button type="button" className="listening-quiet-control ts-sentence-marks"
+                aria-pressed={markHit?.sentenceId === sentence.id && !markHit.word}
+                onClick={() => showMarks({ sentence: sentence.en, sentenceId: sentence.id, marks: connected[sentence.id] }, false)}>
+                本句连读 {connected[sentence.id].length}
+              </button> : null}
               {questionNumbers.length > 0 && <span className="listening-follow-evidence">
                 {questionNumbers.map((question) => <button key={question} type="button" className="listening-quiet-control"
                   onClick={() => { setFollow(false); onQuestion(question) }}>第 {question} 题</button>)}
@@ -422,6 +456,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
           </div>
         })}
       </div>
+      {renderLookup?.(list)}
     </section>}
     {!following && audio && current >= 0 && <div className="listening-follow-return">
       <button type="button" className="listening-quiet-control" onClick={() => {

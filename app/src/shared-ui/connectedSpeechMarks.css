@@ -1,0 +1,150 @@
+/* 看原文听：录音稿上的转折否定词和连读弱读标记（共享构件 ConnectedSpeechMarks.tsx）。
+ * 连读样式 Owner 2026-12-10 定 C「单色墨」（另两套教材符号、彩色下划线没选）：‿ 弧画在两个词的空白上，
+ * 弱读点线、闪音波浪、喉塞虚线、其余双线，全用次墨色，靠线型区分不靠颜色。弧是伪元素，不进 textContent。 */
+
+.ts-cue {
+  color: var(--paper-ink-strong);
+  font-weight: 700;
+}
+
+.ts-cs {
+  --ts-cs-ink: var(--eqb-color-text-secondary);
+  position: relative;
+  cursor: pointer;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.ts-cs[data-cs-gap]::after {
+  content: '';
+  position: absolute;
+  inset-inline: -0.1em;
+  bottom: -0.08em;
+  height: 0.24em;
+  /* 一道向下弯的细弧（SVG 遮罩填次墨色），跟着空白的宽度伸缩。 */
+  background: var(--ts-cs-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6' preserveAspectRatio='none'%3E%3Cpath d='M1 1 Q10 9 19 1' fill='none' stroke='black' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6' preserveAspectRatio='none'%3E%3Cpath d='M1 1 Q10 9 19 1' fill='none' stroke='black' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.ts-cs:is([data-cs~='weak']) { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--ts-cs-ink); text-decoration-thickness: 2px; }
+.ts-cs:is([data-cs~='flap']) { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--ts-cs-ink); text-decoration-thickness: 1px; }
+.ts-cs:is([data-cs~='glottal']) { text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--ts-cs-ink); }
+.ts-cs:is([data-cs~='elision'], [data-cs~='h_drop'], [data-cs~='assim']):not([data-cs-gap]) { text-decoration-line: underline; text-decoration-style: double; text-decoration-color: var(--ts-cs-ink); text-decoration-thickness: 1px; }
+
+/* 点中的那几处：垫选中灰（另有下面说明行，不只靠颜色）。 */
+.ts-cs[data-cs-active] {
+  border-radius: var(--eqb-radius-badge);
+  background: var(--eqb-color-state-selected);
+}
+
+/* ── 图例一行 + 开关 ── */
+.ts-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-1) var(--eqb-space-3);
+  color: var(--paper-ink-muted);
+  font-size: var(--eqb-font-size-xs);
+}
+.ts-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-1) var(--eqb-space-3);
+}
+.ts-legend-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--eqb-space-1);
+}
+.ts-legend-item .ts-cs {
+  display: inline-block;
+  min-inline-size: 1.4em;
+  color: var(--paper-ink-strong);
+  font-family: var(--ps-font-stack);
+  cursor: default;
+}
+.ts-legend-toggle {
+  margin-inline-start: auto;
+  color: var(--paper-ink-muted);
+  font-size: var(--eqb-font-size-xs);
+}
+
+/* ── 点了以后的说明：就地占位，不浮起来 ── */
+.ts-explain {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--eqb-space-2);
+  padding: var(--eqb-space-2) var(--eqb-space-3);
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-state-hover);
+  font-size: var(--eqb-font-size-sm);
+}
+.ts-explain ul {
+  display: grid;
+  gap: var(--eqb-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ts-explain li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--eqb-space-2);
+}
+.ts-explain-play {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--eqb-color-paper);
+  color: var(--paper-ink-strong);
+  cursor: pointer;
+}
+.ts-explain-play:hover:enabled { background: var(--eqb-color-state-selected); }
+.ts-explain-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--eqb-space-2);
+  padding-block-start: 6px;
+}
+.ts-explain-words {
+  color: var(--paper-ink-strong);
+  font-family: var(--ps-font-stack);
+}
+.ts-explain-heard {
+  color: var(--paper-ink-muted);
+  font-family: var(--paper-font-sans, sans-serif);
+}
+.ts-explain-note {
+  flex-basis: 100%;
+  color: var(--paper-ink-muted);
+  font-size: var(--eqb-font-size-xs);
+}
+.ts-explain-close { min-height: 32px; }
+
+.ts-sentence-marks {
+  margin-inline-start: var(--eqb-space-2);
+  color: var(--paper-ink-muted);
+  font-size: var(--eqb-font-size-xs);
+  min-height: var(--eqb-space-5);
+  white-space: nowrap;
+}
+
+/* 手机：点按区不小于 44px。 */
+@media (pointer: coarse) {
+  .ts-explain-play { inline-size: 44px; block-size: 44px; }
+  .ts-explain-close, .ts-sentence-marks, .ts-legend-toggle { min-height: 44px; }
+}
+
+/* 开关只是一行淡字键，按下时不垫选中底（字已经说明了状态）。 */
+.ts-legend-toggle[aria-pressed] { background: transparent; }
+.ts-legend-toggle[aria-pressed]:hover { background: var(--eqb-color-state-hover); }

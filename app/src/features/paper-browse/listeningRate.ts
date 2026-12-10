@@ -19,3 +19,9 @@ export function rememberListeningRate(rate: number) {
   if (!(LISTENING_RATES as readonly number[]).includes(rate)) return
   try { window.localStorage.setItem(LISTENING_RATE_KEY, String(rate)) } catch { /* 隐私模式：只在本次有效。 */ }
 }
+
+/** 给一条录音套上语速；remember 时同时记下来。 */
+export function applyListeningRate(audio: HTMLAudioElement, rate: number, remember = false) {
+  audio.defaultPlaybackRate = audio.playbackRate = rate
+  if (remember) rememberListeningRate(rate)
+}

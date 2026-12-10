@@ -4,6 +4,11 @@ import { Headphones } from '../../icons'
 import { PlaybackIcon } from '../../icons/MotionIcons'
 import { iconMotionInput } from '../../icons/motionInput'
 import { EqbIcon } from '../../icons/EqbIcon'
+import { ChevronLeft, ChevronRight, PauseCircle, RefreshCw, RotateCcw } from '../../icons'
+import { Button } from '../../shared-ui/Button'
+import { Tooltip } from '../../shared-ui/Tooltip'
+import { LISTENING_RATES, applyListeningRate, readListeningRate } from './listeningRate'
+import { LOOP_STEPS, useSentencePlayback } from './sentencePlayback'
 
 type Props = {
   src: string | undefined
@@ -39,7 +44,7 @@ function isPlaybackError(reason: unknown) {
 }
 
 /** Slow → fast; the gauge needle points left, up, right. */
-const RATES = [0.75, 1, 1.25] as const
+const RATES = LISTENING_RATES
 const NEEDLE_DEGREES = { 0.75: -50, 1: 0, 1.25: 50 } as const
 /** One click steps in this order, so the needle sweeps right, then returns. */
 const CLICK_NEXT = { 1: 1.25, 1.25: 0.75, 0.75: 1 } as const
@@ -59,6 +64,8 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
   const audioRef = useRef<HTMLAudioElement>(null)
   const attachAudio = useCallback((audio: HTMLAudioElement | null) => {
     audioRef.current = audio
+    // 记住的语速（整卷页、题本页、伴听连播共用）。
+    if (audio) applyListeningRate(audio, readListeningRate())
     onPlayerAudio(playerId, audio)
   }, [playerId, onPlayerAudio])
   useLayoutEffect(() => {
@@ -186,7 +193,7 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
   }
 
   function changeRate(speed: number) {
-    if (audioRef.current) audioRef.current.defaultPlaybackRate = audioRef.current.playbackRate = speed
+    if (audioRef.current) applyListeningRate(audioRef.current, speed, true)
   }
 
   function onTrigger() {
@@ -403,11 +410,14 @@ function ListeningProgress({ label, startSeconds, endSeconds, marks, position, s
   </>
 }
 
-export function ListeningTransport({ audio, onActivate, sentenceControls, onPlaybackError }: {
+export function ListeningTransport({ audio, onActivate, sentenceControls, onPlaybackError, precision = false }: {
   audio: HTMLAudioElement | null | undefined
   onActivate: Props['onActivate']
   sentenceControls?: ReactNode
   onPlaybackError?: () => void
+  /** 逐句精听键（上一句、回句首、下一句、循环 N 遍、句末停）和键盘操作 ← → ↑ 空格 R。
+   *  句子由同一段录音的跟读原文登记（ListeningSentenceFollow），这里只读；没登记句子时不显示。 */
+  precision?: boolean
 }) {
   const range = audio && audioRanges.get(audio)
   const [time, setTime] = useState(0)
@@ -432,6 +442,8 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
       setError(Boolean(audio.error))
     }
     const events = ['play', 'pause', 'ended', 'seeked', 'ratechange', 'error', 'loadstart'] as const
+    // 记住的语速：这条录音还没开始播时套上（播放中别人调过的不改）。
+    if (audio.paused && audio.currentTime === 0) applyListeningRate(audio, readListeningRate())
     events.forEach(event => audio.addEventListener(event, sync))
     audio.addEventListener('timeupdate', onTimeUpdate)
     sync()
@@ -454,7 +466,12 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
     }
   }
 
-  return <div className="listening-transport" role="group" aria-label="录音播放控制">
+  function changeRate() {
+    if (!audio) return
+    applyListeningRate(audio, CLICK_NEXT[rate as (typeof RATES)[number]] ?? 1, true)
+  }
+
+  return <div className="listening-transport" role="group" aria-label="录音播放控制" data-precision={precision || undefined}>
     <div className="listening-transport-main">
       <button type="button" className="listening-quiet-control" disabled={!range} onClick={() => {
         if (audio && !audio.paused) audio.pause()
@@ -473,13 +490,111 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
         }} />}
       {range && <button type="button" className="listening-quiet-control listening-transport-speed"
         aria-label={`播放速度 ${rate} 倍，点击切换`}
-        onClick={() => {
-          if (audio) audio.defaultPlaybackRate = audio.playbackRate = CLICK_NEXT[rate as (typeof RATES)[number]] ?? 1
-        }}>
+        onClick={changeRate}>
         {rate}×
       </button>}
     </div>
+    {precision && audio && <SentenceKeys audio={audio} onActivate={onActivate} onError={() => setError(true)} />}
     {sentenceControls && <div className="listening-transport-secondary">{sentenceControls}</div>}
     {audio && error && !onPlaybackError && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
+  </div>
+}
+
+/** 手机上图标下面的短字（读屏读的是完整的那份，这份不读）。 */
+const KeyShort = ({ children }: { children: string }) => <span className="listening-sentence-key-short" aria-hidden="true">{children}</span>
+
+const loopLabel = (total: number) => total === Infinity ? '一直循环' : `循环 ${total} 遍`
+
+/** 键盘上不抢这些地方的键：输入框（听写）、可编辑区、滑块（进度条自己用方向键）、打开着的对话框里。 */
+function keyBelongsElsewhere(event: globalThis.KeyboardEvent) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return true
+  const target = event.target as HTMLElement | null
+  if (!target || !(target instanceof HTMLElement)) return false
+  if (target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"], [role="dialog"], dialog')) return true
+  // 空格在键上就是按那个键。
+  return event.key === ' ' && Boolean(target.closest('button, a, summary, [role="button"]'))
+}
+
+/** 逐句精听：一排键，宽屏带字、窄屏只留图标（读屏名字照旧）；键盘 ← → ↑ 空格 R。 */
+function SentenceKeys({ audio, onActivate, onError }: {
+  audio: HTMLAudioElement
+  onActivate: Props['onActivate']
+  onError: () => void
+}) {
+  const { controller, state } = useSentencePlayback(audio)
+  const ready = Boolean(controller?.sentences.length)
+  const total = state.loop?.total ?? 0
+
+  const act = useCallback((run: () => Promise<void> | void) => {
+    onActivate(audio)
+    Promise.resolve(run()).catch(onError)
+    // 让跟读原文跟上（它听这个事件重新跟随）。
+    audio.dispatchEvent(new Event(listeningPlayerSeekEvent))
+  }, [audio, onActivate, onError])
+
+  // 页面藏起来时（切走、锁屏）退出「一直循环」，回来不会还在原地打转。
+  useEffect(() => {
+    if (!controller) return
+    const onHidden = () => { if (document.hidden && controller.state.loop?.total === Infinity) controller.stopLoop() }
+    document.addEventListener('visibilitychange', onHidden)
+    return () => document.removeEventListener('visibilitychange', onHidden)
+  }, [controller])
+
+  useEffect(() => {
+    if (!controller || !ready) return
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (keyBelongsElsewhere(event)) return
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
+      if (key === ' ') {
+        if (audio.paused) act(() => playListeningAudio(audio))
+        else audio.pause()
+      } else if (key === 'ArrowLeft') act(() => controller.previous())
+      else if (key === 'ArrowRight') act(() => controller.next())
+      else if (key === 'ArrowUp') act(() => controller.restart())
+      else if (key === 'r') controller.cycleLoop()
+      else return
+      event.preventDefault()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [audio, controller, ready, act])
+
+  if (!controller || !ready) return null
+  const atFirst = state.current <= 0
+  const atLast = state.current >= controller.sentences.length - 1
+  return <div className="listening-sentence-keys" role="group" aria-label="逐句精听">
+    <Tooltip content="上一句 · 快捷键 ←" placement="top">
+      <Button size="sm" tone="subtle" icon={<ChevronLeft size={16} aria-hidden="true" />} disabled={atFirst}
+      aria-keyshortcuts="ArrowLeft" onClick={() => act(() => controller.previous())}>
+      <span className="listening-sentence-key-label">上一句</span><KeyShort>上一句</KeyShort>
+    </Button>
+    </Tooltip>
+    <Tooltip content="回到本句开头 · 快捷键 ↑" placement="top">
+      <Button size="sm" tone="subtle" icon={<RotateCcw size={16} aria-hidden="true" />} disabled={state.current < 0}
+      aria-keyshortcuts="ArrowUp" onClick={() => act(() => controller.restart())}>
+      <span className="listening-sentence-key-label">本句开头</span><KeyShort>句首</KeyShort>
+    </Button>
+    </Tooltip>
+    <Tooltip content="下一句 · 快捷键 →" placement="top">
+      <Button size="sm" tone="subtle" icon={<ChevronRight size={16} aria-hidden="true" />} disabled={atLast}
+      aria-keyshortcuts="ArrowRight" onClick={() => act(() => controller.next())}>
+      <span className="listening-sentence-key-label">下一句</span><KeyShort>下一句</KeyShort>
+    </Button>
+    </Tooltip>
+    <Tooltip content="单句循环：关 → 3 遍 → 5 遍 → 一直 · 快捷键 R" placement="top">
+      <Button size="sm" tone="subtle" icon={<RefreshCw size={16} aria-hidden="true" />} aria-pressed={total > 0}
+      aria-keyshortcuts="R"
+      data-loop={total ? (total === Infinity ? '∞' : total) : undefined}
+      onClick={() => controller.cycleLoop(LOOP_STEPS)}>
+      <span className="listening-sentence-key-label">{total ? loopLabel(total) : '单句循环'}</span><KeyShort>循环</KeyShort>
+    </Button>
+    </Tooltip>
+    <Tooltip content="每句读完自动停" placement="top">
+      <Button size="sm" tone="subtle" icon={<PauseCircle size={16} aria-hidden="true" />} aria-pressed={state.autoStop}
+      onClick={() => controller.toggleAutoStop()}>
+      <span className="listening-sentence-key-label">句末停</span><KeyShort>句末停</KeyShort>
+    </Button>
+    </Tooltip>
+    <span className="visually-hidden" aria-live="polite">{total ? `${loopLabel(total)}，已听 ${state.loop?.played ?? 0} 遍` : ''}</span>
   </div>
 }

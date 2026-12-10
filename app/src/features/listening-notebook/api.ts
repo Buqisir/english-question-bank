@@ -1,6 +1,7 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import type { DictationCause, DictationMissed, DictationMode } from '../../../../shared/listening-rec/dictation.mjs'
 import type { ListeningMaterialAnalysis, ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
+import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 
 export type Notebook = {
   id: string
@@ -249,4 +250,18 @@ export async function readSimilarMaterials(seed: { paperId: string; questionId: 
   const search = new URLSearchParams({ paperId: seed.paperId, questionId: seed.questionId, mode, focus })
   if (seed.choice) search.set('choice', seed.choice)
   return readResponse<SimilarResult>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations?${search}`, { cache: 'no-store', signal }))
+}
+
+/** 一段材料的连读弱读标注（只有 A 档）；没标、没登录、卷子不可见都当没有，不报错。 */
+export async function readConnectedSpeech(paperId: string, segmentId: string, signal?: AbortSignal): Promise<ConnectedSpeechMarks | null> {
+  try {
+    const query = new URLSearchParams({ paperId, segmentId })
+    const response = await apiFetchKeepingNetworkErrors(`/api/listening-connected-speech?${query}`, { cache: 'no-store', signal })
+    if (!response.ok) return null
+    const body = await response.json() as { segments?: Record<string, { sentences?: ConnectedSpeechMarks }> }
+    const sentences = body.segments?.[segmentId]?.sentences
+    return sentences && Object.values(sentences).some(list => list.length) ? sentences : null
+  } catch {
+    return null
+  }
 }
