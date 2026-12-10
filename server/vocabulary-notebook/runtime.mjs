@@ -690,10 +690,8 @@ export function createVocabularyNotebookRuntime({
     withStore(true, store => {
       for (const { item, resolved } of moves) {
         store.moveOccurrence(userId, item.row.id, resolved.word)
-        if (resolved.senseId) store.updateAnchor(userId, item.row.id, {
-          anchor: item.anchor, sentenceText: item.row.sentence_text, sentenceDigest: item.row.sentence_digest,
-          surface: item.row.surface, senseId: resolved.senseId, senseSource: resolved.senseSource,
-        })
+        // Only the sense columns: item.row can be the pre-conversion v1 row, whose sentence fields are stale.
+        if (resolved.senseId) store.updateSense(userId, item.row.id, resolved.senseId, resolved.senseSource)
       }
     })
   }

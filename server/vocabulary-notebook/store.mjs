@@ -473,6 +473,13 @@ export function createVocabularyNotebookStore(db) {
     })
   }
 
+  function updateSense(userId, occurrenceId, senseId, senseSource) {
+    db.prepare(`
+      UPDATE vocabulary_notebook_occurrences SET sense_id = ?, sense_source = ?, updated_at = ?
+      WHERE user_id = ? AND id = ? AND sense_id IS NULL
+    `).run(senseId, senseSource ?? null, nowIso(), userId, occurrenceId)
+  }
+
   // Re-key a word to a better key (lemma:/surface: → otter entryId). Merges into an existing word of that key.
   function relinkWord(userId, wordId, word) {
     return runTransaction(db, () => {
@@ -592,6 +599,7 @@ export function createVocabularyNotebookStore(db) {
     findOccurrence,
     addOccurrence,
     updateAnchor,
+    updateSense,
     relinkWord,
     moveOccurrence,
     getOccurrence,

@@ -360,30 +360,41 @@ const V1_SCHEMA = `
       ON vocabulary_notebook_contexts(user_id, entry_id, stream_order, start_offset);
 `
 
-const legacyDb = database('legacy.sqlite')()
-legacyDb.exec(V1_SCHEMA)
-const legacyRow = (id, entry, paperId, revision, stream, start, sentence, selection, created) => legacyDb.prepare(`
-  INSERT INTO vocabulary_notebook_contexts (id, user_id, entry_id, paper_id, source_revision, group_id, stream_id, start_offset, end_offset,
-    selected_text, sentence_start, sentence_end, sentence_text, sentence_digest, selection_start, selection_end, source_kind, role,
-    publication_digest, source_projection_version, segmentation_version, group_order, stream_order, gloss_zh, translation_zh,
-    target_ranges_json, gloss_status, translation_status, alignment_status, policy_version, retryable, record_version, created_at, updated_at)
-  VALUES (?, 'local', ?, ?, ?, 'reading-a', ?, ?, ?, 'approach', 0, 0, ?, 'd', ?, ?, 'sentence', 'passage-body', NULL, 'v', 'v', 0, 0,
-    NULL, NULL, '[]', 'failed', 'failed', 'unavailable', 'notebook-highlight-v1', 1, 1, ?, ?)`)
-  .run(id, entry, paperId, revision, stream, start, start + 8, sentence, selection, selection + 8, created, created)
-const legacyEntry = (id, paperId, revision, created) => legacyDb.prepare(`
-  INSERT INTO vocabulary_notebook_entries (id, user_id, paper_id, source_revision, group_id, lexical_key, headword, lexical_strategy,
-    dictionary_version, pronunciation_json, paper_title, group_label, group_order, created_at, updated_at, last_added_at)
-  VALUES (?, 'local', ?, ?, 'reading-a', 'surface:approach', 'approach', 'surface', NULL, '[]', '旧卷名', 'A篇', 0, ?, ?, ?)`)
-  .run(id, paperId, revision, created, created, created)
+// v1 rows as v1 really wrote them: extractNotebookOccurrence over the whole stream (sentences keep outer spaces).
+function seedLegacy(file) {
+  const legacyDb = database(file)()
+  legacyDb.exec(V1_SCHEMA)
+  const legacyEntry = (id, paperId, revision, created) => legacyDb.prepare(`
+    INSERT INTO vocabulary_notebook_entries (id, user_id, paper_id, source_revision, group_id, lexical_key, headword, lexical_strategy,
+      dictionary_version, pronunciation_json, paper_title, group_label, group_order, created_at, updated_at, last_added_at)
+    VALUES (?, 'local', ?, ?, 'reading-a', 'surface:approach', 'approach', 'surface', NULL, '[]', '旧卷名', 'A篇', 0, ?, ?, ?)`)
+    .run(id, paperId, revision, created, created, created)
+  const legacyRow = (id, entry, paperId, revision, text, start, created) => {
+    const v1 = extractNotebookOccurrence({ text, groupId: 'reading-a', role: 'passage-body' }, start, start + 8)
+    legacyDb.prepare(`
+      INSERT INTO vocabulary_notebook_contexts (id, user_id, entry_id, paper_id, source_revision, group_id, stream_id, start_offset, end_offset,
+        selected_text, sentence_start, sentence_end, sentence_text, sentence_digest, selection_start, selection_end, source_kind, role,
+        publication_digest, source_projection_version, segmentation_version, group_order, stream_order, gloss_zh, translation_zh,
+        target_ranges_json, gloss_status, translation_status, alignment_status, policy_version, retryable, record_version, created_at, updated_at)
+      VALUES (?, 'local', ?, ?, ?, 'reading-a', 'reading-a/body', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'sentence', 'passage-body', NULL, 'v', 'v', 0, 0,
+        NULL, NULL, '[]', 'failed', 'failed', 'unavailable', 'notebook-highlight-v1', 1, 1, ?, ?)`)
+      .run(id, entry, paperId, revision, v1.wordStart, v1.wordEnd, v1.surface, v1.sentenceStart, v1.sentenceEnd, v1.sentenceText,
+        v1.sentenceDigest, v1.selectionInSentence.start, v1.selectionInSentence.end, created, created)
+    return v1
+  }
+  legacyEntry('old-1', 'paper-a', 'rev-1', '2026-12-01T00:00:00.000Z')
+  legacyEntry('old-2', 'paper-a', 'rev-0', '2026-12-02T00:00:00.000Z')
+  legacyEntry('old-3', 'paper-b', 'rev-1', '2026-12-03T00:00:00.000Z')
+  const first = legacyRow('ctx-1', 'old-1', 'paper-a', 'rev-1', textA, firstAt, '2026-12-01T00:00:00.000Z')
+  const oldText = 'The second approach worked. An old closing line.'
+  const second = legacyRow('ctx-2', 'old-2', 'paper-a', 'rev-0', oldText, oldText.indexOf('approach'), '2026-12-02T00:00:00.000Z')
+  legacyRow('ctx-3', 'old-3', 'paper-b', 'rev-1', 'Their approach was new.', 6, '2026-12-03T00:00:00.000Z')
+  legacyDb.close()
+  return [first, second]
+}
 papers.set('paper-a', paperFixture())
-legacyEntry('old-1', 'paper-a', 'rev-1', '2026-12-01T00:00:00.000Z')
-legacyEntry('old-2', 'paper-a', 'rev-0', '2026-12-02T00:00:00.000Z')
-legacyEntry('old-3', 'paper-b', 'rev-1', '2026-12-03T00:00:00.000Z')
-const sentence1 = 'The researchers adopted a different approach to the problem.'
-legacyRow('ctx-1', 'old-1', 'paper-a', 'rev-1', 'reading-a/body', firstAt, sentence1, firstAt, '2026-12-01T00:00:00.000Z')
-legacyRow('ctx-2', 'old-2', 'paper-a', 'rev-0', 'reading-a/body', 999, 'The second approach worked.', 11, '2026-12-02T00:00:00.000Z')
-legacyRow('ctx-3', 'old-3', 'paper-b', 'rev-1', 'reading-a/body', 6, 'Their approach was new.', 6, '2026-12-03T00:00:00.000Z')
-legacyDb.close()
+const seeded = seedLegacy('legacy.sqlite')
+check('the v1 fixture has the real outer spaces', seeded.every(item => item.sentenceText !== item.sentenceText.trim()))
 const legacyRuntime = makeRuntime('legacy.sqlite')
 const migrated = legacyRuntime.listWords('local', {}, { viewer })
 check('v1 entries of one word on several papers and versions become one word with every context',
@@ -396,6 +407,25 @@ check('v1 contexts keep their ids and get anchors on first read (current and old
 legacyRuntime.deleteContext('local', 'ctx-3')
 const restarted = makeRuntime('legacy.sqlite')
 check('a restart does not copy deleted v1 rows again', restarted.listWords('local', {}, { viewer }).items[0].occurrenceCount === 2)
+
+// A lemma:/surface: v1 word whose sense the index knows: converting it must not be undone on the next read.
+seedLegacy('legacy-sense.sqlite')
+{
+  const paperBlock = [...indexSourceBlocks(papers.get('paper-a').source).values()].find(item => item.blockId === 'para-a1')
+  const rows = match('paper-a', { raw: paperBlock.text, groupId: 'reading-a', kind: 'paragraph', id: 'para-a1', hash: hashPhraseBlock(paperBlock.text) })
+  index = { ready: true, generation: 2, listPaperOccurrences: () => ({
+    blocks: [{ blockKey: 'b1', groupId: 'reading-a', blockKind: 'paragraph', paragraphId: 'para-a1', text: paperBlock.text, blockHash: hashPhraseBlock(paperBlock.text) }],
+    rows: rows.map(row => ({ ...row, blockKey: 'b1', senseId: row.surface === 'approach' ? 'w:approach#s1' : null, senseSource: 'agent', ambiguous: false })),
+  }) }
+  const senseRuntime = makeRuntime('legacy-sense.sqlite')
+  await senseRuntime.listPaper('local', 'paper-a', { viewer })
+  const again = await senseRuntime.marks('local', 'paper-a', { viewer })
+  const readd = await senseRuntime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-legacy-readd'))
+  check('a converted v1 context with a found sense stays exact on later reads and is not saved twice',
+    again.marks.length === 2 && again.paragraphMarks.length === 0 && again.marks.every(mark => mark.senseId === 'w:approach#s1')
+    && readd.created === false && readd.contextId === 'ctx-1', JSON.stringify({ marks: again.marks.length, para: again.paragraphMarks.length }))
+  index = null
+}
 
 // ---- otter index path gives the same identity as the git dictionary path -------------------------------
 
