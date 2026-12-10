@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { buildWalkFindings, hardPublishWalkReport, routeOf, walkFindingsMarkdown } from './walkFindings.mjs'
+
+test('rules route by root cause: paper content to repair, site code to a ticket', () => {
+  assert.deepEqual(routeOf('T1.straight-double-quote'), { rootCause: 1, route: 'repair' })
+  assert.deepEqual(routeOf('T5.section-heading-spacing'), { rootCause: 6, route: 'code-ticket' })
+  assert.deepEqual(routeOf('W8.paragraph-not-split'), { rootCause: 2, route: 'repair' })
+  assert.deepEqual(routeOf('W7.mobile-chrome-covers'), { rootCause: 5, route: 'code-ticket' })
+  assert.deepEqual(routeOf('P1.title-orphan'), { rootCause: 5, route: 'code-ticket' })
+  assert.deepEqual(routeOf('L1.cue-tone-residue'), { rootCause: 3, route: 'repair' })
+  assert.deepEqual(routeOf('W0.page-not-loaded'), { rootCause: 5, route: 'owner' })
+  assert.deepEqual(routeOf('X9.something-new'), { rootCause: 8, route: 'owner' })
+})
+
+test('answer changes repair only when the Owner allowed that rule; candidates go to a person', () => {
+  const rows = [
+    { ruleId: 'A1.grammar-answer-capitalized-mid-sentence', level: 'fail', source: '答案', excerpt: '60 Compared' },
+    { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: 'said, "Go' },
+    { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: 'said, "Go' },
+    { ruleId: 'W8.paragraph-not-split', level: 'candidate', source: '网页', excerpt: 'long paragraph' },
+    { ruleId: 'W7.mobile-chrome-covers', level: 'fail', source: '手机', excerpt: '39%' },
+  ]
+  const asked = buildWalkFindings({ paperId: 'p', rows })
+  assert.equal(asked.findings.length, 4, 'the same finding twice is one entry')
+  assert.equal(asked.findings.find((f) => f.ruleId.startsWith('A1')).route, 'owner')
+  assert.equal(asked.findings.find((f) => f.ruleId.startsWith('W8')).route, 'owner')
+  assert.deepEqual(asked.counts, { fail: 3, candidate: 1, repair: 1, owner: 2, codeTicket: 1 })
+  assert.equal(asked.clean, false)
+
+  const allowed = buildWalkFindings({ paperId: 'p', rows, approvedAnswerRules: ['A1.grammar-answer-capitalized-mid-sentence'] })
+  assert.equal(allowed.findings.find((f) => f.ruleId.startsWith('A1')).route, 'repair')
+})
+
+test('a paper with only site-wide code findings is clean', () => {
+  const report = buildWalkFindings({ paperId: 'p', version: 'v2', rows: [
+    { ruleId: 'W7.mobile-chrome-covers', level: 'fail', source: '手机', excerpt: '39%' },
+    { ruleId: 'T7.unbalanced-quotes', level: 'candidate', source: '网页', excerpt: '“a' },
+  ] })
+  assert.equal(report.clean, true)
+  assert.match(walkFindingsMarkdown(report), /自身没有不合格项/u)
+  assert.match(walkFindingsMarkdown(report), /\| W7\.mobile-chrome-covers \| 不合格 \| 全站代码单 \| 5 \| 1 \| 手机 \|/u)
+})
+
+test('a PDF layout failure blocks promotion; the hard-publish report carries the two gate numbers', () => {
+  const report = buildWalkFindings({ paperId: 'p', revisionId: 'rev-1', rows: [
+    { ruleId: 'P1.title-orphan', level: 'fail', source: 'PDF', excerpt: 'p3' },
+    { ruleId: 'W7.mobile-chrome-covers', level: 'fail', source: '手机', excerpt: '39%' },
+  ] })
+  assert.equal(report.blockers, 0)
+  assert.equal(report.layoutFailures, 1)
+  assert.equal(report.clean, false)
+  const compact = hardPublishWalkReport(report)
+  assert.deepEqual([compact.paperId, compact.revisionId, compact.blockers, compact.layoutFailures], ['p', 'rev-1', 0, 1])
+  assert.equal(compact.rules.length, 2)
+})

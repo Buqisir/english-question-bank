@@ -294,7 +294,7 @@ export function prepArgs(item) {
     '--source', `question_source=${item.question}`, '--source', `official_answers=${item.answer}`]
 }
 async function fast(ctx, paper, stage, args = []) {
-  if (!['prep', 'after-proofread', 'finish', 'submit', 'report', 'soft-publish'].includes(stage)) fail(`不允许的阶段：${stage}`)
+  if (!['prep', 'after-proofread', 'finish', 'submit', 'report', 'soft-publish', 'walk'].includes(stage)) fail(`不允许的阶段：${stage}`)
   checkPaused(ctx)
   paper.stage = stage
   paper.state = 'running'
@@ -845,6 +845,13 @@ async function submitPaper(ctx, paper) {
     if (result.exit) throw new Paused('production_unknown', '软发布结果未知，不重试；人工只读核对发布状态', result.log)
     paper.pendingProduction = null; paper.done.softPublish = true; paper.state = 'soft-published'; ctx.save()
   })
+  // Owner 2026-12-10: walk every soft publication online (read-only). A failed walk is reported,
+  // never retried and never pauses the batch: the paper is already published to staff.
+  if (paper.done.softPublish && !paper.done.walk) {
+    const result = await fast(ctx, paper, 'walk')
+    paper.walk = result.exit ? { failed: true, log: paper.lastLog } : fastState(paper.paperId).data?.walk ?? null
+    paper.done.walk = true; paper.state = 'soft-published'; ctx.save()
+  }
 }
 
 // Proofreaders have no Execute tool, so the orchestrator runs the self-check from their prompt

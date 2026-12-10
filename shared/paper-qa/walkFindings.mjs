@@ -1,0 +1,126 @@
+// Walk findings → one machine-readable repair list (2026-12-10, Owner: 导完自动走查，问题自动接返修).
+// Every finding of the online walk-through gets its root cause (合格标准文档「补充标准」的 1–8 类)
+// and a route:
+//   repair       卷内容问题：返修命令改这张卷，再软发布，复查这一条
+//   answer       改答案：只有 Owner 准许的类别才自动改，其余问 Owner
+//   code-ticket  全站代码问题：每条规则开一张单、单独修，不卡这张卷
+//   owner        判断不了或页面打不开：交 Owner
+// Pure functions, no I/O.
+
+export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
+
+// [rule id prefix, root cause, route]; the first matching prefix wins, so specific ids come first.
+const ROUTES = [
+  ['W0.page-not-loaded', 5, 'owner'],
+  ['W0.http-error', 5, 'owner'],
+  ['W0.console-error', 5, 'code-ticket'],
+  ['W4.', 1, 'repair'], // option end punctuation differs inside one question
+  ['W8.', 2, 'repair'], // paragraph not split
+  ['W12.', 2, 'repair'], // passage title typeset as body text
+  ['W', 5, 'code-ticket'], // page geometry: option columns, mobile chrome, rhythm
+  ['T5.', 6, 'code-ticket'], // answer-only section headings
+  ['T', 1, 'repair'], // golden text: quotes, dashes, spacing, glosses
+  ['G', 1, 'repair'],
+  ['S1.', 2, 'repair'],
+  ['S', 1, 'repair'],
+  ['A1.', 1, 'answer'],
+  ['P6.', 2, 'repair'], // date split across a table cell: source structure
+  ['P', 5, 'code-ticket'], // PDF pagination and layout
+  ['L1.', 3, 'repair'], // listening clip head: re-cut
+  ['L2.', 3, 'repair'],
+  ['L3.', 3, 'repair'], // tail clipped or last words missing: re-cut or transcript
+]
+
+export function routeOf(ruleId) {
+  const id = String(ruleId || '')
+  const hit = ROUTES.find(([prefix]) => id.startsWith(prefix))
+  return hit ? { rootCause: hit[1], route: hit[2] } : { rootCause: 8, route: 'owner' }
+}
+
+function keyOf(finding) {
+  return `${finding.ruleId}|${finding.source}|${String(finding.excerpt ?? '').replace(/\s+/gu, '').slice(0, 80)}`
+}
+
+/**
+ * @param {{ paperId: string, version?: string, revisionId?: string, rows: { ruleId: string, level: string, source: string, excerpt?: string, detail?: object }[],
+ *           approvedAnswerRules?: string[] }} input
+ *   approvedAnswerRules: answer rules the Owner allowed to fix without asking (e.g. 'A1.grammar-answer-capitalized-mid-sentence').
+ */
+export function buildWalkFindings({ paperId, version = null, revisionId = null, rows, approvedAnswerRules = [] }) {
+  const approved = new Set(approvedAnswerRules)
+  const byKey = new Map()
+  for (const row of rows || []) {
+    if (!row?.ruleId || !['fail', 'candidate'].includes(row.level)) continue
+    const { rootCause, route } = routeOf(row.ruleId)
+    const finding = {
+      ruleId: row.ruleId, level: row.level, source: row.source, excerpt: row.excerpt ?? null,
+      rootCause,
+      // A candidate is a hint for a person or the repair Agent to look at, never repaired blind.
+      route: route === 'answer' ? (approved.has(row.ruleId) ? 'repair' : 'owner') : row.level === 'candidate' && route === 'repair' ? 'owner' : route,
+      ...(row.detail ? { detail: row.detail } : {}),
+    }
+    const key = keyOf(finding)
+    if (!byKey.has(key)) byKey.set(key, { key, ...finding })
+  }
+  const findings = [...byKey.values()].sort((a, b) =>
+    (a.level === b.level ? 0 : a.level === 'fail' ? -1 : 1) || a.rootCause - b.rootCause || a.ruleId.localeCompare(b.ruleId))
+  const count = (filter) => findings.filter(filter).length
+  return {
+    schemaVersion: WALK_FINDINGS_VERSION, paperId, version, revisionId,
+    counts: {
+      fail: count((f) => f.level === 'fail'),
+      candidate: count((f) => f.level === 'candidate'),
+      repair: count((f) => f.route === 'repair'),
+      owner: count((f) => f.route === 'owner'),
+      codeTicket: count((f) => f.route === 'code-ticket'),
+    },
+    // The two numbers D8 agent hard publish checks (both must be 0).
+    // blockers: fails this paper itself must fix (site-wide code tickets are tracked once, not per paper).
+    // layoutFailures: PDF layout fails; Owner rule 2026-12-08: a paper with a layout failure is not promoted.
+    blockers: count((f) => f.level === 'fail' && f.route !== 'code-ticket'),
+    layoutFailures: count((f) => f.level === 'fail' && f.ruleId.startsWith('P')),
+    clean: !findings.some((f) => f.level === 'fail' && (f.route !== 'code-ticket' || f.ruleId.startsWith('P'))),
+    findings,
+  }
+}
+
+/**
+ * The compact report D8 agent hard publish takes as walkReport (server limit 16 KB):
+ * bound to paper + revision, the two gate numbers, and one line per rule.
+ */
+export function hardPublishWalkReport(report) {
+  const rules = new Map()
+  for (const f of report.findings) {
+    const k = `${f.ruleId}|${f.level}|${f.route}`
+    const row = rules.get(k) || { ruleId: f.ruleId, level: f.level, route: f.route, n: 0 }
+    row.n += 1
+    rules.set(k, row)
+  }
+  return {
+    schemaVersion: WALK_FINDINGS_VERSION, paperId: report.paperId, revisionId: report.revisionId, version: report.version,
+    blockers: report.blockers, layoutFailures: report.layoutFailures, counts: report.counts,
+    rules: [...rules.values()].slice(0, 120),
+  }
+}
+
+const ROUTE_ZH = { repair: '返修', owner: '交 Owner', 'code-ticket': '全站代码单', answer: '改答案' }
+const LEVEL_ZH = { fail: '不合格', candidate: '候选' }
+
+export function walkFindingsMarkdown(report) {
+  const { counts } = report
+  const head = report.clean
+    ? `结论：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。`
+    : `结论：不合格（挡发布 ${report.blockers} 条，排版失败 ${report.layoutFailures} 条）。返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。`
+  const groups = new Map()
+  for (const f of report.findings) {
+    const k = `${f.ruleId}|${f.level}|${f.route}`
+    groups.set(k, [...(groups.get(k) || []), f])
+  }
+  const rows = [...groups.values()].map((list) => {
+    const f = list[0]
+    const examples = list.slice(0, 2).map((x) => String(x.excerpt ?? '').replace(/\|/gu, '/').replace(/\n/gu, ' ').slice(0, 60)).join('；')
+    return `| ${f.ruleId} | ${LEVEL_ZH[f.level]} | ${ROUTE_ZH[f.route]} | ${f.rootCause} | ${list.length} | ${[...new Set(list.map((x) => x.source))].join('、')} | ${examples} |`
+  })
+  return [`# ${report.paperId} 走查${report.version ? `（${report.version}）` : ''}`, '', head, '',
+    '| 规则 | 级别 | 去向 | 根因 | 处数 | 出处 | 例子 |', '|---|---|---|---|---|---|---|', ...rows, ''].join('\n')
+}

@@ -32,7 +32,8 @@ process. (Owner 2026-12-05 定：云端主导开发，skill 和用到的东西�
 - Use “部署” for code deployment and “发布” for paper publication. An import account may
   soft-publish (staff only, visible to the Owner) the latest Candidate through
   `POST /api/import-agent-reviews/papers/:p/revisions/:r/soft-publish` (`fast-import.mjs soft-publish <id>` after
-  a production report). Public publication (“硬发布”) stays with the Owner, except that an import
+  a production report), then walks it read-only (`fast-import.mjs walk <id>`, one paper at a
+  time, never iterating review detail routes). Public publication (“硬发布”) stays with the Owner, except that an import
   account may hard-publish a repair of an already public paper through
   `POST /api/import-agent-reviews/papers/:p/revisions/:r/agent-hard-publish` when the server finds only
   lecture, layout or spelling changes and a clean walk report is bound to it
