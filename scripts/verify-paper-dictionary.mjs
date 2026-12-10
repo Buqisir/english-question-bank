@@ -1429,8 +1429,7 @@ async function verifyBrowser() {
     })
     await page.waitForSelector('.paper-dictionary-card')
     await page.waitForFunction((n) => window.__dictCalls.dictionary.length === n + 1, before)
-    check('a keyboard word selection opens the card with one lookup and keeps focus in the text', await page.evaluate(() => window.__dictCalls.sense.length) === 1
-      && await page.evaluate(() => !document.activeElement?.closest('.paper-dictionary-card')))
+    check('a keyboard word selection opens the card with one lookup', await page.evaluate(() => window.__dictCalls.sense.length) === 1)
     await page.evaluate((n) => window.__dictCalls.dictionary[n].complete({ otter: {
       entryId: 'w:policy', version: 1, headword: 'policy', lists: [], variants: [], forms: [], pronunciations: [],
       senses: [
@@ -1440,6 +1439,8 @@ async function verifyBrowser() {
     } }), before)
     const otterGloss = page.locator('.paper-dictionary-card .otter-gloss')
     await otterGloss.waitFor()
+    check('a keyboard-opened card leaves focus in the text', await page.locator('.paper-dictionary-card button', { hasText: '完整词条' }).count() === 1
+      && await page.evaluate(() => !document.activeElement?.closest('.paper-dictionary-card')))
     check('an Otter card opens without a context label before the answer', !(await otterGloss.innerText()).includes('本文'))
     await page.waitForFunction(() => window.__dictCalls.sense.length === 2)
     await page.evaluate(() => window.__dictCalls.sense[1].complete({ otterSenseId: 'w:policy#s2' }))

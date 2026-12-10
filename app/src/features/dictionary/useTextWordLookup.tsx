@@ -133,6 +133,14 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
     }
   }, [lookup, close])
 
+  // 关掉了（转成窄屏、退出登录）：已经开着的卡也收起，别锚在挪走的原文上。
+  useEffect(() => {
+    if (enabled) return
+    handledRef.current = null
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    close()
+  }, [enabled, close])
+
   useEffect(() => () => abortRef.current?.abort(), [])
 
   if (!lookup || typeof document === 'undefined') return null
