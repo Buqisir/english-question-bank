@@ -40,6 +40,10 @@ Owner 2026-12-10 定：以后分老师和学生账号，要有收费分层（免
   这次只算出数字并带给前端，**没有任何入口按它拦截**（检查点由各入口以后接）。
 - 管理台的「能力包调整」盖在默认包上：`computeAccountAccess` 接收 `packs`（`resolvePacks` 的输出形状），
   调整的存储和合并由管理台那条线负责。能力键和包名的唯一来源是 `shared/capabilities/`。
+  语义：调整里的 remove 只改这个包自己列出的能力；被 `includes` 的包照样带进它们的能力和额度
+  （从 teacher 去掉 `export.pdf` 不会让老师失去它，额度落回 student_plus 的 30）。要让一类账号整个失去
+  一项能力，从每个相关包里都去掉，或发 deny 授权。
+- 时间坏掉的授权行往收紧的方向算：pack/capability 行不生效，deny/withdraw 行照常生效。
 
 ### 2. `users.account_type` 不加 CHECK
 
@@ -56,7 +60,9 @@ SQLite 改 CHECK 要重建整张表。取值在代码里对照 `ACCOUNT_TYPES` �
   pack/capability/deny 记录，从 `starts_at` 起生效）、`account_type`（改类型的留痕，不参与计算）。
 - `source`：manual、trial、gift、subscription、school、public_good、code。表里不出现任何支付渠道专有的概念。
 - 生效：`starts_at <= now < ends_at`；`ends_at` 为空 = 长期。
-- 触发器拒绝 UPDATE 和 DELETE。续期是新的一行，退款是一行 withdraw，出了争议能完整回放。
+- 触发器拒绝 UPDATE、DELETE 和用 `INSERT OR REPLACE` 顶掉已有的行。`user_id` 外键不带 ON DELETE：
+  有授权记录的账号删不掉，以后做注销要另定办法（停用仍走 `users.status`）。
+- 命令行的 `--from`/`--until` 必须带时区（如 `2027-01-01T00:00-08:00`），避免按 UTC 零点或服务器时区误算。续期是新的一行，退款是一行 withdraw，出了争议能完整回放。
 - 现在只由 Owner 在服务器上用 `scripts/grant-account.mjs` 写；以后支付回调、兑换码写同一张表。
 - 公益授权的 `source = public_good`，只记来源和备注（伙伴名），不记原因，界面上与付费授权无差别。
 
@@ -65,7 +71,10 @@ SQLite 改 CHECK 要重建整张表。取值在代码里对照 `ACCOUNT_TYPES` �
 用户库 `user_version` 3 → 4。`ensureAuthDatabaseShape` 加列（默认 `student`）和授权表；
 `ensureUserDatabaseShape` 在 `user_version < 4` 时、和版本号写入同一个事务里把 `account_kind = 'human'` 的行
 一次性写成 `teacher`（含 Owner 和已停用账号；导题 Agent 账号不动）。之后新建的学生账号不会被改回。
-上线当天所有现有账号的能力与今天一致。服务启动时做一次可写打开，保证第一个请求读会话前表结构已到位。
+上线当天所有现有账号的能力与今天一致。服务启动时原有的那次可写打开保证第一个请求读会话前表结构已到位。
+版本号在写锁里重读一次，避免服务启动和 create-user 同时迁移时把刚建的学生改成老师。
+已知限制：在 v4 库上运行旧代码（回滚或旧 checkout）的 create-user 建出的成员会落成 student，且不会再被回填；
+部署按 migration 分类、不回滚代码，所以只在手工回滚时出现，出现时用 `--set-account-type` 改回。
 
 ### 5. 建号必须写类型
 
@@ -83,7 +92,7 @@ SQLite 改 CHECK 要重建整张表。取值在代码里对照 `ACCOUNT_TYPES` �
 
 ### 7. 前端
 
-`/api/auth/me` 的 `user` 多带 `accountType`、`capabilities`、`limits`。页面用
+`/api/auth/me` 的 `user` 多带 `accountType`（导题 Agent 账号为 null）、`capabilities`、`limits`。页面用
 `useCapability(key)` / `useCapabilityLimit(key)`（`app/src/auth/useCapability.ts`），不再自己判断身份。
 开放模式、Owner、没走到 AuthGate 的 harness 一律为真（与 `useIsOwnerView` 同一规则）。
 无权限的入口隐藏（沿用 ADR-0013 第 3 条）；「看得到但提示怎么开通」等收费上线再启用。

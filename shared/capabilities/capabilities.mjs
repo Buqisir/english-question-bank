@@ -181,7 +181,10 @@ export function normalizeAccountType(value) {
   return isAccountTypeKey(value) ? value : FALLBACK_ACCOUNT_TYPE
 }
 
-// 管理台以后会让 Owner 在默认包上做调整（加能力、减能力、改额度）。这里只定形状：
+// 管理台以后会让 Owner 在默认包上做调整（加能力、减能力、改额度）。这里只定形状。
+// 语义：remove 只改这个包「自己列出」的能力。被 includes 的包照样带进它们的能力和额度，
+// 所以从 teacher 里 remove export.pdf 不会让老师失去它（student_plus 里也有），额度会落回
+// 被包含包里的数字。要让某类账号整个失去一项能力，要么从每个相关包里都去掉，要么发 deny 授权。
 // packOverrides = { [packKey]: { add?: string[], remove?: string[], limits?: { [limitKey]: number|null } } }
 // 读取和存储由管理台那条线负责；本函数只负责把它盖在默认值上。不认识的键忽略。
 export function resolvePacks(packOverrides = null) {
@@ -250,18 +253,20 @@ function timeMs(value) {
 export function activeGrants(grants, now = Date.now()) {
   const nowMs = typeof now === 'number' ? now : Date.parse(now)
   const rows = Array.isArray(grants) ? grants : []
+  // 时间坏掉的行一律往收紧的方向算：给能力的行（pack/capability）不生效，
+  // 收回类的行（deny/withdraw）照常生效。只有直接改库才会出现坏时间。
   const withdrawn = new Set()
   for (const row of rows) {
     if (row?.kind !== 'withdraw') continue
     const startsMs = timeMs(row.starts_at ?? row.startsAt)
-    if (startsMs === null || (Number.isFinite(startsMs) && startsMs <= nowMs)) withdrawn.add(row.target)
+    if (startsMs === null || Number.isNaN(startsMs) || startsMs <= nowMs) withdrawn.add(row.target)
   }
   return rows.filter(row => {
     if (!row || !['pack', 'capability', 'deny'].includes(row.kind)) return false
     if (withdrawn.has(row.id)) return false
     const startsMs = timeMs(row.starts_at ?? row.startsAt)
     const endsMs = timeMs(row.ends_at ?? row.endsAt)
-    if (Number.isNaN(startsMs) || Number.isNaN(endsMs)) return false
+    if (Number.isNaN(startsMs) || Number.isNaN(endsMs)) return row.kind === 'deny'
     if (startsMs !== null && startsMs > nowMs) return false
     if (endsMs !== null && endsMs <= nowMs) return false
     return true

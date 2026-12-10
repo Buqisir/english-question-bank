@@ -83,7 +83,9 @@ export function ensureAuthDatabaseShape(db) {
   if (!userColumns.some((column) => column.name === 'account_type')) {
     db.exec("ALTER TABLE users ADD COLUMN account_type TEXT NOT NULL DEFAULT 'student'")
   }
-  // ADR-0030: 授权记录。只追加：续期是新的一行，撤销是一行 withdraw，触发器拒绝改和删。
+  // ADR-0030: 授权记录。只追加：续期是新的一行，撤销是一行 withdraw，触发器拒绝改、删和
+  // INSERT OR REPLACE 顶掉旧行。user_id 外键没有 ON DELETE：有授权记录的账号删不掉，
+  // 以后做注销要另定办法（停用账号走 users.status）。
   db.exec(`
     CREATE TABLE IF NOT EXISTS account_grants (
       id TEXT PRIMARY KEY,
@@ -101,6 +103,10 @@ export function ensureAuthDatabaseShape(db) {
     CREATE INDEX IF NOT EXISTS idx_account_grants_user ON account_grants(user_id, created_at);
     CREATE TRIGGER IF NOT EXISTS account_grants_append_only_update
       BEFORE UPDATE ON account_grants
+      BEGIN SELECT RAISE(ABORT, 'account_grants is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS account_grants_append_only_replace
+      BEFORE INSERT ON account_grants
+      WHEN EXISTS (SELECT 1 FROM account_grants WHERE id = NEW.id)
       BEGIN SELECT RAISE(ABORT, 'account_grants is append-only'); END;
     CREATE TRIGGER IF NOT EXISTS account_grants_append_only_delete
       BEFORE DELETE ON account_grants
@@ -144,7 +150,8 @@ export function rowToUser(row) {
     username: row.username,
     role: row.role,
     accountKind: row.account_kind || 'human',
-    accountType: normalizeAccountType(row.account_type),
+    // 导题 Agent 账号没有账号类型（ADR-0030 第 5 条）。
+    accountType: row.account_kind === 'import_agent' ? null : normalizeAccountType(row.account_type),
   }
 }
 
@@ -401,7 +408,7 @@ export function readSession(db, token) {
     username: row.username,
     role: row.role,
     accountKind,
-    accountType: access.accountType,
+    accountType: accountKind === 'import_agent' ? null : access.accountType,
     capabilities: access.capabilities,
     limits: access.limits,
     expiresAt: row.expires_at,

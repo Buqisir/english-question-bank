@@ -837,13 +837,16 @@ export function ensureUserDatabaseShape(db) {
   if (userVersion < USER_DATABASE_SHAPE_VERSION) {
     db.exec('BEGIN IMMEDIATE')
     try {
+      // Re-read inside the write lock: another process (create-user.mjs while the
+      // service boots) may have migrated and then created a student meanwhile.
+      const lockedVersion = Number(db.prepare('PRAGMA user_version').get()?.user_version || 0)
       // ADR-0030: 迁移当天所有真人账号（Owner 和成员）归老师包，能力和今天一样。
       // 只在第一次升到版本 4 时跑一次；之后新建的学生账号不会被改回老师。
       // 导题 Agent 账号留默认值（它们的能力一律为空）。
-      if (userVersion < 4) {
+      if (lockedVersion < 4) {
         db.exec("UPDATE users SET account_type = 'teacher' WHERE account_kind = 'human'")
       }
-      db.exec(`PRAGMA user_version = ${USER_DATABASE_SHAPE_VERSION}`)
+      if (lockedVersion < USER_DATABASE_SHAPE_VERSION) db.exec(`PRAGMA user_version = ${USER_DATABASE_SHAPE_VERSION}`)
       db.exec('COMMIT')
     } catch (error) {
       db.exec('ROLLBACK')
@@ -4314,6 +4317,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (migrationLeader) ensureDatabaseShape()
     getImportReviewStore()
   } finally { migrationLeader?.release() }
+  // Also brings the user database to the current shape (ADR-0030 account_type,
+  // account_grants) before the first request reads a session read-only.
   openUserDatabase({ readOnly: false }).close()
   ensureMySpaceFilesRoot(userSpaceFilesDir)
   getImportReviewStore()
@@ -4375,10 +4380,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
 
   assertRouteCapabilitiesKnown(serverRoutes)
   {
-    // ADR-0030: one writable open at boot brings the user database to the current
-    // shape (account_type column, account_grants) before the first request reads a
-    // session on a read-only connection.
-    openUserDatabase({ readOnly: false }).close()
     const db = openUserDatabase({ readOnly: true })
     try {
       if (countUsers(db) === 0) {

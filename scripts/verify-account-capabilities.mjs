@@ -110,6 +110,16 @@ try {
     { id: 'w1', kind: 'capability', target: 'share.link', starts_at: '2026-12-01T00:00:00Z' },
     { id: 'x1', kind: 'withdraw', target: 'w1', starts_at: '2026-12-20T00:00:00Z' },
   ] }).capabilities.includes('share.link'))
+  assert('A. a deny with a broken time still takes away (fails closed)', !computeAccountAccess({ accountType: 'teacher', now, grants: [
+    { id: 'd', kind: 'deny', target: 'share.link', starts_at: 'broken' },
+  ] }).capabilities.includes('share.link'))
+  assert('A. a withdraw with a broken time still cancels (fails closed)', !computeAccountAccess({ accountType: 'student', now, grants: [
+    { id: 'w1', kind: 'capability', target: 'share.link', starts_at: '2026-12-01T00:00:00Z' },
+    { id: 'x1', kind: 'withdraw', target: 'w1', starts_at: 'broken' },
+  ] }).capabilities.includes('share.link'))
+  const teacherNoPdf = computeAccountAccess({ accountType: 'teacher', packOverrides: { teacher: { remove: ['export.pdf'] } } })
+  assert('A. override remove only touches the pack\'s own list (included packs still give it; documented in ADR)',
+    teacherNoPdf.capabilities.includes('export.pdf') && teacherNoPdf.limits['export.pdf.daily'] === 30)
   const listed = computeAccountAccess({ accountType: 'student', grants: [{ id: 'l', kind: 'capability', target: 'share.listed' }] })
   assert('A. share.listed implies share.link', listed.capabilities.includes('share.link'))
   const deniedLink = computeAccountAccess({ accountType: 'teacher', grants: [{ id: 'd', kind: 'deny', target: 'share.link' }] })
@@ -201,6 +211,14 @@ try {
     try { appendAccountGrant(db, { userId: fresh.id, kind: 'withdraw', target: otherGrant, source: 'manual', grantedBy: 'verify' }); withdrawOther = true } catch { /* expected */ }
     assert('B. withdraw cannot target another account\'s row', !withdrawOther)
 
+    let replaceBlocked = false
+    try {
+      db.prepare(`INSERT OR REPLACE INTO account_grants
+        (id, user_id, kind, target, starts_at, source, granted_by, created_at)
+        VALUES (?, ?, 'pack', 'internal', 't', 'manual', 'x', 't')`).run(grantId, fresh.id)
+    } catch (error) { replaceBlocked = /append-only/.test(error.message) }
+    assert('B. account_grants refuses INSERT OR REPLACE over an existing row', replaceBlocked
+      && listAccountGrants(db, fresh.id).find(row => row.id === grantId)?.target === 'student_plus')
     let updateBlocked = false
     let deleteBlocked = false
     try { db.prepare("UPDATE account_grants SET note = 'x' WHERE id = ?").run(grantId) } catch (error) { updateBlocked = /append-only/.test(error.message) }
@@ -294,7 +312,8 @@ try {
   assert('E. /api/auth/me: owner has all 32 and keeps role owner', ownerMe.user?.role === 'owner'
     && ownerMe.user.capabilities.length === 32 && ownerMe.user.accountType === 'teacher')
   const agentMe = await me(agentCookie)
-  assert('E. /api/auth/me: import_agent has no capabilities', agentMe.user?.accountKind === 'import_agent'
+  assert('E. /api/auth/me: import_agent has no capabilities and no type', agentMe.user?.accountKind === 'import_agent'
+    && agentMe.user.accountType === null
     && same(agentMe.user.capabilities, []) && same(agentMe.user.limits, {}))
 
   const granted = await cli('grant-account.mjs', ['--username', 'cli-student', '--pack', 'student_plus', '--days', '30', '--source', 'gift', '--note', 'beta'])
@@ -303,6 +322,8 @@ try {
   const afterGrant = await me(studentCookie)
   assert('E. a grant takes effect on the next request, same session', afterGrant.user.capabilities.includes('listening.precision')
     && afterGrant.user.limits['export.pdf.daily'] === 30 && afterGrant.user.accountType === 'student', JSON.stringify(afterGrant.user))
+  const zoneless = await cli('grant-account.mjs', ['--username', 'cli-student', '--pack', 'student_plus', '--until', '2027-01-01'])
+  assert('C. grant-account: a time without a zone is refused', zoneless.code !== 0 && /with its zone/.test(zoneless.output), zoneless.output)
   const lockedDeny = await cli('grant-account.mjs', ['--username', 'cli-student', '--deny', 'bank.answers'])
   assert('C. grant-account: denying a locked capability is refused', lockedDeny.code !== 0 && /locked/.test(lockedDeny.output))
   const agentGrant = await cli('grant-account.mjs', ['--username', 'cli-agent', '--pack', 'internal'])
