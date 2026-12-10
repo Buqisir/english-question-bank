@@ -618,9 +618,9 @@ export function hasExplicitLectureIntent({
 
 // 投屏开关（K1，2026-12-10）：只在 ≥1024px 视口给；更窄的屏（手机、小平板）不出开关，URL 带了也不生效。
 const PROJECTOR_MIN_WIDTH = 1024
-// 投屏时卷面正文 14px × 2 = 28px（教室 4–5 米能读，见 /mnt/project-files/projector-lecture/report.md）。
+// 投屏时卷面正文 14px × 1.7 ≈ 24px：Owner 12-10 嫌 2 倍时一行太短、段落碎成小句，折中到 1.7（一行约 60 个字母）。
 // 讲评栏的放大写在 paperBrowsePage.css（zoom 1.6，正文 22.4px）。
-const PROJECTOR_PAPER_ZOOM = 2
+const PROJECTOR_PAPER_ZOOM = 1.7
 // 比它窄的屏，讲评栏放进底部停靠面板（和听力题本 MaterialPractice 的 WIDE 同一条线）。
 const LECTURE_SHEET_MAX_WIDTH = 900
 

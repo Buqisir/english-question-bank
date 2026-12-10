@@ -2335,7 +2335,7 @@
 }
 
 /* ─── 投屏（K1，2026-12-10，方案 /mnt/project-files/projector-lecture/plan.md） ───
- * 讲评态的放大并排模式：任何 ≥1024 宽都把讲评栏放在第三栏（不落抽屉），卷面 zoom 2（正文 28px，
+ * 讲评态的放大并排模式：任何 ≥1024 宽都把讲评栏放在第三栏（不落抽屉），卷面 zoom 1.7（正文约 24px，
  * 由 PaperBrowsePage.tsx 写 --paper-screen-zoom），讲评栏整体 zoom 1.6（正文 22.4px）。
  * 卷面放不下 A4 宽就在屏幕上重排：纸宽跟着这一栏走、页边距收窄；只影响屏幕，Print / PDF 不经过这里。
  * 覆盖：下面几条都带 .paper-browse-page--projector（多一个 class），盖过上面 ≤1439.98px 的抽屉规则和 ≥1440 的定宽三栏。 */
@@ -2352,7 +2352,7 @@
 
 @media screen and (min-width: 1024px) {
   .paper-browse-page--projector {
-    --pb-projector-panel-width: clamp(480px, 38vw, 760px);
+    --pb-projector-panel-width: clamp(440px, 34vw, 680px);
     --pb-projector-panel-zoom: 1.6;
   }
 
