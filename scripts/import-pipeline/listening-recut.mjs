@@ -27,7 +27,7 @@ export function evidenceWords(record, evidencePath = null) {
   return segments.flatMap(segment => (segment.runs || segment.words || []).map(run => ({
     text: String(run.word ?? run.text ?? ''), startSeconds: offset + Number(run.start ?? run.startSeconds),
     endSeconds: offset + Number(run.end ?? run.endSeconds), ...(evidencePath ? { evidencePath } : {}),
-  }))).filter(word => Number.isFinite(word.startSeconds) && word.endSeconds > word.startSeconds && plain(word.text))
+  }))).filter(word => Number.isFinite(word.startSeconds) && word.endSeconds > word.startSeconds && /[\p{L}\p{N}]/u.test(word.text))
 }
 
 export function dropAnnouncements(words) {
@@ -56,7 +56,13 @@ export function recutListeningSegment({ review, segmentId, words, pauses, edgePa
   if (!group.playback) throw new Error(`${segmentId} 没有已批准的播放区间`)
   const edges = edgeWords(words, group.playback)
   if (!edges) throw new Error(`${segmentId} 的播放区间里找不到识别词`)
-  const snap = snapListeningCut({ cut: group.playback, ...edges, edgePauses, pauses })
+  // Neighbouring speech from every engine and every word (announcements and Chinese prompts too).
+  const previousSpeechEndSeconds = Math.max(-Infinity, ...words
+    .filter(word => word.endSeconds <= edges.firstWord.startSeconds).map(word => word.endSeconds))
+  const nextSpeechStartSeconds = Math.min(Infinity, ...words
+    .filter(word => word.startSeconds >= edges.lastWord.endSeconds).map(word => word.startSeconds))
+  const snap = snapListeningCut({ cut: group.playback, ...edges, edgePauses, pauses,
+    previousSpeechEndSeconds, nextSpeechStartSeconds })
   const previous = review.groups[index - 1]?.playback, next = review.groups[index + 1]?.playback
   const issues = []
   if (previous && snap.startSeconds < previous.endSeconds) issues.push('CROSSES_PREVIOUS_SEGMENT')

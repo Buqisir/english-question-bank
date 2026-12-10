@@ -43,7 +43,7 @@ import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-f
 import { isVoidedUpload } from './lib-review-upload.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { LISTENING_SEGMENT_RULE, expectedListeningReadings } from './lib-listening-segment-rule.mjs'
-import { WHISPER_TURBO_SNAPSHOT, measureListeningEdgeSilence, measureListeningSilence, segmentListening } from './listening-segment.mjs'
+import { WHISPER_TURBO_SNAPSHOT, listeningRuleCodeSha256, measureListeningEdgeSilence, measureListeningSilence, segmentListening } from './listening-segment.mjs'
 import { stageRecordingTranscript } from './recording-transcript.mjs'
 import { DEFAULT_LISTENING_GROUPS, LISTENING_DRAFT_CUTS, draftListeningCuts, evidenceWords as draftEvidenceWords,
   listeningGroupsFromText } from './listening-draft-cuts.mjs'
@@ -690,8 +690,14 @@ export async function runOcrReview(ctx, generationPlan = null, execute = run) {
 // any material is uncertain; the draft stays in place to be corrected and passed back.
 async function draftRecordingCuts(ctx) {
   const playback = path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')
+  if (!existsSync(playback)) fail('来源有听力但缺播放音频；请补齐音频。原卷无听力须在 prep 显式声明 --listening absent-by-exam-design')
   const audioSha256 = sha256(readFileSync(playback))
   const completedFile = path.join(ctx.fast, PRIMARY_ASR_DIR, 'completed.json')
+  // Same as listening-redo: a transcript of an older playback is archived, never reused.
+  if (existsSync(completedFile) && readJson(completedFile).audioSha256 !== audioSha256) {
+    if (alive(ctx.state.background[PRIMARY_ASR_DIR]?.pid)) fail('旧音频 ASR 仍在运行')
+    archive(ctx, path.dirname(completedFile))
+  }
   const ready = () => existsSync(completedFile) && !readJson(completedFile).error && readJson(completedFile).audioSha256 === audioSha256
   if (!ready()) {
     for (const name of startAsr(ctx)) await waitBackground(ctx, name, ready)
@@ -884,7 +890,7 @@ async function afterProofread(ctx, args) {
         || readJson(ruleFile).schemaVersion !== 'listening-local-result-v2'
         || readJson(ruleFile).rule.version !== LISTENING_SEGMENT_RULE.version
         || !existsSync(inputFile)
-        || readJson(inputFile).ruleCodeSha256 !== sha256(readFileSync(path.join(scripts, 'lib-listening-segment-rule.mjs')))) {
+        || readJson(inputFile).ruleCodeSha256 !== listeningRuleCodeSha256()) {
         throw new Stop(`听力缓存属于历史规则；保留旧证据，用当前规则重算（不运行 ASR）：\n`
           + `fast-import.mjs after-proofread ${ctx.paperId} --redo-from asr-apple-rule-v2`
           + ` --listening-replay-attempt ${attempt || '<保留的 attempt 目录>'}`)

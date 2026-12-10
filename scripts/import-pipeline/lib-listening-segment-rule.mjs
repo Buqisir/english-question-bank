@@ -911,7 +911,7 @@ function boundsFor(first, last, pauses, duration, speechRuns, terminalRun, endLi
   const snap = snapListeningCut({ cut: padded,
     firstWord: {startSeconds: first.runStartSeconds, endSeconds: first.runEndSeconds},
     lastWord: {startSeconds: last.runStartSeconds, endSeconds: last.runEndSeconds},
-    edgePauses, pauses })
+    edgePauses, pauses, previousSpeechEndSeconds: previousEnd, nextSpeechStartSeconds: nextStart })
   evidence.snap = {version: LISTENING_CUT_SNAP.version, startSeconds: snap.startSeconds,
     endSeconds: snap.endSeconds, before: snap.before, after: snap.after}
   const {startSeconds, endSeconds} = snap

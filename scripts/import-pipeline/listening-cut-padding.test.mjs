@@ -83,3 +83,22 @@ test('a fallback-only neighboring voice clips the buffer at its midpoint even at
   near(result.occurrences[0].playback.endSeconds, (4.2 + 5) / 2)
   near(result.playback.endSeconds, (4.2 + 5) / 2)
 })
+test('v9 snap: the start moves out of an ASR-silent cue tone into strict quiet, not past the prompt', () => {
+  const text = 'Bright birds gather beside our quiet river near the peaceful village'
+  const words = text.split(' ').map((word, i) => ({word, start: 10 + i * 0.2, end: 10 + (i + 1) * 0.2}))
+  const base = {groups: [{segmentId: 'listening-text-1', questionNumbers: [1], text}],
+    instructions: [{slotId: 'listening.short-dialogue', text: '读一遍'}],
+    windows: [{startSeconds: 0, endSeconds: 30, result: {segments: [
+      {text: 'Text one', start: 6, end: 6.6, words: [{word: 'Text', start: 6, end: 6.3}, {word: 'one', start: 6.3, end: 6.6}]},
+      {text, start: 10, end: 12.2, words}]}}],
+    // -35 dB sees one long pause; at -50 dB a cue tone (8.6–9.5) splits it.
+    pauses: [{startSeconds: 6.7, endSeconds: 9.95}, {startSeconds: 12.3, endSeconds: 30}], durationSeconds: 30}
+  const v8 = evaluateListeningEngine(base).groups[0]
+  assert.equal(v8.decision, 'usable', v8.issues.join(','))
+  near(v8.playback.startSeconds, 9)
+  const v9 = evaluateListeningEngine({...base, edgePauses: [{startSeconds: 4, endSeconds: 5.9},
+    {startSeconds: 6.7, endSeconds: 8.6}, {startSeconds: 9.5, endSeconds: 9.98}, {startSeconds: 12.25, endSeconds: 30}]}).groups[0]
+  assert.equal(v9.decision, 'usable', v9.issues.join(','))
+  near(v9.playback.startSeconds, 9.6)
+  assert.equal(v9.boundaryEvidence?.snap?.before?.source ?? v9.occurrences[0].boundaryEvidence.snap.before.source, 'edge')
+})
