@@ -18,6 +18,11 @@
   卷子返修后片段和答案没变的，指纹不变，质检照用；变了的回到待质检。撤卷的题质检结论保留，题回来还能用。删掉目录 = 全部重新质检，题目不丢。
 - 启用开关 `QUESTION_BANK_GRAMMAR_SINGLE_BLANK=1`，默认关。关着时学生接口 404；质检接口一直可用（先预制、后开放）。
 
+## 切题（cut-1，代码 cut.mjs）
+
+片段 = 空所在句 ∪ 各依据所在句，始终是连续原文；强制带上文的路线和过去叙事链见规格。断句用共享的 `analysisSentences`，
+但引号里连着的几句按句断开（下一句的开引号归下一句），依据在引号里别的句子时并集规则照样带上。
+
 ## 一道单空题（接口里的形状）
 
 | 字段 | 内容 |
@@ -69,7 +74,9 @@ UTF-16 区间，给讲评高亮；teachingNote 新格式讲评里没有，是 nu
    都没有可做宽度的直接 `review` + `passage`（tier `passage`），不进题库。
 
 review 由 Agent 处理，三种出路：`accept-alt`（另一个答案也算对，写进 extraAnswers，题面 multipleAnswers）、
-`expand`（换更宽的宽度能消歧）、`reject`（`rejected`，不出题）；另有 `keep`（裁决判成立、Agent 复核认为不成立，维持原答案）。人只抽检。没处理完的 review 写回时 tier 是 `review-pending`，不出给会员。
+`expand`（换更宽的宽度：回到盲做，两个模型在新宽度上都对才 `ready`；没过就只能 accept-alt 或 reject）、`reject`（`rejected`，不出题）；
+另有 `keep`（裁决判成立、Agent 复核认为不成立，维持原答案），只限两种规则：`hint-copied`（那个答案是提示词原样照抄）、
+`form-violation`（违反题型要求：给了提示词没变形、无提示词处填了两个以上的词），理由必填。keep 和 accept-alt 的题全部进人工抽检名单（summary 里列出）。人只抽检。没处理完的 review 写回时 tier 是 `review-pending`，不出给会员。
 
 1. `node scripts/import-pipeline/review.mjs grammar-blank-qc-queue --out queue.json`
 2. `qc.mjs blind --queue queue.json --state state.json --out blind.jsonl`，两个模型各做一份

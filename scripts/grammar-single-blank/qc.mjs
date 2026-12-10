@@ -23,7 +23,8 @@
 //     读裁决 {"id","valid","reason"}。
 //   node scripts/grammar-single-blank/qc.mjs review-export --queue q --state s --out review.json
 //   node scripts/grammar-single-blank/qc.mjs resolve --queue q --state s --decisions d.jsonl --by <Agent 名>
-//     Agent 的处理 {"id","action":"accept-alt"|"expand"|"keep"|"reject","answers"?:[],"expand"?:1,"note"}。
+//     Agent 的处理 {"id","action":"accept-alt"|"expand"|"keep"|"reject","answers"?:[],"expand"?:1,"rule"?:"hint-copied"|"form-violation","note"}。
+//     expand 会回到盲做：重新 blind → grade，两个模型在新宽度上都对才 ready，否则回 review（只能 accept-alt / reject）。
 //   node scripts/grammar-single-blank/qc.mjs summary --queue q --state s --out summary.md [--sample 30 --seed 1]
 //   node scripts/grammar-single-blank/qc.mjs result --queue q --state s --out qc-upload.json
 //     出写回文件；上传用 node scripts/import-pipeline/review.mjs push-grammar-blank-qc --file qc-upload.json。
@@ -71,6 +72,11 @@ export function gradeRound(entry, state, picks) {
   })
   const rounds = [...state.rounds, ...round]
   const correct = round.filter(pick => pick.correct).length
+  // Agent 选的更宽宽度：两个模型都对才 ready，否则回 review（只能 accept-alt 或 reject）。
+  if (state.agentExpand) {
+    if (correct === 2) return { ...state, rounds, agentExpand: false, phase: 'done', tier: 'review-expand', done: { status: 'ready', expand: stage.expand } }
+    return { ...state, rounds, agentExpand: false, phase: 'review', reason: 'expand-failed', candidate: round.find(pick => !pick.correct)?.answer ?? state.candidate }
+  }
   if (correct === 2) return { ...state, rounds, phase: 'done', tier: 'both-correct', done: { status: 'ready', expand: stage.expand } }
   if (correct === 1) return { ...state, rounds, phase: 'judge', candidate: round.find(pick => !pick.correct).answer }
   // 都错：扩一句后两个模型的答案都和上一轮一样就停。
@@ -89,7 +95,9 @@ export function applyJudge(entry, state, { model, valid, reason }) {
   return { ...state, judge, phase: 'review', reason: 'alt-valid' }
 }
 
-/** Agent 处理 review：accept-alt / expand / reject。 */
+export const KEEP_RULES = Object.freeze(['hint-copied', 'form-violation'])
+
+/** Agent 处理 review：accept-alt / expand / keep / reject。 */
 export function applyDecision(entry, state, decision) {
   const expand = entry.stages[state.stage]?.expand ?? 'passage'
   const note = String(decision.note ?? '').slice(0, 300) || null
@@ -98,15 +106,21 @@ export function applyDecision(entry, state, decision) {
     if (!answers.length) throw new Error(`${entry.fingerprint}: accept-alt 要给 answers`)
     return { ...state, extraAnswers: answers, phase: 'done', tier: 'review-accept-alt', note, done: { status: 'ready', expand } }
   }
+  // 换更宽的宽度：不能只凭 Agent 读着觉得能消歧，回到盲做，两个模型在新宽度上都对才 ready（Fable 12:52 PT）。
   if (decision.action === 'expand') {
-    if (!entry.stages.some(stage => stage.expand === decision.expand)) throw new Error(`${entry.fingerprint}: 没有宽度 ${decision.expand}`)
-    return { ...state, phase: 'done', tier: 'review-expand', note, done: { status: 'ready', expand: decision.expand } }
+    if (state.reason === 'expand-failed') throw new Error(`${entry.fingerprint}: 扩过一次没通过，只能 accept-alt 或 reject`)
+    const stage = entry.stages.findIndex(item => item.expand === decision.expand)
+    if (stage < 0) throw new Error(`${entry.fingerprint}: 没有宽度 ${decision.expand}`)
+    return { ...state, phase: 'blind', stage, agentExpand: true, note }
   }
-  // 裁决判「也成立」但 Agent 复核认为不成立（例如提示词原样照抄）：维持原答案，ready。
+  // keep：裁决判「也成立」，但那个答案是提示词原样照抄，或违反题型要求（给了提示词却没变形、无提示词处填了两个以上的词）：
+  // 维持原答案，ready。只限这两种，理由必填（Fable 12:52 PT）。
   if (decision.action === 'keep') {
     if (state.reason !== 'alt-valid') throw new Error(`${entry.fingerprint}: keep 只用于裁决判成立的题`)
+    if (!KEEP_RULES.includes(decision.rule)) throw new Error(`${entry.fingerprint}: keep 要给 rule：${KEEP_RULES.join(' / ')}`)
+    if (!note) throw new Error(`${entry.fingerprint}: keep 要写理由 note`)
     if (expand === 'passage') throw new Error(`${entry.fingerprint}: 需整篇的题不能 keep`)
-    return { ...state, phase: 'done', tier: 'review-keep', note, done: { status: 'ready', expand } }
+    return { ...state, phase: 'done', tier: 'review-keep', note: `${decision.rule}: ${note}`.slice(0, 300), done: { status: 'ready', expand } }
   }
   if (decision.action === 'reject') return { ...state, phase: 'done', tier: 'review-rejected', note, done: { status: 'rejected', expand } }
   throw new Error(`${entry.fingerprint}: action 应为 accept-alt / expand / keep / reject`)
@@ -295,6 +309,14 @@ function main() {
       const stage = entry.stages.find(item => item.expand === value.done.expand) ?? entry.stages[value.stage]
       const extra = value.extraAnswers.length ? `；加的可接受答案：${value.extraAnswers.join(' / ')}` : ''
       lines.push(`${index + 1}. ${blindText(stage.stem)}`, `   - 答案：${entry.answers.join(' / ')}${extra}；${entry.facetKey} · ${entry.route ?? '—'}；宽度 ${value.done.expand}；${value.tier}`)
+    })
+    // keep 和 accept-alt 的题全部进人工抽检名单（Fable 12:52 PT）。
+    const spot = queue.items.filter(entry => ['review-keep', 'review-accept-alt'].includes(state[entry.fingerprint].tier))
+    lines.push('', `## 人工抽检名单（keep / accept-alt，${spot.length} 道）`, '')
+    spot.forEach((entry, index) => {
+      const value = state[entry.fingerprint]
+      const stage = entry.stages.find(item => item.expand === value.done.expand) ?? entry.stages[value.stage]
+      lines.push(`${index + 1}. ${blindText(stage.stem)}`, `   - ${value.tier}；答案：${entry.answers.join(' / ')}${value.extraAnswers.length ? `；加：${value.extraAnswers.join(' / ')}` : ''}；裁决：${value.judge ? `${value.judge.answer} ${value.judge.valid ? '成立' : '不成立'}（${value.judge.reason}）` : '—'}；理由：${value.note ?? '—'}`)
     })
     writeFileSync(required('--out'), `${lines.join('\n')}\n`)
     console.log(JSON.stringify(stats))

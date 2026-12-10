@@ -140,7 +140,9 @@ const CONTINUES = /^\s*(?:[\p{Ll},;:)\]}]|\p{L}\.(?=[\s,;:]|$))/u
 const ENDS_WITH_INITIAL = /(?:^|[^\p{L}])\p{L}\.\s*$/u
 export function blankSentences(text) {
   const out = []
-  for (const sentence of analysisSentences(text)) {
+  // 引号里的几句按句断开（Fable 12:52 PT）：共享断句会把引号里连着的几句并成一句，题面偏长；
+  // 双引号换成等长空格再断句，位置不变。依据在引号里别的句子时，并集规则照样把那句带上。
+  for (const sentence of analysisSentences(text.replace(/[“”"]/g, ' '))) {
     if (!sentence.text.trim()) continue
     const previous = out.at(-1)
     const next = text.slice(sentence.start, sentence.end)
@@ -149,6 +151,15 @@ export function blankSentences(text) {
       continue
     }
     out.push({ start: sentence.start, end: sentence.end })
+  }
+  // 下一句的开引号断句时会留在上一句末尾（「said Mrs. Brown. “」）：挪回下一句开头。
+  for (let index = 0; index + 1 < out.length; index += 1) {
+    const opener = /(^|\s)[“"]\s*$/.exec(text.slice(out[index].start, out[index].end))
+    if (!opener) continue
+    const at = out[index].start + opener.index + opener[1].length
+    if (at <= out[index].start) continue
+    out[index].end = at
+    out[index + 1].start = at
   }
   return out
 }
