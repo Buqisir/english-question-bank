@@ -119,6 +119,13 @@ for (const answer of Object.values(withListening.answerKey?.answers ?? {}).map(e
 }
 assert.ok(html.includes('练习用答题卡'))
 assert.equal(html.includes('请勿在此处作答'), false)
+assert.match(html, /<body class="color-ink"/)
+// 原卡红粉 is an opt-in colour, the layout is unchanged.
+const red = buildAnswerSheetModel(withListening, { color: 'red' })
+assert.equal(red.color, 'red')
+assert.match(buildAnswerSheetHtml(red), /<body class="color-red"/)
+assert.equal(buildAnswerSheetModel(withListening, { color: 'pink' }).color, 'ink')
+assert.deepEqual(packAnswerSheet(red).fit, packAnswerSheet(national).fit)
 assert.match(html, /data-line-pitch="10" data-compact="true"/)
 console.log('PASS answer sheet HTML: practice wording only, no answers')
 
