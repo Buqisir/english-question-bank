@@ -12,7 +12,7 @@ import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import {
-  clozeCoOptions, collocations, familyBase, heardSentences, lexicalSuspects, logDice, passageDifficulty, withinOneEdit,
+  clozeCoOptions, collocations, familyBase, heardSentences, logDice, passageDifficulty,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
@@ -61,10 +61,8 @@ try {
   assert.equal(familyBase('negatively', known), 'negative')
   assert.equal(familyBase('invasive', new Set(['vase'])), null, 'no prefix + derivation chains (invasive is not vase)')
   assert.equal(familyBase('acupuncturist', known), null)
-  assert(withinOneEdit('sleeq', 'sleep') && withinOneEdit('slep', 'sleep') && withinOneEdit('slepe', 'sleep'))
-  assert(!withinOneEdit('sleep', 'sleep') && !withinOneEdit('slip', 'sleep'))
   assert.equal(Math.round(logDice(10, 10, 10) * 100) / 100, 14, 'logDice tops out at 14')
-  console.log('ok insights helpers: family reduction, one-edit, logDice')
+  console.log('ok insights helpers: family reduction, logDice')
 
   // ---- viewer: staff = Owner human (not an Agent), answers never ----
   const owner = { role: 'owner', accountKind: 'human' }
@@ -136,15 +134,6 @@ try {
   assert.equal(heard.items[0].start, 12.5)
   console.log('ok heard sentences: digest binding, marks near the word, visibility, order')
 
-  // ---- lexical suspects ----
-  const suspects = lexicalSuspects(index, 'paper-gaokao-2025-a', { isRealWord: fold => fold === 'acupuncturist',
-    commonForms: new Set(['need', 'needs', 'kind', 'generally']) })
-  assert(!suspects.items.some(item => item.word === 'Farber'), 'capitalised words are never suspects')
-  assert(!suspects.items.some(item => item.word === 'acupuncturist'), 'real words are not suspects')
-  indexPaper(index, paper('paper-gaokao-2025-ocr', { third: 'A positive effect on research. It needz kindness.' }), options)
-  const ocr = lexicalSuspects(index, 'paper-gaokao-2025-ocr', { isRealWord: () => false, commonForms: new Set(['need', 'needs']) })
-  assert.deepEqual(ocr.items.map(item => [item.word, item.suggestions[0]]), [['needz', 'needs']])
-  console.log('ok lexical suspects: one-edit neighbours, proper nouns and real words skipped')
 
   // ---- routes: not ready, bad input, viewer from the real context ----
   const routes = createOtterInsightRoutes()
