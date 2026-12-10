@@ -133,3 +133,16 @@ export function RowList({ itemSelector = ".eqb-row[data-row='action']", board = 
     </FluidHoverList>
   )
 }
+
+export type RowTagTone = 'plain' | 'accent'
+
+/**
+ * 行尾动作标签（2026-12-10，个人空间首页「今天」起用）：整行已经是链接，行尾这几个字只是告诉人点下去做什么（「继续」「听写」），
+ * 是展示用的 <span>，不是按钮——<a> 里不能再套按钮，读屏名字在整行目标的 label 里。
+ * - plain：13/500 墨字。
+ * - accent：雾薄荷底配墨字（7.89:1），胶囊。一页最多一个（全页唯一的点睛），给最该先做的那一行；
+ *   以后「今天」里生词复习、老师布置的行都用它，不在页面里各写一套色值。
+ */
+export function RowTag({ tone = 'plain', children }: { tone?: RowTagTone; children: ReactNode }) {
+  return <span className="eqb-row-tag" data-tone={tone}>{children}</span>
+}
