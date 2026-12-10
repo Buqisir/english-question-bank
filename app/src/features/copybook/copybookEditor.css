@@ -273,7 +273,7 @@
 @media (max-width: 760px) {
   .copybook-desk {
     display: block;
-    padding: var(--eqb-space-3) var(--eqb-space-3) 180px;
+    padding: var(--eqb-space-3) var(--eqb-space-3) calc(var(--eqb-docked-sheet-height, 160px) + var(--eqb-space-4));
   }
 
   .copybook-paper {
@@ -317,11 +317,9 @@
     border: 1px solid var(--eqb-color-border);
   }
 
-  /* 提示条放到面板上方的顶部，不挡面板里的键。 */
+  /* 提示条浮在停靠面板上沿之上，不挡面板里的键（面板高度由 DockedSheet 写进 --eqb-docked-sheet-height）。 */
   .eqb-toast-region:has(> .copybook-toast) {
-    top: calc(56px + env(safe-area-inset-top, 0px));
-    bottom: auto;
-    align-items: start;
+    bottom: calc(var(--eqb-docked-sheet-height, 160px) + var(--eqb-space-3));
   }
 
   .copybook-sheet-body {

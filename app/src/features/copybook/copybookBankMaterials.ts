@@ -11,6 +11,7 @@
 import type { CopybookBlock, CopybookSourcePart } from '../../../../shared/copybook/copybookRecipe.mjs'
 import { cleanPaperSourceText } from '../../../../shared/copybook/copybookRecipe.mjs'
 import { continuationEssayDisplayText } from '../../../../shared/writing/continuationAnalysis.mjs'
+import { groupDisplayName } from '../../domain/groupDisplayName.ts'
 import { paperSliceUrl } from '../../auth/paperBrowseBoot.ts'
 import { apiErrorFromResponse, apiFetch } from '../../services/httpClient.ts'
 
@@ -98,7 +99,7 @@ export function materialsFromSlice(payload: SlicePayload, groupIds: string[], wr
     const passage = paragraphs.join('\n')
     if (passage && group.groupType === 'reading') {
       result.push({
-        key: `${groupId}:passage`, groupId, part: 'passage', kind: group.title || '原文', title: paragraphs[0].slice(0, 60), text: passage,
+        key: `${groupId}:passage`, groupId, part: 'passage', kind: groupDisplayName({ groupType: 'reading', title: group.title }), title: paragraphs[0].slice(0, 60), text: passage,
         presets: [{ layout: 'copy' }],
       })
     }
