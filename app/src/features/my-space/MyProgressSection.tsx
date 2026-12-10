@@ -16,7 +16,7 @@ import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { SkillBar, SkillBarList } from '../../shared-ui/SkillBar.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
-import { ChevronDown } from '../../icons'
+import { ArrowRight, ChevronDown } from '../../icons'
 import { MISTAKES_NOTEBOOK_ID } from '../listening-notebook/mistakesRoute'
 import { SKILL_BAR_MIN_ATTEMPTS, weakestStemType, type ListeningProgress } from './progressModel'
 import './myProgressSection.css'
@@ -88,8 +88,9 @@ export function MyProgressSection({ listening, loading = false, onNavigate }: My
                     minAttempts={SKILL_BAR_MIN_ATTEMPTS}
                     action={weakest?.id === item.id ? (
                       <ButtonLink
-                        tone="subtle"
-                        size="sm"
+                        tone="strong"
+                        size="md"
+                        icon={<ArrowRight size={16} />}
                         href={mistakesHref}
                         aria-label={`看错题：${item.label}`}
                         onClick={event => {
