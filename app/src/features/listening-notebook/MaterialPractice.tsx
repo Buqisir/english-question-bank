@@ -45,6 +45,23 @@ function useWide() {
   )
 }
 
+/** 一次练习的编号和开始时间（数据底座按 id 去重）。 */
+function newSession() {
+  const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
+    : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`
+  return { id, startedAt: new Date().toISOString() }
+}
+
+/** 核对时这一次练习的情况（数据底座 practice_sessions；入口和题本由页面补）。 */
+export type CheckedSession = {
+  id: string
+  startedAt: string
+  /** 作答阶段从头播了几遍整段。 */
+  plays: number
+  unlimited: boolean
+  device: 'wide' | 'narrow'
+}
+
 function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   try {
     const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null')
@@ -64,8 +81,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
   onAudio: (node: HTMLAudioElement | null) => void
   refreshAudio?: () => void
   audioBlocked: boolean
-  /** 核对答案时（不含「不作答直接看」）：每题选的字母，没选的是 null。 */
-  onChecked?: (attempts: { entry: MaterialEntry; choice: string | null }[]) => void
+  /** 核对答案时（不含「不作答直接看」）：每题选的字母，没选的是 null；session 是这一次练习。 */
+  onChecked?: (attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) => void
   /** 有错题时，在题目下面放「再练同类」。 */
   similar?: (seed: SimilarSeed) => ReactNode
   /** 分享页：答案、原文和讲评要交了作答才取（体检 S13）；没有「不作答直接看」。 */
@@ -78,7 +95,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
   const material = first.material?.segmentId === first.audio.segmentId ? first.material : null
   const sentences = material?.sentences
   const [state, dispatch] = useReducer(materialPracticeReducer, undefined, () => initialMaterialPractice(
-    entries.map(entry => memory.get(keyFor(entry)) ?? readAnswer(keyFor(entry), entry))))
+    entries.map(entry => memory.get(keyFor(entry)) ?? readAnswer(keyFor(entry), entry)), newSession()))
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [failed, setFailed] = useState(false)
   const reviewHint = useRef<HTMLSpanElement>(null)
@@ -125,6 +142,14 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
     }
   }, [audio, phase, first.audio.endSeconds])
 
+  // 作答阶段从头播一遍整段，记一遍（数据底座的 plays）。暂停后接着播不算。
+  useEffect(() => {
+    if (!audio || phase !== 'answer') return
+    const count = () => { if (audio.currentTime <= first.audio.startSeconds + 1) dispatch({ type: 'played' }) }
+    audio.addEventListener('play', count)
+    return () => audio.removeEventListener('play', count)
+  }, [audio, phase, first.audio.startSeconds])
+
   // 解析阶段：点了某题会把原文停在它的证据句上（暂停跟随）。一按播放就重新跟上正在读的句子，
   // 不然手机半屏里看到的是证据句，听到的却是开头，还得自己找「回到当前句」。
   useEffect(() => {
@@ -163,7 +188,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
     if (checking) {
       onChecked?.(entries.map((entry, index) => ({
         entry, choice: entry.question.options.find(option => option.optionId === answers[index].choice)?.label ?? null,
-      })))
+      })), { ...state.session, unlimited: state.unlimited, device: wide ? 'wide' : 'narrow' })
     }
     dispatch({ type: 'openReview', checking })
   }
@@ -179,7 +204,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
 
   function redo() {
     audio?.pause()
-    dispatch({ type: 'redo' })
+    dispatch({ type: 'redo', session: newSession() })
   }
 
   // 这两个会进子组件 effect 的依赖，要稳定。
