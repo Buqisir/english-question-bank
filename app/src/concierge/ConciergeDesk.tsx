@@ -43,7 +43,9 @@ import {
   applyConciergeFilters,
   buildFacetedFilterOptions,
   type ConciergeFilters,
+  type VocabBands,
 } from './filters.ts'
+import { useGroupDifficulty } from '../services/groupDifficulty.ts'
 import type {
   ConciergeRetrievalActions,
   ConciergeRetrievalView,
@@ -122,13 +124,14 @@ const ROTATING_PLACEHOLDERS = [
 const DEFAULT_FEED_PAGE_SIZE = 4
 
 /** UI 门面刀 F2 — muted dimension labels in front of each chip row. */
-const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup', string> = {
+const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup' | 'vocabBand', string> = {
   groupType: '题型',
   year: '年份',
   month: '月份',
   region: '地区',
   sourceType: '来源',
   topicGroup: '主题',
+  vocabBand: '词汇难度',
 }
 
 /**
@@ -138,8 +141,9 @@ const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sour
  * content is the star, don't 堆筛选控件). An active region/source filter pins
  * the full set open so a selection is never hidden.
  */
-const DEFAULT_FILTER_DIMS = ['groupType', 'year', 'month', 'topicGroup'] as const
-const ALL_FILTER_DIMS = ['groupType', 'year', 'month', 'topicGroup', 'region', 'sourceType'] as const
+// 词汇难度（易/中/难）紧跟题型：老师按题型挑完最常接着看难度。没有难度数据时这一行没有选项，自动不出。
+const DEFAULT_FILTER_DIMS = ['groupType', 'vocabBand', 'year', 'month', 'topicGroup'] as const
+const ALL_FILTER_DIMS = ['groupType', 'vocabBand', 'year', 'month', 'topicGroup', 'region', 'sourceType'] as const
 
 /**
  * Restart cut ⑤ — a non-empty result set is "all weak" when every hit only
@@ -233,6 +237,12 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 篇章」candidate's groupId to a full QuestionGroupCard — same map App.tsx
   // builds for PaperBrowsePage, recomputed here from the `questionGroups`
   // prop this component already receives (defaultFeed's data source).
+  // 词汇难度（獭獭词典第二档）：groupId → 档位，另取一张表；取不到是 null，「词汇」这行不出。
+  const groupDifficulty = useGroupDifficulty()
+  const vocabBands = useMemo<VocabBands>(
+    () => groupDifficulty ? new Map([...groupDifficulty].map(([id, item]) => [id, item.band])) : null,
+    [groupDifficulty],
+  )
   const questionGroupById = useMemo(
     () => new Map(questionGroups.map((group) => [group.id, group])),
     [questionGroups],
@@ -333,6 +343,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     if (sourceType) next.sourceType = sourceType
     const topicGroup = params.get('f.topicGroup')
     if (topicGroup) next.topicGroup = topicGroup
+    const vocabBand = params.get('f.vocabBand')
+    if (vocabBand && /^(?:easy|medium|hard)$/.test(vocabBand)) next.vocabBand = vocabBand
     return next
   })
 
@@ -352,6 +364,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         region: 'f.region',
         sourceType: 'f.sourceType',
         topicGroup: 'f.topicGroup',
+        vocabBand: 'f.vocabBand',
       } as const
       for (const [dim, param] of Object.entries(FILTER_PARAM_BY_DIM)) {
         const value = filters[dim as keyof ConciergeFilters]
@@ -379,8 +392,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     return Array.from(byId.values())
   }, [liveHits])
   const filterOptions = useMemo(
-    () => buildFacetedFilterOptions(questionGroups, filters, searchHitGroups ?? questionGroups),
-    [questionGroups, filters, searchHitGroups],
+    () => buildFacetedFilterOptions(questionGroups, filters, searchHitGroups ?? questionGroups, vocabBands),
+    [questionGroups, filters, searchHitGroups, vocabBands],
   )
   const hasActiveFilters =
     filters.groupType !== undefined ||
@@ -389,7 +402,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.yearBefore !== undefined ||
     filters.region !== undefined ||
     filters.sourceType !== undefined ||
-    filters.topicGroup !== undefined
+    filters.topicGroup !== undefined ||
+    filters.vocabBand !== undefined
   // home-blank 硬契约 — showListSurface invariant:
   //   showListSurface = browseActive || anyFilterActive || state.kind !== 'empty'
   // !showListSurface ⇔ the pure-blank static stage (no feed, no chips, no
@@ -468,12 +482,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.region,
     filters.sourceType,
     filters.topicGroup,
+    filters.vocabBand,
   ].filter((value) => value !== undefined).length
   // Collapsed-state active chip summary — reuses the same faceted option
   // labels the open filter panel already computes, just picked out for the
   // currently-active dimensions.
   const activeFilterEntries = useMemo(() => {
-    const dims = ['groupType', 'year', 'month', 'region', 'sourceType', 'topicGroup'] as const
+    const dims = ['groupType', 'vocabBand', 'year', 'month', 'region', 'sourceType', 'topicGroup'] as const
     return dims
       .filter((dim) => filters[dim] !== undefined)
       .map((dim) => {
@@ -571,8 +586,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // paper-bucketing/sorting rules stay exactly as buildDefaultFeed already
   // defines them — this cut only narrows the input set.
   const filteredQuestionGroups = useMemo(
-    () => applyConciergeFilters(questionGroups, filters),
-    [questionGroups, filters],
+    () => applyConciergeFilters(questionGroups, filters, vocabBands),
+    [questionGroups, filters, vocabBands],
   )
   const defaultFeed = useMemo(
     () => (showFeed ? buildDefaultFeed(filteredQuestionGroups) : []),
@@ -611,10 +626,10 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const filteredPaperResults = useMemo(() => {
     if (!hasActiveFilters) return paperResults
     const filteredHits = liveHits.filter(
-      (hit) => applyConciergeFilters([hit.group], filters).length > 0,
+      (hit) => applyConciergeFilters([hit.group], filters, vocabBands).length > 0,
     )
     return aggregatePaperResults(filteredHits)
-  }, [paperResults, filters, hasActiveFilters, liveHits])
+  }, [paperResults, filters, hasActiveFilters, liveHits, vocabBands])
 
   // home-blank 硬契约 — placeholder 轮换: only in the pure-blank static stage
   // (!showListSurface), only while the input isn't focused, only outside
