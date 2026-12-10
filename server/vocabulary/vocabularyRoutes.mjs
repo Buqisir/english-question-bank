@@ -1,7 +1,6 @@
 import { defineRoute } from '../router/index.mjs'
 import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
 import archiver from 'archiver'
-import { readFileSync } from 'node:fs'
 import {
   createVocabularyPrintJob,
   deleteVocabularyPrintJob,
@@ -55,7 +54,6 @@ import {
 } from './vocabularyStore.mjs'
 
 const VOCABULARY_MATERIAL_KINDS = ['cards', 'dictation', 'answer', 'handwriting']
-const HENGSHUI_FONT_BYTES = readFileSync(new URL('./assets/shuyao-hengshui.ttf', import.meta.url))
 
 function decodePathPart(raw) {
   try {
@@ -166,7 +164,7 @@ function selectVocabularyPrintEntries(payload, rawEntryIds) {
   if (!Array.isArray(rawEntryIds)) return payload
   const selectedEntryIds = [...new Set(rawEntryIds.map((value) => String(value ?? '').trim()).filter(Boolean))]
   if (!selectedEntryIds.length || selectedEntryIds.length > 3000) {
-    throw new VocabularyStoreError('练字纸必须选择1–3000个单词。', 400, 'invalid_vocabulary_handwriting_selection')
+    throw new VocabularyStoreError('字帖必须选择1–3000个单词。', 400, 'invalid_vocabulary_handwriting_selection')
   }
   const requested = new Set(selectedEntryIds)
   const sourceEntries = payload.vocabularySet.entries
@@ -177,7 +175,7 @@ function selectVocabularyPrintEntries(payload, rawEntryIds) {
     return true
   })
   if (selectedEntries.length !== requested.size) {
-    throw new VocabularyStoreError('练字纸所选单词不属于当前资料。', 400, 'invalid_vocabulary_handwriting_entries')
+    throw new VocabularyStoreError('字帖所选单词不属于当前资料。', 400, 'invalid_vocabulary_handwriting_entries')
   }
   const sourceSections = payload.sections?.length
     ? payload.sections
@@ -250,7 +248,7 @@ function vocabularyPdfFileName(title, entryCount, accent, kind = 'cards', handwr
     return `${exportTitle}-听写纸-${entryCount}词-${accent === 'american' ? '美式' : '英式'}.pdf`
   }
   if (kind === 'handwriting') {
-    return `${exportTitle}-衡水体练字纸${handwritingMode === 'single' ? '-每词1遍' : ''}-${entryCount}词.pdf`
+    return `${exportTitle}-衡水体字帖${handwritingMode === 'single' ? '-每词1遍' : ''}-${entryCount}词.pdf`
   }
   return `${safeTitle}${countSuffix}-${accent === 'american' ? '美式' : '英式'}.pdf`
 }
@@ -530,15 +528,6 @@ export function createVocabularyRoutes() {
       context.sendJson(response, 200, { printJob })
     }),
 
-    defineRoute('GET', /^\/api\/vocabulary\/print-assets\/hengshui\.ttf$/, ({ response, context }) => {
-      context.resolveDataUserId(context)
-      response.writeHead(200, {
-        'cache-control': 'private, max-age=86400',
-        'content-length': HENGSHUI_FONT_BYTES.length,
-        'content-type': 'font/ttf',
-      })
-      response.end(HENGSHUI_FONT_BYTES)
-    }),
 
     defineRoute('POST', /^\/api\/vocabulary\/combined-pdf$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)

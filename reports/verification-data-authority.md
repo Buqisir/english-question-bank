@@ -58,9 +58,11 @@ The supplied historical thread
 did **not** establish that grant: it distinguished CSS font stacks and
 `standards/paper-canonical/rendering/times-compatible-metrics-v1.json` font
 fingerprints from licenses. Neither proves Times New Roman/Songti web-font
-redistribution. `server/vocabulary/assets/shuyao-hengshui.ttf` is a different
-vocabulary font, without a discovered accompanying grant; its presence cannot
-authorize other fonts. The historical shared-paper-layout spec cited in that
+redistribution. The vocabulary handwriting font that used to live at
+`server/vocabulary/assets/shuyao-hengshui.ttf` had no discovered accompanying
+grant; on 2026-12-10 it was replaced by the MIT-licensed copybook fonts in
+`app/public/fonts/copybook/` (license and provenance there). Neither authorizes
+other fonts. The historical shared-paper-layout spec cited in that
 thread is absent from this checkout and is not used as current authority.
 
 `docs/cuts/import-format-capabilities/spec.md` separates technical processing
