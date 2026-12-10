@@ -2456,11 +2456,16 @@ export async function walkRepairLoop({ firstRevision, walk: walkOnce, repairRead
     }
     const before = readFindings(walk.findings)
     walk = await walkOnce(`walk-${round}`, repaired.revisionId)
-    const diff = compareWalkRounds(before, readFindings(walk.findings))
+    const after = readFindings(walk.findings)
+    const diff = compareWalkRounds(before, after)
     rounds.push({ round, fromRevisionId: revisionId, revisionId: repaired.revisionId,
       fixed: diff.fixed.length, remaining: diff.remaining.length, regressions: diff.regressions.length })
     tell(`第 ${round} 轮返修 ${revisionId} → ${repaired.revisionId}：复查修好 ${diff.fixed.length} 条，还在 ${diff.remaining.length} 条，新冒出 ${diff.regressions.length} 条。`)
     revisionId = repaired.revisionId
+    // Another round only helps if something is left that repair has not already declined:
+    // what it skipped stays skipped on the same evidence (太原二模 2026-12-10, round 2 changed nothing).
+    const declined = new Set((repaired.skipped || []).map((item) => item.key))
+    if (after.findings.filter((f) => f.route === 'repair').every((f) => declined.has(f.key))) break
   }
   return { walk, revisionId, rounds }
 }

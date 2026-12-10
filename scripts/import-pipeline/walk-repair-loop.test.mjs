@@ -41,6 +41,19 @@ test('repairs, walks the new revision, and stops once nothing is left to repair'
   assert.deepEqual(rounds, [{ round: 1, fromRevisionId: 'rev-0', revisionId: 'rev-1', fixed: 2, remaining: 0, regressions: 0 }])
 })
 
+test('no second round when repair already declined everything that is left', async () => {
+  const { calls, options } = rig({ 'rev-0': [quote, dash], 'rev-1': [dash] })
+  const dashKey = buildWalkFindings({ paperId: 'p', rows: [dash] }).findings[0].key
+  options.repair = async (round, findings, from) => {
+    calls.push(`repair-${round}:${from}`)
+    return { revisionId: `rev-${round}`, softPublished: true, fixed: [], skipped: [{ key: dashKey, reason: 'no rule' }] }
+  }
+  const { revisionId, rounds } = await walkRepairLoop(options)
+  assert.deepEqual(calls, ['walk:rev-0', 'repair-1:rev-0', 'walk-1:rev-1'])
+  assert.equal(revisionId, 'rev-1')
+  assert.equal(rounds.length, 1)
+})
+
 test('two rounds at most, then the paper goes to the Owner', async () => {
   const { calls, options } = rig({ 'rev-0': [quote, dash], 'rev-1': [dash], 'rev-2': [dash] })
   const { revisionId, rounds, walk } = await walkRepairLoop(options)
