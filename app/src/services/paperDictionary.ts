@@ -227,3 +227,67 @@ export async function requestPaperDictionarySense(
   if (!data?.status) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
   return data
 }
+
+// 本卷词汇（獭獭第五期第一档）：一份卷里值得教的词，分六类。考点（答案派生）只给能看答案的人。
+export type PaperVocabularyCategory = 'newSense' | 'cloze' | 'lowFrequency' | 'phrase' | 'outOfSyllabus' | 'grammar'
+
+export type PaperVocabularyKeyword = {
+  kind: 'cloze' | 'grammarFill' | 'grammarFillPrompt'
+  number: number | null
+  prompt: string | null
+  surface: string
+}
+
+export type PaperVocabularyItem = {
+  entryId: string
+  /** 卷面上词典里没有的词（超纲词占位，还没有词条）。 */
+  stray?: boolean
+  headword: string
+  kind: 'word' | 'phrase'
+  ipa: Accents | null
+  categories: PaperVocabularyCategory[]
+  stage: 'high' | 'mid' | 'low' | null
+  level: string | null
+  /** source 'paper'：卷面括注（超纲词）。 */
+  gloss: { pos: string; glossZh: string; senseId: string | null; source?: 'paper' } | null
+  curriculumMeanings: string[]
+  newSense: { senseId: string; pos: string; glossZh: string; counts: { gaokao: number; mock: number } } | null
+  keywords: PaperVocabularyKeyword[]
+  hits: number
+  functionWord: boolean
+  defaultSelected: boolean
+  dictation: boolean
+  position: number
+  papers: number | null
+  counts: { gaokao: number; mock: number }
+  example: {
+    text: string
+    ranges: [start: number, end: number][]
+    groupId: string
+    paragraphId: string | null
+    questionId: string | null
+    label: string
+  } | null
+}
+
+export type PaperVocabulary = {
+  schema: 'paper-vocabulary-v1'
+  ruleVersion: string
+  answersIncluded: boolean
+  paper: { paperId: string; versionName: string | null; title: string | null; shortTitle: string | null; tier: string | null; year: number | null }
+  counts: Record<PaperVocabularyCategory, number>
+  items: PaperVocabularyItem[]
+}
+
+export async function fetchPaperVocabulary(paperId: string, version: string | null, signal: AbortSignal): Promise<PaperVocabulary | null> {
+  const params = new URLSearchParams(version ? { version } : {})
+  const query = params.size ? `?${params}` : ''
+  const response = await apiFetch(`/api/paper-dictionary/papers/${encodeURIComponent(paperId)}/vocabulary${query}`, { signal })
+  if (response.status === 404) {
+    const error = await apiErrorFromResponse(response)
+    if (error.code === 'PAPER_VOCABULARY_NOT_INDEXED') return null
+    throw error
+  }
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<PaperVocabulary>(response)
+}

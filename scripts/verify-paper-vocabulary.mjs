@@ -1,0 +1,199 @@
+#!/usr/bin/env node
+// 本卷词汇（paper-vocabulary-v1）规则和答案隔离的检查：用合成数据，不读生产、不读大文件。
+import {
+  blankExample,
+  buildPaperVocabulary,
+  isFunctionWord,
+  markBlanks,
+  paperVocabularyViewer,
+  readPaperVocabulary,
+} from '../server/paper-dictionary/paperVocabulary.mjs'
+
+let failed = 0
+let passed = 0
+function check(name, condition, details = '') {
+  if (condition) passed += 1
+  else {
+    failed += 1
+    console.error(`FAIL ${name}${details ? `: ${details}` : ''}`)
+  }
+}
+
+const entries = new Map(Object.entries({
+  'w:present': { entryId: 'w:present', kind: 'word', headword: 'present', lists: ['3000'], counts: { gaokao: 40, mock: 300 },
+    senses: [
+      { senseId: 'w:present#s1', pos: 'n.', glossZh: '礼物', folded: false, counts: { gaokao: 20, mock: 100 } },
+      { senseId: 'w:present#s2', pos: 'v.', glossZh: '展示', folded: false, counts: { gaokao: 8, mock: 30 } },
+    ] },
+  'w:goal': { entryId: 'w:goal', kind: 'word', headword: 'goal', lists: ['3000'], counts: { gaokao: 30, mock: 90 },
+    senses: [{ senseId: 'w:goal#s1', pos: 'n.', glossZh: '目标', folded: false, counts: { gaokao: 30, mock: 90 } }] },
+  'w:observe': { entryId: 'w:observe', kind: 'word', headword: 'observe', lists: ['3000'], counts: { gaokao: 12, mock: 40 },
+    senses: [{ senseId: 'w:observe#s1', pos: 'v.', glossZh: '观察', folded: false, counts: { gaokao: 12, mock: 40 } }] },
+  'w:strawberry': { entryId: 'w:strawberry', kind: 'word', headword: 'strawberry', lists: ['3000'], counts: { gaokao: 2, mock: 5 },
+    senses: [{ senseId: 'w:strawberry#s1', pos: 'n.', glossZh: '草莓', folded: false, counts: { gaokao: 2, mock: 5 } }] },
+  'w:membership': { entryId: 'w:membership', kind: 'word', headword: 'membership', lists: ['3000'], counts: { gaokao: 26, mock: 50 },
+    senses: [{ senseId: 'w:membership#s1', pos: 'n.', glossZh: '会员资格', folded: false, counts: { gaokao: 26, mock: 50 } }] },
+  'w:biodiversity': { entryId: 'w:biodiversity', kind: 'word', headword: 'biodiversity', lists: [], counts: { gaokao: 3, mock: 9 },
+    senses: [{ senseId: 'w:biodiversity#s1', pos: 'n.', glossZh: '生物多样性', folded: false, counts: { gaokao: 3, mock: 9 } }] },
+  'w:according-to': { entryId: 'w:according-to', kind: 'phrase', headword: 'according to', lists: [], counts: { gaokao: 45, mock: 200 },
+    pattern: { tokens: ['according', 'to'] },
+    senses: [{ senseId: 'w:according-to#s1', pos: '短语', glossZh: '根据', folded: false, counts: { gaokao: 45, mock: 200 } }] },
+  'w:a-few': { entryId: 'w:a-few', kind: 'phrase', headword: 'a few', lists: [], counts: { gaokao: 60, mock: 300 },
+    pattern: { tokens: ['a', 'few'] },
+    senses: [{ senseId: 'w:a-few#s1', pos: '短语', glossZh: '几个', folded: false, counts: { gaokao: 60, mock: 300 } }] },
+}))
+const curriculum = new Map([
+  ['present', { headword: 'present', stage: 'high', rank: 300, level: 'initial', pos: 'n./v.', meanings: ['礼物', '现在的'] }],
+  ['goal', { headword: 'goal', stage: 'high', rank: 400, level: 'initial', pos: 'n.', meanings: ['目标'] }],
+  ['observe', { headword: 'observe', stage: 'mid', rank: 1500, level: 'required', pos: 'v.', meanings: ['观察'] }],
+  ['strawberry', { headword: 'strawberry', stage: 'low', rank: 2900, level: 'initial', pos: 'n.', meanings: ['草莓'] }],
+  ['membership', { headword: 'membership', stage: 'low', rank: 2800, level: 'elective', pos: 'n.', meanings: ['会员资格'] }],
+  ['according', { headword: 'according', stage: 'high', rank: 200, level: 'required', pos: 'adj.', meanings: ['依照'] }],
+  ['to', { headword: 'to', stage: 'high', rank: 2, level: 'initial', pos: 'prep.', meanings: ['到'] }],
+  ['a', { headword: 'a', stage: 'high', rank: 3, level: 'initial', pos: 'art.', meanings: ['一'] }],
+  ['the', { headword: 'the', stage: 'high', rank: 1, level: 'initial', pos: 'art.', meanings: ['这'] }],
+  ['report', { headword: 'report', stage: 'high', rank: 500, level: 'required', pos: 'n./v.', meanings: ['报告'] }],
+  ['use', { headword: 'use', stage: 'high', rank: 50, level: 'initial', pos: 'v./n.', meanings: ['使用'] }],
+  ['rain', { headword: 'rain', stage: 'high', rank: 600, level: 'initial', pos: 'n.', meanings: ['雨'] }],
+  ['coat', { headword: 'coat', stage: 'high', rank: 700, level: 'initial', pos: 'n.', meanings: ['外套'] }],
+  ['few', { headword: 'few', stage: 'high', rank: 90, level: 'initial', pos: 'adj.', meanings: ['很少的'] }],
+])
+const familiarity = new Map([['w:present#s1', 'familiar'], ['w:present#s2', 'new']])
+const findId = (text) => ({ observe: 'w:observe', goal: 'w:goal', use: 'w:use', the: 'w:the' })[String(text).toLowerCase()] ?? null
+
+const passage = 'They presented the results. A few people came, according to the report about biodiversity and membership. Users wore raincoats near the ridges.'
+const blocks = [
+  { blockKey: 'p1', groupId: 'group:p:reading-a', groupType: 'reading', blockKind: 'paragraph', paragraphId: 'para:1', text: passage },
+  { blockKey: 'c1', groupId: 'group:p:cloze', groupType: 'cloze', blockKind: 'paragraph', paragraphId: 'para:c1', text: 'She set big __41__ for herself. It was 13.1 miles long.' },
+  { blockKey: 'o1', groupId: 'group:p:cloze', groupType: 'cloze', blockKind: 'option', questionId: 'question:p:41#option=B', text: 'goals' },
+  { blockKey: 'g1', groupId: 'group:p:grammar', groupType: 'grammarFill', blockKind: 'paragraph', paragraphId: 'para:g1', text: 'Scientists __61__ (observe) the birds.' },
+  { blockKey: 'a1', groupId: 'group:p:grammar', groupType: 'grammarFill', blockKind: 'answer', questionId: 'question:p:61', text: 'observed' },
+]
+const sentence3 = 'Users wore raincoats near the ridges.'
+const stray = (surface, fold = surface.toLowerCase()) => {
+  const start = sentence3.indexOf(surface)
+  return { blockKey: 'p1', sentence: 3, sentenceStart: passage.indexOf(sentence3), start, end: start + surface.length, surface, fold, lemma: null }
+}
+function row(entryId, surface, extra = {}) {
+  const start = passage.indexOf(surface)
+  return { entryId, senseId: null, surface, blockKey: 'p1', groupId: 'group:p:reading-a', groupType: 'reading',
+    blockKind: 'paragraph', paragraphId: 'para:1', questionId: null, sentence: 1, start, end: start + surface.length,
+    role: 'passage', isCorrect: null, ambiguous: false, ...extra }
+}
+const occurrences = {
+  paper: { paperId: 'paper-test', title: '测试卷', shortTitle: '测试卷', tier: 'gaokao', year: 2024 },
+  blocks,
+  rows: [
+    row('w:present', 'presented', { senseId: 'w:present#s2' }),
+    row('w:a-few', 'A few'),
+    row('w:according-to', 'according to'),
+    row('w:biodiversity', 'biodiversity'),
+    row('w:membership', 'membership'),
+    row('w:strawberry', 'report', { ambiguous: true }),
+    { ...row('w:the', 'the results'), surface: 'the', end: passage.indexOf('the results') + 3 },
+    { entryId: 'w:goal', senseId: 'w:goal#s1', surface: 'goals', blockKey: 'o1', groupId: 'group:p:cloze', groupType: 'cloze',
+      blockKind: 'option', paragraphId: null, questionId: 'question:p:41#option=B', sentence: 1, start: 0, end: 5,
+      role: 'option', isCorrect: true, ambiguous: false },
+    { entryId: 'w:observe', senseId: null, surface: 'observed', blockKey: 'a1', groupId: 'group:p:grammar', groupType: 'grammarFill',
+      blockKind: 'answer', paragraphId: null, questionId: 'question:p:61', sentence: 1, start: 0, end: 8, sentenceText: 'observed',
+      role: 'answer', isCorrect: null, ambiguous: false },
+  ],
+  strays: [stray('Users', 'users'), stray('raincoats'), stray('ridges')],
+}
+entries.set('w:the', { entryId: 'w:the', kind: 'word', headword: 'the', lists: ['3000'], counts: { gaokao: 6000, mock: 9000 },
+  senses: [{ senseId: 'w:the#s1', pos: 'det.', glossZh: '这', folded: false, counts: { gaokao: 6000, mock: 9000 } }] })
+entries.set('w:use', { entryId: 'w:use', kind: 'word', headword: 'use', lists: ['3000'], counts: {}, senses: [] })
+const facts = {
+  numbers: new Map([['question:p:41', 41], ['question:p:61', 61]]),
+  groupNumbers: new Map([['group:p:cloze', new Set([41])], ['group:p:grammar', new Set([61])]]),
+  prompts: [{ questionId: 'question:p:61', groupId: 'group:p:grammar', prompt: 'observe' }],
+}
+const base = { occurrences, facts, entryById: (id) => entries.get(id) ?? null, findId, curriculum, familiarity }
+
+const withAnswers = buildPaperVocabulary({ ...base, answers: true })
+const byId = new Map(withAnswers.items.map((item) => [item.entryId, item]))
+check('schema', withAnswers.schema === 'paper-vocabulary-v1')
+check('answersIncluded', withAnswers.answersIncluded === true)
+check('newSense uses the labeled sense', byId.get('w:present')?.newSense?.senseId === 'w:present#s2', JSON.stringify(byId.get('w:present')))
+check('newSense example is bolded', JSON.stringify(byId.get('w:present')?.example?.ranges) === JSON.stringify([[5, 14]]))
+check('basic phrase dropped', !byId.has('w:a-few'))
+check('phrase kept', byId.get('w:according-to')?.categories.includes('phrase'))
+check('out of syllabus', byId.get('w:biodiversity')?.categories.includes('outOfSyllabus'))
+check('low frequency elective', byId.get('w:membership')?.categories.includes('lowFrequency'))
+check('ambiguous row skipped', !byId.has('w:strawberry'))
+check('cloze answer keyword', byId.get('w:goal')?.categories[0] === 'cloze' && byId.get('w:goal')?.keywords.some((k) => k.kind === 'cloze' && k.number === 41))
+check('cloze example fills the blank', byId.get('w:goal')?.example?.text === 'She set big goals for herself.', JSON.stringify(byId.get('w:goal')?.example))
+check('cloze example label', byId.get('w:goal')?.example?.label === '完形填空 第 41 题', byId.get('w:goal')?.example?.label)
+check('grammar answer keyword with prompt', byId.get('w:observe')?.categories.includes('grammar')
+  && byId.get('w:observe')?.keywords.some((k) => k.kind === 'grammarFill' && k.prompt === 'observe' && k.surface === 'observed'))
+check('grammar example filled', byId.get('w:observe')?.example?.text === 'Scientists observed (observe) the birds.', byId.get('w:observe')?.example?.text)
+check('function word not a category by itself', !byId.has('w:the'))
+check('default selected: required word yes', byId.get('w:observe')?.defaultSelected === true)
+check('default selected: junior cloze word no', byId.get('w:goal')?.defaultSelected === false && byId.get('w:goal')?.dictation === false)
+check('new sense junior word still selected', byId.get('w:present')?.defaultSelected === true)
+check('dictation only curriculum words', byId.get('w:membership')?.dictation === true && byId.get('w:according-to')?.dictation === false)
+check('stray: real off-list word kept as base form', byId.get('stray:ridge')?.categories[0] === 'outOfSyllabus' && byId.get('stray:ridge')?.headword === 'ridge', [...byId.keys()].join(','))
+check('stray: no invented gloss', byId.get('stray:ridge')?.gloss === null && byId.get('stray:ridge')?.dictation === false)
+check('stray: capitalised and derived forms dropped', !byId.has('stray:users') && !byId.has('stray:raincoats') && !byId.has('stray:raincoat'))
+check('paper order', withAnswers.items.findIndex((item) => item.entryId === 'w:goal') > withAnswers.items.findIndex((item) => item.entryId === 'w:present'))
+check('counts match items', Object.entries(withAnswers.counts).every(([category, count]) =>
+  withAnswers.items.filter((item) => item.categories.includes(category)).length === count))
+
+const anonymous = buildPaperVocabulary({ ...base, answers: false })
+const anonById = new Map(anonymous.items.map((item) => [item.entryId, item]))
+check('no answers flag', anonymous.answersIncluded === false)
+check('no cloze keyword without answers', !anonById.has('w:goal'), JSON.stringify(anonById.get('w:goal')))
+check('grammar prompt still shown (visible on paper)', anonById.get('w:observe')?.keywords.every((k) => k.kind === 'grammarFillPrompt'))
+check('no answer surface leaks', !JSON.stringify(anonymous).includes('observed'))
+check('no cloze answer leaks', !JSON.stringify(anonymous).includes('big goals'))
+check('grammar prompt example shows blank only', anonById.get('w:observe')?.example?.text === 'Scientists __61__ (observe) the birds.', anonById.get('w:observe')?.example?.text)
+
+check('markBlanks bare numbers', markBlanks({ text: 'making my 45 seem small, 13.1 miles', ranges: [[0, 6]] }, new Set([45, 13])).text === 'making my __45__ seem small, 13.1 miles')
+check('markBlanks keeps ranges', JSON.stringify(markBlanks({ text: 'my 45 dog', ranges: [[6, 9]] }, new Set([45])).ranges) === JSON.stringify([[10, 13]]))
+check('blankExample prefers the underscored blank', blankExample([
+  { groupId: 'g', blockKind: 'paragraph', text: 'He ran 41 miles last year. She set big __41__ for herself.' },
+], 'g', 41, 'goals')?.text === 'She set big goals for herself.')
+check('blankExample falls back to a bare number', blankExample([
+  { groupId: 'g', blockKind: 'paragraph', text: 'It was 13.1 miles. She set big 41 for herself.' },
+], 'g', 41, 'goals')?.text === 'She set big goals for herself.')
+check('blankExample no number', blankExample(blocks, 'group:p:cloze', null) === null)
+check('isFunctionWord', isFunctionWord({ pos: 'prep./conj.' }) && !isFunctionWord({ pos: 'n./v.' }) && isFunctionWord({ pos: 'art.' }))
+
+check('viewer: enforced, signed out', paperVocabularyViewer({ authMode: 'enforced', session: null }).answers === false)
+check('viewer: signed in', paperVocabularyViewer({ authMode: 'enforced', session: { userId: 'u', role: 'teacher' } }).answers === true)
+check('viewer: owner human is staff', paperVocabularyViewer({ authMode: 'enforced', session: { userId: 'o', role: 'owner', accountKind: 'human' } }).staff === true)
+check('viewer: agent is not staff', paperVocabularyViewer({ authMode: 'enforced', session: { userId: 'a', role: 'owner', accountKind: 'import_agent' } }).staff === false)
+
+// readPaperVocabulary：读权限由 withReadablePaperGroupWorkset 判断；底座就绪时按 viewer 取行。
+let indexedViewer = null
+const consumption = { paperId: 'paper-test', publicationDigest: 'digest-1', visibleStructure: {} }
+const context = {
+  authMode: 'enforced',
+  session: { userId: 'u', role: 'teacher' },
+  withReadablePaperGroupWorkset: (input, callback) => {
+    if (input.paperId !== 'paper-test') throw Object.assign(new Error('not readable'), { code: 'PUBLICATION_NOT_FOUND' })
+    return callback({ consumption })
+  },
+  otterIndex: {
+    ready: true,
+    listPaperOccurrences: (paperId, { viewer }) => {
+      indexedViewer = viewer
+      return occurrences
+    },
+    entryStats: (ids) => Object.fromEntries(ids.map((id) => [id, { gaokao: 1, mock: 2 }])),
+  },
+}
+const otter = { entryById: base.entryById, findId, paperRows: () => null }
+const read = readPaperVocabulary({ context, paperId: 'paper-test', otter })
+check('index path used', read?.source === 'index')
+check('viewer passed to index', indexedViewer?.answers === true && indexedViewer?.staff === false)
+let refused = false
+try {
+  readPaperVocabulary({ context, paperId: 'paper-hidden', otter })
+} catch (error) {
+  refused = error.code === 'PUBLICATION_NOT_FOUND'
+}
+check('unreadable paper refused', refused)
+
+console.log(`paper vocabulary: ${passed} passed, ${failed} failed`)
+if (failed) process.exitCode = 1

@@ -3,6 +3,7 @@ import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { MAX_DICTIONARY_BODY_BYTES } from '../../shared/paper-dictionary/constants.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createPaperDictionaryRuntime } from './runtime.mjs'
+import { readPaperVocabulary } from './paperVocabulary.mjs'
 
 function sendPrivateJson(response, status, body) {
   if (response.destroyed || response.writableEnded) return
@@ -90,6 +91,38 @@ export function createPaperDictionaryRoutes() {
         sendPrivateJson(response, result ? 200 : 404, result || { error: '该词暂未加入' })
       } catch (error) {
         sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
+      }
+    }),
+    // 本卷词汇表（獭獭第五期）：超纲词、低频课标词、熟词生义、短语、考点词。要登录；卷面权限沿用卷子本身。
+    defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocabulary$/, ({ response, match, url, context }) => {
+      const paperId = decodeURIComponent(match[1])
+      if (context?.authMode === 'enforced' && !context?.session?.userId) {
+        sendPrivateJson(response, 401, { error: '请先登录后再看本卷词汇', code: 'not_authenticated' })
+        return
+      }
+      const version = url.searchParams.get('version')
+      if (!/^paper-[a-z0-9-]{1,120}$/.test(paperId) || (version !== null && !/^v[1-9]\d*$/.test(version))) {
+        sendPrivateJson(response, 400, { error: '试卷编号不对', code: 'PAPER_VOCABULARY_TARGET_INVALID' })
+        return
+      }
+      const runtime = context.paperDictionary
+      if (!runtime?.otter?.available) {
+        sendPrivateJson(response, 503, { error: '词典暂不可用', code: 'DICTIONARY_UNAVAILABLE' })
+        return
+      }
+      try {
+        const result = readPaperVocabulary({ context, paperId, version, otter: runtime.otter })
+        if (!result) {
+          sendPrivateJson(response, 404, { error: '这份卷还没有进词典', code: 'PAPER_VOCABULARY_NOT_INDEXED' })
+          return
+        }
+        sendPrivateJson(response, 200, result)
+      } catch (error) {
+        const notFound = error?.code === 'PUBLICATION_NOT_FOUND' || error?.status === 404
+        sendPrivateJson(response, notFound ? 404 : error?.status === 503 ? 503 : 500, {
+          error: notFound ? '没有找到这份卷' : '本卷词汇暂时打不开',
+          code: error?.code || 'PAPER_VOCABULARY_FAILED',
+        })
       }
     }),
     defineRoute('POST', /^\/api\/paper-dictionary\/lookup$/, async ({ request, response, context }) => {

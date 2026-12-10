@@ -94,6 +94,12 @@ export function shortPaperTitle(paperId, paperTitle) {
   return [year, compact || title].filter(Boolean).join(' ')
 }
 
+// 题组的短名：阅读 A–D 单独标字母，其余按题型（听力、完形填空……）。
+export function sectionLabel(groupId) {
+  const reading = /:reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
+  return reading ? `阅读 ${reading}` : SECTION_LABELS[String(groupId).split(':').at(-1)]
+}
+
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
     for (const example of sense.examples) {
@@ -101,9 +107,7 @@ function prepareEntry(entry, highlights) {
       const { paperId, paperTitle, groupId } = example.source
       const ranges = highlights?.[occurrenceKey(sense.senseId, example.exampleId)]
       if (ranges) example.highlightRanges = ranges
-      const reading = /:reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
-      const section = reading ? `阅读 ${reading}` : SECTION_LABELS[groupId.split(':').at(-1)]
-      example.source.label = [shortPaperTitle(paperId, paperTitle), section].filter(Boolean).join(' · ')
+      example.source.label = [shortPaperTitle(paperId, paperTitle), sectionLabel(groupId)].filter(Boolean).join(' · ')
     }
   }
   return entry
@@ -199,6 +203,18 @@ export function openOtterDictionary(rootDir) {
       return {}
     }
   }
+  // 一份卷在 git 旧数据里的全部原始行（本卷词汇表在出现索引就绪前用它兜底）。
+  function paperRows(paperId) {
+    if (!validOccurrencePaperId(paperId)) return null
+    try {
+      return readFileSync(path.join(dir, 'occurrences', `${paperId}.ndjson`), 'utf8')
+        .split('\n').filter(line => line.trim()).map(line => JSON.parse(line))
+        .filter(row => row.paperId === paperId)
+    } catch (error) {
+      if (error.code === 'ENOENT') return null
+      throw error
+    }
+  }
   function shardFor(paperId) {
     if (!validOccurrencePaperId(paperId)) return {}
     const cached = shards.get(paperId)
@@ -229,6 +245,7 @@ export function openOtterDictionary(rootDir) {
     phrasesAvailable,
     entryById,
     findId,
+    paperRows,
     search: (surface, db) => search(surface, db, findId),
     searchId: (surface, db) => search(surface, db, findId)?.entryId ?? null,
     find: surface => entryById(findId(surface)),

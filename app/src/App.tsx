@@ -61,6 +61,9 @@ const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook
 import { MISTAKES_NOTEBOOK_ID } from './features/listening-notebook/mistakesRoute'
 // 整卷页按需加载（BUB-332）：直接打开整卷页时 main.tsx 先把代码块拿好，这里当场渲染；从首页点进去时等代码块到了再画。
 const PaperBrowsePage = lazy(paperBrowsePageForLazy)
+// 本卷词汇听写走过生词的课标 3000 词库；常量放这里不放页面里，免得首页静态引入整页代码块。
+const PAPER_VOCABULARY_DICTATION_PROGRAM_ID = 'gaokao-curriculum-3000-frequency-v1'
+const PaperVocabularyPage = lazy(() => import('./features/paper-vocabulary/PaperVocabularyPage.tsx').then(module => ({ default: module.PaperVocabularyPage })))
 // 题组详情要画卷面（PaperSurface），也按需加载（BUB-332），首页列表不带这块代码。
 const QuestionGroupDetailView = lazy(() => import('./features/question-detail/QuestionGroupDetailView').then(module => ({ default: module.QuestionGroupDetailView })))
 const routeFallback = <div className="auth-gate-loading" aria-busy="true" />
@@ -100,6 +103,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
   switch (route.view) {
     case 'admin': return isOwnerView ? route.view : null
     case 'paper-browse': return route.paperId ? route.view : null
+    case 'paper-vocabulary': return route.paperId ? route.view : null
     case 'detail': return route.groupId ? route.view : null
     case 'browse':
     case 'draft-paper':
@@ -1438,6 +1442,23 @@ function App() {
           onBrowse={enterBrowse}
           openMistake={route.notebookId === MISTAKES_NOTEBOOK_ID && route.paperId && route.questionId
             ? { paperId: route.paperId, questionId: route.questionId } : undefined}
+        />
+      </Suspense>
+    )
+  }
+
+  if (view === 'paper-vocabulary' && route.paperId) {
+    const paperId = route.paperId
+    return (
+      <Suspense fallback={routeFallback}>
+        <PaperVocabularyPage
+          paperId={paperId}
+          version={route.paperVersion}
+          shellNav={shellNav}
+          onBack={() => navigate('paper-browse', { paperId, version: route.paperVersion })}
+          onOpenDictation={(words) => navigate('vocabulary-review', {
+            paperId: null, setId: null, meaningRecallSetId: null, programId: PAPER_VOCABULARY_DICTATION_PROGRAM_ID,
+          }, { state: { vocabularyDirectInput: words.join('，') } })}
         />
       </Suspense>
     )

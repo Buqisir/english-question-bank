@@ -566,6 +566,7 @@ export function createPaperDictionaryRuntime({
     config: { filePath, enabled, publicOrigin },
     // The otter dictionary this runtime already opened, shared with the vocabulary notebook (word identity).
     otterDictionary: () => otter,
+    otter,
     status,
     lookup,
     entry,

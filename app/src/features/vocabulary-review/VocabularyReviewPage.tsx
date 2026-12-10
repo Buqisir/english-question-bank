@@ -182,6 +182,11 @@ function replaceVocabularySetUrl(setId: string | null) {
   window.history.replaceState(window.history.state, '', `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash || ''}`)
 }
 
+function readHandedVocabularyInput(): string {
+  const value: unknown = window.history.state?.vocabularyDirectInput
+  return typeof value === 'string' ? value.slice(0, 20_000) : ''
+}
+
 function programStorageKey(kind: 'run' | 'paused', programId: string) {
   if (programId === DEFAULT_PROGRAM_ID) {
     if (kind === 'run') return LEGACY_RUN_STORAGE_KEY
@@ -657,14 +662,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     && programLoadState !== 'error' && studentsState !== 'error'
   const [downloadOptionsOpen, setDownloadOptionsOpen] = useState(false)
   const [downloadKind, setDownloadKind] = useState<VocabularySetPrintKind | 'bundle'>('cards')
-  const [directInputOpen, setDirectInputOpen] = useState(false)
+  // 本卷词汇页「生成听写单」带词过来（history.state，刷新后仍在；直接打开链接时没有，照常是空的）。
+  const [handedInput] = useState(readHandedVocabularyInput)
+  const [directInputOpen, setDirectInputOpen] = useState(Boolean(handedInput))
   const [collectedRunOpen, setCollectedRunOpen] = useState<string | null>(null)
   const [pendingShareDownload, setPendingShareDownload] = useState<{
     kind: 'cards' | 'dictation' | 'bundle'
     mode: FileSaveMode
   } | null>(null)
   const [handwritingSelectionMode, setHandwritingSelectionMode] = useState<FileSaveMode | null>(null)
-  const [directVocabularyInput, setDirectVocabularyInput] = useState('')
+  const [directVocabularyInput, setDirectVocabularyInput] = useState(handedInput)
   const [setTitleInput, setSetTitleInput] = useState('')
   const [editingSetTitle, setEditingSetTitle] = useState(false)
   const renameTriggerRef = useRef<HTMLButtonElement>(null)
@@ -1286,6 +1293,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setRecentSets((current) => [nextSet, ...current.filter((item) => item.id !== nextSet.id)])
       setShareId(null)
       setDirectVocabularyInput('')
+      if (window.history.state?.vocabularyDirectInput) {
+        const state = { ...window.history.state }
+        delete state.vocabularyDirectInput
+        window.history.replaceState(state, '', window.location.href)
+      }
       setSetTitleInput(nextSet.title)
     } catch (error) {
       setRequestError(describeError('按输入的词表生成', error))

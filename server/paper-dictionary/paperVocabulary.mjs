@@ -1,0 +1,847 @@
+// 本卷词汇表：从一份卷的出现位置里只筛出值得教的词（獭獭词典第五期第一档）。
+//
+// 六类：熟词生义、完形考点、低频课标词、短语、超纲词、语法填空考点。高频课标词没命中熟词生义或考点的一律不列。
+// 虚词和初中词默认不勾选、不进听写（规划线程 2026-12-10 验收意见）。
+// 方案：https://claude.ai/artifact/TvFuuk9coXXsHdFKJ1tyT8 （Owner 2026-12-10 点名做）。
+//
+// 数据有两个来源，形状相同（出现索引接口 v1，/mnt/project-files/otter-dictionary/otter-index-contract-v1.md）：
+// - context.otterIndex.listPaperOccurrences：底座线程的 otter.sqlite，生产补录之前 ready=false；
+// - legacyPaperOccurrences：git 里 otter-data/occurrences/<卷>.ndjson 加这份卷的 screen consumption。
+// 答案派生的行（role answer、选项 isCorrect）只在 viewer.answers 时才用；答案隔离是高风险项。
+import { readFileSync } from 'node:fs'
+import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
+import { gaokaoHeadwordVariants } from './gaokao.mjs'
+import { sectionLabel, shortPaperTitle } from './otter.mjs'
+import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
+
+export const PAPER_VOCABULARY_SCHEMA = 'paper-vocabulary-v1'
+export const PAPER_VOCABULARY_RULE_VERSION = 'paper-vocabulary-rules-v2'
+// 一个词同时属于几类时，「全部」视图里按这个顺序决定它排在哪一节（规划线程定的类别优先顺序）。
+export const PAPER_VOCABULARY_CATEGORIES = ['newSense', 'cloze', 'lowFrequency', 'phrase', 'outOfSyllabus', 'grammar']
+
+// 可调的门槛（规划线程建议做成可配置）：都在这里，不散在规则里。
+export const PAPER_VOCABULARY_THRESHOLDS = Object.freeze({
+  // 初中就学过的常用短语（每个词都是初中词、真题里又很常见，如 a few、listen to）不进表。
+  basicPhraseMinGaokao: 10,
+  // 超纲词：卷面上不在词典里的词，至少这么长才算（排掉 pm、am 这类缩写）。
+  strayMinLength: 4,
+})
+
+// 虚词：词频表词性全是这些的（the、as、of、and、they）。
+const FUNCTION_POS = new Set(['art', 'prep', 'pron', 'conj', 'det', 'aux', 'num', 'int', 'interj', 'modal', 'v.aux'])
+export function isFunctionWord(curriculumItem) {
+  const parts = String(curriculumItem?.pos ?? '').toLowerCase().split(/[^a-z.]+/u)
+    .map(part => part.replace(/\.+$/u, '')).filter(Boolean)
+  return parts.length > 0 && parts.every(part => FUNCTION_POS.has(part))
+}
+
+const STAGES = { high_frequency: 'high', mid_frequency: 'mid', low_frequency: 'low' }
+
+// ---- 课标词频表（过生词「高考 3000 词频」，Owner 审过）----
+
+export function buildCurriculumIndex(source) {
+  const byHeadword = new Map()
+  for (const entry of source?.entries ?? []) {
+    const item = {
+      headword: entry.headword,
+      stage: STAGES[entry.frequencyStage] ?? null,
+      rank: entry.frequencyRank ?? null,
+      // initial = 初中已学，required = 必修，elective = 选择性必修（课标附录的分级）。
+      level: entry.curriculumTag ?? null,
+      pos: entry.partOfSpeech ?? '',
+      meanings: (entry.sourceMeanings ?? []).map(meaning => String(meaning).replace(/\s+/gu, '')).filter(Boolean),
+    }
+    for (const { folded } of gaokaoHeadwordVariants(entry.headword)) {
+      if (!byHeadword.has(folded)) byHeadword.set(folded, item)
+    }
+  }
+  return byHeadword
+}
+
+// 义项是不是「课本义」：Agent 按词频表释义一次性判过（判义线程以后维护）。没判过的义项不算生义。
+export function readSenseFamiliarity(url = new URL('./otter-data/sense-familiarity.json', import.meta.url)) {
+  try {
+    const data = JSON.parse(readFileSync(url, 'utf8'))
+    return new Map(Object.entries(data.senses ?? {}).map(([senseId, value]) =>
+      [senseId, typeof value === 'string' ? value : value?.label]))
+  } catch (error) {
+    if (error.code === 'ENOENT') return new Map()
+    throw error
+  }
+}
+
+let sharedFamiliarity
+export function sharedSenseFamiliarity() {
+  sharedFamiliarity ??= readSenseFamiliarity()
+  return sharedFamiliarity
+}
+
+let sharedCurriculum
+export function sharedCurriculumIndex() {
+  sharedCurriculum ??= buildCurriculumIndex(JSON.parse(readFileSync(
+    new URL('../../data/vocabulary/gaokao-frequency-source-content-v1.json', import.meta.url), 'utf8')))
+  return sharedCurriculum
+}
+
+// 释义里的汉字二字组（单字释义就用单字），括号里的补充说明不算。
+function hanGrams(text) {
+  const han = String(text).replace(/[（(][^）)]*[）)]/gu, '').replace(/[^\p{Script=Han}]+/gu, ' ').trim()
+  const grams = new Set()
+  for (const run of han.split(' ').filter(Boolean)) {
+    if (run.length === 1) grams.add(run)
+    for (let i = 0; i + 1 < run.length; i += 1) grams.add(run.slice(i, i + 2))
+  }
+  return grams
+}
+
+// 这个义项算不算课本义：和词频表里任一中文释义有共同的二字组（单字释义要求整字出现）。
+export function senseMatchesCurriculum(glossZh, meanings) {
+  const gloss = String(glossZh ?? '').replace(/\s+/gu, '')
+  if (!gloss) return true
+  const glossGrams = hanGrams(gloss)
+  for (const meaning of meanings) {
+    const grams = hanGrams(meaning)
+    if (grams.size === 0) continue
+    for (const gram of grams) {
+      if (gram.length === 1 ? gloss.includes(gram) : glossGrams.has(gram)) return true
+    }
+  }
+  return false
+}
+
+// ---- 偏移：索引里是句内 code point，前端加粗用 UTF-16 ----
+
+function utf16Offset(text, codePoints) {
+  let units = 0
+  let seen = 0
+  for (const char of text) {
+    if (seen >= codePoints) break
+    units += char.length
+    seen += 1
+  }
+  return units
+}
+
+function sentenceOf(blockText, sentenceNo) {
+  const sentence = splitSentences(blockText ?? '')[sentenceNo - 1]
+  return sentence ? sentence.text : null
+}
+
+// 完形、七选五、语法填空正文里的空号：底座的块里是「__45__」，git 旧数据里有时是裸数字「making my 45 seem small」，
+// 裸数字统一换成「__45__」（老师讲评按题号说）。13.1-mile 这种小数不动。
+const BLANK_GROUPS = new Set(['cloze', 'sevenChoices', 'grammarFill'])
+const blankMark = number => `__${number}__`
+export function markBlanks(example, blankNumbers) {
+  if (!example || !blankNumbers?.size) return example
+  let { text } = example
+  let ranges = example.ranges.map(range => [...range])
+  const pattern = /(^|[\s(“"'‘])(\d{1,2})(?=$|[\s,;:!?)”"'’]|\.(?!\d))/gu
+  const edits = []
+  for (const match of text.matchAll(pattern)) {
+    if (!blankNumbers.has(Number(match[2]))) continue
+    edits.push({ at: match.index + match[1].length, length: match[2].length })
+  }
+  for (const edit of edits.reverse()) {
+    const mark = blankMark(text.slice(edit.at, edit.at + edit.length))
+    text = `${text.slice(0, edit.at)}${mark}${text.slice(edit.at + edit.length)}`
+    const delta = mark.length - edit.length
+    ranges = ranges.map(([start, end]) => [start >= edit.at + edit.length ? start + delta : start,
+      end >= edit.at + edit.length ? end + delta : end])
+  }
+  return { text, ranges }
+}
+
+// 考点词的例句：这道题的空所在那一句。有答案时把答案填回空里加粗（「making my **dreams** seem small」），
+// 没答案时只加粗空号。语法填空的提示词「(engineer)」留在句子里。
+export function blankExample(blocks, groupId, number, fill = null) {
+  if (!number) return null
+  // 先在整组里找「__41__」，找不到再退回裸数字（git 旧数据），免得把正文里的「ran 41 miles」当成空。
+  return blankIn(blocks, groupId, number, fill, new RegExp(`(^|[^\\d_])(_+${number}_+)(?![\\d_])`, 'u'))
+    ?? blankIn(blocks, groupId, number, fill, new RegExp(`(^|[^\\d_.])(${number})(?=\\s)`, 'u'))
+}
+
+function blankIn(blocks, groupId, number, fill, marker) {
+  for (const block of blocks) {
+    if (block.groupId !== groupId || block.blockKind !== 'paragraph') continue
+    const sentences = splitSentences(block.text ?? '')
+    for (let index = 0; index < sentences.length; index += 1) {
+      const raw = sentences[index].text.trim()
+      const match = marker.exec(raw)
+      if (!match) continue
+      const at = match.index + match[1].length
+      const shown = fill ?? blankMark(number)
+      return {
+        text: `${raw.slice(0, at)}${shown}${raw.slice(at + match[2].length)}`,
+        ranges: [[at, at + shown.length]],
+        block,
+        sentence: index + 1,
+      }
+    }
+  }
+  return null
+}
+
+// 把一处命中转成「原句 + 加粗范围」；偏移对不上就在句子里找词形，还找不到就不加粗。
+function exampleFor(row, sentenceText) {
+  if (!sentenceText) return null
+  const trimmed = sentenceText.trimStart()
+  const text = trimmed.trimEnd()
+  // 选项、答案本身只有这个词，不算例句。
+  if (text.toLowerCase() === String(row.surface).toLowerCase()) return null
+  let start = utf16Offset(trimmed, row.start)
+  let end = utf16Offset(trimmed, row.end)
+  if (text.slice(start, end).toLowerCase() !== String(row.surface).toLowerCase()) {
+    const found = text.toLowerCase().indexOf(String(row.surface).toLowerCase())
+    if (found >= 0) {
+      start = found
+      end = found + row.surface.length
+    } else {
+      start = end = 0
+    }
+  }
+  return { text, ranges: end > start ? [[start, end]] : [] }
+}
+
+function questionNumber(questionId, numbers) {
+  if (!questionId) return null
+  const bare = String(questionId).split('#')[0]
+  if (numbers?.has(bare)) return numbers.get(bare)
+  const tail = /:(\d+)$/.exec(bare)?.[1]
+  return tail ? Number(tail) : null
+}
+
+function locationLabel(row, numbers) {
+  const section = sectionLabel(row.groupId) ?? ''
+  const number = questionNumber(row.questionId, numbers)
+  if (number && row.blockKind !== 'paragraph') {
+    return `${section} 第 ${number} 题${row.optionLabel ? ` ${row.optionLabel} 项` : ''}`.trim()
+  }
+  return section
+}
+
+// ---- 题面事实：题号、语法填空提示词（screen consumption 里不含答案）----
+
+export function consumptionFacts(consumption) {
+  const numbers = new Map()
+  const prompts = []
+  const grammarQuestions = new Map()
+  const groupNumbers = new Map()
+  const addGroupNumber = (groupId, number) => {
+    if (!groupId) return
+    if (!groupNumbers.has(groupId)) groupNumbers.set(groupId, new Set())
+    groupNumbers.get(groupId).add(number)
+  }
+  const visit = (node, groupId) => {
+    if (!node || typeof node !== 'object') return
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item, groupId)
+      return
+    }
+    const scope = typeof node.groupId === 'string' ? node.groupId : groupId
+    if (Array.isArray(node.numbering)) {
+      for (const item of node.numbering) {
+        if (item?.questionId && Number.isInteger(item.number)) {
+          numbers.set(item.questionId, item.number)
+          addGroupNumber(scope, item.number)
+        }
+      }
+      if (node.familyContractId === 'grammar-fill' && scope) {
+        grammarQuestions.set(scope, node.numbering.map(item => item?.questionId).filter(Boolean))
+      }
+    }
+    if (Array.isArray(node.blanks)) {
+      for (const blank of node.blanks) {
+        if (blank?.questionId && typeof blank.prompt === 'string' && blank.prompt.trim()) {
+          prompts.push({ questionId: blank.questionId, groupId: scope, prompt: blank.prompt.trim() })
+        }
+      }
+    }
+    if (typeof node.questionId === 'string' && Number.isInteger(node.number)) {
+      numbers.set(node.questionId, node.number)
+      addGroupNumber(scope, node.number)
+    }
+    for (const value of Object.values(node)) {
+      if (value && typeof value === 'object') visit(value, scope)
+    }
+  }
+  visit(consumption?.selections, null)
+  const seen = new Set()
+  return {
+    numbers,
+    grammarQuestions,
+    groupNumbers,
+    prompts: prompts.filter(item => !seen.has(item.questionId) && seen.add(item.questionId)),
+  }
+}
+
+// ---- 兜底：git 旧数据 → 接口 v1 的形状 ----
+
+const GROUP_TYPES = [
+  [/:reading-[a-d]$/i, 'reading'],
+  [/:cloze$/, 'cloze'],
+  [/:grammar-fill$/, 'grammarFill'],
+  [/:seven-choices$/, 'sevenChoices'],
+  [/:listening[.:]/, 'listening'],
+  [/:writing-short-error-correction$/, 'errorCorrection'],
+  [/:writing-/, 'writing'],
+]
+export function groupTypeOf(groupId) {
+  return GROUP_TYPES.find(([pattern]) => pattern.test(String(groupId)))?.[1] ?? 'other'
+}
+
+function leafKey(stream, leaf) {
+  if (leaf.kind === 'option') {
+    const [, questionId, label] = /^(.*):([A-Z])$/.exec(leaf.id) ?? []
+    return questionId ? { questionId: `${questionId}#option=${label}`, blockKind: 'option', optionLabel: label } : null
+  }
+  if (leaf.kind === 'option-bank') return { questionId: `option-bank:${leaf.id}`, blockKind: 'bank', optionLabel: leaf.id }
+  if (leaf.kind === 'paragraph') return { paragraphId: leaf.id, blockKind: 'paragraph' }
+  return { questionId: leaf.id, blockKind: 'stem' }
+}
+
+// officialAnswers：发布记录里的答案（questionId → 'C' 或语法填空的词形），只在 answers 为真时传进来。
+export function legacyPaperOccurrences({ paperId, rows, consumption, answers = false, officialAnswers = null,
+  findId = () => null, paperTitle = null, versionName = null }) {
+  if (!rows) return null
+  const facts = consumptionFacts(consumption)
+  const answerOf = questionId => (answers ? officialAnswers?.[questionId] ?? null : null)
+  const blocks = new Map()
+  for (const stream of buildSelectionSourceFromConsumption(consumption).streams) {
+    if (!stream.groupId) continue
+    for (const leaf of stream.leaves) {
+      const key = leafKey(stream, leaf)
+      if (!key) continue
+      const id = key.paragraphId ?? key.questionId
+      blocks.set(JSON.stringify([stream.groupId, id]), {
+        blockKey: JSON.stringify([stream.groupId, id]),
+        groupId: stream.groupId,
+        groupType: groupTypeOf(stream.groupId),
+        ...key,
+        text: stream.text.slice(leaf.start, leaf.end),
+      })
+    }
+  }
+  const tier = /^paper-gaokao-/.test(paperId) ? 'gaokao' : 'mock'
+  const year = Number(/-(20\d\d)(?=-|$)/.exec(paperId)?.[1]) || null
+  // 语法填空答案原文也做成 answer 块（和底座同口径），答案没认成词条时考点里照样能写出来。
+  if (answers && officialAnswers) {
+    for (const [groupId, questionIds] of facts.grammarQuestions) {
+      for (const questionId of questionIds) {
+        const answer = String(answerOf(questionId) ?? '').trim()
+        if (!answer) continue
+        const blockKey = JSON.stringify([groupId, questionId])
+        blocks.set(blockKey, { blockKey, groupId, groupType: 'grammarFill', blockKind: 'answer', questionId, text: answer })
+      }
+    }
+  }
+  return {
+    paper: { paperId, versionName, tier, year, title: paperTitle,
+      shortTitle: paperTitle ? shortPaperTitle(paperId, paperTitle) : null, visibility: null },
+    blocks: [...blocks.values()],
+    rows: [...rows.map((row) => {
+      const id = row.paragraphId ?? row.questionId
+      const block = blocks.get(JSON.stringify([row.groupId, id]))
+      const optionLabel = /#option=([A-Z])$/.exec(row.questionId ?? '')?.[1]
+        ?? (/^option-bank:([A-Z])$/.exec(row.questionId ?? '')?.[1] ?? null)
+      const blockKind = block?.blockKind ?? (row.paragraphId ? 'paragraph' : optionLabel ? 'option' : 'stem')
+      const bareQuestion = row.questionId?.split('#')[0]
+      return {
+        entryId: row.entryId,
+        senseId: row.senseId ?? null,
+        senseSource: row.senseId ? 'legacy' : null,
+        surface: row.surface,
+        blockKey: JSON.stringify([row.groupId, id]),
+        groupId: row.groupId,
+        groupType: groupTypeOf(row.groupId),
+        blockKind,
+        paragraphId: row.paragraphId ?? null,
+        questionId: row.questionId ?? null,
+        optionLabel,
+        sentence: row.sentence,
+        start: row.start,
+        end: row.end,
+        sentenceText: row.sentenceText ?? null,
+        role: blockKind === 'paragraph' ? 'passage' : blockKind === 'option' || blockKind === 'bank' ? 'option' : 'stem',
+        isCorrect: answers && blockKind === 'option' && answerOf(bareQuestion) != null
+          ? String(answerOf(bareQuestion)).trim().toUpperCase() === optionLabel : null,
+        ambiguous: false,
+      }
+    }), ...grammarAnswerRows(), ...clozeAnswerRows()],
+  }
+
+  // 完形填空的正确选项：git 旧数据只存了判过义的词（多数选项不在里面），按发布记录的答案从选项原文补一行。
+  function clozeAnswerRows() {
+    if (!answers || !officialAnswers) return []
+    const indexed = new Set(rows.map(row => row.questionId))
+    const out = []
+    for (const block of blocks.values()) {
+      if (block.groupType !== 'cloze' || block.blockKind !== 'option' || indexed.has(block.questionId)) continue
+      const bareQuestion = block.questionId.split('#')[0]
+      if (String(answerOf(bareQuestion) ?? '').trim().toUpperCase() !== block.optionLabel) continue
+      const text = block.text.trim()
+      if (!/^[A-Za-z][A-Za-z' -]*$/u.test(text)) continue
+      const entryId = findId(text) ?? findId(text.toLowerCase())
+      if (!entryId) continue
+      out.push({ entryId, senseId: null, senseSource: null, surface: text, blockKey: block.blockKey,
+        groupId: block.groupId, groupType: 'cloze', blockKind: 'option', paragraphId: null, questionId: block.questionId,
+        optionLabel: block.optionLabel, sentence: 1, start: 0, end: [...text].length, sentenceText: text,
+        role: 'option', isCorrect: true, ambiguous: false })
+    }
+    return out
+  }
+
+  // 语法填空的文字答案：git 旧数据里没有，按发布记录的答案补成 role answer 的行（接口 v1 同口径）。
+  function grammarAnswerRows() {
+    if (!answers || !officialAnswers) return []
+    const out = []
+    for (const [groupId, questionIds] of facts.grammarQuestions) {
+      for (const questionId of questionIds) {
+        const answer = String(answerOf(questionId) ?? '').trim()
+        if (!/^[A-Za-z][A-Za-z' -]*$/u.test(answer)) continue
+        const entryId = findId(answer) ?? findId(answer.toLowerCase())
+        if (!entryId) continue
+        out.push({ entryId, senseId: null, senseSource: null, surface: answer, blockKey: JSON.stringify([groupId, questionId]),
+          groupId, groupType: 'grammarFill', blockKind: 'answer', paragraphId: null, questionId, optionLabel: null,
+          sentence: 1, start: 0, end: [...answer].length, sentenceText: answer, role: 'answer', isCorrect: null, ambiguous: false })
+      }
+    }
+    return out
+  }
+}
+
+// ---- 筛词 ----
+
+function isBasicPhrase(entry, curriculum, thresholds) {
+  if ((entry.counts?.gaokao ?? 0) < thresholds.basicPhraseMinGaokao) return false
+  const tokens = entry.pattern?.tokens ?? String(entry.headword).split(/\s+/u)
+  const words = tokens.map(token => String(token).toLowerCase()).filter(token => /^[a-z]+$/u.test(token)
+    && !['sb', 'sth', 'one', "one's", 'do'].includes(token))
+  return words.length > 0 && words.every(word => curriculum.get(word)?.level === 'initial')
+}
+
+function senseOf(entry, senseId) {
+  return senseId ? entry.senses?.find(sense => sense.senseId === senseId) ?? null : null
+}
+
+function primaryGloss(entry) {
+  const sense = entry.senses?.find(item => !item.folded) ?? entry.senses?.[0]
+  return sense ? { pos: sense.pos ?? '', glossZh: sense.glossZh ?? '' } : null
+}
+
+function rowOrder(a, b) {
+  return a.order - b.order
+}
+
+export function buildPaperVocabulary({
+  occurrences,
+  facts = { numbers: new Map(), prompts: [] },
+  entryById,
+  findId = () => null,
+  curriculum = sharedCurriculumIndex(),
+  familiarity = sharedSenseFamiliarity(),
+  statsFor = null,
+  answers = false,
+  source = 'index',
+  thresholds = PAPER_VOCABULARY_THRESHOLDS,
+}) {
+  if (!occurrences) return null
+  // 卷面顺序：块在 blocks 里的先后（底座按 ordinal 排好）；答案行不在块里，用同一题组第一块的位置。
+  const blockIndex = new Map(occurrences.blocks.map((block, index) => [block.blockKey, index]))
+  const groupIndex = new Map()
+  occurrences.blocks.forEach((block, index) => { if (!groupIndex.has(block.groupId)) groupIndex.set(block.groupId, index) })
+  const positionOf = row => (blockIndex.get(row.blockKey) ?? groupIndex.get(row.groupId) ?? occurrences.blocks.length) * 100_000
+    + (row.sentence ?? 0) * 1_000 + Math.min(row.start ?? 0, 999)
+  const blockText = new Map(occurrences.blocks.map(block => [block.blockKey, block.text]))
+  const sentenceText = row => row.sentenceText
+    ?? sentenceOf(blockText.get(row.blockKey), row.sentence)
+  const byEntry = new Map()
+  occurrences.rows.forEach((row, order) => {
+    if (row.ambiguous) return
+    if (!answers && (row.role === 'answer' || row.isCorrect != null)) {
+      // 没有看答案的权限时，答案派生的信息一律丢掉（底座按 viewer 也不会给，这里再挡一道）。
+      if (row.role === 'answer') return
+      row = { ...row, isCorrect: null }
+    }
+    if (!byEntry.has(row.entryId)) byEntry.set(row.entryId, [])
+    byEntry.get(row.entryId).push({ ...row, order })
+  })
+
+  // 语法填空的答案原文（块类型 answer，只在能看答案时才有）。
+  const answerText = new Map(answers ? occurrences.blocks.filter(block => block.blockKind === 'answer' && block.questionId)
+    .map(block => [String(block.questionId).split('#')[0], String(block.text ?? '').trim()]) : [])
+
+  // 正确选项本身是个短语（turned to）时，只列短语，不再把 turn、to 单列成完形考点。
+  const phraseAnswerBlocks = new Set()
+  for (const rows of byEntry.values()) {
+    for (const row of rows) {
+      if (row.isCorrect === true && entryById(row.entryId)?.kind === 'phrase') phraseAnswerBlocks.add(row.blockKey)
+    }
+  }
+
+  // 语法填空的提示词（题面可见，不算答案）：observe → 第 61 题。
+  const promptsByEntry = new Map()
+  for (const prompt of facts.prompts ?? []) {
+    const entryId = findId(prompt.prompt)
+    if (!entryId) continue
+    if (!promptsByEntry.has(entryId)) promptsByEntry.set(entryId, [])
+    promptsByEntry.get(entryId).push(prompt)
+  }
+  for (const entryId of promptsByEntry.keys()) if (!byEntry.has(entryId)) byEntry.set(entryId, [])
+
+  const stats = statsFor ? statsFor([...byEntry.keys()]) : {}
+  const items = []
+  for (const [entryId, rows] of byEntry) {
+    const entry = entryById(entryId)
+    if (!entry) continue
+    rows.sort(rowOrder)
+    const kind = entry.kind === 'phrase' ? 'phrase' : 'word'
+    const curriculumItem = kind === 'word' ? curriculum.get(String(entry.headword).toLowerCase()) ?? null : null
+    const inCurriculumList = kind === 'word' && (Boolean(curriculumItem) || (entry.lists ?? []).length > 0)
+    const categories = new Set()
+    if (kind === 'phrase' && !isBasicPhrase(entry, curriculum, thresholds)) categories.add('phrase')
+    if (kind === 'word' && (entry.outOfSyllabus === true || !inCurriculumList)) categories.add('outOfSyllabus')
+    else if (kind === 'word' && (!curriculumItem
+      || (curriculumItem.stage === 'low' && curriculumItem.level !== 'initial'))) categories.add('lowFrequency')
+
+    let newSense = null
+    if (kind === 'word' && curriculumItem && curriculumItem.stage !== 'low') {
+      for (const row of rows) {
+        if (row.role === 'answer') continue
+        const sense = senseOf(entry, row.senseId)
+        if (!sense || sense.folded) continue
+        if (familiarity.get(sense.senseId) === 'new') {
+          newSense = { row, sense }
+          break
+        }
+      }
+      if (newSense) categories.add('newSense')
+    }
+
+    const keywords = []
+    if (answers) {
+      for (const row of rows) {
+        if (row.groupType === 'cloze' && row.role === 'option' && row.isCorrect === true
+          && (kind === 'phrase' || !phraseAnswerBlocks.has(row.blockKey))) {
+          // 考点写整个选项（turned to），不只写这个词。
+          const option = (blockText.get(row.blockKey) ?? row.sentenceText ?? row.surface).trim()
+          keywords.push({ kind: 'cloze', number: questionNumber(row.questionId, facts.numbers), surface: option, prompt: null, row })
+        }
+        if (row.groupType === 'grammarFill' && row.role === 'answer') {
+          const prompt = (facts.prompts ?? []).find(item => item.questionId === String(row.questionId).split('#')[0])
+          keywords.push({ kind: 'grammarFill', number: questionNumber(row.questionId, facts.numbers),
+            surface: row.surface, prompt: prompt?.prompt ?? null, row })
+        }
+      }
+    }
+    for (const prompt of promptsByEntry.get(entryId) ?? []) {
+      const number = questionNumber(prompt.questionId, facts.numbers)
+      if (keywords.some(item => item.kind === 'grammarFill' && item.number === number)) continue
+      // 答案没认成词条（to give、functional）时，答案块里的原文照样能写进考点。
+      const answer = answers ? answerText.get(prompt.questionId) : null
+      keywords.push(answer
+        ? { kind: 'grammarFill', number, prompt: prompt.prompt, surface: answer, row: null, groupId: prompt.groupId }
+        : { kind: 'grammarFillPrompt', number, prompt: prompt.prompt, surface: prompt.prompt, row: null, groupId: prompt.groupId })
+    }
+    if (keywords.some(item => item.kind === 'cloze')) categories.add('cloze')
+    if (keywords.some(item => item.kind !== 'cloze')) categories.add('grammar')
+    if (categories.size === 0) continue
+
+    // 例句：熟词生义用生义那一处；考点词用题里那一处；其余用正文里第一处（正文优先于选项、题干）。
+    const passageRow = rows.find(row => row.role === 'passage') ?? rows.find(row => row.role !== 'answer') ?? null
+    const exampleRow = newSense?.row ?? passageRow ?? keywords.find(item => item.row)?.row ?? null
+    // 主类是完形、语法填空考点的：例句用那道题的空所在的句子，有答案就填回去。
+    const primary = PAPER_VOCABULARY_CATEGORIES.find(category => categories.has(category))
+    const keyword = primary === 'cloze' || primary === 'grammar'
+      ? keywords.find(item => (primary === 'cloze') === (item.kind === 'cloze')) : null
+    const keywordGroup = keyword?.row?.groupId ?? keyword?.groupId
+    const blank = keyword ? blankExample(occurrences.blocks, keywordGroup, keyword.number,
+      keyword.kind === 'grammarFillPrompt' ? null : keyword.surface) : null
+    // 找不到原句（旧数据缺句子）就不给例句，页面只显示释义。
+    const exampleText = blank ? { text: blank.text, ranges: blank.ranges }
+      : exampleRow ? markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
+        BLANK_GROUPS.has(exampleRow.groupType) ? facts.groupNumbers?.get(exampleRow.groupId) : null) : null
+    const exampleAt = blank ? {
+      groupId: blank.block.groupId, paragraphId: blank.block.paragraphId ?? null, questionId: null, sentence: blank.sentence,
+      label: `${sectionLabel(blank.block.groupId) ?? ''} 第 ${keyword.number} 题`.trim(),
+    } : exampleRow ? {
+      groupId: exampleRow.groupId, paragraphId: exampleRow.paragraphId ?? null, questionId: exampleRow.questionId ?? null,
+      sentence: exampleRow.sentence, label: locationLabel(exampleRow, facts.numbers),
+    } : null
+    const functionWord = kind === 'word' && isFunctionWord(curriculumItem)
+    const junior = curriculumItem?.level === 'initial'
+    // 语法填空考的是词形：释义只取答案形在本句判过的义项，没判过就不给，不拿词条第一义顶上（close ≠ closed）。
+    const grammarPrimary = primary === 'grammar'
+    const exampleSense = grammarPrimary ? senseOf(entry, keyword?.row?.senseId)
+      : senseOf(entry, exampleRow?.senseId) ?? (newSense?.sense ?? null)
+    const fallback = grammarPrimary ? null : primaryGloss(entry)
+    const entryStats = stats?.[entryId]
+    items.push({
+      entryId,
+      headword: entry.headword,
+      kind,
+      ipa: entry.ipa ?? null,
+      categories: PAPER_VOCABULARY_CATEGORIES.filter(category => categories.has(category)),
+      stage: curriculumItem?.stage ?? null,
+      level: curriculumItem?.level ?? null,
+      gloss: exampleSense
+        ? { pos: exampleSense.pos ?? '', glossZh: exampleSense.glossZh ?? '', senseId: exampleSense.senseId }
+        : fallback ? { ...fallback, senseId: null } : null,
+      curriculumMeanings: curriculumItem?.meanings ?? [],
+      newSense: newSense
+        ? { senseId: newSense.sense.senseId, pos: newSense.sense.pos ?? '', glossZh: newSense.sense.glossZh ?? '',
+          counts: { gaokao: newSense.sense.counts?.gaokao ?? 0, mock: newSense.sense.counts?.mock ?? 0 } }
+        : null,
+      keywords: keywords.map(({ row, groupId, ...keyword }) => keyword),
+      hits: rows.filter(row => row.role !== 'answer').length,
+      functionWord,
+      // 默认勾不勾、能不能进听写：虚词不勾；初中词只在熟词生义里勾（要讲的是新意思）；听写只收课标里的非虚词、非初中词。
+      // 熟词生义一律勾（进这一节就是因为义项不寻常，between 也是），但听写仍排除虚词和初中词。
+      defaultSelected: categories.has('newSense') || (!functionWord && !junior),
+      dictation: kind === 'word' && Boolean(curriculumItem) && !functionWord && !junior,
+      position: blank ? positionOf({ blockKey: blank.block.blockKey, sentence: blank.sentence, start: keyword.number })
+        : Math.min(...rows.map(positionOf), ...keywords.map(item => questionPosition(item.number))),
+      papers: entryStats?.papers ?? null,
+      counts: {
+        gaokao: entryStats?.gaokao ?? entry.counts?.gaokao ?? 0,
+        mock: entryStats?.mock ?? entry.counts?.mock ?? 0,
+      },
+      example: exampleText && exampleAt ? { ...exampleText, ...exampleAt } : null,
+    })
+  }
+  items.push(...strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers }))
+
+  // 没有正文行的语法填空提示词：按题号排在它那一组的位置。
+  function questionPosition(number) {
+    return number ? (occurrences.blocks.length + 1) * 100_000 + number : Number.MAX_SAFE_INTEGER
+  }
+
+  // 默认按卷面顺序（老师顺着卷子讲评）；前端可以切成按真题频次。
+  items.sort((a, b) => a.position - b.position || a.headword.localeCompare(b.headword, 'en'))
+  const counts = Object.fromEntries(PAPER_VOCABULARY_CATEGORIES.map(category =>
+    [category, items.filter(item => item.categories.includes(category)).length]))
+  return {
+    schema: PAPER_VOCABULARY_SCHEMA,
+    ruleVersion: PAPER_VOCABULARY_RULE_VERSION,
+    source,
+    answersIncluded: Boolean(answers),
+    paper: occurrences.paper,
+    counts,
+    items,
+  }
+}
+
+// ---- 超纲词：卷面上词典里没有的词（底座 stray_word）----
+
+// 课标把规则派生词、合成词算在词表里：去掉屈折和常见派生词缀、拆开合成词后能查到的，不算超纲
+// （users、researchers、historical、home-grown、raincoat）。
+const STRAY_SUFFIXES = [
+  ['ies', 'y'], ['ied', 'y'], ['ier', 'y'], ['iest', 'y'], ['ily', 'y'], ['iness', 'y'], ['iful', 'y'],
+  ['ing', ''], ['ing', 'e'], ['ed', ''], ['ed', 'e'], ['es', ''], ['s', ''], ['ly', ''], ['ally', ''], ['ically', 'ic'],
+  ['ers', ''], ['ers', 'e'], ['er', ''], ['er', 'e'], ['est', ''], ['ness', ''], ['ments', ''], ['ment', ''],
+  ['ful', ''], ['less', ''], ['al', ''], ['al', 'e'], ['ical', 'y'], ['ical', 'ic'], ['ation', 'e'], ['ation', ''],
+  ['ations', 'e'], ['ion', 'e'], ['ion', ''], ['ions', 'e'], ['ions', ''], ['ity', ''], ['ity', 'e'], ['ive', 'e'],
+  ['ive', ''], ['ative', 'e'], ['able', ''], ['able', 'e'], ['ably', 'e'], ['ably', ''], ['ible', 'e'], ['ance', ''],
+  ['ance', 'e'], ['ence', 'ent'], ['ency', 'ent'], ['ist', ''], ['ist', 'y'], ['ists', 'y'], ['ists', ''], ['ize', ''],
+  ['ise', ''], ['izing', ''], ['ized', ''], ['ship', ''], ['hood', ''], ['ward', ''], ['wards', ''], ['ic', 'y'],
+  ['al', 'ary'], ['y', ''], ['y', 'e'], ['en', ''], ['th', ''], ['ee', ''], ['ess', ''], ['age', ''], ['age', 'e'],
+  ['ihood', 'y'], ['hood', ''],
+]
+const STRAY_PREFIXES = ['un', 'in', 'im', 'il', 'ir', 'dis', 're', 'over', 'out', 'under', 'multi', 'non', 'mis', 'pre',
+  'co', 'self', 'inter', 'super', 'sub', 'up', 'down', 'on', 'off', 'mid', 'bi', 'tri']
+
+function knownWordForm(word, lookup, depth = 0) {
+  const { findId, curriculum } = lookup
+  const known = candidate => candidate.length > 1 && (Boolean(findId(candidate)) || curriculum.has(candidate))
+  if (known(word)) return true
+  if (depth > 2) return false
+  // 连字符合成词：每一段都认识。
+  if (word.includes('-')) return word.split('-').every(part => part && knownWordForm(part, lookup, depth + 1))
+  for (const [suffix, replacement] of STRAY_SUFFIXES) {
+    if (!word.endsWith(suffix) || word.length - suffix.length + replacement.length < 3) continue
+    const stem = word.slice(0, -suffix.length)
+    if (knownWordForm(stem + replacement, lookup, depth + 1)) return true
+    // 双写辅音：stopped → stop、bigger → big。
+    if (/([b-df-hj-np-tv-z])\1$/u.test(stem) && known(stem.slice(0, -1))) return true
+  }
+  for (const prefix of STRAY_PREFIXES) {
+    if (word.startsWith(prefix) && word.length - prefix.length >= 4
+      && knownWordForm(word.slice(prefix.length), lookup, depth + 1)) return true
+  }
+  // 不带连字符的合成词：两半都是认识的词（每半至少 3 个字母）。
+  for (let cut = 3; cut <= word.length - 3; cut += 1) {
+    if (known(word.slice(0, cut)) && knownWordForm(word.slice(cut), lookup, depth + 1)) return true
+  }
+  return false
+}
+
+// 底座还没填 lemma 时的兜底：复数还原成原形（ridges → ridge、veterinarians → veterinarian）。
+function singular(word) {
+  if (/ies$/u.test(word) && word.length > 4) return `${word.slice(0, -3)}y`
+  if (/(ss|us|is)$/u.test(word)) return word
+  if (/(s|x|z|ch|sh)es$/u.test(word)) return word.slice(0, -2)
+  if (/s$/u.test(word) && word.length > 3) return word.slice(0, -1)
+  return word
+}
+
+// 卷面紧跟在词后面的中文括注（acupuncture（针灸））就是出题人给的释义。
+const PAPER_GLOSS = /^\s*[（(]\s*([\p{Script=Han}][\p{Script=Han}，、；;·\s]{0,15})\s*[）)]/u
+function paperGlossAfter(sentence, end) {
+  return PAPER_GLOSS.exec(sentence.slice(end))?.[1]?.trim() ?? null
+}
+
+function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers }) {
+  const blocks = new Map(occurrences.blocks.map(block => [block.blockKey, block]))
+  // 落在已匹配词条（多半是短语，如 according to）范围里的不算。
+  const covered = new Map()
+  for (const row of occurrences.rows) {
+    const key = `${row.blockKey}|${row.sentence}`
+    if (!covered.has(key)) covered.set(key, [])
+    covered.get(key).push([row.start, row.end])
+  }
+  const byWord = new Map()
+  for (const stray of occurrences.strays ?? []) {
+    const block = blocks.get(stray.blockKey)
+    if (!block || (block.blockKind === 'answer' && !answers)) continue
+    const surface = String(stray.surface ?? '')
+    // 人名地名（大写开头）、缩写（带撇号）、带数字的都不算；句首大写的普通词会漏掉，宁缺勿滥。
+    if (!/^[a-z][a-z-]*[a-z]$/u.test(surface)) continue
+    if ((covered.get(`${stray.blockKey}|${stray.sentence}`) ?? []).some(([start, end]) => stray.start >= start && stray.end <= end)) continue
+    const word = String(stray.lemma || singular(String(stray.fold || surface).toLowerCase())).toLowerCase()
+    if (word.length < thresholds.strayMinLength || knownWordForm(word, { findId, curriculum })) continue
+    const row = {
+      ...stray,
+      groupId: stray.groupId ?? block.groupId,
+      groupType: stray.groupType ?? block.groupType ?? groupTypeOf(block.groupId),
+      blockKind: block.blockKind,
+      paragraphId: stray.paragraphId ?? block.paragraphId ?? null,
+      questionId: stray.questionId ?? block.questionId ?? null,
+      optionLabel: stray.optionLabel ?? block.optionLabel ?? null,
+      role: stray.role ?? (block.blockKind === 'paragraph' ? 'passage' : 'stem'),
+    }
+    if (!byWord.has(word)) byWord.set(word, [])
+    byWord.get(word).push(row)
+  }
+  // 复数并进单数（thesauruses → thesaurus）。
+  for (const word of [...byWord.keys()]) {
+    const single = [word.replace(/es$/u, ''), word.replace(/s$/u, '')].find(stem => stem !== word && byWord.has(stem))
+    if (single) {
+      byWord.get(single).push(...byWord.get(word))
+      byWord.delete(word)
+    }
+  }
+  const items = []
+  for (const [word, rows] of byWord) {
+    rows.sort((a, b) => positionOf(a) - positionOf(b))
+    const exampleRow = rows.find(row => row.role === 'passage') ?? rows[0]
+    const exampleText = markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
+      BLANK_GROUPS.has(exampleRow.groupType) ? facts.groupNumbers?.get(exampleRow.groupId) : null)
+    const paperGloss = rows.map(row => {
+      const text = sentenceText(row)
+      return text ? paperGlossAfter(text.trimStart(), utf16Offset(text.trimStart(), row.end)) : null
+    }).find(Boolean) ?? null
+    items.push({
+      entryId: `stray:${word}`,
+      stray: true,
+      headword: word,
+      kind: 'word',
+      ipa: null,
+      categories: ['outOfSyllabus'],
+      stage: null,
+      level: null,
+      // 只用卷面括注，不自己造释义（ECDICT 兜底等 Owner 定）。
+      gloss: paperGloss ? { pos: '', glossZh: paperGloss, senseId: null, source: 'paper' } : null,
+      curriculumMeanings: [],
+      newSense: null,
+      keywords: [],
+      hits: rows.length,
+      functionWord: false,
+      defaultSelected: true,
+      dictation: false,
+      position: positionOf(rows[0]),
+      papers: null,
+      counts: { gaokao: 0, mock: 0 },
+      example: exampleText ? {
+        ...exampleText,
+        groupId: exampleRow.groupId,
+        paragraphId: exampleRow.paragraphId,
+        questionId: exampleRow.questionId,
+        sentence: exampleRow.sentence,
+        label: locationLabel(exampleRow, facts.numbers),
+      } : null,
+    })
+  }
+  return items
+}
+
+// ---- 接口：GET /api/paper-dictionary/papers/:paperId/vocabulary ----
+
+const vocabularyCache = new Map()
+const VOCABULARY_CACHE_ENTRIES = 64
+
+export function paperVocabularyViewer(context) {
+  const signedIn = context?.authMode !== 'enforced' || Boolean(context?.session?.userId)
+  return {
+    // 站内卷面（screen consumption）对所有能读这份卷的登录用户都带答案，考点词沿用同一条规则。
+    answers: signedIn,
+    // 和 createPublicationReader（server/paper-canonical/visibility.mjs）同一口径。
+    staff: context?.session?.role === 'owner' && context?.session?.accountKind === 'human' && !context?.agent,
+  }
+}
+
+export function readPaperVocabulary({ context, paperId, otter, version = null }) {
+  const viewer = paperVocabularyViewer(context)
+  const input = { paperId, consumerId: 'screen', ...(version ? { version } : {}) }
+  // withReadablePaperGroupWorkset 同时做了「这个人能不能读这份卷」的判断（软发布卷只给员工）。
+  const consumption = context.withReadablePaperGroupWorkset
+    ? context.withReadablePaperGroupWorkset(input, ({ consumption: result }) => result)
+    : context.loadCanonicalConsumption(input)
+  const index = context.otterIndex
+  // 底座的代次进缓存键（接口契约第 5 节）：判义写回、补录开启后旧结果自动作废。
+  const cacheKey = JSON.stringify([paperId, consumption.publicationDigest ?? consumption.sourceAssetVersion,
+    viewer.answers, viewer.staff, PAPER_VOCABULARY_RULE_VERSION, index?.ready ? index.generation ?? 'index' : 'legacy'])
+  const cached = vocabularyCache.get(cacheKey)
+  if (cached) return cached
+
+  const facts = consumptionFacts(consumption)
+  let occurrences = null
+  let source = 'legacy'
+  if (index?.ready) {
+    occurrences = index.listPaperOccurrences(paperId, { viewer })
+    // 底座只存当前版；请求的是别的版本（?version=v1）就退回 git 数据，免得题号和正文对不上。
+    const wanted = immutablePublicationSourceForConsumption(consumption)?.versionName
+    if (occurrences && version && wanted && occurrences.paper?.versionName && occurrences.paper.versionName !== wanted) occurrences = null
+    if (occurrences) {
+      source = 'index'
+      if (!occurrences.strays && typeof index.listPaperStrays === 'function') {
+        occurrences = { ...occurrences, strays: index.listPaperStrays(paperId, { viewer }) ?? [] }
+      }
+    }
+  }
+  const publication = immutablePublicationSourceForConsumption(consumption)
+  if (!occurrences) {
+    occurrences = legacyPaperOccurrences({
+      paperId, rows: otter.paperRows(paperId), consumption, answers: viewer.answers,
+      officialAnswers: viewer.answers ? publication?.answers ?? null : null,
+      findId: otter.findId, paperTitle: publication?.paperTitle ?? null, versionName: publication?.versionName ?? null,
+    })
+  }
+  if (occurrences && !occurrences.paper.title && publication?.paperTitle) {
+    occurrences = { ...occurrences, paper: { ...occurrences.paper, title: publication.paperTitle,
+      shortTitle: occurrences.paper.shortTitle ?? shortPaperTitle(paperId, publication.paperTitle) } }
+  }
+  const result = buildPaperVocabulary({
+    occurrences,
+    facts,
+    entryById: otter.entryById,
+    findId: otter.findId,
+    statsFor: source === 'index' ? ids => index.entryStats(ids, { viewer }) : null,
+    answers: viewer.answers,
+    source,
+  })
+  if (result) {
+    vocabularyCache.set(cacheKey, result)
+    while (vocabularyCache.size > VOCABULARY_CACHE_ENTRIES) vocabularyCache.delete(vocabularyCache.keys().next().value)
+  }
+  return result
+}

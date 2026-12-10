@@ -1,0 +1,197 @@
+/* 本卷词汇（2026-12-10）。版心标准档；行用共享 Row（padding none，内衬自己给），例句用词典的 ExampleSentence。 */
+.paper-vocabulary-page {
+  --pv-serif: 'EQB Termes', 'EQB Source Han Serif', serif;
+  margin-block: var(--eqb-space-5);
+  display: grid;
+  gap: var(--eqb-space-3);
+  color: var(--eqb-color-text);
+}
+
+.paper-vocabulary-title { display: grid; gap: var(--eqb-space-1); }
+.paper-vocabulary-title :where(h1, p) { margin: 0; }
+.paper-vocabulary-title h1 {
+  font-size: var(--eqb-font-size-lg);
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--eqb-space-2);
+}
+.paper-vocabulary-title h1 span { font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }
+.paper-vocabulary-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2) var(--eqb-space-4);
+}
+.paper-vocabulary-page > * { min-width: 0; }
+.paper-vocabulary-filters { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2); min-width: 0; }
+.paper-vocabulary-dictation { display: inline-flex; align-items: center; gap: var(--eqb-space-1); }
+
+.paper-vocabulary-section { display: grid; gap: var(--eqb-space-2); }
+.paper-vocabulary-section h2 {
+  margin: var(--eqb-space-3) 0 0;
+  font-size: var(--eqb-font-size-md);
+  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  gap: var(--eqb-space-2);
+}
+.paper-vocabulary-section h2 span { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); font-weight: 400; }
+
+.paper-vocabulary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+}
+.paper-vocabulary-action-buttons { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2); }
+.paper-vocabulary-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  min-height: 44px;
+  font-size: var(--eqb-font-size-sm);
+  color: var(--eqb-color-text-secondary);
+  cursor: pointer;
+}
+
+.paper-vocabulary-list { margin: 0; padding: 0; }
+.paper-vocabulary-row.eqb-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  padding: var(--eqb-space-3) var(--eqb-space-4) var(--eqb-space-3) 0;
+}
+.paper-vocabulary-check {
+  justify-self: center;
+  width: 18px;
+  height: 18px;
+  margin: 6px 0 0;
+  accent-color: var(--eqb-color-action);
+  cursor: pointer;
+}
+/* 勾选框的点击区扩到 44×44（手机）：用伪元素铺开，不改框本身大小。 */
+.paper-vocabulary-all input { accent-color: var(--eqb-color-action); width: 18px; height: 18px; margin: 0; }
+.paper-vocabulary-all input,
+.paper-vocabulary-check { position: relative; }
+.paper-vocabulary-check::after { content: ''; position: absolute; inset: -13px; }
+
+.paper-vocabulary-body { display: grid; gap: var(--eqb-space-1); min-width: 0; font-size: var(--eqb-font-size-sm); }
+.paper-vocabulary-body p { margin: 0; }
+.paper-vocabulary-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--eqb-space-1) var(--eqb-space-2); }
+.paper-vocabulary-headword {
+  font: 600 var(--eqb-font-size-md)/1.3 var(--pv-serif);
+  color: var(--eqb-color-text-strong);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.paper-vocabulary-headword:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.paper-vocabulary-headword:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; border-radius: 2px; }
+.paper-vocabulary-ipa { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.paper-vocabulary-marks { display: inline-flex; flex-wrap: wrap; gap: var(--eqb-space-1); align-self: center; }
+.paper-vocabulary-gloss i { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); }
+.paper-vocabulary-textbook { color: var(--eqb-color-text-muted); }
+.paper-vocabulary-label {
+  margin-inline-end: var(--eqb-space-2);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+}
+.paper-vocabulary-keywords { color: var(--eqb-color-text-secondary); }
+.paper-vocabulary-body .otter-example { display: grid; gap: 2px; }
+.paper-vocabulary-body .otter-example p[lang="en"] {
+  font-family: var(--pv-serif);
+  color: var(--eqb-color-text-secondary);
+  line-height: 1.5;
+}
+.paper-vocabulary-body .otter-example strong { color: var(--eqb-color-text-strong); }
+.paper-vocabulary-body .otter-source { justify-self: start; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+
+.paper-vocabulary-print-head,
+.paper-vocabulary-count-print { display: none; }
+
+/* 手机：操作条吸在底部，两个键各占一半、高 44。 */
+@media (max-width: 640px) {
+  .paper-vocabulary-page { padding-bottom: 96px; }
+  .paper-vocabulary-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    order: 99;
+    margin-inline: calc(var(--eqb-space-4) * -1);
+    padding: var(--eqb-space-2) var(--eqb-space-4) calc(var(--eqb-space-2) + env(safe-area-inset-bottom));
+    background: var(--eqb-color-paper);
+    border-top: 1px solid var(--eqb-color-border);
+  }
+  /* 一行放下：勾选数、听写（撑满）、说明、打印。 */
+  .paper-vocabulary-actions { flex-wrap: nowrap; gap: var(--eqb-space-2); }
+  .paper-vocabulary-wide { display: none; }
+  .paper-vocabulary-action-buttons { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; gap: var(--eqb-space-1); }
+  .paper-vocabulary-dictation { flex: 1; min-width: 0; }
+  .paper-vocabulary-dictation > .eqb-button:first-child { flex: 1; min-width: 0; }
+  .paper-vocabulary-action-buttons .eqb-button { min-height: 44px; justify-content: center; }
+  .paper-vocabulary-all { flex: none; min-height: 44px; font-size: var(--eqb-font-size-control); }
+  .paper-vocabulary-row.eqb-row { padding-inline-end: var(--eqb-space-3); }
+  .paper-vocabulary-tools { display: grid; justify-content: stretch; }
+  .paper-vocabulary-sort { justify-self: start; }
+  .paper-vocabulary-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--eqb-space-4) * -1); padding-inline: var(--eqb-space-4); }
+  .paper-vocabulary-filters .eqb-chip { flex: none; }
+}
+
+/* 打印 / 存为 PDF：只印勾选的词，两栏，一条词目不跨栏、不跨页。 */
+@media print {
+  @page { size: A4; margin: 12mm 11mm; }
+  html, body, .paper-vocabulary-shell { background: #fff !important; }
+  .paper-vocabulary-shell > .topbar,
+  .paper-vocabulary-title,
+  .paper-vocabulary-tools,
+  .paper-vocabulary-actions,
+  .paper-vocabulary-section[data-empty-print],
+  .paper-vocabulary-page > .eqb-notice,
+  .paper-vocabulary-check,
+  .paper-vocabulary-row:not([data-selected]),
+  .paper-vocabulary-marks,
+  .paper-vocabulary-count-screen { display: none !important; }
+  .paper-vocabulary-count-print { display: inline; }
+  .paper-vocabulary-section { display: block; }
+  .paper-vocabulary-section h2 { margin: 6pt 0 2pt; font-size: 10.5pt; break-after: avoid; }
+  .paper-vocabulary-page { margin: 0; padding: 0; max-width: none; gap: 0; font-size: 10.5pt; }
+  .paper-vocabulary-print-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid #333;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+  }
+  .paper-vocabulary-list.eqb-row-list {
+    display: block;
+    columns: 2;
+    column-gap: 8mm;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .paper-vocabulary-row.eqb-row {
+    display: block;
+    break-inside: avoid;
+    padding: 4pt 0;
+    min-height: 0;
+    border-bottom: 0.5pt solid #ccc;
+  }
+  .paper-vocabulary-body { font-size: 9.5pt; gap: 1pt; }
+  .paper-vocabulary-headword { font-size: 11pt; color: #000; }
+  .paper-vocabulary-body .otter-example { margin: 0; }
+  .paper-vocabulary-body .otter-example p[lang="en"] { font-size: 9.5pt; line-height: 1.35; color: #222; }
+  .paper-vocabulary-body .otter-source { padding: 0; min-height: 0; height: auto; font-size: 8pt; color: #555; }
+  .paper-vocabulary-body .otter-source svg { display: none; }
+
+  /* 紧凑版：不要原句和出处，三栏。 */
+  [data-print-mode='compact'] .paper-vocabulary-example,
+  [data-print-mode='compact'] .paper-vocabulary-keywords { display: none !important; }
+  [data-print-mode='compact'] .paper-vocabulary-list.eqb-row-list { columns: 3; column-gap: 6mm; }
+  [data-print-mode='compact'] .paper-vocabulary-row.eqb-row { padding: 2pt 0; }
+}
