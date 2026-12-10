@@ -39,6 +39,8 @@ const NOT_YET = {
   L: '这条听力规则还没有确定的自动修法',
   W12: '标题排版是结构改动，这一版返修命令还不做',
   S: '结构类问题，这一版返修命令还不做',
+  // A placeholder group gist means the paper has no lecture; lecture-redo writes one (cloud skill §5.3).
+  D1: '题组没有讲评，大意才是占位；按云端导题第 5 节第 3 步用 lecture-redo 补讲评',
 }
 const normalize = text => String(text ?? '').replace(/\s+/gu, '')
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
