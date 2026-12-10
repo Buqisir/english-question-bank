@@ -146,10 +146,12 @@ export function resolveCopybookStudents(db, userId, studentIds) {
   return { students, skipped: unique.length - students.length }
 }
 
-function pdfFileName(title, copies) {
+export function pdfFileName(title, copies) {
   const stem = String(title || '字帖').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim()
   const short = [...stem].slice(0, 60).join('') || '字帖'
-  return copies > 1 ? `${short}-字帖-每人一张-${copies}人.pdf` : `${short}-字帖.pdf`
+  // A title that already says 字帖 gets no second 字帖.
+  const kind = short.includes('字帖') ? '' : '-字帖'
+  return copies > 1 ? `${short}${kind}-每人一张-${copies}人.pdf` : `${short}${kind}.pdf`
 }
 
 export async function buildCopybookPdf({ recipe, students, printHtml = printCopybookHtml, fontUrls = copybookFontDataUrls() }) {
