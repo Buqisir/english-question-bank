@@ -37,6 +37,15 @@ export function routeOf(ruleId) {
   return hit ? { rootCause: hit[1], route: hit[2] } : { rootCause: 8, route: 'owner' }
 }
 
+// 「an 46 . It」: the space sits between a blank's number and the mark. The source has no such
+// space (repair thread 2026-12-10, 2020 浙江 1 月卷), so the blank renderer adds it: a code ticket.
+// Only when every spaced mark in the excerpt follows a number, so a real one beside it still counts.
+function blankNumberSpacing(row) {
+  if (row.ruleId !== 'T3.space-before-punctuation') return false
+  const spaced = [...String(row.excerpt ?? '').matchAll(/(\S*) +[.,;!?](?=\s|$)/gu)]
+  return spaced.length > 0 && spaced.every((match) => /^\d{1,3}$/u.test(match[1]))
+}
+
 function keyOf(finding) {
   return `${finding.ruleId}|${finding.source}|${String(finding.excerpt ?? '').replace(/\s+/gu, '').slice(0, 80)}`
 }
@@ -51,7 +60,7 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
   const byKey = new Map()
   for (const row of rows || []) {
     if (!row?.ruleId || !['fail', 'candidate'].includes(row.level)) continue
-    const { rootCause, route } = routeOf(row.ruleId)
+    const { rootCause, route } = blankNumberSpacing(row) ? { rootCause: 5, route: 'code-ticket' } : routeOf(row.ruleId)
     const finding = {
       ruleId: row.ruleId, level: row.level, source: row.source, excerpt: row.excerpt ?? null,
       rootCause,
