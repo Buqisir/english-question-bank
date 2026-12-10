@@ -210,7 +210,7 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
 
 
   return <div className="notebook-page">
-    <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
+    <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell')}>
       <div className="notebook-heading">
         <h1>{data?.notebook.name ?? '听力题本'}</h1>

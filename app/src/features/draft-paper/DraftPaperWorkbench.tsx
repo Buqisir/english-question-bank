@@ -71,7 +71,6 @@ import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from '
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
 import './DraftPaperWorkbench.css'
-import { backOriginState } from '../../components/backOrigin'
 
 // similar-workbench-swap (E7, plan.md 施工要点 2 "⇄ 入口 gate"): the four v2
 // engine groupTypes findSimilarPassages actually scores against
@@ -86,6 +85,8 @@ export type DraftPaperWorkbenchProps = {
   draftPaperId?: string | null
   focusGroupId?: string | null
   onBackToWorkbench: () => void
+  /** 顶栏返回键的字：App 按 draftReturnOrigin（校验过账号范围）算好的「返回整卷 / 返回题组 / 返回找题」。草稿卷自己回来处、恢复滚动，所以不交给 history.back()。 */
+  backLabel: string
   onDraftChanged?: (draftPaper?: DraftPaper) => void
   runDraftWrite?: (write: () => Promise<void>) => Promise<void>
   waitForDraftWrites?: () => Promise<unknown>
@@ -3852,7 +3853,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   if (loadStatus === 'loading') {
     return (
       <>
-        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} />
+        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} backLabel={props.backLabel} />
         {/* 等待第四轮（2026-11-15）：原来是桌面正中一行「正在打开草稿卷」，换成照真页面位置画的灰块
             （左边目录板、中间一张 A4）。300ms 内只有读屏那一句；那一句仍在页面上（ux 走查脚本按字找）。 */}
         <main className="draft-workbench-shell" role="status" aria-busy="true">
@@ -3876,7 +3877,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   if (loadStatus === 'error' || !draftPaper) {
     return (
       <>
-        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} />
+        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} backLabel={props.backLabel} />
         <main className="draft-workbench-shell">
           <div className="draft-notice-slot is-page">
             {loadError ? (
@@ -3916,7 +3917,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (generation !== draftGenerationRef.current) return
       setDraftGeneration(generation)
       verifyOnFailedSwitchRef.current = null
-      window.history.pushState({ ...window.history.state, ...backOriginState(window.location.search) }, '', `${url.pathname}?${url.searchParams.toString()}`)
+      window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
       confirmedDraftRef.current = next
       setDraftPaper(next)
       setTitleDraft(next.title)
@@ -4194,6 +4195,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         </>
       }
       onBack={onBackToWorkbench}
+      backLabel={props.backLabel}
       actionsSlot={
         <>
           {/* 顶栏精简（2026-12-10）：A4/A3 和学生姓名搬进「卷面设置」（右侧栏），最近草稿卷搬到卷名旁的 ▾。

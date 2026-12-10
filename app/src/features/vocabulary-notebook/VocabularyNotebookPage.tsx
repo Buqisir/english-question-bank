@@ -28,6 +28,7 @@ import {
 } from '../../services/vocabularyNotebook.ts'
 import './vocabularyNotebook.css'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
+import { readBackOrigin } from '../../components/backOrigin'
 
 type PaperTitles = {
   title: string
@@ -447,6 +448,8 @@ export function VocabularyNotebookPage({
         {...shellNav}
         pageTitle="生词本"
         onBack={paperId ? onOpenList : onBack}
+        // 站内点进这张卷的词表：返回键自己回到列表（history.back）；直接打开这张卷时没有来处，回生词本列表，不跳到个人空间。
+        backLabel={paperId && !readBackOrigin() ? '返回生词本' : undefined}
         pageWidth={paperId ? undefined : 'standard'}
       />
       {paperId ? (

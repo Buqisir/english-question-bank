@@ -23,7 +23,8 @@ export function MistakesPage({ userId, shellNav, onBack, onReturnContentReady, o
   const openedChange = useCallback((next: (() => void) | null) => setClose(() => next), [])
 
   return <div className="notebook-page">
-    <AppTopbar {...shellNav} pageTitle="我的错题" onBack={close ?? onBack} onOpenMySpace={onBack} pageWidth="wide" />
+    <AppTopbar {...shellNav} pageTitle="我的错题" onBack={close ?? onBack} backLabel={close ? '返回错题列表' : undefined}
+      onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell')}>
       <div className="notebook-heading">
         <h1 ref={heading} tabIndex={-1}>我的错题</h1>

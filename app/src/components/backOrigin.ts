@@ -23,6 +23,9 @@ const VIEW_NAMES: Record<string, string> = {
   'vocabulary-practice': '生词组',
   'listening-notebook': '听力题本',
   word: '獭獭词典',
+  'word-frequency': '真题词频',
+  'paper-vocabulary': '本卷词汇',
+  mistakes: '我的错题',
   'ops-review': '试卷审核',
   admin: '找题',
 }

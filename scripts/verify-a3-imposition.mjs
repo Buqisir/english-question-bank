@@ -367,7 +367,9 @@ async function verifyDraftNavigation(page, draftId) {
   const recordedY = await page.evaluate(() => window.history.state?.draftReturnOrigin?.top ?? null)
   await page.locator('.draft-paper-rail').waitFor()
   assert('opening the draft from a deep Screen scroll starts at the top', await page.evaluate(() => window.scrollY) === 0)
-  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  // 返回键回到来处（Owner 2026-12-10）：从整卷打开的草稿卷，键上写「返回整卷」。
+  assert('draft opened from the Screen says 返回整卷', (await page.locator('header.topbar .topbar-back').textContent())?.trim() === '返回整卷')
+  await page.locator('header.topbar .topbar-back').click()
   assert('return restores the exact Screen query including the focus group', new URL(page.url()).search === new URL(origin, page.url()).search, page.url())
   try {
     await page.waitForFunction(top => window.scrollY === top && document.documentElement.style.overflowAnchor === 'auto',
@@ -385,7 +387,7 @@ async function verifyDraftNavigation(page, draftId) {
   await page.evaluate(() => window.scrollTo({ top: 4500, behavior: 'instant' }))
   await draftEntry.click()
   await page.waitForURL(/view=draft-paper/)
-  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.locator('header.topbar .topbar-back').click()
   await page.waitForFunction(() => window.scrollY === 4500 && document.documentElement.style.overflowAnchor === 'auto',
     undefined, { timeout: 15_000 })
   pass('two consecutive returns restore distinct scroll points and release their temporary styles')
@@ -398,7 +400,7 @@ async function verifyDraftNavigation(page, draftId) {
   await draftEntry.click()
   await page.waitForURL(/view=draft-paper/)
   await page.setViewportSize({ ...viewport, height: viewport.height + 350 })
-  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.locator('header.topbar .topbar-back').click()
   await page.waitForFunction(savedTop => {
     const maxTop = document.documentElement.scrollHeight - document.documentElement.clientHeight
     return maxTop > 0 && maxTop < savedTop && window.scrollY === maxTop
@@ -432,7 +434,7 @@ async function verifyDraftNavigation(page, draftId) {
     }
     window.addEventListener('wheel', event => { gate.wheeled = event.isTrusted }, { once: true })
   })
-  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.locator('header.topbar .topbar-back').click()
   await page.waitForFunction(() => Boolean(window.__draftReturnOpenGate.release), undefined, { timeout: 15_000 })
   assert('return keeps the Screen pending until the aggregate is released', await page.locator('.paper-browse-content').count() === 0)
   const framesBeforeWheel = await page.evaluate(() => window.__draftReturnScrollTrace.length)
@@ -477,14 +479,14 @@ async function verifyDraftNavigation(page, draftId) {
   await page.waitForURL(url => url.searchParams.get('view') === 'paper-browse')
   pass('native browser Back keeps its own history navigation')
   await page.goto(new URL(`/?view=draft-paper&draftPaperId=${draftId}`, page.url()).href)
-  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.locator('header.topbar .topbar-back').click()
   assert('a directly opened draft returns to the homepage without an inherited source', new URL(page.url()).search === '', page.url())
   await page.goto(new URL(`/?view=draft-paper&draftPaperId=${draftId}`, page.url()).href)
   await page.evaluate(() => history.replaceState({
     ...history.state,
     draftReturnOrigin: { scope: 'different-user', search: '?view=paper-browse&paperId=paper-2026-i', hash: '', top: 4200 },
   }, ''))
-  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.locator('header.topbar .topbar-back').click()
   assert('an origin associated with a different account is discarded', new URL(page.url()).search === '', page.url())
 }
 

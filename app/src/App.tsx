@@ -30,7 +30,7 @@ import type { AddGroupsOutcome } from './features/paper-browse/PaperBrowsePage'
 import { loadPaperBrowsePage, paperBrowsePageForLazy } from './features/paper-browse/paperBrowsePageLoader.ts'
 import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
 import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
-import { backOriginState } from './components/backOrigin'
+import { backLabel, backOriginState, originName, readBackOrigin } from './components/backOrigin'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { EntryOccurrences } from './features/dictionary/EntryOccurrences'
 import { WordFrequencyBoard } from './features/dictionary/WordFrequencyBoard'
@@ -284,8 +284,10 @@ function App() {
     const fromSearch = window.location.search
     const state = { ...(options.state ?? window.history.state) }
     if (view !== 'draft-paper') delete state.draftReturnOrigin
-    // 顶栏返回键回到来处（components/backOrigin.ts）：新推的一条记下从哪来；replace 照旧留着这一条原来的来处。
+    // 顶栏返回键回到来处（components/backOrigin.ts）：新推的一条记下从哪来。replace 留在同一页时照旧留着原来的来处；
+    // replace 换到别的页（草稿卷回整卷、听写回过生词、题本回个人空间）就去掉，免得新页的返回键退回同一页。
     if (!options.replace) Object.assign(state, backOriginState(fromSearch))
+    else if (parseAppRoute(url.search).view !== parseAppRoute(fromSearch).view) delete state.eqbBack
     try {
       const method = options.replace ? 'replaceState' : 'pushState'
       window.history[method](state, '', `${url.pathname}${url.search}${url.hash}`)
@@ -1251,6 +1253,14 @@ function App() {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'files' })
   }, [navigate])
 
+  // 顶栏返回键没有站内来处时退到个人空间：用 replace，不推新记录，免得和浏览器后退在两页之间打转。
+  const returnToMySpace = useCallback(() => {
+    navigate('my-space', {
+      draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null,
+      paperId: null, questionId: null, setId: null, mode: null, w: null, wordSense: null,
+    }, { replace: true })
+  }, [navigate])
+
   const openListeningNotebooks = useCallback(() => {
     navigate('my-space', {
       spaceSection: 'listening-notebooks', draftPaperId: null, focusGroupId: null, groupId: null,
@@ -1258,11 +1268,11 @@ function App() {
     })
   }, [navigate])
 
-  const openVocabularyNotebook = useCallback((nextPaperId?: string | null) => {
+  const openVocabularyNotebook = useCallback((nextPaperId?: string | null, options: { replace?: boolean } = {}) => {
     navigate('vocabulary-notebook', {
       paperId: nextPaperId || null, draftPaperId: null, focusGroupId: null, groupId: null,
       questionId: null, lecture: null, similar: null, setId: null, mode: null,
-    })
+    }, options)
   }, [navigate])
 
   const openVocabularyReview = useCallback(() => {
@@ -1372,6 +1382,7 @@ function App() {
     user: currentUser,
     onLogout: handleLogout,
     onOpenMySpace: openMySpace,
+    onReturnToMySpace: returnToMySpace,
     onOpenDictionary: openDictionary,
     onOpenOpsReview: canOpenOpsReview ? openOpsReview : undefined,
   }
@@ -1384,6 +1395,7 @@ function App() {
           focusGroupId={route.focusGroupId}
           onBackToWorkbench={draftPaperOnBackToWorkbench}
           onOpenSavedPdfs={openMySpaceFiles}
+          backLabel={backLabel(originName(readDraftReturnOrigin(window.history.state?.draftReturnOrigin, draftReturnScope)?.search ?? ''))}
           onDraftChanged={onDraftChanged}
           runDraftWrite={queueDraftWrite}
           waitForDraftWrites={waitForDraftWrites}
@@ -1402,7 +1414,8 @@ function App() {
           shellNav={{ ...shellNav, currentNav: 'vocabulary-notebook' }}
           onBack={paperBrowseOnBackToWorkbench}
           onOpenPaper={(nextPaperId) => openVocabularyNotebook(nextPaperId)}
-          onOpenList={() => openVocabularyNotebook(null)}
+          // 直接打开某卷词表（没有站内来处）时回列表用 replace，免得列表页的返回键又退回这张卷、来回打转。
+          onOpenList={() => openVocabularyNotebook(null, { replace: !readBackOrigin() })}
         />
       </Suspense>
     )

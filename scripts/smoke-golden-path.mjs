@@ -172,6 +172,17 @@ async function openGroupDetailFromRow(page, card) {
   await page.getByRole('menuitem', { name: '详情' }).click()
 }
 
+// 顶栏返回键按来处走（Owner 2026-12-10）：直接打开的个人空间子页（PDF 柜）没有站内来处，先回个人空间首页，
+// 首页再「返回找题」。有来处时（从找题点进来）一次就回去。
+async function leaveMySpaceForBrowse(page) {
+  const back = page.locator('header.topbar .topbar-back')
+  if ((await back.textContent())?.includes('返回个人空间')) {
+    await back.click()
+    await page.locator('header.topbar .topbar-back', { hasText: '返回找题' }).waitFor()
+  }
+  await back.click()
+}
+
 async function visitAppRoute(page, path) {
   await page.evaluate(url => {
     history.pushState(null, '', url)
@@ -222,7 +233,7 @@ async function refreshFromMySpace(page, base) {
   const read = path => page.waitForResponse(response => response.url() === base + path && response.ok())
   const summary = read('/api/draft-papers/current?summary=1')
   const cards = read('/api/question-groups')
-  await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+  await leaveMySpaceForBrowse(page)
   for (const response of await Promise.all([summary, cards])) await response.finished()
   await drainView(page)
 }
@@ -335,7 +346,7 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
       pass('A summary read and its single failed retry leave the last confirmed count intact')
       await page.unroute(summaryUrl, holdSummary)
       await visitAppRoute(page, '/?view=my-space&spaceSection=files')
-      await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+      await leaveMySpaceForBrowse(page)
       await count(0).waitFor()
       await visitAppRoute(page, `/?view=detail&groupId=${OWNER_GROUP_ID}`)
       await page.getByRole('button', { name: '加入草稿卷' }).click()
@@ -396,7 +407,7 @@ async function verifyRetiredDraftRead(page, draftId) {
     await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     await page.getByRole('button', { name: '核实保存结果', exact: true }).click()
     await readReady
-    await page.getByRole('button', { name: '返回找题', exact: true }).click()
+    await page.locator('header.topbar .topbar-back').click()
     await page.locator('.detail-back').click()
     const memberCard = await searchAndOpenGroupCard(page, MEMBER_GROUP_TITLE, MEMBER_GROUP_ID)
     await openGroupDetailFromRow(page, memberCard)
@@ -461,7 +472,7 @@ async function verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftId) {
     await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
     await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     await readHeld
-    await page.getByRole('button', { name: '返回找题', exact: true }).click()
+    await page.locator('header.topbar .topbar-back').click()
     await page.locator('.detail-view').getByRole('button', { name: '加入草稿卷' }).click()
     await page.locator('.detail-view [data-draft-add="adding"]').waitFor()
     if (addRequests !== 0) fail('A newer write escaped before the automatic UNKNOWN read settled')
@@ -817,7 +828,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
       history.pushState(null, '', '/?view=my-space&spaceSection=files')
       window.dispatchEvent(new PopStateEvent('popstate'))
     })
-    const backFromMySpace = () => page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+    const backFromMySpace = () => leaveMySpaceForBrowse(page)
     await openMySpace()
     await page.locator('.my-space-page').waitFor()
     insertMissingGroup(first.id, 2)
@@ -866,7 +877,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
       if (originalTop < 2000) fail('My Space artifact did not exercise a deep scroll', String(originalTop))
       await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'auto' })
       holdList = true
-      await page.getByRole('button', { name: '返回找题', exact: true }).click()
+      await page.locator('header.topbar .topbar-back').click()
       await page.locator('.my-space-list-skeleton').waitFor()
       if (!heldList) fail('My Space return did not dispatch the held list request')
       const listReceived = page.waitForResponse(response => response.url() === mySpacePath)
@@ -1181,7 +1192,7 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     const failCards = route => route.fulfill({ status: 503, json: { error: 'fixture cards unavailable' } })
     await page.route(groupsUrl, failCards)
     await visitAppRoute(page, '/?view=my-space&spaceSection=files')
-    await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+    await leaveMySpaceForBrowse(page)
     const d2Summary = await readSummary()
     await page.getByText(`草稿卷（${d2Summary.count} 组）`, { exact: true }).last().waitFor()
     await visitAppRoute(page, detailUrl)
@@ -1205,7 +1216,7 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     }
     await page.route(summaryUrl, rejectVerification)
     await visitAppRoute(page, '/?view=my-space&spaceSection=files')
-    await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+    await leaveMySpaceForBrowse(page)
     const deadline = Date.now() + 10_000
     while (denied < 2 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 25))
     await visitAppRoute(page, `/?view=detail&groupId=${RETRY_GROUP_ID}`)

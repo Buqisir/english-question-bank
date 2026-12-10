@@ -39,7 +39,7 @@ assert('生词本', backLabel(originName('?view=vocabulary-notebook')) === '返�
 assert('unknown view falls back to plain 返回', backLabel(originName('?view=something-new')) === '返回')
 assert('names longer than 4 characters write only 返回', backLabel('很长很长的名字') === '返回')
 for (const view of ['browse', 'detail', 'paper-browse', 'draft-paper', 'my-space', 'vocabulary-notebook', 'vocabulary-review',
-  'vocabulary-dictation-workbench', 'vocabulary-practice', 'listening-notebook', 'word', 'ops-review']) {
+  'vocabulary-dictation-workbench', 'vocabulary-practice', 'listening-notebook', 'word', 'ops-review', 'word-frequency', 'paper-vocabulary', 'mistakes']) {
   const label = backLabel(originName(`?view=${view}`))
   assert(`label for ${view} is at most 返回个人空间 long`, [...label].length <= [...'返回个人空间'].length && label.startsWith('返回'), label)
 }
@@ -48,13 +48,24 @@ assert('push state carries the origin', backOriginState('?view=my-space').eqbBac
 // 3. 接线：返回键只在有来处时 history.back()；navigate 只在 push 时记来处；两处手写 pushState 也记。
 const topbar = read('app/src/components/AppTopbar.tsx')
 assert('AppTopbar reads the origin before going back',
-  /const back = backOrigin\s*\?\s*\{[^}]*window\.history\.back\(\)/.test(topbar))
+  /: backOrigin\s*\?\s*\{[^}]*window\.history\.back\(\)/.test(topbar))
 assert('AppTopbar calls history.back() only once (inside the origin branch)', topbar.split('window.history.back()').length === 2)
-assert('personal-space section pages fall back to 个人空间', topbar.includes("{ label: '返回个人空间', onClick: props.onOpenMySpace }"))
+assert('personal-space section pages fall back to 个人空间', topbar.includes("{ label: '返回个人空间', onClick: props.onReturnToMySpace ?? props.onOpenMySpace }"))
+// 退路用 replace：没有来处时回个人空间不推新记录，免得浏览器后退和返回键在两页之间打转。
+const appSource = read('app/src/App.tsx')
+assert('fallback to 个人空间 replaces the entry', /const returnToMySpace = useCallback\(\(\) => \{[\s\S]{0,300}\{ replace: true \}\)/.test(appSource)
+  && appSource.includes('onReturnToMySpace: returnToMySpace'))
 const app = read('app/src/App.tsx')
 assert('navigate records the origin on push only', app.includes('if (!options.replace) Object.assign(state, backOriginState(fromSearch))'))
-assert('draft switch push records the origin',
-  read('app/src/features/draft-paper/DraftPaperWorkbench.tsx').includes('...backOriginState(window.location.search) }'))
+assert('replace onto another page drops the old origin', app.includes('else if (parseAppRoute(url.search).view !== parseAppRoute(fromSearch).view) delete state.eqbBack'))
+assert('directly opened paper word list returns to the list by replace', app.includes('onOpenList={() => openVocabularyNotebook(null, { replace: !readBackOrigin() })}'))
+// 自己管返回的页不交给 history.back()：草稿卷（draftReturnOrigin 恢复滚动）、听写（先存完再走）、错题打开一道题时、试卷审核。
+assert('draft workbench keeps its own origin return and only borrows the label (scope-checked in App)',
+  (read('app/src/features/draft-paper/DraftPaperWorkbench.tsx').match(/backLabel=\{props\.backLabel\}/g) ?? []).length === 3
+  && read('app/src/App.tsx').includes('backLabel={backLabel(originName(readDraftReturnOrigin(window.history.state?.draftReturnOrigin, draftReturnScope)?.search'))
+assert('dictation leaves through leaveWorkbench', read('app/src/features/vocabulary-dictation-workbench/VocabularyDictationWorkbench.tsx').includes('backLabel="返回过生词"'))
+assert('opened mistake goes back to the list first', read('app/src/features/mistakes/MistakesPage.tsx').includes("backLabel={close ? '返回错题列表' : undefined}"))
+assert('a page-owned label wins over history.back()', /const back = props\.backLabel !== undefined\s*\?\s*\{ label: props\.backLabel, onClick: props\.onBack \}/.test(topbar))
 assert('selection → dictionary push records the origin',
   read('app/src/features/paper-browse/selection/usePaperSelectionTranslation.tsx').includes('otterFromSelection: true, ...origin'))
 

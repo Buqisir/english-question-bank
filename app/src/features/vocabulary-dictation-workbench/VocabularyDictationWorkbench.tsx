@@ -1077,6 +1077,8 @@ export function VocabularyDictationWorkbench({
       {...shellNav}
       pageWidth="wide"
       onBack={() => { void leaveWorkbench(() => onBackToVocabulary(programId, activeStudentId)) }}
+      // 先存完再走（leaveWorkbench），所以不交给顶栏的 history.back()；回的是过生词。
+      backLabel="返回过生词"
       onLogout={() => { void leaveWorkbench(shellNav.onLogout) }}
       onOpenMySpace={shellNav.onOpenMySpace
         ? () => { void leaveWorkbench(shellNav.onOpenMySpace!) }
