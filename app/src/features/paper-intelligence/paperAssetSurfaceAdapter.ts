@@ -15,6 +15,7 @@
 import type { CanonicalReadingSurfaceFigureBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
+import { readingProseText, type ReadingProseGroup } from '../../../../shared/analysis/readingProse.mjs'
 import type {
   PaperEvidence,
   PaperQuestion,
@@ -197,14 +198,14 @@ const trapLabels: Record<string, string> = {
 export function buildPaperAssetSurfaceModel(
   input: BuildPaperAssetSurfaceModelInput,
 ): PaperAssetSurfaceModel {
-  const { asset, analysis, groupId, figures = [], assetBase } = input
+  const { asset, groupId, figures = [], assetBase } = input
   if (asset.schemaVersion !== 'paper-asset-v1') {
     throw new Error('[C6a-4] paper asset schemaVersion must be paper-asset-v1.')
   }
-  if (analysis.schemaVersion !== 'reading-choice-analysis-v1') {
+  if (input.analysis.schemaVersion !== 'reading-choice-analysis-v1') {
     throw new Error('[C6a-4] reviewed analysis schemaVersion must be reading-choice-analysis-v1.')
   }
-  if (analysis.paperId !== asset.paper.paperId) {
+  if (input.analysis.paperId !== asset.paper.paperId) {
     throw new Error('[C6a-4] reviewed analysis paperId does not match paper asset.')
   }
 
@@ -218,6 +219,10 @@ export function buildPaperAssetSurfaceModel(
   if (!group.passage?.paragraphs?.length) {
     throw new Error(`[C6a-4] reading group has no confirmed passage paragraphs: ${groupId}`)
   }
+
+  // The analysis names paragraphs as [[paragraphId]] / [[paragraphId|words]] (讲解, 错项理由, 定位关系);
+  // print them the way this passage labels them, as the companion PDF does (投屏实测 2026-12-10).
+  const analysis = withPassagePlaces(input.analysis, groupId, group.questionIds, group)
 
   const paperSection = SECTION_BY_READING_GROUP_ID[groupId] ?? group.title.replace(/^Reading\s+/i, '').trim()
   if (!paperSection) {
@@ -537,6 +542,30 @@ function buildAnalysisViews(
     }
   }
   return out
+}
+
+// Every string of this group's analysis that carries a paragraph mark, with the mark printed as
+// its passage place. Strings without a mark are returned as they are.
+function withPassagePlaces<T extends { questions: Record<string, unknown>; groups: Record<string, unknown> }>(
+  analysis: T,
+  groupId: string,
+  questionIds: readonly string[],
+  group: ReadingProseGroup,
+): T {
+  const resolve = (value: unknown): unknown => {
+    if (typeof value === 'string') return value.includes('[[') ? readingProseText(value, group) : value
+    if (Array.isArray(value)) return value.map(resolve)
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, resolve(entry)]))
+    }
+    return value
+  }
+  const questions = { ...analysis.questions }
+  for (const questionId of questionIds) {
+    if (questionId in questions) questions[questionId] = resolve(questions[questionId])
+  }
+  const groups = groupId in analysis.groups ? { ...analysis.groups, [groupId]: resolve(analysis.groups[groupId]) } : analysis.groups
+  return { ...analysis, questions, groups }
 }
 
 function formatTrapSubtype(subtype: string): string {

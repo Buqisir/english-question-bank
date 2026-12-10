@@ -7,7 +7,10 @@
 // located from the stem, one `locationParaphrases` item with
 // `sourceRole: "stem"` and `relationType: "locationCue"`. Whether the answer
 // sits in the 定位句 is computed here, never stored.
-import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { PARAGRAPH_TOKEN, passageSentences, sentenceOfWords } from '../../shared/analysis/readingProse.mjs'
+
+// Sentence splitting and the paragraph mark live with the prose renderer every consumer shares.
+export { PARAGRAPH_TOKEN, passageSentences, sentenceOfWords }
 
 export const LOCATE_BY = Object.freeze(['stem', 'options', 'passage'])
 export const BRIDGE_MAX_UNITS = 25
@@ -32,7 +35,6 @@ export const FIND_MAX_ENGLISH_WORDS = FIND_LIMITS.stem.englishWords
 // so the line never counts paragraphs on its own. An empty string means the
 // answer is in the 定位句 and there is nothing more to point at. Why the
 // answer follows stays in bridgeZh, under the quote.
-export const PARAGRAPH_TOKEN = /\[\[([^\]\s|]+)(?:\|([^\]|]+))?\]\]/gu
 // The same marks in the prose a student reads (讲解 notes, the bridge, 错项
 // reasons): [[paragraphId]] prints the paragraph, [[paragraphId|a few words
 // copied from one sentence]] prints the paragraph and that sentence (第 3 段
@@ -48,9 +50,6 @@ export const PROSE_FILLER = Object.freeze(['读得通', '读不通', '说得通'
 // when they differ (Owner 2026-11-24).
 export const GLOSS_MAX_UNITS = 10
 
-const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e)\.\s*$/u
-const TIME_ABBREVIATION = /\b[ap]\.\s*m\.\s*$/iu
-const TIME_CONTINUATION = /^(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|UTC|GMT|[ECMP][SD]T)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d)/u
 const EDGE = /^[\s“"‘'(（]+|[\s”"’')）]+$/gu
 const LATIN_WORD = /[A-Za-z0-9][A-Za-z0-9’'.-]*/gu
 const CJK = /[㐀-鿿]/gu
@@ -66,75 +65,7 @@ const plainParagraph = (paragraphs, id) => {
 }
 const core = value => String(value ?? '').replace(EDGE, '')
 
-const INITIAL_END = /(?:^|[\s(])((?:\p{Lu}\.)+)\s*$/u
-const FIGURE_LABEL_END = /\bFigs?\.\s+[A-Z](?:[,\s]+(?:and\s+)?[A-Z])*\.\s*$/u
-const QUOTATION = /[“"][^“”"]*[”"]/gu
-const SPEECH_VERB = [
-  'ask(?:s|ed)?', 'answer(?:s|ed)?', 'repl(?:y|ies|ied)', 'respond(?:s|ed)?', 'add(?:s|ed)?', 'explain(?:s|ed)?',
-  'say|says|said', 'tell|tells|told', 'write|writes|wrote', 'recall(?:s|ed)?', 'note(?:s|d)?',
-  'admit(?:s|ted)?', 'insist(?:s|ed)?', 'suggest(?:s|ed)?', 'agree(?:s|d)?', 'argue(?:s|d)?',
-  'claim(?:s|ed)?', 'complain(?:s|ed)?', 'cr(?:y|ies|ied)', 'shout(?:s|ed)?', 'scream(?:s|ed)?',
-  'whisper(?:s|ed)?', 'murmur(?:s|ed)?', 'mutter(?:s|ed)?',
-  'joke(?:s|d)?', 'warn(?:s|ed)?', 'promise(?:s|d)?', 'continue(?:s|d)?',
-  'remember(?:s|ed)?', 'think|thinks|thought', 'wonder(?:s|ed)?', 'ponder(?:s|ed)?', 'guess(?:es|ed)?',
-  'observe(?:s|d)?', 'remark(?:s|ed)?', 'comment(?:s|ed)?', 'state(?:s|d)?', 'declare(?:s|d)?',
-  'announce(?:s|d)?', 'report(?:s|ed)?', 'describe(?:s|d)?', 'exclaim(?:s|ed)?', 'confess(?:es|ed)?', 'conclude(?:s|d)?',
-].join('|')
-const SPEAKER_NAME = String.raw`\p{Lu}[\p{L}’'-]*(?:\s+\p{Lu}[\p{L}’'-]*)*`
-const SPEAKER = String.raw`(?:(?:Dr|Mr|Mrs|Ms|Prof)\.\s+)?${SPEAKER_NAME}|he|she|they|we|you|(?:[Tt]he|[Mm]y|[Hh]is|[Hh]er|[Tt]heir)\s+\p{Ll}+(?:\s+\p{Ll}+)?`
-const SPEECH_ATTRIBUTION = new RegExp(
-  String.raw`^(?:(?:${SPEAKER})\s+(?:${SPEECH_VERB})|(?:${SPEECH_VERB})\s+(?:${SPEAKER}))\b`, 'u',
-)
-const SPEECH_INTRODUCTION = new RegExp(String.raw`\b(?:${SPEECH_VERB})\s*[:,]\s*$`, 'iu')
 
-// Repair Intl.Segmenter's breaks at abbreviations and within quoted speech.
-// A complete quotation counts with its following speech tag unless a tag
-// already introduces it. A single dotted capital before a capitalized word
-// is treated as a name initial unless it labels a figure. After a time
-// abbreviation, keep a capitalized continuation only for a day, date or time zone.
-export function passageSentences(paragraphText) {
-  const pieces = splitSentences(paragraphText)
-  if (pieces.length < 2) return pieces
-  const quotations = paragraphText.matchAll(QUOTATION)
-  let quotation = quotations.next().value
-  const sentences = []
-  for (const piece of pieces) {
-    let closedQuotation
-    while (quotation && quotation.index + quotation[0].length <= piece.start) {
-      closedQuotation = quotation
-      quotation = quotations.next().value
-    }
-    const previous = sentences.at(-1)
-    // Intl can attach the opening quote to the preceding sentence in `says.“And`.
-    if (previous && quotation && quotation.index > previous.start && quotation.index < piece.start
-      && !paragraphText.slice(quotation.index + 1, piece.start).trim()) {
-      previous.end = quotation.index
-      previous.text = paragraphText.slice(previous.start, previous.end)
-      piece.start = quotation.index
-      piece.text = paragraphText.slice(piece.start, piece.end)
-    }
-    const initials = previous?.text.match(INITIAL_END)?.[1]
-    const continuesInitials = initials && (initials.length > 2
-      || (/^\p{Lu}/u.test(piece.text) && !FIGURE_LABEL_END.test(previous.text)))
-    const continuesAbbreviation = previous && (TIME_ABBREVIATION.test(previous.text)
-      ? TIME_CONTINUATION.test(piece.text)
-      : ABBREVIATION.test(previous.text) || continuesInitials)
-    const insideQuotation = quotation && quotation.index < piece.start
-    const introducedSpeechEnded = previous && closedQuotation && closedQuotation.index >= previous.start
-      && closedQuotation.index + closedQuotation[0].length === previous.start + previous.text.trimEnd().length
-      && SPEECH_INTRODUCTION.test(paragraphText.slice(previous.start, closedQuotation.index))
-    const speechTag = !introducedSpeechEnded && previous && /[”"]\s*$/u.test(previous.text)
-      && SPEECH_ATTRIBUTION.test(paragraphText.slice(piece.start))
-    const lowercaseContinuation = !introducedSpeechEnded && /^[a-z]/u.test(piece.text)
-    if (previous && (continuesAbbreviation || insideQuotation || speechTag || lowercaseContinuation)) {
-      previous.end = piece.end
-      previous.text = paragraphText.slice(previous.start, previous.end)
-    } else {
-      sentences.push({ start: piece.start, end: piece.end, text: piece.text })
-    }
-  }
-  return sentences
-}
 
 // Accept a complete copied quote across initial boundaries while preserving
 // the sentence indices and the original span used to locate cues and answers.
@@ -160,13 +91,6 @@ export function stemLocateItems(entry) {
     .filter(item => item?.sourceRole === 'stem' && item?.relationType === 'locationCue')
 }
 
-// The sentence of one paragraph that holds `words`, or -1.
-export function sentenceOfWords(paragraphText, words) {
-  const source = typeof paragraphText === 'string' ? plain(paragraphText) : ''
-  const needle = text(words)
-  if (!source || !needle) return -1
-  return passageSentences(source).findIndex(sentence => sentence.text.includes(needle))
-}
 
 // Problems with the paragraph marks and wording of one piece of student-facing
 // prose. `strict` adds the rules new analyses follow: no counting of their

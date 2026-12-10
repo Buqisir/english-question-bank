@@ -3,7 +3,10 @@ import { renderDiscourseStructure, renderEvidenceQuote, renderFullTranslation, r
 import { answerData, answerOptionText, passageQuote, questionData } from './paper.mjs'
 import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, withoutClosingPunctuation } from './text.mjs'
 import { stripTrapName } from '../../paper-import/trapNameTail.mjs'
-import { PARAGRAPH_TOKEN, hasReadingLocate, passageSentences, resolveReadingLocate, sentenceOfWords, stemLocateItems } from '../../paper-import-ai/readingLocate.mjs'
+import { hasReadingLocate, passageSentences, resolveReadingLocate, stemLocateItems } from '../../paper-import-ai/readingLocate.mjs'
+import { passagePlace, readingProseParts, sentencePlace } from '../../../shared/analysis/readingProse.mjs'
+
+export { passagePlace }
 
 // 「错在：」 then the sentence, without a trailing type label (trapNameTail.mjs).
 function renderTrapReason(trap, group) {
@@ -66,96 +69,6 @@ export function stemLocators(stem, text) {
   // Names lead: a capitalised phrase is the word a teacher circles first.
   const named = phrase => /^[A-Z]/u.test(phrase) ? 0 : 1
   return [...new Set(phrases)].sort((a, b) => named(a) - named(b)).slice(0, 3)
-}
-
-function isShortHeading(text) {
-  return text.length > 0 && !/^(?:[-•\u00b7●]|\d+[.)])\s/u.test(text)
-    && !/[.!?。！？"”’)）:：]$/u.test(text) && text.split(/\s+/u).length <= 12
-}
-
-// One label per paragraph: 「第 N 段」 in a plain passage; the section head in
-// a passage of headed sections (with 「第 k 段」 when a section has several);
-// 「标题」 and 「小标题」 for the heads themselves.
-export function passagePlace(group, paragraphId) {
-  const paragraphs = array(group?.passage?.paragraphs)
-  const texts = paragraphs.map(paragraph => nonEmptyString(paragraph?.text).trim())
-  // Short lines in a row that share one shape (Week 1 | July 8 -- 12,
-  // Week 2 | July 15 -- 19: the same first two words once digits are set
-  // aside) are a list, not section heads; a marked subtitle stays a head.
-  const short = texts.map(isShortHeading)
-  const shape = index => texts[index].replace(/\d+/gu, '#').split(/\s+/u).slice(0, 2).join(' ')
-  const listed = index => index > 0 && ((index > 1 && short[index - 1] && shape(index - 1) === shape(index))
-    || (short[index + 1] && shape(index + 1) === shape(index)))
-  // A short "Label: value" line whose label comes back elsewhere in the
-  // passage (Walk Duration: 6 hours, Walk Duration: 1.5 hours) is an info
-  // line under a section, not a head; Walk 1: The Natural World stays a head.
-  // A line with the next head glued on (Tickets: £12–£96Jodie’s Fitness
-  // Summer Classes) still opens the next section.
-  const label = index => {
-    const text = texts[index]
-    return /[a-z0-9][A-Z][a-z]/u.test(text) ? undefined : (text.match(/^([^:：]{2,30})[:：]\s*\S/u) || [])[1]?.trim()
-  }
-  const labels = paragraphs.map((_, index) => short[index] ? label(index) : undefined)
-  const field = index => labels[index] !== undefined && labels.filter(other => other === labels[index]).length >= 2
-  // A short last line heads nothing (Park Place, Cardiff CF10 3LN under the
-  // last venue), nor does a source credit (©2026 The Pew Charitable Trusts):
-  // both stay in the section above.
-  const hasTitle = paragraphs.some(paragraph => paragraph?.role === 'title')
-  const headingRoles = paragraphs.map((paragraph, index) => {
-    if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
-    if (!short[index] || /^[©◎]/u.test(texts[index])) return null
-    if (index === 0) return hasTitle ? null : 'title'
-    return index < paragraphs.length - 1 && !listed(index) && !field(index) ? 'subtitle' : null
-  })
-  // On such a glued line the head is the part after the join (New Theatre in
-  // Senghennydd Road, Cardiff CF24 4YEwww. shermancymru. co. ukNew Theatre);
-  // the address before it is still the last line of the section above.
-  const glued = index => {
-    if (paragraphs[index].role === 'subtitle') return undefined
-    const text = texts[index]
-    const join = [...text.matchAll(/[a-z0-9](?=[A-Z][a-z])/gu)].at(-1)
-    return index > 0 && join && /\d/u.test(text.slice(0, join.index)) ? text.slice(join.index + 1).trim() : undefined
-  }
-  const sections = []
-  for (const [index, paragraph] of paragraphs.entries()) {
-    const role = headingRoles[index]
-    if (role === 'title') continue
-    if (role === 'subtitle') {
-      const tail = glued(index)
-      if (tail) {
-        if (sections.length === 0) sections.push({ heading: '', ids: [] })
-        sections.at(-1).ids.push(paragraph.paragraphId)
-      }
-      sections.push({ heading: tail || texts[index], ids: [] })
-      continue
-    }
-    if (sections.length === 0) sections.push({ heading: '', ids: [] })
-    const ids = sections.at(-1).ids
-    // A paragraph cut at a page break comes in as two; the second half starts
-    // in lower case and still counts as the paragraph it continues.
-    // A postposed name and initial after a standalone quote shares its location.
-    const signedQuote = /^["“].*["”]$/su.test(texts[index - 1] ?? '')
-      && /^\p{Lu}[\p{L}’'-]*(?: \p{Lu}[\p{L}’'-]*)* \p{Lu}\.$/u.test(texts[index])
-    if (ids.length > 0 && (signedQuote || /^[“"‘']?[a-z]/u.test(texts[index]))) ids.push([ids.pop(), paragraph.paragraphId].flat())
-    else ids.push(paragraph.paragraphId)
-  }
-  const headingIndex = paragraphs.findIndex(paragraph => paragraph.paragraphId === paragraphId)
-  const role = headingRoles[headingIndex]
-  if (role === 'title') return '标题'
-  if (role === 'subtitle' && !glued(headingIndex)) return '小标题'
-  const headed = paragraphs.some(paragraph => paragraph?.role === 'subtitle')
-    || sections.filter(section => section.heading).length >= 2
-  if (!headed) {
-    const index = sections.flatMap(section => section.ids).findIndex(id => [id].flat().includes(paragraphId))
-    return index >= 0 ? `第 ${index + 1} 段` : ''
-  }
-  for (const section of sections) {
-    const index = section.ids.findIndex(id => [id].flat().includes(paragraphId))
-    if (index < 0) continue
-    if (!section.heading) return section.ids.length > 1 ? `开头第 ${index + 1} 段` : '开头'
-    return section.ids.length > 1 ? `${section.heading} 第 ${index + 1} 段` : section.heading
-  }
-  return ''
 }
 
 // 定位 written by the analysis (BUB-255) takes the place of the matched words
@@ -270,11 +183,6 @@ const SENTENCE_STEPS = ['', '一', '两']
 
 // 句位 of the 定位句, counted the way a teacher points on the paper: 首句,
 // 末句, 第 M 句. A one-sentence paragraph needs none.
-function sentencePlace(group, paragraphId, index) {
-  const count = passageSentences(paragraphTexts(group).get(paragraphId)).length
-  if (!Number.isInteger(index) || count < 2 || index < 0 || index >= count) return ''
-  return index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`
-}
 
 function placeWithSentence(group, locate) {
   const place = passagePlace(group, locate.paragraphId)
@@ -312,19 +220,7 @@ function answerWhere(locate, group) {
 // section head) and each [[paragraphId|words]] with the sentence holding the
 // words as well (第 3 段首句): the page counts, the analysis never does.
 function renderProse(value, group) {
-  const source = nonEmptyString(value)
-  const texts = paragraphTexts(group)
-  let html = ''
-  let last = 0
-  for (const match of source.matchAll(PARAGRAPH_TOKEN)) {
-    const place = passagePlace(group, match[1])
-    const index = match[2] === undefined ? -1 : sentenceOfWords(texts.get(match[1]), match[2])
-    const sentence = place && index >= 0 ? sentencePlace(group, match[1], index) : ''
-    const label = !place ? '原文' : !sentence ? place : /段$/u.test(place) ? `${place}${sentence}` : `${place} ${sentence}`
-    html += escapeHtml(source.slice(last, match.index)) + escapeHtml(label)
-    last = match.index + match[0].length
-  }
-  return html + escapeHtml(source.slice(last))
+  return readingProseParts(value, group).map(part => escapeHtml(part.text)).join('')
 }
 
 // The analysis's own second line under the 定位 skeleton: one move from where
