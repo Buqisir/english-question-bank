@@ -1,3 +1,4 @@
+import { timeServerPhase } from '../serverTiming.mjs'
 import { reviewCompatibilityEligibility } from './reviewRecoveryPolicy.mjs'
 import { sealReviewPublication } from './sealedPublication.mjs'
 import { ensurePromotionOperationShape, linkPromotionOperation, operationForExecution,
@@ -1917,7 +1918,10 @@ export function createImportReviewStore({
     })
   }
 
-  function paperDetail(paperId, { includeProjection = true, cachedProjectionOnly = false, projectionView = null } = {}) {
+  function paperDetail(paperId, options = {}) {
+    return timeServerPhase('paper_detail', () => paperDetailUntimed(paperId, options))
+  }
+  function paperDetailUntimed(paperId, { includeProjection = true, cachedProjectionOnly = false, projectionView = null } = {}) {
     const paper = withDb(false, (db) => db.prepare(`
       SELECT * FROM import_review_papers WHERE paper_id = ?
     `).get(paperId))
@@ -1947,13 +1951,14 @@ export function createImportReviewStore({
           SELECT * FROM import_review_files WHERE revision_id = ? ORDER BY path
         `).all(latest.id).map(fileRow))
       : []
-    const compatibility = latest ? withDb(false, db => compatibilityFor(db, latest, null, true)) : null
-    const latestProjection = includeProjection && latest && latest.state !== 'uploading'
+    const compatibility = latest
+      ? timeServerPhase('detail_compat', () => withDb(false, db => compatibilityFor(db, latest, null, true))) : null
+    const latestProjection = timeServerPhase('detail_projection', () => includeProjection && latest && latest.state !== 'uploading'
       && (latest.reviewKind === 'ocr' || compatibility.result === 'equal')
       ? (projectionView?.revisionId === latest.id ? projectionView.projection
         : cachedProjectionOnly ? projectionCache.get(latest.id) || cachedDetailView(latest) || null
           : projectionOrCachedView(latest.id))
-      : null
+      : null)
     const visibleStructure = latestProjection?.consumption?.visibleStructure || []
     const sourceVisuals = latestProjection?.sourceVisuals || []
     const mediaDerivations = (latestProjection?.mediaDerivations || []).map(
@@ -2003,7 +2008,7 @@ export function createImportReviewStore({
           bundleDigest: latest.bundleDigest,
         },
       } : null,
-      promotion: latestPromotion(paperId),
+      promotion: timeServerPhase('detail_promotion', () => latestPromotion(paperId)),
       rendererStale,
       compatibility,
       unresolvedCount: issues.filter((issue) => UNRESOLVED_ISSUE_STATES.has(issue.state)).length,
@@ -3914,7 +3919,8 @@ export function createImportReviewStore({
       promotion: detail.promotion,
       rendererStale: detail.rendererStale,
       compatibility: detail.compatibility,
-      subjectBackfill: withDb(false, db => readReviewSubjectBackfillStatus(db, detail.latestRevisionId)),
+      subjectBackfill: timeServerPhase('subject_backfill',
+        () => withDb(false, db => readReviewSubjectBackfillStatus(db, detail.latestRevisionId))),
       unresolvedCount: detail.unresolvedCount,
       approval: detail.latest?.reviewKind === 'candidate'
         && detail.latest.state === 'approved'

@@ -133,7 +133,12 @@ try {
     method: 'POST', headers: ownerHeaders, body: JSON.stringify({ intent: 'publish',
       bundleDigest: firstRevision.bundleDigest, rendererBuildId: firstRevision.rendererBuildId }) })
   assert.equal(ownerPublic.status, 200, await ownerPublic.clone().text())
-  const settled = await (await fetch(pendingUrl, { headers: ownerHeaders })).json()
+  const settledResponse = await fetch(pendingUrl, { headers: ownerHeaders })
+  // B3: the pending check reports its phases so production stalls can be attributed.
+  for (const phase of ['paper_detail', 'detail_compat', 'publications', 'rollback_target', 'total']) {
+    assert.match(settledResponse.headers.get('server-timing') || '', new RegExp(`(^|, )${phase};dur=`))
+  }
+  const settled = await settledResponse.json()
   assert.equal(settled.currentPublication.visibility, 'public')
   assert.equal(settled.currentPublication.revisionId, firstRevision.id)
   assert.equal(settled.pending, false)

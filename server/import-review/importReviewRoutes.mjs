@@ -1,3 +1,4 @@
+import { timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { agentSoftPublishActor } from './agentSoftPublish.mjs'
 import { timingSafeEqual } from 'node:crypto'
 import {
@@ -596,7 +597,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     response,
     context,
     match,
-  }) => {
+  }) => withServerTiming(response, () => {
     if (!agentIdentity(request, context, agentToken)) {
       context.sendJson(response, 401, { error: 'agent_auth_required' })
       return
@@ -608,13 +609,13 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       try {
         const current = getCurrentCanonicalPublication(db, paperId)
         if (current?.visibility === 'public') {
-          try { status.currentPublishedReview = store.publishedReview(paperId, current) }
+          try { status.currentPublishedReview = timeServerPhase('published_review', () => store.publishedReview(paperId, current)) }
           catch (error) { if (error.code !== 'IMPORT_REVIEW_NOT_FOUND') throw error }
         }
       } finally { db.close() }
     }
     context.sendJson(response, 200, status)
-  })))
+  }))))
 
   routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/revisions\/([^/]+)\/search-sidecar-input$/, route(({ request, response, context, match }) => {
     if (!agentIdentity(request, context, agentToken)) {
@@ -952,12 +953,12 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   // promote it. One paper, no projection; the paper page asks only for its own paper.
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/pending-publication$/, route(({
     response, context, match,
-  }) => {
+  }) => withServerTiming(response, () => {
     if (!requireOwner(response, context)) return
     const paperId = decodeURIComponent(match[1])
     const detail = store.paperDetail(paperId, { includeProjection: false })
     // An unreadable publication record must not read as "nothing pending".
-    const { receipts } = ownerCurrentPublications(store, openDatabase, paperId)
+    const { receipts } = timeServerPhase('publications', () => ownerCurrentPublications(store, openDatabase, paperId))
     if (!receipts) throw reviewError('IMPORT_REVIEW_PUBLICATION_UNREADABLE', '发布记录暂时读不到，请稍后刷新。', 503)
     const current = receipts.get(paperId) ?? null
     const latest = detail.latest
@@ -970,13 +971,13 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       pending,
       publishable: pending && unresolvedIssueCount === 0 && detail.compatibility?.result === 'equal',
       unresolvedIssueCount,
-      rollbackTarget: ownerRollbackTarget(openDatabase, paperId, current),
+      rollbackTarget: timeServerPhase('rollback_target', () => ownerRollbackTarget(openDatabase, paperId, current)),
       candidate: pending ? {
         revisionId: candidate.id, revisionNumber: candidate.revisionNumber, finalizedAt: candidate.finalizedAt,
         bundleDigest: candidate.bundleDigest, rendererBuildId: candidate.rendererBuildId,
       } : null,
     })
-  })))
+  }))))
 
   // Spec S7 (Owner 2026-12-07): the Owner rolls a public paper back to an earlier
   // public version from the paper page. Same rollback service as the shipping
