@@ -214,6 +214,19 @@ check('per-paper view keeps the v1 shape with focus params', entryA.contexts.len
   && entryA.contexts.every(context => context.alignment === 'exact' && context.focus?.sentence >= 1))
 const marked = await runtime.marks('local', 'paper-a', { viewer })
 check('marks list every exact occurrence on the current paper', marked.marks.length >= 5 && marked.marks.every(mark => mark.anchor.blockHash))
+check('marks carry gloss, group title and a mastery slot', marked.marks.every(mark => mark.gloss && 'pending' in mark.gloss
+  && mark.groupTitle === marked.groups[mark.groupId] && mark.mastery === null) && marked.groups['reading-a'] === 'A篇')
+check('contexts give the span in UTF-16 and code points and the group title', entryA.contexts.every(context =>
+  context.source.groupTitle === 'A篇' && context.source.spanCodePoints?.start === context.anchor.start
+  && context.source.sentenceText.slice(context.source.selectionInSentence.start, context.source.selectionInSentence.end) === 'approach'))
+const withFrequency = makeRuntime('user.sqlite', {
+  frequencyReader: ids => new Map(ids.map(id => [id, { gaokao: 30, mock: 395, papers: 25, realPapers: 37, byYear: { 2024: 2 }, years: [2024] }])),
+  masteryReader: (_user, ids) => new Map(ids.map(id => [id, 'known'])),
+})
+const badge = withFrequency.listWords('local', { mastery: 'known' }, { viewer }).items[0]
+check('frequency reader gives the n/37 badge figures; mastery filter works when a reader is set',
+  badge.frequency.papers === 25 && badge.frequency.realPapers === 37 && badge.mastery === 'known'
+  && withFrequency.listWords('local', { mastery: 'new' }, { viewer }).total === 0)
 
 // ---- re-alignment after a repair -------------------------------------------------------------------
 

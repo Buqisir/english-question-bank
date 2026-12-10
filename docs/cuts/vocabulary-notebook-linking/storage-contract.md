@@ -52,14 +52,20 @@ anchor = { source: 'paper'|'listening', paperId, groupId,
   → `{ items:[{ wordId, wordKey, entryId, kind, headword, pronunciations, gloss:{ text, senseId, pending }, occurrenceCount,
       paperCount, latest:{ occurrenceId, paperId, paperTitle, sentenceText, highlight:{start,end}, focus }, frequency:{gaokao,mock,papers}|null,
       mastery:null|'new'|'learning'|'known' }], nextCursor, total }`
-  frequency：底座 ready 时取 entryStats（source:'index'），否则取词条自带计数（source:'dictionary'）；非獭獭词为 null。
+  frequency = { gaokao, mock, papers, realPapers, byYear, years, source }：papers/realPapers（徽章「25/37 卷真题」）只有接上
+  词频模块（runtime 选项 frequencyReader(entryIds,{viewer})，词频看板分支进 main 后在 api.mjs 接一行）才有，否则为 null，
+  徽章按 FrequencyBadge 退成「真题 N 次」；底座 ready 时次数取 entryStats，否则取词条自带计数；非獭獭词 frequency 为 null。
   latest.focus 是存下的锚点（未重对齐，点开再走 words/:id 或回原卷时以卷面为准）。
   mastery 等复习线程给读函数（runtime 选项 masteryReader(userId, entryIds) → Map）后填，现为 null，masteryAvailable:false 时 mastery 筛选不生效。
 - `GET words/:wordId` → `{ word:{wordId,wordKey,entryId,kind,headword,pronunciations,frequency}, papers:[{ paperId, paperTitle, available, contexts:[同按卷视图的 context] }] }`。
 - `GET papers` → `{ papers:[{ paperId, paperTitle, shortTitle, entryCount, lastAddedAt }] }`，卷名由服务器取当前发布名。
 - `GET papers/:paperId` → 按卷视图（保持旧形状 revisions[0].groups[].entries[].contexts[]，组名取当前值；entry 多 paperId、wordId、entryKey(獭獭编号)、kind；
-  context 多 occurrenceId、anchor、alignment、focus、sense{senseId,pending,source}；卷下线时 available:false、focus:null）。
-- `GET papers/:paperId/marks` → `{ paperId, sourceRevision, wordCount, marks:[{ occurrenceId, wordId, entryId, senseId, headword, surface, anchor, alignment, streamRange }], paragraphMarks:[同形，无 streamRange] }`。
+  context 多 occurrenceId、anchor、alignment、focus、sense{senseId,pending,source}；source.selectionInSentence 是 sentenceText 里的
+  UTF-16 区间（直接 slice），source.spanCodePoints 是同一段的 code point（= anchor.start/end），source.groupTitle 是当前组名；卷下线时 available:false、focus:null）。
+- `GET papers/:paperId/marks` → `{ paperId, sourceRevision, wordCount, masteryAvailable, groups:{groupId:组名}, marks:[{ occurrenceId, wordId, entryId, senseId, headword, surface,
+  gloss:{text,senseId,pending}, groupId, groupTitle, mastery, anchor, alignment, streamRange }], paragraphMarks:[同形，无 streamRange] }`。
+  streamRange 和前端 usePaperSelectionTranslation 用同一个 shared/paper-selection/sourceProjection.mjs 从同一份 screen 消费结果算出；
+  前端先比对回包 sourceRevision 和自己 source.sourceRevision，相同才直接用 streamRange，不同就重取或退回 anchor。
   marks 只放当前版本能画的（exact/moved），streamRange 是卷面选区流里的 UTF-16 区间（streamId/start/end），可直接交给 streamRangeToDomRange；
   paragraphMarks 是只对到段落的（卷面不画）。卷不可见回 404。整卷页打开取一次。
 - `POST contexts`：旧 body（`vocabulary-notebook-add-v1`，选区 segments）照收；新 body `vocabulary-notebook-add-v2`：

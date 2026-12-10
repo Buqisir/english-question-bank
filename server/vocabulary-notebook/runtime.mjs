@@ -192,6 +192,7 @@ export function createVocabularyNotebookRuntime({
   getOtterIndex = () => null,
   getOtterDictionary = () => null,
   masteryReader = null,
+  frequencyReader = null,
   env = process.env,
   fetchImpl = fetch,
 } = {}) {
@@ -748,7 +749,7 @@ export function createVocabularyNotebookRuntime({
     return Number.isInteger(at) && at >= 0 ? { start: at, end: at + row.surface.length } : { start: 0, end: 0 }
   }
 
-  function contextDto(row, word, aligned = {}) {
+  function contextDto(row, word, aligned = {}, groupTitle = null) {
     const gloss = glossFor(word, row)
     const translation = row.translation_zh
     const targetRanges = translation && gloss.text
@@ -769,7 +770,10 @@ export function createVocabularyNotebookRuntime({
         groupId: row.group_id,
         selectedText: row.surface,
         sentenceText: row.sentence_text,
+        // UTF-16 offsets in sentenceText (String.slice); the same span in code points is anchor.start/end and spanCodePoints.
         selectionInSentence: selectionInSentence(row),
+        spanCodePoints: row.start_cp != null ? { start: row.start_cp, end: row.end_cp } : null,
+        groupTitle: groupTitle ?? row.group_label,
         sourceKind: FRAGMENT_ROLES.has(row.role) ? 'fragment' : 'sentence',
         role: row.role,
         groupOrder: row.group_order,
@@ -798,22 +802,37 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
+  // { gaokao, mock, papers, realPapers, byYear, years, source }. papers/realPapers ("n/37 卷真题", the FrequencyBadge
+  // figures) only come from frequencyReader (the word-frequency module); the index and the dictionary give counts only.
   function frequencyOf(entryIds, viewer) {
     const result = new Map()
     const ids = entryIds.filter(Boolean)
     if (!ids.length) return result
+    if (frequencyReader) {
+      try {
+        const read = frequencyReader(ids, { viewer: { staff: Boolean(viewer?.staff), answers: false } })
+        for (const id of ids) {
+          const value = read?.get ? read.get(id) : read?.[id]
+          if (value) result.set(id, { gaokao: value.gaokao ?? 0, mock: value.mock ?? 0, papers: value.papers ?? null,
+            realPapers: value.realPapers ?? null, byYear: value.byYear ?? null, years: value.years ?? null, source: 'frequency' })
+        }
+        if (result.size) return result
+      } catch { /* fall back below */ }
+    }
     const index = otterIndex()
     if (index && typeof index.entryStats === 'function') {
       try {
         const stats = index.entryStats(ids, { viewer: { staff: Boolean(viewer?.staff), answers: false } }) || {}
-        for (const id of ids) if (stats[id]) result.set(id, { gaokao: stats[id].gaokao ?? 0, mock: stats[id].mock ?? 0, papers: stats[id].papers ?? null, source: 'index' })
+        for (const id of ids) if (stats[id]) result.set(id, { gaokao: stats[id].gaokao ?? 0, mock: stats[id].mock ?? 0, papers: null,
+          realPapers: null, byYear: stats[id].byYear ?? null, years: null, source: 'index' })
         return result
       } catch { /* fall back to the dictionary counts */ }
     }
     const otter = otterDictionary()
     for (const id of ids) {
       const entry = otter?.entryById(id)
-      if (entry?.counts) result.set(id, { gaokao: entry.counts.gaokao ?? 0, mock: entry.counts.mock ?? 0, papers: null, source: 'dictionary' })
+      if (entry?.counts) result.set(id, { gaokao: entry.counts.gaokao ?? 0, mock: entry.counts.mock ?? 0, papers: null,
+        realPapers: null, byYear: null, years: null, source: 'dictionary' })
     }
     return result
   }
@@ -826,6 +845,8 @@ export function createVocabularyNotebookRuntime({
       return null
     }
   }
+
+  const masteryValue = (mastery, entryId) => entryId && mastery ? mastery.get?.(entryId) ?? mastery[entryId] ?? null : null
 
   function readWordsQuery(query = {}) {
     const q = typeof query.q === 'string' ? query.q.trim().toLowerCase().slice(0, 80) : ''
@@ -855,7 +876,7 @@ export function createVocabularyNotebookRuntime({
       const latest = rows[0]
       const gloss = glossFor(word, latest)
       return { word, rows, latest, gloss, frequency: word.entry_id ? frequency.get(word.entry_id) ?? null : null,
-        mastery: word.entry_id && mastery ? mastery.get?.(word.entry_id) ?? mastery[word.entry_id] ?? null : null }
+        mastery: masteryValue(mastery, word.entry_id) }
     })
     if (options.q) {
       items = items.filter(item => item.word.headword.toLowerCase().includes(options.q)
@@ -927,7 +948,7 @@ export function createVocabularyNotebookRuntime({
         paperId,
         paperTitle: synced.paper?.paperTitle ?? own[0]?.row.paper_title ?? '未命名试卷',
         available: Boolean(synced.paper),
-        contexts: own.map(item => contextDto(item.row, word, item)),
+        contexts: own.map(item => contextDto(item.row, word, item, synced.paper?.groups.get(item.row.group_id)?.label ?? null)),
       }
     }).filter(group => group.contexts.length)
     return {
@@ -997,7 +1018,7 @@ export function createVocabularyNotebookRuntime({
         })
       }
       const entry = group.entries.get(word.id)
-      const context = contextDto(item.row, word, item)
+      const context = contextDto(item.row, word, item, group.groupLabel)
       entry.contexts.push(context)
       if (context.glossZh && !entry.meanings.includes(context.glossZh)) entry.meanings.push(context.glossZh)
     }
@@ -1026,10 +1047,15 @@ export function createVocabularyNotebookRuntime({
     const words = withStore(false, store => store.wordsByIds(userId, synced.items.map(item => item.row.word_id)))
     const paint = []
     const paragraphLevel = []
+    const mastery = masteryOf(userId, [...words.values()].map(word => word.entry_id))
+    const groupTitles = {}
     for (const item of synced.items) {
       if (item.row.source_kind !== 'paper') continue
       const word = words.get(item.row.word_id)
       if (!word || !item.anchor) continue
+      const groupTitle = paper.groups.get(item.row.group_id)?.label ?? item.row.group_label
+      groupTitles[item.row.group_id] = groupTitle
+      const gloss = glossFor(word, item.row)
       const mark = {
         occurrenceId: item.row.id,
         wordId: word.id,
@@ -1037,6 +1063,10 @@ export function createVocabularyNotebookRuntime({
         senseId: item.row.sense_id,
         headword: word.headword,
         surface: item.row.surface,
+        gloss: { text: gloss.text, senseId: gloss.senseId, pending: gloss.pending },
+        groupId: item.row.group_id,
+        groupTitle,
+        mastery: masteryValue(mastery, word.entry_id),
         anchor: publicAnchor(item.anchor),
         alignment: item.alignment,
         ...(item.streamRange ? { streamRange: item.streamRange } : {}),
@@ -1049,6 +1079,8 @@ export function createVocabularyNotebookRuntime({
       paperId,
       sourceRevision: paper.source.sourceRevision,
       wordCount: new Set([...paint, ...paragraphLevel].map(mark => mark.wordId)).size,
+      masteryAvailable: Boolean(masteryReader),
+      groups: groupTitles,
       marks: paint,
       paragraphMarks: paragraphLevel,
     }
