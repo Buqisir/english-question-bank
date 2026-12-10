@@ -154,6 +154,10 @@ export function createAuthRoutes({ loginThrottle = createLoginThrottle() } = {})
             username: context.session.username,
             role: context.session.role,
             accountKind: context.session.accountKind || 'human',
+            // ADR-0030: computed for this request (account type's pack + active grants).
+            accountType: context.session.accountType,
+            capabilities: context.session.capabilities || [],
+            limits: context.session.limits || {},
           },
         })
         return

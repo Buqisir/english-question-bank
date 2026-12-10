@@ -7,12 +7,18 @@
 // (docs/adr/0012-invite-login-auth-design.md decision 6) — M1 deployment must
 // keep frontend and API same-origin.
 import { apiErrorFromResponse, apiFetch, apiPath } from '../services/httpClient.ts'
+import type { AccountLimits, AccountType, CapabilityKey } from '../../../shared/capabilities/capabilities.mjs'
 
 export type SessionUser = {
   id: string
   username: string
   role: 'owner' | 'member'
   accountKind?: 'human' | 'import_agent'
+  // ADR-0030: computed by the server on every /api/auth/me (account type's pack + active grants).
+  // Optional so an older server's response still parses; read them through useCapability.
+  accountType?: AccountType
+  capabilities?: CapabilityKey[]
+  limits?: AccountLimits
 }
 
 export type MeResponse =

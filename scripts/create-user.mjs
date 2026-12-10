@@ -13,8 +13,13 @@
 //
 // Usage:
 //   node scripts/create-user.mjs --username W [--role owner|member]
-//     [--account-kind human|import_agent] [--password P | --password-stdin]
-//     Creates a new active user. If neither password option is supplied, a random
+//     [--account-type student|teacher] [--account-kind human|import_agent]
+//     [--password P | --password-stdin]
+//     Creates a new active user.
+//     --account-type (ADR-0030) is REQUIRED for a human member account, so the
+//     default can never quietly hand out teacher capabilities. An owner defaults
+//     to teacher (the owner role has every capability anyway). An import_agent
+//     account takes no account type (it has no product capabilities). If neither password option is supplied, a random
 //     password is generated with crypto.randomBytes(9).toString('base64url') and
 //     printed once (never written to disk).
 //   node scripts/create-user.mjs --reset-password --username W
@@ -22,6 +27,11 @@
 //     Resets an existing user's password and deletes all of their sessions
 //     (there is no recovery flow — this command IS the recovery flow, run by the
 //     owner on the server). Password omitted -> same random-generate-and-print.
+//   node scripts/create-user.mjs --set-account-type --username W
+//     --account-type student|teacher [--by NAME] [--note TEXT]
+//     Changes a human account's type (ADR-0030). Personal data is untouched; the
+//     change is logged as an account_type row in account_grants and takes effect
+//     on the account's next request (capabilities are computed per request).
 //   node scripts/create-user.mjs --disable --username W
 //   node scripts/create-user.mjs --enable --username W
 //     Toggle account status. Disabling takes effect immediately because the auth
@@ -30,12 +40,14 @@
 // docs/cuts/m0-2-invite-login/plan.md decision 8 / docs/adr/0012-invite-login-auth-design.md
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { ACCOUNT_TYPE_KEYS, isAccountTypeKey } from '../shared/capabilities/capabilities.mjs'
 import {
   createUser,
   deleteSessionsForUser,
   findUserByUsername,
   hashPassword,
   setUserAccountKind,
+  setUserAccountType,
   setUserPasswordHash,
   setUserStatus,
 } from '../server/auth/auth.mjs'
@@ -65,6 +77,18 @@ function parseArgs(argv) {
         break
       case '--account-kind':
         args.accountKind = argv[++i]
+        break
+      case '--account-type':
+        args.accountType = argv[++i]
+        break
+      case '--set-account-type':
+        args.mode = 'set-account-type'
+        break
+      case '--by':
+        args.by = argv[++i]
+        break
+      case '--note':
+        args.note = argv[++i]
         break
       case '--reset-password':
         args.mode = 'reset-password'
@@ -109,7 +133,7 @@ async function main() {
     fail('--username is required')
     return
   }
-  if (args.mode && !['reset-password', 'disable', 'enable'].includes(args.mode)) {
+  if (args.mode && !['reset-password', 'disable', 'enable', 'set-account-type'].includes(args.mode)) {
     fail(`unknown mode: ${args.mode}`)
     return
   }
@@ -123,6 +147,23 @@ async function main() {
   }
   if (!args.mode && args.accountKind === 'import_agent' && args.role !== 'member') {
     fail('import_agent accounts must use --role member')
+    return
+  }
+  const accountTypeHint = `expected ${ACCOUNT_TYPE_KEYS.join(' or ')}`
+  if (args.accountType !== undefined && !isAccountTypeKey(args.accountType)) {
+    fail(`invalid --account-type: ${args.accountType} (${accountTypeHint})`)
+    return
+  }
+  if (!args.mode && args.accountKind === 'import_agent' && args.accountType !== undefined) {
+    fail('import_agent accounts take no --account-type (they have no product capabilities)')
+    return
+  }
+  if (!args.mode && args.accountKind === 'human' && args.role === 'member' && args.accountType === undefined) {
+    fail(`--account-type is required for a member account (${accountTypeHint}); see ADR-0030`)
+    return
+  }
+  if (args.mode === 'set-account-type' && args.accountType === undefined) {
+    fail(`--set-account-type needs --account-type (${accountTypeHint})`)
     return
   }
 
@@ -140,6 +181,21 @@ async function main() {
         deleteSessionsForUser(db, user.id)
       }
       console.log(`Step: ${args.username} is now ${nextStatus}.`)
+      return
+    }
+
+    if (args.mode === 'set-account-type') {
+      const user = findUserByUsername(db, args.username)
+      if (!user) {
+        fail(`no such user: ${args.username}`)
+        return
+      }
+      if (user.account_kind === 'import_agent') {
+        fail('import_agent accounts have no account type to change')
+        return
+      }
+      setUserAccountType(db, user.id, args.accountType, { grantedBy: args.by || 'owner-cli', note: args.note || '' })
+      console.log(`Step: ${args.username} account type is now ${args.accountType} (was ${user.account_type}).`)
       return
     }
 
@@ -163,9 +219,11 @@ async function main() {
     // Default mode: create a new user.
     const { password, generated } = resolvePassword(args)
     const passwordHash = await hashPassword(password)
-    const user = createUser(db, { username: args.username, passwordHash, role: args.role })
+    const accountType = args.accountType ?? (args.accountKind === 'import_agent' ? 'student' : 'teacher')
+    const user = createUser(db, { username: args.username, passwordHash, role: args.role, accountType })
     setUserAccountKind(db, user.id, args.accountKind)
-    console.log(`Step: created user "${user.username}" (role: ${user.role}, account: ${args.accountKind}, id: ${user.id}).`)
+    const typeLabel = args.accountKind === 'import_agent' ? 'none' : accountType
+    console.log(`Step: created user "${user.username}" (role: ${user.role}, account: ${args.accountKind}, type: ${typeLabel}, id: ${user.id}).`)
     if (generated) {
       console.log(`Generated password (shown once, not stored anywhere): ${password}`)
     }
