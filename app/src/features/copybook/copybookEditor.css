@@ -223,6 +223,13 @@
   white-space: nowrap;
 }
 
+.copybook-material-title.copybook-paper-name {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
 .copybook-material-kind {
   margin-right: var(--eqb-space-2);
   color: var(--eqb-color-text-secondary);
@@ -346,6 +353,25 @@
 .copybook-roster {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--eqb-space-3);
+}
+
+.copybook-roster-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-3);
+}
+
+.copybook-roster-count {
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+  color: var(--eqb-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.copybook-roster-chips .eqb-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
 }
