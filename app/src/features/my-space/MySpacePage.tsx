@@ -34,6 +34,7 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { NotebookCollection } from '../listening-notebook/NotebookCollection'
+import { MySpaceBackLink } from './MySpaceBackLink.tsx'
 import './MySpacePage.css'
 
 export type MySpacePageProps = {
@@ -43,8 +44,9 @@ export type MySpacePageProps = {
   shellNav: AppTopbarNav
   notebookUser?: string
   showNotebooks?: boolean
-  onSelectNotebooks?: (open: boolean) => void
   onOpenNotebook?: (id: string) => void
+  /** 页题上方「‹ 个人空间」回首页（第一期：PDF 柜和听力题本是首页的子页）。 */
+  onOpenHome?: () => void
 }
 
 type LoadState = 'loading' | 'loaded' | 'error'
@@ -191,7 +193,7 @@ function MySpaceListSkeleton(): ReactNode {
   )
 }
 
-export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebookUser, showNotebooks, onSelectNotebooks, onOpenNotebook, onReturnContentReady }: MySpacePageProps): ReactNode {
+export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebookUser, showNotebooks, onOpenNotebook, onOpenHome, onReturnContentReady }: MySpacePageProps): ReactNode {
   const notebooksActive = Boolean(notebookUser && showNotebooks)
   const userId = useCurrentUser()?.id ?? 'local'
   const [snapshot, setSnapshot] = useState(EMPTY_SNAPSHOT)
@@ -572,12 +574,11 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       <AppTopbar {...shellNav} onBack={onBackToWorkbench} pageWidth="wide" />
       <div {...pageColumnProps('wide', 'my-space-shell')}>
         {/* 用 div 不用 header：它在 <main> 外面，header 会成第二个 banner（顶栏已经是 banner；Impeccable audit 2026-11-20）。 */}
+        {/* 第一期：个人空间首页上线后，这一页是它的子页。原来页题「个人空间」下的两个分页（已保存的 PDF / 听力题本）去掉，
+            页题直接写这一页是什么；听力题本是首页的一块板，旧地址 spaceSection=listening-notebooks 仍落到这里的听力题本。 */}
         <div className="my-space-heading">
-          <h1>个人空间</h1>
-          {notebookUser ? <nav className="notebook-space-nav" aria-label="个人空间分区">
-            <Button tone="strong" aria-pressed={!notebooksActive} onClick={() => onSelectNotebooks?.(false)}>已保存的 PDF</Button>
-            <Button tone="strong" aria-pressed={!!notebooksActive} disabled={actionBusy} onClick={() => { setAction(null); onSelectNotebooks?.(true) }}>听力题本</Button>
-          </nav> : <p>已保存的 PDF</p>}
+          {onOpenHome && <MySpaceBackLink onOpenHome={onOpenHome} />}
+          {notebooksActive ? <h1 className="visually-hidden">听力题本</h1> : <h1>已保存的 PDF</h1>}
         </div>
 
         {notebooksActive && onOpenNotebook && <NotebookCollection key={notebookUser} onOpen={onOpenNotebook} />}

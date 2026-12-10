@@ -147,6 +147,14 @@ async function holdExchange(page, pattern, { beforeRequest = false, override, dr
 const holdResponse = (page, pattern, override) => holdExchange(page, pattern, { override })
 const holdRequest = (page, pattern, { dropResponse = false } = {}) => holdExchange(page, pattern, { beforeRequest: true, dropResponse })
 
+// 个人空间第一期起，PDF 柜（spaceSection=files）和听力题本（spaceSection=listening-notebooks）是首页的两个子页，
+// 不再有页内分页。两页是同一个页面组件，站内切过去再后退回来，组件不卸载，原来分页切换要验的「离开再回来」照旧能验。
+const openNotebooksSection = (page) => page.evaluate(() => {
+  history.pushState(null, '', '/?view=my-space&spaceSection=listening-notebooks')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+})
+const backToFilesSection = (page) => page.goBack()
+
 async function savePdf(page, origin, groupId, folderName) {
   const add = await page.request.post(`${origin}/api/draft-papers/current/items`, { data: { groupId } })
   assert.ok(add.ok(), await add.text())
@@ -190,11 +198,10 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
   let renamed = `${prefix} 已改名`
   const initialFolderName = `${prefix} 起始文件夹`
   const folderButton = (name) => page.getByRole('button', { name: new RegExp(`^${name}(?:\\s|$)`) })
-  const spaceTabs = page.getByRole('navigation', { name: '个人空间分区' })
   await folderButton(initialFolderName).click()
-  await spaceTabs.getByRole('button', { name: '听力题本' }).click()
+  await openNotebooksSection(page)
   const staleSnapshot = await holdResponse(page, '**/api/my-space')
-  await spaceTabs.getByRole('button', { name: '已保存的 PDF' }).click()
+  await backToFilesSection(page)
   await awaitedSignal(staleSnapshot.held, 'old space snapshot')
 
   await openFileMenu()
@@ -228,7 +235,6 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
   console.log(`PASS ${prefix}: stale snapshot cannot replace rename, and conflicting controls are disabled`)
 
   if (!touch) {
-    const topbar = page.locator('header.topbar')
     const readShelf = (response) => response.url().endsWith('/api/my-space') && response.request().method() === 'GET'
     const submitRename = async (title) => {
       await openFileMenu()
@@ -236,8 +242,8 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
       await editor.fill(title)
       await row.getByRole('button', { name: '保存', exact: true }).click()
     }
-    const leaveShelf = () => topbar.getByRole('button', { name: '听力题本', exact: true }).click()
-    const returnToShelf = () => topbar.getByRole('button', { name: '个人空间', exact: true }).click()
+    const leaveShelf = () => openNotebooksSection(page)
+    const returnToShelf = () => backToFilesSection(page)
     const lateTitle = `${prefix} 切回后提交`
     const lateWrite = await holdRequest(page, fileRequest)
     await submitRename(lateTitle)
@@ -494,8 +500,8 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
 
     if (!touch) {
       // The resource is visible again. An ambiguous absence must not have cleared its lock.
-      await spaceTabs.getByRole('button', { name: '听力题本' }).click()
-      await spaceTabs.getByRole('button', { name: '已保存的 PDF' }).click()
+      await openNotebooksSection(page)
+      await backToFilesSection(page)
       await row.waitFor()
       await openFileMenu()
       await clickAtNaturalPosition(page, menu('删除文件'))
@@ -967,6 +973,57 @@ function seedSmokeDatabase() {
   }
 }
 
+// 个人空间第一期：首页四块板、草稿卷列表的改名和删除（软删除），用真草稿卷（savePdf 时组的那份）走一遍。
+async function homeAndDraftShelf(page, origin, username, artifact) {
+  const db = new DatabaseSync(userDataDbPath)
+  try {
+    const userId = db.prepare('SELECT id FROM users WHERE username = ?').get(username).id
+    db.prepare("INSERT INTO draft_papers (id, user_id, title, status, current_marker) VALUES ('draft-smoke-delete', ?, '要删的空卷', 'active', 0)").run(userId)
+  } finally {
+    db.close()
+  }
+  const overview = await page.request.get(`${origin}/api/my-space/overview`)
+  assert.ok(overview.ok(), await overview.text())
+  const summary = await overview.json()
+  assert.equal(summary.learner, 'self')
+  assert.equal(summary.shelf.pdfs.count >= 1, true)
+  assert.equal((await page.request.get(`${origin}/api/my-space/overview?learner=someone-else`)).status(), 403)
+  await page.goto(`${origin}/?view=my-space`)
+  await page.getByRole('heading', { name: '个人空间', level: 1 }).waitFor()
+  const today = page.getByRole('region', { name: '今天' })
+  await today.getByRole('link', { name: /^接着组卷/ }).waitFor()
+  await page.getByRole('link', { name: '已保存的 PDF', exact: true }).waitFor()
+  await page.getByRole('link', { name: '草稿卷', exact: true }).click()
+  await page.waitForURL(/spaceSection=drafts/)
+  await page.getByRole('heading', { name: '草稿卷', level: 1 }).waitFor()
+  const row = (title) => page.locator('.my-space-draft-row').filter({ hasText: title })
+  const sourceTitle = artifact.sourceDraftTitle || (await (await page.request.get(`${origin}/api/my-space/drafts`)).json())
+    .draftPapers.find((draft) => draft.id === artifact.sourceDraftPaperId).title
+  await row(sourceTitle).getByRole('button', { name: /^更多操作/ }).click()
+  await page.getByRole('menuitem', { name: '改名', exact: true }).click()
+  const renamed = '个人空间冒烟 改名后'
+  await page.getByRole('textbox', { name: '草稿卷名称' }).fill(renamed)
+  await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
+  await row(renamed).waitFor()
+  await page.getByText('草稿卷已改名。').waitFor()
+  const afterRename = (await (await page.request.get(`${origin}/api/my-space/drafts`)).json()).draftPapers
+  assert.equal(afterRename.find((draft) => draft.id === artifact.sourceDraftPaperId).title, renamed)
+  await capture(page, '1440-draft-shelf-renamed')
+  await row('要删的空卷').getByRole('button', { name: /^更多操作/ }).click()
+  await page.getByRole('menuitem', { name: '删除草稿卷', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: '删除', exact: true }).click()
+  await row('要删的空卷').waitFor({ state: 'detached' })
+  const afterDelete = (await (await page.request.get(`${origin}/api/my-space/drafts`)).json()).draftPapers
+  assert.equal(afterDelete.some((draft) => draft.id === 'draft-smoke-delete'), false)
+  assert.equal((await page.request.delete(`${origin}/api/draft-papers/draft-smoke-delete`)).status(), 404)
+  await page.getByRole('link', { name: '个人空间', exact: true }).first().click()
+  await page.waitForURL((url) => url.searchParams.get('view') === 'my-space' && !url.searchParams.get('spaceSection'))
+  // Later steps reload into the PDF cabinet, so leave the page there.
+  await page.goto(`${origin}/?view=my-space&spaceSection=files`)
+  await page.getByRole('heading', { name: '已保存的 PDF', level: 1 }).waitFor()
+  console.log('PASS desktop: home boards, draft shelf rename and soft delete')
+}
+
 async function main() {
   const fixture = seedSmokeDatabase()
   const [apiPort, vitePort] = await Promise.all([freePort(), freePort()])
@@ -1025,6 +1082,7 @@ async function main() {
       const artifact = await savePdf(page, origin, fixture.groupIds[1], `${prefix} 起始文件夹`)
       artifacts.push(artifact)
       deletes.push(await fileWorkflow(page, origin, artifact, prefix, index === 1))
+      if (index === 0) await homeAndDraftShelf(page, origin, users[0], artifact)
     }
     if (!notebookOnly) {
       for (const [index, page] of pages.entries()) {
