@@ -4,7 +4,8 @@
 // answers, transcript and lecture stay hidden until the student submits a whole material,
 // the submit sends exactly that material's choices to the public review endpoint, a failed
 // review can be retried, a reload in review re-fetches with the stored choices, a revoked share
-// says so without a retry button, and the page only ever calls the public API.
+// says so without a retry button, and the page only ever calls the public API (plus the connected-speech
+// marks, fetched only after a material is checked).
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -87,12 +88,18 @@ try {
     const pageErrors = []
     const apiCalls = []
     const reviewBodies = []
+    const connectedBeforeSubmit = []
     let failNextReview = false
     page.on('pageerror', error => pageErrors.push(String(error)))
     await page.route('**/api/**', async route => {
       const request = route.request()
       const { pathname } = new URL(request.url())
       apiCalls.push(`${request.method()} ${pathname}`)
+      // 看原文听的连读层（main 2399507f）只在核对后取，读的是这一版卷子公开可见的标注、不含答案。
+      if (pathname === '/api/listening-connected-speech') {
+        if (!reviewBodies.length) connectedBeforeSubmit.push(request.url())
+        return route.fulfill({ json: { segments: {} } })
+      }
       if (pathname === `/api/public/listening-notebooks/${SHARE}`) return route.fulfill({ json: shared })
       if (pathname === `/api/public/listening-notebooks/${SHARE}/review` && request.method() === 'POST') {
         const body = request.postDataJSON()
@@ -164,7 +171,10 @@ try {
     assert.equal(await page.getByRole('button', { name: '重试' }).count(), 0, `${label}: no retry on a revoked share`)
 
     // 6. Only the public API is used (no session, no private notebook endpoints).
-    const privateCalls = apiCalls.filter(call => !call.split(' ')[1].startsWith('/api/public/'))
+    // 唯一例外：核对后的连读标注（GET，只给公开可见的那一版）；核对前一次都不取。
+    const privateCalls = apiCalls.filter(call => !call.split(' ')[1].startsWith('/api/public/')
+      && call !== 'GET /api/listening-connected-speech')
+    assert.deepEqual(connectedBeforeSubmit, [], `${label}: connected-speech marks are not fetched before submit`)
     assert.deepEqual(privateCalls, [], `${label}: share page calls only public endpoints`)
     assert.deepEqual(pageErrors, [], `${label}: page has no runtime errors`)
     await context.close()
