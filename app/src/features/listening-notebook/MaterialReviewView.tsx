@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react'
+import { useRef, type ReactNode, type RefObject } from 'react'
 import { Button } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
 import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip'
@@ -11,6 +11,7 @@ import type { ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
 import type { DictationCauseInfo, DictationSave } from './api'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 import { DictationPanel } from './DictationPanel'
+import { useTextWordLookup } from '../dictionary/useTextWordLookup'
 import { questionResult, type MaterialPracticeState } from './materialPracticeMachine'
 import type { MaterialEntry } from './practiceUnits'
 
@@ -104,6 +105,11 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
     })}
   </div>
 
+  // 原文对照里选中一个词就查（獭獭词典）；精听逐句稿的句子也能选。
+  // 窄屏原文本身在底部抽屉里，再弹一层查词抽屉会叠在一起，先不开（规划线程 2026-12-10）。
+  const transcriptRef = useRef<HTMLElement>(null)
+  const wordLookup = useTextWordLookup({ hostRef: transcriptRef, enabled: wide })
+
   const dictatingNo = dictationCompared ? undefined : entries.find(entry => entry.id === dictating && entry.id === selected)?.question.questionNo
   const transcript = dictatingNo !== undefined
     ? <Notice kind="info">{`听写第 ${dictatingNo} 题的原句时，原文先遮住。`}</Notice>
@@ -130,7 +136,7 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
     <FirstUseTip id="material-review" anchorRef={reviewHint} when variant="inline" />
     {wide ? <div className="material-review">
       <div className="material-review-main">{questions}{similarBlock}</div>
-      <aside className="material-transcript" aria-label="原文对照">{transcript}</aside>
+      <aside ref={transcriptRef} className="material-transcript" aria-label="原文对照">{transcript}</aside>
     </div> : <>
       {questions}
       {similarBlock}
@@ -139,5 +145,6 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
         <div className="material-transcript">{transcript}</div>
       </DockedSheet>
     </>}
+    {wordLookup}
   </div>
 }
