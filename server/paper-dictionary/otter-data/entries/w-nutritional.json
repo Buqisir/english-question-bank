@@ -1,0 +1,59 @@
+{
+  "entryId": "w:nutritional",
+  "headword": "nutritional",
+  "kind": "word",
+  "lists": [],
+  "textbookLists": [
+    "pep-2019"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/njuˈtrɪʃənl/",
+    "us": "/nuˈtrɪʃənl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nutritional#p-main",
+      "ipa": {
+        "uk": "/njuˈtrɪʃənl/",
+        "us": "/nuˈtrɪʃənl/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nutritional#s1",
+      "pos": "adj.",
+      "glossZh": "营养的；滋养的",
+      "pronunciationId": "w:nutritional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-10"
+}

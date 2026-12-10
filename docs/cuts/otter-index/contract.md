@@ -11,6 +11,11 @@
   - 运行时挂在 `context.otterIndex`。`index.ready === false`（生产补录之前）时所有读函数返回空结果，调用方要退回现有 git 数据或显示「暂无」。
 - 建索引：`server/paper-dictionary/otterIndexer.mjs` 的 `indexPaper(index, paper)`；发布、软发布、返修新版本、撤回、回滚之后由服务器后台对账自动调用。消费线程不用管写入。
 - 词条元数据（词头、kind、lists、义项顺序）仍取 `context.paperDictionary` 里的 otter 词条（git 里 entries/*.json），**义项顺序 = 词条 `senses` 数组顺序**，第一义项就是 `senses[0]`。
+- 词表标记（2026-12-10 起；**仅在 git 词条，不在 otter.sqlite**，`entry` 表不同步这两列，消费方从 git 词条读）：
+  - `lists`：高中课标附录 2，`"3000"`（2017 年版 2020 修订）/ `"3100"`（2025 修订）。「课标词」只看它；已知词口径见本节最后一条。
+  - `yiwuLists`：义务教育课标（2022 年版）附录 3，三级 1,600 词 `["yw2022-3"]`，其中二级 505 词 `["yw2022-3", "yw2022-2"]`。紧跟在 `lists` 后；由 `scripts/paper-dictionary/yiwu-lists.mjs` 按 `data/vocabulary/yiwu-2022-lists-v1.json` 写入，`--check` 核对。x / y 形式（actor / actress）两个词条都打。
+  - `textbookLists`：不在课标表、但人教版 2019 教材黑体的词，`["pep-2019"]`（beg、due、disappointment、nutritional、framework）。
+  - 匹配器单词索引收「`lists` 含 3000/3100 或 `textbookLists` 非空」的单词词条（`otterMatch.indexedWordEntry`），其余单词词条只供查词。已知词 / 超纲判断统一用判义线程的 `strayWord.mjs`（`KNOWN_LISTS` 含 yw2022-3/yw2022-2；只有 textbookLists 的不算已知）。
 
 ## 2. viewer（可见范围）
 

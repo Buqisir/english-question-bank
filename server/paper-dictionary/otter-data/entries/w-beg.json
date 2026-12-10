@@ -1,0 +1,95 @@
+{
+  "entryId": "w:beg",
+  "headword": "beg",
+  "kind": "word",
+  "lists": [],
+  "textbookLists": [
+    "pep-2019"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/beɡ/",
+    "us": "/beɡ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:beg#p-main",
+      "ipa": {
+        "uk": "/beɡ/",
+        "us": "/beɡ/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "begs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "begged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "begging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:beg#s1",
+      "pos": "v.",
+      "glossZh": "恳求；祈求；哀求",
+      "note": "常用 beg sb to do sth / beg for sth；I beg your pardon 意为「请再说一遍；对不起」。",
+      "pronunciationId": "w:beg#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:beg#s2",
+      "pos": "v.",
+      "glossZh": "乞讨；行乞",
+      "pronunciationId": "w:beg#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-10"
+}

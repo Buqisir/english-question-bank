@@ -1,0 +1,62 @@
+{
+  "entryId": "w:theoretical-framework",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "theoretical",
+      "framework"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "theoretical",
+        "framework"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "theoretical frameworks",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "headword": "theoretical framework",
+  "senses": [
+    {
+      "senseId": "w:theoretical-framework#s1",
+      "pos": "短语",
+      "glossZh": "理论框架",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

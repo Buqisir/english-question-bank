@@ -6,7 +6,9 @@
     "3000",
     "3100"
   ],
-  "variants": [],
+  "variants": [
+    "afterwards"
+  ],
   "ipa": {
     "uk": "/ˈɑːftəwəd/",
     "us": "/ˈæftərwərd/"

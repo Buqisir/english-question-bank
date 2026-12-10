@@ -1,0 +1,126 @@
+{
+  "entryId": "w:straighten-up",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "straighten",
+      "up"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "straighten",
+        "up"
+      ],
+      [
+        "straighten",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ],
+      [
+        "straightened",
+        "up"
+      ],
+      [
+        "straightening",
+        "up"
+      ],
+      [
+        "straightens",
+        "up"
+      ],
+      [
+        "straightened",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ],
+      [
+        "straightening",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ],
+      [
+        "straightens",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "straighten up",
+      "tags": []
+    },
+    {
+      "form": "straightened up",
+      "tags": []
+    },
+    {
+      "form": "straightening up",
+      "tags": []
+    },
+    {
+      "form": "straightens up",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "headword": "straighten (sth) up",
+  "senses": [
+    {
+      "senseId": "w:straighten-up#s1",
+      "pos": "短语",
+      "glossZh": "直起身来；挺直身体",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:straighten-up#s2",
+      "pos": "短语",
+      "glossZh": "整理；收拾整齐",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

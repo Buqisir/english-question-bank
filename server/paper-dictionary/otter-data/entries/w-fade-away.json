@@ -1,0 +1,98 @@
+{
+  "entryId": "w:fade-away",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "fade",
+      "away"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "fade",
+        "away"
+      ],
+      [
+        "faded",
+        "away"
+      ],
+      [
+        "fading",
+        "away"
+      ],
+      [
+        "fades",
+        "away"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "fade away",
+      "tags": []
+    },
+    {
+      "form": "faded away",
+      "tags": []
+    },
+    {
+      "form": "fading away",
+      "tags": []
+    },
+    {
+      "form": "fades away",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "headword": "fade away",
+  "senses": [
+    {
+      "senseId": "w:fade-away#s1",
+      "pos": "短语",
+      "glossZh": "逐渐消失",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fade-away#s2",
+      "pos": "短语",
+      "glossZh": "（身体）变得虚弱；衰弱",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
