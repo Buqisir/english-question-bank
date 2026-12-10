@@ -78,19 +78,6 @@
 .gp-stem p { margin: 0; }
 .gp-stem p + p { margin-top: 2px; }
 
-.gp-blank { white-space: nowrap; }
-.gp-blank-rule {
-  display: inline-block;
-  min-width: 3.3em;
-  padding: 0 2px;
-  border-bottom: 1px solid currentColor;
-  text-align: center;
-  line-height: 1.2;
-  font-size: 0.8em;
-  color: var(--eqb-color-text-muted);
-}
-.gp-blank[data-filled] .gp-blank-rule { font-size: 1em; color: var(--eqb-color-text); }
-.gp-blank-hint { margin-left: 2px; }
 
 .gp-actions {
   display: flex;
@@ -119,7 +106,9 @@
 .gp-practice-source { font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
 .gp-practice-form { display: flex; gap: var(--eqb-space-2); margin-top: var(--eqb-space-3); }
 .gp-practice-form > :first-child { flex: 1; }
-.gp-practice-end { margin-top: var(--eqb-space-5); display: flex; justify-content: center; }
+.gp-practice-end { margin-top: var(--eqb-space-5); display: flex; flex-wrap: wrap; gap: var(--eqb-space-2); justify-content: center; }
+.gp-feedback-actions { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2); }
+.gp-sheet-option { justify-self: end; }
 
 .gp-feedback { margin-top: var(--eqb-space-3); padding-top: var(--eqb-space-3); border-top: 1px solid var(--eqb-color-border-subtle); font-size: var(--eqb-font-size-sm); }
 .gp-feedback p { margin: 0 0 var(--eqb-space-2); }
@@ -160,7 +149,9 @@
   .gp-page[data-has-facet] .gp-nav { display: none; }
   .gp-page:not([data-has-facet]) .gp-items { display: none; }
   .gp-route-list { display: none; }
-  .gp-route-chips { display: flex; gap: var(--eqb-space-2); overflow-x: auto; margin: var(--eqb-space-3) calc(-1 * var(--eqb-space-4)) 0; padding: 0 var(--eqb-space-4) 2px; scrollbar-width: none; }
+  .gp-route-chips { display: flex; gap: var(--eqb-space-2); overflow-x: auto; margin: var(--eqb-space-3) calc(-1 * var(--eqb-space-4)) 0; padding: 0 var(--eqb-space-4) 2px; scrollbar-width: none;
+    /* 右缘淡出：提示还能往右滑。 */
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
   .gp-route-chips > * { flex: none; }
   .gp-desk-only { display: none; }
   .gp-phone-only { display: inline-flex; }

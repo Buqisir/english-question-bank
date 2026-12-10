@@ -4,12 +4,13 @@
  * 由草稿卷的共享排版层出 PDF；这里只给验收看版式：按考点分组、题号连续、带上文的题上文同字号不加灰、答案页给答案和思考点。
  */
 import { useEffect, useState, type ReactNode } from 'react'
+import { Checkbox } from '../../shared-ui/Checkbox.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { describeError } from '../shared/errorCopy.ts'
 import { fetchGrammarBlankAnswers, type GrammarBlankFeedback, type GrammarBlankItem } from '../../services/grammarSingleBlank.ts'
 import { GrammarBlankStem } from './GrammarBlankStem.tsx'
-import { grammarFacetLabel, sourceLine } from './grammarPointsModel.ts'
+import { grammarFacetLabel, grammarRouteLabel, sourceLine } from './grammarPointsModel.ts'
 
 type Props = { open: boolean; items: GrammarBlankItem[]; onClose: () => void }
 
@@ -23,9 +24,17 @@ function groupsByFacet(items: GrammarBlankItem[]) {
   return groups
 }
 
+/** 答案下的小字一行：考点 · 路线 · 出处（不单列考点栏）。 */
+function answerMeta(item: GrammarBlankItem): string {
+  const route = item.route ? grammarRouteLabel(item.facetKey, item.route) : ''
+  return [grammarFacetLabel(item.facetKey), route, sourceLine(item)].filter(Boolean).join(' · ')
+}
+
 export function GrammarSheetPreview({ open, items, onClose }: Props): ReactNode {
   const [answers, setAnswers] = useState<Map<string, GrammarBlankFeedback> | null>(null)
   const [error, setError] = useState('')
+  // 印答案页：默认印（存进块里就是 answersAtEnd）。
+  const [withAnswers, setWithAnswers] = useState(true)
 
   useEffect(() => {
     if (!open || items.length === 0) return
@@ -44,6 +53,7 @@ export function GrammarSheetPreview({ open, items, onClose }: Props): ReactNode 
       description={`${items.length} 道 · 按考点分组，真题在前`} bodyClassName="gp-sheet-body"
       confirm={{ label: '放进草稿卷', onClick: onClose }} cancel={{ label: '再挑挑' }}
       footnote="原型：正式版放进草稿卷，在草稿卷里排版、打印">
+      <Checkbox className="gp-sheet-option" checked={withAnswers} onChange={(event) => setWithAnswers(event.target.checked)}>印答案页</Checkbox>
       <article className="gp-sheet" aria-label="题面页">
         <h3 className="gp-sheet-title">语法填空 · 单句练习</h3>
         <p className="gp-sheet-direction">阅读下列句子，在空白处填入 1 个适当的单词或括号内单词的正确形式。</p>
@@ -58,7 +68,7 @@ export function GrammarSheetPreview({ open, items, onClose }: Props): ReactNode 
           </section>
         ))}
       </article>
-      <article className="gp-sheet gp-sheet-answers" aria-label="答案页">
+      {withAnswers && <article className="gp-sheet gp-sheet-answers" aria-label="答案页">
         <h3 className="gp-sheet-title">答案与思考点</h3>
         {error && <Notice kind="error">{error}</Notice>}
         <ol>
@@ -69,12 +79,12 @@ export function GrammarSheetPreview({ open, items, onClose }: Props): ReactNode 
                 <span className="gp-sheet-answer-no">{index + 1}.</span>
                 <strong lang="en">{entry ? entry.answers.join(' / ') : '…'}</strong>
                 {entry?.reason && <span className="gp-sheet-reason">{entry.reason}</span>}
-                <span className="gp-sheet-source">{sourceLine(item)}</span>
+                <span className="gp-sheet-source">{answerMeta(item)}</span>
               </li>
             )
           })}
         </ol>
-      </article>
+      </article>}
     </Dialog>
   )
 }

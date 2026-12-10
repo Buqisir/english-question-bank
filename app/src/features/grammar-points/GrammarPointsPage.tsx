@@ -3,7 +3,7 @@
  *
  * 电脑：左栏考点（有提示词 / 无提示词两组，每行带题数；选中的考点下面展开判断路线），右边是这个考点的单空小题，
  * 一行一道，行首勾选；吸底条「做成练习纸」「清空」。
- * 手机：第一屏是考点列表，点进去是题目列表，路线是一排筛选胶囊；吸底条「现在练」——当场做一组（默认 5 道），
+ * 手机：第一屏是考点列表，点进去是题目列表，路线是一排筛选胶囊；吸底条「现在练」——当场做一组（最多 10 道），
  * 对答案后给答案、思考点（解析 + 依据词标亮），不记作答、不显示正确率（规划线程 12-10 定）。
  *
  * 只用共享组件：RowList / Row、Checkbox、ChipToggle、Chip、StickyActionBar、Button、SelectField、Notice、EmptyState、Skeleton。
@@ -34,6 +34,7 @@ import { GrammarSheetPreview } from './GrammarSheetPreview.tsx'
 import {
   DEFAULT_FILTERS,
   PRACTICE_SET_SIZE,
+  sampleItems,
   SHEET_MAX_ITEMS,
   facetGroups,
   facetTitle,
@@ -82,7 +83,8 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
   const [filters, setFilters] = useState<ItemFilters>(DEFAULT_FILTERS)
   // 勾选跨考点保留：老师可以从几个考点各挑几道拼一张纸。
   const [picked, setPicked] = useState<Map<string, GrammarBlankItem>>(() => new Map())
-  const [practice, setPractice] = useState<GrammarBlankItem[] | null>(null)
+  // 现在练：pool 是这一轮的题源，mode 定「再来一组」怎么取——这一类就重新随机抽，已选的就按顺序取下一组。
+  const [practice, setPractice] = useState<{ items: GrammarBlankItem[]; pool: GrammarBlankItem[]; mode: 'random' | 'picked'; next: number } | null>(null)
   const [preview, setPreview] = useState(false)
   const listTop = useRef<HTMLDivElement>(null)
 
@@ -142,10 +144,31 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
   }
 
   function startPractice() {
-    // 勾了就练勾的（最多一组），没勾就练当前列表的前一组。
-    const chosen = picked.size ? [...picked.values()] : visible
-    setPractice(chosen.slice(0, PRACTICE_SET_SIZE))
+    // 没勾：这一类（当前筛选下）随机抽一组；勾了：练勾的，超过一组就分几组按顺序练。
+    if (picked.size) {
+      const pool = [...picked.values()]
+      setPractice({ items: pool.slice(0, PRACTICE_SET_SIZE), pool, mode: 'picked', next: PRACTICE_SET_SIZE })
+    } else {
+      setPractice({ items: sampleItems(visible, PRACTICE_SET_SIZE), pool: visible, mode: 'random', next: 0 })
+    }
+    window.scrollTo(0, 0)
   }
+
+  function practiceAgain() {
+    setPractice((current) => {
+      if (!current) return current
+      if (current.mode === 'random') return { ...current, items: sampleItems(current.pool, PRACTICE_SET_SIZE) }
+      const start = current.next < current.pool.length ? current.next : 0
+      return { ...current, items: current.pool.slice(start, start + PRACTICE_SET_SIZE), next: start + PRACTICE_SET_SIZE }
+    })
+    window.scrollTo(0, 0)
+  }
+
+  const practiceLabel = picked.size
+    ? `练已选 ${picked.size} 道`
+    : visible.length > PRACTICE_SET_SIZE
+      ? `练这一类（${visible.length} 道里随机 ${PRACTICE_SET_SIZE} 道）`
+      : `练这一类（${visible.length} 道）`
 
   const facetCount = (key: string) => facets.state === 'ready' ? facets.value.find((entry) => entry.facetKey === key)?.count ?? 0 : 0
 
@@ -154,7 +177,8 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
       <div className="app-shell gp-shell">
         <AppTopbar {...shellNav} variant="sub" pageTitle="现在练" onBack={() => setPractice(null)} pageWidth="standard" />
         <main {...pageColumnProps('standard', 'gp-practice-page')} aria-label="现在练">
-          <GrammarPracticeSet items={practice} onDone={() => setPractice(null)} />
+          <GrammarPracticeSet key={practice.items.map((item) => item.itemId).join()} items={practice.items}
+            onAgain={practice.pool.length > PRACTICE_SET_SIZE ? practiceAgain : undefined} onDone={() => setPractice(null)} />
         </main>
       </div>
     )
@@ -305,7 +329,7 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
               </span>
               <span className="gp-phone-only">
                 <Button tone="primary" disabled={!picked.size && !visible.length} onClick={startPractice}>
-                  现在练{picked.size ? `（${Math.min(picked.size, PRACTICE_SET_SIZE)} 道）` : ''}
+                  {practiceLabel}
                 </Button>
               </span>
             </span>
