@@ -2460,19 +2460,6 @@
     padding-inline-end: 1.6em;
   }
 
-  /* 录音稿说话人标签独占一行：原来 24px 宽的一栏放大后压住正文（「Speaker 1:」叠在 Honey 上）。 */
-  .paper-browse-page--projector .listening-follow-line {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .paper-browse-page--projector .listening-follow-speaker {
-    text-align: start;
-  }
-
-  .paper-browse-page--projector .listening-follow-speaker:empty {
-    display: none;
-  }
-
   /* 投屏时不放草稿卷浮丸：它压在讲评栏右下角，课上也用不到。 */
   .paper-browse-page--projector > .basket-chip {
     display: none;
