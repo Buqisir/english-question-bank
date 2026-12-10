@@ -11,6 +11,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  utimesSync,
   readFileSync,
   readlinkSync,
   rmSync,
@@ -4855,6 +4856,13 @@ assert(beforeEnsureResult.exitCode === 1 && beforeEnsureResult.output.rollbackHe
 rmSync(beforeEnsureFailure.root, { recursive: true, force: true })
 
 const reviewedSuccess = controllerFixture({ persistenceAuthorityChange: true })
+const reviewedStateRoot = path.join(reviewedSuccess.root, 'deployments', 'reviewed-persistence')
+const oldSnapshotNames = Array.from({ length: 4 }, (_, index) =>
+  `snapshots-1111111${index}-1111-4111-8111-111111111111`)
+for (const [index, name] of oldSnapshotNames.entries()) {
+  mkdirSync(path.join(reviewedStateRoot, name), { recursive: true, mode: 0o700 })
+  utimesSync(path.join(reviewedStateRoot, name), 1_700_000_000 + index, 1_700_000_000 + index)
+}
 const reviewedSuccessResult = await runController({
   originalCommand: `deploy-reviewed-persistence ${newSha} ${reviewedDigest}`,
   config: reviewedSuccess.config,
@@ -4873,6 +4881,13 @@ assert(
     && Object.keys(reviewedSuccessResult.output.databaseSnapshots).length === 3,
   'reviewed-persistence deploy runs import-ops owners twice and verifies all three snapshots',
 )
+{
+  const left = readdirSync(reviewedStateRoot).filter(name => name.startsWith('snapshots-')).sort()
+  const fresh = left.filter(name => !oldSnapshotNames.includes(name))
+  assert(left.length === 3 && fresh.length === 1
+    && left.includes(oldSnapshotNames[2]) && left.includes(oldSnapshotNames[3]),
+  `successful reviewed-persistence deploy keeps only the newest three database snapshots (${left.join(', ')})`)
+}
 const ensureInvocation = reviewedSuccess.state.runtimeEnsureInvocation
 const ensureRelease = path.join(reviewedSuccess.root, 'releases', newSha)
 const ensureMarker = path.join(reviewedSuccess.root, 'ensure-calls')

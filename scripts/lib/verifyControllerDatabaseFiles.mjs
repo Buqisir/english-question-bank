@@ -5,9 +5,11 @@
 // - a snapshot of a WAL-mode database is one self-contained file (no -wal/-shm);
 // - restore removes a stale -journal/-wal/-shm left by an interrupted candidate,
 //   which SQLite would otherwise replay onto the restored file.
+// Disk cleanup (2026-12-10): old snapshot directories are pruned to the newest three,
+// never while a transaction state file is pending, and nothing else is touched.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -17,7 +19,7 @@ const NAMES = ['question-bank.sqlite', 'user-data.sqlite', 'import-ops.sqlite']
 
 export async function verifyControllerDatabaseFiles({ assert, section }) {
   section('D8 controller database files (real SQLite)')
-  const { sha256File, snapshotDatabases, restoreDatabaseSnapshots } = DATABASE_FILE_OPERATIONS_FOR_VERIFICATION
+  const { sha256File, snapshotDatabases, restoreDatabaseSnapshots, pruneDatabaseSnapshots } = DATABASE_FILE_OPERATIONS_FOR_VERIFICATION
   const root = mkdtempSync(path.join(tmpdir(), 'eqb-controller-db-'))
   try {
     const big = path.join(root, 'big.bin')
@@ -88,6 +90,28 @@ export async function verifyControllerDatabaseFiles({ assert, section }) {
     })
     assert(values.every((value, index) => value === `before:${NAMES[index]}`),
       `restored databases read the snapshot rows, not the stale WAL (${values.join(', ')})`)
+
+    const stateRoot = path.join(root, 'deployments', 'reviewed-persistence')
+    mkdirSync(path.join(stateRoot, 'incidents'), { recursive: true })
+    const snapshotNames = Array.from({ length: 5 }, (_, index) =>
+      `snapshots-0000000${index}-0000-4000-8000-000000000000`)
+    snapshotNames.forEach((name, index) => {
+      mkdirSync(path.join(stateRoot, name))
+      writeFileSync(path.join(stateRoot, name, 'import-ops.sqlite'), 'copy')
+      const seconds = 1_700_000_000 + index * 60
+      utimesSync(path.join(stateRoot, name), seconds, seconds)
+    })
+    mkdirSync(path.join(stateRoot, 'snapshots-not-a-uuid'))
+    writeFileSync(path.join(stateRoot, 'active.json'), '{}')
+    assert(pruneDatabaseSnapshots(stateRoot).length === 0
+      && snapshotNames.every(name => existsSync(path.join(stateRoot, name))),
+    'snapshot cleanup does nothing while a transaction state file is pending')
+    rmSync(path.join(stateRoot, 'active.json'))
+    const removed = pruneDatabaseSnapshots(stateRoot).sort()
+    const remaining = readdirSync(stateRoot).sort()
+    assert(removed.join() === snapshotNames.slice(0, 2).join()
+      && remaining.join() === ['incidents', 'snapshots-not-a-uuid', ...snapshotNames.slice(2)].sort().join(),
+    `snapshot cleanup keeps the newest three snapshot directories and nothing else (${remaining.join(', ')})`)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
