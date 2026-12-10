@@ -48,6 +48,7 @@ const storageScripts = [
   'shared/import-storage/reviewFileRegistry.test.mjs',
   'scripts/import-pipeline/review-upload.test.mjs',
   'scripts/import-pipeline/review-soft-publish.test.mjs',
+  'scripts/import-pipeline/repair.test.mjs',
   'server/import-review/agentHardPublish.test.mjs',
   'scripts/verify-import-review-finalize-worker.mjs',
   'scripts/verify-import-review-detail-memory.mjs',

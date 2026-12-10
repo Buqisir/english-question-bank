@@ -1,0 +1,95 @@
+# 走查后自动返修命令 规格
+
+Status: Draft（2026-12-10）。第一阶段（答案更正）已实现：`scripts/import-pipeline/repair.mjs`。
+Owner 决定来源：2026-12-10 09:02–09:04 UTC 走查线程原话「以后，一道题导完之后，就接着有人走查」「对应返修呢？能不能要接通返修？就是自动化一点。」
+相关：[Agent 软发布](../agent-soft-publish/spec.md)、[试卷远端接管](../paper-remote-handoff/spec.md)、
+[免原材料改卷评估](https://claude.ai/artifact/UXNVmC5GSWaVKAJP2AkvHV)。
+
+## Problem
+
+走查查出问题后，返修现在要人手拼：取回、写声明、同步讲评、重新冻结、送新版、软发布。
+2026-12-09 修 3 处语法填空大小写时，这一串是用临时脚本完成的（结果：2020 浙江 1 月 v2、2021 浙江 1 月 v2，staff）。
+仓库里没有一条命令能从「取回的卷」起步：
+
+- `fast-import.mjs` 的状态和第二轮作者稿只在导题机器的 `imports/ocr-proofread/<id>/fast/`，取回的卷没有，`after-proofread` 会从 OCR 第一步重来。
+- `lecture-redo.mjs merge` 要求题目、答案和四款题卷 PDF 不变，管不了答案更正。
+- `finish --feedback-fix` 要求线上有 Owner 提的反馈 issue，走查发现的问题没有 issue。
+- `freeze-products --replay-references-from-revision` 只重出解析 PDF；答案变了会拒绝，要删掉 `products/` 全量重冻。
+
+## User outcome
+
+- 走查把去向为「返修」的条目交给一条命令：`node scripts/import-pipeline/repair.mjs run --request <request.json> --work <dir>`。
+  也可分步：`prepare`（取回）→ `apply`（改、同步讲评、重冻、本地 finalize）→ `push`（送新版）→ `soft-publish`。
+- 命令取回该卷最新版本，按条目改，同步讲评，重新冻结，送新版本，再软发布（只 staff），最后用 Owner 视角读线上核对每条改动。
+- 需要 Owner 判断或需要重写讲评的条目，命令停下并说明原因，不猜。
+- 硬发布仍只由 Owner 做。
+
+## 条目类别
+
+| 类别 | 改法（复用的现有通道） | 候选是否变 | 讲评 | 是否要 Owner 先同意 |
+| --- | --- | --- | --- | --- |
+| `answer_correction` | `answer-corrections.json`（生效答案，原官方答案保留） | 不变（overlay） | 只改大小写：自动同步补全句、引文和答案字段；其他改动：停下，转讲评重写 | 是（AGENTS.md 根规则）。条目必须带 Owner 同意的出处 |
+| `text_correction` | 新一版原文审查（`spelling-review-v1.json` 的 targets），沿用封存的已有判定，再加新更正 | 变 | 讲评引文命中改动处时停下 | 按走查线程卡片的 Owner 选择 |
+| `listening_edit` | 原文审查的 `listeningEdits`（要两路 ASR 证据，现有校验） | 变 | 听力讲评引文命中时停下 | 按 Owner 选择 |
+
+不在本命令范围：排版和渲染代码问题（改代码，一类问题一张工单）、图片和音频字节、听力切点（用 `listening-redo`）。
+
+## 输入：`repair-request-v1`
+
+```json
+{
+  "schemaVersion": "repair-request-v1",
+  "paperId": "paper-gaokao-2020-zhejiang-jan",
+  "baseRevisionId": "rev-…",
+  "items": [
+    { "id": "walk-…", "kind": "answer_correction", "questionId": "question:paper-gaokao-2020-zhejiang-jan:60",
+      "officialAnswer": "Compared", "correctedAnswer": "compared", "reason": "句中小写",
+      "approval": { "by": "owner", "ref": "cmsg_…", "at": "2026-12-09T15:16:44Z" } }
+  ],
+  "lectureTextEdits": [
+    { "file": "analysis-grammar.json", "pointer": "/blanks/question:…:60/reason",
+      "before": "…源答案为 Compared，…沿用官方词形不改答案。", "after": "…源答案印作 Compared；空位在句中，生效答案为小写 compared。" }
+  ]
+}
+```
+
+- `questionId` 用题目的精确 ID（听力是 `question:listening:<号>`）。
+- `lectureTextEdits` 是讲评说明的精确改写（JSON Pointer + 原文 + 新文）。大小写同步后，讲评说明里还提到旧答案的地方必须逐处给出改写，
+  否则命令停下并列出这些位置。说明文字由 Agent 写，命令只做确定性替换。
+
+- `baseRevisionId` 可省；给了就必须等于线上最新 Candidate，否则停（防止覆盖别人刚送的版本）。
+- 走查线程的 `walk-findings.json` 由适配器转换成这个格式；适配器只收去向为「返修」的条目。
+
+## 流程
+
+1. `hydrate` 到独立工作区（一卷一个，已存在就停）。
+2. 按类别应用条目，记 `repair/receipt.json`（每条：改前、改后、通道、证据）。
+3. 同步讲评（只做确定性的大小写同步），跑 `verify-analyses`。
+4. 候选变了的（文字、听力）：重建绑定候选的附属文件。第二阶段实现，见下。
+5. 删 `products/` 后 `freeze-products --parallel` 全量重冻；对比新旧 PDF 页数和文字差异，写进回执。
+6. `prepareReviewPush({ expectedBaseRevisionId })` + 上传；只允许回执里列出的文件变化。
+7. 软发布（`POST …/soft-publish`）。
+8. 用 `agent-cloud` 读线上 `paper-browse/open` 和纯答案 PDF，逐条核对（第一阶段手动做，第三阶段并入命令）。
+
+每步留回执：`request.json`、`ready/repair-receipt.json`（改前改后、讲评改动位置、PDF 页数前后）、
+`upload-receipt.json`、`soft-publish.json`。已有回执时不重放；结果不明时只读对账。
+
+## 分阶段
+
+1. **答案更正**（已实现）：上面流程 1–3、5–7。讲评自动同步只做语法填空大小写（答案、补全原文、引文、长难句展示句）；
+   其他讲评依赖答案的更正（完形、阅读、听力选项等）停下，要先重写讲评。
+   实测（2026-12-10）：取回 2020 浙江 1 月 v1，按 12-09 的两处更正跑 `apply`，产出的讲评与线上 v2 逐字节相同，页数 10/8/8/5/16 不变，纯答案 PDF 显示 60. compared、65. and。
+2. **文字和听力原文稿**：从取回的封存附属文件重建 `fast/` 状态和第二轮作者稿（摘要、metadata、听力句、讲评按 ID 复用），
+   再走现有 `finish` 从 `spelling` 往后的步骤，不需要 Owner 反馈 issue。
+3. **接走查**：`walk-findings.json` 适配器，按 Owner 选的自动类别放行，其余条目汇总给 Owner。
+
+## 约束
+
+- 一次一卷，卷间串行；只请求本卷。Verify 或 Deploy 在跑时不上传。
+- 不改封存的 OCR 证据、确认和收据；不改官方答案原文。
+- UNKNOWN 结果先只读对账，不重放上传。
+
+## 待定
+
+1. 文字、排版、听力稿是否免问 Owner 直接改：等走查线程卡片的 Owner 选择。
+2. 重冻会带出渲染器更新（2026-12-09 实测：题卷首行变成「英 语」，解析 PDF 多了「篇章结构」）。默认接受并写进回执，Owner 转正前看一眼。
