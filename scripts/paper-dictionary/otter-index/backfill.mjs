@@ -10,8 +10,12 @@
 //     置 index_enabled=1，此后由服务进程按发布自动对账。
 //
 // 环境变量和服务进程一致：QUESTION_BANK_DB、QUESTION_BANK_PAPER_ASSET_ROOT。
+// 在生产主机上跑时限内存、降优先级、低峰（加州上午约 10 点，避开 11:30 PT 的 R2 备份）：
+//   systemd-run --scope -p MemoryMax=1G nice -n 19 ionice -c3 node --max-old-space-size=768 \
+//     scripts/paper-dictionary/otter-index/backfill.mjs --out /tmp/otter-rehearsal.sqlite
+// 演练文件核对完就删。题库库只用只读连接打开。目标盘剩余不足 2 GB 时拒绝运行。
 // git 里 otter-data/occurrences/*.ndjson 已判义的行按锚点迁成 sense_annotation（source=legacy），不重判。
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statfsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -34,6 +38,13 @@ const paperAssetsDir = process.env.QUESTION_BANK_PAPER_ASSET_ROOT || path.join(r
 const filePath = values.out ? path.resolve(values.out) : otterIndexPath(rootDir)
 if (values.out) for (const suffix of ['', '-wal', '-shm']) rmSync(filePath + suffix, { force: true })
 const openDatabase = () => new DatabaseSync(dbPath, { readOnly: true })
+mkdirSync(path.dirname(filePath), { recursive: true })
+const disk = statfsSync(path.dirname(filePath))
+const freeBytes = disk.bavail * disk.bsize
+if (freeBytes < 2 * 1024 ** 3) {
+  console.error(`${path.dirname(filePath)} 剩余 ${(freeBytes / 1024 ** 3).toFixed(1)} GB，不足 2 GB，不运行`)
+  process.exit(1)
+}
 
 const index = openOtterIndex({ filePath })
 if (index.ready) {
@@ -83,9 +94,17 @@ for (let at = 0; at < names.length && sample.length < Number(values.sample); at 
   const now = check.entryStats([entry.entryId], { viewer: { staff: true } })[entry.entryId]
   sample.push({ entryId: entry.entryId, git: entry.counts, index: now ? { gaokao: now.gaokao, mock: now.mock } : null })
 }
-if (values.enable && !result.error) check.setMeta('index_enabled', '1')
+// 达标标准（规划线程 2026-12-10 建议，Owner 卡片写明）：无失败卷；已建索引的卷里旧标注套回 ≥ 95%；
+// 抽样词条真题、模拟计数与 git 旧计数各相差不超过 5% 或 2 处。
+const annotationsOfIndexed = check.db.prepare(`SELECT COUNT(*) AS n FROM sense_annotation a
+  JOIN paper_index p ON p.paper_id = a.paper_id WHERE p.status = 'indexed'`).get().n
+const legacyRatio = annotationsOfIndexed ? applied / annotationsOfIndexed : 1
+const close = (a = 0, b = 0) => Math.abs(a - b) <= Math.max(2, 0.05 * Math.max(a, b))
+const sampleOff = sample.filter(item => !close(item.git?.gaokao, item.index?.gaokao) || !close(item.git?.mock, item.index?.mock))
+const passed = !result.error && result.failed === 0 && legacyRatio >= 0.95 && sampleOff.length === 0
+if (values.enable && passed) check.setMeta('index_enabled', '1')
 console.log(JSON.stringify({
-  filePath, enabled: Boolean(values.enable && !result.error), seconds: Math.round((Date.now() - started) / 1000), reconcile: result,
+  filePath, passed, enabled: Boolean(values.enable && passed), legacyRatio, sampleOff: sampleOff.map(item => item.entryId), seconds: Math.round((Date.now() - started) / 1000), reconcile: result,
   status: check.status(), legacy: { imported: legacy, applied, papers: papersWithLegacy, notIndexedPapers: missingPapers },
   sample,
 }, null, 2))
