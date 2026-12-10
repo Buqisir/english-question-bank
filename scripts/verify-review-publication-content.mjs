@@ -272,6 +272,31 @@ try {
     { questionId: grammarAnswer.questionId, label: grammarAnswer.questionId, from: grammarCorrection.correctedAnswer,
       to: grammarAnswer.value, reason: grammarCorrection.reason, withdrawn: true },
   ])
+  // BUB-378 pruned an older revision's files: the newer revision's corrections still read.
+  const prunedError = () => Object.assign(new Error('pruned'), { code: 'IMPORT_REVIEW_REVISION_PRUNED', status: 410 })
+  const prunedRoutes = createImportReviewRoutes({ getStore: () => ({
+    paperDetail: () => ({ revisions: [2, 1].map(revisionNumber => ({
+      id: `r${revisionNumber}`, revisionNumber, reviewKind: 'candidate', finalizedAt: true,
+      manifest: { files: [{ path: ANSWER_CORRECTIONS_FILE }] },
+    })) }),
+    verifiedFileForRead: id => { if (id === 'r1') throw prunedError(); return { filePath: correctionPath } },
+    productPreviewForRevision: () => { throw new Error('no withdrawn corrections to price') },
+  }) })
+  let prunedResult
+  await runRoutes(prunedRoutes, {
+    request: { method: 'GET' }, response: {},
+    url: new URL(`/api/import-reviews/papers/${projection.paperId}/revisions/r2/answer-corrections`, 'https://fixture.test'),
+    context: { session: { role: 'owner' }, sendJson: (_response, status, data) => { prunedResult = { status, data } } },
+  })
+  assert.equal(prunedResult.status, 200, JSON.stringify(prunedResult))
+  assert.deepEqual(prunedResult.data.corrections.map(item => [item.questionId, item.withdrawn]),
+    [[questionId, false], [grammarAnswer.questionId, false]])
+  await runRoutes(prunedRoutes, {
+    request: { method: 'GET' }, response: {},
+    url: new URL(`/api/import-reviews/papers/${projection.paperId}/revisions/r1/answer-corrections`, 'https://fixture.test'),
+    context: { session: { role: 'owner' }, sendJson: (_response, status, data) => { prunedResult = { status, data } } },
+  }).catch(error => { prunedResult = { status: error.status } })
+  assert.equal(prunedResult.status, 410, JSON.stringify(prunedResult))
   const evidence = {
     groups: [], evidence: [],
   }

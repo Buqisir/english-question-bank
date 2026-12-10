@@ -445,9 +445,19 @@ export function createImportReviewRoutes({
     const current = revisions.find(revision => revision.id === revisionId)
     if (!current) throw reviewError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
     const previous = revisions.find(revision => revision.revisionNumber < current.revisionNumber)
-    const read = revision => revision?.manifest.files.some(file => file.path === ANSWER_CORRECTIONS_FILE)
-      ? JSON.parse(readFileSync(store.verifiedFileForRead(revision.id, ANSWER_CORRECTIONS_FILE).filePath, 'utf8'))
-      : null
+    // BUB-378 prunes superseded revisions' files. An older revision whose files
+    // are gone counts as declaring nothing: the live publish report below still
+    // carries what was published. A pruned current revision still answers 410.
+    const olderFile = (revision, relativePath) => {
+      if (!revision?.manifest.files.some(file => file.path === relativePath)) return null
+      try {
+        return JSON.parse(readFileSync(store.verifiedFileForRead(revision.id, relativePath).filePath, 'utf8'))
+      } catch (error) {
+        if (revision.id !== revisionId && error?.code === 'IMPORT_REVIEW_REVISION_PRUNED') return null
+        throw error
+      }
+    }
+    const read = revision => olderFile(revision, ANSWER_CORRECTIONS_FILE)
     const before = new Map((read(previous)?.corrections || []).map(entry => [entry.questionId, entry]))
     if (openDatabase && revisions.some(revision => revision.revisionNumber < current.revisionNumber
       && revision.manifest.files.some(file => file.path === ANSWER_CORRECTIONS_FILE))) {
@@ -469,9 +479,7 @@ export function createImportReviewRoutes({
     const currentAnswers = before.size
       ? store.productPreviewForRevision(revisionId).preview.paperAsset.answerKey.answers
       : undefined
-    const edits = revision => revision?.manifest.files.some(file => file.path === SPELLING_REVIEW_FILE)
-      ? JSON.parse(readFileSync(store.verifiedFileForRead(revision.id, SPELLING_REVIEW_FILE).filePath, 'utf8')).listeningEdits ?? []
-      : []
+    const edits = revision => olderFile(revision, SPELLING_REVIEW_FILE)?.listeningEdits ?? []
     const currentEdits = edits(current)
     const baseline = revisions.find(revision => revision.id === current.manifest.expectedBaseRevisionId) ?? previous
     const editKey = ({ segmentId, start, before, after }) => digestJson({ segmentId, start, before, after })
