@@ -23,6 +23,8 @@ export const GRAMMAR_SINGLE_BLANK_API_VERSION = 'grammar-single-blank-api-v1'
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const FACET_PATTERN = /^grammar-fill\.[a-z0-9.-]{1,80}$/
 const ROUTE_PATTERN = /^[a-z0-9-]{1,60}$/
+const VOICES = ['active', 'passive']
+const TENSES = ['present', 'past', 'progressive', 'present-perfect', 'past-perfect', 'other']
 const MAX_LIMIT = 50
 const DEFAULT_LIMIT = 20
 const SIMILAR_DEFAULT = 5
@@ -173,6 +175,11 @@ function list({ context, url }) {
   const route = url.searchParams.get('route')
   const contextKind = url.searchParams.get('context')
   const cursor = url.searchParams.get('cursor')
+  // 谓语语态 / 时态（导题时按答案确定性推出，只有谓语动词的空有；单元包按教材语法项目取题用）。
+  const voice = url.searchParams.get('voice')
+  const tense = url.searchParams.get('tense')
+  if (voice !== null && !VOICES.includes(voice)) throw invalid(`voice 应为 ${VOICES.join(' / ')}`)
+  if (tense !== null && !TENSES.includes(tense)) throw invalid(`tense 应为 ${TENSES.join(' / ')}`)
   if (facetKey !== null && !FACET_PATTERN.test(facetKey)) throw invalid('facet 不对')
   if (route !== null && !ROUTE_PATTERN.test(route)) throw invalid('route 不对')
   if (contextKind !== null && !['single', 'context'].includes(contextKind)) throw invalid('context 应为 single 或 context')
@@ -182,7 +189,7 @@ function list({ context, url }) {
   const practicable = practiceFilter(context, url)
   const matched = [...visibleItems(snapshot, visibility(context))]
     .filter(({ item }) => practicable(item) && (!facetKey || item.facetKey === facetKey) && (!route || item.route === route)
-      && (!contextKind || item.contextKind === contextKind))
+      && (!contextKind || item.contextKind === contextKind) && (!voice || item.voice === voice) && (!tense || item.tense === tense))
     .sort(preference)
   // cursor 指的题这期间被过滤掉（撤卷、质检改了）：不从头再来（前端会转圈），当作翻到底。
   const found = cursor ? matched.findIndex(entry => entry.item.itemId === cursor) : -1
