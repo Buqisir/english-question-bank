@@ -28,6 +28,10 @@ fi
 bash scripts/init-db.sh
 [[ -e data/user-data.sqlite ]] || : > data/user-data.sqlite
 
+# Paper dictionary for cloud walks' T8 typo check: pinned Open Dictionary v2.0 (CC BY-SA 4.0 data),
+# downloaded and built under git-ignored data/paper-dictionary/ (~217 MB download, 126 MB built).
+bash scripts/fetch-paper-dictionary.sh
+
 # Drive inbox reader (scripts/import-pipeline/drive-inbox.py, key in EQB_DRIVE_SA_JSON_B64).
 if ! python3 -c 'import google.oauth2.service_account, requests' >/dev/null 2>&1; then
   python3 -m pip install --disable-pip-version-check --quiet google-auth==2.63.3 requests==2.34.2 \
