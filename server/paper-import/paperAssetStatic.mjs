@@ -79,6 +79,7 @@ export function sendListeningAudioFile(request, response, filePath, {
 // HEAD and 416 never open the source. Returns a promise only for async sources.
 export function sendListeningAudio(request, response, source, {
   cacheControl = 'private, max-age=31536000, immutable',
+  contentType = 'audio/mpeg',
 } = {}) {
   const size = source.byteLength
   let start = 0
@@ -102,7 +103,7 @@ export function sendListeningAudio(request, response, source, {
     }
   }
   const headers = {
-    'content-type': 'audio/mpeg',
+    'content-type': contentType,
     'content-length': end - start + 1,
     'accept-ranges': 'bytes',
     'cache-control': cacheControl,

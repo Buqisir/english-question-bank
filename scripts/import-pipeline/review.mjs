@@ -590,6 +590,18 @@ async function pushConnectedSpeech(paperId) {
   console.log(JSON.stringify({ paperId, ...result, status: 'connected_speech_uploaded' }))
 }
 
+// 听力省流量音轨（F2）：导题机器从 playback.mp3 转好的 Opus WebM，软发布后上传侧库，按 playback sha 绑定。
+async function pushListeningRendition(paperId) {
+  const file = option('--file')
+  if (!file) fail('push-listening-rendition requires --file <playback-opus24.webm>')
+  const rendition = option('--rendition') || 'opus24'
+  const body = readFileSync(path.resolve(file))
+  const result = await api(`/api/listening-renditions/${encodeURIComponent(paperId)}/${encodeURIComponent(rendition)}`, {
+    method: 'PUT', headers: { 'content-type': 'audio/webm' }, body,
+  })
+  console.log(JSON.stringify({ paperId, ...result, status: 'listening_rendition_uploaded' }))
+}
+
 // 听力推荐标签 v2（陷阱 + 证据词组，按内容指纹绑定）：送审后上传侧库，和连读标注同一种放法。
 async function pushRecLabels(paperId) {
   const file = option('--file')
@@ -2185,6 +2197,7 @@ async function main() {
   else if (command === 'push-similar-vectors') await pushSimilarVectors(paperId)
   else if (command === 'push-connected-speech') await pushConnectedSpeech(paperId)
   else if (command === 'push-rec-labels') await pushRecLabels(paperId)
+  else if (command === 'push-listening-rendition') await pushListeningRendition(paperId)
   else if (['search-sidecar-input', 'get-search-sidecar', 'upload-search-sidecar'].includes(command)) await searchSidecar(command, paperId)
   else if (['prepare-listening-instruction-correction', 'finalize-listening-instruction-correction', 'verify-listening-instruction-correction'].includes(command)) {
     withLocalReviewEvidence(paperDirectory(paperId), () => listeningInstructionCorrection(paperId, command))

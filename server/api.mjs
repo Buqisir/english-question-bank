@@ -64,6 +64,8 @@ import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
+import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
+import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -133,6 +135,9 @@ const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || pa
 // 听力连读标注（导题时离线算，送审后按卷上传）放在推荐标签目录的子目录里：
 // scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），不用另改备份脚本。
 const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
+// 听力省流量 Opus 音轨（F2）：同在 listening-rec 下，随整目录备份。开关默认关，打开要 Owner 点头。
+const listeningRenditionsDir = path.join(listeningRecLabelsDir, 'renditions')
+const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
@@ -178,6 +183,7 @@ const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
 const similarVectorStore = createSimilarVectorStore({ paperAssetsDir, vectorsDir: similarVectorsDir })
 const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
+const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -475,6 +481,7 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
 serverContext.connectedSpeechStore = connectedSpeechStore
+serverContext.listeningRenditionStore = listeningRenditionStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -522,6 +529,7 @@ const serverRoutes = [
   ...createListeningNotebookRoutes(),
   ...createListeningRecRoutes(),
   ...createConnectedSpeechRoutes(),
+  ...createListeningRenditionRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -4101,6 +4109,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'PUT' && /^\/api\/similar-vectors\/[^/]+$/.test(pathname))
     // Connected-speech marks computed offline at import (连读标注).
     || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
+    // Listening Opus renditions transcoded on the import machine (省流量音轨).
+    || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
     || (method === 'PUT' && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
     // Otter dictionary sense judging (獭獭词典判义队列): read the pending list, write senses back.
@@ -4213,6 +4223,19 @@ async function handleRequest(request, response) {
       if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/paper-assets/')) {
         const resolved = resolveStaticPublicationPath(url.pathname, requestPublicationReader(), paperAssetsDir)
         if (!resolved) throw publicationNotFound()
+        const opus = renditionForAssetPath(resolved.urlPath)
+        if (opus) {
+          // 省流量音轨：按这一版的 playback sha 找侧库文件；没有（或开关关着）就 404，前端退回 MP3。
+          const consumption = !resolved.legacy && listeningRenditionStore.enabled
+            ? loadCanonicalConsumption({ paperId: opus.paperId, version: resolved.version, consumerId: 'screen' })
+            : null
+          const meta = consumption?.listeningAudio ? listeningRenditionStore.read(consumption.listeningAudio.sha256, opus.rendition.id) : null
+          if (!meta) throw publicationNotFound()
+          await sendListeningAudio(request, response, listeningRenditionStore.source(meta), {
+            cacheControl: resolved.cacheControl, contentType: opus.rendition.mediaType,
+          })
+          return true
+        }
         const audio = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/(?:versions\/v[1-9]\d*|latest)\/listening\/playback\.mp3$/.exec(resolved.urlPath)
         if (audio && !resolved.legacy) {
           const consumption = loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })

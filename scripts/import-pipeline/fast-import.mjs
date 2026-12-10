@@ -61,6 +61,7 @@ import { reviewBundleDigest } from '../../server/import-review/importReviewStore
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
 import { CONNECTED_SPEECH_FILE } from '../../shared/listening-connected-speech/format.mjs'
+import { PLAYBACK_RELATIVE, encodeListeningOpus, renditionPath } from './lib-listening-opus.mjs'
 import { buildListeningAnalysisAgentRequest, buildListeningAnalysisInput, LISTENING_STAGED_ANALYSIS_FILE_NAME,
   mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { LISTENING_REC_LABELS_V2_FILE, buildRecLabelsV2 } from '../../shared/listening-rec/recLabels.mjs'
@@ -2482,8 +2483,27 @@ async function softPublish(ctx) {
     paperDone = true
     return
   }
+  await uploadListeningOpus(ctx)
   say(`走查（线上只读）：fast-import.mjs walk ${ctx.paperId}`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
+}
+
+// 听力省流量音轨（F2）：软发布之后卷子才能被导题账号看到，这时从 playback.mp3 转 Opus 并上传；
+// 侧库按 playback sha 绑定，返修重发但录音没变时不用再传。失败只告警，不挡走查。
+async function uploadListeningOpus(ctx) {
+  const playback = path.join(ctx.paperDir, PLAYBACK_RELATIVE)
+  if (!hasListening(ctx) || !existsSync(playback)) return
+  try {
+    const encoded = encodeListeningOpus(playback, renditionPath(ctx.fast))
+    const result = await run(ctx, 'listening-opus-upload',
+      cli('review.mjs', 'push-listening-rendition', ctx.paperId, '--file', encoded.file, '--rendition', 'opus24'), { review: true })
+    ctx.state.data.listeningOpusUpload = { ok: true, byteLength: result.byteLength, playbackSha256: result.playbackSha256, at: new Date().toISOString() }
+    say(`省流量音轨：Opus ${(encoded.byteLength / 1048576).toFixed(1)} MB（MP3 ${(statSync(playback).size / 1048576).toFixed(1)} MB），已上传`)
+  } catch (error) {
+    ctx.state.data.listeningOpusUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
+    say(`⚠ 省流量音轨没传上去（不影响软发布和走查，之后可补）：${tail(error.message, 3)}`)
+  }
+  save(ctx)
 }
 
 // Owner 2026-12-10: every soft publication is walked online right after it goes live (合格标准文档

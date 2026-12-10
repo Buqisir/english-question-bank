@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { PassThrough } from 'node:stream'
+import { test } from 'node:test'
+import { LISTENING_RENDITIONS, readWebmOpusHeader } from '../../shared/listening-renditions/format.mjs'
+import { createListeningRenditionStore, renditionForAssetPath, validateRendition } from './store.mjs'
+import { createListeningRenditionRoutes } from './routes.mjs'
+
+// 拼一个最小的 WebM：EBML 头 + Segment(Info(TimecodeScale, Duration), Tracks(TrackEntry)) + 一个 Cluster。
+function vintSize(n) {
+  for (let length = 1; length <= 8; length += 1) {
+    if (n < 2 ** (7 * length) - 1) {
+      const out = []
+      let value = n
+      for (let i = length - 1; i >= 0; i -= 1) { out[i] = value % 256; value = Math.floor(value / 256) }
+      out[0] |= 0x80 >> (length - 1)
+      return out
+    }
+  }
+  throw new Error('too big')
+}
+function idBytes(id) {
+  const out = []
+  let value = id
+  while (value > 0) { out.unshift(value % 256); value = Math.floor(value / 256) }
+  return out
+}
+const el = (id, payload) => [...idBytes(id), ...vintSize(payload.length), ...payload]
+const str = text => [...Buffer.from(text, 'ascii')]
+const u = (n, bytes = 1) => { const out = []; for (let i = bytes - 1; i >= 0; i -= 1) out.push(Math.floor(n / 256 ** i) % 256); return out }
+const f64 = (x) => { const b = Buffer.alloc(8); b.writeDoubleBE(x); return [...b] }
+
+function webm({ durationMs = 60_000, codec = 'A_OPUS', channels = 1, docType = 'webm', tracks = 1, padding = 1000 } = {}) {
+  const track = el(0xae, [...el(0x83, [2]), ...el(0x86, str(codec)), ...el(0xe1, el(0x9f, [channels]))])
+  const segment = [
+    ...el(0x1549a966, [...el(0x2ad7b1, u(1_000_000, 3)), ...el(0x4489, f64(durationMs))]),
+    ...el(0x1654ae6b, Array.from({ length: tracks }, () => track).flat()),
+    ...el(0x1f43b675, new Array(padding).fill(0)),
+  ]
+  return new Uint8Array([...el(0x1a45dfa3, el(0x4282, str(docType))), ...el(0x18538067, segment)])
+}
+
+const SHA = `sha256:${'ab'.repeat(32)}`
+const playback = { sha256: SHA, durationSeconds: 60.02, url: '/paper-assets/paper-x/versions/v3/listening/playback.mp3' }
+
+test('reads duration, codec and channels from a WebM header', () => {
+  assert.deepEqual(readWebmOpusHeader(webm({ durationMs: 12_345 })), { docType: 'webm', durationSeconds: 12.345, codecId: 'A_OPUS', channels: 1 })
+  assert.throws(() => readWebmOpusHeader(webm({ docType: 'matroska' })), /DocType 应为 webm/)
+  assert.throws(() => readWebmOpusHeader(webm({ codec: 'A_VORBIS' })), /音轨应为 Opus/)
+  assert.throws(() => readWebmOpusHeader(webm({ tracks: 2 })), /应只有一条音轨/)
+  assert.throws(() => readWebmOpusHeader(new Uint8Array(200).fill(0x41)), /Opus 音轨无效/)
+})
+
+test('validation binds to the playback: duration within 0.1 s, mono, size cap', () => {
+  const meta = validateRendition(webm(), playback, 'opus24')
+  assert.equal(meta.playbackSha256, SHA)
+  assert.equal(meta.rendition, 'opus24')
+  assert.equal(meta.durationSeconds, 60)
+  assert.throws(() => validateRendition(webm({ durationMs: 59_800 }), playback, 'opus24'), /超过 0.1 s/)
+  assert.throws(() => validateRendition(webm({ channels: 2 }), playback, 'opus24'), /单声道/)
+  assert.throws(() => validateRendition(webm({ padding: 400_000 }), playback, 'opus24'), /超过上限/)
+  assert.throws(() => validateRendition(webm(), playback, 'opus96'), /不认识的音轨档/)
+  assert.throws(() => validateRendition(webm(), { ...playback, sha256: 'abc' }, 'opus24'), /sha256 格式不对/)
+})
+
+test('store writes by playback sha, reads back, and decorates only when enabled', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'renditions-'))
+  try {
+    const off = createListeningRenditionStore({ dir })
+    const bytes = webm()
+    off.write(playback, 'opus24', bytes)
+    const meta = off.read(SHA, 'opus24')
+    assert.equal(meta.byteLength, bytes.length)
+    assert.equal(off.decorate(playback), playback, 'switch off: listeningAudio unchanged')
+
+    const on = createListeningRenditionStore({ dir, enabled: true })
+    const decorated = on.decorate(playback)
+    assert.notEqual(decorated, playback, 'never mutates the cached consumption object')
+    assert.equal(playback.renditions, undefined)
+    assert.deepEqual(decorated.renditions, [{
+      id: 'opus24', url: '/paper-assets/paper-x/versions/v3/listening/playback-opus24.webm',
+      mediaType: 'audio/webm; codecs="opus"', byteLength: bytes.length,
+    }])
+    // 录音换了（sha 不同）就没有音轨，前端只拿到 MP3。
+    assert.equal(on.decorate({ ...playback, sha256: `sha256:${'cd'.repeat(32)}` }).renditions, undefined)
+    // 文件被截断：大小对不上就当没有。
+    writeFileSync(meta.file, bytes.subarray(0, 100))
+    assert.equal(on.read(SHA, 'opus24'), null)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('asset path maps to a rendition only for known file names', () => {
+  assert.deepEqual(renditionForAssetPath('/paper-assets/paper-x/versions/v3/listening/playback-opus24.webm'),
+    { paperId: 'paper-x', rendition: LISTENING_RENDITIONS.opus24 })
+  assert.equal(renditionForAssetPath('/paper-assets/paper-x/latest/listening/playback-opus24.webm').paperId, 'paper-x')
+  assert.equal(renditionForAssetPath('/paper-assets/paper-x/versions/v3/listening/other.webm'), null)
+  assert.equal(renditionForAssetPath('/paper-assets/paper-x/versions/v3/listening/playback.mp3'), null)
+})
+
+function fakeRequest(bytes) {
+  const request = new PassThrough()
+  request.headers = { 'content-length': String(bytes.length) }
+  process.nextTick(() => request.end(Buffer.from(bytes)))
+  return request
+}
+
+async function callUpload({ session, bytes = webm(), consumption = { listeningAudio: playback }, path: urlPath = '/api/listening-renditions/paper-x/opus24', store }) {
+  const [route] = createListeningRenditionRoutes()
+  const match = route.pattern.exec(urlPath)
+  const sent = {}
+  const response = { setHeader() {} }
+  const context = {
+    session, authMode: 'enforced', listeningRenditionStore: store,
+    loadCanonicalConsumption: () => {
+      if (!consumption) throw Object.assign(new Error('nope'), { code: 'PUBLICATION_NOT_FOUND' })
+      return consumption
+    },
+    sendJson: (_response, status, body) => { sent.status = status; sent.body = body },
+  }
+  await route.handle({ request: fakeRequest(bytes), response, match, context, url: new URL(`http://x${urlPath}`) })
+  return sent
+}
+
+test('upload route: only Owner or the import agent, bound to the visible publication', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'renditions-route-'))
+  try {
+    const store = createListeningRenditionStore({ dir })
+    const agent = { accountKind: 'import_agent', role: 'member' }
+    assert.equal((await callUpload({ session: { role: 'member', accountKind: 'human' }, store })).status, 403)
+    assert.equal((await callUpload({ session: agent, store, consumption: null })).status, 404)
+    assert.equal((await callUpload({ session: agent, store, consumption: {} })).status, 409)
+    const bad = await callUpload({ session: agent, store, bytes: webm({ durationMs: 50_000 }) })
+    assert.equal(bad.status, 400)
+    assert.match(bad.body.error, /超过 0.1 s/)
+    const ok = await callUpload({ session: { role: 'owner', accountKind: 'human' }, store })
+    assert.equal(ok.status, 200)
+    assert.equal(ok.body.playbackSha256, SHA)
+    assert.ok(readFileSync(path.join(dir, `${'ab'.repeat(32)}.opus24.json`), 'utf8').includes('"rendition":"opus24"'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('stored rendition streams with Range/206/HEAD, the WebM type and the caller cache header', async () => {
+  const { createServer } = await import('node:http')
+  const { sendListeningAudio } = await import('../paper-import/paperAssetStatic.mjs')
+  const dir = mkdtempSync(path.join(tmpdir(), 'renditions-serve-'))
+  const store = createListeningRenditionStore({ dir, enabled: true })
+  const bytes = webm({ padding: 50_000 })
+  store.write(playback, 'opus24', bytes)
+  const meta = store.read(SHA, 'opus24')
+  const cacheControl = 'private, max-age=31536000, immutable'
+  const server = createServer((request, response) => {
+    sendListeningAudio(request, response, store.source(meta), { cacheControl, contentType: LISTENING_RENDITIONS.opus24.mediaType })
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const origin = `http://127.0.0.1:${server.address().port}`
+  try {
+    const full = await fetch(origin)
+    assert.equal(full.status, 200)
+    assert.equal(full.headers.get('content-type'), 'audio/webm')
+    assert.equal(full.headers.get('cache-control'), cacheControl)
+    assert.equal(full.headers.get('accept-ranges'), 'bytes')
+    assert.deepEqual(new Uint8Array(await full.arrayBuffer()), bytes)
+    const part = await fetch(origin, { headers: { range: 'bytes=100-4099' } })
+    assert.equal(part.status, 206)
+    assert.equal(part.headers.get('content-range'), `bytes 100-4099/${bytes.length}`)
+    assert.deepEqual(new Uint8Array(await part.arrayBuffer()), bytes.subarray(100, 4100))
+    const head = await fetch(origin, { method: 'HEAD' })
+    assert.equal(head.status, 200)
+    assert.equal(Number(head.headers.get('content-length')), bytes.length)
+  } finally {
+    server.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

@@ -29,7 +29,7 @@ function matchesVersion(expected, source) {
     && expected.publicationDigest === source.publicationDigest
 }
 
-function segmentAudio(audio, segment, questionNo) {
+function segmentAudio(audio, segment, questionNo, renditionStore) {
   const matching = audio?.segments?.filter(entry => entry.questionNumbers.includes(questionNo))
   if (matching?.length !== 1) return null
   const { segmentId, firstQuestionId, questionNumbers, startSeconds, endSeconds } = matching[0]
@@ -37,10 +37,12 @@ function segmentAudio(audio, segment, questionNo) {
     || questionNumbers.map(number => `question:listening:${number}`).join(',') !== segment.questionIds.join(',')
     || !Number.isFinite(startSeconds) || !Number.isFinite(endSeconds)
     || startSeconds < 0 || startSeconds >= endSeconds || endSeconds > audio.durationSeconds) return null
-  return { url: audio.url, segmentId, firstQuestionId, questionNumbers, startSeconds, endSeconds }
+  // 省流量音轨（F2）：开关打开且侧库有这份录音的 Opus 时多带 renditions，前端自己挑。
+  const renditions = renditionStore?.decorate(audio)?.renditions
+  return { url: audio.url, ...(renditions ? { renditions } : {}), segmentId, firstQuestionId, questionNumbers, startSeconds, endSeconds }
 }
 
-export function createListeningNotebookProjection({ loadCanonicalConsumption, paperAssetsDir, openDatabase }) {
+export function createListeningNotebookProjection({ loadCanonicalConsumption, paperAssetsDir, openDatabase, listeningRenditionStore = null }) {
   const reader = requestPublicationReader()
   const papers = new Map()
   const archives = new Map()
@@ -113,7 +115,7 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     const analysis = selectedMaterial && entry?.questionId === question.questionId && entry.segmentId === segmentId
       && entry.officialAnswer === question.answer ? entry : null
     return {
-      audio: segmentAudio(consumption.listeningAudio, segment, question.questionNo),
+      audio: segmentAudio(consumption.listeningAudio, segment, question.questionNo, listeningRenditionStore),
       transcript: selectedMaterial?.transcript || source.listeningTranscripts[segmentId] || null,
       material: selectedMaterial,
       analysis,

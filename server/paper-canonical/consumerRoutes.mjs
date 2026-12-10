@@ -16,7 +16,11 @@ export function createPaperCanonicalConsumerRoutes() {
           const consumption = context.withReadablePaperGroupWorkset
             ? context.withReadablePaperGroupWorkset(input, ({ consumption: result }) => result)
             : context.loadCanonicalConsumption(input)
-          context.sendJson(response, 200, consumption)
+          // 省流量音轨（F2）：只在回给前端时加 renditions，不改缓存里的 consumption、不进摘要。
+          const listeningAudio = consumption?.listeningAudio && context.listeningRenditionStore?.decorate(consumption.listeningAudio)
+          context.sendJson(response, 200, listeningAudio && listeningAudio !== consumption.listeningAudio
+            ? { ...consumption, listeningAudio }
+            : consumption)
         } catch (error) {
           context.sendJson(response, error.status === 503 ? 503 : error.code === 'PUBLICATION_NOT_FOUND' ? 404 : 409, {
             error: error instanceof Error ? error.message : String(error),
