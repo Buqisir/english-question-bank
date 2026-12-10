@@ -1,0 +1,78 @@
+/* 报告问题对话框（ReportProblemDialog.tsx）和卷底致谢一行。只用 tokens.css 的变量。 */
+.member-report-fields {
+  display: grid;
+  gap: var(--eqb-space-4);
+}
+
+.member-report-group {
+  display: grid;
+  gap: var(--eqb-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.member-report-group > legend {
+  padding: 0;
+  margin-bottom: var(--eqb-space-2);
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+}
+
+.member-report-optional {
+  color: var(--eqb-color-text-muted);
+  font-weight: 400;
+}
+
+.member-report-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2);
+}
+
+.member-report-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--eqb-space-1) var(--eqb-space-2);
+  padding: var(--eqb-space-2) var(--eqb-space-3);
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-desk);
+  font-size: var(--eqb-font-size-sm);
+}
+
+.member-report-quote-label,
+.member-report-auto {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+}
+
+.member-report-auto {
+  margin: 0;
+}
+
+.member-report-quote q {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-report-quote-remove {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--eqb-color-text-muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 卷底「感谢 N 位成员纠错」：小字、不点名，放在卷子最后一页下面。 */
+.member-report-thanks-line {
+  margin: var(--eqb-space-4) auto 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+  text-align: center;
+}
