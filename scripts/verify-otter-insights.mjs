@@ -13,7 +13,8 @@ import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import {
-  clozeCoOptions, collocations, difficultyLexicon, groupDifficulties, heardSentences, logDice, passageDifficulty, phraseSpans,
+  DIFFICULTY_BANDS, MIN_BAND_SPREAD, bandFor, clozeCoOptions, collocations, difficultyLexicon, groupDifficulties, heardSentences,
+  logDice, passageDifficulty, phraseSpans,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
@@ -102,7 +103,15 @@ try {
   assert(reading.coverage > reading.strictCoverage)
   assert.equal(passageDifficulty(index, 'paper-mock-staff', { lexicon, minTokens: 5 }), null, 'staff paper hidden from public')
   assert(passageDifficulty(index, 'paper-mock-staff', { viewer: { staff: true }, lexicon, minTokens: 5 }))
-  console.log('ok passage difficulty: family known, proper nouns, staff visibility')
+  // 四分位差不到 3 个百分点的题型不分档（vocab-band-3：七选五、完形），阅读照常分。
+  for (const [type, band] of Object.entries(DIFFICULTY_BANDS.byGroupType)) {
+    assert.equal(bandFor(type, band.median) === null, band.easy - band.hard < MIN_BAND_SPREAD, `${type} banded only when the spread is wide enough`)
+  }
+  assert.equal(bandFor('reading', DIFFICULTY_BANDS.byGroupType.reading.hard - 0.01), 'hard')
+  assert.equal(bandFor('sevenChoices', 0.5), null)
+  assert.equal(bandFor('cloze', 0.5), null)
+  assert.equal(difficulty.passages.find(item => item.groupType === 'cloze')?.band ?? null, null, 'cloze passages carry no band')
+  console.log('ok passage difficulty: family known, proper nouns, staff visibility, narrow-spread types unbanded')
 
   // ---- collocations ----
   const publicColloc = collocations(index, 'w:effect', { headwordOf, minPairs: 2, minArticles: 2 })
