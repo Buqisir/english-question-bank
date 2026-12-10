@@ -14,6 +14,8 @@ const LEFTOVER_MARKER = /_+\s*\d{1,3}\s*_+/gu
 // 语法填空空后的提示词，如「56 (invent)」「__57__（be）」。
 const GRAMMAR_HINT = /^\s*[(（]\s*[A-Za-z][A-Za-z '’-]*\s*[)）]/u
 const SENTENCE_END = /(^|[.!?]["”’)]?)$/u
+// 缩写后的句点不是句末（p.m. / Mr. / e.g.），空不在句首。
+const ABBREVIATION_END = /(?:^|[\s(])(?:[ap]\.m|Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|e\.g|i\.e|etc|vs|No)\.$/iu
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
@@ -47,7 +49,9 @@ function capitalize(text) {
 
 /** 语法填空答案里的几种写法（which/that、who 或 that）只取第一种；空串表示没有可填的。 */
 export function grammarAnswerText(raw) {
-  return String(raw ?? '').split(/\s*(?:\/|／|或|;|；|\bor\b)\s*/u)[0].trim()
+  // 「which（或 that）」先去掉括号里的另一种写法；「or」本身可以是答案，只有两边都有字时才当分隔。
+  const text = String(raw ?? '').replace(/\s*[(（]\s*(?:或|or)\s[^()（）]*[)）]/gu, '')
+  return text.split(/\s*(?:\/|／|或|;|；)\s*|\s+or\s+/u).map(part => part.trim()).find(Boolean) ?? ''
 }
 
 /**
@@ -83,18 +87,29 @@ export function fillBlankText({ kind, paragraphs, blanks }) {
     const before = text.slice(0, found.start).replace(/[ \t]+$/u, '')
     let after = text.slice(found.end)
     if (kind === 'grammarFill') after = after.replace(GRAMMAR_HINT, '')
+    const spacedAfter = /^[ \t]/u.test(after)
     after = after.replace(/^[ \t]+/u, '')
     let answer = blank.answer.trim().replace(/\s+/gu, ' ')
-    if (SENTENCE_END.test(before)) answer = capitalize(answer)
+    if (SENTENCE_END.test(before) && !ABBREVIATION_END.test(before)) answer = capitalize(answer)
     // 七选五选项自带句号、原文空后又有句号：留一个。
     if (/[.!?]$/u.test(answer) && /^[.!?]/u.test(after)) after = after.slice(1)
-    const left = before && !/[(“‘\[]$/u.test(before) ? ' ' : ''
-    const right = /^[\p{L}\p{N}(“‘]/u.test(after) ? ' ' : ''
+    // 直引号成对数：前面单数个「"」时空在引号里面，不加空格。破折号原来隔着空格的照样隔着。
+    const openStraightQuote = /"$/u.test(before) && (before.match(/"/gu)?.length ?? 0) % 2 === 1
+    const left = before && !/[(“‘\[]$/u.test(before) && !openStraightQuote ? ' ' : ''
+    const right = /^[\p{L}\p{N}(“‘]/u.test(after) || (spacedAfter && /^[—–]/u.test(after)) ? ' ' : ''
     const piece = `${left}${ANSWER_START}${answer}${ANSWER_END}${right}`
     texts[paragraph] = before + piece + after
     cursor = before.length + piece.length
   }
   if (texts.some(text => text.match(LEFTOVER_MARKER))) return { ok: false, reason: '原文里还有没对上答案的空' }
+  // 老卷只有裸题号：正文里若还剩和某个题号相同的独立数字，分不清哪个才是空，整段不出。
+  if (!underscoreOnly) {
+    const numbers = new Set(sorted.map(blank => String(blank.questionNo)))
+    const rest = texts.join('\n').replace(new RegExp(`${ANSWER_START}[^${ANSWER_END}]*${ANSWER_END}`, 'gu'), ' ')
+    for (const match of rest.matchAll(/(?<![\w.,:/-])\d{1,3}(?![\w%:/-])/gu)) {
+      if (numbers.has(match[0])) return { ok: false, reason: `原文里第 ${match[0]} 空的位置分不清` }
+    }
+  }
   const cleaned = cleanPaperSourceText(texts.join('\n'))
   // 词序号和挖空线程的 copybookWords 一致：按空白切，没有字母数字的记号（「–」「•」）不算词。
   const answerWords = []

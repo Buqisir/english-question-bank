@@ -182,7 +182,8 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
         return [{ blockId: block.id, fields: { text, starter, source: source && { ...source, label: block.source.label }, ...(answerWords && { answerWords }) } as Partial<CopybookBlock> }]
       })
     })).then((lists) => { if (!controller.signal.aborted) setStale(lists.flat()) })
-    return () => controller.abort()
+    // Aborted before it finished (StrictMode's double effect): let the next run check again.
+    return () => { controller.abort(); checkedDocument.current = null }
   }, [loadState])
 
   // The paper's serif (printed text, Chinese prompts) uses the site's paper fonts.
@@ -650,12 +651,16 @@ function BankSource({ onAdd, say, preset, onPresetUsed }: SourcePanelProps) {
   }
   const presetGroupId = useRef(preset?.groupId ?? null)
   const presetDone = useRef(false)
+  // The parent passes a new callback each render; read it through a ref so
+  // the material fetch below never restarts because of it.
+  const onPresetUsedRef = useRef(onPresetUsed)
+  useEffect(() => { onPresetUsedRef.current = onPresetUsed }, [onPresetUsed])
   const finishPreset = useCallback((message?: string, kind?: 'success' | 'info' | 'error') => {
     if (presetDone.current) return
     presetDone.current = true
     if (message) say(message, kind)
-    onPresetUsed()
-  }, [say, onPresetUsed])
+    onPresetUsedRef.current()
+  }, [say])
 
   // One paper per pick: read that paper's groups once, never others.
   useEffect(() => {
@@ -669,6 +674,7 @@ function BankSource({ onAdd, say, preset, onPresetUsed }: SourcePanelProps) {
         finishPreset()
       })
     return () => controller.abort()
+    // finishPreset is stable (say is a stable callback); one read per picked paper.
   }, [paper, finishPreset])
 
   const add = useCallback((items: CopybookMaterial[], current: { paperId: string; paperVersion: number | null }, name: string) => {
