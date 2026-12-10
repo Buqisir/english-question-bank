@@ -71,6 +71,18 @@ export function cleanCopybookText(value) {
     .trim()
 }
 
+// Text taken from a paper. OCR'd paper text can carry Chinese glosses such as
+// interfere(妨碍) and miss the space after punctuation; a copybook shows the
+// English only. Nothing else changes: every other character of the source
+// reaches the recipe as it was (verify-copybook-layout checks this).
+export function cleanPaperSourceText(value) {
+  return cleanCopybookText(String(value ?? '')
+    .replace(/[(（][^()（）]*[⺀-鿿][^()（）]*[)）]/gu, '')
+    .replace(/([,;:])(?=[A-Za-z“‘"])/gu, '$1 ')
+    .replace(/([.!?])(?=[A-Z][a-z])/gu, '$1 ')
+    .replace(/([.!?,])(?=[“‘])/gu, '$1 '))
+}
+
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 const oneOf = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback)
 const shortText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
