@@ -8,7 +8,8 @@
 // server for the PDF.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ArrowDown, ArrowUp, Printer, Trash } from '../../icons'
+import { ArrowDown, ArrowUp, Check, Printer, Trash } from '../../icons'
+import { shortPaperName } from '../../concierge/paperShortName.ts'
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
@@ -412,15 +413,23 @@ function RosterDialog({ open, students, busy, onClose, onPrint }: {
       }}
     >
       <div className="copybook-roster">
-        <Button
-          tone="quiet"
-          size="sm"
-          onClick={() => setPicked(allPicked ? new Set() : new Set(students.map(student => student.id)))}
-        >{allPicked ? '全不选' : '全选'}</Button>
-        <div className="copybook-chips" role="group" aria-label="学生">
-          {students.map(student => (
-            <ChipToggle key={student.id} pressed={picked.has(student.id)} onClick={() => toggle(student.id)}>{student.displayName}</ChipToggle>
-          ))}
+        <div className="copybook-roster-head">
+          <p className="copybook-roster-count" aria-live="polite">已选 {picked.size} / 共 {students.length}</p>
+          <Button
+            tone="quiet"
+            size="sm"
+            onClick={() => setPicked(allPicked ? new Set() : new Set(students.map(student => student.id)))}
+          >{allPicked ? '全不选' : '全选'}</Button>
+        </div>
+        <div className="copybook-chips copybook-roster-chips" role="group" aria-label="学生">
+          {students.map(student => {
+            const on = picked.has(student.id)
+            return (
+              <ChipToggle key={student.id} pressed={on} onClick={() => toggle(student.id)}>
+                {on && <Check size={14} aria-hidden="true" />}{student.displayName}
+              </ChipToggle>
+            )
+          })}
         </div>
         {over && <p className="copybook-layout-error" role="alert">一次最多 {COPYBOOK_LIMITS.roster} 人，已选 {picked.size} 人，请分两次印。</p>}
       </div>
@@ -584,7 +593,7 @@ function BankSource({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlo
         {papers.map(each => (
           <li key={each.paperId} className="copybook-material">
             <div className="copybook-material-main">
-              <p className="copybook-material-title">{each.name}</p>
+              <p className="copybook-material-title copybook-paper-name" title={each.name}>{shortPaperName(each.name)}</p>
             </div>
             <Button tone="quiet" size="sm" onClick={() => { setError(''); setPaper(each) }}>选这套</Button>
           </li>
