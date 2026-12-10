@@ -148,7 +148,7 @@ export function transcriptText(material) {
     return cleanPaperSourceText(turns.map(turn => `${turn.speaker ? `${turn.speaker}: ` : ''}${turn.text.join(' ')}`).join('\n'))
   }
   // 没有逐句说话人时，整段稿里夹着的「W: / M: / Man: / Woman:」也按轮分行；原稿的换行照留。
-  const transcript = String(material?.transcript ?? '').replace(/(?<=\S)[ \t]+(?=(?:W|M|Man|Woman|Boy|Girl)[ \t]*[:：])/gu, '\n')
+  const transcript = String(material?.transcript ?? '').replace(/(?<=[.?!"'”’)])[ \t]+(?=(?:W|M|Man|Woman|Boy|Girl)[ \t]*[:：])/gu, '\n')
   return cleanPaperSourceText(transcript)
 }
 
@@ -180,7 +180,8 @@ export function alignIndexes(oldItems, newItems, indexes) {
     else j += 1
   }
   const moved = wanted.filter(index => map.has(index)).map(index => map.get(index))
-  return { indexes: moved.sort((a, b) => a - b), dropped: (indexes ?? []).length - moved.length }
+  const outOfRange = (indexes ?? []).filter(index => !(Number.isInteger(index) && index >= 0 && index < oldItems.length)).length
+  return { indexes: moved.sort((a, b) => a - b), dropped: outOfRange + wanted.length - moved.length }
 }
 
 /** 词序列（和 copybookWords 同一数法）：空白切，去首尾标点后小写；没有字母数字的记号不算。 */

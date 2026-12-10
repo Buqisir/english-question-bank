@@ -395,7 +395,7 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
     }))
     setStale([])
     say(dropped
-      ? `已换成题库里的新版（${byId.size} 段）；有 ${dropped} 处挖空或选句对不上新文字，已清掉`
+      ? `已换成题库里的新版（${byId.size} 段）；有 ${dropped} 处挖空或选句没法跟到新文字上，已清掉`
       : `已换成题库里的新版（${byId.size} 段）`, dropped ? 'info' : 'success')
   }
 
