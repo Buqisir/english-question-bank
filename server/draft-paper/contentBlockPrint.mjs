@@ -15,7 +15,8 @@ export const GRAMMAR_BLOCK_KIND = 'grammar-single-blank'
 export const GRAMMAR_BLOCK_TITLE = '单句语法填空'
 export const GRAMMAR_BLOCK_DIRECTION = '阅读下列句子，在空白处填入 1 个适当的单词或括号内单词的正确形式。'
 // 带上文的题不拆页；但比半页还长的照常断开（不然整块推到下一页留大片空白）。
-// A4 版心半页约 20 行 × 每行 ~80 字符，取 1500 字符做界（推断，没逐题量）。
+// 实测（12-10，rig 35 套真卷 341 道）：最长的带上文题 354 字符，卷面高 27.5mm（版心 252mm 的 11%），约 0.077mm/字符，
+// 半页 126mm ≈ 1600 字符；取 1500 留余量。现有题没有一道到界，界只防以后的长上文。
 const KEEP_TOGETHER_MAX_CHARS = 1500
 
 function escapeHtml(value) {
@@ -54,14 +55,28 @@ function blankHtml(number, hint) {
     + `<span class="print-blank print-blank--short"><span class="print-blank-num">${number}</span></span>${hintHtml}</span>`
 }
 
+// 句子里的中文注释「(传奇的)」「（修复）」：整段不换行（卷面不两端对齐，和真卷语法填空一样左对齐）。
+const GLOSS = /[（(][^（）()]*[\u3400-\u9fff][^（）()]*[）)]/gu
+
+function textHtml(text) {
+  const value = String(text ?? '')
+  let html = ''
+  let last = 0
+  for (const match of value.matchAll(GLOSS)) {
+    html += escapeHtml(value.slice(last, match.index)) + `<span class="content-block-gloss">${escapeHtml(match[0])}</span>`
+    last = match.index + match[0].length
+  }
+  return html + escapeHtml(value.slice(last))
+}
+
 /** 题面：before + 空 + (提示词) + after；跨段处是 \n，分成几段，题号印在第一段前。 */
 function stemHtml(stem, number) {
   const beforeParts = String(stem?.before ?? '').split('\n')
   const afterParts = String(stem?.after ?? '').split('\n')
   const paragraphs = [
-    ...beforeParts.slice(0, -1).map(text => escapeHtml(text)),
-    `${escapeHtml(beforeParts.at(-1))}${blankHtml(number, stem?.hint)}${escapeHtml(afterParts[0])}`,
-    ...afterParts.slice(1).map(text => escapeHtml(text)),
+    ...beforeParts.slice(0, -1).map(textHtml),
+    `${textHtml(beforeParts.at(-1))}${blankHtml(number, stem?.hint)}${textHtml(afterParts[0])}`,
+    ...afterParts.slice(1).map(textHtml),
   ]
   return paragraphs.map((html, index) => index === 0
     ? `<p class="content-block-stem"><span class="qnum">${number}.</span> ${html}</p>`
@@ -157,7 +172,8 @@ export const CONTENT_BLOCK_PRINT_CSS = `
 .content-block-facet { font-size: inherit; line-height: inherit; font-weight: 700; margin: 0.6em 0 0.2em; break-after: avoid; page-break-after: avoid; }
 .content-block-item { margin: 0 0 0.35em; }
 .content-block-item[data-keep-together] { break-inside: avoid; page-break-inside: avoid; }
-.content-block-stem { margin: 0; text-align: justify; }
+.content-block-stem { margin: 0; }
+.content-block-gloss { white-space: nowrap; }
 .content-block-stem--more { text-indent: 1.6em; }
 .content-block-item[data-context-kind="context"] .content-block-stem--more { text-indent: 0; padding-left: 1.6em; }
 .content-block-answers-title { margin-top: 0; }

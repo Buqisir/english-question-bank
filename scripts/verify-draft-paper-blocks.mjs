@@ -193,6 +193,34 @@ try {
     answerOnly.includes('第1题组　单句语法填空</h2>') && /content-block-answer-no">5\.<\/span> <strong[^>]*>went/.test(answerOnly)
     && /content-block-answer-no">6\.<\/span> <strong[^>]*>boxes/.test(answerOnly) && answerOnly.includes('.content-block-answer-meta{'))
 
+  // 整张卷只有一个块：不印部分标题，只留作答说明；答案页也不再印块标题
+  const lone = store.addBlockToCurrentDraftPaper('u4', { kind: 'grammar-single-blank', payload: { itemIds: [ID(1), ID(2)] } })
+  const readLone = () => {
+    const userDb = openUserDatabase({ readOnly: true })
+    try { return store.getDraftPaper({ userDb, bankDb: { close() {} } }, 'u4', lone.draftPaper.id) } finally { userDb.close() }
+  }
+  const loneHtml = store.buildDraftPrintHtml(readLone(), { versionType: 'student' })
+  const loneBody = loneHtml.slice(loneHtml.indexOf('<body'))
+  assert('a lone block prints no part heading, only the direction line',
+    !loneBody.includes('部分 单句语法填空') && !loneBody.includes('<h2 class="section-header section-header--part" id=') && loneBody.includes('阅读下列句子'))
+  assert('a lone block answer page has no block subheading', !loneBody.split('data-content-block-answers')[1]?.includes('<h3'))
+
+  // 中文注释整段不换行；卷面左对齐
+  const { renderContentBlockQuestions } = await import(path.join(rootDir, 'server/draft-paper/contentBlockPrint.mjs'))
+  const gloss = renderContentBlockQuestions({ kind: 'grammar-single-blank', blockId: 'g', payload: {}, items: [{ itemId: ID(5),
+    stem: { before: 'the legendary (传奇的) artist ', hint: 'smile', after: ' at us（修复）.' }, facetKey: 'x', contextKind: 'single' }] }, { startNumber: 1 })
+  assert('Chinese glosses are wrapped no-break',
+    gloss.html.includes('<span class="content-block-gloss">(传奇的)</span>') && gloss.html.includes('<span class="content-block-gloss">（修复）</span>'))
+  const { grammarSourceLine } = await import(path.join(rootDir, 'shared/grammar-single-blank/sourceLine.mjs'))
+  const line = (title, year, real = true) => grammarSourceLine([{ paperId: 'p-x', title, year, real, blankNo: 61 }])
+  assert('source line is 「年份 卷别 第 N 题」 without stutter or 年',
+    line('2021 全国新课标Ⅰ 2021年新课标Ⅰ卷', 2021) === '2021 新课标Ⅰ卷 第 61 题'
+    && line('2026 广东 2026年3月广东高三一模', 2026, false) === '2026 3月广东高三一模 第 61 题'
+    && line('2026 重庆市巴蜀中学 26.3重庆市巴蜀中学高三月考（七）英语试卷', 2026, false) === '2026 3月重庆市巴蜀中学高三月考（七） 第 61 题'
+    && line('2023 新课标 I 卷', 2023) === '2023 新课标I卷 第 61 题'
+    && line('p-x', 2024) === '2024 高考真题 第 61 题' && line('2025 深圳 深圳二模', 2025, false) === '2025 深圳二模 第 61 题',
+    [line('2021 全国新课标Ⅰ 2021年新课标Ⅰ卷', 2021), line('2026 重庆市巴蜀中学 26.3重庆市巴蜀中学高三月考（七）英语试卷', 2026, false)].join(' | '))
+
   // 7. 只读库没有块表（新部署后还没写过）时列表照常
   const db2Path = path.join(tempRoot, 'legacy.sqlite')
   const legacy = new DatabaseSync(db2Path)

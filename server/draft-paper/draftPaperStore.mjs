@@ -615,7 +615,13 @@ export function createDraftPaperStore({
     const blocks = []
     let previousType = ''
     let sectionIndex = 0
-    for (const [index, entry] of mergedDraftEntries(items, contentBlocks).entries()) {
+    const entries = mergedDraftEntries(items, contentBlocks)
+    // 整张卷只有这一个块（规划线程 12-10）：卷名已经说了是什么，不再印部分标题，只留作答说明。
+    const lonePrintable = entries.filter((entry) => entry.contentBlock || !entry.item.groupMissing)
+    if (lonePrintable.length === 1 && lonePrintable[0].contentBlock) {
+      return [{ type: 'content_block', contentBlock: { ...lonePrintable[0].contentBlock, heading: '' } }]
+    }
+    for (const [index, entry] of entries.entries()) {
       if (entry.contentBlock) {
         // 内容块自成一部分，部分序号和题组一起排；后面的题组再开新的一部分。
         const contentBlock = entry.contentBlock
