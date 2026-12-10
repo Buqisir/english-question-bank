@@ -368,7 +368,7 @@ export function VocabularyDictationWorkbench({
   const [confirmOpen, setConfirmOpen] = useState(false)
   // 打印的确认框是从「打印资料」下拉里的项打开的，打开时下拉已经收起、那一项看不见了；关上时焦点回到「打印资料」。
   const printMenuSummaryRef = useRef<HTMLElement>(null)
-  // 「选择练字单词」是从下拉里的「衡水体练字纸」（或它的「另存为…」）打开的，打开时下拉已收起、那一项看不见了。
+  // 「选择练字单词」是从下拉里的「衡水体字帖」（或它的「另存为…」）打开的，打开时下拉已收起、那一项看不见了。
   // 记下那个下拉的 summary（「打印资料」或那一行的「下载资料」），取消、Esc、右上角关闭、确认生成后焦点都回到它（界面收尾 2026-11-16）。
   const handwritingReturnFocusRef = useRef<HTMLElement | null>(null)
   const [suggestionTarget, setSuggestionTarget] = useState(() => {
@@ -872,7 +872,7 @@ export function VocabularyDictationWorkbench({
     try {
       const target = await prepareFileSaveTarget({
         mode: request.mode,
-        suggestedName: `${request.title}-衡水体练字纸${handwritingMode === 'single' ? '-每词1遍' : ''}-${selectedEntryIds.length}词.pdf`,
+        suggestedName: `${request.title}-衡水体字帖${handwritingMode === 'single' ? '-每词1遍' : ''}-${selectedEntryIds.length}词.pdf`,
         mimeType: 'application/pdf',
       })
       if (!target) return
@@ -898,9 +898,9 @@ export function VocabularyDictationWorkbench({
           handwritingMode,
         )
       }
-      setMessage(target.kind === 'file' || target.kind === 'directory' ? '衡水体练字纸已保存。' : '衡水体练字纸已开始下载。')
+      setMessage(target.kind === 'file' || target.kind === 'directory' ? '衡水体字帖已保存。' : '衡水体字帖已开始下载。')
     } catch (nextError) {
-      setError(failureText('衡水体练字纸生成失败。', nextError))
+      setError(failureText('衡水体字帖生成失败。', nextError))
     } finally {
       setBusy(false)
     }
@@ -932,7 +932,7 @@ export function VocabularyDictationWorkbench({
       cards: '单词卡',
       dictation: '听写纸',
       answer: '教师答案',
-      handwriting: '衡水体练字纸',
+      handwriting: '衡水体字帖',
     }
     try {
       const target = await prepareFileSaveTarget({
@@ -1012,7 +1012,7 @@ export function VocabularyDictationWorkbench({
           ? '听写纸'
           : kind === 'answer'
             ? '教师答案'
-            : '衡水体练字纸'
+            : '衡水体字帖'
       const target = await prepareFileSaveTarget({
         mode,
         suggestedName: `${task.title || '综合听写'}-${kindLabel}.pdf`,
@@ -1058,7 +1058,7 @@ export function VocabularyDictationWorkbench({
         <DownloadOption label="单词卡" disabled={busy} onDownload={() => void downloadTaskMaterial(task, 'cards')} onSaveAs={() => void downloadTaskMaterial(task, 'cards', 'save-as')}><Card size={14} />{publicHref ? '单词卡（含二维码）' : '单词卡'}</DownloadOption>
         <DownloadOption label="听写纸" disabled={busy} onDownload={() => void downloadTaskMaterial(task, 'dictation')} onSaveAs={() => void downloadTaskMaterial(task, 'dictation', 'save-as')}><PaperStudent size={14} />{publicHref ? '听写纸（含二维码）' : '听写纸'}</DownloadOption>
         <DownloadOption label="教师答案" disabled={busy} onDownload={() => void downloadTaskMaterial(task, 'answer')} onSaveAs={() => void downloadTaskMaterial(task, 'answer', 'save-as')}><PaperCheck size={14} />教师答案</DownloadOption>
-        <DownloadOption label="衡水体练字纸" disabled={busy} onDownload={(menuTrigger) => void downloadTaskMaterial(task, 'handwriting', 'download', menuTrigger)} onSaveAs={(menuTrigger) => void downloadTaskMaterial(task, 'handwriting', 'save-as', menuTrigger)}><PaperLined size={14} />衡水体练字纸</DownloadOption>
+        <DownloadOption label="衡水体字帖" disabled={busy} onDownload={(menuTrigger) => void downloadTaskMaterial(task, 'handwriting', 'download', menuTrigger)} onSaveAs={(menuTrigger) => void downloadTaskMaterial(task, 'handwriting', 'save-as', menuTrigger)}><PaperLined size={14} />衡水体字帖</DownloadOption>
         <DownloadOption label="下载全套" disabled={busy} onDownload={() => void downloadTaskBundle(task)} onSaveAs={() => void downloadTaskBundle(task, 'save-as')}><Download size={14} />下载全套（4份）</DownloadOption>
       </>
     )
@@ -1268,7 +1268,7 @@ export function VocabularyDictationWorkbench({
                       <DownloadOption label="单词卡" onDownload={() => void printSelectedSets('cards')} onSaveAs={() => void printSelectedSets('cards', 'save-as')}>单词卡</DownloadOption>
                       <DownloadOption label="听写纸" onDownload={() => void printSelectedSets('dictation')} onSaveAs={() => void printSelectedSets('dictation', 'save-as')}>听写纸</DownloadOption>
                       <DownloadOption label="教师答案" onDownload={() => void printSelectedSets('answer')} onSaveAs={() => void printSelectedSets('answer', 'save-as')}>教师答案</DownloadOption>
-                      <DownloadOption label="衡水体练字纸" onDownload={(menuTrigger) => void printSelectedSets('handwriting', 'download', menuTrigger)} onSaveAs={(menuTrigger) => void printSelectedSets('handwriting', 'save-as', menuTrigger)}>衡水体练字纸</DownloadOption>
+                      <DownloadOption label="衡水体字帖" onDownload={(menuTrigger) => void printSelectedSets('handwriting', 'download', menuTrigger)} onSaveAs={(menuTrigger) => void printSelectedSets('handwriting', 'save-as', menuTrigger)}>衡水体字帖</DownloadOption>
                       <DownloadOption label="下载全套" onDownload={() => void downloadSelectedSetsBundle()} onSaveAs={() => void downloadSelectedSetsBundle('save-as')}>下载全套（4份）</DownloadOption>
                     </DownloadMenuItems>
                   </details>
@@ -1383,8 +1383,8 @@ export function VocabularyDictationWorkbench({
                             <DownloadOption label="单词卡" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'cards', 'download')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'cards', 'save-as')}><Card size={14} />单词卡</DownloadOption>
                             <DownloadOption label="听写纸" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'dictation', 'download')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'dictation', 'save-as')}><PaperStudent size={14} />听写纸</DownloadOption>
                             <DownloadOption label="教师答案" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'answer', 'download')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'answer', 'save-as')}><PaperCheck size={14} />教师答案</DownloadOption>
-                            <DownloadOption label="衡水体练字纸" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'download')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'save-as')}><PaperLined size={14} />衡水体练字纸</DownloadOption>
-                            <DownloadOption label="每词写1遍练字纸" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'download', 'single')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'save-as', 'single')}><PaperLined size={14} />练字纸（每词写1遍）</DownloadOption>
+                            <DownloadOption label="衡水体字帖" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'download')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'save-as')}><PaperLined size={14} />衡水体字帖</DownloadOption>
+                            <DownloadOption label="每词写1遍字帖" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'download', 'single')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'handwriting', 'save-as', 'single')}><PaperLined size={14} />字帖（每词写1遍）</DownloadOption>
                             <DownloadOption label="下载全套" disabled={busy} onDownload={() => void downloadMeaningRecordMaterial(record, 'bundle', 'download')} onSaveAs={() => void downloadMeaningRecordMaterial(record, 'bundle', 'save-as')}><Download size={14} />下载全套（4份）</DownloadOption>
                           </DownloadMenuItems>
                         </details>
