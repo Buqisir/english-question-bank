@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Archive, ArrowLeft, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
+import { DraftIcon, draftConfig } from './topbarDraft.tsx'
 import { pageColumnProps, type PageWidth } from '../shared-ui/pageColumnProps.ts'
 
 /* BRAND.md §3.1: the logo mark is drawn at 20px tall. On 1x screens the
@@ -136,6 +137,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   const variant = props.variant ?? 'sub'
   // 导航键全站一个大小（Owner 2026-11-16 定顶栏统一 48）：原来首页找题台单独用 lg（高 36），由 navSize 参数传进来，已拿掉。
   const navSize = 'sm'
+  const draft = draftConfig()
   const inMySpace = props.currentNav !== undefined && MY_SPACE_SECTION.has(props.currentNav)
   const [editingTitle, setEditingTitle] = useState(false)
   // Uncommitted edit buffer — only meaningful while editingTitle is true.
@@ -202,13 +204,13 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   }
 
   return (
-    <header {...(props.pageWidth
+    <header data-draft-active={draft.d} {...(props.pageWidth
       ? pageColumnProps(props.pageWidth, variant === 'home' ? 'topbar' : 'topbar topbar-sub')
       : { className: variant === 'home' ? 'topbar' : 'topbar topbar-sub' })}>
       <div className="topbar-brand">
         {props.onBack && variant === 'sub' && (
           <Button className="topbar-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} />} onClick={props.onBack}>
-            返回找题
+            {draft.back ?? '返回找题'}
           </Button>
         )}
         {variant === 'home' ? (
@@ -293,7 +295,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenMySpace || inMySpace) && (
           <Button
             size={navSize}
-            icon={<Archive size={16} variant={inMySpace ? 'fill' : 'line'} />}
+            icon={draft.b ? <DraftIcon id={draft.b} size={16} variant={inMySpace ? 'fill' : 'line'} /> : <Archive size={16} variant={inMySpace ? 'fill' : 'line'} />}
             onClick={props.onOpenMySpace}
             aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
           >
@@ -303,7 +305,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenDictionary || props.currentNav === 'dictionary') && (
           <Button
             size={navSize}
-            icon={<DictionaryLookup size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
+            icon={draft.c ? <DraftIcon id={draft.c} size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} /> : <DictionaryLookup size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
             onClick={props.onOpenDictionary}
             aria-current={props.currentNav === 'dictionary' ? 'page' : undefined}
           >

@@ -4337,3 +4337,9 @@ p.concierge-empty {
   .concierge-paper-indraft[data-at='actions'] { display: none; }
   .concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
 }
+
+/* DRAFT ONLY */
+header[data-draft-active] .topbar-actions .eqb-button[aria-current] { color: var(--action); font-weight: 600; }
+header[data-draft-active='d1'] .topbar-actions .eqb-button[aria-current] { background: var(--eqb-color-state-selected-hover); }
+header[data-draft-active='d2'] .topbar-actions .eqb-button[aria-current] { box-shadow: inset 0 -2px 0 var(--action); border-radius: var(--eqb-radius-control) var(--eqb-radius-control) 0 0; }
+header[data-draft-active='d3'] .topbar-actions .eqb-button[aria-current] { background: var(--action); color: #fff; }
