@@ -132,7 +132,7 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
     .filter(group => group.items.length > 0)
 
   return <div className="notebook-page">
-    <AppTopbar {...shellNav} pageTitle="我的错题" onBack={opened ? close : onBack} onOpenMySpace={onBack} pageWidth="wide" />
+    <AppTopbar {...shellNav} pageTitle="我的错题" onBack={opened ? close : onBack} backLabel={opened ? '返回错题列表' : undefined} onOpenMySpace={onBack} pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell')}>
       <div className="notebook-heading">
         <h1 ref={heading} tabIndex={-1}>我的错题</h1>

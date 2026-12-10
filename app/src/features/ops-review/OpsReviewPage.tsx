@@ -531,7 +531,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
   </main>
 
   return <div className="ops-review">
-    <AppTopbar {...shellNav} pageTitle="试卷审核" onBack={goHome} actionsSlot={<div role="group" aria-label="试卷审核">
+    <AppTopbar {...shellNav} pageTitle="试卷审核" onBack={goHome} backLabel="返回找题" actionsSlot={<div role="group" aria-label="试卷审核">
         <ChipToggle pressed={view !== 'all'} onClick={() => open('home')}>待处理批次</ChipToggle>
         <ChipToggle pressed={view === 'all'} onClick={() => open('all')}>全部试卷</ChipToggle>
       </div>} pageWidth="wide" />

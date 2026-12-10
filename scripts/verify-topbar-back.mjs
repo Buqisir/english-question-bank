@@ -48,13 +48,17 @@ assert('push state carries the origin', backOriginState('?view=my-space').eqbBac
 // 3. 接线：返回键只在有来处时 history.back()；navigate 只在 push 时记来处；两处手写 pushState 也记。
 const topbar = read('app/src/components/AppTopbar.tsx')
 assert('AppTopbar reads the origin before going back',
-  /const back = backOrigin\s*\?\s*\{[^}]*window\.history\.back\(\)/.test(topbar))
+  /: backOrigin\s*\?\s*\{[^}]*window\.history\.back\(\)/.test(topbar))
 assert('AppTopbar calls history.back() only once (inside the origin branch)', topbar.split('window.history.back()').length === 2)
 assert('personal-space section pages fall back to 个人空间', topbar.includes("{ label: '返回个人空间', onClick: props.onOpenMySpace }"))
 const app = read('app/src/App.tsx')
 assert('navigate records the origin on push only', app.includes('if (!options.replace) Object.assign(state, backOriginState(fromSearch))'))
-assert('draft switch push records the origin',
-  read('app/src/features/draft-paper/DraftPaperWorkbench.tsx').includes('...backOriginState(window.location.search) }'))
+// 自己管返回的页不交给 history.back()：草稿卷（draftReturnOrigin 恢复滚动）、听写（先存完再走）、错题打开一道题时、试卷审核。
+assert('draft workbench keeps its own origin return and only borrows the label',
+  (read('app/src/features/draft-paper/DraftPaperWorkbench.tsx').match(/backLabel=\{backLabel\(originName\(draftBackOriginSearch\(\)\)\)\}/g) ?? []).length === 3)
+assert('dictation leaves through leaveWorkbench', read('app/src/features/vocabulary-dictation-workbench/VocabularyDictationWorkbench.tsx').includes('backLabel="返回过生词"'))
+assert('opened mistake goes back to the list first', read('app/src/features/listening-notebook/ListeningMistakesPage.tsx').includes("backLabel={opened ? '返回错题列表' : undefined}"))
+assert('a page-owned label wins over history.back()', /const back = props\.backLabel !== undefined\s*\?\s*\{ label: props\.backLabel, onClick: props\.onBack \}/.test(topbar))
 assert('selection → dictionary push records the origin',
   read('app/src/features/paper-browse/selection/usePaperSelectionTranslation.tsx').includes('otterFromSelection: true, ...origin'))
 

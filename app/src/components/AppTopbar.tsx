@@ -83,6 +83,10 @@ export type AppTopbarProps = AppTopbarNav & {
      直接打开、新标签、分享链接进来的（没有来处），退到层级上一级：个人空间一区的页（生词本、过生词、听力题本……）回个人空间
      （onOpenMySpace），其他页走这里的 onBack，回找题。 */
   onBack?: () => void
+  /* 页面自己管返回的时候传：返回键照旧调 onBack，字用这里的，不走 history.back()。用在两种页：
+     自己记着来处、回去要恢复滚动位置的（草稿卷的 draftReturnOrigin）；页里还开着一层的（生词本打开了一张卷的词表、
+     错题打开了一道题、听写要先存完再走），这时返回是先退回页里上一层。 */
+  backLabel?: string
   /* home-blank 硬契约 — 词标: the home list view (静止/浏览态, both) moves
      the wordmark into ConciergeDesk's centered stage and hides this bar's
      left brand block instead. Detail view and every sub page pass this as
@@ -140,7 +144,9 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   const inMySpace = props.currentNav !== undefined && MY_SPACE_SECTION.has(props.currentNav)
   const backOrigin = readBackOrigin()
   const upToMySpace = inMySpace && props.currentNav !== 'my-space' && props.onOpenMySpace !== undefined
-  const back = backOrigin
+  const back = props.backLabel !== undefined
+    ? { label: props.backLabel, onClick: props.onBack }
+    : backOrigin
     ? { label: backLabel(backOrigin.label), onClick: () => window.history.back() }
     : upToMySpace
       ? { label: '返回个人空间', onClick: props.onOpenMySpace }

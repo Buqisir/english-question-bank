@@ -60,7 +60,7 @@ import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from '
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
 import './DraftPaperWorkbench.css'
-import { backOriginState } from '../../components/backOrigin'
+import { backLabel, originName } from '../../components/backOrigin'
 
 // similar-workbench-swap (E7, plan.md 施工要点 2 "⇄ 入口 gate"): the four v2
 // engine groupTypes findSimilarPassages actually scores against
@@ -806,6 +806,14 @@ function previewFrameGeometry(a3: boolean, scale: number, boxWidth: number): CSS
     marginLeft: `${marginLeft}px`,
     ...(scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left' } : null),
   }
+}
+
+/* 顶栏返回键的字（Owner 2026-12-10「回到来处」）：草稿卷自己记着从哪来（App 的 draftReturnOrigin，回去时恢复滚动位置），
+   返回键照旧走 onBackToWorkbench，只借这里的来处写「返回整卷 / 返回题组 / 返回找题」。没记（直接打开）就是回找题。 */
+function draftBackOriginSearch(): string {
+  if (typeof window === 'undefined') return ''
+  const search = (window.history.state as { draftReturnOrigin?: { search?: unknown } } | null)?.draftReturnOrigin?.search
+  return typeof search === 'string' ? search : ''
 }
 
 export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode {
@@ -3316,7 +3324,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   if (loadStatus === 'loading') {
     return (
       <>
-        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} />
+        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} backLabel={backLabel(originName(draftBackOriginSearch()))} />
         {/* 等待第四轮（2026-11-15）：原来是桌面正中一行「正在打开草稿卷」，换成照真页面位置画的灰块
             （左边目录板、中间一张 A4）。300ms 内只有读屏那一句；那一句仍在页面上（ux 走查脚本按字找）。 */}
         <main className="draft-workbench-shell" role="status" aria-busy="true">
@@ -3340,7 +3348,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   if (loadStatus === 'error' || !draftPaper) {
     return (
       <>
-        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} />
+        <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} backLabel={backLabel(originName(draftBackOriginSearch()))} />
         <main className="draft-workbench-shell">
           <div className="draft-notice-slot is-page">
             {loadError ? (
@@ -3445,6 +3453,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
         </span>
       }
       onBack={onBackToWorkbench}
+      backLabel={backLabel(originName(draftBackOriginSearch()))}
       actionsSlot={
         <>
           {/* Low-frequency document fields remain in More; save status stays by the title. */}
@@ -3513,7 +3522,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                       if (generation !== draftGenerationRef.current) return
                       setDraftGeneration(generation)
                       verifyOnFailedSwitchRef.current = null
-                      window.history.pushState({ ...window.history.state, ...backOriginState(window.location.search) }, '', `${url.pathname}?${url.searchParams.toString()}`)
+                      window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
                       confirmedDraftRef.current = next
                       setDraftPaper(next)
                       setTitleDraft(next.title)

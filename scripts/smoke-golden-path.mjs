@@ -396,7 +396,7 @@ async function verifyRetiredDraftRead(page, draftId) {
     await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     await page.getByRole('button', { name: '核实保存结果', exact: true }).click()
     await readReady
-    await page.getByRole('button', { name: '返回找题', exact: true }).click()
+    await page.locator('header.topbar .topbar-back').click()
     await page.locator('.detail-back').click()
     const memberCard = await searchAndOpenGroupCard(page, MEMBER_GROUP_TITLE, MEMBER_GROUP_ID)
     await openGroupDetailFromRow(page, memberCard)
@@ -461,7 +461,7 @@ async function verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftId) {
     await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
     await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
     await readHeld
-    await page.getByRole('button', { name: '返回找题', exact: true }).click()
+    await page.locator('header.topbar .topbar-back').click()
     await page.locator('.detail-view').getByRole('button', { name: '加入草稿卷' }).click()
     await page.locator('.detail-view [data-draft-add="adding"]').waitFor()
     if (addRequests !== 0) fail('A newer write escaped before the automatic UNKNOWN read settled')
@@ -866,7 +866,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
       if (originalTop < 2000) fail('My Space artifact did not exercise a deep scroll', String(originalTop))
       await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'auto' })
       holdList = true
-      await page.getByRole('button', { name: '返回找题', exact: true }).click()
+      await page.locator('header.topbar .topbar-back').click()
       await page.locator('.my-space-list-skeleton').waitFor()
       if (!heldList) fail('My Space return did not dispatch the held list request')
       const listReceived = page.waitForResponse(response => response.url() === mySpacePath)
