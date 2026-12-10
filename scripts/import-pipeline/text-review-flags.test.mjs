@@ -741,3 +741,20 @@ test('an answer-page flag with no reviewable target only warns; a question-page 
     }, 'spelling', TEXT_REVIEW_POLICY, page)
   }
 })
+
+test('a transcript printed with turn lines but no labels may gain labels on exactly those lines', () => {
+  const source = 'Are you coming?\nNo, I am busy. Sorry.'
+  const bytes = Buffer.from(JSON.stringify({ listening: { state: 'captured',
+    transcript: [{ segmentId: 'listening-text-1', questionNumbers: [1], text: source }] } }))
+  const report = { ...prepareSpellingReview(bytes), reviewedBy: 'import_agent', reviewedAt: '2026-12-10T00:00:00Z' }
+  report.targets[0].decision = 'unchanged'
+  const audio = { sha256: `sha256:${'a'.repeat(64)}`, durationSeconds: 60 }
+  const speaker = { segmentId: 'listening-text-1', audioSha256: audio.sha256, occurrence: { startSeconds: 10, endSeconds: 30 },
+    startSeconds: 10, endSeconds: 30, scope: 'speaker', start: 0, before: source,
+    evidence: { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` }, reason: '按录音音高标说话人。' }
+  const apply = after => applySpellingReview(bytes, Buffer.from(JSON.stringify({ ...report, listeningEdits: [{ ...speaker, after }] })), audio)
+  assert.equal(apply('M: Are you coming?\nW: No, I am busy. Sorry.').listening.transcript[0].text, 'M: Are you coming?\nW: No, I am busy. Sorry.')
+  assert.equal(apply('M: Are you coming?\nW: No, I am busy.\nM: Sorry.').listening.transcript[0].text.split('\n').length, 3)
+  assert.throws(() => apply('M: Are you coming?\nW: No, I am busy.\nSorry.'), /only speaker labels/)
+  assert.throws(() => apply('M: Are you coming?\nW: No, I was busy. Sorry.'), /only speaker labels/)
+})

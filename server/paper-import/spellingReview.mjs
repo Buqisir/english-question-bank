@@ -220,6 +220,10 @@ export const listeningEditSpeakerLabels = /^[ \t]*([A-Z]\d?|[MW]\/[MW]|Speaker \
 // Keep this subset in sync with the labels recognized by listeningSourceTurns.
 const speakerEditLabel = /(^|\n)(M|W|Speaker \d+):[ \t]?(?=\S)/gu
 const speakerEditSpeech = text => text.replace(speakerEditLabel, (_, boundary) => boundary ? ' ' : '')
+// A transcript printed with turn line breaks but no labels may gain labels on those lines: each of
+// its line breaks reads as the space a labelled break leaves. A new unlabelled break stays refused.
+const unlabelledBreaksKept = (before, after) => ![...`\n${before}`.matchAll(speakerEditLabel)].length
+  && speakerEditSpeech(before.replace(/\n/gu, ' ')) === speakerEditSpeech(after)
 const speakerEditTurnsText = text => text.replace(speakerEditLabel, '$1$2: ')
 const hasUnsupportedSpeakerLabels = text => [...text.matchAll(listeningEditSpeakerLabels)]
   .some(([label]) => !/^(?:M|W|Speaker \d+): $/u.test(label))
@@ -490,7 +494,7 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
     }
     if (after.matchAll(speakerEditLabel).next().value?.index !== 0
       || beforeTurns === after
-      || speakerEditSpeech(before) !== speakerEditSpeech(after)) {
+      || speakerEditSpeech(before) !== speakerEditSpeech(after) && !unlabelledBreaksKept(before, after)) {
       fail('listening speaker edit must change only speaker labels and their line breaks')
     }
     segment.text = after

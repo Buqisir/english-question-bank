@@ -17,4 +17,5 @@ test('relabel changes only the numbered labels', () => {
   equal(relabelLines('Speaker 1: Hi.\nSpeaker 1: Yes.', ['W', 'M']), 'W: Hi.\nM: Yes.')
   equal(relabelLines('Speaker 1: Hi.\nYes.', ['W', 'M']), null)
   equal(relabelLines('Speaker 1: Hi.', ['W', 'M']), null)
+  equal(relabelLines('Hi.\nYes.', ['W', 'M']), 'W: Hi.\nM: Yes.')
 })

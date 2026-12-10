@@ -22,7 +22,7 @@ import { LISTENING_REVIEW_FILE } from '../../server/paper-import/listeningReview
 import { LISTENING_SPEAKERS, medianPitchHz } from './lib-listening-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 
-export const SPEAKER_BACKFILL = Object.freeze({ splitHz: 165, minGapHz: 40, agreement: 0.6 })
+export const SPEAKER_BACKFILL = Object.freeze({ splitHz: 165, minGapHz: 40, agreement: 0.6, maleBelowHz: 150, femaleAboveHz: 180 })
 const NUMBERED = /^Speaker (\d+): /gmu
 const median = values => {
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b)
@@ -55,8 +55,51 @@ export const relabel = (text, mapping) => text.replace(NUMBERED, (_, n) => `${ma
 // Every line must already start with a numbered label; each gets the given W/M in order.
 export function relabelLines(text, lines) {
   const rows = text.split('\n')
-  if (rows.length !== lines.length || !rows.every(row => /^Speaker \d+: /u.test(row))) return null
-  return rows.map((row, index) => row.replace(/^Speaker \d+: /u, `${lines[index]}: `)).join('\n')
+  const numbered = rows.every(row => /^Speaker \d+: /u.test(row))
+  if (rows.length !== lines.length || (!numbered && rows.some(row => /^(?:Speaker \d+|[A-Z][A-Za-z]*): /u.test(row)))) return null
+  return rows.map((row, index) => `${lines[index]}: ${row.replace(/^Speaker \d+: /u, '')}`).join('\n')
+}
+
+// A transcript printed without any labels: one label per sentence from its own pitch (M under
+// 150 Hz, W over 180 Hz). Lines already break at turns: every sentence of a line must agree and
+// every line must have one clear reading. One unbroken paragraph: an unclear sentence joins the
+// turn before it, and a new label starts a new line. Over 30 % unclear, a single voice, or a
+// sentence that does not sit on the text: kept for a person.
+// given: the Agent's labels, one per sentence, used instead of the pitch readings.
+export function labelUnmarked(text, sentences, given = null) {
+  const { maleBelowHz, femaleAboveHz } = SPEAKER_BACKFILL
+  const reading = hz => !Number.isFinite(hz) ? null : hz < maleBelowHz ? 'M' : hz > femaleAboveHz ? 'W' : null
+  if (given && given.length !== sentences.length) return { reason: '指定的逐句说话人和句数对不上' }
+  const labels = given ?? sentences.map(sentence => reading(sentence.hz))
+  if (new Set(labels.filter(Boolean)).size !== 2) return { reason: '只听出一种声音（独白或同性对话）' }
+  if (labels.filter(label => !label).length > 0.3 * labels.length) return { reason: '超过三成句子音高不清楚' }
+  if (sentences.some(sentence => text.slice(sentence.utf16Start, sentence.utf16End) !== sentence.text)) {
+    return { reason: '逐句时标和原文对不上' }
+  }
+  const rows = text.split('\n')
+  if (rows.length > 1) {
+    const starts = rows.map((_, index) => rows.slice(0, index).reduce((sum, row) => sum + row.length + 1, 0))
+    const rowOf = sentence => starts.findLastIndex(start => start <= sentence.utf16Start)
+    const lines = rows.map((_, row) => [...new Set(sentences.map((sentence, index) => rowOf(sentence) === row ? labels[index] : null)
+      .filter(Boolean))])
+    if (lines.some(found => found.length !== 1)) return { reason: '有的行音高男女都有或听不清，要人看' }
+    const after = relabelLines(text, lines.map(([label]) => label))
+    return after ? { after, labels: sentences.map(sentence => lines[rowOf(sentence)][0]) } : { reason: '原文行和说话人对不上' }
+  }
+  const filled = labels.map((label, index) => label ?? labels.slice(0, index).reverse().find(Boolean) ?? labels.find(Boolean))
+  let after = `${filled[0]}: `
+  let end = 0
+  for (const [index, sentence] of sentences.entries()) {
+    const gap = text.slice(end, sentence.utf16Start)
+    if (index && filled[index] !== filled[index - 1]) {
+      if (!/^\s+$/u.test(gap)) return { reason: '换人处不在两句之间的空白上' }
+      after += `\n${filled[index]}: `
+    } else after += index ? gap : gap.trimStart()
+    after += sentence.text
+    end = sentence.utf16End
+  }
+  if (text.slice(end).trim()) return { reason: '原文末尾有句子没对上时标' }
+  return { after, labels: filled }
 }
 
 const lineSpeaker = (text, sentence) => text.split('\n').find(row => row.includes(sentence))?.slice(0, 1) ?? null
@@ -91,27 +134,38 @@ export function planSpeakerBackfill(sealed, assigned = {}) {
       const pass = sentence.passes?.[0]
       ;(pitches[sentence.speaker ?? '无标签'] ??= []).push(pass ? medianPitchHz(samples, pass.start, pass.end) : null)
     }
-    const decided = assigned[segmentId] ?? decideSpeakers(pitches)
-    if (!decided.mapping && !decided.lines) { kept.push({ segmentId, reason: decided.reason, pitches: roundAll(pitches) }); continue }
+    const unmarked = segment.sentences.every(sentence => !sentence.speaker)
+    const measured = segment.sentences.map(sentence => ({ text: sentence.en, utf16Start: sentence.utf16Start,
+      utf16End: sentence.utf16End, hz: sentence.passes?.[0] ? medianPitchHz(samples, sentence.passes[0].start, sentence.passes[0].end) : null }))
+    const decided = assigned[segmentId]?.sentences
+      ? { ...labelUnmarked(text, measured, assigned[segmentId].sentences), agent: assigned[segmentId].reason }
+      : assigned[segmentId] ?? (unmarked ? labelUnmarked(text, measured) : decideSpeakers(pitches))
+    if (decided.after === undefined && unmarked && !decided.lines) {
+      kept.push({ segmentId, reason: decided.reason, pitches: measured.map(item => item.hz && Math.round(item.hz)) }); continue
+    }
+    if (!decided.mapping && !decided.lines && decided.after === undefined) { kept.push({ segmentId, reason: decided.reason, pitches: roundAll(pitches) }); continue }
     const occurrence = group.occurrences[0]
     const evidence = occurrence.evidencePaths.map(file => evidenceBySha.get(file))
       .find(file => file?.kind === 'asr_window' && file.window.startSeconds <= occurrence.startSeconds
         && occurrence.endSeconds <= file.window.endSeconds)
     if (!evidence) { kept.push({ segmentId, reason: '这一遍没有覆盖它的 ASR 证据' }); continue }
-    const after = decided.lines ? relabelLines(text, decided.lines) : relabel(text, decided.mapping)
+    const after = decided.after ?? (decided.lines ? relabelLines(text, decided.lines) : relabel(text, decided.mapping))
     if (after === null) { kept.push({ segmentId, reason: '指定的逐行说话人和原文行数对不上' }); continue }
     edits.push({ segmentId, start: 0, before: text, after, audioSha256: review.subject.playbackAudioSha256,
       occurrence: { startSeconds: occurrence.startSeconds, endSeconds: occurrence.endSeconds },
       startSeconds: occurrence.startSeconds, endSeconds: occurrence.endSeconds,
       evidence: { path: evidence.path, sha256: evidence.sha256 }, scope: 'speaker',
-      reason: decided.lines ? `按对话内容和逐句音高逐行定说话人（${decided.reason}）：${decided.lines.join(' ')}。`
+      reason: decided.agent ? `原文没有说话人标签，按对话内容逐句定男女并在换人处换行（${decided.agent}）。`
+        : decided.after !== undefined ? '原文没有说话人标签，按逐句音高标男女并在换人处换行。'
+        : decided.lines ? `按对话内容和逐句音高逐行定说话人（${decided.reason}）：${decided.lines.join(' ')}。`
         : `按录音音高标说话人：${Object.entries(decided.mapping).map(([name, label]) => `${name}→${label}`).join('，')}。` })
     const material = analysis.materials?.[segmentId]
     if (material) {
       // Same sentences, new speaker names; offsets are left out so the repair re-anchors them.
       material.transcript = after
       material.sentences = material.sentences?.map(({ utf16Start: _s, utf16End: _e, passes: _p, ...sentence }) =>
-        ({ ...sentence, speaker: decided.lines ? lineSpeaker(after, sentence.en) : decided.mapping[sentence.speaker] ?? sentence.speaker }))
+        ({ ...sentence, speaker: decided.labels ? decided.labels[segment.sentences.findIndex(item => item.id === sentence.id)] ?? null
+          : decided.lines ? lineSpeaker(after, sentence.en) : decided.mapping[sentence.speaker] ?? sentence.speaker }))
     }
   }
   return { edits, kept, analysis }
@@ -125,10 +179,12 @@ async function main() {
   if (positionals.length !== 1 || !values.out) {
     throw new Error('用法：backfill-listening-speakers.mjs <sealed-dir> --out <dir> [--assign assign.json]')
   }
-  // assign.json: { "listening-text-7": { "lines": ["W", "M", …], "reason": "…" } }
+  // assign.json: { "listening-text-7": { "lines": ["W", "M", …], "reason": "…" } }; for a transcript
+  // printed as one paragraph, "sentences" gives one label per sentence instead of "lines".
   const assigned = values.assign ? JSON.parse(readFileSync(values.assign, 'utf8')) : {}
-  for (const [segmentId, { lines, reason }] of Object.entries(assigned)) {
-    if (!Array.isArray(lines) || new Set(lines).size !== 2 || !lines.every(label => ['M', 'W'].includes(label))
+  for (const [segmentId, { lines, sentences, reason }] of Object.entries(assigned)) {
+    const labels = lines ?? sentences
+    if (!Array.isArray(labels) || new Set(labels).size !== 2 || !labels.every(label => ['M', 'W'].includes(label))
       || typeof reason !== 'string' || !reason.trim()) throw new Error(`指定说话人不完整：${segmentId}`)
   }
   const { edits, kept, analysis } = planSpeakerBackfill(path.resolve(positionals[0]), assigned)
