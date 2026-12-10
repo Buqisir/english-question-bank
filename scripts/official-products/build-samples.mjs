@@ -13,9 +13,7 @@ import { createBank } from '../../server/exports/official-products/bank.mjs'
 import { renderHandoutHtml } from '../../server/exports/official-products/handout.mjs'
 import { renderReaderHtml } from '../../server/exports/official-products/reader.mjs'
 import { handoutStyles, readerStyles } from '../../server/exports/official-products/styles.mjs'
-import { createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
-import { readMatchEntries } from '../../server/paper-dictionary/otterIndexer.mjs'
-import { isStandardSearchForm } from '../../server/paper-dictionary/store.mjs'
+import { articleCoverage, markOffList } from './coverage.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = path.resolve(process.argv[2] || path.join(root, 'tmp/official-products'))
@@ -42,57 +40,14 @@ const docs = [
 const issue = JSON.parse(readFileSync(path.join(root, 'scripts/official-products/samples/reader-issue-000.json'), 'utf8'))
 const chartRows = readFileSync(path.join(root, 'scripts/official-products/samples', issue.chart.dataFile), 'utf8')
   .trim().split('\n').slice(1).map((line) => line.split(',')).map(([, , year, value]) => ({ year: Number(year), value: Number(value) }))
-// 词汇栏的课标外记号由分类器定，不手写：词组里有一个词超纲就标。
-const classifyForGloss = createStrayClassifier({
-  known: knownWordForms(readMatchEntries(root), isStandardSearchForm),
-  lemmas: JSON.parse(readFileSync(path.join(root, 'shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas,
-})
-for (const a of issue.articles) {
-  for (const g of a.glossary) g.offList = g.word.toLowerCase().split(/\s+/u).some((w) => classifyForGloss(w).kind === 'offList')
-}
+markOffList(issue)
 const reader = renderReaderHtml({ issue, chartRows, fontBase })
 const readerA3 = renderReaderHtml({ issue, chartRows, fontBase, imposition: 'a3' })
 docs.push(['reader-issue-000', reader.html], ['reader-issue-000-a3', readerA3.html])
 report.reader = { wordCounts: reader.wordCounts, exerciseRefillEqualsOriginal: reader.exercise.refilledOk }
 
-// 词表覆盖：用词典的超纲分类器（shared/paper-dictionary/strayWord.mjs，课标 3100 词 + 构词法 + ECDICT 词形还原，
-// 和本卷词汇表、导题超纲检查同一个口径）：屈折、派生、合成都算课标内，只有 offList 是真超纲。专名不计。
-const classify = createStrayClassifier({
-  known: knownWordForms(readMatchEntries(root), isStandardSearchForm),
-  lemmas: JSON.parse(readFileSync(path.join(root, 'shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas,
-})
-const matchEntries = readMatchEntries(root)
-const listedPhrases = new Set([...matchEntries.values()].filter((e) => e.kind === 'phrase' && (e.lists ?? []).length)
-  .map((e) => e.headword.toLowerCase()))
-report.reader.coverage = {}
-for (const a of [...issue.articles]) {
-  const text = a.paragraphs.join(' ')
-  const tokens = [...text.matchAll(/\p{L}[\p{L}’'-]*/gu)].map((m) => ({ w: m[0].replace(/[’'-]+$/u, ''), at: m.index }))
-  const sentenceStart = (at) => at === 0 || /[.!?“"]\s*$/u.test(text.slice(Math.max(0, at - 3), at))
-  // 专名：在句中出现过大写的词，全文都不计。
-  // 专名：句中出现过大写的词；句首大写且后面紧跟大写词的（John Mustard）。序数后缀和单字母（17th、D.C.）不计。
-  const proper = new Set(tokens.filter(({ w, at }, i) => /^\p{Lu}/u.test(w)
-    && (!sentenceStart(at) || /^\p{Lu}/u.test(tokens[i + 1]?.w ?? ''))).map(({ w }) => w))
-  const counted = tokens.filter(({ w, at }) => !proper.has(w) && w.length > 1 && !/\d$/u.test(text.slice(at - 1, at)))
-  // 课标短语（according to）整体在表内。
-  const results = counted.map(({ w }, i) => {
-    const fold = w.toLowerCase().replace(/’/gu, "'")
-    if (listedPhrases.has(`${fold} ${counted[i + 1]?.w.toLowerCase()}`)) return { w: fold, kind: 'phrase', lemma: fold }
-    return { w: fold, ...classify(fold) }
-  })
-  const off = results.filter((r) => r.kind === 'offList')
-  const glossed = new Set(a.glossary.flatMap((g) => g.word.toLowerCase().split(/\s+/u)))
-  const isGlossed = (r) => glossed.has(r.w) || glossed.has(r.lemma)
-  const offUnique = [...new Map(off.map((r) => [r.lemma || r.w, r])).values()]
-  report.reader.coverage[a.id] = {
-    tokens: results.length,
-    coverage: Number(((results.length - off.length) / results.length * 100).toFixed(1)),
-    kinds: results.reduce((acc, r) => ({ ...acc, [r.kind]: (acc[r.kind] || 0) + 1 }), {}),
-    offListGlossed: offUnique.filter(isGlossed).map((r) => r.lemma || r.w),
-    offListNotGlossed: offUnique.filter((r) => !isGlossed(r)).map((r) => r.lemma || r.w),
-    glossaryMarkedOffButListed: a.glossary.filter((g) => g.offList && !g.word.includes(' ') && classify(g.word.toLowerCase()).kind !== 'offList').map((g) => g.word),
-  }
-}
+// 词表覆盖：见 coverage.mjs（和本卷词汇表、导题超纲检查同一个口径）。
+report.reader.coverage = Object.fromEntries(issue.articles.map((a) => [a.id, articleCoverage(a)]))
 
 // ---- 构件登记：页面上的类名、样式里的类选择器都要属于某个构件 ----
 const known = (c) => analysisComponentByClass.has(c) || officialComponentByClass.has(c)

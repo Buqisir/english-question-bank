@@ -563,7 +563,12 @@ html {
 .reader-standfirst {
   margin-bottom: 3mm;
   color: var(--muted);
-  font: italic 400 11pt/15pt var(--en);
+  font: 400 11pt/15pt var(--en);
+}
+
+/* 现版留作对照：导语仍是斜体。三个新版型导语一律正体（读写障碍排版指南：不用斜体）。 */
+.reader--v0 .reader-standfirst {
+  font-style: italic;
 }
 
 .reader-columns {
@@ -770,6 +775,139 @@ html {
   font-weight: 700;
 }
 
+/* ---- 三个版型共用的新增：难度星和词数、中文导读、文中加粗的表达 ---- */
+.reader-meta {
+  margin-left: 1em;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.reader-stars {
+  color: var(--green-deep);
+  letter-spacing: 0.06em;
+}
+
+.reader-standfirst:has(+ .reader-lede) {
+  margin-bottom: 1.5mm;
+}
+
+.reader-lede {
+  margin: 0 0 2mm;
+  padding-left: 2.4mm;
+  border-left: 1.2pt solid var(--green);
+  color: var(--ink);
+  font: 400 9.5pt/1.55 var(--zh);
+}
+
+.reader-term {
+  font-weight: 700;
+}
+
+.reader:not(.reader--v0) .reader-qr-box {
+  width: 18mm;
+  height: 18mm;
+}
+
+/* ---- A 报纸式：三栏，栏宽约 55 mm，栏距 4 mm，栏间发丝线；正文 9.5/13.5 ---- */
+.reader-page--news {
+  padding-right: 18mm;
+  padding-left: 18mm;
+  font-size: 9.5pt;
+  line-height: 13.5pt;
+  --small: 8.5pt;
+}
+
+.reader-columns--3 {
+  column-count: 3;
+  column-gap: 4mm;
+}
+
+.reader-page--news .reader-standfirst {
+  font-size: 10.5pt;
+  line-height: 14pt;
+}
+
+.reader-page--news .reader-columns--3 .reader-article + .reader-article {
+  margin-top: 4mm;
+}
+
+.reader-page--news .reader-article--short .reader-headline {
+  font-size: 13pt;
+  line-height: 16.5pt;
+}
+
+.reader-page--news .reader-think {
+  font-size: 9pt;
+  line-height: 13pt;
+}
+
+.reader .glossary--run {
+  display: block;
+  margin-top: 2mm;
+  font-size: var(--small);
+  line-height: 1.45;
+}
+
+.glossary-run-item .glossary-ipa {
+  margin: 0 0.3em;
+}
+
+/* ---- B 读本式：正文单栏 112 mm（10.5/17，约 62 字符一行），右侧 50 mm 侧栏放词注 ---- */
+.reader-page--book {
+  padding-right: 20mm;
+  padding-left: 20mm;
+  font-size: 10.5pt;
+  line-height: 17pt;
+  --small: 8.5pt;
+}
+
+.reader-book {
+  display: grid;
+  grid-template-columns: 112mm 50mm;
+  column-gap: 8mm;
+  align-items: start;
+}
+
+.reader-side {
+  position: relative;
+  align-self: stretch;
+}
+
+.reader .glossary--side {
+  display: block;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.glossary--side .glossary-item,
+.reader-side .glossary-legend {
+  position: absolute;
+  right: 0;
+  left: 0;
+  margin: 0;
+}
+
+.glossary--side .glossary-word,
+.glossary--side .glossary-gloss {
+  display: block;
+}
+
+.reader-after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 8mm;
+}
+
+.reader-after > * {
+  margin-top: 4mm;
+}
+
+.reader-page--book .reader-think {
+  font-size: 9.5pt;
+  line-height: 14pt;
+}
+
 @media screen {
   html {
     background: #efefea;
@@ -867,6 +1005,36 @@ html {
   .credits {
     font-size: 13px;
     line-height: 19px;
+  }
+
+  .reader-columns--3 {
+    column-count: 1;
+  }
+
+  .reader-page--news,
+  .reader-page--book {
+    padding: 18px 18px 28px;
+    font-size: var(--fs);
+    line-height: var(--lh);
+  }
+
+  .reader-book,
+  .reader-after {
+    display: block;
+  }
+
+  .glossary--side .glossary-item,
+  .reader-side .glossary-legend {
+    position: static;
+  }
+
+  .reader .glossary--side {
+    margin-top: 12px;
+  }
+
+  .reader-lede {
+    font-size: 15.5px;
+    line-height: 24px;
   }
 }
 `

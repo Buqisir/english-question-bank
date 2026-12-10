@@ -1,29 +1,87 @@
-// 獭石周读：读本版，A4 双栏 4 页，可拼 A3 对折（4|1，2|3）。全部内容预制：
-// 文章是开放授权来源的改写稿，练习只做程序能保证对的（原文挖空语法填空，答案
-// 就是原词，回填必须等于原文）。卷面不出现海獭和品牌图形。
+// 獭石周读：两层。内容配方（scripts/official-products/samples/reader-issue-*.json：文章、
+// 词汇栏、长难句、图、练习、出处）不管版面；版型（下面的 LAYOUTS）只决定每页放哪几块、
+// 每块用哪种栏式。同一份配方换版型不改内容。全部内容预制：文章是开放授权来源的
+// 改写稿，练习只做程序能保证对的（原文挖空语法填空，回填必须等于原文）。卷面不出现海獭。
+//
+// 版型（规划文档「周读版型：三个可比方向」，12-10）：
+//   v0 现版：A4 双栏，词注在文下。
+//   a  报纸式：A4 三栏（约 54 mm），头条标题导语跨栏，词注在文末连排。
+//   b  读本式：一篇一块，正文单栏约 112 mm，右侧约 50 mm 侧栏放词注，对齐该词首次出现的行。
+//   c  混排式：第 1 页同现版，第 2、3 页读本式，第 4 页练习。
 import { escapeHtml } from '../companion-analysis/text.mjs'
 import { readerStyles } from './styles.mjs'
 
-const words = (text) => (text.match(/[A-Za-z][A-Za-z’'-]*/gu) || []).length
-const RUNNING = (issue, column) => `<div class="reader-running"><span>${escapeHtml(`${issue.product}　${issue.issue}`)}</span><span>${escapeHtml(column)}</span></div>`
-
-// 课标外的词在词后加一个 *，栏尾一行图例。
-function glossary(items) {
-  const legend = items.some((g) => g.offList) ? '<p class="glossary-legend">* 课标词表外</p>' : ''
-  return `<dl class="glossary">${items.map((g) => `<div class="glossary-item"><dt class="glossary-word" lang="en">${escapeHtml(g.word)}${g.offList ? '<span class="glossary-off">*</span>' : ''}<span class="glossary-ipa">${escapeHtml(g.ipa)}</span></dt><dd class="glossary-gloss">${escapeHtml(g.gloss)}</dd></div>`).join('')}</dl>${legend}`
+export const READER_LAYOUTS = {
+  v0: { name: '现版（双栏，词注在文下）', pages: ['front-below', 'science-below', 'pair-below', 'exercise'] },
+  a: { name: 'A 报纸式（三栏，词注连排）', pages: ['front-news', 'science-news', 'pair-news', 'exercise-news'] },
+  b: { name: 'B 读本式（单栏 + 侧栏词注）', pages: ['front-book', 'science-book', 'pair-book', 'exercise'] },
+  c: { name: 'C 混排式（头版报纸感，内页读本式）', pages: ['front-below', 'science-book', 'pair-book', 'exercise'] },
 }
 
-function article(a, { short = false } = {}) {
+const words = (text) => (text.match(/[A-Za-z][A-Za-z’'-]*/gu) || []).length
+const STAR = (n) => `${'★'.repeat(n)}${'☆'.repeat(3 - n)}`
+const RUNNING = (issue, column) => `<div class="reader-running"><span>${escapeHtml(`${issue.product}　${issue.issue}`)}</span><span>${escapeHtml(column)}</span></div>`
+
+// 文中值得学的表达：词汇栏里每个词在正文里第一次出现处加粗，和词汇栏用同一个编号。
+function markTerms(paragraphs, glossary) {
+  const marks = []
+  const text = paragraphs.join('\n')
+  glossary.forEach((g, index) => {
+    const needle = (g.match || g.word).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+    const found = new RegExp(`\\b${needle}\\w*`, 'iu').exec(text)
+    if (!found) throw new Error(`词汇栏的词在正文里找不到：${g.word}`)
+    marks.push({ index, start: found.index, end: found.index + found[0].length })
+  })
+  marks.sort((a, b) => a.start - b.start)
+  let html = ''
+  let at = 0
+  for (const m of marks) {
+    if (m.start < at) continue
+    html += escapeHtml(text.slice(at, m.start)) + `<b class="reader-term" data-term="${m.index}">${escapeHtml(text.slice(m.start, m.end))}</b>`
+    at = m.end
+  }
+  html += escapeHtml(text.slice(at))
+  return html.split('\n').map((p) => `<p>${p}</p>`).join('')
+}
+
+// 词汇栏三种放法：below 文下两列；run 文末连排一条；side 侧栏，每条对齐首次出现的行。
+function glossary(items, mode = 'below') {
+  const legend = items.some((g) => g.offList) ? '<p class="glossary-legend">* 课标词表外</p>' : ''
+  const mark = (g) => (g.offList ? '<span class="glossary-off">*</span>' : '')
+  if (mode === 'run') {
+    return `<p class="glossary glossary--run">${items.map((g) => `<span class="glossary-run-item"><b class="glossary-word" lang="en">${escapeHtml(g.word)}</b>${mark(g)}<span class="glossary-ipa">${escapeHtml(g.ipa)}</span>${escapeHtml(g.gloss)}。</span>`).join(' ')}</p>${legend}`
+  }
+  return `<dl class="glossary${mode === 'side' ? ' glossary--side' : ''}">${items.map((g, index) => `<div class="glossary-item" data-term="${index}"><dt class="glossary-word" lang="en">${escapeHtml(g.word)}${mark(g)}<span class="glossary-ipa">${escapeHtml(g.ipa)}</span></dt><dd class="glossary-gloss">${escapeHtml(g.gloss)}</dd></div>`).join('')}</dl>${legend}`
+}
+
+function header(a, extras) {
   const count = words(a.paragraphs.join(' '))
-  return `<article class="reader-article${short ? ' reader-article--short' : ''}">
-    <p class="reader-kicker">${escapeHtml(a.column)}　${escapeHtml(a.theme)}</p>
+  const meta = extras ? `<span class="reader-meta">难度 <span class="reader-stars">${STAR(a.stars)}</span>　约 ${Math.round(count / 10) * 10} 词</span>` : ''
+  return `<p class="reader-kicker">${escapeHtml(a.column)}　${escapeHtml(a.theme)}${meta}</p>
     <h2 class="reader-headline" lang="en">${escapeHtml(a.title)}</h2>
     ${a.standfirst ? `<p class="reader-standfirst" lang="en">${escapeHtml(a.standfirst)}</p>` : ''}
-    <div class="reader-body${short ? '' : ' reader-columns'}" lang="en">${a.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}</div>
-    <p class="reader-words">约 ${Math.round(count / 10) * 10} 词　原文见第 4 页出处栏</p>
-    <p class="reader-think"><span class="inline-label">想一想</span><span lang="en">${escapeHtml(a.think)}</span></p>
-    ${glossary(a.glossary)}
-  </article>`
+    ${extras ? `<p class="reader-lede">${escapeHtml(a.ledeZh)}</p>` : ''}`
+}
+
+const think = (a) => `<p class="reader-think"><span class="inline-label">想一想</span><span lang="en">${escapeHtml(a.think)}</span></p>`
+
+// 一篇文章按栏式排：below 现版；news 报纸式（三栏）；book 读本式（单栏 + 侧栏）。
+// 现版（v0）留作对照：不加中文导读、加粗、难度星。
+function article(a, { mode, short = false, extras = true }) {
+  const body = extras ? markTerms(a.paragraphs, a.glossary) : a.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')
+  const cls = `reader-article${short ? ' reader-article--short' : ''}`
+  if (mode === 'book') {
+    return `<article class="${cls} reader-book"><div class="reader-book-main">${header(a, extras)}
+      <div class="reader-body" lang="en">${body}</div>${think(a)}</div>
+      <aside class="reader-side">${glossary(a.glossary, 'side')}</aside></article>`
+  }
+  if (mode === 'news') {
+    return `<article class="${cls}">${header(a, extras)}<div class="reader-body${short ? '' : ' reader-columns reader-columns--3'}" lang="en">${body}</div>
+      ${think(a)}${glossary(a.glossary, 'run')}</article>`
+  }
+  return `<article class="${cls}">${header(a, extras)}
+    <div class="reader-body${short ? '' : ' reader-columns'}" lang="en">${body}</div>
+    ${think(a)}${glossary(a.glossary)}</article>`
 }
 
 function longSentence(ls) {
@@ -39,10 +97,11 @@ function longSentence(ls) {
     <p><span class="inline-label">参考译文</span>${escapeHtml(ls.translation)}</p></div></div></section>`
 }
 
-// One series: the historical estimates (to 1960) and the annual series (from
-// 1975) are drawn as two segments, the gap left open, because OWID warns the
-// two are measured differently.
-function chart(c, rows) {
+const structure = (a) => `<section class="reading-discourse"><div class="heading-lead"><h4>篇章结构</h4></div>${a.structure.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</section>`
+
+// 一条序列：历史估计（到 1960）和逐年数据（1975 起）分两段画，中间留空，因为 OWID
+// 提醒两者口径不同。
+function chartSvg(c, rows) {
   const W = 300, H = 185, L = 32, R = 52, T = 10, B = 26
   const x = (year) => L + (year - 1820) / (2024 - 1820) * (W - L - R)
   const y = (v) => T + (100 - v) / 100 * (H - T - B)
@@ -66,6 +125,16 @@ function chart(c, rows) {
     <text class="chart-note" x="${L + 2}" y="${y(100) + 30}">Measured differently; compare with care.</text>
   </svg>`
 }
+
+const chartBlock = (issue, rows, extras) => `<section class="reader-chart">
+  <div><p class="reader-kicker">读图　人与社会</p><h2 class="reader-headline" lang="en">${escapeHtml(issue.chart.title)}</h2>
+    ${extras ? `<p class="reader-lede">${escapeHtml(issue.chart.ledeZh)}</p>` : ''}${chartSvg(issue.chart, rows)}
+    <p class="reader-words">Data: UNESCO (1957) and other sources, processed by Our World in Data (CC BY 4.0). Redrawn by 獭石周读.</p></div>
+  <div><p class="chart-caption" lang="en">${issue.chart.caption.map(escapeHtml).join(' ')}</p>
+    <p class="reader-think"><span class="inline-label">想一想</span><span lang="en">${escapeHtml(issue.chart.think)}</span></p></div>
+</section>`
+
+const qr = '<aside class="reader-qr"><span class="reader-qr-box">二维码位</span><span>手机上读和听<br>正式刊期印本期手机版和朗读音频的二维码</span></aside>'
 
 // 原文挖空：每个空按 occurrence 找到原词，换成编号空；回填后必须等于原文。
 export function buildExercise(issue) {
@@ -93,62 +162,92 @@ export function buildExercise(issue) {
   return { text, answers, original, refilledOk: true }
 }
 
-export function renderReaderHtml({ issue, chartRows, fontBase, imposition = 'a4' }) {
-  const a3 = imposition === 'a3'
-  const byId = Object.fromEntries(issue.articles.map((a) => [a.id, a]))
-  const exercise = buildExercise(issue)
+function exercisePage(issue, exercise, { news, chart, dropWriting }) {
   const exerciseHtml = escapeHtml(exercise.text)
     .replace(/\u0002(\d+)\u0003/gu, (m, n) => {
       const blank = exercise.answers[n - 1]
       return `<span class="exercise-blank">${n}</span>${blank.hint ? ` (${escapeHtml(blank.hint)})` : ''}`
     }).split('\n').map((p) => `<p>${p}</p>`).join('')
-  const sources = [...issue.articles.map((a) => ({ title: a.title, column: a.column, ...a.source })), { title: issue.chart.title, column: '读图', ...issue.chart.source }]
-
-  const page1 = `<section class="reader-page">${RUNNING(issue, '头条')}
-    <header class="reader-masthead"><h1 class="reader-title">${escapeHtml(issue.product)}</h1>
-      <p class="reader-issue">${escapeHtml(issue.issue)}　${escapeHtml(issue.date)}<span class="reader-tier">${escapeHtml(issue.tier)}</span>　${escapeHtml(issue.tierNote)}</p>
-      <p class="reader-contents"><span class="inline-label">本期</span>${escapeHtml(issue.contents)}</p>
-      <div class="title-rule"></div></header>
-    ${article(byId.lead)}
-    <aside class="reader-qr"><span class="reader-qr-box">二维码位</span><span>手机上读和听<br>正式刊期印本期手机版和朗读音频的二维码</span></aside>
-    <p class="reader-folio">1</p></section>`
-  const page2 = `<section class="reader-page">${RUNNING(issue, '科学与自然')}
-    ${article(byId.science)}
-    <section class="reading-discourse"><div class="heading-lead"><h4>篇章结构</h4></div>${byId.science.structure.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</section>
-    ${longSentence(byId.science.longSentence)}
-    <p class="reader-folio">2</p></section>`
-  const rows = chartRows
-  const page3 = `<section class="reader-page">${RUNNING(issue, '人物与文化')}
-    <div class="reader-pair">${article(byId.people, { short: true })}${article(byId.culture, { short: true })}</div>
-    <section class="reader-chart">
-      <div><p class="reader-kicker">读图　人与社会</p><h2 class="reader-headline" lang="en">${escapeHtml(issue.chart.title)}</h2>${chart(issue.chart, rows)}
-        <p class="reader-words">Data: UNESCO (1957) and other sources, processed by Our World in Data (CC BY 4.0). Redrawn by 獭石周读.</p></div>
-      <div><p class="chart-caption" lang="en">${issue.chart.caption.map(escapeHtml).join(' ')}</p>
-        <p class="reader-think"><span class="inline-label">想一想</span><span lang="en">${escapeHtml(issue.chart.think)}</span></p></div>
-    </section>
-    <p class="reader-folio">3</p></section>`
-  const page4 = `<section class="reader-page">${RUNNING(issue, '练习与答案')}
-    <div class="reader-columns">
+  const sources = [...issue.articles.map((a) => ({ ...a.source, title: a.title, column: a.column })), { ...issue.chart.source, title: issue.chart.title, column: '读图' }]
+  return `<div class="reader-columns${news ? ' reader-columns--3' : ''}">
       <section class="reader-exercise"><p class="reader-kicker">语法填空　取自本期头条</p>
         <p class="writing-task">阅读下面短文，在空白处填入 1 个适当的单词或括号内单词的正确形式。</p>
         <div class="exercise-passage" lang="en">${exerciseHtml}</div></section>
       <section class="reader-exercise"><p class="reader-kicker">本期词块</p>
         <ul class="chunk-list">${issue.chunks.map((c) => `<li class="chunk-item"><b>${escapeHtml(c.en)}</b> ${escapeHtml(c.zh)}</li>`).join('')}</ul></section>
-      <section class="reader-exercise"><p class="reader-kicker">微写作　${escapeHtml(issue.writing.kind)}　${escapeHtml(issue.writing.length)}</p>
+      ${dropWriting ? '' : `<section class="reader-exercise"><p class="reader-kicker">微写作　${escapeHtml(issue.writing.kind)}　${escapeHtml(issue.writing.length)}</p>
         <p class="writing-task">${escapeHtml(issue.writing.prompt)}</p>
-        <p class="writing-task" lang="en"><span class="inline-label">开头</span>${escapeHtml(issue.writing.starter)}</p></section>
+        <p class="writing-task" lang="en"><span class="inline-label">开头</span>${escapeHtml(issue.writing.starter)}</p></section>`}
       <section class="reader-exercise reader-answers"><p class="reader-kicker">答案</p>
         <p>语法填空：${exercise.answers.map((a) => `${a.no} <b>${escapeHtml(a.answer)}</b>`).join('　')}</p>
         <p>本期是样刊，没有上期答案；正式刊期的答案印在下一期这一栏。</p></section>
     </div>
+    ${chart || ''}
     <section class="credits"><p class="reader-kicker">出处与授权</p>
       ${sources.map((s) => `<p class="credit-item"><b>${escapeHtml(s.column)}　</b><span lang="en">${escapeHtml(s.title)}</span>：${s.column === '读图' ? '按数据重绘自' : '改写自'} ${escapeHtml(s.outlet)}《<span lang="en">${escapeHtml(s.originalTitle)}</span>》，${escapeHtml(s.authors)}，${escapeHtml(s.published)}，${escapeHtml(s.url)}　<span class="credit-license">${escapeHtml(s.license)}</span>　${escapeHtml(s.changes)}</p>`).join('')}
-      <p class="credit-item">本期不含时政内容。自写部分（练习、微写作、词汇栏、长难句解析）老师可为本班复印。改写稿按原授权署名；VOA 内容为公有领域。</p>
-    </section>
-    <p class="reader-folio">4</p></section>`
+      <p class="credit-item">本期不含时政内容。自写部分（练习、微写作、词汇栏、导读、长难句解析）老师可为本班复印。改写稿按原授权署名；VOA 内容为公有领域。</p>
+    </section>`
+}
 
-  const pages = [page1, page2, page3, page4]
-  const body = a3
+// 读本式侧栏：每条词注对齐它在正文里第一次出现的那一行，对不齐（前一条还没完）就往下顺延，
+// 不重叠。出 PDF 前在打印媒体下调用一次；手机上侧栏在文后，不对齐。
+const ALIGN_SCRIPT = `<script>
+window.alignGlosses = function () {
+  for (const book of document.querySelectorAll('.reader-book')) {
+    const side = book.querySelector('.reader-side')
+    const items = [...side.querySelectorAll('.glossary-item')]
+    const stacked = getComputedStyle(book).display !== 'grid'
+    for (const item of items) item.style.top = ''
+    side.style.minHeight = ''
+    if (stacked) continue
+    const origin = side.getBoundingClientRect().top
+    let floor = 0
+    for (const item of items) {
+      const term = book.querySelector('.reader-term[data-term="' + item.dataset.term + '"]')
+      const want = term ? term.getBoundingClientRect().top - origin : floor
+      const top = Math.max(want, floor)
+      item.style.top = top + 'px'
+      floor = top + item.getBoundingClientRect().height + 3
+    }
+    const legend = side.querySelector('.glossary-legend')
+    if (legend) { legend.style.top = floor + 'px'; floor += legend.getBoundingClientRect().height }
+    side.style.minHeight = floor + 'px'
+  }
+}
+addEventListener('load', () => document.fonts.ready.then(window.alignGlosses))
+</script>`
+
+export function renderReaderHtml({ issue, chartRows, fontBase, layout = 'v0', imposition = 'a4', options = {} }) {
+  const a3 = imposition === 'a3'
+  const spec = READER_LAYOUTS[layout]
+  if (!spec) throw new Error(`没有这个版型：${layout}`)
+  const byId = Object.fromEntries(issue.articles.map((a) => [a.id, a]))
+  const exercise = buildExercise(issue)
+  const extras = layout !== 'v0'
+  const chart = chartBlock(issue, chartRows, extras)
+  const masthead = `<header class="reader-masthead"><h1 class="reader-title">${escapeHtml(issue.product)}</h1>
+      <p class="reader-issue">${escapeHtml(issue.issue)}　${escapeHtml(issue.date)}<span class="reader-tier">${escapeHtml(issue.tier)}</span>　${escapeHtml(issue.tierNote)}</p>
+      <p class="reader-contents"><span class="inline-label">本期</span>${escapeHtml(issue.contents)}</p>
+      <div class="title-rule"></div></header>`
+  const chartOnPage4 = Boolean(options.chartOnPage4)
+  const body = {
+    'front-below': () => `${masthead}${article(byId.lead, { mode: 'below', extras })}${qr}`,
+    'front-news': () => `${masthead}${article(byId.lead, { mode: 'news' })}${qr}`,
+    'front-book': () => `${masthead}${article(byId.lead, { mode: 'book' })}${options.dropFrontQr ? '' : qr}`,
+    'science-below': () => `${article(byId.science, { mode: 'below', extras })}${structure(byId.science)}${longSentence(byId.science.longSentence)}`,
+    'science-news': () => `${article(byId.science, { mode: 'news' })}<div class="reader-columns">${structure(byId.science)}${longSentence(byId.science.longSentence)}</div>`,
+    'science-book': () => `${article(byId.science, { mode: 'book' })}<div class="reader-after">${structure(byId.science)}${longSentence(byId.science.longSentence)}</div>`,
+    'pair-below': () => `<div class="reader-pair">${article(byId.people, { mode: 'below', short: true, extras })}${article(byId.culture, { mode: 'below', short: true, extras })}</div>${chartOnPage4 ? '' : chart}`,
+    'pair-news': () => `<div class="reader-columns reader-columns--3">${article(byId.people, { mode: 'news', short: true })}${article(byId.culture, { mode: 'news', short: true })}</div>${chartOnPage4 ? '' : chart}`,
+    'pair-book': () => `${article(byId.people, { mode: 'book', short: true })}${article(byId.culture, { mode: 'book', short: true })}${chartOnPage4 ? '' : chart}`,
+    exercise: () => exercisePage(issue, exercise, { chart: chartOnPage4 ? chart : '', dropWriting: options.dropWriting }),
+    'exercise-news': () => exercisePage(issue, exercise, { news: true, chart: chartOnPage4 ? chart : '', dropWriting: options.dropWriting }),
+  }
+  const columns = ['头条', '科学与自然', '人物与文化', '练习与答案']
+  const pages = spec.pages.map((key, i) => `<section class="reader-page reader-page--${key.split('-').at(-1)}">${RUNNING(issue, i === 3 && chartOnPage4 ? '练习、读图与答案' : columns[i])}
+    ${body[key]()}
+    <p class="reader-folio">${i + 1}</p></section>`)
+  const doc = a3
     ? `<div class="a3-sheet">${pages[3]}${pages[0]}</div><div class="a3-sheet">${pages[1]}${pages[2]}</div>`
     : pages.join('')
   return {
@@ -157,8 +256,8 @@ export function renderReaderHtml({ issue, chartRows, fontBase, imposition = 'a4'
     html: `<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(`${issue.product} ${issue.issue}`)}</title>
+<title>${escapeHtml(`${issue.product} ${issue.issue} ${spec.name}`)}</title>
 <style>${readerStyles({ fontBase, a3 })}</style></head>
-<body><main class="reader${a3 ? ' reader--a3' : ''}">${body}</main></body></html>`,
+<body><main class="reader reader--${layout}${a3 ? ' reader--a3' : ''}">${doc}</main>${ALIGN_SCRIPT}</body></html>`,
   }
 }

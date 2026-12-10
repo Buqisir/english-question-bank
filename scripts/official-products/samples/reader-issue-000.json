@@ -30,7 +30,8 @@
         {
           "word": "cue",
           "ipa": "/kjuː/",
-          "gloss": "提示，信号"
+          "gloss": "提示，信号",
+          "match": "cues"
         },
         {
           "word": "melatonin",
@@ -55,7 +56,8 @@
         {
           "word": "snap at",
           "ipa": "/snæp æt/",
-          "gloss": "对……发火、厉声说话"
+          "gloss": "对……发火、厉声说话",
+          "match": "snap at"
         },
         {
           "word": "immune system",
@@ -85,7 +87,8 @@
         "licenseEvidence": "文末：This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY).",
         "changes": "节选改写：压缩到约 340 词，改写句子，删去参考文献和图表；事实未增加。"
       },
-      "think": "Which of the habits in the last paragraph would be easiest for you to start this week? Why?"
+      "think": "Which of the habits in the last paragraph would be easiest for you to start this week? Why?",
+      "ledeZh": "为什么青少年晚上不困、早上起不来？身体里的“钟”在悄悄往后拨。"
     },
     {
       "id": "science",
@@ -142,12 +145,14 @@
         {
           "word": "rover",
           "ipa": "/ˈrəʊvə/",
-          "gloss": "（行星）探测车"
+          "gloss": "（行星）探测车",
+          "match": "rovers"
         },
         {
           "word": "react with",
           "ipa": "/riˈækt wɪð/",
-          "gloss": "与……发生化学反应"
+          "gloss": "与……发生化学反应",
+          "match": "react with"
         }
       ],
       "source": {
@@ -168,7 +173,8 @@
         "第 3 段 研究方法：多艘探测器和火星车的数据，加上实验室里自制的火星尘。",
         "第 4–5 段 发现的意义：火星曾有液态水，可能适合生命。",
         "第 6 段 研究者的保留：还要等真正的火星样本来验证。"
-      ]
+      ],
+      "ledeZh": "火星为什么是红的？一种像铁锈的矿物给出了答案，也透露出火星曾经有水。"
     },
     {
       "id": "people",
@@ -186,7 +192,8 @@
         {
           "word": "glider",
           "ipa": "/ˈɡlaɪdə/",
-          "gloss": "滑翔机"
+          "gloss": "滑翔机",
+          "match": "gliders"
         },
         {
           "word": "fame",
@@ -205,7 +212,8 @@
         "licenseEvidence": "文末：Marilyn Rice Christiano wrote this story for VOA Learning English. John Russell adapted it. 版权声明（6021 页）第 1 条：All text, audio and video material produced exclusively by the Voice of America is in the public domain，须署 VOA；AP、AFP、Reuters 材料除外。",
         "changes": "节选改写：约 170 词，只保留原文已有的事实。"
       },
-      "think": "Few newspapers reported the first flights. Why do you think that was?"
+      "think": "Few newspapers reported the first flights. Why do you think that was?",
+      "ledeZh": "1903 年的那 12 秒，人类第一次坐着有发动机的飞机离开地面。"
     },
     {
       "id": "culture",
@@ -227,12 +235,14 @@
         {
           "word": "ferment",
           "ipa": "/fəˈment/",
-          "gloss": "发酵"
+          "gloss": "发酵",
+          "match": "fermenting"
         },
         {
           "word": "pickle",
           "ipa": "/ˈpɪkl/",
-          "gloss": "腌制"
+          "gloss": "腌制",
+          "match": "pickling"
         },
         {
           "word": "contemporary",
@@ -251,7 +261,8 @@
         "licenseEvidence": "页脚：This site is licensed as Creative Commons Attribution 3.0。文中照片注明 Used with permission，本刊未用照片。",
         "changes": "节选改写访谈中谈食物与传统的部分，约 160 词；未用涉及历史和政治的段落。"
       },
-      "think": "Which dish in your family carries a memory? Describe it in two or three sentences."
+      "think": "Which dish in your family carries a memory? Describe it in two or three sentences.",
+      "ledeZh": "一位厨师说：菜谱传下来的不只是做法，还有一家人的记忆。"
     }
   ],
   "chart": {
@@ -277,7 +288,8 @@
       "licenseEvidence": "OWID FAQ：自制图表和 “processed by Our World in Data” 的数据按 CC BY 发布；多数原始数据来自 WHO、UN 等第三方，须另看其条款。本刊按 OWID 的 CSV 自己重绘，未用 OWID 图片。UNESCO 原始数据条款上线前要核。",
       "changes": "按 OWID 的世界序列重绘为折线；1960 年前是历史估计，和 1975 年后的年度数据口径不同，图上分两段画。"
     },
-    "think": "What happened to the literacy rate between 1960 and 1980? What might explain it?"
+    "think": "What happened to the literacy rate between 1960 and 1980? What might explain it?",
+    "ledeZh": "两百年里，世界上能读会写的成年人从八分之一变成了将近九成。"
   },
   "exercise": {
     "fromArticle": "lead",
