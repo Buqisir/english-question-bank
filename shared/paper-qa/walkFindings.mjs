@@ -40,13 +40,20 @@ export function routeOf(ruleId) {
   return hit ? { rootCause: hit[1], route: hit[2] } : { rootCause: 8, route: 'owner' }
 }
 
-// 「an 46 . It」: the space sits between a blank's number and the mark. The source has no such
-// space (repair thread 2026-12-10, 2020 浙江 1 月卷), so the blank renderer adds it: a code ticket.
-// Only when every spaced mark in the excerpt follows a number, so a real one beside it still counts.
-function blankNumberSpacing(row) {
-  if (row.ruleId !== 'T3.space-before-punctuation') return false
-  const spaced = [...String(row.excerpt ?? '').matchAll(/(\S*) +[.,;!?](?=\s|$)/gu)]
+// A space between a blank's number and the mark after it (「an 46 . It」, 「36 .」).
+// - In PDF text it is an extraction artifact: pdftotext reads the blank's underline after the
+//   number as a space, while the page shows the mark right after the line (太原二模 p8, 2026-12-10).
+//   The web text reads the same Canonical data, so a real space is still caught there.
+// - In web text it is the data: the Canonical inline after the blank starts with 「 .」
+//   (2020 浙江 1 月卷 46/52). Standard §6 forbids a renderer adding or hiding text spaces, so it is
+//   an ordinary T3 repair of the paper, not a code ticket.
+const PDF_SOURCES = new Set(['largeComplete', 'largeNoListening', 'economy8', 'answerOnly'])
+export function blankNumberSpacedExcerpt(excerpt) {
+  const spaced = [...String(excerpt ?? '').matchAll(/(\S*) +[.,;!?](?=\s|$)/gu)]
   return spaced.length > 0 && spaced.every((match) => /^\d{1,3}$/u.test(match[1]))
+}
+function pdfBlankNumberSpacing(row) {
+  return row.ruleId === 'T3.space-before-punctuation' && PDF_SOURCES.has(row.source) && blankNumberSpacedExcerpt(row.excerpt)
 }
 
 // Known false positives, dropped before routing.
@@ -70,7 +77,8 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
   const byKey = new Map()
   for (const row of rows || []) {
     if (!row?.ruleId || !['fail', 'candidate'].includes(row.level) || exempt(row)) continue
-    const { rootCause, route } = blankNumberSpacing(row) ? { rootCause: 5, route: 'code-ticket' } : routeOf(row.ruleId)
+    if (pdfBlankNumberSpacing(row)) continue
+    const { rootCause, route } = routeOf(row.ruleId)
     const finding = {
       ruleId: row.ruleId, level: row.level, source: row.source, excerpt: row.excerpt ?? null,
       rootCause,

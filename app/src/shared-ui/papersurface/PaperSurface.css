@@ -644,9 +644,6 @@ button.ps-paper-blank.ps-paper-blank--clickable {
   display: block;
 }
 
-.ps-option-list--one_column .ps-option-label {
-  margin-right: 6px;
-}
 
 .ps-option-label {
   font-weight: 700;

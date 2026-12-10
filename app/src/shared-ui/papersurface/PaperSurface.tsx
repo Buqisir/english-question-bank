@@ -1844,6 +1844,9 @@ function PaperSurfaceOptionList({
               : undefined}
           >
             <span className="ps-option-label">{opt.label}.</span>
+            {/* A real space, not a margin: copied text and screen readers get
+                「A. Trendy」, and the gap equals the flex layouts' (§5). */}
+            {' '}
             <span className="ps-option-text">
               {opt.canonicalContent
                 ? opt.canonicalContent.map((inline) => (

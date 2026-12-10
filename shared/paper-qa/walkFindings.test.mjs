@@ -69,12 +69,14 @@ test('a repair round is judged by the earlier repair items and any new paper-own
   assert.deepEqual(diff.regressions.map((key) => key.split('|')[0]), ['T3.space-before-punctuation'])
 })
 
-test('a space between a blank number and its mark is the blank renderer, not the paper', () => {
+test('a blank number spaced from its mark: PDF extraction artifact dropped, web text repaired', () => {
   const report = buildWalkFindings({ paperId: 'p', rows: [
+    { ruleId: 'T3.space-before-punctuation', level: 'fail', source: 'largeComplete', excerpt: 'thers: 36 . But if you over' },
+    { ruleId: 'T3.space-before-punctuation', level: 'fail', source: 'economy8', excerpt: 'heir 44 , the garden beco' },
+    { ruleId: 'T3.space-before-punctuation', level: 'fail', source: 'largeComplete', excerpt: 'he looked at him , and said so' },
     { ruleId: 'T3.space-before-punctuation', level: 'fail', source: '网页', excerpt: 's story as an 46 . It reminds her ' },
-    { ruleId: 'T3.space-before-punctuation', level: 'fail', source: '网页', excerpt: 'he looked at him , and said so' },
   ] })
-  assert.deepEqual(report.findings.map((f) => f.route).sort(), ['code-ticket', 'repair'])
+  assert.deepEqual(report.findings.map((f) => `${f.source}:${f.route}`).sort(), ['largeComplete:repair', '网页:repair'])
 })
 
 test('renderer spacing and known false positives do not reach repair (太原二模 2026-12-10)', () => {

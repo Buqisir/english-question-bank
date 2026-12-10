@@ -37,6 +37,7 @@ function dictionaryWords() {
   }
   return dictionary
 }
+import { blankNumberSpacedExcerpt } from '../../shared/paper-qa/walkFindings.mjs'
 
 export const PAPER_QA_VERSION = 'import-paper-qa-v1'
 export const PAPER_QA_REPORT = 'paper-qa.json'
@@ -224,7 +225,14 @@ const CODE_ISSUES_FILE = path.resolve(import.meta.dirname, 'paper-qa-code-issues
 export function readCodeIssues(file = CODE_ISSUES_FILE) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).codeIssues : []
 }
+// pdftotext reads a blank's underline as a space before the mark after it (「36 .」); the page
+// shows none, and the web walk checks the same Canonical data, so a real space is caught there.
+const PDF_BLANK_NUMBER_ARTIFACT = { ruleId: 'T3.space-before-punctuation', reason: 'PDF 抽文字把空位下划线读成空格（「36 .」），页面上没有；真空格由网页走查查' }
 export function codeIssueOf(issue, codeIssues = readCodeIssues()) {
+  if (issue.ruleId === 'T3.space-before-punctuation' && issue.products?.length
+    && issue.products.every((entry) => !['data', 'listening'].includes(entry.product)) && blankNumberSpacedExcerpt(issue.excerpt)) {
+    return PDF_BLANK_NUMBER_ARTIFACT
+  }
   return codeIssues.find((entry) => entry.ruleId === issue.ruleId
     && (!entry.products || issue.products.every(({ product }) => entry.products.includes(product)))) ?? null
 }
@@ -257,5 +265,6 @@ export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues(
     `排版自检：须处理 ${open.length} 处，已表态 ${decidedCount} 处，全站代码问题 ${site.length} 处（已登记，不拦），候选 ${candidates.length} 处`
       + (report.skipped?.length ? `；跳过（缺文件或不是 PDF）：${report.skipped.join('、')}` : ''),
     ...grouped(open), ...(candidates.length ? ['候选（不拦送审，请逐条看）：', ...grouped(candidates)] : []),
+    ...(site.length ? [`全站代码问题（渲染代码统一修，不拦送审、不用表态）：${[...new Set(site.map((issue) => issue.ruleId))].join('、')}`] : []),
   ].join('\n') }
 }
