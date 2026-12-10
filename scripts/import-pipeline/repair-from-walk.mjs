@@ -21,7 +21,7 @@ import { applyMaterializationParagraphJoinPlan, planMaterializationParagraphJoin
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import {
-  SPELLING_RULE, TEXT_REPAIR_RULES, optionPunctuationEdits, spellingEdit, planReviewTextEdits, rebindDigests,
+  SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs,
 } from './lib-text-repair.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -65,7 +65,7 @@ export function classifyFindings(report) {
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
-    else if (ruleId === SPELLING_RULE) spelling.push(finding)
+    else if (SPELLING_RULES.has(ruleId)) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)

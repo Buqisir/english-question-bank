@@ -146,6 +146,10 @@ export function optionPunctuationEdits(review, prefix) {
 // one place of the source text (the excerpt picks among repeats). Answers and listening transcripts
 // are never touched here.
 export const SPELLING_RULE = 'T8.unknown-word'
+// The walk's candidate-level variant: a Title-case word the dictionary does not know whose lower-case
+// form is one letter from a common word (Ilustrated → Illustrated). One letter only, case kept.
+export const CAPITALIZED_SPELLING_RULE = 'T8.unknown-capitalized-word'
+export const SPELLING_RULES = new Set([SPELLING_RULE, CAPITALIZED_SPELLING_RULE])
 
 function editDistance(a, b) {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
@@ -161,14 +165,22 @@ function editDistance(a, b) {
 
 export function spellingEdit(review, finding) {
   const { word, suggestions } = finding.detail ?? {}
+  const ruleId = SPELLING_RULES.has(finding.ruleId) ? finding.ruleId : SPELLING_RULE
   if (typeof word !== 'string' || !word || !Array.isArray(suggestions)) return { reason: '走查没给出错词和建议' }
   if (suggestions.length !== 1) {
     return { reason: suggestions.length ? `词典建议不止一个（${suggestions.join('、')}），要看原图选，交人工` : '词典没有建议' }
   }
   const [after] = suggestions
-  // A capitalised word may be a name the dictionary does not know (Matmata): a person looks.
-  if (/^\p{Lu}/u.test(word) || /^\p{Lu}/u.test(after)) return { reason: '首字母大写的词可能是专名，交人工看' }
   const distance = editDistance(word.toLowerCase(), after.toLowerCase())
+  if (ruleId === CAPITALIZED_SPELLING_RULE) {
+    // Only Title case on both sides, same first letter, one letter apart: a name stays a person's call.
+    if (!/^\p{Lu}\p{Ll}+$/u.test(word) || !/^\p{Lu}\p{Ll}+$/u.test(after) || word[0] !== after[0] || distance !== 1) {
+      return { reason: '大写开头的词只修首字母相同、只差一个字母的，这处交人工看' }
+    }
+  } else if (/^\p{Lu}/u.test(word) || /^\p{Lu}/u.test(after)) {
+    // A capitalised word may be a name the dictionary does not know (Matmata): a person looks.
+    return { reason: '首字母大写的词可能是专名，交人工看' }
+  }
   if (!isSpellingTokenCorrection(word, after) || distance === 0 || distance > 2) {
     return { reason: '建议改动超过两个字母，不像识别错字' }
   }
@@ -184,7 +196,7 @@ export function spellingEdit(review, finding) {
     return { reason: chosen.length || hits.length > 1 ? '这个错词在源稿里出现不止一处，前后文定不了是哪一处' : '走查标的那一处和源稿前后文对不上' }
   }
   const [{ target, start }] = chosen
-  const edit = { ruleId: SPELLING_RULE, start, before: word, after, category: 'spelling', certainty: 'unambiguous',
+  const edit = { ruleId, start, before: word, after, category: 'spelling', certainty: 'unambiguous',
     reason: `识别错字：${word} 应为 ${after}（词典核对）。` }
   if (target.corrections.some(existing => overlaps(edit, existing))) return { reason: '这一处已有更正' }
   return { pointer: target.jsonPointer, edit }

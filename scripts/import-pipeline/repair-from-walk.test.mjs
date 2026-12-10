@@ -226,6 +226,17 @@ test('T8 spelling: one suggestion, a small whole-word change, one place in the s
   ok(/已有更正/u.test(spellingEdit(review, finding('uique', ['unique'])).reason))
 })
 
+test('T8 capitalized: Title case, same first letter, one letter apart; names still go to a person', async () => {
+  const { spellingEdit } = await import('./lib-text-repair.mjs')
+  const review = { targets: [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before: '"Wonderland Ilustrated" opens in Matmata.', corrections: [] }] }
+  const finding = (word, suggestions) => ({ ruleId: 'T8.unknown-capitalized-word', excerpt: '', detail: { word, suggestions } })
+  const fixed = spellingEdit(review, finding('Ilustrated', ['Illustrated']))
+  deepStrictEqual([fixed.edit.ruleId, fixed.edit.start, fixed.edit.after, fixed.edit.category], ['T8.unknown-capitalized-word', 12, 'Illustrated', 'spelling'])
+  ok(/只差一个字母/u.test(spellingEdit(review, finding('Matmata', ['Mamaata'])).reason))
+  ok(/只差一个字母/u.test(spellingEdit(review, finding('Ilustrated', ['illustrated'])).reason))
+  ok(/只差一个字母/u.test(spellingEdit(review, finding('Ilustrated', ['ILLUSTRATED'])).reason))
+})
+
 test('a spelling edit that loses to an overlapping mark fix is not counted fixed', async () => {
   const { spellingEdit, planReviewTextEdits } = await import('./lib-text-repair.mjs')
   const review = { schemaVersion: 'source-text-review-v5', targets: [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before: 'It is uique,and old.', corrections: [], decision: 'unchanged' }] }
