@@ -181,7 +181,7 @@ function writePaper(root, paperId, { title = paperId, sourceType = '高考真题
     questions[questionId] = { questionId, questionNo: entry.no, groupId, stem: String(entry.no) }
     answers[questionId] = { questionId, answer: entry.answer }
     analysisBlanks[questionId] = { blankNo: entry.no, answer: entry.answer.split('/')[0], facetKey: entry.facetKey ?? 'grammar-fill.no-hint.preposition',
-      hint: entry.hint ?? null, reason: `解析 ${entry.no}`, evidence: entry.evidence ?? [],
+      hint: entry.hint ?? null, reason: `解析 ${entry.no}`, evidence: entry.evidence ?? [], teachingNote: '旧格式教学提示',
       similarityProfile: { route: entry.route ?? 'fixed-collocation', features: [] } }
   }
   writeFileSync(path.join(base, 'paper-asset.json'), JSON.stringify({
@@ -298,6 +298,7 @@ test('routes: off by default (404); members see only QC-ready items and never th
     assert.equal(wrong.payload.correct, false)
     assert.deepEqual(wrong.payload.answers, ['by', 'at'])
     assert.equal(wrong.payload.reason, '解析 57')
+    assert.ok(!JSON.stringify(wrong.payload).includes('教学提示') && !('teachingNote' in wrong.payload), '不出教学提示（Owner 12-10 13:09 PT）')
     const right = await call(store, 'POST', '/api/grammar-single-blank/check', { body: { itemId: target.itemId, response: ' AT ' } })
     assert.equal(right.payload.correct, true)
 
