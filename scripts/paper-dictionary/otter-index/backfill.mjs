@@ -150,7 +150,9 @@ for (let at = 0; at < judged.length && sample.length < Number(values.sample); at
 const legacyRatio = expected.size ? found / expected.size : 1
 const close = (a = 0, b = 0) => Math.abs(a - b) <= Math.max(2, 0.05 * Math.max(a, b))
 const sampleOff = sample.filter(item => !close(item.legacyInIndexedPapers.expected, item.legacyInIndexedPapers.found))
-const passed = !result.error && result.failed === 0 && result.indexed + result.skipped > 0 && legacyRatio >= 0.95 && sampleOff.length === 0
+// 至少建成一份卷，且没有读不出来而跳过的卷（资产目录配错时整库会空着「通过」）。
+const indexedPapers = check.db.prepare("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'indexed'").get().n
+const passed = !result.error && result.failed === 0 && result.skipped === 0 && indexedPapers > 0 && legacyRatio >= 0.95 && sampleOff.length === 0
 if (values.enable && passed) check.setMeta('index_enabled', '1')
 console.log(JSON.stringify({
   filePath, passed, enabled: Boolean(values.enable && passed), legacyRatio, sampleOff: sampleOff.map(item => item.entryId), seconds: Math.round((Date.now() - started) / 1000), reconcile: result,

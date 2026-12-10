@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite'
 // 獭獭词典出现索引（方案第 1 期，2026-12-10）。独立的 otter.sqlite：出现位置、计数可由已发布的卷
 // 重新算出；判义结果 sense_annotation 按锚点保存，重建索引不丢。接口口径见
 // docs/cuts/otter-index/contract.md。表设计不用 SQLite 特有类型，以后可原样搬到 Postgres。
-export const OTTER_INDEX_SCHEMA = 'otter-index-v1'
+export const OTTER_INDEX_SCHEMA = 'otter-index-v2'
 export const GROUP_TYPES = Object.freeze(['reading', 'cloze', 'grammarFill', 'sevenChoices', 'listening', 'writing',
   'errorCorrection', 'other'])
 const RECENT_YEARS = 5
