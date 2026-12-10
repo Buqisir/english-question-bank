@@ -77,8 +77,10 @@ export function readSourceReferencePublication({ db, paperAssetsDir, consumption
     const instructionCorrections = documents.filter(document => document.inputKey === 'listening_instruction_correction')
     if (instructionCorrections.length > 1) reject('听力指令更正身份不唯一')
     if (instructionCorrections.length) {
-      materialization = applyListeningInstructionCorrection(materializationBytes, decoded(instructionCorrections[0]),
-        playback, materialization).materialization
+      try {
+        materialization = applyListeningInstructionCorrection(materializationBytes, decoded(instructionCorrections[0]),
+          playback, materialization).materialization
+      } catch { reject('听力指令更正无法回放') }
     }
   } else {
     const packages = documents.filter(document => document.inputKey === 'nck1_analyzed_package_manifest')
