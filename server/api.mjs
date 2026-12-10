@@ -140,8 +140,9 @@ const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
 // 听力省流量 Opus 音轨（F2）：同在 listening-rec 下，随整目录备份。开关默认关，打开要 Owner 点头。
 const listeningRenditionsDir = path.join(listeningRecLabelsDir, 'renditions')
 const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
-// 语法单空题库：题目每次从发布文件现切，这里只放预制质检结果（可重做，删了只是回到待质检）。
-const grammarSingleBlankDir = process.env.QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT || path.join(rootDir, 'data/grammar-single-blank')
+// 语法单空题库：题目从发布文件切进内存索引，这里只放预制质检结果 qc-v1.json（原子写入）。放在听力推荐标签目录的子目录里，
+// scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），和连读标注同一种放法，不用另改备份脚本。
+const grammarSingleBlankDir = process.env.QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT || path.join(listeningRecLabelsDir, 'grammar-single-blank')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
@@ -181,6 +182,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
     similarVectorStore.rewarm()
     teachingFacetIndex.invalidate()
     paperSurfaceAnalysisAvailability.invalidate()
+    grammarSingleBlankStore.invalidate()
   },
 })
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
