@@ -130,7 +130,7 @@ function submit({ request, context, input }) {
   if (!result.merged && keepsakeEligible(context)) {
     const timeZone = requestTimeZone(request)
     const now = new Date()
-    const granted = grantKeepsakeWithContext(context, userId, scallopGrant(report, keepsakeDay(now, timeZone)), { now, timeZone })
+    const granted = grantKeepsakeWithContext(context, userId, scallopGrant({ ...report, paperTitle: input?.paperTitle }, keepsakeDay(now, timeZone)), { now, timeZone })
     if (granted.granted) keepsake = { kind: granted.kind }
   }
   return { ...result, keepsake }
