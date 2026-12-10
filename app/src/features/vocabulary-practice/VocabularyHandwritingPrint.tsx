@@ -1,5 +1,6 @@
 import type { VocabularyHandwritingEntry } from './VocabularyHandwritingSelector'
 import type { VocabularyHandwritingMode } from '../../services/vocabulary'
+import { normalizeCopybookText } from '../../../../shared/copybook/copybookFonts.mjs'
 
 export const HANDWRITING_PRINT_ENTRIES_PER_PAGE = 7
 export const HANDWRITING_SINGLE_ENTRIES_PER_PAGE = 10
@@ -24,7 +25,7 @@ function HandwritingGuide({ word, tone, meaning }: {
     <div className={`vocabulary-handwriting-guide is-${tone}`}>
       {meaning && <span className="vocabulary-handwriting-meaning">{meaning}</span>}
       <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
-      {word && <strong>{word}</strong>}
+      {word && <strong>{normalizeCopybookText(word)}</strong>}
     </div>
   )
 }

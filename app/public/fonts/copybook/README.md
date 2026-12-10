@@ -27,10 +27,16 @@ Owner 2026-12-10 定：字帖（原「练字纸」）用两款自带 MIT 声明�
 - unitsPerEm 2048；hhea 上伸 1716、下伸 −420、lineGap 0（OS/2 typo/win 相同）。
 - 两款的 408 个码位前进宽度完全相同，排版可共用一张宽度表。
 - 字母和数字的前进宽度与旧舒窈衡水体完全相同；标点比旧字体窄。
-- 不含 U+00A0（不换行空格）、ß、æ、ø、™、连字 fi/fl 等，排版时不要依赖它们。
+- 有：基本拉丁、é è ê ë ï î ô ö ü ç à â ñ 等常用带符号字母、弯引号 ‘ ’ “ ”、– —、…、•。
+- 缺字（两款相同）：U+00A0 不换行空格、U+2009 细空格、U+202F 窄不换行空格、
+  ¡ ¢ ª ¯ ± ² ³ µ ¹ º ¼ ½ ¾ ¿ Æ Ð Ø Þ ß æ ð ø þ、Œ œ、™、连字 ﬁ ﬂ。
+- 缺字处理（字帖统一，`shared/copybook/copybookFonts.mjs`）：排版前用 `normalizeCopybookText`
+  把三种空白换成普通空格；其余缺字回退到斜体无衬线（`COPYBOOK_FALLBACK_STACK`，元素设
+  `font-style: italic`，`@font-face` 对每款同时登记 normal 和 italic，衡水体本身不会被再斜一次）。
 
 ## 使用
 
+- 键名、CSS 名、URL 前缀和字体栈：`shared/copybook/copybookFonts.mjs`。
 - 浏览器：`/fonts/copybook/hengshui-gel.woff2`（静态资源，不需登录），或引用本目录的 `fonts.css`。
 - 服务端读字节：`new URL('../app/public/fonts/copybook/hengshui-gel.woff2', import.meta.url)`
   （写法同 `server/paper-fonts.mjs`）。Chromium 直接认 woff2。
