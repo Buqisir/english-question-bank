@@ -70,12 +70,14 @@ for (const name of existsSync(occurrencesDir) ? readdirSync(occurrencesDir).filt
       const target = moves[row.senseId]
       if (target === null) { dropped++; return [] }
       moved++
-      return [{ ...row, senseId: target, entryId: target.split('#')[0] }]
+      return [{ ...row, senseId: target, entryId: target.split('#')[0], moved: true }]
     })
     .map(row => ({ paperId: row.paperId, groupId: row.groupId, locator: row.paragraphId ?? row.questionId,
       sentence: row.sentence, start: row.start, end: row.end, entryId: row.entryId, senseId: row.senseId,
-      surface: row.surface ?? null, blockHash: row.blockHash ?? null }))
-  legacy += index.writeSenseAnnotations(rows, { source: 'legacy', recompute: false }).accepted
+      surface: row.surface ?? null, blockHash: row.blockHash ?? null, moved: row.moved === true }))
+  // Re-homed annotations keep their own source until reviewed (not neighbour training samples).
+  legacy += index.writeSenseAnnotations(rows.filter(row => !row.moved), { source: 'legacy', recompute: false }).accepted
+  legacy += index.writeSenseAnnotations(rows.filter(row => row.moved), { source: 'legacy-moved', recompute: false }).accepted
 }
 index.close()
 console.error(`旧标注 ${legacy} 条已迁入（改挂 ${moved}，作废 ${dropped}）`)
@@ -92,7 +94,7 @@ service.stop()
 
 // 3. 报告：旧标注套回比例；抽样词条新旧计数对比（git 词条 counts 是旧口径）
 const check = openOtterIndex({ filePath })
-const applied = check.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE sense_source = 'legacy'").get().n
+const applied = check.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE sense_source IN ('legacy', 'legacy-moved')").get().n
 const papersWithLegacy = check.db.prepare('SELECT COUNT(DISTINCT paper_id) AS n FROM sense_annotation').get().n
 const missingPapers = check.db.prepare(`SELECT DISTINCT a.paper_id FROM sense_annotation a
   LEFT JOIN paper_index p ON p.paper_id = a.paper_id WHERE p.paper_id IS NULL`).all().map(row => row.paper_id)

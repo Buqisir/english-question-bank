@@ -328,7 +328,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 
   // rows: [{ paperId, blockKey | (groupId + locator), sentence, start, end, entryId, senseId, blockHash? }]
   function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true } = {}) {
-    if (!['agent', 'neighbor', 'single-sense', 'editor', 'legacy'].includes(source)) throw new TypeError(`unknown annotation source ${source}`)
+    if (!['agent', 'neighbor', 'single-sense', 'editor', 'legacy', 'legacy-moved'].includes(source)) throw new TypeError(`unknown annotation source ${source}`)
     const accepted = []
     const rejected = []
     const touched = new Set()
