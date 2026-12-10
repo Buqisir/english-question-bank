@@ -310,15 +310,16 @@ export async function exportPaperProductPdf(paperId: string, edition: FrozenPape
 }
 
 /** 练习用答题卡（2026-12-10）：按这份卷的题号、选项数和写作题现排的 A4 答题卡，不含答案。 */
-export function paperAnswerSheetUrl(paperId: string, sourceAssetVersion?: number | null, listening: 'with' | 'without' | 'auto' = 'auto') {
+export function paperAnswerSheetUrl(paperId: string, sourceAssetVersion?: number | null, listening: 'with' | 'without' | 'auto' = 'auto', color: 'ink' | 'red' = 'ink') {
   const params = new URLSearchParams({ paperId })
   if (sourceAssetVersion) params.set('version', `v${sourceAssetVersion}`)
   if (listening !== 'auto') params.set('listening', listening)
+  if (color !== 'ink') params.set('color', color)
   return apiPath(`/api/paper-browse/answer-sheet?${params}`)
 }
 
-export async function exportPaperAnswerSheet(paperId: string, sourceAssetVersion?: number | null, listening: 'with' | 'without' | 'auto' = 'auto'): Promise<PrintExportResult> {
-  const response = await apiFetch(paperAnswerSheetUrl(paperId, sourceAssetVersion, listening))
+export async function exportPaperAnswerSheet(paperId: string, sourceAssetVersion?: number | null, listening: 'with' | 'without' | 'auto' = 'auto', color: 'ink' | 'red' = 'ink'): Promise<PrintExportResult> {
+  const response = await apiFetch(paperAnswerSheetUrl(paperId, sourceAssetVersion, listening, color))
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
   }
