@@ -68,3 +68,11 @@ test('a repair round is judged by the earlier repair items and any new paper-own
   assert.match(diff.remaining[0], /^T2\./u)
   assert.deepEqual(diff.regressions.map((key) => key.split('|')[0]), ['T3.space-before-punctuation'])
 })
+
+test('a space between a blank number and its mark is the blank renderer, not the paper', () => {
+  const report = buildWalkFindings({ paperId: 'p', rows: [
+    { ruleId: 'T3.space-before-punctuation', level: 'fail', source: '网页', excerpt: 's story as an 46 . It reminds her ' },
+    { ruleId: 'T3.space-before-punctuation', level: 'fail', source: '网页', excerpt: 'he looked at him , and said so' },
+  ] })
+  assert.deepEqual(report.findings.map((f) => f.route).sort(), ['code-ticket', 'repair'])
+})
