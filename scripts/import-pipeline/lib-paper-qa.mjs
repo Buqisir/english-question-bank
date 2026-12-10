@@ -24,7 +24,9 @@ let dictionary
 function dictionaryWords() {
   if (dictionary) return dictionary
   dictionary = new Set()
-  for (const file of existsSync(DICTIONARY_DIR) ? readdirSync(DICTIONARY_DIR) : []) {
+  // Without the dictionary W1 would rest on in-paper counts alone and misfire: fail loudly.
+  if (!existsSync(DICTIONARY_DIR)) throw new Error(`site dictionary missing: ${DICTIONARY_DIR}`)
+  for (const file of readdirSync(DICTIONARY_DIR)) {
     if (!file.endsWith('.json')) continue
     const entry = JSON.parse(readFileSync(path.join(DICTIONARY_DIR, file), 'utf8'))
     if (entry.kind !== 'word') continue
