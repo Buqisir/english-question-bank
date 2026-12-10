@@ -61,6 +61,7 @@ import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
 import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
 import { ensureMemberReportsShape } from './community/reports.mjs'
+import { ensureKeepsakesShape } from './my-space/keepsakes.mjs'
 import { createMemberReportRoutes } from './community/reportRoutes.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
@@ -739,6 +740,7 @@ export function ensureUserDatabaseShape(db) {
   ensureListeningNotebookDatabaseShape(db)
   ensureListeningAttemptsShape(db)
   ensureMemberReportsShape(db)
+  ensureKeepsakesShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)

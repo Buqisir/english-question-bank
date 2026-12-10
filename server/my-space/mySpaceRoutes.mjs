@@ -8,7 +8,18 @@ import {
   saveMySpaceArtifact,
   updateMySpaceArtifact,
 } from './mySpace.mjs'
-import { buildMySpaceOverview, listDraftShelf, resolveLearner } from './overview.mjs'
+import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from './overview.mjs'
+import {
+  FIRST_VISIT_STONE,
+  coveOverview,
+  grantKeepsakeWithContext,
+  hasFirstVisitStone,
+  keepsakeEligible,
+  listKeepsakes,
+  markKeepsakesSeen,
+  requestTimeZone,
+  scallopFollowUps,
+} from './keepsakes.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -72,6 +83,22 @@ function sendMySpaceArtifactStatic(response, urlPath, context) {
   }
 }
 
+function openBankSafely(context) {
+  try { return context.openDatabase({ readOnly: true }) } catch { return null }
+}
+
+/** 这份卷的 version 版（或更新的）已经是 public 当前版本时，给它最早成为公开的时间；否则 null。 */
+function livePublicationAt(bank, paperId, version) {
+  const current = bank.prepare(`SELECT * FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 1`).all(paperId)
+  if (current.length !== 1) return null
+  const row = current[0]
+  if (Object.hasOwn(row, 'visibility') && row.visibility !== 'public') return null
+  if (!Number.isSafeInteger(row.source_asset_version) || row.source_asset_version < version) return null
+  const first = bank.prepare(`SELECT MIN(created_at) AS at FROM canonical_paper_publications
+    WHERE paper_id = ? AND source_asset_version >= ?${Object.hasOwn(row, 'visibility') ? " AND visibility = 'public'" : ''}`).get(paperId, version)
+  return { at: isoTime(first?.at) ?? null }
+}
+
 export function createMySpaceRoutes() {
   return [
     defineRoute('GET', /^\/user-space\/files\/[^/]+\.pdf$/, ({ response, url, context }) => {
@@ -90,7 +117,7 @@ export function createMySpaceRoutes() {
     }),
 
     // 个人空间首页汇总（第一期）：一个请求拿齐「今天」「我的东西」两层要的数。learner 现在只认 self。
-    defineRoute('GET', /^\/api\/my-space\/overview$/, ({ response, url, context }) => {
+    defineRoute('GET', /^\/api\/my-space\/overview$/, ({ request, response, url, context }) => {
       response.setHeader('cache-control', 'private, no-store')
       let learnerId
       try {
@@ -99,15 +126,69 @@ export function createMySpaceRoutes() {
         context.sendJson(response, error.status || 400, { error: routeError(error), code: error.code })
         return
       }
+      const timeZone = requestTimeZone(request)
+      // 小海湾：第一次进个人空间给一块石头。服务端判、幂等（来源键唯一），失败不影响首页（规划线程 2026-12-10）。
+      if (keepsakeEligible(context)) {
+        let has = true
+        try {
+          const probe = context.openUserDatabase({ readOnly: true })
+          try { has = hasFirstVisitStone(probe, learnerId) } finally { probe.close() }
+        } catch (error) {
+          console.warn(`[keepsakes] first-visit probe skipped: ${error?.message ?? error}`)
+        }
+        if (!has) grantKeepsakeWithContext(context, learnerId, FIRST_VISIT_STONE, { timeZone })
+      }
       const db = context.openUserDatabase({ readOnly: true })
       try {
-        context.sendJson(response, 200, buildMySpaceOverview({
+        const overview = buildMySpaceOverview({
           db,
           learnerId,
           // 导题账号没有听力题本（前端 notebookUserId 同一条件）。
           listening: context.session?.accountKind !== 'import_agent',
           labelSnapshot: context.listeningRecLabelStore?.getSnapshot() ?? null,
-        }))
+        })
+        let cove = null
+        try { cove = coveOverview(db, learnerId, { timeZone }) } catch (error) {
+          console.warn(`[keepsakes] overview cove skipped: ${error?.message ?? error}`)
+        }
+        context.sendJson(response, 200, cove ? { ...overview, cove } : overview)
+      } finally {
+        db.close()
+      }
+    }),
+
+    // 小海湾整页：自己的全部纪念物。只认自己，没有 learner 参数，老师和管理台也看不到别人的（八条底线：不比较）。
+    defineRoute('GET', /^\/api\/my-space\/keepsakes$/, ({ request, response, context }) => {
+      response.setHeader('cache-control', 'private, no-store')
+      const userId = context.resolveDataUserId(context)
+      const timeZone = requestTimeZone(request)
+      const bank = openBankSafely(context)
+      const db = context.openUserDatabase({ readOnly: true })
+      try {
+        const followUp = bank ? scallopFollowUps(db, userId, { livePublication: (paperId, version) => livePublicationAt(bank, paperId, version) }) : null
+        context.sendJson(response, 200, listKeepsakes(db, userId, { timeZone, followUp }))
+      } finally {
+        db.close()
+        bank?.close()
+      }
+    }),
+
+    // 进海湾看过了（新物件只淡入一次）。
+    defineRoute('POST', /^\/api\/my-space\/keepsakes\/seen$/, async ({ request, response, context }) => {
+      response.setHeader('cache-control', 'private, no-store')
+      if (!allowMySpaceWrite(request, response, context)) return
+      const userId = context.resolveDataUserId(context)
+      let input
+      try { input = await context.readJsonBody(request, { maxBytes: 4_000 }) } catch {
+        context.sendJson(response, 400, { error: '请求正文不是有效的 JSON。', code: 'KEEPSAKE_INVALID' })
+        return
+      }
+      const db = context.openUserDatabase({ readOnly: false })
+      try {
+        context.sendJson(response, 200, markKeepsakesSeen(db, userId, input?.ids))
+      } catch (error) {
+        if (!error.status) throw error
+        context.sendJson(response, error.status, { error: error.message, code: error.code })
       } finally {
         db.close()
       }

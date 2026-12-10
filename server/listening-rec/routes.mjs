@@ -18,6 +18,7 @@ import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictatio
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { rankMaterials, seedOf } from './rank.mjs'
 import { trapOf } from './summary.mjs'
+import { clamGrantFor, grantKeepsakeSafely, keepsakeEligible, requestTimeZone } from '../my-space/keepsakes.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -71,7 +72,7 @@ function userRoute(method, pattern, handle, { json = false } = {}) {
           throw invalid('请求正文不是有效的 JSON。')
         }
       }
-      context.sendJson(response, 200, await handle({ context, input, url }))
+      context.sendJson(response, 200, await handle({ request, context, input, url }))
     } catch (error) {
       if (response.destroyed) return
       if (error.code === 'TRANSLATION_CSRF') {
@@ -89,10 +90,11 @@ function withUserDb(context, readOnly, action) {
   try { return action(db, context.resolveDataUserId(context)) } finally { db.close() }
 }
 
-function saveAttempts({ context, input }) {
+function saveAttempts({ request, context, input }) {
   const items = attemptItems(input)
   const projection = createListeningNotebookProjection(context)
   const attempts = []
+  const details = []
   const answeredCorrectly = []
   for (const item of items) {
     const { choice, marked, ...source } = item
@@ -107,8 +109,28 @@ function saveAttempts({ context, input }) {
       continue
     }
     attempts.push({ ...source, segmentId, choice, marked, correct: marked ? false : choice && answer ? choice === answer : null })
+    details.push({ paperTitle: selected.paperTitle, questionNo: selected.question.questionNo })
   }
   const recorded = attempts.length ? withUserDb(context, false, (db, userId) => recordAttempts(db, userId, attempts)) : 0
+  // 小海湾：在更早的某一天做错过、今天在网站上做对了，递一只敲开的蛤（每题一辈子一只，一天最多一只）。
+  // 在作答记下之后另开一次库，发放失败不影响作答。
+  if (recorded && keepsakeEligible(context)) {
+    const timeZone = requestTimeZone(request)
+    const now = new Date()
+    try {
+      withUserDb(context, false, (db, userId) => {
+        const candidates = attempts.map((attempt, index) => ({
+          ...attempt,
+          paperTitle: details[index].paperTitle,
+          label: details[index].questionNo ? `听力第 ${details[index].questionNo} 题` : '',
+        }))
+        const grant = clamGrantFor(db, userId, candidates, { now, timeZone })
+        if (grant) grantKeepsakeSafely(db, userId, grant, { now, timeZone })
+      })
+    } catch (error) {
+      console.warn(`[keepsakes] clam skipped: ${error?.message ?? error}`)
+    }
+  }
   return { recorded, answeredCorrectly }
 }
 

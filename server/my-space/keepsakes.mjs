@@ -23,7 +23,7 @@ export const KEEPSAKES_SCHEMA = 1
 /** 整页一次最多给多少件（一个人一辈子也难到这个数；到了再加翻页）。 */
 export const KEEPSAKES_LIST_MAX = 1000
 const DETAIL_TEXT_MAX = 120
-const SOURCE_KEY = /^[a-z][a-z-]{0,23}(?::[A-Za-z0-9][A-Za-z0-9:._-]{0,199})?$/
+const SOURCE_KEY = /^[a-z][a-z-]{0,23}(?::[A-Za-z0-9][A-Za-z0-9:._-]{0,399})?$/
 const ID = /^[0-9a-f-]{36}$/
 
 export function ensureKeepsakesShape(db) {
@@ -66,7 +66,7 @@ export function coveSeed(userId) {
 function cleanDetail(detail) {
   const out = {}
   if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return out
-  for (const key of ['paperTitle', 'label']) {
+  for (const key of ['paperTitle', 'label', 'module']) {
     if (typeof detail[key] !== 'string') continue
     const text = [...detail[key].replace(/[\u0000-\u001F\u007F]/g, ' ').trim()].slice(0, DETAIL_TEXT_MAX).join('').trim()
     if (text) out[key] = text
@@ -158,17 +158,21 @@ export function scallopGrant({ paperId, label }, localDay) {
 
 /**
  * 做错过的题，在更早的某一本地日做错过、今天在网站上做对了：一只敲开的蛤。每道题一辈子一只，一个人一天最多一只。
- * 只看服务器记过的作答（practice），学生自己标的错题（marked）改对不算，否则可以刷（规划线程 2026-12-10）。
+ * 只看服务器记过的作答（practice）：错的那次和对的这次都要是网站上做的；学生自己标的错题（marked）不算，
+ * 否则「先标错、隔天做对」可以刷（规划线程 2026-12-10）。
  * 只算错过的那次早于今天（本地日）开始；同一天错了又对不算「隔天」。
- * attempts: [{ paperId, groupId, questionId, correct }]（刚记下的这批）。返回要发的那一件（最多一件）或 null。
+ * attempts: [{ paperId, groupId, questionId, correct, marked, paperTitle?, label? }]（刚记下的这批）。返回要发的那一件（最多一件）或 null。
+ * module 写进 detail，文案按它拼（一期只接听力，以后别的题型用同一个函数换 table/module）。
  */
 export function clamGrantFor(db, userId, attempts, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE, table = 'listening_attempts', module = 'listening' } = {}) {
-  if (!hasTable(db, table)) return null
+  if (!hasTable(db, table) || !hasTable(db, 'keepsakes')) return null
   const today = keepsakeDay(now, timeZone)
   const earliestWrong = db.prepare(`SELECT MIN(attempted_at) AS at FROM ${table}
-    WHERE user_id = ? AND paper_id = ? AND question_id = ? AND correct = 0`)
+    WHERE user_id = ? AND paper_id = ? AND question_id = ? AND correct = 0 AND source = 'practice'`)
+  const already = db.prepare('SELECT 1 FROM keepsakes WHERE user_id = ? AND source_key = ?')
   for (const attempt of attempts) {
     if (attempt.correct !== true || attempt.marked) continue
+    if (already.get(userId, `clam:${attempt.paperId}:${attempt.questionId}`)) continue
     const at = earliestWrong.get(userId, attempt.paperId, attempt.questionId)?.at
     if (!at) continue
     const wrongDay = keepsakeDay(at, timeZone)
@@ -179,7 +183,7 @@ export function clamGrantFor(db, userId, attempts, { now = new Date(), timeZone 
       paperId: attempt.paperId,
       groupId: attempt.groupId ?? null,
       questionId: attempt.questionId,
-      detail: { label: typeof attempt.label === 'string' ? attempt.label : '' , module },
+      detail: { paperTitle: attempt.paperTitle, label: attempt.label, module },
       dailyLimit: 1,
     }
   }
