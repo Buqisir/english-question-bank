@@ -3955,6 +3955,39 @@ const agentAuthGate = createAgentAuthGate({ openUserDatabase, sendJson })
 const AUTH_OPEN_MODE_ALLOWED = process.env.NODE_ENV !== 'production'
 const AUTH_HEALTH_PATHS = new Set(['/api/health', '/api/health/deep'])
 
+// Health check D1 (2026-12-09): QUESTION_BANK_SQLITE_JOURNAL=wal switches the three
+// server databases to WAL at startup (readers no longer wait on a writer such as a
+// publish), =delete switches them back; unset leaves each file as it is. The mode is
+// stored in the file, so it is set once here, before any request, and every later
+// connection inherits it. A failure is logged and the server keeps the current mode.
+// Removing the variable does NOT revert a file: roll back with =delete and a restart.
+export function applyConfiguredJournalMode(env = process.env) {
+  const wanted = String(env.QUESTION_BANK_SQLITE_JOURNAL || '').trim().toLowerCase()
+  if (!wanted) return
+  if (!['wal', 'delete'].includes(wanted)) {
+    logError('sqlite-journal-mode-invalid', new Error('QUESTION_BANK_SQLITE_JOURNAL must be wal or delete'))
+    return
+  }
+  for (const [name, file] of [['questionBankDb', dbPath], ['userDb', userDataDbPath], ['importOpsDb', importReviewDbPath]]) {
+    if (!existsSync(file)) continue
+    let db
+    try {
+      db = new DatabaseSync(file)
+      db.exec('PRAGMA busy_timeout = 5000')
+      const before = db.prepare('PRAGMA journal_mode').get().journal_mode
+      if (before !== wanted) {
+        const after = db.prepare(`PRAGMA journal_mode = ${wanted}`).get().journal_mode
+        if (after !== wanted) throw new Error(`journal_mode stayed ${after}`)
+        console.log(JSON.stringify({ t: new Date().toISOString(), ev: 'sqlite-journal-mode', db: name, from: before, to: after }))
+      }
+    } catch (error) {
+      logError('sqlite-journal-mode-failed', error, { db: name })
+    } finally {
+      try { db?.close() } catch { /* open failed */ }
+    }
+  }
+}
+
 // 'ready' (users exist) | 'empty' (no users) | 'unavailable' (cannot be read).
 // Health check D2: the auth gate passes its own read connection so one request opens
 // the user database once for both the store state and the session lookup.
@@ -4268,6 +4301,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   enableServerEventLogs()
   securityEvents.start()
   const lifecycle = installProcessLifecycleLogging()
+  applyConfiguredJournalMode()
   startEventLoopMonitor()
   // 体检 B2/S7/D7: heartbeat + rule alerts (disabled unless EQB_ALERT_* is set).
   startAlertWatcher({

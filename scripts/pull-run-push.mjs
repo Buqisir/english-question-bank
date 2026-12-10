@@ -77,6 +77,7 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { discardIdleSidecarsCommand } from './lib/sqliteSidecars.mjs'
 import {
   acquireShippingGuard,
   evaluateShipWithCurrentReview,
@@ -330,8 +331,18 @@ async function push(argv) {
     console.log(`[pull-run-push] stopping remote service: ${stopCmd}`)
     runRemote(remote, stopCmd)
 
-    // 5. Backup the remote OLD db (offline cp — service is stopped, this is
-    //    the one place a plain cp of question-bank.sqlite is safe).
+    // Health check D1: in WAL mode committed pages can still sit in -wal after a
+    // stop (read-only last closer, killed process). Checkpoint them into the main
+    // file and clear idle sidecars BEFORE the backup copy and the swap; a sidecar
+    // that cannot be flushed refuses here, with the service still stopped.
+    try {
+      runRemote(remote, discardIdleSidecarsCommand(remoteFinal))
+    } catch (error) {
+      throw new Error(`${error.message} — the remote service is STOPPED; inspect ${remoteFinal}-wal, then start it (${process.env.EQB_SERVICE_START || 'sudo systemctl start eqb'})`)
+    }
+
+    // 5. Backup the remote OLD db (offline cp — service is stopped and the WAL is
+    //    checkpointed, so a plain cp of question-bank.sqlite is complete).
     console.log(`[pull-run-push] backing up remote old db -> ${remoteBackup}`)
     runRemote(remote, `cp ${shellQuote(remoteFinal)} ${shellQuote(remoteBackup)}`)
 
@@ -431,6 +442,7 @@ function pull() {
       execFileSync('cp', [localDb, localBackup], { encoding: 'utf8' })
     }
     console.log('[pull-run-push] atomic mv snapshot -> local db')
+    execFileSync('sh', ['-c', discardIdleSidecarsCommand(localDb)], { encoding: 'utf8', stdio: 'inherit' })
     execFileSync('mv', [localIncoming, localDb], { encoding: 'utf8' })
 
     // paper-assets/ (additive, not part of the atomic-swap concern).

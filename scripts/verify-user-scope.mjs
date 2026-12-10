@@ -1061,6 +1061,41 @@ function verifyShapeOncePerFile() {
   }
 }
 
+// Health check D1: QUESTION_BANK_SQLITE_JOURNAL switches the three databases at
+// startup, keeps their rows, and switches back; unset or invalid leaves them alone.
+function verifyJournalModeSwitch() {
+  const tempRoot = mkdtempSync(path.join(tmpdir(), 'eqb-verify-journal-mode-'))
+  const files = ['bank', 'users', 'ops'].map(name => path.join(tempRoot, `${name}.sqlite`))
+  try {
+    for (const file of files) {
+      const db = new DatabaseSync(file)
+      db.exec("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('kept')")
+      db.close()
+    }
+    const probe = `
+      import { DatabaseSync } from 'node:sqlite'
+      const api = await import(process.argv[1])
+      const files = JSON.parse(process.argv[2])
+      const modes = () => files.map(file => { const db = new DatabaseSync(file, { readOnly: true }); try { return db.prepare('PRAGMA journal_mode').get().journal_mode + ':' + db.prepare('SELECT v FROM t').get().v } finally { db.close() } })
+      const out = []
+      api.applyConfiguredJournalMode({}); out.push(modes())
+      api.applyConfiguredJournalMode({ QUESTION_BANK_SQLITE_JOURNAL: 'bogus' }); out.push(modes())
+      api.applyConfiguredJournalMode({ QUESTION_BANK_SQLITE_JOURNAL: 'WAL' }); out.push(modes())
+      api.applyConfiguredJournalMode({ QUESTION_BANK_SQLITE_JOURNAL: 'delete' }); out.push(modes())
+      console.log(JSON.stringify(out)); process.exit(0)`
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', probe, path.join(rootDir, 'server/api.mjs'), JSON.stringify(files)], {
+      cwd: rootDir, encoding: 'utf8', timeout: 60_000,
+      env: { ...process.env, QUESTION_BANK_DB: files[0], USER_DATA_DB: files[1], QUESTION_BANK_IMPORT_OPS_DB: files[2], NODE_ENV: 'development' },
+    })
+    const line = result.stdout.trim().split('\n').filter(row => row.startsWith('[')).pop()
+    const row = mode => [mode, mode, mode].map(m => `${m}:kept`)
+    assert('D1. journal mode switches to WAL and back at startup, keeps rows, ignores unset/invalid',
+      line === JSON.stringify([row('delete'), row('delete'), row('wal'), row('delete')]), `${line} ${result.stderr.slice(-400)}`)
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true })
+  }
+}
+
 async function verifyMigration() {
   const { ensureUserDatabaseShape } = await import(path.join(rootDir, 'server/api.mjs'))
 
@@ -1254,6 +1289,7 @@ async function main() {
   await verifyCanonicalDraftMutationPreflight()
   await verifyMigration()
   verifyShapeOncePerFile()
+  verifyJournalModeSwitch()
   await verifySummaryProjection()
 }
 

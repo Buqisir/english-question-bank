@@ -378,6 +378,39 @@ section('Slice 4 — pull-run-push.mjs')
 
 const pullRunPushPath = resolve(ROOT, 'scripts/pull-run-push.mjs')
 
+{
+  // Health check D1: before a rename replaces a database, idle sidecars are removed
+  // and a non-empty -wal/-journal (unflushed data) refuses the swap.
+  const { discardIdleSidecarsCommand } = await import(resolve(ROOT, 'scripts/lib/sqliteSidecars.mjs'))
+  const dir = mkdtempSync(join(tmpdir(), "eqb-sidecars-it's-"))
+  const db = join(dir, 'question-bank.sqlite')
+  writeFileSync(db, 'x'); writeFileSync(`${db}-wal`, ''); writeFileSync(`${db}-shm`, 'shm'); writeFileSync(`${db}-journal`, '')
+  const idle = spawnSync('sh', ['-c', discardIdleSidecarsCommand(db)], { encoding: 'utf8' })
+  assert(idle.status === 0 && !existsSync(`${db}-wal`) && !existsSync(`${db}-shm`) && !existsSync(`${db}-journal`) && existsSync(db),
+    'D1: idle -wal/-shm/-journal are removed before a database swap (quoted path)')
+  // A WAL database whose last connection was read-only keeps committed pages in -wal.
+  const live = join(dir, 'live.sqlite')
+  const { DatabaseSync } = await import('node:sqlite')
+  const writer = new DatabaseSync(live)
+  writer.exec("PRAGMA journal_mode = WAL; CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('committed')")
+  const reader = new DatabaseSync(live, { readOnly: true })
+  reader.prepare('SELECT COUNT(*) AS n FROM t').get()
+  writer.close(); reader.close()
+  const walLeft = existsSync(`${live}-wal`) && statSync(`${live}-wal`).size > 0
+  const flushed = spawnSync('sh', ['-c', discardIdleSidecarsCommand(live)], { encoding: 'utf8' })
+  const copy = join(dir, 'copy.sqlite')
+  writeFileSync(copy, readFileSync(live))
+  const copied = new DatabaseSync(copy, { readOnly: true })
+  const rows = copied.prepare('SELECT COUNT(*) AS n FROM t').get().n
+  copied.close()
+  assert(walLeft && flushed.status === 0 && !existsSync(`${live}-wal`) && rows === 1,
+    `D1: a leftover non-empty -wal is checkpointed before the copy/swap, so the plain copy has the data (walLeft=${walLeft}, rows=${rows}, ${flushed.stderr.trim()})`)
+  writeFileSync(`${db}-journal`, 'pages')
+  const busy = spawnSync('sh', ['-c', discardIdleSidecarsCommand(db)], { encoding: 'utf8' })
+  assert(busy.status !== 0 && existsSync(`${db}-journal`) && /refusing/.test(busy.stderr), 'D1: a non-empty hot -journal refuses the database swap')
+  rmSync(dir, { recursive: true, force: true })
+}
+
 const pullRunPushCheck = spawnSync('node', ['--check', pullRunPushPath], { encoding: 'utf8' })
 assert(pullRunPushCheck.status === 0, `pull-run-push.mjs passes node --check${pullRunPushCheck.status !== 0 ? ' — ' + pullRunPushCheck.stderr.trim() : ''}`)
 
