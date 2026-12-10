@@ -10,6 +10,7 @@
 | `import-pipeline/review-upload.test.mjs` | 捕获上传 CLI 在响应丢失后跳过状态核对、从错误偏移续传、重复上传已确认文件，或在文件未传完整时发起封存 |
 | `import-pipeline/review-soft-publish.test.mjs` | 捕获导题账号软发布带错版本（非最新、OCR 版、渲染过期）或缺摘要仍发出请求，或请求体自带可见性字段 |
 | `import-pipeline/repair.test.mjs` | 捕获返修命令未经 Owner 同意改答案、讲评答案位置对不上仍硬改、讲评说明仍写旧答案、非大小写或非语法填空的答案更正自动同步讲评 |
+| `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
 | `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |
 | `verify-import-review-finalize-worker.mjs` | 封存 worker 阻塞主线程或错误接纳 |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |

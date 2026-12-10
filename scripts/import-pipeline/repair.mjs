@@ -231,11 +231,11 @@ export function planLectureSync(documents, items, rewritten) {
   return synced
 }
 
-function runNode(script, ...args) {
+export function runNode(script, ...args) {
   execFileSync(process.execPath, [path.join(import.meta.dirname, script), ...args], { stdio: 'inherit' })
 }
 
-function pdfPages(file) {
+export function pdfPages(file) {
   try {
     const info = execFileSync('pdfinfo', [file], { encoding: 'utf8' })
     return Number(/^Pages:\s+(\d+)/mu.exec(info)?.[1] ?? NaN)
@@ -344,7 +344,7 @@ function apply(work) {
   }
 }
 
-function softPublish(work) {
+export function softPublish(work) {
   const request = readJson(path.join(work, 'request.json'))
   const upload = readUploadReceipt(path.join(work, 'upload-receipt.json'))
   const revisionId = upload?.revision?.id
@@ -368,6 +368,7 @@ function softPublish(work) {
   const outcome = result?.status === 'owner_promotes' ? 'skipped_owner_promotes' : result ? 'done' : 'unknown'
   writeUploadReceipt(done, { revisionId, startedAt, outcome, result, stdout: result ? null : output, finishedAt: new Date().toISOString() })
   console.log(output)
+  return readUploadReceipt(done)
 }
 
 const usage = '用法：repair.mjs run|prepare --request R.json --work DIR | apply|push|soft-publish --work DIR'

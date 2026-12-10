@@ -1,0 +1,152 @@
+import { deepStrictEqual, equal, throws } from 'node:assert/strict'
+import test from 'node:test'
+import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import {
+  codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
+  rebindDigests, remapRange, syncLectureParagraphs, syncQuotedStrings,
+} from './lib-text-repair.mjs'
+import { classifyFindings, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
+
+const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
+  decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
+
+test('mark fixes keep every letter and digit and skip what source_mark cannot carry', () => {
+  const rules = new Set(['T3.no-space-after-punctuation', 'T3.space-before-punctuation', 'T6.chinese-punctuation-in-english', 'T2.em-dash-in-english'])
+  const edits = markFixes('So two by two,I read . It was hard，but fine—really.', rules)
+  deepStrictEqual(edits.map(({ before, after }) => [before, after]),
+    [['two,I', 'two, I'], ['read .', 'read.'], ['hard，but', 'hard, but'], ['fine—really', 'fine – really']])
+  // A blank number before the mark has no letter to carry: left for a person.
+  deepStrictEqual(markFixes('the __46__ . It', rules), [])
+  // Prices keep their numbers: no fix is proposed that would change them.
+  deepStrictEqual(markFixes('costs £9. 15 now', new Set(['T3.space-inside-currency'])), [])
+})
+
+test('golden fixes follow only the rules the walk flagged', () => {
+  const text = 'He said "fine" - and left.'
+  deepStrictEqual(goldenFixes(text, new Set(['T2.hyphen-as-dash'])).map(edit => edit.after), [' – '])
+  deepStrictEqual(goldenFixes(text, new Set(['T1.straight-double-quote'])).map(edit => edit.after), ['“', '”'])
+  deepStrictEqual(goldenFixes(text, new Set(['T3.space-before-punctuation'])), [])
+})
+
+test('planReviewTextEdits keeps sealed decisions, skips overlaps and only upgrades policy for golden edits', () => {
+  const review = { schemaVersion: 'source-text-review-v3', targets: [
+    target('/groups/0/blocks/0/content/0/text', 'Aa two,I read', [{ start: 0, before: 'Aa', after: 'An', category: 'spelling', certainty: 'unambiguous', reason: '拼写' }]),
+    target('/groups/0/blocks/1/content/0/text', 'Clean text.'),
+    target('/answers/0/value', 'two,I'),
+  ] }
+  const marks = planReviewTextEdits(review, new Set(['T3.no-space-after-punctuation']))
+  equal(marks.review.schemaVersion, 'source-text-review-v3')
+  equal(marks.review.targets[0].corrections.length, 2)
+  equal(effectiveText(marks.review.targets[0]), 'An two, I read')
+  equal(marks.review.targets[2].corrections.length, 0, 'answers are never edited as text')
+  deepStrictEqual(marks.changes.map(change => [change.oldText, change.newText]), [['An two,I read', 'An two, I read']])
+  const golden = planReviewTextEdits({ ...review, targets: [target('/groups/0/blocks/0/content/0/text', 'a - b')] }, new Set(['T2.hyphen-as-dash']))
+  equal(golden.review.schemaVersion, 'source-text-review-v5')
+  // An edit that overlaps a sealed correction is dropped, not merged.
+  const overlap = planReviewTextEdits({ ...review, targets: [target('/x', 'two,I', [{ start: 0, before: 'two,I', after: 'too,I', category: 'spelling', certainty: 'unambiguous', reason: 'r' }])] },
+    new Set(['T3.no-space-after-punctuation']))
+  deepStrictEqual(overlap.changes, [])
+})
+
+test('the planned review passes the real review validator', () => {
+  const materialization = { paperId: 'paper-fixture', groups: [{ groupId: 'g', family: 'reading', blocks: [{ blockId: 'b', kind: 'paragraph',
+    content: [{ kind: 'text', text: 'So two by two,I read - happily.' }] }], questions: [] }], answers: [], listening: {} }
+  const bytes = Buffer.from(JSON.stringify(materialization))
+  const review = { schemaVersion: 'source-text-review-v3', materializationSha256: sha256(bytes), reviewedBy: 'import_agent',
+    reviewedAt: '2026-12-10T00:00:00Z', targets: [] }
+  // Target enumeration is the validator's; the fixture mirrors its one text target.
+  review.targets = [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before: 'So two by two,I read - happily.',
+    sourceLocator: null, decision: 'unchanged', note: '', corrections: [] }]
+  const { review: next } = planReviewTextEdits(review, new Set(['T3.no-space-after-punctuation', 'T2.hyphen-as-dash']))
+  try {
+    const effective = applySpellingReview(bytes, Buffer.from(JSON.stringify(next)), null)
+    equal(effective.groups[0].blocks[0].content[0].text, 'So two by two, I read – happily.')
+  } catch (error) {
+    // The fixture's target list must match the validator's enumeration; report it plainly if not.
+    throw new Error(`validator rejected the fixture: ${error.message}`)
+  }
+})
+
+test('W4 option punctuation follows the majority and leaves ties alone', () => {
+  const review = { targets: ['At a zoo.', 'In a library.', 'In a drugstore'].map((text, index) =>
+    target(`/groups/0/questions/0/options/${index}/text`, text)) }
+  const edits = optionPunctuationEdits(review, 0, 0)
+  deepStrictEqual([...edits].map(([pointer, [edit]]) => [pointer, edit.before, edit.after]),
+    [['/groups/0/questions/0/options/2/text', 'drugstore', 'drugstore.']])
+  const tie = { targets: ['A one.', 'Two'].map((text, index) => target(`/groups/0/questions/0/options/${index}/text`, text)) }
+  equal(optionPunctuationEdits(tie, 0, 0), null)
+})
+
+test('code-point regions move, requote and locate lecture ranges exactly', () => {
+  const oldText = 'Numbers __58__ (number) are striking -- 22 in 1950. Then 😀 more.'
+  const newText = oldText.replace(' -- ', ' – ')
+  const region = codePointRegion(oldText, newText)
+  const after = { start: 52, end: 56, quote: Array.from(oldText).slice(52, 56).join('') }
+  const moved = remapRange(after, region, newText)
+  equal(moved.quote, Array.from(newText).slice(moved.start, moved.end).join(''))
+  equal(moved.start, 51)
+  const over = remapRange({ start: 30, end: 42, quote: 'x' }, region, newText)
+  equal(over.quote, Array.from(newText).slice(30, over.end).join(''))
+  deepStrictEqual(remapRange({ start: 0, end: 7, quote: 'Numbers' }, region, newText), { start: 0, end: 7, quote: 'Numbers' })
+  const completed = 'Numbers numbers are striking -- 22 in 1950. Then 😀 more.'
+  const located = locateRegion(oldText, region, completed)
+  equal(Array.from(completed).slice(located.start, located.oldEnd).join(''), '--')
+  equal(locateRegion(oldText, region, 'nothing alike'), null)
+})
+
+test('syncLectureParagraphs updates source and completed ranges and long sentences', () => {
+  const oldText = 'He was strong -- and kind.'
+  const newText = 'He was strong – and kind.'
+  const documents = { 'analysis-reading-a.json': { groups: { g: {
+    teachingContent: {
+      sourceTextId: 'src',
+      completedSourceTexts: [{ textId: 'done', paragraphId: 'p1', text: 'He was strong -- and kind.' }],
+      annotations: [{ sourceRanges: [
+        { textId: 'src', paragraphId: 'p1', start: 20, end: 24, quote: 'kind' },
+        { textId: 'done', paragraphId: 'p1', start: 7, end: 13, quote: 'strong' },
+      ] }],
+    },
+    selectedLongSentences: [{ sentenceId: 's', paragraphId: 'p1', sourceText: oldText, displayText: oldText,
+      underlineRanges: [{ start: 20, end: 24, quote: 'kind' }] }],
+  } } } }
+  deepStrictEqual(syncLectureParagraphs(documents, [{ paragraphId: 'p1', oldText, newText }]), [])
+  const group = documents['analysis-reading-a.json'].groups.g
+  deepStrictEqual(group.teachingContent.annotations[0].sourceRanges[0], { textId: 'src', paragraphId: 'p1', start: 19, end: 23, quote: 'kind' })
+  equal(group.teachingContent.completedSourceTexts[0].text, newText)
+  equal(group.selectedLongSentences[0].displayText, newText)
+  deepStrictEqual(group.selectedLongSentences[0].underlineRanges[0], { start: 19, end: 23, quote: 'kind' })
+})
+
+test('syncQuotedStrings replaces unique quoted windows and leaves offsets alone', () => {
+  const documents = { a: { evidence: [{ signalText: 'was strong -- and kind', quote: 'strong -- and' }] } }
+  equal(syncQuotedStrings(documents, [{ oldText: 'He was strong -- and kind.', newText: 'He was strong – and kind.' }]), 1)
+  equal(documents.a.evidence[0].signalText, 'was strong – and kind')
+  equal(documents.a.evidence[0].quote, 'strong -- and')
+})
+
+test('paragraphChangesFor needs one exact home for each edited run', () => {
+  const paragraphs = new Map([['p1', 'One two,I read.'], ['p2', 'Other text.']])
+  deepStrictEqual(paragraphChangesFor(paragraphs, [{ jsonPointer: '/x', oldText: 'two,I read', newText: 'two, I read' }]),
+    [{ paragraphId: 'p1', oldText: 'One two,I read.', newText: 'One two, I read.' }])
+  deepStrictEqual(paragraphChangesFor(paragraphs, [{ jsonPointer: '/y', oldText: 'option only', newText: 'option only.' }]), [])
+  throws(() => paragraphChangesFor(new Map([['p1', 'a,b a,b']]), [{ jsonPointer: '/z', oldText: 'a,b', newText: 'a, b' }]), /不止一次/u)
+})
+
+test('rebindDigests swaps only the named digests', () => {
+  equal(rebindDigests('{"sourceDigest":"sha256:aa","x":"sha256:bb"}', [['sha256:aa', 'sha256:cc'], ['', 'x']]),
+    '{"sourceDigest":"sha256:cc","x":"sha256:bb"}')
+})
+
+test('classifyFindings routes rules and textFindingFixed matches edits by excerpt', () => {
+  const finding = (ruleId, extra = {}) => ({ key: ruleId, ruleId, route: 'repair', excerpt: 'So two by two,I read library', ...extra })
+  const plan = classifyFindings({ findings: [
+    finding('T3.no-space-after-punctuation'), finding('W4.option-period-mismatch', { detail: { q: 3 } }),
+    finding('A1.grammar-answer-capitalized-mid-sentence', { detail: { questionNo: 60 } }), finding('A2.other'),
+    finding('L1.prompt-tone-before-first-word'), finding('W8.paragraph-not-split'), { ...finding('T1.straight-double-quote'), route: 'owner' },
+  ] })
+  deepStrictEqual([plan.text.length, plan.options.length, plan.answers.length, plan.owner.length, plan.skipped.length], [1, 1, 1, 1, 2])
+  const changes = [{ oldText: 'So two by two,I read library books', edits: [{ start: 10, before: 'two,I', after: 'two, I' }] }]
+  equal(textFindingFixed(plan.text[0], changes), true)
+  equal(textFindingFixed({ excerpt: 'somewhere else entirely' }, changes), false)
+})

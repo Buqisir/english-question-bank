@@ -1,0 +1,392 @@
+#!/usr/bin/env node
+// Walk → repair (spec docs/cuts/remote-repair, Owner 2026-12-10「走查和返修接通」).
+//   node scripts/import-pipeline/repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2>
+// Takes the findings a walk routed to repair, changes the walked revision (which must still be the
+// latest Candidate), uploads a new Candidate and soft-publishes it to staff. It never touches public
+// publication or answers outside the Owner-approved rules. The same input reruns to the same result.
+// The last stdout line is the result JSON the walk loop reads.
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import path from 'node:path'
+import { parseArgs } from 'node:util'
+import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
+import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
+import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
+import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
+import {
+  TEXT_REPAIR_RULES, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
+  syncLectureParagraphs, syncQuotedStrings,
+} from './lib-text-repair.mjs'
+import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
+import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, runNode, softPublish } from './repair.mjs'
+import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
+
+export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
+const REVIEW_FILE = 'spelling-review-v1.json'
+// Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
+export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
+const NOT_YET = {
+  L: '听力开头或结尾要重切录音，这一版返修命令还不做',
+  W8: '段落拆分是结构改动，这一版返修命令还不做',
+  W12: '标题排版是结构改动，这一版返修命令还不做',
+  S: '结构类问题，这一版返修命令还不做',
+}
+const normalize = text => String(text ?? '').replace(/\s+/gu, '')
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+const jsonText = value => `${JSON.stringify(value, null, 2)}\n`
+const isAnalysis = name => /^analysis-[a-z-]+\.json$/u.test(name)
+// Files whose content is the sealed source or this repair's own declaration; never rebound.
+const NOT_REBOUND = /^(?:materialization|signals|source|products)\/|^analysis-[a-z-]+\.json$|^spelling-review-v1\.json$|^answer-corrections\.json$|^config\.json$|^universal-source-manifest\.json$/u
+
+function fail(message) {
+  throw Object.assign(new Error(`返修停下：${message}`), { code: 'REPAIR_STOPPED' })
+}
+
+// --- classification --------------------------------------------------------------------------
+
+export function classifyFindings(report) {
+  const text = []
+  const options = []
+  const answers = []
+  const skipped = []
+  const owner = []
+  for (const finding of report.findings.filter(item => item.route === 'repair')) {
+    const { ruleId } = finding
+    if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
+    else if (ruleId.startsWith('W4.') && Number.isInteger(finding.detail?.q)) options.push(finding)
+    else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
+    else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
+    else {
+      const reason = NOT_YET[ruleId.split('.')[0]] ?? NOT_YET[ruleId[0]] ?? '这条规则还没有确定的自动修法'
+      skipped.push({ key: finding.key, reason })
+    }
+  }
+  return { text, options, answers, skipped, owner }
+}
+
+function questionIndex(materialization, questionNo) {
+  for (const [groupIndex, group] of (materialization.groups ?? []).entries()) {
+    for (const [index, question] of (group.questions ?? []).entries()) {
+      if (question.canonicalNumber === questionNo) return { groupIndex, questionIndex: index, group }
+    }
+  }
+  return null
+}
+
+// A text finding is fixed when one of the new edits sits inside its excerpt.
+export function textFindingFixed(finding, changes) {
+  const excerpt = normalize(finding.excerpt)
+  if (!excerpt) return false
+  return changes.some(change => change.edits.some(edit => {
+    const near = normalize(change.oldText.slice(Math.max(0, edit.start - 4), edit.start + edit.before.length + 4))
+    return near.length >= 3 && (excerpt.includes(near) || near.includes(excerpt))
+  }))
+}
+
+// --- projection helpers ------------------------------------------------------------------------
+
+// Paragraph texts as the sealed canonical paper shows them.
+function passageParagraphs(directory) {
+  const projection = buildLocalReviewProjection(directory, { requireAnalyses: true })
+  const paragraphs = new Map()
+  for (const group of Object.values(projection.paperAsset.content.groups ?? {})) {
+    for (const paragraph of group.passage?.paragraphs ?? []) paragraphs.set(paragraph.paragraphId, paragraph.text)
+  }
+  return paragraphs
+}
+
+// A review target is one text run of a paragraph; its old text sits in exactly one paragraph.
+export function paragraphChangesFor(paragraphs, changes) {
+  const next = new Map()
+  for (const change of changes) {
+    const hits = [...paragraphs].filter(([id]) => (next.get(id) ?? paragraphs.get(id)).includes(change.oldText))
+    if (!hits.length) continue
+    const [[id]] = hits
+    const text = next.get(id) ?? paragraphs.get(id)
+    if (hits.length > 1 || text.indexOf(change.oldText) !== text.lastIndexOf(change.oldText)) {
+      fail(`改动的原文在段落里出现不止一次，讲评偏移无法确定：${change.jsonPointer}`)
+    }
+    next.set(id, text.replace(change.oldText, () => change.newText))
+  }
+  return [...next].map(([paragraphId, newText]) => ({ paragraphId, oldText: paragraphs.get(paragraphId), newText }))
+}
+
+function candidateIdentity(directory) {
+  const loaded = loadNck1ReviewSource(directory)
+  const imported = importLocalReviewCandidate(directory, loaded)
+  return {
+    sourceDigest: imported.candidate.source.sha256,
+    candidateDigest: imported.candidate.candidateDigest,
+    materializationDigest: digestJson(loaded.materialization),
+  }
+}
+
+function jsonFiles(directory, prefix = '') {
+  return readdirSync(path.join(directory, prefix)).flatMap(name => {
+    const relative = prefix ? `${prefix}/${name}` : name
+    return statSync(path.join(directory, relative)).isDirectory() ? jsonFiles(directory, relative)
+      : relative.endsWith('.json') ? [relative] : []
+  })
+}
+
+// --- the repair --------------------------------------------------------------------------------
+
+function applyRepairs({ bundle, sealed, paperId, plan }) {
+  const fixed = []
+  const skipped = []
+  const owner = []
+  const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
+  const materialization = JSON.parse(materializationBytes.toString('utf8'))
+
+  // Lectures are read once and written once.
+  const analysisFiles = readdirSync(bundle).filter(isAnalysis)
+  const documents = Object.fromEntries(analysisFiles.map(name => [name, readJson(path.join(bundle, name))]))
+  const originals = Object.fromEntries(analysisFiles.map(name => [name, readFileSync(path.join(bundle, name), 'utf8')]))
+
+  // 1. Answers the Owner approved by rule.
+  const answerItems = []
+  for (const finding of plan.answers) {
+    const questionId = `question:${paperId}:${finding.detail.questionNo}`
+    const official = materialization.answers.find(answer => answer.questionId === questionId)?.value
+    const corrected = finding.detail.suggested
+    if (typeof official !== 'string' || typeof corrected !== 'string' || official.toLowerCase() !== corrected.toLowerCase()) {
+      owner.push({ key: finding.key, reason: '答案原文或建议值对不上，交 Owner' })
+      continue
+    }
+    const item = { id: finding.key, kind: 'answer_correction', questionId, officialAnswer: official, correctedAnswer: corrected,
+      reason: '句中空位，答案按小写', approval: { by: 'owner', ref: `approved-answer-rule:${finding.ruleId}`, at: APPROVED_ANSWER_RULES.get(finding.ruleId) } }
+    try {
+      planLectureSync(structuredClone(documents), [item], new Set())
+      planLectureSync(documents, [item], new Set())
+      answerItems.push({ item, finding })
+    } catch (error) {
+      owner.push({ key: finding.key, reason: `讲评说明要改写：${error.message.replace(/^返修停下：/u, '')}` })
+    }
+  }
+  if (answerItems.length) {
+    const file = path.join(bundle, ANSWER_CORRECTIONS_FILE)
+    const declaration = mergeAnswerCorrections(existsSync(file) ? readJson(file) : null,
+      { paperId, sourceDigest: sha256(materializationBytes), items: answerItems.map(entry => entry.item) })
+    validateAnswerCorrections(declaration, materialization, sha256(materializationBytes))
+    writeFileSync(file, jsonText(declaration))
+    fixed.push(...answerItems.map(entry => entry.finding.key))
+  }
+
+  // 2. Text: golden typography and marks, plus option end punctuation.
+  const review = readJson(path.join(bundle, REVIEW_FILE))
+  const extra = new Map()
+  for (const finding of plan.options) {
+    const located = questionIndex(materialization, finding.detail.q)
+    const edits = located && optionPunctuationEdits(review, located.groupIndex, located.questionIndex)
+    if (!edits) { skipped.push({ key: finding.key, reason: '选项句号在源稿里没有可确定的多数写法' }); continue }
+    for (const [pointer, list] of edits) extra.set(pointer, [...(extra.get(pointer) ?? []), ...list])
+    fixed.push(finding.key)
+  }
+  const rules = new Set(plan.text.map(finding => finding.ruleId))
+  const { review: next, changes } = planReviewTextEdits(review, rules, extra)
+  for (const finding of plan.text) {
+    if (textFindingFixed(finding, changes)) fixed.push(finding.key)
+    else skipped.push({ key: finding.key, reason: '源稿里没找到这一处，可能是渲染或分页造成，或者改动会碰到数字、括号、空位' })
+  }
+  let identity = null
+  let policyUpgraded = false
+  if (changes.length) {
+    next.reviewedAt = new Date().toISOString()
+    applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), null)
+    writeFileSync(path.join(bundle, REVIEW_FILE), jsonText(next))
+    if (next.schemaVersion !== review.schemaVersion) {
+      // The config names the review policy; golden typography needs v5 (Owner 2026-12-08).
+      const configFile = path.join(bundle, 'config.json')
+      const config = readJson(configFile)
+      if (config.spellingReview !== review.schemaVersion) fail('config 里的原文审查版本与审查文件不符')
+      writeFileSync(configFile, jsonText({ ...config, spellingReview: next.schemaVersion }))
+      policyUpgraded = true
+    }
+    // One paragraph change per edited run, so every region stays a single exact splice.
+    const paragraphs = passageParagraphs(sealed)
+    const unresolved = []
+    for (const change of changes) {
+      for (const paragraphChange of paragraphChangesFor(paragraphs, [change])) {
+        unresolved.push(...syncLectureParagraphs(documents, [paragraphChange]))
+        paragraphs.set(paragraphChange.paragraphId, paragraphChange.newText)
+      }
+    }
+    if (unresolved.length) fail(`讲评引用了改动处但定位不唯一：${unresolved.join('，')}`)
+    syncQuotedStrings(documents, changes)
+
+    // 3. Rebind candidate-bound sidecars.
+    const oldIdentity = candidateIdentity(sealed)
+    identity = candidateIdentity(bundle)
+    const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
+    const rebound = []
+    for (const file of jsonFiles(bundle).filter(name => !NOT_REBOUND.test(name))) {
+      const bytes = readFileSync(path.join(bundle, file), 'utf8')
+      const text = rebindDigests(bytes, pairs)
+      if (text !== bytes) {
+        writeFileSync(path.join(bundle, file), text)
+        rebound.push({ file, before: createHash('sha256').update(bytes).digest('hex'), after: createHash('sha256').update(text).digest('hex') })
+      }
+    }
+    // Files that record another rebound file's hash (listening review → its rule evidence).
+    const hashPairs = rebound.map(entry => [entry.before, entry.after])
+    for (const file of jsonFiles(bundle).filter(name => !NOT_REBOUND.test(name))) {
+      const bytes = readFileSync(path.join(bundle, file), 'utf8')
+      const text = rebindDigests(bytes, hashPairs)
+      if (text !== bytes) writeFileSync(path.join(bundle, file), text)
+    }
+  }
+  const lectureFiles = []
+  for (const name of analysisFiles) {
+    const text = jsonText(documents[name])
+    if (text === originals[name]) continue
+    writeFileSync(path.join(bundle, name), text)
+    lectureFiles.push(name)
+  }
+  return { fixed, skipped, owner, changes, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded }
+}
+
+function freezeAndCheck({ bundle, sealed, base, applied }) {
+  const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
+    .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
+  const before = listPdfs()
+  rmSync(path.join(bundle, 'products'), { recursive: true })
+  runNode('freeze-products.mjs', '--paper-dir', bundle, '--parallel')
+  const after = listPdfs()
+  if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) fail('重冻后的 PDF 款式与原版不同')
+  const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
+  if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
+  if (!applied.changes.length) {
+    for (const key of ['sourceDigest', 'candidateDigest']) if (manifest[key] !== base.manifest[key]) fail(`${key} 发生变化`)
+  }
+  const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
+  const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
+  const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
+  const declared = file => file.startsWith('products/') || applied.lectureFiles.includes(file)
+    || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
+    || (applied.changes.length && (file === REVIEW_FILE || !NOT_REBOUND.test(file)))
+    || (applied.policyUpgraded && file === 'config.json')
+  const unexpected = [...changed.filter(file => !declared(file)), ...removed]
+  if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
+
+  const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
+    rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
+  const projection = finalizeProjection(bundle, local)
+  if (projection.ocrCorrectionReport) {
+    validateAgentOcrCorrectionReceipt(projection.ocrCorrectionReport, readJson(path.join(sealed, 'signals/agent-proofreading-receipt.json')),
+      JSON.parse(Buffer.from(projection.sourceInput.materializationBytes).toString('utf8')))
+  }
+  const inventory = finalizeInventory(bundle, local, projection)
+  if (JSON.stringify(inventory) !== JSON.stringify(manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())) {
+    fail('本地 finalize 文件清单不符')
+  }
+  const subject = finalizeContentSubject(bundle, local, projection)
+  if (!subject.ok) fail(`本地 finalize 失败：${subject.reasonCode}`)
+  const answers = projection.paperAsset.answerKey?.answers ?? {}
+  const missed = applied.answerItems.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
+  if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
+  return { manifest, changed, pdfPages: { before, after } }
+}
+
+export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false }) {
+  const bytes = readFileSync(findingsFile)
+  const report = JSON.parse(bytes.toString('utf8'))
+  if (report.schemaVersion !== WALK_FINDINGS_VERSION || report.paperId !== paperId) fail('走查文件版本或卷号不符')
+  if (!/^rev-[a-f0-9-]{36}$/u.test(report.revisionId || '')) fail('走查文件缺少被走查的 revisionId')
+  if (![1, 2].includes(round)) fail('--round 只能是 1 或 2')
+  const directory = work ?? path.join(homedir(), '.cache', 'eqbank', 'repair-from-walk', paperId,
+    `${report.revisionId}-r${round}-${sha256(bytes).slice(7, 19)}`)
+  const resultFile = path.join(directory, 'result.json')
+  const done = readUploadReceipt(resultFile)
+  if (done) return done
+  mkdirSync(directory, { recursive: true })
+
+  const plan = classifyFindings(report)
+  const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
+    fixed: [], skipped: plan.skipped, owner: plan.owner }
+  if (!plan.text.length && !plan.options.length && !plan.answers.length) {
+    writeUploadReceipt(resultFile, result)
+    return result
+  }
+
+  const receipt = path.join(directory, 'upload-receipt.json')
+  // An earlier upload attempt resumes with the same prepared bundle; pushPreparedCandidate
+  // reconciles it against the server instead of starting another revision.
+  const resuming = existsSync(path.join(directory, 'upload-attempt.json')) && existsSync(path.join(directory, 'ready', 'manifest.json'))
+  if (!readUploadReceipt(receipt) && !resuming) {
+    // A dry run works offline on an already hydrated sealed copy and never uploads.
+    const { base, sealed } = dryRun
+      ? { base: hydratedEvidenceBase(path.join(directory, 'sealed'))?.revision, sealed: path.join(directory, 'sealed') }
+      : await prepareSealedCandidate(directory, paperId)
+    if (!base) fail('dry run 需要 work/sealed 里已取回的封存版本')
+    if (base.id !== report.revisionId) fail(`线上最新版本是 ${base.id}，不是走查的 ${report.revisionId}；先重新走查`)
+    writeFileSync(path.join(directory, 'request.json'), jsonText({ paperId, baseRevisionId: base.id, walkFindingsSha256: sha256(bytes), round }))
+    const ready = path.join(directory, 'ready')
+    rmSync(ready, { recursive: true, force: true })
+    const staging = mkdtempSync(path.join(directory, '.apply-'))
+    try {
+      const bundle = path.join(staging, 'bundle')
+      cpSync(sealed, bundle, { recursive: true })
+      const applied = applyRepairs({ bundle, sealed, paperId, plan })
+      Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner] })
+      if (!applied.changes.length && !applied.answerItems.length) {
+        writeUploadReceipt(resultFile, result)
+        return result
+      }
+      const checked = freezeAndCheck({ bundle, sealed, base, applied })
+      writeFileSync(path.join(staging, 'manifest.json'), jsonText(checked.manifest))
+      writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,
+        bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
+      writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText({ schemaVersion: 'repair-from-walk-receipt-v1',
+        ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
+        pdfPages: checked.pdfPages, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
+          edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
+        answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
+      renameSync(staging, ready)
+    } finally {
+      rmSync(staging, { recursive: true, force: true })
+    }
+    if (dryRun) return { ...result, dryRun: true, ready }
+  }
+  if (!readUploadReceipt(receipt)) await pushPreparedCandidate(directory)
+  const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
+  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner })
+  const uploaded = readUploadReceipt(receipt)
+  result.revisionId = uploaded.revision.id
+  let published = readUploadReceipt(path.join(directory, 'soft-publish.json'))
+  if (!published) {
+    try { published = softPublish(directory) } catch (error) {
+      published = readUploadReceipt(path.join(directory, 'soft-publish.json'))
+      const operationId = /"operationId":\s*"([^"]+)"/u.exec(published?.stdout ?? '')?.[1]
+      throw Object.assign(error, { result: { ...result, softPublished: false, ...(operationId ? { operationId } : {}) } })
+    }
+  }
+  if (published?.outcome !== 'done' && published?.outcome !== 'skipped_owner_promotes') {
+    const operationId = published?.result?.operationId ?? /"operationId":\s*"([^"]+)"/u.exec(published?.stdout ?? '')?.[1]
+    throw Object.assign(new Error('软发布结果不明，先只读对账'), { result: { ...result, softPublished: false, ...(operationId ? { operationId } : {}) } })
+  }
+  result.softPublished = published.outcome === 'done'
+  if (published.result?.operationId) result.operationId = published.result.operationId
+  writeUploadReceipt(resultFile, result)
+  return result
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' } } })
+  const [paperId, findingsFile] = positionals
+  if (!paperId || !findingsFile || positionals.length !== 2 || !values.round) {
+    throw new Error('用法：repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR]')
+  }
+  const result = await repairFromWalk({ paperId, findingsFile: path.resolve(findingsFile), round: Number(values.round),
+    work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true })
+  console.log(JSON.stringify(result))
+}
+
+if (import.meta.main) main().catch(error => {
+  console.error(error.message)
+  console.log(JSON.stringify(error.result ?? { error: error.message }))
+  process.exitCode = 1
+})

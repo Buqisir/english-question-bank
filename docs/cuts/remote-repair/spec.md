@@ -1,6 +1,7 @@
 # 走查后自动返修命令 规格
 
 Status: Draft（2026-12-10）。第一阶段（答案更正）已实现：`scripts/import-pipeline/repair.mjs`。
+第二、三阶段（走查条目直接返修）已实现：`scripts/import-pipeline/repair-from-walk.mjs`，听力重切和结构类除外。
 Owner 决定来源：2026-12-10 09:02–09:04 UTC 走查线程原话「以后，一道题导完之后，就接着有人走查」「对应返修呢？能不能要接通返修？就是自动化一点。」
 相关：[Agent 软发布](../agent-soft-publish/spec.md)、[试卷远端接管](../paper-remote-handoff/spec.md)、
 [免原材料改卷评估](https://claude.ai/artifact/UXNVmC5GSWaVKAJP2AkvHV)。
@@ -92,6 +93,33 @@ Owner 决定来源：2026-12-10 09:02–09:04 UTC 走查线程原话「以后，
 
 所以第二阶段不必重跑整条导题流程：拼写级更正 = 原文审查加更正 + 讲评引文同步（含偏移平移）+ 附属文件换绑 + 重冻。
 换绑要限在拼写级（参照 agent-hard-publish 的拼写界限：同词数、每串 ≤2 词、编辑距离 ≤3、无数字），超出就停，因为摘要、搜索关键词和分页可能真的要重做。
+
+## 走查接入（repair-from-walk.mjs）
+
+走查线程（自动走查，`shared/paper-qa/walkFindings.mjs`）调用：
+
+```
+node scripts/import-pipeline/repair-from-walk.mjs <paperId> <walk-findings.json> --round <1|2> [--work DIR] [--dry-run]
+```
+
+- 只取 `route=repair` 的条目；基于 `revisionId`（被走查的版本，必须仍是线上最新 Candidate）改，送新版后只软发布 staff。
+- stdout 最后一行：`{paperId, fromRevisionId, revisionId, softPublished, operationId?, fixed[], skipped[{key,reason}], owner[{key,reason}]}`；失败非零退出。
+- 同一输入（卷、版本、文件摘要、轮次）落在同一工作目录，已有结果直接返回；上传中断后重跑沿用已备好的包，由上传工具对账。
+
+| 规则 | 修法 | 通道 |
+| --- | --- | --- |
+| T1 引号、T2 连字符当破折号 | 代码提议的金样排印（`shared/paper-qa/goldenTypography.mjs`），整卷同类一起改 | `golden_typography`（原文审查升到 v5，config 同步） |
+| T2 em-dash、en-dash 空格，T3 标点空格、% 和项目符号空格，T6 中文标点、不可见字符 | 规则对应的确定改法，改动扩到相邻单词，字母和数字必须不变 | `source_mark` |
+| W4 选项句号 | 按同题多数补或删；票数相同不改 | `source_mark` |
+| A1 语法填空句中大写 | Owner 2026-12-09 已批规则；讲评说明要改写时交 Owner | `answer-corrections.json` |
+| L1–L3 听力切点、W8 分段、W12 标题、S* 结构类 | 这一版不改，放 skipped 并写原因 | — |
+
+改完后：讲评按段落定位改动处，平移引文偏移、重切引文，补全原文和长难句用上下文唯一定位；
+不带偏移的引用（证据词等）按上下文唯一窗口替换；定位不唯一就停。
+绑定候选的附属文件只换摘要。全量重冻，本地 finalize（含 OCR 收据校验）通过才上传。
+
+离线实测（2026-12-10，2020 浙江 1 月 v1 取回包，`--dry-run`）：3 条走查条目修好、2 条跳过（听力切点；空位编号后的空格源稿里没有）；
+整卷改 1 处标点空格和 5 处连字符破折号，讲评两份同步，PDF 页数不变，本地 finalize 通过。
 
 ## 已知限制
 
