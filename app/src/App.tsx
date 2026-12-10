@@ -59,6 +59,7 @@ const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
+const CopybookEditorPage = lazy(() => import('./features/copybook/CopybookEditorPage.tsx').then(module => ({ default: module.CopybookEditorPage })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
 import { MISTAKES_NOTEBOOK_ID } from './features/listening-notebook/mistakesRoute'
 // 整卷页按需加载（BUB-332）：直接打开整卷页时 main.tsx 先把代码块拿好，这里当场渲染；从首页点进去时等代码块到了再画。
@@ -95,6 +96,7 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     setId: params.get('setId'),
     meaningRecallSetId: params.get('meaningRecallSetId'),
     programId: params.get('programId'),
+    documentId: params.get('documentId'),
   }
 }
 
@@ -112,6 +114,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'my-space':
     case 'listening-notebook':
     case 'word':
+    case 'copybook':
       return route.view
     default:
       return null
@@ -257,6 +260,7 @@ function App() {
       ...(view !== 'listening-notebook' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
+      ...(view !== 'copybook' && { documentId: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1342,6 +1346,20 @@ function App() {
           waitForDraftWrites={waitForDraftWrites}
           shellNav={shellNav}
           questionGroupById={questionGroupById}
+        />
+      </Suspense>
+    )
+  }
+
+  // 字帖编辑器（1 期 A）：入口板以后由个人空间定，现在只认地址。
+  if (view === 'copybook') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CopybookEditorPage
+          documentId={route.documentId}
+          shellNav={shellNav}
+          onBack={openMySpace}
+          onDocumentCreated={documentId => navigate('copybook', { documentId }, { replace: true })}
         />
       </Suspense>
     )
