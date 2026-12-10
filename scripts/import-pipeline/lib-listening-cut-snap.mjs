@@ -23,6 +23,7 @@ export const LISTENING_CUT_SNAP = Object.freeze({
   searchSeconds: 2,
   // ASR word edges may be late or early by about 0.3 s (Parakeet vs energy, 2026-12-07).
   asrSlackSeconds: 0.35,
+  wordMarginSeconds: 0.02,
 })
 
 const finite = (...values) => values.every(Number.isFinite)
@@ -65,8 +66,13 @@ export function snapListeningCut({ cut, firstWord, lastWord, edgePauses = [], pa
   }
   const before = pick(quietBefore, firstWord)
   const after = pick(quietAfter, lastWord)
-  const startSeconds = before ? inside(cut.startSeconds, before.pause) : cut.startSeconds
-  const endSeconds = after ? inside(cut.endSeconds, after.pause) : cut.endSeconds
+  // Within the quiet, never start after the ASR first word or end before the ASR last word:
+  // review validators bound the playback by those word times (repair thread, 2026-12-10).
+  const { wordMarginSeconds: margin } = LISTENING_CUT_SNAP
+  const startSeconds = before
+    ? inside(Math.min(cut.startSeconds, firstWord.startSeconds - margin), before.pause) : cut.startSeconds
+  const endSeconds = after
+    ? inside(Math.max(cut.endSeconds, lastWord.endSeconds + margin), after.pause) : cut.endSeconds
   return { startSeconds, endSeconds,
     changed: startSeconds !== cut.startSeconds || endSeconds !== cut.endSeconds,
     before: before && { ...before.pause, source: before.source },
