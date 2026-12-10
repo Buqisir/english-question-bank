@@ -1,0 +1,63 @@
+/* 复习卡（ReviewCard.tsx）。颜色、圆角只用 tokens.css；纸用 Surface 的 sheet。 */
+
+.eqb-review-card {
+  padding: 28px 28px 24px;
+}
+
+.eqb-review-card-cue {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: var(--eqb-font-size-md);
+  font-weight: 600;
+  color: var(--eqb-color-text);
+}
+
+.eqb-review-card-sentence {
+  margin: 0;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 22px;
+  line-height: 1.55;
+  color: var(--eqb-color-text);
+  overflow-wrap: anywhere;
+}
+
+.eqb-review-card-target {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--eqb-color-accent-fill);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.eqb-review-card-blank {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--eqb-color-text-secondary);
+}
+
+.eqb-review-card-source {
+  margin: 14px 0 0;
+  font-size: var(--eqb-font-size-xs);
+  color: var(--eqb-color-text-muted);
+}
+
+.eqb-review-card-back {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+@media (max-width: 600px) {
+  .eqb-review-card { padding: 22px 18px 18px; }
+  .eqb-review-card-sentence { font-size: 20px; }
+}
+
+.eqb-review-card-letters {
+  margin-left: 4px;
+  font-family: var(--eqb-font-sans, inherit);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 400;
+  color: var(--eqb-color-text-muted);
+}

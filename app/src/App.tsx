@@ -66,6 +66,7 @@ const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/Voc
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
+const WordReviewPage = lazy(() => import('./features/word-review/WordReviewPage.tsx').then(module => ({ default: module.WordReviewPage })))
 import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
 // 整卷页按需加载（BUB-332）：直接打开整卷页时 main.tsx 先把代码块拿好，这里当场渲染；从首页点进去时等代码块到了再画。
 const PaperBrowsePage = lazy(paperBrowsePageForLazy)
@@ -117,6 +118,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'browse':
     case 'draft-paper':
     case 'vocabulary-notebook':
+    case 'word-review':
     case 'vocabulary-review':
     case 'vocabulary-dictation-workbench':
     case 'vocabulary-practice':
@@ -1275,6 +1277,13 @@ function App() {
     }, options)
   }, [navigate])
 
+  const openWordReview = useCallback(() => {
+    navigate('word-review', {
+      paperId: null, draftPaperId: null, focusGroupId: null, groupId: null,
+      questionId: null, lecture: null, similar: null, setId: null, mode: null,
+    })
+  }, [navigate])
+
   const openVocabularyReview = useCallback(() => {
     navigate('vocabulary-review', {
       paperId: null, draftPaperId: null, focusGroupId: null, groupId: null,
@@ -1416,6 +1425,18 @@ function App() {
           onOpenPaper={(nextPaperId) => openVocabularyNotebook(nextPaperId)}
           // 直接打开某卷词表（没有站内来处）时回列表用 replace，免得列表页的返回键又退回这张卷、来回打转。
           onOpenList={() => openVocabularyNotebook(null, { replace: !readBackOrigin() })}
+          onOpenWordReview={openWordReview}
+        />
+      </Suspense>
+    )
+  }
+
+  if (view === 'word-review') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <WordReviewPage
+          onBack={() => openVocabularyNotebook(null)}
+          onOpenOrigin={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
         />
       </Suspense>
     )

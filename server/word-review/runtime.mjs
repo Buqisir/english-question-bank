@@ -247,6 +247,32 @@ export function createWordReviewRuntime({
       })
     },
 
+    /**
+     * 按词批量读掌握状态，给生词本「全部生词」列表用（和规划线程「规划生词本与卷子联动」约定，掌握状态只存在复习侧）。
+     * keys 是獭獭 entryId，词典里没有的词用 lemma:/surface: 键；按卡上的 entry_id 或 lexical_key 认。
+     * 一个词几张卡：全部「记住了」（复习态且稳定度 ≥ 21 天）才算 known，答过任何一张算 learning，否则 new；没有卡也是 new。
+     * 只读，不同步生词本，不改卡。
+     */
+    masteryByEntryIds(userId, keys, { learner: rawLearner } = {}) {
+      const learner = parseLearner(rawLearner)
+      const wanted = [...new Set((Array.isArray(keys) ? keys : []).filter((key) => typeof key === 'string' && key))].slice(0, 2000)
+      const result = new Map(wanted.map((key) => [key, 'new']))
+      if (wanted.length === 0) return result
+      return withStore((store) => {
+        for (let i = 0; i < wanted.length; i += 400) {
+          for (const row of store.masteryRows(userId, learner, wanted.slice(i, i + 400), WORD_SOURCE_KINDS)) {
+            const key = result.has(row.entry_id) ? row.entry_id : row.lexical_key
+            if (!result.has(key)) continue
+            const level = row.cards > 0 && row.known === row.cards ? 'known' : row.started > 0 ? 'learning' : 'new'
+            const rank = { new: 0, learning: 1, known: 2 }
+            // entry_id 和 lexical_key 两路都命中同一个词时取进度更多的那一路。
+            if (rank[level] > rank[result.get(key)]) result.set(key, level)
+          }
+        }
+        return result
+      })
+    },
+
     summary(userId, { learner: rawLearner, timeZone, sources = 'word' } = {}) {
       const learner = parseLearner(rawLearner)
       const at = clock()

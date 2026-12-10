@@ -122,3 +122,6 @@
   .notebook-sheet .notebook-delete-control { display: none; }
   .notebook-edit-row { display: block; }
 }
+
+/* 列表顶上「今天复习」一行（线程「做学生复习和多语言释义」）和下面「已收藏」隔开。 */
+.notebook-review-entry { margin-bottom: 24px; }

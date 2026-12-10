@@ -153,6 +153,17 @@ check('listening dictation cards share the schedule but stay off the word page',
     && listening.length === 1 && listening[0].kind === 'dictation' && listening[0].source.anchor.startSec === 12.4
 })())
 check('other modules cannot add notebook-kind cards', throwsCode(() => runtime.addCards('u2', { cards: [{ sourceKind: 'notebook', sourceId: 'x', cardKind: 'recognize' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
+check('mastery by word: answered is learning, unanswered and unknown words are new, other users never leak', (() => {
+  const answeredKey = `lemma:${queue.cards[1].headword}`
+  const m = runtime.masteryByEntryIds('u1', [answeredKey, 'lemma:word19', 'lemma:nothing', 'lemma:other'])
+  const other = runtime.masteryByEntryIds('u2', [answeredKey])
+  return m.get(answeredKey) === 'learning' && m.get('lemma:word19') === 'new' && m.get('lemma:nothing') === 'new'
+    && m.get('lemma:other') === 'new' && other.get(answeredKey) === 'new' && runtime.masteryByEntryIds('u1', []).size === 0
+})())
+check('mastery by word: a promoted card counts as known', (() => {
+  const key = `lemma:${first.headword}`
+  return runtime.masteryByEntryIds('u1', [key]).get(key) === 'known'
+})())
 
 if (failed) {
   console.log(`\n${failed} check(s) failed`)

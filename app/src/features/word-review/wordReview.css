@@ -1,4 +1,4 @@
-/* 单词复习原型。颜色、圆角、影子只用 tokens.css；卡片用共享 Surface 的「纸」。 */
+/* 单词复习页。卡面在共享组件 ReviewCard（shared-ui/reviewCard.css）。颜色、圆角、影子只用 tokens.css；卡片用共享 Surface 的「纸」。 */
 
 .word-review-page {
   min-height: 100dvh;
@@ -13,7 +13,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 8px;
-  width: min(640px, 100%);
+  width: min(var(--eqb-measure), 100%);
   margin: 0 auto;
   padding: 12px 16px 8px;
   box-sizing: border-box;
@@ -29,7 +29,7 @@
 }
 
 .word-review-progress {
-  width: min(608px, calc(100% - 32px));
+  width: calc(min(var(--eqb-measure), 100%) - 32px);
   height: 3px;
   margin: 0 auto;
   border-radius: var(--eqb-radius-pill);
@@ -41,64 +41,15 @@
   display: block;
   height: 100%;
   background: var(--eqb-color-action);
-  transition: width var(--motion-travel, 200ms) ease-out;
+  transition: width var(--motion-glide);
 }
 
 .word-review-stage {
   flex: none;
-  width: min(640px, 100%);
+  width: min(var(--eqb-measure), 100%);
   margin: 0 auto;
   padding: 24px 16px 16px;
   box-sizing: border-box;
-}
-
-.word-review-card {
-  padding: 28px 28px 24px;
-}
-
-.word-review-cue {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 16px;
-  font-size: var(--eqb-font-size-md);
-  font-weight: 600;
-  color: var(--eqb-color-text);
-}
-
-.word-review-sentence {
-  margin: 0;
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 22px;
-  line-height: 1.55;
-  color: var(--eqb-color-text);
-  overflow-wrap: anywhere;
-}
-
-.word-review-target {
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--eqb-color-accent-fill);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 4px;
-}
-
-.word-review-blank {
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--eqb-color-text-secondary);
-}
-
-.word-review-source {
-  margin: 14px 0 0;
-  font-size: var(--eqb-font-size-xs);
-  color: var(--eqb-color-text-muted);
-}
-
-.word-review-back {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--eqb-color-border-subtle);
 }
 
 .word-review-head {
@@ -125,15 +76,7 @@
   line-height: 1.4;
 }
 
-.word-review-pos {
-  font-size: var(--eqb-font-size-sm);
-  font-weight: 400;
-  font-style: italic;
-  color: var(--eqb-color-text-muted);
-}
-
-.word-review-gloss-en,
-.word-review-gloss-zh {
+.word-review-done-hint {
   margin: 6px 0 0;
   font-size: var(--eqb-font-size-sm);
   color: var(--eqb-color-text-secondary);
@@ -149,6 +92,11 @@
 }
 
 .word-review-origin {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -164,7 +112,7 @@
 .word-review-actions {
   display: flex;
   gap: 12px;
-  width: min(640px, 100%);
+  width: min(var(--eqb-measure), 100%);
   margin: 0 auto;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -211,6 +159,7 @@
 
 .word-review-done {
   text-align: center;
+  margin: 0;
   padding: 36px 28px 28px;
 }
 
@@ -236,8 +185,6 @@
   .word-review-stage { flex: 1; }
   .word-review-actions { position: sticky; bottom: 0; }
   .word-review-actions kbd { display: none; }
-  .word-review-card { padding: 22px 18px 18px; }
-  .word-review-sentence { font-size: 20px; }
   .word-review-stage { padding-top: 16px; }
 }
 
@@ -245,10 +192,9 @@
   .word-review-actions kbd { display: none; }
 }
 
-.word-review-lang svg:last-child { margin-left: 2px; }
 
 /* 「忘了」是次要键，但要一眼看出能按：白底一圈边，不用灰字。 */
-.word-review-actions .word-review-again {
+.word-review-actions .eqb-button.word-review-again {
   background: var(--eqb-color-paper);
   box-shadow: inset 0 0 0 1px var(--eqb-color-border-strong);
   color: var(--eqb-color-text);
@@ -256,5 +202,14 @@
 
 .word-review-form {
   font-size: var(--eqb-font-size-sm);
+  color: var(--eqb-color-text-muted);
+}
+
+.word-review-done-hint { margin: 0 0 20px; }
+.word-review-done-actions { display: flex; justify-content: center; }
+
+.word-review-loading {
+  margin: 48px 0;
+  text-align: center;
   color: var(--eqb-color-text-muted);
 }

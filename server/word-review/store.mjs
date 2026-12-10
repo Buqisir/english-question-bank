@@ -164,6 +164,23 @@ export function createWordReviewStore(db) {
         WHERE l.user_id = ? AND c.learner = ? AND l.reviewed_at >= ? ${k.sql.replace('source_kind', 'c.source_kind')}
       `).get(userId, learner, sinceIso, ...k.values).n
     },
+    /** 按词聚合卡的进度：每个 entry_id 或 lexical_key 一行。 */
+    masteryRows(userId, learner, keys, kinds) {
+      const k = kindsClause(kinds)
+      const marks = keys.map(() => '?').join(',')
+      const select = (column) => `
+        SELECT ${column === 'entry_id' ? 'entry_id, NULL AS lexical_key' : 'NULL AS entry_id, lexical_key'},
+          COUNT(*) AS cards,
+          SUM(CASE WHEN state = 2 AND stability >= 21 THEN 1 ELSE 0 END) AS known,
+          SUM(CASE WHEN reps > 0 OR state != 0 THEN 1 ELSE 0 END) AS started
+        FROM word_review_cards
+        WHERE user_id = ? AND learner = ? AND suspended = 0 AND ${column} IN (${marks}) ${k.sql}
+        GROUP BY ${column}`
+      return [
+        ...db.prepare(select('entry_id')).all(userId, learner, ...keys, ...k.values),
+        ...db.prepare(select('lexical_key')).all(userId, learner, ...keys, ...k.values),
+      ]
+    },
     counts(userId, learner, untilIso, kinds) {
       const k = kindsClause(kinds)
       return db.prepare(`

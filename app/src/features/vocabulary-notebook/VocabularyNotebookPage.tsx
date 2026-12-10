@@ -14,6 +14,7 @@ import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate.tsx'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
 import { fetchQuestionGroups } from '../../services/questionGroups.ts'
+import { WordReviewTodayRow } from '../word-review/WordReviewTodayRow.tsx'
 import {
   deleteNotebookContext,
   deleteNotebookEntry,
@@ -332,12 +333,14 @@ export function VocabularyNotebookPage({
   onBack,
   onOpenPaper,
   onOpenList,
+  onOpenWordReview,
 }: {
   paperId: string | null
   shellNav: AppTopbarNav
   onBack: () => void
   onOpenPaper: (paperId: string) => void
   onOpenList: () => void
+  onOpenWordReview?: () => void
 }) {
   const [papers, setPapers] = useState<NotebookPaper[] | null>(null)
   // 等待第四轮（2026-11-15）：收藏的卷第一次读回来时，一行行依次淡入；从一张纸返回列表不再演（once）。
@@ -479,6 +482,7 @@ export function VocabularyNotebookPage({
               看卷时选中单词，点「加入生词本」，就会收到这里。
             </EmptyState>
           ) : null}
+          {onOpenWordReview ? <WordReviewTodayRow onOpen={onOpenWordReview} className="notebook-review-entry" /> : null}
           {papers && papers.length > 0 ? (
             <section className="home-section" aria-label="已收藏的卷">
               <h2 className="home-section-label">已收藏</h2>
