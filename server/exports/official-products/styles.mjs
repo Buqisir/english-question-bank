@@ -683,6 +683,10 @@ html {
   line-height: 15.5pt;
 }
 
+.reader-kicker {
+  break-after: avoid;
+}
+
 .exercise-passage {
   font-family: var(--en);
 }
@@ -698,6 +702,7 @@ html {
 }
 
 .chunk-list {
+  break-inside: avoid;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
@@ -869,6 +874,10 @@ html {
   align-items: start;
 }
 
+.reader-book > :not(.reader-book-main, .reader-side) {
+  grid-column: 1 / -1;
+}
+
 .reader-side {
   position: relative;
   align-self: stretch;
@@ -877,7 +886,7 @@ html {
 .reader .glossary--side {
   display: block;
   margin: 0;
-  line-height: 1.35;
+  line-height: 1.25;
 }
 
 .glossary--side .glossary-item,
@@ -888,9 +897,9 @@ html {
   margin: 0;
 }
 
-.glossary--side .glossary-word,
+/* 词、音标、释义接排，放不下再折行，侧栏不至于比正文长。 */
 .glossary--side .glossary-gloss {
-  display: block;
+  margin-left: 0.3em;
 }
 
 .reader-after {
@@ -906,6 +915,32 @@ html {
 .reader-page--book .reader-think {
   font-size: 9.5pt;
   line-height: 14pt;
+}
+
+/* 收版选项：行距收到 16pt；纸面不印长难句译文（手机上照印）；篇章结构挪走后长难句占满一行；侧栏小图。 */
+.reader--leading16 .reader-page--book {
+  line-height: 16pt;
+}
+
+@media print {
+  .reader--no-print-translation .reader-translation {
+    display: none;
+  }
+}
+
+.reader-after--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reader-chart--side .reader-side .reader-words {
+  margin-top: 1mm;
+  font-size: 7.5pt;
+  line-height: 1.35;
+}
+
+.reader-chart--side .chart-caption {
+  font-size: 10pt;
+  line-height: 15pt;
 }
 
 @media screen {

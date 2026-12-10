@@ -28,14 +28,25 @@ for (const a of issue.articles) {
   const c = articleCoverage(a)
   a.stars = c.stars
   report.articles[a.id] = { coverage: c.coverage, avgSentenceWords: c.avgSentence, stars: c.stars, offListNotGlossed: c.offListNotGlossed }
+  if (a.short) {
+    const s = articleCoverage({ ...a, paragraphs: a.short.paragraphs })
+    a.short.stars = s.stars
+    report.articles[`${a.id}-short`] = { coverage: s.coverage, avgSentenceWords: s.avgSentence, stars: s.stars, offListNotGlossed: s.offListNotGlossed }
+  }
 }
 
-// 删减顺序（规划线程 12-10）：先把读图挪到第 4 页，还放不下再去掉微写作。只对 B、C；现版和 A 不删。
-const CUTS = [
-  { options: {}, cut: [] },
-  { options: { chartOnPage4: true }, cut: ['读图挪到第 4 页'] },
-  { options: { chartOnPage4: true, dropWriting: true }, cut: ['读图挪到第 4 页', '去掉微写作'] },
+// 收版顺序（规划线程 12-10 第二次答复）：4 页不变，交付的 PDF 不许有被裁掉的内容。只对 B、C，逐步累加，够了就停。
+// 第 1 步小图放第 3 页还是第 4 页，两处都试，取溢出少的。
+const STEPS = [
+  { step: '不收', variants: [{}] },
+  { step: '读图改侧栏小图，篇章结构挪第 4 页', variants: [{ chartSide: 3, structureOnPage4: true }, { chartSide: 4, structureOnPage4: true }] },
+  { step: '读本页行距 17pt 收到 16pt', variants: [{ leading16: true }] },
+  { step: '长难句参考译文纸面不印（手机照印）', variants: [{ noPrintTranslation: true }] },
+  // 压缩稿只管第 1 页：第 1 页放得下就跳过这一步（C 的第 1 页是报纸式，本来就放得下）。
+  { step: '头条用约 300 词的压缩稿', variants: [{ shortLead: true }], when: (m) => !m.pages[0].fits },
+  { step: '第 3 页少一篇（饮食）', variants: [{ dropArticle: 'culture' }] },
 ]
+const overflow = (m) => m.pages.reduce((s, p) => s + Math.min(0, p.spareMm), 0)
 
 const known = (c) => analysisComponentByClass.has(c) || officialComponentByClass.has(c)
 const unknownClasses = new Set()
@@ -53,7 +64,7 @@ function measure() {
     const lowest = Math.max(...[...page.children].filter((el) => el !== folio).map((el) => el.getBoundingClientRect().bottom))
     const free = folio.getBoundingClientRect().top - parseFloat(getComputedStyle(folio).paddingTop) - lowest
     const over = folio.getBoundingClientRect().bottom - inner
-    return { page: i + 1, spareMm: Number(((over > 0.5 ? -over : free) / 96 * 25.4).toFixed(1)), fits: over <= 0.5 }
+    return { page: i + 1, spareMm: Number(((over > 0.5 ? -over : free) / 96 * 25.4).toFixed(1)), fits: over <= 0.5 && free >= -0.5 }
   })
   const perArticle = {}
   for (const art of document.querySelectorAll('.reader-article')) {
@@ -94,29 +105,46 @@ function measure() {
   return { pages, perArticle, terms: terms.length, unmatchedTerms, sideGlossaryLinesPushedDown: sideOffsets }
 }
 
+const zhFont = path.join(root, 'app/public/fonts/paper/source-han-serif/SourceHanSerifCN-Bold.otf')
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 const browser = await chromium.launch()
 try {
   const print = await browser.newPage()
   for (const [layout, spec] of Object.entries(READER_LAYOUTS)) {
-    const attempts = layout === 'b' || layout === 'c' ? CUTS : CUTS.slice(0, 1)
-    let chosen
-    const tried = []
-    for (const attempt of attempts) {
-      const rendered = renderReaderHtml({ issue, chartRows, fontBase, layout, options: attempt.options })
-      const file = path.join(out, 'html', `reader-000-${layout}.html`)
+    const steps = layout === 'b' || layout === 'c' ? STEPS : STEPS.slice(0, 1)
+    const file = path.join(out, 'html', `reader-000-${layout}.html`)
+    const run = async (options) => {
+      const rendered = renderReaderHtml({ issue, chartRows, fontBase, layout, options })
       writeFileSync(file, rendered.html)
       await print.goto(pathToFileURL(file).href)
       await print.emulateMedia({ media: 'print' })
       await print.evaluate(() => document.fonts.ready)
       await print.evaluate(() => window.alignGlosses())
-      const m = await print.evaluate(measure)
-      chosen = { attempt, rendered, m }
-      tried.push({ cut: attempt.cut, spareMm: m.pages.map((p) => p.spareMm) })
-      if (m.pages.every((p) => p.fits)) break
+      return { options, rendered, m: await print.evaluate(measure) }
     }
-    const { attempt, rendered, m } = chosen
+    let chosen
+    let options = {}
+    const tried = []
+    for (const { step, variants, when } of steps) {
+      if (when && chosen && !when(chosen.m)) { tried.push({ step, skipped: '第 1 页已放得下，不用' }); continue }
+      let best
+      for (const v of variants) {
+        const r = await run({ ...options, ...v })
+        if (!best || overflow(r.m) > overflow(best.m)) best = r
+      }
+      const before = chosen ? overflow(chosen.m) : null
+      const beforeTotal = chosen ? chosen.m.pages.reduce((t, p) => t + p.spareMm, 0) : null
+      chosen = best
+      options = best.options
+      tried.push({ step, options: { ...options }, spareMm: best.m.pages.map((p) => p.spareMm),
+        overflowMm: Number(overflow(best.m).toFixed(1)), overflowSavedMm: before === null ? null : Number((overflow(best.m) - before).toFixed(1)),
+        heightSavedMm: beforeTotal === null ? null : Number((best.m.pages.reduce((t, p) => t + p.spareMm, 0) - beforeTotal).toFixed(1)) })
+      if (best.m.pages.every((p) => p.fits)) break
+    }
+    // 最后再按选定的选项排一次，PDF 用这一版。
+    const { rendered, m } = await run(options)
+    const attempt = { cut: tried.slice(1).filter((t) => !t.skipped).map((t) => t.step) }
     for (const c of rendered.html.replace(/<style>[\s\S]*?<\/style>/u, '').matchAll(/class="([^"]*)"/gu)) {
       for (const name of c[1].split(/\s+/u).filter(Boolean)) if (!known(name)) unknownClasses.add(name)
     }
@@ -136,21 +164,47 @@ try {
       unmatchedTerms: m.unmatchedTerms,
       sideGlossaryLinesPushedDown: m.sideGlossaryLinesPushedDown.length ? m.sideGlossaryLinesPushedDown : undefined,
       exerciseRefillEqualsOriginal: rendered.exercise.refilledOk,
+      printedWords: Object.values(rendered.wordCounts).reduce((s, n) => s + n, 0),
+      wordCounts: rendered.wordCounts,
+      options,
     }
-    // 四页缩略总览：每页约 60 dpi，横排，页间留白。
+    // 和现版比：多放或少放了什么。A 用前 3 页余量折算还能放多少词（三栏、行高 13.5pt、每词约 6 个字符）。
+    const entry = report.layouts[layout]
+    const base = report.layouts.v0
+    const diff = []
+    if (layout === 'v0') diff.push('对照')
+    else {
+      if (options.shortLead) diff.push(`头条用压缩稿，短 ${base.wordCounts.lead - entry.wordCounts.lead} 词`)
+      if (options.dropArticle) diff.push('本版少一篇（饮食）')
+      if (options.noPrintTranslation) diff.push('长难句译文只在手机版')
+      if (options.chartSide) diff.push(`读图改侧栏小图（第 ${options.chartSide} 页）`)
+      if (options.structureOnPage4) diff.push('篇章结构挪第 4 页')
+      if (!diff.length) diff.push('内容同现版')
+      if (layout === 'a') {
+        const spare = entry.pages.slice(0, 3).reduce((t, p) => t + Math.max(0, p.spareMm), 0)
+        const wordsMore = Math.round(spare * 3 / (13.5 / 72 * 25.4) * entry.avgCharsPerLine / 6 / 10) * 10
+        entry.roomForMore = `前 3 页余量合计 ${spare.toFixed(0)} mm，按此密度还能多放约 ${wordsMore} 词，约一篇`
+        diff.push(`按此密度还能多放约一篇（约 ${wordsMore} 词）`)
+      }
+    }
+    entry.vsCurrent = diff
+    entry.summaryLine = `${spec.name}　每行平均 ${entry.avgCharsPerLine} 字符　正文 ${Object.keys(entry.wordCounts).length} 篇合计 ${entry.printedWords} 词（现版 ${base.printedWords}）　${diff.join('；')}`
+    // 四页缩略总览：每页约 60 dpi，横排，页间留白，下面一行实测。
     const tmp = path.join(out, `.thumb-${layout}`)
     rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp)
     execFileSync('pdftoppm', ['-r', '60', '-png', pdfFile, path.join(tmp, 'p')])
     const pages = [1, 2, 3, 4].map((n) => path.join(tmp, `p-${n}.png`))
     execFileSync('montage', [...pages, '-tile', '4x1', '-geometry', '+14+14', '-background', '#d9d9d2', '-bordercolor', '#b8b8b0', '-border', '1',
-      path.join(out, `reader-000-${layout}-overview.png`)])
+      path.join(tmp, 'pages.png')])
+    execFileSync('magick', [path.join(tmp, 'pages.png'), '-background', '#d9d9d2', '-font', zhFont, '-pointsize', '22', '-fill', '#2b2b28',
+      `label:${entry.summaryLine}`, '-gravity', 'west', '-append', '-bordercolor', '#d9d9d2', '-border', '0x10', path.join(out, `reader-000-${layout}-overview.png`)])
     execFileSync('pdftoppm', ['-r', '110', '-f', '2', '-l', '2', '-png', '-singlefile', pdfFile, path.join(out, `.mars-${layout}`)])
     rmSync(tmp, { recursive: true, force: true })
   }
   // 同一篇火星文章（第 2 页）四版并排。
   const labels = { v0: '现版', a: 'A 报纸式', b: 'B 读本式', c: 'C 混排式' }
   const marsArgs = Object.keys(READER_LAYOUTS).flatMap((l) => ['-label', labels[l], path.join(out, `.mars-${l}.png`)])
-  execFileSync('montage', [...marsArgs, '-tile', '4x1', '-geometry', '+18+18', '-pointsize', '34', '-font', path.join(root, 'app/public/fonts/paper/source-han-serif/SourceHanSerifCN-Bold.otf'),
+  execFileSync('montage', [...marsArgs, '-tile', '4x1', '-geometry', '+18+18', '-pointsize', '34', '-font', zhFont,
     '-background', '#d9d9d2', path.join(out, 'mars-page-compare.png')])
   for (const l of Object.keys(READER_LAYOUTS)) rmSync(path.join(out, `.mars-${l}.png`), { force: true })
 

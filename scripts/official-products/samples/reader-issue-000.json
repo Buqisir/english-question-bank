@@ -88,7 +88,17 @@
         "changes": "节选改写：压缩到约 340 词，改写句子，删去参考文献和图表；事实未增加。"
       },
       "think": "Which of the habits in the last paragraph would be easiest for you to start this week? Why?",
-      "ledeZh": "为什么青少年晚上不困、早上起不来？身体里的“钟”在悄悄往后拨。"
+      "ledeZh": "为什么青少年晚上不困、早上起不来？身体里的“钟”在悄悄往后拨。",
+      "short": {
+        "note": "读本式（B）放不下 4 页时用的压缩稿：只删第 1、2、5、6 段的枝节，末段并入第 5 段，第 3、4 段和第 5 段开头（语法填空取材的部分）一字不改。",
+        "paragraphs": [
+          "Humans spend about one third of their lives asleep, and sleep is an active process: the brain stores memories and learns how to handle emotions. Teenagers need eight to ten hours a night, yet many get far less.",
+          "Two systems control when we sleep. One is the circadian rhythm, the body’s internal clock, which follows cues such as light and darkness. The other works like hunger: the longer you stay awake, the stronger your need for sleep.",
+          "During the teenage years, these systems do not always work together. When it gets dark, the body releases melatonin, a hormone that makes people feel sleepy. In teenagers, this happens much later than in children or adults. As a result, many teenagers feel wide awake at night, even when they have to get up early for school. Blue light from phones and tablets makes the problem worse, because it slows the release of melatonin. Different sleep times on weekdays and weekends, sometimes called “social jetlag”, confuse the body clock further.",
+          "Losing sleep has a cost. A tired brain finds it harder to pay attention, remember new material and make decisions. Poor sleep also makes stress and worry feel stronger, so a tired student is more likely to snap at a friend. In the long run, it weakens the immune system and is linked to unhealthy eating.",
+          "The good news is that small habits help. Try to go to bed and get up at the same time every day, weekends included. Put screens away at least an hour before bed. Keep your bedroom cool and dark, and avoid coffee in the afternoon. If you need a nap, keep it short and take it early in the day. Making sleep a priority is not a waste of study time."
+        ]
+      }
     },
     {
       "id": "science",
