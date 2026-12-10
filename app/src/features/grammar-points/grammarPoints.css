@@ -1,0 +1,168 @@
+/* 找题页「语法考点」视图（GrammarPointsPage）。颜色、圆角、间距只用 tokens.css 里的变量。 */
+
+.gp-page {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-areas: 'nav items' 'actions actions';
+  column-gap: var(--eqb-space-5);
+  align-items: start;
+  padding-top: var(--eqb-space-5);
+}
+
+.gp-nav { grid-area: nav; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-bottom: var(--eqb-space-5); }
+.gp-items { grid-area: items; min-width: 0; padding-bottom: var(--eqb-space-5); }
+.gp-actions { grid-area: actions; }
+
+.gp-nav-title { margin: 0 0 var(--eqb-space-4); font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
+.gp-nav-title span { display: block; margin-top: 2px; font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }
+
+.gp-nav-group + .gp-nav-group { margin-top: var(--eqb-space-4); }
+.gp-nav-group-title { margin: 0 0 var(--eqb-space-2); font-size: var(--eqb-font-size-xs); font-weight: 600; color: var(--eqb-color-text-muted); }
+
+.gp-facet-row,
+.gp-route-row {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  font-size: var(--eqb-font-size-sm);
+}
+.gp-facet-name,
+.gp-route-name { flex: 1; min-width: 0; color: var(--eqb-color-text); }
+.gp-count { color: var(--eqb-color-text-muted); font-variant-numeric: tabular-nums; }
+
+.gp-facet-row[aria-current='true'],
+.gp-route-row[aria-current='true'] { background: var(--eqb-color-state-selected); }
+.gp-facet-row[aria-current='true'] .gp-facet-name,
+.gp-route-row[aria-current='true'] .gp-route-name { font-weight: 600; color: var(--eqb-color-text-strong); }
+
+/* 路线层：挂在选中考点那一行下面，往里缩一格，读作「这个考点的细分」。 */
+.gp-route-list { list-style: none; margin: 0; padding: 0 0 var(--eqb-space-1); }
+.gp-route-row { font-size: var(--eqb-font-size-control); padding-left: 28px; }
+.gp-route-list > li + li { border-top: 0; }
+.gp-filter-single { font-size: var(--eqb-font-size-sm); }
+
+.gp-items-head h2 { margin: 0; font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
+.gp-items-count { margin-left: var(--eqb-space-2); font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }
+
+/* 路线胶囊只在手机上出（电脑的路线在左栏）。 */
+.gp-route-chips { display: none; }
+
+.gp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-2) var(--eqb-space-3);
+  margin: var(--eqb-space-3) 0;
+}
+.gp-filter-source { display: inline-flex; gap: var(--eqb-space-1); }
+.gp-filter-year { width: auto; }
+
+.gp-items-empty { padding-top: 48px; }
+
+.gp-item-row { display: flex; align-items: flex-start; gap: var(--eqb-space-3); }
+.gp-item-row[data-picked] { background: var(--eqb-color-state-selected); }
+.gp-item-check { margin-top: 3px; }
+.gp-item-body { flex: 1; min-width: 0; }
+.gp-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  margin: var(--eqb-space-1) 0 0;
+  font-size: var(--eqb-font-size-xs);
+  color: var(--eqb-color-text-muted);
+}
+
+/* 题面：英文用卷面衬线字，同一字号；带上文的题上文不加灰（规格「练习纸排版」）。 */
+.gp-stem { font-family: "EQB Termes", "EQB Source Han Serif", serif; font-size: 16px; line-height: 1.6; color: var(--eqb-color-text); }
+.gp-stem p { margin: 0; }
+.gp-stem p + p { margin-top: 2px; }
+
+.gp-blank { white-space: nowrap; }
+.gp-blank-rule {
+  display: inline-block;
+  min-width: 3.3em;
+  padding: 0 2px;
+  border-bottom: 1px solid currentColor;
+  text-align: center;
+  line-height: 1.2;
+  font-size: 0.8em;
+  color: var(--eqb-color-text-muted);
+}
+.gp-blank[data-filled] .gp-blank-rule { font-size: 1em; color: var(--eqb-color-text); }
+.gp-blank-hint { margin-left: 2px; }
+
+.gp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-3) 0 calc(var(--eqb-space-3) + env(safe-area-inset-bottom));
+}
+.gp-actions-count { font-size: var(--eqb-font-size-sm); color: var(--eqb-color-text-secondary); }
+.gp-actions-buttons { display: inline-flex; align-items: center; gap: var(--eqb-space-2); }
+.gp-phone-only { display: none; }
+
+/* 现在练 */
+.gp-practice { padding: var(--eqb-space-5) 0 48px; }
+.gp-practice-title { margin: 0 0 var(--eqb-space-4); font-size: var(--eqb-font-size-lg); font-weight: 600; }
+.gp-practice-title span { margin-left: var(--eqb-space-2); font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }
+.gp-practice-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--eqb-space-3); }
+.gp-practice-item {
+  padding: var(--eqb-space-4);
+  background: var(--eqb-color-paper);
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-card);
+}
+.gp-practice-head { display: flex; align-items: baseline; gap: var(--eqb-space-2); margin-bottom: var(--eqb-space-2); }
+.gp-practice-no { font-weight: 600; color: var(--eqb-color-text-strong); }
+.gp-practice-source { font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+.gp-practice-form { display: flex; gap: var(--eqb-space-2); margin-top: var(--eqb-space-3); }
+.gp-practice-form > :first-child { flex: 1; }
+.gp-practice-end { margin-top: var(--eqb-space-5); display: flex; justify-content: center; }
+
+.gp-feedback { margin-top: var(--eqb-space-3); padding-top: var(--eqb-space-3); border-top: 1px solid var(--eqb-color-border-subtle); font-size: var(--eqb-font-size-sm); }
+.gp-feedback p { margin: 0 0 var(--eqb-space-2); }
+.gp-feedback-verdict { font-weight: 600; color: var(--eqb-color-text-strong); }
+.gp-practice-item[data-result='right'] .gp-feedback-verdict { color: var(--eqb-color-accent); }
+.gp-feedback-label { margin-right: var(--eqb-space-2); color: var(--eqb-color-text-muted); }
+.gp-feedback-reason { color: var(--eqb-color-text-secondary); }
+.gp-feedback-evidence { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--eqb-space-2); }
+.gp-feedback-evidence li { display: grid; gap: 2px; }
+.gp-feedback-evidence mark { justify-self: start; }
+.gp-feedback-evidence span { color: var(--eqb-color-text-secondary); }
+
+/* 练习纸预览（原型） */
+.gp-sheet-body { display: grid; gap: var(--eqb-space-4); background: var(--eqb-color-desk); padding: var(--eqb-space-4); }
+.gp-sheet {
+  background: var(--eqb-color-paper);
+  padding: 40px 48px;
+  box-shadow: 0 0 0 1px var(--eqb-color-border);
+  font-family: "EQB Termes", "EQB Source Han Serif", serif;
+  font-size: 15px;
+  color: var(--eqb-color-text);
+}
+.gp-sheet-title { margin: 0 0 var(--eqb-space-2); text-align: center; font-size: 18px; font-weight: 700; }
+.gp-sheet-direction { margin: 0 0 var(--eqb-space-4); font-size: 14px; }
+.gp-sheet-group h4 { margin: var(--eqb-space-4) 0 var(--eqb-space-2); font-size: 14px; font-weight: 700; }
+.gp-sheet ol { margin: 0; padding-left: 2em; display: grid; gap: var(--eqb-space-2); }
+.gp-sheet .gp-stem { font-size: 15px; }
+.gp-sheet-answers ol { list-style: none; padding-left: 0; }
+.gp-sheet-answers li { display: grid; grid-template-columns: 2em 1fr; column-gap: 4px; }
+.gp-sheet-answers li > :not(.gp-sheet-answer-no) { grid-column: 2; }
+.gp-sheet-answer-no { grid-row: 1; text-align: right; padding-right: 4px; }
+.gp-sheet-reason { font-size: 13px; color: var(--eqb-color-text-secondary); }
+.gp-sheet-source { font-size: 12px; color: var(--eqb-color-text-muted); }
+
+@media (max-width: 640px) {
+  .gp-page { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'nav' 'items' 'actions'; padding-top: var(--eqb-space-4); }
+  .gp-nav { position: static; max-height: none; overflow: visible; }
+  .gp-page[data-has-facet] .gp-nav { display: none; }
+  .gp-page:not([data-has-facet]) .gp-items { display: none; }
+  .gp-route-list { display: none; }
+  .gp-route-chips { display: flex; gap: var(--eqb-space-2); overflow-x: auto; margin: var(--eqb-space-3) calc(-1 * var(--eqb-space-4)) 0; padding: 0 var(--eqb-space-4) 2px; scrollbar-width: none; }
+  .gp-route-chips > * { flex: none; }
+  .gp-desk-only { display: none; }
+  .gp-phone-only { display: inline-flex; }
+  .gp-sheet { padding: 24px 20px; }
+}

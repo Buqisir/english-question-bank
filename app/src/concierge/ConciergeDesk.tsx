@@ -25,7 +25,7 @@ import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCop
 import { buildDefaultFeed, buildRecentFeed } from './defaultFeed.ts'
 import { HomeContinueSection, HomeDailyPassage } from './ConciergeHomeSections.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
-import { Button } from '../shared-ui/Button.tsx'
+import { Button, ButtonLink } from '../shared-ui/Button.tsx'
 import { ChipToggle } from '../shared-ui/Chip.tsx'
 import { Notice } from '../shared-ui/Notice.tsx'
 import { EmptyState } from '../shared-ui/EmptyState.tsx'
@@ -883,6 +883,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             ))}
           </ul>
         )}
+
+      {/* 语法单空题库入口一（规格「语法单空题库与两个入口」）：题型筛到语法填空时，给一条去「语法考点」视图的直达。 */}
+      {!dataLoading && filters.groupType === 'grammar_cloze' && (state.kind === 'empty' || state.kind === 'results') && (
+        <p className="concierge-grammar-points-link">
+          <ButtonLink href="/?view=grammar-points" size="sm" tone="strong">语法填空 · 按考点挑单空小题</ButtonLink>
+        </p>
+      )}
 
       {connectingSkeletonShown && (
         <>

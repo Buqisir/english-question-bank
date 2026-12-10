@@ -65,6 +65,8 @@ import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebo
 const PaperBrowsePage = lazy(paperBrowsePageForLazy)
 // 本卷词汇听写走过生词的课标 3000 词库；常量放这里不放页面里，免得首页静态引入整页代码块。
 const PAPER_VOCABULARY_DICTATION_PROGRAM_ID = 'gaokao-curriculum-3000-frequency-v1'
+// 语法考点视图（语法单空题库入口一）也按需加载。
+const GrammarPointsPage = lazy(() => import('./features/grammar-points/GrammarPointsPage.tsx').then(module => ({ default: module.GrammarPointsPage })))
 const PaperVocabularyPage = lazy(() => import('./features/paper-vocabulary/PaperVocabularyPage.tsx').then(module => ({ default: module.PaperVocabularyPage })))
 // 题组详情要画卷面（PaperSurface），也按需加载（BUB-332），首页列表不带这块代码。
 const QuestionGroupDetailView = lazy(() => import('./features/question-detail/QuestionGroupDetailView').then(module => ({ default: module.QuestionGroupDetailView })))
@@ -98,6 +100,8 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     setId: params.get('setId'),
     meaningRecallSetId: params.get('meaningRecallSetId'),
     programId: params.get('programId'),
+    grammarFacet: params.get('facet'),
+    grammarRoute: params.get('route'),
   }
 }
 
@@ -119,6 +123,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'mistakes':
     case 'word':
     case 'word-frequency':
+    case 'grammar-points':
       return route.view
     default:
       return null
@@ -264,6 +269,7 @@ function App() {
       ...(view !== 'listening-notebook' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
+      ...(view !== 'grammar-points' && { facet: null, route: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1520,6 +1526,20 @@ function App() {
           </Surface>}
         </main>
       </div>
+    )
+  }
+
+  if (view === 'grammar-points') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <GrammarPointsPage
+          shellNav={shellNav}
+          facetKey={route.grammarFacet}
+          route={route.grammarRoute}
+          onNavigate={(facet, grammarRoute) => navigate('grammar-points', { facet, route: grammarRoute })}
+          onBack={paperBrowseOnBackToWorkbench}
+        />
+      </Suspense>
     )
   }
 

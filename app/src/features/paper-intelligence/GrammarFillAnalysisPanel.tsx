@@ -28,6 +28,14 @@ import { ObjectiveTeachingContent } from './ObjectiveTeachingContent.tsx'
 import { DisclosureIcon } from '../../icons/MotionIcons'
 import { iconMotionInput } from '../../icons/motionInput'
 import { Chip } from '../../shared-ui/Chip.tsx'
+import { ButtonLink } from '../../shared-ui/Button.tsx'
+
+/** 「同考点的空」：去找题页的语法考点视图，停在这个空的考点和判断路线上（语法单空题库入口一）。 */
+function sameFacetHref(facetKey: string, route: string | null) {
+  const params = new URLSearchParams({ view: 'grammar-points', facet: facetKey })
+  if (route) params.set('route', route)
+  return `/?${params}`
+}
 
 export type GrammarFillAnalysisPanelProps = {
   /** The blank currently focused (null = none selected yet). */
@@ -94,6 +102,10 @@ export function GrammarFillAnalysisPanel({
           <div className="pi-gf-reason">
             <h4 className="pi-gf-section-title">代入</h4>
             <p className="pi-gf-reason-text">{analysis.reason}</p>
+          </div>
+
+          <div className="pi-gf-same-facet">
+            <ButtonLink href={sameFacetHref(analysis.facetKey, analysis.route)} size="sm">同考点的空</ButtonLink>
           </div>
 
           {/* Ordinary syntactic role, without a personal solving-path badge. */}

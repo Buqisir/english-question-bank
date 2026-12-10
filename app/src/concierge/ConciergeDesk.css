@@ -19,3 +19,6 @@
 /* 构件厂第 4 步第八页：清除叉号换成 shared-ui/Button（次要灰小号、只有图标）。「筛选」开关的 :disabled
    也删了：它换成 Button 以后禁用样子由 button.css 管（而且搜索中它现在是卸掉的，不是禁用）。
    2026-11-15：清除键在搜索框这一行里的摆法（居中、不缩、浮在提交键左边）也随搜索框搬进 shared-ui/search.css。 */
+
+/* 题型筛到语法填空时去「语法考点」视图的直达（语法单空题库入口一）。 */
+.concierge-grammar-points-link { margin: 8px 0 0; }
