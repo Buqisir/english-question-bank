@@ -46,15 +46,16 @@ export function paperSourceLabel({ year, region, paperName } = {}) {
   return [year, displayPaperRegion(region), typeof paperName === 'string' ? paperName.trim() : paperName].filter(Boolean).join(' ')
 }
 
-// 题目出处的短卷名：「年份 地区或卷别」（2020 全国丙卷）。没有地区（模拟卷）才用卷名，并去掉开头和年份重复的部分
+// 题目出处的短卷名：「年份 地区或卷别」（2020 全国丙卷）。模拟卷（realExam 为 false）的地区不是卷别（同地区一模二模分不开），
+// 用卷名；卷名去掉开头和年份重复的部分
 // （「2025年新课标I卷-答案版」→「2025 新课标I卷」，「26.3广东深圳高三一模英语试卷」→「2026 广东深圳高三一模英语试卷」）。
 // 找题页卷行仍用 paperSourceLabel。
-export function paperShortLabel({ year, region, paperName } = {}) {
+export function paperShortLabel({ year, region, paperName, realExam = true } = {}) {
   const place = displayPaperRegion(region)
-  if (place) return [year, place].filter(Boolean).join(' ')
+  if (place && realExam) return [year, place].filter(Boolean).join(' ')
   const name = String(paperName ?? '').trim()
-    .replace(/^(?:\d{4}\s*年?|\d{2}(?:\.\d{1,2})?\s*(?:届|年)?)\s*/u, '')
+    .replace(/^(?:(?:19|20)\d{2}\s*年?|\d{2}(?:\.\d{1,2}|\s*届|\s*年))\s*/u, '')
     .replace(/[-－—–]\s*(?:答案版|含答案|解析版)$/u, '')
     .trim()
-  return [year, name].filter(Boolean).join(' ')
+  return [year, name || place].filter(Boolean).join(' ')
 }

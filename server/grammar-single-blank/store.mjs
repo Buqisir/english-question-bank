@@ -141,14 +141,14 @@ function sourceOf(paperId, asset, meta) {
   const paper = meta?.paper ?? {}
   const year = Number.isSafeInteger(paper.year) ? paper.year : null
   const real = typeof paper.sourceType === 'string' ? /真题|高考/.test(paper.sourceType) && !/模拟/.test(paper.sourceType) : false
-  return { paperId, title: sourceTitle(paperId, asset, paper), year, real, sourceType: paper.sourceType ?? null }
+  return { paperId, title: sourceTitle(paperId, asset, paper, real), year, real, sourceType: paper.sourceType ?? null }
 }
 
 // 卷名短形式「年份 地区或卷别」（Fable 12-10 13:08 PT；出处一行小字，年份和卷名不说两遍）：导入元数据有地区或卷名就用它；
 // 都没有才用资产标题，资产标题是占位（「source」「paper」、内部编号）就只留年份。出处里不出现内部编号（线程 B 12-10 发现）。
 const PLACEHOLDER_TITLE = /^(?:source|paper|untitled|paper-asset 试卷)$/i
-function sourceTitle(paperId, asset, paper) {
-  const short = paperShortLabel(paper)
+function sourceTitle(paperId, asset, paper, realExam) {
+  const short = paperShortLabel({ ...paper, realExam })
   if (short && short !== String(paper.year ?? '')) return short
   const title = String(asset.paper?.title ?? '').trim()
   if (title && !PLACEHOLDER_TITLE.test(title) && title !== paperId && !/^paper-[\w-]+$/.test(title)) return title
