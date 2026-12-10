@@ -11,6 +11,7 @@ import { recordListeningAttempts, saveDictation, type NotebookEntry, type ReadyE
 import { MaterialPractice, type CheckedSession } from './MaterialPractice'
 import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit, type UnlockAnswers } from './practiceUnits'
 import { SimilarSuggestions } from './SimilarPractice'
+import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { unitProgressLabel, unitProgressOf, type UnitProgress } from './unitProgress'
 
 const blankAnswer: AnswerState = { choice: null, checked: false }
@@ -174,6 +175,10 @@ function recordAttempts(attempts: { entry: MaterialEntry; choice: string | null 
   }))).catch(() => {})
 }
 
+function rowPaperName(item: PracticeUnit['items'][number]) {
+  return item.availability !== 'unavailable' && item.paperTitle ? shortPaperTitle(item.source.paperId, item.paperTitle) : null
+}
+
 function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonElement): NotebookSelection {
   const [lead] = material.entries
   return {
@@ -223,6 +228,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   const paperTitle = lead.availability !== 'unavailable' ? lead.paperTitle : null
   const material = current.items.every(isMaterialEntry) ? current.items as MaterialEntry[] : null
   const currentProgress = progress && unitProgressLabel(unitProgressOf(progress, current))
+  // 题单：都是同一套卷时卷名只在头上写一次，混排时行里写短卷名。
+  const onePaper = new Set(units.map(unit => unit.items[0].source.paperId)).size === 1
   const [listOpen, setListOpen] = useState(false)
   const listButton = useRef<HTMLButtonElement>(null)
   // 正在练的推荐材料（不进题本，换段就收起）。
@@ -258,11 +265,11 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
     </header>
     <Popover open={listOpen} onClose={() => setListOpen(false)} anchorRef={listButton} label="题单" placement="bottom-end"
       className="notebook-unit-popover">
-      <p className="notebook-muted">{units.length} 段 · {units.reduce((sum, unit) => sum + unit.items.length, 0)} 题</p>
+      <p className="notebook-muted">{[`${units.length} 段`, `${units.reduce((sum, unit) => sum + unit.items.length, 0)} 题`, onePaper && rowPaperName(units[0].items[0])].filter(Boolean).join(' · ')}</p>
       <RowList className="notebook-question-list" gapClick={false}>
         {units.map((unit, row) => {
           const first = unit.items[0]
-          const meta = [first.availability !== 'unavailable' && first.paperTitle, progress && unitProgressLabel(unitProgressOf(progress, unit))].filter(Boolean).join(' · ')
+          const meta = [!onePaper && rowPaperName(first), progress && unitProgressLabel(unitProgressOf(progress, unit))].filter(Boolean).join(' · ')
           return <Row key={unit.id} aria-current={unit.id === current.id ? 'true' : undefined}
             data-notebook-item={unit.id} action={{ kind: 'button', label: unit.title,
               onClick: () => { setListOpen(false); choose(unit.id) }, controls: 'listening-practice' }}>

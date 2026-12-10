@@ -4,7 +4,7 @@
 // the old notebook address (notebookId=mistakes) is rewritten on boot and keeps the
 // 「去听一遍」 target, which opens straight into the review with the recorded choices;
 // 回到错题列表 and the topbar back close the opened item first, then go to the notebook list,
-// whose 我的错题 row links to the new address.
+// whose 我的错题 row links to the new address. Mistakes of one material share a row.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -46,10 +46,11 @@ function entry(n) {
 const mistake = {
   paperId: 'paper-fixture', groupId: 'group:paper-fixture:listening', questionId: 'question:listening:2',
   sourceAssetVersion: 3, segmentId: 'listening-text-1', choice: 'C', attemptedAt: '2026-12-01T00:00:00Z', marked: false,
-  segmentChoices: { 'question:listening:1': 'B', 'question:listening:2': 'C' }, paperTitle: '演示卷', questionNo: 2,
+  segmentChoices: { 'question:listening:1': 'A', 'question:listening:2': 'C' }, paperTitle: '演示卷', questionNo: 2,
   stemType: { id: 'detail', label: '细节事实' }, cause: null,
 }
-const mistakes = { total: 1, groups: [{ trap: { id: 'distractor', label: '干扰项', hint: '说到了但不是答案。' }, items: [mistake] }] }
+const sibling = { ...mistake, questionId: 'question:listening:1', questionNo: 1, choice: 'A', cause: { id: 'unclear', label: '没听清' } }
+const mistakes = { total: 2, groups: [{ trap: { id: 'distractor', label: '干扰项', hint: '说到了但不是答案。' }, items: [mistake, sibling] }] }
 
 const vite = await createServer({
   root: app, configFile: `${app}vite.config.ts`, logLevel: 'error',
@@ -82,20 +83,24 @@ try {
   assert.equal(search().get('view'), 'mistakes', 'old address is rewritten to ?view=mistakes')
   assert.equal(search().get('notebookId'), null, 'notebookId is dropped')
   assert.equal(search().get('questionId'), mistake.questionId, 'the 去听一遍 target is kept')
-  assert.match(await page.locator('.material-review-summary').innerText(), /答对 1 \/ 2/)
-  await page.getByText('第 2 题的讲评。').waitFor()
+  assert.match(await page.locator('.material-review-summary').innerText(), /答对 0 \/ 2/)
+  assert.match(await page.locator('.mistake-opened-meta').innerText(), /错的是第 1–2 题/)
+  await page.getByText('第 1 题的讲评。').waitFor()
   await page.getByRole('heading', { level: 1, name: '我的错题' }).waitFor()
 
   // 2. 回到错题列表 closes the opened item; the list shows the trap group.
   await page.getByRole('button', { name: '回到错题列表' }).click()
-  await page.getByRole('heading', { name: /干扰项 · 1 道/ }).waitFor()
+  await page.getByRole('heading', { name: /干扰项 · 2 道/ }).waitFor()
   assert.equal(await page.getByRole('button', { name: '回到错题列表' }).count(), 0)
+  // Two mistakes of the same material share one row (one material per row, like the notebook).
+  assert.equal(await page.locator('[data-mistake]').count(), 1, 'same-material mistakes share a row')
+  assert.match(await page.locator('[data-mistake]').innerText(), /第 1–2 题 · 错 2 题/)
 
   // 3. Topbar back closes an opened item before leaving the page.
   await page.locator('[data-mistake] button').first().click()
   await page.locator('.material-practice[data-phase="review"]').waitFor()
   await page.locator('.topbar-back').click()
-  await page.getByRole('heading', { name: /干扰项 · 1 道/ }).waitFor()
+  await page.getByRole('heading', { name: /干扰项 · 2 道/ }).waitFor()
   assert.equal(search().get('view'), 'mistakes', 'closing an item stays on the page')
 
   // 4. Topbar back on the list goes to the notebook list, whose 我的错题 row links to the new address.
@@ -106,7 +111,7 @@ try {
   await row.waitFor()
   assert.equal(await row.getAttribute('href'), '?view=mistakes')
   await row.click()
-  await page.getByRole('heading', { name: /干扰项 · 1 道/ }).waitFor()
+  await page.getByRole('heading', { name: /干扰项 · 2 道/ }).waitFor()
   assert.equal(search().get('view'), 'mistakes')
   assert.equal(search().get('questionId'), null, 'opening from the list does not reopen the last item')
 
