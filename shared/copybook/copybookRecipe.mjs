@@ -87,7 +87,14 @@ export function cleanPaperSourceText(value) {
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 const oneOf = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback)
-const shortText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
+const shortText = (value, max) => (typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '')
+// Over the limit is an error (nothing prints cut short); the normalized copy
+// is cut at a code point so the editor preview still draws.
+function limitedText(value, max, errors, where) {
+  const text = typeof value === 'string' ? value.trim() : ''
+  if (Array.from(text).length > max) errors.push(`${where} 超过 ${max} 字符`)
+  return shortText(text, max)
+}
 const optionalId = value => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 120) : null)
 
 function readSource(raw, errors, where) {
@@ -106,7 +113,7 @@ function readSource(raw, errors, where) {
     groupId: optionalId(raw.groupId),
     part: oneOf(raw.part, COPYBOOK_SOURCE_PARTS, 'passage'),
     fingerprint: optionalId(raw.fingerprint),
-    label: shortText(raw.label, COPYBOOK_LIMITS.label),
+    label: limitedText(raw.label, COPYBOOK_LIMITS.label, errors, `${where}.source.label`),
   }
 }
 
@@ -158,15 +165,15 @@ export function validateCopybookRecipe(raw) {
       ink: oneOf(block.ink, COPYBOOK_INKS, BLOCK_DEFAULTS.ink),
       lines: readLines(block.lines, errors, where),
       sheet: oneOf(block.sheet, COPYBOOK_SHEETS, BLOCK_DEFAULTS.sheet),
-      prompt: shortText(block.prompt, COPYBOOK_LIMITS.prompt),
-      starter: cleanCopybookText(block.starter).slice(0, COPYBOOK_LIMITS.starter),
+      prompt: limitedText(block.prompt, COPYBOOK_LIMITS.prompt, errors, `${where}.prompt`),
+      starter: limitedText(cleanCopybookText(block.starter), COPYBOOK_LIMITS.starter, errors, `${where}.starter`),
     }
   })
   if (total > COPYBOOK_LIMITS.totalText) errors.push(`全部文字超过 ${COPYBOOK_LIMITS.totalText} 字符`)
   const recipe = {
     schemaVersion: COPYBOOK_SCHEMA_VERSION,
     tool: COPYBOOK_TOOL,
-    title: shortText(raw.title, COPYBOOK_LIMITS.title) || '字帖',
+    title: limitedText(raw.title, COPYBOOK_LIMITS.title, errors, 'title') || '字帖',
     paper: {
       size: 'A4',
       font: oneOf(paper.font, COPYBOOK_FONTS, 'gel'),
