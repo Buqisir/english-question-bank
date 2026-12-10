@@ -935,7 +935,11 @@ async function storedFileShaAsync(atRest, file) {
   if (!atRest.compressed) return sha256FileAsync(atRest.filePath)
   try {
     return sha256(await gunzipAsync(await readFileAsync(atRest.filePath), { maxOutputLength: file.byteLength + 1 }))
-  } catch { return null }
+  } catch (error) {
+    // Undecodable or oversized output means changed bytes; I/O errors surface.
+    if (/^Z_/.test(error?.code || '') || error?.code === 'ERR_BUFFER_TOO_LARGE') return null
+    throw error
+  }
 }
 
 export function createImportReviewStore({

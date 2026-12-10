@@ -45,6 +45,7 @@ import { withListeningRuleFixture } from './lib/listeningRuleEvidenceFixture.mjs
 import { auditReviewFiles } from '../shared/import-storage/reviewFileRegistry.mjs'
 import { restoreSealedReviewPublication } from '../server/import-review/sealedPublication.mjs'
 import { migrateSealedSourceCapture } from '../server/import-review/sourceCaptureMigration.mjs'
+import { collectRecordedBlobDigests } from '../server/import-review/importOpsPrune.mjs'
 import { compressLegacyListeningRules, compressReviewFile } from '../server/import-review/reviewFileCompression.mjs'
 import { archiveReviewFiles, createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { gzipSync } from 'node:zlib'
@@ -82,6 +83,9 @@ async function verifyListeningRuleCompression({ store, filesRoot, revisionId, ou
   compressLegacyListeningRules({ opsDbPath, mainDbPaths: [mainDb], filesRoot, blobRoot, minBytes: 0, apply: true,
     onResult: result => outcomes.set(result.revisionId, result.status) })
   assert.equal(outcomes.get(revisionId), 'skip_blob_recorded', JSON.stringify([...outcomes]))
+  // Its own inventories (file rows, manifest, review subject) do not keep a blob.
+  assert.equal(new DatabaseSync(opsDbPath, { readOnly: true }).prepare('SELECT count(*) AS n FROM review_subject WHERE revision_id = ?').get(revisionId).n, 1)
+  assert.ok(!collectRecordedBlobDigests({ opsDbPath }).has(rule.sha256.slice(7)), 'review subject is not a storage record')
   assert.ok(existsSync(wholePath) && existsSync(blobPath) && !existsSync(`${wholePath}.gz`), 'recorded blob is kept')
   const applied = compressReviewFile(revisionDir, rule, { blobRoot, minBytes: 0, apply: true, recordedDigests: new Set() })
   assert.equal(applied.status, 'compressed')
@@ -110,6 +114,25 @@ async function verifyListeningRuleCompression({ store, filesRoot, revisionId, ou
   rmSync(`${wholePath}.gz`)
   writeFileSync(`${wholePath}.gz`, gzipSync(original))
   assert.deepEqual(store.verifiedFileForRead(revisionId, rule.path).readBytes(), original)
+
+  // A publication during the run reuses the blob and records it: the run puts it back.
+  rmSync(`${wholePath}.gz`)
+  writeFileSync(wholePath, original)
+  linkSync(wholePath, blobPath)
+  const lateMain = path.join(output, 'rule-main-late.sqlite')
+  const late = new DatabaseSync(lateMain)
+  late.exec('CREATE TABLE receipts (body TEXT)')
+  late.close()
+  const lateRun = compressLegacyListeningRules({ opsDbPath, mainDbPaths: [lateMain], filesRoot, blobRoot, minBytes: 0, apply: true,
+    onResult: result => {
+      if (result.revisionId !== revisionId || result.status !== 'compressed') return
+      const db = new DatabaseSync(lateMain)
+      db.prepare('INSERT INTO receipts VALUES (?)').run(JSON.stringify({ sha256: rule.sha256 }))
+      db.close()
+    } })
+  assert.equal(lateRun.blob_restored?.files, 1, JSON.stringify(lateRun))
+  assert.deepEqual(readFileSync(blobPath), original, 'recorded blob restored with the original bytes')
+  assert.ok(!existsSync(wholePath) && existsSync(`${wholePath}.gz`))
 }
 import { stableUtf8Bytes } from '../shared/paper-canonical/stable.mjs'
 

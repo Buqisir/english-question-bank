@@ -18,7 +18,7 @@ import { randomUUID } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { DatabaseSync } from 'node:sqlite'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { REVIEW_FILE_COMPRESSED_SUFFIX, gunzipReviewFile, reviewFileMayRestCompressed } from './reviewFileAtRest.mjs'
+import { REVIEW_FILE_COMPRESSED_SUFFIX, gunzipReviewFile, readReviewFileSync, reviewFileMayRestCompressed } from './reviewFileAtRest.mjs'
 import { collectRecordedBlobDigests } from './importOpsPrune.mjs'
 
 // Current v2 rule summaries are a few KiB; compressing them saves nothing.
@@ -115,6 +115,7 @@ export function compressLegacyListeningRules({ opsDbPath, mainDbPaths = [], file
   const recordedDigests = blobRoot ? collectRecordedBlobDigests({ opsDbPath, mainDbPaths }) : null
   const db = new DatabaseSync(opsDbPath, { readOnly: true })
   const summary = {}
+  const unlinkedBlobs = []
   try {
     const files = db.prepare(`SELECT f.revision_id AS revisionId, f.path, f.sha256, f.byte_length AS byteLength, r.state
       FROM import_review_files f JOIN import_review_revisions r ON r.id = f.revision_id
@@ -130,7 +131,26 @@ export function compressLegacyListeningRules({ opsDbPath, mainDbPaths = [], file
       entry.files += 1
       for (const key of ['wholeBytes', 'compressedBytes', 'savedBytes', 'staleTemporaries']) entry[key] += result[key] || 0
       onResult({ revisionId: file.revisionId, path: file.path, ...result })
+      if (result.status === 'compressed' && result.blobLinked) unlinkedBlobs.push({ ...file, directory })
     }
   } finally { db.close() }
+  // The prune lock does not stop a publication. One that reused a blob this
+  // run removed would have recorded it meanwhile: put those blobs back from the
+  // verified compressed copy.
+  if (unlinkedBlobs.length) {
+    const now = collectRecordedBlobDigests({ opsDbPath, mainDbPaths })
+    for (const file of unlinkedBlobs) {
+      const hex = file.sha256.slice('sha256:'.length)
+      const blobPath = path.join(blobRoot, BLOB_PREFIX, hex)
+      if (!now.has(hex) || regularFile(blobPath)) continue
+      const restored = readReviewFileSync(path.join(file.directory, file.path), file.path, file)
+      if (sha256(restored) !== file.sha256) throw new Error(`compressed copy differs in ${file.directory}/${file.path}`)
+      writeNew(blobPath, restored)
+      const entry = summary.blob_restored ||= { files: 0, wholeBytes: 0, compressedBytes: 0, savedBytes: 0, staleTemporaries: 0 }
+      entry.files += 1
+      entry.wholeBytes += restored.byteLength
+      entry.savedBytes -= restored.byteLength
+    }
+  }
   return summary
 }

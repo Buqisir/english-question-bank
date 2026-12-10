@@ -359,7 +359,9 @@ export function collectRecordedBlobDigests({ opsDbPath, mainDbPaths = [] }) {
       markText(marks, row.approval_receipt_json)
     })
     for (const name of tableNames(ops)) {
-      if (name === 'import_review_revisions' || name === 'import_review_files') continue
+      // A revision's own inventories (file rows, manifest, review subject) list
+      // every file it holds; they are not formal-storage records.
+      if (['import_review_revisions', 'import_review_files', 'review_subject'].includes(name)) continue
       forEachRow(ops, `SELECT t.* FROM "${name.replaceAll('"', '""')}" t WHERE 1`, [], row => {
         for (const value of Object.values(row)) markText(marks, value)
       })
