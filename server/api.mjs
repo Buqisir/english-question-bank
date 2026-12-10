@@ -552,6 +552,8 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   // Word identity: the otter occurrence index when it is installed and ready, else the bundled otter dictionary.
   getOtterIndex: () => serverContext.otterIndex ?? null,
   getOtterDictionary: () => paperDictionaryRuntime.otterDictionary?.() ?? null,
+  // 掌握状态只存在复习侧（线程「做学生复习和多语言释义」）：键 = 獭獭 entryId，词典外的词用 word_key。
+  masteryReader: (userId, keys) => serverContext.wordReview?.masteryByEntryIds(userId, keys) ?? null,
 })
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 serverContext.wordReview = createWordReviewRuntime({ openUserDatabase })

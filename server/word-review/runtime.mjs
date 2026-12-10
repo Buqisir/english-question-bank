@@ -89,6 +89,30 @@ function intervalLabel(from, to) {
   return { unit: 'day', value: Math.round(minutes / (24 * 60)) }
 }
 
+/**
+ * 出处里目标词在原句中的 UTF-16 区间（卡片直接 slice）。有锚点时 start/end 是句内 code point，
+ * 句子起点是去掉句首空白后；旧数据（anchor_status legacy）用收词时的句内偏移 + 词形长度；都对不上就在句里找词形。
+ */
+export function targetInSentence(row) {
+  const text = row.sentence_text || ''
+  const surface = row.surface || ''
+  const fits = (start, end) => Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= text.length && end > start
+    && (!surface || text.slice(start, end).toLowerCase() === surface.toLowerCase())
+  if (Number.isInteger(row.start_cp) && Number.isInteger(row.end_cp)) {
+    const lead = text.length - text.trimStart().length
+    const cps = Array.from(text.slice(lead))
+    const start = lead + cps.slice(0, row.start_cp).join('').length
+    const end = lead + cps.slice(0, row.end_cp).join('').length
+    if (fits(start, end)) return { selection_start: start, selection_end: end }
+  }
+  if (Number.isInteger(row.legacy_selection_start)) {
+    const start = row.legacy_selection_start
+    if (fits(start, start + surface.length)) return { selection_start: start, selection_end: start + surface.length }
+  }
+  const found = surface ? text.toLowerCase().indexOf(surface.toLowerCase()) : -1
+  return found >= 0 ? { selection_start: found, selection_end: found + surface.length } : { selection_start: 0, selection_end: 0 }
+}
+
 export function createScheduler(overrides = {}) {
   return fsrs(generatorParameters({ ...SCHEDULER_PARAMS, ...overrides }))
 }
@@ -126,13 +150,16 @@ export function createWordReviewRuntime({
   /** 生词本里每一处原句一张卡：缺的补上，生词本里删掉的跟着删。 */
   function syncNotebook(store, db, userId, prefs, nowIso) {
     if (!prefs.autoFromNotebook) return { added: 0, removed: 0 }
+    // 生词本 v2（词 + 出处，main 9aad6964 起）：出处 id 沿用旧语境 id，卡的来源键不变。
     const contexts = db.prepare(`
-      SELECT c.id, c.paper_id, c.source_revision, c.group_id, c.stream_id, c.sentence_text, c.sentence_digest,
-             c.selection_start, c.selection_end, c.start_offset, c.end_offset, c.gloss_zh,
-             e.lexical_key, e.headword, e.pronunciation_json, e.paper_title, e.group_label
-      FROM vocabulary_notebook_contexts c JOIN vocabulary_notebook_entries e ON e.id = c.entry_id AND e.user_id = c.user_id
-      WHERE c.user_id = ?
-    `).all(userId)
+      SELECT o.id, o.paper_id, o.version_name, o.source_revision, o.group_id, o.block_id, o.paragraph_id, o.question_id,
+             o.sentence, o.start_cp, o.end_cp, o.block_hash, o.anchor_status, o.legacy_selection_start, o.surface,
+             o.sentence_text, o.sentence_digest, o.gloss_zh, o.sense_id, o.paper_title, o.group_label,
+             w.word_key AS lexical_key, w.entry_id, w.headword, w.pronunciation_json
+      FROM vocabulary_notebook_occurrences o
+      JOIN vocabulary_notebook_words w ON w.id = o.word_id AND w.user_id = o.user_id
+      WHERE o.user_id = ? AND o.deleted_at IS NULL AND w.deleted_at IS NULL
+    `).all(userId).map((row) => ({ ...row, ...targetInSentence(row) })).filter((row) => row.selection_end > row.selection_start)
     const existing = store.cardSourceIds(userId, 'self', 'notebook')
     let added = 0
     db.exec('BEGIN')
@@ -146,17 +173,24 @@ export function createWordReviewRuntime({
           sourceKind: 'notebook',
           sourceId: context.id,
           lexicalKey: context.lexical_key,
+          entryId: context.entry_id ?? null,
+          senseId: context.sense_id ?? null,
           headword: context.headword,
           sentenceText: context.sentence_text,
           targetStart: context.selection_start,
           targetEnd: context.selection_end,
           anchor: {
             paperId: context.paper_id,
-            sourceRevision: context.source_revision,
+            versionName: context.version_name ?? null,
+            sourceRevision: context.source_revision ?? null,
             groupId: context.group_id,
-            streamId: context.stream_id,
-            start: context.start_offset,
-            end: context.end_offset,
+            blockId: context.block_id ?? null,
+            paragraphId: context.paragraph_id ?? null,
+            questionId: context.question_id ?? null,
+            sentence: context.sentence ?? null,
+            start: context.start_cp ?? null,
+            end: context.end_cp ?? null,
+            blockHash: context.block_hash ?? null,
             sentenceDigest: context.sentence_digest,
           },
           sourceLabel: [context.paper_title, context.group_label].filter(Boolean).join(' · '),

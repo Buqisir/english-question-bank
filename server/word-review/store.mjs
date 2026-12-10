@@ -100,23 +100,24 @@ function kindsClause(kinds) {
 export function createWordReviewStore(db) {
   const insertCard = db.prepare(`
     INSERT INTO word_review_cards
-      (id, user_id, learner, source_kind, source_id, lexical_key, headword, card_kind, sentence_text, target_start, target_end,
+      (id, user_id, learner, source_kind, source_id, lexical_key, entry_id, sense_id, headword, card_kind, sentence_text, target_start, target_end,
        anchor_json, source_label, gloss_zh, ipa, due, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (user_id, learner, source_kind, source_id) DO NOTHING
   `)
   const refreshCard = db.prepare(`
     UPDATE word_review_cards
-        SET lexical_key = ?, headword = ?, sentence_text = ?, target_start = ?, target_end = ?, anchor_json = ?,
+        SET lexical_key = ?, entry_id = ?, sense_id = ?, headword = ?, sentence_text = ?, target_start = ?, target_end = ?, anchor_json = ?,
             source_label = ?, gloss_zh = ?, ipa = ?, updated_at = ?
         WHERE user_id = ? AND learner = ? AND source_kind = ? AND source_id = ?
-          AND (lexical_key IS NOT ? OR headword IS NOT ? OR sentence_text IS NOT ? OR target_start IS NOT ? OR target_end IS NOT ?
+          AND (lexical_key IS NOT ? OR entry_id IS NOT ? OR sense_id IS NOT ? OR headword IS NOT ? OR sentence_text IS NOT ? OR target_start IS NOT ? OR target_end IS NOT ?
             OR anchor_json IS NOT ? OR source_label IS NOT ? OR gloss_zh IS NOT ? OR ipa IS NOT ?)
       `)
   return {
     insertCard(card, nowIso) {
       return insertCard.run(
-        card.id, card.userId, card.learner, card.sourceKind, card.sourceId, card.lexicalKey, card.headword, card.cardKind || 'recognize', card.sentenceText,
+        card.id, card.userId, card.learner, card.sourceKind, card.sourceId, card.lexicalKey, card.entryId ?? null, card.senseId ?? null,
+        card.headword, card.cardKind || 'recognize', card.sentenceText,
         card.targetStart, card.targetEnd, JSON.stringify(card.anchor), card.sourceLabel, card.glossZh ?? null, card.ipa ?? null,
         nowIso, nowIso, nowIso,
       ).changes
@@ -124,11 +125,11 @@ export function createWordReviewStore(db) {
     /** 只改内容字段（词头、键、原句、出处、释义、音标），排程字段不动；内容没变就不写。 */
     refreshCardContent(card, nowIso) {
       return refreshCard.run(
-        card.lexicalKey, card.headword, card.sentenceText, card.targetStart, card.targetEnd, JSON.stringify(card.anchor),
-        card.sourceLabel, card.glossZh ?? null, card.ipa ?? null, nowIso,
+        card.lexicalKey, card.entryId ?? null, card.senseId ?? null, card.headword, card.sentenceText, card.targetStart, card.targetEnd,
+        JSON.stringify(card.anchor), card.sourceLabel, card.glossZh ?? null, card.ipa ?? null, nowIso,
         card.userId, card.learner, card.sourceKind, card.sourceId,
-        card.lexicalKey, card.headword, card.sentenceText, card.targetStart, card.targetEnd, JSON.stringify(card.anchor),
-        card.sourceLabel, card.glossZh ?? null, card.ipa ?? null,
+        card.lexicalKey, card.entryId ?? null, card.senseId ?? null, card.headword, card.sentenceText, card.targetStart, card.targetEnd,
+        JSON.stringify(card.anchor), card.sourceLabel, card.glossZh ?? null, card.ipa ?? null,
       ).changes
     },
     cardSourceIds(userId, learner, sourceKind) {

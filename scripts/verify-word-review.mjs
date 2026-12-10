@@ -24,30 +24,33 @@ const openUserDatabase = ({ readOnly = false } = {}) => new DatabaseSync(dbPath,
 const seed = openUserDatabase()
 ensureVocabularyNotebookShape(seed)
 
-function addContext(userId, n, headword, sentence, word) {
-  addContextIn(seed, userId, n, headword, sentence, word, `${headword} 的义`)
+function addContext(userId, n, headword, sentence, word, extra = {}) {
+  addContextIn(seed, userId, n, headword, sentence, word, `${headword} 的义`, extra)
 }
-function addContextIn(seed, userId, n, headword, sentence, word, gloss) {
+// 生词本 v2：一个词一行（words），一处出处一行（occurrences，id 沿用旧语境 id）。
+// 默认带锚点（句内 code point）；legacy: true 模拟从 v1 搬来的旧出处（只有句内 UTF-16 偏移）。
+function addContextIn(seed, userId, n, headword, sentence, word, gloss, { legacy = false, entryId = null, senseId = null } = {}) {
   const t = '2026-12-01T00:00:00.000Z'
-  const entryId = `e-${userId}-${n}`
-  seed.prepare(`INSERT INTO vocabulary_notebook_entries (id, user_id, paper_id, source_revision, group_id, lexical_key, headword, lexical_strategy,
-    dictionary_version, pronunciation_json, paper_title, group_label, group_order, created_at, updated_at, last_added_at)
-    VALUES (?, ?, 'paper-a', 'r1', ?, ?, ?, 'otter', 'v1', ?, '2024 新课标 II 卷', '阅读 D', 1, ?, ?, ?)`)
-    .run(entryId, userId, `g${n}`, `lemma:${headword}`, headword, JSON.stringify([{ items: [{ ipa: '/x/' }] }]), t, t, t)
+  const wordKey = entryId ?? `lemma:${headword}`
+  seed.prepare(`INSERT OR IGNORE INTO vocabulary_notebook_words (id, user_id, word_key, entry_id, kind, headword, pronunciation_json,
+    created_at, updated_at, last_added_at) VALUES (?, ?, ?, ?, 'word', ?, ?, ?, ?, ?)`)
+    .run(`e-${userId}-${n}`, userId, wordKey, entryId, headword, JSON.stringify([{ items: [{ ipa: '/x/' }] }]), t, t, t)
+  const wordId = seed.prepare('SELECT id FROM vocabulary_notebook_words WHERE user_id = ? AND word_key = ?').get(userId, wordKey).id
   const start = sentence.indexOf(word)
-  seed.prepare(`INSERT INTO vocabulary_notebook_contexts (id, user_id, entry_id, paper_id, source_revision, group_id, stream_id, start_offset, end_offset,
-    selected_text, sentence_start, sentence_end, sentence_text, sentence_digest, selection_start, selection_end, source_kind, role, publication_digest,
-    source_projection_version, segmentation_version, group_order, stream_order, gloss_zh, translation_zh, target_ranges_json, gloss_status,
-    translation_status, alignment_status, alignment_method, policy_version, error_code, retryable, record_version, created_at, updated_at)
-    VALUES (?, ?, ?, 'paper-a', 'r1', 'g1', 's1', ?, ?, ?, 0, ?, ?, 'd', ?, ?, 'sentence', 'passage-body', null, 'p1', 'seg1', 1, 1, ?, null, '[]',
-      'ready', 'empty', 'unavailable', null, 'v1', null, 0, 1, ?, ?)`)
-    .run(`c-${userId}-${n}`, userId, entryId, n * 1000 + start, n * 1000 + start + word.length, word, sentence.length, sentence, start, start + word.length,
-      gloss, t, t)
+  const startCp = Array.from(sentence.slice(0, start)).length
+  seed.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, source_kind, paper_id, source_revision, paper_title,
+    group_id, group_label, group_order, block_kind, block_id, paragraph_id, sentence, start_cp, end_cp, block_hash, sentence_text, sentence_digest,
+    surface, sense_id, anchor_status, legacy_selection_start, gloss_zh, gloss_status, policy_version, created_at, updated_at)
+    VALUES (?, ?, ?, 'paper', 'paper-a', 'r1', '2024 新课标 II 卷', ?, '阅读 D', 1, 'paragraph', ?, ?, 1, ?, ?, 'h', ?, ?, ?, ?, ?, ?, ?, 'ready', 'v1', ?, ?)`)
+    .run(`c-${userId}-${n}`, userId, wordId, `g${n}`, `b${n}`, `p${n}`,
+      legacy ? null : startCp, legacy ? null : startCp + Array.from(word).length, sentence, `d${n}`, word, senseId,
+      legacy ? 'legacy' : 'anchored', legacy ? start : null, gloss, t, t)
 }
 for (let i = 0; i < 20; i += 1) addContext('u1', i, `word${i}`, `This is sentence ${i} with word${i} inside.`, `word${i}`)
 addContext('u2', 0, 'other', 'Another user owns this other word.', 'other')
-addContext('u3', 0, 'same', 'The same word in paper one.', 'same')
+addContext('u3', 0, 'same', 'The same word in paper one.', 'same', { legacy: true })
 addContext('u3', 1, 'same', 'The same word again in paper two.', 'same')
+addContext('u5', 0, 'café', 'Le café — we met at the café near school.', 'café', { entryId: 'w:cafe', senseId: 's1' })
 seed.close()
 
 let now = new Date('2026-12-10T02:00:00.000Z') // 北京时间 10:00
@@ -106,7 +109,7 @@ check('future-dated offline answers are clamped to the server clock', (() => {
 })())
 
 const db = openUserDatabase()
-db.prepare("DELETE FROM vocabulary_notebook_contexts WHERE id = 'c-u1-19'").run()
+db.prepare("UPDATE vocabulary_notebook_occurrences SET deleted_at = '2026-12-02T00:00:00.000Z' WHERE id = 'c-u1-19'").run()
 db.close()
 const summary = runtime.summary('u1', { timeZone: 'Asia/Shanghai' })
 check('deleting a word from the notebook removes its card', summary.total === 19, JSON.stringify(summary))
@@ -126,12 +129,7 @@ check('turning auto-add off stops new cards from the notebook', (() => {
 })())
 function addContextLater() {
   const handle = openUserDatabase()
-  const row = handle.prepare("SELECT * FROM vocabulary_notebook_contexts WHERE id = 'c-u1-0'").get()
-  handle.prepare(`INSERT INTO vocabulary_notebook_contexts SELECT 'c-u1-new', user_id, entry_id, paper_id, source_revision, group_id, stream_id,
-    start_offset + 50000, end_offset + 50000, selected_text, sentence_start, sentence_end, sentence_text, sentence_digest, selection_start, selection_end,
-    source_kind, role, publication_digest, source_projection_version, segmentation_version, group_order, stream_order, gloss_zh, translation_zh,
-    target_ranges_json, gloss_status, translation_status, alignment_status, alignment_method, policy_version, error_code, retryable, record_version,
-    created_at, updated_at FROM vocabulary_notebook_contexts WHERE id = ?`).run(row.id)
+  addContextIn(handle, 'u1', 50, 'later', 'A later word added with auto-add off.', 'later', 'later 的义')
   handle.close()
 }
 
@@ -164,8 +162,8 @@ check('cards follow later notebook changes (late gloss, renamed headword) withou
   runtime.answer('u4', { answers: [{ clientMutationId: 'u4-a', cardId: before.id, rating: 'good', reviewedAt: now.toISOString() }] })
   const fsrsBefore = openUserDatabase().prepare('SELECT reps, stability, due FROM word_review_cards WHERE id = ?').get(before.id)
   const edit = openUserDatabase()
-  edit.prepare(`UPDATE vocabulary_notebook_contexts SET gloss_zh = '迟到的义' WHERE id = 'c-u4-0'`).run()
-  edit.prepare(`UPDATE vocabulary_notebook_entries SET lexical_key = 'lemma:latest', headword = 'latest' WHERE id = 'e-u4-0'`).run()
+  edit.prepare(`UPDATE vocabulary_notebook_occurrences SET gloss_zh = '迟到的义' WHERE id = 'c-u4-0'`).run()
+  edit.prepare(`UPDATE vocabulary_notebook_words SET word_key = 'lemma:latest', headword = 'latest' WHERE id = 'e-u4-0'`).run()
   edit.close()
   runtime.summary('u4', {})
   const after = openUserDatabase().prepare('SELECT gloss_zh, headword, lexical_key, reps, stability, due FROM word_review_cards WHERE id = ?').get(before.id)
@@ -176,6 +174,16 @@ check('cards follow later notebook changes (late gloss, renamed headword) withou
 check('an over-long client id is refused instead of being cut into a collision', throwsCode(() => runtime.answer('u1', { answers: [
   { clientMutationId: 'x'.repeat(81), cardId: first.id, rating: 'good', reviewedAt: now.toISOString() },
 ] }), 'WORD_REVIEW_REQUEST_INVALID'))
+check('notebook v2: legacy places and anchored places both find the word in the sentence; entry and sense ids reach the card', (() => {
+  const legacy = runtime.queue('u3', {}).cards[0]
+  const cafe = runtime.queue('u5', {}).cards[0]
+  const row = openUserDatabase().prepare('SELECT entry_id, sense_id, anchor_json FROM word_review_cards WHERE id = ?').get(cafe.id)
+  const anchor = JSON.parse(row.anchor_json)
+  return legacy.sentence.slice(legacy.target.start, legacy.target.end) === 'same'
+    && cafe.sentence.slice(cafe.target.start, cafe.target.end) === 'café' && cafe.target.start === cafe.sentence.indexOf('café')
+    && row.entry_id === 'w:cafe' && row.sense_id === 's1' && anchor.paragraphId === 'p0' && anchor.blockId === 'b0' && anchor.start === 3
+    && runtime.masteryByEntryIds('u5', ['w:cafe']).get('w:cafe') === 'new'
+})())
 check('mastery by word: answered is learning, unanswered and unknown words are new, other users never leak', (() => {
   const answeredKey = `lemma:${queue.cards[1].headword}`
   const m = runtime.masteryByEntryIds('u1', [answeredKey, 'lemma:word19', 'lemma:nothing', 'lemma:other'])
