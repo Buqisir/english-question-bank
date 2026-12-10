@@ -69,6 +69,7 @@ import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
 import { ensureLearnerResumeShape } from './user-data/learnerResume.mjs'
 import { createLearnerResumeRoutes } from './user-data/learnerResumeRoutes.mjs'
+import { createListeningTodayRoutes } from './listening-today/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
@@ -567,6 +568,7 @@ const serverRoutes = [
   ...createListeningDictationRoutes({ enabled: listeningDictationEnabled(), cacheDir: listeningDictationCacheDir }),
   ...createListeningRecRoutes(),
   ...createLearnerResumeRoutes(),
+  ...createListeningTodayRoutes(),
   ...createConnectedSpeechRoutes(),
   ...createListeningRenditionRoutes(),
   ...createDraftPaperRoutes(),

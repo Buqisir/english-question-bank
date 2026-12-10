@@ -61,6 +61,8 @@ const MistakesPage = lazy(() => import('./features/mistakes/MistakesPage').then(
 const MySpaceHome = lazy(() => import('./features/my-space/MySpaceHome').then(module => ({ default: module.MySpaceHome })))
 const DraftShelfPage = lazy(() => import('./features/my-space/DraftShelfPage').then(module => ({ default: module.DraftShelfPage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
+const ListeningTodayPage = lazy(() => import('./features/listening-today/ListeningTodayPage').then(module => ({ default: module.ListeningTodayPage })))
+const ListeningReplayPage = lazy(() => import('./features/listening-today/ListeningReplayPage').then(module => ({ default: module.ListeningReplayPage })))
 const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then(module => ({ default: module.AdminWorkbench })))
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
@@ -123,6 +125,8 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'my-space':
     case 'listening-notebook':
     case 'mistakes':
+    case 'listening-today':
+    case 'listening-replay':
     case 'word':
     case 'word-frequency':
       return route.view
@@ -268,7 +272,7 @@ function App() {
     options: { replace?: boolean; state?: object; returnOrigin?: DraftReturnOrigin } = {},
   ) => {
     const url = appRouteUrl(view, {
-      ...(view !== 'listening-notebook' && { notebookId: null }),
+      ...(view !== 'listening-notebook' && view !== 'listening-replay' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
       ...changes,
@@ -1548,6 +1552,19 @@ function App() {
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks', paperId: null, questionId: null }, { replace: true })}
           openFirst={route.paperId && route.questionId ? { paperId: route.paperId, questionId: route.questionId } : undefined}
         />
+      </Suspense>
+    )
+  }
+
+  if (view === 'listening-today' || view === 'listening-replay') {
+    const listeningShell = { ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' as const : 'my-space' as const }
+    const backToNotebooks = () => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })
+    return (
+      <Suspense fallback={routeFallback}>
+        {view === 'listening-today'
+          ? <ListeningTodayPage key={notebookUserId} userId={notebookUserId} shellNav={listeningShell} onBack={backToNotebooks} onBrowse={enterBrowse} />
+          : <ListeningReplayPage key={JSON.stringify([notebookUserId, route.notebookId])} userId={notebookUserId}
+            notebookId={route.notebookId ?? null} shellNav={listeningShell} onBack={backToNotebooks} onBrowse={enterBrowse} />}
       </Suspense>
     )
   }

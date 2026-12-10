@@ -13,6 +13,9 @@ import { practiceUnits, type AnswerState } from './practiceUnits'
 import { readUnitProgress, unitProgressOf, withCheck, type UnitProgress } from './unitProgress'
 import { NotebookShareDialog } from './NotebookShareDialog'
 import { applyNotebookAnswers, queueNotebookAnswer, readNotebookAnswers } from '../learner-resume/notebookAnswers'
+import { Headphones } from '../../icons'
+import { ButtonLink } from '../../shared-ui/Button'
+import { replayHref } from '../listening-today/api'
 import './listeningNotebook.css'
 
 const notebookAnswerKey = (userId: string | undefined, notebookId: string, itemId: string, digest: string) =>
@@ -214,12 +217,16 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
     <main {...pageColumnProps('wide', 'notebook-shell')}>
       <div className="notebook-heading">
         <h1>{data?.notebook.name ?? '听力题本'}</h1>
-        {data && <NotebookShareDialog notebookId={notebookId} notebookName={data.notebook.name}
+        {data && <span className="notebook-controls">
+          {/* 伴听连播（听力题本后续规划 E 部分）：只放这本里做过题的材料。 */}
+          {items.length > 0 && <ButtonLink tone="quiet" icon={<Headphones size={16} />} href={replayHref(notebookId)}>连着听</ButtonLink>}
+          <NotebookShareDialog notebookId={notebookId} notebookName={data.notebook.name}
           onNotebookUnavailable={handleNotebookUnavailable}
           shareId={data.notebook.shareId ?? null} onShareChange={shareId => {
             if (shareId === null) audio.current?.pause()
             setData(value => value && { ...value, notebook: { ...value.notebook, shareId } })
-          }} />}
+          }} />
+        </span>}
       </div>
       {problem && <Notice kind="error" action={problem.action}>{problem.text}</Notice>}
       {!userId ? <Notice kind="info">登录后可以打开听力题本</Notice>
