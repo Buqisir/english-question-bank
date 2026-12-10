@@ -770,7 +770,7 @@ export function createVocabularyNotebookRuntime({
         sentenceText: row.sentence_text,
         // UTF-16 offsets in sentenceText (String.slice); the same span in code points is anchor.start/end and spanCodePoints.
         selectionInSentence: selectionInSentence(row),
-        spanCodePoints: row.start_cp != null ? { start: row.start_cp, end: row.end_cp } : null,
+        spanCodePoints: anchor?.start != null ? { start: anchor.start, end: anchor.end } : null,
         groupTitle: groupTitle ?? row.group_label,
         sourceKind: FRAGMENT_ROLES.has(row.role) ? 'fragment' : 'sentence',
         role: row.role,
