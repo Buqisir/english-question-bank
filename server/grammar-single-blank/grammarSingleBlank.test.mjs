@@ -353,3 +353,71 @@ test('answer alternatives: slash, comma and parenthesis; curly apostrophes match
   assert.deepEqual(result.items[0].answers, ['When', 'As'])
   assert.ok(matchesGrammarFillAnswer("people's", result.items[1].answers))
 })
+
+test('spelling variants count as the same answer; extra QC answers are accepted and flag multipleAnswers', async () => {
+  const { answerMatchKind } = await import('./cut.mjs')
+  assert.equal(answerMatchKind('favorites', ['favourites']), 'spelling')
+  assert.equal(answerMatchKind('Favourites', ['favourites']), 'exact')
+  assert.equal(answerMatchKind('traveled', ['travelled']), 'spelling')
+  assert.equal(answerMatchKind('fulfillment', ['fulfilment']), 'spelling')
+  assert.equal(answerMatchKind('giving', ['to give']), null)
+  const entry = validateQcEntry('0123456789abcdef', { status: 'ready', expand: 0, checkedBy: 'a + b', extraAnswers: [' giving ', 'giving'], tier: 'review-accept-alt', rounds: [{ stage: 0, model: 'a', answer: 'giving', correct: false }], judge: { model: 'c', answer: 'giving', valid: true, reason: 'ok' } })
+  assert.deepEqual(entry.extraAnswers, ['giving'])
+  assert.equal(entry.judge.valid, true)
+  assert.throws(() => validateQcEntry('0123456789abcdef', { status: 'ready', checkedBy: 'a', extraAnswers: 'giving' }), /extraAnswers/)
+})
+
+test('QC three tiers: both correct, one correct → judge, both wrong → widen, unchanged → review, Agent decisions', async () => {
+  const { gradeRound, applyJudge, applyDecision, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
+  const stem = { before: 'He began ', hint: 'give', after: ' money.' }
+  const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: [{ expand: 0, stem }, { expand: 1, stem }, { expand: 2, stem }] }
+  const pick = (a, b) => [{ model: 'haiku', answer: a }, { model: 'sonnet', answer: b }]
+
+  const both = gradeRound(entry, initialState(entry), pick('to give', 'To  give'))
+  assert.equal(both.tier, 'both-correct')
+  assert.deepEqual(both.done, { status: 'ready', expand: 0 })
+
+  const one = gradeRound(entry, initialState(entry), pick('to give', 'giving'))
+  assert.equal(one.phase, 'judge')
+  assert.equal(one.candidate, 'giving')
+  const invalid = applyJudge(entry, one, { model: 'opus', valid: false, reason: 'x' })
+  assert.equal(invalid.tier, 'judge-ready')
+  const valid = applyJudge(entry, one, { model: 'opus', valid: true, reason: '都对' })
+  assert.equal(valid.phase, 'review')
+  assert.equal(valid.reason, 'alt-valid')
+  assert.equal(applyDecision(entry, valid, { action: 'keep' }).tier, 'review-keep')
+  const accepted = applyDecision(entry, valid, { action: 'accept-alt', answers: ['giving'] })
+  assert.deepEqual(accepted.extraAnswers, ['giving'])
+  assert.deepEqual(accepted.done, { status: 'ready', expand: 0 })
+  const record = qcEntryOf(entry, { ...accepted, decidedBy: 'agent' })
+  assert.equal(record.checkedBy, 'haiku + sonnet + opus + agent')
+  assert.equal(record.tier, 'review-accept-alt')
+  assert.equal(validateQcEntry(entry.fingerprint, record).extraAnswers[0], 'giving')
+
+  // 都错 → 扩一句；扩完两个答案都没变 → 停，转 review。
+  const wrong1 = gradeRound(entry, initialState(entry), pick('give', 'gives'))
+  assert.equal(wrong1.phase, 'blind')
+  assert.equal(wrong1.stage, 1)
+  const unchanged = gradeRound(entry, wrong1, pick('give', 'Gives'))
+  assert.equal(unchanged.phase, 'review')
+  assert.equal(unchanged.reason, 'widen-unchanged')
+  assert.equal(qcEntryOf(entry, unchanged).status, 'review')
+  assert.equal(qcEntryOf(entry, unchanged).tier, 'review-pending')
+  assert.equal(qcEntryOf(entry, wrong1), null)
+  const widened = applyDecision(entry, unchanged, { action: 'expand', expand: 2 })
+  assert.deepEqual(widened.done, { status: 'ready', expand: 2 })
+  assert.throws(() => applyDecision(entry, unchanged, { action: 'expand', expand: 3 }), /没有宽度/)
+  assert.equal(applyDecision(entry, unchanged, { action: 'reject' }).done.status, 'rejected')
+  assert.throws(() => applyDecision(entry, unchanged, { action: 'keep' }), /keep/)
+
+  // 扩到头仍都错（答案在变）→ review widen-exhausted。
+  let state = initialState(entry)
+  for (const [a, b] of [['a', 'b'], ['c', 'd'], ['e', 'f']]) state = gradeRound(entry, state, pick(a, b))
+  assert.equal(state.reason, 'widen-exhausted')
+
+  const queue = { items: [entry, { ...entry, fingerprint: 'fedcba9876543210' }] }
+  const stats = summarize(queue, { [entry.fingerprint]: both, fedcba9876543210: invalid })
+  assert.equal(stats.ready, 2)
+  assert.deepEqual(stats.firstRound, { bothCorrect: 1, oneCorrect: 1, bothWrong: 0 })
+  assert.equal(stats.judge.altInvalid, 1)
+})

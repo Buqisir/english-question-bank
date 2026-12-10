@@ -56,6 +56,14 @@ function writeJsonAtomic(file, document) {
   }
 }
 
+function extraAnswersOf(value, fail) {
+  if (value === undefined || value === null) return []
+  if (!Array.isArray(value) || value.length > 5 || value.some(answer => typeof answer !== 'string' || !answer.trim() || answer.length > 80)) {
+    fail('extraAnswers 应为最多 5 个答案')
+  }
+  return [...new Set(value.map(answer => answer.trim()))]
+}
+
 /** 校验一条质检结果，返回规范化副本。 */
 export function validateQcEntry(fingerprint, entry) {
   const fail = message => { throw new GrammarSingleBlankError(`质检结果 ${fingerprint} 无效：${message}`) }
@@ -77,7 +85,22 @@ export function validateQcEntry(fingerprint, entry) {
     cutRule: text(entry.cutRule, 16) ?? CUT_RULE_VERSION,
     checkedBy,
     note: text(entry.note, 300),
-    blindAnswers: Array.isArray(entry.blindAnswers) ? entry.blindAnswers.slice(0, MAX_EXPAND + 2).map(value => String(value).slice(0, 80)) : [],
+    // 质检加的可接受答案（裁决或 Agent 认定另一个答案也成立、英美拼写变体）：判分时和答案表并列。
+    extraAnswers: extraAnswersOf(entry.extraAnswers, fail),
+    tier: text(entry.tier, 40),
+    rounds: Array.isArray(entry.rounds) ? entry.rounds.slice(0, 2 * (MAX_EXPAND + 2)).map(round => ({
+      stage: typeof round?.stage === 'number' || typeof round?.stage === 'string' ? round.stage : null,
+      model: String(round?.model ?? '').slice(0, 80),
+      answer: String(round?.answer ?? '').slice(0, 80),
+      correct: Boolean(round?.correct),
+      match: round?.match === 'spelling' ? 'spelling' : round?.correct ? 'exact' : null,
+    })) : [],
+    judge: entry.judge && typeof entry.judge === 'object' ? {
+      model: String(entry.judge.model ?? '').slice(0, 80),
+      answer: String(entry.judge.answer ?? '').slice(0, 80),
+      valid: Boolean(entry.judge.valid),
+      reason: String(entry.judge.reason ?? '').slice(0, 200),
+    } : null,
     at: text(entry.at, 40) ?? new Date().toISOString(),
   }
 }
@@ -171,8 +194,13 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
         const fingerprint = baseFingerprints.get(item.questionId) ?? item.fingerprint
         const entry = qc.get(fingerprint)
         const analysisBlank = group.blanks.find(blank => blank.questionId === item.questionId)?.analysis ?? {}
+        const answers = [...item.answers]
+        for (const extra of entry?.extraAnswers ?? []) if (!answers.some(answer => answer.toLowerCase() === extra.toLowerCase())) answers.push(extra)
         items.push({
           ...item,
+          answers,
+          // 可接受答案不止一个（答案表本来就并列，或质检加了）：题面注明「可有多个答案」。
+          multipleAnswers: answers.length > 1,
           // 题目 id 用内容指纹：返修不改这句话 id 就不变，同一篇文章被多套卷收录时是同一道题。
           // 卷 + 组 + 空号只作出处和查找入口（occurrenceId / by-question）。
           itemId: itemIdOf(fingerprint),

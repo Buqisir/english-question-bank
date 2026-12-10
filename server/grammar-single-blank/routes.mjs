@@ -101,6 +101,7 @@ export function presentItem({ item, occurrences }) {
     route: item.route,
     contextKind: item.contextKind,
     sentenceCount: item.sentenceCount,
+    multipleAnswers: Boolean(item.multipleAnswers),
     qcStatus: item.qcStatus,
     sources: occurrences.map(sourceOf),
   }
