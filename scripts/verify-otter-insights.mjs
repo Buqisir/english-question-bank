@@ -14,6 +14,7 @@ import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper
 import {
   clozeCoOptions, collocations, familyBase, heardSentences, lexicalSuspects, logDice, passageDifficulty, withinOneEdit,
 } from '../server/paper-dictionary/otterInsights.mjs'
+import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
 const vocabulary = ['the', 'a', 'have', 'positive', 'negative', 'effect', 'on', 'study', 'show', 'research', 'student',
@@ -62,6 +63,14 @@ try {
   assert(!withinOneEdit('sleep', 'sleep') && !withinOneEdit('slip', 'sleep'))
   assert.equal(Math.round(logDice(10, 10, 10) * 100) / 100, 14, 'logDice tops out at 14')
   console.log('ok insights helpers: family reduction, one-edit, logDice')
+
+  // ---- viewer: staff = Owner human (not an Agent), answers never ----
+  const owner = { role: 'owner', accountKind: 'human' }
+  assert.deepEqual({ ...otterViewerFromRequest({ session: owner }) }, { staff: true, answers: false })
+  assert.equal(otterViewerFromRequest({ session: owner, agent: { id: 'x' } }).staff, false)
+  assert.equal(otterViewerFromRequest({ session: { role: 'owner', accountKind: 'import_agent' } }).staff, false)
+  assert.equal(otterViewerFromRequest({ session: { role: 'member', accountKind: 'human' } }).staff, false)
+  assert.deepEqual({ ...otterViewerFromRequest({}) }, { staff: false, answers: false })
 
   const file = path.join(directory, 'otter.sqlite')
   const index = openOtterIndex({ filePath: file, now: () => Date.UTC(2026, 11, 10) })

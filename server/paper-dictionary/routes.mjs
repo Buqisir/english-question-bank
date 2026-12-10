@@ -4,6 +4,7 @@ import { MAX_DICTIONARY_BODY_BYTES } from '../../shared/paper-dictionary/constan
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createPaperDictionaryRuntime } from './runtime.mjs'
 import { readPaperVocabulary } from './paperVocabulary.mjs'
+import { createOtterInsightRoutes } from './otterInsightRoutes.mjs'
 
 function sendPrivateJson(response, status, body) {
   if (response.destroyed || response.writableEnded) return
@@ -82,6 +83,7 @@ function abortOnDisconnect(request, response) {
 
 export function createPaperDictionaryRoutes() {
   return [
+    ...createOtterInsightRoutes(),
     defineRoute('GET', /^\/api\/paper-dictionary\/status$/, ({ response, context }) => {
       const runtime = context.paperDictionary
       sendPrivateJson(response, 200, runtime.status())
