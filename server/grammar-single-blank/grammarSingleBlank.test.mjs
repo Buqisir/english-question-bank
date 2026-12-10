@@ -515,6 +515,10 @@ test('source titles: short label (year + region or paper name), never an interna
     assert.equal(paperShortLabel({ year: 2025, paperName: '2025年新课标I卷-答案版' }), '2025 新课标I卷')
     assert.equal(paperShortLabel({ year: 2026, paperName: '26.3广东深圳高三一模英语试卷' }), '2026 广东深圳高三一模英语试卷')
     assert.equal(paperShortLabel({ year: 2023 }), '2023')
+    assert.equal(paperShortLabel({ year: 2025, paperName: '100所名校联考英语' }), '2025 100所名校联考英语')
+    assert.equal(paperShortLabel({ year: 2025, paperName: '12校联考' }), '2025 12校联考')
+    assert.equal(paperShortLabel({ year: 2026, region: '广东深圳', paperName: '26.3广东深圳高三一模英语试卷', realExam: false }), '2026 广东深圳高三一模英语试卷')
+    assert.equal(paperShortLabel({ year: 2026, region: '广东深圳', realExam: false }), '2026 广东深圳')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
