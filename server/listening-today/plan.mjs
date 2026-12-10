@@ -163,7 +163,8 @@ export function planToday({ snapshot, history, dayStart, dayKey, userKey = '', r
 export function localDay(now, timeZone) {
   let zone = 'UTC'
   try {
-    if (timeZone) { new Intl.DateTimeFormat('en-US', { timeZone }).format(now); zone = timeZone }
+    // 只认 IANA 名字的样子（America/Los_Angeles），超长或怪字符直接按 UTC。
+    if (timeZone && timeZone.length <= 64 && /^[A-Za-z0-9_+\-/]+$/.test(timeZone)) { new Intl.DateTimeFormat('en-US', { timeZone }).format(now); zone = timeZone }
   } catch { /* 不认识的时区按 UTC */ }
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
     timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',

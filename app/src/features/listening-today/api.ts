@@ -81,8 +81,10 @@ export function recordAttempts(attempts: { entry: MaterialEntry; choice: string 
   }))).catch(() => {})
 }
 
+/** 按钮上的间隔：「明天」「3 天后」「10 分钟后」。 */
 export function intervalText({ unit, value }: TodayInterval) {
-  return `${value} ${unit === 'minute' ? '分钟' : unit === 'hour' ? '小时' : '天'}`
+  if (unit === 'day' && value === 1) return '明天'
+  return `${value} ${unit === 'minute' ? '分钟' : unit === 'hour' ? '小时' : '天'}后`
 }
 
 export const todayHref = () => `?${new URLSearchParams({ view: 'listening-today' })}`

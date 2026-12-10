@@ -116,4 +116,6 @@ test('localDay uses the learner time zone', () => {
   assert.deepEqual(localDay(now, 'America/Los_Angeles'), { dayKey: '2026-12-09', dayStart: '2026-12-09T08:00:00.000Z', timeZone: 'America/Los_Angeles' })
   assert.deepEqual(localDay(now, 'Asia/Shanghai'), { dayKey: '2026-12-10', dayStart: '2026-12-09T16:00:00.000Z', timeZone: 'Asia/Shanghai' })
   assert.equal(localDay(now, 'Not/AZone').timeZone, 'UTC')
+  assert.equal(localDay(now, `${'A'.repeat(80)}/B`).timeZone, 'UTC')
+  assert.equal(localDay(now, 'America/Los_Angeles\n').timeZone, 'UTC')
 })
