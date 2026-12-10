@@ -227,6 +227,26 @@ test('manual helper clones and is idempotent; continuation remains single notice
   assert.equal(resolveWritingGivenBlocks(continuation.blocks, continuation.writingTask, continuation.family, options), null)
 })
 
+test('confirming givens clears only the producer skeleton-ambiguity issue it answers', () => {
+  // 2026-12-10 太原 2025 二模: the stop pointed at writing-givens, which then refused the same stop.
+  const f = fixture()
+  f.raw.schemaVersion = 'nck1-source-materialization-v4'
+  const refs = f.group.writingTask.givenBlockRefs
+  delete f.group.writingTask.givenBlockRefs
+  const ambiguity = { code: 'NCK1_OCR_WRITING_SKELETON_AMBIGUOUS', path: 'groups.writing.application.writingTask.givenSkeleton',
+    message: 'A response-box given cannot be classified without Agent confirmation',
+    source: { documentId: 'question-source-1', page: 1, region: { x: 0, y: 0, width: 1, height: 1 } } }
+  f.raw.issues = [ambiguity]
+  const args = { groupId: f.group.groupId, givenBlockRefs: refs, confirmed: true }
+  const result = confirmMaterializationWritingGivens(f.raw, args)
+  assert.deepEqual(result.issues, [])
+  assert.deepEqual(f.raw.issues, [ambiguity], 'input is not mutated')
+  const other = { code: 'NCK1_OCR_CONTINUATION_STARTERS_AMBIGUOUS', path: 'groups.writing.continuation.writingTask.starters',
+    message: 'other', source: { documentId: 'question-source-1', page: 1, region: { x: 0, y: 0, width: 1, height: 1 } } }
+  f.raw.issues = [ambiguity, other]
+  assert.throws(() => confirmMaterializationWritingGivens(f.raw, args), /MATERIALIZATION_UNRESOLVED_ISSUES/u, 'other issues still block')
+})
+
 test('automatic DOCX structure producer keeps all blocks and fails closed on two notices', () => {
   const title = '<w:p><w:r><w:t xml:space="preserve">Should We Join the Reading Club?</w:t></w:r></w:p>'
   const extra = ['注意：', '（1）词数80左右；', '（2）请按格式作答。', '参考词汇：World Youth Skills Day']
