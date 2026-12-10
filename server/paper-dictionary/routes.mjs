@@ -120,6 +120,7 @@ export function createPaperDictionaryRoutes() {
           entryId: safeDecode(match[1]),
           source: url.searchParams.get('source'),
           type: url.searchParams.get('type'),
+          senseId: url.searchParams.get('senseId'),
           context,
           userId: context.resolveDataUserId(context),
         })

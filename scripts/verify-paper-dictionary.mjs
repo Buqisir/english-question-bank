@@ -1484,8 +1484,8 @@ async function verifyBrowser() {
   check('frequency board counts real occurrences once per position, by year and type',
     adopt?.counts.real === 5 && adopt.counts.byYear[2025] === 3 && adopt.counts.byType.cloze === 1
     && adopt.counts.byType.listening === 1 && adopt.counts.papers === 3, JSON.stringify(adopt?.counts))
-  check('frequency board recent window is the latest five real years',
-    JSON.stringify(board.years) === '[2022,2023,2024,2025,2026]' && adopt?.counts.recent === 4)
+  check('frequency board years span every real year and recent counts the latest five',
+    JSON.stringify(board.years) === '[2020,2021,2022,2023,2024,2025,2026]' && adopt?.counts.recent === 4 && board.sort === 'papers')
   check('frequency board takes the fuller mock total from the entry file', adopt?.counts.mock === 7)
   check('question-stem words (paragraph 2 …) do not count', !board.items.some(item => item.entryId === 'w:paragraph'))
   check('frequency board defaults to senior-school words', board.level === 'senior'
@@ -1494,13 +1494,26 @@ async function verifyBrowser() {
   check('frequency board hides papers the viewer cannot read',
     frequency.list({ isHidden: id => id === 'paper-gaokao-2025-i' }).items.find(item => item.entryId === 'w:adopt')?.counts.real === 2)
   check('frequency board clamps page size', frequency.list({ limit: 9999 }).items.length <= 100)
-  const passages = frequency.passages({ entryId: 'w:adopt', headword: 'adopt', counts: { mock: 7 }, senses: [] }, {})
+  const example = (paperId, group, n = 1) => ({ exampleId: `${paperId}-${group}-${n}`, text: 'They adopted it.',
+    source: { paperId, groupId: `group:${paperId}:${group}`, locator: { paragraphId: `block:${paperId}:${group}:1`, sentence: 1 } } })
+  const adoptEntry = { entryId: 'w:adopt', headword: 'adopt', counts: { mock: 7 }, senses: [
+    { senseId: 'w:adopt#s1', glossZh: '采用', examples: [example('paper-gaokao-2020-i', 'reading-a'), example('paper-gaokao-2025-i', 'reading-b'),
+      example('paper-gaokao-2025-i', 'cloze'), example('paper-gaokao-2026-ii', 'listening.long-form')] },
+    { senseId: 'w:adopt#s2', glossZh: '收养', examples: [example('paper-gaokao-2025-i', 'reading-b', 2), example('paper-mock-x-2026-05-test', 'reading-c')] },
+  ] }
+  const passages = frequency.passages(adoptEntry, {})
   check('passages list one row per group, real papers first and newest first',
     passages.items.length === 5 && passages.items[0].year === 2026 && passages.items.at(-1).source === 'mock'
     && passages.items.find(item => item.groupId.endsWith('reading-b'))?.hits === 2, JSON.stringify(passages.items.map(i => i.groupId)))
   check('passages filter by source and type keep facet counts',
-    frequency.passages({ entryId: 'w:adopt', senses: [] }, { source: 'real', type: 'reading' }).items.length === 2
+    frequency.passages(adoptEntry, { source: 'real', type: 'reading' }).items.length === 2
     && passages.facets.source.real === 4 && passages.facets.source.mock === 1)
+  check('passages carry their sentences, sense facets and option (考点) flag',
+    passages.items.find(item => item.groupId.endsWith('reading-b'))?.sentences.length === 2
+    && passages.facets.senses['w:adopt#s2'] === 2 && passages.items.find(item => item.groupId.endsWith('cloze'))?.tested === true
+    && frequency.passages(adoptEntry, { senseId: 'w:adopt#s2' }).items.length === 2)
+  check('passages hide groups that have no stored sentence yet',
+    frequency.passages({ ...adoptEntry, senses: [] }, {}).items.length === 0)
   check('group types follow the otter index contract keys', groupTypeOf('group:p:seven-choices') === 'sevenChoices'
     && groupTypeOf('group:p:grammar-fill') === 'grammarFill' && groupTypeOf('group:p:writing-short-error-correction') === 'errorCorrection'
     && groupTypeOf('group:p:reading') === 'reading')

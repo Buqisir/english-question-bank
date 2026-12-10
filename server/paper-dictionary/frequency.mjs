@@ -14,6 +14,10 @@ import { groupSectionLabel } from './otter.mjs'
  */
 
 // 和词典底座接口 v1（/mnt/project-files/otter-dictionary/otter-index-contract-v1.md 第 4 节）同一套键。
+// 词条拆错的义项：being 的「be 的 -ing 形式」两个义项其实是 be 的变形，算回 be，不让 being 排进高中词前列。
+// 根上该在词条数据里改（已告知规划线程和存储线程），这里先在计数时改道。
+const FORM_OF_SENSES = new Map([['w:being#s4', 'w:be'], ['w:being#s5', 'w:be']])
+
 export const GROUP_TYPES = ['reading', 'sevenChoices', 'cloze', 'grammarFill', 'listening', 'writing', 'errorCorrection']
 export const RECENT_YEARS = 5
 const SORTS = new Set(['recent', 'real', 'mock', 'papers', 'alpha'])
@@ -76,7 +80,7 @@ export function paperYearOf(paperId) {
 }
 
 function emptyCounts() {
-  return { real: 0, recent: 0, mock: 0, papers: 0, byYear: {}, byType: {} }
+  return { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} }
 }
 // papers 只数真题卷（「出现在 N 份真题卷」）：模拟卷每词每卷只判了一部分，卷数不可靠。
 
@@ -85,27 +89,37 @@ export function buildFrequencyIndex({ shardRows }) {
   const groups = new Map()
   // entryId → Map(groupId → hits)。同一处（题组、段落或选项、句、起止）只算一次。
   const entries = new Map()
+  const options = new Map()
   for (const { paperId, rows } of shardRows()) {
     if (!papers.has(paperId)) papers.set(paperId, { paperId, source: paperSourceOf(paperId), year: paperYearOf(paperId) })
     const seen = new Set()
     for (const row of rows) {
       if (row.paperId !== paperId || !row.entryId || !row.groupId) continue
+      const entryId = FORM_OF_SENSES.get(row.senseId) ?? row.entryId
       // 题干里的词（What does paragraph 2 mainly…、Which is the best title…）是出题套话，不算这个词考过；
       // 正文、听力原文和选项照算（完形、七选五的考点在选项里）。
       if (row.questionId && !row.questionId.includes('#option') && !row.questionId.startsWith('option-bank:') && !row.paragraphId) continue
+      // 读后续写给的段首提示「Paragraph 1: …」也是格式套话。
+      if (row.surface === 'Paragraph' && row.start === 0 && /:writing/.test(row.groupId)) continue
       const type = groupTypeOf(row.groupId)
-      const key = JSON.stringify([row.entryId, row.groupId, row.paragraphId ?? row.questionId, row.sentence, row.start])
+      const key = JSON.stringify([entryId, row.groupId, row.paragraphId ?? row.questionId, row.sentence, row.start])
       if (seen.has(key)) continue
       seen.add(key)
       if (!groups.has(row.groupId)) groups.set(row.groupId, { groupId: row.groupId, paperId, type })
-      let hits = entries.get(row.entryId)
-      if (!hits) entries.set(row.entryId, hits = new Map())
+      let hits = entries.get(entryId)
+      if (!hits) entries.set(entryId, hits = new Map())
       hits.set(row.groupId, (hits.get(row.groupId) ?? 0) + 1)
+      // 选项、选项库里的命中是「考点」（完形、七选五、听力选项），按题组另记一份。
+      if (row.questionId && (row.questionId.includes('#option') || row.questionId.startsWith('option-bank:'))) {
+        let tested = options.get(entryId)
+        if (!tested) options.set(entryId, tested = new Map())
+        tested.set(row.groupId, (tested.get(row.groupId) ?? 0) + 1)
+      }
     }
   }
   const years = [...papers.values()].filter(paper => paper.source === 'real' && paper.year).map(paper => paper.year)
   const latestYear = years.length ? Math.max(...years) : null
-  return { papers, groups, entries, latestYear, recentFrom: latestYear ? latestYear - RECENT_YEARS + 1 : null }
+  return { papers, groups, entries, options, latestYear, recentFrom: latestYear ? latestYear - RECENT_YEARS + 1 : null }
 }
 
 export function countsFor(index, entryId, { isHidden = () => false, mockTotal } = {}) {
@@ -122,6 +136,7 @@ export function countsFor(index, entryId, { isHidden = () => false, mockTotal } 
       continue
     }
     counts.real += n
+    counts.options += index.options?.get(entryId)?.get(groupId) ?? 0
     paperIds.add(paper.paperId)
     if (paper.year) counts.byYear[paper.year] = (counts.byYear[paper.year] ?? 0) + n
     if (paper.year && paper.year >= index.recentFrom) counts.recent += n
@@ -131,6 +146,15 @@ export function countsFor(index, entryId, { isHidden = () => false, mockTotal } 
   counts.mock = Math.max(indexedMock, mockTotal ?? 0)
   counts.papers = paperIds.size
   return counts
+}
+
+// 竖条和年份范围全站一套：库里有真题的全部年份（看板、词条页、点词徽章一样，规划线程 2026-12-10）。
+function realYears(index) {
+  if (!index.latestYear) return []
+  const years = [...index.papers.values()].filter(paper => paper.source === 'real' && paper.year).map(paper => paper.year)
+  const years2 = []
+  for (let year = Math.min(...years); year <= index.latestYear; year += 1) years2.push(year)
+  return years2
 }
 
 function compare(sort) {
@@ -166,10 +190,10 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
   }
 
   return {
-    list({ sort = 'recent', level = 'senior', type = null, q = '', offset = 0, limit = 50, isHidden = () => false } = {}) {
+    list({ sort = 'papers', level = 'senior', type = null, q = '', offset = 0, limit = 50, isHidden = () => false } = {}) {
       const current = load()
       const hidden = hiddenPapers(isHidden)
-      const safeSort = SORTS.has(sort) ? sort : 'recent'
+      const safeSort = SORTS.has(sort) ? sort : 'papers'
       const query = String(q || '').trim().toLowerCase()
       const safeType = GROUP_TYPES.includes(type) ? type : null
       let items = table(id => hidden.has(id), hidden.size > 0)
@@ -186,8 +210,7 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
         : [...items].sort(compare(safeSort))
       const start = Math.max(0, Math.trunc(Number(offset) || 0))
       const size = Math.min(FREQUENCY_PAGE_MAX, Math.max(1, Math.trunc(Number(limit) || 50)))
-      const years = []
-      if (current.latestYear) for (let year = current.recentFrom; year <= current.latestYear; year += 1) years.push(year)
+      const years = realYears(current)
       return {
         total: sorted.length,
         sort: safeSort,
@@ -199,41 +222,55 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
       }
     },
 
-    /** 一个词出现过的题组，一组一行；真题在前、年份新的在前、次数多的在前。 */
-    passages(entry, { source = 'all', type = null, isHidden = () => false } = {}) {
+    /**
+     * 一个词出现过的题组，一组一行；真题在前、年份新的在前、次数多的在前。
+     * 词条页「在卷子里」一节的数据（界面由「点词查词并联动全站」线程写，2026-12-10 定）。
+     * 每组带前 5 个命中句 sentences（现在取自词条例句；底座上线后换成全量出现位置，字段不变，sentenceStart/blockHash 才有值）。
+     */
+    passages(entry, { source = 'all', type = null, senseId = null, isHidden = () => false } = {}) {
       const current = load()
       const hits = current.entries.get(entry.entryId)
-      const examples = new Map()
+      const sentences = new Map()
       for (const sense of entry.senses ?? []) {
         for (const example of sense.examples ?? []) {
-          if (!examples.has(example.source.groupId)) examples.set(example.source.groupId, { ...example, glossZh: sense.glossZh })
+          const { groupId, locator = {} } = example.source
+          if (!sentences.has(groupId)) sentences.set(groupId, [])
+          sentences.get(groupId).push({
+            sentenceText: example.text, highlightRanges: example.highlightRanges ?? null, senseId: sense.senseId,
+            glossZh: sense.glossZh, paragraphId: locator.paragraphId ?? null, questionId: locator.questionId ?? null,
+            sentence: locator.sentence ?? null, sentenceStart: null, blockHash: null,
+          })
         }
       }
       const items = []
-      const facets = { source: { real: 0, mock: 0 }, type: {} }
+      const facets = { source: { real: 0, mock: 0 }, type: {}, years: {}, senses: {} }
       for (const [groupId, n] of hits ?? []) {
         const group = current.groups.get(groupId)
         const paper = current.papers.get(group.paperId)
         if (isHidden(paper.paperId)) continue
+        // 没有句子的命中（只判了计数、没存句子）先不露空行，等词典底座的全量位置。
+        const lines = sentences.get(groupId)
+        if (!lines) continue
         facets.source[paper.source] += 1
         if ((source === 'real' || source === 'mock') && paper.source !== source) continue
         facets.type[group.type] = (facets.type[group.type] ?? 0) + 1
         if (type && group.type !== type) continue
-        const example = examples.get(groupId)
+        for (const id of new Set(lines.map(line => line.senseId))) facets.senses[id] = (facets.senses[id] ?? 0) + 1
+        if (senseId && !lines.some(line => line.senseId === senseId)) continue
+        if (paper.year) facets.years[paper.year] = (facets.years[paper.year] ?? 0) + 1
+        const shown = senseId ? lines.filter(line => line.senseId === senseId) : lines
         items.push({
           groupId, paperId: paper.paperId, source: paper.source, year: paper.year, type: group.type, hits: n,
+          tested: (current.options.get(entry.entryId)?.get(groupId) ?? 0) > 0,
           paperLabel: otter.paperLabel(paper.paperId), sectionLabel: groupSectionLabel(groupId) ?? null,
-          ...(example && { example: { text: example.text, highlightRanges: example.highlightRanges, glossZh: example.glossZh,
-            locator: example.source.locator } }),
+          sentences: shown.slice(0, 5),
         })
       }
       items.sort((a, b) => (a.source === b.source ? 0 : a.source === 'real' ? -1 : 1)
         || (b.year ?? 0) - (a.year ?? 0) || b.hits - a.hits || a.groupId.localeCompare(b.groupId))
-      const realYears = [...new Set([...current.papers.values()].filter(paper => paper.source === 'real' && paper.year)
-        .map(paper => paper.year))].sort((a, b) => a - b)
       const realPapers = [...current.papers.values()].filter(paper => paper.source === 'real' && !isHidden(paper.paperId)).length
       const counts = countsFor(current, entry.entryId, { isHidden, mockTotal: entry.counts?.mock })
-      return { entryId: entry.entryId, headword: entry.headword, counts, years: realYears, recentFrom: current.recentFrom,
+      return { entryId: entry.entryId, headword: entry.headword, counts, years: realYears(current), recentFrom: current.recentFrom,
         realPapers, total: items.length, facets, items }
     },
   }
@@ -260,7 +297,8 @@ export function readOccurrenceShards(dir) {
           try {
             const row = JSON.parse(line)
             rows.push({ paperId: row.paperId, groupId: row.groupId, entryId: row.entryId,
-              paragraphId: row.paragraphId, questionId: row.questionId, sentence: row.sentence, start: row.start })
+              paragraphId: row.paragraphId, questionId: row.questionId, sentence: row.sentence, start: row.start,
+              surface: row.surface, senseId: row.senseId })
           } catch {
             // 坏行跳过，不让一行拖垮整个看板。
           }

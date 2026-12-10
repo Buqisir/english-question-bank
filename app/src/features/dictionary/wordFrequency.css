@@ -27,7 +27,7 @@
 .word-frequency-columns,
 .word-frequency-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 96px 88px 64px 64px;
+  grid-template-columns: 40px minmax(0, 1fr) 96px 104px 72px 64px;
   align-items: center;
   column-gap: var(--eqb-space-3);
 }
@@ -84,14 +84,12 @@
 
 /* 手机：筛选开关一排横滑，不折成三行把列表压到第二屏。 */
 @media (max-width: 640px) {
-  .word-frequency-filters,
-  .otter-passages-filters {
+  .word-frequency-filters {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     margin-inline: calc(-1 * var(--eqb-space-1));
     padding-inline: var(--eqb-space-1);
   }
-  .word-frequency-filters > *,
-  .otter-passages-filters > * { flex: none; }
+  .word-frequency-filters > * { flex: none; }
 }

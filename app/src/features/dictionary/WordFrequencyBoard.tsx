@@ -22,10 +22,12 @@ import './wordFrequency.css'
 
 const PAGE = 50
 
+// 默认按「出现过的真题卷数」排：按次数排会把只在一篇文章里反复出现的话题词（volunteer、AI）顶到最前
+// （规划线程验收，2026-12-10；前 50 对比见线程）。
 const SORT_LABELS: Record<Exclude<OtterFrequencySort, 'alpha'>, string> = {
-  recent: '近五年真题次数',
-  real: '真题总次数',
   papers: '出现的真题卷数',
+  real: '真题次数',
+  recent: '近五年真题次数',
   mock: '模拟题次数',
 }
 
@@ -37,7 +39,7 @@ function readQuery(): BoardQuery {
   const level = params.get('level') as OtterLevelFilter | null
   const type = params.get('type') as OtterGroupType | null
   return {
-    sort: sort && sort in SORT_LABELS ? sort : 'recent',
+    sort: sort && sort in SORT_LABELS ? sort : 'papers',
     level: level && LEVEL_FILTERS.some(item => item.key === level) ? level : 'senior',
     type: type && GROUP_TYPE_ORDER.includes(type) ? type : null,
     q: params.get('q') ?? '',
@@ -46,7 +48,7 @@ function readQuery(): BoardQuery {
 
 function writeQuery(query: BoardQuery) {
   const url = new URL(window.location.href)
-  for (const [key, value, fallback] of [['sort', query.sort, 'recent'], ['level', query.level, 'senior'],
+  for (const [key, value, fallback] of [['sort', query.sort, 'papers'], ['level', query.level, 'senior'],
     ['type', query.type, null], ['q', query.q.trim(), '']] as const) {
     if (value && value !== fallback) url.searchParams.set(key, value)
     else url.searchParams.delete(key)
@@ -113,14 +115,14 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
   const max = Math.max(1, ...items.flatMap(item => years.map(year => item.counts.byYear[year] ?? 0)))
   const levelChoices = LEVEL_FILTERS.filter(item => item.key === query.level
     || item.levels.some(level => (page?.levels[level] ?? 0) > 0))
-  const sortKey = query.sort === 'alpha' ? 'recent' : query.sort
+  const sortKey = query.sort === 'alpha' ? 'papers' : query.sort
   const searching = query.q.trim() !== ''
 
   return (
     <div className="word-frequency">
       <header className="word-frequency-head">
         <h1>真题词频</h1>
-        {page && <p>{page.realPapers} 份高考真题{years.length ? ` · 近五年 ${years[0]}–${years.at(-1)}` : ''}</p>}
+        {page && <p>{page.realPapers} 份高考真题{years.length ? ` · ${years[0]}–${years.at(-1)}` : ''}</p>}
       </header>
 
       <div className="word-frequency-controls">
@@ -166,12 +168,12 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
 
       {items.length > 0 && <RowList className="word-frequency-list" data-loading={loading ? '' : undefined}>
         <li className="word-frequency-columns" aria-hidden="true">
-          <span>#</span><span>词</span><span>近五年</span><span>{years.length ? `${years[0]}–${years.at(-1)}` : ''}</span>
-          <span>真题卷</span><span>模拟</span>
+          <span>#</span><span>词</span><span>{query.type ? GROUP_TYPE_LABELS[query.type] : '真题卷'}</span>
+          <span>{years.length ? `${years[0]}–${years.at(-1)}` : ''}</span><span>真题次数</span><span>模拟</span>
         </li>
         {items.map(item => (
           <Row key={item.entryId} padding="dense" size="sm" className="word-frequency-row"
-            action={{ kind: 'link', label: `${item.headword}，近五年真题 ${item.counts.recent} 次，打开词条`,
+            action={{ kind: 'link', label: `${item.headword}，出现在 ${item.counts.papers} 份真题卷、共 ${item.counts.real} 次，打开词条`,
               href: wordHref(item.entryId), onNavigate: () => onOpenWord(item.entryId) }}>
             <span className="word-frequency-rank">{item.rank}</span>
             <span className="word-frequency-word">
@@ -179,11 +181,11 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
               {(query.level === 'senior' || searching) && item.level !== 'phrase' && <small>{LEVEL_LABELS[item.level]}</small>}
             </span>
             <span className="word-frequency-recent">
-              <b>{query.type ? item.counts.byType[query.type] ?? 0 : item.counts.recent}</b>
-              <small>{query.type ? GROUP_TYPE_LABELS[query.type] : '近五年'}</small>
+              <b>{query.type ? item.counts.byType[query.type] ?? 0 : item.counts.papers}</b>
+              <small>{query.type ? `${GROUP_TYPE_LABELS[query.type]}里 次` : `/ ${page?.realPapers ?? ''} 卷`}</small>
             </span>
-            <FrequencyBars years={years} values={item.counts.byYear} max={max} label={`${item.headword} 近五年真题`} />
-            <span className="word-frequency-papers">{item.counts.papers}<small> 卷</small></span>
+            <FrequencyBars years={years} values={item.counts.byYear} max={max} label={`${item.headword} 真题逐年次数`} />
+            <span className="word-frequency-papers">{item.counts.real}<small> 次</small></span>
             <span className="word-frequency-mock">{item.counts.mock}<small> 次</small></span>
           </Row>
         ))}

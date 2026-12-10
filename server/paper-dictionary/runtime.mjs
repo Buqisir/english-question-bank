@@ -408,13 +408,14 @@ export function createPaperDictionaryRuntime({
   }
 
   // 按词找篇章：一个词出现过的题组，一组一行，给词条页的「含这个词的篇章」。
-  function passages({ entryId, source, type, context, userId }) {
+  function passages({ entryId, source, type, senseId, context, userId }) {
     admitEntry(context, userId)
     const found = entryId && entryId.length <= MAX_WORD_UTF16 && (otter.entryById(entryId) || otter.find(entryId))
     if (!found) return null
     return frequencyData().passages(withRelatedPhrases(found), {
       source: source === 'real' || source === 'mock' ? source : 'all',
       type: GROUP_TYPES.includes(type) ? type : null,
+      senseId: typeof senseId === 'string' && senseId.length <= MAX_WORD_UTF16 + 8 ? senseId : null,
       isHidden: id => Boolean(paperHidden(id)),
     })
   }

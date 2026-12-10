@@ -29,7 +29,6 @@ import { loadPaperBrowsePage, paperBrowsePageForLazy } from './features/paper-br
 import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
 import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
-import { EntryPassages } from './features/dictionary/EntryPassages'
 import { WordFrequencyBoard } from './features/dictionary/WordFrequencyBoard'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
@@ -229,8 +228,7 @@ function App() {
   }, [route, isOwnerView])
   // 离开首页就不再提示。
   useEffect(() => { if (view !== null) setMissingPage(false) }, [view])
-  // 词条页「含这个词的篇章」行尾的加入草稿卷键要用题组卡片（带草稿卷成员状态），所以词条页也取题库。
-  const needsCorpus = view === null || view === 'browse' || view === 'detail' || (view === 'word' && Boolean(route.word))
+  const needsCorpus = view === null || view === 'browse' || view === 'detail'
   const detailId = view === 'detail' ? route.groupId : null
   const similarScope = paperOpenUrl ?? (detailId ? 'detail:' + detailId : null)
   const dataRouteRef = useRef({ paperOpenUrl, needsCorpus, similarScope })
@@ -1471,10 +1469,6 @@ function App() {
               alternatives={wordSearch?.entryId === route.word ? wordSearch.alternatives : undefined}
               senseId={route.paperId ? route.wordSense : undefined}
               returnHref={route.paperId ? `${source.pathname}${source.search}` : undefined} />
-            <DraftAddContext.Provider value={draftAddActions}>
-              <EntryPassages key={route.word} entryId={route.word} groupById={questionGroupById}
-                frequencyHref={appRouteUrl('word-frequency', { w: null, wordSense: null }).search} />
-            </DraftAddContext.Provider>
           </Surface>}
         </main>
       </div>
