@@ -106,7 +106,7 @@ import {
   normalizeTopicLabelPayload,
 } from '../shared/topics/topicTaxonomy.mjs'
 
-import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
+import { displayPaperRegion, isImportNote, paperSourceLabel } from '../shared/paperRegion.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
 
@@ -1369,7 +1369,7 @@ function rowToQuestionGroupCard(
   return {
     id: row.id,
     title: row.title,
-    source: [row.year, region, row.paper_name].filter(Boolean).join(' '),
+    source: paperSourceLabel({ year: row.year, region: row.region, paperName: row.paper_name }),
     sourceType: row.source_type,
     year: row.year,
     region,

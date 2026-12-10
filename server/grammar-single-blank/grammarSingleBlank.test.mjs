@@ -169,7 +169,7 @@ test('fingerprint: content only (spacing and case do not matter, answers do)', (
 
 // ---- 侧库和接口 ----
 
-function writePaper(root, paperId, { title = paperId, sourceType = '高考真题', year = 2024, paragraphs, blanks }) {
+function writePaper(root, paperId, { title = paperId, sourceType = '高考真题', year = 2024, region = undefined, paperName = undefined, paragraphs, blanks }) {
   const base = path.join(root, paperId, 'latest')
   mkdirSync(path.join(base, 'analyses'), { recursive: true })
   const groupId = `group-${paperId}-gf`
@@ -190,7 +190,7 @@ function writePaper(root, paperId, { title = paperId, sourceType = '高考真题
       passage: { paragraphs: paragraphs.map((text, index) => ({ paragraphId: `p${index}`, text })) } } }, questions },
     answerKey: { answers },
   }))
-  writeFileSync(path.join(base, 'import-meta.json'), JSON.stringify({ paper: { year, sourceType } }))
+  writeFileSync(path.join(base, 'import-meta.json'), JSON.stringify({ paper: { year, sourceType, region, paperName } }))
   writeFileSync(path.join(base, 'analyses', 'grammar-fill-analysis-v1.json'), JSON.stringify({
     schemaVersion: 'grammar-fill-analysis-v2', paperId, sourceAssetVersion: 1, groups: { [groupId]: { overview: '' } }, blanks: analysisBlanks,
   }))
@@ -497,4 +497,21 @@ test('spelling and quotes: practise is not practice; paired opening quotes stay'
     { questionId: 'q56', blankNo: 56, answerKey: 'am', analysis: { answer: 'am', facetKey: 'verb.tense', reason: 'r', evidence: [] } },
   ])
   assert.equal(paired.items[0].stem.before, '“Go,” he said, “I ')
+})
+
+test('source titles: paper name like the browse list; never an internal id or a placeholder title', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'gsb-'))
+  try {
+    const assets = path.join(root, 'assets')
+    writePaper(assets, 'paper-2020-bing', { title: 'source', region: '全国丙卷', paperName: '2020年全国丙卷', year: 2020,
+      paragraphs: ['He arrived __56__ noon.'], blanks: [{ no: 56, answer: 'at' }] })
+    writePaper(assets, 'paper-2021-x', { title: 'source', region: '浙江', year: 2021, paragraphs: ['We met __61__ Monday.'], blanks: [{ no: 61, answer: 'on' }] })
+    writePaper(assets, 'paper-2022-y', { year: 2022, paragraphs: ['She waited __57__ the door.'], blanks: [{ no: 57, answer: 'by' }] })
+    const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {} })
+    const titles = [...store.getSnapshot().items.values()].flatMap(occurrences => occurrences.map(occurrence => occurrence.source.title)).sort()
+    assert.deepEqual(titles, ['2020 全国丙卷 2020年全国丙卷', '2021 浙江', '2022'])
+    for (const title of titles) assert.ok(!/source|paper-/.test(title), title)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

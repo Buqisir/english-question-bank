@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { CUT_RULE_VERSION, cutGrammarFillGroup } from './cut.mjs'
+import { paperSourceLabel } from '../../shared/paperRegion.mjs'
 
 export const GRAMMAR_SINGLE_BLANK_QC_SCHEMA = 'grammar-single-blank-qc-v1'
 export const QC_STATUSES = Object.freeze(['ready', 'review', 'rejected'])
@@ -140,7 +141,17 @@ function sourceOf(paperId, asset, meta) {
   const paper = meta?.paper ?? {}
   const year = Number.isSafeInteger(paper.year) ? paper.year : null
   const real = typeof paper.sourceType === 'string' ? /真题|高考/.test(paper.sourceType) && !/模拟/.test(paper.sourceType) : false
-  return { paperId, title: asset.paper?.title ?? paper.paperName ?? paperId, year, real, sourceType: paper.sourceType ?? null }
+  return { paperId, title: sourceTitle(paperId, asset, paper), year, real, sourceType: paper.sourceType ?? null }
+}
+
+// 卷名：先按找题页卷行的取法（导入元数据的 年份 地区 卷名）；没有卷名才用资产标题，
+// 资产标题是占位（「source」「paper」、内部编号）就只留年份地区。出处里不出现内部编号（线程 B 12-10 发现）。
+const PLACEHOLDER_TITLE = /^(?:source|paper|untitled|paper-asset 试卷)$/i
+function sourceTitle(paperId, asset, paper) {
+  if (typeof paper.paperName === 'string' && paper.paperName.trim()) return paperSourceLabel(paper)
+  const title = String(asset.paper?.title ?? '').trim()
+  if (title && !PLACEHOLDER_TITLE.test(title) && title !== paperId && !/^paper-[\w-]+$/.test(title)) return title
+  return paperSourceLabel({ year: paper.year, region: paper.region }) || '试卷'
 }
 
 /**
