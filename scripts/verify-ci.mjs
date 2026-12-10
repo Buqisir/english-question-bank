@@ -296,6 +296,7 @@ const registry = {
   'scripts/verify-otter-index.mjs',
   'scripts/verify-paper-vocabulary.mjs',
   'scripts/verify-vocabulary-notebook.mjs',
+  'scripts/verify-workshop-documents.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-precision.mjs',
   'scripts/verify-add-to-draft-feel.mjs',

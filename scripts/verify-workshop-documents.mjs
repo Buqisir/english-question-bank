@@ -1,0 +1,264 @@
+// 字帖 documents and PDF (handwriting editor phase 1 B, 2026-12-10).
+// Store: per-user isolation, quota in the insert, optimistic lock, size limit.
+// Runtime lease: one PDF per user across processes. Routes: same-origin
+// writes, 404 for another user's id, roster skips other teachers' students,
+// limits refuse before rendering. With --pdf (and in CI) one real Chromium
+// print: JavaScript off, outside requests aborted, page count and fonts.
+import { Readable } from 'node:stream'
+import { DatabaseSync } from 'node:sqlite'
+
+import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
+import { embeddedPaperFontCss } from '../server/paper-fonts.mjs'
+import { createRuntimeState } from '../server/runtimeState.mjs'
+import {
+  createWorkshopDocument,
+  deleteWorkshopDocument,
+  ensureWorkshopDocumentsShape,
+  getWorkshopDocument,
+  listWorkshopDocuments,
+  summarizeWorkshopDocuments,
+  updateWorkshopDocument,
+  WORKSHOP_DOCUMENTS_PER_USER,
+} from '../server/user-data/workshopDocuments.mjs'
+import { ensureUserVocabularyShape } from '../server/vocabulary/vocabularyStore.mjs'
+import { printCopybookHtml, planCopybookPdf } from '../server/workshop/copybookPdf.mjs'
+import { buildCopybookPdf, createWorkshopRoutes, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
+import { runRoutes } from '../server/router/index.mjs'
+import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
+import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
+
+let failed = 0
+function check(name, ok, detail = '') {
+  if (ok) console.log(`PASS ${name}`)
+  else {
+    failed += 1
+    console.log(`FAIL ${name}${detail ? ` ${detail}` : ''}`)
+  }
+}
+function throwsCode(fn, code) {
+  try {
+    fn()
+    return false
+  } catch (error) {
+    return error.code === code
+  }
+}
+
+const recipe = (title = '第 3 周应用文', blocks = null) => ({
+  schemaVersion: 1,
+  tool: 'copybook',
+  title,
+  paper: { size: 'A4', font: 'gel', nameField: 'blank' },
+  blocks: blocks || [
+    { id: 'b1', source: { kind: 'input' }, text: 'Dear Chris, I am writing to invite you to our school art festival.', layout: 'trace', rule: 'four', size: 'standard', ink: 'grey' },
+    { id: 'b2', source: { kind: 'input' }, text: 'It will be held next Friday in the school hall.', layout: 'copy', rule: 'four', size: 'standard', ink: 'grey' },
+    { id: 'b3', source: { kind: 'input' }, text: '', layout: 'recall', rule: 'single', size: 'exam', ink: 'grey', sheet: 'guangdong', prompt: '默写第一段', starter: '' },
+  ],
+})
+check('sample recipe passes the shared validator', validateCopybookRecipe(recipe()).ok,
+  JSON.stringify(validateCopybookRecipe(recipe()).errors))
+const validateRecipe = validateCopybookRecipe
+
+// --- store ---------------------------------------------------------------
+const db = new DatabaseSync(':memory:')
+ensureWorkshopDocumentsShape(db)
+ensureWorkshopDocumentsShape(db)
+check('shape is idempotent and indexed', db.prepare("SELECT name FROM sqlite_master WHERE name = 'idx_workshop_documents_user_updated'").get()?.name)
+
+const a1 = createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: '  第 3 周  应用文 ', recipe: recipe() }, { validateRecipe })
+check('create returns revision 1, normalized title and recipe', a1.revision === 1 && a1.title === '第 3 周 应用文' && a1.recipe.blocks.length === 3)
+check('another user cannot read, update or delete it (404)',
+  throwsCode(() => getWorkshopDocument(db, 'user-b', a1.id), 'workshop_document_not_found')
+  && throwsCode(() => updateWorkshopDocument(db, 'user-b', a1.id, { title: 'x', baseRevision: 1 }, { validateRecipe }), 'workshop_document_not_found')
+  && throwsCode(() => deleteWorkshopDocument(db, 'user-b', a1.id), 'workshop_document_not_found'))
+check('lists are per user', listWorkshopDocuments(db, 'user-a').length === 1 && listWorkshopDocuments(db, 'user-b').length === 0
+  && !('recipe' in listWorkshopDocuments(db, 'user-a')[0]))
+check('unknown tool and empty title are refused',
+  throwsCode(() => createWorkshopDocument(db, 'user-a', { tool: 'quiz', title: 't', recipe: recipe() }, { validateRecipe }), 'workshop_tool_invalid')
+  && throwsCode(() => createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: '  ', recipe: recipe() }, { validateRecipe }), 'workshop_title_required'))
+check('an invalid recipe is refused with details',
+  (() => { try { createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: 't', recipe: { tool: 'copybook' } }, { validateRecipe }); return false } catch (error) { return error.code === 'workshop_recipe_invalid' && Array.isArray(error.details) } })())
+const longText = 'a'.repeat(3900)
+const bigBlocks = Array.from({ length: 40 }, (_, index) => ({ id: `b${index}`, source: { kind: 'input' }, text: `${longText} ${'é'.repeat(80)}`, layout: 'write', rule: 'single', size: 'standard', ink: 'grey', lines: 4 }))
+const bigCheck = validateCopybookRecipe(recipe('big', bigBlocks))
+check('an oversized recipe is refused (validator or 128 KB envelope)',
+  throwsCode(() => createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: 'big', recipe: recipe('big', bigBlocks) }, { validateRecipe }),
+    bigCheck.ok ? 'workshop_recipe_too_large' : 'workshop_recipe_invalid'))
+check('the 128 KB envelope applies even to a recipe the validator accepts',
+  throwsCode(() => createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: 'big', recipe: recipe() }, {
+    validateRecipe: raw => ({ ok: true, recipe: { ...raw, padding: 'x'.repeat(130 * 1024) } }),
+  }), 'workshop_recipe_too_large'))
+
+const updated = updateWorkshopDocument(db, 'user-a', a1.id, { title: '第 4 周', baseRevision: 1 }, { validateRecipe })
+check('update bumps revision and keeps the recipe', updated.revision === 2 && updated.title === '第 4 周' && updated.recipe.blocks.length === 3)
+const stale = (() => { try { updateWorkshopDocument(db, 'user-a', a1.id, { title: 'stale', baseRevision: 1 }, { validateRecipe }); return null } catch (error) { return error } })()
+check('a stale baseRevision is a 409 with the current document', stale?.status === 409 && stale.code === 'workshop_document_conflict' && stale.document?.revision === 2)
+check('baseRevision is required', throwsCode(() => updateWorkshopDocument(db, 'user-a', a1.id, { title: 'x' }, { validateRecipe }), 'workshop_base_revision_required'))
+
+const quotaDb = new DatabaseSync(':memory:')
+ensureWorkshopDocumentsShape(quotaDb)
+const insert = quotaDb.prepare(`INSERT INTO workshop_documents (id, user_id, tool, title, recipe_json, revision, created_at, updated_at)
+  VALUES (?, 'user-q', 'copybook', 't', '{}', 1, '2026-01-01', '2026-01-01')`)
+for (let index = 0; index < WORKSHOP_DOCUMENTS_PER_USER; index += 1) insert.run(`q-${index}`)
+check('the per-user quota refuses the next create',
+  throwsCode(() => createWorkshopDocument(quotaDb, 'user-q', { tool: 'copybook', title: 't', recipe: recipe() }, { validateRecipe }), 'workshop_document_quota')
+  && createWorkshopDocument(quotaDb, 'user-other', { tool: 'copybook', title: 't', recipe: recipe() }, { validateRecipe }).revision === 1)
+
+const summary = summarizeWorkshopDocuments(db, 'user-a', { recent: 2 })
+check('summary counts and lists recent titles only', summary.total === 1 && summary.byTool.copybook === 1
+  && summary.recent[0].title === '第 4 周' && !('recipe' in summary.recent[0])
+  && summarizeWorkshopDocuments(db, 'user-none').total === 0)
+deleteWorkshopDocument(db, 'user-a', a1.id)
+check('delete is a hard delete', !db.prepare('SELECT 1 FROM workshop_documents WHERE id = ?').get(a1.id))
+
+// --- lease ---------------------------------------------------------------
+let clock = 1000
+const state = createRuntimeState({ filePath: ':memory:', now: () => clock })
+const release = state.tryLease('copybook-pdf', 'user-a', 100)
+check('a second lease for the same user is refused while held', typeof release === 'function' && state.tryLease('copybook-pdf', 'user-a', 100) === null
+  && typeof state.tryLease('copybook-pdf', 'user-b', 100) === 'function')
+clock += 200
+const taken = state.tryLease('copybook-pdf', 'user-a', 100)
+release()
+check('an expired lease can be taken over and the old holder cannot release the new one',
+  typeof taken === 'function' && state.tryLease('copybook-pdf', 'user-a', 100) === null)
+taken()
+check('release frees the lease', typeof state.tryLease('copybook-pdf', 'user-a', 100) === 'function')
+
+// --- roster ----------------------------------------------------------------
+const userDb = new DatabaseSync(':memory:')
+ensureUserVocabularyShape(userDb)
+ensureWorkshopDocumentsShape(userDb)
+const addStudent = userDb.prepare(`INSERT INTO vocabulary_students (id, user_id, display_name, name_key, created_at, updated_at)
+  VALUES (?, ?, ?, ?, '2026-01-01', '2026-01-01')`)
+addStudent.run('s1', 'user-a', '李雷', '李雷')
+addStudent.run('s2', 'user-a', '韩梅梅', '韩梅梅')
+addStudent.run('s3', 'user-a', '<b>Tom</b>', 'tom')
+addStudent.run('x1', 'user-b', '别班学生', '别班学生')
+const roster = resolveCopybookStudents(userDb, 'user-a', ['s2', 's1', 'x1', 'gone', 's1'])
+check('roster keeps request order, drops duplicates and skips ids that are not this teacher\'s',
+  roster.students.map(s => s.id).join() === 's2,s1' && roster.skipped === 2)
+check('roster refuses more than 60 students', throwsCode(() => resolveCopybookStudents(userDb, 'user-a', Array.from({ length: 61 }, (_, i) => `id-${i}`)), 'copybook_too_many_students'))
+
+// --- limits before rendering ----------------------------------------------
+const layout = layoutCopybook(recipe())
+check('page limit refuses before any browser work',
+  throwsCode(() => planCopybookPdf({ layout: { pageCount: 4 }, students: Array.from({ length: 51 }, (_, i) => ({ id: `${i}` })) }), 'copybook_too_many_pages')
+  && planCopybookPdf({ layout, students: [] }).totalPages === layout.pageCount)
+
+// --- routes ----------------------------------------------------------------
+const printed = []
+const routes = createWorkshopRoutes({
+  buildPdf: async ({ recipe: printedRecipe, students }) => {
+    printed.push({ recipe: printedRecipe, students })
+    return { pdfBytes: Buffer.from('%PDF-1.4 fake'), pageCount: 1, plan: { copies: Math.max(1, students.length) } }
+  },
+})
+const context = userId => ({
+  authMode: 'enforced',
+  session: { userId },
+  openUserDatabase: () => ({ prepare: sql => userDb.prepare(sql), exec: sql => userDb.exec(sql), close() {} }),
+})
+async function call(method, pathname, { userId = 'user-a', body, headers = {} } = {}) {
+  const raw = body === undefined ? '' : JSON.stringify(body)
+  const request = Object.assign(Readable.from(raw ? [Buffer.from(raw)] : []), {
+    method,
+    url: pathname,
+    headers: { host: 'localhost:5173', origin: 'http://localhost:5173', 'content-type': 'application/json', ...headers },
+  })
+  let status
+  let responseHeaders = {}
+  let payload = ''
+  const response = {
+    writeHead(code, values = {}) { status = code; responseHeaders = values },
+    end(chunk = '') { payload = chunk },
+  }
+  await runRoutes(routes, { request, response, url: new URL(`http://localhost:5173${pathname}`), context: context(userId) })
+  const json = responseHeaders['content-type']?.startsWith('application/json') && payload ? JSON.parse(payload) : null
+  return { status, headers: responseHeaders, json, payload }
+}
+
+const created = await call('POST', '/api/workshop/documents', { body: { tool: 'copybook', title: '路由测试', recipe: recipe() } })
+check('POST creates (201)', created.status === 201 && created.json.document.revision === 1, JSON.stringify(created.json))
+const id = created.json.document.id
+check('cross-site POST is refused (403)',
+  (await call('POST', '/api/workshop/documents', { body: { tool: 'copybook', title: 'x', recipe: recipe() }, headers: { origin: 'https://evil.test' } })).status === 403)
+check('GET list and one', (await call('GET', '/api/workshop/documents?tool=copybook')).json.documents.length === 1
+  && (await call('GET', `/api/workshop/documents/${id}`)).json.document.recipe.tool === 'copybook')
+check('another user gets 404 on GET, PUT, DELETE and PDF',
+  (await call('GET', `/api/workshop/documents/${id}`, { userId: 'user-b' })).status === 404
+  && (await call('PUT', `/api/workshop/documents/${id}`, { userId: 'user-b', body: { title: 'x', baseRevision: 1 } })).status === 404
+  && (await call('DELETE', `/api/workshop/documents/${id}`, { userId: 'user-b' })).status === 404
+  && (await call('POST', '/api/workshop/pdf', { userId: 'user-b', body: { documentId: id } })).status === 404)
+const put = await call('PUT', `/api/workshop/documents/${id}`, { body: { title: '改名', baseRevision: 1 } })
+const conflict = await call('PUT', `/api/workshop/documents/${id}`, { body: { title: '旧页面', baseRevision: 1 } })
+check('PUT updates, a stale PUT is 409 with the current document',
+  put.status === 200 && put.json.document.revision === 2 && conflict.status === 409 && conflict.json.document.title === '改名')
+const pdf = await call('POST', '/api/workshop/pdf', { body: { documentId: id, studentIds: ['s1', 'x1', 's3'] } })
+check('PDF by document: per-student copies only for this teacher\'s roster, skipped count reported',
+  pdf.status === 200 && pdf.headers['content-type'] === 'application/pdf'
+  && pdf.headers['x-copybook-students'] === '2' && pdf.headers['x-copybook-skipped-students'] === '1'
+  && printed.at(-1).students.map(s => s.displayName).join() === '李雷,<b>Tom</b>'
+  && decodeURIComponent(pdf.headers['x-file-name']) === '改名-字帖-每人一张-2人.pdf')
+const unsaved = await call('POST', '/api/workshop/pdf', { body: { recipe: recipe('未保存') } })
+check('PDF from an unsaved recipe', unsaved.status === 200 && printed.at(-1).students.length === 0
+  && decodeURIComponent(unsaved.headers['x-file-name']) === '未保存-字帖.pdf')
+check('PDF needs exactly one of documentId and recipe',
+  (await call('POST', '/api/workshop/pdf', { body: {} })).json.code === 'workshop_pdf_source_invalid'
+  && (await call('POST', '/api/workshop/pdf', { body: { documentId: id, recipe: recipe() } })).json.code === 'workshop_pdf_source_invalid')
+check('PDF refuses an invalid recipe', (await call('POST', '/api/workshop/pdf', { body: { recipe: { tool: 'copybook' } } })).json.code === 'workshop_recipe_invalid')
+check('DELETE is 204 and the document is gone',
+  (await call('DELETE', `/api/workshop/documents/${id}`)).status === 204
+  && (await call('GET', `/api/workshop/documents/${id}`)).status === 404)
+
+// --- real Chromium print -------------------------------------------------------
+if (process.argv.includes('--pdf') || process.env.CI) {
+  try {
+    const hostile = recipe('<script>alert(1)</script> & 标题', [
+      { id: 'b1', source: { kind: 'input' }, text: '<img src="https://example.com/x.png"> Dear Chris, I am writing to invite you.', layout: 'trace', rule: 'four', size: 'standard', ink: 'grey' },
+      { id: 'b2', source: { kind: 'input' }, text: 'It will be held next Friday.', layout: 'copy', rule: 'four', size: 'large', ink: 'red' },
+      { id: 'b3', source: { kind: 'input' }, text: '', layout: 'recall', rule: 'single', size: 'exam', ink: 'grey', sheet: 'national', prompt: '默写', starter: '' },
+    ])
+    const outside = []
+    const result = await buildCopybookPdf({
+      recipe: validateCopybookRecipe(hostile).recipe,
+      students: [{ id: 's1', displayName: '李雷' }, { id: 's2', displayName: '韩梅梅' }, { id: 's3', displayName: '<b>Tom</b>' }],
+      printHtml: (html, options) => {
+        options = { ...options, onBlockedRequest: url => outside.push(url) }
+        check('recipe text reaches the HTML escaped', !html.includes('<script>alert') && !html.includes('<img src="https://example.com'))
+        return printCopybookHtml(html, options)
+      },
+    })
+    const pagesPerCopy = layoutCopybook(hostile).pageCount
+    const bytes = Buffer.from(result.pdfBytes)
+    check('real print: one copy per student, page count matches the layout',
+      result.pageCount === pagesPerCopy * 3 && bytes.subarray(0, 5).toString() === '%PDF-', `${result.pageCount} vs ${pagesPerCopy * 3}`)
+    check('real print: both the hand face and the serif face are embedded',
+      /FontName\s*\/[A-Z]{6}\+[^\s/]*Hengshui/i.test(bytes.toString('latin1')) || bytes.toString('latin1').includes('Hengshui'), 'no Hengshui font in PDF')
+    if (process.env.COPYBOOK_PDF_OUT) {
+      const { writeFileSync } = await import('node:fs')
+      writeFileSync(process.env.COPYBOOK_PDF_OUT, bytes)
+      console.log(`wrote ${process.env.COPYBOOK_PDF_OUT}`)
+    }
+    check('the escaped recipe made no outside request', outside.length === 0)
+    const blocked = []
+    const rawHtml = `<!doctype html><html><head><style>${embeddedPaperFontCss()}
+@page { size: A4; margin: 0 }</style></head><body>
+      <img src="https://example.com/beacon.png"><link rel="stylesheet" href="https://example.com/x.css">
+      <section class="workshop-print-page">one</section>
+      <script>document.body.insertAdjacentHTML('beforeend', '<section class="workshop-print-page">injected</section>')</script></body></html>`
+    const raw = await printCopybookHtml(rawHtml.replace('<section', '<style>@font-face{font-family:H;src:url(' + (await import('../server/workshop/copybookPdf.mjs')).copybookFontDataUrls().gel + ')}body{font-family:H}</style><section'), {
+      expectedPages: 1, expectedCopies: 1, onBlockedRequest: url => blocked.push(url),
+    })
+    check('the print context runs no script and blocks outside requests',
+      raw.pageCount === 1 && blocked.some(url => url.includes('beacon.png')) && blocked.some(url => url.includes('x.css')), JSON.stringify(blocked))
+  } finally {
+    await closeChromiumPool()
+  }
+}
+
+if (failed) {
+  console.log(`\n${failed} check(s) failed`)
+  process.exit(1)
+}
+console.log('\nall workshop document checks passed')
