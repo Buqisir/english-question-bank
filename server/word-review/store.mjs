@@ -105,6 +105,14 @@ export function createWordReviewStore(db) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (user_id, learner, source_kind, source_id) DO NOTHING
   `)
+  const refreshCard = db.prepare(`
+    UPDATE word_review_cards
+        SET lexical_key = ?, headword = ?, sentence_text = ?, target_start = ?, target_end = ?, anchor_json = ?,
+            source_label = ?, gloss_zh = ?, ipa = ?, updated_at = ?
+        WHERE user_id = ? AND learner = ? AND source_kind = ? AND source_id = ?
+          AND (lexical_key IS NOT ? OR headword IS NOT ? OR sentence_text IS NOT ? OR target_start IS NOT ? OR target_end IS NOT ?
+            OR anchor_json IS NOT ? OR source_label IS NOT ? OR gloss_zh IS NOT ? OR ipa IS NOT ?)
+      `)
   return {
     insertCard(card, nowIso) {
       return insertCard.run(
@@ -115,14 +123,7 @@ export function createWordReviewStore(db) {
     },
     /** 只改内容字段（词头、键、原句、出处、释义、音标），排程字段不动；内容没变就不写。 */
     refreshCardContent(card, nowIso) {
-      return db.prepare(`
-        UPDATE word_review_cards
-        SET lexical_key = ?, headword = ?, sentence_text = ?, target_start = ?, target_end = ?, anchor_json = ?,
-            source_label = ?, gloss_zh = ?, ipa = ?, updated_at = ?
-        WHERE user_id = ? AND learner = ? AND source_kind = ? AND source_id = ?
-          AND (lexical_key IS NOT ? OR headword IS NOT ? OR sentence_text IS NOT ? OR target_start IS NOT ? OR target_end IS NOT ?
-            OR anchor_json IS NOT ? OR source_label IS NOT ? OR gloss_zh IS NOT ? OR ipa IS NOT ?)
-      `).run(
+      return refreshCard.run(
         card.lexicalKey, card.headword, card.sentenceText, card.targetStart, card.targetEnd, JSON.stringify(card.anchor),
         card.sourceLabel, card.glossZh ?? null, card.ipa ?? null, nowIso,
         card.userId, card.learner, card.sourceKind, card.sourceId,
