@@ -186,8 +186,9 @@
 
 @media print {
   @font-face {
-    font-family: 'Shuyao Hengshui';
-    src: url('/api/vocabulary/print-assets/hengshui.ttf') format('truetype');
+    /* 字帖默认中性笔体；文件和许可见 app/public/fonts/copybook/README.md */
+    font-family: 'EQB Hengshui Gel';
+    src: url('/fonts/copybook/hengshui-gel.woff2') format('woff2');
     font-display: block;
   }
 
@@ -308,7 +309,7 @@
     display: block;
     max-width: 100%;
     overflow: hidden;
-    font-family: 'Shuyao Hengshui', 'Times New Roman', serif;
+    font-family: 'EQB Hengshui Gel', 'Times New Roman', serif;
     font-size: 18pt;
     font-weight: 400;
     line-height: 1;
