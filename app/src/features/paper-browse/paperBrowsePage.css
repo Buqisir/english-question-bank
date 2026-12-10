@@ -1469,12 +1469,44 @@
     width: 100%;
   }
 
-  .paper-browse-content .ps-option-list,
+  .paper-browse-content .ps-option-list:not(.ps-option-list--stem-aligned),
   .paper-browse-content .ps-question-options-inline {
     grid-template-columns: minmax(0, 1fr) !important;
     margin-left: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
+  }
+
+  /* Golden §5: the option block starts under the stem's first word, on phones too. The
+   * Canonical stem start is the list's inline margin-left; keep it and let the width follow. */
+  .paper-browse-content .ps-option-list--stem-aligned {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: none !important;
+    width: auto !important;
+  }
+
+  /* A long option wraps under its own text, not under the hanging Print indent. */
+  .paper-browse-content .ps-option-list--one_column .ps-option {
+    display: flex;
+    gap: 0.25em;
+    padding-left: 0 !important;
+    text-indent: 0 !important;
+  }
+
+  /* Cloze choices are single words: two per row instead of one, so a question reads as one
+   * block (walk W6). Print keeps its four columns. */
+  .paper-browse-content .ps-question-options-inline--four_columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    row-gap: 0 !important;
+  }
+
+  /* Rhythm (walk W6): no gap inside a question, a little air between questions. */
+  .paper-browse-content .ps-option-list {
+    row-gap: 0 !important;
+  }
+
+  .paper-browse-content li.ps-question + li.ps-question {
+    margin-top: 10px;
   }
 
   .paper-browse-content .ps-option-list--four_columns,
