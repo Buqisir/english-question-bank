@@ -397,6 +397,18 @@ async function verifyTwoUserIsolation() {
     })
     assert('2. B cannot replace A’s existing item (owned-item 404)',
       replaceByB.status === 404 && replaceByB.json?.error === 'Draft paper not found', JSON.stringify(replaceByB))
+    const deleteDraftByB = await req(`/api/draft-papers/${draftIdA}`, { method: 'DELETE', cookie: cookieB })
+    assert('2. B DELETE A\'s whole draft -> 404 by ownership', deleteDraftByB.status === 404, `status=${deleteDraftByB.status} body=${JSON.stringify(deleteDraftByB.json)}`)
+    const crossOriginDeleteByA = await req(`/api/draft-papers/${draftIdA}`, { method: 'DELETE', cookie: cookieA, origin: 'https://evil.example' })
+    assert('2. cross-origin DELETE of A\'s own draft -> 403', crossOriginDeleteByA.status === 403, `status=${crossOriginDeleteByA.status}`)
+    const shelfB = await req('/api/my-space/drafts', { cookie: cookieB })
+    assert('2. B\'s draft shelf never lists A\'s draft',
+      shelfB.status === 200 && !shelfB.json?.draftPapers?.some((draft) => draft.id === draftIdA), JSON.stringify(shelfB.json))
+    const overviewB = await req('/api/my-space/overview', { cookie: cookieB })
+    assert('2. B\'s personal space home never shows A\'s draft',
+      overviewB.status === 200 && !JSON.stringify(overviewB.json).includes(draftIdA), JSON.stringify(overviewB.json))
+    const overviewForA = await req('/api/my-space/overview?learner=someone-else', { cookie: cookieB })
+    assert('2. personal space home refuses another learner -> 403', overviewForA.status === 403, `status=${overviewForA.status}`)
     const aAfterCrossUserMutations = await req(`/api/draft-papers/${draftIdA}`, { cookie: cookieA })
     assert(
       '2. B item mutations leave A\'s existing Canonical child unchanged',

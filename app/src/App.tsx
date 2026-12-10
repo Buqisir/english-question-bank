@@ -1439,6 +1439,7 @@ function App() {
           onOpenHome={openMySpace}
           onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
           onFindQuestions={mySpaceOnBackToWorkbench}
+          onCurrentDraftChanged={() => onDraftChanged()}
         />
       </Suspense>
     )
