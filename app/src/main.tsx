@@ -13,6 +13,7 @@ import {
   PublicVocabularyDictationBootShell,
   PublicVocabularyListenBootShell,
 } from './publicVocabularyBootShell.tsx'
+import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
 import type { VocabularyAudioAccent } from './features/vocabulary-listen/vocabularyAudioVariants.ts'
 
 /**
@@ -99,6 +100,12 @@ const root = createRoot(document.getElementById('root')!)
 
 async function bootstrap() {
   const params = new URLSearchParams(window.location.search)
+  // 「我的错题」曾借题本的地址（notebookId=mistakes），书签和旧链接换成通用地址 ?view=mistakes（听力题本规划 D）。
+  if (params.get('view') === 'listening-notebook' && params.get('notebookId') === MISTAKES_NOTEBOOK_ID) {
+    params.set('view', MISTAKES_VIEW)
+    params.delete('notebookId')
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params}${window.location.hash}`)
+  }
   if (params.get('view') === 'listening-notebook-share') {
     root.render(<main className="public-vocabulary-boot" role="status"><div>正在打开分享题本</div></main>)
     const { SharedListeningNotebookPage } = await import('./features/listening-notebook/SharedListeningNotebookPage.tsx')

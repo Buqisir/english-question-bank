@@ -7,7 +7,8 @@ import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
-import { createNotebook, deleteNotebook, listNotebooks, MISTAKES_NOTEBOOK_ID, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
+import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
+import { MISTAKES_NOTEBOOK_ID, mistakesHref } from './mistakesRoute'
 import './listeningNotebook.css'
 
 type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook }
@@ -81,7 +82,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
     </div>
     {mistakes !== null && <RowList aria-label="我的错题" className="notebook-mistakes-entry">
-      <Row action={{ kind: 'link', href: notebookHref(MISTAKES_NOTEBOOK_ID), label: '我的错题', onNavigate: () => onOpen(MISTAKES_NOTEBOOK_ID) }}>
+      <Row action={{ kind: 'link', href: mistakesHref(), label: '我的错题', onNavigate: () => onOpen(MISTAKES_NOTEBOOK_ID) }}>
         <span className="notebook-row-title">我的错题</span>
         <span className="notebook-muted">{mistakes} 道</span>
       </Row>

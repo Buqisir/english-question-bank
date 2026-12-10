@@ -53,13 +53,14 @@ import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/
 
 const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaperWorkbench').then(module => ({ default: module.DraftPaperWorkbench })))
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
+const MistakesPage = lazy(() => import('./features/mistakes/MistakesPage').then(module => ({ default: module.MistakesPage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
 const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then(module => ({ default: module.AdminWorkbench })))
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
-import { MISTAKES_NOTEBOOK_ID } from './features/listening-notebook/mistakesRoute'
+import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
 // 整卷页按需加载（BUB-332）：直接打开整卷页时 main.tsx 先把代码块拿好，这里当场渲染；从首页点进去时等代码块到了再画。
 const PaperBrowsePage = lazy(paperBrowsePageForLazy)
 // 本卷词汇听写走过生词的课标 3000 词库；常量放这里不放页面里，免得首页静态引入整页代码块。
@@ -114,6 +115,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'vocabulary-practice':
     case 'my-space':
     case 'listening-notebook':
+    case MISTAKES_VIEW:
     case 'word':
     case 'word-frequency':
       return route.view
@@ -152,7 +154,7 @@ function readDraftReturnOrigin(value: unknown, scope: string): DraftReturnOrigin
     if (!route.groupId) return null
   } else if (route.view === 'listening-notebook') {
     if (!route.notebookId) return null
-  } else if (route.view !== null && route.view !== 'browse' && route.view !== 'my-space') {
+  } else if (route.view !== null && route.view !== 'browse' && route.view !== 'my-space' && route.view !== MISTAKES_VIEW) {
     return null
   }
   return { scope, search, hash, top }
@@ -1067,7 +1069,7 @@ function App() {
   }, [loadDetail, navigate, draftReturnScope])
 
   const returnView = returnScroll ? parseAppRoute(returnScroll.search).view : null
-  const waitsForDestination = returnView === 'paper-browse' || returnView === 'my-space' || returnView === 'listening-notebook'
+  const waitsForDestination = returnView === 'paper-browse' || returnView === 'my-space' || returnView === 'listening-notebook' || returnView === MISTAKES_VIEW
   const returnReady = waitsForDestination ? destinationReturnState === 'ready'
     : returnView === 'detail' ? detailStatus === 'loaded' : dataStatus !== 'loading'
   const returnUnavailable = (waitsForDestination && destinationReturnState === 'unavailable')
@@ -1195,6 +1197,17 @@ function App() {
 
   const enterBrowse = useCallback(() => navigate('browse'), [navigate])
   const exitBrowse = useCallback(() => navigate(null, {}, { replace: true }), [navigate])
+
+  // 「我的错题」曾借题本的地址（notebookId=mistakes）：main.tsx 启动时已换成 ?view=mistakes；
+  // 浏览器后退回到旧记录时这里照样打开错题页。
+  const legacyMistakes = route.view === 'listening-notebook' && route.notebookId === MISTAKES_NOTEBOOK_ID
+
+  const openMistakes = useCallback((open?: { paperId: string; questionId: string }) => {
+    navigate(MISTAKES_VIEW, {
+      paperId: open?.paperId ?? null, questionId: open?.questionId ?? null, reviewRevision: null, lecture: null, similar: null,
+      focusGroupId: null, focusParagraphId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
+    })
+  }, [navigate])
 
   const openMySpace = useCallback(() => {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
@@ -1423,10 +1436,25 @@ function App() {
           notebookUser={notebookUserId}
           showNotebooks={route.spaceSection === 'listening-notebooks'}
           onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : null }, { replace: true })}
-          onOpenNotebook={notebookId => navigate('listening-notebook', {
+          onOpenNotebook={notebookId => notebookId === MISTAKES_NOTEBOOK_ID ? openMistakes() : navigate('listening-notebook', {
             notebookId, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
             focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
           })}
+        />
+      </Suspense>
+    )
+  }
+
+  if (view === MISTAKES_VIEW || legacyMistakes) {
+    return (
+      <Suspense fallback={routeFallback}>
+        <MistakesPage
+          key={notebookUserId}
+          userId={notebookUserId}
+          onReturnContentReady={returnView === MISTAKES_VIEW ? setDestinationReturnState : undefined}
+          shellNav={{ ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' : 'my-space' }}
+          onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks', paperId: null, questionId: null }, { replace: true })}
+          openFirst={route.paperId && route.questionId ? { paperId: route.paperId, questionId: route.questionId } : undefined}
         />
       </Suspense>
     )
@@ -1442,8 +1470,6 @@ function App() {
           shellNav={{ ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' : 'my-space' }}
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
           onBrowse={enterBrowse}
-          openMistake={route.notebookId === MISTAKES_NOTEBOOK_ID && route.paperId && route.questionId
-            ? { paperId: route.paperId, questionId: route.questionId } : undefined}
         />
       </Suspense>
     )
@@ -1543,10 +1569,7 @@ function App() {
         currentDraftPaperId={currentDraftPaperId}
         currentDraftGroupCount={currentDraftGroupCount}
         onOpenDraftPaperWorkbench={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
-        onOpenMistake={notebookUserId ? (paperId, questionId) => navigate('listening-notebook', {
-          notebookId: MISTAKES_NOTEBOOK_ID, paperId, questionId, reviewRevision: null, lecture: null, similar: null,
-          focusGroupId: null, focusParagraphId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
-        }) : undefined}
+        onOpenMistake={notebookUserId ? (paperId, questionId) => openMistakes({ paperId, questionId }) : undefined}
         onBackToWorkbench={paperBrowseOnBackToWorkbench}
         shellNav={shellNav}
       />
