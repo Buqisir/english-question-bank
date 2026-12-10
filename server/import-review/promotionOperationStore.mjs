@@ -202,6 +202,13 @@ export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
         return row
       })
     },
+    // Whether this exact staff version was once promoted public (spec S7 withdrawal audit).
+    completedPublicPromotionOf(paperId, versionName, digest) {
+      return withDb(false, db => Boolean(db.prepare(`SELECT 1 FROM import_review_promotion_operations
+        WHERE paper_id=? AND state='completed' AND json_extract(expected_json,'$.intent')='promote_public'
+          AND json_extract(expected_json,'$.versionName')=? AND json_extract(expected_json,'$.canonicalPublicationDigest')=?
+        LIMIT 1`).get(paperId, versionName, digest)))
+    },
     findPublicPromotion(paperId, expected) {
       return withDb(false, db => {
         const rows = db.prepare(`SELECT id FROM import_review_promotion_operations

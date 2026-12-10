@@ -571,7 +571,11 @@ promotion: try {
       assert.ok(invalidations > invalidationsBefore, 'reader caches are invalidated')
       assert.deepEqual(operations.unresolved(), [], 'a withdrawal never leaves an operation behind')
       assert.equal(inspectPromotionReservation().state, 'missing', 'and never holds the slot')
+      // A crash between the bank COMMIT and the audit row: the unchanged retry writes it.
+      const auditDb = new DatabaseSync(process.env.QUESTION_BANK_IMPORT_OPS_DB)
+      try { auditDb.prepare('DELETE FROM import_review_paper_withdrawals WHERE paper_id=?').run(paperId) } finally { auditDb.close() }
       assert.equal((await withdraw({ expectedVersion: versionName, confirm: true })).status, 'unchanged')
+      assert.ok(store.paperWithdrawal(paperId, versionName, canonicalPublicationDigest), 'the retry restores the audit row')
       // Re-promoting the withdrawn version itself must not report success while it stays staff.
       const again = await fetch(`${start.origin}/api/import-reviews/papers/${paperId}/revisions/${revision.id}/publish`, {
         method: 'POST', headers: owner,

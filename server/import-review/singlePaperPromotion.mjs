@@ -709,8 +709,8 @@ export function createSinglePaperPromotionService({
       let result
       try { result = withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expectedVersion }) } finally { db.close() }
       if (result.status === 'withdrawn' || (result.status === 'unchanged'
-      && getStore().latestPromotion?.(paperId)?.versionName === result.versionName
-      && getStore().latestPromotion(paperId).targetVisibility === 'public')) {
+        && getStore().latestPromotion?.(paperId)?.versionName === result.versionName
+        && getStore().latestPromotion(paperId).targetVisibility === 'public')) {
         getStore().recordPaperWithdrawal?.({ paperId, versionName: result.versionName,
           publicationDigest: result.publicationDigest, actor })
       }
