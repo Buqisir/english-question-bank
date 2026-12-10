@@ -1845,7 +1845,7 @@ function PaperSurfaceOptionList({
           >
             <span className="ps-option-label">{opt.label}.</span>
             {/* A real space, not a margin: copied text and screen readers get
-                「A. Trendy」, and the gap equals the flex layouts' (§5). */}
+                「A. Trendy」; one word space, measured 3.5px like the other layouts (§5). */}
             {' '}
             <span className="ps-option-text">
               {opt.canonicalContent
