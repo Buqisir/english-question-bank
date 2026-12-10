@@ -37,7 +37,7 @@ export async function fetchCopybookDocument(id: string): Promise<WorkshopDocumen
 
 export async function createCopybookDocument(recipe: CopybookRecipe): Promise<WorkshopDocument> {
   const response = await apiFetch(apiPath('/api/workshop/documents'), {
-    ...json({ tool: 'copybook', title: recipe.title, recipe }),
+    ...json({ tool: 'copybook', title: recipe.title.trim() || '字帖', recipe }),
     method: 'POST',
   })
   if (!response.ok) throw await apiErrorFromResponse(response)
@@ -46,7 +46,7 @@ export async function createCopybookDocument(recipe: CopybookRecipe): Promise<Wo
 
 export async function saveCopybookDocument(id: string, recipe: CopybookRecipe, baseRevision: number): Promise<WorkshopDocument> {
   const response = await apiFetch(apiPath(`/api/workshop/documents/${encodeURIComponent(id)}`), {
-    ...json({ title: recipe.title, recipe, baseRevision }),
+    ...json({ title: recipe.title.trim() || '字帖', recipe, baseRevision }),
     method: 'PUT',
   })
   if (response.status === 409) {

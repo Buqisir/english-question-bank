@@ -9,7 +9,7 @@
 // through the same publication gate as the paper page's lecture, and only to
 // a signed-in teacher (the editor itself needs an account to save).
 import type { CopybookBlock, CopybookSourcePart } from '../../../../shared/copybook/copybookRecipe.mjs'
-import { cleanPaperSourceText } from '../../../../shared/copybook/copybookRecipe.mjs'
+import { COPYBOOK_LIMITS, cleanPaperSourceText } from '../../../../shared/copybook/copybookRecipe.mjs'
 import { continuationEssayDisplayText } from '../../../../shared/writing/continuationAnalysis.mjs'
 import { groupDisplayName } from '../../domain/groupDisplayName.ts'
 import { paperSliceUrl } from '../../auth/paperBrowseBoot.ts'
@@ -117,7 +117,7 @@ export function materialsFromSlice(payload: SlicePayload, groupIds: string[], wr
       if (material) {
         result.push({ key: `${groupId}:material`, groupId, part: 'passage', kind: '读后续写', title: '原文材料', text: material, presets: [{ layout: 'write', size: 'exam' }] })
       }
-      const starters = (task.continuationStarters ?? []).map(cleanPaperText).filter(Boolean)
+      const starters = (task.continuationStarters ?? []).map(cleanPaperText).filter(Boolean).map(starter => Array.from(starter).slice(0, COPYBOOK_LIMITS.starter).join(''))
       if (starters.length) {
         result.push({
           key: `${groupId}:starters`, groupId, part: 'sentence', kind: '读后续写', title: '两段开头语 + 答题卡横线', text: '',
