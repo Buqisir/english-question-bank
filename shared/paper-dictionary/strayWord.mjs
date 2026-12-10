@@ -51,11 +51,18 @@ const ROOT_SUFFIXES = ['ment', 'ion', 'ation', 'ition', 'al', 'ance', 'ence', 'a
 // 拼得上但意思不相干的（suite → suitable、verse → version、depart → department）列在这里。抽样发现一个加一个。
 const FALSE_ROOTS = new Set(['champ', 'quest', 'posit', 'suite', 'literate', 'verse', 'intern', 'forge', 'depart', 'destine',
   'expanse', 'negate', 'sever', 'equipe', 'educe', 'environ', 'vacate', 'equate', 'butch'])
+// 词条没有动词词形（只有名词、形容词义）时，-ing/-ed 去掉后缀拼出它的可能是别的词（incoming 不是 income 的屈折，
+// clothing 不归 cloth）。这类先看能不能拆成前缀 + 课标词形（incoming → in + coming → come），不能才按屈折挂上；
+// 意思明显不同的直接不挂（按原形写，抽样发现一个加一个）。
+const FALSE_INFLECTIONS = new Set(['clothing', 'concerted', 'teething', 'idealing'])
 const TIGHT_PREFIXES = new Set(['ex', 'in', 'im', 'il', 'ir', 'co', 'de', 'en', 'by'])
 const PREFIXES = ['un', 'dis', 'in', 'im', 'il', 'ir', 're', 'non', 'over', 'under', 'mis', 'pre', 'post', 'inter',
   'multi', 'self', 'co', 'anti', 'sub', 'super', 'out', 'up', 'down', 'ex', 'semi', 'mid', 'tele', 'micro', 'bio', 'en', 'eco', 'de', 'trans', 'e-', 'by', 'auto']
 
 export function createStrayClassifier({ known, lemmas = {} }) {
+  // knownWordForms 附带的 entryId → 有没有动词词形（过去式、分词、三单）；没带就不查（老调用方）。
+  // 只看「有复数或比较级、却没有动词词形」的词条（income 有 incomes），一个词形都没有的（entitle）不算数据缺。
+  const nounOnly = id => Boolean(known.nounOnlyEntries?.has(id))
   // 有 -ed / -ing 形的原形（ECDICT 里的动词）：词根只认这些，butte、orang、forme 这类 ECDICT 生僻词头不认。
   const verbRoots = new Set(Object.entries(lemmas).filter(([form]) => /(?:ed|ing)$/u.test(form)).map(([, lemma]) => lemma))
   const lemmaOf = word => Object.hasOwn(lemmas, word) ? lemmas[word] : word
@@ -203,9 +210,26 @@ export function createStrayClassifier({ known, lemmas = {} }) {
     }
     const forms = plainForms(word)
     const lemma = lemmaOf(word)
+    // 没有动词词形的词条，-ing/-ed 只作候补：先找别的拆法，都没有再用它。
+    let weak = null
     for (const form of forms) {
       const listed = listedBase(form)
-      if (listed) return { kind: 'inflection', lemma: form, base: listed, entryId: listed }
+      if (!listed) continue
+      if (FALSE_INFLECTIONS.has(word)) return { kind: 'offList', lemma: word, base: null, entryId: `x:${word}` }
+      if (/(?:ing|ed)$/u.test(word) && nounOnly(listed) && form !== word) {
+        weak ??= { kind: 'inflection', lemma: form, base: listed, entryId: listed }
+        continue
+      }
+      return { kind: 'inflection', lemma: form, base: listed, entryId: listed }
+    }
+    if (weak) {
+      // 只认「小品词前缀 + 课标词形」（in + coming、out + going）：放宽就会拆出 evened → evening、imaging → im + aging。
+      for (const prefix of ['in', 'out', 'up', 'down', 'on', 'by']) {
+        const rest = word.startsWith(prefix) ? word.slice(prefix.length) : ''
+        const other = rest.length >= 5 ? knownBase(rest) : null
+        if (other && other !== weak.base) return { kind: 'derivation', lemma: word, base: other, entryId: other }
+      }
+      return weak
     }
     if (forms.some(form => FALSE_SPLITS.has(form))) return { kind: 'offList', lemma, base: null, entryId: `x:${lemma}` }
     // 词根和原词长度要相称（commissioned → come、pottery → pot 不算）；先去掉一个前缀再比，unhappiness → happy 仍算。
@@ -237,13 +261,16 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 // 只有教材词表标记（textbookLists）的词条不算已知：beg、due 仍是超纲词，只是有了 w: 词条。
 export const KNOWN_LISTS = ['3000', '3100', 'yw2022-3', 'yw2022-2']
 // 分类规则或已知词集合一变就升版本，下游（词表、难度分档）据此重算。
-export const STRAY_CLASSIFIER_VERSION = 'stray-3'
+export const STRAY_CLASSIFIER_VERSION = 'stray-4'
 
 export function knownWordForms(entries, isStandardForm = () => true, lists = KNOWN_LISTS) {
   const known = new Map()
   const listed = [...entries.values()].filter(entry => entry.kind !== 'phrase'
     && [...(entry.lists ?? []), ...(entry.yiwuLists ?? [])].some(list => lists.includes(list)))
   for (const entry of listed) known.set(entry.headword.toLowerCase(), entry.entryId)
+  const tagged = (entry, tags) => (entry.forms ?? []).some(form => (form.tags ?? []).some(tag => tags.includes(tag)))
+  known.nounOnlyEntries = new Set(listed.filter(entry => tagged(entry, ['plural', 'comparative', 'superlative'])
+    && !tagged(entry, ['participle', 'past', 'third-person'])).map(entry => entry.entryId))
   for (const entry of listed) {
     for (const form of [...(entry.variants ?? []), ...(entry.forms ?? []).filter(({ tags }) => isStandardForm(tags)).map(({ form }) => form)]) {
       if (!known.has(form.toLowerCase())) known.set(form.toLowerCase(), entry.entryId)

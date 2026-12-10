@@ -35,6 +35,10 @@ assert.deepEqual(wrong, [])
 assert.equal(classify('counter-reaction').base, 'w:reaction')
 assert.equal(classify('importance').base, 'w:important')
 assert.equal(classify('proposing').base, 'w:proposal')
+// 没有动词词形的词条，-ing/-ed 先看能不能拆成小品词 + 课标词形：incoming 归 come，不归 income；amounted 仍归 amount。
+assert.equal(classify('incoming').base, 'w:come')
+assert.equal(classify('amounted').base, 'w:amount')
+assert.equal(classify('clothing').kind, 'offList')
 // rootOfListed 能命中的词全部人工看过，记在清单里；课标词条或 ECDICT 一变出现新命中，这里报错，看过再更新清单或例外表。
 {
   const reviewed = readFileSync(new URL('./paper-dictionary/extra-entries/root-of-listed.txt', import.meta.url), 'utf8')
