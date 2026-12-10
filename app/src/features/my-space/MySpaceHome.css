@@ -159,6 +159,9 @@
   place-items: center;
 }
 
+/* 只在窄屏出现：标题下一行的更新时间（字帖列表）。宽屏时间在行尾。 */
+.my-space-line-time-below { display: none; }
+
 /* ── 灰块 ── */
 .my-space-home-skeleton {
   display: flex;
@@ -195,6 +198,11 @@
   .my-space-line--recent { display: none; }
 
   .my-space-line-time { display: none; }
+
+  .my-space-line-time-below {
+    display: block;
+    flex-basis: 100%;
+  }
 }
 
 /* 小海湾入口（K1 临时一行）：没有图标，文字和上面几行的左边对齐；K2 矮条上线后整行替换。 */

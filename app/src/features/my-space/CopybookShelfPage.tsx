@@ -181,6 +181,8 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
                 <span className="my-space-line-icon" aria-hidden="true"><PaperLined size={16} /></span>
                 <span className="my-space-line-text">
                   <span className="my-space-line-title">{item.title}</span>
+                  {/* 窄屏行尾的时间收起，改在标题下一行小字显示（规划线程 12-10 验收意见）。 */}
+                  {item.updatedAt && <span className="my-space-line-meta my-space-line-time-below" aria-hidden="true">{relativeTimeLabel(item.updatedAt)}</span>}
                 </span>
                 <span className="my-space-line-aside">
                   {item.updatedAt && <span className="my-space-line-time">{relativeTimeLabel(item.updatedAt)}</span>}
