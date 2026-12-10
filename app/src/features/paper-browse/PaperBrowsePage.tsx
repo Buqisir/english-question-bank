@@ -216,7 +216,7 @@ import {
   mockPaperCoverName,
   ownsCompletePaperOpening,
 } from '../../../../shared/paper-canonical/listeningPresentation.mjs'
-import { exportPaperProductPdf, paperProductPdfUrl } from '../../services/questionGroups.ts'
+import { exportPaperAnswerSheet, exportPaperProductPdf, paperAnswerSheetUrl, paperProductPdfUrl } from '../../services/questionGroups.ts'
 import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
 import { usePaperPdfProducts } from './usePaperPdfProducts'
 import { prepareFileSaveTarget, saveBlobToTarget } from '../../services/fileDownload.ts'
@@ -270,6 +270,9 @@ export type GroupModel =
   /** openHref (draft sheet only): where the placeholder sends the teacher to see the group. */
   | { kind: 'error'; message: string; openHref?: string }
 
+
+// 「PDF 版本」下拉里答题卡那一项的值（不是冻结的 PDF 产品，见 downloadAnswerSheet）。
+const ANSWER_SHEET_CHOICE = 'answerSheet'
 
 const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
   .then(module => ({ default: module.SimilarQuestionsRailView })))
@@ -1528,6 +1531,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       ? canonicalConsumption.publicationDigest : undefined,
     initial: inventory,
   })
+  // 练习用答题卡（2026-12-10）：和四款 PDF 放在同一个「PDF 版本」下拉里，选它时「下载 PDF」下的是答题卡。
+  // 答题卡不是发布时冻结的产品，服务器按卷子现排，所以库存读不到时也能选。
+  const [answerSheetSelected, setAnswerSheetSelected] = useState(false)
+  const answerSheetVersion = Number.isSafeInteger(canonicalConsumption?.sourceAssetVersion)
+    ? Number(canonicalConsumption?.sourceAssetVersion) : null
   const grammarFillGeometryFixture =
     grammarFillGeometryVariantId == null
       || (loading && canonicalConsumption == null)
@@ -4840,27 +4848,32 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           标签「PDF 版本」只给读屏（原来是 aria-label，看得见的字没有）。用不了的版本服务器不列出来（usePaperPdfProducts 只拿到能用的），
           没有「为什么用不了」可写，所以用原生下拉，不用 OptionSelectField。 */}
       {/* PDF 版本还没读到（出错或在读）时不放下拉，和 PaperReviewControls 一样：原来是一个空框带箭头，点开什么都没有（UI 体检 2026-11-20）。 */}
-      {pdfEditions.length > 0 && <SelectField
+      {(pdfEditions.length > 0 || !pdfProductsPending) && <SelectField
         className="paper-browse-pdf-edition"
         label="PDF 版本"
         hideLabel
         size="sm"
-        value={pdfEdition ?? ''}
-        disabled={analysisPdfBusy || !pdfEdition}
+        value={answerSheetSelected || !pdfEdition ? ANSWER_SHEET_CHOICE : pdfEdition}
+        disabled={analysisPdfBusy}
         onChange={(event) => {
-          setPdfEdition(event.target.value as FrozenPaperPdfEdition)
+          const choice = event.target.value
+          setAnswerSheetSelected(choice === ANSWER_SHEET_CHOICE)
+          if (choice !== ANSWER_SHEET_CHOICE) setPdfEdition(choice as FrozenPaperPdfEdition)
           setAnalysisPdfError('')
         }}
-        options={pdfEditions.map((edition) => ({ value: edition, label: FROZEN_PAPER_PDF_PRODUCTS[edition] }))}
+        options={[...pdfEditions.map((edition) => ({ value: edition, label: FROZEN_PAPER_PDF_PRODUCTS[edition] })),
+          { value: ANSWER_SHEET_CHOICE, label: '答题卡' }]}
       />}
       {/* 构件厂第 4 步第九页（2026-11-14，提案 · 单一来源）：「PDF Screen」换成 ButtonLink（淡墨小号，和旁边「下载 PDF」一样）。
           仍是 <a>，中键开新标签、复制地址都还在。原来 .ghost-button 没去掉链接的下划线，换了以后没有下划线。
           Owner 2026-11-14 决定 #13：会开新标签，前面加图标库的外链图标（对读屏隐藏），不恢复下划线；
           读屏名字靠只给读屏看的一句补上「在新标签页打开」，看得见的字不变。 */}
-      {pdfEdition && canonicalConsumption?.publicationDigest && <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
+      {(answerSheetSelected || !pdfEdition)
+        ? <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperAnswerSheetUrl(paperId, answerSheetVersion)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>
+        : canonicalConsumption?.publicationDigest && <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
       {/* 生成中用 Button 的 busy（保持原样、点了不触发、读屏念「忙」），不再整键变淡。
           没有可下的版本就不放这个键，和 PaperReviewControls 的「查看 PDF」一样（原来是一个按不动的灰键，UI 体检 2026-11-20）。 */}
-      {pdfEdition && <Button
+      <Button
         size="sm"
         busy={analysisPdfBusy}
         // 图标自己演「正在做」（下载图标的箭头往复），不换成所以点（DESIGN.md §5 Waiting「图标自己演」）。
@@ -4870,13 +4883,17 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       >
         {/* 2026-11-15 第二轮：生成中字不换（原来换成「生成 PDF 中…」，键会变宽），图标自己演，读屏靠 busy 念「忙」。 */}
         下载 PDF
-      </Button>}
+      </Button>
       {/* 「PDF 版本加载失败」不再挤在顶栏里（原来是 16px 墨字加一个键，比卷名还响），挪到顶栏下面那一行共用 Notice，见下方 pdfProductsError。 */}
     </>
   ) : lectureToggle
 
   async function downloadPaperProduct(): Promise<void> {
-    if (!asset || !canonicalConsumption?.publicationDigest || !pdfEdition || reviewRevision || analysisPdfBusy) return
+    if (answerSheetSelected || !pdfEdition) {
+      await downloadAnswerSheet()
+      return
+    }
+    if (!asset || !canonicalConsumption?.publicationDigest || reviewRevision || analysisPdfBusy) return
     setAnalysisPdfError('')
     try {
       const target = await prepareFileSaveTarget({
@@ -4890,6 +4907,26 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       await saveBlobToTarget(result.blob, result.fileName, target)
     } catch (downloadError) {
       setAnalysisPdfError(`PDF 没下载下来：${errorText(downloadError, { subject: '这份卷' })}`)
+    } finally {
+      setAnalysisPdfBusy(false)
+    }
+  }
+
+  async function downloadAnswerSheet(): Promise<void> {
+    if (!asset || reviewRevision || analysisPdfBusy) return
+    setAnalysisPdfError('')
+    try {
+      const target = await prepareFileSaveTarget({
+        mode: 'download',
+        suggestedName: `${asset.paper.title}-英语答题卡.pdf`,
+        mimeType: 'application/pdf',
+      })
+      if (!target) return
+      setAnalysisPdfBusy(true)
+      const result = await exportPaperAnswerSheet(paperId, answerSheetVersion)
+      await saveBlobToTarget(result.blob, result.fileName, target)
+    } catch (downloadError) {
+      setAnalysisPdfError(`答题卡没下载下来：${errorText(downloadError, { subject: '这份卷' })}`)
     } finally {
       setAnalysisPdfBusy(false)
     }
