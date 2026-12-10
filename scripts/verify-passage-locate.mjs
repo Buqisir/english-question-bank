@@ -306,9 +306,15 @@ try {
     assert.equal(passageLocateSummary(hits, 3), '找到 2 段原文，出自 3 套卷')
     assert.equal(passageLocateSummary([], 0), '')
     // While the index is off or still building (first build ~2 min in production), the home search falls back to the old search.
-    assert.equal(shouldUsePassageLocate({ state: 'building', results: [] }), false)
-    assert.equal(shouldUsePassageLocate({ state: 'disabled', results: [] }), false)
-    assert.equal(shouldUsePassageLocate({ state: 'ready', results: [] }), true, 'a ready index that finds nothing shows the empty state')
+    assert.equal(shouldUsePassageLocate({ state: 'building', results: [] }, hits), false)
+    assert.equal(shouldUsePassageLocate({ state: 'disabled', results: [] }, hits), false)
+    assert.equal(shouldUsePassageLocate({ state: 'ready', results: [] }, []), false,
+      'zero hits fall back to the old search (an English sentence describing what to find)')
+    assert.equal(shouldUsePassageLocate({ state: 'ready', results: [] }, hits), true)
+    // The hook: a ready zero-hit answer runs the old search; only when that is empty too does 「库里没找到这段原文」 show.
+    const hook = readFileSync(path.join(root, 'app/src/concierge/useConciergeDesk.ts'), 'utf8')
+    assert.match(hook, /shouldUsePassageLocate\(located, hits\)/u)
+    assert.match(hook, /locateWasReady && outcome\.hits\.length === 0/u)
     // Raw blank markers never reach the screen: they become paper-style blanks; highlights split at them.
     const blankText = 'It is common for them __56__ (hold) during the _____36_____ festival, and 57._____ we ______ go.'
     const segments = excerptSegments(blankText)

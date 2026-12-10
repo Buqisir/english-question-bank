@@ -11,11 +11,11 @@ import type { PassageLocateResponse } from '../services/passageLocate.ts'
 import { paperBlankPattern } from '../../../shared/papersurface/blankPattern.mjs'
 
 /**
- * 侧库没开（disabled）或首建还没完（building，生产约 2 分钟）时照旧走原来的找题，
- * 不给老师一个假的「没找到」。只有 ready 才用找原卷的结果（哪怕是空的）。
+ * 只有侧库建好（ready）且找到了出处，才用找原卷的结果。侧库没开（disabled）、首建还没完（building，
+ * 生产约 2 分钟）或 0 命中时照旧走原来的找题：老师也会用英文长句描述要找的题（规划线程 12-10 定）。
  */
-export function shouldUsePassageLocate(response: PassageLocateResponse): boolean {
-  return response.state === 'ready'
+export function shouldUsePassageLocate(response: PassageLocateResponse, hits: readonly ConciergeSearchHit[]): boolean {
+  return response.state === 'ready' && hits.length > 0
 }
 
 export function passageLocateHits(
