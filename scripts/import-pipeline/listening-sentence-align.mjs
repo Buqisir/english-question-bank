@@ -368,7 +368,7 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     passCount = group.occurrences.length
   } else if (passCount === 'unknown' && group?.occurrences?.length === 1) {
     // One sealed playback interval can contain both readings.
-    const observed = group.reason?.match(/^listening-segment-rule-v8：原文为准，观察遍数 ([12])，/u)?.[1]
+    const observed = group.reason?.match(/^listening-segment-rule-v(?:8|9)：原文为准，观察遍数 ([12])，/u)?.[1]
     if (observed) passCount = Number(observed)
   }
   const bounds = passBounds(group, passCount, source, sentenceStarts, words)

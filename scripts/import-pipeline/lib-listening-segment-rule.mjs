@@ -1,8 +1,10 @@
 import { printedVocabularyNoteStart } from '../../shared/paper-canonical/listeningSourceDecision.mjs'
+import { LISTENING_CUT_SNAP, snapListeningCut } from './lib-listening-cut-snap.mjs'
 
 // Pure, platform-independent navigation rule. ASR is evidence, never a source-text editor.
 export const LISTENING_SEGMENT_RULE = Object.freeze({
-  version: 'listening-segment-rule-v8',
+  // v9 (2026-12-10): the padded start/end snap into measured quiet (lib-listening-cut-snap.mjs).
+  version: 'listening-segment-rule-v9',
   normalizationVersion: 'listening-equivalences-v5',
   anchorWords: 6,
   expandedAnchorWords: 12,
@@ -872,7 +874,7 @@ function boundaryObstructions(first, last, evidence, speech) {
   return gaps.flatMap(([start, end, skipped], side) => skipped && end > start
     ? speech.filter(([a, b]) => a < end && b > start).map(interval => ({side: side ? 'end' : 'start', interval})) : [])
 }
-function boundsFor(first, last, pauses, duration, speechRuns, terminalRun, endLimitSeconds = Infinity) {
+function boundsFor(first, last, pauses, duration, speechRuns, terminalRun, endLimitSeconds = Infinity, edgePauses = []) {
   const beforeCandidates = pauses.filter(p => p.startSeconds < first.runStartSeconds
     && p.endSeconds <= first.runEndSeconds
     && first.runStartSeconds - p.endSeconds <= LISTENING_SEGMENT_RULE.boundarySearchSeconds)
@@ -904,7 +906,18 @@ function boundsFor(first, last, pauses, duration, speechRuns, terminalRun, endLi
       : {trailingMidpoint: (after.startSeconds + after.endSeconds) / 2})})
   evidence.padding = padded
   if (!padded) return {playback: null, evidence}
-  const {startSeconds, endSeconds} = padded
+  // v9: ASR-silent sound (cue tones, announcement decay) is not a speech run, so the midpoint
+  // guard cannot see it. Keep each edge inside the measured quiet next to the word.
+  const snap = snapListeningCut({ cut: padded,
+    firstWord: {startSeconds: first.runStartSeconds, endSeconds: first.runEndSeconds},
+    lastWord: {startSeconds: last.runStartSeconds, endSeconds: last.runEndSeconds},
+    edgePauses, pauses })
+  evidence.snap = {version: LISTENING_CUT_SNAP.version, startSeconds: snap.startSeconds,
+    endSeconds: snap.endSeconds, before: snap.before, after: snap.after}
+  const {startSeconds, endSeconds} = snap
+  // Measured quiet may show an ASR word edge to be early (start) or late (end).
+  const firstOnset = Math.max(first.runStartSeconds, snap.before?.source === 'edge' ? snap.before.endSeconds : -Infinity)
+  const lastOffset = Math.min(last.runEndSeconds, snap.after?.source === 'edge' ? snap.after.startSeconds : Infinity)
   const occurrence = {startSeconds: first.runStartSeconds, endSeconds: last.runEndSeconds,
     terminalRun, boundaryEvidence: evidence}
   const speech = mergeSpeechIntervals(speechRuns.filter(run => !sameTerminalPronunciation(run, occurrence))
@@ -914,7 +927,7 @@ function boundsFor(first, last, pauses, duration, speechRuns, terminalRun, endLi
   // ends). Do not stretch it to reach that pause; retain the speech obstruction gate.
   const valid = startSeconds >= Math.min(before.startSeconds, padded.leadingMidpoint)
     && endSeconds <= Math.max(after.endSeconds, padded.trailingMidpoint)
-    && startSeconds <= first.runStartSeconds && endSeconds >= last.runEndSeconds
+    && startSeconds <= firstOnset && endSeconds >= lastOffset
     && endSeconds <= endLimitSeconds && !evidence.obstructions.length
   return {playback: valid ? {startSeconds, endSeconds} : null, evidence}
 }
@@ -963,7 +976,7 @@ export function validateListeningOrder(results) {
   return results
 }
 
-export function evaluateListeningEngine({ groups, instructions = [], windows = [], pauses = [], durationSeconds,
+export function evaluateListeningEngine({ groups, instructions = [], windows = [], pauses = [], edgePauses = [], durationSeconds,
   engine = 'Apple SpeechAnalyzer', corpus = groups, requireWholePaper = true, questions,
   fuzzyAnchors = LISTENING_SEGMENT_RULE.fuzzyAnchorsEnabled, globalAnchorWindows = windows }) {
   const spellings = compoundSpellings([
@@ -1108,7 +1121,7 @@ export function evaluateListeningEngine({ groups, instructions = [], windows = [
           .map(g => g.playback.startSeconds))
       const terminalRun = {runId: last.runId, startSeconds: last.runStartSeconds, endSeconds: last.runEndSeconds,
         tail: actual.slice(-LISTENING_SEGMENT_RULE.anchorWords).map(w => w.token)}
-      const bounds = boundsFor(first, last, pauses, durationSeconds, speechRuns, terminalRun, endLimitSeconds)
+      const bounds = boundsFor(first, last, pauses, durationSeconds, speechRuns, terminalRun, endLimitSeconds, edgePauses)
       let boundary = bounds.playback
       if (boundary) {
         const coverage = windows.filter(w => (w.startSeconds ?? 0) <= boundary.startSeconds
