@@ -77,7 +77,7 @@ export function labelUnmarked(text, sentences, given = null) {
     return { reason: '逐句时标和原文对不上' }
   }
   const rows = text.split('\n')
-  if (rows.length > 1) {
+  if (rows.length > 1 && !given) {
     const starts = rows.map((_, index) => rows.slice(0, index).reduce((sum, row) => sum + row.length + 1, 0))
     const rowOf = sentence => starts.findLastIndex(start => start <= sentence.utf16Start)
     const lines = rows.map((_, row) => [...new Set(sentences.map((sentence, index) => rowOf(sentence) === row ? labels[index] : null)
@@ -94,7 +94,7 @@ export function labelUnmarked(text, sentences, given = null) {
     if (index && filled[index] !== filled[index - 1]) {
       if (!/^\s+$/u.test(gap)) return { reason: '换人处不在两句之间的空白上' }
       after += `\n${filled[index]}: `
-    } else after += index ? gap : gap.trimStart()
+    } else after += !index ? gap.trimStart() : gap.includes('\n') ? ' ' : gap
     after += sentence.text
     end = sentence.utf16End
   }
