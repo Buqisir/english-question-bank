@@ -13,13 +13,21 @@ import { readerStyles } from './styles.mjs'
 
 export const READER_LAYOUTS = {
   v0: { name: '现版（双栏，词注在文下）', pages: ['front-below', 'science-below', 'pair-below', 'exercise'] },
-  v1: { name: 'v1 现版 + 三样新做法（双栏，词注在文下）', pages: ['front-below', 'science-below', 'pair-below', 'exercise'] },
+  // 默认版型（Owner 12-10 13:16 PT 选定）：现版双栏 + 中文导读、表达加粗、难度星和词数、导语正体。
+  v1: { name: 'v1 现版 + 三样新做法（双栏，词注在文下）', pages: ['front-below', 'science-below', 'pair-below', 'exercise'], defaults: { chartTextRight: true } },
   a: { name: 'A 报纸式（三栏，词注连排）', pages: ['front-news', 'science-news', 'pair-news', 'exercise-news'] },
   b: { name: 'B 读本式（单栏 + 侧栏词注）', pages: ['front-book', 'science-book', 'pair-book', 'exercise'] },
   c: { name: 'C 混排式（头版报纸感，内页读本式）', pages: ['front-below', 'science-book', 'pair-book', 'exercise'] },
 }
 
 const byIdOf = (issue) => Object.fromEntries(issue.articles.map((a) => [a.id, a]))
+export const DEFAULT_READER_LAYOUT = 'v1'
+
+// 每篇词数上限（规划线程 12-10）：按版面上印的「约 N 词」（四舍五入到十）算，超了直接报错。
+// 短文 Fable 给的是「各约 150」，本期人物篇印「约 160 词」，上限先取 160，待规划线程确认。
+export const WORD_LIMITS = { lead: 330, science: 270, people: 160, culture: 160 }
+const roundedWords = (a) => Math.round(words(a.paragraphs.join(' ')) / 10) * 10
+
 const words = (text) => (text.match(/[A-Za-z][A-Za-z’'-]*/gu) || []).length
 const STAR = (n) => `${'★'.repeat(n)}${'☆'.repeat(3 - n)}`
 const RUNNING = (issue, column) => `<div class="reader-running"><span>${escapeHtml(`${issue.product}　${issue.issue}`)}</span><span>${escapeHtml(column)}</span></div>`
@@ -236,10 +244,15 @@ window.alignGlosses = function () {
 addEventListener('load', () => document.fonts.ready.then(window.alignGlosses))
 </script>`
 
-export function renderReaderHtml({ issue, chartRows, fontBase, layout = 'v0', imposition = 'a4', options = {} }) {
+export function renderReaderHtml({ issue, chartRows, fontBase, layout = DEFAULT_READER_LAYOUT, imposition = 'a4', options: given = {} }) {
   const a3 = imposition === 'a3'
   const spec = READER_LAYOUTS[layout]
   if (!spec) throw new Error(`没有这个版型：${layout}`)
+  const options = { ...spec.defaults, ...given }
+  for (const a of issue.articles) {
+    const limit = WORD_LIMITS[a.id]
+    if (limit && roundedWords(a) > limit) throw new Error(`「${a.title}」约 ${roundedWords(a)} 词，超过本栏上限 ${limit} 词`)
+  }
   // 收版选项（读本式放不下时按规划线程定的顺序收）：chartSide 小图放第 3 或第 4 页；structureOnPage4；
   // leading16；noPrintTranslation 纸面不印长难句译文；shortLead 头条用压缩稿；dropArticle 第 3 页少一篇。
   const lead = options.shortLead ? { ...byIdOf(issue).lead, ...byIdOf(issue).lead.short } : byIdOf(issue).lead

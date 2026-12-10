@@ -41,10 +41,9 @@ for (const a of issue.articles) {
 
 // 收版顺序（规划线程 12-10 第二次答复）：4 页不变，交付的 PDF 不许有被裁掉的内容。只对 B、C，逐步累加，够了就停。
 // 第 1 步小图放第 3 页还是第 4 页，两处都试，取溢出少的。
-// v1（现版双栏 + 三样新做法，规划线程 12-10 13:13 PT）：4 篇都在，先收行距，再把二维码占位挪到第 4 页。
+// v1（默认版型，读图块文字在右栏已是版型默认）：4 篇都在，放不下先收行距，再把二维码占位挪到第 4 页。
 const STEPS_V1 = [
   { step: '不收', variants: [{}] },
-  { step: '读图块：中文导读和数据来源挪到右栏（不删内容）', variants: [{ chartTextRight: true }] },
   { step: '双栏页行距 16.5pt 收到 16pt', variants: [{ leadingBelow: 16 }] },
   { step: '双栏页行距收到 15.5pt', variants: [{ leadingBelow: 15 }] },
   { step: '二维码占位挪到第 4 页', variants: [{ qrOnPage4: true }] },
