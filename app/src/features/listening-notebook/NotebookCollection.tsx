@@ -9,6 +9,9 @@ import { Row, RowList } from '../../shared-ui/Row'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
 import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
 import { MISTAKES_NOTEBOOK_ID, mistakesHref } from './mistakesRoute'
+import { readToday, replayHref, todayHref } from '../listening-today/api'
+import { Headphones } from '../../icons'
+import { ButtonLink } from '../../shared-ui/Button'
 import './listeningNotebook.css'
 
 type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook }
@@ -18,6 +21,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   const [loadError, setLoadError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [mistakes, setMistakes] = useState<number | null>(null)
+  const [today, setToday] = useState<{ remaining: number; total: number } | null>(null)
   const [edit, setEdit] = useState<Edit | null>(null)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -39,6 +43,8 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   useEffect(() => {
     const controller = new AbortController()
     readMistakes(controller.signal).then(result => setMistakes(result.total)).catch(() => {})
+    // 今日听力（听力题本后续规划 E 部分）：放在我的错题上面；今天没东西可做或读不到就不出这一行。
+    readToday(controller.signal).then(result => setToday(result.total ? result : null)).catch(() => {})
     return () => controller.abort()
   }, [])
 
@@ -79,14 +85,21 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   return <main className="notebook-collection" aria-labelledby="notebook-collection-heading">
     <div className="notebook-heading">
       <h2 id="notebook-collection-heading" ref={heading} tabIndex={-1}>听力题本</h2>
-      {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
+      <span className="notebook-controls">
+        {mistakes !== null && <ButtonLink tone="quiet" icon={<Headphones size={16} />} href={replayHref()}>连着听</ButtonLink>}
+        {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
+      </span>
     </div>
-    {/* 没有错题就不出这一行（有了第一道再出现）。 */}
-    {!!mistakes && <RowList aria-label="我的错题" className="notebook-mistakes-entry">
-      <Row action={{ kind: 'link', href: mistakesHref(), label: '我的错题', onNavigate: () => onOpen(MISTAKES_NOTEBOOK_ID) }}>
+    {/* 今日听力在上；没有错题就不出「我的错题」（有了第一道再出现）。 */}
+    {(!!mistakes || today) && <RowList aria-label="今日听力和我的错题" className="notebook-mistakes-entry">
+      {today && <Row action={{ kind: 'link', href: todayHref(), label: '今日听力' }}>
+        <span className="notebook-row-title">今日听力</span>
+        <span className="notebook-muted">{today.remaining ? `还剩 ${today.remaining} 项` : '做完了'}</span>
+      </Row>}
+      {!!mistakes && <Row action={{ kind: 'link', href: mistakesHref(), label: '我的错题', onNavigate: () => onOpen(MISTAKES_NOTEBOOK_ID) }}>
         <span className="notebook-row-title">我的错题</span>
         <span className="notebook-muted">{mistakes} 道</span>
-      </Row>
+      </Row>}
     </RowList>}
     {loadError ? <Notice kind="error" action={{ label: '重试', onClick: () => {
       setLoadError('')
