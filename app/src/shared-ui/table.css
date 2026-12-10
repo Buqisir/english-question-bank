@@ -1,0 +1,83 @@
+/* 表格（Table.tsx）。颜色、圆角只用 tokens.css 的变量；行高 40 / 32 对齐 DESIGN §5 灰块两档（32）和行（40 是紧凑行）。 */
+.eqb-table-frame {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+}
+
+.eqb-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.eqb-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: var(--eqb-space-3) var(--eqb-space-4) 0;
+  font-weight: 600;
+}
+
+.eqb-table :is(th, td) {
+  height: 40px;
+  padding: 0 var(--eqb-space-3);
+  border-bottom: 1px solid var(--eqb-color-border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  background: var(--eqb-color-paper);
+}
+.eqb-table[data-density='sm'] :is(th, td) { height: 32px; }
+.eqb-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+
+.eqb-table thead th {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.eqb-table tbody th { font-weight: 500; }
+
+/* 分组行：一条桌色小标题，跨满整行。 */
+.eqb-table tr[data-group] > * {
+  height: 28px;
+  background: var(--eqb-color-desk);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 600;
+}
+
+.eqb-table[data-sticky-header] thead th { position: sticky; top: 0; z-index: 2; }
+.eqb-table[data-sticky-first] :is(tbody, thead) tr > :first-child { position: sticky; left: 0; z-index: 1; }
+.eqb-table[data-sticky-first][data-sticky-header] thead tr > :first-child { z-index: 3; }
+.eqb-table[data-sticky-first] tr:not([data-group]) > :first-child { box-shadow: inset -1px 0 0 var(--eqb-color-border-subtle); }
+
+/* 铺满整格的键：格子的内衬由键自己画，四边收 4 画灰块（DESIGN §5 灰块不贴容器边）。 */
+.eqb-table td:has(> .eqb-table-cell-button) { padding: 0; }
+.eqb-table-cell-button {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  width: calc(100% - 8px);
+  min-height: 32px;
+  margin: 4px;
+  padding: 0 calc(var(--eqb-space-3) - 4px);
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.eqb-table[data-density='sm'] .eqb-table-cell-button { min-height: 24px; }
+.eqb-table-cell-button:hover { background: var(--eqb-color-state-hover); }
+.eqb-table-cell-button[data-active] { background: var(--eqb-color-state-selected); }
+.eqb-table-cell-button[data-active]:hover { background: var(--eqb-color-state-selected-hover); }
+.eqb-table-cell-button:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: -2px; }
+.eqb-table-cell-button:disabled { cursor: default; }
+.eqb-table-cell-button:disabled:hover { background: transparent; }
