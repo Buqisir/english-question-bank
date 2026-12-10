@@ -21,8 +21,11 @@ const visibleSql = viewer => viewer?.staff ? '1 = 1' : "p.visibility = 'public'"
 // vocab-band-2（2026-12-10）：已知词口径换成判义线程 stray-2（义务教育词表算认识、教材词表不算、构词法共用
 // strayWord.mjs），用仓库里 34 份真题（阅读 129 篇、完形 33 篇、七选五 34 篇）重算。生产全库补录后再重算换版本。
 // 语法填空篇数不够（2 篇），暂不分档，只给数字。
+// vocab-band-3（规划线程定）：上下四分位差小于 MIN_BAND_SPREAD 的题型不分档（七选五 1.2、完形 2.2 个百分点，
+// 一篇里只差两三个词，是噪声）；这些题型 chip 不显示，筛「词汇难度」时和没数据的题组一样被筛掉。现在只有阅读分档。
+export const MIN_BAND_SPREAD = 0.03
 export const DIFFICULTY_BANDS = Object.freeze({
-  version: 'vocab-band-2',
+  version: 'vocab-band-3',
   basis: '真题四分位，2026-12-10 仓库样卷，已知词口径 stray-2',
   byGroupType: Object.freeze({
     reading: Object.freeze({ easy: 0.983, hard: 0.949, median: 0.97 }),
@@ -47,9 +50,9 @@ function sentenceInitial(text, stray) {
   return cpSlice(text, stray.sentence_start, stray.sentence_start + stray.start_cp).replace(/[\s"“‘'(（[—–-]/gu, '') === ''
 }
 
-function bandFor(groupType, coverage) {
-  const band = DIFFICULTY_BANDS.byGroupType[groupType]
-  if (!band || coverage === null) return null
+export function bandFor(groupType, coverage, bands = DIFFICULTY_BANDS) {
+  const band = bands.byGroupType[groupType]
+  if (!band || coverage === null || band.easy - band.hard < MIN_BAND_SPREAD) return null
   return coverage >= band.easy ? 'easy' : coverage < band.hard ? 'hard' : 'medium'
 }
 
@@ -159,7 +162,8 @@ export function calibrateBands(index, { lexicon } = {}) {
   return Object.fromEntries(Object.entries(byType).map(([type, values]) => {
     values.sort((a, b) => a - b)
     const at = q => values[Math.min(values.length - 1, Math.floor(q * (values.length - 1)))]
-    return [type, { n: values.length, hard: at(0.25), median: at(0.5), easy: at(0.75) }]
+    const band = { n: values.length, hard: at(0.25), median: at(0.5), easy: at(0.75) }
+    return [type, { ...band, banded: band.easy - band.hard >= MIN_BAND_SPREAD }]
   }).filter(([, band]) => band.n >= 20))
 }
 
