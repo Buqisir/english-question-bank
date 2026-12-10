@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { apiFetch, apiPath } from '../../services/httpClient.ts'
+import { useCurrentUser } from '../../auth/AuthGate.tsx'
 
 /**
  * 社区「N 人用过」（ADR-0029，规划文档 C1）：批量取卷和题组的用过人数。
@@ -22,8 +23,9 @@ const listeners = new Set<() => void>()
 let version = 0
 let flushTimer: ReturnType<typeof setTimeout> | null = null
 
-const paperKey = (id: string) => `p:${id}`
-const groupKey = (id: string) => `g:${id}`
+// 缓存键带上当前账号：同一个标签页里换了账号（Owner 退出、成员登录），不会读到上一个账号看得到的人数。
+const paperKey = (user: string, id: string) => `${user}|p:${id}`
+const groupKey = (user: string, id: string) => `${user}|g:${id}`
 
 function notify() {
   version += 1
@@ -35,9 +37,10 @@ function fresh(key: string, now: number) {
   return Boolean(entry && now - entry.at < TTL_MS)
 }
 
-async function requestBatch(keys: string[]) {
-  const papers = keys.filter(key => key.startsWith('p:')).map(key => key.slice(2))
-  const groups = keys.filter(key => key.startsWith('g:')).map(key => key.slice(2))
+async function requestBatch(user: string, keys: string[]) {
+  const prefix = `${user}|`
+  const papers = keys.filter(key => key.startsWith(`${prefix}p:`)).map(key => key.slice(prefix.length + 2))
+  const groups = keys.filter(key => key.startsWith(`${prefix}g:`)).map(key => key.slice(prefix.length + 2))
   const params = new URLSearchParams()
   if (papers.length) params.set('papers', papers.join(','))
   if (groups.length) params.set('groups', groups.join(','))
@@ -49,18 +52,24 @@ async function requestBatch(keys: string[]) {
     summary = {}
   }
   const at = Date.now()
-  for (const id of papers) cache.set(paperKey(id), { value: summary.papers?.[id] ?? null, at })
-  for (const id of groups) cache.set(groupKey(id), { value: summary.groups?.[id] ?? null, at })
+  for (const id of papers) cache.set(paperKey(user, id), { value: summary.papers?.[id] ?? null, at })
+  for (const id of groups) cache.set(groupKey(user, id), { value: summary.groups?.[id] ?? null, at })
   for (const key of keys) inFlight.delete(key)
   notify()
 }
 
 function flush() {
   flushTimer = null
-  const keys = [...queued]
+  const byUser = new Map<string, string[]>()
+  for (const key of queued) {
+    const user = key.slice(0, key.indexOf('|'))
+    byUser.set(user, [...(byUser.get(user) ?? []), key])
+  }
   queued.clear()
-  for (let start = 0; start < keys.length; start += MAX_IDS_PER_REQUEST) {
-    void requestBatch(keys.slice(start, start + MAX_IDS_PER_REQUEST))
+  for (const [user, keys] of byUser) {
+    for (let start = 0; start < keys.length; start += MAX_IDS_PER_REQUEST) {
+      void requestBatch(user, keys.slice(start, start + MAX_IDS_PER_REQUEST))
+    }
   }
 }
 
@@ -100,16 +109,17 @@ export function usedByLabel(usage: CommunityUsage | null | undefined): string | 
  */
 export function useCommunityUsage(paperIds: readonly (string | null | undefined)[], groupIds: readonly (string | null | undefined)[] = []) {
   useSyncExternalStore(subscribe, () => version, () => version)
+  const user = useCurrentUser()?.id ?? ''
   const papers = [...new Set(paperIds.filter((id): id is string => Boolean(id)))]
   const groups = [...new Set(groupIds.filter((id): id is string => Boolean(id)))]
-  const signature = `${papers.join(',')}|${groups.join(',')}`
+  const signature = `${user}|${papers.join(',')}|${groups.join(',')}`
   useEffect(() => {
-    want([...papers.map(paperKey), ...groups.map(groupKey)])
+    want([...papers.map(id => paperKey(user, id)), ...groups.map(id => groupKey(user, id))])
     // signature 已经覆盖 papers 和 groups 的内容。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature])
   return {
-    paper: (id: string | null | undefined) => (id ? cache.get(paperKey(id))?.value ?? null : null),
-    group: (id: string | null | undefined) => (id ? cache.get(groupKey(id))?.value ?? null : null),
+    paper: (id: string | null | undefined) => (id ? cache.get(paperKey(user, id))?.value ?? null : null),
+    group: (id: string | null | undefined) => (id ? cache.get(groupKey(user, id))?.value ?? null : null),
   }
 }

@@ -34,11 +34,13 @@ function addUser(db, id, { username = id, kind = 'human', role = 'member' } = {}
     VALUES (?, ?, 'x', ?, ?, 'active', ?, ?)`).run(id, username, role, kind, NOW.toISOString(), NOW.toISOString())
 }
 
-function bankDatabase(claims) {
+function bankDatabase(claims, { ready = true } = {}) {
   const db = new DatabaseSync(':memory:')
   db.exec(`
     CREATE TABLE paper_group_ownership_coverage (id INTEGER PRIMARY KEY, paper_id TEXT NOT NULL, source_kind TEXT NOT NULL);
     CREATE TABLE paper_group_ownership_claims (coverage_id INTEGER NOT NULL, group_id TEXT NOT NULL);
+    CREATE TABLE paper_group_ownership_state (id INTEGER PRIMARY KEY, deriver_version INTEGER, source_epoch INTEGER, verified_epoch INTEGER);
+    INSERT INTO paper_group_ownership_state VALUES (1, 1, 0, ${ready ? 0 : 'NULL'});
   `)
   let id = 0
   for (const [paperId, groups, kind = 'canonical'] of claims) {
@@ -97,6 +99,9 @@ test('import agents, agent QA accounts and deleted accounts are not members', ()
   addUser(db, 'u3')
   recordCommunityUsage(db, { userId: 'u3', entries: [{ paperId: '2025-n1' }], source: 'pdf', now: NOW })
   assert.equal(readCommunityUsageSummary(db, { paperIds: ['2025-n1'], now: NOW }).papers['2025-n1'].usedBy, 3)
+  db.prepare("UPDATE users SET status = 'disabled' WHERE id = 'u3'").run()
+  assert.deepEqual(readCommunityUsageSummary(db, { paperIds: ['2025-n1'], now: NOW }).papers, {}, 'a disabled account does not count')
+  db.prepare("UPDATE users SET status = 'active' WHERE id = 'u3'").run()
   db.prepare("DELETE FROM users WHERE id = 'u3'").run()
   assert.deepEqual(readCommunityUsageSummary(db, { paperIds: ['2025-n1'], now: NOW }).papers, {})
 })
@@ -248,4 +253,15 @@ test('summary route: a staff-only (soft-published) paper and its groups give no 
   const member = await call(path, { db, routes })
   assert.deepEqual(Object.keys(member.payload.papers), ['2024-n2'], 'the cached owner result does not leak the staff paper')
   assert.deepEqual(Object.keys(member.payload.groups), ['g-n2-a'], 'a group of a staff-only paper is hidden too')
+})
+
+test('backfill waits for a ready group ownership index instead of writing group-only rows once', () => {
+  const db = userDatabase()
+  db.exec(`INSERT INTO draft_papers (id, user_id) VALUES ('d1', 'u1');
+    INSERT INTO draft_paper_items (id, draft_paper_id, group_id) VALUES ('i1', 'd1', 'g-n1-a');`)
+  const stale = bankDatabase([['2025-n1', ['g-n1-a']]], { ready: false })
+  assert.deepEqual(backfillCommunityUsage(db, stale, { now: NOW }), { skipped: true, deferred: true, inserted: 0 })
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM community_usage').get().n, 0)
+  assert.equal(backfillCommunityUsage(db, bank(), { now: NOW }).inserted, 1)
+  assert.equal(hasUsedPaper(db, 'u1', '2025-n1'), true)
 })
