@@ -4395,6 +4395,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       try {
         const result = backfillCommunityUsage(userDb, bankDb)
         if (!result.skipped) console.log(`[community] usage backfill inserted ${result.inserted} rows`)
+        if (result.deferred) console.warn('[community] usage backfill deferred: group ownership index not ready, will retry on next start')
       } finally {
         bankDb?.close()
       }
