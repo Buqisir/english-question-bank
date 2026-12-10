@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { paperSourceName } from '../../domain/paperSourceName'
+import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { refreshSession } from '../../auth/session'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Check } from '../../icons'
@@ -36,7 +36,7 @@ const STEP_TITLE: Record<TodayItem['kind'], string> = { fresh: '新材料', dict
 
 function materialLine(ref: MaterialRef) {
   const where = ref.questionNumbers ? segmentHeading(ref.segmentId, ref.questionNumbers) : segmentHeading(ref.segmentId, [])
-  return [paperSourceName(ref.paperTitle), where].filter(Boolean).join(' · ')
+  return [ref.paperTitle ? shortPaperTitle(ref.paperId, ref.paperTitle) : ref.paperId, where].filter(Boolean).join(' · ')
 }
 
 function stepDetail(item: TodayItem) {
