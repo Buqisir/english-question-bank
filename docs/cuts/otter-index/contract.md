@@ -15,7 +15,7 @@
   - `lists`：高中课标附录 2，`"3000"`（2017 年版 2020 修订）/ `"3100"`（2025 修订）。「课标词」只看它；已知词口径见本节最后一条。
   - `yiwuLists`：义务教育课标（2022 年版）附录 3，三级 1,600 词 `["yw2022-3"]`，其中二级 505 词 `["yw2022-3", "yw2022-2"]`。紧跟在 `lists` 后；由 `scripts/paper-dictionary/yiwu-lists.mjs` 按 `data/vocabulary/yiwu-2022-lists-v1.json` 写入，`--check` 核对。x / y 形式（actor / actress）两个词条都打。
   - `textbookLists`：不在课标表、但人教版 2019 教材黑体的词，`["pep-2019"]`（beg、due、disappointment、nutritional、framework）。
-  - 匹配器单词索引收「`lists` 含 3000/3100 或 `textbookLists` 非空」的单词词条（`otterMatch.indexedWordEntry`），其余单词词条只供查词。已知词 / 超纲判断统一用判义线程的 `strayWord.mjs`（`KNOWN_LISTS` 含 yw2022-3/yw2022-2；只有 textbookLists 的不算已知）。
+  - 匹配器单词索引收「`lists` 含 3000/3100 或 `textbookLists` 非空」的单词词条（`otterMatch.indexedWordEntry`），其余单词词条只供查词。已知词 / 超纲判断统一用判义线程的 `strayWord.mjs`（判义分支 claude/project-thread-l0safy，待合入；`KNOWN_LISTS` 含 yw2022-3/yw2022-2；只有 textbookLists 的不算已知）。
 
 ## 2. viewer（可见范围）
 
