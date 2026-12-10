@@ -100,6 +100,25 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 `index.writeSenseAnnotations(rows, { source, ruleVersion })`，每行 `{ paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }`（blockKey 取自 listPaperOccurrences；也可用 `groupId + locator` 代替 blockKey）。blockHash 对不上的行拒收，返回 `{ accepted, rejected:[{row, reason}], touched }`。歧义组里一行定案后，同组其它候选删除、定下的行开始计数。写完对受影响词条增量重算计数。HTTP 写回接口（导题账号专用）由「提速判义并收录超纲词」线程在此函数上建。
 
+### 7.1 判义 HTTP 接口（`server/paper-dictionary/senseQueueRoutes.mjs`）
+
+只给 Owner 人类账号和导题账号（import_agent）；索引没启用时 503 `OTTER_INDEX_NOT_READY`；响应 `cache-control: private, no-store`。
+
+- `GET /api/paper-dictionary/sense-queue`：有待判行的卷，`{ papers: [{ paperId, versionName, tier, year, pending, inBudget }] }`。
+- `GET /api/paper-dictionary/sense-queue/:paperId`：一份卷的待判行，每条带锚点（同 §7 的 row 字段）、`sentenceText`、`candidates`（歧义组的所有候选词条和义项）、`inBudget`、`singleSense`（只有模拟卷才给）。预算口径和 dict-update 一样：高考卷和短语全判；模拟卷每词条每卷最多 2 处（尽量不同句），`sense-priority.json` 里的词条不限；歧义组总在预算内。
+- `POST /api/paper-dictionary/sense-annotations`：`{ source, ruleVersion, rows }`，source 只收 `agent` / `neighbor` / `single-sense`，ruleVersion 形如 `neighbor-b-v1`，一次 1–5000 行。逐行检查义项属于该词条、该词条是这个位置的候选、blockHash 对得上；不过的行带 reason（`incomplete` / `unknownSense` / `notACandidate` / `blockHashMismatch`）退回，其余照写。
+
+### 7.2 同形词和义项改挂
+
+- `otter-data/shared-forms.json`：`forms` 是白名单，列出的词形（found、left、rose…）在每个列出的词条下都算候选，成一个歧义组；`exclusive` 列出只归本词头的词形（better、could、people…）。它和 `excludedForms` 不同：excludedForms 是词条自己不认某个词形，这里是两个词条都认、要判义来分。新增两个词条共用的词形而两张表都没写，`verify-otter-sense-queue` 会报错。
+- `otter-data/sense-moves.json`：同形词清理后旧义项的去处，值是新义项 id，`null` 表示作废、留作待判。补录时改挂的行 source=`legacy-moved`，抽查前不进近邻样本库。
+
+### 7.3 超纲词
+
+- 分类：`shared/paper-dictionary/strayWord.mjs` 的 `createStrayClassifier({ known, curriculum, lemmas })`，`classify(fold)` → `{ kind, lemma, base, entryId }`。kind：`contraction`（can't、author's）、`listed`（课标有、词典没词条，entryId `c:<word>`）、`inflection`、`derivation`、`compound`（这三种 entryId 指向课标词条）、`offList`（entryId `x:<lemma>`）。课标表是附录 2 的 3100 词（`shared/paper-dictionary/data/curriculum-3100.json`），说明 6 规定构词法能得出的词不单列，所以派生和合成不算超纲。分类器不管专名，出词表时按 stray_word 的大写比例另滤。
+- 词条：`otter-data/extra-entries.json` 由 ECDICT（MIT）离线生成，收分类为 offList、有中文释义、且是考试词或卷子里出现过的词，`data_json` 是 `{ headword, phonetic?, glosses:[{pos, zh}], tags?, rank? }`。服务对账时按文件 version 整批替换 `source='ecdict'` 的行，别的来源不动。读：`getExtraEntry(index, 'x:<lemma>')`（`server/paper-dictionary/extraEntries.mjs`）。
+- `stray_word.lemma`：服务每轮对账给 lemma 为空的游离词补原形（每轮最多 5000 个词形），新卷在下一轮补上。
+
 ## 8. 写入时机与上线
 
 - 服务进程 `server/paper-dictionary/otterService.mjs`：发布、软发布、返修新版本、回滚后（afterPublish）几秒内对账，另外每 5 分钟对账一次（撤回等不走 afterPublish 的变化也在 5 分钟内跟上）。新卷、换版本、换可见范围、匹配规则或词条形态变了的卷整份重建；不再是当前发布的卷删除；按受影响词条增量重算。一次只建一份卷，卷与卷之间停 300 ms。失败只记日志和 `paper_index.status='failed'`，不影响发布。
