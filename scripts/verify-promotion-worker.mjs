@@ -5,6 +5,7 @@ import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './li
 import { ownershipReady, ownershipState } from '../server/paper-canonical/groupOwnership.mjs'
 import { copyFileSync, cpSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -12,7 +13,7 @@ import { createImportReviewStore } from '../server/import-review/importReviewSto
 import { createPromotionWorkerService } from '../server/import-review/runPromotionWorker.mjs'
 import { createPromotionOperationStore, ensurePromotionOperationShape } from '../server/import-review/promotionOperationStore.mjs'
 import { acquireReviewCompatibilityLeader, beginReviewCompatibilityWork, closedPromotionSlot, inspectPromotionReservation } from '../server/import-review/reviewCompatibilityScheduling.mjs'
-import { reviewProcessIdentity, matchingReviewProcess, reviewProcessGroupMembers } from '../server/import-review/reviewProcessTree.mjs'
+import { reviewProcessIdentity, matchingReviewProcess, reviewProcessGroupMembers, recordedProcessGroupMembers } from '../server/import-review/reviewProcessTree.mjs'
 import { freezeReviewFixture, finalizeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
 import { until, verifyPromotionWorkerMatrix } from '../test-fixtures/promotion-worker/verify.mjs'
@@ -48,6 +49,63 @@ if (runPre) {
   const self = await reviewProcessIdentity()
   assert.equal(await matchingReviewProcess({ ...self, startId: 'reused-pid-fixture' }), 'different')
   console.log('PASS interrupted additive migration rolls back atomically and reopens idempotently; reused PID is ambiguous')
+  // Health check D6: slot process evidence persists across reboots, so a record
+  // from another boot is dead even when its PID now names a live process.
+  assert.equal(await matchingReviewProcess({ ...self, bootId: 'previous-boot' }), 'dead')
+  assert.deepEqual(await recordedProcessGroupMembers({ ...self, bootId: 'previous-boot' }), [])
+  console.log('PASS a previous-boot process record is dead and owns no process group, even with a reused live PID')
+  verifyReviewStateRoot()
+}
+// Health check D6: EQB_REVIEW_STATE_ROOT keeps the promotion slot and its closed
+// tombstones out of the boot-cleared runtime root. Run in a child so the module's
+// roots come from that child's environment.
+function verifyReviewStateRoot() {
+  const base = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-review-state-root-')))
+  const runtime = path.join(base, 'runtime')
+  const state = path.join(base, 'state')
+  const closedId = randomUUID()
+  mkdirSync(path.join(runtime, `.promotion-closed-${closedId}`), { recursive: true, mode: 0o700 })
+  writeFileSync(path.join(runtime, `.promotion-closed-${closedId}`, 'reservation.json'),
+    JSON.stringify({ version: 1, token: closedId, operationId: closedId }), { mode: 0o600 })
+  writeFileSync(path.join(runtime, `.promotion-closed-${closedId}`, 'rollback-result.json'), JSON.stringify({ status: 'rolled-back' }), { mode: 0o600 })
+  const probe = `
+    const m = await import(process.argv[1])
+    const out = {}
+    out.missing = m.inspectPromotionReservation().state
+    out.closed = m.rollbackSlotRecord(process.argv[2])?.outcome?.status
+    const leader = m.acquireReviewCompatibilityLeader()
+    const slot = m.reservePromotionSlot(leader.lease, { operationId: '${randomUUID()}', dbIdentity: process.argv[3], releaseIdentity: 'r' })
+    out.reserved = m.inspectPromotionReservation().state
+    out.released = m.releasePromotionSlot(slot.token)
+    leader.release()
+    out.diagnostics = m.reviewCompatibilityLockDiagnostics().stateRoot
+    console.log(JSON.stringify(out))`
+  const run = env => spawnSync(process.execPath, ['--input-type=module', '-e', probe,
+    path.resolve('server/import-review/reviewCompatibilityScheduling.mjs'), closedId, base], {
+    encoding: 'utf8', env: { ...process.env, EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: runtime, ...env } })
+  try {
+    const result = run({ EQB_REVIEW_COMPATIBILITY_TEST_STATE_ROOT: state })
+    const out = JSON.parse(result.stdout.trim().split('\n').pop() || '{}')
+    assert.deepEqual(out, { missing: 'missing', closed: 'rolled-back', reserved: 'reserved', released: true, diagnostics: state }, result.stderr)
+    assert.ok(existsSync(path.join(state, `.promotion-closed-${closedId}`, 'rollback-result.json')), 'closed tombstone migrated')
+    const names = readdirSync(state).filter(name => name.startsWith('.promotion-closed-'))
+    assert.equal(names.length, 2, 'the new slot closed into the state root')
+    assert.ok(!readdirSync(runtime).some(name => name === 'promotion' || (name.startsWith('.promotion-closed-') && !name.endsWith(closedId))),
+      'no slot entries were written to the runtime root')
+    assert.ok(existsSync(path.join(runtime, 'leader')) === false && readdirSync(runtime).length >= 1)
+    // A live slot left in the runtime root is never moved implicitly: it fences.
+    const fenced = path.join(base, 'state-2')
+    mkdirSync(path.join(runtime, 'promotion'), { mode: 0o700 })
+    const blocked = run({ EQB_REVIEW_COMPATIBILITY_TEST_STATE_ROOT: fenced })
+    assert.notEqual(blocked.status, 0)
+    assert.match(blocked.stderr, /runtime root while the state root is in use/)
+    // Also when the state root has its own slot (an older release ran in between).
+    mkdirSync(path.join(state, 'promotion'), { mode: 0o700 })
+    const both = run({ EQB_REVIEW_COMPATIBILITY_TEST_STATE_ROOT: state })
+    assert.notEqual(both.status, 0)
+    assert.match(both.stderr, /runtime root while the state root is in use/)
+    console.log('PASS the promotion slot and closed rollback tombstones live in the persistent state root; a runtime-root slot fences instead of moving')
+  } finally { rmSync(base, { recursive: true, force: true }) }
 }
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
@@ -351,6 +409,40 @@ promotion: try {
     assert.equal(inspectPromotionReservation().state, 'reserved')
     assert.equal(inspectPromotionReservation().operationId, interrupted.id)
     assert.equal(readFileSync(journal, 'utf8'), '{}')
+    {
+      // Health check D6: with a persistent state root the slot survives the reboot,
+      // keeping previous-boot process evidence and no restoration record. A crash
+      // after the supervisor record and before the executor record must still be
+      // recoverable after the reboot, not fenced as a live executor start window.
+      const slotDir = path.join(process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT, 'promotion')
+      const saved = path.join(root, 'persisted-slot-evidence')
+      cpSync(slotDir, saved, { recursive: true })
+      const reviewDb = new DatabaseSync(process.env.QUESTION_BANK_IMPORT_OPS_DB)
+      const originalBoot = operations.get(interrupted.id).owner_boot_id
+      try {
+        for (const name of readdirSync(slotDir).filter(entry => entry.startsWith(`${interrupted.id}-`))) {
+          const file = path.join(slotDir, name)
+          if (name.endsWith('-executor.json')) { rmSync(file); continue }
+          const record = JSON.parse(readFileSync(file, 'utf8'))
+          rmSync(file)
+          writeFileSync(file, JSON.stringify({ ...record, bootId: 'previous-boot' }), { mode: 0o600 })
+        }
+        reviewDb.prepare('UPDATE import_review_promotion_operations SET owner_boot_id=? WHERE id=?').run('previous-boot', interrupted.id)
+        assert.ok(readdirSync(slotDir).some(entry => entry.endsWith('-supervisor.json')), 'fixture keeps a supervisor record')
+        assert.equal((await service.reconcile()).recoverable, interrupted.id)
+        // Recovery may leave this boot's inspection records; a second pass (the
+        // explicit retry reconciles again) must still see the previous-boot slot.
+        writeFileSync(path.join(slotDir, `${interrupted.id}-supervisor-inspect-${randomUUID()}.json`),
+          JSON.stringify({ ...(await reviewProcessIdentity()), pid: 2 ** 31 - 2 }), { mode: 0o600 })
+        assert.equal((await service.reconcile()).recoverable, interrupted.id)
+        console.log('PASS a persisted previous-boot slot with a supervisor and no executor record is recoverable after reboot')
+      } finally {
+        reviewDb.prepare('UPDATE import_review_promotion_operations SET owner_boot_id=? WHERE id=?').run(originalBoot, interrupted.id)
+        reviewDb.close()
+        rmSync(slotDir, { recursive: true, force: true })
+        cpSync(saved, slotDir, { recursive: true })
+      }
+    }
     {
       // 2026-12-08 incident: a host reboot cleared /tmp, so the UNKNOWN operation
       // lost its slot and process evidence and fenced every publication as BUSY.

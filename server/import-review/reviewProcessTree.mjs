@@ -80,9 +80,21 @@ export async function reviewProcessIdentity(pid = process.pid) {
 }
 export async function matchingReviewProcess(identity) {
   if (!identity) return 'unknown'
+  // Health check D6: slot process evidence now survives a reboot. A process
+  // recorded under another boot cannot be running, even if its PID was reused.
+  // Linux boot IDs are exact; macOS kern.boottime text can shift, so stay conservative there.
+  const self = process.platform === 'linux' ? await reviewProcessIdentity() : null
+  if (self?.bootId && typeof identity.bootId === 'string' && identity.bootId && identity.bootId !== self.bootId) return 'dead'
   const current = await reviewProcessIdentity(identity.pid)
   if (!current) return 'dead'
   return current.bootId === identity.bootId && current.startId === identity.startId ? 'live' : 'different'
+}
+// Members of a recorded process's group; none when the record is from another
+// boot (its group ended with that boot and the PID may now belong to anyone).
+export async function recordedProcessGroupMembers(identity) {
+  const self = process.platform === 'linux' ? await reviewProcessIdentity() : null
+  if (self?.bootId && typeof identity?.bootId === 'string' && identity.bootId && identity.bootId !== self.bootId) return []
+  return reviewProcessGroupMembers(identity.pid)
 }
 export async function reviewProcessGroupMembers(groupId) {
   return (await processInventory()).filter(row => row.group === groupId && !row.state?.startsWith('Z'))

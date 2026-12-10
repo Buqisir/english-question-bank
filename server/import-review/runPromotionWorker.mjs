@@ -16,7 +16,7 @@ import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reserveP
   releasePromotionSlot, reviewCompatibilityBusy, readPromotionSlotProcess,
   promotionSlotProcessRecords, handoffPromotionSlot, reconcileDeadReviewCompatibilityLeader,
   closedPromotionSlot, restoreRebootedPromotionSlot, promotionSlotRebootRestoration } from './reviewCompatibilityScheduling.mjs'
-import { reviewProcessIdentity, matchingReviewProcess, reviewProcessGroupMembers,
+import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembers,
   killReviewProcessTree } from './reviewProcessTree.mjs'
 
 export function createPromotionWorkerService({ getStore, afterPublish }) {
@@ -262,6 +262,16 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     // ordinary current-boot operation and takes the ordinary checks below.
     if (restoration?.operationId === row.id && !rebooted) return { blocked: 'REBOOT_RESTORATION_MISMATCH', operationId: row.id }
     const supervisor = readPromotionSlotProcess(slot.token, 'supervisor')
+    // Health check D6: with a persistent state root the slot itself survives a
+    // reboot, so no restoration record exists. When the operation's owner and every
+    // recorded process belong to another boot, none can still be running: a missing
+    // executor record is the start window of a dead boot, not a live launch.
+    // Only the operation's own supervisor/executor records decide this: inspection
+    // records written by this boot's recovery are checked individually below.
+    const executorRecord = readPromotionSlotProcess(slot.token, 'executor')
+    const previousBoot = rebooted || Boolean(process.platform === 'linux' && !restoration && currentBootId
+      && row.owner_boot_id && row.owner_boot_id !== currentBootId
+      && [supervisor, executorRecord].every(identity => !identity || (identity.bootId && identity.bootId !== currentBootId)))
     if (rebooted) {
       if (supervisor || readPromotionSlotProcess(slot.token, 'executor')) {
         return { blocked: 'PROCESS_EVIDENCE_CHANGED', operationId: row.id }
@@ -279,7 +289,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       const state = await matchingReviewProcess(supervisor)
       if (state === 'live') return { pending: [row.id] }
       if (state !== 'dead') return { blocked: 'PROCESS_IDENTITY_AMBIGUOUS', operationId: row.id }
-    } else if (row.supervisor_pid) return { blocked: 'PROCESS_EVIDENCE_MISSING', operationId: row.id }
+    } else if (row.supervisor_pid && !previousBoot) return { blocked: 'PROCESS_EVIDENCE_MISSING', operationId: row.id }
     const executor = readPromotionSlotProcess(slot.token, 'executor')
     if (executor) {
       const state = await matchingReviewProcess(executor)
@@ -293,12 +303,13 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         }
         await killReviewProcessTree({ pid: executor.pid })
       }
-      if ((await reviewProcessGroupMembers(executor.pid)).length) return { blocked: 'PROCESS_TREE_REMAINS', operationId: row.id }
-    } else if (!rebooted && (row.worker_pid || supervisor)) return { blocked: 'EXECUTOR_START_WINDOW', operationId: row.id }
+      // A previous-boot executor's process group died with that boot (D6).
+      if ((await recordedProcessGroupMembers(executor)).length) return { blocked: 'PROCESS_TREE_REMAINS', operationId: row.id }
+    } else if (!previousBoot && (row.worker_pid || supervisor)) return { blocked: 'EXECUTOR_START_WINDOW', operationId: row.id }
     for (const identity of promotionSlotProcessRecords(slot.token)) {
       const state = await matchingReviewProcess(identity)
       if (state !== 'dead') return { blocked: state === 'live' ? 'RECOVERY_IN_PROGRESS' : 'PROCESS_IDENTITY_AMBIGUOUS', operationId: row.id }
-      if ((await reviewProcessGroupMembers(identity.pid)).length) return { blocked: 'PROCESS_TREE_REMAINS', operationId: row.id }
+      if ((await recordedProcessGroupMembers(identity)).length) return { blocked: 'PROCESS_TREE_REMAINS', operationId: row.id }
     }
     const leader = acquireReviewCompatibilityLeader({ promotionToken: slot.token })
     if (!leader) return { pending: [row.id] }
@@ -482,7 +493,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         // Recheck dead trees under the same leader before the audited handoff.
         for (const identity of promotionSlotProcessRecords(recoverySlot.token)) {
           if (await matchingReviewProcess(identity) !== 'dead'
-            || (await reviewProcessGroupMembers(identity.pid)).length) throw promotionOperationError('BUSY', replacesOperationId)
+            || (await recordedProcessGroupMembers(identity)).length) throw promotionOperationError('BUSY', replacesOperationId)
         }
         slot = handoffPromotionSlot(leader.lease, recoverySlot.token, id)
       } else slot = reservePromotionSlot(leader.lease, { operationId: id,
