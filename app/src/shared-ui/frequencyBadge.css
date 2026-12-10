@@ -14,19 +14,4 @@
   font-weight: 600;
 }
 
-.eqb-frequency-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-  margin-inline-start: var(--eqb-space-1);
-  align-self: center;
-}
-
-.eqb-frequency-bars > span {
-  width: 3px;
-  border-radius: 1px;
-  background: var(--eqb-color-text-muted);
-}
-
-.eqb-frequency-bars > span[data-empty] { background: var(--eqb-color-border-strong); }
+.eqb-frequency .eqb-frequency-bars { margin-inline-start: var(--eqb-space-1); }
