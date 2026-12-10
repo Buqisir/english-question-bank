@@ -363,9 +363,7 @@
     justify-content: flex-end;
   }
 
-  /* 顶栏合并（Owner 2026-12-10 定）以后个人入口只剩「个人空间」「獭獭词典」两个，手机上留着字（.topbar-nav-labelled），
-   * 不再只剩一排认不出的图标；「试卷审核」「管理」「退出」仍只留图标。 */
-  .topbar-actions > .eqb-button:not(.topbar-nav-labelled) .eqb-button-label,
+  .topbar-actions > .eqb-button .eqb-button-label,
   .topbar-user-group > .eqb-button .eqb-button-label,
   .topbar-back .eqb-button-label {
     position: absolute;
@@ -395,8 +393,11 @@
  * 顶栏 48 高、一行，28 高的导航键上下有空地，透明 ::after 上下各伸 8，32×28 → 32×44，样子不变。
  * 不加宽：键和键之间只隔 4，往左右伸会盖到隔壁。子页顶栏（.topbar-sub，草稿卷那种两行的）不扩。
  * 覆盖：button.css 那条把小号排除在外，这里只给首页顶栏的小号补上，按钮本身 position: relative。 */
+/* 顶栏合并（Owner 2026-12-10 定）以后子页顶栏也只有一行（「←」、页名、两三枚导航图标），上下同样有空地，一起扩到 44；
+ * 只有页面塞了自己控件的（草稿卷，.topbar-actions-page，两行挤）仍不扩。 */
 @media (pointer: coarse) {
-  header.topbar:not(.topbar-sub) .eqb-button[data-size='sm']::after {
+  header.topbar:not(.topbar-sub) .eqb-button[data-size='sm']::after,
+  header.topbar.topbar-sub:not(:has(.topbar-actions-page)) .eqb-button[data-size='sm']::after {
     content: '';
     position: absolute;
     inset: min(0px, calc(50% - var(--eqb-target-touch) / 2)) 0;

@@ -293,7 +293,6 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenMySpace || inMySpace) && (
           <Button
             size={navSize}
-            className="topbar-nav-labelled"
             icon={<Archive size={16} variant={inMySpace ? 'fill' : 'line'} />}
             onClick={props.onOpenMySpace}
             aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
@@ -304,7 +303,6 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenDictionary || props.currentNav === 'dictionary') && (
           <Button
             size={navSize}
-            className="topbar-nav-labelled"
             icon={<DictionaryLookup size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
             onClick={props.onOpenDictionary}
             aria-current={props.currentNav === 'dictionary' ? 'page' : undefined}
