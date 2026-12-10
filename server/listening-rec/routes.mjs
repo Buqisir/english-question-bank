@@ -110,7 +110,7 @@ function saveAttempts({ context, input }) {
   return { recorded, answeredCorrectly }
 }
 
-const DICTATION_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'’.-]{0,39}$/u
+const DICTATION_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ.-]{0,39}$/u
 const MAX_DICTATION_WORDS = 120
 
 function dictationInput(input) {

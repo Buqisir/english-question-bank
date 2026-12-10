@@ -202,6 +202,13 @@ test('dictation: contractions, numbers and small typos count as heard; missed wo
   assert.deepEqual(result.missed, [{ word: 'Mr', kind: 'proper' }, { word: 'past', kind: 'content' }])
   assert.equal(result.asked, 17)
 
+  const loose = compareDictation("It's twenty-five past seven, she won't wait.", 'sentence', 'its 25 past sevn shes wont wait')
+  assert.deepEqual(loose.words.filter(word => word.status !== 'ok').map(word => [word.display, word.status]), [['seven', 'spelling']],
+    'its / wont without apostrophes, 25 for twenty-five; sevn is a slip')
+  assert.equal(loose.extra, 1, 'shes reads as she + is: one extra word, not a miss')
+  assert.equal(compareDictation('We meet at fifteen.', 'sentence', 'we meet at fiften').words.at(-1).status, 'spelling', 'spelled numbers get the slip rule')
+  assert.deepEqual(dictationBlanks('Yes.'), [0], 'all function words: blank them rather than nothing')
+
   const blanks = dictationBlanks(sentence)
   assert.ok(blanks.length >= 2 && blanks.length <= 4)
   const filled = compareDictation(sentence, 'blanks', { [blanks[0]]: 'wrong' })

@@ -31,28 +31,40 @@ type Saved = { id: string; cause: DictationCauseInfo }
 
 const SLOW_RATE = 0.75
 
-/** 只播这一句：到句尾就停，速度还原。返回提前停的办法。 */
+/**
+ * 只播这一句：到句尾就停，速度还原成播放条原来的（playbackRate 和 defaultPlaybackRate 一起，
+ * 不然还没加载的录音在 loadedmetadata 时会被播放器改回默认速度）。返回提前停的办法。
+ * 句尾靠 rAF 看得准；页面在后台时 rAF 停了，timeupdate 兜底。
+ */
 function playClip(audio: HTMLAudioElement, { start, end }: { start: number; end: number }, rate: number, onStop: () => void) {
   let frame = 0
   let done = false
+  const before = { rate: audio.playbackRate, defaultRate: audio.defaultPlaybackRate }
+  const check = () => { if (audio.currentTime >= end) audio.pause() }
   const stop = () => {
     if (done) return
     done = true
     cancelAnimationFrame(frame)
     audio.removeEventListener('pause', stop)
-    audio.playbackRate = 1
+    audio.removeEventListener('timeupdate', check)
+    audio.defaultPlaybackRate = before.defaultRate
+    audio.playbackRate = before.rate
     onStop()
   }
   const watch = () => {
-    if (audio.currentTime >= end) { audio.pause(); return }
-    frame = requestAnimationFrame(watch)
+    check()
+    if (!done) frame = requestAnimationFrame(watch)
   }
   audio.currentTime = start
+  audio.defaultPlaybackRate = rate
   audio.playbackRate = rate
   audio.addEventListener('pause', stop)
+  audio.addEventListener('timeupdate', check)
   void playListeningAudio(audio).then(() => { if (!done) frame = requestAnimationFrame(watch) }).catch(stop)
   return () => { if (!done) { audio.pause(); stop() } }
 }
+
+const STATUS_WORDS: Partial<Record<string, string>> = { missed: '（漏了）', wrong: '（写错）', spelling: '（拼写小错）' }
 
 export function DictationPanel({ target, audio, activate, defaultMode, save, onClose, onCompared }: {
   target: DictationTarget
@@ -66,7 +78,8 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   onCompared?: (compared: boolean) => void
 }) {
   const { sentence } = target
-  const [mode, setMode] = useState<DictationMode>(defaultMode)
+  // 挖不出空的句子（很少见）只能整句写。
+  const [mode, setMode] = useState<DictationMode>(() => defaultMode === 'blanks' && !dictationBlanks(target.sentence.en).length ? 'sentence' : defaultMode)
   const [slow, setSlow] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [text, setText] = useState('')
@@ -92,13 +105,25 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   }
 
   useEffect(() => () => stopRef.current(), [])
+  // 新开的面板还没对照：原文要遮住（换题再回来时上一次的「已对照」不算）。
+  useEffect(() => { onCompared?.(false) }, [onCompared])
 
-  async function record(next: DictationResult, nextUnknown: string[], id?: string) {
+  // 一次一次排队存：第一次还没回来就点「不认识」，第二次要等拿到 id 再改同一条，不另插一条。
+  const savingRef = useRef<Promise<string | undefined>>(Promise.resolve(undefined))
+  function record(next: DictationResult, nextUnknown: string[], fresh: boolean) {
     if (!save) return
     setSaveFailed(false)
-    try {
-      setSaved(await save({ ...target.source, id, mode, asked: next.asked, correct: next.correct, missed: next.missed, unknown: nextUnknown }))
-    } catch { setSaveFailed(true) }
+    savingRef.current = savingRef.current.then(async previous => {
+      try {
+        const result = await save({ ...target.source, id: fresh ? undefined : previous, mode, asked: next.asked,
+          correct: next.correct, missed: next.missed, unknown: nextUnknown })
+        setSaved(result)
+        return result.id
+      } catch {
+        setSaveFailed(true)
+        return fresh ? undefined : previous
+      }
+    })
   }
 
   function check() {
@@ -108,14 +133,14 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
     setUnknown([])
     setSaved(null)
     onCompared?.(true)
-    void record(next, [])
+    record(next, [], true)
   }
 
   function toggleUnknown(word: string) {
     if (!result) return
     const next = unknown.includes(word) ? unknown.filter(item => item !== word) : [...unknown, word]
     setUnknown(next)
-    void record(result, next, saved?.id)
+    record(result, next, false)
   }
 
   function again() {
@@ -165,10 +190,11 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
     </div>}
 
     {result && <>
-      <p className="dictation-sentence notebook-paper" lang="en" aria-label="对照结果">
+      <p className="dictation-sentence notebook-paper" lang="en">
         {result.words.map((word, index) => <span key={index} className="dictation-word" data-status={word.status}
           title={word.status === 'wrong' && word.typed ? `你写的：${word.typed}` : undefined}>
           {word.display}
+          {STATUS_WORDS[word.status] && <span className="visually-hidden" lang="zh">{STATUS_WORDS[word.status]}</span>}
           {word.status === 'wrong' && word.typed && <s className="dictation-typed">{word.typed}</s>}
           {word.trail}
         </span>)}

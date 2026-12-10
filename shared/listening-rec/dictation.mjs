@@ -72,11 +72,16 @@ function units(raw) {
   if (plain !== word || !word.includes("'")) {
     if (plain === 'im') return [['i'], ['am']]
     if (plain === 'cant') return [['can'], ['not']]
+    if (plain === 'wont') return [['will'], ['not']]
+    match = plain.match(/^(\w+)s$/)
+    if (match && S_IS.has(match[1])) return [[match[1]], ['is', 'has']]
     match = plain.match(/^(do|does|did|is|are|was|were|have|has|had|could|would|should|must|need|might)nt$/)
     if (match) return [[match[1]], ['not']]
     match = plain.match(/^(you|we|they)re$/)
     if (match) return [[match[1]], ['are']]
   }
+  // 21–99 的非整十数拆成「几十 + 几」，和 twenty-five 这种拆开的写法一一对上。
+  if (/^[2-9][1-9]$/.test(plain)) return [[`${plain[0]}0`], [plain[1]]]
   if (/^\d+(st|nd|rd|th)?$/.test(plain)) return [[plain]]
   if (Object.hasOwn(NUMBER_WORDS, plain)) return [[String(NUMBER_WORDS[plain]), plain]]
   return [[plain]]
@@ -129,8 +134,9 @@ function editDistance(a, b) {
 /** 0 = 一样，1 = 拼写小错（短词错 1 个字母，长词错 2 个以内），2 = 不同。 */
 function closeness(expected, typed) {
   if (expected.includes(typed)) return 0
-  const word = expected[0]
-  if (/\d/.test(word) || /\d/.test(typed) || word.length < 4) return 2
+  // 数字词按拼写比（fiften 算拼写小错），写成阿拉伯数字的必须一模一样。
+  const word = expected.find(item => !/\d/.test(item))
+  if (!word || /\d/.test(typed) || word.length < 4) return 2
   return editDistance(word, typed) <= (word.length >= 8 ? 2 : 1) ? 1 : 2
 }
 
@@ -186,7 +192,8 @@ function alignSentence(words, typed) {
 export function dictationBlanks(sentence) {
   const words = dictationWords(sentence)
   const score = word => ({ number: 4, proper: 3, content: word.display.length >= 5 ? 2 : 1, function: 0 })[word.kind]
-  const candidates = words.filter(word => score(word) > 0)
+  // 整句都是功能词（Yes. / Not at all.）时，就挖功能词。
+  const candidates = words.some(word => score(word) > 0) ? words.filter(word => score(word) > 0) : words
   const count = Math.min(candidates.length, Math.max(2, Math.min(4, Math.round(words.length / 5))))
   return candidates
     .map(word => ({ word, score: score(word) + word.display.length / 100 }))
