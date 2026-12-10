@@ -1,0 +1,89 @@
+{
+  "entryId": "w:due",
+  "headword": "due",
+  "kind": "word",
+  "lists": [],
+  "textbookLists": [
+    "pep-2019"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/djuː/",
+    "us": "/duː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:due#p-main",
+      "ipa": {
+        "uk": "/djuː/",
+        "us": "/duː/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:due#s1",
+      "pos": "adj.",
+      "glossZh": "预期的；预定的（be due to do / be due + 时间）",
+      "note": "「由于；因为」见短语 due to。",
+      "pronunciationId": "w:due#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:due#s2",
+      "pos": "adj.",
+      "glossZh": "到期的；应支付的",
+      "pronunciationId": "w:due#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:due#s3",
+      "pos": "adj.",
+      "glossZh": "应有的；适当的（with due respect 等）",
+      "pronunciationId": "w:due#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "relatedPhrases": [
+    "w:due-to"
+  ]
+}

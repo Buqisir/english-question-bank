@@ -1,0 +1,57 @@
+{
+  "entryId": "w:in-despair",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "in",
+      "despair"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "in",
+        "despair"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "headword": "in despair",
+  "senses": [
+    {
+      "senseId": "w:in-despair#s1",
+      "pos": "短语",
+      "glossZh": "绝望地；处于绝望中",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

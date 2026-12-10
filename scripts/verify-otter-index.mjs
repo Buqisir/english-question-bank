@@ -7,14 +7,36 @@
 // - 发布（软发布、Owner 发布）后服务器对账没有把卷建进索引，或可见范围没跟着变。
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex, emptyOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, groupTypeOf, indexPaper, paperYearOf, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, groupTypeOf, indexPaper, matcherVersionFor, paperYearOf, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+
+{
+  // Textbook bold words (textbookLists) are indexed like curriculum words; other unlisted words only serve lookup.
+  const listed = new Map([
+    ['w:beg', { entryId: 'w:beg', kind: 'word', headword: 'beg', variants: [], forms: [{ form: 'begged', tags: [] }],
+      lists: [], textbookLists: ['pep-2019'], pattern: null, version: 1 }],
+    ['w:saw', { entryId: 'w:saw', kind: 'word', headword: 'saw', variants: [], forms: [], lists: [], pattern: null, version: 1 }],
+  ])
+  const paper = { paperId: 'paper-mock-textbook', groups: [{ groupId: 'group:paper-mock-textbook:reading-a',
+    passage: { paragraphs: [{ paragraphId: 'p1', text: 'She begged him to stay, and he saw her cry.' }] } }] }
+  const [block] = Object.values(blocksOf(paper))
+  assert.deepEqual(matcher(listed)(paper.paperId, block).map(row => [row.entryId, row.surface]), [['w:beg', 'begged']])
+  const unlisted = new Map([...listed].map(([id, entry]) => [id, { ...entry, textbookLists: [] }]))
+  unlisted.sharedForms = listed.sharedForms = {}
+  assert.notEqual(matcherVersionFor(listed), matcherVersionFor(unlisted), 'textbook marks change the matcher version')
+  const real = readMatchEntries(path.resolve(import.meta.dirname, '..'))
+  assert.deepEqual(real.get('w:framework')?.textbookLists, ['pep-2019'], 'readMatchEntries carries textbookLists')
+  execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/yiwu-lists.mjs'), '--check'], { stdio: 'pipe' })
+  console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
+}
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-index-')))
 const word = (headword, forms = [], extra = {}) => [`w:${headword}`, { entryId: `w:${headword}`, kind: 'word', headword,

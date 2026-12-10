@@ -17,6 +17,11 @@ const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 // dropping the occurrence. strays: also return letter tokens that no word entry knows.
 // sharedForms (ambiguous mode only): forms listed in otter-data/shared-forms.json give every listed entry as a
 // candidate instead of letting the entry with that exact headword take the occurrence.
+// 单词只收课标词条（lists 含 3000/3100）和教材黑体词条（textbookLists，如人教版 2019 的 beg、framework）；
+// 其余单词词条（ECDICT 超纲词等）只供查词，不进出现索引。
+export const indexedWordEntry = entry => entry.lists?.some(list => list === '3000' || list === '3100')
+  || Boolean(entry.textbookLists?.length)
+
 export function matcher(entries, { ambiguous = false, strays = false, sharedForms = {} } = {}) {
   const wordIndex = new Map()
   const phraseIndex = new Map()
@@ -31,7 +36,7 @@ export function matcher(entries, { ambiguous = false, strays = false, sharedForm
         if (!phraseIndex.has(first)) phraseIndex.set(first, [])
         phraseIndex.get(first).push({ entry, pattern })
       }
-    } else if (entry.lists?.some(list => list === '3000' || list === '3100')) {
+    } else if (indexedWordEntry(entry)) {
       for (const form of formsOf(entry)) {
         const key = fold(form)
         if (!wordIndex.has(key)) wordIndex.set(key, new Set())
