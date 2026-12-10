@@ -73,6 +73,9 @@ test('syncGrammarAnswerCase stops when the answer position is ambiguous or wrong
   shifted.groups.g.teachingContent.annotations[1].sourceRanges[0].end += 1
   throws(() => syncGrammarAnswerCase(shifted, item), /不是答案/u)
   throws(() => syncGrammarAnswerCase(grammar(), { ...item, questionId: `question:${paperId}:61` }), /不在语法填空讲评里/u)
+  const underlined = grammar()
+  underlined.groups.g.selectedLongSentences[0].underlineRanges = [{ quote: 'Compared to younger', start: 26, end: 45 }]
+  throws(() => syncGrammarAnswerCase(underlined, item), /长难句划线/u)
 })
 
 test('planLectureSync applies requested rewrites and refuses non-case or non-grammar answers', () => {
@@ -80,10 +83,14 @@ test('planLectureSync applies requested rewrites and refuses non-case or non-gra
   const documents = { 'analysis-grammar.json': grammar(), 'analysis-cloze.json': { blanks: {} } }
   throws(() => planLectureSync(structuredClone(documents), [item], new Set()), /lectureTextEdits/u)
   const rewritten = applyLectureTextEdits(documents, [{ file: 'analysis-grammar.json', pointer,
-    before: '源答案为 Compared，沿用官方词形。', after: '源答案印作 Compared；空位在句中，生效答案为小写 compared。' }])
+    before: '源答案为 Compared，沿用官方词形。', after: '源答案印作 Compared；空位在句中，生效答案为小写 compared。' }], [q60])
   const synced = planLectureSync(documents, [item], rewritten)
   equal(synced[0].file, 'analysis-grammar.json')
-  throws(() => applyLectureTextEdits(documents, [{ file: 'analysis-grammar.json', pointer, before: 'stale', after: 'x' }]), /原文不符/u)
+  throws(() => applyLectureTextEdits(documents, [{ file: 'analysis-grammar.json', pointer, before: 'stale', after: 'x' }], [q60]), /原文不符/u)
+  // Rewrites stay on the notes of the corrected questions.
+  throws(() => applyLectureTextEdits(documents, [{ file: 'analysis-grammar.json', pointer, before: 'x', after: 'y' }], []), /本单题目/u)
+  throws(() => applyLectureTextEdits(documents, [{ file: 'analysis-grammar.json', pointer: '/groups/g/overview', before: 'x', after: 'y' }], [q60]), /本单题目/u)
+  throws(() => applyLectureTextEdits(documents, [{ file: 'analysis-cloze.json', pointer, before: 'x', after: 'y' }], [q60]), /本单题目/u)
   throws(() => planLectureSync({ 'analysis-grammar.json': grammar() }, [{ ...item, correctedAnswer: 'comparing' }], new Set()), /重写讲评/u)
   const cloze = { 'analysis-cloze.json': { questions: [{ questionId: q60 }] } }
   throws(() => planLectureSync(cloze, [item], new Set()), /analysis-cloze\.json/u)

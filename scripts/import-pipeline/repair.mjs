@@ -95,9 +95,28 @@ function pointerParent(document, pointer) {
   return node && typeof node === 'object' && Object.hasOwn(node, key) ? { node, key } : null
 }
 
-export function applyLectureTextEdits(documents, edits) {
+// Only the prose that explains a corrected answer may be rewritten with it.
+export function lectureNotePointers(analysis, questionIds) {
+  const allowed = new Set()
+  for (const questionId of questionIds) {
+    const blank = analysis?.blanks?.[questionId]
+    if (!blank) continue
+    allowed.add(encodePointer(['blanks', questionId, 'reason']))
+    for (const index of (blank.evidence ?? []).keys()) allowed.add(encodePointer(['blanks', questionId, 'evidence', index, 'relation']))
+    for (const [groupId, group] of Object.entries(analysis.groups ?? {})) {
+      for (const [index, sentence] of (group.selectedLongSentences ?? []).entries()) {
+        if (sentence.relatedQuestionIds?.includes(questionId)) allowed.add(encodePointer(['groups', groupId, 'selectedLongSentences', index, 'analysisZh']))
+      }
+    }
+  }
+  return allowed
+}
+
+export function applyLectureTextEdits(documents, edits, questionIds = []) {
   const applied = new Set()
+  const allowed = lectureNotePointers(documents[GRAMMAR_ANALYSIS], questionIds)
   for (const edit of edits) {
+    if (edit.file !== GRAMMAR_ANALYSIS || !allowed.has(edit.pointer)) stop(`讲评改写只能改本单题目的说明字段：${edit.file}${edit.pointer}`)
     const document = documents[edit.file]
     const target = document && pointerParent(document, edit.pointer)
     if (!target || typeof target.node[target.key] !== 'string') stop(`讲评改写目标不存在：${edit.file}${edit.pointer}`)
@@ -158,6 +177,18 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
       }
     }
   }
+  const leftover = []
+  for (const [groupId, group] of Object.entries(analysis.groups ?? {})) {
+    for (const [index, sentence] of (group.selectedLongSentences ?? []).entries()) {
+      if (!sentence.relatedQuestionIds?.includes(questionId)) continue
+      for (const [rangeIndex, range] of (sentence.underlineRanges ?? []).entries()) {
+        if (typeof range.quote === 'string' && wholeWord(officialAnswer).test(range.quote)) {
+          leftover.push(encodePointer(['groups', groupId, 'selectedLongSentences', index, 'underlineRanges', rangeIndex, 'quote']))
+        }
+      }
+    }
+  }
+  if (leftover.length) stop(`${questionId} 长难句划线里还有旧答案，大小写同步管不到，要先重写讲评：${leftover.join('，')}`)
   const prose = [
     [['blanks', questionId, 'reason'], blank.reason],
     ...(blank.evidence ?? []).map((entry, index) => [['blanks', questionId, 'evidence', index, 'relation'], entry.relation]),
@@ -210,7 +241,11 @@ async function prepare(work, requestFile) {
   const request = validateRepairRequest(readJson(requestFile))
   mkdirSync(work, { recursive: true })
   const saved = path.join(work, 'request.json')
-  if (existsSync(saved)) deepStrictEqual(readJson(saved), request, '工作目录已有不同的返修请求')
+  if (existsSync(saved)) {
+    const { baseRevisionId: _pinned, ...stored } = readJson(saved)
+    const { baseRevisionId: _asked, ...asked } = request
+    deepStrictEqual(stored, asked, '工作目录已有不同的返修请求；改了请求就换新工作目录，或手改 work/request.json 后单跑 apply')
+  }
   const { base, sealed } = await prepareSealedCandidate(work, request.paperId)
   if (request.baseRevisionId && request.baseRevisionId !== base.id) {
     stop(`线上最新版本是 ${base.id}，不是请求里的 ${request.baseRevisionId}；先重新走查`)
@@ -244,7 +279,7 @@ function apply(work) {
     const analysisFiles = readdirSync(bundle).filter(name => /^analysis-[a-z-]+\.json$/u.test(name))
     const documents = Object.fromEntries(analysisFiles.map(name => [name, readJson(path.join(bundle, name))]))
     const originals = Object.fromEntries(analysisFiles.map(name => [name, readFileSync(path.join(bundle, name), 'utf8')]))
-    const rewritten = applyLectureTextEdits(documents, request.lectureTextEdits ?? [])
+    const rewritten = applyLectureTextEdits(documents, request.lectureTextEdits ?? [], items.map(item => item.questionId))
     const synced = planLectureSync(documents, items, rewritten)
     const lectureFiles = []
     for (const name of analysisFiles) {
@@ -263,13 +298,14 @@ function apply(work) {
       .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
 
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
-    for (const key of ['sourceDigest', 'candidateDigest']) deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
+    for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
     const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles])
     const isMutable = file => mutable.has(file) || file.startsWith('products/')
     const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
     const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
     const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
-    const unexpected = [...changed, ...removed].filter(file => !isMutable(file))
+    const unexpected = [...changed.filter(file => !isMutable(file)), ...removed]
+    deepStrictEqual(Object.keys(after).sort(), Object.keys(before).sort(), '重冻后的 PDF 款式与原版不同')
     if (unexpected.length) stop(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
     const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
@@ -311,7 +347,10 @@ function softPublish(work) {
   const done = path.join(work, 'soft-publish.json')
   if (existsSync(done)) stop('已经软发布过；结果不明时只读对账，不要重发')
   writeUploadReceipt(done, { revisionId, startedAt: new Date().toISOString() })
-  runNode('review.mjs', 'soft-publish', request.paperId, '--revision', revisionId)
+  const output = execFileSync(process.execPath, [path.join(import.meta.dirname, 'review.mjs'), 'soft-publish', request.paperId,
+    '--revision', revisionId], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+  writeUploadReceipt(done, { revisionId, result: JSON.parse(output), finishedAt: new Date().toISOString() })
+  console.log(output)
 }
 
 const usage = '用法：repair.mjs run|prepare --request R.json --work DIR | apply|push|soft-publish --work DIR'
