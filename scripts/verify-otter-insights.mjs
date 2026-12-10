@@ -13,7 +13,7 @@ import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import {
-  clozeCoOptions, collocations, familyBase, heardSentences, logDice, passageDifficulty, phraseSpans,
+  clozeCoOptions, collocations, familyBase, groupDifficulties, heardSentences, logDice, passageDifficulty, phraseSpans,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
@@ -26,6 +26,9 @@ const vocabulary = ['the', 'a', 'have', 'positive', 'negative', 'effect', 'on', 
 const word = headword => [`w:${headword}`, { entryId: `w:${headword}`, kind: 'word', headword, variants: [],
   forms: [], lists: ['3000'], pattern: null, version: 1 }]
 const entries = new Map(vocabulary.map(word))
+// 超纲词条（有词条、不在课标词表）：篇章难度里算超纲，不算覆盖。
+entries.set('w:acupuncturist', { entryId: 'w:acupuncturist', kind: 'word', headword: 'acupuncturist', variants: [], forms: [],
+  lists: [], pattern: null, version: 1 })
 const known = new Set(vocabulary)
 const headwordOf = id => entries.get(id)?.headword
 const posOf = id => ({ 'w:courage': 'n.', 'w:patience': 'n.', 'w:wisdom': 'n.', 'w:observe': 'v.' })[id] ?? null
@@ -87,7 +90,7 @@ try {
   // ---- passage difficulty ----
   const difficulty = passageDifficulty(index, 'paper-gaokao-2025-a', { known, minTokens: 5 })
   const reading = difficulty.passages.find(item => item.groupType === 'reading')
-  assert(reading.offSyllabus.some(item => item.word === 'acupuncturist'))
+  assert(reading.offSyllabus.some(item => item.word === 'acupuncturist'), 'an entry outside the curriculum lists stays off-syllabus')
   assert(!reading.offSyllabus.some(item => /^(it's|generally|students|research)$/u.test(item.word)), 'family members count as known')
   assert(reading.familyKnown.some(item => item.word === 'generally' && item.base === 'general'))
   assert.equal(reading.properNouns >= 1, true, 'mid-sentence capitalised words are proper nouns, not off-syllabus')
@@ -168,13 +171,24 @@ try {
     session: { role: 'member', accountKind: 'human' } })).status, 404, 'members cannot see the staff paper')
   assert.equal((await call('/api/paper-dictionary/papers/paper-mock-staff/difficulty', { rootDir, otterIndex: index,
     session: { role: 'owner', accountKind: 'human' } })).status, 200, 'the Owner can')
+  const tick = () => new Promise(resolve => setTimeout(resolve, 30))
+  const bandsContext = { rootDir, otterIndex: index }
+  assert.equal((await call('/api/paper-dictionary/group-difficulty', bandsContext)).status, 503, 'first request starts the background run')
+  await tick()
+  const bandsBody = (await call('/api/paper-dictionary/group-difficulty', bandsContext)).body
+  assert(bandsBody.bandVersion && typeof bandsBody.groups === 'object')
+  const direct = await groupDifficulties(index, { known, minTokens: 5 })
+  const readingBand = direct.groups['group:paper-gaokao-2025-a:reading-a']
+  assert(readingBand && ['easy', 'medium', 'hard'].includes(readingBand.band) && readingBand.coverage > 0)
+  assert(!Object.keys(direct.groups).some(id => id.includes('paper-mock-staff')), 'staff papers stay out of the public map')
+  assert(Object.keys((await groupDifficulties(index, { viewer: { staff: true }, known, minTokens: 5 })).groups).some(id => id.includes('paper-mock-staff')))
   const routeContext = { rootDir, otterIndex: index }
   const frequencyNow = async () => (await call('/api/paper-dictionary/entries/w:effect/collocations', routeContext)).body.frequency
   const beforeRemoval = await frequencyNow()
   assert.equal(await frequencyNow(), beforeRemoval)
   index.removePaper('paper-gaokao-2025-b')
   assert(await frequencyNow() < beforeRemoval, 'a withdrawn paper drops out of cached results at once')
-  console.log('ok insight routes: 503 before the index is enabled, 400 on bad input, viewer from context, cache follows withdrawals')
+  console.log('ok insight routes: 503 before the index is enabled, group difficulty in the background, 400 on bad input, viewer from context, cache follows withdrawals')
 
   index.close()
 } finally {
