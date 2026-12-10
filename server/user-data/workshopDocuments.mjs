@@ -32,7 +32,7 @@ export function ensureWorkshopDocumentsShape(db) {
     CREATE TABLE IF NOT EXISTS workshop_documents (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
-      tool TEXT NOT NULL CHECK (tool IN ('copybook')),
+      tool TEXT NOT NULL,
       title TEXT NOT NULL,
       recipe_json TEXT NOT NULL,
       revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1),

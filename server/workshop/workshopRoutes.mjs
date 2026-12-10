@@ -36,7 +36,8 @@ import {
 
 const VALIDATORS = Object.freeze({ copybook: validateCopybookRecipe })
 const BODY_LIMIT = WORKSHOP_RECIPE_MAX_BYTES + 32 * 1024
-const PDF_LEASE_MS = 90_000
+// Longer than the worst render: 60 s queue wait + three 45 s steps.
+const PDF_LEASE_MS = 240_000
 const PDF_RATE = Object.freeze({ limit: 30, windowMs: 10 * 60 * 1000 })
 
 function send(response, status, body, headers = {}) {
@@ -58,7 +59,15 @@ function sendError(response, error, requestId) {
     send(response, 400, { error: '请求格式不对。', code: 'workshop_request_invalid', requestId })
     return
   }
+  if (error?.code === 'TRANSLATION_CSRF') {
+    send(response, 403, { error: '请求来源不对，请刷新页面再试。', code: 'workshop_cross_origin', requestId })
+    return
+  }
   const status = Number(error?.status) || 0
+  if (status === 415 || (error?.code && String(error.code).startsWith('TRANSLATION_'))) {
+    send(response, status >= 400 && status < 500 ? status : 400, { error: '请求格式不对。', code: 'workshop_request_invalid', requestId })
+    return
+  }
   if (status >= 400 && status < 500) {
     const body = { error: error.message, code: error.code || 'workshop_request_invalid', requestId }
     if (error.details) body.details = error.details
@@ -91,7 +100,9 @@ function publicOrigin(context) {
 async function readWriteBody(request, context) {
   assertSameOrigin(request, { publicOrigin: publicOrigin(context) })
   assertJsonContentType(request)
-  return readJsonRouteBody(request, { maxBytes: BODY_LIMIT })
+  const body = await readJsonRouteBody(request, { maxBytes: BODY_LIMIT })
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Invalid JSON body')
+  return body
 }
 
 function withUserDb(context, callback) {
@@ -136,8 +147,9 @@ export function resolveCopybookStudents(db, userId, studentIds) {
 }
 
 function pdfFileName(title, copies) {
-  const stem = String(title || '字帖').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '字帖'
-  return copies > 1 ? `${stem}-字帖-每人一张-${copies}人.pdf` : `${stem}-字帖.pdf`
+  const stem = String(title || '字帖').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim()
+  const short = [...stem].slice(0, 60).join('') || '字帖'
+  return copies > 1 ? `${short}-字帖-每人一张-${copies}人.pdf` : `${short}-字帖.pdf`
 }
 
 export async function buildCopybookPdf({ recipe, students, printHtml = printCopybookHtml, fontUrls = copybookFontDataUrls() }) {
@@ -245,15 +257,16 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
           return { recipe: checked.recipe, title: source.title, ...resolveCopybookStudents(db, userId, studentIds) }
         })
 
+        // One PDF at a time per user, across API processes. Taken before the
+        // rate count, so a double click's refused second request costs nothing.
+        release = runtimeState().tryLease('copybook-pdf', userId, PDF_LEASE_MS)
+        if (!release) throw new CopybookPdfError('上一份字帖还在生成，请等它完成。', 429, 'copybook_pdf_busy')
         const admission = runtimeState().admit('copybook-pdf', userId, PDF_RATE)
         if (!admission.allowed) {
           throw new CopybookPdfError('生成得太频繁了，请稍后再试。', 429, 'copybook_pdf_rate_limited', {
             retryAfterMs: admission.retryAfterMs,
           })
         }
-        // One PDF at a time per user, across API processes.
-        release = runtimeState().tryLease('copybook-pdf', userId, PDF_LEASE_MS)
-        if (!release) throw new CopybookPdfError('上一份字帖还在生成，请等它完成。', 429, 'copybook_pdf_busy')
 
         const result = await buildPdf({ recipe, students })
         const fileName = pdfFileName(title, result.plan.copies)
