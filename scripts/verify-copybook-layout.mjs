@@ -2,11 +2,16 @@
 // the editor and the server PDF share. Pure checks, no browser.
 import assert from 'node:assert/strict'
 import { GUANGDONG_LINE_PITCH, NATIONAL_LINE_PITCH } from '../shared/answer-sheet/answerSheetLayout.mjs'
-import { cleanPaperSourceText, createCopybookBlock, defaultCopybookRecipe, validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import {
-  COPYBOOK_PAGE, CopybookRecipeError, autoLineCount, baselineOffset, guideLines, layoutCopybook, textWidthEm, wrapText,
+  cleanPaperSourceText, copybookSentences, copybookWords, createCopybookBlock, defaultCopybookRecipe, validateCopybookRecipe,
+} from '../shared/copybook/copybookRecipe.mjs'
+import {
+  BLANK_MIN, COPYBOOK_PAGE, CopybookRecipeError, autoLineCount, baselineOffset, bookletSides, guideLines, layoutCopybook,
+  textWidthEm, wrapSenseGroups, wrapText,
 } from '../shared/copybook/copybookLayout.mjs'
 import { renderCopybookDocumentHtml, renderCopybookPagesHtml } from '../shared/copybook/copybookHtml.mjs'
+import { connectiveBlanks, everyNthBlanks, remapBlanks } from '../shared/copybook/copybookCloze.mjs'
+import { planCopybookPdf } from '../server/workshop/copybookPdf.mjs'
 
 const recipeWith = (...blocks) => ({ ...defaultCopybookRecipe('测试'), blocks })
 const essay = "Dear Mr. Smith,\nI am writing to invite you to our school's English Poetry Evening, which will be held in the lecture hall at 7 p.m. this Friday.\nYours,\nLi Hua"
@@ -150,6 +155,197 @@ assert.equal(textWidthEm('中'), 1)
   assert.ok(doc.includes('@page { size: A4; margin: 0; }'))
   assert.ok(doc.includes("font-family: 'EQB Hengshui Gel'; src: url(\"/fonts/copybook/hengshui-gel.woff2\") format('woff2'); font-weight: 400; font-style: italic"))
   assert.ok(html.includes('font-family:&#39;EQB Hengshui Gel&#39;'))
+}
+
+// ── Phase 2 (schema 2): 挖空默写, 好句逐句练, 渐隐, 限时抄写, 一周练字册, A3 对折.
+
+const columnRight = COPYBOOK_PAGE.contentLeft + COPYBOOK_PAGE.contentWidth
+const assertInColumn = (items) => {
+  for (const item of items.filter(each => each.type === 'hand')) {
+    assert.ok(item.x + textWidthEm(item.text) * item.size <= columnRight + 1e-6, `overflow: ${item.text}`)
+  }
+  for (const item of items.filter(each => each.type === 'gap')) assert.ok(item.x + item.width <= columnRight + 1e-6, 'gap overflow')
+}
+
+// A saved phase-1 (v1) copybook reads as v2 with every new field at its
+// default, and lays out exactly as before.
+{
+  const v1 = {
+    schemaVersion: 1, tool: 'copybook', title: '旧字帖', paper: { size: 'A4', font: 'pen', nameField: 'blank' },
+    blocks: [{ id: 'a', source: { kind: 'bank', paperId: 'p1', paperVersion: 3, groupId: 'g', part: 'passage', fingerprint: null, label: '卷 · 阅读' }, text: essay, layout: 'copy', rule: 'four', size: 'standard', ink: 'grey', lines: null, sheet: 'guangdong', prompt: '', starter: '' }],
+  }
+  const { ok, recipe, errors } = validateCopybookRecipe(v1)
+  assert.equal(ok, true, errors.join())
+  assert.equal(recipe.schemaVersion, 2)
+  assert.deepEqual(recipe.paper, { size: 'A4', font: 'pen', nameField: 'blank', timer: null, week: false, fold: 'none' })
+  const block = recipe.blocks[0]
+  assert.deepEqual([block.blanks, block.hint, block.answerWords, block.picks, block.steps, block.day], [[], 'none', [], null, 'model', null])
+  assert.deepEqual(block.source, v1.blocks[0].source)
+  const before = layoutCopybook(v1)
+  const after = layoutCopybook(recipe)
+  assert.deepEqual(after.pages.map(page => page.items), before.pages.map(page => page.items))
+  assert.equal(after.printPageCount, after.pageCount)
+  assert.ok(!before.pages.some(page => page.timer || page.day))
+  assert.equal(validateCopybookRecipe({ ...v1, schemaVersion: 3 }).ok, false)
+}
+
+// Words and sentences: punctuation stays printed, abbreviations and initials
+// do not end a sentence, every line is a boundary.
+{
+  const words = copybookWords('“Fine,” she said — it’s 7 p.m.')
+  assert.deepEqual(words.map(word => word.core), ['Fine', 'she', 'said', 'it’s', '7', 'p.m'])
+  assert.deepEqual([words[0].lead, words[0].trail], ['“', ',”'])
+  assert.deepEqual(copybookSentences(essay), [
+    'Dear Mr. Smith,',
+    "I am writing to invite you to our school's English Poetry Evening, which will be held in the lecture hall at 7 p.m. this Friday.",
+    'Yours,', 'Li Hua',
+  ])
+  assert.deepEqual(copybookSentences('My name is Jonas E. Smith. Please turn to p. 55. “Go!” he said. Done.'),
+    ['My name is Jonas E. Smith.', 'Please turn to p. 55.', '“Go!” he said.', 'Done.'])
+  // Indexes past the text drop quietly; bad shapes are errors.
+  const { recipe } = validateCopybookRecipe(recipeWith({ id: 'a', text: 'one two three', blanks: [2, 0, 0, 7], picks: [5] }))
+  assert.deepEqual(recipe.blocks[0].blanks, [0, 2])
+  assert.deepEqual(recipe.blocks[0].picks, [])
+  assert.equal(validateCopybookRecipe(recipeWith({ id: 'a', blanks: 'x' })).ok, false)
+  assert.equal(validateCopybookRecipe(recipeWith({ id: 'a', day: 8 })).ok, false)
+  assert.equal(validateCopybookRecipe({ ...recipeWith(), paper: { timer: { minutes: 0 } } }).ok, false)
+}
+
+// 挖空 rules: connectives (phrases whole), every nth content word with A/B
+// versions that share no blank, blanks following their words after an edit.
+{
+  const text = 'First, I love it. However, the plan failed. In addition, we tried again because we wanted to win the match.'
+  const words = copybookWords(text)
+  assert.deepEqual(connectiveBlanks(text).map(index => words[index].core), ['First', 'However', 'In', 'addition', 'because'])
+  const a = everyNthBlanks(essay, 5, 'A')
+  const b = everyNthBlanks(essay, 5, 'B')
+  assert.ok(a.length > 2 && b.length > 2)
+  assert.ok(a.every(index => !b.includes(index)))
+  const firstSentenceWords = copybookWords(copybookSentences(essay)[0]).length
+  assert.ok([...a, ...b].every(index => index >= firstSentenceWords))
+  assert.deepEqual(remapBlanks(text, `Oh. ${text}`, [2, 4]), [3, 5])
+}
+
+// 挖空 layout: each blank leaves a stroke at least as wide as the word (and
+// BLANK_MIN), the word is not printed, 首字母 prints its first letter, every
+// word has a pick box; nothing runs past the column.
+{
+  const words = copybookWords(essay)
+  const blanks = [5, 9, 14, 22]
+  const layout = layoutCopybook(recipeWith(createCopybookBlock('c', { text: essay, layout: 'cloze', blanks, hint: 'first' })))
+  const items = layout.pages.flatMap(page => page.items)
+  const gaps = items.filter(item => item.type === 'gap')
+  assert.equal(gaps.length, blanks.length)
+  assert.ok(gaps.every(gap => gap.tone === 'blank' && gap.width >= BLANK_MIN))
+  const hand = items.filter(item => item.type === 'hand')
+  const printed = hand.filter(item => item.ink === 'dark').map(item => item.text).join(' ')
+  const once = index => words.filter(word => word.core === words[index].core).length === 1
+  for (const index of blanks.filter(once)) assert.ok(!new RegExp(`\\b${words[index].core}\\b`, 'u').test(printed), `blank printed: ${words[index].core}`)
+  assert.deepEqual(hand.filter(item => item.ink === 'grey').map(item => item.text), blanks.map(index => words[index].core[0]))
+  const picks = items.filter(item => item.type === 'word')
+  assert.equal(picks.length, words.length)
+  assert.deepEqual(picks.filter(item => item.blank).map(item => item.index), blanks)
+  assertInColumn(items)
+  const html = renderCopybookPagesHtml(layout)
+  assert.ok(html.includes(`data-cb-blanks="${blanks.length}"`))
+  assert.ok(!html.includes('type="word"') && !html.includes('data-index'))
+}
+
+// 好句逐句练: per chosen sentence 范字 rows (dark), optional 描 rows, as many
+// blank rows, a number in the margin; long sentences break at sense groups.
+{
+  const measure = text => text.length
+  assert.deepEqual(wrapSenseGroups('Since you taught us so much, we would be honoured if you could join us', 42, measure),
+    ['Since you taught us so much,', 'we would be honoured if you could join us'])
+  for (const steps of ['model', 'modelTrace']) {
+    const layout = layoutCopybook(recipeWith(createCopybookBlock('s', { text: essay, layout: 'sentences', picks: [1], steps })))
+    const items = layout.pages.flatMap(page => page.items)
+    const rows = items.filter(item => item.type === 'rule').length
+    const model = items.filter(item => item.type === 'hand' && item.ink === 'dark').length
+    const trace = items.filter(item => item.type === 'hand' && item.ink === 'grey').length
+    assert.ok(model >= 2)
+    assert.equal(trace, steps === 'modelTrace' ? model : 0)
+    assert.equal(rows, model * (steps === 'modelTrace' ? 3 : 2))
+    assert.deepEqual(items.filter(item => item.role === 'number').map(item => item.text), ['1'])
+    assertInColumn(items)
+  }
+  const all = layoutCopybook(recipeWith(createCopybookBlock('s', { text: essay, layout: 'sentences' })))
+  assert.equal(all.pages.flatMap(page => page.items).filter(item => item.role === 'number').length, copybookSentences(essay).length)
+}
+
+// 渐隐: 全描, then every other word in the lighter ink with the others left
+// as faint gaps at exactly their place in the first pass, then blank rows.
+{
+  const sentence = 'The quick brown fox jumps over the lazy dog.'
+  const layout = layoutCopybook(recipeWith(createCopybookBlock('f', { text: sentence, layout: 'fade', ink: 'red' })))
+  const items = layout.pages[0].items
+  assert.equal(items.filter(item => item.type === 'rule').length, 3)
+  const full = items.find(item => item.ink === 'red')
+  const faint = items.filter(item => item.ink === 'redFaint')
+  assert.deepEqual(faint.map(item => item.text), ['The', 'brown', 'jumps', 'the', 'dog.'])
+  const holes = items.filter(item => item.type === 'gap')
+  assert.ok(holes.every(hole => hole.tone === 'faint'))
+  assert.equal(holes.length, 4)
+  // Same x as in the full line: "The quick" → "brown" starts where it did.
+  const size = full.size
+  const xOf = word => full.x + textWidthEm(sentence.slice(0, sentence.indexOf(word)), 'hand') * size
+  for (const item of faint.slice(1)) assert.ok(Math.abs(item.x - xOf(item.text.replace(/\.$/u, ''))) < 1e-9, item.text)
+  assert.ok(Math.abs(holes[0].x - xOf('quick')) < 1e-9)
+}
+
+// 限时抄写: the first page of a session gets the strip and body starts below
+// it; 抄写 and 临摹 lines carry running word counts in the right margin.
+{
+  const layout = layoutCopybook({
+    ...recipeWith(createCopybookBlock('w', { text: essay, layout: 'write' }), createCopybookBlock('k', { text: 'Never give up.', layout: 'copy' })),
+    paper: { timer: { minutes: 15 } },
+  })
+  assert.deepEqual(layout.pages[0].timer, { minutes: 15, words: copybookWords(essay).length + 3 })
+  const ticks = layout.pages[0].items.filter(item => item.role === 'tick').map(item => Number(item.text))
+  assert.equal(ticks.at(-2), copybookWords(essay).length)
+  assert.equal(ticks.at(-1), 3)
+  assert.ok(ticks.every(tick => tick > 0))
+  assert.ok(Math.min(...layout.pages[0].items.map(item => item.y)) >= COPYBOOK_PAGE.bodyTop + COPYBOOK_PAGE.timerStrip - 0.01)
+  const html = renderCopybookPagesHtml(layout)
+  assert.ok(html.includes('限时 15 分钟') && html.includes('data-copybook-timer'))
+  const untimed = layoutCopybook(recipeWith(createCopybookBlock('w', { text: essay, layout: 'write' })))
+  assert.ok(!untimed.pages[0].items.some(item => item.role === 'tick'))
+}
+
+// 一周练字册: each day starts a page, its header names the day; a block
+// without a day stays with the day before.
+{
+  const day = (id, value) => createCopybookBlock(id, { text: 'Practice makes perfect.', layout: 'trace', day: value })
+  const layout = layoutCopybook({ ...recipeWith(day('a', 1), day('b', null), day('c', 3), day('d', 5)), paper: { week: true } })
+  assert.deepEqual(layout.pages.map(page => page.day), [1, 3, 5])
+  assert.deepEqual(layout.pages.map(page => page.blocks.map(extent => extent.blockId)), [['a', 'b'], ['c'], ['d']])
+  assert.ok(renderCopybookPagesHtml(layout).includes('周三'))
+  const sheet = layoutCopybook(recipeWith(day('a', 1), day('c', 3)))
+  assert.equal(sheet.pageCount, 1)
+}
+
+// A3 对折: pages pad to a multiple of 4 and pair for saddle stitching.
+{
+  assert.deepEqual(bookletSides(5), { total: 8, sides: [[8, 1], [2, 7], [6, 3], [4, 5]] })
+  assert.deepEqual(bookletSides(1).sides, [[4, 1], [2, 3]])
+  for (let n = 1; n <= 13; n += 1) {
+    const { total, sides } = bookletSides(n)
+    assert.equal(total % 4, 0)
+    assert.deepEqual(sides.flat().sort((x, y) => x - y), Array.from({ length: total }, (_, i) => i + 1))
+    sides.forEach(([left, right]) => assert.equal(left + right, total + 1))
+  }
+  const recipe = { ...recipeWith(...[1, 2, 3, 4, 5].map(d => createCopybookBlock(`d${d}`, { text: essay, layout: 'trace', day: d }))), paper: { week: true, fold: 'a3' } }
+  const layout = layoutCopybook(recipe)
+  assert.equal(layout.pageCount, 5)
+  assert.equal(layout.printPageCount, 8)
+  const doc = renderCopybookDocumentHtml(recipe, { students: [{ id: 's1', displayName: 'A' }, { id: 's2', displayName: 'B' }] })
+  assert.ok(doc.includes('@page { size: A3 landscape; margin: 0; }'))
+  assert.equal(doc.match(/class="workshop-print-page/gu).length, 16)
+  assert.equal(doc.match(/class="cb-a3"/gu).length, 8)
+  assert.equal(doc.match(/data-copybook-blank/gu).length, 6)
+  // The server checks the printed page count, blank pages included.
+  assert.deepEqual(planCopybookPdf({ layout, students: [{}, {}] }), { pagesPerCopy: 8, copies: 2, totalPages: 16 })
+  assert.equal(planCopybookPdf({ layout: layoutCopybook(recipeWith(createCopybookBlock('x', { text: 'hi' }))), students: [] }).pagesPerCopy, 1)
 }
 
 console.log('verify-copybook-layout: ok')

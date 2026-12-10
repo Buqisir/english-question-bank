@@ -398,3 +398,39 @@
   align-items: center;
   gap: var(--eqb-space-1);
 }
+
+/* 挖空：选中段的每个词是一个按钮，点了挖掉或补回。只在电脑上出现。 */
+.copybook-word-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color var(--motion-state);
+}
+
+.copybook-word-hit:hover {
+  background: color-mix(in srgb, var(--eqb-color-accent) 14%, transparent);
+}
+
+.copybook-word-hit[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--eqb-color-accent) 8%, transparent);
+}
+
+.copybook-word-hit:focus-visible {
+  outline: 2px solid var(--eqb-color-accent);
+  outline-offset: 1px;
+}
+
+/* 手机上点词挖空的一串词、练哪几句：可滚动，不把面板撑满。 */
+.copybook-word-chips,
+.copybook-sentence-chips {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.copybook-sentence-chips .eqb-chip {
+  max-width: 100%;
+}

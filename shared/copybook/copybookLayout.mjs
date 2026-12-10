@@ -19,7 +19,7 @@ import {
   NATIONAL_LINE_PITCH,
 } from '../answer-sheet/answerSheetLayout.mjs'
 import { COPYBOOK_FONT_METRICS } from './copybookMetrics.mjs'
-import { validateCopybookRecipe } from './copybookRecipe.mjs'
+import { copybookSentences, copybookWords, validateCopybookRecipe } from './copybookRecipe.mjs'
 
 const sheetColumn = ANSWER_SHEET_LAYOUTS.guangdong
 
@@ -39,7 +39,18 @@ export const COPYBOOK_PAGE = Object.freeze({
   serifSize: 3.7,
   serifLineHeight: 5.9,
   serifToRows: 1.5,
+  // 限时抄写: the strip under the header on a session's first page.
+  timerStrip: 9,
+  // Gap between two sentences' groups in 好句逐句练 and 渐隐.
+  sentenceGap: 2.5,
+  // Margin numbers (sentence ①, word-count ticks) and their size.
+  marginSize: 2.6,
 })
+
+// 挖空: a blank is wider than the printed word, since a student's hand runs
+// wider than the model's; never narrower than BLANK_MIN mm.
+export const BLANK_STRETCH = 1.3
+export const BLANK_MIN = 9
 
 // Row pitch (mm) per size step; 答题卡默写 takes the answer sheet's pitch.
 export const COPYBOOK_PITCH = Object.freeze({ exam: GUANGDONG_LINE_PITCH, standard: 10, large: 13 })
@@ -193,8 +204,145 @@ export function blockLineCount(block) {
   return block.lines ?? autoLineCount(block)
 }
 
+// Words that open a sense group (意群): a long sentence in 好句逐句练 or 渐隐
+// prefers to break before one of these, or after , ; : , rather than
+// wherever the line happens to fill.
+const GROUP_OPENERS = new Set(['and', 'but', 'or', 'so', 'yet', 'because', 'although', 'though', 'while', 'when', 'whenever', 'where', 'which', 'who', 'whom', 'whose', 'that', 'if', 'unless', 'since', 'as', 'before', 'after', 'until', 'than', 'whether', 'to', 'not'])
+// Breaking earlier than this share of the line is worse than a plain break.
+const GROUP_MIN_FILL = 0.6
+
+export function wrapSenseGroups(text, maxWidth, measure) {
+  const greedy = wrapText(text, maxWidth, measure)
+  if (greedy.length < 2) return greedy
+  const words = String(text).split(/\s+/u).filter(Boolean)
+  if (words.some(word => /[⺀-￯]/u.test(word) || measure(word) > maxWidth)) return greedy
+  const lines = []
+  let at = 0
+  while (at < words.length) {
+    let end = at
+    while (end < words.length && measure(words.slice(at, end + 1).join(' ')) <= maxWidth) end += 1
+    if (end >= words.length) {
+      lines.push(words.slice(at).join(' '))
+      break
+    }
+    // Look back from the fill point for a sense-group edge.
+    let cut = end
+    for (let k = end; k > at + 1; k -= 1) {
+      if (measure(words.slice(at, k).join(' ')) < GROUP_MIN_FILL * maxWidth) break
+      const prev = words[k - 1]
+      const next = words[k].replace(/^[^A-Za-z]+/u, '').toLowerCase()
+      if (/[,;:]["”’)]*$/u.test(prev) || GROUP_OPENERS.has(next)) {
+        cut = k
+        break
+      }
+    }
+    lines.push(words.slice(at, cut).join(' '))
+    at = cut
+  }
+  // Same no-widow rule as wrapText: a lone last word takes the one before it along.
+  const last = lines.length - 1
+  if (last > 0 && !lines[last].includes(' ')) {
+    const before = lines[last - 1].split(' ')
+    const moved = `${before.at(-1)} ${lines[last]}`
+    if (before.length >= 3 && measure(moved) <= maxWidth) {
+      lines[last - 1] = before.slice(0, -1).join(' ')
+      lines[last] = moved
+    }
+  }
+  return lines
+}
+
+// Tokens of one line of hand text with their x offsets (mm from the line
+// start), each word marked with its copybookWords index.
+const CORE = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/su
+
+function tokenize(text, firstIndex = 0) {
+  const tokens = []
+  let index = firstIndex
+  for (const token of String(text).split(' ').filter(Boolean)) {
+    const [, lead, core, trail] = CORE.exec(token)
+    tokens.push({ token, lead, core, trail, index: core ? index : null })
+    if (core) index += 1
+  }
+  return tokens
+}
+
+// A wrapped line as runs of visible text and hidden words. hide(token)
+// says whether a word's core is hidden; hidden cores get width(token) mm.
+// Returns { runs: [{ x, text }], holes: [{ x, width, token }], words: [{ x, width, index }] }.
+function placeTokens(tokens, size, hide, holeWidth) {
+  const em = value => textWidthEm(value, 'hand') * size
+  const runs = []
+  const holes = []
+  const words = []
+  let x = 0
+  let run = null
+  const write = (text) => {
+    if (!text) return
+    if (!run) {
+      // A run never starts with a space: it starts where its first glyph does.
+      const lead = text.match(/^ +/u)?.[0] ?? ''
+      x += em(lead)
+      text = text.slice(lead.length)
+      if (!text) return
+      run = { x, text: '' }
+      runs.push(run)
+    }
+    run.text += text
+    x += em(text)
+  }
+  tokens.forEach((token, position) => {
+    if (position > 0) write(' ')
+    write(token.lead)
+    if (token.index !== null && hide(token)) {
+      const width = holeWidth(token)
+      holes.push({ x, width, token })
+      words.push({ x, width, index: token.index, text: token.core })
+      x += width
+      run = null
+    } else if (token.core) {
+      const start = x
+      write(token.core)
+      if (token.index !== null) words.push({ x: start, width: x - start, index: token.index, text: token.core })
+    }
+    write(token.trail)
+  })
+  for (const each of runs) each.text = each.text.trimEnd()
+  return { runs, holes, words, width: x }
+}
+
+// Lines of 挖空 text: tokens wrapped with blanks at their stretched width.
+function clozeLines(text, size, isBlank, maxWidth) {
+  const em = value => textWidthEm(value, 'hand') * size
+  const blankWidth = token => Math.max(em(token.core) * BLANK_STRETCH, BLANK_MIN)
+  const widthOf = token => em(token.lead) + em(token.trail) + (token.index !== null && isBlank(token.index) ? blankWidth(token) : em(token.core))
+  const lines = []
+  let index = 0
+  for (const paragraph of String(text).split('\n')) {
+    if (!paragraph.trim()) continue
+    const tokens = tokenize(paragraph.trim().replace(/\s+/gu, ' '), index)
+    index += tokens.filter(token => token.index !== null).length
+    let line = []
+    let width = 0
+    for (const token of tokens) {
+      const w = widthOf(token)
+      const next = line.length ? width + em(' ') + w : w
+      if (line.length && next > maxWidth) {
+        lines.push(line)
+        line = [token]
+        width = w
+      } else {
+        line.push(token)
+        width = next
+      }
+    }
+    if (line.length) lines.push(line)
+  }
+  return { lines, blankWidth }
+}
+
 // A unit is the smallest piece that never splits across pages.
-function blockUnits(block) {
+function blockUnits(block, context = {}) {
   const pitch = blockPitch(block)
   const rule = blockRule(block)
   const size = pitch * HAND_SIZE_RATIO
@@ -206,12 +354,101 @@ function blockUnits(block) {
   })
   const units = []
 
+  const tick = (dy, count) => context.ticks ? [{
+    type: 'serif', dy: dy + guideLines(rule, pitch).solid[0] - baselineOffset('serif', COPYBOOK_PAGE.marginSize, COPYBOOK_PAGE.marginSize),
+    x: x + COPYBOOK_PAGE.contentWidth + 1.2, text: String(count), italic: false,
+    size: COPYBOOK_PAGE.marginSize, lineHeight: COPYBOOK_PAGE.marginSize, role: 'tick',
+  }] : []
+  const countWords = text => copybookWords(text).length
+
+  if (block.layout === 'cloze') {
+    // 挖空默写: the text in dark hand with the chosen words left as blanks
+    // on the guide (a darker stroke on the baseline); 首字母 prints the
+    // word's first letter in trace ink at the blank's start.
+    const blanks = new Set(block.blanks)
+    const { lines, blankWidth } = clozeLines(block.text, size, index => blanks.has(index), handWidth())
+    const baseline = guideLines(rule, pitch).solid[0]
+    for (const tokens of lines) {
+      const placed = placeTokens(tokens, size, token => blanks.has(token.index), blankWidth)
+      const items = ruleRow(0, placed.runs.map(run => ({ ...handText(0, run.text, 'dark'), x: x + HAND_INSET + run.x })))
+      for (const hole of placed.holes) {
+        items.push({ type: 'gap', dy: baseline, x: x + HAND_INSET + hole.x, width: hole.width, tone: 'blank' })
+        if (block.hint === 'first') items.push({ ...handText(0, Array.from(hole.token.core)[0], block.ink), x: x + HAND_INSET + hole.x + 0.6 })
+      }
+      for (const word of placed.words) {
+        items.push({ type: 'word', dy: 0, x: x + HAND_INSET + word.x, width: word.width, height: pitch, index: word.index, text: word.text, blank: blanks.has(word.index) })
+      }
+      units.push({ height: pitch, items })
+    }
+    if (!lines.length) units.push({ height: pitch, items: ruleRow(0) })
+    return units
+  }
+
+  if (block.layout === 'sentences' || block.layout === 'fade') {
+    const sentences = copybookSentences(block.text)
+    // picks lists the sentences to practise; none (null or empty) means all.
+    const picked = block.picks?.length ? new Set(block.picks) : null
+    const chosen = sentences.map((text, index) => ({ text, index })).filter(each => !picked || picked.has(each.index))
+    const measure = value => textWidthEm(value, 'hand') * size
+    const baseline = guideLines(rule, pitch).solid[0]
+    let words = 0
+    chosen.forEach((sentence, order) => {
+      const lines = wrapSenseGroups(sentence.text, handWidth(), measure)
+      const rows = []
+      const row = (extra = []) => rows.push(ruleRow(rows.length * pitch, extra))
+      if (block.layout === 'sentences') {
+        // 好句逐句练: 范字 (dark), optionally 描一遍, then as many blank rows.
+        lines.forEach((text, line) => {
+          words += countWords(text)
+          row([handText(rows.length * pitch, text, 'dark'), ...(line === lines.length - 1 ? tick(rows.length * pitch, words) : [])])
+        })
+        if (block.steps === 'modelTrace') for (const text of lines) row([handText(rows.length * pitch, text, block.ink)])
+        for (const _ of lines) row()
+      } else {
+        // 渐隐: 全描, then every other word (淡一档) with the rest left as
+        // gaps at the same place, then blank rows: the scaffold comes off.
+        for (const text of lines) row([handText(rows.length * pitch, text, block.ink)])
+        let index = 0
+        for (const text of lines) {
+          const tokens = tokenize(text, index)
+          index += tokens.filter(token => token.index !== null).length
+          const placed = placeTokens(tokens, size, token => token.index % 2 === 1, token => textWidthEm(token.core, 'hand') * size)
+          const dy = rows.length * pitch
+          row([
+            ...placed.runs.map(run => ({ ...handText(dy, run.text, `${block.ink}Faint`), x: x + HAND_INSET + run.x })),
+            ...placed.holes.map(hole => ({ type: 'gap', dy: dy + baseline, x: x + HAND_INSET + hole.x, width: hole.width, tone: 'faint' })),
+          ])
+        }
+        for (const _ of lines) row()
+      }
+      const items = rows.flat()
+      items.push({
+        type: 'serif', dy: baseline - baselineOffset('serif', COPYBOOK_PAGE.marginSize, COPYBOOK_PAGE.marginSize),
+        x: x - 6, text: String(order + 1), italic: false, size: COPYBOOK_PAGE.marginSize, lineHeight: COPYBOOK_PAGE.marginSize, role: 'number',
+      })
+      const height = rows.length * pitch
+      const gap = order < chosen.length - 1 ? COPYBOOK_PAGE.sentenceGap : 0
+      // One sentence's rows stay together unless they alone outgrow a page.
+      if (height <= COPYBOOK_PAGE.bodyBottom - COPYBOOK_PAGE.bodyTop - COPYBOOK_PAGE.timerStrip) {
+        units.push({ height: height + gap, items })
+      } else {
+        rows.forEach((each, at) => units.push({ height: pitch, items: each.map(item => ({ ...item, dy: item.dy - at * pitch })) }))
+      }
+    })
+    if (!chosen.length) units.push({ height: pitch, items: ruleRow(0) })
+    return units
+  }
+
   if (block.layout === 'trace' || block.layout === 'copy') {
     const ink = block.layout === 'trace' ? block.ink : 'dark'
     const lines = handLines(block.text, pitch)
+    let words = 0
     for (const text of lines) {
       if (block.layout === 'trace') units.push({ height: pitch, items: ruleRow(0, [handText(0, text, ink)]) })
-      else units.push({ height: 2 * pitch, items: [...ruleRow(0, [handText(0, text, ink)]), ...ruleRow(pitch)] })
+      else {
+        words += countWords(text)
+        units.push({ height: 2 * pitch, items: [...ruleRow(0, [handText(0, text, ink), ...tick(0, words)]), ...ruleRow(pitch)] })
+      }
     }
     if (!lines.length) units.push({ height: pitch, items: ruleRow(0) })
     return units
@@ -220,8 +457,18 @@ function blockUnits(block) {
   // 抄写: the printed text, then blank rows. 默写: the prompt, then answer-sheet
   // rows with the opening words (续写 starter) printed on the first rows.
   const printed = block.layout === 'write' ? serifLines(block.text) : block.prompt ? serifLines(block.prompt) : []
+  let printedWords = 0
   for (const text of printed) {
-    units.push({ height: COPYBOOK_PAGE.serifLineHeight, items: [serifText(0, text)] })
+    const items = [serifText(0, text)]
+    if (block.layout === 'write' && context.ticks) {
+      printedWords += countWords(text)
+      items.push({
+        type: 'serif', dy: baselineOffset('serif', COPYBOOK_PAGE.serifSize, COPYBOOK_PAGE.serifLineHeight) - baselineOffset('serif', COPYBOOK_PAGE.marginSize, COPYBOOK_PAGE.marginSize),
+        x: x + COPYBOOK_PAGE.contentWidth + 1.2, text: String(printedWords), italic: false,
+        size: COPYBOOK_PAGE.marginSize, lineHeight: COPYBOOK_PAGE.marginSize, role: 'tick',
+      })
+    }
+    units.push({ height: COPYBOOK_PAGE.serifLineHeight, items })
   }
   const starter = block.layout === 'recall' && block.starter ? serifLines(block.starter, true) : []
   const count = Math.max(blockLineCount(block), starter.length)
@@ -269,25 +516,74 @@ export class CopybookRecipeError extends Error {
   }
 }
 
+// Words a student copies in a timed session (限时抄写's 共 N 词): the text of
+// the blocks whose job is copying it out (抄写, 临摹, 好句逐句练).
+function copiedWords(block) {
+  if (block.layout === 'write' || block.layout === 'copy') return copybookWords(block.text).length
+  if (block.layout === 'sentences') {
+    const picked = block.picks?.length ? new Set(block.picks) : null
+    return copybookSentences(block.text).filter((_, index) => !picked || picked.has(index))
+      .reduce((sum, text) => sum + copybookWords(text).length, 0)
+  }
+  return 0
+}
+
+// 一周练字册: each block's day; a block without one stays on the day before.
+export function blockDays(recipe) {
+  let day = 1
+  return recipe.blocks.map((block) => {
+    if (recipe.paper.week && block.day) day = block.day
+    return recipe.paper.week ? day : null
+  })
+}
+
+// A3 对折小册 (saddle stitch): the copy's A4 pages, padded with blank pages
+// at the end to a multiple of four, go two to an A3 side. Sheet i carries
+// (n−2i, 2i+1) on its front and (2i+2, n−2i−1) on its back, 1-based; print
+// both sides, flipping on the short edge, then fold the stack in half.
+export function bookletSides(pageCount) {
+  const total = Math.max(4, Math.ceil(pageCount / 4) * 4)
+  const sides = []
+  for (let sheet = 0; sheet < total / 4; sheet += 1) {
+    sides.push([total - 2 * sheet, 2 * sheet + 1])
+    sides.push([2 * sheet + 2, total - 2 * sheet - 1])
+  }
+  return { total, sides }
+}
+
 export function layoutCopybook(input, { preview = false } = {}) {
   const { recipe, errors } = validateCopybookRecipe(input)
   if (errors.length && !preview) throw new CopybookRecipeError(errors)
+  const { paper } = recipe
+  const days = blockDays(recipe)
   const pages = []
   let page = null
   let y = 0
-  const newPage = () => {
-    page = { number: pages.length + 1, items: [], blocks: [] }
+  // A session is what one sitting covers: the whole copybook, or one day of
+  // 一周练字册. Its first page carries the day and the 限时 strip.
+  const newPage = (sessionStart = false, day = null, words = 0) => {
+    page = { number: pages.length + 1, items: [], blocks: [], day, timer: null }
     pages.push(page)
     y = COPYBOOK_PAGE.bodyTop
+    if (sessionStart && paper.timer) {
+      page.timer = { minutes: paper.timer.minutes, words }
+      y += COPYBOOK_PAGE.timerStrip
+    }
   }
-  newPage()
-  for (const block of recipe.blocks) {
-    const units = blockUnits(block)
+  let currentDay
+  recipe.blocks.forEach((block, index) => {
+    const day = days[index]
+    if (!page || day !== currentDay) {
+      currentDay = day
+      const words = recipe.blocks.filter((_, at) => days[at] === day).reduce((sum, each) => sum + copiedWords(each), 0)
+      newPage(true, day, words)
+    }
+    const units = blockUnits(block, { ticks: Boolean(paper.timer) })
     let extent = null
     if (page.items.length) y += COPYBOOK_PAGE.blockGap
     for (const unit of units) {
-      if (y + unit.height > COPYBOOK_PAGE.bodyBottom + 0.01 && y > COPYBOOK_PAGE.bodyTop) {
-        newPage()
+      if (y + unit.height > COPYBOOK_PAGE.bodyBottom + 0.01 && page.items.length) {
+        newPage(false, day)
         extent = null
       }
       if (!extent) {
@@ -301,7 +597,9 @@ export function layoutCopybook(input, { preview = false } = {}) {
       y += unit.height
       extent.bottom = y
     }
-  }
+  })
+  if (!page) newPage(true, paper.week ? 1 : null, 0)
   for (const each of pages) each.count = pages.length
-  return { recipe, pages, pageCount: pages.length, errors }
+  const printPageCount = paper.fold === 'a3' ? bookletSides(pages.length).total : pages.length
+  return { recipe, pages, pageCount: pages.length, printPageCount, errors }
 }

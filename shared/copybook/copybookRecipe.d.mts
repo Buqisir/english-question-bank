@@ -1,4 +1,7 @@
-export type CopybookLayoutKind = 'trace' | 'copy' | 'write' | 'recall'
+export type CopybookLayoutKind = 'trace' | 'copy' | 'write' | 'recall' | 'cloze' | 'sentences' | 'fade'
+export type CopybookHint = 'none' | 'first'
+export type CopybookSteps = 'model' | 'modelTrace'
+export type CopybookFold = 'none' | 'a3'
 export type CopybookRule = 'four' | 'single'
 export type CopybookSize = 'exam' | 'standard' | 'large'
 export type CopybookInk = 'grey' | 'red'
@@ -31,19 +34,40 @@ export interface CopybookBlock {
   sheet: CopybookSheet
   prompt: string
   starter: string
+  /** 挖空: word indexes (copybookWords) left blank. */
+  blanks: number[]
+  hint: CopybookHint
+  /** Answer positions of 填好答案的全文 (bank thread), word indexes. */
+  answerWords: number[]
+  /** 好句逐句练 / 渐隐: sentence indexes to practise; null or empty = all. */
+  picks: number[] | null
+  steps: CopybookSteps
+  /** 一周练字册: 1 = 周一 … 7 = 周日; null = same day as the block before. */
+  day: number | null
 }
 
 export interface CopybookRecipe {
-  schemaVersion: 1
+  schemaVersion: 2
   tool: 'copybook'
   title: string
-  paper: { size: 'A4'; font: CopybookFont; nameField: CopybookNameField }
+  paper: {
+    size: 'A4'; font: CopybookFont; nameField: CopybookNameField
+    /** 限时抄写: null = off; minutes null = only record the time taken. */
+    timer: { minutes: number | null } | null
+    week: boolean
+    fold: CopybookFold
+  }
   blocks: CopybookBlock[]
   roster?: { studentIds: string[] }
 }
 
 export const COPYBOOK_TOOL: 'copybook'
-export const COPYBOOK_SCHEMA_VERSION: 1
+export const COPYBOOK_SCHEMA_VERSION: 2
+export const COPYBOOK_READABLE_VERSIONS: readonly number[]
+export const COPYBOOK_HINTS: readonly CopybookHint[]
+export const COPYBOOK_STEPS: readonly CopybookSteps[]
+export const COPYBOOK_FOLDS: readonly CopybookFold[]
+export const COPYBOOK_DAY_NAMES: readonly string[]
 export const COPYBOOK_LAYOUTS: readonly CopybookLayoutKind[]
 export const COPYBOOK_RULES: readonly CopybookRule[]
 export const COPYBOOK_SIZES: readonly CopybookSize[]
@@ -55,6 +79,7 @@ export const COPYBOOK_SOURCE_PARTS: readonly CopybookSourcePart[]
 export const COPYBOOK_LIMITS: Readonly<{
   title: number; blocks: number; blockText: number; totalText: number; prompt: number
   starter: number; label: number; minLines: number; maxLines: number; roster: number
+  wordIndex: number; picks: number; minMinutes: number; maxMinutes: number
 }>
 
 export function defaultCopybookRecipe(title?: string): CopybookRecipe
@@ -64,3 +89,9 @@ export function validateCopybookRecipe(raw: unknown): { ok: boolean; recipe: Cop
 
 /** Paper text for a copybook: drops Chinese glosses, adds a missing space after punctuation, keeps every other character. */
 export function cleanPaperSourceText(value: unknown): string
+
+export interface CopybookWord { index: number; token: string; lead: string; core: string; trail: string; start: number; end: number }
+/** Words of a text as 挖空 counts them (whitespace tokens with a letter or digit). */
+export function copybookWords(text: unknown): CopybookWord[]
+/** Sentences of a text (rule-based; every input line is a boundary too). */
+export function copybookSentences(text: unknown): string[]

@@ -46,7 +46,9 @@ export class CopybookPdfError extends Error {
 
 // Refuses before any rendering work when the request would exceed the limits.
 export function planCopybookPdf({ layout, students }) {
-  const pagesPerCopy = Number.isInteger(layout?.pageCount) ? layout.pageCount : 0
+  // A3 对折 pads each copy to a multiple of four A4 faces (blank pages count).
+  const printed = Number.isInteger(layout?.printPageCount) ? layout.printPageCount : layout?.pageCount
+  const pagesPerCopy = Number.isInteger(printed) && layout?.pageCount > 0 ? printed : 0
   if (pagesPerCopy < 1) throw new CopybookPdfError('字帖还没有内容。', 400, 'copybook_empty')
   if (students.length > COPYBOOK_MAX_STUDENTS) {
     throw new CopybookPdfError(`每人一张一次最多 ${COPYBOOK_MAX_STUDENTS} 人。`, 400, 'copybook_too_many_students')
