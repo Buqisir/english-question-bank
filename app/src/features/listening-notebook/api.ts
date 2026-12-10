@@ -153,7 +153,7 @@ export async function reviewSharedNotebook(shareId: string, items: { itemId: str
 }
 
 // 听力「再练同类」（Spec v2 第一刀）：核对时记作答，按错题推同类材料。
-export type AttemptItem = AddQuestion & { choice: string | null; marked?: boolean }
+export type AttemptItem = AddQuestion & { choice: string | null; marked?: boolean; clientId?: string }
 
 /** 推荐卡片：只有离线快照里的信息，题和录音等学生点开时再取（readSimilarMaterial）。 */
 export type SimilarCard = {
@@ -190,6 +190,7 @@ export type MistakeItem = Source & {
   paperTitle: string | null
   questionNo: number
   stemType: { id: string; label: string } | null
+  contentFp?: string | null
   /** 这道错之后听写过证据句时的错因（第三刀）。 */
   cause: DictationCauseInfo | null
 }
@@ -206,6 +207,9 @@ export type DictationSave = {
   correct: number
   missed: DictationMissed[]
   unknown: string[]
+  /** 客户端 id：重发同一条只记一次（outbox.ts 自动加）。 */
+  clientId?: string
+  occurredAt?: string
 }
 
 /** 听写证据句对照后记一笔；带 id 时改那一笔（对照后再点「不认识」的词）。服务器按高考词表判错因。 */
@@ -239,8 +243,9 @@ export async function readSimilarMaterial(card: SimilarCard, signal?: AbortSigna
   return { ...card, entries: await readMaterialEntries(card.paperId, card.segmentId, signal) }
 }
 
+/** 直接发一批作答（自记错题要结果）。核对后的作答走 outbox.ts 的 sendAttempts，断网能补发。 */
 export async function recordListeningAttempts(items: AttemptItem[]) {
-  return readResponse<{ recorded: number; answeredCorrectly?: string[] }>(await apiFetchKeepingNetworkErrors('/api/listening-attempts', {
+  return readResponse<{ recorded: number; duplicates?: number; answeredCorrectly?: string[] }>(await apiFetchKeepingNetworkErrors('/api/listening-attempts', {
     method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
   }))
 }
@@ -249,4 +254,31 @@ export async function readSimilarMaterials(seed: { paperId: string; questionId: 
   const search = new URLSearchParams({ paperId: seed.paperId, questionId: seed.questionId, mode, focus })
   if (seed.choice) search.set('choice', seed.choice)
   return readResponse<SimilarResult>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations?${search}`, { cache: 'no-store', signal }))
+}
+
+/** 材料进度（底座 A）：键 `${paperId}|${segmentId}`。 */
+export type UnitProgress = {
+  sessions: number
+  attempts: number
+  lastAt: string | null
+  lastTotal: number | null
+  lastWrongs: number | null
+  dictations: number
+  lastDictationAt: string | null
+  listens: number
+}
+
+/** 一本题本里每段材料的进度；items 是题本条目 id → 材料键（没做过的条目不在里面）。 */
+export async function readNotebookProgress(notebookId: string, signal?: AbortSignal) {
+  const search = new URLSearchParams({ notebookId })
+  return readResponse<{ units: Record<string, UnitProgress>; items: Record<string, string> }>(
+    await apiFetchKeepingNetworkErrors(`/api/listening-progress/units?${search}`, { cache: 'no-store', signal }))
+}
+
+export type SkillCell = { key: string; seen: number; wrong: number; score: number }
+
+/** 技能格（设问类型、陷阱、错因），每组按分数从低到高。 */
+export async function readListeningSkills(signal?: AbortSignal) {
+  return readResponse<{ stem: SkillCell[]; trap: SkillCell[]; cause: SkillCell[] }>(
+    await apiFetchKeepingNetworkErrors('/api/listening-skills', { cache: 'no-store', signal }))
 }
