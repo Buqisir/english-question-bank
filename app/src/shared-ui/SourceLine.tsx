@@ -24,9 +24,11 @@ export type SourceLineProps = {
   tag?: ReactNode
   layout?: 'kwic' | 'sentence'
   lang?: string
+  /** 出处后面的操作或小字，比如「本篇 3 处」、加入草稿卷键。 */
+  actions?: ReactNode
 }
 
-export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang = 'en' }: SourceLineProps) {
+export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang = 'en', actions }: SourceLineProps) {
   const [open, setOpen] = useState(false)
   const points = [...text]
   const [from, to] = span ?? [0, 0]
@@ -51,6 +53,7 @@ export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang
       <span className="eqb-source-line-source">
         {tag}
         <ButtonLink size="sm" href={href}>{label}</ButtonLink>
+        {actions}
       </span>
     </div>
   )
