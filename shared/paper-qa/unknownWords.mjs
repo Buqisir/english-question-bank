@@ -1,7 +1,7 @@
 // Misread words in English text (2026-12-10, 獭獭词典第二档「导题质检反哺」). OCR usually
 // misreads one letter: "needz", "beacuse", "rnore". Pure: the caller supplies both word tests.
 //
-//   W3.unknown-word: a lowercase letter-only word of 4+ letters that the full dictionary does not
+//   T8.unknown-word: a lowercase letter-only word of 4+ letters that the full dictionary does not
 //      know, within one edit (substitute, insert, delete, swap two neighbours) of a common form.
 //      A reminder only (level candidate), never a Stop.
 //
@@ -57,7 +57,7 @@ export function checkUnknownWords(text, { isKnown, commonForms, maxSuggestions =
       for (const form of commonForms.get(length) ?? []) if (withinOneEdit(word, form)) suggestions.push(form)
     }
     if (!suggestions.length) continue
-    findings.push({ ruleId: 'W3.unknown-word', level: 'candidate', index: match.index, length: word.length,
+    findings.push({ ruleId: 'T8.unknown-word', level: 'candidate', index: match.index, length: word.length,
       excerpt: excerpt(value, match.index, word.length), word, suggestions: suggestions.slice(0, maxSuggestions),
       message: `「${word}」词典里没有，疑为「${suggestions.slice(0, maxSuggestions).join('」或「')}」的识别错字` })
   }
