@@ -181,33 +181,76 @@ export function normalizeAccountType(value) {
   return isAccountTypeKey(value) ? value : FALLBACK_ACCOUNT_TYPE
 }
 
-// 管理台以后会让 Owner 在默认包上做调整（加能力、减能力、改额度）。这里只定形状。
-// 语义：remove 只改这个包「自己列出」的能力。被 includes 的包照样带进它们的能力和额度，
-// 所以从 teacher 里 remove export.pdf 不会让老师失去它（student_plus 里也有），额度会落回
-// 被包含包里的数字。要让某类账号整个失去一项能力，要么从每个相关包里都去掉，要么发 deny 授权。
-// packOverrides = { [packKey]: { add?: string[], remove?: string[], limits?: { [limitKey]: number|null } } }
-// 读取和存储由管理台那条线负责；本函数只负责把它盖在默认值上。不认识的键忽略。
-export function resolvePacks(packOverrides = null) {
-  const resolved = {}
-  for (const [key, pack] of Object.entries(CAPABILITY_PACKS)) {
-    const override = packOverrides && Object.hasOwn(packOverrides, key) ? packOverrides[key] : null
-    const capabilities = new Set(pack.capabilities)
-    const limits = { ...pack.limits }
-    if (override) {
-      for (const capability of override.add || []) if (isCapabilityKey(capability)) capabilities.add(capability)
-      for (const capability of override.remove || []) {
-        if (!LOCKED_CAPABILITY_KEYS.includes(capability)) capabilities.delete(capability)
+/** 每项能力最多挂一个额度；capability → limitKey。 */
+export const LIMIT_OF_CAPABILITY = Object.freeze(Object.fromEntries(
+  Object.entries(LIMITS).map(([limitKey, definition]) => [definition.capability, limitKey]),
+))
+
+/**
+ * 包调整的唯一语义（ADR-0030 第 1 条「包调整」）。服务器每次请求算能力、管理台算矩阵都只用这一个函数。
+ *
+ * adjustments = { [packKey]: { [capability]: { has: boolean, limit: number|null } } }
+ *   按格子存：某个包的某项能力被 Owner 改成 有（带额度，null = 不限）或 无；没写的格子跟随上游。
+ *
+ * 先把每个包按 includes 展开（继承来的能力并进来，额度取最宽），再把这个包自己的调整盖在展开结果上，
+ * 所以「无」能关掉继承来的能力；下游包再从改过的结果继承。输出是平的包（includes: []），
+ * 直接交给 computeAccountAccess({ packs })。没有任何调整时，算出来的能力和额度与按 includes 现算的默认包
+ * 逐组合相同（verify-capability-table 守着）。底线能力去不掉，不认识的包、能力、内部包的调整忽略。
+ */
+export function flattenPacks(adjustments = {}) {
+  const flat = {}
+  const visit = (key, trail = new Set()) => {
+    if (flat[key]) return flat[key]
+    if (trail.has(key)) throw new Error(`能力包 includes 成环：${key}`)
+    trail.add(key)
+    const pack = CAPABILITY_PACKS[key]
+    const capabilities = new Set()
+    const limits = {}
+    // 继承：先并入 includes 展开后的结果；额度取给了这项能力的包里最宽的（null = 不限）。
+    const inherited = pack.includes.map(included => visit(included, trail))
+    for (const parent of inherited) for (const capability of parent.capabilities) capabilities.add(capability)
+    for (const [limitKey, definition] of Object.entries(LIMITS)) {
+      let value
+      for (const parent of inherited) {
+        if (!parent.capabilities.has(definition.capability)) continue
+        const parentValue = Object.hasOwn(parent.limits, limitKey) ? parent.limits[limitKey] : null
+        value = value === null || parentValue === null ? null : Math.max(value ?? 0, parentValue)
       }
-      for (const [limitKey, value] of Object.entries(override.limits || {})) {
-        if (!Object.hasOwn(LIMITS, limitKey)) continue
-        if (value === null) limits[limitKey] = null
-        else if (Number.isSafeInteger(value) && value >= 0) limits[limitKey] = value
+      if (value !== undefined) limits[limitKey] = value
+    }
+    // 包自己列的能力：额度写在包里就用包里的数，没写 = 不限；继承来的更宽时以宽的为准。
+    for (const capability of pack.capabilities) {
+      capabilities.add(capability)
+      const limitKey = LIMIT_OF_CAPABILITY[capability]
+      if (!limitKey) continue
+      const own = Object.hasOwn(pack.limits, limitKey) ? pack.limits[limitKey] : null
+      const parentValue = Object.hasOwn(limits, limitKey) ? limits[limitKey] : undefined
+      limits[limitKey] = parentValue === undefined ? own : (parentValue === null || own === null ? null : Math.max(parentValue, own))
+    }
+    // Owner 的调整盖在最上面：有 = 加上并用给定额度；无 = 去掉（连继承来的一起）。内部包不接受调整。
+    const own = key === 'internal' || !adjustments || !Object.hasOwn(adjustments, key) ? {} : adjustments[key]
+    for (const [capability, value] of Object.entries(own || {})) {
+      if (LOCKED_CAPABILITY_KEYS.includes(capability) || !isCapabilityKey(capability) || !value) continue
+      const limitKey = LIMIT_OF_CAPABILITY[capability]
+      if (value.has) {
+        capabilities.add(capability)
+        if (limitKey) {
+          const limit = value.limit
+          limits[limitKey] = Number.isSafeInteger(limit) && limit >= 0 ? limit : null
+        }
+      } else {
+        capabilities.delete(capability)
+        if (limitKey) delete limits[limitKey]
       }
     }
-    resolved[key] = { includes: pack.includes, capabilities, limits }
+    flat[key] = { includes: [], capabilities, limits }
+    return flat[key]
   }
-  return resolved
+  for (const key of Object.keys(CAPABILITY_PACKS)) visit(key)
+  return flat
 }
+
+let defaultFlatPacks = null
 
 function expandPack(packs, key, out, seen = new Set()) {
   if (seen.has(key) || !Object.hasOwn(packs, key)) return
@@ -291,8 +334,8 @@ function allAccess(accountType) {
  * - role 'owner'（真人）：全部能力、不限额（和今天 Owner 什么都能用一致）。
  * - accountKind 'import_agent'：一项都没有。
  * - 底线能力（locked）总是给。
- * - packs：已经盖好调整的包（resolvePacks 的输出形状）。管理台那条线在外面算好传进来；
- *   不传就用 packOverrides 现盖，再不传就是文件里的默认包。
+ * - packs：flattenPacks(调整) 的结果；服务器从用户库读调整后算好传进来，不传 = 没有调整的默认包。
+ *   带 includes 的包形状也接受（按 includes 展开），只供测试对照默认语义用。
  * - 额度：每个额度取所有「给了这项能力的包」里最宽的值，任一包不限即不限。
  *   单项授权给的能力不带额度数字，按不限算。
  */
@@ -302,14 +345,13 @@ export function computeAccountAccess({
   accountType,
   grants = [],
   now = Date.now(),
-  packOverrides = null,
   packs = null,
 } = {}) {
   const type = normalizeAccountType(accountType)
   if (accountKind === 'import_agent') return { accountType: type, capabilities: [], limits: {} }
   if (role === 'owner') return allAccess(type)
 
-  const packSet = packs || resolvePacks(packOverrides)
+  const packSet = packs || (defaultFlatPacks ||= flattenPacks({}))
   const contributors = []
   expandPack(packSet, ACCOUNT_TYPES[type].pack, contributors)
   const singles = new Set()

@@ -1,0 +1,57 @@
+/* 管理台「能力表」（CapabilityTable.tsx）。表格本身归 shared-ui/Table；这里只排工具条、格子里的字、浮层、改动记录、查账号。 */
+.capability-table { display: grid; gap: var(--eqb-space-3); margin-top: var(--eqb-space-4); font-size: 13px; color: var(--eqb-color-text); }
+.capability-table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-2); }
+.capability-table-toolbar-spacer { flex: 1; }
+/* 表在桌面上最高占一屏少一点，表头吸顶；手机上照样横滚。 */
+.capability-table-frame { max-height: min(72vh, 900px); }
+.capability-table-name { min-width: 200px; max-width: 280px; }
+.capability-table-label { display: block; }
+.capability-table-name code { display: block; color: var(--eqb-color-text-muted); font-size: 11px; font-weight: 400; }
+.capability-table-empty { color: var(--eqb-color-text-muted); }
+
+/* 格子里的字：有 = 墨，无 = 淡墨（白底 5.6:1，过 4.5）；经 includes 带来的不另上色，只有「Owner 改过」用点睛色小点区分
+ * （Strapi 的「有自定条件」点；规划线程验收 2026-12-10：少一层视觉编码）。 */
+.capability-cell { position: relative; display: inline-flex; align-items: center; gap: 4px; color: var(--eqb-color-text-muted); white-space: nowrap; }
+.capability-cell[data-has] { color: var(--eqb-color-text); }
+.capability-cell-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--eqb-color-accent); }
+
+.capability-editor { width: 300px; padding: var(--eqb-space-4); }
+.capability-editor form { display: grid; gap: var(--eqb-space-3); }
+.capability-editor h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.capability-editor-description { margin: -8px 0 0; color: var(--eqb-color-text-muted); font-size: 12px; line-height: 1.5; }
+.capability-editor-unit { color: var(--eqb-color-text-muted); font-size: 12px; }
+.capability-editor-facts { display: grid; gap: 4px; margin: 0; font-size: 12px; }
+.capability-editor-facts div { display: flex; gap: 8px; }
+.capability-editor-facts dt { flex: none; width: 28px; color: var(--eqb-color-text-muted); }
+.capability-editor-facts dd { margin: 0; }
+.capability-editor-actions { display: flex; align-items: center; gap: var(--eqb-space-1); }
+
+:is(.capability-log, .capability-lookup) { margin-top: var(--eqb-space-5); }
+:is(.capability-log, .capability-lookup) h2 { font-size: 14px; margin: 0 0 8px; }
+.capability-log p { color: var(--eqb-color-text-muted); }
+.capability-log ul { list-style: none; padding: 0; margin: 0; }
+.capability-log li { display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--eqb-color-border-subtle); }
+.capability-log li span { margin-left: 8px; }
+.capability-log li small { display: block; margin-top: 2px; font-size: 12px; color: var(--eqb-color-text-muted); }
+
+.capability-lookup form { display: flex; gap: 8px; align-items: end; }
+.capability-lookup form .eqb-field { width: 240px; max-width: 100%; }
+.capability-lookup-result { display: grid; gap: var(--eqb-space-3); margin-top: var(--eqb-space-3); }
+.capability-lookup-facts { display: grid; gap: 6px; margin: 0; }
+.capability-lookup-facts > div { display: flex; gap: 12px; }
+.capability-lookup-facts dt { flex: none; width: 32px; color: var(--eqb-color-text-muted); }
+.capability-lookup-facts dd { margin: 0; }
+.capability-lookup-facts ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.capability-lookup-facts li:not([data-active]) { color: var(--eqb-color-text-muted); }
+.capability-lookup-facts small { margin-left: 8px; color: var(--eqb-color-text-muted); font-size: 12px; }
+.capability-lookup-table tr[data-off] > * { color: var(--eqb-color-text-muted); }
+
+@media (max-width: 560px) {
+  .capability-table-name { min-width: 128px; }
+  .capability-table-name code { display: none; }
+  .capability-log li { flex-wrap: wrap; }
+  .capability-lookup form { flex-wrap: wrap; }
+}
+/* 不能点的格子（底线能力、内部包）：字和能点的格子对齐（键自己有 4 外边距 + 8 内衬 = 格子内衬 12）。 */
+td > .capability-cell-static { padding-left: 0; }
+.capability-editor-error { margin: 0; color: var(--eqb-color-danger-text); font-size: 12px; line-height: 1.5; }

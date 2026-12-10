@@ -311,6 +311,13 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 - **不带字的框**必须给 `aria-label`，点击区由 label 的伪元素向外铺到 44×44，不占位置；带字的框点字就能勾，不另铺。
 - 不归它：菜单里的开关项（`Menu` 可勾选项）、筛选（`ChipToggle`）、单选（`OptionField`）。第一处用在本卷词汇。
 
+### Table 表格（`shared-ui/Table.tsx`，2026-12-10 起，Owner 12:00 PT 在能力表页线程的决策卡上同意）
+- 一张真 `<table>`，外面一层能横滚的框：白底、一圈 1px 边、圆角 12（和板一样，不投影）。必须有名字（`caption`，可只给读屏）。
+- **行高两档：** md 40（默认）、sm 32。表头字 12 / 600 淡墨；分组行（`<tr data-group>`）是 28 高的一条桌色小标题。
+- **吸附：** `stickyHeader` 表头吸顶，`stickyFirstColumn` 第一列吸左，手机上横滚时行名一直看得见。
+- **整格可点（`TableCellButton`）：** 键铺满整格、四边收 4 画灰块，悬停 / 打开着浮层走全站的灰底 token，焦点是墨环；格子里写什么归调用处。
+- 不归它：卡片式列表（Surface 板 + 行）、只有两三列的对照（用 `<dl>`）。第一处用在管理台「能力表」。
+
 ### StickyActionBar 吸底操作条（`shared-ui/StickyActionBar.tsx`，2026-12-10 起，Owner 同意）
 - 贴在可视区底部的一排键：上沿 1px `--eqb-color-border`，底色跟所在的面（`surface="desk"` 桌色、`"paper"` 白），不投影。
 - `stick="always"` 任何宽度都吸底（过生词「选择下一词」确认条）；`stick="narrow"` 只在 ≤640px 吸底（本卷词汇的勾选和打印条）。打印时不吸底。

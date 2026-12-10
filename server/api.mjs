@@ -67,6 +67,9 @@ import { isCapabilityKey } from '../shared/capabilities/capabilities.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
+import { createCapabilityTableRoutes } from './capabilities/capabilityTableRoutes.mjs'
+import { readEffectivePacks } from './capabilities/packAdjustmentStore.mjs'
+import { previewAccessFor } from './capabilities/preview.mjs'
 import { createAgentAuthGate, ensureAgentTokenShape } from './agent-api/agentTokens.mjs'
 import { ensureAgentSubmissionShape } from './agent-api/agentSubmissions.mjs'
 import { createPaperSurfaceAnalysisAvailability } from './search/paperSurfaceAvailability.mjs'
@@ -518,6 +521,7 @@ const serverRoutes = [
   createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
+  ...createCapabilityTableRoutes(),
   ...createMySpaceRoutes(),
   ...createListeningNotebookRoutes(),
   ...createListeningRecRoutes(),
@@ -4065,9 +4069,12 @@ function applyAuthGate(request, response, pathname) {
   try { readDb = openUserDatabase({ readOnly: true }) } catch { readDb = null }
   let authState
   let session
+  let preview = null
   try {
     authState = readAuthStoreState(readDb)
     if (authState === 'ready') session = readSession(readDb, readSessionTokenFromRequest(request))
+    // 管理台「按某一档看网站」：只有真人 Owner 会话认预览 cookie，这次请求的能力按那一档算。
+    if (session) preview = previewAccessFor(session, request, readEffectivePacks(readDb))
   } finally {
     try { readDb?.close() } catch { /* already closed */ }
   }
@@ -4107,8 +4114,9 @@ function applyAuthGate(request, response, pathname) {
       accountKind: session.accountKind || 'human',
       // ADR-0030: computed for this request by readSession; never cached across requests.
       accountType: session.accountType,
-      capabilities: session.capabilities,
-      limits: session.limits,
+      capabilities: preview ? preview.capabilities : session.capabilities,
+      limits: preview ? preview.limits : session.limits,
+      preview: preview ? preview.tier : null,
     },
     authMode: 'enforced',
   }

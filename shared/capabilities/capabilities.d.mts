@@ -9,8 +9,8 @@ export type GrantKind = 'pack' | 'capability' | 'deny' | 'withdraw' | 'account_t
 export type AccountLimits = Partial<Record<LimitKey, number | null>>
 export type AccountAccess = { accountType: AccountType; capabilities: CapabilityKey[]; limits: AccountLimits }
 
-export type PackOverride = { add?: string[]; remove?: string[]; limits?: Record<string, number | null> }
-export type PackOverrides = Record<string, PackOverride> | null
+export type PackCellAdjustment = { has: boolean; limit?: number | null }
+export type PackAdjustments = Partial<Record<string, Partial<Record<string, PackCellAdjustment>>>>
 
 export type GrantRow = {
   id: string
@@ -45,7 +45,8 @@ export function isPackKey(value: unknown): value is PackKey
 export function isAccountTypeKey(value: unknown): value is AccountType
 export function normalizeAccountType(value: unknown): AccountType
 export type ResolvedPack = { includes: readonly string[]; capabilities: Set<string>; limits: AccountLimits }
-export function resolvePacks(packOverrides?: PackOverrides): Record<PackKey, ResolvedPack>
+export const LIMIT_OF_CAPABILITY: Readonly<Partial<Record<CapabilityKey, LimitKey>>>
+export function flattenPacks(adjustments?: PackAdjustments | null): Record<PackKey, ResolvedPack>
 export function activeGrants<T extends GrantRow>(grants: readonly T[], now?: number | string): T[]
 export function computeAccountAccess(input?: {
   role?: string
@@ -53,6 +54,5 @@ export function computeAccountAccess(input?: {
   accountType?: unknown
   grants?: readonly GrantRow[]
   now?: number | string
-  packOverrides?: PackOverrides
   packs?: Record<string, ResolvedPack> | null
 }): AccountAccess

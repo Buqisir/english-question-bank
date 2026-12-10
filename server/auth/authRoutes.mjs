@@ -158,6 +158,8 @@ export function createAuthRoutes({ loginThrottle = createLoginThrottle() } = {})
             accountType: context.session.accountType,
             capabilities: context.session.capabilities || [],
             limits: context.session.limits || {},
+            // 管理台「按某一档看网站」：正在预览时是 { pack, label }，前端每页顶上出一条提示。
+            preview: context.session.preview || null,
           },
         })
         return

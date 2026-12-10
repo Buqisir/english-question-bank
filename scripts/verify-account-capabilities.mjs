@@ -28,7 +28,7 @@ import {
   LIMITS,
   LOCKED_CAPABILITY_KEYS,
   computeAccountAccess,
-  resolvePacks,
+  flattenPacks,
 } from '../shared/capabilities/capabilities.mjs'
 import { appendAccountGrant, createUser, listAccountGrants } from '../server/auth/auth.mjs'
 import { defineRoute } from '../server/router/index.mjs'
@@ -121,9 +121,12 @@ try {
     { id: 'd1', kind: 'deny', target: 'share.link', starts_at: '2026-12-01T00:00:00Z' },
     { id: 'x1', kind: 'withdraw', target: 'd1', starts_at: 'broken' },
   ] }).capabilities.includes('share.link'))
-  const teacherNoPdf = computeAccountAccess({ accountType: 'teacher', packOverrides: { teacher: { remove: ['export.pdf'] } } })
-  assert('A. override remove only touches the pack\'s own list (included packs still give it; documented in ADR)',
-    teacherNoPdf.capabilities.includes('export.pdf') && teacherNoPdf.limits['export.pdf.daily'] === 30)
+  const teacherNoPdf = computeAccountAccess({ accountType: 'teacher', packs: flattenPacks({ teacher: { 'export.pdf': { has: false } } }) })
+  const paidStudentPdf = computeAccountAccess({ accountType: 'student', grants: [{ id: 'g', kind: 'pack', target: 'student_plus' }],
+    packs: flattenPacks({ teacher: { 'export.pdf': { has: false } } }) })
+  assert('A. a "has: false" adjustment turns off an inherited capability for that pack only (ADR-0030)',
+    !teacherNoPdf.capabilities.includes('export.pdf') && !('export.pdf.daily' in teacherNoPdf.limits)
+    && paidStudentPdf.capabilities.includes('export.pdf') && paidStudentPdf.limits['export.pdf.daily'] === 30)
   const listed = computeAccountAccess({ accountType: 'student', grants: [{ id: 'l', kind: 'capability', target: 'share.listed' }] })
   assert('A. share.listed implies share.link', listed.capabilities.includes('share.link'))
   const deniedLink = computeAccountAccess({ accountType: 'teacher', grants: [{ id: 'd', kind: 'deny', target: 'share.link' }] })
@@ -137,15 +140,19 @@ try {
   const singlePdf = computeAccountAccess({ accountType: 'student', grants: [{ id: 'c', kind: 'capability', target: 'export.pdf' }] })
   assert('A. a single-capability grant lifts that capability\'s limit', singlePdf.limits['export.pdf.daily'] === null)
 
-  const override = computeAccountAccess({ accountType: 'student', packOverrides: {
-    free_student: { add: ['recommend.use', 'not.a.key'], remove: ['bank.answers', 'community.rate'], limits: { 'export.pdf.daily': 2, 'nope': 9 } },
-  } })
+  const override = computeAccountAccess({ accountType: 'student', packs: flattenPacks({
+    free_student: {
+      'recommend.use': { has: true }, 'not.a.key': { has: true },
+      'bank.answers': { has: false }, 'community.rate': { has: false },
+      'export.pdf': { has: true, limit: 2 },
+    },
+  }) })
   assert('A. pack overrides add, remove and change limits', override.capabilities.includes('recommend.use')
     && !override.capabilities.includes('community.rate') && override.limits['export.pdf.daily'] === 2
     && !override.capabilities.includes('not.a.key'), JSON.stringify(override))
   assert('A. pack overrides cannot remove a locked capability', override.capabilities.includes('bank.answers'))
   assert('A. packs parameter (pre-resolved) wins over the defaults', same(
-    computeAccountAccess({ accountType: 'student', packs: resolvePacks({ free_student: { limits: { 'draft.saved': 9 } } }) }).limits['draft.saved'], 9))
+    computeAccountAccess({ accountType: 'student', packs: flattenPacks({ free_student: { 'draft.compose': { has: true, limit: 9 } } }) }).limits['draft.saved'], 9))
   assert('A. defaults are not mutated by overrides', same(computeAccountAccess({ accountType: 'student' }), student))
 
   // ── B. Migration and table rules ────────────────────────────────────────────

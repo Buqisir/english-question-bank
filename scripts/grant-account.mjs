@@ -35,6 +35,7 @@ import {
   readAccountAccess,
 } from '../server/auth/auth.mjs'
 import { openUserDatabase } from '../server/api.mjs'
+import { readEffectivePacks } from '../server/capabilities/packAdjustmentStore.mjs'
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
@@ -122,9 +123,10 @@ function printAccount(db, user) {
     const note = row.note ? ` "${row.note}"` : ''
     console.log(`  ${row.id}  ${row.kind} ${row.target}  ${window}  ${row.source} by ${row.granted_by}${ref}${note}`)
   }
+  // 带上 Owner 在管理台能力表里的调整，和线上每次请求算的一样。
   const access = readAccountAccess(db, {
     userId: user.id, role: user.role, accountKind: user.account_kind, accountType: user.account_type,
-  })
+  }, { packs: readEffectivePacks(db) })
   console.log(`Capabilities now (${access.capabilities.length}): ${access.capabilities.join(', ') || '(none)'}`)
   const limits = Object.entries(access.limits).map(([key, value]) => `${key}=${value ?? 'unlimited'}`)
   console.log(`Limits now: ${limits.join(', ') || '(none)'}`)

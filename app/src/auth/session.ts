@@ -19,6 +19,8 @@ export type SessionUser = {
   accountType?: AccountType | null
   capabilities?: CapabilityKey[]
   limits?: AccountLimits
+  // 管理台「按某一档看网站」：Owner 正在预览时，capabilities / limits 是那一档的，这里是档名。
+  preview?: { pack: string; label: string } | null
 }
 
 export type MeResponse =
