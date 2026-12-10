@@ -317,14 +317,24 @@ function placeTokens(tokens, size, hide, holeWidth) {
 // Lines of 挖空 text: tokens wrapped with blanks at their stretched width.
 function clozeLines(text, size, isBlank, maxWidth) {
   const em = value => textWidthEm(value, 'hand') * size
-  const blankWidth = token => Math.max(em(token.core) * BLANK_STRETCH, BLANK_MIN)
+  // A blank never outgrows the line (a pasted URL or a run of CJK is one "word").
+  const blankWidth = token => Math.min(Math.max(em(token.core) * BLANK_STRETCH, BLANK_MIN), Math.max(BLANK_MIN, maxWidth - em(token.lead) - em(token.trail)))
   const widthOf = token => em(token.lead) + em(token.trail) + (token.index !== null && isBlank(token.index) ? blankWidth(token) : em(token.core))
   const lines = []
   let index = 0
   for (const paragraph of String(text).split('\n')) {
     if (!paragraph.trim()) continue
-    const tokens = tokenize(paragraph.trim().replace(/\s+/gu, ' '), index)
-    index += tokens.filter(token => token.index !== null).length
+    const words = tokenize(paragraph.trim().replace(/\s+/gu, ' '), index)
+    index += words.filter(token => token.index !== null).length
+    // A printed token wider than the line splits like wrapText splits a long
+    // word: the first piece keeps the word (and its pick box), the rest print.
+    const tokens = words.flatMap((token) => {
+      if (widthOf(token) <= maxWidth || (token.index !== null && isBlank(token.index))) return [token]
+      const pieces = splitLongWord(token.token, maxWidth, em)
+      return pieces.map((piece, at) => (at === 0 && token.index !== null
+        ? { token: piece, lead: '', core: piece, trail: '', index: token.index }
+        : { token: piece, lead: piece, core: '', trail: '', index: null }))
+    })
     let line = []
     let width = 0
     for (const token of tokens) {
@@ -363,6 +373,7 @@ function blockUnits(block, context = {}) {
     size: COPYBOOK_PAGE.marginSize, lineHeight: COPYBOOK_PAGE.marginSize, role: 'tick',
   }] : []
   const countWords = text => copybookWords(text).length
+  const tally = context.tally ?? { words: 0 }
 
   if (block.layout === 'cloze') {
     // 挖空默写: the text in dark hand with the chosen words left as blanks
@@ -410,7 +421,6 @@ function blockUnits(block, context = {}) {
     const chosen = sentences.map((text, index) => ({ text, index })).filter(each => !picked || picked.has(each.index))
     const measure = value => textWidthEm(value, 'hand') * size
     const baseline = guideLines(rule, pitch).solid[0]
-    let words = 0
     chosen.forEach((sentence, order) => {
       const lines = wrapSenseGroups(sentence.text, handWidth(), measure)
       const rows = []
@@ -418,8 +428,8 @@ function blockUnits(block, context = {}) {
       if (block.layout === 'sentences') {
         // 好句逐句练: 范字 (dark), optionally 描一遍, then as many blank rows.
         lines.forEach((text, line) => {
-          words += countWords(text)
-          row([handText(rows.length * pitch, text, 'dark'), ...(line === lines.length - 1 ? tick(rows.length * pitch, words) : [])])
+          tally.words += countWords(text)
+          row([handText(rows.length * pitch, text, 'dark'), ...(line === lines.length - 1 ? tick(rows.length * pitch, tally.words) : [])])
         })
         if (block.steps === 'modelTrace') for (const text of lines) row([handText(rows.length * pitch, text, block.ink)])
         for (const _ of lines) row()
@@ -461,12 +471,11 @@ function blockUnits(block, context = {}) {
   if (block.layout === 'trace' || block.layout === 'copy') {
     const ink = block.layout === 'trace' ? block.ink : 'dark'
     const lines = handLines(block.text, pitch)
-    let words = 0
     for (const text of lines) {
       if (block.layout === 'trace') units.push({ height: pitch, items: ruleRow(0, [handText(0, text, ink)]) })
       else {
-        words += countWords(text)
-        units.push({ height: 2 * pitch, items: [...ruleRow(0, [handText(0, text, ink), ...tick(0, words)]), ...ruleRow(pitch)] })
+        tally.words += countWords(text)
+        units.push({ height: 2 * pitch, items: [...ruleRow(0, [handText(0, text, ink), ...tick(0, tally.words)]), ...ruleRow(pitch)] })
       }
     }
     if (!lines.length) units.push({ height: pitch, items: ruleRow(0) })
@@ -476,14 +485,13 @@ function blockUnits(block, context = {}) {
   // 抄写: the printed text, then blank rows. 默写: the prompt, then answer-sheet
   // rows with the opening words (续写 starter) printed on the first rows.
   const printed = block.layout === 'write' ? serifLines(block.text) : block.prompt ? serifLines(block.prompt) : []
-  let printedWords = 0
   for (const text of printed) {
     const items = [serifText(0, text)]
     if (block.layout === 'write' && context.ticks) {
-      printedWords += countWords(text)
+      tally.words += countWords(text)
       items.push({
         type: 'serif', dy: baselineOffset('serif', COPYBOOK_PAGE.serifSize, COPYBOOK_PAGE.serifLineHeight) - baselineOffset('serif', COPYBOOK_PAGE.marginSize, COPYBOOK_PAGE.marginSize),
-        x: x + COPYBOOK_PAGE.contentWidth + 1.2, text: String(printedWords), italic: false,
+        x: x + COPYBOOK_PAGE.contentWidth + 1.2, text: String(tally.words), italic: false,
         size: COPYBOOK_PAGE.marginSize, lineHeight: COPYBOOK_PAGE.marginSize, role: 'tick',
       })
     }
@@ -590,14 +598,20 @@ export function layoutCopybook(input, { preview = false } = {}) {
     }
   }
   let currentDay
+  // Running word count of the session, for the margin ticks (写到这里的词数).
+  const tally = { words: 0 }
   recipe.blocks.forEach((block, index) => {
     const day = days[index]
     if (!page || day !== currentDay) {
       currentDay = day
-      const words = recipe.blocks.filter((_, at) => days[at] === day).reduce((sum, each) => sum + copiedWords(each), 0)
+      // The session is this run of blocks on the same day (周一 again later is a new sitting).
+      let end = index
+      while (end < recipe.blocks.length && days[end] === day) end += 1
+      const words = recipe.blocks.slice(index, end).reduce((sum, each) => sum + copiedWords(each), 0)
+      tally.words = 0
       newPage(true, day, words)
     }
-    const units = blockUnits(block, { ticks: Boolean(paper.timer) })
+    const units = blockUnits(block, { ticks: Boolean(paper.timer), tally })
     let extent = null
     if (page.items.length) y += COPYBOOK_PAGE.blockGap
     for (const unit of units) {

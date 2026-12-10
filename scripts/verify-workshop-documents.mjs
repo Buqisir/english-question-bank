@@ -281,6 +281,27 @@ if (process.argv.includes('--pdf') || process.env.CI) {
       writeFileSync(process.env.COPYBOOK_PDF_OUT, bytes)
       console.log(`wrote ${process.env.COPYBOOK_PDF_OUT}`)
     }
+    // Phase 2: A3 对折 + 挖空答案页 + 每人一张 — Chromium's page count must
+    // match the plan (blank pads per copy, one answer side at the end).
+    const booklet = validateCopybookRecipe({
+      ...recipe('一周练字册'),
+      paper: { font: 'gel', week: true, fold: 'a3', answerKey: true, timer: { minutes: 10 } },
+      blocks: [
+        { id: 'd1', text: 'However, you may wonder how to prepare.', layout: 'cloze', blanks: [0, 4], hint: 'first', day: 1 },
+        { id: 'd2', text: 'First, learn some Chinese. Then bring a coat.', layout: 'fade', day: 2 },
+        { id: 'd3', text: 'Finally, do not worry too much.', layout: 'sentences', day: 3 },
+      ],
+    }).recipe
+    const bookletLayout = layoutCopybook(booklet)
+    const folded = await buildCopybookPdf({ recipe: booklet, students: [{ id: 's1', displayName: '李雷' }, { id: 's2', displayName: '韩梅梅' }] })
+    let pdfPages = null
+    try {
+      const { execFileSync } = await import('node:child_process')
+      pdfPages = Number(/Pages:\s+(\d+)/u.exec(execFileSync('pdfinfo', ['-'], { input: Buffer.from(folded.pdfBytes), encoding: 'utf8' }))?.[1])
+    } catch { pdfPages = null }
+    check('real print: A3 booklet per student plus one answer side, faces match the plan',
+      folded.pageCount === bookletLayout.printPageCount * 2 + bookletLayout.answerPrintCount && bookletLayout.printPageCount === 4
+      && bookletLayout.answerPrintCount === 2 && (pdfPages === null || pdfPages === folded.pageCount / 2), `${folded.pageCount} faces, ${pdfPages} PDF pages`)
     check('the escaped recipe made no outside request', outside.length === 0)
     const blocked = []
     const rawHtml = `<!doctype html><html><head><style>${embeddedPaperFontCss()}

@@ -277,6 +277,30 @@ const assertInColumn = (items) => {
   assert.ok(!html.includes('type="word"') && !html.includes('data-index'))
 }
 
+// 挖空 with a token wider than the line (a URL, a run of CJK): it splits,
+// blanked it is capped at the line; nothing passes the column (review 12-10).
+{
+  const url = 'https://example.com/' + 'averyveryverylongpath'.repeat(6)
+  const cjk = '中'.repeat(120)
+  for (const size of ['standard', 'large']) {
+    for (const blanks of [[], [0, 1, 2, 3]]) {
+      const layout = layoutCopybook(recipeWith(createCopybookBlock('l', { text: `See ${url} and ${cjk} now.`, layout: 'cloze', size, blanks })))
+      const items = layout.pages.flatMap(page => page.items)
+      assertInColumn(items)
+      for (const word of items.filter(item => item.type === 'word')) assert.ok(word.x + word.width <= columnRight + 1e-6, 'pick box overflow')
+    }
+  }
+  const kept = layoutCopybook(recipeWith(createCopybookBlock('l', { text: cjk, layout: 'cloze', size: 'large' })))
+  assert.equal(kept.pages.flatMap(page => page.items).filter(item => item.type === 'hand').map(item => item.text).join(''), cjk)
+}
+
+// 限时 word count per sitting: 周一, 周二, 周一 again are three sessions.
+{
+  const day = (id, value) => createCopybookBlock(id, { text: 'one two three', layout: 'write', day: value })
+  const layout = layoutCopybook({ ...recipeWith(day('a', 1), day('b', 2), day('c', 1)), paper: { week: true, timer: { minutes: 5 } } })
+  assert.deepEqual(layout.pages.map(page => page.timer?.words), [3, 3, 3])
+}
+
 // 好句逐句练: per chosen sentence 范字 rows (dark), optional 描 rows, as many
 // blank rows, a number in the margin; long sentences break at sense groups.
 {
@@ -328,9 +352,10 @@ const assertInColumn = (items) => {
   })
   assert.deepEqual(layout.pages[0].timer, { minutes: 15, words: copybookWords(essay).length + 3 })
   const ticks = layout.pages[0].items.filter(item => item.role === 'tick').map(item => Number(item.text))
+  // Ticks run through the whole session (写到这里的词数), not per block.
   assert.equal(ticks.at(-2), copybookWords(essay).length)
-  assert.equal(ticks.at(-1), 3)
-  assert.ok(ticks.every(tick => tick > 0))
+  assert.equal(ticks.at(-1), copybookWords(essay).length + 3)
+  assert.ok(ticks.every((tick, at) => tick > 0 && (at === 0 || tick > ticks[at - 1])))
   assert.ok(Math.min(...layout.pages[0].items.map(item => item.y)) >= COPYBOOK_PAGE.bodyTop + COPYBOOK_PAGE.timerStrip - 0.01)
   const html = renderCopybookPagesHtml(layout)
   assert.ok(html.includes('限时 15 分钟') && html.includes('data-copybook-timer'))
