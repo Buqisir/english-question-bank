@@ -20,15 +20,11 @@
 }
 
 .my-progress-toggle svg {
-  transition: transform var(--eqb-motion-duration-fast, 150ms) ease;
+  transition: transform var(--motion-turn);
 }
 
 .my-progress-toggle[data-open='true'] svg {
   transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .my-progress-toggle svg { transition: none; }
 }
 
 .my-progress-board {
