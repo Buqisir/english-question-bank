@@ -38,7 +38,7 @@ class RulesTest(unittest.TestCase):
     def test_words_carry_utf16_offsets(self):
         self.assertEqual(rules.words('That I’m here.'), [('That', 0, 4), ("I'm", 5, 8), ('here', 9, 13)])
         self.assertEqual(rules.words('😀 get it'), [('get', 3, 6), ('it', 7, 9)])
-        self.assertEqual(rules.words('W: Get it.\nM: A car.'), [('Get', 3, 6), ('it', 7, 9), ('A', 15, 16), ('car', 17, 20)])
+        self.assertEqual(rules.words('W: Get it.\nM: A car.'), [('Get', 3, 6), ('it', 7, 9), ('A', 14, 15), ('car', 16, 19)])
 
     def test_flap_and_link_with_a_voter_are_tier_a(self):
         h = heard('ðæɾaɪmhɪɹ', koel='ðæɾaɪmhɪɹ', lv60='ðætaɪmhɪɹ')
