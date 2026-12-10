@@ -1,0 +1,101 @@
+/* 今日听力和伴听连播（听力题本后续规划 E 部分）。颜色、间距都用 tokens，不新建构件。 */
+
+.listening-today-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  margin: 0;
+}
+
+.listening-today-steps .eqb-row,
+.listening-replay-list .eqb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-3);
+}
+
+.listening-today-step-text,
+.listening-replay-item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.listening-today-step-source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 做完的一行：只打一个勾，不变灰、不划掉（不打卡，也不让人觉得“被检查”）。 */
+.listening-today-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
+}
+
+.listening-today-practice,
+.listening-today-dictation {
+  margin-top: var(--eqb-space-2);
+}
+
+.listening-today-dictation {
+  display: grid;
+  gap: var(--eqb-space-3);
+}
+
+.listening-today-dictation > p {
+  margin: 0;
+}
+
+.listening-today-rate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2);
+}
+
+.listening-today-rate-next {
+  opacity: 0.8;
+}
+
+.listening-replay-now {
+  display: grid;
+  gap: var(--eqb-space-2);
+}
+
+.listening-replay-now > p,
+.listening-replay-title {
+  margin: 0;
+}
+
+.listening-replay-title {
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.listening-replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.listening-replay-now-tag {
+  flex: none;
+  white-space: nowrap;
+}
+
+.listening-replay-list .eqb-row[data-current] .notebook-row-title {
+  font-weight: 650;
+}
+
+@media (max-width: 640px) {
+  /* 手机上上一段、下一段放大到好按的尺寸（44 起）。 */
+  .listening-replay-controls > .eqb-button {
+    min-height: 44px;
+  }
+}

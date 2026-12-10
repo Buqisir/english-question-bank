@@ -63,6 +63,7 @@ import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store
 import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
+import { createListeningTodayRoutes } from './listening-today/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
@@ -539,6 +540,7 @@ const serverRoutes = [
   ...createMySpaceRoutes(),
   ...createListeningNotebookRoutes(),
   ...createListeningRecRoutes(),
+  ...createListeningTodayRoutes(),
   ...createConnectedSpeechRoutes(),
   ...createListeningRenditionRoutes(),
   ...createDraftPaperRoutes(),

@@ -116,7 +116,7 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
     setSaveFailed(false)
     savingRef.current = savingRef.current.then(async previous => {
       try {
-        const result = await save({ ...target.source, id: fresh ? undefined : previous, mode, asked: next.asked,
+        const result = await save({ ...target.source, sentenceId: sentence.id, id: fresh ? undefined : previous, mode, asked: next.asked,
           correct: next.correct, missed: next.missed, unknown: nextUnknown })
         setSaved(result)
         return result.id

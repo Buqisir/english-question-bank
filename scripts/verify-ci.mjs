@@ -256,6 +256,7 @@ const registry = {
   'scripts/verify-similar-v2.mjs',
   'scripts/verify-similar-vectors.mjs',
   'scripts/verify-listening-rec.mjs',
+  'scripts/verify-listening-today.mjs',
   'scripts/verify-connected-speech.mjs',
   'scripts/verify-listening-renditions.mjs',
   'scripts/verify-similar-workbench-swap.mjs',

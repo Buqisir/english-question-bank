@@ -40,6 +40,13 @@ const audioRanges = new WeakMap<HTMLAudioElement, Pick<Props, 'startSeconds' | '
 
 /** 这个 audio 当前播放条的起止秒（没登记给 undefined）。 */
 export function listeningAudioRange(audio: HTMLAudioElement) { return audioRanges.get(audio) }
+/**
+ * 自己管 <audio> 的页面（伴听连播：一个 <audio> 连着换段）把这一段登记上，ListeningTransport 就按这一段画进度、
+ * 播放键从段首播。不登记时 ListeningTransport 不出进度。
+ */
+export function registerListeningRange(audio: HTMLAudioElement, range: Pick<Props, 'startSeconds' | 'endSeconds' | 'label'>) {
+  audioRanges.set(audio, range)
+}
 
 export function playListeningAudio(audio: HTMLAudioElement) {
   playRequestedAt.set(audio, Date.now())
