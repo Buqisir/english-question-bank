@@ -29,7 +29,8 @@ export function createPassageLocateRoutes({ getService, sharedState, now = () =>
       // 只认这位读者此刻能读到的「当前」发布版本；侧库还没跟上新版本时宁可先不出。
       const canRead = ref => {
         const row = reader?.resolveReadablePublication(ref.paperId)
-        return Boolean(row && row.version_name === ref.versionName && row.publication_digest === ref.publicationDigest)
+        return row && row.version_name === ref.versionName && row.publication_digest === ref.publicationDigest
+          ? { visibility: row.visibility ?? 'public' } : false
       }
       const result = service.locate(text, { canRead })
       send(response, 200, result)

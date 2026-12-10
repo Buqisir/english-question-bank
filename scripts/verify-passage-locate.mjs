@@ -208,6 +208,30 @@ try {
   publish('paper-2026-i', 'v1', 'public')
   assert.deepEqual(await service.reconcile(), { indexed: 1, removed: 0, failed: 0, skipped: 0 })
   assert.equal(service.status().papers, 2)
+  assert.equal(service.status().state, 'ready')
+  // A big batch (first build, full rebuild) reports building until the whole pass is done,
+  // so the home search keeps using the old search instead of a premature 「没找到」.
+  for (let n = 0; n < 21; n++) publish(`paper-mock-batch-${n}`, 'v1', 'public')
+  const states = []
+  const batch = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, logger: quiet, pauseMs: 0, env,
+    loadPaper: async (context, ref) => { states.push(batch.locate(damaged, { canRead: everyone }).state); return loadPaper(context, ref) } })
+  assert.deepEqual(await batch.reconcile(), { indexed: 21, removed: 0, failed: 0, skipped: 0 })
+  assert.ok(states.length === 21 && states.every(state => state === 'building'), 'building during the whole batch')
+  assert.equal(batch.locate(damaged, { canRead: everyone }).state, 'ready')
+  batch.stop()
+  // A fresh file is building until its first full pass, even after the first paper is in.
+  const freshEnv = { ...env, QUESTION_BANK_PASSAGE_LOCATE_PATH: path.join(directory, 'fresh.sqlite') }
+  const freshStates = []
+  const fresh = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, logger: quiet, pauseMs: 0,
+    env: freshEnv, loadPaper: async (context, ref) => { freshStates.push(fresh.locate(damaged, { canRead: everyone }).state); return loadPaper(context, ref) } })
+  await fresh.reconcile()
+  assert.ok(freshStates.length > 1 && freshStates.every(state => state === 'building'))
+  assert.equal(fresh.locate(damaged, { canRead: everyone }).state, 'ready')
+  fresh.stop()
+  const cleanup = new DatabaseSync(bankPath)
+  cleanup.exec("DELETE FROM canonical_paper_publications WHERE paper_id LIKE 'paper-mock-batch-%'")
+  cleanup.close()
+  await service.reconcile()
 
   // ---- route: reader rules from the request, current version only, rate limit ----
   publish('paper-mock-2026-reuse', 'v3', 'staff')
@@ -240,11 +264,16 @@ try {
   answer = await call(owner, damaged)
   assert.deepEqual(answer.body.results[0].sources.map(source => [source.paperId, source.visibility]),
     [['paper-2026-i', 'public'], ['paper-mock-2026-reuse', 'staff']], 'the Owner also sees soft-published papers, marked')
+  // The 「未公开」 mark follows the reader's row right now, not the index (Owner promotes the same version).
+  publish('paper-mock-2026-reuse', 'v3', 'public')
+  answer = await call(member, damaged)
+  assert.deepEqual(answer.body.results[0].sources.map(source => [source.paperId, source.visibility]),
+    [['paper-2026-i', 'public'], ['paper-mock-2026-reuse', 'public']], 'promoted before reconcile: shown as public')
   // A stale index row (newer version published, not yet reconciled) is never served.
   publish('paper-2026-i', 'v2', 'public')
   answer = await call(owner, damaged)
   assert.deepEqual(answer.body.results[0].sources.map(source => source.paperId), ['paper-mock-2026-reuse'])
-  for (let count = 0; count < 29; count++) await call(member, damaged)
+  for (let count = 0; count < 28; count++) await call(member, damaged)
   answer = await call(member, damaged)
   assert.equal(answer.status, 429, `${member.userId} is limited to 30 a minute`)
   assert.ok(Number(answer.headers['retry-after']) > 0)
