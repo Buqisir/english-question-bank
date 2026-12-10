@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { buildAnswerSheetModel, applicationFrame, continuationStarter, isGuangdongPaper } from '../shared/answer-sheet/answerSheetModel.mjs'
-import { ANSWER_SHEET_LAYOUTS } from '../shared/answer-sheet/answerSheetLayout.mjs'
+import { ANSWER_SHEET_LAYOUTS, GUANGDONG_LINE_PITCH, NATIONAL_LINE_PITCH_9_0, NATIONAL_LINE_PITCH_LAST } from '../shared/answer-sheet/answerSheetLayout.mjs'
 import { buildAnswerSheetHtml, packAnswerSheet, renderAnswerSheetPdf } from '../server/exports/answerSheetRenderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 
@@ -45,6 +45,22 @@ assert.deepEqual(numbers(standard), range(1, 55))
 assert.equal(optionsOf(standard, 20), 'ABC')
 assert.equal(isGuangdongPaper({ title: '2025年普通高等学校招生全国统一考试（广东卷）' }), true)
 assert.equal(isGuangdongPaper({ title: '2025 浙江一模' }), false)
+// A sources region decides over the title.
+assert.equal(isGuangdongPaper({ title: '26.3广东深圳高三一模' }, '浙江'), false)
+assert.equal(buildAnswerSheetModel(renamed, { region: '广东' }).listening, 'none')
+// The teacher's pick wins over the guess, both ways.
+assert.equal(gd.listeningDefault, 'without')
+assert.equal(standard.listeningDefault, 'with')
+const gdWith = buildAnswerSheetModel(guangdong, { listening: 'with' })
+assert.equal(gdWith.listening, 'standard')
+assert.deepEqual(numbers(gdWith), range(1, 55))
+const nationalWithout = buildAnswerSheetModel(withListening, { listening: 'without' })
+assert.equal(nationalWithout.layout, 'guangdong')
+assert.deepEqual(numbers(nationalWithout), range(21, 55))
+// 广东式 columns break at each 大题 and hold at most nine.
+const gdColumns = packAnswerSheet(gd).pages[0].blocks[0].geometry.columns
+  .map(column => `${column[0].number}-${column.at(-1).number}`)
+assert.deepEqual(gdColumns, ['21-29', '30-35', '36-40', '41-49', '50-55'])
 
 // Writing frames come from the task text.
 const cq = buildAnswerSheetModel(chongqing)
@@ -72,12 +88,14 @@ assert.ok(packAnswerSheet(fallback).pages.flatMap(page => page.blocks).some(bloc
 // Packing: every sample fits two A4 faces, no page overflows, the sheet
 // order is choices → 语法填空 → 写作一 → 写作二, and 续写 breaks only between paragraphs.
 for (const [name, model] of [['listening', national], ['guangdong', gd], ['standard', standard], ['letter', cq]]) {
-  const { layout, pages, scale } = packAnswerSheet(model)
+  const { layout, pages, fit } = packAnswerSheet(model)
   const height = layout.contentBottom - layout.contentTop
   assert.equal(pages.length, 2, name)
   for (const page of pages) assert.ok(page.used <= height + 0.01, `${name} page overflows: ${page.used} > ${height}`)
-  assert.ok(scale >= layout.writingScales.at(-1), name)
-  const kinds = pages.flatMap(page => page.blocks.map(block => block.kind)).filter(kind => kind !== 'zone')
+  assert.ok(layout.linePitchSteps.includes(fit.linePitch), name)
+  if (layout.id === 'national') assert.ok(fit.linePitch >= NATIONAL_LINE_PITCH_LAST, name)
+  const kinds = pages.flatMap(page => page.blocks.map(block => block.kind))
+  assert.equal(kinds.includes('zone'), false, name)
   assert.deepEqual(kinds.slice(0, 3), ['choices', 'banner', 'blanks'], name)
   const continuation = pages.flatMap(page => page.blocks).filter(block => block.kind === 'writing' && block.section.kind === 'continuation')
   for (const block of continuation) assert.equal(block.rows.length % layout.continuationLinesPerParagraph, 0, name)
@@ -86,9 +104,11 @@ for (const [name, model] of [['listening', national], ['guangdong', gd], ['stand
   const expected = model.writing.reduce((sum, section) => sum + (section.kind === 'continuation'
     ? section.starters.length * layout.continuationLinesPerParagraph : layout.applicationLines), 0)
   assert.equal(lines, expected, `${name} keeps every writing line`)
-  console.log(`PASS ${name}: ${model.layout}, ${model.choices.length} choices, ${pages.length} faces, line scale ${scale}`)
+  console.log(`PASS ${name}: ${model.layout}, ${model.choices.length} choices, ${pages.length} faces, line ${fit.linePitch} mm${fit.compact ? ' (compact)' : ''}`)
 }
-assert.equal(packAnswerSheet(gd).scale, 1)
+assert.deepEqual(packAnswerSheet(gd).fit, { compact: false, linePitch: GUANGDONG_LINE_PITCH })
+// The planning thread's floor: these samples stay at 9 mm or more.
+for (const model of [national, standard, cq]) assert.ok(packAnswerSheet(model).fit.linePitch >= NATIONAL_LINE_PITCH_9_0)
 assert.equal(ANSWER_SHEET_LAYOUTS.guangdong.applicationLines, 10)
 
 // The HTML carries no answers and no official wording.
@@ -98,6 +118,8 @@ for (const answer of Object.values(withListening.answerKey?.answers ?? {}).map(e
   assert.equal(html.includes(`>${answer}<`), false)
 }
 assert.ok(html.includes('练习用答题卡'))
+assert.equal(html.includes('请勿在此处作答'), false)
+assert.match(html, /data-line-pitch="10" data-compact="true"/)
 console.log('PASS answer sheet HTML: practice wording only, no answers')
 
 // One real render: A4, two pages.
