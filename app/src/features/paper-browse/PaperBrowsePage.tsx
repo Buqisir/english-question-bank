@@ -62,6 +62,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
+import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
 import { ensurePaperFontRuns, PaperFontError, requiredPaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
@@ -162,6 +163,7 @@ import {
 import { resolveScreenPaperAsset } from './paperBrowseSourceCapture.ts'
 import { loadPaperBrowseOpen, loadPaperSlice, type PaperBrowseOpenData } from './paperBrowseOpenClient.ts'
 import type { PaperBrowsePrefetch } from './paperBrowsePrefetch.ts'
+import { usePhoneChromeAutoHide } from './usePhoneChromeAutoHide.ts'
 import {
   buildClozeAnalysisSurfaceModel,
   type ClozeAnalysisSurfaceModel,
@@ -1606,6 +1608,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 等待第四轮（2026-11-15）：卷面第一次挂上时，纸上的块（卷头、各组）从上到下依次淡入。
   // 只演第一次（once）：换卷、开关讲评、展开都不演。
   useRowReveal(shellRef, '.paper-browse-zoom > *', !loading && asset !== null, { once: true })
+  const pageRef = useRef<HTMLDivElement | null>(null)
+  usePhoneChromeAutoHide(pageRef, shellRef, !loading && asset !== null && !embeddedReview)
   const rightPanelRef = useRef<HTMLElement | null>(null)
   const [paperPositionVersion, setPaperPositionVersion] = useState(0)
   const railNavRef = useRef<HTMLElement | null>(null)
@@ -4833,9 +4837,47 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       讲评
     </Button>
   )
+  // 手机宽（≤700）把「PDF 版本 / PDF Screen / 下载 PDF」三个控件收进一个共享菜单「PDF」，顶栏的动作只占一行
+  // （Owner 2026-12-10 选「三处都做」）。点一个版本就下载那一版；最后一项在新标签页打开当前版。
+  // 桌面照旧三个控件，菜单用 CSS 只在手机宽显示（paperBrowsePage.css 手机断点）。
+  const pdfPublicationDigest = canonicalConsumption?.publicationDigest
+  const phonePdfMenuItems: MenuEntry[] = pdfEdition && pdfPublicationDigest ? [
+    ...pdfEditions.map((edition): MenuEntry => ({
+      key: edition,
+      label: `下载${FROZEN_PAPER_PDF_PRODUCTS[edition]}`,
+      checked: edition === pdfEdition,
+      disabled: analysisPdfBusy,
+      onSelect: () => {
+        setPdfEdition(edition)
+        setAnalysisPdfError('')
+        void downloadPaperProduct(edition)
+      },
+    })),
+    { key: 'pdf-screen-separator', separator: true },
+    {
+      key: 'pdf-screen',
+      label: `在新标签页打开${FROZEN_PAPER_PDF_PRODUCTS[pdfEdition]}`,
+      icon: <ExternalLink size={16} aria-hidden="true" />,
+      href: paperProductPdfUrl(paperId, pdfEdition, pdfPublicationDigest),
+      onSelect: (event) => {
+        event.preventDefault()
+        window.open(paperProductPdfUrl(paperId, pdfEdition, pdfPublicationDigest), '_blank', 'noopener,noreferrer')
+      },
+    },
+  ] : []
   const topbarActionsSlot = !reviewRevision ? (
     <>
       {lectureToggle}
+      {phonePdfMenuItems.length > 0 && <Menu
+        triggerClassName="paper-browse-pdf-menu"
+        label="PDF"
+        triggerText="PDF"
+        triggerSize="sm"
+        triggerTone="quiet"
+        triggerIcon={<DownloadFeedbackIcon size={16} icon="paper" working={analysisPdfBusy} />}
+        align="end"
+        items={phonePdfMenuItems}
+      />}
       {/* 字段构件第二轮（2026-11-15）：原来是套了 .ghost-button 的原生下拉，换成 shared-ui/SelectField 小号（28，和旁边的小号键同高），
           标签「PDF 版本」只给读屏（原来是 aria-label，看得见的字没有）。用不了的版本服务器不列出来（usePaperPdfProducts 只拿到能用的），
           没有「为什么用不了」可写，所以用原生下拉，不用 OptionSelectField。 */}
@@ -4857,10 +4899,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           仍是 <a>，中键开新标签、复制地址都还在。原来 .ghost-button 没去掉链接的下划线，换了以后没有下划线。
           Owner 2026-11-14 决定 #13：会开新标签，前面加图标库的外链图标（对读屏隐藏），不恢复下划线；
           读屏名字靠只给读屏看的一句补上「在新标签页打开」，看得见的字不变。 */}
-      {pdfEdition && canonicalConsumption?.publicationDigest && <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
+      {pdfEdition && canonicalConsumption?.publicationDigest && <ButtonLink className="paper-browse-pdf-screen" size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
       {/* 生成中用 Button 的 busy（保持原样、点了不触发、读屏念「忙」），不再整键变淡。
           没有可下的版本就不放这个键，和 PaperReviewControls 的「查看 PDF」一样（原来是一个按不动的灰键，UI 体检 2026-11-20）。 */}
       {pdfEdition && <Button
+        className="paper-browse-pdf-download"
         size="sm"
         busy={analysisPdfBusy}
         // 图标自己演「正在做」（下载图标的箭头往复），不换成所以点（DESIGN.md §5 Waiting「图标自己演」）。
@@ -4875,18 +4918,18 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     </>
   ) : lectureToggle
 
-  async function downloadPaperProduct(): Promise<void> {
-    if (!asset || !canonicalConsumption?.publicationDigest || !pdfEdition || reviewRevision || analysisPdfBusy) return
+  async function downloadPaperProduct(edition: FrozenPaperPdfEdition | null = pdfEdition): Promise<void> {
+    if (!asset || !canonicalConsumption?.publicationDigest || !edition || reviewRevision || analysisPdfBusy) return
     setAnalysisPdfError('')
     try {
       const target = await prepareFileSaveTarget({
         mode: 'download',
-        suggestedName: `${asset.paper.title}-${FROZEN_PAPER_PDF_PRODUCTS[pdfEdition]}.pdf`,
+        suggestedName: `${asset.paper.title}-${FROZEN_PAPER_PDF_PRODUCTS[edition]}.pdf`,
         mimeType: 'application/pdf',
       })
       if (!target) return
       setAnalysisPdfBusy(true)
-      const result = await exportPaperProductPdf(paperId, pdfEdition, canonicalConsumption.publicationDigest)
+      const result = await exportPaperProductPdf(paperId, edition, canonicalConsumption.publicationDigest)
       await saveBlobToTarget(result.blob, result.fileName, target)
     } catch (downloadError) {
       setAnalysisPdfError(`PDF 没下载下来：${errorText(downloadError, { subject: '这份卷' })}`)
@@ -4972,7 +5015,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const shellLectureOpen = lectureOpen || Boolean(paperSelection.dictionaryPanel)
   const showGroupDock = pickingGroups && Boolean(activeDockGroup)
   return (
-    <div className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}`}>
+    <div ref={pageRef} className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}`}>
       {notebookSelection?.sourceKey === notebookSourceKey
         && <AddNotebookDialog key={notebookSourceKey} selection={notebookSelection} onClose={() => setNotebookSelection(null)}
           onAdded={message => setNotebookReceipt({ key: notebookSourceKey, message })} />}
