@@ -26,6 +26,13 @@ export class GrammarSingleBlankError extends Error {
   }
 }
 
+export const itemIdOf = fingerprint => `gsb-${fingerprint}`
+export const ITEM_ID_PATTERN = /^gsb-[0-9a-f]{16}$/
+
+/** 同一道题的多个出处：真题在前、年份新的在前。 */
+export const occurrenceOrder = (a, b) => Number(b.source.real) - Number(a.source.real) || (b.source.year ?? 0) - (a.source.year ?? 0)
+  || a.occurrenceId.localeCompare(b.occurrenceId)
+
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 
 function signature(file) {
@@ -115,7 +122,9 @@ function sourceOf(paperId, asset, meta) {
 
 /**
  * @param {{paperAssetsDir: string, rootDir: string, warn?: Function, now?: () => number}} options
- * getSnapshot() → { items: Map<itemId, item>, byFingerprint: Map<fingerprint, itemId[]>, byQuestion: Map<'paperId|questionId', itemId>, excluded, stats }
+ * getSnapshot() → { items: Map<itemId, 出处[]（按 occurrenceOrder 排好）>, byQuestion: Map<'paperId|questionId', itemId>, excluded, stats }
+ * 内存索引：请求只读这份快照。发布 / 撤卷 / 返修后由 afterPublish 调 invalidate()，另外每 10 分钟按文件签名对账一次
+ * （没变的卷不重切），质检结果写回时立即失效。
  */
 export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = console.warn, now = Date.now }) {
   const qcFile = path.join(rootDir, 'qc-v1.json')
@@ -164,6 +173,10 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
         const analysisBlank = group.blanks.find(blank => blank.questionId === item.questionId)?.analysis ?? {}
         items.push({
           ...item,
+          // 题目 id 用内容指纹：返修不改这句话 id 就不变，同一篇文章被多套卷收录时是同一道题。
+          // 卷 + 组 + 空号只作出处和查找入口（occurrenceId / by-question）。
+          itemId: itemIdOf(fingerprint),
+          occurrenceId: item.itemId,
           fingerprint,
           sourceAssetVersion: analysis.sourceAssetVersion ?? asset.paper?.assetVersion ?? null,
           source,
@@ -181,13 +194,13 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
   }
 
   function build() {
+    const started = now()
     const qc = readQc()
     const qcKey = qcCache?.key ?? '-'
     const items = new Map()
-    const byFingerprint = new Map()
     const byQuestion = new Map()
     const excluded = []
-    const stats = { cutRule: CUT_RULE_VERSION, papers: 0, groups: 0, items: 0, excluded: 0, invalid: 0, byQc: {}, byContext: {} }
+    const stats = { cutRule: CUT_RULE_VERSION, papers: 0, groups: 0, occurrences: 0, items: 0, excluded: 0, invalid: 0, byQc: {}, byContext: {} }
     const seen = new Set()
     if (existsSync(paperAssetsDir)) {
       for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
@@ -217,20 +230,25 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
         stats.groups += new Set(built.value.items.map(item => item.groupId)).size
         excluded.push(...built.value.excluded)
         for (const item of built.value.items) {
-          items.set(item.itemId, item)
           byQuestion.set(`${item.paperId}|${item.questionId}`, item.itemId)
-          if (!byFingerprint.has(item.fingerprint)) byFingerprint.set(item.fingerprint, [])
-          byFingerprint.get(item.fingerprint).push(item.itemId)
-          stats.byQc[item.qcStatus] = (stats.byQc[item.qcStatus] ?? 0) + 1
-          stats.byContext[item.contextKind] = (stats.byContext[item.contextKind] ?? 0) + 1
+          if (!items.has(item.itemId)) items.set(item.itemId, [])
+          items.get(item.itemId).push(item)
+          stats.occurrences += 1
         }
       }
     }
     for (const paperId of papers.keys()) if (!seen.has(paperId)) papers.delete(paperId)
+    for (const occurrences of items.values()) {
+      occurrences.sort(occurrenceOrder)
+      const [item] = occurrences
+      stats.byQc[item.qcStatus] = (stats.byQc[item.qcStatus] ?? 0) + 1
+      stats.byContext[item.contextKind] = (stats.byContext[item.contextKind] ?? 0) + 1
+    }
     stats.items = items.size
     stats.excluded = excluded.length
     stats.excludedByReason = excluded.reduce((counts, entry) => ({ ...counts, [entry.reason]: (counts[entry.reason] ?? 0) + 1 }), {})
-    return { builtAt: now(), items, byFingerprint, byQuestion, excluded, stats }
+    stats.buildMs = Math.round(now() - started)
+    return { builtAt: now(), items, byQuestion, excluded, stats }
   }
 
   function getSnapshot() {
@@ -263,21 +281,18 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
   function qcQueue({ onlyPending = true, limit = 500 } = {}) {
     const snapshot = getSnapshot()
     const out = []
-    const seenFingerprints = new Set()
-    for (const item of snapshot.items.values()) {
+    for (const [item] of snapshot.items.values()) {
       if (out.length >= limit) break
-      if (seenFingerprints.has(item.fingerprint)) continue
-      seenFingerprints.add(item.fingerprint)
       if (onlyPending && item.qc) continue
       out.push({ fingerprint: item.fingerprint, itemId: item.itemId, facetKey: item.facetKey, route: item.route, answers: item.answers,
         stages: expansionsOf(item) })
     }
-    return { cutRule: CUT_RULE_VERSION, total: snapshot.byFingerprint.size, items: out }
+    return { cutRule: CUT_RULE_VERSION, total: snapshot.items.size, items: out }
   }
 
   const expansionCache = new Map()
   function expansionsOf(item) {
-    const key = `${item.itemId}|${item.fingerprint}`
+    const key = `${item.occurrenceId}|${item.fingerprint}`
     if (expansionCache.has(key)) return expansionCache.get(key)
     const paths = publishedAssetPaths(paperAssetsDir, item.paperId, { indexed: true })
     const asset = readJson(path.join(paths.baseDir, 'paper-asset.json'))

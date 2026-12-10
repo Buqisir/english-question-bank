@@ -6,27 +6,33 @@
 
 ## 存储
 
-- 题目不落盘：每次从当前发布版本的 `paper-asset.json`、答案表和 `analyses/grammar-fill-analysis-v1.json` 现切（cut-1），按文件签名缓存，
-  快照 10 分钟重建。新卷发布、旧卷返修后自动带上，不需要回补切题。
-- 落盘的只有预制质检结果 `QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT`（默认 `data/grammar-single-blank`）下的 `qc-v1.json`：
+- 题目不落盘，进程里有一份内存索引，请求只读内存。索引从当前发布版本的 `paper-asset.json`、答案表和
+  `analyses/grammar-fill-analysis-v1.json` 切出（cut-1），按卷的文件签名缓存：发布、返修、回滚后 `afterPublish` 让它失效，
+  另外每 10 分钟按签名对账一次（没变的卷不重切）。新卷、返修卷自动带上，不需要回补切题。
+  实测（本地 70 卷 700 个空、350 道去重后的题）：冷建 232 ms，对账 2 ms，索引常驻约 2 MB。冷建发生在失效后的第一个请求里。
+- 撤卷 / 降回软发布：不用动索引，每个请求按卷的当前发布可见性过滤；卷子文件没了的，下次对账从索引里去掉。
+- 落盘的只有预制质检结果 `QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT`（默认 `data/listening-rec/grammar-single-blank`，
+  在 R2 备份已覆盖的听力标签目录里，和连读标注同一种放法）下的 `qc-v1.json`，原子写入（临时文件 + rename），写接口只给导题账号和 Owner：
   按**基础片段指纹**（扩句前）记 `{status: ready|review|rejected, expand: 0..3 | blank-sentence | nearest-evidence | passage, checkedBy, blindAnswers, note, at}`。
-  卷子返修后片段和答案没变的，指纹不变，质检照用；变了的回到待质检。删掉目录 = 全部重新质检，题目不丢。
+  卷子返修后片段和答案没变的，指纹不变，质检照用；变了的回到待质检。撤卷的题质检结论保留，题回来还能用。删掉目录 = 全部重新质检，题目不丢。
 - 启用开关 `QUESTION_BANK_GRAMMAR_SINGLE_BLANK=1`，默认关。关着时学生接口 404；质检接口一直可用（先预制、后开放）。
 
 ## 一道单空题（接口里的形状）
 
 | 字段 | 内容 |
 | --- | --- |
-| itemId | `<paperId>:<groupId>:<空号>`，不钉版本 |
-| fingerprint | 基础片段的内容指纹（16 位十六进制），同一篇文章被多套卷收录时相同，只出一道 |
+| itemId | `gsb-<基础片段内容指纹 16 位>`：题本、错题长期引用它。返修不改这段话和答案，id 就不变；同一篇文章被多套卷收录时是同一道题。卷 + 空号只作出处和 by-question 的查找入口 |
 | stem | `{before, hint, after}`：显示为 `before + 空 + (hint) + after`；before 末尾和 after 开头的空格已规整，after 以标点开头时不留空格；跨段处是 `\n`；片段里别的空已填答案 |
 | facetKey / route | 22 类考点 / 判断路线 |
 | contextKind | `single`（单句）/ `context`（带上文）；`passage`（需整篇）不进题库 |
 | sentenceCount | 片段几句 |
-| qcStatus | `ready` 才对学生可见；Owner 带 `qc=all` 可看待质检的 |
-| sources | 出处，`[{paperId, title, year, real, sourceType, itemId, blankNo}]`，真题在前、年份新的在前 |
+| qcStatus | 只有 `ready` 出给会员；没有质检结论的新题（pending）算未就绪不出；review / rejected 只有 Owner 带 `qc=all` 看得到 |
+| sources | 出处（只列这个人看得到的卷），`[{paperId, title, year, real, sourceType, groupId, questionId, blankNo}]`，真题在前、年份新的在前 |
 
-题面接口不带本空答案、解析和依据；这些只在 `check` 之后给。
+题面接口不带本空答案、解析和依据；这些只从 `check`（一道）和 `answers`（一批，练习纸答案页）给，可见范围和题面相同。
+
+**答案可见性依赖**：题面片段里同篇其他空已填上答案，等于露出那些空的答案。这依赖站内现行规则「登录读者本来能看答案」。
+以后答案可见性规则变了（例如学生先做后看、考试模式），题面片段的填法和 `answers` 接口都要回来改。
 
 ## 接口
 
@@ -36,13 +42,15 @@
 | --- | --- | --- |
 | `GET /api/grammar-single-blank/facets` | 入口一：考点和路线的题数 | `{facets: [{facetKey, count, routes: [{route, count}]}]}`，只数能做的题、按片段去重 |
 | `GET /api/grammar-single-blank/items?facet=&route=&context=single\|context&limit=&cursor=` | 入口一：列题 | `{total, items: [题面], nextCursor}`，limit 1–50，默认 20 |
-| `GET /api/grammar-single-blank/by-question?paperId=&questionId=` | 入口二：整卷页的某个空 → 单空题 | `{item: 题面, practicable}`；practicable=false 表示需整篇或没过质检，只给思考点 |
-| `POST /api/grammar-single-blank/check` `{itemId, response}` | 对答案 | `{correct, answers, reason, teachingNote, evidence: [{type, text, relation, at: {part: before\|after, start, end} \| null}], facetKey, route}` |
+| `GET /api/grammar-single-blank/by-question?paperId=&questionId=` | 入口二：整卷页的某个空 → 单空题 | `{item: 题面}`；没就绪、需整篇或看不到这套卷都是 404（前端只给原卷讲评） |
+| `POST /api/grammar-single-blank/check` `{itemId, response}` | 对答案，每账号每分钟 60 次（超了 429） | `{correct, answers, reason, teachingNote, evidence: [{type, text, relation, at: {part: before\|after, start, end} \| null}], facetKey, route}` |
+| `POST /api/grammar-single-blank/answers` `{itemIds: [≤50]}` | 练习纸答案页：一批题的答案和思考点 | `{items: [{itemId, answers, reason, teachingNote, evidence, facetKey, route}], missing: [看不到或没就绪的 itemId]}` |
 | `GET /api/grammar-single-blank/similar?itemId=&limit=` | 入口二：相似题 | `{seed, items: [题面 + sameRoute + score]}`，默认 5 道 |
 | `GET /api/grammar-single-blank/qc-queue?limit=&all=1` | 质检工具取清单（导题账号 / Owner） | `{cutRule, total, stats, excluded, items: [{fingerprint, itemId, facetKey, route, answers, stages: [{expand, stem, sentenceCount, contextKind}]}]}` |
 | `PUT /api/grammar-single-blank/qc` | 质检结果写回（导题账号 / Owner） | `{written, stored}` |
 
-`check` 用冻结的四步归一化（trim、合并空白、小写、按 / 拆）判对错，不做词形还原。`evidence[].at` 是依据词在 before 或 after 里的
+`check` 用冻结的四步归一化（trim、合并空白、小写、按 / 拆）判对错，另外弯直撇号算同一个（people’s = people's），不做词形还原。
+答案表里用逗号分隔的并列答案（「When, As」）也拆开。`evidence[].at` 是依据词在 before 或 after 里的
 UTF-16 区间，给讲评高亮；teachingNote 新格式讲评里没有，是 null。
 
 相似题：同考点是门槛；同判断路线 +4，谓语时态 / 语态、非谓语形式、句子成分各 +2，辅助特征每个重合 +1；同一篇文章（同组、同指纹）不算。

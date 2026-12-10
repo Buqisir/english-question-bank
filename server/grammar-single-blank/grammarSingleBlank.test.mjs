@@ -222,9 +222,14 @@ test('store: cuts every published grammar-fill blank, dedups by fingerprint, all
   const { root, store } = fixture()
   try {
     const snapshot = store.getSnapshot()
-    assert.equal(snapshot.stats.items, 6)
-    assert.equal(snapshot.stats.byQc.pending, 6)
-    assert.equal(snapshot.byFingerprint.size, 4, 'two blanks shared with the mock paper')
+    assert.equal(snapshot.stats.occurrences, 6)
+    assert.equal(snapshot.stats.items, 4, 'two blanks shared with the mock paper')
+    assert.equal(snapshot.stats.byQc.pending, 4)
+    // 题目 id 是内容指纹：同一片段在两套卷里是同一道题，真题出处排前面。
+    const shared = [...snapshot.items.values()].find(occurrences => occurrences.length === 2)
+    assert.match(shared[0].itemId, /^gsb-[0-9a-f]{16}$/)
+    assert.deepEqual(shared.map(entry => entry.paperId), ['paper-2024-i', 'paper-mock-x'])
+    assert.equal(snapshot.byQuestion.get('paper-mock-x|q-paper-mock-x-1'), snapshot.byQuestion.get('paper-2024-i|q-paper-2024-i-56'))
     assert.equal(store.qcQueue().items.length, 4)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
@@ -241,7 +246,7 @@ test('QC upload: import agent or owner only, validated, merged by fingerprint; w
     const ok = await call(store, 'PUT', '/api/grammar-single-blank/qc', { session: AGENT, body: { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries } })
     assert.equal(ok.status, 200)
     assert.equal(ok.payload.stored, 4)
-    assert.equal(store.getSnapshot().stats.byQc.ready, 6)
+    assert.equal(store.getSnapshot().stats.byQc.ready, 4)
     assert.equal(store.qcQueue().items.length, 0)
     const stored = JSON.parse(readFileSync(path.join(root, 'data', 'qc-v1.json'), 'utf8'))
     assert.equal(Object.keys(stored.entries).length, 4)
@@ -274,7 +279,7 @@ test('routes: off by default (404); members see only QC-ready items and never th
     const facets = await call(store, 'GET', '/api/grammar-single-blank/facets')
     assert.deepEqual(facets.payload.facets, [{ facetKey: 'grammar-fill.no-hint.preposition', count: 4, routes: [{ route: 'fixed-collocation', count: 4 }] }])
 
-    const target = listed.payload.items.find(item => item.blankNo === 57)
+    const target = listed.payload.items.find(item => item.sources[0].blankNo === 57)
     const wrong = await call(store, 'POST', '/api/grammar-single-blank/check', { body: { itemId: target.itemId, response: 'in' } })
     assert.equal(wrong.payload.correct, false)
     assert.deepEqual(wrong.payload.answers, ['by', 'at'])
@@ -284,10 +289,16 @@ test('routes: off by default (404); members see only QC-ready items and never th
 
     const byQuestion = await call(store, 'GET', '/api/grammar-single-blank/by-question?paperId=paper-2024-i&questionId=q-paper-2024-i-57')
     assert.equal(byQuestion.payload.item.itemId, target.itemId)
-    assert.equal(byQuestion.payload.practicable, true)
+    const viaMock = await call(store, 'GET', '/api/grammar-single-blank/by-question?paperId=paper-mock-x&questionId=q-paper-mock-x-2')
+    assert.equal(viaMock.payload.item.itemId, target.itemId, 'same item from either paper')
+
+    const batch = await call(store, 'POST', '/api/grammar-single-blank/answers', { body: { itemIds: [target.itemId, 'gsb-0000000000000000'] } })
+    assert.deepEqual(batch.payload.items.map(item => [item.itemId, item.answers]), [[target.itemId, ['by', 'at']]])
+    assert.deepEqual(batch.payload.missing, ['gsb-0000000000000000'])
+    assert.equal((await call(store, 'POST', '/api/grammar-single-blank/answers', { body: { itemIds: Array(51).fill(target.itemId) } })).status, 400)
 
     const similar = await call(store, 'GET', `/api/grammar-single-blank/similar?itemId=${encodeURIComponent(target.itemId)}`)
-    assert.deepEqual(similar.payload.items.map(item => item.paperId), ['paper-2023-ii'], 'same passage and same group excluded')
+    assert.deepEqual(similar.payload.items.map(item => item.sources[0].paperId), ['paper-2023-ii'], 'same passage and same group excluded')
     assert.equal(similar.payload.items[0].sameRoute, true)
     assert.ok(!JSON.stringify(similar.payload.items).includes('answers'))
   } finally { rmSync(root, { recursive: true, force: true }) }
@@ -300,8 +311,45 @@ test('routes: QC queue is for the import agent and owner only, and carries answe
     const queue = await call(store, 'GET', '/api/grammar-single-blank/qc-queue', { session: AGENT, enabled: false })
     assert.equal(queue.status, 200)
     assert.equal(queue.payload.items.length, 4)
-    const first = queue.payload.items.find(entry => entry.itemId.endsWith(':58'))
+    const first = queue.payload.items.find(entry => entry.answers[0] === 'on' && entry.stages.length === 3)
     assert.deepEqual(first.answers, ['on'])
     assert.deepEqual(first.stages.map(stage => stage.expand), [0, 1, 2])
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('routes: pending / review items stay hidden from members (by-question, check, answers); check is rate limited', async () => {
+  const { root, store } = fixture()
+  try {
+    const [entry] = store.qcQueue().items
+    const pendingItem = `gsb-${entry.fingerprint}`
+    const occurrence = store.getSnapshot().items.get(pendingItem)[0]
+    const where = `paperId=${occurrence.paperId}&questionId=${occurrence.questionId}`
+    assert.equal((await call(store, 'GET', `/api/grammar-single-blank/by-question?${where}`)).status, 404)
+    assert.equal((await call(store, 'POST', '/api/grammar-single-blank/check', { body: { itemId: pendingItem, response: 'x' } })).status, 404)
+    assert.deepEqual((await call(store, 'POST', '/api/grammar-single-blank/answers', { body: { itemIds: [pendingItem] } })).payload.missing, [pendingItem])
+    assert.equal((await call(store, 'GET', `/api/grammar-single-blank/by-question?${where}&qc=all`, { session: OWNER })).status, 200)
+    store.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: { [entry.fingerprint]: { status: 'review', expand: 'passage', checkedBy: 't' } } })
+    assert.equal((await call(store, 'GET', `/api/grammar-single-blank/by-question?${where}&qc=all`, { session: OWNER })).status, 404, 'passage never enters the bank')
+
+    store.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: { [entry.fingerprint]: { status: 'ready', checkedBy: 't' } } })
+    const routes = createGrammarSingleBlankRoutes({ now: () => 1000 })
+    let last = null
+    for (let index = 0; index < 61; index += 1) {
+      last = null
+      await runRoutes(routes, {
+        request: { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://x', host: 'x' } },
+        response: { setHeader() {} }, url: new URL('http://x/api/grammar-single-blank/check'),
+        context: { authMode: 'enforced', session: { accountKind: 'human', role: 'member', userId: 'u1' }, env: { QUESTION_BANK_GRAMMAR_SINGLE_BLANK: '1' },
+          paperTranslation: { config: { publicOrigin: 'http://x' } }, grammarSingleBlankStore: store,
+          readJsonBody: async () => ({ itemId: pendingItem, response: 'x' }), sendJson: (_response, code) => { last = code } },
+      })
+    }
+    assert.equal(last, 429)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('answer alternatives: slash, comma and parenthesis; curly apostrophes match straight ones', () => {
+  const result = cut(['__56__ he asked, they left. It was for __57__ (people) lives.'], [blank(56, 'When, As'), blank(57, 'people’s')])
+  assert.deepEqual(result.items[0].answers, ['When', 'As'])
+  assert.ok(matchesGrammarFillAnswer("people's", result.items[1].answers))
 })

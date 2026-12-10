@@ -25,9 +25,10 @@ const MARKER = /_{2,}[  ]*(\d{1,3})[  ]*_{2,}|(?<![\p{L}\p{N}])(\d{1,3})[  ]*
 // 紧跟在空后的括号提示词（半角或全角括号），只认英文词；括号里的中文注释是原文，保留。
 const HINT_AFTER = /^[  ]*[(（][  ]*([A-Za-z][A-Za-z' -]{0,40}?)[  ]*[)）]/u
 
-const ANSWER_FORM = text => String(text ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+// 弯直撇号算同一个字（people’s = people's）：只统一写法，不删标点，不做词形还原。
+const ANSWER_FORM = text => String(text ?? '').trim().replace(/\s+/g, ' ').replace(/[‘’ʼ′`´]/g, "'").toLowerCase()
 
-/** 冻结的四步归一化（trim → 合并空白 → 小写 → 按 / 拆）：作答是否命中参考答案。不做词形还原。 */
+/** 冻结的四步归一化（trim → 合并空白 → 小写 → 按 / 拆），外加撇号统一：作答是否命中参考答案。不做词形还原。 */
 export function matchesGrammarFillAnswer(response, answers) {
   const given = ANSWER_FORM(response)
   return Boolean(given) && answers.some(answer => ANSWER_FORM(answer) === given)
@@ -35,7 +36,9 @@ export function matchesGrammarFillAnswer(response, answers) {
 
 /** 答案表的一格 → 可接受答案列表（按现有规则用斜杠拆分，括号里的另一种写法也算）。 */
 export function answerAlternatives(answerKey) {
-  return [...new Set(grammarFillAnswerAlternatives(answerKey).map(value => value.trim()).filter(Boolean))]
+  // 答案表里偶有用逗号、分号分隔的并列答案（「When, As」）；语法填空的答案本身不含逗号。
+  const branches = String(answerKey ?? '').split(/[,，;；]/).flatMap(part => grammarFillAnswerAlternatives(part))
+  return [...new Set(branches.map(value => value.trim()).filter(Boolean))]
 }
 
 function codePointToUnit(text, codePoint) {
@@ -207,8 +210,8 @@ export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expa
     const analysis = blank.analysis
     if (!answers.length) { exclude(blank, 'answer-missing'); continue }
     if (!analysis) { exclude(blank, 'analysis-missing'); continue }
-    if (!matchesGrammarFillAnswer(analysis.answer, String(blank.answerKey).split('/'))
-      && !matchesGrammarFillAnswer(analysis.answer, answers) && ANSWER_FORM(analysis.answer) !== ANSWER_FORM(blank.answerKey)) {
+    if (!answerAlternatives(analysis.answer).some(answer => matchesGrammarFillAnswer(answer, answers))
+      && ANSWER_FORM(analysis.answer) !== ANSWER_FORM(blank.answerKey)) {
       exclude(blank, 'answer-mismatch')
       continue
     }

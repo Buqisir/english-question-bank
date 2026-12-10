@@ -2,29 +2,35 @@
 // 启用开关 QUESTION_BANK_GRAMMAR_SINGLE_BLANK=1，默认关：关着时所有学生接口 404，质检上传照收（先预制后开放）。
 //   GET  /api/grammar-single-blank/facets           入口一：按考点、判断路线数题（只数能做的题）
 //   GET  /api/grammar-single-blank/items            入口一：按考点/路线列题（题面，不带答案和讲评）
-//   GET  /api/grammar-single-blank/by-question      入口二：整卷页某个空 → 对应的单空题（题面）
-//   POST /api/grammar-single-blank/check            做完对答案：判对错，回答案、思考点（依据、解析、方法）
+//   GET  /api/grammar-single-blank/by-question      入口二：整卷页某个空 → 对应的单空题（题面；没就绪的 404）
+//   POST /api/grammar-single-blank/check            做完对答案：判对错，回答案、思考点（依据、解析）；每账号每分钟 60 次
+//   POST /api/grammar-single-blank/answers          练习纸答案页：一批题（≤50）的答案和思考点
 //   GET  /api/grammar-single-blank/similar          入口二：同考点同路线的单空题（题面）
 //   GET  /api/grammar-single-blank/qc-queue         质检工具取待做清单（导题账号 / Owner，带答案）
 //   PUT  /api/grammar-single-blank/qc               质检结果写回（导题账号 / Owner）
-// 答案隔离：题面接口只给题面（片段里别的空已填答案，这是规格定的）；本空答案、解析、依据只在 check 之后给。
+// 答案隔离：题面接口只给题面；本空答案、解析、依据只从 check / answers 给，范围和题面相同（站内登录读者本来能看答案）。
+// 注意：题面片段里同篇其他空已填上答案，等于露出那些空的答案——这依赖「登录读者能看答案」这条站内规则；
+// 以后答案可见性规则变了（例如学生先做后看），这里和 answers 接口都要回来改。
 // 可见性：每道题按所属卷的发布可见性过滤（软发布卷只 Owner 看得到），版本对不上当前发布版的不给。
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { publicErrorMessage } from '../publicError.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { matchesGrammarFillAnswer } from './cut.mjs'
-import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, GrammarSingleBlankError } from './store.mjs'
+import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, GrammarSingleBlankError, ITEM_ID_PATTERN } from './store.mjs'
 
 export const GRAMMAR_SINGLE_BLANK_API_VERSION = 'grammar-single-blank-api-v1'
-const ITEM_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}:[A-Za-z0-9._:-]{1,160}:\d{1,3}$/
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const FACET_PATTERN = /^grammar-fill\.[a-z0-9.-]{1,80}$/
 const ROUTE_PATTERN = /^[a-z0-9-]{1,60}$/
 const MAX_LIMIT = 50
 const DEFAULT_LIMIT = 20
 const SIMILAR_DEFAULT = 5
+const MAX_ANSWER_BATCH = 50
 const QC_UPLOAD_MAX_BYTES = 1_000_000
+// 对答案限速：每个账号每分钟 60 次（练习纸一次取答案走批量接口，不走这里）。
+const CHECK_WINDOW_MS = 60_000
+const CHECK_LIMIT = 60
 
 export function grammarSingleBlankEnabled(env = process.env) {
   return env.QUESTION_BANK_GRAMMAR_SINGLE_BLANK === '1'
@@ -48,56 +54,59 @@ function isOwner(context) {
   return context.authMode !== 'enforced' || (context.session?.role === 'owner' && context.session?.accountKind === 'human')
 }
 
-/** 本次请求能看到的题：所属卷当前发布版可读，且切题用的版本就是当前发布版。 */
+/** 本次请求能看到的出处：所属卷当前发布版可读，且切题用的版本就是当前发布版。 */
 function visibility() {
   const reader = requestPublicationReader()
   const memo = new Map()
-  return item => {
+  return occurrence => {
     if (!reader) return true
-    if (!memo.has(item.paperId)) {
-      const row = reader.assetPublication(item.paperId)
-      memo.set(item.paperId, row ?? null)
-    }
-    const row = memo.get(item.paperId)
+    if (!memo.has(occurrence.paperId)) memo.set(occurrence.paperId, reader.assetPublication(occurrence.paperId) ?? null)
+    const row = memo.get(occurrence.paperId)
     if (!row) return false
     const version = row.source_asset_version ?? row.assetVersion ?? null
-    return version === null || item.sourceAssetVersion === null || Number(version) === Number(item.sourceAssetVersion)
+    return version === null || occurrence.sourceAssetVersion === null || Number(version) === Number(occurrence.sourceAssetVersion)
   }
 }
 
-/** 学生能做的题：质检过了（ready），或 Owner 带 qc=all 看全部（预制期间自查）。 */
+/**
+ * 能出给这个人的题：默认只出质检 ready 的（没有质检结论的新题算未就绪）；
+ * Owner 带 qc=all 看全部（review / rejected / pending 都在，预制期间自查）。需整篇的题不进题库。
+ */
 function practiceFilter(context, url) {
   const all = url.searchParams.get('qc') === 'all' && isOwner(context)
-  return item => (all ? item.contextKind !== 'passage' || item.qcStatus !== 'rejected' : item.qcStatus === 'ready' && item.contextKind !== 'passage')
+  return item => item.contextKind !== 'passage' && (all || item.qcStatus === 'ready')
 }
 
-/** 同一片段（同一篇文章被多套卷收录）只出一道，出处列全，真题在前、年份新的在前。 */
-function sourcesOf(snapshot, item, visible) {
-  return (snapshot.byFingerprint.get(item.fingerprint) ?? [])
-    .map(id => snapshot.items.get(id)).filter(entry => entry && visible(entry))
-    .map(entry => ({ ...entry.source, itemId: entry.itemId, blankNo: entry.blankNo }))
-    .sort((a, b) => Number(b.real) - Number(a.real) || (b.year ?? 0) - (a.year ?? 0) || a.paperId.localeCompare(b.paperId))
+/** 一道题对这个人的样子：取第一个看得到的出处做代表，出处列全（真题在前）。看不到任何出处就是 null。 */
+function resolve(snapshot, itemId, visible) {
+  const occurrences = (snapshot.items.get(itemId) ?? []).filter(visible)
+  return occurrences.length ? { item: occurrences[0], occurrences } : null
 }
+
+function* visibleItems(snapshot, visible) {
+  for (const itemId of snapshot.items.keys()) {
+    const resolved = resolve(snapshot, itemId, visible)
+    if (resolved) yield resolved
+  }
+}
+
+const sourceOf = occurrence => ({ ...occurrence.source, groupId: occurrence.groupId, questionId: occurrence.questionId, blankNo: occurrence.blankNo })
 
 /** 题面：不带本空答案、解析、依据。 */
-export function presentItem(snapshot, item, visible) {
+export function presentItem({ item, occurrences }) {
   return {
     itemId: item.itemId,
-    fingerprint: item.fingerprint,
-    paperId: item.paperId,
-    questionId: item.questionId,
-    blankNo: item.blankNo,
     stem: item.stem,
     facetKey: item.facetKey,
     route: item.route,
     contextKind: item.contextKind,
     sentenceCount: item.sentenceCount,
     qcStatus: item.qcStatus,
-    sources: sourcesOf(snapshot, item, visible),
+    sources: occurrences.map(sourceOf),
   }
 }
 
-/** 对答案后给的：答案、思考点（依据在片段里的位置 + 解析 + 方法提示）。 */
+/** 答案和思考点（依据在片段里的位置 + 解析；teachingNote 新格式讲评里没有，是 null）。 */
 export function presentFeedback(item) {
   return {
     answers: item.answers,
@@ -109,19 +118,8 @@ export function presentFeedback(item) {
   }
 }
 
-function uniqueVisible(snapshot, items, visible) {
-  const seen = new Set()
-  const out = []
-  for (const item of items) {
-    if (!visible(item) || seen.has(item.fingerprint)) continue
-    seen.add(item.fingerprint)
-    out.push(item)
-  }
-  return out
-}
-
-const preference = (a, b) => Number(b.source.real) - Number(a.source.real) || (b.source.year ?? 0) - (a.source.year ?? 0)
-  || a.itemId.localeCompare(b.itemId)
+const preference = (a, b) => Number(b.item.source.real) - Number(a.item.source.real) || (b.item.source.year ?? 0) - (a.item.source.year ?? 0)
+  || a.item.itemId.localeCompare(b.item.itemId)
 
 /** 相似度：同考点是门槛；同判断路线 +4，谓语时态/语态、非谓语形式、句子成分各 +2，辅助特征每个重合 +1。 */
 export function similarityScore(seed, candidate) {
@@ -149,10 +147,10 @@ function snapshotOf(context) {
 
 function facets({ context, url }) {
   const snapshot = snapshotOf(context)
-  const visible = visibility()
   const practicable = practiceFilter(context, url)
   const counts = new Map()
-  for (const item of uniqueVisible(snapshot, [...snapshot.items.values()].filter(practicable).sort(preference), visible)) {
+  for (const { item } of visibleItems(snapshot, visibility())) {
+    if (!practicable(item)) continue
     const facet = counts.get(item.facetKey) ?? { facetKey: item.facetKey, count: 0, routes: new Map() }
     facet.count += 1
     if (item.route) facet.routes.set(item.route, (facet.routes.get(item.route) ?? 0) + 1)
@@ -177,29 +175,28 @@ function list({ context, url }) {
   if (cursor !== null && !ITEM_ID_PATTERN.test(cursor)) throw invalid('cursor 不对')
   const limit = limitOf(url, DEFAULT_LIMIT)
   const snapshot = snapshotOf(context)
-  const visible = visibility()
   const practicable = practiceFilter(context, url)
-  const matched = uniqueVisible(snapshot, [...snapshot.items.values()]
-    .filter(item => practicable(item) && (!facetKey || item.facetKey === facetKey) && (!route || item.route === route)
+  const matched = [...visibleItems(snapshot, visibility())]
+    .filter(({ item }) => practicable(item) && (!facetKey || item.facetKey === facetKey) && (!route || item.route === route)
       && (!contextKind || item.contextKind === contextKind))
-    .sort(preference), visible)
-  const start = cursor ? matched.findIndex(item => item.itemId === cursor) + 1 : 0
+    .sort(preference)
+  const start = cursor ? matched.findIndex(entry => entry.item.itemId === cursor) + 1 : 0
   const page = matched.slice(start, start + limit)
   return {
     apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION,
     total: matched.length,
-    items: page.map(item => presentItem(snapshot, item, visible)),
-    nextCursor: start + limit < matched.length ? page.at(-1)?.itemId ?? null : null,
+    items: page.map(presentItem),
+    nextCursor: start + limit < matched.length ? page.at(-1)?.item.itemId ?? null : null,
   }
 }
 
-function visibleItem(context, itemId) {
+/** 按 itemId 取一道这个人能做的题（看不到出处、没过质检的都当不存在）。 */
+function practicableItem(context, url, itemId) {
   if (typeof itemId !== 'string' || !ITEM_ID_PATTERN.test(itemId)) throw invalid('itemId 不对')
   const snapshot = snapshotOf(context)
-  const item = snapshot.items.get(itemId)
-  const visible = visibility()
-  if (!item || !visible(item)) throw notFound()
-  return { snapshot, item, visible }
+  const resolved = resolve(snapshot, itemId, visibility())
+  if (!resolved || !practiceFilter(context, url)(resolved.item)) throw notFound()
+  return { snapshot, ...resolved }
 }
 
 function byQuestion({ context, url }) {
@@ -208,42 +205,82 @@ function byQuestion({ context, url }) {
   if (!PAPER_ID_PATTERN.test(paperId) || !/^[A-Za-z0-9._:-]{1,160}$/.test(questionId)) throw invalid('缺少卷或题')
   const snapshot = snapshotOf(context)
   const itemId = snapshot.byQuestion.get(`${paperId}|${questionId}`)
-  if (!itemId) throw notFound()
-  const { item, visible } = visibleItem(context, itemId)
-  // 整卷页做错的空：需整篇的题也给出处信息，但标出来，前端只给思考点、不出单空练习。
-  return { apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION, item: presentItem(snapshot, item, visible), practicable: practiceFilter(context, url)(item) }
+  const visible = visibility()
+  const resolved = itemId ? resolve(snapshot, itemId, visible) : null
+  // 只认这个人看得到的这套卷；没过质检、需整篇的题不出（前端只给原卷讲评）。
+  if (!resolved || !resolved.occurrences.some(entry => entry.paperId === paperId) || !practiceFilter(context, url)(resolved.item)) throw notFound()
+  return { apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION, item: presentItem(resolved) }
 }
 
-function check({ context, input }) {
-  const { itemId, response } = input ?? {}
-  if (typeof response !== 'string' || response.length > 80) throw invalid('作答应为 80 字以内的文字')
-  const { item } = visibleItem(context, itemId)
-  return {
-    apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION,
-    itemId: item.itemId,
-    correct: matchesGrammarFillAnswer(response, item.answers),
-    ...presentFeedback(item),
+function createCheckLimiter(now = Date.now) {
+  const windows = new Map()
+  return key => {
+    const at = now()
+    const window = windows.get(key)
+    if (!window || at - window.start >= CHECK_WINDOW_MS) {
+      if (windows.size > 10_000) windows.clear()
+      windows.set(key, { start: at, count: 1 })
+      return true
+    }
+    window.count += 1
+    return window.count <= CHECK_LIMIT
   }
 }
 
+function userKey(context) {
+  return String(context.resolveDataUserId?.(context) ?? context.session?.userId ?? context.session?.username ?? 'anonymous')
+}
+
+function checkHandler(allow) {
+  return ({ context, input, url }) => {
+    const { itemId, response } = input ?? {}
+    if (typeof response !== 'string' || response.length > 80) throw invalid('作答应为 80 字以内的文字')
+    if (!allow(userKey(context))) throw new GrammarSingleBlankError('对答案太频繁，请稍后再试。', 429, 'GRAMMAR_SINGLE_BLANK_RATE_LIMITED')
+    const { item } = practicableItem(context, url, itemId)
+    return {
+      apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION,
+      itemId: item.itemId,
+      correct: matchesGrammarFillAnswer(response, item.answers),
+      ...presentFeedback(item),
+    }
+  }
+}
+
+/** 练习纸的答案页：一次取一批题的答案和思考点。站内登录读者本来能看答案，所以和 check 同一可见范围。 */
+function answers({ context, input, url }) {
+  const itemIds = input?.itemIds
+  if (!Array.isArray(itemIds) || itemIds.length === 0 || itemIds.length > MAX_ANSWER_BATCH
+    || itemIds.some(id => typeof id !== 'string' || !ITEM_ID_PATTERN.test(id))) throw invalid(`itemIds 应为 1–${MAX_ANSWER_BATCH} 个题目 id`)
+  const snapshot = snapshotOf(context)
+  const visible = visibility()
+  const practicable = practiceFilter(context, url)
+  const items = []
+  const missing = []
+  for (const itemId of new Set(itemIds)) {
+    const resolved = resolve(snapshot, itemId, visible)
+    if (!resolved || !practicable(resolved.item)) { missing.push(itemId); continue }
+    items.push({ itemId, ...presentFeedback(resolved.item) })
+  }
+  return { apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION, items, missing }
+}
+
 function similar({ context, url }) {
-  const { snapshot, item: seed, visible } = visibleItem(context, url.searchParams.get('itemId'))
+  const { snapshot, item: seed, occurrences: seedOccurrences } = practicableItem(context, url, url.searchParams.get('itemId'))
   const limit = limitOf(url, SIMILAR_DEFAULT)
   const practicable = practiceFilter(context, url)
-  // 同一篇文章（其他卷收录的同一片段、同一组的其他空）不算相似题。
-  const seedGroups = new Set((snapshot.byFingerprint.get(seed.fingerprint) ?? []).map(id => snapshot.items.get(id)?.groupId))
-  const scored = [...snapshot.items.values()]
-    .filter(item => item.fingerprint !== seed.fingerprint && !seedGroups.has(item.groupId) && practicable(item))
-    .map(item => ({ item, score: similarityScore(seed, item) }))
-    .filter(entry => entry.score >= 0)
-    .sort((a, b) => b.score - a.score || preference(a.item, b.item))
-  const picked = uniqueVisible(snapshot, scored.map(entry => entry.item), visible).slice(0, limit)
-  const scores = new Map(scored.map(entry => [entry.item.itemId, entry.score]))
+  // 同一篇文章（同一道题的其他出处、同一组的其他空）不算相似题。
+  const seedGroups = new Set((snapshot.items.get(seed.itemId) ?? seedOccurrences).map(entry => `${entry.paperId}|${entry.groupId}`))
+  const scored = [...visibleItems(snapshot, visibility())]
+    .filter(({ item, occurrences }) => item.itemId !== seed.itemId && practicable(item)
+      && !(snapshot.items.get(item.itemId) ?? occurrences).some(entry => seedGroups.has(`${entry.paperId}|${entry.groupId}`)))
+    .map(entry => ({ entry, score: similarityScore(seed, entry.item) }))
+    .filter(({ score }) => score >= 0)
+    .sort((a, b) => b.score - a.score || preference(a.entry, b.entry))
+    .slice(0, limit)
   return {
     apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION,
     seed: { itemId: seed.itemId, facetKey: seed.facetKey, route: seed.route },
-    items: picked.map(item => ({ ...presentItem(snapshot, item, visible), sameRoute: Boolean(seed.route && item.route === seed.route),
-      score: scores.get(item.itemId) })),
+    items: scored.map(({ entry, score }) => ({ ...presentItem(entry), sameRoute: Boolean(seed.route && entry.item.route === seed.route), score })),
   }
 }
 
@@ -321,12 +358,14 @@ async function uploadQc({ request, response, context }) {
   }
 }
 
-export function createGrammarSingleBlankRoutes() {
+export function createGrammarSingleBlankRoutes({ now = Date.now } = {}) {
+  const allowCheck = createCheckLimiter(now)
   return [
     route('GET', /^\/api\/grammar-single-blank\/facets$/, facets),
     route('GET', /^\/api\/grammar-single-blank\/items$/, list),
     route('GET', /^\/api\/grammar-single-blank\/by-question$/, byQuestion),
-    route('POST', /^\/api\/grammar-single-blank\/check$/, check, { json: true }),
+    route('POST', /^\/api\/grammar-single-blank\/check$/, checkHandler(allowCheck), { json: true }),
+    route('POST', /^\/api\/grammar-single-blank\/answers$/, answers, { json: true }),
     route('GET', /^\/api\/grammar-single-blank\/similar$/, similar),
     route('GET', /^\/api\/grammar-single-blank\/qc-queue$/, qcQueue, { student: false }),
     defineRoute('PUT', /^\/api\/grammar-single-blank\/qc$/, uploadQc),
