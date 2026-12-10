@@ -268,9 +268,11 @@ if (process.argv.includes('--pdf') || process.env.CI) {
     const squash = value => value.replace(/\s+/g, ' ')
     check('a long passage flows onto more pages and every word is placed',
       long.pageCount > 1 && squash(placed) === squash(longPassage), `${long.pageCount} pages`)
-    check(pdfText === null ? 'PDF text layer check skipped (no pdftotext)' : 'every input word is in the PDF text layer',
-      pdfText === null || words.every(word => squash(pdfText).includes(word)),
-      words.filter(word => !squash(pdfText || '').includes(word)).slice(0, 5).join(' '))
+    if (pdfText === null) console.log('SKIP every input word is in the PDF text layer (no pdftotext on this machine; the layout check above still ran)')
+    else {
+      check('every input word is in the PDF text layer', words.every(word => squash(pdfText).includes(word)),
+        words.filter(word => !squash(pdfText).includes(word)).slice(0, 5).join(' '))
+    }
     if (process.env.COPYBOOK_PDF_OUT) {
       const { writeFileSync } = await import('node:fs')
       writeFileSync(process.env.COPYBOOK_PDF_OUT, bytes)
