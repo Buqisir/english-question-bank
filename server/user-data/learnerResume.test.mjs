@@ -70,6 +70,19 @@ test('store: learners are isolated; recent groups keep the newest 12; answers ex
   assert.equal(deleteLearnerResume(db, 'u1'), 13)
 })
 
+test('store: a device offline past the 90-day expiry cannot revive an expired draft or tombstone', () => {
+  const db = database()
+  const key = `item-1|${DIGEST}`
+  const longAgo = new Date('2026-08-01T00:00:00Z')
+  writeLearnerResume(db, 'u1', [answer(key, null, longAgo.toISOString())], longAgo)
+  // 90 天后另一题写入，顺手清掉过期墓碑。
+  writeLearnerResume(db, 'u1', [answer(`item-2|${DIGEST}`, 'option:A', at(1))], NOW)
+  assert.deepEqual(readLearnerResume(db, 'u1', 'listening-answer', SCOPE).map(row => row.key), [`item-2|${DIGEST}`])
+  // 离线超过 90 天的设备补推更早的草稿：同一次写入里就被清掉，不落库。
+  writeLearnerResume(db, 'u1', [answer(key, 'option:C', '2026-07-30T00:00:00.000Z')], NOW)
+  assert.deepEqual(readLearnerResume(db, 'u1', 'listening-answer', SCOPE).map(row => row.key), [`item-2|${DIGEST}`])
+})
+
 test('input: kind whitelist, value whitelist, key and scope shapes, batch size', () => {
   const good = parseResumeItems({ items: [answer(`item-1|${DIGEST}`, 'option:A', at(1)), recent('group-1', at(1))] })
   assert.equal(good.length, 2)
@@ -128,6 +141,9 @@ test('routes: signed-in humans only, same origin on writes, round trip per learn
   assert.deepEqual(answers.payload.items.map(item => item.value), [{ choice: 'option:A' }])
   assert.equal((await call('GET', '/api/learner-resume?kind=listening-answer')).status, 400, 'answers are read one notebook at a time')
   assert.equal((await call('GET', '/api/learner-resume?kind=other')).status, 400)
+  const unknownKind = await call('PUT', '/api/learner-resume', { items: [{ ...recent('group-9', at(1)), kind: 'reading-draft' }] })
+  assert.equal(unknownKind.status, 400, 'an unknown kind is refused at the route')
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM learner_resume_items WHERE kind = 'reading-draft' OR item_key = 'group-9'").get().n, 0)
 })
 
 // ---- 页面端：本机队列、断网补推、和服务器合并 ----
