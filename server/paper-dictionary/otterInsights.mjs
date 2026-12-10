@@ -1,4 +1,4 @@
-// 獭獭词典第二档：篇章词汇难度、真题高频搭配、完形常同组选项、听真题里怎么读、导题疑似错字。
+// 獭獭词典第二档：篇章词汇难度、真题高频搭配、完形常同组选项、听真题里怎么读。导题疑似错字在 shared/paper-qa/unknownWords.mjs。
 // 方案 https://claude.ai/artifact/DTp31GLMv9yP9pRnr3cy79 。全部是确定性统计，只读第 1 期出现索引
 // （index.db 只读句柄，表见 docs/cuts/otter-index/contract.md），不写库、不调模型。
 // 可见范围沿用索引口径：软发布卷只给 viewer.staff；答案派生数据（选项对错、答案行）一律不用。
@@ -400,53 +400,6 @@ function utf16Range(text, startCp, endCp) {
 function compareRank(a, b) {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]
   return 0
-}
-
-// ---------- 导题疑似识别错字 ----------
-
-/**
- * 卷里不在任何词条里、底层词典也查不到、又和某个常见词只差一个字母的小写词，多半是识别错字。
- * isRealWord(fold) 由调用方用底层词典给；commonForms = 课标词条的词头和词形（小写）。只告警，不挡发布。
- */
-export function lexicalSuspects(index, paperId, { isRealWord, commonForms, limit = 50 } = {}) {
-  const db = index?.db
-  if (!db) return null
-  const rows = db.prepare(`SELECT s.surface, s.fold, s.block_key, s.sentence, s.start_cp, b.group_id
-    FROM stray_word s JOIN block b ON b.paper_id = s.paper_id AND b.block_key = s.block_key
-    WHERE s.paper_id = ?`).all(paperId)
-  const byLength = new Map()
-  for (const form of commonForms) {
-    if (!byLength.has(form.length)) byLength.set(form.length, [])
-    byLength.get(form.length).push(form)
-  }
-  const out = new Map()
-  for (const row of rows) {
-    const fold = row.fold.toLowerCase()
-    if (/^\p{Lu}/u.test(row.surface) || /\d/u.test(fold) || fold.length < 4 || fold.includes("'")) continue
-    if (isRealWord?.(fold)) continue
-    const suggestions = []
-    // 识别错字多是认错一个字母：等长的替换候选排在前面。
-    for (const length of [fold.length, fold.length - 1, fold.length + 1]) {
-      for (const form of byLength.get(length) ?? []) if (withinOneEdit(fold, form)) suggestions.push(form)
-    }
-    if (!suggestions.length) continue
-    if (!out.has(fold)) out.set(fold, { word: row.surface, suggestions: suggestions.slice(0, 3), places: [] })
-    out.get(fold).places.push({ groupId: row.group_id, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp })
-  }
-  return { paperId, version: INSIGHTS_VERSION, items: [...out.values()].slice(0, limit) }
-}
-
-/** 编辑距离是否 ≤1（替换、插入、删除一个字母，或相邻两个字母对调）。 */
-export function withinOneEdit(a, b) {
-  if (a === b) return false
-  if (Math.abs(a.length - b.length) > 1) return false
-  let i = 0
-  while (i < a.length && i < b.length && a[i] === b[i]) i++
-  if (a.length === b.length) {
-    if (a.slice(i + 1) === b.slice(i + 1)) return true
-    return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)
-  }
-  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1)
 }
 
 const round = (value, digits = 3) => Math.round(value * 10 ** digits) / 10 ** digits
