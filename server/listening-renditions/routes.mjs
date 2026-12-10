@@ -6,6 +6,7 @@ import { LISTENING_RENDITIONS, renditionMaxBytes } from '../../shared/listening-
 import { logEvent } from '../observability.mjs'
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { validateRendition } from './store.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 // 最长按 3 小时算的硬上限，具体上限按这份录音的时长在校验里再算。
@@ -77,6 +78,14 @@ async function upload({ request, response, match, context }) {
   }
   // 同一份录音已经有这档音轨就留着：versions/vN 地址带 immutable 缓存，换文件会让浏览器把新旧字节按 Range 拼在一起；
   // 学生听的音频也不该由导题账号随手换掉。真要换只有 Owner 加 ?replace=1。
+  // 先校验这次的字节：坏文件不能因为服务器上已有音轨就报成功。
+  try {
+    validateRendition(bytes, playback, renditionId)
+  } catch (error) {
+    const status = error.status || (/^Opus 音轨无效/.test(error.message) ? 400 : 500)
+    context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message })
+    return
+  }
   const existing = store.read(playback.sha256, renditionId)
   const replace = new URL(request.url || '/', 'http://x').searchParams.get('replace') === '1'
   if (existing && !(replace && session?.role === 'owner' && session?.accountKind === 'human')) {

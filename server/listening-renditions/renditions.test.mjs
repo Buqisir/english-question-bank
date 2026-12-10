@@ -146,6 +146,7 @@ test('upload route: only Owner or the import agent, bound to the visible publica
     const kept = await callUpload({ session: agent, store, bytes: other })
     assert.deepEqual([kept.status, kept.body.unchanged, kept.body.sha256, kept.body.file], [200, true, ok.body.sha256, undefined])
     assert.equal((await callUpload({ session: agent, store, bytes: other, path: '/api/listening-renditions/paper-x/opus24?replace=1' })).body.unchanged, true)
+    assert.equal((await callUpload({ session: agent, store, bytes: webm({ channels: 2 }) })).status, 400, 'a bad file still fails when a track exists')
     assert.equal((await callUpload({ session: { role: 'owner', accountKind: 'human' }, store, bytes: other })).body.unchanged, true)
     const replaced = await callUpload({ session: { role: 'owner', accountKind: 'human' }, store, bytes: other, path: '/api/listening-renditions/paper-x/opus24?replace=1' })
     assert.equal(replaced.body.unchanged, undefined)

@@ -88,6 +88,12 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
   const saveData = useSaveData()
   const rootRef = useRef<HTMLSpanElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
+  // 录音换了（上面重置了 chosen）：丢掉没做完的换源，免得这个元素之后的播放失败被当成「正在换回 MP3」吞掉。
+  useLayoutEffect(() => {
+    pendingFallbackRef.current = null
+    const audio = audioRef.current
+    if (audio) fallingBack.delete(audio)
+  }, [chosen])
   const attachAudio = useCallback((audio: HTMLAudioElement | null) => {
     audioRef.current = audio
     // 记住的语速（整卷页、题本页、伴听连播共用）。
