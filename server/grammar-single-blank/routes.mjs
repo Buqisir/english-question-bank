@@ -54,9 +54,12 @@ function isOwner(context) {
   return context.authMode !== 'enforced' || (context.session?.role === 'owner' && context.session?.accountKind === 'human')
 }
 
-/** 本次请求能看到的出处：所属卷当前发布版可读，且切题用的版本就是当前发布版。 */
-function visibility() {
-  const reader = requestPublicationReader()
+/**
+ * 本次请求能看到的出处：所属卷当前发布版可读，且切题用的版本就是当前发布版。
+ * 读者取请求里的发布读者；测试可以经 context.grammarSingleBlankPublicationReader 换一个。
+ */
+function visibility(context) {
+  const reader = (context?.grammarSingleBlankPublicationReader ?? requestPublicationReader)()
   const memo = new Map()
   return occurrence => {
     if (!reader) return true
@@ -150,7 +153,7 @@ function facets({ context, url }) {
   const snapshot = snapshotOf(context)
   const practicable = practiceFilter(context, url)
   const counts = new Map()
-  for (const { item } of visibleItems(snapshot, visibility())) {
+  for (const { item } of visibleItems(snapshot, visibility(context))) {
     if (!practicable(item)) continue
     const facet = counts.get(item.facetKey) ?? { facetKey: item.facetKey, count: 0, routes: new Map() }
     facet.count += 1
@@ -177,11 +180,13 @@ function list({ context, url }) {
   const limit = limitOf(url, DEFAULT_LIMIT)
   const snapshot = snapshotOf(context)
   const practicable = practiceFilter(context, url)
-  const matched = [...visibleItems(snapshot, visibility())]
+  const matched = [...visibleItems(snapshot, visibility(context))]
     .filter(({ item }) => practicable(item) && (!facetKey || item.facetKey === facetKey) && (!route || item.route === route)
       && (!contextKind || item.contextKind === contextKind))
     .sort(preference)
-  const start = cursor ? matched.findIndex(entry => entry.item.itemId === cursor) + 1 : 0
+  // cursor 指的题这期间被过滤掉（撤卷、质检改了）：不从头再来（前端会转圈），当作翻到底。
+  const found = cursor ? matched.findIndex(entry => entry.item.itemId === cursor) : -1
+  const start = cursor ? (found >= 0 ? found + 1 : matched.length) : 0
   const page = matched.slice(start, start + limit)
   return {
     apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION,
@@ -195,7 +200,7 @@ function list({ context, url }) {
 function practicableItem(context, url, itemId) {
   if (typeof itemId !== 'string' || !ITEM_ID_PATTERN.test(itemId)) throw invalid('itemId 不对')
   const snapshot = snapshotOf(context)
-  const resolved = resolve(snapshot, itemId, visibility())
+  const resolved = resolve(snapshot, itemId, visibility(context))
   if (!resolved || !practiceFilter(context, url)(resolved.item)) throw notFound()
   return { snapshot, ...resolved }
 }
@@ -206,7 +211,7 @@ function byQuestion({ context, url }) {
   if (!PAPER_ID_PATTERN.test(paperId) || !/^[A-Za-z0-9._:-]{1,160}$/.test(questionId)) throw invalid('缺少卷或题')
   const snapshot = snapshotOf(context)
   const itemId = snapshot.byQuestion.get(`${paperId}|${questionId}`)
-  const visible = visibility()
+  const visible = visibility(context)
   const resolved = itemId ? resolve(snapshot, itemId, visible) : null
   // 只认这个人看得到的这套卷；没过质检、需整篇的题不出（前端只给原卷讲评）。
   if (!resolved || !resolved.occurrences.some(entry => entry.paperId === paperId) || !practiceFilter(context, url)(resolved.item)) throw notFound()
@@ -253,7 +258,7 @@ function answers({ context, input, url }) {
   if (!Array.isArray(itemIds) || itemIds.length === 0 || itemIds.length > MAX_ANSWER_BATCH
     || itemIds.some(id => typeof id !== 'string' || !ITEM_ID_PATTERN.test(id))) throw invalid(`itemIds 应为 1–${MAX_ANSWER_BATCH} 个题目 id`)
   const snapshot = snapshotOf(context)
-  const visible = visibility()
+  const visible = visibility(context)
   const practicable = practiceFilter(context, url)
   const items = []
   const missing = []
@@ -271,7 +276,7 @@ function similar({ context, url }) {
   const practicable = practiceFilter(context, url)
   // 同一篇文章（同一道题的其他出处、同一组的其他空）不算相似题。
   const seedGroups = new Set((snapshot.items.get(seed.itemId) ?? seedOccurrences).map(entry => `${entry.paperId}|${entry.groupId}`))
-  const scored = [...visibleItems(snapshot, visibility())]
+  const scored = [...visibleItems(snapshot, visibility(context))]
     .filter(({ item, occurrences }) => item.itemId !== seed.itemId && practicable(item)
       && !(snapshot.items.get(item.itemId) ?? occurrences).some(entry => seedGroups.has(`${entry.paperId}|${entry.groupId}`)))
     .map(entry => ({ entry, score: similarityScore(seed, entry.item) }))

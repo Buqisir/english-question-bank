@@ -2,7 +2,8 @@
 // 只用于判对错，不进内容指纹。表按词干写，两边都换成美式再比，所以只会多认、不会把对的判错；
 // 词干换法会碰到别的词（organism → organizm），但两边同样换，只影响「是否相等」，不产生错认。
 // 来源：獭獭词典 variants 里过滤出的英美拼写对（-our/-or、-re/-er、-ise/-ize、-yse/-yze、-ll-/-l-、-ence/-ense 等），
-// 加上词典漏的 grey/gray、practise/practice、fulfil/fulfill、yoghurt/yogurt。
+// 加上词典漏的 grey/gray、fulfil/fulfill、yoghurt/yogurt。practise/practice 不收：英式里一个动词一个名词，
+// 收了会把照抄提示词 (practise) 的名词空判对。
 export const SPELLING_STEMS = Object.freeze([
   ['behaviour', 'behavior'], ['colour', 'color'], ['endeavour', 'endeavor'], ['favour', 'favor'], ['flavour', 'flavor'],
   ['harbour', 'harbor'], ['honour', 'honor'], ['humour', 'humor'], ['labour', 'labor'], ['neighbour', 'neighbor'],
@@ -14,7 +15,7 @@ export const SPELLING_STEMS = Object.freeze([
   ['modernis', 'moderniz'], ['globalis', 'globaliz'], ['civilis', 'civiliz'], ['visualis', 'visualiz'], ['utilis', 'utiliz'],
   ['travell', 'travel'], ['cancell', 'cancel'], ['labell', 'label'], ['modell', 'model'], ['fuell', 'fuel'], ['signall', 'signal'],
   ['defence', 'defense'], ['offence', 'offense'], ['pretence', 'pretense'],
-  ['programme', 'program'], ['catalogue', 'catalog'], ['jewellery', 'jewelry'], ['grey', 'gray'], ['practis', 'practic'],
+  ['programme', 'program'], ['catalogue', 'catalog'], ['jewellery', 'jewelry'], ['grey', 'gray'],
   ['fulfil', 'fulfill'], ['enrol', 'enroll'], ['skilful', 'skillful'], ['yoghurt', 'yogurt'], ['aluminium', 'aluminum'],
   ['mould', 'mold'], ['plough', 'plow'], ['ageing', 'aging'],
 ])

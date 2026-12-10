@@ -309,24 +309,38 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
   function qcQueue({ onlyPending = true, limit = 500 } = {}) {
     const snapshot = getSnapshot()
     const out = []
+    // 一次清单里每卷只读一遍文件（同一卷的十个空共用）。
+    const groupsByPaper = new Map()
+    const groupsOf = paperId => {
+      if (!groupsByPaper.has(paperId)) {
+        let groups = null
+        try {
+          const paths = publishedAssetPaths(paperAssetsDir, paperId, { indexed: true })
+          if (paths) groups = grammarFillGroupsOf(paperId, readJson(path.join(paths.baseDir, 'paper-asset.json')), readJson(path.join(paths.baseDir, ANALYSIS_FILE)))
+        } catch {
+          groups = null
+        }
+        groupsByPaper.set(paperId, groups)
+      }
+      return groupsByPaper.get(paperId)
+    }
     for (const [item] of snapshot.items.values()) {
       if (out.length >= limit) break
       if (onlyPending && item.qc) continue
       out.push({ fingerprint: item.fingerprint, itemId: item.itemId, facetKey: item.facetKey, route: item.route, answers: item.answers,
-        stages: expansionsOf(item) })
+        stages: expansionsOf(item, groupsOf) })
     }
     return { cutRule: CUT_RULE_VERSION, total: snapshot.items.size, items: out }
   }
 
   const expansionCache = new Map()
-  function expansionsOf(item) {
+  function expansionsOf(item, groupsOf) {
     const key = `${item.occurrenceId}|${item.fingerprint}`
     if (expansionCache.has(key)) return expansionCache.get(key)
-    const paths = publishedAssetPaths(paperAssetsDir, item.paperId, { indexed: true })
-    const asset = readJson(path.join(paths.baseDir, 'paper-asset.json'))
-    const analysis = readJson(path.join(paths.baseDir, ANALYSIS_FILE))
-    const group = grammarFillGroupsOf(item.paperId, asset, analysis).find(entry => entry.groupId === item.groupId)
+    const group = groupsOf(item.paperId)?.find(entry => entry.groupId === item.groupId)
     const stages = []
+    // 两次快照之间卷被撤掉或文件没了：这道题这次不给宽度，下次对账从索引里去掉。
+    if (!group) return stages
     const base = cutGrammarFillGroup(group).items.find(entry => entry.questionId === item.questionId)
     if (!base) return stages
     if (base.contextKind === 'passage') {

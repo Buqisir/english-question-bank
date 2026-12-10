@@ -185,8 +185,20 @@ function shapeStem(before, hint, after) {
 function dropStrayQuotes(head, tail) {
   const count = (text, mark) => text.split(mark).length - 1
   const whole = () => `${head}${tail}`
-  if (count(whole(), '“') > count(whole(), '”') && /^“/.test(head)) head = head.slice(1).replace(/^\s+/, '')
-  if (count(whole(), '”') > count(whole(), '“') && /”\s*$/.test(tail)) tail = tail.replace(/\s*”\s*$/, '')
+  // 开头的开引号：后面先碰到下一个开引号、或根本没有闭引号，才算落单。
+  if (/^“/.test(head)) {
+    const rest = whole().slice(1)
+    const close = rest.indexOf('”')
+    const open = rest.indexOf('“')
+    if (close < 0 || (open >= 0 && open < close)) head = head.slice(1).replace(/^\s+/, '')
+  }
+  // 末尾的闭引号：前面先碰到上一个闭引号、或根本没有开引号，才算落单。
+  if (/”\s*$/.test(tail)) {
+    const text = whole().replace(/\s*”\s*$/, '')
+    const open = text.lastIndexOf('“')
+    const close = text.lastIndexOf('”')
+    if (open < 0 || close > open) tail = tail.replace(/\s*”\s*$/, '')
+  }
   if (count(whole(), '"') % 2 === 1) {
     if (/^"/.test(head)) head = head.slice(1).replace(/^\s+/, '')
     else if (/"\s*$/.test(tail)) tail = tail.replace(/\s*"\s*$/, '')
