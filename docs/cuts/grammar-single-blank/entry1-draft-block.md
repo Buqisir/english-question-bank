@@ -27,7 +27,7 @@
 - 学生卷：answersAtEnd 的答案页放在全卷最后，另起一页。每道题给答案（多个答案用「/」连）、思考点，下面一行小字「考点 · 路线 · 出处」。
 - 教师卷：答案和思考点印在每道题下面。答案 PDF：按题号把这一节插在对应位置。
 - 带上文的题不拆页；超过约半页（1500 字符）的才允许断开。实测数见 `contentBlockPrint.mjs`。
-- 出处一行统一写成「年份 卷别 第 N 题」，由 `shared/grammar-single-blank/sourceLine.mjs` 给出，找题页和导出都用它。
+- 出处一行由 `shared/grammar-single-blank/sourceLine.mjs` 给出（找题页和导出共用）：卷名用单空题库 sources[].title，也就是全站共用的 `shared/paper-title/shortPaperTitle` 短名，这里只拼「第 N 题」「等 N 套」。
 
 ## 代码
 
