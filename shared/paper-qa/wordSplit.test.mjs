@@ -17,3 +17,10 @@ test('two real words, abbreviations and ellipses pass', () => {
   assert.deepEqual(checkWordSplits('Meet at 9 a.m. and so on, e.g. the library, books etc. and more... and', isWord), [])
   assert.deepEqual(checkWordSplits('Ask Mr. so and so.', isWord), [])
 })
+
+test('review: a split word at any position, sentence-initial too; more abbreviations and dotted names pass', () => {
+  for (const text of ['It struc k by lightning.', 'Struc k by lightning, she fell.', 'The tree struc k him.']) {
+    assert.deepEqual(checkWordSplits(text, isWord).map((f) => f.ruleId), ['W1.split-word'], text)
+  }
+  assert.deepEqual(checkWordSplits('happy adj. able to smile; 5th Ave. and the shop; see www.abc.com. then it. iPhone', isWord), [])
+})
