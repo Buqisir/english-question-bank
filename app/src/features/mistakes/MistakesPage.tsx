@@ -1,0 +1,36 @@
+import { useCallback, useRef, useState } from 'react'
+import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
+import { Button } from '../../shared-ui/Button'
+import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
+import { ListeningMistakesSection } from '../listening-notebook/ListeningMistakesSection'
+import '../listening-notebook/listeningNotebook.css'
+
+/**
+ * 我的错题（?view=mistakes）。以后是全题型一页（题本收所有题型，个人空间三期 N6），每种题型一个分区；
+ * 现在只有听力分区。页面只管顶栏、标题和「回到错题列表」，列表和点开一道都在分区里（听力题本规划 D）。
+ */
+export function MistakesPage({ userId, shellNav, onBack, onReturnContentReady, openFirst }: {
+  userId: string | undefined
+  shellNav: AppTopbarNav
+  /** 回到听力题本列表。 */
+  onBack: () => void
+  onReturnContentReady?: (state: 'pending' | 'ready' | 'unavailable') => void
+  /** 从整卷页「记错题」的「去听一遍」过来：读完列表直接打开这道。 */
+  openFirst?: { paperId: string; questionId: string }
+}) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [close, setClose] = useState<(() => void) | null>(null)
+  const openedChange = useCallback((next: (() => void) | null) => setClose(() => next), [])
+
+  return <div className="notebook-page">
+    <AppTopbar {...shellNav} pageTitle="我的错题" onBack={close ?? onBack} onOpenMySpace={onBack} pageWidth="wide" />
+    <main {...pageColumnProps('wide', 'notebook-shell')}>
+      <div className="notebook-heading">
+        <h1 ref={heading} tabIndex={-1}>我的错题</h1>
+        {close && <Button tone="strong" onClick={close}>回到错题列表</Button>}
+      </div>
+      <ListeningMistakesSection userId={userId} onReturnContentReady={onReturnContentReady} openFirst={openFirst}
+        onEmpty={onBack} headingRef={heading} onOpenedChange={openedChange} />
+    </main>
+  </div>
+}

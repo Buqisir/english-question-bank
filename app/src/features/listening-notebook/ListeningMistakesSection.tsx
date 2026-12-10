@@ -1,7 +1,4 @@
-import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
-import { Button } from '../../shared-ui/Button'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
@@ -19,6 +16,9 @@ import './listeningNotebook.css'
  * 每道题只看最近一次作答，还错着的按掉进的坑分组，常掉的坑排前面。点开一道直接回到当时的解析对照，
  * 下面给「同坑新题」；不强制重做，学生自己点「重做这段」做对了，这道就不在这里了。
  * 错因（第三刀）：错了以后听写过证据句的题带错因，列表上面按错因筛，第二层还是按坑分。
+ *
+ * 这是「我的错题」页（features/mistakes/MistakesPage，地址 ?view=mistakes）里的听力分区：
+ * 以后错题是全题型一页，每种题型一个分区，页面只管顶栏和标题（听力题本规划 D，2026-12-10）。
  */
 
 type Data = { total: number; groups: MistakeGroup[] }
@@ -30,13 +30,17 @@ function mistakeTitle(item: MistakeItem) {
   return [`第 ${item.questionNo} 题`, item.stemType?.label].filter(Boolean).join(' · ')
 }
 
-export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnContentReady, openFirst }: {
+export function ListeningMistakesSection({ userId, onReturnContentReady, openFirst, onEmpty, headingRef, onOpenedChange }: {
   userId: string | undefined
   /** 从整卷页「记错题」的「去听一遍」过来：读完列表直接打开这道。 */
   openFirst?: { paperId: string; questionId: string }
-  shellNav: AppTopbarNav
-  onBack: () => void
   onReturnContentReady?: (state: 'pending' | 'ready' | 'unavailable') => void
+  /** 还没有错题时的「去听力题本」。 */
+  onEmpty: () => void
+  /** 点开一道后焦点回到页面标题。 */
+  headingRef: RefObject<HTMLElement | null>
+  /** 点开 / 收起一道题：页面据此把顶栏返回和「回到错题列表」接到 close 上（null 是在列表上）。 */
+  onOpenedChange: (close: (() => void) | null) => void
 }) {
   const [data, setData] = useState<Data | null>(null)
   const [loadError, setLoadError] = useState('')
@@ -46,7 +50,6 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
   const alive = useRef(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   const [answers] = useState(() => new Map<string, AnswerState>())
-  const heading = useRef<HTMLHeadingElement>(null)
   const listFocus = useRef<string | null>(null)
   const registerAudio = useCallback((node: HTMLAudioElement | null) => {
     if (audio.current !== node) audio.current?.pause()
@@ -97,7 +100,7 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
       }
       void ensurePaperFonts(entries).catch(() => {})
       setOpened(current => current?.item === item ? { item, group, status: 'ready', entries } : current)
-      heading.current?.focus()
+      headingRef.current?.focus()
     } catch {
       if (alive.current) setOpened(current => current?.item === item ? { item, group, status: 'error' } : current)
     }
@@ -122,6 +125,12 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
     setAttempt(value => value + 1)
   }
 
+  // 页面的顶栏返回和「回到错题列表」跟着点开的这道走。
+  const isOpen = opened !== null
+  const closeRef = useRef(close)
+  useLayoutEffect(() => { closeRef.current = close })
+  useEffect(() => { onOpenedChange(isOpen ? () => closeRef.current() : null) }, [isOpen, onOpenedChange])
+
   const units = opened?.status === 'ready' ? practiceUnits(opened.entries) : []
   const allItems = data?.groups.flatMap(group => group.items) ?? []
   const causes = Object.entries(DICTATION_CAUSES)
@@ -131,13 +140,7 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
     .map(group => ({ ...group, items: cause ? group.items.filter(item => item.cause?.id === cause) : group.items }))
     .filter(group => group.items.length > 0)
 
-  return <div className="notebook-page">
-    <AppTopbar {...shellNav} pageTitle="我的错题" onBack={opened ? close : onBack} onOpenMySpace={onBack} pageWidth="wide" />
-    <main {...pageColumnProps('wide', 'notebook-shell')}>
-      <div className="notebook-heading">
-        <h1 ref={heading} tabIndex={-1}>我的错题</h1>
-        {opened && <Button tone="strong" onClick={close}>回到错题列表</Button>}
-      </div>
+  return <>
       {!userId ? <Notice kind="info">登录后可以看我的错题</Notice>
         : loadError ? <Notice kind="error" action={{ label: '重试', onClick: () => { setLoadError(''); setAttempt(value => value + 1) } }}>{loadError}</Notice>
         : !data && <Notice kind="waiting">正在读取错题</Notice>}
@@ -153,7 +156,7 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
             answerKeyFor={answerKey} onChoose={() => {}} onAudio={registerAudio}
             similar={{ userId, focus: opened.group.trap && opened.group.trap.id !== 'other' ? 'trap' : 'similar' }} />}
       </> : data && (data.total === 0
-        ? <EmptyState illustration="board-list" action={{ label: '去听力题本', onClick: onBack }}>还没有错题。</EmptyState>
+        ? <EmptyState illustration="board-list" action={{ label: '去听力题本', onClick: onEmpty }}>还没有错题。</EmptyState>
         : <>
         {causes.length > 0 && <div className="mistake-causes" role="group" aria-label="按错因看">
           <ChipToggle pressed={cause === null} onClick={() => setCause(null)}>全部 {data.total}</ChipToggle>
@@ -184,6 +187,5 @@ export function ListeningMistakesPage({ userId, shellNav, onBack, onReturnConten
           </RowList>
         </section>)}
         </>)}
-    </main>
-  </div>
+  </>
 }
