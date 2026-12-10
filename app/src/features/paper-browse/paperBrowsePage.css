@@ -2505,10 +2505,17 @@
   display: none;
 }
 
+/* 和显答后的 summary 一行同样排：同样内衬，题号和「显示答案」居中对齐，键的字起点对上「答案」（间距减掉键左内衬）。 */
 .listening-analysis-question--hidden {
   display: flex;
-  align-items: baseline;
-  gap: var(--eqb-space-3);
+  align-items: center;
+  gap: calc(var(--eqb-space-4) - var(--eqb-space-2));
+  padding: var(--eqb-space-1) var(--eqb-space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.listening-analysis-question--hidden > .listening-quiet-control {
+  align-self: center;
 }
 
 /* ─── 窄屏讲评：共享底部停靠面板（DockedSheet，<900px） ───
