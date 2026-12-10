@@ -27,8 +27,12 @@ if (sha256(text) !== ECDICT_SHA256) throw new Error(`ecdict.csv is not the pinne
 const seen = new Set(readFileSync(path.join(import.meta.dirname, 'seen-lemmas.txt'), 'utf8').split('\n').map(line => line.trim()).filter(Boolean))
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
 
+const matchEntries = readMatchEntries(rootDir)
+// 已经有 w: 词条的词（教材词 beg、due 这类，以及各词条的变体）不再出 x: 词条。
+const ownEntries = new Set([...matchEntries.values()].filter(entry => entry.kind !== 'phrase')
+  .flatMap(entry => [entry.headword, ...(entry.variants ?? [])]).map(word => word.toLowerCase()))
 const classify = createStrayClassifier({
-  known: knownWordForms(readMatchEntries(rootDir), isStandardSearchForm),
+  known: knownWordForms(matchEntries, isStandardSearchForm),
   lemmas: readJson('shared/paper-dictionary/data/ecdict-lemmas.json').lemmas,
 })
 
@@ -98,7 +102,7 @@ for (const row of rows) {
   if (!tags.length && !ranks.length) continue
   considered++
   const kind = classify(word)
-  if (kind.kind !== 'offList' || kind.lemma !== word) continue
+  if (kind.kind !== 'offList' || kind.lemma !== word || ownEntries.has(word)) continue
   const glosses = glossesOf(row[col.translation])
   if (!glosses.length) continue
   entries[`x:${word}`] = {

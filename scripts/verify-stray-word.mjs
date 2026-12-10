@@ -32,6 +32,16 @@ assert.deepEqual(wrong, [])
 assert.equal(classify('counter-reaction').base, 'w:reaction')
 assert.equal(classify('importance').base, 'w:important')
 assert.deepEqual(classify('Revenues'), { kind: 'offList', lemma: 'revenue', base: null, entryId: 'x:revenue' })
+// 义教词表标记算已知；只有教材标记的词条不算。
+{
+  const fake = new Map([
+    ['w:i', { entryId: 'w:i', kind: 'word', headword: 'I', lists: ['3000', '3100'], yiwuLists: ['yw2022-3', 'yw2022-2'] }],
+    ['w:kite', { entryId: 'w:kite', kind: 'word', headword: 'kite', lists: [], yiwuLists: ['yw2022-3'] }],
+    ['w:beg', { entryId: 'w:beg', kind: 'word', headword: 'beg', lists: [], textbookLists: ['pep-2019'] }],
+  ])
+  const fakeKnown = knownWordForms(fake)
+  assert.deepEqual([...fakeKnown.keys()].sort(), ['i', 'kite'])
+}
 console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
 
 // 超纲词条同步进 otter.sqlite，游离词补原形。
@@ -48,6 +58,9 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   const ids = Object.keys(doc.entries)
   assert.ok(ids.length > 5000 && ids.every(id => /^x:[a-z][a-z'-]*$/u.test(id)), 'extra entry ids')
   assert.ok(!ids.includes('x:abandon') && !ids.includes('x:carefully'), 'listed and derived words are not extra entries')
+  const ownWords = [...readMatchEntries(rootDir).values()].filter(entry => entry.kind !== 'phrase')
+    .flatMap(entry => [entry.headword, ...(entry.variants ?? [])]).map(word => `x:${word.toLowerCase()}`)
+  assert.deepEqual(ownWords.filter(id => Object.hasOwn(doc.entries, id)), [], 'a word with its own w: entry gets no x: entry')
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-stray-'))
   try {
     const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
