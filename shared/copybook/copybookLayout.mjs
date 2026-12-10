@@ -107,6 +107,7 @@ export function wrapText(text, maxWidth, measure) {
   const lines = []
   for (const paragraph of String(text).split('\n')) {
     if (!paragraph.trim()) continue
+    const start = lines.length
     const words = paragraph.split(' ').filter(Boolean).flatMap(word =>
       /[⺀-￯]/u.test(word) ? word.split(/(?<=[⺀-￯])|(?=[⺀-￯])/u).filter(Boolean) : [word])
     let line = ''
@@ -133,6 +134,17 @@ export function wrapText(text, maxWidth, measure) {
       }
     }
     if (line) lines.push(line)
+    // No widow: a paragraph never ends on a line holding one lone word
+    // (February 1., art.); the word before it comes down too when it fits.
+    const last = lines.length - 1
+    if (last > start && !/[⺀-￯]/u.test(lines[last]) && !lines[last].includes(' ')) {
+      const words = lines[last - 1].split(' ')
+      const moved = `${words.at(-1)} ${lines[last]}`
+      if (words.length >= 3 && measure(moved) <= maxWidth) {
+        lines[last - 1] = words.slice(0, -1).join(' ')
+        lines[last] = moved
+      }
+    }
   }
   return lines
 }

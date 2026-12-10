@@ -50,7 +50,7 @@ assert.equal(textWidthEm('中'), 1)
 // Wrapping: greedy, paragraphs kept, long words split, CJK breaks anywhere.
 {
   const measure = text => text.length
-  assert.deepEqual(wrapText('aa bb cc\ndd', 5, measure), ['aa bb', 'cc', 'dd'])
+  assert.deepEqual(wrapText('aaaa bbbb cccc\ndd', 9, measure), ['aaaa bbbb', 'cccc', 'dd'])
   assert.deepEqual(wrapText('abcdefgh', 3, measure), ['abc', 'def', 'gh'])
   assert.deepEqual(wrapText('中文中文', 2, measure), ['中文', '中文'])
 }
@@ -96,6 +96,13 @@ assert.equal(textWidthEm('中'), 1)
   assert.throws(() => layoutCopybook(tooMuch), CopybookRecipeError)
 }
 
+// No orphan: a short last word goes down with the word before it.
+{
+  const measure = text => text.length
+  assert.deepEqual(wrapText('aaaa bbbb February 1.', 17, measure), ['aaaa bbbb', 'February 1.'])
+  assert.deepEqual(wrapText('aa bb cc dd ee ff art.', 8, measure), ['aa bb cc', 'dd ee', 'ff art.'])
+}
+
 // Paper text enters the recipe character for character: only Chinese glosses
 // go, and only whitespace is normalized (a missing space after punctuation).
 {
@@ -104,6 +111,8 @@ assert.equal(textWidthEm('中'), 1)
   assert.equal(cleaned, 'It opens on February 1. “Wonderland Illustrated” was 1l Il ll. Don’t interfere with it, said Tom. Next, 3:30 p.m. (see Fig. 1) U.S.A.')
   const strip = text => text.replace(/\s+/gu, '')
   assert.equal(strip(cleaned), strip(source.replace('(妨碍)', '')))
+  assert.equal(cleanPaperSourceText('other predators（捕食者）in the wild'), 'other predators in the wild')
+  assert.equal(cleanPaperSourceText('a toddler(幼儿).'), 'a toddler.')
   const { recipe } = validateCopybookRecipe(recipeWith({ id: 'p', text: cleaned, source: { kind: 'bank', part: 'passage' } }))
   assert.equal(recipe.blocks[0].text, cleaned)
 }
