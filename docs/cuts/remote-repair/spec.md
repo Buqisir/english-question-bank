@@ -112,7 +112,7 @@ node scripts/import-pipeline/repair-from-walk.mjs <paperId> <walk-findings.json>
 | T2 em-dash、en-dash 空格，T3 标点空格、% 和项目符号空格，T6 中文标点、不可见字符 | 规则对应的确定改法，改动扩到相邻单词，字母和数字必须不变 | `source_mark` |
 | W4 选项句号 | 按同题多数补或删；票数相同不改 | `source_mark` |
 | A1 语法填空句中大写 | Owner 2026-12-09 已批规则；讲评说明要改写时交 Owner | `answer-corrections.json` |
-| L1–L3 听力切点、W8 分段、W12 标题、S* 结构类 | 这一版不改，放 skipped 并写原因 | — |
+| L1–L3 听力切点、W12 标题、其余 S* 结构类 | 这一版不改，放 skipped 并写原因（S1、W8 见第三阶段） | — |
 
 改完后：讲评按段落逐处跟随改动（每处编辑单独平移），引文偏移平移、包住改动的引文重切，补全原文和长难句用上下文唯一定位；
 标注或划线切进改动处、长难句定位不唯一就停。不带偏移的说明文字不改（只是排印差异，改错的风险更大）。
@@ -121,6 +121,36 @@ node scripts/import-pipeline/repair-from-walk.mjs <paperId> <walk-findings.json>
 
 离线实测（2026-12-10，2020 浙江 1 月 v1 取回包，`--dry-run`）：3 条走查条目修好、2 条跳过（听力切点；空位编号后的空格源稿里没有）；
 整卷改 1 处标点空格和 5 处连字符破折号，讲评两份同步，PDF 页数不变，本地 finalize 通过。
+
+## 第三阶段：听力和段落（2026-12-10，Owner「应该要返修的」）
+
+走查派来的 `level=candidate` 条目也进返修：**核实得了就改，核实不了放 skipped**（走查线程 87634d89 改分派）。
+
+调研（开源做法，借鉴什么）：
+
+- 段落：Google「Post-OCR Paragraph Recognition by Graph Convolutional Networks」（[arXiv 2101.12741](https://arxiv.org/abs/2101.12741)）
+  只用 OCR 行的几何（行首缩进、行尾留白、行距）判段落，不看语义；[Surya](https://github.com/VikParuchuri/surya) 版面分析同样按行框聚段。
+  我们借鉴「只用行框几何核实」：仓库里已封存每个词的 OCR 框，足够判断，不需要再跑模型。
+- 听力切点：[WhisperX](https://github.com/m-bain/whisperX)、[ctc-forced-aligner](https://github.com/MahmoudAshraf97/ctc-forced-aligner)、
+  [NeMo Forced Aligner](https://docs.nvidia.com/nemo/speech/nightly/tools/nemo_forced_aligner.html) 都是「先拿词级时间，再把边界放进词间静音」。
+  切点规则和「录音定稿原文」归「听力原文改由录音定稿并修切点」线程（`lib-listening-cut-snap.mjs` 的 `snapListeningCut`、
+  `listening-recut.mjs`），返修只消费它的输出。原文改动按 [ROVER](https://raw.githubusercontent.com/usnistgov/SCTK/master/doc/rover.htm)
+  的思路由两引擎投票，格式沿用 `spelling-review-v1.json` 的 `listeningEdits`（现成的 `repair-listening-transcript.mjs` 已能消费）。
+
+| 条目 | 核实 | 改法 |
+| --- | --- | --- |
+| S1 段落误拆（跨页） | 两段在相邻两页、上段在上页末、下段在下页首；上段末行无句末标点或下段以小写开头；下段首行顶格（OCR 行框 x 与页左边距一致） | 现成的跨页合段关系 `paragraphJoins`（`materialization-paragraph-joins.mjs`），材料文件新增关系、OCR 证据不动 |
+| W8 未分段 | 看这段 OCR 行框：除首行外有没有缩进的行 | 都不缩进 → 原卷本来就是一段，skipped「走查误报」；有缩进 → 交 Owner（拆段关系还没有，后续单做） |
+| L1–L3 切点 | 切点线程的命令给出新切点且 `changed` | 改听力审查的 `playback` 和 `occurrences`，证据路径不变；切点线程接口落地前 skipped |
+
+合段后的跟随：合段关系只改 Candidate 的版面（网页和 PDF 按一段排，保留上段 ID、中间插一个空格），
+讲评和摘要用的段落列表仍是两段，所以讲评偏移不用动。讲评引用了下半段的不合，交 Owner（合段后讲评要重写）。
+上段摘要接上下段摘要（去掉「接上段：」），原文审查只换材料摘要，其余附属文件只换绑。
+全量重冻；PDF 款式不变，页数允许变（段落重排）；本地 finalize 和 OCR 收据校验通过才上传。
+
+实测（太原 2025 二模 v1 取回包，`--dry-run`，已实测）：三处 S1 全是跨页（第 2→3、3→4、6→7 页），全部合上；
+PDF 里三处都成了一段，四款页数不变，本地 finalize 通过。W8 那段 933 字只有首行缩进，判走查误报。
+顺带扫全卷：完形第 1 段第 4 行（"Of course I do."）原卷缩进，是真漏分段，走查规则没报（W8 只看长度）。
 
 ## 已知限制
 

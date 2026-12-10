@@ -1,0 +1,184 @@
+// Structure repairs for walk findings (spec docs/cuts/remote-repair, phase 3). Pure functions over the
+// sealed materialization and its retained OCR evidence and confirmation:
+// 1. S1.paragraph-split: a paragraph the page shows broken across two pages is joined with the
+//    existing cross-page paragraph join relation, but only when the OCR line boxes prove it
+//    (the continuation's first line starts at the left margin) and the text agrees;
+// 2. W8.paragraph-not-split: a long paragraph is checked against its OCR line boxes; when only the
+//    first line is indented the source itself is one paragraph and the finding is a false alarm.
+// Line geometry is the evidence, as in post-OCR paragraph recognition (arXiv 2101.12741).
+import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+
+export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'W8.paragraph-not-split'])
+// A line start this far right of the paragraph's left edge (page-width fraction) is an indent.
+const INDENT = 0.012
+const normalize = text => String(text ?? '').replace(/\s+/gu, '')
+const same = (a, b) => digestJson(a) === digestJson(b)
+const SENTENCE_END = /[.!?。！？]["”’)）]?$/u
+
+// Paragraph text as the page prints it: a blank shows its number.
+export function blockText(block) {
+  return (block.content ?? []).map(part => part.kind === 'blank_ref'
+    ? ` ${String(part.blankId).split(':').pop()} ` : part.text ?? '').join('')
+}
+
+function bodyBlocks(group) {
+  return (group.blocks ?? []).map((block, index) => ({ block, index }))
+    .filter(({ block }) => block.kind === 'paragraph' && block.role === 'body')
+}
+
+// The OCR line starts of one confirmed item, top to bottom.
+export function lineStarts(observations) {
+  // A word belongs to a line when its vertical centre falls inside the line's extent, so short
+  // marks (a dash) and descenders stay on their line.
+  const boxes = observations.filter(Boolean).map(({ region }) => region)
+    .sort((a, b) => (a.y + a.height / 2) - (b.y + b.height / 2) || a.x - b.x)
+  const lines = []
+  for (const box of boxes) {
+    const centre = box.y + box.height / 2
+    const line = lines.find(entry => centre >= entry.top && centre <= entry.bottom)
+    if (line) {
+      line.x = Math.min(line.x, box.x)
+      line.right = Math.max(line.right, box.x + box.width)
+      line.top = Math.min(line.top, box.y)
+      line.bottom = Math.max(line.bottom, box.y + box.height)
+    } else lines.push({ x: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height })
+  }
+  return lines.sort((a, b) => a.top - b.top).map(({ x, right, top }) => ({ x, y: top, right }))
+}
+
+// Is this item the last (or first) confirmed item on its page with paper content? Headers,
+// footers and page numbers are in no source node, so they do not count; stems and options do.
+function pageEdgeItem({ materialization, confirmation }, block, itemId, edge) {
+  const { documentId, page } = block.source
+  const page_ = confirmation.documents.find(document => document.documentId === documentId)
+    ?.pages.find(entry => entry.page === page)
+  const items = page_?.orderedItems ?? []
+  const index = items.findIndex(item => item.itemId === itemId)
+  if (index < 0) return false
+  const content = pageContent(materialization, documentId, page)
+  const others = edge === 'last' ? items.slice(index + 1) : items.slice(0, index)
+  return others.every(item => { const text = bare(item.text); return text.length < 4 || !content.includes(text.slice(0, 40)) })
+}
+
+// Letters only: blanks print as numbers or underscores, and question numbers, option labels and
+// marks sit in other fields of the materialization than in the OCR line.
+const bare = text => String(text ?? '').replace(/^\s*(?:\d{1,3}\s*[.．、]|[A-G]\s*[.．])/u, '').replace(/[^\p{L}]+/gu, '')
+
+// Every string of the source nodes located on one page.
+function pageContent(materialization, documentId, page) {
+  const texts = []
+  const visit = (value, here) => {
+    if (typeof value === 'string') { if (here) texts.push(value); return }
+    if (!value || typeof value !== 'object') return
+    const located = value.source?.documentId === documentId && value.source?.page === page
+    for (const [key, child] of Object.entries(value)) if (key !== 'source') visit(child, here || located)
+  }
+  visit(materialization.groups, false)
+  visit(materialization.listening, false)
+  return bare(texts.join(''))
+}
+
+// The confirmed OCR item a body block came from, with its observations.
+export function blockItem({ evidence, confirmation }, block) {
+  const { documentId, page } = block.source ?? {}
+  const confirmed = confirmation.documents.find(document => document.documentId === documentId)
+    ?.pages.find(entry => entry.page === page)
+  const observed = evidence.documents.find(document => document.documentId === documentId)
+    ?.pages.find(entry => entry.page === page)
+  if (!confirmed || !observed) return null
+  const hits = confirmed.orderedItems.filter(item => {
+    try { return same(paragraphJoinSourceLocator(documentId, page, item, observed.observations), block.source) } catch { return false }
+  })
+  if (hits.length !== 1) return null
+  const byId = new Map(observed.observations.map(observation => [observation.observationId, observation]))
+  return { item: hits[0], observations: hits[0].observationIds.map(id => byId.get(id)) }
+}
+
+// Lines after the first that start right of the paragraph's left edge.
+export function indentedLines(lines) {
+  if (lines.length < 2) return null
+  const margin = Math.min(...lines.slice(1).map(line => line.x))
+  return lines.slice(1).map((line, index) => ({ line: index + 2, indent: line.x - margin }))
+    .filter(entry => entry.indent > INDENT)
+}
+
+/**
+ * S1: «left ⏎ right» names the two halves the page shows. Returns the join request for
+ * planMaterializationParagraphJoin, or { reason } when the sources do not prove one paragraph.
+ */
+export function verifyParagraphJoin(sources, finding) {
+  const [left, right, ...rest] = String(finding.excerpt ?? '').split('⏎').map(normalize)
+  if (!left || !right || rest.length) return { reason: '走查没给出断开处的前后文' }
+  const pairs = sources.materialization.groups.flatMap(group => {
+    const blocks = bodyBlocks(group)
+    return blocks.slice(1).map(({ block, index }, at) => ({ group, a: blocks[at], b: { block, index } }))
+      .filter(({ a, b }) => b.index === a.index + 1
+        && normalize(blockText(a.block)).endsWith(left) && normalize(blockText(b.block)).startsWith(right))
+  })
+  if (pairs.length !== 1) return { reason: pairs.length ? '断开处在源稿里出现不止一次' : '源稿里没找到这两段相邻的段落' }
+  const [{ group, a, b }] = pairs
+  const joined = (sources.materialization.paragraphJoins ?? []).flatMap(join => join.fragments?.map(fragment => fragment.blockId) ?? [])
+  if (joined.includes(b.block.blockId)) return { reason: '这两段已经合过' }
+  if (joined.includes(a.block.blockId)) return { reason: '上段已经和更前一段合过，三页连续的段落这一版不合' }
+  const [sa, sb] = [a.block.source, b.block.source]
+  if (sa?.kind !== 'page_region' || sb?.kind !== 'page_region' || sa.documentId !== sb.documentId || sb.page !== sa.page + 1) {
+    return { reason: '两段不在相邻两页，不是跨页续段，合段关系只管跨页' }
+  }
+  const [itemA, itemB] = [blockItem(sources, a.block), blockItem(sources, b.block)]
+  if (!itemA || !itemB) return { reason: '找不到两段对应的 OCR 原件' }
+  if (!pageEdgeItem(sources, a.block, itemA.item.itemId, 'last') || !pageEdgeItem(sources, b.block, itemB.item.itemId, 'first')) {
+    return { reason: '上段不是上页最后一段或下段不是下页第一段，不是跨页续段' }
+  }
+  const textA = blockText(a.block).trim()
+  const textB = blockText(b.block).trim()
+  const lower = /^[a-z]/u.test(textB)
+  if (!lower) {
+    // A capital start needs the upper half to run to the right margin with no sentence end,
+    // so a title or a short last line is never taken for a broken paragraph.
+    const upperLines = lineStarts(itemA.observations)
+    const full = upperLines.length >= 2 && upperLines.at(-1).right >= Math.max(...upperLines.map(line => line.right)) - 0.03
+    if (SENTENCE_END.test(textA) || !full) return { reason: '下段大写开头，上段末行没写满或以句末标点结束，像原卷真分段' }
+  }
+  const lines = lineStarts(itemB.observations)
+  const indents = indentedLines(lines)
+  if (indents === null) {
+    // One line only: no margin to compare with, so the text has to carry it alone.
+    if (SENTENCE_END.test(textA) || !lower) return { reason: '下段只有一行，量不出是否缩进' }
+  } else if (lines[0].x - Math.min(...lines.slice(1).map(line => line.x)) > INDENT) {
+    return { reason: '下段首行在原卷里缩进，是新段落' }
+  }
+  return {
+    groupId: group.groupId, itemIds: [itemA.item.itemId, itemB.item.itemId],
+    blockIds: [a.block.blockId, b.block.blockId],
+    reason: `跨页续段：第 ${sa.page} 页末段「${textA.slice(-24)}」${SENTENCE_END.test(textA) ? '' : '无句末标点'}，第 ${sb.page} 页首段顶格「${textB.slice(0, 24)}」`,
+  }
+}
+
+// W8: one long paragraph. 'one' when the source prints it as one paragraph (only its first line indented).
+export function verifyParagraphNotSplit(sources, finding) {
+  const head = normalize(finding.detail?.head)
+  if (head.length < 12) return { verdict: 'unknown', reason: '走查没给出段首文字' }
+  const hits = sources.materialization.groups.flatMap(group => bodyBlocks(group).map(({ block }) => block))
+    .filter(block => normalize(blockText(block)).startsWith(head))
+  if (hits.length !== 1) return { verdict: 'unknown', reason: hits.length ? '段首文字在源稿里出现不止一次' : '源稿里没找到这一段' }
+  const item = blockItem(sources, hits[0])
+  const indents = item && indentedLines(lineStarts(item.observations))
+  if (!indents) return { verdict: 'unknown', reason: '找不到这段的 OCR 行框' }
+  if (!indents.length) return { verdict: 'one', reason: '原卷这段除首行外没有缩进的行，按缩进看本来就是一段（走查误报）' }
+  return { verdict: 'split', reason: `原卷第 ${indents.map(entry => entry.line).join('、')} 行缩进，应拆段；拆段关系还没有，交 Owner` }
+}
+
+// The kept paragraph's summary now speaks for both halves.
+export function mergeParagraphSummaries(document, keptId, droppedId) {
+  const next = structuredClone(document)
+  for (const group of next.groups ?? []) {
+    const kept = group.paragraphs?.find(paragraph => paragraph.paragraphId === keptId)
+    const dropped = group.paragraphs?.find(paragraph => paragraph.paragraphId === droppedId)
+    if (!kept || !dropped) continue
+    const tail = dropped.summary.replace(/^接上段[:：]\s*/u, '')
+    if (!kept.summary.includes(tail)) kept.summary = `${kept.summary.replace(/[。.]$/u, '')}；${tail}`
+    return next
+  }
+  return next
+}
