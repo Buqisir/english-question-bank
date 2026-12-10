@@ -32,7 +32,7 @@ import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults
 import { errorCopy, errorText } from '../features/shared/errorCopy.ts'
 import { isPassageLocateQuery } from '../../../shared/passage-locate/fingerprint.mjs'
 import { locatePassage } from '../services/passageLocate.ts'
-import { passageLocateHits } from './passageLocateHits.ts'
+import { passageLocateHits, shouldUsePassageLocate } from './passageLocateHits.ts'
 
 export type ConciergeDeskState =
   | { kind: 'empty' }
@@ -155,7 +155,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
         if (locate) {
           const located = await (input.locateOverride || locatePassage)(trimmed)
           if (requestId !== searchRequestRef.current) return
-          if (located.state === 'ready') {
+          if (shouldUsePassageLocate(located)) {
             setState({ kind: 'results', mode: 'locate', hits: passageLocateHits(located, latestGroupById), assistantMessage: '',
               query: trimmed, usedFallback: false })
             return

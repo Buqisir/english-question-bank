@@ -4026,6 +4026,17 @@ p.concierge-empty {
   white-space: normal;
 }
 
+/* 摘录里的空位照卷面画：编号居中、下面一条线（同 PaperSurface 的 .ps-paper-blank）。 */
+.concierge-excerpt-blank {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 2px;
+  text-align: center;
+  border-bottom: 1px solid currentColor;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
 @media (max-width: 640px) {
   .concierge-paper-hit-excerpt {
     -webkit-line-clamp: 3;

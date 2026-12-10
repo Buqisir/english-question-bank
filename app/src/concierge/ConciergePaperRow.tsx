@@ -54,6 +54,7 @@ import { FluidHoverList } from '../components/FluidHoverList.tsx'
 import { Button } from '../shared-ui/Button.tsx'
 import { Row } from '../shared-ui/Row.tsx'
 import { HighlightText } from '../shared-ui/HighlightText.tsx'
+import { excerptHighlightTerms, excerptSegments } from './passageLocateHits.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
@@ -364,7 +365,15 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
                     {/* 找原卷（F1）：带空原文里命中的句子，逐字对上的片段垫底色；听力原文作答前不露，只说命中在哪。 */}
                     {excerpt ? (
                       <span lang="en" className="concierge-paper-hit-excerpt">
-                        <HighlightText className="concierge-paper-hit-text" text={excerpt.text} terms={excerpt.highlights} />
+                        <span className="concierge-paper-hit-text">
+                          {excerptSegments(excerpt.text).map((segment, index) => segment.kind === 'blank' ? (
+                            <span key={index} className="concierge-excerpt-blank" aria-label={segment.number ? `第 ${segment.number} 空` : '空'}>
+                              {segment.number}
+                            </span>
+                          ) : (
+                            <HighlightText key={index} text={segment.text} terms={excerptHighlightTerms(excerpt.highlights)} />
+                          ))}
+                        </span>
                       </span>
                     ) : locateKind === 'transcript' ? (
                       <span className="concierge-paper-hit-text">听力原文里有这段</span>

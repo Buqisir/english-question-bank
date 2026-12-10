@@ -22,7 +22,7 @@ import { createPassageLocateRoutes } from '../server/search/passageLocateRoutes.
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { createRuntimeState } from '../server/runtimeState.mjs'
-import { passageLocateHits, passageLocateSummary } from '../app/src/concierge/passageLocateHits.ts'
+import { excerptHighlightTerms, excerptSegments, passageLocateHits, passageLocateSummary, shouldUsePassageLocate } from '../app/src/concierge/passageLocateHits.ts'
 
 const root = path.resolve(import.meta.dirname, '..')
 const fixtures = path.join(root, 'test-fixtures', 'retired-paper-assets')
@@ -276,7 +276,23 @@ try {
     assert.equal(passageLocateSummary(hits.slice(0, 2), 2), '这段原文出自 2 套卷')
     assert.equal(passageLocateSummary(hits, 3), '找到 2 段原文，出自 3 套卷')
     assert.equal(passageLocateSummary([], 0), '')
-    console.log('ok passage-locate front end: rows from home cards only, soft-published marked, transcripts unquoted')
+    // While the index is off or still building (first build ~2 min in production), the home search falls back to the old search.
+    assert.equal(shouldUsePassageLocate({ state: 'building', results: [] }), false)
+    assert.equal(shouldUsePassageLocate({ state: 'disabled', results: [] }), false)
+    assert.equal(shouldUsePassageLocate({ state: 'ready', results: [] }), true, 'a ready index that finds nothing shows the empty state')
+    // Raw blank markers never reach the screen: they become paper-style blanks; highlights split at them.
+    const blankText = 'It is common for them __56__ (hold) during the _____36_____ festival, and 57._____ we ______ go.'
+    const segments = excerptSegments(blankText)
+    assert.deepEqual(segments.filter(segment => segment.kind === 'blank').map(segment => segment.number), ['56', '36', '57', ''])
+    assert.ok(segments.every(segment => segment.kind === 'blank' || !/__|\d+\._/u.test(segment.text)), 'no raw marker left in text')
+    assert.deepEqual(excerptHighlightTerms(['It is common for them __56__ (hold) during']), ['It is common for them', '(hold) during'])
+    // And on a real hit: every marker in the real excerpt is recognised.
+    const realIndex = openPassageLocateIndex({ filePath: path.join(directory, 'index.sqlite') })
+    const real = realIndex.locate('It is also common for them 56. ________ (hold) during traditional Chinese holidays such as the Spring Festival', { canRead: everyone })
+    realIndex.close()
+    assert.ok(real.results[0].excerpt.text.includes('__56__'), 'the real grammar-fill excerpt carries a blank marker')
+    assert.ok(excerptSegments(real.results[0].excerpt.text).every(segment => segment.kind === 'blank' || !segment.text.includes('__')))
+    console.log('ok passage-locate front end: rows from home cards only, soft-published marked, transcripts unquoted, blanks drawn, building falls back')
   }
 } finally {
   rmSync(directory, { recursive: true, force: true })

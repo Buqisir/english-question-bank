@@ -8,6 +8,15 @@
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import type { ConciergeSearchHit } from './conciergeSearch.ts'
 import type { PassageLocateResponse } from '../services/passageLocate.ts'
+import { paperBlankPattern } from '../../../shared/papersurface/blankPattern.mjs'
+
+/**
+ * 侧库没开（disabled）或首建还没完（building，生产约 2 分钟）时照旧走原来的找题，
+ * 不给老师一个假的「没找到」。只有 ready 才用找原卷的结果（哪怕是空的）。
+ */
+export function shouldUsePassageLocate(response: PassageLocateResponse): boolean {
+  return response.state === 'ready'
+}
 
 export function passageLocateHits(
   response: PassageLocateResponse,
@@ -37,4 +46,29 @@ export function passageLocateSummary(hits: readonly ConciergeSearchHit[], paperC
   if (!hits.length) return ''
   const passages = new Set(hits.map((hit) => hit.excerpt?.text ?? hit.group.id)).size
   return passages > 1 ? `找到 ${passages} 段原文，出自 ${paperCount} 套卷` : `这段原文出自 ${paperCount} 套卷`
+}
+
+export type ExcerptSegment = { kind: 'text'; text: string } | { kind: 'blank'; number: string }
+
+// 卷面空位标记：完形/语法填空 __41__、七选五 _____36_____（全站同一条 paperBlankPattern），
+// 少数卷的 56._____，以及没编号的 ______。摘录里一律换成卷面样式的空位，不露原始标记。
+const EXCERPT_BLANK = new RegExp(`${paperBlankPattern.source}|(\\d{1,3})\\._{2,}|_{3,}`, 'g')
+
+export function excerptSegments(text: string): ExcerptSegment[] {
+  const segments: ExcerptSegment[] = []
+  let cursor = 0
+  for (const match of text.matchAll(EXCERPT_BLANK)) {
+    const at = match.index ?? 0
+    if (at > cursor) segments.push({ kind: 'text', text: text.slice(cursor, at) })
+    segments.push({ kind: 'blank', number: match[1] ?? match[2] ?? '' })
+    cursor = at + match[0].length
+  }
+  if (cursor < text.length) segments.push({ kind: 'text', text: text.slice(cursor) })
+  return segments
+}
+
+/** 高亮片段里如果跨过空位，就在空位处断开，各段分别去标。 */
+export function excerptHighlightTerms(highlights: readonly string[]): string[] {
+  return highlights.flatMap((part) => part.split(EXCERPT_BLANK).filter((piece): piece is string => typeof piece === 'string'))
+    .map((piece) => piece.trim()).filter((piece) => piece.length >= 2 && !/^\d+$/.test(piece))
 }
