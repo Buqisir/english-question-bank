@@ -12,6 +12,8 @@ export const WORD_REVIEW_SHAPE = `
     source_id TEXT NOT NULL,
     lexical_key TEXT NOT NULL,
     headword TEXT NOT NULL,
+    entry_id TEXT,
+    sense_id TEXT,
     card_kind TEXT NOT NULL DEFAULT 'recognize' CHECK (card_kind IN ('recognize', 'cloze')),
     sentence_text TEXT NOT NULL,
     target_start INTEGER NOT NULL,

@@ -64,6 +64,25 @@ function firstIpa(pronunciationJson) {
   return null
 }
 
+/**
+ * 同一个义项在生词本里可能有好几处出处（跨卷、跨版本都是不同条目），一次只出一张，其余留到下次。
+ * 有獭獭义项编号时按 entryId+senseId 认；还没回填的按「词头键 + 中文义」认。
+ */
+export function siblingKey(row) {
+  if (row.entry_id && row.sense_id) return `sense:${row.entry_id}#${row.sense_id}`
+  return `gloss:${row.lexical_key}|${(row.gloss_zh || '').trim()}`
+}
+
+function dedupeSiblings(rows) {
+  const seen = new Set()
+  return rows.filter((row) => {
+    const key = siblingKey(row)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 function intervalLabel(from, to) {
   const minutes = Math.max(1, Math.round((to.getTime() - from.getTime()) / 60000))
   if (minutes < 60) return { unit: 'minute', value: minutes }
@@ -179,7 +198,7 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
         return {
           asOf: nowIso,
           prefs,
-          cards: [...due, ...fresh].map((row) => cardDto(row, at)),
+          cards: dedupeSiblings([...due, ...fresh]).map((row) => cardDto(row, at)),
         }
       })
     },

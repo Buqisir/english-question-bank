@@ -29,8 +29,8 @@ function addContext(userId, n, headword, sentence, word) {
   const entryId = `e-${userId}-${n}`
   seed.prepare(`INSERT INTO vocabulary_notebook_entries (id, user_id, paper_id, source_revision, group_id, lexical_key, headword, lexical_strategy,
     dictionary_version, pronunciation_json, paper_title, group_label, group_order, created_at, updated_at, last_added_at)
-    VALUES (?, ?, 'paper-a', 'r1', 'g1', ?, ?, 'otter', 'v1', ?, '2024 新课标 II 卷', '阅读 D', 1, ?, ?, ?)`)
-    .run(entryId, userId, `lemma:${headword}`, headword, JSON.stringify([{ items: [{ ipa: '/x/' }] }]), t, t, t)
+    VALUES (?, ?, 'paper-a', 'r1', ?, ?, ?, 'otter', 'v1', ?, '2024 新课标 II 卷', '阅读 D', 1, ?, ?, ?)`)
+    .run(entryId, userId, `g${n}`, `lemma:${headword}`, headword, JSON.stringify([{ items: [{ ipa: '/x/' }] }]), t, t, t)
   const start = sentence.indexOf(word)
   seed.prepare(`INSERT INTO vocabulary_notebook_contexts (id, user_id, entry_id, paper_id, source_revision, group_id, stream_id, start_offset, end_offset,
     selected_text, sentence_start, sentence_end, sentence_text, sentence_digest, selection_start, selection_end, source_kind, role, publication_digest,
@@ -43,6 +43,8 @@ function addContext(userId, n, headword, sentence, word) {
 }
 for (let i = 0; i < 20; i += 1) addContext('u1', i, `word${i}`, `This is sentence ${i} with word${i} inside.`, `word${i}`)
 addContext('u2', 0, 'other', 'Another user owns this other word.', 'other')
+addContext('u3', 0, 'same', 'The same word in paper one.', 'same')
+addContext('u3', 1, 'same', 'The same word again in paper two.', 'same')
 seed.close()
 
 let now = new Date('2026-12-10T02:00:00.000Z') // 北京时间 10:00
@@ -63,6 +65,7 @@ const first = queue.cards[0]
 check('a card carries the original sentence, target range, label and Chinese gloss',
   first.sentence.slice(first.target.start, first.target.end) === first.headword
   && first.source.label === '2024 新课标 II 卷 · 阅读 D' && first.glosses['zh-Hans'] === `${first.headword} 的义` && first.ipa === '/x/')
+check('two notebook places of one sense show only one card a day', runtime.queue('u3', {}).cards.length === 1)
 check('another user never sees these cards', runtime.queue('u2', {}).cards.length === 1)
 
 const answered = runtime.answer('u1', { answers: [
