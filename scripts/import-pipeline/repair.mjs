@@ -181,6 +181,11 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
   for (const [groupId, group] of Object.entries(analysis.groups ?? {})) {
     for (const [index, sentence] of (group.selectedLongSentences ?? []).entries()) {
       if (!sentence.relatedQuestionIds?.includes(questionId)) continue
+      for (const [textIndex, text] of (sentence.underlineTexts ?? []).entries()) {
+        if (typeof text === 'string' && wholeWord(officialAnswer).test(text)) {
+          leftover.push(encodePointer(['groups', groupId, 'selectedLongSentences', index, 'underlineTexts', textIndex]))
+        }
+      }
       for (const [rangeIndex, range] of (sentence.underlineRanges ?? []).entries()) {
         if (typeof range.quote === 'string' && wholeWord(officialAnswer).test(range.quote)) {
           leftover.push(encodePointer(['groups', groupId, 'selectedLongSentences', index, 'underlineRanges', rangeIndex, 'quote']))
@@ -305,7 +310,7 @@ function apply(work) {
     const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
     const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
     const unexpected = [...changed.filter(file => !isMutable(file)), ...removed]
-    deepStrictEqual(Object.keys(after).sort(), Object.keys(before).sort(), '重冻后的 PDF 款式与原版不同')
+    if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) stop('重冻后的 PDF 款式与原版不同')
     if (unexpected.length) stop(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
     const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
@@ -347,9 +352,17 @@ function softPublish(work) {
   const done = path.join(work, 'soft-publish.json')
   if (existsSync(done)) stop('已经软发布过；结果不明时只读对账，不要重发')
   writeUploadReceipt(done, { revisionId, startedAt: new Date().toISOString() })
-  const output = execFileSync(process.execPath, [path.join(import.meta.dirname, 'review.mjs'), 'soft-publish', request.paperId,
-    '--revision', revisionId], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
-  writeUploadReceipt(done, { revisionId, result: JSON.parse(output), finishedAt: new Date().toISOString() })
+  let output
+  try {
+    output = execFileSync(process.execPath, [path.join(import.meta.dirname, 'review.mjs'), 'soft-publish', request.paperId,
+      '--revision', revisionId], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+  } catch (error) {
+    // Keep the operationId of an unfinished publication for read-only reconciliation (AGENTS.md UNKNOWN rule).
+    writeUploadReceipt(done, { revisionId, outcome: 'unknown', stdout: error.stdout ?? null, finishedAt: new Date().toISOString() })
+    if (error.stdout) console.log(error.stdout)
+    throw error
+  }
+  writeUploadReceipt(done, { revisionId, outcome: 'done', result: JSON.parse(output), finishedAt: new Date().toISOString() })
   console.log(output)
 }
 
