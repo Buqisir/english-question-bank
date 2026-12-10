@@ -196,10 +196,15 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 }
 
 // known 表：课标单词词条的词头、变体和标准词形 → entryId（同一词形多个词条时取词头相同的那个）。
-export function knownWordForms(entries, isStandardForm = () => true) {
+// 词表标记：高中课标 3000/3100；义务教育词表的标记字段定下来后加进来（初中词也算已知，不算超纲），同时升版本。
+export const KNOWN_LISTS = ['3000', '3100']
+// 分类规则或已知词集合一变就升版本，下游（词表、难度分档）据此重算。
+export const STRAY_CLASSIFIER_VERSION = 'stray-1'
+
+export function knownWordForms(entries, isStandardForm = () => true, lists = KNOWN_LISTS) {
   const known = new Map()
   const listed = [...entries.values()].filter(entry => entry.kind !== 'phrase'
-    && (entry.lists ?? []).some(list => list === '3000' || list === '3100'))
+    && (entry.lists ?? []).some(list => lists.includes(list)))
   for (const entry of listed) known.set(entry.headword.toLowerCase(), entry.entryId)
   for (const entry of listed) {
     for (const form of [...(entry.variants ?? []), ...(entry.forms ?? []).filter(({ tags }) => isStandardForm(tags)).map(({ form }) => form)]) {
