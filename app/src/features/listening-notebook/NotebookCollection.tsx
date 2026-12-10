@@ -9,7 +9,7 @@ import { Row, RowList } from '../../shared-ui/Row'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
 import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
 import { MISTAKES_NOTEBOOK_ID, mistakesHref } from './mistakesRoute'
-import { readToday, replayHref, todayHref } from '../listening-today/api'
+import { readAttemptedKeys, readToday, replayHref, todayHref } from '../listening-today/api'
 import { Headphones } from '../../icons'
 import { ButtonLink } from '../../shared-ui/Button'
 import './listeningNotebook.css'
@@ -22,6 +22,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   const [attempt, setAttempt] = useState(0)
   const [mistakes, setMistakes] = useState<number | null>(null)
   const [today, setToday] = useState<{ remaining: number; total: number } | null>(null)
+  const [canReplay, setCanReplay] = useState(false)
   const [edit, setEdit] = useState<Edit | null>(null)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -45,6 +46,8 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     readMistakes(controller.signal).then(result => setMistakes(result.total)).catch(() => {})
     // 今日听力（听力题本后续规划 E 部分）：放在我的错题上面；今天没东西可做或读不到就不出这一行。
     readToday(controller.signal).then(result => setToday(result.total ? result : null)).catch(() => {})
+    // 连着听只放核对过的材料；一题都没核对过就不出这个键。
+    readAttemptedKeys(controller.signal).then(keys => setCanReplay(keys.size > 0)).catch(() => {})
     return () => controller.abort()
   }, [])
 
@@ -86,7 +89,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     <div className="notebook-heading">
       <h2 id="notebook-collection-heading" ref={heading} tabIndex={-1}>听力题本</h2>
       <span className="notebook-controls">
-        {mistakes !== null && <ButtonLink tone="quiet" icon={<Headphones size={16} />} href={replayHref()}>连着听</ButtonLink>}
+        {canReplay && <ButtonLink tone="quiet" icon={<Headphones size={16} />} href={replayHref()}>连着听</ButtonLink>}
         {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
       </span>
     </div>

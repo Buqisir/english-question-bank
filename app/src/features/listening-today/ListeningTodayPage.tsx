@@ -212,9 +212,9 @@ function DictationCard({ card, onRated, onSkip, onClose }: { card: TodayCard; on
       save={saveDictation} onClose={onClose} onCompared={onCompared} />
     {compared && <div className="listening-today-rate" role="group" aria-label="这句记住了吗">
       <Button tone="strong" busy={busy === 'again'} onClick={() => void rate('again')}>
-        忘了<span className="notebook-muted"> · {intervalText(card.next.again)}后</span></Button>
+        忘了<span className="notebook-muted"> · {intervalText(card.next.again)}</span></Button>
       <Button tone="primary" busy={busy === 'good'} onClick={() => void rate('good')}>
-        记得<span className="listening-today-rate-next"> · {intervalText(card.next.good)}后</span></Button>
+        记得<span className="listening-today-rate-next"> · {intervalText(card.next.good)}</span></Button>
     </div>}
     {answerFailed && <Notice kind="error">没记上，请再点一次。</Notice>}
   </>
