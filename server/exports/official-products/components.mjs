@@ -27,7 +27,7 @@ export const officialComponents = [
     classes: ['colophon'] },
   { name: 'ReaderPage', role: '读本版：A4 双栏四页、页眉栏目名、页码；可拼 A3 对折',
     classes: ['reader', 'reader--a3', 'a3-sheet', 'reader-page', 'reader-running', 'reader-folio', 'reader-columns', 'reader-pair', 'reader-qr', 'reader-qr-box',
-      'reader--v0', 'reader--a', 'reader--b', 'reader--c', 'reader-page--below', 'reader-page--news', 'reader-page--book', 'reader-page--exercise', 'reader-columns--3', 'reader-book', 'reader-book-main', 'reader-side', 'reader-after', 'reader-after--single', 'reader--leading16', 'reader--no-print-translation'] },
+      'reader--v0', 'reader--a', 'reader--b', 'reader--c', 'reader-page--below', 'reader-page--news', 'reader-page--book', 'reader-page--exercise', 'reader-columns--3', 'reader-book', 'reader-book-main', 'reader-side', 'reader-after', 'reader-after--single', 'reader--leading16', 'reader--leading-16', 'reader--leading-15', 'reader--v1', 'reader--no-print-translation'] },
   { name: 'ReaderMasthead', role: '周读报头：刊名、期号、日期、难度档；不用品牌图形',
     classes: ['reader-masthead', 'reader-title', 'reader-issue', 'reader-tier', 'reader-contents'] },
   { name: 'ReaderArticle', role: '读本文章：栏目、主题语境、标题、导语、正文、词数、想一想',

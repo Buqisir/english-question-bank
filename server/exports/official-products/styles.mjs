@@ -922,6 +922,15 @@ html {
   line-height: 16pt;
 }
 
+/* v1（现版双栏 + 新做法）第 1 页放不下时先收行距。 */
+.reader--leading-16 .reader-page--below {
+  line-height: 16pt;
+}
+
+.reader--leading-15 .reader-page--below {
+  line-height: 15.5pt;
+}
+
 @media print {
   .reader--no-print-translation .reader-translation {
     display: none;

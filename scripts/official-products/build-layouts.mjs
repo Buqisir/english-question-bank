@@ -16,14 +16,18 @@ import { readerStyles } from '../../server/exports/official-products/styles.mjs'
 import { articleCoverage, markOffList } from './coverage.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const out = path.resolve(process.argv[2] || path.join(root, 'tmp/official-products/layouts'))
+// --only v1：只排这几版，其余文件不动，结果并进已有的 report.json。
+const onlyAt = process.argv.indexOf('--only')
+const only = onlyAt > 0 ? process.argv[onlyAt + 1].split(',') : null
+const out = path.resolve(process.argv.slice(2).find((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--only') || path.join(root, 'tmp/official-products/layouts'))
 mkdirSync(path.join(out, 'html'), { recursive: true })
 const fontBase = pathToFileURL(path.join(root, 'app/public/fonts/paper')).href + '/'
 const issue = JSON.parse(readFileSync(path.join(root, 'scripts/official-products/samples/reader-issue-000.json'), 'utf8'))
 const chartRows = readFileSync(path.join(root, 'scripts/official-products/samples', issue.chart.dataFile), 'utf8')
   .trim().split('\n').slice(1).map((line) => line.split(',')).map(([, , year, value]) => ({ year: Number(year), value: Number(value) }))
 markOffList(issue)
-const report = { generatedAt: new Date().toISOString(), out, articles: {}, layouts: {}, checks: {} }
+const previous = only ? JSON.parse(readFileSync(path.join(out, 'report.json'), 'utf8')) : null
+const report = previous ? { ...previous, generatedAt: new Date().toISOString() } : { generatedAt: new Date().toISOString(), out, articles: {}, layouts: {}, checks: {} }
 for (const a of issue.articles) {
   const c = articleCoverage(a)
   a.stars = c.stars
@@ -37,6 +41,14 @@ for (const a of issue.articles) {
 
 // 收版顺序（规划线程 12-10 第二次答复）：4 页不变，交付的 PDF 不许有被裁掉的内容。只对 B、C，逐步累加，够了就停。
 // 第 1 步小图放第 3 页还是第 4 页，两处都试，取溢出少的。
+// v1（现版双栏 + 三样新做法，规划线程 12-10 13:13 PT）：4 篇都在，先收行距，再把二维码占位挪到第 4 页。
+const STEPS_V1 = [
+  { step: '不收', variants: [{}] },
+  { step: '读图块：中文导读和数据来源挪到右栏（不删内容）', variants: [{ chartTextRight: true }] },
+  { step: '双栏页行距 16.5pt 收到 16pt', variants: [{ leadingBelow: 16 }] },
+  { step: '双栏页行距收到 15.5pt', variants: [{ leadingBelow: 15 }] },
+  { step: '二维码占位挪到第 4 页', variants: [{ qrOnPage4: true }] },
+]
 const STEPS = [
   { step: '不收', variants: [{}] },
   { step: '读图改侧栏小图，篇章结构挪第 4 页', variants: [{ chartSide: 3, structureOnPage4: true }, { chartSide: 4, structureOnPage4: true }] },
@@ -112,7 +124,8 @@ const browser = await chromium.launch()
 try {
   const print = await browser.newPage()
   for (const [layout, spec] of Object.entries(READER_LAYOUTS)) {
-    const steps = layout === 'b' || layout === 'c' ? STEPS : STEPS.slice(0, 1)
+    if (only && !only.includes(layout)) continue
+    const steps = layout === 'v1' ? STEPS_V1 : layout === 'b' || layout === 'c' ? STEPS : STEPS.slice(0, 1)
     const file = path.join(out, 'html', `reader-000-${layout}.html`)
     const run = async (options) => {
       const rendered = renderReaderHtml({ issue, chartRows, fontBase, layout, options })
@@ -179,6 +192,9 @@ try {
       if (options.noPrintTranslation) diff.push('长难句译文只在手机版')
       if (options.chartSide) diff.push(`读图改侧栏小图（第 ${options.chartSide} 页）`)
       if (options.structureOnPage4) diff.push('篇章结构挪第 4 页')
+      if (options.leadingBelow) diff.push(`双栏页行距 16.5pt 收到 ${options.leadingBelow === 15 ? '15.5' : '16'}pt`)
+      if (options.chartTextRight) diff.push('读图块文字挪到右栏')
+      if (options.qrOnPage4) diff.push('二维码占位挪到第 4 页')
       if (!diff.length) diff.push('内容同现版')
       if (layout === 'a') {
         const spare = entry.pages.slice(0, 3).reduce((t, p) => t + Math.max(0, p.spareMm), 0)
@@ -197,27 +213,32 @@ try {
     execFileSync('montage', [...pages, '-tile', '4x1', '-geometry', '+14+14', '-background', '#d9d9d2', '-bordercolor', '#b8b8b0', '-border', '1',
       path.join(tmp, 'pages.png')])
     execFileSync('magick', [path.join(tmp, 'pages.png'), '-background', '#d9d9d2', '-font', zhFont, '-pointsize', '22', '-fill', '#2b2b28',
-      `label:${entry.summaryLine}`, '-gravity', 'west', '-append', '-bordercolor', '#d9d9d2', '-border', '0x10', path.join(out, `reader-000-${layout}-overview.png`)])
+      `label:  ${entry.summaryLine}  `, '-gravity', 'west', '-append', '-bordercolor', '#d9d9d2', '-border', '0x10', path.join(out, `reader-000-${layout}-overview.png`)])
     execFileSync('pdftoppm', ['-r', '110', '-f', '2', '-l', '2', '-png', '-singlefile', pdfFile, path.join(out, `.mars-${layout}`)])
     rmSync(tmp, { recursive: true, force: true })
   }
   // 同一篇火星文章（第 2 页）四版并排。
   const labels = { v0: '现版', a: 'A 报纸式', b: 'B 读本式', c: 'C 混排式' }
-  const marsArgs = Object.keys(READER_LAYOUTS).flatMap((l) => ['-label', labels[l], path.join(out, `.mars-${l}.png`)])
+  const compared = ['v0', 'a', 'b', 'c']
+  if (!only) {
+  const marsArgs = compared.flatMap((l) => ['-label', labels[l], path.join(out, `.mars-${l}.png`)])
   execFileSync('montage', [...marsArgs, '-tile', '4x1', '-geometry', '+18+18', '-pointsize', '34', '-font', zhFont,
     '-background', '#d9d9d2', path.join(out, 'mars-page-compare.png')])
+  }
   for (const l of Object.keys(READER_LAYOUTS)) rmSync(path.join(out, `.mars-${l}.png`), { force: true })
 
   // 手机：三个新版型手机上排法一样（单栏、词注在文后），截一套 C。
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
   const screen = await phone.newPage()
-  await screen.goto(pathToFileURL(path.join(out, 'html', 'reader-000-c.html')).href)
+  const phoneLayout = only ? only[0] : 'c'
+  const phoneName = only ? `reader-000-${phoneLayout}-phone` : 'reader-000-phone'
+  await screen.goto(pathToFileURL(path.join(out, 'html', `reader-000-${phoneLayout}.html`)).href)
   await screen.evaluate(() => document.fonts.ready)
   const height = await screen.evaluate(() => document.documentElement.scrollHeight)
   const anchors = await screen.evaluate(() => [...document.querySelectorAll('.reader-page')].map((el) => el.getBoundingClientRect().top + scrollY))
   for (const [i, top] of anchors.entries()) {
     await screen.evaluate((y) => window.scrollTo(0, y), Math.min(top, height - 844))
-    await screen.screenshot({ path: path.join(out, `reader-000-phone-${i + 1}.png`) })
+    await screen.screenshot({ path: path.join(out, `${phoneName}-${i + 1}.png`) })
   }
   await phone.close()
 } finally {
