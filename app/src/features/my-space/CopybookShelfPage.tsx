@@ -64,6 +64,8 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
   const [copying, setCopying] = useState<string | null>(null)
   const [actionError, setActionError] = useState('')
   const headingRef = useRef<HTMLHeadingElement>(null)
+  // 对话框关上时焦点去哪：改名回「⋯」键；删除回列表标题（那一行没了）。对话框关时读这里，不读当时的 action。
+  const returnTarget = useRef<HTMLElement | null>(null)
 
   const read = useCallback(() => fetchCopybookShelf().then(items => setLoad({ state: 'loaded', items }),
     error => setLoad({ state: 'error', message: describeError('读取字帖', error) })), [])
@@ -109,8 +111,9 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
           state: 'loaded', items: current.items.filter(item => item.id !== action.item.id),
         })
         setMessage({ kind: 'success', text: copy.copybookDeleted })
-        // 删掉的那一行没了，焦点回到列表标题。
-        focusHeading()
+        // 删掉的那一行没了，焦点回到列表标题（对话框开着时背后是 inert 的，由对话框关上时移过去）。
+        headingRef.current?.setAttribute('tabindex', '-1')
+        returnTarget.current = headingRef.current
       }
       setAction(null)
     } catch (error) {
@@ -192,11 +195,11 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
                     gapClick={false}
                     items={[
                       { key: 'rename', label: copy.copybookRename, icon: <Pencil size={16} />, restoreFocus: false,
-                        onSelect: (_event, trigger) => { setTitle(item.title); setMessage(null); setAction({ kind: 'rename', item, trigger: trigger ?? null }) } },
+                        onSelect: (_event, trigger) => { returnTarget.current = trigger ?? null; setTitle(item.title); setMessage(null); setAction({ kind: 'rename', item, trigger: trigger ?? null }) } },
                       { key: 'copy', label: copy.copybookCopy, icon: <Copy size={16} />, disabled: Boolean(copying), restoreFocus: false,
                         onSelect: () => { void duplicate(item) } },
                       { key: 'delete', label: copy.copybookDelete, icon: <Trash size={16} />, tone: 'danger', restoreFocus: false,
-                        onSelect: (_event, trigger) => { setMessage(null); setAction({ kind: 'delete', item, trigger: trigger ?? null }) } },
+                        onSelect: (_event, trigger) => { returnTarget.current = trigger ?? null; setMessage(null); setAction({ kind: 'delete', item, trigger: trigger ?? null }) } },
                     ]}
                   />
                 </span>
@@ -213,7 +216,7 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
         busy={busy}
         title={action?.kind === 'delete' ? copy.copybookDelete : copy.copybookRename}
         description={action?.kind === 'delete' ? copy.copybookDeleteConfirm(action.item.title) : undefined}
-        returnFocus={() => (action?.kind === 'rename' ? action.trigger : null)}
+        returnFocus={() => returnTarget.current}
         cancel={{ label: copy.cancel }}
         confirm={{ label: action?.kind === 'delete' ? copy.delete : copy.save, busy,
           disabled: action?.kind === 'rename' && !clampCopybookTitle(title),
@@ -221,7 +224,7 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
         onSubmit={action?.kind === 'rename' ? (event) => { event.preventDefault(); void submit() } : undefined}
       >
         {action?.kind === 'rename' && (
-          <TextField label={copy.copybookTitleLabel} size="lg" value={title} readOnly={busy} maxLength={60}
+          <TextField label={copy.copybookTitleLabel} size="lg" value={title} readOnly={busy}
             onChange={event => { setTitle(event.target.value); setActionError('') }} />
         )}
         {actionError && <Notice kind="error">{actionError}</Notice>}
