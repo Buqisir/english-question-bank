@@ -288,6 +288,8 @@ try {
     EQB_R2_BWLIMIT: '2M',
     // Never let a host's real app env file redirect fixture paths.
     EQB_APP_ENV_FILE: join(fixtureDir, 'no-app.env'),
+    // Not backfilled yet: the optional dictionary index is skipped, not an error.
+    QUESTION_BANK_OTTER_INDEX_PATH: join(fixtureDir, 'no-otter.sqlite'),
   }
   const run = spawnSync(backupScriptPath, ['--dry-run'], { encoding: 'utf8', env: backupEnv })
   assert(
@@ -352,6 +354,47 @@ try {
       '--exclude', '/.review-upload-parts/**', ...copyFlags].join('\0')
     assert(copies.length === 7 && copies.filter((call) => call.includes('\0--exclude\0')).length === 1
       && copies.includes(expected), `backup ${mode} passes the exact root-anchored exclusion to only the Import Ops copy`)
+  }
+
+  {
+    // Otter dictionary index (WAL): snapshotted with the other dbs; on the export day its
+    // sense annotations are exported from the snapshot and copied outside the dated prefixes.
+    const otterDb = join(fixtureDir, 'otter.sqlite')
+    const seedOtter = spawnSync('sqlite3', [otterDb, 'PRAGMA journal_mode=WAL; CREATE TABLE sense_annotation(x); INSERT INTO sense_annotation VALUES(1);'], { encoding: 'utf8' })
+    assert(seedOtter.status === 0, 'otter fixture database created')
+    const exportScript = join(fixtureDir, 'export-annotations.mjs')
+    writeFileSync(exportScript, `import { writeFileSync } from 'node:fs'
+if (process.env.EQB_TEST_OTTER_EXPORT_FAIL) process.exit(3)
+writeFileSync(process.argv[process.argv.indexOf('--out') + 1], JSON.stringify({ db: process.env.QUESTION_BANK_OTTER_INDEX_PATH }) + '\\n')
+`)
+    const otterEnv = { ...backupEnv, QUESTION_BANK_OTTER_INDEX_PATH: otterDb, EQB_OTTER_EXPORT_SCRIPT: exportScript }
+    const runOtter = (name, extra) => {
+      const argsPath = join(fixtureDir, `otter-${name}.args`)
+      const result = spawnSync(backupScriptPath, [], { encoding: 'utf8', env: { ...otterEnv, ...extra, EQB_TEST_RCLONE_ARGS: argsPath } })
+      const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : [])
+        .filter((call) => call.startsWith('copy\0')).map((call) => call.split('\0'))
+      return { result, copies }
+    }
+    const exported = runOtter('export', { EQB_OTTER_EXPORT_FORCE: '1' })
+    const otterSnap = join(snapshotDir, 'otter.sqlite')
+    const exportCopy = exported.copies.find((call) => call[2] === `${backupRemote}/otter-annotations/`)
+    const exportBody = exportCopy && existsSync(exportCopy[1]) ? readFileSync(exportCopy[1], 'utf8') : ''
+    assert(exported.result.status === 0 && exported.copies.length === 9
+      && exported.copies.some((call) => call[1] === otterSnap && /\/\d{8}T\d{6}Z\/$/.test(call[2]))
+      && spawnSync('sqlite3', [otterSnap, 'PRAGMA integrity_check'], { encoding: 'utf8' }).stdout.trim() === 'ok'
+      && JSON.parse(exportBody || '{}').db === otterSnap,
+    `otter: the index snapshot goes to the dated prefix and the annotation export (read from the snapshot) to otter-annotations/ (${exported.result.stderr.trim()})`)
+    const offDay = runOtter('off-day', { EQB_OTTER_EXPORT_WEEKDAY: '9' })
+    assert(offDay.result.status === 0 && offDay.copies.length === 8
+      && !offDay.copies.some((call) => call[2].includes('otter-annotations')),
+    'otter: off the export weekday only the index snapshot is copied')
+    const noScript = runOtter('no-script', { EQB_OTTER_EXPORT_FORCE: '1', EQB_OTTER_EXPORT_SCRIPT: join(fixtureDir, 'missing.mjs') })
+    assert(noScript.result.status === 0 && noScript.copies.length === 8 && noScript.result.stderr.includes('not in this release'),
+      'otter: a release without the export script skips the export')
+    const failed = runOtter('fail', { EQB_OTTER_EXPORT_FORCE: '1', EQB_TEST_OTTER_EXPORT_FAIL: '1' })
+    assert(failed.result.status !== 0 && failed.copies.length === 8 && failed.result.stdout.includes('==> Push complete.')
+      && failed.result.stderr.includes('otter annotation export failed'),
+    'otter: a failed export still pushes the rest of the backup, then fails the run')
   }
 
   const snapPath = join(snapshotDir, 'question-bank.sqlite')

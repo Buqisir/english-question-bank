@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Daily off-site backup to Cloudflare R2 (S3-compatible, via rclone).
 #
-# Scope (plan.md PM #6): all three sqlite dbs (question-bank.sqlite +
-# user-data.sqlite + import-ops.sqlite) + app/public/paper-assets/ (incl.
+# Scope (plan.md PM #6): all sqlite dbs (question-bank.sqlite +
+# user-data.sqlite + import-ops.sqlite, plus the otter dictionary index when present) + app/public/paper-assets/ (incl.
 # versions/) + data/user-space/files/ + data/import-ops/files/ + the local
 # private blob root (immutable objects shared by Review/publication). A backup is a
 # read-only off-site snapshot, so
@@ -46,6 +46,16 @@
 #   EQB_BACKUP_RETENTION_COUNT     default: 14 (dated prefixes to keep)
 #   QUESTION_BANK_SIMILAR_VECTORS_ROOT / QUESTION_BANK_SIMILAR_FEEDBACK_ROOT /
 #   QUESTION_BANK_LISTENING_REC_ROOT  small app data, defaults as server/api.mjs
+#   QUESTION_BANK_OTTER_INDEX_PATH default: data/paper-dictionary/otter.sqlite
+#                                  (dictionary sense index, WAL). Optional: snapshotted
+#                                  with the other dbs when present, skipped when absent.
+#   EQB_OTTER_EXPORT_WEEKDAY       default: 1 (`date +%u`, Monday). On that day the sense
+#                                  annotations are exported from the otter snapshot to
+#                                  ndjson and copied to <remote>/otter-annotations/
+#                                  (outside the dated prefixes, so never pruned).
+#                                  EQB_OTTER_EXPORT_FORCE=1 exports on any day.
+#   EQB_OTTER_EXPORT_SCRIPT        default: scripts/paper-dictionary/otter-index/export-annotations.mjs
+#                                  (skipped when this release does not ship it)
 #   EQB_APP_ENV_FILE               default: /opt/eqb/shared/.env. When readable, the
 #                                  app-owned path keys it sets (not IMPORT_OPS_ROOT or
 #                                  BLOB_ROOT, which stay with the unit) win over the variables
@@ -79,7 +89,7 @@ APP_ENV_FILE="${EQB_APP_ENV_FILE:-/opt/eqb/shared/.env}"
 # root) stay with the unit; only these app-owned paths follow the app env file.
 APP_PATH_KEYS=(QUESTION_BANK_DB USER_DATA_DB QUESTION_BANK_IMPORT_OPS_DB QUESTION_BANK_PAPER_ASSET_ROOT
   QUESTION_BANK_USER_SPACE_ROOT QUESTION_BANK_SIMILAR_VECTORS_ROOT QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
-  QUESTION_BANK_LISTENING_REC_ROOT)
+  QUESTION_BANK_LISTENING_REC_ROOT QUESTION_BANK_OTTER_INDEX_PATH)
 if [[ -r "$APP_ENV_FILE" ]]; then
   # Parse exactly as the app does (node --env-file), in a clean environment so the
   # file's value is read even when the unit sets the same key; print only these keys.
@@ -110,6 +120,8 @@ USER_SPACE_ROOT="${QUESTION_BANK_USER_SPACE_ROOT:-$ROOT_DIR/data/user-space/file
 IMPORT_OPS_DB="${QUESTION_BANK_IMPORT_OPS_DB:-$ROOT_DIR/data/import-ops.sqlite}"
 IMPORT_OPS_ROOT="${QUESTION_BANK_IMPORT_OPS_ROOT:-$ROOT_DIR/data/import-ops/files}"
 BLOB_ROOT="${QUESTION_BANK_BLOB_ROOT:-$ROOT_DIR/data/published-blobs}"
+OTTER_INDEX_DB="${QUESTION_BANK_OTTER_INDEX_PATH:-$ROOT_DIR/data/paper-dictionary/otter.sqlite}"
+OTTER_EXPORT_SCRIPT="${EQB_OTTER_EXPORT_SCRIPT:-$ROOT_DIR/scripts/paper-dictionary/otter-index/export-annotations.mjs}"
 # On the host (app env file present) the paper assets must exist: a missing root would otherwise skip silently.
 if [[ -r "$APP_ENV_FILE" && ! -d "$PAPER_ASSET_ROOT" ]]; then
   echo "FATAL: paper-asset root $PAPER_ASSET_ROOT is not a directory" >&2
@@ -188,12 +200,41 @@ snapshot_db "$QUESTION_BANK_DB" "question-bank.sqlite"
 snapshot_db "$USER_DATA_DB" "user-data.sqlite"
 snapshot_db "$IMPORT_OPS_DB" "import-ops.sqlite"
 
+# Dictionary sense index (otter): optional until it is backfilled on the host.
+HAVE_OTTER=0
+OTTER_EXPORT=""
+OTTER_EXPORT_FAILED=0
+if [[ -f "$OTTER_INDEX_DB" ]]; then
+  snapshot_db "$OTTER_INDEX_DB" "otter.sqlite"
+  HAVE_OTTER=1
+  if [[ "${EQB_OTTER_EXPORT_FORCE:-0}" == "1" || "$(date +%u)" == "${EQB_OTTER_EXPORT_WEEKDAY:-1}" ]]; then
+    if [[ -f "$OTTER_EXPORT_SCRIPT" ]]; then
+      OTTER_EXPORT="$SNAPSHOT_DIR/otter-annotations-$STAMP.ndjson"
+      echo "==> Exporting otter sense annotations from the snapshot -> $OTTER_EXPORT"
+      # Read the integrity-checked snapshot, never the live database. A failed export
+      # must not cost the day's backup: push everything else, then exit non-zero.
+      if ! QUESTION_BANK_OTTER_INDEX_PATH="$SNAPSHOT_DIR/otter.sqlite" node "$OTTER_EXPORT_SCRIPT" --out "$OTTER_EXPORT" \
+        || [[ ! -s "$OTTER_EXPORT" ]]; then
+        echo "ERROR: otter annotation export failed; the rest of the backup continues" >&2
+        OTTER_EXPORT=""
+        OTTER_EXPORT_FAILED=1
+      fi
+    else
+      echo "NOTE: otter export script not in this release, skipping the weekly export: $OTTER_EXPORT_SCRIPT" >&2
+    fi
+  fi
+else
+  echo "NOTE: otter dictionary index not present, skipping: $OTTER_INDEX_DB" >&2
+fi
+
 # ── Manifest of what would be pushed ─────────────────────────────────────
 echo ""
 echo "==> Backup manifest (-> $REMOTE_PREFIX):"
 echo "    $SNAPSHOT_DIR/question-bank.sqlite"
 echo "    $SNAPSHOT_DIR/user-data.sqlite"
 echo "    $SNAPSHOT_DIR/import-ops.sqlite"
+[[ "$HAVE_OTTER" -eq 1 ]] && echo "    $SNAPSHOT_DIR/otter.sqlite"
+[[ -n "$OTTER_EXPORT" ]] && echo "    $OTTER_EXPORT -> $R2_REMOTE/otter-annotations/"
 [[ -d "$PAPER_ASSET_ROOT" ]] && echo "    $PAPER_ASSET_ROOT/ (paper-assets, incl. versions/)"
 [[ -d "$USER_SPACE_ROOT" ]] && echo "    $USER_SPACE_ROOT/ (user-space files)"
 for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && echo "    ${entry%:*}/ (${entry##*:})"; done
@@ -219,11 +260,13 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "  rclone copy \"$SNAPSHOT_DIR/question-bank.sqlite\" \"$REMOTE_PREFIX/\""
     echo "  rclone copy \"$SNAPSHOT_DIR/user-data.sqlite\" \"$REMOTE_PREFIX/\""
     echo "  rclone copy \"$SNAPSHOT_DIR/import-ops.sqlite\" \"$REMOTE_PREFIX/\""
+    [[ "$HAVE_OTTER" -eq 1 ]] && echo "  rclone copy \"$SNAPSHOT_DIR/otter.sqlite\" \"$REMOTE_PREFIX/\""
+    [[ -n "$OTTER_EXPORT" ]] && echo "  rclone copy \"$OTTER_EXPORT\" \"$R2_REMOTE/otter-annotations/\""
     [[ -d "$PAPER_ASSET_ROOT" ]] && echo "  rclone copy \"$PAPER_ASSET_ROOT\" \"$REMOTE_PREFIX/paper-assets\""
     [[ -d "$USER_SPACE_ROOT" ]] && echo "  rclone copy \"$USER_SPACE_ROOT\" \"$REMOTE_PREFIX/user-space\""
     for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && echo "  rclone copy \"${entry%:*}\" \"$REMOTE_PREFIX/${entry##*:}\""; done
     echo "==> Dry run complete (no rclone binary present, no push attempted)."
-    exit 0
+    exit "$OTTER_EXPORT_FAILED"
   fi
 
   echo "==> Dry run: invoking rclone copy --dry-run"
@@ -232,11 +275,13 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" --dry-run
   rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" --dry-run
   rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" --dry-run
+  [[ "$HAVE_OTTER" -eq 1 ]] && rclone copy "$SNAPSHOT_DIR/otter.sqlite" "$REMOTE_PREFIX/" --dry-run
+  [[ -n "$OTTER_EXPORT" ]] && rclone copy "$OTTER_EXPORT" "$R2_REMOTE/otter-annotations/" --dry-run
   [[ -d "$PAPER_ASSET_ROOT" ]] && rclone copy "$PAPER_ASSET_ROOT" "$REMOTE_PREFIX/paper-assets" --dry-run
   [[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" --dry-run
   for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && rclone copy "${entry%:*}" "$REMOTE_PREFIX/${entry##*:}" --dry-run; done
   echo "==> Dry run complete."
-  exit 0
+  exit "$OTTER_EXPORT_FAILED"
 fi
 
 # ── Real push ─────────────────────────────────────────────────────────────
@@ -254,6 +299,8 @@ echo "==> Copying snapshots and mutable files to $REMOTE_PREFIX"
 rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
+[[ "$HAVE_OTTER" -eq 1 ]] && rclone copy "$SNAPSHOT_DIR/otter.sqlite" "$REMOTE_PREFIX/" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
+[[ -n "$OTTER_EXPORT" ]] && rclone copy "$OTTER_EXPORT" "$R2_REMOTE/otter-annotations/" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 [[ -d "$PAPER_ASSET_ROOT" ]] && rclone copy "$PAPER_ASSET_ROOT" "$REMOTE_PREFIX/paper-assets" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 [[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 for entry in "${EXTRA_ROOTS[@]}"; do
@@ -284,4 +331,8 @@ else
   echo "    nothing to prune ($TOTAL_PREFIXES prefixes <= retention $RETENTION_COUNT)"
 fi
 
+if [[ "$OTTER_EXPORT_FAILED" -eq 1 ]]; then
+  echo "FATAL: backup pushed, but the weekly otter annotation export failed (see ERROR above)" >&2
+  exit 1
+fi
 echo "==> Backup complete."
