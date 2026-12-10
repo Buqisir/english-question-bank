@@ -1441,6 +1441,19 @@
   }
 }
 
+/* 手机宽的「PDF」菜单（usePhoneChromeAutoHide 同一刀，Owner 2026-12-10）：桌面不显示，桌面照旧三个控件。 */
+.paper-browse-page .paper-browse-pdf-menu {
+  display: none;
+}
+
+/* BUB-373：窄屏（≤900）目录不再 sticky、改成横排一块，但它还带着 overflow-y: auto，算滚动容器，
+ * 网格给它的行按最小内容算成 0 高，目录就叠在卷面上、底下的字透出来。这里让它不当滚动容器，自己占一行。 */
+@media (max-width: 900px) {
+  .paper-browse-rail {
+    overflow-y: visible;
+  }
+}
+
 /* 手机屏幕只改变交互预览的折行与页边距；Print/PDF 继续使用共享
  * PaperSurface 的金样卷几何，不被这组页面级覆盖影响。 */
 @media screen and (max-width: 700px) {
@@ -1459,6 +1472,33 @@
 
   .paper-browse-section-heading {
     white-space: normal;
+  }
+
+  /* 手机上找题靠底下的题组条（点开选组），顶上这块目录和它重复，还把卷面往下推了 310px（BUB-373）。
+   * 没有题组条的时候（审核修订版）照旧显示目录。 */
+  .paper-browse-page--group-dock .paper-browse-rail {
+    display: none;
+  }
+
+  /* 顶栏动作并成一行：讲评 + PDF 菜单；三个 PDF 控件收进菜单。 */
+  .paper-browse-page .paper-browse-pdf-menu {
+    display: inline-flex;
+  }
+
+  .paper-browse-page .paper-browse-pdf-edition,
+  .paper-browse-page .paper-browse-pdf-screen,
+  .paper-browse-page .paper-browse-pdf-download {
+    display: none;
+  }
+
+  /* 往下读时顶栏（连同审核行）往上收走，往上一划再出来；键盘焦点在顶栏里时总是露着。
+   * --paper-chrome-h 由 usePhoneChromeAutoHide 量出来写在根上。 */
+  .paper-browse-page > .topbar {
+    transition: margin-top var(--motion-reveal-drawer);
+  }
+
+  .paper-browse-page--chrome-hidden:not(:has(> .topbar:focus-within, > .paper-review-controls:focus-within)) > .topbar {
+    margin-top: calc(-1 * var(--paper-chrome-h, 0px));
   }
 
   .paper-browse-content .ps-question,
