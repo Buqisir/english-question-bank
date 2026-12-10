@@ -135,7 +135,8 @@ export function createPassageLocateService({
       }
       await sleep(pauseMs)
     }
-    target.setMeta('complete', '1')
+    // 这一轮一套都没建成（比如发布文件目录配错）就不算建好，前端继续走原找题。
+    if (!(todo.length && result.failed + result.skipped === todo.length)) target.setMeta('complete', '1')
     lastRun = { at: new Date(started).toISOString(), ms: now() - started, ...result }
     if (result.indexed || result.removed || result.failed) logger.info?.(`[passage-locate] ${JSON.stringify(lastRun)}`)
     return result
