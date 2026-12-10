@@ -8,7 +8,7 @@ import { array, escapeHtml, nonEmptyString } from './text.mjs'
 // previous sentence, on to the end of this one. A sentence ends at . ? !
 // (plus closing quotes or brackets) before a space and a word that does not
 // start in lower case, so "Mr. Li" and "a T.V. repairman" do not split.
-function sentenceAround(points, start, end) {
+export function sentenceAround(points, start, end) {
   const closing = /["'”’)）]/u
   const space = /\s/u
   const stops = [0]

@@ -1,0 +1,394 @@
+{
+  "schemaVersion": "official-reader-issue-v0",
+  "product": "獭石周读",
+  "issue": "第 0 期 · 样刊",
+  "date": "2026 年 12 月",
+  "tier": "标准档",
+  "tierNote": "按高考阅读难度；课标外的词进词汇栏",
+  "articles": [
+    {
+      "id": "lead",
+      "page": 1,
+      "column": "头条",
+      "theme": "人与自我",
+      "title": "Why Your Body Clock Says “Stay Up”",
+      "standfirst": "Teenagers are not lazy. Their bodies are running on a different clock.",
+      "paragraphs": [
+        "Humans spend about one third of their lives asleep. Sleep may look like doing nothing, but it is an active process. While you sleep, your brain stores memories and learns how to handle emotions. Experts recommend eight to ten hours of sleep a night for teenagers, yet many students get far less.",
+        "Two systems control when we sleep. The first is the circadian rhythm, the body’s internal clock, which follows cues such as light and darkness. The second works like hunger: the longer you stay awake, the stronger your need for sleep becomes, and it resets once you sleep.",
+        "During the teenage years, these systems do not always work together. When it gets dark, the body releases melatonin, a hormone that makes people feel sleepy. In teenagers, this happens much later than in children or adults. As a result, many teens feel wide awake at night, even when they have to get up early for school. Blue light from phones and tablets makes the problem worse, because it slows the release of melatonin. Different sleep times on weekdays and weekends, sometimes called “social jetlag”, confuse the body clock further.",
+        "Losing sleep has a cost. A tired brain finds it harder to pay attention, remember new material and make decisions. Poor sleep also makes stress and worry feel stronger, so a tired student is more likely to snap at a friend. In the long run, it weakens the immune system and is linked to unhealthy eating.",
+        "The good news is that small habits help. Try to go to bed and get up at the same time every day, weekends included. Put screens away at least an hour before bed. Keep your bedroom cool, quiet and dark, and avoid coffee, tea or soft drinks in the afternoon. If you need a nap, keep it short, 15 to 30 minutes, and take it early in the day.",
+        "Making sleep a priority is not a waste of study time. It is how your brain gets ready to learn."
+      ],
+      "glossary": [
+        {
+          "word": "circadian rhythm",
+          "ipa": "/sɜːˈkeɪdiən ˈrɪðəm/",
+          "gloss": "（人体的）昼夜节律",
+          "offList": true
+        },
+        {
+          "word": "cue",
+          "ipa": "/kjuː/",
+          "gloss": "提示，信号",
+          "offList": true
+        },
+        {
+          "word": "melatonin",
+          "ipa": "/ˌmeləˈtəʊnɪn/",
+          "gloss": "褪黑素",
+          "offList": true
+        },
+        {
+          "word": "hormone",
+          "ipa": "/ˈhɔːməʊn/",
+          "gloss": "激素",
+          "offList": true
+        },
+        {
+          "word": "jetlag",
+          "ipa": "/ˈdʒetlæɡ/",
+          "gloss": "时差反应；文中 social jetlag 指作息时差",
+          "offList": true
+        },
+        {
+          "word": "snap at",
+          "ipa": "/snæp æt/",
+          "gloss": "对……发火、厉声说话",
+          "offList": false
+        },
+        {
+          "word": "immune system",
+          "ipa": "/ɪˈmjuːn ˈsɪstəm/",
+          "gloss": "免疫系统",
+          "offList": true
+        },
+        {
+          "word": "priority",
+          "ipa": "/praɪˈɒrəti/",
+          "gloss": "优先要做的事",
+          "offList": false
+        }
+      ],
+      "source": {
+        "outlet": "Frontiers for Young Minds",
+        "originalTitle": "To Sleep or not to Sleep in Your Teens? Choose Sleep!",
+        "authors": "Lara, Alkozei and Gómez",
+        "published": "2026-02-06",
+        "citation": "Front. Young Minds 14:1593900. doi: 10.3389/frym.2026.1593900",
+        "url": "https://kids.frontiersin.org/articles/10.3389/frym.2026.1593900",
+        "license": "CC BY",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "licenseEvidence": "文末：This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY).",
+        "changes": "节选改写：压缩到约 340 词，改写句子，删去参考文献和图表；事实未增加。"
+      },
+      "think": "Which of the habits in the last paragraph would be easiest for you to start this week? Why?"
+    },
+    {
+      "id": "science",
+      "page": 2,
+      "column": "科学与自然",
+      "theme": "人与自然",
+      "title": "Why Is Mars Red?",
+      "standfirst": "A rusty mineral may explain the colour, and it hints at water.",
+      "paragraphs": [
+        "People have looked up at Mars and wondered about its colour for “hundreds, if not thousands, of years”, says the planetary scientist Adomas Valantinas. A new study he helped write suggests an answer: a mineral called ferrihydrite.",
+        "Ferrihydrite is an iron oxide, a close relative of rust. It looks reddish, and it can form in places rich in water. The study, published in the journal Nature Communications, was carried out by an international team led by Brown University in the United States and the University of Bern in Switzerland.",
+        "Scientists had long suspected another mineral, hematite. To look at the question again, the team brought together data from several spacecraft circling the planet, including NASA’s Mars Reconnaissance Orbiter and the European Space Agency’s Mars Express and Trace Gas Orbiter, as well as data from rovers on the ground. They also made Mars-like dust in the laboratory to compare with what the spacecraft had measured.",
+        "Finding large amounts of ferrihydrite in Martian dust adds to the evidence that the planet once held a large supply of liquid water, which would have made it possible for Mars to support some form of life.",
+        "According to Valantinas, ferrihydrite needs both oxygen and water able to react with iron to form, conditions “very different from the dry, cold environment of Mars today”.",
+        "The team is careful not to claim too much. John Mustard, another author, says the theory can only be confirmed with real samples from Mars, which NASA’s Perseverance rover has been collecting. When those samples reach Earth, scientists will be able to check whether the idea is right."
+      ],
+      "longSentence": {
+        "text": "Finding large amounts of ferrihydrite in Martian dust adds to the evidence that the planet once held a large supply of liquid water, which would have made it possible for Mars to support some form of life.",
+        "chunks": [
+          "Finding large amounts of ferrihydrite in Martian dust",
+          "adds to the evidence",
+          "that the planet once held a large supply of liquid water",
+          "which would have made it possible for Mars to support some form of life"
+        ],
+        "analysis": "动名词短语 Finding … dust 作主语，谓语是 adds to；that 引导同位语从句，说明 evidence 的内容；which 引导非限制性定语从句，指代前面整件事（火星曾有大量液态水）；it 是形式宾语，真正的宾语是 for Mars to support some form of life。",
+        "translation": "在火星尘埃中发现大量水铁矿，为“这颗行星曾拥有大量液态水”提供了更多证据，而这让火星有可能维持某种形式的生命。"
+      },
+      "glossary": [
+        {
+          "word": "mineral",
+          "ipa": "/ˈmɪnərəl/",
+          "gloss": "矿物",
+          "offList": false
+        },
+        {
+          "word": "ferrihydrite",
+          "ipa": "/ˌferɪˈhaɪdraɪt/",
+          "gloss": "水铁矿",
+          "offList": true
+        },
+        {
+          "word": "iron oxide",
+          "ipa": "/ˈaɪən ˈɒksaɪd/",
+          "gloss": "氧化铁",
+          "offList": true
+        },
+        {
+          "word": "rust",
+          "ipa": "/rʌst/",
+          "gloss": "铁锈",
+          "offList": true
+        },
+        {
+          "word": "hematite",
+          "ipa": "/ˈhiːmətaɪt/",
+          "gloss": "赤铁矿",
+          "offList": true
+        },
+        {
+          "word": "rover",
+          "ipa": "/ˈrəʊvə/",
+          "gloss": "（行星）探测车",
+          "offList": true
+        },
+        {
+          "word": "react with",
+          "ipa": "/riˈækt wɪð/",
+          "gloss": "与……发生化学反应",
+          "offList": false
+        }
+      ],
+      "source": {
+        "outlet": "VOA Learning English",
+        "originalTitle": "New Discovery Could Explain What Gives Mars its Red Color",
+        "authors": "Bryan Lynn（VOA 撰写）",
+        "published": "2025-03-02",
+        "url": "https://learningenglish.voanews.com/a/new-discovery-could-explain-what-gives-mars-its-red-color/7990107.html",
+        "license": "公有领域（VOA 自制内容），署名 VOA",
+        "licenseUrl": "https://learningenglish.voanews.com/p/6021.html",
+        "licenseEvidence": "文末：Bryan Lynn wrote this story for VOA Learning English。不是 AP、AFP、Reuters 改编稿。 版权声明（6021 页）第 1 条：All text, audio and video material produced exclusively by the Voice of America is in the public domain，须署 VOA；AP、AFP、Reuters 材料除外。",
+        "changes": "改写：保留全部事实与两处直接引语，调整句子与段落，约 300 词。"
+      },
+      "think": "Why does John Mustard say the team still needs real samples from Mars?",
+      "structure": [
+        "第 1 段 提出问题：火星为什么是红色，新研究给出答案 ferrihydrite。",
+        "第 2 段 介绍这种矿物和研究团队。",
+        "第 3 段 研究方法：多艘探测器和火星车的数据，加上实验室里自制的火星尘。",
+        "第 4–5 段 发现的意义：火星曾有液态水，可能适合生命。",
+        "第 6 段 研究者的保留：还要等真正的火星样本来验证。"
+      ]
+    },
+    {
+      "id": "people",
+      "page": 3,
+      "column": "人物与文化",
+      "theme": "人与社会",
+      "title": "Twelve Seconds That Changed Travel",
+      "paragraphs": [
+        "On December 17th, 1903, on a windy stretch of sand near Kitty Hawk, North Carolina, Orville Wright flew a small plane 36 metres. He stayed in the air for just 12 seconds, but it was the world’s first flight in an engine-powered machine heavier than air.",
+        "Orville and his older brother Wilbur built their ideas on years of experiments with a toy helicopter, kites, a printing machine and bicycles. Before the engine flight, they tested gliders again and again on the sandy hills, solving one problem at a time.",
+        "Few newspapers reported the first flights. It was almost five years before the brothers became famous, after Wilbur gave flights in France in 1908. Even then, they were not seeking fame. They went home to Dayton, kept improving their planes and taught others to fly.",
+        "Their first plane is now in the Air and Space Museum in Washington, D.C., a short walk from space vehicles and a rock from the moon."
+      ],
+      "glossary": [
+        {
+          "word": "glider",
+          "ipa": "/ˈɡlaɪdə/",
+          "gloss": "滑翔机",
+          "offList": true
+        },
+        {
+          "word": "fame",
+          "ipa": "/feɪm/",
+          "gloss": "名声",
+          "offList": false
+        }
+      ],
+      "source": {
+        "outlet": "VOA Learning English",
+        "originalTitle": "Wilbur and Orville Wright: The First Airplane",
+        "authors": "Marilyn Rice Christiano 撰写，John Russell 改编（均为 VOA）",
+        "published": "2025-03-17",
+        "url": "https://learningenglish.voanews.com/a/wilbur-and-orville-wright-the-first-airplane/7998765.html",
+        "license": "公有领域（VOA 自制内容），署名 VOA",
+        "licenseUrl": "https://learningenglish.voanews.com/p/6021.html",
+        "licenseEvidence": "文末：Marilyn Rice Christiano wrote this story for VOA Learning English. John Russell adapted it. 版权声明（6021 页）第 1 条：All text, audio and video material produced exclusively by the Voice of America is in the public domain，须署 VOA；AP、AFP、Reuters 材料除外。",
+        "changes": "节选改写：约 170 词，只保留原文已有的事实。"
+      },
+      "think": "Few newspapers reported the first flights. Why do you think that was?"
+    },
+    {
+      "id": "culture",
+      "page": 3,
+      "column": "人物与文化",
+      "theme": "人与社会",
+      "title": "Food That Remembers",
+      "paragraphs": [
+        "Filip Ondrušek is a chef whose cooking joins two traditions. In an interview with Global Voices, he described Austrian cooking as precise and carefully structured, and Slavic home cooking as more intuitive, born from whatever ingredients a family had. His aim is to bring the two together.",
+        "His travels have shown him values that kitchens around the world share. One is respect for ingredients and the seasons. Another is that recipes are handed down not just as instructions but as carriers of culture and identity. “Food holds the memory of generations,” he said.",
+        "He also points out that fermenting, smoking, pickling and slow cooking appeared on their own in many places, as practical ways to keep food and waste nothing. Modern cooking, he believes, should not erase these traditions. It should give old flavours “a contemporary language”."
+      ],
+      "glossary": [
+        {
+          "word": "intuitive",
+          "ipa": "/ɪnˈtjuːɪtɪv/",
+          "gloss": "凭直觉的",
+          "offList": true
+        },
+        {
+          "word": "ferment",
+          "ipa": "/fəˈment/",
+          "gloss": "发酵",
+          "offList": true
+        },
+        {
+          "word": "pickle",
+          "ipa": "/ˈpɪkl/",
+          "gloss": "腌制",
+          "offList": true
+        },
+        {
+          "word": "contemporary",
+          "ipa": "/kənˈtemprəri/",
+          "gloss": "当代的",
+          "offList": false
+        }
+      ],
+      "source": {
+        "outlet": "Global Voices",
+        "originalTitle": "Meet Filip Ondrušek, the Austrian-Slavic chef who believes that local food reflects national history",
+        "authors": "Nevena Borisova",
+        "published": "2026-01-20",
+        "url": "https://globalvoices.org/2026/01/20/meet-filip-ondrusek-the-austrian-slavic-chef-who-believes-that-local-food-reflects-national-history/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "licenseEvidence": "页脚：This site is licensed as Creative Commons Attribution 3.0。文中照片注明 Used with permission，本刊未用照片。",
+        "changes": "节选改写访谈中谈食物与传统的部分，约 160 词；未用涉及历史和政治的段落。"
+      },
+      "think": "Which dish in your family carries a memory? Describe it in two or three sentences."
+    }
+  ],
+  "chart": {
+    "id": "literacy",
+    "page": 3,
+    "title": "World adult literacy rate, 1820–2024",
+    "unit": "% of adults (15+) who can read and write a simple sentence",
+    "dataFile": "owid-literacy-world.csv",
+    "caption": [
+      "In 1820, only about one adult in eight could read and write a simple sentence about daily life.",
+      "By 1960 the share had reached about 42 percent, and by 2024 it was close to 88 percent.",
+      "Even so, more than one adult in ten still cannot read.",
+      "Because the meaning of “literate” has changed over time, early and recent figures should be compared with care."
+    ],
+    "source": {
+      "outlet": "Our World in Data",
+      "originalTitle": "Literacy rate（World）",
+      "authors": "UNESCO (1957) and other sources – processed by Our World in Data",
+      "published": "2025（数据到 2024 年，2026-12-10 取数）",
+      "url": "https://ourworldindata.org/grapher/cross-country-literacy-rates?country=~OWID_WRL",
+      "license": "CC BY 4.0（OWID 处理后的数据）；第三方原始数据 UNESCO 等，条款未核对",
+      "licenseUrl": "https://ourworldindata.org/faqs",
+      "licenseEvidence": "OWID FAQ：自制图表和 “processed by Our World in Data” 的数据按 CC BY 发布；多数原始数据来自 WHO、UN 等第三方，须另看其条款。本刊按 OWID 的 CSV 自己重绘，未用 OWID 图片。UNESCO 原始数据条款上线前要核。",
+      "changes": "按 OWID 的世界序列重绘为折线；1960 年前是历史估计，和 1975 年后的年度数据口径不同，图上分两段画。"
+    },
+    "think": "What happened to the literacy rate between 1960 and 1980? What might explain it?"
+  },
+  "exercise": {
+    "fromArticle": "lead",
+    "fromParagraphs": [
+      2,
+      3
+    ],
+    "untilSentence": "Put screens away at least an hour before bed.",
+    "blanks": [
+      {
+        "answer": "that",
+        "hint": null,
+        "occurrence": "a hormone that makes"
+      },
+      {
+        "answer": "later",
+        "hint": "late",
+        "occurrence": "much later than"
+      },
+      {
+        "answer": "worse",
+        "hint": "bad",
+        "occurrence": "the problem worse"
+      },
+      {
+        "answer": "the",
+        "hint": null,
+        "occurrence": "slows the release"
+      },
+      {
+        "answer": "called",
+        "hint": "call",
+        "occurrence": "sometimes called"
+      },
+      {
+        "answer": "to pay",
+        "hint": "pay",
+        "occurrence": "harder to pay"
+      },
+      {
+        "answer": "stronger",
+        "hint": "strong",
+        "occurrence": "feel stronger"
+      },
+      {
+        "answer": "weakens",
+        "hint": "weaken",
+        "occurrence": "it weakens"
+      },
+      {
+        "answer": "to",
+        "hint": null,
+        "occurrence": "linked to unhealthy"
+      },
+      {
+        "answer": "an",
+        "hint": null,
+        "occurrence": "least an hour"
+      }
+    ]
+  },
+  "chunks": [
+    {
+      "en": "stay awake",
+      "zh": "保持清醒"
+    },
+    {
+      "en": "wide awake",
+      "zh": "完全清醒"
+    },
+    {
+      "en": "pay attention",
+      "zh": "集中注意力"
+    },
+    {
+      "en": "in the long run",
+      "zh": "从长远看"
+    },
+    {
+      "en": "make sth a priority",
+      "zh": "把……放在优先位置"
+    },
+    {
+      "en": "bring together",
+      "zh": "汇集，把……结合起来"
+    },
+    {
+      "en": "add to the evidence",
+      "zh": "增加证据"
+    },
+    {
+      "en": "hand down",
+      "zh": "传下来"
+    }
+  ],
+  "writing": {
+    "kind": "应用文",
+    "prompt": "你校英文报正在征集“健康作息”栏目稿件。请写一篇短文，内容包括：1. 你自己的作息情况；2. 读完本期头条后打算做出的一个改变；3. 给同学的一条建议。",
+    "length": "约 80 词",
+    "starter": "After reading “Why Your Body Clock Says ‘Stay Up’”, I realised that …"
+  },
+  "contents": "头条 青少年为什么熬夜　科学与自然 火星为什么是红的　人物与文化 莱特兄弟；食物里的记忆　读图 世界识字率两百年"
+}

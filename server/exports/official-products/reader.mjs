@@ -1,0 +1,160 @@
+// 獭石周读：读本版，A4 双栏 4 页，可拼 A3 对折（4|1，2|3）。全部内容预制：
+// 文章是开放授权来源的改写稿，练习只做程序能保证对的（原文挖空语法填空，答案
+// 就是原词，回填必须等于原文）。卷面不出现海獭和品牌图形。
+import { escapeHtml } from '../companion-analysis/text.mjs'
+import { readerStyles } from './styles.mjs'
+
+const words = (text) => (text.match(/[A-Za-z][A-Za-z’'-]*/gu) || []).length
+const RUNNING = (issue, column) => `<div class="reader-running"><span>${escapeHtml(`${issue.product}　${issue.issue}`)}</span><span>${escapeHtml(column)}</span></div>`
+
+function glossary(items) {
+  return `<dl class="glossary">${items.map((g) => `<div class="glossary-item"><dt class="glossary-word" lang="en">${escapeHtml(g.word)}<span class="glossary-ipa">${escapeHtml(g.ipa)}</span></dt><dd class="glossary-gloss">${escapeHtml(g.gloss)}${g.offList ? '<span class="glossary-off">课标外</span>' : ''}</dd></div>`).join('')}</dl>`
+}
+
+function article(a, { short = false } = {}) {
+  const count = words(a.paragraphs.join(' '))
+  return `<article class="reader-article${short ? ' reader-article--short' : ''}">
+    <p class="reader-kicker">${escapeHtml(a.column)}　${escapeHtml(a.theme)}</p>
+    <h2 class="reader-headline" lang="en">${escapeHtml(a.title)}</h2>
+    ${a.standfirst ? `<p class="reader-standfirst" lang="en">${escapeHtml(a.standfirst)}</p>` : ''}
+    <div class="reader-body${short ? '' : ' reader-columns'}" lang="en">${a.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}</div>
+    <p class="reader-words">约 ${Math.round(count / 10) * 10} 词　原文见第 4 页出处栏</p>
+    <p class="reader-think"><span class="inline-label">想一想</span><span lang="en">${escapeHtml(a.think)}</span></p>
+    ${glossary(a.glossary)}
+  </article>`
+}
+
+function longSentence(ls) {
+  let html = escapeHtml(ls.text)
+  for (const chunk of ls.chunks) {
+    const safe = escapeHtml(chunk)
+    if (!html.includes(safe)) throw new Error(`长难句成分不在原句里：${chunk}`)
+    html = html.replace(safe, `<span class="source-underline">${safe}</span>`)
+  }
+  return `<section class="long-sentences"><div class="heading-lead"><h4>长难句</h4><div class="long-sentence">
+    <p class="long-sentence-source" lang="en">${html}</p>
+    <p><span class="inline-label">句子解析</span>${escapeHtml(ls.analysis)}</p>
+    <p><span class="inline-label">参考译文</span>${escapeHtml(ls.translation)}</p></div></div></section>`
+}
+
+// One series: the historical estimates (to 1960) and the annual series (from
+// 1975) are drawn as two segments, the gap left open, because OWID warns the
+// two are measured differently.
+function chart(c, rows) {
+  const W = 300, H = 170, L = 26, R = 46, T = 10, B = 22
+  const x = (year) => L + (year - 1820) / (2024 - 1820) * (W - L - R)
+  const y = (v) => T + (100 - v) / 100 * (H - T - B)
+  const early = rows.filter((r) => r.year <= 1960)
+  const late = rows.filter((r) => r.year >= 1975)
+  const path = (set) => set.map((r, i) => `${i ? 'L' : 'M'}${x(r.year).toFixed(1)},${y(r.value).toFixed(1)}`).join(' ')
+  const grid = [0, 25, 50, 75, 100].map((v) => `<line class="chart-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="chart-axis" x="${L - 4}" y="${y(v) + 2.5}" text-anchor="end">${v}%</text>`).join('')
+  const ticks = [1820, 1870, 1920, 1970, 2024].map((year) => `<text class="chart-axis" x="${x(year)}" y="${H - B + 11}" text-anchor="middle">${year}</text>`).join('')
+  const first = rows[0], last = rows.at(-1), y1960 = early.at(-1)
+  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(c.title)}">
+    ${grid}${ticks}
+    <path class="chart-line" d="${path(early)}" stroke-dasharray="3 2"/>
+    ${early.map((r) => `<circle class="chart-dot" cx="${x(r.year).toFixed(1)}" cy="${y(r.value).toFixed(1)}" r="1.6"/>`).join('')}
+    <path class="chart-line" d="${path(late)}"/>
+    <text class="chart-label" x="${x(first.year) + 3}" y="${y(first.value) - 5}">${Math.round(first.value)}% (${first.year})</text>
+    <text class="chart-label" x="${x(y1960.year) - 3}" y="${y(y1960.value) - 6}" text-anchor="end">${Math.round(y1960.value)}% (${y1960.year})</text>
+    <text class="chart-label" x="${x(last.year) + 3}" y="${y(last.value) + 2.5}">${last.value.toFixed(1)}%</text>
+    <text class="chart-label" x="${x(last.year) + 3}" y="${y(last.value) + 11}">(${last.year})</text>
+    <text class="chart-note" x="${L + 2}" y="${y(100) + 8}">Dashed: historical estimates. Solid: yearly data from 1975.</text>
+    <text class="chart-note" x="${L + 2}" y="${y(100) + 16}">The two are measured differently; compare with care.</text>
+  </svg>`
+}
+
+// 原文挖空：每个空按 occurrence 找到原词，换成编号空；回填后必须等于原文。
+export function buildExercise(issue) {
+  const lead = issue.articles.find((a) => a.id === issue.exercise.fromArticle)
+  const [start, end] = issue.exercise.fromParagraphs
+  const paragraphs = lead.paragraphs.slice(start, end + 1)
+  const next = lead.paragraphs[end + 1]
+  const stop = next.indexOf(issue.exercise.untilSentence)
+  if (stop < 0) throw new Error('练习截止句不在原文里')
+  paragraphs.push(next.slice(0, stop + issue.exercise.untilSentence.length))
+  const original = paragraphs.join('\n')
+  let text = original
+  const answers = []
+  issue.exercise.blanks.forEach((blank, index) => {
+    const at = text.indexOf(blank.occurrence)
+    if (at < 0 || text.indexOf(blank.occurrence, at + 1) >= 0) throw new Error(`挖空位置要在原文里且唯一：${blank.occurrence}`)
+    const inner = blank.occurrence.indexOf(blank.answer)
+    if (inner < 0) throw new Error(`答案不在挖空片段里：${blank.answer}`)
+    const marker = `\u0002${index + 1}\u0003`
+    text = text.slice(0, at + inner) + marker + text.slice(at + inner + blank.answer.length)
+    answers.push({ no: index + 1, ...blank })
+  })
+  const refilled = text.replace(/\u0002(\d+)\u0003/gu, (m, n) => answers[n - 1].answer)
+  if (refilled !== original) throw new Error('挖空回填后和原文不一致')
+  return { text, answers, original, refilledOk: true }
+}
+
+export function renderReaderHtml({ issue, chartRows, fontBase, imposition = 'a4' }) {
+  const a3 = imposition === 'a3'
+  const byId = Object.fromEntries(issue.articles.map((a) => [a.id, a]))
+  const exercise = buildExercise(issue)
+  const exerciseHtml = escapeHtml(exercise.text)
+    .replace(/\u0002(\d+)\u0003/gu, (m, n) => {
+      const blank = exercise.answers[n - 1]
+      return `<span class="exercise-blank">${n}</span>${blank.hint ? ` (${escapeHtml(blank.hint)})` : ''}`
+    }).split('\n').map((p) => `<p>${p}</p>`).join('')
+  const sources = [...issue.articles.map((a) => ({ title: a.title, column: a.column, ...a.source })), { title: issue.chart.title, column: '读图', ...issue.chart.source }]
+
+  const page1 = `<section class="reader-page">${RUNNING(issue, '头条')}
+    <header class="reader-masthead"><h1 class="reader-title">${escapeHtml(issue.product)}</h1>
+      <p class="reader-issue">${escapeHtml(issue.issue)}　${escapeHtml(issue.date)}<span class="reader-tier">${escapeHtml(issue.tier)}</span>　${escapeHtml(issue.tierNote)}</p>
+      <p class="reader-contents"><span class="inline-label">本期</span>${escapeHtml(issue.contents)}</p>
+      <div class="title-rule"></div></header>
+    ${article(byId.lead)}
+    <p class="reader-folio">1</p></section>`
+  const page2 = `<section class="reader-page">${RUNNING(issue, '科学与自然')}
+    ${article(byId.science)}
+    <section class="reading-discourse"><div class="heading-lead"><h4>篇章结构</h4></div>${byId.science.structure.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</section>
+    ${longSentence(byId.science.longSentence)}
+    <p class="reader-folio">2</p></section>`
+  const rows = chartRows
+  const page3 = `<section class="reader-page">${RUNNING(issue, '人物与文化')}
+    <div class="reader-columns">${article(byId.people, { short: true })}${article(byId.culture, { short: true })}</div>
+    <section class="reader-chart">
+      <div><p class="reader-kicker">读图　人与社会</p><h2 class="reader-headline" lang="en">${escapeHtml(issue.chart.title)}</h2>${chart(issue.chart, rows)}
+        <p class="reader-words">Data: UNESCO (1957) and other sources, processed by Our World in Data (CC BY 4.0). Redrawn by 獭石周读.</p></div>
+      <div><p class="chart-caption" lang="en">${issue.chart.caption.map(escapeHtml).join(' ')}</p>
+        <p class="reader-think"><span class="inline-label">想一想</span><span lang="en">${escapeHtml(issue.chart.think)}</span></p></div>
+    </section>
+    <p class="reader-folio">3</p></section>`
+  const page4 = `<section class="reader-page">${RUNNING(issue, '练习与答案')}
+    <div class="reader-columns">
+      <section class="reader-exercise"><p class="reader-kicker">语法填空　取自本期头条</p>
+        <p class="writing-task">阅读下面短文，在空白处填入 1 个适当的单词或括号内单词的正确形式。</p>
+        <div class="exercise-passage" lang="en">${exerciseHtml}</div></section>
+      <section class="reader-exercise"><p class="reader-kicker">本期词块</p>
+        <ul class="chunk-list">${issue.chunks.map((c) => `<li class="chunk-item"><b>${escapeHtml(c.en)}</b> ${escapeHtml(c.zh)}</li>`).join('')}</ul></section>
+      <section class="reader-exercise"><p class="reader-kicker">微写作　${escapeHtml(issue.writing.kind)}　${escapeHtml(issue.writing.length)}</p>
+        <p class="writing-task">${escapeHtml(issue.writing.prompt)}</p>
+        <p class="writing-task" lang="en"><span class="inline-label">开头</span>${escapeHtml(issue.writing.starter)}</p></section>
+      <section class="reader-exercise reader-answers"><p class="reader-kicker">答案</p>
+        <p>语法填空：${exercise.answers.map((a) => `${a.no} <b>${escapeHtml(a.answer)}</b>`).join('　')}</p>
+        <p>本期是样刊，没有上期答案；正式刊期的答案印在下一期这一栏。</p></section>
+    </div>
+    <section class="credits"><p class="reader-kicker">出处与授权</p>
+      ${sources.map((s) => `<p class="credit-item"><b>${escapeHtml(s.column)}　</b><span lang="en">${escapeHtml(s.title)}</span>：${s.column === '读图' ? '按数据重绘自' : '改写自'} ${escapeHtml(s.outlet)}《<span lang="en">${escapeHtml(s.originalTitle)}</span>》，${escapeHtml(s.authors)}，${escapeHtml(s.published)}，${escapeHtml(s.url)}　<span class="credit-license">${escapeHtml(s.license)}</span>　${escapeHtml(s.changes)}</p>`).join('')}
+      <p class="credit-item">本期不含时政内容。自写部分（练习、微写作、词汇栏、长难句解析）老师可为本班复印。改写稿按原授权署名；VOA 内容为公有领域。</p>
+    </section>
+    <p class="reader-folio">4</p></section>`
+
+  const pages = [page1, page2, page3, page4]
+  const body = a3
+    ? `<div class="a3-sheet">${pages[3]}${pages[0]}</div><div class="a3-sheet">${pages[1]}${pages[2]}</div>`
+    : pages.join('')
+  return {
+    exercise,
+    wordCounts: Object.fromEntries(issue.articles.map((a) => [a.id, words(a.paragraphs.join(' '))])),
+    html: `<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(`${issue.product} ${issue.issue}`)}</title>
+<style>${readerStyles({ fontBase, a3 })}</style></head>
+<body><main class="reader${a3 ? ' reader--a3' : ''}">${body}</main></body></html>`,
+  }
+}

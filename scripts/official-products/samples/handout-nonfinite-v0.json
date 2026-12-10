@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "official-handout-v0",
+  "product": "獭石讲义",
+  "series": "专题讲义 01",
+  "title": "语法填空 · 非谓语动词",
+  "edition": "第 0 版 · 样张",
+  "facet": "grammar-fill.given.verb.non-finite",
+  "minutes": 40,
+  "think": {
+    "minutes": 8,
+    "steps": [
+      {
+        "text": "先看句子缺不缺谓语。句中已有谓语，空和它之间又没有连词，空里就填非谓语。",
+        "example": {
+          "paper": "paper-2021-ii",
+          "no": 58
+        },
+        "why": "句子已有谓语 decided，空前没有连词。"
+      },
+      {
+        "text": "再找空里动作的逻辑主语，定主动还是被动：它自己做用 doing 或 to do，它被做用 done 或 to be done。",
+        "example": {
+          "paper": "paper-2025-ii",
+          "no": 65
+        },
+        "why": "衬衫是“被留下”晒太阳，用 left。"
+      },
+      {
+        "text": "然后看时间和意图：to do 表目的或将来，doing 表同时或伴随，done 表被动或完成，having done 表先于谓语发生。",
+        "example": {
+          "paper": "paper-2020-bing",
+          "no": 67
+        },
+        "why": "雇船出发是为了找画家，表目的。"
+      },
+      {
+        "text": "最后核对位置和搭配：介词后用 doing，chance、first step 等名词后多用 to do，spend time doing、be amazed to do 是固定用法。",
+        "example": {
+          "paper": "paper-2023-yi",
+          "no": 68
+        },
+        "why": "spend time doing。"
+      }
+    ]
+  },
+  "examples": {
+    "minutes": 10,
+    "items": [
+      {
+        "paper": "paper-2025-ii",
+        "no": 62,
+        "teacher": "先问学生名词 chance 后面接什么形式，再指出空前没有介词，所以用 to do 作定语。"
+      },
+      {
+        "paper": "paper-2026-i",
+        "no": 62,
+        "teacher": "让学生先圈出逗号后的主语 they，再问：是人去“画”香味，还是人被香味“吸引”。"
+      },
+      {
+        "paper": "paper-zj-2026-jan",
+        "no": 62,
+        "teacher": "两步：remember 后用 doing 说已经发生的事；“我”是被推着，所以 being pushed。"
+      }
+    ]
+  },
+  "practice": {
+    "minutes": 15,
+    "items": [
+      {
+        "paper": "paper-2024-i",
+        "no": 58
+      },
+      {
+        "paper": "paper-2021-ii",
+        "no": 57
+      },
+      {
+        "paper": "paper-2023-i",
+        "no": 59
+      },
+      {
+        "paper": "paper-2021-jia",
+        "no": 63
+      },
+      {
+        "paper": "paper-2024-ii",
+        "no": 64
+      },
+      {
+        "paper": "paper-2023-jia",
+        "no": 66
+      },
+      {
+        "paper": "paper-2026-i",
+        "no": 64
+      },
+      {
+        "paper": "paper-zj-2026-jan",
+        "no": 56
+      }
+    ]
+  },
+  "contrasts": {
+    "minutes": 5,
+    "pairs": [
+      {
+        "a": {
+          "paper": "paper-2020-bing",
+          "no": 69
+        },
+        "b": {
+          "paper": "paper-zj-2023-jan",
+          "no": 58
+        },
+        "point": "同一个提示词 surround：云“环绕”山顶是主动，用 surrounding；紫禁城“被”内城外城环绕，后面有 by，用 surrounded。"
+      },
+      {
+        "a": {
+          "paper": "paper-2020-bing",
+          "no": 67
+        },
+        "b": {
+          "paper": "paper-zj-2020-jul",
+          "no": 63
+        },
+        "point": "都作状语：出发“为了”找画家，表目的，用 to find；按时播种的“同时”利用洪水，表伴随，用 making。"
+      },
+      {
+        "a": {
+          "paper": "paper-2023-yi",
+          "no": 66
+        },
+        "b": {
+          "paper": "paper-2022-i",
+          "no": 56
+        },
+        "point": "都在句首作状语：去过几次之后才惊叹，动作在前，用 Having visited；公园“占地”是和谓语同时的状态，用 Covering。"
+      }
+    ]
+  },
+  "homework": {
+    "items": [
+      {
+        "paper": "paper-2022-ii",
+        "no": 59
+      },
+      {
+        "paper": "paper-2023-i",
+        "no": 61
+      },
+      {
+        "paper": "paper-2024-ii",
+        "no": 60
+      },
+      {
+        "paper": "paper-2026-i",
+        "no": 56
+      },
+      {
+        "paper": "paper-zj-2021-jan",
+        "no": 64
+      },
+      {
+        "paper": "paper-2024-i",
+        "no": 59
+      },
+      {
+        "paper": "paper-zj-2022-jan",
+        "no": 65
+      },
+      {
+        "paper": "paper-zj-2025-jan",
+        "no": 65
+      }
+    ]
+  },
+  "colophon": {
+    "review": "样张，未经人审，不挂官方标记",
+    "errata": "勘误：在对应真题页点「报告问题」",
+    "rights": "老师可为本班复印。真题原文版权归原命题方，讲解为獭石原创。"
+  }
+}
