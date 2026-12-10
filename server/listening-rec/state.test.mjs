@@ -129,7 +129,8 @@ test('occurred time is clamped to the receive time and at most 30 days back', ()
   const now = '2026-12-10T12:00:00.000Z'
   assert.equal(clampOccurredAt('2026-12-11T00:00:00.000Z', now), now, 'no future times')
   assert.equal(clampOccurredAt('2026-12-01T00:00:00.000Z', now), '2026-12-01T00:00:00.000Z')
-  assert.equal(clampOccurredAt(new Date(Date.parse(now) - MAX_BACKDATE_MS - 1000).toISOString(), now), now, 'too old: receive time')
+  assert.equal(clampOccurredAt(new Date(Date.parse(now) - MAX_BACKDATE_MS - 1000).toISOString(), now),
+    new Date(Date.parse(now) - MAX_BACKDATE_MS).toISOString(), 'too old: the lower bound, so it never becomes the latest')
   assert.equal(clampOccurredAt('nope', now), now)
 })
 
@@ -324,4 +325,31 @@ test('rebuild script: recomputes derived tables only, checks 我的错题 agains
   assert.deepEqual(db.prepare('SELECT * FROM listening_attempts ORDER BY id').all(), logBefore, 'the log is untouched')
   assert.deepEqual(unitStates(db, 'u1', [{ paperId: 'p1', unitId: 'listening-text-1' }]).get('p1|listening-text-1').sessions, 2)
   assert.equal(ensureFreshState(db, 'u1', snapshot, writable(db)), false, 'already current after the backfill')
+})
+
+test('review counterexamples: dictation after a republish, a new replay session on resent answers, progress version', () => {
+  const snapshot = snapshotOf()
+  const options = { labelOf: labelLookup(snapshot), labelsVersion: labelsVersionOf(snapshot) }
+  const db = fresh()
+  // 同一题先在 s1 作答，卷子重发后落在 s2，再听写：两段的听写数都要对上整表重建。
+  recordAttemptBatch(db, 'u1', [q('p1', 1, { segmentId: 's1' })], { now: '2026-12-10T01:00:00.000Z', ...options })
+  recordAttemptBatch(db, 'u1', [q('p1', 1, { segmentId: 's2', sourceAssetVersion: 2 })], { now: '2026-12-10T02:00:00.000Z', ...options })
+  recordDictation(db, 'u1', { paperId: 'p1', questionId: 'question:listening:1', sourceAssetVersion: 2, mode: 'sentence', asked: 2, correct: 1,
+    missed: [{ word: 'to', kind: 'function' }], unknown: [], cause: 'sound' }, '2026-12-10T03:00:00.000Z', options)
+  // 题全是重发的、练习却是新的 replay。
+  const clientId = crypto.randomUUID()
+  recordAttemptBatch(db, 'u1', [q('p1', 3, { clientId, segmentId: 's3' })], { now: '2026-12-10T04:00:00.000Z', ...options })
+  recordAttemptBatch(db, 'u1', [q('p1', 3, { clientId, segmentId: 's3' })], { now: '2026-12-10T04:01:00.000Z',
+    session: { id: crypto.randomUUID(), entry: 'replay', paperId: 'p1', unitId: 's3' }, ...options })
+  assert.equal(unitStates(db, 'u1', [{ paperId: 'p1', unitId: 's3' }]).get('p1|s3').listens, 1)
+  const live = Object.fromEntries(['question_state', 'unit_state', 'listening_skill_state'].map(table => [table, derivedRows(db, table)]))
+  transaction(db, () => rebuildUserState(db, 'u1', options))
+  for (const table of Object.keys(live)) assert.deepEqual(derivedRows(db, table), live[table], `${table} live = rebuild`)
+
+  // 我的进展：网站上 v1 做对（有标签），之后在 v2 自记一道错题（v2 没标签）：仍按 v1 那次算做对 1 道。
+  const other = fresh()
+  recordAttemptBatch(other, 'u1', [q('p1', 2, { choice: 'B', correct: true })], { now: '2026-12-10T01:00:00.000Z', ...options })
+  recordAttemptBatch(other, 'u1', [q('p1', 2, { marked: true, sourceAssetVersion: 2 })], { now: '2026-12-10T02:00:00.000Z', ...options })
+  const row = other.prepare('SELECT stem_type, practice_stem_type, practice_correct FROM question_state').get()
+  assert.deepEqual({ ...row }, { stem_type: null, practice_stem_type: 'reason', practice_correct: 1 })
 })

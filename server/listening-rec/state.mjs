@@ -42,7 +42,10 @@ export function ensureFreshState(db, userId, snapshot, openWritable, { maxRows =
     + (SELECT COUNT(*) FROM listening_dictations WHERE user_id = ?) AS n`).get(userId, userId).n
   if (rows > maxRows) return false
   const writable = openWritable()
-  try { return refreshUserStateIfStale(writable, userId, { labelOf: labelLookup(snapshot), labelsVersion }) }
+  try {
+    // 读请求里也会写：别人（重建脚本、另一个写请求）拿着写锁时等一会儿，不直接 500（审查 Nit 5）。
+    writable.exec('PRAGMA busy_timeout = 5000')
+    return refreshUserStateIfStale(writable, userId, { labelOf: labelLookup(snapshot), labelsVersion }) }
   finally { writable.close?.() }
 }
 

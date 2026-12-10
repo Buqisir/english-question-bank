@@ -17,7 +17,7 @@ export const SESSION_ENTRIES = Object.freeze(['notebook', 'mistakes', 'similar',
 /** 技能分数的近期加权：这一格每来一次作答，旧的权重乘这个数。 */
 export const SKILL_DECAY = 0.85
 /** 技能状态的算法版本；改了规则就加一，读的时候发现不一致会对这个人重算。 */
-export const SKILL_RULE_VERSION = 1
+export const SKILL_RULE_VERSION = 2
 /** 客户端说的发生时间：不许晚于收到时间，早于收到时间超过这么久的按收到时间记。 */
 export const MAX_BACKDATE_MS = 30 * 24 * 60 * 60 * 1000
 const DICTATION_CAUSE_KEYS = Object.freeze(['sound', 'vocabulary', 'synonym'])
@@ -132,6 +132,7 @@ export function ensureListeningAttemptsShape(db) {
       wrongs INTEGER NOT NULL DEFAULT 0,
       practice_correct INTEGER,
       practice_at TEXT,
+      practice_stem_type TEXT,
       last_dictation_id TEXT,
       last_dictation_version INTEGER,
       last_dictation_at TEXT,
@@ -200,7 +201,7 @@ export function recomputeQuestion(db, userId, family, paperId, questionId, label
   const counts = db.prepare(`SELECT COUNT(*) AS attempts, COALESCE(SUM(correct = 0), 0) AS wrongs
     FROM listening_attempts INDEXED BY idx_listening_attempts_question WHERE user_id = ? AND family = ? AND paper_id = ? AND question_id = ?`).get(userId, family, paperId, questionId)
   // 最近一次在网站上核对的作答（自记错题不算）：「我的进展」按它数做对 / 做过。
-  const practice = db.prepare(`SELECT correct, attempted_at FROM listening_attempts INDEXED BY idx_listening_attempts_question WHERE user_id = ? AND family = ? AND paper_id = ?
+  const practice = db.prepare(`SELECT correct, attempted_at, source_asset_version, content_fp FROM listening_attempts INDEXED BY idx_listening_attempts_question WHERE user_id = ? AND family = ? AND paper_id = ?
     AND question_id = ? AND source = 'practice' AND correct IS NOT NULL ORDER BY attempted_at DESC, rowid DESC LIMIT 1`)
     .get(userId, family, paperId, questionId)
   const dictation = db.prepare(`SELECT id, source_asset_version, dictated_at, cause FROM listening_dictations
@@ -210,15 +211,17 @@ export function recomputeQuestion(db, userId, family, paperId, questionId, label
     .run(userId, SELF, family, paperId, questionId)
   if (!latest && !dictation) return
   const label = latest ? labelOf({ paperId, questionId, sourceAssetVersion: latest.source_asset_version, contentFp: latest.content_fp }) : null
+  // 「我的进展」按最近一次网站核对那次的版本取设问类型，不跟着之后的自记错题换版本（审查 Nit 3）。
+  const practiceStem = practice ? labelOf({ paperId, questionId, sourceAssetVersion: practice.source_asset_version, contentFp: practice.content_fp })?.stemType ?? null : null
   const trap = latest?.correct === 0 && latest.choice_label ? label?.traps?.[latest.choice_label] ?? null : null
   db.prepare(`INSERT INTO question_state (user_id, learner, family, paper_id, question_id, group_id, unit_id, source_asset_version,
       content_fp, stem_type, last_choice, last_correct, last_source, last_trap, last_at, last_session_id, attempts, wrongs,
-      practice_correct, practice_at, last_dictation_id, last_dictation_version, last_dictation_at, last_cause)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      practice_correct, practice_at, practice_stem_type, last_dictation_id, last_dictation_version, last_dictation_at, last_cause)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(userId, SELF, family, paperId, questionId, latest?.group_id ?? null, latest?.segment_id ?? null,
       latest?.source_asset_version ?? null, latest?.content_fp ?? null, label?.stemType ?? null,
       latest?.choice_label ?? null, latest?.correct ?? null, latest?.source ?? null, trap, latest?.attempted_at ?? null,
-      latest?.session_id ?? null, counts.attempts, counts.wrongs, practice?.correct ?? null, practice?.attempted_at ?? null,
+      latest?.session_id ?? null, counts.attempts, counts.wrongs, practice?.correct ?? null, practice?.attempted_at ?? null, practiceStem,
       dictation?.id ?? null, dictation?.source_asset_version ?? null, dictation?.dictated_at ?? null, dictation?.cause ?? null)
 }
 
@@ -367,12 +370,15 @@ export function transaction(db, action) {
   }
 }
 
-/** 客户端给的发生时间夹到 [收到时间 − 30 天, 收到时间]；超出下限或不是时间的按收到时间。 */
+/**
+ * 客户端给的发生时间夹到 [收到时间 − 30 天, 收到时间]；不是时间的按收到时间。
+ * 早于 30 天的夹到下限而不是按收到时间：否则一条很旧的作答会变成「最近一次」，盖掉上周的作答（审查 Nit 4）。
+ */
 export function clampOccurredAt(value, now) {
   const received = Date.parse(now)
   const at = typeof value === 'string' ? Date.parse(value) : NaN
-  if (!Number.isFinite(at) || at < received - MAX_BACKDATE_MS) return now
-  return new Date(Math.min(at, received)).toISOString()
+  if (!Number.isFinite(at)) return now
+  return new Date(Math.min(Math.max(at, received - MAX_BACKDATE_MS), received)).toISOString()
 }
 
 function insertSession(db, userId, session, now) {
@@ -422,7 +428,7 @@ export function recordAttemptBatch(db, userId, attempts, { now = new Date().toIS
   const at = clampOccurredAt(occurredAt, now)
   return transaction(db, () => {
     const stale = !stateIsCurrent(db, userId, labelsVersion)
-    insertSession(db, userId, session, now)
+    const newSession = insertSession(db, userId, session, now)
     const insert = db.prepare(`INSERT OR IGNORE INTO listening_attempts
       (id, user_id, paper_id, group_id, question_id, segment_id, source_asset_version, choice_label, correct, attempted_at, source,
        family, session_id, client_id, content_fp, choice_fp, response_text, recorded_at)
@@ -448,6 +454,11 @@ export function recordAttemptBatch(db, userId, attempts, { now = new Date().toIS
         writeMetaAfterWrite(db, userId, labelsVersion, now)
       }
     }
+    else if (newSession && session.unitId) {
+      // 题全是重发的、练习却是新的（比如伴听附在一批旧作答上）：这段的听的次数要算上。
+      if (stale) rebuildUserState(db, userId, { labelOf, labelsVersion, now })
+      else recomputeUnit(db, userId, session.family ?? LISTENING, session.paperId, session.unitId)
+    }
     return { recorded: fresh.length, duplicates }
   })
 }
@@ -470,9 +481,9 @@ function afterDictation(db, userId, row, { labelOf, labelsVersion, now }) {
     return
   }
   recomputeQuestion(db, userId, LISTENING, row.paperId, row.questionId, labelOf)
-  const unit = db.prepare(`SELECT unit_id FROM question_state WHERE user_id = ? AND learner = ? AND family = ? AND paper_id = ? AND question_id = ?`)
-    .get(userId, SELF, LISTENING, row.paperId, row.questionId)?.unit_id
-  if (unit) recomputeUnit(db, userId, LISTENING, row.paperId, unit)
+  // 这道题作答过的每一段都算（卷子重发后同一题可能落在不同段）。
+  for (const unit of db.prepare(`SELECT DISTINCT segment_id FROM listening_attempts WHERE user_id = ? AND family = ? AND paper_id = ? AND question_id = ?`)
+    .all(userId, LISTENING, row.paperId, row.questionId)) recomputeUnit(db, userId, LISTENING, row.paperId, unit.segment_id)
   recomputeSkills(db, userId, labelOf)
   writeMetaAfterWrite(db, userId, labelsVersion, now)
 }
