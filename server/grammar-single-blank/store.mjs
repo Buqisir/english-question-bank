@@ -155,9 +155,9 @@ function sourceTitle(paperId, asset, paper) {
   const name = (typeof paper.paperName === 'string' ? paper.paperName.trim() : '') || usable
   const year = Number.isSafeInteger(paper.year) ? String(paper.year) : ''
   if (!name) return paperSourceLabel({ year: paper.year, region: paper.region }) || '试卷'
-  const short = shortPaperTitle(paperId, name)
-  // 共用函数没给出年份的（卷名里没印年份）补上；卷名本身以数字开头（「26.3…」）的不补，免得说两遍。
-  return year && !/(?:19|20)\d{2}/.test(short) && !/^\d/.test(short) ? `${year} ${short}` : short
+  // 「26.3…」「26届…」这类两位年份前缀去掉，换成完整年份；共用函数没给出年份的补上（「2025 100所名校联考」）。
+  const short = shortPaperTitle(paperId, name).replace(/^\d{2}(?:\.\d{1,2}|\s*届)\s*/u, '')
+  return year && !/(?:19|20)\d{2}/.test(short) ? `${year} ${short}` : short
 }
 
 /**
