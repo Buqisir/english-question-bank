@@ -6,7 +6,7 @@ import {
   codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
   rebindDigests, remapRange, syncLectureParagraphs,
 } from './lib-text-repair.mjs'
-import { classifyFindings, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
+import { classifyFindings, optionsPointer, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -71,11 +71,11 @@ test('the planned review passes the real review validator', () => {
 test('W4 option punctuation follows the majority and leaves ties alone', () => {
   const review = { targets: ['At a zoo.', 'In a library.', 'In a drugstore'].map((text, index) =>
     target(`/groups/0/questions/0/options/${index}/text`, text)) }
-  const edits = optionPunctuationEdits(review, 0, 0)
+  const edits = optionPunctuationEdits(review, '/groups/0/questions/0/options/')
   deepStrictEqual([...edits].map(([pointer, [edit]]) => [pointer, edit.before, edit.after]),
     [['/groups/0/questions/0/options/2/text', 'drugstore', 'drugstore.']])
   const tie = { targets: ['A one.', 'Two'].map((text, index) => target(`/groups/0/questions/0/options/${index}/text`, text)) }
-  equal(optionPunctuationEdits(tie, 0, 0), null)
+  equal(optionPunctuationEdits(tie, '/groups/0/questions/0/options/'), null)
 })
 
 test('code-point regions move, requote and locate lecture ranges exactly', () => {
@@ -174,4 +174,11 @@ test('classifyFindings routes rules and textFindingFixed matches edits by excerp
   const changes = [{ oldText: 'So two by two,I read library books', edits: [{ start: 10, before: 'two,I', after: 'two, I' }] }]
   equal(textFindingFixed(plan.text[0], changes), true)
   equal(textFindingFixed({ excerpt: 'somewhere else entirely' }, changes), false)
+})
+
+test('optionsPointer finds reading and listening questions by printed number', () => {
+  const materialization = { groups: [{ questions: [{ canonicalNumber: 21 }] }], listening: { questions: [{ canonicalNumber: 1 }, { canonicalNumber: 3 }] } }
+  equal(optionsPointer(materialization, 21), '/groups/0/questions/0/options/')
+  equal(optionsPointer(materialization, 3), '/listening/questions/1/options/')
+  equal(optionsPointer(materialization, 99), null)
 })

@@ -70,13 +70,15 @@ export function classifyFindings(report) {
   return { text, options, answers, skipped, owner }
 }
 
-function questionIndex(materialization, questionNo) {
+// The options pointer of a question by its printed number (reading groups or listening).
+export function optionsPointer(materialization, questionNo) {
   for (const [groupIndex, group] of (materialization.groups ?? []).entries()) {
     for (const [index, question] of (group.questions ?? []).entries()) {
-      if (question.canonicalNumber === questionNo) return { groupIndex, questionIndex: index, group }
+      if (question.canonicalNumber === questionNo) return `/groups/${groupIndex}/questions/${index}/options/`
     }
   }
-  return null
+  const listening = (materialization.listening?.questions ?? []).findIndex(question => question.canonicalNumber === questionNo)
+  return listening === -1 ? null : `/listening/questions/${listening}/options/`
 }
 
 // A text finding is fixed when one of the new edits sits inside its excerpt.
@@ -182,8 +184,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const review = readJson(path.join(bundle, REVIEW_FILE))
   const extra = new Map()
   for (const finding of plan.options) {
-    const located = questionIndex(materialization, finding.detail.q)
-    const edits = located && optionPunctuationEdits(review, located.groupIndex, located.questionIndex)
+    const prefix = optionsPointer(materialization, finding.detail.q)
+    const edits = prefix && optionPunctuationEdits(review, prefix)
     if (!edits) { skipped.push({ key: finding.key, reason: '选项句号在源稿里没有可确定的多数写法' }); continue }
     for (const [pointer, list] of edits) extra.set(pointer, [...(extra.get(pointer) ?? []), ...list])
     fixed.push(finding.key)
