@@ -30,6 +30,8 @@ export type DraftShelfPageProps = {
   onOpenHome: () => void
   onOpenDraft: (draftPaperId: string) => void
   onFindQuestions: () => void
+  /** 改名或删掉的是当前草稿卷时通知外层，让顶栏题数和题卡上的「已在草稿卷」跟着变。 */
+  onCurrentDraftChanged?: () => void
 }
 
 type Load = { state: 'loading' } | { state: 'loaded'; drafts: DraftShelfItem[] } | { state: 'error'; message: string }
@@ -49,7 +51,7 @@ function DraftShelfSkeleton(): ReactNode {
   )
 }
 
-export function DraftShelfPage({ shellNav, onBack, onOpenHome, onOpenDraft, onFindQuestions }: DraftShelfPageProps): ReactNode {
+export function DraftShelfPage({ shellNav, onBack, onOpenHome, onOpenDraft, onFindQuestions, onCurrentDraftChanged }: DraftShelfPageProps): ReactNode {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [message, setMessage] = useState<{ kind: NoticeKind; text: string } | null>(null)
   const [action, setAction] = useState<Action | null>(null)
@@ -99,6 +101,7 @@ export function DraftShelfPage({ shellNav, onBack, onOpenHome, onOpenDraft, onFi
         headingRef.current?.setAttribute('tabindex', '-1')
         headingRef.current?.focus()
       }
+      if (action.draft.isCurrent) onCurrentDraftChanged?.()
       setAction(null)
     } catch (error) {
       setActionError(describeError(action.kind === 'rename' ? '改名' : '删除草稿卷', error))

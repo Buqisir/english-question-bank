@@ -163,3 +163,43 @@ test('pdf and vocabulary boards summarise counts and the latest two', () => {
   assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'p1', paperTitle: '卷一', entryCount: 2 }, { paperId: 'p2', paperTitle: '卷二', entryCount: 1 }])
   assert.equal(isoTime('2026-12-01T00:00:00Z'), '2026-12-01T00:00:00Z')
 })
+
+test('deleteDraftPaper soft-deletes only the owner\'s active draft and clears the current marker', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { createDraftPaperStore } = await import('../draft-paper/draftPaperStore.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'eqb-overview-delete-'))
+  const dbPath = join(dir, 'user.sqlite')
+  try {
+    const setup = new DatabaseSync(dbPath)
+    draftTables(setup)
+    setup.exec('ALTER TABLE draft_papers ADD COLUMN subject TEXT; ALTER TABLE draft_papers ADD COLUMN last_printed_at TEXT;')
+    addDraft(setup, 'd1', 'u1', '2026-12-01 10:00:00', 2)
+    addDraft(setup, 'd2', 'u2', '2026-12-02 10:00:00', 1)
+    setup.prepare('UPDATE draft_papers SET current_marker = 1').run()
+    setup.close()
+    const store = createDraftPaperStore({
+      groupTypeLabels: {},
+      isGroupPrintReady: () => ({ ok: true }),
+      getQuestionGroupDetail: () => null,
+      openDatabase: () => ({ close() {} }),
+      openUserDatabase: options => new DatabaseSync(dbPath, { readOnly: options?.readOnly ?? false }),
+    })
+    assert.throws(() => store.deleteDraftPaper('u2', 'd1'), /Draft paper not found/)
+    assert.deepEqual(store.deleteDraftPaper('u1', 'd1'), { id: 'd1' })
+    assert.throws(() => store.deleteDraftPaper('u1', 'd1'), /Draft paper not found/)
+    const db = new DatabaseSync(dbPath)
+    try {
+      assert.deepEqual({ ...db.prepare("SELECT status, current_marker FROM draft_papers WHERE id = 'd1'").get() }, { status: 'deleted', current_marker: 0 })
+      assert.equal(store.getCurrentDraftPaperRow(db, 'u1'), null)
+      assert.equal(store.getCurrentDraftPaperRow(db, 'u2')?.id, 'd2')
+      assert.deepEqual(listDraftShelf(db, 'u1').draftPapers, [])
+      assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.drafts, undefined)
+    } finally {
+      db.close()
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
