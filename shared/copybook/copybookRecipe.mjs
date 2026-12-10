@@ -4,6 +4,8 @@
 // thread and the PDF/storage thread on 2026-12-10; the outer envelope
 // ({ schemaVersion, tool }) is shared with later toolbox documents.
 
+import { normalizeCopybookText } from './copybookFonts.mjs'
+
 export const COPYBOOK_TOOL = 'copybook'
 export const COPYBOOK_SCHEMA_VERSION = 1
 
@@ -55,9 +57,10 @@ export function createCopybookBlock(id, fields = {}) {
 }
 
 // Tabs and runs of spaces collapse; line breaks survive (each input line is a
-// paragraph); characters the hand face lacks, such as U+00A0, become spaces.
-export function normalizeCopybookText(value) {
-  return String(value ?? '')
+// paragraph); space-like characters the hand faces lack become plain spaces
+// (normalizeCopybookText, the font thread's shared list).
+export function cleanCopybookText(value) {
+  return normalizeCopybookText(String(value ?? ''))
     .replace(/\r\n?/gu, '\n')
     .replace(/[\t  -​　]/gu, ' ')
     .replace(/[^\S\n]+/gu, ' ')
@@ -128,7 +131,7 @@ export function validateCopybookRecipe(raw) {
       id = `b${index + 1}`
     }
     seen.add(id)
-    const text = normalizeCopybookText(block.text)
+    const text = cleanCopybookText(block.text)
     if (text.length > COPYBOOK_LIMITS.blockText) errors.push(`${where}.text 超过 ${COPYBOOK_LIMITS.blockText} 字符`)
     total += text.length
     return {
@@ -142,7 +145,7 @@ export function validateCopybookRecipe(raw) {
       lines: readLines(block.lines, errors, where),
       sheet: oneOf(block.sheet, COPYBOOK_SHEETS, BLOCK_DEFAULTS.sheet),
       prompt: shortText(block.prompt, COPYBOOK_LIMITS.prompt),
-      starter: normalizeCopybookText(block.starter).slice(0, COPYBOOK_LIMITS.starter),
+      starter: cleanCopybookText(block.starter).slice(0, COPYBOOK_LIMITS.starter),
     }
   })
   if (total > COPYBOOK_LIMITS.totalText) errors.push(`全部文字超过 ${COPYBOOK_LIMITS.totalText} 字符`)
