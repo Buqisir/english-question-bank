@@ -300,6 +300,7 @@ const registry = {
   'scripts/verify-otter-sense-queue.mjs',
   'scripts/verify-stray-word.mjs',
   'scripts/verify-vocabulary-notebook.mjs',
+  'scripts/verify-workshop-documents.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-precision.mjs',
   'scripts/verify-listening-share-page.mjs',
