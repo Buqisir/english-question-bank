@@ -9,7 +9,9 @@
   "yiwuLists": [
     "yw2022-3"
   ],
-  "variants": [],
+  "variants": [
+    "yogurt"
+  ],
   "ipa": {
     "uk": "/ˈjɒɡət/",
     "us": "/ˈjoʊɡərt/"
