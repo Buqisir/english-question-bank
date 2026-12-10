@@ -62,6 +62,7 @@ const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(mo
 const MistakesPage = lazy(() => import('./features/mistakes/MistakesPage').then(module => ({ default: module.MistakesPage })))
 const MySpaceHome = lazy(() => import('./features/my-space/MySpaceHome').then(module => ({ default: module.MySpaceHome })))
 const DraftShelfPage = lazy(() => import('./features/my-space/DraftShelfPage').then(module => ({ default: module.DraftShelfPage })))
+const CovePage = lazy(() => import('./features/cove/CovePage').then(module => ({ default: module.CovePage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
 const ListeningTodayPage = lazy(() => import('./features/listening-today/ListeningTodayPage').then(module => ({ default: module.ListeningTodayPage })))
 const ListeningReplayPage = lazy(() => import('./features/listening-today/ListeningReplayPage').then(module => ({ default: module.ListeningReplayPage })))
@@ -1644,6 +1645,20 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
+  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。
+  if (view === 'my-space' && route.spaceSection === 'cove') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CovePage
+          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          onBack={mySpaceOnBackToWorkbench}
+          onOpenHome={openMySpace}
+          onOpenPaper={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
+        />
+      </Suspense>
+    )
+  }
+
   // 个人空间首页（第一期）：没有分区时是三层首页；PDF 文件柜（files）和听力题本（listening-notebooks）是它下面的子页。
   if (view === 'my-space' && !route.spaceSection) {
     return (
@@ -1670,6 +1685,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
             onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
             onOpenPdfs: openMySpaceFiles,
+            onOpenCove: () => navigate('my-space', { spaceSection: 'cove' }),
           }}
         />
       </PageShellBoundary>

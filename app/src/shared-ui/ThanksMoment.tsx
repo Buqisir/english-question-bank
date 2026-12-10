@@ -32,6 +32,7 @@ import starfishSvg from './thanks/otter-starfish.svg?raw'
 import {
   THANKS_FLOAT_STAY_MS,
   THANKS_FIGURE_FOR_KIND,
+  THANKS_KEPT_IN_COVE,
   THANKS_PLAY_MS,
   claimThanksFullToday,
   prefersReducedMotion,
@@ -54,6 +55,8 @@ export type ThanksMomentProps = {
   message?: string
   /** 第二行小字，比如「2024 全国甲卷第 23 题」。 */
   detail?: ReactNode
+  /** 服务器这次真的递了一件纪念物（如纠错的扇贝）：在感谢语下面加一行「收进小海湾了」。没递就别给。 */
+  keptInCove?: boolean
   /** 手里拿什么；不给就按 kind 取（THANKS_FIGURE_FOR_KIND）。 */
   figure?: ThanksFigure
   /** 强制演完整版 / 静态，不走「当天第一次」（截图、示例页用）。 */
@@ -71,7 +74,7 @@ export function ThanksMoment(props: ThanksMomentProps) {
 }
 
 function ThanksCard({
-  kind, token, placement = 'float', message, detail, figure: figureProp, play, onPlayed, onClose,
+  kind, token, placement = 'float', message, detail, keptInCove = false, figure: figureProp, play, onPlayed, onClose,
 }: ThanksMomentProps & { token: string | number }) {
   // 当天第一次才演完整版；减少动态效果时一律静态。只在这张卡出生时定一次。
   const [mode] = useState<'full' | 'still'>(() => play
@@ -130,6 +133,7 @@ function ThanksCard({
       <span className="eqb-thanks-text">
         <span className="eqb-thanks-line">{line}</span>
         {detail && <span className="eqb-thanks-detail">{detail}</span>}
+        {keptInCove && <span className="eqb-thanks-detail eqb-thanks-kept">{THANKS_KEPT_IN_COVE}</span>}
       </span>
     </div>
   )
