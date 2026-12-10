@@ -511,9 +511,11 @@ test('source titles: shared short paper title, never an internal id or a placeho
       paragraphs: ['He arrived __56__ noon.'], blanks: [{ no: 56, answer: 'at' }] })
     writePaper(assets, 'paper-2021-x', { title: 'source', region: '浙江', year: 2021, paragraphs: ['We met __61__ Monday.'], blanks: [{ no: 61, answer: 'on' }] })
     writePaper(assets, 'paper-2022-y', { year: 2022, paperName: '2022年x', paragraphs: ['She waited __57__ the door.'], blanks: [{ no: 57, answer: 'by' }] })
+    writePaper(assets, 'paper-mock-sz', { year: 2026, sourceType: '模拟题', paperName: '26.3广东深圳高三一模英语试卷', paragraphs: ['I __58__ there.'], blanks: [{ no: 58, answer: 'went' }] })
+    writePaper(assets, 'paper-mock-100', { year: 2025, sourceType: '模拟题', paperName: '100所名校联考英语', paragraphs: ['You __59__ here.'], blanks: [{ no: 59, answer: 'are' }] })
     const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {} })
     const titles = [...store.getSnapshot().items.values()].flatMap(occurrences => occurrences.map(occurrence => occurrence.source.title)).sort()
-    assert.deepEqual(titles, ['2020 全国丙卷', '2021 浙江', '2022 x'])
+    assert.deepEqual(titles, ['2020 全国丙卷', '2021 浙江', '2022 x', '2025 100所名校联考', '2026 广东深圳一模'])
     for (const title of titles) assert.ok(!/source|paper-/.test(title), title)
   } finally {
     rmSync(root, { recursive: true, force: true })
