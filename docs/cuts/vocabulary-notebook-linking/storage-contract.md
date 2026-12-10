@@ -56,7 +56,7 @@ anchor = { source: 'paper'|'listening', paperId, groupId,
   词频模块（runtime 选项 frequencyReader(entryIds,{viewer})，词频看板分支进 main 后在 api.mjs 接一行）才有，否则为 null，
   徽章按 FrequencyBadge 退成「真题 N 次」；底座 ready 时次数取 entryStats，否则取词条自带计数；非獭獭词 frequency 为 null。
   latest.focus 是存下的锚点（未重对齐，点开再走 words/:id 或回原卷时以卷面为准）。
-  mastery 等复习线程给读函数（runtime 选项 masteryReader(userId, entryIds) → Map）后填，现为 null，masteryAvailable:false 时 mastery 筛选不生效。
+  mastery 来自复习线程 context.wordReview.masteryByEntryIds(userId, keys)（runtime 选项 masteryReader；键 = entryId，非獭獭词用 word_key），现为 null，masteryAvailable:false 时 mastery 筛选不生效。
 - `GET words/:wordId` → `{ word:{wordId,wordKey,entryId,kind,headword,pronunciations,frequency}, papers:[{ paperId, paperTitle, available, contexts:[同按卷视图的 context] }] }`。
 - `GET papers` → `{ papers:[{ paperId, paperTitle, shortTitle, entryCount, lastAddedAt }] }`，卷名由服务器取当前发布名。
 - `GET papers/:paperId` → 按卷视图（保持旧形状 revisions[0].groups[].entries[].contexts[]，组名取当前值；entry 多 paperId、wordId、entryKey(獭獭编号)、kind；

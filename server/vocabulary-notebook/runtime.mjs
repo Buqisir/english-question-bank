@@ -846,6 +846,8 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
+  // Review cards match an otter entryId or, for words outside the dictionary, the lemma:/surface: key.
+  const masteryKey = word => word.entry_id ?? word.word_key
   const masteryValue = (mastery, entryId) => entryId && mastery ? mastery.get?.(entryId) ?? mastery[entryId] ?? null : null
 
   function readWordsQuery(query = {}) {
@@ -870,13 +872,13 @@ export function createVocabularyNotebookRuntime({
     }
     const titles = new Map()
     const frequency = frequencyOf(words.map(word => word.entry_id), viewer)
-    const mastery = masteryOf(userId, words.map(word => word.entry_id))
+    const mastery = masteryOf(userId, words.map(masteryKey))
     let items = words.map(word => {
       const rows = byWord.get(word.id) ?? []
       const latest = rows[0]
       const gloss = glossFor(word, latest)
       return { word, rows, latest, gloss, frequency: word.entry_id ? frequency.get(word.entry_id) ?? null : null,
-        mastery: masteryValue(mastery, word.entry_id) }
+        mastery: masteryValue(mastery, masteryKey(word)) }
     })
     if (options.q) {
       items = items.filter(item => item.word.headword.toLowerCase().includes(options.q)
@@ -1047,7 +1049,7 @@ export function createVocabularyNotebookRuntime({
     const words = withStore(false, store => store.wordsByIds(userId, synced.items.map(item => item.row.word_id)))
     const paint = []
     const paragraphLevel = []
-    const mastery = masteryOf(userId, [...words.values()].map(word => word.entry_id))
+    const mastery = masteryOf(userId, [...words.values()].map(masteryKey))
     const groupTitles = {}
     for (const item of synced.items) {
       if (item.row.source_kind !== 'paper') continue
@@ -1066,7 +1068,7 @@ export function createVocabularyNotebookRuntime({
         gloss: { text: gloss.text, senseId: gloss.senseId, pending: gloss.pending },
         groupId: item.row.group_id,
         groupTitle,
-        mastery: masteryValue(mastery, word.entry_id),
+        mastery: masteryValue(mastery, masteryKey(word)),
         anchor: publicAnchor(item.anchor),
         alignment: item.alignment,
         ...(item.streamRange ? { streamRange: item.streamRange } : {}),
