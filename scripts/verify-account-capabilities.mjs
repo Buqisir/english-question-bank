@@ -117,6 +117,10 @@ try {
     { id: 'w1', kind: 'capability', target: 'share.link', starts_at: '2026-12-01T00:00:00Z' },
     { id: 'x1', kind: 'withdraw', target: 'w1', starts_at: 'broken' },
   ] }).capabilities.includes('share.link'))
+  assert('A. a withdraw with a broken time does not cancel a deny (fails closed)', !computeAccountAccess({ accountType: 'teacher', now, grants: [
+    { id: 'd1', kind: 'deny', target: 'share.link', starts_at: '2026-12-01T00:00:00Z' },
+    { id: 'x1', kind: 'withdraw', target: 'd1', starts_at: 'broken' },
+  ] }).capabilities.includes('share.link'))
   const teacherNoPdf = computeAccountAccess({ accountType: 'teacher', packOverrides: { teacher: { remove: ['export.pdf'] } } })
   assert('A. override remove only touches the pack\'s own list (included packs still give it; documented in ADR)',
     teacherNoPdf.capabilities.includes('export.pdf') && teacherNoPdf.limits['export.pdf.daily'] === 30)
