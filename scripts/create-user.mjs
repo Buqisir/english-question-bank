@@ -169,6 +169,8 @@ async function main() {
 
   const db = openUserDatabase({ readOnly: false })
   try {
+    // The running service writes this database too; wait for its lock instead of failing.
+    db.exec('PRAGMA busy_timeout = 5000')
     if (args.mode === 'disable' || args.mode === 'enable') {
       const user = findUserByUsername(db, args.username)
       if (!user) {
