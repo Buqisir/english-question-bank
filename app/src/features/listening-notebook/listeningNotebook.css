@@ -445,7 +445,7 @@
   color: var(--eqb-color-success);
 }
 
-/* 做错不变红（DESIGN.md §9 关怀）：「✗ 错」用灰字，红色只留给没保存、会丢东西。 */
+/* 做错不变红（DESIGN.md §9 关怀）：错的标记（叉 + 「错」）用灰字，红色只留给没保存、会丢东西。 */
 .material-question[data-result='wrong'] .material-question-result {
   color: var(--eqb-color-text-secondary);
 }
@@ -473,7 +473,7 @@
   background: var(--eqb-color-success-soft);
 }
 
-/* 选错的那项不加红框红底（DESIGN.md §9 关怀）：留一圈中性灰细边好找，后面写「✗ 你的选择」。 */
+/* 选错的那项不加红框红底（DESIGN.md §9 关怀）：留一圈中性灰细边好找，后面写叉 + 「你的选择」。 */
 .material-options > li[data-mine]:not([data-right]) {
   border-color: var(--eqb-color-border-strong);
 }
