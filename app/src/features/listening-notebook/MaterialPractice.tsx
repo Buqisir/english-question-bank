@@ -1,16 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Button } from '../../shared-ui/Button'
-import { ChipToggle } from '../../shared-ui/Chip'
-import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
-import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip'
-import { InfoButton } from '../../shared-ui/InfoButton'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import type { DockedSheetSnap } from '../../shared-ui/DockedSheet'
 import { Notice } from '../../shared-ui/Notice'
 import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-browse/listeningEvidence'
-import { ListeningSegmentPlayer, ListeningTransport, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
-import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
+import { ListeningSegmentPlayer, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
 import { materialHeading, type AnswerState, type MaterialEntry, type UnlockAnswers } from './practiceUnits'
 import type { SimilarSeed } from './SimilarPractice'
-import { DictationPanel } from './DictationPanel'
+import { MaterialAnswerView } from './MaterialAnswerView'
+import { MaterialReviewView } from './MaterialReviewView'
+import { MaterialUnlockView } from './MaterialUnlockView'
+import { changedAnswers, initialMaterialPractice, materialPracticeReducer, playbackCapped, questionResult, type MaterialPracticeEvent } from './materialPracticeMachine'
 import { readConnectedSpeech, type DictationCauseInfo, type DictationSave } from './api'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 
@@ -20,6 +18,10 @@ import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRu
  *    可以打开「不限遍数」。
  * ② 解析对照：核对后原文自动出现。宽屏左题右稿；窄屏原文在底部停靠面板（DockedSheet）。
  *    点题，原文滚到它的证据句；「听原句」从证据句开始播；点原文里的「第 N 题」回到那道题。
+ *
+ * 结构（听力题本规划 D，2026-12-10）：状态和转移在 materialPracticeMachine.ts（纯函数），
+ * 三个视图 MaterialAnswerView / MaterialUnlockView / MaterialReviewView 只管画；
+ * 这里只做副作用：本机记作答、告诉页面（onAnswer / onChecked）、取分享页答案、控制录音。
  */
 
 
@@ -54,10 +56,12 @@ function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   return { choice: null, checked: false }
 }
 
-export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation }: {
+export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation }: {
   entries: MaterialEntry[]
   keyFor: (entry: MaterialEntry) => string
   memory: Map<string, AnswerState>
+  /** 自己的题本：每记一次作答告诉页面（换设备不丢，个人空间 N5）。选、核对、重做都会触发。 */
+  onAnswer?: (entry: MaterialEntry, answer: AnswerState) => void
   onAudio: (node: HTMLAudioElement | null) => void
   refreshAudio?: () => void
   audioBlocked: boolean
@@ -74,25 +78,30 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   const first = entries[0]
   const material = first.material?.segmentId === first.audio.segmentId ? first.material : null
   const sentences = material?.sentences
-  const [answers, setAnswers] = useState(() => entries.map(entry => memory.get(keyFor(entry)) ?? readAnswer(keyFor(entry), entry)))
-  const [phase, setPhase] = useState<'answer' | 'review'>(() => answers.every(answer => answer.checked) ? 'review' : 'answer')
-  const [selected, setSelected] = useState<string | null>(null)
-  const [unlimited, setUnlimited] = useState(false)
-  const [heardOnce, setHeardOnce] = useState(false)
-  const [snap, setSnap] = useState<DockedSheetSnap>('half')
-  const [reviewedSentence, setReviewedSentence] = useState<{ index: number } | null>(null)
-  // 正在听写哪道题的证据句：这时原文先遮住，对照完、收起后再露出来。
-  const [dictating, setDictating] = useState<string | null>(null)
-  const [dictationCompared, setDictationCompared] = useState(false)
+  const [state, dispatch] = useReducer(materialPracticeReducer, undefined, () => initialMaterialPractice(
+    entries.map(entry => memory.get(keyFor(entry)) ?? readAnswer(keyFor(entry), entry))))
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [failed, setFailed] = useState(false)
   const reviewHint = useRef<HTMLSpanElement>(null)
-  // 进解析后先停在第一道错题上；分享页要等答案取回来才知道哪道错。
-  // 直接以解析打开（我的错题、回到做过的段）也先停在第一道错题上。
-  const [focusWrong, setFocusWrong] = useState(() => phase === 'review')
-  const [unlocking, setUnlocking] = useState(false)
-  const [unlockFailed, setUnlockFailed] = useState(false)
   const locked = entries.some(entry => entry.answersHidden)
+  const { phase, answers } = state
+
+  function remember(index: number, next: AnswerState) {
+    const key = keyFor(entries[index])
+    memory.set(key, next)
+    try { window.localStorage.setItem(key, JSON.stringify({ ...next, at: new Date().toISOString() })) } catch { /* Keep this attempt in memory. */ }
+    onAnswer?.(entries[index], next)
+  }
+
+  // 作答变了的题写本机、告诉页面（选、核对、重做都会走到这里，和拆分前每次 remember 一样）。
+  const savedAnswers = useRef(answers)
+  useEffect(() => {
+    const before = savedAnswers.current
+    savedAnswers.current = answers
+    for (const index of changedAnswers(before, answers)) remember(index, answers[index])
+    // remember 只读 entries / keyFor / memory / onAnswer，这一段材料练习期间不变（换段会重新挂载）。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers])
 
   const attach = useCallback((_: string, node: HTMLAudioElement | null) => {
     onAudio(node)
@@ -106,7 +115,9 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
   // 整段播到头算听过一遍。
   useEffect(() => {
     if (!audio || phase !== 'answer') return
-    const check = () => { if (audio.currentTime >= first.audio.endSeconds - 0.3) setHeardOnce(true) }
+    const check = () => {
+      if (audio.currentTime >= first.audio.endSeconds - 0.3) dispatch({ type: 'heardOnce' })
+    }
     audio.addEventListener('timeupdate', check)
     audio.addEventListener('ended', check)
     return () => {
@@ -147,46 +158,28 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     return analyses.map(analysis => analysis ? findQuoteStart(spokenWords(analysis.evidence.quote), words) : undefined)
   }, [sentences, analyses])
 
-  function remember(index: number, next: AnswerState) {
-    const key = keyFor(entries[index])
-    memory.set(key, next)
-    try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* Keep this attempt in memory. */ }
-  }
-
-  function pick(index: number, optionId: string) {
-    const next = answers.map((answer, at) => at === index ? { choice: optionId, checked: false } : answer)
-    remember(index, next[index])
-    setAnswers(next)
-  }
-
-  const fetchAnswers = useCallback(async (choices: readonly AnswerState[]) => {
+  async function fetchAnswers(choices: readonly AnswerState[]) {
     if (!unlock) return true
-    setUnlocking(true)
-    setUnlockFailed(false)
+    dispatch({ type: 'unlockStart' })
     try {
       await unlock(entries.map((entry, index) => ({ entry, optionId: choices[index].choice })))
+      dispatch({ type: 'unlockDone' })
       return true
     } catch {
-      setUnlockFailed(true)
+      dispatch({ type: 'unlockFailed' })
       return false
-    } finally { setUnlocking(false) }
-  }, [entries, unlock])
+    }
+  }
 
   async function openReview(checking: boolean) {
     audio?.pause()
     if (locked && !(await fetchAnswers(answers))) return
     if (checking) {
-      const next = answers.map(answer => ({ ...answer, checked: answer.choice !== null }))
-      next.forEach((answer, index) => remember(index, answer))
-      setAnswers(next)
       onChecked?.(entries.map((entry, index) => ({
         entry, choice: entry.question.options.find(option => option.optionId === answers[index].choice)?.label ?? null,
       })))
     }
-    setSelected(null)
-    setFocusWrong(true)
-    setSnap('half')
-    setPhase('review')
+    dispatch({ type: 'openReview', checking })
   }
 
   // 分享页刷新后停在解析（这段每题都核对过）：用本机记下的作答再取一次答案。
@@ -195,48 +188,36 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
     if (phase !== 'review' || !locked || !unlock || restoring.current) return
     restoring.current = true
     unlock(entries.map((entry, index) => ({ entry, optionId: answers[index].choice })))
-      .catch(() => setUnlockFailed(true))
+      .catch(() => dispatch({ type: 'unlockFailed' }))
   }, [phase, locked, unlock, entries, answers])
 
   function redo() {
     audio?.pause()
-    const blank = entries.map(() => ({ choice: null, checked: false }))
-    blank.forEach((answer, index) => remember(index, answer))
-    setAnswers(blank)
-    setHeardOnce(false)
-    setSelected(null)
-    setDictating(null)
-    setPhase('answer')
+    dispatch({ type: 'redo' })
   }
 
-  function selectQuestion(id: string) {
-    setSelected(id)
-    const index = evidence[entries.findIndex(entry => entry.id === id)]
-    if (index !== undefined) setReviewedSentence({ index })
-  }
+  // 这两个会进子组件 effect 的依赖，要稳定。
+  const dictationCompared = useCallback((compared: boolean) => dispatch({ type: 'dictationCompared', compared }), [])
+  const snapSheet = useCallback((snap: DockedSheetSnap) => dispatch({ type: 'snap', snap }), [])
+
+  const selectEvent = (id: string): MaterialPracticeEvent =>
+    ({ type: 'select', id, sentence: evidence[entries.findIndex(entry => entry.id === id)] })
 
   // 答案到手后（分享页要等服务器）停在第一道错题上；渲染时就地调整，不另起一轮 effect。
-  if (focusWrong && !locked) {
-    setFocusWrong(false)
-    const wrong = entries.find((entry, index) => {
-      const choice = entry.question.options.find(option => option.optionId === answers[index].choice)
-      return choice?.label !== entry.question.answer
-    })
-    selectQuestion((wrong ?? first).id)
+  if (state.focusWrong && !locked) {
+    const wrong = entries.find((entry, index) => questionResult(entry, { ...answers[index], checked: true }) !== '对')
+    dispatch({ type: 'focusWrongDone' })
+    dispatch(selectEvent((wrong ?? first).id))
   }
+  const shown = state
 
   function playEvidence(index: number) {
     const sentence = sentences?.[index]
     if (!audio || !sentence) return
     activate(audio)
-    if (!wide && snap === 'peek') setSnap('half')
+    if (!wide) dispatch({ type: 'raiseSheet' })
     void playFrom(audio, sentence.passes[0].start).catch(() => {})
   }
-
-  const capped = phase === 'answer' && !unlimited && heardOnce
-  const picked = answers.filter(answer => answer.choice !== null).length
-  const score = entries.filter((entry, index) =>
-    entry.question.options.find(option => option.optionId === answers[index].choice)?.label === entry.question.answer).length
 
   const player = <span hidden><ListeningSegmentPlayer src={refreshAudio ? undefined : first.audio.url}
     label={materialHeading(entries)} startSeconds={first.audio.startSeconds} endSeconds={first.audio.endSeconds}
@@ -244,143 +225,34 @@ export function MaterialPractice({ entries, keyFor, memory, onAudio, refreshAudi
 
   if (failed && refreshAudio) return <Notice kind="error" action={{ label: '刷新题本', onClick: refreshAudio }}>录音暂不可用。</Notice>
 
-  if (phase === 'answer') return <div className="material-practice" data-phase="answer">
-    {player}
-    <Notice kind="info">先听，再选。核对后出原文。</Notice>
-    {!audioBlocked && <div className="material-answer-player">
-      <ListeningTransport audio={capped ? null : audio} onActivate={activate}
-        onPlaybackError={refreshAudio ? () => setFailed(true) : undefined} />
-      <div className="material-answer-player-meta">
-        <span className="notebook-muted material-play-note">{capped ? '已按考场听完一遍，可以核对答案了' : '整段播一次'}
-          {!capped && <InfoButton question="为什么只播一次？" topic="播放遍数">
-            <p>和考场一样整段只播一次。要读两遍的材料，录音里本来就读了两遍。想多听就打开「不限遍数」。</p>
-          </InfoButton>}</span>
-        <ChipToggle pressed={unlimited} onClick={() => setUnlimited(value => !value)}>不限遍数</ChipToggle>
-      </div>
-    </div>}
-    {entries.map((entry, index) => <fieldset key={entry.id} className="notebook-choices" disabled={unlocking}>
-      <legend className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</legend>
-      {entry.question.options.map(option => <label className="notebook-choice" key={option.optionId}>
-        <input type="radio" name={`material-answer-${entry.id}`} checked={answers[index].choice === option.optionId}
-          onChange={() => pick(index, option.optionId)} />
-        <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
-      </label>)}
-    </fieldset>)}
-    {unlockFailed && <Notice kind="error">没取到答案，可以再核对一次。</Notice>}
-    <div className="notebook-controls material-answer-actions">
-      <Button tone="primary" disabled={!picked} busy={unlocking} onClick={() => void openReview(true)}>核对答案，看原文</Button>
-      <span className="notebook-muted">{picked === entries.length ? `${entries.length} 题都选好了` : `已选 ${picked} / ${entries.length}`}</span>
-      {!unlock && <Button tone="subtle" className="material-skip" onClick={() => void openReview(false)}>不作答，直接看原文和解析</Button>}
-    </div>
-  </div>
+  if (phase === 'answer') return <MaterialAnswerView entries={entries} state={shown} player={player} audio={audio}
+    audioBlocked={audioBlocked} capped={playbackCapped(shown)} canSkip={!unlock} onActivate={activate}
+    onPlaybackError={refreshAudio ? () => setFailed(true) : undefined}
+    onToggleUnlimited={() => dispatch({ type: 'toggleUnlimited' })}
+    onPick={(index, optionId) => dispatch({ type: 'pick', index, optionId })}
+    onCheck={() => void openReview(true)} onSkip={() => void openReview(false)} />
 
-  if (locked) return <div className="material-practice" data-phase="review">
-    {player}
-    {unlockFailed
-      ? <Notice kind="error" action={{ label: '重试', onClick: () => void fetchAnswers(answers) }}>没取到答案和原文。</Notice>
-      : <Notice kind="waiting">正在取答案和原文</Notice>}
-  </div>
+  if (locked) return <MaterialUnlockView player={player} failed={shown.unlockFailed} onRetry={() => void fetchAnswers(answers)} />
 
-  const answered = answers.some(answer => answer.checked)
-  const missed = entries.findIndex((entry, index) => {
-    const mine = entry.question.options.find(option => option.optionId === answers[index].choice)
-    return answers[index].checked && mine && entry.question.answer && mine.label !== entry.question.answer
-  })
+  const missed = entries.findIndex((entry, index) => questionResult(entry, answers[index]) === '错' && !!entry.question.answer)
   const seedEntry = missed >= 0 ? entries[missed] : null
   const seedChoice = seedEntry?.question.options.find(option => option.optionId === answers[missed].choice)?.label ?? null
   const similarBlock = seedEntry && similar?.({ paperId: seedEntry.source.paperId, questionId: seedEntry.source.questionId, choice: seedChoice })
-  const questions = <div className="material-review-questions">
-    {entries.map((entry, index) => {
-      const analysis = analyses[index]
-      const mine = entry.question.options.find(option => option.optionId === answers[index].choice)
-      const right = entry.question.answer
-      const isSelected = selected === entry.id
-      const result = !answers[index].checked || !mine ? '没作答' : mine.label === right ? '对' : '错'
-      return <article key={entry.id} className="material-question" data-selected={isSelected || undefined}
-        data-result={result === '对' ? 'right' : result === '错' ? 'wrong' : 'none'}>
-        <button type="button" className="material-question-head" aria-expanded={isSelected}
-          onClick={() => isSelected ? setSelected(null) : selectQuestion(entry.id)}>
-          <span className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</span>
-          <span className="material-question-result">{result}</span>
-        </button>
-        <ul className="material-options">
-          {entry.question.options.map(option => {
-            const isRight = option.label === right
-            const isMine = answers[index].checked && option.optionId === mine?.optionId
-            return <li key={option.optionId} data-right={isRight || undefined} data-mine={isMine || undefined}>
-              <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
-              {isRight ? <span className="material-option-mark">正确答案</span>
-                : isMine ? <span className="material-option-mark">你的选择</span> : null}
-            </li>
-          })}
-        </ul>
-        {isSelected && dictating === entry.id && evidence[index] !== undefined && sentences
-          ? <DictationPanel key={entry.id} audio={audioBlocked ? null : audio} activate={activate}
-            defaultMode={wide ? 'sentence' : 'blanks'} save={saveDictation}
-            onClose={() => setDictating(null)} onCompared={setDictationCompared}
-            target={{ sentence: sentences[evidence[index]!], questionNo: entry.question.questionNo, wrong: result === '错',
-              source: { paperId: entry.source.paperId, questionId: entry.source.questionId,
-                sourceAssetVersion: entry.publication.sourceAssetVersion } }} />
-          : isSelected && (analysis ? <div className="material-explanation">
-          {evidence[index] !== undefined && sentences && <div className="material-evidence-actions">
-            <Button tone="strong" size="sm" onClick={() => playEvidence(evidence[index]!)}>听原句</Button>
-            <Button tone="strong" size="sm" onClick={() => {
-              audio?.pause()
-              if (!wide) setSnap('peek')
-              setDictationCompared(false)
-              setDictating(entry.id)
-            }}>听写这句</Button>
-          </div>}
-          <p>{analysis.reasonZh}</p>
-          {analysis.distractors?.map(item => <p key={item.label} className="material-distractor">
-            <b>{item.label} 项</b>：{item.explanationZh}</p>)}
-          <p className="notebook-muted material-translation">
-            <span>{analysis.stemTranslationZh}</span>
-            {(['A', 'B', 'C'] as const).map(label => <span key={label}>{label} {analysis.optionTranslationsZh[label]}</span>)}
-          </p>
-        </div> : <Notice kind="info">讲评尚未发布</Notice>)}
-      </article>
-    })}
-  </div>
 
-  const dictatingNo = dictationCompared ? undefined : entries.find(entry => entry.id === dictating && entry.id === selected)?.question.questionNo
-  const transcript = dictatingNo !== undefined
-    ? <Notice kind="info">{`听写第 ${dictatingNo} 题的原句时，原文先遮住。`}</Notice>
-    : sentences?.length
-    ? <ListeningSentenceFollow sentences={sentences} marks={sentenceMarks} audio={audioBlocked ? null : audio}
-      precision cues connected={connected ?? undefined}
-      onActivate={activate} reviewedSentence={reviewedSentence}
-      onQuestion={(number) => {
-        const entry = entries.find(item => item.question.questionNo === number)
-        if (entry) setSelected(entry.id)
-      }} />
-    : <>
-      {!audioBlocked && <ListeningTransport audio={audio} onActivate={activate} />}
-      {first.transcript && <p className="notebook-paper notebook-transcript" lang="en">{first.transcript}</p>}
-    </>
-
-  return <div className="material-practice" data-phase="review">
-    {player}
-    <div className="material-review-summary">
-      <b>{answered ? `答对 ${score} / ${entries.length}` : '没作答，直接看解析'}</b>
-      <span ref={reviewHint} className="material-review-hint">
-        <InfoButton question="怎么对照？" topic="原文对照"><p>{firstUseTipBody('material-review')}</p></InfoButton>
-      </span>
-
-      <Button tone="strong" size="sm" onClick={redo}>重做这段</Button>
-    </div>
-    {/* 就地占一块，不浮起来：浮层会盖住手机底部原文面板的把手。 */}
-    <FirstUseTip id="material-review" anchorRef={reviewHint} when variant="inline" />
-    {wide ? <div className="material-review">
-      <div className="material-review-main">{questions}{similarBlock}</div>
-      <aside className="material-transcript" aria-label="原文对照">{transcript}</aside>
-    </div> : <>
-      {questions}
-      {similarBlock}
-      <DockedSheet label="原文对照" snap={snap} onSnapChange={setSnap} className="material-sheet"
-        peek={snap === 'peek' && !audioBlocked ? <ListeningTransport audio={audio} onActivate={activate} /> : undefined}>
-        <div className="material-transcript">{transcript}</div>
-      </DockedSheet>
-    </>}
-  </div>
+  return <MaterialReviewView entries={entries} state={shown} player={player} wide={wide} audio={audio} audioBlocked={audioBlocked}
+    analyses={analyses} evidence={evidence} sentences={sentences} sentenceMarks={sentenceMarks} connected={connected} transcriptText={first.transcript}
+    similarBlock={similarBlock} reviewHint={reviewHint} onActivate={activate} onRedo={redo}
+    onToggleQuestion={id => dispatch(shown.selected === id ? { type: 'deselect' } : selectEvent(id))}
+    onQuestionInTranscript={number => {
+      const entry = entries.find(item => item.question.questionNo === number)
+      if (entry) dispatch({ type: 'select', id: entry.id, sentence: undefined })
+    }}
+    onPlayEvidence={playEvidence}
+    onStartDictation={id => {
+      audio?.pause()
+      dispatch({ type: 'startDictation', id, collapseSheet: !wide })
+    }}
+    onCloseDictation={() => dispatch({ type: 'closeDictation' })}
+    onDictationCompared={dictationCompared} onSnap={snapSheet}
+    saveDictation={saveDictation} />
 }

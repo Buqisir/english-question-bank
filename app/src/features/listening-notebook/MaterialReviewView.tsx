@@ -1,0 +1,143 @@
+import type { ReactNode, RefObject } from 'react'
+import { Button } from '../../shared-ui/Button'
+import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
+import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip'
+import { InfoButton } from '../../shared-ui/InfoButton'
+import { Notice } from '../../shared-ui/Notice'
+import type { QuestionMarkSegment } from '../paper-intelligence/QuestionMark'
+import { ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
+import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
+import type { ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
+import type { DictationCauseInfo, DictationSave } from './api'
+import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
+import { DictationPanel } from './DictationPanel'
+import { questionResult, type MaterialPracticeState } from './materialPracticeMachine'
+import type { MaterialEntry } from './practiceUnits'
+
+type Sentences = NonNullable<NonNullable<MaterialEntry['material']>['sentences']>
+
+/**
+ * ② 解析对照：宽屏左题右稿；窄屏原文在底部停靠面板（DockedSheet）。
+ * 点题，原文滚到它的证据句；「听原句」从证据句开始播；点原文里的「第 N 题」回到那道题。
+ */
+export function MaterialReviewView({ entries, state, player, wide, audio, audioBlocked, analyses, evidence, sentences,
+  sentenceMarks, connected, transcriptText, similarBlock, reviewHint, onActivate, onRedo, onToggleQuestion, onQuestionInTranscript,
+  onPlayEvidence, onStartDictation, onCloseDictation, onDictationCompared, onSnap, saveDictation }: {
+  entries: readonly MaterialEntry[]
+  state: MaterialPracticeState
+  player: ReactNode
+  wide: boolean
+  audio: HTMLAudioElement | null
+  audioBlocked: boolean
+  analyses: readonly (ListeningQuestionAnalysis | null)[]
+  /** 每题证据句在 sentences 里的序号。 */
+  evidence: readonly (number | undefined)[]
+  sentences: Sentences | undefined
+  sentenceMarks: QuestionMarkSegment[][] | undefined
+  /** 看原文听的连读弱读层；没标注或还没取到时为 null。 */
+  connected: ConnectedSpeechMarks | null
+  /** 没有逐句时间时退回整段原文。 */
+  transcriptText: string | null
+  similarBlock: ReactNode
+  reviewHint: RefObject<HTMLSpanElement | null>
+  onActivate: (node: HTMLAudioElement) => void
+  onRedo: () => void
+  onToggleQuestion: (id: string) => void
+  onQuestionInTranscript: (questionNo: number) => void
+  onPlayEvidence: (sentence: number) => void
+  onStartDictation: (id: string) => void
+  onCloseDictation: () => void
+  onDictationCompared: (compared: boolean) => void
+  onSnap: (snap: DockedSheetSnap) => void
+  saveDictation?: (dictation: DictationSave) => Promise<{ id: string; cause: DictationCauseInfo }>
+}) {
+  const { answers, selected, dictating, dictationCompared, snap, reviewedSentence } = state
+  const answered = answers.some(answer => answer.checked)
+  const score = entries.filter((entry, index) => questionResult(entry, { ...answers[index], checked: true }) === '对').length
+
+  const questions = <div className="material-review-questions">
+    {entries.map((entry, index) => {
+      const analysis = analyses[index]
+      const mine = entry.question.options.find(option => option.optionId === answers[index].choice)
+      const right = entry.question.answer
+      const isSelected = selected === entry.id
+      const result = questionResult(entry, answers[index])
+      return <article key={entry.id} className="material-question" data-selected={isSelected || undefined}
+        data-result={result === '对' ? 'right' : result === '错' ? 'wrong' : 'none'}>
+        <button type="button" className="material-question-head" aria-expanded={isSelected}
+          onClick={() => onToggleQuestion(entry.id)}>
+          <span className="notebook-paper" lang="en">{entry.question.questionNo}. {entry.question.stem}</span>
+          <span className="material-question-result">{result}</span>
+        </button>
+        <ul className="material-options">
+          {entry.question.options.map(option => {
+            const isRight = option.label === right
+            const isMine = answers[index].checked && option.optionId === mine?.optionId
+            return <li key={option.optionId} data-right={isRight || undefined} data-mine={isMine || undefined}>
+              <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
+              {isRight ? <span className="material-option-mark">正确答案</span>
+                : isMine ? <span className="material-option-mark">你的选择</span> : null}
+            </li>
+          })}
+        </ul>
+        {isSelected && dictating === entry.id && evidence[index] !== undefined && sentences
+          ? <DictationPanel key={entry.id} audio={audioBlocked ? null : audio} activate={onActivate}
+            defaultMode={wide ? 'sentence' : 'blanks'} save={saveDictation}
+            onClose={onCloseDictation} onCompared={onDictationCompared}
+            target={{ sentence: sentences[evidence[index]!], questionNo: entry.question.questionNo, wrong: result === '错',
+              source: { paperId: entry.source.paperId, questionId: entry.source.questionId,
+                sourceAssetVersion: entry.publication.sourceAssetVersion } }} />
+          : isSelected && (analysis ? <div className="material-explanation">
+          {evidence[index] !== undefined && sentences && <div className="material-evidence-actions">
+            <Button tone="strong" size="sm" onClick={() => onPlayEvidence(evidence[index]!)}>听原句</Button>
+            <Button tone="strong" size="sm" onClick={() => onStartDictation(entry.id)}>听写这句</Button>
+          </div>}
+          <p>{analysis.reasonZh}</p>
+          {analysis.distractors?.map(item => <p key={item.label} className="material-distractor">
+            <b>{item.label} 项</b>：{item.explanationZh}</p>)}
+          <p className="notebook-muted material-translation">
+            <span>{analysis.stemTranslationZh}</span>
+            {(['A', 'B', 'C'] as const).map(label => <span key={label}>{label} {analysis.optionTranslationsZh[label]}</span>)}
+          </p>
+        </div> : <Notice kind="info">讲评尚未发布</Notice>)}
+      </article>
+    })}
+  </div>
+
+  const dictatingNo = dictationCompared ? undefined : entries.find(entry => entry.id === dictating && entry.id === selected)?.question.questionNo
+  const transcript = dictatingNo !== undefined
+    ? <Notice kind="info">{`听写第 ${dictatingNo} 题的原句时，原文先遮住。`}</Notice>
+    : sentences?.length
+    ? <ListeningSentenceFollow sentences={sentences} marks={sentenceMarks} audio={audioBlocked ? null : audio}
+      precision cues connected={connected ?? undefined}
+      onActivate={onActivate} reviewedSentence={reviewedSentence} onQuestion={onQuestionInTranscript} />
+    : <>
+      {!audioBlocked && <ListeningTransport audio={audio} onActivate={onActivate} />}
+      {transcriptText && <p className="notebook-paper notebook-transcript" lang="en">{transcriptText}</p>}
+    </>
+
+  return <div className="material-practice" data-phase="review">
+    {player}
+    <div className="material-review-summary">
+      <b>{answered ? `答对 ${score} / ${entries.length}` : '没作答，直接看解析'}</b>
+      <span ref={reviewHint} className="material-review-hint">
+        <InfoButton question="怎么对照？" topic="原文对照"><p>{firstUseTipBody('material-review')}</p></InfoButton>
+      </span>
+
+      <Button tone="strong" size="sm" onClick={onRedo}>重做这段</Button>
+    </div>
+    {/* 就地占一块，不浮起来：浮层会盖住手机底部原文面板的把手。 */}
+    <FirstUseTip id="material-review" anchorRef={reviewHint} when variant="inline" />
+    {wide ? <div className="material-review">
+      <div className="material-review-main">{questions}{similarBlock}</div>
+      <aside className="material-transcript" aria-label="原文对照">{transcript}</aside>
+    </div> : <>
+      {questions}
+      {similarBlock}
+      <DockedSheet label="原文对照" snap={snap} onSnapChange={onSnap} className="material-sheet"
+        peek={snap === 'peek' && !audioBlocked ? <ListeningTransport audio={audio} onActivate={onActivate} /> : undefined}>
+        <div className="material-transcript">{transcript}</div>
+      </DockedSheet>
+    </>}
+  </div>
+}
