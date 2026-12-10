@@ -41,7 +41,12 @@ export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang
       <p className="eqb-source-line-text" lang={lang}
         {...(layout === 'kwic' && match ? {
           role: 'button', tabIndex: 0, 'aria-expanded': open,
-          onClick: () => setOpen(!open),
+          onClick: (event: React.MouseEvent<HTMLElement>) => {
+            // 在句子里拖选文字时不展开收起（出处行里也能选词查词）。
+            const selection = window.getSelection()
+            if (selection && !selection.isCollapsed && event.currentTarget.contains(selection.anchorNode)) return
+            setOpen(!open)
+          },
           onKeyDown: (event: React.KeyboardEvent) => {
             if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(!open) }
           },

@@ -50,10 +50,16 @@ export function EntryOccurrences({ entry, groupById }: {
   const [more, setMore] = useState(false)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
 
+  // 换了筛选、新结果还没回来时，旧列表置淡并标忙（不闪成灰块）。
+  const filterKey = `${entry.entryId}|${source}|${type}|${senseId}`
+  const [loadedKey, setLoadedKey] = useState('')
+  const stale = data !== undefined && loadedKey !== filterKey
+
   useEffect(() => {
     const controller = new AbortController()
     fetchOtterPassages(entry.entryId, { source, type, senseId }, controller.signal).then(result => {
       setData(result)
+      setLoadedKey(`${entry.entryId}|${source}|${type}|${senseId}`)
       setError('')
     }).catch((reason: unknown) => {
       if (!controller.signal.aborted) setError(errorText(reason, { subject: '这个词的出处' }))
@@ -90,7 +96,7 @@ export function EntryOccurrences({ entry, groupById }: {
   )
 
   return (
-    <section aria-label="在卷子里" className="otter-senses otter-occurrences">
+    <section aria-label="在卷子里" className="otter-senses otter-occurrences" aria-busy={stale || undefined} data-stale={stale || undefined}>
       {heading}
       {filterRow('来源', (['all', 'real', 'mock'] as const).map(key => {
         const count = key === 'all' ? data.facets.source.real + data.facets.source.mock : data.facets.source[key]

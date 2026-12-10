@@ -124,3 +124,6 @@
 }
 .otter-occurrences-count { color: var(--eqb-color-text-muted); font-weight: 400; }
 .otter-occurrences-empty { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+
+/* 换筛选、新结果还没回来：旧列表置淡（走「状态」动效）。 */
+.otter-occurrences[data-stale] .eqb-source-lines { opacity: .45; transition: opacity var(--motion-state); }
