@@ -19,6 +19,8 @@ export type WholePaperConsumption = {
     durationSeconds: number
     mediaType: 'audio/mpeg'
     url: string
+    /** 省流量音轨（F2，开关打开且有 Opus 时才有）：listeningAudioSource 挑。 */
+    renditions?: ReadonlyArray<{ id: string; url: string; mediaType: string; byteLength: number }>
     segments?: ReadonlyArray<{
       segmentId: string
       questionNumbers: ReadonlyArray<number>

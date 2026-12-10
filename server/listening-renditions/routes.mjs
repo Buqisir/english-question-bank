@@ -3,6 +3,7 @@
 // 绑定到「当前请求能看到的那一版卷子」的 playback：先软发布、再上传。服务器只校验，不转码。
 // 读取不走这里：音轨和 MP3 同目录，由 /paper-assets 静态路由按 playback sha 找侧库文件。
 import { LISTENING_RENDITIONS, renditionMaxBytes } from '../../shared/listening-renditions/format.mjs'
+import { logEvent } from '../observability.mjs'
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 
@@ -83,8 +84,27 @@ async function upload({ request, response, match, context }) {
   }
 }
 
+// 播放器 Opus 放不了、退回 MP3 时记一条（每个浏览器会话最多一次，前端记了就不再报）。
+// 上线后据此看哪些机型在退。只记音轨档、媒体错误码和截断的 UA，不记用户和卷子。
+async function reportFallback({ request, response, context }) {
+  let body
+  try {
+    body = await context.readJsonBody(request, { maxBytes: 2_000 })
+  } catch {
+    body = {}
+  }
+  const rendition = Object.hasOwn(LISTENING_RENDITIONS, body?.rendition) ? body.rendition : 'unknown'
+  const mediaError = Number.isSafeInteger(body?.mediaError) && body.mediaError >= 0 && body.mediaError <= 9 ? body.mediaError : null
+  logEvent('listening-rendition-fallback', {
+    rendition, mediaError, userAgent: String(request.headers['user-agent'] || '').slice(0, 200),
+  })
+  response.writeHead(204, { 'cache-control': 'no-store' })
+  response.end()
+}
+
 export function createListeningRenditionRoutes() {
   return [
     defineRoute('PUT', /^\/api\/listening-renditions\/([^/]+)\/([^/]+)$/, upload),
+    defineRoute('POST', /^\/api\/listening-renditions\/fallback$/, reportFallback),
   ]
 }

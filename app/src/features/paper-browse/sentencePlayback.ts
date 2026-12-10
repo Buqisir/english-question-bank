@@ -13,6 +13,7 @@
 import { useCallback, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { listeningAudioRange, listeningPlayerSeekEvent, listeningPlayerSwitchEvent, playListeningAudio } from './ListeningSegmentPlayer'
+import { isFallingBackToMp3 } from './listeningAudioSource'
 
 export const LOOP_STEPS = [0, 3, 5, Infinity] as const
 const AUTO_STOP_KEY = 'eqb-listening-autostop-v1'
@@ -143,6 +144,7 @@ export class SentencePlayback {
 
   private async start() {
     try { await playListeningAudio(this.audio) } catch (reason) {
+      if (isFallingBackToMp3(this.audio)) return
       if (!(reason instanceof DOMException && ['AbortError', 'NotAllowedError'].includes(reason.name))) throw reason
     }
   }

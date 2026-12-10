@@ -37,6 +37,8 @@ export type ReadyEntry = ReadableEntry & {
   availability: 'ready'
   audio: {
     url: string
+    /** 省流量音轨（F2）：服务器开关打开且有 Opus 时才有。 */
+    renditions?: ReadonlyArray<{ id: string; url: string; mediaType: string; byteLength: number }>
     segmentId: string
     firstQuestionId: string
     questionNumbers: number[]

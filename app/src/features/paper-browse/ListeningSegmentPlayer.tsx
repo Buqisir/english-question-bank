@@ -6,9 +6,11 @@ import { iconMotionInput } from '../../icons/motionInput'
 import { EqbIcon } from '../../icons/EqbIcon'
 import { ChevronLeft, ChevronRight, PauseCircle, RefreshCw, RotateCcw } from '../../icons'
 import { Button } from '../../shared-ui/Button'
+import { Menu } from '../../shared-ui/Menu'
 import { Tooltip } from '../../shared-ui/Tooltip'
 import { LISTENING_RATES, applyListeningRate, readListeningRate } from './listeningRate'
 import { LOOP_STEPS, useSentencePlayback } from './sentencePlayback'
+import { fallingBack, formatAudioSize, noteOpusFailure, playRequestedAt, setSaveDataPreference, useSaveData } from './listeningAudioSource'
 
 type Props = {
   src: string | undefined
@@ -23,6 +25,10 @@ type Props = {
   size?: 'segment' | 'full'
   /** Question-segment starts drawn over the whole-recording track. */
   marks?: ReadonlyArray<{ label: string; startSeconds: number; endSeconds: number }>
+  /** src 是省流量 Opus 音轨时，放不了就换回这条 MP3（listeningAudioSource.pickListeningAudioSrc）。 */
+  fallbackSrc?: string
+  /** 整卷播放条：卡片里多一个「⋯」，放全站的省流量开关；打开时显示这条录音要下载多大。 */
+  dataSaver?: { bytes: number | null }
 }
 
 export const listeningPlayerSeekEvent = 'listening-player-seek'
@@ -34,6 +40,7 @@ const audioRanges = new WeakMap<HTMLAudioElement, Pick<Props, 'startSeconds' | '
 export function listeningAudioRange(audio: HTMLAudioElement) { return audioRanges.get(audio) }
 
 export function playListeningAudio(audio: HTMLAudioElement) {
+  playRequestedAt.set(audio, Date.now())
   const range = audioRanges.get(audio)
   if (audio.error) audio.load()
   if (range && (audio.currentTime < range.startSeconds || audio.currentTime >= range.endSeconds - 0.05)) {
@@ -42,7 +49,8 @@ export function playListeningAudio(audio: HTMLAudioElement) {
   return audio.play()
 }
 
-function isPlaybackError(reason: unknown) {
+function isPlaybackError(reason: unknown, audio?: HTMLAudioElement | null) {
+  if (audio && fallingBack.has(audio)) return false
   return !(reason instanceof DOMException && ['AbortError', 'NotAllowedError'].includes(reason.name))
 }
 
@@ -62,7 +70,12 @@ function clock(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
 }
 
-export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, onActivate, playerId, onPlayerAudio, lecture = false, size = 'segment', marks }: Props) {
+export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, onActivate, playerId, onPlayerAudio, lecture = false, size = 'segment', marks, fallbackSrc, dataSaver }: Props) {
+  // Opus 放不了时换成 MP3：src 由这里管，父组件之后换算出的 MP3 地址和它相同，不会再触发一次加载。
+  const [usingFallback, setUsingFallback] = useState(false)
+  const activeSrc = usingFallback && fallbackSrc ? fallbackSrc : src
+  const pendingFallbackRef = useRef<{ at: number; resume: boolean } | null>(null)
+  const saveData = useSaveData()
   const rootRef = useRef<HTMLSpanElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
   const attachAudio = useCallback((audio: HTMLAudioElement | null) => {
@@ -87,6 +100,18 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
   // Before the first play the single clock shows the length; afterwards, elapsed time.
   const [started, setStarted] = useState(false)
   const [error, setError] = useState(false)
+  // src 换成 MP3 以后（preload=none 不会自己加载）：回到原来的位置和语速；用户要放就接着放。
+  // 直接设位置，不派发 listeningPlayerSeekEvent（那表示用户在拖，会清掉单句循环）。
+  useLayoutEffect(() => {
+    const pending = pendingFallbackRef.current
+    const audio = audioRef.current
+    if (!pending || !audio || !usingFallback) return
+    pendingFallbackRef.current = null
+    fallingBack.delete(audio)
+    applyListeningRate(audio, readListeningRate(), false)
+    if (pending.at > startSeconds) audio.currentTime = pending.at
+    if (pending.resume) void playListeningAudio(audio).catch((reason) => { if (isPlaybackError(reason, audio)) setError(true) })
+  }, [usingFallback, startSeconds])
   const duration = Math.max(0, endSeconds - startSeconds)
 
   const stopAtEnd = useCallback((audio: HTMLAudioElement) => {
@@ -123,10 +148,14 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
   useEffect(() => {
     if (!open || lecture) return
     const onPointerDown = (event: globalThis.PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+      // 「⋯」菜单的面板挂在 body 上：点菜单里的项不算点外面。
+      const target = event.target as Element | null
+      if (!rootRef.current?.contains(target) && !target?.closest?.('[role="menu"]')) setOpen(false)
     }
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      // 菜单开着时 Esc 只关菜单（菜单自己处理），卡片留着。
+      if ((event.target as Element | null)?.closest?.('[role="menu"]')) return
       setOpen(false)
       triggerRef.current?.focus()
     }
@@ -184,7 +213,8 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
     setError(false)
     onActivate(audio)
     try { await playListeningAudio(audio) } catch (reason) {
-      if (isPlaybackError(reason)) setError(true)
+      // Opus 放不了时 error 事件先到、换回 MP3，这次 play() 的失败不算录音坏了。
+      if (isPlaybackError(reason, audio)) setError(true)
     }
   }
 
@@ -212,11 +242,24 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
     {...iconMotionInput}
     data-playing={playing || undefined} data-open={!lecture && open || undefined}
     onClick={(event) => event.stopPropagation()}>
-    <audio ref={attachAudio} src={src} preload="none"
+    <audio ref={attachAudio} src={activeSrc} preload="none"
       onPlay={() => { setPlaying(true); setStarted(true); onActivate(audioRef.current!) }}
       onPause={() => setPlaying(false)}
       onEnded={() => setPlaying(false)}
-      onError={() => { setError(true); setPlaying(false) }}
+      onError={() => {
+        const audio = audioRef.current!
+        if (!usingFallback && fallbackSrc && fallbackSrc !== src && noteOpusFailure(audio)) {
+          const at = audio.currentTime
+          // 放不了时元素可能已经回到暂停：10 秒内按过播放就当用户要放。
+          const resume = playing || Date.now() - (playRequestedAt.get(audio) ?? 0) < 10_000
+          fallingBack.add(audio)
+          pendingFallbackRef.current = { at, resume }
+          setUsingFallback(true)
+          return
+        }
+        setError(true)
+        setPlaying(false)
+      }}
       onRateChange={() => { if (!lecture) setRate(audioRef.current!.playbackRate) }}
       onLoadedMetadata={() => {
         const audio = audioRef.current!
@@ -273,6 +316,12 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
           <circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none" />
         </EqbIcon>
       </button>
+      {dataSaver && <Menu label="录音的更多设置" triggerClassName="listening-player-more" triggerSize="md" gapClick={false} items={[{
+        key: 'save-data', label: '省流量', checked: saveData,
+        // 只在打开时说这条录音要下载多大（规划线程验收：平时不显示大小小字）。
+        ...(saveData && dataSaver.bytes ? { description: `整卷录音${formatAudioSize(dataSaver.bytes)}` } : {}),
+        onSelect: () => setSaveDataPreference(!saveData),
+      }]} />}
       {error && <span className="listening-player-error" role="alert">录音未能播放，点 ▶ 重试</span>}
     </div>}
   </span>
@@ -465,7 +514,7 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
     onActivate(audio)
     setError(false)
     try { await playListeningAudio(audio) } catch (reason) {
-      if (isPlaybackError(reason)) setError(true)
+      if (isPlaybackError(reason, audio)) setError(true)
     }
   }
 

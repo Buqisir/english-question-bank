@@ -6,6 +6,7 @@ import { Popover } from '../../shared-ui/Popover'
 import { Surface } from '../../shared-ui/Surface'
 import { Toast } from '../../shared-ui/Toast'
 import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
+import { pickListeningAudioSrc } from '../paper-browse/listeningAudioSource'
 import { AddNotebookDialog, type NotebookSelection } from './AddNotebookDialog'
 import { recordListeningAttempts, saveDictation, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarFocus, type SimilarMaterial } from './api'
 import { MaterialPractice, type CheckedSession } from './MaterialPractice'
@@ -59,7 +60,7 @@ function Segment({ entry, onAudio, refreshAudio }: {
     action={{ label: '刷新题本', onClick: refreshAudio }}>录音暂不可用。</Notice>
 
   return <div ref={player}>
-    <span hidden><ListeningSegmentPlayer src={refreshAudio ? undefined : entry.audio.url} label={`第 ${entry.question.questionNo} 题`}
+    <span hidden><ListeningSegmentPlayer src={refreshAudio ? undefined : pickListeningAudioSrc(entry.audio)} fallbackSrc={refreshAudio ? undefined : entry.audio.url} label={`第 ${entry.question.questionNo} 题`}
       startSeconds={entry.audio.startSeconds} endSeconds={entry.audio.endSeconds} playerId={entry.id}
       onActivate={activateAudio} onPlayerAudio={attach} lecture /></span>
     <ListeningTransport audio={audio} onActivate={activate} onPlaybackError={refreshAudio ? fail : undefined} />

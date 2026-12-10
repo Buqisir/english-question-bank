@@ -192,6 +192,7 @@ try {
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
       QUESTION_BANK_BUILD_ID: 'fixture',
+      QUESTION_BANK_LISTENING_OPUS: 'on', QUESTION_BANK_LISTENING_REC_ROOT: path.join(directory, 'listening-rec'),
       DEEPSEEK_API_URL: `http://127.0.0.1:${provider.address().port}`, DEEPSEEK_API_KEY: 'fixture',
       ...overrides,
     }, stdio: ['ignore', 'pipe', 'inherit'] })
@@ -318,6 +319,39 @@ try {
   assert.ok(!JSON.stringify(publicOverview).includes('source-references-v1.json'))
   setVisibility('staff')
 
+  // 省流量 Opus 音轨：侧库按 playback sha 挂上，跟 MP3 同一可见性、同缓存头、同样支持 Range。
+  const opusBytes = Buffer.from('opus-rendition-fixture')
+  let opusPlaybackSha
+  async function verifyOpus(headers, visible) {
+    if (visible && !opusPlaybackSha) {
+      const screen = JSON.parse(await check(owner, `/api/paper-canonical/consumption?paperId=${paperId}`, 200))
+      opusPlaybackSha = screen.listeningAudio?.sha256
+      assert.match(opusPlaybackSha, /^sha256:[0-9a-f]{64}$/u)
+      const renditions = path.join(directory, 'listening-rec/renditions')
+      const hex = opusPlaybackSha.slice('sha256:'.length)
+      mkdirSync(renditions, { recursive: true })
+      writeFileSync(path.join(renditions, `${hex}.opus24.webm`), opusBytes)
+      writeFileSync(path.join(renditions, `${hex}.opus24.json`), JSON.stringify({ schemaVersion: 'listening-rendition-v1',
+        playbackSha256: opusPlaybackSha, rendition: 'opus24', mediaType: 'audio/webm', sha256: 'sha256:fixture',
+        byteLength: opusBytes.length, durationSeconds: 1 }))
+    }
+    if (!opusPlaybackSha) return
+    const opus = `/paper-assets/${paperId}/latest/listening/playback-opus24.webm`
+    if (visible) {
+      const screen = JSON.parse(await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, 200))
+      assert.deepEqual(screen.listeningAudio.renditions, [{ id: 'opus24', url: screen.listeningAudio.url.replace(/playback\.mp3$/u, 'playback-opus24.webm'),
+        mediaType: 'audio/webm; codecs="opus"', byteLength: opusBytes.length }])
+    }
+    const response = await fetch(`http://127.0.0.1:${port}${opus}`, { headers: { ...headers, range: 'bytes=1-4' } })
+    const body = Buffer.from(await response.arrayBuffer())
+    assert.equal(response.status, visible ? 206 : 404, opus)
+    if (!visible) return
+    assert.equal(response.headers.get('content-type'), 'audio/webm')
+    assert.equal(response.headers.get('cache-control'), headers === owner ? 'private, no-store' : 'private, no-cache')
+    assert.deepEqual(body, opusBytes.subarray(1, 5))
+    await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback-opus24.webm`, 200, { method: 'HEAD' })
+  }
+
   async function verify(headers, visible) {
     const status = visible ? 200 : 404
     const list = JSON.parse(await check(headers, '/api/question-groups', 200)).questionGroups
@@ -327,6 +361,7 @@ try {
     if (visible && headers === owner) {
       await measure('whole canonical screen', () => check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status))
     } else await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status)
+    await verifyOpus(headers, visible)
     await check(headers, `/api/papers/${paperId}/listening-materials`, status)
     const facets = JSON.parse(await check(headers, '/api/teaching-facets', 200)).groups
     assert.equal(Object.hasOwn(facets, groupId), visible)
