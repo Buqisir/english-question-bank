@@ -3,7 +3,7 @@
 // - 软发布卷的篇章、搭配、听力句子漏给公开用户；
 // - 同一篇文章被多份卷复用时搭配和同组选项次数虚高；
 // - 听力原文改过（摘要对不上）后还拿旧时间去播，或连读标记套到别的词上；
-// - 缩写、屈折、派生被当成超纲词，或 invasive → vase 这种拆错的词族把超纲词算成认识；
+// - 缩写、屈折、派生被当成超纲词；只有教材词表标记的词条被算成认识、义务教育词表的词被算成超纲；
 // - 专名、带大写的词被报成识别错字。
 import { allowedClipUrl } from '../shared/paper-dictionary/audioUrl.mjs'
 import assert from 'node:assert/strict'
@@ -13,7 +13,7 @@ import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import {
-  clozeCoOptions, collocations, familyBase, groupDifficulties, heardSentences, logDice, passageDifficulty, phraseSpans,
+  clozeCoOptions, collocations, difficultyLexicon, groupDifficulties, heardSentences, logDice, passageDifficulty, phraseSpans,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
@@ -29,7 +29,12 @@ const entries = new Map(vocabulary.map(word))
 // 超纲词条（有词条、不在课标词表）：篇章难度里算超纲，不算覆盖。
 entries.set('w:acupuncturist', { entryId: 'w:acupuncturist', kind: 'word', headword: 'acupuncturist', variants: [], forms: [],
   lists: [], pattern: null, version: 1 })
-const known = new Set(vocabulary)
+// 补词条后的口径（stray-2）：只有教材词表标记的 w: 词条仍算超纲；义务教育词表（yiwuLists）的词算认识。
+entries.set('w:due', { entryId: 'w:due', kind: 'word', headword: 'due', variants: [], forms: [], lists: [],
+  textbookLists: ['pep-b1'], pattern: null, version: 1 })
+entries.set('w:apple', { entryId: 'w:apple', kind: 'word', headword: 'apple', variants: [], forms: [], lists: [],
+  yiwuLists: ['yw2022-3'], pattern: null, version: 1 })
+const lexicon = difficultyLexicon(entries)
 const headwordOf = id => entries.get(id)?.headword
 const posOf = id => ({ 'w:courage': 'n.', 'w:patience': 'n.', 'w:wisdom': 'n.', 'w:observe': 'v.' })[id] ?? null
 const match = createIndexMatcher(entries)
@@ -42,7 +47,7 @@ const paper = (paperId, { visibility = 'public', tier = 'gaokao', passage = shar
   groups: [
     { groupId: `group:${paperId}:reading-a`, groupType: 'reading', passage: { paragraphs: [
       { paragraphId: `block:${paperId}:reading-a:1`, text: passage },
-      { paragraphId: `block:${paperId}:reading-a:2`, text: `${third} It's generally kind. Mr Farber didn't need an acupuncturist, generally.` },
+      { paragraphId: `block:${paperId}:reading-a:2`, text: `${third} It's generally kind. Mr Farber didn't need an acupuncturist, generally. An apple is due.` },
     ] }, questions: [] },
     { groupId: `group:${paperId}:cloze`, groupType: 'cloze', passage: { paragraphs: [
       { paragraphId: `block:${paperId}:cloze:1`, text: cloze },
@@ -57,14 +62,12 @@ const paper = (paperId, { visibility = 'public', tier = 'gaokao', passage = shar
 
 try {
   // ---- pure helpers ----
-  assert.equal(familyBase("didn't", known), null, 'did is not a headword in this vocabulary')
-  assert.equal(familyBase("It's", known), 'it')
-  assert.equal(familyBase('generally', known), 'general')
-  assert.equal(familyBase('researchers', known), 'research')
-  assert.equal(familyBase('observations', known), 'observe')
-  assert.equal(familyBase('negatively', known), 'negative')
-  assert.equal(familyBase('invasive', new Set(['vase'])), null, 'no prefix + derivation chains (invasive is not vase)')
-  assert.equal(familyBase('acupuncturist', known), null)
+  const kindOf = word => lexicon.classify(word).kind
+  assert.equal(kindOf("it's"), 'contraction')
+  assert.notEqual(kindOf('generally'), 'offList')
+  assert.notEqual(kindOf('observations'), 'offList')
+  assert.equal(kindOf('acupuncturists'), 'offList')
+  assert(lexicon.knownEntries.has('w:apple') && !lexicon.knownEntries.has('w:due') && !lexicon.knownEntries.has('w:acupuncturist'))
   assert.equal(Math.round(logDice(10, 10, 10) * 100) / 100, 14, 'logDice tops out at 14')
   console.log('ok insights helpers: family reduction, logDice')
 
@@ -88,15 +91,17 @@ try {
   index.setMeta('index_enabled', '1')
 
   // ---- passage difficulty ----
-  const difficulty = passageDifficulty(index, 'paper-gaokao-2025-a', { known, minTokens: 5 })
+  const difficulty = passageDifficulty(index, 'paper-gaokao-2025-a', { lexicon, minTokens: 5 })
   const reading = difficulty.passages.find(item => item.groupType === 'reading')
   assert(reading.offSyllabus.some(item => item.word === 'acupuncturist'), 'an entry outside the curriculum lists stays off-syllabus')
+  assert(reading.offSyllabus.some(item => item.word === 'due'), 'a textbook-only entry is still off-syllabus')
+  assert(!reading.offSyllabus.some(item => item.word === 'apple'), 'a compulsory-education list word counts as known')
   assert(!reading.offSyllabus.some(item => /^(it's|generally|students|research)$/u.test(item.word)), 'family members count as known')
   assert(reading.familyKnown.some(item => item.word === 'generally' && item.base === 'general'))
   assert.equal(reading.properNouns >= 1, true, 'mid-sentence capitalised words are proper nouns, not off-syllabus')
   assert(reading.coverage > reading.strictCoverage)
-  assert.equal(passageDifficulty(index, 'paper-mock-staff', { known, minTokens: 5 }), null, 'staff paper hidden from public')
-  assert(passageDifficulty(index, 'paper-mock-staff', { viewer: { staff: true }, known, minTokens: 5 }))
+  assert.equal(passageDifficulty(index, 'paper-mock-staff', { lexicon, minTokens: 5 }), null, 'staff paper hidden from public')
+  assert(passageDifficulty(index, 'paper-mock-staff', { viewer: { staff: true }, lexicon, minTokens: 5 }))
   console.log('ok passage difficulty: family known, proper nouns, staff visibility')
 
   // ---- collocations ----
@@ -177,11 +182,11 @@ try {
   await tick()
   const bandsBody = (await call('/api/paper-dictionary/group-difficulty', bandsContext)).body
   assert(bandsBody.bandVersion && typeof bandsBody.groups === 'object')
-  const direct = await groupDifficulties(index, { known, minTokens: 5 })
+  const direct = await groupDifficulties(index, { lexicon, minTokens: 5 })
   const readingBand = direct.groups['group:paper-gaokao-2025-a:reading-a']
   assert(readingBand && ['easy', 'medium', 'hard'].includes(readingBand.band) && readingBand.coverage > 0)
   assert(!Object.keys(direct.groups).some(id => id.includes('paper-mock-staff')), 'staff papers stay out of the public map')
-  assert(Object.keys((await groupDifficulties(index, { viewer: { staff: true }, known, minTokens: 5 })).groups).some(id => id.includes('paper-mock-staff')))
+  assert(Object.keys((await groupDifficulties(index, { viewer: { staff: true }, lexicon, minTokens: 5 })).groups).some(id => id.includes('paper-mock-staff')))
   const routeContext = { rootDir, otterIndex: index }
   const frequencyNow = async () => (await call('/api/paper-dictionary/entries/w:effect/collocations', routeContext)).body.frequency
   const beforeRemoval = await frequencyNow()

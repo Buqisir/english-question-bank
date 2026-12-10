@@ -3,6 +3,7 @@
 // （index.db 只读句柄，表见 docs/cuts/otter-index/contract.md），不写库、不调模型。
 // 可见范围沿用索引口径：软发布卷只给 viewer.staff；答案派生数据（选项对错、答案行）一律不用。
 
+import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { exampleSourceLabel } from './otter.mjs'
 
@@ -17,83 +18,28 @@ const visibleSql = viewer => viewer?.staff ? '1 = 1' : "p.visibility = 'public'"
 // ---------- 篇章词汇难度 ----------
 
 // 分界线 = 真题同题型篇章「词族算认识」覆盖率的四分位（上四分位以上为易，下四分位以下为难）。
-// 2026-12-10 用仓库里 34 份真题（阅读 129 篇、完形 33 篇、七选五 34 篇）实测得出，生产全库补录后重算换版本。
+// vocab-band-2（2026-12-10）：已知词口径换成判义线程 stray-2（义务教育词表算认识、教材词表不算、构词法共用
+// strayWord.mjs），用仓库里 34 份真题（阅读 129 篇、完形 33 篇、七选五 34 篇）重算。生产全库补录后再重算换版本。
 // 语法填空篇数不够（2 篇），暂不分档，只给数字。
 export const DIFFICULTY_BANDS = Object.freeze({
-  version: 'vocab-band-1',
-  basis: '真题四分位，2026-12-10 仓库样卷',
+  version: 'vocab-band-2',
+  basis: '真题四分位，2026-12-10 仓库样卷，已知词口径 stray-2',
   byGroupType: Object.freeze({
-    reading: Object.freeze({ easy: 0.963, hard: 0.925, median: 0.947 }),
-    cloze: Object.freeze({ easy: 0.978, hard: 0.951, median: 0.97 }),
-    sevenChoices: Object.freeze({ easy: 0.978, hard: 0.95, median: 0.97 }),
+    reading: Object.freeze({ easy: 0.983, hard: 0.949, median: 0.97 }),
+    cloze: Object.freeze({ easy: 0.99, hard: 0.968, median: 0.985 }),
+    sevenChoices: Object.freeze({ easy: 0.988, hard: 0.976, median: 0.984 }),
   }),
 })
 
-const INFLECTION = [['ies', 'y'], ['ied', 'y'], ['es', ''], ['s', ''], ['ed', ''], ['ed', 'e'], ['ing', ''], ['ing', 'e'],
-  ["'s", ''], ['’s', '']]
-// 只收常见、意义透明的派生词缀（规划线程建议：词缀白名单）。
-const DERIVATION = [['ily', 'y'], ['ally', 'al'], ['ically', 'ic'], ['ly', ''], ['iness', 'y'], ['ness', ''], ['ers', ''], ['ers', 'e'],
-  ['er', ''], ['er', 'e'], ['ors', ''], ['or', ''], ['ments', ''], ['ment', ''], ['ful', ''], ['less', ''], ['able', ''], ['able', 'e'],
-  ['ation', 'ate'], ['ation', 'e'], ['ation', ''], ['ions', 'e'], ['ions', ''], ['ion', 'e'], ['ion', ''], ['ity', 'e'],
-  ['ive', 'e'], ['ive', ''], ['ists', ''], ['ist', ''], ['al', ''], ['ial', 'y'], ['ic', ''], ['ics', ''], ['ism', ''],
-  ['ance', ''], ['ence', ''], ['ant', ''], ['ent', ''], ['ize', ''], ['ise', ''], ['en', ''], ['y', ''], ['ual', '']]
-const PREFIXES = ['un', 'in', 'im', 'dis', 're', 'mis', 'over', 'under', 'non']
-
-const CONTRACTION = /^(.+?)(?:'(?:s|re|ve|ll|d|m)|n't)$/u
-const PRONOUN_I = new Set(['i', "i'm", "i've", "i'll", "i'd"])
-
-const IRREGULAR = { did: 'do', does: 'do', was: 'be', were: 'be', is: 'be', are: 'be', has: 'have', had: 'have',
-  could: 'can', would: 'will', should: 'shall', might: 'may', wo: 'will', ca: 'can' }
-
-// 去一层词缀后的候选词干（含双写辅音还原）。
-function stems(word, rules) {
-  const out = []
-  for (const [suffix, replace] of rules) {
-    if (!word.endsWith(suffix)) continue
-    const stem = word.slice(0, -suffix.length)
-    out.push(stem + replace)
-    if (stem.length > 3 && stem.at(-1) === stem.at(-2)) out.push(stem.slice(0, -1))
-  }
-  return out.filter(stem => stem.length >= 3)
-}
-
-// 屈折一层 + 派生至多两层（observations → observation → observe，educational → education → educate）。
-function reduce(word, known, depth = 0) {
-  if (known.has(word)) return word
-  if (IRREGULAR[word] && known.has(IRREGULAR[word])) return IRREGULAR[word]
-  if (depth === 0) {
-    for (const stem of stems(word, INFLECTION)) {
-      const base = reduce(stem, known, 1)
-      if (base) return base
-    }
-  }
-  if (depth >= 3) return null
-  for (const stem of stems(word, DERIVATION)) {
-    const base = known.has(stem) ? stem : reduce(stem, known, depth + 1)
-    if (base) return base
-  }
-  return null
-}
-
 /**
- * 词形是否能还原到已知词条：缩写（it's、didn't）、屈折、白名单派生（至多两层）、常见前缀（去前缀后须是已知词
- * 或其屈折形式，防止 invasive → vase 这种拆错）。返回还原到的词头，找不到为 null。
+ * 篇章难度用的已知词口径，和判义线程同一套（shared/paper-dictionary/strayWord.mjs）：
+ * 已知词条 = lists 含 3000/3100 或 yiwuLists 非空（KNOWN_LISTS）；只有教材词表标记的 w: 词条和 x: 超纲词条不算。
+ * 不在任何词条里的游离词交给 createStrayClassifier：缩写、屈折、派生、合成算认识（词族），offList 算超纲。
+ * entries = readMatchEntries 的结果；lemmas = ecdict-lemmas.json 的 lemmas。
  */
-export function familyBase(fold, known) {
-  const word = fold.toLowerCase().replace(/’/gu, "'").replace(/^'+|'+$/gu, '')
-  if (known.has(word)) return word
-  if (PRONOUN_I.has(word)) return 'i'
-  const contraction = CONTRACTION.exec(word)
-  if (contraction) return reduce(contraction[1], known)
-  const bySuffix = reduce(word, known)
-  if (bySuffix) return bySuffix
-  for (const prefix of PREFIXES) {
-    if (!word.startsWith(prefix) || word.length - prefix.length < 4) continue
-    const rest = word.slice(prefix.length)
-    const base = known.has(rest) ? rest : stems(rest, INFLECTION).find(stem => known.has(stem))
-    if (base) return base
-  }
-  return null
+export function difficultyLexicon(entries, { lemmas = {} } = {}) {
+  const forms = knownWordForms(entries)
+  return { knownEntries: new Set(forms.values()), classify: createStrayClassifier({ known: forms, lemmas }), version: STRAY_CLASSIFIER_VERSION }
 }
 
 // 句首（前面只有引号、括号、空白）的大写词不算专名。
@@ -108,10 +54,10 @@ function bandFor(groupType, coverage) {
 }
 
 /**
- * 一份卷每篇正文的词汇画像。known = 课标词头集合（小写）。
+ * 一份卷每篇正文的词汇画像。lexicon = difficultyLexicon(...)（已知词口径同判义线程 stray-2）。
  * 分母：正文里的英文词，去掉句中大写的专名和带数字的词。认识 = 命中课标词条；词族 = 能还原到课标词；其余为超纲。
  */
-export function passageDifficulty(index, paperId, { viewer, known, minTokens = 60 } = {}) {
+export function passageDifficulty(index, paperId, { viewer, lexicon, minTokens = 60 } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
   const paper = db.prepare(`SELECT p.paper_id, p.tier FROM paper_index p WHERE p.paper_id = ? AND p.status = 'indexed' AND ${visibleSql(viewer)}`)
@@ -130,26 +76,21 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
     group.keys.add(block.block_key)
     group.sentences += Math.max(1, splitSentences(block.text).length)
   }
-  const hitWords = db.prepare(`SELECT o.block_key, COUNT(*) AS n FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word' AND e.lists_json <> '[]' AND e.out_of_syllabus = 0
+  // 每篇正文里命中的单词词条：已知词条（lexicon.knownEntries）算认识；其余（只有教材词表标记的 w:、超纲 x:、
+  // 判成超纲的词条）算超纲，进分母不算覆盖，不能因为有了词条就从分母里消失。歧义的候选组只数一次。
+  const hits = db.prepare(`SELECT o.block_key, o.entry_id, e.headword, e.out_of_syllabus, COUNT(*) AS n
+    FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
+    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word'
       AND (o.ambiguous = 0 OR o.id = (SELECT MIN(id) FROM occurrence c WHERE c.paper_id = o.paper_id AND c.candidate_group = o.candidate_group))
-    GROUP BY o.block_key`).all(paperId)
-  const byBlock = new Map(hitWords.map(row => [row.block_key, row.n]))
-  // 有词条但不在课标词表里的词（超纲词条 x:、词表外的词头）算超纲，进分母不算覆盖；不能因为有了词条就从分母里消失。
-  const offEntries = db.prepare(`SELECT o.block_key, e.headword, COUNT(*) AS n FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word' AND (e.lists_json = '[]' OR e.out_of_syllabus = 1)
-      AND (o.ambiguous = 0 OR o.id = (SELECT MIN(id) FROM occurrence c WHERE c.paper_id = o.paper_id AND c.candidate_group = o.candidate_group))
-    GROUP BY o.block_key, e.headword`).all(paperId)
+    GROUP BY o.block_key, o.entry_id`).all(paperId)
   const strays = db.prepare('SELECT block_key, surface, fold, sentence_start, start_cp FROM stray_word WHERE paper_id = ?').all(paperId)
   const blockText = new Map(blocks.map(block => [block.block_key, block.text]))
-  for (const group of groups.values()) {
-    for (const key of group.keys) group.known += byBlock.get(key) ?? 0
-  }
   const groupOf = new Map()
   for (const group of groups.values()) for (const key of group.keys) groupOf.set(key, group)
-  for (const row of offEntries) {
+  for (const row of hits) {
     const group = groupOf.get(row.block_key)
     if (!group) continue
+    if (lexicon.knownEntries.has(row.entry_id) && !row.out_of_syllabus) { group.known += row.n; continue }
     const word = String(row.headword).toLowerCase()
     group.off.set(word, (group.off.get(word) ?? 0) + row.n)
   }
@@ -157,11 +98,16 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
     const group = groupOf.get(stray.block_key)
     if (!group || !/^[A-Za-z][A-Za-z'’-]*$/u.test(stray.fold)) continue
     if (/^\p{Lu}/u.test(stray.surface) && !sentenceInitial(blockText.get(stray.block_key) ?? '', stray)) { group.proper++; continue }
-    const base = familyBase(stray.fold, known)
-    const bucket = base ? group.familyWords : group.off
-    const key = base ? `${stray.fold}→${base}` : stray.fold
-    bucket.set(key, (bucket.get(key) ?? 0) + 1)
-    if (base) group.family++
+    const result = lexicon.classify(stray.fold.toLowerCase().replace(/’/gu, "'"))
+    if (result.kind === 'offList') {
+      const word = result.lemma || stray.fold
+      group.off.set(word, (group.off.get(word) ?? 0) + 1)
+      continue
+    }
+    const base = String(result.base ?? '').replace(/^[a-z]:/u, '')
+    const key = `${stray.fold}→${base}`
+    group.familyWords.set(key, (group.familyWords.get(key) ?? 0) + 1)
+    group.family++
   }
   const passages = []
   for (const group of groups.values()) {
@@ -186,27 +132,27 @@ export function passageDifficulty(index, paperId, { viewer, known, minTokens = 6
  * 全部可见卷的每篇难度，按 groupId 取（找题「词汇 易/中/难」筛选、题组详情标签用）。
  * 只给有档位的题型（阅读、完形、七选五）；篇幅不够 minTokens 的篇不出。异步分批算。
  */
-export async function groupDifficulties(index, { viewer, known, minTokens = 60, pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
+export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60, pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
   const papers = db.prepare(`SELECT p.paper_id FROM paper_index p WHERE p.status = 'indexed' AND ${visibleSql(viewer)}`).all()
   const groups = {}
   // 一卷一算，卷与卷之间让出事件循环：生产单进程，全量同步算会卡住全站。
   for (const { paper_id: paperId } of papers) {
-    for (const passage of passageDifficulty(index, paperId, { viewer, known, minTokens })?.passages ?? []) {
+    for (const passage of passageDifficulty(index, paperId, { viewer, lexicon, minTokens })?.passages ?? []) {
       if (passage.band) groups[passage.groupId] = { coverage: passage.coverage, band: passage.band }
     }
     await pause()
   }
-  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, groups }
+  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, groups }
 }
 
 /** 用真题重新算四分位分界线（补录后跑一次，结果写回 DIFFICULTY_BANDS 并换版本号）。 */
-export function calibrateBands(index, { known } = {}) {
+export function calibrateBands(index, { lexicon } = {}) {
   const papers = index.db.prepare("SELECT paper_id FROM paper_index WHERE tier = 'gaokao' AND status = 'indexed' AND visibility = 'public'").all()
   const byType = {}
   for (const { paper_id: paperId } of papers) {
-    for (const passage of passageDifficulty(index, paperId, { viewer: null, known, minTokens: 80 })?.passages ?? []) {
+    for (const passage of passageDifficulty(index, paperId, { viewer: null, lexicon, minTokens: 80 })?.passages ?? []) {
       (byType[passage.groupType] ??= []).push(passage.coverage)
     }
   }

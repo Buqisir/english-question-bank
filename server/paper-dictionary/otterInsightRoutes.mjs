@@ -9,7 +9,7 @@ import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { readMatchEntries, sentenceTextSha } from './otterIndexer.mjs'
-import { clozeCoOptions, collocations, groupDifficulties, heardSentences, passageDifficulty, phraseSpans } from './otterInsights.mjs'
+import { clozeCoOptions, collocations, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans } from './otterInsights.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 
 const ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/u
@@ -41,10 +41,13 @@ function createEntryMeta(rootDir) {
         }
       } catch { /* 缺文件当无词性 */ }
     }
-    const known = new Set([...entries.values()].filter(entry => entry.kind === 'word' && entry.lists.length)
-      .map(entry => entry.headword.toLowerCase()))
+    let lemmas = {}
+    try {
+      lemmas = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas ?? {}
+    } catch { /* 没有词形表时只按规则还原（单测、本地缺数据） */ }
+    const lexicon = difficultyLexicon(entries, { lemmas })
     const phrases = phraseSpans([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.headword).concat(senseText))
-    cached = { entries, known, phrases, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
+    cached = { entries, lexicon, phrases, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
     return cached
   }
 }
@@ -131,7 +134,7 @@ export function createOtterInsightRoutes() {
     const slot = bands.get(key) ?? { stamp: null, value: null, running: null }
     bands.set(key, slot)
     if (slot.stamp !== stamp && !slot.running) {
-      slot.running = groupDifficulties(context.otterIndex, { viewer, known: meta.known })
+      slot.running = groupDifficulties(context.otterIndex, { viewer, lexicon: meta.lexicon })
         .then(value => { if (value) Object.assign(slot, { stamp, value }) })
         .catch(() => {})
         .finally(() => { slot.running = null })
@@ -158,7 +161,7 @@ export function createOtterInsightRoutes() {
     defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/difficulty$/, guard(({ response, match, context, viewer, meta }) => {
       const paperId = decode(match[1])
       if (!ID.test(paperId)) return send(response, 400, { error: 'paperId 格式不对' })
-      const result = passageDifficulty(context.otterIndex, paperId, { viewer, known: meta.known })
+      const result = passageDifficulty(context.otterIndex, paperId, { viewer, lexicon: meta.lexicon })
       send(response, result ? 200 : 404, result ?? { error: '没有这份卷的索引' })
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer, meta }) => {
