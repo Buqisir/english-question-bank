@@ -31,7 +31,7 @@ CREATE INDEX IF NOT EXISTS fp_unit ON fp (unit_id);
 // 精排后至少要这么高的包含度（查询片段里有多大比例在这一篇里出现）才算找到。
 export const MIN_CONTAINMENT = 0.5
 const MAX_QUERY_WORDS = 400
-const CANDIDATE_UNITS = 80
+const CANDIDATE_UNITS = 200
 const MAX_CLUSTERS = 5
 const MAX_SOURCES = 30
 const SNIPPET_CHARS = 240
@@ -55,6 +55,7 @@ export function openPassageLocateIndex({ filePath, readOnly = false, now = () =>
         const put = db.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
         put.run('schema_version', PASSAGE_LOCATE_SCHEMA)
         put.run('normalizer', PASSAGE_LOCATE_NORMALIZER_VERSION)
+        put.run('complete', '0')
         db.exec('COMMIT')
       } catch (error) {
         db.exec('ROLLBACK')
@@ -143,9 +144,8 @@ export function openPassageLocateIndex({ filePath, readOnly = false, now = () =>
         sql('DELETE FROM paper WHERE paper_id = ?').run(paperId)
       })
     },
-    hasPapers() {
-      return Boolean(sql("SELECT 1 AS ok FROM paper WHERE status = 'ready' LIMIT 1").get())
-    },
+    // 一次完整对账跑完才算建好（meta.complete = 1）；首建或整库重建期间前端照旧走原找题。
+    get complete() { return meta('complete') === '1' },
     counts() {
       return {
         papers: sql("SELECT COUNT(*) AS n FROM paper WHERE status = 'ready'").get().n,
@@ -186,8 +186,11 @@ function locate(sql, text, canRead) {
   for (const row of unitRows) {
     const ref = { paperId: row.paper_id, versionName: row.version_name, publicationDigest: row.publication_digest,
       visibility: row.visibility }
-    if (!readable.has(row.paper_id)) readable.set(row.paper_id, Boolean(canRead(ref)))
-    if (!readable.get(row.paper_id)) continue
+    // canRead 返回读者此刻读到的那一行（至少带 visibility）或 false；「未公开」标签照读者此刻的行，不照侧库。
+    if (!readable.has(row.paper_id)) readable.set(row.paper_id, canRead(ref) || null)
+    const live = readable.get(row.paper_id)
+    if (!live) continue
+    row.visibility = live === true ? row.visibility : (live.visibility === 'public' ? 'public' : 'staff')
     const docShingles = new Set(shingleHashes(row.words.split(' ')))
     const matched = new Set()
     queryShingles.forEach((hash, index) => { if (docShingles.has(hash)) matched.add(index) })

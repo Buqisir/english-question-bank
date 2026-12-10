@@ -10,6 +10,7 @@ import { openPassageLocateIndex, passageLocateIndexPath } from './passageLocateI
 // 默认关：QUESTION_BANK_PASSAGE_LOCATE_ENABLED=1 才建库和对外查询（Owner 点头后由部署环境打开）。
 const BLANK = /__\s*(\d{1,3})\s*__/gu
 const FILLED_FAMILIES = new Set(['grammarFill', 'cloze', 'sevenChoices'])
+const REBUILD_THRESHOLD = 20
 
 function firstAlternative(answer) {
   return String(answer ?? '').split(/\s*(?:\/|／|;|；|\bor\b)\s*/u)[0].trim()
@@ -114,6 +115,8 @@ export function createPassageLocateService({
       }
       return !same || have.visibility !== (ref.visibility === 'public' ? 'public' : 'staff')
     })
+    // 一次要建很多套（首建、整库重建、大批发布）时先标成没建好，跑完再标回来。
+    if (todo.length > REBUILD_THRESHOLD) target.setMeta('complete', '0')
     for (const ref of todo) {
       try {
         const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref)
@@ -132,6 +135,7 @@ export function createPassageLocateService({
       }
       await sleep(pauseMs)
     }
+    target.setMeta('complete', '1')
     lastRun = { at: new Date(started).toISOString(), ms: now() - started, ...result }
     if (result.indexed || result.removed || result.failed) logger.info?.(`[passage-locate] ${JSON.stringify(lastRun)}`)
     return result
@@ -170,14 +174,14 @@ export function createPassageLocateService({
       if (!enabled) return { state: 'disabled' }
       const target = current()
       const counts = target.counts()
-      return { state: counts.papers ? 'ready' : 'building', building: Boolean(running), ...counts, lastRun }
+      return { state: target.complete ? 'ready' : 'building', building: Boolean(running), ...counts, lastRun }
     },
     // canRead(ref) 决定这位读者能不能看到这套卷（全站同一读者规则，且必须是当前发布版本）。
     locate(text, { canRead }) {
       if (!enabled) return { state: 'disabled', results: [] }
       const target = current()
       const located = target.locate(text, { canRead })
-      return { state: target.hasPapers() ? 'ready' : 'building', ...located }
+      return { state: target.complete ? 'ready' : 'building', ...located }
     },
     schedule,
     reconcile: run,

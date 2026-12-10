@@ -153,9 +153,10 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
       clearExpansion()
       try {
         if (locate) {
-          const located = await (input.locateOverride || locatePassage)(trimmed)
+          // 找原卷接口出错（限速、侧库打不开）时不挡住找题：照旧走原来的找题。
+          const located = await (input.locateOverride || locatePassage)(trimmed).catch(() => null)
           if (requestId !== searchRequestRef.current) return
-          if (shouldUsePassageLocate(located)) {
+          if (located && shouldUsePassageLocate(located)) {
             setState({ kind: 'results', mode: 'locate', hits: passageLocateHits(located, latestGroupById), assistantMessage: '',
               query: trimmed, usedFallback: false })
             return
