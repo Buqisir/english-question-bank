@@ -235,6 +235,26 @@ if (process.argv.includes('--pdf') || process.env.CI) {
       result.pageCount === pagesPerCopy * 3 && bytes.subarray(0, 5).toString() === '%PDF-', `${result.pageCount} vs ${pagesPerCopy * 3}`)
     check('real print: both the hand face and the serif face are embedded',
       /FontName\s*\/[A-Z]{6}\+[^\s/]*Hengshui/i.test(bytes.toString('latin1')) || bytes.toString('latin1').includes('Hengshui'), 'no Hengshui font in PDF')
+    // Every input word must reach the page: a long passage wraps and flows
+    // onto further pages instead of being cut (planning thread 12-10).
+    const longPassage = Array.from({ length: 50 }, (_, index) => `Sentence ${index + 1} keeps the festival invitation going without losing words.`).join(' ')
+    const longRecipe = recipe('长段落', [{ id: 'b1', source: { kind: 'input' }, text: longPassage, layout: 'trace', rule: 'four', size: 'large', ink: 'grey' }])
+    check('the long passage is within the validator limit (over-limit text is refused, never cut)', validateCopybookRecipe(longRecipe).ok
+      && !validateCopybookRecipe(recipe('超长', [{ ...longRecipe.blocks[0], text: `${longPassage} ${longPassage}` }])).ok)
+    const long = await buildCopybookPdf({ recipe: validateCopybookRecipe(longRecipe).recipe, students: [] })
+    const placed = layoutCopybook(longRecipe).pages.flatMap(page => page.items.filter(item => item.type === 'hand').map(item => item.text)).join(' ')
+    const words = longPassage.split(/\s+/)
+    let pdfText = null
+    try {
+      const { execFileSync } = await import('node:child_process')
+      pdfText = execFileSync('pdftotext', ['-', '-'], { input: Buffer.from(long.pdfBytes), encoding: 'utf8' })
+    } catch { pdfText = null }
+    const squash = value => value.replace(/\s+/g, ' ')
+    check('a long passage flows onto more pages and every word is placed',
+      long.pageCount > 1 && squash(placed) === squash(longPassage), `${long.pageCount} pages`)
+    check(pdfText === null ? 'PDF text layer check skipped (no pdftotext)' : 'every input word is in the PDF text layer',
+      pdfText === null || words.every(word => squash(pdfText).includes(word)),
+      words.filter(word => !squash(pdfText || '').includes(word)).slice(0, 5).join(' '))
     if (process.env.COPYBOOK_PDF_OUT) {
       const { writeFileSync } = await import('node:fs')
       writeFileSync(process.env.COPYBOOK_PDF_OUT, bytes)
