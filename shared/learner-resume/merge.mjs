@@ -9,9 +9,8 @@
 //  value 只放选项 id，不放题干或原文。listening-answer 可以整个下线，只留 recent-group。
 
 export const LEARNER_RESUME_KINDS = Object.freeze(['recent-group', 'listening-answer'])
+/** 页面本机最多留几条最近打开；服务器删行的上限和保留天数在 server/user-data/learnerResume.mjs（受持久化审查）。 */
 export const RECENT_GROUP_CAP = 12
-export const LISTENING_ANSWER_CAP = 500
-export const LISTENING_ANSWER_TTL_DAYS = 90
 export const MAX_BATCH_ITEMS = 50
 export const MAX_VALUE_BYTES = 1024
 /** 客户端时间最多比服务器超前这么多，再多按服务器时间算。 */
