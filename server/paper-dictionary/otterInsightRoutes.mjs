@@ -106,9 +106,9 @@ function indexFingerprint(db) {
   return [papers.n, papers.len, papers.at, senses.n, senses.at].join('|')
 }
 
-// 全量分档在生产 106 份卷上约 10–20 秒（后台、一卷一让），索引戳每次判义、进卷都会变，
-// 有旧结果时至少隔这么久才重算一次；词汇覆盖率不随判义变，旧结果照常给。
-export const GROUP_BANDS_MIN_INTERVAL_MS = 10 * 60 * 1000
+// 分档按卷缓存（paperBands），索引戳变了也只重算换了版本的卷。索引戳每批判义都会变，
+// 有旧结果时至少隔这么久才再走一遍（只是兜底，一遍通常只读卷表）。
+export const GROUP_BANDS_MIN_INTERVAL_MS = 60 * 1000
 
 export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinIntervalMs = GROUP_BANDS_MIN_INTERVAL_MS,
   computeBands = groupDifficulties } = {}) {
@@ -133,6 +133,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
   // 全库每篇难度：后台分批算（卷间让出事件循环），算完整体换上。索引戳变了照旧先给旧值；从没算完过时回 503，
   // 前端按「这个维度不出现」处理。并发请求共用同一个进行中的计算。
   const bands = new Map()
+  const paperBands = new Map()
   const groupBands = (context, viewer, meta) => {
     const key = viewer.staff ? 'staff' : 'public'
     const stamp = indexStamp(context.otterIndex)
@@ -141,7 +142,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     const due = slot.value === null || now() - slot.startedAt >= bandsMinIntervalMs
     if (slot.stamp !== stamp && !slot.running && due) {
       slot.startedAt = now()
-      slot.running = computeBands(context.otterIndex, { viewer, lexicon: meta.lexicon })
+      slot.running = computeBands(context.otterIndex, { viewer, lexicon: meta.lexicon, cache: paperBands })
         .then(value => { if (value) Object.assign(slot, { stamp, value }) })
         .catch(() => {})
         .finally(() => { slot.running = null })
