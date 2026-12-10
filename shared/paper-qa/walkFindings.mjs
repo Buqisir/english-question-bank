@@ -29,6 +29,11 @@ const ROUTES = [
   ['A1.', 1, 'answer'],
   ['P6.', 2, 'repair'], // date split across a table cell: source structure
   ['P', 5, 'code-ticket'], // PDF pagination and layout
+  // Member reports (lib-member-reports.mjs memberReportRows), merged in before each repair round.
+  ['M1.member-answer', 1, 'answer'],
+  ['M1.member-layout', 8, 'owner'], // renderer or paper: a person decides
+  ['M1.member-audio', 3, 'repair'],
+  ['M1.member-', 1, 'repair'], // text, analysis
   ['D1.', 7, 'repair'], // group card gist left as its slot key: rerun the keyword/gist step
   ['L1.', 3, 'repair'], // listening clip head: re-cut
   ['L2.', 3, 'repair'],
