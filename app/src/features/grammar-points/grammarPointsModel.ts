@@ -1,69 +1,88 @@
 /**
- * 语法考点视图的纯函数：考点分组、路线并「其他」、前端筛选、题面拼字。不碰 React 和网络。
+ * 语法考点视图的纯函数：层级节点和 URL、手机逐层、前端筛选、出处。层级本身在 shared/grammar-single-blank/hierarchy.mjs。不碰 React 和网络。
  */
 import {
-  GRAMMAR_FACET_GROUPS,
   GRAMMAR_FACETS,
   grammarFacetLabel,
   grammarRouteLabel,
   grammarRoutesOf,
 } from '../../../../shared/grammar-single-blank/labels.mjs'
-import type { GrammarBlankItem, GrammarFacetCount } from '../../services/grammarSingleBlank.ts'
+import {
+  findGrammarNode,
+  nonFiniteRoleOf,
+  type GrammarTreeNode,
+} from '../../../../shared/grammar-single-blank/hierarchy.mjs'
+import type { GrammarBlankItem } from '../../services/grammarSingleBlank.ts'
 import { paperHeadline } from '../../concierge/paperHeadline.ts'
 import { shortPaperName } from '../../concierge/paperShortName.ts'
 
-/** 路线层只单列题数够的（规划线程 12-10 定：每条不少于 5 道），不够的并进「其他」。 */
-export const ROUTE_MIN_ITEMS = 5
-export const OTHER_ROUTE = 'other'
 /** 手机「现在练」一组最多几道（规划线程 12-10 定 10）。 */
 export const PRACTICE_SET_SIZE = 10
 /** 一张练习纸最多几道（answers 批量接口上限 50）。 */
 export const SHEET_MAX_ITEMS = 50
 
-export type FacetGroupView = {
-  key: string
-  label: string
-  facets: Array<{ facetKey: string; label: string; count: number }>
+/** 树里默认展开到第二层：第一层（有提示词 / 无提示词）都开着。 */
+export function defaultExpanded(tree: readonly GrammarTreeNode[]): Set<string> {
+  return new Set(tree.map(node => node.id))
 }
 
-export function facetGroups(counts: GrammarFacetCount[]): FacetGroupView[] {
-  const byKey = new Map(counts.map((entry) => [entry.facetKey, entry.count]))
-  return GRAMMAR_FACET_GROUPS.map((group) => ({
-    key: group.key,
-    label: group.label,
-    facets: GRAMMAR_FACETS
-      .filter((facet) => facet.group === group.key && (byKey.get(facet.facetKey) ?? 0) > 0)
-      .map((facet) => ({ facetKey: facet.facetKey, label: facet.label, count: byKey.get(facet.facetKey) ?? 0 })),
-  })).filter((group) => group.facets.length > 0)
-}
-
-export type RouteView = { route: string; label: string; count: number }
-
-/** 一个考点的路线层：够数的按表里的顺序单列，其余（含没标路线的）并成「其他」放最后。够数的不到两条时不分层。 */
-export function routeViews(facetKey: string, items: GrammarBlankItem[]): RouteView[] {
-  const counts = new Map<string, number>()
-  for (const item of items) {
-    const key = item.route ?? OTHER_ROUTE
-    counts.set(key, (counts.get(key) ?? 0) + 1)
+/** 讲评栏「同考点的空」等老链接只带 facet / route：换成树里的节点 id（路线没单列就停在考点或成分上）。 */
+export function resolveLegacyNode(tree: readonly GrammarTreeNode[], facetKey: string | null, route: string | null): string | null {
+  if (!facetKey) return null
+  const facet = findGrammarNode(tree, facetKey)
+  if (!facet) return null
+  if (!route) return facetKey
+  const stack = [...facet.node.children]
+  while (stack.length) {
+    const node = stack.pop()!
+    if (node.kind === 'route' && node.route === route) return node.id
+    stack.push(...node.children)
   }
-  const order = grammarRoutesOf(facetKey)
-  const rank = (route: string) => {
-    const at = order.indexOf(route)
-    return at < 0 ? order.length : at
-  }
-  const big = [...counts].filter(([route, count]) => route !== OTHER_ROUTE && count >= ROUTE_MIN_ITEMS)
-    .sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1])
-  const otherCount = items.length - big.reduce((sum, [, count]) => sum + count, 0)
-  const views = big.map(([route, count]) => ({ route, label: grammarRouteLabel(facetKey, route), count }))
-  if (otherCount > 0 && views.length > 0) views.push({ route: OTHER_ROUTE, label: '其他', count: otherCount })
-  // 单列的路线不到两条（只有「某路线 + 其他」）就不分层：层级只在真能分开时才出现（规划线程 12-10 验收意见）。
-  return big.length >= 2 ? views : []
+  const role = nonFiniteRoleOf(route)
+  if (role && findGrammarNode(tree, `${facetKey}~${role}`)) return `${facetKey}~${role}`
+  return facetKey
 }
 
-export function inRoute(item: GrammarBlankItem, route: string | null, routes: RouteView[]): boolean {
-  if (!route || routes.length === 0) return true
-  if (route !== OTHER_ROUTE) return item.route === route
-  return !routes.some((view) => view.route !== OTHER_ROUTE && view.route === item.route)
+/** 手机上这一层是「往下点的列表」还是「题目列表」：大类、下面还分成分的考点是列表；其余是题目（路线做成胶囊）。 */
+export function phoneScreen(node: GrammarTreeNode | null): 'root' | 'list' | 'items' {
+  if (!node) return 'root'
+  if (node.kind === 'category') return 'list'
+  if (node.kind === 'facet' && node.children.some(child => child.kind === 'role')) return 'list'
+  return 'items'
+}
+
+/** 手机题目页顶上的路线胶囊：在路线上时给它的兄弟，在考点 / 成分上时给它下面的路线。 */
+export function routeChipsFor(found: { node: GrammarTreeNode; path: GrammarTreeNode[] } | null): { owner: GrammarTreeNode; routes: GrammarTreeNode[] } | null {
+  if (!found) return null
+  const owner = found.node.kind === 'route' ? found.path.at(-2) : found.node
+  if (!owner) return null
+  const routes = owner.children.filter(child => child.kind === 'route')
+  return routes.length ? { owner, routes } : null
+}
+
+/** 右侧标题的完整路径：「有提示词 / 动词 / 非谓语动词 / 作状语」。 */
+export function pathLabels(path: readonly GrammarTreeNode[]): string[] {
+  return path.map(node => node.label)
+}
+
+/** 题目行上的路线小标签：只给叫法表里有的（没叫法的英文键不露）。 */
+export function routeTag(item: GrammarBlankItem): string | null {
+  if (!item.route || !grammarRoutesOf(item.facetKey).includes(item.route)) return null
+  return grammarRouteLabel(item.facetKey, item.route)
+}
+
+/** 并发拉几个考点的题（选上层 = 它下面全部考点），一次最多 4 个请求。 */
+export async function mapLimited<T, R>(list: readonly T[], limit: number, task: (value: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(list.length)
+  let next = 0
+  async function worker() {
+    while (next < list.length) {
+      const at = next++
+      out[at] = await task(list[at])
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, worker))
+  return out
 }
 
 export type SourceFilter = 'all' | 'real' | 'mock'
@@ -129,10 +148,6 @@ export function sheetOrder(items: GrammarBlankItem[]): GrammarBlankItem[] {
   return [...items].sort((a, b) => (facetRank.get(a.facetKey) ?? 99) - (facetRank.get(b.facetKey) ?? 99)
     || Number(primary(b)?.real) - Number(primary(a)?.real)
     || (primary(b)?.year ?? 0) - (primary(a)?.year ?? 0))
-}
-
-export function facetTitle(facetKey: string | null): string {
-  return facetKey ? grammarFacetLabel(facetKey) : '语法考点'
 }
 
 export { grammarFacetLabel, grammarRouteLabel }

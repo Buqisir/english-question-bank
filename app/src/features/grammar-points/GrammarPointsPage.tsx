@@ -1,15 +1,19 @@
 /**
  * 找题页「语法考点」视图（规格「语法单空题库与两个入口」入口一，线程 B）。
  *
- * 电脑：左栏考点（有提示词 / 无提示词两组，每行带题数；选中的考点下面展开判断路线），右边是这个考点的单空小题，
- * 一行一道，行首勾选；吸底条「做成练习纸」「清空」。
- * 手机：第一屏是考点列表，点进去是题目列表，路线是一排筛选胶囊；吸底条「现在练」——当场做一组（最多 10 道），
- * 对答案后给答案、思考点（解析 + 依据词标亮），不记作答、不显示正确率（规划线程 12-10 定）。
+ * 层级（Owner 12-10 定，定义在 shared/grammar-single-blank/hierarchy.mjs）：有提示词 / 无提示词 → 大类 → 考点 →
+ * （非谓语多一层成分）→ 判断路线。任何一层都能点选，点上层 = 选它下面全部；每层带题数；0 道的不显示；
+ * 路线不少于 5 道才单列，其余并「其他」。所选节点在地址里（?node=），刷新、分享后还在。
  *
- * 只用共享组件：RowList / Row、Checkbox、ChipToggle、Chip、StickyActionBar、Button、SelectField、Notice、EmptyState、Skeleton。
+ * 电脑：左栏共享 TreeNav（默认展开到第二层，选中项自动展开上级），右边是所选节点下的单空小题，一行一道，行首勾选；
+ *   标题给完整路径；吸底条「做成练习纸」「清空」。
+ * 手机：不用树，逐层进入的列表（点大类进考点，点考点进成分 / 题目），题目页顶上路线是一排胶囊；顶栏返回上一层。
+ *   吸底条「现在练」：当场做一组（最多 10 道），对答案后先提示、再给答案和思考点，不记作答、不出正确率。
+ *
+ * 只用共享组件：TreeNav、RowList / Row、Checkbox、ChipToggle、Chip、StickyActionBar、Button、SelectField、Notice、EmptyState、Skeleton。
  * 一期不放「收进题本」（通用题本还没建）和「没练过的」（单空题还没有作答记录）。
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
@@ -20,6 +24,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { Row, RowList } from '../../shared-ui/Row.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
+import { TreeNav, type TreeNavNode } from '../../shared-ui/TreeNav.tsx'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { describeError } from '../shared/errorCopy.ts'
 import {
@@ -28,20 +33,31 @@ import {
   type GrammarBlankItem,
   type GrammarFacetCount,
 } from '../../services/grammarSingleBlank.ts'
+import {
+  buildGrammarTree,
+  facetKeysUnder,
+  findGrammarNode,
+  itemInGrammarNode,
+  type GrammarTreeNode,
+} from '../../../../shared/grammar-single-blank/hierarchy.mjs'
 import { GrammarBlankStem } from './GrammarBlankStem.tsx'
 import { GrammarPracticeSet } from './GrammarPracticeSet.tsx'
 import { GrammarSheetPreview } from './GrammarSheetPreview.tsx'
 import {
   DEFAULT_FILTERS,
   PRACTICE_SET_SIZE,
-  sampleItems,
   SHEET_MAX_ITEMS,
-  facetGroups,
-  facetTitle,
+  defaultExpanded,
+  grammarFacetLabel,
   hasMock,
-  inRoute,
+  mapLimited,
   matchesFilters,
-  routeViews,
+  pathLabels,
+  phoneScreen,
+  resolveLegacyNode,
+  routeChipsFor,
+  routeTag,
+  sampleItems,
   sheetOrder,
   sourceLine,
   yearsOf,
@@ -52,33 +68,25 @@ import './grammarPoints.css'
 
 type Props = {
   shellNav: AppTopbarNav
-  facetKey: string | null
-  route: string | null
-  onNavigate: (facetKey: string | null, route: string | null) => void
+  /** 所选节点（?node=）。 */
+  nodeId: string | null
+  /** 老链接（讲评栏「同考点的空」）只带 facet / route，进来后换成节点 id。 */
+  legacyFacet: string | null
+  legacyRoute: string | null
+  onNavigate: (nodeId: string | null, replace?: boolean) => void
   onBack: () => void
 }
 
-/** 一个考点一行；选中的那行下面挂它的判断路线（同一个 <li> 里，读屏读作这一项的下一层）。 */
-function FacetRow({ label, count, current, onSelect, children }: {
-  label: string; count: number; current: boolean; onSelect: () => void; children?: ReactNode
-}) {
-  return (
-    <li className="gp-facet-item" data-current={current ? '' : undefined}>
-      <Row as="div" padding="dense" size="sm" className="gp-facet-row" aria-current={current ? 'true' : undefined}
-        action={{ kind: 'button', label: `${label}，${count} 道`, onClick: onSelect }}>
-        <span className="gp-facet-name">{label}</span>
-        <span className="gp-count">{count}</span>
-      </Row>
-      {children}
-    </li>
-  )
+function toTreeNav(nodes: readonly GrammarTreeNode[]): TreeNavNode[] {
+  return nodes.map(node => ({ key: node.id, label: node.label, count: node.count, children: toTreeNav(node.children) }))
 }
 
 type Load<T> = { state: 'pending' } | { state: 'error'; message: string } | { state: 'ready'; value: T }
 
-export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBack }: Props): ReactNode {
+export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, onNavigate, onBack }: Props): ReactNode {
   const [facets, setFacets] = useState<Load<GrammarFacetCount[]>>({ state: 'pending' })
-  const [items, setItems] = useState<Load<GrammarBlankItem[]> | null>(null)
+  // 每个考点的题各拉一次、留着：在层级里上下点不重复请求。
+  const [facetItems, setFacetItems] = useState<Map<string, Load<GrammarBlankItem[]>>>(() => new Map())
   const [attempt, setAttempt] = useState(0)
   const [filters, setFilters] = useState<ItemFilters>(DEFAULT_FILTERS)
   // 勾选跨考点保留：老师可以从几个考点各挑几道拼一张纸。
@@ -86,11 +94,7 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
   // 现在练：pool 是这一轮的题源，mode 定「再来一组」怎么取——这一类就重新随机抽，已选的就按顺序取下一组。
   const [practice, setPractice] = useState<{ items: GrammarBlankItem[]; pool: GrammarBlankItem[]; mode: 'random' | 'picked'; next: number } | null>(null)
   const [preview, setPreview] = useState(false)
-  const listTop = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    document.title = `${facetTitle(facetKey)} · 语法考点`
-  }, [facetKey])
+  const [expanded, setExpanded] = useState<Set<string> | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -100,28 +104,82 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
     return () => { alive = false }
   }, [attempt])
 
-  useEffect(() => {
-    if (!facetKey) { setItems(null); return }
-    const controller = new AbortController()
-    setItems({ state: 'pending' })
-    setFilters(DEFAULT_FILTERS)
-    fetchGrammarItemsOfFacet(facetKey, controller.signal)
-      .then((value) => setItems({ state: 'ready', value }))
-      .catch((error) => {
-        if (!controller.signal.aborted) setItems({ state: 'error', message: describeError('加载题目', error) })
-      })
-    return () => controller.abort()
-  }, [facetKey, attempt])
+  const tree = useMemo(() => facets.state === 'ready' ? buildGrammarTree(facets.value) : [], [facets])
+  const treeNav = useMemo(() => toTreeNav(tree), [tree])
+  const found = useMemo(() => findGrammarNode(tree, nodeId), [tree, nodeId])
+  const node = found?.node ?? null
+  const path = useMemo(() => found?.path ?? [], [found])
 
-  const groups = useMemo(() => facets.state === 'ready' ? facetGroups(facets.value) : [], [facets])
-  const facetItems = useMemo(() => items?.state === 'ready' ? items.value : [], [items])
-  const routes = useMemo(() => facetKey ? routeViews(facetKey, facetItems) : [], [facetKey, facetItems])
-  const visible = facetItems.filter((item) => inRoute(item, route, routes) && matchesFilters(item, filters))
-  const years = useMemo(() => yearsOf(facetItems), [facetItems])
-  const showSource = hasMock(facetItems)
+  // 老链接换成节点；地址里的节点不在树上（题数变 0 了）就回到首层。
+  useEffect(() => {
+    if (facets.state !== 'ready') return
+    if (!nodeId && legacyFacet) onNavigate(resolveLegacyNode(tree, legacyFacet, legacyRoute), true)
+    else if (nodeId && !found) onNavigate(null, true)
+  }, [facets.state, tree, nodeId, found, legacyFacet, legacyRoute, onNavigate])
+
+  // 默认展开到第二层；选中项和它的上级自动展开（手动收起的不强行打开，除非换了选中项）。
+  useEffect(() => {
+    if (!tree.length) return
+    setExpanded((current) => {
+      const base = current ?? defaultExpanded(tree)
+      if (current && path.every((entry) => base.has(entry.id))) return current
+      const next = new Set(base)
+      for (const entry of path) next.add(entry.id)
+      return next
+    })
+  }, [tree, path])
+
+  useEffect(() => {
+    document.title = `${node ? node.label : '语法考点'} · 语法考点`
+  }, [node])
+
+  const neededFacets = useMemo(() => facetKeysUnder(node), [node])
+  useEffect(() => { setFilters(DEFAULT_FILTERS) }, [nodeId])
+  useEffect(() => {
+    const missing = neededFacets.filter((key) => {
+      const entry = facetItems.get(key)
+      return !entry || entry.state === 'error'
+    })
+    if (!missing.length) return
+    const controller = new AbortController()
+    setFacetItems((current) => {
+      const next = new Map(current)
+      for (const key of missing) next.set(key, { state: 'pending' })
+      return next
+    })
+    void mapLimited(missing, 4, async (key) => {
+      try {
+        const value = await fetchGrammarItemsOfFacet(key, controller.signal)
+        setFacetItems((current) => new Map(current).set(key, { state: 'ready', value }))
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setFacetItems((current) => new Map(current).set(key, { state: 'error', message: describeError('加载题目', error) }))
+        }
+      }
+    })
+    return () => controller.abort()
+    // facetItems 不进依赖：只在要的考点变了、或点了重试时补拉。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [neededFacets, attempt])
+
+  const loads = neededFacets.map((key) => facetItems.get(key))
+  const itemsPending = node !== null && loads.some((entry) => !entry || entry.state === 'pending')
+  const itemsError = loads.find((entry) => entry?.state === 'error') as { state: 'error'; message: string } | undefined
+  const scopeItems = useMemo(() => neededFacets.flatMap((key) => {
+    const entry = facetItems.get(key)
+    return entry?.state === 'ready' ? entry.value : []
+  }).filter((item) => itemInGrammarNode(node, item, path)), [neededFacets, facetItems, node, path])
+  const visible = scopeItems.filter((item) => matchesFilters(item, filters))
+  const years = useMemo(() => yearsOf(scopeItems), [scopeItems])
+  const showSource = hasMock(scopeItems)
   const pickedVisible = visible.filter((item) => picked.has(item.itemId)).length
   const allVisiblePicked = visible.length > 0 && pickedVisible === visible.length
   const tooMany = picked.size > SHEET_MAX_ITEMS
+  const screen = phoneScreen(node)
+  const chips = routeChipsFor(found)
+  const parentId = path.length > 1 ? path[path.length - 2].id : null
+  // 一次选了好几个考点（大类）时，题目行上标出它属于哪个考点。
+  const multiFacet = neededFacets.length > 1
 
   function toggle(item: GrammarBlankItem) {
     setPicked((current) => {
@@ -170,8 +228,6 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
       ? `练这一类（${visible.length} 道里随机 ${PRACTICE_SET_SIZE} 道）`
       : `练这一类（${visible.length} 道）`
 
-  const facetCount = (key: string) => facets.state === 'ready' ? facets.value.find((entry) => entry.facetKey === key)?.count ?? 0 : 0
-
   if (practice) {
     return (
       <div className="app-shell gp-shell">
@@ -187,74 +243,78 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
   return (
     <div className="app-shell gp-shell">
       <AppTopbar {...shellNav} variant="sub" pageTitle="语法考点"
-        onBack={facetKey ? () => onNavigate(null, null) : onBack} pageWidth="wide" />
-      <main {...pageColumnProps('wide', 'gp-page')} data-has-facet={facetKey ? '' : undefined} aria-label="语法考点">
+        onBack={node ? () => onNavigate(parentId) : onBack} pageWidth="wide" />
+      <main {...pageColumnProps('wide', 'gp-page')} data-phone-screen={screen} aria-label="语法考点">
         <nav className="gp-nav" aria-label="考点">
           <h1 className="gp-nav-title">语法考点<span>按考点挑单空小题</span></h1>
           {facets.state === 'pending' && <SkeletonGate pending label="正在加载考点" skeleton={<>
-            <Skeleton height={44} /><Skeleton height={44} /><Skeleton height={44} /><Skeleton height={44} />
+            <Skeleton height={40} /><Skeleton height={40} /><Skeleton height={40} /><Skeleton height={40} />
           </>} />}
           {facets.state === 'error' && (
             <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{facets.message}</Notice>
           )}
-          {facets.state === 'ready' && groups.length === 0 && (
+          {facets.state === 'ready' && tree.length === 0 && (
             <EmptyState otter="otter-sit">单空小题还在整理，稍后再来看</EmptyState>
           )}
-          {groups.map((group) => (
-            <section key={group.key} className="gp-nav-group" aria-labelledby={`gp-group-${group.key}`}>
-              <h2 id={`gp-group-${group.key}`} className="gp-nav-group-title">{group.label}</h2>
-              <RowList className="gp-nav-list">
-                {group.facets.map((facet) => {
-                  const current = facet.facetKey === facetKey
-                  return (
-                    <FacetRow key={facet.facetKey} label={facet.label} count={facet.count} current={current}
-                      onSelect={() => onNavigate(facet.facetKey, null)}>
-                      {current && routes.length > 0 && (
-                        <ul className="gp-route-list" aria-label={`${facet.label}的判断路线`}>
-                          {routes.map((view) => (
-                            <Row key={view.route} padding="dense" size="sm" className="gp-route-row"
-                              aria-current={view.route === route ? 'true' : undefined}
-                              action={{ kind: 'button', label: `${view.label}，${view.count} 道`,
-                                onClick: () => onNavigate(facetKey, view.route === route ? null : view.route) }}>
-                              <span className="gp-route-name">{view.label}</span>
-                              <span className="gp-count">{view.count}</span>
-                            </Row>
-                          ))}
-                        </ul>
-                      )}
-                    </FacetRow>
-                  )
-                })}
-              </RowList>
-            </section>
-          ))}
+          {tree.length > 0 && (
+            <TreeNav className="gp-tree" label="语法考点" nodes={treeNav} selectedKey={node?.id ?? null}
+              expandedKeys={expanded ?? defaultExpanded(tree)}
+              onSelect={(key) => onNavigate(key)}
+              onToggle={(key) => setExpanded((current) => {
+                const next = new Set(current ?? defaultExpanded(tree))
+                if (next.has(key)) next.delete(key)
+                else next.add(key)
+                return next
+              })} />
+          )}
         </nav>
 
-        <section className="gp-items" aria-labelledby="gp-items-title" ref={listTop}>
-          {!facetKey && (
+        {/* 手机：逐层进入。首层按「有提示词 / 无提示词」分两段列大类；往下每层是一列可点的行。 */}
+        {tree.length > 0 && screen !== 'items' && (
+          <section className="gp-drill" aria-label={node ? node.label : '语法考点'}>
+            {!node && <h1 className="gp-drill-title">语法考点</h1>}
+            {node && <DrillHeader path={path} />}
+            {(node ? [node] : tree).map((group) => (
+              <section key={group.id} className="gp-drill-group" aria-label={group.label}>
+                {!node && <h2 className="gp-drill-group-title">{group.label}<span>{group.count}</span></h2>}
+                <RowList className="gp-drill-list">
+                  {group.children.map((child) => (
+                    <Row key={child.id} padding="paper" className="gp-drill-row"
+                      action={{ kind: 'link', label: `${child.label}，${child.count} 道`, href: `/?view=grammar-points&node=${encodeURIComponent(child.id)}`,
+                        onNavigate: () => onNavigate(child.id) }}>
+                      <span className="gp-drill-name">{child.label}</span>
+                      <span className="gp-count">{child.count}</span>
+                      <span className="gp-drill-chevron" aria-hidden="true">›</span>
+                    </Row>
+                  ))}
+                </RowList>
+              </section>
+            ))}
+          </section>
+        )}
+
+        <section className="gp-items" aria-labelledby="gp-items-title">
+          {!node && (
             <div className="gp-items-empty">
-              <EmptyState otter="otter-sit">选一个考点，看这个考点下的单空小题</EmptyState>
+              <EmptyState otter="otter-sit">在左边选一类，看这一类的单空小题</EmptyState>
             </div>
           )}
-          {facetKey && <>
+          {node && <>
             <header className="gp-items-head">
-              <h2 id="gp-items-title">
-                {facetTitle(facetKey)}
-                <span className="gp-items-count">{items?.state === 'ready' ? `${visible.length} 道` : ''}</span>
-              </h2>
+              <DrillHeader path={path} id="gp-items-title" count={itemsPending ? null : visible.length} />
             </header>
-            {routes.length > 0 && (
+            {chips && (
               <div className="gp-route-chips" role="group" aria-label="判断路线">
-                <ChipToggle pressed={!route} onClick={() => onNavigate(facetKey, null)}>全部 {facetCount(facetKey) || facetItems.length}</ChipToggle>
-                {routes.map((view) => (
-                  <ChipToggle key={view.route} pressed={view.route === route}
-                    onClick={() => onNavigate(facetKey, view.route === route ? null : view.route)}>
-                    {view.label} {view.count}
+                <ChipToggle pressed={node.id === chips.owner.id} onClick={() => onNavigate(chips.owner.id, true)}>全部 {chips.owner.count}</ChipToggle>
+                {chips.routes.map((routeNode) => (
+                  <ChipToggle key={routeNode.id} pressed={routeNode.id === node.id}
+                    onClick={() => onNavigate(routeNode.id === node.id ? chips.owner.id : routeNode.id, true)}>
+                    {routeNode.label} {routeNode.count}
                   </ChipToggle>
                 ))}
               </div>
             )}
-            {items?.state === 'ready' && facetItems.length > 0 && (
+            {node && !itemsPending && !itemsError && scopeItems.length > 0 && (
               <div className="gp-filters" role="group" aria-label="筛选">
                 {showSource && (
                   <span className="gp-filter-source" role="group" aria-label="来源">
@@ -278,41 +338,43 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
                 </Checkbox>
               </div>
             )}
-            {items?.state === 'pending' && <SkeletonGate pending label="正在加载题目" skeleton={<>
+            {itemsPending && <SkeletonGate pending label="正在加载题目" skeleton={<>
               <Skeleton height={72} /><Skeleton height={72} /><Skeleton height={72} />
             </>} />}
-            {items?.state === 'error' && (
-              <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{items.message}</Notice>
+            {itemsError && (
+              <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{itemsError.message}</Notice>
             )}
-            {items?.state === 'ready' && visible.length === 0 && (
-              <EmptyState otter="otter-sit" action={{ label: '清除筛选', onClick: () => { setFilters(DEFAULT_FILTERS); onNavigate(facetKey, null) } }}>
+            {node && !itemsPending && !itemsError && visible.length === 0 && (
+              <EmptyState otter="otter-sit" action={{ label: '清除筛选', onClick: () => setFilters(DEFAULT_FILTERS) }}>
                 这样筛没有题
               </EmptyState>
             )}
-            {visible.length > 0 && (
-              <RowList className="gp-item-list" aria-label={`${facetTitle(facetKey)}的题`}>
-                {visible.map((item, index) => (
-                  <Row key={item.itemId} padding="paper" className="gp-item-row" data-picked={picked.has(item.itemId) ? '' : undefined}>
-                    <Checkbox className="gp-item-check" checked={picked.has(item.itemId)} onChange={() => toggle(item)}
-                      aria-label={`选第 ${index + 1} 道`} />
-                    <div className="gp-item-body">
-                      <GrammarBlankStem stem={item.stem} />
-                      <p className="gp-item-meta">
-                        <span>{sourceLine(item)}</span>
-                        {item.contextKind === 'context' && <Chip>带上文</Chip>}
-                        {!route && item.route && routes.some((view) => view.route === item.route) && (
-                          <Chip>{routes.find((view) => view.route === item.route)?.label}</Chip>
-                        )}
-                      </p>
-                    </div>
-                  </Row>
-                ))}
+            {!itemsPending && visible.length > 0 && (
+              <RowList className="gp-item-list" aria-label={`${node?.label ?? ''}的题`}>
+                {visible.map((item, index) => {
+                  const tag = node?.kind === 'route' ? null : routeTag(item)
+                  return (
+                    <Row key={item.itemId} padding="paper" className="gp-item-row" data-picked={picked.has(item.itemId) ? '' : undefined}>
+                      <Checkbox className="gp-item-check" checked={picked.has(item.itemId)} onChange={() => toggle(item)}
+                        aria-label={`选第 ${index + 1} 道`} />
+                      <div className="gp-item-body">
+                        <GrammarBlankStem stem={item.stem} />
+                        <p className="gp-item-meta">
+                          <span>{sourceLine(item)}</span>
+                          {item.contextKind === 'context' && <Chip>带上文</Chip>}
+                          {multiFacet && <Chip>{grammarFacetLabel(item.facetKey)}</Chip>}
+                          {tag && <Chip>{tag}</Chip>}
+                        </p>
+                      </div>
+                    </Row>
+                  )
+                })}
               </RowList>
             )}
           </>}
         </section>
 
-        {(facetKey || picked.size > 0) && (
+        {(node || picked.size > 0) && (
           <StickyActionBar stick="always" className="gp-actions" role="toolbar" aria-label="勾选的题">
             {visible.length > 0
               ? <Checkbox className="gp-actions-all" checked={allVisiblePicked} onChange={toggleAllVisible}
@@ -337,6 +399,20 @@ export function GrammarPointsPage({ shellNav, facetKey, route, onNavigate, onBac
         )}
       </main>
       <GrammarSheetPreview open={preview} items={sheetOrder([...picked.values()])} onClose={() => setPreview(false)} />
+    </div>
+  )
+}
+
+/** 右侧（手机上是页头）的完整路径：前面几层弱色小字，最后一层是标题。 */
+function DrillHeader({ path, id, count }: { path: readonly GrammarTreeNode[]; id?: string; count?: number | null }) {
+  const labels = pathLabels(path)
+  return (
+    <div className="gp-path">
+      {labels.length > 1 && <p className="gp-path-trail">{labels.slice(0, -1).join(' / ')} /</p>}
+      <h2 id={id}>
+        {labels.at(-1)}
+        {count !== undefined && <span className="gp-items-count">{count === null ? '' : `${count} 道`}</span>}
+      </h2>
     </div>
   )
 }

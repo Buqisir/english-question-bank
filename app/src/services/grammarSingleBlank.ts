@@ -41,7 +41,6 @@ export type GrammarBlankFeedback = {
   itemId: string
   answers: string[]
   reason: string | null
-  teachingNote: string | null
   evidence: GrammarBlankEvidence[]
   facetKey: string
   route: string | null

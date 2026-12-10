@@ -100,6 +100,7 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     setId: params.get('setId'),
     meaningRecallSetId: params.get('meaningRecallSetId'),
     programId: params.get('programId'),
+    grammarNode: params.get('node'),
     grammarFacet: params.get('facet'),
     grammarRoute: params.get('route'),
   }
@@ -269,7 +270,7 @@ function App() {
       ...(view !== 'listening-notebook' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
-      ...(view !== 'grammar-points' && { facet: null, route: null }),
+      ...(view !== 'grammar-points' && { node: null, facet: null, route: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1534,9 +1535,10 @@ function App() {
       <Suspense fallback={routeFallback}>
         <GrammarPointsPage
           shellNav={shellNav}
-          facetKey={route.grammarFacet}
-          route={route.grammarRoute}
-          onNavigate={(facet, grammarRoute) => navigate('grammar-points', { facet, route: grammarRoute })}
+          nodeId={route.grammarNode}
+          legacyFacet={route.grammarFacet}
+          legacyRoute={route.grammarRoute}
+          onNavigate={(node, replace) => navigate('grammar-points', { node, facet: null, route: null }, { replace })}
           onBack={paperBrowseOnBackToWorkbench}
         />
       </Suspense>

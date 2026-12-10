@@ -16,32 +16,26 @@
 .gp-nav-title { margin: 0 0 var(--eqb-space-4); font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
 .gp-nav-title span { display: block; margin-top: 2px; font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }
 
-.gp-nav-group + .gp-nav-group { margin-top: var(--eqb-space-4); }
-.gp-nav-group-title { margin: 0 0 var(--eqb-space-2); font-size: var(--eqb-font-size-xs); font-weight: 600; color: var(--eqb-color-text-muted); }
+.gp-tree { margin: 0 calc(-1 * var(--eqb-space-1)); }
 
-.gp-facet-row,
-.gp-route-row {
-  display: flex;
-  align-items: center;
-  gap: var(--eqb-space-2);
-  font-size: var(--eqb-font-size-sm);
-}
-.gp-facet-name,
-.gp-route-name { flex: 1; min-width: 0; color: var(--eqb-color-text); }
+/* 手机逐层列表：电脑上不出（电脑用左栏树）。 */
+.gp-drill { display: none; }
+.gp-drill-title { margin: 0 0 var(--eqb-space-4); font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
+.gp-drill-group + .gp-drill-group { margin-top: var(--eqb-space-5); }
+.gp-drill-group-title { display: flex; justify-content: space-between; margin: 0 0 var(--eqb-space-2); padding: 0 var(--eqb-space-1);
+  font-size: var(--eqb-font-size-xs); font-weight: 600; color: var(--eqb-color-text-muted); }
+.gp-drill-group-title span { font-weight: 400; font-variant-numeric: tabular-nums; }
+.gp-drill-row { display: flex; align-items: center; gap: var(--eqb-space-2); font-size: var(--eqb-font-size-md, 16px); }
+.gp-drill-name { flex: 1; min-width: 0; color: var(--eqb-color-text); }
+.gp-drill-chevron { color: var(--eqb-color-text-muted); font-size: 20px; line-height: 1; }
 .gp-count { color: var(--eqb-color-text-muted); font-variant-numeric: tabular-nums; }
 
-.gp-facet-row[aria-current='true'],
-.gp-route-row[aria-current='true'] { background: var(--eqb-color-state-selected); }
-.gp-facet-row[aria-current='true'] .gp-facet-name,
-.gp-route-row[aria-current='true'] .gp-route-name { font-weight: 600; color: var(--eqb-color-text-strong); }
-
-/* 路线层：挂在选中考点那一行下面，往里缩一格，读作「这个考点的细分」。 */
-.gp-route-list { list-style: none; margin: 0; padding: 0 0 var(--eqb-space-1); }
-.gp-route-row { font-size: var(--eqb-font-size-control); padding-left: 28px; }
-.gp-route-list > li + li { border-top: 0; }
+/* 路径标题：前面几层弱色小字，最后一层是标题。 */
+.gp-path { margin-bottom: var(--eqb-space-3); }
+.gp-path-trail { margin: 0 0 2px; font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+.gp-path h2 { margin: 0; font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
 .gp-filter-single { font-size: var(--eqb-font-size-sm); }
 
-.gp-items-head h2 { margin: 0; font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
 .gp-items-count { margin-left: var(--eqb-space-2); font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }
 
 /* 路线胶囊只在手机上出（电脑的路线在左栏）。 */
@@ -145,10 +139,9 @@
 
 @media (max-width: 640px) {
   .gp-page { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'nav' 'items' 'actions'; padding-top: var(--eqb-space-4); }
-  .gp-nav { position: static; max-height: none; overflow: visible; }
-  .gp-page[data-has-facet] .gp-nav { display: none; }
-  .gp-page:not([data-has-facet]) .gp-items { display: none; }
-  .gp-route-list { display: none; }
+  .gp-nav { display: none; }
+  .gp-drill { display: block; grid-area: items; padding-bottom: var(--eqb-space-5); }
+  .gp-page:not([data-phone-screen='items']) .gp-items { display: none; }
   .gp-route-chips { display: flex; gap: var(--eqb-space-2); overflow-x: auto; margin: var(--eqb-space-3) calc(-1 * var(--eqb-space-4)) 0; padding: 0 var(--eqb-space-4) 2px; scrollbar-width: none;
     /* 右缘淡出：提示还能往右滑。 */
     mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
