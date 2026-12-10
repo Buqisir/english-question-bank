@@ -424,19 +424,19 @@ export async function fetchOtterSenseExamples(
 // 词典第二档（词条页）：听真题里怎么读、真题里常一起出现、完形常同组选项。索引没启用（503）时返回 null，词条页不显示这几节。
 export type OtterHeardMark = { type: string; from: number; to: number; heard?: string }
 export type OtterHeardItem = {
-  paperId: string; groupId: string; shortTitle: string | null; tier: string; year: number | null
+  paperId: string; groupId: string; label: string; tier: string; year: number | null
   sentenceId: string; text: string; target: [number, number]; start: number; end: number
   audioUrl: string | null; accent: string | null; marks: OtterHeardMark[]
 }
 export type OtterCollocationExample = {
-  paperId: string; groupId: string; shortTitle: string | null; text: string | null; highlights: [number, number][]
+  paperId: string; groupId: string; label: string; text: string | null; highlights: [number, number][]
 }
 export type OtterCollocation = {
-  entryId: string; headword: string | null; count: number; articles: number; score: number; examples: OtterCollocationExample[]
+  entryId: string; headword: string | null; form: string; count: number; articles: number; score: number; examples: OtterCollocationExample[]
 }
 export type OtterCoOption = {
   entryId: string; headword: string | null; times: number; articles: number
-  example: { paperId: string; groupId: string; questionId: string; shortTitle: string | null } | null
+  example: { paperId: string; groupId: string; questionId: string; label: string } | null
 }
 
 async function fetchInsight<T>(entryId: string, part: string, signal: AbortSignal): Promise<T | null> {

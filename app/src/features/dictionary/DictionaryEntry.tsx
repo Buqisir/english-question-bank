@@ -200,7 +200,6 @@ export function DictionaryEntry(props: EntryProps) {
         </section>
       ))}
       {full && entry && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
-      {full && entry && !isPhrase && <WordInsights entryId={entry.entryId} headword={entry.headword} />}
       {full && relatedPhrases.length > 0 && (
         <section aria-label="相关短语" className="otter-senses">
           <h3>相关短语</h3>
@@ -217,6 +216,7 @@ export function DictionaryEntry(props: EntryProps) {
           </Button>}
         </section>
       )}
+      {full && entry && !isPhrase && <WordInsights entryId={entry.entryId} />}
     </div>
   )
 }

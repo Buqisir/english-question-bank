@@ -47,8 +47,13 @@ const SECTION_LABELS = {
 }
 // 题组的短名：阅读 A–D 单独标字母，其余按题型（听力、完形填空……）。
 export function sectionLabel(groupId) {
-  const reading = /:reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
+  const reading = /[:-]reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
   return reading ? `阅读 ${reading}` : SECTION_LABELS[String(groupId).split(':').at(-1)]
+}
+
+/** 出处：「卷名 · 题型」，例句、出现索引和词典第二档共用。 */
+export function exampleSourceLabel(paperId, paperTitle, groupId) {
+  return [shortPaperTitle(paperId, paperTitle), sectionLabel(groupId)].filter(Boolean).join(' · ')
 }
 
 function prepareEntry(entry, highlights) {
@@ -58,7 +63,7 @@ function prepareEntry(entry, highlights) {
       const { paperId, paperTitle, groupId } = example.source
       const ranges = highlights?.[occurrenceKey(sense.senseId, example.exampleId)]
       if (ranges) example.highlightRanges = ranges
-      example.source.label = [shortPaperTitle(paperId, paperTitle), sectionLabel(groupId)].filter(Boolean).join(' · ')
+      example.source.label = exampleSourceLabel(paperId, paperTitle, groupId)
     }
   }
   return entry

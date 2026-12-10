@@ -30,7 +30,6 @@ const sourceHref = (paperId: string, groupId: string, questionId?: string) => {
   return `?${params}`
 }
 const entryHref = (entryId: string) => `?${new URLSearchParams({ view: 'word', w: entryId })}`
-const ACCENT: Record<string, string> = { us: '美音', uk: '英音' }
 const typeName = (type: string) => (CONNECTED_SPEECH_TYPES as Record<string, string>)[type] ?? type
 
 // 一句听力原文：目标词加粗，连读等标记处加波浪下划线。偏移都是 UTF-16。
@@ -51,12 +50,11 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
   const key = `clip:${item.paperId}:${item.sentenceId}`
   const audio = useSyncExternalStore(subscribeDictionaryAudio, getDictionaryAudioSnapshot)
   const [error, setError] = useState<string | null>(null)
-  const accent = item.accent ? ACCENT[item.accent] : undefined
   return <li>
     <HeardText item={item} />
     <div className="otter-heard-meta">
-      {item.audioUrl && <PronunciationButton label={accent ?? '原声'} ipa={null} playback={{
-        label: `播放这一句${accent ? `（${accent}）` : ''}`,
+      {item.audioUrl && <PronunciationButton label="原声" ipa={null} playback={{
+        label: '听真题录音里的这一句',
         state: audio.key === key ? audio.state : 'idle',
         play: () => {
           setError(null)
@@ -68,9 +66,7 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
         {typeName(mark.type)}{mark.heard ? <span lang="en"> /{mark.heard}/</span> : null}
       </Chip>)}
       {error && <span role="status">{error}</span>}
-      <ButtonLink size="sm" href={sourceHref(item.paperId, item.groupId)} className="otter-source">
-        {item.shortTitle ?? item.paperId} · 听力
-      </ButtonLink>
+      <ButtonLink size="sm" href={sourceHref(item.paperId, item.groupId)} className="otter-source">{item.label}</ButtonLink>
     </div>
   </li>
 }
@@ -97,9 +93,8 @@ function highlighted(text: string, ranges: [number, number][]) {
   return out
 }
 
-function CollocationList({ title, items, headword, side }: {
-  title: string; items: OtterCollocation[]; headword: string; side: 'before' | 'after'
-}) {
+// 搭配一律显示真题里的原样形式（take a look），点开看一句原句。
+function CollocationList({ title, items }: { title: string; items: OtterCollocation[] }) {
   const [open, setOpen] = useState<string | null>(null)
   const current = items.find(item => item.entryId === open)
   const example = current?.examples.find(item => item.text)
@@ -107,32 +102,26 @@ function CollocationList({ title, items, headword, side }: {
   return <div className="otter-colloc-col">
     <p className="otter-colloc-label">{title}</p>
     <div className="otter-actions">
-      {items.map(item => {
-        const word = item.headword ?? item.entryId.slice(2)
-        return <Button key={item.entryId} size="sm" aria-expanded={open === item.entryId} lang="en"
-          onClick={() => setOpen(open === item.entryId ? null : item.entryId)}>
-          {side === 'before' ? `${word} ${headword}` : `${headword} ${word}`}
-          <span className="otter-colloc-count">{item.articles} 篇</span>
-        </Button>
-      })}
+      {items.map(item => <Button key={item.entryId} size="sm" aria-expanded={open === item.entryId} lang="en"
+        onClick={() => setOpen(open === item.entryId ? null : item.entryId)}>
+        {item.form}<span className="otter-colloc-count">{item.articles} 篇</span>
+      </Button>)}
     </div>
     {example && <div className="otter-colloc-example">
       <p lang="en">{highlighted(example.text!, example.highlights)}</p>
-      <ButtonLink size="sm" href={sourceHref(example.paperId, example.groupId)} className="otter-source">
-        {example.shortTitle ?? example.paperId}
-      </ButtonLink>
+      <ButtonLink size="sm" href={sourceHref(example.paperId, example.groupId)} className="otter-source">{example.label}</ButtonLink>
     </div>}
   </div>
 }
 
-function EntryCollocations({ entryId, headword }: { entryId: string; headword: string }) {
+function EntryCollocations({ entryId }: { entryId: string }) {
   const data = useInsight(entryId, fetchEntryCollocations)
   if (!data || (!data.before.length && !data.after.length)) return null
   return <section aria-label="真题里常和它一起出现" className="otter-senses">
     <h3>真题里常和它一起出现</h3>
     <div className="otter-colloc">
-      <CollocationList title="前面常见" items={data.before} headword={headword} side="before" />
-      <CollocationList title="后面常见" items={data.after} headword={headword} side="after" />
+      <CollocationList title="前面常见" items={data.before} />
+      <CollocationList title="后面常见" items={data.after} />
     </div>
   </section>
 }
@@ -150,10 +139,10 @@ function EntryCoOptions({ entryId }: { entryId: string }) {
   </section>
 }
 
-export function WordInsights({ entryId, headword }: { entryId: string; headword: string }) {
+export function WordInsights({ entryId }: { entryId: string }) {
   return <>
     <EntryHeard entryId={entryId} />
-    <EntryCollocations entryId={entryId} headword={headword} />
+    <EntryCollocations entryId={entryId} />
     <EntryCoOptions entryId={entryId} />
   </>
 }
