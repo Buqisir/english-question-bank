@@ -2812,6 +2812,8 @@ export async function listeningRedo(ctx, args, {
   if (digestJson(inputs(ctx)) !== digestJson(ctx.state.data.listeningRedo.retainedInputs)) {
     fail('listening-redo：非听力输入已变化')
   }
+  // The redo moved cuts: re-judge them now, or submit would stop on a stale listening edge result.
+  listeningEdgeCheck(ctx)
   say(`仅听力重做完成；目检后：fast-import.mjs submit ${ctx.paperId} --resolves ${fix.issues.join(',')}`)
 }
 
