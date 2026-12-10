@@ -141,7 +141,10 @@ check('listening dictation cards share the schedule but stay off the word page',
     headword: 'x', sentenceText: 'x', targetStart: 0, targetEnd: 1, anchor: {}, sourceLabel: 'x' }] })
   const words = runtime.queue('u2', {}).cards
   const listening = runtime.queue('u2', { sources: 'listening' }).cards
-  return result.added === 1 && again.added === 0 && words.every((c) => c.source.kind !== 'listening')
+  const before = runtime.summary('u2', { sources: 'listening' }).reviewedToday
+  runtime.answer('u2', { answers: [{ clientMutationId: 'listen-1', cardId: listening[0].id, rating: 'good', reviewedAt: now.toISOString() }] })
+  const after = runtime.summary('u2', { sources: 'listening', timeZone: 'Asia/Shanghai' }).reviewedToday
+  return before === 0 && after === 1 && result.added === 1 && again.added === 0 && words.every((c) => c.source.kind !== 'listening')
     && listening.length === 1 && listening[0].kind === 'dictation' && listening[0].source.anchor.startSec === 12.4
 })())
 check('other modules cannot add notebook-kind cards', throwsCode(() => runtime.addCards('u2', { cards: [{ sourceKind: 'notebook', sourceId: 'x', cardKind: 'recognize' }] }), 'WORD_REVIEW_REQUEST_INVALID'))

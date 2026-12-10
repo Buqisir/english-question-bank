@@ -156,6 +156,14 @@ export function createWordReviewStore(db) {
         WHERE l.user_id = ? AND c.learner = ? AND l.state_before != 0 AND l.reviewed_at >= ?
       `).get(userId, learner, sinceIso).n
     },
+    /** 今天这个来源作答过的卡数（同一张卡答几次只算一张）。 */
+    answeredCardsSince(userId, learner, sinceIso, kinds) {
+      const k = kindsClause(kinds)
+      return db.prepare(`
+        SELECT COUNT(DISTINCT l.card_id) AS n FROM word_review_log l JOIN word_review_cards c ON c.id = l.card_id
+        WHERE l.user_id = ? AND c.learner = ? AND l.reviewed_at >= ? ${k.sql.replace('source_kind', 'c.source_kind')}
+      `).get(userId, learner, sinceIso, ...k.values).n
+    },
     counts(userId, learner, untilIso, kinds) {
       const k = kindsClause(kinds)
       return db.prepare(`

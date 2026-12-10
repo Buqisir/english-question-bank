@@ -243,8 +243,10 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
         syncNotebook(store, db, userId, prefs, at.toISOString())
-        const counts = store.counts(userId, learner, at.toISOString(), sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS)
-        const startedToday = store.newCardsStartedSince(userId, learner, startOfLocalDay(at, timeZone))
+        const kinds = sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS
+        const dayStart = startOfLocalDay(at, timeZone)
+        const counts = store.counts(userId, learner, at.toISOString(), kinds)
+        const startedToday = store.newCardsStartedSince(userId, learner, dayStart)
         const newToday = Math.min(counts.fresh || 0, Math.max(0, prefs.dailyNew - startedToday))
         return {
           today: (counts.due || 0) + newToday,
@@ -252,6 +254,7 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
           newToday,
           mastery: { fresh: counts.fresh || 0, learning: counts.learning || 0, known: counts.known || 0 },
           total: counts.total || 0,
+          reviewedToday: store.answeredCardsSince(userId, learner, dayStart, kinds),
         }
       })
     },
