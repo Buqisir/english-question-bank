@@ -59,5 +59,5 @@ export const COPYBOOK_LIMITS: Readonly<{
 
 export function defaultCopybookRecipe(title?: string): CopybookRecipe
 export function createCopybookBlock(id: string, fields?: Partial<CopybookBlock>): CopybookBlock
-export function normalizeCopybookText(value: unknown): string
+export function cleanCopybookText(value: unknown): string
 export function validateCopybookRecipe(raw: unknown): { ok: boolean; recipe: CopybookRecipe; errors: string[] }

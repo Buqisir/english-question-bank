@@ -86,6 +86,8 @@ assert.equal(textWidthEm('中'), 1)
   const writeBlock = layout.recipe.blocks[2]
   assert.equal(items.filter(item => item.blockId === 'w' && item.type === 'rule').length, autoLineCount(writeBlock))
   assert.equal(layout.pageCount, layout.pages.length)
+  assert.deepEqual(layout.errors, [])
+  assert.ok(layoutCopybook(recipeWith({ id: 'x', text: 'y'.repeat(4001) })).errors.length > 0)
 }
 
 // Pagination: a long block flows onto later pages; rows never straddle.
@@ -114,7 +116,8 @@ assert.equal(textWidthEm('中'), 1)
   const doc = renderCopybookDocumentHtml(recipe, { students: [{ id: 's1', displayName: 'A' }, { id: 's2', displayName: 'B' }] })
   assert.equal(doc.match(/data-workshop-print-student="s\d"/gu).length, 2)
   assert.ok(doc.includes('@page { size: A4; margin: 0; }'))
-  assert.ok(doc.includes("font-family: 'EQB Hengshui Gel'"))
+  assert.ok(doc.includes("font-family: 'EQB Hengshui Gel'; src: url(\"/fonts/copybook/hengshui-gel.woff2\") format('woff2'); font-weight: 400; font-style: italic"))
+  assert.ok(html.includes('font-family:&#39;EQB Hengshui Gel&#39;'))
 }
 
 console.log('verify-copybook-layout: ok')

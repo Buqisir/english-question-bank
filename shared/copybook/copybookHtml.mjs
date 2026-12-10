@@ -8,12 +8,10 @@
 
 import { paperFontStack } from '../papersurface/paperFonts.mjs'
 import { COPYBOOK_PAGE, guideLines, layoutCopybook } from './copybookLayout.mjs'
+import { COPYBOOK_FONT_URL_PREFIX, COPYBOOK_FONTS, DEFAULT_COPYBOOK_FONT, copybookFontStack } from './copybookFonts.mjs'
 
-export const COPYBOOK_FONT_FAMILIES = Object.freeze({ gel: 'EQB Hengshui Gel', pen: 'EQB Hengshui Pen' })
-export const COPYBOOK_FONT_URLS = Object.freeze({
-  gel: '/fonts/copybook/hengshui-gel.woff2',
-  pen: '/fonts/copybook/hengshui-pen.woff2',
-})
+export const COPYBOOK_FONT_URLS = Object.freeze(Object.fromEntries(Object.values(COPYBOOK_FONTS)
+  .map(font => [font.key, `${COPYBOOK_FONT_URL_PREFIX}${font.file}`])))
 
 // Guide colours from the approved prototype: solid baseline, lighter dashes
 // for the other three lines (Owner 2026-12-10 07:43 PT). Trace ink defaults
@@ -37,9 +35,12 @@ const escapeHtml = value => String(value)
 const mm = value => `${Math.round(value * 1000) / 1000}mm`
 const num = value => Math.round(value * 1000) / 1000
 
+// Same faces as app/public/fonts/copybook/fonts.css: each registered for
+// normal and italic, so the italic hand text is never slanted again while a
+// missing glyph falls back to a slanted sans (font thread, 2026-12-10).
 export function copybookFontFaceCss(fontUrls = COPYBOOK_FONT_URLS) {
-  return Object.entries(COPYBOOK_FONT_FAMILIES).map(([key, family]) =>
-    `@font-face { font-family: '${family}'; src: url("${fontUrls[key] ?? COPYBOOK_FONT_URLS[key]}") format('woff2'); font-display: block; }`).join('\n')
+  return Object.values(COPYBOOK_FONTS).flatMap(font => ['normal', 'italic'].map(style =>
+    `@font-face { font-family: '${font.family}'; src: url("${fontUrls[font.key] ?? COPYBOOK_FONT_URLS[font.key]}") format('woff2'); font-weight: 400; font-style: ${style}; font-display: block; }`)).join('\n')
 }
 
 // Page CSS, scoped under .copybook-sheet. Fonts come separately
@@ -53,6 +54,7 @@ export const COPYBOOK_CSS = `
 .copybook-sheet .cb-line { position: absolute; margin: 0; white-space: pre; font-kerning: none; font-variant-ligatures: none; font-feature-settings: "kern" 0, "liga" 0; letter-spacing: 0; word-spacing: 0; }
 .copybook-sheet .cb-serif { font-family: ${paperFontStack}; }
 .copybook-sheet .cb-serif.is-italic { font-style: italic; }
+.copybook-sheet .cb-hand { font-style: italic; font-weight: 400; }
 .copybook-sheet .cb-hand.ink-grey { color: ${COPYBOOK_COLORS.grey}; }
 .copybook-sheet .cb-hand.ink-red { color: ${COPYBOOK_COLORS.red}; }
 .copybook-sheet .cb-hand.ink-dark { color: var(--cb-ink); }
@@ -82,10 +84,10 @@ function guidesSvg(items) {
   return `<svg class="cb-guides" viewBox="0 0 ${COPYBOOK_PAGE.width} ${COPYBOOK_PAGE.height}" aria-hidden="true">${paths.join('')}</svg>`
 }
 
-function textItem(item, handFamily) {
+function textItem(item, handStack) {
   const box = `left:${mm(item.x)};top:${mm(item.y)};font-size:${mm(item.size)};line-height:${mm(item.lineHeight)}`
   if (item.type === 'hand') {
-    return `<p class="cb-line cb-hand ink-${item.ink}" data-block-id="${escapeHtml(item.blockId)}" style="${box};font-family:'${handFamily}',cursive">${escapeHtml(item.text)}</p>`
+    return `<p class="cb-line cb-hand ink-${item.ink}" data-block-id="${escapeHtml(item.blockId)}" style="${box};font-family:${handStack.replace(/'/gu, '&#39;')}">${escapeHtml(item.text)}</p>`
   }
   return `<p class="cb-line cb-serif${item.italic ? ' is-italic' : ''}" data-block-id="${escapeHtml(item.blockId)}" style="${box}">${escapeHtml(item.text)}</p>`
 }
@@ -96,7 +98,8 @@ function nameField(recipe, student) {
 }
 
 export function copybookSourceLine(recipe) {
-  const labels = [...new Set(recipe.blocks.map(block => block.source?.kind === 'bank' ? block.source.label : '').filter(Boolean))]
+  // Labels are 「卷名 · 部位」: the footer names each paper once.
+  const labels = [...new Set(recipe.blocks.map(block => block.source?.kind === 'bank' ? block.source.label.split(' · ')[0] : '').filter(Boolean))]
   return ['字帖', ...labels].join(' · ')
 }
 
@@ -104,13 +107,13 @@ export function copybookSourceLine(recipe) {
 // prints that name in the header instead of blank 班级/姓名 fields.
 export function renderCopybookPagesHtml(layout, { student = null } = {}) {
   const { recipe, pages } = layout
-  const handFamily = COPYBOOK_FONT_FAMILIES[recipe.paper.font] ?? COPYBOOK_FONT_FAMILIES.gel
+  const handStack = copybookFontStack(recipe.paper.font ?? DEFAULT_COPYBOOK_FONT)
   const source = copybookSourceLine(recipe)
   return pages.map(page => [
     `<section class="workshop-print-page copybook-page" data-copybook-page="${page.number}">`,
     guidesSvg(page.items),
     `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)}</h1>${nameField(recipe, student)}</header>`,
-    ...page.items.filter(item => item.type !== 'rule').map(item => textItem(item, handFamily)),
+    ...page.items.filter(item => item.type !== 'rule').map(item => textItem(item, handStack)),
     `<footer class="cb-foot"><span>${escapeHtml(source)}</span><span>第 ${page.number} / ${page.count} 页</span></footer>`,
     '</section>',
   ].join('')).join('\n')
