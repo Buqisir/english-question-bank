@@ -7,6 +7,7 @@ import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { S3Client, GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { readReviewFileSync, reviewFileAtRest } from '../import-review/reviewFileAtRest.mjs'
 import { assertPaperStorageMounted } from './paperStorageMount.mjs'
 
 // Private, content-addressed storage. No bucket administration, deletion,
@@ -352,7 +353,10 @@ export async function archiveReviewFiles({ rootDir, manifest, blobStore }) {
   for (const descriptor of manifest.files) {
     if (typeof descriptor.path !== 'string' || descriptor.path.includes('..') || descriptor.path.includes('\\')
       || path.isAbsolute(descriptor.path)) throw new Error('Invalid Review file path')
-    const bytes = checked(await readFile(path.join(rootDir, descriptor.path)), descriptor)
+    // Storage rule S4: a compressed revision file is archived as its original bytes.
+    const whole = path.join(rootDir, descriptor.path)
+    const bytes = checked(reviewFileAtRest(whole, descriptor.path)?.compressed
+      ? readReviewFileSync(whole, descriptor.path, descriptor) : await readFile(whole), descriptor)
     files[descriptor.path] = await blobStore.put(bytes, descriptor.mediaType)
   }
   const manifestBytes = Buffer.from(`${JSON.stringify(manifest)}\n`)

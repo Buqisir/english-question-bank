@@ -19,6 +19,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { MEDIA_AI_CONFIRMATION_CHECKS } from '../../shared/paper-canonical/mediaPresentation.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { gunzipReviewFile, readReviewFileSync, reviewFileAtRest } from './reviewFileAtRest.mjs'
 import { OCR_NUMBERING_REPORT_VERSION, validateOcrNumberingProjection } from '../../shared/ocrNumberingProjection.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
@@ -917,6 +918,17 @@ async function sha256FileAsync(filePath) {
   return `sha256:${hash.digest('hex')}`
 }
 
+// Storage rule S4: digest of a stored revision file's original bytes, whether
+// it rests whole or compressed (reviewFileAtRest.mjs).
+function storedFileSha(atRest, file) {
+  return atRest.compressed
+    ? sha256(gunzipReviewFile(readFileSync(atRest.filePath), file.byteLength))
+    : sha256File(atRest.filePath)
+}
+async function storedFileShaAsync(atRest, file) {
+  return atRest.compressed ? storedFileSha(atRest, file) : sha256FileAsync(atRest.filePath)
+}
+
 export function createImportReviewStore({
   dbPath,
   filesRoot,
@@ -1362,18 +1374,21 @@ export function createImportReviewStore({
     `).all(revision.id).map(fileRow)
     return currentDb ? readFiles(currentDb) : withDb(false, readFiles)
   }
-  function storedRevisionFilePath(revision, file) {
-    const filePath = resolveReviewFile(revisionDirectory(revision.id), file.path)
-    if (!file.uploadedAt || !existsSync(filePath) || statSync(filePath).isDirectory()
-      || statSync(filePath).size !== file.byteLength) {
+  // Returns where the file rests ({ compressed, filePath }); a compressed file's
+  // size is not its byteLength, so only its digest (checked by callers) counts.
+  function storedRevisionFileAtRest(revision, file) {
+    const atRest = file.uploadedAt
+      ? reviewFileAtRest(resolveReviewFile(revisionDirectory(revision.id), file.path), file.path) : null
+    if (!atRest || (!atRest.compressed && statSync(atRest.filePath).size !== file.byteLength)) {
       throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', `Stored file changed: ${file.path}`)
     }
-    return filePath
+    return atRest
   }
   function assertStoredRevisionFiles(revision, currentDb = null) {
     const files = storedRevisionFiles(revision, currentDb)
     for (const file of files) {
-      if (sha256File(storedRevisionFilePath(revision, file)) !== file.sha256) {
+      const atRest = storedRevisionFileAtRest(revision, file)
+      if (storedFileSha(atRest, file) !== file.sha256) {
         throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', `Stored file changed: ${file.path}`)
       }
     }
@@ -1382,7 +1397,8 @@ export function createImportReviewStore({
   async function assertStoredRevisionFilesAsync(revision) {
     const files = storedRevisionFiles(revision)
     for (const file of files) {
-      if (await sha256FileAsync(storedRevisionFilePath(revision, file)) !== file.sha256) {
+      const atRest = storedRevisionFileAtRest(revision, file)
+      if (await storedFileShaAsync(atRest, file) !== file.sha256) {
         throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', `Stored file changed: ${file.path}`)
       }
     }
@@ -2204,11 +2220,20 @@ export function createImportReviewStore({
     if (!revision?.finalizedAt || !file) {
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision file not found', 404)
     }
-    const filePath = resolveReviewFile(revisionDirectory(revisionId), relativePath)
-    if (!existsSync(filePath) || statSync(filePath).size !== file.byteLength || sha256File(filePath) !== file.sha256) {
+    const atRest = reviewFileAtRest(resolveReviewFile(revisionDirectory(revisionId), relativePath), relativePath)
+    if (atRest?.compressed) {
+      // Storage rule S4: hand out the original bytes; there is no whole file to stream.
+      const bytes = gunzipReviewFile(readFileSync(atRest.filePath), file.byteLength)
+      if (bytes.byteLength !== file.byteLength || sha256(bytes) !== file.sha256) {
+        throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
+      }
+      return { revision, file, filePath: null, readBytes: () => bytes }
+    }
+    const filePath = atRest?.filePath
+    if (!filePath || statSync(filePath).size !== file.byteLength || sha256File(filePath) !== file.sha256) {
       throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
     }
-    return { revision, file, filePath }
+    return { revision, file, filePath, readBytes: () => readFileSync(filePath) }
   }
 
   function normalizeRect(rect) {
@@ -2706,7 +2731,7 @@ export function createImportReviewStore({
           let listening
           for (const file of baseline?.subject.components.sidecar || revision.manifest.files) {
             if (baseline ? !file.jsonDigest : !file.path.endsWith('.json')) continue
-            const bytes = readFileSync(resolveReviewFile(revisionDirectory(revision.id), file.path))
+            const bytes = readReviewFileSync(resolveReviewFile(revisionDirectory(revision.id), file.path), file.path, file)
             if (sha256(bytes) !== file.sha256 || bytes.byteLength !== file.byteLength) {
               throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Original listening evidence changed')
             }
@@ -2900,7 +2925,7 @@ export function createImportReviewStore({
           if (JSON.stringify(files) !== JSON.stringify(prepared.verifiedFiles)) {
             throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Stored revision file records changed')
           }
-          for (const file of files) storedRevisionFilePath(current, file)
+          for (const file of files) storedRevisionFileAtRest(current, file)
         } else {
           assertStoredRevisionFiles(current, db)
         }

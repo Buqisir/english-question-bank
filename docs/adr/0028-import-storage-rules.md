@@ -18,7 +18,7 @@
 - **S2 按哈希引用，不按路径或机器。**换本机盘、R2 或多机只换 blob 后端，规则不变。
 - **S3 文件登记表。**送审包每类文件在 `shared/import-storage/reviewFileRegistry.mjs` 登记层级
   （publication / review / debug / derived）、保留、预算；导题送审时未登记的路径直接拒收。
-- **S4 调试明细可不在场。**结论永远在场；明细在场就必须哈希一致（借 BagIt fetch.txt）。（待实现，第 2 步。）
+- **S4 调试层文件的存放形态可压缩/外置，身份永远按原文哈希。**结论永远在场；明细怎么存都行，读出来必须逐字节等于原文哈希（借 Git 对象、restic、OCI diffID、BagIt fetch.txt）。第 3 步实现压缩一种形态。
 - **S5 保留期。**最新修订、已发布和回退目标按根保留（BUB-378 每日清理）；被替换修订 14 天宽限；
   调试明细发布后 90 天可归档。
 - **S6 旧格式只读、不改写。**已封存字节永不原地改；新存法必须能逐字节还原旧字节并核对哈希，写时试拼失败就整份存。
@@ -42,7 +42,20 @@
   不改 manifest.json、数据库承诺摘要或任何摘要；异常（摘要不符、证据缺失、已有不同 at-rest、符号链接）跳过并报告。
 - 封存版读取（`restoreSealedReviewPublication`）：清单列整份、盘上只有 at-rest 时读 at-rest，拼回后必须等于清单的 sha256 和长度。
 - blob 去重副本只供后来相同封存复用 inode，没有读者按摘要取原卷记录，删掉不影响任何读取。
-- 旧格式听力规则文件（`*-rule.json`，约 3.7 GiB，修订原文件 + 正式存储回执都引用）和 S4 另行设计。
+- 旧格式听力规则文件（`*-rule.json`，约 3.7 GiB）和 S4 见第 3 步。
+
+## 第 3 步：旧听力规则文件透明压缩（Owner 2026-12-10 选方案 A）
+
+- 生产只读实测（inv-tc7xweg7b0）：旧格式 `listening-review-evidence/*-rule.json` 92 份共 3,688 MiB，gzip 后约 197 MiB；
+  89 份属等审最新修订，5 份属被替换修订，1 份孤儿。
+- 只有这一类路径（`listening-review-evidence/*-rule.json`）可以以 `<path>.gz` 形态存放；修订清单、数据库登记、
+  摘要和 blob 地址都不变，身份仍是原文 sha256。整份文件在场时总是读整份，只有整份不存在才看 `.gz`。
+- 统一读取：`server/import-review/reviewFileAtRest.mjs`（解压上限为清单长度 +1）。读口：封存快照
+  `sealedReviewFiles`、`importReviewStore` 存储核对与下载、`revisionProjection` retained 读取、`listeningReview` 证据核对、
+  `publisher`、正式存储 `archiveReviewFiles`。每个读口都核对原文 sha256，`.gz` 内容不符按文件被改处理。
+- 迁移：`server/import-review/reviewFileCompression.mjs` + `scripts/compress-legacy-listening-rules.mjs`，默认只读预演，
+  `--apply` 持清理锁：写 `.gz` → 解压核对 → 删同 inode 的 blob 去重链接 → 删整份。只处理 ≥1 MiB 的文件。
+- 已知：旧卷正式发布时 `archiveReviewFiles` 会把原文重新写进正式存储（每卷约 40 MiB），本步不改。
 
 ## 借鉴
 

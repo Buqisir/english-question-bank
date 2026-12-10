@@ -24,6 +24,7 @@ import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { classifyReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
+import { reviewFileMayRestCompressed } from './reviewFileAtRest.mjs'
 
 export const PRUNE_DEFAULTS = Object.freeze({ revisionGraceDays: 7, blobGraceDays: 14, orphanGraceDays: 14 })
 export const PRUNE_LOCK_FILE = '.prune.lock'
@@ -464,6 +465,8 @@ function storageCategory(relativePath) {
     if (name === 'source-capture-v1.at-rest.json') return 'sealed_source_capture_at_rest'
     return relativePath.includes('/source-evidence/') ? 'sealed_source_evidence' : 'sealed_other'
   }
+  // Storage rule S4: a compressed legacy rule file rests as `<path>.gz`.
+  if (relativePath.endsWith('.gz') && reviewFileMayRestCompressed(relativePath.slice(0, -3))) return 'listening_rule_compressed'
   return classifyReviewFile({ path: relativePath })?.category || 'unregistered'
 }
 function countStorage(storage, stat, relativePath) {

@@ -1537,12 +1537,13 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const relativePath = url.searchParams.get('path') || ''
-    const { file, filePath } = store.verifiedFileForRead(match[1], relativePath)
-    if (file.role === 'listening_audio_playback' && file.mediaType === 'audio/mpeg') {
+    const { file, filePath, readBytes } = store.verifiedFileForRead(match[1], relativePath)
+    if (filePath && file.role === 'listening_audio_playback' && file.mediaType === 'audio/mpeg') {
       sendListeningAudioFile(request, response, filePath, { cacheControl: 'private, no-store' })
       return
     }
-    sendBinary(response, readFileSync(filePath), file.mediaType, path.basename(file.path))
+    // Storage rule S4: a compressed file is served as its original bytes.
+    sendBinary(response, readBytes(), file.mediaType, path.basename(file.path))
   })))
 
   return routes

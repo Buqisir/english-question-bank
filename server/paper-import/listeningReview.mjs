@@ -5,6 +5,7 @@ import { LISTENING_REVIEW_VERSION, LISTENING_RULE_EVIDENCE_VERSION,
   assertListeningRuleEvidence, assertListeningUploadBudget,
   listeningAsrWindowsCover } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { reviewSubjectBundleDigest } from '../import-review/reviewSubject.mjs'
+import { readReviewFileSync, reviewFileAtRest } from '../import-review/reviewFileAtRest.mjs'
 import { listeningAsrTokens } from '../../scripts/import-pipeline/lib-listening-segment-rule.mjs'
 import { measureListeningSilence } from '../../scripts/import-pipeline/listening-segment.mjs'
 import { LISTENING_AUDIO_PATHS } from './listeningAudioEvidence.mjs'
@@ -113,14 +114,17 @@ export function listeningReviewSubject(loaded, candidate) {
   }
 }
 
-function evidencePath(rootDir, relative) {
+// Storage rule S4 (ADR-0028 step 3): a stored legacy rule file may rest
+// gzip-compressed; the original bytes come back and are checked by the caller.
+function readEvidence(rootDir, relative, file) {
   if (typeof relative !== 'string' || !/^listening-review-evidence\/[a-zA-Z0-9._-]+\.json$/.test(relative)) {
     fail('evidence must be a named JSON file in listening-review-evidence/')
   }
   const full = path.join(rootDir, relative)
+  const atRest = reviewFileAtRest(full, relative)
   const root = realpathSync(rootDir)
-  if (!realpathSync(full).startsWith(`${root}${path.sep}`)) fail('evidence escapes Review workspace')
-  return full
+  if (!realpathSync(atRest?.filePath ?? full).startsWith(`${root}${path.sep}`)) fail('evidence escapes Review workspace')
+  return atRest?.compressed ? readReviewFileSync(full, relative, file) : readFileSync(full)
 }
 
 // An import-agent attestation about navigation, not an ASR score threshold,
@@ -166,7 +170,7 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
         || !nonempty(file.settings.language) || typeof file.settings.vad !== 'boolean'
         || !nonempty(file.settings.computeType)) fail('ASR window/settings missing')
     } else if (file.window !== null || file.settings !== null) fail('notes cannot assert ASR settings')
-    const bytes = readFileSync(evidencePath(rootDir, file.path))
+    const bytes = readEvidence(rootDir, file.path, file)
     if (bytes.length !== file.byteLength || sha256(bytes) !== file.sha256) fail(`changed evidence: ${file.path}`)
     const record = JSON.parse(bytes.toString('utf8'))
     if (!retained && review.method === 'agent_asr_comparison' && file.kind === 'asr_window') {

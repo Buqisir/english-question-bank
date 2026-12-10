@@ -5,6 +5,7 @@ import {
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { inspectReviewFileSync, validReviewRelativePath } from './reviewSubject.mjs'
+import { REVIEW_FILE_COMPRESSED_SUFFIX, gunzipReviewFile, reviewFileMayRestCompressed } from './reviewFileAtRest.mjs'
 
 const sameNode = (a, b) => a.dev === b.dev && a.ino === b.ino
 function reject() {
@@ -62,7 +63,28 @@ export function inspectSealedReviewFiles(directory, files, {
   for (const file of files) {
     if (!validReviewRelativePath(file.path) || seen.has(file.path)) reject()
     seen.add(file.path)
-    const source = openRegular(path.join(directory, file.path))
+    // Storage rule S4: a compressible file may rest as `<path>.gz` once its
+    // whole form is gone. Read it through the same no-symlink boundary, then
+    // stream the original bytes on, so the digest check below is unchanged.
+    let source
+    let restored = null
+    try {
+      source = openRegular(path.join(directory, file.path))
+    } catch (error) {
+      if (error.code !== 'ENOENT' || !reviewFileMayRestCompressed(file.path)) throw error
+      source = openRegular(path.join(directory, `${file.path}${REVIEW_FILE_COMPRESSED_SUFFIX}`))
+      try {
+        const compressed = []
+        const buffer = Buffer.allocUnsafe(64 * 1024)
+        let size
+        while ((size = readSync(source.fd, buffer, 0, buffer.length, null)) > 0) compressed.push(Buffer.from(buffer.subarray(0, size)))
+        source.verify()
+        restored = gunzipReviewFile(Buffer.concat(compressed), file.byteLength)
+      } catch (readError) {
+        source.close()
+        throw readError
+      }
+    }
     let output
     try {
       if (snapshot) {
@@ -74,7 +96,15 @@ export function inspectSealedReviewFiles(directory, files, {
         const buffer = Buffer.allocUnsafe(64 * 1024)
         let size
         let fileBytes = 0
-        while ((size = readSync(source.fd, buffer, 0, buffer.length, null)) > 0) {
+        let offset = 0
+        const next = () => {
+          if (!restored) return readSync(source.fd, buffer, 0, buffer.length, null)
+          const end = Math.min(offset + buffer.length, restored.length)
+          const copied = restored.copy(buffer, 0, offset, end)
+          offset = end
+          return copied
+        }
+        while ((size = next()) > 0) {
           fileBytes += size
           totalBytes += size
           if ((Number.isFinite(maxFileBytes) && fileBytes > Math.min(file.byteLength, maxFileBytes))

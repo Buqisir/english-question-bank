@@ -25,6 +25,7 @@ import { assertSourceReferenceAdmission, assertSealedSourceReferenceReplay } fro
 import { PRODUCT_MANIFEST, PRODUCT_FILES, assertFrozenProductPagePolicy, matchesSealedPrintInputs, productInputDigest, readFrozenProducts, validateFrozenProductManifest } from '../paper-import/frozenProducts.mjs'
 import { ANALYSIS_PDF_EDITION, productFiles, sourceProductEditions } from '../paper-import/pdfProductSet.mjs'
 import { withSealedReviewSnapshot } from './sealedReviewFiles.mjs'
+import { readReviewFileSync } from './reviewFileAtRest.mjs'
 import { buildStoredReviewSubject, buildTargetReviewSubject, reviewSubjectBundleDigest } from './reviewSubject.mjs'
 import { reviewProjectionForTrustedBaseline } from './reviewComparisonProjection.mjs'
 import {
@@ -1826,7 +1827,7 @@ export function withRetainedReviewEvidence(rootDir, base, compute) {
     const file = files.get(relative)
     if (!file) return null
     try {
-      const read = directory => readFileSync(resolveReviewFile(directory, relative))
+      const read = directory => readReviewFileSync(resolveReviewFile(directory, relative), relative, file)
       const matches = bytes => bytes.byteLength === file.byteLength && sha256(bytes) === file.sha256
       const bytes = read(rootDir)
       return matches(bytes) && (!previousDirectory || matches(read(previousDirectory))) ? bytes : null

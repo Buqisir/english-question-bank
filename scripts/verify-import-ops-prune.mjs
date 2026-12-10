@@ -40,9 +40,64 @@ import {
 } from '../server/import-review/importOpsPrune.mjs'
 import { startImportOpsPruneSchedule } from '../server/import-review/importOpsPruneSchedule.mjs'
 import { reviewBundleFilePaths } from '../server/import-review/revisionProjection.mjs'
+import { LISTENING_REVIEW_FILE, listeningReviewSubject } from '../server/paper-import/listeningReview.mjs'
+import { withListeningRuleFixture } from './lib/listeningRuleEvidenceFixture.mjs'
 import { auditReviewFiles } from '../shared/import-storage/reviewFileRegistry.mjs'
 import { restoreSealedReviewPublication } from '../server/import-review/sealedPublication.mjs'
 import { migrateSealedSourceCapture } from '../server/import-review/sourceCaptureMigration.mjs'
+import { compressLegacyListeningRules, compressReviewFile } from '../server/import-review/reviewFileCompression.mjs'
+import { archiveReviewFiles, createBlobStore } from '../server/paper-import/blobStore.mjs'
+import { gzipSync } from 'node:zlib'
+
+// ADR-0028 step 3 (storage rule S4). Compress a real listening revision's rule
+// evidence in place, then read it through every kind of reader: the file
+// download, the sealed restore and projection snapshots, and formal storage.
+// Each gets the original bytes; a .gz holding other bytes fails closed.
+async function verifyListeningRuleCompression({ store, filesRoot, revisionId, output }) {
+  const revision = store.getRevision(revisionId)
+  const rule = revision.manifest.files.find(file => /^listening-review-evidence\/[^/]+-rule\.json$/.test(file.path))
+  assert.ok(rule, 'fixture revision carries rule evidence')
+  const revisionDir = path.join(filesRoot, revisionId)
+  const wholePath = path.join(revisionDir, rule.path)
+  const original = readFileSync(wholePath)
+  const commitment = store.sealedPublicationCommitmentForRevision(revisionId)
+  const restore = () => restoreSealedReviewPublication({ directory: revisionDir, revision, ...commitment })
+  const before = { restored: restore().packageData, projection: store.projectionForRevision(revisionId).projection }
+  const blobRoot = path.join(output, 'rule-blobs')
+  const blobPath = path.join(blobRoot, 'eqb-blobs', 'v1', 'sha256', rule.sha256.slice(7))
+  mkdirSync(path.dirname(blobPath), { recursive: true })
+  if (!existsSync(blobPath)) linkSync(wholePath, blobPath)
+
+  const opsDbPath = path.join(output, 'review.sqlite')
+  const dry = compressLegacyListeningRules({ opsDbPath, filesRoot, blobRoot, minBytes: 0 })
+  assert.ok(dry.would_compress?.files >= 1, JSON.stringify(dry))
+  assert.ok(existsSync(wholePath) && !existsSync(`${wholePath}.gz`), 'dry run changes nothing')
+  const applied = compressReviewFile(revisionDir, rule, { blobRoot, minBytes: 0, apply: true })
+  assert.equal(applied.status, 'compressed')
+  assert.equal(applied.blobLinked, true)
+  assert.ok(!existsSync(wholePath) && existsSync(`${wholePath}.gz`) && !existsSync(blobPath))
+  assert.equal(compressReviewFile(revisionDir, rule, { blobRoot, minBytes: 0, apply: true }).status, 'already_compressed')
+
+  const read = store.verifiedFileForRead(revisionId, rule.path)
+  assert.equal(read.filePath, null)
+  assert.deepEqual(read.readBytes(), original, 'download serves the original bytes')
+  assert.deepEqual(restore().packageData, before.restored, 'sealed restore reads through the compressed file')
+  assert.equal(JSON.stringify(store.projectionForRevision(revisionId).projection), JSON.stringify(before.projection),
+    'projection snapshot is unchanged')
+  const archiveStore = createBlobStore({ backend: 'local', rootDir: path.join(output, 'archive-blobs'),
+    storageEnv: {} })
+  const archived = await archiveReviewFiles({ rootDir: revisionDir, manifest: revision.manifest, blobStore: archiveStore })
+  assert.equal(archived.files[rule.path].sha256, rule.sha256, 'formal storage archives the original bytes')
+
+  const tampered = gzipSync(Buffer.concat([original, Buffer.from(' ')]))
+  rmSync(`${wholePath}.gz`)
+  writeFileSync(`${wholePath}.gz`, tampered)
+  assert.throws(() => store.verifiedFileForRead(revisionId, rule.path), error => error.code === 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
+  assert.throws(() => restore(), error => error.code === 'IMPORT_REVIEW_SEALED_PUBLICATION_INVALID')
+  rmSync(`${wholePath}.gz`)
+  writeFileSync(`${wholePath}.gz`, gzipSync(original))
+  assert.deepEqual(store.verifiedFileForRead(revisionId, rule.path).readBytes(), original)
+}
 import { stableUtf8Bytes } from '../shared/paper-canonical/stable.mjs'
 
 // ADR-0028 step 2. Recreate the pre-step-1 layout of a real sealing (manifest
@@ -429,7 +484,33 @@ async function realPaperCheck() {
   const store = createImportReviewStore({ dbPath, filesRoot, rendererBuildId: 'fixture-original-renderer' })
   await store.ready()
   const paperId = 'paper-prune-real'
-  const fixture = makeReviewRoot(path.join(output, 'source'), paperId, undefined, { listening: true })
+  const opening = 'Yes. Where will you meet your sister tomorrow morning? I will meet her beside the central library before lunch. Yes.'
+  const fixture = makeReviewRoot(path.join(output, 'source'), paperId, undefined, { listening: true, openingListeningText: opening })
+  // A reviewed navigation with rule evidence, so the revision carries a
+  // listening-review-evidence/*-rule.json file for the step-3 compression check.
+  const initial = freezeReviewFixture(fixture.reviewRoot)
+  const windowPath = 'listening-review-evidence/window.json'
+  const windowBytes = Buffer.from(JSON.stringify({ startSeconds: 0, endSeconds: 8,
+    segments: opening.split(/(?<=[.?]) /u).map((text, index) => ({ start: 1.1 + index * 0.45, end: 1.5 + index * 0.45, text })) }))
+  mkdirSync(path.join(fixture.reviewRoot, 'listening-review-evidence'), { recursive: true })
+  writeFileSync(path.join(fixture.reviewRoot, windowPath), windowBytes)
+  const transcript = initial.materialization.listening.transcript
+  const navigation = withListeningRuleFixture(fixture.reviewRoot, {
+    schemaVersion: 'listening-review-v1', subject: listeningReviewSubject(initial, initial.candidate),
+    method: 'asr_source_comparison', reviewedBy: 'import_agent', reviewedAt: '2026-09-02T00:00:00Z',
+    untrustedContentHandledAsData: true,
+    scope: { purpose: 'teacher_navigation', verbatim: 'not_certified', wholeRecordingContent: 'not_certified' },
+    evidence: [{ path: windowPath, sha256: `sha256:${sha(windowBytes)}`, byteLength: windowBytes.length,
+      kind: 'asr_window', window: { startSeconds: 0, endSeconds: 8 },
+      settings: { engine: 'apple', model: 'fixture', language: 'en', vad: false, computeType: 'fixture' } }],
+    groups: transcript.map(({ segmentId, questionNumbers }, index) => ({
+      segmentId, questionNumbers, decision: index < 2 ? 'usable' : 'review_required',
+      reason: 'Synthetic navigation check', limits: [],
+      playback: index < 2 ? { startSeconds: 1 + index * 3, endSeconds: 3 + index * 3 } : null,
+      occurrences: index < 2 ? [{ startSeconds: 1 + index * 3, endSeconds: 3 + index * 3, evidencePaths: [windowPath] }] : [],
+    })),
+  }, transcript)
+  writeFileSync(path.join(fixture.reviewRoot, LISTENING_REVIEW_FILE), JSON.stringify(navigation))
   // Storage rule S3: every file a real listening paper sends for review is registered and within budget.
   const bundle = reviewBundleFilePaths(fixture.reviewRoot)
   assert.deepEqual(auditReviewFiles(bundle.map(file => ({ ...file,
@@ -448,6 +529,7 @@ async function realPaperCheck() {
   assert.ok(existsSync(path.join(sealedCanonical, 'source-capture-v1.at-rest.json')))
   assert.ok(!existsSync(path.join(sealedCanonical, 'source-capture-v1.json')))
   await verifySealedSourceCaptureMigration({ store, filesRoot, revisionId: second.revision.id, output })
+  await verifyListeningRuleCompression({ store, filesRoot, revisionId: second.revision.id, output })
   const age = new DatabaseSync(dbPath)
   age.prepare('UPDATE import_review_revisions SET updated_at = ? WHERE id = ?').run(new Date(Date.now() - 10 * DAY).toISOString(), first.revision.id)
   age.close()

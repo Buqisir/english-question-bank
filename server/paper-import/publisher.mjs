@@ -3,6 +3,7 @@ import { assertNoOwnershipJournal, importOwnershipJournal, withPublicationJourna
 import { beginOwnershipWrite, captureOwnershipSelectorChange, refreshPublishedOwnership, verifyPublishedOwnership } from '../paper-canonical/groupOwnership.mjs'
 import { acquireReviewCompatibilityLeader, assertRollbackReservation, assertUnreservedRollbackRecovery, writeRollbackWitness } from '../import-review/reviewCompatibilityScheduling.mjs'
 import { withSealedReviewSnapshot } from '../import-review/sealedReviewFiles.mjs'
+import { readReviewFileSync } from '../import-review/reviewFileAtRest.mjs'
 import { restoreSealedReviewPublication } from '../import-review/sealedPublication.mjs'
 import { assertPreparedReviewContent } from '../import-review/preparedReviewContent.mjs'
 import { buildProductPreviewPayload } from '../import-review/reviewSubject.mjs'
@@ -1777,7 +1778,8 @@ function prepareUniversalNck1ImportSnapshot({
     for (const file of manifest.files) {
       // Publish the already validated snapshot for this file, not a second read.
       const bytes = file.path === SOURCE_REFERENCES_FILE ? projection.sourceReferencesBytes
-        : projection.frozenProducts?.bytes[file.path] || readFileSync(resolveReviewFile(reviewRootDir, file.path))
+        : projection.frozenProducts?.bytes[file.path]
+          || readReviewFileSync(resolveReviewFile(reviewRootDir, file.path), file.path, file)
       if (bytes.byteLength !== file.byteLength || `sha256:${createHash('sha256').update(bytes).digest('hex')}` !== file.sha256) {
         throw new Error(`Approved Review file bytes changed: ${file.path}`)
       }
