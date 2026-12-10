@@ -67,8 +67,10 @@ function layoutProbe(isMobile) {
       if (need + 16 <= q.list.w / 2) F.push({ rule: 'W3.option-fallback-skipped', level: 'fail', q: q.num, need: Math.round(need), half: Math.round(q.list.w / 2) })
     }
     // L4: period consistency (shared S3 semantics, read from the DOM)
-    const ends = q.opts.map(o => /[.?!]["”’]?$/.test(o.t)); const k = ends.filter(Boolean).length
-    if (k && k < ends.length) F.push({ rule: 'W4.option-period-mismatch', level: 'fail', q: q.num, questionId: q.id, opts: q.opts.map(o => o.L + '.' + o.t.slice(-12)) })
+    // Only full stops count: a title option may end with ? or ! while its neighbours end bare
+    // (太原二模 27: "…Misleads Us" / "…Consumption?"), which is not a mismatch.
+    const plain = q.opts.filter(o => !/[?!]["”’]?$/.test(o.t)); const k = plain.filter(o => /\.["”’]?$/.test(o.t)).length
+    if (k && k < plain.length) F.push({ rule: 'W4.option-period-mismatch', level: 'fail', q: q.num, questionId: q.id, opts: q.opts.map(o => o.L + '.' + o.t.slice(-12)) })
   }
   // L5: options of neighbouring questions in the same list share column starts (same layout)
   const byList = new Map()
