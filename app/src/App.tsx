@@ -1414,6 +1414,7 @@ function App() {
         <DraftShelfPage
           shellNav={{ ...shellNav, currentNav: 'my-space' }}
           onBack={mySpaceOnBackToWorkbench}
+          onOpenHome={openMySpace}
           onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
           onFindQuestions={mySpaceOnBackToWorkbench}
         />
@@ -1470,7 +1471,7 @@ function App() {
           }}
           notebookUser={notebookUserId}
           showNotebooks={route.spaceSection === 'listening-notebooks'}
-          onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : 'files' }, { replace: true })}
+          onOpenHome={openMySpace}
           onOpenNotebook={notebookId => navigate('listening-notebook', {
             notebookId, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
             focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,

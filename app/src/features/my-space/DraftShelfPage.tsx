@@ -21,11 +21,13 @@ import { updateDraftPaper } from '../../services/draftPapers.ts'
 import { deleteDraftPaper, fetchDraftShelf, type DraftShelfItem } from '../../services/mySpaceOverview.ts'
 import { describeError } from '../shared/errorCopy'
 import { mySpaceCopy as copy } from './mySpaceCopy.ts'
+import { MySpaceBackLink } from './MySpaceBackLink.tsx'
 import './MySpaceHome.css'
 
 export type DraftShelfPageProps = {
   shellNav: AppTopbarNav
   onBack: () => void
+  onOpenHome: () => void
   onOpenDraft: (draftPaperId: string) => void
   onFindQuestions: () => void
 }
@@ -47,7 +49,7 @@ function DraftShelfSkeleton(): ReactNode {
   )
 }
 
-export function DraftShelfPage({ shellNav, onBack, onOpenDraft, onFindQuestions }: DraftShelfPageProps): ReactNode {
+export function DraftShelfPage({ shellNav, onBack, onOpenHome, onOpenDraft, onFindQuestions }: DraftShelfPageProps): ReactNode {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [message, setMessage] = useState<{ kind: NoticeKind; text: string } | null>(null)
   const [action, setAction] = useState<Action | null>(null)
@@ -112,6 +114,7 @@ export function DraftShelfPage({ shellNav, onBack, onOpenDraft, onFindQuestions 
       <AppTopbar {...shellNav} onBack={onBack} pageWidth="wide" />
       <main {...pageColumnProps('wide', 'my-space-home-shell')} aria-labelledby="draft-shelf-title">
         <div className="my-space-heading">
+          <MySpaceBackLink onOpenHome={onOpenHome} />
           <h1 id="draft-shelf-title" ref={headingRef}>{copy.draftShelfTitle}</h1>
           {load.state === 'loaded' && drafts.length > 0 && <p>{copy.draftShelfCount(drafts.length)}</p>}
         </div>
