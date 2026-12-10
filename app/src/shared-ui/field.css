@@ -232,10 +232,15 @@
   align-items: center;
   width: auto;
   max-width: 100%;
-  padding-right: calc(var(--eqb-space-3) + 16px + var(--eqb-space-1));
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* 右边给箭头留位：12 + 16 + 4，和原生下拉一样。本条 (0,2,0) 写在 sm 档 .eqb-field-control[data-size='sm'] (0,2,0) 后面，
+ * 小号也保住右留白；原来只写 .eqb-option-select-trigger (0,1,0) 被 sm 的 padding 盖掉，箭头压字（2026-12-10 字帖版式发现）。 */
+.eqb-field-control.eqb-option-select-trigger {
+  padding-right: calc(var(--eqb-space-3) + 16px + var(--eqb-space-1));
 }
 
 .eqb-option-select-value {
