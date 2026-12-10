@@ -416,12 +416,6 @@ async function installApiFixtures(page, {
       renamedTitles.set(count, input.title)
       const original = fixtureSets.find((item) => item.entryCount === count)
       await route.fulfill({ json: { vocabularySet: { ...original, title: input.title } } })
-    } else if (pathname === '/api/vocabulary/print-assets/hengshui.ttf') {
-      await route.fulfill({
-        status: 200,
-        contentType: 'font/ttf',
-        body: readFileSync(path.join(rootDir, 'server/vocabulary/assets/shuyao-hengshui.ttf')),
-      })
     } else if (pathname === '/api/vocabulary/print-jobs/handwriting-single-15') {
       const vocabularySet = fixtureSets.find((item) => item.entryCount === 15)
       await route.fulfill({ json: { printJob: {
@@ -457,7 +451,7 @@ async function installApiFixtures(page, {
         : kind === 'answer'
           ? `${exportTitle}-教师答案-${count}词.pdf`
           : kind === 'handwriting'
-            ? `${exportTitle}-衡水体练字纸${input.handwritingMode === 'single' ? '-每词1遍' : ''}-${selectedCount}词.pdf`
+            ? `${exportTitle}-衡水体字帖${input.handwritingMode === 'single' ? '-每词1遍' : ''}-${selectedCount}词.pdf`
           : `${rawTitle}${renamedTitles.has(count) ? `-${count}词` : ''}-${accent === 'american' ? '美式' : '英式'}.pdf`
       await route.fulfill({
         status: 200,
@@ -1152,9 +1146,9 @@ async function verifyDictationDownloads(page) {
   assert.equal(await page.getByRole('checkbox').count(), 15)
   assert.equal(await page.locator('.vocabulary-handwriting-selector-list input:checked').count(), 10)
   downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: '生成 10 词练字纸' }).click()
+  await page.getByRole('button', { name: '生成 10 词字帖' }).click()
   download = await downloadPromise
-  assert.equal(download.suggestedFilename(), '固定生词组-衡水体练字纸-10词.pdf')
+  assert.equal(download.suggestedFilename(), '固定生词组-衡水体字帖-10词.pdf')
 
   await page.getByRole('button', { name: '下载资料', exact: true }).click()
   await page.getByLabel('下载内容').selectOption('handwriting')
@@ -1163,9 +1157,9 @@ async function verifyDictationDownloads(page) {
   assert.equal(await page.getByRole('radio', { name: /每词写 1 遍/u }).isChecked(), true)
   assert.equal(await page.getByText('每词保留 1 个书写位，每页约 10 词。', { exact: true }).count(), 1)
   downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: '生成 10 词练字纸' }).click()
+  await page.getByRole('button', { name: '生成 10 词字帖' }).click()
   download = await downloadPromise
-  assert.equal(download.suggestedFilename(), '固定生词组-衡水体练字纸-每词1遍-10词.pdf')
+  assert.equal(download.suggestedFilename(), '固定生词组-衡水体字帖-每词1遍-10词.pdf')
 
   downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: '下载资料', exact: true }).click()
@@ -1173,7 +1167,7 @@ async function verifyDictationDownloads(page) {
   await page.getByRole('button', { name: '下载', exact: true }).click()
   download = await downloadPromise
   assert.equal(download.suggestedFilename(), '固定生词组 15 词-全套资料.zip')
-  pass('下载菜单可导出四类单份资料与完整 ZIP；练字纸默认按原序选前10词并以实际题数命名')
+  pass('下载菜单可导出四类单份资料与完整 ZIP；字帖默认按原序选前10词并以实际题数命名')
 
   await page.evaluate(() => {
     window.__savedMaterials = []
@@ -1220,7 +1214,7 @@ async function verifyHandwritingPrint(page, count, expectedPages, mode = 'standa
   const fontFamilies = await page.locator('.vocabulary-handwriting-guide strong').evaluateAll((nodes) => (
     nodes.map((node) => getComputedStyle(node).fontFamily)
   ))
-  assert.equal(fontFamilies.every((family) => family.includes('Shuyao Hengshui')), true)
+  assert.equal(fontFamilies.every((family) => family.includes('EQB Hengshui Gel')), true)
   const guideGeometry = await page.locator('.vocabulary-handwriting-guide').evaluateAll((guides) => guides.map((guide) => {
     const lineRects = [...guide.querySelectorAll('i')].map((line) => line.getBoundingClientRect())
     const strong = guide.querySelector('strong')
@@ -1288,8 +1282,8 @@ async function verifyHandwritingPrint(page, count, expectedPages, mode = 'standa
     assert.ok(readFileSync(`${rasterPrefix}-${pageIndex}.png`).length > 10_000)
   }
   pass(mode === 'single'
-    ? `${count} 词轻量练字纸按每页10词生成 A4，每词仅保留范字与一个独立书写位，并复用听写纸四线三格`
-    : `${count} 词衡水体练字纸按每页7词生成 A4，短词四格、长词三格、复用听写纸四线三格且首格中文与姓名日期均无溢出`)
+    ? `${count} 词轻量字帖按每页10词生成 A4，每词仅保留范字与一个独立书写位，并复用听写纸四线三格`
+    : `${count} 词衡水体字帖按每页7词生成 A4，短词四格、长词三格、复用听写纸四线三格且首格中文与姓名日期均无溢出`)
 }
 
 async function verifyDictationPrint(page, count, expectedPages, accent = 'american') {
