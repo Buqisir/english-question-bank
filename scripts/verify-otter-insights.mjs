@@ -163,7 +163,13 @@ try {
     session: { role: 'member', accountKind: 'human' } })).status, 404, 'members cannot see the staff paper')
   assert.equal((await call('/api/paper-dictionary/papers/paper-mock-staff/difficulty', { rootDir, otterIndex: index,
     session: { role: 'owner', accountKind: 'human' } })).status, 200, 'the Owner can')
-  console.log('ok insight routes: 503 before the index is enabled, 400 on bad input, viewer from context')
+  const routeContext = { rootDir, otterIndex: index }
+  const frequencyNow = async () => (await call('/api/paper-dictionary/entries/w:effect/collocations', routeContext)).body.frequency
+  const beforeRemoval = await frequencyNow()
+  assert.equal(await frequencyNow(), beforeRemoval)
+  index.removePaper('paper-gaokao-2025-b')
+  assert(await frequencyNow() < beforeRemoval, 'a withdrawn paper drops out of cached results at once')
+  console.log('ok insight routes: 503 before the index is enabled, 400 on bad input, viewer from context, cache follows withdrawals')
 
   index.close()
 } finally {
