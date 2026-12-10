@@ -51,6 +51,7 @@ const storageScripts = [
   'scripts/import-pipeline/repair.test.mjs',
   'scripts/import-pipeline/repair-from-walk.test.mjs',
   'scripts/import-pipeline/lib-structure-repair.test.mjs',
+  'scripts/import-pipeline/lib-listening-repair.test.mjs',
   'server/import-review/agentHardPublish.test.mjs',
   'scripts/verify-import-review-finalize-worker.mjs',
   'scripts/verify-import-review-detail-memory.mjs',

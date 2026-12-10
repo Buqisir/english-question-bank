@@ -18,6 +18,7 @@ import { applySpellingReview } from '../../server/paper-import/spellingReview.mj
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { applyMaterializationParagraphJoinPlan, planMaterializationParagraphJoin } from './materialization-paragraph-joins.mjs'
+import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import {
   TEXT_REPAIR_RULES, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
@@ -35,7 +36,7 @@ const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
 // Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
 const NOT_YET = {
-  L: '听力开头或结尾要重切录音，这一版返修命令还不做',
+  L: '这条听力规则还没有确定的自动修法',
   W12: '标题排版是结构改动，这一版返修命令还不做',
   S: '结构类问题，这一版返修命令还不做',
 }
@@ -59,10 +60,12 @@ export function classifyFindings(report) {
   const skipped = []
   const owner = []
   const structure = []
+  const listening = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
+    else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
     else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
@@ -71,7 +74,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, skipped, owner }
+  return { text, options, answers, structure, listening, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -275,6 +278,16 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       if (text !== bytes) { writeFileSync(path.join(bundle, file), text); reboundFiles.add(file) }
     }
   }
+  // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
+  // against the transcript the review is checked with (the effective, reviewed source).
+  let listeningChanged = false
+  if (plan.listening.length) {
+    const transcript = loadNck1ReviewSource(bundle).materialization.listening?.transcript ?? []
+    const cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })
+    fixed.push(...cuts.fixed)
+    skipped.push(...cuts.skipped)
+    if (cuts.review) { writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review)); listeningChanged = true }
+  }
   const lectureFiles = []
   for (const name of analysisFiles) {
     const text = jsonText(documents[name])
@@ -282,7 +295,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
 }
 
 // S1 joins proved by the OCR line boxes; W8 checked against them. Returns the joins made.
@@ -365,6 +378,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [MATERIALIZATION_FILE, SUMMARIES_FILE, ANSWER_CORRECTIONS_FILE].includes(file))
+    || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
@@ -409,7 +423,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -435,7 +449,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       cpSync(sealed, bundle, { recursive: true })
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner] })
-      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length) {
+      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.listeningChanged) {
         writeUploadReceipt(resultFile, result)
         return result
       }
