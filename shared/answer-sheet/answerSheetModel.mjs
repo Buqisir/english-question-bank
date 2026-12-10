@@ -6,6 +6,9 @@
 // other provinces do. A paper that carries listening groups prints them. A
 // non-Guangdong paper whose choices start at 21 was imported without its
 // listening section, so the sheet prints the standard 1–20 (A–C) for it.
+// The guess can be wrong (a title without a place name), so the teacher
+// picks 「含听力」 or 「不含听力」; `listening: 'auto'` is the default guess.
+// A province from the paper's sources row (region) wins over the title.
 
 import { STANDARD_LISTENING } from './answerSheetLayout.mjs'
 
@@ -14,8 +17,11 @@ const GUANGDONG = /广东|粤|广州|深圳|佛山|东莞|珠海|汕头|惠州|�
 const array = value => (Array.isArray(value) ? value : [])
 const text = value => (typeof value === 'string' ? value.trim() : '')
 
+// The paper's region (sources.region, a clean place) decides when present;
+// only without one does the title or source note decide.
 export function isGuangdongPaper(paper = {}, region = '') {
-  return GUANGDONG.test([paper.title, paper.source, region].map(text).join(' '))
+  if (text(region)) return GUANGDONG.test(text(region))
+  return GUANGDONG.test([paper.title, paper.source].map(text).join(' '))
 }
 
 export function answerSheetTitle(title) {
@@ -76,7 +82,7 @@ function writingSection(task, group) {
   return { kind: 'generic', title: text(task?.title) || text(group?.title) || '书面表达', ...applicationFrame(task) }
 }
 
-export function buildAnswerSheetModel(asset, { region = '' } = {}) {
+export function buildAnswerSheetModel(asset, { region = '', listening: listeningChoice = 'auto' } = {}) {
   const paper = asset?.paper || {}
   const questions = asset?.content?.questions || {}
   const tasks = asset?.content?.writingTasks || {}
@@ -109,14 +115,22 @@ export function buildAnswerSheetModel(asset, { region = '' } = {}) {
   choices.sort((left, right) => left.number - right.number)
 
   const listeningInData = choices.some(choice => choice.kind === 'listening')
-  let listening = listeningInData ? 'paper' : 'none'
-  const first = choices[0]?.number
-  if (!listeningInData && !guangdong && first === STANDARD_LISTENING.count + 1) {
+  const firstNonListening = choices.find(choice => choice.kind !== 'listening')?.number
+  // Default: the paper's own listening; else none for Guangdong; else the
+  // standard 1–20 when the choices start at 21 (listening not imported).
+  const autoWith = listeningInData || (!guangdong && firstNonListening === STANDARD_LISTENING.count + 1)
+  const want = listeningChoice === 'with' ? true : listeningChoice === 'without' ? false : autoWith
+  let listening = 'none'
+  if (want && listeningInData) listening = 'paper'
+  else if (want) {
     listening = 'standard'
-    const standard = Array.from({ length: STANDARD_LISTENING.count }, (_, index) => ({
+    // Standard listening fills the numbers below the first non-listening question.
+    const count = Math.max(0, Math.min(STANDARD_LISTENING.count, (firstNonListening ?? 1) - 1)) || STANDARD_LISTENING.count
+    choices.unshift(...Array.from({ length: count }, (_, index) => ({
       number: index + 1, options: [...STANDARD_LISTENING.options], kind: 'listening',
-    }))
-    choices.unshift(...standard)
+    })))
+  } else if (listeningInData) {
+    for (let index = choices.length - 1; index >= 0; index -= 1) if (choices[index].kind === 'listening') choices.splice(index, 1)
   }
 
   return {
@@ -125,6 +139,7 @@ export function buildAnswerSheetModel(asset, { region = '' } = {}) {
     layout: listening === 'none' ? 'guangdong' : 'national',
     guangdong,
     listening,
+    listeningDefault: autoWith ? 'with' : 'without',
     choices,
     blanks: blanks.sort((left, right) => left - right),
     fallbacks,
