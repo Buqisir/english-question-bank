@@ -67,8 +67,11 @@ async function api(method, url, body) {
 const anchorOf = row => ({ paperId: row.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end,
   blockHash: row.blockHash, surface: row.surface })
 
+// 发出过的写回行数（含被拒收、半路出错的批次）：每日上限按它算，不按服务端接受数算。
+let rowsSent = 0
 async function writeBack(source, rows, { dryRun }) {
   if (!rows.length) return { accepted: 0, rejected: [] }
+  rowsSent += rows.length
   if (dryRun) return { accepted: 0, rejected: [], dryRun: rows.length }
   let accepted = 0
   const rejected = []
@@ -143,7 +146,8 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   return summary
 }
 
-async function apply(dir, { dryRun = false, maxRows = Infinity } = {}) {
+async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
+  if (!Number.isInteger(maxRows) || maxRows < 0 || maxRows > 5000) throw new Error('--max-rows 要是 0 到 5000 的整数')
   const packet = readLines(path.join(dir, 'packet.ndjson'))
   const answers = readLines(path.join(dir, 'answers.ndjson'))
   const byIdx = new Map(packet.map(item => [item.idx, item]))
@@ -158,8 +162,10 @@ async function apply(dir, { dryRun = false, maxRows = Infinity } = {}) {
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
     rows.push({ ...anchorOf(item), entryId: entry.entryId, senseId: answer.pick, sentenceText: item.sentenceText })
   }
-  if (rows.length > maxRows) say(`只写回前 ${maxRows} 处，其余 ${rows.length - maxRows} 处留待以后`)
-  rows.splice(Math.max(0, maxRows))
+  // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
+  const deferred = rows.splice(maxRows)
+  writeLines(path.join(dir, 'deferred.ndjson'), deferred)
+  if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
   const result = await writeBack('agent', rows, { dryRun })
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
   const rejected = new Set(result.rejected.map(item => JSON.stringify(anchorOf(item.row))))
@@ -176,30 +182,30 @@ async function apply(dir, { dryRun = false, maxRows = Infinity } = {}) {
 
 // Owner 2026-12-10 07:40 PT 定的上限：每轮 ≤20 卷、≤5000 处，串行，5xx 或变慢即停。
 async function daily({ max = 20, maxRows = 5000, dryRun = false } = {}) {
-  if (!Number.isInteger(max) || max < 1 || max > 50) throw new Error('--max 要是 1 到 50 的整数')
+  if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
   const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
-  let rowsLeft = maxRows
+  const sentBefore = rowsSent
+  const left = () => maxRows - (rowsSent - sentBefore)
   const todo = papers.filter(paper => paper.pending > 0).slice(0, max)
   const results = []
   for (const paper of todo) {
-    if (rowsLeft <= 0) { say(`已写回 ${maxRows} 处，今天到此为止`); break }
+    if (left() <= 0) { say(`已发出 ${maxRows} 处写回，今天到此为止`); break }
     try {
-      const summary = await run(paper.paperId, { dryRun, rowBudget: rowsLeft })
-      rowsLeft -= (summary.singleSense?.accepted ?? 0) + (summary.neighbor?.accepted ?? 0)
-        + (summary.singleSense?.dryRun ?? 0) + (summary.neighbor?.dryRun ?? 0)
-      results.push(summary)
+      results.push(await run(paper.paperId, { dryRun, rowBudget: left() }))
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       results.push({ paperId: paper.paperId, error: error.message })
       // 服务端出错（5xx）就停下，不接着压生产。
       if (error.status >= 500) { say('服务端 5xx，今天到此为止'); break }
+      // 没有状态码（超时中断、断网）也停：不知道站点怎样了。
+      if (!error.status) { say('接口没有回应（超时或断网），今天到此为止'); break }
     }
     if (slowSeen) { say('接口单次超过 30 秒，站点变慢，今天到此为止'); break }
     await sleep(3000)
   }
   // rowsLeft 留给当天 Agent 题包的写回（apply --max-rows）。
-  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, rowsLeft), results }, null, 2))
+  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), results }, null, 2))
 }
 
 function review({ count = 50, work } = {}) {
@@ -275,7 +281,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const dryRun = args.includes('--dry-run')
   const main = {
     run: () => run(target, { work: option(args, '--work'), dryRun }),
-    apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', Infinity)) }),
+    apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)), dryRun }),
     review: () => review({ count: Number(option(args, '--count', 50)) }),
     'review-apply': () => reviewApply(target),
