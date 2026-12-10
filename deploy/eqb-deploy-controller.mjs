@@ -1073,12 +1073,45 @@ function restoreDatabaseSnapshots(config, dependencies, snapshots) {
   }
 }
 
+// 2026-12-10: every migration deploy left a full copy of the three databases here and
+// nothing removed them; 24 copies (24 GiB, import-ops alone is 1.7 GiB) filled the
+// system disk to 85%. Keep the newest few for manual inspection; the daily R2 backup
+// keeps 14 days of all three databases. Never prune while a transaction is pending,
+// because its state file points at its snapshot.
+const RETAINED_DATABASE_SNAPSHOTS = 3
+const DATABASE_SNAPSHOT_DIRECTORY = /^snapshots-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u
+
+function pruneDatabaseSnapshots(stateRoot, keep = RETAINED_DATABASE_SNAPSHOTS) {
+  if (existsSync(path.join(stateRoot, 'active.json'))) return []
+  const candidates = readdirSync(stateRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && DATABASE_SNAPSHOT_DIRECTORY.test(entry.name))
+    .map(entry => ({ name: entry.name, mtimeMs: lstatSync(path.join(stateRoot, entry.name)).mtimeMs }))
+    .sort((left, right) => right.mtimeMs - left.mtimeMs || left.name.localeCompare(right.name))
+  const removed = []
+  for (const { name } of candidates.slice(keep)) {
+    rmSync(path.join(stateRoot, name), { recursive: true, force: true })
+    removed.push(name)
+  }
+  if (removed.length > 0) syncDirectory(stateRoot)
+  return removed
+}
+
+function pruneDatabaseSnapshotsAfterTransaction(stateRoot) {
+  // Best effort: a failed cleanup must not change the deployment outcome or receipt.
+  try {
+    pruneDatabaseSnapshots(stateRoot)
+  } catch (error) {
+    process.stderr.write(`EQB database snapshot cleanup skipped: ${error?.message || error}\n`)
+  }
+}
+
 // Exposed for scripts/lib/verifyControllerDatabaseFiles.mjs only: real SQLite files,
 // real hashing, no production wiring.
 export const DATABASE_FILE_OPERATIONS_FOR_VERIFICATION = Object.freeze({
   sha256File,
   snapshotDatabases,
   restoreDatabaseSnapshots,
+  pruneDatabaseSnapshots,
 })
 
 function runImportOpsPersistenceEnsures(config, dependencies, sha) {
@@ -1588,6 +1621,7 @@ async function recoverReviewedPersistence(config, dependencies, statePath, expec
   if (failureCode === null || rollbackHealthy === true) {
     rmSync(statePath)
     syncDirectory(path.dirname(statePath))
+    pruneDatabaseSnapshotsAfterTransaction(path.dirname(statePath))
   }
   return { receipt, receiptPath }
 }
@@ -1761,6 +1795,7 @@ async function deployReviewedPersistence(
   ) {
     rmSync(statePath)
     syncDirectory(path.dirname(statePath))
+    pruneDatabaseSnapshotsAfterTransaction(stateRoot)
   }
   return { receipt, receiptPath }
 }
