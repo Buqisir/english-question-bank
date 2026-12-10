@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   buildAgentOcrCorrectionReport,
   buildImportReviewProjection,
@@ -88,7 +88,9 @@ export function finalizeProjection(directory, revision, {
 // The listening edits of the sealed base report, as a predicate over edits (by exact content).
 function retainedBaseEdits(descriptor, directory) {
   if (!descriptor || !directory) return false
-  const bytes = readFileSync(resolveReviewFile(directory, SPELLING_REVIEW_FILE))
+  const file = resolveReviewFile(directory, SPELLING_REVIEW_FILE)
+  if (!existsSync(file)) return false
+  const bytes = readFileSync(file)
   if (bytes.length !== descriptor.byteLength || sha256(bytes) !== descriptor.sha256) return false
   const sealed = new Set((JSON.parse(bytes).listeningEdits ?? []).map(edit => digestJson(edit)))
   return sealed.size ? edit => sealed.has(digestJson(edit)) : false

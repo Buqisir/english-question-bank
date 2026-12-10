@@ -102,7 +102,9 @@ export function labelUnmarked(text, sentences, given = null) {
   return { after, labels: filled }
 }
 
-const lineSpeaker = (text, sentence) => text.split('\n').find(row => row.includes(sentence))?.slice(0, 1) ?? null
+// The label of the line the sentence sits on, by its offset in the text before labelling.
+const lineSpeaker = (before, after, utf16Start) => Number.isInteger(utf16Start)
+  ? after.split('\n')[before.slice(0, utf16Start).split('\n').length - 1]?.slice(0, 1) ?? null : null
 
 function playbackSamples(file) {
   const bytes = execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-i', file, '-ac', '1',
@@ -165,7 +167,7 @@ export function planSpeakerBackfill(sealed, assigned = {}) {
       material.transcript = after
       material.sentences = material.sentences?.map(({ utf16Start: _s, utf16End: _e, passes: _p, ...sentence }) =>
         ({ ...sentence, speaker: decided.labels ? decided.labels[segment.sentences.findIndex(item => item.id === sentence.id)] ?? null
-          : decided.lines ? lineSpeaker(after, sentence.en) : decided.mapping[sentence.speaker] ?? sentence.speaker }))
+          : decided.lines ? lineSpeaker(text, after, segment.sentences.find(item => item.id === sentence.id)?.utf16Start) : decided.mapping[sentence.speaker] ?? sentence.speaker }))
     }
   }
   return { edits, kept, analysis }

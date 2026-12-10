@@ -186,7 +186,9 @@ export function spellingEdit(review, finding) {
   }
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
   const token = new RegExp(`(?<![\\p{L}\\p{N}'’_-])${escaped}(?![\\p{L}\\p{N}'’_-])`, 'gu')
-  const hits = review.targets.filter(target => !/^\/(?:answers|listening)\//u.test(target.jsonPointer))
+  // Model essays (officialModelAnswer) are answers too: never touched here.
+  const hits = review.targets.filter(target => !/^\/(?:answers|listening)\//u.test(target.jsonPointer)
+    && !/ModelAnswer/u.test(target.jsonPointer))
     .flatMap(target => [...target.before.matchAll(token)].map(match => ({ target, start: match.index })))
   const excerpt = String(finding.excerpt ?? '').replace(/\s+/gu, '')
   const near = hit => hit.target.before.slice(Math.max(0, hit.start - 6), hit.start + word.length + 6).replace(/\s+/gu, '')
