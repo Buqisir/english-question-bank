@@ -1,0 +1,15 @@
+{
+  "note": "Site-wide rendering problems paper QA reports but no single paper can fix (Owner 2026-12-10: 导题检查不再要求每张卷逐条表态). The thread 「修好全站试卷排版代码问题」 removes an entry once its fix is on main, and paper QA blocks that rule again.",
+  "codeIssues": [
+    { "ruleId": "P1.orphan-chars", "reason": "标题孤字（如「英 语」孤行）由 PDF 断行决定" },
+    { "ruleId": "P2.gloss-bracket-split", "reason": "中文注释括号跨行由 PDF 断行规则决定，源文字括号完整" },
+    { "ruleId": "P3.stem-options-split", "reason": "题干与选项跨页由分页器决定" },
+    { "ruleId": "P4.identical-products", "reason": "两款产品同一文件由产品生成代码决定" },
+    { "ruleId": "P5.options-fell-to-one-column", "reason": "选项列数由渲染器按宽度决定" },
+    { "ruleId": "P7.dash-at-line-start", "reason": "破折号落行首由 PDF 断行规则决定" },
+    { "ruleId": "P9.blank-alone-at-page-top", "reason": "空位单独落页首由分页器决定" },
+    { "ruleId": "P10.option-items-crowded", "reason": "选项列间距由渲染器决定" },
+    { "ruleId": "T5.section-heading-spacing", "products": ["answerOnly"], "reason": "纯答案版节标题由渲染代码生成，§4 空格应在渲染层统一" },
+    { "ruleId": "T5.section-heading-number-spacing", "products": ["answerOnly"], "reason": "纯答案版节标题由渲染代码生成，§4 空格应在渲染层统一" }
+  ]
+}

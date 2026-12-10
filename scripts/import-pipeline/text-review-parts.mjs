@@ -284,6 +284,7 @@ function auto(requestPath) {
   const problems = []
   const applied = new Map(request.report.targets.map((target) => [target.jsonPointer, { corrections: [], notes: [], reasons: [] }]))
   const mapping = []
+  const ignoredAnswerFlags = []
   for (const flag of flags) {
     const label = `${flag.file} “${flag.quote}”`
     const uncertain = flag.decision === 'uncertain'
@@ -310,6 +311,9 @@ function auto(requestPath) {
       }
     }
     const hits = findSourceFlagTargets(request.report.targets, flag)
+    // An answer-page flag (a model essay's own slip) may have no reviewable target: warn, keep
+    // going (太原 2025 二模: one such flag stopped the whole step).
+    if (!hits.length && /^(?:official-)?answers?-/u.test(String(flag.page ?? ''))) { ignoredAnswerFlags.push(label); continue }
     if (!hits.length) { problems.push(`${label}: not found in any target`); continue }
     for (const { target, at } of hits) {
       const index = at.length === 1 ? at[0] : at[(flag.occurrence ?? 0) - 1]
@@ -365,8 +369,9 @@ function auto(requestPath) {
     correct: count('correct'), uncertain: count('uncertain'),
     mechanical: targets.reduce((sum, target) => sum + target.corrections.filter((correction) =>
       ['punctuation', 'whitespace', 'golden_typography'].includes(correction.category)).length, 0),
-    skippedMechanical, crossingAgentCorrections,
+    skippedMechanical, crossingAgentCorrections, ignoredAnswerFlags,
     flags: mapping }, null, 2))
+  if (ignoredAnswerFlags.length) console.error(`⚠ 答案页 flag 在可审文字里找不到，已忽略（只告警）：${ignoredAnswerFlags.join('；')}`)
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
