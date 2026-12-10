@@ -169,7 +169,7 @@ export function writeSenseRows(index, entries, body) {
   for (const row of rows) {
     const valid = row && typeof row.paperId === 'string' && typeof row.blockKey === 'string'
       && Number.isInteger(row.sentence) && Number.isInteger(row.start) && Number.isInteger(row.end)
-      && typeof row.entryId === 'string' && typeof row.senseId === 'string' && typeof row.blockHash === 'string'
+      && typeof row.entryId === 'string' && typeof row.senseId === 'string' && typeof row.blockHash === 'string' && row.blockHash.length >= 8
     if (!valid) { rejected.push({ row, reason: 'incomplete' }); continue }
     const entry = entries.get(row.entryId)
     if (!entry?.senses.some(sense => sense.senseId === row.senseId)) { rejected.push({ row, reason: 'unknownSense' }); continue }

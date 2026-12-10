@@ -79,9 +79,15 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     insert.run(40, 47, 'revenue', 'revenue', 'kept')
     insert.run(50, 57, 'Strokes', 'strokes', null)
     const lemmatize = createStrayLemmatizer(readMatchEntries(rootDir))
-    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 3 })
-    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'kept', 'strokes'])
+    // 新库先记下分类版本，已有原形（kept）也按当前规则重补。
+    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 4 })
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes'])
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
+    // 升分类版本后旧原形清掉重补。
+    index.setMeta('stray_classifier_version', 'stray-0')
+    index.db.prepare("UPDATE stray_word SET lemma = 'old' WHERE fold = 'strokes'").run()
+    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 4 })
+    assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'strokes'").get().lemma, 'strokes')
     index.close()
   } finally {
     rmSync(directory, { recursive: true, force: true })

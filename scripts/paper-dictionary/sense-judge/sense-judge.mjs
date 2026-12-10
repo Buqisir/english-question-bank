@@ -50,11 +50,16 @@ async function login() {
   cookie = response.headers.getSetCookie().map(entry => entry.split(';')[0]).join('; ')
 }
 
+// 单次接口往返超过 30 秒就记下：daily 看到后停手，不接着压一个变慢的站点。
+let slowSeen = false
+
 async function api(method, url, body) {
   if (!cookie) await login()
+  const started = Date.now()
   const response = await fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
     body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(120_000) })
   const payload = await response.json().catch(() => ({}))
+  if (Date.now() - started > 30_000) slowSeen = true
   if (!response.ok) throw Object.assign(new Error(`${method} ${url} HTTP ${response.status}：${payload.error ?? ''}`), { status: response.status })
   return payload
 }
@@ -166,13 +171,17 @@ async function apply(dir, { dryRun = false } = {}) {
 
 async function daily({ max = 20, dryRun = false } = {}) {
   const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
+  if (!Number.isInteger(max) || max < 1 || max > 50) throw new Error('--max 要是 1 到 50 的整数')
   const todo = papers.filter(paper => paper.pending > 0).slice(0, max)
   const results = []
   for (const paper of todo) {
     try { results.push(await run(paper.paperId, { dryRun })) } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       results.push({ paperId: paper.paperId, error: error.message })
+      // 服务端出错（5xx）就停下，不接着压生产。
+      if (error.status >= 500) { say('服务端 5xx，今天到此为止'); break }
     }
+    if (slowSeen) { say('接口单次超过 30 秒，站点变慢，今天到此为止'); break }
     await sleep(3000)
   }
   console.log(JSON.stringify({ papers: todo.length, results }, null, 2))

@@ -3,7 +3,7 @@
 // otter-data/extra-entries.json；这里只把它同步进 otter.sqlite，并给还没有原形的游离词补上原形。
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
+import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
 import { isStandardSearchForm } from './store.mjs'
 
 export const EXTRA_ENTRY_SOURCE = 'ecdict'
@@ -66,6 +66,13 @@ export function syncExtraEntries(index, doc) {
 export function fillStrayLemmas(index, lemmatize, { limit = 5000 } = {}) {
   const db = index.db
   if (!db || index.readOnly) return { filled: 0 }
+  // 分类规则或已知词表变了（升 STRAY_CLASSIFIER_VERSION）就清掉旧原形，按新规则重补。
+  if (index.meta('stray_classifier_version') !== STRAY_CLASSIFIER_VERSION) {
+    inTransaction(db, () => {
+      db.prepare('UPDATE stray_word SET lemma = NULL').run()
+      index.setMeta('stray_classifier_version', STRAY_CLASSIFIER_VERSION)
+    })
+  }
   const folds = db.prepare('SELECT DISTINCT fold FROM stray_word WHERE lemma IS NULL LIMIT ?').all(limit).map(row => row.fold)
   if (!folds.length) return { filled: 0 }
   return inTransaction(db, () => {

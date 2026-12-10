@@ -79,11 +79,12 @@ try {
     { ...anchor(leaves), entryId: 'w:leave', senseId: 'w:leave#s2' },
     { ...anchor(addresses[0]), entryId: 'w:address', senseId: 'w:leave#s1' },
     { ...anchor(addresses[0]), entryId: 'w:sky', senseId: 'w:sky#s1' },
-    { ...anchor(addresses[1]), entryId: 'w:address', senseId: 'w:address#s3', blockHash: 'stale' },
+    { ...anchor(addresses[1]), entryId: 'w:address', senseId: 'w:address#s3', blockHash: 'stalehash0' },
+    { ...anchor(addresses[1]), entryId: 'w:address', senseId: 'w:address#s3', blockHash: '' },
     { ...anchor(addresses[2]), entryId: 'w:address', senseId: 'w:address#s2' },
   ] })
   assert.equal(result.accepted, 2)
-  assert.deepEqual(result.rejected.map(item => item.reason).sort(), ['blockHashMismatch', 'notACandidate', 'unknownSense'])
+  assert.deepEqual(result.rejected.map(item => item.reason).sort(), ['blockHashMismatch', 'incomplete', 'notACandidate', 'unknownSense'])
   const after = pendingForPaper(index, senseEntries, 'paper-mock-queue')
   assert(!after.items.some(item => item.surface === 'leaves'), 'a settled ambiguous group leaves the queue')
   const settled = index.listPaperOccurrences('paper-mock-queue', { viewer: { staff: true } }).rows.filter(row => row.surface === 'leaves')
@@ -114,6 +115,7 @@ try {
     'an owner-role agent account (agent-cloud) is not an import account')
   assert.equal((await call('GET', '/api/paper-dictionary/sense-queue', { role: 'member', accountKind: 'import_agent' })).status, 200)
   assert.equal((await call('GET', '/api/paper-dictionary/sense-queue/bad%20id', { role: 'owner', accountKind: 'human' })).status, 400)
+  assert.equal((await call('GET', '/api/paper-dictionary/sense-queue/paper-%E0', { role: 'owner', accountKind: 'human' })).status, 400)
   const notReady = await (async () => {
     const sent = {}
     const route = routes[0]

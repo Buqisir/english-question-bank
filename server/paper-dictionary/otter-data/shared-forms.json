@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。两张表要覆盖全部同形情况，scripts/verify-otter-shared-forms.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。",
+  "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。两张表要覆盖全部同形情况，scripts/verify-otter-sense-queue.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。",
   "forms": {
     "being": [
       "w:being",

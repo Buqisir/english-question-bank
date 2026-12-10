@@ -18,9 +18,9 @@ export function readMatchEntries(rootDir) {
     if (error.code !== 'ENOENT') throw error
   }
   for (const name of names) {
-    const { entryId, kind, headword, variants = [], forms = [], lists = [], pattern = null, version = 0 } =
+    const { entryId, kind, headword, variants = [], forms = [], lists = [], yiwuLists = [], pattern = null, version = 0 } =
       JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
-    entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, pattern, version,
+    entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, yiwuLists, pattern, version,
       forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
   }
   try {

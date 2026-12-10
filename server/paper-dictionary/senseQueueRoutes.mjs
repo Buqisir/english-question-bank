@@ -48,7 +48,8 @@ export function createSenseQueueRoutes({ rootDir }) {
       context.sendJson(response, 200, { papers: listQueuePapers(index) })
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/sense-queue\/([^/]+)$/, guard(({ response, context, match, index }) => {
-      const paperId = decodeURIComponent(match[1])
+      let paperId = ''
+      try { paperId = decodeURIComponent(match[1]) } catch { /* 坏的 URL 编码按格式不对处理 */ }
       if (!PAPER_ID_PATTERN.test(paperId)) {
         context.sendJson(response, 400, { error: 'paperId 格式不对' })
         return
