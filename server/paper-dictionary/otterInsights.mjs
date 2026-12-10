@@ -24,13 +24,15 @@ const visibleSql = viewer => viewer?.staff ? '1 = 1' : "p.visibility = 'public'"
 // vocab-band-3（规划线程定）：上下四分位差小于 MIN_BAND_SPREAD 的题型不分档（七选五 1.2、完形 2.2 个百分点，
 // 一篇里只差两三个词，是噪声）；这些题型 chip 不显示，筛「词汇难度」时和没数据的题组一样被筛掉。现在只有阅读分档。
 export const MIN_BAND_SPREAD = 0.03
+// vocab-band-4（2026-12-10 12:5x PT，Owner 同意的一次生产只读统计）：已知词口径 stray-3（加 rootOfListed），
+// 生产索引全部 34 份真题（阅读 130、七选五 34、完形 34 篇）。生产真题和仓库样卷是同一批，补进新真题后再重算。
 export const DIFFICULTY_BANDS = Object.freeze({
-  version: 'vocab-band-3',
-  basis: '真题四分位，2026-12-10 仓库样卷，已知词口径 stray-2',
+  version: 'vocab-band-4',
+  basis: '真题四分位，2026-12-10 生产索引 34 份真题，已知词口径 stray-3',
   byGroupType: Object.freeze({
-    reading: Object.freeze({ easy: 0.983, hard: 0.949, median: 0.97 }),
-    cloze: Object.freeze({ easy: 0.99, hard: 0.968, median: 0.985 }),
-    sevenChoices: Object.freeze({ easy: 0.988, hard: 0.976, median: 0.984 }),
+    reading: Object.freeze({ easy: 0.984, hard: 0.953, median: 0.973 }),
+    cloze: Object.freeze({ easy: 0.99, hard: 0.967, median: 0.987 }),
+    sevenChoices: Object.freeze({ easy: 0.992, hard: 0.979, median: 0.986 }),
   }),
 })
 
