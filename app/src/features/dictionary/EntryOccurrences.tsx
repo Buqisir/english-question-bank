@@ -16,10 +16,10 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import type { QuestionGroupCard } from '../../domain/questionBank'
 import {
-  fetchOtterPassages, type OtterEntry, type OtterGroupType, type OtterPassage, type OtterPassageSentence, type OtterPassagesResponse,
+  fetchOtterPassages, type OtterEntry, type OtterGroupType, type OtterPassageSentence, type OtterPassagesResponse,
 } from '../../services/paperDictionary'
 import { errorText } from '../shared/errorCopy'
-import { exampleWordSpan } from './ExampleSentence'
+import { exampleWordSpan, passageSentenceHref } from './sourceHref'
 import { GROUP_TYPE_LABELS, GROUP_TYPE_ORDER } from './otterLabels'
 
 const FIRST_PAGE = 8
@@ -32,20 +32,6 @@ function formsOf(entry: OtterEntry) {
 function sentenceSpan(sentence: OtterPassageSentence, forms: string[]) {
   return exampleWordSpan({ exampleId: '', text: sentence.sentenceText, highlightRanges: sentence.highlightRanges ?? undefined,
     source: { paperId: '', label: '', groupId: '', locator: {} } }, forms)
-}
-
-/** 回到卷子并标出这个词的地址（参数口径见 focusWord.ts）。 */
-export function passageSentenceHref(item: OtterPassage, sentence: OtterPassageSentence, span: [number, number] | null) {
-  const params = new URLSearchParams({ view: 'paper-browse', paperId: item.paperId, focusGroupId: item.groupId })
-  if (sentence.paragraphId) params.set('focusParagraphId', sentence.paragraphId)
-  if (sentence.questionId) params.set('questionId', sentence.questionId.split('#')[0])
-  if (sentence.paragraphId && sentence.sentence && span) {
-    params.set('focusSentence', String(sentence.sentence))
-    params.set('focusStart', String(span[0]))
-    params.set('focusEnd', String(span[1]))
-    params.set('focusWord', [...sentence.sentenceText].slice(span[0], span[1]).join(''))
-  }
-  return `?${params}`
 }
 
 type Source = 'all' | 'real' | 'mock'
