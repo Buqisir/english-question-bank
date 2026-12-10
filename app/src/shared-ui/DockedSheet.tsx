@@ -56,7 +56,7 @@ export type DockedSheetProps = {
   onSnapChange: (snap: DockedSheetSnap) => void
   /** 收起时露出来的那一行；半屏、全屏时也一直在把手下面。 */
   peek?: ReactNode
-  /** 把手下面那行小字，不给就用默认的「上拉看原文对照」这类说法。 */
+  /** 把手下面那行小字，不给就用默认的「上拉看原文对照」这类说法；给空字符串就不显示。 */
   hints?: Partial<Record<DockedSheetSnap, string>>
   className?: string
   children: ReactNode
@@ -309,7 +309,7 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
           onSnapChange(NEXT[snap])
         }}>
         <span className="eqb-docked-sheet-grip" aria-hidden />
-        <span className="eqb-docked-sheet-hint" aria-hidden>{hint}</span>
+        {hint && <span className="eqb-docked-sheet-hint" aria-hidden>{hint}</span>}
       </button>
       {snap !== 'peek' && <button type="button" className="eqb-docked-sheet-close" aria-label={`收起${label}`}
         onClick={() => onSnapChange('peek')}>

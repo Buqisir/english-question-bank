@@ -709,8 +709,14 @@
   }
 }
 
-/* 从词条页跳回来时标出的那个词（focusWord.ts）。和找题命中词（.eqb-highlight）同一种淡强调色底，不改卷面 DOM。 */
+/* 从词条页跳回来时标出的那个词（focusWord.ts）。不用薄荷（DESIGN.md §2：选中、标记不用点睛色），
+ * 用石板墨的淡底加一道墨色下划线；停 6 秒后分三步淡掉，老师点卷面就立刻清掉。不改卷面 DOM。 */
 ::highlight(otter-focus) {
-  background-color: color-mix(in srgb, var(--eqb-color-accent-fill) 55%, transparent);
+  background-color: color-mix(in srgb, var(--eqb-color-action) 16%, transparent);
   color: var(--eqb-color-text);
+  text-decoration: underline 2px var(--eqb-color-action);
+  text-underline-offset: 3px;
 }
+::highlight(otter-focus-fade-1) { background-color: color-mix(in srgb, var(--eqb-color-action) 11%, transparent); }
+::highlight(otter-focus-fade-2) { background-color: color-mix(in srgb, var(--eqb-color-action) 6%, transparent); }
+::highlight(otter-focus-fade-3) { background-color: color-mix(in srgb, var(--eqb-color-action) 3%, transparent); }

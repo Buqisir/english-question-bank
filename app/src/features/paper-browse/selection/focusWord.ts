@@ -14,6 +14,9 @@ import { splitSentences } from '../../../../../shared/paper-selection/segmentati
 import { streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
 
 export const FOCUS_WORD_HIGHLIGHT = 'otter-focus'
+const FADE_STEPS = ['otter-focus-fade-1', 'otter-focus-fade-2', 'otter-focus-fade-3']
+const HOLD_MS = 6000
+const FADE_STEP_MS = 200
 
 export type FocusWordTarget = {
   paragraphId: string
@@ -82,7 +85,7 @@ function registry(): { highlights: HighlightRegistry; Highlight: HighlightCtor }
 
 /**
  * 标出那个词并把它所在的行滚到视口中间偏上。返回清除函数。
- * 标记一直留着，直到老师在卷面上点一下或选了别的字；只闪一下的话，滚动停下时可能已经看不到了。
+ * 标记停 6 秒再分三步淡掉（共约 0.6 秒）；老师在卷面上点一下就立刻清掉。只闪一下的话，滚动停下时可能已经看不到了。
  */
 export function showFocusWord(source: PaperSelectionSourceView, host: Element, target: FocusWordTarget): (() => void) | null {
   const located = locateFocusWord(source, target)
@@ -94,10 +97,22 @@ export function showFocusWord(source: PaperSelectionSourceView, host: Element, t
   const settle = window.setTimeout(() => scrollWordIntoBand(range), 600)
   const api = registry()
   if (!api) return () => window.clearTimeout(settle)
-  api.highlights.set(FOCUS_WORD_HIGHLIGHT, new api.Highlight(range))
+  const highlight = new api.Highlight(range)
+  const names = [FOCUS_WORD_HIGHLIGHT, ...FADE_STEPS]
+  const timers: number[] = [settle]
+  let shown = FOCUS_WORD_HIGHLIGHT
+  const show = (name: string | null) => {
+    api.highlights.delete(shown)
+    if (name) api.highlights.set(name, highlight)
+    shown = name ?? shown
+  }
+  show(FOCUS_WORD_HIGHLIGHT)
+  // 停 HOLD_MS，再分三步淡掉（Highlight 伪元素不能做 transition，只能换名字换底色）。
+  names.slice(1).forEach((name, index) => timers.push(window.setTimeout(() => show(name), HOLD_MS + index * FADE_STEP_MS)))
+  timers.push(window.setTimeout(() => clear(), HOLD_MS + FADE_STEPS.length * FADE_STEP_MS))
   const clear = () => {
-    window.clearTimeout(settle)
-    api.highlights.delete(FOCUS_WORD_HIGHLIGHT)
+    timers.forEach(timer => window.clearTimeout(timer))
+    for (const name of names) api.highlights.delete(name)
     host.removeEventListener('pointerdown', clear, true)
   }
   host.addEventListener('pointerdown', clear, true)

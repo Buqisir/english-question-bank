@@ -68,7 +68,7 @@ export function EntryOccurrences({ entry }: { entry: OtterEntry }) {
       <SourceLineList label="出处">
         {shown.map(row => (
           <SourceLine key={row.key} text={row.text} span={row.span} href={row.href}
-            tag={row.tier === 'gaokao' ? <Chip>真题</Chip> : undefined}
+            tag={<Chip>{row.tier === 'gaokao' ? '真题' : '模拟'}</Chip>}
             label={row.label.replace(/^\d{4}\s*/, row.year ? `${row.year} ` : '')} />
         ))}
       </SourceLineList>

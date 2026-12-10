@@ -1083,7 +1083,7 @@ export function usePaperSelectionTranslation({
   // 手机：词条卡放进底部抽屉。收起档露出词头、读音、本文义和两个键；上拉就是完整词条，不用离开卷面。
   const sheet = useSheet && snapshot ? createPortal(
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
-      hints={{ peek: '上拉看完整词条', half: '再拉高，全屏看', full: '收起' }}
+      hints={{ peek: '', half: '', full: '' }}
       peek={quickCard}>
       {otter ? <DictionaryEntry density="full" headless entry={otter} senseId={otterSenseId} /> : null}
     </DockedSheet>,
