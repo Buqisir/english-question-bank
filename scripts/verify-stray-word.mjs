@@ -34,3 +34,42 @@ assert.equal(classify('counter-reaction').base, 'w:reaction')
 assert.equal(classify('importance').base, 'w:important')
 assert.deepEqual(classify('Bottlenecks'), { kind: 'offList', lemma: 'bottleneck', base: null, entryId: 'x:bottleneck' })
 console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
+
+// 超纲词条同步进 otter.sqlite，游离词补原形。
+{
+  const { mkdtempSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const path = await import('node:path')
+  const { openOtterIndex } = await import('../server/paper-dictionary/otterIndex.mjs')
+  const { readExtraEntries, syncExtraEntries, fillStrayLemmas, getExtraEntry, createStrayLemmatizer } = await import('../server/paper-dictionary/extraEntries.mjs')
+  const doc = readExtraEntries()
+  assert.match(doc.source, /ECDICT.*MIT/u)
+  const ids = Object.keys(doc.entries)
+  assert.ok(ids.length > 5000 && ids.every(id => /^x:[a-z][a-z'-]*$/u.test(id)), 'extra entry ids')
+  assert.ok(!ids.includes('x:abandon') && !ids.includes('x:carefully'), 'listed and derived words are not extra entries')
+  const directory = mkdtempSync(path.join(tmpdir(), 'eqb-stray-'))
+  try {
+    const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
+    const small = { version: 7, entries: { 'x:revenue': doc.entries['x:revenue'], 'x:bottleneck': doc.entries['x:bottleneck'] } }
+    assert.deepEqual(syncExtraEntries(index, small), { written: 2 })
+    assert.deepEqual(syncExtraEntries(index, small), { skipped: 'current' })
+    index.db.prepare(`INSERT INTO extra_entry VALUES ('x:zzagent', 'zzagent', 'agent', '{"headword":"zzagent"}', 1, 'now')`).run()
+    assert.deepEqual(syncExtraEntries(index, { version: 8, entries: { 'x:revenue': doc.entries['x:revenue'] } }), { written: 1 })
+    assert.equal(getExtraEntry(index, 'x:bottleneck'), null, 'a newer file replaces the old ecdict rows')
+    assert.equal(getExtraEntry(index, 'x:zzagent').source, 'agent', 'other sources stay')
+    assert.equal(getExtraEntry(index, 'x:revenue').glosses[0].pos, 'n.')
+    const insert = index.db.prepare(`INSERT INTO stray_word (paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface, fold, lemma)
+      VALUES ('paper-t', 'b', 1, 0, ?, ?, ?, ?, ?)`)
+    insert.run(0, 11, 'Bottlenecks', 'bottlenecks', null)
+    insert.run(20, 31, 'bottlenecks', 'bottlenecks', null)
+    insert.run(40, 47, 'revenue', 'revenue', 'kept')
+    const lemmatize = createStrayLemmatizer(readMatchEntries(rootDir))
+    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 2 })
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['bottleneck', 'bottleneck', 'kept'])
+    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
+    index.close()
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+  console.log(`ok extra entries: ${ids.length} from ECDICT, synced by version, stray lemmas filled once`)
+}

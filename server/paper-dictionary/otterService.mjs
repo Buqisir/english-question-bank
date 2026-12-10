@@ -7,6 +7,7 @@ import { publishedAgentSource } from '../agent-api/agentSources.mjs'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
+import { createStrayLemmatizer, fillStrayLemmas, readExtraEntries, syncExtraEntries } from './extraEntries.mjs'
 import { emptyOtterIndex, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
 import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from './otterIndexer.mjs'
 
@@ -90,6 +91,8 @@ export function createOtterIndexService({
   let readDb = null
   const failedAt = new Map()
   let entries = givenEntries
+  let extraDoc = null
+  let lemmatize = null
   let running = null
   let again = false
   let timer = null
@@ -180,6 +183,14 @@ export function createOtterIndexService({
     if (bulk || yearChanged) {
       await recomputeInChunks(target, target.statEntryIds())
       target.setMeta('stats_from_year', target.recentFrom())
+    }
+    try {
+      // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形，新卷的下一轮就补上。
+      const extra = syncExtraEntries(target, extraDoc ??= readExtraEntries())
+      if (extra.written) logger.info?.(`[otter-index] extra entries ${extra.written}`)
+      fillStrayLemmas(target, lemmatize ??= createStrayLemmatizer(all))
+    } catch (error) {
+      logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
     if (result.indexed || result.removed || result.failed) logger.info?.(`[otter-index] ${JSON.stringify(result)}`)
     return result
