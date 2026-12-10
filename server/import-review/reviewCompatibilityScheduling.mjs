@@ -1,5 +1,5 @@
 import {
-  closeSync, constants, fsyncSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync,
+  closeSync, constants, cpSync, fsyncSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync,
   readdirSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -36,6 +36,63 @@ function initialize() {
     throw new Error('Review content leader ownership is ambiguous')
   }
   return root
+}
+// Health check D6 (2026-12-09): the promotion slot (promotion/, its stages and every
+// .promotion-closed-* tombstone with rollback-result.json) is the only record of a
+// rollback's outcome and fences publication, so it must survive a host reboot that
+// clears /tmp. The persistent state root holds exactly those entries; leader,
+// activity, recovery and compatibility records stay in the boot-scoped /tmp root,
+// because they are PID evidence that means nothing after a reboot. Slot process
+// records carry their boot ID, and a previous-boot identity is never live.
+// Production uses the fixed host path below once an operator has created it (one
+// host-wide slot for every process, with or without any environment variable);
+// EQB_REVIEW_STATE_ROOT overrides it. While it is absent everything stays in /tmp.
+export const PRODUCTION_REVIEW_STATE_ROOT = '/opt/eqb/shared/state/review-content-v1'
+let stateRootCache = null
+function stateRoot() {
+  const runtime = initialize()
+  let configured
+  if (process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT !== undefined) configured = process.env.EQB_REVIEW_COMPATIBILITY_TEST_STATE_ROOT
+  else if (process.env.EQB_REVIEW_STATE_ROOT) configured = process.env.EQB_REVIEW_STATE_ROOT
+  else if (lstatSync(PRODUCTION_REVIEW_STATE_ROOT, { throwIfNoEntry: false })) configured = PRODUCTION_REVIEW_STATE_ROOT
+  if (!configured) return runtime
+  if (!path.isAbsolute(configured)) throw new Error('Invalid Review state root')
+  const root = path.resolve(configured)
+  if (stateRootCache?.runtime !== runtime || stateRootCache.root !== root) {
+    mkdirSync(root, { recursive: true, mode: 0o700 })
+    if (!safeDirectory(root) || realpathSync(root) === runtime) throw new Error('Review state root ownership is ambiguous')
+    stateRootCache = { runtime, root }
+  }
+  // Checked on every access: a slot that an older release (or a process without
+  // the state root) created in /tmp must fence, never be silently ignored.
+  migrateRuntimeSlotState(runtime, root)
+  return root
+}
+// Closed tombstones written to /tmp before the state root existed are immutable
+// and copied (the /tmp originals vanish at reboot). A live or staged slot in /tmp
+// is never moved implicitly: it fences until an operator resolves it.
+function migrateRuntimeSlotState(runtime, root) {
+  const names = readdirSync(runtime)
+  if (names.some(name => name === 'promotion' || name.startsWith('.promotion-stage-'))) {
+    throw new Error('Review promotion slot is in the runtime root while the state root is in use; resolve it first')
+  }
+  let moved = false
+  for (const name of names.filter(entry => /^\.promotion-closed-[a-f0-9-]{36}$/i.test(entry))) {
+    const source = path.join(runtime, name)
+    if (!safeDirectory(source) || lstatSync(path.join(root, name), { throwIfNoEntry: false })) continue
+    const stage = path.join(root, `.migrate-${randomUUID()}`)
+    try {
+      cpSync(source, stage, { recursive: true, preserveTimestamps: true, verbatimSymlinks: true, errorOnExist: true })
+      for (const file of readdirSync(stage)) {
+        const fd = openSync(path.join(stage, file), constants.O_RDONLY | constants.O_NOFOLLOW)
+        try { fsyncSync(fd) } finally { closeSync(fd) }
+      }
+      syncDirectory(stage)
+      try { renameSync(stage, path.join(root, name)); moved = true }
+      catch (error) { if (!conflicts.has(error.code)) throw error } // another process copied it first
+    } finally { rmSync(stage, { recursive: true, force: true }) }
+  }
+  if (moved) syncDirectory(root)
 }
 function owner(kind) {
   return { version: 1, kind, pid: process.pid, uid: process.getuid(), processToken,
@@ -144,14 +201,14 @@ function releaseOwned(file, record) {
 }
 export function reviewCompatibilityLockDiagnostics() {
   const root = initialize()
-  return { root, leader: inspect(path.join(root, 'leader'), 'leader'), recovery: inspectRecovery(root),
+  return { root, stateRoot: stateRoot(), leader: inspect(path.join(root, 'leader'), 'leader'), recovery: inspectRecovery(root),
     promotion: inspectPromotionReservation(),
     activities: readdirSync(root).filter(name => name.startsWith('activity-'))
       .map(name => inspect(path.join(root, name), 'activity')) }
 }
 export function reviewCompatibilityBusy({ promotionToken = null } = {}) {
   const root = initialize()
-  const reservation = inspectPromotionReservationAt(root)
+  const reservation = inspectPromotionReservationAt(stateRoot())
   if (reservation.state !== 'missing'
     && !(reservation.state === 'reserved' && promotionToken === reservation.token)) return true
   let busy = false
@@ -302,7 +359,7 @@ function durableRecord(file, record) {
   try { writeFileSync(fd, JSON.stringify(record)); fsyncSync(fd) } finally { closeSync(fd) }
 }
 export function inspectPromotionReservation() {
-  return inspectPromotionReservationAt(initialize())
+  return inspectPromotionReservationAt(stateRoot())
 }
 
 function inspectPromotionReservationAt(root, { ordinaryOnly = false } = {}) {
@@ -363,7 +420,7 @@ function reservationUnderLeader(lease) {
   if (leader.state !== 'live' || leader.token !== owner.token || leader.processToken !== owner.processToken) {
     throw new Error('Rollback recovery lost the Review leader lease')
   }
-  return inspectPromotionReservationAt(root)
+  return inspectPromotionReservationAt(stateRoot())
 }
 
 export function assertUnreservedRollbackRecovery(lease) {
@@ -395,7 +452,8 @@ export function bindRollbackReservation(lease, config, slot) {
   if (!validReviewCompatibilityLease(lease) || !isPromotionBootstrapConfig(config)) {
     throw new Error('Rollback recovery requires a real leader lease and trusted service configuration')
   }
-  const directory = path.join(leaseRoots.get(lease), 'promotion')
+  if (!leaseRoots.get(lease)) throw new Error('Rollback recovery requires a real leader lease')
+  const directory = path.join(stateRoot(), 'promotion')
   const authority = Object.freeze({})
   rollbackAuthorities.set(authority, {
     directory,
@@ -447,12 +505,14 @@ export function assertRollbackReservation(authority, bankPath, assetsPath, paper
 
 export function reservePromotionSlot(lease, { operationId, dbIdentity, releaseIdentity, rollback = null }) {
   if (!validReviewCompatibilityLease(lease) || inspectPromotionReservation().state !== 'missing') return null
-  const root = initialize()
+  const root = stateRoot()
   // A rollback's client-generated ID also locates its archived reservation after a lost response.
   if (rollback && !uuid.test(operationId)) throw new Error('Invalid rollback operation ID')
   const token = rollback ? operationId : randomUUID()
   if (rollback && rollbackSlotRecord(operationId)) throw new Error('Rollback operation already exists')
   const stage = path.join(root, `.promotion-stage-${token}`)
+  // A stage is never authoritative; one left by a crash (it now survives reboots) is discarded.
+  rmSync(stage, { recursive: true, force: true })
   mkdirSync(stage, { mode: 0o700 })
   const record = { version: 1, token, operationId, dbIdentity: realpathSync(dbIdentity),
     releaseIdentity, createdAt: new Date().toISOString(), ...(rollback ? { rollback } : {}) }
@@ -476,7 +536,7 @@ export function restoreRebootedPromotionSlot(lease, { token, operationId, dbIden
   if (!uuid.test(token) || !uuid.test(operationId) || typeof releaseIdentity !== 'string'
     || typeof ownerBootId !== 'string' || !ownerBootId || typeof currentBootId !== 'string' || !currentBootId
     || ownerBootId === currentBootId) throw new Error('Invalid rebooted promotion slot restoration')
-  const root = initialize()
+  const root = stateRoot()
   if (lstatSync(path.join(root, `.promotion-closed-${token}`), { throwIfNoEntry: false })) return null
   const stage = path.join(root, `.promotion-stage-${token}`)
   // A crash between mkdir and cleanup must not make every later restore fail.
@@ -498,7 +558,7 @@ const rebootRestorationName = 'reboot-restoration.json'
 export function promotionSlotRebootRestoration(token) {
   const reservation = inspectPromotionReservation()
   if (reservation.state !== 'reserved' || reservation.token !== token) return null
-  const file = path.join(initialize(), 'promotion', rebootRestorationName)
+  const file = path.join(stateRoot(), 'promotion', rebootRestorationName)
   try {
     const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     try {
@@ -517,7 +577,7 @@ export function recordPromotionSlotProcess(token, role, identity) {
   if (!/^(supervisor|executor)(?:-inspect-[a-f0-9-]{36})?$/.test(role)) throw new Error('Invalid promotion process role')
   const reservation = inspectPromotionReservation()
   if (reservation.state !== 'reserved' || reservation.token !== token) throw new Error('Promotion reservation mismatch')
-  const directory = path.join(initialize(), 'promotion')
+  const directory = path.join(stateRoot(), 'promotion')
   durableRecord(path.join(directory, `${reservation.operationId}-${role}.json`), identity)
   syncDirectory(directory)
 }
@@ -525,7 +585,7 @@ export function readPromotionSlotProcess(token, role) {
   const reservation = inspectPromotionReservation()
   if (reservation.state !== 'reserved' || reservation.token !== token) return null
   if (!/^(supervisor|executor)(?:-inspect-[a-f0-9-]{36})?$/.test(role)) throw new Error('Invalid promotion process role')
-  const file = path.join(initialize(), 'promotion', `${reservation.operationId}-${role}.json`)
+  const file = path.join(stateRoot(), 'promotion', `${reservation.operationId}-${role}.json`)
   try {
     const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     try {
@@ -542,7 +602,7 @@ export function readPromotionSlotProcess(token, role) {
 export function promotionSlotProcessRecords(token) {
   const reservation = inspectPromotionReservation()
   if (reservation.state !== 'reserved' || reservation.token !== token) throw new Error('Promotion reservation mismatch')
-  const directory = path.join(initialize(), 'promotion')
+  const directory = path.join(stateRoot(), 'promotion')
   return readdirSync(directory).filter(name => name.startsWith(`${reservation.operationId}-`))
     .map(name => readPromotionSlotProcess(token, name.slice(37, -5)))
 }
@@ -550,7 +610,7 @@ export function handoffPromotionSlot(lease, token, operationId) {
   const current = inspectPromotionReservation()
   if (!validReviewCompatibilityLease(lease) || current.state !== 'reserved'
     || current.token !== token || !uuid.test(operationId)) throw new Error('Invalid promotion slot handoff')
-  const directory = path.join(initialize(), 'promotion')
+  const directory = path.join(stateRoot(), 'promotion')
   const record = { version: 1, token, operationId, dbIdentity: current.dbIdentity,
     releaseIdentity: current.releaseIdentity, createdAt: new Date().toISOString() }
   durableRecord(path.join(directory, `handoff-${operationId}.json`), { ...record, previousOperationId: current.operationId })
@@ -581,11 +641,11 @@ export function rollbackSlotRecord(operationId) {
   if (!uuid.test(operationId)) throw new Error('Invalid rollback operation ID')
   const active = inspectPromotionReservation()
   if (active.state === 'reserved' && active.operationId === operationId) {
-    const receiptInstalled = Boolean(lstatSync(path.join(initialize(), 'promotion', 'rollback-result.json'),
+    const receiptInstalled = Boolean(lstatSync(path.join(stateRoot(), 'promotion', 'rollback-result.json'),
       { throwIfNoEntry: false }))
     return { active: true, record: active, receiptInstalled }
   }
-  const directory = path.join(initialize(), `.promotion-closed-${operationId}`)
+  const directory = path.join(stateRoot(), `.promotion-closed-${operationId}`)
   try {
     if (!safeDirectory(directory)) throw new Error('Unsafe closed rollback reservation')
   } catch (error) { if (error.code === 'ENOENT') return null; throw error }
@@ -595,7 +655,7 @@ export function rollbackSlotRecord(operationId) {
 }
 
 export function releasePromotionSlot(token) {
-  const root = initialize()
+  const root = stateRoot()
   const current = inspectPromotionReservationAt(root, { ordinaryOnly: true })
   if (current.state !== 'reserved' || current.token !== token) return false
   renameSync(path.join(root, 'promotion'), path.join(root, `.promotion-closed-${token}`))
@@ -768,7 +828,7 @@ export function releaseRollbackSlot(authority, outcome, { beforeReceipt } = {}) 
 }
 export function closedPromotionSlot(token, operationId, dbIdentity, { sync = false } = {}) {
   if (!uuid.test(token) || !uuid.test(operationId)) return false
-  const directory = path.join(initialize(), `.promotion-closed-${token}`)
+  const directory = path.join(stateRoot(), `.promotion-closed-${token}`)
   const read = name => {
     const fd = openSync(path.join(directory, name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     try {
