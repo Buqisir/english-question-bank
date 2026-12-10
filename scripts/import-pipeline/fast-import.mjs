@@ -762,8 +762,11 @@ async function afterProofread(ctx, args) {
   if (trailingHeadings.length) throw new Stop(trailingHeadingMessage(trailingHeadings))
   const issues = materialization.issues || []
   if (issues.length && !args.includes('--issues-resolved')) {
+    const givens = issues.some((item) => /_WRITING_SKELETON_AMBIGUOUS$/u.test(item.code))
+      ? `\n应用文预给句（答题框里印好的开头/结尾句）：对照原页确认后运行 ocr-proofread.mjs writing-givens ${ctx.paperId} --group <groupId> --refs <预给句 blockId> --agent-confirmed，它会同时清掉这条 issue；见 ${path.relative(root, declarations)}。`
+      : ''
     throw new Stop(`Materialization 有 ${issues.length} 条 issues，需要主 Agent 对照原页处理并记入 materialization-edits.json，然后加 --issues-resolved 重跑：\n${
-      issues.map((item) => JSON.stringify(item)).join('\n')}`, {
+      issues.map((item) => JSON.stringify(item)).join('\n')}${givens}`, {
       issues, pages: path.relative(root, path.join(ctx.work, 'pages')),
       writeTo: path.relative(root, path.join(ctx.work, 'materialization-edits.json')),
       resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --issues-resolved`,

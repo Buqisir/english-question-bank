@@ -17,6 +17,13 @@ export function confirmMaterializationWritingGivens(materialization, { groupId, 
   }
   if (!['nck1-source-materialization-v8', 'nck1-source-materialization-v9', 'nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v16'].includes(result.schemaVersion)) result.schemaVersion = 'nck1-source-materialization-v7'
   groups[0].writingTask.givenBlockRefs = [...givenBlockRefs]
+  // The confirmation is the answer to the producer's own ambiguity issue for this group; leaving
+  // it in place made the command refuse the very stop that sends the Agent here (2026-12-10,
+  // 太原 2025 二模 端到端实跑). Every other issue still blocks.
+  if (groups[0].slotId === 'writing.application' && Array.isArray(result.issues)) {
+    result.issues = result.issues.filter(item => !(/^NCK1_(?:OCR|DOCX)_WRITING_SKELETON_AMBIGUOUS$/u.test(item?.code)
+      && item.path === 'groups.writing.application.writingTask.givenSkeleton'))
+  }
   const issues = validateNck1SourceMaterialization(result, { allowMultipleApplicationNotices: true })
   if (issues.length) throw new Error(`Confirmed writing givens are invalid: ${JSON.stringify(issues)}`)
   return result
