@@ -43,8 +43,10 @@ import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-f
 import { isVoidedUpload } from './lib-review-upload.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { LISTENING_SEGMENT_RULE, expectedListeningReadings } from './lib-listening-segment-rule.mjs'
-import { WHISPER_TURBO_SNAPSHOT, segmentListening } from './listening-segment.mjs'
+import { WHISPER_TURBO_SNAPSHOT, measureListeningEdgeSilence, measureListeningSilence, segmentListening } from './listening-segment.mjs'
 import { stageRecordingTranscript } from './recording-transcript.mjs'
+import { DEFAULT_LISTENING_GROUPS, LISTENING_DRAFT_CUTS, draftListeningCuts, evidenceWords as draftEvidenceWords,
+  listeningGroupsFromText } from './listening-draft-cuts.mjs'
 import { buildRecordingReviewPack } from './listening-owner-review-pack.mjs'
 import { comparePageAnswers } from './lib-answer-key-comparison.mjs'
 import { writePendingDeclarations } from './pending-declarations.mjs'
@@ -684,20 +686,59 @@ export async function runOcrReview(ctx, generationPlan = null, execute = run) {
   return { revisionId, ...(pushed.localUploadId ? { localUploadId: pushed.localUploadId } : {}) }
 }
 
+// First-pass cuts for the recording transcript (listening-draft-cuts.mjs). Stops for the Agent when
+// any material is uncertain; the draft stays in place to be corrected and passed back.
+async function draftRecordingCuts(ctx) {
+  const playback = path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')
+  const audioSha256 = sha256(readFileSync(playback))
+  const completedFile = path.join(ctx.fast, PRIMARY_ASR_DIR, 'completed.json')
+  const ready = () => existsSync(completedFile) && !readJson(completedFile).error && readJson(completedFile).audioSha256 === audioSha256
+  if (!ready()) {
+    for (const name of startAsr(ctx)) await waitBackground(ctx, name, ready)
+  }
+  const segments = readJson(path.join(path.dirname(playback), 'segments-v1.json'))
+  const durationSeconds = segments.durationSeconds
+  const worksheets = path.join(ctx.work, 'worksheets')
+  const text = existsSync(worksheets) ? readdirSync(worksheets).filter(name => name.endsWith('.md'))
+    .map(name => readFileSync(path.join(worksheets, name), 'utf8')).join('\n') : ''
+  const groups = listeningGroupsFromText(text)
+  const silence = measureListeningSilence(playback, durationSeconds)
+  const edge = measureListeningEdgeSilence(playback, durationSeconds)
+  if (silence.status !== 0 || edge.status !== 0) fail('听力静音检测失败')
+  const draft = draftListeningCuts({ words: draftEvidenceWords(readJson(readJson(completedFile).evidence)),
+    pauses: silence.pauses, edgePauses: edge.pauses, durationSeconds, groups: groups ?? DEFAULT_LISTENING_GROUPS })
+  const notes = [...draft.notes, ...(groups ? [] : [{ segmentId: null, code: 'GROUPS_DEFAULT',
+    note: '题卷里没读出第二节五段的题号范围，用全国卷默认 6-7、8-10、11-13、14-16、17-20；不符时 materialize 会停' }])]
+  const file = path.join(ctx.fast, 'listening-draft-cuts', 'review.json')
+  mkdirSync(path.dirname(file), { recursive: true })
+  archive(ctx, file)
+  writeJson(file, { schemaVersion: 'listening-review-v1', producer: LISTENING_DRAFT_CUTS.version,
+    subject: { paperId: ctx.paperId, playbackAudioSha256: audioSha256, durationSeconds },
+    groups: draft.groups, drafts: draft.drafts, issues: draft.issues, notes })
+  for (const note of notes) say(`听力自动切段提示 · ${note.segmentId ?? '整卷'} · ${note.note ?? note.code}`)
+  if (draft.issues.length) {
+    throw new Stop(`听力自动切段拿不准：${draft.issues.map(issue => `${issue.segmentId ?? '整卷'} ${issue.code}`).join('，')}。`
+      + `对照录音改 ${path.relative(root, file)} 的 playback/occurrences（每段首遍完整播放）后续跑`, {
+      evidence: [path.relative(root, file)],
+      resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --audio-transcript ${path.relative(root, file)}`,
+    })
+  }
+  say(`听力自动切段 ${draft.groups.length} 段 → ${path.relative(root, file)}`)
+  return file
+}
+
 async function afterProofread(ctx, args) {
   const generationPlan = option(args, '--ocr-generation-plan')
   const suppliedCuts = option(args, '--audio-transcript')
-  const audioTranscript = suppliedCuts || ctx.state.data.recordingTranscriptCuts
+  let audioTranscript = suppliedCuts || ctx.state.data.recordingTranscriptCuts
   const sourceManifest = readJson(path.join(ctx.paperDir, 'universal-source-manifest.json'))
   const recordingSealed = sourceManifest.documents.some(document => document.documentId === 'recording-transcript')
   if (audioTranscript && (!hasListening(ctx) || ctx.state.steps.materialize?.finishedAt)) {
     fail('录音转写需要听力音频；已物化时请加 --redo-from materialize')
   }
   if (hasListening(ctx) && !recordingSealed && !audioTranscript && !ctx.state.steps.materialize?.finishedAt) {
-    throw new Stop(`请用 after-proofread ${ctx.paperId} --audio-transcript <review.json> 提供十段听力切点`, {
-      evidence: [path.relative(root, ctx.fast)],
-      resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --audio-transcript <review.json>`,
-    })
+    // Owner 2026-12-10: every paper's transcript comes from the recording; cut the ten materials automatically.
+    audioTranscript = await draftRecordingCuts(ctx)
   }
   const operationPath = path.join(ctx.fast, 'ocr-generation-operation.json')
   if (existsSync(path.join(ctx.fast, 'ocr-generation.lock'))

@@ -21,12 +21,12 @@ const NUMBER = /^(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)$/i
 const plain = text => String(text ?? '').toLowerCase().replace(/[^a-z0-9]/gu, '')
 
 // Word times from one retained ASR record, in recording seconds.
-export function evidenceWords(record) {
+export function evidenceWords(record, evidencePath = null) {
   const offset = record.startSeconds ?? 0
   const segments = record.result?.segments || record.segments || []
   return segments.flatMap(segment => (segment.runs || segment.words || []).map(run => ({
     text: String(run.word ?? run.text ?? ''), startSeconds: offset + Number(run.start ?? run.startSeconds),
-    endSeconds: offset + Number(run.end ?? run.endSeconds),
+    endSeconds: offset + Number(run.end ?? run.endSeconds), ...(evidencePath ? { evidencePath } : {}),
   }))).filter(word => Number.isFinite(word.startSeconds) && word.endSeconds > word.startSeconds && plain(word.text))
 }
 
@@ -42,7 +42,11 @@ export function edgeWords(words, cut) {
   const slack = LISTENING_CUT_SNAP.asrSlackSeconds
   const inside = dropAnnouncements(words)
     .filter(word => word.endSeconds > cut.startSeconds - slack && word.startSeconds < cut.endSeconds + slack)
-  return inside.length ? { firstWord: inside[0], lastWord: inside.at(-1) } : null
+  // Several engines: the earliest start and the latest end bound the cut.
+  if (!inside.length) return null
+  const firstWord = inside.reduce((best, word) => word.startSeconds < best.startSeconds ? word : best)
+  const lastWord = inside.reduce((best, word) => word.endSeconds > best.endSeconds ? word : best)
+  return { firstWord, lastWord }
 }
 
 export function recutListeningSegment({ review, segmentId, words, pauses, edgePauses }) {
@@ -74,7 +78,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const paperDir = path.resolve(values['paper-dir'])
   const review = readJson(path.join(paperDir, 'listening-review-v1.json'))
   const words = review.evidence.filter(item => item.kind === 'asr_window')
-    .flatMap(item => evidenceWords(readJson(path.join(paperDir, item.path))))
+    .flatMap(item => evidenceWords(readJson(path.join(paperDir, item.path)), item.path))
     .sort((a, b) => a.startSeconds - b.startSeconds)
   const audio = path.resolve(values.audio ?? path.join(paperDir, 'materialization/listening-audio/playback.mp3'))
   const duration = review.subject.durationSeconds
