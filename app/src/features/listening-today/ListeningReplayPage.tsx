@@ -47,7 +47,8 @@ type Props = {
 const ONE_PASS_KEY = 'eqb-listening-replay-one-pass-v1'
 
 function readOnePass() {
-  try { return window.localStorage.getItem(ONE_PASS_KEY) === '1' } catch { return false }
+  // 默认只听第一遍；关掉过才记成 '0'。
+  try { return window.localStorage.getItem(ONE_PASS_KEY) !== '0' } catch { return true }
 }
 
 /** 这段要播到哪：只听第一遍时，到最后一句第一遍读完（多留半秒）。 */

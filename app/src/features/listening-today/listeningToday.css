@@ -93,9 +93,3 @@
   font-weight: 650;
 }
 
-@media (max-width: 640px) {
-  /* 手机上上一段、下一段放大到好按的尺寸（44 起）。 */
-  .listening-replay-controls > .eqb-button {
-    min-height: 44px;
-  }
-}
