@@ -1,4 +1,5 @@
 import { defineRoute } from '../router/index.mjs'
+import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.mjs'
 import { derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
@@ -213,6 +214,21 @@ function draftPaperRouteList() {
         const draftPaper = context.draftPaperStore.updateDraftPaper(userId, decodeURIComponent(match[1]), input)
         context.sendJson(response, 200, { draftPaper })
       } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    // 个人空间草稿卷列表的「删除」（第一期 N3）：软删除，见 draftPaperStore.deleteDraftPaper。
+    defineRoute('DELETE', /^\/api\/draft-papers\/([^/]+)$/, ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      try {
+        assertSameOrigin(request, { publicOrigin: context.paperTranslation?.config?.publicOrigin, allowMissingOrigin: true })
+        context.sendJson(response, 200, context.draftPaperStore.deleteDraftPaper(userId, decodeURIComponent(match[1])))
+      } catch (error) {
+        if (error?.code === 'TRANSLATION_CSRF') {
+          context.sendJson(response, 403, { error: '请求须来自题库页面。', code: 'same_origin_required' })
+          return
+        }
         sendDraftMutationError(response, context, error)
       }
     }),

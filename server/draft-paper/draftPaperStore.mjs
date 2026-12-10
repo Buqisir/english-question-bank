@@ -1521,6 +1521,23 @@ export function createDraftPaperStore({
     }
   }
 
+  // 个人空间草稿卷列表（第一期 N3）：删除是软删除，status 改 'deleted'（表上 CHECK 早就允许），
+  // 不删行、不删题目；已存的 PDF 照旧留在个人空间，只是「打开原草稿」不再可用。删的是当前那份时一并摘掉
+  // current_marker，下次加题由 getOrCreateCurrentDraftPaper 新开一份。只认 (id, user_id)，别人的卷当不存在。
+  function deleteDraftPaper(userId, draftPaperId) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: false })
+    try {
+      const result = userDb.prepare(
+        "UPDATE draft_papers SET status = 'deleted', current_marker = 0, updated_at = datetime('now') WHERE id = ? AND user_id = ? AND status = 'active'",
+      ).run(draftPaperId, userId)
+      if (!result.changes) throw new Error('Draft paper not found')
+      return { id: draftPaperId }
+    } finally {
+      userDb.close()
+    }
+  }
+
   function updateDraftPaper(userId, draftPaperId, input) {
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: false })
@@ -2252,6 +2269,7 @@ export function createDraftPaperStore({
     getPublishedPaperProduct,
     getPublishedPaperProductInventory,
     getOrCreateCurrentDraftPaper,
+    deleteDraftPaper,
     listDraftPapers,
     openDraftPaper,
     migrateAssemblyBasketToDraftPaper,

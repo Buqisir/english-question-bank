@@ -1,0 +1,213 @@
+/* 个人空间首页（第一期）。颜色、间距只用 tokens.css 和桌面色阶变量；页底、页题沿用 MySpacePage.css 的 .my-space-page / .my-space-heading。
+ * 一层一种画法：今天是行（一张板里一列行），我的东西是板（2×2，窄屏单列），进展是条（二期）。 */
+
+/* 页底、页题照 PDF 文件柜那一页（MySpacePage.css）：首页不加载那份样式，这里写同样的值。 */
+.my-space-home {
+  --eqb-color-text: var(--desk-ink);
+  --eqb-color-text-muted: var(--desk-muted);
+  --eqb-color-border: var(--desk-border);
+  --eqb-color-border-subtle: var(--desk-line);
+  background: var(--desk-page);
+  min-height: 100vh;
+}
+
+.my-space-home .my-space-heading h1 {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.my-space-home .my-space-heading p {
+  color: var(--eqb-color-text-muted);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+
+.my-space-home-shell {
+  color: var(--eqb-color-text);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-bottom: 72px;
+  padding-top: 34px;
+}
+
+.my-space-home-shell .my-space-heading { margin-bottom: -8px; }
+
+.eqb-notice.my-space-home-notice { margin: 0; }
+
+.my-space-layer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 层名照首页「接着做」那一档：13 号灰字。 */
+.my-space-layer-label {
+  color: var(--desk-muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.my-space-home-empty {
+  color: var(--desk-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 4px;
+  padding: 0 2px;
+}
+
+.my-space-shelf {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.my-space-shelf-cell { min-width: 0; }
+
+.my-space-board { margin: 0; min-width: 0; }
+
+/* ── 行（照首页 .home-row 的排法：图标 16、正文、右边时间 / 动作 / 箭头） ── */
+.my-space-line {
+  align-items: center;
+  color: var(--desk-ink);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  text-align: left;
+}
+
+.my-space-line--no-icon {
+  /* 没图标的行（最近两条）字和上面标题的字对齐：留出图标那一格。 */
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+
+.my-space-line--no-icon::before { content: ''; }
+
+.my-space-line-icon {
+  color: var(--desk-muted);
+  display: grid;
+  height: 16px;
+  place-items: center;
+  transition: color var(--motion-state);
+  width: 16px;
+}
+
+.my-space-line[data-fluid-hover-active] .my-space-line-icon,
+.my-space-line:has(> .eqb-row-hit:focus-visible) .my-space-line-icon {
+  color: var(--desk-ink);
+}
+
+.my-space-line-text {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.my-space-line-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-space-line--head .my-space-line-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.my-space-line--recent .my-space-line-title {
+  color: var(--eqb-color-text-secondary);
+  font-weight: 400;
+}
+
+.my-space-line-meta {
+  color: var(--desk-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.my-space-line-aside {
+  align-items: center;
+  color: var(--desk-muted);
+  display: flex;
+  gap: 12px;
+}
+
+.my-space-line-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.my-space-line-action {
+  color: var(--desk-ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 全页唯一一处点睛：今天第一行的动作。雾薄荷底配墨字（7.89:1），不用薄荷字（小字对比不够）。 */
+.my-space-line-action--accent {
+  background: var(--eqb-color-accent-fill);
+  border-radius: var(--eqb-radius-pill);
+  color: var(--eqb-color-accent-fill-ink);
+  padding: 2px 10px;
+}
+
+.my-space-line-chevron {
+  color: var(--desk-muted);
+  display: grid;
+  place-items: center;
+}
+
+/* ── 灰块 ── */
+.my-space-home-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.my-space-skeleton-line {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 var(--eqb-space-4);
+}
+
+.my-space-skeleton-line + .my-space-skeleton-line { border-top: 1px solid var(--eqb-color-border-subtle); }
+
+/* ── 窄屏：单列；首屏只露出今天和四块板的标题行，最近两条收起（点标题进完整列表）。触控区 ≥ 44（行最小高 48）。 ── */
+@media (max-width: 520px) {
+  .my-space-home .my-space-heading h1 { font-size: 23px; }
+}
+
+@media (max-width: 600px) {
+  .my-space-home-shell {
+    gap: 24px;
+    padding-top: 20px;
+  }
+
+  .my-space-shelf {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .my-space-line--recent { display: none; }
+
+  .my-space-line-time { display: none; }
+}

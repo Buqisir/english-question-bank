@@ -1,0 +1,185 @@
+// 个人空间首页汇总（个人空间方案第一期：N1 今天、N2 我的东西、N3 草稿卷列表）。
+// 只做汇总和入口：每个模块出一份小摘要（几个数加最近两条），这里只负责拼；某个模块的表不在或没数据，
+// 那一段就缺省（键不出现），页面照常显示其余部分。整页一个请求，只读用户库，不读卷子内容。
+//
+// 学习者是参数（方案「先给学生用，给老师和班级留位置」五条边界之一）：所有摘要函数按 learnerId 算；
+// 现在只允许算自己（learner = 'self'），以后班级授权后老师用同一个函数看学生的汇总，不另写一套。
+import { listeningSummary } from '../listening-rec/summary.mjs'
+
+export const MY_SPACE_OVERVIEW_SCHEMA = 1
+const RECENT = 2
+const TODAY_MAX = 3
+
+export class LearnerNotAllowedError extends Error {
+  constructor() {
+    super('只能查看自己的个人空间。')
+    this.status = 403
+    this.code = 'learner_not_allowed'
+  }
+}
+
+/** 现在只有 self；别的取值（以后的「班里某个学生」）一律拒绝。 */
+export function resolveLearner(viewerId, learner = 'self') {
+  if (learner !== 'self') throw new LearnerNotAllowedError()
+  return viewerId
+}
+
+function hasTable(db, name) {
+  return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name))
+}
+
+/** SQLite datetime('now') 写的是 'YYYY-MM-DD HH:MM:SS'（UTC），统一成 ISO 好比较、好在前端显示。 */
+export function isoTime(value) {
+  if (!value) return null
+  return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? `${value.replace(' ', 'T')}Z` : value
+}
+
+const later = (a, b) => (!a ? b : !b ? a : a > b ? a : b)
+
+// —— 草稿卷 ——
+
+function draftRows(db, learnerId, limit) {
+  return db.prepare(`
+    SELECT d.id, d.title, d.updated_at AS updatedAt, d.current_marker AS isCurrent,
+      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id) AS itemCount
+    FROM draft_papers d
+    WHERE d.user_id = ? AND d.status = 'active'
+    ORDER BY d.updated_at DESC, d.created_at DESC
+    ${limit ? 'LIMIT ?' : ''}
+  `).all(...(limit ? [learnerId, limit] : [learnerId]))
+    .map(row => ({ id: row.id, title: row.title, itemCount: row.itemCount, updatedAt: isoTime(row.updatedAt), isCurrent: row.isCurrent === 1 }))
+}
+
+/** 草稿卷列表页（N3）：全部在用的草稿卷，只给题数，不读题目内容。 */
+export function listDraftShelf(db, learnerId) {
+  if (!hasTable(db, 'draft_papers')) return { draftPapers: [] }
+  return { draftPapers: draftRows(db, learnerId, 0) }
+}
+
+function draftSummary(db, learnerId) {
+  if (!hasTable(db, 'draft_papers')) return null
+  const count = db.prepare("SELECT COUNT(*) AS count FROM draft_papers WHERE user_id = ? AND status = 'active'").get(learnerId).count
+  if (!count) return null
+  const recent = draftRows(db, learnerId, RECENT)
+  const resume = db.prepare(`
+    SELECT d.id, d.title, d.updated_at AS updatedAt,
+      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id) AS itemCount
+    FROM draft_papers d WHERE d.user_id = ? AND d.status = 'active'
+      AND EXISTS (SELECT 1 FROM draft_paper_items i WHERE i.draft_paper_id = d.id)
+    ORDER BY d.updated_at DESC, d.created_at DESC LIMIT 1
+  `).get(learnerId)
+  return {
+    count,
+    lastUsedAt: recent[0]?.updatedAt ?? null,
+    recent: recent.map(({ isCurrent: _isCurrent, ...row }) => row),
+    resume: resume ? { id: resume.id, title: resume.title, itemCount: resume.itemCount, updatedAt: isoTime(resume.updatedAt) } : null,
+  }
+}
+
+// —— 已保存的 PDF ——
+
+function pdfSummary(db, learnerId) {
+  if (!hasTable(db, 'my_space_artifacts')) return null
+  const count = db.prepare('SELECT COUNT(*) AS count FROM my_space_artifacts WHERE user_id = ?').get(learnerId).count
+  if (!count) return null
+  const recent = db.prepare(`
+    SELECT id, title, file_name AS fileName, page_count AS pageCount, generated_at AS generatedAt
+    FROM my_space_artifacts WHERE user_id = ? ORDER BY generated_at DESC, id LIMIT ?
+  `).all(learnerId, RECENT).map(row => ({ id: row.id, title: row.title || row.fileName, pageCount: row.pageCount || 1, generatedAt: isoTime(row.generatedAt) }))
+  return { count, lastUsedAt: recent[0]?.generatedAt ?? null, recent }
+}
+
+// —— 生词本 ——
+// 词数口径同生词本列表（vocabulary-notebook/store.mjs listPapers）：有例句的词才算。
+
+function vocabularySummary(db, learnerId) {
+  if (!hasTable(db, 'vocabulary_notebook_entries') || !hasTable(db, 'vocabulary_notebook_contexts')) return null
+  const papers = db.prepare(`
+    SELECT e.paper_id AS paperId, e.paper_title AS paperTitle, COUNT(DISTINCT e.id) AS entryCount, MAX(c.created_at) AS lastAddedAt
+    FROM vocabulary_notebook_entries e
+    JOIN vocabulary_notebook_contexts c ON c.entry_id = e.id AND c.user_id = e.user_id
+    WHERE e.user_id = ?
+    GROUP BY e.paper_id
+    ORDER BY lastAddedAt DESC, e.paper_id ASC
+  `).all(learnerId)
+  if (!papers.length) return null
+  return {
+    count: papers.reduce((sum, paper) => sum + paper.entryCount, 0),
+    paperCount: papers.length,
+    lastUsedAt: isoTime(papers[0].lastAddedAt),
+    recent: papers.slice(0, RECENT).map(({ paperId, paperTitle, entryCount }) => ({ paperId, paperTitle, entryCount })),
+  }
+}
+
+// —— 今天 · 听力那一行 ——
+// 临时逻辑（Fable 规划线程「头脑风暴个人空间功能与优化」2026-12-10 定）：「做今日听力和伴听连播」线程的
+// todayListeningSummary 上线后，这一行整体换成它给的那一行（去向 = 今日听力），本函数删除。
+// 优先级：题本里有没做的题 → 接着练；否则有没听写的错题 → N 道该听写；否则同一坑当前错 ≥ 2 → 弱点建议。
+export function listeningTodayRow(summary) {
+  if (summary.resume) {
+    const { id, name, remaining, updatedAt } = summary.resume
+    return { module: 'listening', kind: 'continue', source: 'listening-notebook', id, title: name, remaining, at: isoTime(updatedAt) }
+  }
+  if (summary.undictated) {
+    return { module: 'listening', kind: 'due', source: 'listening-dictation', count: summary.undictated, at: summary.lastMistakeAt }
+  }
+  if (summary.topTrap) {
+    const { id, label, count, seed } = summary.topTrap
+    return { module: 'listening', kind: 'weakness', source: 'listening-trap', trap: { id, label }, count, seed, at: summary.lastMistakeAt }
+  }
+  return null
+}
+
+// —— 拼起来 ——
+
+/**
+ * @param options.db             用户库（只读）
+ * @param options.learnerId      resolveLearner 算出的学习者
+ * @param options.listening      是否带听力（导题账号没有听力题本）
+ * @param options.labelSnapshot  listeningRecLabelStore.getSnapshot()，可为 null
+ * @param options.now            测试用
+ */
+export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, now = new Date() }) {
+  const shelf = {}
+  const today = []
+
+  const listen = listening ? listeningSummary(db, learnerId, labelSnapshot) : null
+  const drafts = draftSummary(db, learnerId)
+  const vocabulary = vocabularySummary(db, learnerId)
+  const pdfs = pdfSummary(db, learnerId)
+
+  if (listen && (listen.notebooks.count || listen.mistakes)) {
+    shelf.notebooks = {
+      count: listen.notebooks.count,
+      mistakes: listen.mistakes,
+      lastUsedAt: later(listen.notebooks.lastUpdatedAt, listen.lastMistakeAt),
+      recent: listen.notebooks.recent,
+    }
+  }
+  if (vocabulary) shelf.vocabulary = vocabulary
+  if (drafts) shelf.drafts = { count: drafts.count, lastUsedAt: drafts.lastUsedAt, recent: drafts.recent }
+  if (pdfs) shelf.pdfs = pdfs
+
+  // 今天：每个模块最多一行，个人空间只拼不算（Fable 规划线程 2026-12-10 定）。最多三行，超过时按最近动过取前三。
+  // 行的 kind 是 continue / due / weakness；以后加生词复习、老师布置的，只是多一个模块，版面和接口都不改。
+  const candidates = []
+  const listeningRow = listen ? listeningTodayRow(listen) : null
+  if (listeningRow) candidates.push(listeningRow)
+  if (drafts?.resume) {
+    const { id, title, itemCount, updatedAt } = drafts.resume
+    candidates.push({ module: 'drafts', kind: 'continue', source: 'draft-paper', id, title, itemCount, at: updatedAt })
+  }
+  // 生词复习（学生复习线程的 word-review summary）上线后在这里加 module: 'vocabulary' 一行，现在留空位。
+  for (const row of candidates.sort((a, b) => (b.at ?? '').localeCompare(a.at ?? '')).slice(0, TODAY_MAX)) today.push(row)
+
+  return {
+    schemaVersion: MY_SPACE_OVERVIEW_SCHEMA,
+    learner: 'self',
+    generatedAt: now.toISOString(),
+    today: { rows: today },
+    shelf,
+    // 我的进展（二期，「做技能条和我的进展」线程）：progress.listening 放 listeningProgress 的返回值，
+    // progress.vocabulary 等学生复习线程的掌握三档；现在两处都留空位。
+    progress: {},
+  }
+}
