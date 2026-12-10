@@ -322,6 +322,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
   if (!plan.text.length && !plan.options.length && !plan.answers.length) {
+    if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
   }

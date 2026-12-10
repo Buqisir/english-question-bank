@@ -119,6 +119,19 @@ test('syncLectureParagraphs updates source and completed ranges and long sentenc
   deepStrictEqual(group.selectedLongSentences[0].underlineRanges[0], { start: 19, end: 23, quote: 'kind' })
 })
 
+test('an edit just outside a long sentence leaves it alone; one inside follows by offset', () => {
+  const oldText = 'Intro line.●Take the bus to school.'
+  const newText = 'Intro line.● Take the bus to school.'
+  const sentence = () => ({ sentenceId: 's', paragraphId: 'p', sourceText: 'Take the bus to school.', displayText: 'Take the bus to school.' })
+  const documents = { 'analysis-reading-a.json': { groups: { g: { selectedLongSentences: [sentence()] } } } }
+  deepStrictEqual(syncLectureParagraphs(documents, [{ paragraphId: 'p', oldText, newText }]), [])
+  deepStrictEqual(documents['analysis-reading-a.json'].groups.g.selectedLongSentences[0], sentence())
+  const inside = { 'analysis-reading-a.json': { groups: { g: { selectedLongSentences: [{ ...sentence(), sourceText: 'Take the bus -- to school.', displayText: 'Take the bus -- to school.' }] } } } }
+  deepStrictEqual(syncLectureParagraphs(inside, [{ paragraphId: 'p', oldText: 'Intro. Take the bus -- to school.', newText: 'Intro. Take the bus – to school.' }]), [])
+  equal(inside['analysis-reading-a.json'].groups.g.selectedLongSentences[0].sourceText, 'Take the bus – to school.')
+  equal(inside['analysis-reading-a.json'].groups.g.selectedLongSentences[0].displayText, 'Take the bus – to school.')
+})
+
 test('remapRange stops on a range that cuts into an edit and multi-edit steps stay exact', () => {
   const oldText = 'Tom,Ann and Bob,Sue'
   const first = 'Tom, Ann and Bob,Sue'

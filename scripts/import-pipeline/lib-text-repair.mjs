@@ -240,8 +240,16 @@ export function syncLectureParagraphs(documents, changes) {
           }
           const from = points(change.oldText.slice(0, at)).length
           const to = from + points(sentence.sourceText).length
-          if (region.oldEnd < from || region.start > to) continue
-          for (const key of ['sourceText', 'displayText']) {
+          // An edit touching the boundary from outside (e.g. a space inserted just before the
+          // sentence) is not part of it; one that straddles the boundary cannot be carried.
+          if (region.oldEnd <= from || region.start >= to) continue
+          if (region.start < from || region.oldEnd > to) {
+            unresolved.push(`${where} 长难句 ${sentence.sentenceId} 跨过了改动处的边界`)
+            continue
+          }
+          // The source text is an exact slice of the paragraph, so it follows by offset.
+          sentence.sourceText = points(change.newText).slice(from, to + region.newEnd - region.oldEnd).join('')
+          for (const key of ['displayText']) {
             if (typeof sentence[key] !== 'string') continue
             const located = locateRegion(change.oldText, region, sentence[key])
             if (!located) {
