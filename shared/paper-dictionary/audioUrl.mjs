@@ -25,3 +25,9 @@ export function allowedUpstreamAudioUrl(value) {
   if (!UPSTREAM_HOSTS.has(url.hostname)) return null
   return url.toString()
 }
+
+// 词条页「听真题里怎么读」放的整卷听力录音：只认本站发布目录（latest 或 versions/vN），不认 . / .. 段。
+const PAPER_LISTENING_AUDIO = /^\/paper-assets\/(?!\.\.?\/)[A-Za-z0-9._:-]+\/(?:latest|versions\/v\d+)\/listening\/playback\.mp3$/
+export function allowedClipUrl(value) {
+  return typeof value === 'string' && value.length <= 512 && PAPER_LISTENING_AUDIO.test(value) ? value : null
+}
