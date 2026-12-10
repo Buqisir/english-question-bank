@@ -42,6 +42,7 @@ const BASELINE = {
 const PAPER_TOPBAR_FILES = new Set([
   'features/paper-browse/PaperBrowsePage.tsx',
   'features/draft-paper/DraftPaperWorkbench.tsx',
+  'features/copybook/CopybookEditorPage.tsx',
 ])
 
 function walk(dir, ext) {
