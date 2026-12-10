@@ -55,7 +55,7 @@ execFileSync(process.execPath, [
   'shared/paper-qa/goldenTypography.test.mjs',
   'shared/paper-qa/listeningEdges.test.mjs',
   'shared/paper-qa/pdfLayout.test.mjs',
-  'shared/paper-qa/wordSplit.test.mjs',
+  'shared/paper-qa/wordSplit.test.mjs', 'scripts/import-pipeline/listening-edge-gate.test.mjs',
   'shared/paper-qa/walkFindings.test.mjs',
   'scripts/import-pipeline/lib-paper-qa.test.mjs',
   'scripts/import-pipeline/text-review-flags.test.mjs',

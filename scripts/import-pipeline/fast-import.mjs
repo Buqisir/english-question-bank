@@ -64,7 +64,8 @@ import { alignReviewedListeningSentences, listeningSentenceTargets } from './lis
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
-import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa } from './lib-paper-qa.mjs'
+import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa } from './lib-paper-qa.mjs'
+import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { compareWalkRounds } from '../../shared/paper-qa/walkFindings.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -1911,6 +1912,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   }
   const qa = ctx.state.steps['pdf-qa'].result
   const steps = ctx.state.steps
+  listeningEdgeCheck(ctx)
   const paperQa = paperQaCheck(ctx)
   say(`\n${paperQa.text}`)
   say('\n待主 Agent 目检 PDF：')
@@ -1927,6 +1929,18 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
 
+// L1–L3 on the final cuts with both engines (minutes); cached by cut/audio/transcript key, so a
+// re-run finish with nothing changed costs nothing. paperQaCheck reads the cache only.
+function listeningEdgeCheck(ctx) {
+  if (!hasListening(ctx) || !existsSync(path.join(ctx.paperDir, 'config.json'))) return
+  const subject = listeningEdgeSubject(ctx.paperDir, loadNck1ReviewSource(ctx.paperDir).materialization)
+  if (!subject) return
+  say(`听力开头结尾核对（${subject.segments.length} 段，两个识别引擎）…`)
+  const result = runListeningEdgeCheck(subject, { outDir: path.join(ctx.fast, 'listening-edges'),
+    python: path.join(ASR_VENV, 'bin/python') })
+  if (result.error) say(`⚠ 听力开头结尾核对没跑成：${result.error}`)
+}
+
 // Paper QA shared with the online walk-through (lib-paper-qa.mjs). Not cached: it reads the
 // current frozen products every time, so it can never report on stale PDFs.
 function paperQaCheck(ctx) {
@@ -1938,6 +1952,10 @@ function paperQaCheck(ctx) {
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections))
+  if (source && hasListening(ctx)) {
+    report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
+      readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
+  }
   // Nothing checked (no real PDF yet) leaves the handoff untouched.
   if (report.products.length || report.issues.length) {
     mkdirSync(path.join(ctx.work, 'handoff/qa'), { recursive: true })
