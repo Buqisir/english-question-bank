@@ -5,6 +5,7 @@
 // - 听力原文改过（摘要对不上）后还拿旧时间去播，或连读标记套到别的词上；
 // - 缩写、屈折、派生被当成超纲词，或 invasive → vase 这种拆错的词族把超纲词算成认识；
 // - 专名、带大写的词被报成识别错字。
+import { allowedClipUrl } from '../shared/paper-dictionary/audioUrl.mjs'
 import assert from 'node:assert/strict'
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -142,6 +143,11 @@ try {
   assert.deepEqual(heard.items[0].target, [17, 24], 'block offsets: sentence start + in-sentence code points')
   assert.deepEqual(heard.items[0].marks.map(mark => mark.type), ['linking'], 'only marks touching the word')
   assert.equal(heard.items[0].start, 12.5)
+  for (const ok of ['/paper-assets/paper-gaokao-2024-i/latest/listening/playback.mp3', '/paper-assets/p/versions/v3/listening/playback.mp3']) assert.equal(allowedClipUrl(ok), ok)
+  for (const bad of ['/paper-assets/../latest/listening/playback.mp3', '/paper-assets/./latest/listening/playback.mp3',
+    'https://x.cn/paper-assets/p/latest/listening/playback.mp3', '/paper-assets/p/latest/listening/other.mp3', '/paper-assets/p/../q/latest/listening/playback.mp3', null]) {
+    assert.equal(allowedClipUrl(bad), null, String(bad))
+  }
   console.log('ok heard sentences: digest binding, marks near the word, visibility, order')
 
 

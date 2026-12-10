@@ -65,7 +65,7 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
       {item.marks.map(mark => <Chip key={`${mark.from}-${mark.type}`}>
         {typeName(mark.type)}{mark.heard ? <span lang="en"> /{mark.heard}/</span> : null}
       </Chip>)}
-      {error && <span role="status">{error}</span>}
+      {error && audio.key === key && <span role="status">{error}</span>}
       <ButtonLink size="sm" href={sourceHref(item.paperId, item.groupId)} className="otter-source">{item.label}</ButtonLink>
     </div>
   </li>
