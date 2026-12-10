@@ -166,7 +166,8 @@ def realize(ws, tokens, canon):
 
 def joined(en, ws, k, spans):
     """Words k and k+1 run together: nothing but spaces between them and no audible pause."""
-    if en is not None and en[utf16_index(en, ws[k][2]):utf16_index(en, ws[k + 1][1])].strip():
+    between = en[utf16_index(en, ws[k][2]):utf16_index(en, ws[k + 1][1])] if en is not None else ''
+    if between.strip(' \t\u00a0-‐‑"“”‘’'):  # hyphens and quotes do not break the flow; other punctuation does
         return False
     if k in spans and k + 1 in spans and spans[k + 1][0] - spans[k][1] > LINK_MAX_GAP:
         return False

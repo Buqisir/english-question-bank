@@ -25,7 +25,7 @@ function analysis({ firstText = S1, firstStart = 1.2 } = {}) {
 
 function document(overrides = {}) {
   return {
-    schemaVersion: CONNECTED_SPEECH_SCHEMA, paperId: PAPER, labelVersion: 'cs-rules-1+abc', audioSha256: 'a'.repeat(64),
+    schemaVersion: CONNECTED_SPEECH_SCHEMA, paperId: PAPER, labelVersion: 'cs-rules-2+abc', audioSha256: 'a'.repeat(64),
     ruleVersion: 'cs-rules-1', counts: { flap: { A: 1, B: 2 } },
     segments: { 'listening-text-1': { accent: 'us', codaR: [8, 9], sentenceIds: ['listening-text-1:1', 'listening-text-1:2'], counts: {} } },
     sentences: {
@@ -85,7 +85,7 @@ test('store writes atomically and reads bound marks of the visible version', () 
   const { root, store } = setup()
   try {
     assert.equal(store.readForPaper(PAPER), null)
-    assert.deepEqual(store.writePaper(PAPER, document()), { paperId: PAPER, labelVersion: 'cs-rules-1+abc', sentences: 2, marks: 3 })
+    assert.deepEqual(store.writePaper(PAPER, document()), { paperId: PAPER, labelVersion: 'cs-rules-2+abc', sentences: 2, marks: 3 })
     const read = store.readForPaper(PAPER, { segmentId: 'listening-text-1' })
     assert.equal(read.sourceAssetVersion, 2)
     assert.equal(read.matched, 2)

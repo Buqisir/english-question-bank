@@ -53,6 +53,7 @@ class RulesTest(unittest.TestCase):
         h = heard('jɛsaɪdu', koel='jɛsaɪdu', lv60='jɛsaɪdu')
         self.assertNotIn('link', {m['type'] for m in rules.score_sentence('Yes, I do.', h, canon, 'us')[0]})
         self.assertIn('link', {m['type'] for m in rules.score_sentence('Yes I do.', h, canon, 'us')[0]})
+        self.assertIn('link', {m['type'] for m in rules.score_sentence('Yes-I do.', h, canon, 'us')[0]})
         timed = [['j', 0.0, 0.1], ['ɛ', 0.1, 0.2], ['s', 0.2, 0.3], ['aɪ', 0.9, 1.0], ['d', 1.0, 1.1], ['u', 1.1, 1.2]]
         paused = {'primary': {v: timed for v in rules.VARIANTS}, 'koel': timed, 'lv60': timed}
         self.assertNotIn('link', {m['type'] for m in rules.score_sentence('Yes I do.', paused, canon, 'us')[0]})
