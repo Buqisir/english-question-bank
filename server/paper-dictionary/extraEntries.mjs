@@ -22,7 +22,12 @@ export function createStrayLemmatizer(matchEntries) {
     known: knownWordForms(matchEntries, isStandardSearchForm),
     lemmas: readJson(path.join(data, 'ecdict-lemmas.json')).lemmas,
   })
-  return fold => classify(fold).lemma || null
+  // 只有超纲词记原形（x: 词条的键）；课标词的屈折、派生、合成形记词形本身，不把 strokes 记到 strike 名下。
+  // 游离词本来就不进 occurrence，词频只算词条里认的词形，这里也不改它。
+  return fold => {
+    const result = classify(fold)
+    return result.kind === 'offList' ? result.lemma || fold : fold
+  }
 }
 
 const inTransaction = (db, action) => {
