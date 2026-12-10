@@ -1,0 +1,166 @@
+// Copybook (字帖) recipe: the one saved form of a copybook. The editor, the
+// saved document (workshop documents) and the server PDF all read it, and
+// layoutCopybook turns it into pages. Inner shape agreed between the editor
+// thread and the PDF/storage thread on 2026-12-10; the outer envelope
+// ({ schemaVersion, tool }) is shared with later toolbox documents.
+
+export const COPYBOOK_TOOL = 'copybook'
+export const COPYBOOK_SCHEMA_VERSION = 1
+
+export const COPYBOOK_LAYOUTS = Object.freeze(['trace', 'copy', 'write', 'recall'])
+export const COPYBOOK_RULES = Object.freeze(['four', 'single'])
+export const COPYBOOK_SIZES = Object.freeze(['exam', 'standard', 'large'])
+export const COPYBOOK_INKS = Object.freeze(['grey', 'red'])
+export const COPYBOOK_SHEETS = Object.freeze(['guangdong', 'national'])
+export const COPYBOOK_FONTS = Object.freeze(['gel', 'pen'])
+export const COPYBOOK_NAME_FIELDS = Object.freeze(['blank', 'each'])
+export const COPYBOOK_SOURCE_PARTS = Object.freeze(['modelEssay', 'passage', 'filledText', 'sentence', 'transcript'])
+
+export const COPYBOOK_LIMITS = Object.freeze({
+  title: 60,
+  blocks: 40,
+  blockText: 4000,
+  totalText: 20000,
+  prompt: 200,
+  starter: 400,
+  label: 80,
+  minLines: 1,
+  maxLines: 40,
+  roster: 60,
+})
+
+const BLOCK_DEFAULTS = Object.freeze({
+  layout: 'trace',
+  rule: 'four',
+  size: 'standard',
+  ink: 'grey',
+  lines: null,
+  sheet: 'guangdong',
+  prompt: '',
+  starter: '',
+})
+
+export function defaultCopybookRecipe(title = '字帖') {
+  return {
+    schemaVersion: COPYBOOK_SCHEMA_VERSION,
+    tool: COPYBOOK_TOOL,
+    title,
+    paper: { size: 'A4', font: 'gel', nameField: 'blank' },
+    blocks: [],
+  }
+}
+
+export function createCopybookBlock(id, fields = {}) {
+  return { id, source: { kind: 'input' }, text: '', ...BLOCK_DEFAULTS, ...fields }
+}
+
+// Tabs and runs of spaces collapse; line breaks survive (each input line is a
+// paragraph); characters the hand face lacks, such as U+00A0, become spaces.
+export function normalizeCopybookText(value) {
+  return String(value ?? '')
+    .replace(/\r\n?/gu, '\n')
+    .replace(/[\t  -​　]/gu, ' ')
+    .replace(/[^\S\n]+/gu, ' ')
+    .split('\n')
+    .map(line => line.trim())
+    .join('\n')
+    .replace(/\n{3,}/gu, '\n\n')
+    .trim()
+}
+
+const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+const oneOf = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback)
+const shortText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
+const optionalId = value => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 120) : null)
+
+function readSource(raw, errors, where) {
+  if (!isObject(raw) || raw.kind === 'input') return { kind: 'input' }
+  if (raw.kind !== 'bank') {
+    errors.push(`${where}.source.kind 只能是 input 或 bank`)
+    return { kind: 'input' }
+  }
+  const paperId = optionalId(raw.paperId)
+  if (!paperId) errors.push(`${where}.source.paperId 缺失`)
+  const version = Number.isInteger(raw.paperVersion) && raw.paperVersion > 0 ? raw.paperVersion : null
+  return {
+    kind: 'bank',
+    paperId,
+    paperVersion: version,
+    groupId: optionalId(raw.groupId),
+    part: oneOf(raw.part, COPYBOOK_SOURCE_PARTS, 'passage'),
+    fingerprint: optionalId(raw.fingerprint),
+    label: shortText(raw.label, COPYBOOK_LIMITS.label),
+  }
+}
+
+function readLines(value, errors, where) {
+  if (value === null || value === undefined) return null
+  if (!Number.isInteger(value) || value < COPYBOOK_LIMITS.minLines || value > COPYBOOK_LIMITS.maxLines) {
+    errors.push(`${where}.lines 要在 ${COPYBOOK_LIMITS.minLines}–${COPYBOOK_LIMITS.maxLines} 之间`)
+    return null
+  }
+  return value
+}
+
+// Returns { ok, recipe, errors }. Unknown option values fall back to the
+// defaults; structural problems (wrong tool, too much text, missing ids) are
+// errors. recipe is always a normalized copy, also when ok is false.
+export function validateCopybookRecipe(raw) {
+  const errors = []
+  if (!isObject(raw)) return { ok: false, recipe: defaultCopybookRecipe(), errors: ['配方必须是对象'] }
+  if (raw.tool !== COPYBOOK_TOOL) errors.push('tool 必须是 copybook')
+  if (raw.schemaVersion !== COPYBOOK_SCHEMA_VERSION) errors.push(`schemaVersion 必须是 ${COPYBOOK_SCHEMA_VERSION}`)
+  const paper = isObject(raw.paper) ? raw.paper : {}
+  const rawBlocks = Array.isArray(raw.blocks) ? raw.blocks : []
+  if (!Array.isArray(raw.blocks)) errors.push('blocks 必须是数组')
+  if (rawBlocks.length > COPYBOOK_LIMITS.blocks) errors.push(`最多 ${COPYBOOK_LIMITS.blocks} 段`)
+  const seen = new Set()
+  let total = 0
+  const blocks = rawBlocks.slice(0, COPYBOOK_LIMITS.blocks).map((block, index) => {
+    const where = `blocks[${index}]`
+    if (!isObject(block)) {
+      errors.push(`${where} 必须是对象`)
+      return createCopybookBlock(`b${index + 1}`)
+    }
+    let id = optionalId(block.id)
+    if (!id || seen.has(id)) {
+      errors.push(`${where}.id 缺失或重复`)
+      id = `b${index + 1}`
+    }
+    seen.add(id)
+    const text = normalizeCopybookText(block.text)
+    if (text.length > COPYBOOK_LIMITS.blockText) errors.push(`${where}.text 超过 ${COPYBOOK_LIMITS.blockText} 字符`)
+    total += text.length
+    return {
+      id,
+      source: readSource(block.source, errors, where),
+      text: text.slice(0, COPYBOOK_LIMITS.blockText),
+      layout: oneOf(block.layout, COPYBOOK_LAYOUTS, BLOCK_DEFAULTS.layout),
+      rule: oneOf(block.rule, COPYBOOK_RULES, BLOCK_DEFAULTS.rule),
+      size: oneOf(block.size, COPYBOOK_SIZES, BLOCK_DEFAULTS.size),
+      ink: oneOf(block.ink, COPYBOOK_INKS, BLOCK_DEFAULTS.ink),
+      lines: readLines(block.lines, errors, where),
+      sheet: oneOf(block.sheet, COPYBOOK_SHEETS, BLOCK_DEFAULTS.sheet),
+      prompt: shortText(block.prompt, COPYBOOK_LIMITS.prompt),
+      starter: normalizeCopybookText(block.starter).slice(0, COPYBOOK_LIMITS.starter),
+    }
+  })
+  if (total > COPYBOOK_LIMITS.totalText) errors.push(`全部文字超过 ${COPYBOOK_LIMITS.totalText} 字符`)
+  const recipe = {
+    schemaVersion: COPYBOOK_SCHEMA_VERSION,
+    tool: COPYBOOK_TOOL,
+    title: shortText(raw.title, COPYBOOK_LIMITS.title) || '字帖',
+    paper: {
+      size: 'A4',
+      font: oneOf(paper.font, COPYBOOK_FONTS, 'gel'),
+      nameField: oneOf(paper.nameField, COPYBOOK_NAME_FIELDS, 'blank'),
+    },
+    blocks,
+  }
+  if (isObject(raw.roster) && Array.isArray(raw.roster.studentIds)) {
+    const ids = [...new Set(raw.roster.studentIds.map(optionalId).filter(Boolean))]
+    if (ids.length > COPYBOOK_LIMITS.roster) errors.push(`名册最多 ${COPYBOOK_LIMITS.roster} 人`)
+    recipe.roster = { studentIds: ids.slice(0, COPYBOOK_LIMITS.roster) }
+  }
+  return { ok: errors.length === 0, recipe, errors }
+}

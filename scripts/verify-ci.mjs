@@ -283,6 +283,7 @@ const registry = {
   'scripts/verify-paper-assets-consistency.mjs',
   'scripts/verify-paper-browse.mjs',
   'scripts/verify-answer-sheet.mjs',
+  'scripts/verify-copybook-layout.mjs',
   'scripts/verify-paper-selection-source.mjs',
   'scripts/verify-paper-translation-cache.mjs',
   'scripts/verify-paper-translation-routes.mjs',
