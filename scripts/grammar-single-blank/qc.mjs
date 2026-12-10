@@ -24,7 +24,8 @@
 //   node scripts/grammar-single-blank/qc.mjs review-export --queue q --state s --out review.json
 //   node scripts/grammar-single-blank/qc.mjs resolve --queue q --state s --decisions d.jsonl --by <Agent 名>
 //     Agent 的处理 {"id","action":"accept-alt"|"expand"|"keep"|"reject","answers"?:[],"expand"?:1,"rule"?:"hint-copied"|"form-violation","note"}。
-//     expand 会回到盲做：重新 blind → grade，两个模型在新宽度上都对才 ready，否则回 review（只能 accept-alt / reject）。
+//     expand 会回到盲做：新宽度上照样走三档（都对 ready；一对一错再裁决；都错只能 reject）。
+//     accept-alt 只用于裁决判成立、且 Agent 复核也认为成立的题，只能加裁决判的那个答案，理由必填。
 //   node scripts/grammar-single-blank/qc.mjs summary --queue q --state s --out summary.md [--sample 30 --seed 1]
 //   node scripts/grammar-single-blank/qc.mjs result --queue q --state s --out qc-upload.json
 //     出写回文件；上传用 node scripts/import-pipeline/review.mjs push-grammar-blank-qc --file qc-upload.json。
@@ -72,10 +73,12 @@ export function gradeRound(entry, state, picks) {
   })
   const rounds = [...state.rounds, ...round]
   const correct = round.filter(pick => pick.correct).length
-  // Agent 选的更宽宽度：两个模型都对才 ready，否则回 review（只能 accept-alt 或 reject）。
+  // Agent 选的更宽宽度：新宽度上照样走三档（Fable 12:56 PT）。都对 → ready；一对一错 → 在新片段上再裁决；
+  // 都错 → review（expand-failed，只能 reject）。
   if (state.agentExpand) {
-    if (correct === 2) return { ...state, rounds, agentExpand: false, phase: 'done', tier: 'review-expand', done: { status: 'ready', expand: stage.expand } }
-    return { ...state, rounds, agentExpand: false, phase: 'review', reason: 'expand-failed', candidate: round.find(pick => !pick.correct)?.answer ?? state.candidate }
+    if (correct === 2) return { ...state, rounds, agentExpand: false, expanded: true, phase: 'done', tier: 'review-expand', done: { status: 'ready', expand: stage.expand } }
+    if (correct === 1) return { ...state, rounds, agentExpand: false, expanded: true, judge: null, phase: 'judge', candidate: round.find(pick => !pick.correct).answer }
+    return { ...state, rounds, agentExpand: false, expanded: true, phase: 'review', reason: 'expand-failed' }
   }
   if (correct === 2) return { ...state, rounds, phase: 'done', tier: 'both-correct', done: { status: 'ready', expand: stage.expand } }
   if (correct === 1) return { ...state, rounds, phase: 'judge', candidate: round.find(pick => !pick.correct).answer }
@@ -91,7 +94,7 @@ export function gradeRound(entry, state, picks) {
 /** 裁决：做错那个答案不成立 → ready；也成立 → review。 */
 export function applyJudge(entry, state, { model, valid, reason }) {
   const judge = { model, answer: state.candidate, valid: Boolean(valid), reason: String(reason ?? '') }
-  if (!judge.valid) return { ...state, judge, phase: 'done', tier: 'judge-ready', done: { status: 'ready', expand: entry.stages[state.stage].expand } }
+  if (!judge.valid) return { ...state, judge, phase: 'done', tier: state.expanded ? 'review-expand' : 'judge-ready', done: { status: 'ready', expand: entry.stages[state.stage].expand } }
   return { ...state, judge, phase: 'review', reason: 'alt-valid' }
 }
 
@@ -101,14 +104,19 @@ export const KEEP_RULES = Object.freeze(['hint-copied', 'form-violation'])
 export function applyDecision(entry, state, decision) {
   const expand = entry.stages[state.stage]?.expand ?? 'passage'
   const note = String(decision.note ?? '').slice(0, 300) || null
+  // accept-alt 要同时满足：裁决判这个答案成立 + Agent 复核也认为成立并写明理由；两者不一致就 reject（Fable 12:56 PT）。
+  // expand-failed（新宽度上两个都错）不会变成 accept-alt。
   if (decision.action === 'accept-alt') {
     const answers = (decision.answers ?? []).map(answer => String(answer).trim()).filter(Boolean)
     if (!answers.length) throw new Error(`${entry.fingerprint}: accept-alt 要给 answers`)
+    if (state.reason !== 'alt-valid' || !state.judge?.valid) throw new Error(`${entry.fingerprint}: accept-alt 只用于裁决判成立的题`)
+    if (!answers.every(answer => answerForm(answer) === answerForm(state.judge.answer))) throw new Error(`${entry.fingerprint}: accept-alt 只能加裁决判成立的那个答案（${state.judge.answer}）`)
+    if (!note) throw new Error(`${entry.fingerprint}: accept-alt 要写 Agent 复核理由 note`)
     return { ...state, extraAnswers: answers, phase: 'done', tier: 'review-accept-alt', note, done: { status: 'ready', expand } }
   }
   // 换更宽的宽度：不能只凭 Agent 读着觉得能消歧，回到盲做，两个模型在新宽度上都对才 ready（Fable 12:52 PT）。
   if (decision.action === 'expand') {
-    if (state.reason === 'expand-failed') throw new Error(`${entry.fingerprint}: 扩过一次没通过，只能 accept-alt 或 reject`)
+    if (state.expanded) throw new Error(`${entry.fingerprint}: 已经扩过一次，只能按裁决结果 accept-alt 或 reject`)
     const stage = entry.stages.findIndex(item => item.expand === decision.expand)
     if (stage < 0) throw new Error(`${entry.fingerprint}: 没有宽度 ${decision.expand}`)
     return { ...state, phase: 'blind', stage, agentExpand: true, note }

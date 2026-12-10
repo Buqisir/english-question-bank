@@ -21,7 +21,7 @@
 ## 切题（cut-1，代码 cut.mjs）
 
 片段 = 空所在句 ∪ 各依据所在句，始终是连续原文；强制带上文的路线和过去叙事链见规格。断句用共享的 `analysisSentences`，
-但引号里连着的几句按句断开（下一句的开引号归下一句），依据在引号里别的句子时并集规则照样带上。
+但引号里连着的几句按句断开（下一句的开引号归下一句），依据在引号里别的句子时并集规则照样带上；片段首尾落单的引号删掉，中间的不动。
 
 ## 一道单空题（接口里的形状）
 
@@ -73,8 +73,8 @@ UTF-16 区间，给讲评高亮；teachingNote 新格式讲评里没有，是 nu
    宽度顺序：基础片段 → 向前多带 1、2、3 句；基础片段超长（> 3 句或 > 80 词）时先试「只要本句」「本句加最近一句依据」，
    都没有可做宽度的直接 `review` + `passage`（tier `passage`），不进题库。
 
-review 由 Agent 处理，三种出路：`accept-alt`（另一个答案也算对，写进 extraAnswers，题面 multipleAnswers）、
-`expand`（换更宽的宽度：回到盲做，两个模型在新宽度上都对才 `ready`；没过就只能 accept-alt 或 reject）、`reject`（`rejected`，不出题）；
+review 由 Agent 处理，三种出路：`accept-alt`（另一个答案也算对，写进 extraAnswers，题面 multipleAnswers；必须裁决判成立且 Agent 复核也认为成立并写理由，只能加裁决判的那个答案，两者不一致就 reject）、
+`expand`（换更宽的宽度：回到盲做，新宽度上照样走三档：都对 `ready`；一对一错在新片段上再裁决，不成立 `ready`、成立才回 review；都错只能 reject）、`reject`（`rejected`，不出题）；
 另有 `keep`（裁决判成立、Agent 复核认为不成立，维持原答案），只限两种规则：`hint-copied`（那个答案是提示词原样照抄）、
 `form-violation`（违反题型要求：给了提示词没变形、无提示词处填了两个以上的词），理由必填。keep 和 accept-alt 的题全部进人工抽检名单（summary 里列出）。人只抽检。没处理完的 review 写回时 tier 是 `review-pending`，不出给会员。
 
