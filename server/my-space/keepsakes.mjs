@@ -1,0 +1,276 @@
+// 小海湾纪念物（人文关怀 K1，2026-12-10）：用户库一张表 keepsakes，服务端发放，个人空间读。
+//
+// 规划：Fable 线程「规划全站人文关怀点」，方案 https://claude.ai/artifact/Q1KurPMiXZt3712ZYr1v6o 。
+// 八条底线落到数据上：
+// - 记事不记分：每行是一件有日期、有来历的事；接口不给总数、等级、进度，也不给「还差什么」。
+// - 不预告不可刷：同一人同一来源键只发一次（UNIQUE(user_id, source_key)），有的种类一天最多一件。
+// - 只增不减：没有删除和过期；花的样子不存，由种下那天和今天算（shared/keepsakes）。
+// - 不比较：只按用户编号存，不带班级字段；没有任何查看别人纪念物的途径，老师和管理台也没有。
+// - 发放只在服务端：各功能在自己的事成功之后调 grantKeepsakeSafely()，页面不能申报自己得到了什么。
+// - 「一天」按用户本地日：页面在请求头带 IANA 时区，发放时算出 local_day 存下（另存 UTC 的 occurred_at）。
+import { createHash, randomUUID } from 'node:crypto'
+import {
+  COVE_SCENE_MAX,
+  KEEPSAKE_FALLBACK_TIME_ZONE,
+  KEEPSAKE_KINDS,
+  KEEPSAKE_RULE_VERSION,
+  KEEPSAKE_TIME_ZONE_HEADER,
+  keepsakeDay,
+  normalizeTimeZone,
+} from '../../shared/keepsakes/keepsakes.mjs'
+
+export const KEEPSAKES_SCHEMA = 1
+/** 整页一次最多给多少件（一个人一辈子也难到这个数；到了再加翻页）。 */
+export const KEEPSAKES_LIST_MAX = 1000
+const DETAIL_TEXT_MAX = 120
+const SOURCE_KEY = /^[a-z][a-z-]{0,23}(?::[A-Za-z0-9][A-Za-z0-9:._-]{0,199})?$/
+const ID = /^[0-9a-f-]{36}$/
+
+export function ensureKeepsakesShape(db) {
+  // kind 不加 CHECK：种类在 shared/keepsakes 里校验，以后加种类不用重建表（规划线程 2026-12-10；
+  // 起因：12-09 group_type 的 CHECK 卡住发布）。
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS keepsakes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      source_key TEXT NOT NULL,
+      paper_id TEXT,
+      group_id TEXT,
+      question_id TEXT,
+      detail_json TEXT NOT NULL DEFAULT '{}',
+      rule_version INTEGER NOT NULL,
+      occurred_at TEXT NOT NULL,
+      local_day TEXT NOT NULL,
+      time_zone TEXT NOT NULL,
+      seen_at TEXT,
+      created_at TEXT NOT NULL,
+      UNIQUE (user_id, source_key)
+    );
+    CREATE INDEX IF NOT EXISTS idx_keepsakes_user ON keepsakes(user_id, occurred_at);
+    CREATE INDEX IF NOT EXISTS idx_keepsakes_user_kind_day ON keepsakes(user_id, kind, local_day);
+  `)
+}
+
+/** 请求头里的时区；没有或不合法时回退。 */
+export function requestTimeZone(request) {
+  const raw = request?.headers?.[KEEPSAKE_TIME_ZONE_HEADER]
+  return normalizeTimeZone(Array.isArray(raw) ? raw[0] : raw) ?? KEEPSAKE_FALLBACK_TIME_ZONE
+}
+
+/** 给画面算位置用的种子：用户编号的哈希前 8 位，不可逆，同一个人在任何设备上都一样。 */
+export function coveSeed(userId) {
+  return createHash('sha256').update(`cove:${userId}`).digest('hex').slice(0, 8)
+}
+
+function cleanDetail(detail) {
+  const out = {}
+  if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return out
+  for (const key of ['paperTitle', 'label']) {
+    if (typeof detail[key] !== 'string') continue
+    const text = [...detail[key].replace(/[\u0000-\u001F\u007F]/g, ' ').trim()].slice(0, DETAIL_TEXT_MAX).join('').trim()
+    if (text) out[key] = text
+  }
+  return out
+}
+
+function optionalId(value) {
+  if (value == null) return null
+  if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value)) throw new Error('keepsake: bad reference id')
+  return value
+}
+
+/**
+ * 发一件纪念物。重复的来源键不发（返回 granted: false）；dailyLimit 给了时，这个人这一种在本地这一天已有这么多件也不发。
+ * 判断和插入是一条语句，不需要外层事务，也能在别的事务之后直接调。参数不对会抛错；功能代码请用 grantKeepsakeSafely。
+ */
+export function grantKeepsake(db, userId, input, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE } = {}) {
+  const { kind, sourceKey, paperId = null, groupId = null, questionId = null, detail = {}, dailyLimit = 0 } = input || {}
+  if (typeof userId !== 'string' || !userId) throw new Error('keepsake: userId required')
+  if (!KEEPSAKE_KINDS.includes(kind)) throw new Error(`keepsake: unknown kind ${kind}`)
+  if (typeof sourceKey !== 'string' || !SOURCE_KEY.test(sourceKey)) throw new Error('keepsake: bad sourceKey')
+  if (!Number.isSafeInteger(dailyLimit) || dailyLimit < 0) throw new Error('keepsake: bad dailyLimit')
+  const zone = normalizeTimeZone(timeZone) ?? KEEPSAKE_FALLBACK_TIME_ZONE
+  const occurredAt = now.toISOString()
+  const localDay = keepsakeDay(now, zone)
+  const id = randomUUID()
+  const values = [id, userId, kind, sourceKey, optionalId(paperId), optionalId(groupId), optionalId(questionId),
+    JSON.stringify(cleanDetail(detail)), KEEPSAKE_RULE_VERSION, occurredAt, localDay, zone, occurredAt]
+  // INSERT ... SELECT 带 WHERE 时 SQLite 才认 ON CONFLICT（解析歧义），所以没有上限时写 WHERE 1。
+  const result = db.prepare(`
+    INSERT INTO keepsakes (id, user_id, kind, source_key, paper_id, group_id, question_id, detail_json, rule_version,
+      occurred_at, local_day, time_zone, created_at)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    WHERE ? = 0 OR (SELECT COUNT(*) FROM keepsakes WHERE user_id = ? AND kind = ? AND local_day = ?) < ?
+    ON CONFLICT (user_id, source_key) DO NOTHING
+  `).run(...values, dailyLimit, userId, kind, localDay, dailyLimit)
+  return result.changes > 0 ? { granted: true, id, kind } : { granted: false, id: null, kind }
+}
+
+/** 功能代码用这个：永远不抛错，发放失败不影响那件事本身（照社区线 recordCommunityUsageSafely 的写法）。 */
+export function grantKeepsakeSafely(db, userId, input, options = {}) {
+  try {
+    return grantKeepsake(db, userId, input, options)
+  } catch (error) {
+    console.warn(`[keepsakes] grant ${input?.kind ?? '?'} skipped: ${error?.message ?? error}`)
+    return { granted: false, id: null, kind: input?.kind ?? null }
+  }
+}
+
+/** 同一套「开一次用户库、发、关」，给路由用；打开库失败也不抛。 */
+export function grantKeepsakeWithContext(context, userId, input, options = {}) {
+  let db = null
+  try {
+    db = context.openUserDatabase({ readOnly: false })
+    return grantKeepsakeSafely(db, userId, input, options)
+  } catch (error) {
+    console.warn(`[keepsakes] grant ${input?.kind ?? '?'} skipped: ${error?.message ?? error}`)
+    return { granted: false, id: null, kind: input?.kind ?? null }
+  } finally {
+    try { db?.close() } catch { /* ignore */ }
+  }
+}
+
+/** 只给真人账号发（导题 Agent 账号不发）；本地不登录模式照常发。 */
+export function keepsakeEligible(context) {
+  if (context?.authMode !== 'enforced') return true
+  return context.session?.accountKind === 'human'
+}
+
+function hasTable(db, name) {
+  return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name))
+}
+
+// —— 一期三处来源 ——
+
+/** 第一次进个人空间：一块石头，一人一块。 */
+export const FIRST_VISIT_STONE = Object.freeze({ kind: 'stone', sourceKey: 'first-visit' })
+
+export function hasFirstVisitStone(db, userId) {
+  if (!hasTable(db, 'keepsakes')) return false
+  return Boolean(db.prepare('SELECT 1 FROM keepsakes WHERE user_id = ? AND source_key = ?').get(userId, FIRST_VISIT_STONE.sourceKey))
+}
+
+/** 报告了一处题目问题：一枚扇贝，同一本地日同一份卷合并成一枚。 */
+export function scallopGrant({ paperId, label }, localDay) {
+  return { kind: 'scallop', sourceKey: `scallop:${paperId}:${localDay}`, paperId, detail: { label } }
+}
+
+/**
+ * 做错过的题，在更早的某一本地日做错过、今天在网站上做对了：一只敲开的蛤。每道题一辈子一只，一个人一天最多一只。
+ * 只看服务器记过的作答（practice），学生自己标的错题（marked）改对不算，否则可以刷（规划线程 2026-12-10）。
+ * 只算错过的那次早于今天（本地日）开始；同一天错了又对不算「隔天」。
+ * attempts: [{ paperId, groupId, questionId, correct }]（刚记下的这批）。返回要发的那一件（最多一件）或 null。
+ */
+export function clamGrantFor(db, userId, attempts, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE, table = 'listening_attempts', module = 'listening' } = {}) {
+  if (!hasTable(db, table)) return null
+  const today = keepsakeDay(now, timeZone)
+  const earliestWrong = db.prepare(`SELECT MIN(attempted_at) AS at FROM ${table}
+    WHERE user_id = ? AND paper_id = ? AND question_id = ? AND correct = 0`)
+  for (const attempt of attempts) {
+    if (attempt.correct !== true || attempt.marked) continue
+    const at = earliestWrong.get(userId, attempt.paperId, attempt.questionId)?.at
+    if (!at) continue
+    const wrongDay = keepsakeDay(at, timeZone)
+    if (!wrongDay || wrongDay >= today) continue
+    return {
+      kind: 'clam',
+      sourceKey: `clam:${attempt.paperId}:${attempt.questionId}`,
+      paperId: attempt.paperId,
+      groupId: attempt.groupId ?? null,
+      questionId: attempt.questionId,
+      detail: { label: typeof attempt.label === 'string' ? attempt.label : '' , module },
+      dailyLimit: 1,
+    }
+  }
+  return null
+}
+
+// —— 读 ——
+
+function rowToItem(row, { followUp }) {
+  let detail = {}
+  try { detail = JSON.parse(row.detail_json) } catch { detail = {} }
+  return {
+    id: row.id,
+    kind: row.kind,
+    occurredAt: row.occurred_at,
+    day: row.local_day,
+    paperId: row.paper_id,
+    groupId: row.group_id,
+    questionId: row.question_id,
+    detail,
+    followUp: followUp ? followUp(row) : null,
+    seen: Boolean(row.seen_at),
+  }
+}
+
+/**
+ * 小海湾整页：这个人的全部纪念物，按发生时间倒序。没有总数字段。
+ * followUp(row) → { kind: 'fixed', at } | null（扇贝的「已按你说的改了」由路由按报告和线上版本现算）。
+ */
+export function listKeepsakes(db, userId, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE, followUp = null } = {}) {
+  const rows = hasTable(db, 'keepsakes')
+    ? db.prepare(`SELECT * FROM keepsakes WHERE user_id = ? ORDER BY occurred_at DESC, id LIMIT ?`).all(userId, KEEPSAKES_LIST_MAX)
+    : []
+  return {
+    schemaVersion: KEEPSAKES_SCHEMA,
+    coveSeed: coveSeed(userId),
+    today: keepsakeDay(now, timeZone),
+    items: rows.map(row => rowToItem(row, { followUp })),
+  }
+}
+
+/**
+ * 个人空间首页那一条：最近几件，够画就行（最多 COVE_SCENE_MAX），不给总数。没有纪念物就返回 null（overview 缺键）。
+ * freshIds：还没在海湾里出现过的几件，只用来进海湾时让它们淡入一次（220ms）。
+ * 不得据此画红点、数字、角标或任何提示（八条底线：不催）。
+ */
+export function coveOverview(db, userId, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE } = {}) {
+  if (!hasTable(db, 'keepsakes')) return null
+  const rows = db.prepare(`SELECT id, kind, occurred_at, local_day, seen_at FROM keepsakes WHERE user_id = ?
+    ORDER BY occurred_at DESC, id LIMIT ?`).all(userId, COVE_SCENE_MAX)
+  if (!rows.length) return null
+  return {
+    coveSeed: coveSeed(userId),
+    today: keepsakeDay(now, timeZone),
+    recent: rows.map(row => ({ id: row.id, kind: row.kind, occurredAt: row.occurred_at, day: row.local_day })),
+    freshIds: rows.filter(row => !row.seen_at).map(row => row.id),
+  }
+}
+
+/** 进海湾看过了：只改自己的、还没看过的。 */
+export function markKeepsakesSeen(db, userId, ids, now = new Date()) {
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 50 || ids.some(id => typeof id !== 'string' || !ID.test(id))) {
+    throw Object.assign(new Error('ids 要是 1 到 50 个纪念物编号。'), { status: 400, code: 'KEEPSAKE_INVALID' })
+  }
+  const update = db.prepare('UPDATE keepsakes SET seen_at = ? WHERE id = ? AND user_id = ? AND seen_at IS NULL')
+  let changed = 0
+  for (const id of ids) changed += Number(update.run(now.toISOString(), id, userId).changes)
+  return { changed }
+}
+
+/**
+ * 扇贝的后续：同一本地日、同一份卷、这个人的报告里，有修好（fixed）且那个版本已经公开的，就给 { kind: 'fixed', at }。
+ * at = 结案时间和该版本最早公开时间里较晚的那个。livePublication(paperId, version) → { at } | null。
+ */
+export function scallopFollowUps(db, userId, { livePublication }) {
+  if (!hasTable(db, 'member_reports')) return () => null
+  const fixed = db.prepare(`SELECT paper_id, fixed_in_source_version, resolved_at, created_at FROM member_reports
+    WHERE user_id = ? AND status = 'fixed'`).all(userId)
+  const cache = new Map()
+  return row => {
+    if (row.kind !== 'scallop' || !row.paper_id) return null
+    let best = null
+    for (const report of fixed) {
+      if (report.paper_id !== row.paper_id || keepsakeDay(report.created_at, row.time_zone) !== row.local_day) continue
+      const key = `${report.paper_id}|${report.fixed_in_source_version}`
+      if (!cache.has(key)) cache.set(key, livePublication(report.paper_id, report.fixed_in_source_version))
+      const live = cache.get(key)
+      if (!live) continue
+      const at = [report.resolved_at, live.at].filter(Boolean).sort().at(-1) ?? null
+      if (!best || (at && at < best)) best = at
+    }
+    return best ? { kind: 'fixed', at: best } : null
+  }
+}
