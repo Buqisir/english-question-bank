@@ -100,7 +100,7 @@ export function targetInSentence(row) {
     const range = sentenceRange(row.sentence_text || '', row.start_cp, row.end_cp)
     if (range) return range
   }
-  const at = Number(row.legacy_selection_start)
+  const at = row.legacy_selection_start == null ? NaN : Number(row.legacy_selection_start)
   const length = (row.surface || '').length
   if (Number.isInteger(at) && at >= 0 && length > 0 && at + length <= (row.sentence_text || '').length) return { start: at, end: at + length }
   return null

@@ -200,7 +200,9 @@ check('a place whose position cannot be worked out keeps its existing card and h
   const db = openUserDatabase()
   db.prepare(`UPDATE vocabulary_notebook_occurrences SET start_cp = NULL, end_cp = NULL, anchor_status = 'legacy', legacy_selection_start = NULL WHERE id = 'c-u6-0'`).run()
   db.close()
-  return runtime.summary('u6', {}).total === 1
+  const kept = runtime.summary('u6', {}).total === 1
+  const row = openUserDatabase().prepare(`SELECT target_start, target_end FROM word_review_cards WHERE user_id = 'u6'`).get()
+  return kept && row.target_start === 7 && row.target_end === 17
 })())
 check('mastery by word: answered is learning, unanswered and unknown words are new, other users never leak', (() => {
   const answeredKey = `lemma:${queue.cards[1].headword}`
