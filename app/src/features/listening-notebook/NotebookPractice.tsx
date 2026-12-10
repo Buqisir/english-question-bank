@@ -85,10 +85,11 @@ function QuestionAnalysis({ entry }: { entry: ReadyEntry }) {
   </div>
 }
 
-function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, refreshAudio, unlock }: {
+function NotebookPractice({ entry, answerKey, memory, onAnswer, audioBlocked, onAudio, refreshAudio, unlock }: {
   entry: SharedNotebookEntry
   answerKey: string
   memory: Map<string, AnswerState>
+  onAnswer?: (entry: SharedNotebookEntry, answer: AnswerState) => void
   audioBlocked: boolean
   onAudio: (node: HTMLAudioElement | null) => void
   refreshAudio?: () => void
@@ -138,7 +139,8 @@ function NotebookPractice({ entry, answerKey, memory, audioBlocked, onAudio, ref
   function remember(next: AnswerState) {
     memory.set(answerKey, next)
     setResponse(next)
-    try { window.localStorage.setItem(answerKey, JSON.stringify(next)) } catch { /* Keep this attempt in memory. */ }
+    try { window.localStorage.setItem(answerKey, JSON.stringify({ ...next, at: new Date().toISOString() })) } catch { /* Keep this attempt in memory. */ }
+    onAnswer?.(entry, next)
   }
 
   return <>
@@ -201,12 +203,14 @@ function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonEleme
 }
 
 
-export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoose, onAudio,
+export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnswer, onChoose, onAudio,
   audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false, unlock, progress, onUnitChecked }: {
   units: readonly PracticeUnit[]
   current: PracticeUnit
   answerKeyFor: (item: SharedNotebookEntry) => string
   memory: Map<string, AnswerState>
+  /** 自己题本里的题（不含临时的「再练同类」）每记一次作答都告诉页面，页面存到服务器。 */
+  onAnswer?: (item: SharedNotebookEntry, answer: AnswerState) => void
   onChoose: (id: string) => void
   onAudio: (node: HTMLAudioElement | null) => void
   audioBlocked?: boolean
@@ -258,7 +262,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
   }
   const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
     <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
-      memory={memory} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
+      memory={memory} onAnswer={keyFor === answerKeyFor ? onAnswer : undefined} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
       onChecked={similar ? (keyFor === answerKeyFor ? own : recordAttempts) : undefined} similar={similarBlock || undefined} unlock={unlock}
       saveDictation={similar ? saveDictation : undefined} />
   // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
@@ -300,7 +304,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onChoo
     </>
       : material ? practise(material, answerKeyFor)
       : lead.availability !== 'unavailable' && <NotebookPractice key={`${answerKeyFor(lead)}:${lead.availability}`} memory={memory}
-        answerKey={answerKeyFor(lead)} entry={lead} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio}
+        answerKey={answerKeyFor(lead)} entry={lead} onAnswer={onAnswer} onAudio={onAudio} audioBlocked={audioBlocked} refreshAudio={refreshAudio}
         unlock={unlock} />}
     {!single && <div className="notebook-controls notebook-turn">
       <Button tone="strong" disabled={index <= 0} onClick={() => choose(units[index - 1].id)}>上一段</Button>

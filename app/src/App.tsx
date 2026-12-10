@@ -13,11 +13,13 @@ import {
 import { ConciergeDesk } from './concierge/ConciergeDesk'
 import {
   RECENTLY_OPENED_OPEN_SCOPE,
+  mergeRecentlyOpened,
   readRecentlyOpened,
   recordRecentlyOpened,
   type RecentlyOpenedEntry,
 } from './concierge/recentlyOpened.ts'
 import { parsePaperIdFromHref } from './concierge/paperSurfaceHref'
+import { fetchResume, setResumeLearner } from './features/learner-resume/resumeSync.ts'
 import { useConciergeDesk } from './concierge/useConciergeDesk'
 import {
   deleteQuestionGroup as deleteQuestionGroupRequest,
@@ -451,6 +453,17 @@ function App() {
   const draftReturnScope = currentUser
     ? JSON.stringify([currentUser.id, currentUser.role, currentUser.accountKind]) : RECENTLY_OPENED_OPEN_SCOPE
   const [recentlyOpened, setRecentlyOpened] = useState<RecentlyOpenedEntry[]>(() => readRecentlyOpened(recentlyOpenedScope))
+  // 换设备不丢（个人空间 N5）：登录的真人账号打开网站时取一次服务器上的最近打开，和本机合并。
+  const resumeLearnerId = currentUser && currentUser.accountKind !== 'import_agent' ? currentUser.id : null
+  useLayoutEffect(() => { setResumeLearner(resumeLearnerId) }, [resumeLearnerId])
+  useEffect(() => {
+    if (!resumeLearnerId) return
+    const controller = new AbortController()
+    void fetchResume('recent-group', '', controller.signal).then((server) => {
+      if (server && !controller.signal.aborted) setRecentlyOpened(mergeRecentlyOpened(resumeLearnerId, server))
+    })
+    return () => controller.abort()
+  }, [resumeLearnerId])
   const conciergeDesk = useConciergeDesk({
     enabled: view === null || view === 'browse',
     questionGroups,
