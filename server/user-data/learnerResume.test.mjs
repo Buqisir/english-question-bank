@@ -83,6 +83,12 @@ test('store: a device offline past the 90-day expiry cannot revive an expired dr
   assert.deepEqual(readLearnerResume(db, 'u1', 'listening-answer', SCOPE).map(row => row.key), [`item-2|${DIGEST}`])
 })
 
+test('store: an unknown kind is refused before anything is written', () => {
+  const db = database()
+  assert.throws(() => writeLearnerResume(db, 'u1', [recent('group-1', at(1)), { ...recent('group-2', at(1)), kind: 'reading-draft' }], NOW), /unknown learner resume kind/)
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM learner_resume_items').get().n, 0)
+})
+
 test('input: kind whitelist, value whitelist, key and scope shapes, batch size', () => {
   const good = parseResumeItems({ items: [answer(`item-1|${DIGEST}`, 'option:A', at(1)), recent('group-1', at(1))] })
   assert.equal(good.length, 2)
