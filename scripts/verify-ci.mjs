@@ -281,6 +281,7 @@ const registry = {
   'scripts/verify-launch-deploy.mjs',
   'scripts/verify-paper-assets-consistency.mjs',
   'scripts/verify-paper-browse.mjs',
+  'scripts/verify-answer-sheet.mjs',
   'scripts/verify-paper-selection-source.mjs',
   'scripts/verify-paper-translation-cache.mjs',
   'scripts/verify-paper-translation-routes.mjs',
