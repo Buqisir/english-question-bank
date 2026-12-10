@@ -37,6 +37,8 @@ function recordPaperPdfDownload(context, paperId) {
     const userId = context.resolveDataUserId(context)
     const userDb = context.openUserDatabase()
     try {
+      // 下载时别的写入占着库就等一会儿，不要直接丢掉这一笔。
+      userDb.exec?.('PRAGMA busy_timeout = 2000')
       recordCommunityUsageSafely(userDb, { userId, entries: [{ paperId }], source: 'pdf' })
     } finally {
       userDb.close()
