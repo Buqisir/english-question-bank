@@ -17,6 +17,8 @@ import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkStrayQuestionNumbers, 
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
+import { UNKNOWN_WORD_RULES_VERSION, checkUnknownWords, formIndex } from '../../shared/paper-qa/unknownWords.mjs'
+import { openPaperDictionary } from '../../server/paper-dictionary/store.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
@@ -112,13 +114,50 @@ export function runPaperQa({ paperDir, products }) {
 // W1/W2 over every reviewable text target (error-correction passages excluded). A word is in the
 // site dictionary or occurs at least twice in this paper (names, rare words); a fragment such as
 // "struc" occurs once and is in neither.
-function wordSplitIssues(materialization, words) {
-  const targets = enumerateSpellingTargets(materialization)
+// How many distinct texts of the paper use each word: a word seen in two texts is the paper's own
+// word (a name, a term), not a misreading. Duplicate representations of one passage count once.
+function paperWordCounts(targets) {
   const counts = new Map()
-  // Distinct texts only: a passage stored twice (duplicate representations) is one occurrence.
   for (const text of new Set(targets.map(({ before }) => before))) {
     for (const word of text.toLowerCase().match(/[a-z]+/gu) || []) counts.set(word, (counts.get(word) || 0) + 1)
   }
+  return counts
+}
+
+// The base dictionary (eqb-dictionary.sqlite, ~1M forms) for W3. Absent → W3 is skipped, never
+// run on the 10k site words alone (that flags real words such as "ranger", "users").
+const BASE_DICTIONARY = process.env.QUESTION_BANK_PAPER_DICTIONARY_PATH
+  || path.resolve(import.meta.dirname, '../../data/paper-dictionary/eqb-dictionary.sqlite')
+const REJECTED_FORM_TAGS = ['misspelling', 'error']
+export function openBaseDictionary(file = BASE_DICTIONARY) {
+  const opened = openPaperDictionary(file)
+  if (!opened.available) return { reason: opened.reason, file }
+  const query = opened.db.prepare('SELECT tags_json FROM forms WHERE form_fold = ?')
+  // Any form of the word that is not itself marked a misspelling makes it a word.
+  const has = (word) => query.all(word).some(({ tags_json: tags }) => !REJECTED_FORM_TAGS.some((tag) => String(tags).includes(`"${tag}"`)))
+  return { has, file }
+}
+
+function unknownWordIssues(materialization, words, base) {
+  const targets = enumerateSpellingTargets(materialization)
+  const counts = paperWordCounts(targets)
+  const isKnown = (word) => words.has(word) || (counts.get(word) || 0) >= 2 || base.has(word)
+  const commonForms = formIndex(words)
+  const issues = new Map()
+  for (const { jsonPointer, before } of targets) {
+    for (const finding of checkUnknownWords(before, { isKnown, commonForms })) {
+      const key = issueKey({ ruleId: finding.ruleId, excerpt: finding.excerpt })
+      if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level,
+        message: `${finding.message}（${jsonPointer}；对照原卷：是识别错字就用 source-flags 的 source_mark 更正，原卷如此就表态 source-as-is）`,
+        excerpt: finding.excerpt, products: [{ product: 'data' }] })
+    }
+  }
+  return [...issues.values()]
+}
+
+function wordSplitIssues(materialization, words) {
+  const targets = enumerateSpellingTargets(materialization)
+  const counts = paperWordCounts(targets)
   const isWord = (word) => words.has(word.toLowerCase()) || (counts.get(word.toLowerCase()) || 0) >= 2
   const issues = new Map()
   for (const { jsonPointer, before } of targets) {
@@ -160,9 +199,15 @@ export function dataQaIssues(materialization, { words = dictionaryWords() } = {}
   return [...issues, ...wordSplitIssues(materialization, words)]
 }
 
-export function withDataQa(report, materialization) {
+export function withDataQa(report, materialization, { base = openBaseDictionary() } = {}) {
   const issues = dataQaIssues(materialization)
-  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
+  const rules = [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION]
+  if (!base.has) {
+    return { ...report, rules, issues: [...issues, ...report.issues],
+      skippedRules: [...(report.skippedRules || []), `W3 疑似识别错字（本机没有底层词典 ${path.basename(base.file)}）`] }
+  }
+  const unknown = unknownWordIssues(materialization, dictionaryWords(), base)
+  return { ...report, rules: [...rules, UNKNOWN_WORD_RULES_VERSION], issues: [...issues, ...unknown, ...report.issues] }
 }
 
 // What to do about one listening edge finding, written into the Stop message.
@@ -240,7 +285,8 @@ export function writePaperQaReport(file, report) {
 export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues()) {
   const open = openPaperQaFailures(report, decisions, codeIssues)
   const site = report.issues.filter((issue) => issue.level === 'fail' && codeIssueOf(issue, codeIssues))
-  const candidates = report.issues.filter((issue) => issue.level === 'candidate')
+  // A candidate decided "原卷如此" (e.g. a real misprint kept as printed) is not listed again.
+  const candidates = report.issues.filter((issue) => issue.level === 'candidate' && !decided(issue, decisions))
   const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.product === 'listening' ? '听力' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
   // Grouped by rule: the same kind of problem is one batch of repairs (合格标准「同类问题一次批量返修」).
   const grouped = (issues) => {
@@ -255,7 +301,8 @@ export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues(
   const decidedCount = report.issues.filter((issue) => issue.level === 'fail').length - open.length - site.length
   return { open, candidates, siteWide: site, text: [
     `排版自检：须处理 ${open.length} 处，已表态 ${decidedCount} 处，全站代码问题 ${site.length} 处（已登记，不拦），候选 ${candidates.length} 处`
-      + (report.skipped?.length ? `；跳过（缺文件或不是 PDF）：${report.skipped.join('、')}` : ''),
+      + (report.skipped?.length ? `；跳过（缺文件或不是 PDF）：${report.skipped.join('、')}` : '')
+      + (report.skippedRules?.length ? `；未跑：${report.skippedRules.join('、')}` : ''),
     ...grouped(open), ...(candidates.length ? ['候选（不拦送审，请逐条看）：', ...grouped(candidates)] : []),
   ].join('\n') }
 }

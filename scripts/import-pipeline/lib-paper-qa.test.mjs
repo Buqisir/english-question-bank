@@ -96,3 +96,29 @@ test('W1/W2 on the effective materialization text (太原 2025 二模 「struc k
   const issues = dataQaIssues({ groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text, text] } }], answers: [] })
   assert.deepEqual(issues.map((issue) => issue.ruleId), ['W1.split-word', 'W2.period-before-lowercase'])
 })
+
+test('W3 runs only with the base dictionary; a decided candidate is not listed again', async (t) => {
+  const { withDataQa, openBaseDictionary } = await import('./lib-paper-qa.mjs')
+  const { DatabaseSync } = await import('node:sqlite')
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'paper-qa-w3-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = path.join(dir, 'eqb-dictionary.sqlite')
+  const db = new DatabaseSync(file)
+  db.exec("CREATE TABLE meta (key TEXT, value TEXT); INSERT INTO meta VALUES ('schema_version', 'eqb-dictionary-v1');"
+    + 'CREATE TABLE forms (form_fold TEXT, tags_json TEXT);'
+    + `INSERT INTO forms VALUES ('ranger', '[]'), ('deice', '[]'), ('evervone', '["misspelling"]');`)
+  db.close()
+  // "ranger" and "deice" are real words the site dictionary lacks; "evervone" is marked a misspelling.
+  const text = 'The ranger told everyone to deice the road, and evervone agreed.'
+  const materialization = { groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text] } }], answers: [] }
+  const report = withDataQa({ rules: [], issues: [], products: [] }, materialization, { base: openBaseDictionary(file) })
+  const w3 = report.issues.filter((issue) => issue.ruleId === 'W3.unknown-word')
+  assert.deepEqual(w3.map((issue) => [issue.level, /「evervone」.*「everyone」/u.test(issue.message)]), [['candidate', true]])
+  assert.deepEqual(openPaperQaFailures(report, new Map(), []), [])
+  const decided = new Map([[w3[0].key, { decision: 'source-as-is' }]])
+  assert.match(summarizePaperQa(report, decided, []).text, /候选 0 处/u)
+
+  const skipped = withDataQa({ rules: [], issues: [], products: [] }, materialization, { base: openBaseDictionary(path.join(dir, 'none.sqlite')) })
+  assert.equal(skipped.issues.filter((issue) => issue.ruleId === 'W3.unknown-word').length, 0)
+  assert.match(summarizePaperQa(skipped, new Map(), []).text, /未跑：W3 疑似识别错字/u)
+})
