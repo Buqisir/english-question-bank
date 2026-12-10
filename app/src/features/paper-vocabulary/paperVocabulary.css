@@ -77,7 +77,7 @@
   overflow-wrap: anywhere;
 }
 .paper-vocabulary-headword:hover { text-decoration: underline; text-underline-offset: 0.15em; }
-.paper-vocabulary-headword:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; border-radius: 2px; }
+.paper-vocabulary-headword:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
 .paper-vocabulary-ipa { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .paper-vocabulary-marks { display: inline-flex; flex-wrap: wrap; gap: var(--eqb-space-1); align-self: center; }
 .paper-vocabulary-gloss i { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); }

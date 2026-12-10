@@ -58,4 +58,3 @@ export function vocabularyListText(items: PaperVocabularyItem[]) {
     return `${item.headword}${gloss ? `  ${gloss.pos ? `${gloss.pos} ` : ''}${gloss.glossZh}` : ''}`
   }).join('\n')
 }
-

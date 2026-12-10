@@ -789,6 +789,44 @@ export function paperVocabularyViewer(context) {
   }
 }
 
+// 底座行补两样 git 数据（底座还没有时）：人工判过的义项（熟词生义靠它）、考点行（完形正确项、语法填空答案）。
+// 只补空的；考点只在 answers 时补，且底座已有正确项的题不重复。
+export function supplementIndexOccurrences(occurrences, options) {
+  // 补不上（卷面结构读不出）就原样用底座的，不让整个接口失败。
+  try {
+    return supplementFromGit(occurrences, options)
+  } catch (error) {
+    console.warn('[paper-vocabulary] index supplement failed', options?.paperId, error?.code ?? error?.message)
+    return occurrences
+  }
+}
+
+function supplementFromGit(occurrences, { paperId, otter, consumption, answers, officialAnswers }) {
+  const judged = legacyPaperOccurrences({ paperId, rows: otter.paperRows(paperId), consumption, findId: otter.findId })
+  const keyOf = (row, questionId) => `${row.entryId}|${row.groupId}|${row.paragraphId ?? questionId}|${row.sentence}`
+  const senses = new Map((judged?.rows ?? []).filter((row) => row.senseId)
+    .map((row) => [keyOf(row, String(row.questionId).split('#')[0]), row.senseId]))
+  const rows = occurrences.rows.map((row) => row.senseId ? row : { ...row, ...(senses.has(keyOf(row, row.questionId))
+    ? { senseId: senses.get(keyOf(row, row.questionId)), senseSource: 'legacy' } : { senseId: null }) })
+  if (!answers) return { ...occurrences, rows }
+  const keyed = legacyPaperOccurrences({ paperId, rows: [], consumption, answers: true, officialAnswers, findId: otter.findId })
+  if (!keyed) return { ...occurrences, rows }
+  const answeredGroups = new Set(rows.filter((row) => row.role === 'answer').map((row) => row.groupId))
+  const extra = keyed.rows
+    .filter((row) => row.role === 'answer'
+      ? !answeredGroups.has(row.groupId)
+      : row.isCorrect && !rows.some((have) => have.questionId === String(row.questionId).split('#')[0] && have.isCorrect))
+    .map((row) => row.role === 'answer' ? row : { ...row, questionId: String(row.questionId).split('#')[0] })
+  const extraBlocks = new Set(extra.map((row) => row.blockKey))
+  return {
+    ...occurrences,
+    // 答案块整块补（答案没认成词条时考点也要有原文），底座已有答案行的题组不补。
+    blocks: [...occurrences.blocks, ...keyed.blocks.filter((block) => extraBlocks.has(block.blockKey)
+      || (block.blockKind === 'answer' && !answeredGroups.has(block.groupId)))],
+    rows: [...rows, ...extra],
+  }
+}
+
 export function readPaperVocabulary({ context, paperId, otter, version = null }) {
   const viewer = paperVocabularyViewer(context)
   const input = { paperId, consumerId: 'screen', ...(version ? { version } : {}) }
@@ -819,6 +857,10 @@ export function readPaperVocabulary({ context, paperId, otter, version = null })
     }
   }
   const publication = immutablePublicationSourceForConsumption(consumption)
+  if (occurrences && source === 'index') {
+    occurrences = supplementIndexOccurrences(occurrences, { paperId, otter, consumption, answers: viewer.answers,
+      officialAnswers: viewer.answers ? publication?.answers ?? null : null })
+  }
   if (!occurrences) {
     occurrences = legacyPaperOccurrences({
       paperId, rows: otter.paperRows(paperId), consumption, answers: viewer.answers,

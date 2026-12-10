@@ -7,6 +7,7 @@ import {
   markBlanks,
   paperVocabularyViewer,
   readPaperVocabulary,
+  supplementIndexOccurrences,
 } from '../server/paper-dictionary/paperVocabulary.mjs'
 
 let failed = 0
@@ -203,6 +204,14 @@ try {
   refused = error.code === 'PUBLICATION_NOT_FOUND'
 }
 check('unreadable paper refused', refused)
+
+// 底座行缺义项、缺考点时由 git 数据补；没答案权限不补考点。
+const bare = { paper: { paperId: 'paper-test' }, blocks: [], rows: [{ entryId: 'w:x', groupId: 'g', paragraphId: 'p', sentence: 1, senseId: null }] }
+const supplementOtter = { paperRows: () => null, findId }
+const signedOut = supplementIndexOccurrences(bare, { paperId: 'paper-test', otter: supplementOtter, consumption, answers: false, officialAnswers: null })
+check('supplement: signed out adds no key rows', signedOut.rows.length === 1 && signedOut.blocks.length === 0)
+check('supplement: keeps an index senseId', supplementIndexOccurrences({ ...bare, rows: [{ ...bare.rows[0], senseId: 's1' }] },
+  { paperId: 'paper-test', otter: supplementOtter, consumption, answers: false }).rows[0].senseId === 's1')
 
 console.log(`paper vocabulary: ${passed} passed, ${failed} failed`)
 if (failed) process.exitCode = 1
