@@ -230,7 +230,26 @@ try {
   const first = await groupDifficulties(index, { viewer: { staff: true }, lexicon, minTokens: 5, cache: paperCache, pause: measuredPause })
   assert(first.computed >= 3)
   assert(slowest < 50, `one paper blocks the event loop under 50 ms (was ${slowest.toFixed(1)} ms)`)
-  assert.equal((await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })).computed, 0, 'unchanged papers come from the cache')
+  const publicFromShared = await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })
+  assert.equal(publicFromShared.computed, 0, 'unchanged papers come from the cache')
+  assert(!Object.keys(publicFromShared.groups).some(id => id.includes('paper-mock-staff')), 'the shared cache does not leak staff papers to the public')
+  // 算到一半，一份公开卷被重建成软发布：这一轮公开结果里不能有它，也不能按旧键留在缓存里。
+  const raceCache = new Map()
+  let flipped = false
+  const flipOnce = () => {
+    if (!flipped) {
+      flipped = true
+      indexPaper(index, { ...paper('paper-gaokao-2025-a'), visibility: 'staff', versionName: 'v2', publicationDigest: 'sha256:a-v2' }, options)
+    }
+    return new Promise(resolve => setImmediate(resolve))
+  }
+  const raced = await groupDifficulties(index, { lexicon, minTokens: 5, cache: raceCache, pause: flipOnce })
+  assert(flipped)
+  assert(!raced.groups['group:paper-gaokao-2025-a:reading-a'], 'a paper turned staff mid-run is not served to the public')
+  assert.notEqual(raceCache.get('paper-gaokao-2025-a')?.key?.split('|')[0], 'v1', 'a result computed for the old version is not kept')
+  assert(!(await groupDifficulties(index, { lexicon, minTokens: 5, cache: raceCache })).groups['group:paper-gaokao-2025-a:reading-a'])
+  assert((await groupDifficulties(index, { viewer: { staff: true }, lexicon, minTokens: 5, cache: raceCache })).groups['group:paper-gaokao-2025-a:reading-a'])
+  indexPaper(index, paper('paper-gaokao-2025-a'), options)
   indexPaper(index, paper('paper-gaokao-2025-d'), options)
   const withNew = await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })
   assert.equal(withNew.computed, 1, 'only the newly indexed paper is computed')
