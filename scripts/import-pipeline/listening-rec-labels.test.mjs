@@ -44,14 +44,20 @@ test('finish turns the lecture worker\'s recLabels into fingerprint-bound v2 lab
   const wrong = Object.keys(question.options).filter(label => label !== question.officialAnswer)
   const authored = path.join(ctx.fast, 'listening-analysis-authored.json')
 
+  json(path.join(ctx.fast, 'listening-analysis-request.json'), { requestDigest: 'digest-now' })
+  json(recLabelsPath(ctx), { stale: true })
+  json(authored, { requestDigest: 'digest-old', analysis: {}, recLabels: {} })
+  assert.match(buildFastRecLabels(ctx).skipped, /对不上/u, 'a draft for an older request is not used')
+  assert.throws(() => readFileSync(recLabelsPath(ctx)), /ENOENT/u, 'a file left from an earlier run is not uploaded')
+  json(authored, { requestDigest: 'digest-now', analysis: {} })
   assert.match(buildFastRecLabels(ctx).skipped, /没有 recLabels/u, 'an older draft without recLabels only warns')
 
-  json(authored, { requestDigest: 'x', analysis: {}, recLabels: {
+  json(authored, { requestDigest: 'digest-now', analysis: {}, recLabels: {
     [question.questionId]: { traps: Object.fromEntries(wrong.map(label => [label, 'ting_ci_lian_xiang'])), evidence: [] },
     'question:listening:99': { traps: {} },
   } })
   const result = buildFastRecLabels(ctx)
-  assert.equal(result.questions, input.materials.flatMap(entry => entry.questions).length, 'every listening question gets an entry')
+  assert.equal(result.questions, 1, 'questions the worker left out are not written (they would clear stored labels)')
   assert.equal(result.traps, wrong.length)
   assert.match(result.problems[0], /本卷没有的题 question:listening:99/u)
   const document = validateRecLabelsV2(JSON.parse(readFileSync(recLabelsPath(ctx), 'utf8')), paperId)
@@ -64,8 +70,12 @@ test('finish turns the lecture worker\'s recLabels into fingerprint-bound v2 lab
   const { canonicalPaper } = confirmCanonicalCandidate(candidate, { schemaVersion: 'teacher-confirmation-v1', confirmed: true,
     candidateDigest: candidate.candidateDigest, sourceDigest: candidate.source.sha256 })
   const index = listeningQuestionIndex({ schemaVersion: 'canonical-question-groups-v1', groups: canonicalPaper.questionGroups }, paperId)
-  assert.equal(index.size, Object.keys(document.questions).length)
-  assert.deepEqual(Object.keys(document.questions).sort(), [...index.values()].map(entry => entry.fingerprint).sort())
+  assert.equal(index.size, input.materials.flatMap(entry => entry.questions).length)
+  // 每道题导题侧算的指纹都和发布侧一样。
+  for (const entry of input.materials.flatMap(item => item.questions)) {
+    assert.equal(questionFingerprint({ family: 'listening', stem: entry.stem, options: Object.values(entry.options) }),
+      index.get(entry.questionId).fingerprint, entry.questionId)
+  }
   const published = [...index.values()].find(entry => entry.fingerprint === fingerprint)
   for (const label of wrong) {
     const option = published.options.find(entry => entry.label === label)

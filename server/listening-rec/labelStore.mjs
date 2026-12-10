@@ -248,7 +248,8 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
     const index = listeningQuestionIndex(readJson(files.groups), paperId)
     if (!index.size) return { stats }
     const version = analysis.sourceAssetVersion
-    // 优先级从低到高：侧库 v1、版本内 v1、侧库 v2（同一题后者覆盖前者）。
+    // 优先级从低到高：侧库 v1、版本内 v1、侧库 v2（同一题后者覆盖前者）。侧库 v1 迁移写出的 v2 就是它自己的转换结果，
+    // 所以迁移后侧库 v1 的内容会排在版本内 v1 之上（两份并存的情况只出现在旧的回填数据里）。
     const byFingerprint = new Map()
     const apply = document => {
       for (const [fingerprint, label] of Object.entries(document?.questions ?? {})) byFingerprint.set(fingerprint, label)

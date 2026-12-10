@@ -1197,7 +1197,14 @@ export function recLabelsPath(ctx) {
 
 export function buildFastRecLabels(ctx) {
   const authored = path.join(ctx.fast, 'listening-analysis-authored.json')
-  const recLabels = existsSync(authored) ? readJson(authored)?.recLabels : null
+  const requestFile = path.join(ctx.fast, 'listening-analysis-request.json')
+  const response = existsSync(authored) ? readJson(authored) : null
+  // 上次留下的文件不能在这次跳过时被 submit 传上去。
+  rmSync(recLabelsPath(ctx), { force: true })
+  if (!existsSync(requestFile) || response?.requestDigest !== readJson(requestFile).requestDigest) {
+    return { skipped: '听力讲解稿和当前请求对不上' }
+  }
+  const recLabels = response.recLabels
   if (!recLabels || typeof recLabels !== 'object' || Array.isArray(recLabels)) return { skipped: '听力讲解稿里没有 recLabels' }
   const { materialization, answerCorrections } = loadNck1ReviewSource(ctx.paperDir)
   const input = buildListeningAnalysisInput(projectEffectiveAnswers(materialization, answerCorrections))

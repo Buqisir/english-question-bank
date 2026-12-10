@@ -501,6 +501,7 @@ test('labels v2 from import: built from the worker\'s letters, uploaded, and rea
       question(1, { traps: { A: 'zhang_guan_li_dai', C: 'shu_zi_ji_suan' }, evidence: [{ heard: "can't make it before noon", option: 'will be late' }] }),
       question(2, { traps: { A: 'ting_ci_lian_xiang', B: 'other' }, evidence: [{ heard: 'in the park', option: 'a cafe' }] }),
     ] })
+    assert.deepEqual(buildRecLabelsV2({ paperId: 'paper-r', questions: [question(1, {})] }).document, null, 'nothing labelled, nothing written')
     assert.deepEqual(problems, ['question:listening:2 把正确答案 B 标成了陷阱', 'question:listening:2 错项 C 没标陷阱（不贴切就标 other）',
       'question:listening:2 证据词组「in the park」不在这段原文里'])
     const fingerprint = questionFingerprint({ family: 'listening', stem: stems[1], options: ['A', 'B', 'C'].map(label => optionText('1', label)) })
@@ -526,6 +527,11 @@ test('labels v2 from import: built from the worker\'s letters, uploaded, and rea
     assert.equal(merged.payload.stored, 2)
     assert.deepEqual(store.getSnapshot().labels.get('paper-r').questions['question:listening:1'].traps, { A: 'fou_ding_zhuan_zhe' })
     assert.deepEqual(store.getSnapshot().labels.get('paper-r').questions['question:listening:2'].traps, { A: 'ting_ci_lian_xiang' })
+
+    // worker 漏标的题（空条目）不会清掉已有标签。
+    const empty = { ...document, questions: { [fingerprint]: { traps: {}, evidence: [] } } }
+    assert.equal((await call('PUT', '/api/listening-rec-labels/paper-r', empty, agent)).status, 200)
+    assert.deepEqual(store.getSnapshot().labels.get('paper-r').questions['question:listening:1'].traps, { A: 'fou_ding_zhuan_zhe' })
 
     // 证据词组到读的时候还要对得上原文和正确选项（侧库文件被手改也不会把错的对应展示出去）。
     const stored = JSON.parse(readFileSync(path.join(labelsDir, 'v2', 'paper-r.json'), 'utf8'))

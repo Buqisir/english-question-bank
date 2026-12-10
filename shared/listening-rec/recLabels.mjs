@@ -58,9 +58,19 @@ export function validateRecLabelsV2(document, expectedPaperId = null) {
   return { schemaVersion: LISTENING_REC_LABELS_V2_SCHEMA, paperId, labelVersion, fingerprintVersion: 1, questions: normalized }
 }
 
-/** 同一卷的两份 v2 标签按题合并，后一份覆盖前一份的同一题（卷子返修后旧题的标签留着无害，新题以新的为准）。 */
+const emptyLabel = label => !Object.keys(label.traps).length && !label.evidence.length
+
+/**
+ * 同一卷的两份 v2 标签按题合并，后一份覆盖前一份的同一题（卷子返修后旧题的标签留着无害，新题以新的为准）。
+ * 新一份里陷阱和证据都空的题不覆盖已有的标签（worker 漏标不该清掉好标签）。
+ */
 export function mergeRecLabelsV2(previous, next) {
-  const questions = { ...(previous?.questions ?? {}), ...next.questions }
+  const questions = { ...(previous?.questions ?? {}) }
+  for (const [fingerprint, label] of Object.entries(next.questions)) {
+    if (emptyLabel(label) && questions[fingerprint]) continue
+    delete questions[fingerprint]
+    questions[fingerprint] = label
+  }
   const keys = Object.keys(questions)
   // 超过上限时丢最早的（对象键保持插入顺序，新标签排在后面）。
   const kept = keys.slice(Math.max(0, keys.length - REC_LABEL_LIMITS.questions))
@@ -94,7 +104,9 @@ export function buildRecLabelsV2({ paperId, questions }) {
       if (!byLabel.has(label)) { problems.push(`${questionId} 陷阱标在不存在的选项 ${label}`); continue }
       if (label === answer) { problems.push(`${questionId} 把正确答案 ${label} 标成了陷阱`); continue }
       if (!Object.hasOwn(TRAP_TYPES, trap)) { problems.push(`${questionId} 选项 ${label} 的陷阱 ${trap} 不在陷阱表里`); continue }
-      traps[optionFingerprint(byLabel.get(label))] = trap
+      const option = optionFingerprint(byLabel.get(label))
+      if (!option) { problems.push(`${questionId} 选项 ${label} 没有文字，陷阱不标`); continue }
+      traps[option] = trap
     }
     const missing = options.filter(option => option.label !== answer && !Object.hasOwn(question.traps ?? {}, option.label))
     if (missing.length) problems.push(`${questionId} 错项 ${missing.map(option => option.label).join('、')} 没标陷阱（不贴切就标 other）`)
@@ -109,7 +121,16 @@ export function buildRecLabelsV2({ paperId, questions }) {
       problems.push(`${questionId} 证据词组最多 ${REC_LABEL_LIMITS.evidencePerQuestion} 对，多的不用`)
       evidence.length = REC_LABEL_LIMITS.evidencePerQuestion
     }
-    out[questionFingerprint({ family: 'listening', stem, options: options.map(option => option.text) })] = { traps, evidence }
+    // 什么都没标的题不写：上传按题合并，空条目会盖掉这题已有的标签。
+    if (!Object.keys(traps).length && !evidence.length) continue
+    let fingerprint
+    try {
+      fingerprint = questionFingerprint({ family: 'listening', stem, options: options.map(option => option.text) })
+    } catch (error) {
+      problems.push(`${questionId} 算不出内容指纹（${error.message}），这题不标`)
+      continue
+    }
+    out[fingerprint] = { traps, evidence }
   }
   if (!Object.keys(out).length) return { document: null, problems: [...problems, '没有听力题'] }
   return {
