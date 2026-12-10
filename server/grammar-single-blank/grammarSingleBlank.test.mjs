@@ -499,18 +499,22 @@ test('spelling and quotes: practise is not practice; paired opening quotes stay'
   assert.equal(paired.items[0].stem.before, '“Go,” he said, “I ')
 })
 
-test('source titles: paper name like the browse list; never an internal id or a placeholder title', () => {
+test('source titles: short label (year + region or paper name), never an internal id or a placeholder title', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'gsb-'))
   try {
     const assets = path.join(root, 'assets')
     writePaper(assets, 'paper-2020-bing', { title: 'source', region: '全国丙卷', paperName: '2020年全国丙卷', year: 2020,
       paragraphs: ['He arrived __56__ noon.'], blanks: [{ no: 56, answer: 'at' }] })
     writePaper(assets, 'paper-2021-x', { title: 'source', region: '浙江', year: 2021, paragraphs: ['We met __61__ Monday.'], blanks: [{ no: 61, answer: 'on' }] })
-    writePaper(assets, 'paper-2022-y', { year: 2022, paragraphs: ['She waited __57__ the door.'], blanks: [{ no: 57, answer: 'by' }] })
+    writePaper(assets, 'paper-2022-y', { year: 2022, paperName: '2022年x', paragraphs: ['She waited __57__ the door.'], blanks: [{ no: 57, answer: 'by' }] })
     const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {} })
     const titles = [...store.getSnapshot().items.values()].flatMap(occurrences => occurrences.map(occurrence => occurrence.source.title)).sort()
-    assert.deepEqual(titles, ['2020 全国丙卷 2020年全国丙卷', '2021 浙江', '2022'])
+    assert.deepEqual(titles, ['2020 全国丙卷', '2021 浙江', '2022 x'])
     for (const title of titles) assert.ok(!/source|paper-/.test(title), title)
+    const { paperShortLabel } = await import('../../shared/paperRegion.mjs')
+    assert.equal(paperShortLabel({ year: 2025, paperName: '2025年新课标I卷-答案版' }), '2025 新课标I卷')
+    assert.equal(paperShortLabel({ year: 2026, paperName: '26.3广东深圳高三一模英语试卷' }), '2026 广东深圳高三一模英语试卷')
+    assert.equal(paperShortLabel({ year: 2023 }), '2023')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

@@ -34,7 +34,7 @@
 | sentenceCount | 片段几句 |
 | multipleAnswers | 可接受答案不止一个（答案表并列，或质检加了）：题面注明「可有多个答案」 |
 | qcStatus | 只有 `ready` 出给会员；没有质检结论的新题（pending）算未就绪不出；review / rejected 只有 Owner 带 `qc=all` 看得到 |
-| sources | 出处（只列这个人看得到的卷），`[{paperId, title, year, real, sourceType, groupId, questionId, blankNo}]`，真题在前、年份新的在前 |
+| sources | 出处（只列这个人看得到的卷），`[{paperId, title, label, year, real, sourceType, groupId, questionId, blankNo}]`，真题在前、年份新的在前；title 是短卷名「年份 地区或卷别」（模拟卷没有卷别时用去掉年份的卷名），label 是一行出处「2020 全国丙卷 第 65 题」，不含内部编号 |
 
 题面接口不带本空答案、解析和依据；这些只从 `check`（一道）和 `answers`（一批，练习纸答案页）给，可见范围和题面相同。
 
