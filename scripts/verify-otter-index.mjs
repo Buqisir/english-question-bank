@@ -1,0 +1,238 @@
+#!/usr/bin/env node
+// 獭獭词典出现索引（otter.sqlite）。防住的错误：
+// - 出现位置口径（句序从 1、句内 code point 偏移）和现有 lookup 不一致，跳回卷子落错词；
+// - 软发布卷的句子和计数漏给公开用户；答案派生的行（语法填空答案、正确选项）漏给看不到答案的人；
+// - 重建索引丢掉判义结果，或判义结果套到改过的句子上；
+// - 一处歧义词形的多个候选被重复计数；撤卷后计数不减；
+// - 发布（软发布、Owner 发布）后服务器对账没有把卷建进索引，或可见范围没跟着变。
+import './lib/reviewTestLockRoot.mjs'
+import assert from 'node:assert/strict'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { openOtterIndex, emptyOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { buildPaperIndex, createIndexMatcher, groupTypeOf, indexPaper, paperYearOf, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
+import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+
+const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-index-')))
+const word = (headword, forms = [], extra = {}) => [`w:${headword}`, { entryId: `w:${headword}`, kind: 'word', headword,
+  variants: [], forms: forms.map(form => ({ form, tags: [] })), lists: ['3000'], pattern: null, version: 1, ...extra }]
+const entries = new Map([
+  word('address', ['addresses', 'addressed']),
+  word('leave', ['leaves', 'left']),
+  word('leaf', ['leaves']),
+  word('observe', ['observed']),
+  word('observation'),
+  word('the'),
+  ['w:look-forward-to', { entryId: 'w:look-forward-to', kind: 'phrase', headword: 'look forward to', variants: [],
+    forms: [], lists: [], pattern: null, version: 1 }],
+])
+const match = createIndexMatcher(entries)
+const paperFor = (paperId, { visibility = 'public', tier = 'gaokao', text = null, version = 'v1', answer = 'observation' } = {}) => ({
+  paperId, title: `${paperId} 英语`, versionName: version, publicationDigest: `sha256:${paperId}:${version}`, visibility, tier,
+  year: tier === 'gaokao' ? 2025 : 2026,
+  groups: [
+    { groupId: `group:${paperId}:reading-a`, groupType: 'reading',
+      passage: { paragraphs: [
+        { paragraphId: `block:${paperId}:reading-a:1`, text: text ?? 'We must address the leaves. I look forward to it.' },
+        { paragraphId: `block:${paperId}:reading-a:2`, text: 'The “café” addressed the problem — then left.' },
+      ] },
+      questions: [{ questionId: `question:${paperId}:21`, number: 21, stem: 'What did the café address?',
+        options: [{ label: 'A', text: 'The leaves.' }, { label: 'B', text: 'The problem.' }], answer: 'B' }] },
+    { groupId: `group:${paperId}:grammar-fill`, groupType: 'grammar-fill',
+      passage: { paragraphs: [{ paragraphId: `block:${paperId}:grammar-fill:1`, text: 'Scientists __56__ (observe) the sky.' }] },
+      questions: [{ questionId: `question:${paperId}:56`, number: 56, stem: '', options: [], answer }] },
+    { groupId: `group:${paperId}:listening.long-form`, groupType: 'listening',
+      questions: [{ questionId: 'question:listening:8', number: 8, stem: 'Who will address the class?',
+        options: [{ label: 'A', text: 'A teacher.' }], answer: 'A' }] },
+  ],
+  listeningAnalysis: { paperId, materials: { 'segment-8': { questionIds: ['question:listening:8'],
+    sentences: [{ id: 's1', en: 'M: I will address the class tomorrow.' }] } } },
+})
+
+try {
+  // ---- pure helpers ----
+  assert.equal(groupTypeOf({ groupId: 'group:p:grammar-fill' }), 'grammarFill')
+  assert.equal(groupTypeOf({ groupId: 'group:p:listening.short-dialogue' }), 'listening')
+  assert.equal(groupTypeOf({ groupId: 'group:p:writing-short-error-correction' }), 'errorCorrection')
+  assert.equal(groupTypeOf({ groupId: 'group-2024-jslk-seven-choices', groupType: 'seven-choices' }), 'sevenChoices')
+  assert.equal(paperYearOf('paper-gaokao-2023-i', ''), 2023)
+  assert.equal(paperYearOf('paper-960d0f8d', '2025届高三一模'), 2025)
+  assert.equal(paperYearOf('paper-x', 'x', 2024), 2024)
+  assert.equal(sentenceTextSha('abc'), 'ba7816bf8f01cfea')
+
+  // ---- offsets agree with the lookup path (readOtterOccurrence) ----
+  const built = buildPaperIndex(paperFor('paper-gaokao-2025-otter'), { match })
+  const second = built.blocks.find(block => block.paragraphId === 'block:paper-gaokao-2025-otter:reading-a:2')
+  const addressed = built.rows.find(row => row.blockKey === second.blockKey && row.surface === 'addressed')
+  const at = second.text.indexOf('addressed')
+  const stream = { text: second.text, leaves: [{ kind: 'paragraph', id: second.paragraphId, start: 0, end: second.text.length }] }
+  const looked = readOtterOccurrence(stream, { start: at, end: at + 'addressed'.length })
+  const lookStart = [...looked.sentence.slice(0, looked.start).trimStart()].length
+  assert.deepEqual([addressed.sentence, addressed.start, addressed.end], [looked.sentenceNumber, lookStart, lookStart + 9],
+    'index offsets equal the lookup path offsets (sentence from 1, code points within the sentence)')
+  assert.equal(addressed.sentenceStart, 0)
+  const leaves = built.rows.filter(row => row.surface === 'leaves' && row.blockKey.includes('paragraph'))
+  assert.deepEqual(leaves.map(row => [row.entryId, row.ambiguous]).sort(), [['w:leaf', true], ['w:leave', true]],
+    'a form shared by two entries keeps both candidates, flagged')
+  assert(built.rows.some(row => row.entryId === 'w:look-forward-to' && row.surface === 'look forward to'))
+  assert(built.blocks.some(block => block.blockKind === 'answer' && block.text === 'observation'))
+  assert.equal(built.blocks.find(block => block.optionLabel === 'B' && block.questionId?.endsWith(':21')).isCorrect, true)
+  assert.equal(built.rows.filter(row => row.blockKey.includes('grammar-fill') && row.blockKey.includes('paragraph')).length, 0,
+    'grammar-fill sentences with a gap stay unindexed, as before')
+  const transcript = built.blocks.find(block => block.blockKind === 'transcript')
+  assert.deepEqual([transcript.groupId, transcript.groupType, transcript.paragraphId, transcript.sourceSentenceId, transcript.sourceTextSha],
+    ['group:paper-gaokao-2025-otter:listening.long-form', 'listening', 'segment-8', 's1', sentenceTextSha('M: I will address the class tomorrow.')])
+  assert(built.strays.some(stray => stray.fold === 'must'), 'words no entry knows are kept as strays')
+  console.log('ok otter index rows: lookup offsets, ambiguous candidates, phrases, answers, transcript, strays')
+
+  // ---- store, viewer filters, annotations, incremental stats ----
+  const file = path.join(directory, 'otter.sqlite')
+  assert.equal(openOtterIndex({ filePath: file, readOnly: true }).ready, false, 'missing file reads as not ready')
+  const index = openOtterIndex({ filePath: file, now: () => Date.UTC(2026, 11, 10) })
+  index.syncEntries(entries)
+  // A legacy annotation from git (no block hash) applies only while the surface still matches.
+  index.writeSenseAnnotations([
+    { paperId: 'paper-gaokao-2025-otter', groupId: 'group:paper-gaokao-2025-otter:reading-a',
+      locator: 'block:paper-gaokao-2025-otter:reading-a:2', sentence: addressed.sentence, start: addressed.start,
+      end: addressed.end, entryId: 'w:address', senseId: 'w:address#s2', surface: 'addressed' },
+  ], { source: 'legacy', recompute: false })
+  const options = { match, matcherVersion: 'test-1' }
+  indexPaper(index, paperFor('paper-gaokao-2025-otter'), options)
+  indexPaper(index, paperFor('paper-mock-otter-staff', { visibility: 'staff', tier: 'mock' }), options)
+  index.setMeta('index_enabled', '1')
+  assert.equal(index.ready, true)
+
+  const publicView = index.listPaperOccurrences('paper-gaokao-2025-otter', {})
+  const settled = publicView.rows.find(row => row.surface === 'addressed')
+  assert.deepEqual([settled.senseId, settled.senseSource], ['w:address#s2', 'legacy'], 'saved annotation applied by anchor')
+  assert(!publicView.rows.some(row => row.role === 'answer'), 'answer rows hidden without answer access')
+  assert(publicView.rows.every(row => row.isCorrect === null), 'correct options hidden without answer access')
+  assert(!publicView.blocks.some(block => block.blockKind === 'answer'))
+  const withAnswers = index.listPaperOccurrences('paper-gaokao-2025-otter', { viewer: { answers: true } })
+  assert(withAnswers.rows.some(row => row.role === 'answer' && row.entryId === 'w:observation'))
+  assert(withAnswers.rows.some(row => row.isCorrect === true && row.optionLabel === 'B'))
+  assert.equal(index.listPaperOccurrences('paper-mock-otter-staff', {}), null, 'staff paper hidden from public')
+  assert(index.listPaperOccurrences('paper-mock-otter-staff', { viewer: { staff: true } }))
+  assert.equal(index.getSentence('paper-gaokao-2025-otter', settled.blockKey, settled.sentence), 'The “café” addressed the problem — then left.')
+  assert.equal(index.getSentence('paper-mock-otter-staff', settled.blockKey.replace('gaokao-2025', 'mock'), 1), null)
+
+  const stats = viewer => index.entryStats(['w:address', 'w:leave', 'w:observation'], { viewer })
+  const publicStats = stats(undefined)
+  // address: paragraph 1 ("address"), paragraph 2 ("addressed"), stem 21, transcript; the listening stem too.
+  assert.equal(publicStats['w:address'].gaokao, 5)
+  assert.equal(publicStats['w:address'].mock, 0, 'staff paper not counted for the public')
+  assert.equal(stats({ staff: true })['w:address'].mock, 5)
+  assert.deepEqual(publicStats['w:address'].senses, { 'w:address#s2': { gaokao: 1, mock: 0 } })
+  assert.equal(publicStats['w:address'].unassigned.gaokao, 4)
+  assert.equal(publicStats['w:address'].gaokaoRecent5, 5)
+  assert.deepEqual(publicStats['w:address'].byYear, { 2025: 5 })
+  assert.equal(publicStats['w:address'].byGroupType.listening, 2)
+  assert.equal(publicStats['w:leave'].gaokao, 1, 'only the unambiguous "left" counts; the ambiguous "leaves" waits for a sense')
+  assert.equal(publicStats['w:observation'], undefined, 'answer rows are not counted')
+
+  // Settling an ambiguous candidate removes its rivals and counts it.
+  const pending = publicView.rows.find(row => row.surface === 'leaves' && row.blockKind === 'paragraph' && row.entryId === 'w:leaf')
+  const write = index.writeSenseAnnotations([{ paperId: 'paper-gaokao-2025-otter', blockKey: pending.blockKey, sentence: pending.sentence,
+    start: pending.start, end: pending.end, entryId: 'w:leaf', senseId: 'w:leaf#s1', blockHash: pending.blockHash }], { source: 'agent' })
+  assert.equal(write.accepted, 1)
+  const refused = index.writeSenseAnnotations([{ paperId: 'paper-gaokao-2025-otter', blockKey: pending.blockKey, sentence: 1,
+    start: 0, end: 2, entryId: 'w:leaf', senseId: 'w:leaf#s1', blockHash: 'sha256:stale' }], { source: 'agent' })
+  assert.deepEqual(refused.rejected.map(item => item.reason), ['blockHashMismatch'])
+  const after = index.listPaperOccurrences('paper-gaokao-2025-otter', {}).rows.filter(row => row.surface === 'leaves' && row.blockKind === 'paragraph')
+  assert.deepEqual(after.map(row => [row.entryId, row.ambiguous, row.senseId]), [['w:leaf', false, 'w:leaf#s1']])
+  assert.equal(index.entryStats(['w:leaf'])['w:leaf'].gaokao, 1)
+
+  // Reindexing the same text keeps both annotations; a changed sentence does not inherit them.
+  indexPaper(index, paperFor('paper-gaokao-2025-otter', { version: 'v2' }), options)
+  const kept = index.listPaperOccurrences('paper-gaokao-2025-otter', {}).rows
+  assert.equal(kept.find(row => row.surface === 'addressed').senseId, 'w:address#s2')
+  assert.equal(kept.find(row => row.surface === 'leaves' && row.blockKind === 'paragraph').senseId, 'w:leaf#s1')
+  indexPaper(index, paperFor('paper-gaokao-2025-otter', { version: 'v3', text: 'We must address the leaves today. Fine.' }), options)
+  const changed = index.listPaperOccurrences('paper-gaokao-2025-otter', {}).rows
+  assert.equal(changed.filter(row => row.surface === 'leaves' && row.blockKind === 'paragraph').length, 2,
+    'an annotation bound to an old block hash does not settle the changed sentence')
+
+  // Entry occurrences: filters, facets, cursor, sentence text; passages grouped by question group.
+  const page = index.listEntryOccurrences('w:address', { limit: 2 })
+  assert.equal(page.total, 5)
+  assert.equal(page.items.length, 2)
+  assert(page.nextCursor)
+  const rest = index.listEntryOccurrences('w:address', { cursor: page.nextCursor, limit: 10 })
+  assert.equal(rest.items.length, 3)
+  assert.equal(rest.nextCursor, null)
+  assert.deepEqual(page.facets.groupTypes, { reading: 3, listening: 2 })
+  assert.equal(index.listEntryOccurrences('w:address', { groupType: 'listening' }).total, 2)
+  assert.equal(index.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, 5)
+  assert.equal(index.listEntryOccurrences('w:address', { tier: 'mock' }).total, 0)
+  assert(page.items.every(item => item.sentenceText.includes(item.surface)))
+  const passages = index.listEntryPassages('w:address', {})
+  assert.deepEqual(passages.items.map(item => [item.groupId.split(':').at(-1), item.hits]), [['reading-a', 3], ['listening.long-form', 2]])
+  const board = index.frequencyBoard({ sort: 'recent5', kind: 'word', limit: 3 })
+  assert.deepEqual(board.items.slice(0, 2).map(item => item.entryId), ['w:the', 'w:address'])
+  assert.equal(index.frequencyBoard({ entryIds: ['w:leave'] }).items.length, 1)
+
+  // Withdrawal: the paper's rows go and the counts follow.
+  index.removePaper('paper-gaokao-2025-otter')
+  assert.equal(index.entryStats(['w:address'])['w:address'], undefined)
+  assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 5)
+  index.close()
+  assert.equal(emptyOtterIndex('missing').listEntryOccurrences('w:x').total, 0)
+  console.log('ok otter index store: viewer and answer filters, annotations by anchor, ambiguity, incremental counts, withdrawal')
+
+  // ---- service: reconcile against canonical publications ----
+  const bankPath = path.join(directory, 'bank.sqlite')
+  const bank = new DatabaseSync(bankPath)
+  bank.exec(`CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, publication_digest TEXT,
+    visibility TEXT, is_current INTEGER)`)
+  const publish = (paperId, version, visibility) => {
+    bank.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(paperId)
+    bank.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, ?, ?, 1)').run(paperId, version, `sha256:${paperId}:${version}`, visibility)
+  }
+  publish('paper-gaokao-2025-otter', 'v1', 'staff')
+  publish('paper-mock-otter-staff', 'v1', 'staff')
+  bank.close()
+  const serviceFile = path.join(directory, 'service.sqlite')
+  const env = { QUESTION_BANK_OTTER_INDEX_PATH: serviceFile }
+  const openDatabase = () => new DatabaseSync(bankPath, { readOnly: true })
+  const loads = []
+  const loadPaper = async (_context, ref) => {
+    loads.push(`${ref.paper_id}@${ref.version_name}`)
+    return paperFor(ref.paper_id, { version: ref.version_name, visibility: ref.visibility,
+      tier: ref.paper_id.includes('mock') ? 'mock' : 'gaokao' })
+  }
+  const quiet = { info() {}, warn(message) { throw new Error(message) } }
+  const service = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
+    pauseMs: 0, loadPaper })
+  assert.deepEqual(await service.reconcile(), { skipped: 'not-ready' }, 'nothing happens before the backfill enables the file')
+  assert.equal(service.index.listEntryOccurrences('w:address').total, 0)
+  const enabled = openOtterIndex({ filePath: serviceFile })
+  enabled.setMeta('index_enabled', '1')
+  enabled.close()
+  // The test root has no entry files: hand the matcher's entries to the service through the same reader.
+  const { readMatchEntries } = await import('../server/paper-dictionary/otterIndexer.mjs')
+  assert.equal(readMatchEntries(directory).size, 0)
+  const withEntries = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
+    pauseMs: 0, loadPaper, entries })
+  const first = await withEntries.reconcile()
+  assert.deepEqual(first, { indexed: 2, removed: 0, failed: 0, skipped: 0 })
+  assert.equal(withEntries.index.listEntryOccurrences('w:address').total, 0, 'soft-published papers stay staff-only')
+  assert.equal(withEntries.index.listEntryOccurrences('w:address', { viewer: { staff: true } }).total, 10)
+  assert.deepEqual(await withEntries.reconcile(), { indexed: 0, removed: 0, failed: 0, skipped: 0 }, 'an unchanged catalog does nothing')
+  const live = new DatabaseSync(bankPath)
+  live.prepare("UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = 'paper-gaokao-2025-otter'").run()
+  live.prepare("INSERT INTO canonical_paper_publications VALUES ('paper-gaokao-2025-otter', 'v2', 'sha256:paper-gaokao-2025-otter:v2', 'public', 1)").run()
+  live.prepare("UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = 'paper-mock-otter-staff'").run()
+  live.close()
+  assert.deepEqual(await withEntries.reconcile(), { indexed: 1, removed: 1, failed: 0, skipped: 0 })
+  assert.equal(withEntries.index.listEntryOccurrences('w:address').total, 5, 'the Owner-published version is public')
+  assert.equal(withEntries.index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0, 'withdrawn paper removed')
+  assert.deepEqual(loads, ['paper-gaokao-2025-otter@v1', 'paper-mock-otter-staff@v1', 'paper-gaokao-2025-otter@v2'])
+  withEntries.stop()
+  service.stop()
+  console.log('ok otter index service: waits for backfill, follows soft publish, Owner publish and withdrawal')
+} finally {
+  rmSync(directory, { recursive: true, force: true })
+}

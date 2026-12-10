@@ -57,7 +57,7 @@ const MOCK_SHORT_TITLES = {
   'paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam': '2026 三省三校联考',
 }
 
-function shortPaperTitle(paperId, paperTitle) {
+export function shortPaperTitle(paperId, paperTitle) {
   if (Object.hasOwn(MOCK_SHORT_TITLES, paperId)) return MOCK_SHORT_TITLES[paperId]
   const title = paperTitle.normalize('NFKC')
   const exam = /^paper-gaokao-(\d{4})-(.+)$/.exec(paperId)

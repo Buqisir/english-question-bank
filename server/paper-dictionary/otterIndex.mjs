@@ -1,0 +1,575 @@
+import { existsSync, mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+
+// 獭獭词典出现索引（方案第 1 期，2026-12-10）。独立的 otter.sqlite：出现位置、计数可由已发布的卷
+// 重新算出；判义结果 sense_annotation 按锚点保存，重建索引不丢。接口口径见
+// docs/cuts/otter-index/contract.md。表设计不用 SQLite 特有类型，以后可原样搬到 Postgres。
+export const OTTER_INDEX_SCHEMA = 'otter-index-v1'
+export const GROUP_TYPES = Object.freeze(['reading', 'cloze', 'grammarFill', 'sevenChoices', 'listening', 'writing',
+  'errorCorrection', 'other'])
+const RECENT_YEARS = 5
+const MAX_PAGE = 200
+
+export function otterIndexPath(rootDir, env = process.env) {
+  return env.QUESTION_BANK_OTTER_INDEX_PATH || path.join(rootDir, 'data', 'paper-dictionary', 'otter.sqlite')
+}
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS entry (
+  entry_id TEXT PRIMARY KEY, kind TEXT NOT NULL, headword TEXT NOT NULL, lists_json TEXT NOT NULL,
+  out_of_syllabus INTEGER NOT NULL DEFAULT 0, data_version TEXT);
+CREATE TABLE IF NOT EXISTS paper_index (
+  paper_id TEXT PRIMARY KEY, version_name TEXT NOT NULL, publication_digest TEXT NOT NULL,
+  visibility TEXT NOT NULL, tier TEXT NOT NULL, year INTEGER, title TEXT NOT NULL, short_title TEXT NOT NULL,
+  matcher_version TEXT NOT NULL, indexed_at TEXT NOT NULL, status TEXT NOT NULL, error TEXT);
+CREATE TABLE IF NOT EXISTS block (
+  paper_id TEXT NOT NULL, block_key TEXT NOT NULL, ordinal INTEGER NOT NULL, group_id TEXT NOT NULL,
+  group_type TEXT NOT NULL, block_kind TEXT NOT NULL, locator TEXT NOT NULL, paragraph_id TEXT,
+  question_id TEXT, option_label TEXT, is_correct INTEGER, text TEXT NOT NULL, block_hash TEXT NOT NULL,
+  source_sentence_id TEXT, source_text_sha TEXT, PRIMARY KEY (paper_id, block_key));
+CREATE TABLE IF NOT EXISTS occurrence (
+  id INTEGER PRIMARY KEY, paper_id TEXT NOT NULL, block_key TEXT NOT NULL, group_id TEXT NOT NULL,
+  group_type TEXT NOT NULL, ordinal INTEGER NOT NULL, sentence INTEGER NOT NULL, sentence_start INTEGER NOT NULL,
+  start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, surface TEXT NOT NULL, entry_id TEXT NOT NULL,
+  sense_id TEXT, sense_source TEXT, role TEXT NOT NULL, ambiguous INTEGER NOT NULL DEFAULT 0,
+  candidate_group INTEGER, parts_json TEXT);
+CREATE INDEX IF NOT EXISTS occurrence_entry ON occurrence (entry_id, paper_id);
+CREATE INDEX IF NOT EXISTS occurrence_paper ON occurrence (paper_id, ordinal, sentence, start_cp);
+CREATE INDEX IF NOT EXISTS occurrence_pending ON occurrence (sense_id, entry_id);
+CREATE TABLE IF NOT EXISTS sense_annotation (
+  paper_id TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, sentence INTEGER NOT NULL,
+  start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT,
+  block_hash TEXT, sense_id TEXT NOT NULL, source TEXT NOT NULL, rule_version TEXT, annotated_at TEXT NOT NULL,
+  PRIMARY KEY (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id));
+CREATE TABLE IF NOT EXISTS entry_stat (
+  entry_id TEXT NOT NULL, audience TEXT NOT NULL, gaokao INTEGER NOT NULL, mock INTEGER NOT NULL,
+  gaokao_recent5 INTEGER NOT NULL, papers INTEGER NOT NULL, unassigned_gaokao INTEGER NOT NULL,
+  unassigned_mock INTEGER NOT NULL, by_year_json TEXT NOT NULL, by_group_type_json TEXT NOT NULL,
+  PRIMARY KEY (entry_id, audience));
+CREATE INDEX IF NOT EXISTS entry_stat_recent ON entry_stat (audience, gaokao_recent5);
+CREATE TABLE IF NOT EXISTS sense_stat (
+  sense_id TEXT NOT NULL, audience TEXT NOT NULL, entry_id TEXT NOT NULL, gaokao INTEGER NOT NULL,
+  mock INTEGER NOT NULL, PRIMARY KEY (sense_id, audience));
+CREATE INDEX IF NOT EXISTS sense_stat_entry ON sense_stat (entry_id, audience);
+CREATE TABLE IF NOT EXISTS stray_word (
+  paper_id TEXT NOT NULL, block_key TEXT NOT NULL, sentence INTEGER NOT NULL, sentence_start INTEGER NOT NULL,
+  start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, surface TEXT NOT NULL, fold TEXT NOT NULL, lemma TEXT);
+CREATE INDEX IF NOT EXISTS stray_word_paper ON stray_word (paper_id);
+CREATE INDEX IF NOT EXISTS stray_word_fold ON stray_word (fold);
+CREATE TABLE IF NOT EXISTS sense_gloss (
+  sense_id TEXT NOT NULL, lang TEXT NOT NULL, gloss TEXT NOT NULL, short_gloss TEXT, source TEXT NOT NULL,
+  review_status TEXT NOT NULL, version INTEGER NOT NULL, PRIMARY KEY (sense_id, lang));
+CREATE TABLE IF NOT EXISTS sense_pin (
+  sense_id TEXT NOT NULL, paper_id TEXT NOT NULL, block_key TEXT NOT NULL, sentence INTEGER NOT NULL,
+  PRIMARY KEY (sense_id, paper_id, block_key, sentence));
+CREATE TABLE IF NOT EXISTS extra_entry (
+  entry_id TEXT PRIMARY KEY, lemma TEXT NOT NULL, source TEXT NOT NULL, data_json TEXT NOT NULL,
+  version INTEGER NOT NULL, updated_at TEXT NOT NULL);
+`
+
+const ROLE_OF = { paragraph: 'passage', transcript: 'passage', stem: 'stem', option: 'option', bank: 'option', answer: 'answer' }
+export const roleOf = blockKind => ROLE_OF[blockKind] ?? 'passage'
+
+const audienceOf = viewer => viewer?.staff ? 'all' : 'public'
+const visibleSql = (viewer, alias = 'p') => viewer?.staff ? '1 = 1' : `${alias}.visibility = 'public'`
+const answerSql = (viewer, alias = 'o') => viewer?.answers ? '1 = 1' : `${alias}.role <> 'answer'`
+const parseJson = (text, fallback) => { try { return JSON.parse(text) } catch { return fallback } }
+const decodeCursor = cursor => {
+  const value = Number.parseInt(Buffer.from(String(cursor || ''), 'base64url').toString('utf8'), 10)
+  return Number.isSafeInteger(value) && value > 0 ? value : 0
+}
+const encodeCursor = offset => Buffer.from(String(offset)).toString('base64url')
+const pageSize = (limit, fallback = 50) => Math.max(1, Math.min(MAX_PAGE, Number.parseInt(limit, 10) || fallback))
+
+function blockLocation(row) {
+  return {
+    blockKey: row.block_key, groupId: row.group_id, groupType: row.group_type, blockKind: row.block_kind,
+    paragraphId: row.paragraph_id ?? null, questionId: row.question_id ?? null, optionLabel: row.option_label ?? null,
+    sourceSentenceId: row.source_sentence_id ?? null, sourceTextSha: row.source_text_sha ?? null,
+  }
+}
+
+function occurrenceRow(row, viewer) {
+  return {
+    entryId: row.entry_id, senseId: row.sense_id ?? null, senseSource: row.sense_source ?? null, surface: row.surface,
+    ...blockLocation(row), locator: row.locator,
+    sentence: row.sentence, sentenceStart: row.sentence_start, start: row.start_cp, end: row.end_cp,
+    parts: row.parts_json ? parseJson(row.parts_json, null) : null, role: row.role,
+    isCorrect: viewer?.answers && (row.block_kind === 'option' || row.block_kind === 'bank') && row.is_correct !== null
+      ? Boolean(row.is_correct) : null,
+    ambiguous: Boolean(row.ambiguous), candidateGroup: row.candidate_group ?? null, blockHash: row.block_hash,
+  }
+}
+
+function paperSummary(row) {
+  return { paperId: row.paper_id, versionName: row.version_name, tier: row.tier, year: row.year ?? null,
+    title: row.title, shortTitle: row.short_title, visibility: row.visibility }
+}
+
+// Sentence text from the block's original text, using the stored code-point bounds of this
+// occurrence's sentence (the sentence ends at the next sentence start or at the block end).
+function sentenceFrom(text, sentenceStart, nextStart) {
+  const points = [...text]
+  return points.slice(sentenceStart, nextStart ?? points.length).join('').trim()
+}
+
+export function openOtterIndex({ filePath, readOnly = false, now = () => Date.now() } = {}) {
+  if (readOnly && (!filePath || !existsSync(filePath))) return emptyOtterIndex('missing')
+  if (!readOnly) mkdirSync(path.dirname(filePath), { recursive: true })
+  let db
+  try {
+    db = new DatabaseSync(filePath, readOnly ? { readOnly: true, timeout: 2000 } : { timeout: 5000 })
+    db.exec('PRAGMA busy_timeout = 5000')
+    if (readOnly) {
+      db.exec('PRAGMA query_only = ON')
+      const schema = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
+      if (schema?.value !== OTTER_INDEX_SCHEMA) { db.close(); return emptyOtterIndex('invalid') }
+    } else {
+      db.exec('PRAGMA journal_mode = WAL')
+      db.exec(SCHEMA)
+      db.prepare("INSERT INTO meta (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_INDEX_SCHEMA)
+      const schema = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
+      if (schema.value !== OTTER_INDEX_SCHEMA) throw new Error(`otter.sqlite schema ${schema.value} is not ${OTTER_INDEX_SCHEMA}`)
+    }
+  } catch (error) {
+    try { db?.close() } catch { /* already reported */ }
+    if (readOnly) return emptyOtterIndex('invalid')
+    throw error
+  }
+
+  const statements = new Map()
+  const q = sql => {
+    if (!statements.has(sql)) statements.set(sql, db.prepare(sql))
+    return statements.get(sql)
+  }
+  const meta = key => q('SELECT value FROM meta WHERE key = ?').get(key)?.value ?? null
+  const setMeta = (key, value) => q('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .run(key, String(value))
+  const transaction = action => {
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      const result = action()
+      db.exec('COMMIT')
+      return result
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
+  }
+  const recentFrom = () => new Date(now()).getUTCFullYear() - (RECENT_YEARS - 1)
+
+  function recomputeStats(entryIds) {
+    const ids = [...new Set(entryIds)].filter(Boolean)
+    const fromYear = recentFrom()
+    const rowsFor = q(`SELECT o.entry_id, o.sense_id, o.group_type, o.paper_id, p.tier, p.year, p.visibility
+      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'`)
+    const write = () => {
+      for (const entryId of ids) {
+        const totals = { public: blankStat(), all: blankStat() }
+        for (const row of rowsFor.iterate(entryId)) {
+          for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
+            addToStat(totals[audience], row, fromYear)
+          }
+        }
+        q('DELETE FROM entry_stat WHERE entry_id = ?').run(entryId)
+        q('DELETE FROM sense_stat WHERE entry_id = ?').run(entryId)
+        for (const [audience, stat] of Object.entries(totals)) {
+          if (!stat.gaokao && !stat.mock) continue
+          q(`INSERT INTO entry_stat (entry_id, audience, gaokao, mock, gaokao_recent5, papers, unassigned_gaokao,
+              unassigned_mock, by_year_json, by_group_type_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+            .run(entryId, audience, stat.gaokao, stat.mock, stat.recent, stat.papers.size, stat.unassigned.gaokao,
+              stat.unassigned.mock, JSON.stringify(stat.byYear), JSON.stringify(stat.byGroupType))
+          for (const [senseId, counts] of stat.senses) {
+            q('INSERT INTO sense_stat (sense_id, audience, entry_id, gaokao, mock) VALUES (?, ?, ?, ?, ?)')
+              .run(senseId, audience, entryId, counts.gaokao, counts.mock)
+          }
+        }
+      }
+    }
+    if (db.isTransaction) write()
+    else transaction(write)
+    return ids.length
+  }
+
+  function recomputeAllStats() {
+    const ids = q('SELECT DISTINCT entry_id FROM occurrence').all().map(row => row.entry_id)
+    transaction(() => {
+      db.exec('DELETE FROM entry_stat; DELETE FROM sense_stat;')
+      recomputeStats(ids)
+      setMeta('stats_from_year', recentFrom())
+    })
+    return ids.length
+  }
+
+  const annotationFor = row => q(`SELECT sense_id, source, block_hash, surface FROM sense_annotation
+    WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
+    .get(row.paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId)
+  const annotationApplies = (annotation, row, blockHash) => annotation
+    && (annotation.block_hash ? annotation.block_hash === blockHash : annotation.surface === row.surface)
+
+  // Replace one paper's whole index (blocks, occurrences, strays) in one transaction, apply saved
+  // sense annotations by anchor, then recompute every entry the old or new rows touch.
+  function replacePaper(paper, blocks, rows, strays = [], { recompute = true } = {}) {
+    return transaction(() => {
+      const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
+      deletePaperRows(paper.paperId)
+      q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
+          matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'indexed', NULL)
+        ON CONFLICT(paper_id) DO UPDATE SET version_name = excluded.version_name,
+          publication_digest = excluded.publication_digest, visibility = excluded.visibility, tier = excluded.tier,
+          year = excluded.year, title = excluded.title, short_title = excluded.short_title,
+          matcher_version = excluded.matcher_version, indexed_at = excluded.indexed_at, status = 'indexed', error = NULL`)
+        .run(paper.paperId, paper.versionName, paper.publicationDigest, paper.visibility, paper.tier, paper.year ?? null,
+          paper.title, paper.shortTitle, paper.matcherVersion, new Date(now()).toISOString())
+      const byKey = new Map()
+      const insertBlock = q(`INSERT INTO block (paper_id, block_key, ordinal, group_id, group_type, block_kind, locator,
+        paragraph_id, question_id, option_label, is_correct, text, block_hash, source_sentence_id, source_text_sha)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      for (const block of blocks) {
+        byKey.set(block.blockKey, block)
+        insertBlock.run(paper.paperId, block.blockKey, block.ordinal, block.groupId, block.groupType, block.blockKind,
+          block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
+          block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
+          block.sourceSentenceId ?? null, block.sourceTextSha ?? null)
+      }
+      // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
+      const positions = Map.groupBy(rows, row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end]))
+      const insert = q(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start,
+        start_cp, end_cp, surface, entry_id, sense_id, sense_source, role, ambiguous, candidate_group, parts_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      let group = 0
+      for (const candidates of positions.values()) {
+        const block = byKey.get(candidates[0].blockKey)
+        const annotated = candidates.map(row => {
+          const annotation = annotationFor({ ...row, paperId: paper.paperId, groupId: block.groupId, locator: block.locator })
+          return annotationApplies(annotation, row, block.blockHash) ? annotation : null
+        })
+        const ambiguous = candidates.some(row => row.ambiguous)
+        const settled = ambiguous ? annotated.findIndex(Boolean) : -1
+        const keep = settled >= 0 ? [candidates[settled]] : candidates
+        const candidateGroup = ambiguous && settled < 0 ? ++group : null
+        for (const row of keep) {
+          const annotation = annotated[candidates.indexOf(row)]
+          insert.run(paper.paperId, row.blockKey, block.groupId, block.groupType, block.ordinal, row.sentence,
+            row.sentenceStart, row.start, row.end, row.surface, row.entryId, annotation?.sense_id ?? null,
+            annotation?.source ?? null, roleOf(block.blockKind), Number(ambiguous && settled < 0), candidateGroup,
+            row.parts ? JSON.stringify(row.parts) : null)
+        }
+      }
+      const insertStray = q(`INSERT INTO stray_word (paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface,
+        fold, lemma) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      for (const stray of strays) {
+        insertStray.run(paper.paperId, stray.blockKey, stray.sentence, stray.sentenceStart, stray.start, stray.end,
+          stray.surface, stray.fold, stray.lemma ?? null)
+      }
+      const after = new Set(rows.map(row => row.entryId))
+      const touched = [...new Set([...before, ...after])]
+      if (recompute) recomputeStats(touched)
+      setMeta('last_indexed_at', new Date(now()).toISOString())
+      return { touched: touched.length, occurrences: q('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(paper.paperId).n }
+    })
+  }
+
+  function deletePaperRows(paperId) {
+    q('DELETE FROM occurrence WHERE paper_id = ?').run(paperId)
+    q('DELETE FROM block WHERE paper_id = ?').run(paperId)
+    q('DELETE FROM stray_word WHERE paper_id = ?').run(paperId)
+  }
+
+  function removePaper(paperId) {
+    return transaction(() => {
+      const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paperId).map(r => r.entry_id)
+      deletePaperRows(paperId)
+      q('DELETE FROM paper_index WHERE paper_id = ?').run(paperId)
+      recomputeStats(before)
+      return { touched: before.length }
+    })
+  }
+
+  function markPaperFailed(paper, error) {
+    q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
+        matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'failed', ?)
+      ON CONFLICT(paper_id) DO UPDATE SET status = 'failed', error = excluded.error, indexed_at = excluded.indexed_at`)
+      .run(paper.paperId, paper.versionName ?? '', paper.publicationDigest ?? '', paper.visibility ?? 'staff', paper.tier ?? 'mock',
+        paper.year ?? null, paper.title ?? paper.paperId, paper.shortTitle ?? paper.paperId, paper.matcherVersion ?? '',
+        new Date(now()).toISOString(), String(error?.message ?? error).slice(0, 500))
+  }
+
+  // rows: [{ paperId, blockKey | (groupId + locator), sentence, start, end, entryId, senseId, blockHash? }]
+  function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true } = {}) {
+    if (!['agent', 'neighbor', 'editor', 'legacy'].includes(source)) throw new TypeError(`unknown annotation source ${source}`)
+    const accepted = []
+    const rejected = []
+    const touched = new Set()
+    const at = new Date(now()).toISOString()
+    const write = () => {
+      for (const input of rows) {
+        const block = input.blockKey ? q('SELECT * FROM block WHERE paper_id = ? AND block_key = ?').get(input.paperId, input.blockKey) : null
+        const groupId = block?.group_id ?? input.groupId
+        const locator = block?.locator ?? input.locator
+        if (!groupId || !locator || !input.entryId || !input.senseId || !Number.isInteger(input.sentence)) {
+          rejected.push({ row: input, reason: 'incomplete' })
+          continue
+        }
+        if (block && input.blockHash && block.block_hash !== input.blockHash) {
+          rejected.push({ row: input, reason: 'blockHashMismatch' })
+          continue
+        }
+        q(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash,
+            sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id) DO UPDATE SET
+            sense_id = excluded.sense_id, source = excluded.source, rule_version = excluded.rule_version,
+            block_hash = COALESCE(excluded.block_hash, sense_annotation.block_hash),
+            surface = COALESCE(excluded.surface, sense_annotation.surface), annotated_at = excluded.annotated_at`)
+          .run(input.paperId, groupId, locator, input.sentence, input.start, input.end, input.entryId, input.surface ?? null,
+            input.blockHash ?? block?.block_hash ?? null, input.senseId, source, ruleVersion, at)
+        accepted.push(input)
+        if (!block) continue
+        const position = [input.paperId, block.block_key, input.sentence, input.start, input.end]
+        const hit = q(`SELECT id, candidate_group FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+          AND start_cp = ? AND end_cp = ? AND entry_id = ?`).get(...position, input.entryId)
+        if (!hit) continue
+        if (hit.candidate_group !== null) {
+          for (const other of q(`SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ? AND candidate_group = ?`)
+            .all(input.paperId, hit.candidate_group)) touched.add(other.entry_id)
+          q('DELETE FROM occurrence WHERE paper_id = ? AND candidate_group = ? AND id <> ?').run(input.paperId, hit.candidate_group, hit.id)
+        }
+        q('UPDATE occurrence SET sense_id = ?, sense_source = ?, ambiguous = 0, candidate_group = NULL WHERE id = ?')
+          .run(input.senseId, source, hit.id)
+        touched.add(input.entryId)
+      }
+      if (recompute) recomputeStats([...touched])
+    }
+    transaction(write)
+    return { accepted: accepted.length, rejected, touched: touched.size }
+  }
+
+  function syncEntries(entries) {
+    const version = [...entries.values()].map(entry => `${entry.entryId}@${entry.version ?? 0}`).sort().join('|')
+    transaction(() => {
+      const upsert = q(`INSERT INTO entry (entry_id, kind, headword, lists_json, out_of_syllabus, data_version)
+        VALUES (?, ?, ?, ?, 0, ?) ON CONFLICT(entry_id) DO UPDATE SET kind = excluded.kind, headword = excluded.headword,
+        lists_json = excluded.lists_json, data_version = excluded.data_version`)
+      for (const entry of entries.values()) {
+        upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(entry.lists ?? []), String(entry.version ?? 0))
+      }
+      setMeta('entries_digest', String(version.length) + ':' + entries.size)
+    })
+  }
+
+  // ---- reads ----
+  const paperRow = (paperId, viewer) => q(`SELECT * FROM paper_index p WHERE p.paper_id = ? AND p.status = 'indexed'
+    AND ${visibleSql(viewer)}`).get(paperId)
+
+  function listPaperOccurrences(paperId, { viewer } = {}) {
+    const paper = paperRow(paperId, viewer)
+    if (!paper) return null
+    const blocks = q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
+      .filter(block => viewer?.answers || block.block_kind !== 'answer')
+      .map(block => ({ ...blockLocation(block), locator: block.locator, text: block.text, blockHash: block.block_hash }))
+    const rows = q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
+      b.source_sentence_id, b.source_text_sha FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.paper_id = ? ORDER BY o.ordinal, o.sentence, o.start_cp, o.end_cp, o.entry_id`).all(paperId)
+      .filter(row => viewer?.answers || row.role !== 'answer')
+      .map(row => occurrenceRow(row, viewer))
+    return { paper: paperSummary(paper), blocks, rows }
+  }
+
+  function getSentence(paperId, blockKey, sentence, { viewer } = {}) {
+    if (!paperRow(paperId, viewer)) return null
+    const block = q('SELECT text, block_kind FROM block WHERE paper_id = ? AND block_key = ?').get(paperId, blockKey)
+    if (!block || (block.block_kind === 'answer' && !viewer?.answers)) return null
+    const bounds = q(`SELECT DISTINCT sentence, sentence_start FROM (
+        SELECT sentence, sentence_start FROM occurrence WHERE paper_id = ? AND block_key = ?
+        UNION SELECT sentence, sentence_start FROM stray_word WHERE paper_id = ? AND block_key = ?)
+      ORDER BY sentence`).all(paperId, blockKey, paperId, blockKey)
+    const own = bounds.find(item => item.sentence === sentence)
+    if (!own) return null
+    const next = bounds.find(item => item.sentence > sentence)
+    return sentenceFrom(block.text, own.sentence_start, next?.sentence_start)
+  }
+
+  function statOf(row, senses) {
+    return {
+      gaokao: row.gaokao, mock: row.mock, gaokaoRecent5: row.gaokao_recent5, papers: row.papers,
+      byYear: parseJson(row.by_year_json, {}), byGroupType: parseJson(row.by_group_type_json, {}),
+      unassigned: { gaokao: row.unassigned_gaokao, mock: row.unassigned_mock }, senses,
+    }
+  }
+
+  function entryStats(entryIds, { viewer } = {}) {
+    const audience = audienceOf(viewer)
+    const result = {}
+    for (const entryId of new Set(entryIds)) {
+      const row = q('SELECT * FROM entry_stat WHERE entry_id = ? AND audience = ?').get(entryId, audience)
+      if (!row) continue
+      const senses = Object.fromEntries(q('SELECT sense_id, gaokao, mock FROM sense_stat WHERE entry_id = ? AND audience = ?')
+        .all(entryId, audience).map(sense => [sense.sense_id, { gaokao: sense.gaokao, mock: sense.mock }]))
+      result[entryId] = statOf(row, senses)
+    }
+    return result
+  }
+
+  function entryFilters(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role } = {}) {
+    const where = ['o.entry_id = ?', visibleSql(viewer), answerSql(viewer)]
+    const params = [entryId]
+    if (tier === 'gaokao' || tier === 'mock') { where.push('p.tier = ?'); params.push(tier) }
+    if (Number.isInteger(Number(yearFrom)) && yearFrom !== null && yearFrom !== undefined && yearFrom !== '') { where.push('p.year >= ?'); params.push(Number(yearFrom)) }
+    if (Number.isInteger(Number(yearTo)) && yearTo !== null && yearTo !== undefined && yearTo !== '') { where.push('p.year <= ?'); params.push(Number(yearTo)) }
+    if (GROUP_TYPES.includes(groupType)) { where.push('o.group_type = ?'); params.push(groupType) }
+    if (senseId === null) where.push('o.sense_id IS NULL')
+    else if (typeof senseId === 'string' && senseId) { where.push('o.sense_id = ?'); params.push(senseId) }
+    if (['passage', 'stem', 'option', 'answer'].includes(role)) { where.push('o.role = ?'); params.push(role) }
+    return { where: where.join(' AND '), params }
+  }
+
+  const occurrenceSelect = `SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct,
+      b.block_hash, b.source_sentence_id, b.source_text_sha, b.text AS block_text, p.version_name, p.title, p.short_title, p.tier, p.year, p.visibility,
+      (SELECT MIN(n.sentence_start) FROM occurrence n WHERE n.paper_id = o.paper_id AND n.block_key = o.block_key
+        AND n.sentence > o.sentence) AS next_start
+    FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key`
+
+  function withSentence(row, viewer) {
+    return {
+      paperId: row.paper_id, versionName: row.version_name, paperTitle: row.title, shortTitle: row.short_title,
+      tier: row.tier, year: row.year ?? null, visibility: row.visibility,
+      ...occurrenceRow(row, viewer),
+      sentenceText: sentenceFrom(row.block_text, row.sentence_start, row.next_start ?? undefined),
+    }
+  }
+
+  function listEntryOccurrences(entryId, options = {}) {
+    const { viewer, cursor, limit } = options
+    const { where, params } = entryFilters(entryId, options)
+    const size = pageSize(limit)
+    const offset = decodeCursor(cursor)
+    const total = q(`SELECT COUNT(*) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      AND p.status = 'indexed' WHERE ${where}`).get(...params).n
+    const items = q(`${occurrenceSelect} WHERE ${where}
+      ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
+        o.sentence, o.start_cp LIMIT ? OFFSET ?`).all(...params, size, offset).map(row => withSentence(row, viewer))
+    const base = entryFilters(entryId, { viewer })
+    const facet = column => Object.fromEntries(q(`SELECT ${column} AS k, COUNT(*) AS n FROM occurrence o
+      JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${base.where} AND o.ambiguous = 0
+      GROUP BY ${column}`).all(...base.params).filter(row => row.k !== null).map(row => [row.k, row.n]))
+    return {
+      total,
+      facets: { tier: facet('p.tier'), years: facet('p.year'), groupTypes: facet('o.group_type'),
+        senses: facet('o.sense_id'), roles: facet('o.role') },
+      items,
+      nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null,
+    }
+  }
+
+  function listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
+    const { where, params } = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
+    const groups = new Map()
+    for (const row of q(`${occurrenceSelect} WHERE ${where} AND o.ambiguous = 0
+      ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
+        o.sentence, o.start_cp`).iterate(...params)) {
+      const key = JSON.stringify([row.paper_id, row.group_id])
+      const group = groups.get(key)
+      if (group) {
+        group.hits++
+        if (group.snippetRole !== 'passage' && row.role === 'passage') {
+          group.snippet = sentenceFrom(row.block_text, row.sentence_start, row.next_start ?? undefined)
+          group.snippetRole = 'passage'
+        }
+        continue
+      }
+      groups.set(key, {
+        paperId: row.paper_id, paperTitle: row.title, shortTitle: row.short_title, year: row.year ?? null, tier: row.tier,
+        groupId: row.group_id, groupType: row.group_type, hits: 1, visibility: row.visibility,
+        snippet: sentenceFrom(row.block_text, row.sentence_start, row.next_start ?? undefined), snippetRole: row.role,
+      })
+    }
+    const items = [...groups.values()].slice(0, pageSize(limit, 100)).map(({ snippetRole, ...item }) => item)
+    return { total: groups.size, items }
+  }
+
+  function frequencyBoard({ viewer, sort = 'recent5', kind = null, entryIds = null, offset = 0, limit = 50 } = {}) {
+    const where = ['s.audience = ?']
+    const params = [audienceOf(viewer)]
+    if (kind === 'word' || kind === 'phrase') { where.push('e.kind = ?'); params.push(kind) }
+    if (Array.isArray(entryIds)) { where.push('s.entry_id IN (SELECT value FROM json_each(?))'); params.push(JSON.stringify(entryIds)) }
+    const order = { recent5: 's.gaokao_recent5 DESC, s.gaokao DESC, s.mock DESC', gaokao: 's.gaokao DESC, s.gaokao_recent5 DESC, s.mock DESC',
+      mock: 's.mock DESC, s.gaokao DESC' }[sort] ?? 's.gaokao_recent5 DESC, s.gaokao DESC, s.mock DESC'
+    const from = `FROM entry_stat s LEFT JOIN entry e ON e.entry_id = s.entry_id WHERE ${where.join(' AND ')}`
+    const total = q(`SELECT COUNT(*) AS n ${from}`).get(...params).n
+    const items = q(`SELECT s.*, e.kind, e.headword ${from} ORDER BY ${order}, s.entry_id LIMIT ? OFFSET ?`)
+      .all(...params, pageSize(limit), Math.max(0, Number.parseInt(offset, 10) || 0))
+      .map(row => ({ entryId: row.entry_id, headword: row.headword ?? null, kind: row.kind ?? null,
+        ...statOf(row, undefined), senses: undefined }))
+    return { total, asOf: meta('last_indexed_at'), items }
+  }
+
+  function indexedPapers() {
+    return new Map(q('SELECT * FROM paper_index').all().map(row => [row.paper_id, {
+      versionName: row.version_name, publicationDigest: row.publication_digest, visibility: row.visibility,
+      matcherVersion: row.matcher_version, status: row.status,
+    }]))
+  }
+
+  return {
+    get available() { return true },
+    get ready() { return meta('index_enabled') === '1' },
+    readOnly,
+    db,
+    meta,
+    setMeta: readOnly ? null : setMeta,
+    status() {
+      return {
+        ready: meta('index_enabled') === '1',
+        papers: q("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'indexed'").get().n,
+        failed: q("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'failed'").get().n,
+        occurrences: q('SELECT COUNT(*) AS n FROM occurrence').get().n,
+        matcherVersion: meta('matcher_version'),
+        asOf: meta('last_indexed_at'),
+      }
+    },
+    replacePaper, removePaper, markPaperFailed, recomputeStats, recomputeAllStats, writeSenseAnnotations, syncEntries,
+    indexedPapers, recentFrom,
+    listPaperOccurrences, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
+    close() { db.close() },
+  }
+}
+
+function blankStat() {
+  return { gaokao: 0, mock: 0, recent: 0, papers: new Set(), unassigned: { gaokao: 0, mock: 0 }, byYear: {},
+    byGroupType: {}, senses: new Map() }
+}
+
+function addToStat(stat, row, fromYear) {
+  const tier = row.tier === 'gaokao' ? 'gaokao' : 'mock'
+  stat[tier]++
+  stat.papers.add(row.paper_id)
+  if (!row.sense_id) stat.unassigned[tier]++
+  else {
+    if (!stat.senses.has(row.sense_id)) stat.senses.set(row.sense_id, { gaokao: 0, mock: 0 })
+    stat.senses.get(row.sense_id)[tier]++
+  }
+  if (tier !== 'gaokao') return
+  if (row.year) stat.byYear[row.year] = (stat.byYear[row.year] ?? 0) + 1
+  if (row.year && row.year >= fromYear) stat.recent++
+  stat.byGroupType[row.group_type] = (stat.byGroupType[row.group_type] ?? 0) + 1
+}
+
+// Before production backfill (Owner authorization) there is no file: every read is empty and
+// callers fall back to the dictionary data shipped in git.
+export function emptyOtterIndex(reason) {
+  const nothing = () => null
+  return {
+    available: false, ready: false, reason, readOnly: true, db: null,
+    status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, reason }),
+    listPaperOccurrences: nothing, getSentence: nothing, entryStats: () => ({}),
+    listEntryOccurrences: () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null }),
+    listEntryPassages: () => ({ total: 0, items: [] }),
+    frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),
+    indexedPapers: () => new Map(),
+    close() {},
+  }
+}

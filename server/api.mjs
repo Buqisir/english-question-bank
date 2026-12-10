@@ -42,6 +42,7 @@ import { createPaperBrowseOpenRoutes, PAPER_BROWSE_OPEN_PATH } from './paper-bro
 import { setPaperOpenVary } from './paper-browse/paperBrowseMedia.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
+import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
@@ -165,6 +166,7 @@ const sourceIntakeNotifier = createSourceIntakeNotifier()
 const singlePaperPromotionService = createPromotionWorkerService({
   getStore: getImportReviewStore,
   afterPublish() {
+    otterIndexService.schedule()
     similarQuestionsStore.invalidate()
     teachingFacetIndex.invalidate()
     paperSurfaceAnalysisAvailability.invalidate()
@@ -483,6 +485,10 @@ const paperDictionaryRuntime = createPaperDictionaryRuntime({
   sharedState: runtimeState(),
 })
 serverContext.paperDictionary = paperDictionaryRuntime
+// 獭獭词典出现索引：发布后对账（otter.sqlite 补录并启用之前不做任何事）。
+const otterIndexService = createOtterIndexService({ rootDir, openDatabase, paperAssetsDir })
+serverContext.otterIndex = otterIndexService.index
+otterIndexService.start()
 serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
   rootDir,
   loadCanonicalConsumption,

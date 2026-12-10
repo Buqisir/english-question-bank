@@ -1,0 +1,102 @@
+# 獭獭词典出现索引 · 数据接口 v1（第 1 期底座）
+
+维护：獭獭词典第 1 期（方案 https://claude.ai/artifact/Gunnt6MWPaAKJEmhRyYL6M ）。
+状态：2026-12-10 定稿 v1。字段只加不改；要改口径先找我。
+
+## 1. 文件与模块
+
+- 库文件：`data/paper-dictionary/otter.sqlite`（环境变量 `QUESTION_BANK_OTTER_INDEX_PATH` 可覆盖）。独立文件，不和题库库、用户库混。
+- 模块：`server/paper-dictionary/otterIndex.mjs`
+  - `openOtterIndex({ filePath, readOnly })` → `index`
+  - 运行时挂在 `context.otterIndex`。`index.ready === false`（生产补录之前）时所有读函数返回空结果，调用方要退回现有 git 数据或显示「暂无」。
+- 建索引：`server/paper-dictionary/otterIndexer.mjs` 的 `indexPaper(index, paper)`；发布、软发布、返修新版本、撤回、回滚之后由服务器后台对账自动调用。消费线程不用管写入。
+- 词条元数据（词头、kind、lists、义项顺序）仍取 `context.paperDictionary` 里的 otter 词条（git 里 entries/*.json），**义项顺序 = 词条 `senses` 数组顺序**，第一义项就是 `senses[0]`。
+
+## 2. viewer（可见范围）
+
+所有读函数都收 `{ viewer }`：
+- `viewer.staff`：true 才能看到软发布（staff）卷的行、句子和计数。用法同 `createPublicationReader` 的 staff 判定（owner 且 human 且非 agent）。
+- `viewer.answers`：true 才返回答案派生的数据（`role:'answer'` 的行、`isCorrect`）。由调用方按站内现有「谁能看答案」规则给。没给就当 false。**答案隔离是高风险项，别绕过。**
+
+## 3. 偏移口径（和现有 occurrences/*.ndjson 一致）
+
+- 一个 block = 一段正文 / 一个题干 / 一个选项 / 选项库一项 / 一个文字答案。
+- `sentence`：block 原文用 `shared/paper-selection/segmentation.mjs` 的 `splitSentences` 切句后的序号，**从 1 开始**。
+- `start`/`end`：**句内**偏移，单位是 code point（不是 UTF-16），相对句子起点（原文，未归一化）。
+- `sentenceStart`：句子在 block 原文里的 code point 起点。所以 block 内偏移 = `sentenceStart + start`。
+- `parts`：可分离短语的各段 `[[s,e],…]`，同样是句内 code point；单词为 null。
+- `blockHash`：`hashPhraseBlock(text)`。卷子出新版本后，前端/复习卡用它校验，对不上就退到段落级，不报错。
+- 稳定锚点（复习卡、跳转用）：`{ paperId, versionName, groupId, paragraphId|questionId, sentence, start, end, blockHash }`。
+
+## 4. 枚举
+
+- `tier`：`'gaokao' | 'mock'`（HTTP 对外可叫 real/mock，自己映射）。
+- `groupType`：`reading | cloze | grammarFill | sevenChoices | listening | writing | errorCorrection | other`（由 groupId 后缀推出）。
+- `blockKind`：`paragraph | stem | option | bank | answer | transcript`。transcript 是 listening-analysis-v1 里听力原文的一句，一句一个 block：`paragraphId` 放 segmentId，`sourceSentenceId` = 该句 id，`sourceTextSha` = 原文 en 的 UTF-8 sha256 前 16 位（与连读侧库 sentenceTextSha 同口径），locator = `listening:<segmentId>:<sentenceId>`。
+- `role`：`passage`（正文、听力原文）| `stem` | `option`（含选项库）| `answer`（文字答案，如语法填空答案词形）。
+- `senseSource`：`null`（未判义）| `legacy`（从 git 旧标注迁来）| `agent` | `neighbor` | `editor`。
+- `ambiguous`：一个词形对应多个词条时，每个候选各出一行，`ambiguous:true`，同一处的候选 `candidateGroup` 相同。**计数不算 ambiguous 行**，判义后定下的那一行变成普通行。
+
+## 5. 读函数
+
+```js
+index.status()
+// → { ready, papers, occurrences, matcherVersion, asOf }
+
+index.listPaperOccurrences(paperId, { viewer })
+// → null（未索引或无权看）| {
+//   paper: { paperId, versionName, tier, year, title, shortTitle, visibility },
+//   blocks: [{ blockKey, groupId, groupType, blockKind, paragraphId, questionId, optionLabel, text, blockHash }],
+//   rows: [{ entryId, senseId, senseSource, surface, blockKey, groupId, groupType, blockKind,
+//            paragraphId, questionId, optionLabel, sentence, sentenceStart, start, end, parts,
+//            role, isCorrect /* 仅 viewer.answers，选项行 true/false，其它 null */, ambiguous, candidateGroup }] }
+
+index.getSentence(paperId, blockKey, sentence)   // → 原句文本或 null（同样按 viewer 过滤：第 4 参 { viewer }）
+
+index.entryStats(entryIds, { viewer })
+// → { [entryId]: { gaokao, mock, gaokaoRecent5, papers, byYear: { 2024: n }, byGroupType: { reading: n },
+//                  senses: { [senseId]: { gaokao, mock } }, unassigned: { gaokao, mock } } }
+// byYear / byGroupType / gaokaoRecent5 只算真题（gaokao）；recent5 = 最近 5 个有真题的年份窗口：当年-4..当年。
+
+index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
+// → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },
+//     items: [{ paperId, versionName, paperTitle, shortTitle, tier, year, visibility, groupId, groupType, blockKind,
+//               paragraphId, questionId, optionLabel, sentence, sentenceStart, start, end, parts, surface,
+//               sentenceText, senseId, senseSource, role, blockHash }], nextCursor }
+// 排序：真题先，年份新的先，再按卷、block、句序。
+
+index.listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
+// → { items: [{ paperId, paperTitle, shortTitle, year, tier, groupId, groupType, hits, snippet, visibility }] }
+// 按题组去重，一组一行；snippet 是第一处命中的整句。
+
+index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'phrase'|null, entryIds, offset, limit })
+// → { total, asOf, items: [{ entryId, gaokao, gaokaoRecent5, mock, papers, byYear, byGroupType }] }
+// headword/kind/q 过滤由调用方用词条元数据做（q 搜索建议先用现有 otter search 得 entryIds 再传进来）。
+```
+
+需要别的聚合：可以在自己的模块里对 `index.db`（只读句柄）写只读 SQL，按第 6 节的表；**不要写库**。写回义项走第 7 节。
+
+## 6. 表（SQLite，表设计不用 SQLite 特有功能，以后可原样搬 Postgres）
+
+- `meta(key PK, value)`：`schema_version`、`index_enabled`、`matcher_version`
+- `paper_index(paper_id PK, version_name, publication_digest, visibility, tier, year, title, short_title, matcher_version, indexed_at, status, error)`
+- `block(paper_id, block_key, group_id, group_type, block_kind, paragraph_id, question_id, option_label, is_correct, text, block_hash, PK(paper_id, block_key))`
+- `entry(entry_id PK, kind, headword, lists_json, out_of_syllabus, data_version)`：从 git 词条同步的匹配用元数据（看板按 kind、headword 用）
+- `occurrence(id PK, paper_id, block_key, sentence, sentence_start, start, end, surface, entry_id, sense_id, sense_source, role, ambiguous, candidate_group, parts_json)`；索引 `(entry_id, paper_id)`、`(paper_id)`
+- `sense_annotation(paper_id, group_id, locator, sentence, start, end, entry_id, block_hash, sense_id, source, rule_version, annotated_at)`：判义结果，按锚点存，**重建索引不丢**；建索引时按锚点 + blockHash 套回 occurrence。
+- `entry_stat(entry_id, audience 'public'|'all', gaokao, mock, gaokao_recent5, papers, unassigned_gaokao, unassigned_mock, by_year_json, by_group_type_json, PK(entry_id, audience))`
+- `sense_stat(sense_id, audience, gaokao, mock, PK(sense_id, audience))`
+- 预留（本期建表、先不写数据）：`sense_gloss(sense_id, lang, gloss, short_gloss, source, review_status, version, PK(sense_id, lang))`（lang 用 BCP-47，zh-Hans 起步）、`sense_pin(sense_id, paper_id, block_key, sentence)`、`stray_word(paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface, fold, lemma)`（不在任何词条里的词，本期就写数据；lemma 由超纲词线程的归并函数填，可空）、`extra_entry(entry_id PK 'x:<lemma>', lemma, source, data_json, version, updated_at)`（超纲词条，判义/超纲线程写）。
+- block 另有 `ordinal`（卷内顺序）、`locator`、`source_sentence_id`、`source_text_sha` 列；occurrence 另有 `group_id`、`group_type`、`ordinal` 冗余列，表里偏移列名是 `start_cp`/`end_cp`。
+
+## 7. 写入（只给判义 / 超纲线程）
+
+`index.writeSenseAnnotations(rows, { source, ruleVersion })`，每行 `{ paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }`（blockKey 取自 listPaperOccurrences；也可用 `groupId + locator` 代替 blockKey）。blockHash 对不上的行拒收，返回 `{ accepted, rejected:[{row, reason}], touched }`。歧义组里一行定案后，同组其它候选删除、定下的行开始计数。写完对受影响词条增量重算计数。HTTP 写回接口（导题账号专用）由「提速判义并收录超纲词」线程在此函数上建。
+
+## 8. 写入时机与上线
+
+- 服务进程 `server/paper-dictionary/otterService.mjs`：发布、软发布、返修新版本、回滚后（afterPublish）几秒内对账，另外每 5 分钟对账一次（撤回等不走 afterPublish 的变化也在 5 分钟内跟上）。新卷、换版本、换可见范围、匹配规则或词条形态变了的卷整份重建；不再是当前发布的卷删除；按受影响词条增量重算。一次只建一份卷，卷与卷之间停 300 ms。失败只记日志和 `paper_index.status='failed'`，不影响发布。
+- 文件不存在或 `index_enabled` 不是 1 时什么都不做，读函数返回空（`ready=false`）。
+- 旧卷补录：`scripts/paper-dictionary/otter-index/backfill.mjs`，演练 `--out <临时文件>`（不启用），正式 `--enable`（生产库写入，要 Owner 单独授权）。git 里已判义的 33.4 万行迁成 `sense_annotation`（source=legacy）。
+- 本地开发：`node scripts/paper-dictionary/otter-index/build-local.mjs --out <文件>` 用仓库里的样卷造库。
+- 环境变量：`QUESTION_BANK_OTTER_INDEX_PATH`（库路径），`QUESTION_BANK_OTTER_INDEX_ENABLED=0`（关掉服务端对账和读）。

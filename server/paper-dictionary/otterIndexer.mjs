@@ -1,0 +1,160 @@
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
+import { isStandardSearchForm } from './store.mjs'
+import { blocksOf, matcher, phraseWinners } from './otterMatch.mjs'
+import { shortPaperTitle } from './otter.mjs'
+
+// 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置。
+export const OTTER_MATCHER_VERSION = 'otter-match-1'
+
+// 只读词条里影响匹配的字段（不含释义、例句、计数），重建索引用。
+export function readMatchEntries(rootDir) {
+  const dir = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'entries')
+  const entries = new Map()
+  let names = []
+  try { names = readdirSync(dir).filter(name => name.endsWith('.json')).sort() } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  for (const name of names) {
+    const { entryId, kind, headword, variants = [], forms = [], lists = [], pattern = null, version = 0 } =
+      JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
+    entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, pattern, version,
+      forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
+  }
+  return entries
+}
+
+// Entry edits that change forms, patterns or lists change what matches, so they are part of the version.
+export function matcherVersionFor(entries) {
+  const hash = createHash('sha256')
+  for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
+    hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.pattern,
+      entry.forms.map(form => form.form)]))
+  }
+  return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
+}
+
+export function groupTypeOf(group) {
+  const id = String(group.groupId ?? '')
+  const type = String(group.groupType ?? '')
+  const tail = `${type} ${id.split(/[:]/u).at(-1)}`
+  if (/error-correction/u.test(id)) return 'errorCorrection'
+  if (/listening/u.test(tail)) return 'listening'
+  if (/grammar-fill|grammar_fill|grammarFill/u.test(tail)) return 'grammarFill'
+  if (/seven-choices|seven_choices|sevenChoices/u.test(tail)) return 'sevenChoices'
+  if (/cloze/u.test(tail)) return 'cloze'
+  if (/reading/u.test(tail)) return 'reading'
+  if (/writing/u.test(tail)) return 'writing'
+  return 'other'
+}
+
+export function paperYearOf(paperId, title, metaYear) {
+  const year = Number(metaYear)
+  if (Number.isInteger(year) && year >= 1990 && year <= 2100) return year
+  const fromId = /-(20\d\d)(?=-|$)/u.exec(paperId)?.[1]
+  if (fromId) return Number(fromId)
+  const fromTitle = String(title ?? '').normalize('NFKC').match(/(20\d\d)\s*(?:届|年|学年)/u)?.[1]
+  return fromTitle ? Number(fromTitle) : null
+}
+
+export const sentenceTextSha = text => createHash('sha256').update(String(text), 'utf8').digest('hex').slice(0, 16)
+
+function blockParts(block) {
+  const id = String(block.id)
+  if (block.kind === 'paragraph') return { paragraphId: id }
+  if (block.kind === 'bank') return { optionLabel: block.locator.optionBank }
+  if (block.kind === 'option') return { questionId: id.split('#option=')[0], optionLabel: block.locator.option }
+  if (block.kind === 'answer') return { questionId: id.replace(/#answer$/u, '') }
+  return { questionId: id }
+}
+
+// Listening transcript sentences (listening-analysis-v1) become one block each, so the
+// listening-notebook and connected-speech layers can join by sentence id and text sha.
+function transcriptBlocks(paper) {
+  const materials = Object.entries(paper.listeningAnalysis?.materials ?? {})
+  if (!materials.length) return []
+  const groupOfQuestion = new Map()
+  for (const group of paper.groups) {
+    for (const question of group.questions ?? []) {
+      groupOfQuestion.set(question.questionId, group)
+      const number = question.number ?? question.questionNo
+      if (number !== undefined) groupOfQuestion.set(`question:listening:${number}`, group)
+    }
+  }
+  const blocks = []
+  for (const [segmentId, material] of materials) {
+    const group = (material.questionIds ?? []).map(id => groupOfQuestion.get(id)).find(Boolean)
+    if (!group) continue
+    for (const sentence of material.sentences ?? []) {
+      if (typeof sentence?.en !== 'string' || !sentence.en.trim() || sentence.id === undefined) continue
+      blocks.push({ kind: 'transcript', raw: sentence.en, hash: hashPhraseBlock(sentence.en), groupId: group.groupId,
+        id: `listening:${segmentId}:${sentence.id}`, locator: { transcript: sentence.id }, segmentId,
+        sourceSentenceId: String(sentence.id), sourceTextSha: sentenceTextSha(sentence.en), group })
+    }
+  }
+  return blocks
+}
+
+// paper: { paperId, title, groups (agent paper detail groups), listeningAnalysis?, versionName,
+// publicationDigest, visibility, tier, year }. Returns rows ready for index.replacePaper.
+export function buildPaperIndex(paper, { match, lemmatize = null }) {
+  const groups = new Map(paper.groups.map(group => [group.groupId, group]))
+  const sourceBlocks = [
+    ...Object.entries(blocksOf(paper, { answers: true })).map(([blockKey, block]) => ({ ...block, blockKey })),
+    ...transcriptBlocks(paper).map(block => ({ ...block, blockKey: JSON.stringify([block.groupId, 'transcript', block.id]) })),
+  ]
+  const blocks = []
+  const rows = []
+  const strays = []
+  for (const [ordinal, block] of sourceBlocks.entries()) {
+    const group = groups.get(block.groupId) ?? block.group ?? { groupId: block.groupId }
+    blocks.push({
+      blockKey: block.blockKey, ordinal, groupId: block.groupId, groupType: groupTypeOf(group), blockKind: block.kind,
+      locator: String(block.id), ...blockParts(block), isCorrect: block.correct ?? null, text: block.raw,
+      blockHash: block.hash, sourceSentenceId: block.sourceSentenceId ?? null, sourceTextSha: block.sourceTextSha ?? null,
+      ...(block.kind === 'transcript' ? { paragraphId: block.segmentId } : {}),
+    })
+    const matched = match(paper.paperId, block)
+    const words = matched.filter(row => !isPhrase(row, match))
+    const phrases = phraseWinners(matched.filter(row => isPhrase(row, match)))
+    for (const row of [...words, ...phrases]) {
+      rows.push({ blockKey: block.blockKey, sentence: row.sentence, sentenceStart: row.sentenceStart, start: row.start,
+        end: row.end, surface: row.surface, entryId: row.entryId, parts: row.parts ?? null, ambiguous: Boolean(row.ambiguous) })
+    }
+    for (const stray of matched.strays ?? []) {
+      strays.push({ ...stray, blockKey: block.blockKey, lemma: lemmatize ? lemmatize(stray.fold) ?? null : null })
+    }
+  }
+  return { blocks, rows, strays }
+}
+
+const isPhrase = (row, match) => match.phraseIds.has(row.entryId)
+
+export function createIndexMatcher(entries) {
+  const match = matcher(entries, { ambiguous: true, strays: true })
+  match.phraseIds = new Set([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.entryId))
+  return match
+}
+
+export function paperIndexMeta(paper, matcherVersion) {
+  const year = paperYearOf(paper.paperId, paper.title, paper.year)
+  return {
+    paperId: paper.paperId, versionName: paper.versionName, publicationDigest: paper.publicationDigest,
+    visibility: paper.visibility === 'public' ? 'public' : 'staff', tier: paper.tier === 'gaokao' ? 'gaokao' : 'mock',
+    year, title: paper.title ?? paper.paperId, shortTitle: shortPaperTitle(paper.paperId, paper.title ?? paper.paperId),
+    matcherVersion,
+  }
+}
+
+export function indexPaper(index, paper, { match, matcherVersion, lemmatize = null, recompute = true }) {
+  const meta = paperIndexMeta(paper, matcherVersion)
+  try {
+    const { blocks, rows, strays } = buildPaperIndex(paper, { match, lemmatize })
+    return { paperId: paper.paperId, ...index.replacePaper(meta, blocks, rows, strays, { recompute }) }
+  } catch (error) {
+    index.markPaperFailed(meta, error)
+    throw error
+  }
+}

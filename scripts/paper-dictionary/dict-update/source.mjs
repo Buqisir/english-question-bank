@@ -5,59 +5,13 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { createGunzip } from 'node:zlib'
-import { hashPhraseBlock } from '../../../shared/paper-dictionary/phraseOccurrence.mjs'
-import { inlineText } from '../../../server/agent-api/agentPassage.mjs'
+export { blocksOf } from '../../../server/paper-dictionary/otterMatch.mjs'
 
 export const json = path => JSON.parse(readFileSync(path, 'utf8'))
 export const ndjson = text => text.split('\n').filter(line => line.trim()).map(JSON.parse)
 export const tierOf = paper => ({ real: 'gaokao', mock: 'mock' })[paper.type]
 export const rowLocator = row => JSON.stringify([row.groupId, row.paragraphId ?? row.questionId])
 export const validPaperId = id => /^paper-[a-zA-Z0-9-]+$/u.test(id)
-export function blocksOf(paper) {
-  const blocks = {}
-  for (const group of paper.groups) {
-    const { groupId } = group
-    const add = (kind, id, locator, raw, stableId = id) => {
-      if (typeof raw !== 'string' || !raw.trim()) return
-      const hash = hashPhraseBlock(raw)
-      const key = JSON.stringify([groupId, kind, stableId])
-      assert(!blocks[key], `块 ID 重复 ${paper.paperId} ${key}`)
-      const rawHash = createHash('sha256').update(raw).digest('hex')
-      blocks[key] = { kind, raw, hash, rawHash, locator, groupId, id }
-    }
-    group.passage?.paragraphs?.forEach((p, index) =>
-      add('paragraph', p.paragraphId ?? p.blockId ?? `paragraph:${index + 1}`,
-        { paragraph: index + 1 }, p.text ?? inlineText(p.nodes)))
-    for (const q of group.questions ?? []) {
-      const number = q.number ?? q.questionNo
-      const id = q.questionId ?? `question:${number}`
-      add('stem', id, { question: number }, q.stem)
-      const duplicates = new Map()
-      for (const o of group.optionBank?.length ? [] : q.options ?? []) {
-        const text = o.content ?? o.text
-        if (typeof text !== 'string' || !text.trim()) continue
-        const hash = hashPhraseBlock(text)
-        const ordinal = duplicates.get(hash) ?? 0
-        duplicates.set(hash, ordinal + 1)
-        add('option', `${id}#option=${o.label}`, { question: number, option: o.label }, text,
-          o.optionId && o.optionId !== `option:${id}:${o.label}` ? o.optionId : `${id}:${hash}:${ordinal}`)
-      }
-    }
-    const shared = new Set()
-    for (const o of group.optionBank ?? []) {
-      const text = o.text ?? o.content
-      if (typeof text !== 'string' || !text.trim()) continue
-      const stable = o.optionId && o.optionId !== `option:${o.label}` ? o.optionId : hashPhraseBlock(text)
-      if (shared.has(stable)) continue
-      shared.add(stable)
-      add('bank', `option-bank:${o.label}`, { optionBank: o.label }, text, stable)
-      blocks[JSON.stringify([groupId, 'bank', stable])].aliases = (group.questions ?? []).map(q =>
-        `${q.questionId ?? `question:${q.number ?? q.questionNo}`}#option=${o.label}`)
-    }
-  }
-  return blocks
-}
-
 export async function readLegacy(directory, candidates, entries) {
   const wordIds = new Map([...entries.values()].filter(e => e.kind !== 'phrase')
     .map(e => [e.headword, e.entryId]))

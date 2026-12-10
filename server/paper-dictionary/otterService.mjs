@@ -1,0 +1,227 @@
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { agentPaperDetail } from '../agent-api/agentCatalog.mjs'
+import { publishedAgentSource } from '../agent-api/agentSources.mjs'
+import { withPublicationReader } from '../paper-canonical/visibility.mjs'
+import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
+import { emptyOtterIndex, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
+import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from './otterIndexer.mjs'
+
+// 卷子发布（软发布、硬发布、返修新版本、回滚）后，以及每 5 分钟，服务器把 otter.sqlite 和当前发布对账：
+// 新卷、换了版本或可见范围的卷整份重建，撤下的卷删掉，按受影响的词条增量重算计数。
+// 词典库还没补录（文件不存在或 index_enabled 不是 1）时什么也不做；补录要 Owner 授权（AGENTS.md）。
+// 建索引失败只记日志和 paper_index.status，不影响发布。
+const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'getSentence', 'entryStats', 'listEntryOccurrences',
+  'listEntryPassages', 'frequencyBoard']
+const STAFF_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
+const SOURCE_TYPES = { '真题': 'gaokao', '高考真题': 'gaokao', real: 'gaokao', real_exam: 'gaokao',
+  '模拟题': 'mock', '模拟': 'mock', mock: 'mock', mock_exam: 'mock' }
+const BULK_THRESHOLD = 20
+
+function readJson(file) {
+  try { return JSON.parse(readFileSync(file, 'utf8')) } catch { return null }
+}
+
+export function readScopeExclusions(rootDir) {
+  const scope = readJson(path.join(rootDir, 'scripts', 'paper-dictionary', 'dict-update', 'scope.json'))
+  const include = new Set(scope?.include ?? [])
+  return new Set((scope?.exclude ?? []).filter(id => !include.has(id)))
+}
+
+export function listCurrentPublications(openDatabase) {
+  const db = openDatabase({ readOnly: true })
+  try {
+    if (!db.prepare("SELECT name FROM sqlite_master WHERE name = 'canonical_paper_publications'").get()) return []
+    const columns = new Set(db.prepare('PRAGMA table_info(canonical_paper_publications)').all().map(column => column.name))
+    const visibility = columns.has('visibility') ? 'visibility' : "'public' AS visibility"
+    return db.prepare(`SELECT paper_id, version_name, publication_digest, ${visibility}
+      FROM canonical_paper_publications WHERE is_current = 1`).all()
+      .filter(row => row.visibility === 'public' || row.visibility === 'staff')
+  } finally { db.close() }
+}
+
+function tierFor(paperId, sourceType) {
+  if (SOURCE_TYPES[sourceType]) return SOURCE_TYPES[sourceType]
+  if (/^paper-(gaokao-)?\d{4}-/u.test(paperId)) return 'gaokao'
+  return 'mock'
+}
+
+// The same projection the dictionary tool read through the Agent API (view=dictionary), so the
+// locators of the occurrence rows and the sense annotations kept from git agree.
+export async function loadPaperForIndex({ openDatabase, paperAssetsDir }, ref) {
+  return withPublicationReader(STAFF_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, () => {
+    const db = openDatabase({ readOnly: true })
+    try {
+      const [entry] = listCanonicalPaperCatalog({ db, rootDir: paperAssetsDir, paperId: ref.paper_id })
+      if (!entry || entry.versionName !== ref.version_name || entry.publicationDigest !== ref.publication_digest) return null
+      const { baseDir } = resolvePaperAssetReadPaths(paperAssetsDir, ref.paper_id, entry.versionName)
+      const meta = readJson(path.join(baseDir, 'import-meta.json'))?.paper ?? null
+      let sourceType = meta?.sourceType
+      if (!sourceType && db.prepare("SELECT name FROM sqlite_master WHERE name = 'sources'").get()) {
+        const rows = db.prepare('SELECT DISTINCT source_type FROM sources WHERE file_ref = ?')
+          .all(`paper-assets/${ref.paper_id}/latest/paper-asset.json`)
+        if (rows.length === 1) sourceType = rows[0].source_type
+      }
+      const title = meta?.paperName || entry.asset.paper?.title || ref.paper_id
+      const detail = agentPaperDetail({ paperId: ref.paper_id, title, asset: entry.asset, groupIds: entry.groupIds,
+        readSource: () => publishedAgentSource(baseDir, entry.publicationDigest) })
+      const analysis = readJson(path.join(baseDir, 'analyses', 'listening-analysis-v1.json'))
+      return {
+        paperId: ref.paper_id, title, groups: detail.groups, versionName: entry.versionName,
+        publicationDigest: entry.publicationDigest, visibility: ref.visibility, tier: tierFor(ref.paper_id, sourceType),
+        year: meta?.year ?? null, listeningAnalysis: analysis?.paperId === ref.paper_id ? analysis : null,
+      }
+    } finally { db.close() }
+  })
+}
+
+export function createOtterIndexService({
+  rootDir, openDatabase, paperAssetsDir, env = process.env, logger = console, pauseMs = 300,
+  intervalMs = 5 * 60_000, loadPaper = loadPaperForIndex, entries: givenEntries = null,
+  // Only the backfill script: it fills a file that is not enabled yet, then enables it.
+  ignoreEnabled = false,
+}) {
+  const filePath = otterIndexPath(rootDir, env)
+  const disabled = ['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_INDEX_ENABLED ?? '').toLowerCase())
+  let index = null
+  let entries = givenEntries
+  let running = null
+  let again = false
+  let timer = null
+  let interval = null
+
+  let checkedAt = -Infinity
+  function current() {
+    if (index || disabled) return index
+    // Until the backfill creates and enables the file, look again at most every 30 seconds.
+    if (Date.now() - checkedAt < 30_000) return null
+    checkedAt = Date.now()
+    if (!existsSync(filePath)) return null
+    const opened = openOtterIndex({ filePath })
+    if (!opened.ready && !ignoreEnabled) {
+      opened.close()
+      return null
+    }
+    index = opened
+    return index
+  }
+
+  function matchEntries() {
+    // Entry files change only with a deployment, which restarts the process.
+    entries ??= readMatchEntries(rootDir)
+    return entries
+  }
+
+  async function recomputeInChunks(target, ids) {
+    for (let at = 0; at < ids.length; at += 200) {
+      target.recomputeStats(ids.slice(at, at + 200))
+      await sleep(0)
+    }
+  }
+
+  async function reconcile({ only = null } = {}) {
+    checkedAt = -Infinity
+    const target = current()
+    if (!target) return { skipped: disabled ? 'disabled' : 'not-ready' }
+    const all = matchEntries()
+    const matcherVersion = matcherVersionFor(all)
+    if (target.meta('matcher_version') !== matcherVersion) {
+      target.syncEntries(all)
+      target.setMeta('matcher_version', matcherVersion)
+    }
+    const excluded = readScopeExclusions(rootDir)
+    const refs = listCurrentPublications(openDatabase).filter(ref => !excluded.has(ref.paper_id))
+    const live = new Set(refs.map(ref => ref.paper_id))
+    const indexed = target.indexedPapers()
+    const removed = [...indexed.keys()].filter(id => !live.has(id) && (!only || only.has(id)))
+    for (const paperId of removed) target.removePaper(paperId)
+    const todo = refs.filter(ref => {
+      if (only && !only.has(ref.paper_id)) return false
+      const have = indexed.get(ref.paper_id)
+      const same = have && have.versionName === ref.version_name && have.publicationDigest === ref.publication_digest
+        && have.matcherVersion === matcherVersion
+      return !same || have.visibility !== ref.visibility
+    })
+    const bulk = todo.length > BULK_THRESHOLD
+    const match = todo.length ? createIndexMatcher(all) : null
+    const result = { indexed: 0, removed: removed.length, failed: 0, skipped: 0 }
+    for (const ref of todo) {
+      try {
+        const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref)
+        if (!paper) { result.skipped++; continue }
+        indexPaper(target, paper, { match, matcherVersion, recompute: !bulk })
+        result.indexed++
+      } catch (error) {
+        result.failed++
+        logger.warn?.(`[otter-index] ${ref.paper_id} ${ref.version_name}: ${error.message}`)
+      }
+      await sleep(pauseMs)
+    }
+    const yearChanged = Number(target.meta('stats_from_year')) !== target.recentFrom()
+    if (bulk || yearChanged) {
+      await recomputeInChunks(target, target.db.prepare('SELECT DISTINCT entry_id FROM occurrence').all().map(r => r.entry_id))
+      target.setMeta('stats_from_year', target.recentFrom())
+    }
+    if (result.indexed || result.removed || result.failed) logger.info?.(`[otter-index] ${JSON.stringify(result)}`)
+    return result
+  }
+
+  function run(options) {
+    if (running) {
+      again = true
+      return running
+    }
+    running = reconcile(options)
+      .catch(error => {
+        logger.warn?.(`[otter-index] reconcile failed: ${error.message}`)
+        return { error: error.message }
+      })
+      .finally(() => {
+        running = null
+        if (again) {
+          again = false
+          schedule(1000)
+        }
+      })
+    return running
+  }
+
+  function schedule(delayMs = 5000) {
+    if (disabled) return
+    clearTimeout(timer)
+    timer = setTimeout(() => run(), delayMs)
+    timer.unref?.()
+  }
+
+  const facade = Object.fromEntries(READ_FUNCTIONS.map(name => [name, (...args) => {
+    const target = current() ?? emptyOtterIndex(disabled ? 'disabled' : 'not-ready')
+    return target[name](...args)
+  }]))
+  Object.defineProperty(facade, 'ready', { get: () => Boolean(current()?.ready) })
+  Object.defineProperty(facade, 'db', { get: () => current()?.db ?? null })
+  facade.writeSenseAnnotations = (rows, options) => {
+    const target = current()
+    if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+    return target.writeSenseAnnotations(rows, options)
+  }
+
+  return {
+    index: facade,
+    schedule,
+    reconcile: run,
+    start({ firstDelayMs = 60_000 } = {}) {
+      if (disabled) return
+      schedule(firstDelayMs)
+      interval = setInterval(() => run(), intervalMs)
+      interval.unref?.()
+    },
+    stop() {
+      clearTimeout(timer)
+      clearInterval(interval)
+      index?.close()
+      index = null
+    },
+  }
+}

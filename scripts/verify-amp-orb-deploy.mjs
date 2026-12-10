@@ -5463,6 +5463,9 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   'server/paper-translation/usageLedger.mjs',
   // B4: host-wide short-lived coordination state (runtime-state.sqlite), rows expire in minutes.
   'server/runtimeState.mjs',
+  // Otter dictionary index (otter.sqlite, 2026-12-10): rebuilt from published papers; sense
+  // annotations also stay in git until the backfill is verified.
+  'server/paper-dictionary/otterIndex.mjs',
 ])
 const schemaModules = execFileSync('git', ['-C', ROOT, 'grep', '-lE',
   'CREATE (TABLE|INDEX|UNIQUE INDEX|TRIGGER|VIEW)|ALTER TABLE|PRAGMA user_version *=', '--', 'server/*.mjs'],
