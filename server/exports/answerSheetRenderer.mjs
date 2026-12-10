@@ -16,13 +16,10 @@ import { embeddedPaperFontCss, setPaperContent } from '../paper-fonts.mjs'
 const esc = value => String(value ?? '')
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-const HEADER_HEIGHT = 37
 const BANNER_HEIGHT = 6
 const BLOCK_GAP = 2.5
-const BOX_PAD = 3
 const SECTION_TITLE = 7
 const NUMBER_WIDTH = 6.5
-const MIN_ZONE = 18
 const MIN_SPLIT_LINES = 3
 
 const NOTICES = [
@@ -41,7 +38,8 @@ function chunk(items, size) {
 }
 
 // 全国式: listening in its own band; the rest in five-question groups, four
-// groups to a band. 广东式: columns of at most nine, 七选五 starts a column.
+// groups to a band. 广东式: columns of at most nine, and each 大题 (reading,
+// 七选五, 完形 …) starts its own column.
 function choiceGeometry(model, layout) {
   const bubble = layout.choiceBubble
   const columnWidth = group => NUMBER_WIDTH + Math.max(...group.map(choice => choice.options.length)) * (bubble.width + bubble.gap)
@@ -51,13 +49,13 @@ function choiceGeometry(model, layout) {
     const bands = [...chunk(chunk(listening, layout.choiceGroupSize), layout.choiceGroupsPerBand),
       ...chunk(chunk(rest, layout.choiceGroupSize), layout.choiceGroupsPerBand)]
     const rows = bands.reduce((sum, band) => sum + Math.max(...band.map(group => group.length)), 0)
-    return { bands, rows, height: rows * layout.choiceRowPitch + Math.max(0, bands.length - 1) * layout.choiceBandGap + 2 * BOX_PAD, columnWidth }
+    return { bands, rows, height: rows * layout.choiceRowPitch + Math.max(0, bands.length - 1) * layout.choiceBandGap + 2 * layout.boxPad, columnWidth }
   }
   const columns = []
   let current = []
   for (const choice of model.choices) {
-    const startsSeven = choice.kind === 'sevenChoices' && current.length && current.at(-1).kind !== 'sevenChoices'
-    if (current.length === layout.choiceColumnSize || startsSeven) {
+    const newSection = current.length && current.at(-1).kind !== choice.kind
+    if (current.length === layout.choiceColumnSize || newSection) {
       columns.push(current)
       current = []
     }
@@ -65,7 +63,7 @@ function choiceGeometry(model, layout) {
   }
   if (current.length) columns.push(current)
   const rows = Math.max(0, ...columns.map(column => column.length))
-  return { columns, rows, height: rows * layout.choiceRowPitch + 2 * BOX_PAD, columnWidth }
+  return { columns, rows, height: rows * layout.choiceRowPitch + 2 * layout.boxPad, columnWidth }
 }
 
 function choiceRow(choice, layout) {
@@ -80,7 +78,7 @@ function renderChoices(geometry, layout) {
     ? geometry.bands.map((band, index) => `<div class="choice-band"${index ? ` style="margin-top:${layout.choiceBandGap}mm"` : ''}>${band.map(group).join('')}</div>`).join('')
     : `<div class="choice-band" style="gap:${layout.choiceColumnGap}mm">${geometry.columns.map(group).join('')}</div>`
   const bars = Array.from({ length: geometry.rows }, (_, index) =>
-    `<i class="sync" style="top:${BOX_PAD + (index + 0.5) * layout.choiceRowPitch - 0.6}mm"></i>`).join('')
+    `<i class="sync" style="top:${layout.boxPad + (index + 0.5) * layout.choiceRowPitch - 0.6}mm"></i>`).join('')
   return `<section class="box choices" style="height:${geometry.height}mm">
     <div class="choice-label">选择题</div><div class="choice-body">${body}</div>
     <div class="sync-col left">${bars}</div>${layout.id === 'guangdong' ? `<div class="sync-col right">${bars}</div>` : ''}
@@ -95,8 +93,8 @@ function blankRows(numbers, layout) {
   return chunk(numbers, layout.grammarFillPerRow)
 }
 
-function writingRows(section, layout, scale) {
-  const pitch = Math.round((section.kind === 'continuation' ? layout.continuationLinePitch : layout.applicationLinePitch) * scale * 10) / 10
+function writingRows(section, layout) {
+  const pitch = layout.linePitch
   const rows = []
   if (section.kind === 'continuation') {
     section.starters.forEach((starter, paragraph) => {
@@ -121,21 +119,28 @@ function sectionLabel(index, total) {
   return `写作 第${['一', '二', '三', '四'][index] || index + 1}节`
 }
 
-// Pack at full line pitch; when that needs more than two pages, shrink the
-// writing lines a step at a time (layout.writingScales) before giving in.
+const BASE = Object.freeze({ boxPad: 3, headerHeight: 37 })
+
+// Fit two faces without dropping a line: first at full pitch, then with the
+// non-writing parts compacted (layout.compact), then each narrower writing
+// pitch in layout.linePitchSteps. The result records which step it took
+// (`fit`), so a sheet can be traced later.
 export function packAnswerSheet(model) {
-  const layout = ANSWER_SHEET_LAYOUTS[model.layout]
+  const base = ANSWER_SHEET_LAYOUTS[model.layout]
+  const attempts = [{ compact: false, linePitch: base.linePitchSteps[0] }]
+  if (base.compact) for (const linePitch of base.linePitchSteps) attempts.push({ compact: true, linePitch })
   let packed
-  for (const scale of layout.writingScales) {
-    packed = packAtScale(model, layout, scale)
-    if (packed.pages.length <= layout.maxPages) break
+  for (const fit of attempts) {
+    const layout = { ...base, ...BASE, ...(fit.compact ? base.compact : {}), linePitch: fit.linePitch }
+    packed = { ...packPages(model, layout), fit }
+    if (packed.pages.length <= base.maxPages) break
   }
   return packed
 }
 
-function packAtScale(model, layout, scale) {
+function packPages(model, layout) {
   const pageHeight = layout.contentBottom - layout.contentTop
-  const pages = [{ blocks: [], used: HEADER_HEIGHT }]
+  const pages = [{ blocks: [], used: layout.headerHeight }]
   const page = () => pages.at(-1)
   const room = () => pageHeight - page().used
   const place = (block) => {
@@ -153,21 +158,21 @@ function packAtScale(model, layout, scale) {
   place({ kind: 'banner', height: BANNER_HEIGHT })
   if (model.blanks.length) {
     const rows = blankRows(model.blanks, layout)
-    place({ kind: 'blanks', rows, height: rows.length * layout.grammarFillRowPitch + 2 * BOX_PAD })
+    place({ kind: 'blanks', rows, height: rows.length * layout.grammarFillRowPitch + 2 * layout.boxPad })
   }
   const fallbackGroups = [...new Set(model.fallbacks.map(item => item.title))]
   for (const title of fallbackGroups) {
     const numbers = model.fallbacks.filter(item => item.title === title).map(item => item.number)
     const rows = blankRows(numbers, layout)
-    place({ kind: 'blanks', title, rows, height: SECTION_TITLE + rows.length * layout.grammarFillRowPitch + 2 * BOX_PAD })
+    place({ kind: 'blanks', title, rows, height: SECTION_TITLE + rows.length * layout.grammarFillRowPitch + 2 * layout.boxPad })
   }
 
   model.writing.forEach((section, index) => {
     const label = sectionLabel(index, model.writing.length)
-    let rows = writingRows(section, layout, scale)
+    let rows = writingRows(section, layout)
     let continued = false
     while (rows.length) {
-      const frame = SECTION_TITLE + 2 * BOX_PAD + (page().blocks.length ? BLOCK_GAP : 0)
+      const frame = SECTION_TITLE + 2 * layout.boxPad + (page().blocks.length ? BLOCK_GAP : 0)
       let space = room() - frame
       const taken = []
       while (rows.length && rowHeight(rows[0]) <= space) {
@@ -190,29 +195,23 @@ function packAtScale(model, layout, scale) {
         pages.push({ blocks: [], used: 0 })
         continue
       }
-      const height = SECTION_TITLE + 2 * BOX_PAD + taken.reduce((sum, row) => sum + rowHeight(row), 0)
+      const height = SECTION_TITLE + 2 * layout.boxPad + taken.reduce((sum, row) => sum + rowHeight(row), 0)
       place({ kind: 'writing', label: continued ? `${label}（续）` : label, section, rows: taken, height })
       continued = true
       if (rows.length) pages.push({ blocks: [], used: 0 })
     }
   })
 
-  // The unused part of the last page becomes a 「请勿作答」 zone just before
-  // its final block, as on the Guangdong sheet.
-  const last = page()
-  const spare = room() - BLOCK_GAP
-  if (pages.length > 1 && spare >= MIN_ZONE && last.blocks.length) {
-    last.blocks.splice(last.blocks.length - 1, 0, { kind: 'zone', height: spare })
-    last.used += spare + BLOCK_GAP
-  }
-  return { layout, pages, scale }
+  // Unused space stays blank: no grey 「请勿作答」 block (it costs ink when
+  // teachers print it themselves; planning thread 2026-12-10).
+  return { layout, pages }
 }
 
 // ── Drawing ──────────────────────────────────────────────────────────────
 
-function renderHeader(model) {
+function renderHeader(model, layout) {
   const grid = count => `<span class="grid">${'<i></i>'.repeat(count)}</span>`
-  return `<header class="sheet-head" style="height:${HEADER_HEIGHT}mm">
+  return `<header class="sheet-head" style="height:${layout.headerHeight}mm">
     <h1><span class="paper-name">${esc(model.title)}</span><span class="sheet-name">英语答题卡</span></h1>
     <div class="info">
       <div class="notice"><b>注意事项</b><ol>${NOTICES.map(item => `<li>${esc(item)}</li>`).join('')}</ol>
@@ -239,7 +238,8 @@ function renderWriting(block, layout) {
     const style = `height:${row.pitch}mm${row.gapBefore ? ';margin-top:2mm' : ''}`
     if (row.type === 'heading') return `<div class="w-row heading" style="${style}">${esc(row.text)}</div>`
     if (row.type === 'plain') return `<div class="w-row plain" style="${style}">${esc(row.text)}</div>`
-    if (row.type === 'closing') return `<div class="w-row closing ${layout.closingAlign}" style="${style}">${esc(row.text)}</div>`
+    // Sign-offs sit on the right, as on most papers' letter frames.
+    if (row.type === 'closing') return `<div class="w-row closing right" style="${style}">${esc(row.text)}</div>`
     const text = row.text ? `<span class="${continuation ? 'starter' : 'opening'}">${esc(row.text)}</span>` : ''
     return `<div class="w-row line${row.starter ? ' first' : ''}" style="${style}">${text}</div>`
   }).join('')
@@ -252,7 +252,6 @@ function renderBlock(block, layout) {
     case 'banner': return `<div class="banner" style="height:${BANNER_HEIGHT}mm">以下为非选择题答题区，请用黑色签字笔在各题框内作答，超出框外的答案无效。</div>`
     case 'blanks': return renderBlanks(block, layout)
     case 'writing': return renderWriting(block, layout)
-    case 'zone': return `<div class="zone" style="height:${block.height}mm">请勿在此处作答</div>`
     default: return ''
   }
 }
@@ -273,7 +272,7 @@ body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a;
   background: repeating-linear-gradient(90deg, #1f1d1a 0 3.2mm, transparent 3.2mm 5.6mm); }
 .content { position: absolute; left: ${contentLeft}mm; top: ${contentTop}mm; width: ${contentWidth}mm; display: flex; flex-direction: column; gap: ${BLOCK_GAP}mm; }
 .footer { position: absolute; left: 0; right: 0; bottom: ${cornerMarkInset - 4}mm; text-align: center; font-size: 8pt; color: #5b5750; line-height: ${cornerMark.height}mm; }
-.sheet-head h1 { text-align: center; font-weight: 600; font-size: 14pt; line-height: 9mm; letter-spacing: 0.02em; }
+.sheet-head h1 { text-align: center; font-weight: 600; font-size: 14pt; line-height: ${layout.headerHeight - 28}mm; letter-spacing: 0.02em; }
 .sheet-head h1 .sheet-name { margin-left: 3mm; }
 .info { display: flex; gap: 3mm; height: 26mm; margin-top: 1mm; }
 .notice { flex: 0 0 74mm; border: 0.25mm solid #8d8a83; padding: 1.2mm 2mm; font-size: 6.6pt; line-height: 1.4; }
@@ -288,7 +287,7 @@ body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a;
 .grid { display: inline-flex; } .grid i { width: 5mm; height: 5.6mm; border: 0.25mm solid #8d8a83; margin-left: -0.25mm; }
 .class-box { flex: 0 0 40mm; border: 0.25mm dashed #8d8a83; padding: 3mm 2.5mm; display: flex; flex-direction: column; justify-content: space-around; font-size: 9pt; }
 .class-box div { display: flex; align-items: flex-end; gap: 2mm; height: 7mm; }
-.box { position: relative; border: 0.3mm solid #1f1d1a; padding: ${BOX_PAD}mm 4mm; flex: 0 0 auto; }
+.box { position: relative; border: 0.3mm solid #1f1d1a; padding: ${layout.boxPad}mm 4mm; flex: 0 0 auto; }
 .choices { display: flex; padding-left: 2mm; border-left: 0; border-right: 0; }
 .choice-label { writing-mode: vertical-rl; letter-spacing: 0.5em; font-size: 8pt; color: #5b5750; width: 5mm; align-self: center; }
 .choice-body { flex: 1; padding-left: 2mm; }
@@ -315,21 +314,20 @@ body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a;
 .w-row.closing.left { padding-left: 1mm; }
 .w-row .opening, .w-row .starter { padding-left: 8mm; }
 .writing.guangdong .starter { font-style: italic; }
-.zone { background: #ecebe8; color: #a29e96; display: flex; align-items: center; justify-content: center; font-size: 16pt; letter-spacing: 0.2em; flex: 0 0 auto; }
 `
 }
 
 export function buildAnswerSheetHtml(model) {
-  const { layout, pages } = packAnswerSheet(model)
+  const { layout, pages, fit } = packAnswerSheet(model)
   const total = pages.length
   const body = pages.map((page, index) => `<div class="sheet-page">
     <i class="mark tl"></i><i class="mark tr"></i><i class="mark bl"></i><i class="mark br"></i>
     ${layout.id === 'national' ? '<i class="top-bars"></i>' : ''}
-    <div class="content">${index === 0 ? renderHeader(model) : ''}${page.blocks.map(block => renderBlock(block, layout)).join('')}</div>
+    <div class="content">${index === 0 ? renderHeader(model, layout) : ''}${page.blocks.map(block => renderBlock(block, layout)).join('')}</div>
     <div class="footer">练习用答题卡 · ${esc(model.title)} · 第 ${index + 1} 面（共 ${total} 面）</div>
   </div>`).join('')
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(model.title)} 英语答题卡</title>
-<style>${embeddedPaperFontCss()}${styles(layout)}</style></head><body>${body}</body></html>`
+<style>${embeddedPaperFontCss()}${styles(layout)}</style></head><body data-layout="${layout.id}" data-listening="${model.listening}" data-line-pitch="${fit.linePitch}" data-compact="${fit.compact}">${body}</body></html>`
 }
 
 export function answerSheetFileName(model) {
@@ -342,9 +340,10 @@ export async function renderAnswerSheetPdf(asset, options = {}) {
     throw Object.assign(new Error('这份卷子没有可作答的题目'), { code: 'ANSWER_SHEET_EMPTY' })
   }
   const html = buildAnswerSheetHtml(model)
+  const { fit } = packAnswerSheet(model)
   const pdfBytes = await withChromiumPage(async (page) => {
     await setPaperContent(page, html, { subset: true })
     return page.pdf({ printBackground: true, preferCSSPageSize: true })
   })
-  return { model, pdfBytes: Buffer.from(pdfBytes), fileName: answerSheetFileName(model) }
+  return { model, fit, pdfBytes: Buffer.from(pdfBytes), fileName: answerSheetFileName(model) }
 }

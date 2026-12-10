@@ -218,6 +218,7 @@ import {
 } from '../../../../shared/paper-canonical/listeningPresentation.mjs'
 import { exportPaperAnswerSheet, exportPaperProductPdf, paperAnswerSheetUrl, paperProductPdfUrl } from '../../services/questionGroups.ts'
 import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
+import { buildAnswerSheetModel } from '../../../../shared/answer-sheet/answerSheetModel.mjs'
 import { usePaperPdfProducts } from './usePaperPdfProducts'
 import { prepareFileSaveTarget, saveBlobToTarget } from '../../services/fileDownload.ts'
 import { fetchSimilarPassages, fetchSimilarQuestions } from '../../services/similarQuestions.ts'
@@ -271,8 +272,12 @@ export type GroupModel =
   | { kind: 'error'; message: string; openHref?: string }
 
 
-// 「PDF 版本」下拉里答题卡那一项的值（不是冻结的 PDF 产品，见 downloadAnswerSheet）。
-const ANSWER_SHEET_CHOICE = 'answerSheet'
+// 「PDF 版本」下拉里答题卡的两项（不是冻结的 PDF 产品，见 downloadAnswerSheet）。
+// 含不含听力按卷子自动判（广东卷不含），判的那项排前面当默认；判错了老师选另一项（规划线程 2026-12-10）。
+const ANSWER_SHEET_CHOICES = { with: 'answerSheet:with', without: 'answerSheet:without' } as const
+type AnswerSheetListeningChoice = keyof typeof ANSWER_SHEET_CHOICES
+const answerSheetChoiceOf = (value: string): AnswerSheetListeningChoice | null =>
+  value === ANSWER_SHEET_CHOICES.with ? 'with' : value === ANSWER_SHEET_CHOICES.without ? 'without' : null
 
 const SimilarQuestionsRailView = lazy(() => import('./SimilarQuestionsRailView')
   .then(module => ({ default: module.SimilarQuestionsRailView })))
@@ -1533,9 +1538,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   })
   // 练习用答题卡（2026-12-10）：和四款 PDF 放在同一个「PDF 版本」下拉里，选它时「下载 PDF」下的是答题卡。
   // 答题卡不是发布时冻结的产品，服务器按卷子现排，所以库存读不到时也能选。
-  const [answerSheetSelected, setAnswerSheetSelected] = useState(false)
+  const [answerSheetSelection, setAnswerSheetSelection] = useState<AnswerSheetListeningChoice | null>(null)
   const answerSheetVersion = Number.isSafeInteger(canonicalConsumption?.sourceAssetVersion)
     ? Number(canonicalConsumption?.sourceAssetVersion) : null
+  const answerSheetDefault = useMemo<AnswerSheetListeningChoice>(() => {
+    if (!asset) return 'with'
+    const region = [...questionGroupById.values()].find(card => card.region)?.region ?? ''
+    return buildAnswerSheetModel(asset, { region }).listeningDefault
+  }, [asset, questionGroupById])
+  // 没有冻结 PDF 可选时（库存读不到或这份卷没有），下拉只剩答题卡，默认那项选中。
+  const answerSheetSelected = answerSheetSelection ?? (pdfEdition ? null : answerSheetDefault)
   const grammarFillGeometryFixture =
     grammarFillGeometryVariantId == null
       || (loading && canonicalConsumption == null)
@@ -4853,24 +4865,26 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         label="PDF 版本"
         hideLabel
         size="sm"
-        value={answerSheetSelected || !pdfEdition ? ANSWER_SHEET_CHOICE : pdfEdition}
+        value={answerSheetSelected ? ANSWER_SHEET_CHOICES[answerSheetSelected] : pdfEdition ?? ''}
         disabled={analysisPdfBusy}
         onChange={(event) => {
-          const choice = event.target.value
-          setAnswerSheetSelected(choice === ANSWER_SHEET_CHOICE)
-          if (choice !== ANSWER_SHEET_CHOICE) setPdfEdition(choice as FrozenPaperPdfEdition)
+          const choice = answerSheetChoiceOf(event.target.value)
+          setAnswerSheetSelection(choice)
+          if (!choice) setPdfEdition(event.target.value as FrozenPaperPdfEdition)
           setAnalysisPdfError('')
         }}
         options={[...pdfEditions.map((edition) => ({ value: edition, label: FROZEN_PAPER_PDF_PRODUCTS[edition] })),
-          { value: ANSWER_SHEET_CHOICE, label: '答题卡' }]}
+          ...(answerSheetDefault === 'with' ? ['with', 'without'] as const : ['without', 'with'] as const).map(choice => ({
+            value: ANSWER_SHEET_CHOICES[choice], label: choice === 'with' ? '答题卡 · 含听力' : '答题卡 · 不含听力',
+          }))]}
       />}
       {/* 构件厂第 4 步第九页（2026-11-14，提案 · 单一来源）：「PDF Screen」换成 ButtonLink（淡墨小号，和旁边「下载 PDF」一样）。
           仍是 <a>，中键开新标签、复制地址都还在。原来 .ghost-button 没去掉链接的下划线，换了以后没有下划线。
           Owner 2026-11-14 决定 #13：会开新标签，前面加图标库的外链图标（对读屏隐藏），不恢复下划线；
           读屏名字靠只给读屏看的一句补上「在新标签页打开」，看得见的字不变。 */}
-      {(answerSheetSelected || !pdfEdition)
-        ? <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperAnswerSheetUrl(paperId, answerSheetVersion)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>
-        : canonicalConsumption?.publicationDigest && <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
+      {answerSheetSelected
+        ? <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperAnswerSheetUrl(paperId, answerSheetVersion, answerSheetSelected)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>
+        : pdfEdition && canonicalConsumption?.publicationDigest && <ButtonLink size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
       {/* 生成中用 Button 的 busy（保持原样、点了不触发、读屏念「忙」），不再整键变淡。
           没有可下的版本就不放这个键，和 PaperReviewControls 的「查看 PDF」一样（原来是一个按不动的灰键，UI 体检 2026-11-20）。 */}
       <Button
@@ -4889,11 +4903,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   ) : lectureToggle
 
   async function downloadPaperProduct(): Promise<void> {
-    if (answerSheetSelected || !pdfEdition) {
-      await downloadAnswerSheet()
+    if (answerSheetSelected) {
+      await downloadAnswerSheet(answerSheetSelected)
       return
     }
-    if (!asset || !canonicalConsumption?.publicationDigest || reviewRevision || analysisPdfBusy) return
+    if (!asset || !canonicalConsumption?.publicationDigest || !pdfEdition || reviewRevision || analysisPdfBusy) return
     setAnalysisPdfError('')
     try {
       const target = await prepareFileSaveTarget({
@@ -4912,7 +4926,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }
 
-  async function downloadAnswerSheet(): Promise<void> {
+  async function downloadAnswerSheet(listening: AnswerSheetListeningChoice): Promise<void> {
     if (!asset || reviewRevision || analysisPdfBusy) return
     setAnalysisPdfError('')
     try {
@@ -4923,7 +4937,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       })
       if (!target) return
       setAnalysisPdfBusy(true)
-      const result = await exportPaperAnswerSheet(paperId, answerSheetVersion)
+      const result = await exportPaperAnswerSheet(paperId, answerSheetVersion, listening)
       await saveBlobToTarget(result.blob, result.fileName, target)
     } catch (downloadError) {
       setAnalysisPdfError(`答题卡没下载下来：${errorText(downloadError, { subject: '这份卷' })}`)
