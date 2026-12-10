@@ -253,8 +253,8 @@ function timeMs(value) {
 export function activeGrants(grants, now = Date.now()) {
   const nowMs = typeof now === 'number' ? now : Date.parse(now)
   const rows = Array.isArray(grants) ? grants : []
-  // 时间坏掉的行一律往收紧的方向算：给能力的行（pack/capability）不生效，
-  // 收回类的行（deny/withdraw）照常生效。只有直接改库才会出现坏时间。
+  // 时间坏掉的行一律往收紧的方向算：给能力的行（pack/capability）不生效，deny 照常生效；
+  // withdraw 见下。只有直接改库才会出现坏时间。
   // 一条坏时间的 withdraw 只撤给能力的行，不撤 deny（撤 deny 等于放行）。
   const kindById = new Map(rows.filter(Boolean).map(row => [row.id, row.kind]))
   const withdrawn = new Set()
