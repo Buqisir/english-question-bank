@@ -1,0 +1,121 @@
+// 獭獭词典第二档的只读接口（方案 https://claude.ai/artifact/DTp31GLMv9yP9pRnr3cy79）：
+//   GET /api/paper-dictionary/papers/:paperId/difficulty   每篇正文的词汇覆盖率、档位、超纲词
+//   GET /api/paper-dictionary/entries/:id/collocations     真题正文里前后常见的词（logDice）
+//   GET /api/paper-dictionary/entries/:id/heard            听力原文里含这个词的句子（时间、录音、连读标记）
+//   GET /api/paper-dictionary/entries/:id/co-options       完形里常和它同组做选项的词
+// 全部只读 otter.sqlite；索引没启用时返回 503，前端整节不出。
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { defineRoute } from '../router/index.mjs'
+import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { readMatchEntries, sentenceTextSha } from './otterIndexer.mjs'
+import { clozeCoOptions, collocations, heardSentences, passageDifficulty } from './otterInsights.mjs'
+import { otterViewerFromRequest } from './otterViewer.mjs'
+
+const ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/u
+const ENTRY = /^[wp]:[a-z0-9'’._-]{1,120}$/u
+
+function send(response, status, body) {
+  if (response.destroyed || response.writableEnded) return
+  response.writeHead(status, { 'cache-control': 'private, no-store', 'content-type': 'application/json; charset=utf-8' })
+  response.end(JSON.stringify(body))
+}
+
+// 词条元数据（课标词头、首义项词性）从 git 里的词条文件读一次；词条更新随部署重启生效。
+function createEntryMeta(rootDir) {
+  let cached = null
+  return () => {
+    if (cached) return cached
+    const entries = readMatchEntries(rootDir)
+    const dir = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'entries')
+    const pos = new Map()
+    for (const entry of entries.values()) {
+      const file = path.join(dir, `${entry.entryId.replace(/^([wp]):/u, '$1-')}.json`)
+      try { pos.set(entry.entryId, JSON.parse(readFileSync(file, 'utf8')).senses?.[0]?.pos ?? null) } catch { /* 缺文件当无词性 */ }
+    }
+    const known = new Set([...entries.values()].filter(entry => entry.kind === 'word' && entry.lists.length)
+      .map(entry => entry.headword.toLowerCase()))
+    cached = { entries, known, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
+    return cached
+  }
+}
+
+function brief(meta, item) {
+  return { ...item, headword: meta.headwordOf(item.entryId) }
+}
+
+// 一份卷的听力原文句子时间、录音地址和连读标记；看不到这份卷或没有讲评时为 null。
+export function listeningReader({ paperAssetsDir, connectedSpeechStore }) {
+  return paperId => {
+    const paths = publishedAssetPaths(paperAssetsDir, paperId)
+    if (!paths) return null
+    const file = path.join(paths.baseDir, 'analyses', 'listening-analysis-v1.json')
+    if (!existsSync(file)) return null
+    let analysis
+    try { analysis = JSON.parse(readFileSync(file, 'utf8')) } catch { return null }
+    if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== paperId) return null
+    const sentences = new Map()
+    for (const material of Object.values(analysis.materials ?? {})) {
+      for (const sentence of material.sentences ?? []) {
+        const pass = sentence.passes?.[0]
+        if (pass && Number.isFinite(pass.start) && Number.isFinite(pass.end)) {
+          sentences.set(sentence.id, { start: pass.start, end: pass.end, textSha: sentenceTextSha(sentence.en) })
+        }
+      }
+    }
+    const marks = new Map()
+    const accent = new Map()
+    let bound = null
+    try { bound = connectedSpeechStore?.readForPaper(paperId) ?? null } catch { bound = null }
+    for (const segment of Object.values(bound?.segments ?? {})) {
+      for (const [id, list] of Object.entries(segment.sentences ?? {})) {
+        marks.set(id, list)
+        accent.set(id, segment.accent)
+      }
+    }
+    return { sentences, marks, accent, audioUrl: `/paper-assets/${paperId}/latest/listening/playback.mp3` }
+  }
+}
+
+export function createOtterInsightRoutes() {
+  let entryMeta = null
+  const metaFor = context => (entryMeta ??= createEntryMeta(context.rootDir))()
+  const ready = (context, response) => {
+    if (context.otterIndex?.ready) return true
+    send(response, 503, { error: '词典索引还没启用' })
+    return false
+  }
+  const guard = (handler) => ({ response, match, url, context }) => {
+    try {
+      if (!ready(context, response)) return
+      handler({ response, match, url, context, viewer: otterViewerFromRequest(context), meta: metaFor(context) })
+    } catch (error) {
+      send(response, error.status || 500, { error: error.status ? error.message : '词典暂不可用' })
+    }
+  }
+  const entryParam = match => {
+    const id = decodeURIComponent(match[1])
+    if (!ENTRY.test(id)) throw Object.assign(new Error('词条编号不对'), { status: 400 })
+    return id
+  }
+  return [
+    defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/difficulty$/, guard(({ response, match, context, viewer, meta }) => {
+      const paperId = decodeURIComponent(match[1])
+      if (!ID.test(paperId)) return send(response, 400, { error: 'paperId 格式不对' })
+      const result = passageDifficulty(context.otterIndex, paperId, { viewer, known: meta.known })
+      send(response, result ? 200 : 404, result ?? { error: '没有这份卷的索引' })
+    })),
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, context, viewer, meta }) => {
+      const result = collocations(context.otterIndex, entryParam(match), { viewer, headwordOf: meta.headwordOf })
+      send(response, 200, { ...result, before: result.before.map(item => brief(meta, item)), after: result.after.map(item => brief(meta, item)) })
+    })),
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/co-options$/, guard(({ response, match, context, viewer, meta }) => {
+      const result = clozeCoOptions(context.otterIndex, entryParam(match), { viewer, posOf: meta.posOf })
+      send(response, 200, { ...result, items: result.items.map(item => brief(meta, item)) })
+    })),
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/heard$/, guard(({ response, match, context, viewer }) => {
+      const listeningFor = listeningReader(context)
+      send(response, 200, heardSentences(context.otterIndex, entryParam(match), { viewer, listeningFor }))
+    })),
+  ]
+}
