@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 import { embeddedPaperFontCss } from '../server/paper-fonts.mjs'
-import { createRuntimeState } from '../server/runtimeState.mjs'
+import { createRuntimeState, runtimeState } from '../server/runtimeState.mjs'
 import {
   createWorkshopDocument,
   deleteWorkshopDocument,
@@ -207,6 +207,22 @@ check('PDF needs exactly one of documentId and recipe',
   (await call('POST', '/api/workshop/pdf', { body: {} })).json.code === 'workshop_pdf_source_invalid'
   && (await call('POST', '/api/workshop/pdf', { body: { documentId: id, recipe: recipe() } })).json.code === 'workshop_pdf_source_invalid')
 check('PDF refuses an invalid recipe', (await call('POST', '/api/workshop/pdf', { body: { recipe: { tool: 'copybook' } } })).json.code === 'workshop_recipe_invalid')
+check('cross-site DELETE and PDF are refused (403) in Chinese',
+  (await call('DELETE', `/api/workshop/documents/${id}`, { headers: { origin: 'https://evil.test' } })).status === 403
+  && (await call('POST', '/api/workshop/pdf', { body: { documentId: id }, headers: { origin: 'https://evil.test' } })).json.code === 'workshop_cross_origin')
+check('a JSON null body is a 400, not a 500',
+  (await call('PUT', `/api/workshop/documents/${id}`, { body: null })).status === 400)
+const holder = runtimeState().tryLease('copybook-pdf', 'user-a', 60_000)
+const busy = await call('POST', '/api/workshop/pdf', { body: { documentId: id } })
+holder()
+check('a second PDF while one is running is 429 busy, and the next one works',
+  busy.status === 429 && busy.json.code === 'copybook_pdf_busy'
+  && (await call('POST', '/api/workshop/pdf', { body: { documentId: id } })).status === 200)
+const emojiTitle = `${'字'.repeat(59)}😀`
+await call('PUT', `/api/workshop/documents/${id}`, { body: { title: emojiTitle, baseRevision: 2 } })
+const emojiPdf = await call('POST', '/api/workshop/pdf', { body: { documentId: id } })
+check('a title ending in an emoji at the cut point still downloads',
+  emojiPdf.status === 200 && decodeURIComponent(emojiPdf.headers['x-file-name']).startsWith('字字'), String(emojiPdf.status))
 check('DELETE is 204 and the document is gone',
   (await call('DELETE', `/api/workshop/documents/${id}`)).status === 204
   && (await call('GET', `/api/workshop/documents/${id}`)).status === 404)
