@@ -279,6 +279,7 @@ const registry = {
   'scripts/verify-deck-browser.mjs',
   'scripts/verify-deck-workbench.mjs',
   'scripts/verify-deck-bundle.mjs',
+  'scripts/verify-community-usage.mjs',
   'scripts/verify-similar-workbench-swap.mjs',
   'scripts/verify-draft-optimistic-remove.mjs',
   'scripts/verify-draft-workbench-selection.mjs',

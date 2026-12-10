@@ -1,3 +1,4 @@
+import { recordCommunityUsageSafely } from '../community/usageStore.mjs'
 import { randomBytes, randomUUID } from 'node:crypto'
 
 export function ensureListeningNotebookDatabaseShape(db) {
@@ -174,7 +175,11 @@ export function listeningNotebookStore(db, userId) {
           const existing = activeSource(id, paperId, groupId, questionId)
           const row = existing || insert.get(randomUUID(), id, paperId, groupId, questionId, versionName,
             sourceAssetVersion, publicationDigest, JSON.stringify({ question, paperTitle }), position++, timestamp)
-          if (!existing) addedCount++
+          if (!existing) {
+            addedCount++
+            // 社区「N 人用过」（ADR-0029）：收进题本算用过这份卷和这个题组。
+            recordCommunityUsageSafely(db, { userId, entries: [{ paperId, groupId }], source: 'notebook' })
+          }
           rows.set(row.id, { row, selection })
         }
         return { result: { rows: [...rows.values()], addedCount }, changed: addedCount > 0 }

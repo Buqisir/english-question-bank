@@ -3,6 +3,7 @@ import { frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
 import { PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
+import { recordCommunityUsageSafely } from '../community/usageStore.mjs'
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
@@ -26,6 +27,23 @@ function sendHtml(response, { body, fileName }, headOnly = false) {
     'x-file-name': encodeURIComponent(fileName),
   })
   response.end(headOnly ? undefined : body)
+}
+
+// 社区「N 人用过」（ADR-0029）：下载整卷 PDF 算用过这份卷。发完文件再记，记不上不影响下载。
+// 只记 PDF，不记 Print HTML（那是内部排版预览）。
+function recordPaperPdfDownload(context, paperId) {
+  if (typeof context.openUserDatabase !== 'function' || typeof context.resolveDataUserId !== 'function') return
+  try {
+    const userId = context.resolveDataUserId(context)
+    const userDb = context.openUserDatabase()
+    try {
+      recordCommunityUsageSafely(userDb, { userId, entries: [{ paperId }], source: 'pdf' })
+    } finally {
+      userDb.close()
+    }
+  } catch (error) {
+    console.warn(`[community] pdf usage not recorded: ${error instanceof Error ? error.message : String(error)}`)
+  }
 }
 
 export function createExportRoutes(exportImplementation) {
@@ -78,6 +96,7 @@ export function createExportRoutes(exportImplementation) {
             'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(`${name}.pdf`)}`,
             'x-file-name': encodeURIComponent(`${name}.pdf`) })
           response.end(request.method === 'HEAD' ? undefined : result.pdfBytes)
+          if (request.method === 'GET') recordPaperPdfDownload(context, decodeURIComponent(match[1]))
         }
       } catch (error) {
         sendExportError(response, context, error)
