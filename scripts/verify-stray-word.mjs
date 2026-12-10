@@ -26,11 +26,23 @@ const expect = {
   wildlife: 'compound', textbook: 'compound', 'one-hour': 'compound', 'counter-reaction': 'compound',
   exact: 'derivation', revenue: 'offList', solitude: 'offList', bottleneck: 'compound', timetable: 'compound', unhappiness: 'derivation', moderate: 'offList', shed: 'offList', stove: 'offList',
   envisioning: 'derivation', urgency: 'derivation', commissioned: 'offList', rep: 'offList', restorations: 'derivation',
+  // 课标只列了派生词的词根（arrangement 在表里，arrange 不在）算已知；意思不相干的拼法不算。
+  arrange: 'rootOfListed', arranged: 'rootOfListed', propose: 'rootOfListed', construct: 'rootOfListed', locate: 'rootOfListed',
+  assist: 'rootOfListed', inform: 'rootOfListed', suite: 'offList', verse: 'offList', sever: 'offList', butte: 'offList',
 }
 const wrong = Object.entries(expect).filter(([word, kind]) => classify(word).kind !== kind).map(([word]) => `${word} → ${JSON.stringify(classify(word))}`)
 assert.deepEqual(wrong, [])
 assert.equal(classify('counter-reaction').base, 'w:reaction')
 assert.equal(classify('importance').base, 'w:important')
+assert.equal(classify('proposing').base, 'w:proposal')
+// rootOfListed 能命中的词全部人工看过，记在清单里；课标词条或 ECDICT 一变出现新命中，这里报错，看过再更新清单或例外表。
+{
+  const reviewed = readFileSync(new URL('./paper-dictionary/extra-entries/root-of-listed.txt', import.meta.url), 'utf8')
+    .split('\n').filter(line => /^[a-z]/u.test(line))
+  const hits = [...new Set([...new Set(Object.values(lemmaDoc.lemmas))].map(classify)
+    .filter(result => result.kind === 'rootOfListed').map(result => `${result.lemma} ${result.base}`))].sort()
+  assert.deepEqual(hits, reviewed, 'rootOfListed hits changed; review them and update root-of-listed.txt or FALSE_ROOTS')
+}
 assert.deepEqual(classify('Revenues'), { kind: 'offList', lemma: 'revenue', base: null, entryId: 'x:revenue' })
 // 义教词表标记算已知；只有教材标记的词条不算。
 {

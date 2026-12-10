@@ -7,7 +7,8 @@
 //   known: Map<小写词形, entryId>，课标单词词条（3000/3100）的词头、变体和标准词形
 //   lemmas: { 屈折形: 原形 }（ecdict-lemmas.json 的 lemmas）
 //   kind: 'contraction' 缩写或所有格 | 'inflection' 课标词的屈折形 |
-//         'derivation' 派生 | 'compound' 合成 | 'offList' 超纲
+//         'derivation' 派生 | 'rootOfListed' 课标只列了派生词的词根（arrange ← arrangement）|
+//         'compound' 合成 | 'offList' 超纲
 //   base: 能挂到的课标词条 entryId；offList 时为 null。
 //   entryId: offList 时为 'x:<lemma>'，否则同 base。专名（人名、地名）这里分不出来，由调用方按大写比例另判。
 
@@ -43,11 +44,20 @@ const FALSE_SPLITS = new Set(['moderate', 'restrain', 'restraint', 'revenue', 'r
   'explanation', 'wed', 'pottery', 'lottery', 'funeral', 'subside', 'tentative', 'excitable', 'excitability', 'predator', 'disposable', 'holistic'])
 // 这些后缀词干太短时多半是巧合（pottery → pot、lottery → lot、forage → for）。
 const MIN_STEM = { age: 5, ary: 5, ty: 5, ify: 4, iate: 6, th: 7, ian: 4 }
+// 词根加这些后缀正好是课标词，词根就算已知（课标说明第 6 条的反向：表里列了 arrangement，没列 arrange）。
+// 只收派生名词、形容词的常见后缀；每条是 [后缀, 词根的变形]：keep 原样，dropE 去尾 e，yToI y 变 i，double 双写尾辅音。
+const ROOT_SUFFIXES = ['ment', 'ion', 'ation', 'ition', 'al', 'ance', 'ence', 'ant', 'ent', 'er', 'or', 'ive', 'ee', 'able', 'ible']
+// 词根至少 5 个字母，且是 ECDICT 里的动词（词形表里有它的 -ed / -ing 形）：课标不列的多是动词，派生词是名词、形容词。
+// 拼得上但意思不相干的（suite → suitable、verse → version、depart → department）列在这里。抽样发现一个加一个。
+const FALSE_ROOTS = new Set(['champ', 'quest', 'posit', 'suite', 'literate', 'verse', 'intern', 'forge', 'depart', 'destine',
+  'expanse', 'negate', 'sever', 'equipe', 'educe', 'environ', 'vacate', 'equate', 'butch'])
 const TIGHT_PREFIXES = new Set(['ex', 'in', 'im', 'il', 'ir', 'co', 'de', 'en', 'by'])
 const PREFIXES = ['un', 'dis', 'in', 'im', 'il', 'ir', 're', 'non', 'over', 'under', 'mis', 'pre', 'post', 'inter',
   'multi', 'self', 'co', 'anti', 'sub', 'super', 'out', 'up', 'down', 'ex', 'semi', 'mid', 'tele', 'micro', 'bio', 'en', 'eco', 'de', 'trans', 'e-', 'by', 'auto']
 
 export function createStrayClassifier({ known, lemmas = {} }) {
+  // 有 -ed / -ing 形的原形（ECDICT 里的动词）：词根只认这些，butte、orang、forme 这类 ECDICT 生僻词头不认。
+  const verbRoots = new Set(Object.entries(lemmas).filter(([form]) => /(?:ed|ing)$/u.test(form)).map(([, lemma]) => lemma))
   const lemmaOf = word => Object.hasOwn(lemmas, word) ? lemmas[word] : word
   const listedBase = word => known.get(word) ?? null
   const knownBase = word => listedBase(word) ?? listedBase(lemmaOf(word)) ?? null
@@ -161,6 +171,29 @@ export function createStrayClassifier({ known, lemmas = {} }) {
     return regular.test(word)
   }
 
+  // 词根 + 后缀 → 课标词（arrange + ment、propose + al、locate → location、decide → decision、rely → reliance）。
+  function rootOfListed(root) {
+    if (root.length < 5 || FALSE_ROOTS.has(root) || !verbRoots.has(root) || listedBase(root)) return null
+    const bodies = new Set([root])
+    if (root.endsWith('e')) bodies.add(root.slice(0, -1))
+    if (root.endsWith('y')) bodies.add(root.slice(0, -1) + 'i')
+    if (/[aeiou][b-df-hj-np-tv-z]$/u.test(root) && !/[wxy]$/u.test(root)) bodies.add(root + root.at(-1))
+    for (const body of bodies) {
+      for (const suffix of ROOT_SUFFIXES) {
+        const hit = listedBase(body + suffix)
+        if (hit) return hit
+      }
+    }
+    // 变尾的：decide → decision、extend → extension、permit → permission、describe → description、receive → reception。
+    for (const [tail, swap] of [[/de$/u, 'sion'], [/d$/u, 'sion'], [/t$/u, 'ssion'], [/be$/u, 'ption'], [/ceive$/u, 'ception']]) {
+      if (tail.test(root)) {
+        const hit = listedBase(root.replace(tail, swap))
+        if (hit) return hit
+      }
+    }
+    return null
+  }
+
   return function classify(fold) {
     const word = String(fold ?? '').toLowerCase().replace(/’/gu, "'")
     const clitic = CLITIC.exec(word)
@@ -187,6 +220,10 @@ export function createStrayClassifier({ known, lemmas = {} }) {
     const sibling = word.length < 5 ? null : knownBase(word + 'ly') ?? (word.endsWith('le') ? knownBase(word.slice(0, -1) + 'y') : null)
     if (sibling) return { kind: 'derivation', lemma, base: sibling, entryId: sibling }
     for (const form of forms) {
+      const listed = rootOfListed(form)
+      if (listed) return { kind: 'rootOfListed', lemma: form, base: listed, entryId: listed }
+    }
+    for (const form of forms) {
       const joined = compound(form)
       if (joined) return { kind: 'compound', lemma: form, base: joined, entryId: joined }
     }
@@ -200,7 +237,7 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 // 只有教材词表标记（textbookLists）的词条不算已知：beg、due 仍是超纲词，只是有了 w: 词条。
 export const KNOWN_LISTS = ['3000', '3100', 'yw2022-3', 'yw2022-2']
 // 分类规则或已知词集合一变就升版本，下游（词表、难度分档）据此重算。
-export const STRAY_CLASSIFIER_VERSION = 'stray-2'
+export const STRAY_CLASSIFIER_VERSION = 'stray-3'
 
 export function knownWordForms(entries, isStandardForm = () => true, lists = KNOWN_LISTS) {
   const known = new Map()
