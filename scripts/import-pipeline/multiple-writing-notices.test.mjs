@@ -243,8 +243,14 @@ test('confirming givens clears only the producer skeleton-ambiguity issue it ans
   assert.deepEqual(f.raw.issues, [ambiguity], 'input is not mutated')
   const other = { code: 'NCK1_OCR_CONTINUATION_STARTERS_AMBIGUOUS', path: 'groups.writing.continuation.writingTask.starters',
     message: 'other', source: { documentId: 'question-source-1', page: 1, region: { x: 0, y: 0, width: 1, height: 1 } } }
+  for (const code of ['NCK1_DOCX_WRITING_SKELETON_AMBIGUOUS', 'NCK1_PDF_WRITING_SKELETON_AMBIGUOUS']) {
+    f.raw.issues = [{ ...ambiguity, code }]
+    assert.deepEqual(confirmMaterializationWritingGivens(f.raw, args).issues, [], code)
+  }
   f.raw.issues = [ambiguity, other]
   assert.throws(() => confirmMaterializationWritingGivens(f.raw, args), /MATERIALIZATION_UNRESOLVED_ISSUES/u, 'other issues still block')
+  f.raw.issues = [{ ...ambiguity, path: 'groups.writing.continuation.writingTask.givenSkeleton' }]
+  assert.throws(() => confirmMaterializationWritingGivens(f.raw, args), /MATERIALIZATION_UNRESOLVED_ISSUES/u, 'same code on another group stays')
 })
 
 test('automatic DOCX structure producer keeps all blocks and fails closed on two notices', () => {
