@@ -65,6 +65,7 @@ import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } f
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa } from './lib-paper-qa.mjs'
+import { compareWalkRounds } from '../../shared/paper-qa/walkFindings.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -2265,30 +2266,82 @@ async function softPublish(ctx) {
 // Answer rules the Owner allowed to fix without asking (2026-12-09: grammar-fill capitals).
 const WALK_APPROVED_ANSWER_RULES = ['A1.grammar-answer-capitalized-mid-sentence']
 
+// Owner 2026-12-10: walk findings whose route is repair go straight to the repair command, which
+// soft-publishes a new revision; that revision is walked again. At most 2 rounds, then the Owner.
+const REPAIR_FROM_WALK = path.join(root, 'scripts/import-pipeline/repair-from-walk.mjs')
+const MAX_WALK_REPAIR_ROUNDS = 2
+
+async function walkRevision(ctx, name, revisionId) {
+  const out = path.join(ctx.fast, 'walk', revisionId)
+  const result = await step(ctx, name, () => run(ctx, name,
+    [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(',')]),
+  ctx.state.steps[name]?.result?.revisionId !== revisionId)
+  ctx.state.steps[name].result = { ...result, revisionId }
+  save(ctx)
+  return { result, out, findings: path.join(out, 'walk-findings.json') }
+}
+
+// The walk → repair → walk-again loop, with its side effects passed in (tested in walk-repair-loop.test.mjs).
+export async function walkRepairLoop({ firstRevision, walk: walkOnce, repairReady, repair, readFindings, say: tell,
+  maxRounds = MAX_WALK_REPAIR_ROUNDS }) {
+  let walk = await walkOnce('walk', firstRevision)
+  let revisionId = firstRevision
+  const rounds = []
+  for (let round = 1; round <= maxRounds && walk.result.counts.repair > 0; round += 1) {
+    if (!repairReady()) {
+      tell(`返修命令还没上线（${path.relative(root, REPAIR_FROM_WALK)}），这 ${walk.result.counts.repair} 条返修项交 Owner。`)
+      break
+    }
+    const repaired = await repair(round, walk.findings, revisionId)
+    if (!repaired?.revisionId || !repaired.softPublished) {
+      rounds.push({ round, fromRevisionId: revisionId, revisionId: null, fixed: 0, skipped: repaired?.skipped?.length ?? 0 })
+      tell(`第 ${round} 轮返修没有软发布新修订（改了 ${repaired?.fixed?.length ?? 0} 条，跳过 ${repaired?.skipped?.length ?? 0} 条），停在这里交 Owner。`)
+      break
+    }
+    const before = readFindings(walk.findings)
+    walk = await walkOnce(`walk-${round}`, repaired.revisionId)
+    const diff = compareWalkRounds(before, readFindings(walk.findings))
+    rounds.push({ round, fromRevisionId: revisionId, revisionId: repaired.revisionId,
+      fixed: diff.fixed.length, remaining: diff.remaining.length, regressions: diff.regressions.length })
+    tell(`第 ${round} 轮返修 ${revisionId} → ${repaired.revisionId}：复查修好 ${diff.fixed.length} 条，还在 ${diff.remaining.length} 条，新冒出 ${diff.regressions.length} 条。`)
+    revisionId = repaired.revisionId
+  }
+  return { walk, revisionId, rounds }
+}
+
 async function walkSoftPublished(ctx) {
   if (target.local) fail('走查只对线上软发布的版本；本机预览没有这一步')
   const published = ctx.state.steps['soft-publish']
-  const revisionId = ctx.state.data.softPublishRevisionId
-  if (!published?.finishedAt || !revisionId) fail('先 soft-publish，再走查')
+  const firstRevision = ctx.state.data.softPublishRevisionId
+  if (!published?.finishedAt || !firstRevision) fail('先 soft-publish，再走查')
   if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
     say('跳过走查：这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）。请在云端会话跑 fast-import.mjs walk。')
     paperDone = true
     return
   }
-  const out = path.join(ctx.fast, 'walk', revisionId)
-  const result = await step(ctx, 'walk', () => run(ctx, 'walk',
-    [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(',')]),
-  ctx.state.steps.walk?.result?.revisionId !== revisionId)
-  ctx.state.steps.walk.result = { ...result, revisionId }
+  const rel = (file) => path.relative(root, file)
+  const { walk, revisionId, rounds } = await walkRepairLoop({
+    firstRevision,
+    walk: (name, revision) => walkRevision(ctx, name, revision),
+    repairReady: () => existsSync(REPAIR_FROM_WALK),
+    repair: (round, findings, fromRevision) => {
+      const name = `walk-repair-${round}`
+      return step(ctx, name, () => run(ctx, name, [REPAIR_FROM_WALK, ctx.paperId, findings, '--round', String(round)]),
+        ctx.state.steps[name]?.result?.fromRevisionId !== fromRevision)
+    },
+    readFindings: readJson,
+    say,
+  })
+  const { result, out } = walk
   ctx.state.data.walk = { revisionId, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts,
-    findings: path.relative(root, path.join(out, 'walk-findings.json')),
-    hardPublishReport: path.relative(root, path.join(out, 'hard-publish-walk-report.json')) }
+    findings: rel(walk.findings), hardPublishReport: rel(path.join(out, 'hard-publish-walk-report.json')), rounds }
   save(ctx)
   const { counts } = result
+  const report = `报告 ${rel(path.join(out, 'summary.md'))}`
   say(result.clean
-    ? `走查通过：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。报告 ${path.relative(root, path.join(out, 'summary.md'))}`
-    : `走查不合格（挡发布 ${result.blockers} 条，排版失败 ${result.layoutFailures} 条）：返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。`
-      + `返修清单 ${path.relative(root, path.join(out, 'walk-findings.json'))}，报告 ${path.relative(root, path.join(out, 'summary.md'))}`)
+    ? `走查通过（${revisionId}）：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。${report}。转正由 Owner 决定。`
+    : `走查不合格，交 Owner（${revisionId}，返修 ${rounds.length} 轮后）：挡发布 ${result.blockers} 条，排版失败 ${result.layoutFailures} 条；`
+      + `待返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。清单 ${rel(walk.findings)}，${report}`)
   paperDone = true
 }
 
@@ -2556,7 +2609,8 @@ async function feedbackFix(ctx, args, readStatus, listeningOnly = false) {
   for (const file of ['evidence.json', '校正报告与预处理完成表.md']) archive(ctx, path.join(ctx.work, 'handoff', file))
   const qa = path.join(ctx.work, 'handoff/qa')
   if (existsSync(qa)) for (const file of readdirSync(qa).filter(file => file.startsWith('screen-tile-'))) archive(ctx, path.join(qa, file))
-  for (const step of ['push', 'screen', 'local-preview', 'local-screen', 'report', 'preprocessing-report', 'soft-publish', 'walk']) delete ctx.state.steps[step]
+  for (const step of ['push', 'screen', 'local-preview', 'local-screen', 'report', 'preprocessing-report', 'soft-publish']) delete ctx.state.steps[step]
+  for (const step of Object.keys(ctx.state.steps).filter((name) => /^walk(-|$)/u.test(name))) delete ctx.state.steps[step]
   for (const field of ['candidateRevisionId', 'revisionId', 'localReport', 'status', 'reportedRevisionId', 'softPublishRevisionId']) delete ctx.state.data[field]
   ctx.state.data.feedbackFix = { baseRevisionId, issues, at: new Date().toISOString(),
     ...(restore ? { bundleDigest: restore.bundleDigest } : {}) }

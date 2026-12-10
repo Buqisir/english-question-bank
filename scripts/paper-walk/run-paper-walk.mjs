@@ -56,7 +56,7 @@ async function download(url, file) {
 const rows = []
 const add = (source, finding) => rows.push({ ruleId: finding.ruleId || finding.rule, level: finding.level, source,
   excerpt: finding.excerpt ?? finding.text ?? finding.message ?? null,
-  detail: Object.fromEntries(Object.entries(finding).filter(([key]) => !['rule', 'ruleId', 'level', 'excerpt', 'text', 'message'].includes(key))) })
+  detail: { ...Object.fromEntries(Object.entries(finding).filter(([key]) => !['rule', 'ruleId', 'level', 'excerpt', 'text', 'message', 'detail'].includes(key))), ...finding.detail } })
 
 function textRules(text, source) {
   for (const finding of [...unbalancedQuotes(text), ...checkStrayQuestionNumbers(text)]) add(source, finding)
@@ -152,7 +152,9 @@ if (open?.consumption?.listeningAudio?.url && !flag('--no-listening') && open.co
       const starts = Object.values(first.firstStart).filter((value) => value !== null)
       const gap = starts.length ? Math.min(...starts) : 3
       const spill = measureHeadSpill(wavSamples(path.join(clips, `${id}__head.wav`)), 16000, 1.0, 1.0 + Math.max(0, gap - 0.1))
-      for (const finding of judgeListeningEdges({ sentences, engines: words, spill }).findings) add('听力', { ...finding, excerpt: `${id}：${finding.message}` })
+      for (const finding of judgeListeningEdges({ sentences, engines: words, spill }).findings) add('听力', { ...finding, excerpt: `${id}：${finding.message}`,
+        // Where repair moves the cut: the segment and its current start/end on the playback track.
+        detail: { segmentId: id, startSeconds: segment.startSeconds, endSeconds: segment.endSeconds, ...(finding.detail ? { measured: finding.detail } : {}) } })
     }
   } catch (error) {
     add('听力', { ruleId: 'X0.listening-check-failed', level: 'candidate', excerpt: String(error.message).slice(0, 200) })

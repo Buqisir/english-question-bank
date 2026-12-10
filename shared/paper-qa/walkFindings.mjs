@@ -124,3 +124,19 @@ export function walkFindingsMarkdown(report) {
   return [`# ${report.paperId} 走查${report.version ? `（${report.version}）` : ''}`, '', head, '',
     '| 规则 | 级别 | 去向 | 根因 | 处数 | 出处 | 例子 |', '|---|---|---|---|---|---|---|', ...rows, ''].join('\n')
 }
+
+/**
+ * After a repair round: which of the earlier repair items are gone, which are still there, and which
+ * paper-owned fails are new (a repair that broke something). Code tickets are site-wide and left out.
+ */
+export function compareWalkRounds(before, after) {
+  const owned = (report) => report.findings.filter((f) => f.level === 'fail' && f.route !== 'code-ticket')
+  const afterKeys = new Set(after.findings.map((f) => f.key))
+  const beforeKeys = new Set(before.findings.map((f) => f.key))
+  const targeted = before.findings.filter((f) => f.route === 'repair')
+  return {
+    fixed: targeted.filter((f) => !afterKeys.has(f.key)).map((f) => f.key),
+    remaining: targeted.filter((f) => afterKeys.has(f.key)).map((f) => f.key),
+    regressions: owned(after).filter((f) => !beforeKeys.has(f.key)).map((f) => f.key),
+  }
+}

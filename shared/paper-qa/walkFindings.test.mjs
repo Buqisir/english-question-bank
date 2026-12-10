@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildWalkFindings, hardPublishWalkReport, routeOf, walkFindingsMarkdown } from './walkFindings.mjs'
+import { buildWalkFindings, compareWalkRounds, hardPublishWalkReport, routeOf, walkFindingsMarkdown } from './walkFindings.mjs'
 
 test('rules route by root cause: paper content to repair, site code to a ticket', () => {
   assert.deepEqual(routeOf('T1.straight-double-quote'), { rootCause: 1, route: 'repair' })
@@ -53,4 +53,18 @@ test('a PDF layout failure blocks promotion; the hard-publish report carries the
   const compact = hardPublishWalkReport(report)
   assert.deepEqual([compact.paperId, compact.revisionId, compact.blockers, compact.layoutFailures], ['p', 'rev-1', 0, 1])
   assert.equal(compact.rules.length, 2)
+})
+
+test('a repair round is judged by the earlier repair items and any new paper-owned fail', () => {
+  const quote = { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: 'said, "Go' }
+  const dash = { ruleId: 'T2.hyphen-as-dash', level: 'fail', source: '网页', excerpt: 'him - and' }
+  const site = { ruleId: 'W7.mobile-chrome-covers', level: 'fail', source: '手机', excerpt: '39%' }
+  const broke = { ruleId: 'T3.space-before-punctuation', level: 'fail', source: '网页', excerpt: 'him , and' }
+  const before = buildWalkFindings({ paperId: 'p', rows: [quote, dash, site] })
+  const after = buildWalkFindings({ paperId: 'p', rows: [dash, site, broke] })
+  const diff = compareWalkRounds(before, after)
+  assert.equal(diff.fixed.length, 1)
+  assert.match(diff.fixed[0], /^T1\./u)
+  assert.match(diff.remaining[0], /^T2\./u)
+  assert.deepEqual(diff.regressions.map((key) => key.split('|')[0]), ['T3.space-before-punctuation'])
 })

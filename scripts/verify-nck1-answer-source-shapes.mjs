@@ -40,6 +40,7 @@ execFileSync(process.execPath, [
   'scripts/import-pipeline/answer-source-boundaries.test.mjs',
   'scripts/import-pipeline/fast-import-references.test.mjs',
   'scripts/import-pipeline/group-keywords.test.mjs',
+  'scripts/import-pipeline/walk-repair-loop.test.mjs',
   'scripts/import-pipeline/similar-vectors-gate.test.mjs',
   'scripts/import-pipeline/materialization-numbering.test.mjs',
   'scripts/import-pipeline/materialization-paragraph-joins.test.mjs',
