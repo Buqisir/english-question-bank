@@ -1183,6 +1183,7 @@ projectAsset: (asset: PaperAssetV1, consumption: WholePaperConsumption) => Paper
               groupId: block.groupId,
               figures: loadedFigures,
               canonicalFigures: canonicalReading.richBlocks.filter(block => block.kind === 'figure'),
+              canonicalParagraphs: canonicalReading.richBlocks.flatMap(block => block.kind === 'paragraph' ? [block] : []),
               assetBase: resolvedBase,
             })
           : null
@@ -2021,6 +2022,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           const model = buildPaperAssetSurfaceModel({
             asset: loadedAsset, analysis: readingAnalysis, groupId, assetBase: base,
             canonicalFigures: entry.model.canonicalReadingBlocks.filter(block => block.kind === 'figure'),
+            canonicalParagraphs: entry.model.canonicalReadingBlocks.flatMap(block => block.kind === 'paragraph' ? [block] : []),
           })
           additions[groupId] = {
             kind: 'reading',
