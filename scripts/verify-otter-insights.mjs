@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+// 獭獭词典第二档（篇章词汇难度、真题高频搭配、完形常同组选项、听真题里怎么读、导题疑似错字）。防住的错误：
+// - 软发布卷的篇章、搭配、听力句子漏给公开用户；
+// - 同一篇文章被多份卷复用时搭配和同组选项次数虚高；
+// - 听力原文改过（摘要对不上）后还拿旧时间去播，或连读标记套到别的词上；
+// - 缩写、屈折、派生被当成超纲词，或 invasive → vase 这种拆错的词族把超纲词算成认识；
+// - 专名、带大写的词被报成识别错字。
+import assert from 'node:assert/strict'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import {
+  clozeCoOptions, collocations, familyBase, heardSentences, lexicalSuspects, logDice, passageDifficulty, withinOneEdit,
+} from '../server/paper-dictionary/otterInsights.mjs'
+
+const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
+const vocabulary = ['the', 'a', 'have', 'positive', 'negative', 'effect', 'on', 'study', 'show', 'research', 'student',
+  'sleep', 'screen', 'time', 'can', 'bad', 'your', 'rule', 'will', 'take', 'courage', 'patience', 'wisdom', 'need', 'she',
+  'it', 'be', 'observe', 'general', 'we', 'class', 'new', 'teacher', 'his', 'show', 'great', 'and', 'of', 'kind',
+  'answer', 'question', 'he', 'tomorrow', 'address']
+const word = headword => [`w:${headword}`, { entryId: `w:${headword}`, kind: 'word', headword, variants: [],
+  forms: [], lists: ['3000'], pattern: null, version: 1 }]
+const entries = new Map(vocabulary.map(word))
+const known = new Set(vocabulary)
+const headwordOf = id => entries.get(id)?.headword
+const posOf = id => ({ 'w:courage': 'n.', 'w:patience': 'n.', 'w:wisdom': 'n.', 'w:observe': 'v.' })[id] ?? null
+const match = createIndexMatcher(entries)
+
+const shared = 'Research can have a positive effect on sleep. Students show a positive effect on study.'
+const listeningText = 'He will address the class tomorrow.'
+const paper = (paperId, { visibility = 'public', tier = 'gaokao', passage = shared, third = 'A positive effect on research.' } = {}) => ({
+  paperId, title: paperId, versionName: 'v1', publicationDigest: `sha256:${paperId}`, visibility, tier, year: 2025,
+  groups: [
+    { groupId: `group:${paperId}:reading-a`, groupType: 'reading', passage: { paragraphs: [
+      { paragraphId: `block:${paperId}:reading-a:1`, text: passage },
+      { paragraphId: `block:${paperId}:reading-a:2`, text: `${third} It's generally kind. Mr Farber didn't need an acupuncturist, generally.` },
+    ] }, questions: [] },
+    { groupId: `group:${paperId}:cloze`, groupType: 'cloze', passage: { paragraphs: [
+      { paragraphId: `block:${paperId}:cloze:1`, text: `She showed great __41__ in ${paperId.includes('mock') ? 'that' : paperId} class.` },
+    ] }, questions: [{ questionId: `question:${paperId}:41`, number: 41, stem: '',
+      options: [{ label: 'A', text: 'courage' }, { label: 'B', text: 'patience' }, { label: 'C', text: 'observe' }], answer: 'A' }] },
+    { groupId: `group:${paperId}:listening.long-form`, groupType: 'listening', questions: [
+      { questionId: 'question:listening:8', number: 8, stem: 'What will he do?', options: [], answer: 'A' }] },
+  ],
+  listeningAnalysis: { paperId, materials: { 'segment-8': { questionIds: ['question:listening:8'],
+    sentences: [{ id: 's1', en: listeningText }] } } },
+})
+
+try {
+  // ---- pure helpers ----
+  assert.equal(familyBase("didn't", known), null, 'did is not a headword in this vocabulary')
+  assert.equal(familyBase("It's", known), 'it')
+  assert.equal(familyBase('generally', known), 'general')
+  assert.equal(familyBase('researchers', known), 'research')
+  assert.equal(familyBase('observations', known), 'observe')
+  assert.equal(familyBase('negatively', known), 'negative')
+  assert.equal(familyBase('invasive', new Set(['vase'])), null, 'no prefix + derivation chains (invasive is not vase)')
+  assert.equal(familyBase('acupuncturist', known), null)
+  assert(withinOneEdit('sleeq', 'sleep') && withinOneEdit('slep', 'sleep') && withinOneEdit('slepe', 'sleep'))
+  assert(!withinOneEdit('sleep', 'sleep') && !withinOneEdit('slip', 'sleep'))
+  assert.equal(Math.round(logDice(10, 10, 10) * 100) / 100, 14, 'logDice tops out at 14')
+  console.log('ok insights helpers: family reduction, one-edit, logDice')
+
+  const file = path.join(directory, 'otter.sqlite')
+  const index = openOtterIndex({ filePath: file, now: () => Date.UTC(2026, 11, 10) })
+  index.syncEntries(entries)
+  const options = { match, matcherVersion: 'test-1' }
+  // 两份真题，一份模拟卷复用真题 A 的阅读原文；一份软发布卷。
+  indexPaper(index, paper('paper-gaokao-2025-a'), options)
+  indexPaper(index, paper('paper-gaokao-2025-b', { passage: 'Screen time can have a negative effect on sleep. A positive effect on the class.' }), options)
+  indexPaper(index, paper('paper-mock-reuse', { tier: 'mock' }), options)
+  indexPaper(index, paper('paper-mock-staff', { tier: 'mock', visibility: 'staff', passage: 'A negative effect on sleep. A negative effect on study.' }), options)
+  index.setMeta('index_enabled', '1')
+
+  // ---- passage difficulty ----
+  const difficulty = passageDifficulty(index, 'paper-gaokao-2025-a', { known, minTokens: 5 })
+  const reading = difficulty.passages.find(item => item.groupType === 'reading')
+  assert(reading.offSyllabus.some(item => item.word === 'acupuncturist'))
+  assert(!reading.offSyllabus.some(item => /^(it's|generally|students|research)$/u.test(item.word)), 'family members count as known')
+  assert(reading.familyKnown.some(item => item.word === 'generally' && item.base === 'general'))
+  assert.equal(reading.properNouns >= 1, true, 'mid-sentence capitalised words are proper nouns, not off-syllabus')
+  assert(reading.coverage > reading.strictCoverage)
+  assert.equal(passageDifficulty(index, 'paper-mock-staff', { known, minTokens: 5 }), null, 'staff paper hidden from public')
+  assert(passageDifficulty(index, 'paper-mock-staff', { viewer: { staff: true }, known, minTokens: 5 }))
+  console.log('ok passage difficulty: family known, proper nouns, staff visibility')
+
+  // ---- collocations ----
+  const publicColloc = collocations(index, 'w:effect', { headwordOf, minPairs: 2, minArticles: 2 })
+  const positive = publicColloc.before.find(item => item.entryId === 'w:positive')
+  assert(positive, 'positive effect is a collocation')
+  // 真题 A 两句 + 第二段一句，真题 B 一句；模拟卷复用 A 的同一段落，按内容哈希去重不再计。
+  assert.equal(positive.count, 4, 'reused passage in the mock paper is not counted twice')
+  assert(publicColloc.after.some(item => item.entryId === 'w:on'), 'adjacent preposition after the word counts')
+  assert(!publicColloc.before.some(item => item.entryId === 'w:negative'), 'negative only in one public article: below threshold')
+  const staffColloc = collocations(index, 'w:effect', { viewer: { staff: true }, headwordOf, minPairs: 2, minArticles: 2 })
+  assert(staffColloc.before.some(item => item.entryId === 'w:negative'), 'staff sees the soft-published paper too')
+  assert(!publicColloc.before.some(item => item.entryId === 'w:a'), 'function words are not collocates unless adjacent prepositions')
+  console.log('ok collocations: dedupe by passage hash, thresholds, function words, visibility')
+
+  // ---- cloze co-options ----
+  const co = clozeCoOptions(index, 'w:courage', { posOf, minTimes: 2, minArticles: 2 })
+  assert.deepEqual(co.items.map(item => item.entryId), ['w:patience'], 'same part of speech only; observe (v.) dropped')
+  assert.equal(co.items[0].times, 3, 'three distinct cloze passages (mock wording differs), staff paper excluded')
+  assert(!('isCorrect' in co.items[0]), 'no answer-derived data')
+  console.log('ok cloze co-options: part of speech, dedupe, no answers')
+
+  // ---- heard in listening ----
+  const listeningFor = paperId => ({
+    audioUrl: `/audio/${paperId}.mp3`,
+    sentences: new Map([['s1', { start: 12.5, end: 14.1, textSha: paperId.endsWith('-b') ? 'ffffffffffffffff' : sentenceTextSha(listeningText) }]]),
+    marks: new Map([['s1', [
+      { type: 'linking', from: 8, to: 19, heard: 'ədres ðə', at: [13.0, 13.3] },
+      { type: 'weak', from: 24, to: 34, heard: 'təmɑroʊ', at: [13.8, 14.0] },
+    ]]]),
+  })
+  const heard = heardSentences(index, 'w:address', { listeningFor })
+  assert.deepEqual(heard.items.map(item => item.paperId).sort(), ['paper-gaokao-2025-a', 'paper-mock-reuse'],
+    'paper b dropped: transcript digest does not match the timing; staff paper hidden')
+  assert.equal(heard.items[0].paperId, 'paper-gaokao-2025-a', 'gaokao first')
+  assert.deepEqual(heard.items[0].target, [8, 15])
+  assert.deepEqual(heard.items[0].marks.map(mark => mark.type), ['linking'], 'only marks touching the word')
+  assert.equal(heard.items[0].start, 12.5)
+  console.log('ok heard sentences: digest binding, marks near the word, visibility, order')
+
+  // ---- lexical suspects ----
+  const suspects = lexicalSuspects(index, 'paper-gaokao-2025-a', { isRealWord: fold => fold === 'acupuncturist',
+    commonForms: new Set(['need', 'needs', 'kind', 'generally']) })
+  assert(!suspects.items.some(item => item.word === 'Farber'), 'capitalised words are never suspects')
+  assert(!suspects.items.some(item => item.word === 'acupuncturist'), 'real words are not suspects')
+  indexPaper(index, paper('paper-gaokao-2025-ocr', { third: 'A positive effect on research. It needz kindness.' }), options)
+  const ocr = lexicalSuspects(index, 'paper-gaokao-2025-ocr', { isRealWord: () => false, commonForms: new Set(['need', 'needs']) })
+  assert.deepEqual(ocr.items.map(item => [item.word, item.suggestions[0]]), [['needz', 'needs']])
+  console.log('ok lexical suspects: one-edit neighbours, proper nouns and real words skipped')
+
+  index.close()
+} finally {
+  rmSync(directory, { recursive: true, force: true })
+}
