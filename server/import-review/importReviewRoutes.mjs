@@ -1543,7 +1543,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     // Storage rule S4: a compressed file is served as its original bytes.
-    sendBinary(response, readBytes(), file.mediaType, path.basename(file.path))
+    sendBinary(response, filePath ? readFileSync(filePath) : readBytes(), file.mediaType, path.basename(file.path))
   })))
 
   return routes
