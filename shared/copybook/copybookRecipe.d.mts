@@ -61,3 +61,6 @@ export function defaultCopybookRecipe(title?: string): CopybookRecipe
 export function createCopybookBlock(id: string, fields?: Partial<CopybookBlock>): CopybookBlock
 export function cleanCopybookText(value: unknown): string
 export function validateCopybookRecipe(raw: unknown): { ok: boolean; recipe: CopybookRecipe; errors: string[] }
+
+/** Paper text for a copybook: drops Chinese glosses, adds a missing space after punctuation, keeps every other character. */
+export function cleanPaperSourceText(value: unknown): string
