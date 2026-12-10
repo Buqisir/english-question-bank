@@ -83,17 +83,29 @@ test('one member counts once per paper and group, however often they use it', ()
   assert.equal(JSON.stringify(three).includes('u1'), false, 'no user id in the summary')
 })
 
-test('import agents, agent QA accounts are not members; the open-mode local user is', () => {
+test('import agents, agent QA accounts and deleted accounts are not members', () => {
   const db = userDatabase()
   addUser(db, 'u1')
   addUser(db, 'u2')
   addUser(db, 'importer', { kind: 'import_agent' })
   addUser(db, 'qa', { username: 'agent-cloud', role: 'owner' })
-  for (const userId of ['importer', 'qa', 'u1', 'u2']) {
+  for (const userId of ['importer', 'qa', 'u1', 'u2', 'gone', 'local']) {
     recordCommunityUsage(db, { userId, entries: [{ paperId: '2025-n1' }], source: 'pdf', now: NOW })
   }
+  assert.deepEqual(readCommunityUsageSummary(db, { paperIds: ['2025-n1'], now: NOW }).papers, {},
+    'with accounts present, rows of a deleted account or the open-mode local user do not count')
+  addUser(db, 'u3')
+  recordCommunityUsage(db, { userId: 'u3', entries: [{ paperId: '2025-n1' }], source: 'pdf', now: NOW })
+  assert.equal(readCommunityUsageSummary(db, { paperIds: ['2025-n1'], now: NOW }).papers['2025-n1'].usedBy, 3)
+  db.prepare("DELETE FROM users WHERE id = 'u3'").run()
   assert.deepEqual(readCommunityUsageSummary(db, { paperIds: ['2025-n1'], now: NOW }).papers, {})
-  recordCommunityUsage(db, { userId: 'local', entries: [{ paperId: '2025-n1' }], source: 'pdf', now: NOW })
+})
+
+test('open mode (no accounts at all): the local user counts as one member', () => {
+  const db = userDatabase()
+  for (const userId of ['local', 'u1', 'u2']) {
+    recordCommunityUsage(db, { userId, entries: [{ paperId: '2025-n1' }], source: 'pdf', now: NOW })
+  }
   assert.equal(readCommunityUsageSummary(db, { paperIds: ['2025-n1'], now: NOW }).papers['2025-n1'].usedBy, 3)
 })
 
@@ -160,11 +172,14 @@ test('backfill brings in drafts (deleted ones too) and listening notebooks once,
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM community_usage').get().n, 3)
 })
 
-async function call(pathname, { session = { accountKind: 'human', role: 'member', userId: 'u9' }, authMode = 'enforced', db } = {}) {
+const openVisibility = { paperHidden: () => false, groupHidden: () => false }
+
+async function call(pathname, { session = { accountKind: 'human', role: 'member', userId: 'u9' }, authMode = 'enforced', db, routes } = {}) {
   let status = null
   let payload = null
   const headers = {}
-  const handled = await runRoutes(createCommunityRoutes({ openUserDatabase: () => ({ close() {}, prepare: sql => db.prepare(sql) }), now: () => NOW }), {
+  routes ??= createCommunityRoutes({ openUserDatabase: () => ({ close() {}, prepare: sql => db.prepare(sql) }), now: () => NOW, visibility: openVisibility })
+  const handled = await runRoutes(routes, {
     request: { method: 'GET', headers: {} }, response: { setHeader(name, value) { headers[name] = value } }, url: new URL(`http://x${pathname}`),
     context: { authMode, session, sendJson: (_response, code, value) => { status = code; payload = value } },
   })
@@ -185,7 +200,7 @@ test('summary route: signed-in humans only, bounded and validated input, thresho
   assert.equal((await call('/api/community/summary?papers=2025-n1', { db, session: { accountKind: 'import_agent', role: 'member' } })).status, 401)
   assert.equal((await call('/api/community/summary?papers=2025-n1', { db, session: null, authMode: 'open' })).status, 200)
   assert.equal((await call('/api/community/summary?papers=Bad%20Id', { db })).status, 400)
-  const many = Array.from({ length: 301 }, (_, index) => `p-${index}`).join(',')
+  const many = Array.from({ length: 121 }, (_, index) => `p-${index}`).join(',')
   assert.equal((await call(`/api/community/summary?papers=${many}`, { db })).status, 400)
   assert.deepEqual((await call('/api/community/summary', { db })).payload.papers, {})
 })
@@ -214,4 +229,23 @@ test('whole-paper PDF: a GET download records the paper for the signed-in member
   await download('GET')
   assert.equal(hasUsedPaper(db, 'u1', '2025-n1'), true)
   assert.equal(db.prepare("SELECT source FROM community_usage WHERE user_id = 'u1'").get().source, 'pdf')
+})
+
+test('summary route: a staff-only (soft-published) paper and its groups give no count to a member, even after the owner looked', async () => {
+  const db = userDatabase()
+  for (const userId of ['u1', 'u2', 'u3']) {
+    recordCommunityUsage(db, { userId, entries: [{ groupId: 'g-n1-a' }, { groupId: 'g-n2-a' }], source: 'draft', bankDb: bank(), now: NOW })
+  }
+  let staff = false
+  const visibility = { paperHidden: id => id === '2025-n1' && !staff, groupHidden: () => false }
+  const routes = createCommunityRoutes({ openUserDatabase: () => ({ close() {}, prepare: sql => db.prepare(sql) }), now: () => NOW, visibility })
+  const path = '/api/community/summary?papers=2025-n1,2024-n2&groups=g-n1-a,g-n2-a'
+  staff = true
+  const owner = await call(path, { db, routes, session: { accountKind: 'human', role: 'owner', userId: 'o' } })
+  assert.deepEqual(Object.keys(owner.payload.papers).sort(), ['2024-n2', '2025-n1'])
+  assert.deepEqual(Object.keys(owner.payload.groups).sort(), ['g-n1-a', 'g-n2-a'])
+  staff = false
+  const member = await call(path, { db, routes })
+  assert.deepEqual(Object.keys(member.payload.papers), ['2024-n2'], 'the cached owner result does not leak the staff paper')
+  assert.deepEqual(Object.keys(member.payload.groups), ['g-n2-a'], 'a group of a staff-only paper is hidden too')
 })
