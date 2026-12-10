@@ -109,6 +109,7 @@
   "scripts/verify-listening-rec.mjs": 1.6,
   "scripts/verify-listening-precision.mjs": 24,
   "scripts/verify-connected-speech.mjs": 1.0,
+  "scripts/verify-grammar-single-blank.mjs": 1.0,
   "scripts/verify-listening-signal.mjs": 15.8,
   "scripts/verify-motion-tokens.mjs": 0.2,
   "scripts/verify-my-space-shelf.mjs": 0,

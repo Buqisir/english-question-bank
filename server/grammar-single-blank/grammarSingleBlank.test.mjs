@@ -1,0 +1,307 @@
+// 语法单空题库（线程 A）：切题规则 cut-1、侧库（现切 + 质检结果）、接口和答案隔离。
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import { runRoutes } from '../router/index.mjs'
+import {
+  blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
+} from './cut.mjs'
+import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
+import { createGrammarSingleBlankRoutes } from './routes.mjs'
+
+const display = stem => `${stem.before}____${stem.hint ? ` (${stem.hint})` : ''}${stem.after}`
+
+function blank(no, answerKey, analysis = {}, extra = {}) {
+  return {
+    questionId: `q-${no}`, blankNo: no, answerKey,
+    analysis: { answer: answerKey.split('/')[0], facetKey: 'grammar-fill.no-hint.preposition', evidence: [], reason: '解析', ...analysis },
+    ...extra,
+  }
+}
+
+function cut(paragraphs, blanks, expand) {
+  return cutGrammarFillGroup({ paperId: 'paper-t', groupId: 'g', paragraphs: paragraphs.map((text, index) => ({ paragraphId: `p${index}`, text })), blanks, expand })
+}
+
+test('markers: four blank spellings, half/full-width hints, number period is not a sentence end', () => {
+  const answers = { 56: 'or', 57: 'being absorbed', 58: 'Studies', 59: 'the' }
+  const done = completeParagraph('Fibre, 56._____ fibremaxxing, helps. Less from 57._____(absorb) by it. __58__（study) show that _____59_____ one wins. In  60  case.', no => answers[no] ?? 'X')
+  assert.equal(done.text, 'Fibre, or fibremaxxing, helps. Less from being absorbed by it. Studies show that the one wins. In  X  case.')
+  assert.deepEqual(done.blanks.map(entry => [entry.blankNo, entry.hintText]), [[56, null], [57, 'absorb'], [58, 'study'], [59, null], [60, null]])
+  // 补全后断句：「56.」不再被当成句末。
+  assert.equal(blankSentences(done.text).length, 4)
+})
+
+test('abbreviations do not split sentences (B. C., A. D., U. S., a. m., Mr.)', () => {
+  for (const [text, count] of [
+    ['By about 6000 B. C., people began to farm. Then it rained.', 2],
+    ['In A. D. 105 paper appeared. Yes.', 2],
+    ['The U. S. government said so. Fine.', 2],
+    ['He left at 9 a. m. and came back. Next day.', 2],
+    ['Mr. Smith came. He sat.', 2],
+    ['It was the 1990s, e.g. the internet age. Then it changed.', 2],
+  ]) assert.equal(blankSentences(text).length, count, text)
+  const result = cut(['By about 6000 B. C., people __56__ (begin) to farm. Later they built towns.'], [
+    blank(56, 'had begun', { facetKey: 'grammar-fill.given.verb.finite', hint: 'begin', evidence: [{ type: 'time-marker', signalText: 'By about 6000 B. C.', signalSide: 'passage' }] }),
+  ])
+  assert.equal(result.items[0].contextKind, 'single')
+  assert.equal(display(result.items[0].stem), 'By about 6000 B. C., people ____ (begin) to farm.')
+})
+
+test('stem spacing: double spaces collapse, no space before punctuation after the blank', () => {
+  const result = cut(['Since then, he  __56__ (regard)  the city as home. It sure does in  __57__ (I)  .'], [
+    blank(56, 'has regarded', { hint: 'regard' }), blank(57, 'mine', { hint: 'I' }),
+  ])
+  assert.equal(display(result.items[0].stem), 'Since then, he ____ (regard) the city as home.')
+  assert.equal(display(result.items[1].stem), 'It sure does in ____ (I).')
+})
+
+test('other blanks are filled with their first answer; the target keeps all alternatives', () => {
+  const result = cut(['She lives __56__ the town __57__ (be) quiet.'], [blank(56, 'in/within'), blank(57, 'is', { hint: 'be' })])
+  assert.equal(display(result.items[1].stem), 'She lives in the town ____ (be) quiet.')
+  assert.deepEqual(result.items[0].answers, ['in', 'within'])
+  assert.ok(matchesGrammarFillAnswer('  Within ', result.items[0].answers))
+  assert.ok(!matchesGrammarFillAnswer('inside', result.items[0].answers))
+})
+
+test('evidence pulls in its sentence; the fragment is always contiguous original text', () => {
+  const paragraphs = ['We __56__ (hire) bikes at the gate. The bikes were old. It took us 3 hours to ride round.']
+  const result = cut(paragraphs, [blank(56, 'hired', {
+    facetKey: 'grammar-fill.given.verb.finite', hint: 'hire',
+    evidence: [{ type: 'time-marker', signalText: 'It took us 3 hours', signalSide: 'passage' }],
+  })])
+  const [item] = result.items
+  assert.equal(item.sentenceCount, 3)
+  assert.equal(display(item.stem), 'We ____ (hire) bikes at the gate. The bikes were old. It took us 3 hours to ride round.')
+  const at = item.stem.after.indexOf('It took us 3 hours')
+  assert.deepEqual(item.evidence[0].at, { part: 'after', start: at, end: at + 'It took us 3 hours'.length })
+})
+
+test('forced routes: no located antecedent → previous sentence; located (even same sentence) → stays single', () => {
+  const paragraphs = ['A boy found a dog in the park. He took __56__ dog home.']
+  const missing = cut(paragraphs, [blank(56, 'the', {
+    facetKey: 'grammar-fill.no-hint.article', similarityProfile: { route: 'the-anaphoric', features: [] },
+    evidence: [{ type: 'determiner', signalText: 'dog home', signalSide: 'passage' }],
+  })]).items[0]
+  assert.equal(missing.contextKind, 'context')
+  assert.equal(missing.forcedContext, true)
+  assert.equal(display(missing.stem), 'A boy found a dog in the park. He took ____ dog home.')
+  const sameSentence = cut(['He found a dog and took __56__ dog home.'], [blank(56, 'the', {
+    facetKey: 'grammar-fill.no-hint.article', similarityProfile: { route: 'the-anaphoric', features: [] },
+    evidence: [{ type: 'antecedent', signalText: 'a dog', signalSide: 'passage' }],
+  })]).items[0]
+  assert.equal(sameSentence.contextKind, 'single')
+  // 给了提示词的代词题不按考点强制（只按 route）。
+  const pronoun = cut(['Many people visit. They imagine __56__ (they) living long ago.'], [blank(56, 'themselves', {
+    facetKey: 'grammar-fill.given.pronoun', hint: 'they', similarityProfile: { route: 'reflexive-pronoun', features: [] },
+  })]).items[0]
+  assert.equal(pronoun.contextKind, 'single')
+})
+
+test('past-narrative-chain needs another past predicate in the fragment', () => {
+  const analysis = { facetKey: 'grammar-fill.given.verb.finite', hint: 'go', similarityProfile: { route: 'past-narrative-chain', features: [] },
+    evidence: [{ type: 'time-marker', signalText: 'Then', signalSide: 'passage' }] }
+  // 时间标志已在本句定位到，强制带上文不触发；只看「片段里有没有别的过去时谓语」。
+  const bare = cut(['We visited the old town. Then we __56__ (go) to the river.'], [blank(56, 'went', analysis)]).items[0]
+  assert.equal(bare.sentenceCount, 2)
+  const enough = cut(['We visited the old town. Then we __56__ (go) to the river and walked home.'], [blank(56, 'went', analysis)]).items[0]
+  assert.equal(enough.sentenceCount, 1)
+})
+
+test('exclusions: missing answer, answer mismatch, evidence not found are reported, not guessed', () => {
+  const result = cut(['One __56__ two __57__ three __58__ four.'], [
+    { questionId: 'q-56', blankNo: 56, answerKey: null, analysis: { answer: 'x', evidence: [] } },
+    blank(57, 'and', { answer: 'but' }),
+    blank(58, 'or', { evidence: [{ type: 'parallel', signalText: 'nowhere to be found', signalSide: 'passage' }] }),
+  ])
+  assert.deepEqual(result.excluded.map(entry => entry.reason), ['answer-missing', 'answer-mismatch', 'evidence-unlocated'])
+  assert.equal(result.items.length, 0)
+})
+
+test('exact answer-evidence ranges (code points) are mapped through the completed text', () => {
+  const text = '“Café” __56__ (be) open. Next, the café __57__ (close).'
+  const quote = 'the café'
+  const start = Array.from(text.slice(0, text.indexOf(quote))).length
+  const result = cut([text], [
+    blank(56, 'is', { hint: 'be' }),
+    blank(57, 'closed', { hint: 'close', evidence: [{ type: 'subject', signalText: quote, signalSide: 'passage' }] },
+      { evidenceRanges: [{ paragraphId: 'p0', start, end: start + Array.from(quote).length, quote }] }),
+  ])
+  assert.equal(result.items[1].evidence[0].at.part, 'before')
+  assert.equal(result.items[1].sentenceCount, 1)
+})
+
+test('too wide → passage with narrow candidates; QC width decides the final fragment', () => {
+  const filler = 'This sentence only adds a little more length to the passage here.'
+  const paragraphs = [`Someone who is blind came. ${filler} ${filler} The paintings show art to __56__ blind people.`]
+  const analysis = { facetKey: 'grammar-fill.no-hint.article', evidence: [{ type: 'antecedent', signalText: 'Someone who is blind', signalSide: 'passage' }] }
+  const wide = cut(paragraphs, [blank(56, 'the', analysis)]).items[0]
+  assert.equal(wide.contextKind, 'passage')
+  assert.deepEqual(wide.narrow.map(entry => entry.scope), ['blank-sentence'])
+  const narrowed = cut(paragraphs, [blank(56, 'the', analysis)], new Map([['q-56', 'blank-sentence']])).items[0]
+  assert.equal(narrowed.contextKind, 'single')
+  assert.equal(narrowed.fingerprint, wide.fingerprint, 'QC is keyed by the base fragment')
+  const expanded = cut(['First one. Second one. He went __56__ the shop.'], [blank(56, 'to')], new Map([['q-56', 1]])).items[0]
+  assert.equal(display(expanded.stem), 'Second one. He went ____ the shop.')
+})
+
+test('fingerprint: content only (spacing and case do not matter, answers do)', () => {
+  const a = singleBlankFingerprint({ before: 'He went ', hint: null, after: ' the shop.', answers: ['to'] })
+  assert.equal(a, singleBlankFingerprint({ before: 'He  went ', hint: null, after: '  the shop.', answers: ['TO'] }))
+  assert.notEqual(a, singleBlankFingerprint({ before: 'He went ', hint: null, after: ' the shop.', answers: ['into'] }))
+  assert.match(a, /^[0-9a-f]{16}$/)
+})
+
+// ---- 侧库和接口 ----
+
+function writePaper(root, paperId, { title = paperId, sourceType = '高考真题', year = 2024, paragraphs, blanks }) {
+  const base = path.join(root, paperId, 'latest')
+  mkdirSync(path.join(base, 'analyses'), { recursive: true })
+  const groupId = `group-${paperId}-gf`
+  const questions = {}
+  const answers = {}
+  const analysisBlanks = {}
+  for (const entry of blanks) {
+    const questionId = `q-${paperId}-${entry.no}`
+    questions[questionId] = { questionId, questionNo: entry.no, groupId, stem: String(entry.no) }
+    answers[questionId] = { questionId, answer: entry.answer }
+    analysisBlanks[questionId] = { blankNo: entry.no, answer: entry.answer.split('/')[0], facetKey: entry.facetKey ?? 'grammar-fill.no-hint.preposition',
+      hint: entry.hint ?? null, reason: `解析 ${entry.no}`, evidence: entry.evidence ?? [],
+      similarityProfile: { route: entry.route ?? 'fixed-collocation', features: [] } }
+  }
+  writeFileSync(path.join(base, 'paper-asset.json'), JSON.stringify({
+    paper: { paperId, title, assetVersion: 1 },
+    content: { groups: { [groupId]: { groupId, groupType: 'grammarFill', questionIds: Object.keys(questions),
+      passage: { paragraphs: paragraphs.map((text, index) => ({ paragraphId: `p${index}`, text })) } } }, questions },
+    answerKey: { answers },
+  }))
+  writeFileSync(path.join(base, 'import-meta.json'), JSON.stringify({ paper: { year, sourceType } }))
+  writeFileSync(path.join(base, 'analyses', 'grammar-fill-analysis-v1.json'), JSON.stringify({
+    schemaVersion: 'grammar-fill-analysis-v2', paperId, sourceAssetVersion: 1, groups: { [groupId]: { overview: '' } }, blanks: analysisBlanks,
+  }))
+  return groupId
+}
+
+function fixture() {
+  const root = mkdtempSync(path.join(tmpdir(), 'gsb-'))
+  const assets = path.join(root, 'assets')
+  writePaper(assets, 'paper-2024-i', { paragraphs: ['He arrived __56__ noon. She waited __57__ the door. They agreed __58__ the plan.'],
+    blanks: [{ no: 56, answer: 'at' }, { no: 57, answer: 'by/at' }, { no: 58, answer: 'on' }] })
+  // 同一篇文章被模拟卷收录（片段相同 → 合成一道，真题在前）。
+  writePaper(assets, 'paper-mock-x', { sourceType: '模拟题', year: 2026, paragraphs: ['He arrived __1__ noon. She waited __2__ the door.'],
+    blanks: [{ no: 1, answer: 'at' }, { no: 2, answer: 'by/at' }] })
+  writePaper(assets, 'paper-2023-ii', { paragraphs: ['We met __61__ Monday.'], blanks: [{ no: 61, answer: 'on' }] })
+  const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {} })
+  return { root, store }
+}
+
+async function call(store, method, pathname, { body = null, session = { accountKind: 'human', role: 'member' }, enabled = true } = {}) {
+  let status = null
+  let payload = null
+  const handled = await runRoutes(createGrammarSingleBlankRoutes(), {
+    request: { method, headers: { 'content-type': 'application/json', origin: 'http://x', host: 'x' } },
+    response: { setHeader() {} },
+    url: new URL(`http://x${pathname}`),
+    context: {
+      authMode: 'enforced', session, env: { QUESTION_BANK_GRAMMAR_SINGLE_BLANK: enabled ? '1' : '0' },
+      paperTranslation: { config: { publicOrigin: 'http://x' } },
+      grammarSingleBlankStore: store,
+      readJsonBody: async () => body,
+      sendJson: (_response, code, value) => { status = code; payload = value },
+    },
+  })
+  return { handled, status, payload }
+}
+
+const OWNER = { accountKind: 'human', role: 'owner' }
+const AGENT = { accountKind: 'import_agent', role: 'member' }
+
+test('store: cuts every published grammar-fill blank, dedups by fingerprint, all pending before QC', () => {
+  const { root, store } = fixture()
+  try {
+    const snapshot = store.getSnapshot()
+    assert.equal(snapshot.stats.items, 6)
+    assert.equal(snapshot.stats.byQc.pending, 6)
+    assert.equal(snapshot.byFingerprint.size, 4, 'two blanks shared with the mock paper')
+    assert.equal(store.qcQueue().items.length, 4)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('QC upload: import agent or owner only, validated, merged by fingerprint; widths applied', async () => {
+  const { root, store } = fixture()
+  try {
+    const queue = store.qcQueue().items
+    const entries = Object.fromEntries(queue.map(entry => [entry.fingerprint, { status: 'ready', expand: 0, checkedBy: 'test-model' }]))
+    assert.equal((await call(store, 'PUT', '/api/grammar-single-blank/qc', { body: { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries } })).status, 403)
+    const bad = await call(store, 'PUT', '/api/grammar-single-blank/qc', { session: AGENT,
+      body: { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: { [queue[0].fingerprint]: { status: 'ready', expand: 'passage', checkedBy: 'm' } } } })
+    assert.equal(bad.status, 400)
+    const ok = await call(store, 'PUT', '/api/grammar-single-blank/qc', { session: AGENT, body: { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries } })
+    assert.equal(ok.status, 200)
+    assert.equal(ok.payload.stored, 4)
+    assert.equal(store.getSnapshot().stats.byQc.ready, 6)
+    assert.equal(store.qcQueue().items.length, 0)
+    const stored = JSON.parse(readFileSync(path.join(root, 'data', 'qc-v1.json'), 'utf8'))
+    assert.equal(Object.keys(stored.entries).length, 4)
+    assert.throws(() => validateQcEntry('zz', { status: 'ready', checkedBy: 'm' }), /指纹/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('routes: off by default (404); members see only QC-ready items and never the answer before checking', async () => {
+  const { root, store } = fixture()
+  try {
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/items', { enabled: false })).status, 404)
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/items', { session: null })).status, 401)
+    const empty = await call(store, 'GET', '/api/grammar-single-blank/items')
+    assert.equal(empty.payload.total, 0, 'nothing is QC-ready yet')
+    const ownerAll = await call(store, 'GET', '/api/grammar-single-blank/items?qc=all', { session: OWNER })
+    assert.equal(ownerAll.payload.total, 4)
+    const memberAll = await call(store, 'GET', '/api/grammar-single-blank/items?qc=all')
+    assert.equal(memberAll.payload.total, 0, 'qc=all is owner only')
+
+    const queue = store.qcQueue().items
+    store.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA,
+      entries: Object.fromEntries(queue.map(entry => [entry.fingerprint, { status: 'ready', checkedBy: 'test-model' }])) })
+    const listed = await call(store, 'GET', '/api/grammar-single-blank/items?facet=grammar-fill.no-hint.preposition')
+    assert.equal(listed.payload.total, 4)
+    const text = JSON.stringify(listed.payload)
+    for (const forbidden of ['answers', 'reason', 'evidence', '解析']) assert.ok(!text.includes(forbidden), forbidden)
+    const shared = listed.payload.items.find(item => item.sources.length === 2)
+    assert.deepEqual(shared.sources.map(source => source.paperId), ['paper-2024-i', 'paper-mock-x'], '真题在前')
+
+    const facets = await call(store, 'GET', '/api/grammar-single-blank/facets')
+    assert.deepEqual(facets.payload.facets, [{ facetKey: 'grammar-fill.no-hint.preposition', count: 4, routes: [{ route: 'fixed-collocation', count: 4 }] }])
+
+    const target = listed.payload.items.find(item => item.blankNo === 57)
+    const wrong = await call(store, 'POST', '/api/grammar-single-blank/check', { body: { itemId: target.itemId, response: 'in' } })
+    assert.equal(wrong.payload.correct, false)
+    assert.deepEqual(wrong.payload.answers, ['by', 'at'])
+    assert.equal(wrong.payload.reason, '解析 57')
+    const right = await call(store, 'POST', '/api/grammar-single-blank/check', { body: { itemId: target.itemId, response: ' AT ' } })
+    assert.equal(right.payload.correct, true)
+
+    const byQuestion = await call(store, 'GET', '/api/grammar-single-blank/by-question?paperId=paper-2024-i&questionId=q-paper-2024-i-57')
+    assert.equal(byQuestion.payload.item.itemId, target.itemId)
+    assert.equal(byQuestion.payload.practicable, true)
+
+    const similar = await call(store, 'GET', `/api/grammar-single-blank/similar?itemId=${encodeURIComponent(target.itemId)}`)
+    assert.deepEqual(similar.payload.items.map(item => item.paperId), ['paper-2023-ii'], 'same passage and same group excluded')
+    assert.equal(similar.payload.items[0].sameRoute, true)
+    assert.ok(!JSON.stringify(similar.payload.items).includes('answers'))
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('routes: QC queue is for the import agent and owner only, and carries answers and widths', async () => {
+  const { root, store } = fixture()
+  try {
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/qc-queue')).status, 403)
+    const queue = await call(store, 'GET', '/api/grammar-single-blank/qc-queue', { session: AGENT, enabled: false })
+    assert.equal(queue.status, 200)
+    assert.equal(queue.payload.items.length, 4)
+    const first = queue.payload.items.find(entry => entry.itemId.endsWith(':58'))
+    assert.deepEqual(first.answers, ['on'])
+    assert.deepEqual(first.stages.map(stage => stage.expand), [0, 1, 2])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
