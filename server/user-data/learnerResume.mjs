@@ -19,11 +19,13 @@ import {
   clampTouchedAt, pickNewer,
 } from '../../shared/learner-resume/merge.mjs'
 
+// kind 白名单只在代码里（LEARNER_RESUME_KINDS），不写进表的 CHECK：SQLite 改不了已有表的 CHECK，
+// 以后加 kind 或下线 listening-answer 不用重建表。
 export function ensureLearnerResumeShape(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS learner_resume_items (
       user_id TEXT NOT NULL,
-      kind TEXT NOT NULL CHECK (kind IN ('recent-group', 'listening-answer')),
+      kind TEXT NOT NULL,
       scope TEXT NOT NULL DEFAULT '',
       item_key TEXT NOT NULL,
       value_json TEXT NOT NULL,
