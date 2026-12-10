@@ -39,7 +39,21 @@ const versionAsset = publication => path.join(assets, paperId, 'versions', publi
 
 async function verifyFixture() {
   const { withReadablePaperGroupWorkset, projectPaperBrowseGroupCards } = await import('../server/api.mjs')
-  const [route, sliceRoute] = createPaperBrowseOpenRoutes({ projectPaperBrowseGroupCards })
+  const [route, sliceRoute, answerSheetRoute] = createPaperBrowseOpenRoutes({ projectPaperBrowseGroupCards })
+  // 练习用答题卡: the same visibility gate as the paper page, a PDF out.
+  async function answerSheet(version) {
+    let result = null
+    const chunks = []
+    const response = { destroyed: false, setHeader() {},
+      writeHead(status, headers) { result = { status, headers } }, end(body) { if (body) chunks.push(body) } }
+    await withPublicationReader(actor, () => new DatabaseSync(bankPath, { readOnly: true }), response, () => answerSheetRoute.handle({
+      response, url: new URL(`http://fixture/api/paper-browse/answer-sheet?paperId=${paperId}&version=${version}`), context: {
+        ...actor, paperAssetsDir: assets, withReadablePaperGroupWorkset,
+        sendJson: (_response, status, payload) => { result = { status, payload } },
+      },
+    }))
+    return { ...result, body: Buffer.concat(chunks) }
+  }
   async function open(version, { target = route, query = '' } = {}) {
     let result
     const response = { destroyed: false, setHeader() {} }
@@ -156,6 +170,13 @@ async function verifyFixture() {
       const whole = await ready('v2')
       assert.equal(whole.publicationDigest, publication.publicationDigest)
       await verifySlice(whole)
+      const sheet = await answerSheet('v2')
+      assert.equal(sheet.status, 200, JSON.stringify(sheet.payload))
+      assert.equal(sheet.headers['content-type'], 'application/pdf')
+      assert.equal(sheet.body.subarray(0, 5).toString(), '%PDF-')
+      assert.equal((sheet.body.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 2)
+      assert.equal((await answerSheet('v9')).status >= 400, true)
+      console.log('PASS answer sheet: published paper renders a two-page PDF; an unknown version is refused')
       await ready('v1')
       for (const version of ['v1', 'v2']) {
         const displayPath = versionAsset(version)
@@ -491,6 +512,7 @@ async function verifyFixture() {
 try {
   await verifyFixture()
 } finally {
+  await (await import('../server/draft-paper/chromiumPool.mjs')).closeChromiumPool()
   db.close()
   rmSync(tmp, { recursive: true, force: true })
 }
