@@ -367,17 +367,16 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   const cache = new Map()
   const perPaperCount = new Map()
   const items = []
-  let bound = 0
+  let truncated = false
   for (const { row } of ranked) {
     if ((perPaperCount.get(row.paper_id) ?? 0) >= perPaper) continue
     if (!cache.has(row.paper_id)) {
-      if (cache.size >= maxPapers) break
+      if (cache.size >= maxPapers) { truncated = true; break }
       cache.set(row.paper_id, listeningFor?.(row.paper_id) ?? null)
     }
     const listening = cache.get(row.paper_id)
     const timing = listening?.sentences.get(row.source_sentence_id)
     if (!timing || timing.textSha !== row.source_text_sha) continue
-    bound++
     // 索引偏移是句内 code point；换成 block 内 UTF-16，和连读标记同口径。只留和目标词相交或紧挨着的标记。
     const [from, to] = utf16Range(row.text, row.sentence_start + row.start_cp, row.sentence_start + row.end_cp)
     const marks = (listening.marks.get(row.source_sentence_id) ?? []).filter(mark => mark.to >= from - 1 && mark.from <= to + 1)
@@ -389,7 +388,8 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     })
     if (items.length >= limit) break
   }
-  return { entryId, version: INSIGHTS_VERSION, total: bound, items }
+  // shown = 本次给出的句数（凑够 limit 就停，不是全库总数）；truncated = 读满卷数上限后停下。
+  return { entryId, version: INSIGHTS_VERSION, shown: items.length, truncated, items }
 }
 
 function utf16Range(text, startCp, endCp) {
