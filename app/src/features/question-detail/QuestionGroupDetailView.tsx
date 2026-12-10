@@ -38,7 +38,9 @@ import {
   Pencil,
   Presentation,
   Trash,
+  PaperLined,
 } from '../../icons'
+import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import type { QuestionGroupCard, QuestionGroupDetail, ReadingParseQuestionGroupResult, TopicLabel } from '../../domain/questionBank'
 import { sourceTypeLabel } from '../../domain/questionBank'
@@ -103,6 +105,8 @@ function topicLabelLeaf(topicLabel: TopicLabel): string {
 
 export type QuestionGroupDetailViewProps = {
   isOwnerView: boolean
+  /** 「⋯ 做成字帖」：登录的老师（非导题账号）才给；站内跳到字帖编辑器（链接本身也能中键开新标签）。 */
+  onMakeCopybook?: (paperId: string, groupId: string) => void
 
   detail: {
     selectedDetail: QuestionGroupDetail | null
@@ -337,6 +341,7 @@ function DetailOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
 export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const {
     isOwnerView,
+    onMakeCopybook,
     detail: { selectedDetail, detailStatus, detailError },
     readingParse: { result: readingParseResult },
     onBack,
@@ -763,6 +768,18 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                           view: 'detail',
                           trigger,
                         }),
+                      }] : []),
+                      // 字帖二期：这一组的主素材直接上纸（完形、语法填空、七选五是填好答案的全文）。
+                      ...(onMakeCopybook && selectedDetail.canonicalPaperId ? [{
+                        key: 'copybook',
+                        label: '做成字帖',
+                        icon: <PaperLined size={16} aria-hidden="true" />,
+                        href: copybookFromSourceHref(selectedDetail.canonicalPaperId, selectedDetail.id),
+                        onSelect: (event: MouseEvent<HTMLElement>) => {
+                          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                          event.preventDefault()
+                          onMakeCopybook(selectedDetail.canonicalPaperId as string, selectedDetail.id)
+                        },
                       }] : []),
                       ...(isOwnerView && selectedDetail.canEdit ? [
                         {

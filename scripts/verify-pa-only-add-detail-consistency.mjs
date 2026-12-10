@@ -228,7 +228,15 @@ try {
       await page.locator('.peek-hero').waitFor()
     }
     await openDetail(PA_ONLY_TARGET)
-    assert('React App: PA-only detail hides mutation menu', await page.locator('.peek-actions-menu').count() === 0)
+    // 字帖二期起「⋯」里可能只有「做成字帖」（整卷来的题组），编辑/删除仍然不出。
+    let paOnlyMutations = 0
+    if (await page.locator('.peek-actions-menu').count()) {
+      await page.locator('.peek-actions-menu button').click()
+      await page.getByRole('menu').waitFor()
+      paOnlyMutations = await page.getByRole('menuitem', { name: /^(编辑|删除)$/ }).count()
+      await page.keyboard.press('Escape')
+    }
+    assert('React App: PA-only detail hides mutation menu', paOnlyMutations === 0)
     assert('React App: PA-only add control remains disabled', await page.getByRole('button', { name: '暂不可组卷', exact: true }).isDisabled())
     const unprintable = dbBackedCards.find((card) => card.draftPaperButtonState === 'disabled')
     assert('fixture includes unprintable DB group', !!unprintable)
