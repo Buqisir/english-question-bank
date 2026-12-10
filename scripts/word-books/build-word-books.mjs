@@ -11,7 +11,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries, buildHeadwordIndex, loadGaokao, matchOtterEntry } from './sources.mjs'
-import { rankSenses, confident, sourcePosSet, substringOnlyMatch } from './align-lib.mjs'
+import { rankSenses, confident, sourcePosSet, substringOnlyMatch, splitGloss } from './align-lib.mjs'
 import { pickDistractors, shortGloss } from './distractors.mjs'
 
 const VERSION = 'word-books-v1'
@@ -234,6 +234,18 @@ function imageFor(word, alignedSenseOf) {
   }
 }
 
+// 同一个意思换了词性（design 设计 n./v.、plastic 塑料/塑料制的）时，图可以借给另一张卡。
+// 条件：同词条、词性不同、图画的那个意思（教学义）和卡的释义有一段去掉「的/地/制的/性」后缀后完全相同。
+// 比教学义而不是词典整条释义：abuse 的图画「滥用」，词典那条是「虐待；辱骂；滥用」，不能借给 n.「虐待」。type 打字/类型这种不借。
+const GLOSS_SUFFIX = /(制的|性的|的|地|性)$/
+function sameMeaningOtherPos(a, b) {
+  if (a.entryId !== b.entryId || a.senseId === b.senseId) return false
+  if (String(a.pos || '') === String(b.pos || '')) return false
+  const left = splitGloss(a.gloss).map((x) => x.replace(GLOSS_SUFFIX, '')).filter((x) => x.length >= 2)
+  const right = new Set(splitGloss(b.gloss).map((x) => x.replace(GLOSS_SUFFIX, '')).filter((x) => x.length >= 2))
+  return left.some((x) => right.has(x))
+}
+
 const wordItems = new Map()
 for (const word of words) {
   if (!word.entry) continue
@@ -278,6 +290,17 @@ for (const word of words) {
       _primaryOf: i === 0 ? word.g.entryId : null,
     })
   })
+  if (image) {
+    const drawn = senseById.get(image.senseId)
+    if (drawn) {
+      const from = { entryId: drawn.entry.entryId, senseId: image.senseId, pos: drawn.sense.pos, gloss: image.teachingSense }
+      for (const key of keys) {
+        const card = cards.get(key)
+        if (card.image || !sameMeaningOtherPos(from, card)) continue
+        card.image = { ...image, borrowedFrom: image.senseId }
+      }
+    }
+  }
   wordItems.set(word.g.entryId, {
     word,
     primaryKey: keys[0],
@@ -441,6 +464,9 @@ function buildReport() {
       primaryCards: primaryKeys.length,
       primaryWithImage: withImage(primaryKeys, false),
       primaryWithDisplayableImage: withImage(primaryKeys, true),
+      cardsWithBorrowedImage: keys.filter((k) => cards.get(k).image?.borrowedFrom).length,
+      primaryWithBorrowedImage: primaryKeys.filter((k) => cards.get(k).image?.borrowedFrom).length,
+      primaryWithBorrowedDisplayableImage: primaryKeys.filter((k) => cards.get(k).image?.borrowedFrom && cards.get(k).image.display).length,
       wordsWithImage: items.filter((x) => wordItems.get(x.gaokaoEntryId).image).length,
       imageNotOnPrimarySense: mism.length,
       imageSenseUnaligned: noSense.length,
