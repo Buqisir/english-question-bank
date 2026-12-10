@@ -159,6 +159,9 @@
   place-items: center;
 }
 
+/* 只在窄屏出现：标题下一行的更新时间（字帖列表）。宽屏时间在行尾。 */
+.my-space-line-time-below { display: none; }
+
 /* ── 灰块 ── */
 .my-space-home-skeleton {
   display: flex;
@@ -195,6 +198,11 @@
   .my-space-line--recent { display: none; }
 
   .my-space-line-time { display: none; }
+
+  .my-space-line-time-below {
+    display: block;
+    flex-basis: 100%;
+  }
 }
 
 /* 子页页题右边放一个动作（字帖列表的「新建字帖」）：宽屏同一行靠右，窄屏换到标题下面。 */
