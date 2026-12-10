@@ -68,7 +68,7 @@ function layoutProbe(isMobile) {
     }
     // L4: period consistency (shared S3 semantics, read from the DOM)
     const ends = q.opts.map(o => /[.?!]["”’]?$/.test(o.t)); const k = ends.filter(Boolean).length
-    if (k && k < ends.length) F.push({ rule: 'W4.option-period-mismatch', level: 'fail', q: q.num, opts: q.opts.map(o => o.L + '.' + o.t.slice(-12)) })
+    if (k && k < ends.length) F.push({ rule: 'W4.option-period-mismatch', level: 'fail', q: q.num, questionId: q.id, opts: q.opts.map(o => o.L + '.' + o.t.slice(-12)) })
   }
   // L5: options of neighbouring questions in the same list share column starts (same layout)
   const byList = new Map()
