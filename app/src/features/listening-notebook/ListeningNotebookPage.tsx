@@ -12,7 +12,11 @@ import { NotebookWorkspace } from './NotebookPractice'
 import { practiceUnits, type AnswerState } from './practiceUnits'
 import { readUnitProgress, unitProgressOf, withCheck, type UnitProgress } from './unitProgress'
 import { NotebookShareDialog } from './NotebookShareDialog'
+import { applyNotebookAnswers, queueNotebookAnswer, readNotebookAnswers } from '../learner-resume/notebookAnswers'
 import './listeningNotebook.css'
+
+const notebookAnswerKey = (userId: string | undefined, notebookId: string, itemId: string, digest: string) =>
+  `eqb:listening-notebook:${JSON.stringify([userId, notebookId, itemId, digest])}`
 
 type Data = Awaited<ReturnType<typeof readNotebook>>
 type Operation = 'up' | 'down' | 'remove' | 'restore'
@@ -67,8 +71,14 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
   useEffect(() => {
     if (!userId || !notebookId) return
     let current = true
-    readNotebook(notebookId).then(result => {
+    // 换设备不丢（个人空间 N5）：和读题本同时取服务器上没核对的作答；题本到了最多再等它 0.8 秒，
+    // 慢网上不为它拖住页面，晚到的就不用了（本机那份照用）。
+    const resume = new AbortController()
+    const serverAnswers = readNotebookAnswers(notebookId, resume.signal)
+    readNotebook(notebookId).then(async result => {
+      const answers = await Promise.race([serverAnswers, new Promise<null>(done => setTimeout(() => done(null), 800))])
       if (!current || !alive.current) return
+      if (answers) applyNotebookAnswers(notebookId, answers, (itemId, digest) => notebookAnswerKey(userId, notebookId, itemId, digest))
       setData(result)
       void ensurePaperFonts(result.items).catch(() => {})
     }).catch(error => {
@@ -79,7 +89,7 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
         setProblem({ text: '这个题本不存在或已被删除', blocksWrites: true, action: { label: '回到题本列表', onClick: () => onBackRef.current() } })
       } else setProblem({ text: notebookErrorCopy(error, '读取题本'), action: { label: '重试', onClick: retryRead } })
     })
-    return () => { current = false }
+    return () => { current = false; resume.abort() }
   }, [notebookId, userId, attempt, retryRead])
 
   // 每段材料练过几次（服务器进度，换设备不丢）。读不到就不显示，不挡题本。
@@ -219,7 +229,8 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
         题本里还没有题。
       </EmptyState>}
       {current && <NotebookWorkspace units={units} current={current} memory={answers.current}
-        answerKeyFor={item => `eqb:listening-notebook:${JSON.stringify([userId, notebookId, item.id, item.publication.publicationDigest])}`}
+        answerKeyFor={item => notebookAnswerKey(userId, notebookId, item.id, item.publication.publicationDigest)}
+        onAnswer={(item, answer) => queueNotebookAnswer(notebookId, item, answer)}
         onChoose={choose} onAudio={registerAudio}
         similar={{ userId, notebookId, onItemsAdded: (target, added) => {
           // 加到这本题本时，题单马上多出这段；加到别的题本不动这里。
