@@ -42,7 +42,12 @@ test('abbreviations do not split sentences (B. C., A. D., U. S., a. m., Mr.)', (
     ['He left at 9 a. m. and came back. Next day.', 2],
     ['Mr. Smith came. He sat.', 2],
     ['It was the 1990s, e.g. the internet age. Then it changed.', 2],
+    ['Her niece wrote, “The home was white. It was sweet. Mary loved it.” Then she left.', 4],
+    ['“Stop!” she said. He stopped.', 2],
   ]) assert.equal(blankSentences(text).length, count, text)
+  const quoted = '“He saved my son’s life,” said Mrs. Brown. “I don’t know how to thank him.”'
+  assert.deepEqual(blankSentences(quoted).map(({ start, end }) => quoted.slice(start, end).trim()),
+    ['“He saved my son’s life,” said Mrs. Brown.', '“I don’t know how to thank him.”'])
   const result = cut(['By about 6000 B. C., people __56__ (begin) to farm. Later they built towns.'], [
     blank(56, 'had begun', { facetKey: 'grammar-fill.given.verb.finite', hint: 'begin', evidence: [{ type: 'time-marker', signalText: 'By about 6000 B. C.', signalSide: 'passage' }] }),
   ])
@@ -385,7 +390,9 @@ test('QC three tiers: both correct, one correct → judge, both wrong → widen,
   const valid = applyJudge(entry, one, { model: 'opus', valid: true, reason: '都对' })
   assert.equal(valid.phase, 'review')
   assert.equal(valid.reason, 'alt-valid')
-  assert.equal(applyDecision(entry, valid, { action: 'keep' }).tier, 'review-keep')
+  assert.throws(() => applyDecision(entry, valid, { action: 'keep', note: 'x' }), /rule/)
+  assert.throws(() => applyDecision(entry, valid, { action: 'keep', rule: 'hint-copied' }), /note/)
+  assert.equal(applyDecision(entry, valid, { action: 'keep', rule: 'hint-copied', note: '照抄提示词' }).tier, 'review-keep')
   const accepted = applyDecision(entry, valid, { action: 'accept-alt', answers: ['giving'] })
   assert.deepEqual(accepted.extraAnswers, ['giving'])
   assert.deepEqual(accepted.done, { status: 'ready', expand: 0 })
@@ -404,8 +411,18 @@ test('QC three tiers: both correct, one correct → judge, both wrong → widen,
   assert.equal(qcEntryOf(entry, unchanged).status, 'review')
   assert.equal(qcEntryOf(entry, unchanged).tier, 'review-pending')
   assert.equal(qcEntryOf(entry, wrong1), null)
+  // Agent 选更宽宽度 → 回盲做；两个都对才 ready，否则 expand-failed 只能 accept-alt / reject。
   const widened = applyDecision(entry, unchanged, { action: 'expand', expand: 2 })
-  assert.deepEqual(widened.done, { status: 'ready', expand: 2 })
+  assert.equal(widened.phase, 'blind')
+  assert.equal(widened.stage, 2)
+  assert.equal(qcEntryOf(entry, widened), null)
+  const passed = gradeRound(entry, widened, pick('to give', 'to give'))
+  assert.equal(passed.tier, 'review-expand')
+  assert.deepEqual(passed.done, { status: 'ready', expand: 2 })
+  const failed = gradeRound(entry, widened, pick('to give', 'give'))
+  assert.equal(failed.reason, 'expand-failed')
+  assert.throws(() => applyDecision(entry, failed, { action: 'expand', expand: 1 }), /accept-alt 或 reject/)
+  assert.equal(applyDecision(entry, failed, { action: 'reject' }).done.status, 'rejected')
   assert.throws(() => applyDecision(entry, unchanged, { action: 'expand', expand: 3 }), /没有宽度/)
   assert.equal(applyDecision(entry, unchanged, { action: 'reject' }).done.status, 'rejected')
   assert.throws(() => applyDecision(entry, unchanged, { action: 'keep' }), /keep/)
