@@ -60,6 +60,8 @@ import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store
 import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
+import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
+import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -126,6 +128,8 @@ const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
   || path.join(rootDir, 'data/logs/similar-feedback')
 // 听力「再练同类」的离线标签（按卷上传），放 release/data（线上链到 /opt/eqb/shared/data）。
 const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || path.join(rootDir, 'data/listening-rec')
+// 听力连读标注（导题时离线算，送审后按卷上传），同样放 release/data。
+const connectedSpeechDir = process.env.QUESTION_BANK_CONNECTED_SPEECH_ROOT || path.join(rootDir, 'data/listening-connected-speech')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
@@ -169,6 +173,7 @@ const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability(
 const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
 const similarVectorStore = createSimilarVectorStore({ paperAssetsDir, vectorsDir: similarVectorsDir })
 const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
+const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -465,6 +470,7 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 // since resolveDataUserId is destructured/used before serverContext's later fields exist).
 serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
+serverContext.connectedSpeechStore = connectedSpeechStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -504,6 +510,7 @@ const serverRoutes = [
   ...createMySpaceRoutes(),
   ...createListeningNotebookRoutes(),
   ...createListeningRecRoutes(),
+  ...createConnectedSpeechRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -4080,6 +4087,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'GET' && pathname.startsWith('/api/import-review-preview/'))
     // Similar passages v3: the import agent uploads offline-computed vectors.
     || (method === 'PUT' && /^\/api\/similar-vectors\/[^/]+$/.test(pathname))
+    // Connected-speech marks computed offline at import (连读标注).
+    || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
   )
 }
 

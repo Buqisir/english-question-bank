@@ -579,6 +579,17 @@ async function pushSimilarVectors(paperId) {
   console.log(JSON.stringify({ paperId, ...result, status: 'similar_vectors_uploaded' }))
 }
 
+// Connected speech (连读标注): offline marks, stored beside the bundle like the vectors.
+async function pushConnectedSpeech(paperId) {
+  const file = option('--file')
+  if (!file) fail('push-connected-speech requires --file <listening-connected-speech-v1.json>')
+  const body = readFileSync(path.resolve(file))
+  const result = await api(`/api/listening-connected-speech/${encodeURIComponent(paperId)}`, {
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body,
+  })
+  console.log(JSON.stringify({ paperId, ...result, status: 'connected_speech_uploaded' }))
+}
+
 async function pushRevision(paperId) {
   const paperDir = paperDirectory(paperId)
   const fast = path.join(root, 'imports/ocr-proofread', paperId, 'fast')
@@ -2161,6 +2172,7 @@ async function main() {
   }
   if (command === 'push') await pushRevision(paperId)
   else if (command === 'push-similar-vectors') await pushSimilarVectors(paperId)
+  else if (command === 'push-connected-speech') await pushConnectedSpeech(paperId)
   else if (['search-sidecar-input', 'get-search-sidecar', 'upload-search-sidecar'].includes(command)) await searchSidecar(command, paperId)
   else if (['prepare-listening-instruction-correction', 'finalize-listening-instruction-correction', 'verify-listening-instruction-correction'].includes(command)) {
     withLocalReviewEvidence(paperDirectory(paperId), () => listeningInstructionCorrection(paperId, command))

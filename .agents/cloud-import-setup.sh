@@ -38,4 +38,9 @@ if [[ "$(cat scripts/similar/node_modules/.eqb-lock-sha256 2>/dev/null)" != "$si
   npm ci --prefix scripts/similar --no-audit --no-fund
   echo "$similar_lock" > scripts/similar/node_modules/.eqb-lock-sha256
 fi
+# Connected-speech marks (连读标注): CPU torch + three pinned phoneme models (~4.6 GB). Optional:
+# finish only warns without it and the paper is backfilled later, so a failure must not stop setup.
+bash scripts/connected-speech/setup.sh \
+  || echo "[cloud-import-setup] connected-speech setup failed; imports continue without 连读标注"
+
 echo "[cloud-import-setup] ready"

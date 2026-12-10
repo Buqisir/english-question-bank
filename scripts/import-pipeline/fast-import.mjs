@@ -58,6 +58,7 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
+import { CONNECTED_SPEECH_FILE } from '../../shared/listening-connected-speech/format.mjs'
 import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME,
   mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
@@ -1055,6 +1056,87 @@ async function uploadSimilarVectors(ctx) {
   save(ctx)
 }
 
+// Connected speech (连读/弱读, Spec v2「连读音频标注」, Owner 2026-12-10 「请接入导题」): after the
+// listening sentences are final, three pinned phoneme recognisers label the first pass of every
+// sentence (scripts/connected-speech/). Like the similar vectors it lives outside the Review
+// bundle and is uploaded after push; each sentence is bound to its text and cut, so the server
+// drops marks of sentences a later repair changed. It never stops an import: a machine without
+// the model stack (setup.sh) only warns, and the paper is backfilled later.
+const CONNECTED_SPEECH_PYTHON = process.env.EQB_CONNECTED_SPEECH_PYTHON
+  || path.join(os.homedir(), '.local/share/eqb-connected-speech/bin/python')
+const CONNECTED_SPEECH_SETUP = 'bash scripts/connected-speech/setup.sh'
+
+export function connectedSpeechPath(ctx) {
+  return path.join(ctx.fast, CONNECTED_SPEECH_FILE)
+}
+
+// Not a cached step: unchanged segments are reused by the script without loading the models.
+async function labelConnectedSpeech(ctx) {
+  const analysis = path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  const playback = path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')
+  if (!existsSync(analysis) || !existsSync(playback)) return { skipped: '没有句级听力讲评或录音' }
+  if (!existsSync(CONNECTED_SPEECH_PYTHON)) return { skipped: `未装连读标注依赖，先运行 ${CONNECTED_SPEECH_SETUP}` }
+  const out = connectedSpeechPath(ctx)
+  const args = [path.join(root, 'scripts/connected-speech/label.py'), '--analysis', analysis, '--audio', playback,
+    '--out', out, '--paper-id', ctx.paperId, '--previous', out,
+    '--heard-cache', path.join(ctx.fast, 'connected-speech-heard.json')]
+  const log = path.join(ctx.logs, 'connected-speech.log')
+  mkdirSync(ctx.logs, { recursive: true })
+  const result = await new Promise((resolve) => {
+    const child = spawn(CONNECTED_SPEECH_PYTHON, args, { cwd: root, env: { ...env, HF_HUB_OFFLINE: '1', TRANSFORMERS_VERBOSITY: 'error' },
+      stdio: ['ignore', 'pipe', 'pipe'] })
+    let out = ''
+    let err = ''
+    child.stdout.on('data', (chunk) => { out += chunk })
+    child.stderr.on('data', (chunk) => { err += chunk })
+    child.on('error', (error) => resolve({ code: -1, out, err: String(error.message) }))
+    child.on('close', (code) => resolve({ code, out, err }))
+  })
+  writeFileSync(log, `$ ${args.join(' ')}\n${result.out}\n--- stderr\n${result.err}`)
+  if (result.code !== 0) return { skipped: `标注失败（exit ${result.code}），日志 ${path.relative(root, log)}\n${tail(result.err || result.out, 3)}` }
+  const summary = lastJson(result.out) ?? {}
+  const document = readJson(out)
+  const counts = Object.fromEntries(Object.entries(document.counts || {}).map(([type, value]) => [type, value.A]))
+  const accents = Object.values(document.segments || {}).reduce((all, segment) => ({ ...all, [segment.accent]: (all[segment.accent] || 0) + 1 }), {})
+  return { labelVersion: document.labelVersion, marks: summary.marks, sentences: summary.sentences, reusedSegments: summary.reusedSegments,
+    seconds: summary.seconds, counts, accents }
+}
+
+// A paper with sentences but (almost) no marks usually means a cut or model problem, not clean speech.
+export function connectedSpeechWarnings(result) {
+  if (!result || result.skipped) return []
+  const warnings = []
+  if (result.sentences >= 20 && result.marks < result.sentences * 0.5) warnings.push(`连读标注偏少：${result.sentences} 句只有 ${result.marks} 处，检查听力切点`)
+  if (result.accents?.uk) warnings.push(`有 ${result.accents.uk} 段判为英音（英音规则还在攒样本验证，标注更保守）`)
+  return warnings
+}
+
+export async function connectedSpeech(ctx) {
+  const result = await labelConnectedSpeech(ctx)
+  ctx.state.data.connectedSpeech = { ...result, at: new Date().toISOString() }
+  save(ctx)
+  if (result.skipped) say(`⚠ 连读标注未生成（不影响导题和送审，之后可离线补）：${result.skipped}`)
+  else {
+    say(`连读标注：${result.marks} 处（${Object.entries(result.counts).map(([type, n]) => `${type} ${n}`).join('，')}），${result.seconds}s`)
+    for (const warning of connectedSpeechWarnings(result)) say(`⚠ ${warning}`)
+  }
+  return result
+}
+
+// Uploads after the revision exists; a failure only warns. The server binds marks per sentence.
+async function uploadConnectedSpeech(ctx) {
+  const file = connectedSpeechPath(ctx)
+  if (!existsSync(file)) return
+  try {
+    const result = await run(ctx, 'connected-speech-upload', cli('review.mjs', 'push-connected-speech', ctx.paperId, '--file', file), { review: true })
+    ctx.state.data.connectedSpeechUpload = { ok: true, marks: result.marks, labelVersion: result.labelVersion, at: new Date().toISOString() }
+  } catch (error) {
+    ctx.state.data.connectedSpeechUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
+    say(`⚠ 连读标注上传失败（不影响送审）：${tail(error.message, 3)}`)
+  }
+  save(ctx)
+}
+
 // Every problem is listed at once so one round with the part's writer fixes them all.
 export function groupNotes(ctx) {
   const { notes, problems } = groupNotesCheck(ctx.fast, ctx.state.data.summaryParts)
@@ -1865,6 +1947,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   if (similar.skipped) say(`⚠ 相似篇章向量未生成（本机预览不受影响，送生产前须补上）：${similar.skipped}`)
   if (hasListening(ctx) && !await retainFastListening(ctx)) await step(ctx, 'listening-review', () => installListening(ctx))
   if (hasListening(ctx)) await refreshListeningSentences(ctx)
+  if (hasListening(ctx)) await connectedSpeech(ctx)
   await step(ctx, 'ocr-correction-report', async () => {
     const reportFile = path.join(ctx.paperDir, 'agent-ocr-correction-report-v2.json')
     const profileId = (ctx.state.data.formatProfileBinding
@@ -2018,6 +2101,8 @@ export async function submit(ctx, args) {
     const similar = await embedSimilarVectors(ctx)
     if (similar.skipped) say(`⚠ 相似篇章向量补算未成功：${similar.skipped}`)
     assertSimilarVectorsReady(ctx)
+    // Refresh against the sentences being submitted (unchanged segments are reused).
+    if (hasListening(ctx)) await connectedSpeech(ctx)
   }
   const pushed = await step(ctx, localPreview ? 'local-preview' : 'push', async () => {
     const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : [])), { review: true })
@@ -2034,6 +2119,7 @@ export async function submit(ctx, args) {
   }
   // Local preview binds the agent token, not an import_agent session, so the route would refuse it.
   if (!localPreview) await uploadSimilarVectors(ctx)
+  if (!localPreview && hasListening(ctx)) await uploadConnectedSpeech(ctx)
   await finishSubmissionHandoff(ctx, pushed, localPreview)
 }
 
