@@ -46,6 +46,8 @@ let learner: string | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
 let inFlight = false
 let listening = false
+/** 切走页面时 visibilitychange 和 pagehide 常常连着来：同一批只用 keepalive 发一次。 */
+let lastKeepalive = ''
 
 /** AuthGate 换账号会整页重挂 App；这里只记当前是谁，换人时不把上一个人的队列发出去。 */
 export function setResumeLearner(learnerId: string | null) {
@@ -88,12 +90,16 @@ export async function flushResume({ keepalive = false } = {}) {
   if (!pending.length) return
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return
   const batch = pending.slice(0, MAX_BATCH_ITEMS)
-  if (!keepalive) inFlight = true
+  const body = JSON.stringify({ items: batch })
+  if (keepalive) {
+    if (body === lastKeepalive) return
+    lastKeepalive = body
+  } else inFlight = true
   try {
     const response = await apiFetch(ENDPOINT, {
       method: 'PUT', cache: 'no-store', keepalive,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: batch }),
+      body,
     })
     if (learner !== learnerId) return
     // 400 是这批里有本机旧数据不合规矩：丢掉这批，免得一直卡住后面的。其他失败留着下次再发。
