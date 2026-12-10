@@ -155,7 +155,7 @@ const indexedPapers = check.db.prepare("SELECT COUNT(*) AS n FROM paper_index WH
 const passed = !result.error && result.failed === 0 && result.skipped === 0 && indexedPapers > 0 && legacyRatio >= 0.95 && sampleOff.length === 0
 if (values.enable && passed) check.setMeta('index_enabled', '1')
 console.log(JSON.stringify({
-  filePath, passed, enabled: Boolean(values.enable && passed), legacyRatio, sampleOff: sampleOff.map(item => item.entryId), seconds: Math.round((Date.now() - started) / 1000), reconcile: result,
+  filePath, passed, enabled: Boolean(values.enable && passed), indexedPapers, legacyRatio, sampleOff: sampleOff.map(item => item.entryId), seconds: Math.round((Date.now() - started) / 1000), reconcile: result,
   status: check.status(), legacy: { imported: legacy, moved, dropped, applied, expected: expected.size, found, papers: papersWithLegacy, notIndexedPapers: missingPapers },
   sample,
 }, null, 2))
