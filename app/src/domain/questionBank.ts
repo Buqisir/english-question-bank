@@ -160,6 +160,8 @@ export type DraftPaperItem = {
   // database (e.g. dropped by a bank-file replacement). The item is still listed and
   // deletable, but is excluded from print/export — see ADR-0011 orphan tolerance.
   groupMissing: boolean
+  /** 原卷被 Owner 撤回为软发布（仅管理可见）：这一组暂时不可用，原卷重新上线后自动恢复。 */
+  groupWithdrawn?: boolean
   createdAt: string
   updatedAt: string
 }

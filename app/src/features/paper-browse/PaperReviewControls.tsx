@@ -8,7 +8,8 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { ExternalLink } from '../../icons'
 import './paperReviewControls.css'
 import { errorText } from '../shared/errorCopy'
-import { PaperPendingPublication } from './PaperPendingPublication.tsx'
+import { PaperPendingPublication, canWithdrawPublication, usePendingPublication } from './PaperPendingPublication.tsx'
+import { Menu } from '../../shared-ui/Menu.tsx'
 
 type ReviewDetail = {
   paperId: string
@@ -34,6 +35,8 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
   const [manualCopy, setManualCopy] = useState('')
   const [continueUrl, setContinueUrl] = useState('')
   const [refresh, setRefresh] = useState(0)
+  const pendingPublication = usePendingPublication(paperId)
+  const [withdrawing, setWithdrawing] = useState(false)
   const shouldFetch = initialReview === undefined || refresh > 0
   const initial = initialReview as { status?: unknown; detail?: ReviewDetail } | null
   const initialDetail = initial?.status === 'ok' && initial.detail?.paperId === paperId ? initial.detail : null
@@ -130,7 +133,7 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
 
   return <section className="paper-review-controls" aria-label="检查这份卷">
     {/* 已公开卷的新版待转正（agent-soft-publish S3）：只给 Owner，接口 403/读不到就不出。 */}
-    <PaperPendingPublication paperId={paperId} reviewRevision={revisionId} />
+    <PaperPendingPublication paperId={paperId} reviewRevision={revisionId} state={pendingPublication} withdrawing={withdrawing} />
     <div className="paper-review-controls-row">
       {/* 字段构件第二轮（2026-11-15）：原来套 .ghost-button 的原生下拉换成 shared-ui/SelectField 大号（36，和这一排大号键同高），
           标签「查看哪款 PDF」只给读屏（原来是 aria-label）。 */}
@@ -147,6 +150,10 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
       <Button tone="strong" size="lg" disabled={!detail && !error} busy={busy} onClick={() => void discuss()}>
         {threadUrl ? '去 Amp 聊这份卷' : '复制试卷信息'}
       </Button>
+      {/* 撤回为软发布（S7，Owner 2026-12-10）：入口收在卷操作菜单里，不在每张卷顶上常驻。 */}
+      {canWithdrawPublication(pendingPublication, revisionId) && <Menu label="更多发布操作" triggerSize="lg" gapClick={false}
+        items={[{ key: 'withdraw', label: '撤回为软发布', tone: 'danger', description: '老师将看不到这张卷',
+          onSelect: () => setWithdrawing(true) }]} />}
     </div>
     {revisionId && detail && !current && <p>你正在看旧版，复制的信息会保留这一版。</p>}
     {notice && <p role="status">{notice}</p>}

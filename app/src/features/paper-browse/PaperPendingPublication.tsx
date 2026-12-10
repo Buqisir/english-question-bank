@@ -8,14 +8,17 @@ import { errorText } from '../shared/errorCopy'
 // Agent 返修后送的新 Candidate 不动公开版；Owner 在整卷页顶上看到一条，点「看新版」进现有预览，
 // 在预览里点「转正」走现有的 Owner 公开发布。共用 Notice 一次只放一个键，所以两处各一个键。
 // S7：公开页还给 Owner 一条「回滚到上一版」，调用现有单卷回滚服务（Owner 会话 + 同源）。
+// 首次公开的卷没有上一版可退，Owner 从卷操作菜单「撤回为软发布」：老师看不到，Owner 照常可见；
+// 入口收进菜单不常驻，撤回后的「已撤回」状态常显（Owner 2026-12-10）。
 
-type PendingPublication = {
+export type PendingPublication = {
   paperId: string
   pending: boolean
   publishable: boolean
   unresolvedIssueCount: number
   currentPublication: { versionName?: string; visibility?: string } | null
   rollbackTarget: { versionName: string; createdAt: string | null } | null
+  withdrawn?: { versionName: string; createdAt: string } | null
   candidate: { revisionId: string; revisionNumber: number; finalizedAt: string | null
     bundleDigest: string; rendererBuildId: string } | null
 }
@@ -103,14 +106,39 @@ function PaperRollback({ paperId, current, target }: { paperId: string; current:
   </Notice>
 }
 
-export function PaperPendingPublication({ paperId, reviewRevision }: { paperId: string; reviewRevision?: string }) {
-  const [state, setState] = useState<PendingPublication | null>(null)
-  const [promote, setPromote] = useState<PromoteState>({ kind: 'idle' })
-  const rollbackTarget = state?.rollbackTarget
-  const currentVersion = state?.currentPublication?.versionName
-  const rollback = !reviewRevision && rollbackTarget && currentVersion
-    ? <PaperRollback paperId={paperId} current={currentVersion} target={rollbackTarget.versionName} /> : null
+// 撤回只改一行数据库记录，成功与否是确定的：失败就是没动，可以重试。
+function PaperWithdraw({ paperId, current }: { paperId: string; current: string }) {
+  // 从卷操作菜单进来就是已选好要撤回，这里只差一次确认。
+  const [state, setState] = useState<PromoteState>({ kind: 'armed' })
+  async function withdraw() {
+    if (state.kind !== 'armed') return
+    setState({ kind: 'busy' })
+    try {
+      await writeReview(`/api/import-reviews/papers/${encodeURIComponent(paperId)}/withdraw`,
+        { expectedVersion: current, confirm: true })
+      notifyPaperPublicationChange(paperId)
+      setState({ kind: 'done', message: '已撤回，老师现在看不到这张卷' })
+    } catch (failure) {
+      setState({ kind: 'error', message: failure instanceof ReviewRequestError ? failure.message : errorText(failure) })
+    }
+  }
+  if (state.kind === 'done') {
+    return <Notice kind="success" className="paper-review-notice"
+      action={{ label: '刷新', onClick: () => window.location.assign(paperUrl(paperId)) }}>{state.message}</Notice>
+  }
+  if (state.kind === 'error') {
+    return <Notice kind="error" className="paper-review-notice" detail={state.message}
+      action={{ label: '重试撤回', onClick: () => setState({ kind: 'armed' }) }}>撤回没成功，公开版没变</Notice>
+  }
+  return <Notice kind="info" className="paper-review-notice"
+    action={{ label: '确认撤回', busy: state.kind === 'busy', onClick: () => void withdraw() }}>
+    {`撤回 ${current}？老师将看不到`}
+  </Notice>
+}
 
+/** 卷页读一次待转正状态，提示条和卷操作菜单共用。只给 Owner，接口 403/读不到就是 null。 */
+export function usePendingPublication(paperId: string) {
+  const [state, setState] = useState<PendingPublication | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     void request<PendingPublication>(`/api/import-reviews/papers/${encodeURIComponent(paperId)}/pending-publication`,
@@ -120,6 +148,29 @@ export function PaperPendingPublication({ paperId, reviewRevision }: { paperId: 
       .catch(() => { if (!controller.signal.aborted) setState(null) })
     return () => controller.abort()
   }, [paperId])
+  return state
+}
+
+/** 首次公开、正在看公开版时才能撤回（有上一公开版的走回滚）。 */
+export function canWithdrawPublication(state: PendingPublication | null, reviewRevision?: string) {
+  return Boolean(!reviewRevision && state?.currentPublication?.visibility === 'public'
+    && state.currentPublication.versionName && !state.rollbackTarget)
+}
+
+export function PaperPendingPublication({ paperId, reviewRevision, state, withdrawing }: {
+  paperId: string; reviewRevision?: string; state: PendingPublication | null; withdrawing: boolean
+}) {
+  const [promote, setPromote] = useState<PromoteState>({ kind: 'idle' })
+  const rollbackTarget = state?.rollbackTarget
+  const currentVersion = state?.currentPublication?.versionName
+  const publicVersion = state?.currentPublication?.visibility === 'public' ? currentVersion : undefined
+  const rollback = reviewRevision ? null
+    : rollbackTarget && publicVersion ? <PaperRollback paperId={paperId} current={publicVersion} target={rollbackTarget.versionName} />
+    : withdrawing && publicVersion && canWithdrawPublication(state) ? <PaperWithdraw paperId={paperId} current={publicVersion} />
+    : state?.withdrawn ? <Notice kind="info" className="paper-review-notice">
+      {`${state.withdrawn.versionName} 已撤回，老师看不到`}</Notice>
+    : null
+
 
   if (promote.kind === 'done') {
     return <Notice kind="success" className="paper-review-notice"

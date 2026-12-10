@@ -165,7 +165,12 @@ Owner 的目标（2026-12-07 06:54）：以后只跟 Agent 聊，Agent 从云端
 要补的能力：
 
 - S3 提示条旁加 Owner 的「回滚到上一版」，调用现有回滚服务（Owner 人类会话 + 同源），不分发发布令牌。
-- 首发卷的「转回仅管理可见」：当前公开行改为 staff，公开 `latest` 撤下，老师侧 404；可再次转正。
+- 首发卷的「转回仅管理可见」（S7b，Owner 2026-12-10 实现）：题库库内一个事务把当前行 public 改 staff（连同归属索引），
+  不写 `latest`、不占发布槽、不建发布操作，断电只有撤了或没撤两种结果；staff 行从不读 `latest`，旧 `latest` 等下次转正被换掉。
+  Owner 路由 `POST /api/import-reviews/papers/:p/withdraw`（Owner 人类会话 + 同源），审计表 `import_review_paper_withdrawals`。
+  入口收在卷页「⋯」菜单（只首次公开卷），撤回后常显「vN 已撤回，老师看不到」。老师侧 404、列表与相似题不出现；
+  老师草稿卷里这张卷的题组标「原卷已下线」，其余照常，导出前需移除或替换（不出不完整的卷）。
+  撤回的版本不能同版再转正（`IMPORT_REVIEW_PROMOTION_WITHDRAWN`）：返修后软发布新版，再转正。
 - 回滚、转回都是 Owner 操作。Agent 只能在报告里建议，并写明理由和影响范围。
 - 老师草稿卷和题本绑定的历史版本按现有规则保留（AGENTS.md「Preserve historical bindings」）；回滚后的具体表现需实测。
 

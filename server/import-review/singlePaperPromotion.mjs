@@ -17,6 +17,7 @@ import {
   assertPaperImportVisibility,
   promoteStaffPaperToPublic,
   recoverInterruptedPaperImportPublish,
+  withdrawPublicPaperToStaff,
 } from '../paper-import/publisher.mjs'
 import {
   assertPaperImportAnalysisSidecars,
@@ -696,6 +697,22 @@ export function createSinglePaperPromotionService({
       catch (error) { prepared.settle({ status: error.code || 'failed', operationId: error.operationId }); throw error }
       prepared.settle(result)
       return { ...result, classification: prepared.classification }
+    },
+    // Spec S7 withdrawal, for in-process services. Production runs it in the worker
+    // service under the review-compatibility leader; here the bank write lock serializes it.
+    withdraw(paperId, input, actor) {
+      const { expectedVersion, confirm } = input || {}
+      if (confirm !== true || typeof expectedVersion !== 'string' || !/^v[1-9]\d*$/u.test(expectedVersion)) {
+        throw Object.assign(new Error('Invalid or unconfirmed withdrawal'), { status: 400 })
+      }
+      const db = openDatabase({ readOnly: false })
+      let result
+      try { result = withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expectedVersion }) } finally { db.close() }
+      if (result.status === 'withdrawn') {
+        getStore().recordPaperWithdrawal?.({ paperId, versionName: result.versionName,
+          publicationDigest: result.publicationDigest, actor })
+      }
+      return { paperId, ...result }
     },
     promote(paperId, input, actor, operation = null) {
       const store = getStore()

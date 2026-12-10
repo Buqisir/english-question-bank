@@ -442,6 +442,50 @@ export function promoteStaffPaperToPublic({ db, paperAssetsDir, paperId, expecte
   }
 }
 
+// Spec S7 (Owner 2026-12-10): the Owner withdraws a public paper back to staff-only.
+// The bank row is the only authority readers consult (createPublicationReader, static
+// assets, ownership): a staff row never selects latest, so one transaction flips the
+// visibility and the stale latest tree stays unread until the next public promotion
+// swaps it. No file is written, so there is nothing to recover after a crash.
+export function withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expectedVersion }) {
+  const refuse = (code, message) => Object.assign(new Error(message), { code, status: 409 })
+  assertPaperStorageMounted([paperAssetsDir])
+  assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
+  if (observeLatestSwapJournal(paperAssetsDir, paperId).journal) {
+    throw refuse('IMPORT_REVIEW_WITHDRAW_PUBLICATION_ACTIVE', '这张卷上一次发布还在收尾，稍后再撤回。')
+  }
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
+    const ownershipBefore = beginOwnershipWrite(db)
+    const current = getCurrentCanonicalPublication(db, paperId)
+    if (current?.visibility === 'staff' && current.versionName === expectedVersion) {
+      return { status: 'unchanged', versionName: current.versionName, publicationDigest: current.publicationDigest }
+    }
+    if (current?.visibility !== 'public' || current.versionName !== expectedVersion) {
+      throw refuse('IMPORT_REVIEW_WITHDRAW_STALE', `公开版已不是 ${expectedVersion}，刷新后再看。`)
+    }
+    // A staff row reads only its version directory; without it the Owner would lose the paper too.
+    const asset = db.prepare(`SELECT version_dir, status FROM paper_asset_versions
+      WHERE paper_id = ? AND asset_version = ? AND version_name = ?`).get(paperId, current.sourceAssetVersion, current.versionName)
+    if (asset?.status !== 'published'
+      || !existsSync(path.join(paperAssetsDir, paperId, 'versions', current.versionName, 'paper-asset.json'))) {
+      throw refuse('IMPORT_REVIEW_WITHDRAW_ARCHIVE_MISSING', '这一版没有独立的版本目录，不能撤回，请让 Agent 处理。')
+    }
+    const retirements = captureOwnershipSelectorChange(db, paperAssetsDir, paperId, ownershipBefore)
+    const changed = db.prepare(`UPDATE canonical_paper_publications SET visibility = 'staff'
+      WHERE paper_id = ? AND version_name = ? AND source_asset_version = ? AND publication_digest = ?
+        AND is_current = 1 AND visibility = 'public'`).run(paperId, current.versionName, current.sourceAssetVersion,
+      current.publicationDigest)
+    if (changed.changes !== 1) throw refuse('IMPORT_REVIEW_WITHDRAW_STALE', '公开版在撤回时变了，刷新后再看。')
+    refreshPublishedOwnership(db, paperAssetsDir, paperId, ownershipBefore, retirements)
+    db.exec('COMMIT')
+    return { status: 'withdrawn', versionName: current.versionName, publicationDigest: current.publicationDigest }
+  } finally {
+    if (db.isTransaction) db.exec('ROLLBACK')
+  }
+}
+
 function assertRollbackPaginationVersion({ target, consumers, baseDir }) {
   const consumption = Object.values(consumers)[0]
   const slotBindings = paginationSlotBindings(consumption)

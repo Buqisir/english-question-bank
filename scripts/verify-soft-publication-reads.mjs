@@ -596,8 +596,22 @@ try {
   setVisibility('withdrawn')
   await verifySavedPdf(false)
   for (const actor of [member, owner]) await verify(actor, false)
-  for (const route of ['pagination', 'pagination?product=student', 'print-html?product=student']) {
-    await check(owner, `/api/draft-papers/${draft}/${route}`, 404)
+  // Owner 2026-12-10 (spec S7): a hidden paper's group no longer fails the whole draft.
+  // It is listed offline with no card, and print and pagination leave it out.
+  const offline = JSON.parse(await check(owner, `/api/draft-papers/${draft}`, 200)).draftPaper
+    ?? JSON.parse(await check(owner, `/api/draft-papers/${draft}`, 200))
+  const offlineItem = offline.items.find(item => item.groupId === groupId)
+  assert.equal(offlineItem.groupWithdrawn, true)
+  assert.equal(offlineItem.groupMissing, true)
+  assert.equal(offlineItem.questionGroup, null)
+  const hiddenText = reading.passage?.paragraphs?.[0]?.text ?? reading.passage?.text
+  assert.ok(hiddenText && hiddenText.length > 20, 'fixture passage text to look for')
+  // The editing preview leaves it out; a product is never silently incomplete.
+  assert.ok(!(await check(owner, `/api/draft-papers/${draft}/pagination`, 200)).includes(hiddenText.slice(0, 40)))
+  for (const route of ['pagination?product=student', 'print-html?product=student']) {
+    const body = await check(owner, `/api/draft-papers/${draft}/${route}`, 400)
+    assert.match(body, /原卷已下线/, route)
+    assert.ok(!body.includes(hiddenText.slice(0, 40)), `${route} leaves the offline group out`)
   }
   users.prepare("UPDATE draft_papers SET status = 'deleted', current_marker = 0 WHERE id = ?").run(draft)
   await verifySavedPdf(false, false)

@@ -554,6 +554,53 @@ promotion: try {
       assert.equal(bank.prepare('SELECT version_name FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(paperId).version_name, versionName)
       assert.deepEqual(operations.unresolved(), [])
       console.log('PASS import account soft publication runs as a durable staff operation and the Owner promotes it in place')
+
+      // Spec S7 (Owner 2026-12-10): the Owner withdraws this first public version to staff-only.
+      const owner = { connection: 'close', 'content-type': 'application/json', 'x-synthetic-owner': 'yes',
+        origin: start.origin, 'x-eqb-csrf': 'owner-review' }
+      const current = () => ({ ...bank.prepare(`SELECT version_name AS versionName, visibility
+        FROM canonical_paper_publications WHERE paper_id=? AND is_current=1`).get(paperId) })
+      const invalidationsBefore = invalidations
+      const withdraw = body => fetch(`${start.origin}/api/import-reviews/papers/${paperId}/withdraw`, {
+        method: 'POST', headers: owner, body: JSON.stringify(body) })
+        .then(async response => ({ httpStatus: response.status, ...await response.json() }))
+      const withdrawn = await withdraw({ expectedVersion: versionName, confirm: true })
+      assert.equal(withdrawn.httpStatus, 200, JSON.stringify(withdrawn))
+      assert.equal(withdrawn.status, 'withdrawn')
+      assert.deepEqual(current(), { versionName, visibility: 'staff' })
+      assert.ok(invalidations > invalidationsBefore, 'reader caches are invalidated')
+      assert.deepEqual(operations.unresolved(), [], 'a withdrawal never leaves an operation behind')
+      assert.equal(inspectPromotionReservation().state, 'missing', 'and never holds the slot')
+      assert.equal((await withdraw({ expectedVersion: versionName, confirm: true })).status, 'unchanged')
+      // Re-promoting the withdrawn version itself must not report success while it stays staff.
+      const again = await fetch(`${start.origin}/api/import-reviews/papers/${paperId}/revisions/${revision.id}/publish`, {
+        method: 'POST', headers: owner,
+        body: JSON.stringify({ ...binding, intent: 'promote_public', sourcePromotionId: promotionId, versionName, canonicalPublicationDigest }),
+      }).then(async response => ({ httpStatus: response.status, ...await response.json() }))
+      assert.equal(again.httpStatus, 409, JSON.stringify(again))
+      assert.equal(again.code, 'IMPORT_REVIEW_PROMOTION_WITHDRAWN')
+      assert.deepEqual(current(), { versionName, visibility: 'staff' })
+      assert.deepEqual(operations.unresolved(), [])
+      // The repair is soft-published and promoted as usual, over the stale latest.
+      const repaired = await fetch(`${start.origin}/api/import-agent-reviews/papers/${paperId}/revisions/${second.id}/soft-publish`, {
+        method: 'POST', headers: agent, body: JSON.stringify({ intent: 'publish',
+          bundleDigest: second.bundleDigest, rendererBuildId: second.rendererBuildId }) })
+        .then(async response => ({ httpStatus: response.status, ...await response.json() }))
+      assert.equal(repaired.httpStatus, 200, JSON.stringify(repaired))
+      assert.equal(current().visibility, 'staff')
+      const repairedPublic = await fetch(`${start.origin}/api/import-reviews/papers/${paperId}/revisions/${second.id}/publish`, {
+        method: 'POST', headers: owner, body: JSON.stringify({ bundleDigest: second.bundleDigest, rendererBuildId: second.rendererBuildId,
+          intent: 'promote_public', sourcePromotionId: repaired.promotion.promotionId,
+          versionName: repaired.promotion.versionName, canonicalPublicationDigest: repaired.promotion.canonicalPublicationDigest }),
+      }).then(async response => ({ httpStatus: response.status, ...await response.json() }))
+      assert.equal(repairedPublic.httpStatus, 200, JSON.stringify(repairedPublic))
+      assert.deepEqual(current(), { versionName: repaired.promotion.versionName, visibility: 'public' })
+      const latestRef = JSON.parse(readFileSync(path.join(paperAssetsDir, paperId, 'latest', 'canonical-paper-publication-ref-v1.json'), 'utf8'))
+      assert.equal(latestRef.versionName, repaired.promotion.versionName)
+      assert.equal(bank.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=? AND version_name=?')
+        .get(paperId, versionName).visibility, 'staff', 'the withdrawn version stays staff-only')
+      assert.deepEqual(operations.unresolved(), [])
+      console.log('PASS Owner withdraws a first public version to staff-only without a slot; the repair is promoted over the stale latest')
     } finally { bank.close(); start.server.close() }
   }
   {

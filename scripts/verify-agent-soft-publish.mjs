@@ -12,7 +12,7 @@ import { createSinglePaperPromotionService } from '../server/import-review/singl
 import { agentSoftPublishInput } from '../server/import-review/agentSoftPublish.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
 import { createBlobStore } from '../server/paper-import/blobStore.mjs'
-import { publishedAssetPaths } from '../server/paper-canonical/visibility.mjs'
+import { createPublicationReader, publishedAssetPaths } from '../server/paper-canonical/visibility.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 
@@ -244,6 +244,63 @@ try {
   assert.deepEqual(listed.map(entry => [entry.paperId, entry.revisionId, entry.status, entry.actor, entry.walkReportSha256]),
     [[publicId, thirdRevision.id, 'published', 'agent-cloud-import', digestJson(walkReport)]])
   console.log('ok agent hard publish: import account, public repair only, clean bound walk report, Owner daily list')
+
+  // Spec S7 (Owner 2026-12-10): a first public version is withdrawn to staff-only.
+  const withdrawId = 'paper-agent-withdraw-probe'
+  const withdrawPending = `${started.origin}/api/import-reviews/papers/${withdrawId}/pending-publication`
+  const withdrawUrl = `${started.origin}/api/import-reviews/papers/${withdrawId}/withdraw`
+  const w1 = makeReviewRoot(path.join(directory, 'withdraw-1'), withdrawId)
+  const w1Revision = finalizeReviewFixture({ directory: w1.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(w1.reviewRoot) }).revision
+  const ownerPublish = target => fetch(`${started.origin}/api/import-reviews/papers/${withdrawId}/revisions/${target.id}/publish`, {
+    method: 'POST', headers: ownerHeaders, body: JSON.stringify({ intent: 'publish',
+      bundleDigest: target.bundleDigest, rendererBuildId: target.rendererBuildId }) })
+  const firstPublic = await ownerPublish(w1Revision)
+  assert.equal(firstPublic.status, 200, await firstPublic.clone().text())
+  const beforeWithdraw = await (await fetch(withdrawPending, { headers: ownerHeaders })).json()
+  assert.equal(beforeWithdraw.currentPublication.visibility, 'public')
+  assert.equal(beforeWithdraw.rollbackTarget, null)
+  assert.equal(beforeWithdraw.withdrawn, null)
+  const withdrawBody = { expectedVersion: 'v1', confirm: true }
+  const withdrawPost = (body, headers = ownerHeaders) => fetch(withdrawUrl, { method: 'POST', headers, body: JSON.stringify(body) })
+  for (const headers of [{ 'content-type': 'application/json' }, agentHeaders,
+    { ...ownerHeaders, 'x-synthetic-role': 'member' }, { ...ownerHeaders, origin: 'https://evil.example' }]) {
+    assert.ok([401, 403].includes((await withdrawPost(withdrawBody, headers)).status), JSON.stringify(headers))
+  }
+  assert.equal((await withdrawPost({ expectedVersion: 'v1' })).status, 400, 'unconfirmed')
+  const stale = await withdrawPost({ expectedVersion: 'v2', confirm: true })
+  assert.equal(stale.status, 409)
+  assert.equal((await stale.json()).code, 'IMPORT_REVIEW_WITHDRAW_STALE')
+  const readable = () => {
+    const bankRead = new DatabaseSync(bankPath, { readOnly: true })
+    try {
+      return ['member', 'owner'].map(role => Boolean(createPublicationReader(bankRead,
+        { session: { role, accountKind: 'human' } }).resolveReadablePublication(withdrawId)))
+    } finally { bankRead.close() }
+  }
+  assert.deepEqual(readable(), [true, true], 'teachers read the public version')
+  const withdrawn = await withdrawPost(withdrawBody)
+  const withdrawnBody = await withdrawn.json()
+  assert.equal(withdrawn.status, 200, JSON.stringify(withdrawnBody))
+  assert.equal(withdrawnBody.status, 'withdrawn')
+  assert.deepEqual(readable(), [false, true], 'teachers lose the paper; the Owner still reads it')
+  const again = await (await withdrawPost(withdrawBody)).json()
+  assert.equal(again.status, 'unchanged', 'a retry after the withdrawal changes nothing')
+  const afterWithdraw = await (await fetch(withdrawPending, { headers: ownerHeaders })).json()
+  assert.equal(afterWithdraw.currentPublication.visibility, 'staff')
+  assert.equal(afterWithdraw.withdrawn?.versionName, 'v1')
+  assert.equal(afterWithdraw.pending, false)
+  // The repair goes the usual way: the agent soft-publishes, the Owner promotes.
+  const w2 = makeReviewRoot(path.join(directory, 'withdraw-2'), withdrawId, 'agent repaired source 2')
+  const w2Revision = finalizeReviewFixture({ directory: w2.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(w2.reviewRoot) }).revision
+  const repaired = await post({ intent: 'publish', bundleDigest: w2Revision.bundleDigest,
+    rendererBuildId: w2Revision.rendererBuildId }, agentHeaders,
+  `${started.origin}/api/import-agent-reviews/papers/${withdrawId}/revisions/${w2Revision.id}/soft-publish`)
+  assert.equal(repaired.status, 200, await repaired.clone().text())
+  assert.deepEqual(readable(), [false, true], 'the soft-published repair stays staff-only')
+  // Promoting the repair (promote_public) runs in the worker service: verify-promotion-worker.
+  console.log('ok Owner withdraw: first public version to staff-only, teachers lose it, repair soft-publishes')
 
   // Review Must Fix: a staff-target approval left without a promotion (soft
   // publication killed after approval) cannot be shipped public with the token.

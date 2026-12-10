@@ -654,6 +654,15 @@ function ensureShape(db) {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (paper_id, revision_id)
     );
+    -- Owner withdrawals of a public paper to staff-only (docs/cuts/agent-soft-publish S7, Owner 2026-12-10).
+    CREATE TABLE IF NOT EXISTS import_review_paper_withdrawals (
+      paper_id TEXT NOT NULL,
+      version_name TEXT NOT NULL,
+      publication_digest TEXT NOT NULL,
+      actor TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (paper_id, version_name, publication_digest)
+    );
     CREATE TABLE IF NOT EXISTS import_review_pruned_revisions (
       revision_id TEXT PRIMARY KEY REFERENCES import_review_revisions(id) ON DELETE CASCADE,
       paper_id TEXT NOT NULL,
@@ -4115,7 +4124,21 @@ export function createImportReviewStore({
     })))
   }
 
+  function recordPaperWithdrawal({ paperId, versionName, publicationDigest, actor }) {
+    return withDb(true, db => db.prepare(`INSERT OR IGNORE INTO import_review_paper_withdrawals
+      (paper_id, version_name, publication_digest, actor, created_at) VALUES (?, ?, ?, ?, ?)`).run(
+      paperId, versionName, publicationDigest, String(actor || 'owner').slice(0, 200), new Date().toISOString()))
+  }
+
+  function paperWithdrawal(paperId, versionName, publicationDigest) {
+    const row = withDb(false, db => db.prepare(`SELECT * FROM import_review_paper_withdrawals
+      WHERE paper_id = ? AND version_name = ? AND publication_digest = ?`).get(paperId, versionName, publicationDigest))
+    return row ? { paperId, versionName, actor: row.actor, createdAt: row.created_at } : null
+  }
+
   return {
+    recordPaperWithdrawal,
+    paperWithdrawal,
     recordAgentHardPublication,
     agentHardPublications,
     createRevisionUpload,

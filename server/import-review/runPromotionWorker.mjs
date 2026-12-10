@@ -6,7 +6,7 @@ import { realpathSync } from 'node:fs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { createPaperRollbackService } from './paperRollback.mjs'
 import { assertPaperImportVisibility, exactPublicPromotionCurrent, getCurrentCanonicalPublication,
-  promoteStaffPaperToPublic } from '../paper-import/publisher.mjs'
+  promoteStaffPaperToPublic, withdrawPublicPaperToStaff } from '../paper-import/publisher.mjs'
 import { readLatestSwapJournal } from '../paper-import/storage.mjs'
 import { openPromotionBank, promotionBootstrap, forkPromotionProcess } from './promotionBootstrap.mjs'
 import { createReviewCompatibilityStore } from './reviewCompatibilityStore.mjs'
@@ -357,6 +357,12 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       && !samePublicPromotion(requestedPublic, { paper_id: paperId, revision_id: expected.revisionId, expected })) {
       throw promotionOperationError('UNKNOWN', input.operationId)
     }
+    // A version the Owner withdrew (spec S7) comes back only as a new repaired version.
+    // Its earlier public promotion would otherwise replay as a stale, alarming UNKNOWN.
+    if (promotingPublic && store.paperWithdrawal?.(paperId, expected.versionName, expected.canonicalPublicationDigest)) {
+      throw Object.assign(new Error('这一版已撤回。请让 Agent 返修后软发布新版，再转正。'),
+        { status: 409, code: 'IMPORT_REVIEW_PROMOTION_WITHDRAWN' })
+    }
     if (promotingPublic) {
       const previous = requestedPublic || findPublic()
       if (previous) {
@@ -538,7 +544,36 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     } finally { leader.release() }
     return supervise(row, nonce)
   }
+  // Spec S7 (Owner 2026-12-10): withdraw a public paper to staff-only. One bank
+  // transaction under the same admission lock as publication and rollback; no slot.
+  function withdraw(paperId, input, actor) {
+    const { expectedVersion, confirm } = input || {}
+    if (confirm !== true || !/^paper-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(paperId)
+      || typeof expectedVersion !== 'string' || !/^v[1-9]\d*$/u.test(expectedVersion)) {
+      throw Object.assign(new Error('Invalid or unconfirmed withdrawal'), { status: 400 })
+    }
+    const leader = acquireReviewCompatibilityLeader()
+    if (!leader) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId || operations.unresolved()[0]?.id)
+    let result
+    try {
+      if (reviewCompatibilityBusy() || operations.unresolved().length || operations.legacyPublishing()) {
+        throw promotionOperationError('BUSY', inspectPromotionReservation().operationId || operations.unresolved()[0]?.id)
+      }
+      cleanupPriorPublicPromotion(paperId)
+      const bank = openPromotionBank(config, { readOnly: false })
+      try { result = withdrawPublicPaperToStaff({ db: bank, paperAssetsDir: config.paperAssetsDir, paperId, expectedVersion }) }
+      finally { bank.close() }
+    } finally { leader.release() }
+    // Also after a crash between COMMIT and this line: an unchanged retry refreshes caches.
+    afterPublish?.()
+    if (result.status === 'withdrawn') {
+      getStore().recordPaperWithdrawal?.({ paperId, versionName: result.versionName,
+        publicationDigest: result.publicationDigest, actor })
+    }
+    return { paperId, ...result }
+  }
   return {
+    withdraw,
     rollback: rollbackService.rollback,
     rollbackStatus: rollbackService.rollbackStatus,
     async promote(paperId, input, actor) {

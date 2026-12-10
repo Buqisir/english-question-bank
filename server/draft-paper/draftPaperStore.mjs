@@ -482,11 +482,12 @@ export function createDraftPaperStore({
 
   function projectCurrentDraftPaper({ current, itemRefs }, workset) {
     if (current && itemRefs.length) workset?.preloadSourceRefs(itemRefs.map(row => row.group_id))
-    if (!current || (itemRefs.length && hasHiddenDraftItem(itemRefs, workset))) {
-      return { summary: null, draftContext: { currentDraftPaperId: null, groupIds: new Set() } }
-    }
+    if (!current) return { summary: null, draftContext: { currentDraftPaperId: null, groupIds: new Set() } }
+    // A withdrawn paper's groups stay in the draft, marked offline (Owner 2026-12-10, spec S7);
+    // only readable groups say "already added".
+    const readable = itemRefs.filter(row => !hasHiddenDraftItem([row], workset))
     return { summary: { id: current.id, count: itemRefs.length },
-      draftContext: { currentDraftPaperId: current.id, groupIds: new Set(itemRefs.map(row => row.group_id)) } }
+      draftContext: { currentDraftPaperId: current.id, groupIds: new Set(readable.map(row => row.group_id)) } }
   }
 
   function getCurrentDraftPaperSummary(userId) {
@@ -1186,19 +1187,24 @@ export function createDraftPaperStore({
     if (rows.length === 0) return []
     const groupIds = Array.from(new Set(rows.map(row => row.group_id)))
     workset?.sources(groupIds)
-    if (hasHiddenDraftItem(rows, workset)) throw publicationNotFound()
-    const cards = selectBoundedQuestionGroupCards
-      ? selectBoundedQuestionGroupCards(bankDb, groupIds)
-      : selectQuestionGroupCards(bankDb, `WHERE id IN (${groupIds.map(() => '?').join(', ')})`, groupIds)
+    // Owner 2026-12-10 (spec S7): a group from a withdrawn (staff-only) paper no longer
+    // fails the whole draft. It reads like a missing group, with no card, so nothing of it
+    // leaks; print and export already skip groupMissing. It comes back when the paper does.
+    const hidden = new Set(rows.filter(row => hasHiddenDraftItem([row], workset)).map(row => row.group_id))
+    const readableIds = groupIds.filter(id => !hidden.has(id))
+    const cards = !readableIds.length ? [] : selectBoundedQuestionGroupCards
+      ? selectBoundedQuestionGroupCards(bankDb, readableIds)
+      : selectQuestionGroupCards(bankDb, `WHERE id IN (${readableIds.map(() => '?').join(', ')})`, readableIds)
     const cardByGroupId = new Map(cards.map(card => [card.id, card]))
     const printReadyByGroupId = getPrintReadyByGroupId
-      ? getPrintReadyByGroupId(bankDb, groupIds)
-      : new Map(groupIds.map((groupId) => [groupId, isGroupPrintReady(bankDb, groupId)]))
+      ? getPrintReadyByGroupId(bankDb, readableIds)
+      : new Map(readableIds.map((groupId) => [groupId, isGroupPrintReady(bankDb, groupId)]))
 
     return rows.map((row) => {
-      const questionGroup = cardByGroupId.get(row.group_id) || null
+      const withdrawn = hidden.has(row.group_id)
+      const questionGroup = withdrawn ? null : cardByGroupId.get(row.group_id) || null
       const groupMissing = !questionGroup
-      const printReady = groupMissing
+      const printReady = withdrawn ? { ok: false, reason: '原卷已下线' } : groupMissing
         ? { ok: false, reason: '题组不存在' }
         : printReadyByGroupId.get(row.group_id) || { ok: false, reason: '题组不存在' }
       return {
@@ -1209,6 +1215,7 @@ export function createDraftPaperStore({
         printUnavailableReason: printReady.reason,
         questionGroup,
         groupMissing,
+        ...(withdrawn ? { groupWithdrawn: true } : {}),
         createdAt: row.created_at,
         updatedAt: row.updated_at,
       }
@@ -1476,7 +1483,7 @@ export function createDraftPaperStore({
             assertDraftFingerprint(expectedFingerprint, metadata, rows)
             const previous = rows.find(row => row.id === itemId)
             if (!previous) throw new Error('Draft item not found')
-            if (hasHiddenDraftItem([previous], workset)) throw publicationNotFound()
+            // An offline item (withdrawn paper) may be replaced; the target is checked below.
             if (typeof targetGroupId !== 'string' || !targetGroupId.trim() || targetGroupId === previous.group_id) {
               throw new Error('替换目标题组无效')
             }
@@ -1936,6 +1943,10 @@ export function createDraftPaperStore({
       if (!draftStudent) requirePaperPdfEdition(edition)
       if (!draftPaper.items.length) throw Object.assign(new Error('请先添加题组'), { code: 'PRODUCT_EMPTY' })
       if (draftPaper.items.some(item => item.groupMissing)) {
+        // An offline group (its paper was withdrawn, spec S7) is named so the teacher removes or replaces it.
+        if (draftPaper.items.some(item => item.groupWithdrawn)) {
+          throw Object.assign(new Error('有题组所在的原卷已下线，请先移除或替换这些题组再导出'), { code: 'PRODUCT_GROUP_WITHDRAWN' })
+        }
         throw Object.assign(new Error('选中的题组已缺失，不能生成不完整产品'), { code: 'PRODUCT_GROUP_MISSING' })
       }
       const allExportItems = resolveDraftExportItems(buildDraftPaperExportInput(draftPaper))

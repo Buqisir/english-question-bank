@@ -73,6 +73,7 @@ const ownerPublicationErrors = new Map([
   ['IMPORT_REVIEW_PROMOTION_STALE', '发布涉及的版本已变化。请刷新状态并核对当前版本。'],
   ['IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', '本次发布范围与原发布记录冲突。请刷新状态并核对当前发布范围。'],
   ['IMPORT_REVIEW_PROMOTION_BUSY', '发布服务正忙，请稍后刷新状态。'],
+  ['IMPORT_REVIEW_PROMOTION_WITHDRAWN', '这一版已撤回。请让 Agent 返修后软发布新版，再转正。'],
   ['IMPORT_REVIEW_PUBLICATION_CONTENT_REJECTED', '发布内容与已审核内容不一致。请联系维护者核对原审核记录。'],
   ['IMPORT_REVIEW_APPROVAL_IDENTITY_MISMATCH', '发布内容未能匹配原审核记录。请刷新状态并联系维护者核对。'],
   ['IMPORT_REVIEW_SEALED_PUBLICATION_INVALID', '原审核内容未通过发布校验。请联系维护者核对原审核记录。'],
@@ -979,6 +980,9 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       publishable: pending && unresolvedIssueCount === 0 && detail.compatibility?.result === 'equal',
       unresolvedIssueCount,
       rollbackTarget: ownerRollbackTarget(openDatabase, paperId, current),
+      // Withdrawn to staff-only by the Owner (S7): the page says so instead of offering a promotion.
+      withdrawn: current?.visibility === 'staff' && current.versionName && current.canonicalPublicationDigest
+        ? store.paperWithdrawal?.(paperId, current.versionName, current.canonicalPublicationDigest) ?? null : null,
       candidate: pending ? {
         revisionId: candidate.id, revisionNumber: candidate.revisionNumber, finalizedAt: candidate.finalizedAt,
         bundleDigest: candidate.bundleDigest, rendererBuildId: candidate.rendererBuildId,
@@ -1002,6 +1006,19 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 200, result)
     })))
   }
+
+  // Spec S7 (Owner 2026-12-10): a paper with no earlier public version cannot roll
+  // back; the Owner withdraws it to staff-only. Teachers get 404, the Owner still sees
+  // it, and an agent repair is soft-published and promoted as usual.
+  routes.push(defineRoute('POST', /^\/api\/import-reviews\/papers\/([^/]+)\/withdraw$/, route(async ({
+    request, response, context, match,
+  }) => {
+    if (!requireOwner(response, context)
+      || !requireSameOrigin(request, response, context, trustedPublicOrigin, 'owner-review')) return
+    if (!promotionService?.withdraw) throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', '撤回服务暂不可用。', 503)
+    const input = await context.readJsonBody(request, { maxBytes: 1024 })
+    context.sendJson(response, 200, promotionService.withdraw(decodeURIComponent(match[1]), input, context.session.username))
+  })))
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/review-state$/, route(({
     response, context, match,
