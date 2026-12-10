@@ -19,6 +19,7 @@ import { gzipSync } from 'node:zlib'
 import { DatabaseSync } from 'node:sqlite'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { REVIEW_FILE_COMPRESSED_SUFFIX, gunzipReviewFile, reviewFileMayRestCompressed } from './reviewFileAtRest.mjs'
+import { collectRecordedBlobDigests } from './importOpsPrune.mjs'
 
 // Current v2 rule summaries are a few KiB; compressing them saves nothing.
 export const COMPRESS_MIN_BYTES = 1024 * 1024
@@ -49,7 +50,7 @@ function writeNew(file, bytes) {
 }
 
 /** One revision file (manifest descriptor `file`) under `revisionDirectory`. */
-export function compressReviewFile(revisionDirectory, file, { apply = false, blobRoot = null, minBytes = COMPRESS_MIN_BYTES } = {}) {
+export function compressReviewFile(revisionDirectory, file, { apply = false, blobRoot = null, minBytes = COMPRESS_MIN_BYTES, recordedDigests = null } = {}) {
   if (!reviewFileMayRestCompressed(file.path)) return { status: 'skip_not_compressible' }
   const wholePath = path.join(revisionDirectory, file.path)
   const compressedPath = `${wholePath}${REVIEW_FILE_COMPRESSED_SUFFIX}`
@@ -68,12 +69,22 @@ export function compressReviewFile(revisionDirectory, file, { apply = false, blo
   }
   const compressed = gzipSync(whole, { level: 9 })
   const existing = regularFile(compressedPath)
-  if (existing && sha256(gunzipReviewFile(readFileSync(compressedPath), file.byteLength)) !== file.sha256) {
-    return { status: 'skip_conflicting_compressed', staleTemporaries: temporaries.length }
+  if (existing) {
+    let restored = null
+    try { restored = gunzipReviewFile(readFileSync(compressedPath), file.byteLength) } catch { /* corrupt: skip below */ }
+    if (!restored || sha256(restored) !== file.sha256) {
+      return { status: 'skip_conflicting_compressed', staleTemporaries: temporaries.length }
+    }
   }
   const blobPath = blobRoot ? path.join(blobRoot, BLOB_PREFIX, file.sha256.slice('sha256:'.length)) : null
   const blobStat = blobPath && regularFile(blobPath)
   const blobLinked = Boolean(blobStat && blobStat.dev === wholeStat.dev && blobStat.ino === wholeStat.ino)
+  // A blob some receipt or main-database row names is formal storage (an
+  // earlier publication reused the upload's blob): it stays, and so do the
+  // original bytes, so compressing would save nothing.
+  if (blobLinked && (!recordedDigests || recordedDigests.has(file.sha256.slice('sha256:'.length)))) {
+    return { status: 'skip_blob_recorded', staleTemporaries: temporaries.length, wholeBytes: whole.byteLength }
+  }
   const freesWhole = wholeStat.nlink === 1 + (blobLinked ? 1 : 0)
   const result = {
     staleTemporaries: temporaries.length, wholeBytes: whole.byteLength, compressedBytes: compressed.byteLength,
@@ -87,8 +98,9 @@ export function compressReviewFile(revisionDirectory, file, { apply = false, blo
   if (restored.byteLength !== file.byteLength || sha256(restored) !== file.sha256) {
     throw new Error(`compressed copy differs in ${revisionDirectory}/${file.path}`)
   }
-  // The blob link only lets a later upload of identical bytes reuse the inode;
-  // publication archives the original bytes again (archiveReviewFiles). Remove
+  // This blob link only lets a later upload of identical bytes reuse the inode
+  // (no record names it); a later publication archives the original bytes again
+  // (archiveReviewFiles). Remove
   // it first so a crash leaves at most the whole file, which a rerun finishes.
   if (blobLinked) unlinkSync(blobPath)
   unlinkSync(wholePath)
@@ -99,7 +111,8 @@ export function compressReviewFile(revisionDirectory, file, { apply = false, blo
  * Walks every revision with a database row (never an upload still open) and
  * compresses its large legacy listening rule evidence. Read-only unless `apply`.
  */
-export function compressLegacyListeningRules({ opsDbPath, filesRoot, blobRoot = null, apply = false, minBytes = COMPRESS_MIN_BYTES, onResult = () => {} }) {
+export function compressLegacyListeningRules({ opsDbPath, mainDbPaths = [], filesRoot, blobRoot = null, apply = false, minBytes = COMPRESS_MIN_BYTES, onResult = () => {} }) {
+  const recordedDigests = blobRoot ? collectRecordedBlobDigests({ opsDbPath, mainDbPaths }) : null
   const db = new DatabaseSync(opsDbPath, { readOnly: true })
   const summary = {}
   try {
@@ -111,7 +124,7 @@ export function compressLegacyListeningRules({ opsDbPath, filesRoot, blobRoot = 
       const directory = path.join(filesRoot, file.revisionId)
       const result = file.state === 'uploading' ? { status: 'skip_upload_open' }
         : !existsSync(directory) ? { status: 'skip_revision_pruned' }
-          : compressReviewFile(directory, file, { apply, blobRoot, minBytes })
+          : compressReviewFile(directory, file, { apply, blobRoot, minBytes, recordedDigests })
       if (result.status === 'skip_small' || result.status === 'skip_revision_pruned') continue
       const entry = summary[result.status] ||= { files: 0, wholeBytes: 0, compressedBytes: 0, savedBytes: 0, staleTemporaries: 0 }
       entry.files += 1

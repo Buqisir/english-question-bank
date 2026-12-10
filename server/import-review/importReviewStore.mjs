@@ -4,6 +4,9 @@ import { ensurePromotionOperationShape, linkPromotionOperation, operationForExec
   promotionOperationError, publicPromotionAncestors, publicPromotionGuardId, readPromotionOperation,
   matchesPublicPromotionGuard, matchesPublicPromotionSource } from './promotionOperationStore.mjs'
 import { createHash, randomUUID } from 'node:crypto'
+import { readFile as readFileAsync } from 'node:fs/promises'
+import { gunzip } from 'node:zlib'
+import { promisify } from 'node:util'
 import {
   closeSync,
   createReadStream,
@@ -925,8 +928,14 @@ function storedFileSha(atRest, file) {
     ? sha256(gunzipReviewFile(readFileSync(atRest.filePath), file.byteLength))
     : sha256File(atRest.filePath)
 }
+// Decompresses on the thread pool so a large legacy rule file does not block
+// the event loop; output past the manifest length counts as changed.
+const gunzipAsync = promisify(gunzip)
 async function storedFileShaAsync(atRest, file) {
-  return atRest.compressed ? storedFileSha(atRest, file) : sha256FileAsync(atRest.filePath)
+  if (!atRest.compressed) return sha256FileAsync(atRest.filePath)
+  try {
+    return sha256(await gunzipAsync(await readFileAsync(atRest.filePath), { maxOutputLength: file.byteLength + 1 }))
+  } catch { return null }
 }
 
 export function createImportReviewStore({

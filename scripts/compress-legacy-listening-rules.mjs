@@ -24,6 +24,7 @@ const env = process.env
 const apply = args.has('--apply')
 const options = {
   opsDbPath: env.QUESTION_BANK_IMPORT_OPS_DB || path.join(rootDir, 'data/import-ops.sqlite'),
+  mainDbPaths: [env.QUESTION_BANK_DB || path.join(rootDir, 'data/question-bank.sqlite')],
   filesRoot: pruneFilesRoot(rootDir, env),
   blobRoot: (env.QUESTION_BANK_FILE_STORE || 'local') === 'local'
     ? env.QUESTION_BANK_BLOB_ROOT || path.join(rootDir, 'data/published-blobs') : null,

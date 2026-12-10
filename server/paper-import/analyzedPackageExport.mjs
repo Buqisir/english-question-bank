@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { DatabaseSync } from 'node:sqlite'
@@ -15,6 +15,7 @@ import {
   resolveReviewFile,
 } from '../import-review/revisionProjection.mjs'
 import { loadAnalyzedPackageFiles } from './analyzedPackage.mjs'
+import { readReviewFileSync, reviewFileAtRest } from '../import-review/reviewFileAtRest.mjs'
 import { readAnalyzedPackageArchive } from '../source-intake/analyzedPackageArchive.mjs'
 
 const execute = promisify(execFile)
@@ -62,10 +63,15 @@ function assertSealedRevision({ dbPath, filesRoot, revisionId, expectedPaperId }
   const rootDir = path.join(filesRoot, revisionId)
   for (const descriptor of files) {
     const filePath = resolveReviewFile(rootDir, descriptor.path, `sealed file ${descriptor.path}`)
-    if (!existsSync(filePath) || !lstatSync(filePath).isFile()) {
+    // Storage rule S4: a legacy listening rule file may rest compressed.
+    if (!reviewFileAtRest(filePath, descriptor.path)) {
       fail(descriptor.path, 'Sealed revision file is missing', 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
     }
-    const bytes = new Uint8Array(readFileSync(filePath))
+    let bytes
+    try { bytes = new Uint8Array(readReviewFileSync(filePath, descriptor.path, descriptor)) } catch (error) {
+      if (error.code !== 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH') throw error
+      fail(descriptor.path, 'Sealed revision file changed', 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
+    }
     if (bytes.byteLength !== descriptor.byteLength || sha256(bytes) !== descriptor.sha256) {
       fail(descriptor.path, 'Sealed revision file changed', 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH')
     }

@@ -344,6 +344,41 @@ export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, delet
   return { marks, keptRevisions: kept.size, sealedManifests }
 }
 
+/**
+ * Digests some record names other than a revision's own file list or manifest:
+ * publish receipts, approval receipts, previews, ops rows and every main
+ * database row. A blob such a digest names is formal storage, not only an
+ * upload dedupe link (storage step 3 keeps it).
+ */
+export function collectRecordedBlobDigests({ opsDbPath, mainDbPaths = [] }) {
+  const marks = new Set()
+  const ops = openReadOnly(opsDbPath)
+  if (!ops) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Review database is missing: ${opsDbPath}`)
+  try {
+    forEachRow(ops, 'SELECT t.id, t.approval_receipt_json FROM import_review_revisions t WHERE 1', [], row => {
+      markText(marks, row.approval_receipt_json)
+    })
+    for (const name of tableNames(ops)) {
+      if (name === 'import_review_revisions' || name === 'import_review_files') continue
+      forEachRow(ops, `SELECT t.* FROM "${name.replaceAll('"', '""')}" t WHERE 1`, [], row => {
+        for (const value of Object.values(row)) markText(marks, value)
+      })
+    }
+  } finally { ops.close() }
+  for (const dbPath of mainDbPaths) {
+    const db = openReadOnly(dbPath)
+    if (!db) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Main database is missing: ${dbPath}`)
+    try {
+      for (const name of tableNames(db)) {
+        forEachRow(db, `SELECT t.* FROM "${name.replaceAll('"', '""')}" t WHERE 1`, [], row => {
+          for (const value of Object.values(row)) markText(marks, value)
+        })
+      }
+    } finally { db.close() }
+  }
+  return marks
+}
+
 // ---- plan -------------------------------------------------------------------
 
 function addInode(inodes, stat, group) {

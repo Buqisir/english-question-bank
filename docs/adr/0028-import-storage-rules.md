@@ -55,6 +55,7 @@
   `publisher`、正式存储 `archiveReviewFiles`。每个读口都核对原文 sha256，`.gz` 内容不符按文件被改处理。
 - 迁移：`server/import-review/reviewFileCompression.mjs` + `scripts/compress-legacy-listening-rules.mjs`，默认只读预演，
   `--apply` 持清理锁：写 `.gz` → 解压核对 → 删同 inode 的 blob 去重链接 → 删整份。只处理 ≥1 MiB 的文件。
+  blob 若被发布回执、主库或导题库其他记录引用（以前发布时复用了上传的 blob），就是正式存储，整份跳过不压（`skip_blob_recorded`）。
 - 已知：旧卷正式发布时 `archiveReviewFiles` 会把原文重新写进正式存储（每卷约 40 MiB），本步不改。
 
 ## 借鉴
