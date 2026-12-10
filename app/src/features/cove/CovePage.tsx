@@ -32,6 +32,8 @@ export type CovePageProps = {
    * 不给就只有清单，清单本身完整可用。
    */
   renderScene?: (data: { list: KeepsakeList; freshIds: string[] }) => ReactNode
+  /** 清单每行左边 36px 的小图（K2 的 KeepsakeFigure）。装饰，读屏不念。 */
+  renderFigure?: (item: Keepsake, list: KeepsakeList) => ReactNode
 }
 
 type Load = { state: 'loading' } | { state: 'loaded'; list: KeepsakeList } | { state: 'error'; message: string }
@@ -54,7 +56,7 @@ function paperHref(item: Keepsake) {
   return `?${params}`
 }
 
-export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScene }: CovePageProps): ReactNode {
+export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScene, renderFigure }: CovePageProps): ReactNode {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   // 这次进来时还没看过的那几件：只在本次渲染里用来淡入一次，然后告诉服务器看过了。
   const [freshIds, setFreshIds] = useState<string[]>([])
@@ -101,7 +103,10 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScen
           <p>{copy.intro}</p>
         </div>
 
+        {/* 电脑：画面挂上后左边画面、右边约 340px 清单（第五版原型）；没画面时清单限宽约 560px。手机上下排。 */}
+        <div className="cove-body" data-scene={list && list.items.length > 0 && renderScene ? 'true' : 'false'}>
         {list && list.items.length > 0 && renderScene && <div className="cove-scene-slot">{renderScene({ list, freshIds })}</div>}
+        <div className="cove-list-column">
 
         {waiting && <SkeletonGate pending={pending} phase={phase} label={copy.loading} skeleton={<CoveSkeleton />} />}
         {!waiting && load.state === 'error' && (
@@ -124,6 +129,8 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScen
                   : undefined
                 return (
                   <Row key={item.id} padding="home" className="cove-line" data-kind={item.kind} action={action}>
+                    {/* K2 的 KeepsakeFigure（36px）挂在这一格；没挂上前留空，行结构不变。 */}
+                    <span className="cove-line-figure" aria-hidden="true">{renderFigure?.(item, list)}</span>
                     <span className="cove-line-text">
                       <span className="cove-line-meta">{date} · {name}</span>
                       <span className="cove-line-sentence">{sentence}</span>
@@ -134,6 +141,8 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScen
             </RowList>
           </section>
         )}
+        </div>
+        </div>
       </main>
     </div>
   )
