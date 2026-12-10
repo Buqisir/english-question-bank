@@ -8,10 +8,11 @@
 import type { CapabilityKey, LimitKey } from '../../../shared/capabilities/capabilities.mjs'
 import { useCurrentUser, useIsOwnerView } from './AuthGate.tsx'
 
+// 管理台「按某一档看网站」：Owner 预览时按服务器给的那一档能力算，不再全给。
 export function useCapability(key: CapabilityKey): boolean {
   const isOwnerView = useIsOwnerView()
   const user = useCurrentUser()
-  if (isOwnerView) return true
+  if (isOwnerView && !user?.preview) return true
   return user?.capabilities?.includes(key) === true
 }
 
@@ -20,7 +21,7 @@ export function useCapability(key: CapabilityKey): boolean {
 export function useCapabilityLimit(key: LimitKey): number | null | undefined {
   const isOwnerView = useIsOwnerView()
   const user = useCurrentUser()
-  if (isOwnerView) return null
+  if (isOwnerView && !user?.preview) return null
   const limits = user?.limits
   return limits && Object.hasOwn(limits, key) ? limits[key] : undefined
 }

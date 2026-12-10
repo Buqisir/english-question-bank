@@ -38,11 +38,17 @@ Owner 2026-12-10 定：以后分老师和学生账号，要有收费分层（免
 - `implies`：`share.listed` 包含 `share.link`。收回某项能力时，所有 implies 链里含它的能力一起去掉。
 - 额度：每个额度挂在一项能力上，取所有「给了这项能力的包」里最宽的值；单项授权给的能力按不限。
   这次只算出数字并带给前端，**没有任何入口按它拦截**（检查点由各入口以后接）。
-- 管理台的「能力包调整」盖在默认包上：`computeAccountAccess` 接收 `packs`（`resolvePacks` 的输出形状），
-  调整的存储和合并由管理台那条线负责。能力键和包名的唯一来源是 `shared/capabilities/`。
-  语义：调整里的 remove 只改这个包自己列出的能力；被 `includes` 的包照样带进它们的能力和额度
-  （从 teacher 去掉 `export.pdf` 不会让老师失去它，额度落回 student_plus 的 30）。要让一类账号整个失去
-  一项能力，从每个相关包里都去掉，或发 deny 授权。
+- 管理台的「能力包调整」（2026-12-10 规划线程改定，取代原来的 add/remove 语义）：Owner 的改动按格子存
+  （包 × 能力 → 有、无，或有 + 额度数字；没有记录就跟随上游），存在用户库 `capability_pack_adjustments`。
+  `shared/capabilities/` 的 `flattenPacks(adjustments)` 是唯一的语义：每个包先按 `includes` 展开，再把这个包
+  自己的格子调整盖在展开结果上（「无」能关掉继承来的能力），下游包从改过的结果继承；输出是平的包，传给
+  `computeAccountAccess({ packs })`。服务器每次请求和管理台矩阵都调这一个函数；原来的 `resolvePacks` 删掉。能力键和包名的唯一来源仍是 `shared/capabilities/`。
+  没有任何调整时，与按 `includes` 现算的默认包逐组合等价（`verify-capability-table` 守着）。
+  调整保存后下一次请求就按新值算：进程内缓存按调整行内容判断，写入时清掉，没有定时过期。
+  关不掉的格子由写接口拒绝并说明原因：底线能力；收费老师列里老师档给的（这一档包含老师档）；被别的能力连带
+  （`share.listed` 连带 `share.link`）。
+- 边界：账号的最终能力仍是各来源的并集。老师列关掉某项后，另外持有学生订阅包授权的老师仍然有它；
+  要让某个人确实没有，发 deny 授权。管理台「查账号」逐项列出来源，能看出是哪条授权给的。
 - 时间坏掉的授权行往收紧的方向算：pack/capability 行不生效，deny 行照常生效；坏时间的 withdraw
   只撤 pack/capability 行，不撤 deny。
 
