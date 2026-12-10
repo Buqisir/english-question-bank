@@ -142,6 +142,15 @@ try {
   const write = index.writeSenseAnnotations([{ paperId: 'paper-gaokao-2025-otter', blockKey: pending.blockKey, sentence: pending.sentence,
     start: pending.start, end: pending.end, entryId: 'w:leaf', senseId: 'w:leaf#s1', blockHash: pending.blockHash }], { source: 'agent' })
   assert.equal(write.accepted, 1)
+  const staffPending = index.listPaperOccurrences('paper-mock-otter-staff', { viewer: { staff: true } }).rows
+    .find(row => row.surface === 'leaves' && row.blockKind === 'paragraph' && row.entryId === 'w:leave')
+  const deferred = index.writeSenseAnnotations([{ paperId: 'paper-mock-otter-staff', blockKey: staffPending.blockKey,
+    sentence: staffPending.sentence, start: staffPending.start, end: staffPending.end, entryId: 'w:leave', senseId: 'w:leave#s1',
+    blockHash: staffPending.blockHash }],
+  { source: 'agent', recompute: false })
+  assert.equal(deferred.accepted, 1)
+  assert(index.dirtyEntryIds().includes('w:leave'), 'a deferred annotation recompute is recorded')
+  index.recomputeStats(index.dirtyEntryIds())
   const refused = index.writeSenseAnnotations([{ paperId: 'paper-gaokao-2025-otter', blockKey: pending.blockKey, sentence: 1,
     start: 0, end: 2, entryId: 'w:leaf', senseId: 'w:leaf#s1', blockHash: 'sha256:stale' }], { source: 'agent' })
   assert.deepEqual(refused.rejected.map(item => item.reason), ['blockHashMismatch'])

@@ -24,7 +24,8 @@ export function readMatchEntries(rootDir) {
       forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
   }
   try {
-    entries.sharedForms = JSON.parse(readFileSync(path.join(dir, '..', 'shared-forms.json'), 'utf8')).forms ?? {}
+    const forms = JSON.parse(readFileSync(path.join(dir, '..', 'shared-forms.json'), 'utf8')).forms ?? {}
+    entries.sharedForms = Object.fromEntries(Object.entries(forms).map(([form, ids]) => [form.normalize('NFC').toLowerCase(), ids]))
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
     entries.sharedForms = {}

@@ -69,7 +69,6 @@ for (const name of existsSync(occurrencesDir) ? readdirSync(occurrencesDir).filt
       if (!Object.hasOwn(moves, row.senseId)) return [row]
       const target = moves[row.senseId]
       if (target === null) { dropped++; return [] }
-      moved++
       return [{ ...row, senseId: target, entryId: target.split('#')[0], moved: true }]
     })
     .map(row => ({ paperId: row.paperId, groupId: row.groupId, locator: row.paragraphId ?? row.questionId,
@@ -77,7 +76,9 @@ for (const name of existsSync(occurrencesDir) ? readdirSync(occurrencesDir).filt
       surface: row.surface ?? null, blockHash: row.blockHash ?? null, moved: row.moved === true }))
   // Re-homed annotations keep their own source until reviewed (not neighbour training samples).
   legacy += index.writeSenseAnnotations(rows.filter(row => !row.moved), { source: 'legacy', recompute: false }).accepted
-  legacy += index.writeSenseAnnotations(rows.filter(row => row.moved), { source: 'legacy-moved', recompute: false }).accepted
+  const movedAccepted = index.writeSenseAnnotations(rows.filter(row => row.moved), { source: 'legacy-moved', recompute: false }).accepted
+  moved += movedAccepted
+  legacy += movedAccepted
 }
 index.close()
 console.error(`旧标注 ${legacy} 条已迁入（改挂 ${moved}，作废 ${dropped}）`)

@@ -373,6 +373,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         touched.add(input.entryId)
       }
       if (recompute) recomputeStats([...touched])
+      else markDirty([...touched])
     }
     transaction(write)
     return { accepted: accepted.length, rejected, touched: touched.size }
