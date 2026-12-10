@@ -3,6 +3,7 @@ import { isBrowserNetworkFailure } from '../shared/errorCopy'
 import type { DictationCause, DictationMissed, DictationMode } from '../../../../shared/listening-rec/dictation.mjs'
 import type { ListeningMaterialAnalysis, ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
+import { timeZoneHeaders } from '../cove/coveApi.ts'
 
 export type Notebook = {
   id: string
@@ -277,7 +278,7 @@ export async function readSimilarMaterial(card: SimilarCard, signal?: AbortSigna
 /** 直接发一批作答（自记错题要结果）。核对后的作答走 outbox.ts 的 sendAttempts，断网能补发。 */
 export async function recordListeningAttempts(items: AttemptItem[]) {
   return readResponse<{ recorded: number; duplicates?: number; answeredCorrectly?: string[] }>(await apiFetchKeepingNetworkErrors('/api/listening-attempts', {
-    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
+    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', ...timeZoneHeaders() }, body: JSON.stringify({ items }),
   }))
 }
 

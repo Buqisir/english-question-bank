@@ -64,7 +64,7 @@ export function ReportProblemDialog({ target, onClose, onSubmitted }: {
   target: ReportTarget
   onClose: () => void
   /** 提交成功：调用处关掉对话框、演致谢时刻。 */
-  onSubmitted: (result: { id: string; merged: boolean; label: string }) => void
+  onSubmitted: (result: { id: string; merged: boolean; keepsake?: { kind: 'scallop' } | null; label: string }) => void
 }) {
   const initialQuestion = target.questions.some(question => question.questionId === target.questionId)
     ? target.questionId ?? null
