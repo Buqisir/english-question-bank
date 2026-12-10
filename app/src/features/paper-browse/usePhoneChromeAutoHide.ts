@@ -15,6 +15,8 @@ import { useEffect, type RefObject } from 'react'
 export const PHONE_CHROME_QUERY = '(max-width: 700px)'
 const HIDDEN_CLASS = 'paper-browse-page--chrome-hidden'
 const DIRECTION_THRESHOLD_PX = 8
+// 比 --motion-reveal-drawer（220ms）多留一点。
+const SETTLE_MS = 300
 
 export function usePhoneChromeAutoHide(
   pageRef: RefObject<HTMLElement | null>,
@@ -35,21 +37,39 @@ export function usePhoneChromeAutoHide(
       page.style.setProperty('--paper-chrome-h', `${Math.ceil(chromeHeight)}px`)
     }
     const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
-    for (const node of chrome()) resize?.observe(node)
-    measure()
+    // 审核行等顶栏下的行可能晚一步挂上：根的子元素一变就重新盯。
+    const watchChrome = () => {
+      resize?.disconnect()
+      for (const node of chrome()) resize?.observe(node)
+      measure()
+    }
+    const children = typeof MutationObserver === 'function' ? new MutationObserver(watchChrome) : null
+    children?.observe(page, { childList: true })
+    watchChrome()
 
-    let last = scroller.scrollTop
+    // 有题组条时滚的是卷面容器；没有题组条（审核修订版）时整页跟着窗口滚。两处都听，位置相加（同一时刻只有一处在滚）。
+    const position = () => scroller.scrollTop + window.scrollY
+    const bottomGap = () => (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop)
+      + (document.documentElement.scrollHeight - window.innerHeight - window.scrollY)
+    let last = position()
     let anchor = last
     let hidden = false
+    let settleUntil = 0
     const setHidden = (next: boolean) => {
       if (next === hidden) return
       hidden = next
       page.classList.toggle(HIDDEN_CLASS, next)
+      // 顶栏收起 / 放下时滚动区跟着变高变矮，浏览器会自己挪 scrollTop；这段时间的滚动不算人在滑。
+      settleUntil = performance.now() + SETTLE_MS
     }
     const onScroll = () => {
-      const top = scroller.scrollTop
+      const top = position()
       if (!phone.matches || top <= chromeHeight) {
         setHidden(false)
+        anchor = top
+      } else if (performance.now() < settleUntil || bottomGap() <= chromeHeight) {
+        // 过渡中，或读到卷尾（再收放一次顶栏，滚动区高度一变就会把位置往回压，顶栏来回闪）：不改状态。
+        anchor = top
       } else if ((top > last) !== (last > anchor)) {
         anchor = last
       } else if (Math.abs(top - anchor) >= DIRECTION_THRESHOLD_PX) {
@@ -59,11 +79,14 @@ export function usePhoneChromeAutoHide(
     }
     const onWidth = () => { if (!phone.matches) setHidden(false); measure() }
     scroller.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     phone.addEventListener?.('change', onWidth)
     return () => {
       scroller.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScroll)
       phone.removeEventListener?.('change', onWidth)
       resize?.disconnect()
+      children?.disconnect()
       page.classList.remove(HIDDEN_CLASS)
       page.style.removeProperty('--paper-chrome-h')
     }

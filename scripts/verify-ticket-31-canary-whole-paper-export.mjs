@@ -366,13 +366,13 @@ async function assertWholePaperScreen(consumptions) {
       await page.setViewportSize({ width: 390, height: 844 })
       await assertPaperFonts(page, '.paper-browse-zoom')
       assert.equal(await groupCards.count(), expectedGroupIds.length)
-      const rail = await page.locator('.paper-browse-rail').evaluate(el => {
-        const bounds = el.getBoundingClientRect()
-        const header = document.querySelector('.topbar').getBoundingClientRect()
-        return { transform: getComputedStyle(el).transform, belowHeader: bounds.top >= header.bottom,
-          insideViewport: bounds.left >= 0 && bounds.right <= innerWidth }
-      })
-      assert.deepEqual(rail, { transform: 'none', belowHeader: true, insideViewport: true })
+      // Phones navigate by the bottom group dock; the top rail is hidden there (BUB-373: it used to
+      // collapse to a 0-high grid row and overlay the paper).
+      const rail = await page.locator('.paper-browse-rail').evaluate(el => ({
+        railHidden: getComputedStyle(el).display === 'none',
+        dockShown: Boolean(document.querySelector('.paper-browse-page--group-dock .paper-browse-group-dock')),
+      }))
+      assert.deepEqual(rail, { railHidden: true, dockShown: true })
       if (artifacts && consumption.paperId === paperIds[0]) {
         await page.screenshot({ path: path.join(artifacts, 'screen-narrow.png') })
       }
