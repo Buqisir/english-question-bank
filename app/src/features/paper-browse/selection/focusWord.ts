@@ -119,6 +119,24 @@ export function showFocusWord(source: PaperSelectionSourceView, host: Element, t
   return clear
 }
 
+/**
+ * 共享高亮层：把一批锚点（同 FocusWordTarget 口径）用一个具名高亮画在卷面上，不改 DOM，返回清除函数。
+ * 给生词本「卷面已收词」（'notebook-mark'）等常驻标记用；样式写在 ::highlight(名字) 里（只支持颜色和 text-decoration）。
+ * 对不上的锚点跳过；浏览器不支持 Highlight 时什么都不画，返回 null。同名再画一次会替换上一次。
+ */
+export function paintAnchors(name: string, anchors: readonly FocusWordTarget[], { source, host }: { source: PaperSelectionSourceView; host: Element }): (() => void) | null {
+  const api = registry()
+  if (!api) return null
+  const ranges: Range[] = []
+  for (const anchor of anchors) {
+    const located = locateFocusWord(source, anchor)
+    const range = located && streamRangeToDomRange(source, host, located.streamId, located.start, located.end)
+    if (range) ranges.push(range)
+  }
+  api.highlights.set(name, new api.Highlight(...ranges))
+  return () => api.highlights.delete(name)
+}
+
 /** 把那个词滚到卷面可见区上部三分之一处；已经在中间一带就不动。 */
 function scrollWordIntoBand(range: Range) {
   const rect = range.getBoundingClientRect()

@@ -64,10 +64,12 @@
   justify-self: end;
 }
 
-.eqb-source-line-source { flex-wrap: wrap; row-gap: 0; }
+.eqb-source-line-source { flex-wrap: nowrap; min-width: 0; }
 .eqb-source-line-source .eqb-button { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
-/* 卷名长时允许换行，覆盖 Button 的单行标签。 */
-.eqb-source-line-source a.eqb-button .eqb-button-label { white-space: normal; text-align: end; }
+/* 卷名长时一行截断（悬停看全名），后面的「本篇 N 处」等操作留在同一行，行和行对齐（规划线程验收 2026-12-10）。 */
+.eqb-source-line-source a.eqb-button { min-width: 0; flex: 0 1 auto; }
+.eqb-source-line-source a.eqb-button .eqb-button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eqb-source-line-source > :not(a) { flex: none; }
 
 /* 窄屏：一句一张卡，整句换行，出处排在句子下面。 */
 @media (max-width: 640px) {

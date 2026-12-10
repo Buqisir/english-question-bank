@@ -32,7 +32,7 @@ import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysi
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
 import { SelectionOverlay, type SelectionOverlayPhase } from './SelectionOverlay'
-import { readFocusWordTarget, showFocusWord } from './focusWord'
+import { paintAnchors, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
 import { NotebookAddButton } from '../../vocabulary-notebook/NotebookAddButton.tsx'
 import { SENTENCE_ANALYSIS_ENABLED, SENTENCE_ANALYSIS_MODE } from './sentence-analysis/flag'
 import { paperTextSize } from './sentence-analysis/paperTextSize'
@@ -1080,6 +1080,10 @@ export function usePaperSelectionTranslation({
     )
     : null
 
+  const paintOnPaper = useCallback((name: string, anchors: readonly FocusWordTarget[]) => {
+    const host = hostRef.current
+    return source && host ? paintAnchors(name, anchors, { source, host }) : null
+  }, [hostRef, source])
   // 手机：词条卡放进底部抽屉。收起档露出词头、读音、本文义和两个键；上拉就是完整词条，不用离开卷面。
   const sheet = useSheet && snapshot ? createPortal(
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
@@ -1101,6 +1105,8 @@ export function usePaperSelectionTranslation({
     ) : null,
     closeDictionaryPanel: () => dismissSelection(),
     lectureFocusGate: gate,
+    /** 卷面常驻标记（生词本已收词等）：卷面投影还没好时返回 null，调用方等 source 变了再画。 */
+    paintAnchors: paintOnPaper,
     lastInputSource,
     enabled: Boolean(status && status.enabled),
   }

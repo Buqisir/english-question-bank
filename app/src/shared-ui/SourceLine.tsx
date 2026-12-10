@@ -52,7 +52,7 @@ export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang
       </p>
       <span className="eqb-source-line-source">
         {tag}
-        <ButtonLink size="sm" href={href}>{label}</ButtonLink>
+        <ButtonLink size="sm" href={href} title={typeof label === 'string' ? label : undefined}>{label}</ButtonLink>
         {actions}
       </span>
     </div>

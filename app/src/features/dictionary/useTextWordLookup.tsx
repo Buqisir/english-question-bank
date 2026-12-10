@@ -36,7 +36,7 @@ type Lookup = {
   alternatives: OtterEntryLink[]
 }
 
-export function wordHref(entryId: string) {
+function wordHref(entryId: string) {
   return `?${new URLSearchParams({ view: 'word', w: entryId })}`
 }
 
@@ -156,3 +156,4 @@ export function useTextWordLookup({ hostRef, enabled = true }: { hostRef: RefObj
     document.body,
   )
 }
+

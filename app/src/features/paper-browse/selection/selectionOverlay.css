@@ -720,3 +720,10 @@
 ::highlight(otter-focus-fade-1) { background-color: color-mix(in srgb, var(--eqb-color-action) 11%, transparent); }
 ::highlight(otter-focus-fade-2) { background-color: color-mix(in srgb, var(--eqb-color-action) 6%, transparent); }
 ::highlight(otter-focus-fade-3) { background-color: color-mix(in srgb, var(--eqb-color-action) 3%, transparent); }
+
+/* 生词本「卷面已收词」的默认样子（paintAnchors('notebook-mark', …)）：墨色虚下划线，不加底色，不跟跳回高亮抢眼。 */
+::highlight(notebook-mark) {
+  text-decoration: underline dashed var(--eqb-color-action);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
