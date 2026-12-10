@@ -52,6 +52,8 @@ import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/
 
 const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaperWorkbench').then(module => ({ default: module.DraftPaperWorkbench })))
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
+const MySpaceHome = lazy(() => import('./features/my-space/MySpaceHome').then(module => ({ default: module.MySpaceHome })))
+const DraftShelfPage = lazy(() => import('./features/my-space/DraftShelfPage').then(module => ({ default: module.DraftShelfPage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
 const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then(module => ({ default: module.AdminWorkbench })))
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
@@ -1194,6 +1196,11 @@ function App() {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
   }, [navigate])
 
+  // PDF 文件柜降为个人空间的子页（第一期）：存完 PDF 的「查看个人空间」直接到这里。
+  const openMySpaceFiles = useCallback(() => {
+    navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'files' })
+  }, [navigate])
+
   const openListeningNotebooks = useCallback(() => {
     navigate('my-space', {
       spaceSection: 'listening-notebooks', draftPaperId: null, focusGroupId: null, groupId: null,
@@ -1329,6 +1336,7 @@ function App() {
           draftPaperId={route.draftPaperId}
           focusGroupId={route.focusGroupId}
           onBackToWorkbench={draftPaperOnBackToWorkbench}
+          onOpenSavedPdfs={openMySpaceFiles}
           onDraftChanged={onDraftChanged}
           runDraftWrite={queueDraftWrite}
           waitForDraftWrites={waitForDraftWrites}
@@ -1400,6 +1408,51 @@ function App() {
     )
   }
 
+  if (view === 'my-space' && route.spaceSection === 'drafts') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <DraftShelfPage
+          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          onBack={mySpaceOnBackToWorkbench}
+          onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
+          onFindQuestions={mySpaceOnBackToWorkbench}
+        />
+      </Suspense>
+    )
+  }
+
+  // 个人空间首页（第一期）：没有分区时是三层首页；PDF 文件柜（files）和听力题本（listening-notebooks）是它下面的子页。
+  if (view === 'my-space' && !route.spaceSection) {
+    return (
+      <Suspense fallback={routeFallback}>
+        <MySpaceHome
+          key={currentUser?.id ?? 'local'}
+          userId={currentUser?.id ?? 'local'}
+          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          onBackToWorkbench={mySpaceOnBackToWorkbench}
+          onReturnContentReady={returnView === 'my-space' ? setDestinationReturnState : undefined}
+          nav={{
+            onOpenNotebooks: notebookUserId ? openListeningNotebooks : undefined,
+            onOpenNotebook: notebookUserId ? notebookId => navigate('listening-notebook', {
+              notebookId, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
+              focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
+            }) : undefined,
+            onOpenMistakes: notebookUserId ? seed => navigate('listening-notebook', {
+              notebookId: MISTAKES_NOTEBOOK_ID, paperId: seed?.paperId ?? null, questionId: seed?.questionId ?? null,
+              reviewRevision: null, lecture: null, similar: null, focusGroupId: null, focusParagraphId: null,
+              draftPaperId: null, groupId: null, w: null, wordSense: null,
+            }) : undefined,
+            onOpenVocabularyNotebook: paperId => openVocabularyNotebook(paperId ?? null),
+            onOpenVocabularyReview: openVocabularyReview,
+            onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
+            onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
+            onOpenPdfs: openMySpaceFiles,
+          }}
+        />
+      </Suspense>
+    )
+  }
+
   if (view === 'my-space') {
     const listeningActive = Boolean(notebookUserId && route.spaceSection === 'listening-notebooks')
     return (
@@ -1410,13 +1463,14 @@ function App() {
           onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
           shellNav={{
             ...shellNav,
-            onOpenMySpace: listeningActive ? openMySpace : undefined,
+            // PDF 文件柜和听力题本是个人空间首页的子页：顶栏「个人空间」回首页（顶栏返回键全站固定是「返回找题」）。
+            onOpenMySpace: openMySpace,
             onOpenListeningNotebooks: listeningActive ? undefined : shellNav.onOpenListeningNotebooks,
             currentNav: listeningActive ? 'listening-notebooks' : 'my-space',
           }}
           notebookUser={notebookUserId}
           showNotebooks={route.spaceSection === 'listening-notebooks'}
-          onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : null }, { replace: true })}
+          onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : 'files' }, { replace: true })}
           onOpenNotebook={notebookId => navigate('listening-notebook', {
             notebookId, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
             focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,

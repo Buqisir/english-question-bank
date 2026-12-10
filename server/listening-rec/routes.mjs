@@ -17,6 +17,7 @@ import { attemptedMaterials, currentMistakes, recordAttempts, recordDictation } 
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { rankMaterials, seedOf } from './rank.mjs'
+import { trapOf } from './summary.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -146,14 +147,6 @@ function saveDictation({ context, input }) {
   const cause = dictationCause({ missed: dictation.missed, unknown: dictation.unknown, isKnown: knownWord() })
   const id = withUserDb(context, false, (db, userId) => recordDictation(db, userId, { ...dictation, cause }))
   return { id, cause: { id: cause, label: DICTATION_CAUSES[cause], hint: DICTATION_CAUSE_HINTS[cause] } }
-}
-
-/** 这道错题选的错项掉进了哪类坑；标签版本和作答时的版本不一样就不算（选项字母可能变了）。 */
-function trapOf(snapshot, { paperId, questionId, choice, sourceAssetVersion }) {
-  const labels = snapshot?.labels.get(paperId)
-  if (!choice || !labels || labels.sourceAssetVersion !== sourceAssetVersion) return null
-  const trap = labels.questions[questionId]?.traps[choice]
-  return trap && Object.hasOwn(TRAP_TYPES, trap) ? trap : null
 }
 
 function recommendations({ context, url }) {
