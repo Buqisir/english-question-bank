@@ -91,11 +91,20 @@ function pdfSummary(db, learnerId) {
 }
 
 // —— 字帖（老师工具箱，字帖二期）——
-// 账号有过字帖才出这块板：表不在（还没人存过）或没有字帖就缺键。表由 workshop 接口第一次写时建，这里只读不建。
+// 账号有过字帖才出这块板：表不在（还没人存过）或没有字帖就缺键。表由 workshop 接口第一次写时建；这里用只读库，
+// 读不出来就当没有这块板。
 
 function copybookSummary(db, learnerId) {
   if (!hasTable(db, 'workshop_documents')) return null
-  const summary = summarizeWorkshopDocuments(db, learnerId, { recent: 10 })
+  let summary
+  try {
+    summary = summarizeWorkshopDocuments(db, learnerId, { recent: 10 })
+  } catch (error) {
+    // summarizeWorkshopDocuments 先跑 CREATE … IF NOT EXISTS：表在但索引/新列的迁移还没跑时，只读库会报写错。
+    // 这时只少这块板，首页其余部分照常（审查 12-10）。
+    console.warn('[my-space] copybook summary skipped:', error?.message || error)
+    return null
+  }
   const count = summary.byTool.copybook || 0
   if (!count) return null
   const recent = summary.recent.filter(row => row.tool === 'copybook').slice(0, RECENT)

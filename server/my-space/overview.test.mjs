@@ -260,3 +260,27 @@ test('copybooks: a read-only user database is enough (the overview never creates
     rmSync(empty, { recursive: true, force: true })
   }
 })
+
+test('copybooks: a read-only database whose table predates the index drops only this board', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'my-space-copybook-'))
+  const file = join(dir, 'user.db')
+  const writer = new DatabaseSync(file)
+  ensureWorkshopDocumentsShape(writer)
+  createWorkshopDocument(writer, 'u1', { tool: 'copybook', title: '字帖', recipe: defaultCopybookRecipe('字帖') }, { validateRecipe: validateCopybookRecipe })
+  writer.exec('DROP INDEX idx_workshop_documents_user_updated')
+  draftTables(writer)
+  addDraft(writer, 'd1', 'u1', '2026-12-01 10:00:00', 1)
+  writer.close()
+  const reader = new DatabaseSync(file, { readOnly: true })
+  const warn = console.warn
+  console.warn = () => {}
+  try {
+    const overview = buildMySpaceOverview({ db: reader, learnerId: 'u1' })
+    assert.equal(overview.shelf.copybooks, undefined)
+    assert.equal(overview.shelf.drafts.count, 1)
+  } finally {
+    console.warn = warn
+    reader.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
