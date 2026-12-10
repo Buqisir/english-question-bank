@@ -57,6 +57,7 @@ execFileSync(process.execPath, [
   'shared/paper-qa/pdfLayout.test.mjs',
   'shared/paper-qa/wordSplit.test.mjs',
   'shared/paper-qa/unknownWords.test.mjs',
+  'shared/paper-qa/ocrConfusions.test.mjs',
   'scripts/import-pipeline/listening-edge-gate.test.mjs',
   'shared/paper-qa/walkFindings.test.mjs',
   'scripts/import-pipeline/lib-paper-qa.test.mjs',

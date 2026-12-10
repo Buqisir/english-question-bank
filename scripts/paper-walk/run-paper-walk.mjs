@@ -21,6 +21,7 @@ import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from '../.
 import { checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { checkUnknownWords, formIndex } from '../../shared/paper-qa/unknownWords.mjs'
+import { checkLetterForDigit, checkUnknownCapitalizedWords } from '../../shared/paper-qa/ocrConfusions.mjs'
 import { lookupSearchForms, openPaperDictionary } from '../../server/paper-dictionary/store.mjs'
 import { dictionaryWords } from '../import-pipeline/lib-paper-qa.mjs'
 import { buildWalkFindings, hardPublishWalkReport, walkFindingsMarkdown } from '../../shared/paper-qa/walkFindings.mjs'
@@ -96,6 +97,7 @@ if (page.status !== 0 || !walk || !open) {
   for (const group of walk.desktop.paraGroups || []) for (const finding of checkParagraphSplits(group)) add('网页', finding)
   const pageText = readFileSync(path.join(out, 'desktop.txt'), 'utf8')
   textRules(pageText, '网页')
+  for (const finding of checkLetterForDigit(pageText)) add('网页', finding)
   unknownWords(pageText, '网页')
 }
 
@@ -114,7 +116,9 @@ function unknownWords(text, source) {
     const counts = new Map()
     for (const [word] of text.toLowerCase().matchAll(/[a-z]+/gu)) counts.set(word, (counts.get(word) || 0) + 1)
     const isKnown = (word) => site.has(word) || (counts.get(word) || 0) >= 2 || lookupSearchForms(dictionary.db, word).length > 0
-    for (const finding of checkUnknownWords(text, { isKnown, commonForms: formIndex(site) })) add(source, finding)
+    const commonForms = formIndex(site)
+    for (const finding of checkUnknownWords(text, { isKnown, commonForms })) add(source, finding)
+    for (const finding of checkUnknownCapitalizedWords(text, { isKnown, commonForms })) add(source, finding)
   } finally {
     dictionary.db.close()
   }
