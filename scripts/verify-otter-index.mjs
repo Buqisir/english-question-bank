@@ -129,6 +129,18 @@ try {
   assert.equal(index.getSentence('paper-gaokao-2025-otter', settled.blockKey, settled.sentence), 'The “café” addressed the problem — then left.')
   assert.equal(index.getSentence('paper-mock-otter-staff', settled.blockKey.replace('gaokao-2025', 'mock'), 1), null)
 
+  // Answer isolation: answer blocks, their strays and sentences stay hidden without answer access.
+  indexPaper(index, paperFor('paper-answer-otter', { answer: 'zorbling' }), options)
+  const answerRow = index.listPaperOccurrences('paper-answer-otter', { viewer: { answers: true } }).blocks
+    .find(block => block.blockKind === 'answer')
+  assert(answerRow, 'answer block present for answer viewers')
+  assert.equal(index.getSentence('paper-answer-otter', answerRow.blockKey, 1), null, 'answer sentence hidden')
+  assert.equal(index.getSentence('paper-answer-otter', answerRow.blockKey, 1, { viewer: { answers: true } }), 'zorbling')
+  assert(!index.listPaperStrays('paper-answer-otter', {}).some(stray => stray.role === 'answer' || stray.fold === 'zorbling'),
+    'answer strays hidden')
+  assert(index.listPaperStrays('paper-answer-otter', { viewer: { answers: true } }).some(stray => stray.role === 'answer' && stray.fold === 'zorbling'))
+  index.removePaper('paper-answer-otter')
+
   const stats = viewer => index.entryStats(['w:address', 'w:leave', 'w:observation'], { viewer })
   const publicStats = stats(undefined)
   // address: paragraph 1 ("address"), paragraph 2 ("addressed"), stem 21, transcript; the listening stem too.

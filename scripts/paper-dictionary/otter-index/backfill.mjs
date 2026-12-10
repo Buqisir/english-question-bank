@@ -13,6 +13,9 @@
 // 在生产主机上跑时限内存、降优先级、低峰（加州上午约 10 点，避开 11:30 PT 的 R2 备份）：
 //   systemd-run --scope -p MemoryMax=1G nice -n 19 ionice -c3 node --max-old-space-size=768 \
 //     scripts/paper-dictionary/otter-index/backfill.mjs --out /tmp/otter-rehearsal.sqlite
+// 演练前先只读核实落盘位置：在 /opt/eqb/current 下 readlink -f data 应为 /opt/eqb/shared/data（跨发布保留），
+// 该目录属主是服务账号 eqb 且可写（sudo -u eqb test -w），.env 里若设了 QUESTION_BANK_OTTER_INDEX_PATH 以它为准。
+// 用 sudo -u eqb 跑本脚本，让 --enable 写出的库属主就是服务账号。
 // 演练文件核对完就删。题库库只用只读连接打开。目标盘剩余不足 2 GB 时拒绝运行。
 // git 里 otter-data/occurrences/*.ndjson 已判义的行按锚点迁成 sense_annotation（source=legacy），不重判。
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statfsSync } from 'node:fs'
