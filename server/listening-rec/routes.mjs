@@ -5,13 +5,14 @@
 //   GET  /api/listening-mistakes             我的错题（第二刀）：最近一次还错的题，按掉进的坑分组
 //   GET  /api/listening-mistakes/material    点开一道错题时取它那一段（不依赖推荐标签）
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
-//   PUT  /api/listening-rec-labels/:paperId  上传一卷离线标好的设问类型和陷阱（只限 Owner）
+//   PUT  /api/listening-rec-labels/:paperId  上传一卷的陷阱和证据词组标签（v2 按内容指纹：导题账号或 Owner；v1 只限 Owner）
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { STEM_TYPES, TRAP_HINTS, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
+import { LISTENING_REC_LABELS_V2_SCHEMA } from '../../shared/listening-rec/recLabels.mjs'
 import { attemptedMaterials, currentMistakes, recordAttempts, recordDictation } from './attempts.mjs'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
@@ -274,9 +275,11 @@ function mistakeMaterial({ context, url }) {
 
 async function uploadLabels({ request, response, match, context }) {
   const session = context.session
-  // 第一刀只有 Owner 能传（离线回填）。导题 Agent 上传要另加账号白名单（server/api.mjs importAgentAccountRouteAllowed），接导题时再做。
-  const allowed = session?.role === 'owner' && session?.accountKind === 'human'
-  if (context.authMode === 'enforced' && !allowed) {
+  // v2（按内容指纹）由导题账号送审后上传，也允许 Owner；v1（按版本号和字母）只留给 Owner 离线回填。
+  // 导题账号的路由白名单在 server/api.mjs importAgentAccountRouteAllowed。
+  const owner = session?.role === 'owner' && session?.accountKind === 'human'
+  const importAgent = session?.accountKind === 'import_agent'
+  if (context.authMode === 'enforced' && !owner && !importAgent) {
     context.sendJson(response, 403, { error: 'forbidden' })
     return
   }
@@ -291,6 +294,10 @@ async function uploadLabels({ request, response, match, context }) {
     body = await context.readJsonBody(request, { maxBytes: LABEL_UPLOAD_MAX_BYTES })
   } catch (error) {
     context.sendJson(response, 400, { error: error.message || '请求不对' })
+    return
+  }
+  if (context.authMode === 'enforced' && !owner && body?.schemaVersion !== LISTENING_REC_LABELS_V2_SCHEMA) {
+    context.sendJson(response, 403, { error: '导题账号只能上传 v2 标签' })
     return
   }
   try {

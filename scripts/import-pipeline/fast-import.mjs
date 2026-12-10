@@ -61,8 +61,9 @@ import { reviewBundleDigest } from '../../server/import-review/importReviewStore
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
 import { CONNECTED_SPEECH_FILE } from '../../shared/listening-connected-speech/format.mjs'
-import { buildListeningAnalysisAgentRequest, LISTENING_STAGED_ANALYSIS_FILE_NAME,
+import { buildListeningAnalysisAgentRequest, buildListeningAnalysisInput, LISTENING_STAGED_ANALYSIS_FILE_NAME,
   mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { LISTENING_REC_LABELS_V2_FILE, buildRecLabelsV2 } from '../../shared/listening-rec/recLabels.mjs'
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
@@ -659,8 +660,9 @@ export function round2Prompts(ctx) {
     if (existsSync(output) && readJson(output)?.requestDigest !== request.requestDigest) archive(ctx, output)
     writeJson(file, request)
     if (!existsSync(output)) prompts.push({ kind: 'listening-analysis', label: '听力讲解', outputs: [output], prompt:
-      `读 ${relative(file)}，只写 ${relative(output)}。回复为 {"requestDigest":…,"analysis":…}，`
-      + '原样复制所读请求的 requestDigest，把按 outputContract 写的讲解放在 analysis 中。' })
+      `读 ${relative(file)}，只写 ${relative(output)}。回复为 {"requestDigest":…,"analysis":…,"recLabels":…}，`
+      + '原样复制所读请求的 requestDigest，把按 outputContract 写的讲解放在 analysis 中；'
+      + '再按 prompts/listening-rec-labels-v1.md 给每道题写 recLabels（错项陷阱和证据词组对应），和 analysis 并列。' })
   }
   return prompts
 }
@@ -1182,6 +1184,64 @@ async function uploadConnectedSpeech(ctx) {
   } catch (error) {
     ctx.state.data.connectedSpeechUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
     say(`⚠ 连读标注上传失败（不影响送审）：${tail(error.message, 3)}`)
+  }
+  save(ctx)
+}
+
+// 听力推荐标签（底座 B，2026-12-10）：第二轮听力讲解 worker 在回复里并列写的 recLabels（错项陷阱、证据词组对应），
+// 按内容指纹换成 v2（shared/listening-rec/recLabels.mjs），写 fast/listening-rec-labels-v2.json，送审后上传侧库。
+// 设问类型不在这里：服务器读卷时现算。缺了或有不合格条目只告警，不挡导题（可离线补）。
+export function recLabelsPath(ctx) {
+  return path.join(ctx.fast, LISTENING_REC_LABELS_V2_FILE)
+}
+
+export function buildFastRecLabels(ctx) {
+  const authored = path.join(ctx.fast, 'listening-analysis-authored.json')
+  const recLabels = existsSync(authored) ? readJson(authored)?.recLabels : null
+  if (!recLabels || typeof recLabels !== 'object' || Array.isArray(recLabels)) return { skipped: '听力讲解稿里没有 recLabels' }
+  const { materialization, answerCorrections } = loadNck1ReviewSource(ctx.paperDir)
+  const input = buildListeningAnalysisInput(projectEffectiveAnswers(materialization, answerCorrections))
+  const questions = input.materials.flatMap(material => material.questions.map(question => ({
+    questionId: question.questionId,
+    stem: question.stem,
+    options: Object.entries(question.options).map(([label, text]) => ({ label, text })),
+    answer: question.officialAnswer,
+    transcript: material.transcript,
+    traps: recLabels[question.questionId]?.traps ?? {},
+    evidence: recLabels[question.questionId]?.evidence ?? [],
+  })))
+  const unknown = Object.keys(recLabels).filter(questionId => !questions.some(question => question.questionId === questionId))
+  const { document, problems } = buildRecLabelsV2({ paperId: ctx.paperId, questions })
+  if (unknown.length) problems.unshift(`recLabels 含本卷没有的题 ${unknown.join('、')}`)
+  if (!document) return { skipped: problems.join('；') }
+  writeJson(recLabelsPath(ctx), document)
+  const values = Object.values(document.questions)
+  return { questions: values.length, traps: values.reduce((sum, entry) => sum + Object.keys(entry.traps).length, 0),
+    evidence: values.reduce((sum, entry) => sum + entry.evidence.length, 0), problems }
+}
+
+export function listeningRecLabels(ctx) {
+  let result
+  try { result = buildFastRecLabels(ctx) } catch (error) { result = { skipped: tail(error.message, 3) } }
+  ctx.state.data.listeningRecLabels = { ...result, at: new Date().toISOString() }
+  save(ctx)
+  if (result.skipped) say(`⚠ 听力推荐标签未生成（不影响导题和送审，之后可离线补）：${result.skipped}`)
+  else {
+    say(`听力推荐标签：${result.questions} 题，陷阱 ${result.traps} 个，证据词组 ${result.evidence} 对`)
+    if (result.problems.length) say(`⚠ 听力推荐标签有 ${result.problems.length} 处不合格已跳过：${result.problems.slice(0, 5).join('；')}`)
+  }
+  return result
+}
+
+async function uploadRecLabels(ctx) {
+  const file = recLabelsPath(ctx)
+  if (!existsSync(file)) return
+  try {
+    const result = await run(ctx, 'rec-labels-upload', cli('review.mjs', 'push-rec-labels', ctx.paperId, '--file', file), { review: true })
+    ctx.state.data.listeningRecLabelsUpload = { ok: true, questions: result.questions, at: new Date().toISOString() }
+  } catch (error) {
+    ctx.state.data.listeningRecLabelsUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
+    say(`⚠ 听力推荐标签上传失败（不影响送审）：${tail(error.message, 3)}`)
   }
   save(ctx)
 }
@@ -1997,6 +2057,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   if (hasListening(ctx) && !await retainFastListening(ctx)) await step(ctx, 'listening-review', () => installListening(ctx))
   if (hasListening(ctx)) await refreshListeningSentences(ctx)
   if (hasListening(ctx)) await connectedSpeech(ctx)
+  if (hasListening(ctx)) listeningRecLabels(ctx)
   await step(ctx, 'ocr-correction-report', async () => {
     const reportFile = path.join(ctx.paperDir, 'agent-ocr-correction-report-v2.json')
     const profileId = (ctx.state.data.formatProfileBinding
@@ -2169,6 +2230,7 @@ export async function submit(ctx, args) {
   // Local preview binds the agent token, not an import_agent session, so the route would refuse it.
   if (!localPreview) await uploadSimilarVectors(ctx)
   if (!localPreview && hasListening(ctx)) await uploadConnectedSpeech(ctx)
+  if (!localPreview && hasListening(ctx)) await uploadRecLabels(ctx)
   await finishSubmissionHandoff(ctx, pushed, localPreview)
 }
 

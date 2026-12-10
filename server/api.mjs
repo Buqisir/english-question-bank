@@ -4090,6 +4090,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'PUT' && /^\/api\/similar-vectors\/[^/]+$/.test(pathname))
     // Connected-speech marks computed offline at import (连读标注).
     || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
+    // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
+    || (method === 'PUT' && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
   )
 }
 

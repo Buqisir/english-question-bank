@@ -1,14 +1,21 @@
-// 听力「再练同类」：按卷存放离线标好的设问类型和错项陷阱，读时和已发布的听力讲评拼成一份候选材料表。
-// 存放方式照相似篇章向量（server/search/similarVectors.mjs）：上传的文件放侧库 <labelsDir>/<paperId>.json，
-// 以后导题时也可以随发布版本带一份 listening-rec-labels-v1.json；侧库优先。
-// 标签按 sourceAssetVersion 绑定版本：卷子重发了新版本，旧标签整卷不用（选项字母可能变了），等重新上传。
+// 听力「再练同类」：已发布的听力讲评 + 当前版本的题目（现算设问类型）+ 离线标好的陷阱，拼成一份候选材料表。
+// 存放方式照相似篇章向量（server/search/similarVectors.mjs）：侧库 <labelsDir>/v2/<paperId>.json。
+// 标签 v2 按内容指纹绑定（shared/listening-rec/recLabels.mjs）：卷子返修重发后，题干和选项没变的题照样用旧标签。
+// 设问类型不存，读卷时按当前题干规则现算（stemType.mjs），新卷不等标签就能进推荐。
+// 旧的 v1（按 sourceAssetVersion + 选项字母，<labelsDir>/<paperId>.json 或版本内文件）仍能读：版本和当前发布版一致时，
+// 快照构建里按当时的选项文字一次性转成 v2 写回侧库（v1 原文件保留，确认 v2 生效后再清）。
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   LISTENING_REC_LABELS_FILE, LISTENING_REC_LABELS_SCHEMA, STEM_TYPES, TRAP_TYPES,
 } from '../../shared/listening-rec/taxonomy.mjs'
+import {
+  LISTENING_REC_LABELS_V2_SCHEMA, RecLabelsError, containsPhrase, mergeRecLabelsV2, validateRecLabelsV2,
+} from '../../shared/listening-rec/recLabels.mjs'
+import { STEM_TYPE_RULE_VERSION, classifyStemType } from '../../shared/listening-rec/stemType.mjs'
+import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -16,12 +23,7 @@ const OPTION_LABEL_PATTERN = /^[A-D]$/
 const MAX_QUESTIONS = 40
 const CACHE_MS = 10 * 60 * 1000
 
-export class ListeningRecLabelsError extends Error {
-  constructor(message, status = 400) {
-    super(message)
-    this.status = status
-  }
-}
+export { RecLabelsError as ListeningRecLabelsError }
 
 function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -29,7 +31,7 @@ function readJson(file) {
 
 /** 校验一卷的标签文件，返回只含已知字段的规范化副本。 */
 export function validateListeningRecLabels(document, expectedPaperId = null) {
-  const fail = message => { throw new ListeningRecLabelsError(`听力推荐标签无效：${message}`) }
+  const fail = message => { throw new RecLabelsError(`听力推荐标签无效：${message}`) }
   if (!document || typeof document !== 'object' || Array.isArray(document)) fail('不是 JSON 对象')
   if (document.schemaVersion !== LISTENING_REC_LABELS_SCHEMA) fail(`schemaVersion 应为 ${LISTENING_REC_LABELS_SCHEMA}`)
   const { paperId, sourceAssetVersion, labelVersion } = document
@@ -91,6 +93,85 @@ function paperTitleOf(baseDir, paperId) {
   }
 }
 
+const nodeText = nodes => (Array.isArray(nodes) ? nodes : []).map(node => (typeof node?.text === 'string' ? node.text : '')).join('')
+
+/**
+ * 当前发布版本里每道听力题的题干、选项文字和指纹（读 canonical-question-groups，不走整卷消费校验：这里只用文字）。
+ * @returns Map<questionId, {groupId, stem, options: [{label, text, fingerprint}], fingerprint, stemType}>
+ */
+export function listeningQuestionIndex(groupsDocument, paperId) {
+  const index = new Map()
+  const groups = Array.isArray(groupsDocument) ? groupsDocument : groupsDocument?.groups
+  for (const group of Array.isArray(groups) ? groups : []) {
+    const variant = group?.variant
+    if (variant?.family !== 'listening' || group.identity?.paperId !== paperId) continue
+    const groupId = `group:${paperId}:${String(group.identity.groupId).split(':').at(-1)}`
+    const sets = new Map((variant.choiceOwnership?.sets ?? []).map(set => [set.questionId, set.options ?? []]))
+    for (const question of variant.questions ?? []) {
+      if (!QUESTION_ID_PATTERN.test(question?.questionId || '')) continue
+      const options = (sets.get(question.questionId) ?? []).map(option => ({ label: option.label, text: nodeText(option.content) }))
+      if (options.length < 2 || options.some(option => !OPTION_LABEL_PATTERN.test(option.label || '') || !option.text.trim())) continue
+      const stem = nodeText(question.stem)
+      for (const option of options) option.fingerprint = optionFingerprint(option.text)
+      index.set(question.questionId, {
+        groupId, stem, options,
+        fingerprint: questionFingerprint({ family: 'listening', stem, options: options.map(option => option.text) }),
+        stemType: classifyStemType(stem),
+      })
+    }
+  }
+  return index
+}
+
+/** v1（按字母）→ v2（按指纹），用当前版本的选项文字。v1 的设问类型不带过去：现算。 */
+export function convertV1Labels(v1, index) {
+  const questions = {}
+  for (const [questionId, label] of Object.entries(v1.questions)) {
+    const current = index.get(questionId)
+    if (!current) continue
+    const traps = {}
+    for (const [letter, trap] of Object.entries(label.traps)) {
+      const option = current.options.find(entry => entry.label === letter)
+      if (option?.fingerprint) traps[option.fingerprint] = trap
+    }
+    questions[current.fingerprint] = { traps, evidence: [] }
+  }
+  if (!Object.keys(questions).length) return null
+  return validateRecLabelsV2({
+    schemaVersion: LISTENING_REC_LABELS_V2_SCHEMA, paperId: v1.paperId, labelVersion: `${v1.labelVersion}@v1-migrated`.slice(0, 64),
+    fingerprintVersion: 1, questions,
+  })
+}
+
+/** 按指纹把标签落到当前版本的题上；陷阱换回当前的选项字母，证据词组对不上原文或正确选项就不用。 */
+function questionLabels(analysis, index, byFingerprint) {
+  const transcripts = new Map()
+  for (const material of Object.values(analysis.materials || {})) {
+    for (const questionId of material?.questionIds ?? []) transcripts.set(questionId, String(material.transcript || ''))
+  }
+  const questions = {}
+  let trapped = 0
+  let dropped = 0
+  for (const [questionId, current] of index) {
+    const label = byFingerprint.get(current.fingerprint)
+    const traps = {}
+    for (const option of current.options) {
+      const trap = label?.traps[option.fingerprint]
+      if (trap) traps[option.label] = trap
+    }
+    const answer = analysis.questions?.[questionId]?.officialAnswer
+    const answerText = current.options.find(option => option.label === answer)?.text
+    const evidence = (label?.evidence ?? []).filter(pair => {
+      const ok = answerText && containsPhrase(transcripts.get(questionId), pair.heard) && containsPhrase(answerText, pair.option)
+      if (!ok) dropped += 1
+      return ok
+    })
+    if (Object.keys(traps).length) trapped += 1
+    questions[questionId] = { groupId: current.groupId, stemType: current.stemType, traps, evidence, fingerprint: current.fingerprint }
+  }
+  return { questions, trapped, dropped }
+}
+
 function materialsOf(analysis, labels, paperTitle) {
   const out = []
   for (const material of Object.values(analysis.materials || {})) {
@@ -116,53 +197,158 @@ function materialsOf(analysis, labels, paperTitle) {
   return out
 }
 
+function signature(file) {
+  try {
+    const stat = statSync(file)
+    return `${stat.size}:${stat.mtimeMs}`
+  } catch {
+    return '-'
+  }
+}
+
+function writeJsonAtomic(file, document) {
+  mkdirSync(path.dirname(file), { recursive: true })
+  const temp = `${file}.tmp-${process.pid}-${Date.now()}`
+  try {
+    writeFileSync(temp, `${JSON.stringify(document)}\n`)
+    renameSync(temp, file)
+  } catch (error) {
+    rmSync(temp, { force: true })
+    throw error
+  }
+}
+
 /**
  * @param {{paperAssetsDir: string, labelsDir: string, warn?: Function, now?: () => number}} options
- * getSnapshot() → { materials, labels: Map<paperId, labels>, stats }
+ * getSnapshot() → { materials, labels: Map<paperId, labels>, byFingerprint: Map<题目指纹, {stemType, traps: Map<选项指纹, 陷阱>, evidence}>, stats }
+ *   labels.questions[questionId] = { groupId, stemType, traps: {当前字母: 陷阱}, evidence, fingerprint }
  */
 export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn = console.warn, now = Date.now }) {
   let cache = null
+  // 每卷按文件签名缓存：文件没变就不重读讲评和题目（快照每 10 分钟重建一次）。
+  const papers = new Map()
+  const v2Dir = path.join(labelsDir, 'v2')
+  const v2File = paperId => path.join(v2Dir, `${paperId}.json`)
+
+  function readValid(file, validate, paperId, stats) {
+    if (!existsSync(file)) return null
+    try {
+      return validate(readJson(file), paperId)
+    } catch (error) {
+      stats.invalid += 1
+      warn(`[listening-rec] 忽略 ${file}：${error.message}`)
+      return null
+    }
+  }
+
+  function buildPaper(paperId, baseDir, files) {
+    const stats = { migrated: 0, stale: 0, invalid: 0 }
+    const analysis = readJson(files.analysis)
+    if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== paperId) return { stats }
+    const index = listeningQuestionIndex(readJson(files.groups), paperId)
+    if (!index.size) return { stats }
+    const version = analysis.sourceAssetVersion
+    // 优先级从低到高：侧库 v1、版本内 v1、侧库 v2（同一题后者覆盖前者）。
+    const byFingerprint = new Map()
+    const apply = document => {
+      for (const [fingerprint, label] of Object.entries(document?.questions ?? {})) byFingerprint.set(fingerprint, label)
+    }
+    let v2 = readValid(files.v2, validateRecLabelsV2, paperId, stats)
+    for (const file of [files.v1, files.inVersion]) {
+      const v1 = readValid(file, validateListeningRecLabels, paperId, stats)
+      if (!v1) continue
+      if (v1.sourceAssetVersion !== version) { stats.stale += 1; continue }
+      const converted = convertV1Labels(v1, index)
+      apply(converted)
+      // 一次性迁移：侧库 v1 和当前版本一致、还没有 v2 时写一份 v2（幂等；失败只记日志，读取照用内存里的转换结果）。
+      if (file === files.v1 && converted && !v2) {
+        try {
+          writeJsonAtomic(files.v2, converted)
+          v2 = converted
+          stats.migrated += 1
+        } catch (error) {
+          warn(`[listening-rec] ${paperId} 旧标签转 v2 写回失败：${error.message}`)
+        }
+      }
+    }
+    apply(v2)
+    // 上传的 v2 一题都对不上当前题目：多半是导题时算指纹用的题干和发布出来的不一样，记下来查。
+    const current = new Set([...index.values()].map(entry => entry.fingerprint))
+    const unmatched = Boolean(v2 && !Object.keys(v2.questions).some(fingerprint => current.has(fingerprint)))
+    const { questions, trapped, dropped } = questionLabels(analysis, index, byFingerprint)
+    const labels = { paperId, sourceAssetVersion: version, questions }
+    return {
+      stats,
+      labels,
+      unmatched,
+      trapped,
+      droppedEvidence: dropped,
+      materials: materialsOf(analysis, labels, paperTitleOf(baseDir, paperId)),
+      fingerprints: [...index.values()].map(entry => [entry.fingerprint, byFingerprint.get(entry.fingerprint), entry.stemType]),
+    }
+  }
 
   function build() {
     const materials = []
     const labels = new Map()
-    const stats = { papers: 0, labelled: 0, stale: 0, invalid: 0, materials: 0 }
+    const byFingerprint = new Map()
+    const stats = {
+      stemTypeRule: STEM_TYPE_RULE_VERSION, papers: 0, indexed: 0, labelled: 0, migrated: 0, stale: 0, invalid: 0,
+      droppedEvidence: 0, materials: 0, withoutTraps: [], unmatchedV2: [],
+    }
+    const seen = new Set()
     if (existsSync(paperAssetsDir)) {
       for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
         if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
         const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
         if (!paths) continue
-        const analysisPath = path.join(paths.baseDir, 'analyses', 'listening-analysis-v1.json')
-        if (!existsSync(analysisPath)) continue
+        const files = {
+          analysis: path.join(paths.baseDir, 'analyses', 'listening-analysis-v1.json'),
+          groups: path.join(paths.baseDir, 'canonical', 'canonical-question-groups-v1.json'),
+          inVersion: path.join(paths.baseDir, LISTENING_REC_LABELS_FILE),
+          v1: path.join(labelsDir, `${entry.name}.json`),
+          v2: v2File(entry.name),
+        }
+        if (!existsSync(files.analysis) || !existsSync(files.groups)) continue
         stats.papers += 1
-        // 先看有没有标签，没有就不读讲评（大文件），免得每次重建白读一遍全库。
-        const labelFiles = [path.join(labelsDir, `${entry.name}.json`), path.join(paths.baseDir, LISTENING_REC_LABELS_FILE)].filter(existsSync)
-        if (!labelFiles.length) continue
-        try {
-          const analysis = readJson(analysisPath)
-          if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== entry.name) continue
-          let found = null
-          for (const file of labelFiles) {
-            try {
-              const doc = validateListeningRecLabels(readJson(file), entry.name)
-              if (doc.sourceAssetVersion === analysis.sourceAssetVersion) { found = doc; break }
-              stats.stale += 1
-            } catch (error) {
-              stats.invalid += 1
-              warn(`[listening-rec] 忽略 ${file}：${error.message}`)
-            }
+        seen.add(entry.name)
+        const key = [paths.baseDir, ...Object.values(files).map(signature)].join('|')
+        let built = papers.get(entry.name)
+        if (built?.key !== key) {
+          try {
+            built = { key, value: buildPaper(entry.name, paths.baseDir, files) }
+            // 刚写回的 v2 改了签名，下次按新签名记。
+            built.key = [paths.baseDir, ...Object.values(files).map(signature)].join('|')
+          } catch (error) {
+            warn(`[listening-rec] 忽略 ${entry.name}：${error.message}`)
+            built = { key, value: { stats: { migrated: 0, stale: 0, invalid: 1 } } }
           }
-          if (!found) continue
-          labels.set(entry.name, found)
-          stats.labelled += 1
-          materials.push(...materialsOf(analysis, found, paperTitleOf(paths.baseDir, entry.name)))
-        } catch (error) {
-          warn(`[listening-rec] 忽略 ${entry.name}：${error.message}`)
+          papers.set(entry.name, built)
+          stats.migrated += built.value.stats.migrated
+        }
+        const value = built.value
+        stats.stale += value.stats.stale
+        stats.invalid += value.stats.invalid
+        if (!value.labels) continue
+        stats.indexed += 1
+        stats.droppedEvidence += value.droppedEvidence
+        if (value.unmatched) stats.unmatchedV2.push(entry.name)
+        if (value.trapped) stats.labelled += 1
+        else stats.withoutTraps.push(entry.name)
+        labels.set(entry.name, value.labels)
+        materials.push(...value.materials)
+        for (const [fingerprint, label, stemType] of value.fingerprints) {
+          byFingerprint.set(fingerprint, {
+            stemType,
+            traps: new Map(Object.entries(label?.traps ?? {})),
+            evidence: label?.evidence ?? [],
+          })
         }
       }
     }
+    for (const paperId of papers.keys()) if (!seen.has(paperId)) papers.delete(paperId)
     stats.materials = materials.length
-    return { builtAt: now(), materials, labels, stats }
+    return { builtAt: now(), materials, labels, byFingerprint, stats }
   }
 
   function getSnapshot() {
@@ -174,20 +360,21 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
     cache = null
   }
 
-  /** 原子写入一卷上传的标签。卷子不必已发布。 */
+  /** 原子写入一卷上传的标签（v1 按版本、只给 Owner 离线回填；v2 按指纹，导题上传，和已有 v2 按题合并）。卷子不必已发布。 */
   function writePaperLabels(paperId, document) {
-    if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new ListeningRecLabelsError('paperId 格式不对')
-    const normalized = validateListeningRecLabels(document, paperId)
-    mkdirSync(labelsDir, { recursive: true })
-    const file = path.join(labelsDir, `${paperId}.json`)
-    const temp = `${file}.tmp-${process.pid}-${Date.now()}`
-    try {
-      writeFileSync(temp, `${JSON.stringify(normalized)}\n`)
-      renameSync(temp, file)
-    } catch (error) {
-      rmSync(temp, { force: true })
-      throw error
+    if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new RecLabelsError('paperId 格式不对')
+    if (document?.schemaVersion === LISTENING_REC_LABELS_V2_SCHEMA) {
+      const normalized = validateRecLabelsV2(document, paperId)
+      let previous = null
+      try { previous = existsSync(v2File(paperId)) ? validateRecLabelsV2(readJson(v2File(paperId)), paperId) : null } catch { previous = null }
+      const merged = mergeRecLabelsV2(previous, normalized)
+      writeJsonAtomic(v2File(paperId), merged)
+      invalidate()
+      return { paperId, schemaVersion: LISTENING_REC_LABELS_V2_SCHEMA, questions: Object.keys(normalized.questions).length,
+        stored: Object.keys(merged.questions).length, labelVersion: merged.labelVersion }
     }
+    const normalized = validateListeningRecLabels(document, paperId)
+    writeJsonAtomic(path.join(labelsDir, `${paperId}.json`), normalized)
     invalidate()
     return { paperId, questions: Object.keys(normalized.questions).length, sourceAssetVersion: normalized.sourceAssetVersion }
   }

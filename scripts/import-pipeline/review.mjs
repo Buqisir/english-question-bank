@@ -590,6 +590,17 @@ async function pushConnectedSpeech(paperId) {
   console.log(JSON.stringify({ paperId, ...result, status: 'connected_speech_uploaded' }))
 }
 
+// 听力推荐标签 v2（陷阱 + 证据词组，按内容指纹绑定）：送审后上传侧库，和连读标注同一种放法。
+async function pushRecLabels(paperId) {
+  const file = option('--file')
+  if (!file) fail('push-rec-labels requires --file <listening-rec-labels-v2.json>')
+  const body = readFileSync(path.resolve(file))
+  const result = await api(`/api/listening-rec-labels/${encodeURIComponent(paperId)}`, {
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body,
+  })
+  console.log(JSON.stringify({ paperId, ...result, status: 'rec_labels_uploaded' }))
+}
+
 async function pushRevision(paperId) {
   const paperDir = paperDirectory(paperId)
   const fast = path.join(root, 'imports/ocr-proofread', paperId, 'fast')
@@ -2173,6 +2184,7 @@ async function main() {
   if (command === 'push') await pushRevision(paperId)
   else if (command === 'push-similar-vectors') await pushSimilarVectors(paperId)
   else if (command === 'push-connected-speech') await pushConnectedSpeech(paperId)
+  else if (command === 'push-rec-labels') await pushRecLabels(paperId)
   else if (['search-sidecar-input', 'get-search-sidecar', 'upload-search-sidecar'].includes(command)) await searchSidecar(command, paperId)
   else if (['prepare-listening-instruction-correction', 'finalize-listening-instruction-correction', 'verify-listening-instruction-correction'].includes(command)) {
     withLocalReviewEvidence(paperDirectory(paperId), () => listeningInstructionCorrection(paperId, command))

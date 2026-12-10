@@ -8,7 +8,10 @@ import { test } from 'node:test'
 import { runRoutes } from '../router/index.mjs'
 import { attemptedMaterials, currentMistakes, ensureListeningAttemptsShape, recordAttempts, recordDictation } from './attempts.mjs'
 import { compareDictation, dictationBlanks, dictationCause } from '../../shared/listening-rec/dictation.mjs'
-import { createListeningRecLabelStore, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
+import { createListeningRecLabelStore, listeningQuestionIndex, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
+import { optionFingerprint, questionFingerprint, sentenceFingerprint, stripSpeakerLabels } from '../../shared/content-fingerprint/fingerprint.mjs'
+import { classifyStemType } from '../../shared/listening-rec/stemType.mjs'
+import { buildRecLabelsV2, validateRecLabelsV2 } from '../../shared/listening-rec/recLabels.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
 import { createListeningRecRoutes } from './routes.mjs'
 
@@ -26,13 +29,43 @@ function material(segmentId, questionIds, { subtopic, themeGroup = '生活与学
   }
 }
 
-function writePaper(root, paperId, materials, { version = 1 } = {}) {
+// 设问类型由服务器按题干现算：测试题干各取一句能分到该类的。
+const STEMS = {
+  reason: 'Why is the man late?', place: 'Where does the conversation probably take place?', detail: 'What color is the new car?',
+}
+
+function canonicalGroups(paperId, stems, { optionText = (number, label) => `${paperId} answer ${number}${label}` } = {}) {
+  const numbers = Object.keys(stems)
+  return {
+    groups: [{
+      identity: { paperId, groupId: `group:${paperId}:listening` },
+      variant: {
+        family: 'listening',
+        questions: numbers.map(number => ({ questionId: `question:listening:${number}`, stem: [{ kind: 'text', text: STEMS[stems[number]] ?? stems[number] }] })),
+        choiceOwnership: {
+          ownership: 'per_question',
+          sets: numbers.map(number => ({
+            questionId: `question:listening:${number}`,
+            options: ['A', 'B', 'C'].map(label => ({ optionId: `o${number}${label}`, label, content: [{ kind: 'text', text: optionText(number, label) }] })),
+          })),
+        },
+      },
+    }],
+  }
+}
+
+function writePaper(root, paperId, materials, { version = 1, stems = null, optionText, answer = 'C' } = {}) {
   const dir = path.join(root, paperId, 'latest')
   mkdirSync(path.join(dir, 'analyses'), { recursive: true })
+  mkdirSync(path.join(dir, 'canonical'), { recursive: true })
+  const questionIds = materials.flatMap(item => item.questionIds)
+  const allStems = stems ?? Object.fromEntries(questionIds.map(id => [id.split(':').at(-1), 'detail']))
+  writeFileSync(path.join(dir, 'canonical', 'canonical-question-groups-v1.json'), JSON.stringify(canonicalGroups(paperId, allStems, optionText ? { optionText } : {})))
   writeFileSync(path.join(dir, 'paper-asset.json'), JSON.stringify({ paper: { paperId, title: `Title ${paperId}` }, content: { groups: {} } }))
   writeFileSync(path.join(dir, 'analyses', 'listening-analysis-v1.json'), JSON.stringify({
     schemaVersion: 'listening-analysis-v1', paperId, sourceAssetVersion: version,
-    materials: Object.fromEntries(materials.map(item => [item.segmentId, item])), questions: {},
+    materials: Object.fromEntries(materials.map(item => [item.segmentId, item])),
+    questions: Object.fromEntries(questionIds.map(id => [id, { questionId: id, officialAnswer: answer }])),
   }))
 }
 
@@ -76,16 +109,17 @@ function fixture() {
   writePaper(assets, 'paper-seed', [
     material('listening-text-1', ['question:listening:1'], { subtopic: '社区生活' }),
     material('listening-text-2', ['question:listening:2'], { subtopic: '学校生活', transcript: shared }),
-  ])
+  ], { stems: { 1: 'reason', 2: 'place' } })
   writePaper(assets, 'paper-b', [
     material('listening-text-1', ['question:listening:1'], { subtopic: '社区生活' }), // topic only
     material('listening-text-2', ['question:listening:2', 'question:listening:3'], { subtopic: '旅行', themeGroup: '其他' }), // stem + trap
-  ])
+  ], { stems: { 1: 'detail', 2: 'detail', 3: 'reason' } })
   writePaper(assets, 'paper-c', [
     material('listening-text-1', ['question:listening:1'], { subtopic: '运动', themeGroup: '其他' }), // stem only
     material('listening-text-2', ['question:listening:2'], { subtopic: '学校生活', transcript: shared }), // same recording as the seed paper's text 2
-  ])
-  writePaper(assets, 'paper-d', [material('listening-text-1', ['question:listening:1'], { subtopic: '社区生活' })], { version: 2 })
+  ], { stems: { 1: 'reason', 2: 'place' } })
+  // 标签是 v1 版的，卷子已发 v2：陷阱不用，但设问类型现算，材料照样进表（话题、设问都不沾种子，不会被推）。
+  writePaper(assets, 'paper-d', [material('listening-text-1', ['question:listening:1'], { subtopic: '天气', themeGroup: '其他' })], { version: 2 })
   const store = createListeningRecLabelStore({ paperAssetsDir: assets, labelsDir, warn: () => {} })
   store.writePaperLabels('paper-seed', labels('paper-seed', { 1: ['reason', { A: 'zhang_guan_li_dai', B: 'ting_ci_lian_xiang' }], 2: ['place'] }))
   store.writePaperLabels('paper-b', labels('paper-b', { 1: ['detail'], 2: ['detail'], 3: ['reason', { C: 'zhang_guan_li_dai' }] }))
@@ -100,7 +134,10 @@ test('store binds labels to the published analysis version and builds one row pe
     const snapshot = store.getSnapshot()
     assert.equal(snapshot.stats.labelled, 3)
     assert.equal(snapshot.stats.stale, 1, 'paper-d labels belong to an older version')
-    assert.equal(snapshot.materials.length, 6)
+    assert.deepEqual(snapshot.stats.withoutTraps, ['paper-d'])
+    assert.equal(snapshot.stats.migrated, 3, 'current v1 labels are written back as v2 once')
+    assert.equal(snapshot.materials.length, 7, 'paper-d is in by its computed stem types')
+    assert.deepEqual(snapshot.labels.get('paper-d').questions['question:listening:1'].traps, {})
     const multi = snapshot.materials.find(item => item.paperId === 'paper-b' && item.segmentId === 'listening-text-2')
     assert.deepEqual(multi.questionIds, ['question:listening:2', 'question:listening:3'])
     assert.equal(multi.groupId, 'group:paper-b:listening')
@@ -264,7 +301,7 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.equal(member.status, 403)
     assert.equal(existsSync(path.join(labelsDir, 'paper-e.json')), false)
     const agent = await call('PUT', '/api/listening-rec-labels/paper-e', doc, { session: { role: 'member', accountKind: 'import_agent' }, listeningRecLabelStore: store })
-    assert.equal(agent.status, 403, 'import agents are not on the account allowlist yet')
+    assert.equal(agent.status, 403, 'import agents may only upload v2 labels')
     const owner = await call('PUT', '/api/listening-rec-labels/paper-e', doc, { session: { role: 'owner', accountKind: 'human' }, listeningRecLabelStore: store })
     assert.equal(owner.status, 200)
     assert.equal(owner.payload.questions, 1)
@@ -335,4 +372,199 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.equal(item.cause.label, '不认识词')
     assert.ok(!('dictation' in item))
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('content fingerprints: layout and typography do not count, words and options do', () => {
+  const base = questionFingerprint({ family: 'listening', stem: 'What does the man want?', options: ['Tea.', 'Coffee.', 'Water.'] })
+  assert.match(base, /^[0-9a-f]{16}$/)
+  assert.equal(questionFingerprint({ family: 'listening', stem: '1.  What does the MAN want ?', options: ['C. Water.', 'A. Tea.', 'B. Coffee.'] }), base,
+    'numbering, option letters and order, case and spacing are layout')
+  assert.equal(questionFingerprint({ family: 'listening', stem: 'What does the man want?【此处可播放相关音频】', options: [{ text: 'Tea.' }, { text: 'Coffee.' }, { text: 'Water.' }] }), base)
+  assert.notEqual(questionFingerprint({ family: 'listening', stem: 'What does the woman want?', options: ['Tea.', 'Coffee.', 'Water.'] }), base)
+  assert.notEqual(questionFingerprint({ family: 'listening', stem: 'What does the man want?', options: ['Tea.', 'Coffee.', 'Juice.'] }), base)
+  assert.notEqual(questionFingerprint({ family: 'reading', stem: 'What does the man want?', options: ['Tea.', 'Coffee.', 'Water.'] }), null)
+  assert.equal(optionFingerprint('It’s “fine”.'), optionFingerprint("B. it's \"fine\"."))
+  assert.equal(optionFingerprint('  '), null)
+  assert.throws(() => questionFingerprint({ family: 'seven-choices', stem: '', options: ['A', 'B'] }), /上下文/)
+  assert.throws(() => questionFingerprint({ family: 'grammar-fill', stem: 'x', options: [] }), error => error.code === 'CONTENT_FINGERPRINT_UNSUPPORTED')
+  assert.throws(() => questionFingerprint({ family: 'nope', stem: 'x', options: ['a', 'b'] }), /不认识/)
+  // 和连读标注（scripts/connected-speech/rules.py text_sha）对没有说话人标签的句子一致。
+  assert.equal(sentenceFingerprint('That I’m here.'), '39acebbfbf4065a7')
+  assert.equal(sentenceFingerprint('W: That I’m here.'), '39acebbfbf4065a7')
+  assert.equal(stripSpeakerLabels('W: Hi.\nM: Hello, Man: no.'), 'Hi.\nHello, Man: no.')
+})
+
+// 从 1200 道盲标题干里每类抽 4 道；整批 1200 道已和 Python 版 stem-type-classifier-v3.py 逐题对过，0 处不同（2026-12-10）。
+const STEM_SAMPLE = [
+  ["Why is Ethan concerned about his parents living on their own?", 'attitude'],
+  ["What is the woman concerned about?", 'attitude'],
+  ["How does the woman feel about the beach?", 'attitude'],
+  ["How does Tom view the fair?", 'attitude'],
+  ["What is the prize of the competition this year?", 'detail'],
+  ["What did Alex do in the afternoon?", 'detail'],
+  ["Which experience did Hilde Dosogne encounter during her marathon journey?", 'detail'],
+  ["What is the man asking the woman to do?", 'detail'],
+  ["What can we learn about Mike?", 'implication'],
+  ["What do we know about Judy?", 'implication'],
+  ["What does the man mean in the end?", 'implication'],
+  ["What does the man mean in the end?", 'implication'],
+  ["What is suggested when people do common household chores?", 'intention'],
+  ["What is the new thing that Mark wants to draw on?", 'intention'],
+  ["What does the man want to do on the weekend?", 'intention'],
+  ["Why does the man make the call?", 'intention'],
+  ["What are the speakers talking about?", 'main_idea'],
+  ["What are the speakers talking about?", 'main_idea'],
+  ["What are the speakers mainly discussing?", 'main_idea'],
+  ["What are the speakers mainly talking about?", 'main_idea'],
+  ["What does the man plan to do?", 'next_action'],
+  ["What will the speakers do first?", 'next_action'],
+  ["What will the woman probably do next?", 'next_action'],
+  ["What will the woman probably do next?", 'next_action'],
+  ["Where does the conversation probably take place?", 'place'],
+  ["Where is the statue of Diane Gosforth now?", 'place'],
+  ["Where does the man work?", 'place'],
+  ["Where does the conversation probably take place?", 'place'],
+  ["Why is Dave staying at his brother’s house?", 'reason'],
+  ["What causes the problem according to the woman?", 'reason'],
+  ["Why do the speakers rule out Lisa as a helper?", 'reason'],
+  ["What makes Lenali different from other apps?", 'reason'],
+  ["Who is Carlston?", 'relationship'],
+  ["Who is the target audience for the man’s books?", 'relationship'],
+  ["What is the probable relationship between Michael and Sarah?", 'relationship'],
+  ["What is the probable relationship between the speakers?", 'relationship'],
+  ["What was the original price of the shirt?", 'time_number'],
+  ["How many tennis courts are there in the park now?", 'time_number'],
+  ["When did the man start acting?", 'time_number'],
+  ["How much will Jason pay in total?", 'time_number'],
+]
+
+test('stem types: the ported rule v3 agrees with the offline classifier', () => {
+  for (const [stem, type] of STEM_SAMPLE) assert.equal(classifyStemType(stem), type, stem)
+  assert.equal(classifyStemType(''), 'detail')
+})
+
+const TRANSCRIPT = `W: ${words(30)} I can't make it before noon, so let's meet this afternoon. M: Sure, I'll book the cafe near the station.`
+
+function republishFixture() {
+  const root = mkdtempSync(path.join(tmpdir(), 'listening-rec-v2-'))
+  const assets = path.join(root, 'assets')
+  const labelsDir = path.join(root, 'labels')
+  const stems = { 1: 'Why does the woman change the time?', 2: 'Where will the speakers meet?' }
+  const optionText = (number, label) => ({ 1: { A: 'She has a class.', B: 'She will be late.', C: 'She is ill.' },
+    2: { A: 'At the station.', B: 'At a cafe.', C: 'At school.' } })[number][label]
+  const materials = [material('listening-text-1', ['question:listening:1', 'question:listening:2'], { subtopic: '日常安排', transcript: TRANSCRIPT })]
+  writePaper(assets, 'paper-r', materials, { stems, optionText, answer: 'B' })
+  const store = createListeningRecLabelStore({ paperAssetsDir: assets, labelsDir, warn: () => {} })
+  return { root, assets, labelsDir, store, stems, optionText, materials }
+}
+
+test('labels v2: v1 migrates once, survives a republish with options reordered, and a changed question drops its labels', () => {
+  const { root, assets, labelsDir, store, stems, optionText, materials } = republishFixture()
+  try {
+    store.writePaperLabels('paper-r', labels('paper-r', { 1: ['reason', { A: 'zhang_guan_li_dai', C: 'ting_ci_lian_xiang' }], 2: ['place', { A: 'ting_ci_lian_xiang' }] }))
+    const first = store.getSnapshot()
+    assert.equal(first.stats.migrated, 1)
+    const v2Path = path.join(labelsDir, 'v2', 'paper-r.json')
+    const migrated = validateRecLabelsV2(JSON.parse(readFileSync(v2Path, 'utf8')), 'paper-r')
+    assert.equal(migrated.labelVersion, 'stem-v3+trap-v2@v1-migrated')
+    assert.ok(existsSync(path.join(labelsDir, 'paper-r.json')), 'the v1 file stays until v2 is confirmed')
+    assert.deepEqual(first.labels.get('paper-r').questions['question:listening:1'].traps, { A: 'zhang_guan_li_dai', C: 'ting_ci_lian_xiang' })
+    assert.equal(first.labels.get('paper-r').questions['question:listening:1'].stemType, 'reason')
+    store.invalidate()
+    assert.equal(store.getSnapshot().stats.migrated, 0, 'migration is idempotent')
+
+    // 返修重发 v2：第 1 题选项换了顺序（A↔C），第 2 题题干改了。
+    const swapped = (number, label) => optionText(number, number === '1' ? ({ A: 'C', B: 'B', C: 'A' })[label] : label)
+    writePaper(assets, 'paper-r', materials, { version: 2, stems: { ...stems, 2: 'Where will the two speakers meet up?' }, optionText: swapped, answer: 'B' })
+    store.invalidate()
+    const second = store.getSnapshot()
+    assert.equal(second.labels.get('paper-r').sourceAssetVersion, 2)
+    assert.deepEqual(second.labels.get('paper-r').questions['question:listening:1'].traps, { C: 'zhang_guan_li_dai', A: 'ting_ci_lian_xiang' },
+      'traps follow the option text, not the letter')
+    assert.deepEqual(second.labels.get('paper-r').questions['question:listening:2'].traps, {}, 'a changed question is a new question')
+    assert.equal(second.stats.stale, 1, 'the v1 file is for the old version now')
+    assert.equal(second.materials.length, 1)
+    const fingerprint = second.labels.get('paper-r').questions['question:listening:1'].fingerprint
+    assert.equal(second.byFingerprint.get(fingerprint).stemType, 'reason')
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('labels v2 from import: built from the worker\'s letters, uploaded, and read back on the published question', async () => {
+  const { root, store, labelsDir, stems, optionText } = republishFixture()
+  try {
+    const question = (number, extra) => ({
+      questionId: `question:listening:${number}`, stem: stems[number], answer: 'B', transcript: TRANSCRIPT,
+      options: ['A', 'B', 'C'].map(label => ({ label, text: optionText(String(number), label) })), ...extra,
+    })
+    const { document, problems } = buildRecLabelsV2({ paperId: 'paper-r', questions: [
+      question(1, { traps: { A: 'zhang_guan_li_dai', C: 'shu_zi_ji_suan' }, evidence: [{ heard: "can't make it before noon", option: 'will be late' }] }),
+      question(2, { traps: { A: 'ting_ci_lian_xiang', B: 'other' }, evidence: [{ heard: 'in the park', option: 'a cafe' }] }),
+    ] })
+    assert.deepEqual(problems, ['question:listening:2 把正确答案 B 标成了陷阱', 'question:listening:2 错项 C 没标陷阱（不贴切就标 other）',
+      'question:listening:2 证据词组「in the park」不在这段原文里'])
+    const fingerprint = questionFingerprint({ family: 'listening', stem: stems[1], options: ['A', 'B', 'C'].map(label => optionText('1', label)) })
+    assert.deepEqual(document.questions[fingerprint].evidence, [{ heard: "can't make it before noon", option: 'will be late' }])
+
+    const agent = { session: { role: 'member', accountKind: 'import_agent' }, listeningRecLabelStore: store }
+    const uploaded = await call('PUT', '/api/listening-rec-labels/paper-r', document, agent)
+    assert.equal(uploaded.status, 200)
+    assert.equal(uploaded.payload.questions, 2)
+    const member = await call('PUT', '/api/listening-rec-labels/paper-r', document, { ...agent, session: { role: 'member', accountKind: 'human' } })
+    assert.equal(member.status, 403)
+
+    const snapshot = store.getSnapshot()
+    const read = snapshot.labels.get('paper-r').questions
+    assert.deepEqual(read['question:listening:1'].traps, { A: 'zhang_guan_li_dai', C: 'shu_zi_ji_suan' })
+    assert.deepEqual(read['question:listening:1'].evidence, [{ heard: "can't make it before noon", option: 'will be late' }])
+    assert.deepEqual(snapshot.stats.unmatchedV2, [])
+
+    // 第二次上传只带第 1 题：按题合并，第 2 题的标签留着。
+    const again = { ...document, questions: { [fingerprint]: { traps: { [optionFingerprint(optionText('1', 'A'))]: 'fou_ding_zhuan_zhe' }, evidence: [] } } }
+    const merged = await call('PUT', '/api/listening-rec-labels/paper-r', again, agent)
+    assert.equal(merged.status, 200, JSON.stringify(merged.payload))
+    assert.equal(merged.payload.stored, 2)
+    assert.deepEqual(store.getSnapshot().labels.get('paper-r').questions['question:listening:1'].traps, { A: 'fou_ding_zhuan_zhe' })
+    assert.deepEqual(store.getSnapshot().labels.get('paper-r').questions['question:listening:2'].traps, { A: 'ting_ci_lian_xiang' })
+
+    // 证据词组到读的时候还要对得上原文和正确选项（侧库文件被手改也不会把错的对应展示出去）。
+    const stored = JSON.parse(readFileSync(path.join(labelsDir, 'v2', 'paper-r.json'), 'utf8'))
+    stored.questions[fingerprint].evidence = [{ heard: 'not in the recording', option: 'will be late' }]
+    writeFileSync(path.join(labelsDir, 'v2', 'paper-r.json'), JSON.stringify(stored))
+    store.invalidate()
+    const checked = store.getSnapshot()
+    assert.deepEqual(checked.labels.get('paper-r').questions['question:listening:1'].evidence, [])
+    assert.equal(checked.stats.droppedEvidence, 1)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('a newly imported paper with no labels at all is recommended by its computed stem type', () => {
+  const { root, store } = fixture()
+  try {
+    writePaper(path.join(root, 'assets'), 'paper-new', [
+      material('listening-text-1', ['question:listening:1'], { subtopic: '博物馆', themeGroup: '其他' }),
+    ], { stems: { 1: 'Why did the boy go to the museum?' } })
+    store.invalidate()
+    const snapshot = store.getSnapshot()
+    assert.ok(snapshot.stats.withoutTraps.includes('paper-new'))
+    const seed = seedOf(snapshot, { paperId: 'paper-seed', questionId: 'question:listening:1', choice: 'A' })
+    const ranked = rankMaterials(snapshot, seed, { limit: 5 })
+    const fresh = ranked.find(item => item.material.paperId === 'paper-new')
+    assert.ok(fresh, 'same stem type 原因 is enough to be recommended')
+    assert.deepEqual(fresh.reasons.map(reason => reason.kind), ['stemType'])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('question index reads stems and option texts from the published canonical groups', () => {
+  const index = listeningQuestionIndex({ groups: [
+    { identity: { paperId: 'p', groupId: 'group:p:listening' }, variant: { family: 'listening',
+      questions: [{ questionId: 'question:listening:1', stem: [{ kind: 'text', text: 'Where ' }, { kind: 'text', text: 'are they?' }] }],
+      choiceOwnership: { sets: [{ questionId: 'question:listening:1', options: ['A', 'B', 'C'].map(label => ({ label, content: [{ kind: 'text', text: `In ${label}.` }] })) }] } } },
+    { identity: { paperId: 'p', groupId: 'group:p:reading-a' }, variant: { family: 'reading', questions: [] } },
+  ] }, 'p')
+  assert.deepEqual([...index.keys()], ['question:listening:1'])
+  const entry = index.get('question:listening:1')
+  assert.equal(entry.stem, 'Where are they?')
+  assert.equal(entry.stemType, 'place')
+  assert.equal(entry.groupId, 'group:p:listening')
+  assert.equal(entry.fingerprint, questionFingerprint({ family: 'listening', stem: 'Where are they?', options: ['In A.', 'In B.', 'In C.'] }))
 })

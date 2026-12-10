@@ -65,6 +65,8 @@ report 后本卷已 `local_ready`；Owner 不要讲评的模拟卷到此结束�
 有听力的卷，`finish` 在听力句时之后自动标连读弱读（三个音素模型，写 `fast/listening-connected-speech-v1.json`，日志 `fast/logs/connected-speech.log`，每套约几分钟 CPU；没改的段直接复用）。没装依赖时只告警，不挡导题和送审：
 `bash scripts/connected-speech/setup.sh` 后重跑 `finish`。送生产后自动上传，失败只告警；本机预览不上传。`finish` 报「连读标注偏少」时先查听力切点。不要手改这份文件。
 
+听力讲解 worker 在同一个回复里按 `prompts/listening-rec-labels-v1.md` 并列写 `recLabels`（每个错项的陷阱类型、正确选项换说法时的证据词组对应）。`finish` 把它按内容指纹换成 `fast/listening-rec-labels-v2.json`，送生产后自动上传，失败或缺了只告警，不挡导题；设问类型由服务器读卷时现算，不用标。`finish` 报「听力推荐标签有 N 处不合格」时，交回听力讲解 worker 只改 `recLabels` 再重跑 `finish`。
+
 上游修好后用 `--redo-from <step>` 重跑；第二轮产物按 ID 复用，不要重派 worker。
 
 ## 3. 判断规则（只摘要，细节见原 skill 的 Rules）
