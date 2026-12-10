@@ -57,6 +57,8 @@ import { defineRoute, readJsonRouteBody, runRoutes } from './router/index.mjs'
 import { ensureMySpaceDatabaseShape, ensureMySpaceFilesRoot } from './my-space/mySpace.mjs'
 import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
 import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
+import { createCommunityRoutes } from './community/communityRoutes.mjs'
+import { backfillCommunityUsage, ensureCommunityUsageShape } from './community/usageStore.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
 import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
@@ -534,6 +536,7 @@ const serverRoutes = [
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
   ...createMySpaceRoutes(),
   ...createListeningNotebookRoutes(),
+  ...createCommunityRoutes({ openUserDatabase }),
   ...createListeningRecRoutes(),
   ...createConnectedSpeechRoutes(),
   ...createListeningRenditionRoutes(),
@@ -750,6 +753,7 @@ export function ensureUserDatabaseShape(db) {
   ensureUserVocabularyShape(db)
   ensureListeningNotebookDatabaseShape(db)
   ensureListeningAttemptsShape(db)
+  ensureCommunityUsageShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)
@@ -4380,6 +4384,25 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     } finally {
       db.close()
     }
+  }
+
+  // 社区「N 人用过」（ADR-0029）：把上线前的草稿卷和听力题本补进 community_usage，补过就跳过。
+  // 失败只记警告：人数晚补不影响任何主功能。
+  try {
+    const userDb = openUserDatabase()
+    try {
+      const bankDb = existsSync(dbPath) ? openDatabase() : null
+      try {
+        const result = backfillCommunityUsage(userDb, bankDb)
+        if (!result.skipped) console.log(`[community] usage backfill inserted ${result.inserted} rows`)
+      } finally {
+        bankDb?.close()
+      }
+    } finally {
+      userDb.close()
+    }
+  } catch (error) {
+    console.warn(`[community] usage backfill failed: ${error instanceof Error ? error.message : String(error)}`)
   }
 
   server.listen(port, '127.0.0.1', () => {

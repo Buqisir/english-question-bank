@@ -1,3 +1,4 @@
+import { recordCommunityUsageSafely } from '../community/usageStore.mjs'
 import { createPublicationReader, groupHidden, matchesReadablePublication, paperHidden, publicationNotFound, requestPublicationReader, requireReadablePublication, withBankPublicationSnapshot } from '../paper-canonical/visibility.mjs'
 // draft-desk-b step4 (SW-5 retirement, plan.md "步4"): the Vivliostyle CLI
 // export line that used to live in exportDraftPaperPdf below (execFileSync +
@@ -1365,6 +1366,8 @@ export function createDraftPaperStore({
       VALUES (?, ?, ?, ?, ?, ?)
       `,
     ).run(itemId, draftPaperId, groupId, storedSourcePaperId(bankDb, groupId), targetIndex + 1, pageBreakBefore ? 1 : 0)
+    // 社区「N 人用过」（ADR-0029）：同一事务里记一笔本人的使用，事务回滚时一起撤掉。
+    recordCommunityUsageSafely(userDb, { userId, entries: [{ groupId }], source: 'draft', bankDb })
     touchDraftPaper(userDb, userId, draftPaperId)
     normalizeDraftItemOrder(userDb, draftPaperId)
     return itemId
@@ -1496,6 +1499,7 @@ export function createDraftPaperStore({
               INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
               VALUES (?, ?, ?, ?, ?, ?)
             `).run(replacementItemId, draftPaperId, targetGroupId, sourcePaperId, orderIndex, pageBreakBefore ? 1 : 0)
+            recordCommunityUsageSafely(userDb, { userId, entries: [{ groupId: targetGroupId }], source: 'draft', bankDb })
             const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
             userDb.exec('COMMIT')
             return draftPaper

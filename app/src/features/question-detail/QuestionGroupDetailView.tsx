@@ -26,6 +26,7 @@
  *        E6 — App.tsx has no host fetch to piggyback on for either group).
  */
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useCommunityUsage } from '../community/communityUsage.ts'
 import type { PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import {
@@ -504,6 +505,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   })
 
   // ── 相似篇章：fetch-on-expand 原地展开面板（similar-passages-entry E6） ──
+  // 社区「N 人用过」（规划 C1）：这个题组被几位成员组进卷、收进题本；满 3 人才有。
+  const groupUsedBy = useCommunityUsage([], [selectedDetail?.id]).group(selectedDetail?.id)?.usedBy ?? null
   const [similarPassagesOpen, setSimilarPassagesOpen] = useState(false)
   const [similarPassagesRequest, setSimilarPassagesRequest] = useState<SimilarPassagesRequestState | null>(null)
   const similarAbortRef = useRef<AbortController | null>(null)
@@ -616,6 +619,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                 <div className="peek-prop">
                   <dt>篇幅</dt>
                   <dd>{lengthLine}</dd>
+                </div>
+              )}
+              {groupUsedBy && (
+                <div className="peek-prop">
+                  <dt>用过</dt>
+                  <dd>{groupUsedBy} 人</dd>
                 </div>
               )}
               {chips.length > 0 && (

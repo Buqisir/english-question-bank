@@ -4329,8 +4329,13 @@ p.concierge-empty {
 .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
 .concierge-paper-indraft { font-size: 12px; color: var(--eqb-color-accent); font-weight: 500; white-space: nowrap; }
 .concierge-paper-indraft[data-at='title'] { display: none; }
+/* 社区「N 人用过」（规划 C1）：次要文字，不加图标和颜色；和「草稿卷已用」一样宽屏在行尾、窄屏挪到卷名这一行。 */
+.concierge-paper-usedby { font-size: 12px; color: var(--eqb-color-text-muted); white-space: nowrap; }
+.concierge-paper-usedby[data-at='title'] { display: none; }
 @media (max-width: 640px) {
   .concierge-paper-indraft[data-at='title'] { display: inline; }
   .concierge-paper-indraft[data-at='actions'] { display: none; }
+  .concierge-paper-usedby[data-at='title'] { display: inline; }
+  .concierge-paper-usedby[data-at='actions'] { display: none; }
   .concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
 }

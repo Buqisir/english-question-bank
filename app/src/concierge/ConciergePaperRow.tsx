@@ -57,6 +57,7 @@ import { HighlightText } from '../shared-ui/HighlightText.tsx'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
+import { useCommunityUsage, usedByLabel } from '../features/community/communityUsage.ts'
 
 function buildSourceTypeLabel(paper: PaperResult): string {
   if (!paper.sourceType) return ''
@@ -275,6 +276,9 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
     })
   }, [expanded, paper.hitContext.primaryGroupId])
 
+  // 社区「N 人用过」（规划 C1）：满 3 人才有字；首页「最近上新」行那个位置放收录日期，不加。
+  const usagePaperId = recentAddition ? null : findRowPaperId(paper)
+  const usedBy = usedByLabel(useCommunityUsage([usagePaperId]).paper(usagePaperId))
   const hitIds = new Set(paper.hitContext.hitGroupIds)
   // 2026-12-07 Owner 定 C 版：卷行右边只在草稿卷已用过这套卷的篇章时提一句（讲评数每套卷都一样，不列）。
   // 只给浏览 / 搜索卷行；首页「最近上新」行不在这次范围里，不加。
@@ -346,6 +350,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
               )}
               {/* 窄屏行尾只放得下两个图标，「草稿卷已用」挪到卷名这一行；宽屏这份藏起来，用行尾那份（同时只出一份，读屏不念两遍）。 */}
               {inDraftCount > 0 && <span className="concierge-paper-indraft" data-at="title">已用 {inDraftCount} 篇</span>}
+              {usedBy && <span className="concierge-paper-usedby" data-at="title">{usedBy}</span>}
             </div>
           )}
           {variant === 'feed' && topicChips.length > 0 && (
@@ -374,6 +379,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
 
       <div className="concierge-paper-actions" aria-label="来源卷操作">
         {inDraftCount > 0 && <span className="concierge-paper-indraft" data-at="actions">草稿卷已用 {inDraftCount} 篇</span>}
+        {usedBy && <span className="concierge-paper-usedby" data-at="actions">{usedBy}</span>}
         {recentAddition && collected ? (
           <time className="concierge-recent-date" dateTime={collected.iso}>{collected.label}</time>
         ) : variant === 'feed' && showGroupCount ? (

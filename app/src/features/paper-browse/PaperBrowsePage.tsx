@@ -54,6 +54,7 @@
  * no remove action and no whole-paper "整卷加入" action (aggregate add is
  * out of scope per aggregatePaperResults.ts:8-11).
  */
+import { useCommunityUsage, usedByLabel } from '../community/communityUsage.ts'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, BoardList, BookOpen, ExternalLink, Presentation, RefreshCw, Scissors } from '../../icons'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
@@ -1526,6 +1527,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [lecturePaperFontError, setLecturePaperFontError] = useState('')
   const [lectureRailFontError, setLectureRailFontError] = useState('')
   const lecturePaperRef = useRef<HTMLDivElement | null>(null)
+  // 社区「N 人用过」（规划 C1）：顶栏卷名旁一小段次要文字；审阅和内嵌预览不出。
+  const usagePaperId = reviewRevision || embeddedReview ? null : paperId
+  const paperUsedBy = usedByLabel(useCommunityUsage([usagePaperId]).paper(usagePaperId))
   const { editions: pdfEditions, edition: pdfEdition, setEdition: setPdfEdition,
     pending: pdfProductsPending, error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
     paperId,
@@ -5025,6 +5029,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       {!embeddedReview && <AppTopbar
         {...shellNav}
         pageTitle={displayTitle}
+        pageStatus={paperUsedBy ? <span className="topbar-page-title-hint paper-browse-usedby">{paperUsedBy}</span> : undefined}
         onBack={onBackToWorkbench}
         actionsSlot={topbarActionsSlot}
       />}
