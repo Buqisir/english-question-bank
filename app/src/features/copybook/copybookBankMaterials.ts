@@ -1,10 +1,16 @@
 // 字帖 materials from one published paper (1 期 scope, planning thread
-// 2026-12-10): reading passages, the 读后续写 material and its two openings.
-// Read only when the teacher picks that paper, one slice request per pick:
-// never prefetch or walk other papers. Filled-in cloze/grammar texts and
-// listening transcripts are 2 期.
+// 2026-12-10): reading passages, the 读后续写 material and its two openings,
+// and the writing model essays (范文). Read only when the teacher picks that
+// paper: one slice request, plus the paper's writing analysis when it has a
+// writing group. Never prefetch or walk other papers. Filled-in cloze/grammar
+// texts and listening transcripts are 2 期.
+//
+// 范文 follow the paper page's answer visibility: the analysis file is served
+// through the same publication gate as the paper page's lecture, and only to
+// a signed-in teacher (the editor itself needs an account to save).
 import type { CopybookBlock, CopybookSourcePart } from '../../../../shared/copybook/copybookRecipe.mjs'
-import { cleanCopybookText } from '../../../../shared/copybook/copybookRecipe.mjs'
+import { cleanPaperSourceText } from '../../../../shared/copybook/copybookRecipe.mjs'
+import { continuationEssayDisplayText } from '../../../../shared/writing/continuationAnalysis.mjs'
 import { paperSliceUrl } from '../../auth/paperBrowseBoot.ts'
 import { apiErrorFromResponse, apiFetch } from '../../services/httpClient.ts'
 
@@ -35,23 +41,53 @@ type SliceWritingTask = {
 }
 type SlicePayload = {
   version?: string
+  assetBase?: string
   asset?: { paper?: { title?: string; assetVersion?: number }; content?: { groups?: Record<string, SliceGroup>; writingTasks?: Record<string, SliceWritingTask> } }
 }
 
-// Paper text from OCR often lacks the space after punctuation and carries
-// Chinese glosses such as interfere(妨碍); a copybook shows clean English.
-export function cleanPaperText(text: string) {
-  return cleanCopybookText(text
-    .replace(/[(（][^()（）]*[⺀-鿿][^()（）]*[)）]/gu, '')
-    .replace(/([,;:])(?=[A-Za-z“‘"])/gu, '$1 ')
-    .replace(/([.!?])(?=[A-Z][a-z])/gu, '$1 ')
-    .replace(/([.!?,])(?=[“‘])/gu, '$1 '))
-}
+export const cleanPaperText = cleanPaperSourceText
 
 // Only reading passages: 七选五, 完形 and 语法填空 have numbered blanks that
 // need their answers filled in (2 期).
 
-export function materialsFromSlice(payload: SlicePayload, groupIds: string[]): CopybookMaterial[] {
+type EssayAnalysis = {
+  taskType?: string
+  modelAnswer?: string
+  officialModelAnswer?: string
+  applicationAnalysis?: { standard?: { essay?: string }; advanced?: { essay?: string } }
+  continuationAnalysis?: { standard?: { essay?: string }; advanced?: { essay?: string } }
+}
+export type WritingAnalysisFile = { groups?: Record<string, { writing?: EssayAnalysis }> }
+
+/** A model essay keeps its paragraphs (blank-line separated in the analysis). */
+function essayText(essay: string | undefined, continuation: boolean) {
+  if (typeof essay !== 'string' || !essay.trim()) return ''
+  const display = continuation ? continuationEssayDisplayText(essay) : essay
+  return display.split(/\n[ \t]*\n/u).map(paragraph => cleanPaperText(paragraph)).filter(Boolean).join('\n')
+}
+
+/** The essays a writing group offers, official first; duplicates dropped. */
+export function modelEssays(analysis: EssayAnalysis | undefined) {
+  if (!analysis) return []
+  const continuation = analysis.taskType === 'continuation'
+  const detail = continuation ? analysis.continuationAnalysis : analysis.applicationAnalysis
+  const candidates: Array<[string, string | undefined]> = [
+    ['官方范文', analysis.officialModelAnswer],
+    ['范文 · 标准版', detail?.standard?.essay ?? analysis.modelAnswer],
+    ['范文 · 提高版', detail?.advanced?.essay],
+  ]
+  const seen = new Set<string>()
+  const result: Array<{ title: string; text: string }> = []
+  for (const [title, essay] of candidates) {
+    const text = essayText(essay, continuation)
+    if (!text || seen.has(text)) continue
+    seen.add(text)
+    result.push({ title, text })
+  }
+  return result
+}
+
+export function materialsFromSlice(payload: SlicePayload, groupIds: string[], writing?: WritingAnalysisFile | null): CopybookMaterial[] {
   const groups = payload.asset?.content?.groups ?? {}
   const tasks = Object.values(payload.asset?.content?.writingTasks ?? {})
   const result: CopybookMaterial[] = []
@@ -67,6 +103,14 @@ export function materialsFromSlice(payload: SlicePayload, groupIds: string[]): C
       })
     }
     const task = tasks.find(each => each.groupId === groupId)
+    const essays = modelEssays(writing?.groups?.[groupId]?.writing)
+    const kind = task?.taskType === 'continuation' ? '读后续写' : '应用文'
+    for (const [index, essay] of essays.entries()) {
+      result.push({
+        key: `${groupId}:essay:${index}`, groupId, part: 'modelEssay', kind, title: essay.title, text: essay.text,
+        presets: [{ layout: 'copy' }],
+      })
+    }
     if (task?.taskType === 'continuation') {
       const material = cleanPaperText(task.materialText ?? '')
       if (material) {
@@ -88,8 +132,15 @@ export async function fetchPaperMaterials(paperId: string, groupIds: string[], s
   const response = await apiFetch(paperSliceUrl(paperId, groupIds), { signal, credentials: 'same-origin', cache: 'no-store' })
   if (!response.ok) throw await apiErrorFromResponse(response)
   const payload = (await response.json()) as SlicePayload
+  const hasWriting = Object.values(payload.asset?.content?.groups ?? {}).some(group => group.groupType === 'writing')
+  let writing: WritingAnalysisFile | null = null
+  if (hasWriting && payload.assetBase?.startsWith('/paper-assets/')) {
+    // No 范文 is not an error: the paper may simply have no analysis yet.
+    const analysis = await apiFetch(`${payload.assetBase}/analyses/writing-analysis-v1.json`, { signal, credentials: 'same-origin' }).catch(() => null)
+    if (analysis?.ok) writing = (await analysis.json().catch(() => null)) as WritingAnalysisFile | null
+  }
   return {
     paperVersion: payload.asset?.paper?.assetVersion ?? null,
-    materials: materialsFromSlice(payload, groupIds),
+    materials: materialsFromSlice(payload, groupIds, writing),
   }
 }
