@@ -147,5 +147,45 @@ export function transcriptText(material) {
     }
     return cleanPaperSourceText(turns.map(turn => `${turn.speaker ? `${turn.speaker}: ` : ''}${turn.text.join(' ')}`).join('\n'))
   }
-  return cleanPaperSourceText(String(material?.transcript ?? ''))
+  // 没有逐句说话人时，整段稿里夹着的「W: / M: / Man: / Woman:」也按轮分行；原稿的换行照留。
+  const transcript = String(material?.transcript ?? '').replace(/(?<=\S)[ \t]+(?=(?:W|M|Man|Woman|Boy|Girl)[ \t]*[:：])/gu, '\n')
+  return cleanPaperSourceText(transcript)
+}
+
+/**
+ * 原文已更新时把旧文字上的标记（挖空词序号、答案位、逐句选择的句序号）迁到新文字上：
+ * 新旧两串按内容做最长公共子序列对齐，对得上的序号换成新位置，对不上的丢掉（dropped 计数，界面提示一句）。
+ * items 由调用处切好：词用 copybookWords 的数法（core 小写），句子用 copybookSentences。
+ * @param {string[]} oldItems
+ * @param {string[]} newItems
+ * @param {number[]} indexes 旧序号
+ * @returns {{indexes: number[], dropped: number}}
+ */
+export function alignIndexes(oldItems, newItems, indexes) {
+  const wanted = [...new Set((indexes ?? []).filter(index => Number.isInteger(index) && index >= 0 && index < oldItems.length))]
+  if (!wanted.length) return { indexes: [], dropped: (indexes ?? []).length }
+  const n = oldItems.length
+  const m = newItems.length
+  // LCS 长度表（字帖一段至多 4000 字，约 800 词，表 64 万格以内）。
+  const table = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1))
+  for (let i = n - 1; i >= 0; i -= 1) {
+    for (let j = m - 1; j >= 0; j -= 1) {
+      table[i][j] = oldItems[i] === newItems[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1])
+    }
+  }
+  const map = new Map()
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (oldItems[i] === newItems[j]) { map.set(i, j); i += 1; j += 1 }
+    else if (table[i + 1][j] >= table[i][j + 1]) i += 1
+    else j += 1
+  }
+  const moved = wanted.filter(index => map.has(index)).map(index => map.get(index))
+  return { indexes: moved.sort((a, b) => a - b), dropped: (indexes ?? []).length - moved.length }
+}
+
+/** 词序列（和 copybookWords 同一数法）：空白切，去首尾标点后小写；没有字母数字的记号不算。 */
+export function wordCores(text) {
+  return String(text ?? '').split(/\s+/u)
+    .map(token => token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').toLowerCase())
+    .filter(Boolean)
 }
