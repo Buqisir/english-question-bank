@@ -267,6 +267,7 @@ const registry = {
   'scripts/verify-connected-speech.mjs',
   'scripts/verify-listening-dictation.mjs',
   'scripts/verify-listening-renditions.mjs',
+  'scripts/verify-member-reports.mjs',
   'scripts/verify-similar-workbench-swap.mjs',
   'scripts/verify-draft-optimistic-remove.mjs',
   'scripts/verify-draft-workbench-selection.mjs',
