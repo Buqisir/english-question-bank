@@ -232,6 +232,19 @@ export function createVocabularyNotebookRuntime({
     const db = openUserDatabase({ readOnly: true })
     return { db, store: createVocabularyNotebookStore(db) }
   }
+  // Read endpoints write re-alignment / upgrades back. A failed write-back (busy or read-only DB) must not
+  // fail the read: the computed result is still served and the write is retried on the next read. Every
+  // write-back is idempotent (same anchor, same word), so two concurrent reads doing it is harmless.
+  function writeBack(label, action) {
+    try {
+      withStore(true, action)
+      return true
+    } catch (error) {
+      console.warn(`[vocabulary-notebook] ${label} write-back skipped: ${error?.code ?? ''} ${error?.message ?? error}`)
+      return false
+    }
+  }
+
   function withStore(write, action) {
     const { db, store } = write ? writableStore() : readableStore()
     try {
@@ -641,6 +654,10 @@ export function createVocabularyNotebookRuntime({
         continue
       }
       const stored = storedAnchor(row)
+      if (row.source_kind === 'listening') {
+        items.push({ row, alignment: listeningAlignment(paperId, stored, row, viewer), anchor: stored })
+        continue
+      }
       const aligned = realign(blocks, stored)
       if (aligned.alignment === 'moved' || (aligned.alignment === 'exact' && aligned.anchor.sentenceStart !== stored.sentenceStart)) {
         writes.push({ row, located: { anchor: aligned.anchor, sentenceText: row.sentence_text, surface: row.surface } })
@@ -648,8 +665,7 @@ export function createVocabularyNotebookRuntime({
       const block = stored.blockId ? blocks.get(blockKeyOf(stored.groupId, stored.blockId)) : null
       items.push({ row, ...aligned, stream: block?.stream })
     }
-    if (writes.length) {
-      withStore(true, store => {
+    const wrote = writes.length ? writeBack('realign', store => {
         for (const { row, located, streamOrder, role } of writes) {
           store.updateAnchor(userId, row.id, {
             anchor: located.anchor,
@@ -663,12 +679,20 @@ export function createVocabularyNotebookRuntime({
             publicationDigest: paper.publicationDigest,
           })
         }
-      })
-    }
+      }) : false
     await upgradeWords(userId, paperId, items, viewer)
-    const fresh = writes.length ? withStore(false, store => store.occurrencesOfPaper(userId, paperId)) : rows
+    const fresh = wrote ? withStore(false, store => store.occurrencesOfPaper(userId, paperId)) : rows
     const byId = new Map(fresh.map(row => [row.id, row]))
     return { paper, blocks, items: items.filter(item => byId.has(item.row.id)).map(item => ({ ...item, row: byId.get(item.row.id) })) }
+  }
+
+  // A listening sentence saved before the index was ready (or since edited) is re-checked against the
+  // index's transcript block on read: same hash → exact, different → paragraph (segment-level jump),
+  // index not ready or no such block → stored (kept as the learner saved it).
+  function listeningAlignment(paperId, stored, row, viewer) {
+    const indexed = indexRowsAt(paperId, { ...stored, source: 'listening' }, viewer)
+    if (!indexed?.block) return 'stored'
+    return hashPhraseBlock(indexed.block.text.trim()) === row.block_hash ? 'exact' : 'paragraph'
   }
 
   // lemma:/surface: words: re-check them against the otter dictionary at their current anchor (or by form).
@@ -687,7 +711,7 @@ export function createVocabularyNotebookRuntime({
       if (resolved.word.entryId) moves.push({ item, resolved })
     }
     if (!moves.length) return
-    withStore(true, store => {
+    writeBack('word-upgrade', store => {
       for (const { item, resolved } of moves) {
         store.moveOccurrence(userId, item.row.id, resolved.word)
         // Only the sense columns: item.row can be the pre-conversion v1 row, whose sentence fields are stale.
@@ -708,10 +732,9 @@ export function createVocabularyNotebookRuntime({
       if (entry) targets.push({ row, word: wordFromOtterEntry(entry) })
     }
     if (!targets.length) return false
-    withStore(true, store => {
+    return writeBack('word-relink', store => {
       for (const { row, word } of targets) store.relinkWord(userId, row.id, word)
     })
-    return true
   }
 
   function focusFor(row, anchor, alignment) {

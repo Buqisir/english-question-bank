@@ -473,6 +473,79 @@ const enrichedContext = (await enrichRuntime.listPaper('local', 'paper-a', { vie
 check('an otter word needs no model sense pick; the translation is still stored', senseCalls === senseBefore
   && enrichedContext.translationZh && enrichedContext.glossZh === otter.entryById('w:approach').senses[0].glossZh)
 
+// ---- read-time write-back must not fail the read --------------------------------------------------
+
+let blockWrites = false
+function flakyDatabase(file) {
+  const open = database(file)
+  return () => {
+    const db = open()
+    const busy = () => Object.assign(new Error('database is locked'), { code: 'ERR_SQLITE_ERROR', errcode: 5 })
+    return new Proxy(db, {
+      get(target, prop) {
+        if (prop === 'exec') return sql => { if (blockWrites && /^\s*BEGIN/iu.test(sql)) throw busy(); return target.exec(sql) }
+        if (prop === 'prepare') return sql => { if (blockWrites && /^\s*(?:UPDATE|INSERT|DELETE)/iu.test(sql)) throw busy(); return target.prepare(sql) }
+        const value = target[prop]
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+  }
+}
+const flakyRuntime = makeRuntime('flaky.sqlite', { openUserDatabase: flakyDatabase('flaky.sqlite') })
+await flakyRuntime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-flaky'))
+papers.set('paper-a', paperFixture({ revision: 'rev-2', body: `A new opening sentence. ${textA}` }))
+blockWrites = true
+const warn = console.warn
+console.warn = () => {}
+let flakyMarks = null
+let flakyList = null
+try {
+  flakyMarks = await flakyRuntime.marks('local', 'paper-a', { viewer })
+  flakyList = await flakyRuntime.listPaper('local', 'paper-a', { viewer })
+} catch (error) {
+  flakyMarks = { error }
+} finally {
+  console.warn = warn
+  blockWrites = false
+}
+check('a failed re-alignment write-back still serves the read', flakyMarks?.marks?.length === 1 && flakyMarks.marks[0].alignment === 'moved'
+  && flakyMarks.marks[0].streamRange && flakyList?.revisions?.[0]?.groups?.length === 1, String(flakyMarks?.error?.message ?? ''))
+const [concurrentA, concurrentB] = await Promise.all([flakyRuntime.marks('local', 'paper-a', { viewer }), flakyRuntime.marks('local', 'paper-a', { viewer })])
+const afterWrite = await flakyRuntime.marks('local', 'paper-a', { viewer })
+check('concurrent reads write the same move once, later reads are exact', concurrentA.marks.length === 1 && concurrentB.marks.length === 1
+  && JSON.stringify(concurrentA.marks[0].streamRange) === JSON.stringify(concurrentB.marks[0].streamRange)
+  && afterWrite.marks.length === 1 && afterWrite.marks[0].alignment === 'exact'
+  && JSON.stringify(afterWrite.marks[0].streamRange) === JSON.stringify(concurrentA.marks[0].streamRange))
+papers.set('paper-a', paperFixture())
+
+// ---- listening sentences are re-checked against the index on read -----------------------------------
+
+const listenRuntime = makeRuntime('listen.sqlite')
+const listenText = 'I can’t find my keys anywhere.'
+await listenRuntime.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'mutation-listen',
+  item: { paperId: 'paper-a', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3',
+    sentenceText: listenText, start: 16, end: 20 } } })
+const listeningAlignment = async () => (await listenRuntime.listPaper('local', 'paper-a', { viewer })).revisions[0].groups
+  .flatMap(group => group.entries).flatMap(entry => entry.contexts).find(context => context.source.kind === 'listening')?.alignment
+const transcriptIndex = (text, generation) => ({
+  ready: true, generation,
+  listPaperOccurrences: () => ({ blocks: [{ blockKey: 't1', groupId: 'listening-1', blockKind: 'transcript', paragraphId: 'seg-1',
+    locator: 'listening-1:seg-1:s3', text, blockHash: hashPhraseBlock(text) }], rows: [] }),
+  entryStats: () => ({}),
+})
+const storedListening = await listeningAlignment()
+index = transcriptIndex(listenText, 101)
+const sameListening = await listeningAlignment()
+index = transcriptIndex('I cannot find my keys anywhere.', 102)
+const changedListening = await listeningAlignment()
+index = null
+check('listening: stored without index, exact when the transcript matches, paragraph when it changed',
+  storedListening === 'stored' && sameListening === 'exact' && changedListening === 'paragraph',
+  JSON.stringify({ storedListening, sameListening, changedListening }))
+check('listening sentence over the length limit is refused', await rejects(() => listenRuntime.add('local', { schemaVersion: 'vocabulary-notebook-add-v2',
+  clientMutationId: 'mutation-listen-long', item: { paperId: 'paper-a', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1',
+    sentenceId: 's9', sentenceText: `keys ${'a'.repeat(8001)}`, start: 0, end: 4 } } }), 'NOTEBOOK_SENTENCE_TOO_LONG'))
+
 if (failed) {
   console.log(`FAIL ${failed}`)
   process.exit(1)
