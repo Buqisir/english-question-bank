@@ -81,3 +81,28 @@ export async function playDictionaryAudio(url: string, fallbackUrl?: string): Pr
     throw new Error('暂时无法播放', { cause: error })
   }
 }
+
+// 词条页「听真题里怎么读」：放已发布听力录音的一句。只认本站发布目录的整卷录音，和查词发音共用一个播放位，
+// 一次只响一个。媒体片段 #t=起,止 让浏览器从句首开始；再用 timeupdate 兜底在句尾停下。
+const PAPER_LISTENING_AUDIO = /^\/paper-assets\/[A-Za-z0-9._:-]+\/(?:latest|versions\/v\d+)\/listening\/playback\.mp3$/
+export function allowedClipUrl(value: unknown): string | null {
+  return typeof value === 'string' && value.length <= 512 && PAPER_LISTENING_AUDIO.test(value) ? value : null
+}
+
+export async function playDictionaryClip(url: string, start: number, end: number, key: string): Promise<void> {
+  const allowed = allowedClipUrl(url)
+  if (!allowed || !(start >= 0) || !(end > start)) throw new Error('暂无录音')
+  try {
+    await playOnce(`${allowed}#t=${start.toFixed(2)},${end.toFixed(2)}`, key)
+  } catch (error) {
+    setSnapshot({ key, state: 'idle' })
+    throw new Error('暂时无法播放', { cause: error })
+  }
+  const audio = active
+  if (!audio) return
+  const stopAtEnd = () => {
+    if (active !== audio) return audio.removeEventListener('timeupdate', stopAtEnd)
+    if (audio.currentTime >= end) stopDictionaryAudio()
+  }
+  audio.addEventListener('timeupdate', stopAtEnd)
+}
