@@ -4,6 +4,7 @@
 // 可见范围沿用索引口径：软发布卷只给 viewer.staff；答案派生数据（选项对错、答案行）一律不用。
 
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { exampleSourceLabel } from './otter.mjs'
 
 export const INSIGHTS_VERSION = 'otter-insights-1'
 
@@ -196,9 +197,13 @@ const FUNCTION_WORDS = new Set(['a', 'an', 'the', 'be', 'is', 'are', 'was', 'wer
   // 宾格代词、限定词、疑问词、程度副词和泛指名词：「look me」「some look」「how look」「people look」这类不是搭配。
   'me', 'him', 'us', 'them', 'some', 'any', 'every', 'each', 'no', 'how', 'when', 'where', 'why', 'whom', 'whose',
   'very', 'too', 'really', 'also', 'just', 'more', 'most', 'much', 'many', 'thing', 'things', 'people', 'person',
-  'someone', 'something', 'everyone', 'everything', 'anyone', 'anything', 'nothing', 'shall', 'should', 'may', 'might', 'must'])
+  'someone', 'something', 'everyone', 'everything', 'anyone', 'anything', 'nothing', 'shall', 'should', 'may', 'might', 'must',
+  // 转述动词（said study）几乎和任何名词都挨着。
+  'say', 'said', 'says'])
 const PREPOSITIONS = new Set(['to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'about', 'into', 'over', 'against'])
-const WINDOW = 4
+const GAP_WORDS = new Set(['a', 'an', 'the', 'to', 'of', 'that', 'this', 'my', 'your', 'his', 'her', 'its', 'our', 'their'])
+// 搭配门槛（2026-12-10 在 34 份真题上抽 10 个高频词人工定，见方案 Doc）：logDice 下限 + 至少 3 篇不同文章。
+export const MIN_LOGDICE = 7
 // 上限：最常见的实词在千份卷规模下也只取前这么多对，避免同步查询卡住服务（结果仍按版本缓存）。
 const MAX_PAIR_ROWS = 60000
 
@@ -209,14 +214,30 @@ export function logDice(fxy, fx, fy) {
 
 function gapBetween(sentence, leftEnd, rightStart) {
   const between = cpSlice(sentence, leftEnd, rightStart)
-  return { words: (between.match(WORD) ?? []).length, broken: /[,;:—–()"“”]/u.test(between) }
+  const words = between.match(WORD) ?? []
+  return { words: words.length, gap: words.map(word => word.toLowerCase()).join(' '), broken: /[,;:—–()"“”]/u.test(between) }
+}
+
+// 短语词条去掉占位（sb、sth、do、one's、括号里的可选部分）后的全部连续片段：搭配落在这里面就是已有短语，
+// 词条页「相关短语」已经列了，这一节不再重复。
+const PHRASE_SLOTS = new Set(['sb', 'sth', 'sb/sth', 'do', 'doing', "one's", 'oneself', 'sb.', 'sth.'])
+export function phraseSpans(headwords) {
+  const spans = new Set()
+  for (const headword of headwords) {
+    const tokens = String(headword).toLowerCase().replace(/\([^)]*\)/gu, ' ').split(/\s+/u)
+      .filter(token => token && !PHRASE_SLOTS.has(token))
+    for (let i = 0; i < tokens.length; i++) for (let j = i + 2; j <= tokens.length; j++) spans.add(tokens.slice(i, j).join(' '))
+  }
+  return spans
 }
 
 /**
  * 一个词条在正文里前后常见的词。f 按「段落内容哈希 + 句序」去重，同一篇文章被多份卷复用只算一次；
  * 只保留至少 minPairs 次、来自至少 minArticles 篇不同文章的搭配。
  */
-export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3, minArticles = 2, limit = 10 } = {}) {
+export function collocations(index, entryId, {
+  viewer, headwordOf, phrases = new Set(), minPairs = 3, minArticles = 3, minScore = MIN_LOGDICE, minFormShare = 0.6, limit = 8,
+} = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
   const vis = visibleSql(viewer)
@@ -227,7 +248,7 @@ export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3,
   // 一条 SQL 取出目标词所在句子里的全部单词命中（按 paper_id + ordinal + sentence 走 occurrence_paper 索引），
   // 不再逐句查询。
   const rows = db.prepare(`SELECT t.paper_id, t.block_key, t.sentence, t.sentence_start, t.start_cp AS t_start,
-      t.end_cp AS t_end, o.entry_id, o.start_cp, o.end_cp, b.block_hash, b.text, b.group_id, p.short_title
+      t.end_cp AS t_end, o.entry_id, o.start_cp, o.end_cp, b.block_hash, b.text, b.group_id, p.title
     FROM occurrence t
     JOIN paper_index p ON p.paper_id = t.paper_id
     JOIN block b ON b.paper_id = t.paper_id AND b.block_key = t.block_key
@@ -255,29 +276,51 @@ export function collocations(index, entryId, { viewer, headwordOf, minPairs = 3,
       : gapBetween(sentenceText, row.t_end, row.start_cp)
     const word = headwordOf?.(row.entry_id)?.toLowerCase() ?? row.entry_id
     const functional = FUNCTION_WORDS.has(word)
-    if (gap.broken || gap.words > (functional ? 0 : WINDOW)) continue
+    // 中间最多夹一个虚词（take a look、way to get）；夹实词或多个词的没有可教的固定形式。
+    if (gap.broken || gap.words > (functional ? 0 : 1) || (gap.words && !GAP_WORDS.has(gap.gap))) continue
+    // 前面隔 to 的多是动词连用（tried to make），不是搭配；后面隔 to 的（way to get、important to）保留。
+    if (side === 'before' && gap.gap === 'to') continue
     if (functional && !(side === 'after' && PREPOSITIONS.has(word))) continue
     const pairKey = `${side}:${row.entry_id}`
-    if (!pairs.has(pairKey)) pairs.set(pairKey, { side, entryId: row.entry_id, count: 0, articles: new Set(), examples: [] })
+    if (!pairs.has(pairKey)) pairs.set(pairKey, { side, entryId: row.entry_id, count: 0, articles: new Set(), gaps: new Map() })
     const pair = pairs.get(pairKey)
     pair.count++
     pair.articles.add(articleOf(row.paper_id, row.group_id))
-    if (pair.examples.length < 2) {
+    // 按中间夹的词分开记，最后只显示真题里最常见的原样形式（take a look，不是 take look）；每种形式留一句例句。
+    if (!pair.gaps.has(gap.gap)) pair.gaps.set(gap.gap, { count: 0, example: null, literals: new Map() })
+    const form = pair.gaps.get(gap.gap)
+    form.count++
+    // 显示用真题里的原词（three times、air conditioning），不用词头拼。
+    const literal = cpSlice(sentenceText, Math.min(row.t_start, row.start_cp), Math.max(row.t_end, row.end_cp)).toLowerCase().replace(/\s+/gu, ' ')
+    form.literals.set(literal, (form.literals.get(literal) ?? 0) + 1)
+    if (!form.example) {
       // 例句给整句文本和两处高亮（句内 code point），词条页直接画，不再回查。
       const sentence = splitSentences(row.text)[row.sentence - 1]?.text ?? null
-      pair.examples.push({ paperId: row.paper_id, groupId: row.group_id, shortTitle: row.short_title,
-        blockKey: row.block_key, sentence: row.sentence, text: sentence?.trimEnd() ?? null,
-        highlights: [[row.t_start, row.t_end], [row.start_cp, row.end_cp]].sort((a, b) => a[0] - b[0]) })
+      form.example = { paperId: row.paper_id, groupId: row.group_id, label: exampleSourceLabel(row.paper_id, row.title, row.group_id),
+        text: sentence?.trimEnd() ?? null,
+        highlights: [[row.t_start, row.t_end], [row.start_cp, row.end_cp]].sort((a, b) => a[0] - b[0]) }
     }
   }
   const freq = entryFrequencies(db, [entryId, ...[...pairs.values()].map(pair => pair.entryId)], vis)
   const fx = freq.get(entryId) ?? 0
+  const head = String(headwordOf?.(entryId) ?? entryId.slice(2)).toLowerCase()
   const ranked = side => [...pairs.values()]
     .filter(pair => pair.side === side && pair.count >= minPairs && pair.articles.size >= minArticles)
-    .map(pair => ({ entryId: pair.entryId, count: pair.count, articles: pair.articles.size,
-      score: round(logDice(pair.count, fx, freq.get(pair.entryId) ?? pair.count), 2), examples: pair.examples }))
-    .sort((a, b) => b.score - a.score || b.count - a.count)
+    .map(pair => {
+      const [gapText, top] = [...pair.gaps].sort((a, b) => b[1].count - a[1].count)[0]
+      const other = String(headwordOf?.(pair.entryId) ?? pair.entryId.slice(2)).toLowerCase()
+      const lemma = [side === 'before' ? other : head, gapText, side === 'before' ? head : other].filter(Boolean).join(' ')
+      // 原词里正好是词头形式的优先（look at 而不是 looked at），没有就取最常见的。
+      const form = top.literals.has(lemma) ? lemma : [...top.literals].sort((a, b) => b[1] - a[1])[0][0]
+      return { entryId: pair.entryId, form, lemma, count: pair.count, articles: pair.articles.size, formShare: top.count / pair.count,
+        score: round(logDice(pair.count, fx, freq.get(pair.entryId) ?? pair.count), 2), examples: top.example ? [top.example] : [] }
+    })
+    // 夹的词不固定（make it/them look）就没有可教的原样形式；已是短语词条的不重复；关联度太低的是碰巧挨着。
+    .filter(item => item.formShare >= minFormShare && !phrases.has(item.lemma) && !phrases.has(item.form) && item.score >= minScore)
+    // 按篇数降序，篇数相同按关联度。
+    .sort((a, b) => b.articles - a.articles || b.score - a.score)
     .slice(0, limit)
+    .map(({ formShare, lemma, ...item }) => item)
   return { entryId, version: INSIGHTS_VERSION, frequency: fx, truncated: rows.length >= MAX_PAIR_ROWS,
     before: ranked('before'), after: ranked('after') }
 }
@@ -320,7 +363,7 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
   const db = index?.db
   if (!db || !index.ready) return null
   const vis = visibleSql(viewer)
-  const questions = db.prepare(`SELECT DISTINCT o.paper_id, b.question_id, b.group_id, p.short_title
+  const questions = db.prepare(`SELECT DISTINCT o.paper_id, b.question_id, b.group_id, p.title
     FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     JOIN paper_index p ON p.paper_id = o.paper_id
     WHERE o.entry_id = ? AND o.role = 'option' AND o.ambiguous = 0 AND b.group_type = 'cloze' AND ${vis}`).all(entryId)
@@ -345,7 +388,8 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
       const item = tally.get(other)
       item.times++
       item.articles.add(article)
-      item.example ??= { paperId: question.paper_id, groupId: question.group_id, questionId: question.question_id, shortTitle: question.short_title }
+      item.example ??= { paperId: question.paper_id, groupId: question.group_id, questionId: question.question_id,
+        label: exampleSourceLabel(question.paper_id, question.title, question.group_id) }
     }
   }
   const items = [...tally.values()].filter(item => item.times >= minTimes && item.articles.size >= minArticles)
@@ -365,14 +409,16 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   const db = index?.db
   if (!db || !index.ready) return null
   const rows = db.prepare(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, b.text, b.source_sentence_id,
-      b.source_text_sha, b.group_id, p.tier, p.year, p.short_title
+      b.source_text_sha, b.group_id, p.tier, p.year, p.title
     FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     JOIN paper_index p ON p.paper_id = o.paper_id
     WHERE o.entry_id = ? AND b.block_kind = 'transcript' AND o.ambiguous = 0 AND ${visibleSql(viewer)}`).all(entryId)
   // 先按真题、年份、句长排好，再逐卷读讲评文件，凑够 limit 就停，不读全部候选卷。
   const ranked = rows.map(row => {
     const words = (row.text.match(WORD) ?? []).length
-    return { row, rank: [row.tier === 'gaokao' ? 0 : 1, -(row.year ?? 0), words >= 6 && words <= 20 ? 0 : 1] }
+    // 已发布原文里也有转写没整理好的句子（全小写、无标点），排在后面。
+    const tidy = /^[\s"“‘'(]*\p{Lu}/u.test(row.text) && /[.?!]["”’)]*\s*$/u.test(row.text) ? 0 : 1
+    return { row, rank: [row.tier === 'gaokao' ? 0 : 1, tidy, -(row.year ?? 0), words >= 6 && words <= 20 ? 0 : 1] }
   }).sort((a, b) => compareRank(a.rank, b.rank))
   const cache = new Map()
   const perPaperCount = new Map()
@@ -392,7 +438,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     const marks = (listening.marks.get(row.source_sentence_id) ?? []).filter(mark => mark.to >= from - 1 && mark.from <= to + 1)
     perPaperCount.set(row.paper_id, (perPaperCount.get(row.paper_id) ?? 0) + 1)
     items.push({
-      paperId: row.paper_id, groupId: row.group_id, shortTitle: row.short_title, tier: row.tier, year: row.year,
+      paperId: row.paper_id, groupId: row.group_id, label: exampleSourceLabel(row.paper_id, row.title, row.group_id), tier: row.tier, year: row.year,
       sentenceId: row.source_sentence_id, text: row.text, target: [from, to], start: timing.start, end: timing.end,
       audioUrl: listening.audioUrl ?? null, accent: listening.accent?.get?.(row.source_sentence_id) ?? null, marks,
     })

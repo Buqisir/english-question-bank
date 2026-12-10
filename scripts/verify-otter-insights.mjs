@@ -12,7 +12,7 @@ import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import {
-  clozeCoOptions, collocations, familyBase, heardSentences, logDice, passageDifficulty,
+  clozeCoOptions, collocations, familyBase, heardSentences, logDice, passageDifficulty, phraseSpans,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
@@ -102,10 +102,15 @@ try {
   // 真题 A 两句 + 第二段一句，真题 B 一句；模拟卷复用 A 的同一段落，按内容哈希去重不再计。
   assert.equal(positive.count, 4, 'reused passage in the mock paper is not counted twice')
   assert(publicColloc.after.some(item => item.entryId === 'w:on'), 'adjacent preposition after the word counts')
+  assert.equal(positive.form, 'positive effect', 'shown as the literal form found in the papers')
+  assert(phraseSpans(['look (sb/sth) up', 'take a look']).has('look up') && phraseSpans(['take a look']).has('take a look'))
+  const withPhrase = collocations(index, 'w:effect', { headwordOf, minPairs: 2, minArticles: 2, phrases: phraseSpans(['have an effect on sth']) })
+  assert(!withPhrase.after.some(item => item.entryId === 'w:on'), 'a pair already listed as a phrase entry is not repeated')
+  assert.deepEqual(collocations(index, 'w:effect', { headwordOf, minPairs: 2, minArticles: 2, minFormShare: 1.01 }).before, [], 'no stable form, not shown')
   for (const example of positive.examples) {
     const points = [...example.text]
     assert.deepEqual(example.highlights.map(([a, b]) => points.slice(a, b).join('').toLowerCase()), ['positive', 'effect'], example.text)
-    assert(example.shortTitle && example.groupId, 'example carries its source')
+    assert(example.label && example.groupId, 'example carries its source label')
   }
   assert(!publicColloc.before.some(item => item.entryId === 'w:negative'), 'negative only in one public article: below threshold')
   const staffColloc = collocations(index, 'w:effect', { viewer: { staff: true }, headwordOf, minPairs: 2, minArticles: 2 })

@@ -9,7 +9,7 @@ import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { readMatchEntries, sentenceTextSha } from './otterIndexer.mjs'
-import { clozeCoOptions, collocations, heardSentences, passageDifficulty } from './otterInsights.mjs'
+import { clozeCoOptions, collocations, heardSentences, passageDifficulty, phraseSpans } from './otterInsights.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 
 const ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/u
@@ -29,13 +29,22 @@ function createEntryMeta(rootDir) {
     const entries = readMatchEntries(rootDir)
     const dir = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'entries')
     const pos = new Map()
+    const senseText = []
     for (const entry of entries.values()) {
       const file = path.join(dir, `${entry.entryId.replace(/^([wp]):/u, '$1-')}.json`)
-      try { pos.set(entry.entryId, JSON.parse(readFileSync(file, 'utf8')).senses?.[0]?.pos ?? null) } catch { /* 缺文件当无词性 */ }
+      try {
+        const senses = JSON.parse(readFileSync(file, 'utf8')).senses ?? []
+        pos.set(entry.entryId, senses[0]?.pos ?? null)
+        // 单词词条里写成义项的短语（「短语 空调（air conditioning）」）也算已有短语，搭配不再重复列。
+        for (const sense of senses) {
+          for (const [, english] of String(sense.glossZh ?? '').matchAll(/[（(]([A-Za-z][A-Za-z '’/-]+)[）)]/gu)) senseText.push(english)
+        }
+      } catch { /* 缺文件当无词性 */ }
     }
     const known = new Set([...entries.values()].filter(entry => entry.kind === 'word' && entry.lists.length)
       .map(entry => entry.headword.toLowerCase()))
-    cached = { entries, known, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
+    const phrases = phraseSpans([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.headword).concat(senseText))
+    cached = { entries, known, phrases, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
     return cached
   }
 }
@@ -139,7 +148,7 @@ export function createOtterInsightRoutes() {
     defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, context, viewer, meta, cached }) => {
       const id = entryParam(match)
       const result = cached(context, `colloc:${id}:${viewer.staff}`,
-        () => collocations(context.otterIndex, id, { viewer, headwordOf: meta.headwordOf }))
+        () => collocations(context.otterIndex, id, { viewer, headwordOf: meta.headwordOf, phrases: meta.phrases }))
       send(response, 200, { ...result, before: result.before.map(item => brief(meta, item)), after: result.after.map(item => brief(meta, item)) })
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/co-options$/, guard(({ response, match, context, viewer, meta, cached }) => {
