@@ -102,6 +102,7 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
 }
 
 function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: boolean) {
+  // 'mistakes' 即 MISTAKES_VIEW；case 写字面量，C8 合同检查按字面量读这段 switch。
   switch (route.view) {
     case 'admin': return isOwnerView ? route.view : null
     case 'paper-browse': return route.paperId ? route.view : null
@@ -115,7 +116,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'vocabulary-practice':
     case 'my-space':
     case 'listening-notebook':
-    case MISTAKES_VIEW:
+    case 'mistakes':
     case 'word':
     case 'word-frequency':
       return route.view
