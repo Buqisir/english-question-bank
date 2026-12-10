@@ -154,15 +154,18 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
       setState(locate ? { kind: 'loading', query: trimmed, mode: 'locate' } : { kind: 'loading', query: trimmed })
       clearExpansion()
       try {
+        // 找原卷接口出错（限速、侧库打不开）、没建好或 0 命中时都照旧走原来的找题（老师也会用英文长句描述要找的题）；
+        // 原找题也没结果，才说「库里没找到这段原文」。
+        let locateWasReady = false
         if (locate) {
-          // 找原卷接口出错（限速、侧库打不开）时不挡住找题：照旧走原来的找题。
           const located = await (input.locateOverride || locatePassage)(trimmed).catch(() => null)
           if (requestId !== searchRequestRef.current) return
-          if (located && shouldUsePassageLocate(located)) {
-            setState({ kind: 'results', mode: 'locate', hits: passageLocateHits(located, latestGroupById), assistantMessage: '',
-              query: trimmed, usedFallback: false })
+          const hits = located ? passageLocateHits(located, latestGroupById) : []
+          if (located && shouldUsePassageLocate(located, hits)) {
+            setState({ kind: 'results', mode: 'locate', hits, assistantMessage: '', query: trimmed, usedFallback: false })
             return
           }
+          locateWasReady = located?.state === 'ready'
         }
         const search = input.searchOverride || runConciergeSearch
         const outcome: ConciergeSearchOutcome = await search({
@@ -180,6 +183,10 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
             assistantMessage: outcome.assistantMessage,
             pendingQuery: outcome.query,
           })
+          return
+        }
+        if (locateWasReady && outcome.hits.length === 0) {
+          setState({ kind: 'results', mode: 'locate', hits: [], assistantMessage: '', query: trimmed, usedFallback: false })
           return
         }
         setState({
