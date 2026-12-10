@@ -265,9 +265,10 @@ html, body { background: #fff; }
 body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a; font-size: 9pt;
   --title: #1f1d1a; --frame: #1f1d1a; --label: #3b3832; --quiet: #5b5750; --soft: #8d8a83; --bubble-text: #6d6961;
   --banner-bg: #ecebe8; --banner-fg: #3b3832; }
-/* 原卡红粉（Owner 2026-12-10：给想彩色打印的人选；默认墨色加灰）。定位块、作答线仍是黑灰。 */
-body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #d6303a; --quiet: #d6303a; --soft: #e8636a; --bubble-text: #e03a3e;
-  --banner-bg: #f8c6de; --banner-fg: #c8285a; }
+/* 原卡红粉（Owner 2026-12-10：给想彩色打印的人选；默认墨色加灰）。定位块、作答线仍是黑灰。
+   小字（注意事项、选项字母、题号）用深一档的红，白底对比 5.9:1；粉底提示条字 5.5:1（都不低于 4.5:1）。 */
+body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: #c0262f; --soft: #e8636a; --bubble-text: #c0262f;
+  --banner-bg: #f8c6de; --banner-fg: #9a1842; }
 .sheet-page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
 .sheet-page:last-child { break-after: auto; }
 .mark { position: absolute; width: ${cornerMark.width}mm; height: ${cornerMark.height}mm; background: #1f1d1a; }
