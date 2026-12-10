@@ -102,8 +102,8 @@ type StaleBlock = { blockId: string; fields: Partial<CopybookBlock> }
  * 选句序号要和版式线程的 copybookSentences 同一切法；这里还没有它，文字一变就清掉选句（计入 dropped）。
  */
 function migrateBlockMarks(block: CopybookBlock, fields: Partial<CopybookBlock>) {
-  const marks = block as CopybookBlock & { blanks?: number[] | null; answerWords?: number[] | null; picks?: number[] | null }
-  const next: Record<string, number[] | null> = {}
+  const marks = block as CopybookBlock & { blanks?: number[] | null; answerWords?: number[] | null; picks?: number[] | null; variant?: string | null }
+  const next: Record<string, number[] | string | null> = {}
   let dropped = 0
   if (typeof fields.text !== 'string' || fields.text === block.text) return { fields: next, dropped }
   const before = wordCores(block.text)
@@ -114,9 +114,14 @@ function migrateBlockMarks(block: CopybookBlock, fields: Partial<CopybookBlock>)
     if (!Array.isArray(old) || !old.length) continue
     const result = alignIndexes(before, after, old)
     next[key] = result.indexes
-    if (key === 'blanks') dropped += result.dropped
+    if (key === 'blanks') {
+      dropped += result.dropped
+      // A/B 卷是按规则挖的空；挖空丢了就不再是那一套，标记清掉。
+      if (result.dropped && marks.variant) next.variant = null
+    }
   }
   if (Array.isArray(marks.picks) && marks.picks.length) {
+    // 版式线程约定：picks 清成 null（= 全部句子）。变基到 v2 后改成按 copybookSentences 对齐迁移。
     dropped += marks.picks.length
     next.picks = null
   }
