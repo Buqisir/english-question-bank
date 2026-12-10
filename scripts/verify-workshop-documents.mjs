@@ -299,6 +299,7 @@ if (process.argv.includes('--pdf') || process.env.CI) {
       const { execFileSync } = await import('node:child_process')
       pdfPages = Number(/Pages:\s+(\d+)/u.exec(execFileSync('pdfinfo', ['-'], { input: Buffer.from(folded.pdfBytes), encoding: 'utf8' }))?.[1])
     } catch { pdfPages = null }
+    if (pdfPages === null) console.log('SKIP the A3 PDF has half as many pages as A4 faces (no pdfinfo on this machine; the face count below still ran)')
     check('real print: A3 booklet per student plus one answer side, faces match the plan',
       folded.pageCount === bookletLayout.printPageCount * 2 + bookletLayout.answerPrintCount && bookletLayout.printPageCount === 4
       && bookletLayout.answerPrintCount === 2 && (pdfPages === null || pdfPages === folded.pageCount / 2), `${folded.pageCount} faces, ${pdfPages} PDF pages`)
