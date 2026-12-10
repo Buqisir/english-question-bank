@@ -170,6 +170,17 @@ function draftPaperRouteList() {
       }
     }),
 
+    // 草稿卷内容块（draftPaperBlocks.mjs）：加到当前草稿卷（没有就新建）。
+    defineRoute('POST', /^\/api\/draft-papers\/current\/blocks$/, async ({ request, response, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: 20_000 })
+      try {
+        context.sendJson(response, 201, context.draftPaperStore.addBlockToCurrentDraftPaper(userId, input))
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
     defineRoute('POST', /^\/api\/draft-papers\/migrate-assembly-basket$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: 1_000_000 })
@@ -287,6 +298,48 @@ function draftPaperRouteList() {
           decodeURIComponent(match[2]),
         )
         context.sendJson(response, 200, result)
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/blocks$/, async ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: 20_000 })
+      try {
+        context.sendJson(response, 201, context.draftPaperStore.addDraftPaperBlock(userId, decodeURIComponent(match[1]), input))
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    defineRoute('PATCH', /^\/api\/draft-papers\/([^/]+)\/blocks\/([^/]+)$/, async ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: 20_000 })
+      try {
+        context.sendJson(response, 200, context.draftPaperStore.patchDraftPaperBlock(
+          userId, decodeURIComponent(match[1]), decodeURIComponent(match[2]), input))
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    defineRoute('DELETE', /^\/api\/draft-papers\/([^/]+)\/blocks\/([^/]+)$/, ({ response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      try {
+        context.sendJson(response, 200, context.draftPaperStore.deleteDraftPaperBlock(
+          userId, decodeURIComponent(match[1]), decodeURIComponent(match[2])))
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/blocks\/([^/]+)\/restore$/, async ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request)
+      try {
+        context.sendJson(response, 200, context.draftPaperStore.restoreDraftPaperBlock(
+          userId, decodeURIComponent(match[1]), decodeURIComponent(match[2]), input))
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }

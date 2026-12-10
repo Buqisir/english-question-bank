@@ -371,6 +371,24 @@ async function uploadQc({ request, response, context }) {
   }
 }
 
+/**
+ * 给草稿卷「单句语法填空」块用（线程 B）：按本次请求的可见性，把一批 itemId 解成题（题面 + 答案和思考点）。
+ * 看不到、没就绪、需整篇的题给 null——块里显示「这道题已下线」。范围和 answers 接口相同（只出 ready）。
+ * 题库没启用（store 不在或开关关着）时整批都是 null。
+ */
+export function resolveGrammarItemsForRequest(context, itemIds, { enabled = grammarSingleBlankEnabled() } = {}) {
+  const out = new Map(itemIds.map(id => [id, null]))
+  const snapshot = enabled ? context?.grammarSingleBlankStore?.getSnapshot() : null
+  if (!snapshot) return out
+  const visible = visibility(context)
+  for (const itemId of out.keys()) {
+    const resolved = resolve(snapshot, itemId, visible)
+    if (!resolved || resolved.item.contextKind === 'passage' || resolved.item.qcStatus !== 'ready') continue
+    out.set(itemId, { ...presentItem(resolved), ...presentFeedback(resolved.item) })
+  }
+  return out
+}
+
 export function createGrammarSingleBlankRoutes({ now = Date.now } = {}) {
   const allowCheck = createCheckLimiter(now)
   return [

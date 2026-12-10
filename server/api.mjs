@@ -65,7 +65,8 @@ import { createListeningRecRoutes } from './listening-rec/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
-import { createGrammarSingleBlankRoutes } from './grammar-single-blank/routes.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest } from './grammar-single-blank/routes.mjs'
+import { createDraftBlockKinds, ensureDraftPaperBlocksShape } from './draft-paper/draftPaperBlocks.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -457,6 +458,10 @@ export function getPrintReadyByGroupId(db, groupIds) {
 }
 
 const draftPaperStore = createDraftPaperStore({
+  // 单句语法填空块按本次请求的发布可见性现取题（只出 ready；取不到的显示「这道题已下线」）。
+  draftBlockKinds: createDraftBlockKinds({
+    resolveGrammarItems: itemIds => resolveGrammarItemsForRequest({ grammarSingleBlankStore }, itemIds),
+  }),
   exportDir,
   getPrintReadyByGroupId,
   getQuestionGroupDetail,
@@ -737,6 +742,8 @@ export function ensureUserDatabaseShape(db) {
     CREATE INDEX IF NOT EXISTS idx_draft_paper_items_draft ON draft_paper_items(draft_paper_id, order_index);
     CREATE INDEX IF NOT EXISTS idx_draft_paper_items_group ON draft_paper_items(group_id);
   `)
+  // 草稿卷内容块（单句语法填空等），和题组同级；CREATE IF NOT EXISTS，老库下次写打开时补上。
+  ensureDraftPaperBlocksShape(db)
   ensureMySpaceDatabaseShape(db)
   ensureAuthDatabaseShape(db)
   ensureAgentTokenShape(db)

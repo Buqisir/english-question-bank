@@ -13,6 +13,17 @@ import { buildAnswerOnlyHtml, buildAssembledAnswerOnlyHtml } from '../answer-ren
 import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../shared/draftEditFingerprint.mjs'
+import {
+  DRAFT_BLOCK_ID_PATTERN,
+  createDraftBlockKinds,
+  draftOrderCount,
+  newDraftBlockId,
+  presentDraftBlock,
+  readDraftBlockRows,
+  readDraftOrderRows,
+  renumberDraftOrder,
+  shiftDraftOrderAfter,
+} from './draftPaperBlocks.mjs'
 import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
@@ -284,6 +295,8 @@ function requireUserId(userId) {
 // so a draft with N items does one paper-asset scan instead of N. Optional —
 // callers/tests that never exercise getDraftPaperItems may omit it.
 export function createDraftPaperStore({
+  // 草稿卷内容块的种类（draftPaperBlocks.mjs）；api.mjs 注入带语法单空题库的那份。
+  draftBlockKinds = createDraftBlockKinds(),
   getPrintReadyByGroupId,
   getQuestionGroupDetail,
   withQuestionGroupWorkset = (_db, action) => action(null),
@@ -1234,6 +1247,8 @@ export function createDraftPaperStore({
     // below is safe to run unscoped (PA SW-2 — do not add user_id here, there is no
     // such column and it would be a no-op-shaped bug).
     const items = getDraftPaperItems({ userDb, bankDb }, draftPaperId)
+    // 内容块（单句语法填空等）：和 items 共用 orderIndex，前端按它合成一个有序列表。
+    const blocks = readDraftBlockRows(userDb, draftPaperId).map(blockRow => presentDraftBlock(blockRow, draftBlockKinds))
     // print-form (plan.md Must Do 2): the word-count heuristic that used to live
     // here (buildPageBreakSuggestions) is retired — pageBreakSuggestions is no
     // longer part of the draft GET response (it had zero front-end consumers;
@@ -1242,6 +1257,7 @@ export function createDraftPaperStore({
     return {
       ...rowToDraftPaperSummary(row, items),
       items,
+      blocks,
       printHtml: '',
     }
   }
@@ -1305,12 +1321,9 @@ export function createDraftPaperStore({
     return [fields.year, fields.region, fields.paperName].filter(Boolean).join('__')
   }
 
+  // 题组和内容块共用一个序号空间（draftPaperBlocks.mjs）：两张表一起编号。
   function normalizeDraftItemOrder(userDb, draftPaperId) {
-    const rows = userDb
-      .prepare('SELECT id FROM draft_paper_items WHERE draft_paper_id = ? ORDER BY order_index ASC, created_at ASC')
-      .all(draftPaperId)
-    const update = userDb.prepare('UPDATE draft_paper_items SET order_index = ?, updated_at = datetime(\'now\') WHERE id = ?')
-    rows.forEach((row, index) => update.run(index + 1, row.id))
+    renumberDraftOrder(userDb, draftPaperId)
   }
 
   function assertGroupAddableToDraft(bankDb, groupId, workset) {
@@ -1340,9 +1353,7 @@ export function createDraftPaperStore({
       .prepare('SELECT id FROM draft_paper_items WHERE draft_paper_id = ? AND group_id = ?')
       .get(draftPaperId, groupId)
     if (existing) return null
-    const count = userDb
-      .prepare('SELECT COUNT(*) AS count FROM draft_paper_items WHERE draft_paper_id = ?')
-      .get(draftPaperId)?.count || 0
+    const count = draftOrderCount(userDb, draftPaperId)
     // Owner 2026-11-14（走查 find-compose-export 第四节第 3 条）：新加入的题组
     // 排在最后，和老师点的先后一致。此前不带位置的加入（默认 null）因
     // Number(null) === 0 被当成「插到第 0 位」，新题组总排最上面。只有调用方
@@ -1351,13 +1362,7 @@ export function createDraftPaperStore({
     const targetIndex = hasInsertIndex && Number.isInteger(Number(insertIndex)) && Number(insertIndex) >= 0
       ? Math.min(Number(insertIndex), Number(count))
       : Number(count)
-    userDb.prepare(
-      `
-      UPDATE draft_paper_items
-      SET order_index = order_index + 1, updated_at = datetime('now')
-      WHERE draft_paper_id = ? AND order_index > ?
-      `,
-    ).run(draftPaperId, targetIndex)
+    shiftDraftOrderAfter(userDb, draftPaperId, targetIndex)
     const itemId = `draft-item-${randomUUID()}`
     userDb.prepare(
       `
@@ -1455,9 +1460,10 @@ export function createDraftPaperStore({
     return Object.assign(new Error(message), { status: 409, code: 'DRAFT_EDIT_CONFLICT' })
   }
 
-  function assertDraftFingerprint(expected, metadata, rows) {
+  // 指纹按题组 + 内容块合起来的条目算（块的 groupId 是「block:<id>」），和前端合并后的列表同形。
+  function assertDraftFingerprint(expected, metadata, userDb, draftPaperId) {
     if (typeof expected !== 'string' || !expected.trim()) throw new Error('缺少有效的草稿卷编辑指纹')
-    const current = draftEditFingerprint({ ...metadata, items: rows.map(draftItemEditFields) })
+    const current = draftEditFingerprint({ ...metadata, items: readDraftOrderRows(userDb, draftPaperId) })
     if (current !== expected) throw draftEditConflict()
   }
 
@@ -1473,7 +1479,7 @@ export function createDraftPaperStore({
             const metadata = readOwnedDraftEditFields(userDb, userId, draftPaperId)
             const rows = readDraftItemRows(userDb, draftPaperId)
             const { expectedFingerprint, targetGroupId, replacementItemId } = input ?? {}
-            assertDraftFingerprint(expectedFingerprint, metadata, rows)
+            assertDraftFingerprint(expectedFingerprint, metadata, userDb, draftPaperId)
             const previous = rows.find(row => row.id === itemId)
             if (!previous) throw new Error('Draft item not found')
             if (hasHiddenDraftItem([previous], workset)) throw publicationNotFound()
@@ -1523,7 +1529,7 @@ export function createDraftPaperStore({
         const metadata = readOwnedDraftEditFields(userDb, userId, draftPaperId)
         if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('草稿卷编辑参数无效')
         if (expectedFingerprint !== undefined) {
-          assertDraftFingerprint(expectedFingerprint, metadata, readDraftItemRows(userDb, draftPaperId))
+          assertDraftFingerprint(expectedFingerprint, metadata, userDb, draftPaperId)
         }
         if (Object.prototype.hasOwnProperty.call(input, 'title')) {
           const title = String(input.title || '').trim() || makeDraftPaperTitle()
@@ -1545,19 +1551,28 @@ export function createDraftPaperStore({
           userDb.prepare('UPDATE draft_papers SET print_form = ?, updated_at = datetime(\'now\') WHERE id = ? AND user_id = ?').run(input.printForm, draftPaperId, userId)
         }
         if (Array.isArray(input.items)) {
-          const knownItems = new Set(
-            userDb.prepare('SELECT id FROM draft_paper_items WHERE draft_paper_id = ?').all(draftPaperId).map((row) => row.id),
-          )
-          const updateItem = userDb.prepare(
-            `
-            UPDATE draft_paper_items
-            SET order_index = ?, page_break_before = ?, updated_at = datetime('now')
-            WHERE id = ? AND draft_paper_id = ?
-            `,
-          )
+          // 列表里可以混内容块的 id（题组和块共用一个序号空间）。
+          const tableOf = new Map(readDraftOrderRows(userDb, draftPaperId).map((row) => [row.id, row.table]))
+          const updateRow = {
+            draft_paper_items: userDb.prepare(
+              `
+              UPDATE draft_paper_items
+              SET order_index = ?, page_break_before = ?, updated_at = datetime('now')
+              WHERE id = ? AND draft_paper_id = ?
+              `,
+            ),
+            draft_paper_blocks: userDb.prepare(
+              `
+              UPDATE draft_paper_blocks
+              SET order_index = ?, page_break_before = ?, updated_at = datetime('now')
+              WHERE id = ? AND draft_paper_id = ? AND removed_at IS NULL
+              `,
+            ),
+          }
           input.items.forEach((item, index) => {
-            if (!knownItems.has(item.id)) return
-            updateItem.run(index + 1, item.pageBreakBefore ? 1 : 0, item.id, draftPaperId)
+            const table = tableOf.get(item?.id)
+            if (!table) return
+            updateRow[table].run(index + 1, item.pageBreakBefore ? 1 : 0, item.id, draftPaperId)
           })
           normalizeDraftItemOrder(userDb, draftPaperId)
           touchDraftPaper(userDb, userId, draftPaperId)
@@ -1663,6 +1678,141 @@ export function createDraftPaperStore({
       userDb.close()
       bankDb.close()
     }
+  }
+
+  // ── 内容块（draft_paper_blocks，见 draftPaperBlocks.mjs）──────────────
+  // 都先在 draft_papers 上按 (id, user_id) 验归属，再碰块表（块表没有 user_id，同题组条目的子表规则）。
+  function withOwnedDraftEdit(userId, draftPaperId, edit) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: false })
+    const bankDb = openDatabase()
+    try {
+      userDb.exec('BEGIN')
+      try {
+        const ownedDraft = userDb
+          .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
+          .get(draftPaperId, userId)
+        if (!ownedDraft) throw new Error('Draft paper not found')
+        const extra = edit(userDb)
+        normalizeDraftItemOrder(userDb, draftPaperId)
+        touchDraftPaper(userDb, userId, draftPaperId)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
+        userDb.exec('COMMIT')
+        return { draftPaper, ...extra }
+      } catch (error) {
+        userDb.exec('ROLLBACK')
+        throw error
+      }
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
+  }
+
+  function readOwnedBlockRow(userDb, draftPaperId, blockId, { removed = false } = {}) {
+    if (typeof blockId !== 'string' || !DRAFT_BLOCK_ID_PATTERN.test(blockId)) throw new Error('Draft item not found')
+    const row = userDb.prepare(`
+      SELECT * FROM draft_paper_blocks
+      WHERE id = ? AND draft_paper_id = ? AND removed_at IS ${removed ? 'NOT NULL' : 'NULL'}
+    `).get(blockId, draftPaperId)
+    if (!row) throw new Error('Draft item not found')
+    return row
+  }
+
+  function insertBlockRow(userDb, draftPaperId, { kind, payload, insertIndex = null, pageBreakBefore = false }) {
+    const normalized = draftBlockKinds.get(kind).normalizePayload(payload)
+    const count = draftOrderCount(userDb, draftPaperId)
+    const hasIndex = insertIndex !== null && insertIndex !== undefined && Number.isInteger(Number(insertIndex)) && Number(insertIndex) >= 0
+    const targetIndex = hasIndex ? Math.min(Number(insertIndex), count) : count
+    shiftDraftOrderAfter(userDb, draftPaperId, targetIndex)
+    const blockId = newDraftBlockId()
+    userDb.prepare(`
+      INSERT INTO draft_paper_blocks (id, draft_paper_id, order_index, page_break_before, kind, payload_json)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(blockId, draftPaperId, targetIndex + 1, pageBreakBefore ? 1 : 0, kind, JSON.stringify(normalized))
+    return blockId
+  }
+
+  /** 加一块到指定草稿卷（不给位置就追加到最后）。 */
+  function addDraftPaperBlock(userId, draftPaperId, input) {
+    return withOwnedDraftEdit(userId, draftPaperId, userDb => ({
+      addedBlockId: insertBlockRow(userDb, draftPaperId, {
+        kind: String(input?.kind || ''), payload: input?.payload,
+        insertIndex: input?.insertIndex ?? null, pageBreakBefore: input?.pageBreakBefore === true,
+      }),
+    }))
+  }
+
+  /** 加一块到当前草稿卷；还没有当前草稿卷就新建一份（同「加入草稿卷」）。 */
+  function addBlockToCurrentDraftPaper(userId, input) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: false })
+    const bankDb = openDatabase()
+    try {
+      userDb.exec('BEGIN')
+      try {
+        const current = getCurrentDraftPaperRow(userDb, userId) ?? createDraftPaper({ userDb, bankDb }, userId)
+        const addedBlockId = insertBlockRow(userDb, current.id, {
+          kind: String(input?.kind || ''), payload: input?.payload, pageBreakBefore: input?.pageBreakBefore === true,
+        })
+        normalizeDraftItemOrder(userDb, current.id)
+        touchDraftPaper(userDb, userId, current.id)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, current.id)
+        userDb.exec('COMMIT')
+        return { draftPaper, addedBlockId }
+      } catch (error) {
+        userDb.exec('ROLLBACK')
+        throw error
+      }
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
+  }
+
+  /** 改一块：前置分页、内容（例如移除已下线的题；payload 照种类校验）。 */
+  function patchDraftPaperBlock(userId, draftPaperId, blockId, input) {
+    return withOwnedDraftEdit(userId, draftPaperId, userDb => {
+      const row = readOwnedBlockRow(userDb, draftPaperId, blockId)
+      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('内容块编辑参数无效')
+      if (Object.prototype.hasOwnProperty.call(input, 'pageBreakBefore')) {
+        userDb.prepare("UPDATE draft_paper_blocks SET page_break_before = ?, updated_at = datetime('now') WHERE id = ?")
+          .run(input.pageBreakBefore ? 1 : 0, row.id)
+      }
+      if (Object.prototype.hasOwnProperty.call(input, 'payload')) {
+        const normalized = draftBlockKinds.get(row.kind).normalizePayload(input.payload)
+        userDb.prepare("UPDATE draft_paper_blocks SET payload_json = ?, updated_at = datetime('now') WHERE id = ?")
+          .run(JSON.stringify(normalized), row.id)
+      }
+      return {}
+    })
+  }
+
+  /** 移除一块：软删，id 留着，撤销时原样恢复。 */
+  function deleteDraftPaperBlock(userId, draftPaperId, blockId) {
+    return withOwnedDraftEdit(userId, draftPaperId, userDb => {
+      const row = readOwnedBlockRow(userDb, draftPaperId, blockId)
+      userDb.prepare("UPDATE draft_paper_blocks SET removed_at = datetime('now'), updated_at = datetime('now') WHERE id = ?").run(row.id)
+      return {
+        removed: { blockId: row.id, orderIndex: Number(row.order_index || 1), pageBreakBefore: Number(row.page_break_before || 0) === 1 },
+      }
+    })
+  }
+
+  /** 撤销移除：同一个 id 放回原来（或给定）的位置。 */
+  function restoreDraftPaperBlock(userId, draftPaperId, blockId, input = {}) {
+    return withOwnedDraftEdit(userId, draftPaperId, userDb => {
+      const row = readOwnedBlockRow(userDb, draftPaperId, blockId, { removed: true })
+      const wanted = Number.isInteger(Number(input?.orderIndex)) && Number(input.orderIndex) >= 1 ? Number(input.orderIndex) : Number(row.order_index || 1)
+      const targetIndex = Math.min(wanted - 1, draftOrderCount(userDb, draftPaperId))
+      shiftDraftOrderAfter(userDb, draftPaperId, targetIndex)
+      userDb.prepare(`
+        UPDATE draft_paper_blocks
+        SET removed_at = NULL, order_index = ?, page_break_before = ?, updated_at = datetime('now')
+        WHERE id = ?
+      `).run(targetIndex + 1, input?.pageBreakBefore === undefined ? Number(row.page_break_before || 0) : (input.pageBreakBefore ? 1 : 0), row.id)
+      return {}
+    })
   }
 
   function restoreDraftPaperItem(userId, draftPaperId, input) {
@@ -2223,6 +2373,11 @@ export function createDraftPaperStore({
 
   return {
     addGroupToCurrentDraftPaper,
+    addBlockToCurrentDraftPaper,
+    addDraftPaperBlock,
+    patchDraftPaperBlock,
+    deleteDraftPaperBlock,
+    restoreDraftPaperBlock,
     getDraftPaperProductPreview,
     insertDraftPaperItem,
     buildDraftPrintHtml,
