@@ -43,7 +43,8 @@ Owner 2026-12-10 定：以后分老师和学生账号，要有收费分层（免
   语义：调整里的 remove 只改这个包自己列出的能力；被 `includes` 的包照样带进它们的能力和额度
   （从 teacher 去掉 `export.pdf` 不会让老师失去它，额度落回 student_plus 的 30）。要让一类账号整个失去
   一项能力，从每个相关包里都去掉，或发 deny 授权。
-- 时间坏掉的授权行往收紧的方向算：pack/capability 行不生效，deny/withdraw 行照常生效。
+- 时间坏掉的授权行往收紧的方向算：pack/capability 行不生效，deny 行照常生效；坏时间的 withdraw
+  只撤 pack/capability 行，不撤 deny。
 
 ### 2. `users.account_type` 不加 CHECK
 
@@ -62,7 +63,8 @@ SQLite 改 CHECK 要重建整张表。取值在代码里对照 `ACCOUNT_TYPES` �
 - 生效：`starts_at <= now < ends_at`；`ends_at` 为空 = 长期。
 - 触发器拒绝 UPDATE、DELETE 和用 `INSERT OR REPLACE` 顶掉已有的行。`user_id` 外键不带 ON DELETE：
   有授权记录的账号删不掉，以后做注销要另定办法（停用仍走 `users.status`）。
-- 命令行的 `--from`/`--until` 必须带时区（如 `2027-01-01T00:00-08:00`），避免按 UTC 零点或服务器时区误算。续期是新的一行，退款是一行 withdraw，出了争议能完整回放。
+- 命令行的 `--from`/`--until` 必须带时区（如 `2027-01-01T00:00-08:00`），避免按 UTC 零点或服务器时区误算。
+- 续期是新的一行，退款是一行 withdraw，出了争议能完整回放。
 - 现在只由 Owner 在服务器上用 `scripts/grant-account.mjs` 写；以后支付回调、兑换码写同一张表。
 - 公益授权的 `source = public_good`，只记来源和备注（伙伴名），不记原因，界面上与付费授权无差别。
 
