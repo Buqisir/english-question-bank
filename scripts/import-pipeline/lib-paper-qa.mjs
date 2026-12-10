@@ -6,7 +6,8 @@
 // Not a cached step: finish and submit both run it on the current products. A `fail` finding
 // blocks submit until it is fixed (the next finish no longer reports it) or recorded in
 // <fast>/paper-qa-decisions.json as { key, decision: 'source-as-is' | 'code-issue', reason }.
-// Candidates are listed for the Agent and never block. Data rules (A1, shared/paper-qa/answerKey.mjs)
+// Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
+// product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
 // run on the effective materialization and report under product "data".
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -16,6 +17,7 @@ import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkStrayQuestionNumbers, 
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
+import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
@@ -163,6 +165,29 @@ export function withDataQa(report, materialization) {
   return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
+// Listening edge rules (L1–L3) on the import's final cuts, read from the finish-time cache
+// (lib-listening-edge-gate.mjs). No subject = no reviewed listening = nothing to check.
+// A missing, stale or failed result blocks: the gate never passes because the check did not run.
+export function withListeningQa(report, subject, result) {
+  if (!subject) return report
+  const issue = (ruleId, level, message, excerpt, detail = null) => ({
+    key: issueKey({ ruleId, excerpt }), ruleId, level, message, excerpt, detail, products: [{ product: 'listening' }] })
+  let issues
+  if (!result || result.key !== subject.key) {
+    issues = [issue('L0.listening-edges-stale', 'fail', '听力切点、录音或原文稿在上次核对后变了（或从未核对）：重跑 finish 重新核对开头结尾', 'listening')]
+  } else if (result.error) {
+    issues = [issue('L0.listening-edges-failed', 'fail', `听力开头结尾核对没跑成（${result.error}）：修好识别环境后重跑 finish`, 'listening')]
+  } else {
+    issues = result.findings.map((finding) => {
+      const numbers = finding.questionNumbers.join('、')
+      const where = `第 ${numbers} 题录音（${finding.segmentId}，${finding.startSeconds}–${finding.endSeconds} 秒）`
+      return issue(finding.ruleId, finding.level, `${finding.message}：调整该段切点后重跑 finish；原录音本就如此才表态 source-as-is`,
+        `${where}`, finding.detail)
+    })
+  }
+  return { ...report, rules: [...report.rules, LISTENING_EDGE_RULES_VERSION], issues: [...report.issues, ...issues] }
+}
+
 export function readPaperQaDecisions(file) {
   if (!existsSync(file)) return new Map()
   const value = JSON.parse(readFileSync(file, 'utf8'))
@@ -181,7 +206,9 @@ export function readPaperQaDecisions(file) {
 // The failures still open: neither gone from the current products nor decided with a reason.
 // A decision names one issue by its key, or a whole rule as "rule:<ruleId>" (e.g. every section
 // heading of a product rendered by code that is not yet fixed).
-const decided = (issue, decisions) => decisions.has(issue.key) || decisions.has(`rule:${issue.ruleId}`)
+// "The check did not run" (L0.*) is never decidable: only a re-run finish clears it.
+const decided = (issue, decisions) => !issue.ruleId.startsWith('L0.')
+  && (decisions.has(issue.key) || decisions.has(`rule:${issue.ruleId}`))
 
 // Registered site-wide code issues (paper-qa-code-issues.json): reported, never asked of a paper.
 const CODE_ISSUES_FILE = path.resolve(import.meta.dirname, 'paper-qa-code-issues.json')
@@ -205,7 +232,7 @@ export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues(
   const open = openPaperQaFailures(report, decisions, codeIssues)
   const site = report.issues.filter((issue) => issue.level === 'fail' && codeIssueOf(issue, codeIssues))
   const candidates = report.issues.filter((issue) => issue.level === 'candidate')
-  const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
+  const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.product === 'listening' ? '听力' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
   // Grouped by rule: the same kind of problem is one batch of repairs (合格标准「同类问题一次批量返修」).
   const grouped = (issues) => {
     const byRule = new Map()

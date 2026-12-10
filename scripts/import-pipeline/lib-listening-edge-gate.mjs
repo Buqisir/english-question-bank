@@ -1,0 +1,126 @@
+// Listening single-segment edge gate for import (thread 「完善导题检查拦住排版问题」, 2026-12-10).
+// The same L1–L3 rules the online walk-through runs (shared/paper-qa/listeningEdges.mjs), on the
+// import's own final cuts (listening-review-v1.json usable groups) before submit:
+//   L1 something before the first transcript word (cue-tone residue, Chinese prompt, other words)
+//   L2 first words missing / start inside a word
+//   L3 last words clipped / not found
+// Each cut gets a head clip (1 s before the start, 9 s long) and a tail clip (4 s before the end,
+// 5 s long), transcribed by both pinned engines (transcribe-listening-clips.py), exactly as the
+// walk-through does, so an import that passes here does not fail the walk on the same cut.
+//
+// finish runs it (minutes of CPU) and caches the result under <fast>/listening-edges/ by a key over
+// the playback bytes, the cuts and the spoken transcript; paperQaCheck only reads that cache, and a
+// stale or missing result is itself a blocking issue (re-run finish).
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { LISTENING_EDGE, LISTENING_EDGE_RULES_VERSION, judgeListeningEdges, measureHeadSpill,
+  transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
+import { projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
+
+export const LISTENING_EDGE_RESULT = 'listening-edges/result.json'
+export const LISTENING_EDGE_ENGINES = Object.freeze([['parakeet', 'parakeet'], ['whisper', 'whisper-turbo']])
+const HEAD_SECONDS = 9
+const TAIL_SECONDS = 5
+const sha256 = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+const scriptsDir = import.meta.dirname
+
+function spokenText(group) {
+  // Printed vocabulary notes and other non-spoken suffixes are not in the recording.
+  try { return projectListeningSpokenText(group).text } catch { return String(group.text ?? '') }
+}
+
+// The import's final cuts and what each must contain; null when the paper has no reviewed listening.
+export function listeningEdgeSubject(paperDir, materialization) {
+  const reviewFile = path.join(paperDir, 'listening-review-v1.json')
+  const playback = path.join(paperDir, 'materialization/listening-audio/playback.mp3')
+  if (!existsSync(reviewFile) || !existsSync(playback)) return null
+  const review = JSON.parse(readFileSync(reviewFile, 'utf8'))
+  const groups = new Map((materialization?.listening?.transcript || []).map((group) => [group.segmentId, group]))
+  const segments = (review.groups || []).filter((group) => group.decision === 'usable' && group.playback).map((group) => ({
+    segmentId: group.segmentId, questionNumbers: [...group.questionNumbers],
+    startSeconds: group.playback.startSeconds, endSeconds: group.playback.endSeconds,
+    sentences: groups.has(group.segmentId) ? transcriptSentences({ transcript: spokenText(groups.get(group.segmentId)) }) : [],
+  }))
+  if (!segments.length) return null
+  const scripts = ['transcribe-listening-clips.py', 'transcribe-listening-parakeet.py']
+    .map((name) => sha256(readFileSync(path.join(scriptsDir, name))))
+  const key = sha256(JSON.stringify({ rules: LISTENING_EDGE_RULES_VERSION, edge: LISTENING_EDGE, scripts,
+    audio: sha256(readFileSync(playback)), segments }))
+  return { key, playback, segments }
+}
+
+function wavSamples(file) {
+  const bytes = readFileSync(file)
+  const offset = bytes.indexOf('data') + 8
+  const samples = new Float32Array((bytes.length - offset) >> 1)
+  for (let i = 0; i < samples.length; i += 1) samples[i] = bytes.readInt16LE(offset + 2 * i) / 32768
+  return samples
+}
+
+function defaultTranscribe(python, engine, clips, file) {
+  execFileSync(python, [path.join(scriptsDir, 'transcribe-listening-clips.py'), '--engine', engine, clips, file],
+    { stdio: ['ignore', 'ignore', 'pipe'], timeout: 30 * 60_000 })
+  return JSON.parse(readFileSync(file, 'utf8'))
+}
+
+// Judges one cut from its clips' engine words; `samples` is the 16 kHz head clip.
+export function judgeSegmentEdges(segment, engineWords, samples) {
+  const words = Object.fromEntries(Object.entries(engineWords).map(([name, result]) =>
+    [name, { head: result[`${segment.segmentId}__head`] || [], tail: result[`${segment.segmentId}__tail`] || [] }]))
+  const first = judgeListeningEdges({ sentences: segment.sentences, engines: words, spill: null })
+  const starts = Object.values(first.firstStart).filter((value) => value !== null)
+  const gap = starts.length ? Math.min(...starts) : LISTENING_EDGE.maxFirstWordSeconds
+  const lead = LISTENING_EDGE.headLeadSeconds
+  const spill = samples ? measureHeadSpill(samples, 16000, lead, lead + Math.max(0, gap - 0.1)) : null
+  return judgeListeningEdges({ sentences: segment.sentences, engines: words, spill })
+}
+
+// Cached by subject.key; returns { key, findings: [{ segmentId, questionNumbers, startSeconds, endSeconds, ruleId, level, message, detail }] }
+// or { key, error } when clipping or an engine failed (the gate then blocks; it never passes silently).
+export function runListeningEdgeCheck(subject, { outDir, python, transcribe = defaultTranscribe, now = () => new Date() }) {
+  const resultFile = path.join(outDir, 'result.json')
+  if (existsSync(resultFile)) {
+    const cached = JSON.parse(readFileSync(resultFile, 'utf8'))
+    if (cached.key === subject.key && !cached.error) return cached
+  }
+  let result
+  try {
+    const clips = path.join(outDir, 'clips')
+    rmSync(clips, { recursive: true, force: true })
+    mkdirSync(clips, { recursive: true })
+    for (const segment of subject.segments) {
+      const head = Math.max(0, segment.startSeconds - LISTENING_EDGE.headLeadSeconds)
+      const tail = Math.max(0, segment.endSeconds - LISTENING_EDGE.tailLeadSeconds)
+      for (const [kind, from, seconds] of [['head', head, HEAD_SECONDS], ['tail', tail, TAIL_SECONDS]]) {
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', from.toFixed(3), '-t', String(seconds), '-i', subject.playback,
+          '-ac', '1', '-ar', '16000', '-sample_fmt', 's16', path.join(clips, `${segment.segmentId}__${kind}.wav`)])
+      }
+    }
+    const engines = Object.fromEntries(LISTENING_EDGE_ENGINES.map(([name, engine]) =>
+      [name, transcribe(python, engine, clips, path.join(outDir, `${name}.json`))]))
+    const findings = subject.segments.flatMap((segment) => {
+      const { segmentId, questionNumbers, startSeconds, endSeconds } = segment
+      if (!segment.sentences.length) {
+        return [{ segmentId, questionNumbers, startSeconds, endSeconds, ruleId: 'L3.last-words-not-found', level: 'candidate',
+          message: '这段没有原文稿，无法核对开头结尾', detail: null }]
+      }
+      const judged = judgeSegmentEdges(segment, engines, wavSamples(path.join(clips, `${segmentId}__head.wav`)))
+      return judged.findings.map((finding) => ({ segmentId, questionNumbers, startSeconds, endSeconds, ...finding }))
+    })
+    result = { key: subject.key, rules: LISTENING_EDGE_RULES_VERSION, checkedAt: now().toISOString(),
+      segments: subject.segments.length, findings }
+  } catch (error) {
+    result = { key: subject.key, rules: LISTENING_EDGE_RULES_VERSION, checkedAt: now().toISOString(),
+      error: String(error.stderr || error.message).slice(0, 400) }
+  }
+  mkdirSync(outDir, { recursive: true })
+  writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`)
+  return result
+}
+
+export function readListeningEdgeResult(outDir) {
+  const file = path.join(outDir, 'result.json')
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+}
