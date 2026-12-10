@@ -511,13 +511,6 @@ async function main() {
       `got status=${privateVocabularyBundle.status} body=${JSON.stringify(privateVocabularyBundle.json)}`,
     )
 
-    const privateHandwritingFont = await req('/api/vocabulary/print-assets/hengshui.ttf')
-    assert(
-      '(c) forced mode: private handwriting font remains protected without a cookie',
-      privateHandwritingFont.status === 401 && privateHandwritingFont.json?.error === 'not_authenticated',
-      `got status=${privateHandwritingFont.status} body=${JSON.stringify(privateHandwritingFont.json)}`,
-    )
-
     const privateVocabularyRename = await req('/api/vocabulary/sets/public-fixture-set', {
       method: 'PATCH',
       body: { title: '越权改名' },

@@ -460,7 +460,7 @@ try {
       }
       rec.dictPrint.focusAfterCancel = await page.evaluate(describeFocus)
       await summary.click(); await sleep(400)
-      await page.locator('.dictation-download-option > button').filter({ hasText: '衡水体练字纸' }).first().click(); await sleep(900)
+      await page.locator('.dictation-download-option > button').filter({ hasText: '衡水体字帖' }).first().click(); await sleep(900)
       rec.handwriting = { open: await page.evaluate(describeDialog) }
       await page.mouse.click(4, 4); await sleep(700)
       rec.handwriting.afterBackdropClick = await page.evaluate(describeDialog)
