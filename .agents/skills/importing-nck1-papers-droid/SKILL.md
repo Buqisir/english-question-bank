@@ -45,6 +45,13 @@ there only for papers inside a current Owner batch authorization.
 7. Production target only: `fast-import.mjs soft-publish <id>` publishes the submitted
    Candidate to staff (visible to the Owner only). If it does not answer published,
    report the operationId to the Owner and do not rerun it.
+8. `fast-import.mjs walk <id>` (batch-run does it after soft-publish) walks the staff page,
+   the four PDFs, the answers and the listening edges read-only with
+   `scripts/paper-walk/run-paper-walk.mjs`, one paper at a time. It writes
+   `walk-findings.json` (each finding's root cause and route: repair, Owner or site-wide code
+   ticket), `summary.md` and `hard-publish-walk-report.json` (the report D8 agent hard publish
+   takes). Without `EQBANK_AGENT_CLOUD_PASSWORD` it skips; run it from a cloud session then.
+   Report the summary; answer changes outside the Owner-approved rules go to the Owner.
 
 After any upstream fix, rerun with `--redo-from <step>`; authored round-2 parts are
 reused by ID, so do not redispatch workers.

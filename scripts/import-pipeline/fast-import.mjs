@@ -2252,6 +2252,43 @@ async function softPublish(ctx) {
   Boolean(previous) && previous.revisionId !== pushed.revisionId)
   say(result.status === 'owner_promotes' ? `${result.reason}。`
     : `已软发布 ${pushed.revisionId}（仅 Owner 可见，${result.versionName ?? '版本待对账'}）。公开发布由 Owner 在卷详情页转正。`)
+  if (result.status === 'owner_promotes') {
+    paperDone = true
+    return
+  }
+  say(`走查（线上只读）：fast-import.mjs walk ${ctx.paperId}`)
+  setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
+}
+
+// Owner 2026-12-10: every soft publication is walked online right after it goes live (合格标准文档
+// 「怎么跑」). Read-only, this paper only; the findings are the repair list for the next round.
+// Answer rules the Owner allowed to fix without asking (2026-12-09: grammar-fill capitals).
+const WALK_APPROVED_ANSWER_RULES = ['A1.grammar-answer-capitalized-mid-sentence']
+
+async function walkSoftPublished(ctx) {
+  if (target.local) fail('走查只对线上软发布的版本；本机预览没有这一步')
+  const published = ctx.state.steps['soft-publish']
+  const revisionId = ctx.state.data.softPublishRevisionId
+  if (!published?.finishedAt || !revisionId) fail('先 soft-publish，再走查')
+  if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
+    say('跳过走查：这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）。请在云端会话跑 fast-import.mjs walk。')
+    paperDone = true
+    return
+  }
+  const out = path.join(ctx.fast, 'walk', revisionId)
+  const result = await step(ctx, 'walk', () => run(ctx, 'walk',
+    [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(',')]),
+  ctx.state.steps.walk?.result?.revisionId !== revisionId)
+  ctx.state.steps.walk.result = { ...result, revisionId }
+  ctx.state.data.walk = { revisionId, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts,
+    findings: path.relative(root, path.join(out, 'walk-findings.json')),
+    hardPublishReport: path.relative(root, path.join(out, 'hard-publish-walk-report.json')) }
+  save(ctx)
+  const { counts } = result
+  say(result.clean
+    ? `走查通过：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。报告 ${path.relative(root, path.join(out, 'summary.md'))}`
+    : `走查不合格（挡发布 ${result.blockers} 条，排版失败 ${result.layoutFailures} 条）：返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。`
+      + `返修清单 ${path.relative(root, path.join(out, 'walk-findings.json'))}，报告 ${path.relative(root, path.join(out, 'summary.md'))}`)
   paperDone = true
 }
 
@@ -2519,7 +2556,7 @@ async function feedbackFix(ctx, args, readStatus, listeningOnly = false) {
   for (const file of ['evidence.json', '校正报告与预处理完成表.md']) archive(ctx, path.join(ctx.work, 'handoff', file))
   const qa = path.join(ctx.work, 'handoff/qa')
   if (existsSync(qa)) for (const file of readdirSync(qa).filter(file => file.startsWith('screen-tile-'))) archive(ctx, path.join(qa, file))
-  for (const step of ['push', 'screen', 'local-preview', 'local-screen', 'report', 'preprocessing-report', 'soft-publish']) delete ctx.state.steps[step]
+  for (const step of ['push', 'screen', 'local-preview', 'local-screen', 'report', 'preprocessing-report', 'soft-publish', 'walk']) delete ctx.state.steps[step]
   for (const field of ['candidateRevisionId', 'revisionId', 'localReport', 'status', 'reportedRevisionId', 'softPublishRevisionId']) delete ctx.state.data[field]
   ctx.state.data.feedbackFix = { baseRevisionId, issues, at: new Date().toISOString(),
     ...(restore ? { bundleDigest: restore.bundleDigest } : {}) }
@@ -2824,7 +2861,7 @@ export async function invalidateExplanationFigureDownstream(paperId, expectedMat
 }
 
 // asr-extra prints JSON for pipes and listening-redo has its own flow; neither writes next.json.
-const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'soft-publish', 'lecture'])
+const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'soft-publish', 'walk', 'lecture'])
 
 async function runCommand(command, paperId, args) {
   const ctx = context(paperId)
@@ -2900,10 +2937,11 @@ async function runCommandBody(ctx, command, args) {
   else if (command === 'reopen') say(JSON.stringify(await reopenLocalPreview(ctx), null, 2))
   else if (command === 'report') await report(ctx, args)
   else if (command === 'soft-publish') await softPublish(ctx)
+  else if (command === 'walk') await walkSoftPublished(ctx)
   else if (command === 'lecture') await lecture(ctx)
   else if (command === 'status') status(ctx)
   else if (command === 'asr-extra') await asrExtra(ctx, args)
-  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|soft-publish|lecture|status|asr-extra> <paperId> …')
+  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|soft-publish|walk|lecture|status|asr-extra> <paperId> …')
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try {
