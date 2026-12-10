@@ -8,7 +8,7 @@
  * - 整句（sentence，窄屏一律用它）：整句换行显示，关键词加粗。
  * 出处标签是一个链接，点了回到卷子并标出这个词。
  */
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ButtonLink } from './Button'
 import './sourceLine.css'
 
@@ -26,6 +26,41 @@ export type SourceLineProps = {
   lang?: string
   /** 出处后面的操作或小字，比如「本篇 3 处」、加入草稿卷键。 */
   actions?: ReactNode
+}
+
+/**
+ * 对齐摆法左边那截：放不下时从前面按整词去掉，前面加「…」，不在词中间切开（规划线程 2026-12-10 截图里的「c entre」）。
+ * 量的是真实宽度（字号、栏宽都会变），栏宽变了重新量。
+ */
+function FitBefore({ text, active }: { text: string; active: boolean }) {
+  const outerRef = useRef<HTMLSpanElement | null>(null)
+  const innerRef = useRef<HTMLSpanElement | null>(null)
+  useLayoutEffect(() => {
+    const outer = outerRef.current
+    const inner = innerRef.current
+    if (!outer || !inner) return undefined
+    const fit = () => {
+      inner.textContent = text
+      if (!active || inner.offsetWidth <= outer.clientWidth) return
+      // 词的起点（空白之后）。二分找能放下的最靠前的一个。
+      const starts: number[] = []
+      for (let i = 1; i < text.length; i += 1) if (/\s/.test(text[i - 1]) && !/\s/.test(text[i])) starts.push(i)
+      let lo = 0
+      let hi = starts.length - 1
+      let best = starts.length ? starts[starts.length - 1] : text.length
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1
+        inner.textContent = `…${text.slice(starts[mid])}`
+        if (inner.offsetWidth <= outer.clientWidth) { best = starts[mid]; hi = mid - 1 } else lo = mid + 1
+      }
+      inner.textContent = best < text.length ? `…${text.slice(best)}` : '…'
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(outer)
+    return () => observer.disconnect()
+  }, [text, active])
+  return <span ref={outerRef} className="eqb-source-line-before"><span ref={innerRef} /></span>
 }
 
 export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang = 'en', actions }: SourceLineProps) {
@@ -51,7 +86,7 @@ export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang
             if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(!open) }
           },
         } : {})}>
-        <span className="eqb-source-line-before"><span>{before}</span></span>
+        <FitBefore text={before} active={kwic} />
         {match && <strong>{match}</strong>}
         <span className="eqb-source-line-after">{after}</span>
       </p>

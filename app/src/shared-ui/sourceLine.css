@@ -37,7 +37,7 @@
 .eqb-source-line[data-layout='kwic'] .eqb-source-line-text {
   display: grid;
   /* 左截定宽，关键词的起点在每行同一处（KWIC 对齐的是关键词的头，不是居中）。 */
-  grid-template-columns: minmax(0, 42%) auto minmax(0, 1fr);
+  grid-template-columns: 42% auto minmax(0, 1fr);
   white-space: nowrap;
 }
 
@@ -45,7 +45,6 @@
   display: flex;
   justify-content: flex-end;
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 24px);
 }
 
 .eqb-source-line[data-layout='kwic'] .eqb-source-line-before > span { flex: none; }
