@@ -6,7 +6,8 @@
 //   3. 键盘 → ← ↑ 换句、回句首；R 循环 关→3 遍→5 遍→一直→关；焦点在输入框时键不生效；
 //   4. 句末停：播到本句末尾自己停；
 //   5. 语速、连读层开关记在本机；
-//   6. 转折否定词加粗；没有连读标注的卷不出图例。
+//   6. 转折否定词加粗；没有连读标注的卷不出图例；
+//   7. 苹果 WebKit 上句子提前 0.2 秒起播（Safari 跳转后开头约 0.15–0.18 秒听不到），高亮和句末停不受影响。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -90,7 +91,7 @@ try {
   const pageErrors = []
   page.on('pageerror', error => pageErrors.push(String(error)))
   let marksServed = true
-  await page.route('**/paper-assets/**', route => {
+  const serveAudio = route => {
     const range = route.request().headers().range
     const [, a, b] = /bytes=(\d+)-(\d*)/.exec(range || 'bytes=0-') || []
     const start = Number(a || 0)
@@ -98,8 +99,8 @@ try {
     return route.fulfill({ status: 206, body: WAV.subarray(start, end + 1), headers: {
       'content-type': 'audio/wav', 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${WAV.length}`,
     } })
-  })
-  await page.route('**/api/**', route => {
+  }
+  const serveApi = route => {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 'student', username: '演示学生', role: 'student' } } })
     if (pathname === '/api/listening-notebooks/nb-fixture') return route.fulfill({ json: notebook })
@@ -108,11 +109,13 @@ try {
       ? route.fulfill({ json: { paperId: 'paper-fixture', segments: { [segmentId]: { sentences: connected } } } })
       : route.fulfill({ json: { paperId: 'paper-fixture', segments: {} } })
     return route.fulfill({ status: 404, json: {} })
-  })
-  const openReview = async () => {
-    await page.goto(`http://127.0.0.1:${port}/?view=listening-notebook&notebookId=nb-fixture`)
-    await page.getByRole('button', { name: /不作答/ }).click()
-    await page.locator('.listening-follow-line').first().waitFor()
+  }
+  await page.route('**/paper-assets/**', serveAudio)
+  await page.route('**/api/**', serveApi)
+  const openReview = async (target = page) => {
+    await target.goto(`http://127.0.0.1:${port}/?view=listening-notebook&notebookId=nb-fixture`)
+    await target.getByRole('button', { name: /不作答/ }).click()
+    await target.locator('.listening-follow-line').first().waitFor()
   }
   await openReview()
   await page.locator('.ts-legend').waitFor()
@@ -204,6 +207,27 @@ try {
   await page.waitForTimeout(300)
   assert.equal(await page.locator('.ts-legend, .ts-cs').count(), 0, 'no marks, no legend')
   assert.equal(await page.locator('.ts-cue').count(), 2, 'cue words still show')
+
+  // 7. 苹果 WebKit（用 iPhone Safari 的 UA 模拟）：句子提前 0.2 秒起播，句首不被吞；
+  //    提前的这一小截仍算这一句（高亮不先落到上一句，上一句的句末停不抢），句末停照旧停在本句末尾。
+  marksServed = true
+  const safari = await browser.newContext({ viewport: { width: 1440, height: 900 },
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1' })
+  const ios = await safari.newPage()
+  ios.on('pageerror', error => pageErrors.push(String(error)))
+  await ios.route('**/paper-assets/**', serveAudio)
+  await ios.route('**/api/**', serveApi)
+  await openReview(ios)
+  await ios.getByRole('button', { name: '句末停' }).click()
+  await ios.locator('.listening-follow-play').nth(3).click()
+  const lead = await ios.evaluate(() => document.querySelector('audio').currentTime)
+  assert.ok(lead > 5.7 && lead < 5.9, `WebKit starts a sentence 0.2 s early (seeked to ${lead.toFixed(2)} s)`)
+  assert.equal(await ios.evaluate(() => [...document.querySelectorAll('.listening-follow-line')]
+    .findIndex(row => row.getAttribute('aria-current') === 'true')), 3, 'the lead-in still highlights the chosen sentence')
+  await ios.waitForFunction(() => document.querySelector('audio').paused, null, { timeout: 5000 })
+  const iosStop = await ios.evaluate(() => document.querySelector('audio').currentTime)
+  assert.ok(iosStop >= 7.85 && iosStop < 8.1, `the lead-in does not trigger the previous sentence's auto-stop (${iosStop.toFixed(2)} s)`)
+  await safari.close()
 
   assert.deepEqual(pageErrors, [], 'page has no runtime errors')
   console.log('listening precision checks passed')

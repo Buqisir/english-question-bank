@@ -218,7 +218,9 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       const time = rollback ? lastAudioTime! : reportedTime
       lastAudioTime = time
       const repeating = time + 0.025 >= repeatStart
+      const leading = controller.leadIndex(time)
       const index = target >= 0 ? target
+        : leading >= 0 && sentences[leading] ? leading
         : sentences.findLastIndex((sentence) => sentenceStart(sentence, repeating) <= time + 0.025)
       if (index < 0 || !follows.current) {
         pending = null

@@ -12,13 +12,34 @@
  */
 import { useCallback, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
-import { listeningPlayerSeekEvent, listeningPlayerSwitchEvent, playListeningAudio } from './ListeningSegmentPlayer'
+import { listeningAudioRange, listeningPlayerSeekEvent, listeningPlayerSwitchEvent, playListeningAudio } from './ListeningSegmentPlayer'
 
 export const LOOP_STEPS = [0, 3, 5, Infinity] as const
 const AUTO_STOP_KEY = 'eqb-listening-autostop-v1'
 const EDGE = 0.025
 const CLIP_MIN_SECONDS = 0.7
 const CLIP_PAD_SECONDS = 0.12
+/**
+ * 苹果 WebKit（iPhone/iPad 上所有浏览器、Mac Safari）跳到某秒起播时，开头约 0.15–0.18 秒听不到
+ * （Owner iPhone Safari 实测 6 次：平均晚 150 ms，最多 184 ms；Chromium 平均 26 ms）。
+ * 句子从句首起播时在这些浏览器上提前一点，句首不被吞；只挪起点，句末停、循环终点不变。
+ */
+const WEBKIT_LEAD_SECONDS = 0.2
+
+function isAppleWebKit() {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent
+  if (/(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(ua)) return true
+  return /AppleWebKit\//.test(ua) && !/(Chrome|Chromium|Edg|OPR|Android)\//.test(ua) && !/Android/.test(ua)
+}
+
+export function sentenceLeadSeconds() { return isAppleWebKit() ? WEBKIT_LEAD_SECONDS : 0 }
+
+/** 从 seconds（句首）起播时实际该跳到的秒：减去提前量，但不退出本段材料的起点、不到 0 之前。 */
+export function leadInSeconds(audio: HTMLAudioElement, seconds: number, lead = sentenceLeadSeconds()) {
+  const floor = Math.min(seconds, listeningAudioRange(audio)?.startSeconds ?? 0)
+  return Math.max(0, floor, seconds - lead)
+}
 
 export type SentenceLoop = { index: number; repeating: boolean; total: number; played: number }
 export type SentencePlaybackState = {
@@ -43,6 +64,9 @@ export class SentencePlayback {
   private stoppedAt = -1
   /** 自己改 currentTime 时不当成用户拖进度。 */
   private ownSeek = false
+  /** 提前起播时，到句首之前仍算这一句（不让上一句的句末停、高亮抢走）。 */
+  private lead: { index: number; until: number } | null = null
+  private readonly leadSeconds = sentenceLeadSeconds()
 
   constructor(audio: HTMLAudioElement) {
     this.audio = audio
@@ -92,6 +116,31 @@ export class SentencePlayback {
     this.audio.currentTime = seconds
   }
 
+  /** 跳到第 index 句句首（WebKit 上提前一点起播）。 */
+  private seekSentence(index: number, repeating: boolean) {
+    const start = this.sentenceStart(index, repeating)
+    this.seekWithLead(start, index)
+  }
+
+  /** 从某句句首（seconds）开始播：WebKit 上提前一点，提前的这截仍算那一句。听原句等外部跳转也走这里。 */
+  seekWithLead(seconds: number, index = this.indexAt(seconds)) {
+    this.lead = this.leadSeconds > 0 ? { index, until: seconds } : null
+    this.seek(leadInSeconds(this.audio, seconds, this.leadSeconds))
+  }
+
+  /** 此刻算第几句：提前起播还没到句首时，算要去的那一句。 */
+  private here() {
+    const time = this.audio.currentTime
+    const lead = this.leadIndex(time)
+    return lead >= 0 ? lead : this.indexAt(time)
+  }
+
+  /** 提前起播、还没到句首时要去的那一句；不在这段里给 -1。跟读原文用它让高亮不先落到上一句。 */
+  leadIndex(time = this.audio.currentTime) {
+    const lead = this.lead
+    return lead && time < lead.until - EDGE && time >= lead.until - this.leadSeconds - 0.5 ? lead.index : -1
+  }
+
   private async start() {
     try { await playListeningAudio(this.audio) } catch (reason) {
       if (!(reason instanceof DOMException && ['AbortError', 'NotAllowedError'].includes(reason.name))) throw reason
@@ -104,15 +153,15 @@ export class SentencePlayback {
     const repeating = this.isRepeating()
     this.stoppedAt = -1
     const loop = this.state.loop && { ...this.state.loop, index, repeating, played: 0 }
-    this.seek(this.sentenceStart(index, repeating))
+    this.seekSentence(index, repeating)
     this.set({ loop, clip: null, current: index })
     return this.start()
   }
 
-  restart() { return this.play(Math.max(0, this.indexAt(this.audio.currentTime))) }
-  previous() { return this.play(Math.max(0, this.indexAt(this.audio.currentTime) - 1)) }
+  restart() { return this.play(Math.max(0, this.here())) }
+  previous() { return this.play(Math.max(0, this.here() - 1)) }
   next() {
-    const index = this.indexAt(this.audio.currentTime)
+    const index = this.here()
     return this.play(Math.min(this.sentences.length - 1, index + 1))
   }
 
@@ -121,10 +170,10 @@ export class SentencePlayback {
     const total = this.state.loop?.total ?? 0
     const nextTotal = steps[(steps.indexOf(total) + 1) % steps.length] ?? 0
     if (!nextTotal) { this.stopLoop(); return }
-    const index = Math.max(0, this.state.loop?.index ?? this.indexAt(this.audio.currentTime))
-    const repeating = this.state.loop?.repeating ?? this.isRepeating()
+    const index = Math.max(0, this.state.loop?.index ?? this.here())
+    const repeating = this.state.loop?.repeating ?? this.isRepeating(Math.max(this.audio.currentTime, this.lead?.until ?? 0))
     const { start, end } = this.pass(index, repeating)
-    if (this.audio.currentTime < start - EDGE || this.audio.currentTime >= end) this.seek(start)
+    if (this.audio.currentTime < start - this.leadSeconds - EDGE || this.audio.currentTime >= end) this.seekSentence(index, repeating)
     this.set({ loop: { index, repeating, total: nextTotal, played: this.state.loop?.played ?? 0 }, current: index })
   }
 
@@ -135,7 +184,7 @@ export class SentencePlayback {
   toggleAutoStop() {
     const autoStop = !this.state.autoStop
     try { window.localStorage.setItem(AUTO_STOP_KEY, autoStop ? '1' : '0') } catch { /* 只在本次有效。 */ }
-    this.stoppedAt = autoStop ? this.indexAt(this.audio.currentTime) : -1
+    this.stoppedAt = autoStop ? this.here() : -1
     this.set({ autoStop })
   }
 
@@ -143,7 +192,7 @@ export class SentencePlayback {
   playClip(start: number, end: number) {
     const middle = (start + end) / 2
     const half = Math.max(CLIP_MIN_SECONDS, end - start + 2 * CLIP_PAD_SECONDS) / 2
-    const clip = { start: Math.max(0, middle - half), end: middle + half }
+    const clip = { start: leadInSeconds(this.audio, Math.max(0, middle - half), this.leadSeconds), end: middle + half }
     this.seek(clip.start)
     this.set({ clip })
     return this.start()
@@ -168,6 +217,7 @@ export class SentencePlayback {
 
   private onSeeked = () => {
     if (this.ownSeek) { this.ownSeek = false; return }
+    this.lead = null
     this.stoppedAt = -1
   }
 
@@ -181,7 +231,7 @@ export class SentencePlayback {
     this.stoppedAt = -1
     if (!loop || !this.sentences[loop.index]) return
     const { start, end } = this.pass(loop.index, loop.repeating)
-    if (time < start - EDGE || time >= end) this.stopLoop()
+    if (time < start - this.leadSeconds - EDGE || time >= end) this.stopLoop()
   }
 
   private enforce() {
@@ -196,7 +246,7 @@ export class SentencePlayback {
       return
     }
     if (loop && this.sentences[loop.index]) {
-      const { start, end } = this.pass(loop.index, loop.repeating)
+      const { end } = this.pass(loop.index, loop.repeating)
       if (time >= end && !this.audio.seeking) {
         const played = loop.played + 1
         if (played >= loop.total) {
@@ -204,15 +254,16 @@ export class SentencePlayback {
           this.stoppedAt = loop.index
           this.set({ loop: null })
         } else {
-          this.seek(start)
+          this.seekSentence(loop.index, loop.repeating)
           this.set({ loop: { ...loop, played } })
         }
       }
       if (this.state.current !== loop.index) this.set({ current: loop.index })
       return
     }
-    const index = this.indexAt(time)
+    const index = this.here()
     if (index !== this.state.current) this.set({ current: index })
+    if (this.lead && time >= this.lead.until - EDGE) this.lead = null
     if (autoStop && index >= 0 && index !== this.stoppedAt && time >= this.pass(index, this.isRepeating(time)).end - EDGE) {
       this.stoppedAt = index
       this.audio.pause()

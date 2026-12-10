@@ -30,6 +30,9 @@ export const listeningPlayerSwitchEvent = 'listening-player-switch'
 
 const audioRanges = new WeakMap<HTMLAudioElement, Pick<Props, 'startSeconds' | 'endSeconds' | 'label' | 'marks'>>()
 
+/** 这个 audio 当前播放条的起止秒（没登记给 undefined）。 */
+export function listeningAudioRange(audio: HTMLAudioElement) { return audioRanges.get(audio) }
+
 export function playListeningAudio(audio: HTMLAudioElement) {
   const range = audioRanges.get(audio)
   if (audio.error) audio.load()

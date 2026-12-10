@@ -10,6 +10,7 @@ import {
   type DictationMode, type DictationResult,
 } from '../../../../shared/listening-rec/dictation.mjs'
 import { playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
+import { leadInSeconds } from '../paper-browse/sentencePlayback'
 import type { DictationCauseInfo, DictationSave } from './api'
 
 /**
@@ -55,7 +56,7 @@ function playClip(audio: HTMLAudioElement, { start, end }: { start: number; end:
     check()
     if (!done) frame = requestAnimationFrame(watch)
   }
-  audio.currentTime = start
+  audio.currentTime = leadInSeconds(audio, start)
   audio.defaultPlaybackRate = rate
   audio.playbackRate = rate
   audio.addEventListener('pause', stop)

@@ -3,6 +3,7 @@ import type { DockedSheetSnap } from '../../shared-ui/DockedSheet'
 import { Notice } from '../../shared-ui/Notice'
 import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-browse/listeningEvidence'
 import { ListeningSegmentPlayer, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
+import { sentencePlayback } from '../paper-browse/sentencePlayback'
 import { materialHeading, type AnswerState, type MaterialEntry, type UnlockAnswers } from './practiceUnits'
 import type { SimilarSeed } from './SimilarPractice'
 import { MaterialAnswerView } from './MaterialAnswerView'
@@ -29,7 +30,7 @@ const WIDE = '(min-width: 900px)'
 
 /** 从某一秒开始播，并告诉跟读原文这是一次跳转（它会重新跟上并滚过去）。 */
 function playFrom(audio: HTMLAudioElement, seconds: number) {
-  audio.currentTime = seconds
+  sentencePlayback(audio).seekWithLead(seconds)
   audio.dispatchEvent(new Event(listeningPlayerSeekEvent))
   return playListeningAudio(audio)
 }
