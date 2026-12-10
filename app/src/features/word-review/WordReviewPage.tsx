@@ -38,9 +38,9 @@ const LANG_LABEL: Record<GlossLang, string> = {
 /** 复习页界面文字：默认中文；Owner 若同意「复习页跟随释义语言」，学生选越南语时这几行也换成越南语。 */
 const UI = {
   zh: { back: '生词本', done: '完成', flip: '看释义', flipCloze: '看答案', again: '忘了', good: '记得', origin: '回原卷看这一句',
-    doneTitle: (n: number) => `今天的 ${n} 张复习完了`, tomorrow: '明天', backToNotebook: '回生词本', space: '空格' },
+    doneTitle: (n: number) => `今天的 ${n} 张复习完了`, tomorrow: '明天', backToNotebook: '回生词本', space: '空格', inSentence: '本句' },
   vi: { back: 'Sổ từ', done: 'Xong', flip: 'Xem nghĩa', flipCloze: 'Xem đáp án', again: 'Quên', good: 'Nhớ', origin: 'Xem câu này trong đề',
-    doneTitle: (n: number) => `Đã ôn xong ${n} thẻ hôm nay`, tomorrow: 'Ngày mai', backToNotebook: 'Về sổ từ', space: 'Space' },
+    doneTitle: (n: number) => `Đã ôn xong ${n} thẻ hôm nay`, tomorrow: 'Ngày mai', backToNotebook: 'Về sổ từ', space: 'Space', inSentence: 'Trong câu' },
 }
 type UiLang = keyof typeof UI
 
@@ -73,7 +73,7 @@ export function WordReviewPage({
   index,
   flipped: initialFlipped = false,
   lang,
-  showChinese = true,
+  showChinese = false,
   done = false,
   uiLang = 'zh',
   onBack,
@@ -159,6 +159,8 @@ export function WordReviewPage({
               <div className="word-review-back">
                 <div className="word-review-head">
                   <span className="word-review-headword" lang="en">{card.headword}</span>
+                  {card.sentence.slice(card.target.start, card.target.end).toLowerCase() !== card.headword.toLowerCase()
+                    ? <span className="word-review-form" lang="en">{t.inSentence} {card.sentence.slice(card.target.start, card.target.end)}</span> : null}
                   <Button tone="subtle" size="sm" icon={<Volume size={14} />} aria-label={`朗读 ${card.headword}`}>
                     <span lang="en-fonipa">{card.ipa}</span>
                   </Button>
@@ -170,7 +172,7 @@ export function WordReviewPage({
                 </p>
                 {lang !== 'en' && card.glosses.en && gloss.lang !== 'en'
                   ? <p className="word-review-gloss-en" lang="en">{card.glosses.en}</p> : null}
-                {showChinese && lang !== 'zh-Hans' && card.glosses['zh-Hans']
+                {showChinese && lang !== 'zh-Hans' && gloss.lang !== 'zh-Hans' && card.glosses['zh-Hans']
                   ? <p className="word-review-gloss-zh" lang="zh-Hans">{card.glosses['zh-Hans']}</p> : null}
                 <a className="word-review-origin" href="#origin">{t.origin}<ChevronRight size={14} /></a>
               </div>

@@ -63,7 +63,7 @@ createRoot(document.getElementById('root')!).render(
       flipped={state === 'back'}
       done={state === 'done'}
       lang={lang}
-      showChinese={params.get('zh') !== '0'}
+      showChinese={params.get('zh') === '1'}
       uiLang={params.get('ui') === 'vi' ? 'vi' : 'zh'}
     />
   </StrictMode>,

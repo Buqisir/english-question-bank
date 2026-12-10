@@ -14,7 +14,6 @@ export const SCHEDULER_PARAMS = Object.freeze({
 })
 // 认读卡稳定度到这个天数后，下一次改出填空卡。
 export const CLOZE_STABILITY_DAYS = 21
-const DUE_LIMIT = 100
 const RATINGS = { again: Rating.Again, good: Rating.Good }
 const GLOSS_LANGS = new Set(['zh-Hans', 'en', 'vi', 'id', 'es', 'th', 'ms', 'fil'])
 const MAX_ANSWERS = 200
@@ -108,10 +107,10 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
 
   function readPrefs(store, userId, learner) {
     const row = store.prefs(userId, learner)
-    if (!row) return { glossLangs: ['zh-Hans'], dailyNew: 15, autoFromNotebook: true }
+    if (!row) return { glossLangs: ['zh-Hans'], dailyNew: 15, dailyReviewMax: 100, autoFromNotebook: true }
     let glossLangs = ['zh-Hans']
     try { glossLangs = JSON.parse(row.gloss_langs) } catch { /* 默认中文 */ }
-    return { glossLangs, dailyNew: row.daily_new, autoFromNotebook: Boolean(row.auto_from_notebook) }
+    return { glossLangs, dailyNew: row.daily_new, dailyReviewMax: row.daily_review_max, autoFromNotebook: Boolean(row.auto_from_notebook) }
   }
 
   /** 生词本里每一处原句一张卡：缺的补上，生词本里删掉的跟着删。 */
@@ -192,8 +191,9 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
         syncNotebook(store, db, userId, prefs, nowIso)
-        const due = store.dueCards(userId, learner, nowIso, DUE_LIMIT)
-        const startedToday = store.newCardsStartedSince(userId, learner, startOfLocalDay(at, timeZone))
+        const dayStart = startOfLocalDay(at, timeZone)
+        const due = store.dueCards(userId, learner, nowIso, Math.max(0, prefs.dailyReviewMax - store.reviewsSince(userId, learner, dayStart)))
+        const startedToday = store.newCardsStartedSince(userId, learner, dayStart)
         const fresh = store.newCards(userId, learner, Math.max(0, prefs.dailyNew - startedToday))
         return {
           asOf: nowIso,
@@ -277,11 +277,13 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
       const learner = parseLearner(body?.learner)
       const glossLangs = Array.isArray(body?.glossLangs) ? [...new Set(body.glossLangs.map(String))] : null
       const dailyNew = Number(body?.dailyNew)
+      const dailyReviewMax = body?.dailyReviewMax == null ? 100 : Number(body.dailyReviewMax)
       if (!glossLangs || glossLangs.length === 0 || glossLangs.length > 2 || !glossLangs.every((lang) => GLOSS_LANGS.has(lang))
-        || !Number.isInteger(dailyNew) || dailyNew < 0 || dailyNew > 100 || typeof body?.autoFromNotebook !== 'boolean') {
+        || !Number.isInteger(dailyNew) || dailyNew < 0 || dailyNew > 100
+        || !Number.isInteger(dailyReviewMax) || dailyReviewMax < 10 || dailyReviewMax > 500 || typeof body?.autoFromNotebook !== 'boolean') {
         throw fail('WORD_REVIEW_PREFS_INVALID', '复习设置不正确')
       }
-      const prefs = { glossLangs, dailyNew, autoFromNotebook: body.autoFromNotebook }
+      const prefs = { glossLangs, dailyNew, dailyReviewMax, autoFromNotebook: body.autoFromNotebook }
       return withStore((store) => {
         store.savePrefs(userId, learner, prefs, clock().toISOString())
         return prefs

@@ -253,3 +253,8 @@
   box-shadow: inset 0 0 0 1px var(--eqb-color-border-strong);
   color: var(--eqb-color-text);
 }
+
+.word-review-form {
+  font-size: var(--eqb-font-size-sm);
+  color: var(--eqb-color-text-muted);
+}

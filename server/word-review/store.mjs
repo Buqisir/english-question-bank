@@ -58,6 +58,7 @@ export const WORD_REVIEW_SHAPE = `
     learner TEXT NOT NULL,
     gloss_langs TEXT NOT NULL DEFAULT '["zh-Hans"]',
     daily_new INTEGER NOT NULL DEFAULT 15 CHECK (daily_new BETWEEN 0 AND 100),
+    daily_review_max INTEGER NOT NULL DEFAULT 100 CHECK (daily_review_max BETWEEN 10 AND 500),
     auto_from_notebook INTEGER NOT NULL DEFAULT 1 CHECK (auto_from_notebook IN (0, 1)),
     updated_at TEXT NOT NULL,
     PRIMARY KEY (user_id, learner)
@@ -136,6 +137,12 @@ export function createWordReviewStore(db) {
         WHERE l.user_id = ? AND c.learner = ? AND l.state_before = 0 AND l.reviewed_at >= ?
       `).get(userId, learner, sinceIso).n
     },
+    reviewsSince(userId, learner, sinceIso) {
+      return db.prepare(`
+        SELECT COUNT(*) AS n FROM word_review_log l JOIN word_review_cards c ON c.id = l.card_id
+        WHERE l.user_id = ? AND c.learner = ? AND l.state_before != 0 AND l.reviewed_at >= ?
+      `).get(userId, learner, sinceIso).n
+    },
     counts(userId, learner, untilIso) {
       return db.prepare(`
         SELECT
@@ -167,12 +174,12 @@ export function createWordReviewStore(db) {
     },
     savePrefs(userId, learner, prefs, nowIso) {
       db.prepare(`
-        INSERT INTO word_review_prefs (user_id, learner, gloss_langs, daily_new, auto_from_notebook, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO word_review_prefs (user_id, learner, gloss_langs, daily_new, daily_review_max, auto_from_notebook, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (user_id, learner) DO UPDATE SET
-          gloss_langs = excluded.gloss_langs, daily_new = excluded.daily_new,
+          gloss_langs = excluded.gloss_langs, daily_new = excluded.daily_new, daily_review_max = excluded.daily_review_max,
           auto_from_notebook = excluded.auto_from_notebook, updated_at = excluded.updated_at
-      `).run(userId, learner, JSON.stringify(prefs.glossLangs), prefs.dailyNew, prefs.autoFromNotebook ? 1 : 0, nowIso)
+      `).run(userId, learner, JSON.stringify(prefs.glossLangs), prefs.dailyNew, prefs.dailyReviewMax, prefs.autoFromNotebook ? 1 : 0, nowIso)
     },
   }
 }

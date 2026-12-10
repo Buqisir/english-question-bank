@@ -112,6 +112,7 @@ check('unsupported learners are refused', throwsCode(() => runtime.queue('u1', {
 check('bad answers are refused', throwsCode(() => runtime.answer('u1', { answers: [{ clientMutationId: 'x', cardId: 'y', rating: 'easy' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
 check('prefs accept at most two known gloss languages',
   runtime.savePrefs('u1', { glossLangs: ['vi', 'zh-Hans'], dailyNew: 10, autoFromNotebook: true }).dailyNew === 10
+  && throwsCode(() => runtime.savePrefs('u1', { glossLangs: ['vi'], dailyNew: 10, dailyReviewMax: 5, autoFromNotebook: true }), 'WORD_REVIEW_PREFS_INVALID')
   && throwsCode(() => runtime.savePrefs('u1', { glossLangs: ['xx'], dailyNew: 10, autoFromNotebook: true }), 'WORD_REVIEW_PREFS_INVALID')
   && throwsCode(() => runtime.savePrefs('u1', { glossLangs: ['vi', 'id', 'es'], dailyNew: 10, autoFromNotebook: true }), 'WORD_REVIEW_PREFS_INVALID'))
 check('turning auto-add off stops new cards from the notebook', (() => {
