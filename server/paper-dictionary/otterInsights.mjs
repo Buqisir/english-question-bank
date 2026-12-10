@@ -183,6 +183,15 @@ export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60
     lexicon?.version, DIFFICULTY_BANDS.version, minTokens].join('|')
   const statement = db.prepare(paperStateSql)
   let computed = 0
+  // 量单次阻塞（两次让出之间的同步时间），写进结果供服务日志看。
+  const startedAt = performance.now()
+  let lastYield = startedAt
+  let worstSliceMs = 0
+  const yieldNow = async () => {
+    worstSliceMs = Math.max(worstSliceMs, performance.now() - lastYield)
+    await pause()
+    lastYield = performance.now()
+  }
   for (const paper of statement.all()) {
     const key = keyOf(paper)
     if (cache.get(paper.paper_id)?.key === key) continue
@@ -190,13 +199,13 @@ export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60
     let sliceStart = performance.now()
     let step = steps.next()
     while (!step.done) {
-      if (performance.now() - sliceStart > SLICE_MS) { await pause(); sliceStart = performance.now() }
+      if (performance.now() - sliceStart > SLICE_MS) { await yieldNow(); sliceStart = performance.now() }
       step = steps.next()
     }
     const passages = step.value?.passages ?? []
     cache.set(paper.paper_id, { key, groups: passages.filter(passage => passage.band).map(({ groupId, coverage, band }) => ({ groupId, coverage, band })) })
     computed++
-    await pause()
+    await yieldNow()
   }
   // 同步收尾：按此刻的卷表核对键和可见性，再拼结果；撤掉的卷清出缓存。
   const current = new Map(statement.all().map(paper => [paper.paper_id, paper]))
@@ -207,7 +216,9 @@ export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60
     if (!viewer?.staff && paper.visibility !== 'public') continue
     for (const { groupId, coverage, band } of entry.groups) groups[groupId] = { coverage, band }
   }
-  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, computed, groups }
+  worstSliceMs = Math.max(worstSliceMs, performance.now() - lastYield)
+  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, computed,
+    timing: { ms: Math.round(performance.now() - startedAt), worstSliceMs: Math.round(worstSliceMs) }, groups }
 }
 
 /** 用真题重新算四分位分界线（补录后跑一次，结果写回 DIFFICULTY_BANDS 并换版本号）。 */
