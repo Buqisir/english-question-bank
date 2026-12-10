@@ -16,6 +16,8 @@ export type CopybookSource =
     groupId: string | null
     part: CopybookSourcePart
     fingerprint: string | null
+    /** Which material of the group (passage, filled, transcript:<segment>, essay:<kind>, material, starter:<n>); null on 1 期 blocks. */
+    anchor?: string | null
     label: string
   }
 

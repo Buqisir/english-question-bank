@@ -16,3 +16,5 @@ export declare function questionFingerprint(question: {
 }): string
 export declare function stripSpeakerLabels(text: string): string
 export declare function sentenceFingerprint(en: string): string
+/** 整段正文的指纹（字帖按整篇绑定题库原文用）；规范化后为空时是 null。 */
+export declare function passageFingerprint(text: string): string | null

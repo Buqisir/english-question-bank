@@ -10,12 +10,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { ArrowDown, ArrowUp, Check, Printer, Trash } from '../../icons'
 import { shortPaperName } from '../../concierge/paperShortName.ts'
+import { sortByPaperOrder } from '../../domain/groupDisplayName.ts'
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
 import { TextAreaField, TextField } from '../../shared-ui/Field.tsx'
+import { Notice } from '../../shared-ui/Notice.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
 import { fetchQuestionGroups } from '../../services/questionGroups.ts'
@@ -30,7 +32,10 @@ import { COPYBOOK_FONTS } from '../../../../shared/copybook/copybookFonts.mjs'
 import {
   WorkshopConflictError, createCopybookDocument, downloadCopybookPdf, fetchCopybookDocument, saveCopybookDocument,
 } from '../../services/copybook.ts'
-import { fetchPaperMaterials, type CopybookMaterial } from './copybookBankMaterials.ts'
+import {
+  blockFieldsFromPreset, fetchPaperMaterials, freshPresetFor, primaryMaterials,
+  type CopybookMaterial, type CopybookMaterialPreset,
+} from './copybookBankMaterials.ts'
 import { CopybookPaper } from './CopybookPaper.tsx'
 import './copybookEditor.css'
 
@@ -82,23 +87,37 @@ function useNarrow() {
 
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 
+/** 「⋯ 做成字帖」 opens the editor with where it came from: a paper, and maybe one group of it. */
+export type CopybookSourcePreset = { paperId: string; groupId: string | null }
+
+/** At most this many papers are read to check a saved copybook's sources (one slice each). */
+const SOURCE_CHECK_PAPERS = 6
+
+type StaleBlock = { blockId: string; fields: Partial<CopybookBlock> }
+
 export type CopybookEditorPageProps = {
   documentId: string | null
+  /** From a group or paper page; used once, for a new copybook only. */
+  sourcePreset?: CopybookSourcePreset | null
+  /** The preset has been used: the address should drop it. */
+  onSourcePresetUsed?: () => void
   shellNav: AppTopbarNav
   onBack: () => void
   /** A new document got its id: the address should carry it from now on. */
   onDocumentCreated: (documentId: string) => void
 }
 
-export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCreated }: CopybookEditorPageProps) {
+export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePresetUsed, shellNav, onBack, onDocumentCreated }: CopybookEditorPageProps) {
+  // A preset only starts a new copybook; an open saved one ignores it.
+  const preset = documentId ? null : sourcePreset
   const [recipe, setRecipe] = useState<CopybookRecipe>(() => defaultCopybookRecipe())
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'missing' | 'failed'>(documentId ? 'loading' : 'ready')
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [toast, setToast] = useState<{ message: string; kind: 'success' | 'info' | 'error'; token: number } | null>(null)
   const [printing, setPrinting] = useState(false)
-  const [sheetSnap, setSheetSnap] = useState<DockedSheetSnap>('peek')
-  const [sheetPanel, setSheetPanel] = useState<'style' | 'source'>('style')
+  const [sheetSnap, setSheetSnap] = useState<DockedSheetSnap>(preset && !preset.groupId ? 'half' : 'peek')
+  const [sheetPanel, setSheetPanel] = useState<'style' | 'source'>(preset ? 'source' : 'style')
   const narrow = useNarrow()
   const savedDoc = useRef<{ id: string; revision: number } | null>(null)
   const latest = useRef(recipe)
@@ -131,6 +150,40 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     })
     return () => { cancelled = true }
   }, [documentId])
+
+  // 原文已更新: a saved copybook made from the question bank reads each of its
+  // papers once (one slice for the groups it uses, at most SOURCE_CHECK_PAPERS
+  // papers) and compares each block's body fingerprint with the paper as it is
+  // now. Blocks whose paper was repaired can be swapped to the new text in one
+  // click; their layout stays. Nothing is checked for new copybooks.
+  const [stale, setStale] = useState<StaleBlock[]>([])
+  const checkedDocument = useRef<string | null>(null)
+  useEffect(() => {
+    if (loadState !== 'ready' || !savedDoc.current || checkedDocument.current === savedDoc.current.id || !savedRecipe.current) return
+    checkedDocument.current = savedDoc.current.id
+    const byPaper = new Map<string, CopybookBlock[]>()
+    for (const block of savedRecipe.current.blocks) {
+      const source = block.source
+      if (source.kind !== 'bank' || !source.paperId || !source.groupId || !source.anchor || !source.fingerprint) continue
+      byPaper.set(source.paperId, [...(byPaper.get(source.paperId) ?? []), block])
+    }
+    if (!byPaper.size) return
+    const controller = new AbortController()
+    void Promise.all([...byPaper.entries()].slice(0, SOURCE_CHECK_PAPERS).map(async ([paperId, blocks]) => {
+      const groupIds = [...new Set(blocks.map(block => (block.source.kind === 'bank' ? block.source.groupId : null)).filter((id): id is string => Boolean(id)))]
+      const result = await fetchPaperMaterials(paperId, groupIds, controller.signal).catch(() => null)
+      if (!result) return []
+      return blocks.flatMap((block): StaleBlock[] => {
+        if (block.source.kind !== 'bank') return []
+        const fresh = freshPresetFor(result.materials, block.source.groupId as string, block.source.anchor as string)
+        if (!fresh || !fresh.preset.fingerprint || fresh.preset.fingerprint === block.source.fingerprint) return []
+        const name = block.source.label.split(' · ')[0] || ''
+        const { text, starter, source, answerWords } = blockFieldsFromPreset(fresh.item, fresh.preset, { paperId, name, paperVersion: result.paperVersion }) as Partial<CopybookBlock> & { answerWords?: number[] }
+        return [{ blockId: block.id, fields: { text, starter, source: source && { ...source, label: block.source.label }, ...(answerWords && { answerWords }) } as Partial<CopybookBlock> }]
+      })
+    })).then((lists) => { if (!controller.signal.aborted) setStale(lists.flat()) })
+    return () => controller.abort()
+  }, [loadState])
 
   // The paper's serif (printed text, Chinese prompts) uses the site's paper fonts.
   useEffect(() => { void ensurePaperFonts(recipe).catch(() => undefined) }, [recipe])
@@ -207,7 +260,8 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     const rest = recipe.blocks.filter(block => block.id !== id)
     setSelectedId(rest[Math.min(at, rest.length - 1)]?.id ?? null)
   }
-  const addBlocks = (presets: Array<Partial<CopybookBlock>>) => {
+  /** title: names a still-untitled, still-empty copybook after what it starts from (「太原二模 · 完形填空」). */
+  const addBlocks = (presets: Array<Partial<CopybookBlock>>, title?: string) => {
     if (recipe.blocks.length + presets.length > COPYBOOK_LIMITS.blocks) {
       say(`一张字帖最多 ${COPYBOOK_LIMITS.blocks} 段`, 'error')
       return
@@ -217,7 +271,12 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
       while (recipe.blocks.some(block => block.id === id)) id = `b${nextBlockNumber.current++}`
       return createCopybookBlock(id, preset)
     })
-    change(current => ({ ...current, blocks: [...current.blocks, ...blocks] }))
+    change(current => ({
+      ...current,
+      title: title && !current.blocks.length && current.title === defaultCopybookRecipe().title
+        ? Array.from(title).slice(0, COPYBOOK_LIMITS.title).join('') : current.title,
+      blocks: [...current.blocks, ...blocks],
+    }))
     setSelectedId(blocks[0].id)
     if (narrow) setSheetPanel('style')
   }
@@ -283,7 +342,16 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
     />
   )
   // Nothing can be added before a saved copybook has loaded: it would start a new one.
-  const sourcePanel = loadState === 'ready' ? <SourcePanel onAdd={addBlocks} say={say} /> : null
+  const sourcePanel = loadState === 'ready'
+    ? <SourcePanel onAdd={addBlocks} say={say} preset={preset} onPresetUsed={() => onSourcePresetUsed?.()} />
+    : null
+  const staleNow = stale.filter(entry => recipe.blocks.some(block => block.id === entry.blockId))
+  const refreshStale = () => {
+    const byId = new Map(staleNow.map(entry => [entry.blockId, entry.fields]))
+    change(current => ({ ...current, blocks: current.blocks.map(block => (byId.has(block.id) ? { ...block, ...byId.get(block.id) } : block)) }))
+    setStale([])
+    say(`已换成题库里的新版（${byId.size} 段）`, 'success')
+  }
 
   return (
     <div className="copybook-page">
@@ -306,6 +374,11 @@ export function CopybookEditorPage({ documentId, shellNav, onBack, onDocumentCre
         <main className="copybook-desk" aria-busy={loadState === 'loading' || undefined}>
           {!narrow && <aside className="copybook-rail copybook-rail-source" aria-label="素材">{sourcePanel}</aside>}
           <div className="copybook-paper-column">
+            {staleNow.length > 0 && (
+              <Notice kind="info" className="copybook-stale" action={{ label: '换成新版', onClick: refreshStale }}>
+                {`${staleNow.length} 段的原文在题库里改过了（卷子返修后）`}
+              </Notice>
+            )}
             {recipe.blocks.length === 0 && loadState === 'ready' && (
               <p className="copybook-empty">{narrow ? '点下面「＋ 素材」，加一段英文到纸上。' : '从左边选素材，或者自己输入一段英文。'}</p>
             )}
@@ -509,7 +582,17 @@ function BlockStylePanel({ block, recipe, onPatch, onPaper }: {
 
 type PaperChoice = { paperId: string; name: string; groups: QuestionGroupCard[] }
 
-function SourcePanel({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlock>>) => void; say: (message: string, kind?: 'success' | 'info' | 'error') => void }) {
+/** Materials follow the paper: listening, reading A–D, 七选五, 完形, 语法填空, writing. */
+const inPaperOrder = (groups: QuestionGroupCard[]) => sortByPaperOrder(groups, group => ({ groupType: group.groupType, title: group.title }))
+
+type SourcePanelProps = {
+  onAdd: (presets: Array<Partial<CopybookBlock>>, title?: string) => void
+  say: (message: string, kind?: 'success' | 'info' | 'error') => void
+  preset: CopybookSourcePreset | null
+  onPresetUsed: () => void
+}
+
+function SourcePanel({ onAdd, say, preset, onPresetUsed }: SourcePanelProps) {
   const [tab, setTab] = useState<'bank' | 'input'>('bank')
   const [draft, setDraft] = useState('')
   return (
@@ -519,7 +602,7 @@ function SourcePanel({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBl
         <ChipToggle pressed={tab === 'bank'} onClick={() => setTab('bank')}>题库</ChipToggle>
         <ChipToggle pressed={tab === 'input'} onClick={() => setTab('input')}>自己输入</ChipToggle>
       </div>
-      {tab === 'bank' ? <BankSource onAdd={onAdd} say={say} /> : (
+      {tab === 'bank' ? <BankSource onAdd={onAdd} say={say} preset={preset} onPresetUsed={onPresetUsed} /> : (
         <div className="copybook-input">
           <TextAreaField label="英文句子或段落" rows={6} value={draft} maxLength={COPYBOOK_LIMITS.blockText} onChange={event => setDraft(event.target.value)} />
           <Button
@@ -536,7 +619,7 @@ function SourcePanel({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBl
   )
 }
 
-function BankSource({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlock>>) => void; say: (message: string, kind?: 'success' | 'info' | 'error') => void }) {
+function BankSource({ onAdd, say, preset, onPresetUsed }: SourcePanelProps) {
   const [cards, setCards] = useState<QuestionGroupCard[] | null>(null)
   const [query, setQuery] = useState('')
   const [paper, setPaper] = useState<PaperChoice | null>(null)
@@ -550,15 +633,61 @@ function BankSource({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlo
     return () => { cancelled = true }
   }, [])
 
+  // 「⋯ 做成字帖」: pick the paper it came from once the list is in (state
+  // adjusted while rendering, not in an effect); from a group page, then put
+  // that group's main material on the paper. Each step runs once: the
+  // address drops the preset afterwards, the picked paper stays.
+  const [presetStep, setPresetStep] = useState<'pick' | 'missing' | 'picked' | 'add'>('pick')
+  if (presetStep === 'pick' && preset && cards) {
+    const groups = cards.filter(card => card.canonicalPaperId === preset.paperId)
+    if (!groups.length || !groups[0].paperName.trim()) {
+      setPresetStep('missing')
+    } else {
+      setError('')
+      setPaper({ paperId: preset.paperId, name: groups[0].paperName.trim(), groups: inPaperOrder(groups) })
+      setPresetStep(preset.groupId && groups.some(group => group.id === preset.groupId) ? 'add' : 'picked')
+    }
+  }
+  const presetGroupId = useRef(preset?.groupId ?? null)
+  const presetDone = useRef(false)
+  const finishPreset = useCallback((message?: string, kind?: 'success' | 'info' | 'error') => {
+    if (presetDone.current) return
+    presetDone.current = true
+    if (message) say(message, kind)
+    onPresetUsed()
+  }, [say, onPresetUsed])
+
   // One paper per pick: read that paper's groups once, never others.
   useEffect(() => {
     if (!paper) return
     const controller = new AbortController()
     fetchPaperMaterials(paper.paperId, paper.groups.map(group => group.id), controller.signal)
       .then(result => setMaterials({ paperId: paper.paperId, paperVersion: result.paperVersion, items: result.materials }))
-      .catch(() => { if (!controller.signal.aborted) setError('这套卷暂时读不出来') })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setError('这套卷暂时读不出来')
+        finishPreset()
+      })
     return () => controller.abort()
-  }, [paper])
+  }, [paper, finishPreset])
+
+  const add = useCallback((items: CopybookMaterial[], current: { paperId: string; paperVersion: number | null }, name: string) => {
+    onAdd(items.flatMap(item => item.presets.map((each: CopybookMaterialPreset) =>
+      blockFieldsFromPreset(item, each, { paperId: current.paperId, name, paperVersion: current.paperVersion }))),
+    `${shortPaperName(name)} · ${items[0]?.kind ?? ''}`)
+  }, [onAdd])
+
+  useEffect(() => {
+    if (presetStep === 'missing') finishPreset('没找到这套卷，换一套试试', 'error')
+    else if (presetStep === 'picked') finishPreset()
+    else if (presetStep === 'add' && paper && materials && !presetDone.current) {
+      const chosen = primaryMaterials(materials.items, presetGroupId.current ?? '')
+      if (chosen.length) add(chosen, materials, paper.name)
+      finishPreset(chosen.length
+        ? (chosen[0].part === 'filledText' ? '已把填好答案的全文加到纸上' : '已加到纸上')
+        : '这一组没有能直接抄写的原文，可以另选一段', chosen.length ? 'success' : 'info')
+    }
+  }, [presetStep, paper, materials, add, finishPreset])
 
   const papers = useMemo(() => {
     const byPaper = new Map<string, PaperChoice>()
@@ -570,6 +699,7 @@ function BankSource({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlo
     }
     const words = query.trim().toLowerCase().split(/\s+/u).filter(Boolean)
     return [...byPaper.values()].filter(each => words.every(word => each.name.toLowerCase().includes(word))).slice(0, 30)
+      .map(each => ({ ...each, groups: inPaperOrder(each.groups) }))
   }, [cards, query])
 
   if (paper) {
@@ -589,15 +719,7 @@ function BankSource({ onAdd, say }: { onAdd: (presets: Array<Partial<CopybookBlo
                 tone="strong"
                 size="sm"
                 onClick={() => {
-                  const label = `${paper.name} · ${item.kind}`
-                  onAdd(item.presets.map(preset => ({
-                    text: item.text,
-                    ...preset,
-                    source: {
-                      kind: 'bank', paperId: paper.paperId, paperVersion: materials.paperVersion, groupId: item.groupId,
-                      part: item.part, fingerprint: null, label: label.slice(0, COPYBOOK_LIMITS.label),
-                    },
-                  })))
+                  add([item], materials, paper.name)
                   say('已加到纸上', 'success')
                 }}
               >加到纸上</Button>

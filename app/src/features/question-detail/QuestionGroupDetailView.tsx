@@ -34,7 +34,9 @@ import {
   Papers,
   Pencil,
   Trash,
+  PaperLined,
 } from '../../icons'
+import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import type { QuestionGroupCard, QuestionGroupDetail, ReadingParseQuestionGroupResult, TopicLabel } from '../../domain/questionBank'
 import { sourceTypeLabel } from '../../domain/questionBank'
@@ -92,6 +94,8 @@ function topicLabelLeaf(topicLabel: TopicLabel): string {
 
 export type QuestionGroupDetailViewProps = {
   isOwnerView: boolean
+  /** 「⋯ 做成字帖」：登录的老师（非导题账号）才给；站内跳到字帖编辑器（链接本身也能中键开新标签）。 */
+  onMakeCopybook?: (paperId: string, groupId: string) => void
 
   detail: {
     selectedDetail: QuestionGroupDetail | null
@@ -322,6 +326,7 @@ function DetailOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
 export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const {
     isOwnerView,
+    onMakeCopybook,
     detail: { selectedDetail, detailStatus, detailError },
     readingParse: { result: readingParseResult },
     onBack,
@@ -685,12 +690,24 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                   相似篇章
                 </Button>
               )}
-              {isOwnerView && selectedDetail.canEdit && (
+              {((isOwnerView && selectedDetail.canEdit) || (onMakeCopybook && selectedDetail.canonicalPaperId)) && (
                 <div className="peek-actions-menu">
                   <Menu
                     label="更多操作"
                     items={[
-                      {
+                      // 字帖二期：这一组的主素材直接上纸（完形、语法填空、七选五是填好答案的全文）。
+                      ...(onMakeCopybook && selectedDetail.canonicalPaperId ? [{
+                        key: 'copybook',
+                        label: '做成字帖',
+                        icon: <PaperLined size={16} aria-hidden="true" />,
+                        href: copybookFromSourceHref(selectedDetail.canonicalPaperId, selectedDetail.id),
+                        onSelect: (event: MouseEvent<HTMLElement>) => {
+                          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                          event.preventDefault()
+                          onMakeCopybook(selectedDetail.canonicalPaperId as string, selectedDetail.id)
+                        },
+                      }] : []),
+                      ...(isOwnerView && selectedDetail.canEdit ? [{
                         key: 'edit',
                         label: '编辑',
                         icon: <Pencil size={16} aria-hidden="true" />,
@@ -700,9 +717,9 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                         key: 'delete',
                         label: '删除',
                         icon: <Trash size={16} aria-hidden="true" />,
-                        tone: 'danger',
+                        tone: 'danger' as const,
                         onSelect: () => onDelete(selectedDetail),
-                      },
+                      }] : []),
                     ]}
                   />
                 </div>

@@ -96,6 +96,7 @@ function limitedText(value, max, errors, where) {
   return shortText(text, max)
 }
 const optionalId = value => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 120) : null)
+const optionalAnchor = value => (typeof value === 'string' && /^[a-z][a-z0-9:._-]{0,79}$/u.test(value) ? value : null)
 
 function readSource(raw, errors, where) {
   if (!isObject(raw) || raw.kind === 'input') return { kind: 'input' }
@@ -113,6 +114,10 @@ function readSource(raw, errors, where) {
     groupId: optionalId(raw.groupId),
     part: oneOf(raw.part, COPYBOOK_SOURCE_PARTS, 'passage'),
     fingerprint: optionalId(raw.fingerprint),
+    // Which material of the group the block came from (字帖二期: passage, filled,
+    // transcript:<segment>, essay:<official|standard|advanced>, material, starter:<n>),
+    // so a saved copybook can find the same material in a repaired paper.
+    anchor: optionalAnchor(raw.anchor),
     label: limitedText(raw.label, COPYBOOK_LIMITS.label, errors, `${where}.source.label`),
   }
 }

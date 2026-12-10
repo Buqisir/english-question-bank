@@ -99,6 +99,9 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     meaningRecallSetId: params.get('meaningRecallSetId'),
     programId: params.get('programId'),
     documentId: params.get('documentId'),
+    // 「⋯ 做成字帖」（字帖二期）：从哪套卷、哪个题组来。
+    copybookSourcePaper: params.get('sourcePaper'),
+    copybookSourceGroup: params.get('sourceGroup'),
   }
 }
 
@@ -264,7 +267,7 @@ function App() {
       ...(view !== 'listening-notebook' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
-      ...(view !== 'copybook' && { documentId: null }),
+      ...(view !== 'copybook' && { documentId: null, sourcePaper: null, sourceGroup: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1204,6 +1207,17 @@ function App() {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
   }, [navigate])
 
+  // 「⋯ 做成字帖」（字帖二期）：题组页、整卷页去字帖编辑器，带着来源；导题账号没有。
+  const openCopybookFromSource = useCallback((paperId: string, groupId: string | null) => {
+    navigate('copybook', {
+      sourcePaper: paperId, sourceGroup: groupId, documentId: null,
+      draftPaperId: null, focusGroupId: null, groupId: null, paperId: null, questionId: null,
+      focusParagraphId: null, lecture: null, similar: null,
+    })
+  }, [navigate])
+  // 站点要登录（AuthGate）；本地无账号的开放模式也让用，和编辑器本身一样。
+  const canMakeCopybook = currentUser?.accountKind !== 'import_agent'
+
   const openListeningNotebooks = useCallback(() => {
     navigate('my-space', {
       spaceSection: 'listening-notebooks', draftPaperId: null, focusGroupId: null, groupId: null,
@@ -1355,9 +1369,11 @@ function App() {
       <Suspense fallback={routeFallback}>
         <CopybookEditorPage
           documentId={route.documentId}
+          sourcePreset={route.copybookSourcePaper ? { paperId: route.copybookSourcePaper, groupId: route.copybookSourceGroup } : null}
+          onSourcePresetUsed={() => navigate('copybook', { sourcePaper: null, sourceGroup: null }, { replace: true })}
           shellNav={shellNav}
           onBack={openMySpace}
-          onDocumentCreated={documentId => navigate('copybook', { documentId }, { replace: true })}
+          onDocumentCreated={documentId => navigate('copybook', { documentId, sourcePaper: null, sourceGroup: null }, { replace: true })}
         />
       </Suspense>
     )
@@ -1540,6 +1556,7 @@ function App() {
       <Suspense fallback={<main className="paper-browse-skeleton-shell" role="status" aria-busy="true"><span className="visually-hidden">正在打开整卷</span></main>}>
       <PaperBrowsePage
         paperId={route.paperId}
+        onMakeCopybook={canMakeCopybook && !route.reviewRevision ? paperId => openCopybookFromSource(paperId, null) : undefined}
         sheet={sheet}
         version={route.paperVersion}
         invalidTarget={!route.paperBrowseTarget || invalidSheet}
@@ -1647,6 +1664,7 @@ function App() {
             <Suspense fallback={<div className="detail-loading" role="status" aria-busy="true"><span className="visually-hidden">正在打开题组详情</span></div>}>
             <QuestionGroupDetailView
               isOwnerView={isOwnerView}
+              onMakeCopybook={canMakeCopybook ? openCopybookFromSource : undefined}
               detail={{ selectedDetail: selectedDetailForView, detailStatus, detailError }}
               readingParse={{ result: readingParseResult }}
               onBack={backToList}

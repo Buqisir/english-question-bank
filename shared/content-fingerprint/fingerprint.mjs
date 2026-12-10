@@ -104,3 +104,13 @@ export function stripSpeakerLabels(text) {
 export function sentenceFingerprint(en) {
   return sha256Hex(stripSpeakerLabels(en).trim()).slice(0, 16)
 }
+
+/**
+ * 一整段正文的指纹（16 位十六进制；规范化后为空时是 null）：字帖等按整篇绑定题库原文时用（2026-12-10，字帖二期）。
+ * 和题目指纹同一套规范化（只改写法，不改用词），所以卷子返修只动了引号、空白时指纹不变，
+ * 改了字、改了答案（填好答案的全文里答案也是正文）才算原文更新。
+ */
+export function passageFingerprint(text) {
+  const normalized = normalizeContentText(text)
+  return normalized ? fingerprint(`passage-v${CONTENT_FINGERPRINT_VERSION}\n${normalized}`) : null
+}

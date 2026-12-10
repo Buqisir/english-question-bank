@@ -55,7 +55,9 @@
  * out of scope per aggregatePaperResults.ts:8-11).
  */
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowLeft, BoardList, BookOpen, ExternalLink, Presentation, RefreshCw, Scissors } from '../../icons'
+import { ArrowLeft, BoardList, BookOpen, ExternalLink, PaperLined, Presentation, RefreshCw, Scissors } from '../../icons'
+import { Menu } from '../../shared-ui/Menu.tsx'
+import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -621,6 +623,8 @@ export type PaperBrowsePageProps = {
   shellNav: AppTopbarNav
   /** 「记错题」之后的「去听一遍」：到我的错题打开这一道。 */
   onOpenMistake?: (paperId: string, questionId: string) => void
+  /** 「⋯ 做成字帖」（字帖二期）：去字帖编辑器，左边选好这套卷。登录的老师才给。 */
+  onMakeCopybook?: (paperId: string) => void
 }
 
 export function hasExplicitLectureIntent({
@@ -4863,12 +4867,32 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       讲评
     </Button>
   )
+  // 「⋯ 做成字帖」（字帖二期）：这套卷的阅读原文、填好答案的全文、听力原文、范文在编辑器左边等着挑。
+  const onMakeCopybook = props.onMakeCopybook
+  const copybookMenu = onMakeCopybook && !sheet ? (
+    <Menu
+      label="更多"
+      triggerSize="sm"
+      items={[{
+        key: 'copybook',
+        label: '做成字帖',
+        icon: <PaperLined size={16} aria-hidden="true" />,
+        href: copybookFromSourceHref(paperId),
+        onSelect: (event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          onMakeCopybook(paperId)
+        },
+      }]}
+    />
+  ) : null
   // 本卷词汇（獭獭第五期第一档）：考点词、熟词生义、短语等，能生成听写单、打印。
   const vocabularyHref = `?${new URLSearchParams({ view: 'paper-vocabulary', paperId, ...(version && { version }) })}`
   const topbarActionsSlot = !reviewRevision ? (
     <>
       {lectureToggle}
       <ButtonLink size="sm" className="paper-browse-vocabulary-link" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
+      {copybookMenu}
       {/* 字段构件第二轮（2026-11-15）：原来是套了 .ghost-button 的原生下拉，换成 shared-ui/SelectField 小号（28，和旁边的小号键同高），
           标签「PDF 版本」只给读屏（原来是 aria-label，看得见的字没有）。用不了的版本服务器不列出来（usePaperPdfProducts 只拿到能用的），
           没有「为什么用不了」可写，所以用原生下拉，不用 OptionSelectField。 */}

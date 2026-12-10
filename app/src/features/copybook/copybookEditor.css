@@ -375,3 +375,20 @@
   align-items: center;
   gap: var(--eqb-space-1);
 }
+
+/* 长字帖名（二期从题库来的字帖自动起名「卷名 · 题型」）在手机上不撑宽页面：
+   和整卷页一样让顶栏身份区可收缩，站名、保存状态不缩，字帖名省略号截断。 */
+.copybook-page > .topbar .topbar-identity {
+  min-width: 0;
+}
+
+.copybook-page > .topbar .topbar-brand-title,
+.copybook-page > .topbar .copybook-save-state {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 原文已更新：在纸上方一行，和「从左边选素材」同一处。 */
+.copybook-stale {
+  align-self: center;
+}
