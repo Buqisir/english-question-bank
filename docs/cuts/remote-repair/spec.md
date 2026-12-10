@@ -141,7 +141,7 @@ node scripts/import-pipeline/repair-from-walk.mjs <paperId> <walk-findings.json>
 | --- | --- | --- |
 | S1 段落误拆（跨页） | 两段在相邻两页、上段在上页末、下段在下页首；上段末行无句末标点或下段以小写开头；下段首行顶格（OCR 行框 x 与页左边距一致） | 现成的跨页合段关系 `paragraphJoins`（`materialization-paragraph-joins.mjs`），材料文件新增关系、OCR 证据不动 |
 | W8 未分段 | 看这段 OCR 行框：除首行外有没有缩进的行 | 都不缩进 → 原卷本来就是一段，skipped「走查误报」；有缩进 → 交 Owner（拆段关系还没有，后续单做） |
-| L1–L3 切点 | 切点线程的命令给出新切点且 `changed` | 改听力审查的 `playback` 和 `occurrences`，证据路径不变；切点线程接口落地前 skipped |
+| L1–L3 切点 | 切点线程的 `recutListeningSegment` 给出 `changed` 的新切点；装进去后听力审查校验器单独过一遍 | 听力审查改 `agent_asr_comparison`，这一段 `playback` 和首遍起点、末遍终点移到新切点，加 `boundaryJudgment`（首末词取自封存的 ASR 证据）；不变或校验不过的放 skipped 写原因 |
 
 合段后的跟随：合段关系只改 Candidate 的版面（网页和 PDF 按一段排，保留上段 ID、中间插一个空格），
 讲评和摘要用的段落列表仍是两段，所以讲评偏移不用动。讲评引用了下半段的不合，交 Owner（合段后讲评要重写）。
@@ -151,6 +151,10 @@ node scripts/import-pipeline/repair-from-walk.mjs <paperId> <walk-findings.json>
 实测（太原 2025 二模 v1 取回包，`--dry-run`，已实测）：三处 S1 全是跨页（第 2→3、3→4、6→7 页），全部合上；
 PDF 里三处都成了一段，四款页数不变，本地 finalize 通过。W8 那段 933 字只有首行缩进，判走查误报。
 顺带扫全卷：完形第 1 段第 4 行（"Of course I do."）原卷缩进，是真漏分段，走查规则没报（W8 只看长度）。
+
+听力实测（同一取回包 + 切点线程 43871454，`--dry-run`，已实测）：第 8 段起点 624.674→625.225（去掉「Text 8」后的提示音），
+装进去后本地 finalize 通过；第 10 段新规则不改（走查 L2 是 Whisper 词时误报）；第 4 段新终点 229.185 被校验器拒
+（「widened range contains other speech」），放 skipped，已转切点线程。
 
 ## 已知限制
 
