@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { fsrs, generatorParameters, Rating } from 'ts-fsrs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
-import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape } from './store.mjs'
+import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape, LISTENING_SOURCE_KINDS, WORD_SOURCE_KINDS } from './store.mjs'
 
 // 间隔参数（方案「间隔怎么排」）：目标记忆率 0.9，最长 365 天，新卡当天 10 分钟、1 小时各再见一次。
 export const SCHEDULER_PARAMS = Object.freeze({
@@ -184,7 +184,39 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
   }
 
   return {
-    queue(userId, { learner: rawLearner, timeZone } = {}) {
+    /**
+     * 别的模块（今日听力）把卡放进同一个排程：一个复习对象一个每日上限。
+     * cards: [{ sourceKind: 'listening', sourceId, cardKind: 'dictation', lexicalKey, headword, sentenceText,
+     *           targetStart, targetEnd, anchor, sourceLabel }]，同一来源已有卡就跳过。返回新建张数。
+     */
+    addCards(userId, { learner: rawLearner, cards } = {}) {
+      const learner = parseLearner(rawLearner)
+      if (!Array.isArray(cards) || cards.length === 0 || cards.length > MAX_ANSWERS) throw fail('WORD_REVIEW_REQUEST_INVALID', '复习卡不正确')
+      for (const card of cards) {
+        const kindOk = (card?.sourceKind === 'listening' && card.cardKind === 'dictation')
+          || (card?.sourceKind === 'course' && ['recognize', 'cloze'].includes(card.cardKind))
+        if (!kindOk || typeof card.sourceId !== 'string' || !card.sourceId || typeof card.sentenceText !== 'string'
+          || typeof card.lexicalKey !== 'string' || typeof card.headword !== 'string' || typeof card.sourceLabel !== 'string'
+          || !Number.isInteger(card.targetStart) || !Number.isInteger(card.targetEnd) || typeof card.anchor !== 'object') {
+          throw fail('WORD_REVIEW_REQUEST_INVALID', '复习卡不正确')
+        }
+      }
+      const nowIso = clock().toISOString()
+      return withStore((store, db) => {
+        let added = 0
+        db.exec('BEGIN')
+        try {
+          for (const card of cards) added += store.insertCard({ ...card, id: randomUUID(), userId, learner }, nowIso)
+          db.exec('COMMIT')
+        } catch (error) {
+          db.exec('ROLLBACK')
+          throw error
+        }
+        return { added }
+      })
+    },
+
+    queue(userId, { learner: rawLearner, timeZone, sources = 'word' } = {}) {
       const learner = parseLearner(rawLearner)
       const at = clock()
       const nowIso = at.toISOString()
@@ -192,9 +224,11 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
         const prefs = readPrefs(store, userId, learner)
         syncNotebook(store, db, userId, prefs, nowIso)
         const dayStart = startOfLocalDay(at, timeZone)
-        const due = store.dueCards(userId, learner, nowIso, Math.max(0, prefs.dailyReviewMax - store.reviewsSince(userId, learner, dayStart)))
+        const kinds = sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS
+        // 上限按复习对象一天算，单词和听写共用；取卡时按页面筛来源。
+        const due = store.dueCards(userId, learner, nowIso, Math.max(0, prefs.dailyReviewMax - store.reviewsSince(userId, learner, dayStart)), kinds)
         const startedToday = store.newCardsStartedSince(userId, learner, dayStart)
-        const fresh = store.newCards(userId, learner, Math.max(0, prefs.dailyNew - startedToday))
+        const fresh = store.newCards(userId, learner, Math.max(0, prefs.dailyNew - startedToday), kinds)
         return {
           asOf: nowIso,
           prefs,
@@ -203,13 +237,13 @@ export function createWordReviewRuntime({ openUserDatabase, now: clock = () => n
       })
     },
 
-    summary(userId, { learner: rawLearner, timeZone } = {}) {
+    summary(userId, { learner: rawLearner, timeZone, sources = 'word' } = {}) {
       const learner = parseLearner(rawLearner)
       const at = clock()
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
         syncNotebook(store, db, userId, prefs, at.toISOString())
-        const counts = store.counts(userId, learner, at.toISOString())
+        const counts = store.counts(userId, learner, at.toISOString(), sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS)
         const startedToday = store.newCardsStartedSince(userId, learner, startOfLocalDay(at, timeZone))
         const newToday = Math.min(counts.fresh || 0, Math.max(0, prefs.dailyNew - startedToday))
         return {

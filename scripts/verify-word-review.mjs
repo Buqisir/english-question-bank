@@ -131,6 +131,21 @@ function addContextLater() {
   handle.close()
 }
 
+check('listening dictation cards share the schedule but stay off the word page', (() => {
+  const result = runtime.addCards('u2', { cards: [{
+    sourceKind: 'listening', sourceId: 'paper-x:seg-3:s2', cardKind: 'dictation', lexicalKey: 'sent:abc', headword: 'I will meet',
+    sentenceText: 'I will meet you at the station.', targetStart: 0, targetEnd: 31,
+    anchor: { paperId: 'paper-x', segmentId: 'seg-3', questionId: 'q2', startSec: 12.4, endSec: 15.1 }, sourceLabel: '2024 新课标 I 卷 · 听力第 2 段',
+  }] })
+  const again = runtime.addCards('u2', { cards: [{ sourceKind: 'listening', sourceId: 'paper-x:seg-3:s2', cardKind: 'dictation', lexicalKey: 'sent:abc',
+    headword: 'x', sentenceText: 'x', targetStart: 0, targetEnd: 1, anchor: {}, sourceLabel: 'x' }] })
+  const words = runtime.queue('u2', {}).cards
+  const listening = runtime.queue('u2', { sources: 'listening' }).cards
+  return result.added === 1 && again.added === 0 && words.every((c) => c.source.kind !== 'listening')
+    && listening.length === 1 && listening[0].kind === 'dictation' && listening[0].source.anchor.startSec === 12.4
+})())
+check('other modules cannot add notebook-kind cards', throwsCode(() => runtime.addCards('u2', { cards: [{ sourceKind: 'notebook', sourceId: 'x', cardKind: 'recognize' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
+
 if (failed) {
   console.log(`\n${failed} check(s) failed`)
   process.exit(1)

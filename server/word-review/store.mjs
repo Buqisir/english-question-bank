@@ -8,13 +8,13 @@ export const WORD_REVIEW_SHAPE = `
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
     learner TEXT NOT NULL,
-    source_kind TEXT NOT NULL CHECK (source_kind IN ('notebook', 'course')),
+    source_kind TEXT NOT NULL CHECK (source_kind IN ('notebook', 'course', 'listening')),
     source_id TEXT NOT NULL,
     lexical_key TEXT NOT NULL,
     headword TEXT NOT NULL,
     entry_id TEXT,
     sense_id TEXT,
-    card_kind TEXT NOT NULL DEFAULT 'recognize' CHECK (card_kind IN ('recognize', 'cloze')),
+    card_kind TEXT NOT NULL DEFAULT 'recognize' CHECK (card_kind IN ('recognize', 'cloze', 'dictation')),
     sentence_text TEXT NOT NULL,
     target_start INTEGER NOT NULL,
     target_end INTEGER NOT NULL,
@@ -86,18 +86,29 @@ export function cardStateFromRow(row) {
   }
 }
 
+/** 复习卡来源的筛选：单词复习页只取 notebook/course，今日听力只取 listening。 */
+export const WORD_SOURCE_KINDS = Object.freeze(['notebook', 'course'])
+export const LISTENING_SOURCE_KINDS = Object.freeze(['listening'])
+const ALL_SOURCE_KINDS = new Set(['notebook', 'course', 'listening'])
+
+function kindsClause(kinds) {
+  const list = (kinds || WORD_SOURCE_KINDS).filter((kind) => ALL_SOURCE_KINDS.has(kind))
+  if (list.length === 0) throw new Error('word review: no source kinds')
+  return { sql: `AND source_kind IN (${list.map(() => '?').join(', ')})`, values: list }
+}
+
 export function createWordReviewStore(db) {
   const insertCard = db.prepare(`
     INSERT INTO word_review_cards
       (id, user_id, learner, source_kind, source_id, lexical_key, headword, card_kind, sentence_text, target_start, target_end,
        anchor_json, source_label, gloss_zh, ipa, due, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'recognize', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (user_id, learner, source_kind, source_id) DO NOTHING
   `)
   return {
     insertCard(card, nowIso) {
       return insertCard.run(
-        card.id, card.userId, card.learner, card.sourceKind, card.sourceId, card.lexicalKey, card.headword, card.sentenceText,
+        card.id, card.userId, card.learner, card.sourceKind, card.sourceId, card.lexicalKey, card.headword, card.cardKind || 'recognize', card.sentenceText,
         card.targetStart, card.targetEnd, JSON.stringify(card.anchor), card.sourceLabel, card.glossZh ?? null, card.ipa ?? null,
         nowIso, nowIso, nowIso,
       ).changes
@@ -116,19 +127,21 @@ export function createWordReviewStore(db) {
     getCard(userId, cardId) {
       return db.prepare('SELECT * FROM word_review_cards WHERE user_id = ? AND id = ?').get(userId, cardId) || null
     },
-    dueCards(userId, learner, untilIso, limit) {
+    dueCards(userId, learner, untilIso, limit, kinds) {
+      const k = kindsClause(kinds)
       return db.prepare(`
         SELECT * FROM word_review_cards
-        WHERE user_id = ? AND learner = ? AND suspended = 0 AND state != 0 AND due <= ?
+        WHERE user_id = ? AND learner = ? AND suspended = 0 AND state != 0 AND due <= ? ${k.sql}
         ORDER BY due, id LIMIT ?
-      `).all(userId, learner, untilIso, limit)
+      `).all(userId, learner, untilIso, ...k.values, limit)
     },
-    newCards(userId, learner, limit) {
+    newCards(userId, learner, limit, kinds) {
+      const k = kindsClause(kinds)
       return db.prepare(`
         SELECT * FROM word_review_cards
-        WHERE user_id = ? AND learner = ? AND suspended = 0 AND state = 0
+        WHERE user_id = ? AND learner = ? AND suspended = 0 AND state = 0 ${k.sql}
         ORDER BY created_at, id LIMIT ?
-      `).all(userId, learner, limit)
+      `).all(userId, learner, ...k.values, limit)
     },
     /** 今天（复习对象所在时区的自然日起点之后）第一次作答的新卡数，用来扣每日新卡额度。 */
     newCardsStartedSince(userId, learner, sinceIso) {
@@ -143,7 +156,8 @@ export function createWordReviewStore(db) {
         WHERE l.user_id = ? AND c.learner = ? AND l.state_before != 0 AND l.reviewed_at >= ?
       `).get(userId, learner, sinceIso).n
     },
-    counts(userId, learner, untilIso) {
+    counts(userId, learner, untilIso, kinds) {
+      const k = kindsClause(kinds)
       return db.prepare(`
         SELECT
           SUM(CASE WHEN state != 0 AND due <= ? THEN 1 ELSE 0 END) AS due,
@@ -151,8 +165,8 @@ export function createWordReviewStore(db) {
           SUM(CASE WHEN state IN (1, 3) OR (state = 2 AND stability < 21) THEN 1 ELSE 0 END) AS learning,
           SUM(CASE WHEN state = 2 AND stability >= 21 THEN 1 ELSE 0 END) AS known,
           COUNT(*) AS total
-        FROM word_review_cards WHERE user_id = ? AND learner = ? AND suspended = 0
-      `).get(untilIso, userId, learner)
+        FROM word_review_cards WHERE user_id = ? AND learner = ? AND suspended = 0 ${k.sql}
+      `).get(untilIso, userId, learner, ...k.values)
     },
     hasLog(userId, clientMutationId) {
       return Boolean(db.prepare('SELECT 1 FROM word_review_log WHERE user_id = ? AND client_mutation_id = ?').get(userId, clientMutationId))

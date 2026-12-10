@@ -30,7 +30,11 @@ function publicOrigin(context) {
 }
 
 function query(url) {
-  return { learner: url.searchParams.get('learner'), timeZone: url.searchParams.get('tz') }
+  return {
+    learner: url.searchParams.get('learner'),
+    timeZone: url.searchParams.get('tz'),
+    sources: url.searchParams.get('sources') === 'listening' ? 'listening' : 'word',
+  }
 }
 
 async function write(request, response, context, run) {
