@@ -182,6 +182,7 @@ function writePaper(root, paperId, { title = paperId, sourceType = '高考真题
     answers[questionId] = { questionId, answer: entry.answer }
     analysisBlanks[questionId] = { blankNo: entry.no, answer: entry.answer.split('/')[0], facetKey: entry.facetKey ?? 'grammar-fill.no-hint.preposition',
       hint: entry.hint ?? null, reason: `解析 ${entry.no}`, evidence: entry.evidence ?? [], teachingNote: '旧格式教学提示',
+      ...(entry.voice ? { voice: entry.voice, tense: entry.tense ?? null } : {}),
       similarityProfile: { route: entry.route ?? 'fixed-collocation', features: [] } }
   }
   writeFileSync(path.join(base, 'paper-asset.json'), JSON.stringify({
@@ -290,6 +291,8 @@ test('routes: off by default (404); members see only QC-ready items and never th
     const shared = listed.payload.items.find(item => item.sources.length === 2)
     assert.deepEqual(shared.sources.map(source => source.paperId), ['paper-2024-i', 'paper-mock-x'], '真题在前')
 
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/items?voice=passive')).payload.total, 0, '介词空没有语态')
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/items?voice=x')).status, 400)
     const facets = await call(store, 'GET', '/api/grammar-single-blank/facets')
     assert.deepEqual(facets.payload.facets, [{ facetKey: 'grammar-fill.no-hint.preposition', count: 4, routes: [{ route: 'fixed-collocation', count: 4 }] }])
 
@@ -520,6 +523,27 @@ test('source titles: short label (year + region or paper name), never an interna
     assert.equal(paperShortLabel({ year: 2025, paperName: '12校联考' }), '2025 12校联考')
     assert.equal(paperShortLabel({ year: 2026, region: '广东深圳', paperName: '26.3广东深圳高三一模英语试卷', realExam: false }), '2026 广东深圳高三一模英语试卷')
     assert.equal(paperShortLabel({ year: 2026, region: '广东深圳', realExam: false }), '2026 广东深圳')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('routes: items filter by predicate voice and tense', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'gsb-'))
+  try {
+    const assets = path.join(root, 'assets')
+    writePaper(assets, 'paper-2024-v', { paragraphs: ['The bridge __56__ (build) in 1990. It __57__ (open) every day now. People __58__ (cross) it.'],
+      blanks: [{ no: 56, answer: 'was built', voice: 'passive', tense: 'past' }, { no: 57, answer: 'is opened', voice: 'passive', tense: 'present' },
+        { no: 58, answer: 'cross', voice: 'active', tense: 'present' }] })
+    const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {} })
+    store.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA,
+      entries: Object.fromEntries(store.qcQueue().items.map(entry => [entry.fingerprint, { status: 'ready', checkedBy: 'test-model' }])) })
+    const blankNos = async query => (await call(store, 'GET', `/api/grammar-single-blank/items?${query}`)).payload.items.map(item => item.sources[0].blankNo).sort()
+    assert.deepEqual(await blankNos('voice=passive'), [56, 57])
+    assert.deepEqual(await blankNos('voice=passive&tense=past'), [56])
+    assert.deepEqual(await blankNos('voice=active'), [58])
+    const listed = await call(store, 'GET', '/api/grammar-single-blank/items?voice=passive')
+    assert.ok(!JSON.stringify(listed.payload).includes('"voice"'), '题面不带语态字段')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

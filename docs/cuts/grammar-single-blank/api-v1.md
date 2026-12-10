@@ -48,7 +48,7 @@
 | 方法 路径 | 用途 | 返回 |
 | --- | --- | --- |
 | `GET /api/grammar-single-blank/facets` | 入口一：考点和路线的题数 | `{facets: [{facetKey, count, routes: [{route, count}]}]}`，只数能做的题、按片段去重 |
-| `GET /api/grammar-single-blank/items?facet=&route=&context=single\|context&limit=&cursor=` | 入口一：列题 | `{total, items: [题面], nextCursor}`，limit 1–50，默认 20 |
+| `GET /api/grammar-single-blank/items?facet=&route=&context=single\|context&voice=active\|passive&tense=&limit=&cursor=` | 入口一 / 单元包：列题。voice、tense 只有谓语动词的空有（导题时按答案确定性推出：has been built → passive + present-perfect），tense 取 present / past / progressive / present-perfect / past-perfect / other；题面不带这两个字段，筛选本身即提示了答案的语态，只用于专项 | `{total, items: [题面], nextCursor}`，limit 1–50，默认 20 |
 | `GET /api/grammar-single-blank/by-question?paperId=&questionId=` | 入口二：整卷页的某个空 → 单空题 | `{item: 题面}`；没就绪、需整篇或看不到这套卷都是 404（前端只给原卷讲评） |
 | `POST /api/grammar-single-blank/check` `{itemId, response}` | 对答案，每账号每分钟 60 次（超了 429） | `{correct, answers, reason, evidence: [{type, text, relation, at: {part: before\|after, start, end} \| null}], facetKey, route}` |
 | `POST /api/grammar-single-blank/answers` `{itemIds: [≤50]}` | 练习纸答案页：一批题的答案和思考点 | `{items: [{itemId, answers, reason, evidence, facetKey, route}], missing: [看不到或没就绪的 itemId]}` |
