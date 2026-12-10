@@ -6,9 +6,9 @@
 // The recipe is the only state that matters: layoutCopybook turns it into
 // pages, the shared HTML renderer draws them, and the same recipe goes to the
 // server for the PDF.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ArrowDown, ArrowUp, Check, Printer, Trash } from '../../icons'
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Printer, Trash } from '../../icons'
 import { shortPaperName } from '../../concierge/paperShortName.ts'
 import { sortByPaperOrder } from '../../domain/groupDisplayName.ts'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -32,6 +32,7 @@ import { COPYBOOK_FONTS } from '../../../../shared/copybook/copybookFonts.mjs'
 import {
   WorkshopConflictError, createCopybookDocument, downloadCopybookPdf, fetchCopybookDocument, saveCopybookDocument,
 } from '../../services/copybook.ts'
+import { alignIndexes, wordCores } from '../../../../shared/copybook/copybookBankText.mjs'
 import {
   blockFieldsFromPreset, fetchPaperMaterials, freshPresetFor, primaryMaterials,
   type CopybookMaterial, type CopybookMaterialPreset,
@@ -94,6 +95,33 @@ export type CopybookSourcePreset = { paperId: string; groupId: string | null }
 const SOURCE_CHECK_PAPERS = 6
 
 type StaleBlock = { blockId: string; fields: Partial<CopybookBlock> }
+
+/**
+ * 换成新版时，块上按词序号存的标记（挖空 blanks、答案位 answerWords、逐句 picks，配方 v2 的字段）
+ * 跟着文字走：按词对齐迁到新文字，对不上的清掉。新素材自带答案位时用新的。
+ * 选句序号要和版式线程的 copybookSentences 同一切法；这里还没有它，文字一变就清掉选句（计入 dropped）。
+ */
+function migrateBlockMarks(block: CopybookBlock, fields: Partial<CopybookBlock>) {
+  const marks = block as CopybookBlock & { blanks?: number[] | null; answerWords?: number[] | null; picks?: number[] | null }
+  const next: Record<string, number[] | null> = {}
+  let dropped = 0
+  if (typeof fields.text !== 'string' || fields.text === block.text) return { fields: next, dropped }
+  const before = wordCores(block.text)
+  const after = wordCores(fields.text)
+  for (const key of ['blanks', 'answerWords'] as const) {
+    if (key === 'answerWords' && 'answerWords' in fields) continue
+    const old = marks[key]
+    if (!Array.isArray(old) || !old.length) continue
+    const result = alignIndexes(before, after, old)
+    next[key] = result.indexes
+    if (key === 'blanks') dropped += result.dropped
+  }
+  if (Array.isArray(marks.picks) && marks.picks.length) {
+    dropped += marks.picks.length
+    next.picks = null
+  }
+  return { fields: next as Partial<CopybookBlock>, dropped }
+}
 
 export type CopybookEditorPageProps = {
   documentId: string | null
@@ -349,9 +377,21 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
   const staleNow = stale.filter(entry => recipe.blocks.some(block => block.id === entry.blockId))
   const refreshStale = () => {
     const byId = new Map(staleNow.map(entry => [entry.blockId, entry.fields]))
-    change(current => ({ ...current, blocks: current.blocks.map(block => (byId.has(block.id) ? { ...block, ...byId.get(block.id) } : block)) }))
+    let dropped = 0
+    change(current => ({
+      ...current,
+      blocks: current.blocks.map((block) => {
+        const fields = byId.get(block.id)
+        if (!fields) return block
+        const moved = migrateBlockMarks(block, fields)
+        dropped += moved.dropped
+        return { ...block, ...fields, ...moved.fields }
+      }),
+    }))
     setStale([])
-    say(`已换成题库里的新版（${byId.size} 段）`, 'success')
+    say(dropped
+      ? `已换成题库里的新版（${byId.size} 段）；有 ${dropped} 处挖空或选句对不上新文字，已清掉`
+      : `已换成题库里的新版（${byId.size} 段）`, dropped ? 'info' : 'success')
   }
 
   return (
@@ -708,6 +748,36 @@ function BankSource({ onAdd, say, preset, onPresetUsed }: SourcePanelProps) {
       .map(each => ({ ...each, groups: inPaperOrder(each.groups) }))
   }, [cards, query])
 
+  // 听力有十来段：收成一行「听力原文 · N 段」，点开再列，不把阅读、写作挤出一屏。
+  const [listeningOpen, setListeningOpen] = useState(false)
+  const listeningListId = useId()
+  const materialRows = useMemo(() => {
+    const rows: Array<{ kind: 'one'; item: CopybookMaterial } | { kind: 'listening'; items: CopybookMaterial[] }> = []
+    for (const item of materials?.items ?? []) {
+      if (item.part !== 'transcript') { rows.push({ kind: 'one', item }); continue }
+      const fold = rows.find(row => row.kind === 'listening')
+      if (fold && fold.kind === 'listening') fold.items.push(item)
+      else rows.push({ kind: 'listening', items: [item] })
+    }
+    return rows
+  }, [materials])
+  const materialItem = (item: CopybookMaterial) => (
+    <li key={item.key} className="copybook-material">
+      <div className="copybook-material-main">
+        <p className="copybook-material-title"><span className="copybook-material-kind">{item.kind}</span>{item.title}</p>
+      </div>
+      <Button
+        tone="strong"
+        size="sm"
+        onClick={() => {
+          if (!paper || !materials) return
+          add([item], materials, paper.name)
+          say('已加到纸上', 'success')
+        }}
+      >加到纸上</Button>
+    </li>
+  )
+
   if (paper) {
     return (
       <div className="copybook-bank">
@@ -716,21 +786,26 @@ function BankSource({ onAdd, say, preset, onPresetUsed }: SourcePanelProps) {
         {!materials && !error && <p className="copybook-panel-note" role="status">正在读这套卷</p>}
         {materials && materials.items.length === 0 && <p className="copybook-panel-note">这套卷里没有能直接抄写的原文。</p>}
         <ul className="copybook-material-list">
-          {materials?.items.map(item => (
-            <li key={item.key} className="copybook-material">
-              <div className="copybook-material-main">
-                <p className="copybook-material-title"><span className="copybook-material-kind">{item.kind}</span>{item.title}</p>
+          {materialRows.map(row => row.kind === 'listening' ? (
+            <li key="listening" className="copybook-material copybook-material-fold">
+              <div className="copybook-material-row">
+                <div className="copybook-material-main">
+                  <p className="copybook-material-title"><span className="copybook-material-kind">听力原文</span>{row.items.length} 段</p>
+                </div>
+                <Button
+                  tone="quiet"
+                  size="sm"
+                  aria-expanded={listeningOpen}
+                  aria-controls={listeningListId}
+                  icon={listeningOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+                  onClick={() => setListeningOpen(open => !open)}
+                >{listeningOpen ? '收起' : '展开'}</Button>
               </div>
-              <Button
-                tone="strong"
-                size="sm"
-                onClick={() => {
-                  add([item], materials, paper.name)
-                  say('已加到纸上', 'success')
-                }}
-              >加到纸上</Button>
+              <ul className="copybook-material-list copybook-material-sublist" id={listeningListId} hidden={!listeningOpen}>
+                {row.items.map(item => materialItem(item))}
+              </ul>
             </li>
-          ))}
+          ) : materialItem(row.item))}
         </ul>
       </div>
     )

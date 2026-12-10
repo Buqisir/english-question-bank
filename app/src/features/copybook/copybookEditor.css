@@ -392,3 +392,23 @@
 .copybook-stale {
   align-self: center;
 }
+
+/* 听力原文收成一行，点开是缩进的一组。 */
+.copybook-material-fold {
+  display: block;
+}
+
+.copybook-material-row {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.copybook-material-sublist {
+  margin-top: var(--eqb-space-1);
+  padding-left: var(--eqb-space-3);
+}
+
+.copybook-material-sublist > .copybook-material:last-child {
+  border-bottom: none;
+}

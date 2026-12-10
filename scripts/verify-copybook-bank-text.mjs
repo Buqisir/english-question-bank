@@ -2,7 +2,7 @@
 // （shared/content-fingerprint passageFingerprint）。纯函数检查，不开浏览器。
 // 样例是自写的短句，不是真卷原文。
 import assert from 'node:assert/strict'
-import { fillBlankText, grammarAnswerText, transcriptText } from '../shared/copybook/copybookBankText.mjs'
+import { alignIndexes, fillBlankText, grammarAnswerText, transcriptText, wordCores } from '../shared/copybook/copybookBankText.mjs'
 import { validateCopybookRecipe, defaultCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
 
@@ -94,6 +94,21 @@ const answersOf = result => result.answerWords.map(index => words(result.text)[i
   assert.equal(transcriptText({ sentences: [{ speaker: 'W', en: 'Hi.' }, { speaker: 'W', en: 'Ready?' }, { speaker: 'M', en: 'Yes（是的）.' }] }), 'W: Hi. Ready?\nM: Yes.')
   assert.equal(transcriptText({ transcript: 'Good morning.It is late.', sentences: [{ en: 'Good morning.' }] }), 'Good morning. It is late.')
   assert.equal(transcriptText(null), '')
+  // 整段稿里夹着说话人：每轮一行；没有标记的整段稿不动，原换行照留。
+  assert.equal(transcriptText({ transcript: 'W: Hi, Tom. M: Hi. Woman: Late?' }), 'W: Hi, Tom.\nM: Hi.\nWoman: Late?')
+  assert.equal(transcriptText({ transcript: 'Line one.\nLine two. Mr Smith: no split' }), 'Line one.\nLine two. Mr Smith: no split')
+}
+
+// 换成新版时按词对齐迁移挖空序号：对得上的换新位置，对不上的丢掉并计数。
+{
+  assert.deepEqual(wordCores('"Hello," she said — it\'s FINE.'), ['hello', 'she', 'said', "it's", 'fine'])
+  const oldWords = wordCores('The boy went to the old park yesterday.')
+  const newWords = wordCores('Yesterday the young boy went to the park.')
+  // 旧 1=boy 2=went 5=old 6=park → 新 boy=3 went=4 park=7；old 对不上。
+  assert.deepEqual(alignIndexes(oldWords, newWords, [1, 2, 5, 6]), { indexes: [3, 4, 7], dropped: 1 })
+  assert.deepEqual(alignIndexes(oldWords, oldWords, [0, 3]), { indexes: [0, 3], dropped: 0 })
+  assert.deepEqual(alignIndexes(oldWords, newWords, [99, -1]), { indexes: [], dropped: 2 })
+  assert.deepEqual(alignIndexes(oldWords, newWords, []), { indexes: [], dropped: 0 })
 }
 
 // 正文指纹：只改写法（引号、空白、大小写）不变；改了字（包括答案）就变。
