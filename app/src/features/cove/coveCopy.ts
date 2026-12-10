@@ -2,6 +2,7 @@
 // 每行是一句完整的话，带日期和物件名（读屏的正身）。不写数量、不写「还差什么」、不引导去刷（八条底线）。
 import type { FlowerStageLabel, KeepsakeKind } from '../../../../shared/keepsakes/keepsakes.mjs'
 import type { Keepsake } from './coveApi.ts'
+import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
 
 export const coveCopy = {
   pageTitle: '小海湾',
@@ -40,17 +41,17 @@ export function coveDate(day: string | null | undefined, today: string): string 
 }
 
 function where(item: Keepsake): string {
-  const { paperTitle, label } = item.detail
-  if (paperTitle && label) return `「${paperTitle}」${label}`
-  if (label) return label
-  return paperTitle ? `「${paperTitle}」` : '一道题'
+  // 卷名一律短写并加「」，后面紧跟位置不留空格：「2024 全国甲卷」阅读 B 篇第 3 题。
+  const title = item.detail.paperTitle ? `「${reportPaperTitle(item.detail.paperTitle)}」` : ''
+  const label = item.detail.label ?? ''
+  return title || label ? `${title}${label}` : '一道题'
 }
 
 /** 一行的正文（不含日期和物件名）。flowerStage 由调用处按 flowerGrowth 算好传进来。 */
 export function keepsakeSentence(item: Keepsake, today: string, flowerStage?: FlowerStageLabel): string {
   switch (item.kind) {
     case 'stone':
-      return '你第一次来到个人空间。海獭把最顺手的石头收在皮袋里，这块是你的。'
+      return '你第一次来到个人空间。这块石头是你的。'
     case 'flower':
       return `你评价了${where(item)}，岸边种下一朵小花${flowerStage ? `，现在${FLOWER_STAGE[flowerStage]}` : ''}。`
     case 'scallop': {
