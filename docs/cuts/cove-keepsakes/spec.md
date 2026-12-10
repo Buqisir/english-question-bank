@@ -58,6 +58,10 @@
 - `GET /api/my-space/overview` 多一段 `cove: { coveSeed, today, recent: [{ id, kind, occurredAt, day }]（≤24）, freshIds }`；没有纪念物就缺键。
 - `POST /api/community/reports` 响应多 `keepsake: { kind } | null`，只在真的发了时有，致谢时刻据此加「收进小海湾了」。
 
+## 上线节奏
+
+K2 画面挂上之前，首页入口和致谢里的「收进小海湾了」只对 owner 出；发放照常写库（成员以后打开时东西都在）。直接打开 `?view=my-space&spaceSection=cove` 可进，只读本人数据。
+
 ## 待办
 
 - 删除账号时级联删除这张表；「我的数据」导出要带上它（个人空间 N9，都还没做）。
