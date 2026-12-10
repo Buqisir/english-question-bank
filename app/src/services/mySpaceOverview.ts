@@ -1,6 +1,7 @@
 // 个人空间首页汇总（第一期）：GET /api/my-space/overview 和草稿卷列表。字段见 server/my-space/overview.mjs。
 // 某个模块没数据或还没上线，那一段的键就不出现；页面按「没有就不显示」处理。
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
+import { timeZoneHeaders, type CoveOverview } from '../features/cove/coveApi.ts'
 
 // 今天：每个模块最多一行（听力、草稿卷；以后生词复习、老师布置的），服务器按最近动过排好、最多三行。
 type TodayBase = { module: 'listening' | 'drafts'; at: string | null }
@@ -28,13 +29,15 @@ export type MySpaceOverview = {
   shelf: { notebooks?: ShelfNotebooks; vocabulary?: ShelfVocabulary; drafts?: ShelfDrafts; pdfs?: ShelfPdfs }
   /** 二期「我的进展」：listening 来自 listeningProgress，vocabulary 等学生复习线程。 */
   progress: { listening?: ListeningProgress; vocabulary?: unknown }
+  /** 小海湾（人文关怀 K1）：有纪念物才有这个键。freshIds 不得用来画红点或数字。 */
+  cove?: CoveOverview
 }
 
 export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpaceOverview> {
   // 今日听力按学习者当地的一天算，带上时区。
   let tz = ''
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone } catch { /* 取不到按服务器 UTC */ }
-  const response = await apiFetch(apiPath(`/api/my-space/overview${tz ? `?${new URLSearchParams({ tz })}` : ''}`), { signal })
+  const response = await apiFetch(apiPath(`/api/my-space/overview${tz ? `?${new URLSearchParams({ tz })}` : ''}`), { signal, headers: timeZoneHeaders() })
   if (!response.ok) throw await apiErrorFromResponse(response)
   return (await response.json()) as MySpaceOverview
 }
