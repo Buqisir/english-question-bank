@@ -417,7 +417,6 @@ export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expa
       route,
       features: Array.isArray(analysis.similarityProfile?.features) ? analysis.similarityProfile.features : [],
       reason: analysis.reason ?? null,
-      teachingNote: analysis.teachingNote ?? null,
       evidence: evidence.map(item => ({ type: item.type ?? null, text: item.text, relation: item.relation, at: locate(item) })),
       sentenceCount,
       wordCount: words,

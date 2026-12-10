@@ -111,12 +111,11 @@ export function presentItem({ item, occurrences }) {
   }
 }
 
-/** 答案和思考点（依据在片段里的位置 + 解析；teachingNote 新格式讲评里没有，是 null）。 */
+/** 答案和思考点：只用解析 reason 和依据（依据在片段里的位置）。不出教学提示（Owner 12-10 13:09 PT）。 */
 export function presentFeedback(item) {
   return {
     answers: item.answers,
     reason: item.reason,
-    teachingNote: item.teachingNote,
     evidence: item.evidence,
     facetKey: item.facetKey,
     route: item.route,

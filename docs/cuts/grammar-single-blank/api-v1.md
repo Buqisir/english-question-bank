@@ -50,8 +50,8 @@
 | `GET /api/grammar-single-blank/facets` | 入口一：考点和路线的题数 | `{facets: [{facetKey, count, routes: [{route, count}]}]}`，只数能做的题、按片段去重 |
 | `GET /api/grammar-single-blank/items?facet=&route=&context=single\|context&limit=&cursor=` | 入口一：列题 | `{total, items: [题面], nextCursor}`，limit 1–50，默认 20 |
 | `GET /api/grammar-single-blank/by-question?paperId=&questionId=` | 入口二：整卷页的某个空 → 单空题 | `{item: 题面}`；没就绪、需整篇或看不到这套卷都是 404（前端只给原卷讲评） |
-| `POST /api/grammar-single-blank/check` `{itemId, response}` | 对答案，每账号每分钟 60 次（超了 429） | `{correct, answers, reason, teachingNote, evidence: [{type, text, relation, at: {part: before\|after, start, end} \| null}], facetKey, route}` |
-| `POST /api/grammar-single-blank/answers` `{itemIds: [≤50]}` | 练习纸答案页：一批题的答案和思考点 | `{items: [{itemId, answers, reason, teachingNote, evidence, facetKey, route}], missing: [看不到或没就绪的 itemId]}` |
+| `POST /api/grammar-single-blank/check` `{itemId, response}` | 对答案，每账号每分钟 60 次（超了 429） | `{correct, answers, reason, evidence: [{type, text, relation, at: {part: before\|after, start, end} \| null}], facetKey, route}` |
+| `POST /api/grammar-single-blank/answers` `{itemIds: [≤50]}` | 练习纸答案页：一批题的答案和思考点 | `{items: [{itemId, answers, reason, evidence, facetKey, route}], missing: [看不到或没就绪的 itemId]}` |
 | `GET /api/grammar-single-blank/similar?itemId=&limit=` | 入口二：相似题 | `{seed, items: [题面 + sameRoute + score]}`，默认 5 道 |
 | `GET /api/grammar-single-blank/qc-queue?limit=&all=1` | 质检工具取清单（导题账号 / Owner） | `{cutRule, total, stats, excluded, items: [{fingerprint, itemId, facetKey, route, answers, stages: [{expand, stem, sentenceCount, contextKind}]}]}` |
 | `PUT /api/grammar-single-blank/qc` | 质检结果写回（导题账号 / Owner） | `{written, stored}` |
@@ -59,7 +59,7 @@
 `check` 用冻结的四步归一化（trim、合并空白、小写、按 / 拆）判对错，另外弯直撇号算同一个（people’s = people's），英美拼写变体算同一个（favourite = favorite，表在 `spelling.mjs`），
 质检加的可接受答案（extraAnswers）和答案表并列，不做词形还原。
 答案表里用逗号分隔的并列答案（「When, As」）也拆开。`evidence[].at` 是依据词在 before 或 after 里的
-UTF-16 区间，给讲评高亮；teachingNote 新格式讲评里没有，是 null。
+UTF-16 区间，给讲评高亮。思考点只用 reason 和依据，不出教学提示（旧格式卷里有 teachingNote 也不输出，Owner 12-10 13:09 PT）。
 
 相似题：同考点是门槛；同判断路线 +4，谓语时态 / 语态、非谓语形式、句子成分各 +2，辅助特征每个重合 +1；同一篇文章（同组、同指纹）不算。
 
