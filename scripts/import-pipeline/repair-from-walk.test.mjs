@@ -6,7 +6,7 @@ import {
   codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
   rebindDigests, remapRange, syncLectureParagraphs,
 } from './lib-text-repair.mjs'
-import { classifyFindings, optionsPointer, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
+import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -166,10 +166,11 @@ test('rebindDigests swaps only the named digests', () => {
 test('classifyFindings routes rules and textFindingFixed matches edits by excerpt', () => {
   const finding = (ruleId, extra = {}) => ({ key: ruleId, ruleId, route: 'repair', excerpt: 'So two by two,I read library', ...extra })
   const plan = classifyFindings({ findings: [
-    finding('T3.no-space-after-punctuation'), finding('W4.option-period-mismatch', { detail: { q: 3 } }),
+    finding('T3.no-space-after-punctuation'), finding('W4.option-period-mismatch', { detail: { q: '3', questionId: 'question:listening:3' } }),
     finding('A1.grammar-answer-capitalized-mid-sentence', { detail: { questionNo: 60 } }), finding('A2.other'),
     finding('L1.prompt-tone-before-first-word'), finding('W8.paragraph-not-split'), { ...finding('T1.straight-double-quote'), route: 'owner' },
   ] })
+  equal(classifyFindings({ findings: [finding('W4.option-period-mismatch', { detail: { questionId: 'question:listening:3' } })] }).options.length, 1)
   deepStrictEqual([plan.text.length, plan.options.length, plan.answers.length, plan.owner.length, plan.skipped.length], [1, 1, 1, 1, 2])
   const changes = [{ oldText: 'So two by two,I read library books', edits: [{ start: 10, before: 'two,I', after: 'two, I' }] }]
   equal(textFindingFixed(plan.text[0], changes), true)
@@ -181,6 +182,13 @@ test('optionsPointer finds reading and listening questions by printed number', (
   equal(optionsPointer(materialization, 21), '/groups/0/questions/0/options/')
   equal(optionsPointer(materialization, 3), '/listening/questions/1/options/')
   equal(optionsPointer(materialization, 99), null)
+  const withIds = { groups: [{ questions: [{ canonicalNumber: 21, questionId: 'question:p:21' }] }], listening: { questions: [{ canonicalNumber: 3 }] } }
+  equal(optionsPointer(withIds, 3, 'question:listening:3'), '/listening/questions/0/options/')
+  equal(optionsPointer(withIds, 99, 'question:p:21'), '/groups/0/questions/0/options/')
+  equal(optionsPointer(withIds, 21, 'question:p:missing'), '/groups/0/questions/0/options/')
+  equal(optionsPointer(withIds, null, 'question:p:missing'), null)
+  equal(findingQuestionNo({ detail: { q: '3' } }), 3)
+  equal(findingQuestionNo({ detail: { q: '3a' } }), null)
 })
 
 test('W4 on a listening question edits only that question', () => {

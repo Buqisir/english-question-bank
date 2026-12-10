@@ -59,7 +59,7 @@ export function classifyFindings(report) {
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
-    else if (ruleId.startsWith('W4.') && Number.isInteger(finding.detail?.q)) options.push(finding)
+    else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
     else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
     else {
@@ -70,15 +70,33 @@ export function classifyFindings(report) {
   return { text, options, answers, skipped, owner }
 }
 
-// The options pointer of a question by its printed number (reading groups or listening).
-export function optionsPointer(materialization, questionNo) {
+// The walk reads the printed number from the page, so it may come as a string ("3").
+export function findingQuestionNo(finding) {
+  const q = finding.detail?.q
+  if (Number.isInteger(q)) return q
+  return typeof q === 'string' && /^\d+$/.test(q.trim()) ? Number(q.trim()) : null
+}
+
+function findingQuestionId(finding) {
+  const id = finding.detail?.questionId
+  return typeof id === 'string' && id ? id : null
+}
+
+// The options pointer of a question. The walk sends the page's question id when it has one;
+// an id the materialization does not know falls back to the printed number.
+export function optionsPointer(materialization, questionNo, questionId = null) {
+  const pointers = []
   for (const [groupIndex, group] of (materialization.groups ?? []).entries()) {
     for (const [index, question] of (group.questions ?? []).entries()) {
-      if (question.canonicalNumber === questionNo) return `/groups/${groupIndex}/questions/${index}/options/`
+      pointers.push({ ids: [question.questionId], number: question.canonicalNumber, pointer: `/groups/${groupIndex}/questions/${index}/options/` })
     }
   }
-  const listening = (materialization.listening?.questions ?? []).findIndex(question => question.canonicalNumber === questionNo)
-  return listening === -1 ? null : `/listening/questions/${listening}/options/`
+  for (const [index, question] of (materialization.listening?.questions ?? []).entries()) {
+    pointers.push({ ids: [question.questionId, `question:listening:${question.canonicalNumber}`], number: question.canonicalNumber, pointer: `/listening/questions/${index}/options/` })
+  }
+  const byId = questionId && pointers.find(item => item.ids.includes(questionId))
+  if (byId) return byId.pointer
+  return Number.isInteger(questionNo) ? pointers.find(item => item.number === questionNo)?.pointer ?? null : null
 }
 
 // A text finding is fixed when one of the new edits sits inside its excerpt.
@@ -184,8 +202,9 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const review = readJson(path.join(bundle, REVIEW_FILE))
   const extra = new Map()
   for (const finding of plan.options) {
-    const prefix = optionsPointer(materialization, finding.detail.q)
-    const edits = prefix && optionPunctuationEdits(review, prefix)
+    const prefix = optionsPointer(materialization, findingQuestionNo(finding), findingQuestionId(finding))
+    if (!prefix) { skipped.push({ key: finding.key, reason: '在源稿里找不到这道题' }); continue }
+    const edits = optionPunctuationEdits(review, prefix)
     if (!edits) { skipped.push({ key: finding.key, reason: '选项句号在源稿里没有可确定的多数写法' }); continue }
     for (const [pointer, list] of edits) extra.set(pointer, [...(extra.get(pointer) ?? []), ...list])
     fixed.push(finding.key)
