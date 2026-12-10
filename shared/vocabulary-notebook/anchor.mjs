@@ -218,11 +218,15 @@ export function anchorFromLegacy(source, row) {
     && stream.text.slice(row.legacy_start, row.legacy_end) === row.surface) {
     try { return anchorFromSelection(stream, row.legacy_start, row.legacy_end) } catch { /* fall through */ }
   }
+  // v1 cut sentences over the whole stream (Intl.Segmenter), so its sentence text can carry outer spaces.
+  const saved = String(row.sentence_text ?? '')
+  const wanted = saved.trim()
+  const lead = saved.length - saved.trimStart().length
   for (const block of indexSourceBlocks(source).values()) {
     if (block.groupId !== row.group_id) continue
-    const sentence = blockSentences(block.text).find(item => item.text === row.sentence_text)
+    const sentence = blockSentences(block.text).find(item => item.text === wanted)
     if (!sentence) continue
-    const at = sentence.text.indexOf(row.surface, Math.max(0, Number(row.legacy_selection_start) || 0))
+    const at = sentence.text.indexOf(row.surface, Math.max(0, (Number(row.legacy_selection_start) || 0) - lead))
     const index = at >= 0 ? at : sentence.text.indexOf(row.surface)
     if (index < 0) continue
     const absolute = block.leaf.start + sentence.utf16Start + index
