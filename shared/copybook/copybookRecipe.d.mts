@@ -44,6 +44,8 @@ export interface CopybookBlock {
   steps: CopybookSteps
   /** 一周练字册: 1 = 周一 … 7 = 周日; null = same day as the block before. */
   day: number | null
+  /** 挖空 每 N 词 A 卷 / B 卷, labelled on the paper and the answer page. */
+  variant: 'A' | 'B' | null
 }
 
 export interface CopybookRecipe {
@@ -56,6 +58,8 @@ export interface CopybookRecipe {
     timer: { minutes: number | null } | null
     week: boolean
     fold: CopybookFold
+    /** 挖空: print an answer page at the end (once, after every student's copy). */
+    answerKey: boolean
   }
   blocks: CopybookBlock[]
   roster?: { studentIds: string[] }
@@ -68,6 +72,7 @@ export const COPYBOOK_HINTS: readonly CopybookHint[]
 export const COPYBOOK_STEPS: readonly CopybookSteps[]
 export const COPYBOOK_FOLDS: readonly CopybookFold[]
 export const COPYBOOK_DAY_NAMES: readonly string[]
+export const COPYBOOK_VARIANTS: readonly ['A', 'B']
 export const COPYBOOK_LAYOUTS: readonly CopybookLayoutKind[]
 export const COPYBOOK_RULES: readonly CopybookRule[]
 export const COPYBOOK_SIZES: readonly CopybookSize[]
