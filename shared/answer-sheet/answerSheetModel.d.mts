@@ -6,6 +6,7 @@ export interface AnswerSheetModel {
   guangdong: boolean
   listening: 'paper' | 'standard' | 'none'
   listeningDefault: 'with' | 'without'
+  color: 'ink' | 'red'
 }
-export function buildAnswerSheetModel(asset: unknown, options?: { region?: string, listening?: AnswerSheetListening }): AnswerSheetModel
+export function buildAnswerSheetModel(asset: unknown, options?: { region?: string, listening?: AnswerSheetListening, color?: 'ink' | 'red' }): AnswerSheetModel
 export function isGuangdongPaper(paper?: { title?: string, source?: string }, region?: string): boolean

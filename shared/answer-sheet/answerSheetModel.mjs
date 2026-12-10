@@ -82,7 +82,7 @@ function writingSection(task, group) {
   return { kind: 'generic', title: text(task?.title) || text(group?.title) || '书面表达', ...applicationFrame(task) }
 }
 
-export function buildAnswerSheetModel(asset, { region = '', listening: listeningChoice = 'auto' } = {}) {
+export function buildAnswerSheetModel(asset, { region = '', listening: listeningChoice = 'auto', color = 'ink' } = {}) {
   const paper = asset?.paper || {}
   const questions = asset?.content?.questions || {}
   const tasks = asset?.content?.writingTasks || {}
@@ -140,6 +140,8 @@ export function buildAnswerSheetModel(asset, { region = '', listening: listening
     guangdong,
     listening,
     listeningDefault: autoWith ? 'with' : 'without',
+    // 'ink' (墨色加灰, default) or 'red' (原卡红粉, for colour printing).
+    color: color === 'red' ? 'red' : 'ink',
     choices,
     blanks: blanks.sort((left, right) => left - right),
     fallbacks,

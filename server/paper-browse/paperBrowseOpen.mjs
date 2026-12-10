@@ -236,19 +236,23 @@ function paperAnswerSheetRoute() {
       if (!['auto', 'with', 'without'].includes(listening) || url.searchParams.getAll('listening').length > 1) {
         throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'listening must be auto, with or without')
       }
+      const color = url.searchParams.get('color') ?? 'ink'
+      if (!['ink', 'red'].includes(color) || url.searchParams.getAll('color').length > 1) {
+        throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'color must be ink or red')
+      }
       const target = readTarget(url.searchParams)
       const { asset, region } = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
         const published = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
         return { asset: published, region: paperRegion(db, published) }
       }, { includeScreenSource: true })
-      const { pdfBytes, fileName, fit, model } = await renderAnswerSheetPdf(asset, { region, listening })
+      const { pdfBytes, fileName, fit, model } = await renderAnswerSheetPdf(asset, { region, listening, color })
       if (response.destroyed) return
       response.writeHead(200, {
         'content-type': 'application/pdf',
         'content-length': pdfBytes.length,
         'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
         'x-file-name': encodeURIComponent(fileName),
-        'x-answer-sheet-fit': `${model.layout};listening=${model.listening};line=${fit.linePitch}mm;compact=${fit.compact}`,
+        'x-answer-sheet-fit': `${model.layout};listening=${model.listening};line=${fit.linePitch}mm;compact=${fit.compact};color=${model.color}`,
       })
       response.end(pdfBytes)
     } catch (error) {
