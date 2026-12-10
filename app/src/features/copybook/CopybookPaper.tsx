@@ -25,6 +25,8 @@ type Props = {
   onRemove: (blockId: string) => void
   /** Desktop: move/delete float in the page's right margin. Phone: they live in the sheet. */
   showToolbar?: boolean
+  /** 挖空 on a computer: the selected block's words become buttons that blank or restore them. */
+  onToggleWord?: (index: number) => void
 }
 
 /** The paper shrinks to fit narrow columns; on a phone, pinch-zoom enlarges it. */
@@ -43,7 +45,7 @@ function usePaperScale() {
   return { ref, scale }
 }
 
-export function CopybookPaper({ layout, selectedId, describeBlock, onSelect, onMove, onRemove, showToolbar = true }: Props) {
+export function CopybookPaper({ layout, selectedId, describeBlock, onSelect, onMove, onRemove, showToolbar = true, onToggleWord }: Props) {
   const { ref, scale } = usePaperScale()
   const pagesHtml = useMemo(() => layout.pages.map(page => renderCopybookPagesHtml({ ...layout, pages: [page] })), [layout])
   const order = layout.recipe.blocks.map(block => block.id)
@@ -99,6 +101,23 @@ export function CopybookPaper({ layout, selectedId, describeBlock, onSelect, onM
                   </div>
                 )
               })}
+              {onToggleWord && page.items.map((item, at) => item.type === 'word' && item.blockId === selectedId && (
+                <button
+                  key={`w${at}`}
+                  type="button"
+                  className="copybook-word-hit"
+                  aria-pressed={item.blank}
+                  aria-label={`${item.blank ? '补回' : '挖掉'} ${item.text}`}
+                  title={item.blank ? `补回 ${item.text}` : `挖掉 ${item.text}`}
+                  style={{
+                    left: (item.x - 0.6) * PX_PER_MM * scale,
+                    top: item.y * PX_PER_MM * scale,
+                    width: (item.width + 1.2) * PX_PER_MM * scale,
+                    height: item.height * PX_PER_MM * scale,
+                  }}
+                  onClick={() => onToggleWord(item.index)}
+                />
+              ))}
             </div>
           </section>
         )

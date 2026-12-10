@@ -7,7 +7,8 @@
 // (contract with the PDF/storage thread, 2026-12-10).
 
 import { paperFontStack } from '../papersurface/paperFonts.mjs'
-import { COPYBOOK_PAGE, guideLines, layoutCopybook } from './copybookLayout.mjs'
+import { COPYBOOK_PAGE, bookletSides, guideLines, layoutCopybook } from './copybookLayout.mjs'
+import { COPYBOOK_DAY_NAMES } from './copybookRecipe.mjs'
 import { COPYBOOK_FONT_URL_PREFIX, COPYBOOK_FONTS, DEFAULT_COPYBOOK_FONT, copybookFontStack } from './copybookFonts.mjs'
 
 export const COPYBOOK_FONT_URLS = Object.freeze(Object.fromEntries(Object.values(COPYBOOK_FONTS)
@@ -20,6 +21,10 @@ export const COPYBOOK_COLORS = Object.freeze({
   ink: '#1b2b33',
   grey: '#b3bfc6',
   red: '#e2a79d',
+  // 渐隐's second pass: one step lighter than the trace ink.
+  greyFaint: '#cbd4d9',
+  redFaint: '#efcdc6',
+  blank: '#1b2b33',
   guide: '#8fa2ab',
   guideWeak: '#a9b8bf',
   muted: '#5a6c75',
@@ -58,6 +63,17 @@ export const COPYBOOK_CSS = `
 .copybook-sheet .cb-hand.ink-grey { color: ${COPYBOOK_COLORS.grey}; }
 .copybook-sheet .cb-hand.ink-red { color: ${COPYBOOK_COLORS.red}; }
 .copybook-sheet .cb-hand.ink-dark { color: var(--cb-ink); }
+.copybook-sheet .cb-hand.ink-greyFaint { color: ${COPYBOOK_COLORS.greyFaint}; }
+.copybook-sheet .cb-hand.ink-redFaint { color: ${COPYBOOK_COLORS.redFaint}; }
+.copybook-sheet .cb-margin { color: ${COPYBOOK_COLORS.muted}; }
+.copybook-sheet .cb-timer { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.bodyTop - 1)}; height: ${mm(COPYBOOK_PAGE.timerStrip - 2)}; display: flex; align-items: flex-end; gap: 7mm; font-family: ${paperFontStack}; font-size: 3.3mm; line-height: 1.2; }
+.copybook-sheet .cb-timer i { display: inline-block; width: 11mm; border-bottom: 0.2mm solid var(--cb-ink); margin: 0 1mm; }
+.copybook-sheet .cb-timer .cb-timer-note { margin-left: auto; color: ${COPYBOOK_COLORS.muted}; font-size: 2.8mm; }
+.copybook-sheet .cb-day { font-weight: 400; margin-left: 2.5mm; }
+.copybook-sheet .cb-day i { display: inline-block; width: 7mm; border-bottom: 0.2mm solid var(--cb-ink); margin: 0 0.6mm; }
+.copybook-sheet .cb-a3 { display: flex; width: ${mm(2 * COPYBOOK_PAGE.width)}; height: ${mm(COPYBOOK_PAGE.height)}; overflow: hidden; break-after: page; page-break-after: always; }
+.copybook-sheet .cb-a3:last-child { break-after: auto; page-break-after: auto; }
+.copybook-sheet .cb-a3 > .workshop-print-page { flex: none; break-after: auto; page-break-after: auto; }
 .copybook-sheet .cb-head { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.top)}; height: ${mm(COPYBOOK_PAGE.headerHeight)}; display: flex; align-items: flex-end; justify-content: space-between; gap: 6mm; padding-bottom: 1.6mm; box-sizing: border-box; border-bottom: 0.25mm solid var(--cb-ink); font-family: ${paperFontStack}; }
 .copybook-sheet .cb-title { margin: 0; font-size: 5mm; line-height: 1.2; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .copybook-sheet .cb-name { flex: none; font-size: 3.5mm; line-height: 1.2; white-space: nowrap; display: flex; gap: 4mm; align-items: flex-end; }
@@ -70,7 +86,10 @@ export const COPYBOOK_CSS = `
 function guidesSvg(items) {
   const solid = []
   const dashed = []
+  const blanks = []
+  const faint = []
   for (const item of items) {
+    if (item.type === 'gap') (item.tone === 'faint' ? faint : blanks).push(`M${num(item.x)} ${num(item.y)}H${num(item.x + item.width)}`)
     if (item.type !== 'rule') continue
     const lines = guideLines(item.rule, item.pitch)
     const x1 = num(item.x)
@@ -81,6 +100,9 @@ function guidesSvg(items) {
   const paths = []
   if (dashed.length) paths.push(`<path d="${dashed.join('')}" stroke="${COPYBOOK_COLORS.guideWeak}" stroke-width="0.15" stroke-dasharray="${DASH}" fill="none"/>`)
   if (solid.length) paths.push(`<path d="${solid.join('')}" stroke="${COPYBOOK_COLORS.guide}" stroke-width="0.2" fill="none"/>`)
+  // 挖空: a firmer stroke on the baseline marks each blank; 渐隐's gaps a light dotted one.
+  if (faint.length) paths.push(`<path d="${faint.join('')}" stroke="${COPYBOOK_COLORS.greyFaint}" stroke-width="0.3" stroke-dasharray="0.4 0.8" fill="none"/>`)
+  if (blanks.length) paths.push(`<path d="${blanks.join('')}" stroke="${COPYBOOK_COLORS.blank}" stroke-width="0.3" fill="none" data-cb-blanks="${blanks.length}"/>`)
   return `<svg class="cb-guides" viewBox="0 0 ${COPYBOOK_PAGE.width} ${COPYBOOK_PAGE.height}" aria-hidden="true">${paths.join('')}</svg>`
 }
 
@@ -89,12 +111,28 @@ function textItem(item, handStack) {
   if (item.type === 'hand') {
     return `<p class="cb-line cb-hand ink-${item.ink}" data-block-id="${escapeHtml(item.blockId)}" style="${box};font-family:${handStack.replace(/'/gu, '&#39;')}">${escapeHtml(item.text)}</p>`
   }
-  return `<p class="cb-line cb-serif${item.italic ? ' is-italic' : ''}" data-block-id="${escapeHtml(item.blockId)}" style="${box}">${escapeHtml(item.text)}</p>`
+  const margin = item.role ? ` cb-margin" data-role="${item.role}` : ''
+  return `<p class="cb-line cb-serif${item.italic ? ' is-italic' : ''}${margin}" data-block-id="${escapeHtml(item.blockId)}" style="${box}">${escapeHtml(item.text)}</p>`
 }
 
 function nameField(recipe, student) {
   if (student?.displayName) return `<span class="cb-name"><span>姓名<b>${escapeHtml(student.displayName)}</b></span></span>`
   return '<span class="cb-name"><span>班级<i></i></span><span>姓名<i></i></span></span>'
+}
+
+// 一周练字册: 「周一 __月__日」 after the title.
+function dayLabel(page) {
+  if (!page.day) return ''
+  return `<span class="cb-day">${COPYBOOK_DAY_NAMES[page.day - 1]}<i></i>月<i></i>日</span>`
+}
+
+// 限时抄写: limit, time taken, words and pace, written in by the student.
+function timerStrip(page) {
+  if (!page.timer) return ''
+  const limit = page.timer.minutes ? `<span>限时 ${page.timer.minutes} 分钟</span>` : ''
+  const words = page.timer.words ? `<span>共 ${page.timer.words} 词</span><span>每分钟<i></i>词</span>` : ''
+  const note = page.timer.words ? '<span class="cb-timer-note">右边小数字是写到这里的词数</span>' : ''
+  return `<div class="cb-timer" data-copybook-timer="">${limit}<span>用时<i></i>分<i></i>秒</span>${words}${note}</div>`
 }
 
 export function copybookSourceLine(recipe) {
@@ -106,17 +144,32 @@ export function copybookSourceLine(recipe) {
 // Pages of one copy as HTML (no wrapper). options.student = { displayName }
 // prints that name in the header instead of blank 班级/姓名 fields.
 export function renderCopybookPagesHtml(layout, { student = null } = {}) {
+  return renderPageList(layout, { student }).join('\n')
+}
+
+const blankPage = number => `<section class="workshop-print-page copybook-page" data-copybook-page="${number}" data-copybook-blank=""></section>`
+
+// A3 对折: the copy's pages padded and paired per bookletSides, one A3 side each.
+export function renderCopybookBookletHtml(layout, { student = null } = {}) {
+  const pages = renderPageList(layout, { student })
+  const { total, sides } = bookletSides(pages.length)
+  const all = [...pages, ...Array.from({ length: total - pages.length }, (_, index) => blankPage(pages.length + index + 1))]
+  return sides.map(([left, right]) => `<div class="cb-a3">${all[left - 1]}${all[right - 1]}</div>`).join('\n')
+}
+
+function renderPageList(layout, { student = null } = {}) {
   const { recipe, pages } = layout
   const handStack = copybookFontStack(recipe.paper.font ?? DEFAULT_COPYBOOK_FONT)
   const source = copybookSourceLine(recipe)
   return pages.map(page => [
     `<section class="workshop-print-page copybook-page" data-copybook-page="${page.number}">`,
     guidesSvg(page.items),
-    `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)}</h1>${nameField(recipe, student)}</header>`,
-    ...page.items.filter(item => item.type !== 'rule').map(item => textItem(item, handStack)),
+    `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)}${dayLabel(page)}</h1>${nameField(recipe, student)}</header>`,
+    timerStrip(page),
+    ...page.items.filter(item => item.type === 'hand' || item.type === 'serif').map(item => textItem(item, handStack)),
     `<footer class="cb-foot"><span>${escapeHtml(source)}</span><span>第 ${page.number} / ${page.count} 页</span></footer>`,
     '</section>',
-  ].join('')).join('\n')
+  ].join(''))
 }
 
 // A whole printable document for Chromium. students: [{ id, displayName }];
@@ -125,9 +178,11 @@ export function renderCopybookPagesHtml(layout, { student = null } = {}) {
 // route); paperFontCss is the serif faces' @font-face CSS.
 export function renderCopybookDocumentHtml(recipe, { students = null, fontUrls = COPYBOOK_FONT_URLS, paperFontCss = '' } = {}) {
   const layout = layoutCopybook(recipe)
+  const booklet = layout.recipe.paper.fold === 'a3'
+  const render = booklet ? renderCopybookBookletHtml : renderCopybookPagesHtml
   const copies = students?.length
-    ? students.map(student => `<div data-workshop-print-student="${escapeHtml(student.id ?? '')}">${renderCopybookPagesHtml(layout, { student })}</div>`)
-    : [`<div data-workshop-print-student="">${renderCopybookPagesHtml(layout)}</div>`]
+    ? students.map(student => `<div data-workshop-print-student="${escapeHtml(student.id ?? '')}">${render(layout, { student })}</div>`)
+    : [`<div data-workshop-print-student="">${render(layout)}</div>`]
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -136,7 +191,7 @@ export function renderCopybookDocumentHtml(recipe, { students = null, fontUrls =
 <style>
 ${paperFontCss}
 ${copybookFontFaceCss(fontUrls)}
-@page { size: A4; margin: 0; }
+@page { size: ${booklet ? 'A3 landscape' : 'A4'}; margin: 0; }
 html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .copybook-sheet [data-workshop-print-student] { break-after: page; page-break-after: always; }
 .copybook-sheet [data-workshop-print-student]:last-child { break-after: auto; page-break-after: auto; }
