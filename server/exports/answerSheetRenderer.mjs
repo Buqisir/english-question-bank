@@ -21,6 +21,7 @@ const BLOCK_GAP = 2.5
 const SECTION_TITLE = 7
 const NUMBER_WIDTH = 6.5
 const MIN_SPLIT_LINES = 3
+const MIN_ZONE = 18
 
 const NOTICES = [
   '答题前，在上方写好姓名、班级和考生号。',
@@ -202,8 +203,16 @@ function packPages(model, layout) {
     }
   })
 
-  // Unused space stays blank: no grey 「请勿作答」 block (it costs ink when
-  // teachers print it themselves; planning thread 2026-12-10).
+  // As on the Guangdong sheet, the unused part of the last face becomes a
+  // 「请勿作答」 zone just above its final block (Owner 2026-12-10). The ink
+  // version draws it as an outline only, so a school printer spends no ink
+  // on it; the red version fills it pink like the original.
+  const last = page()
+  const spare = room() - BLOCK_GAP
+  if (pages.length > 1 && spare >= MIN_ZONE && last.blocks.length) {
+    last.blocks.splice(last.blocks.length - 1, 0, { kind: 'zone', height: spare })
+    last.used += spare + BLOCK_GAP
+  }
   return { layout, pages }
 }
 
@@ -252,6 +261,7 @@ function renderBlock(block, layout) {
     case 'banner': return `<div class="banner" style="height:${BANNER_HEIGHT}mm">以下为非选择题答题区，请用黑色签字笔在各题框内作答，超出框外的答案无效。</div>`
     case 'blanks': return renderBlanks(block, layout)
     case 'writing': return renderWriting(block, layout)
+    case 'zone': return `<div class="zone" style="height:${block.height}mm">请勿在此处作任何标记或作答</div>`
     default: return ''
   }
 }
@@ -264,11 +274,11 @@ function styles(layout) {
 html, body { background: #fff; }
 body { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; color: #1f1d1a; font-size: 9pt;
   --title: #1f1d1a; --frame: #1f1d1a; --label: #3b3832; --quiet: #5b5750; --soft: #8d8a83; --bubble-text: #6d6961;
-  --banner-bg: #ecebe8; --banner-fg: #3b3832; }
+  --banner-bg: #ecebe8; --banner-fg: #3b3832; --zone-bg: transparent; --zone-fg: #a29e96; --zone-border: #b9b5ad; }
 /* 原卡红粉（Owner 2026-12-10：给想彩色打印的人选；默认墨色加灰）。定位块、作答线仍是黑灰。
    小字（注意事项、选项字母、题号）用深一档的红，白底对比 5.9:1；粉底提示条字 5.5:1（都不低于 4.5:1）。 */
 body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: #c0262f; --soft: #e8636a; --bubble-text: #c0262f;
-  --banner-bg: #f8c6de; --banner-fg: #9a1842; }
+  --banner-bg: #f8c6de; --banner-fg: #9a1842; --zone-bg: #f9c8e6; --zone-fg: #d48aae; --zone-border: transparent; }
 .sheet-page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
 .sheet-page:last-child { break-after: auto; }
 .mark { position: absolute; width: ${cornerMark.width}mm; height: ${cornerMark.height}mm; background: #1f1d1a; }
@@ -301,11 +311,16 @@ body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: 
 .choice { display: flex; align-items: center; font-family: 'EQB Termes', serif; }
 .qno { color: var(--label); width: ${NUMBER_WIDTH}mm; text-align: right; padding-right: 1.4mm; font-size: 7.5pt; }
 .bubble { display: inline-flex; align-items: center; justify-content: center; width: ${choiceBubble.width}mm; height: ${choiceBubble.height}mm;
-  margin-right: ${choiceBubble.gap}mm; border: 0.2mm solid var(--soft); font-size: 5.6pt; color: var(--bubble-text); line-height: 1; }
+  margin-right: ${choiceBubble.gap}mm; border: 0.2mm solid var(--soft); font-size: 5.6pt; color: var(--bubble-text); line-height: 1;
+  /* Flex centres the line box; Termes capitals sit above its middle, so push
+     the letter down by half of this (measured at 600 dpi, 2026-12-10). */
+  padding-top: 0.38mm; }
 .bubble.filled { background: #1f1d1a; border-color: #1f1d1a; }
 .notice .bubble { vertical-align: -0.4mm; margin-right: 0.6mm; }
 .sync-col { position: absolute; top: 0; bottom: 0; width: 4mm; } .sync-col.left { left: -10mm; } .sync-col.right { right: -10mm; }
 .sync { position: absolute; left: 0; width: 4mm; height: 1.2mm; background: #1f1d1a; }
+.zone { background: var(--zone-bg); color: var(--zone-fg); border: 0.3mm dashed var(--zone-border); display: flex; align-items: center;
+  justify-content: center; font-size: 16pt; letter-spacing: 0.15em; flex: 0 0 auto; }
 .banner { background: var(--banner-bg); color: var(--banner-fg); font-size: 8pt; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .section-title { height: ${SECTION_TITLE}mm; line-height: ${SECTION_TITLE - 1.5}mm; font-size: 9pt; color: var(--label); }
 .blank-row { display: flex; align-items: flex-end; padding-bottom: 1.5mm; }
