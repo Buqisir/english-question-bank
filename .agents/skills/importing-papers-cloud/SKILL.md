@@ -88,8 +88,8 @@ Owner 2026-12-10 定：云端导题要能一路送到生产（起因：同日太
 ```bash
 # 0. 先看 main 上没有运行中的 Verify/Deploy（部署重启时登录会 502，走查会白跑）
 gh api "repos/Buqisir/english-question-bank/actions/runs?branch=main&per_page=3" --jq '.workflow_runs[]|[.name,.status]|@tsv'
-# 1. 送生产要相似篇章向量依赖（首次约 600 MB）
-npm ci --prefix scripts/similar
+# 1. 送生产要相似篇章向量依赖（首次约 600 MB；脚本按锁文件哈希判断，已装就跳过）
+bash .agents/cloud-import-setup.sh
 # 2. 绑定生产：本 worktree 的 Review 命令从此全部发往生产
 cp .amp/import-review-origin /tmp/import-review-origin.local && echo https://eqbank.cc > .amp/import-review-origin
 node scripts/import-pipeline/fast-import.mjs submit <id>          # 送审，约 3 分钟
@@ -101,7 +101,8 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
 ```
 
 - 需要环境变量 `QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME/PASSWORD`（导题账号）和走查用的 `EQBANK_AGENT_CLOUD_PASSWORD`。
-  `QUESTION_BANK_IMPORT_OPS_ORIGIN` 必须与绑定一致，否则命令在发请求前拒绝。
+  fast-import 以绑定文件为准（覆盖 `QUESTION_BANK_IMPORT_OPS_ORIGIN`）；绑定是生产时本机命令（preview-local、local-review）会拒绝，
+  中途断掉也不会误发生产，但要记得换回。
 - 送审前 `submit` 会重跑导题检查；未表态的失败项要先处理或写 `fast/paper-qa-decisions.json`。
 - 交付时补报：生产 revision id、软发布版本号、走查结论（挡发布/排版失败/返修轮数）和 `fast/walk/<revision>/summary.md`。
   走查不合格不要自己改代码绕过，按报告去向交 Owner 或对应线程。

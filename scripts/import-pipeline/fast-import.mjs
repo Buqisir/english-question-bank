@@ -763,7 +763,7 @@ async function afterProofread(ctx, args) {
   const issues = materialization.issues || []
   if (issues.length && !args.includes('--issues-resolved')) {
     const givens = issues.some((item) => /_WRITING_SKELETON_AMBIGUOUS$/u.test(item.code))
-      ? `\n应用文预给句（答题框里印好的开头/结尾句）：对照原页确认后运行 ocr-proofread.mjs writing-givens ${ctx.paperId} --group <groupId> --refs <预给句 blockId> --agent-confirmed，它会同时清掉这条 issue；见 ${path.relative(root, declarations)}。`
+      ? `\n应用文预给句（答题框里印好的开头/结尾句）：对照原页确认后运行 ocr-proofread.mjs writing-givens ${ctx.paperId} --group <groupId> --refs <预给句 blockId> --agent-confirmed，它会同时清掉这条 issue（还有其他 issue 时命令会拒绝，先处理其他的）；见 ${path.relative(root, declarations)}。`
       : ''
     throw new Stop(`Materialization 有 ${issues.length} 条 issues，需要主 Agent 对照原页处理并记入 materialization-edits.json，然后加 --issues-resolved 重跑：\n${
       issues.map((item) => JSON.stringify(item)).join('\n')}${givens}`, {

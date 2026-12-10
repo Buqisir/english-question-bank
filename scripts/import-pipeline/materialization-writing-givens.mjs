@@ -21,7 +21,7 @@ export function confirmMaterializationWritingGivens(materialization, { groupId, 
   // it in place made the command refuse the very stop that sends the Agent here (2026-12-10,
   // 太原 2025 二模 端到端实跑). Every other issue still blocks.
   if (groups[0].slotId === 'writing.application' && Array.isArray(result.issues)) {
-    result.issues = result.issues.filter(item => !(/^NCK1_(?:OCR|DOCX)_WRITING_SKELETON_AMBIGUOUS$/u.test(item?.code)
+    result.issues = result.issues.filter(item => !(/^NCK1_(?:OCR|DOCX|PDF)_WRITING_SKELETON_AMBIGUOUS$/u.test(item?.code)
       && item.path === 'groups.writing.application.writingTask.givenSkeleton'))
   }
   const issues = validateNck1SourceMaterialization(result, { allowMultipleApplicationNotices: true })
