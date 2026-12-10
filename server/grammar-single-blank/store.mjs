@@ -1,0 +1,310 @@
+// 语法单空题库的侧库（规格「存储、更新和接口」）。
+// 题目本身不落盘：每次从当前发布版本的卷子、答案表和语法填空讲评现切（cut.mjs，纯程序、毫秒级），
+// 按文件签名缓存，卷子返修重发、新卷发布后下一次快照自动带上，旧卷不用回补切题。
+// 落盘的只有预制质检结果 <root>/qc-v1.json：按片段指纹（基础片段，扩句前）记「能单独做 / 要向前扩几句 / 需整篇」。
+// 卷子返修后片段文字和答案没变的，指纹不变，质检结果照用；变了的回到待质检。删掉整个目录 = 重新质检，题目不丢。
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { CUT_RULE_VERSION, cutGrammarFillGroup } from './cut.mjs'
+
+export const GRAMMAR_SINGLE_BLANK_QC_SCHEMA = 'grammar-single-blank-qc-v1'
+export const QC_STATUSES = Object.freeze(['ready', 'review', 'rejected'])
+export const MAX_EXPAND = 3
+export const NAMED_WIDTHS = Object.freeze(['passage', 'blank-sentence', 'nearest-evidence'])
+const ANALYSIS_FILE = path.join('analyses', 'grammar-fill-analysis-v1.json')
+const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
+const FINGERPRINT_PATTERN = /^[0-9a-f]{16}$/
+const CACHE_MS = 10 * 60 * 1000
+const MAX_QC_ENTRIES_PER_UPLOAD = 2000
+
+export class GrammarSingleBlankError extends Error {
+  constructor(message, status = 400, code = 'GRAMMAR_SINGLE_BLANK_INVALID') {
+    super(message)
+    this.status = status
+    this.code = code
+  }
+}
+
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+
+function signature(file) {
+  try {
+    const stat = statSync(file)
+    return `${stat.size}:${stat.mtimeMs}`
+  } catch {
+    return '-'
+  }
+}
+
+function writeJsonAtomic(file, document) {
+  mkdirSync(path.dirname(file), { recursive: true })
+  const temp = `${file}.tmp-${process.pid}-${Date.now()}`
+  try {
+    writeFileSync(temp, `${JSON.stringify(document)}\n`)
+    renameSync(temp, file)
+  } catch (error) {
+    rmSync(temp, { force: true })
+    throw error
+  }
+}
+
+/** 校验一条质检结果，返回规范化副本。 */
+export function validateQcEntry(fingerprint, entry) {
+  const fail = message => { throw new GrammarSingleBlankError(`质检结果 ${fingerprint} 无效：${message}`) }
+  if (!FINGERPRINT_PATTERN.test(fingerprint)) fail('指纹格式不对')
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) fail('不是对象')
+  if (!QC_STATUSES.includes(entry.status)) fail(`status 应为 ${QC_STATUSES.join(' / ')}`)
+  const expand = entry.expand ?? 0
+  if (!(NAMED_WIDTHS.includes(expand) || (Number.isSafeInteger(expand) && expand >= 0 && expand <= MAX_EXPAND))) {
+    fail(`expand 应为 0–${MAX_EXPAND} 或 ${NAMED_WIDTHS.join(' / ')}`)
+  }
+  if (expand === 'passage' && entry.status === 'ready') fail('需整篇的题不能标 ready')
+  const text = (value, max) => (value === undefined || value === null ? null
+    : typeof value === 'string' && value.length <= max ? value : fail('文字字段太长或不是字符串'))
+  const checkedBy = text(entry.checkedBy, 80)
+  if (!checkedBy) fail('checkedBy 必填（做质检的模型或人）')
+  return {
+    status: entry.status,
+    expand,
+    cutRule: text(entry.cutRule, 16) ?? CUT_RULE_VERSION,
+    checkedBy,
+    note: text(entry.note, 300),
+    blindAnswers: Array.isArray(entry.blindAnswers) ? entry.blindAnswers.slice(0, MAX_EXPAND + 2).map(value => String(value).slice(0, 80)) : [],
+    at: text(entry.at, 40) ?? new Date().toISOString(),
+  }
+}
+
+/** 一卷的语法填空组 → 切题输入。讲评新版的 answer-evidence 精确位置一并带上。 */
+export function grammarFillGroupsOf(paperId, asset, analysis) {
+  const groups = []
+  const answerKey = asset.answerKey?.answers ?? {}
+  for (const group of Object.values(asset.content?.groups ?? {})) {
+    if (group?.groupType !== 'grammarFill') continue
+    const groupAnalysis = analysis.groups?.[group.groupId]
+    const teaching = groupAnalysis?.teachingContent
+    const evidenceByQuestion = new Map()
+    for (const annotation of teaching?.annotations ?? []) {
+      if (annotation?.kind !== 'answer-evidence') continue
+      for (const questionId of annotation.questionIds ?? []) {
+        const ranges = (annotation.sourceRanges ?? []).filter(range => range?.textId === teaching.sourceTextId)
+        evidenceByQuestion.set(questionId, [...(evidenceByQuestion.get(questionId) ?? []), ...ranges])
+      }
+    }
+    const blanks = (group.questionIds ?? []).map(questionId => {
+      const question = asset.content.questions?.[questionId]
+      return {
+        questionId,
+        blankNo: Number(question?.questionNo ?? question?.stem),
+        answerKey: answerKey[questionId]?.answer ?? null,
+        analysis: analysis.blanks?.[questionId] ?? null,
+        evidenceRanges: evidenceByQuestion.get(questionId) ?? [],
+      }
+    })
+    groups.push({ paperId, groupId: group.groupId, paragraphs: group.passage?.paragraphs ?? [], blanks })
+  }
+  return groups
+}
+
+function sourceOf(paperId, asset, meta) {
+  const paper = meta?.paper ?? {}
+  const year = Number.isSafeInteger(paper.year) ? paper.year : null
+  const real = typeof paper.sourceType === 'string' ? /真题|高考/.test(paper.sourceType) && !/模拟/.test(paper.sourceType) : false
+  return { paperId, title: asset.paper?.title ?? paper.paperName ?? paperId, year, real, sourceType: paper.sourceType ?? null }
+}
+
+/**
+ * @param {{paperAssetsDir: string, rootDir: string, warn?: Function, now?: () => number}} options
+ * getSnapshot() → { items: Map<itemId, item>, byFingerprint: Map<fingerprint, itemId[]>, byQuestion: Map<'paperId|questionId', itemId>, excluded, stats }
+ */
+export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = console.warn, now = Date.now }) {
+  const qcFile = path.join(rootDir, 'qc-v1.json')
+  const papers = new Map()
+  let cache = null
+  let qcCache = null
+
+  function readQc() {
+    const key = signature(qcFile)
+    if (qcCache?.key === key) return qcCache.value
+    let value = new Map()
+    if (existsSync(qcFile)) {
+      try {
+        const document = readJson(qcFile)
+        if (document.schemaVersion !== GRAMMAR_SINGLE_BLANK_QC_SCHEMA) throw new Error('schemaVersion 不对')
+        value = new Map(Object.entries(document.entries ?? {}))
+      } catch (error) {
+        warn(`[grammar-single-blank] 忽略 ${qcFile}：${error.message}`)
+      }
+    }
+    qcCache = { key, value }
+    return value
+  }
+
+  function cutPaper(paperId, files, qc) {
+    const asset = readJson(files.asset)
+    const analysis = readJson(files.analysis)
+    let meta = null
+    try { meta = readJson(files.meta) } catch { meta = null }
+    const source = sourceOf(paperId, asset, meta)
+    const items = []
+    const excluded = []
+    for (const group of grammarFillGroupsOf(paperId, asset, analysis)) {
+      const first = cutGrammarFillGroup(group)
+      // 质检说要向前扩句或需整篇的空，按质检结果重切这一组。
+      const expand = new Map()
+      for (const item of first.items) {
+        const entry = qc.get(item.fingerprint)
+        if (entry && entry.expand !== 0) expand.set(item.questionId, entry.expand)
+      }
+      const cut = expand.size ? cutGrammarFillGroup({ ...group, expand }) : first
+      const baseFingerprints = new Map(first.items.map(item => [item.questionId, item.fingerprint]))
+      for (const item of cut.items) {
+        const fingerprint = baseFingerprints.get(item.questionId) ?? item.fingerprint
+        const entry = qc.get(fingerprint)
+        const analysisBlank = group.blanks.find(blank => blank.questionId === item.questionId)?.analysis ?? {}
+        items.push({
+          ...item,
+          fingerprint,
+          sourceAssetVersion: analysis.sourceAssetVersion ?? asset.paper?.assetVersion ?? null,
+          source,
+          tense: analysisBlank.tense ?? null,
+          voice: analysisBlank.voice ?? null,
+          form: analysisBlank.similarityForm ?? analysisBlank.form ?? null,
+          role: analysisBlank.role ?? null,
+          qcStatus: item.contextKind === 'passage' ? (entry?.status === 'rejected' ? 'rejected' : 'passage') : entry?.status ?? 'pending',
+          qc: entry ?? null,
+        })
+      }
+      excluded.push(...cut.excluded.map(entry => ({ paperId, groupId: group.groupId, ...entry })))
+    }
+    return { items, excluded, sourceAssetVersion: analysis.sourceAssetVersion ?? null }
+  }
+
+  function build() {
+    const qc = readQc()
+    const qcKey = qcCache?.key ?? '-'
+    const items = new Map()
+    const byFingerprint = new Map()
+    const byQuestion = new Map()
+    const excluded = []
+    const stats = { cutRule: CUT_RULE_VERSION, papers: 0, groups: 0, items: 0, excluded: 0, invalid: 0, byQc: {}, byContext: {} }
+    const seen = new Set()
+    if (existsSync(paperAssetsDir)) {
+      for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
+        if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
+        const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
+        if (!paths) continue
+        const files = {
+          asset: path.join(paths.baseDir, 'paper-asset.json'),
+          analysis: path.join(paths.baseDir, ANALYSIS_FILE),
+          meta: path.join(paths.baseDir, 'import-meta.json'),
+        }
+        if (!existsSync(files.analysis) || !existsSync(files.asset)) continue
+        seen.add(entry.name)
+        const key = [paths.baseDir, qcKey, ...Object.values(files).map(signature)].join('|')
+        let built = papers.get(entry.name)
+        if (built?.key !== key) {
+          try {
+            built = { key, value: cutPaper(entry.name, files, qc) }
+          } catch (error) {
+            warn(`[grammar-single-blank] 忽略 ${entry.name}：${error.message}`)
+            built = { key, value: null }
+          }
+          papers.set(entry.name, built)
+        }
+        if (!built.value) { stats.invalid += 1; continue }
+        stats.papers += 1
+        stats.groups += new Set(built.value.items.map(item => item.groupId)).size
+        excluded.push(...built.value.excluded)
+        for (const item of built.value.items) {
+          items.set(item.itemId, item)
+          byQuestion.set(`${item.paperId}|${item.questionId}`, item.itemId)
+          if (!byFingerprint.has(item.fingerprint)) byFingerprint.set(item.fingerprint, [])
+          byFingerprint.get(item.fingerprint).push(item.itemId)
+          stats.byQc[item.qcStatus] = (stats.byQc[item.qcStatus] ?? 0) + 1
+          stats.byContext[item.contextKind] = (stats.byContext[item.contextKind] ?? 0) + 1
+        }
+      }
+    }
+    for (const paperId of papers.keys()) if (!seen.has(paperId)) papers.delete(paperId)
+    stats.items = items.size
+    stats.excluded = excluded.length
+    stats.excludedByReason = excluded.reduce((counts, entry) => ({ ...counts, [entry.reason]: (counts[entry.reason] ?? 0) + 1 }), {})
+    return { builtAt: now(), items, byFingerprint, byQuestion, excluded, stats }
+  }
+
+  function getSnapshot() {
+    if (!cache || now() - cache.builtAt > CACHE_MS) cache = build()
+    return cache
+  }
+
+  function invalidate() {
+    cache = null
+  }
+
+  /** 按指纹合并写入质检结果（导题账号或 Owner）。同一指纹后写的覆盖先写的。 */
+  function writeQc(document) {
+    if (document?.schemaVersion !== GRAMMAR_SINGLE_BLANK_QC_SCHEMA) throw new GrammarSingleBlankError(`schemaVersion 应为 ${GRAMMAR_SINGLE_BLANK_QC_SCHEMA}`)
+    const entries = Object.entries(document.entries ?? {})
+    if (!entries.length || entries.length > MAX_QC_ENTRIES_PER_UPLOAD) throw new GrammarSingleBlankError(`一次传 1 到 ${MAX_QC_ENTRIES_PER_UPLOAD} 条`)
+    const normalized = entries.map(([fingerprint, entry]) => [fingerprint, validateQcEntry(fingerprint, entry)])
+    const merged = new Map(readQc())
+    for (const [fingerprint, entry] of normalized) merged.set(fingerprint, entry)
+    writeJsonAtomic(qcFile, { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: Object.fromEntries(merged) })
+    qcCache = null
+    invalidate()
+    return { written: normalized.length, stored: merged.size }
+  }
+
+  /**
+   * 给质检工具的待做清单：每道题的基础片段，以及向前扩 1..MAX_EXPAND 句的片段（扩不动了就停），
+   * 外加答案（只给导题账号和 Owner）。onlyPending=false 时连已质检的也给（规则改版后重做）。
+   */
+  function qcQueue({ onlyPending = true, limit = 500 } = {}) {
+    const snapshot = getSnapshot()
+    const out = []
+    const seenFingerprints = new Set()
+    for (const item of snapshot.items.values()) {
+      if (out.length >= limit) break
+      if (seenFingerprints.has(item.fingerprint)) continue
+      seenFingerprints.add(item.fingerprint)
+      if (onlyPending && item.qc) continue
+      out.push({ fingerprint: item.fingerprint, itemId: item.itemId, facetKey: item.facetKey, route: item.route, answers: item.answers,
+        stages: expansionsOf(item) })
+    }
+    return { cutRule: CUT_RULE_VERSION, total: snapshot.byFingerprint.size, items: out }
+  }
+
+  const expansionCache = new Map()
+  function expansionsOf(item) {
+    const key = `${item.itemId}|${item.fingerprint}`
+    if (expansionCache.has(key)) return expansionCache.get(key)
+    const paths = publishedAssetPaths(paperAssetsDir, item.paperId, { indexed: true })
+    const asset = readJson(path.join(paths.baseDir, 'paper-asset.json'))
+    const analysis = readJson(path.join(paths.baseDir, ANALYSIS_FILE))
+    const group = grammarFillGroupsOf(item.paperId, asset, analysis).find(entry => entry.groupId === item.groupId)
+    const stages = []
+    const base = cutGrammarFillGroup(group).items.find(entry => entry.questionId === item.questionId)
+    if (!base) return stages
+    if (base.contextKind === 'passage') {
+      // 先窄后宽：基础片段超长时先试只要本句、本句加最近一句依据，都不行才需整篇。
+      for (const entry of base.narrow) stages.push({ expand: entry.scope, stem: entry.stem, sentenceCount: entry.sentenceCount, contextKind: entry.sentenceCount === 1 ? 'single' : 'context' })
+    } else {
+      let previous = null
+      for (let expand = 0; expand <= MAX_EXPAND; expand += 1) {
+        const cut = expand === 0 ? { items: [base] } : cutGrammarFillGroup({ ...group, expand: new Map([[item.questionId, expand]]) })
+        const current = cut.items.find(entry => entry.questionId === item.questionId)
+        if (!current || current.contextKind === 'passage') break
+        const text = JSON.stringify(current.stem)
+        if (text === previous) break
+        previous = text
+        stages.push({ expand, stem: current.stem, sentenceCount: current.sentenceCount, contextKind: current.contextKind })
+      }
+    }
+    if (expansionCache.size > 2000) expansionCache.clear()
+    expansionCache.set(key, stages)
+    return stages
+  }
+
+  return { getSnapshot, invalidate, writeQc, qcQueue }
+}
