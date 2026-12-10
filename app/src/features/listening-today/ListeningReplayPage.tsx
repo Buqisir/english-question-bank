@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { paperSourceName } from '../../domain/paperSourceName'
 import { refreshSession } from '../../auth/session'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { ChevronLeft, ChevronRight } from '../../icons'
@@ -75,7 +76,7 @@ function useTracks(userId: string | undefined, notebookId: string | null) {
           if (!entries.length || entries.length !== unit.items.length) return []
           const first = entries[0]
           if (!attempted.has(`${first.source.paperId}|${first.audio.segmentId}`)) return []
-          return [{ key: unit.id, title: first.paperTitle ?? first.source.paperId, detail: materialHeading(entries), load: async () => entries }]
+          return [{ key: unit.id, title: first.paperTitle ? paperSourceName(first.paperTitle) : first.source.paperId, detail: materialHeading(entries), load: async () => entries }]
         })
         return { title: notebook.name, tracks }
       }
@@ -83,7 +84,7 @@ function useTracks(userId: string | undefined, notebookId: string | null) {
       return {
         title: '做过的材料',
         tracks: items.map(item => ({
-          key: `${item.paperId}|${item.segmentId}`, title: item.paperTitle ?? item.paperId,
+          key: `${item.paperId}|${item.segmentId}`, title: item.paperTitle ? paperSourceName(item.paperTitle) : item.paperId,
           detail: [segmentHeading(item.segmentId, item.questionNumbers ?? []), item.topic?.subtopic].filter(Boolean).join(' · '),
           load: async () => {
             const entries = (await readMistakeMaterial(item)).filter(isMaterialEntry)
