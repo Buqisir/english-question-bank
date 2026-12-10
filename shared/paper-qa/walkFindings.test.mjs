@@ -92,3 +92,11 @@ test('renderer spacing and known false positives do not reach repair (太原二�
   assert.equal(route('L1.sound-before-first-word'), 'repair')
   assert.equal(route('S1.paragraph-split'), 'repair')
 })
+
+test('a misread word goes to repair, and a check that could not run is said in the summary', () => {
+  const report = buildWalkFindings({ paperId: 'p', notes: ['错字检查（T8）未跑：没有底层词典'], rows: [
+    { ruleId: 'T8.unknown-word', level: 'candidate', source: '网页', excerpt: 'the tuming was', detail: { word: 'tuming', suggestions: ['timing'] } },
+  ] })
+  assert.equal(report.findings[0].route, 'repair')
+  assert.match(walkFindingsMarkdown(report), /- 错字检查（T8）未跑/u)
+})

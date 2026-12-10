@@ -65,7 +65,7 @@ function keyOf(finding) {
  *           approvedAnswerRules?: string[] }} input
  *   approvedAnswerRules: answer rules the Owner allowed to fix without asking (e.g. 'A1.grammar-answer-capitalized-mid-sentence').
  */
-export function buildWalkFindings({ paperId, version = null, revisionId = null, rows, approvedAnswerRules = [] }) {
+export function buildWalkFindings({ paperId, version = null, revisionId = null, rows, approvedAnswerRules = [], notes = [] }) {
   const approved = new Set(approvedAnswerRules)
   const byKey = new Map()
   for (const row of rows || []) {
@@ -101,6 +101,8 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
     blockers: count((f) => f.level === 'fail' && f.route !== 'code-ticket'),
     layoutFailures: count((f) => f.level === 'fail' && f.ruleId.startsWith('P')),
     clean: !findings.some((f) => f.level === 'fail' && (f.route !== 'code-ticket' || f.ruleId.startsWith('P'))),
+    // Checks that could not run (e.g. no base dictionary): said in the summary, never silent.
+    notes,
     findings,
   }
 }
@@ -143,6 +145,7 @@ export function walkFindingsMarkdown(report) {
     return `| ${f.ruleId} | ${LEVEL_ZH[f.level]} | ${ROUTE_ZH[f.route]} | ${f.rootCause} | ${list.length} | ${[...new Set(list.map((x) => x.source))].join('、')} | ${examples} |`
   })
   return [`# ${report.paperId} 走查${report.version ? `（${report.version}）` : ''}`, '', head, '',
+    ...(report.notes?.length ? [...report.notes.map((note) => `- ${note}`), ''] : []),
     '| 规则 | 级别 | 去向 | 根因 | 处数 | 出处 | 例子 |', '|---|---|---|---|---|---|---|', ...rows, ''].join('\n')
 }
 

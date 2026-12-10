@@ -23,7 +23,8 @@ import { enumerateSpellingTargets } from '../../server/paper-import/spellingRevi
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
 let dictionary
 // The site dictionary's headwords and inflected forms (about 10k), the word test for W1.
-function dictionaryWords() {
+// Site dictionary headwords and forms, lowercased (also the walk's common forms for T8).
+export function dictionaryWords() {
   if (dictionary) return dictionary
   dictionary = new Set()
   // Without the dictionary W1 would rest on in-paper counts alone and misfire: fail loudly.

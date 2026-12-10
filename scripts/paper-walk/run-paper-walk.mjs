@@ -20,6 +20,9 @@ import { checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbal
 import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
 import { checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { checkUnknownWords, formIndex } from '../../shared/paper-qa/unknownWords.mjs'
+import { lookupSearchForms, openPaperDictionary } from '../../server/paper-dictionary/store.mjs'
+import { dictionaryWords } from '../import-pipeline/lib-paper-qa.mjs'
 import { buildWalkFindings, hardPublishWalkReport, walkFindingsMarkdown } from '../../shared/paper-qa/walkFindings.mjs'
 
 const here = import.meta.dirname
@@ -62,6 +65,7 @@ async function download(url, file) {
 }
 
 const rows = []
+const notes = []
 const add = (source, finding) => rows.push({ ruleId: finding.ruleId || finding.rule, level: finding.level, source,
   excerpt: finding.excerpt ?? finding.text ?? finding.message ?? null,
   detail: { ...Object.fromEntries(Object.entries(finding).filter(([key]) => !['rule', 'ruleId', 'level', 'excerpt', 'text', 'message', 'detail'].includes(key))), ...finding.detail } })
@@ -90,7 +94,30 @@ if (page.status !== 0 || !walk || !open) {
     for (const error of walk[view].cerr) add(source, { ruleId: 'W0.console-error', level: 'candidate', excerpt: error.slice(0, 120) })
   }
   for (const group of walk.desktop.paraGroups || []) for (const finding of checkParagraphSplits(group)) add('网页', finding)
-  textRules(readFileSync(path.join(out, 'desktop.txt'), 'utf8'), '网页')
+  const pageText = readFileSync(path.join(out, 'desktop.txt'), 'utf8')
+  textRules(pageText, '网页')
+  unknownWords(pageText, '网页')
+}
+
+// T8 misread words. Only with the full base dictionary: the site words alone flag real words
+// (unknownWords.mjs), so without it the check is skipped and the summary says so.
+function unknownWords(text, source) {
+  const file = option('--dictionary') || process.env.QUESTION_BANK_PAPER_DICTIONARY_PATH
+    || path.join(repo, 'data/paper-dictionary/eqb-dictionary.sqlite')
+  const dictionary = openPaperDictionary(file)
+  if (!dictionary.available) {
+    notes.push(`错字检查（T8）未跑：没有底层词典（${dictionary.reason}，${path.relative(repo, file) || file}）`)
+    return
+  }
+  try {
+    const site = dictionaryWords()
+    const counts = new Map()
+    for (const [word] of text.toLowerCase().matchAll(/[a-z]+/gu)) counts.set(word, (counts.get(word) || 0) + 1)
+    const isKnown = (word) => site.has(word) || (counts.get(word) || 0) >= 2 || lookupSearchForms(dictionary.db, word).length > 0
+    for (const finding of checkUnknownWords(text, { isKnown, commonForms: formIndex(site) })) add(source, finding)
+  } finally {
+    dictionary.db.close()
+  }
 }
 
 if (open) {
@@ -180,7 +207,7 @@ function wavSamples(file) {
 const approvedAnswerRules = (option('--approved-answer-rules') || '').split(',').filter(Boolean)
 // fast-import passes the revision it soft-published; the page itself does not always name it.
 const revisionId = option('--revision') || open?.reviewRevision || null
-const report = buildWalkFindings({ paperId, version: open?.version ?? null, revisionId, rows, approvedAnswerRules })
+const report = buildWalkFindings({ paperId, version: open?.version ?? null, revisionId, rows, approvedAnswerRules, notes })
 writeFileSync(path.join(out, 'walk-findings.json'), `${JSON.stringify(report, null, 2)}\n`)
 // What D8 agent hard publish takes as { walkReport, walkReportSha256 }.
 const walkReport = hardPublishWalkReport(report)
