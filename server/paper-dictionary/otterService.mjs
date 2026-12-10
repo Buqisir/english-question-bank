@@ -14,7 +14,7 @@ import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } f
 // 新卷、换了版本或可见范围的卷整份重建，撤下的卷删掉，按受影响的词条增量重算计数。
 // 词典库还没补录（文件不存在或 index_enabled 不是 1）时什么也不做；补录要 Owner 授权（AGENTS.md）。
 // 建索引失败只记日志和 paper_index.status，不影响发布。
-const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'getSentence', 'entryStats', 'listEntryOccurrences',
+const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats', 'listEntryOccurrences',
   'listEntryPassages', 'frequencyBoard']
 const STAFF_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
 const SOURCE_TYPES = { '真题': 'gaokao', '高考真题': 'gaokao', real: 'gaokao', real_exam: 'gaokao',
@@ -217,6 +217,7 @@ export function createOtterIndexService({
     return target[name](...args)
   }]))
   Object.defineProperty(facade, 'ready', { get: () => Boolean(current()?.ready) })
+  Object.defineProperty(facade, 'generation', { get: () => current()?.generation ?? 0 })
   // Consumers get a separate read-only connection for their own SQL.
   Object.defineProperty(facade, 'db', { get: () => {
     if (!current()) return null

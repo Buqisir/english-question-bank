@@ -115,6 +115,12 @@ try {
   assert(!publicView.rows.some(row => row.role === 'answer'), 'answer rows hidden without answer access')
   assert(publicView.rows.every(row => row.isCorrect === null), 'correct options hidden without answer access')
   assert(!publicView.blocks.some(block => block.blockKind === 'answer'))
+  const strays = index.listPaperStrays('paper-gaokao-2025-otter', {})
+  assert(strays.some(stray => stray.fold === 'must' && stray.role === 'passage' && stray.paragraphId))
+  assert.equal(index.listPaperStrays('paper-mock-otter-staff', {}), null)
+  const generation = index.generation
+  index.removePaper('paper-none')
+  assert(index.generation > generation, 'every write bumps the generation')
   const withAnswers = index.listPaperOccurrences('paper-gaokao-2025-otter', { viewer: { answers: true } })
   assert(withAnswers.rows.some(row => row.role === 'answer' && row.entryId === 'w:observation'))
   assert(withAnswers.rows.some(row => row.isCorrect === true && row.optionLabel === 'B'))

@@ -51,6 +51,13 @@ index.listPaperOccurrences(paperId, { viewer })
 //            paragraphId, questionId, optionLabel, sentence, sentenceStart, start, end, parts,
 //            role, isCorrect /* 仅 viewer.answers，选项行 true/false，其它 null */, ambiguous, candidateGroup }] }
 
+index.listPaperStrays(paperId, { viewer })
+// → null（未索引或无权看）| [{ blockKey, groupId, groupType, blockKind, paragraphId, questionId, optionLabel, role,
+//   sentence, sentenceStart, start, end, surface, fold, lemma }]  不在任何词条里的词；answer 块里的只给 viewer.answers；
+//   lemma 由「提速判义并收录超纲词」线程的归并函数填，填之前为 null。
+
+index.generation   // 整数，每次写库（建卷、撤卷、失败、写判义、重算计数）都加 1；status().generation 同值。缓存按它失效。
+
 index.getSentence(paperId, blockKey, sentence)   // → 原句文本或 null（同样按 viewer 过滤：第 4 参 { viewer }）
 
 index.entryStats(entryIds, { viewer })

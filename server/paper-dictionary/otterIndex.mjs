@@ -190,6 +190,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
           }
         }
       }
+      if (ids.length) bump()
     }
     if (db.isTransaction) write()
     else transaction(write)
@@ -279,6 +280,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       if (recompute) recomputeStats(touched)
       else markDirty(touched)
       setMeta('last_indexed_at', new Date(now()).toISOString())
+      bump()
       return { touched: touched.length,
         occurrences: q('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(paper.paperId).n }
     })
@@ -290,6 +292,8 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     const insert = q('INSERT INTO stat_dirty (entry_id) VALUES (?) ON CONFLICT(entry_id) DO NOTHING')
     for (const id of ids) insert.run(id)
   }
+  // Bumped by every write, so consumers can key caches on one value.
+  const bump = () => setMeta('generation', Number(meta('generation') ?? 0) + 1)
   const dirtyEntryIds = () => q('SELECT entry_id FROM stat_dirty').all().map(row => row.entry_id)
 
   function deletePaperRows(paperId) {
@@ -305,6 +309,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       q('DELETE FROM paper_index WHERE paper_id = ?').run(paperId)
       if (recompute) recomputeStats(before)
       else markDirty(before)
+      bump()
       return { touched: before.length }
     })
   }
@@ -323,6 +328,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         .run(paper.paperId, paper.versionName ?? '', paper.publicationDigest ?? '', paper.visibility ?? 'staff', paper.tier ?? 'mock',
           paper.year ?? null, paper.title ?? paper.paperId, paper.shortTitle ?? paper.paperId, paper.matcherVersion ?? '',
           new Date(now()).toISOString(), String(error?.message ?? error).slice(0, 500))
+      bump()
     })
   }
 
@@ -374,6 +380,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       }
       if (recompute) recomputeStats([...touched])
       else markDirty([...touched])
+      if (accepted.length) bump()
     }
     transaction(write)
     return { accepted: accepted.length, rejected, touched: touched.size }
@@ -411,6 +418,18 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       .filter(row => viewer?.answers || row.role !== 'answer')
       .map(row => occurrenceRow(row, viewer))
     return { paper: paperSummary(paper), blocks, rows }
+  }
+
+  function listPaperStrays(paperId, { viewer } = {}) {
+    if (!paperRow(paperId, viewer)) return null
+    return q(`SELECT s.*, b.group_id, b.group_type, b.block_kind, b.paragraph_id, b.question_id, b.option_label,
+        b.source_sentence_id, b.source_text_sha FROM stray_word s
+      JOIN block b ON b.paper_id = s.paper_id AND b.block_key = s.block_key
+      WHERE s.paper_id = ? ORDER BY b.ordinal, s.sentence, s.start_cp`).all(paperId)
+      .filter(row => viewer?.answers || row.block_kind !== 'answer')
+      .map(row => ({ ...blockLocation(row), role: roleOf(row.block_kind), sentence: row.sentence,
+        sentenceStart: row.sentence_start, start: row.start_cp, end: row.end_cp, surface: row.surface, fold: row.fold,
+        lemma: row.lemma ?? null }))
   }
 
   function getSentence(paperId, blockKey, sentence, { viewer } = {}) {
@@ -564,11 +583,13 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         occurrences: q('SELECT COUNT(*) AS n FROM occurrence').get().n,
         matcherVersion: meta('matcher_version'),
         asOf: meta('last_indexed_at'),
+        generation: Number(meta('generation') ?? 0),
       }
     },
+    get generation() { return Number(meta('generation') ?? 0) },
     replacePaper, removePaper, markPaperFailed, recomputeStats, recomputeAllStats, writeSenseAnnotations, syncEntries,
     indexedPapers, recentFrom, statEntryIds, dirtyEntryIds,
-    listPaperOccurrences, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
+    listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
     close() { db.close() },
   }
 }
@@ -599,8 +620,9 @@ export function emptyOtterIndex(reason) {
   const nothing = () => null
   return {
     available: false, ready: false, reason, readOnly: true, db: null,
-    status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, reason }),
-    listPaperOccurrences: nothing, getSentence: nothing, entryStats: () => ({}),
+    status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
+    generation: 0,
+    listPaperOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
     listEntryOccurrences: () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null }),
     listEntryPassages: () => ({ total: 0, items: [] }),
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),
