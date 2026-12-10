@@ -25,6 +25,9 @@ const seed = openUserDatabase()
 ensureVocabularyNotebookShape(seed)
 
 function addContext(userId, n, headword, sentence, word) {
+  addContextIn(seed, userId, n, headword, sentence, word, `${headword} 的义`)
+}
+function addContextIn(seed, userId, n, headword, sentence, word, gloss) {
   const t = '2026-12-01T00:00:00.000Z'
   const entryId = `e-${userId}-${n}`
   seed.prepare(`INSERT INTO vocabulary_notebook_entries (id, user_id, paper_id, source_revision, group_id, lexical_key, headword, lexical_strategy,
@@ -39,7 +42,7 @@ function addContext(userId, n, headword, sentence, word) {
     VALUES (?, ?, ?, 'paper-a', 'r1', 'g1', 's1', ?, ?, ?, 0, ?, ?, 'd', ?, ?, 'sentence', 'passage-body', null, 'p1', 'seg1', 1, 1, ?, null, '[]',
       'ready', 'empty', 'unavailable', null, 'v1', null, 0, 1, ?, ?)`)
     .run(`c-${userId}-${n}`, userId, entryId, n * 1000 + start, n * 1000 + start + word.length, word, sentence.length, sentence, start, start + word.length,
-      `${headword} 的义`, t, t)
+      gloss, t, t)
 }
 for (let i = 0; i < 20; i += 1) addContext('u1', i, `word${i}`, `This is sentence ${i} with word${i} inside.`, `word${i}`)
 addContext('u2', 0, 'other', 'Another user owns this other word.', 'other')
@@ -153,6 +156,26 @@ check('listening dictation cards share the schedule but stay off the word page',
     && listening.length === 1 && listening[0].kind === 'dictation' && listening[0].source.anchor.startSec === 12.4
 })())
 check('other modules cannot add notebook-kind cards', throwsCode(() => runtime.addCards('u2', { cards: [{ sourceKind: 'notebook', sourceId: 'x', cardKind: 'recognize' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
+check('cards follow later notebook changes (late gloss, renamed headword) without touching the schedule', (() => {
+  const db = openUserDatabase()
+  addContextIn(db, 'u4', 0, 'late', 'A late gloss arrives after the card.', 'late', null)
+  db.close()
+  const before = runtime.queue('u4', {}).cards[0]
+  runtime.answer('u4', { answers: [{ clientMutationId: 'u4-a', cardId: before.id, rating: 'good', reviewedAt: now.toISOString() }] })
+  const fsrsBefore = openUserDatabase().prepare('SELECT reps, stability, due FROM word_review_cards WHERE id = ?').get(before.id)
+  const edit = openUserDatabase()
+  edit.prepare(`UPDATE vocabulary_notebook_contexts SET gloss_zh = '迟到的义' WHERE id = 'c-u4-0'`).run()
+  edit.prepare(`UPDATE vocabulary_notebook_entries SET lexical_key = 'lemma:latest', headword = 'latest' WHERE id = 'e-u4-0'`).run()
+  edit.close()
+  runtime.summary('u4', {})
+  const after = openUserDatabase().prepare('SELECT gloss_zh, headword, lexical_key, reps, stability, due FROM word_review_cards WHERE id = ?').get(before.id)
+  return Object.keys(before.glosses).length === 0 && after.gloss_zh === '迟到的义' && after.headword === 'latest'
+    && after.lexical_key === 'lemma:latest' && after.reps === fsrsBefore.reps && after.stability === fsrsBefore.stability && after.due === fsrsBefore.due
+    && runtime.masteryByEntryIds('u4', ['lemma:latest']).get('lemma:latest') === 'learning'
+})())
+check('an over-long client id is refused instead of being cut into a collision', throwsCode(() => runtime.answer('u1', { answers: [
+  { clientMutationId: 'x'.repeat(81), cardId: first.id, rating: 'good', reviewedAt: now.toISOString() },
+] }), 'WORD_REVIEW_REQUEST_INVALID'))
 check('mastery by word: answered is learning, unanswered and unknown words are new, other users never leak', (() => {
   const answeredKey = `lemma:${queue.cards[1].headword}`
   const m = runtime.masteryByEntryIds('u1', [answeredKey, 'lemma:word19', 'lemma:nothing', 'lemma:other'])

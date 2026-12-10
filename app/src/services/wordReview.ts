@@ -79,27 +79,31 @@ export function queueWordReviewAnswer(userId: string, answer: WordReviewAnswer) 
 
 const flushing = new Map<string, Promise<number>>()
 
-/** 把待传的作答批量交给服务器；返回还没传上的条数。服务器按 clientMutationId 防重，重传无害。 */
+/**
+ * 把待传的作答批量交给服务器；返回还没传上的条数。服务器按 clientMutationId 防重，重传无害。
+ * 上传成功后队列里还有（超过一批，或上传途中又答了一张），接着传下一轮；上传失败就停，等下次联网或进页面。
+ */
 export function flushWordReviewAnswers(userId: string): Promise<number> {
   const running = flushing.get(userId)
-  if (running) return running
+  if (running) return running.then(() => flushWordReviewAnswers(userId))
   const job = (async () => {
-    const pending = readOutbox(userId)
-    if (pending.length === 0) return 0
-    const batch = pending.slice(0, 200)
-    try {
-      await requestJson('/api/word-review/answers', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ answers: batch }),
-      })
+    for (let round = 0; round < 20; round += 1) {
+      const pending = readOutbox(userId)
+      if (pending.length === 0) return 0
+      const batch = pending.slice(0, 200)
+      try {
+        await requestJson('/api/word-review/answers', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ answers: batch }),
+        })
+      } catch {
+        return readOutbox(userId).length
+      }
       const sent = new Set(batch.map((answer) => answer.clientMutationId))
-      const rest = readOutbox(userId).filter((answer) => !sent.has(answer.clientMutationId))
-      writeOutbox(userId, rest)
-      return rest.length
-    } catch {
-      return readOutbox(userId).length
+      writeOutbox(userId, readOutbox(userId).filter((answer) => !sent.has(answer.clientMutationId)))
     }
+    return readOutbox(userId).length
   })().finally(() => { flushing.delete(userId) })
   flushing.set(userId, job)
   return job

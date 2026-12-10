@@ -138,8 +138,8 @@ export function createWordReviewRuntime({
     db.exec('BEGIN')
     try {
       for (const context of contexts) {
-        existing.delete(context.id)
-        added += store.insertCard({
+        const known = existing.delete(context.id)
+        const card = {
           id: randomUUID(),
           userId,
           learner: 'self',
@@ -162,7 +162,10 @@ export function createWordReviewRuntime({
           sourceLabel: [context.paper_title, context.group_label].filter(Boolean).join(' · '),
           glossZh: context.gloss_zh,
           ipa: firstIpa(context.pronunciation_json),
-        }, nowIso)
+        }
+        // 已有的卡跟着生词本更新内容（释义晚到、词头改了、原句改版），排程状态不动。
+        if (known) store.refreshCardContent(card, nowIso)
+        else added += store.insertCard(card, nowIso)
       }
       const removed = store.deleteCardsBySource(userId, 'self', 'notebook', existing)
       db.exec('COMMIT')
@@ -258,7 +261,16 @@ export function createWordReviewRuntime({
       const wanted = [...new Set((Array.isArray(keys) ? keys : []).filter((key) => typeof key === 'string' && key))].slice(0, 2000)
       const result = new Map(wanted.map((key) => [key, 'new']))
       if (wanted.length === 0) return result
-      return withStore((store) => {
+      let db
+      try {
+        db = openUserDatabase({ readOnly: true })
+      } catch {
+        return result
+      }
+      try {
+        const hasCards = db.prepare(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'word_review_cards'`).get()
+        if (!hasCards) return result
+        const store = createWordReviewStore(db)
         for (let i = 0; i < wanted.length; i += 400) {
           for (const row of store.masteryRows(userId, learner, wanted.slice(i, i + 400), WORD_SOURCE_KINDS)) {
             const key = result.has(row.entry_id) ? row.entry_id : row.lexical_key
@@ -270,7 +282,9 @@ export function createWordReviewRuntime({
           }
         }
         return result
-      })
+      } finally {
+        db.close()
+      }
     },
 
     summary(userId, { learner: rawLearner, timeZone, sources = 'word' } = {}) {
@@ -307,7 +321,7 @@ export function createWordReviewRuntime({
         db.exec('BEGIN')
         try {
           for (const item of answers) {
-            const clientMutationId = typeof item?.clientMutationId === 'string' ? item.clientMutationId.slice(0, 80) : ''
+            const clientMutationId = typeof item?.clientMutationId === 'string' && item.clientMutationId.length <= 80 ? item.clientMutationId : ''
             const rating = RATINGS[item?.rating]
             if (!clientMutationId || !rating || typeof item?.cardId !== 'string') {
               throw fail('WORD_REVIEW_REQUEST_INVALID', '作答记录不正确')

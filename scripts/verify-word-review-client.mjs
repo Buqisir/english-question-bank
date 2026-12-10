@@ -44,6 +44,19 @@ try {
   assert.deepEqual(posted[1].body.answers.map((a) => a.clientMutationId), ['a1', 'a2'], 'every upload carries the client id the server dedupes on')
   assert.ok(!store.has(review.wordReviewOutboxKey('alice')), 'sent answers leave the queue')
 
+  // 上传途中又答了一张：这一轮传完接着传，不留在本地。
+  const slowFetch = globalThis.fetch
+  let release
+  globalThis.fetch = (url, init) => new Promise((resolve) => { release = () => resolve(slowFetch(url, init)) })
+  review.queueWordReviewAnswer('carol', answer('c1', 'k1'))
+  const flushed = review.flushWordReviewAnswers('carol')
+  await new Promise((r) => setTimeout(r, 0))
+  review.queueWordReviewAnswer('carol', answer('c2', 'k2'))
+  globalThis.fetch = slowFetch
+  release()
+  assert.equal(await flushed, 0, 'an answer queued while an upload is in flight goes up in the next round')
+  assert.deepEqual(posted.slice(-2).map((p) => p.body.answers.map((a) => a.clientMutationId)), [['c1'], ['c2']])
+
   const nine = clozeBlank('observing')
   assert.equal(nine.first, 'o')
   assert.equal(nine.dashes.split('_').length - 1, 8, 'blank has one dash per remaining letter')
