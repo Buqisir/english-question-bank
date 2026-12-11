@@ -16,6 +16,10 @@ const BULK_THRESHOLD = 20
 const RECOMPUTE_SLICE_MS = 5
 // A step of the reconcile that holds the thread longer than this, without giving it back, gets a log line.
 const SLOW_STEP_MS = 100
+// After each slice the writer rests as long as the slice ran, at most this long: a reconcile takes up to twice
+// as long, and its disk reads and writes are spread out instead of crowding the server's own reads (12-11
+// withdraw on prod: 18 s of full IO pressure in 4 minutes while the main thread stalled 442 and 867 ms).
+const SLICE_REST_MAX_MS = 50
 // A WAL file past this size, a failed checkpoint, or three incomplete ones in a row get an alert and a
 // TRUNCATE checkpoint right after the reconcile.
 const WAL_ALERT_BYTES = 256 * 1024 * 1024
@@ -26,6 +30,7 @@ const INCOMPLETE_CHECKPOINTS_ALERT = 3
 // onGeneration(generation) after commits, onCondition(key, condition | null) for the alert watcher.
 export function createOtterWriter({
   rootDir, openDatabase, paperAssetsDir, env = process.env, logger = console, pauseMs = 300,
+  sliceRestMaxMs = SLICE_REST_MAX_MS,
   intervalMs = 5 * 60_000, loadPaper = loadPaperForIndex, entries: givenEntries = null,
   // Only the backfill script: it fills a file that is not enabled yet, then enables it.
   ignoreEnabled = false, walAlertBytes = WAL_ALERT_BYTES,
@@ -95,8 +100,9 @@ export function createOtterWriter({
     let maxSlice = 0
     return {
       async pause() {
-        maxSlice = Math.max(maxSlice, performance.now() - resumed)
-        await sleep(0)
+        const slice = performance.now() - resumed
+        maxSlice = Math.max(maxSlice, slice)
+        await sleep(Math.min(sliceRestMaxMs, Math.round(slice)))
         if (stopping) throw stopped()
         // Lists show a reconcile's progress: the read side hears of new generations a few times a second.
         if (performance.now() - announcedAt > 250) {

@@ -140,6 +140,9 @@ const stall = lines.map(parse).find(entry => entry?.ev === 'loop-stall')
 const stallRoutes = stall ? [...stall.inflight, ...stall.finishedDuringStall].map(entry => entry.route) : []
 assert('C. a 1 s block logs one loop-stall line of ~1 s naming the blocking route',
   stall && stall.ms >= 800 && stallRoutes.includes('/block'), JSON.stringify(stall))
+assert('C. the stall line says what kind of stall it was: a busy loop is CPU on the main thread, GC pauses listed',
+  Array.isArray(stall?.gc) && (process.platform !== 'linux' || (stall.thread?.cpuMs >= 500 && stall.thread.majorFaults >= 0)),
+  JSON.stringify({ thread: stall?.thread, gc: stall?.gc }))
 stopMonitor()
 
 // Background work (the otter reconcile) named by stage: one still running and one that blocked, then ended.

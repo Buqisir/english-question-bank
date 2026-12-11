@@ -15,9 +15,10 @@
 import { responsePhaseFields as phaseFields } from './serverTiming.mjs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
-import { realpathSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import path from 'node:path'
-import { monitorEventLoopDelay, performance } from 'node:perf_hooks'
+import { monitorEventLoopDelay, performance, PerformanceObserver } from 'node:perf_hooks'
+import { isMainThread } from 'node:worker_threads'
 
 const requestStore = new AsyncLocalStorage()
 const inflight = new Map() // id -> { method, route, startedAt }
@@ -274,31 +275,74 @@ export function inflightCount() {
   return inflight.size
 }
 
+// The main thread's own counters (Linux procfs; null elsewhere): CPU time, major page faults, bytes read from
+// disk. Across a stall they tell its kind: CPU close to the stall is JS or GC; a stall with little CPU and with
+// faults or disk reads is a synchronous read waiting on the disk.
+const THREAD_DIR = `/proc/self/task/${process.pid}`
+const CLOCK_TICK_MS = 10
+function mainThreadCounters() {
+  if (!isMainThread) return null
+  let counters
+  try {
+    const stat = readFileSync(`${THREAD_DIR}/stat`, 'utf8')
+    const fields = stat.slice(stat.lastIndexOf(') ') + 2).split(' ')
+    counters = { cpuMs: (Number(fields[11]) + Number(fields[12])) * CLOCK_TICK_MS, majorFaults: Number(fields[9]), readBytes: null }
+  } catch { return null }
+  try { counters.readBytes = Number(/^read_bytes: (\d+)$/m.exec(readFileSync(`${THREAD_DIR}/io`, 'utf8'))?.[1] ?? NaN) } catch {}
+  return counters
+}
+function threadDelta(before, after) {
+  if (!before || !after) return null
+  const delta = { cpuMs: after.cpuMs - before.cpuMs, majorFaults: after.majorFaults - before.majorFaults }
+  if (Number.isFinite(before.readBytes) && Number.isFinite(after.readBytes)) delta.readKb = Math.round((after.readBytes - before.readBytes) / 1024)
+  return delta
+}
+const GC_KINDS = { 1: 'minor', 2: 'major', 4: 'incremental', 8: 'weakcb' }
+
 /**
  * Logs a `loop-stall` line whenever a timer fires more than `logThresholdMs` (default `thresholdMs`) late,
  * naming the requests in flight then and those that finished during the stall
- * (a synchronous handler that blocked and then answered is in the latter).
+ * (a synchronous handler that blocked and then answered is in the latter), the main thread's CPU time, major
+ * page faults and disk reads across the stall (`thread`), and the GC pauses inside it (`gc`).
  * Also logs a `loop-delay` summary from perf_hooks.monitorEventLoopDelay once
  * per `summaryMs` when its max went over the threshold.
  */
 export function startEventLoopMonitor({ thresholdMs = 200, logThresholdMs = thresholdMs, intervalMs = 100, summaryMs = 60_000 } = {}) {
   let expected = performance.now() + intervalMs
+  let counters = mainThreadCounters()
+  const gcPauses = [] // [{ startTime, ms, kind }] newest last
+  const gcObserver = new PerformanceObserver(list => {
+    for (const entry of list.getEntries()) {
+      gcPauses.push({ startTime: entry.startTime, ms: entry.duration, kind: GC_KINDS[entry.detail?.kind] ?? 'other' })
+      if (gcPauses.length > RECENT_FINISHED_MAX) gcPauses.shift()
+    }
+  })
+  gcObserver.observe({ entryTypes: ['gc'] })
   const tick = setInterval(() => {
     const now = performance.now()
     const lateMs = now - expected
     expected = now + intervalMs
+    const before = counters
+    counters = mainThreadCounters()
     if (lateMs < Math.min(thresholdMs, logThresholdMs)) return
     const since = now - lateMs - intervalMs
     // Listeners (the alert watcher) count stalls from thresholdMs; the log line starts at logThresholdMs.
     if (lateMs >= thresholdMs) notify(stallListeners, { ms: Math.round(lateMs) })
     if (lateMs < logThresholdMs) return
-    logEvent('loop-stall', {
+    const entry = {
       ms: Math.round(lateMs),
       inflight: inflightRequests(),
-      finishedDuringStall: recentlyFinished.filter(entry => entry.endedAt >= since)
-        .map(entry => ({ reqId: entry.id, method: entry.method, route: entry.route })),
-      background: [...backgroundStages.values()].map(entry => ({ stage: entry.stage, ageMs: Math.round(now - entry.startedAt) })),
-      backgroundEndedDuringStall: [...new Set(recentBackground.filter(entry => entry.endedAt >= since).map(entry => entry.stage))],
+      finishedDuringStall: recentlyFinished.filter(item => item.endedAt >= since)
+        .map(item => ({ reqId: item.id, method: item.method, route: item.route })),
+      background: [...backgroundStages.values()].map(item => ({ stage: item.stage, ageMs: Math.round(now - item.startedAt) })),
+      backgroundEndedDuringStall: [...new Set(recentBackground.filter(item => item.endedAt >= since).map(item => item.stage))],
+      thread: threadDelta(before, counters),
+    }
+    // GC entries reach the observer after the stall's own callbacks: read them on the next turn.
+    setImmediate(() => {
+      entry.gc = gcPauses.filter(pause => pause.startTime + pause.ms >= since && pause.startTime <= now && pause.ms >= 5)
+        .map(pause => ({ kind: pause.kind, ms: Math.round(pause.ms) }))
+      logEvent('loop-stall', entry)
     })
   }, intervalMs)
   tick.unref()
@@ -321,6 +365,7 @@ export function startEventLoopMonitor({ thresholdMs = 200, logThresholdMs = thre
 
   return () => {
     clearInterval(tick)
+    gcObserver.disconnect()
     clearInterval(summary)
     histogram.disable()
   }
