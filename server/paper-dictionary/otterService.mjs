@@ -25,7 +25,7 @@ const BULK_THRESHOLD = 20
 // A recompute gives the event loop back after this much work; one page of rows is the longest single step.
 const RECOMPUTE_SLICE_MS = 5
 
-// Builds indexes on its own connection in a worker thread, so seconds of CREATE INDEX on a big file never
+// Builds indexes on its own connection in a worker thread, so seconds of index building on a big file never
 // block requests. WAL readers keep reading meanwhile; the caller writes nothing until it settles.
 export function buildIndexesOffThread(filePath, statements) {
   return new Promise((resolve, reject) => {
