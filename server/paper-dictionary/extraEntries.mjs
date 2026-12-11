@@ -121,7 +121,7 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
   let filled = 0
   if (index.meta('stray_classifier_version') !== STRAY_CLASSIFIER_VERSION) {
     const next = db.prepare('SELECT DISTINCT fold FROM stray_word WHERE fold > ? ORDER BY fold LIMIT ?')
-    // 原形没变的行不重写：版本升级多半只动少数词形，这样一遍走下来基本只读，不往 WAL 写全库。
+    // 原形没变的行不重写：版本升级多半只动少数词形，这样一遍走下来只剩每步一次断点 meta 的小写入，不往 WAL 写全库。
     const rewrite = db.prepare('UPDATE stray_word SET lemma = ? WHERE fold = ? AND lemma IS NOT ?')
     // 断点记成「版本 + 词形」：中途又升了一次版本就从头走，不接着上一版的断点。
     const saved = index.meta('stray_relemma_cursor')
