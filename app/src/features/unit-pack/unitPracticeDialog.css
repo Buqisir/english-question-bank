@@ -1,0 +1,5 @@
+/* 单元练习勾选面板：只排间距，样子全来自共享组件。 */
+.unit-practice-fields {
+  display: grid;
+  gap: var(--eqb-space-4, 16px);
+}

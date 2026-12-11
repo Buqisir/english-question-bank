@@ -120,6 +120,14 @@ assert('onePage false keeps every item', selectPracticeEntries(longPack, { count
   assert('a second item per group only when first-round candidates run out', second.entries.at(-1)?.wordKey === 'w:focus on' && second.entries.length === 4, JSON.stringify(second.entries))
   assert('isRegularForm follows textbook parts of speech', practice.isRegularForm('studies', { headword: 'study', textbookGloss: 'v. 学习' })
     && !practice.isRegularForm('titled', { headword: 'title', textbookGloss: 'n. 标题' }) && practice.isRegularForm('stopped', { headword: 'stop', textbookGloss: 'v.' }))
+  assert('quotesBalanced spots half-quotations', practice.quotesBalanced('\u201cHi,\u201d she said.') && !practice.quotesBalanced('and fun it brings.\u201d')
+    && !practice.quotesBalanced('\u201dOdd\u201c') && practice.quotesBalanced('No quotes.'))
+  const q1 = sentence(SID(401), 'We look forward to the benefit it brings.\u201d', 'benefit')
+  const q2 = sentence(SID(402), 'The benefit of reading is clear.', 'benefit')
+  const quotePack = { ...pack, words: [{ key: 'w:benefit', headword: 'benefit', textbookGloss: 'n. 益处', contexts: [q1, q2],
+    exercises: { blank: [{ sid: q1.sid, answer: 'benefit', firstLetter: 'b' }, { sid: q2.sid, answer: 'benefit', firstLetter: 'b' }], form: [], zh: [] } }] }
+  const quoted = selectPracticeEntries(quotePack, { counts: { blank: 1 } })
+  assert('a sentence with a dangling quote mark is passed over when another one exists', quoted.entries[0]?.sid === q2.sid, JSON.stringify(quoted.entries))
 }
 const zhItem = resolvePracticeEntry({ ...pack, words: [{ key: 'w:a', headword: 'anxiety', contexts: [], exercises: { blank: [], form: [],
   zh: [{ ...s3, sid: SID(300), answer: 'volunteer', firstLetter: 'v', zh: '他在志愿者测试前很焦虑。' }] } }] }, { type: 'zh', wordKey: 'w:a', sid: SID(300) })
