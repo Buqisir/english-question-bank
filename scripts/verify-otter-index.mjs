@@ -12,10 +12,10 @@ import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { openOtterIndex, emptyOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
 import { buildPaperIndex, createIndexMatcher, groupTypeOf, indexPaper, matcherVersionFor, paperYearOf, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
-import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
+import { buildIndexesOffThread, createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 
 {
@@ -363,6 +363,42 @@ try {
   assert.deepEqual(answers.listEntryPassages('w:observation').items.map(item => [item.paperId, item.alsoIn.length]),
     [['paper-gaokao-2025-z', 0]])
   answers.close()
+  // A file from before the stored flags: lists answer `pending` until the list indexes (built on another
+  // connection) and a full recompute under the current rules exist, then match a fresh build exactly.
+  const migrateFile = path.join(directory, 'dedupe-migrate.sqlite')
+  const fresh = openOtterIndex({ filePath: migrateFile, now: () => Date.UTC(2026, 11, 10) })
+  for (const id of ['paper-gaokao-2025-m1', 'paper-gaokao-2025-m2']) indexPaper(fresh, paperFor(id), options)
+  indexPaper(fresh, paperFor('paper-mock-2026-m3', { tier: 'mock', visibility: 'staff' }), options)
+  const expected = JSON.stringify([fresh.listEntryOccurrences('w:address', { limit: 50 }),
+    fresh.listEntryPassages('w:address', { viewer: { staff: true } }), fresh.entryStats(['w:address'])])
+  fresh.close()
+  const old = new DatabaseSync(migrateFile)
+  old.exec(`DROP INDEX occurrence_rep_public; DROP INDEX occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
+    UPDATE occurrence SET rep_public = 1, rep_all = 1; UPDATE meta SET value = 'stats-3-block-dedupe-40' WHERE key = 'stats_version'`)
+  old.close()
+  const migrated = openOtterIndex({ filePath: migrateFile, now: () => Date.UTC(2026, 11, 10) })
+  assert.equal(migrated.pendingIndexes().length, 4, 'opening an existing file builds no index on the main thread')
+  assert.equal(migrated.listEntryOccurrences('w:address').pending, true, 'lists wait for the flags')
+  assert.equal(migrated.listEntryPassages('w:address').pending, true)
+  await buildIndexesOffThread(migrateFile, migrated.pendingIndexes())
+  migrated.indexesBuilt()
+  assert.equal(migrated.pendingIndexes().length, 0)
+  assert.equal(migrated.listsReady(), false, 'still waiting for the recompute under the current rules')
+  let steps = 0
+  for (const _ of migrated.recomputeStatsSteps(migrated.statEntryIds())) steps++
+  assert(steps >= migrated.statEntryIds().length, 'the recompute yields at least once per entry')
+  migrated.setMeta('stats_version', OTTER_STATS_VERSION)
+  assert.equal(JSON.stringify([migrated.listEntryOccurrences('w:address', { limit: 50 }),
+    migrated.listEntryPassages('w:address', { viewer: { staff: true } }), migrated.entryStats(['w:address'])]), expected,
+  'after the migration lists and counts match a fresh build')
+  // A write between two steps of an entry leaves that entry dirty instead of writing stale flags.
+  const interrupted = migrated.recomputeStatsSteps(['w:address'])
+  interrupted.next()
+  assert(!migrated.dirtyEntryIds().includes('w:address'))
+  migrated.recomputeStats(['w:leaf'])
+  ;[...interrupted]
+  assert(migrated.dirtyEntryIds().includes('w:address'), 'rows changed under the recompute: entry stays dirty')
+  migrated.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
 
   // ---- service: reconcile against canonical publications ----

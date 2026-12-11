@@ -80,6 +80,9 @@ index.entryStats(entryIds, { viewer })
 // title for the text?"）照样合并；块哈希只看文本，同一份卷里重复的长块也合并。文字答案只和文字答案合并，不和同字的正文合并
 // （stats-5-dedupe-flags）。代表在重算统计时存进 occurrence.rep_public / rep_all（各有索引），列表按标记读；
 // 写入后到下一轮 reconcile 重算之前，新行先当代表、被删卷的副本暂不显示，几秒内恢复。
+// 升级到带标记的版本后，列表索引在后台线程建、全量重算分片让出（单次阻塞几十毫秒内）；这之前
+// listEntryOccurrences / listEntryPassages 返回空结果加 `pending: true`（status().listsReady 为 false），
+// 调用方照「index 没就绪」处理（退回 git 数据）。entryStats 一直可用：每个词条的计数整条换新，不会读到一半。
 
 index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
 // → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },
