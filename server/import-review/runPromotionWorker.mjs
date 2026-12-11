@@ -553,7 +553,8 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       }
       throw error
     } finally { leader.release() }
-    return timedPhase('supervise', () => supervise(row, nonce))
+    // Supervise time = route phase 'promote' minus the phases above (the fault-hook anchor stays exact).
+    return supervise(row, nonce)
   }
   // Spec S7 (Owner 2026-12-10): withdraw a public paper to staff-only. One bank
   // transaction under the same admission lock as publication and rollback; no slot.
