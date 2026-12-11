@@ -330,17 +330,17 @@ try {
   // Without keys and built with other entries: a full rebuild, held while the switch is on.
   {
     const file = await legacyFile(withoutPhrases)
-    const held = await reconcile(file, entries, { QUESTION_BANK_OTTER_HOLD_FULL_REBUILD: '1' })
+    const held = await reconcile(file, entries)
     assert.equal(held.indexed, 0, held.lines.join(' | '))
     assert(held.lines.some(line => /ALERT full rebuild held/.test(line)), held.lines.join(' | '))
     assert(held.conditions.some(([key, value]) => key === 'otter-full-rebuild' && value?.text))
     assert.match(read(file, "SELECT value FROM meta WHERE key = 'full_rebuild_reason'")[0].value, /no match keys/)
     assert.equal(read(file, 'SELECT COUNT(*) AS n FROM entry_match_key')[0].n, 0, 'nothing written while held')
-    const run = await reconcile(file, entries)
+    const run = await reconcile(file, entries, { QUESTION_BANK_OTTER_HOLD_FULL_REBUILD: '0' })
     assert.equal(run.indexed, total, run.lines.join(' | '))
     assert(run.lines.some(line => /ALERT full rebuild of every paper: no match keys/.test(line)))
     assertSameIndex(file, base, 'full rebuild after the hold')
-    console.log('ok incremental hold: a needed full rebuild only alerts while QUESTION_BANK_OTTER_HOLD_FULL_REBUILD is on')
+    console.log('ok incremental hold: a needed full rebuild only alerts by default, QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0 releases it')
   }
   // A new matching algorithm rebuilds every paper; a new listening input version only papers with transcripts.
   {
@@ -348,7 +348,7 @@ try {
     const db = new DatabaseSync(file)
     db.prepare("UPDATE meta SET value = 'otter-match-2' WHERE key = 'match_algorithm'").run()
     db.close()
-    const run = await reconcile(file, entries)
+    const run = await reconcile(file, entries, { QUESTION_BANK_OTTER_HOLD_FULL_REBUILD: '0' })
     assert.equal(run.indexed, total, run.lines.join(' | '))
     assert(run.lines.some(line => /ALERT full rebuild of every paper: matcher algorithm otter-match-2 -> otter-match-3/.test(line)))
     assertSameIndex(file, base, 'algorithm change')

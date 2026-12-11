@@ -66,8 +66,9 @@ export function createOtterWriter({
   const matcherVersion = OTTER_MATCHER_VERSION
   let entriesDigest = null
   let matchKeys = null
-  // QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=1: a reconcile that would rebuild every paper only alerts and waits.
-  const holdFullRebuild = ['1', 'true', 'on', 'yes'].includes(String(env.QUESTION_BANK_OTTER_HOLD_FULL_REBUILD ?? '').toLowerCase())
+  // A reconcile that would rebuild every paper only alerts and waits, unless QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0
+  // releases it (a full rebuild holds the writer for about 13 minutes on production: someone picks a quiet hour).
+  const holdFullRebuild = !['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_HOLD_FULL_REBUILD ?? '').toLowerCase())
   let running = null
   let again = false
   let timer = null
@@ -291,7 +292,7 @@ export function createOtterWriter({
     if (full) {
       target.setMeta('full_rebuild_reason', full)
       if (holdFullRebuild) {
-        logger.warn?.(`[otter-index] ALERT full rebuild held (QUESTION_BANK_OTTER_HOLD_FULL_REBUILD): ${full}`)
+        logger.warn?.(`[otter-index] ALERT full rebuild held (release with QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0): ${full}`)
         onCondition('otter-full-rebuild', { text: `词典索引需要全量重建，已按开关暂停：${full}` })
         return true
       }
