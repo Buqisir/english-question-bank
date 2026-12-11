@@ -165,7 +165,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     const ids = [...new Set(entryIds)].filter(Boolean)
     const fromYear = recentFrom()
     const rowsFor = q(`SELECT o.entry_id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp,
-        b.block_hash, p.tier, p.year, p.visibility
+        ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year, p.visibility
       FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       WHERE o.entry_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'
@@ -177,7 +177,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         // Rows come best representative first: the same text at the same place counts once per audience,
         // while every paper it appears in still counts towards papers.
         for (const row of rowsFor.iterate(entryId)) {
-          const key = JSON.stringify([row.block_hash, row.sentence, row.start_cp, row.end_cp])
+          const key = JSON.stringify([row.dedupe_key, row.sentence, row.start_cp, row.end_cp])
           for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
             totals[audience].papers.add(row.paper_id)
             if (seen[audience].has(key)) continue
@@ -518,9 +518,9 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   function withRep(entryId, viewer) {
     const base = entryFilters(entryId, { viewer })
     const sql = `WITH rep AS (SELECT id, rn, also FROM (SELECT o.id,
-        ROW_NUMBER() OVER (PARTITION BY b.block_hash, o.sentence, o.start_cp, o.end_cp ORDER BY ${REPRESENTATIVE_ORDER}) AS rn,
+        ROW_NUMBER() OVER (PARTITION BY ${DEDUPE_KEY}, o.sentence, o.start_cp, o.end_cp ORDER BY ${REPRESENTATIVE_ORDER}) AS rn,
         json_group_array(json_object('paperId', o.paper_id, 'shortTitle', p.short_title)) OVER (
-          PARTITION BY b.block_hash, o.sentence, o.start_cp, o.end_cp) AS also
+          PARTITION BY ${DEDUPE_KEY}, o.sentence, o.start_cp, o.end_cp) AS also
       FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE ${base.where}) WHERE rn = 1)`
     return { sql, params: base.params }
@@ -644,7 +644,11 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 // （统计只数已定的行，读侧也要选同一个代表）。
 const REPRESENTATIVE_ORDER = `o.ambiguous, CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, CASE p.visibility WHEN 'public' THEN 0 ELSE 1 END,
   COALESCE(p.year, 9999), o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp`
-export const OTTER_STATS_VERSION = 'stats-2-block-dedupe'
+export const OTTER_STATS_VERSION = 'stats-3-block-dedupe-40'
+// 原文不足这么多字符的块（完形、七选五的单词选项等）不参与去重，各卷各算：「当过几次完形选项」要数得对。
+export const OTTER_DEDUPE_MIN_CHARS = 40
+const DEDUPE_KEY = `CASE WHEN length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} THEN b.block_hash
+  ELSE o.paper_id || char(31) || o.block_key END`
 
 function blankStat() {
   return { gaokao: 0, mock: 0, recent: 0, papers: new Set(), unassigned: { gaokao: 0, mock: 0 }, byYear: {},

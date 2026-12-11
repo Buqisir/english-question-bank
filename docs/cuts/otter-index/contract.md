@@ -69,14 +69,15 @@ index.entryStats(entryIds, { viewer })
 // → { [entryId]: { gaokao, mock, gaokaoRecent5, papers, byYear: { 2024: n }, byGroupType: { reading: n },
 //                  senses: { [senseId]: { gaokao, mock } }, unassigned: { gaokao, mock } } }
 // byYear / byGroupType / gaokaoRecent5 只算真题（gaokao）；recent5 = 最近 5 个有真题的年份窗口：当年-4..当年。
-// 【同文去重，stats-2-block-dedupe，2026-12-11 规划线程定】gaokao、mock、gaokaoRecent5、byYear、byGroupType、
+// 【同文去重，stats-3-block-dedupe-40，2026-12-11 规划线程定】gaokao、mock、gaokaoRecent5、byYear、byGroupType、
 // senses、unassigned 按「块哈希 + 句号 + 偏移」去重：同一段原文不管出现在几份卷里只算一次（新课标 I、II 卷共享的
 // 听力、阅读算一次；整卷重复发布算一份；模拟卷照搬真题原文的块不计入 mock）。papers（n/37 的 n）不去重，照实数卷。
 // 每组相同位置选一个代表，年份、题型、义项按代表算：真题先于模拟 → 公开先于软发布 → 年份早的 → paperId → 块。
 // public 和 all 两套统计各自只在看得到的卷里选代表（软发布代表不会让公开计数丢掉，也不会泄露）。
 // 已定的行先于歧义行选代表；是否标了义项不影响代表（代表未标而副本已标时，那个义项不进计数）。
-// 块哈希只看文本，短块也合并：多份卷里一模一样的题干（如 "Which of the following is the best title for the text?"）
-// 只算一次，同一份卷里重复的块也合并。
+// 只有原文 ≥ OTTER_DEDUPE_MIN_CHARS（40 个字符）的块参与去重；更短的块（完形、七选五的单词选项，短题干，
+// 听力短句）各卷各算，「当过几次完形选项」才数得对。≥40 字符的套话题干（如 "Which of the following is the best
+// title for the text?"）照样合并；块哈希只看文本，同一份卷里重复的长块也合并。
 
 index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
 // → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },
