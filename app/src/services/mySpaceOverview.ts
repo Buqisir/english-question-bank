@@ -8,7 +8,6 @@ export type TodayRow = TodayBase & (
   | { kind: 'continue'; source: 'listening-notebook'; id: string; title: string; remaining: number }
   | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number }
   | { kind: 'due'; source: 'listening-dictation'; count: number }
-  | { kind: 'weakness'; source: 'listening-trap'; trap: { id: string; label: string }; count: number; seed: { paperId: string; questionId: string } }
 )
 
 export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }

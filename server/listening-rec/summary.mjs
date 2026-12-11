@@ -2,8 +2,8 @@
 // 不调 /api/listening-mistakes 这类重接口。口径和「我的错题」一致（听力相似推荐线程 2026-12-10 核过）：
 // - 错题 = currentMistakes：每道题只看最近一次作答，最近一次还错才算；
 // - 没听写 = 其中 dictation 为 null（听写要和那次作答同一版本、并在它之后做，已在 currentMistakes 里算好）；
-// - 弱点 = 当前还错着的题里同一类坑 ≥ 2 道（不算 'other'），取题数最多的坑，一样多取最近错的；
-//   种子是这个坑里最近一次作答的那道题（听力线程已定：同一个弱点错两次才温和提示一次，Owner 2026-12-08）。
+// 弱点不在这里算：个人空间把它放在「我的进展」最弱那条技能条旁边（listeningProgress，Fable 规划线程 2026-12-11 定），
+// 「今天」不再单列一行，免得同一条弱点在一页里出现两次。
 import { TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
 import { currentMistakes } from './attempts.mjs'
 
@@ -17,27 +17,6 @@ export function trapOf(snapshot, { paperId, questionId, choice, sourceAssetVersi
 
 function hasTable(db, name) {
   return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name))
-}
-
-const WEAKNESS_MIN = 2
-
-function topTrapOf(snapshot, mistakes) {
-  if (!snapshot) return null
-  const traps = new Map()
-  // mistakes 已按最近作答在前排好，第一次碰到的就是这个坑最近错的那道。
-  for (const item of mistakes) {
-    const trap = trapOf(snapshot, item)
-    if (!trap || trap === 'other') continue
-    const entry = traps.get(trap)
-    if (entry) entry.count += 1
-    else traps.set(trap, { id: trap, count: 1, seed: { paperId: item.paperId, questionId: item.questionId }, at: item.attemptedAt })
-  }
-  let best = null
-  for (const entry of traps.values()) {
-    if (entry.count < WEAKNESS_MIN) continue
-    if (!best || entry.count > best.count || (entry.count === best.count && entry.at > best.at)) best = entry
-  }
-  return best ? { id: best.id, label: TRAP_TYPES[best.id], count: best.count, seed: best.seed } : null
 }
 
 /**
@@ -56,7 +35,6 @@ export function listeningSummary(db, learnerId, snapshot) {
     mistakes: mistakes.length,
     undictated: mistakes.filter(item => item.dictation === null).length,
     lastMistakeAt: mistakes[0]?.attemptedAt ?? null,
-    topTrap: topTrapOf(snapshot, mistakes),
     notebooks: { count: 0, lastUpdatedAt: null, recent: [] },
     resume: null,
   }

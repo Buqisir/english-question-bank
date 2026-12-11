@@ -7,7 +7,7 @@
  * - 条只和自己比，按分类表固定顺序排，不按正确率排名。
  * - 全块只有一个下一步：最弱的那一类（做够 5 道、做对不到八成）旁边放「看错题」。每条都放键会变成一排按钮。
  * - 算法放进 ⓘ，不常驻说明小字。
- * - 手机（窄于 640px）默认收起，首屏留给「今天」和「我的东西」。
+ * - 默认展开；可以收起（电脑和手机都有这个键），收起状态只记在本机 localStorage，不进服务器（Fable 规划线程 2026-12-11 定）。
  */
 
 import { useId, useState } from 'react'
@@ -22,10 +22,17 @@ import { mySpaceCopy as copy } from './mySpaceCopy.ts'
 import { SKILL_BAR_MIN_ATTEMPTS, weakestStemType, type ListeningProgress } from './progressModel'
 import './myProgressSection.css'
 
-const NARROW_QUERY = '(max-width: 640px)'
+const COLLAPSED_KEY = 'eqb.my-space.progress-collapsed.v1'
 
-function startsCollapsed() {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(NARROW_QUERY).matches
+function readCollapsed() {
+  try { return window.localStorage.getItem(COLLAPSED_KEY) === '1' } catch { return false }
+}
+
+function writeCollapsed(collapsed: boolean) {
+  try {
+    if (collapsed) window.localStorage.setItem(COLLAPSED_KEY, '1')
+    else window.localStorage.removeItem(COLLAPSED_KEY)
+  } catch { /* 存不了就只在这次打开里记着 */ }
 }
 
 export type MyProgressSectionProps = {
@@ -38,8 +45,7 @@ export type MyProgressSectionProps = {
 export function MyProgressSection({ listening, loading = false, onOpenMistakes }: MyProgressSectionProps) {
   const headingId = useId()
   const bodyId = useId()
-  const [collapsible] = useState(startsCollapsed)
-  const [open, setOpen] = useState(() => !collapsible)
+  const [open, setOpen] = useState(() => !readCollapsed())
   const hasListening = Boolean(listening && listening.attempted > 0)
   if (!loading && !hasListening) return null
 
@@ -51,20 +57,18 @@ export function MyProgressSection({ listening, loading = false, onOpenMistakes }
     <section className="my-space-layer my-progress" aria-labelledby={headingId}>
       <div className="my-progress-head">
         <h2 id={headingId} className="my-space-layer-label">{copy.progress}</h2>
-        {collapsible ? (
-          <Button
-            tone="subtle"
-            size="sm"
-            className="my-progress-toggle"
-            data-open={open ? 'true' : 'false'}
-            aria-expanded={open}
-            aria-controls={bodyId}
-            icon={<ChevronDown size={16} />}
-            onClick={() => setOpen(value => !value)}
-          >
-            {open ? copy.progressCollapse : copy.progressExpand}
-          </Button>
-        ) : null}
+        <Button
+          tone="subtle"
+          size="sm"
+          className="my-progress-toggle"
+          data-open={open ? 'true' : 'false'}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          icon={<ChevronDown size={16} />}
+          onClick={() => { writeCollapsed(open); setOpen(!open) }}
+        >
+          {open ? copy.progressCollapse : copy.progressExpand}
+        </Button>
       </div>
       <div id={bodyId} hidden={!open}>
         <SkeletonGate

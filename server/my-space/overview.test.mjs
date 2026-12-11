@@ -66,34 +66,27 @@ test('drafts: counts only own active papers, continue picks the latest one with 
   assert.deepEqual(listDraftShelf(db, 'u2').draftPapers.map(row => row.id), ['d4'])
 })
 
-test('listening: due counts undictated mistakes, weakness needs two current misses in one real trap', () => {
+test('listening: due counts undictated mistakes; weakness is not a today row (it sits beside the weakest skill bar)', () => {
   const db = new DatabaseSync(':memory:')
   ensureListeningAttemptsShape(db)
   ensureListeningNotebookDatabaseShape(db)
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: false }], '2026-12-08T01:00:00.000Z')
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:3', choice: 'C', correct: false }], '2026-12-08T01:30:00.000Z')
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:4', choice: 'C', correct: false }], '2026-12-08T01:40:00.000Z')
-  // 只错一道「张冠李戴」、两道「其他」：不提示弱点。
   let summary = listeningSummary(db, 'u1', snapshot)
   assert.equal(summary.mistakes, 3)
-  assert.equal(summary.topTrap, null)
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:2', choice: 'B', correct: false }], '2026-12-08T02:00:00.000Z')
   recordDictation(db, 'u1', { paperId: 'p1', questionId: 'question:listening:2', sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
     missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T02:05:00.000Z')
   summary = listeningSummary(db, 'u1', snapshot)
   assert.equal(summary.mistakes, 4)
   assert.equal(summary.undictated, 3)
-  assert.deepEqual(summary.topTrap, { id: 'zhang_guan_li_dai', label: '张冠李戴', count: 2, seed: { paperId: 'p1', questionId: 'question:listening:2' } })
-  // 标签存储没开：不给弱点，其余照算。
-  assert.equal(listeningSummary(db, 'u1', null).topTrap, null)
-  // 版本对不上的标签不算。
-  const stale = { labels: new Map([['p1', { ...snapshot.labels.get('p1'), sourceAssetVersion: 2 }]]) }
-  assert.equal(listeningSummary(db, 'u1', stale).topTrap, null)
+  assert.equal('topTrap' in summary, false, 'no weakness in the summary any more')
   // 改对了就不再是错题。
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'C', correct: true }], '2026-12-08T03:00:00.000Z')
-  assert.equal(listeningSummary(db, 'u1', snapshot).topTrap, null)
+  assert.equal(listeningSummary(db, 'u1', snapshot).mistakes, 3)
 
-  // 听力一行：没有题本没做的题时，先给「该听写」；都听写了才给弱点。
+  // 听力一行：没有题本没做的题时给「该听写」；都听写了就没有听力这一行（弱点在「我的进展」里）。
   let overview = buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: snapshot })
   assert.deepEqual(overview.today.rows.map(row => [row.module, row.kind]), [['listening', 'due']])
   assert.equal(overview.today.rows[0].count, 2)
@@ -105,8 +98,7 @@ test('listening: due counts undictated mistakes, weakness needs two current miss
   recordDictation(db, 'u1', { paperId: 'p1', questionId: 'question:listening:1', sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
     missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T05:05:00.000Z')
   overview = buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: snapshot })
-  assert.deepEqual(overview.today.rows.map(row => [row.module, row.kind]), [['listening', 'weakness']])
-  assert.deepEqual(overview.today.rows[0].seed, { paperId: 'p1', questionId: 'question:listening:1' })
+  assert.deepEqual(overview.today.rows, [])
   assert.equal(overview.shelf.notebooks.mistakes, 4)
   // 别人看不到。
   assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u2', labelSnapshot: snapshot }).shelf, {})

@@ -120,15 +120,9 @@ function todayLine(row: TodayRow, index: number, nav: MySpaceHomeNav): ReactNode
       href={href.draft(row.id)} onOpen={() => nav.onOpenDraft(row.id)} />
   }
   if (!nav.onOpenMistakes) return null
-  if (row.kind === 'due') {
-    const title = copy.dueDictation(row.count)
-    return <Line key={row.module} icon={<PaperLined size={16} />} title={title} action={copy.dueAction} accent={accent}
-      label={`${title}，${copy.dueAction}`} href={href.mistakes()} onOpen={() => nav.onOpenMistakes?.()} />
-  }
-  const title = copy.weakness(row.trap.label)
-  return <Line key={row.module} icon={<Target size={16} />} title={title} meta={copy.weaknessMeta(row.count)} action={copy.weaknessAction}
-    accent={accent} label={`${title}，${copy.weaknessMeta(row.count)}，${copy.weaknessAction}`}
-    href={href.mistakes(row.seed)} onOpen={() => nav.onOpenMistakes?.(row.seed)} />
+  const title = copy.dueDictation(row.count)
+  return <Line key={row.module} icon={<PaperLined size={16} />} title={title} action={copy.dueAction} accent={accent}
+    label={`${title}，${copy.dueAction}`} href={href.mistakes()} onOpen={() => nav.onOpenMistakes?.()} />
 }
 
 type BoardKey = 'notebooks' | 'vocabulary' | 'drafts' | 'pdfs'
