@@ -16,7 +16,7 @@ export const SIMILAR_DEPENDENCY = path.join(root, 'scripts/similar/node_modules/
 // from the .amp binding), so fill-pending's review.mjs calls reach the same server.
 export function fillSimilarVectorsAfterPublish(paperId, { env = process.env, exec = execFileSync, hasDependency = existsSync, warn = message => console.error(message) } = {}) {
   const later = `node scripts/similar/fill-pending.mjs ${paperId}`
-  if (process.env.EQB_SKIP_SIMILAR_FILL === '1') return { status: 'skipped', reason: 'EQB_SKIP_SIMILAR_FILL=1', later }
+  if (env.EQB_SKIP_SIMILAR_FILL === '1') return { status: 'skipped', reason: 'EQB_SKIP_SIMILAR_FILL=1', later }
   if (!hasDependency(SIMILAR_DEPENDENCY)) {
     warn(`⚠ 相似篇章向量没有补算：本机没装向量依赖（npm ci --prefix scripts/similar）。之后运行 ${later}`)
     return { status: 'skipped', reason: 'missing-dependency', later }
