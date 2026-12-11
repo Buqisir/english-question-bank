@@ -100,7 +100,7 @@ assert(
   !availabilitySource.includes(sevenChoicesGroupId) && readingGroupIds.every((groupId) => !availabilitySource.includes(groupId)),
 )
 assert('api serializes paperSurfaceLabel', apiSource.includes('paperSurfaceLabel: paperSurfaceAnalysis?.label || null'))
-assert('api appends paper-asset analysis cards to question group list', apiSource.includes('listPaperAssetAnalysisGroupCards('))
+assert('api appends paper-asset analysis cards to question group list', apiSource.includes('paperAssetAnalysisGroupCardSteps('))
 assert('api only appends paper-asset cards with analysis href and label', apiSource.includes('!paperSurfaceAnalysis?.href || !paperSurfaceAnalysis?.label'))
 assert('api paper-asset cards consume availability label', apiSource.includes('paperSurfaceLabel: paperSurfaceAnalysis?.label || null'))
 
