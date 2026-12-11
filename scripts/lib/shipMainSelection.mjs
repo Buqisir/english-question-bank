@@ -9,6 +9,8 @@
 //   related   it is a changed file, or its source names a changed file
 //   frequent  it is on the frequently-red list
 //   new       it has no measured duration yet and it changed
+//   page      a browser page check that the change reaches (shipMainPageChecks.mjs, BUB-486);
+//             always run locally, however slow, and may be a seam script outside the registry
 // related checks slower than their limit are listed as deferred to CI, never dropped silently;
 // slow frequently-red checks (storage, nck1-publish, promotion) simply stay with CI.
 // A split check (verify-ci.mjs splitChecks) is selected or deferred as a whole group.
@@ -42,6 +44,7 @@ export function selectShipChecks({
   splitChecks = {},
   durations = {},
   frequentlyRed = {},
+  required = {},
   readSource,
   quickSeconds = 5,
   relatedSeconds = 120,
@@ -100,10 +103,18 @@ export function selectShipChecks({
     if (unit.members.length > 0) consider(unit.members[0], 'frequent', frequentSeconds, { reportSlow: false })
   }
 
-  const selected = registered.filter((script) => reasons.has(script))
+  // Required page checks run however slow they are; a split one runs as its whole group.
+  for (const script of Object.keys(required)) {
+    const unit = registeredSet.has(script) ? unitOf(script) : { name: script, members: [script] }
+    for (const member of unit.members) add(member, 'page')
+  }
+
+  const extra = Object.keys(required).filter((script) => !registeredSet.has(script) && reasons.has(script))
+  const selected = [...registered.filter((script) => reasons.has(script)), ...extra]
   for (const script of selected) {
     const group = splitGroupOf(script, splitChecks)
     if (group && deferred.has(group.parent)) deferred.delete(group.parent)
+    if (deferred.has(script)) deferred.delete(script)
   }
   return {
     selected,

@@ -20,9 +20,11 @@
 //
 // 失败的检查会在 origin/main 的临时 worktree 上再跑一次：main 上也失败的算本机环境或原有问题，
 // 列出来但不拦；只在本分支失败的才拦。慢检查（CI 中位数超过上限）留给 CI，并逐个列出。
+// 例外（Owner 2026-12-11 定，BUB-486）：改动碰到的页面浏览器检查（scripts/lib/shipMainPageChecks.mjs
+// 按导入图和路由前缀判断，判断不了就全跑）不论多慢都本地跑，不留给 CI。
 import { execFileSync, spawnSync } from 'node:child_process'
 import { setMaxListeners } from 'node:events'
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
@@ -30,6 +32,7 @@ import { fileURLToPath } from 'node:url'
 import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
+import { selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
 import { runVerificationSchedule, verificationSchedulingPolicy } from './lib/verificationScheduler.mjs'
@@ -178,12 +181,26 @@ const listing = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mj
   { cwd: rootDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }))
 const durations = JSON.parse(readFileSync(path.join(rootDir, 'scripts/lib/verificationDurations.json'), 'utf8'))
 const frequentlyRed = JSON.parse(readFileSync(path.join(rootDir, 'scripts/lib/frequentlyRedChecks.json'), 'utf8')).failures
+const readRepoFile = (file) => {
+  const full = path.join(rootDir, file)
+  try { return statSync(full).isFile() ? readFileSync(full, 'utf8') : null } catch { return null }
+}
+// 碰到改动页面的浏览器检查本地必须跑（BUB-486）：登记的检查加上 verify.yml 里直接跑的 e2e-seams 脚本。
+const seams = workflowSeamScripts(readFileSync(path.join(rootDir, '.github/workflows/verify.yml'), 'utf8'))
+const pages = selectPageChecks({
+  changedFiles,
+  candidates: [...new Set([...listing.scripts, ...seams])],
+  exists: (file) => readRepoFile(file) !== null,
+  readSource: readRepoFile,
+  listFiles: (dir) => git('ls-files', dir).split('\n').filter(Boolean),
+})
 const selection = selectShipChecks({
   changedFiles,
   registered: listing.scripts,
   splitChecks: listing.splitChecks,
   durations,
   frequentlyRed,
+  required: pages.required,
   readSource: (script) => {
     const file = path.join(rootDir, script)
     return existsSync(file) ? readFileSync(file, 'utf8') : null
@@ -197,6 +214,10 @@ console.log(`改动文件 ${changedFiles.length} 个；选中 ${selection.select
 for (const [script, why] of Object.entries(selection.reasons)) {
   if (!why.every((reason) => reason === 'quick')) console.log(`  + ${script}  (${why.join(', ')})`)
 }
+const pageSeconds = Object.keys(pages.required).reduce((sum, script) => sum + (durations[script] ?? 60), 0)
+console.log(`页面浏览器检查：共 ${pages.pageChecks.length} 个，本次必须本地跑 ${Object.keys(pages.required).length} 个（CI 计时合计约 ${Math.round(pageSeconds / 60)} 分钟，没计时的按 1 分钟估）`)
+for (const note of pages.notes.slice(0, 12)) console.log(`  · ${note}`)
+if (pages.notes.length > 12) console.log(`  · …另有 ${pages.notes.length - 12} 条`)
 for (const item of selection.deferred) {
   console.log(`  → 留给 CI：${item.script}（CI 中位 ${item.seconds}s，${item.reasons.join(', ')}）`)
 }
