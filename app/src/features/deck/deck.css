@@ -206,6 +206,7 @@
   z-index: 1000;
   display: grid;
   place-items: center;
+  /* 放映底色写死纯黑：投影仪上黑边最不显眼，tokens 里没有纯黑，规划线程定为不加 token。 */
   background: #000;
   cursor: pointer;
   outline: none;
