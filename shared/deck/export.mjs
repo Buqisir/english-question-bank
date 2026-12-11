@@ -1,4 +1,161 @@
-// 导出 PPT。类型和说明见 export.d.mts。（接口约定提交：实现随后补上。）
-const pending = name => async () => { throw new Error(`shared/deck/export.mjs ${name} 还没实现（BUB-473 接口约定提交）`) }
-export const exportDeckPptx = pending('exportDeckPptx')
-export const addClickReveal = pending('addClickReveal')
+// 导出 PPT：@openmaic/exporter 出 pptx，再补「点击出现」，整体 DEFLATE 重新打包。类型和说明见 export.d.mts。
+// 第三方库由调用方注入（deps），本文件不 import 任何包。
+// 补丁来源：导出小试 claude/project-thread-mav5oj @b6987389 scripts/experiments/courseware-bakeoff/patch-pptx.mjs（BUB-472）。
+// 和小试不同：元素按导出器 0.1.0 的「每种元素出几个形状」逐个对到 pptx 形状，再核对几何；
+// 对不上或对出多个时，这个答案直接显示并 onWarning，绝不把动画挂到别的形状上（Fable 验收 12-10 22:15 PT）。
+import { revealSteps } from './recipe.mjs'
+
+const EMU_PER_PX = 9144 // 导出器默认 ratioPx2Inch = viewportSize / 10 = 100 px/inch；1 inch = 914400 EMU。
+const GEOMETRY_TOLERANCE = EMU_PER_PX // 1px
+
+// —— 时间线 XML：每步一次点击，组内第一个 clickEffect，其余 withEffect；效果是淡入 ——
+
+function timingXml(groups) {
+  let id = 2
+  const effect = (spid, nodeType) => {
+    const outer = ++id
+    const set = ++id
+    const fade = ++id
+    return `<p:par><p:cTn id="${outer}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${set}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${fade}" dur="500"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>`
+  }
+  const steps = groups.map(group => {
+    const click = ++id
+    const inner = ++id
+    return `<p:par><p:cTn id="${click}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${inner}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${group.map((spid, index) => effect(spid, index === 0 ? 'clickEffect' : 'withEffect')).join('')}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`
+  }).join('')
+  const all = groups.flat()
+  return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${steps}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${all.map(spid => `<p:bldP spid="${spid}" grpId="0" animBg="1"/>`).join('')}</p:bldLst></p:timing>`
+}
+
+// —— 读 pptx 里一页的顶层形状：id 和几何 ——
+
+const SHAPE = /<p:(sp|pic|graphicFrame|cxnSp)>([\s\S]*?)<\/p:\1>/gu
+
+export function slideShapes(xml) {
+  const start = xml.indexOf('<p:spTree>')
+  const end = xml.lastIndexOf('</p:spTree>')
+  if (start < 0 || end < 0) return []
+  const tree = xml.slice(start, end)
+  const shapes = []
+  for (const match of tree.matchAll(SHAPE)) {
+    const body = match[2]
+    const id = /<p:cNvPr\b[^>]*\bid="(\d+)"/u.exec(body)?.[1]
+    const off = /<a:off\b[^>]*\bx="(-?\d+)"[^>]*\by="(-?\d+)"/u.exec(body)
+    const ext = /<a:ext\b[^>]*\bcx="(-?\d+)"[^>]*\bcy="(-?\d+)"/u.exec(body)
+    if (!id) continue
+    shapes.push({ tag: match[1], id, x: off ? Number(off[1]) : null, y: off ? Number(off[2]) : null, cx: ext ? Number(ext[1]) : null, cy: ext ? Number(ext[2]) : null })
+  }
+  return shapes
+}
+
+/** 导出器 0.1.0 给每种元素出几个顶层形状；认不出的类型为 null（这页就不加动画）。 */
+function shapeCount(element) {
+  switch (element.type) {
+    case 'text': return 1 + (element.link ? 1 : 0)
+    case 'image': return 1
+    case 'shape': return 1 + (element.text ? 1 : 0) + (element.pattern ? 1 : 0)
+    case 'line': return 1
+    case 'table': return 1
+    default: return null
+  }
+}
+
+const near = (emu, px) => emu !== null && Math.abs(emu - Math.round(px * EMU_PER_PX)) <= GEOMETRY_TOLERANCE
+
+function sameGeometry(shape, element) {
+  return near(shape.x, element.left) && near(shape.y, element.top) && near(shape.cx, element.width) && near(shape.cy, element.height)
+}
+
+/**
+ * 把一页的答案步骤对到形状 id。返回 { groups, shown }：groups 是对上的步骤（形状 id），
+ * shown 是对不上、改为直接显示的元素 id 和原因。
+ */
+export function matchRevealShapes(shapes, elements, steps) {
+  const counts = elements.map(shapeCount)
+  const shown = []
+  const wanted = new Set(steps.flat())
+  if (counts.some(count => count === null)) {
+    for (const id of wanted) shown.push({ id, reason: '这页有导出器版本不认识的元素类型' })
+    return { groups: [], shown }
+  }
+  const total = counts.reduce((sum, count) => sum + count, 0)
+  const offset = shapes.length - total // 页首可能有 SVG 背景图；为负说明对不上。
+  if (offset < 0 || offset > 1) {
+    for (const id of wanted) shown.push({ id, reason: `形状数 ${shapes.length} 和元素推算的 ${total} 对不上` })
+    return { groups: [], shown }
+  }
+  const byElement = new Map()
+  let cursor = offset
+  elements.forEach((element, index) => {
+    byElement.set(element.id, { element, shapes: shapes.slice(cursor, cursor + counts[index]) })
+    cursor += counts[index]
+  })
+  const resolved = new Map()
+  for (const id of wanted) {
+    const entry = byElement.get(id)
+    if (!entry) { shown.push({ id, reason: '页上没有这个元素' }); continue }
+    // 只认一个形状：主形状几何必须和元素一致，且这个元素只出了一个形状（出多个就是「对出多个」）。
+    if (entry.shapes.length !== 1) { shown.push({ id, reason: `这个元素导出成 ${entry.shapes.length} 个形状` }); continue }
+    const [shape] = entry.shapes
+    if (!sameGeometry(shape, entry.element)) { shown.push({ id, reason: '形状位置和元素不一致' }); continue }
+    resolved.set(id, shape.id)
+  }
+  const groups = steps.map(step => step.map(id => resolved.get(id)).filter(Boolean)).filter(group => group.length)
+  return { groups, shown }
+}
+
+function insertTiming(xml, groups) {
+  const timing = timingXml(groups)
+  const extAt = xml.lastIndexOf('<p:extLst>')
+  if (extAt > xml.lastIndexOf('</p:cSld>') && xml.lastIndexOf('</p:cSld>') >= 0) return xml.slice(0, extAt) + timing + xml.slice(extAt)
+  return xml.replace('</p:sld>', `${timing}</p:sld>`)
+}
+
+export async function addClickReveal(pptx, pages, JSZip, onWarning) {
+  const zip = await JSZip.loadAsync(pptx)
+  for (let index = 0; index < pages.length; index += 1) {
+    const { elements, steps } = pages[index]
+    if (!steps?.length) continue
+    const file = `ppt/slides/slide${index + 1}.xml`
+    const entry = zip.file(file)
+    if (!entry) { onWarning?.(`第 ${index + 1} 页找不到 ${file}，答案直接显示`); continue }
+    const xml = await entry.async('string')
+    const { groups, shown } = matchRevealShapes(slideShapes(xml), elements, steps)
+    for (const item of shown) onWarning?.(`第 ${index + 1} 页的答案 ${item.id} 直接显示：${item.reason}`)
+    if (groups.length) zip.file(file, insertTiming(xml, groups))
+  }
+  const inBrowser = typeof Blob !== 'undefined' && pptx instanceof Blob && typeof document !== 'undefined'
+  return zip.generateAsync({
+    type: inBrowser ? 'blob' : 'uint8array',
+    mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    compression: 'DEFLATE',
+    compressionOptions: { level: 6 },
+  })
+}
+
+function fileNameOf(title) {
+  const base = String(title || '讲评课件').replace(/[\\/:*?"<>|\u0000-\u001f]+/gu, ' ').replace(/\s+/gu, ' ').trim().slice(0, 80)
+  return `${base || '讲评课件'}.pptx`
+}
+
+export async function exportDeckPptx(recipe, deps, options = {}) {
+  const mode = options.answers ?? 'click'
+  const wanted = options.pageIds ? new Set(options.pageIds) : null
+  const pages = recipe.pages.filter(page => !wanted || wanted.has(page.id))
+  if (!pages.length) throw new Error('没有要导出的页')
+  const prepared = pages.map(page => {
+    const answers = new Set(page.answerElementIds)
+    const elements = mode === 'hidden' ? page.slide.elements.filter(element => !answers.has(element.id)) : page.slide.elements
+    return { slide: { ...page.slide, elements }, steps: mode === 'click' ? revealSteps(page) : [], notes: page.notes }
+  })
+  const warn = message => options.onWarning?.(message)
+  // 对形状时用规范化之后的元素：导出器拿到的就是它们（normalizeSlide 可能补字段或丢掉坏元素）。
+  const normalized = prepared.map(item => deps.normalizeSlide(item.slide))
+  const raw = await deps.exportPptx(normalized, {
+    speakerNotes: prepared.map(item => item.notes || undefined),
+    onWarning: message => warn(String(message)),
+  })
+  const data = await addClickReveal(raw, prepared.map((item, index) => ({ elements: normalized[index]?.elements ?? item.slide.elements, steps: item.steps })), deps.JSZip, warn)
+  const bytes = data instanceof Uint8Array ? data.byteLength : data.size
+  return { data, bytes, pages: prepared.length, fileName: fileNameOf(recipe.title) }
+}
