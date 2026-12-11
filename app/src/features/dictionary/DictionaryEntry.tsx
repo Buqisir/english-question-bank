@@ -186,7 +186,7 @@ export function DictionaryEntry(props: EntryProps) {
               {fillFor(sense).length > 0 && <SourceLineList label="例句">
                 {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
                   <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
-                    layout="sentence" label={example.source.label}
+                    ranges={example.highlightRanges} layout="sentence" label={example.source.label}
                     href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
               </SourceLineList>}
               {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}

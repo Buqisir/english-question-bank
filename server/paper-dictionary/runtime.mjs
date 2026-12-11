@@ -380,7 +380,8 @@ export function createPaperDictionaryRuntime({
     admit(userId)
   }
 
-  function withRelatedPhrases(entry) {
+  // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
+  function withRelatedPhrases(entry, { forPassages = false } = {}) {
     if (!entry) return null
     // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
@@ -388,7 +389,10 @@ export function createPaperDictionaryRuntime({
       ...sense,
       examples: sense.examples.flatMap(example => {
         const access = paperAccess(example.source.paperId)
-        return access === 'gone' ? [] : [{ ...example, source: { ...example.source, linkable: access === 'open' } }]
+        if (access === 'gone') return []
+        // 打不开的卷只露句子和出处名，不给卷号、段落等定位（软发布卷对非员工不暴露 ID）。
+        return [access === 'open' || forPassages ? { ...example, source: { ...example.source, linkable: access === 'open' } }
+          : { ...example, source: { label: example.source.label, linkable: false } }]
       }),
     }))
     // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
@@ -428,7 +432,7 @@ export function createPaperDictionaryRuntime({
     admitEntry(context, userId)
     const found = entryId && entryId.length <= MAX_WORD_UTF16 && (otter.entryById(entryId) || otter.find(entryId))
     if (!found) return null
-    const result = await frequencyData().passages(withRelatedPhrases(found), {
+    const result = await frequencyData().passages(withRelatedPhrases(found, { forPassages: true }), {
       source: source === 'real' || source === 'mock' ? source : 'all',
       type: GROUP_TYPES.includes(type) ? type : null,
       senseId: typeof senseId === 'string' && senseId.length <= MAX_WORD_UTF16 + 8 ? senseId : null,
