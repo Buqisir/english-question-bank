@@ -1104,14 +1104,14 @@ function feedbackUserId(context) {
 
 // S5: what the teacher was shown, plus (shadow mode) what the other engine
 // would have shown. Logging never affects the response.
-function logPassagesShown(context, input, result, shadow) {
+export function logPassagesShown(context, input, result, shadow) {
   const log = context.similarFeedbackLog
   if (!log) return
   const userId = feedbackUserId(context)
   const seedGroupId = typeof input?.groupId === 'string' ? input.groupId.trim() : ''
   const exclude = Array.isArray(input?.exclude) ? input.exclude.length : 0
   log.append({
-    event: 'shown', seedGroupId, engine: result.engine || 'rules', exclude,
+    event: 'shown', seedGroupId, engine: result.engine || 'rules', ...(result.ranker ? { ranker: result.ranker } : {}), exclude,
     results: result.results.map((row, index) => ({
       groupId: row.groupId, rank: index + 1, score: row.score,
       ...(row.similarity != null ? { similarity: row.similarity, band: row.band } : {}),

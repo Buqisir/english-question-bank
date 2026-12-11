@@ -11,7 +11,7 @@ import {
 import { decodeFloat16Base64, encodeFloat16Base64 } from '../../shared/similar/vectorCodec.mjs'
 import { runRoutes } from '../router/index.mjs'
 import { createSimilarFeedbackLog, parseClientFeedback } from './similarFeedbackLog.mjs'
-import { createSimilarQuestionsRoutes, createSimilarQuestionsStore } from './similarQuestions.mjs'
+import { createSimilarQuestionsRoutes, createSimilarQuestionsStore, logPassagesShown } from './similarQuestions.mjs'
 import {
   VECTOR_CALIBRATIONS, calibrationFor, createSimilarVectorStore, prepareVectorMatrix,
   rankByVector, validateSimilarVectorsDocument,
@@ -279,8 +279,9 @@ test('store: warm() builds the snapshot off the request path; uploads re-warm it
     assert.equal(store.getSnapshot().generation, 1)
     assert.ok(first.calibration, 'snapshot carries the calibrated lines for this version')
     store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1) }]))
-    await new Promise(resolve => setTimeout(resolve, 10))
-    assert.equal(store.getSnapshot().generation, 2, 'upload invalidated and re-warmed exactly once')
+    store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'b'.repeat(64)}`, vector: unit(2) }]))
+    await new Promise(resolve => setTimeout(resolve, 2100))
+    assert.equal(store.getSnapshot().generation, 2, 'two uploads in a row invalidate and re-warm exactly once')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -356,6 +357,14 @@ test('engine modes: shadow shows rules, vector shows vectors, seeds without a ve
   assert.deepEqual(shadow.shadow.vector.results.map(row => row.groupId), ['group:t:reading-a'])
   assert.equal(shadow.shadow.vector.ranker, 'test', 'shadow log tells the vector ranking version apart')
   assert.equal(shadow.shadow.rules.ranker, undefined)
+
+  // The shown line names the ranker too (vector mode), so recalibration never mixes raw and centred scores.
+  const logged = []
+  const context = { similarFeedbackLog: { append: entry => logged.push(entry) } }
+  logPassagesShown(context, { groupId: 'group:s:reading-a' }, make('vector').findSimilarPassages(db, { groupId: 'group:s:reading-a' }), null)
+  logPassagesShown(context, { groupId: 'group:s:reading-a' }, shadow.result, shadow.shadow)
+  assert.deepEqual(logged.map(entry => [entry.event, entry.ranker ?? null]), [['shown', 'test'], ['shown', null], ['shadow', null]])
+  assert.equal(logged[2].vector.ranker, 'test')
 
   const vector = make('vector').findSimilarPassages(db, { groupId: 'group:s:reading-a' })
   assert.equal(vector.engine, 'vector')

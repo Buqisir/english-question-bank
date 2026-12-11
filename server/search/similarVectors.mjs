@@ -260,7 +260,8 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
       throw error
     }
     invalidate()
-    warm()
+    // Debounced: several uploads in a row rebuild once.
+    warm({ delayMs: 2000 })
     return { paperId, groups: decoded.size, embeddingVersion: document.embeddingVersion }
   }
 
