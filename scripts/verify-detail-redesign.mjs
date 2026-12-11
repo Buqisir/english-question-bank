@@ -158,6 +158,23 @@ assert(
   /\{ label: `\$\{detail\.questionCount\} 题` \}/.test(detailView),
 )
 
+// ------------------------------------------------------------------ 3. 出处卷名短写（paperSourceName，详情页出处和相似篇章卡共用）
+
+const { paperSourceName } = await import('../app/src/domain/paperSourceName.ts')
+for (const [full, short] of [
+  ['2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷', '2026 全国 I 卷'],
+  ['2024年普通高等学校招生全国统一考试英语（新课标II卷）', '2024 新课标 II 卷'],
+  ['2026年1月普通高等学校招生全国统一考试英语试卷', '2026 年 1 月高考'],
+  ['2022 年 6 月浙江高考英语', '2022 年 6 月浙江高考'],
+  // 模拟卷的括号不拼成「某某卷」（2026-12-11 「…月考卷三卷」「…考试选卷」）。
+  ['巴蜀中学2026届高考适应性月考卷（三）英语', '巴蜀中学2026届高考适应性月考卷（三）'],
+  ['2025年12月嵊州市高(选)考科目适应性考试英语试题', '2025 年 12 月嵊州市高（选）考科目适应性考试'],
+  ['2025年11月绍兴市高考科目诊断性考试英语', '2025 年 11 月绍兴市高考科目诊断性考试'],
+]) {
+  const actual = paperSourceName(full)
+  assert(`paperSourceName: ${full} → ${short}`, actual === short, `got ${actual}`)
+}
+
 // ------------------------------------------------------------------
 
 console.log(`\ndetail-page-redesign verify: ${passed} passed, ${failed} failed`)
