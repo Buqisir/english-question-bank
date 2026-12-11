@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, groupTypeOf, indexPaper, matcherVersionFor, paperYearOf, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperYearOf, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
 import { buildIndexesOffThread, createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
@@ -398,6 +398,14 @@ try {
   migrated.recomputeStats(['w:leaf'])
   ;[...interrupted]
   assert(migrated.dirtyEntryIds().includes('w:address'), 'rows changed under the recompute: entry stays dirty')
+  // Sliced indexing writes nothing for a paper whose publication changed while it was being matched.
+  const sliced = await indexPaperSliced(migrated, paperFor('paper-gaokao-2025-moved'), { ...options, pause: () => Promise.resolve(),
+    sliceMs: 0, stillCurrent: () => false })
+  assert.equal(sliced, null)
+  assert(!migrated.indexedPapers().has('paper-gaokao-2025-moved'), 'a paper that changed under the matcher is not written')
+  const slicedOk = await indexPaperSliced(migrated, paperFor('paper-gaokao-2025-moved'), { ...options, pause: () => Promise.resolve(), sliceMs: 0 })
+  assert.equal(slicedOk.paperId, 'paper-gaokao-2025-moved')
+  assert.equal(JSON.stringify(migrated.listPaperOccurrences('paper-gaokao-2025-moved').rows.length > 0), 'true')
   migrated.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
 
