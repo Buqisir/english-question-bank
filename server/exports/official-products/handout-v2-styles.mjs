@@ -1,0 +1,427 @@
+// 獭石讲义 v2 样式（规划线程 12-11《獭石讲义 v2 改版说明》）。
+// 不变的：A4、版心 170 × 250.3 mm、12 栏、块宽 54/83/112/170 mm、基线单位 2.75pt（「格」）、左对齐不断词。
+// 变的：两种声音（编者 = 思源黑体，语料 = EQB Termes），页首英文大写标题用 Inter Light；
+// 颜色换成雾薄荷色板（BRAND.md §1.5）加晨黄解析、珊瑚易错、石板墨答案；构件各有形状。
+// 色板可换：palette 'mist'（默认）或 'reference'（Owner 参考件原色板，只出对照图，不进默认）。
+import { paperFontFaces } from '../../../shared/papersurface/paperFonts.mjs'
+
+// 暂定色值（标「暂定」）由门禁实测对比度后报规划线程定，这里不自己改数。
+export const HANDOUT_V2_PALETTES = Object.freeze({
+  mist: {
+    ink: '#191D18', muted: '#5D6B66', deep: '#2C6E56', mid: '#A8D9C6', soft: '#DDF1E8', hit: '#F2FAF6', line: '#BFE2D3',
+    analysis: '#FCF0D2', analysisTop: '#EBD9A0', star: '#F2C14E', caution: '#FBE3DA', cautionText: '#B4472F',
+    answer: '#29424D', answerText: '#29424D', term: '#2C6E56', paper: '#FFFFFF',
+  },
+  reference: {
+    ink: '#11181C', muted: '#5F7077', deep: '#20736E', mid: '#A3DAD0', soft: '#E8F6F3', hit: '#EFF9F7', line: '#C3E4DD',
+    analysis: '#FDEBA8', analysisTop: '#F2D77E', star: '#F7C918', caution: '#F6C8DE', cautionText: '#9E3065',
+    answer: '#E76856', answerText: '#CE4532', term: '#0064A6', paper: '#FFFFFF',
+  },
+})
+
+export const HANDOUT_V2 = Object.freeze({
+  gridPt: 2.75,
+  sizesPt: [9, 9.5, 10.5, 11.5, 12, 14, 22],
+  widthsMm: [54, 83, 112, 170],
+  stemMaxMm: 141,
+  stemMaxChars: 80,
+  borderPt: [0.5, 0.75],
+  // 浅底：讲解页 ≤ 55%，练习页和答案页 ≤ 15%
+  tintKeys: ['soft', 'hit', 'mid', 'analysis', 'caution'],
+  tintShareMax: { study: 0.55, practice: 0.15, answers: 0.15 },
+  fillMin: 0.7,
+  contrastMin: 4.5,
+  body: { topMm: 22, leftMm: 20, widthMm: 170, heightMm: 250.3 },
+})
+
+const SANS_FACES = [['400', 'SourceHanSansCN-Regular.otf'], ['500', 'SourceHanSansCN-Medium.otf'], ['700', 'SourceHanSansCN-Bold.otf']]
+
+export function handoutV2Styles({ fontBase, sansBase, interBase, palette = 'mist' }) {
+  const c = HANDOUT_V2_PALETTES[palette]
+  return `${paperFontFaces.filter(({ family }) => family === 'EQB Termes').map(({ family, style, weight, path }) => `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; src: url("${fontBase}${path}") format('opentype'); }`).join('\n')}
+${SANS_FACES.map(([weight, file]) => `@font-face { font-family: 'EQB Source Han Sans'; font-style: normal; font-weight: ${weight}; src: url("${sansBase}${file}") format('opentype'); }`).join('\n')}
+@font-face { font-family: 'EQB Inter'; font-style: normal; font-weight: 300; src: url("${interBase}Inter-Light.woff2") format('woff2'); }
+
+:root {
+  --g: 2.75pt;
+  --ink: ${c.ink};
+  --muted: ${c.muted};
+  --deep: ${c.deep};
+  --mid: ${c.mid};
+  --soft: ${c.soft};
+  --hit: ${c.hit};
+  --line: ${c.line};
+  --analysis: ${c.analysis};
+  --analysis-top: ${c.analysisTop};
+  --star: ${c.star};
+  --caution: ${c.caution};
+  --caution-text: ${c.cautionText};
+  --answer: ${c.answer};
+  --answer-text: ${c.answerText};
+  --term: ${c.term};
+  --paper: ${c.paper};
+  --zh: "EQB Source Han Sans", sans-serif;
+  --corpus: "EQB Termes", "EQB Source Han Sans", serif;
+  --display: "EQB Inter", "EQB Source Han Sans", sans-serif;
+}
+
+@page { size: A4 portrait; margin: 0; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 10.5pt/16.5pt var(--zh);
+  text-align: start;
+  hyphens: manual;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+ol, ul { list-style: none; }
+
+b, strong { font-weight: 700; }
+
+[lang="en"] { font-family: var(--corpus); }
+
+.h2-flows { display: none; }
+
+/* ---- 页面：A4，版心 170 × 250.3 mm ---- */
+.h2-page {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  break-after: page;
+  background: var(--paper);
+}
+
+.h2-body {
+  position: absolute;
+  top: 22mm;
+  left: 20mm;
+  display: flex;
+  flex-direction: column;
+  width: 170mm;
+  height: 250.3mm;
+}
+
+.h2-body > * { flex-shrink: 0; }
+
+/* 顶签：贴纸顶出血，左对齐版心左线，深色底白字，底圆角 6pt；文字离纸边 ≥ 6 mm */
+.h2-tab {
+  position: absolute;
+  top: 0;
+  left: 20mm;
+  padding: calc(7 * var(--g)) 11pt calc(2 * var(--g));
+  border-radius: 0 0 6pt 6pt;
+  background: var(--deep);
+  color: var(--paper);
+  font: 700 9pt/13.75pt var(--zh);
+}
+
+.h2-page--answers .h2-tab { background: var(--answer); }
+
+/* 页脚：左页码和书名，右英文专题名和页型 */
+.h2-foot {
+  position: absolute;
+  bottom: 10mm;
+  left: 20mm;
+  display: flex;
+  justify-content: space-between;
+  width: 170mm;
+  color: var(--muted);
+  font: 400 9pt/13.75pt var(--zh);
+}
+
+.h2-foot-type { color: var(--deep); }
+.h2-page--answers .h2-foot-type { color: var(--answer-text); }
+
+/* 右缘边条：满高 9 mm。练习页 45° 斜纹，答案页实条。 */
+.h2-edge { position: absolute; top: 0; right: 0; width: 9mm; height: 297mm; }
+.h2-edge--stripe { background: repeating-linear-gradient(45deg, var(--deep) 0 5pt, var(--soft) 5pt 10pt); }
+.h2-edge--solid { background: var(--answer); }
+
+/* ---- 页首：英文大写细体标题 + 同一行中文副题；下一行一句导语 ---- */
+.h2-header { margin-bottom: calc(5 * var(--g)); }
+
+.h2-title { display: flex; align-items: baseline; gap: 4mm; }
+
+.h2-title-en { color: var(--ink); font: 300 22pt/27.5pt var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.h2-title-zh { color: var(--deep); font: 500 14pt/22pt var(--zh); }
+.h2-page--answers .h2-title-zh { color: var(--answer-text); }
+
+.h2-lead { margin-top: var(--g); font: 500 10.5pt/16.5pt var(--zh); }
+
+/* ---- 考情表：通栏无竖线，表头浅薄荷底 ---- */
+.h2-freq { margin-bottom: calc(6 * var(--g)); }
+
+.h2-freq-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+.h2-freq-table th, .h2-freq-table td { padding: var(--g) 2mm; text-align: start; vertical-align: top; }
+
+.h2-freq-table thead th { background: var(--soft); color: var(--deep); font: 700 9.5pt/13.75pt var(--zh); }
+
+.h2-freq-table tbody td, .h2-freq-table tbody th { border-bottom: 0.5pt solid var(--line); font: 400 10.5pt/16.5pt var(--zh); }
+
+.h2-freq-table tbody th { font: 700 11.5pt/16.5pt var(--corpus); }
+
+.h2-freq-table th:nth-child(1) { width: 30mm; }
+.h2-freq-table th:nth-child(2) { width: 22mm; }
+.h2-freq-table th:nth-child(4) { width: 40mm; }
+
+.h2-freq-count { font-family: var(--corpus); font-weight: 700; }
+
+.h2-freq-caption { margin-top: var(--g); color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
+
+/* ---- 知识组：知识框 → 例题叠盒 → 对比卡 → 易错提醒 ---- */
+.h2-unit { flex-shrink: 0; }
+
+.h2-unit--kbox { margin-top: calc(8 * var(--g)); }
+.h2-unit--first { margin-top: calc(4 * var(--g)); }
+
+/* 知识框：通栏浅薄荷圆角框，顶沿骑一个标签胶囊；框内左右两张白子卡 */
+.h2-kbox {
+  position: relative;
+  padding: calc(6 * var(--g)) 3mm calc(3 * var(--g));
+  border: 0.75pt solid var(--line);
+  border-radius: 10pt;
+  background: var(--soft);
+}
+
+.h2-kbox-tab {
+  position: absolute;
+  top: calc(-4 * var(--g));
+  left: 3mm;
+  padding: 0 4mm;
+  border-radius: calc(4 * var(--g));
+  background: var(--mid);
+  color: var(--ink);
+  font: 700 14pt/22pt var(--zh);
+}
+
+.h2-kbox-tab [lang="en"] { font-family: var(--corpus); }
+
+.h2-kbox-legend {
+  position: absolute;
+  top: var(--g);
+  right: 3mm;
+  display: flex;
+  align-items: center;
+  gap: 1.5mm;
+  color: var(--muted);
+  font: 400 9pt/13.75pt var(--zh);
+}
+
+.h2-subcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3mm; }
+
+.h2-subcard { padding: calc(2 * var(--g)) 3mm; border-radius: 7pt; background: var(--paper); }
+
+.h2-subcard-label { margin-bottom: var(--g); color: var(--deep); font: 700 9pt/13.75pt var(--zh); }
+
+.h2-entry { padding: 0 1.5mm; border-radius: 5pt; }
+
+.h2-entry + .h2-entry { margin-top: var(--g); }
+
+.h2-entry--real { background: var(--hit); }
+
+.h2-entry [lang="en"] { font-size: 11.5pt; }
+
+.h2-entry b { color: var(--term); }
+
+/* 「真题」「常见」小标：真题深色底白字，常见白底细边 */
+.h2-mark {
+  display: inline-block;
+  margin-right: 1.5mm;
+  padding: 0 1.2mm;
+  border-radius: 3pt;
+  font: 700 9pt/13.75pt var(--zh);
+  vertical-align: 0.1em;
+}
+
+.h2-mark--real { background: var(--deep); color: var(--paper); }
+
+.h2-mark--std { background: var(--paper); color: var(--muted); border: 0.5pt solid var(--muted); }
+
+/* 图解：时间轴，深色加易错标签字两色；图内字 ≥ 9pt */
+.h2-diagram { display: block; width: 100%; height: auto; }
+
+.h2-dg-axis, .h2-dg-tick { fill: none; stroke: var(--ink); stroke-width: 0.75; }
+.h2-dg-arrow { fill: var(--ink); }
+.h2-dg-dot, .h2-dg-span { fill: var(--deep); }
+.h2-dg-now { fill: var(--caution); }
+.h2-dg-now-text { fill: var(--caution-text); font: 700 9pt var(--zh); }
+.h2-dg-text { fill: var(--ink); font: 700 9.5pt var(--corpus); }
+.h2-dg-small { fill: var(--muted); font: 400 9pt var(--zh); }
+
+.h2-caption { margin-top: var(--g); color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
+
+/* 例题叠盒：上白题面，下晨黄解析；整盒圆角 8pt、细边 */
+.h2-unit--example { margin-top: calc(3 * var(--g)); }
+
+.h2-example { overflow: hidden; border: 0.75pt solid var(--line); border-radius: 8pt; }
+
+.h2-example-top { padding: calc(2 * var(--g)) 4mm; background: var(--paper); }
+
+.h2-example-meta { display: flex; align-items: baseline; gap: 2mm; }
+
+.h2-example-no { color: var(--deep); font: 700 10.5pt/16.5pt var(--zh); }
+
+.h2-src { color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
+
+.h2-example-stem { max-width: 130mm; font: 400 11.5pt/16.5pt var(--corpus); }
+
+.h2-example-ana { padding: calc(2 * var(--g)) 4mm; border-top: 0.75pt solid var(--analysis-top); background: var(--analysis); }
+
+.h2-ana-tag {
+  display: inline-block;
+  margin-right: 2mm;
+  padding: 0 1.2mm;
+  border-radius: 3pt;
+  background: var(--paper);
+  font: 700 9pt/13.75pt var(--zh);
+  vertical-align: 0.1em;
+}
+
+.h2-exp b { color: var(--term); }
+
+.h2-exp .h2-ana-word { margin-right: 1mm; color: var(--ink); font: 700 11.5pt/16.5pt var(--corpus); }
+
+.h2-arrow { color: var(--term); font-weight: 700; }
+
+/* 对比卡：一行两张白卡，同一位置的不同答案深色加粗 */
+.h2-contrast { display: grid; grid-template-columns: 83mm 83mm; column-gap: 4mm; margin-top: calc(3 * var(--g)); }
+
+.h2-ccard { padding: calc(2 * var(--g)) 3mm; border: 0.75pt solid var(--line); border-radius: 7pt; background: var(--paper); }
+
+.h2-ccard-head { display: flex; align-items: baseline; gap: 2mm; }
+
+.h2-ccard-label { color: var(--deep); font: 700 9.5pt/16.5pt var(--zh); }
+
+.h2-ccard-stem { font: 400 11.5pt/16.5pt var(--corpus); }
+
+.answer-fill { color: var(--term); font-weight: 700; }
+
+.source-underline { background: none; }
+
+/* 易错提醒：右端伸到纸边、左端圆角 10pt，宽为版心的 82%，靠右；文字留在版心里 */
+.h2-caution {
+  width: calc(170mm * 0.82 + 20mm);
+  margin: calc(3 * var(--g)) -20mm 0 auto;
+  padding: calc(2 * var(--g)) 20mm calc(2 * var(--g)) 4mm;
+  border-radius: 10pt 0 0 10pt;
+  background: var(--caution);
+}
+
+.h2-caution-label { margin-right: 2mm; color: var(--caution-text); font-weight: 700; }
+
+.h2-caution b { color: var(--ink); }
+
+/* 星标归纳：白底细边，左上角骑一个 20pt 星标圆 */
+.h2-unit--star { margin-top: calc(8 * var(--g)); }
+
+.h2-star { position: relative; padding: calc(3 * var(--g)) 4mm calc(3 * var(--g)) 8mm; border: 0.75pt solid var(--line); border-radius: 7pt; }
+
+.h2-star-icon { position: absolute; top: -10pt; left: 1.5mm; width: 20pt; height: 20pt; }
+
+.h2-star-icon circle { fill: var(--star); }
+.h2-star-icon polygon { fill: var(--paper); }
+
+.h2-star-label { margin-right: 2mm; color: var(--deep); font-weight: 700; }
+
+.h2-star b { color: var(--term); }
+
+/* ---- 练习：题组标、左悬挂题号、题前独行出处、题干 11.5 / 19.25 ---- */
+.h2-gbar { display: flex; align-items: center; gap: 3mm; margin-bottom: var(--g); }
+
+.h2-unit--group { margin-top: calc(5 * var(--g)); }
+.h2-unit--group.h2-unit--first { margin-top: 0; }
+
+.h2-gpill { padding: 0 3mm; border-radius: 6pt; background: var(--soft); color: var(--deep); font: 700 10.5pt/16.5pt var(--zh); }
+
+.h2-gline { flex: 1 1 auto; height: 0; border-top: 0.75pt solid var(--line); }
+
+.h2-q { display: grid; grid-template-columns: 7mm minmax(0, 1fr); }
+
+.h2-unit--q { margin-top: calc(3 * var(--g)); }
+.h2-unit--group + .h2-unit--q { margin-top: var(--g); }
+
+.h2-qno { color: var(--deep); font: 700 11.5pt/19.25pt var(--zh); }
+
+.h2-qbody .h2-src { display: block; margin-top: calc(1 * var(--g)); }
+
+.h2-qstem { max-width: 130mm; font: 400 11.5pt/19.25pt var(--corpus); }
+
+.practice-blank { display: inline-block; height: 13.75pt; border-bottom: 0.75pt solid var(--muted); vertical-align: baseline; }
+.h2-blank--s { width: 54pt; }
+.h2-blank--m { width: 72pt; }
+.h2-blank--l { width: 116pt; }
+
+.practice-hint { margin-left: 0.2em; }
+
+/* 练习页尾：得分条、写四步和我的错题、版本行和二维码（沉到页底） */
+.h2-unit--tail { margin-top: auto; padding-top: calc(5 * var(--g)); }
+
+.h2-score { display: flex; justify-content: flex-end; gap: 1mm; font: 400 10.5pt/16.5pt var(--zh); }
+
+.h2-fill { display: inline-block; width: 12mm; border-bottom: 0.5pt solid var(--ink); }
+
+.h2-recall-row { display: grid; grid-template-columns: 83mm 83mm; column-gap: 4mm; margin-top: calc(3 * var(--g)); }
+
+.h2-recall-title { color: var(--deep); font: 700 10.5pt/16.5pt var(--zh); }
+
+.h2-recall-item { display: grid; grid-template-columns: calc(4 * var(--g)) minmax(0, 1fr); align-items: end; }
+
+.h2-recall-no { color: var(--deep); font: 700 9.5pt/13.75pt var(--corpus); }
+
+.h2-line { display: block; height: calc(8 * var(--g)); border-bottom: 0.5pt solid var(--muted); }
+
+.h2-mistakes-head, .h2-mistakes-row { display: grid; grid-template-columns: 18mm minmax(0, 1fr); column-gap: 3mm; }
+
+.h2-mistakes-head { color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
+
+.h2-colophon { display: grid; grid-template-columns: 112mm 54mm; column-gap: 4mm; align-items: end; margin-top: calc(5 * var(--g)); color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
+
+.h2-qr { display: flex; align-items: center; gap: 2.5mm; }
+
+.h2-qr-box { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 18mm; height: 18mm; border-radius: 5pt; background: var(--soft); color: var(--deep); }
+
+/* ---- 答案流：单栏；分节条；每条题号、答案粗体、句内线索 → 结论；条间细线 ---- */
+.h2-unit--banner { margin-top: calc(5 * var(--g)); }
+.h2-unit--banner.h2-unit--first { margin-top: 0; }
+
+.h2-ans-banner { padding: var(--g) 4mm; border-radius: 6pt; background: var(--answer); color: var(--paper); font: 700 10.5pt/16.5pt var(--zh); }
+
+.h2-ans-item { display: grid; grid-template-columns: 7mm minmax(0, 1fr); padding: calc(2 * var(--g)) 0; border-bottom: 0.5pt solid var(--line); }
+
+.h2-ans-no { color: var(--answer-text); font: 700 11.5pt/16.5pt var(--zh); }
+
+.h2-ans-key { margin-right: 3mm; font: 700 11.5pt/16.5pt var(--corpus); }
+
+.h2-ans-exp { font: 400 10.5pt/16.5pt var(--zh); }
+
+@media screen {
+  html { background: #e9e9e4; }
+  .h2-page { margin: 24px auto; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
+}
+
+/* ---- 手机屏幕版：不分页，一条流；出血构件收回版心 ---- */
+@media screen and (max-width: 640px) {
+  html { background: var(--paper); }
+  .h2 { zoom: 1.15; }
+  .h2-page { width: auto; height: auto; margin: 0; overflow: visible; box-shadow: none; }
+  .h2-body { position: static; width: auto; height: auto; padding: 68px 14px 24px; }
+  .h2-kbox-legend { position: static; justify-content: flex-end; margin-bottom: 6px; }
+  .h2-tab { left: 14px; }
+  .h2-foot, .h2-edge { display: none; }
+  .h2-title { flex-wrap: wrap; row-gap: 0; }
+  .h2-subcards, .h2-contrast, .h2-recall-row, .h2-colophon { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .h2-freq-table th:nth-child(n) { width: auto; }
+  .h2-freq-table th:nth-child(3), .h2-freq-table td:nth-child(3) { display: none; }
+  .h2-caution { width: auto; margin-right: -14px; padding-right: 14px; }
+  .h2-unit--tail { margin-top: 24px; }
+}
+`
+}

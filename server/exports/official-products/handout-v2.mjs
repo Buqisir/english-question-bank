@@ -1,0 +1,209 @@
+// 獭石讲义 v2（学生版样张）：按规划线程 12-11《獭石讲义 v2 改版说明》排。
+// 三条流：讲解（页首、考情表、四个知识组、星标归纳）、练习（两个题组、页尾）、答案（单栏答案流）。
+// 页数不卡死：页面脚本 paginate() 把每条流的单元按顺序装进 A4 页，装不下就开新页，单元不跨页；
+// 题组标、答案分节条和它后面的第一题同页（data-keep 把它和下一块绑在一起）。
+// 文字标记：配方里 **词** 印成加粗关键词，<en>…</en> 印成 Termes 语料，→ 印成推导箭头。
+// 「真题」小标带 data-ref（卷号:空号），检查脚本核对题库里这一空的答案确实出现在条目里，并记进 report.json，不印在页面上。
+import { escapeHtml as escapeRaw } from '../companion-analysis/text.mjs'
+import { handoutV2Styles } from './handout-v2-styles.mjs'
+
+const escapeHtml = (value) => escapeRaw(String(value ?? '').replaceAll('「', '“').replaceAll('」', '”'))
+
+const FORM_ORDER = [
+  ['to do', (a) => /^to\s/iu.test(a) && !/^to be\s/iu.test(a)],
+  ['to be done', (a) => /^to be\s/iu.test(a)],
+  ['doing', (a) => /ing$/iu.test(a) && !/^(being|having)\s/iu.test(a)],
+  ['being done', (a) => /^being\s/iu.test(a)],
+  ['having done', (a) => /^having\s/iu.test(a)],
+  ['done', () => true],
+]
+export const formOf = (answer) => FORM_ORDER.find(([, test]) => test(String(answer).trim()))[0]
+
+// 配方里的行内标记 → HTML（先转义再还原允许的三种标记）
+export function inline(text) {
+  return escapeHtml(text)
+    .replace(/&lt;en&gt;(.+?)&lt;\/en&gt;/gu, '<span lang="en">$1</span>')
+    .replace(/\*\*(.+?)\*\*/gu, '<b>$1</b>')
+    .replace(/→/gu, '<span class="h2-arrow">→</span>')
+}
+
+const stripBullet = (html) => html.replace(/^((?:<[^>]+>)*)\s*•\s*/u, '$1')
+const blankTier = (answer) => (answer.length <= 8 ? 's' : answer.length <= 13 ? 'm' : 'l')
+const withBlankTier = (html, answer) => html.replace('class="practice-blank"', `class="practice-blank h2-blank--${blankTier(answer)}"`)
+const lim = (chars, lines) => `${chars ? ` data-limit-chars="${chars}"` : ''}${lines ? ` data-limit-lines="${lines}"` : ''}`
+
+// 时间轴图解：图宽 = 子卡内宽（约 74.2 mm = 280.4 px），1 单位 = 1 px，图里的字号就是实际字号。
+function timeline() {
+  const W = 280.4, H = 112
+  const x = (t) => 16 + t * (W - 32)
+  const mark = (t, name, note) => `<text class="h2-dg-small" x="${x(t)}" y="14" text-anchor="middle">${note}</text><text class="h2-dg-text" x="${x(t)}" y="32" text-anchor="middle">${name}</text>`
+  return `<figure class="h2-figure" data-block="图解"><svg viewBox="0 0 ${W} ${H}" class="h2-diagram" role="img" aria-label="四种非谓语和谓语动作的时间关系">
+    <rect class="h2-dg-now" x="${x(0.36)}" y="54" width="${x(0.64) - x(0.36)}" height="22" rx="4"/>
+    <line class="h2-dg-axis" x1="6" x2="${W - 6}" y1="65" y2="65"/>
+    <polygon class="h2-dg-arrow" points="${W - 4},65 ${W - 12},60.5 ${W - 12},69.5"/>
+    <text class="h2-dg-now-text" x="${x(0.5)}" y="94" text-anchor="middle">谓语动作</text>
+    <line class="h2-dg-tick" x1="${x(0.08)}" x2="${x(0.08)}" y1="40" y2="65"/><circle class="h2-dg-dot" cx="${x(0.08)}" cy="65" r="3.5"/>${mark(0.08, 'having done', '在先')}
+    <rect class="h2-dg-span" x="${x(0.36)}" y="42" width="${x(0.64) - x(0.36)}" height="6" rx="2"/>${mark(0.5, 'doing', '同时')}
+    <line class="h2-dg-tick" x1="${x(0.92)}" x2="${x(0.92)}" y1="40" y2="65"/><circle class="h2-dg-dot" cx="${x(0.92)}" cy="65" r="3.5"/>${mark(0.92, 'to do', '目的、将来')}
+    <text class="h2-dg-small" x="${x(0.08)}" y="108" text-anchor="middle">早</text><text class="h2-dg-small" x="${x(0.92)}" y="108" text-anchor="middle">晚</text>
+  </svg><figcaption class="h2-caption">done 不看先后，看主被动。</figcaption></figure>`
+}
+
+const STAR = '<svg class="h2-star-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><polygon points="10,4.2 11.7,8 15.8,8.3 12.7,11 13.6,15 10,12.9 6.4,15 7.3,11 4.2,8.3 8.3,8"/></svg>'
+
+const PAGINATE_SCRIPT = `<script>
+window.paginate = function () {
+  const narrow = matchMedia('(max-width: 640px)').matches
+  const root = document.querySelector('.h2-pages')
+  root.innerHTML = ''
+  let folio = 0
+  for (const flow of document.querySelectorAll('.h2-flows > .h2-flow')) {
+    const d = flow.dataset
+    const units = [...flow.querySelector('.h2-flow-units').children]
+    let body = null
+    const newPage = (withHeader) => {
+      folio += 1
+      const page = document.createElement('section')
+      page.className = 'h2-page h2-page--' + d.kind
+      page.dataset.flow = d.kind
+      page.innerHTML = '<div class="h2-tab">' + d.tab + '</div>' + (d.edge ? '<div class="h2-edge h2-edge--' + d.edge + '"></div>' : '')
+        + '<div class="h2-body"></div><p class="h2-foot"><span>' + folio + '　' + d.book + '</span><span class="h2-foot-type">' + d.foot + '</span></p>'
+      root.append(page)
+      body = page.querySelector('.h2-body')
+      if (withHeader) body.append(flow.querySelector('.h2-header').cloneNode(true))
+    }
+    const fits = () => narrow || body.scrollHeight <= body.clientHeight + 1
+    const place = (el) => {
+      el.classList.toggle('h2-unit--first', !body.querySelector('.h2-unit'))
+      body.append(el)
+    }
+    newPage(true)
+    for (let i = 0; i < units.length; i += 1) {
+      const el = units[i].cloneNode(true)
+      place(el)
+      if (fits()) continue
+      el.remove()
+      const prev = body.lastElementChild
+      const carry = prev && prev.classList.contains('h2-unit') && prev.dataset.keep && body.querySelectorAll('.h2-unit').length > 1 ? prev : null
+      if (carry) carry.remove()
+      newPage(false)
+      if (carry) place(carry)
+      place(el)
+    }
+  }
+}
+addEventListener('load', () => document.fonts.ready.then(window.paginate))
+</script>`
+
+export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', fontBase, sansBase, interBase, palette = 'mist', only }) {
+  const item = (ref) => bank.item(ref.paper, ref.no)
+  const src = (it) => `<span class="h2-src">[${escapeHtml(it.source)}]</span>`
+  const unit = (kind, html, keep = false) => `<div class="h2-unit h2-unit--${kind}"${keep ? ' data-keep="1"' : ''}>${html}</div>`
+  const header = (p) => `<header class="h2-header" data-block="页首"><p class="h2-title"><span class="h2-title-en">${escapeHtml(p.en)}</span><span class="h2-title-zh">${escapeHtml(p.zh)}</span></p><p class="h2-lead"${lim(40, 1)}>${escapeHtml(p.lead)}</p></header>`
+
+  // ---- 考情表：由题库现算，≤ 5 行 ----
+  const byForm = new Map()
+  for (const blank of stats.blanks) {
+    const form = formOf(blank.answer)
+    if (!byForm.has(form)) byForm.set(form, [])
+    byForm.get(form).push(blank)
+  }
+  const freqRows = [...byForm.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5).map(([form, list]) => {
+    const latest = [...list].sort((a, b) => item({ paper: b.paperId, no: b.blankNo }).label.localeCompare(item({ paper: a.paperId, no: a.blankNo }).label, 'zh'))[0]
+    return { form, count: list.length, where: recipe.freq.where[form] || '', rep: item({ paper: latest.paperId, no: latest.blankNo }).label, ref: `${latest.paperId}:${latest.blankNo}` }
+  })
+  const freq = `<section class="h2-freq" data-block="考情表"><table class="h2-freq-table"><thead><tr>${recipe.freq.cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
+    <tbody>${freqRows.map((r) => `<tr><th scope="row" lang="en">${escapeHtml(r.form)}</th><td><span class="h2-freq-count">${r.count}</span> 次</td><td>${inline(r.where)}</td><td data-ref="${r.ref}">${escapeHtml(r.rep)}</td></tr>`).join('')}</tbody></table>
+    <p class="h2-freq-caption">${escapeHtml(recipe.freq.caption)}</p></section>`
+
+  // ---- 知识组 ----
+  let exampleNo = 0
+  let cautionCount = 0
+  const caution = (text) => {
+    cautionCount += 1
+    return `<aside class="h2-caution" data-block="易错提醒"><span class="h2-caution-label" data-label>易错提醒</span>${inline(text)}</aside>`
+  }
+  const entry = (e) => {
+    if (e.mark === 'real') {
+      const it = item(e.ref)
+      return `<li class="h2-entry h2-entry--real"><span class="h2-mark h2-mark--real" data-label data-ref="${e.ref.paper}:${e.ref.no}" data-answer-word="${escapeHtml(it.answer)}">真题</span>${inline(e.html)}</li>`
+    }
+    return `<li class="h2-entry"><span class="h2-mark h2-mark--std">常见</span>${inline(e.html)}</li>`
+  }
+  const groups = recipe.groups.map((group) => {
+    const cards = group.cards.map((card) => `<div class="h2-subcard"><p class="h2-subcard-label"${lim(14, 1)}>${inline(card.label)}</p>${card.diagram ? timeline() : `<ul class="h2-entries">${card.entries.map(entry).join('')}</ul>`}</div>`).join('')
+    const legend = group.legend ? '<p class="h2-kbox-legend"><span class="h2-mark h2-mark--real">真题</span>题库测试样卷里考过</p>' : ''
+    const kbox = `<section class="h2-kbox" data-block="知识框"><p class="h2-kbox-tab"${lim(18, 1)}>${inline(group.title.replace(/^(to do|doing|done|having done)/u, '<en>$1</en>'))}</p>${legend}<div class="h2-subcards">${cards}</div></section>`
+    const units = [unit('kbox', kbox)]
+    const it = item(group.example)
+    exampleNo += 1
+    const example = `<section class="h2-example" data-block="例题叠盒"><div class="h2-example-top"><p class="h2-example-meta"><span class="h2-example-no" data-label>例 ${exampleNo}</span>${src(it)}</p>
+      <p class="h2-example-stem" lang="en">${withBlankTier(stripBullet(bank.sentenceHtml(it, { mode: 'blank' })), it.answer)}</p></div>
+      <p class="h2-example-ana h2-exp"${lim(0, 2)}><span class="h2-ana-tag" data-label>解析</span><b class="h2-ana-word" lang="en" data-answer>${escapeHtml(it.answer)}</b>　${inline(group.example.analysis)}</p></section>`
+    units.push(unit('example', example + (group.caution && !group.contrast ? caution(group.caution) : '')))
+    if (group.contrast) {
+      const card = (ref, label) => {
+        const c = item(ref)
+        return `<div class="h2-ccard" data-block="对比卡"><p class="h2-ccard-head"><span class="h2-ccard-label" data-label>${label}</span>${src(c)}</p><p class="h2-ccard-stem" lang="en">${bank.sentenceHtml(c, { mode: 'filled' })}</p></div>`
+      }
+      units.push(unit('contrast', `<div class="h2-contrast">${card(group.contrast.a, '对比 A')}${card(group.contrast.b, '对比 B')}</div>${caution(group.contrast.caution)}`))
+    }
+    return units.join('')
+  })
+  const star = unit('star', `<aside class="h2-star" data-block="星标归纳">${STAR}<p${lim(0, 5)}><span class="h2-star-label" data-label>考法归纳</span>${inline(recipe.star)}</p></aside>`)
+
+  // ---- 练习：题号连续，练习页不出现任何答案 ----
+  let qNo = 0
+  const answerSections = []
+  const practiceUnits = recipe.practice.map((group) => {
+    const answers = []
+    const items = group.items.map((ref) => {
+      const it = item(ref)
+      qNo += 1
+      answers.push({ no: qNo, answer: it.answer, exp: ref.exp, ref })
+      return unit('q', `<div class="h2-q" data-block="练习题"><span class="h2-qno" data-label>${qNo}</span><div class="h2-qbody">${src(it)}<p class="h2-qstem" lang="en">${withBlankTier(stripBullet(bank.sentenceHtml(it, { mode: 'blank' })), it.answer)}</p></div></div>`)
+    })
+    answerSections.push({ label: group.label, answers })
+    const bar = `<div class="h2-gbar" data-block="题组标"><span class="h2-gpill" data-label>${escapeHtml(group.label)}</span><span class="h2-gline"></span></div>`
+    return [unit('group', bar, true), ...items].join('')
+  })
+  const sources = new Set([
+    ...recipe.groups.flatMap((g) => [g.example, ...(g.contrast ? [g.contrast.a, g.contrast.b] : [])]),
+    ...recipe.practice.flatMap((g) => g.items),
+  ].map((ref) => item(ref).label))
+  const total = qNo
+  const tail = unit('tail', `<p class="h2-score" data-block="得分条">得分 <span class="h2-fill"></span> / ${total}</p>
+    <div class="h2-recall-row">
+      <section class="h2-recall" data-block="写四步"><p class="h2-recall-title" data-label>${escapeHtml(recipe.recall.title)}</p>
+        <ol class="h2-recall-list">${[1, 2, 3, 4].map((n) => `<li class="h2-recall-item"><span class="h2-recall-no">${n}</span><span class="h2-line"></span></li>`).join('')}</ol></section>
+      <section class="h2-recall" data-block="我的错题"><p class="h2-recall-title" data-label>${escapeHtml(recipe.recall.mistakes.title)}</p>
+        <div class="h2-mistakes-head">${recipe.recall.mistakes.cols.map((c) => `<span>${escapeHtml(c)}</span>`).join('')}</div>
+        ${'<div class="h2-mistakes-row"><span class="h2-line"></span><span class="h2-line"></span></div>'.repeat(recipe.recall.mistakes.rows)}</section>
+    </div>
+    <footer class="h2-colophon" data-block="版本行"><div><p>${escapeHtml(recipe.product)}　${escapeHtml(recipe.series)}　${escapeHtml(recipe.topic)}　${escapeHtml(recipe.edition)}（${escapeHtml(recipe.colophon.review)}）　题目出自 ${sources.size} 套真题，每题注明出处</p>
+      <p>${escapeHtml(recipe.colophon.errata)}。${escapeHtml(recipe.colophon.rights)}</p></div>
+      <div class="h2-qr"><span class="h2-qr-box">二维码位</span><span>手机上看本讲义和答案</span></div></footer>`)
+
+  // ---- 答案流 ----
+  const answerUnits = answerSections.map((s) => [
+    unit('banner', `<p class="h2-ans-banner" data-block="答案分节条">${escapeHtml(s.label)}</p>`, true),
+    ...s.answers.map((a) => unit('ans', `<div class="h2-ans-item" data-block="答案"><span class="h2-ans-no">${a.no}</span><p class="h2-ans-body"${lim(0, 2)}><b class="h2-ans-key" lang="en" data-answer>${escapeHtml(a.answer)}</b><span class="h2-ans-exp h2-exp">${inline(a.exp)}</span></p></div>`)),
+  ].join(''))
+
+  const book = `${recipe.product} · ${recipe.series}`
+  const flow = (kind, p, edge, units) => `<div class="h2-flow" data-kind="${kind}" data-tab="${escapeHtml(p.tab)}" data-foot="${escapeHtml(`${recipe.topicEn} — ${p.foot}`)}" data-book="${escapeHtml(book)}"${edge ? ` data-edge="${edge}"` : ''}>${header(p)}<div class="h2-flow-units">${units}</div></div>`
+  const flows = [
+    ['study', flow('study', recipe.pages.study, '', unit('freq', freq) + groups.join('') + star)],
+    ['practice', flow('practice', recipe.pages.practice, 'stripe', practiceUnits.join('') + tail)],
+    ['answers', flow('answers', recipe.pages.answers, 'solid', answerUnits.join(''))],
+  ].filter(([kind]) => !only || only.includes(kind)).map(([, html]) => html)
+  return {
+    cautionCount,
+    html: `<!DOCTYPE html>
+<html lang="zh-CN" class="h2 h2--${edition} h2--${palette}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(`${recipe.topic} 讲义 v2 ${edition === 'teacher' ? '老师版' : '学生版'}`)}</title>
+<style>${handoutV2Styles({ fontBase, sansBase, interBase, palette })}</style></head>
+<body><div class="h2-flows">${flows.join('')}</div><main class="h2-pages"></main>${PAGINATE_SCRIPT}</body></html>`,
+  }
+}
