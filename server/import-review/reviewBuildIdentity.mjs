@@ -313,16 +313,20 @@ export function reviewBuildIdentityProvider(options = {}) {
     }
     // BUB-486: Node's recursive watch on Linux lists a new directory and then watches it; when
     // another process removes that directory in between (concurrent verifiers creating and
-    // deleting temp trees under the repo), the watcher emits ENOENT and stops. Rewatch from the
-    // root and recompute instead of failing the target for the rest of the process: the new
+    // deleting temp trees under the repo), the watcher emits ENOENT and that subtree is no longer
+    // watched reliably. Rewatch from the root and recompute instead of failing the target for
+    // the rest of the process: the new
     // watcher is live before the recomputation reads any file, so no edit is missed. Repeated
     // failures still fail closed. (Before: verify-agent-soft-publish / verify-scoped-publication
     // died with "Target file watcher failed" whenever ship-main ran checks in parallel.)
     const restarts = []
-    let watcher
     const startWatcher = () => {
-      watcher = watch(releaseRoot, { recursive: true, persistent: false }, onChange)
+      const watcher = watch(releaseRoot, { recursive: true, persistent: false }, onChange)
+      let replaced = false
       watcher.on('error', error => {
+        // A late error from a watcher that was already replaced must not close the new one.
+        if (replaced) return
+        replaced = true
         watcher.close()
         invalidate()
         const now = Date.now()
