@@ -260,6 +260,7 @@ const registry = {
   'scripts/verify-listening-rec.mjs',
   'scripts/verify-learner-resume.mjs',
   'scripts/verify-connected-speech.mjs',
+  'scripts/verify-listening-dictation.mjs',
   'scripts/verify-listening-renditions.mjs',
   'scripts/verify-similar-workbench-swap.mjs',
   'scripts/verify-draft-optimistic-remove.mjs',

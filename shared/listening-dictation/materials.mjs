@@ -10,10 +10,11 @@
  * @param {Record<string, string|null>} input.answers 按 questionId 的生效答案字母
  * @param {Record<string, { sentences: Record<string, any[]> }>} [input.marks] 连读标注（bindToAnalysis 的 segments）
  * @param {string[]} input.segmentIds 要哪几段（按这个顺序）
+ * @param {string[]} [input.segmentOrder] 整份卷听力各段的顺序（算「第几段」）；不给就按段名里的数字排
  */
-export function dictationMaterials({ paperId, paperTitle = '', analysis, questions, answers, marks = {}, segmentIds }) {
+export function dictationMaterials({ paperId, paperTitle = '', analysis, questions, answers, marks = {}, segmentIds, segmentOrder: order = null }) {
   const materials = []
-  const segmentOrder = Object.keys(analysis?.materials ?? {})
+  const segmentOrder = order ?? Object.keys(analysis?.materials ?? {})
     .sort((a, b) => segmentNumber(a) - segmentNumber(b) || a.localeCompare(b))
   for (const segmentId of segmentIds) {
     const material = analysis?.materials?.[segmentId]

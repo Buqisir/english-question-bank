@@ -194,10 +194,31 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     }
   }
 
+  /** 当前发布版本的听力各段（段号、题组、题），听句填词听写单按段取材料用。 */
+  function listeningSegments(paperId) {
+    const paper = current(paperId)
+    if (!paper) return null
+    const segments = []
+    try {
+      for (const selection of paper.consumption.selections) {
+        if (selection.familyContractId !== 'listening' || selection.mode !== 'canonical') continue
+        for (const groupId of selection.groupIds) {
+          const group = projectCanonicalConsumerGroup({ consumption: paper.consumption, groupId, familyContractId: 'listening' })
+          for (const { segmentId, questionIds } of group?.segments ?? []) segments.push({ groupId, segmentId, questionIds })
+        }
+      }
+    } catch (error) {
+      if (error.code === 'CANONICAL_CONSUMPTION_REJECTED') return null
+      throw error
+    }
+    return { paperTitle: paper.source.paperTitle, publication: publication(paper.source), visibility: paper.row.visibility ?? 'public', segments }
+  }
+
   return {
     selection,
     present,
     presentCurrent,
+    listeningSegments,
     listeningAudio: paperId => current(paperId)?.consumption.listeningAudio,
   }
 }

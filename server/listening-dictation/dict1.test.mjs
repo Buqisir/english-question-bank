@@ -90,7 +90,7 @@ test('连读弱读档：标注跨到的词整块挖，答案页带音变说明',
   const marked = sheet.items.find(item => item.ref.sentenceId === 's3')
   assert.ok(marked && first)
   assert.deepEqual(marked.blanks.map(blank => blank.answer), ['but it', 'that'])
-  assert.deepEqual(marked.blanks[0].notes, [{ type: 'link', name: '连读', heard: 'bʌɾɪt' }])
+  assert.deepEqual(marked.blanks[0].notes, [{ types: ['link'], name: '连读', heard: 'bʌɾɪt' }])
   // 没有标注的句子退回关键信息，并标出来
   assert.ok(sheet.items.filter(item => item.ref.sentenceId !== 's3').every(item => item.fallback === 'key'))
 })
@@ -123,4 +123,36 @@ test('难度辅助：词数默认印，首字母默认不印', () => {
   const line = sheetLineSegments(initial.items[0])
   assert.equal(line.filter(part => part.kind === 'blank').length, initial.items[0].blanks.length)
   assert.equal(line.filter(part => part.kind === 'text').map(part => part.text).join('').includes(blank.answer), false)
+})
+
+test('连读档：同一处两条标注合成一行；一句最多 2 处只有虚词的空', () => {
+  const en = 'He has been to the park and to the shops for a day.'
+  const at = word => en.indexOf(word)
+  const local = [{
+    paperId: 'p', segmentId: 's', sentences: [sentence('x1', en, 1)],
+    marks: { x1: [
+      { type: 'h_drop', from: at('has'), to: at('has') + 3, heard: 'ɪz' },
+      { type: 'weak', from: at('has'), to: at('has') + 3, heard: 'ɪz' },
+      { type: 'weak', from: at('to the park'), to: at('to the park') + 2, heard: 'tə' },
+      { type: 'weak', from: at('and'), to: at('and') + 3, heard: 'ən' },
+      { type: 'weak', from: at('for'), to: at('for') + 3, heard: 'fə' },
+    ] },
+  }]
+  const [item] = buildDictationSheet({ materials: local, mode: 'connected', count: 6 }).items
+  assert.ok(item.blanks.length <= 2, `${item.blanks.map(blank => blank.answer)}`)
+  const has = item.blanks.find(blank => blank.answer === 'has')
+  assert.deepEqual(has?.notes, [{ types: ['h_drop', 'weak'], name: '弱化 h、弱读', heard: 'ɪz' }])
+})
+
+test('句长：挖空档 26–40 词的句子排在 25 词以内的后面；整句听写不收超过 25 词的', () => {
+  const long = 'This is a very long sentence that keeps going on and on about the weather in the city and the trains that never seem to arrive on time at all today.'
+  const short = 'The museum opens at nine on Saturday mornings in summer.'
+  const shorts = Array.from({ length: 6 }, (_, index) => sentence(`s${index}`, short, 5 + index * 3))
+  const local = [{ paperId: 'p', segmentId: 's', sentences: [sentence('l1', long, 1), ...shorts] }]
+  const full = buildDictationSheet({ materials: local, mode: 'key', count: 6 })
+  assert.ok(!full.items.some(item => item.ref.sentenceId === 'l1'), '短句够数时不取长句')
+  const fewer = [{ paperId: 'p', segmentId: 's', sentences: [sentence('l1', long, 1), ...shorts.slice(0, 2)] }]
+  assert.deepEqual(buildDictationSheet({ materials: fewer, mode: 'key', count: 6 }).items.map(item => item.ref.sentenceId), ['l1', 's0', 's1'])
+  const whole = buildDictationSheet({ materials: fewer, mode: 'whole', count: 6 })
+  assert.deepEqual(whole.items.map(item => item.ref.sentenceId), ['s0', 's1'])
 })

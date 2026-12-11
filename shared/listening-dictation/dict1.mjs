@@ -15,11 +15,16 @@ export const DICTATION_RULE = 'dict-1'
 export const DICTATION_MODES = Object.freeze({
   key: '关键信息',
   connected: '连读弱读',
-  words: '指定词',
+  // 默认词表是这几段里的课标低频词和超纲词（服务器给），老师也可以贴自己的词表。
+  words: '生词',
   whole: '整句听写',
 })
 export const DICTATION_COUNT = Object.freeze({ min: 6, max: 15, default: 10 })
-export const DICTATION_SENTENCE_WORDS = Object.freeze({ min: 6, max: 25 })
+// 句长：挖空三档优先取 25 词以内的句子，不够数才用 26–40 词的（只挖 1–3 处，书写量不随句长涨）；
+// 整句听写只取 25 词以内（规划线程 12-11 定）。
+export const DICTATION_SENTENCE_WORDS = Object.freeze({ min: 6, max: 25, maxBlanked: 40 })
+// 连读档一句里最多挖 2 处「只有一个虚词」的弱读空，其余名额给连读、吞音，免得一句全是小词。
+const MAX_FUNCTION_ONLY = 2
 const MAX_BLANKS = 3
 const MAX_SPAN_WORDS = 3
 const MIN_GAP_WORDS = 2
@@ -92,9 +97,10 @@ function makeSpan(words, wordStart, wordEnd, reason, extra = {}) {
  * 从候选里挑空：候选按分数高到低试，满足「句首不挖、最多 3 处、每处 ≤3 词、总词数 ≤ 1/3、两处间隔 ≥2 词」才收。
  * 收完按句中位置排序。
  */
-function pickSpans(shape, candidates) {
+function pickSpans(shape, candidates, { maxFunctionOnly = MAX_BLANKS } = {}) {
   const chosen = []
   let used = 0
+  let functionOnly = 0
   const sorted = [...candidates].sort((a, b) => b.score - a.score || a.span.wordStart - b.span.wordStart)
   for (const { span: raw } of sorted) {
     if (chosen.length >= MAX_BLANKS) break
@@ -104,6 +110,9 @@ function pickSpans(shape, candidates) {
     if (span.wordStart === 0 || size < 1 || size > MAX_SPAN_WORDS || used + size > shape.maxBlankWords) continue
     const clash = chosen.some(other => span.wordStart < other.wordEnd + MIN_GAP_WORDS && other.wordStart < span.wordEnd + MIN_GAP_WORDS)
     if (clash) continue
+    const onlyFunction = shape.words.slice(span.wordStart, span.wordEnd).every(word => word.kind === 'function')
+    if (onlyFunction && functionOnly >= maxFunctionOnly) continue
+    if (onlyFunction) functionOnly += 1
     chosen.push(span)
     used += size
   }
@@ -167,7 +176,7 @@ function connectedCandidates(shape, marks, optionWords) {
     if (start < 0 || end <= start) continue
     if (words.slice(start, end).some(word => blockedProper(word, optionWords))) continue
     const priority = CONNECTED_PRIORITY.indexOf(mark.type)
-    const note = { type: mark.type, name: CONNECTED_SPEECH_TYPES[mark.type] ?? mark.type, heard: mark.heard ?? '' }
+    const note = { types: [mark.type], name: CONNECTED_SPEECH_TYPES[mark.type] ?? mark.type, heard: mark.heard ?? '' }
     candidates.push({
       span: makeSpan(words, start, end, 'connected', { notes: [note] }),
       score: 30 - (priority < 0 ? CONNECTED_PRIORITY.length : priority) + (end - start),
@@ -180,7 +189,14 @@ function connectedCandidates(shape, marks, optionWords) {
     const existing = merged.get(key)
     if (!existing) merged.set(key, candidate)
     else {
-      existing.span.notes.push(...candidate.span.notes)
+      // 同一处的几条标注合成一行说明：「has：弱化 h、弱读，实际听到 /ɪz/」。
+      const [note] = existing.span.notes
+      const [added] = candidate.span.notes
+      if (!note.types.includes(added.types[0])) {
+        note.types.push(added.types[0])
+        note.name = `${note.name}、${added.name}`
+      }
+      if (!note.heard) note.heard = added.heard
       existing.score = Math.max(existing.score, candidate.score)
     }
   }
@@ -274,7 +290,8 @@ export function buildDictationSheet({ materials, mode = 'key', count = DICTATION
     for (const [sentenceIndex, sentence] of (material.sentences ?? []).entries()) {
       if (!sentence?.en || !Array.isArray(sentence.passes) || !sentence.passes.length) continue
       const shape = sentenceShape(sentence)
-      if (shape.count < DICTATION_SENTENCE_WORDS.min || shape.count > DICTATION_SENTENCE_WORDS.max) continue
+      const maxWords = mode === 'whole' ? DICTATION_SENTENCE_WORDS.max : DICTATION_SENTENCE_WORDS.maxBlanked
+      if (shape.count < DICTATION_SENTENCE_WORDS.min || shape.count > maxWords) continue
       const marks = material.marks?.[sentence.id] ?? []
       if (marks.length) available.connected = true
       if (excluded.has(sentence.id)) continue
@@ -285,7 +302,8 @@ export function buildDictationSheet({ materials, mode = 'key', count = DICTATION
       ])].sort((a, b) => a - b)
       const answerSentence = questionNumbers.length > 0
       const tier = answerSentence ? 0 : marks.length ? 1 : 2
-      pool.push({ material, segmentIndex, sentenceIndex, sentence, shape, marks, optionWords, answerSentence, questionNumbers, tier, info: informationScore(shape) })
+      const long = shape.count > DICTATION_SENTENCE_WORDS.max ? 1 : 0
+      pool.push({ material, segmentIndex, sentenceIndex, sentence, shape, marks, optionWords, answerSentence, questionNumbers, tier, long, info: informationScore(shape) })
     }
   }
 
@@ -295,7 +313,7 @@ export function buildDictationSheet({ materials, mode = 'key', count = DICTATION
     let candidates = mode === 'connected' ? connectedCandidates(shape, marks, optionWords)
       : mode === 'words' ? wordCandidates(shape, wordSet, optionWords)
         : keyCandidates(shape, optionWords, { answerSentence })
-    let spans = pickSpans(shape, candidates)
+    let spans = pickSpans(shape, candidates, mode === 'connected' ? { maxFunctionOnly: MAX_FUNCTION_ONLY } : {})
     if (spans.length || mode === 'words') return { spans, fallback: false }
     // 这句在本档挖不出空时，退回关键信息档（标出来，预览里能看到）。
     candidates = keyCandidates(shape, optionWords, { answerSentence })
@@ -306,7 +324,7 @@ export function buildDictationSheet({ materials, mode = 'key', count = DICTATION
   const ranked = [...pool].sort((a, b) => {
     const tierA = mode === 'connected' ? (a.marks.length ? 0 : 1) * 3 + a.tier : mode === 'words' ? 0 : a.tier
     const tierB = mode === 'connected' ? (b.marks.length ? 0 : 1) * 3 + b.tier : mode === 'words' ? 0 : b.tier
-    return tierA - tierB || b.info - a.info || a.segmentIndex - b.segmentIndex || a.sentenceIndex - b.sentenceIndex
+    return a.long - b.long || tierA - tierB || b.info - a.info || a.segmentIndex - b.segmentIndex || a.sentenceIndex - b.sentenceIndex
   })
   const picked = []
   for (const entry of mode === 'words' ? rankWords(ranked) : ranked) {
@@ -346,7 +364,7 @@ export function buildDictationSheet({ materials, mode = 'key', count = DICTATION
   /** 指定词档：命中词多的句子先取，平分按原文顺序。 */
   function rankWords(entries) {
     const hits = entry => entry.shape.words.filter(word => [...forms(word.display)].some(form => wordSet.has(form))).length
-    return [...entries].sort((a, b) => hits(b) - hits(a) || a.tier - b.tier || a.segmentIndex - b.segmentIndex || a.sentenceIndex - b.sentenceIndex)
+    return [...entries].sort((a, b) => a.long - b.long || hits(b) - hits(a) || a.tier - b.tier || a.segmentIndex - b.segmentIndex || a.sentenceIndex - b.sentenceIndex)
   }
 }
 

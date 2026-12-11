@@ -61,6 +61,8 @@ import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
 import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
+import { createListeningDictationRoutes, listeningDictationEnabled, publicListeningDictationRoutes } from './listening-dictation/routes.mjs'
+import { ensureListeningDictationShape } from './listening-dictation/store.mjs'
 import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
@@ -147,6 +149,9 @@ const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
 // 听力省流量 Opus 音轨（F2）：同在 listening-rec 下，随整目录备份。开关默认关，打开要 Owner 点头。
 const listeningRenditionsDir = path.join(listeningRecLabelsDir, 'renditions')
 const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
+// 听句填词听写单（BUB-483）：开关默认关；剪好的紧凑音频落盘缓存，可删可重建，不在 R2 备份范围里。
+const listeningDictationCacheDir = process.env.QUESTION_BANK_LISTENING_DICTATION_CACHE
+  || path.join(rootDir, 'data/cache/listening-dictation')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
@@ -553,6 +558,7 @@ const serverRoutes = [
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
   ...createMySpaceRoutes(),
   ...createListeningNotebookRoutes(),
+  ...createListeningDictationRoutes({ enabled: listeningDictationEnabled(), cacheDir: listeningDictationCacheDir }),
   ...createListeningRecRoutes(),
   ...createLearnerResumeRoutes(),
   ...createConnectedSpeechRoutes(),
@@ -774,6 +780,7 @@ export function ensureUserDatabaseShape(db) {
   ensureAgentSubmissionShape(db)
   ensureUserVocabularyShape(db)
   ensureListeningNotebookDatabaseShape(db)
+  ensureListeningDictationShape(db)
   ensureListeningAttemptsShape(db)
   ensureLearnerResumeShape(db)
 
@@ -3975,6 +3982,7 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/dictation\/[^/]+$/ },
   ...publicListeningNotebookRoutes,
+  ...publicListeningDictationRoutes,
   { method: 'GET', pattern: /^\/api\/import-agent-reviews(?:\/.*)?$/ },
   { method: 'POST', pattern: /^\/api\/import-agent-reviews(?:\/.*)?$/ },
   { method: 'PUT', pattern: /^\/api\/import-agent-reviews(?:\/.*)?$/ },
@@ -4266,7 +4274,8 @@ async function handleRequest(request, response) {
   const isDraftSummaryRequest = request.method === 'GET' && url.pathname === '/api/draft-papers/current'
     && url.searchParams.has('summary')
   if (url.pathname === PAPER_BROWSE_OPEN_PATH || isDraftSummaryRequest
-    || publicListeningNotebookRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))) {
+    || publicListeningNotebookRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))
+    || publicListeningDictationRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))) {
     response.setHeader('cache-control', 'private, no-store')
   }
 
