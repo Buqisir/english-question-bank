@@ -14,6 +14,12 @@
  * Owner 同意）：只有把手这一条能拖，正文里手指滑动照常滚正文；松手停到最近的一档，甩得快就朝甩的方向走一档。不是收起时右上角有「收起」键；
  * 焦点在面板里按 Esc 也收起。档位由调用处管（受控），调用处可以按需要拉到半屏（比如点「听原句」）。
  *
+ * 两个可选参数（草稿卷手机端「操作面板」，2026-12-10 规划线程同意；不传时和原来逐像素一致）：
+ * - snaps：允许停的档位。只给 ['peek'] 时面板就是「按内容高度」的一块（比如选中一组后的操作），把手不展开、
+ *   不当按钮（读屏不念、Tab 不进），但仍可按住往下拖。
+ * - onDismiss：给了就能「拖走」——在最低那一档再往下拖过一段（DISMISS_DRAG，或面板高的 35%，取小）或往下甩，
+ *   面板滑出屏幕后调它；调用处负责卸掉面板。轻碰、拖一点点不关，弹回原档。焦点在面板里按 Esc 也调它（不再收到 peek）。
+ *
  * 只给窄屏用：宽屏上调用处自己排成两栏，不渲染它。高度变化用全站动效角色「成块移动」（motion.css 的
  * --motion-travel），系统设了「减少动态效果」时直接到位。底部让出手机的安全区。
  */
@@ -24,17 +30,20 @@ import './dockedSheet.css'
 
 export type DockedSheetSnap = 'peek' | 'half' | 'full'
 
-const NEXT: Record<DockedSheetSnap, DockedSheetSnap> = { peek: 'half', half: 'full', full: 'peek' }
 const ORDER: DockedSheetSnap[] = ['peek', 'half', 'full']
 /** 拖过这么多像素才算拖，不然还是点。 */
 const DRAG_SLOP = 6
 /** 松手时速度超过它（像素/毫秒）算「甩」，朝甩的方向走一档。 */
 const FLING_SPEED = 0.5
+/** 给了 onDismiss 时，在最低档再往下拖过这么多像素（或面板高的 35%，取小）松手就关。 */
+const DISMISS_DRAG = 64
 
 type Drag = {
   id: number; startY: number; startHeight: number; lastY: number; lastTime: number; speed: number; moved: boolean
   /** 当前看上去的高度、全屏高、收起高（像素），开拖时量一次。 */
   height: number; full: number; peek: number
+  /** 允许的最高、最低档的高度（像素）。 */
+  top: number; bottom: number
   settling?: boolean
 }
 
@@ -59,10 +68,17 @@ export type DockedSheetProps = {
   /** 把手下面那行小字，不给就用默认的「上拉看原文对照」这类说法；给空字符串就不显示。 */
   hints?: Partial<Record<DockedSheetSnap, string>>
   className?: string
-  children: ReactNode
+  /** 允许停的档位（按收起 → 半屏 → 全屏的顺序取），不给就是三档都可以。只给 ['peek'] 时把手不展开、不当按钮。 */
+  snaps?: readonly DockedSheetSnap[]
+  /** 给了就能往下拖走：在最低档再往下拖过一段或往下甩，面板滑出后调它。 */
+  onDismiss?: () => void
+  children?: ReactNode
 }
 
-export function DockedSheet({ label, snap, onSnapChange, peek, hints, className, children }: DockedSheetProps) {
+export function DockedSheet({ label, snap, onSnapChange, peek, hints, className, snaps, onDismiss, children }: DockedSheetProps) {
+  const allowed = snaps && snaps.length > 0 ? ORDER.filter((entry) => snaps.includes(entry)) : ORDER
+  const fixed = allowed.length === 1
+  const nextSnap = (from: DockedSheetSnap) => allowed[(allowed.indexOf(from) + 1) % allowed.length] ?? from
   const titleId = useId()
   const hint = hints?.[snap] ?? HANDLE_HINT[snap]
   const sheet = useRef<HTMLElement>(null)
@@ -85,17 +101,17 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     const head = node?.querySelector<HTMLElement>('.eqb-docked-sheet-head')?.offsetHeight ?? 0
     return { peek: peekHeight.current || head + 56, half: probe('half'), full: probe('full') }
   }
-  function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+  function onPointerDown(event: PointerEvent<HTMLElement>) {
     if (!event.isPrimary || event.button !== 0 || !sheet.current) return
     if (drag.current?.settling) return
     // 上一次拖动没收到松开（iOS 上手势被系统拿走时可能既不发 pointerup 也不发 pointercancel）：先收拾干净再开始。
     if (drag.current) resetDrag()
     drag.current = { id: event.pointerId, startY: event.clientY, startHeight: sheet.current.getBoundingClientRect().height,
-      lastY: event.clientY, lastTime: event.timeStamp, speed: 0, moved: false, height: 0, full: 0, peek: 0 }
+      lastY: event.clientY, lastTime: event.timeStamp, speed: 0, moved: false, height: 0, full: 0, peek: 0, top: 0, bottom: 0 }
     // 一按下就抓住指针：鼠标拖出把手这一条以后也还收得到移动和松开（触屏本来就是这样）。
     event.currentTarget.setPointerCapture(event.pointerId)
   }
-  function onPointerMove(event: PointerEvent<HTMLButtonElement>) {
+  function onPointerMove(event: PointerEvent<HTMLElement>) {
     const state = drag.current
     const node = sheet.current
     if (!state || state.id !== event.pointerId || !node || state.settling) return
@@ -106,6 +122,8 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
       const heights = snapHeights()
       state.full = heights.full
       state.peek = heights.peek
+      state.top = heights[allowed[allowed.length - 1]]
+      state.bottom = heights[allowed[0]]
       // 跟手靠移动（translate，只合成、不重排），不靠改高度：拖的时候里面的原文不用每一帧重新排版。
       // 开拖时一次性把面板撑到全屏高，再往下挪到手指的位置，看上去没变。
       node.dataset.dragging = ''
@@ -132,19 +150,21 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     state.lastY = event.clientY
     state.lastTime = event.timeStamp
     let height = state.startHeight - dy
-    // 拉过全屏不再动；压过收起档有一点橡皮筋（越往下越拉不动），松手弹回。
-    if (height > state.full) height = state.full
-    if (height < state.peek) height = state.peek - Math.sqrt(state.peek - height) * 3
+    // 拉过最高那一档（平常是全屏）不再动；压过最低档有一点橡皮筋（越往下越拉不动），松手弹回。
+    // 能拖走（onDismiss）时往下不加橡皮筋，跟手走。
+    if (height > state.top) height = state.top
+    if (height < state.bottom && !onDismiss) height = state.bottom - Math.sqrt(state.bottom - height) * 3
+    if (height < 0) height = 0
     state.height = height
     node.style.translate = `0 ${state.full - height}px`
   }
-  function endDrag(event: PointerEvent<HTMLButtonElement>) {
+  function endDrag(event: PointerEvent<HTMLElement>) {
     const state = drag.current
     if (!state || state.id !== event.pointerId || state.settling) return
     if (!state.moved) {
       drag.current = null
-      // 没拖动就是点了一下：在这里换档，不等 click（触屏拖过以后有的浏览器不再补发 click）。
-      if (event.type === 'pointerup') onSnapChange(NEXT[snap])
+      // 没拖动就是点了一下：在这里换档，不等 click（触屏拖过以后有的浏览器不再补发 click）。只有一档时不换。
+      if (event.type === 'pointerup' && !fixed) onSnapChange(nextSnap(snap))
       return
     }
     release(event.type === 'pointercancel', event.timeStamp)
@@ -158,20 +178,24 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     if (!node) { drag.current = null; return }
     const heights = snapHeights()
     let target: DockedSheetSnap = snap
+    let dismiss = false
     if (!cancelled) {
-      target = ORDER.reduce((best, next) => Math.abs(heights[next] - state.height) < Math.abs(heights[best] - state.height) ? next : best)
+      target = allowed.reduce((best, next) => Math.abs(heights[next] - state.height) < Math.abs(heights[best] - state.height) ? next : best)
       // 停住一会儿再松手不算甩。
       const flung = timeStamp - state.lastTime < 100 && Math.abs(state.speed) > FLING_SPEED
+      const from = Math.max(0, allowed.indexOf(snap))
       if (flung) {
         // 往上甩（clientY 变小）是展开。从拖动开始时的那一档往甩的方向走一档。
-        const from = ORDER.indexOf(snap)
-        target = ORDER[Math.min(ORDER.length - 1, Math.max(0, from + (state.speed < 0 ? 1 : -1)))]
+        target = allowed[Math.min(allowed.length - 1, Math.max(0, from + (state.speed < 0 ? 1 : -1)))]
       }
+      // 拖走：在最低档往下拖过一段，或从最低档往下甩。
+      const below = state.bottom - state.height
+      if (onDismiss && (below > Math.min(DISMISS_DRAG, state.bottom * 0.35) || (flung && state.speed > 0 && from === 0 && below > DRAG_SLOP))) dismiss = true
     }
     // 松手后接着手指的位置滑到那一档（一开始就快的曲线，不会「黏一下」才走），到了再换回按档的高度。
     state.settling = true
     node.dataset.settling = ''
-    node.style.translate = `0 ${state.full - heights[target]}px`
+    node.style.translate = `0 ${dismiss ? state.full : state.full - heights[target]}px`
     let done = false
     let timer = 0
     const stop = () => {
@@ -183,6 +207,12 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     const finish = () => {
       if (done) return
       stop()
+      if (dismiss) {
+        // 滑出去了：交给调用处卸掉。万一调用处没卸，下一帧收拾干净回到原档。
+        resetDrag()
+        onDismiss?.()
+        return
+      }
       pendingReset.current = true
       if (target !== latestSnap.current) onSnapChange(target)
       else resetDrag()
@@ -190,7 +220,7 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     const onEnd = (end: TransitionEvent) => { if (end.target === node && end.propertyName === 'translate') finish() }
     stopSettling.current = stop
     // 松手处离那一档不到 2px：没东西可动，浏览器也不会发 transitionend，直接收尾，别干等。
-    if (Math.abs(heights[target] - state.height) < 2) {
+    if (!dismiss && Math.abs(heights[target] - state.height) < 2) {
       finish()
       return
     }
@@ -287,17 +317,30 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     if (snap === 'peek' && sheet.current) peekHeight.current = sheet.current.getBoundingClientRect().height
   }, [snap])
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === 'Escape' && snap !== 'peek' && !event.defaultPrevented) {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    // 能拖走的面板，Esc 和拖走一样：交给调用处关。
+    if (onDismiss) {
+      event.preventDefault()
+      onDismiss()
+    } else if (snap !== 'peek') {
       event.preventDefault()
       onSnapChange('peek')
     }
   }
   return <section ref={sheet} className={['eqb-docked-sheet', className].filter(Boolean).join(' ')} data-snap={snap}
-    aria-labelledby={titleId} onKeyDown={onKeyDown}>
+    aria-labelledby={titleId} onKeyDown={onKeyDown} data-toast-clearance="">
     <h2 id={titleId} className="eqb-docked-sheet-title">{label}</h2>
     <span className="eqb-docked-sheet-probe" data-probe="half" aria-hidden />
     <span className="eqb-docked-sheet-probe" data-probe="full" aria-hidden />
     <div className="eqb-docked-sheet-head">
+      {fixed ? (
+      // 只有一档：把手不展开，不当按钮（读屏不念、Tab 不进），只留给手指往下拖走。
+      <div className="eqb-docked-sheet-handle" data-fixed="" aria-hidden
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}>
+        <span className="eqb-docked-sheet-grip" aria-hidden />
+      </div>
+      ) : (
       <button type="button" className="eqb-docked-sheet-handle" aria-label={`${label}：${HANDLE_LABEL[snap]}`}
         aria-expanded={snap !== 'peek'}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
@@ -306,12 +349,13 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
           // 指针点按在 pointerup 里已经处理；这里只管键盘（回车、空格触发的 click，detail 是 0）。
           if (event.detail !== 0) return
           if (drag.current && !drag.current.settling) resetDrag()
-          onSnapChange(NEXT[snap])
+          onSnapChange(nextSnap(snap))
         }}>
         <span className="eqb-docked-sheet-grip" aria-hidden />
         {hint && <span className="eqb-docked-sheet-hint" aria-hidden>{hint}</span>}
       </button>
-      {snap !== 'peek' && <button type="button" className="eqb-docked-sheet-close" aria-label={`收起${label}`}
+      )}
+      {snap !== 'peek' && !fixed && <button type="button" className="eqb-docked-sheet-close" aria-label={`收起${label}`}
         onClick={() => onSnapChange('peek')}>
         <ChevronDown size={20} aria-hidden />
       </button>}

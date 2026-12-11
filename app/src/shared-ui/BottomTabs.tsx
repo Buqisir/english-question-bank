@@ -49,7 +49,9 @@ export function BottomTabs({ label, items, value, onChange, className }: BottomT
     ref.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
   }
   return (
-    <div ref={ref} role="tablist" aria-label={label} className={['eqb-bottom-tabs', className].filter(Boolean).join(' ')} onKeyDown={onKeyDown}>
+    <div ref={ref} role="tablist" aria-label={label} className={['eqb-bottom-tabs', className].filter(Boolean).join(' ')} onKeyDown={onKeyDown}
+      // 钉在底边：全站提示条（toast）量带这个属性的元素，抬到它上面，不被标签挡住。
+      data-toast-clearance="">
       {items.map((item) => {
         const selected = item.value === value
         const Icon = item.icon

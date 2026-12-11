@@ -170,3 +170,9 @@
 body:has(.eqb-docked-sheet) {
   padding-bottom: calc(var(--eqb-docked-sheet-height, 52dvh) + var(--eqb-space-3));
 }
+
+/* 只有一档（snaps 只给一档，比如草稿卷手机端的操作面板）：把手只是一条可往下拖的握条，不是按钮，矮一些。 */
+.eqb-docked-sheet-handle[data-fixed] {
+  min-height: 24px;
+  padding-bottom: 0;
+}

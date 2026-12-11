@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { Archive, ChevronDown, Copy, FolderPlus, PaperCheck, PaperStudent, Plus, RotateCcw, Save, X } from '../../icons'
 import { SidePanel } from '../../shared-ui/SidePanel.tsx'
-import { useSidePanelDocked } from '../../shared-ui/useSidePanelDocked.ts'
+import { useSidePanelDocked, useWide } from '../../shared-ui/useSidePanelDocked.ts'
+import { DockedSheet } from '../../shared-ui/DockedSheet.tsx'
 import { ViewDock } from '../../shared-ui/ViewDock.tsx'
 import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
@@ -64,6 +65,8 @@ import type { SortableVia } from '../../shared-ui/Sortable.tsx'
 import { draftItemLabel } from './draftItemLabel.ts'
 import { DraftHistory, announce, forward, inverse, layoutOf, sortByTypeOrder, typeRank, type DraftHistoryStep, type DraftIntent, type LayoutEntry } from './draftHistory.ts'
 import { useFlipRows } from './useFlipRows.ts'
+import { DRAFT_PHONE_MAX_WIDTH, DRAFT_PHONE_PANEL_ID, DraftPhoneGroupSheet, DraftPhonePageBadge, DraftPhoneTabs, useDraftPhoneTab, type DraftPhoneTab } from './DraftPaperMobile.tsx'
+import { useMobilePaperZoom } from './useMobilePaperZoom.ts'
 import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
@@ -1133,6 +1136,27 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 视图条（2026-12-10）：缩放档位（适合页宽 / 整页 / 100%，或 −、+ 调到的比例）和正在看的页。
   const [zoom, setZoom] = useState<ZoomSetting>('fit')
   const [viewPage, setViewPage] = useState(1)
+  // 手机（宽 ≤ 640，草稿卷手机端 2026-12-10）：底部三个标签 结构 / 卷面 / 设置，一次只看一样（DraftPaperMobile.tsx）。
+  // 卷面在别的标签下仍排着版（只是藏起来），页码、选中框照常量，切回来不用等。每个标签各记各的滚动位置。
+  const phone = !useWide(DRAFT_PHONE_MAX_WIDTH + 1)
+  const [phoneTab, setPhoneTab] = useDraftPhoneTab()
+  const phoneScrollRef = useRef<Record<DraftPhoneTab, number>>({ structure: 0, paper: 0, settings: 0 })
+  const phoneTabRef = useRef(phoneTab)
+  const [phoneSwapSnap, setPhoneSwapSnap] = useState<'half' | 'full'>('full')
+  // 手机卷面上单击刚选中、还没确认不是双击（300ms）：选中框先出，操作面板先不升。
+  const [phoneSheetHeld, setPhoneSheetHeld] = useState(false)
+  // 换了标签（等确认的定时器随卷面缩放一起停了）或选中没了：不再压着面板。
+  useEffect(() => { setPhoneSheetHeld(false) }, [phoneTab, phone])
+  function switchPhoneTab(next: DraftPhoneTab) {
+    if (next === phoneTabRef.current) return
+    phoneScrollRef.current[phoneTabRef.current] = window.scrollY
+    phoneTabRef.current = next
+    setPhoneTab(next)
+  }
+  useLayoutEffect(() => {
+    if (!phone) return
+    window.scrollTo({ top: phoneScrollRef.current[phoneTab], behavior: 'instant' })
+  }, [phone, phoneTab])
   const deskCenterRef = useRef<HTMLDivElement | null>(null)
   const [viewportHeight, setViewportHeight] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight))
   const landingRef = useRef<LandingPlan | null>(null)
@@ -1319,6 +1343,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const nonMissingItems = useMemo(() => draftPaper?.items.filter((item) => !item.groupMissing) ?? [], [draftPaper])
   const selectedItem = selectedGroupIdState ? nonMissingItems.find((item) => item.groupId === selectedGroupIdState) ?? null : null
   const selectedGroupId = selectedItem?.groupId ?? null
+  useEffect(() => { if (!selectedGroupId) setPhoneSheetHeld(false) }, [selectedGroupId])
 
   // similar-workbench-swap (E7): the seed item behind the currently-open
   // drawer, if any — re-derived from draftPaper on every render rather than
@@ -1510,6 +1535,19 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const next = Math.round((previewScale + dir * 0.1) * 10) / 10
     setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next)))
   }
+  // 手机卷面：双指缩放、双击放大（useMobilePaperZoom.ts），落在「适合页宽」到 200% 之间。
+  const getShownFrame = useCallback(() => iframeRef.current, [])
+  const mobilePaperTap = useMobilePaperZoom({
+    enabled: phone && phoneTab === 'paper',
+    colRef: paperColRef,
+    getFrame: getShownFrame,
+    frameKey: `${shownFrame?.id ?? ''}-${previewReady}`,
+    scale: previewScale,
+    fitScale: fitScaleFor(shownA3),
+    minScale: ZOOM_MIN,
+    maxScale: ZOOM_MAX,
+    onZoom: (next) => setZoom(next ?? 'fit'),
+  })
 
   // 结构栏开关：宽屏是钉住（记在本机），窄屏是抽屉（不记）。instant：键盘（/）开的，不带动效。
   function setStructureOpen(open: boolean, instant = false, returnFocus = true) {
@@ -2046,13 +2084,27 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       return
     }
     if (kind === 'focus') {
+      // 手机卷面上手指点出来的焦点不算选中：等 click 走 gateTap（拖、捏、双击都不选）。
+      if (mobilePaperTap.touchRecent()) return
       if (groupId) setSelectedGroupId(groupId)
       return
     }
     // 拖着选字时不算点：松手那一下不换选中。点空白处取消选中（Owner 2026-12-06）。
     const selection = (target as Element).ownerDocument.getSelection()
     if (selection && !selection.isCollapsed) return
-    setSelectedGroupId(groupId)
+    // 手机卷面：选中框立刻出来；操作面板等确认不是双击（300ms）再升。双击就撤回原来的选中去缩放。
+    const before = selectedGroupId
+    mobilePaperTap.gateTap({
+      now: () => {
+        setSelectedGroupId(groupId)
+        if (!before) setPhoneSheetHeld(true)
+      },
+      confirm: () => setPhoneSheetHeld(false),
+      undo: () => {
+        setSelectedGroupId(before)
+        setPhoneSheetHeld(false)
+      },
+    })
   }
 
   // 卷面键盘（Owner 2026-12-06）：选中一组时 Esc 取消选中、Alt+↑↓ 挪一格、Delete 移除；⌘Z / Ctrl+Z 撤销刚才的移除。
@@ -3448,6 +3500,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     swapCandidateRequestRef.current += 1
     setSwapSeedItemId(null)
     setSwapRequest(null)
+    // 手机换篇面板下次打开还是全屏（DESIGN：默认全屏）。
+    setPhoneSwapSnap('full')
   }
 
   function handleSwapRetry() {
@@ -3670,7 +3724,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const shell = workbenchShellRef.current
     const root = document.documentElement
     if (!shell) return
-    const base = 24 // toast.css 的 --eqb-space-5
+    // toast.css 的底边距：窄屏 --eqb-space-4（16），宽屏 --eqb-space-5（24）；手机安全区那一截 CSS 里已经加了。
+    const baseNow = () => (window.matchMedia('(max-width: 640px)').matches ? 16 : 24)
     let frame = 0
     const observer = new ResizeObserver(() => schedule())
     let watched: HTMLElement[] = []
@@ -3689,7 +3744,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           if (box.height > 0 && box.width > 0 && box.bottom > window.innerHeight - 100) reach = Math.max(reach, window.innerHeight - box.top)
         }
       }
-      root.style.setProperty('--eqb-toast-clearance', `${Math.max(0, Math.ceil(reach + 12 - base))}px`)
+      root.style.setProperty('--eqb-toast-clearance', `${Math.max(0, Math.ceil(reach + 12 - baseNow()))}px`)
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(measure) }
     const mutations = new MutationObserver(schedule)
@@ -4006,6 +4061,82 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
   const sidePanelMode: 'swap' | 'add' | 'settings' = swapSeedItem ? 'swap' : addPanelOpen ? 'add' : 'settings'
 
+  // 卷面设置（第一档只有纸型和学生；卷头信息栏、大题标题等第二档设置以后加在这里）。只有标签和档位，不配小字。
+  // 电脑上在右栏，手机上是「设置」标签的整页表单，同一份。
+  const settingsBody = (
+    <div className="draft-settings-body">
+      <SegmentedField
+        label="纸型"
+        className="draft-form-field"
+        controlClassName="draft-form-toggle"
+        value={draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
+        options={[
+          { value: 'a4', label: 'A4 散页', disabled: writeUncertain },
+          { value: 'a3', label: 'A3 对折', disabled: writeUncertain },
+        ]}
+        onChange={(value) => { void setPrintForm(value) }}
+      />
+      <TextField
+        label="学生（可选）"
+        size="lg"
+        className="draft-student-field"
+        value={studentLabelDraft}
+        placeholder="未填写"
+        onChange={(event) => {
+          studentInputEditedRef.current = true
+          setStudentLabelDraft(event.target.value)
+        }}
+        onBlur={(event) => {
+          if (!studentInputEditedRef.current) return
+          studentInputEditedRef.current = false
+          void saveStudentLabel(event.target.value)
+        }}
+      />
+    </div>
+  )
+
+  // 手机：选中一组后底部的操作面板（DraftPhoneGroupSheet）。和电脑操作带同一套动作，多一个「在卷面上看」（在结构标签时）。
+  // 移除后不自动选下一组，面板收起，给「已移出 · 撤销」（方案「手机上删完收起底部操作，不自动选」）。
+  const phoneGroupSheet = phone && selectedItem && !swapSeedItem && phoneTab !== 'settings' && !phoneSheetHeld ? (() => {
+    const item = selectedItem
+    const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
+    const range = groupPageRange(railFaces, item.groupId)
+    return (
+      <DraftPhoneGroupSheet
+        key={item.id}
+        groupId={item.groupId}
+        title={draftItemLabel(draftPaper.items, item)}
+        meta={[item.questionGroup?.questionCount ? `${item.questionGroup.questionCount} 题` : '', range ? `第 ${range} 页` : ''].filter(Boolean).join(' · ')}
+        busyNote={slowShown ? (
+          <p className="draft-phone-sheet-title draft-object-toolbar-wait" role="status"><InlineWaitDots pending size="sm" />排版中</p>
+        ) : undefined}
+        onDismiss={() => setSelectedGroupId(null)}
+        actions={[
+          ...(phoneTab === 'structure' ? [{ key: 'show', label: '在卷面上看', onClick: () => {
+            switchPhoneTab('paper')
+            window.requestAnimationFrame(() => scrollToGroupInPaper(item.groupId))
+          } }] : []),
+          { key: 'up', label: '上移', reason: fullIndex <= 0 ? '已经是第一组' : null, onClick: () => { moveItem(item.id, -1) } },
+          { key: 'down', label: '下移', reason: fullIndex >= draftPaper.items.length - 1 ? '已经是最后一组' : null, onClick: () => { moveItem(item.id, 1) } },
+          ...(item.questionGroup && SWAP_SUPPORTED_GROUP_TYPES.has(item.questionGroup.groupType)
+            ? [{ key: 'swap', label: '换篇', onClick: () => handleSwapToggle(item) }] : []),
+          ...(fullIndex > 0 ? [{
+            key: 'page-break',
+            label: '前置分页',
+            pressed: Boolean(item.pageBreakBefore),
+            reason: !item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : null,
+            onClick: () => { void togglePageBreak(item, !item.pageBreakBefore) },
+          }] : []),
+          { key: 'remove', label: '移除', tone: 'danger' as const, onClick: () => {
+            if (!canStartLayoutEdit()) return
+            setSelectedGroupId(null)
+            void deleteItem(item)
+          } },
+        ]}
+      />
+    )
+  })() : null
+
   return (
     <>
     <AppTopbar
@@ -4105,7 +4236,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         </>
       }
     />
-    <div className="draft-workbench-shell" ref={workbenchShellRef}>
+    <div className="draft-workbench-shell" ref={workbenchShellRef} data-phone-tab={phone ? phoneTab : undefined}>
       {/* 共用提示行（shared-ui/Notice）：卷头行之下、纸面之上一个固定位置，左右边距和下面的排序建议卡一样
           （.draft-notice-slot）。一次只出一条：导出的结果（出错 / 生成中 / 已下载）排在前面。 */}
       {/* 保存出错（删、挪、改名、分页设置、撤销、切换草稿卷没存上）排最前面：它是「没保存」，按 DESIGN.md §5 Notices
@@ -4135,10 +4266,51 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
       <main className="draft-workbench-layout">
         <h1 className="visually-hidden">{draftPaper.title}</h1>
-        <section className={`draft-preview-desk${structureDocked && structureOpen ? ' has-structure' : ''}${structureDocked && sidePanelOpen ? ' has-side' : ''}`} aria-label="A4 预览">
+        {/* 手机「结构」标签：顶上一行概况，下面整屏大行列表（每行 56 高），点一行选中、底部升起操作面板。 */}
+        {phone && phoneTab === 'structure' && (
+          <section id={DRAFT_PHONE_PANEL_ID.structure} role="tabpanel" aria-label="结构" className="draft-phone-panel draft-phone-structure">
+            {/* 概况行右头放撤销、重做（12-10 规划线程定：手机顶栏不加，两个 44 高的键放这里；卷面标签里每步后的提示条带「撤销」）。 */}
+            <div className="draft-phone-summary-row">
+              <p className="draft-phone-summary" role={slowShown ? 'status' : undefined}>
+                {slowShown ? <><InlineWaitDots pending size="sm" />排版中</> : bandSummary}
+              </p>
+              <span className="draft-phone-history">
+                <Button tone="subtle" size="sm" className="draft-phone-undo" disabled={!historyState.canUndo || writeUncertain}
+                  aria-label={historyState.undoLabel ? `撤销：${historyState.undoLabel}` : '撤销'} onClick={() => runHistory('undo')}>撤销</Button>
+                <Button tone="subtle" size="sm" className="draft-phone-redo" disabled={!historyState.canRedo || writeUncertain}
+                  aria-label={historyState.redoLabel ? `重做：${historyState.redoLabel}` : '重做'} onClick={() => runHistory('redo')}>重做</Button>
+              </span>
+            </div>
+            <DraftPaperStructure
+              phone
+              items={railItems ?? draftPaper.items}
+              faces={railFaces}
+              selectedGroupId={selectedGroupId}
+              hintOf={hintOf}
+              closeOnPick={false}
+              onClose={() => {}}
+              onPickGroup={(groupId) => setSelectedGroupId(groupId)}
+              onMoveItem={moveItem}
+              onMoveTo={moveItemToIndex}
+              onDeleteItem={removeFromRail}
+              listRef={railFlip.containerRef}
+            />
+          </section>
+        )}
+        {phone && phoneTab === 'settings' && (
+          <section id={DRAFT_PHONE_PANEL_ID.settings} role="tabpanel" aria-label="设置" className="draft-phone-panel draft-phone-settings">
+            {settingsBody}
+          </section>
+        )}
+        <section
+          id={phone ? DRAFT_PHONE_PANEL_ID.paper : undefined}
+          role={phone ? 'tabpanel' : undefined}
+          aria-hidden={phone && phoneTab !== 'paper' ? true : undefined}
+          inert={phone && phoneTab !== 'paper' ? true : undefined}
+          className={`draft-preview-desk${structureDocked && structureOpen ? ' has-structure' : ''}${structureDocked && sidePanelOpen ? ' has-side' : ''}`} aria-label="A4 预览">
           {/* 左栏（2026-12-10）：平时 72 宽页轨；点「结构」展开成 248 宽的结构栏并钉住（记在本机），再点收回。
               窄屏（<1100）页轨照旧，结构栏是盖在纸上的抽屉。和整卷页一样在纸的左边。 */}
-          {!(structureDocked && structureOpen) && (
+          {!phone && !(structureDocked && structureOpen) && (
           <DraftPaperPageRail
             items={railItems ?? draftPaper.items}
             faces={railFaces}
@@ -4156,6 +4328,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             }}
           />
           )}
+          {!phone && (
           <SidePanel
             side="left"
             id="draft-structure-panel"
@@ -4185,9 +4358,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               listRef={railFlip.containerRef}
             />
           </SidePanel>
+          )}
 
           <div className="draft-desk-center" ref={deskCenterRef}>
-            {/* 操作带在纸栏外面（纸栏放大时会横着滚，带子不跟着滚）。 */}
+            {/* 操作带在纸栏外面（纸栏放大时会横着滚，带子不跟着滚）。手机上没有：操作走底部面板，概况写在结构标签顶上。 */}
+            {!phone && (
             <div className="draft-band" style={paperCenterShift && !paperOverflows ? { '--draft-band-shift': `${paperCenterShift}px` } as CSSProperties : undefined}>
               {/* 操作带（2026-12-10，方案「操作带」）：纸外面固定的一条（高 44、吸顶、和纸同一条中线），位置和高度永远不变。
                   没选中时写整卷概况；选中一组时换成这一组的名字和换篇 / 上移 / 下移 / 前置分页 / 移除，最右一个叉取消选中。
@@ -4275,6 +4450,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 </div>
               )}
             </div>
+            )}
           <div
             className={`draft-paper-col${shownA3 ? ' is-a3' : ''}${zoom !== 'fit' ? ' is-zoomed' : ''}${paperOverflows ? ' is-wide' : ''}`}
             ref={paperColRef}
@@ -4425,7 +4601,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             })}
           </div>
             {/* 视图条（2026-12-10）：纸栏右下角，滚动时停在视口底上。缩放三档 + −、+，正在看第几页。 */}
-            {draftPaper.items.length > 0 && (
+            {/* 手机：角上一个小页码，不放视图条。 */}
+            {phone && draftPaper.items.length > 0 && (
+              <div className="draft-phone-page-slot">
+                <DraftPhonePageBadge page={pageCountReady ? Math.min(viewPage, pageCount) : null} pageCount={pageCountReady ? pageCount : null} />
+              </div>
+            )}
+            {!phone && draftPaper.items.length > 0 && (
               <div className="draft-view-dock-slot" data-toast-clearance="">
                 <ViewDock
                   presets={ZOOM_PRESETS}
@@ -4442,7 +4624,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             )}
           </div>
 
-          {/* 右侧栏（2026-12-10）：卷面设置、换篇轮流用这一栏，打开时纸往左让；窄屏是盖在纸上的抽屉。 */}
+          {/* 右侧栏（2026-12-10）：卷面设置、换篇轮流用这一栏，打开时纸往左让；窄屏是盖在纸上的抽屉。
+              手机上没有：设置是底部标签，换篇是全屏的底部面板（下面 phoneSwapSheet）。 */}
+          {!phone && (
           <SidePanel
             side="right"
             id={sidePanelMode === 'swap' ? 'draft-swap-panel' : sidePanelMode === 'add' ? 'draft-add-panel' : 'draft-settings-panel'}
@@ -4484,41 +4668,56 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 draftPaperId={draftPaper.id}
                 actions={panelAddActions}
               />
-            ) : (
-              // 卷面设置（第一档只有纸型和学生；卷头信息栏、大题标题等第二档设置以后加在这里）。只有标签和档位，不配小字。
-              <div className="draft-settings-body">
-                <SegmentedField
-                  label="纸型"
-                  className="draft-form-field"
-                  controlClassName="draft-form-toggle"
-                  value={draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
-                  options={[
-                    { value: 'a4', label: 'A4 散页', disabled: writeUncertain },
-                    { value: 'a3', label: 'A3 对折', disabled: writeUncertain },
-                  ]}
-                  onChange={(value) => { void setPrintForm(value) }}
-                />
-                <TextField
-                  label="学生（可选）"
-                  size="lg"
-                  className="draft-student-field"
-                  value={studentLabelDraft}
-                  placeholder="未填写"
-                  onChange={(event) => {
-                    studentInputEditedRef.current = true
-                    setStudentLabelDraft(event.target.value)
-                  }}
-                  onBlur={(event) => {
-                    if (!studentInputEditedRef.current) return
-                    studentInputEditedRef.current = false
-                    void saveStudentLabel(event.target.value)
-                  }}
-                />
-              </div>
-            )}
+            ) : settingsBody}
           </SidePanel>
+          )}
         </section>
       </main>
+
+      {phone && (
+        <>
+          {phoneGroupSheet}
+          {/* 手机换篇：共享 DockedSheet 的半屏 / 全屏两档，打开就是全屏；往下拖走、点收起都是收起换篇。 */}
+          {swapSeedItem && swapRequest && (
+            <DockedSheet
+              key={`swap-${swapSeedItem.id}`}
+              label={`换篇 · ${draftItemLabel(draftPaper.items, swapSeedItem)}`}
+              className="draft-phone-swap-sheet draft-paper-rail--swap"
+              snap={phoneSwapSnap}
+              snaps={['half', 'full']}
+              hints={{ half: '', full: '' }}
+              onSnapChange={(next) => (next === 'peek' ? handleSwapCollapse() : setPhoneSwapSnap(next))}
+              onDismiss={handleSwapCollapse}
+              peek={(
+                <div className="draft-phone-sheet-head">
+                  <p className="draft-phone-sheet-title"><span className="draft-phone-sheet-name">换篇 · {draftItemLabel(draftPaper.items, swapSeedItem)}</span></p>
+                  <InfoButton question="怎么配的？" topic="相似篇章配法">
+                    <SimilarRecipeInfo summary={similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading')} />
+                  </InfoButton>
+                </div>
+              )}
+            >
+              <DraftPaperSwapDrawer
+                bare
+                seedTitle={draftItemLabel(draftPaper.items, swapSeedItem)}
+                recipeSummary={similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading')}
+                request={swapRequest}
+                existingGroupIds={draftGroupIds}
+                questionGroupById={new Map([
+                  ...questionGroupById,
+                  ...(swapRequest.status === 'ready' ? swapRequest.data.groupCards ?? [] : [])
+                    .map(card => [card.id, card] as const),
+                ])}
+                onCollapse={handleSwapCollapse}
+                onRetry={handleSwapRetry}
+                onReplace={(groupId) => void applySwapReplace(groupId)}
+                onAdd={(groupId) => void applySwapAdd(groupId)}
+              />
+            </DockedSheet>
+          )}
+          <DraftPhoneTabs value={phoneTab} onChange={switchPhoneTab} />
+        </>
+      )}
 
       {/* 撤销、刚保存这类临时提示：共用构件 shared-ui/Toast（2026-11-15，原来是共用提示行的 floating 放法）。
           白底、e3、视口底部正中；一次只显示一条（新的一条顶掉旧的，旧的那条的撤销快照跟着清掉）；

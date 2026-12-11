@@ -11,6 +11,19 @@
   border-top: 1px solid var(--eqb-color-border);
 }
 
+/* 标签底色往下多铺一截：Safari 地址栏伸缩、视口底边和布局视口底边差几像素的那一刻，
+   标签下面也只露标签的底色，不露后面的内容（12-10 规划线程验收：WebKit 里卷面在标签下露一条）。 */
+.eqb-bottom-tabs::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 120px;
+  background: inherit;
+  pointer-events: none;
+}
+
 .eqb-bottom-tab {
   flex: 1;
   min-width: 0;

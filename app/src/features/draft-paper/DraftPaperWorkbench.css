@@ -1022,6 +1022,18 @@
   .draft-preview-desk > .draft-paper-rail.draft-page-rail .draft-page-rail-toc {
     padding: 4px 8px;
   }
+
+  /* 线程 2 实测（12-10，完形填空 A3，641/660 宽）：键最全的那组工具条比带子宽，左头压住「结构」键 16–26px。
+     带子左边让出键的宽度，工具条只在剩下的地方居中；窄于 760 时组名后的「n 题 · 第 n 页」先不写（页码在结构里有）。 */
+  .draft-band {
+    padding-left: 64px;
+  }
+}
+
+@media (max-width: 760px) {
+  .draft-band .draft-object-toolbar-meta {
+    display: none;
+  }
 }
 
 /* 卷面标题「点击改卷名」提示的定位块：和标题那段字一样大，只给 Tooltip 定位，不接鼠标、看不见。 */

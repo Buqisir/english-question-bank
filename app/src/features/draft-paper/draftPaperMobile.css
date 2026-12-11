@@ -1,0 +1,325 @@
+/* 草稿卷手机端（宽 ≤ 640，DraftPaperMobile.tsx，2026-12-10）。颜色、间距、圆角、影子只用 tokens.css 的变量。
+ * 手指点的键一律至少 44 高；底部标签和面板避开苹果底部安全区（标签、面板自己处理）。 */
+
+@media (max-width: 640px) {
+  /* 底部标签钉在底边：页面末尾让出它的高度（48 + 上下内衬 + 安全区），最后一行不被挡。 */
+  .draft-workbench-shell[data-phone-tab] {
+    min-height: 100dvh;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .draft-workbench-shell[data-phone-tab] .draft-workbench-layout {
+    position: relative;
+  }
+
+  /* 卷面：一栏，纸居中，两边各留 8。 */
+  .draft-workbench-shell[data-phone-tab] .draft-preview-desk {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 8px 24px;
+  }
+
+  /* 不在「卷面」标签时卷面藏起来，但照常排版（页码、选中框照常量，切回来不用等）：不用 display: none。 */
+  .draft-workbench-shell[data-phone-tab]:not([data-phone-tab='paper']) .draft-preview-desk {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0;
+    overflow: hidden;
+    padding-block: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* 卷面上只许一指滚动：两指缩放、双击放大由 useMobilePaperZoom 接，浏览器不再缩整个页面。 */
+  .draft-workbench-shell[data-phone-tab] .draft-paper-col {
+    touch-action: pan-x pan-y;
+  }
+
+  .draft-paper-col[data-pinching] {
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  /* 顶栏一行：返回、卷名、导出，后面是站内导航图标（顶栏合并线程管）。卷面设置是底部的「设置」标签，这里不放。
+     全站 ≤640 的顶栏把页面自己的控件单放下一行（App.css），草稿卷手机端只剩一个「导出」，收回同一行。 */
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) {
+    flex-wrap: nowrap;
+    gap: var(--eqb-space-2);
+    padding-inline: var(--eqb-space-3);
+  }
+
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .topbar-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .topbar-actions,
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .topbar-actions:has(> .topbar-actions-page) {
+    flex: none;
+    flex-basis: auto;
+    flex-wrap: nowrap;
+  }
+
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .topbar-actions > .topbar-actions-page {
+    order: 0;
+    flex-basis: auto;
+  }
+
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .topbar-page-title-editable {
+    min-width: 0;
+  }
+
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .topbar-page-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 「已保存」平常不占这一行的位置；保存中、保存失败、卷面没刷新照常写出来。 */
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .draft-save-status:is(.idle, .saved):not(.preview-outdated) {
+    display: none;
+  }
+
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .draft-settings-toggle,
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .topbar-actions-divider {
+    display: none;
+  }
+}
+
+/* ─── 结构、设置两个标签 ─── */
+.draft-phone-panel {
+  padding: var(--eqb-space-3) var(--eqb-space-3) var(--eqb-space-5);
+}
+
+/* 概况行：左边概况，右头撤销、重做（手机上顶栏不放这两个键）。 */
+.draft-phone-summary-row {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  margin: 0 var(--eqb-space-1) var(--eqb-space-2);
+}
+
+.draft-phone-history {
+  display: flex;
+  flex: none;
+  gap: var(--eqb-space-1);
+  margin-left: auto;
+}
+
+.draft-phone-history .eqb-button {
+  min-width: 52px;
+  min-height: 44px;
+}
+
+.draft-phone-summary {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  margin: 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-phone-structure .draft-toc-list {
+  overflow: visible;
+}
+
+/* 整屏大行：名字一行、辨认信息一行（次要灰），行尾页码；每行 56 高，行间 2。 */
+.draft-structure-body.is-phone .draft-toc-row {
+  min-height: 56px;
+}
+
+.draft-structure-body.is-phone .draft-toc-row-main {
+  min-height: 56px;
+  padding: 8px var(--eqb-space-3);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.draft-structure-body.is-phone .draft-toc-row-text {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.draft-structure-body.is-phone .draft-paper-rail-label {
+  font-size: var(--eqb-font-size-md, 15px);
+}
+
+.draft-structure-body.is-phone .draft-toc-row-hint {
+  max-width: 100%;
+  font-size: var(--eqb-font-size-sm);
+}
+
+.draft-structure-body.is-phone .draft-toc-pages {
+  font-size: var(--eqb-font-size-sm);
+}
+
+/* 手指没有悬停：按下的那一下给灰，选中的行是选中灰。 */
+@media (hover: none) {
+  .draft-structure-body.is-phone .draft-toc-row-main:hover {
+    background: transparent;
+  }
+}
+
+.draft-structure-body.is-phone .draft-toc-row-main:active {
+  background: var(--eqb-color-state-hover);
+}
+
+.draft-structure-body.is-phone .draft-toc-row-more {
+  width: 44px;
+  height: 44px;
+}
+
+.draft-phone-settings .draft-settings-body {
+  padding: var(--eqb-space-2) var(--eqb-space-1);
+}
+
+/* ─── 选中一组后的操作面板 ───
+   落在底部标签上面，不盖住标签（Apple HIG：标签栏一直看得见）：选着一组也能切到卷面、设置。 */
+.eqb-docked-sheet.draft-phone-sheet {
+  bottom: calc(57px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
+  z-index: 19;
+}
+
+.draft-phone-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+  padding-bottom: var(--eqb-space-2);
+}
+
+.draft-phone-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  min-height: 44px;
+}
+
+.draft-phone-sheet-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--eqb-space-2);
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--eqb-color-text);
+}
+
+.draft-phone-sheet-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--eqb-font-size-md, 15px);
+  font-weight: 600;
+}
+
+.draft-phone-sheet-meta {
+  flex: none;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-phone-sheet-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--eqb-space-2));
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+}
+
+/* 一排三个大按钮（44 高），放不下就换行；字是正文墨，危险的「移除」用危险色字。 */
+.draft-phone-sheet-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--eqb-space-2);
+}
+
+.draft-phone-action {
+  min-height: 44px;
+  padding: 0 var(--eqb-space-2);
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-state-hover);
+  color: var(--eqb-color-text);
+  font: inherit;
+  font-size: var(--eqb-font-size-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-state);
+}
+
+.draft-phone-action:active {
+  background: var(--eqb-color-state-selected);
+}
+
+.draft-phone-action[aria-pressed='true'] {
+  background: var(--eqb-color-state-selected);
+  font-weight: 600;
+}
+
+.draft-phone-action[aria-disabled='true'] {
+  color: var(--eqb-color-text-disabled, var(--eqb-color-text-muted));
+  cursor: default;
+}
+
+.draft-phone-action[data-tone='danger'] {
+  color: var(--eqb-color-danger-text, var(--eqb-color-danger));
+}
+
+:is(.draft-phone-action, .draft-phone-sheet-close):focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 1px;
+}
+
+/* 手机换篇面板：标题行，下面是换篇列表（DraftPaperSwapDrawer bare），列表自己滚。 */
+.draft-phone-swap-sheet .eqb-docked-sheet-body {
+  overflow-y: auto;
+}
+
+/* ─── 卷面角上的小页码 ─── */
+.draft-phone-page-slot {
+  position: fixed;
+  right: var(--eqb-space-3);
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 15;
+  pointer-events: none;
+}
+
+.draft-workbench-shell[data-phone-tab]:not([data-phone-tab='paper']) .draft-phone-page-slot {
+  display: none;
+}
+
+.draft-phone-page-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--eqb-space-2);
+  border-radius: var(--eqb-radius-pill);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-1);
+  color: var(--eqb-color-text-secondary);
+  font-size: var(--eqb-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .draft-phone-page-slot { display: none; }
+}
+
+/* 手机上撤销、重做在「结构」标签的概况行，顶栏不放。 */
+@media (max-width: 640px) {
+  .topbar:has(+ .draft-workbench-shell[data-phone-tab]) .draft-history-buttons {
+    display: none;
+  }
+}

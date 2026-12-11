@@ -171,6 +171,9 @@ export type DraftPaperStructureProps = {
   onDeleteItem: (item: DraftPaperItem, trigger: HTMLElement) => void
   /** 列表的 ref，给 useFlipRows：「…」里上移下移时行走过去。 */
   listRef?: Ref<HTMLElement>
+  /** 手机「结构」标签（2026-12-10）：整屏大行（56 高），点一行选中、操作走底部面板，所以行尾不放「…」
+   *  （卷面上看不到的缺题项除外：它选不中，「移除」仍在「…」里）。 */
+  phone?: boolean
 }
 
 /** 结构栏的内容（外壳是共享侧栏 SidePanel，由工作台放）。 */
@@ -242,7 +245,7 @@ export function DraftPaperStructure(props: DraftPaperStructureProps): ReactNode 
 
   const filtering = Boolean(trimmed)
   return (
-    <div className="draft-toc-body draft-structure-body" ref={listBoxRef}>
+    <div className={`draft-toc-body draft-structure-body${props.phone ? ' is-phone' : ''}`} ref={listBoxRef}>
       <SearchField
         tier="compact"
         label="筛选题组"
@@ -316,7 +319,7 @@ export function DraftPaperStructure(props: DraftPaperStructureProps): ReactNode 
                   </span>
                   {pages && <span className="draft-toc-pages">{pages} 页</span>}
                 </button>
-                <Menu
+                {(!props.phone || item.groupMissing) && <Menu
                   label={`${label}的更多操作`}
                   renderTrigger={(trigger) => (
                     <button {...trigger} type="button" className="draft-toc-row-more" aria-label={`更多：${label}`} title="更多">
@@ -338,7 +341,7 @@ export function DraftPaperStructure(props: DraftPaperStructureProps): ReactNode 
                       },
                     },
                   ]}
-                />
+                />}
               </div>
             )
           }}
