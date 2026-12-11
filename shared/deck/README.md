@@ -89,3 +89,17 @@ Owner 12-10 定：mathml2omml 保留并附许可声明。许可声明放在 `app
 - 画布选中框颜色 `--maic-editor-selection-color` 先写死全站选中线雾蓝 `#1F5A7A`；草稿卷新骨架的选中线令牌上 main 后换成令牌。
 - 编辑画布、只读画页都撑满父元素（`width/height: 100%`），父元素要给出大小（如 `aspect-ratio: 16 / 9`）。
 - 复制粘贴走编辑器自己的剪贴板：选中元素（不在文字编辑里）按 Ctrl/⌘+C、V；粘贴出的元素 id 经 `host.createElementId` 是 `u:`。
+
+## 课件台页面（app/src/features/deck/，BUB-474）
+
+入口：整卷页题组操作条和题组详情的「做成课件」（只对 staff）→ `?view=deck&paperId=…&groupId=…`。
+宽度 ≤ 900px 只给只读预览和导出，不下载编辑器。课件存在本机 IndexedDB（`eqb-deck`），不上服务器。
+二维码只给 `https://` 地址做（本地 `http://127.0.0.1` 开发时开始页没有「扫码」页，属正常）。
+检查：`scripts/verify-deck-workbench.mjs`（真浏览器走一遍）、`scripts/verify-deck-bundle.mjs`（代码块边界和体积）。
+
+已知问题（编辑器内核的行为，一期不改内核，Fable 12-11 定）：
+
+- 框选要从空白处慢慢拖才起效；一下子拖过去选不中。
+- Shift 点选两个元素后按 Delete 只删掉一个。
+- 从 Word 粘贴文字会带着 Word 的字体、颜色、字号（只去掉了 mso 类名）。
+- 讲课备注在课件台里看不到也改不了，只在导出的 PPT 里有。
