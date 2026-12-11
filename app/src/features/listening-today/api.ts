@@ -1,5 +1,7 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
-import { NotebookError, recordListeningAttempts } from '../listening-notebook/api'
+import { NotebookError } from '../listening-notebook/api'
+import type { CheckedSession } from '../listening-notebook/MaterialPractice'
+import { sendAttempts } from '../listening-notebook/outbox'
 import type { MaterialEntry } from '../listening-notebook/practiceUnits'
 
 /** 今日听力和连播里的一段材料：只有快照里的信息，点开时再取题和录音（readMistakeMaterial）。 */
@@ -74,11 +76,29 @@ export async function answerDictationCard(card: TodayCard, rating: 'again' | 'go
 }
 
 /** 核对时记作答（同题本页）。 */
-export function recordAttempts(attempts: { entry: MaterialEntry; choice: string | null }[]) {
-  void recordListeningAttempts(attempts.map(({ entry, choice }) => ({
-    ...entry.source, sourceAssetVersion: entry.publication.sourceAssetVersion,
-    publicationDigest: entry.publication.publicationDigest, choice,
-  }))).catch(() => {})
+/** 今日听力里核对一段：一次核对是一次练习（入口 today），先进本机发件箱再发。 */
+export function recordAttempts(userId: string | undefined, attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) {
+  const lead = attempts[0]?.entry
+  if (!lead) return
+  sendAttempts(userId, {
+    items: attempts.map(({ entry, choice }) => ({
+      ...entry.source, sourceAssetVersion: entry.publication.sourceAssetVersion,
+      publicationDigest: entry.publication.publicationDigest, choice,
+    })),
+    session: {
+      id: session.id, entry: 'today', paperId: lead.source.paperId, segmentId: lead.audio.segmentId,
+      startedAt: session.startedAt, checkedAt: new Date().toISOString(), plays: session.plays, unlimited: session.unlimited, device: session.device,
+    },
+  })
+}
+
+/** 连播里听了一段（只听不答）：每段每次进页记一次练习（入口 replay），暂停再放不重记。失败不打扰。 */
+export function recordReplaySession(session: { paperId: string; segmentId: string; notebookId: string | null }) {
+  void apiFetchKeepingNetworkErrors('/api/listening-sessions', {
+    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: crypto.randomUUID(), entry: 'replay', ...session, startedAt: new Date().toISOString(), plays: 1,
+      device: window.matchMedia('(min-width: 900px)').matches ? 'wide' : 'narrow' }),
+  }).catch(() => {})
 }
 
 /** 按钮上的间隔：「明天」「3 天后」「10 分钟后」。 */

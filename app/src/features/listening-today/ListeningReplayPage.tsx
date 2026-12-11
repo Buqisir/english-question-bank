@@ -18,7 +18,7 @@ import { fallingBack, noteOpusFailure, pickListeningAudioSrc, playRequestedAt, u
 import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
 import { useMediaSession, type MediaSessionTrack } from '../paper-browse/useMediaSession'
 import '../listening-notebook/listeningNotebook.css'
-import { readAttemptedKeys, readRecentMaterials } from './api'
+import { readAttemptedKeys, readRecentMaterials, recordReplaySession } from './api'
 import './listeningToday.css'
 
 /**
@@ -123,6 +123,8 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   const autoplay = useRef(false)
   // 这次会话里放不了的 Opus 地址：之后同一份录音直接用 MP3。
   const opusFailed = useRef(new Set<string>())
+  // 这次进页已记过练习的段：暂停再放、来回切都不重记。
+  const recorded = useRef(new Set<string>())
   const saveData = useSaveData()
 
   const fetchTrack = useCallback((track: Track | undefined) => {
@@ -191,6 +193,19 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
     audio.addEventListener('error', onError)
     return () => audio.removeEventListener('error', onError)
   }, [audio, range])
+
+  // 一段真正开始放时记一次「只听」练习（数据底座 practice_sessions，入口 replay）。
+  useEffect(() => {
+    if (!audio || !track || !ready) return
+    const onPlaying = () => {
+      if (recorded.current.has(track.key)) return
+      recorded.current.add(track.key)
+      recordReplaySession({ paperId: ready[0].source.paperId, segmentId: ready[0].audio.segmentId, notebookId })
+    }
+    audio.addEventListener('playing', onPlaying)
+    if (!audio.paused) onPlaying()
+    return () => audio.removeEventListener('playing', onPlaying)
+  }, [audio, track, ready, notebookId])
 
   // 刚换地址时还不能跳时间：元数据到了再跳到段首。
   useEffect(() => {
