@@ -1821,13 +1821,15 @@ async function readCachedQuestionGroupList(stats = {}) {
   const staff = requestPublicationActorIsStaff()
   const result = await questionGroupListCache.readAsync(staff ? 'staff' : 'reader', async () => {
     let cards
-    try {
-      cards = await buildFullQuestionGroupListSliced(stats)
-    } catch (error) {
-      if (error?.code !== 'QUESTION_GROUP_BUILD_TIMEOUT') throw error
-      // The sliced build gave up (its read transaction is released); build in one piece.
-      logEvent('question-groups-sliced-timeout', { slices: stats.slices, maxSliceMs: Math.round(stats.maxSliceMs) })
-      cards = buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
+    // A sliced build that runs past the limit gives up and releases its read transaction.
+    // A busy event loop is the usual cause, so try slicing once more before the one-piece build.
+    for (let attempt = 1; !cards; attempt++) {
+      try {
+        cards = attempt <= 2 ? await buildFullQuestionGroupListSliced(stats) : buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
+      } catch (error) {
+        if (error?.code !== 'QUESTION_GROUP_BUILD_TIMEOUT') throw error
+        logEvent('question-groups-sliced-timeout', { attempt, slices: stats.slices, maxSliceMs: Math.round(stats.maxSliceMs) })
+      }
     }
     return { value: cards, meta: { staffRead: requestStaffReadMarked() } }
   })
