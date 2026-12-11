@@ -258,6 +258,7 @@ const registry = {
   'scripts/verify-listening-rec.mjs',
   'scripts/verify-connected-speech.mjs',
   'scripts/verify-grammar-single-blank.mjs',
+  'scripts/verify-unit-pack-store.mjs',
   'scripts/verify-similar-workbench-swap.mjs',
   'scripts/verify-draft-optimistic-remove.mjs',
   'scripts/verify-draft-workbench-selection.mjs',

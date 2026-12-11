@@ -67,6 +67,8 @@ import { createConnectedSpeechRoutes } from './listening-connected-speech/routes
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
 import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest } from './grammar-single-blank/routes.mjs'
 import { createDraftBlockKinds, ensureDraftPaperBlocksShape } from './draft-paper/draftPaperBlocks.mjs'
+import { createUnitPackStore } from './unit-pack/store.mjs'
+import { createUnitPackRoutes } from './unit-pack/routes.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -139,6 +141,9 @@ const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
 // 语法单空题库：题目从发布文件切进内存索引，这里只放预制质检结果 qc-v1.json（原子写入）。放在听力推荐标签目录的子目录里，
 // scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），和连读标注同一种放法，不用另改备份脚本。
 const grammarSingleBlankDir = process.env.QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT || path.join(listeningRecLabelsDir, 'grammar-single-blank')
+// 教材单元包（BUB-385）：预制好的只读文件，导题账号按单元上传；含真题原句和译文，不进 git（仓库公开）。
+// 默认放在听力推荐标签目录的子目录里，scripts/backup-to-r2.sh 整目录 rclone copy listening-rec，已覆盖。
+const unitPackDir = process.env.QUESTION_BANK_UNIT_PACK_ROOT || path.join(listeningRecLabelsDir, 'unit-pack')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
@@ -186,6 +191,7 @@ const similarVectorStore = createSimilarVectorStore({ paperAssetsDir, vectorsDir
 const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir })
+const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -488,6 +494,7 @@ serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
 serverContext.connectedSpeechStore = connectedSpeechStore
 serverContext.grammarSingleBlankStore = grammarSingleBlankStore
+serverContext.unitPackStore = unitPackStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -536,6 +543,7 @@ const serverRoutes = [
   ...createListeningRecRoutes(),
   ...createConnectedSpeechRoutes(),
   ...createGrammarSingleBlankRoutes(),
+  ...createUnitPackRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -4122,6 +4130,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     // Grammar single-blank bank: blind-QC queue and verdict write-back (语法单空题库预制质检).
     || (method === 'GET' && pathname === '/api/grammar-single-blank/qc-queue')
     || (method === 'PUT' && pathname === '/api/grammar-single-blank/qc')
+    // Textbook unit packs (教材单元包, BUB-385): prebuilt per unit, uploaded after Owner approval.
+    || (method === 'PUT' && /^\/api\/unit-packs\/[^/]+$/.test(pathname))
     // Otter dictionary sense judging (獭獭词典判义队列): read the pending list, write senses back.
     || (method === 'GET' && /^\/api\/paper-dictionary\/sense-queue(?:\/[^/]+)?$/.test(pathname))
     || (method === 'POST' && pathname === '/api/paper-dictionary/sense-annotations')
