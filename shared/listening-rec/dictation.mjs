@@ -95,7 +95,8 @@ export function dictationWords(sentence) {
     const end = match.index + match[0].length
     const next = matches[index + 1]?.index ?? text.length
     const trail = (match[0].slice(clean.length) + text.slice(end, next)).replace(/\s+/g, '')
-    return { display: clean, trail, index, units: units(clean), kind: wordKind(clean, index) }
+    // start/end：词在原句里的 UTF-16 下标（听句填词听写单按它对齐连读标注）。
+    return { display: clean, trail, index, start: match.index, end: match.index + clean.length, units: units(clean), kind: wordKind(clean, index) }
   })
 }
 

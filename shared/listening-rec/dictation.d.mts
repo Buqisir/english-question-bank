@@ -9,7 +9,7 @@ export declare const DICTATION_MODE_HINTS: Readonly<Record<DictationMode, string
 export declare const DICTATION_WORD_KIND_HINTS: Readonly<Record<DictationWordKind, string>>
 export declare const DICTATION_WORD_KINDS: Readonly<Record<DictationWordKind, string>>
 
-export type DictationWord = { display: string; trail: string; index: number; units: string[][]; kind: DictationWordKind }
+export type DictationWord = { display: string; trail: string; index: number; start: number; end: number; units: string[][]; kind: DictationWordKind }
 export type DictationResultWord = { display: string; trail: string; kind: DictationWordKind; status: DictationStatus; typed: string | null }
 export type DictationMissed = { word: string; kind: DictationWordKind }
 export type DictationResult = { words: DictationResultWord[]; missed: DictationMissed[]; asked: number; correct: number; extra: number }
