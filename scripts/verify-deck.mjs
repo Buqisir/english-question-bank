@@ -9,7 +9,7 @@
 // 4. 导出：页数、每页有备注、文本框自动换行且没有硬换行、有答案的页带点击出现、语法页空位是带下划线的文字、
 //    DEFLATE 打包；对形状的硬规矩：调过层级、两个答案框几何相同、表格当答案、旋转过、删了答案框、
 //    一个元素出两个形状、形状数对不上——对不上的答案直接显示并报警告，绝不挂到别的形状上。
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -56,6 +56,17 @@ const bareImports = deckShared.flatMap(file => [...readFileSync(file, 'utf8').ma
   .map(match => `${path.relative(rootDir, file)}: ${match[1]}`))
 check('shared/deck 不 import 第三方包（导出库由调用方注入）', bareImports.length === 0, bareImports.join(', '))
 check('groupKind.mjs 不引任何模块（整卷页静态引它，不能把取数代码带进整卷页）', !/^\s*(?:import|export\s[^\n]*\sfrom)\b/mu.test(readFileSync(path.join(rootDir, 'shared/deck/groupKind.mjs'), 'utf8')))
+{
+  const dir = path.join(rootDir, 'app/public/licenses/deck-export')
+  const files = ['THIRD-PARTY-NOTICES.txt', 'LGPL-3.0.txt', 'GPL-3.0.txt', 'mathml2omml-source.tar.gz']
+  check('导出许可声明目录四个文件都在', files.every((name) => existsSync(path.join(dir, name))))
+  const notice = existsSync(path.join(dir, files[0])) ? readFileSync(path.join(dir, files[0]), 'utf8') : ''
+  const readme = readFileSync(path.join(rootDir, 'shared/deck/README.md'), 'utf8')
+  const section = readme.slice(readme.indexOf('## 导出代码块里的第三方包'), readme.indexOf('## 接清华编辑器'))
+  const listed = [...section.matchAll(/^\|\s*(?:[├└]\s*)?(@?[a-z0-9][\w./-]*)/gmu)].map((m) => m[1]).filter((name) => name !== '包')
+  const missing = listed.filter((name) => !notice.includes(name))
+  check(`许可声明列了 README 表里每个包（${listed.length} 个）`, listed.length >= 10 && missing.length === 0, missing.join(', '))
+}
 
 // 课件编辑器样式编出来是全局工具类（.hidden、.table、.container…）。站内（课件目录以外）的 CSS 选择器和
 // className 字面量里不许出现同名类，免得以后被它误伤（Fable 12-11 定）。用 @tailwindcss/vite 自带的编译器现编一次。
