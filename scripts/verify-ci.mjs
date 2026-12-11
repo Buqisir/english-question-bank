@@ -48,6 +48,7 @@ const storageScripts = [
   'server/paper-canonical/playbackBinding.test.mjs',
   'server/import-review/rendererBuildIdProvider.test.mjs',
   'server/question-bank/questionGroupListCache.test.mjs',
+  'server/question-bank/questionGroupOrder.test.mjs',
   'shared/import-storage/reviewFileRegistry.test.mjs',
   'server/paper-import/sourceReferenceFigureFiles.test.mjs',
   'scripts/import-pipeline/review-upload.test.mjs',

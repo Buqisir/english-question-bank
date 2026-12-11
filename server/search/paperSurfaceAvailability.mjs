@@ -127,7 +127,7 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
 
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue
-      yield
+      yield 'analysis-scan-dir'
 
       const assetDir = path.join(paperAssetsDir, entry.name)
       const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })

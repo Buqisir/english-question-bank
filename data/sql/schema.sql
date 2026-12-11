@@ -338,6 +338,11 @@ CREATE TABLE IF NOT EXISTS vocabulary_entries (
 CREATE INDEX IF NOT EXISTS idx_sources_year_region ON sources(year, region);
 CREATE INDEX IF NOT EXISTS idx_passages_source ON passages(source_id);
 CREATE INDEX IF NOT EXISTS idx_question_groups_passage ON question_groups(passage_id);
+-- BUB-488: covering indexes for the question-group list order (server/question-bank/
+-- questionGroupOrder.mjs; the running server also creates them on start).
+CREATE INDEX IF NOT EXISTS idx_passages_id_source ON passages(id, source_id);
+CREATE INDEX IF NOT EXISTS idx_question_groups_list_order ON question_groups(passage_id, display_order, title, id);
+CREATE INDEX IF NOT EXISTS idx_sources_list_order ON sources(id, year, region, paper_name);
 CREATE INDEX IF NOT EXISTS idx_questions_group ON questions(group_id);
 CREATE INDEX IF NOT EXISTS idx_options_question ON options(question_id);
 CREATE INDEX IF NOT EXISTS idx_reading_parse_results_group ON reading_parse_results(question_group_id);

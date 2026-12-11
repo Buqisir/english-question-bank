@@ -24,7 +24,7 @@ export function* canonicalPaperCatalogSteps({ db, rootDir, paperId = null, publi
     FROM canonical_paper_publications WHERE is_current = 1${paperId ? ' AND paper_id = ?' : ''}`).all(...(paperId ? [paperId] : []))
   const papers = []
   for (const ref of refs) {
-    yield
+    yield 'catalog-paper'
     try {
       if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(ref.paper_id) || ref.paper_id.includes('..') || !/^v\d+$/.test(ref.version_name)) continue
       const row = reader.resolveReadablePublication(ref.paper_id)
