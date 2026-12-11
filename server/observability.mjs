@@ -279,6 +279,7 @@ export function inflightCount() {
 // disk. Across a stall they tell its kind: CPU close to the stall is JS or GC; a stall with little CPU and with
 // faults or disk reads is a synchronous read waiting on the disk.
 const THREAD_DIR = `/proc/self/task/${process.pid}`
+// utime/stime count clock ticks: USER_HZ is 100 on Linux (getconf CLK_TCK).
 const CLOCK_TICK_MS = 10
 function mainThreadCounters() {
   if (!isMainThread) return null
@@ -313,6 +314,8 @@ export function startEventLoopMonitor({ thresholdMs = 200, logThresholdMs = thre
   const gcPauses = [] // [{ startTime, ms, kind }] newest last
   const gcObserver = new PerformanceObserver(list => {
     for (const entry of list.getEntries()) {
+      // Only pauses worth naming: a busy stall runs dozens of sub-millisecond scavenges that would push them out.
+      if (entry.duration < 5) continue
       gcPauses.push({ startTime: entry.startTime, ms: entry.duration, kind: GC_KINDS[entry.detail?.kind] ?? 'other' })
       if (gcPauses.length > RECENT_FINISHED_MAX) gcPauses.shift()
     }
@@ -340,7 +343,7 @@ export function startEventLoopMonitor({ thresholdMs = 200, logThresholdMs = thre
     }
     // GC entries reach the observer after the stall's own callbacks: read them on the next turn.
     setImmediate(() => {
-      entry.gc = gcPauses.filter(pause => pause.startTime + pause.ms >= since && pause.startTime <= now && pause.ms >= 5)
+      entry.gc = gcPauses.filter(pause => pause.startTime + pause.ms >= since && pause.startTime <= now)
         .map(pause => ({ kind: pause.kind, ms: Math.round(pause.ms) }))
       logEvent('loop-stall', entry)
     })
