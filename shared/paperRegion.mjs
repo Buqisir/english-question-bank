@@ -45,4 +45,3 @@ export function displayPaperRegion(value) {
 export function paperSourceLabel({ year, region, paperName } = {}) {
   return [year, displayPaperRegion(region), typeof paperName === 'string' ? paperName.trim() : paperName].filter(Boolean).join(' ')
 }
-
