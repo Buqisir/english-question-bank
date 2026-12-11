@@ -71,6 +71,8 @@ const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
+// 教材单元（BUB-385）：只对 staff 开，按需加载。
+const TextbookUnitsPage = lazy(() => import('./features/textbook-units/TextbookUnitsPage.tsx').then(module => ({ default: module.TextbookUnitsPage })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
 const WordReviewPage = lazy(() => import('./features/word-review/WordReviewPage.tsx').then(module => ({ default: module.WordReviewPage })))
 import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
@@ -120,6 +122,7 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     grammarNode: params.get('node'),
     grammarFacet: params.get('facet'),
     grammarRoute: params.get('route'),
+    unit: params.get('unit'),
   }
 }
 
@@ -128,6 +131,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
   switch (route.view) {
     case 'admin': return isOwnerView ? route.view : null
     case 'cove-preview': return isOwnerView ? route.view : null
+    case 'textbook': return isOwnerView ? route.view : null
     case 'paper-browse': return route.paperId ? route.view : null
     case 'paper-vocabulary': return route.paperId ? route.view : null
     case 'detail': return route.groupId ? route.view : null
@@ -361,6 +365,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
       ...(view !== 'grammar-points' && { node: null, facet: null, route: null }),
+      ...(view !== 'textbook' && { unit: null, part: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1869,6 +1874,22 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
+  if (view === 'textbook') {
+    return (
+      <div className="app-shell">
+        <AppTopbar {...shellNav} variant="sub" pageTitle="教材单元" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
+        <main {...pageColumnProps('standard')}>
+          <Suspense fallback={routeFallback}>
+            <TextbookUnitsPage unitKey={route.unit} onNavigate={unitKey => {
+              navigate('textbook', { unit: unitKey, part: null })
+              window.scrollTo(0, 0)
+            }} />
+          </Suspense>
+        </main>
+      </div>
+    )
+  }
+
   if (view === 'word-frequency') {
     return (
       <PageShellBoundary fallback={pageFallback}>
@@ -2010,6 +2031,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
                 onRetryData={retryQuestionGroups}
                 browseActive={browseRouteActive}
                 onEnterBrowse={enterBrowse}
+                onOpenTextbook={isOwnerView ? () => navigate('textbook', { unit: null }) : undefined}
                 onExitBrowse={exitBrowse}
                 recentlyOpened={recentlyOpened}
                 currentDraftPaperId={currentDraftPaperId}

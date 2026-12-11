@@ -1,0 +1,146 @@
+/* 教材单元（BUB-385）。只用 tokens.css 的变量；版心标准宽（1040）。 */
+.textbook-units {
+  margin-block: var(--eqb-space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--eqb-space-4);
+  min-width: 0;
+}
+.textbook-units h1,
+.textbook-units h2,
+.textbook-units p { margin: 0; }
+.textbook-muted { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.textbook-units [lang='en'] { font-family: 'EQB Termes', 'EQB Source Han Serif', serif; }
+
+/* 目录 */
+.textbook-units-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--eqb-space-1) var(--eqb-space-3); }
+.textbook-units-head h1 { font-size: var(--eqb-font-size-xl); font-weight: 600; }
+.textbook-units-head p { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.textbook-books { display: grid; gap: var(--eqb-space-5); }
+.textbook-book { display: grid; gap: var(--eqb-space-2); }
+.textbook-book h2 { font-size: var(--eqb-font-size-md); font-weight: 600; color: var(--eqb-color-text-strong); }
+.textbook-unit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--eqb-space-3);
+}
+.textbook-unit-name { display: flex; align-items: baseline; gap: var(--eqb-space-2); min-width: 0; }
+.textbook-unit-no { flex: none; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.textbook-unit-name [lang='en'] { font-size: var(--eqb-font-size-md); color: var(--eqb-color-text-strong); }
+.textbook-unit-structure { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
+.textbook-unit-count { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); font-variant-numeric: tabular-nums; }
+
+/* 单元页头 */
+.textbook-unit-head { display: grid; gap: var(--eqb-space-1); }
+.textbook-unit-crumb { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); text-decoration: none; justify-self: start; }
+.textbook-unit-crumb:hover { color: var(--eqb-color-action); text-decoration: underline; }
+.textbook-unit-head h1 { font-size: var(--eqb-font-size-xl); font-weight: 600; color: var(--eqb-color-text-strong); min-height: 1.3em; }
+.textbook-unit-grammar { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
+
+/* 段落胶囊：手机上一行横滑，不换行不挡字 */
+.textbook-parts,
+.textbook-drills {
+  display: flex;
+  gap: var(--eqb-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding-block: 2px; /* 键盘焦点圈不被裁 */
+  margin-inline: -2px;
+  padding-inline: 2px;
+}
+.textbook-parts::-webkit-scrollbar,
+.textbook-drills::-webkit-scrollbar { display: none; }
+.textbook-parts > *,
+.textbook-drills > * { flex: none; }
+.textbook-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--eqb-space-3); min-width: 0; }
+.textbook-subhead { font-size: var(--eqb-font-size-md); font-weight: 600; color: var(--eqb-color-text-strong); }
+
+/* 单词 */
+.textbook-words { list-style: none; }
+.textbook-word { list-style: none; }
+.textbook-word-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--eqb-space-3);
+}
+.textbook-word-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--eqb-space-3); min-width: 0; }
+.textbook-word-text { font-size: var(--eqb-font-size-md); color: var(--eqb-color-text-strong); }
+.textbook-word-gloss { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
+.textbook-word-meta { display: flex; flex: none; align-items: center; gap: var(--eqb-space-2); }
+.textbook-word-panel {
+  display: grid;
+  gap: var(--eqb-space-2);
+  padding: 0 14px var(--eqb-space-3);
+  min-width: 0;
+}
+.textbook-senses { display: flex; flex-wrap: wrap; gap: var(--eqb-space-1) var(--eqb-space-3); font-size: var(--eqb-font-size-control); }
+.textbook-sense small { color: var(--eqb-color-text-muted); font-variant-numeric: tabular-nums; }
+.textbook-word-panel .eqb-source-line { overflow-wrap: anywhere; }
+.textbook-context-extra { display: flex; flex-wrap: wrap; gap: var(--eqb-space-1) var(--eqb-space-3); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.textbook-original [lang='en'] { color: var(--eqb-color-text-secondary); }
+
+/* 练一练、语法单句 */
+.textbook-practice,
+.textbook-grammar,
+.textbook-listening,
+.textbook-topics { display: grid; gap: var(--eqb-space-3); min-width: 0; justify-items: start; }
+.textbook-practice > *,
+.textbook-grammar > *,
+.textbook-listening > *,
+.textbook-topics > * { justify-self: stretch; }
+.textbook-practice > .eqb-button,
+.textbook-listening > .eqb-button { justify-self: start; }
+.textbook-drill-list { margin: 0; padding-inline-start: 1.6em; display: grid; gap: var(--eqb-space-4); }
+.textbook-drill { display: grid; gap: var(--eqb-space-1); min-width: 0; }
+.textbook-drill::marker { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.textbook-drill-zh { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
+.textbook-drill-stem { font-size: var(--eqb-font-size-md); line-height: 1.6; color: var(--eqb-color-text); overflow-wrap: anywhere; }
+.textbook-blank { white-space: nowrap; color: var(--eqb-color-text-strong); }
+.textbook-note { font-family: inherit; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.textbook-drill-source { font-size: var(--eqb-font-size-xs); }
+.textbook-answer { display: grid; gap: var(--eqb-space-1); }
+.textbook-answer-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-2); }
+.textbook-answer-form .eqb-field { width: min(100%, 220px); }
+.textbook-answer-result { min-height: 1.4em; font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-secondary); }
+.textbook-answer-result[data-correct='true'] { color: var(--eqb-color-success); }
+.textbook-answer-result[data-correct='false'] { color: var(--eqb-color-warning-text); }
+
+/* 听力 */
+.textbook-listen-row { display: flex; align-items: flex-start; gap: var(--eqb-space-3); }
+.textbook-listen-play { flex: none; }
+.textbook-listen-body { display: grid; gap: 2px; min-width: 0; }
+.textbook-listen-text { font-size: var(--eqb-font-size-md); line-height: 1.5; overflow-wrap: anywhere; }
+.textbook-listen-text strong { color: var(--eqb-color-text-strong); }
+.textbook-listen-zh { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
+.textbook-listen-meta { font-size: var(--eqb-font-size-xs); }
+
+/* 话题 */
+.textbook-topic-labels { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2); }
+.textbook-topic-kind { display: grid; gap: var(--eqb-space-2); }
+.textbook-topic-row { display: flex; align-items: center; justify-content: space-between; gap: var(--eqb-space-3); }
+
+/* 上一单元 / 下一单元 */
+.textbook-unit-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--eqb-space-3);
+  padding-block-start: var(--eqb-space-3);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+.textbook-unit-pager .eqb-button { max-width: 48%; min-width: 0; }
+.textbook-unit-pager .eqb-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.textbook-unit-next { margin-inline-start: auto; }
+
+@media screen and (max-width: 640px) {
+  .textbook-units { margin-block: var(--eqb-space-4); }
+  .textbook-unit-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .textbook-unit-structure { grid-column: 1; grid-row: 2; font-size: var(--eqb-font-size-control); }
+  .textbook-unit-count { grid-column: 2; grid-row: 1; }
+  .textbook-word-panel { padding-inline: var(--eqb-space-3); }
+  /* 手机：词和释义一行，频次和标签换到下一行靠左，不把释义挤成一字一行。 */
+  .textbook-word-row { flex-direction: column; align-items: flex-start; gap: var(--eqb-space-1); }
+}
+.textbook-topic-meta { display: flex; flex: none; align-items: center; gap: var(--eqb-space-2); }
