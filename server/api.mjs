@@ -173,7 +173,8 @@ const singlePaperPromotionService = createPromotionWorkerService({
   getStore: getImportReviewStore,
   afterPublish() {
     otterIndexService.schedule()
-    similarQuestionsStore.invalidate()
+    similarQuestionsStore.invalidate() // also drops the vector snapshot
+    similarVectorStore.warm({ delayMs: 2000 })
     teachingFacetIndex.invalidate()
     paperSurfaceAnalysisAvailability.invalidate()
   },
@@ -4379,5 +4380,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.log(`Question bank API listening on http://127.0.0.1:${port}`)
     console.log(`SQLite database: ${dbPath}`)
     console.log(`User-data database: ${userDataDbPath}`)
+    // Similar passages: build the vector snapshot now, not on the first request.
+    similarVectorStore.warm({ delayMs: 2000 })
   })
 }

@@ -280,6 +280,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     void loadSimilarPassages(expandedSimilarGroupId, ids)
   }
 
+  // 重试重发上一次的请求：换一批失败后重试，仍然排除已经看过的，不会回到第一批。
+  function handleRetrySimilar(): void {
+    if (!expandedSimilarGroupId) return
+    const seen = similarSeenRef.current.groupId === expandedSimilarGroupId ? similarSeenRef.current.ids : []
+    void loadSimilarPassages(expandedSimilarGroupId, seen.length ? seen : undefined)
+  }
+
   function handleToggleSimilar(groupId: string): void {
     if (expandedSimilarGroupId === groupId) {
       setExpandedSimilarGroupId(null)
@@ -1104,7 +1111,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     expandedSimilarGroupId={expandedSimilarGroupId}
                     similarPassagesRequest={similarPassagesRequest}
                     onToggleSimilar={handleToggleSimilar}
-                    onRetrySimilar={() => expandedSimilarGroupId && void loadSimilarPassages(expandedSimilarGroupId)}
+                    onRetrySimilar={handleRetrySimilar}
                     onRefreshSimilar={handleRefreshSimilar}
                   />
                 </li>
@@ -1150,7 +1157,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
                           onToggleSimilar={handleToggleSimilar}
-                          onRetrySimilar={() => expandedSimilarGroupId && void loadSimilarPassages(expandedSimilarGroupId)}
+                          onRetrySimilar={handleRetrySimilar}
                           onRefreshSimilar={handleRefreshSimilar}
                         />
                       </li>
@@ -1191,7 +1198,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
                           onToggleSimilar={handleToggleSimilar}
-                          onRetrySimilar={() => expandedSimilarGroupId && void loadSimilarPassages(expandedSimilarGroupId)}
+                          onRetrySimilar={handleRetrySimilar}
                           onRefreshSimilar={handleRefreshSimilar}
                         />
                       </li>

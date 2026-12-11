@@ -599,7 +599,6 @@ function findSimilarPassagesByVector(db, input, { getTeachingFacetIndex, getRawI
     const reasons = [
       { kind: 'similarity-band', label: row.band },
       passageTopicReason(seedTopicLabels, topicLabelsByGroupId.get(row.groupId) || new Set()),
-      row.slotReason,
       row.realExam ? { kind: 'authentic-source', label: '真题' } : null,
     ].filter(Boolean)
     return {
@@ -617,6 +616,7 @@ function findSimilarPassagesByVector(db, input, { getTeachingFacetIndex, getRawI
 
   return {
     engine: 'vector',
+    ranker: ranked.ranker,
     seedProfile: { groupType: GROUP_TYPE_BY_FAMILY[ranked.seed.family] || ranked.seed.family, topicLabels: [...seedTopicLabels] },
     results,
     poolStats: { totalInPool: ranked.totalInPool, returned: results.length },
@@ -631,6 +631,7 @@ const GROUP_TYPE_BY_FAMILY = {
 function compactPassageResult(result) {
   return {
     engine: result.engine,
+    ...(result.ranker ? { ranker: result.ranker } : {}),
     totalInPool: result.poolStats?.totalInPool ?? 0,
     results: result.results.map((row, index) => ({
       groupId: row.groupId, rank: index + 1, score: row.score,

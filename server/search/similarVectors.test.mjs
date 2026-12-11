@@ -13,7 +13,8 @@ import { runRoutes } from '../router/index.mjs'
 import { createSimilarFeedbackLog, parseClientFeedback } from './similarFeedbackLog.mjs'
 import { createSimilarQuestionsRoutes, createSimilarQuestionsStore } from './similarQuestions.mjs'
 import {
-  BAND_STRONG, SIMILARITY_FLOOR, createSimilarVectorStore, rankByVector, validateSimilarVectorsDocument,
+  VECTOR_CALIBRATIONS, calibrationFor, createSimilarVectorStore, prepareVectorMatrix,
+  rankByVector, validateSimilarVectorsDocument,
 } from './similarVectors.mjs'
 
 const D = EMBEDDING_DIMENSIONS
@@ -32,15 +33,17 @@ function unit(axis, mix = null, weight = 0) {
 // cos(seed, unit(0, k, w)) = 1/sqrt(1+w²): w for a wanted similarity s.
 const weightFor = similarity => Math.sqrt(1 / (similarity * similarity) - 1)
 
-function snapshotOf(rows) {
-  const matrix = new Float32Array(rows.length * D)
-  rows.forEach((row, index) => matrix.set(row.vector, index * D))
+// Ranking tests use raw cosines (no centring) so the wanted similarities stay exact.
+const RAW_LINES = { ranker: 'test', centered: false, floor: 0.45, strong: 0.6, realExamBonus: 0.02, mmrLambda: 0.9 }
+
+function snapshotOf(rows, calibration = RAW_LINES) {
   return {
     generation: 1,
+    calibration,
     ids: rows.map(row => row.groupId),
-    rows: rows.map(({ vector, ...row }) => ({ family: 'reading', slot: null, textHash: null, ...row })),
+    rows: rows.map(({ vector, ...row }) => ({ family: 'reading', textHash: null, ...row })),
     indexById: new Map(rows.map((row, index) => [row.groupId, index])),
-    matrix,
+    matrix: prepareVectorMatrix(rows.map(row => row.vector), calibration),
   }
 }
 
@@ -143,7 +146,6 @@ test('store loads only vectors whose profileHash matches the published profile',
     const snapshot = store.getSnapshot()
     assert.deepEqual(snapshot.ids, ['group:paper-a:reading-a'])
     assert.equal(snapshot.stats.stale, 1)
-    assert.equal(snapshot.rows[0].slot, 1)
     assert.ok(warnings.some(message => message.includes('过期 1')))
 
     // A fresh file shipped in the published version fills a group the side store has stale.
@@ -162,13 +164,13 @@ test('store loads only vectors whose profileHash matches the published profile',
   }
 })
 
-test('ranking: pool filters, floor, text dedupe, micro bonuses, MMR and stable ties', () => {
+test('ranking: pool filters, floor, text dedupe, 真题 bonus, no slot bonus, MMR and stable ties', () => {
   const s = similarity => unit(0, 1, weightFor(similarity))
   const rows = [
-    { groupId: 'group:seed:a', paperId: 'seed', vector: unit(0), slot: 3, textHash: 'sha256:seed' },
+    { groupId: 'group:seed:a', paperId: 'seed', vector: unit(0), textHash: 'sha256:seed' },
     { groupId: 'group:seed:b', paperId: 'seed', vector: s(0.95) }, // same paper
-    { groupId: 'group:p1:a', paperId: 'p1', vector: s(0.80), slot: 1 },
-    { groupId: 'group:p2:a', paperId: 'p2', vector: s(0.79), slot: 3 }, // same slot +0.04 → beats p1
+    { groupId: 'group:p1:a', paperId: 'p1', vector: s(0.80) },
+    { groupId: 'group:p2:a', paperId: 'p2', vector: s(0.79) }, // same slot as the seed: no bonus any more
     { groupId: 'group:p3:a', paperId: 'p3', vector: s(0.90), textHash: 'sha256:seed' }, // same article as seed
     { groupId: 'group:p4:a', paperId: 'p4', vector: s(0.70), textHash: 'sha256:dup' },
     { groupId: 'group:p5:a', paperId: 'p5', vector: s(0.71), textHash: 'sha256:dup' }, // dup of p4; p4 is 真题
@@ -188,24 +190,34 @@ test('ranking: pool filters, floor, text dedupe, micro bonuses, MMR and stable t
   const ranked = rankByVector(snapshot, 'group:seed:a', {
     limit: 5, exclude: new Set(['group:p7:a']), isEligible: id => id !== 'group:p8:a', fetchMeta: () => meta,
   })
-  assert.deepEqual(ranked.results.map(row => row.groupId), ['group:p2:a', 'group:p1:a', 'group:p4:a'])
+  // Three clear the floor, so three come back: nothing below it pads the list.
+  assert.deepEqual(ranked.results.map(row => row.groupId), ['group:p1:a', 'group:p2:a', 'group:p4:a'])
   assert.equal(ranked.totalInPool, 3)
-  assert.equal(ranked.results[0].slotReason.label, '同为C篇')
+  assert.ok(ranked.results.every(row => !('slotReason' in row)))
   assert.equal(ranked.results[0].band, '很像')
+  assert.equal(ranked.results[2].band, '很像')
   assert.equal(ranked.results[2].realExam, true)
-  assert.ok(Math.abs(ranked.results[2].final - (ranked.results[2].similarity + 0.02)) < 1e-4)
+  assert.ok(Math.abs(ranked.results[2].final - (ranked.results[2].similarity + RAW_LINES.realExamBonus)) < 1e-4)
+  assert.equal(ranked.ranker, 'test')
   assert.equal(rankByVector(snapshot, 'group:missing', { limit: 5 }), null)
-  assert.ok(SIMILARITY_FLOOR === 0.45 && BAND_STRONG === 0.6)
 
-  // MMR: three near-identical candidates and one different one; λ 0.7 picks the different one second.
+  // A band follows the snapshot's own lines, not a constant.
+  const strict = rankByVector(snapshotOf(rows, { ...RAW_LINES, strong: 0.75 }), 'group:seed:a', {
+    limit: 5, exclude: new Set(['group:p7:a']), isEligible: id => id !== 'group:p8:a', fetchMeta: () => meta,
+  })
+  assert.deepEqual(strict.results.map(row => row.band), ['很像', '很像', '相近'])
+
+  // MMR λ 0.9: a clearly different candidate still beats a near-copy of the first pick,
+  // but only when its own similarity is close; a much weaker one does not jump ahead.
   const mmrRows = [
     { groupId: 'group:s:a', paperId: 's', vector: unit(0) },
     { groupId: 'group:x1:a', paperId: 'x1', vector: unit(0, 1, weightFor(0.80)) },
     { groupId: 'group:x2:a', paperId: 'x2', vector: unit(0, 1, weightFor(0.79)) },
     { groupId: 'group:y1:a', paperId: 'y1', vector: unit(0, 2, weightFor(0.75)) },
+    { groupId: 'group:z1:a', paperId: 'z1', vector: unit(0, 3, weightFor(0.50)) },
   ]
-  const mmr = rankByVector(snapshotOf(mmrRows), 'group:s:a', { limit: 2 })
-  assert.deepEqual(mmr.results.map(row => row.groupId), ['group:x1:a', 'group:y1:a'])
+  const mmr = rankByVector(snapshotOf(mmrRows), 'group:s:a', { limit: 3 })
+  assert.deepEqual(mmr.results.map(row => row.groupId), ['group:x1:a', 'group:y1:a', 'group:x2:a'])
 
   // Equal scores: newer year first, then groupId.
   const tieRows = [
@@ -217,6 +229,61 @@ test('ranking: pool filters, floor, text dedupe, micro bonuses, MMR and stable t
   const tieMeta = new Map([['group:c:a', { year: 2025 }], ['group:a:a', { year: 2020 }], ['group:b:a', { year: 2020 }]])
   const ties = rankByVector(snapshotOf(tieRows), 'group:s:a', { limit: 3, fetchMeta: () => tieMeta })
   assert.deepEqual(ties.results.map(row => row.groupId), ['group:c:a', 'group:a:a', 'group:b:a'])
+})
+
+test('calibration: score lines are bound to the vector version; centring removes the shared direction', () => {
+  assert.deepEqual(calibrationFor(EMBEDDING_VERSION), {
+    ranker: 'centered-v1', centered: true, floor: 0.16, strong: 0.40, realExamBonus: 0.01, mmrLambda: 0.9,
+  })
+  assert.equal(calibrationFor('qwen3-0.6b-fp32@profile-v9'), null)
+  assert.ok(Object.isFrozen(VECTOR_CALIBRATIONS))
+
+  // A snapshot whose version has no lines ranks nothing: the caller falls back to rules.
+  const rows = [
+    { groupId: 'group:s:a', paperId: 's', vector: unit(0) },
+    { groupId: 'group:t:a', paperId: 't', vector: unit(0, 1, weightFor(0.9)) },
+  ]
+  assert.equal(rankByVector({ ...snapshotOf(rows), calibration: null }, 'group:s:a', { limit: 5 }), null)
+
+  // Every vector leans on axis 9 (the shared direction); the topic lives on axes 0–2.
+  // Raw cosines are all high; after centring, same-topic stays close and other topics drop below zero.
+  const lean = (axis, other, weight) => {
+    const vector = new Float32Array(D)
+    vector[9] = 2
+    vector[axis] = 1
+    if (other != null) vector[other] = weight
+    const norm = Math.hypot(...vector)
+    return vector.map(value => value / norm)
+  }
+  const vectors = [lean(0), lean(0, 1, 0.2), lean(1), lean(2), lean(1, 2, 1)]
+  const raw = prepareVectorMatrix(vectors, { centered: false })
+  const centred = prepareVectorMatrix(vectors, calibrationFor(EMBEDDING_VERSION))
+  const cosine = (matrix, a, b) => { let sum = 0; for (let i = 0; i < D; i += 1) sum += matrix[a * D + i] * matrix[b * D + i]; return sum }
+  assert.ok(cosine(raw, 0, 3) > 0.75, 'raw: unrelated pair looks alike')
+  assert.ok(cosine(centred, 0, 1) > 0.5, 'centred: same topic stays close')
+  assert.ok(cosine(centred, 0, 3) < 0, 'centred: unrelated pair drops below zero')
+  for (let row = 0; row < vectors.length; row += 1) assert.ok(Math.abs(cosine(centred, row, row) - 1) < 1e-5, 'rows stay unit length')
+})
+
+test('store: warm() builds the snapshot off the request path; uploads re-warm it', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'similar-warm-'))
+  try {
+    const store = createSimilarVectorStore({
+      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors'),
+      warn: () => {},
+    })
+    store.warm()
+    await new Promise(resolve => setTimeout(resolve, 10))
+    const first = store.getSnapshot()
+    assert.equal(first.generation, 1, 'warm built once; the request reuses it')
+    assert.equal(store.getSnapshot().generation, 1)
+    assert.ok(first.calibration, 'snapshot carries the calibrated lines for this version')
+    store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1) }]))
+    await new Promise(resolve => setTimeout(resolve, 10))
+    assert.equal(store.getSnapshot().generation, 2, 'upload invalidated and re-warmed exactly once')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('ranking 3000 groups stays under 20 ms per request', () => {
@@ -287,6 +354,8 @@ test('engine modes: shadow shows rules, vector shows vectors, seeds without a ve
   const shadow = make('shadow').findSimilarPassagesWithShadow(db, { groupId: 'group:s:reading-a' })
   assert.equal(shadow.result.engine, 'rules')
   assert.deepEqual(shadow.shadow.vector.results.map(row => row.groupId), ['group:t:reading-a'])
+  assert.equal(shadow.shadow.vector.ranker, 'test', 'shadow log tells the vector ranking version apart')
+  assert.equal(shadow.shadow.rules.ranker, undefined)
 
   const vector = make('vector').findSimilarPassages(db, { groupId: 'group:s:reading-a' })
   assert.equal(vector.engine, 'vector')

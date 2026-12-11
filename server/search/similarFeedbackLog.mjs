@@ -1,5 +1,6 @@
-// Similar passages v3 (S5): teacher feedback log, to recalibrate the 0.45 / 0.6
-// thresholds and micro bonuses later (Spec 第 7 节). Append-only JSON lines, one
+// Similar passages v3 (S5): teacher feedback log, to recalibrate the score lines
+// and bonus in VECTOR_CALIBRATIONS later (Spec 第 7 节); vector results carry the
+// `ranker` that produced them (absent = the raw-cosine ranking before BUB-383). Append-only JSON lines, one
 // file per UTC day, kept 180 days, never in the main database. No student data;
 // the session id is a one-way per-day hash of the account id.
 import { createHash } from 'node:crypto'

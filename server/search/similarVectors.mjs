@@ -18,16 +18,67 @@ import {
 } from '../../shared/similar/profile.mjs'
 import { decodeFloat16Base64 } from '../../shared/similar/vectorCodec.mjs'
 
-export const SIMILARITY_FLOOR = 0.45
-export const BAND_STRONG = 0.6
-export const SLOT_SAME_BONUS = 0.04
-export const SLOT_ADJACENT_BONUS = 0.02
-export const REAL_EXAM_BONUS = 0.02
-export const MMR_LAMBDA = 0.7
+// Ranking parameters belong to one vector space: a new model, dtype or profile
+// moves every cosine, so each EMBEDDING_VERSION carries its own calibrated set
+// and a version without an entry falls back to the rules engine (Plan「检索、
+// 相似篇章与听力推荐算法完善方案」第二节第一步, Owner 2026-12-10 同意).
+//
+// THESE NUMBERS HOLD ONLY FOR q8 VECTORS + LIBRARY-MEAN CENTRING. A new vector
+// version must be re-calibrated on the 60-seed replay before it gets an entry.
+//
+// qwen3-0.6b-q8@profile-v1 — calibrated 2026-12-10/11 on 60 seeds × 1018 pairs
+// judged by two blind reviewers, on mean-centred cosine:
+//   floor 0.16      below it a candidate is not shown, even if fewer than 5 remain
+//   strong 0.40     「很像」: 52% of pairs above it were judged 很像 (raw cosine
+//                   needed 0.60 for only 34%)
+//   realExamBonus   0.01 keeps 真题 slightly ahead (top-5 share 12% → 13%); 0.02
+//                   cost 0.013 of top-5 score on centred cosines
+//   mmrLambda 0.9   relevance weight; 0.7 and 0.85 lowered the top-5 score
+// No position-slot bonus: A篇 is not more like A篇, and it lowered the score.
+// `ranker` goes into the shadow/feedback log so old and new rankings can be told apart.
+export const VECTOR_CALIBRATIONS = Object.freeze({
+  'qwen3-0.6b-q8@profile-v1': Object.freeze({
+    ranker: 'centered-v1', centered: true, floor: 0.16, strong: 0.40, realExamBonus: 0.01, mmrLambda: 0.9,
+  }),
+})
 export const MMR_WINDOW = 50
-// DB metadata is fetched only for the best candidates by raw similarity; the
-// micro bonuses (≤ 0.06) cannot lift anything from below this window into the top 50.
+// DB metadata is fetched only for the best candidates by similarity; the 真题
+// bonus (≤ 0.02) cannot lift anything from below this window into the top 50.
 export const META_WINDOW = 300
+
+export function calibrationFor(embeddingVersion) {
+  return VECTOR_CALIBRATIONS[embeddingVersion] || null
+}
+
+/**
+ * Packs unit vectors into one row-major matrix. With a centred calibration the
+ * library mean is subtracted and rows re-normalised first, which removes the
+ * direction every profile shares (same instruction, same 话题/体裁 phrasing)
+ * and spreads the cosines out (raw cosines sit in 0.45–0.85 for almost every pair).
+ */
+export function prepareVectorMatrix(vectors, calibration) {
+  const matrix = new Float32Array(vectors.length * EMBEDDING_DIMENSIONS)
+  vectors.forEach((vector, index) => matrix.set(vector, index * EMBEDDING_DIMENSIONS))
+  if (!calibration?.centered || vectors.length < 2) return matrix
+  const mean = new Float64Array(EMBEDDING_DIMENSIONS)
+  for (let row = 0; row < vectors.length; row += 1) {
+    const offset = row * EMBEDDING_DIMENSIONS
+    for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) mean[i] += matrix[offset + i]
+  }
+  for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) mean[i] /= vectors.length
+  for (let row = 0; row < vectors.length; row += 1) {
+    const offset = row * EMBEDDING_DIMENSIONS
+    let norm = 0
+    for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) {
+      const value = matrix[offset + i] - mean[i]
+      matrix[offset + i] = value
+      norm += value * value
+    }
+    norm = Math.sqrt(norm) || 1
+    for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) matrix[offset + i] /= norm
+  }
+  return matrix
+}
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
 const HASH_PATTERN = /^sha256:[0-9a-f]{64}$/
@@ -43,11 +94,6 @@ export class SimilarVectorsError extends Error {
 
 function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
-}
-
-function slotIndex(slot) {
-  const letter = String(slot || '').trim().toUpperCase()
-  return /^[A-Z]$/.test(letter) ? letter.charCodeAt(0) - 64 : null
 }
 
 /** Validates an uploaded similar-vectors-v1 document; returns the decoded groups. */
@@ -127,18 +173,13 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
             warn(`[similar-vectors] 忽略 ${file}：${error.message}`)
           }
         }
-        const metadataByGroup = new Map((publicSearchMetadata.groups || []).map(group => [String(group.groupId), group]))
         let used = 0
         for (const [groupId, profile] of profiles) {
           const found = storedDocs.map(doc => doc.get(groupId)).filter(Boolean)
           const vector = found.find(item => item.profileHash === profile.profileHash)
           if (!vector) { stats[found.length ? 'stale' : 'missing'] += 1; continue }
-          const metadata = metadataByGroup.get(groupId) || {}
           ids.push(groupId)
-          rows.push({
-            groupId, paperId, family: profile.family, textHash: vector.textHash,
-            slot: profile.family === 'reading' ? slotIndex(metadata.metadata?.slot) : null,
-          })
+          rows.push({ groupId, paperId, family: profile.family, textHash: vector.textHash })
           vectors.push(vector.vector)
           used += 1
         }
@@ -150,11 +191,14 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
     return finish()
 
     function finish() {
-      const matrix = new Float32Array(ids.length * EMBEDDING_DIMENSIONS)
-      vectors.forEach((vector, index) => matrix.set(vector, index * EMBEDDING_DIMENSIONS))
+      const calibration = calibrationFor(EMBEDDING_VERSION)
+      const matrix = prepareVectorMatrix(vectors, calibration)
       stats.groups = ids.length
       generation += 1
-      return { generation, ids, rows, indexById: new Map(ids.map((id, index) => [id, index])), matrix, stats }
+      return {
+        generation, embeddingVersion: EMBEDDING_VERSION, calibration,
+        ids, rows, indexById: new Map(ids.map((id, index) => [id, index])), matrix, stats,
+      }
     }
   }
 
@@ -164,12 +208,28 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
       if (cache.stats.stale || cache.stats.invalidFiles) {
         warn(`[similar-vectors] 已加载 ${cache.stats.groups} 组；过期 ${cache.stats.stale}，缺失 ${cache.stats.missing}，坏文件 ${cache.stats.invalidFiles}`)
       }
+      if (!cache.calibration && cache.stats.groups) {
+        warn(`[similar-vectors] ${EMBEDDING_VERSION} 没有校准过的分数线，相似篇章全部退回规则`)
+      }
     }
     return cache
   }
 
   function invalidate() {
     cache = null
+    if (warmTimer) { clearTimeout(warmTimer); warmTimer = null }
+  }
+
+  // Builds the snapshot off the request path (≈0.85 s for 2.4k groups), so
+  // the first teacher after a start or an upload does not wait for it.
+  let warmTimer = null
+  function warm({ delayMs = 0 } = {}) {
+    if (cache !== null || warmTimer) return
+    warmTimer = setTimeout(() => {
+      warmTimer = null
+      try { getSnapshot() } catch (error) { warn(`[similar-vectors] 预热失败：${error?.message || error}`) }
+    }, delayMs)
+    warmTimer.unref?.()
   }
 
   /** Atomically stores one paper's uploaded vectors. Does not need the paper to be published yet. */
@@ -200,10 +260,11 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
       throw error
     }
     invalidate()
+    warm()
     return { paperId, groups: decoded.size, embeddingVersion: document.embeddingVersion }
   }
 
-  return { getSnapshot, invalidate, writePaperVectors }
+  return { getSnapshot, invalidate, warm, writePaperVectors }
 }
 
 function dot(matrix, a, b) {
@@ -214,19 +275,8 @@ function dot(matrix, a, b) {
   return sum
 }
 
-export function similarityBand(similarity) {
-  return similarity >= BAND_STRONG ? '很像' : '相近'
-}
-
-function slotTerm(seedSlot, candidateSlot) {
-  if (seedSlot == null || candidateSlot == null) return { value: 0, reason: null }
-  if (seedSlot === candidateSlot) {
-    return { value: SLOT_SAME_BONUS, reason: { kind: 'position-slot', label: `同为${String.fromCharCode(64 + candidateSlot)}篇` } }
-  }
-  if (Math.abs(seedSlot - candidateSlot) === 1) {
-    return { value: SLOT_ADJACENT_BONUS, reason: { kind: 'position-slot', label: '篇位相邻' } }
-  }
-  return { value: 0, reason: null }
+export function similarityBand(similarity, calibration) {
+  return similarity >= calibration.strong ? '很像' : '相近'
 }
 
 function compareFinal(a, b) {
@@ -244,9 +294,13 @@ function compareFinal(a, b) {
  * @param options.exclude      Set of group ids already shown (换一批)
  * @param options.isEligible   (groupId) → boolean: published, indexed, not hidden
  * @param options.fetchMeta    (groupIds[]) → Map<groupId, {passageId, sourceType, year}>
- * @returns null when the seed has no usable vector (caller falls back to rules)
+ * @returns null when the seed has no usable vector or the vector version has
+ *          no calibrated score lines (caller falls back to rules). Fewer than
+ *          `limit` results when fewer candidates clear the floor: never padded.
  */
 export function rankByVector(snapshot, seedGroupId, { limit, exclude = new Set(), isEligible = () => true, fetchMeta = () => new Map() }) {
+  const calibration = snapshot.calibration
+  if (!calibration) return null
   const seedIndex = snapshot.indexById.get(seedGroupId)
   if (seedIndex == null) return null
   const seed = snapshot.rows[seedIndex]
@@ -258,7 +312,7 @@ export function rankByVector(snapshot, seedGroupId, { limit, exclude = new Set()
     if (exclude.has(row.groupId) || !isEligible(row.groupId)) continue
     if (seed.textHash && row.textHash === seed.textHash) continue
     const similarity = dot(snapshot.matrix, seedIndex, index)
-    if (similarity < SIMILARITY_FLOOR) continue
+    if (similarity < calibration.floor) continue
     scored.push({ index, row, similarity })
   }
   scored.sort((a, b) => b.similarity - a.similarity || (a.row.groupId < b.row.groupId ? -1 : 1))
@@ -289,9 +343,7 @@ export function rankByVector(snapshot, seedGroupId, { limit, exclude = new Set()
   candidates.push(...bestByText.values())
 
   for (const candidate of candidates) {
-    const slot = seed.family === 'reading' ? slotTerm(seed.slot, candidate.row.slot) : { value: 0, reason: null }
-    candidate.slotReason = slot.reason
-    candidate.final = candidate.similarity + slot.value + (candidate.realExam ? REAL_EXAM_BONUS : 0)
+    candidate.final = candidate.similarity + (candidate.realExam ? calibration.realExamBonus : 0)
   }
   candidates.sort(compareFinal)
   const totalInPool = candidates.length
@@ -308,7 +360,7 @@ export function rankByVector(snapshot, seedGroupId, { limit, exclude = new Set()
         const value = dot(snapshot.matrix, pool[i].index, chosen.index)
         if (value > redundancy) redundancy = value
       }
-      const value = MMR_LAMBDA * pool[i].final - (1 - MMR_LAMBDA) * redundancy
+      const value = calibration.mmrLambda * pool[i].final - (1 - calibration.mmrLambda) * redundancy
       if (value > bestValue + 1e-12) { bestValue = value; bestIndex = i }
     }
     picked.push(pool.splice(bestIndex, 1)[0])
@@ -316,15 +368,15 @@ export function rankByVector(snapshot, seedGroupId, { limit, exclude = new Set()
 
   return {
     seed,
+    ranker: calibration.ranker,
     totalInPool,
     results: picked.map(candidate => ({
       groupId: candidate.groupId,
       paperId: candidate.row.paperId,
       similarity: Math.round(candidate.similarity * 10000) / 10000,
       final: Math.round(candidate.final * 10000) / 10000,
-      band: similarityBand(candidate.similarity),
+      band: similarityBand(candidate.similarity, calibration),
       realExam: candidate.realExam,
-      slotReason: candidate.slotReason,
     })),
   }
 }
