@@ -60,6 +60,7 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
+import { fillSimilarVectorsAfterPublish } from '../similar/after-publish.mjs'
 import { CONNECTED_SPEECH_FILE } from '../../shared/listening-connected-speech/format.mjs'
 import { PLAYBACK_RELATIVE, encodeListeningOpus, renditionPath } from './lib-listening-opus.mjs'
 import { buildListeningAnalysisAgentRequest, buildListeningAnalysisInput, LISTENING_STAGED_ANALYSIS_FILE_NAME,
@@ -2484,6 +2485,9 @@ async function softPublish(ctx) {
     return
   }
   await uploadListeningOpus(ctx)
+  // BUB-384: the step above is recorded; now fill this paper's pending vectors (warn only).
+  ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { warn: say }), at: new Date().toISOString() }
+  save(ctx)
   say(`走查（线上只读）：fast-import.mjs walk ${ctx.paperId}`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
 }

@@ -33,7 +33,10 @@ export async function buildPendingDocument(paperId, items, embed) {
     if (item.paperId !== paperId) throw new Error(`${item.groupId} 不属于 ${paperId}`)
     // The server hashes the same profile text; a mismatch means the two sides disagree on
     // the profile recipe, and a vector computed here would be dropped as stale anyway.
-    if (profileHash(item.profileText) !== item.profileHash) throw new Error(`${item.groupId} 画像哈希对不上，本机和服务器的画像规则不一致`)
+    if (profileHash(item.profileText) !== item.profileHash) {
+      throw Object.assign(new Error(`${item.groupId} 画像哈希对不上，本机和服务器的画像规则不一致：先把本机代码更新到线上同一版`),
+        { code: 'PROFILE_RECIPE_MISMATCH' })
+    }
     groups[item.groupId] = {
       family: item.family, profileHash: item.profileHash, textHash: item.textHash ?? null,
       vector: encodeFloat16Base64(await embed(item.profileText)),
@@ -87,6 +90,8 @@ export async function fillPending({ paperId = null, kind = 'passage', dryRun = f
         summary.groups += items.length
         log(`[fill-pending] ${id}：补 ${items.length} 组（${items.map(item => item.reason).join('、')}），服务器现存 ${result?.groups ?? '?'} 组`)
       } catch (error) {
+        // A recipe mismatch is not this paper's problem: every paper would fail the same way.
+        if (error?.code === 'PROFILE_RECIPE_MISMATCH') throw error
         summary.failed.push({ paperId: id, error: String(error?.message || error).slice(0, 300) })
         log(`[fill-pending] ${id} 失败：${error?.message || error}`)
       }

@@ -14,6 +14,7 @@ import { evaluateVectorHealth, PENDING_ALERT_AFTER_MS, startVectorHealthMonitor 
 import { createSimilarQuestionsRoutes } from './similarQuestions.mjs'
 import { createSimilarVectorStore, listPendingVectors, vectorHealthCounts } from './similarVectors.mjs'
 import { buildPendingDocument, fillPending } from '../../scripts/similar/fill-pending.mjs'
+import { fillSimilarVectorsAfterPublish } from '../../scripts/similar/after-publish.mjs'
 
 const D = EMBEDDING_DIMENSIONS
 const HOUR = 60 * 60 * 1000
@@ -123,6 +124,12 @@ test('merge upload keeps stored groups; a plain upload still replaces the file',
     assert.equal(listPendingVectors(store.getSnapshot(), { paperId: 'paper-a' }).total, 0, 'snapshot rebuilt after the write')
     assert.equal(store.getSnapshot().stats.groups, 3)
 
+    // A corrupt stored file or another embedding version is replaced, never mixed in.
+    writeFileSync(path.join(vectorsDir, 'paper-a.json'), '{not json')
+    assert.equal(store.writePaperVectors('paper-a', fill, { merge: true }).groups, 2)
+    writeFileSync(path.join(vectorsDir, 'paper-a.json'), JSON.stringify({ ...vectorDoc('paper-a', []), embeddingVersion: 'old@v0' }))
+    assert.equal(store.writePaperVectors('paper-a', fill, { merge: true }).groups, 2)
+
     const replaced = store.writePaperVectors('paper-a', fill)
     assert.equal(replaced.groups, 2)
     assert.equal(replaced.merged, false)
@@ -206,6 +213,12 @@ test('filler: one failing paper does not stop the others; a hash mismatch is ref
     assert.deepEqual(summary.failed.map(item => item.paperId), ['paper-a'])
     assert.equal(summary.groups, 1)
     assert.equal(summary.remaining, 2)
+    // A profile recipe mismatch stops the whole run, not just one paper.
+    await assert.rejects(fillPending({
+      fetchPending: id => ({ ...listPendingVectors(store.getSnapshot(), { paperId: id }),
+        items: listPendingVectors(store.getSnapshot(), { paperId: id }).items.map(item => ({ ...item, profileText: `${item.profileText}x` })) }),
+      upload: () => assert.fail('no upload'), embed: async () => unit(1),
+    }), /画像规则不一致/u)
     await assert.rejects(buildPendingDocument('paper-a', [{ paperId: 'paper-a', groupId: 'group:paper-a:r9', family: 'reading',
       profileText: '改过', profileHash: `sha256:${'1'.repeat(64)}` }], async () => unit(1)), /画像哈希对不上/u)
     await assert.rejects(fillPending({ fetchPending: () => ({ embeddingVersion: 'other@v9', total: 0, items: [] }), upload: () => {}, embed: () => {} }),
@@ -260,4 +273,49 @@ test('daily health monitor: runs once per 24 h across restarts, logs counts, per
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('daily health monitor: a note that reached nobody is retried on the next hourly check', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'vector-health-retry-'))
+  try {
+    const stateFile = path.join(root, 'state.json')
+    let now = 0
+    let reachable = false
+    const sent = []
+    const delivery = { notify: async note => { if (!reachable) return false; sent.push(note); return true } }
+    const collect = async () => ({ passage: { stale: 1, missing: 0, papersPending: 1, papersWithoutProfileSources: 0 } })
+    const monitor = startVectorHealthMonitor({ collect, delivery, stateFile, now: () => now, autoStart: false })
+    await monitor.check()
+    now += 24 * HOUR
+    assert.equal((await monitor.check()).sent, false)
+    now += HOUR
+    reachable = true
+    const retried = await monitor.check()
+    assert.deepEqual(retried.notes.map(note => note.key), ['pending:passage'])
+    assert.equal(sent.length, 1)
+    now += HOUR
+    assert.equal(await monitor.check(), null, 'delivered: next check in 24 h')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('after a soft publish the pending vectors are filled, and any failure only warns', () => {
+  const warnings = []
+  const warn = message => warnings.push(message)
+  const ok = fillSimilarVectorsAfterPublish('paper-x', {
+    warn, hasDependency: () => true,
+    exec: (_node, args) => {
+      assert.match(args[0], /fill-pending\.mjs$/u)
+      assert.equal(args[1], 'paper-x')
+      return '{"kind":"passage","papers":1,"groups":3,"failed":[],"remaining":0}\n'
+    },
+  })
+  assert.deepEqual(ok, { status: 'filled', groups: 3, remaining: 0 })
+  const missing = fillSimilarVectorsAfterPublish('paper-x', { warn, hasDependency: () => false, exec: () => assert.fail('no run') })
+  assert.equal(missing.status, 'skipped')
+  assert.match(missing.later, /fill-pending\.mjs paper-x/u)
+  const failed = fillSimilarVectorsAfterPublish('paper-x', { warn, hasDependency: () => true, exec: () => { throw new Error('HTTP 503') } })
+  assert.equal(failed.status, 'failed')
+  assert.equal(warnings.length, 2)
 })

@@ -13,6 +13,7 @@ import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
+import { fillSimilarVectorsAfterPublish } from '../similar/after-publish.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
 
 export const REPAIR_REQUEST_SCHEMA = 'repair-request-v1'
@@ -344,7 +345,7 @@ function apply(work) {
   }
 }
 
-export function softPublish(work) {
+export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPublish } = {}) {
   const request = readJson(path.join(work, 'request.json'))
   const upload = readUploadReceipt(path.join(work, 'upload-receipt.json'))
   const revisionId = upload?.revision?.id
@@ -368,6 +369,8 @@ export function softPublish(work) {
   const outcome = result?.status === 'owner_promotes' ? 'skipped_owner_promotes' : result ? 'done' : 'unknown'
   writeUploadReceipt(done, { revisionId, startedAt, outcome, result, stdout: result ? null : output, finishedAt: new Date().toISOString() })
   console.log(output)
+  // BUB-384: after the receipt is written, fill this paper's pending vectors (warn only, stderr).
+  if (outcome === 'done' && ['published', 'idempotent'].includes(result?.status)) fillAfterPublish(request.paperId)
   return readUploadReceipt(done)
 }
 
