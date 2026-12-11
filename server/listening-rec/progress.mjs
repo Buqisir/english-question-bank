@@ -14,6 +14,8 @@ import { STEM_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
  * @returns {{ attempted: number, correct: number, stemTypes: { id: string, label: string, attempted: number, correct: number }[] }}
  */
 export function listeningProgress(db, learnerId, snapshot) {
+  // 没有标签快照就分不出类，不必查库。
+  if (!snapshot?.labels?.size) return { attempted: 0, correct: 0, stemTypes: [] }
   const rows = db.prepare(`
     WITH latest AS (
       SELECT paper_id, question_id, source_asset_version, correct,
