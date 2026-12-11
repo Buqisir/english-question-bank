@@ -11,7 +11,7 @@ export { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from 
 // write's SQLite time, cold-disk page reads included, holds the event loop.
 // - Requests carry ids; sense writes time out after 30 s (503), at most 64 wait at once (503 past that).
 // - The worker ending unexpectedly fails what was in flight (503) and restarts after 1 s, 5 s, 30 s, 30 s, 30 s;
-//   after 5 crashes in a row it stays down: reads go on, writes answer 503 and the alert watcher gets the
+//   the 5th crash in a row it stays down: reads go on, writes answer 503 and the alert watcher gets the
 //   'otter-writer' condition. A crash mid-write leaves the transaction uncommitted, SQLite drops it.
 // - stop() asks the worker to end at its next step (an open paper transaction rolls back) and waits up to 10 s.
 // - inProcess runs the writer on this thread: tests and nothing else (the server forbids main-thread writes,
@@ -90,7 +90,7 @@ export function createOtterIndexService({
       failPending(writerError('otter writer ended', 'OTTER_WRITER_DOWN'))
       if (stopped) return
       crashes++
-      if (crashes > restartDelaysMs.length) {
+      if (crashes >= restartDelaysMs.length) {
         gaveUp = true
         logger.warn?.(`[otter-writer] ALERT worker ended ${crashes} times in a row (last code ${code}); writes stay off until a restart`)
         onCondition('otter-writer', { text: `词典写入线程连续 ${crashes} 次退出，已停止重启：读照常，写回义项回 503；重启服务后恢复` })
@@ -142,6 +142,8 @@ export function createOtterIndexService({
     if (pending.size >= maxPending) return Promise.reject(writerError('otter writer queue is full', 'OTTER_WRITER_BUSY'))
     return new Promise((resolve, reject) => {
       const id = nextId++
+      // The worker drops a write still waiting past this, so timed-out writes do not pile up behind the cap.
+      if (op === 'writeSenseAnnotations' && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs }]
       const timer = Number.isFinite(timeoutMs) ? setTimeout(() => {
         pending.delete(id)
         // The write may still commit after this: sense writes are upserts, a retry is safe.
