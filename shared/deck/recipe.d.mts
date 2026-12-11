@@ -57,7 +57,8 @@ export type DeckPage = {
   slide: DeckSlide
   /**
    * 放映和导出时「先藏后显」的元素 id，按点击顺序排。
-   * 生成的答案元素 id 是 `g:<角色>:<序号>`；同一 <序号> 的元素一次点击一起出现，序号小的先出现。
+   * 生成的答案元素 id 是 `g:<角色>:<序号>`；答案角色的序号就是点击步数：同一 <序号> 的元素一次点击一起出现，
+   * 序号小的先出现。不是生成格式的 id 各自成一步，排在最后。
    */
   answerElementIds: string[]
   /** 讲课备注（纯文字，导出为 PowerPoint 的备注）。 */
@@ -90,6 +91,9 @@ export type DeckRecipeProblem = {
   detail: string
 }
 
+/** 元素 id 长度上限。元素 id 只要求非空、≤ 64 字、同页唯一；`g:<角色>:<序号>` 是生成元素的保留格式，其余一律当老师的元素。 */
+export declare const DECK_ELEMENT_ID_MAX: 64
+
 export type DeckRecipeCheck =
   | { ok: true; bytes: number }
   | {
@@ -100,7 +104,7 @@ export type DeckRecipeCheck =
   }
 
 /**
- * 校验配方：结构、页 kind、页/元素 id 唯一且合规、大小和页数上限。不改入参。
+ * 校验配方：结构、页 kind、页 id 唯一、元素 id 非空 ≤ 64 字且同页唯一、大小和页数上限。不改入参。
  * 答案 id 不在页上不算错（老师可以删掉答案框，删了就不再藏）。
  */
 export declare function validateDeckRecipe(recipe: unknown): DeckRecipeCheck

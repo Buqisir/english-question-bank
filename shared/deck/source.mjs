@@ -1,5 +1,193 @@
-// 课件的题库数据整理。类型和说明见 source.d.mts。（接口约定提交：实现随后补上。）
-const pending = name => () => { throw new Error(`shared/deck/source.mjs ${name} 还没实现（BUB-473 接口约定提交）`) }
-export const deckGroupKind = pending('deckGroupKind')
-export const deckSourceFromPaper = pending('deckSourceFromPaper')
-export const deckSourceFingerprint = pending('deckSourceFingerprint')
+// 课件的题库数据整理：卷子资产 + 讲评数据 → DeckSource。类型和说明见 source.d.mts。纯函数，不发请求。
+import { sha256 } from '../paper-canonical/stable.mjs'
+import { normalizeContentText, questionFingerprint } from '../content-fingerprint/fingerprint.mjs'
+import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
+
+// 讲评文件：阅读 analyses/reading-choice-analysis-v1.json；语法 analyses/grammar-fill-analysis-v1.json，
+// 文件名是 v1，内容的 schemaVersion 已是 v2（两版字段相同的部分才用）。
+const READING_ANALYSIS_VERSIONS = new Set(['reading-choice-analysis-v1'])
+const GRAMMAR_ANALYSIS_VERSIONS = new Set(['grammar-fill-analysis-v1', 'grammar-fill-analysis-v2'])
+
+const hex16 = text => sha256(text).slice('sha256:'.length, 'sha256:'.length + 16)
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const text = value => (typeof value === 'string' ? value : '')
+const clean = value => text(value).replace(/\s+/gu, ' ').trim()
+
+export function deckGroupKind(asset, groupId) {
+  const group = asset?.content?.groups?.[groupId]
+  if (!group) return null
+  if (group.groupType === 'reading') return 'reading'
+  if (group.groupType === 'grammarFill') return 'grammar-fill'
+  return null
+}
+
+const SECTION = /^reading\s+([a-d])$/iu
+function groupTitleOf(group, kind) {
+  if (kind === 'grammar-fill') return '语法填空'
+  const match = SECTION.exec(clean(group.title))
+  if (match) return `阅读理解 ${match[1].toUpperCase()} 篇`
+  const title = clean(group.title)
+  return title && /[一-鿿]/u.test(title) ? title : '阅读理解'
+}
+
+function wordCount(paragraphs) {
+  return paragraphs.reduce((sum, paragraph) => sum + (paragraph.text.match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/gu)?.length ?? 0), 0)
+}
+
+function readingQuestions(asset, group, paragraphs, analysis) {
+  const paragraphNo = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.no]))
+  const analyses = isObject(analysis?.questions) ? analysis.questions : {}
+  return (group.questionIds ?? []).map(questionId => {
+    const question = asset.content.questions[questionId]
+    if (!question) return null
+    const options = (question.options ?? []).map(option => ({ label: clean(option.label), text: clean(option.text) }))
+    const a = isObject(analyses[questionId]) ? analyses[questionId] : null
+    const optionAnalysis = Array.isArray(a?.optionAnalysis) ? a.optionAnalysis : []
+    for (const option of options) {
+      const translated = optionAnalysis.find(entry => entry?.label === option.label)?.optionTranslationZh
+      if (typeof translated === 'string' && translated.trim()) option.translationZh = clean(translated)
+    }
+    const answer = clean(asset.answerKey?.answers?.[questionId]?.answer) || null
+    const correct = optionAnalysis.find(entry => entry?.status === 'correct')
+    const evidenceList = Array.isArray(correct?.evidence) ? correct.evidence : []
+    const evidence = [...evidenceList]
+      .sort((x, y) => (y?.role === 'primary') - (x?.role === 'primary'))
+      .map(entry => ({ paragraphNo: paragraphNo.get(entry?.paragraphId), quote: clean(entry?.quote) }))
+      .filter(entry => entry.paragraphNo && entry.quote)
+    const traps = optionAnalysis
+      .filter(entry => entry?.status && entry.status !== 'correct' && isObject(entry.trap))
+      .map(entry => ({
+        label: clean(entry.label),
+        text: options.find(option => option.label === entry.label)?.text ?? '',
+        type: TRAP_LABELS[entry.trap.primaryType] ?? null,
+        note: clean(entry.trap.relationNote || entry.trap.explanation),
+      }))
+      .filter(trap => trap.label && trap.note)
+    const skillKey = a?.skill?.primary
+    return {
+      id: questionId,
+      no: question.questionNo,
+      stem: clean(question.stem),
+      stemZh: clean(a?.stemTranslationZh) || null,
+      skill: SKILL_LABELS[skillKey] ?? null,
+      focus: clean(a?.questionFocus) || null,
+      options,
+      answer,
+      evidence,
+      traps,
+      fingerprint: questionFingerprint({ family: 'reading', stem: question.stem ?? '', options }),
+    }
+  }).filter(Boolean)
+}
+
+const BLANK_MARK = /\s*_{2,}\s*(\d{1,3})\s*_{2,}\s*/gu
+
+function splitSentences(paragraph) {
+  return paragraph.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z])/u).map(sentence => sentence.trim()).filter(Boolean)
+}
+
+function grammarBlanks(asset, group, paragraphs, analysis) {
+  const analysisBlanks = isObject(analysis?.blanks) ? Object.values(analysis.blanks).filter(isObject) : []
+  const blankByNo = new Map()
+  for (const blankId of group.blankIds ?? []) {
+    const blank = asset.content.blanks?.[blankId]
+    const question = blank ? asset.content.questions[blank.questionId] : null
+    if (!blank || !question) continue
+    const a = analysisBlanks.find(entry => entry.blankId === blankId) ?? analysisBlanks.find(entry => entry.blankNo === question.questionNo)
+    const answer = clean(asset.answerKey?.answers?.[blank.questionId]?.answer) || clean(a?.answer)
+    blankByNo.set(question.questionNo, {
+      id: blankId,
+      no: question.questionNo,
+      hint: clean(blank.prompt) || clean(a?.hint) || null,
+      answer,
+      note: clean(a?.teachingNote) || null,
+      point: GRAMMAR_POINT_LABELS[a?.facetKey] ?? null,
+    })
+  }
+  const sentences = paragraphs.flatMap(paragraph => splitSentences(paragraph.text))
+  const out = []
+  for (const [no, blank] of [...blankByNo.entries()].sort((x, y) => x[0] - y[0])) {
+    if (!blank.answer) continue
+    const sentence = sentences.find(entry => new RegExp(`_{2,}\\s*${no}\\s*_{2,}`, 'u').test(entry))
+    if (!sentence) continue
+    // 句中别的空填上答案，本空切成前后两半。
+    const filled = sentence.replace(BLANK_MARK, (_mark, n) => (Number(n) === no ? ' \u0000 ' : ` ${blankByNo.get(Number(n))?.answer ?? '____'} `))
+    const [before, after = ''] = filled.split('\u0000')
+    const entry = { ...blank, before: clean(before), after: clean(after) }
+    entry.fingerprint = hex16(`deck-blank-v1\n${normalizeContentText(`${entry.before} ____ ${entry.after}`)}\n${normalizeContentText(entry.answer)}`)
+    out.push(entry)
+  }
+  return out
+}
+
+function vocabItems(vocabulary, groupId) {
+  const items = Array.isArray(vocabulary?.items) ? vocabulary.items : []
+  return items
+    .filter(item => isObject(item) && !item.stray && item.defaultSelected && item.example?.groupId === groupId && item.gloss?.glossZh)
+    .sort((x, y) => (x.position ?? 0) - (y.position ?? 0))
+    .map(item => ({
+      headword: clean(item.headword),
+      gloss: clean(`${item.gloss.pos ?? ''} ${item.gloss.glossZh}`),
+      example: clean(item.example?.text) || null,
+    }))
+    .filter(item => item.headword)
+}
+
+export function deckSourceFingerprint(source) {
+  const body = [
+    source.kind,
+    ...source.paragraphs.map(paragraph => normalizeContentText(paragraph.text)),
+    ...source.questions.map(question => `${question.fingerprint}:${question.answer ?? ''}`),
+    ...source.blanks.map(blank => blank.fingerprint),
+  ].join('\u001f')
+  return hex16(`deck-source-v1\n${body}`)
+}
+
+export function deckSourceFromPaper(input) {
+  const asset = input?.asset
+  const groupId = input?.groupId
+  const kind = deckGroupKind(asset, groupId)
+  if (!kind) return null
+  const group = asset.content.groups[groupId]
+  const paragraphs = (group.passage?.paragraphs ?? [])
+    .map(paragraph => ({ id: paragraph.paragraphId, text: clean(paragraph.text) }))
+    .filter(paragraph => paragraph.text)
+    .map((paragraph, index) => ({ ...paragraph, no: index + 1 }))
+  // 版本不认识或取不到时当作没有讲评（只出原文、题目、空和答案），不抛错。
+  const reading = kind === 'reading' && READING_ANALYSIS_VERSIONS.has(input.readingAnalysis?.schemaVersion) ? input.readingAnalysis : null
+  const grammar = kind === 'grammar-fill' && GRAMMAR_ANALYSIS_VERSIONS.has(input.grammarFillAnalysis?.schemaVersion) ? input.grammarFillAnalysis : null
+  const questions = kind === 'reading' ? readingQuestions(asset, group, paragraphs, reading) : []
+  const blanks = kind === 'grammar-fill' ? grammarBlanks(asset, group, paragraphs, grammar) : []
+  const groupAnalysis = (reading ?? grammar)?.groups?.[groupId]
+  const numbers = kind === 'reading' ? questions.map(question => question.no)
+    : (group.questionIds ?? []).map(id => asset.content.questions[id]?.questionNo).filter(Number.isInteger)
+  const paragraphNo = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.no]))
+  const structure = (Array.isArray(groupAnalysis?.discourseStructure?.paragraphs) ? groupAnalysis.discourseStructure.paragraphs : [])
+    .map((entry, index) => ({
+      paragraphNo: paragraphNo.get(entry?.paragraphId) ?? index + 1,
+      summary: clean(entry?.summary),
+      function: clean(entry?.function) || null,
+    }))
+    .filter(entry => entry.summary)
+  const source = {
+    paperId: asset.paper.paperId,
+    groupId,
+    kind,
+    paperTitle: clean(input.paperTitle) || clean(asset.paper.title) || '试卷',
+    groupTitle: groupTitleOf(group, kind),
+    questionRange: { from: Math.min(...numbers), to: Math.max(...numbers) },
+    genre: null,
+    wordCount: wordCount(paragraphs),
+    overview: clean(groupAnalysis?.overview) || null,
+    paragraphs: paragraphs.map(({ id, no, text: body }) => ({ id, no, text: kind === 'grammar-fill' ? body.replace(BLANK_MARK, (_m, n) => ` ___${n}___ `).replace(/\s+/gu, ' ').trim() : body })),
+    structure,
+    questions,
+    blanks,
+    sentences: Array.isArray(input.sentences) ? input.sentences : [],
+    vocab: vocabItems(input.vocabulary, groupId),
+    qrUrl: typeof input.qrUrl === 'string' && /^https:\/\//u.test(input.qrUrl) ? input.qrUrl : null,
+  }
+  if (!numbers.length) source.questionRange = { from: 0, to: 0 }
+  source.fingerprint = deckSourceFingerprint(source)
+  return source
+}

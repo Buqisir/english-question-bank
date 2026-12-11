@@ -13,3 +13,9 @@ export async function loadDeckExportDeps(): Promise<DeckExportDeps> {
     JSZip,
   }
 }
+
+/** 「扫码回到题库」页的二维码（PNG data URL）。勾了这类页时再调：会加载导出代码块。 */
+export async function loadDeckQrImage(url: string): Promise<string> {
+  const { qrPngDataUrl } = await import('@openmaic/exporter/pptx')
+  return qrPngDataUrl(url)
+}

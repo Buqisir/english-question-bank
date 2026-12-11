@@ -31,3 +31,9 @@ export declare const DECK_HEIGHT_MARGIN: 0.08
 export declare function estimateTextMeasurer(): TextMeasurer
 /** 浏览器用：OffscreenCanvas / canvas 的 measureText 逐词折行。没有 canvas 时退回估算。 */
 export declare function createCanvasTextMeasurer(): TextMeasurer
+
+/** 导出字体名。 */
+export declare const DECK_FONT_EN: 'Times New Roman'
+export declare const DECK_FONT_ZH: 'Microsoft YaHei'
+/** 文本框高度：测出的文字高 + 上下内边距，再留 8% 余量，取整。 */
+export declare function boxHeight(measure: TextMeasurer, spec: TextBlockSpec): number

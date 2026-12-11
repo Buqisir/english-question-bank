@@ -15,7 +15,9 @@ export type DeckExportDeps = {
 export type DeckExportOptions = {
   /**
    * 答案怎么放：'click'（默认）答案元素在 PowerPoint 里点击出现，按 revealSteps 分步；
-   * 'shown' 答案直接显示；'hidden' 去掉答案元素（学生版）。
+   * 'shown' 答案直接显示；'hidden' 去掉答案元素（学生版：接口留着，一期页面不放入口）。
+   * 'click' 时某个答案元素在 pptx 里对不上形状或对出多个，这个答案改为直接显示并 onWarning，
+   * 绝不把动画挂到别的形状上。
    */
   answers?: 'click' | 'shown' | 'hidden'
   /** 只导出这些页（按页 id，顺序照配方）；不给时导出全部。 */
@@ -43,6 +45,20 @@ export declare function addClickReveal(
   pptx: Blob | Uint8Array | ArrayBuffer,
   pages: readonly { elements: DeckSlide['elements']; steps: string[][] }[],
   JSZip: unknown,
+  onWarning?: (message: string) => void,
 ): Promise<Blob | Uint8Array>
+
+export type DeckPptxShape = { tag: string; id: string; x: number | null; y: number | null; cx: number | null; cy: number | null }
+/** pptx 一页 XML 里的顶层形状（id 和几何，EMU）。 */
+export declare function slideShapes(xml: string): DeckPptxShape[]
+/**
+ * 把一页的答案步骤对到形状 id：按导出器 0.1.0 每种元素出几个形状逐个对，再核对几何。
+ * shown 是对不上或对出多个、改为直接显示的元素。
+ */
+export declare function matchRevealShapes(
+  shapes: readonly DeckPptxShape[],
+  elements: DeckSlide['elements'],
+  steps: string[][],
+): { groups: string[][]; shown: { id: string; reason: string }[] }
 
 export type { DeckPage }

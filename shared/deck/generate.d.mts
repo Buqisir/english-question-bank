@@ -6,6 +6,11 @@ import type { TextMeasurer } from './measure.d.mts'
 export type DeckGenerateOptions = {
   /** 文字测量；浏览器里传 createCanvasTextMeasurer()，Node 里不传时用估算。 */
   measure?: TextMeasurer
+  /**
+   * 二维码图片（PNG data URL），给 qr 页用；适配层 loadDeckQrImage(source.qrUrl) 生成。
+   * 不给时 qr 页只有网址文字。
+   */
+  qrImage?: string | null
 }
 
 export type DeckPageKindOption = {
@@ -51,3 +56,8 @@ export declare function createBlankPage(): DeckPage
 
 /** 页面类型中文名（缩略图、加一页面板用）。 */
 export declare const DECK_PAGE_KIND_LABELS: Readonly<Record<DeckPageKind, string>>
+
+/** 配色（取自 DESIGN.md）。 */
+export declare const DECK_COLORS: Readonly<Record<'paper' | 'ink' | 'muted' | 'slate' | 'line' | 'answer' | 'answerBg' | 'head' | 'white', string>>
+/** 装饰元素的角色（顶条、短横线、分栏线）：不参与「生成块不重叠」检查。 */
+export declare const DECK_DECORATION_ROLES: readonly string[]

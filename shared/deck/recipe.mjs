@@ -8,7 +8,10 @@ export const DECK_PAGE_KINDS = Object.freeze([
 ])
 
 const GENERATED_ID = /^g:([a-z][a-z0-9-]*):([1-9][0-9]*)$/u
-const USER_ID = /^u:[a-z0-9]{6,32}$/u
+// 元素 id 只要求非空、≤ 64 字、同页唯一（Fable 验收 A，12-10 22:15 PT）：编辑器是 0.0.x，
+// 万一哪条路径不走 host.createElementId，老师的课件也不能被判坏。g:<角色>:<序号> 只是生成元素的保留格式。
+export const DECK_ELEMENT_ID_MAX = 64
+const isElementId = id => typeof id === 'string' && id.length > 0 && id.length <= DECK_ELEMENT_ID_MAX
 
 export function generatedElementId(role, index) {
   if (!/^[a-z][a-z0-9-]*$/u.test(role)) throw new TypeError(`元素角色不合规：${role}`)
@@ -99,14 +102,14 @@ export function validateDeckRecipe(recipe) {
     const elementIds = new Set()
     slide.elements.forEach((element, elementIndex) => {
       const where = `${at}.slide.elements[${elementIndex}]`
-      if (!isObject(element) || typeof element.id !== 'string' || typeof element.type !== 'string'
+      if (!isObject(element) || typeof element.type !== 'string'
         || !isFiniteNumber(element.left) || !isFiniteNumber(element.top)
         || !isFiniteNumber(element.width) || (element.type !== 'line' && !isFiniteNumber(element.height))) {
-        add(where, 'bad-shape', '元素要有 id、type、left、top、width、height')
+        add(where, 'bad-shape', '元素要有 type、left、top、width、height')
         return
       }
-      if (!isGeneratedElementId(element.id) && !USER_ID.test(element.id)) {
-        add(`${where}.id`, 'bad-element-id', `元素 id 应为 g:<角色>:<序号> 或 u:<随机串>：${element.id}`)
+      if (!isElementId(element.id)) {
+        add(`${where}.id`, 'bad-element-id', `元素 id 应为 1–${DECK_ELEMENT_ID_MAX} 字的字符串`)
       }
       if (elementIds.has(element.id)) add(`${where}.id`, 'duplicate-element-id', `同页元素 id 重复：${element.id}`)
       elementIds.add(element.id)
@@ -116,7 +119,7 @@ export function validateDeckRecipe(recipe) {
     } else {
       // 老师可能删掉答案框：页上没有的答案 id 只是不再藏，不算坏配方；生成函数自己的检查在单测里断言。
       for (const id of page.answerElementIds) {
-        if (!isGeneratedElementId(id) && !USER_ID.test(id)) add(`${at}.answerElementIds`, 'bad-element-id', `答案元素 id 不合规：${id}`)
+        if (!isElementId(id)) add(`${at}.answerElementIds`, 'bad-element-id', '答案元素 id 应为 1–64 字的字符串')
       }
     }
   })

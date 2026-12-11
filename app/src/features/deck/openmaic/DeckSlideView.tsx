@@ -16,7 +16,8 @@ export default function DeckSlideView({ slide, hiddenElementIds, className }: De
   const hidden = hiddenElementIds?.length ? new Set(hiddenElementIds) : null
   const shown = hidden ? { ...slide, elements: slide.elements.filter(element => !hidden.has(element.id)) } : slide
   return (
-    <div className={['eqb-deck-scope', className].filter(Boolean).join(' ')}>
+    // SlideCanvas 按容器自动缩放：容器要有宽高，这里撑满父元素（父元素定比例，如 aspect-ratio: 16 / 9）。
+    <div className={['eqb-deck-scope', className].filter(Boolean).join(' ')} style={{ width: '100%', height: '100%' }}>
       <SlideCanvas slide={shown as unknown as Slide} />
     </div>
   )

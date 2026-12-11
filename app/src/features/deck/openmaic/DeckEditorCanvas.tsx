@@ -35,7 +35,8 @@ export const DECK_EDITOR_ELEMENT_ID_PREFIX = 'eqb-deck-edit-'
 
 export default function DeckEditorCanvas({ slide, selection, onSelectionChange, onTransaction, hiddenElementIds, className }: DeckEditorCanvasProps) {
   return (
-    <div className={['eqb-deck-scope', className].filter(Boolean).join(' ')}>
+    // 编辑器按容器自动缩放画布：容器要有宽高，这里撑满父元素（父元素决定编辑区大小）。
+    <div className={['eqb-deck-scope', className].filter(Boolean).join(' ')} style={{ width: '100%', height: '100%' }}>
       <EditableSlideCanvasWithUI
         slide={slide as unknown as Slide}
         host={HOST}

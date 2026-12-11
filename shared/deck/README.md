@@ -39,3 +39,9 @@
 
 依赖版本写死（`app/package.json` 不带 `^`），升级单独开工单。不改 `node_modules`，不 fork。
 不引 `@openmaic/renderer/fonts.css`（站外字体）。
+
+- `@openmaic/renderer` 的 peer 依赖 `echarts`、`shiki` 不装：一期不插图表和代码块，两者只在画这两类元素时按需加载；
+  构建没有未解析警告（BUB-473 实测）。以后开放图表、代码块时再装并写死版本。
+- 画布选中框颜色 `--maic-editor-selection-color` 先写死全站选中线雾蓝 `#1F5A7A`；草稿卷新骨架的选中线令牌上 main 后换成令牌。
+- 编辑画布、只读画页都撑满父元素（`width/height: 100%`），父元素要给出大小（如 `aspect-ratio: 16 / 9`）。
+- 复制粘贴走编辑器自己的剪贴板：选中元素（不在文字编辑里）按 Ctrl/⌘+C、V；粘贴出的元素 id 经 `host.createElementId` 是 `u:`。
