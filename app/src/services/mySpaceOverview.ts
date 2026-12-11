@@ -16,6 +16,10 @@ export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: s
 export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null }> }
 export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; pageCount: number; generatedAt: string | null }> }
 
+// 我的进展 · 听力：= server/listening-rec/progress.mjs listeningProgress 的返回值。
+export type StemTypeProgress = { id: string; label: string; attempted: number; correct: number }
+export type ListeningProgress = { attempted: number; correct: number; stemTypes: StemTypeProgress[] }
+
 export type MySpaceOverview = {
   schemaVersion: 1
   learner: 'self'
@@ -23,7 +27,7 @@ export type MySpaceOverview = {
   today: { rows: TodayRow[] }
   shelf: { notebooks?: ShelfNotebooks; vocabulary?: ShelfVocabulary; drafts?: ShelfDrafts; pdfs?: ShelfPdfs }
   /** 二期「我的进展」：listening 来自 listeningProgress，vocabulary 等学生复习线程。 */
-  progress: { listening?: unknown; vocabulary?: unknown }
+  progress: { listening?: ListeningProgress; vocabulary?: unknown }
 }
 
 export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpaceOverview> {

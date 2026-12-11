@@ -27,6 +27,7 @@ import {
 } from '../../services/mySpaceOverview.ts'
 import { describeError } from '../shared/errorCopy'
 import { mySpaceCopy as copy } from './mySpaceCopy.ts'
+import { MyProgressSection } from './MyProgressSection'
 import './MySpaceHome.css'
 
 export type MySpaceHomeNav = {
@@ -351,8 +352,11 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
               </div>
             </section>
 
-            {/* 我的进展（二期）：「做技能条和我的进展」线程的 MyProgressSection 挂在这里，
-                props 是 listening={overview.progress.listening ?? null}。没有作答数据时整层不出。 */}
+            {/* 我的进展（二期）：没有作答数据时整层不出。 */}
+            <MyProgressSection
+              listening={overview.progress.listening ?? null}
+              onOpenMistakes={nav.onOpenMistakes ? () => nav.onOpenMistakes?.() : undefined}
+            />
           </>
         )}
       </main>
