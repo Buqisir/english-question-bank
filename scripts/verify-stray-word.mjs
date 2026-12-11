@@ -118,10 +118,10 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 5 })
     assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'arrangement'])
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
-    // 升分类版本后旧原形清掉重补。
+    // 升分类版本后旧原形清掉重补；原形没变的行不重写（只写 1 行）。
     index.setMeta('stray_classifier_version', 'stray-0')
     index.db.prepare("UPDATE stray_word SET lemma = 'old' WHERE fold = 'strokes'").run()
-    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 5 })
+    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 1 }, 'unchanged lemmas are not rewritten')
     assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'strokes'").get().lemma, 'strokes')
     // 分步重写中断：进度留在 meta 里，版本没记；下一轮从断点接着走完才记版本。
     index.setMeta('stray_classifier_version', 'stray-0')
@@ -133,6 +133,7 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     assert.match(index.meta('stray_relemma_cursor'), /\u001fstrokes$/u)
     // 断点是别的分类版本留下的：从头走。
     index.setMeta('stray_relemma_cursor', 'stray-other\u001fzzz')
+    index.db.prepare("UPDATE stray_word SET lemma = 'old'").run()
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 5 }, 'a cursor from another classifier version is not resumed')
     index.setMeta('stray_classifier_version', 'stray-0')
     index.db.prepare("UPDATE stray_word SET lemma = 'old'").run()
