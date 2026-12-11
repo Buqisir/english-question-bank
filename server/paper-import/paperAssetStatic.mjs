@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { committedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
 import path from 'node:path'
@@ -59,12 +59,16 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
     // larger ones stream so 13–20 MB files never sit on the event loop (BUB-481).
     const body = fileStat.size <= SMALL_ASSET_BYTES || relativePath.endsWith('/analyses/listening-analysis-v1.json')
       ? listeningAnalysisBytes(relativePath, readFileSync(filePath)) : null
+    // Large files: size and bytes come from one open descriptor, so a `latest/` swap between
+    // stat and open cannot make the body disagree with content-length.
+    const fd = body || request.method === 'HEAD' ? null : openSync(filePath, 'r')
+    const streamSize = fd === null ? fileStat.size : fstatSync(fd).size
     response.writeHead(200, {
       ...(cacheControl && { 'cache-control': cacheControl }),
       'content-type': ext === '.json' ? 'application/json; charset=utf-8'
         : ext === '.docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
           : 'application/octet-stream',
-      'content-length': String(body ? body.length : fileStat.size),
+      'content-length': String(body ? body.length : streamSize),
     })
     if (request.method === 'HEAD') {
       response.end()
@@ -74,7 +78,7 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
       response.end(body)
       return
     }
-    const stream = createReadStream(filePath)
+    const stream = createReadStream(null, { fd })
     stream.once('error', () => response.destroy())
     response.once('close', () => stream.destroy())
     stream.pipe(response)
