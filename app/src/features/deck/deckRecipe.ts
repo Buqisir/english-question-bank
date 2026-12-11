@@ -37,16 +37,3 @@ export function blankDeck(source: DeckSource): DeckRecipeV1 {
     pages: [createBlankPage()],
   }
 }
-
-/** 建议的文件名会去掉不允许的字符；这里只给下载用。 */
-export function downloadBlob(data: Blob | Uint8Array, fileName: string) {
-  const blob = data instanceof Blob ? data : new Blob([data as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.append(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
-}
