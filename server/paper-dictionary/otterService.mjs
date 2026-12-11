@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -27,12 +27,18 @@ const BULK_THRESHOLD = 20
 const RECOMPUTE_SLICE_MS = 5
 // A step of the reconcile that holds the event loop longer than this, without giving it back, gets a log line.
 const SLOW_STEP_MS = 100
+// A WAL file past this size, a failed checkpoint, or three incomplete ones in a row get an alert line and a
+// TRUNCATE checkpoint right after the reconcile (the service holds its writes meanwhile).
+const WAL_ALERT_BYTES = 256 * 1024 * 1024
+const INCOMPLETE_CHECKPOINTS_ALERT = 3
 
-// Copies the WAL into the database file (a PASSIVE checkpoint: never waits for or blocks a writer or reader) on
-// its own connection in a worker thread. The server's connection never checkpoints itself (manualCheckpoint):
-// a checkpoint on a commit copied every page written since the last one with the event loop held, seconds on
-// production's 1.3 GB file.
-export function checkpointOffThread(filePath) {
+// Copies the WAL into the database file on its own connection in a worker thread. The server's connection never
+// checkpoints itself (manualCheckpoint): a checkpoint on a commit copied every page written since the last one
+// with the event loop held, seconds on production's 1.3 GB file. PASSIVE never waits for or blocks a writer or
+// reader; TRUNCATE (the fallback when the WAL grew too big) waits for readers and holds writers off, so the
+// service writes nothing while it runs, and then cuts the WAL file to zero bytes.
+export function checkpointOffThread(filePath, { mode = 'PASSIVE' } = {}) {
+  if (!['PASSIVE', 'TRUNCATE'].includes(mode)) throw new Error(`checkpoint mode ${mode}`)
   return new Promise((resolve, reject) => {
     const worker = new Worker(`
       const { DatabaseSync } = require('node:sqlite')
@@ -42,13 +48,14 @@ export function checkpointOffThread(filePath) {
       if (!existsSync(workerData.filePath)) parentPort.postMessage({ missing: true, ms: 0 })
       else {
         const db = new DatabaseSync(workerData.filePath)
-        db.exec('PRAGMA busy_timeout = 1000')
+        db.exec(workerData.mode === 'TRUNCATE' ? 'PRAGMA busy_timeout = 10000' : 'PRAGMA busy_timeout = 1000')
         const started = Date.now()
-        const result = db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get()
+        const result = db.prepare('PRAGMA wal_checkpoint(' + workerData.mode + ')').get()
+        const pageSize = db.prepare('PRAGMA page_size').get().page_size
         db.close()
-        parentPort.postMessage({ ...result, ms: Date.now() - started })
+        parentPort.postMessage({ ...result, pageSize, ms: Date.now() - started })
       }
-    `, { eval: true, workerData: { filePath } })
+    `, { eval: true, workerData: { filePath, mode } })
     let result = null
     worker.once('message', value => { result = value })
     worker.once('error', reject)
@@ -138,7 +145,7 @@ export function createOtterIndexService({
   rootDir, openDatabase, paperAssetsDir, env = process.env, logger = console, pauseMs = 300,
   intervalMs = 5 * 60_000, loadPaper = loadPaperForIndex, entries: givenEntries = null,
   // Only the backfill script: it fills a file that is not enabled yet, then enables it.
-  ignoreEnabled = false,
+  ignoreEnabled = false, walAlertBytes = WAL_ALERT_BYTES,
 }) {
   const filePath = otterIndexPath(rootDir, env)
   const disabled = ['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_INDEX_ENABLED ?? '').toLowerCase())
@@ -146,7 +153,8 @@ export function createOtterIndexService({
   // While a paper's write transaction is open between steps, the read functions use this read-only connection.
   let readView = null
   let readDb = null
-  let checkpointing = null
+  // True while a TRUNCATE checkpoint holds writers off: a write here would wait on its lock with the loop held.
+  let holdingWrites = false
   const failedAt = new Map()
   let entries = givenEntries
   let extraDoc = null
@@ -252,14 +260,41 @@ export function createOtterIndexService({
   // Time-sliced: never holds the event loop much past RECOMPUTE_SLICE_MS (one page of rows, or one entry's write).
   const recomputeInChunks = (target, ids) => sliced('recompute', target.recomputeStatsSteps(ids))
 
-  function checkpoint() {
-    if (checkpointing || !index) return
-    checkpointing = checkpointOffThread(filePath)
-      .then(result => {
-        if (result.busy || result.ms > 1000) logger.info?.(`[otter-index] checkpoint ${JSON.stringify(result)}`)
-      })
-      .catch(error => { if (index) logger.warn?.(`[otter-index] checkpoint failed: ${error.message}`) })
-      .finally(() => { checkpointing = null })
+  const walBytes = () => {
+    try { return statSync(`${filePath}-wal`).size } catch { return 0 }
+  }
+  const mb = bytes => Math.round(bytes / 1024 / 1024 * 10) / 10
+  let incompleteRuns = 0
+  // After every reconcile (awaited inside it, so no reconcile write overlaps): a PASSIVE checkpoint in a worker,
+  // one log line with the WAL size, and the TRUNCATE fallback when the WAL would otherwise keep growing.
+  async function checkpoint() {
+    if (!index) return
+    const before = walBytes()
+    let result = null
+    let failure = null
+    try { result = await checkpointOffThread(filePath) } catch (error) { failure = error }
+    if (!index) return
+    const incomplete = result && result.log > result.checkpointed
+    incompleteRuns = incomplete ? incompleteRuns + 1 : 0
+    logger.info?.(`[otter-index] wal ${mb(before)} MB, checkpoint ${failure ? `failed: ${failure.message}`
+      : `${result.checkpointed}/${result.log} frames in ${result.ms} ms`}`)
+    // A read connection that keeps an old snapshot open stops the copy at its frame.
+    if (incomplete) logger.warn?.(`[otter-index] checkpoint incomplete: ${result.checkpointed} of ${result.log} frames copied; a read connection holds an old snapshot (${incompleteRuns} in a row)`)
+    const reasons = [failure && 'checkpoint failed', before > walAlertBytes && `WAL ${mb(before)} MB > ${mb(walAlertBytes)} MB`,
+      incompleteRuns >= INCOMPLETE_CHECKPOINTS_ALERT && `${incompleteRuns} incomplete checkpoints`].filter(Boolean)
+    if (!reasons.length) return
+    logger.warn?.(`[otter-index] ALERT otter WAL: ${reasons.join(', ')}; running a TRUNCATE checkpoint`)
+    holdingWrites = true
+    try {
+      const strong = await checkpointOffThread(filePath, { mode: 'TRUNCATE' })
+      logger.info?.(`[otter-index] TRUNCATE checkpoint ${strong.checkpointed}/${strong.log} frames, busy ${strong.busy}, in ${strong.ms} ms; wal now ${mb(walBytes())} MB`)
+      if (!strong.busy) incompleteRuns = 0
+      else logger.warn?.('[otter-index] ALERT otter WAL: TRUNCATE checkpoint was blocked by a reader; next reconcile tries again')
+    } catch (error) {
+      if (index) logger.warn?.(`[otter-index] ALERT otter WAL: TRUNCATE checkpoint failed: ${error.message}`)
+    } finally {
+      holdingWrites = false
+    }
   }
 
   async function reconcile(options) {
@@ -282,7 +317,7 @@ export function createOtterIndexService({
       }
       phases = null
       // Off the main thread; the WAL starts over (and is cut back to journal_size_limit) once it is copied.
-      checkpoint()
+      await checkpoint()
     }
   }
 
@@ -436,7 +471,7 @@ export function createOtterIndexService({
     const target = current()
     // While another connection builds indexes, a write here would wait on its lock with the event loop held.
     // A paper's write transaction open between its steps (writeOpen) also holds this connection.
-    if (!target || buildingIndexes || target.writeOpen?.()) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+    if (!target || buildingIndexes || holdingWrites || target.writeOpen?.()) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
     return target.writeSenseAnnotations(rows, options)
   }
 
