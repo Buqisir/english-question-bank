@@ -35,6 +35,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import { Chip } from '../../shared-ui/Chip.tsx'
+import { Row } from '../../shared-ui/Row.tsx'
 import { SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
@@ -115,10 +116,28 @@ export type SimilarPassagesPanelProps = {
   seedGroupId?: string
   /** 「换一批」：只在向量引擎、库里还有更多相近篇章时出现。 */
   onRefresh?: () => void
+  /** 给了就整张卡能点、打开那一篇的详情（2026-12-11 Owner）。卡片用共用的行（shared-ui/Row）：整张是一个真 <a href>，
+   * 左键交给这里走站内跳转，中键、新标签照浏览器的来；「加入草稿卷」是它的兄弟，点它不会跳。
+   * 只有读得到卡片（card 在）的候选才能点：card 来自服务器按当前账号看得见的题组投影出来的（未公开、软发布的卷
+   * 普通账号拿不到），拿不到的照旧是不能点的薄卡，不给打不开的链接。 */
+  onOpenDetail?: (card: QuestionGroupCard) => void
+}
+
+/** 「同话题·人与自我-生活与学习-社区服务」在窄卡上只看得到前半截，看不到真正相同的那一层。
+ * 侧栏只留每条话题的最后一层（「同话题·社区服务」），完整的路径放进 title。 */
+function compactTopicReasonLabel(label: string): string {
+  const prefix = '同话题·'
+  if (!label.startsWith(prefix)) return label
+  const leaves = label
+    .slice(prefix.length)
+    .split('/')
+    .map((topic) => topic.split('-').pop()?.trim() || topic.trim())
+    .filter(Boolean)
+  return leaves.length ? `${prefix}${leaves.join('/')}` : label
 }
 
 export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNode {
-  const { request, questionGroupById, onCollapse, onRetry, variant = 'panel', limit, seedGroupId, onRefresh } = props
+  const { request, questionGroupById, onCollapse, onRetry, variant = 'panel', limit, seedGroupId, onRefresh, onOpenDetail } = props
   const rail = variant === 'rail'
   const vector = request.status === 'ready' && request.data.engine === 'vector'
   const recipeSummary = vector
@@ -180,15 +199,19 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
                 const isThin = !card
                 const title = rail && card && groupSlot(card) ? groupDisplayName(card) : result.title
                 const source = rail && card?.paperName ? paperSourceName(card.paperName) : result.sourceLabel
-                return (
-                  <div key={result.groupId} className="similar-rcard" data-group-id={result.groupId}>
+                const cardInner = (
+                  <>
                     <div className="similar-rcard-body">
                       <div className="similar-rcard-title">{title}</div>
                       <div className="similar-rcard-source" title={rail ? result.sourceLabel : undefined}>{source}</div>
                       <div className="similar-rcard-chips">
                         {(rail ? result.reasons.slice(0, 2) : result.reasons).map((reason, index) => (
-                          <Chip key={`${reason.kind}-${index}`} className="similar-chip">
-                            {reason.label}
+                          <Chip
+                            key={`${reason.kind}-${index}`}
+                            className="similar-chip"
+                            title={rail && reason.kind === 'topic-match' ? reason.label : undefined}
+                          >
+                            {rail && reason.kind === 'topic-match' ? compactTopicReasonLabel(reason.label) : reason.label}
                           </Chip>
                         ))}
                       </div>
@@ -218,6 +241,27 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
                         </Button>
                       )}
                     </div>
+                  </>
+                )
+                return card && onOpenDetail ? (
+                  <Row
+                    key={result.groupId}
+                    as="div"
+                    padding="none"
+                    className="similar-rcard"
+                    data-group-id={result.groupId}
+                    action={{
+                      kind: 'link',
+                      label: `${title}，${source}，打开详情`,
+                      href: `?view=detail&groupId=${encodeURIComponent(card.id)}`,
+                      onNavigate: () => onOpenDetail(card),
+                    }}
+                  >
+                    {cardInner}
+                  </Row>
+                ) : (
+                  <div key={result.groupId} className="similar-rcard" data-group-id={result.groupId}>
+                    {cardInner}
                   </div>
                 )
               })}

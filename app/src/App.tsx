@@ -918,6 +918,17 @@ function App() {
     void loadDetail(id)
   }
 
+  // 详情页侧栏「相似篇章」点卡片进另一篇的详情（2026-12-11 Owner）。新开一条 history 记录（浏览器后退回到上一篇），
+  // 「返回找题」仍回到最初进详情的那一页：沿用当前这条记录上的 detailReturnOrigin，returnToBrowse 也不动。
+  function openSimilarDetail(id: string) {
+    const entryState = { ...window.history.state }
+    navigate('detail', { groupId: id, draftPaperId: null, focusGroupId: null, paperId: null, questionId: null, lecture: null, similar: null }, {
+      state: entryState,
+    })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    void loadDetail(id)
+  }
+
   function backToList() {
     detailRequestRef.current += 1
     const origin = readDraftReturnOrigin(window.history.state?.detailReturnOrigin, draftReturnScope)
@@ -1735,6 +1746,7 @@ function App() {
               questionGroupById={detailGroupById}
               captureSimilarDraftRead={readSimilarDraft}
               onSimilarCards={receiveDetailSimilarCards}
+              onOpenSimilarDetail={openSimilarDetail}
             />
             </Suspense>
             </>

@@ -92,3 +92,24 @@
 .similar-pool-note .similar-refresh {
   margin-left: 8px;
 }
+
+/* 能点进详情的卡片（2026-12-11 Owner：相似篇章要能跳到那一篇的详情）。卡片是共用的行 Row（整张一个 <a href>），
+ * 两种样子（rail / panel）都用：行自己不画悬停底（原本由列表的滑块画），这里一张张分开的卡片，悬停直接垫悬停灰，
+ * 和 SurfaceButton「整块响应」一样；按下、键盘焦点环由 row.css 管。悬停在「加入草稿卷」上时不垫（那是它自己的键）。 */
+.similar-rcard.eqb-row {
+  min-height: 0;
+  transition: background-color var(--motion-state);
+}
+
+.similar-rcard.eqb-row:has(> .eqb-row-hit:hover) {
+  background: var(--eqb-color-state-hover);
+}
+
+/* 焦点、按下照 row.css，这里写到比卡片白底那条（0,3,0）高，免得两份样式谁后加载谁赢。 */
+.similar-passages-panel .similar-rcard.eqb-row:has(> .eqb-row-hit:focus-visible) {
+  background: var(--eqb-color-state-hover);
+}
+
+.similar-passages-panel .similar-rcard.eqb-row:has(> .eqb-row-hit:active) {
+  background: var(--eqb-color-state-selected-hover);
+}
