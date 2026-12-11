@@ -121,7 +121,10 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
   if (index.meta('stray_classifier_version') !== STRAY_CLASSIFIER_VERSION) {
     const next = db.prepare('SELECT DISTINCT fold FROM stray_word WHERE fold > ? ORDER BY fold LIMIT ?')
     const rewrite = db.prepare('UPDATE stray_word SET lemma = ? WHERE fold = ?')
-    let cursor = index.meta('stray_relemma_cursor') ?? ''
+    // 断点记成「版本 + 词形」：中途又升了一次版本就从头走，不接着上一版的断点。
+    const saved = index.meta('stray_relemma_cursor')
+    const prefix = `${STRAY_CLASSIFIER_VERSION}\u001f`
+    let cursor = saved?.startsWith(prefix) ? saved.slice(prefix.length) : ''
     for (;;) {
       const folds = next.all(cursor, STEP_FOLDS).map(row => row.fold)
       if (!folds.length) break
@@ -129,7 +132,7 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
       filled += inTransaction(db, () => {
         let changes = 0
         for (const fold of folds) changes += Number(rewrite.run(lemmatize(fold) || null, fold).changes)
-        index.setMeta('stray_relemma_cursor', cursor)
+        index.setMeta('stray_relemma_cursor', prefix + cursor)
         return changes
       })
       yield

@@ -456,6 +456,12 @@ try {
   // Rewriting a paper deletes its old rows in steps too and ends with the same rows.
   const again = migrated.replacePaper(stepMeta, stepRows.blocks, stepRows.rows, stepRows.strays, { recompute: false })
   assert.equal(again.occurrences, written.value.occurrences)
+  // An error between steps rolls the write back before markPaperFailed records the failure.
+  await assert.rejects(indexPaperSliced(migrated, paperFor('paper-gaokao-2025-fails'), { ...options, sliceMs: 0,
+    pause: async () => { if (migrated.writeOpen()) throw new Error('pause failed') } }), /pause failed/)
+  assert.equal(migrated.writeOpen(), false)
+  assert.equal(migrated.indexedPapers().get('paper-gaokao-2025-fails')?.status, 'failed', 'the failure is recorded after the rollback')
+  assert.equal(reader.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = 'paper-gaokao-2025-fails'").get().n, 0)
   reader.close()
   migrated.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
@@ -463,7 +469,7 @@ try {
   // The server's connection never checkpoints on a commit; a worker does, without blocking it.
   const manual = openOtterIndex({ filePath: migrateFile, manualCheckpoint: true })
   assert.equal(manual.db.prepare('PRAGMA wal_autocheckpoint').get().wal_autocheckpoint, 0)
-  assert.equal(manual.db.prepare('PRAGMA synchronous').get().synchronous, 1, 'synchronous = NORMAL')
+  assert.equal(manual.db.prepare('PRAGMA synchronous').get().synchronous, 2, 'synchronous stays FULL: sense annotations live only here')
   manual.setMeta('checkpoint_probe', '1')
   const checkpointed = await checkpointOffThread(migrateFile)
   assert.equal(checkpointed.busy, 0)
@@ -523,6 +529,39 @@ try {
   assert.equal(withEntries.index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0, 'withdrawn paper removed')
   assert.deepEqual(loads, ['paper-gaokao-2025-otter@v1', 'paper-mock-otter-staff@v1', 'paper-gaokao-2025-otter@v2'])
   assert.throws(() => withEntries.index.db.prepare("DELETE FROM occurrence").run(), 'consumers get a read-only connection')
+  // While a paper's write is open between steps, the service's reads use a read-only connection (no half paper)
+  // and sense writes answer 503.
+  const during = []
+  // Many paragraphs, so the write takes several slices.
+  const slowLoad = async (context, ref) => {
+    const paper = paperFor(ref.paper_id, { version: ref.version_name, visibility: ref.visibility })
+    paper.groups[0].passage.paragraphs = Array.from({ length: 400 }, (_, i) => ({ paragraphId: `p${i}`,
+      text: `The address ${i} left the leaves they observed. They addressed the leaf again.` }))
+    return paper
+  }
+  const probing = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
+    pauseMs: 0, loadPaper: slowLoad, entries })
+  const publishLive = new DatabaseSync(bankPath)
+  publishLive.prepare("INSERT INTO canonical_paper_publications VALUES ('paper-gaokao-2024-probe', 'v1', 'sha256:probe', 'staff', 1)").run()
+  publishLive.close()
+  let reconciling = true
+  const prober = (async () => {
+    while (reconciling) {
+      const rows = probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } })?.rows.length ?? 0
+      let refused = null
+      try { probing.index.writeSenseAnnotations([], { source: 'test' }) } catch (error) { refused = error.status }
+      during.push([rows, refused])
+      await new Promise(resolve => setImmediate(resolve))
+    }
+  })()
+  await probing.reconcile()
+  reconciling = false
+  await prober
+  const full = probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } }).rows.length
+  assert(full > 0)
+  assert(during.every(([rows]) => rows === 0 || rows === full), `reads never see half a paper: ${JSON.stringify(during)}`)
+  assert(during.some(([, refused]) => refused === 503), 'sense writes answer 503 while the write is open')
+  probing.stop()
   // Every reconcile logs the WAL size after its worker checkpoint; past the limit it alerts and truncates the WAL.
   const walLines = []
   const walWatch = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, pauseMs: 0, loadPaper, entries,
