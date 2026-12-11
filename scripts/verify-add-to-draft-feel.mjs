@@ -260,22 +260,8 @@ try {
     assertStrict.throws(() => legacyStore.replaceDraftPaperItem(userId, coldDraft, coldItem, {
       ...coldRequest, expectedFingerprint: 'unrelated',
     }), /Draft paper not found/)
-    const beforeHidden = { items: items(), drafts: drafts() }
-    await withPublicationReader({}, () => ({
-      prepare(sql) {
-        if (sql.startsWith('SELECT * FROM canonical_paper_publications')) {
-          return { all: id => id === 'stored-historical-source' ? [{ visibility: 'staff' }] : [] }
-        }
-        return { get: () => undefined }
-      },
-      close() {},
-    }), {}, async () => {
-      assertStrict.throws(() => legacyStore.replaceDraftPaperItem(coldUser, coldDraft, coldItem, coldRequest), {
-        code: 'PUBLICATION_NOT_FOUND',
-      })
-    })
-    assertStrict.deepEqual({ items: items(), drafts: drafts() }, beforeHidden,
-      'a hidden old source leaves both the original row and current marker unchanged')
+    // Owner 2026-12-10 (spec S7): an item whose old source went staff-only is offline and may be
+    // replaced; only the replacement target must be readable (verify-agent-soft-publish covers it).
     const coldReplacement = legacyStore.replaceDraftPaperItem(coldUser, coldDraft, coldItem, coldRequest)
     assertStrict.equal(coldReplacement.printForm, 'a4')
     assertStrict.equal(coldReplacement.studentLabel, null)

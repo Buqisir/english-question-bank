@@ -589,15 +589,17 @@ async function verifyTwoUserIsolation() {
       `).run(draftIdB, canonicalGrammarFillGroupId)
       publicationDb.prepare("UPDATE canonical_paper_publications SET visibility = 'staff' WHERE paper_id = ?").run(sourcePublication.paperId)
       await assertSummary('human owner can see the staff publication count', cookieA, { id: draftIdA, count: 1 })
-      await assertSummary('member cannot infer a staff draft through a legacy group source binding', cookieB, null)
+      // Owner 2026-12-10 (spec S7): an item whose paper went staff-only stays in the draft, offline.
+      // The summary counts the member's own items; the item itself carries no card (verify-soft-publication-reads).
+      await assertSummary('member keeps the count of an offline item through a legacy group source binding', cookieB, { id: draftIdB, count: 1 })
       draftDb.prepare(`
         UPDATE draft_paper_items SET group_id = 'fixture-missing-group', source_paper_id = ?
         WHERE id = 'scope-summary-member-item'
       `).run(sourcePublication.paperId)
-      await assertSummary('member cannot infer a staff draft through the stored paper id of a missing group', cookieB, null)
+      await assertSummary('member keeps the count of an offline item through the stored paper id of a missing group', cookieB, { id: draftIdB, count: 1 })
       publicationDb.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(sourcePublication.paperId)
-      await assertSummary('archived-only publication also hides the owner summary', cookieA, null)
-      await assertSummary('archived-only summary has the same explicit null as no current draft', cookieB, null)
+      await assertSummary('archived-only publication keeps the owner count', cookieA, { id: draftIdA, count: 1 })
+      await assertSummary('archived-only publication keeps the member count', cookieB, { id: draftIdB, count: 1 })
       draftDb.prepare('UPDATE draft_papers SET current_marker = 0 WHERE id = ?').run(draftIdB)
       await assertSummary('existing drafts without a current marker stay null', cookieB, null)
     } finally {
@@ -1271,8 +1273,9 @@ async function verifySummaryProjection() {
     }
     const owner = await readSummary('owner')
     const member = await readSummary('member')
-    assert('4. narrow summary retains count for missing groups and hides staff source from member',
-      owner.summary?.id === 'summary-draft' && owner.summary?.count === 25 && member.summary === null)
+    assert('4. narrow summary retains count for missing and offline groups for owner and member',
+      owner.summary?.id === 'summary-draft' && owner.summary?.count === 25
+      && member.summary?.id === 'summary-draft' && member.summary?.count === 25)
     for (const [role, sample] of Object.entries({ owner, member })) {
       console.log(`DRAFT_SUMMARY_PROJECTION ${role} ${JSON.stringify(sample)}`)
       assert(`4. ${role} summary batches ID and file_ref without materializing shared text`,
