@@ -713,3 +713,9 @@
     min-height: var(--eqb-target-touch);
   }
 }
+
+/* 题本「看原文听」（precision，句子是 span）：录音稿是卷面衬线字，[题号] 用界面无衬线小字，和正文、粗体转折词分开。整卷页讲评栏（button）不动。 */
+span.listening-follow-sentence .pi-objective-mark-no {
+  font-family: Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+}

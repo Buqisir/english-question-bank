@@ -35,10 +35,25 @@
 .ts-cs:is([data-cs~='glottal']) { text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--ts-cs-ink); }
 .ts-cs:is([data-cs~='elision'], [data-cs~='h_drop'], [data-cs~='assim']):not([data-cs-gap]) { text-decoration-line: underline; text-decoration-style: double; text-decoration-color: var(--ts-cs-ink); text-decoration-thickness: 1px; }
 
-/* 点中的那几处：垫选中灰（另有下面说明行，不只靠颜色）。 */
-.ts-cs[data-cs-active] {
-  border-radius: var(--eqb-radius-badge);
-  background: var(--eqb-color-state-selected);
+/* 点中的那几处：细描边（另有下面说明行，不只靠颜色）。不用底色：证据句已经是淡薄荷底，再叠灰底分不清。 */
+[data-cs-active] {
+  --ts-active-line: var(--eqb-color-text-secondary);
+  box-shadow: inset 0 1px 0 var(--ts-active-line), inset 0 -1px 0 var(--ts-active-line);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-cs-active~='start'] {
+  border-start-start-radius: var(--eqb-radius-badge);
+  border-end-start-radius: var(--eqb-radius-badge);
+  box-shadow: inset 0 1px 0 var(--ts-active-line), inset 0 -1px 0 var(--ts-active-line), inset 1px 0 0 var(--ts-active-line);
+}
+[data-cs-active~='end'] {
+  border-start-end-radius: var(--eqb-radius-badge);
+  border-end-end-radius: var(--eqb-radius-badge);
+  box-shadow: inset 0 1px 0 var(--ts-active-line), inset 0 -1px 0 var(--ts-active-line), inset -1px 0 0 var(--ts-active-line);
+}
+[data-cs-active~='start'][data-cs-active~='end'] {
+  box-shadow: inset 0 0 0 1px var(--ts-active-line);
 }
 
 /* ── 图例一行 + 开关 ── */
