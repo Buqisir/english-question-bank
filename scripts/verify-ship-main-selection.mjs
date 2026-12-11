@@ -264,6 +264,10 @@ check('real repo: 12-10/11 misses are now required locally (a3-imposition, reord
   // Data read at runtime and worker modules are not dropped.
   assert.ok(Object.keys(pick(['server/import-review/reviewListWorker.mjs'])).length > 0)
   assert.ok(Object.keys(pick(['app/src/shared-ui/tokens.css'])).length > 0)
+  // Server runtime data: read with readFileSync / new URL / built paths, so it runs every page check.
+  assert.ok(Object.hasOwn(pick(['data/vocabulary/gaokao-frequency-source-content-v1.json']), 'scripts/verify-paper-dictionary.mjs'))
+  // Boundary: test fixtures and docs pick page checks only through direct references.
+  assert.ok(Object.keys(pick(['docs/agents/testing-cadence.md'])).length === 0)
 })
 
 console.log(`\n${passed} passed, 0 failed`)
