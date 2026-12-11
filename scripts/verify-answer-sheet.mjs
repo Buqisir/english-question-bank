@@ -57,6 +57,14 @@ assert.deepEqual(numbers(gdWith), range(1, 55))
 const nationalWithout = buildAnswerSheetModel(withListening, { listening: 'without' })
 assert.equal(nationalWithout.layout, 'guangdong')
 assert.deepEqual(numbers(nationalWithout), range(21, 55))
+// A paper numbered from 1 without listening has no room for the standard 1–20:
+// 「含听力」 leaves it as it is instead of printing 1–20 twice.
+const fromOne = structuredClone(guangdong)
+for (const question of Object.values(fromOne.content.questions)) question.questionNo -= 20
+for (const blank of Object.values(fromOne.content.blanks ?? {})) if (Number.isInteger(blank.blankNo)) blank.blankNo -= 20
+const fromOneWith = buildAnswerSheetModel(fromOne, { listening: 'with' })
+assert.equal(fromOneWith.listening, 'none')
+assert.deepEqual(numbers(fromOneWith), range(1, 35))
 // 广东式 columns break at each 大题 and hold at most nine.
 const gdColumns = packAnswerSheet(gd).pages[0].blocks[0].geometry.columns
   .map(column => `${column[0].number}-${column.at(-1).number}`)

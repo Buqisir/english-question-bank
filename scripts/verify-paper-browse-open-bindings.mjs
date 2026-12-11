@@ -41,13 +41,13 @@ async function verifyFixture() {
   const { withReadablePaperGroupWorkset, projectPaperBrowseGroupCards } = await import('../server/api.mjs')
   const [route, sliceRoute, answerSheetRoute] = createPaperBrowseOpenRoutes({ projectPaperBrowseGroupCards })
   // 练习用答题卡: the same visibility gate as the paper page, a PDF out.
-  async function answerSheet(version) {
+  async function answerSheet(version, query = '') {
     let result = null
     const chunks = []
     const response = { destroyed: false, setHeader() {},
       writeHead(status, headers) { result = { status, headers } }, end(body) { if (body) chunks.push(body) } }
     await withPublicationReader(actor, () => new DatabaseSync(bankPath, { readOnly: true }), response, () => answerSheetRoute.handle({
-      response, url: new URL(`http://fixture/api/paper-browse/answer-sheet?paperId=${paperId}&version=${version}`), context: {
+      response, url: new URL(`http://fixture/api/paper-browse/answer-sheet?paperId=${paperId}&version=${version}${query}`), context: {
         ...actor, paperAssetsDir: assets, withReadablePaperGroupWorkset,
         sendJson: (_response, status, payload) => { result = { status, payload } },
       },
@@ -176,6 +176,11 @@ async function verifyFixture() {
       assert.equal(sheet.body.subarray(0, 5).toString(), '%PDF-')
       assert.equal((sheet.body.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 2)
       assert.equal((await answerSheet('v9')).status >= 400, true)
+      for (const query of ['&listening=maybe', '&color=blue', '&listening=with&listening=without', '&reviewRevision=rev-00000000-0000-0000-0000-000000000000']) {
+        const refused = await answerSheet('v2', query)
+        assert.equal(refused.status, 400, query)
+        assert.equal(refused.payload.code, 'PAPER_ANSWER_SHEET_TARGET_INVALID', query)
+      }
       console.log('PASS answer sheet: published paper renders a two-page PDF; an unknown version is refused')
       await ready('v1')
       for (const version of ['v1', 'v2']) {

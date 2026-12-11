@@ -230,6 +230,7 @@ import {
 import { exportPaperAnswerSheet, exportPaperProductPdf, paperAnswerSheetUrl, paperProductPdfUrl } from '../../services/questionGroups.ts'
 import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
 import { buildAnswerSheetModel } from '../../../../shared/answer-sheet/answerSheetModel.mjs'
+import { displayPaperRegion } from '../../../../shared/paperRegion.mjs'
 import { usePaperPdfProducts } from './usePaperPdfProducts'
 import { prepareFileSaveTarget, saveBlobToTarget } from '../../services/fileDownload.ts'
 import { fetchSimilarPassages, fetchSimilarQuestions } from '../../services/similarQuestions.ts'
@@ -1572,11 +1573,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     ? Number(canonicalConsumption?.sourceAssetVersion) : null
   const answerSheetDefault = useMemo<AnswerSheetListeningChoice>(() => {
     if (!asset) return 'with'
-    const region = [...questionGroupById.values()].find(card => card.region)?.region ?? ''
+    const region = displayPaperRegion([...questionGroupById.values()].find(card => card.region)?.region ?? '')
     return buildAnswerSheetModel(asset, { region }).listeningDefault
   }, [asset, questionGroupById])
-  // 没有冻结 PDF 可选时（库存读不到或这份卷没有），下拉只剩答题卡，默认那项选中。
-  const answerSheetSelected = answerSheetSelection ?? (pdfEdition ? null : { listening: answerSheetDefault, color: 'ink' as const })
+  // 没有冻结 PDF 可选时（库存读不到或这份卷没有），下拉只剩答题卡，默认那项选中；库存还在读时不替老师选。
+  const answerSheetSelected = answerSheetSelection
+    ?? (pdfEdition || pdfProductsPending ? null : { listening: answerSheetDefault, color: 'ink' as const })
   const answerSheetOptions = (['ink', 'red'] as const).flatMap(color =>
     (answerSheetDefault === 'with' ? ['with', 'without'] as const : ['without', 'with'] as const)
       .map(listening => ({ value: answerSheetValue({ listening, color }), label: answerSheetLabel({ listening, color }) })))
@@ -4990,7 +4992,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const pdfPublicationDigest = canonicalConsumption?.publicationDigest
   // 答题卡每份已发布卷都有，几项（含/不含听力、红色版）也收进这个菜单；当前选答题卡时最后一项打开答题卡。
   const phoneAnswerSheet: AnswerSheetChoice | null = answerSheetSelected
-    ?? (pdfEdition && pdfPublicationDigest ? null : { listening: answerSheetDefault, color: 'ink' })
+    ?? ((pdfEdition && pdfPublicationDigest) || pdfProductsPending ? null : { listening: answerSheetDefault, color: 'ink' })
   const currentPdfScreenHref = phoneAnswerSheet || !pdfEdition || !pdfPublicationDigest
     ? paperAnswerSheetUrl(paperId, answerSheetVersion, (phoneAnswerSheet?.listening ?? answerSheetDefault), (phoneAnswerSheet?.color ?? 'ink'))
     : paperProductPdfUrl(paperId, pdfEdition, pdfPublicationDigest)
@@ -5076,8 +5078,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         ? <ButtonLink className="paper-browse-pdf-screen" size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperAnswerSheetUrl(paperId, answerSheetVersion, answerSheetSelected.listening, answerSheetSelected.color)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>
         : pdfEdition && canonicalConsumption?.publicationDigest && <ButtonLink className="paper-browse-pdf-screen" size="sm" icon={<ExternalLink size={16} aria-hidden="true" />} href={paperProductPdfUrl(paperId, pdfEdition, canonicalConsumption.publicationDigest)} target="_blank" rel="noopener noreferrer">PDF Screen<span className="visually-hidden">（在新标签页打开）</span></ButtonLink>}
       {/* 生成中用 Button 的 busy（保持原样、点了不触发、读屏念「忙」），不再整键变淡。
-          答题卡每份已发布卷都有，所以这个键一直在（没有冻结版本时下载答题卡）。 */}
-      <Button
+          没有可下的版本就不放这个键，和 PaperReviewControls 的「查看 PDF」一样（原来是一个按不动的灰键，UI 体检 2026-11-20）。 */}
+      {(answerSheetSelected || pdfEdition) && <Button
         className="paper-browse-pdf-download"
         size="sm"
         busy={analysisPdfBusy}
@@ -5088,7 +5090,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       >
         {/* 2026-11-15 第二轮：生成中字不换（原来换成「生成 PDF 中…」，键会变宽），图标自己演，读屏靠 busy 念「忙」。 */}
         下载 PDF
-      </Button>
+      </Button>}
       {/* 「PDF 版本加载失败」不再挤在顶栏里（原来是 16px 墨字加一个键，比卷名还响），挪到顶栏下面那一行共用 Notice，见下方 pdfProductsError。 */}
     </>
   ) : lectureToggle

@@ -357,7 +357,7 @@ export function answerSheetFileName(model) {
 
 export async function renderAnswerSheetPdf(asset, options = {}) {
   const model = buildAnswerSheetModel(asset, options)
-  if (!model.choices.length && !model.blanks.length && !model.writing.length) {
+  if (!model.choices.length && !model.blanks.length && !model.fallbacks.length && !model.writing.length) {
     throw Object.assign(new Error('这份卷子没有可作答的题目'), { code: 'ANSWER_SHEET_EMPTY' })
   }
   const html = buildAnswerSheetHtml(model)

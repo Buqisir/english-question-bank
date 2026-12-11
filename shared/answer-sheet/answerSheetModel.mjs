@@ -121,11 +121,14 @@ export function buildAnswerSheetModel(asset, { region = '', listening: listening
   const autoWith = listeningInData || (!guangdong && firstNonListening === STANDARD_LISTENING.count + 1)
   const want = listeningChoice === 'with' ? true : listeningChoice === 'without' ? false : autoWith
   let listening = 'none'
+  // Standard listening fills only the numbers below the first non-listening
+  // question; a paper numbered from 1 has no room for it and stays without.
+  const room = firstNonListening === undefined ? STANDARD_LISTENING.count
+    : Math.max(0, Math.min(STANDARD_LISTENING.count, firstNonListening - 1))
   if (want && listeningInData) listening = 'paper'
-  else if (want) {
+  else if (want && room > 0) {
     listening = 'standard'
-    // Standard listening fills the numbers below the first non-listening question.
-    const count = Math.max(0, Math.min(STANDARD_LISTENING.count, (firstNonListening ?? 1) - 1)) || STANDARD_LISTENING.count
+    const count = room
     choices.unshift(...Array.from({ length: count }, (_, index) => ({
       number: index + 1, options: [...STANDARD_LISTENING.options], kind: 'listening',
     })))
