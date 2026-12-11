@@ -68,6 +68,9 @@
 /* 不超出自己那一列：靠右对齐时内容比列宽会往左溢出、压到句子上（Owner 2026-12-10 截图），这里限住宽度，让卷名去截断。 */
 .eqb-source-line-source { flex-wrap: nowrap; max-width: 100%; }
 .eqb-source-line-source .eqb-button { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+/* 能点的出处：正文色 + 卷名后面一个向右小箭头（静态提示，手机没有悬停）；打不开的出处是灰色纯文字、没有箭头（BUB-479）。 */
+.eqb-source-line-source a.eqb-button { color: var(--eqb-color-text); gap: 2px; }
+.eqb-source-line-source a.eqb-button > svg { order: 1; flex: none; color: var(--eqb-color-text-muted); }
 /* 卷名长时一行截断（悬停看全名），后面的「本篇 N 处」等操作留在同一行，行和行对齐（规划线程验收 2026-12-10）。 */
 /* 卷名至少留出「2022 新高考 I 卷」这么宽，再窄就看不出是哪份卷（规划线程 2026-12-10）。 */
 .eqb-source-line-source a.eqb-button,
@@ -90,4 +93,7 @@
   .eqb-source-line[data-layout] .eqb-source-line-after { mask-image: none; }
   .eqb-source-line[data-layout] strong { padding-inline: 0; }
   .eqb-source-line-source { justify-self: start; }
+  /* 出处排在句子下面时整行都归它，卷名不必卡在 16em（手机上「完形…」看不出题型）。 */
+  .eqb-source-line-source a.eqb-button,
+  .eqb-source-line-source .eqb-source-line-label { max-width: 100%; }
 }

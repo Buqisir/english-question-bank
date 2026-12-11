@@ -6,10 +6,11 @@
  * - 对齐（kwic，宽屏默认）：关键词排在同一条竖线上，左右各留一截上下文，一行一句，扫一眼就能比用法。
  *   语料检索的老做法（BlackLab Frontend 的 before / match / after）。点这一行展开成整句。
  * - 整句（sentence，窄屏一律用它）：整句换行显示，关键词加粗。
- * 出处标签是一个链接，点了回到卷子并标出这个词；href 为 null（卷子当前读者打不开，比如生产里还没有这份卷）时
+ * 出处标签是一个链接（正文色 + 向右小箭头，手机上没有悬停也看得出能点），点了回到卷子并标出这个词；href 为 null（卷子当前读者打不开，比如生产里还没有这份卷）时
  * 只出同样样式的文字，不做成链接（BUB-479）。
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronRight } from '../icons'
 import { ButtonLink } from './Button'
 import './sourceLine.css'
 
@@ -96,7 +97,8 @@ export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang
         {tag}
         {href === null
           ? <span className="eqb-source-line-label" title={typeof label === 'string' ? label : undefined}>{label}</span>
-          : <ButtonLink size="sm" href={href} title={typeof label === 'string' ? label : undefined}>{label}</ButtonLink>}
+          : <ButtonLink size="sm" href={href} title={typeof label === 'string' ? label : undefined}
+            icon={<ChevronRight size={12} aria-hidden />}>{label}</ButtonLink>}
         {actions}
       </span>
     </div>
