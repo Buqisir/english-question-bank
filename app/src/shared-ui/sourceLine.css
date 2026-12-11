@@ -63,7 +63,8 @@
   justify-self: end;
 }
 
-.eqb-source-line-source { flex-wrap: nowrap; min-width: 0; }
+/* 不超出自己那一列：靠右对齐时内容比列宽会往左溢出、压到句子上（Owner 2026-12-10 截图），这里限住宽度，让卷名去截断。 */
+.eqb-source-line-source { flex-wrap: nowrap; min-width: 0; max-width: 100%; }
 .eqb-source-line-source .eqb-button { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 /* 卷名长时一行截断（悬停看全名），后面的「本篇 N 处」等操作留在同一行，行和行对齐（规划线程验收 2026-12-10）。 */
 .eqb-source-line-source a.eqb-button { min-width: 0; flex: 0 1 auto; }
