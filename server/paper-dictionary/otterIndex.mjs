@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { isMainThread } from 'node:worker_threads'
 
 // 獭獭词典出现索引（方案第 1 期，2026-12-10）。独立的 otter.sqlite：出现位置、计数可由已发布的卷
 // 重新算出；判义结果 sense_annotation 按锚点保存，重建索引不丢。接口口径见
@@ -116,10 +117,18 @@ function sentenceFrom(text, sentenceStart, nextStart) {
   return points.slice(sentenceStart, nextStart ?? points.length).join('').trim()
 }
 
-// manualCheckpoint (the server's connection): commits never copy the WAL into the big file on this thread;
-// the caller runs checkpoints off the main thread (otterService checkpointOffThread). synchronous stays FULL:
+// The server calls this at startup: from then on its main thread only reads otter.sqlite; every write goes
+// through the writer worker (otterWriterWorker.mjs), so no write's SQLite time lands on the event loop.
+let mainThreadWritesForbidden = false
+export function forbidMainThreadOtterWrites() { mainThreadWritesForbidden = true }
+
+// manualCheckpoint (the writer's connection): commits never copy the WAL into the big file on this thread;
+// the writer runs checkpoints itself, in its worker thread (otterWriter checkpoint). synchronous stays FULL:
 // sense annotations written through the API live only in this file, and a commit's fsync of the WAL is a few ms.
 export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = false, now = () => Date.now() } = {}) {
+  if (!readOnly && mainThreadWritesForbidden && isMainThread) {
+    throw Object.assign(new Error('otter.sqlite is written only by the writer worker in the server'), { code: 'OTTER_MAIN_THREAD_WRITE' })
+  }
   if (readOnly && (!filePath || !existsSync(filePath))) return emptyOtterIndex('missing')
   if (!readOnly) mkdirSync(path.dirname(filePath), { recursive: true })
   let db

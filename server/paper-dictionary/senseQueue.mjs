@@ -151,7 +151,8 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set() 
 
 // 校验并写回。每行 { paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }。
 // 义项必须属于该词条，词条必须是这一处的候选（歧义组任一候选都行）；对不上的行拒收、列在返回里。
-export function writeSenseRows(index, entries, body) {
+// 写库在词典写入线程里排队（对账写卷期间也不回 503），提交后返回，带提交后的 generation。
+export async function writeSenseRows(index, entries, body) {
   const { source, ruleVersion, rows } = body ?? {}
   if (!SENSE_SOURCES.has(source)) throw Object.assign(new Error('source 只能是 agent、neighbor 或 single-sense'), { status: 400 })
   if (typeof ruleVersion !== 'string' || !RULE_VERSION_PATTERN.test(ruleVersion)) {
@@ -179,6 +180,7 @@ export function writeSenseRows(index, entries, body) {
       entryId: row.entryId, senseId: row.senseId, blockHash: row.blockHash, surface: typeof row.surface === 'string' ? row.surface : undefined })
   }
   if (!accepted.length) return { accepted: 0, rejected, touched: 0 }
-  const result = index.writeSenseAnnotations(accepted, { source, ruleVersion })
-  return { accepted: result.accepted, rejected: [...rejected, ...result.rejected], touched: result.touched }
+  const result = await index.writeSenseAnnotations(accepted, { source, ruleVersion })
+  return { accepted: result.accepted, rejected: [...rejected, ...result.rejected], touched: result.touched,
+    ...(result.generation !== undefined ? { generation: result.generation } : {}) }
 }

@@ -270,7 +270,8 @@ export async function indexPaperSliced(index, paper, { match, matcherVersion, le
       writes.return()
     }
   } catch (error) {
-    index.markPaperFailed(meta, error)
+    // A writer that is stopping (shutdown) did not fail the paper: the next start indexes it again.
+    if (error.code !== 'OTTER_WRITER_STOPPING') index.markPaperFailed(meta, error)
     throw error
   }
 }

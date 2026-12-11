@@ -1,0 +1,401 @@
+import { existsSync, statSync } from 'node:fs'
+import { setTimeout as sleep } from 'node:timers/promises'
+import v8 from 'node:v8'
+import { enterBackgroundStage } from '../observability.mjs'
+import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
+import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
+import { createIndexMatcherSteps, indexPaperSliced, matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
+import { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from './otterPublications.mjs'
+
+// 卷子发布（软发布、硬发布、返修新版本、回滚）后，以及每 5 分钟，写入方把 otter.sqlite 和当前发布对账：
+// 新卷、换了版本或可见范围的卷整份重建，撤下的卷删掉，按受影响的词条增量重算计数。
+// 词典库还没补录（文件不存在或 index_enabled 不是 1）时什么也不做；补录要 Owner 授权（AGENTS.md）。
+// 建索引失败只记日志和 paper_index.status，不影响发布。
+const BULK_THRESHOLD = 20
+// A reconcile step gives the thread back after this much work; one page of rows is the longest single step.
+const RECOMPUTE_SLICE_MS = 5
+// A step of the reconcile that holds the thread longer than this, without giving it back, gets a log line.
+const SLOW_STEP_MS = 100
+// A WAL file past this size, a failed checkpoint, or three incomplete ones in a row get an alert and a
+// TRUNCATE checkpoint right after the reconcile.
+const WAL_ALERT_BYTES = 256 * 1024 * 1024
+const INCOMPLETE_CHECKPOINTS_ALERT = 3
+
+// The only code that opens otter.sqlite for writing. In the server it runs in the writer worker
+// (otterWriterWorker.mjs) behind createOtterIndexService; the backfill script and the tests run it in-process.
+// onGeneration(generation) after commits, onCondition(key, condition | null) for the alert watcher.
+export function createOtterWriter({
+  rootDir, openDatabase, paperAssetsDir, env = process.env, logger = console, pauseMs = 300,
+  intervalMs = 5 * 60_000, loadPaper = loadPaperForIndex, entries: givenEntries = null,
+  // Only the backfill script: it fills a file that is not enabled yet, then enables it.
+  ignoreEnabled = false, walAlertBytes = WAL_ALERT_BYTES,
+  onGeneration = () => {}, onCondition = () => {},
+}) {
+  const filePath = otterIndexPath(rootDir, env)
+  const disabled = ['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_INDEX_ENABLED ?? '').toLowerCase())
+  let index = null
+  // Set by stop(): the running reconcile ends at its next step (an open paper transaction rolls back).
+  let stopping = false
+  const stopped = () => Object.assign(new Error('otter writer is stopping'), { code: 'OTTER_WRITER_STOPPING', status: 503 })
+  let lastGeneration = null
+  function announce(force = false) {
+    if (!index) return
+    const generation = index.generation
+    if (force || generation !== lastGeneration) {
+      lastGeneration = generation
+      onGeneration(generation)
+    }
+  }
+  let announcedAt = 0
+  const failedAt = new Map()
+  let entries = givenEntries
+  let extraDoc = null
+  let lemmatize = null
+  let match = null
+  let matcherVersion = null
+  let running = null
+  let again = false
+  let timer = null
+  let interval = null
+
+  let checkedAt = -Infinity
+  let buildingIndexes = false
+  function current() {
+    if (index || disabled) return index
+    // Until the backfill creates and enables the file, look again at most every 30 seconds.
+    if (Date.now() - checkedAt < 30_000) return null
+    checkedAt = Date.now()
+    if (!existsSync(filePath)) return null
+    // Check readiness read-only first, so a file the backfill is still filling is never locked here.
+    if (!ignoreEnabled) {
+      const probe = openOtterIndex({ filePath, readOnly: true })
+      const ready = probe.ready
+      probe.close()
+      if (!ready) return null
+    }
+    index = openOtterIndex({ filePath, manualCheckpoint: true })
+    return index
+  }
+
+  // Each phase of a reconcile runs under a background stage name (otter:<phase>) that the event-loop monitor's
+  // loop-stall line prints, and records its time and its longest stretch without giving the event loop back.
+  let phases = null
+  function note(name, ms, sliceMs) {
+    if (phases) {
+      const entry = phases[name] ??= { ms: 0, maxSliceMs: 0 }
+      entry.ms += ms
+      entry.maxSliceMs = Math.max(entry.maxSliceMs, sliceMs)
+    }
+    if (sliceMs > SLOW_STEP_MS) logger.warn?.(`[otter-index] slow step ${name}: ${Math.round(sliceMs)} ms without yielding`)
+  }
+  function track(name) {
+    const leave = enterBackgroundStage(`otter:${name}`)
+    const started = performance.now()
+    let resumed = started
+    let maxSlice = 0
+    return {
+      async pause() {
+        maxSlice = Math.max(maxSlice, performance.now() - resumed)
+        await sleep(0)
+        if (stopping) throw stopped()
+        // Lists show a reconcile's progress: the read side hears of new generations a few times a second.
+        if (performance.now() - announcedAt > 250) {
+          announcedAt = performance.now()
+          announce()
+        }
+        resumed = performance.now()
+      },
+      // An awaited read came back: the wait was not time on the event loop.
+      waited() { resumed = performance.now() },
+      done() {
+        maxSlice = Math.max(maxSlice, performance.now() - resumed)
+        leave()
+        note(name, performance.now() - started, maxSlice)
+      },
+    }
+  }
+  function syncStep(name, action) {
+    const phase = track(name)
+    try { return action() } finally { phase.done() }
+  }
+  // Drives a generator, giving the event loop back after each RECOMPUTE_SLICE_MS of steps.
+  async function sliced(name, steps) {
+    const phase = track(name)
+    try {
+      let sliceStart = performance.now()
+      for (;;) {
+        const step = steps.next()
+        if (step.done) return step.value
+        if (performance.now() - sliceStart < RECOMPUTE_SLICE_MS) continue
+        await phase.pause()
+        sliceStart = performance.now()
+      }
+    } finally {
+      steps.return?.()
+      phase.done()
+    }
+  }
+
+  // Entry files change only with a deployment, which restarts the process: read and built once, in slices.
+  async function matchEntries() {
+    if (!entries) {
+      const phase = track('read-entries')
+      try {
+        entries = await readMatchEntriesAsync(rootDir, { pause: phase.pause, sliceMs: RECOMPUTE_SLICE_MS, waited: phase.waited })
+      } finally { phase.done() }
+    }
+    matcherVersion ??= syncStep('matcher-version', () => matcherVersionFor(entries))
+    return entries
+  }
+  async function strayLemmatizer(all) {
+    if (!lemmatize) {
+      const phase = track('build-lemmatizer')
+      try { lemmatize = await createStrayLemmatizerAsync(all, { pause: phase.pause, waited: phase.waited }) } finally { phase.done() }
+    }
+    return lemmatize
+  }
+
+  // Time-sliced: never holds the event loop much past RECOMPUTE_SLICE_MS (one page of rows, or one entry's write).
+  const recomputeInChunks = (target, ids) => sliced('recompute', target.recomputeStatsSteps(ids))
+
+  const walBytes = () => {
+    try { return statSync(`${filePath}-wal`).size } catch { return 0 }
+  }
+  const mb = bytes => Math.round(bytes / 1024 / 1024 * 10) / 10
+  let incompleteRuns = 0
+  // After every reconcile, on this connection (in the writer worker, so off the server's event loop): a PASSIVE
+  // checkpoint, one log line with the WAL size, and a TRUNCATE when the WAL would otherwise keep growing.
+  function checkpoint(target) {
+    const before = walBytes()
+    let result = null
+    let failure = null
+    const started = performance.now()
+    try { result = target.db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get() } catch (error) { failure = error }
+    const ms = Math.round(performance.now() - started)
+    const incomplete = result && result.log > result.checkpointed
+    incompleteRuns = incomplete ? incompleteRuns + 1 : 0
+    logger.info?.(`[otter-index] wal ${mb(before)} MB, checkpoint ${failure ? `failed: ${failure.message}`
+      : `${result.checkpointed}/${result.log} frames in ${ms} ms`}`)
+    // A read connection that keeps an old snapshot open stops the copy at its frame.
+    if (incomplete) logger.warn?.(`[otter-index] checkpoint incomplete: ${result.checkpointed} of ${result.log} frames copied; a read connection holds an old snapshot (${incompleteRuns} in a row)`)
+    const reasons = [failure && 'checkpoint failed', before > walAlertBytes && `WAL ${mb(before)} MB > ${mb(walAlertBytes)} MB`,
+      incompleteRuns >= INCOMPLETE_CHECKPOINTS_ALERT && `${incompleteRuns} incomplete checkpoints`].filter(Boolean)
+    // The alert watcher pushes the condition while it is set: it stays until a round's checkpoint is clean.
+    if (!reasons.length) {
+      onCondition('otter-wal', null)
+      return
+    }
+    onCondition('otter-wal', { text: `词典库 WAL：${[failure && 'checkpoint 失败', before > walAlertBytes && `${mb(before)} MB（线 ${mb(walAlertBytes)} MB）`,
+      incompleteRuns >= INCOMPLETE_CHECKPOINTS_ALERT && `连续 ${incompleteRuns} 次没拷完（有读连接拿着旧快照）`].filter(Boolean).join('，')}；服务在跑 TRUNCATE 兜底` })
+    logger.warn?.(`[otter-index] ALERT otter WAL: ${reasons.join(', ')}; running a TRUNCATE checkpoint`)
+    try {
+      const strongStarted = performance.now()
+      const strong = target.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get()
+      logger.info?.(`[otter-index] TRUNCATE checkpoint ${strong.checkpointed}/${strong.log} frames, busy ${strong.busy}, in ${Math.round(performance.now() - strongStarted)} ms; wal now ${mb(walBytes())} MB`)
+      if (!strong.busy) incompleteRuns = 0
+      else logger.warn?.('[otter-index] ALERT otter WAL: TRUNCATE checkpoint was blocked by a reader; next reconcile tries again')
+    } catch (error) {
+      logger.warn?.(`[otter-index] ALERT otter WAL: TRUNCATE checkpoint failed: ${error.message}`)
+    }
+  }
+
+  async function reconcile(options) {
+    if (stopping) return { skipped: 'stopping' }
+    checkedAt = -Infinity
+    const target = syncStep('open', current)
+    if (!target) return { skipped: disabled ? 'disabled' : 'not-ready' }
+    phases = {}
+    const started = performance.now()
+    let result = null
+    try {
+      result = await reconcileWith(target, options)
+      return result
+    } finally {
+      const total = performance.now() - started
+      const worst = Math.max(0, ...Object.values(phases).map(phase => phase.maxSliceMs))
+      if (result?.indexed || result?.removed || result?.failed || worst > 50) {
+        const summary = Object.fromEntries(Object.entries(phases).filter(([, phase]) => phase.ms >= 1)
+          .map(([name, phase]) => [name, { ms: Math.round(phase.ms), maxSliceMs: Math.round(phase.maxSliceMs) }]))
+        logger.info?.(`[otter-index] reconcile ${Math.round(total)} ms, longest slice ${Math.round(worst)} ms ${JSON.stringify(summary)}`)
+      }
+      phases = null
+      // The WAL starts over (and is cut back to journal_size_limit) once it is copied.
+      if (index && !stopping) checkpoint(index)
+      announce()
+    }
+  }
+
+  async function reconcileWith(target, { only = null } = {}) {
+    const all = await matchEntries()
+    if (target.meta('matcher_version') !== matcherVersion) {
+      await sliced('sync-entries', target.syncEntriesSteps(all))
+      target.setMeta('matcher_version', matcherVersion)
+    }
+    const excluded = readScopeExclusions(rootDir)
+    const refs = syncStep('list-publications', () => listCurrentPublications(openDatabase)).filter(ref => !excluded.has(ref.paper_id))
+    const live = new Set(refs.map(ref => ref.paper_id))
+    const indexed = syncStep('indexed-papers', () => target.indexedPapers())
+    const removed = [...indexed.keys()].filter(id => !live.has(id) && (!only || only.has(id)))
+    // List indexes a file from before them still lacks, before any write here (seconds on a big file: this
+    // thread is the writer's own, sense writes wait in their queue meanwhile).
+    const pending = target.pendingIndexes()
+    if (pending.length) {
+      buildingIndexes = true
+      const started = Date.now()
+      try { syncStep('build-indexes', () => { for (const sql of pending) target.db.exec(sql) }) } finally { buildingIndexes = false }
+      target.indexesBuilt()
+      logger.info?.(`[otter-index] built ${pending.length} list indexes in ${Date.now() - started} ms`)
+    }
+    // Catch up on counts a restart or an error left behind.
+    await recomputeInChunks(target, target.dirtyEntryIds())
+    for (const paperId of removed) await sliced('remove-paper', target.removePaperSteps(paperId, { recompute: false }))
+    const todo = refs.filter(ref => {
+      if (only && !only.has(ref.paper_id)) return false
+      const have = indexed.get(ref.paper_id)
+      const same = have && have.versionName === ref.version_name && have.publicationDigest === ref.publication_digest
+        && have.matcherVersion === matcherVersion
+      if (same && have.status === 'failed') {
+        // A failed paper is retried at most once an hour until its version changes.
+        const key = `${ref.paper_id}@${ref.version_name}@${ref.publication_digest}`
+        if (Date.now() - (failedAt.get(key) ?? 0) < 60 * 60_000) return false
+        failedAt.set(key, Date.now())
+        return true
+      }
+      return !same || have.visibility !== ref.visibility
+    })
+    const bulk = todo.length > BULK_THRESHOLD
+    if (todo.length) {
+      match ??= await sliced('build-matcher', createIndexMatcherSteps(all))
+      await strayLemmatizer(all)
+    }
+    const result = { indexed: 0, removed: removed.length, failed: 0, skipped: 0 }
+    for (const ref of todo) {
+      try {
+        const load = track('load-paper')
+        const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref).finally(() => load.done())
+        if (!paper) { result.skipped++; continue }
+        // Matching yields, so the publication is checked again right before the write; a changed paper is
+        // left to the reconcile its publish already scheduled.
+        // A failed recheck is not a reason to drop a valid paper's rows: write, the next reconcile corrects.
+        const stillCurrent = () => {
+          try {
+            return listCurrentPublications(openDatabase).some(row => row.paper_id === ref.paper_id
+              && row.version_name === ref.version_name && row.publication_digest === ref.publication_digest
+              && row.visibility === ref.visibility)
+          } catch { return true }
+        }
+        // Strays get their lemma while the paper is matched, so fillStrayLemmas has nothing left for them.
+        const phase = track('index-paper')
+        const written = await indexPaperSliced(target, paper, { match, matcherVersion, lemmatize, pause: phase.pause,
+          sliceMs: RECOMPUTE_SLICE_MS, stillCurrent }).finally(() => phase.done())
+        if (!written) { result.skipped++; again = true; continue }
+        result.indexed++
+      } catch (error) {
+        if (error.code === 'OTTER_WRITER_STOPPING') throw error
+        result.failed++
+        failedAt.set(`${ref.paper_id}@${ref.version_name}@${ref.publication_digest}`, Date.now())
+        logger.warn?.(`[otter-index] ${ref.paper_id} ${ref.version_name}: ${error.message}`)
+      }
+      if (!bulk) await recomputeInChunks(target, target.dirtyEntryIds())
+      await sleep(pauseMs)
+    }
+    if (!bulk) await recomputeInChunks(target, target.dirtyEntryIds())
+    // A new year or a new counting rule (OTTER_STATS_VERSION) recomputes every entry, in chunks.
+    const yearChanged = Number(target.meta('stats_from_year')) !== target.recentFrom()
+    const rulesChanged = target.meta('stats_version') !== OTTER_STATS_VERSION
+    if (bulk || yearChanged || rulesChanged) {
+      await recomputeInChunks(target, target.statEntryIds())
+      // Entries a concurrent write interrupted were left dirty: redo them before the lists switch to the flags.
+      await recomputeInChunks(target, target.dirtyEntryIds())
+      if (!target.dirtyEntryIds().length) {
+        target.setMeta('stats_from_year', target.recentFrom())
+        target.setMeta('stats_version', OTTER_STATS_VERSION)
+      }
+    }
+    try {
+      // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形（新卷的游离词进库时已带原形）。都分片写。
+      extraDoc ??= syncStep('read-extra-entries', readExtraEntries)
+      const extra = await sliced('sync-extra-entries', syncExtraEntriesSteps(target, extraDoc))
+      if (extra.written) logger.info?.(`[otter-index] extra entries ${extra.written}`)
+      await sliced('fill-stray-lemmas', fillStrayLemmasSteps(target, await strayLemmatizer(all)))
+    } catch (error) {
+      if (error.code === 'OTTER_WRITER_STOPPING') throw error
+      logger.warn?.(`[otter-index] extra entries: ${error.message}`)
+    }
+    if (result.indexed || result.removed || result.failed) logger.info?.(`[otter-index] ${JSON.stringify(result)}`)
+    return result
+  }
+
+  function run(options) {
+    if (running) {
+      again = true
+      return running
+    }
+    running = reconcile(options)
+      .catch(error => {
+        if (error.code === 'OTTER_WRITER_STOPPING') return { stopped: true }
+        logger.warn?.(`[otter-index] reconcile failed: ${error.message}`)
+        return { error: error.message }
+      })
+      .finally(() => {
+        running = null
+        if (again && !stopping) {
+          again = false
+          schedule(1000)
+        }
+      })
+    return running
+  }
+
+  function schedule(delayMs = 5000) {
+    if (disabled || stopping) return
+    clearTimeout(timer)
+    timer = setTimeout(() => run(), delayMs)
+    timer.unref?.()
+  }
+
+  // A sense write waits until no paper transaction is open and no index is being built (the reconcile gives the
+  // thread back between its steps), then runs whole. The caller gets the generation it committed.
+  async function writeSenseAnnotations(rows, options) {
+    for (;;) {
+      if (stopping) throw stopped()
+      const target = current()
+      if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+      if (!buildingIndexes && !target.writeOpen()) {
+        const result = target.writeSenseAnnotations(rows, options)
+        announce()
+        return { ...result, generation: target.generation }
+      }
+      await sleep(5)
+    }
+  }
+
+  return {
+    schedule,
+    reconcile: run,
+    writeSenseAnnotations,
+    // The generation the read side should key its caches on (null before the file is open).
+    generation() { return current()?.generation ?? null },
+    memory() {
+      const heap = v8.getHeapStatistics()
+      return { usedHeapMb: Math.round(heap.used_heap_size / 1048576), totalHeapMb: Math.round(heap.total_heap_size / 1048576),
+        externalMb: Math.round(process.memoryUsage().external / 1048576) }
+    },
+    start({ firstDelayMs = 60_000 } = {}) {
+      if (disabled) return
+      schedule(firstDelayMs)
+      interval = setInterval(() => run(), intervalMs)
+      interval.unref?.()
+    },
+    // Ends the running reconcile at its next step (rolling back an open paper transaction), then closes.
+    async stop() {
+      stopping = true
+      clearTimeout(timer)
+      clearInterval(interval)
+      await running
+      index?.close()
+      index = null
+      onCondition('otter-wal', null)
+    },
+  }
+}

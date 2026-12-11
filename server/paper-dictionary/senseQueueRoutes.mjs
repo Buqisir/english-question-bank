@@ -67,7 +67,7 @@ export function createSenseQueueRoutes({ rootDir }) {
         context.sendJson(response, 400, { error: error.message || '请求不对' })
         return
       }
-      context.sendJson(response, 200, { ok: true, ...writeSenseRows(index, load().entries, body) })
+      context.sendJson(response, 200, { ok: true, ...(await writeSenseRows(index, load().entries, body)) })
     })),
   ]
 }
