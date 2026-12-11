@@ -91,7 +91,7 @@ function sentenceFocusTop(row: HTMLElement, height: number) {
 const noSentences: ListeningSentence[] = []
 
 export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children,
-  precision = false, connected: connectedMarks, cues = false, renderLookup }: {
+  precision = false, connected: connectedMarks, cues = false, renderLookup, onLookupWord }: {
   sentences?: ListeningSentence[]
   /** Per sentence, its text cut into question-mark runs (shared/analysis/questionMarks.mjs). */
   marks?: QuestionMarkSegment[][]
@@ -108,6 +108,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   cues?: boolean
   /** 逐句录音稿里选词查词（词典点词线程的 useTextWordLookup）；host 是逐句录音稿的滚动容器。 */
   renderLookup?: (host: RefObject<HTMLElement | null>) => ReactNode
+  /** 连读说明行里的「查这个词」：点在带连读标记的词上只出说明，查词由这个键打开（点词查词给 open(word)）。 */
+  onLookupWord?: (word: string) => void
 }) {
   const [current, setCurrent] = useState(-1)
   const { controller, state: playback } = useSentencePlayback(audio, sentences)
@@ -395,7 +397,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       <h6>录音稿{precision && <TranscriptMarksInfo sentences={sentences.map(sentence => sentence.en)} runs={marks}
         connected={connected} cues={cues} />}</h6>
       {hasConnected && connectedMarks && (markHit && connected
-        ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)} />
+        ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)}
+          onLookup={onLookupWord} />
         : <ConnectedSpeechLegend marks={connectedMarks} shown={layerShown} onShownChange={(shown) => { setLayerShown(shown); setMarkHit(null) }} />)}
       {error && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
       <div className="listening-follow-lines" ref={list} tabIndex={0} role="region" aria-label="逐句录音稿"
