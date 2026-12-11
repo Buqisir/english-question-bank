@@ -220,8 +220,12 @@ export function createOtterIndexService({
     const rulesChanged = target.meta('stats_version') !== OTTER_STATS_VERSION
     if (bulk || yearChanged || rulesChanged) {
       await recomputeInChunks(target, target.statEntryIds())
-      target.setMeta('stats_from_year', target.recentFrom())
-      target.setMeta('stats_version', OTTER_STATS_VERSION)
+      // Entries a concurrent write interrupted were left dirty: redo them before the lists switch to the flags.
+      await recomputeInChunks(target, target.dirtyEntryIds())
+      if (!target.dirtyEntryIds().length) {
+        target.setMeta('stats_from_year', target.recentFrom())
+        target.setMeta('stats_version', OTTER_STATS_VERSION)
+      }
     }
     try {
       // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形，新卷的下一轮就补上。
