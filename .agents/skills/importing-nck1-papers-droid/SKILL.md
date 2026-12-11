@@ -36,6 +36,10 @@ there only for papers inside a current Owner batch authorization.
    window boundary: `fast-import.mjs asr-extra <id> --start … --end … --tag …`, then
    resume that worker with the new evidence paths. Judge the boundary as described
    in Rules; do not leave it to the Owner.
+   Since BUB-478 (2026-12-11) a printed line wrap is no longer a sentence boundary. An
+   unsealed candidate imported before that, with wraps in its transcript, stops at the
+   round-2 listening prompt or reports `sentences must match the program alignment`.
+   That is expected: rerun its listening round; stored translations follow their ranges.
 4. Complete the required [lecture writing and dual review](../../../docs/import/agent-contract.md#当前公共卷增量与消费者)
    for each new real exam (Owner 2026-12-04 定). Run `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets and
    the printed writing-reference outline.
