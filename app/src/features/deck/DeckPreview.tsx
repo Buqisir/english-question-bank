@@ -37,7 +37,7 @@ export default function DeckPreview({ recipe, shellNav, onBack }: DeckPreviewPro
 
   return (
     <div className="app-shell deck-page">
-      <AppTopbar {...shellNav} variant="sub" pageTitle={recipe.title} onBack={onBack} />
+      <AppTopbar {...shellNav} variant="sub" pageTitle={recipe.title} onBack={onBack} pageWidth="standard" />
       <main className="deck-preview">
         <h1 className="visually-hidden">{recipe.title}</h1>
         <Notice kind="info">请在电脑上编辑</Notice>
