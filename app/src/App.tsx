@@ -60,6 +60,8 @@ const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
+// 教材单元（BUB-385）：只对 staff 开，按需加载。
+const TextbookUnitsPage = lazy(() => import('./features/textbook-units/TextbookUnitsPage.tsx').then(module => ({ default: module.TextbookUnitsPage })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
 import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
 // 整卷页按需加载（BUB-332）：直接打开整卷页时 main.tsx 先把代码块拿好，这里当场渲染；从首页点进去时等代码块到了再画。
@@ -99,6 +101,7 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     setId: params.get('setId'),
     meaningRecallSetId: params.get('meaningRecallSetId'),
     programId: params.get('programId'),
+    unit: params.get('unit'),
   }
 }
 
@@ -106,6 +109,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
   // 'mistakes' 即 MISTAKES_VIEW；case 写字面量，C8 合同检查按字面量读这段 switch。
   switch (route.view) {
     case 'admin': return isOwnerView ? route.view : null
+    case 'textbook': return isOwnerView ? route.view : null
     case 'paper-browse': return route.paperId ? route.view : null
     case 'paper-vocabulary': return route.paperId ? route.view : null
     case 'detail': return route.groupId ? route.view : null
@@ -266,6 +270,7 @@ function App() {
       ...(view !== 'listening-notebook' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
+      ...(view !== 'textbook' && { unit: null, part: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1530,6 +1535,22 @@ function App() {
     )
   }
 
+  if (view === 'textbook') {
+    return (
+      <div className="app-shell">
+        <AppTopbar {...shellNav} variant="sub" pageTitle="教材单元" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
+        <main {...pageColumnProps('standard')}>
+          <Suspense fallback={routeFallback}>
+            <TextbookUnitsPage unitKey={route.unit} onNavigate={unitKey => {
+              navigate('textbook', { unit: unitKey, part: null })
+              window.scrollTo(0, 0)
+            }} />
+          </Suspense>
+        </main>
+      </div>
+    )
+  }
+
   if (view === 'word-frequency') {
     return (
       <div className="app-shell">
@@ -1647,6 +1668,7 @@ function App() {
                 onRetryData={retryQuestionGroups}
                 browseActive={browseRouteActive}
                 onEnterBrowse={enterBrowse}
+                onOpenTextbook={isOwnerView ? () => navigate('textbook', { unit: null }) : undefined}
                 onExitBrowse={exitBrowse}
                 recentlyOpened={recentlyOpened}
                 currentDraftPaperId={currentDraftPaperId}
