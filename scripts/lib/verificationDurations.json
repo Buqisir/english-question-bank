@@ -251,5 +251,7 @@
   "scripts/verify-vocabulary-notebook.mjs": 1,
   "server/import-ops/reviewFileParts.test.mjs": 6.2,
   "server/paper-import/nck1FigureOptions.test.mjs": 0.3,
-  "server/paper-import/nck1ListeningBroadcast.test.mjs": 0.4
+  "server/paper-import/nck1ListeningBroadcast.test.mjs": 0.4,
+  "scripts/verify-deck-browser.mjs": 90,
+  "scripts/verify-deck.mjs": 2
 }

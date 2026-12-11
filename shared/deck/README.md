@@ -32,7 +32,8 @@
 
 - 中英混排按字符切 run：英文、数字、半角标点用 Times New Roman，中文和全角标点用微软雅黑；测量用同一份切分。
   表格格子例外：导出器把格子文字压成纯文本，一格只能一种字体（按列定，英文列 Times）。
-- 讲评文字里的段落记号 `[[paragraphId]]`、`[[paragraphId|原文词]]` 换成「第 N 段」「第 N 段首句」，不会印到页上和备注里
+- 段落位置和讲评册同一套（shared/analysis/passagePlace.mjs，从讲评册搬来）：标题、小标题不算段，分节文章用小标题。
+- 讲评文字里的段落记号 `[[paragraphId]]`、`[[paragraphId|原文词]]` 换成段落位置（再加「首句」等），不会印到页上和备注里
   （用 server/paper-import-ai/readingLocate.mjs 的 PARAGRAPH_TOKEN 和分句，和讲评册一致）。
 - 原卷划线、加粗：资产的段落是纯文字，划线只在规范卷投影（canonicalGroup）里有；调用方给了才画。
   整段是图表记号 `[表:…]` / `[图:…]` 时印「〔表格：见原卷〕」「〔图：见原卷〕」。

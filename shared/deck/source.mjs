@@ -2,6 +2,7 @@
 import { sha256 } from '../paper-canonical/stable.mjs'
 import { normalizeContentText, questionFingerprint } from '../content-fingerprint/fingerprint.mjs'
 import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
+import { passagePlace } from '../analysis/passagePlace.mjs'
 // 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
 import { PARAGRAPH_TOKEN, passageSentences, sentenceOfWords } from '../../server/paper-import-ai/readingLocate.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
@@ -22,8 +23,8 @@ const clean = value => text(value).replace(/\s+/gu, ' ').trim()
 
 /**
  * 讲评文字（讲解、错项说明、段落大意、语法讲解）里的段落记号换成学生看得懂的位置：
- * [[paragraphId]] → 「第 3 段」，[[paragraphId|原文词]] → 「第 3 段首句 / 末句 / 第 M 句」（句子由程序数，和讲评册一致）；
- * 认不出的段落写「原文」，残留的 [[ ]] 去掉。课件里段落一律按出现顺序编号（和原文页、依据框一致）。
+ * [[paragraphId]] → 段落位置（「第 3 段」、分节文章的小标题、「标题」），[[paragraphId|原文词]] 再加「首句 / 末句 / 第 M 句」；
+ * 位置和分句都和讲评册一致（shared/analysis/passagePlace.mjs、readingLocate.mjs）。认不出的段落写「原文」，残留的 [[ ]] 去掉。
  */
 export function deckProseResolver(paragraphs) {
   const byId = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph]))
@@ -32,13 +33,14 @@ export function deckProseResolver(paragraphs) {
     if (!source) return ''
     return source.replace(PARAGRAPH_TOKEN, (_token, id, words) => {
       const paragraph = byId.get(id)
-      if (!paragraph) return '原文'
-      const place = `第 ${paragraph.no} 段`
+      if (!paragraph?.place) return '原文'
+      const place = paragraph.place
       if (words === undefined) return place
       const count = passageSentences(paragraph.text).length
       const index = sentenceOfWords(paragraph.text, words)
       if (count < 2 || index < 0) return place
-      return `${place}${index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`}`
+      const sentence = index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`
+      return /段$/u.test(place) ? `${place}${sentence}` : `${place} ${sentence}`
     }).replace(/\[\[|\]\]/gu, '').replace(/\s+/gu, ' ').trim()
   }
 }
@@ -99,7 +101,7 @@ function wordCount(paragraphs) {
 }
 
 function readingQuestions(asset, group, paragraphs, analysis, prose) {
-  const paragraphNo = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.no]))
+  const byId = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph]))
   const analyses = isObject(analysis?.questions) ? analysis.questions : {}
   return (group.questionIds ?? []).map(questionId => {
     const question = asset.content.questions[questionId]
@@ -116,8 +118,8 @@ function readingQuestions(asset, group, paragraphs, analysis, prose) {
     const evidenceList = Array.isArray(correct?.evidence) ? correct.evidence : []
     const evidence = [...evidenceList]
       .sort((x, y) => (y?.role === 'primary') - (x?.role === 'primary'))
-      .map(entry => ({ paragraphNo: paragraphNo.get(entry?.paragraphId), quote: clean(entry?.quote) }))
-      .filter(entry => entry.paragraphNo && entry.quote)
+      .map(entry => ({ paragraphId: entry?.paragraphId, place: byId.get(entry?.paragraphId)?.place, quote: clean(entry?.quote) }))
+      .filter(entry => entry.place && entry.quote)
     const traps = optionAnalysis
       .filter(entry => entry?.status && entry.status !== 'correct' && isObject(entry.trap))
       .map(entry => ({
@@ -216,7 +218,8 @@ export function deckSourceFromPaper(input) {
   const paragraphs = (group.passage?.paragraphs ?? [])
     .map(paragraph => ({ id: paragraph.paragraphId, text: figurePlaceholder(clean(paragraph.text)) }))
     .filter(paragraph => paragraph.text)
-    .map((paragraph, index) => ({ ...paragraph, no: index + 1 }))
+    // place：和讲评册一样的段落位置（标题、小标题不算段）；算不出时写「原文」。
+    .map((paragraph, index) => ({ ...paragraph, no: index + 1, place: passagePlace(group, paragraph.id) || '原文' }))
   // 版本不认识或取不到时当作没有讲评（只出原文、题目、空和答案），不抛错。
   const reading = kind === 'reading' && READING_ANALYSIS_VERSIONS.has(input.readingAnalysis?.schemaVersion) ? input.readingAnalysis : null
   const grammar = kind === 'grammar-fill' && GRAMMAR_ANALYSIS_VERSIONS.has(input.grammarFillAnalysis?.schemaVersion) ? input.grammarFillAnalysis : null
@@ -227,10 +230,10 @@ export function deckSourceFromPaper(input) {
   const groupAnalysis = (reading ?? grammar)?.groups?.[groupId]
   const numbers = kind === 'reading' ? questions.map(question => question.no)
     : (group.questionIds ?? []).map(id => asset.content.questions[id]?.questionNo).filter(Number.isInteger)
-  const paragraphNo = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.no]))
+  const placeOf = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.place]))
   const structure = (Array.isArray(groupAnalysis?.discourseStructure?.paragraphs) ? groupAnalysis.discourseStructure.paragraphs : [])
     .map((entry, index) => ({
-      paragraphNo: paragraphNo.get(entry?.paragraphId) ?? index + 1,
+      place: placeOf.get(entry?.paragraphId) ?? `第 ${index + 1} 段`,
       summary: prose(entry?.summary),
       function: prose(entry?.function) || null,
     }))
@@ -246,9 +249,9 @@ export function deckSourceFromPaper(input) {
     wordCount: wordCount(paragraphs),
     overview: prose(groupAnalysis?.overview) || null,
     paragraphs: paragraphs.map(paragraph => {
-      if (kind === 'grammar-fill') return { id: paragraph.id, no: paragraph.no, text: paragraph.text.replace(BLANK_MARK, (_m, n) => ` ___${n}___ `).replace(/\s+/gu, ' ').trim() }
+      if (kind === 'grammar-fill') return { id: paragraph.id, no: paragraph.no, place: paragraph.place, text: paragraph.text.replace(BLANK_MARK, (_m, n) => ` ___${n}___ `).replace(/\s+/gu, ' ').trim() }
       const runs = markedRuns(paragraph, nodesById)
-      return { id: paragraph.id, no: paragraph.no, text: paragraph.text, ...(runs ? { runs } : {}) }
+      return { id: paragraph.id, no: paragraph.no, place: paragraph.place, text: paragraph.text, ...(runs ? { runs } : {}) }
     }),
     structure,
     questions,
