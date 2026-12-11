@@ -45,8 +45,9 @@ export async function createStrayLemmatizerAsync(matchEntries, { pause = () => n
 function lemmatizerOf(classify, matchEntries) {
   return fold => {
     const result = classify(fold)
-    if (result.kind === 'rootOfListed') return matchEntries.get(result.base)?.headword.toLowerCase() ?? fold
-    return result.kind === 'offList' ? result.lemma || fold : fold
+    // 看覆盖归类：短语写法（phraseForm）的原形照旧，和没有短语词条时一样。
+    if (result.coverage === 'rootOfListed') return matchEntries.get(result.coverageBase)?.headword.toLowerCase() ?? fold
+    return result.coverage === 'offList' ? result.lemma || fold : fold
   }
 }
 

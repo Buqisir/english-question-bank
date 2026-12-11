@@ -9,8 +9,9 @@
 //   kind: 'contraction' 缩写或所有格 | 'inflection' 课标词的屈折形 |
 //         'derivation' 派生 | 'rootOfListed' 课标只列了派生词的词根（arrange ← arrangement）|
 //         'compound' 合成 | 'phraseForm' 短语词条的单词写法（laughingstock、cutting-edge、back-and-forth）| 'offList' 超纲
-//   phraseForm 有词条（base/entryId 是那条短语），不出 x: 词条、不当游离词，但不等于课标内：
-//   算不算超纲看那条短语自己的 lists（空就算超纲，和只有教材标记的 beg 一个口径）。
+//   phraseForm 只表示「这个写法有短语词条，可以指过去，不出 x: 词条」（base/entryId 是那条短语），不管算不算超纲。
+//   coverage / coverageBase：覆盖归类，去掉短语这层后分类器原来的 kind / base（warm-up 是 compound，laughingstock 是 offList）。
+//   算覆盖率、超纲、原形都只看这两个字段；不是 phraseForm 时它们就等于 kind / base。（2026-12-11 规划线程定）
 //   base: 能挂到的课标词条 entryId；offList 时为 null。
 //   entryId: offList 时为 'x:<lemma>'，否则同 base。专名（人名、地名）这里分不出来，由调用方按大写比例另判。
 
@@ -214,8 +215,13 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 
   return function classify(fold) {
     const word = String(fold ?? '').toLowerCase().replace(/’/gu, "'")
+    const core = classifyCore(word)
+    const covered = { ...core, coverage: core.kind, coverageBase: core.base }
     const phrase = phraseOf(word)
-    if (phrase) return { kind: 'phraseForm', lemma: word, base: phrase, entryId: phrase }
+    return phrase ? { ...covered, kind: 'phraseForm', base: phrase, entryId: phrase } : covered
+  }
+
+  function classifyCore(word) {
     const clitic = CLITIC.exec(word)
     if (clitic) {
       const base = knownBase(clitic[1]) ?? derive(clitic[1])
@@ -304,13 +310,14 @@ export function knownWordForms(entries, isStandardForm = () => true, lists = KNO
       if (!known.has(form.toLowerCase())) known.set(form.toLowerCase(), entry.entryId)
     }
   }
-  // 短语写法另放，分类器归 phraseForm；连字符写法（laughing-stock、back-and-forth）只对照短语词头和变体，
-  // 不对照屈折词形（免得 grown-up 挂到 grow up）。
+  // 短语写法另放，分类器归 phraseForm；连字符写法（laughing-stock、warm-up）只对照短语词头和变体的原形，
+  // 去掉占位（warm (sb/sth) up → warm up），不对照屈折词形（免得 grown-up 挂 grow up、made-up 挂 make up）。
   const spaced = new Map()
+  const PLACEHOLDER = /\([^)]*\)|\b(?:sb|sth|sb's|sth's|one's|oneself)\b/gu
   for (const entry of entries.values()) {
     if (entry.kind !== 'phrase' || entry.headword.includes('…')) continue
     for (const form of [entry.headword, ...(entry.variants ?? [])]) {
-      const key = form.toLowerCase()
+      const key = form.toLowerCase().replace(PLACEHOLDER, ' ').replace(/\s+/gu, ' ').trim()
       if (/\s/u.test(key) && !spaced.has(key)) spaced.set(key, entry.entryId)
     }
   }

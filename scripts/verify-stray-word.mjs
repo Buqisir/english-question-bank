@@ -47,7 +47,7 @@ assert.equal(classify('clothing').kind, 'offList')
     .filter(result => result.kind === 'rootOfListed').map(result => `${result.lemma} ${result.base}`))].sort()
   assert.deepEqual(hits, reviewed, 'rootOfListed hits changed; review them and update root-of-listed.txt or FALSE_ROOTS')
 }
-assert.deepEqual(classify('Revenues'), { kind: 'offList', lemma: 'revenue', base: null, entryId: 'x:revenue' })
+assert.deepEqual(classify('Revenues'), { kind: 'offList', lemma: 'revenue', base: null, entryId: 'x:revenue', coverage: 'offList', coverageBase: null })
 // 义教词表标记算已知；只有教材标记的词条不算。
 {
   const fake = new Map([
@@ -81,13 +81,19 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   const phraseWords = [...phraseWordForms(readMatchEntries(rootDir)).keys()]
   assert.ok(phraseWords.includes('laughingstock') && !phraseWords.includes("there's"), 'phrase word forms')
   assert.deepEqual(phraseWords.filter(word => Object.hasOwn(doc.entries, `x:${word}`)), [], 'a phrase written as one word gets no x: entry')
-  // 有短语词条 ≠ 课标内：单列 phraseForm，不并进 known（算不算超纲看短语自己的 lists）。
+  // phraseForm 只表示有短语词条可指；覆盖归类（coverage）保留去掉短语这层后的原判断，覆盖率只看它。
   assert.ok(!knownWordForms(readMatchEntries(rootDir), isStandardSearchForm).has('laughingstock'), 'phrase forms stay out of known')
   for (const [word, entryId] of [['laughingstock', 'w:laughing-stock'], ['laughingstocks', 'w:laughing-stock'],
     ['cutting-edge', 'w:cutting-edge'], ['laughing-stock', 'w:laughing-stock'], ['back-and-forth', 'w:back-and-forth']]) {
-    assert.deepEqual(classify(word), { kind: 'phraseForm', lemma: word, base: entryId, entryId }, word)
+    const result = classify(word)
+    assert.equal(result.kind, 'phraseForm', word)
+    assert.equal(result.entryId, entryId, word)
   }
-  assert.notEqual(classify('grown-up').kind, 'phraseForm', 'hyphen forms match phrase headwords only, not inflected forms')
+  assert.equal(classify('warm-up').coverage, 'compound', 'warm-up: phrase form, still known for coverage')
+  assert.equal(classify('warm-up').kind, 'phraseForm')
+  assert.equal(classify('laughingstock').coverage, 'offList', 'laughingstock: phrase form, off-syllabus for coverage')
+  assert.equal(classify('abandon').coverage, classify('abandon').kind, 'coverage equals kind outside phrase forms')
+  for (const word of ['grown-up', 'made-up', 'worn-out']) assert.notEqual(classify(word).kind, 'phraseForm', `${word}: hyphen forms match phrase headwords and variants only, not inflected forms`)
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-stray-'))
   try {
     const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
