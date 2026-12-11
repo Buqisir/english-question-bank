@@ -1367,10 +1367,7 @@ function App() {
   const shellNav: AppTopbarNav = {
     user: currentUser,
     onLogout: handleLogout,
-    onOpenVocabularyReview: openVocabularyReview,
-    onOpenVocabularyNotebook: () => openVocabularyNotebook(null),
     onOpenMySpace: openMySpace,
-    onOpenListeningNotebooks: notebookUserId ? openListeningNotebooks : undefined,
     onOpenDictionary: openDictionary,
     onOpenOpsReview: canOpenOpsReview ? openOpsReview : undefined,
   }
@@ -1416,7 +1413,7 @@ function App() {
           onOpenVocabularyDictationWorkbench={openVocabularyDictationWorkbench}
           onVocabularySetRouteChange={(setId) => setRoute((current) => ({ ...current, setId }))}
           requestedSetId={route.setId}
-          shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
+          shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
         />
       </Suspense>
     )
@@ -1448,7 +1445,7 @@ function App() {
           key={route.setId ?? 'missing-set'}
           setId={route.setId ?? ''}
           onBackToSet={() => vocabularyPracticeOnBackToSet(route.setId ?? '')}
-          shellNav={{ ...shellNav, onOpenVocabularyReview: undefined, currentNav: 'vocabulary-review' }}
+          shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
         />
       </Suspense>
     )
@@ -1507,10 +1504,9 @@ function App() {
           onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
           shellNav={{
             ...shellNav,
-            // PDF 文件柜和听力题本是个人空间首页的子页：顶栏「个人空间」回首页（顶栏返回键全站固定是「返回找题」）。
+            // PDF 文件柜、草稿卷列表和听力题本是个人空间首页的子页：顶栏「个人空间」点亮（在这一区里）并回首页。
             onOpenMySpace: openMySpace,
-            onOpenListeningNotebooks: listeningActive ? undefined : shellNav.onOpenListeningNotebooks,
-            currentNav: listeningActive ? 'listening-notebooks' : 'my-space',
+            currentNav: listeningActive ? 'listening-notebooks' : 'my-space-section',
           }}
           notebookUser={notebookUserId}
           showNotebooks={route.spaceSection === 'listening-notebooks'}
@@ -1669,10 +1665,7 @@ function App() {
         variant="home"
         user={currentUser}
         onLogout={handleLogout}
-        onOpenVocabularyNotebook={() => openVocabularyNotebook(null)}
-        onOpenVocabularyReview={openVocabularyReview}
         onOpenMySpace={openMySpace}
-        onOpenListeningNotebooks={shellNav.onOpenListeningNotebooks}
         onOpenDictionary={shellNav.onOpenDictionary}
         onOpenOpsReview={shellNav.onOpenOpsReview}
         showAdmin={isOwnerView}

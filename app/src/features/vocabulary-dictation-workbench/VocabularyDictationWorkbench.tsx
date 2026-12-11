@@ -1078,9 +1078,6 @@ export function VocabularyDictationWorkbench({
       pageWidth="wide"
       onBack={() => { void leaveWorkbench(() => onBackToVocabulary(programId, activeStudentId)) }}
       onLogout={() => { void leaveWorkbench(shellNav.onLogout) }}
-      onOpenVocabularyReview={shellNav.onOpenVocabularyReview
-        ? () => { void leaveWorkbench(() => onBackToVocabulary(programId, activeStudentId)) }
-        : undefined}
       onOpenMySpace={shellNav.onOpenMySpace
         ? () => { void leaveWorkbench(shellNav.onOpenMySpace!) }
         : undefined}
