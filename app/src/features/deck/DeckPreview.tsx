@@ -25,7 +25,9 @@ export default function DeckPreview({ recipe, shellNav, onBack }: DeckPreviewPro
     setExporting(true)
     try {
       const result = await exportAndDownloadDeck(recipe)
-      setToast({ message: `已导出 ${result.fileName}`, kind: 'success', token: Date.now() })
+      setToast(result.shownAnswers > 0
+        ? { message: `已导出，有 ${result.shownAnswers} 处答案改为直接显示`, kind: 'info', token: Date.now() }
+        : { message: `已导出 ${result.fileName}`, kind: 'success', token: Date.now() })
     } catch {
       setToast({ message: '没导出成功，再试一次', kind: 'error', token: Date.now() })
     } finally {
