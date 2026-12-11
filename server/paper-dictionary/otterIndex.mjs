@@ -134,15 +134,18 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       const schema = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
       if (schema.value !== OTTER_INDEX_SCHEMA) throw new Error(`otter.sqlite schema ${schema.value} is not ${OTTER_INDEX_SCHEMA}`)
       // Added columns (same schema version): the representative flags of the same-text dedupe, filled by the
-      // stats recompute that OTTER_STATS_VERSION triggers. Read-only connections open after this writer.
+      // stats recompute that OTTER_STATS_VERSION triggers. Adding a column with a default is instant.
       const columns = new Set(db.prepare('PRAGMA table_info(occurrence)').all().map(column => column.name))
       for (const column of ['rep_public', 'rep_all']) {
         if (!columns.has(column)) db.exec(`ALTER TABLE occurrence ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 1`)
       }
-      db.exec(`CREATE INDEX IF NOT EXISTS occurrence_rep_public ON occurrence (entry_id, rep_public, paper_id);
-        CREATE INDEX IF NOT EXISTS occurrence_rep_all ON occurrence (entry_id, rep_all, paper_id);
-        CREATE INDEX IF NOT EXISTS block_hash ON block (block_hash);
-        CREATE INDEX IF NOT EXISTS occurrence_block ON occurrence (paper_id, block_key, sentence);`)
+      // A new (empty) file gets its list indexes and current stats rules at once. On a file with rows,
+      // building them takes seconds, so the service builds them off the main thread (pendingIndexes) and
+      // the entry lists answer `pending` until that and the full stats recompute are done.
+      if (!db.prepare('SELECT 1 FROM occurrence LIMIT 1').get()) {
+        for (const sql of LIST_INDEXES) db.exec(sql)
+        db.prepare("INSERT INTO meta (key, value) VALUES ('stats_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_STATS_VERSION)
+      }
     }
   } catch (error) {
     try { db?.close() } catch { /* already reported */ }
@@ -156,13 +159,19 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     return statements.get(sql)
   }
   const meta = key => q('SELECT value FROM meta WHERE key = ?').get(key)?.value ?? null
-  const setMeta = (key, value) => q('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
-    .run(key, String(value))
+  const setMeta = (key, value) => {
+    q('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, String(value))
+    listsReadyCache = null
+  }
+  // Counts committed write transactions, so a recompute spread over several ticks can tell that rows changed
+  // under it.
+  let writeSeq = 0
   const transaction = action => {
     db.exec('BEGIN IMMEDIATE')
     try {
       const result = action()
       db.exec('COMMIT')
+      writeSeq++
       return result
     } catch (error) {
       db.exec('ROLLBACK')
@@ -171,60 +180,147 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   }
   const recentFrom = () => new Date(now()).getUTCFullYear() - (RECENT_YEARS - 1)
 
-  function recomputeStats(entryIds) {
-    const ids = [...new Set(entryIds)].filter(Boolean)
-    const fromYear = recentFrom()
-    const rowsFor = q(`SELECT o.id, o.entry_id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
-        o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year, p.visibility
-      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
-      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-      WHERE o.entry_id = ?
-      ORDER BY ${REPRESENTATIVE_ORDER}`)
-    const setFlags = q('UPDATE occurrence SET rep_public = ?, rep_all = ? WHERE id = ?')
-    const write = () => {
-      for (const entryId of ids) {
-        const totals = { public: blankStat(), all: blankStat() }
-        const seen = { public: new Set(), all: new Set() }
-        // Rows come best representative first: the same text at the same place counts once per audience,
-        // while every paper it appears in still counts towards papers. The representative of each audience is
-        // flagged on the row (rep_public, rep_all) so lists read it instead of working it out per request.
-        const flags = []
-        for (const row of rowsFor.all(entryId)) {
-          const key = JSON.stringify([row.dedupe_key, row.sentence, row.start_cp, row.end_cp])
-          const rep = { public: 0, all: 0 }
-          for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
-            if (seen[audience].has(key)) continue
-            seen[audience].add(key)
-            rep[audience] = 1
-          }
-          if (rep.public !== row.rep_public || rep.all !== row.rep_all) flags.push([rep.public, rep.all, row.id])
-          if (row.ambiguous || row.role === 'answer') continue
-          for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
-            totals[audience].papers.add(row.paper_id)
-            if (rep[audience]) addToStat(totals[audience], row, fromYear)
-          }
-        }
-        for (const flag of flags) setFlags.run(...flag)
-        q('DELETE FROM stat_dirty WHERE entry_id = ?').run(entryId)
-        q('DELETE FROM entry_stat WHERE entry_id = ?').run(entryId)
-        q('DELETE FROM sense_stat WHERE entry_id = ?').run(entryId)
-        for (const [audience, stat] of Object.entries(totals)) {
-          if (!stat.gaokao && !stat.mock) continue
-          q(`INSERT INTO entry_stat (entry_id, audience, gaokao, mock, gaokao_recent5, papers, unassigned_gaokao,
-              unassigned_mock, by_year_json, by_group_type_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-            .run(entryId, audience, stat.gaokao, stat.mock, stat.recent, stat.papers.size, stat.unassigned.gaokao,
-              stat.unassigned.mock, JSON.stringify(stat.byYear), JSON.stringify(stat.byGroupType))
-          for (const [senseId, counts] of stat.senses) {
-            q('INSERT INTO sense_stat (sense_id, audience, entry_id, gaokao, mock) VALUES (?, ?, ?, ?, ?)')
-              .run(senseId, audience, entryId, counts.gaokao, counts.mock)
-          }
+  // One entry's rows, a page of papers at a time (the generator yields between pages): the same text at the
+  // same place counts once per audience, at its best representative (representativeBefore, kept as a running
+  // minimum, no sort), while every paper it appears in still counts towards papers.
+  const entryPapers = q('SELECT paper_id, COUNT(*) AS n FROM occurrence WHERE entry_id = ? GROUP BY paper_id ORDER BY paper_id')
+  const rowsFor = q(`SELECT o.id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
+      o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year, p.visibility
+    FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.entry_id = ? AND o.paper_id >= ? AND o.paper_id <= ?`)
+  function* planEntry(entryId) {
+    const best = { public: new Map(), all: new Map() }
+    const papers = { public: new Set(), all: new Set() }
+    const all = []
+    let page = []
+    let size = 0
+    const pages = []
+    for (const paper of entryPapers.all(entryId)) {
+      page.push(paper.paper_id)
+      size += paper.n
+      if (size >= RECOMPUTE_PAGE_ROWS) { pages.push(page); page = []; size = 0 }
+    }
+    if (page.length) pages.push(page)
+    for (const ids of pages) {
+      for (const row of rowsFor.all(entryId, ids[0], ids[ids.length - 1])) {
+        all.push(row)
+        const key = `${row.dedupe_key}\u001f${row.sentence}\u001f${row.start_cp}\u001f${row.end_cp}`
+        for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
+          if (!row.ambiguous && row.role !== 'answer') papers[audience].add(row.paper_id)
+          const held = best[audience].get(key)
+          if (!held || representativeBefore(row, held) < 0) best[audience].set(key, row)
         }
       }
+      yield
+    }
+    const reps = { public: new Set(best.public.values()), all: new Set(best.all.values()) }
+    yield
+    // Rows that become representatives first, so a write split over several transactions only ever shows
+    // a copy too many for a moment, never a missing row.
+    const gains = []
+    const losses = []
+    for (let at = 0; at < all.length; at++) {
+      const row = all[at]
+      const rep = [reps.public.has(row) ? 1 : 0, reps.all.has(row) ? 1 : 0]
+      if (rep[0] !== row.rep_public || rep[1] !== row.rep_all) {
+        (rep[0] < row.rep_public || rep[1] < row.rep_all ? losses : gains).push([rep[0], rep[1], row.id])
+      }
+      if (at % RECOMPUTE_PAGE_ROWS === RECOMPUTE_PAGE_ROWS - 1) yield
+    }
+    const flags = [...gains, ...losses]
+    const fromYear = recentFrom()
+    const totals = { public: blankStat(), all: blankStat() }
+    for (const audience of ['public', 'all']) {
+      totals[audience].papers = papers[audience]
+      for (const row of reps[audience]) if (!row.ambiguous && row.role !== 'answer') addToStat(totals[audience], row, fromYear)
+    }
+    return { flags, totals }
+  }
+
+  // Applies a plan in the caller's transaction: changed flags, and the entry's counts replaced whole.
+  const setFlags = flags => {
+    const update = q('UPDATE occurrence SET rep_public = ?, rep_all = ? WHERE id = ?')
+    for (const flag of flags) update.run(...flag)
+  }
+  function applyPlan(entryId, { flags, totals }) {
+    setFlags(flags)
+    writeCounts(entryId, totals)
+  }
+  function writeCounts(entryId, totals) {
+    q('DELETE FROM stat_dirty WHERE entry_id = ?').run(entryId)
+    q('DELETE FROM entry_stat WHERE entry_id = ?').run(entryId)
+    q('DELETE FROM sense_stat WHERE entry_id = ?').run(entryId)
+    for (const [audience, stat] of Object.entries(totals)) {
+      if (!stat.gaokao && !stat.mock) continue
+      q(`INSERT INTO entry_stat (entry_id, audience, gaokao, mock, gaokao_recent5, papers, unassigned_gaokao,
+          unassigned_mock, by_year_json, by_group_type_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(entryId, audience, stat.gaokao, stat.mock, stat.recent, stat.papers.size, stat.unassigned.gaokao,
+          stat.unassigned.mock, JSON.stringify(stat.byYear), JSON.stringify(stat.byGroupType))
+      for (const [senseId, counts] of stat.senses) {
+        q('INSERT INTO sense_stat (sense_id, audience, entry_id, gaokao, mock) VALUES (?, ?, ?, ?, ?)')
+          .run(senseId, audience, entryId, counts.gaokao, counts.mock)
+      }
+    }
+  }
+
+  const runPlan = entryId => {
+    const steps = planEntry(entryId)
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+    }
+  }
+
+  // Synchronous: used inside a paper's or an annotation's own transaction.
+  function recomputeStats(entryIds) {
+    const ids = [...new Set(entryIds)].filter(Boolean)
+    const write = () => {
+      for (const entryId of ids) applyPlan(entryId, runPlan(entryId))
       if (ids.length) bump()
     }
     if (db.isTransaction) write()
     else transaction(write)
     return ids.length
+  }
+
+  // The same, spread over ticks for the service: yields between pages of rows, and writes each entry in one
+  // short transaction, so readers see an entry's old counts and flags or its new ones, never half. An entry
+  // whose rows changed while it was being read is left dirty for the next reconcile.
+  // Many changed flags (a first recompute, a big new paper) are written a page per transaction, gains first;
+  // the counts and the dirty mark go in the last one.
+  function* recomputeStatsSteps(entryIds) {
+    for (const entryId of [...new Set(entryIds)].filter(Boolean)) {
+      let seq = writeSeq
+      const steps = planEntry(entryId)
+      let step = steps.next()
+      while (!step.done) { yield; step = steps.next() }
+      const { flags, totals } = step.value
+      let at = 0
+      let stale = seq !== writeSeq
+      for (; !stale && flags.length - at > FLAG_WRITE_ROWS; at += FLAG_WRITE_ROWS) {
+        transaction(() => setFlags(flags.slice(at, at + FLAG_WRITE_ROWS)))
+        seq = writeSeq
+        yield
+        stale = seq !== writeSeq
+      }
+      if (stale) transaction(() => markDirty([entryId]))
+      else transaction(() => { setFlags(flags.slice(at)); writeCounts(entryId, totals); bump() })
+      yield
+    }
+  }
+
+  // List indexes a file with rows still lacks; the service builds them on another connection.
+  function pendingIndexes() {
+    const have = new Set(q("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name))
+    return LIST_INDEXES.filter(sql => !have.has(sql.match(/INDEX IF NOT EXISTS (\w+)/)[1]))
+  }
+  // Entry lists read the stored representative flags, so they wait for the list indexes and for a full
+  // recompute under the current rules (stats_version).
+  let listsReadyCache = null
+  function listsReady() {
+    listsReadyCache ??= meta('stats_version') === OTTER_STATS_VERSION && pendingIndexes().length === 0
+    return listsReadyCache
   }
 
   // Every entry that has rows or still has counts, so entries that lost all rows are cleared too.
@@ -554,6 +650,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     ? copiesOf(row, viewer).map(item => ({ ...item })) : []
 
   function listEntryOccurrences(entryId, options = {}) {
+    if (!listsReady()) return { total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null, pending: true }
     const { viewer, cursor, limit } = options
     const filtered = entryFilters(entryId, options)
     const where = `${filtered.where} AND ${repSql(viewer)}`
@@ -589,6 +686,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 
   // One row per question group, counted in SQL; snippets and alsoIn only for the groups returned.
   function listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
+    if (!listsReady()) return { total: 0, items: [], pending: true }
     const filtered = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
     const where = `${filtered.where} AND ${repSql(viewer)} AND o.ambiguous = 0`
     const from = `FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${where}`
@@ -664,6 +762,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     status() {
       return {
         ready: meta('index_enabled') === '1',
+        listsReady: listsReady(),
         papers: q("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'indexed'").get().n,
         failed: q("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'failed'").get().n,
         occurrences: q('SELECT COUNT(*) AS n FROM occurrence').get().n,
@@ -673,8 +772,9 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, removePaper, markPaperFailed, recomputeStats, recomputeAllStats, writeSenseAnnotations, syncEntries,
-    indexedPapers, recentFrom, statEntryIds, dirtyEntryIds,
+    replacePaper, removePaper, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, writeSenseAnnotations,
+    syncEntries, indexedPapers, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
+    indexesBuilt() { listsReadyCache = null },
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
     close() { db.close() },
   }
@@ -683,8 +783,38 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 // 同一段原文（块哈希相同）在多份卷里只算一次，代表按这个顺序选：真题优先于模拟，公开优先于软发布，
 // 年份早的，再按 paperId、块。public 和 all 两套统计各自只在看得到的卷里选代表。已定的行先于歧义行
 // （统计只数已定的行，读侧也要选同一个代表）。
-const REPRESENTATIVE_ORDER = `o.ambiguous, CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, CASE p.visibility WHEN 'public' THEN 0 ELSE 1 END,
-  COALESCE(p.year, 9999), o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp`
+// Same order as SQL `o.ambiguous, tier gaokao first, public first, COALESCE(year, 9999), paper_id, block_key,
+// sentence, start_cp, end_cp`; strings compare by code point, which is SQLite's byte order for UTF-8.
+function compareText(a, b) {
+  if (a === b) return 0
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    const x = a.codePointAt(i)
+    const y = b.codePointAt(j)
+    if (x !== y) return x < y ? -1 : 1
+    i += x > 0xffff ? 2 : 1
+    j += y > 0xffff ? 2 : 1
+  }
+  return a.length < b.length ? -1 : a.length > b.length ? 1 : 0
+}
+function representativeBefore(a, b) {
+  return (a.ambiguous - b.ambiguous)
+    || ((a.tier === 'gaokao' ? 0 : 1) - (b.tier === 'gaokao' ? 0 : 1))
+    || ((a.visibility === 'public' ? 0 : 1) - (b.visibility === 'public' ? 0 : 1))
+    || ((a.year ?? 9999) - (b.year ?? 9999))
+    || compareText(a.paper_id, b.paper_id) || compareText(a.block_key, b.block_key)
+    || (a.sentence - b.sentence) || (a.start_cp - b.start_cp) || (a.end_cp - b.end_cp)
+}
+// Indexes the entry lists need (representative flags, alsoIn lookups by block hash, next sentence start).
+const LIST_INDEXES = [
+  'CREATE INDEX IF NOT EXISTS occurrence_rep_public ON occurrence (entry_id, rep_public, paper_id)',
+  'CREATE INDEX IF NOT EXISTS occurrence_rep_all ON occurrence (entry_id, rep_all, paper_id)',
+  'CREATE INDEX IF NOT EXISTS block_hash ON block (block_hash)',
+  'CREATE INDEX IF NOT EXISTS occurrence_block ON occurrence (paper_id, block_key, sentence)',
+]
+// Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
+const RECOMPUTE_PAGE_ROWS = 500
+// Changed flags written per transaction (about 5 ms there).
+const FLAG_WRITE_ROWS = 500
 export const OTTER_STATS_VERSION = 'stats-5-dedupe-flags'
 // 原文不足这么多字符的块（完形、七选五的单词选项等）不参与去重，各卷各算：「当过几次完形选项」要数得对。
 export const OTTER_DEDUPE_MIN_CHARS = 40
@@ -725,6 +855,7 @@ export function emptyOtterIndex(reason) {
     listEntryPassages: () => ({ total: 0, items: [] }),
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),
     indexedPapers: () => new Map(),
+    listsReady: () => false, pendingIndexes: () => [],
     close() {},
   }
 }

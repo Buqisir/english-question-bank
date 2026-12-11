@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { Worker } from 'node:worker_threads'
 import { agentPaperDetail } from '../agent-api/agentCatalog.mjs'
 import { publishedAgentSource } from '../agent-api/agentSources.mjs'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
@@ -16,11 +17,34 @@ import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } f
 // 词典库还没补录（文件不存在或 index_enabled 不是 1）时什么也不做；补录要 Owner 授权（AGENTS.md）。
 // 建索引失败只记日志和 paper_index.status，不影响发布。
 const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats', 'listEntryOccurrences',
-  'listEntryPassages', 'frequencyBoard']
+  'listEntryPassages', 'frequencyBoard', 'listsReady']
 const STAFF_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
 const SOURCE_TYPES = { '真题': 'gaokao', '高考真题': 'gaokao', real: 'gaokao', real_exam: 'gaokao',
   '模拟题': 'mock', '模拟': 'mock', mock: 'mock', mock_exam: 'mock' }
 const BULK_THRESHOLD = 20
+// A recompute gives the event loop back after this much work; one page of rows is the longest single step.
+const RECOMPUTE_SLICE_MS = 10
+
+// Builds indexes on its own connection in a worker thread, so seconds of CREATE INDEX on a big file never
+// block requests. WAL readers keep reading meanwhile; the caller writes nothing until it settles.
+export function buildIndexesOffThread(filePath, statements) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(`
+      const { DatabaseSync } = require('node:sqlite')
+      const { workerData, parentPort } = require('node:worker_threads')
+      const db = new DatabaseSync(workerData.filePath)
+      db.exec('PRAGMA busy_timeout = 30000')
+      const started = Date.now()
+      for (const sql of workerData.statements) db.exec(sql)
+      db.close()
+      parentPort.postMessage(Date.now() - started)
+    `, { eval: true, workerData: { filePath, statements } })
+    let ms = null
+    worker.once('message', value => { ms = value })
+    worker.once('error', reject)
+    worker.once('exit', code => code === 0 && ms !== null ? resolve(ms) : reject(new Error(`index build exited ${code}`)))
+  })
+}
 
 function readJson(file) {
   try { return JSON.parse(readFileSync(file, 'utf8')) } catch { return null }
@@ -99,6 +123,7 @@ export function createOtterIndexService({
   let interval = null
 
   let checkedAt = -Infinity
+  let buildingIndexes = false
   function current() {
     if (index || disabled) return index
     // Until the backfill creates and enables the file, look again at most every 30 seconds.
@@ -122,10 +147,13 @@ export function createOtterIndexService({
     return entries
   }
 
+  // Time-sliced: never holds the event loop much past RECOMPUTE_SLICE_MS (one page of rows, or one entry's write).
   async function recomputeInChunks(target, ids) {
-    for (let at = 0; at < ids.length; at += 200) {
-      target.recomputeStats(ids.slice(at, at + 200))
+    let sliceStart = performance.now()
+    for (const _ of target.recomputeStatsSteps(ids)) {
+      if (performance.now() - sliceStart < RECOMPUTE_SLICE_MS) continue
       await sleep(0)
+      sliceStart = performance.now()
     }
   }
 
@@ -144,6 +172,14 @@ export function createOtterIndexService({
     const live = new Set(refs.map(ref => ref.paper_id))
     const indexed = target.indexedPapers()
     const removed = [...indexed.keys()].filter(id => !live.has(id) && (!only || only.has(id)))
+    // List indexes a file from before them still lacks are built off the main thread, before any write here.
+    const pending = target.pendingIndexes()
+    if (pending.length) {
+      buildingIndexes = true
+      const ms = await buildIndexesOffThread(filePath, pending).finally(() => { buildingIndexes = false })
+      target.indexesBuilt()
+      logger.info?.(`[otter-index] built ${pending.length} list indexes in ${ms} ms`)
+    }
     // Catch up on counts a restart or an error left behind.
     await recomputeInChunks(target, target.dirtyEntryIds())
     for (const paperId of removed) target.removePaper(paperId, { recompute: false })
@@ -243,7 +279,8 @@ export function createOtterIndexService({
   } })
   facade.writeSenseAnnotations = (rows, options) => {
     const target = current()
-    if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+    // While another connection builds indexes, a write here would wait on its lock with the event loop held.
+    if (!target || buildingIndexes) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
     return target.writeSenseAnnotations(rows, options)
   }
 
