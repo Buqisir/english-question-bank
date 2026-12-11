@@ -25,6 +25,7 @@
 | `playbackBinding.test.mjs` (`server/paper-canonical/`) | BUB-481：捕获音频请求又去全量校验整份 publication（读 Source Capture）、播放描述被替换或与数据库所选版本的摘要不符仍放行 |
 | `rendererBuildIdProvider.test.mjs` (`server/import-review/`) | BUB-476：捕获生产进程渲染版本号又在请求里同步哈希、后台哈希算出两个不同值、后台失败后不能重试或同步兜底失效 |
 | `questionGroupListCache.test.mjs` (`server/question-bank/`) | BUB-477：捕获题库写入后整份题组列表仍用旧缓存（WAL 和普通日志两种模式、同一时刻连续写、WAL 检查点后重用）、题库没变时不重建、缓存条目数、BUB-487 同一份同一时间只建一次（建的时候来的请求等它）和建的时候发布不进缓存、草稿卷按钮状态和按草稿重建的结果不一致；员工和普通读者分开缓存的 HTTP 检查在 `verify-user-scope.mjs` |
+| `questionGroupOrder.test.mjs` (`server/question-bank/`) | BUB-488：捕获题组列表排序（按卷、按卷内位置）又去读篇章正文、试卷和题组的整行（冷启动时一片就要把这几张表读一遍）：查询计划必须走 `idx_passages_id_source`、`idx_question_groups_list_order`、`idx_sources_list_order` 三个覆盖索引，有没有这些索引排出来都和原来的连表排序同一个顺序（含按年份/地区筛选），`schema.sql` 里有这三个索引 |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |
 | `verify-review-build-identity.mjs` | 构建身份失配仍可复用 |

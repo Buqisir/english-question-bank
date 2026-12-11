@@ -25,7 +25,7 @@ import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mj
 import { publicErrorMessage } from './publicError.mjs'
 import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, observeRequest, routeTemplate,
-  setRequestRoute, startEventLoopMonitor,
+  mainThreadReadBytes, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
@@ -80,6 +80,7 @@ import { createAgentAuthGate, ensureAgentTokenShape } from './agent-api/agentTok
 import { ensureAgentSubmissionShape } from './agent-api/agentSubmissions.mjs'
 import { createPaperSurfaceAnalysisAvailability } from './search/paperSurfaceAvailability.mjs'
 import { canonicalPaperCatalogSteps } from './search/canonicalPaperCatalog.mjs'
+import { questionGroupOrderSql } from './question-bank/questionGroupOrder.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
 import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
@@ -911,6 +912,28 @@ function warnIfSharedDatabaseStillHasUserTables() {
   }
 }
 
+const QUESTION_GROUP_ORDER_INDEX_COLUMNS = {
+  passages: ['id', 'source_id'],
+  question_groups: ['passage_id', 'display_order', 'title', 'id'],
+  sources: ['id', 'year', 'region', 'paper_name'],
+}
+
+// Created when the bank has those columns (some test banks carry only a stub table). The
+// first start writes them once (sub-second); wait for a concurrent writer instead of failing.
+function ensureQuestionGroupOrderIndexes(db) {
+  for (const [table, needed] of Object.entries(QUESTION_GROUP_ORDER_INDEX_COLUMNS)) {
+    const columns = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map(column => column.name))
+    if (needed.some(name => !columns.has(name))) return
+  }
+  db.exec(`
+    PRAGMA busy_timeout = 10000;
+    CREATE INDEX IF NOT EXISTS idx_passages_id_source ON passages(id, source_id);
+    CREATE INDEX IF NOT EXISTS idx_question_groups_list_order
+      ON question_groups(passage_id, display_order, title, id);
+    CREATE INDEX IF NOT EXISTS idx_sources_list_order ON sources(id, year, region, paper_name);
+  `)
+}
+
 function ensureDatabaseShape() {
   if (!existsSync(dbPath)) return
 
@@ -949,6 +972,8 @@ function ensureDatabaseShape() {
       CREATE INDEX IF NOT EXISTS idx_question_group_topic_labels_group
         ON question_group_topic_labels(question_group_id);
     `)
+    // BUB-488: covering indexes for the question-group list order (questionGroupOrder.mjs).
+    ensureQuestionGroupOrderIndexes(db)
     const columns = db
       .prepare('PRAGMA table_info(reading_parse_results)')
       .all()
@@ -1567,7 +1592,7 @@ function* paperAssetAnalysisGroupCardSteps(paperSurfaceAnalysisAvailabilityByGro
   if (!existsSync(paperAssetsDir)) return []
   const cards = []
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
-    yield
+    yield 'analysis-cards-dir'
     if (!entry.isDirectory() || paperHidden(entry.name)) continue
     const paths = publishedAssetPaths(paperAssetsDir, entry.name)
     if (!paths) continue
@@ -1718,22 +1743,9 @@ function* questionGroupCardSteps(db, workset, whereClause, params, draftContext)
   // over all of it (~3.5k groups) took ~200 ms warm and 2.4 s cold in production before
   // its first row. Order the ids on the plain tables first (~20 ms), then read the view
   // a batch of ids at a time (≤18 ms each). Same rows, same order (checked on production).
-  // Within one paper, order groups by their true paper position
-  // (question_groups.display_order). The previous ORDER BY sorted the
-  // section TEXT, and Chinese numerals sort by codepoint (三 < 二), so
-  // 第三部分 came before 第二部分 in the find-page paper directory.
-  const orderedIds = db.prepare(`
-    SELECT id FROM (
-      SELECT qg.id AS id, s.year AS year, s.region AS region, s.paper_name AS paper_name,
-        qg.display_order AS display_order, qg.title AS title
-      FROM question_groups qg
-      JOIN passages p ON p.id = qg.passage_id
-      JOIN sources s ON s.id = p.source_id
-    )
-    ${whereClause}
-    ORDER BY year DESC, region, paper_name, display_order, title, id
-  `).all(...params).map(row => row.id)
-  yield
+  // BUB-488: the order reads covering indexes; see questionGroupOrder.mjs.
+  const orderedIds = db.prepare(questionGroupOrderSql(whereClause)).all(...params).map(row => row.id)
+  yield 'order-ids'
   const rows = []
   for (const batch of sqliteBatches(orderedIds, Math.min(workset.batchSize, QUESTION_GROUP_STEP_ROWS))) {
     const byId = new Map(db.prepare(`
@@ -1742,12 +1754,12 @@ function* questionGroupCardSteps(db, workset, whereClause, params, draftContext)
       FROM v_question_group_cards WHERE id IN (${batch.map(() => '?').join(', ')})
     `).all(...batch).map(row => [row.id, row]))
     for (const id of batch) if (byId.has(id)) rows.push(byId.get(id))
-    yield
+    yield 'view-batch'
   }
   const ids = rows.map(row => row.id)
   for (let start = 0; start < ids.length; start += QUESTION_GROUP_STEP_ROWS) {
     workset.sources(ids.slice(start, start + QUESTION_GROUP_STEP_ROWS))
-    yield
+    yield 'sources'
   }
   const visibleRows = rows.filter(row => !workset.hidden(row.id))
 
@@ -1758,7 +1770,7 @@ function* questionGroupCardSteps(db, workset, whereClause, params, draftContext)
   for (let start = 0; start < visibleRows.length || start === 0; start += chunk) {
     cards.push(...projectQuestionGroupCards(db, workset, visibleRows.slice(start, start + chunk),
       draftContext, { scoped: Boolean(whereClause) }))
-    yield
+    yield 'project'
   }
   if (!whereClause) {
     cards.push(...yield* paperAssetAnalysisGroupCardSteps(
@@ -1788,7 +1800,7 @@ function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_
   const available = new Map()
   const catalog = yield* canonicalPaperCatalogSteps({ db, rootDir: paperAssetsDir, paperId, evidence })
   for (const paper of catalog) {
-    if (includeAssetOnly) yield
+    if (includeAssetOnly) yield 'asset-only-paper'
     for (const id of paper.groupIds) {
       if (includeAssetOnly && !byId.has(id)) {
         const card = buildPaperAssetQuestionGroupCard(
@@ -1866,7 +1878,7 @@ function scheduleQuestionGroupListPrewarm(delayMs = QUESTION_GROUP_PREWARM_QUIET
         const { hit } = await withPublicationReader(actor, () => openDatabase({ readOnly: true }), response,
           () => readCachedQuestionGroupList(stats))
         report[name] = hit ? 'hit' : { ms: Math.round(performance.now() - started), maxSliceMs: Math.round(stats.maxSliceMs ?? 0),
-          slices: stats.slices ?? 0, ...(stats.unsliced && { unsliced: 'journal_mode is not wal' }) }
+          slices: stats.slices ?? 0, maxStep: stats.maxStep, ...(stats.unsliced && { unsliced: 'journal_mode is not wal' }) }
       } catch (error) {
         report[name] = `failed: ${error?.message || error}`
       }
@@ -1903,7 +1915,7 @@ function* questionGroupListSteps(db, workset, draftContext, { where, params }) {
       const { done, value } = steps.next()
       spent[phase] += performance.now() - started
       if (done) return value
-      yield
+      yield value
       started = performance.now()
     }
   }
@@ -1947,7 +1959,15 @@ async function buildFullQuestionGroupListSliced(stats = {}) {
       if (snapshot) snapshot.workset = workset
       const steps = questionGroupListSteps(db, workset, EMPTY_DRAFT_CONTEXT, questionGroupListWhere({}))
       for (;;) {
+        const stepStarted = performance.now()
+        const readBefore = mainThreadReadBytes()
         const { done, value } = steps.next()
+        const stepMs = performance.now() - stepStarted
+        if (stepMs > (stats.maxStep?.ms ?? -1)) {
+          const readAfter = mainThreadReadBytes()
+          stats.maxStep = { step: done ? 'finish' : String(value ?? 'step'), ms: Math.round(stepMs),
+            ...(readBefore !== null && readAfter !== null && { readKb: Math.round((readAfter - readBefore) / 1024) }) }
+        }
         const elapsed = performance.now() - sliceStarted
         if (done || elapsed >= QUESTION_GROUP_SLICE_MS) {
           stats.slices += 1

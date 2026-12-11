@@ -292,6 +292,12 @@ function mainThreadCounters() {
   try { counters.readBytes = Number(/^read_bytes: (\d+)$/m.exec(readFileSync(`${THREAD_DIR}/io`, 'utf8'))?.[1] ?? NaN) } catch {}
   return counters
 }
+// Bytes the main thread has read from disk so far (null off Linux): the question-group list
+// build names its slowest step with it (BUB-488).
+export function mainThreadReadBytes() {
+  const readBytes = mainThreadCounters()?.readBytes
+  return Number.isFinite(readBytes) ? readBytes : null
+}
 function threadDelta(before, after) {
   if (!before || !after) return null
   const delta = { cpuMs: after.cpuMs - before.cpuMs, majorFaults: after.majorFaults - before.majorFaults }
