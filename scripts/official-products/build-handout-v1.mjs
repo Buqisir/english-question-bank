@@ -152,12 +152,10 @@ function measure(spec) {
       const sec = edge.parentElement.getBoundingClientRect(); const r = edge.getBoundingClientRect()
       if (Math.abs(r.top - sec.top) > 0.5 || Math.abs(r.bottom - sec.bottom) > 0.5 || Math.abs(mm(r.left - box.right) - 8) > 0.1) fails.outside.push(`第 ${pi + 1} 页 边条不和练习段等高或位置不对`)
     }
-    // 出处不单独占一行：出处第一行的顶和它前面题文最后一行在同一行
-    for (const src of page.querySelectorAll('.hv-practice-text > .hv-source, .hv-example-stem > .hv-source, .hv-step-example > .hv-source, .hv-caution-line > .hv-source')) {
-      const range = document.createRange(); range.selectNodeContents(src.parentElement); range.setEndBefore(src)
-      const rects = [...range.getClientRects()].filter((x) => x.width > 0)
-      const last = rects.at(-1); const first = src.getClientRects()[0]
-      if (last && first && first.top > last.bottom - 2) fails.sources.push(`第 ${pi + 1} 页 出处单独一行 ${label(src.parentElement)}`)
+    // 出处不从中间断开：每条出处只占一个行框（放不下就整条落到下一行）
+    for (const src of page.querySelectorAll('.hv-source')) {
+      const tops = new Set([...src.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)))
+      if (tops.size > 1) fails.sources.push(`第 ${pi + 1} 页 出处断成 ${tops.size} 行「${src.textContent}」`)
     }
     return { page: pi + 1, template: page.dataset.template, spareMm, fits: spareMm >= -0.3, blocks: [...new Set(blocks.map((b) => b.name))] }
   })

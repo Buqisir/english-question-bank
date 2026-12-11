@@ -230,14 +230,14 @@ b, strong { font-weight: 700; }
 
 .hv-step-example { font-family: var(--serif); }
 
-.hv-row--tips { margin-top: calc(3 * var(--g)); }
+.hv-row--tips { margin-top: 0; }
 
 .hv-row--tips .hv-note { margin-bottom: 0; }
 
 .hv-note--inline .hv-note-label { color: var(--green); font: 700 9pt/13.75pt var(--sans); }
 
-/* 出处紧跟题尾同一行，放不下才在出处里折行，不单独占一行（题尾和出处之间是不断行空格）。 */
-.hv-source { color: var(--muted); font: 400 8pt/11pt var(--sans); }
+/* 出处是不可拆的整体：放得下接在题末，放不下整条落到下一行，不从中间断开。 */
+.hv-source { color: var(--muted); font: 400 8pt/11pt var(--sans); white-space: nowrap; }
 
 /* ---- 边注：「提示」浅绿底；「易错」浅赭底加左条。上沿和它说的那一块第一行对齐（同一行网格）---- */
 .hv-note { margin-bottom: calc(2 * var(--g)); padding: calc(2 * var(--g)) 2.5mm; }

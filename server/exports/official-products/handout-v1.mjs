@@ -71,8 +71,8 @@ export function renderHandoutV1Html({ recipe, bank, stats, edition, fontBase, sa
   const editionName = teacher ? '老师版' : '学生版'
   const item = (ref) => bank.item(ref.paper, ref.no)
   const answerMark = (it) => (teacher ? `<span class="hv-inline-answer" data-answer>答案 <b lang="en">${escapeHtml(it.answer)}</b></span>` : '')
-  // 「第 58 题」不拆开：出处放不下要折行时，只在卷名和题号之间折。
-  const source = (it) => `<span class="hv-source">${escapeHtml(it.source).replace(/第 (\d+) 题/u, '第\u00a0$1\u00a0题')}</span>`
+  // 出处是不可拆的整体：这一行放得下就接在题末，放不下整条落到下一行（.hv-source 不折行）。
+  const source = (it) => `<span class="hv-source">${escapeHtml(it.source)}</span>`
   const qno = (text) => `<span class="hv-qno" data-label>${escapeHtml(text)}</span>`
   const terms = (list) => `<section class="hv-terms" data-block="本页术语"><p class="hv-terms-title">本页术语</p><div class="hv-terms-grid">${list.map((t) => `<p class="hv-term"${lim(0, 2)}><b>${escapeHtml(t.term)}</b> <span lang="en">${escapeHtml(t.en)}</span>　${escapeHtml(t.text)}</p>`).join('')}</div></section>`
 
@@ -84,11 +84,11 @@ export function renderHandoutV1Html({ recipe, bank, stats, edition, fontBase, sa
     const it = item(step.example)
     return `<li class="hv-card hv-step-card" data-step="${index + 1}"><p class="hv-step-head"><span class="hv-step-no" data-label>${index + 1}</span><span${lim(6, 1)}>${escapeHtml(step.name)}</span></p>
       <p class="hv-step-text"${lim(28, 1)}>${escapeHtml(step.text)}</p>
-      <p class="hv-step-example" lang="en">${bank.sentenceHtml(it, { mode: 'filled' })}&nbsp;${source(it)}</p></li>`
+      <p class="hv-step-example" lang="en">${bank.sentenceHtml(it, { mode: 'filled' })} ${source(it)}</p></li>`
   })
   const stepsPanel = `<section class="hv-panel hv-panel--steps" data-block="面板"><p class="hv-panel-label" data-label${lim(10)}>四步判断</p><ol class="hv-cards hv-steps">${stepCards.join('')}</ol></section>`
-  // 老师版讲法提示：一行三条，标签和讲法同一行。
-  const tips = recipe.think.steps.map((step, index) => (step.teacher ? `<aside class="hv-note hv-note--tip hv-note--inline" data-block="边注"><p class="hv-note-text"${lim(0, 2)}><b class="hv-note-label" data-label>讲法提示 ${index + 1}</b>　${escapeHtml(step.teacher)}</p></aside>` : '')).filter(Boolean)
+  // 老师版讲法提示：一行三条，标签「讲步骤 n」和讲法同一行；老师版用这一行代替页底的本页术语（规划线程第二轮定）。
+  const tips = recipe.think.steps.map((step, index) => (step.teacher ? `<aside class="hv-note hv-note--tip hv-note--inline" data-block="边注"><p class="hv-note-text"${lim(0, 2)}><b class="hv-note-label" data-label>讲步骤 ${index + 1}</b>　${escapeHtml(step.teacher)}</p></aside>` : '')).filter(Boolean)
   const front = `${tag(recipe.tag)}
     <header class="hv-title-area" data-block="题名区">
       <h1 class="hv-title"${lim(16, 1)}>${escapeHtml(recipe.title)}</h1>
@@ -101,20 +101,19 @@ export function renderHandoutV1Html({ recipe, bank, stats, edition, fontBase, sa
     <div class="hv-row hv-row--12">${before}</div>
     ${head(2, '怎么想', recipe.think.minutes)}
     <div class="hv-row hv-row--12">${stepsPanel}</div>
-    ${teacher && tips.length ? `<div class="hv-row hv-row--4-4-4 hv-row--tips">${tips.join('')}</div>` : ''}
     <div class="hv-spacer"></div>
-    <div class="hv-row hv-row--12">${terms(recipe.terms1)}</div>`
+    ${teacher && tips.length ? `<div class="hv-row hv-row--4-4-4 hv-row--tips">${tips.join('')}</div>` : `<div class="hv-row hv-row--12">${terms(recipe.terms1)}</div>`}`
 
   // ---- 第 2 页：例题页。通栏对照表，下面三道例题一行一道（6+6：左例题卡，右怎么答，等高）----
   const table = recipe.table
   const tableBlock = `<section class="hv-table" data-block="对照表"><p class="hv-table-title" data-label${lim(10)}>${escapeHtml(table.title)}</p>
     <table class="hv-table-grid${table.cols.length < 4 ? ' hv-table-grid--3' : ''}"><thead><tr>${table.cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
-    <tbody>${table.rows.map((row) => `<tr><th scope="row" lang="en">${escapeHtml(row.form)}</th><td>${escapeHtml(row.means)}</td><td>${escapeHtml(row.where)}</td>${table.cols.length > 3 ? `<td><span class="hv-table-snippet" lang="en">${escapeHtml(row.snippet)}</span>&nbsp;${source(item(row.ref))}</td>` : ''}</tr>`).join('')}</tbody></table></section>`
+    <tbody>${table.rows.map((row) => `<tr><th scope="row" lang="en">${escapeHtml(row.form)}</th><td>${escapeHtml(row.means)}</td><td>${escapeHtml(row.where)}</td>${table.cols.length > 3 ? `<td><span class="hv-table-snippet" lang="en">${escapeHtml(row.snippet)}</span> ${source(item(row.ref))}</td>` : ''}</tr>`).join('')}</tbody></table></section>`
   const examples = recipe.examples.items.map((ref, index) => {
     const it = item(ref)
     const card = `<section class="hv-example" data-block="例题卡"><div class="hv-example-card">
       <p class="hv-example-head">${qno(`例 ${index + 1}`)}${it.hint ? `<span class="hv-example-hint">提示词 <span lang="en">${escapeHtml(it.hint)}</span></span>` : ''}</p>
-      <p class="hv-example-stem" lang="en">${stripBullet(bank.sentenceHtml(it, { mode: teacher ? 'filled' : 'blank' }))}&nbsp;${source(it)}</p></div></section>`
+      <p class="hv-example-stem" lang="en">${stripBullet(bank.sentenceHtml(it, { mode: teacher ? 'filled' : 'blank' }))} ${source(it)}</p></div></section>`
     const howto = teacher
       ? `<ol class="hv-howto" data-block="怎么答">${ref.howto.map((text, i) => `<li class="hv-howto-item"><p class="hv-howto-text"${lim(0, 2)}><b>步骤 ${i + 1}　${escapeHtml(recipe.think.steps[i].name)}</b>　${escapeHtml(text)}</p></li>`).join('')}</ol>`
       : `<ol class="hv-howto hv-howto--write" data-block="怎么答">${ref.howto.map((_, i) => `<li class="hv-howto-item"><b class="hv-howto-step">步骤 ${i + 1}　${escapeHtml(recipe.think.steps[i].name)}</b><span class="hv-line"></span></li>`).join('')}</ol>`
@@ -128,11 +127,12 @@ export function renderHandoutV1Html({ recipe, bank, stats, edition, fontBase, sa
   // ---- 练习（当堂练、课后练），老师版题后直接印答案；页边条只和练习段等高 ----
   let practiceNo = 0
   const answers = []
-  const practiceList = (items) => `<ol class="hv-practice" data-block="练习">${items.map((ref) => {
+  // 老师版当堂练题后印答案；课后练不印（答案页有），给第 4 页留地方。
+  const practiceList = (items, inlineAnswers = true) => `<ol class="hv-practice" data-block="练习">${items.map((ref) => {
     const it = item(ref)
     practiceNo += 1
     answers.push({ no: String(practiceNo), answer: it.answer, reason: ref.reason, ref: `见第 1 页步骤 ${ref.step}` })
-    return `<li class="hv-practice-item"><span class="hv-practice-no" data-label>${practiceNo}</span><p class="hv-practice-text" lang="en">${stripBullet(bank.sentenceHtml(it, { mode: 'blank' }))}&nbsp;${source(it)}${answerMark(it)}</p></li>`
+    return `<li class="hv-practice-item"><span class="hv-practice-no" data-label>${practiceNo}</span><p class="hv-practice-text" lang="en">${stripBullet(bank.sentenceHtml(it, { mode: 'blank' }))} ${source(it)}${inlineAnswers ? answerMark(it) : ''}</p></li>`
   }).join('')}</ol>`
   const practiceSection = (list, after = '') => `<div class="hv-row hv-row--12 hv-practice-section"><span class="hv-edge"></span>${list}${after}</div>`
   const scoreBar = (n) => `<p class="hv-score" data-block="得分条">得分 <span class="hv-fill"></span> / ${n}　用时 <span class="hv-fill"></span> 分钟</p>`
@@ -140,7 +140,7 @@ export function renderHandoutV1Html({ recipe, bank, stats, edition, fontBase, sa
   const cautionGroups = recipe.contrasts.pairs.map((pair, index) => {
     const a = item(pair.a)
     const b = item(pair.b)
-    const line = (it, label) => `<p class="hv-caution-line" lang="en"><b class="hv-caution-no">${label}</b>${bank.sentenceHtml(it, { mode: 'filled' })}&nbsp;${source(it)}</p>`
+    const line = (it, label) => `<p class="hv-caution-line" lang="en"><b class="hv-caution-no">${label}</b>${bank.sentenceHtml(it, { mode: 'filled' })} ${source(it)}</p>`
     const main = `<section class="hv-caution" data-block="易错辨析"><p class="hv-caution-label" data-label>易错</p>
       ${line(a, `${'ABC'[index]}1`)}${line(b, `${'ABC'[index]}2`)}<p class="hv-caution-point">${boldMarks(pair.point)}</p></section>`
     const side = index < recipe.cautions.length ? note('caution', recipe.cautions[index].text) : terms(recipe.terms3)
@@ -153,7 +153,7 @@ export function renderHandoutV1Html({ recipe, bank, stats, edition, fontBase, sa
     ${cautionGroups.join('')}`
 
   // ---- 第 4 页：课后练 → 合上讲义写四步 + 我的错题（6+6）→ 得分条 → 自评条 → 版本行和二维码 ----
-  const homework = practiceList(recipe.homework.items)
+  const homework = practiceList(recipe.homework.items, false)
   const sources = [...new Set([
     ...recipe.think.steps.map((s) => s.example), ...recipe.examples.items, ...recipe.practice.items,
     ...recipe.contrasts.pairs.flatMap((p) => [p.a, p.b]), ...recipe.homework.items, ...recipe.table.rows.map((r) => r.ref),
