@@ -111,14 +111,14 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
       <div id="listening-today-practice">
         {current && today && (current.kind === 'dictation'
           ? <TodayDictation key={today.dayKey} cards={current.cards} onDone={() => markDone('dictation')} onClose={() => setOpen(null)} />
-          : <TodayMaterial key={`${today.dayKey}:${current.kind}`} item={current} dayKey={today.dayKey}
+          : <TodayMaterial key={`${today.dayKey}:${current.kind}`} userId={userId} item={current} dayKey={today.dayKey}
             onChecked={() => markDone(current.kind)} />)}
       </div>
     </main>
   </div>
 }
 
-function TodayMaterial({ item, dayKey, onChecked }: { item: MaterialRef & { kind: string }; dayKey: string; onChecked: () => void }) {
+function TodayMaterial({ userId, item, dayKey, onChecked }: { userId: string | undefined; item: MaterialRef & { kind: string }; dayKey: string; onChecked: () => void }) {
   const [entries, setEntries] = useState<MaterialEntry[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [memory] = useState(() => new Map<string, AnswerState>())
@@ -147,7 +147,7 @@ function TodayMaterial({ item, dayKey, onChecked }: { item: MaterialRef & { kind
     <MaterialPractice entries={entries} memory={memory}
       keyFor={entry => `eqb:listening-today:${JSON.stringify([dayKey, item.kind, entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`}
       onAudio={onAudio} audioBlocked={false} saveDictation={saveDictation}
-      onChecked={attempts => { recordAttempts(attempts); onChecked() }} />
+      onChecked={(attempts, session) => { recordAttempts(userId, attempts, session); onChecked() }} />
   </section>
 }
 
