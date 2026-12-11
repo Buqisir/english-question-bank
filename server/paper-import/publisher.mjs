@@ -16,6 +16,7 @@ import { LISTENING_AUDIO_PATHS } from './listeningAudioEvidence.mjs'
 import { reviewedPlaybackSegments } from './listeningReview.mjs'
 import { PUBLISHED_LISTENING_PLAYBACK_UI_FILE } from '../../shared/paper-canonical/listeningPlayback.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { isGroupSummaryPlaceholder } from '../../shared/groupSummaryPlaceholder.mjs'
 import {
   assertPaperImportAnalysisSidecars,
   assertPaperImportParagraphSummaries,
@@ -197,6 +198,11 @@ export function groupSummary({ groupMeta, overview, gist, group, paper }) {
     || (Array.isArray(groupMeta.tags) && groupMeta.tags.includes(authored))
   if (authored && !placeholder) return authored
   const gistText = typeof gist === 'string' ? gist.trim() : ''
+  // 位置码标题（reading.d 等）不是大意：没有讲评概述也没有 gist 时写空，读者不显示大意行。
+  const slotTitle = typeof group.title === 'string' && group.title.trim() !== '' && isGroupSummaryPlaceholder(group.title)
+  if (slotTitle && (!authored || isGroupSummaryPlaceholder(authored))) {
+    return overview || gistText
+  }
   return overview || gistText || authored || group.title || paper.title
 }
 

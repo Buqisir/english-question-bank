@@ -4,6 +4,7 @@
  */
 import { type QuestionGroupCard } from '../domain/questionBank.ts'
 import { groupDisplayName, groupSlot, groupSlotName } from '../domain/groupDisplayName.ts'
+import { displayGroupSummary } from '../../../shared/groupSummaryPlaceholder.mjs'
 
 function isDisplayTag(tag: string | undefined): tag is string {
   const value = (tag || '').trim()
@@ -26,7 +27,7 @@ export function compactPassageTitle(group: QuestionGroupCard): string {
 }
 
 export function compactSummary(group: QuestionGroupCard): string {
-  const summary = (group.summary || '').trim()
+  const summary = displayGroupSummary(group.summary)
   // 无真摘要的题组（完形/语法常见）summary 就是题组名本身——同词复读
   // 不渲，目录行只留名称。
   if (summary === compactPassageTitle(group) || summary === (group.passageTitle || '').trim()) return ''
