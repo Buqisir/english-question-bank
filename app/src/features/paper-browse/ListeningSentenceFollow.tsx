@@ -7,7 +7,7 @@ import { PlaybackIcon } from '../../icons/MotionIcons'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
 import { useSentencePlayback } from './sentencePlayback'
-import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence } from '../../shared-ui/ConnectedSpeechMarks'
+import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence, TranscriptMarksInfo } from '../../shared-ui/ConnectedSpeechMarks'
 import { describeMarks, marksAtWord, useConnectedSpeechLayer,
   type ConnectedSpeechMark, type ConnectedSpeechMarks, type TranscriptMarkHit } from '../../shared-ui/connectedSpeechMarkRules'
 
@@ -381,7 +381,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
       </button>
     </> : undefined} />}
     {sentences.length > 0 && <section className="listening-transcript" aria-label="录音稿">
-      <h6>录音稿</h6>
+      <h6>录音稿{precision && <TranscriptMarksInfo sentences={sentences.map(sentence => sentence.en)} runs={marks}
+        connected={connected} cues={cues} />}</h6>
       {hasConnected && connectedMarks && (markHit && connected
         ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)} />
         : <ConnectedSpeechLegend marks={connectedMarks} shown={layerShown} onShownChange={(shown) => { setLayerShown(shown); setMarkHit(null) }} />)}

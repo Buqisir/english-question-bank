@@ -43,6 +43,42 @@ export const TRAP_HINTS = Object.freeze({
   other: '这道题的错项不属于常见的几类坑，回到原文找答案依据。',
 })
 
+// 设问类型的 ⓘ 说明（BUB-468）：这类题问什么，带一个题干小例子。按 stemType.mjs 的实际规则写；
+// 都不中的归「细节事实」。设问类型、陷阱、听写错因三张说明表都在这一个文件，键值形式，以后整表翻译。
+export const STEM_TYPE_HINTS = Object.freeze({
+  main_idea: '问整段主要在谈什么、说这段话为了什么。例：What are the speakers mainly talking about?',
+  relationship: '问说话人是什么关系，或者是什么身份、做什么工作。例：What is the relationship between the speakers?',
+  place: '问对话在哪里发生、要去哪儿。例：Where does the conversation probably take place?',
+  time_number: '问时间、日期、价格、数量、多久，有时要听完再算一下。例：How much will the woman pay?',
+  attitude: '问某人怎么看、有什么感受、喜欢哪个。例：What does the man think of the film?',
+  intention: '问某人想要什么、建议或请对方做什么、为什么打来电话。例：What does the woman suggest the man do?',
+  next_action: '问接下来要做什么、打算或决定做什么。例：What will the man do next?',
+  reason: '问为什么、是什么引起的。例：Why is the woman late?',
+  implication: '问话里的意思、能推出什么，录音里不直接说。例：What does the man mean?',
+  detail: '不属于上面几类的事实细节，录音里一般直接说到。例：What did the woman buy?',
+})
+
+// 听写错因的 ⓘ 说明（dictation.mjs 原样转出，老的引用不用改）。
+export const DICTATION_CAUSE_HINTS = Object.freeze({
+  sound: '漏的是本来认识的词，多半是连读、弱读或语速让它听不出来。看原文再听这一句，留意漏掉的地方，可以放慢再听。',
+  vocabulary: '漏的词里有你不认识或超出高考词表的词。先弄懂这个词，再回来听这一句。',
+  synonym: '这句你都听写对了，但题还是错了：录音和正确选项用的是不同说法。对照原句和正确选项，找出它们怎么换了说法。',
+})
+
+// 听写结果里漏词的四类各是什么（「怎么算的？」ⓘ 里用）。
+export const DICTATION_WORD_KIND_HINTS = Object.freeze({
+  function: 'a、the、to、of、and 这类小词，常读得又轻又短',
+  number: '数字、时间、价格',
+  proper: '人名、地名这类专有名词',
+  content: '名词、动词、形容词等有实际意思的词',
+})
+
+// 听写两种方式（「两种听写有什么不同？」ⓘ）。挖哪几个空见 dictation.mjs dictationBlanks。
+export const DICTATION_MODE_HINTS = Object.freeze({
+  blanks: '只填 2 到 4 个空，挑的是数字、人名地名和长词这些最容易漏的。',
+  sentence: '听到什么写什么，整句写下来。大意能听懂以后用它找漏掉的小词。',
+})
+
 // 听词联想占全部错项一半以上，同陷阱时只算半分，不然它会盖过设问类型和话题。
 export const TRAP_WEIGHTS = Object.freeze({ ting_ci_lian_xiang: 0.5, other: 0 })
 

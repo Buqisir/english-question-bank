@@ -11,6 +11,8 @@ import { compareDictation, dictationBlanks, dictationCause } from '../../shared/
 import { createListeningRecLabelStore, listeningQuestionIndex, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
 import { optionFingerprint, questionFingerprint, sentenceFingerprint, stripSpeakerLabels } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { classifyStemType } from '../../shared/listening-rec/stemType.mjs'
+import { DICTATION_CAUSE_HINTS as CAUSE_HINTS_AT_SOURCE, STEM_TYPE_HINTS, STEM_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
+import { DICTATION_CAUSE_HINTS } from '../../shared/listening-rec/dictation.mjs'
 import { buildRecLabelsV2, validateRecLabelsV2 } from '../../shared/listening-rec/recLabels.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
 import { createListeningRecRoutes } from './routes.mjs'
@@ -77,6 +79,16 @@ function labels(paperId, questions, { version = 1 } = {}) {
     ])),
   }
 }
+
+test('stem type hints: one per type, and each example stem is classified as its own type (BUB-468)', () => {
+  assert.deepEqual(Object.keys(STEM_TYPE_HINTS), Object.keys(STEM_TYPES))
+  for (const [type, hint] of Object.entries(STEM_TYPE_HINTS)) {
+    const example = hint.split('例：')[1]
+    assert.ok(example, `${type} hint carries an example stem`)
+    assert.equal(classifyStemType(example), type, `example for ${type}: ${example}`)
+  }
+  assert.equal(DICTATION_CAUSE_HINTS, CAUSE_HINTS_AT_SOURCE, 'dictation.mjs re-exports the one cause-hint table')
+})
 
 test('label documents: only known stem types and traps, groups of the same paper, extra keys dropped', () => {
   const doc = labels('paper-a', { 1: ['reason', { A: 'ting_ci_lian_xiang', B: 'zhang_guan_li_dai' }] })

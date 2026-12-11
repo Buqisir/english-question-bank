@@ -42,6 +42,23 @@ const CUE_WORDS = [
 ]
 const CUE_PATTERN = new RegExp(String.raw`(?<![\p{L}'’])(?:${CUE_WORDS.join('|')})(?![\p{L}'’])|\p{L}+n[’']t(?![\p{L}])|\bcannot\b`, 'giu')
 
+/** 句里有没有转折、否定词（录音稿 ⓘ 只列这段真出现的标记）。 */
+export function hasCueWord(text: string): boolean {
+  // 不碰共用的全局正则：test 会改它的 lastIndex，matchAll 又照着 lastIndex 起找。
+  return new RegExp(CUE_PATTERN.source, 'iu').test(text)
+}
+
+/**
+ * 录音稿 ⓘ「原文里的标记是什么？」的另外三条（BUB-468）。连读七类用上面的 CONNECTED_SPEECH_NOTES，
+ * 两张表合起来是这一个 ⓘ 的全部说法。键值形式，以后整表翻译。
+ * 答案和转折词现在都是粗体，只靠前面的 [题号] 区分，说明里如实写清（样式要不要改归精听线程，Owner 看图定）。
+ */
+export const TRANSCRIPT_MARK_NOTES = {
+  answer: { label: '粗体，前面带 [3] 这样的题号', note: '第 3 题的答案就在这里' },
+  clue: { label: '淡绿底，右上角带小题号', note: '帮你找到答案的线索' },
+  cue: { label: '粗体，前面没有题号', labelAlone: '粗体', note: 'but、not、actually 这类转折或否定词，意思常在它后面变' },
+} as const
+
 /** 答案依据的一段（questionMarkRuns 的输出，和 paper-intelligence/QuestionMark 的 QuestionMarkSegment 同形）。 */
 export type EvidenceRun = { text: string; answer: boolean; clue: boolean; before: string[]; after: string[] }
 

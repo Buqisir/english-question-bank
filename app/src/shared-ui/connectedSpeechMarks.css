@@ -148,3 +148,10 @@
 /* 开关只是一行淡字键，按下时不垫选中底（字已经说明了状态）。 */
 .ts-legend-toggle[aria-pressed] { background: transparent; }
 .ts-legend-toggle[aria-pressed]:hover { background: var(--eqb-color-state-hover); }
+
+/* 录音稿标题旁的 ⓘ（TranscriptMarksInfo，BUB-468）：和别处标题旁的 ⓘ 一样隔开一点，不贴着字。 */
+.listening-transcript > h6:has(.ts-marks-info) {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+}

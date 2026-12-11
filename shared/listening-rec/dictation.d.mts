@@ -5,6 +5,8 @@ export type DictationMode = 'sentence' | 'blanks'
 
 export declare const DICTATION_CAUSES: Readonly<Record<DictationCause, string>>
 export declare const DICTATION_CAUSE_HINTS: Readonly<Record<DictationCause, string>>
+export declare const DICTATION_MODE_HINTS: Readonly<Record<DictationMode, string>>
+export declare const DICTATION_WORD_KIND_HINTS: Readonly<Record<DictationWordKind, string>>
 export declare const DICTATION_WORD_KINDS: Readonly<Record<DictationWordKind, string>>
 
 export type DictationWord = { display: string; trail: string; index: number; units: string[][]; kind: DictationWordKind }

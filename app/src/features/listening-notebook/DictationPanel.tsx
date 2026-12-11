@@ -6,8 +6,8 @@ import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import {
-  DICTATION_WORD_KINDS, compareDictation, dictationBlanks, dictationWords,
-  type DictationMode, type DictationResult,
+  DICTATION_MODE_HINTS, DICTATION_WORD_KIND_HINTS, DICTATION_WORD_KINDS, compareDictation, dictationBlanks, dictationWords,
+  type DictationMode, type DictationResult, type DictationWordKind,
 } from '../../../../shared/listening-rec/dictation.mjs'
 import { playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
 import { leadInSeconds } from '../paper-browse/sentencePlayback'
@@ -155,8 +155,8 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
 
   const typedAnything = mode === 'blanks' ? Object.values(blanksTyped).some(value => value.trim()) : text.trim().length > 0
   const missedKinds = result ? Object.entries(DICTATION_WORD_KINDS)
-    .map(([kind, label]) => [label, result.missed.filter(item => item.kind === kind).length] as const)
-    .filter(([, count]) => count > 0) : []
+    .map(([kind, label]) => [kind as DictationWordKind, label, result.missed.filter(item => item.kind === kind).length] as const)
+    .filter(([, , count]) => count > 0) : []
   const missedWords = result ? [...new Set(result.missed.map(item => item.word))] : []
 
   return <section className="dictation" aria-labelledby={headingId}>
@@ -171,6 +171,10 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
       {!result && <span className="dictation-modes" role="group" aria-label="听写方式">
         <ChipToggle pressed={mode === 'blanks'} onClick={() => setMode('blanks')}>挖空</ChipToggle>
         <ChipToggle pressed={mode === 'sentence'} onClick={() => setMode('sentence')}>整句</ChipToggle>
+        <InfoButton question="两种听写有什么不同？" topic="听写方式">
+          <p><b>挖空</b>：{DICTATION_MODE_HINTS.blanks}</p>
+          <p><b>整句</b>：{DICTATION_MODE_HINTS.sentence}</p>
+        </InfoButton>
       </span>}
     </div>
 
@@ -202,10 +206,11 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
       </p>
       <p className="dictation-score">
         <b>听出 {result.correct} / {result.asked} 词</b>
-        {missedKinds.length > 0 && <span className="notebook-muted"> · 漏 {missedKinds.map(([label, count]) => `${label} ${count}`).join('、')}</span>}
+        {missedKinds.length > 0 && <span className="notebook-muted"> · 漏 {missedKinds.map(([, label, count]) => `${label} ${count}`).join('、')}</span>}
         <InfoButton question="怎么算的？" topic="听写对照">
           <p>大小写和标点不算；I'm 和 I am、15 和 fifteen 算一样；拼错一两个字母算听出来了（虚线）。</p>
           <p>加粗下划线是漏写的，删除线是写成了别的词。</p>
+          {missedKinds.length > 0 && <p>{missedKinds.map(([kind, label]) => `${label}：${DICTATION_WORD_KIND_HINTS[kind]}`).join('；')}。</p>}
         </InfoButton>
       </p>
       {save && missedWords.length > 0 && <div className="dictation-unknown" role="group" aria-label="本来就不认识的词">
