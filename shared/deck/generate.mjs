@@ -312,12 +312,16 @@ function passagePages(ctx, source) {
   if (!source.paragraphs.length) return []
   // 先把过长的段按句子切开，保证每块单独放得下。
   const chunks = []
+  // 跨页续段（后半段小写开头）在讲评册里和前半段是同一个位置：同一个位置只在第一次出现时编号。
+  const numbered = new Set()
   for (const paragraph of source.paragraphs) {
+    const firstOfPlace = !numbered.has(paragraph.place)
+    numbered.add(paragraph.place)
     const fits = (start, end) => fitText(ctx, 'passage', 1, { left: MARGIN, top: 0, width: CONTENT_WIDTH, paragraphs: [paragraphRuns(paragraph, start, end)], size: 18, lineHeight: 1.5, maxHeight: 380 })
-    if (fits(0, paragraph.text.length)) { chunks.push({ paragraph, start: 0, end: paragraph.text.length, first: true }); continue }
+    if (fits(0, paragraph.text.length)) { chunks.push({ paragraph, start: 0, end: paragraph.text.length, first: firstOfPlace }); continue }
     let from = null
     let to = null
-    let first = true
+    let first = firstOfPlace
     for (const span of sentenceSpans(paragraph.text)) {
       if (from !== null && !fits(from, span.end)) {
         chunks.push({ paragraph, start: from, end: to, first })
@@ -355,7 +359,7 @@ function passagePages(ctx, source) {
       box = fitText(ctx, 'passage', 1, { left: MARGIN, top: top.bottom, width: CONTENT_WIDTH, paragraphs: paragraphsOf(chunks.slice(start, end)), size: 16, lineHeight: 1.45 })
     }
     const places = [...new Set(chunks.slice(start, end).map(chunk => chunk.paragraph).filter(paragraph => !isHeading(paragraph)).map(paragraph => paragraph.place))]
-    const range = places.length ? `带读${places[0]}${places.length > 1 ? `到${places.at(-1)}` : ''}。` : '带读标题。'
+    const range = places.length ? `带读：${places[0]}${places.length > 1 ? ` 至 ${places.at(-1)}` : ''}。` : '带读：标题。'
     pages.push(makePage(ctx, source, { kind: 'passage', part }, [...top.elements, box], [],
       `${range}${part === 0 && source.overview ? `\n${source.overview}` : ''}`))
     start = end
