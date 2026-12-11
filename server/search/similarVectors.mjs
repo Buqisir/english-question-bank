@@ -265,7 +265,7 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
     return { paperId, groups: decoded.size, embeddingVersion: document.embeddingVersion }
   }
 
-  return { getSnapshot, invalidate, warm, writePaperVectors }
+  return { getSnapshot, invalidate, isWarm: () => cache !== null, warm, writePaperVectors }
 }
 
 function dot(matrix, a, b) {

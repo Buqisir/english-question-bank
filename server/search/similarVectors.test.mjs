@@ -272,15 +272,19 @@ test('store: warm() builds the snapshot off the request path; uploads re-warm it
       paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors'),
       warn: () => {},
     })
+    assert.equal(store.isWarm(), false)
     store.warm()
     await new Promise(resolve => setTimeout(resolve, 10))
+    assert.equal(store.isWarm(), true, 'warm built it before any request')
     const first = store.getSnapshot()
     assert.equal(first.generation, 1, 'warm built once; the request reuses it')
     assert.equal(store.getSnapshot().generation, 1)
     assert.ok(first.calibration, 'snapshot carries the calibrated lines for this version')
     store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1) }]))
     store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'b'.repeat(64)}`, vector: unit(2) }]))
+    assert.equal(store.isWarm(), false, 'upload dropped the snapshot')
     await new Promise(resolve => setTimeout(resolve, 2100))
+    assert.equal(store.isWarm(), true, 're-warmed after the burst')
     assert.equal(store.getSnapshot().generation, 2, 'two uploads in a row invalidate and re-warm exactly once')
   } finally {
     rmSync(root, { recursive: true, force: true })
