@@ -204,7 +204,14 @@ export function createOtterIndexService({
       try {
         const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref)
         if (!paper) { result.skipped++; continue }
-        await indexPaperSliced(target, paper, { match, matcherVersion, pause: () => sleep(0), sliceMs: RECOMPUTE_SLICE_MS })
+        // Matching yields, so the publication is checked again right before the write; a changed paper is
+        // left to the reconcile its publish already scheduled.
+        const stillCurrent = () => listCurrentPublications(openDatabase).some(row => row.paper_id === ref.paper_id
+          && row.version_name === ref.version_name && row.publication_digest === ref.publication_digest
+          && row.visibility === ref.visibility)
+        const written = await indexPaperSliced(target, paper, { match, matcherVersion, pause: () => sleep(0),
+          sliceMs: RECOMPUTE_SLICE_MS, stillCurrent })
+        if (!written) { result.skipped++; again = true; continue }
         result.indexed++
       } catch (error) {
         result.failed++
