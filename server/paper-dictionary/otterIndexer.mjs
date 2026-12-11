@@ -107,7 +107,16 @@ function transcriptBlocks(paper) {
 
 // paper: { paperId, title, groups (agent paper detail groups), listeningAnalysis?, versionName,
 // publicationDigest, visibility, tier, year }. Returns rows ready for index.replacePaper.
-export function buildPaperIndex(paper, { match, lemmatize = null }) {
+export function buildPaperIndex(paper, options) {
+  const steps = buildPaperIndexSteps(paper, options)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+// The same, yielding after each block, so the service can match a paper a few milliseconds at a time.
+export function* buildPaperIndexSteps(paper, { match, lemmatize = null }) {
   const groups = new Map(paper.groups.map(group => [group.groupId, group]))
   const sourceBlocks = [
     ...Object.entries(blocksOf(paper, { answers: true })).map(([blockKey, block]) => ({ ...block, blockKey })),
@@ -135,6 +144,7 @@ export function buildPaperIndex(paper, { match, lemmatize = null }) {
     for (const stray of matched.strays ?? []) {
       strays.push({ ...stray, blockKey: block.blockKey, lemma: lemmatize ? lemmatize(stray.fold) ?? null : null })
     }
+    yield
   }
   return { blocks, rows, strays }
 }
@@ -161,6 +171,28 @@ export function indexPaper(index, paper, { match, matcherVersion, lemmatize = nu
   const meta = paperIndexMeta(paper, matcherVersion)
   try {
     const { blocks, rows, strays } = buildPaperIndex(paper, { match, lemmatize })
+    return { paperId: paper.paperId, ...index.replacePaper(meta, blocks, rows, strays, { recompute }) }
+  } catch (error) {
+    index.markPaperFailed(meta, error)
+    throw error
+  }
+}
+
+// For the service: matching yields to the event loop (pause() between slices); the write stays one transaction.
+export async function indexPaperSliced(index, paper, { match, matcherVersion, lemmatize = null, recompute = false, pause, sliceMs = 5 }) {
+  const meta = paperIndexMeta(paper, matcherVersion)
+  try {
+    const steps = buildPaperIndexSteps(paper, { match, lemmatize })
+    let sliceStart = performance.now()
+    let step = steps.next()
+    while (!step.done) {
+      if (performance.now() - sliceStart >= sliceMs) {
+        await pause()
+        sliceStart = performance.now()
+      }
+      step = steps.next()
+    }
+    const { blocks, rows, strays } = step.value
     return { paperId: paper.paperId, ...index.replacePaper(meta, blocks, rows, strays, { recompute }) }
   } catch (error) {
     index.markPaperFailed(meta, error)

@@ -10,7 +10,7 @@ import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
 import { createStrayLemmatizer, fillStrayLemmas, readExtraEntries, syncExtraEntries } from './extraEntries.mjs'
 import { emptyOtterIndex, OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
-import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from './otterIndexer.mjs'
+import { createIndexMatcher, indexPaperSliced, matcherVersionFor, readMatchEntries } from './otterIndexer.mjs'
 
 // 卷子发布（软发布、硬发布、返修新版本、回滚）后，以及每 5 分钟，服务器把 otter.sqlite 和当前发布对账：
 // 新卷、换了版本或可见范围的卷整份重建，撤下的卷删掉，按受影响的词条增量重算计数。
@@ -204,7 +204,7 @@ export function createOtterIndexService({
       try {
         const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref)
         if (!paper) { result.skipped++; continue }
-        indexPaper(target, paper, { match, matcherVersion, recompute: false })
+        await indexPaperSliced(target, paper, { match, matcherVersion, pause: () => sleep(0), sliceMs: RECOMPUTE_SLICE_MS })
         result.indexed++
       } catch (error) {
         result.failed++
