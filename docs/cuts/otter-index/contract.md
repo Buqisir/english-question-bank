@@ -162,7 +162,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 游离词原形：原形取决于整套已收录词形（进出课标表的词条会改变 accommodated 这类词的原形），所以 meta `stray_classifier_version` 存「分类规则版本:已知词表摘要」，摘要变了就把所有游离词的原形按词形分页重算一遍（只重写变了的行，断点续跑）。上线第一次会因为格式变化走一遍。
 - 判义：`sense_annotation` 按锚点存，重建时按锚点和 blockHash 套回，位置没变的判义原样保留，senseSource 不变。
 - 扫描只对开始时那一版词条投影有效。词条文件只随部署变，部署会重启进程，所以中途新发的卷本来就用同一版词条建，不用再扫。
-- 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。设了 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=1` 时只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建。
+- 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。设了 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=1` 时只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建。放行办法：挑低峰把这个变量从生产 .env 去掉并重启服务（属于生产配置变更，要 Owner 点头），全量跑完、日志出现 `rebuilding`/对账结束后再加回去。改 `OTTER_MATCHER_VERSION` 的提交要在上线说明里写「需要放行全量」。
 - 一次性迁移：没有 key 表、但 meta 的 `matcher_version` 正好等于当前词条摘要时，直接写 key 表，并把各卷的 matcher_version 改成算法版本，不重建，日志 `match keys written for N entries; M papers kept, no rebuild`。
 - 听力原文切句的输入版本 `OTTER_LISTENING_INPUT_VERSION`（BUB-478 这类改动）加一时，只重建有 `block_kind='transcript'` 块的卷。meta 里还没有这个值的库，直接记下当前版本，不重建。
 - 测试：`scripts/verify-otter-incremental.mjs` 用仓库里的真实样卷，覆盖新增短语、改变体、删词条、短语压在单词上、同文两卷、迁移、暂停开关、算法版本和听力版本。每种情况都和按新词条全量重建的结果逐表逐行比对。
