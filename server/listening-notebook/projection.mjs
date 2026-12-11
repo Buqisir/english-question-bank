@@ -1,5 +1,6 @@
 import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
+import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
 import { readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from '../paper-import/answerCorrections.mjs'
 import { readPublishedAnswerCorrections } from '../paper-import/sourceReferencePublication.mjs'
@@ -105,7 +106,8 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
       const { paperId, sourceAssetVersion } = source
       const sidecar = readCommittedAssetJson(paperAssetsDir, paperId, row, 'analyses/listening-analysis-v1.json')
       paper.analyses = sidecar?.schemaVersion === 'listening-analysis-v1'
-        && sidecar.paperId === paperId && sidecar.sourceAssetVersion === sourceAssetVersion ? sidecar : null
+        && sidecar.paperId === paperId && sidecar.sourceAssetVersion === sourceAssetVersion
+        ? mergeLineWrappedAnalysis(sidecar) : null
     }
     const { segmentId, questionIds } = segment
     const material = paper.analyses?.materials?.[segmentId]

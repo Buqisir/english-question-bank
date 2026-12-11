@@ -1921,7 +1921,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             ? apiFetchKeepingNetworkErrors(`${assetBase}/analyses/writing-analysis-v1.json`)
             : Promise.resolve(null),
           listeningGroupIds.length
-            ? apiFetchKeepingNetworkErrors(`${assetBase}/analyses/listening-analysis-v1.json`)
+            ? // ?sentences=2：服务端读出时合印刷折行（BUB-478），换个地址避开旧的一年缓存。
+            apiFetchKeepingNetworkErrors(`${assetBase}/analyses/listening-analysis-v1.json?sentences=2`)
             : Promise.resolve(null),
         ])
         const raw = writingResponse?.ok

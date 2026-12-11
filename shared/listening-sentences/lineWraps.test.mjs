@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { isLineWrapBreak, mergeLineWrappedAnalysis, mergeLineWrappedMarks, mergeLineWrappedSentences } from './lineWraps.mjs'
+
+// 截图里的那段（BUB-478）：印刷折行把 "During the festival…" 拆成两句。
+const transcript = 'locations. During the\nfestival, you can compete.\nB: Really?\nYes.'
+const at = (text) => [transcript.indexOf(text), transcript.indexOf(text) + text.length]
+const sentence = (id, text, start, end, extra = {}) => {
+  const [utf16Start, utf16End] = at(text)
+  return { id, en: text, utf16Start, utf16End, passes: [{ start, end }, { start: start + 100, end: end + 100 }], ...extra }
+}
+const raw = [
+  sentence('s:1', 'locations.', 0, 1, { zh: '地点。' }),
+  sentence('s:2', 'During the', 1.1, 1.6, { questionNumbers: [19] }),
+  sentence('s:3', 'festival, you can compete.', 1.7, 4, { zh: '节日期间可以比赛。', questionNumbers: [19] }),
+  sentence('s:4', 'Really?', 4.5, 5, { speaker: 'B' }),
+  sentence('s:5', 'Yes.', 5.2, 6, { speaker: 'B' }),
+]
+
+test('a printed line wrap is not a sentence boundary', () => {
+  assert.equal(isLineWrapBreak('locations. During the', 'festival, you can'), true)
+  assert.equal(isLineWrapBreak('you can compete.', 'B: Really?'), false)
+  assert.equal(isLineWrapBreak('Woman:', 'What a great city!'), false)
+  assert.equal(isLineWrapBreak('（第20题为推断题）', 'For all residents'), false)
+  assert.equal(isLineWrapBreak('and he said', '★ 剑桥大学'), false)
+})
+
+test('merges the split sentence, keeping the head id, both passes and the translation', () => {
+  const merged = mergeLineWrappedSentences(transcript, raw)
+  assert.equal(merged.length, 4)
+  assert.deepEqual(merged[1], {
+    id: 's:2', en: 'During the\nfestival, you can compete.', utf16Start: raw[1].utf16Start, utf16End: raw[2].utf16End,
+    passes: [{ start: 1.1, end: 4 }, { start: 101.1, end: 104 }], questionNumbers: [19], zh: '节日期间可以比赛。',
+    mergedIds: ['s:2', 's:3'],
+  })
+  assert.equal(merged[1].en, transcript.slice(merged[1].utf16Start, merged[1].utf16End))
+  assert.equal(merged[0], raw[0])
+})
+
+test('keeps sentences apart across a long pause or a speaker change', () => {
+  const paused = raw.map(item => item.id === 's:3' ? { ...item, passes: [{ start: 3.2, end: 4 }, { start: 103.2, end: 104 }] } : item)
+  assert.equal(mergeLineWrappedSentences(transcript, paused), paused)
+  const speakers = raw.map(item => item.id === 's:3' ? { ...item, speaker: 'B' } : item)
+  assert.equal(mergeLineWrappedSentences(transcript, speakers), speakers)
+})
+
+test('moves connected-speech marks onto the merged sentence', () => {
+  const marks = { 's:2': [{ type: 'weak', from: 7, to: 10 }], 's:3': [{ type: 'link', from: 0, to: 9 }], 's:4': [] }
+  const merged = mergeLineWrappedMarks(transcript, raw, marks)
+  assert.deepEqual(merged, { 's:2': [{ type: 'weak', from: 7, to: 10 }, { type: 'link', from: 11, to: 20 }], 's:4': [] })
+  const sentences = mergeLineWrappedSentences(transcript, raw)
+  assert.equal(sentences[1].en.slice(11, 20), 'festival,')
+})
+
+test('leaves an analysis without wraps untouched', () => {
+  const analysis = { materials: { a: { transcript, sentences: [raw[0]] } } }
+  assert.equal(mergeLineWrappedAnalysis(analysis), analysis)
+  const wrapped = mergeLineWrappedAnalysis({ materials: { a: { transcript, sentences: raw } } })
+  assert.equal(wrapped.materials.a.sentences.length, 4)
+})
+
+test('import splitting keeps a printed line wrap inside one sentence', async () => {
+  const { listeningSentenceTargets } = await import('../../scripts/import-pipeline/listening-sentence-align.mjs')
+  const split = text => listeningSentenceTargets({ listening: { transcript: [{ segmentId: 't', text }] } })[0].sentences.map(s => s.en)
+  assert.deepEqual(split('locations. During the\nfestival, you can compete.\nB: Really?\nYes.'),
+    ['locations.', 'During the\nfestival, you can compete.', 'Really?', 'Yes.'])
+  assert.deepEqual(split('W: Hi there\nM: Hello'), ['Hi there', 'Hello'])
+})
+
+test('the paper-asset route serves listening analysis with wrapped sentences merged', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const path = await import('node:path')
+  const { sendPaperAssetStatic } = await import('../../server/paper-import/paperAssetStatic.mjs')
+  const root = mkdtempSync(path.join(tmpdir(), 'line-wraps-'))
+  const dir = path.join(root, 'paper-x', 'versions', 'v1', 'analyses')
+  mkdirSync(dir, { recursive: true })
+  const analysis = { schemaVersion: 'listening-analysis-v1', materials: { a: { transcript, sentences: raw } } }
+  writeFileSync(path.join(dir, 'listening-analysis-v1.json'), JSON.stringify(analysis))
+  writeFileSync(path.join(dir, 'other.json'), JSON.stringify(analysis))
+  const serve = (file) => {
+    let body
+    sendPaperAssetStatic({ method: 'GET', headers: {} }, { writeHead() {}, end(bytes) { body = bytes } },
+      `/paper-assets/paper-x/versions/v1/analyses/${file}`, root, 'private, no-cache')
+    return JSON.parse(body)
+  }
+  assert.equal(serve('listening-analysis-v1.json').materials.a.sentences.length, 4)
+  assert.equal(serve('other.json').materials.a.sentences.length, 5)
+})

@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 import {
   expectedListeningReadings, listeningAsrTokens, normalizeListeningText, projectListeningSpokenText,
 } from './lib-listening-segment-rule.mjs'
+import { isLineWrapBreak } from '../../shared/listening-sentences/lineWraps.mjs'
 
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
 const midpoint = word => (word.startSeconds + word.endSeconds) / 2
@@ -54,7 +55,8 @@ function splitSentences(material, corpus, lineTurns) {
     const boundaries = lineTurns ? /[.!?]+["'’”)\]]*|\n/gu : /[.!?]+["'’”)\]]*/gu
     for (const mark of turn.matchAll(boundaries)) {
       if (mark[0] === '\n') {
-        append(mark.index + 1)
+        // 印刷原文的折行（上一行没有句末标点、下一行不是说话人）不断句（BUB-478）。
+        if (!isLineWrapBreak(turn.slice(from, mark.index), turn.slice(mark.index + 1))) append(mark.index + 1)
         continue
       }
       if (mark[0][0] === '.' && (protectedPeriods.has(mark.index)
