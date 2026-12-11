@@ -204,6 +204,41 @@ export function spellingEdit(review, finding) {
   return { pointer: target.jsonPointer, edit }
 }
 
+// X1: an exact text edit a person or the unit-pack pipeline found and checked against the original
+// (Owner 2026-12-10: 原卷错字走走查→返修→软发布). detail.context is a passage snippet that occurs once in
+// the source; detail.edits are [{ before, after }] inside it, in order. Each edit must be a mark-only
+// change (letters and digits kept) or one-word spelling fix; anything else stays with a person.
+// detail.jsonPointer pins the source run when the snippet repeats (a name in a heading, the text and an option).
+export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
+
+export function reviewedTextEdits(review, finding) {
+  const { context, edits, reason, jsonPointer } = finding.detail ?? {}
+  if (typeof context !== 'string' || !context || !Array.isArray(edits) || !edits.length) return { reason: '没给出原文片段和改法' }
+  if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
+  const hits = review.targets.filter(target => !/^\/(?:answers|listening)\//u.test(target.jsonPointer)
+    && !/ModelAnswer/u.test(target.jsonPointer) && (jsonPointer === undefined || target.jsonPointer === jsonPointer))
+    .flatMap(target => {
+      const found = []
+      for (let at = target.before.indexOf(context); at >= 0; at = target.before.indexOf(context, at + 1)) found.push({ target, at })
+      return found
+    })
+  if (hits.length !== 1) return { reason: hits.length ? '这段原文在源稿里出现不止一处' : '源稿里没找到这段原文，可能已改过' }
+  const [{ target, at }] = hits
+  const planned = []
+  let cursor = 0
+  for (const { before, after } of edits) {
+    const offset = typeof before === 'string' && before ? context.indexOf(before, cursor) : -1
+    if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
+    const category = isSourceMarkCorrection(before, after) ? 'source_mark'
+      : isSpellingTokenCorrection(before, after) && editDistance(before.toLowerCase(), after.toLowerCase()) <= 2 ? 'spelling' : null
+    if (!category) return { reason: `「${before}」→「${after}」既不是只改标点空格，也不是一个词的拼写，交人工` }
+    planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous', reason })
+    cursor = offset + before.length
+  }
+  if (planned.some(edit => target.corrections.some(existing => overlaps(edit, existing)))) return { reason: '这一处已有更正' }
+  return { pointer: target.jsonPointer, edits: planned }
+}
+
 // --- lectures -------------------------------------------------------------------------------
 
 const points = text => Array.from(text)

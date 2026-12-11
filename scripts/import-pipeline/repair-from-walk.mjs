@@ -15,13 +15,14 @@ import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/im
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
-import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
+import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { applyMaterializationParagraphJoinPlan, planMaterializationParagraphJoin } from './materialization-paragraph-joins.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import {
-  SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, spellingEdit, planReviewTextEdits, rebindDigests,
+  REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs,
 } from './lib-text-repair.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -67,7 +68,7 @@ export function classifyFindings(report) {
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
-    else if (SPELLING_RULES.has(ruleId)) spelling.push(finding)
+    else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
@@ -120,6 +121,24 @@ export function textFindingFixed(finding, changes) {
   }))
 }
 
+const SEARCH_METADATA_FILE = 'public-search-metadata-v1.json'
+const pick = (object, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(object, key)).map(key => [key, object[key]]))
+const AUTHORED_QUESTION_KEYS = {
+  reading: ['questionId', 'similarityProfile'],
+  'seven-choices': ['questionId', 'positionFacet', 'roleFacet', 'primaryMechanismFacet'],
+  cloze: ['questionId', 'pos', 'signatureFacet'],
+  'grammar-fill': ['questionId', 'facetKey', 'role', 'similarityProfile', 'contextParagraphIds'],
+}
+// The writer's fields of a finalized sidecar (keywords/gist from the summary writer ride along).
+export function authoredSearchMetadata(sidecar) {
+  return { groups: sidecar.groups.map(group => {
+    const metadata = group.metadata ?? {}
+    const keys = AUTHORED_QUESTION_KEYS[group.family]
+    return { ...pick(group, ['groupId', 'family', 'topicLabels', 'genre', 'keywords', 'gist']),
+      metadata: keys ? { ...pick(metadata, ['slot']), questions: (metadata.questions ?? []).map(question => pick(question, keys)) } : metadata }
+  }) }
+}
+
 // --- projection helpers ------------------------------------------------------------------------
 
 // Paragraph texts as the sealed canonical paper shows them.
@@ -136,7 +155,11 @@ function passageParagraphs(directory) {
 export function paragraphChangesFor(paragraphs, changes) {
   const next = new Map()
   for (const change of changes) {
-    const hits = [...paragraphs].filter(([id]) => (next.get(id) ?? paragraphs.get(id)).includes(change.oldText))
+    const current = id => next.get(id) ?? paragraphs.get(id)
+    // A run that is a whole paragraph (a title such as "Bo. tan") is that paragraph, even when
+    // the body below repeats the words.
+    const whole = [...paragraphs].filter(([id]) => current(id) === change.oldText)
+    const hits = whole.length === 1 ? whole : [...paragraphs].filter(([id]) => current(id).includes(change.oldText))
     if (!hits.length) continue
     const [[id]] = hits
     const text = next.get(id) ?? paragraphs.get(id)
@@ -177,6 +200,9 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const documents = Object.fromEntries(analysisFiles.map(name => [name, readJson(path.join(bundle, name))]))
   const originals = Object.fromEntries(analysisFiles.map(name => [name, readFileSync(path.join(bundle, name), 'utf8')]))
 
+  // A review with listening transcript edits replays against the sealed playback (2023 甲卷 has them);
+  // read it before a join changes the materialization the sealed review is bound to.
+  const listeningAudio = loadNck1ReviewSource(bundle).sourceInput?.listeningAudio ?? null
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
@@ -224,21 +250,26 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   const spellingProposals = []
   for (const finding of plan.spelling) {
-    const proposal = spellingEdit(review, finding)
-    if (!proposal.edit) { skipped.push({ key: finding.key, reason: proposal.reason }); continue }
-    const list = extra.get(proposal.pointer) ?? []
-    const same = edit => edit.ruleId === proposal.edit.ruleId && edit.start === proposal.edit.start
-      && edit.before === proposal.edit.before && edit.after === proposal.edit.after
-    // The page and the phone can report the same misread: one edit answers both.
-    if (!list.some(same)) extra.set(proposal.pointer, [...list, proposal.edit])
-    spellingProposals.push({ finding, proposal })
+    const reviewed = finding.ruleId === REVIEWED_EDIT_RULE
+    const found = reviewed ? reviewedTextEdits(review, finding) : spellingEdit(review, finding)
+    const proposed = reviewed ? found.edits : found.edit && [found.edit]
+    if (!proposed) { skipped.push({ key: finding.key, reason: found.reason }); continue }
+    const list = extra.get(found.pointer) ?? []
+    for (const edit of proposed) {
+      const same = other => other.ruleId === edit.ruleId && other.start === edit.start
+        && other.before === edit.before && other.after === edit.after
+      // The page and the phone can report the same misread: one edit answers both.
+      if (!list.some(same)) list.push(edit)
+    }
+    extra.set(found.pointer, list)
+    spellingProposals.push({ finding, proposal: { pointer: found.pointer, edits: proposed } })
   }
   const rules = new Set(plan.text.map(finding => finding.ruleId))
   const { review: next, changes } = planReviewTextEdits(review, rules, extra)
   // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).
   for (const { finding, proposal } of spellingProposals) {
-    const kept = changes.some(change => change.jsonPointer === proposal.pointer && change.edits.some(edit =>
-      edit.ruleId === proposal.edit.ruleId && edit.start === proposal.edit.start && edit.after === proposal.edit.after))
+    const kept = proposal.edits.every(wanted => changes.some(change => change.jsonPointer === proposal.pointer && change.edits.some(edit =>
+      edit.ruleId === wanted.ruleId && edit.start === wanted.start && edit.after === wanted.after)))
     if (kept) fixed.push(finding.key)
     else skipped.push({ key: finding.key, reason: '这一处同时有别的排版改动，拼写这次没改上，下一轮再改' })
   }
@@ -253,7 +284,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     next.reviewedAt = new Date().toISOString()
     // A join adds a relation only; every review target still points at the same text run.
     next.materializationSha256 = sha256(materializationBytes)
-    applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), null)
+    // A review with listening transcript edits replays against the sealed playback (2023 甲卷 has them).
+    applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), listeningAudio)
     writeFileSync(path.join(bundle, REVIEW_FILE), jsonText(next))
     if (next.schemaVersion !== review.schemaVersion) {
       // The config names the review policy; golden typography needs v5 (Owner 2026-12-08).
@@ -299,6 +331,17 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       const text = rebindDigests(bytes, hashPairs)
       if (text !== bytes) { writeFileSync(path.join(bundle, file), text); reboundFiles.add(file) }
     }
+  }
+  // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
+  // (a dash that splits "neuroplasticity-the" adds a word). Nothing authored changes.
+  if ((changes.length || joins.length) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
+    const file = path.join(bundle, SEARCH_METADATA_FILE)
+    const bytes = readFileSync(file, 'utf8')
+    const loaded = loadNck1ReviewSource(bundle)
+    const { candidate } = importLocalReviewCandidate(bundle, loaded)
+    const text = `${stableStringify(finalizePublicSearchMetadata({ authored: authoredSearchMetadata(JSON.parse(bytes)),
+      materialization: loaded.materialization, sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest }))}\n`
+    if (text !== bytes) { writeFileSync(file, text); reboundFiles.add(SEARCH_METADATA_FILE) }
   }
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
