@@ -43,6 +43,7 @@ import { createPaperBrowseOpenRoutes, PAPER_BROWSE_OPEN_PATH } from './paper-bro
 import { setPaperOpenVary } from './paper-browse/paperBrowseMedia.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
+import { forbidMainThreadOtterWrites } from './paper-dictionary/otterIndex.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
@@ -517,8 +518,9 @@ const paperDictionaryRuntime = createPaperDictionaryRuntime({
   sharedState: runtimeState(),
 })
 serverContext.paperDictionary = paperDictionaryRuntime
-// 獭獭词典出现索引：发布后对账（otter.sqlite 补录并启用之前不做任何事）。
-const otterIndexService = createOtterIndexService({ rootDir, openDatabase, paperAssetsDir })
+// 獭獭词典出现索引：发布后对账（otter.sqlite 补录并启用之前不做任何事）。写库都在写入线程里，本线程只读。
+forbidMainThreadOtterWrites()
+const otterIndexService = createOtterIndexService({ rootDir, openDatabase, paperAssetsDir, bankDbPath: dbPath })
 serverContext.otterIndex = otterIndexService.index
 otterIndexService.start()
 serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
@@ -4416,7 +4418,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     server.closeAllConnections()
     // A failed cleanup step is logged, not left as an unhandled rejection that
     // would read as a crash; the exit stays a clean signal exit.
-    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool()])
+    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool(), otterIndexService.stop()])
     for (const step of steps) if (step.status === 'rejected') logError('shutdown-step-failed', step.reason, { signal })
     securityEvents.stop()
     process.exit(0)

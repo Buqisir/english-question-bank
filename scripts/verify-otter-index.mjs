@@ -8,14 +8,15 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, realpathSync, rmSync, statSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
+import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
 import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
-import { buildIndexesOffThread, checkpointOffThread, createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
+import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
+import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { healthConditions } from '../server/observability.mjs'
 
@@ -409,7 +410,7 @@ try {
   assert.equal(migrated.pendingIndexes().length, 4, 'opening an existing file builds no index on the main thread')
   assert.equal(migrated.listEntryOccurrences('w:address').pending, true, 'lists wait for the flags')
   assert.equal(migrated.listEntryPassages('w:address').pending, true)
-  await buildIndexesOffThread(migrateFile, migrated.pendingIndexes())
+  for (const sql of migrated.pendingIndexes()) migrated.db.exec(sql)
   migrated.indexesBuilt()
   assert.equal(migrated.pendingIndexes().length, 0)
   assert.equal(migrated.listsReady(), false, 'still waiting for the recompute under the current rules')
@@ -490,17 +491,16 @@ try {
   migrated.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
 
-  // The server's connection never checkpoints on a commit; a worker does, without blocking it.
+  // The writer's connection never checkpoints on a commit; the writer runs PASSIVE checkpoints after a reconcile.
   const manual = openOtterIndex({ filePath: migrateFile, manualCheckpoint: true })
   assert.equal(manual.db.prepare('PRAGMA wal_autocheckpoint').get().wal_autocheckpoint, 0)
   assert.equal(manual.db.prepare('PRAGMA synchronous').get().synchronous, 2, 'synchronous stays FULL: sense annotations live only here')
   manual.setMeta('checkpoint_probe', '1')
-  const checkpointed = await checkpointOffThread(migrateFile)
+  const checkpointed = manual.db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get()
   assert.equal(checkpointed.busy, 0)
   assert.equal(checkpointed.log, checkpointed.checkpointed, 'the whole WAL is copied')
   manual.close()
-  assert.deepEqual(await checkpointOffThread(path.join(directory, 'missing.sqlite')), { missing: true, ms: 0 }, 'a missing file is not created')
-  console.log('ok otter index writes: a paper is written in steps inside one transaction, checkpoints run in a worker')
+  console.log('ok otter index writes: a paper is written in steps inside one transaction, commits never checkpoint')
 
   // ---- service: reconcile against canonical publications ----
   const bankPath = path.join(directory, 'bank.sqlite')
@@ -525,7 +525,7 @@ try {
   }
   const quiet = { info() {}, warn(message) { throw new Error(message) } }
   const service = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
-    pauseMs: 0, loadPaper })
+    pauseMs: 0, loadPaper, inProcess: true })
   assert.deepEqual(await service.reconcile(), { skipped: 'not-ready' }, 'nothing happens before the backfill enables the file')
   assert.equal(service.index.listEntryOccurrences('w:address').total, 0)
   const enabled = openOtterIndex({ filePath: serviceFile })
@@ -535,7 +535,7 @@ try {
   const { readMatchEntries } = await import('../server/paper-dictionary/otterIndexer.mjs')
   assert.equal(readMatchEntries(directory).size, 0)
   const withEntries = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
-    pauseMs: 0, loadPaper, entries })
+    pauseMs: 0, loadPaper, entries, inProcess: true })
   const first = await withEntries.reconcile()
   assert.deepEqual(first, { indexed: 2, removed: 0, failed: 0, skipped: 0 })
   assert.equal(withEntries.index.listEntryOccurrences('w:address').total, 0, 'soft-published papers stay staff-only')
@@ -553,9 +553,10 @@ try {
   assert.equal(withEntries.index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0, 'withdrawn paper removed')
   assert.deepEqual(loads, ['paper-gaokao-2025-otter@v1', 'paper-mock-otter-staff@v1', 'paper-gaokao-2025-otter@v2'])
   assert.throws(() => withEntries.index.db.prepare("DELETE FROM occurrence").run(), 'consumers get a read-only connection')
-  // While a paper's write is open between steps, the service's reads use a read-only connection (no half paper)
-  // and sense writes answer 503.
+  // Reads use their own read-only connection (never half a paper); a sense write while a paper's write is open
+  // between steps waits in the writer's queue and commits after it, it does not answer 503.
   const during = []
+  const writes = []
   // Many paragraphs, so the write takes several slices.
   const slowLoad = async (context, ref) => {
     const paper = paperFor(ref.paper_id, { version: ref.version_name, visibility: ref.visibility })
@@ -564,7 +565,7 @@ try {
     return paper
   }
   const probing = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
-    pauseMs: 0, loadPaper: slowLoad, entries })
+    pauseMs: 0, loadPaper: slowLoad, entries, inProcess: true })
   const publishLive = new DatabaseSync(bankPath)
   publishLive.prepare("INSERT INTO canonical_paper_publications VALUES ('paper-gaokao-2024-probe', 'v1', 'sha256:probe', 'staff', 1)").run()
   publishLive.close()
@@ -572,9 +573,8 @@ try {
   const prober = (async () => {
     while (reconciling) {
       const rows = probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } })?.rows.length ?? 0
-      let refused = null
-      try { probing.index.writeSenseAnnotations([], { source: 'test' }) } catch (error) { refused = error.status }
-      during.push([rows, refused])
+      if (probing.index.ready && writes.length < 20) writes.push(probing.index.writeSenseAnnotations([], { source: 'agent' }))
+      during.push(rows)
       await new Promise(resolve => setImmediate(resolve))
     }
   })()
@@ -583,24 +583,197 @@ try {
   await prober
   const full = probing.index.listPaperOccurrences('paper-gaokao-2024-probe', { viewer: { staff: true } }).rows.length
   assert(full > 0)
-  assert(during.every(([rows]) => rows === 0 || rows === full), `reads never see half a paper: ${JSON.stringify(during)}`)
-  assert(during.some(([, refused]) => refused === 503), 'sense writes answer 503 while the write is open')
-  probing.stop()
+  assert(during.every(rows => rows === 0 || rows === full), `reads never see half a paper: ${JSON.stringify(during)}`)
+  const queuedWrites = await Promise.all(writes)
+  assert(queuedWrites.length > 1 && queuedWrites.every(result => Number.isInteger(result.generation)), 'queued sense writes commit and return their generation')
+  await probing.stop()
   // Every reconcile logs the WAL size after its worker checkpoint; past the limit it alerts and truncates the WAL.
   const walLines = []
   const walWatch = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, pauseMs: 0, loadPaper, entries,
-    walAlertBytes: 1, logger: { info: line => walLines.push(line), warn: line => walLines.push(`WARN ${line}`) } })
+    walAlertBytes: 1, inProcess: true, logger: { info: line => walLines.push(line), warn: line => walLines.push(`WARN ${line}`) } })
   await walWatch.reconcile()
   assert(walLines.some(line => /^\[otter-index\] wal [\d.]+ MB, checkpoint \d+\/\d+ frames/u.test(line)), walLines.join('\n'))
   assert(walLines.some(line => line.startsWith('WARN [otter-index] ALERT otter WAL: WAL')), 'a WAL past the limit gets an alert line')
   assert(walLines.some(line => /TRUNCATE checkpoint .* busy 0/u.test(line)), walLines.join('\n'))
   assert.match(healthConditions().find(item => item.key === 'otter-wal')?.text ?? '', /词典库 WAL/u, 'the alert watcher gets the WAL condition')
   assert.equal(statSync(`${serviceFile}-wal`, { throwIfNoEntry: false })?.size ?? 0, 0, 'the TRUNCATE checkpoint empties the WAL')
-  walWatch.stop()
+  await walWatch.stop()
   assert(!healthConditions().some(item => item.key === 'otter-wal'), 'stopping the service clears its condition')
-  withEntries.stop()
-  service.stop()
+  await withEntries.stop()
+  await service.stop()
+  assert.throws(() => createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, loadPaper }),
+    /loadPaperModule/, 'a function cannot cross into the worker')
   console.log('ok otter index service: waits for backfill, follows soft publish, Owner publish and withdrawal')
+
+  await verifyWriterWorker()
 } finally {
   rmSync(directory, { recursive: true, force: true })
+}
+
+// ---- the writer worker: the server's only writer of otter.sqlite ----
+async function verifyWriterWorker() {
+  const quiet = { info() {}, warn(message) { throw new Error(message) } }
+  const quietWarn = { info() {}, warn() {} }
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+  async function until(check, what, timeoutMs = 20_000) {
+    const deadline = Date.now() + timeoutMs
+    while (!check()) {
+      if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`)
+      await wait(2)
+    }
+  }
+  const root = path.join(directory, 'worker')
+  mkdirSync(path.join(root, 'otter-test-papers'), { recursive: true })
+  const bankFile = path.join(root, 'bank.sqlite')
+  const bankDb = new DatabaseSync(bankFile)
+  bankDb.exec(`CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, publication_digest TEXT,
+    visibility TEXT, is_current INTEGER)`)
+  bankDb.close()
+  const openBank = () => new DatabaseSync(bankFile, { readOnly: true })
+  // Big papers, so a reconcile takes long enough to be cut in the middle.
+  const writePaper = (paperId, version = 'v1') => {
+    const paper = paperFor(paperId, { version, visibility: 'staff', tier: paperId.includes('mock') ? 'mock' : 'gaokao' })
+    paper.groups[0].passage.paragraphs = Array.from({ length: 600 }, (_, i) => ({ paragraphId: `block:${paperId}:reading-a:${i}`,
+      text: `The address ${i} left the leaves they observed. They addressed the leaf again, ${paperId}.` }))
+    writeFileSync(path.join(root, 'otter-test-papers', `${paperId}@${version}.json`), JSON.stringify(paper))
+  }
+  const publishTo = (paperId, version, visibility = 'staff') => {
+    const db = new DatabaseSync(bankFile)
+    db.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(paperId)
+    if (version) db.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, ?, ?, 1)').run(paperId, version, `sha256:${paperId}:${version}`, visibility)
+    db.close()
+  }
+  const enable = file => {
+    const made = openOtterIndex({ filePath: file })
+    made.setMeta('index_enabled', '1')
+    made.close()
+  }
+  const snapshot = file => {
+    const db = new DatabaseSync(file, { readOnly: true })
+    try {
+      return JSON.parse(JSON.stringify({
+        papers: db.prepare('SELECT paper_id, version_name, visibility, status FROM paper_index ORDER BY paper_id').all(),
+        occurrences: db.prepare(`SELECT paper_id, block_key, sentence, start_cp, end_cp, entry_id, sense_id, ambiguous, rep_public, rep_all
+          FROM occurrence ORDER BY paper_id, block_key, sentence, start_cp, entry_id`).all(),
+        blocks: db.prepare('SELECT paper_id, block_key, block_hash FROM block ORDER BY paper_id, block_key').all(),
+        stats: db.prepare('SELECT * FROM entry_stat ORDER BY entry_id, audience').all(),
+        strays: db.prepare('SELECT paper_id, block_key, sentence, start_cp, fold, lemma FROM stray_word ORDER BY 1, 2, 3, 4, 5').all(),
+        dirty: db.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n,
+      }))
+    } finally { db.close() }
+  }
+  const papers = ['paper-gaokao-2021-w1', 'paper-gaokao-2022-w2', 'paper-gaokao-2023-w3', 'paper-mock-w4']
+  for (const paperId of papers) {
+    writePaper(paperId)
+    publishTo(paperId, 'v1')
+  }
+  const loadPaperModule = new URL('./lib/otterWriterTestPapers.mjs', import.meta.url).href
+  // A clean build in-process (same writer code) is the reference a crashed and restarted worker must reach.
+  const referenceFile = path.join(root, 'reference.sqlite')
+  enable(referenceFile)
+  const reference = createOtterWriter({ rootDir: root, openDatabase: openBank, paperAssetsDir: root, logger: quiet, pauseMs: 0, entries,
+    env: { QUESTION_BANK_OTTER_INDEX_PATH: referenceFile }, loadPaper: (await import(loadPaperModule)).loadPaper })
+  assert.equal((await reference.reconcile()).indexed, papers.length)
+  await reference.stop()
+  const liveFile = path.join(root, 'live.sqlite')
+  enable(liveFile)
+
+  // From here on this thread only reads, as in the server.
+  forbidMainThreadOtterWrites()
+  assert.throws(() => openOtterIndex({ filePath: liveFile }), /writer worker/, 'the main thread cannot open the file for writing')
+  const readOnlyView = openOtterIndex({ filePath: liveFile, readOnly: true })
+  assert.equal(readOnlyView.available, true, 'reads still open')
+  readOnlyView.close()
+  const env = { QUESTION_BANK_OTTER_INDEX_PATH: liveFile }
+  const base = { rootDir: root, openDatabase: openBank, paperAssetsDir: root, bankDbPath: bankFile, env, pauseMs: 0, entries,
+    loadPaperModule, quietWorker: true, logger: quietWarn }
+
+  // A worker killed in the middle of a reconcile: in-flight requests fail with 503, the worker restarts, and the
+  // next reconcile ends exactly where a clean build does.
+  const service = createOtterIndexService({ ...base, restartDelaysMs: [20, 20, 20, 20, 20] })
+  const cut = service.reconcile()
+  await until(() => service.index.status().papers >= 1, 'the first paper')
+  await service.terminateWorkerForTest()
+  const cutResult = await cut.then(value => value, error => error)
+  assert.equal(cutResult.code, 'OTTER_WRITER_DOWN', `the reconcile in flight fails: ${JSON.stringify(cutResult)}`)
+  assert.equal(cutResult.status, 503)
+  assert(service.index.status().papers < papers.length, 'it was cut before the last paper')
+  await until(() => service.writerState().running, 'the restart')
+  const redone = await service.reconcile()
+  assert.equal(redone.failed, 0)
+  assert.equal(redone.indexed + service.index.status().papers - redone.indexed, papers.length)
+  assert.deepEqual(snapshot(liveFile), snapshot(referenceFile), 'after a crash mid-reconcile the result equals a clean build')
+  const memory = await service.memory()
+  assert(memory.usedHeapMb > 0)
+  console.log(`  writer worker heap ${memory.usedHeapMb} MB used / ${memory.totalHeapMb} MB total, external ${memory.externalMb} MB`)
+
+  // Publish → reconcile → sense write-back → withdraw, through the worker.
+  const spot = service.index.db.prepare(`SELECT paper_id, block_key, sentence, start_cp, end_cp FROM occurrence
+    WHERE paper_id = ? AND entry_id = 'w:address' AND surface = 'addressed' LIMIT 1`).get(papers[0])
+  const generationBefore = service.index.generation
+  const wrote = await service.index.writeSenseAnnotations([{ paperId: spot.paper_id, blockKey: spot.block_key, sentence: spot.sentence,
+    start: spot.start_cp, end: spot.end_cp, entryId: 'w:address', senseId: 'w:address#s1' }], { source: 'agent', ruleVersion: 'agent-v1' })
+  assert.equal(wrote.accepted, 1)
+  assert(wrote.generation > generationBefore, 'the reply carries the generation after the commit')
+  assert(service.index.generation >= wrote.generation, 'the read side knows it before the write resolves')
+  assert.equal(service.index.db.prepare(`SELECT sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+    AND start_cp = ? AND entry_id = 'w:address'`).get(spot.paper_id, spot.block_key, spot.sentence, spot.start_cp).sense_id, 'w:address#s1')
+  writePaper('paper-gaokao-2024-w5')
+  publishTo('paper-gaokao-2024-w5', 'v1')
+  service.schedule(10)
+  await until(() => service.index.status().papers === papers.length + 1, 'the scheduled reconcile after a publish')
+  // A reconcile asked for while one runs gets the running one: let the scheduled one finish first.
+  await service.reconcile()
+  publishTo(papers[0], null)
+  assert.deepEqual(await service.reconcile(), { indexed: 0, removed: 1, failed: 0, skipped: 0 }, 'a withdrawal')
+  assert.equal(service.index.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(papers[0]).n, 0)
+  assert.equal(service.index.db.prepare('SELECT COUNT(*) AS n FROM sense_annotation WHERE paper_id = ?').get(papers[0]).n, 1,
+    'the sense annotation stays for a republish')
+
+  // Stopping in the middle of a reconcile ends it at a step boundary and rolls back; nothing half-written stays.
+  for (const paperId of ['paper-gaokao-2019-w6', 'paper-gaokao-2020-w7']) {
+    writePaper(paperId)
+    publishTo(paperId, 'v1')
+  }
+  const ending = service.reconcile().then(value => value, error => error)
+  await wait(30)
+  const stopStarted = Date.now()
+  await service.stop()
+  assert(Date.now() - stopStarted < 10_000, 'stop settles within 10 s')
+  await ending
+  const after = new DatabaseSync(liveFile, { readOnly: true })
+  assert.equal(after.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id NOT IN (SELECT paper_id FROM paper_index)').get().n, 0,
+    'no rows of a paper whose write was rolled back')
+  assert.equal(after.prepare("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'failed'").get().n, 0, 'a stop is not a failed paper')
+  after.close()
+  await assert.rejects(service.index.writeSenseAnnotations([], { source: 'agent' }), /not ready|stopping/u, 'no writes after stop')
+
+  // The queue has a cap and requests a deadline: both answer 503.
+  const capped = createOtterIndexService({ ...base, maxPending: 1 })
+  const firstWrite = capped.index.writeSenseAnnotations([], { source: 'agent' })
+  await assert.rejects(capped.index.writeSenseAnnotations([], { source: 'agent' }),
+    error => error.code === 'OTTER_WRITER_BUSY' && error.status === 503, 'past the cap')
+  assert.equal((await firstWrite).accepted, 0)
+  await capped.stop()
+  const slow = createOtterIndexService({ ...base, requestTimeoutMs: 1 })
+  await assert.rejects(slow.index.writeSenseAnnotations([], { source: 'agent' }),
+    error => error.code === 'OTTER_WRITER_TIMEOUT' && error.status === 503, 'past the deadline')
+  await slow.stop()
+
+  // Crashes in a row: restarts stop after the cap, reads go on, writes answer 503, the alert watcher hears of it.
+  const fragile = createOtterIndexService({ ...base, restartDelaysMs: [10, 10] })
+  for (let crash = 0; crash < 3; crash++) {
+    if (crash === 0) await fragile.memory()
+    await until(() => fragile.writerState().running, 'a running worker')
+    await fragile.terminateWorkerForTest()
+    await until(() => !fragile.writerState().running, 'the worker to end')
+  }
+  await wait(50)
+  assert.equal(fragile.writerState().gaveUp, true)
+  assert.match(healthConditions().find(item => item.key === 'otter-writer')?.text ?? '', /写入线程/u)
+  assert(fragile.index.status().papers > 0, 'reads go on')
+  await assert.rejects(fragile.index.writeSenseAnnotations([], { source: 'agent' }), error => error.code === 'OTTER_WRITER_DOWN' && error.status === 503)
+  await fragile.stop()
+  assert(!healthConditions().some(item => item.key === 'otter-writer'), 'stopping clears the condition')
+  console.log('ok otter writer worker: crash mid-reconcile equals a clean build, publish/sense/withdraw flow, stop, cap, deadline, restart cap')
 }

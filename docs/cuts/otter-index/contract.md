@@ -121,7 +121,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ## 7. 写入（只给判义 / 超纲线程）
 
-`index.writeSenseAnnotations(rows, { source, ruleVersion })`，每行 `{ paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }`（blockKey 取自 listPaperOccurrences；也可用 `groupId + locator` 代替 blockKey）。blockHash 对不上的行拒收，返回 `{ accepted, rejected:[{row, reason}], touched }`。歧义组里一行定案后，同组其它候选删除、定下的行开始计数。写完对受影响词条增量重算计数。HTTP 写回接口（导题账号专用）由「提速判义并收录超纲词」线程在此函数上建。
+`await index.writeSenseAnnotations(rows, { source, ruleVersion })`（服务进程里是异步的：写在写入线程里排队，提交后才返回），每行 `{ paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }`（blockKey 取自 listPaperOccurrences；也可用 `groupId + locator` 代替 blockKey）。blockHash 对不上的行拒收，返回 `{ accepted, rejected:[{row, reason}], touched, generation }`（generation 是提交后的值，返回前读侧的 `index.generation` 已经不小于它）。对账正在写一份卷时，写回排队等它的步骤间隙，不回 503；只有写入线程不在（崩溃重启中或连续崩溃后停了）、排队超过 64 个、30 秒没答复时回 503（`OTTER_WRITER_DOWN` / `OTTER_WRITER_BUSY` / `OTTER_WRITER_TIMEOUT`）。超时的写回可能仍会提交，写回是按锚点覆盖，重试安全。歧义组里一行定案后，同组其它候选删除、定下的行开始计数。写完对受影响词条增量重算计数。HTTP 写回接口（导题账号专用）由「提速判义并收录超纲词」线程在此函数上建。
 
 ### 7.1 判义 HTTP 接口（`server/paper-dictionary/senseQueueRoutes.mjs`）
 
@@ -144,11 +144,13 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ## 8. 写入时机与上线
 
-- 服务进程 `server/paper-dictionary/otterService.mjs`：发布、软发布、返修新版本、回滚后（afterPublish）几秒内对账，另外每 5 分钟对账一次（撤回等不走 afterPublish 的变化也在 5 分钟内跟上）。新卷、换版本、换可见范围、匹配规则或词条形态变了的卷整份重建；不再是当前发布的卷删除；按受影响词条增量重算。一次只建一份卷，卷与卷之间停 300 ms。失败只记日志和 `paper_index.status='failed'`，不影响发布。
+- 服务进程只读 otter.sqlite：写库的只有常驻写入线程（`otterWriterWorker.mjs`，代码在 `otterWriter.mjs`），对账、判义写回、WAL checkpoint 都在那里跑，读题库用它自己的只读连接，和主线程同一套模块（`otterPublications.mjs`）。主线程启动时 `forbidMainThreadOtterWrites()`，之后主线程以写方式打开 otter.sqlite 直接报错。读函数在主线程的只读连接上，签名不变。写入线程崩溃：进行中的请求回 503，按 1 s、5 s、30 s、30 s、30 s 重启并重新对账（没提交的事务 SQLite 自动丢弃，结果和干净重建一致）；连续 5 次后不再重启，读照常、写回 503，告警看板出现 `component:otter-writer`。关停时写入线程在下一步停下、回滚未提交的卷，主线程最多等 10 s。
+- 对账（`otterService.mjs` 发号、写入线程执行）：发布、软发布、返修新版本、回滚后（afterPublish）几秒内对账，另外每 5 分钟对账一次（撤回等不走 afterPublish 的变化也在 5 分钟内跟上）。新卷、换版本、换可见范围、匹配规则或词条形态变了的卷整份重建；不再是当前发布的卷删除；按受影响词条增量重算。一次只建一份卷，卷与卷之间停 300 ms。失败只记日志和 `paper_index.status='failed'`，不影响发布。
 - 文件不存在或 `index_enabled` 不是 1 时什么都不做，读函数返回空（`ready=false`）。
+- 命令行工具（补录脚本）直接用 `createOtterWriter` 写库，不经过服务；所有写连接 busy_timeout 5 s，和服务的写入线程抢锁时最多等 5 s，等不到报 SQLITE_BUSY 退出、重跑。
 - 旧卷补录：`scripts/paper-dictionary/otter-index/backfill.mjs`，演练 `--out <临时文件>`（不启用），正式 `--enable`（生产库写入，要 Owner 单独授权）。git 里已判义的 33.4 万行迁成 `sense_annotation`（source=legacy）。
 - 本地开发：`node scripts/paper-dictionary/otter-index/build-local.mjs --out <文件>` 用仓库里的样卷造库。
-- 环境变量：`QUESTION_BANK_OTTER_INDEX_PATH`（库路径），`QUESTION_BANK_OTTER_INDEX_ENABLED=0`（关掉服务端对账和读）。
+- 环境变量：`QUESTION_BANK_OTTER_INDEX_PATH`（库路径），`QUESTION_BANK_OTTER_INDEX_ENABLED=0`（关掉服务端对账和读，不起写入线程；写入线程出问题时的退路，改它是生产配置变更，要 Owner 点头）。
 
 ### 7.4 近邻判义复核（review-2）
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。

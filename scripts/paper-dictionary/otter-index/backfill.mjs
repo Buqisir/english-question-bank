@@ -18,6 +18,9 @@
 // 用 sudo -u eqb 跑本脚本，让 --enable 写出的库属主就是服务账号。
 // 演练文件核对完就删。题库库只用只读连接打开。目标盘剩余不足 2 GB 时拒绝运行。
 // git 里 otter-data/occurrences/*.ndjson 已判义的行按锚点迁成 sense_annotation（source=legacy），不重判。
+// 服务进程里写库的只有它的写入线程（otterWriterWorker）；本脚本是命令行，直接用同一个写入方（createOtterWriter）。
+// 两边都设了 busy_timeout 5 s：服务正在写同一个文件时，本脚本最多等 5 s 拿写锁，拿不到报 SQLITE_BUSY 退出，
+// 重跑即可。库未启用（index_enabled 不是 1）时服务不写它，正式补录不会撞上。
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statfsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,7 +28,7 @@ import { parseArgs } from 'node:util'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex, otterIndexPath } from '../../../server/paper-dictionary/otterIndex.mjs'
 import { matcherVersionFor, readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
-import { createOtterIndexService } from '../../../server/paper-dictionary/otterService.mjs'
+import { createOtterWriter } from '../../../server/paper-dictionary/otterWriter.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const { values } = parseArgs({ options: {
@@ -87,14 +90,14 @@ index.close()
 console.error(`旧标注 ${legacy} 条已迁入（改挂 ${moved}，作废 ${dropped}）`)
 
 // 2. 逐卷建索引（与发布后对账同一段代码）
-const service = createOtterIndexService({
+const service = createOtterWriter({
   rootDir, openDatabase, paperAssetsDir, env: { QUESTION_BANK_OTTER_INDEX_PATH: filePath },
   pauseMs: Number(values.pause), ignoreEnabled: true, entries,
   logger: { info: message => console.error(message), warn: message => console.error(message) },
 })
 const started = Date.now()
 const result = await service.reconcile()
-service.stop()
+await service.stop()
 
 // 3. 报告：旧标注套回比例；抽样词条新旧计数对比（git 词条 counts 是旧口径）
 const check = openOtterIndex({ filePath })

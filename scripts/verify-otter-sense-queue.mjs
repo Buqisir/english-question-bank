@@ -73,9 +73,9 @@ try {
   // ---- write back ----
   const anchor = item => ({ paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence, start: item.start,
     end: item.end, blockHash: item.blockHash })
-  assert.throws(() => writeSenseRows(index, senseEntries, { source: 'legacy', ruleVersion: 'x', rows: [{}] }), /source/)
-  assert.throws(() => writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'Bad Version', rows: [{}] }), /ruleVersion/)
-  const result = writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'agent-v1', rows: [
+  await assert.rejects(() => writeSenseRows(index, senseEntries, { source: 'legacy', ruleVersion: 'x', rows: [{}] }), /source/)
+  await assert.rejects(() => writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'Bad Version', rows: [{}] }), /ruleVersion/)
+  const result = await writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'agent-v1', rows: [
     { ...anchor(leaves), entryId: 'w:leave', senseId: 'w:leave#s2' },
     { ...anchor(addresses[0]), entryId: 'w:address', senseId: 'w:leave#s1' },
     { ...anchor(addresses[0]), entryId: 'w:sky', senseId: 'w:sky#s1' },
@@ -92,7 +92,7 @@ try {
     [['w:leave', 'w:leave#s2', 'agent', false]], 'the other candidate is dropped')
   assert.equal(listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-queue').pending, before - 3,
     'pending falls by the settled group (2 rows) and one address')
-  const single = writeSenseRows(index, senseEntries, { source: 'single-sense', ruleVersion: 'single-sense-v1',
+  const single = await writeSenseRows(index, senseEntries, { source: 'single-sense', ruleVersion: 'single-sense-v1',
     rows: [{ ...anchor(after.items.find(item => item.surface === 'sky')), entryId: 'w:sky', senseId: 'w:sky#s1' }] })
   assert.equal(single.accepted, 1)
   console.log('ok sense queue: write back checks sense, candidate and block hash; ambiguous groups settle')
