@@ -211,6 +211,18 @@ export function spellingEdit(review, finding) {
 // detail.jsonPointer pins the source run when the snippet repeats (a name in a heading, the text and an option).
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
 
+// A word-edged `before` only matches whole words: `a` → `an` never lands inside `that`.
+function indexOfWhole(text, needle, from) {
+  const word = /[\p{L}\p{N}]/u
+  for (let at = text.indexOf(needle, from); at >= 0; at = text.indexOf(needle, at + 1)) {
+    const leftOk = !word.test(needle[0]) || at === 0 || !word.test(text[at - 1])
+    const end = at + needle.length
+    const rightOk = !word.test(needle.at(-1)) || end === text.length || !word.test(text[end])
+    if (leftOk && rightOk) return at
+  }
+  return -1
+}
+
 export function reviewedTextEdits(review, finding) {
   const { context, edits, reason, jsonPointer } = finding.detail ?? {}
   if (typeof context !== 'string' || !context || !Array.isArray(edits) || !edits.length) return { reason: '没给出原文片段和改法' }
@@ -227,7 +239,7 @@ export function reviewedTextEdits(review, finding) {
   const planned = []
   let cursor = 0
   for (const { before, after } of edits) {
-    const offset = typeof before === 'string' && before ? context.indexOf(before, cursor) : -1
+    const offset = typeof before === 'string' && before ? indexOfWhole(context, before, cursor) : -1
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
     const category = isSourceMarkCorrection(before, after) ? 'source_mark'
       : isSpellingTokenCorrection(before, after) && editDistance(before.toLowerCase(), after.toLowerCase()) <= 2 ? 'spelling' : null

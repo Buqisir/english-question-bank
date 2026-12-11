@@ -63,11 +63,24 @@ function sourceCopy(work, base) {
   }
   return source
 }
+// Only the metadata, the fixed lecture files and (with a fix) the refrozen analysis PDF and product
+// manifest may differ from the base revision; the four student PDFs and every other file stay byte-equal.
+export function assertOnlyReplacedFilesChanged(files, baseFiles, fixes = []) {
+  const refrozen = fixes.length ? [PRODUCT_MANIFEST, 'products/analysis.pdf'] : []
+  const replaced = new Set([SEARCH_METADATA_FILE, ...fixes, ...refrozen])
+  const kept = list => list.filter(file => !replaced.has(file.path))
+    .map(({ path: p, sha256, byteLength, mediaType, role }) => ({ p, sha256, byteLength, mediaType, role }))
+    .sort((a, b) => a.p.localeCompare(b.p))
+  deepStrictEqual(kept(files), kept(baseFiles), '除检索 metadata 外有文件变化')
+}
 const fixedFiles = work => existsSync(path.join(work, 'fixes')) ? readdirSync(path.join(work, 'fixes')) : []
 
 async function prepare(work, paperId, fixes) {
   const { base, sealed } = await prepareSealedCandidate(work, paperId)
   if (existsSync(path.join(sealed, SEARCH_METADATA_FILE))) throw new Error(`${paperId} 的 Candidate 已有 ${SEARCH_METADATA_FILE}，不用补`)
+  // A rerun with other --fix files must not merge the copy built from the previous ones.
+  rmSync(path.join(work, 'source'), { recursive: true, force: true })
+  rmSync(path.join(work, 'fixes'), { recursive: true, force: true })
   for (const fix of fixes) {
     const [name, file] = fix.split('=')
     if (!/^analysis-[a-z-]+\.json$/u.test(name || '') || !existsSync(path.join(sealed, name)) || !file) throw new Error(`--fix 只能替换已有的讲评文件：${fix}`)
@@ -150,12 +163,7 @@ function merge(work, authoredFile) {
     const replacing = existsSync(path.join(work, 'gist-request.json'))
     writeFileSync(path.join(bundle, SEARCH_METADATA_FILE), `${stableStringify(sidecar)}\n`, { flag: replacing ? 'w' : 'wx' })
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id, retainedFiles: base.manifest.files })
-    const refrozen = fixedFiles(work).length ? [PRODUCT_MANIFEST, 'products/analysis.pdf'] : []
-    const replaced = new Set([SEARCH_METADATA_FILE, ...fixedFiles(work), ...refrozen])
-    const files = list => list.filter(file => !replaced.has(file.path))
-      .map(({ path: p, sha256, byteLength, mediaType, role }) => ({ p, sha256, byteLength, mediaType, role }))
-      .sort((a, b) => a.p.localeCompare(b.p))
-    deepStrictEqual(files(manifest.files), files(base.manifest.files), '除检索 metadata 外有文件变化')
+    assertOnlyReplacedFilesChanged(manifest.files, base.manifest.files, fixedFiles(work))
     if (!manifest.files.some(file => file.path === SEARCH_METADATA_FILE)) throw new Error('待上传清单里没有检索 metadata')
     for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) {
       deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
