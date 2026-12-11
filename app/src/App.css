@@ -2550,9 +2550,16 @@ button:disabled {
    margin-left 用负的按钮左内边距（--eqb-space-3，12px），让图标和上面搜索框的左边对齐（原来
    是 -8px 抵 8px 内边距）。本条和 .eqb-button 都是一个类名（0,1,0），button.css 不设 margin，
    不冲突。 */
-.concierge-browse-entry {
+.concierge-home-entries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-2);
   align-self: flex-start;
   margin-left: calc(-1 * var(--eqb-space-3));
+}
+
+.concierge-browse-entry {
   font-variant-numeric: tabular-nums;
 }
 
