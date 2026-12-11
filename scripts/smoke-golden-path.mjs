@@ -334,7 +334,7 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
       }
       pass('A summary read and its single failed retry leave the last confirmed count intact')
       await page.unroute(summaryUrl, holdSummary)
-      await visitAppRoute(page, '/?view=my-space')
+      await visitAppRoute(page, '/?view=my-space&spaceSection=files')
       await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
       await count(0).waitFor()
       await visitAppRoute(page, `/?view=detail&groupId=${OWNER_GROUP_ID}`)
@@ -814,7 +814,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
     pass('Active retry recovers from confirmed null with the actual count including an absent card')
 
     const openMySpace = () => page.evaluate(() => {
-      history.pushState(null, '', '/?view=my-space')
+      history.pushState(null, '', '/?view=my-space&spaceSection=files')
       window.dispatchEvent(new PopStateEvent('popstate'))
     })
     const backFromMySpace = () => page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
@@ -1180,7 +1180,7 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     setCurrent(d2.id)
     const failCards = route => route.fulfill({ status: 503, json: { error: 'fixture cards unavailable' } })
     await page.route(groupsUrl, failCards)
-    await visitAppRoute(page, '/?view=my-space')
+    await visitAppRoute(page, '/?view=my-space&spaceSection=files')
     await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
     const d2Summary = await readSummary()
     await page.getByText(`草稿卷（${d2Summary.count} 组）`, { exact: true }).last().waitFor()
@@ -1204,7 +1204,7 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
       return unavailableSummary(route)
     }
     await page.route(summaryUrl, rejectVerification)
-    await visitAppRoute(page, '/?view=my-space')
+    await visitAppRoute(page, '/?view=my-space&spaceSection=files')
     await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
     const deadline = Date.now() + 10_000
     while (denied < 2 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 25))
