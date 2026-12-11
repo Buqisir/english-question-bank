@@ -1,7 +1,7 @@
 // 超纲词分类：课标 3100 词 + 构词法（课标附录 2 说明 6）+ ECDICT 词形还原。
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createStrayClassifier, knownWordForms } from '../shared/paper-dictionary/strayWord.mjs'
+import { createStrayClassifier, knownWordForms, phraseWordForms } from '../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../server/paper-dictionary/store.mjs'
 
@@ -77,6 +77,11 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   const ownWords = [...readMatchEntries(rootDir).values()].filter(entry => entry.kind !== 'phrase')
     .flatMap(entry => [entry.headword, ...(entry.variants ?? [])]).map(word => `x:${word.toLowerCase()}`)
   assert.deepEqual(ownWords.filter(id => Object.hasOwn(doc.entries, id)), [], 'a word with its own w: entry gets no x: entry')
+  // 短语词条写成一个词的形式（laughingstock、cutting-edge）也不出 x: 词条，分类器也不当游离词。
+  const phraseWords = [...phraseWordForms(readMatchEntries(rootDir)).keys()]
+  assert.ok(phraseWords.includes('laughingstock') && !phraseWords.includes("there's"), 'phrase word forms')
+  assert.deepEqual(phraseWords.filter(word => Object.hasOwn(doc.entries, `x:${word}`)), [], 'a phrase written as one word gets no x: entry')
+  assert.equal(classify('laughingstock').base, 'w:laughing-stock')
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-stray-'))
   try {
     const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })

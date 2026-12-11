@@ -261,7 +261,21 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 // 只有教材词表标记（textbookLists）的词条不算已知：beg、due 仍是超纲词，只是有了 w: 词条。
 export const KNOWN_LISTS = ['3000', '3100', 'yw2022-3', 'yw2022-2']
 // 分类规则或已知词集合一变就升版本，下游（词表、难度分档）据此重算。
-export const STRAY_CLASSIFIER_VERSION = 'stray-4'
+export const STRAY_CLASSIFIER_VERSION = 'stray-5'
+
+// 短语词条里写成一个词的形式（laughing stock 的 laughingstock、cutting edge 的 cutting-edge）：有自己的词条，
+// 不再算游离词，也不出 x: 词条（2026-12-11 规划线程定）。省略号词头（… speaking）和缩写（there's）不算。
+export function phraseWordForms(entries) {
+  const forms = new Map()
+  for (const entry of entries.values()) {
+    if (entry.kind !== 'phrase' || !/\s/u.test(entry.headword) || entry.headword.includes('…')) continue
+    for (const form of [...(entry.variants ?? []), ...(entry.forms ?? []).map(({ form }) => form)]) {
+      const word = form.toLowerCase()
+      if (/^[a-z][a-z-]*[a-z]$/u.test(word) && !forms.has(word)) forms.set(word, entry.entryId)
+    }
+  }
+  return forms
+}
 
 export function knownWordForms(entries, isStandardForm = () => true, lists = KNOWN_LISTS) {
   const known = new Map()
@@ -276,5 +290,6 @@ export function knownWordForms(entries, isStandardForm = () => true, lists = KNO
       if (!known.has(form.toLowerCase())) known.set(form.toLowerCase(), entry.entryId)
     }
   }
+  for (const [form, entryId] of phraseWordForms(entries)) if (!known.has(form)) known.set(form, entryId)
   return known
 }

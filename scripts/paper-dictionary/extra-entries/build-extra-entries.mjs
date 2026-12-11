@@ -13,7 +13,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { createStrayClassifier, knownWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
+import { createStrayClassifier, knownWordForms, phraseWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
 
@@ -28,9 +28,10 @@ const seen = new Set(readFileSync(path.join(import.meta.dirname, 'seen-lemmas.tx
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
 
 const matchEntries = readMatchEntries(rootDir)
-// 已经有 w: 词条的词（教材词 beg、due 这类，以及各词条的变体）不再出 x: 词条。
-const ownEntries = new Set([...matchEntries.values()].filter(entry => entry.kind !== 'phrase')
-  .flatMap(entry => [entry.headword, ...(entry.variants ?? [])]).map(word => word.toLowerCase()))
+// 已经有 w: 词条的词（教材词 beg、due 这类，以及各词条的变体、短语词条写成一个词的形式 laughingstock）不再出 x: 词条。
+const ownEntries = new Set([...[...matchEntries.values()].filter(entry => entry.kind !== 'phrase')
+  .flatMap(entry => [entry.headword, ...(entry.variants ?? [])]).map(word => word.toLowerCase()),
+...phraseWordForms(matchEntries).keys()])
 const classify = createStrayClassifier({
   known: knownWordForms(matchEntries, isStandardSearchForm),
   lemmas: readJson('shared/paper-dictionary/data/ecdict-lemmas.json').lemmas,

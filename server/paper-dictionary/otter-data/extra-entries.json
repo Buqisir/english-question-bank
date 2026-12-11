@@ -1,4 +1,4 @@
-{"version":1728804618,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"670b770aa283ff7998da58d0326883f47390ac38e0e196ac8787bfdcce775da5","entries":{"x:ab":{"headword":"ab","phonetic":"æb","glosses":[{"pos":"prep.","zh":"从, 自"}],"rank":30644},
+{"version":1795084227,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"6afecfc308a111d54e5d27cab672d5530134ce12c4de3ca06bb233d591288a17","entries":{"x:ab":{"headword":"ab","phonetic":"æb","glosses":[{"pos":"prep.","zh":"从, 自"}],"rank":30644},
 "x:aback":{"headword":"aback","phonetic":"ә'bæk","glosses":[{"pos":"adv.","zh":"向后, 朝后, 突然, 船顶风地"}],"rank":11826},
 "x:abacus":{"headword":"abacus","phonetic":"'æbәkәs","glosses":[{"pos":"n.","zh":"算盘"}],"rank":30850},
 "x:abalone":{"headword":"abalone","phonetic":"æbә'lәuni","glosses":[{"pos":"n.","zh":"鲍"}],"rank":27076},
@@ -5167,7 +5167,6 @@
 "x:lattice":{"headword":"lattice","phonetic":"'lætis","glosses":[{"pos":"n.","zh":"格子, 组合格子, 格子状东西"},{"pos":"vt.","zh":"制做格子, 使成格子状"}],"tags":["cet6","gre"],"rank":10648},
 "x:laud":{"headword":"laud","phonetic":"lɒ:d","glosses":[{"pos":"n.","zh":"赞美, 称赞"},{"pos":"vt.","zh":"赞美, 称赞"}],"tags":["toefl","gre"],"rank":13707},
 "x:laudable":{"headword":"laudable","phonetic":"'lɒ:dәbl","glosses":[{"pos":"a.","zh":"值得赞赏的, 值得佩服的"}],"tags":["toefl","ielts"],"rank":18635},
-"x:laughingstock":{"headword":"laughingstock","phonetic":"'lɑ:fiŋstɒk","glosses":[{"pos":"n.","zh":"笑柄"}],"rank":28123},
 "x:laughter":{"headword":"laughter","phonetic":"'lɑ:ftә","glosses":[{"pos":"n.","zh":"笑, 笑声"}],"tags":["gk","cet4","cet6","ky"],"rank":3321},
 "x:laundromat":{"headword":"laundromat","phonetic":"'lɑ:ndrә,mæt, lɔ:n-","glosses":[{"pos":"n.","zh":"自助洗衣店, 自动洗衣店"}],"rank":19355},
 "x:laundry":{"headword":"laundry","phonetic":"'lɒ:ndri","glosses":[{"pos":"n.","zh":"洗衣店, 洗好的衣服, 洗涤"}],"tags":["gk","cet4","cet6","ky","toefl","ielts"],"rank":4940},
