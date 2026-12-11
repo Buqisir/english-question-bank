@@ -1,0 +1,35 @@
+/*
+ * 课件台编辑器样式（全站唯一用到 Tailwind 的地方，只服务 @openmaic/renderer 和 @openmaic/editor）。
+ * 规格第 4 节第 2–4、8 条：
+ * - 只引 theme.css 和 utilities.css，不引 preflight（全局重置），宿主页面样式不变；
+ * - utilities 那行带 source(none)，再用 @source 只扫两个包的 dist；不带时会扫全站源码（实测 254 KB）；
+ * - 不引 @openmaic/renderer/fonts.css（字体从站外 file.maic.chat 加载；课件台不得向站外发请求）。
+ */
+@layer theme, deckbase, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../../../node_modules/@openmaic/renderer/dist";
+@source "../../../../node_modules/@openmaic/editor/dist";
+
+@layer deckbase {
+  .eqb-deck-scope,
+  .eqb-deck-scope *,
+  .eqb-deck-scope ::before,
+  .eqb-deck-scope ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+  .eqb-deck-scope p { margin: 0; }
+  .eqb-deck-scope button { font: inherit; }
+}
+
+/* 编辑器的主色和圆角：浮层挂在 body 上，所以设在 :root。取值对到 DESIGN.md 的现有令牌。 */
+:root {
+  --maic-editing-ui-fg: var(--eqb-color-text, #1B2B33);
+  --maic-editing-ui-active-fg: var(--eqb-color-text, #1B2B33);
+  --maic-editing-ui-active-bg: var(--desk-hover, #E6EDF0);
+  --maic-editing-ui-border: var(--eqb-color-border, #DCE6EB);
+  --maic-editing-ui-radius: 6px;
+  /* 画布上选中框：全站选中线雾蓝。 */
+  --maic-editor-selection-color: #1F5A7A;
+}

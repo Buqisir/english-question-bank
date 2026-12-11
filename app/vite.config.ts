@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { paperContractBrowserPlugin } from './paperContractBrowserPlugin.ts'
 
@@ -7,7 +8,9 @@ const apiPort = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [paperContractBrowserPlugin(import.meta.dirname), react()],
+  // tailwindcss() 只编课件台编辑器那一份样式（app/src/features/deck/openmaic/deck-editor.css，
+  // source(none) + 只扫 @openmaic 两个包）；别的 CSS 里没有 Tailwind 指令，产物不变（BUB-473）。
+  plugins: [paperContractBrowserPlugin(import.meta.dirname), react(), tailwindcss()],
   server: {
     allowedHosts: process.env.AMP_ORB ? true : undefined,
     // Issue #21-B1 / Issue #30 gate 2 (PR #32 review fix): the React
