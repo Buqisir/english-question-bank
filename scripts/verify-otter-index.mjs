@@ -374,8 +374,14 @@ try {
   fresh.close()
   const old = new DatabaseSync(migrateFile)
   old.exec(`DROP INDEX occurrence_rep_public; DROP INDEX occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
-    UPDATE occurrence SET rep_public = 1, rep_all = 1; UPDATE meta SET value = 'stats-3-block-dedupe-40' WHERE key = 'stats_version'`)
+    ALTER TABLE occurrence DROP COLUMN rep_public; ALTER TABLE occurrence DROP COLUMN rep_all;
+    UPDATE meta SET value = 'stats-3-block-dedupe-40' WHERE key = 'stats_version'`)
   old.close()
+  // The service probes the file read-only before opening it for writing: that must work before the columns exist.
+  const probe = openOtterIndex({ filePath: migrateFile, readOnly: true })
+  assert.equal(probe.available === false, false, 'a read-only open of a file without the flag columns succeeds')
+  assert.equal(probe.status().listsReady, false)
+  probe.close()
   const migrated = openOtterIndex({ filePath: migrateFile, now: () => Date.UTC(2026, 11, 10) })
   assert.equal(migrated.pendingIndexes().length, 4, 'opening an existing file builds no index on the main thread')
   assert.equal(migrated.listEntryOccurrences('w:address').pending, true, 'lists wait for the flags')

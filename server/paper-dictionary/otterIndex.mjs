@@ -183,8 +183,9 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   // One entry's rows, a page of papers at a time (the generator yields between pages): the same text at the
   // same place counts once per audience, at its best representative (representativeBefore, kept as a running
   // minimum, no sort), while every paper it appears in still counts towards papers.
-  const entryPapers = q('SELECT paper_id, COUNT(*) AS n FROM occurrence WHERE entry_id = ? GROUP BY paper_id ORDER BY paper_id')
-  const rowsFor = q(`SELECT o.id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
+  // Prepared on first use: a read-only connection to a file from before the flag columns must still open.
+  const entryPapers = () => q('SELECT paper_id, COUNT(*) AS n FROM occurrence WHERE entry_id = ? GROUP BY paper_id ORDER BY paper_id')
+  const rowsFor = () => q(`SELECT o.id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
       o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year, p.visibility
     FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
     JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
@@ -196,14 +197,14 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     let page = []
     let size = 0
     const pages = []
-    for (const paper of entryPapers.all(entryId)) {
+    for (const paper of entryPapers().all(entryId)) {
       page.push(paper.paper_id)
       size += paper.n
       if (size >= RECOMPUTE_PAGE_ROWS) { pages.push(page); page = []; size = 0 }
     }
     if (page.length) pages.push(page)
     for (const ids of pages) {
-      for (const row of rowsFor.all(entryId, ids[0], ids[ids.length - 1])) {
+      for (const row of rowsFor().all(entryId, ids[0], ids[ids.length - 1])) {
         all.push(row)
         const key = `${row.dedupe_key}\u001f${row.sentence}\u001f${row.start_cp}\u001f${row.end_cp}`
         for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
@@ -629,8 +630,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         AND n.sentence > o.sentence) AS next_start
     FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
     JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key`
-  const byId = q(`${occurrenceSelect} WHERE o.id = ?`)
-  const rowsById = ids => ids.map(id => byId.get(id)).filter(Boolean)
+  const rowsById = ids => ids.map(id => q(`${occurrenceSelect} WHERE o.id = ?`).get(id)).filter(Boolean)
   const inOrder = (ids, rows) => {
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.map(id => byId.get(id)).filter(Boolean)
