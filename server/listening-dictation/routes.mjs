@@ -17,7 +17,7 @@ import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
 import { createDictationAudioCache, DICTATION_AUDIO_ENCODING } from './audio.mjs'
-import { boundAudioSources, defaultDictationTitle, generateDictation, readDictationInput, resolveDictationPlayback } from './sources.mjs'
+import { boundAudioSources, defaultDictationTitle, generateDictation, readDictationInput, resolveDictationPlayback, dictationPublicReady } from './sources.mjs'
 import { dictationError, dictationNotFound, listeningDictationStore, readDictationByCode } from './store.mjs'
 
 const root = '/api/listening-dictations'
@@ -92,7 +92,10 @@ function sendError(context, response, error) {
 
 export function createListeningDictationRoutes({ enabled = listeningDictationEnabled(), cacheDir = null, audioCache = null } = {}) {
   const cache = audioCache ?? createDictationAudioCache({ cacheDir })
-  const allowPublic = createIpLimiter()
+  // 限速只数「打开」那一条（每人一次）；音频（Range 分段、HEAD）一个人要好几条，另给宽的额度，
+  // 一个班走学校同一个出口地址同时扫码也不被挡（审查 12-11）。
+  const allowOpen = createIpLimiter()
+  const allowAudio = createIpLimiter({ limit: 1200 })
 
   function teacherRoute(method, pattern, handle, { json = false, status = 200 } = {}) {
     return defineRoute(method, pattern, async ({ request, response, context, match }) => {
@@ -130,7 +133,7 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
     })
   }
 
-  function publicRoute(method, pattern, handle) {
+  function publicRoute(method, pattern, handle, allowPublic = allowOpen) {
     return defineRoute(method, pattern, async ({ request, response, context, match }) => {
       response.setHeader('cache-control', 'private, no-store')
       try {
@@ -142,7 +145,7 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
         finally { db.close() }
         if (!found) throw publicNotFound()
         let resolved
-        try { resolved = resolveDictationPlayback(context, found.sheet) }
+        try { resolved = resolveDictationPlayback(context, found.sheet, { publicOnly: true }) }
         catch (error) {
           // 来源未公开、原卷下架或句子对不上：对外都是同一个 404，不透露是哪种。
           if (error.status === 404 || error.status === 409) throw publicNotFound()
@@ -151,7 +154,8 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
         const result = await handle({ request, response, context, match, found, resolved })
         if (result !== undefined) context.sendJson(response, 200, result)
       } catch (error) {
-        sendError(context, response, error)
+        // 对外所有「找不到」都是同一个回答（含来源在剪音频时刚好下架的竞态）。
+        sendError(context, response, error?.status === 404 || error?.code === 'PUBLICATION_NOT_FOUND' ? publicNotFound() : error)
       }
     })
   }
@@ -189,9 +193,9 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
       return { dictation: { ...dictation, publicReady } }
     }, { json: true, status: 201 }),
     teacherRoute('GET', new RegExp(`^${root}$`), ({ withStore }) => ({ dictations: withStore(store => store.list()) })),
-    teacherRoute('GET', new RegExp(`^${root}/${idPart}$`), ({ match: [, id], withStore }) => {
+    teacherRoute('GET', new RegExp(`^${root}/${idPart}$`), ({ context, match: [, id], withStore }) => {
       const dictation = withStore(store => store.get(id))
-      return { dictation: { ...dictation, publicReady: dictation.sheet.sources.every(source => source.visibility === 'public') } }
+      return { dictation: { ...dictation, publicReady: dictationPublicReady(context, dictation.sheet) } }
     }),
     teacherRoute('DELETE', new RegExp(`^${root}/${idPart}$`), ({ match: [, id], withStore }) => {
       withStore(store => store.delete(id), { write: true })
@@ -209,8 +213,8 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
       const plan = await refinedPlan(context, resolved)
       return playPayload({ title: found.title, sheet: found.sheet, resolved, plan, audioUrl: `${publicRoot}/${code}/audio/${resolved.clipIdentity}` })
     }),
-    publicRoute('GET', publicListeningDictationRoutes[1].pattern, publicAudio),
-    publicRoute('HEAD', publicListeningDictationRoutes[2].pattern, publicAudio),
+    publicRoute('GET', publicListeningDictationRoutes[1].pattern, publicAudio, allowAudio),
+    publicRoute('HEAD', publicListeningDictationRoutes[2].pattern, publicAudio, allowAudio),
   ]
 }
 

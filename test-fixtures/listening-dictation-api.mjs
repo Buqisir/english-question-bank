@@ -166,6 +166,16 @@ export async function verifyListeningDictationApi() {
     assert.deepEqual(saved.sheet.items, preview.sheet.items)
     const { dictation: staffSaved } = await request(owner, api, 201, { method: 'POST', body: input(staffPaper) })
     assert.equal(staffSaved.publicReady, false)
+    // 一份公开卷 + 一份内部卷混在一张单里：扫码整份 404（不露出公开那几句和内部卷标题），音频也一样。
+    const { dictation: mixed } = await request(owner, api, 201, {
+      method: 'POST', body: { ...input(publicPaper), sources: [{ paperId: staffPaper, segmentIds: ['text:1'] }, { paperId: publicPaper, segmentIds: ['text:1'] }] },
+    })
+    assert.equal(mixed.publicReady, false)
+    assert.equal((await request(owner, `${api}/${mixed.id}`, 200)).dictation.publicReady, false)
+    const mixedPublic = await request(null, `${publicApi}/${mixed.code}`, 404)
+    assert.equal(mixedPublic.code, 'LISTENING_DICTATION_NOT_FOUND')
+    const ownerMixed = await request(owner, `${api}/${mixed.id}/play`, 200)
+    await request(null, `${publicApi}/${mixed.code}/audio/${ownerMixed.audio.url.split('/').at(-1)}`, 404)
     assert.deepEqual((await request(member, api, 200)).dictations.map(entry => entry.id), [saved.id])
 
     // 扫码播放：只有句号、时间和音频；一个原文词都没有。

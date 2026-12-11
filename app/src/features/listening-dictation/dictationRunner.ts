@@ -181,7 +181,23 @@ export class DictationRunner {
       try { this.context = new AudioContext() } catch { this.context = null }
     }
     void this.context?.resume().catch(() => {})
+    this.unlockAudio()
     return controller
+  }
+
+  private unlocked = false
+  /**
+   * iOS Safari 只认点按那一下里的 play()：真正放音要等 0.45 s 提示音之后，已经不在点按里了。
+   * 第一次点按时先静音 play 一下再停，把这个 audio 解锁；解锁回来时如果已经在放句子了就不去停它。
+   */
+  private unlockAudio() {
+    if (this.unlocked) return
+    this.unlocked = true
+    const audio = this.audio
+    audio.muted = true
+    audio.play().then(() => {
+      if (this.state.phase === 'cue') audio.pause()
+    }, () => { this.unlocked = false }).finally(() => { audio.muted = false })
   }
 
   private stop(phase: RunnerPhase) {
@@ -287,6 +303,7 @@ export class DictationRunner {
       audio.addEventListener('timeupdate', check)
       audio.currentTime = Math.max(0, start - Math.min(sentenceLeadSeconds(), PAD_SECONDS))
       audio.playbackRate = this.settings.rate
+      audio.muted = false
       frame = window.requestAnimationFrame(watch)
       audio.play().catch(error => finish(error instanceof Error ? error : new Error(String(error))))
     })

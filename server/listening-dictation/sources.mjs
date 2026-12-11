@@ -147,8 +147,9 @@ export function defaultDictationTitle(sheet) {
 /**
  * 播放用的数据：按保存的句子找回当前版的第一遍朗读时间。
  * 返回 { items: [{ no, available }], plan, sources, clipIdentity }；一句都找不回抛 409。
+ * publicOnly：扫码用，任何一份来源不是当前可读的公开卷就抛 404。
  */
-export function resolveDictationPlayback(context, sheet) {
+export function resolveDictationPlayback(context, sheet, { publicOnly = false } = {}) {
   const projection = createListeningNotebookProjection(context)
   const papers = new Map()
   const sentences = []
@@ -161,6 +162,8 @@ export function resolveDictationPlayback(context, sheet) {
       papers.set(paperId, paper)
     }
     const paper = papers.get(paperId)
+    // 扫码（匿名）：有一份来源读不到或不是公开卷，整份都不给，不露出其余几句和标题（和不存在同一个 404）。
+    if (publicOnly && paper?.listing.visibility !== 'public') throw dictationError(404, 'LISTENING_DICTATION_NOT_FOUND', '找不到这份听写单。')
     const material = paper?.segments.get(segmentId)?.presented.material
     const list = material?.sentences ?? []
     let index = list.findIndex(sentence => sentence.id === sentenceId && sentence.en === item.text)
@@ -200,5 +203,15 @@ export function boundAudioSources(context, sources) {
   return sources.map(({ key, sha256, byteLength, source }) => {
     const { sealed } = boundPublicationPaths(context.paperAssetsDir, source)
     return { key, sha256, byteLength, root: context.paperAssetsDir, path: `${sealed.baseDir}/${playbackPath}` }
+  })
+}
+
+/** 这份听写单现在能不能给学生扫码：每份来源卷当前都是公开的（卷子后来公开了也算）。 */
+export function dictationPublicReady(context, sheet) {
+  const projection = createListeningNotebookProjection(context)
+  const paperIds = [...new Set(sheet.items.map(item => item.ref.paperId))]
+  return paperIds.length > 0 && paperIds.every(paperId => {
+    try { return projection.listeningSegments(paperId)?.visibility === 'public' }
+    catch { return false }
   })
 }
