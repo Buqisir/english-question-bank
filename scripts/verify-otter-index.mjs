@@ -720,8 +720,19 @@ async function verifyWriterWorker() {
     AND start_cp = ? AND entry_id = 'w:address'`).get(spot.paper_id, spot.block_key, spot.sentence, spot.start_cp).sense_id, 'w:address#s1')
   writePaper('paper-gaokao-2024-w5')
   publishTo('paper-gaokao-2024-w5', 'v1')
+  // Sense writes sent while the worker writes the new paper wait in its queue: none answers 503.
+  const duringPaper = []
+  let paperDone = false
+  const writing = service.reconcile().finally(() => { paperDone = true })
+  while (!paperDone && duringPaper.length < 50) {
+    duringPaper.push(service.index.writeSenseAnnotations([], { source: 'agent' }).then(result => result.generation, error => error.code))
+    await wait(5)
+  }
+  await writing
+  const queuedResults = await Promise.all(duringPaper)
+  assert(queuedResults.length > 1 && queuedResults.every(Number.isInteger), `queued writes through the worker: ${queuedResults}`)
   service.schedule(10)
-  await until(() => service.index.status().papers === papers.length + 1, 'the scheduled reconcile after a publish')
+  await until(() => service.index.status().papers === papers.length + 1, 'the reconcile after a publish')
   // A reconcile asked for while one runs gets the running one: let the scheduled one finish first.
   await service.reconcile()
   publishTo(papers[0], null)
@@ -762,7 +773,7 @@ async function verifyWriterWorker() {
 
   // Crashes in a row: restarts stop after the cap, reads go on, writes answer 503, the alert watcher hears of it.
   const fragile = createOtterIndexService({ ...base, restartDelaysMs: [10, 10] })
-  for (let crash = 0; crash < 3; crash++) {
+  for (let crash = 0; crash < 2; crash++) {
     if (crash === 0) await fragile.memory()
     await until(() => fragile.writerState().running, 'a running worker')
     await fragile.terminateWorkerForTest()

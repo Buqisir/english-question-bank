@@ -356,9 +356,10 @@ export function createOtterWriter({
 
   // A sense write waits until no paper transaction is open and no index is being built (the reconcile gives the
   // thread back between its steps), then runs whole. The caller gets the generation it committed.
-  async function writeSenseAnnotations(rows, options) {
+  async function writeSenseAnnotations(rows, options, { deadline = Infinity } = {}) {
     for (;;) {
       if (stopping) throw stopped()
+      if (Date.now() > deadline) throw Object.assign(new Error('otter sense write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
       const target = current()
       if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
       if (!buildingIndexes && !target.writeOpen()) {

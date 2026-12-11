@@ -70,4 +70,3 @@ export async function loadPaperForIndex({ openDatabase, paperAssetsDir }, ref) {
     } finally { db.close() }
   })
 }
-

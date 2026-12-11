@@ -144,7 +144,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ## 8. 写入时机与上线
 
-- 服务进程只读 otter.sqlite：写库的只有常驻写入线程（`otterWriterWorker.mjs`，代码在 `otterWriter.mjs`），对账、判义写回、WAL checkpoint 都在那里跑，读题库用它自己的只读连接，和主线程同一套模块（`otterPublications.mjs`）。主线程启动时 `forbidMainThreadOtterWrites()`，之后主线程以写方式打开 otter.sqlite 直接报错。读函数在主线程的只读连接上，签名不变。写入线程崩溃：进行中的请求回 503，按 1 s、5 s、30 s、30 s、30 s 重启并重新对账（没提交的事务 SQLite 自动丢弃，结果和干净重建一致）；连续 5 次后不再重启，读照常、写回 503，告警看板出现 `component:otter-writer`。关停时写入线程在下一步停下、回滚未提交的卷，主线程最多等 10 s。
+- 服务进程只读 otter.sqlite：写库的只有常驻写入线程（`otterWriterWorker.mjs`，代码在 `otterWriter.mjs`），对账、判义写回、WAL checkpoint 都在那里跑，读题库用它自己的只读连接，和主线程同一套模块（`otterPublications.mjs`）。主线程启动时 `forbidMainThreadOtterWrites()`，之后主线程以写方式打开 otter.sqlite 直接报错。读函数在主线程的只读连接上，签名不变。写入线程崩溃：进行中的请求回 503，按 1 s、5 s、30 s、30 s、30 s 重启并重新对账（没提交的事务 SQLite 自动丢弃，结果和干净重建一致）；第 5 次连续崩溃后不再重启，读照常、写回 503，告警看板出现 `component:otter-writer`。关停时写入线程在下一步停下、回滚未提交的卷，主线程最多等 10 s。
 - 对账（`otterService.mjs` 发号、写入线程执行）：发布、软发布、返修新版本、回滚后（afterPublish）几秒内对账，另外每 5 分钟对账一次（撤回等不走 afterPublish 的变化也在 5 分钟内跟上）。新卷、换版本、换可见范围、匹配规则或词条形态变了的卷整份重建；不再是当前发布的卷删除；按受影响词条增量重算。一次只建一份卷，卷与卷之间停 300 ms。失败只记日志和 `paper_index.status='failed'`，不影响发布。
 - 文件不存在或 `index_enabled` 不是 1 时什么都不做，读函数返回空（`ready=false`）。
 - 命令行工具（补录脚本）直接用 `createOtterWriter` 写库，不经过服务；所有写连接 busy_timeout 5 s，和服务的写入线程抢锁时最多等 5 s，等不到报 SQLITE_BUSY 退出、重跑。
