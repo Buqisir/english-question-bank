@@ -10,6 +10,7 @@ import {
 } from './mySpace.mjs'
 import { buildMySpaceOverview, listDraftShelf, resolveLearner } from './overview.mjs'
 import { ensureFreshState } from '../listening-rec/state.mjs'
+import { todayListeningSummary } from '../listening-today/routes.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -102,6 +103,13 @@ export function createMySpaceRoutes() {
       }
       const listening = context.session?.accountKind !== 'import_agent'
       const labelSnapshot = context.listeningRecLabelStore?.getSnapshot() ?? null
+      // 听力那一行用今日听力的数（还剩几项）；读不出来就退回原来的临时逻辑，不挡首页。
+      let listeningToday
+      if (listening) {
+        try {
+          listeningToday = todayListeningSummary(context, { timeZone: url.searchParams.get('tz') || undefined })
+        } catch { listeningToday = undefined }
+      }
       const db = context.openUserDatabase({ readOnly: true })
       try {
         // 我的进展读听力派生状态：标签或规则变了、这个人还没按新的重算过时，先重算（只在要算时才开可写库）。
@@ -111,6 +119,7 @@ export function createMySpaceRoutes() {
           learnerId,
           // 导题账号没有听力题本（前端 notebookUserId 同一条件）。
           listening,
+          listeningToday,
           labelSnapshot,
         }))
       } finally {

@@ -8,6 +8,7 @@ export type TodayRow = TodayBase & (
   | { kind: 'continue'; source: 'listening-notebook'; id: string; title: string; remaining: number }
   | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number }
   | { kind: 'due'; source: 'listening-dictation'; count: number }
+  | { kind: 'due'; source: 'listening-today'; remaining: number; total: number }
 )
 
 export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }
@@ -30,7 +31,10 @@ export type MySpaceOverview = {
 }
 
 export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpaceOverview> {
-  const response = await apiFetch(apiPath('/api/my-space/overview'), { signal })
+  // 今日听力按学习者当地的一天算，带上时区。
+  let tz = ''
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone } catch { /* 取不到按服务器 UTC */ }
+  const response = await apiFetch(apiPath(`/api/my-space/overview${tz ? `?${new URLSearchParams({ tz })}` : ''}`), { signal })
   if (!response.ok) throw await apiErrorFromResponse(response)
   return (await response.json()) as MySpaceOverview
 }

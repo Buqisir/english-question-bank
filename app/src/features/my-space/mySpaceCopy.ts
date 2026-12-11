@@ -28,6 +28,9 @@ export const mySpaceCopy = {
   continueAction: '继续',
   dueDictation: (count: number) => `${count} 道错题还没听写证据句`,
   dueAction: '去听写',
+  listeningToday: '今日听力',
+  listeningTodayMeta: (remaining: number) => `还剩 ${remaining} 项`,
+  listeningTodayAction: '去听',
 
   notebooks: '听力题本',
   notebooksMeta: (count: number) => (count ? `${count} 本` : ''),
