@@ -17,14 +17,26 @@ export function defaultDeckTitle(source: DeckSource) {
   return `${source.paperTitle} · ${source.groupTitle} 讲评`
 }
 
-export function generateDeck(source: DeckSource, kinds: readonly DeckPageKind[]): DeckRecipeV1 {
-  return generateDeckRecipe(source, kinds, { measure: deckMeasure() })
+/** 「扫码回到题库」页的二维码：勾了这类页才生成（会加载导出代码块）；生成不了就只出网址文字。 */
+export async function deckQrImage(source: DeckSource): Promise<string | null> {
+  if (!source.qrUrl) return null
+  try {
+    const { loadDeckQrImage } = await import('./openmaic/exportDeps.ts')
+    return await loadDeckQrImage(source.qrUrl)
+  } catch {
+    return null
+  }
+}
+
+export async function generateDeck(source: DeckSource, kinds: readonly DeckPageKind[]): Promise<DeckRecipeV1> {
+  const qrImage = kinds.includes('qr') ? await deckQrImage(source) : null
+  return generateDeckRecipe(source, kinds, { measure: deckMeasure(), qrImage })
 }
 
 /** 开始页默认勾的那几类，直接生成（窄屏没有本机保存时的只读预览用）。 */
 export function generateDefaultDeck(source: DeckSource): DeckRecipeV1 {
-  const kinds = deckPageKindOptions(source, { measure: deckMeasure() }).filter(option => option.defaultSelected).map(option => option.kind)
-  return generateDeck(source, kinds)
+  const kinds = deckPageKindOptions(source, { measure: deckMeasure() }).filter(option => option.defaultSelected && option.kind !== 'qr').map(option => option.kind)
+  return generateDeckRecipe(source, kinds, { measure: deckMeasure() })
 }
 
 /** 从空白开始：一页空白页。 */
