@@ -97,4 +97,11 @@ test('剪口吸到停顿上：开头去掉上一句的尾音，结尾不切掉�
   assert.deepEqual(plan.chunks, [{ sourceKey: 'p', from: cut.from, to: cut.to }])
   assert.equal(plan.timings[0].start, 0.5)
   assert.equal(plan.duration, Math.round((0.5 + cut.to - cut.from) * 1000) / 1000)
+  // 句首不落在人声上：剪下来的开头 40 ms 是静音，结尾 40 ms 也是。
+  const quiet = (from, to) => samples.slice(Math.round(from * rate), Math.round(to * rate)).every(value => value === 0)
+  assert.ok(quiet(cut.from, cut.from + 0.04), '句首剪口落在停顿里')
+  assert.ok(quiet(cut.to - 0.04, cut.to), '句末剪口落在停顿里')
+  assert.deepEqual(plan.largeMoves, [], '这句挪得不多，不记')
+  const far = applyDictationCuts(planDictationAudio([{ sourceKey: 'p', start: 0.6, end: 2.8 }]), [cut])
+  assert.equal(far.largeMoves.length, 1, '挪了 0.5 s 以上的记下来')
 })

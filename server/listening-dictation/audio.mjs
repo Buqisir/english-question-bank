@@ -65,6 +65,7 @@ const MIN_GAP_FRAMES = 7
 const HEAD_KEEP = 0.06
 const TAIL_KEEP = 0.1
 const WINDOW_PAD = 0.6
+const LARGE_MOVE = 0.5
 
 function frameEnergy(samples, rate) {
   const size = Math.round(rate * FRAME)
@@ -159,7 +160,16 @@ export function applyDictationCuts(plan, cuts) {
     })
     offset = round(audioAt + (to - from))
   })
-  return { chunks, timings, duration: offset, marks: plan.marks, refined: DICTATION_REFINE_VERSION }
+  // 剪口比标注挪了 0.5 s 以上的句子记下来（随剪口一起落盘），方便日后抽听核对（规划线程 12-11）。
+  const largeMoves = []
+  cuts.forEach((cut, index) => {
+    const mark = plan.marks?.[index]
+    if (!cut || !mark) return
+    const head = round(cut.from - mark.start)
+    const tail = round(cut.to - mark.end)
+    if (Math.abs(head) > LARGE_MOVE || Math.abs(tail) > LARGE_MOVE) largeMoves.push({ chunk: index, head, tail })
+  })
+  return { chunks, timings, duration: offset, marks: plan.marks, refined: DICTATION_REFINE_VERSION, largeMoves }
 }
 
 function decodeWindow(file, from, seconds, timeoutMs) {
