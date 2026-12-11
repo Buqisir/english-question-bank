@@ -6,7 +6,7 @@ import { realpathSync } from 'node:fs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { createPaperRollbackService } from './paperRollback.mjs'
 import { assertPaperImportVisibility, exactPublicPromotionCurrent, getCurrentCanonicalPublication,
-  promoteStaffPaperToPublic, withdrawPublicPaperToStaff } from '../paper-import/publisher.mjs'
+  promoteStaffPaperToPublic, takeStaffPaperOffline, withdrawPublicPaperToStaff } from '../paper-import/publisher.mjs'
 import { readLatestSwapJournal } from '../paper-import/storage.mjs'
 import { openPromotionBank, promotionBootstrap, forkPromotionProcess } from './promotionBootstrap.mjs'
 import { createReviewCompatibilityStore } from './reviewCompatibilityStore.mjs'
@@ -575,8 +575,35 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     }
     return { paperId, ...result }
   }
+  // Owner 2026-12-10: take a never-public soft publication offline (a paper imported twice).
+  // Same admission as the withdrawal: the review-compatibility leader and no open operation.
+  function takeOffline(paperId, input) {
+    const { expectedVersion, confirm } = input || {}
+    if (confirm !== true || !/^paper-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(paperId)
+      || typeof expectedVersion !== 'string' || !/^v[1-9]\d*$/u.test(expectedVersion)) {
+      throw Object.assign(new Error('Invalid or unconfirmed take-offline'), { status: 400 })
+    }
+    const leader = acquireReviewCompatibilityLeader()
+    if (!leader) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId || operations.unresolved()[0]?.id)
+    let result
+    try {
+      if (reviewCompatibilityBusy() || operations.unresolved().length || operations.legacyPublishing()) {
+        throw promotionOperationError('BUSY', inspectPromotionReservation().operationId || operations.unresolved()[0]?.id)
+      }
+      if (getStore().paperWasEverPublic?.(paperId) !== false) {
+        throw Object.assign(new Error('这张卷公开过，不能撤下，请用回滚或撤回。'),
+          { code: 'IMPORT_REVIEW_OFFLINE_WAS_PUBLIC', status: 409 })
+      }
+      const bank = openPromotionBank(config, { readOnly: false })
+      try { result = takeStaffPaperOffline({ db: bank, paperAssetsDir: config.paperAssetsDir, paperId, expectedVersion }) }
+      finally { bank.close() }
+    } finally { leader.release() }
+    afterPublish?.()
+    return { paperId, ...result }
+  }
   return {
     withdraw,
+    takeOffline,
     rollback: rollbackService.rollback,
     rollbackStatus: rollbackService.rollbackStatus,
     async promote(paperId, input, actor) {

@@ -4130,6 +4130,14 @@ export function createImportReviewStore({
       paperId, versionName, publicationDigest, String(actor || 'owner').slice(0, 200), new Date().toISOString()))
   }
 
+  // Take-offline guard: a withdrawal flips the bank row to staff and leaves no public row there,
+  // so the review store's history is what says a paper was ever public.
+  function paperWasEverPublic(paperId) {
+    return withDb(false, db => Boolean(db.prepare(`SELECT 1 FROM import_review_promotions
+      WHERE paper_id = ? AND target_visibility = 'public' AND state = 'published'
+      UNION ALL SELECT 1 FROM import_review_paper_withdrawals WHERE paper_id = ? LIMIT 1`).get(paperId, paperId)))
+  }
+
   function paperWithdrawal(paperId, versionName, publicationDigest) {
     const row = withDb(false, db => db.prepare(`SELECT * FROM import_review_paper_withdrawals
       WHERE paper_id = ? AND version_name = ? AND publication_digest = ?`).get(paperId, versionName, publicationDigest))
@@ -4138,6 +4146,7 @@ export function createImportReviewStore({
 
   return {
     recordPaperWithdrawal,
+    paperWasEverPublic,
     paperWithdrawal,
     recordAgentHardPublication,
     agentHardPublications,

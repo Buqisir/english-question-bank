@@ -495,6 +495,52 @@ export function withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expect
   }
 }
 
+// Owner 2026-12-10: a soft-published (staff-only) paper that was never public, such as the same
+// paper imported twice, is taken offline. Its current row stops being current; a recorded paper
+// without a current row is read as archived by every reader (visibility.mjs), so it vanishes from
+// search, browse and similar passages for everyone, the Owner included. Files stay; a later
+// soft publication makes it current again. Like the withdrawal, one transaction and no file write.
+export function takeStaffPaperOffline({ db, paperAssetsDir, paperId, expectedVersion }) {
+  const refuse = (code, message) => Object.assign(new Error(message), { code, status: 409 })
+  assertPaperStorageMounted([paperAssetsDir])
+  assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
+  if (observeLatestSwapJournal(paperAssetsDir, paperId).journal) {
+    throw refuse('IMPORT_REVIEW_OFFLINE_PUBLICATION_ACTIVE', '这张卷上一次发布还在收尾，稍后再撤下。')
+  }
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
+    if (observeLatestSwapJournal(paperAssetsDir, paperId).journal) {
+      throw refuse('IMPORT_REVIEW_OFFLINE_PUBLICATION_ACTIVE', '这张卷上一次发布还在收尾，稍后再撤下。')
+    }
+    const ownershipBefore = beginOwnershipWrite(db)
+    const current = getCurrentCanonicalPublication(db, paperId)
+    const recorded = db.prepare(`SELECT version_name, publication_digest FROM canonical_paper_publications
+      WHERE paper_id = ? AND version_name = ? ORDER BY rowid DESC LIMIT 1`).get(paperId, expectedVersion)
+    if (!current && recorded) {
+      return { status: 'unchanged', versionName: recorded.version_name, publicationDigest: recorded.publication_digest }
+    }
+    if (current?.visibility !== 'staff' || current.versionName !== expectedVersion) {
+      throw refuse('IMPORT_REVIEW_OFFLINE_STALE', `当前软发布版已不是 ${expectedVersion}，刷新后再看。`)
+    }
+    // Teachers may hold drafts and notebooks on a version that was ever public; those papers roll back or withdraw.
+    if (db.prepare(`SELECT 1 FROM canonical_paper_publications WHERE paper_id = ? AND visibility = 'public' LIMIT 1`).get(paperId)) {
+      throw refuse('IMPORT_REVIEW_OFFLINE_WAS_PUBLIC', '这张卷公开过，不能撤下，请用回滚或撤回。')
+    }
+    const retirements = captureOwnershipSelectorChange(db, paperAssetsDir, paperId, ownershipBefore)
+    const changed = db.prepare(`UPDATE canonical_paper_publications SET is_current = 0
+      WHERE paper_id = ? AND version_name = ? AND source_asset_version = ? AND publication_digest = ?
+        AND is_current = 1 AND visibility = 'staff'`).run(paperId, current.versionName, current.sourceAssetVersion,
+      current.publicationDigest)
+    if (changed.changes !== 1) throw refuse('IMPORT_REVIEW_OFFLINE_STALE', '软发布版在撤下时变了，刷新后再看。')
+    refreshPublishedOwnership(db, paperAssetsDir, paperId, ownershipBefore, retirements)
+    db.exec('COMMIT')
+    return { status: 'offline', versionName: current.versionName, publicationDigest: current.publicationDigest }
+  } finally {
+    if (db.isTransaction) db.exec('ROLLBACK')
+  }
+}
+
 function assertRollbackPaginationVersion({ target, consumers, baseDir }) {
   const consumption = Object.values(consumers)[0]
   const slotBindings = paginationSlotBindings(consumption)

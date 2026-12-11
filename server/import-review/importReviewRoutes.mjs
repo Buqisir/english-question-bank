@@ -1020,6 +1020,18 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, promotionService.withdraw(decodeURIComponent(match[1]), input, context.session.username))
   })))
 
+  // Owner 2026-12-10: a soft-published paper that was never public (one paper imported twice)
+  // is taken offline for everyone, the Owner included; a later soft publication brings it back.
+  routes.push(defineRoute('POST', /^\/api\/import-reviews\/papers\/([^/]+)\/take-offline$/, route(async ({
+    request, response, context, match,
+  }) => {
+    if (!requireOwner(response, context)
+      || !requireSameOrigin(request, response, context, trustedPublicOrigin, 'owner-review')) return
+    if (!promotionService?.takeOffline) throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', '撤下服务暂不可用。', 503)
+    const input = await context.readJsonBody(request, { maxBytes: 1024 })
+    context.sendJson(response, 200, promotionService.takeOffline(decodeURIComponent(match[1]), input))
+  })))
+
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/review-state$/, route(({
     response, context, match,
   }) => {

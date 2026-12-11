@@ -308,6 +308,52 @@ try {
   // Promoting the repair (promote_public) runs in the worker service: verify-promotion-worker.
   console.log('ok Owner withdraw: first public version to staff-only, teachers lose it, repair soft-publishes')
 
+  // Owner 2026-12-10: a never-public soft publication (one paper imported twice) is taken offline.
+  const offlineId = 'paper-agent-offline-probe'
+  const offlineUrl = `${started.origin}/api/import-reviews/papers/${offlineId}/take-offline`
+  const o1 = makeReviewRoot(path.join(directory, 'offline-1'), offlineId)
+  const o1Revision = finalizeReviewFixture({ directory: o1.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(o1.reviewRoot) }).revision
+  const softOffline = await post({ intent: 'publish', bundleDigest: o1Revision.bundleDigest,
+    rendererBuildId: o1Revision.rendererBuildId }, agentHeaders,
+  `${started.origin}/api/import-agent-reviews/papers/${offlineId}/revisions/${o1Revision.id}/soft-publish`)
+  assert.equal(softOffline.status, 200, await softOffline.clone().text())
+  const offlineReadable = () => {
+    const bankRead = new DatabaseSync(bankPath, { readOnly: true })
+    try {
+      return ['member', 'owner'].map(role => Boolean(createPublicationReader(bankRead,
+        { session: { role, accountKind: 'human' } }).resolveReadablePublication(offlineId)))
+    } finally { bankRead.close() }
+  }
+  assert.deepEqual(offlineReadable(), [false, true], 'a soft publication is the Owner\'s only')
+  const offlineBody = { expectedVersion: 'v1', confirm: true }
+  const offlinePost = (body, headers = ownerHeaders, url = offlineUrl) => fetch(url, { method: 'POST', headers, body: JSON.stringify(body) })
+  for (const headers of [{ 'content-type': 'application/json' }, agentHeaders,
+    { ...ownerHeaders, 'x-synthetic-role': 'member' }, { ...ownerHeaders, origin: 'https://evil.example' }]) {
+    assert.ok([401, 403].includes((await offlinePost(offlineBody, headers)).status), JSON.stringify(headers))
+  }
+  assert.equal((await offlinePost({ expectedVersion: 'v1' })).status, 400, 'unconfirmed')
+  const offlineStale = await offlinePost({ expectedVersion: 'v2', confirm: true })
+  assert.equal(offlineStale.status, 409)
+  assert.equal((await offlineStale.json()).code, 'IMPORT_REVIEW_OFFLINE_STALE')
+  // A paper that was ever public rolls back or withdraws: teachers may hold it.
+  const withdrawnCurrent = (await (await fetch(withdrawPending, { headers: ownerHeaders })).json()).currentPublication
+  assert.equal(withdrawnCurrent.visibility, 'staff')
+  const wasPublic = await offlinePost({ expectedVersion: withdrawnCurrent.versionName, confirm: true }, ownerHeaders,
+    `${started.origin}/api/import-reviews/papers/${withdrawId}/take-offline`)
+  assert.equal(wasPublic.status, 409)
+  assert.equal((await wasPublic.json()).code, 'IMPORT_REVIEW_OFFLINE_WAS_PUBLIC')
+  const offline = await offlinePost(offlineBody)
+  const offlineResult = await offline.json()
+  assert.equal(offline.status, 200, JSON.stringify(offlineResult))
+  assert.equal(offlineResult.status, 'offline')
+  assert.deepEqual(offlineReadable(), [false, false], 'nobody reads the paper any more')
+  assert.equal((await (await offlinePost(offlineBody)).json()).status, 'unchanged', 'a retry changes nothing')
+  const afterOffline = await (await fetch(`${started.origin}/api/import-reviews/papers/${offlineId}/pending-publication`,
+    { headers: ownerHeaders })).json()
+  assert.equal(afterOffline.currentPublication, null)
+  console.log('ok Owner take-offline: never-public soft publication leaves every reader, public papers refused')
+
   // Review Must Fix: a staff-target approval left without a promotion (soft
   // publication killed after approval) cannot be shipped public with the token.
   const orphanId = 'paper-agent-soft-orphan-probe'

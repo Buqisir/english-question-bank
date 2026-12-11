@@ -17,6 +17,7 @@ import {
   assertPaperImportVisibility,
   promoteStaffPaperToPublic,
   recoverInterruptedPaperImportPublish,
+  takeStaffPaperOffline,
   withdrawPublicPaperToStaff,
 } from '../paper-import/publisher.mjs'
 import {
@@ -715,6 +716,19 @@ export function createSinglePaperPromotionService({
           publicationDigest: result.publicationDigest, actor })
       }
       return { paperId, ...result }
+    },
+    // Owner take-offline of a never-public soft publication, for in-process services.
+    takeOffline(paperId, input) {
+      const { expectedVersion, confirm } = input || {}
+      if (confirm !== true || typeof expectedVersion !== 'string' || !/^v[1-9]\d*$/u.test(expectedVersion)) {
+        throw Object.assign(new Error('Invalid or unconfirmed take-offline'), { status: 400 })
+      }
+      if (getStore().paperWasEverPublic?.(paperId) !== false) {
+        throw Object.assign(new Error('这张卷公开过，不能撤下，请用回滚或撤回。'),
+          { code: 'IMPORT_REVIEW_OFFLINE_WAS_PUBLIC', status: 409 })
+      }
+      const db = openDatabase({ readOnly: false })
+      try { return { paperId, ...takeStaffPaperOffline({ db, paperAssetsDir, paperId, expectedVersion }) } } finally { db.close() }
     },
     promote(paperId, input, actor, operation = null) {
       const store = getStore()
