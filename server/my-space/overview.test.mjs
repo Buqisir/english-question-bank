@@ -7,6 +7,7 @@ import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from '.
 import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from '../listening-rec/attempts.mjs'
 import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
+import { ensureFreshState } from '../listening-rec/state.mjs'
 
 function draftTables(db) {
   db.exec(`
@@ -206,6 +207,8 @@ test('progress: listening counts by stem type appear only after a practice attem
   assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: labelled }).progress, {})
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: true },
     { ...base, questionId: 'question:listening:2', choice: 'B', correct: false }], '2026-12-08T01:00:00.000Z')
+  // 路由在汇总前先按当前标签刷新派生状态（mySpaceRoutes.mjs），这里照做。
+  ensureFreshState(db, 'u1', labelled, () => ({ prepare: sql => db.prepare(sql), exec: sql => db.exec(sql) }))
   assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: labelled }).progress, {
     listening: { attempted: 2, correct: 1, stemTypes: [{ id: 'detail', label: '细节事实', attempted: 2, correct: 1 }] },
   })
