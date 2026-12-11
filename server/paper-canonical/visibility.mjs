@@ -217,6 +217,11 @@ export function requestPublicationReader({ refresh = false, session } = {}) {
   return request.reader
 }
 
+/** 本次请求的读者（{session, authMode}；/api/public/ 下是 null）；不在请求里也是 null。草稿卷内容块现取单元包时用。 */
+export function requestPublicationActor() {
+  return publicationRequest.getStore()?.actor ?? null
+}
+
 export function runSynchronousBankRead(action, ...args) {
   if (action.constructor.name === 'AsyncFunction') throw new TypeError('Bank read callback must be synchronous')
   const result = action(...args)

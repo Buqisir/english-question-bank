@@ -10,6 +10,8 @@
 
 import { grammarFacetLabel, grammarRouteLabel } from '../../shared/grammar-single-blank/labels.mjs'
 import { grammarSourceLine } from '../../shared/grammar-single-blank/sourceLine.mjs'
+import { UNIT_PRACTICE_ANSWER_CSS, UNIT_PRACTICE_PRINT_CSS, renderUnitPracticeQuestions, unitPracticeHeadingText } from './unitPracticePrint.mjs'
+import { UNIT_PRACTICE_KIND } from '../unit-pack/practice.mjs'
 
 export const GRAMMAR_BLOCK_KIND = 'grammar-single-blank'
 export const GRAMMAR_BLOCK_TITLE = '单句语法填空'
@@ -39,6 +41,11 @@ export function grammarBlockLayout(block) {
     ? facetKeys.flatMap(facetKey => items.filter(item => item.facetKey === facetKey))
     : items
   return { ordered, facetKeys, facetHeadings, singleFacet: facetKeys.length === 1 ? facetKeys[0] : null }
+}
+
+/** 部分标题后面的名字（按块的种类）。 */
+export function contentBlockHeadingText(block) {
+  return block.kind === UNIT_PRACTICE_KIND ? unitPracticeHeadingText(block) : grammarBlockHeadingText(block)
 }
 
 /** 部分标题后面的名字：只有一个考点时带上考点名。 */
@@ -104,6 +111,7 @@ export function grammarAnswerMeta(item) {
 }
 
 function answerEntryHtml(entry) {
+  if (entry.html) return entry.html
   const { number, item } = entry
   return `<li class="content-block-answer" value="${number}"><span class="content-block-answer-no">${number}.</span> `
     + `<strong class="content-block-answer-value" lang="en">${escapeHtml(answerText(item))}</strong>`
@@ -116,6 +124,7 @@ function answerEntryHtml(entry) {
  * 返回 html、下一道题号、答案条目（学生卷答案页 / 答案 PDF 用）。
  */
 export function renderContentBlockQuestions(block, { startNumber, teacher = false }) {
+  if (block.kind === UNIT_PRACTICE_KIND) return renderUnitPracticeQuestions(block, { startNumber, teacher })
   if (block.kind !== GRAMMAR_BLOCK_KIND) return { html: '', nextNumber: startNumber, answers: [] }
   const { ordered, facetHeadings } = grammarBlockLayout(block)
   let number = startNumber
@@ -148,10 +157,13 @@ export function renderContentBlockQuestions(block, { startNumber, teacher = fals
 export function renderContentBlockAnswerPage(entries) {
   const withAnswers = entries.filter(entry => entry.answers.length)
   if (!withAnswers.length) return ''
+  // 只有单元练习（没有思考点）时标题就叫「答案」。
+  const title = withAnswers.every(entry => entry.kind === UNIT_PRACTICE_KIND) ? '答案' : '答案与思考点'
   return '<div class="page-break"></div><section class="content-block-answers" data-content-block-answers="">'
-    + '<h2 class="section-header section-header--part content-block-answers-title">答案与思考点</h2>'
-    + withAnswers.map(entry => `<div class="content-block-answers-part" data-content-block-id="${escapeHtml(entry.blockId)}">`
-      + (withAnswers.length > 1 || entry.heading ? `<h3 class="content-block-facet">${escapeHtml(entry.heading || GRAMMAR_BLOCK_TITLE)}</h3>` : '')
+    + `<h2 class="section-header section-header--part content-block-answers-title">${title}</h2>`
+    + withAnswers.map(entry => `<div class="content-block-answers-part" data-content-block-id="${escapeHtml(entry.blockId)}"`
+      + `${entry.kind === UNIT_PRACTICE_KIND ? ' data-unit-practice-answers=""' : ''}>`
+      + (withAnswers.length > 1 || entry.heading ? `<h3 class="content-block-facet">${escapeHtml(entry.heading || entry.headingText || GRAMMAR_BLOCK_TITLE)}</h3>` : '')
       + `<ol class="content-block-answer-list">${entry.answers.map(answerEntryHtml).join('')}</ol></div>`).join('')
     + '</section>'
 }
@@ -160,8 +172,9 @@ export function renderContentBlockAnswerPage(entries) {
 export function renderContentBlockAnswerSection(block, { startNumber, label }) {
   const { answers, nextNumber } = renderContentBlockQuestions(block, { startNumber })
   if (!answers.length) return { html: '', nextNumber }
-  const html = `<section data-answer-section="content-block" data-group-id="block:${escapeHtml(block.blockId)}">`
-    + `<h2>${escapeHtml(label)}　${escapeHtml(grammarBlockHeadingText(block))}</h2>`
+  const html = `<section data-answer-section="content-block" data-group-id="block:${escapeHtml(block.blockId)}"`
+    + `${block.kind === UNIT_PRACTICE_KIND ? ' data-unit-practice-answers=""' : ''}>`
+    + `<h2>${escapeHtml(label)}　${escapeHtml(contentBlockHeadingText(block))}</h2>`
     + `<ol class="content-block-answer-list">${answers.map(answerEntryHtml).join('')}</ol></section>`
   return { html, nextNumber }
 }
@@ -181,7 +194,7 @@ export const CONTENT_BLOCK_PRINT_CSS = `
 .content-block-answer { margin: 0 0 0.45em; break-inside: avoid; page-break-inside: avoid; }
 .content-block-answer-reason { display: block; padding-left: 1.6em; }
 .content-block-answer-meta { display: block; padding-left: 1.6em; font-size: 0.86em; color: #555; }
-`
+${UNIT_PRACTICE_PRINT_CSS}${UNIT_PRACTICE_ANSWER_CSS}`
 
 /** 答案 PDF 的 CSS（答案 PDF 是另一套文档，正文 12pt）。 */
 export const CONTENT_BLOCK_ANSWER_CSS = `
@@ -189,4 +202,4 @@ export const CONTENT_BLOCK_ANSWER_CSS = `
 .content-block-answer{margin:0 0 6pt;break-inside:avoid;page-break-inside:avoid}
 .content-block-answer-reason{display:block;padding-left:1.6em}
 .content-block-answer-meta{display:block;padding-left:1.6em;font-size:10pt;line-height:15pt;color:#555}
-`
+${UNIT_PRACTICE_ANSWER_CSS}`

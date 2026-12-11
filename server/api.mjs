@@ -26,7 +26,7 @@ import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, observeRequest, routeTemplate,
   setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
-import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication } from './paper-canonical/visibility.mjs'
+import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
@@ -68,7 +68,7 @@ import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
 import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest } from './grammar-single-blank/routes.mjs'
 import { createDraftBlockKinds, ensureDraftPaperBlocksShape } from './draft-paper/draftPaperBlocks.mjs'
 import { createUnitPackStore } from './unit-pack/store.mjs'
-import { createUnitPackRoutes } from './unit-pack/routes.mjs'
+import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -467,6 +467,12 @@ const draftPaperStore = createDraftPaperStore({
   // 单句语法填空块按本次请求的发布可见性现取题（只出 ready；取不到的显示「这道题已下线」）。
   draftBlockKinds: createDraftBlockKinds({
     resolveGrammarItems: itemIds => resolveGrammarItemsForRequest({ grammarSingleBlankStore }, itemIds),
+    // 单元包一键出纸（BUB-386）：按本次请求的读者现取包（staff 包只给 staff，句子按来源卷当前可见性滤过）；不在请求里取不到。
+    readUnitPack: (unitKey, edition) => {
+      const actor = requestPublicationActor()
+      if (!actor) return null
+      return readVisibleUnitPack({ unitPackStore, authMode: actor.authMode, session: actor.session }, unitKey, edition)
+    },
   }),
   exportDir,
   getPrintReadyByGroupId,

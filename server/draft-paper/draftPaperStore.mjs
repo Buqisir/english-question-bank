@@ -59,7 +59,7 @@ import {
 } from '../paper-import/paginationPlan.mjs'
 import { ownsCompletePaperOpening } from '../../shared/paper-canonical/listeningPresentation.mjs'
 import { applyPaginationDomContract } from './paginationDomContract.mjs'
-import { CONTENT_BLOCK_ANSWER_CSS, grammarBlockHeadingText, renderContentBlockAnswerSection } from './contentBlockPrint.mjs'
+import { CONTENT_BLOCK_ANSWER_CSS, contentBlockHeadingText, renderContentBlockAnswerSection } from './contentBlockPrint.mjs'
 
 // draft-desk-b step2 (SW-A, cr-step1-lite.md — "步2/4 必验"): confirmed empirically
 // (this cut's dev probe against a real figure-bearing paper-asset group, not checked
@@ -584,8 +584,9 @@ export function createDraftPaperStore({
       const items = view.items.filter((entry) => !entry.offline).map((entry) => ({ itemId: entry.itemId, ...entry.item }))
       if (!items.length) continue
       const contentBlock = { blockId: block.id, groupId: `${DRAFT_BLOCK_ANCHOR_PREFIX}${block.id}`, kind: block.kind,
-        orderIndex: block.orderIndex, pageBreakBefore: block.pageBreakBefore, payload: block.payload, items }
-      contentBlock.headingText = grammarBlockHeadingText(contentBlock)
+        orderIndex: block.orderIndex, pageBreakBefore: block.pageBreakBefore, payload: block.payload, items,
+        offlineCount: view.offlineCount ?? 0, unit: view.unit ?? null }
+      contentBlock.headingText = contentBlockHeadingText(contentBlock)
       result.push(contentBlock)
     }
     resolvedContentBlocks.set(draftPaper, result)
@@ -1884,6 +1885,31 @@ export function createDraftPaperStore({
     }
   }
 
+  /** 新建一份草稿卷（成为当前草稿卷），里面只有这一块（单元包一键出纸，BUB-386）。 */
+  function createDraftPaperWithBlock(userId, input) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: false })
+    const bankDb = openDatabase()
+    try {
+      userDb.exec('BEGIN')
+      try {
+        const title = String(input?.title || '').trim().slice(0, 80)
+        const created = createDraftPaper({ userDb, bankDb }, userId, title || undefined)
+        const addedBlockId = insertBlockRow(userDb, created.id, { kind: String(input?.kind || ''), payload: input?.payload })
+        normalizeDraftItemOrder(userDb, created.id)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, created.id)
+        userDb.exec('COMMIT')
+        return { draftPaper, addedBlockId }
+      } catch (error) {
+        userDb.exec('ROLLBACK')
+        throw error
+      }
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
+  }
+
   /** 改一块：前置分页、内容（例如移除已下线的题；payload 照种类校验）。 */
   function patchDraftPaperBlock(userId, draftPaperId, blockId, input) {
     return withOwnedDraftEdit(userId, draftPaperId, userDb => {
@@ -2501,6 +2527,7 @@ export function createDraftPaperStore({
     addGroupToCurrentDraftPaper,
     addBlockToCurrentDraftPaper,
     addDraftPaperBlock,
+    createDraftPaperWithBlock,
     patchDraftPaperBlock,
     deleteDraftPaperBlock,
     restoreDraftPaperBlock,
