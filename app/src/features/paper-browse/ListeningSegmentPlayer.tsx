@@ -332,12 +332,13 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
           <circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none" />
         </EqbIcon>
       </button>
-      {dataSaver && saveDataToggleAvailable() && <Menu label="录音的更多设置" triggerClassName="listening-player-more" triggerSize="md" gapClick={false} items={[{
+      {/* 只在这份录音真有省流量音轨时出现：功能开关关着（没有 renditions）时播放条和原来一样宽。 */}
+      {dataSaver && dataSaver.audio.renditions?.length && saveDataToggleAvailable() ? <Menu label="录音的更多设置" triggerClassName="listening-player-more" triggerSize="md" gapClick={false} items={[{
         key: 'save-data', label: '省流量', checked: saveData,
         // 只在打开时说这条录音要下载多大（规划线程验收：平时不显示大小小字）。
         ...(saveData && activeBytes ? { description: `整卷录音${formatAudioSize(activeBytes)}` } : {}),
         onSelect: () => setSaveDataPreference(!saveData),
-      }]} />}
+      }]} /> : null}
       {error && <span className="listening-player-error" role="alert">录音未能播放，点 ▶ 重试</span>}
     </div>}
   </span>
