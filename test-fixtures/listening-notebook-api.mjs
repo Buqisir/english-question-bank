@@ -12,6 +12,7 @@ import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape, s
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { createSharedClipCache } from '../server/listening-notebook/shareAudio.mjs'
 import { ensureListeningNotebookDatabaseShape } from '../server/listening-notebook/store.mjs'
+import { listeningQuestionIndex } from '../server/listening-rec/labelStore.mjs'
 import { ensureCanonicalPublicationDatabaseShape, recordCanonicalPublicationCurrent, snapshotCanonicalReviewCompilation } from '../server/paper-canonical/publication.mjs'
 import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
 import { importCanonicalCandidate, rederiveConfirmedCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
@@ -443,6 +444,39 @@ export async function verifyListeningNotebookApi() {
     const create = async (actor, name) => (await request(actor, api, 201, { method: 'POST', body: { name } })).notebook
     const a6 = select(a1, 6)
     const a7 = select(a1, 7)
+
+    // 听力作答底座 A（2026-12-10，a1 是 staff 卷所以用 owner）：真服务器上核对一段 → 客户端 id 去重 → 材料进度和我的错题读状态表。
+    {
+      const practice = await create(owner, '作答底座')
+      const practicePath = `${api}/${practice.id}`
+      await add(owner, practicePath, [a6, a7])
+      const items = [a6, a7].map(ref => ({ ...ref, choice: 'A', clientId: crypto.randomUUID() }))
+      const session = { id: crypto.randomUUID(), entry: 'notebook', paperId: a6.paperId, notebookId: practice.id, device: 'narrow' }
+      const attemptsRoute = '/api/listening-attempts'
+      assert.deepEqual(await request(owner, attemptsRoute, 200, { method: 'POST', body: { items, session } }),
+        { recorded: 2, duplicates: 0, answeredCorrectly: [] })
+      assert.deepEqual(await request(owner, attemptsRoute, 200, { method: 'POST', body: { items, session } }),
+        { recorded: 0, duplicates: 2, answeredCorrectly: [] }, 'a resent check is not counted twice')
+      await request(owner, attemptsRoute, 400, { method: 'POST', body: { items: [{ ...items[0], clientId: 'x' }] } })
+      await request(owner, attemptsRoute, 400, { method: 'POST', body: { items, session: { ...session, entry: 'radio' } } })
+      const progress = await request(owner, `/api/listening-progress/units?notebookId=${practice.id}`, 200)
+      const [unitKey] = Object.values(progress.items)
+      assert.equal(Object.keys(progress.items).length, 2)
+      const unit = progress.units[unitKey]
+      assert.deepEqual([unit.sessions, unit.attempts, unit.lastTotal], [1, 2, 2])
+      const mistakes = await request(owner, '/api/listening-mistakes', 200)
+      assert.equal(mistakes.total, unit.lastWrongs, 'wrong answers of the check are the open mistakes')
+      // 服务器给作答算的题目指纹要和标签库按 canonical 题组算的一致，标签才按指纹对得上。
+      const index = listeningQuestionIndex(JSON.parse(readFileSync(path.join(assets, a1.paperId, 'versions', a1.versionName,
+        'canonical/canonical-question-groups-v1.json'), 'utf8')), a1.paperId)
+      const logged = users.prepare('SELECT question_id, content_fp FROM listening_attempts WHERE paper_id = ?').all(a1.paperId)
+      assert.equal(logged.length, 2)
+      for (const row of logged) assert.equal(row.content_fp, index.get(row.question_id)?.fingerprint, row.question_id)
+      assert.deepEqual(await request(owner, `/api/listening-progress/units?keys=${encodeURIComponent(unitKey)}`, 200), { units: { [unitKey]: unit } })
+      await request(member, `/api/listening-progress/units?notebookId=${practice.id}`, 404)
+      assert.deepEqual(Object.keys(await request(owner, '/api/listening-skills', 200)), ['stem', 'trap', 'cause'])
+      await request(owner, practicePath, 200, { method: 'DELETE' })
+    }
     const b6 = select(b1, 6)
 
     const legacyPath = `${api}/legacy-notebook`

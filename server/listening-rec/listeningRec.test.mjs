@@ -6,7 +6,8 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { runRoutes } from '../router/index.mjs'
-import { attemptedMaterials, currentMistakes, ensureListeningAttemptsShape, recordAttempts, recordDictation } from './attempts.mjs'
+import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from './attempts.mjs'
+import { attemptedMaterials, currentMistakes, ensureFreshState } from './state.mjs'
 import { compareDictation, dictationBlanks, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { createListeningRecLabelStore, listeningQuestionIndex, speechRate, transcriptKey, validateListeningRecLabels } from './labelStore.mjs'
 import { optionFingerprint, questionFingerprint, sentenceFingerprint, stripSpeakerLabels } from '../../shared/content-fingerprint/fingerprint.mjs'
@@ -607,10 +608,16 @@ test('progress: latest practice attempt per question, counted by stem type of th
     } }],
     ['p2', { sourceAssetVersion: 1, questions: { 'question:listening:1': { stemType: 'reason' } } }],
   ]) }
-  assert.deepEqual(listeningProgress(db, 'u1', snapshot), {
+  // 路由先按当前标签刷新派生状态，再数（state.mjs ensureFreshState）。
+  const writable = () => ({ prepare: sql => db.prepare(sql), exec: sql => db.exec(sql), close() {} })
+  const progressOf = (user, labels) => {
+    ensureFreshState(db, user, labels, writable)
+    return listeningProgress(db, user, labels)
+  }
+  assert.deepEqual(progressOf('u1', snapshot), {
     attempted: 2, correct: 2,
     stemTypes: [{ id: 'main_idea', label: '主旨话题', attempted: 1, correct: 1 }, { id: 'detail', label: '细节事实', attempted: 1, correct: 1 }],
   })
-  assert.deepEqual(listeningProgress(db, 'u1', null), { attempted: 0, correct: 0, stemTypes: [] }, 'no labels yet: nothing to count')
-  assert.deepEqual(listeningProgress(db, 'u2', snapshot).stemTypes, [{ id: 'main_idea', label: '主旨话题', attempted: 1, correct: 0 }])
+  assert.deepEqual(progressOf('u1', null), { attempted: 0, correct: 0, stemTypes: [] }, 'no labels yet: nothing to count')
+  assert.deepEqual(progressOf('u2', snapshot).stemTypes, [{ id: 'main_idea', label: '主旨话题', attempted: 1, correct: 0 }])
 })

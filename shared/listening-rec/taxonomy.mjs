@@ -82,4 +82,5 @@ export const DICTATION_MODE_HINTS = Object.freeze({
 // 听词联想占全部错项一半以上，同陷阱时只算半分，不然它会盖过设问类型和话题。
 export const TRAP_WEIGHTS = Object.freeze({ ting_ci_lian_xiang: 0.5, other: 0 })
 
-export const SCORE = Object.freeze({ stemType: 3, trap: 2, topic: 1.5, rate: 0.5, rateTolerance: 0.15 })
+// weak：最弱格加分的上限（弱度 1 时），比话题小、比语速大：同类里先推弱项，不压过「同类」本身（底座 A，2026-12-10）。
+export const SCORE = Object.freeze({ stemType: 3, trap: 2, topic: 1.5, rate: 0.5, weak: 1, rateTolerance: 0.15 })
