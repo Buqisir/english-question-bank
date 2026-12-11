@@ -61,9 +61,11 @@ export type DeckWorkbenchProps = {
   storeKey: string
   shellNav: AppTopbarNav
   onBack: () => void
+  /** 每次存到本机后把最新配方交回去：宽窄切换时窄屏预览、导出和重新挂载的课件台都用这一份。 */
+  onSaved?: (recipe: DeckRecipeV1) => void
 }
 
-export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeKey, shellNav, onBack }: DeckWorkbenchProps) {
+export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeKey, shellNav, onBack, onSaved }: DeckWorkbenchProps) {
   const [title, setTitle] = useState(initialRecipe.title)
   const [pages, setPages] = useState<WorkPage[]>(() => initialRecipe.pages.map(toWorkPage))
   const [currentKey, setCurrentKey] = useState(() => pages[0]?.key ?? '')
@@ -97,6 +99,8 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
   const latest = useRef(recipe)
   useEffect(() => { latest.current = recipe }, [recipe])
   const lastProblem = useRef<string | null>(null)
+  const onSavedRef = useRef(onSaved)
+  useEffect(() => { onSavedRef.current = onSaved }, [onSaved])
   const saveNow = useCallback((value: DeckRecipeV1) => {
     const check = validateDeckRecipe(value)
     if (!check.ok) {
@@ -105,6 +109,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
     }
     lastProblem.current = null
     void writeSavedDeck(storeKey, value)
+    onSavedRef.current?.(value)
   }, [storeKey, say])
   const firstSave = useRef(!saveFresh)
   useEffect(() => {

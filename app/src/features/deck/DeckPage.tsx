@@ -65,6 +65,11 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
     return () => controller.abort()
   }, [lease, paperId, groupId, storeKey, attempt])
 
+  // 课件台每存一次就记下最新配方（不再算「刚生成」）：窗口变窄 / 变宽时预览和重新挂载的课件台不会回到旧稿。
+  const keepLatest = useCallback((recipe: DeckRecipeV1) => {
+    setPhase(current => current.kind === 'work' && current.recipe !== recipe ? { ...current, recipe, fresh: false } : current)
+  }, [])
+
   const startFresh = useCallback((source: DeckSource) => setPhase({ kind: 'start', source }), [])
 
   const topbar = (title: string) => (
@@ -118,6 +123,7 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
           storeKey={storeKey}
           shellNav={shellNav}
           onBack={onBack}
+          onSaved={keepLatest}
         />
       </Suspense>
     )
