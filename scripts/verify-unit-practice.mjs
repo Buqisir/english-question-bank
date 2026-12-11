@@ -159,9 +159,10 @@ assert('mock-paper sentences keep their own title as the source', mock?.sourceTi
 
 // 3. payload
 const payload = normalizePracticePayload({ unitKey: 'b1-u1', entries: [...all.entries, all.entries[0]], extra: 1 })
-assert('payload keeps only refs (deduped), edition and answersAtEnd',
-  JSON.stringify(Object.keys(payload)) === '["unitKey","edition","entries","answersAtEnd"]' && payload.entries.length === all.entries.length
-  && payload.edition === 'pep-2019' && payload.answersAtEnd === false && !JSON.stringify(payload).includes('cleaned'))
+assert('payload keeps only refs (deduped), edition, answersAtEnd and nameLine',
+  JSON.stringify(Object.keys(payload)) === '["unitKey","edition","entries","answersAtEnd","nameLine"]' && payload.entries.length === all.entries.length
+  && payload.edition === 'pep-2019' && payload.answersAtEnd === false && payload.nameLine === true
+  && normalizePracticePayload({ unitKey: 'b1-u1', entries: all.entries, nameLine: false }).nameLine === false && !JSON.stringify(payload).includes('cleaned'))
 assert('answers on the back only when asked', normalizePracticePayload({ unitKey: 'b1-u1', entries: all.entries, answersAtEnd: true }).answersAtEnd === true)
 throws('bad unit key is refused', () => normalizePracticePayload({ unitKey: '../x', entries: all.entries }), /单元无效/)
 throws('bad sid is refused', () => normalizePracticePayload({ unitKey: 'b1-u1', entries: [{ type: 'blank', wordKey: 'w:a', sid: 'x' }] }), /句子 id 无效/)
@@ -201,6 +202,9 @@ try {
     const html = store.buildDraftPrintHtml(store.getDraftPaper({ userDb, bankDb: { close() {} } }, 'u9', plainDraft.draftPaper.id), { versionType: 'student' })
     userDb.close()
     assert('by default the student copy has no answer page (answers are their own PDF)', !html.includes('data-content-block-answers') && !/>volunteers</.test(html))
+    assert('the student copy prints the shared 班级 / 姓名 line under the title by default',
+      /<h1>必修第一册 Unit 1 单元词汇练习<\/h1>\s*<p class="print-name-line" data-print-name-line><span class="print-name-field">班级<span class="print-name-blank"><\/span><\/span><span class="print-name-field">姓名/.test(html)
+      && html.includes('.print-name-blank {'), html.slice(html.indexOf('<body'), html.indexOf('<body') + 400))
     assert('a unit-only sheet footer names the unit instead of 英语试题', html.includes('content: "必修第一册 Unit 1 · 第 " counter(page) " 页"'), (html.match(/@bottom-center \{[^}]*\}/) || [''])[0])
   }
   const created = store.createDraftPaperWithBlock('u1', { title: '必修第一册 Unit 1 单元词汇练习', kind: 'unit-pack-practice', payload: { ...payload, answersAtEnd: true } })
@@ -232,6 +236,14 @@ try {
     && answers.includes('2024 新课标 I 卷') && answers.includes('改编自 2023 全国甲卷')
     && /content-block-answer-no">1\.<\/span> <strong class="content-block-answer-value" lang="en">volunteers/.test(answers), answers.slice(0, 600))
   const teacher = store.buildDraftPrintHtml(read(created.draftPaper.id), { versionType: 'teacher' })
+  assert('teacher version has no 班级 / 姓名 line', !teacher.includes('data-print-name-line'))
+  {
+    const off = store.createDraftPaperWithBlock('u8', { title: 'x', kind: 'unit-pack-practice', payload: { ...payload, nameLine: false } })
+    const userDb = new DatabaseSync(userDbPath, { readOnly: true })
+    const offHtml = store.buildDraftPrintHtml(store.getDraftPaper({ userDb, bankDb: { close() {} } }, 'u8', off.draftPaper.id), { versionType: 'student' })
+    userDb.close()
+    assert('the 班级 / 姓名 line can be turned off', !offHtml.includes('data-print-name-line'))
+  }
   assert('teacher version gives answers in place and no answer page', teacher.includes('【答案】</strong>volunteers') && !teacher.includes('data-content-block-answers'))
 
   // 包重建：s1 没了 → 那两道（挖空、中译不受影响）跳过，题号重排，块顶提示

@@ -397,5 +397,6 @@ export function normalizePracticePayload(payload) {
   const edition = String(payload.edition ?? UNIT_PRACTICE_DEFAULT_EDITION)
   if (!/^[a-z0-9-]{1,32}$/.test(edition)) throw invalid('教材版本无效')
   // 答案默认不印在学生卷后面（答案是单独的 PDF；发给学生不露答案）；老师勾「答案印在背面」才印。
-  return { unitKey, edition, entries, answersAtEnd: payload.answersAtEnd === true }
+  // 卷名下的「班级 ____ 姓名 ____」默认印（Owner 2026-12-11）；老师在面板里关掉才不印。
+  return { unitKey, edition, entries, answersAtEnd: payload.answersAtEnd === true, nameLine: payload.nameLine !== false }
 }

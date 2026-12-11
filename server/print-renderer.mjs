@@ -1228,6 +1228,26 @@ export function assertDraftPrintData({ items, blocks, canonicalConsumption, gram
 }
 
 /**
+ * 共享打印抬头：标题下一行「班级 ____ 姓名 ____」（Owner 2026-12-11 定，记在 DESIGN.md「打印抬头」）。
+ * 服务端打印只在这里定义一次：buildPrintHtml({ nameLine: true }) 印在卷名下面，学生卷才印。
+ * 字帖等其他打印以后要「姓名」行也改用它（fields 换成只有「姓名」）。
+ */
+export const PRINT_NAME_LINE_FIELDS = Object.freeze(['班级', '姓名'])
+
+export function printNameLineHtml({ fields = PRINT_NAME_LINE_FIELDS } = {}) {
+  const items = fields.map(label => `<span class="print-name-field">${escapeHtml(label)}<span class="print-name-blank"></span></span>`)
+  return `<p class="print-name-line" data-print-name-line>${items.join('')}</p>`
+}
+
+// 横线用下边框画（和卷面挖空同一种 1px 实线），每格 7em 宽，两格之间空 2em；整行居中在卷名下面。
+export const PRINT_NAME_LINE_CSS = `
+.print-name-line { margin: 0.2em 0 0; text-align: center; font-size: 1em; line-height: 1.6; break-after: avoid; }
+.print-name-field { display: inline-block; white-space: nowrap; }
+.print-name-field + .print-name-field { margin-left: 2em; }
+.print-name-blank { display: inline-block; width: 7em; margin-left: 0.3em; border-bottom: 1px solid currentColor; vertical-align: baseline; height: 1em; }
+`
+
+/**
  * CSS 字符串里的字（页脚 content 用）：先截到 60 个字，再把字母、数字、汉字、空格和常见标点以外的字
  * 一律写成 CSS 转义（\\3C 这种），引号、反斜杠、尖括号都出不了字符串，也关不掉 <style>。
  */
@@ -1276,6 +1296,8 @@ export function buildPrintHtml({
   // 单元包一键出纸（BUB-386，Fable 12-10）：整份只有单元练习时不是「英语试题」，页脚印「必修第一册 Unit 1 · 第 N 页」。
   // 不传时照旧印共享页脚。
   footerLabel = null,
+  // 共享打印抬头「班级 ____ 姓名 ____」（Owner 2026-12-11）：标题下一行，学生卷才印。
+  nameLine = false,
 }) {
   assertPrintVisibleStructure(canonicalConsumption)
   const renumberCanonical = sequentialQuestionNumbers === true
@@ -3330,13 +3352,15 @@ ${isTeacher ? `
 .handout .question-group[data-canonical-group-type="reading"] .canonical-reading + .question {
   margin-top: 0;
 }
-${hasContentBlocks ? CONTENT_BLOCK_PRINT_CSS : ''}</style>
+${hasContentBlocks ? CONTENT_BLOCK_PRINT_CSS : ''}
+${nameLine && !isTeacher ? PRINT_NAME_LINE_CSS : ''}</style>
 </head>
 <body class="${densityClass} paper-print">
 ${canonicalListeningOwnsOpening ? `<header class="canonical-paper-opening" data-canonical-paper-opening>${mockPaperCoverName(canonicalConsumption?.paperSourceType, title, canonicalConsumption?.paperHeaderTitle) ? `<p class="canonical-paper-mock-name" data-canonical-mock-name>${escapeHtml(mockPaperCoverName(canonicalConsumption.paperSourceType, title, canonicalConsumption.paperHeaderTitle))}</p>` : ''}<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(listeningOpening.title)}</h1><div class="canonical-paper-cover-notices" data-canonical-cover-notices><strong>注意事项：</strong>${coverNoticesHtml}</div></header>` : canonicalWritingChromeOwnsDocument ? '' : `
 <div class="paper-header">
   <h1>${escapeHtml(title || '英语试题')}</h1>
   ${versionLabel ? `<p class="version-label">${escapeHtml(versionLabel)}</p>` : ''}
+  ${nameLine && !isTeacher ? printNameLineHtml() : ''}
 </div>`}
 ${sections.join('\n')}
 </body>

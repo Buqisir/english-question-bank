@@ -362,6 +362,8 @@ export type UnitPracticeSummary = {
 export type UnitPracticeRequest = {
   counts: UnitPracticeCounts
   answersAtEnd?: boolean
+  /** 卷名下印「班级 ____ 姓名 ____」，不传就印。 */
+  nameLine?: boolean
   target?: 'new' | 'current'
   wordKeys?: string[]
 }

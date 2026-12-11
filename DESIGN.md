@@ -315,6 +315,13 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 - 贴在可视区底部的一排键：上沿 1px `--eqb-color-border`，底色跟所在的面（`surface="desk"` 桌色、`"paper"` 白），不投影。
 - `stick="always"` 任何宽度都吸底（过生词「选择下一词」确认条）；`stick="narrow"` 只在 ≤640px 吸底（本卷词汇的勾选和打印条）。打印时不吸底。
 - 条里怎么排、内衬多少由调用处定；吸底时底部内衬要加 `env(safe-area-inset-bottom)`。
+- 吸底时把自己的高度写到根元素 `--eqb-sticky-bar-height`，底部提示（Toast）抬到条的上方，两者不叠（2026-12-10，单元练习纸）。
+
+### 打印抬头：班级 / 姓名行（服务端 `server/print-renderer.mjs`，Owner 2026-12-11 01:03 PT 同意新做）
+学生拿到手要写名字的打印件（练习纸、字帖、讲义）卷名下面一行「班级 ____ 姓名 ____」。
+- **只在一处定义：** `printNameLineHtml({ fields })` + `PRINT_NAME_LINE_CSS`；`buildPrintHtml({ nameLine: true })` 印在卷名（`.paper-header h1`）下面，学生卷才印，教师版、答案页不印。别的打印要这一行就调它，`fields` 只要「姓名」时传 `['姓名']`，不在页面里另写一套。
+- **样子：** 和卷面同字号，整行居中；每格是字 + 7em 宽的 1px 实线（下边框，和挖空同一种线），两格之间空 2em；不分页断开（`break-after: avoid`）。
+- **用处：** 单元练习纸默认印，老师在勾选面板里可以关；一页保底的实排把这一行算在卷头里。字帖前端打印的「姓名：」以后改用它（还没改）。
 
 ### TreeNav 树形导航（`shared-ui/TreeNav.tsx`，Owner 2026-12-10 13:09 PT 在决策卡上同意新建）
 多层分类里点选一层做筛选（第一个用处：找题页「语法考点」左栏；以后单元学习、题本按题型分类也用它）。参考 WAI-ARIA APG Tree View、GitHub Primer TreeView、Algolia HierarchicalMenu、React Aria Tree。

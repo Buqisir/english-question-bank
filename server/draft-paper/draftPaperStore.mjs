@@ -1107,10 +1107,17 @@ export function createDraftPaperStore({
       // DP2-SPEC-3: only renderDraftProduct's 学生卷 opts in (see buildPrintHtml).
       sequentialQuestionNumbers: exportOptions.sequentialQuestionNumbers === true,
       footerLabel: unitPracticeFooterLabel(blocks, exportItems),
+      nameLine: unitPracticeNameLine(blocks),
     })
   }
 
   // 整份只有单元练习块（没有题组）时页脚换成单元名（BUB-386）：都是同一个单元印「必修第一册 Unit 1」，否则「单元词汇练习」。
+  // 单元练习块要「班级 姓名」行（payload.nameLine，默认要）：卷名下印共享打印抬头。
+  function unitPracticeNameLine(blocks) {
+    return blocks.some((block) => block.type === 'content_block' && block.contentBlock?.kind === UNIT_PRACTICE_KIND
+      && block.contentBlock.payload?.nameLine !== false)
+  }
+
   function unitPracticeFooterLabel(blocks, exportItems) {
     if (exportItems.length) return null
     const contentBlocks = blocks.filter((block) => block.type === 'content_block')
