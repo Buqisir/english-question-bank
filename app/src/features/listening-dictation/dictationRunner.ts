@@ -13,7 +13,8 @@ const CUE_SETTLE_MS = 450
 
 export type GapChoice = 'auto' | '8' | '12' | '16'
 export type RunnerSettings = { passes: 1 | 2 | 3; gap: GapChoice; rate: 1 | 0.8 }
-export type RunnerPhase = 'idle' | 'cue' | 'playing' | 'between' | 'writing' | 'paused' | 'done'
+/** heard：只放一句（学生点句号）放完了，停在这一句。 */
+export type RunnerPhase = 'idle' | 'cue' | 'playing' | 'between' | 'writing' | 'paused' | 'heard' | 'done'
 export type RunnerState = {
   phase: RunnerPhase
   /** 当前句在 items 里的下标。 */
@@ -135,7 +136,7 @@ export class DictationRunner {
   }
 
   pause() {
-    if (this.state.phase === 'idle' || this.state.phase === 'done' || this.state.phase === 'paused') return
+    if (this.state.phase === 'idle' || this.state.phase === 'done' || this.state.phase === 'paused' || this.state.phase === 'heard') return
     this.resumeRemaining = this.state.phase === 'writing' ? this.state.remaining : 0
     this.stop('paused')
   }
@@ -157,7 +158,7 @@ export class DictationRunner {
 
   go(index: number) {
     if (index < 0 || index >= this.items.length) return
-    const wasRunning = this.state.phase !== 'idle' && this.state.phase !== 'paused' && this.state.phase !== 'done'
+    const wasRunning = ['cue', 'playing', 'between', 'writing'].includes(this.state.phase) && !this.state.single
     this.stop('paused')
     this.resumeRemaining = 0
     this.set({ index, pass: 1, remaining: 0, single: false })
@@ -200,7 +201,7 @@ export class DictationRunner {
     const controller = this.begin()
     this.resumeRemaining = 0
     this.set({ index, pass: 1, remaining: 0, single })
-    void (single ? this.sentence(index, controller.signal).then(() => this.set({ phase: 'paused', single: false }))
+    void (single ? this.sentence(index, controller.signal).then(() => this.set({ phase: 'heard' }))
       : this.continueFrom(index, controller.signal)).catch(error => this.fail(error))
   }
 
@@ -293,15 +294,20 @@ export class DictationRunner {
 }
 
 /** 播放区那一行状态字。 */
-export function phaseText(state: RunnerState, settings: RunnerSettings, item: DictationPlayItem | undefined) {
-  if (item && !item.available) return '这一句的录音找不到了，跳过'
+/**
+ * 播放区那一行状态字。留写时不出秒数（DESIGN.md §9 关怀：不放倒计时），快到下一句前约 2 秒预告「下一句」。
+ * student：学生页（默认一句一句听）。
+ */
+export function phaseText(state: RunnerState, settings: RunnerSettings, item: DictationPlayItem | undefined, student = false) {
+  if (item && !item.available) return '这一句的录音找不到了'
   switch (state.phase) {
-    case 'idle': return '点「开始」，听到提示音后开始放'
+    case 'idle': return student ? '点句号听那一句，写好了再听下一句' : '点「开始」，听到提示音后开始放'
     case 'cue': return '注意听'
     case 'playing': return settings.passes > 1 ? `第 ${state.pass} 遍` : '正在放'
     case 'between': return `马上放第 ${state.pass + 1} 遍`
-    case 'writing': return '请写'
+    case 'writing': return state.remaining > 0 && state.remaining <= 2 ? '下一句' : '请写'
     case 'paused': return '已暂停'
+    case 'heard': return '写好了点「下一句」'
     case 'done': return '全部放完了'
   }
 }

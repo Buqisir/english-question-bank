@@ -6,7 +6,7 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps'
 import { surfaceProps } from '../../shared-ui/surfaceProps'
 import { DictationError, readPublicDictation, type DictationPlay } from './api'
-import { RunnerSettingsFields, SentenceStrip, Transport } from './DictationStage'
+import { RunnerSettingsFields, SentenceStrip, StudentTransport } from './DictationStage'
 import { phaseText, readRunnerSettings, useDictationRunner, type RunnerSettings } from './dictationRunner'
 import './listeningDictation.css'
 
@@ -60,15 +60,15 @@ export function PublicListeningDictationPage({ code }: { code: string }) {
               <div className="listening-dictation-now" aria-live="polite">
                 <p className="listening-dictation-current">第 <strong>{current?.no ?? 1}</strong> 句<span> / {data.count}</span></p>
                 <p className="listening-dictation-phase" data-phase={state.phase}>
-                  {state.phase === 'idle' ? '点一个句号只听那一句，或者从头连着听' : phaseText(state, settings, current)}
-                  {state.phase === 'writing' && <strong className="listening-dictation-countdown">{state.remaining}</strong>}
+                  {phaseText(state, settings, current, true)}
                 </p>
               </div>
               <SentenceStrip items={items} state={state} label="句号，点一下听这一句" onPick={index => runner?.playOne(index)} />
-              {runner && <Transport runner={runner} state={state} items={items} startLabel="从头连着听" />}
+              {runner && <StudentTransport runner={runner} state={state} items={items} />}
             </section>
             <section {...surfaceProps({ variant: 'board', padding: 'md' }, 'listening-dictation-options')} aria-label="播放设置">
-              <RunnerSettingsFields settings={settings} onChange={changeSettings} />
+              {/* 留写只在连着听时用得上 */}
+              <RunnerSettingsFields settings={settings} onChange={changeSettings} showGap={!state.single && state.phase !== 'idle' && state.phase !== 'heard'} />
             </section>
           </>
         )}

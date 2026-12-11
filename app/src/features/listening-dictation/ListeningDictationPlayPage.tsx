@@ -10,7 +10,7 @@ import { pageColumnProps } from '../../shared-ui/pageColumnProps'
 import { surfaceProps } from '../../shared-ui/surfaceProps'
 import { DictationError, dictationStudentUrl, readDictationDetail, readDictationPlay, type DictationDetail, type DictationPlay, type DictationSheetItem } from './api'
 import { RunnerSettingsFields, SentenceStrip, Transport } from './DictationStage'
-import { phaseText, readRunnerSettings, useDictationRunner, writingSeconds, type RunnerSettings } from './dictationRunner'
+import { phaseText, readRunnerSettings, useDictationRunner, type RunnerSettings } from './dictationRunner'
 import './listeningDictation.css'
 
 /** 当前句的答案：原文里挖空的地方加粗；整句听写整句就是答案。 */
@@ -118,13 +118,7 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
                 <p className="listening-dictation-current">第 <strong>{current?.no ?? 1}</strong> 句<span> / {data.count}</span></p>
                 <p className="listening-dictation-phase" data-phase={state.phase}>
                   {phaseText(state, settings, current)}
-                  {state.phase === 'writing' && <strong className="listening-dictation-countdown">{state.remaining}</strong>}
                 </p>
-                {state.phase === 'writing' && current && (
-                  <span className="listening-dictation-meter" aria-hidden="true">
-                    <span style={{ transform: `scaleX(${state.remaining / writingSeconds(current, settings.gap, settings.rate)})` }} />
-                  </span>
-                )}
               </div>
               <SentenceStrip items={items} state={state} label="句号，点一下跳到这一句" onPick={index => runner?.go(index)} />
               {runner && <Transport runner={runner} state={state} items={items} />}

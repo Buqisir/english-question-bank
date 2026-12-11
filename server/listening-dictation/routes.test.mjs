@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createDictationAudioCache, planDictationAudio, DICTATION_AUDIO_PAD } from './audio.mjs'
+import { applyDictationCuts, createDictationAudioCache, planDictationAudio, refineSentenceCut, DICTATION_AUDIO_PAD } from './audio.mjs'
 import { createIpLimiter, createListeningDictationRoutes, publicListeningDictationRoutes } from './routes.mjs'
 import { DICTATION_CODE_PATTERN, newDictationCode } from './store.mjs'
 
@@ -60,25 +60,41 @@ test('剪音频计划：只剪第一遍，句前垫静音，前后留一点但�
   assert.equal(planDictationAudio([{ sourceKey: 'p', start: 1, end: 40 }]), null, '一句超过 20 秒不剪')
 })
 
-test('转码排队：一次只跑一个，同一条只剪一次，排满回 503', async () => {
+test('转码排队：读波形和转码一次只跑一个，同一条只算一次，排满回 503', async () => {
   let running = 0
   let peak = 0
-  let calls = 0
-  const encoder = async () => {
-    calls += 1
+  const calls = { refine: 0, encode: 0 }
+  const busy = kind => async ({ plan }) => {
+    calls[kind] += 1
     running += 1
     peak = Math.max(peak, running)
     await new Promise(resolve => setTimeout(resolve, 10))
     running -= 1
-    return Buffer.from('mp3')
+    return kind === 'refine' ? { ...plan, refined: true } : Buffer.from(`mp3:${plan.refined}`)
   }
-  const cache = createDictationAudioCache({ encoder, queueLimit: 2 })
-  const job = () => ({})
+  const cache = createDictationAudioCache({ refiner: busy('refine'), encoder: busy('encode'), queueLimit: 2 })
+  const job = () => ({ plan: { marks: [{}], chunks: [] }, sources: [] })
   const results = await Promise.allSettled([cache.get('a', job), cache.get('a', job), cache.get('b', job), cache.get('c', job)])
   assert.deepEqual(results.map(result => result.status), ['fulfilled', 'fulfilled', 'fulfilled', 'rejected'])
   assert.equal(results[3].reason.status, 503)
   assert.equal(peak, 1)
-  assert.equal(calls, 2)
-  assert.equal((await cache.get('a', job)).toString(), 'mp3')
-  assert.equal(calls, 2, '内存命中不再剪')
+  assert.deepEqual(calls, { refine: 2, encode: 2 })
+  assert.equal((await cache.get('a', job)).toString(), 'mp3:true', '音频按吸过停顿的剪口剪')
+  assert.equal((await cache.plan('a', job)).refined, true)
+  assert.deepEqual(calls, { refine: 2, encode: 2 }, '内存命中不再算')
+})
+
+test('剪口吸到停顿上：开头去掉上一句的尾音，结尾不切掉最后一个音', () => {
+  const rate = 8000
+  // 0–1 s 上一句尾音，1–1.6 s 停顿，1.6–3 s 这一句，3–3.5 s 停顿，3.5 s 起下一句。标注偏了：句首 1.1、句末 2.8。
+  const samples = new Int16Array(rate * 4.2)
+  const loud = (from, to) => { for (let index = Math.round(from * rate); index < Math.round(to * rate); index += 1) samples[index] = index % 16 < 8 ? 3000 : -3000 }
+  loud(0, 1); loud(1.6, 3); loud(3.5, 4.2)
+  const cut = refineSentenceCut(samples, rate, 0, { start: 1.1, end: 2.8, previousEnd: 1.0, nextStart: 3.4 })
+  assert.ok(cut.from > 1.0 && cut.from < 1.6, `开头落在停顿里：${cut.from}`)
+  assert.ok(cut.to > 3.0 && cut.to < 3.5, `结尾落在停顿里：${cut.to}`)
+  const plan = applyDictationCuts(planDictationAudio([{ sourceKey: 'p', start: 1.1, end: 2.8, previousEnd: 1.0, nextStart: 3.4 }]), [cut])
+  assert.deepEqual(plan.chunks, [{ sourceKey: 'p', from: cut.from, to: cut.to }])
+  assert.equal(plan.timings[0].start, 0.5)
+  assert.equal(plan.duration, Math.round((0.5 + cut.to - cut.from) * 1000) / 1000)
 })

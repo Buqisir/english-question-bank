@@ -109,28 +109,6 @@
 .listening-dictation-phase[data-phase="playing"],
 .listening-dictation-phase[data-phase="cue"] { color: var(--eqb-color-text-strong); }
 
-.listening-dictation-countdown {
-  color: var(--eqb-color-text-strong);
-  font-size: 32px;
-  font-variant-numeric: tabular-nums;
-}
-
-.listening-dictation-meter {
-  width: min(240px, 60%);
-  height: 4px;
-  overflow: hidden;
-  border-radius: var(--eqb-radius-pill);
-  background: var(--eqb-color-border-subtle);
-}
-
-.listening-dictation-meter span {
-  display: block;
-  height: 100%;
-  background: var(--eqb-color-accent);
-  transform-origin: left center;
-  transition: transform 1s linear;
-}
-
 .listening-dictation-strip {
   display: flex;
   flex-wrap: wrap;
@@ -178,6 +156,8 @@
 
 .listening-dictation-main-key { min-width: 136px; }
 
+.listening-dictation-continuous { justify-self: center; }
+
 .listening-dictation-answer,
 .listening-dictation-options,
 .listening-dictation-access {
@@ -221,7 +201,11 @@
 @media (min-width: 1100px) {
   [data-surface-mode="classroom"] .listening-dictation-shell > * { max-width: 880px; }
   [data-surface-mode="classroom"] .listening-dictation-current strong { font-size: 88px; }
-  [data-surface-mode="classroom"] .listening-dictation-countdown { font-size: 48px; }
+  /* 1280 宽投屏：状态字不小于 28px，走控键 52 高，后排看得清、讲台上点得准（规划线程 12-11）。 */
+  [data-surface-mode="classroom"] .listening-dictation-phase { font-size: 32px; }
+  [data-surface-mode="classroom"] .listening-dictation-number { width: 52px; height: 52px; font-size: var(--eqb-font-size-lg); }
+  [data-surface-mode="classroom"] .listening-dictation-transport .eqb-button { min-height: 52px; min-width: 52px; font-size: var(--eqb-font-size-md); }
+  [data-surface-mode="classroom"] .listening-dictation-main-key { min-width: 168px; }
 }
 
 @media (max-width: 560px) {
@@ -231,9 +215,6 @@
   .listening-dictation-transport .listening-dictation-main-key { order: -1; flex-basis: 100%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .listening-dictation-meter span { transition: none; }
-}
 
 /* 手机、平板没有键盘，不念键位。 */
 @media (hover: none) {

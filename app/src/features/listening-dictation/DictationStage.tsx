@@ -1,5 +1,5 @@
 // 课堂播放页和学生扫码页共用的播放区（BUB-483）：句号条、当前状态、走控键、设置。页面上不出现原文。
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from '../../icons'
+import { ChevronLeft, ChevronRight, ListMusic, Pause, Play, RotateCcw } from '../../icons'
 import { Button } from '../../shared-ui/Button'
 import { SegmentedField } from '../../shared-ui/OptionField'
 import type { DictationPlayItem } from './api'
@@ -36,27 +36,55 @@ export function SentenceStrip({ items, state, onPick, label }: {
   )
 }
 
-export function Transport({ runner, state, items, startLabel = '开始' }: {
-  runner: DictationRunner
-  state: RunnerState
-  items: DictationPlayItem[]
-  startLabel?: string
-}) {
-  const running = state.phase === 'cue' || state.phase === 'playing' || state.phase === 'between' || state.phase === 'writing'
+const RUNNING = new Set(['cue', 'playing', 'between', 'writing'])
+
+/** 课堂：上一句 / 开始·暂停·接着放 / 下一句 / 再听一遍。 */
+export function Transport({ runner, state, items }: { runner: DictationRunner; state: RunnerState; items: DictationPlayItem[] }) {
+  const running = RUNNING.has(state.phase)
   const primary = running
     ? { label: '暂停', icon: <Pause size={20} />, onClick: () => runner.pause() }
     : state.phase === 'paused'
       ? { label: '接着放', icon: <Play size={20} />, onClick: () => runner.resume() }
-      : { label: state.phase === 'done' ? '从头再放' : startLabel, icon: <Play size={20} />, onClick: () => runner.start() }
+      : { label: state.phase === 'done' ? '从头再放' : '开始', icon: <Play size={20} />, onClick: () => runner.start() }
   return (
     <div className="listening-dictation-transport">
-      <Button tone="quiet" size="lg" icon={<ChevronLeft size={20} />} label="上一句" disabled={state.index <= 0} onClick={() => runner.go(state.index - 1)} />
+      <Button tone="quiet" size="lg" icon={<ChevronLeft size={22} />} label="上一句" disabled={state.index <= 0} onClick={() => runner.go(state.index - 1)} />
       <Button tone="primary" size="lg" icon={primary.icon} className="listening-dictation-main-key" onClick={primary.onClick}>{primary.label}</Button>
-      <Button tone="quiet" size="lg" icon={<ChevronRight size={20} />} label="下一句" disabled={state.index >= items.length - 1} onClick={() => runner.go(state.index + 1)} />
+      <Button tone="quiet" size="lg" icon={<ChevronRight size={22} />} label="下一句" disabled={state.index >= items.length - 1} onClick={() => runner.go(state.index + 1)} />
       <Button tone="subtle" size="lg" icon={<RotateCcw size={18} />} disabled={state.phase === 'idle' || !items[state.index]?.available} onClick={() => runner.replay()}>
         再听一遍
       </Button>
     </div>
+  )
+}
+
+/** 学生：默认一句一句听，自己点下一句；「从头连着听」是次要入口。 */
+export function StudentTransport({ runner, state, items }: { runner: DictationRunner; state: RunnerState; items: DictationPlayItem[] }) {
+  const running = RUNNING.has(state.phase)
+  const continuous = !state.single && (running || state.phase === 'paused')
+  const primary = running
+    ? { label: '暂停', icon: <Pause size={20} />, onClick: () => runner.pause() }
+    : continuous
+      ? { label: '接着放', icon: <Play size={20} />, onClick: () => runner.resume() }
+      : { label: state.phase === 'heard' ? '再听这一句' : '听这一句', icon: state.phase === 'heard' ? <RotateCcw size={20} /> : <Play size={20} />, onClick: () => runner.playOne(state.index) }
+  const step = (delta: number) => {
+    const next = state.index + delta
+    if (continuous) runner.go(next)
+    else runner.playOne(next)
+  }
+  return (
+    <>
+      <div className="listening-dictation-transport">
+        <Button tone="quiet" size="lg" icon={<ChevronLeft size={22} />} label="上一句" disabled={state.index <= 0} onClick={() => step(-1)} />
+        <Button tone="primary" size="lg" icon={primary.icon} className="listening-dictation-main-key" onClick={primary.onClick}>{primary.label}</Button>
+        <Button tone="quiet" size="lg" icon={<ChevronRight size={22} />} label="下一句" disabled={state.index >= items.length - 1} onClick={() => step(1)} />
+      </div>
+      {!continuous && (
+        <Button tone="subtle" className="listening-dictation-continuous" icon={<ListMusic size={16} />} onClick={() => runner.start(state.phase === 'idle' ? undefined : state.index)}>
+          {state.phase === 'idle' ? '从头连着听' : '从这一句连着听'}
+        </Button>
+      )}
+    </>
   )
 }
 

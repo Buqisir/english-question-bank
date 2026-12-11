@@ -43,13 +43,14 @@ function publicNotFound() {
  * 播放页拿到的全部东西：句号、每句第一遍在音频里的起止、音频地址和编码。没有原文、没有答案。
  * 苹果设备起播提前量由前端按 codec 取 sentenceLeadSeconds（省流量音轨线程按音轨分支），服务器不写死。
  */
-function playPayload({ title, sheet, resolved, audioUrl }) {
+function playPayload({ title, sheet, resolved, plan, audioUrl }) {
+  let timing = 0
   return {
     title,
     mode: sheet.mode,
     count: sheet.items.length,
-    audio: { url: audioUrl, codec: DICTATION_AUDIO_ENCODING.codec, duration: resolved.plan.duration },
-    items: resolved.items.map(({ no, available, start, end }) => available ? { no, available, start, end } : { no, available }),
+    audio: { url: audioUrl, codec: DICTATION_AUDIO_ENCODING.codec, duration: plan.duration },
+    items: resolved.items.map(({ no, available }) => available ? { no, available, ...plan.timings[timing++] } : { no, available }),
   }
 }
 
@@ -155,9 +156,13 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
     })
   }
 
+  const audioJob = (context, resolved) => () => ({ plan: resolved.plan, sources: boundAudioSources(context, resolved.sources) })
+  /** 每句起止要按吸过停顿的剪口给（第一次打开时读一下原录音的波形，之后走缓存）。 */
+  const refinedPlan = (context, resolved) => cache.plan(resolved.clipIdentity, audioJob(context, resolved))
+
   async function sendClip({ request, response, context, resolved, clip }) {
     if (clip !== resolved.clipIdentity) throw dictationError(404, 'LISTENING_DICTATION_NOT_FOUND', '音频已更新，请刷新页面。')
-    const bytes = await cache.get(resolved.clipIdentity, () => ({ plan: resolved.plan, sources: boundAudioSources(context, resolved.sources) }))
+    const bytes = await cache.get(resolved.clipIdentity, audioJob(context, resolved))
     if (!response.destroyed && !response.closed) sendListeningAudioFile(request, response, null, { bytes, cacheControl: 'private, no-store' })
   }
 
@@ -192,15 +197,18 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
       withStore(store => store.delete(id), { write: true })
       return { deleted: true }
     }),
-    teacherRoute('GET', new RegExp(`^${root}/${idPart}/play$`), ({ context, match: [, id], withStore }) => {
+    teacherRoute('GET', new RegExp(`^${root}/${idPart}/play$`), async ({ context, match: [, id], withStore }) => {
       const { title, sheet } = withStore(store => store.get(id))
       const resolved = resolveDictationPlayback(context, sheet)
-      return playPayload({ title, sheet, resolved, audioUrl: `${root}/${id}/audio/${resolved.clipIdentity}` })
+      const plan = await refinedPlan(context, resolved)
+      return playPayload({ title, sheet, resolved, plan, audioUrl: `${root}/${id}/audio/${resolved.clipIdentity}` })
     }),
     teacherRoute('GET', new RegExp(`^${root}/${idPart}/audio/${clipPart}$`), teacherAudio),
     teacherRoute('HEAD', new RegExp(`^${root}/${idPart}/audio/${clipPart}$`), teacherAudio),
-    publicRoute('GET', publicListeningDictationRoutes[0].pattern, ({ match: [, code], found, resolved }) =>
-      playPayload({ title: found.title, sheet: found.sheet, resolved, audioUrl: `${publicRoot}/${code}/audio/${resolved.clipIdentity}` })),
+    publicRoute('GET', publicListeningDictationRoutes[0].pattern, async ({ context, match: [, code], found, resolved }) => {
+      const plan = await refinedPlan(context, resolved)
+      return playPayload({ title: found.title, sheet: found.sheet, resolved, plan, audioUrl: `${publicRoot}/${code}/audio/${resolved.clipIdentity}` })
+    }),
     publicRoute('GET', publicListeningDictationRoutes[1].pattern, publicAudio),
     publicRoute('HEAD', publicListeningDictationRoutes[2].pattern, publicAudio),
   ]
