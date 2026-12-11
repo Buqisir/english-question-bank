@@ -28,9 +28,6 @@ export const mySpaceCopy = {
   continueAction: '继续',
   dueDictation: (count: number) => `${count} 道错题还没听写证据句`,
   dueAction: '去听写',
-  weakness: (label: string) => `最近常掉进「${label}」`,
-  weaknessMeta: (count: number) => `${count} 道错题`,
-  weaknessAction: '去练',
 
   notebooks: '听力题本',
   notebooksMeta: (count: number) => (count ? `${count} 本` : ''),

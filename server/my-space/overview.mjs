@@ -124,10 +124,6 @@ export function listeningTodayRow(summary) {
   if (summary.undictated) {
     return { module: 'listening', kind: 'due', source: 'listening-dictation', count: summary.undictated, at: summary.lastMistakeAt }
   }
-  if (summary.topTrap) {
-    const { id, label, count, seed } = summary.topTrap
-    return { module: 'listening', kind: 'weakness', source: 'listening-trap', trap: { id, label }, count, seed, at: summary.lastMistakeAt }
-  }
   return null
 }
 
@@ -162,7 +158,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   if (pdfs) shelf.pdfs = pdfs
 
   // 今天：每个模块最多一行，个人空间只拼不算（Fable 规划线程 2026-12-10 定）。最多三行，超过时按最近动过取前三。
-  // 行的 kind 是 continue / due / weakness；以后加生词复习、老师布置的，只是多一个模块，版面和接口都不改。
+  // 行的 kind 是 continue / due（弱点放在「我的进展」最弱那条旁边，不在这里）；以后加生词复习、老师布置的，只是多一个模块，版面和接口都不改。
   const candidates = []
   const listeningRow = listen ? listeningTodayRow(listen) : null
   if (listeningRow) candidates.push(listeningRow)
