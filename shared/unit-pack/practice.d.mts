@@ -40,6 +40,7 @@ export function selectPracticeEntries(pack: unknown, options?: {
   wordKeys?: string[]
   onePage?: boolean
   exclude?: Iterable<string>
+  headLines?: number
 }): {
   entries: PracticeEntry[]
   counts: Record<PracticeType, number>

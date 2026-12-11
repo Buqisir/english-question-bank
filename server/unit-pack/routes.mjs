@@ -165,7 +165,7 @@ async function practice({ request, response, context, url, match }) {
         measuringUsers.delete(userId)
       }
     }
-    fitted ??= selectPracticeEntries(pack, { counts: body.counts, wordKeys })
+    fitted ??= selectPracticeEntries(pack, { counts: body.counts, wordKeys, headLines: body.nameLine !== false ? 1 : 0 })
     const { entries, trimmedForPage } = fitted
     const { counts, shortBy } = all
     const summary = { counts, picked: entries.length, shortBy, trimmedForPage, measured: fitted.measured === true }

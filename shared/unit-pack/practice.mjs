@@ -72,7 +72,8 @@ function exercisesOf(word, type) {
  *   词性变了的（title n. → titled）归到「用所给词的正确形式填空」，括号里给词头；
  * - 同一句不在一张纸上出两次。
  */
-export function selectPracticeEntries(pack, { counts: rawCounts, wordKeys, onePage = true, exclude } = {}) {
+export function selectPracticeEntries(pack, { counts: rawCounts, wordKeys, onePage = true, exclude, headLines = 0 } = {}) {
+  // headLines：卷头多占的行（「班级 姓名」行算 1 行），估算时从一页里扣掉。
   const counts = normalizePracticeCounts(rawCounts)
   // exclude：已经出过的句子 id（单元页「换一组」用），这次不再选。
   const excluded = exclude ? new Set([...exclude].map(String)) : null
@@ -113,7 +114,7 @@ export function selectPracticeEntries(pack, { counts: rawCounts, wordKeys, onePa
   // 一页 A4 放不下就从题最多的那种练法末尾去掉（每次一道），直到放得下；去掉的记在 trimmedForPage。
   // 这里按估算行数；出纸接口另用真排版量出的高度再裁一次（practiceFit.mjs），估算只当快速预判。
   const fitted = onePage
-    ? trimPracticeToPage(entries, { cost: entry => entry.lines, sectionCost: () => 1, budget: UNIT_PRACTICE_PAGE_LINES })
+    ? trimPracticeToPage(entries, { cost: entry => entry.lines, sectionCost: () => 1, budget: UNIT_PRACTICE_PAGE_LINES - (Number(headLines) || 0) })
     : { entries, trimmedForPage: {} }
   const trimmedForPage = fitted.trimmedForPage
   entries.splice(0, entries.length, ...fitted.entries)

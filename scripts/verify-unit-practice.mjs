@@ -332,6 +332,10 @@ try {
     assert('a member can use a public pack and target current', cur.status === 201 && calls.at(-1)[0] === 'current' && calls.at(-1)[1] === 'member-1')
     assert('bad counts are 400', (await post('b1-u2', member, { counts: { blank: 99 } })).status === 400)
     assert('bad target is 400', (await post('b1-u2', member, { counts: { blank: 1 }, target: 'x' })).status === 400)
+    await post('b1-u1', owner, { counts: { blank: 1 }, nameLine: false })
+    assert('the route stores nameLine false when the teacher turns the line off', calls.at(-1)[2].payload.nameLine === false)
+    await post('b1-u1', owner, { counts: { blank: 1 } })
+    assert('the route keeps the line by default', calls.at(-1)[2].payload.nameLine === true)
     assert('a malformed unit key is 404, not 500', (await post('%E0', member, { counts: { blank: 1 } })).status === 404)
     draftPaperStore.addBlockToCurrentDraftPaper = () => { throw Object.assign(new Error('conflict'), { code: 'DRAFT_EDIT_CONFLICT' }) }
     assert('a draft edit conflict is 409', (await post('b1-u2', member, { counts: { blank: 1 }, target: 'current' })).status === 409)
