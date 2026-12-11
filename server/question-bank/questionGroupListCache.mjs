@@ -1,0 +1,68 @@
+// BUB-477 (2026-12-11): GET /api/question-groups builds ~2.4k cards (~5 MB) on the API
+// main thread; production logged 1.2–5 s of select + 0.4–1 s of availability per call,
+// and the app loads the full list on every visit. The list is the same for every reader
+// of one visibility class until the bank changes, so it is built once per bank state.
+//
+// What is cached: the cards built with an empty draft context. The only per-user part,
+// the draft button state, is applied per request (personalizeQuestionGroupCards).
+// What invalidates: any write to the bank database (the file or its WAL changes size,
+// mtime or inode), a different visibility class, a filter, or maxAgeMs as a backstop
+// for derived files that change without a bank write.
+import { closeSync, openSync, readSync, statSync } from 'node:fs'
+
+const DEFAULT_MAX_AGE_MS = 10 * 60_000
+
+export function createQuestionGroupListCache({ files, maxAgeMs = DEFAULT_MAX_AGE_MS, maxEntries = 2, now = () => Date.now() }) {
+  const entries = new Map()
+
+  // Size, mtime and inode of each file, plus the SQLite file change counter (header bytes
+  // 24–27, bumped by every rollback-journal write even inside one mtime tick).
+  function stateToken() {
+    return files.map(file => {
+      try {
+        const stat = statSync(file, { bigint: true })
+        return `${stat.ino}:${stat.size}:${stat.mtimeNs}:${changeCounter(file)}`
+      } catch (error) {
+        if (error?.code === 'ENOENT') return 'none'
+        throw error
+      }
+    }).join('|')
+  }
+
+  /** @returns {{ value: any, hit: boolean, meta: any }} */
+  function read(key, compute) {
+    // Taken before building: a write during the build leaves this entry already outdated.
+    const token = stateToken()
+    const entry = entries.get(key)
+    if (entry && entry.token === token && now() - entry.at < maxAgeMs) {
+      return { value: entry.value, hit: true, meta: entry.meta }
+    }
+    const { value, meta = null } = compute()
+    entries.delete(key)
+    entries.set(key, { token, at: now(), value, meta })
+    while (entries.size > maxEntries) entries.delete(entries.keys().next().value)
+    return { value, hit: false, meta }
+  }
+
+  return { read, clear: () => entries.clear(), size: () => entries.size }
+}
+
+function changeCounter(file) {
+  if (file.endsWith('-wal')) return ''
+  const fd = openSync(file, 'r')
+  try {
+    const header = Buffer.alloc(28)
+    return readSync(fd, header, 0, 28, 0) === 28 ? header.readUInt32BE(24) : ''
+  } finally { closeSync(fd) }
+}
+
+// Same result as building the cards with this draft context (buildDraftButtonState):
+// a group in the current draft reads in_current_draft and cannot be added again.
+export function personalizeQuestionGroupCards(cards, draftContext) {
+  const draftId = draftContext?.currentDraftPaperId ?? null
+  const inDraft = draftContext?.groupIds ?? new Set()
+  if (draftId === null && inDraft.size === 0) return cards
+  return cards.map(card => inDraft.has(card.id)
+    ? { ...card, draftPaperButtonState: 'in_current_draft', canAddToDraftPaper: false, currentDraftPaperId: draftId }
+    : { ...card, currentDraftPaperId: draftId })
+}

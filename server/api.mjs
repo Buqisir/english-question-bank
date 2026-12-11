@@ -27,7 +27,7 @@ import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, observeRequest, routeTemplate,
   setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
-import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication } from './paper-canonical/visibility.mjs'
+import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
@@ -114,7 +114,8 @@ import {
 
 import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
 import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
-import { timeServerPhase } from './serverTiming.mjs'
+import { recordServerPhase, timeServerPhase } from './serverTiming.mjs'
+import { createQuestionGroupListCache, personalizeQuestionGroupCards } from './question-bank/questionGroupListCache.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
 
@@ -1776,11 +1777,26 @@ function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_
   })
 }
 
+// BUB-477: the full list is built once per bank state and visibility class (see the module).
+const questionGroupListCache = createQuestionGroupListCache({ files: [dbPath, `${dbPath}-wal`] })
+
 function listQuestionGroups(userId, { year, month } = {}) {
+  const draftContext = timeServerPhase('qg_draft', () => getDraftSearchContext(userId))
+  if (year !== undefined || month !== undefined) return buildQuestionGroupList(draftContext, { year, month })
+  const staff = requestPublicationActorIsStaff()
+  const { value, hit, meta } = questionGroupListCache.read(staff ? 'staff' : 'reader', () => {
+    const cards = buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
+    return { value: cards, meta: { staffRead: requestStaffReadMarked() } }
+  })
+  recordServerPhase(hit ? 'qg_cache_hit' : 'qg_cache_miss', 0)
+  if (hit && meta?.staffRead) markRequestStaffRead()
+  return personalizeQuestionGroupCards(value, draftContext)
+}
+
+function buildQuestionGroupList(draftContext, { year, month }) {
   const db = openDatabase()
 
   try {
-    const draftContext = timeServerPhase('qg_draft', () => getDraftSearchContext(userId))
     const clauses = []
     const params = []
     if (year !== undefined) { clauses.push('s.year = ?'); params.push(year) }

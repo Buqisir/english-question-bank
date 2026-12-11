@@ -26,8 +26,25 @@ export function legacyAssetPublication(row) {
   } : null
 }
 
+export function isStaffPublicationActor(actor) {
+  return actor?.session?.role === 'owner' && actor.session.accountKind === 'human' && !actor.agent
+}
+
+// For response caches keyed by what the reader may see (BUB-477 question-group list).
+export function requestPublicationActorIsStaff() {
+  return isStaffPublicationActor(publicationRequest.getStore()?.actor)
+}
+
+// A staff read marks the response private, no-store (see requestPublicationReader).
+export function requestStaffReadMarked() {
+  return publicationRequest.getStore()?.response?.getHeader?.('cache-control') === 'private, no-store'
+}
+export function markRequestStaffRead() {
+  publicationRequest.getStore()?.response?.setHeader('cache-control', 'private, no-store')
+}
+
 export function createPublicationReader(db, actor, onStaffRead = () => {}) {
-  const staff = actor?.session?.role === 'owner' && actor.session.accountKind === 'human' && !actor.agent
+  const staff = isStaffPublicationActor(actor)
   const current = new Map()
   const archivedPublications = new Map()
   const access = new Map()
