@@ -1558,7 +1558,8 @@ function App() {
         <AppTopbar {...shellNav} variant="sub" pageTitle="教材单元" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
         <main {...pageColumnProps('standard')}>
           <Suspense fallback={routeFallback}>
-            <TextbookUnitsPage unitKey={route.unit} onNavigate={unitKey => {
+            <TextbookUnitsPage unitKey={route.unit} onDraftChanged={() => onDraftChanged()}
+              onOpenDraft={draftPaperId => openDraftPaperWorkbench(draftPaperId)} onNavigate={unitKey => {
               navigate('textbook', { unit: unitKey, part: null })
               window.scrollTo(0, 0)
             }} />

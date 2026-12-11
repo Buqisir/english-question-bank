@@ -22,6 +22,9 @@ import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
+import { StickyActionBar } from '../../shared-ui/StickyActionBar'
+import { Toast } from '../../shared-ui/Toast'
+import { UnitPracticeDialog, type UnitPracticeDone } from '../unit-pack/UnitPracticeDialog'
 import { errorText } from '../shared/errorCopy'
 import {
   checkGrammarItem, fetchUnitCatalog, fetchUnitGrammarItems, fetchUnitPack,
@@ -39,6 +42,9 @@ const PARTS: Part[] = ['words', 'practice', 'listening', 'grammar', 'topics']
 const PART_LABELS: Record<Part, string> = { words: '单词', practice: '练一练', listening: '听力里怎么读', grammar: '本单元语法', topics: '话题配套' }
 
 type Navigate = (unitKey: string | null) => void
+
+/** 一键出纸做好草稿卷之后：刷新顶栏的草稿卷数、打开草稿卷。 */
+type DraftHooks = { onDraftChanged?: () => void; onOpenDraft?: (draftPaperId: string) => void }
 
 const unitHref = (unitKey: string | null) => `?${new URLSearchParams(unitKey ? { view: TEXTBOOK_VIEW, unit: unitKey } : { view: TEXTBOOK_VIEW })}`
 
@@ -63,7 +69,7 @@ function writePart(part: Part) {
   window.history.replaceState(window.history.state, '', url)
 }
 
-export function TextbookUnitsPage({ unitKey, onNavigate }: { unitKey: string | null; onNavigate: Navigate }) {
+export function TextbookUnitsPage({ unitKey, onNavigate, onDraftChanged, onOpenDraft }: { unitKey: string | null; onNavigate: Navigate } & DraftHooks) {
   const [catalog, setCatalog] = useState<UnitCatalogEntry[] | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -74,7 +80,7 @@ export function TextbookUnitsPage({ unitKey, onNavigate }: { unitKey: string | n
     return () => controller.abort()
   }, [attempt])
 
-  if (unitKey) return <UnitView key={unitKey} unitKey={unitKey} catalog={catalog} onNavigate={onNavigate} />
+  if (unitKey) return <UnitView key={unitKey} unitKey={unitKey} catalog={catalog} onNavigate={onNavigate} onDraftChanged={onDraftChanged} onOpenDraft={onOpenDraft} />
   return (
     <div className="textbook-units">
       <header className="textbook-units-head">
@@ -126,8 +132,11 @@ function Catalog({ units, onNavigate }: { units: UnitCatalogEntry[]; onNavigate:
   )
 }
 
-function UnitView({ unitKey, catalog, onNavigate }: { unitKey: string; catalog: UnitCatalogEntry[] | null; onNavigate: Navigate }) {
+function UnitView({ unitKey, catalog, onNavigate, onDraftChanged, onOpenDraft }: { unitKey: string; catalog: UnitCatalogEntry[] | null; onNavigate: Navigate } & DraftHooks) {
   const [pack, setPack] = useState<UnitPack | null>(null)
+  // 一键出纸（BUB-386）：勾选面板 + 做好后的提示。
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [made, setMade] = useState<(UnitPracticeDone & { token: number }) | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [part, setPart] = useState<Part>(readPart)
@@ -179,6 +188,23 @@ function UnitView({ unitKey, catalog, onNavigate }: { unitKey: string; catalog: 
           )}
         </SkeletonGate>
       )}
+      {pack && (
+        <StickyActionBar stick="narrow" className="textbook-unit-actions" role="toolbar" aria-label="出纸">
+          <span className="textbook-unit-actions-text">按本单元的词出一页练习，打印给学生</span>
+          <Button tone="primary" onClick={() => setSheetOpen(true)}>出一页练习</Button>
+        </StickyActionBar>
+      )}
+      {pack && (
+        <UnitPracticeDialog open={sheetOpen} unitKey={unitKey} pack={pack} onClose={() => setSheetOpen(false)}
+          onDone={result => {
+            setSheetOpen(false)
+            setMade({ ...result, token: Date.now() })
+            onDraftChanged?.()
+          }} />
+      )}
+      <Toast kind="success" message={made ? `${made.target === 'new' ? '已做成草稿卷' : '已放进草稿卷'} · 单元词汇练习 ${made.picked} 道` : null}
+        token={made?.token} duration={6000} onClose={() => setMade(null)}
+        action={made && onOpenDraft ? { label: '去草稿卷', onClick: () => onOpenDraft(made.draftPaperId) } : undefined} />
       {(previous || next) && (
         <nav className="textbook-unit-pager" aria-label="上一单元和下一单元">
           {previous ? <ButtonLink size="sm" icon={<ArrowLeft size={16} />} href={unitHref(previous.unitKey)} onClick={linkClick(() => onNavigate(previous.unitKey))}>

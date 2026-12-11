@@ -133,6 +133,8 @@ export const UNIT_PRACTICE_PRINT_CSS = `
 .unit-practice-removed { margin: 0 0 0.3em; font-size: 0.86em; color: #555; }
 .unit-practice-blank { white-space: nowrap; }
 .unit-practice-first-letter { margin-left: 0.15em; }
+/* 空后直接跟标点：去掉卷面空的右外边距（后面有词时句子里本来就有空格）。 */
+.unit-practice-blank > .print-blank { margin-right: 0; }
 .unit-practice-blank > .print-blank { margin-left: 0; }
 .unit-practice-adapted { white-space: nowrap; font-size: 0.86em; }
 .content-block-item.unit-practice-item { margin-bottom: 0.15em; }

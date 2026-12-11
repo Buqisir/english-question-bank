@@ -124,6 +124,10 @@
 .textbook-topic-kind { display: grid; gap: var(--eqb-space-2); }
 .textbook-topic-row { display: flex; align-items: center; justify-content: space-between; gap: var(--eqb-space-3); }
 
+/* 一键出纸（BUB-386）：电脑上一行工具条，手机吸底（StickyActionBar stick="narrow"） */
+.textbook-unit-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--eqb-space-3); }
+.textbook-unit-actions-text { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-sm); }
+
 /* 上一单元 / 下一单元 */
 .textbook-unit-pager {
   display: flex;

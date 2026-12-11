@@ -94,8 +94,11 @@ export function selectPracticeEntries(pack, { counts: rawCounts, wordKeys, onePa
         const usable = candidatesOf(word, type)
           .filter(item => UNIT_PRACTICE_SID_PATTERN.test(String(item?.sid ?? '')) && !usedSids.has(item.sid) && !excluded?.has(item.sid))
           .map(item => resolvePracticeEntry(pack, { type, wordKey: word.key, sid: item.sid }))
-          .filter(Boolean)
-        const exercise = usable.find(item => estimatePrintLines(item) <= (type === 'zh' ? 3 : 2)) ?? usable[0]
+          .filter(item => item && looksLikeSentence(item))
+        // 引号不成对的（从长引语里切出来的半句，纸上只见一个 ” 或 “）往后放，实在没有别的才用。
+        const short = item => estimatePrintLines(item) <= (type === 'zh' ? 3 : 2)
+        const exercise = usable.find(item => short(item) && quotesBalanced(item.text))
+          ?? usable.find(item => quotesBalanced(item.text)) ?? usable.find(short) ?? usable[0]
         if (!exercise) continue
         picked.push({ type, wordKey: word.key, sid: exercise.sid, lines: estimatePrintLines(exercise) })
         usedSids.add(exercise.sid)
@@ -108,19 +111,12 @@ export function selectPracticeEntries(pack, { counts: rawCounts, wordKeys, onePa
   // 纸上按练法分节，每节里照挑出的先后。
   const entries = UNIT_PRACTICE_TYPES.flatMap(type => picked.filter(entry => entry.type === type))
   // 一页 A4 放不下就从题最多的那种练法末尾去掉（每次一道），直到放得下；去掉的记在 trimmedForPage。
-  const trimmedForPage = {}
-  if (onePage) {
-    const sectionLines = () => new Set(entries.map(entry => entry.type)).size > 1 ? new Set(entries.map(entry => entry.type)).size : 1
-    const total = () => entries.reduce((sum, entry) => sum + entry.lines, 0) + sectionLines()
-    while (entries.length > 1 && total() > UNIT_PRACTICE_PAGE_LINES) {
-      const byType = UNIT_PRACTICE_TYPES.map(type => [type, entries.filter(entry => entry.type === type).length])
-        .sort((a, b) => b[1] - a[1])
-      const type = byType[0][0]
-      const index = entries.map(entry => entry.type).lastIndexOf(type)
-      entries.splice(index, 1)
-      trimmedForPage[type] = (trimmedForPage[type] ?? 0) + 1
-    }
-  }
+  // 这里按估算行数；出纸接口另用真排版量出的高度再裁一次（practiceFit.mjs），估算只当快速预判。
+  const fitted = onePage
+    ? trimPracticeToPage(entries, { cost: entry => entry.lines, sectionCost: () => 1, budget: UNIT_PRACTICE_PAGE_LINES })
+    : { entries, trimmedForPage: {} }
+  const trimmedForPage = fitted.trimmedForPage
+  entries.splice(0, entries.length, ...fitted.entries)
   return { entries: entries.map(({ lines, ...entry }) => entry), counts, shortBy, trimmedForPage }
 }
 
@@ -292,6 +288,71 @@ export function resolvePracticeEntry(pack, entry) {
     resolved.zh = String(exercise.zh)
   }
   return resolved
+}
+
+// 兜底：包里还没有「完整句」筛选时，不选小标题、奖项清单这类不成句的片段（Fable 12-10 第三轮）。包更新后以包为准。
+const FINITE_HINTS = new Set(('am is are was were be been being has have had do does did can could will would shall should may might must '
+  + 'went came made took got gave said saw felt thought found told became left kept began knew brought put let set ran sat stood '
+  + 'grew wrote spoke heard held met paid sent spent built bought taught caught chose fell flew forgot hid led lost meant read rode '
+  + 'rose sang slept sold won wore understood ate drew drove broke').split(' '))
+const SUBJECT_PRONOUNS = new Set('i he she we they you it there who'.split(' '))
+
+/**
+ * 一页放不下就从题最多的那种练法末尾去掉（每次一道），直到 Σcost(题) + Σ每节 sectionCost(练法) ≤ budget。
+ * 至少留一道。返回 { entries（按原先后）, trimmedForPage: {练法: 去掉几道} }。
+ */
+export function trimPracticeToPage(input, { cost, sectionCost, budget }) {
+  const entries = [...input]
+  const trimmedForPage = {}
+  const total = () => entries.reduce((sum, entry) => sum + cost(entry), 0)
+    + [...new Set(entries.map(entry => entry.type))].reduce((sum, type) => sum + sectionCost(type), 0)
+  while (entries.length > 1 && total() > budget) {
+    const byType = UNIT_PRACTICE_TYPES.map(type => [type, entries.filter(entry => entry.type === type).length])
+      .sort((a, b) => b[1] - a[1])
+    const type = byType[0][0]
+    const index = entries.map(entry => entry.type).lastIndexOf(type)
+    entries.splice(index, 1)
+    trimmedForPage[type] = (trimmedForPage[type] ?? 0) + 1
+  }
+  return { entries, trimmedForPage }
+}
+
+/**
+ * 像不像一个完整句（只拦有把握的三种，宁漏勿错）：
+ * - 冒号前只有 ≤ 4 个词且没有谓语迹象：「A Cash Prize: …」「Paragraph 2: …」这类标签、清单；
+ * - 大写词占六成以上且没有谓语迹象：标题；
+ * - 句首就是挖空、答案是 -ed/-ing、其余部分没有谓语迹象：「Recommended group flights between …」这类小标题。
+ */
+export function looksLikeSentence(item) {
+  const chars = Array.from(String(item?.text ?? ''))
+  const text = chars.join('')
+  const start = item?.target?.start ?? 0
+  const end = item?.target?.end ?? 0
+  const lower = value => (value.match(/[A-Za-z][A-Za-z'’]*/g) ?? []).map(word => word.toLowerCase().replace(/[’']s$/, ''))
+  const finite = value => lower(value).some(word => FINITE_HINTS.has(word) || SUBJECT_PRONOUNS.has(word)
+    || (word.length > 3 && /ed$/.test(word)) || /n[’']t$/.test(word))
+  const rest = chars.slice(0, start).join('') + ' ' + chars.slice(end).join('')
+  const colon = text.indexOf(':')
+  if (colon >= 0) {
+    const head = text.slice(0, colon)
+    if (head.trim().split(/\s+/).length <= 4 && !finite(head)) return false
+  }
+  const words = text.match(/[A-Za-z\u00c0-\u024f][A-Za-z\u00c0-\u024f'’-]*/g) ?? []
+  const capitalized = words.slice(1).filter(word => /^[A-Z\u00c0-\u00de]/.test(word) && word !== 'I').length
+  if (words.length > 2 && capitalized > (words.length - 1) * 0.6 && !finite(rest)) return false
+  const answer = String(item?.answer ?? '')
+  if (start === 0 && /(?:ed|ing)$/i.test(answer) && !finite(rest)) return false
+  return true
+}
+
+/** 弯双引号成对：开引号和关引号一样多，且任何前缀里关的不多于开的。 */
+export function quotesBalanced(text) {
+  let depth = 0
+  for (const ch of String(text ?? '')) {
+    if (ch === '\u201c') depth += 1
+    else if (ch === '\u201d') { depth -= 1; if (depth < 0) return false }
+  }
+  return depth === 0
 }
 
 function locateAnswer(chars, answer) {

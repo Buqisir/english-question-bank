@@ -122,6 +122,13 @@ assert('onePage false keeps every item', selectPracticeEntries(longPack, { count
     && !practice.isRegularForm('titled', { headword: 'title', textbookGloss: 'n. 标题' }) && practice.isRegularForm('stopped', { headword: 'stop', textbookGloss: 'v.' }))
   assert('quotesBalanced spots half-quotations', practice.quotesBalanced('\u201cHi,\u201d she said.') && !practice.quotesBalanced('and fun it brings.\u201d')
     && !practice.quotesBalanced('\u201dOdd\u201c') && practice.quotesBalanced('No quotes.'))
+  const frag = (text, surface, answer = surface) => { const x = sentence(SID(9), text, surface); return { ...x, answer } }
+  assert('fragments are skipped: label lists, title case, participle headings', !practice.looksLikeSentence(frag('A Cash Prize: 1,000 dollars for the Grand Title Winner.', 'Title'))
+    && !practice.looksLikeSentence(frag('Recommended group flights between mainland Ecuador and the islands.', 'Recommended'))
+    && !practice.looksLikeSentence(frag('Call For Applications Open Now For Young Writers', 'Applications')))
+  assert('ordinary sentences stay', practice.looksLikeSentence(frag('But the opposite happened: she was flooded with orders.', 'opposite'))
+    && practice.looksLikeSentence(frag('These cultural achievements offer a window into a fascinating civilization.', 'achievements'))
+    && practice.looksLikeSentence(frag('Recommended by teachers, the book sold well.', 'Recommended')))
   const q1 = sentence(SID(401), 'We look forward to the benefit it brings.\u201d', 'benefit')
   const q2 = sentence(SID(402), 'The benefit of reading is clear.', 'benefit')
   const quotePack = { ...pack, words: [{ key: 'w:benefit', headword: 'benefit', textbookGloss: 'n. 益处', contexts: [q1, q2],
@@ -248,6 +255,25 @@ try {
   rmSync(tempRoot, { recursive: true, force: true })
 }
 
+
+// 5b. 按真排版裁到一页（量高度的浏览器用桩代替）
+{
+  const { fitPracticeByLayout, UNIT_PRACTICE_CONTENT_HEIGHT_PX, UNIT_PRACTICE_FIT_SAFETY_PX } = await import(path.join(rootDir, 'server/unit-pack/practiceFit.mjs'))
+  const entries = [
+    { type: 'blank', wordKey: 'w:a', sid: SID(1) }, { type: 'blank', wordKey: 'w:b', sid: SID(2) }, { type: 'blank', wordKey: 'w:c', sid: SID(3) },
+    { type: 'zh', wordKey: 'w:d', sid: SID(4) },
+  ]
+  const budget = UNIT_PRACTICE_CONTENT_HEIGHT_PX - UNIT_PRACTICE_FIT_SAFETY_PX
+  const items = Object.fromEntries(entries.map(entry => [`${entry.type}:${entry.sid}`, 200]))
+  const measure = async () => ({ headPx: budget - 200 * 3 - 60, items, sections: { blank: 30, zh: 30 } })
+  const fitted = await fitPracticeByLayout(entries, { unitKey: 'b1-u1', buildHtml: () => '<html><head><style>@page { margin: 21mm 24mm 24mm 24mm; }</style></head><body></body></html>', measure })
+  assert('layout fit trims the most numerous type until the measured page holds', fitted?.measured === true
+    && fitted.entries.length === 3 && fitted.trimmedForPage.blank === 1 && fitted.entries.at(-1).type === 'zh', JSON.stringify(fitted))
+  const fallback = await fitPracticeByLayout(entries, { unitKey: 'b1-u1', buildHtml: () => { throw new Error('no renderer') }, measure })
+  assert('layout fit gives way to the estimate when it cannot measure', fallback === null)
+  const missing = await fitPracticeByLayout(entries, { unitKey: 'b1-u1', buildHtml: () => '<html></html>', measure: async () => ({ headPx: 0, items: {}, sections: {} }) })
+  assert('layout fit gives way when an item was not measured', missing === null)
+}
 
 // 6. 接口 POST /api/unit-packs/:unitKey/practice（读包走单元页线程的 store + 可见性过滤）
 {
