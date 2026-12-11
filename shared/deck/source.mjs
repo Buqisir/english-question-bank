@@ -1,6 +1,9 @@
 // 课件的题库数据整理：卷子资产 + 讲评数据 → DeckSource。类型和说明见 source.d.mts。纯函数，不发请求。
 import { sha256 } from '../paper-canonical/stable.mjs'
 import { normalizeContentText, questionFingerprint } from '../content-fingerprint/fingerprint.mjs'
+import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
+// 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
+import { PARAGRAPH_TOKEN, passageSentences, sentenceOfWords } from '../../server/paper-import-ai/readingLocate.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
 
 // 讲评文件：阅读 analyses/reading-choice-analysis-v1.json；语法 analyses/grammar-fill-analysis-v1.json，
@@ -12,6 +15,71 @@ const hex16 = text => sha256(text).slice('sha256:'.length, 'sha256:'.length + 16
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const text = value => (typeof value === 'string' ? value : '')
 const clean = value => text(value).replace(/\s+/gu, ' ').trim()
+
+/**
+ * 讲评文字（讲解、错项说明、段落大意、语法讲解）里的段落记号换成学生看得懂的位置：
+ * [[paragraphId]] → 「第 3 段」，[[paragraphId|原文词]] → 「第 3 段首句 / 末句 / 第 M 句」（句子由程序数，和讲评册一致）；
+ * 认不出的段落写「原文」，残留的 [[ ]] 去掉。课件里段落一律按出现顺序编号（和原文页、依据框一致）。
+ */
+export function deckProseResolver(paragraphs) {
+  const byId = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph]))
+  return value => {
+    const source = clean(value)
+    if (!source) return ''
+    return source.replace(PARAGRAPH_TOKEN, (_token, id, words) => {
+      const paragraph = byId.get(id)
+      if (!paragraph) return '原文'
+      const place = `第 ${paragraph.no} 段`
+      if (words === undefined) return place
+      const count = passageSentences(paragraph.text).length
+      const index = sentenceOfWords(paragraph.text, words)
+      if (count < 2 || index < 0) return place
+      return `${place}${index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`}`
+    }).replace(/\[\[|\]\]/gu, '').replace(/\s+/gu, ' ').trim()
+  }
+}
+
+/** 整段是图表记号（[表:…] / [图:…]）时换成占位文字，和整卷页一样不把记号原样印出来。 */
+function figurePlaceholder(value) {
+  const hit = resolveFigureMarker(value, [])
+  if (!hit) return value
+  return /^\[表/u.test(hit.kind === 'placeholder' ? hit.marker : value.trim()) ? '〔表格：见原卷〕' : '〔图：见原卷〕'
+}
+
+/**
+ * 原卷的划线、加粗：只在调用方给了规范卷投影（canonicalGroup，projectCanonicalConsumerGroup 的阅读组输出）时有。
+ * 按段落 id 对上，节点文字拼起来（空白折叠后）和资产原文完全一样才用，否则当没有标记。
+ * 返回 [{ text, underline, bold }]，拼起来等于段落原文。
+ */
+function markedRuns(paragraph, nodesById) {
+  const nodes = nodesById?.get(paragraph.id)
+  if (!Array.isArray(nodes) || !nodes.length || nodes.some(node => node?.type !== 'text' || typeof node.text !== 'string')) return null
+  const chars = []
+  for (const node of nodes) {
+    const marks = Array.isArray(node.marks) ? node.marks : []
+    for (const char of node.text) {
+      const flags = { underline: marks.includes('underline'), bold: marks.includes('bold') }
+      if (/\s/u.test(char)) {
+        if (!chars.length || chars.at(-1).char === ' ') continue
+        chars.push({ char: ' ', ...flags })
+      } else chars.push({ char, ...flags })
+    }
+  }
+  while (chars.at(-1)?.char === ' ') chars.pop()
+  if (chars.map(entry => entry.char).join('') !== paragraph.text || !chars.some(entry => entry.underline || entry.bold)) return null
+  const runs = []
+  for (const { char, underline, bold } of chars) {
+    const last = runs.at(-1)
+    if (last && last.underline === underline && last.bold === bold) last.text += char
+    else runs.push({ text: char, underline, bold })
+  }
+  return runs
+}
+
+function canonicalNodes(canonicalGroup) {
+  const paragraphs = Array.isArray(canonicalGroup?.paragraphs) ? canonicalGroup.paragraphs : []
+  return new Map(paragraphs.filter(entry => typeof entry?.paragraphId === 'string').map(entry => [entry.paragraphId, entry.nodes]))
+}
 
 export function deckGroupKind(asset, groupId) {
   const group = asset?.content?.groups?.[groupId]
@@ -34,7 +102,7 @@ function wordCount(paragraphs) {
   return paragraphs.reduce((sum, paragraph) => sum + (paragraph.text.match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/gu)?.length ?? 0), 0)
 }
 
-function readingQuestions(asset, group, paragraphs, analysis) {
+function readingQuestions(asset, group, paragraphs, analysis, prose) {
   const paragraphNo = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.no]))
   const analyses = isObject(analysis?.questions) ? analysis.questions : {}
   return (group.questionIds ?? []).map(questionId => {
@@ -60,7 +128,7 @@ function readingQuestions(asset, group, paragraphs, analysis) {
         label: clean(entry.label),
         text: options.find(option => option.label === entry.label)?.text ?? '',
         type: TRAP_LABELS[entry.trap.primaryType] ?? null,
-        note: clean(entry.trap.relationNote || entry.trap.explanation),
+        note: prose(entry.trap.relationNote || entry.trap.explanation),
       }))
       .filter(trap => trap.label && trap.note)
     const skillKey = a?.skill?.primary
@@ -68,9 +136,9 @@ function readingQuestions(asset, group, paragraphs, analysis) {
       id: questionId,
       no: question.questionNo,
       stem: clean(question.stem),
-      stemZh: clean(a?.stemTranslationZh) || null,
+      stemZh: prose(a?.stemTranslationZh) || null,
       skill: SKILL_LABELS[skillKey] ?? null,
-      focus: clean(a?.questionFocus) || null,
+      focus: prose(a?.questionFocus) || null,
       options,
       answer,
       evidence,
@@ -86,7 +154,7 @@ function splitSentences(paragraph) {
   return paragraph.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z])/u).map(sentence => sentence.trim()).filter(Boolean)
 }
 
-function grammarBlanks(asset, group, paragraphs, analysis) {
+function grammarBlanks(asset, group, paragraphs, analysis, prose) {
   const analysisBlanks = isObject(analysis?.blanks) ? Object.values(analysis.blanks).filter(isObject) : []
   const blankByNo = new Map()
   for (const blankId of group.blankIds ?? []) {
@@ -100,7 +168,7 @@ function grammarBlanks(asset, group, paragraphs, analysis) {
       no: question.questionNo,
       hint: clean(blank.prompt) || clean(a?.hint) || null,
       answer,
-      note: clean(a?.teachingNote) || null,
+      note: prose(a?.teachingNote) || null,
       point: GRAMMAR_POINT_LABELS[a?.facetKey] ?? null,
     })
   }
@@ -150,14 +218,16 @@ export function deckSourceFromPaper(input) {
   if (!kind) return null
   const group = asset.content.groups[groupId]
   const paragraphs = (group.passage?.paragraphs ?? [])
-    .map(paragraph => ({ id: paragraph.paragraphId, text: clean(paragraph.text) }))
+    .map(paragraph => ({ id: paragraph.paragraphId, text: figurePlaceholder(clean(paragraph.text)) }))
     .filter(paragraph => paragraph.text)
     .map((paragraph, index) => ({ ...paragraph, no: index + 1 }))
   // 版本不认识或取不到时当作没有讲评（只出原文、题目、空和答案），不抛错。
   const reading = kind === 'reading' && READING_ANALYSIS_VERSIONS.has(input.readingAnalysis?.schemaVersion) ? input.readingAnalysis : null
   const grammar = kind === 'grammar-fill' && GRAMMAR_ANALYSIS_VERSIONS.has(input.grammarFillAnalysis?.schemaVersion) ? input.grammarFillAnalysis : null
-  const questions = kind === 'reading' ? readingQuestions(asset, group, paragraphs, reading) : []
-  const blanks = kind === 'grammar-fill' ? grammarBlanks(asset, group, paragraphs, grammar) : []
+  const prose = deckProseResolver(paragraphs)
+  const questions = kind === 'reading' ? readingQuestions(asset, group, paragraphs, reading, prose) : []
+  const blanks = kind === 'grammar-fill' ? grammarBlanks(asset, group, paragraphs, grammar, prose) : []
+  const nodesById = kind === 'reading' ? canonicalNodes(input.canonicalGroup) : null
   const groupAnalysis = (reading ?? grammar)?.groups?.[groupId]
   const numbers = kind === 'reading' ? questions.map(question => question.no)
     : (group.questionIds ?? []).map(id => asset.content.questions[id]?.questionNo).filter(Number.isInteger)
@@ -165,8 +235,8 @@ export function deckSourceFromPaper(input) {
   const structure = (Array.isArray(groupAnalysis?.discourseStructure?.paragraphs) ? groupAnalysis.discourseStructure.paragraphs : [])
     .map((entry, index) => ({
       paragraphNo: paragraphNo.get(entry?.paragraphId) ?? index + 1,
-      summary: clean(entry?.summary),
-      function: clean(entry?.function) || null,
+      summary: prose(entry?.summary),
+      function: prose(entry?.function) || null,
     }))
     .filter(entry => entry.summary)
   const source = {
@@ -178,8 +248,12 @@ export function deckSourceFromPaper(input) {
     questionRange: { from: Math.min(...numbers), to: Math.max(...numbers) },
     genre: null,
     wordCount: wordCount(paragraphs),
-    overview: clean(groupAnalysis?.overview) || null,
-    paragraphs: paragraphs.map(({ id, no, text: body }) => ({ id, no, text: kind === 'grammar-fill' ? body.replace(BLANK_MARK, (_m, n) => ` ___${n}___ `).replace(/\s+/gu, ' ').trim() : body })),
+    overview: prose(groupAnalysis?.overview) || null,
+    paragraphs: paragraphs.map(paragraph => {
+      if (kind === 'grammar-fill') return { id: paragraph.id, no: paragraph.no, text: paragraph.text.replace(BLANK_MARK, (_m, n) => ` ___${n}___ `).replace(/\s+/gu, ' ').trim() }
+      const runs = markedRuns(paragraph, nodesById)
+      return { id: paragraph.id, no: paragraph.no, text: paragraph.text, ...(runs ? { runs } : {}) }
+    }),
     structure,
     questions,
     blanks,

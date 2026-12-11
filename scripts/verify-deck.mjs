@@ -17,8 +17,8 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const appModules = path.join(rootDir, 'app/node_modules')
 
 const { validateDeckRecipe, revealSteps, generatedElementId, parseGeneratedElementId, DECK_CANVAS, DECK_LIMITS, missingAnswerElements } = await import('../shared/deck/recipe.mjs')
-const { deckSourceFromPaper, deckGroupKind } = await import('../shared/deck/source.mjs')
-const { deckPageKindOptions, generateDeckRecipe, generatePagesOfKind, regenerateDeckPage, createTextPage, createBlankPage, DECK_DECORATION_ROLES } = await import('../shared/deck/generate.mjs')
+const { deckSourceFromPaper, deckGroupKind, deckProseResolver } = await import('../shared/deck/source.mjs')
+const { deckPageKindOptions, generateDeckRecipe, generatePagesOfKind, generateDeckPage, regenerateDeckPage, createTextPage, createBlankPage, DECK_DECORATION_ROLES } = await import('../shared/deck/generate.mjs')
 const { exportDeckPptx, addClickReveal, slideShapes, matchRevealShapes } = await import('../shared/deck/export.mjs')
 // 导出库从 app/node_modules 直接按文件取（包是纯 ESM 且 exports 不含 require 条件；shared/deck 本身不 import 它们）。
 const { exportPptx } = await import(path.join(appModules, '@openmaic/exporter/dist/pptx.js'))
@@ -85,6 +85,7 @@ check('编辑画布设了 elementIdPrefix、只开四种插入、元素 id 走 u
 // —— 2. 生成 ——
 
 const fixtureDir = path.join(rootDir, 'test-fixtures/retired-paper-assets/paper-zj-2024-jan/latest')
+const clone = value => JSON.parse(JSON.stringify(value))
 const readFixture = file => JSON.parse(readFileSync(path.join(fixtureDir, file), 'utf8'))
 const asset = readFixture('paper-asset.json')
 const readingAnalysis = readFixture('analyses/reading-choice-analysis-v1.json')
@@ -131,15 +132,71 @@ const reading = sourceOf(READING)
 check('阅读 B：整理出 4 题、5 段、依据和干扰项', reading.questions.length === 4 && reading.paragraphs.length === 5
   && reading.questions.every(question => question.answer && question.evidence.length && question.traps.length === 3)
   && reading.groupTitle === '阅读理解 B 篇' && reading.questionRange.from === 24 && reading.questionRange.to === 27)
-const readingOptions = deckPageKindOptions(reading)
+// 1×1 PNG，当作调用方先生成好的二维码图。
+const QR_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+const readingOptions = deckPageKindOptions(reading, { qrImage: QR_IMAGE })
 check('阅读 B：开始页列出的类和默认勾选（干扰项、二维码默认不勾；没数据的长难句、词汇不列）',
   readingOptions.map(option => option.kind).join(',') === 'cover,structure,passage,question,distractor,qr'
   && readingOptions.filter(option => !option.defaultSelected).map(option => option.kind).join(',') === 'distractor,qr'
   && readingOptions.find(option => option.kind === 'question').pageCount === 4)
-const readingRecipe = generateDeckRecipe(reading, readingOptions.map(option => option.kind))
+const readingRecipe = generateDeckRecipe(reading, readingOptions.map(option => option.kind), { qrImage: QR_IMAGE })
 checkRecipe('阅读 B', readingRecipe, { expectKinds: ['cover', 'structure', 'passage', 'question', 'distractor', 'qr'] })
 const questionPage = readingRecipe.pages.find(page => page.kind === 'question')
 check('阅读 B：每题一页的答案框和依据一次点击一起出现', JSON.stringify(revealSteps(questionPage)) === JSON.stringify([['g:answer:1', 'g:evidence:1']]))
+
+check('二维码页：没有二维码图时不出（不出只有网址的页），有图时页上是图', !deckPageKindOptions(reading).some(option => option.kind === 'qr')
+  && generatePagesOfKind(reading, 'qr').length === 0
+  && readingRecipe.pages.find(page => page.kind === 'qr')?.slide.elements.some(element => element.type === 'image' && element.src === QR_IMAGE))
+
+// 中英混排：按字符切 run，英文数字段 Times，中文段用默认雅黑（不包 Times）。
+const passageHtml = readingRecipe.pages.find(page => page.kind === 'passage').slide.elements.find(element => roleOf(element.id) === 'passage').content
+const timesSpans = [...passageHtml.matchAll(/<span style="font-family: Times New Roman;">([^<]*)<\/span>/gu)].map(match => match[1])
+check('中英混排：含中文的英文段落按字符分字体，「试演」不在 Times 里，前后英文在', passageHtml.includes('试演')
+  && timesSpans.every(text => !/[一-鿿]/u.test(text)) && timesSpans.some(text => text.includes('I was conducting auditions (')) && timesSpans.some(text => text.startsWith(') for my play')),
+  timesSpans.filter(text => /audition|for my play/u.test(text)).join(' | '))
+const answerHtml = readingRecipe.pages.find(page => page.kind === 'question').slide.elements.find(element => element.id === 'g:answer:1').content
+check('中英混排：中文讲解里的英文词和数字单独用 Times', /<span style="font-family: Times New Roman;">[^<]*it[^<]*<\/span>/u.test(answerHtml), answerHtml.slice(0, 300))
+
+// 讲评文字里的段落记号：换成「第 N 段」「第 N 段首句」，不漏到页上。
+const prose = deckProseResolver([{ id: 'p1', no: 1, text: 'One. Two. Three.' }, { id: 'p2', no: 2, text: 'Alone here.' }])
+check('段落记号：[[id]] → 第 N 段，[[id|词]] → 第 N 段 + 首句/末句/第 M 句，认不出写「原文」，残留括号去掉',
+  prose('见[[p1]]和[[p1|One]]、[[p1|Two]]、[[p1|Three]]，[[p2|Alone]]，[[px]]，[[a b]]') === '见第 1 段和第 1 段首句、第 1 段第 2 句、第 1 段末句，第 2 段，原文，a b',
+  prose('见[[p1]]和[[p1|One]]、[[p1|Two]]、[[p1|Three]]，[[p2|Alone]]，[[px]]，[[a b]]'))
+const tokenAnalysis = clone(readingAnalysis)
+const firstQuestion = tokenAnalysis.questions['q-zj-2024-jan-024']
+firstQuestion.questionFocus = '回到[[para-zj-2024-jan-reading-b-1|I spread some throws]]找 it 指代的名词。'
+const tokenSource = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis: tokenAnalysis })
+const tokenPages = generateDeckRecipe(tokenSource, ['question']).pages
+check('段落记号：讲评里的记号不会出现在生成页和备注上', tokenSource.questions[0].focus.startsWith('回到第 1 段')
+  && tokenPages.every(page => !/\[\[|\]\]/u.test(JSON.stringify(page.slide.elements) + page.notes)), tokenSource.questions[0].focus)
+
+// 原卷划线：调用方给了规范卷投影（canonicalGroup）时画出来；对不上原文时当没有。
+const paragraph1 = reading.paragraphs[0]
+const itAt = paragraph1.text.indexOf('make it seem')
+const canonicalGroup = { paragraphs: [{ paragraphId: paragraph1.id, nodes: [
+  { type: 'text', text: paragraph1.text.slice(0, itAt + 5) },
+  { type: 'text', text: 'it', marks: ['underline'] },
+  { type: 'text', text: paragraph1.text.slice(itAt + 7) },
+] }] }
+const marked = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, canonicalGroup })
+const markedHtml = generateDeckRecipe(marked, ['passage', 'question']).pages.map(page => page.slide.elements.map(element => element.content ?? '').join('')).join('')
+check('原卷划线：划线词画成下划线（原文页和题目页的原文段）', marked.paragraphs[0].runs?.some(item => item.underline && item.text === 'it')
+  && (markedHtml.match(/text-decoration: underline;">(?:<span[^>]*>)?it</gu) ?? []).length >= 2, (markedHtml.match(/.{40}text-decoration: underline;.{40}/gu) ?? []).join(' | '))
+const markMismatch = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, canonicalGroup: { paragraphs: [{ paragraphId: paragraph1.id, nodes: [{ type: 'text', text: 'Different text', marks: ['underline'] }] }] } })
+check('原卷划线：投影文字和资产原文对不上时不用', !markMismatch.paragraphs[0].runs && markMismatch.fingerprint === reading.fingerprint)
+const figureAsset = clone(asset)
+figureAsset.content.groups[READING].passage.paragraphs[1].text = '[表:课程表]'
+const figure = deckSourceFromPaper({ asset: figureAsset, groupId: READING })
+check('图表记号：整段是 [表:…] 时印「〔表格：见原卷〕」，不印记号', figure.paragraphs[1].text === '〔表格：见原卷〕')
+
+// 干扰项错因：行多时分页，全部保留，ref 带 part。
+const manyTraps = clone(reading)
+manyTraps.questions[0].traps = Array.from({ length: 12 }, (_, index) => ({ label: String.fromCharCode(65 + (index % 4)), text: `Option text number ${index + 1} that is fairly long.`, type: '无中生有', note: '原文没有提到这一点，选项把作者没说的内容当成了事实，属于无中生有。'.repeat(2) }))
+const trapPages = generatePagesOfKind(manyTraps, 'distractor').filter(page => page.origin.ref.questionId === manyTraps.questions[0].id)
+const trapRows = trapPages.reduce((sum, page) => sum + page.slide.elements.find(element => element.type === 'table').data.length - 1, 0)
+check('干扰项错因：行多时分成几页，12 行全在，ref 带 part 且能单独重新生成', trapPages.length > 1 && trapRows === 12
+  && trapPages.every((page, index) => page.origin.ref.part === index)
+  && JSON.stringify(generateDeckPage(manyTraps, trapPages[1].origin.ref)?.slide.elements) === JSON.stringify(trapPages[1].slide.elements), `${trapPages.length} 页 ${trapRows} 行`)
 
 const grammar = sourceOf(GRAMMAR)
 check('语法填空：整理出 10 空，句中别的空已填答案、本空切成前后两半', grammar.blanks.length === 10
@@ -150,6 +207,8 @@ checkRecipe('语法填空', grammarRecipe, { expectKinds: ['cover', 'passage', '
 const grammarPages = grammarRecipe.pages.filter(page => page.kind === 'grammar')
 check('语法填空：每空一步，序号就是点击步数', grammarPages.every(page => revealSteps(page).every((step, index) => step.length === 1 && step[0] === `g:answer:${index + 1}`))
   && grammarPages.reduce((sum, page) => sum + page.answerElementIds.length, 0) === 10)
+check('语法填空：页标题是「逐句填空」，给老师的提示只在备注里', grammarPages.every(page => page.slide.elements.find(element => element.id === 'g:title:1').content.includes('逐句填空')
+  && !JSON.stringify(page.slide.elements).includes('点一下') && page.notes.includes('点一下')))
 check('语法填空：空位是带下划线的空格（span，不用 u 标签）', grammarPages.every(page => page.slide.elements.filter(element => roleOf(element.id) === 'item')
   .every(element => element.content.includes('<span style="text-decoration: underline;">&nbsp;') && !/<u>/u.test(element.content))))
 
@@ -171,7 +230,6 @@ check('自己加的页不能重新生成', regenerateDeckPage(reading, createTex
 
 // —— 3. 配方校验 ——
 
-const clone = value => JSON.parse(JSON.stringify(value))
 const relaxed = clone(readingRecipe)
 relaxed.pages[0].slide.elements.push({ id: 'text_7Abc', type: 'text', left: 10, top: 10, width: 10, height: 10, content: '' })
 relaxed.pages[0].answerElementIds.push('text_7Abc')
@@ -205,7 +263,7 @@ for (const [label, recipe] of [['阅读 B', readingRecipe], ['语法填空', gra
   const warnings = []
   const result = await exportDeckPptx(recipe, deps, { onWarning: message => warnings.push(message) })
   const { slides, names, zip } = await unzip(result.data)
-  check(`导出 ${label}：页数对、没有警告`, slides.length === recipe.pages.length && result.pages === recipe.pages.length && warnings.length === 0, warnings.join('; '))
+  check(`导出 ${label}：页数对、没有警告`, slides.length === recipe.pages.length && result.pages === recipe.pages.length && warnings.length === 0 && result.shownAnswers === 0, warnings.join('; '))
   const notes = names.filter(name => /^ppt\/notesSlides\/notesSlide\d+\.xml$/u.test(name))
   check(`导出 ${label}：每页有备注`, notes.length === recipe.pages.length)
   check(`导出 ${label}：文本框自动换行（wrap="square"），没有硬换行`, slides.every(xml => !/wrap="none"/u.test(xml) && !/<a:br\b/u.test(xml) && /wrap="square"/u.test(xml)))
@@ -213,11 +271,31 @@ for (const [label, recipe] of [['阅读 B', readingRecipe], ['语法填空', gra
   check(`导出 ${label}：有答案的页带点击出现，点击数等于步数`, withAnswers.every(([page, xml]) => /<p:timing>/u.test(xml)
     && (xml.match(/nodeType="clickEffect"/gu)?.length ?? 0) === revealSteps(page).length)
     && recipe.pages.map((page, index) => [page, slides[index]]).filter(([page]) => !page.answerElementIds.length).every(([, xml]) => !/<p:timing>/u.test(xml)))
+  const paragraphs = slides.flatMap(xml => xml.match(/<a:p>[\s\S]*?<\/a:p>/gu) ?? [])
+  check(`导出 ${label}：每段最多一个段落属性 <a:pPr>，且在段首（导出器原样每个 run 一个）`, paragraphs.length > 0
+    && paragraphs.every(paragraph => (paragraph.match(/<a:pPr\b/gu)?.length ?? 0) <= 1 && (!/<a:pPr\b/u.test(paragraph) || /^<a:p><a:pPr\b/u.test(paragraph))),
+    paragraphs.find(paragraph => (paragraph.match(/<a:pPr\b/gu)?.length ?? 0) > 1)?.slice(0, 200))
   check(`导出 ${label}：DEFLATE 打包`, Object.values(zip.files).filter(file => !file.dir).every(file => file._data?.compression?.magic === '\b\u0000') && result.bytes < 200 * 1024, `${result.bytes} 字节`)
   if (label === '语法填空') {
     check('导出语法填空：空位是带下划线的可编辑文字（a:t 里是空格，u="sng"）', slides.filter((_, index) => recipe.pages[index].kind === 'grammar')
       .every(xml => /<a:rPr[^>]*u="sng"[^>]*>[\s\S]*?<a:t>[\u00a0 ]{6,}<\/a:t>/u.test(xml)))
   }
+}
+{
+  // 页面尺寸：默认宽屏 13.333 × 7.5 英寸（PowerPoint、WPS 新建演示的默认），standard 是导出器原样 10 × 5.625。
+  const sizeOf = async size => {
+    const result = await exportDeckPptx({ ...readingRecipe, pages: [questionPage] }, deps, size ? { size } : {})
+    const { zip, slides } = await unzip(result.data)
+    const presentation = await zip.file('ppt/presentation.xml').async('string')
+    const answer = questionPage.slide.elements.find(element => element.id === 'g:answer:1')
+    return { sldSz: /<p:sldSz[^>]*>/u.exec(presentation)[0], xml: slides[0], answer }
+  }
+  const wide = await sizeOf()
+  const standard = await sizeOf('standard')
+  const hasOff = ({ xml, answer }, unit) => xml.includes(`<a:off x="${Math.round(answer.left * unit)}" y="${Math.round(answer.top * unit)}"/>`)
+  check('导出页面尺寸：默认宽屏 13.333 × 7.5 英寸，元素按比例放大，点击出现照样对上；standard 是 10 × 5.625',
+    wide.sldSz === '<p:sldSz cx="12192000" cy="6858000"/>' && hasOff(wide, 12192) && /<p:timing>/u.test(wide.xml)
+    && /cx="9144000" cy="5143500"/u.test(standard.sldSz) && hasOff(standard, 9144) && /<p:timing>/u.test(standard.xml), `${wide.sldSz} ${standard.sldSz}`)
 }
 const hidden = await exportDeckPptx(readingRecipe, deps, { answers: 'hidden' })
 const shown = await exportDeckPptx(readingRecipe, deps, { answers: 'shown' })
@@ -237,7 +315,7 @@ async function revealOf(elements, answerElementIds) {
   const targets = [...xml.matchAll(/<p:par><p:cTn id="\d+" fill="hold"><p:stCondLst><p:cond delay="indefinite"\/>[\s\S]*?<\/p:par><\/p:childTnLst><\/p:cTn><\/p:par>/gu)]
     .map(match => [...match[0].matchAll(/<p:spTgt spid="(\d+)"\/>/gu)].map(spid => spid[1]).filter((id, index, all) => all.indexOf(id) === index))
   const textOf = spid => /<a:t>([^<]*)<\/a:t>/u.exec(xml.slice(xml.indexOf(`id="${spid}"`)))?.[1]
-  return { warnings, steps: targets.map(step => step.map(textOf)), shapes, xml }
+  return { warnings, steps: targets.map(step => step.map(textOf)), shapes, xml, shownAnswers: result.shownAnswers }
 }
 let reveal = await revealOf([box('g:title:1', 50, 50), box('g:answer:1', 400, 50), box('u:abc123', 50, 200)], ['g:answer:1'])
 check('对形状：普通答案框挂对形状', reveal.warnings.length === 0 && JSON.stringify(reveal.steps) === '[["g:answer:1"]]')
@@ -252,7 +330,7 @@ check('对形状：旋转过的答案框仍挂对', reveal.warnings.length === 0
 reveal = await revealOf([box('g:title:1', 50, 50)], ['g:answer:1'])
 check('对形状：老师删了答案框，不出动画、不报错', reveal.warnings.length === 0 && reveal.steps.length === 0 && !/<p:timing>/u.test(reveal.xml))
 reveal = await revealOf([box('g:title:1', 50, 50), box('g:answer:1', 400, 50, { link: { type: 'web', target: 'https://eqbank.cc/' } })], ['g:answer:1'])
-check('对形状：一个元素导出成两个形状（带链接）→ 直接显示并报警告', reveal.warnings.length === 1 && /2 个形状/u.test(reveal.warnings[0]) && !/<p:timing>/u.test(reveal.xml))
+check('对形状：一个元素导出成两个形状（带链接）→ 直接显示并报警告，shownAnswers 记 1', reveal.warnings.length === 1 && reveal.shownAnswers === 1 && /2 个形状/u.test(reveal.warnings[0]) && !/<p:timing>/u.test(reveal.xml))
 const mismatch = matchRevealShapes([{ id: '2', x: 0, y: 0, cx: 1, cy: 1 }], [box('g:answer:1', 400, 50), box('g:title:1', 50, 50)], [['g:answer:1']])
 const wrongPlace = matchRevealShapes([{ id: '2', x: 0, y: 0, cx: 1, cy: 1 }], [box('g:answer:1', 400, 50)], [['g:answer:1']])
 const unknownType = matchRevealShapes([], [{ id: 'g:answer:1', type: 'chart', left: 0, top: 0, width: 1, height: 1 }], [['g:answer:1']])

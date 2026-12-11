@@ -5,8 +5,16 @@
 // 对不上或对出多个时，这个答案直接显示并 onWarning，绝不把动画挂到别的形状上（Fable 验收 12-10 22:15 PT）。
 import { revealSteps } from './recipe.mjs'
 
-const EMU_PER_PX = 9144 // 导出器默认 ratioPx2Inch = viewportSize / 10 = 100 px/inch；1 inch = 914400 EMU。
-const GEOMETRY_TOLERANCE = EMU_PER_PX // 1px
+/**
+ * 页面尺寸。导出器 0.1.0 只会写 10 × 5.625 英寸（pptxgenjs 的 LAYOUT_16x9），不能直接指定；
+ * 宽屏 13.333 × 7.5 英寸（PowerPoint、WPS 新建演示的默认）的做法：传 ratioPx2Inch = 75（字号跟着换算），
+ * 再把 presentation.xml 的页面尺寸改成宽屏。画布 1000 px 宽不变，1 px = 914400 / ratioPx2Inch EMU。
+ */
+export const DECK_PPTX_SIZES = Object.freeze({
+  wide: Object.freeze({ ratioPx2Inch: 75, cx: 12192000, cy: 6858000 }),
+  standard: Object.freeze({ ratioPx2Inch: 100, cx: 9144000, cy: 5143500 }),
+})
+const emuPerPx = size => 914400 / size.ratioPx2Inch
 
 // —— 时间线 XML：每步一次点击，组内第一个 clickEffect，其余 withEffect；效果是淡入 ——
 
@@ -60,9 +68,10 @@ function shapeCount(element) {
   }
 }
 
-const near = (emu, px) => emu !== null && Math.abs(emu - Math.round(px * EMU_PER_PX)) <= GEOMETRY_TOLERANCE
-
-function sameGeometry(shape, element) {
+function sameGeometry(shape, element, size) {
+  const unit = emuPerPx(size)
+  // 容差 1px。
+  const near = (emu, px) => emu !== null && Math.abs(emu - Math.round(px * unit)) <= unit
   return near(shape.x, element.left) && near(shape.y, element.top) && near(shape.cx, element.width) && near(shape.cy, element.height)
 }
 
@@ -70,7 +79,7 @@ function sameGeometry(shape, element) {
  * 把一页的答案步骤对到形状 id。返回 { groups, shown }：groups 是对上的步骤（形状 id），
  * shown 是对不上、改为直接显示的元素 id 和原因。
  */
-export function matchRevealShapes(shapes, elements, steps) {
+export function matchRevealShapes(shapes, elements, steps, size = DECK_PPTX_SIZES.standard) {
   const counts = elements.map(shapeCount)
   const shown = []
   const wanted = new Set(steps.flat())
@@ -97,11 +106,30 @@ export function matchRevealShapes(shapes, elements, steps) {
     // 只认一个形状：主形状几何必须和元素一致，且这个元素只出了一个形状（出多个就是「对出多个」）。
     if (entry.shapes.length !== 1) { shown.push({ id, reason: `这个元素导出成 ${entry.shapes.length} 个形状` }); continue }
     const [shape] = entry.shapes
-    if (!sameGeometry(shape, entry.element)) { shown.push({ id, reason: '形状位置和元素不一致' }); continue }
+    if (!sameGeometry(shape, entry.element, size)) { shown.push({ id, reason: '形状位置和元素不一致' }); continue }
     resolved.set(id, shape.id)
   }
   const groups = steps.map(step => step.map(id => resolved.get(id)).filter(Boolean)).filter(group => group.length)
   return { groups, shown }
+}
+
+/**
+ * 导出器里的 pptxgenjs 给同一段里的每个 run 都写一个 <a:pPr>（段落属性），一段多个 run（中英分字体、划线）时
+ * 一个 <a:p> 里就有好几个 pPr，不合 OOXML（pPr 只能在段首出现一次），PowerPoint 可能提示修复。
+ * 同一段的 pPr 内容相同，只留段首那个。
+ */
+const PARAGRAPH = /<a:p>([\s\S]*?)<\/a:p>/gu
+const PARAGRAPH_PROPS = /<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/gu
+export function dedupeParagraphProps(xml) {
+  return xml.replace(PARAGRAPH, (whole, body) => {
+    let seen = false
+    const fixed = body.replace(PARAGRAPH_PROPS, props => {
+      if (seen) return ''
+      seen = true
+      return props
+    })
+    return fixed === body ? whole : `<a:p>${fixed}</a:p>`
+  })
 }
 
 function insertTiming(xml, groups) {
@@ -111,18 +139,27 @@ function insertTiming(xml, groups) {
   return xml.replace('</p:sld>', `${timing}</p:sld>`)
 }
 
-export async function addClickReveal(pptx, pages, JSZip, onWarning) {
+export async function addClickReveal(pptx, pages, JSZip, onWarning, size = DECK_PPTX_SIZES.standard) {
   const zip = await JSZip.loadAsync(pptx)
+  if (size !== DECK_PPTX_SIZES.standard) {
+    const presentation = zip.file('ppt/presentation.xml')
+    const xml = presentation ? await presentation.async('string') : ''
+    if (!/<p:sldSz\b[^>]*\/>/u.test(xml)) throw new Error('导出的 pptx 里找不到页面尺寸')
+    zip.file('ppt/presentation.xml', xml.replace(/<p:sldSz\b[^>]*\/>/u, `<p:sldSz cx="${size.cx}" cy="${size.cy}"/>`))
+  }
   for (let index = 0; index < pages.length; index += 1) {
     const { elements, steps } = pages[index]
-    if (!steps?.length) continue
     const file = `ppt/slides/slide${index + 1}.xml`
     const entry = zip.file(file)
-    if (!entry) { onWarning?.(`第 ${index + 1} 页找不到 ${file}，答案直接显示`); continue }
-    const xml = await entry.async('string')
-    const { groups, shown } = matchRevealShapes(slideShapes(xml), elements, steps)
-    for (const item of shown) onWarning?.(`第 ${index + 1} 页的答案 ${item.id} 直接显示：${item.reason}`)
-    if (groups.length) zip.file(file, insertTiming(xml, groups))
+    if (!entry) { if (steps?.length) onWarning?.(`第 ${index + 1} 页找不到 ${file}，答案直接显示`); continue }
+    const original = await entry.async('string')
+    let xml = dedupeParagraphProps(original)
+    if (steps?.length) {
+      const { groups, shown } = matchRevealShapes(slideShapes(xml), elements, steps, size)
+      for (const item of shown) onWarning?.(`第 ${index + 1} 页的答案 ${item.id} 直接显示：${item.reason}`)
+      if (groups.length) xml = insertTiming(xml, groups)
+    }
+    if (xml !== original) zip.file(file, xml)
   }
   const inBrowser = typeof Blob !== 'undefined' && pptx instanceof Blob && typeof document !== 'undefined'
   return zip.generateAsync({
@@ -151,11 +188,23 @@ export async function exportDeckPptx(recipe, deps, options = {}) {
   const warn = message => options.onWarning?.(message)
   // 对形状时用规范化之后的元素：导出器拿到的就是它们（normalizeSlide 可能补字段或丢掉坏元素）。
   const normalized = prepared.map(item => deps.normalizeSlide(item.slide))
+  const size = DECK_PPTX_SIZES[options.size ?? 'wide']
+  if (!size) throw new Error(`不认识的页面尺寸 ${options.size}`)
   const raw = await deps.exportPptx(normalized, {
+    ratioPx2Inch: size.ratioPx2Inch,
+    ratioPx2Pt: size.ratioPx2Inch / 72,
     speakerNotes: prepared.map(item => item.notes || undefined),
     onWarning: message => warn(String(message)),
   })
-  const data = await addClickReveal(raw, prepared.map((item, index) => ({ elements: normalized[index]?.elements ?? item.slide.elements, steps: item.steps })), deps.JSZip, warn)
+  // 补丁的每条警告就是一个改为直接显示的答案元素（找不到这页时按这页的答案元素个数算）。
+  let shownAnswers = 0
+  const steps = prepared.map(item => item.steps.flat().length)
+  const revealWarn = message => {
+    const missingPage = /^第 (\d+) 页找不到 /u.exec(message)
+    shownAnswers += missingPage ? steps[Number(missingPage[1]) - 1] ?? 0 : 1
+    warn(message)
+  }
+  const data = await addClickReveal(raw, prepared.map((item, index) => ({ elements: normalized[index]?.elements ?? item.slide.elements, steps: item.steps })), deps.JSZip, revealWarn, size)
   const bytes = data instanceof Uint8Array ? data.byteLength : data.size
-  return { data, bytes, pages: prepared.length, fileName: fileNameOf(recipe.title) }
+  return { data, bytes, pages: prepared.length, fileName: fileNameOf(recipe.title), shownAnswers }
 }

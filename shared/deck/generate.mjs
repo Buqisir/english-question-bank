@@ -30,13 +30,26 @@ const DEFAULT_OFF = new Set(['distractor', 'qr'])
 
 const hex16 = value => sha256(value).slice('sha256:'.length, 'sha256:'.length + 16)
 const esc = value => String(value).replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;').replace(/"/gu, '&quot;')
-const CJK = /[⺀-鿿豈-﫿＀-￯　-〿]/u
+const CJK_RANGES = '\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F'
+const CJK = new RegExp(`[${CJK_RANGES}]`, 'u')
+const SCRIPT_PIECES = new RegExp(`[${CJK_RANGES}]+|[^${CJK_RANGES}]+`, 'gu')
 
 // —— 文字块：同一份描述既出 HTML 又拿去测量，两边一致 ——
 
-/** run：{ text, bold?, color?, underline?, script? }；script 不给时按有没有中文判断。 */
+/** run：{ text, bold?, color?, underline?, script? }。 */
 const run = (value, extra = {}) => ({ text: String(value ?? ''), ...extra })
-const scriptOf = item => item.script ?? (CJK.test(item.text) ? 'zh' : 'en')
+
+/**
+ * 按字符切开中英文：中文字（含全角标点）一段，其余（英文、数字、半角标点、空格）一段。
+ * 英文段用 Times New Roman，中文段用文本框默认的微软雅黑；HTML 和测量都用切开后的 run，两边一致。
+ * 给了 script 的 run（空格线、网址）不切。
+ */
+function byScript(items) {
+  return items.flatMap(item => {
+    if (item.blank || item.script) return [{ ...item, script: item.script ?? 'en' }]
+    return (item.text.match(SCRIPT_PIECES) ?? []).map(piece => ({ ...item, text: piece, script: CJK.test(piece) ? 'zh' : 'en' }))
+  })
+}
 
 function runHtml(item) {
   let html = esc(item.text)
@@ -44,19 +57,19 @@ function runHtml(item) {
   if (item.underline || item.blank) html = `<span style="text-decoration: underline;">${html}</span>`
   if (item.bold) html = `<strong>${html}</strong>`
   if (item.color) html = `<span style="color: ${item.color};">${html}</span>`
-  if (scriptOf(item) === 'en') html = `<span style="font-family: ${DECK_FONT_EN};">${html}</span>`
+  if (item.script === 'en') html = `<span style="font-family: ${DECK_FONT_EN};">${html}</span>`
   return html
 }
 
 function blockHtml(paragraphs, fontSize, align) {
   const style = `font-size: ${fontSize}px;${align ? ` text-align: ${align};` : ''}`
-  return paragraphs.map(paragraph => `<p style="${style}">${paragraph.map(runHtml).join('')}</p>`).join('')
+  return paragraphs.map(paragraph => `<p style="${style}">${byScript(paragraph).map(runHtml).join('')}</p>`).join('')
 }
 
 function measureRuns(paragraphs) {
-  return paragraphs.map(paragraph => paragraph.map(item => ({
+  return paragraphs.map(paragraph => byScript(paragraph).map(item => ({
     text: item.blank ? ' '.repeat(item.blank) : item.text,
-    script: scriptOf(item),
+    script: item.script,
     bold: Boolean(item.bold),
   })))
 }
@@ -268,26 +281,54 @@ function sentencesOf(text) {
   return text.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z0-9_])/u).filter(Boolean)
 }
 
+/** 每句在段落原文里的起止位置。 */
+function sentenceSpans(text) {
+  const spans = []
+  let cursor = 0
+  for (const sentence of sentencesOf(text)) {
+    const start = text.indexOf(sentence, cursor)
+    spans.push({ start, end: start + sentence.length })
+    cursor = start + sentence.length
+  }
+  return spans
+}
+
+/** 段落原文 [start, end) 这一截的 run：带原卷划线、加粗（source 给了 runs 时），否则一整段普通文字。 */
+function paragraphRuns(paragraph, start = 0, end = paragraph.text.length) {
+  if (!paragraph.runs) return [run(paragraph.text.slice(start, end))]
+  const out = []
+  let offset = 0
+  for (const item of paragraph.runs) {
+    const from = Math.max(start, offset)
+    const to = Math.min(end, offset + item.text.length)
+    if (from < to) out.push(run(item.text.slice(from - offset, to - offset), { ...(item.underline ? { underline: true } : {}), ...(item.bold ? { bold: true } : {}) }))
+    offset += item.text.length
+  }
+  return out
+}
+
 function passagePages(ctx, source) {
   if (!source.paragraphs.length) return []
   // 先把过长的段按句子切开，保证每块单独放得下。
   const chunks = []
   for (const paragraph of source.paragraphs) {
-    const fits = text => fitText(ctx, 'passage', 1, { left: MARGIN, top: 0, width: CONTENT_WIDTH, paragraphs: [[run(text)]], size: 18, lineHeight: 1.5, maxHeight: 380 })
-    if (fits(paragraph.text)) { chunks.push({ no: paragraph.no, text: paragraph.text, first: true }); continue }
-    let buffer = []
+    const fits = (start, end) => fitText(ctx, 'passage', 1, { left: MARGIN, top: 0, width: CONTENT_WIDTH, paragraphs: [paragraphRuns(paragraph, start, end)], size: 18, lineHeight: 1.5, maxHeight: 380 })
+    if (fits(0, paragraph.text.length)) { chunks.push({ paragraph, start: 0, end: paragraph.text.length, first: true }); continue }
+    let from = null
+    let to = null
     let first = true
-    for (const sentence of sentencesOf(paragraph.text)) {
-      if (buffer.length && !fits([...buffer, sentence].join(' '))) {
-        chunks.push({ no: paragraph.no, text: buffer.join(' '), first })
-        buffer = []
+    for (const span of sentenceSpans(paragraph.text)) {
+      if (from !== null && !fits(from, span.end)) {
+        chunks.push({ paragraph, start: from, end: to, first })
+        from = null
         first = false
       }
-      buffer.push(sentence)
+      if (from === null) from = span.start
+      to = span.end
     }
-    if (buffer.length) chunks.push({ no: paragraph.no, text: buffer.join(' '), first })
+    if (from !== null) chunks.push({ paragraph, start: from, end: to, first })
   }
-  const paragraphsOf = list => list.map(chunk => [run(chunk.first ? `${chunk.no}` : '', { color: C.muted, bold: true }), run(chunk.first ? '  ' : ''), run(chunk.text)].filter(item => item.text))
+  const paragraphsOf = list => list.map(chunk => [run(chunk.first ? `${chunk.paragraph.no}` : '', { color: C.muted, bold: true }), run(chunk.first ? '  ' : ''), ...paragraphRuns(chunk.paragraph, chunk.start, chunk.end)].filter(item => item.text))
   const pages = []
   let start = 0
   let part = 0
@@ -305,7 +346,7 @@ function passagePages(ctx, source) {
       end = start + 1
       box = fitText(ctx, 'passage', 1, { left: MARGIN, top: top.bottom, width: CONTENT_WIDTH, paragraphs: paragraphsOf(chunks.slice(start, end)), size: 16, lineHeight: 1.45 })
     }
-    const paragraphNos = [...new Set(chunks.slice(start, end).map(chunk => chunk.no))]
+    const paragraphNos = [...new Set(chunks.slice(start, end).map(chunk => chunk.paragraph.no))]
     pages.push(makePage(ctx, source, { kind: 'passage', part }, [...top.elements, box], [],
       `带读第 ${paragraphNos[0]}${paragraphNos.length > 1 ? `–${paragraphNos.at(-1)}` : ''} 段。${part === 0 && source.overview ? `\n${source.overview}` : ''}`))
     start = end
@@ -314,13 +355,21 @@ function passagePages(ctx, source) {
   return pages
 }
 
-/** 依据所在段放不下时，只留含依据句的那几句，前后加省略号。 */
-function evidenceWindow(paragraphText, quote, keep) {
-  const sentences = sentencesOf(paragraphText)
-  const hit = Math.max(0, sentences.findIndex(sentence => quote && (sentence.includes(quote.slice(0, 40)) || quote.includes(sentence.slice(0, 40)))))
+/** 依据所在段放不下时，只留含依据句的那几句，前后加省略号（保留原卷划线）。 */
+function evidenceWindow(paragraph, quote, keep) {
+  const text = paragraph.text
+  const spans = sentenceSpans(text)
+  const hit = Math.max(0, spans.findIndex(({ start, end }) => {
+    const sentence = text.slice(start, end)
+    return quote && (sentence.includes(quote.slice(0, 40)) || quote.includes(sentence.slice(0, 40)))
+  }))
   const from = Math.max(0, hit - keep)
-  const to = Math.min(sentences.length, hit + keep + 1)
-  return `${from > 0 ? '… ' : ''}${sentences.slice(from, to).join(' ')}${to < sentences.length ? ' …' : ''}`
+  const to = Math.min(spans.length, hit + keep + 1)
+  return [
+    ...(from > 0 ? [run('… ')] : []),
+    ...paragraphRuns(paragraph, spans[from].start, spans[to - 1].end),
+    ...(to < spans.length ? [run(' …')] : []),
+  ]
 }
 
 function questionPage(ctx, source, question) {
@@ -361,10 +410,10 @@ function questionPage(ctx, source, question) {
     for (const size of [16, 15, 14, 13, 12]) {
       evidenceEl = fitText(ctx, 'evidence', 1, { left: MARGIN, top: 0, width: 430, paragraphs: evidenceParagraphs, size: Math.min(size, 15), lineHeight: 1.45, fill: C.answerBg })
       const room = avail - evidenceEl.height - GAP
-      for (const text of [paragraph.text, evidenceWindow(paragraph.text, evidence.quote, 2), evidenceWindow(paragraph.text, evidence.quote, 1), evidenceWindow(paragraph.text, evidence.quote, 0)]) {
+      for (const runs of [paragraphRuns(paragraph), evidenceWindow(paragraph, evidence.quote, 2), evidenceWindow(paragraph, evidence.quote, 1), evidenceWindow(paragraph, evidence.quote, 0)]) {
         paragraphEl = fitText(ctx, 'paragraph', 1, {
           left: MARGIN, top: contentTop, width: 430,
-          paragraphs: [[run(`第 ${paragraph.no} 段`, { color: C.muted })], [run(text)]],
+          paragraphs: [[run(`第 ${paragraph.no} 段`, { color: C.muted })], runs],
           size, lineHeight: 1.5, maxHeight: room,
         })
         if (paragraphEl) break
@@ -372,7 +421,7 @@ function questionPage(ctx, source, question) {
       if (paragraphEl) break
     }
     if (!paragraphEl) {
-      paragraphEl = fitText(ctx, 'paragraph', 1, { left: MARGIN, top: contentTop, width: 430, paragraphs: [[run(`第 ${paragraph.no} 段`, { color: C.muted })], [run(evidenceWindow(paragraph.text, evidence.quote, 0))]], size: 12, lineHeight: 1.4 })
+      paragraphEl = fitText(ctx, 'paragraph', 1, { left: MARGIN, top: contentTop, width: 430, paragraphs: [[run(`第 ${paragraph.no} 段`, { color: C.muted })], evidenceWindow(paragraph, evidence.quote, 0)], size: 12, lineHeight: 1.4 })
     }
     evidenceEl.top = paragraphEl.top + paragraphEl.height + GAP
     if (evidenceEl.top + evidenceEl.height > CONTENT_BOTTOM) {
@@ -391,10 +440,11 @@ function questionPage(ctx, source, question) {
   return makePage(ctx, source, { kind: 'question', questionId: question.id }, elements, answers, notes, question.fingerprint)
 }
 
-function distractorPage(ctx, source, question) {
-  if (!question.traps.length) return null
+function distractorPages(ctx, source, question) {
+  if (!question.traps.length) return []
   const rows = question.traps.map(trap => [`${trap.label}. ${trap.text}`, trap.type ?? '—', trap.note])
-  const [page] = tablePages(ctx, source, 'distractor', {
+  // 行多放不下一页时分页，每页 ref 带 part；全部保留。
+  return tablePages(ctx, source, 'distractor', {
     kicker: `第 ${question.no} 题 · 干扰项`,
     title: '错在哪一类',
     colWidths: [0.3, 0.14, 0.56],
@@ -403,9 +453,7 @@ function distractorPage(ctx, source, question) {
     size: [16, 15, 14, 13],
     enCols: [0],
     notes: `逐项说明第 ${question.no} 题干扰项的错因。${question.answer ? `正确答案 ${question.answer}。` : ''}`,
-  })
-  page.origin = { ref: { kind: 'distractor', questionId: question.id }, fingerprint: question.fingerprint }
-  return page
+  }).map(page => ({ ...page, origin: { ref: { kind: 'distractor', questionId: question.id, part: page.origin.ref.part }, fingerprint: question.fingerprint } }))
 }
 
 function sentencePage(ctx, source, sentence, index) {
@@ -444,7 +492,7 @@ function grammarPages(ctx, source) {
   let index = 0
   let part = 0
   while (index < source.blanks.length) {
-    const top = header(ctx, `${source.groupTitle} · 当堂练`, '逐句做，点一下显示答案')
+    const top = header(ctx, `${source.groupTitle} · 当堂练`, '逐句填空')
     const elements = [...top.elements]
     const answers = []
     const notes = []
@@ -470,22 +518,20 @@ function grammarPages(ctx, source) {
     }
     const blanks = source.blanks.slice(index - row, index)
     pages.push(makePage(ctx, source, { kind: 'grammar', part }, elements, answers,
-      ['限时完成，每点一下显示一句的答案。', ...notes].join('\n'), hex16(`deck-grammar-v1\n${blanks.map(blank => blank.fingerprint).join('\n')}`)))
+      ['逐句做，限时完成；每点一下显示一句的答案。', ...notes].join('\n'), hex16(`deck-grammar-v1\n${blanks.map(blank => blank.fingerprint).join('\n')}`)))
     part += 1
   }
   return pages
 }
 
 function qrPage(ctx, source) {
-  if (!source.qrUrl) return []
+  // 没有二维码图（调用方没先用 loadDeckQrImage 生成）就不出这一页：只有网址的「扫码」页没法扫。
+  if (!source.qrUrl || !ctx.qrImage) return []
   const top = header(ctx, '课后', '扫码回到题库')
   const elements = [...top.elements]
   const y = top.bottom + 20
-  let textLeft = MARGIN
-  if (ctx.qrImage) {
-    elements.push({ id: generatedElementId('qr', 1), type: 'image', left: 70, top: y, width: 220, height: 220, rotate: 0, fixedRatio: true, src: ctx.qrImage })
-    textLeft = 330
-  }
+  elements.push({ id: generatedElementId('qr', 1), type: 'image', left: 70, top: y, width: 220, height: 220, rotate: 0, fixedRatio: true, src: ctx.qrImage })
+  const textLeft = 330
   const width = DECK_CANVAS.width - MARGIN - textLeft
   const body = fitText(ctx, 'body', 1, {
     left: textLeft, top: y, width,
@@ -508,7 +554,7 @@ function pagesOf(ctx, source, kind) {
     case 'structure': return structurePages(ctx, source)
     case 'passage': return passagePages(ctx, source)
     case 'question': return source.questions.map(question => questionPage(ctx, source, question))
-    case 'distractor': return source.questions.map(question => distractorPage(ctx, source, question)).filter(Boolean)
+    case 'distractor': return source.questions.flatMap(question => distractorPages(ctx, source, question))
     case 'sentence': return source.sentences.map((sentence, index) => sentencePage(ctx, source, sentence, index))
     case 'vocab': return vocabPages(ctx, source)
     case 'grammar': return grammarPages(ctx, source)
