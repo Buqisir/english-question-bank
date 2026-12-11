@@ -8,9 +8,10 @@ import { publishedAgentSource } from '../agent-api/agentSources.mjs'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
-import { createStrayLemmatizer, fillStrayLemmas, readExtraEntries, syncExtraEntries } from './extraEntries.mjs'
+import { enterBackgroundStage } from '../observability.mjs'
+import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { emptyOtterIndex, OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
-import { createIndexMatcher, indexPaperSliced, matcherVersionFor, readMatchEntries } from './otterIndexer.mjs'
+import { createIndexMatcherSteps, indexPaperSliced, matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
 
 // 卷子发布（软发布、硬发布、返修新版本、回滚）后，以及每 5 分钟，服务器把 otter.sqlite 和当前发布对账：
 // 新卷、换了版本或可见范围的卷整份重建，撤下的卷删掉，按受影响的词条增量重算计数。
@@ -24,6 +25,36 @@ const SOURCE_TYPES = { '真题': 'gaokao', '高考真题': 'gaokao', real: 'gaok
 const BULK_THRESHOLD = 20
 // A recompute gives the event loop back after this much work; one page of rows is the longest single step.
 const RECOMPUTE_SLICE_MS = 5
+// A step of the reconcile that holds the event loop longer than this, without giving it back, gets a log line.
+const SLOW_STEP_MS = 100
+
+// Copies the WAL into the database file (a PASSIVE checkpoint: never waits for or blocks a writer or reader) on
+// its own connection in a worker thread. The server's connection never checkpoints itself (manualCheckpoint):
+// a checkpoint on a commit copied every page written since the last one with the event loop held, seconds on
+// production's 1.3 GB file.
+export function checkpointOffThread(filePath) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(`
+      const { DatabaseSync } = require('node:sqlite')
+      const { existsSync } = require('node:fs')
+      const { workerData, parentPort } = require('node:worker_threads')
+      // Opening a missing file would create an empty one.
+      if (!existsSync(workerData.filePath)) parentPort.postMessage({ missing: true, ms: 0 })
+      else {
+        const db = new DatabaseSync(workerData.filePath)
+        db.exec('PRAGMA busy_timeout = 1000')
+        const started = Date.now()
+        const result = db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get()
+        db.close()
+        parentPort.postMessage({ ...result, ms: Date.now() - started })
+      }
+    `, { eval: true, workerData: { filePath } })
+    let result = null
+    worker.once('message', value => { result = value })
+    worker.once('error', reject)
+    worker.once('exit', code => code === 0 && result ? resolve(result) : reject(new Error(`checkpoint exited ${code}`)))
+  })
+}
 
 // Builds indexes on its own connection in a worker thread, so seconds of index building on a big file never
 // block requests. WAL readers keep reading meanwhile; the caller writes nothing until it settles.
@@ -112,11 +143,16 @@ export function createOtterIndexService({
   const filePath = otterIndexPath(rootDir, env)
   const disabled = ['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_INDEX_ENABLED ?? '').toLowerCase())
   let index = null
+  // While a paper's write transaction is open between steps, the read functions use this read-only connection.
+  let readView = null
   let readDb = null
+  let checkpointing = null
   const failedAt = new Map()
   let entries = givenEntries
   let extraDoc = null
   let lemmatize = null
+  let match = null
+  let matcherVersion = null
   let running = null
   let again = false
   let timer = null
@@ -137,40 +173,129 @@ export function createOtterIndexService({
       probe.close()
       if (!ready) return null
     }
-    index = openOtterIndex({ filePath })
+    index = openOtterIndex({ filePath, manualCheckpoint: true })
     return index
   }
 
-  function matchEntries() {
-    // Entry files change only with a deployment, which restarts the process.
-    entries ??= readMatchEntries(rootDir)
+  // Each phase of a reconcile runs under a background stage name (otter:<phase>) that the event-loop monitor's
+  // loop-stall line prints, and records its time and its longest stretch without giving the event loop back.
+  let phases = null
+  function note(name, ms, sliceMs) {
+    if (phases) {
+      const entry = phases[name] ??= { ms: 0, maxSliceMs: 0 }
+      entry.ms += ms
+      entry.maxSliceMs = Math.max(entry.maxSliceMs, sliceMs)
+    }
+    if (sliceMs > SLOW_STEP_MS) logger.warn?.(`[otter-index] slow step ${name}: ${Math.round(sliceMs)} ms without yielding`)
+  }
+  function track(name) {
+    const leave = enterBackgroundStage(`otter:${name}`)
+    const started = performance.now()
+    let resumed = started
+    let maxSlice = 0
+    return {
+      async pause() {
+        maxSlice = Math.max(maxSlice, performance.now() - resumed)
+        await sleep(0)
+        resumed = performance.now()
+      },
+      // An awaited read came back: the wait was not time on the event loop.
+      waited() { resumed = performance.now() },
+      done() {
+        maxSlice = Math.max(maxSlice, performance.now() - resumed)
+        leave()
+        note(name, performance.now() - started, maxSlice)
+      },
+    }
+  }
+  function syncStep(name, action) {
+    const phase = track(name)
+    try { return action() } finally { phase.done() }
+  }
+  // Drives a generator, giving the event loop back after each RECOMPUTE_SLICE_MS of steps.
+  async function sliced(name, steps) {
+    const phase = track(name)
+    try {
+      let sliceStart = performance.now()
+      for (;;) {
+        const step = steps.next()
+        if (step.done) return step.value
+        if (performance.now() - sliceStart < RECOMPUTE_SLICE_MS) continue
+        await phase.pause()
+        sliceStart = performance.now()
+      }
+    } finally {
+      steps.return?.()
+      phase.done()
+    }
+  }
+
+  // Entry files change only with a deployment, which restarts the process: read and built once, in slices.
+  async function matchEntries() {
+    if (!entries) {
+      const phase = track('read-entries')
+      try {
+        entries = await readMatchEntriesAsync(rootDir, { pause: phase.pause, sliceMs: RECOMPUTE_SLICE_MS, waited: phase.waited })
+      } finally { phase.done() }
+    }
+    matcherVersion ??= syncStep('matcher-version', () => matcherVersionFor(entries))
     return entries
+  }
+  async function strayLemmatizer(all) {
+    if (!lemmatize) {
+      const phase = track('build-lemmatizer')
+      try { lemmatize = await createStrayLemmatizerAsync(all, { pause: phase.pause, waited: phase.waited }) } finally { phase.done() }
+    }
+    return lemmatize
   }
 
   // Time-sliced: never holds the event loop much past RECOMPUTE_SLICE_MS (one page of rows, or one entry's write).
-  async function recomputeInChunks(target, ids) {
-    let sliceStart = performance.now()
-    for (const _ of target.recomputeStatsSteps(ids)) {
-      if (performance.now() - sliceStart < RECOMPUTE_SLICE_MS) continue
-      await sleep(0)
-      sliceStart = performance.now()
+  const recomputeInChunks = (target, ids) => sliced('recompute', target.recomputeStatsSteps(ids))
+
+  function checkpoint() {
+    if (checkpointing || !index) return
+    checkpointing = checkpointOffThread(filePath)
+      .then(result => {
+        if (result.busy || result.ms > 1000) logger.info?.(`[otter-index] checkpoint ${JSON.stringify(result)}`)
+      })
+      .catch(error => { if (index) logger.warn?.(`[otter-index] checkpoint failed: ${error.message}`) })
+      .finally(() => { checkpointing = null })
+  }
+
+  async function reconcile(options) {
+    checkedAt = -Infinity
+    const target = syncStep('open', current)
+    if (!target) return { skipped: disabled ? 'disabled' : 'not-ready' }
+    phases = {}
+    const started = performance.now()
+    let result = null
+    try {
+      result = await reconcileWith(target, options)
+      return result
+    } finally {
+      const total = performance.now() - started
+      const worst = Math.max(0, ...Object.values(phases).map(phase => phase.maxSliceMs))
+      if (result?.indexed || result?.removed || result?.failed || worst > 50) {
+        const summary = Object.fromEntries(Object.entries(phases).filter(([, phase]) => phase.ms >= 1)
+          .map(([name, phase]) => [name, { ms: Math.round(phase.ms), maxSliceMs: Math.round(phase.maxSliceMs) }]))
+        logger.info?.(`[otter-index] reconcile ${Math.round(total)} ms, longest slice ${Math.round(worst)} ms ${JSON.stringify(summary)}`)
+      }
+      phases = null
+      // Off the main thread; the WAL starts over (and is cut back to journal_size_limit) once it is copied.
+      checkpoint()
     }
   }
 
-  async function reconcile({ only = null } = {}) {
-    checkedAt = -Infinity
-    const target = current()
-    if (!target) return { skipped: disabled ? 'disabled' : 'not-ready' }
-    const all = matchEntries()
-    const matcherVersion = matcherVersionFor(all)
+  async function reconcileWith(target, { only = null } = {}) {
+    const all = await matchEntries()
     if (target.meta('matcher_version') !== matcherVersion) {
-      target.syncEntries(all)
+      await sliced('sync-entries', target.syncEntriesSteps(all))
       target.setMeta('matcher_version', matcherVersion)
     }
     const excluded = readScopeExclusions(rootDir)
-    const refs = listCurrentPublications(openDatabase).filter(ref => !excluded.has(ref.paper_id))
+    const refs = syncStep('list-publications', () => listCurrentPublications(openDatabase)).filter(ref => !excluded.has(ref.paper_id))
     const live = new Set(refs.map(ref => ref.paper_id))
-    const indexed = target.indexedPapers()
+    const indexed = syncStep('indexed-papers', () => target.indexedPapers())
     const removed = [...indexed.keys()].filter(id => !live.has(id) && (!only || only.has(id)))
     // List indexes a file from before them still lacks are built off the main thread, before any write here.
     const pending = target.pendingIndexes()
@@ -182,7 +307,7 @@ export function createOtterIndexService({
     }
     // Catch up on counts a restart or an error left behind.
     await recomputeInChunks(target, target.dirtyEntryIds())
-    for (const paperId of removed) target.removePaper(paperId, { recompute: false })
+    for (const paperId of removed) syncStep('remove-paper', () => target.removePaper(paperId, { recompute: false }))
     const todo = refs.filter(ref => {
       if (only && !only.has(ref.paper_id)) return false
       const have = indexed.get(ref.paper_id)
@@ -198,11 +323,15 @@ export function createOtterIndexService({
       return !same || have.visibility !== ref.visibility
     })
     const bulk = todo.length > BULK_THRESHOLD
-    const match = todo.length ? createIndexMatcher(all) : null
+    if (todo.length) {
+      match ??= await sliced('build-matcher', createIndexMatcherSteps(all))
+      await strayLemmatizer(all)
+    }
     const result = { indexed: 0, removed: removed.length, failed: 0, skipped: 0 }
     for (const ref of todo) {
       try {
-        const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref)
+        const load = track('load-paper')
+        const paper = await loadPaper({ openDatabase, paperAssetsDir }, ref).finally(() => load.done())
         if (!paper) { result.skipped++; continue }
         // Matching yields, so the publication is checked again right before the write; a changed paper is
         // left to the reconcile its publish already scheduled.
@@ -214,8 +343,10 @@ export function createOtterIndexService({
               && row.visibility === ref.visibility)
           } catch { return true }
         }
-        const written = await indexPaperSliced(target, paper, { match, matcherVersion, pause: () => sleep(0),
-          sliceMs: RECOMPUTE_SLICE_MS, stillCurrent })
+        // Strays get their lemma while the paper is matched, so fillStrayLemmas has nothing left for them.
+        const phase = track('index-paper')
+        const written = await indexPaperSliced(target, paper, { match, matcherVersion, lemmatize, pause: phase.pause,
+          sliceMs: RECOMPUTE_SLICE_MS, stillCurrent }).finally(() => phase.done())
         if (!written) { result.skipped++; again = true; continue }
         result.indexed++
       } catch (error) {
@@ -240,10 +371,11 @@ export function createOtterIndexService({
       }
     }
     try {
-      // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形，新卷的下一轮就补上。
-      const extra = syncExtraEntries(target, extraDoc ??= readExtraEntries())
+      // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形（新卷的游离词进库时已带原形）。都分片写。
+      extraDoc ??= syncStep('read-extra-entries', readExtraEntries)
+      const extra = await sliced('sync-extra-entries', syncExtraEntriesSteps(target, extraDoc))
       if (extra.written) logger.info?.(`[otter-index] extra entries ${extra.written}`)
-      fillStrayLemmas(target, lemmatize ??= createStrayLemmatizer(all))
+      await sliced('fill-stray-lemmas', fillStrayLemmasSteps(target, await strayLemmatizer(all)))
     } catch (error) {
       logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
@@ -278,8 +410,15 @@ export function createOtterIndexService({
     timer.unref?.()
   }
 
+  function readTarget() {
+    const target = current()
+    if (!target?.writeOpen?.()) return target
+    readView ??= openOtterIndex({ filePath, readOnly: true })
+    readView.indexesBuilt?.()
+    return readView
+  }
   const facade = Object.fromEntries(READ_FUNCTIONS.map(name => [name, (...args) => {
-    const target = current() ?? emptyOtterIndex(disabled ? 'disabled' : 'not-ready')
+    const target = readTarget() ?? emptyOtterIndex(disabled ? 'disabled' : 'not-ready')
     return target[name](...args)
   }]))
   Object.defineProperty(facade, 'ready', { get: () => Boolean(current()?.ready) })
@@ -296,7 +435,8 @@ export function createOtterIndexService({
   facade.writeSenseAnnotations = (rows, options) => {
     const target = current()
     // While another connection builds indexes, a write here would wait on its lock with the event loop held.
-    if (!target || buildingIndexes) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+    // A paper's write transaction open between its steps (writeOpen) also holds this connection.
+    if (!target || buildingIndexes || target.writeOpen?.()) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
     return target.writeSenseAnnotations(rows, options)
   }
 
@@ -314,8 +454,10 @@ export function createOtterIndexService({
       clearTimeout(timer)
       clearInterval(interval)
       index?.close()
+      readView?.close()
       readDb?.close()
       index = null
+      readView = null
       readDb = null
     },
   }

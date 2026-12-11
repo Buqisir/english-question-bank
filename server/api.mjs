@@ -4364,7 +4364,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   securityEvents.start()
   const lifecycle = installProcessLifecycleLogging()
   applyConfiguredJournalMode()
-  startEventLoopMonitor()
+  // Stalls from 100 ms get a log line naming the requests and background stages (otter reconcile) running then.
+  startEventLoopMonitor({ logThresholdMs: 100 })
   // 体检 B2/S7/D7: heartbeat + rule alerts (disabled unless EQB_ALERT_* is set).
   startAlertWatcher({
     dirs: [

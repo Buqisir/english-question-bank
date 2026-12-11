@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isStandardSearchForm } from './store.mjs'
-import { blocksOf, matcher, phraseWinners } from './otterMatch.mjs'
+import { blocksOf, matcherSteps, phraseWinners } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
 
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置。
@@ -11,26 +12,70 @@ export const OTTER_MATCHER_VERSION = 'otter-match-3'
 
 // 只读词条里影响匹配的字段（不含释义、例句、计数），重建索引用。
 export function readMatchEntries(rootDir) {
-  const dir = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'entries')
+  const dir = entriesDir(rootDir)
   const entries = new Map()
-  let names = []
-  try { names = readdirSync(dir).filter(name => name.endsWith('.json')).sort() } catch (error) {
-    if (error.code !== 'ENOENT') throw error
-  }
-  for (const name of names) {
-    const { entryId, kind, headword, variants = [], forms = [], lists = [], yiwuLists = [], textbookLists = [], pattern = null,
-      version = 0 } = JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
-    entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, yiwuLists, textbookLists, pattern, version,
-      forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
-  }
-  try {
-    const forms = JSON.parse(readFileSync(path.join(dir, '..', 'shared-forms.json'), 'utf8')).forms ?? {}
-    entries.sharedForms = Object.fromEntries(Object.entries(forms).map(([form, ids]) => [form.normalize('NFC').toLowerCase(), ids]))
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error
-    entries.sharedForms = {}
-  }
+  for (const name of entryFileNames(dir)) addMatchEntry(entries, readFileSync(path.join(dir, name), 'utf8'))
+  entries.sharedForms = sharedFormsOf(readSharedForms(dir))
   return entries
+}
+
+// The same, for the server: the files are read asynchronously a batch at a time, and parsing yields the event
+// loop every few milliseconds (a cold disk made the synchronous read hold it for 2 s on production).
+// waited() is called when a file read comes back, so a caller timing its slices can leave the wait out.
+export async function readMatchEntriesAsync(rootDir, { pause = () => new Promise(resolve => setImmediate(resolve)), sliceMs = 5,
+  waited = () => {} } = {}) {
+  const dir = entriesDir(rootDir)
+  const entries = new Map()
+  const names = entryFileNames(dir)
+  let sliceStart = performance.now()
+  for (let at = 0; at < names.length; at += 64) {
+    const texts = await Promise.all(names.slice(at, at + 64).map(name => readFile(path.join(dir, name), 'utf8')))
+    waited()
+    sliceStart = performance.now()
+    for (const text of texts) {
+      addMatchEntry(entries, text)
+      if (performance.now() - sliceStart >= sliceMs) {
+        await pause()
+        sliceStart = performance.now()
+      }
+    }
+  }
+  let shared = null
+  try { shared = await readFile(path.join(dir, '..', 'shared-forms.json'), 'utf8') } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  waited()
+  entries.sharedForms = sharedFormsOf(shared)
+  return entries
+}
+
+const entriesDir = rootDir => path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'entries')
+
+function entryFileNames(dir) {
+  try { return readdirSync(dir).filter(name => name.endsWith('.json')).sort() } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    return []
+  }
+}
+
+function addMatchEntry(entries, text) {
+  const { entryId, kind, headword, variants = [], forms = [], lists = [], yiwuLists = [], textbookLists = [], pattern = null,
+    version = 0 } = JSON.parse(text)
+  entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, yiwuLists, textbookLists, pattern, version,
+    forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
+}
+
+function readSharedForms(dir) {
+  try { return readFileSync(path.join(dir, '..', 'shared-forms.json'), 'utf8') } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    return null
+  }
+}
+
+function sharedFormsOf(text) {
+  if (text === null) return {}
+  const forms = JSON.parse(text).forms ?? {}
+  return Object.fromEntries(Object.entries(forms).map(([form, ids]) => [form.normalize('NFC').toLowerCase(), ids]))
 }
 
 // Entry edits that change forms, patterns or lists change what matches, so they are part of the version.
@@ -152,7 +197,15 @@ export function* buildPaperIndexSteps(paper, { match, lemmatize = null }) {
 const isPhrase = (row, match) => match.phraseIds.has(row.entryId)
 
 export function createIndexMatcher(entries) {
-  const match = matcher(entries, { ambiguous: true, strays: true, sharedForms: entries.sharedForms ?? {} })
+  const steps = createIndexMatcherSteps(entries)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+export function* createIndexMatcherSteps(entries) {
+  const match = yield* matcherSteps(entries, { ambiguous: true, strays: true, sharedForms: entries.sharedForms ?? {} })
   match.phraseIds = new Set([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.entryId))
   return match
 }
@@ -178,9 +231,10 @@ export function indexPaper(index, paper, { match, matcherVersion, lemmatize = nu
   }
 }
 
-// For the service: matching yields to the event loop (pause() between slices); the write is one synchronous
-// transaction after the last slice, never open across a pause. If the paper changed while it was being matched
-// (stillCurrent() false: new version, withdrawn, other visibility), nothing is written and null comes back.
+// For the service: matching yields to the event loop (pause() between slices), and so does the write
+// (index.replacePaperSteps: one transaction, open across those pauses, committed at its last step). If the paper
+// changed while it was being matched (stillCurrent() false: new version, withdrawn, other visibility), nothing
+// is written and null comes back.
 export async function indexPaperSliced(index, paper, { match, matcherVersion, lemmatize = null, recompute = false,
   pause = () => new Promise(resolve => setImmediate(resolve)), sliceMs = 5,
   stillCurrent = () => true }) {
@@ -198,7 +252,23 @@ export async function indexPaperSliced(index, paper, { match, matcherVersion, le
     }
     if (!stillCurrent()) return null
     const { blocks, rows, strays } = step.value
-    return { paperId: paper.paperId, ...index.replacePaper(meta, blocks, rows, strays, { recompute }) }
+    if (!index.replacePaperSteps) return { paperId: paper.paperId, ...index.replacePaper(meta, blocks, rows, strays, { recompute }) }
+    const writes = index.replacePaperSteps(meta, blocks, rows, strays, { recompute })
+    try {
+      sliceStart = performance.now()
+      let write = writes.next()
+      while (!write.done) {
+        if (performance.now() - sliceStart >= sliceMs) {
+          await pause()
+          sliceStart = performance.now()
+        }
+        write = writes.next()
+      }
+      return { paperId: paper.paperId, ...write.value }
+    } finally {
+      // An error between steps (or in pause) rolls the transaction back before markPaperFailed writes.
+      writes.return()
+    }
   } catch (error) {
     index.markPaperFailed(meta, error)
     throw error

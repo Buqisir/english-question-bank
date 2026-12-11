@@ -22,12 +22,24 @@ const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 export const indexedWordEntry = entry => entry.lists?.some(list => list === '3000' || list === '3100')
   || Boolean(entry.textbookLists?.length)
 
-export function matcher(entries, { ambiguous = false, strays = false, sharedForms = {} } = {}) {
+export function matcher(entries, options) {
+  const steps = matcherSteps(entries, options)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+// The same, yielding every 250 entries while it builds the form indexes, so the server can build it a few
+// milliseconds at a time.
+export function* matcherSteps(entries, { ambiguous = false, strays = false, sharedForms = {} } = {}) {
   const wordIndex = new Map()
   const phraseIndex = new Map()
   const formsOf = entry => [entry.headword, ...entry.variants,
     ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags)).map(({ form }) => form)]
+  let built = 0
   for (const entry of entries.values()) {
+    if (++built % 250 === 0) yield
     if (entry.kind === 'phrase') {
       const patterns = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
         tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]

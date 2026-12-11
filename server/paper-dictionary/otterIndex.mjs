@@ -116,7 +116,11 @@ function sentenceFrom(text, sentenceStart, nextStart) {
   return points.slice(sentenceStart, nextStart ?? points.length).join('').trim()
 }
 
-export function openOtterIndex({ filePath, readOnly = false, now = () => Date.now() } = {}) {
+// manualCheckpoint (the server's connection): commits never copy the WAL into the big file on this thread;
+// the caller runs checkpoints off the main thread (otterService checkpointOffThread). In WAL mode
+// synchronous=NORMAL keeps every commit atomic and durable up to the last checkpoint-or-fsync; a power loss
+// can lose only the last transactions, which the next reconcile writes again.
+export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = false, now = () => Date.now() } = {}) {
   if (readOnly && (!filePath || !existsSync(filePath))) return emptyOtterIndex('missing')
   if (!readOnly) mkdirSync(path.dirname(filePath), { recursive: true })
   let db
@@ -129,6 +133,10 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       if (schema?.value !== OTTER_INDEX_SCHEMA) { db.close(); return emptyOtterIndex('invalid') }
     } else {
       db.exec('PRAGMA journal_mode = WAL')
+      db.exec('PRAGMA synchronous = NORMAL')
+      // When a writer restarts the WAL from its start, the file is cut back to this size.
+      db.exec('PRAGMA journal_size_limit = 67108864')
+      if (manualCheckpoint) db.exec('PRAGMA wal_autocheckpoint = 0')
       db.exec(SCHEMA)
       db.prepare("INSERT INTO meta (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_INDEX_SCHEMA)
       const schema = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
@@ -166,7 +174,14 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   // Counts committed write transactions, so a recompute spread over several ticks can tell that rows changed
   // under it.
   let writeSeq = 0
+  // True while replacePaperSteps holds its transaction open between steps. Reads on this connection would see
+  // the half-written paper then, so the service reads from a read-only connection meanwhile (writeOpen()).
+  let stepsOpen = false
+  // Set while replacePaperSteps itself recomputes inside its transaction.
+  let stepsRecompute = false
+  const writeOpenError = () => Object.assign(new Error('otter index is writing a paper'), { code: 'OTTER_WRITE_OPEN', status: 503 })
   const transaction = action => {
+    if (stepsOpen) throw writeOpenError()
     db.exec('BEGIN IMMEDIATE')
     try {
       const result = action()
@@ -280,6 +295,8 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       for (const entryId of ids) applyPlan(entryId, runPlan(entryId))
       if (ids.length) bump()
     }
+    // Inside replacePaper's own transaction; any other caller waits for that write's last step.
+    if (stepsOpen && !stepsRecompute) throw writeOpenError()
     if (db.isTransaction) write()
     else transaction(write)
     return ids.length
@@ -368,10 +385,27 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 
   // Replace one paper's whole index (blocks, occurrences, strays) in one transaction, apply saved
   // sense annotations by anchor, then recompute every entry the old or new rows touch.
-  function replacePaper(paper, blocks, rows, strays = [], { recompute = true } = {}) {
-    return transaction(() => {
+  function replacePaper(paper, blocks, rows, strays = [], options = {}) {
+    const steps = replacePaperSteps(paper, blocks, rows, strays, options)
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+    }
+  }
+
+  // The same write, yielding every WRITE_STEP_ROWS rows inside one transaction, so the caller can give the event
+  // loop back between steps (indexPaperSliced). The transaction commits after the last step; a generator that is
+  // abandoned (return/throw) or fails rolls it back, so readers only ever see the whole paper or none of it.
+  function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true } = {}) {
+    if (stepsOpen) throw writeOpenError()
+    db.exec('BEGIN IMMEDIATE')
+    stepsOpen = true
+    let committed = false
+    let since = 0
+    const tick = () => ++since >= WRITE_STEP_ROWS ? (since = 0, true) : false
+    try {
       const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
-      deletePaperRows(paper.paperId)
+      yield* deletePaperRowsSteps(paper.paperId)
       q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
           matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'indexed', NULL)
         ON CONFLICT(paper_id) DO UPDATE SET version_name = excluded.version_name,
@@ -390,6 +424,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
           block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
           block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
           block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null)
+        if (tick()) yield
       }
       // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
       const positions = Map.groupBy(rows, row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end]))
@@ -410,6 +445,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
             row.sentenceStart, row.start, row.end, row.surface, row.entryId, annotation?.sense_id ?? null,
             annotation?.source ?? null, roleOf(block.blockKind), Number(ambiguous && settled < 0), candidateGroup,
             row.parts ? JSON.stringify(row.parts) : null)
+          if (tick()) yield
         }
       }
       const insertStray = q(`INSERT INTO stray_word (paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface,
@@ -417,16 +453,26 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       for (const stray of strays) {
         insertStray.run(paper.paperId, stray.blockKey, stray.sentence, stray.sentenceStart, stray.start, stray.end,
           stray.surface, stray.fold, stray.lemma ?? null)
+        if (tick()) yield
       }
       const after = new Set(rows.map(row => row.entryId))
       const touched = [...new Set([...before, ...after])]
-      if (recompute) recomputeStats(touched)
-      else markDirty(touched)
+      if (recompute) {
+        stepsRecompute = true
+        try { recomputeStats(touched) } finally { stepsRecompute = false }
+      } else markDirty(touched)
       setMeta('last_indexed_at', new Date(now()).toISOString())
       bump()
-      return { touched: touched.length,
+      const result = { touched: touched.length,
         occurrences: q('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(paper.paperId).n }
-    })
+      db.exec('COMMIT')
+      committed = true
+      writeSeq++
+      return result
+    } finally {
+      stepsOpen = false
+      if (!committed) db.exec('ROLLBACK')
+    }
   }
 
   // Entries whose counts still need recomputing, written in the same transaction as the row
@@ -440,9 +486,15 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   const dirtyEntryIds = () => q('SELECT entry_id FROM stat_dirty').all().map(row => row.entry_id)
 
   function deletePaperRows(paperId) {
-    q('DELETE FROM occurrence WHERE paper_id = ?').run(paperId)
-    q('DELETE FROM block WHERE paper_id = ?').run(paperId)
-    q('DELETE FROM stray_word WHERE paper_id = ?').run(paperId)
+    for (const _ of deletePaperRowsSteps(paperId)) { /* drain */ }
+  }
+  // Deletes WRITE_STEP_ROWS rows at a time, yielding between them (inside the caller's transaction).
+  function* deletePaperRowsSteps(paperId) {
+    for (const table of ['occurrence', 'block', 'stray_word']) {
+      const del = q(`DELETE FROM ${table} WHERE rowid IN (SELECT rowid FROM ${table} WHERE paper_id = ? LIMIT ${WRITE_STEP_ROWS})`)
+      while (Number(del.run(paperId).changes) === WRITE_STEP_ROWS) yield
+      yield
+    }
   }
 
   function removePaper(paperId, { recompute = true } = {}) {
@@ -530,14 +582,24 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   }
 
   function syncEntries(entries) {
+    for (const _ of syncEntriesSteps(entries)) { /* drain */ }
+  }
+  // One transaction per WRITE_STEP_ROWS entries, yielding between them; the digest is written last.
+  function* syncEntriesSteps(entries) {
     const version = [...entries.values()].map(entry => `${entry.entryId}@${entry.version ?? 0}`).sort().join('|')
+    const upsert = q(`INSERT INTO entry (entry_id, kind, headword, lists_json, out_of_syllabus, data_version)
+      VALUES (?, ?, ?, ?, 0, ?) ON CONFLICT(entry_id) DO UPDATE SET kind = excluded.kind, headword = excluded.headword,
+      lists_json = excluded.lists_json, data_version = excluded.data_version`)
+    const all = [...entries.values()]
+    for (let at = 0; at < all.length; at += WRITE_STEP_ROWS) {
+      transaction(() => {
+        for (const entry of all.slice(at, at + WRITE_STEP_ROWS)) {
+          upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(entry.lists ?? []), String(entry.version ?? 0))
+        }
+      })
+      yield
+    }
     transaction(() => {
-      const upsert = q(`INSERT INTO entry (entry_id, kind, headword, lists_json, out_of_syllabus, data_version)
-        VALUES (?, ?, ?, ?, 0, ?) ON CONFLICT(entry_id) DO UPDATE SET kind = excluded.kind, headword = excluded.headword,
-        lists_json = excluded.lists_json, data_version = excluded.data_version`)
-      for (const entry of entries.values()) {
-        upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(entry.lists ?? []), String(entry.version ?? 0))
-      }
       for (const { entry_id: id } of q('SELECT entry_id FROM entry').all()) {
         if (!entries.has(id)) q('DELETE FROM entry WHERE entry_id = ?').run(id)
       }
@@ -781,8 +843,8 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, removePaper, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, writeSenseAnnotations,
-    syncEntries, indexedPapers, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, writeSenseAnnotations,
+    syncEntries, syncEntriesSteps, indexedPapers, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
     indexesBuilt() { listsReadyCache = null },
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
     close() { db.close() },
@@ -821,6 +883,8 @@ const LIST_INDEXES = [
   'CREATE INDEX IF NOT EXISTS occurrence_block ON occurrence (paper_id, block_key, sentence)',
 ]
 // Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
+// Rows one step of replacePaperSteps writes or deletes before it yields.
+const WRITE_STEP_ROWS = 250
 const RECOMPUTE_PAGE_ROWS = 500
 // Changed flags written per transaction (about 5 ms there).
 const FLAG_WRITE_ROWS = 500

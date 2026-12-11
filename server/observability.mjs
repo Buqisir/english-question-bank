@@ -23,6 +23,9 @@ const requestStore = new AsyncLocalStorage()
 const inflight = new Map() // id -> { method, route, startedAt }
 const recentlyFinished = [] // [{ id, method, route, endedAt }] newest last, for stall attribution
 const RECENT_FINISHED_MAX = 32
+// Background work (not a request) that runs on the event loop, named for stall attribution: `${task}:${stage}`.
+const backgroundStages = new Map() // token -> { stage, startedAt }
+const recentBackground = [] // [{ stage, endedAt }] newest last
 
 let writeLine = (stream, line) => stream.write(`${line}\n`)
 // Event lines (logEvent) go to stdout only in the API server process, which
@@ -240,31 +243,49 @@ export function inflightRequests() {
   }))
 }
 
+/**
+ * Marks background work as running until the returned function is called, so a `loop-stall` line can
+ * name it (`background` while it runs, `backgroundEndedDuringStall` when it blocked and then ended).
+ */
+export function enterBackgroundStage(stage) {
+  const token = Symbol(stage)
+  backgroundStages.set(token, { stage, startedAt: performance.now() })
+  return () => {
+    if (!backgroundStages.delete(token)) return
+    recentBackground.push({ stage, endedAt: performance.now() })
+    if (recentBackground.length > RECENT_FINISHED_MAX) recentBackground.shift()
+  }
+}
+
 export function inflightCount() {
   return inflight.size
 }
 
 /**
- * Logs a `loop-stall` line whenever a timer fires more than `thresholdMs` late,
+ * Logs a `loop-stall` line whenever a timer fires more than `logThresholdMs` (default `thresholdMs`) late,
  * naming the requests in flight then and those that finished during the stall
  * (a synchronous handler that blocked and then answered is in the latter).
  * Also logs a `loop-delay` summary from perf_hooks.monitorEventLoopDelay once
  * per `summaryMs` when its max went over the threshold.
  */
-export function startEventLoopMonitor({ thresholdMs = 200, intervalMs = 100, summaryMs = 60_000 } = {}) {
+export function startEventLoopMonitor({ thresholdMs = 200, logThresholdMs = thresholdMs, intervalMs = 100, summaryMs = 60_000 } = {}) {
   let expected = performance.now() + intervalMs
   const tick = setInterval(() => {
     const now = performance.now()
     const lateMs = now - expected
     expected = now + intervalMs
-    if (lateMs < thresholdMs) return
+    if (lateMs < Math.min(thresholdMs, logThresholdMs)) return
     const since = now - lateMs - intervalMs
-    notify(stallListeners, { ms: Math.round(lateMs) })
+    // Listeners (the alert watcher) count stalls from thresholdMs; the log line starts at logThresholdMs.
+    if (lateMs >= thresholdMs) notify(stallListeners, { ms: Math.round(lateMs) })
+    if (lateMs < logThresholdMs) return
     logEvent('loop-stall', {
       ms: Math.round(lateMs),
       inflight: inflightRequests(),
       finishedDuringStall: recentlyFinished.filter(entry => entry.endedAt >= since)
         .map(entry => ({ reqId: entry.id, method: entry.method, route: entry.route })),
+      background: [...backgroundStages.values()].map(entry => ({ stage: entry.stage, ageMs: Math.round(now - entry.startedAt) })),
+      backgroundEndedDuringStall: [...new Set(recentBackground.filter(entry => entry.endedAt >= since).map(entry => entry.stage))],
     })
   }, intervalMs)
   tick.unref()
