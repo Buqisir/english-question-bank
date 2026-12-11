@@ -121,6 +121,13 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     assert.notEqual(index.meta('stray_classifier_version'), 'stray-0')
     assert.equal(index.meta('stray_relemma_cursor'), null)
     assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'arrangement'])
+    // 补完记下「没有空原形」，之后不再扫；建卷写进空原形时才再查（那时会设上标记）。
+    assert.equal(index.meta('stray_lemmas_missing'), '0')
+    insert.run(70, 77, 'Revenues', 'revenues', null)
+    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 }, 'no scan while the mark says nothing is missing')
+    index.setMeta('stray_lemmas_missing', '1')
+    assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 1 })
+    assert.equal(index.meta('stray_lemmas_missing'), '0')
     // 服务端用的异步版本和同步版本给出同样的原形。
     const lemmatizeAsync = await createStrayLemmatizerAsync(readMatchEntries(rootDir))
     for (const fold of ['solitudes', 'strokes', 'arranged', 'revenue', 'happily']) assert.equal(lemmatizeAsync(fold), lemmatize(fold))

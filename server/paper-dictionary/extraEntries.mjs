@@ -142,13 +142,36 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
       db.prepare("DELETE FROM meta WHERE key = 'stray_relemma_cursor'").run()
     })
   }
-  const pick = db.prepare('SELECT DISTINCT fold FROM stray_word WHERE lemma IS NULL LIMIT ?')
+  // Strays get their lemma when a paper is indexed; papers written without one set stray_lemmas_missing. A file
+  // that never had the mark is walked once, a batch of rows per step (a single scan for missing lemmas held
+  // production's event loop for over a second).
+  const missing = index.meta('stray_lemmas_missing')
+  if (missing === '0') return { filled }
+  const folds = []
+  if (missing === '1') {
+    folds.push(...db.prepare('SELECT DISTINCT fold FROM stray_word WHERE lemma IS NULL LIMIT ?').all(limit).map(row => row.fold))
+  } else {
+    const batch = db.prepare('SELECT fold, lemma FROM stray_word WHERE fold > ? ORDER BY fold, lemma IS NULL DESC LIMIT 2000')
+    let after = ''
+    for (;;) {
+      const rows = batch.all(after)
+      if (!rows.length) break
+      for (const row of rows) if (row.lemma === null && folds.at(-1) !== row.fold) folds.push(row.fold)
+      // Rows of one fold may straddle two batches: continue after the last whole fold. A fold's rows without a
+      // lemma come first, so a fold longer than a batch is still seen.
+      const last = rows.at(-1).fold
+      after = rows.length < 2000 || rows[0].fold === last ? last : rows.findLast(row => row.fold !== last).fold
+      if (rows.length < 2000) break
+      if (folds.length >= limit) break
+      yield
+    }
+  }
   const update = db.prepare('UPDATE stray_word SET lemma = ? WHERE fold = ? AND lemma IS NULL')
-  const folds = pick.all(limit).map(row => row.fold)
-  for (let at = 0; at < folds.length; at += STEP_FOLDS) {
+  const chosen = [...new Set(folds)].slice(0, limit)
+  for (let at = 0; at < chosen.length; at += STEP_FOLDS) {
     filled += inTransaction(db, () => {
       let changes = 0
-      for (const fold of folds.slice(at, at + STEP_FOLDS)) {
+      for (const fold of chosen.slice(at, at + STEP_FOLDS)) {
         const lemma = lemmatize(fold)
         if (lemma) changes += Number(update.run(lemma, fold).changes)
       }
@@ -156,6 +179,9 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
     })
     yield
   }
+  // Every fold seen got its lemma (or has none to get): nothing to look for until a paper sets the mark again.
+  // Only if no paper set the mark again between the steps above.
+  if (chosen.length < limit && index.meta('stray_lemmas_missing') === missing) index.setMeta('stray_lemmas_missing', '0')
   return { filled }
 }
 

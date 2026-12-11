@@ -466,6 +466,20 @@ try {
   // Rewriting a paper deletes its old rows in steps too and ends with the same rows.
   const again = migrated.replacePaper(stepMeta, stepRows.blocks, stepRows.rows, stepRows.strays, { recompute: false })
   assert.equal(again.occurrences, written.value.occurrences)
+  // Withdrawing a paper deletes its rows in steps inside one transaction too; abandoning it rolls back.
+  const removing = migrated.replacePaper(stepMeta, stepRows.blocks, stepRows.rows, stepRows.strays, { recompute: false })
+  const abandonedRemoval = migrated.removePaperSteps('paper-gaokao-2025-steps', { recompute: false })
+  abandonedRemoval.next()
+  abandonedRemoval.next()
+  assert.equal(migrated.writeOpen(), true)
+  abandonedRemoval.return()
+  assert.equal(others(), removing.occurrences, 'an abandoned withdrawal leaves the paper')
+  let removalSteps = 0
+  const removal = migrated.removePaperSteps('paper-gaokao-2025-steps', { recompute: false })
+  for (let step = removal.next(); !step.done; step = removal.next()) removalSteps++
+  assert(removalSteps > 1)
+  assert.equal(others(), 0)
+  assert(!migrated.indexedPapers().has('paper-gaokao-2025-steps'))
   // An error between steps rolls the write back before markPaperFailed records the failure.
   await assert.rejects(indexPaperSliced(migrated, paperFor('paper-gaokao-2025-fails'), { ...options, sliceMs: 0,
     pause: async () => { if (migrated.writeOpen()) throw new Error('pause failed') } }), /pause failed/)

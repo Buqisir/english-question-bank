@@ -348,7 +348,7 @@ export function createOtterIndexService({
     }
     // Catch up on counts a restart or an error left behind.
     await recomputeInChunks(target, target.dirtyEntryIds())
-    for (const paperId of removed) syncStep('remove-paper', () => target.removePaper(paperId, { recompute: false }))
+    for (const paperId of removed) await sliced('remove-paper', target.removePaperSteps(paperId, { recompute: false }))
     const todo = refs.filter(ref => {
       if (only && !only.has(ref.paper_id)) return false
       const have = indexed.get(ref.paper_id)
