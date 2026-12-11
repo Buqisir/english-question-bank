@@ -47,6 +47,11 @@ const dbPath = path.join(root, 'review.sqlite')
 const filesRoot = path.join(root, 'files')
 const rendererBuildId = 'fixture-original-renderer'
 const mb = value => (value / 1048576).toFixed(1)
+// CPU milliseconds used by this (main) thread only; worker threads are not counted.
+const mainThreadCpu = () => {
+  const { user, system } = process.threadCpuUsage()
+  return (user + system) / 1000
+}
 const retained = () => {
   globalThis.gc?.(); globalThis.gc?.()
   const { heapUsed, external } = process.memoryUsage()
@@ -74,10 +79,14 @@ try {
   const oldLoop = monitorEventLoopDelay({ resolution: 5 })
   oldLoop.enable()
   const oldBase = retained()
+  const oldCpu = new Map()
   for (const paperId of ids) {
     // Yield so the histogram samples between papers, like separate requests.
     await new Promise(resolve => setImmediate(resolve))
-    expected.set(paperId, JSON.stringify(publicPaperReviewDetail(oldStore, paperId)))
+    const cpu = mainThreadCpu()
+    const detail = publicPaperReviewDetail(oldStore, paperId)
+    oldCpu.set(paperId, mainThreadCpu() - cpu)
+    expected.set(paperId, JSON.stringify(detail))
   }
   await new Promise(resolve => setTimeout(resolve, 20))
   oldLoop.disable()
@@ -108,10 +117,13 @@ try {
   const newLoop = monitorEventLoopDelay({ resolution: 5 })
   newLoop.enable()
   const newBase = retained()
+  const newCpu = new Map()
   for (const paperId of ids) {
     const started = performance.now()
+    const cpu = mainThreadCpu()
     const response = await fetch(`${base}/api/import-reviews/papers/${paperId}`)
     const body = await response.text()
+    newCpu.set(paperId, mainThreadCpu() - cpu)
     assert.equal(response.status, 200, body.slice(0, 300))
     const parsed = JSON.parse(body)
     assert.equal(parsed.currentPublication, null)
@@ -127,7 +139,19 @@ try {
   const ms = value => (value / 1e6).toFixed(0)
   console.log(`old in-process: event loop max ${ms(oldLoop.max)} ms, retained +${mb(oldGrowth)} MB for ${count} papers`)
   console.log(`new worker:     event loop max ${ms(newLoop.max)} ms, retained +${mb(newGrowth)} MB for ${count} papers`)
-  assert.ok(newLoop.max < oldLoop.max, 'worker-backed detail blocks the event loop less than the in-process build')
+  const cpuMs = values => [...values].map(value => value.toFixed(0)).join('/')
+  console.log(`main-thread CPU per paper: in-process build ${cpuMs(oldCpu.values())} ms, worker route ${cpuMs(newCpu.values())} ms`)
+  // BUB-486: compare the main thread's own CPU time, not event-loop wall-clock gaps. On a busy CI
+  // runner the OS deschedules the whole process for hundreds of ms, which a loop-delay histogram
+  // reads as "blocked" (12-08 1702 vs 337 ms; 12-11 206b52a2 539 vs 263 ms, 30ea58c48, 2a057c06
+  // 378 vs 196 ms; every rerun green). Thread CPU time only counts work this thread actually ran.
+  // Per paper, so one profile branch falling back to an in-process build still fails: that
+  // paper's route CPU then matches or exceeds its own in-process build (measured 1.15x); the
+  // healthy route measures 0.2-0.45x, the first paper highest because it also starts the worker.
+  for (const paperId of ids) {
+    assert.ok(newCpu.get(paperId) < oldCpu.get(paperId) * 0.75,
+      `${paperId}: worker-backed detail spends less main-thread CPU than the in-process build (${newCpu.get(paperId).toFixed(0)} vs ${oldCpu.get(paperId).toFixed(0)} ms)`)
+  }
 
   // Warm repeat uses the detail view cache and still re-checks stored files.
   const warm = await fetch(`${base}/api/import-reviews/papers/${ids[0]}`)

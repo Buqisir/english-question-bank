@@ -250,8 +250,17 @@ try {
   assert(commitTicks > 0)
   console.log(JSON.stringify({ check: 'compatibility-commit-event-loop', maxCommitDelayMs, commitTicks,
     phases: commitRead.phases }))
-  assert(maxCommitDelayMs < 50, `commit event loop delay ${maxCommitDelayMs.toFixed(2)}ms must be below 50ms`)
-  pass('asynchronous commit keeps maximum main-thread event loop delay below 50ms')
+  // BUB-486: gate on the main thread's own CPU time in each probe window (entry and each worker
+  // event, up to the next 2 ms timer), not on wall-clock timer delay. A busy CI runner deschedules
+  // the process and the timer then fires hundreds of ms late with no work done here (12-07 322 ms,
+  // 12-09 127.61 ms; both reruns green). Thread CPU only counts work this thread ran, so a
+  // synchronous commit step still fails it. Trade-off: a synchronous wait that burns no CPU (SQLite
+  // lock wait under busy_timeout, slow fsync, spawnSync) is now caught only above the loose
+  // 1000 ms wall-clock bound; this single-process fixture has no competing writer.
+  const maxCommitCpuMs = commitRead.maxThreadCpuMs
+  assert(maxCommitCpuMs < 50, `commit main-thread CPU per probe window ${maxCommitCpuMs.toFixed(2)}ms must be below 50ms`)
+  assert(maxCommitDelayMs < 1000, `commit event loop delay ${maxCommitDelayMs.toFixed(2)}ms must be below 1000ms`)
+  pass('asynchronous commit keeps each main-thread probe window below 50ms of CPU')
   const overlappingCommit = await second.commit(b, resultB)
   assert.equal(overlappingCommit.committed, true)
   assert.equal(overlappingCommit.appended, false,
