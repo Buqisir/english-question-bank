@@ -177,7 +177,7 @@ try {
       if (index % 50 === 0) await yieldFor(1)
     }
     await yieldFor(200)
-    assert.ok((await provider.ready()).targetBuildId)
+    assert.equal((await provider.ready()).targetBuildId, computeReviewBuildIdentity().targetBuildId)
   })
   await check('a file edited in a directory created after start still changes the watched target', async () => {
     const provider = reviewBuildIdentityProvider({ production: false })
@@ -197,6 +197,27 @@ try {
     } finally { rmSync(path.join(release, 'server', 'watch-probe'), { recursive: true, force: true }) }
     await yieldFor(100)
     assert.equal((await provider.ready()).targetBuildId, before, 'removing it restores the identity')
+  })
+  await check('a directory deleted and recreated under the same name is still watched', async () => {
+    const provider = reviewBuildIdentityProvider({ production: false })
+    const before = (await provider.ready()).targetBuildId
+    const probe = path.join(release, 'server', 'watch-recreate')
+    try {
+      mkdirSync(probe, { recursive: true })
+      writeFileSync(path.join(probe, 'rule.json'), '{"v":1}')
+      await yieldFor(100)
+      await provider.ready()
+      rmSync(probe, { recursive: true, force: true })
+      mkdirSync(probe)
+      await yieldFor(100)
+      await provider.ready()
+      writeFileSync(path.join(probe, 'rule.json'), '{"v":2}')
+      await yieldFor(100)
+      assert.equal((await provider.ready()).targetBuildId, computeReviewBuildIdentity().targetBuildId,
+        'the cached identity matches a fresh computation after the edit')
+    } finally { rmSync(probe, { recursive: true, force: true }) }
+    await yieldFor(100)
+    assert.equal((await provider.ready()).targetBuildId, before)
   })
   await check('the watched target costs one inotify watch per covered directory, not one per file', async () => {
     const { readdirSync: list, readFileSync: read } = await import('node:fs')

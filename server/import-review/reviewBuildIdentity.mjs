@@ -166,8 +166,9 @@ export function computeReviewBuildIdentity(options = {}) {
     for (const entry of graphEntries) visit(path.join(releaseRoot, entry))
     // BUB-486: an entry that vanishes while the covered trees are walked (a concurrent verifier's
     // temp directory) is simply not part of this identity. In dev its removal is a watched event
-    // that bumps the generation, so this result is discarded and recomputed; a deployed release
-    // does not change under itself. Graph imports stay strict: a missing module still fails.
+    // that bumps the generation, so this result is discarded and recomputed. Production has no
+    // watcher, so this also relaxes it: a deploy in place during the walk drops the vanished
+    // entry instead of failing (that tree is mixed either way; releases are not changed in place). Graph imports stay strict: a missing module still fails.
     const vanished = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR'
     function data(directory, nested = false) {
       let items
@@ -410,6 +411,9 @@ export function reviewBuildIdentityProvider(options = {}) {
         let stats
         try { stats = lstatSync(absolute) } catch { /* removed */ }
         if (stats?.isDirectory()) {
+          // A directory removed and recreated under the same name (rm + mkdir, git checkout)
+          // leaves the old watch silently attached to the deleted inode: replace it.
+          unwatch(absolute)
           if (inRecursiveRoot(absolute)) watchDirectory(absolute, true)
           else watchAll() // a covered root or a graph directory came back
         } else {
