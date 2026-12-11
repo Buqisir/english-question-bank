@@ -1,6 +1,6 @@
 // 听写单播放器（BUB-483）：提示音 → 句子放 N 遍（遍与遍之间停一下）→ 留写的时间 → 下一句。
 // 音频是服务器剪好的一条：每句只剪第一遍，句前垫 0.5 s 静音；第二遍由这里再放一次。
-// 苹果设备起播提前量用 sentenceLeadSeconds()（精听播放器同一个值），提前的那一点落在垫的静音里。
+// 苹果设备起播提前量用 sentenceLeadSeconds(audio)（精听播放器同一个值，按音轨取：MP3 0.2 s、AAC 0.17 s），提前的那一点落在垫的静音里。
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { sentenceLeadSeconds } from '../paper-browse/sentencePlayback'
 import type { DictationPlayItem } from './api'
@@ -301,7 +301,7 @@ export class DictationRunner {
       audio.addEventListener('ended', onEnded)
       // rAF 在后台或节流时会停，timeupdate 兜底（约 4 次/秒，多放的一点落在下一句前垫的静音里）。
       audio.addEventListener('timeupdate', check)
-      audio.currentTime = Math.max(0, start - Math.min(sentenceLeadSeconds(), PAD_SECONDS))
+      audio.currentTime = Math.max(0, start - Math.min(sentenceLeadSeconds(audio), PAD_SECONDS))
       audio.playbackRate = this.settings.rate
       audio.muted = false
       frame = window.requestAnimationFrame(watch)
