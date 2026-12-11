@@ -19,7 +19,7 @@ import {
 } from './openmaic/history.ts'
 import type { DeckEditorSelection, DeckEditorTransaction } from './openmaic/DeckEditorCanvas.tsx'
 import { writeSavedDeck } from './deckLocalStore.ts'
-import { deckMeasure } from './deckRecipe.ts'
+import { deckMeasure, deckQrImage } from './deckRecipe.ts'
 import { exportAndDownloadDeck } from './deckExport.ts'
 import { DeckSlideshow } from './DeckSlideshow.tsx'
 import '../../shared-ui/selection.css'
@@ -153,11 +153,14 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
     selectPage(work[0].key)
   }, [currentKey, selectPage])
 
-  const addKind = (kind: DeckPageKind) => {
+  const addKind = async (kind: DeckPageKind) => {
     setAddOpen(false)
     if (kind === 'text') insertAfterCurrent([createTextPage()])
     else if (kind === 'blank') insertAfterCurrent([createBlankPage()])
-    else insertAfterCurrent(generatePagesOfKind(source, kind, { measure: deckMeasure() }))
+    else {
+      const qrImage = kind === 'qr' ? await deckQrImage(source) : null
+      insertAfterCurrent(generatePagesOfKind(source, kind, { measure: deckMeasure(), qrImage }))
+    }
   }
 
   const move = (delta: -1 | 1) => setPages(all => {
@@ -189,11 +192,12 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
     })
   }
 
-  const regenerate = (key: string) => {
+  const regenerate = async (key: string) => {
     const at = pages.findIndex(page => page.key === key)
     if (at < 0) return
     const before = pages[at]
-    const fresh = regenerateDeckPage(source, toDeckPage(before), { measure: deckMeasure() })
+    const qrImage = before.meta.kind === 'qr' ? await deckQrImage(source) : null
+    const fresh = regenerateDeckPage(source, toDeckPage(before), { measure: deckMeasure(), qrImage })
     if (!fresh) { say('这一页在题库里已经没有对应的内容', 'error'); return }
     const after = { ...toWorkPage(fresh), key: before.key }
     setPages(all => all.map(page => page.key === key ? after : page))
@@ -350,7 +354,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
         <ul className="deck-add-list">
           {addOptions.map(option => (
             <li key={option.kind}>
-              <button type="button" className="deck-add-item" onClick={() => addKind(option.kind)} data-deck-add={option.kind}>
+              <button type="button" className="deck-add-item" onClick={() => void addKind(option.kind)} data-deck-add={option.kind}>
                 <span>{option.label}</span>
                 <span className="deck-add-count">{option.pageCount} 页</span>
               </button>
@@ -358,7 +362,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
           ))}
           {(['text', 'blank'] as const).map(kind => (
             <li key={kind}>
-              <button type="button" className="deck-add-item" onClick={() => addKind(kind)} data-deck-add={kind}>
+              <button type="button" className="deck-add-item" onClick={() => void addKind(kind)} data-deck-add={kind}>
                 <span>{DECK_PAGE_KIND_LABELS[kind]}</span>
               </button>
             </li>
@@ -379,7 +383,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
           onClick: () => {
             if (!pending) return
             if (pending.kind === 'delete') removePage(pending.key)
-            else regenerate(pending.key)
+            else void regenerate(pending.key)
             setPending(null)
           },
         }}

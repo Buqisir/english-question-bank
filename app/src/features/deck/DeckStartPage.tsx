@@ -10,12 +10,13 @@ import { deckMeasure } from './deckRecipe.ts'
 
 export type DeckStartPageProps = {
   source: DeckSource
-  onGenerate: (kinds: DeckPageKind[]) => void
+  onGenerate: (kinds: DeckPageKind[]) => Promise<void>
   onBlank: () => void
 }
 
 export function DeckStartPage({ source, onGenerate, onBlank }: DeckStartPageProps) {
   const options = useMemo(() => deckPageKindOptions(source, { measure: deckMeasure() }), [source])
+  const [generating, setGenerating] = useState(false)
   const [selected, setSelected] = useState<ReadonlySet<DeckPageKind>>(
     () => new Set(options.filter(option => option.defaultSelected).map(option => option.kind)),
   )
@@ -58,7 +59,10 @@ export function DeckStartPage({ source, onGenerate, onBlank }: DeckStartPageProp
         </fieldset>
       </Surface>
       <div className="deck-start-actions">
-        <Button tone="primary" size="lg" disabled={pageCount === 0} onClick={() => onGenerate(chosen.map(option => option.kind))}>
+        <Button tone="primary" size="lg" disabled={pageCount === 0} busy={generating} onClick={() => {
+          setGenerating(true)
+          onGenerate(chosen.map(option => option.kind)).catch(() => setGenerating(false))
+        }}>
           {`生成 ${pageCount} 页课件`}
         </Button>
         <Button tone="quiet" size="lg" onClick={onBlank}>从空白开始</Button>
