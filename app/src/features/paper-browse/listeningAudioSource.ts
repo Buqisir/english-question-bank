@@ -10,6 +10,7 @@
  *   所以整卷播放条的「⋯」里有手动开关）。题本页、今日听力、伴听连播只读 prefersSaveData()。
  */
 import { useSyncExternalStore } from 'react'
+import { apiFetch, apiPath } from '../../services/httpClient.ts'
 
 export type ListeningRendition = {
   id: string
@@ -99,8 +100,8 @@ export function noteOpusFailure(element: HTMLAudioElement): boolean {
   // 2 = 网络断了：这次换回 MP3，但不记会话标记（Opus 本身能放，别让其它播放器跟着换）。
   if (code !== 2 && !sessionFlag(FAILED_KEY)) {
     try { globalThis.sessionStorage?.setItem(FAILED_KEY, '1') } catch { /* 存不了就每次都先试 Opus，不影响播放 */ }
-    void fetch('/api/listening-renditions/fallback', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', keepalive: true,
+    void apiFetch(apiPath('/api/listening-renditions/fallback'), {
+      method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ rendition: 'opus24', mediaError: code }),
     }).catch(() => {})
   }
