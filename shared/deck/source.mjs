@@ -5,6 +5,10 @@ import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
 // 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
 import { PARAGRAPH_TOKEN, passageSentences, sentenceOfWords } from '../../server/paper-import-ai/readingLocate.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
+import { deckGroupKind } from './groupKind.mjs'
+
+// 页面请从 ./groupKind.mjs 引 deckGroupKind；这里转出只为兼容。
+export { deckGroupKind }
 
 // 讲评文件：阅读 analyses/reading-choice-analysis-v1.json；语法 analyses/grammar-fill-analysis-v1.json，
 // 文件名是 v1，内容的 schemaVersion 已是 v2（两版字段相同的部分才用）。
@@ -79,14 +83,6 @@ function markedRuns(paragraph, nodesById) {
 function canonicalNodes(canonicalGroup) {
   const paragraphs = Array.isArray(canonicalGroup?.paragraphs) ? canonicalGroup.paragraphs : []
   return new Map(paragraphs.filter(entry => typeof entry?.paragraphId === 'string').map(entry => [entry.paragraphId, entry.nodes]))
-}
-
-export function deckGroupKind(asset, groupId) {
-  const group = asset?.content?.groups?.[groupId]
-  if (!group) return null
-  if (group.groupType === 'reading') return 'reading'
-  if (group.groupType === 'grammarFill') return 'grammar-fill'
-  return null
 }
 
 const SECTION = /^reading\s+([a-d])$/iu
