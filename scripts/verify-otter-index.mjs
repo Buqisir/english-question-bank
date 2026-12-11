@@ -17,6 +17,7 @@ import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, groupType
 import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
 import { buildIndexesOffThread, checkpointOffThread, createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { healthConditions } from '../server/observability.mjs'
 
 {
   // Textbook bold words (textbookLists) are indexed like curriculum words; other unlisted words only serve lookup.
@@ -48,6 +49,15 @@ import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
   assert(matcherYields > 10, 'the index matcher is built in steps')
   const sample = { raw: 'He addressed the framework of the frameworks carefully.', groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: 'h' }
   assert.deepEqual(built.value('paper-x', sample), createIndexMatcher(real)('paper-x', sample))
+  // A whole article merged into one block still yields after each sentence while it is matched.
+  const merged = { ...sample, raw: Array.from({ length: 60 }, (_, i) => `He addressed framework ${i} carefully.`).join(' ') }
+  const blockSteps = built.value.steps('paper-x', merged)
+  let sentenceYields = 0
+  let matchedBlock = blockSteps.next()
+  for (; !matchedBlock.done; matchedBlock = blockSteps.next()) sentenceYields++
+  assert(sentenceYields >= 60, `one yield per sentence (${sentenceYields})`)
+  assert.deepEqual(matchedBlock.value, built.value('paper-x', merged))
+  assert.deepEqual(matchedBlock.value.strays, built.value('paper-x', merged).strays)
   console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
 }
 
@@ -570,8 +580,10 @@ try {
   assert(walLines.some(line => /^\[otter-index\] wal [\d.]+ MB, checkpoint \d+\/\d+ frames/u.test(line)), walLines.join('\n'))
   assert(walLines.some(line => line.startsWith('WARN [otter-index] ALERT otter WAL: WAL')), 'a WAL past the limit gets an alert line')
   assert(walLines.some(line => /TRUNCATE checkpoint .* busy 0/u.test(line)), walLines.join('\n'))
+  assert.match(healthConditions().find(item => item.key === 'otter-wal')?.text ?? '', /词典库 WAL/u, 'the alert watcher gets the WAL condition')
   assert.equal(statSync(`${serviceFile}-wal`, { throwIfNoEntry: false })?.size ?? 0, 0, 'the TRUNCATE checkpoint empties the WAL')
   walWatch.stop()
+  assert(!healthConditions().some(item => item.key === 'otter-wal'), 'stopping the service clears its condition')
   withEntries.stop()
   service.stop()
   console.log('ok otter index service: waits for backfill, follows soft publish, Owner publish and withdrawal')

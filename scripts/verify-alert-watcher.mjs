@@ -78,7 +78,7 @@ assert('A. disks de-duplicated by device, missing dirs skipped', JSON.stringify(
 
 // --- B. pure rules -------------------------------------------------------------
 const bucket = fields => ({ conflicts: 0, serverErrors: 0, loginFailures: 0, authDenied: 0, rateLimited: 0, stallMs: 0, stallMaxMs: 0, ...fields })
-const quiet = evaluateRules({ buckets: [bucket({ conflicts: 4, serverErrors: 9, stallMs: 59_000, stallMaxMs: 9_000 })], disks: [], thresholds: DEFAULT_THRESHOLDS })
+const quiet = evaluateRules({ buckets: [bucket({ conflicts: 4, serverErrors: 9, stallMs: 59_000, stallMaxMs: 999 })], disks: [], thresholds: DEFAULT_THRESHOLDS })
 assert('B. just below every line -> no breach', quiet.length === 0, JSON.stringify(quiet))
 const loud = evaluateRules({
   buckets: [bucket({ conflicts: 5, serverErrors: 10, loginFailures: 30, authDenied: 200, rateLimited: 50, stallMs: 60_000, stallMaxMs: 30_000 })],
@@ -90,6 +90,14 @@ assert('B. every rule fires at its line', JSON.stringify(loud.map(breach => brea
 loud.map(breach => breach.key).join(','))
 assert('B. urgency: disk >= 90%, full within 2 days, stall >= 30 s', ['disk:系统盘', 'disk-growth:试卷盘', 'stalls']
   .every(key => loud.find(breach => breach.key === key)?.urgent) && !loud.find(breach => breach.key === 'disk:试卷盘').urgent)
+{
+  const long = evaluateRules({ buckets: [bucket({ stallMs: 1_200, stallMaxMs: 1_200 })], disks: [], thresholds: DEFAULT_THRESHOLDS,
+    conditions: [{ key: 'otter-wal', text: '词典库 WAL 312 MB', urgent: false }] })
+  assert('B. one stall over 1 s and a component condition each fire (not urgent)', JSON.stringify(long.map(breach => [breach.key, breach.urgent]))
+    === JSON.stringify([['component:otter-wal', false], ['stall-long', false]]), JSON.stringify(long))
+  assert('B. stall-long is a notice, component conditions are incidents', long.find(breach => breach.key === 'stall-long').notice === true
+    && !long.find(breach => breach.key === 'component:otter-wal').notice)
+}
 assert('B. 15-minute windows ignore older buckets', evaluateRules({
   buckets: [bucket({ conflicts: 5 }), ...Array.from({ length: 15 }, () => bucket({}))], disks: [], thresholds: DEFAULT_THRESHOLDS,
 }).length === 0)
@@ -200,6 +208,38 @@ fetch.calls.length = 0
 await tick()
 assert('C. a breach whose delivery failed everywhere is sent again the next minute', fetch.calls.some(call => call.url.endsWith('/fail') && /系统盘已用 86%/.test(call.body)),
   JSON.stringify(fetch.calls))
+
+{
+  // One stall over 1 s: an ntfy notice (no incident), at most once per 2 h. A component condition opens an incident.
+  const { startEventLoopMonitor, setHealthCondition } = await import('../server/observability.mjs')
+  disk.state.usedGb = 40
+  for (let index = 0; index < 20; index += 1) await tick()
+  const stopMonitor = startEventLoopMonitor({ thresholdMs: 200, intervalMs: 20 })
+  await new Promise(resolve => setTimeout(resolve, 60))
+  const until = performance.now() + 1_100
+  while (performance.now() < until) { /* hold the event loop */ }
+  await new Promise(resolve => setTimeout(resolve, 60))
+  stopMonitor()
+  fetch.calls.length = 0
+  await tick()
+  const notices = fetch.calls.filter(call => call.url === 'https://ntfy.sh' && JSON.parse(call.body).title === 'EQB 提醒')
+  assert('C. a 1 s stall sends one ntfy notice and no /fail', notices.length === 1 && /卡了 1\.\d 秒/.test(JSON.parse(notices[0].body).message)
+    && !fetch.calls.some(call => call.url.endsWith('/fail')), JSON.stringify(fetch.calls))
+  fetch.calls.length = 0
+  for (let index = 0; index < 10; index += 1) await tick()
+  assert('C. the notice is not repeated and the heartbeat stays green', !fetch.calls.some(call => call.url === 'https://ntfy.sh')
+    && fetch.calls.some(call => call.url === HEARTBEAT), JSON.stringify(fetch.calls))
+  setHealthCondition('otter-wal', { text: '词典库 WAL：300 MB（线 256 MB）' })
+  fetch.calls.length = 0
+  await tick()
+  assert('C. a component condition opens an incident with its text', fetch.calls.some(call => call.url.endsWith('/fail') && /词典库 WAL/.test(call.body)),
+    JSON.stringify(fetch.calls))
+  setHealthCondition('otter-wal', null)
+  fetch.calls.length = 0
+  await tick()
+  assert('C. clearing it recovers', fetch.calls.some(call => call.url === 'https://ntfy.sh' && /component:otter-wal/.test(JSON.parse(call.body).message)),
+    JSON.stringify(fetch.calls))
+}
 
 const unsubscribe = (await import('../server/observability.mjs')).onRequestFinished(() => { throw new Error('listener boom') })
 lines.length = 0

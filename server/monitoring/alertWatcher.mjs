@@ -16,7 +16,7 @@
 // and are never logged.
 
 import { statSync, statfsSync } from 'node:fs'
-import { logError, logEvent, onLoopStall, onRequestFinished } from '../observability.mjs'
+import { healthConditions, logError, logEvent, onLoopStall, onRequestFinished } from '../observability.mjs'
 
 const MINUTE_MS = 60_000
 const BUCKETS = 60 // one per minute, the longest window is 15 min
@@ -33,6 +33,9 @@ export const DEFAULT_THRESHOLDS = Object.freeze({
   conflicts15m: 5,
   stallTotal5mMs: 60_000,
   stallSingleMs: 10_000,
+  // One stall this long within 5 minutes is reported on its own (not urgent): the loop-stall log line names the
+  // request or background stage that held the loop.
+  stallLongMs: 1_000,
   serverErrors5m: 10,
   loginFailures15m: 30,
   authDenied15m: 200,
@@ -149,10 +152,14 @@ function maxWindow(buckets, minutes, field) {
   return max
 }
 
-/** Pure rule evaluation, exported for verification. Returns breaches sorted by key. */
-export function evaluateRules({ buckets, disks, thresholds }) {
+/**
+ * Pure rule evaluation, exported for verification. Returns breaches sorted by key. `conditions` are problems a
+ * component reported itself (observability setHealthCondition), e.g. the dictionary index's WAL: each is a breach
+ * for as long as the component keeps it set.
+ */
+export function evaluateRules({ buckets, disks, thresholds, conditions = [] }) {
   const breaches = []
-  const add = (key, urgent, text) => breaches.push({ key, urgent, text })
+  const add = (key, urgent, text, notice = false) => breaches.push({ key, urgent, text, ...(notice ? { notice: true } : {}) })
   for (const disk of disks) {
     if (disk.usedPct >= thresholds.diskCritPct) add(`disk:${disk.label}`, true, `${disk.label}已用 ${disk.usedPct}%（紧急线 ${thresholds.diskCritPct}%），剩 ${disk.freeGb} GB`)
     else if (disk.usedPct >= thresholds.diskWarnPct) add(`disk:${disk.label}`, false, `${disk.label}已用 ${disk.usedPct}%（提醒线 ${thresholds.diskWarnPct}%），剩 ${disk.freeGb} GB`)
@@ -166,7 +173,11 @@ export function evaluateRules({ buckets, disks, thresholds }) {
   const stallMax = maxWindow(buckets, 5, 'stallMaxMs')
   if (stallTotal >= thresholds.stallTotal5mMs || stallMax >= thresholds.stallSingleMs) {
     add('stalls', stallMax >= 3 * thresholds.stallSingleMs, `5 分钟内主线程卡顿共 ${Math.round(stallTotal / 1000)} 秒，最长一次 ${Math.round(stallMax / 1000)} 秒`)
+  } else if (stallMax >= thresholds.stallLongMs) {
+    // A notice: one ntfy note at most every 2 hours, no Better Stack incident.
+    add('stall-long', false, `5 分钟内主线程有一次卡了 ${(stallMax / 1000).toFixed(1)} 秒（线 ${thresholds.stallLongMs / 1000} 秒，日志 loop-stall 写明当时在跑什么）`, true)
   }
+  for (const condition of conditions) add(`component:${condition.key}`, Boolean(condition.urgent), condition.text)
   const serverErrors = sumWindow(buckets, 5, 'serverErrors')
   if (serverErrors >= thresholds.serverErrors5m) add('server-errors', serverErrors >= 5 * thresholds.serverErrors5m, `5 分钟内 ${serverErrors} 个 5xx 响应（线 ${thresholds.serverErrors5m}）`)
   const loginFailures = sumWindow(buckets, 15, 'loginFailures')
@@ -223,6 +234,7 @@ export function startAlertWatcher({
   const buckets = [emptyBucket()]
   let lastDiskSampleAt = -Infinity
   let active = new Map() // key -> { urgent, text, notifiedAt }
+  const noticedAt = new Map() // notice rule key -> last note sent
   let running = false
 
   const current = () => buckets[buckets.length - 1]
@@ -265,9 +277,18 @@ export function startAlertWatcher({
         lastDiskSampleAt = at
       }
       const diskStatuses = [...diskHistory].filter(([, history]) => history.length).map(([label, history]) => diskStatus(label, history))
-      const breaches = evaluateRules({ buckets, disks: diskStatuses, thresholds })
+      const evaluated = evaluateRules({ buckets, disks: diskStatuses, thresholds, conditions: healthConditions() })
       buckets.push(emptyBucket())
       while (buckets.length > BUCKETS) buckets.shift()
+      // Notices go to ntfy only, at most once per RENOTIFY_MS per rule, and never open an incident.
+      for (const notice of evaluated.filter(breach => breach.notice)) {
+        if (at - (noticedAt.get(notice.key) ?? -Infinity) < RENOTIFY_MS) continue
+        // Counted as sent even if ntfy is missing or fails: a notice is not worth a retry every minute.
+        noticedAt.set(notice.key, at)
+        logEvent('alert', { rule: notice.key, state: 'notice' })
+        await delivery.notify({ title: 'EQB 提醒', text: `• ${notice.text}` })
+      }
+      const breaches = evaluated.filter(breach => !breach.notice)
 
       const next = new Map()
       const fresh = []

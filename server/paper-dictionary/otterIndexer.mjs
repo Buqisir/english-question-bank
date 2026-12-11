@@ -179,7 +179,7 @@ export function* buildPaperIndexSteps(paper, { match, lemmatize = null }) {
       ...(block.kind === 'transcript' ? { paragraphId: block.segmentId } : {}),
       ...(block.aliases?.length ? { aliases: block.aliases.map(String) } : {}),
     })
-    const matched = match(paper.paperId, block)
+    const matched = match.steps ? yield* match.steps(paper.paperId, block) : match(paper.paperId, block)
     const words = matched.filter(row => !isPhrase(row, match))
     const phrases = phraseWinners(matched.filter(row => isPhrase(row, match)))
     for (const row of [...words, ...phrases]) {

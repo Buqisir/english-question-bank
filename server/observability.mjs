@@ -243,6 +243,19 @@ export function inflightRequests() {
   }))
 }
 
+// Problems a component reports about itself until it clears them (key -> { text, urgent }). The alert watcher
+// turns each into a breach. The text leaves the host: counts and sizes only, never a path, id or account.
+const conditions = new Map()
+
+export function setHealthCondition(key, condition) {
+  if (condition) conditions.set(key, { text: String(condition.text), urgent: Boolean(condition.urgent) })
+  else conditions.delete(key)
+}
+
+export function healthConditions() {
+  return [...conditions].map(([key, condition]) => ({ key, ...condition }))
+}
+
 /**
  * Marks background work as running until the returned function is called, so a `loop-stall` line can
  * name it (`background` while it runs, `backgroundEndedDuringStall` when it blocked and then ended).
