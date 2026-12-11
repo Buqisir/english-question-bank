@@ -8,7 +8,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { mkdtempSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -523,6 +523,16 @@ try {
   assert.equal(withEntries.index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0, 'withdrawn paper removed')
   assert.deepEqual(loads, ['paper-gaokao-2025-otter@v1', 'paper-mock-otter-staff@v1', 'paper-gaokao-2025-otter@v2'])
   assert.throws(() => withEntries.index.db.prepare("DELETE FROM occurrence").run(), 'consumers get a read-only connection')
+  // Every reconcile logs the WAL size after its worker checkpoint; past the limit it alerts and truncates the WAL.
+  const walLines = []
+  const walWatch = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, pauseMs: 0, loadPaper, entries,
+    walAlertBytes: 1, logger: { info: line => walLines.push(line), warn: line => walLines.push(`WARN ${line}`) } })
+  await walWatch.reconcile()
+  assert(walLines.some(line => /^\[otter-index\] wal [\d.]+ MB, checkpoint \d+\/\d+ frames/u.test(line)), walLines.join('\n'))
+  assert(walLines.some(line => line.startsWith('WARN [otter-index] ALERT otter WAL: WAL')), 'a WAL past the limit gets an alert line')
+  assert(walLines.some(line => /TRUNCATE checkpoint .* busy 0/u.test(line)), walLines.join('\n'))
+  assert.equal(statSync(`${serviceFile}-wal`, { throwIfNoEntry: false })?.size ?? 0, 0, 'the TRUNCATE checkpoint empties the WAL')
+  walWatch.stop()
   withEntries.stop()
   service.stop()
   console.log('ok otter index service: waits for backfill, follows soft publish, Owner publish and withdrawal')
