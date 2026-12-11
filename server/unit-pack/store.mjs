@@ -63,7 +63,7 @@ export function unitCatalogEntry(pack) {
 
 /**
  * 按来源卷可见性滤一份包，返回新对象（不改缓存里的原包）。visible(paperId) 为 true 才留。
- * 语境句看 source.paperId；挖空和填形式按 sid 指向留下的语境句（指不到句子的题没有题面，一并去掉）；
+ * 语境句看 source.paperId；挖空和填形式自带句子的按自己的 source.paperId（要有 text），老包只有 sid 的按 sid 指向留下的语境句（指不到的没有题面，一并去掉）；
  * 给中文写英文看 source.paperId；听力句看 link.paper；话题配套看 paperId。filtered 记被滤掉多少。
  */
 export function presentUnitPack(pack, visible) {
@@ -75,7 +75,8 @@ export function presentUnitPack(pack, visible) {
     const exercises = {}
     for (const [kind, list] of Object.entries(word.exercises)) {
       if (!Array.isArray(list)) { exercises[kind] = list; continue }
-      const kept = list.filter(item => kind === 'zh'
+      // 题自带句子（流水线 lr3tza @a982c73a 起，同 contexts 的形状）就按它自己的来源卷判；老包的题只有 sid，按 sid 指向留下的语境句。
+      const kept = list.filter(item => (kind === 'zh' || typeof item?.source?.paperId === 'string')
         ? typeof item?.source?.paperId === 'string' && visible(item.source.paperId) && typeof item.text === 'string'
         : sids.has(item?.sid))
       filtered.exercises += list.length - kept.length
