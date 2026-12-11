@@ -104,18 +104,15 @@ export function TranscriptMarksInfo({ sentences, runs, connected, cues }: {
   connected?: ConnectedSpeechMarks
   cues?: boolean
 }) {
-  const allRuns = runs?.flat() ?? []
-  const answer = allRuns.some(run => run.answer && run.before.length)
-  const clue = allRuns.some(run => run.clue)
+  const evidence = (runs?.flat() ?? []).some(run => run.clue || run.answer)
   const cue = Boolean(cues) && sentences.some(hasCueWord)
   const types = new Set<ConnectedSpeechType>()
   for (const list of Object.values(connected ?? {})) for (const mark of list) types.add(mark.type)
   const order = (Object.keys(CONNECTED_SPEECH_TYPES) as ConnectedSpeechType[]).filter(type => types.has(type))
-  if (!answer && !clue && !cue && !order.length) return null
+  if (!evidence && !cue && !order.length) return null
   return <InfoButton question="原文里的标记是什么？" topic="原文标记" className="ts-marks-info">
-    {answer && <p><b>{TRANSCRIPT_MARK_NOTES.answer.label}</b>：{TRANSCRIPT_MARK_NOTES.answer.note}。</p>}
-    {clue && <p><b>{TRANSCRIPT_MARK_NOTES.clue.label}</b>：{TRANSCRIPT_MARK_NOTES.clue.note}。</p>}
-    {cue && <p><b>{answer ? TRANSCRIPT_MARK_NOTES.cue.label : TRANSCRIPT_MARK_NOTES.cue.labelAlone}</b>：{TRANSCRIPT_MARK_NOTES.cue.note}。</p>}
+    {evidence && <p><b>{TRANSCRIPT_MARK_NOTES.evidence.label}</b>：{TRANSCRIPT_MARK_NOTES.evidence.note}。</p>}
+    {cue && <p><b>{TRANSCRIPT_MARK_NOTES.cue.label}</b>：{TRANSCRIPT_MARK_NOTES.cue.note}。</p>}
     {order.map(type => <p key={type}><b>{CONNECTED_SPEECH_TYPES[type]}</b>：{CONNECTED_SPEECH_NOTES[type]}。</p>)}
     {order.length > 0 && <p>点带标记的词，能单独听这一处。</p>}
   </InfoButton>

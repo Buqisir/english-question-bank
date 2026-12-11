@@ -49,14 +49,13 @@ export function hasCueWord(text: string): boolean {
 }
 
 /**
- * 录音稿 ⓘ「原文里的标记是什么？」的另外三条（BUB-468）。连读七类用上面的 CONNECTED_SPEECH_NOTES，
+ * 录音稿 ⓘ「原文里的标记是什么？」的另外两条（BUB-468）。连读七类用上面的 CONNECTED_SPEECH_NOTES，
  * 两张表合起来是这一个 ⓘ 的全部说法。键值形式，以后整表翻译。
- * 答案和转折词现在都是粗体，只靠前面的 [题号] 区分，说明里如实写清（样式要不要改归精听线程，Owner 看图定）。
+ * 答案依据和讲评同一个画法（淡薄荷底、[题号] 在前，shared-ui/questionMarks.css）；粗体只给转折否定词（精听线程 12-10 查清）。
  */
 export const TRANSCRIPT_MARK_NOTES = {
-  answer: { label: '粗体，前面带 [3] 这样的题号', note: '第 3 题的答案就在这里' },
-  clue: { label: '淡绿底，右上角带小题号', note: '帮你找到答案的线索' },
-  cue: { label: '粗体，前面没有题号', labelAlone: '粗体', note: 'but、not、actually 这类转折或否定词，意思常在它后面变' },
+  evidence: { label: '淡绿底，前面标 [题号]', note: '这道题的答案依据' },
+  cue: { label: '粗体', note: 'but、not、actually 这类转折或否定词，意思常在它后面变' },
 } as const
 
 /** 答案依据的一段（questionMarkRuns 的输出，和 paper-intelligence/QuestionMark 的 QuestionMarkSegment 同形）。 */
