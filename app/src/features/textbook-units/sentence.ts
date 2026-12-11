@@ -1,8 +1,8 @@
 /**
  * 单元包句子的呈现：偏移一律是句内 code point（pack-v1）。
- * 加注照高考卷样式写在词后括号里（word（中文）），挖空把目标词换成首字母加横线，出处链接回卷子那一句。
+ * 加注照高考卷样式写在词后半角括号里、前空一格：squeezing (挤出)（和一键出纸同一种样式），挖空把目标词换成首字母加横线，出处链接回卷子那一句。
  */
-import type { PackBlank, PackForm, PackZh, PackSentence, PackSource, PackWord } from './api'
+import type { PackSentence, PackSource, PackWord } from './api'
 
 const GROUP_LABELS: Record<string, string> = {
   reading: '阅读', sevenChoices: '七选五', cloze: '完形', grammarFill: '语法填空',
@@ -45,7 +45,9 @@ type Piece = { text: string; kind: 'plain' | 'target' | 'blank' | 'note' }
  * 把一句拆成几段：目标词（或挖掉的空）、词后的中文注、普通文字。
  * blank 给了就把目标词换成它（「s______」「______ (sign)」）。
  */
-export function sentencePieces(sentence: Pick<PackSentence, 'text' | 'target' | 'notes'>, blank?: string): Piece[] {
+type Spanned = { text: string; target?: { start: number; end: number } | null; notes?: Array<{ start: number; end: number; glossZh: string }> }
+
+export function sentencePieces(sentence: Spanned, blank?: string): Piece[] {
   const chars = [...sentence.text]
   const marks: Array<{ start: number; end: number; kind: 'target' | 'note'; gloss?: string }> = []
   if (sentence.target) marks.push({ start: sentence.target.start, end: sentence.target.end, kind: 'target' })
@@ -62,7 +64,7 @@ export function sentencePieces(sentence: Pick<PackSentence, 'text' | 'target' | 
     if (mark.kind === 'target') pieces.push({ text: blank ?? surface, kind: blank ? 'blank' : 'target' })
     else {
       pieces.push({ text: surface, kind: 'plain' })
-      pieces.push({ text: `（${mark.gloss}）`, kind: 'note' })
+      pieces.push({ text: ` (${mark.gloss})`, kind: 'note' })
     }
     at = mark.end
   }
@@ -83,29 +85,28 @@ export function notedText(sentence: Pick<PackSentence, 'text' | 'target' | 'note
 }
 
 /** 练习题指向的那句：新包题目自带句子，老包只有 sid，从这个词的语境句里找。找不到返回 null（没有题面）。 */
-/** 在句子里找答案词出现的位置（不分大小写、整词，单位 code point）；找不到给 null。 */
-export function locateTarget(text: string, answer: string): PackSentence['target'] | null {
-  const escaped = answer.split('/')[0].trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
-  if (!escaped) return null
-  const match = new RegExp(`(?<![\\p{L}'-])${escaped}(?![\\p{L}'-])`, 'iu').exec(text)
-  if (!match) return null
-  const start = [...text.slice(0, match.index)].length
-  return { surface: match[0], start, end: start + [...match[0]].length }
-}
-
-/** 题对应的句子：新格式题目自带句子和来源；老格式按 sid 回语境句里找。题目没标位置时按答案词在句子里找。 */
-export function exerciseSentence(word: PackWord, item: PackBlank | PackForm | PackZh): PackSentence | null {
-  const own = typeof item.text === 'string' && item.source ? item as unknown as PackSentence : null
-  const sentence = own ?? word.contexts.find(entry => entry.sid === item.sid) ?? null
-  if (!sentence) return null
-  if (sentence.target) return sentence
-  const target = locateTarget(sentence.text, item.answer)
-  return target ? { ...sentence, target } : null
-}
-
 /** 判对：去首尾空白、合并空白、小写、弯直撇号算同一个，答案里用 / 分开的都算对。 */
 export function matchesAnswer(response: string, answer: string) {
   const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').replace(/[‘’]/g, "'").toLowerCase()
   const given = normalize(response)
   return Boolean(given) && answer.split('/').some(option => normalize(option) === given)
+}
+
+/**
+ * 单词行的释义：优先獭獭词典词条的义项（真题里占比高的在前，最多三条）；词典没有这个词条才用教材释义。
+ * （Fable 12-10：教材词表内容不进公开仓库，页面以后对公众开放也不宜整段照搬教材释义。）
+ */
+export function wordGloss(word: PackWord): string {
+  const senses = (word.freq?.senses ?? []).map((sense, index) => ({ sense, index, share: sense.share ?? 0 }))
+    .filter(({ sense }) => sense.glossZh)
+  if (!senses.length) return word.textbookGloss ?? ''
+  const ranked = [...senses].sort((a, b) => b.share - a.share || a.index - b.index)
+  const shown = ranked.filter(item => item.share > 0).slice(0, 3)
+  // 同词性的义项并在一起：v. 推荐；建议（不写成 v. 推荐；v. 建议）。
+  const byPos = new Map<string, string[]>()
+  for (const { sense } of shown.length ? shown : ranked.slice(0, 2)) {
+    const pos = sense.pos && sense.pos !== '短语' ? sense.pos : ''
+    byPos.set(pos, [...(byPos.get(pos) ?? []), sense.glossZh])
+  }
+  return [...byPos].map(([pos, glosses]) => (pos ? `${pos} ${glosses.join('；')}` : glosses.join('；'))).join('；')
 }
