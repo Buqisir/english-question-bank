@@ -132,12 +132,14 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
     if (!group || !/^[A-Za-z][A-Za-z'’-]*$/u.test(stray.fold)) continue
     if (/^\p{Lu}/u.test(stray.surface) && !sentenceInitial(blockText.get(stray.block_key) ?? '', stray)) { group.proper++; continue }
     const result = lexicon.classify(stray.fold.toLowerCase().replace(/’/gu, "'"))
-    if (result.kind === 'offList') {
+    // stray-5 起分类结果带覆盖归类 coverage / coverageBase（去掉「有短语词条」那层后的原类别）；覆盖率只看它们。
+    // warm-up 是 phraseForm、覆盖归类 compound，算认识；laughingstock 覆盖归类 offList，算超纲。旧版没有这两个字段。
+    if ((result.coverage ?? result.kind) === 'offList') {
       const word = result.lemma || stray.fold
       group.off.set(word, (group.off.get(word) ?? 0) + 1)
       continue
     }
-    const base = String(result.base ?? '').replace(/^[a-z]:/u, '')
+    const base = String(result.coverageBase ?? result.base ?? '').replace(/^[a-z]:/u, '')
     const key = `${stray.fold}→${base}`
     group.familyWords.set(key, (group.familyWords.get(key) ?? 0) + 1)
     group.family++

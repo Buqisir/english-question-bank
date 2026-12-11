@@ -111,6 +111,12 @@ try {
   assert.equal(bandFor('sevenChoices', 0.5), null)
   assert.equal(bandFor('cloze', 0.5), null)
   assert.equal(difficulty.passages.find(item => item.groupType === 'cloze')?.band ?? null, null, 'cloze passages carry no band')
+  // stray-5：覆盖率看 coverage，不看 kind（phraseForm 只说明有短语词条可指）。
+  const phraseLexicon = { ...lexicon, classify: fold => fold === 'generally'
+    ? { kind: 'phraseForm', base: 'w:generally-speaking', coverage: 'offList', coverageBase: null, lemma: 'generally', entryId: 'w:generally-speaking' }
+    : lexicon.classify(fold) }
+  const byCoverage = passageDifficulty(index, 'paper-gaokao-2025-a', { lexicon: phraseLexicon, minTokens: 5 }).passages.find(item => item.groupType === 'reading')
+  assert(byCoverage.offSyllabus.some(item => item.word === 'generally'), 'a phrase form counts by its coverage class, not by kind')
   console.log('ok passage difficulty: family known, proper nouns, staff visibility, narrow-spread types unbanded')
 
   // ---- collocations ----
