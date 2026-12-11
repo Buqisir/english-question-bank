@@ -265,27 +265,39 @@ test('calibration: score lines are bound to the vector version; centring removes
   for (let row = 0; row < vectors.length; row += 1) assert.ok(Math.abs(cosine(centred, row, row) - 1) < 1e-5, 'rows stay unit length')
 })
 
-test('store: warm() builds the snapshot off the request path; uploads re-warm it', async () => {
+test('store: warm() builds the snapshot off the request path; uploads re-warm once after a quiet spell', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'similar-warm-'))
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
   try {
+    // Time scaled 1:100 against production (30 s quiet, uploads ≥ 3 s apart).
     const store = createSimilarVectorStore({
-      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors'),
-      warn: () => {},
+      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors'), warn: () => {}, rewarmQuietMs: 300,
     })
     assert.equal(store.isWarm(), false)
     store.warm()
-    await new Promise(resolve => setTimeout(resolve, 10))
+    await sleep(10)
     assert.equal(store.isWarm(), true, 'warm built it before any request')
-    const first = store.getSnapshot()
-    assert.equal(first.generation, 1, 'warm built once; the request reuses it')
-    assert.equal(store.getSnapshot().generation, 1)
-    assert.ok(first.calibration, 'snapshot carries the calibrated lines for this version')
-    store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'a'.repeat(64)}`, vector: unit(1) }]))
-    store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'b'.repeat(64)}`, vector: unit(2) }]))
-    assert.equal(store.isWarm(), false, 'upload dropped the snapshot')
-    await new Promise(resolve => setTimeout(resolve, 2100))
-    assert.equal(store.isWarm(), true, 're-warmed after the burst')
-    assert.equal(store.getSnapshot().generation, 2, 'two uploads in a row invalidate and re-warm exactly once')
+    assert.equal(store.getSnapshot().generation, 1, 'the request reuses the warm snapshot')
+    assert.ok(store.getSnapshot().calibration, 'snapshot carries the calibrated lines for this version')
+
+    const upload = n => store.writePaperVectors('paper-a', vectorDoc('paper-a', [
+      { groupId: 'group:paper-a:reading-a', profileHash: `sha256:${String(n).repeat(64)}`, vector: unit(n) },
+    ]))
+    for (const n of [1, 2, 3]) {
+      upload(n)
+      assert.equal(store.isWarm(), false, 'each upload drops the snapshot')
+      await sleep(90) // ≈ 3 s apart, well inside the quiet window
+    }
+    assert.equal(store.isWarm(), false, 'no rebuild while uploads keep coming')
+    await sleep(400)
+    assert.equal(store.isWarm(), true, 'rebuilt after the quiet spell')
+    assert.equal(store.getSnapshot().generation, 2, 'three uploads 3 s apart rebuild exactly once')
+
+    // A request in the middle of a batch still builds on demand, and the pending warm then does nothing.
+    upload(4)
+    assert.equal(store.getSnapshot().generation, 3)
+    await sleep(400)
+    assert.equal(store.getSnapshot().generation, 3)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

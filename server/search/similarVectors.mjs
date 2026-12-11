@@ -137,7 +137,12 @@ function vectorDocumentCandidates(vectorsDir, baseDir, paperId) {
  * @param {{paperAssetsDir: string, vectorsDir: string, warn?: Function}} options
  * getSnapshot() → { generation, ids, rows, indexById, matrix, stats }
  */
-export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = console.warn }) {
+// Uploads and publications come one paper at a time (≥ 3 s apart in a batch),
+// so the rebuild waits for 30 s of quiet: a batch rebuilds once at its end.
+// A similar request in between still builds on demand.
+export const REWARM_QUIET_MS = 30_000
+
+export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = console.warn, rewarmQuietMs = REWARM_QUIET_MS }) {
   let cache = null
   let generation = 0
 
@@ -222,6 +227,8 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
 
   // Builds the snapshot off the request path (≈0.85 s for 2.4k groups), so
   // the first teacher after a start or an upload does not wait for it.
+  // Trailing debounce: invalidate() cancels a pending warm, so each new
+  // invalidate + warm pushes the rebuild back.
   let warmTimer = null
   function warm({ delayMs = 0 } = {}) {
     if (cache !== null || warmTimer) return
@@ -259,13 +266,17 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
       rmSync(temp, { force: true })
       throw error
     }
-    invalidate()
-    // Debounced: several uploads in a row rebuild once.
-    warm({ delayMs: 2000 })
+    rewarm()
     return { paperId, groups: decoded.size, embeddingVersion: document.embeddingVersion }
   }
 
-  return { getSnapshot, invalidate, isWarm: () => cache !== null, warm, writePaperVectors }
+  /** Drop the snapshot now; rebuild after `rewarmQuietMs` without another change. */
+  function rewarm() {
+    invalidate()
+    warm({ delayMs: rewarmQuietMs })
+  }
+
+  return { getSnapshot, invalidate, isWarm: () => cache !== null, rewarm, warm, writePaperVectors }
 }
 
 function dot(matrix, a, b) {

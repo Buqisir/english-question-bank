@@ -174,7 +174,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
   afterPublish() {
     otterIndexService.schedule()
     similarQuestionsStore.invalidate() // also drops the vector snapshot
-    if (similarPassagesEngine !== 'rules') similarVectorStore.warm({ delayMs: 2000 })
+    if (similarPassagesEngine !== 'rules') similarVectorStore.rewarm()
     teachingFacetIndex.invalidate()
     paperSurfaceAnalysisAvailability.invalidate()
   },
