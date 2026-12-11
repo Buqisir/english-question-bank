@@ -118,7 +118,7 @@ export async function fillPending({ paperId = null, kind = 'passage', dryRun = f
         const result = await upload(id, document)
         summary.papers += 1
         summary.groups += items.length
-        log(`[fill-pending] ${id}：补 ${items.length} 组（${items.map(item => item.reason).join('、')}），服务器现存 ${result?.groups ?? '?'} 组`)
+        log(`[fill-pending] ${id}：补 ${items.length} 组（${items.map(item => item.reason).join('、')}），服务器现存 ${result?.groups ?? result?.materials ?? '?'} 组`)
       } catch (error) {
         // A recipe mismatch is not this paper's problem: every paper would fail the same way.
         if (error?.code === 'PROFILE_RECIPE_MISMATCH') throw error

@@ -19,7 +19,9 @@ import {
 } from './listeningVectors.mjs'
 import { recordingClusters, recordingShingles } from './recordings.mjs'
 import { materialKey, rankMaterials, scaleTopic, seedOf } from './rank.mjs'
-import { listeningTopicEngine } from './routes.mjs'
+import { createListeningRecRoutes, listeningTopicEngine } from './routes.mjs'
+import { captureLogLines } from '../observability.mjs'
+import { ensureListeningAttemptsShape } from './attempts.mjs'
 
 const VERSION = 'v3'
 const CAL = LISTENING_VECTOR_CALIBRATIONS[LISTENING_EMBEDDING_VERSION]
@@ -150,7 +152,7 @@ test('snapshot: versions/ layout through the reader, pending until uploaded, sta
     assert.equal(listPendingListeningVectors(filled).total, 0)
     assert.deepEqual(listeningVectorHealthCounts(filled), {
       kind: 'listening', papers: 2, papersWithVectors: 2, groups: 2, fresh: 2, stale: 0, missing: 0, papersPending: 0,
-      invalidFiles: 0, papersWithoutProfileSources: 1, orphanFiles: 0,
+      invalidFiles: 0, materialsWithoutSummary: 1, orphanFiles: 0,
     })
 
     // 返修改了概要：旧向量作废，列为过期，排序退回规则。
@@ -287,4 +289,91 @@ test('recordings: an adapted copy of the same recording clusters with it; differ
     const picked = rankMaterials(snapshot, seed).map(item => materialKey(item.material.paperId, item.material.segmentId))
     assert.deepEqual(picked, ['paper-c|listening-text-1'], 'the adapted copy of the seed recording is not recommended')
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+async function recommend(context, query) {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  let status = null
+  let payload = null
+  await runRoutes(createListeningRecRoutes(), {
+    request: { method: 'GET', headers: {} }, response: { setHeader() {} }, url: new URL(`http://x/api/listening-recommendations?${query}`),
+    context: {
+      authMode: 'enforced', session: { role: 'member', accountKind: 'human' },
+      openUserDatabase: () => ({ prepare: sql => db.prepare(sql), exec: sql => db.exec(sql), close() {} }), resolveDataUserId: () => 'u1',
+      sendJson: (_r, code, value) => { status = code; payload = value }, ...context,
+    },
+  })
+  return { status, payload }
+}
+
+test('routes: shadow serves rules and logs the vector ranking; vector serves it; a failing vector side never breaks the answer', async () => {
+  const papers = {
+    'paper-s': [{ segmentId: 'listening-text-1', summary: '种子：打电话订餐厅', subtopic: '饮食' }],
+    'paper-1': [{ segmentId: 'listening-text-1', summary: '订餐', subtopic: '购物' }],
+    'paper-4': [{ segmentId: 'listening-text-1', summary: '同小话题，场景不同', subtopic: '饮食' }],
+  }
+  const vectors = { 'paper-s': mix({ 0: 1 }), 'paper-1': mix({ 0: 0.95, 1: 0.3 }), 'paper-4': mix({ 5: 1 }) }
+  for (let i = 0; i < 8; i += 1) {
+    papers[`paper-z${i}`] = [{ segmentId: 'listening-text-1', summary: `背景 ${i}`, subtopic: `其他${i}` }]
+    vectors[`paper-z${i}`] = mix({ [10 + i]: 1 })
+  }
+  const { root, store, runWithReader } = setup(papers)
+  const lines = []
+  const restore = captureLogLines(line => lines.push(line))
+  try {
+    for (const [paperId, vector] of Object.entries(vectors)) {
+      store.writeVectors(paperId, vectorDoc(paperId, [{ segmentId: 'listening-text-1', summary: papers[paperId][0].summary, vector }]))
+    }
+    const query = 'paperId=paper-s&questionId=question:listening:1'
+    const first = response => response.payload.materials[0].paperId
+    const shadow = await runWithReader(() => recommend({ listeningRecLabelStore: store }, query))
+    assert.equal(shadow.status, 200)
+    assert.equal(first(shadow), 'paper-4', 'shadow serves the rules ranking (same subtopic first)')
+    assert.equal('ranker' in shadow.payload, false, 'the ranker name stays out of the student response')
+    const logged = lines.map(line => JSON.parse(line)).find(entry => entry.ev === 'listening_rec_shadow')
+    assert.ok(logged, 'shadow logs the vector ranking')
+    assert.equal(logged.ranker, CAL.ranker)
+    assert.equal(logged.vector[0].key, 'paper-1|listening-text-1')
+    assert.equal(logged.shown[0], 'paper-4|listening-text-1')
+
+    const vector = await runWithReader(() => recommend({ listeningRecLabelStore: store, listeningTopicEngine: 'vector' }, query))
+    assert.equal(first(vector), 'paper-1')
+
+    lines.length = 0
+    const broken = { getSnapshot: () => { const snapshot = store.getSnapshot(); return { ...snapshot, vectors: { ...snapshot.vectors, matrix: null } } } }
+    const failed = await runWithReader(() => recommend({ listeningRecLabelStore: broken }, query))
+    assert.equal(failed.status, 200)
+    assert.deepEqual(failed.payload.materials, shadow.payload.materials, 'the rules answer is unaffected')
+    assert.ok(lines.some(line => JSON.parse(line).ev === 'listening_rec_shadow_failed'))
+  } finally {
+    restore()
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('merge drops stored segments the paper no longer has', async () => {
+  const { root, store, vectorsDir, read } = setup({ 'paper-a': [{ segmentId: 'listening-text-1', summary: '打电话订餐厅' }] })
+  try {
+    const old = vectorDoc('paper-a', [{ segmentId: 'listening-text-9', summary: '返修前的旧段', vector: unitAt(1) }])
+    store.writeVectors('paper-a', old)
+    await read()
+    const doc = vectorDoc('paper-a', [{ segmentId: 'listening-text-1', summary: '打电话订餐厅', vector: unitAt(0) }])
+    const result = store.writeVectors('paper-a', doc, { merge: true })
+    assert.equal(result.materials, 1)
+    const stored = JSON.parse(readFileSync(path.join(vectorsDir, 'paper-a.json'), 'utf8'))
+    assert.deepEqual(Object.keys(stored.materials), ['listening-text-1'])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('daily health speaks of listening segments, not papers', async () => {
+  const { evaluateVectorHealth, PENDING_ALERT_AFTER_MS } = await import('../monitoring/vectorHealth.mjs')
+  const counts = (missing, withoutSummary) => ({ listening: { kind: 'listening', stale: 0, missing, papersPending: 1, materialsWithoutSummary: withoutSummary } })
+  let { state } = evaluateVectorHealth({}, counts(4, 2), 0)
+  let notes
+  ;({ state, notes } = evaluateVectorHealth(state, counts(4, 2), PENDING_ALERT_AFTER_MS))
+  assert.match(notes[0].text, /4 段向量待补/u)
+  assert.match(notes[0].text, /--kind listening/u)
+  ;({ notes } = evaluateVectorHealth(state, counts(0, 3), PENDING_ALERT_AFTER_MS + 1))
+  assert.match(notes[0].text, /没有中文概要、算不了向量的听力段从 2 变成 3/u)
 })

@@ -40,16 +40,20 @@ export function evaluateVectorHealth(state, counts, at) {
       const lasting = at - next.pendingSince[kind] >= PENDING_ALERT_AFTER_MS
       const notifiedRecently = at - (next.pendingNotifiedAt[kind] ?? -Infinity) < PENDING_ALERT_AFTER_MS
       if (lasting && !notifiedRecently) {
-        notes.push({ key: `pending:${kind}`, text: `${kind}：${pending} 组向量待补（过期 ${c.stale || 0}，缺失 ${c.missing || 0}，涉及 ${c.papersPending || 0} 卷），已超过一天。运行 node scripts/similar/fill-pending.mjs --all${kind === 'passage' ? '' : ` --kind ${kind}`}` })
+        const unit = 'materialsWithoutSummary' in c ? '段' : '组'
+        notes.push({ key: `pending:${kind}`, text: `${kind}：${pending} ${unit}向量待补（过期 ${c.stale || 0}，缺失 ${c.missing || 0}，涉及 ${c.papersPending || 0} 卷），已超过一天。运行 node scripts/similar/fill-pending.mjs --all${kind === 'passage' ? '' : ` --kind ${kind}`}` })
         next.pendingNotifiedAt[kind] = at
       }
     } else {
       next.pendingSince[kind] = null
       delete next.pendingNotifiedAt[kind]
     }
-    const noSources = c.papersWithoutProfileSources || 0
+    // 听力按段计（没有中文概要的段），篇章按卷计（缺大意或检索 metadata 的卷）。
+    const bySegment = 'materialsWithoutSummary' in c
+    const noSources = (bySegment ? c.materialsWithoutSummary : c.papersWithoutProfileSources) || 0
     if (kind in next.noSources && next.noSources[kind] !== noSources) {
-      notes.push({ key: `no-sources:${kind}`, text: `${kind}：缺大意或检索 metadata、算不了画像的卷从 ${next.noSources[kind]} 变成 ${noSources}` })
+      const what = bySegment ? '没有中文概要、算不了向量的听力段' : '缺大意或检索 metadata、算不了画像的卷'
+      notes.push({ key: `no-sources:${kind}`, text: `${kind}：${what}从 ${next.noSources[kind]} 变成 ${noSources}` })
     }
     next.noSources[kind] = noSources
   }

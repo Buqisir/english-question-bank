@@ -92,7 +92,11 @@ export function readListeningVectors(dir, paperId, warn = () => {}) {
  * 原子写入一卷上传的向量。merge：保留这次没提到的段（只补待补的段）。卷子不必已发布。
  * 只存校验过的字段，不存请求里多余的键。
  */
-export function writeListeningVectors(dir, paperId, uploaded, { merge = false } = {}) {
+/**
+ * @param options.merge     和已存的合并（这次上传的段覆盖旧的）
+ * @param options.segments  这卷当前的录音段编号（Set）：合并时丢掉已经不在卷里的旧段，返修换了编号不会越攒越多。
+ */
+export function writeListeningVectors(dir, paperId, uploaded, { merge = false, segments = null } = {}) {
   if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new ListeningVectorsError('paperId 格式不对')
   validateListeningVectorsDocument(uploaded, paperId)
   mkdirSync(dir, { recursive: true })
@@ -103,7 +107,8 @@ export function writeListeningVectors(dir, paperId, uploaded, { merge = false } 
     try {
       const stored = JSON.parse(readFileSync(file, 'utf8'))
       validateListeningVectorsDocument(stored, paperId)
-      materials = { ...stored.materials, ...uploaded.materials }
+      const kept = Object.entries(stored.materials).filter(([segmentId]) => !segments || segments.has(segmentId))
+      materials = { ...Object.fromEntries(kept), ...uploaded.materials }
       merged = true
     } catch {
       // 旧文件坏了或是别的向量版本：整份换成这次上传的，不混用。
@@ -162,7 +167,8 @@ export function listeningVectorHealthCounts(snapshot) {
     missing: stats.missing ?? 0,
     papersPending: stats.papersPending ?? 0,
     invalidFiles: stats.invalidFiles ?? 0,
-    papersWithoutProfileSources: stats.materialsWithoutSummary ?? 0,
+    // 段数，不是卷数：没有中文概要、算不了向量的听力段。
+    materialsWithoutSummary: stats.materialsWithoutSummary ?? 0,
     orphanFiles: 0,
   }
 }

@@ -182,6 +182,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
     otterIndexService.schedule()
     similarQuestionsStore.invalidate() // also drops the vector snapshot
     similarVectorStore.rewarm()
+    listeningRecLabelStore.invalidate() // 新卷 / 改过概要的卷要进听力待补清单
     teachingFacetIndex.invalidate()
     paperSurfaceAnalysisAvailability.invalidate()
   },

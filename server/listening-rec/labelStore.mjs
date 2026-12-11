@@ -469,7 +469,10 @@ export function createListeningRecLabelStore({
   /** 原子写入一卷上传的听力话题向量（merge 只补这次提到的段）。 */
   function writeVectors(paperId, document, { merge = false } = {}) {
     if (!vectorsDir) throw Object.assign(new Error('听力话题向量存储未启用'), { status: 503 })
-    const result = writeListeningVectors(vectorsDir, paperId, document, { merge })
+    // 当前卷的段编号取自上次建好的这一卷（没建过就不裁，只合并）。
+    const materials = papers.get(paperId)?.value?.materials
+    const segments = materials ? new Set(materials.map(material => material.segmentId)) : null
+    const result = writeListeningVectors(vectorsDir, paperId, document, { merge, segments })
     invalidate()
     return result
   }

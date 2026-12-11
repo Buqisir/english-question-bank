@@ -1209,6 +1209,8 @@ async function handleSimilarVectorsPending({ response, url, context }) {
         context.sendJson(response, 503, { error: '听力推荐存储未启用' })
         return
       }
+      // 待补清单不读缓存：刚发布 / 返修的卷要马上算进来（只重读签名变了的卷，约 0.2 秒）。
+      context.listeningRecLabelStore.invalidate?.()
       context.sendJson(response, 200, listPendingListeningVectors(context.listeningRecLabelStore.getSnapshot(), { paperId }))
       return
     }

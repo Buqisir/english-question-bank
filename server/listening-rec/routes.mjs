@@ -227,7 +227,6 @@ function recommendations({ context, url }) {
   return {
     available: true,
     mode,
-    ranker: served.ranker,
     seed: {
       stemType: { id: seed.stemType, label: STEM_TYPES[seed.stemType] },
       trap: seed.trap ? { id: seed.trap, label: TRAP_TYPES[seed.trap] } : null,
