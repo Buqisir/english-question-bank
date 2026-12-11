@@ -1,6 +1,6 @@
 // 课件台（规格第 1 节第 3–8 条）：左边页面缩略图，中间清华编辑器，顶栏撤销、重做、答案、放映、导出。
 // 本文件由 DeckPage 按需加载；编辑器代码块只在这里进来（窄屏和首页、题组详情页都不下载）。
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { Copy, Download, Eye, EyeOff, Plus, Presentation, RefreshCw, RotateCcw, Trash, ArrowUp, ArrowDown } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -22,6 +22,9 @@ import { writeSavedDeck } from './deckLocalStore.ts'
 import { deckMeasure, deckQrImage } from './deckRecipe.ts'
 import { exportAndDownloadDeck } from './deckExport.ts'
 import { DeckSlideshow } from './DeckSlideshow.tsx'
+
+// 缩略图：没改的页 slide 和答案 id 引用不变，memo 后打字时只重画正在改的那一页。
+const DeckThumbView = memo(DeckSlideView)
 import '../../shared-ui/selection.css'
 
 type PageMeta = Omit<DeckPage, 'slide'>
@@ -48,7 +51,7 @@ function isTyping(target: EventTarget | null) {
 }
 
 type ToastState = { message: string; kind: ToastKind; undo?: () => void; token: number }
-type Pending = { kind: 'delete' | 'regenerate'; key: string } | null
+type Pending = { kind: 'regenerate'; key: string } | null
 
 export type DeckWorkbenchProps = {
   source: DeckSource
@@ -212,7 +215,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
     setExporting(true)
     try {
       const result = await exportAndDownloadDeck(recipe)
-      say(`已导出 ${result.fileName}`, 'success')
+      say(result.shownAnswers > 0 ? `已导出，有 ${result.shownAnswers} 处答案改为直接显示` : `已导出 ${result.fileName}`, result.shownAnswers > 0 ? 'info' : 'success')
     } catch {
       say('没导出成功，再试一次', 'error')
     } finally {
@@ -220,7 +223,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
     }
   }
 
-  // 缩略图栏：上下键选页，Delete / Backspace 删页（要确认）。
+  // 缩略图栏：上下键选页，Delete / Backspace 直接删页（可撤销，和草稿卷删题一样）。
   const onRailKeyDown = (event: ReactKeyboardEvent<HTMLOListElement>) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
@@ -230,7 +233,9 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
       railRef.current?.querySelector<HTMLButtonElement>(`[data-page-key="${next.key}"]`)?.focus()
     } else if ((event.key === 'Delete' || event.key === 'Backspace') && pages.length > 1 && current) {
       event.preventDefault()
-      setPending({ kind: 'delete', key: current.key })
+      const next = pages[currentIndex + 1] ?? pages[currentIndex - 1]
+      removePage(current.key)
+      if (next) requestAnimationFrame(() => railRef.current?.querySelector<HTMLButtonElement>(`[data-page-key="${next.key}"]`)?.focus())
     }
   }
 
@@ -293,7 +298,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
                 >
                   <span className="deck-thumb-no" aria-hidden="true">{index + 1}</span>
                   <span className="deck-thumb-frame" aria-hidden="true">
-                    <DeckSlideView slide={currentDeckSlide(page.history)} hiddenElementIds={hiddenOf(page)} />
+                    <DeckThumbView slide={currentDeckSlide(page.history)} hiddenElementIds={hiddenOf(page)} />
                   </span>
                 </button>
               </li>
@@ -320,7 +325,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
                   {
                     key: 'delete', label: '删除这一页', icon: <Trash size={16} aria-hidden="true" />, tone: 'danger',
                     disabled: pages.length < 2,
-                    onSelect: () => current && setPending({ kind: 'delete', key: current.key }),
+                    onSelect: () => current && removePage(current.key),
                   },
                 ]}
               />
@@ -345,8 +350,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
       <Dialog
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        placement="side"
-        size="sm"
+        size="md"
         title="加一页"
         closeOnBackdrop
         bodyClassName="deck-add-body"
@@ -375,15 +379,13 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
         onClose={() => setPending(null)}
         tone="alert"
         size="sm"
-        title={pending?.kind === 'regenerate' ? `把第 ${pendingIndex + 1} 页恢复成刚生成的样子？` : `删除第 ${pendingIndex + 1} 页？`}
-        description={pending?.kind === 'regenerate' ? '这一页上改过的地方会还原' : undefined}
+        title={`把第 ${pendingIndex + 1} 页恢复成刚生成的样子？`}
+        description="这一页上改过的地方会还原"
         cancel={{ label: '取消', onClick: () => setPending(null) }}
         confirm={{
-          label: pending?.kind === 'regenerate' ? '重新生成' : '删除',
+          label: '重新生成',
           onClick: () => {
-            if (!pending) return
-            if (pending.kind === 'delete') removePage(pending.key)
-            else void regenerate(pending.key)
+            if (pending) void regenerate(pending.key)
             setPending(null)
           },
         }}

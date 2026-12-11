@@ -1,5 +1,6 @@
-// 放映（规格第 1 节第 6 条）：页面内全屏。点一下、空格、→、PageDown 先显示本页答案（按步），再进下一页；
-// ←、PageUp 退回；Esc 退出。
+// 放映（规格第 1 节第 6 条）：进入时请求浏览器全屏，浏览器不给就留在页面内全屏。
+// 点一下、空格、→、PageDown 先显示本页答案（按步），再进下一页；←、PageUp 退回；
+// Esc 退出：浏览器全屏时 Esc 先由浏览器退出全屏，fullscreenchange 里跟着关放映，两边同步。
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { revealSteps } from '../../../../shared/deck/recipe.mjs'
@@ -18,6 +19,9 @@ export function DeckSlideshow({ pages, startIndex, onClose }: DeckSlideshowProps
   const [step, setStep] = useState(0)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const returnFocus = useRef<Element | null>(null)
+  const indexRef = useRef(index)
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { indexRef.current = index; onCloseRef.current = onClose })
   const page = pages[index]
   const steps = revealSteps(page)
   const hidden = steps.slice(step).flat()
@@ -40,6 +44,22 @@ export function DeckSlideshow({ pages, startIndex, onClose }: DeckSlideshowProps
     return () => {
       root.style.overflow = overflow
       if (returnFocus.current instanceof HTMLElement) returnFocus.current.focus()
+    }
+  }, [])
+
+  useEffect(() => {
+    const node = rootRef.current
+    if (!node || typeof node.requestFullscreen !== 'function') return
+    let entered = false
+    const onChange = () => {
+      if (document.fullscreenElement === node) { entered = true; return }
+      if (entered) { entered = false; onCloseRef.current(indexRef.current) }
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    node.requestFullscreen().catch(() => { /* 浏览器不给全屏：留在页面内全屏 */ })
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange)
+      if (document.fullscreenElement === node) void document.exitFullscreen().catch(() => {})
     }
   }, [])
 
