@@ -1,22 +1,10 @@
-/* 个人空间「我的进展」（MyProgressSection.tsx）。标题照个人空间区块标题（MySpacePage.css .my-space-section-head h2）。 */
-.my-progress {
-  display: grid;
-  gap: var(--eqb-space-3);
-}
-
+/* 个人空间「我的进展」（MyProgressSection.tsx）。层的外框和层名用首页的 .my-space-layer / .my-space-layer-label。 */
 .my-progress-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--eqb-space-2);
-  min-height: 32px;
-}
-
-.my-progress-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 650;
-  color: var(--eqb-color-text);
+  min-height: 28px;
 }
 
 .my-progress-toggle svg {

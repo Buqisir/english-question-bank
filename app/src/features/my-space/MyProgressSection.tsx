@@ -17,7 +17,8 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { SkillBar, SkillBarList } from '../../shared-ui/SkillBar.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
 import { ArrowRight, ChevronDown } from '../../icons'
-import { MISTAKES_NOTEBOOK_ID } from '../listening-notebook/mistakesRoute'
+import { mistakesHref } from '../listening-notebook/mistakesRoute'
+import { mySpaceCopy as copy } from './mySpaceCopy.ts'
 import { SKILL_BAR_MIN_ATTEMPTS, weakestStemType, type ListeningProgress } from './progressModel'
 import './myProgressSection.css'
 
@@ -30,11 +31,11 @@ function startsCollapsed() {
 export type MyProgressSectionProps = {
   listening: ListeningProgress | null
   loading?: boolean
-  /** 站内跳转（不整页刷新）；不给就照普通链接走。 */
-  onNavigate?: (href: string) => void
+  /** 站内打开「我的错题」（不整页刷新）；不给就照普通链接走。 */
+  onOpenMistakes?: () => void
 }
 
-export function MyProgressSection({ listening, loading = false, onNavigate }: MyProgressSectionProps) {
+export function MyProgressSection({ listening, loading = false, onOpenMistakes }: MyProgressSectionProps) {
   const headingId = useId()
   const bodyId = useId()
   const [collapsible] = useState(startsCollapsed)
@@ -43,12 +44,13 @@ export function MyProgressSection({ listening, loading = false, onNavigate }: My
   if (!loading && !hasListening) return null
 
   const weakest = listening ? weakestStemType(listening.stemTypes) : null
-  const mistakesHref = `?${new URLSearchParams({ view: 'listening-notebook', notebookId: MISTAKES_NOTEBOOK_ID })}`
+  const mistakesLink = mistakesHref()
 
   return (
-    <section className="my-progress" aria-labelledby={headingId}>
+    // 层的外框和层名照首页另外两层（MySpaceHome.css .my-space-layer / .my-space-layer-label）。
+    <section className="my-space-layer my-progress" aria-labelledby={headingId}>
       <div className="my-progress-head">
-        <h2 id={headingId} className="my-progress-title">我的进展</h2>
+        <h2 id={headingId} className="my-space-layer-label">{copy.progress}</h2>
         {collapsible ? (
           <Button
             tone="subtle"
@@ -60,25 +62,25 @@ export function MyProgressSection({ listening, loading = false, onNavigate }: My
             icon={<ChevronDown size={16} />}
             onClick={() => setOpen(value => !value)}
           >
-            {open ? '收起' : '展开'}
+            {open ? copy.progressCollapse : copy.progressExpand}
           </Button>
         ) : null}
       </div>
       <div id={bodyId} hidden={!open}>
         <SkeletonGate
           pending={loading}
-          label="我的进展加载中"
+          label={copy.progressLoading}
           skeleton={<ProgressSkeleton />}
         >
           {listening && hasListening ? (
             <Surface variant="board" padding="md" className="my-progress-board" as="div">
               <div className="my-progress-board-head">
-                <h3 className="my-progress-board-title">听力 · 按设问类型</h3>
-                <InfoButton question="怎么算的？" topic="听力进展算法">
-                  {`每道题只看你最近一次在网站上核对的作答，重做对了就算对。考完自己记的错题不算进来。做过不满 ${SKILL_BAR_MIN_ATTEMPTS} 道的类型先不画条。`}
+                <h3 className="my-progress-board-title">{copy.progressListening}</h3>
+                <InfoButton question={copy.progressInfoQuestion} topic={copy.progressInfoTopic}>
+                  {copy.progressInfo(SKILL_BAR_MIN_ATTEMPTS)}
                 </InfoButton>
               </div>
-              <SkillBarList aria-label="听力各设问类型的做对和做过题数">
+              <SkillBarList aria-label={copy.progressListLabel}>
                 {listening.stemTypes.map(item => (
                   <SkillBar
                     key={item.id}
@@ -91,15 +93,15 @@ export function MyProgressSection({ listening, loading = false, onNavigate }: My
                         tone="strong"
                         size="md"
                         icon={<ArrowRight size={16} />}
-                        href={mistakesHref}
-                        aria-label={`看错题：${item.label}`}
+                        href={mistakesLink}
+                        aria-label={copy.progressMistakesLabel(item.label)}
                         onClick={event => {
-                          if (!onNavigate || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                          if (!onOpenMistakes || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                           event.preventDefault()
-                          onNavigate(mistakesHref)
+                          onOpenMistakes()
                         }}
                       >
-                        看错题
+                        {copy.progressMistakes}
                       </ButtonLink>
                     ) : undefined}
                   />

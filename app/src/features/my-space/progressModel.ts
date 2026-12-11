@@ -1,8 +1,9 @@
 // 「我的进展」的数据形状和挑最弱一类的规则（单放一个文件：组件文件只导出组件，快速刷新才认得出）。
 // 形状 = server/listening-rec/progress.mjs listeningProgress 的返回值。
 
-export type StemTypeProgress = { id: string; label: string; attempted: number; correct: number }
-export type ListeningProgress = { attempted: number; correct: number; stemTypes: StemTypeProgress[] }
+import type { StemTypeProgress } from '../../services/mySpaceOverview.ts'
+
+export type { ListeningProgress, StemTypeProgress } from '../../services/mySpaceOverview.ts'
 
 export const SKILL_BAR_MIN_ATTEMPTS = 5
 const WEAK_BELOW = 0.8
