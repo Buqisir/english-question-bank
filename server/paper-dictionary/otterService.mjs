@@ -23,7 +23,7 @@ const SOURCE_TYPES = { '真题': 'gaokao', '高考真题': 'gaokao', real: 'gaok
   '模拟题': 'mock', '模拟': 'mock', mock: 'mock', mock_exam: 'mock' }
 const BULK_THRESHOLD = 20
 // A recompute gives the event loop back after this much work; one page of rows is the longest single step.
-const RECOMPUTE_SLICE_MS = 10
+const RECOMPUTE_SLICE_MS = 5
 
 // Builds indexes on its own connection in a worker thread, so seconds of CREATE INDEX on a big file never
 // block requests. WAL readers keep reading meanwhile; the caller writes nothing until it settles.
