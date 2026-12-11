@@ -85,8 +85,7 @@ import { firstListeningSectionRange, wholeListeningPaperRange } from '../../../.
 // ancestor），不是 shared-ui/papersurface/** 或 paper-intelligence/**
 // 内部文件，纯数据 primitives，import-only 零改动。
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
-import { deckGroupKind } from '../../../../shared/deck/source.mjs'
-import type { DeckPaperAssetInput } from '../../../../shared/deck/source.d.mts'
+import { deckGroupKind } from '../../../../shared/deck/groupKind.mjs'
 import {
   sevenChoicesRhythm,
 } from '../../../../shared/paper-canonical/sevenChoicesRhythm.mjs'
@@ -5006,7 +5005,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       card,
       listeningQuestions: entry?.kind === 'listening' ? entry.model.surfaceData.questions : [],
       deckable: Boolean(onOpenDeck && !sheet && !reviewRevision && asset
-        && deckGroupKind(asset as unknown as DeckPaperAssetInput, group.anchor)),
+        && deckGroupKind(asset as unknown as Parameters<typeof deckGroupKind>[0], group.anchor)),
     }
   }))
   const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)

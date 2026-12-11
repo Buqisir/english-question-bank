@@ -42,6 +42,7 @@ try {
   const entry = Object.keys(manifest).find(key => manifest[key].isEntry)
   const home = closure([entry, keyOf('src/App.tsx')])
   const detail = closure([keyOf('src/features/question-detail/QuestionGroupDetailView.tsx')], new Set(home))
+  const paperBrowse = closure([keyOf('src/features/paper-browse/PaperBrowsePage.tsx')], new Set(home))
   const deckPage = closure([keyOf('src/features/deck/DeckPage.tsx')], new Set(home))
   const workbench = closure([keyOf('src/features/deck/DeckWorkbench.tsx')], new Set(deckPage))
   const workbenchOwn = [...workbench].filter(file => !deckPage.has(file))
@@ -57,6 +58,10 @@ try {
   assert.deepEqual(contains(detail, marker), [], '题组详情页带上了编辑器代码')
   assert.deepEqual(contains(deckPage, marker), [], '课件页（开始页、窄屏预览）带上了编辑器代码')
   assert.ok(contains(workbenchOwn, marker).length > 0, '编辑器代码不在课件台代码块里')
+  // 整卷页只引 shared/deck/groupKind.mjs；source.mjs（连带讲评分句）只该在课件页里。特征字串是它的指纹前缀。
+  const sourceMarker = 'deck-source-v1'
+  assert.deepEqual(contains([...home, ...paperBrowse, ...detail], sourceMarker), [], '首页、整卷页或详情页带上了 shared/deck/source.mjs')
+  assert.ok(contains(deckPage, sourceMarker).length > 0, 'source.mjs 不在课件页代码块里')
 
   const editorBytes = gz(workbenchOwn)
   const exportBytes = gz(exporting)
