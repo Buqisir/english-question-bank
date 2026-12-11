@@ -352,6 +352,15 @@ try {
   const afterOffline = await (await fetch(`${started.origin}/api/import-reviews/papers/${offlineId}/pending-publication`,
     { headers: ownerHeaders })).json()
   assert.equal(afterOffline.currentPublication, null)
+  // A later soft publication brings the paper back, staff-only.
+  const o2 = makeReviewRoot(path.join(directory, 'offline-2'), offlineId, 'agent repaired source 2')
+  const o2Revision = finalizeReviewFixture({ directory: o2.reviewRoot, output, store, approve: false,
+    projection: freezeReviewFixture(o2.reviewRoot) }).revision
+  const back = await post({ intent: 'publish', bundleDigest: o2Revision.bundleDigest,
+    rendererBuildId: o2Revision.rendererBuildId }, agentHeaders,
+  `${started.origin}/api/import-agent-reviews/papers/${offlineId}/revisions/${o2Revision.id}/soft-publish`)
+  assert.equal(back.status, 200, await back.clone().text())
+  assert.deepEqual(offlineReadable(), [false, true], 'soft-published again: the Owner reads it, teachers do not')
   console.log('ok Owner take-offline: never-public soft publication leaves every reader, public papers refused')
 
   // Review Must Fix: a staff-target approval left without a promotion (soft

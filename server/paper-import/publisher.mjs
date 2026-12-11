@@ -348,10 +348,17 @@ function importHistoricalBinding(db, paperId, targetVersion, recorded) {
     && row.publicationDigest === recorded.publicationDigest ? recorded : undefined
 }
 
+// A soft publication the Owner took offline: recorded rows, none current, every one staff-only.
+// It may be soft-published again; a legacy paper without recorded rows still may not.
+function takenOffline(db, paperId) {
+  const rows = db.prepare(`SELECT visibility, is_current FROM canonical_paper_publications WHERE paper_id = ?`).all(paperId)
+  return rows.length > 0 && rows.every(row => row.visibility === 'staff' && Number(row.is_current) === 0)
+}
+
 export function assertPaperImportVisibility(db, paperId, targetVisibility) {
   const current = getCurrentCanonicalPublication(db, paperId)
   const conflict = targetVisibility === 'staff'
-    ? current ? current.visibility !== 'staff' : getPublishedDbAssetVersions(db, paperId).length > 0
+    ? current ? current.visibility !== 'staff' : getPublishedDbAssetVersions(db, paperId).length > 0 && !takenOffline(db, paperId)
     : current?.visibility === 'staff'
   if (conflict) throw Object.assign(new Error(targetVisibility === 'staff'
     ? '已有公开版本，修订请留在审卷预览。'
