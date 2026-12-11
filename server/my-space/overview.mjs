@@ -4,6 +4,7 @@
 //
 // 学习者是参数（方案「先给学生用，给老师和班级留位置」五条边界之一）：所有摘要函数按 learnerId 算；
 // 现在只允许算自己（learner = 'self'），以后班级授权后老师用同一个函数看学生的汇总，不另写一套。
+import { listeningProgress } from '../listening-rec/progress.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
 
 export const MY_SPACE_OVERVIEW_SCHEMA = 1
@@ -169,6 +170,13 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
     const { id, title, itemCount, updatedAt } = drafts.resume
     candidates.push({ module: 'drafts', kind: 'continue', source: 'draft-paper', id, title, itemCount, at: updatedAt })
   }
+  // 我的进展（二期）：听力按设问类型数做对 / 做过；没作答就不给这个键，页面整层不出。
+  const progress = {}
+  if (listening && hasTable(db, 'listening_attempts')) {
+    const listeningCounts = listeningProgress(db, learnerId, labelSnapshot)
+    if (listeningCounts.attempted > 0) progress.listening = listeningCounts
+  }
+
   // 生词复习（学生复习线程的 word-review summary）上线后在这里加 module: 'vocabulary' 一行，现在留空位。
   for (const row of candidates.sort((a, b) => (b.at ?? '').localeCompare(a.at ?? '')).slice(0, TODAY_MAX)) today.push(row)
 
@@ -178,8 +186,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
     generatedAt: now.toISOString(),
     today: { rows: today },
     shelf,
-    // 我的进展（二期，「做技能条和我的进展」线程）：progress.listening 放 listeningProgress 的返回值，
-    // progress.vocabulary 等学生复习线程的掌握三档；现在两处都留空位。
-    progress: {},
+    // 我的进展（二期）：progress.listening = listeningProgress 原样；progress.vocabulary 等学生复习线程的掌握三档。
+    progress,
   }
 }

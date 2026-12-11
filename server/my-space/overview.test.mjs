@@ -203,3 +203,20 @@ test('deleteDraftPaper soft-deletes only the owner\'s active draft and clears th
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('progress: listening counts by stem type appear only after a practice attempt', () => {
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  ensureListeningNotebookDatabaseShape(db)
+  const labelled = { labels: new Map([['p1', { sourceAssetVersion: 1, questions: {
+    'question:listening:1': { stemType: 'detail', traps: {} }, 'question:listening:2': { stemType: 'detail', traps: {} },
+  } }]]) }
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: labelled }).progress, {})
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: true },
+    { ...base, questionId: 'question:listening:2', choice: 'B', correct: false }], '2026-12-08T01:00:00.000Z')
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: labelled }).progress, {
+    listening: { attempted: 2, correct: 1, stemTypes: [{ id: 'detail', label: '细节事实', attempted: 2, correct: 1 }] },
+  })
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', listening: false, labelSnapshot: labelled }).progress, {}, 'import accounts have no listening')
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u2', labelSnapshot: labelled }).progress, {}, 'another learner sees nothing of u1')
+})
