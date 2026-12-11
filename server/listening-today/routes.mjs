@@ -121,7 +121,8 @@ export function buildToday(context, { timeZone, now = new Date() } = {}) {
  */
 export function todayListeningSummary(context, { timeZone, now = new Date() } = {}) {
   const today = buildToday(context, { timeZone, now })
-  if (!today.total) return null
+  // 做完了就不占「今天」一行（不打卡、不催）。
+  if (!today.remaining) return null
   return { module: 'listening', kind: 'due', source: 'listening-today', remaining: today.remaining, total: today.total, at: now.toISOString() }
 }
 

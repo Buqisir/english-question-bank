@@ -134,9 +134,10 @@ export function listeningTodayRow(summary) {
  * @param options.learnerId      resolveLearner 算出的学习者
  * @param options.listening      是否带听力（导题账号没有听力题本）
  * @param options.labelSnapshot  listeningRecLabelStore.getSnapshot()，可为 null
+ * @param options.listeningToday 今日听力那一行（server/listening-today/routes.mjs todayListeningSummary），给了就用它代替 listeningTodayRow；null 表示今天没有要做的
  * @param options.now            测试用
  */
-export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, now = new Date() }) {
+export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, now = new Date() }) {
   const shelf = {}
   const today = []
 
@@ -160,7 +161,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   // 今天：每个模块最多一行，个人空间只拼不算（Fable 规划线程 2026-12-10 定）。最多三行，超过时按最近动过取前三。
   // 行的 kind 是 continue / due（弱点放在「我的进展」最弱那条旁边，不在这里）；以后加生词复习、老师布置的，只是多一个模块，版面和接口都不改。
   const candidates = []
-  const listeningRow = listen ? listeningTodayRow(listen) : null
+  const listeningRow = listen ? (listeningToday !== undefined ? listeningToday : listeningTodayRow(listen)) : null
   if (listeningRow) candidates.push(listeningRow)
   if (drafts?.resume) {
     const { id, title, itemCount, updatedAt } = drafts.resume

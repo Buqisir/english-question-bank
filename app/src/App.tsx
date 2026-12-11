@@ -1504,6 +1504,10 @@ function App() {
               focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
             }) : undefined,
             onOpenMistakes: notebookUserId ? seed => openMistakes(seed) : undefined,
+            onOpenListeningToday: notebookUserId ? () => navigate('listening-today', {
+              notebookId: null, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
+              focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
+            }) : undefined,
             onOpenVocabularyNotebook: paperId => openVocabularyNotebook(paperId ?? null),
             onOpenVocabularyReview: openVocabularyReview,
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
