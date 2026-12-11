@@ -298,11 +298,16 @@ function producerBuildId() {
 // retained: {path: sha256} of files the base revision already holds. A byte-identical copy is not a new
 // upload, so legacy files sealed before the storage rules (e.g. figures inside source-references) stay
 // retainable by a repair; anything new or changed is still audited.
+export function storageAuditIssues(file, bytes, retained = null) {
+  if (retained && Object.hasOwn(retained, file.path) && retained[file.path] === sha256(bytes)) return []
+  return auditReviewFile({ ...file, byteLength: bytes.byteLength }, bytes)
+}
+
 function fileDescriptors(paperDir, files = reviewBundleFilePaths(paperDir), { audit = false, retained = null } = {}) {
   const issues = []
   const descriptors = files.map((file) => {
     const bytes = readFileSync(resolveReviewFile(paperDir, file.path))
-    if (audit && !(retained && retained[file.path] === sha256(bytes))) issues.push(...auditReviewFile({ ...file, byteLength: bytes.byteLength }, bytes))
+    if (audit) issues.push(...storageAuditIssues(file, bytes, retained))
     return {
       ...file,
       sha256: sha256(bytes),
