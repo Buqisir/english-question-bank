@@ -156,23 +156,58 @@ try {
       assert.equal((await provider.fresh()).targetBuildId, before.targetBuildId)
     } finally { rmSync(linked) }
   })
-  // BUB-486: concurrent verifiers create and delete temp trees inside the repo. Node's recursive
-  // watch reports ENOENT when a new directory vanishes before it is watched; that used to fail the
-  // target for the rest of the process ("Target file watcher failed"). It must rewatch instead.
-  await check('directory churn under the release root does not fail the watched target', async () => {
+  // BUB-486: concurrent verifiers create and delete temp trees inside the repo, and several dev
+  // servers / verifiers watch it at once. Node's recursive watch added one inotify watch per file
+  // (~72k for this repo), so two or three processes ran out of the per-user budget (ENOSPC) and it
+  // also reported ENOENT for a directory that vanished before it was watched; both failed the
+  // target for the rest of the process ("Target file watcher failed"). The watcher now keeps one
+  // watch per covered directory, follows new directories and drops vanished ones.
+  await check('directory churn inside and outside covered trees does not fail the watched target', async () => {
     const provider = reviewBuildIdentityProvider({ production: false })
     await provider.ready()
-    const churn = path.join(release, '.scratch', 'watch-churn')
+    const churnRoots = [path.join(release, '.scratch', 'watch-churn'), path.join(release, 'server', 'watch-churn')]
     const until = Date.now() + 3000
     for (let index = 0; Date.now() < until; index += 1) {
-      const leaf = path.join(churn, `d${index}`, 'a', 'b')
-      mkdirSync(leaf, { recursive: true })
-      writeFileSync(path.join(leaf, 'f'), 'x')
-      rmSync(churn, { recursive: true, force: true })
+      for (const churn of churnRoots) {
+        const leaf = path.join(churn, `d${index}`, 'a', 'b')
+        mkdirSync(leaf, { recursive: true })
+        writeFileSync(path.join(leaf, 'f.json'), 'x')
+        rmSync(churn, { recursive: true, force: true })
+      }
       if (index % 50 === 0) await yieldFor(1)
     }
     await yieldFor(200)
     assert.ok((await provider.ready()).targetBuildId)
+  })
+  await check('a file edited in a directory created after start still changes the watched target', async () => {
+    const provider = reviewBuildIdentityProvider({ production: false })
+    const before = (await provider.ready()).targetBuildId
+    const probe = path.join(release, 'server', 'watch-probe', 'deep')
+    try {
+      mkdirSync(probe, { recursive: true })
+      await yieldFor(100)
+      assert.equal((await provider.ready()).targetBuildId, before, 'empty directories carry no identity')
+      writeFileSync(path.join(probe, 'rule.json'), '{"edited":1}')
+      await yieldFor(100)
+      const created = (await provider.ready()).targetBuildId
+      assert.notEqual(created, before, 'a file created in the new directory is seen')
+      writeFileSync(path.join(probe, 'rule.json'), '{"edited":2}')
+      await yieldFor(100)
+      assert.notEqual((await provider.ready()).targetBuildId, created, 'an edit inside the new directory is seen')
+    } finally { rmSync(path.join(release, 'server', 'watch-probe'), { recursive: true, force: true }) }
+    await yieldFor(100)
+    assert.equal((await provider.ready()).targetBuildId, before, 'removing it restores the identity')
+  })
+  await check('the watched target costs one inotify watch per covered directory, not one per file', async () => {
+    const { readdirSync: list, readFileSync: read } = await import('node:fs')
+    let fdinfo
+    try { fdinfo = list('/proc/self/fdinfo') } catch { return console.log('  (no /proc: skipped)') }
+    let watches = 0
+    for (const fd of fdinfo) {
+      try { watches += read(`/proc/self/fdinfo/${fd}`, 'utf8').split('\n').filter(line => line.startsWith('inotify ')).length } catch {}
+    }
+    console.log(JSON.stringify({ check: 'review-build-identity-watches', inotifyWatches: watches }))
+    assert.ok(watches > 0 && watches < 1000, `${watches} inotify watches`)
   })
   assert.equal(failures, 0, `${failures} identity regression(s)`)
 } finally { rmSync(directory, { recursive: true, force: true }) }

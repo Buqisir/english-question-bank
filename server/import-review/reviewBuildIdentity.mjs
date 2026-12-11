@@ -164,13 +164,25 @@ export function computeReviewBuildIdentity(options = {}) {
     // Multiple execution entries extend the broad directory union with actual
     // repository dependencies outside it. Parsing does not execute API/publisher.
     for (const entry of graphEntries) visit(path.join(releaseRoot, entry))
-    function data(directory) {
-      for (const item of readdirSync(directory, { withFileTypes: true })) {
+    // BUB-486: an entry that vanishes while the covered trees are walked (a concurrent verifier's
+    // temp directory) is simply not part of this identity. In dev its removal is a watched event
+    // that bumps the generation, so this result is discarded and recomputed; a deployed release
+    // does not change under itself. Graph imports stay strict: a missing module still fails.
+    const vanished = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR'
+    function data(directory, nested = false) {
+      let items
+      try { items = readdirSync(directory, { withFileTypes: true }) } catch (error) {
+        if (vanished(error) && nested) return
+        throw error
+      }
+      for (const item of items) {
         const absolute = path.join(directory, item.name)
         if (excluded(relative(absolute))) continue
         if (item.isSymbolicLink()) throw invalid(`Symlink in runtime data: ${relative(absolute)}`)
-        if (item.isDirectory()) data(absolute)
-        else if (item.isFile()) addFile(absolute)
+        if (item.isDirectory()) data(absolute, true)
+        else if (item.isFile()) {
+          try { addFile(absolute) } catch (error) { if (!vanished(error)) throw error }
+        }
       }
     }
     for (const directory of coveredDirectories) data(path.join(releaseRoot, directory))
@@ -260,6 +272,7 @@ export function reviewBuildIdentityProvider(options = {}) {
   let generation = 0
   let runtime = runtimeSignature()
   let paths = new Set()
+  let onPathsChanged = () => {}
   function runtimeSignature() { return JSON.stringify(runtimeKeys.map(key => process.env[key] ?? null)) }
   function invalidate() { generation++; cached = undefined; failure = undefined }
   function currentRuntime() {
@@ -274,6 +287,7 @@ export function reviewBuildIdentityProvider(options = {}) {
     if (watchFailure) throw watchFailure
     if (epoch !== generation) throw pending()
     paths = new Set(result.paths)
+    onPathsChanged()
     cached = Object.freeze({ targetBuildId: result.targetBuildId, releaseRoot: result.releaseRoot, metrics: result.metrics })
     failure = undefined
   }
@@ -311,38 +325,101 @@ export function reviewBuildIdentityProvider(options = {}) {
         void initialize()
       }
     }
-    // BUB-486: Node's recursive watch on Linux lists a new directory and then watches it; when
-    // another process removes that directory in between (concurrent verifiers creating and
-    // deleting temp trees under the repo), the watcher emits ENOENT and that subtree is no longer
-    // watched reliably. Rewatch from the root and recompute instead of failing the target for
-    // the rest of the process: the new
-    // watcher is live before the recomputation reads any file, so no edit is missed. Repeated
-    // failures still fail closed. (Before: verify-agent-soft-publish / verify-scoped-publication
-    // died with "Target file watcher failed" whenever ship-main ran checks in parallel.)
-    const restarts = []
-    const startWatcher = () => {
-      const watcher = watch(releaseRoot, { recursive: true, persistent: false }, onChange)
-      let replaced = false
-      watcher.on('error', error => {
-        // A late error from a watcher that was already replaced must not close the new one.
-        if (replaced) return
-        replaced = true
-        watcher.close()
-        invalidate()
-        const now = Date.now()
-        while (restarts.length && now - restarts[0] > 60_000) restarts.shift()
-        if (error?.code === 'ENOENT' && restarts.length < 100) {
-          restarts.push(now)
-          try {
-            startWatcher()
-            void initialize()
-            return
-          } catch { /* fall through: fail closed */ }
-        }
-        watchFailure = failure = invalid('Target file watcher failed')
-      })
+    // BUB-486: watch directories, not every file. Node's recursive watch on Linux adds one
+    // inotify watch per file and directory under the whole repository (~72k here, app and
+    // node_modules included). The per-user budget (fs.inotify.max_user_watches, 128k in the cloud
+    // container) then runs out once two or three dev servers or verifiers run at the same time,
+    // and the next directory it adds fails with ENOSPC: "Target file watcher failed" whenever
+    // ship-main ran checks in parallel. It also emitted ENOENT when a temp directory vanished
+    // between being listed and being watched. One watch per directory reports every file event
+    // inside it, so watching the covered trees (minus excluded parts) plus the directories of
+    // graph files costs ~90 watches. A new directory is watched before the change is reported,
+    // and the recomputation that the report starts reads files only after that, so no edit is
+    // missed. A vanished directory just drops its watch. Any other watch error still fails closed.
+    const watchers = new Map()
+    const recursiveRoots = coveredDirectories.map(directory => path.join(releaseRoot, directory))
+    const inRecursiveRoot = absolute => recursiveRoots.some(root => absolute === root || absolute.startsWith(`${root}${path.sep}`))
+    const gone = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR'
+    const fail = error => {
+      if (watchFailure) return
+      for (const watcher of watchers.values()) watcher.close()
+      watchers.clear()
+      invalidate()
+      watchFailure = failure = invalid(`Target file watcher failed (${error?.code || 'no code'})`)
     }
-    startWatcher()
+    const unwatch = absolute => {
+      for (const [directory, watcher] of watchers) {
+        if (directory === absolute || directory.startsWith(`${absolute}${path.sep}`)) {
+          watcher.close()
+          watchers.delete(directory)
+        }
+      }
+    }
+    const watchDirectory = (absolute, recursive) => {
+      if (watchFailure) return
+      const name = relative(absolute)
+      if (name && excluded(name)) return
+      if (!watchers.has(absolute)) {
+        let watcher
+        try {
+          watcher = watch(absolute, { persistent: false }, (event, filename) => onDirectoryEvent(absolute, event, filename))
+        } catch (error) {
+          if (gone(error)) return
+          return fail(error)
+        }
+        watcher.on('error', error => {
+          if (watchers.get(absolute) !== watcher) return
+          if (!gone(error)) return fail(error)
+          unwatch(absolute)
+          invalidate()
+          void initialize()
+        })
+        watchers.set(absolute, watcher)
+      }
+      if (!recursive) return
+      let entries
+      try {
+        entries = readdirSync(absolute, { withFileTypes: true })
+      } catch (error) {
+        if (gone(error)) return unwatch(absolute)
+        return fail(error)
+      }
+      for (const entry of entries) {
+        if (entry.isDirectory() && !entry.isSymbolicLink()) watchDirectory(path.join(absolute, entry.name), true)
+      }
+    }
+    const watchAll = () => {
+      watchDirectory(releaseRoot, false)
+      for (const root of recursiveRoots) {
+        for (let directory = path.dirname(root); directory.startsWith(releaseRoot) && directory !== releaseRoot; directory = path.dirname(directory)) {
+          watchDirectory(directory, false)
+        }
+        watchDirectory(root, true)
+      }
+      for (const file of paths) {
+        for (let directory = path.dirname(path.join(releaseRoot, file)); directory.startsWith(releaseRoot) && directory !== releaseRoot; directory = path.dirname(directory)) {
+          if (!inRecursiveRoot(directory)) watchDirectory(directory, false)
+        }
+      }
+    }
+    const onDirectoryEvent = (directory, event, filename) => {
+      if (watchFailure) return
+      if (!filename) return onChange(event, '')
+      const absolute = path.join(directory, String(filename))
+      if (event === 'rename') {
+        let stats
+        try { stats = lstatSync(absolute) } catch { /* removed */ }
+        if (stats?.isDirectory()) {
+          if (inRecursiveRoot(absolute)) watchDirectory(absolute, true)
+          else watchAll() // a covered root or a graph directory came back
+        } else {
+          unwatch(absolute)
+        }
+      }
+      onChange(event, relative(absolute))
+    }
+    onPathsChanged = watchAll
+    watchAll()
   }
   const provider = () => {
     currentRuntime()
