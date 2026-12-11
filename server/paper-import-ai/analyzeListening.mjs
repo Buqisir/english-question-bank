@@ -161,9 +161,21 @@ export function mergeListeningSentenceAnalysis(draft, segments = [], authored = 
   const byId = new Map(segments.filter(({ degraded }) => !degraded).map(segment => [segment.segment, segment.sentences]))
   for (const material of Object.values(analysis?.materials ?? {})) {
     const supplied = authored?.materials?.[material.segmentId]?.sentences
-    const translations = new Map([material.sentences, supplied].flatMap(entries => Array.isArray(entries) ? entries : [])
+    const translated = entries => (Array.isArray(entries) ? entries : [])
       .filter(entry => typeof entry?.id === 'string' && typeof entry.zh === 'string' && entry.zh.trim())
-      .map(({ id, zh }) => [id, zh.trim()]))
+    // Stored sentences carry their source range. When splitting changed (BUB-478: a printed line
+    // wrap is no longer a boundary), ids shift, so a stored translation follows its range, never its id.
+    const stored = translated(material.sentences)
+      .filter(entry => Number.isSafeInteger(entry.utf16Start) && Number.isSafeInteger(entry.utf16End))
+    const authoredById = new Map(translated(supplied).map(({ id, zh }) => [id, zh.trim()]))
+    const translationFor = ({ id, utf16Start, utf16End }) => {
+      if (authoredById.has(id)) return authoredById.get(id)
+      const same = stored.find(entry => entry.utf16Start === utf16Start && entry.utf16End === utf16End)
+      if (same) return same.zh.trim()
+      const inside = stored.filter(entry => entry.utf16Start >= utf16Start && entry.utf16End <= utf16End)
+        .sort((a, b) => a.utf16Start - b.utf16Start)
+      return inside.length ? inside.map(entry => entry.zh.trim()).join('') : undefined
+    }
     delete material.sentences
     const aligned = byId.get(material.segmentId)
     if (!aligned?.length) continue
@@ -176,7 +188,7 @@ export function mergeListeningSentenceAnalysis(draft, segments = [], authored = 
     })
     material.sentences = aligned.map(({ id, en, speaker, utf16Start, utf16End, passes }) => {
       const questionNumbers = questions.filter(question => question.id === id).map(({ questionNo }) => questionNo)
-      const zh = translations.get(id)
+      const zh = translationFor({ id, utf16Start, utf16End })
       return { id, en, ...(zh ? { zh } : {}), ...(speaker ? { speaker } : {}), utf16Start, utf16End,
         passes: passes.map(({ start, end }) => ({ start, end })), ...(questionNumbers.length ? { questionNumbers } : {}) }
     })

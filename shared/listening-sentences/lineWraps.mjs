@@ -24,7 +24,7 @@ function wraps(transcript, previous, next) {
   const gap = transcript.slice(previous.utf16End, next.utf16Start)
   if (!/^[ \t]*\n[ \t]*$/u.test(gap)) return false
   if ((previous.speaker ?? null) !== (next.speaker ?? null)) return false
-  if (previous.passes?.length !== next.passes?.length) return false
+  if (!Array.isArray(previous.passes) || !Array.isArray(next.passes) || previous.passes.length !== next.passes.length) return false
   if (previous.passes.some((pass, n) => !pass || !next.passes[n]
     || next.passes[n].start - pass.end > LINE_WRAP_MAX_PAUSE_SECONDS)) return false
   return isLineWrapBreak(transcript.slice(0, previous.utf16End), transcript.slice(next.utf16Start))
