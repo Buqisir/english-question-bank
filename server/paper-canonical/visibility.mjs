@@ -30,6 +30,7 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
   const staff = actor?.session?.role === 'owner' && actor.session.accountKind === 'human' && !actor.agent
   const current = new Map()
   const archivedPublications = new Map()
+  const access = new Map()
   const statements = new Map()
   function query(sql) {
     if (!statements.has(sql)) statements.set(sql, db.prepare(sql))
@@ -195,6 +196,16 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
       return canonical.recorded ? canonical.row : legacyAsset(id)
     },
     paperHidden: id => currentPublication(id).recorded && !resolveReadablePublication(id),
+    // 卷页面打不打得开（和 assetPublication 同一判断）：open 能打开；closed 打不开但没被撤下
+    // （生产里没有这份卷，或软发布卷而读者不是员工）；gone 登记过、已被撤下或作废。
+    paperAccess(id) {
+      if (!access.has(id)) {
+        const canonical = currentPublication(id)
+        access.set(id, !canonical.recorded ? (legacyAsset(id) ? 'open' : 'closed')
+          : resolveReadablePublication(id) ? 'open' : canonical.row?.visibility === 'staff' ? 'closed' : 'gone')
+      }
+      return access.get(id)
+    },
     groupHidden: id => sourceHidden(query(`${groupSources} WHERE g.id = ?`).get(id)?.file_ref),
     get hiddenGroups() {
       return query(`${groupSources} WHERE s.file_ref LIKE '%paper-assets/%'`).all()
@@ -258,6 +269,11 @@ export function matchesReadablePublication(reader, { paperId, versionName, publi
 
 export function paperHidden(id) {
   return requestPublicationReader()?.paperHidden(id)
+}
+
+/** 词典出处用：卷页面对当前读者 open / closed / gone；没有读者上下文（本地、测试）一律 open。 */
+export function paperAccess(id) {
+  return requestPublicationReader()?.paperAccess(id) ?? 'open'
 }
 
 export function groupHidden(id) {

@@ -70,9 +70,17 @@
 .eqb-source-line-source .eqb-button { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 /* 卷名长时一行截断（悬停看全名），后面的「本篇 N 处」等操作留在同一行，行和行对齐（规划线程验收 2026-12-10）。 */
 /* 卷名至少留出「2022 新高考 I 卷」这么宽，再窄就看不出是哪份卷（规划线程 2026-12-10）。 */
-.eqb-source-line-source a.eqb-button { min-width: 9em; max-width: 16em; flex: 0 1 auto; }
-.eqb-source-line-source a.eqb-button .eqb-button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.eqb-source-line-source > :not(a) { flex: none; }
+.eqb-source-line-source a.eqb-button,
+.eqb-source-line-source .eqb-source-line-label { min-width: 9em; max-width: 16em; flex: 0 1 auto; }
+.eqb-source-line-source a.eqb-button .eqb-button-label,
+.eqb-source-line-source .eqb-source-line-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eqb-source-line-source > :not(a, .eqb-source-line-label) { flex: none; }
+/* 打不开的卷：和链接同字号同颜色、同样的左右留白，只是不能点（BUB-479）。 */
+.eqb-source-line-label {
+  padding-inline: var(--eqb-space-2);
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+}
 
 /* 窄：一句一张卡，整句换行，出处排在句子下面。手机和窄栏（出处一行放不下卷名和操作）都这样。 */
 @container eqb-source-lines (max-width: 680px) {

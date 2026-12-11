@@ -1,4 +1,4 @@
-import { paperHidden } from '../paper-canonical/visibility.mjs'
+import { paperAccess, paperHidden } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import {
@@ -39,6 +39,8 @@ import { createSingleFlight } from '../paper-translation/singleFlight.mjs'
 import { createUsageLedger, unavailableLedger } from '../paper-translation/usageLedger.mjs'
 import { lookupSurface, openPaperDictionary } from './store.mjs'
 import { openOtterDictionary, readOtterOccurrence } from './otter.mjs'
+import { fillSenseExamples } from './senseExamples.mjs'
+import { paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
 import { createOtterFrequency, GROUP_TYPES, readCurriculumLevels } from './frequency.mjs'
@@ -380,8 +382,14 @@ export function createPaperDictionaryRuntime({
 
   function withRelatedPhrases(entry) {
     if (!entry) return null
+    // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
+    // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
     const senses = entry.senses.map(sense => ({
-      ...sense, examples: sense.examples.filter(example => !paperHidden(example.source.paperId)),
+      ...sense,
+      examples: sense.examples.flatMap(example => {
+        const access = paperAccess(example.source.paperId)
+        return access === 'gone' ? [] : [{ ...example, source: { ...example.source, linkable: access === 'open' } }]
+      }),
     }))
     // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
     let frequency = null
@@ -420,11 +428,29 @@ export function createPaperDictionaryRuntime({
     admitEntry(context, userId)
     const found = entryId && entryId.length <= MAX_WORD_UTF16 && (otter.entryById(entryId) || otter.find(entryId))
     if (!found) return null
-    return frequencyData().passages(withRelatedPhrases(found), {
+    const result = await frequencyData().passages(withRelatedPhrases(found), {
       source: source === 'real' || source === 'mock' ? source : 'all',
       type: GROUP_TYPES.includes(type) ? type : null,
       senseId: typeof senseId === 'string' && senseId.length <= MAX_WORD_UTF16 + 8 ? senseId : null,
       isHidden: id => Boolean(paperHidden(id)),
+    })
+    // 生产里没有的卷照样列出（计数仍按 git 口径），只是不给回到卷子的链接。
+    return { ...result, items: result.items.map(item => ({ ...item, linkable: paperAccess(item.paperId) === 'open' })) }
+  }
+
+  // 缺例句的义项从生产词典索引补一句（BUB-479）。只认这个词条真有的、git 里一条可显示例句都没有的义项。
+  function senseExamples({ entryId, senseIds, context, userId }) {
+    admitEntry(context, userId)
+    const found = entryId && entryId.length <= MAX_WORD_UTF16 && otter.entryById(entryId)
+    if (!found) return null
+    const shown = withRelatedPhrases(found)
+    const missing = new Set(shown.senses.filter(sense => !sense.examples.length).map(sense => sense.senseId))
+    return fillSenseExamples({
+      index: context.otterIndex,
+      entryId: found.entryId,
+      senseIds: senseIds.filter(id => missing.has(id)),
+      viewer: paperVocabularyViewer(context),
+      access: id => paperAccess(id),
     })
   }
 
@@ -605,6 +631,7 @@ export function createPaperDictionaryRuntime({
     status,
     lookup,
     entry,
+    senseExamples,
     search,
     sense,
     frequency,

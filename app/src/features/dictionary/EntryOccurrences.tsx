@@ -130,7 +130,7 @@ export function EntryOccurrences({ entry, groupById }: {
             const firstSpan = sentenceSpan(first, forms)
             const rows = [
               <SourceLine key={item.groupId} text={first.sentenceText} span={firstSpan} label={label}
-                href={passageSentenceHref(item, first, firstSpan)}
+                href={item.linkable === false ? null : passageSentenceHref(item, first, firstSpan)}
                 tag={<>
                   <Chip>{item.source === 'real' ? '真题' : '模拟'}</Chip>
                   {item.tested && <Chip>考点</Chip>}
@@ -145,7 +145,8 @@ export function EntryOccurrences({ entry, groupById }: {
               for (const [index, sentence] of rest.entries()) {
                 const span = sentenceSpan(sentence, forms)
                 rows.push(<SourceLine key={`${item.groupId}:${index}`} text={sentence.sentenceText} span={span}
-                  layout="sentence" label="回到原句" href={passageSentenceHref(item, sentence, span)} />)
+                  layout="sentence" label="回到原句"
+                  href={item.linkable === false ? null : passageSentenceHref(item, sentence, span)} />)
               }
             }
             return rows

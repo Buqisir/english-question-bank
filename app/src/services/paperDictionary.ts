@@ -104,6 +104,8 @@ export type OtterExample = {
     label: string
     groupId: string
     locator: { paragraphId?: string; questionId?: string; paragraph?: number; sentence?: number }
+    /** false：这份卷当前读者打不开（生产里还没有，或软发布而不是员工），出处只给文字。缺省当能打开。 */
+    linkable?: boolean
   }
 }
 
@@ -368,6 +370,8 @@ export type OtterPassage = {
   paperLabel: string
   sectionLabel: string | null
   sentences: OtterPassageSentence[]
+  /** false：这份卷当前读者打不开，出处只给文字。缺省当能打开。 */
+  linkable?: boolean
 }
 
 export type OtterPassagesResponse = {
@@ -402,4 +406,17 @@ export async function fetchOtterPassages(
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)
   return readJsonResponse<OtterPassagesResponse>(response)
+}
+
+/** 缺例句的义项从生产词典索引补一句（BUB-479）。索引没就绪时 pending=true、examples 为空。 */
+export async function fetchOtterSenseExamples(
+  entryId: string,
+  senseIds: string[],
+  signal?: AbortSignal,
+): Promise<{ pending: boolean; examples: Record<string, OtterExample> } | null> {
+  const params = new URLSearchParams({ senses: senseIds.join(',') })
+  const response = await apiFetch(`/api/paper-dictionary/entries/${encodeURIComponent(entryId)}/sense-examples?${params}`, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<{ pending: boolean; examples: Record<string, OtterExample> }>(response)
 }
