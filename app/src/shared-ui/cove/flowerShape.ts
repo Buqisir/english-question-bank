@@ -32,4 +32,3 @@ export function coveFlowerTip(coveSeed: string | number, id: string | number, ra
   const g = ease(t / 0.55)
   return { x: lean * g, y: -(8 + H * g), spike: sp === 2 && t >= 0.3 }
 }
-
