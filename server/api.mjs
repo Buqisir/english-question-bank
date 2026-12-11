@@ -174,14 +174,16 @@ const singlePaperPromotionService = createPromotionWorkerService({
   afterPublish() {
     otterIndexService.schedule()
     similarQuestionsStore.invalidate() // also drops the vector snapshot
-    if (similarPassagesEngine !== 'rules') similarVectorStore.rewarm()
+    similarVectorStore.rewarm()
     teachingFacetIndex.invalidate()
     paperSurfaceAnalysisAvailability.invalidate()
   },
 })
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
 const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
-const similarVectorStore = createSimilarVectorStore({ paperAssetsDir, vectorsDir: similarVectorsDir })
+const similarVectorStore = createSimilarVectorStore({
+  paperAssetsDir, vectorsDir: similarVectorsDir, autoWarm: similarPassagesEngine !== 'rules',
+})
 const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })

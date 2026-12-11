@@ -133,16 +133,21 @@ function vectorDocumentCandidates(vectorsDir, baseDir, paperId) {
   return [path.join(vectorsDir, `${paperId}.json`), path.join(baseDir, SIMILAR_VECTORS_FILE_NAME)]
 }
 
-/**
- * @param {{paperAssetsDir: string, vectorsDir: string, warn?: Function}} options
- * getSnapshot() → { generation, ids, rows, indexById, matrix, stats }
- */
 // Uploads and publications come one paper at a time (≥ 3 s apart in a batch),
 // so the rebuild waits for 30 s of quiet: a batch rebuilds once at its end.
 // A similar request in between still builds on demand.
 export const REWARM_QUIET_MS = 30_000
 
-export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = console.warn, rewarmQuietMs = REWARM_QUIET_MS }) {
+/**
+ * @param {{paperAssetsDir: string, vectorsDir: string, warn?: Function,
+ *          autoWarm?: boolean, rewarmQuietMs?: number}} options
+ *   autoWarm: rebuild in the background after uploads (false when the engine
+ *   is `rules` and nothing reads the snapshot); rewarmQuietMs: quiet spell.
+ * getSnapshot() → { generation, embeddingVersion, calibration, ids, rows, indexById, matrix, stats }
+ */
+export function createSimilarVectorStore({
+  paperAssetsDir, vectorsDir, warn = console.warn, autoWarm = true, rewarmQuietMs = REWARM_QUIET_MS,
+}) {
   let cache = null
   let generation = 0
 
@@ -273,7 +278,7 @@ export function createSimilarVectorStore({ paperAssetsDir, vectorsDir, warn = co
   /** Drop the snapshot now; rebuild after `rewarmQuietMs` without another change. */
   function rewarm() {
     invalidate()
-    warm({ delayMs: rewarmQuietMs })
+    if (autoWarm) warm({ delayMs: rewarmQuietMs })
   }
 
   return { getSnapshot, invalidate, isWarm: () => cache !== null, rewarm, warm, writePaperVectors }

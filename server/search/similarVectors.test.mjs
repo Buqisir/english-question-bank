@@ -269,9 +269,9 @@ test('store: warm() builds the snapshot off the request path; uploads re-warm on
   const root = mkdtempSync(path.join(tmpdir(), 'similar-warm-'))
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
   try {
-    // Time scaled 1:100 against production (30 s quiet, uploads ≥ 3 s apart).
+    // Time scaled 1:50 against production (30 s quiet, uploads ≥ 3 s apart).
     const store = createSimilarVectorStore({
-      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors'), warn: () => {}, rewarmQuietMs: 300,
+      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors'), warn: () => {}, rewarmQuietMs: 600,
     })
     assert.equal(store.isWarm(), false)
     store.warm()
@@ -286,18 +286,26 @@ test('store: warm() builds the snapshot off the request path; uploads re-warm on
     for (const n of [1, 2, 3]) {
       upload(n)
       assert.equal(store.isWarm(), false, 'each upload drops the snapshot')
-      await sleep(90) // ≈ 3 s apart, well inside the quiet window
+      await sleep(60) // ≈ 3 s apart, well inside the quiet window
     }
     assert.equal(store.isWarm(), false, 'no rebuild while uploads keep coming')
-    await sleep(400)
+    await sleep(900)
     assert.equal(store.isWarm(), true, 'rebuilt after the quiet spell')
     assert.equal(store.getSnapshot().generation, 2, 'three uploads 3 s apart rebuild exactly once')
 
     // A request in the middle of a batch still builds on demand, and the pending warm then does nothing.
     upload(4)
     assert.equal(store.getSnapshot().generation, 3)
-    await sleep(400)
+    await sleep(900)
     assert.equal(store.getSnapshot().generation, 3)
+
+    // Rules-only servers never rebuild in the background.
+    const idle = createSimilarVectorStore({
+      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors-2'), warn: () => {}, autoWarm: false, rewarmQuietMs: 10,
+    })
+    idle.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'9'.repeat(64)}`, vector: unit(9) }]))
+    await sleep(50)
+    assert.equal(idle.isWarm(), false)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
