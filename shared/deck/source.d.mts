@@ -1,7 +1,8 @@
 // 课件的题库数据（课件台一期，BUB-473）：生成函数只吃这一份整理好的数据，不直接读卷子资产。
 // 页面（线程 B）用来源页面已有的只读接口取到卷子资产和讲评数据，交给 deckSourceFromPaper 整理。
 
-export type DeckGroupKind = 'reading' | 'grammar-fill'
+import type { DeckGroupKind } from './groupKind.d.mts'
+export type { DeckGroupKind }
 
 /** runs：原卷的划线、加粗（只在给了 canonicalGroup 且文字对得上时有），拼起来等于 text。 */
 export type DeckParagraph = { id: string; no: number; text: string; runs?: { text: string; underline: boolean; bold: boolean }[] }
@@ -140,7 +141,7 @@ export type DeckSourceInput = {
  */
 export declare function deckProseResolver(paragraphs: readonly { id: string; no: number; text: string }[]): (value: unknown) => string
 
-/** 这组题能不能做成课件：阅读理解和语法填空能，其他题型为 null（页面据此决定显不显示「做成课件」）。 */
+/** 转出 ./groupKind.mjs 的同名函数；页面请直接引 groupKind.mjs（不带依赖）。 */
 export declare function deckGroupKind(asset: DeckPaperAssetInput, groupId: string): DeckGroupKind | null
 
 /** 整理题库数据。题型不支持或题组不存在时为 null。纯函数，不发请求。 */

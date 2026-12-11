@@ -17,7 +17,8 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const appModules = path.join(rootDir, 'app/node_modules')
 
 const { validateDeckRecipe, revealSteps, generatedElementId, parseGeneratedElementId, DECK_CANVAS, DECK_LIMITS, missingAnswerElements } = await import('../shared/deck/recipe.mjs')
-const { deckSourceFromPaper, deckGroupKind, deckProseResolver } = await import('../shared/deck/source.mjs')
+const { deckSourceFromPaper, deckProseResolver } = await import('../shared/deck/source.mjs')
+const { deckGroupKind } = await import('../shared/deck/groupKind.mjs')
 const { deckPageKindOptions, generateDeckRecipe, generatePagesOfKind, generateDeckPage, regenerateDeckPage, createTextPage, createBlankPage, DECK_DECORATION_ROLES } = await import('../shared/deck/generate.mjs')
 const { exportDeckPptx, addClickReveal, slideShapes, matchRevealShapes } = await import('../shared/deck/export.mjs')
 // 导出库从 app/node_modules 直接按文件取（包是纯 ESM 且 exports 不含 require 条件；shared/deck 本身不 import 它们）。
@@ -53,6 +54,7 @@ const deckShared = walk(path.join(rootDir, 'shared/deck')).filter(file => /\.mjs
 const bareImports = deckShared.flatMap(file => [...readFileSync(file, 'utf8').matchAll(/(?:from|import\()\s*['"]([^'"./][^'"]*)['"]/gu)]
   .map(match => `${path.relative(rootDir, file)}: ${match[1]}`))
 check('shared/deck 不 import 第三方包（导出库由调用方注入）', bareImports.length === 0, bareImports.join(', '))
+check('groupKind.mjs 不引任何模块（整卷页静态引它，不能把取数代码带进整卷页）', !/^\s*(?:import|export\s[^\n]*\sfrom)\b/mu.test(readFileSync(path.join(rootDir, 'shared/deck/groupKind.mjs'), 'utf8')))
 
 const appPackage = JSON.parse(readFileSync(path.join(rootDir, 'app/package.json'), 'utf8'))
 const pinned = ['@openmaic/editor', '@openmaic/dsl', '@openmaic/renderer', '@openmaic/exporter', 'motion', 'jszip', 'tailwindcss', '@tailwindcss/vite']
