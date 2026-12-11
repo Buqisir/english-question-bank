@@ -1,0 +1,116 @@
+{
+ "schemaVersion": "inferable-affixes-v1",
+ "note": "「可推断」派生词：已学词加这些高频词缀得到的词，不算已学也不算超进度，题面给一个可点开的提示（规格「已学词怎么算」；Owner 2026-12-10 13:11 PT 定只提示）。只认 -ly、-ness、-ful、-less、un-、-tion 六个（Fable 验收 12-10 去掉 -er：career←care 误判）。每条 restore 是去掉词缀后要试的补尾，''=直接用词干。pos：派生词自己是词条时，词条里要有这个词性的义项才算（elderly 是形容词，不算 elder 加 -ly 推出来的）。可编辑，改了要重跑单元包。",
+ "suffixes": [
+  {
+   "affix": "-ly",
+   "strip": "ily",
+   "restore": [
+    "y"
+   ],
+   "pos": "adv"
+  },
+  {
+   "affix": "-ly",
+   "strip": "ly",
+   "restore": [
+    "",
+    "le",
+    "e"
+   ],
+   "pos": "adv"
+  },
+  {
+   "affix": "-ness",
+   "strip": "iness",
+   "restore": [
+    "y"
+   ],
+   "pos": "n"
+  },
+  {
+   "affix": "-ness",
+   "strip": "ness",
+   "restore": [
+    ""
+   ],
+   "pos": "n"
+  },
+  {
+   "affix": "-ful",
+   "strip": "iful",
+   "restore": [
+    "y"
+   ],
+   "pos": "adj"
+  },
+  {
+   "affix": "-ful",
+   "strip": "ful",
+   "restore": [
+    ""
+   ],
+   "pos": "adj"
+  },
+  {
+   "affix": "-less",
+   "strip": "iless",
+   "restore": [
+    "y"
+   ],
+   "pos": "adj"
+  },
+  {
+   "affix": "-less",
+   "strip": "less",
+   "restore": [
+    ""
+   ],
+   "pos": "adj"
+  },
+  {
+   "affix": "-tion",
+   "strip": "ation",
+   "restore": [
+    "",
+    "e",
+    "ate"
+   ],
+   "pos": "n"
+  },
+  {
+   "affix": "-tion",
+   "strip": "ition",
+   "restore": [
+    "",
+    "e"
+   ],
+   "pos": "n"
+  },
+  {
+   "affix": "-tion",
+   "strip": "ction",
+   "restore": [
+    "ct",
+    "ce"
+   ],
+   "pos": "n"
+  },
+  {
+   "affix": "-tion",
+   "strip": "tion",
+   "restore": [
+    "te",
+    "t"
+   ],
+   "pos": "n"
+  }
+ ],
+ "prefixes": [
+  {
+   "affix": "un-",
+   "strip": "un"
+  }
+ ],
+ "minStem": 3
+}
