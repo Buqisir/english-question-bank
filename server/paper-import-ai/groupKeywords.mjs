@@ -1,4 +1,4 @@
-// Import-time Chinese keywords and the application-writing gist (Owner 2026-12-07:
+// Import-time Chinese keywords and the group gist (Owner 2026-12-07; every family since 2026-12-10:
 // the import agent writes 6–8 keywords in the same pass as the Chinese summary).
 // Both are optional fields of public-search-metadata-v1 groups; papers sealed before
 // this rule carry neither and stay valid.
@@ -44,7 +44,7 @@ export function groupKeywordIssues(keywords) {
   return issues
 }
 
-/** Returns issue messages for an application-writing gist; empty when valid. */
+/** Returns issue messages for a group gist (题组大意); empty when valid. */
 export function groupGistIssues(gist) {
   if (typeof gist !== 'string' || !gist.trim()) return ['gist 必须是非空中文句子']
   const issues = []
