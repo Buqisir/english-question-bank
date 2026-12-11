@@ -14,7 +14,7 @@ export const mySpaceCopy = {
   progressInfoTopic: '听力进展算法',
   progressInfo: (min: number) => `每道题只看你最近一次在网站上核对的作答，重做对了就算对。考完自己记的错题不算进来。做过不满 ${min} 道的类型先不画条。`,
   progressMistakes: '看错题',
-  progressMistakesLabel: (label: string) => `看错题：${label}`,
+  progressMistakesLabel: (label: string) => `看错题，${label}这一类做得最弱`,
   loading: '正在读取个人空间',
   retry: '重新读取',
   offline: (time: string) => `没连上服务器，显示的是 ${time} 的内容。`,
