@@ -57,6 +57,46 @@ const bareImports = deckShared.flatMap(file => [...readFileSync(file, 'utf8').ma
 check('shared/deck 不 import 第三方包（导出库由调用方注入）', bareImports.length === 0, bareImports.join(', '))
 check('groupKind.mjs 不引任何模块（整卷页静态引它，不能把取数代码带进整卷页）', !/^\s*(?:import|export\s[^\n]*\sfrom)\b/mu.test(readFileSync(path.join(rootDir, 'shared/deck/groupKind.mjs'), 'utf8')))
 
+// 课件编辑器样式编出来是全局工具类（.hidden、.table、.container…）。站内（课件目录以外）的 CSS 选择器和
+// className 字面量里不许出现同名类，免得以后被它误伤（Fable 12-11 定）。用 @tailwindcss/vite 自带的编译器现编一次。
+{
+  const { createRequire } = await import('node:module')
+  const { realpathSync } = await import('node:fs')
+  const tailwindRequire = createRequire(path.join(realpathSync(path.join(rootDir, 'app/node_modules/@tailwindcss/vite')), 'package.json'))
+  const tailwindNode = tailwindRequire.resolve('@tailwindcss/node')
+  const { compile } = await import(tailwindNode)
+  const { Scanner } = await import(createRequire(tailwindNode).resolve('@tailwindcss/oxide'))
+  const deckCss = path.join(rootDir, 'app/src/features/deck/openmaic/deck-editor.css')
+  const compiler = await compile(readFileSync(deckCss, 'utf8'), { base: path.dirname(deckCss), onDependency() {} })
+  const built = compiler.build(new Scanner({ sources: compiler.sources }).scan())
+  const classesIn = css => {
+    const names = new Set()
+    for (const [, selector] of css.replace(/\/\*[\s\S]*?\*\//gu, '').matchAll(/([^{};]+)\{/gu)) {
+      if (selector.trim().startsWith('@')) continue
+      for (const [, name] of selector.matchAll(/\.((?:\\.|[A-Za-z0-9_-])+)/gu)) names.add(name.replace(/\\(.)/gu, '$1'))
+    }
+    return names
+  }
+  const deckClasses = classesIn(built)
+  const siteClasses = new Map()
+  const deckDir = path.join(rootDir, 'app/src/features/deck')
+  const walk = dir => {
+    for (const name of readdirSync(dir)) {
+      const file = path.join(dir, name)
+      if (statSync(file).isDirectory()) { if (file !== deckDir) walk(file); continue }
+      const text = /\.(?:css|[jt]sx?)$/u.test(file) ? readFileSync(file, 'utf8') : null
+      if (text === null) continue
+      const names = file.endsWith('.css') ? [...classesIn(text)]
+        : [...text.matchAll(/className=(?:"([^"]*)"|\{\s*['"`]([^'"`$]*)['"`]\s*\})/gu)].flatMap(match => (match[1] ?? match[2]).split(/\s+/u).filter(Boolean))
+      for (const className of names) if (!siteClasses.has(className)) siteClasses.set(className, path.relative(rootDir, file))
+    }
+  }
+  walk(path.join(rootDir, 'app/src'))
+  const clashes = [...deckClasses].filter(name => siteClasses.has(name))
+  check(`课件编辑器样式的 ${deckClasses.size} 个全局类名，站内（课件目录以外）没有同名的`, deckClasses.size > 10 && siteClasses.size > 100 && clashes.length === 0,
+    clashes.map(name => `${name}（${siteClasses.get(name)}）`).join(', '))
+}
+
 const appPackage = JSON.parse(readFileSync(path.join(rootDir, 'app/package.json'), 'utf8'))
 const pinned = ['@openmaic/editor', '@openmaic/dsl', '@openmaic/renderer', '@openmaic/exporter', 'motion', 'jszip', 'tailwindcss', '@tailwindcss/vite']
 const loose = pinned.filter(name => {
