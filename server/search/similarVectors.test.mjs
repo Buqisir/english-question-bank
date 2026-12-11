@@ -9,6 +9,8 @@ import {
   EMBEDDING_DIMENSIONS, EMBEDDING_VERSION, buildPaperProfiles, buildProfileText, groupSummaryText, profileHash, textHash,
 } from '../../shared/similar/profile.mjs'
 import { decodeFloat16Base64, encodeFloat16Base64 } from '../../shared/similar/vectorCodec.mjs'
+import { DatabaseSync } from 'node:sqlite'
+import { withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { runRoutes } from '../router/index.mjs'
 import { createSimilarFeedbackLog, parseClientFeedback } from './similarFeedbackLog.mjs'
 import { createSimilarQuestionsRoutes, createSimilarQuestionsStore, logPassagesShown } from './similarQuestions.mjs'
@@ -106,8 +108,11 @@ test('upload validation rejects wrong version, foreign groups and unnormalised v
   assert.throws(() => validateSimilarVectorsDocument(loose), /归一化/)
 })
 
-function writePaper(root, paperId, groups) {
-  const dir = path.join(root, paperId, 'latest')
+// Production layout: only versions/<v>/, and the current version comes from the
+// publication record in the database (no latest/ directory).
+const VERSION = 'v3'
+function writePaper(root, paperId, groups, { dirName = path.join('versions', VERSION) } = {}) {
+  const dir = path.join(root, paperId, dirName)
   mkdirSync(dir, { recursive: true })
   writeFileSync(path.join(dir, 'paper-asset.json'), JSON.stringify({ paper: { paperId }, content: { groups: {} } }))
   writeFileSync(path.join(dir, 'paragraph-summaries-v1.json'), JSON.stringify({
@@ -123,7 +128,23 @@ function writePaper(root, paperId, groups) {
   }))
 }
 
-test('store loads only vectors whose profileHash matches the published profile', () => {
+// A file-backed publication DB and the runWithReader the server passes (staff actor, own connection).
+function publicationReaderFor(root, paperIds) {
+  const file = path.join(root, 'publications.sqlite')
+  const db = new DatabaseSync(file)
+  db.exec(`CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, is_current INTEGER,
+    visibility TEXT, publication_digest TEXT, source_asset_version INTEGER);
+    CREATE TABLE sources (id TEXT, file_ref TEXT); CREATE TABLE passages (id TEXT, source_id TEXT);
+    CREATE TABLE question_groups (id TEXT, passage_id TEXT)`)
+  for (const paperId of paperIds) {
+    db.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, 1, ?, ?, 3)').run(paperId, VERSION, 'public', `sha256:${paperId}`)
+  }
+  db.close()
+  const actor = { session: { role: 'owner', accountKind: 'human' } }
+  return action => withPublicationReader(actor, () => new DatabaseSync(file, { readOnly: true }), { setHeader() {} }, action)
+}
+
+test('store loads only vectors whose profileHash matches the published profile', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'similar-vectors-'))
   try {
     const assets = path.join(root, 'assets')
@@ -132,10 +153,13 @@ test('store loads only vectors whose profileHash matches the published profile',
       { groupId: 'group:paper-a:reading-a', summary: '熊猫保护', slot: 'A' },
       { groupId: 'group:paper-a:reading-b', summary: '海洋污染', slot: 'B' },
     ])
+    const runWithReader = publicationReaderFor(root, ['paper-a'])
     const warnings = []
-    const store = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, warn: message => warnings.push(message) })
-    assert.equal(store.getSnapshot().stats.groups, 0)
-    assert.equal(store.getSnapshot().stats.missing, 2)
+    const store = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, runWithReader, warn: message => warnings.push(message) })
+    const read = () => runWithReader(() => store.getSnapshot())
+    assert.equal((await read()).stats.groups, 0)
+    assert.equal((await read()).stats.missing, 2)
+    store.invalidate()
 
     const stale = { ...b, profileHash: `sha256:${'0'.repeat(64)}` }
     const written = store.writePaperVectors('paper-a', { ...vectorDoc('paper-a', [{ ...a, vector: unit(1) }, { ...stale, vector: unit(2) }]), extra: 'x'.repeat(10) })
@@ -143,22 +167,23 @@ test('store loads only vectors whose profileHash matches the published profile',
     const savedDoc = JSON.parse(readFileSync(path.join(vectorsDir, 'paper-a.json'), 'utf8'))
     assert.equal(savedDoc.extra, undefined, 'only validated fields are stored')
     assert.deepEqual(readdirSync(vectorsDir), ['paper-a.json'])
-    const snapshot = store.getSnapshot()
+    const snapshot = await read()
     assert.deepEqual(snapshot.ids, ['group:paper-a:reading-a'])
     assert.equal(snapshot.stats.stale, 1)
     assert.ok(warnings.some(message => message.includes('过期 1')))
 
     // A fresh file shipped in the published version fills a group the side store has stale.
-    writeFileSync(path.join(assets, 'paper-a', 'latest', 'similar-vectors-v1.json'), JSON.stringify(vectorDoc('paper-a', [{ ...b, vector: unit(3) }])))
+    const shipped = path.join(assets, 'paper-a', 'versions', VERSION, 'similar-vectors-v1.json')
+    writeFileSync(shipped, JSON.stringify(vectorDoc('paper-a', [{ ...b, vector: unit(3) }])))
     store.invalidate()
-    assert.deepEqual(store.getSnapshot().ids, ['group:paper-a:reading-a', 'group:paper-a:reading-b'])
-    assert.equal(store.getSnapshot().stats.stale, 0)
-    rmSync(path.join(assets, 'paper-a', 'latest', 'similar-vectors-v1.json'))
+    assert.deepEqual((await read()).ids, ['group:paper-a:reading-a', 'group:paper-a:reading-b'])
+    assert.equal((await read()).stats.stale, 0)
+    rmSync(shipped)
 
     writeFileSync(path.join(vectorsDir, 'paper-a.json'), '{"broken"')
     store.invalidate()
-    assert.equal(store.getSnapshot().stats.invalidFiles, 1)
-    assert.equal(store.getSnapshot().stats.groups, 0)
+    assert.equal((await read()).stats.invalidFiles, 1)
+    assert.equal((await read()).stats.groups, 0)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -265,25 +290,45 @@ test('calibration: score lines are bound to the vector version; centring removes
   for (let row = 0; row < vectors.length; row += 1) assert.ok(Math.abs(cosine(centred, row, row) - 1) < 1e-5, 'rows stay unit length')
 })
 
-test('store: warm() builds the snapshot off the request path; uploads re-warm once after a quiet spell', async () => {
+test('store: background builds read the versions/ layout through their own reader; no reader never caches', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'similar-warm-'))
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
   try {
+    const assets = path.join(root, 'assets')
+    const vectorsDir = path.join(root, 'vectors')
+    const [a, b] = writePaper(assets, 'paper-a', [
+      { groupId: 'group:paper-a:reading-a', summary: '熊猫保护' },
+      { groupId: 'group:paper-a:reading-b', summary: '海洋污染' },
+    ])
+    mkdirSync(vectorsDir, { recursive: true })
+    writeFileSync(path.join(vectorsDir, 'paper-a.json'), JSON.stringify(vectorDoc('paper-a', [{ ...a, vector: unit(1) }, { ...b, vector: unit(2) }])))
+    const runWithReader = publicationReaderFor(root, ['paper-a'])
+
+    // No reader (outside any request, no runWithReader): only latest/ would be visible,
+    // so it sees nothing here — and must not cache that.
+    const bare = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, warn: () => {} })
+    assert.equal(bare.getSnapshot().stats.groups, 0)
+    assert.equal(bare.isWarm(), false, 'an empty no-reader snapshot is never cached')
+    bare.warm()
+    await sleep(20)
+    assert.equal(bare.isWarm(), false, 'warm without runWithReader builds nothing')
+    assert.equal(await bare.buildInBackground(), null)
+
     // Time scaled 1:50 against production (30 s quiet, uploads ≥ 3 s apart).
-    const store = createSimilarVectorStore({
-      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors'), warn: () => {}, rewarmQuietMs: 600,
-    })
+    const store = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, runWithReader, warn: () => {}, rewarmQuietMs: 600 })
     assert.equal(store.isWarm(), false)
     store.warm()
-    await sleep(10)
-    assert.equal(store.isWarm(), true, 'warm built it before any request')
-    assert.equal(store.getSnapshot().generation, 1, 'the request reuses the warm snapshot')
-    assert.ok(store.getSnapshot().calibration, 'snapshot carries the calibrated lines for this version')
+    await sleep(50)
+    assert.equal(store.isWarm(), true, 'warm built it before any request, outside any request context')
+    const first = store.getSnapshot()
+    assert.equal(first.stats.groups, 2, 'versions/ layout read through the publication record')
+    assert.equal(first.generation, 1, 'the request reuses the warm snapshot')
+    assert.ok(first.calibration, 'snapshot carries the calibrated lines for this version')
 
     const upload = n => store.writePaperVectors('paper-a', vectorDoc('paper-a', [
-      { groupId: 'group:paper-a:reading-a', profileHash: `sha256:${String(n).repeat(64)}`, vector: unit(n) },
+      { ...a, vector: unit(n) }, { ...b, vector: unit(n + 10) },
     ]))
-    for (const n of [1, 2, 3]) {
+    for (const n of [3, 4, 5]) {
       upload(n)
       assert.equal(store.isWarm(), false, 'each upload drops the snapshot')
       await sleep(60) // ≈ 3 s apart, well inside the quiet window
@@ -292,18 +337,17 @@ test('store: warm() builds the snapshot off the request path; uploads re-warm on
     await sleep(900)
     assert.equal(store.isWarm(), true, 'rebuilt after the quiet spell')
     assert.equal(store.getSnapshot().generation, 2, 'three uploads 3 s apart rebuild exactly once')
+    assert.equal(store.getSnapshot().stats.groups, 2)
 
     // A request in the middle of a batch still builds on demand, and the pending warm then does nothing.
-    upload(4)
-    assert.equal(store.getSnapshot().generation, 3)
+    upload(6)
+    assert.equal((await runWithReader(() => store.getSnapshot())).generation, 3)
     await sleep(900)
     assert.equal(store.getSnapshot().generation, 3)
 
     // Rules-only servers never rebuild in the background.
-    const idle = createSimilarVectorStore({
-      paperAssetsDir: path.join(root, 'assets'), vectorsDir: path.join(root, 'vectors-2'), warn: () => {}, autoWarm: false, rewarmQuietMs: 10,
-    })
-    idle.writePaperVectors('paper-a', vectorDoc('paper-a', [{ groupId: 'group:paper-a:reading-a', profileHash: `sha256:${'9'.repeat(64)}`, vector: unit(9) }]))
+    const idle = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, runWithReader, warn: () => {}, autoWarm: false, rewarmQuietMs: 10 })
+    idle.writePaperVectors('paper-a', vectorDoc('paper-a', [{ ...a, vector: unit(9) }]))
     await sleep(50)
     assert.equal(idle.isWarm(), false)
   } finally {
@@ -410,6 +454,46 @@ test('engine modes: shadow shows rules, vector shows vectors, seeds without a ve
   assert.equal(make('rules').findSimilarPassages(db, { groupId: 'group:s:reading-a' }).engine, 'rules')
   assert.throws(() => make('vector').findSimilarPassages(db, { groupId: 'group:s:reading-a', exclude: 'x' }), /exclude/)
   assert.throws(() => make('fast'), /Unknown/)
+})
+
+test('startup path: warm outside any request, then the first request logs a non-empty shadow vector result', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'similar-startup-'))
+  try {
+    const assets = path.join(root, 'assets')
+    const vectorsDir = path.join(root, 'vectors')
+    // a, b, c share a topic (axis 1); d, e, f sit elsewhere, so centring keeps a–b–c close.
+    const papers = ['paper-a', 'paper-b', 'paper-c', 'paper-d', 'paper-e', 'paper-f']
+    const vectorOf = index => (index < 3 ? unit(1, 10 + index, 0.2) : unit(4 + index))
+    const profiles = papers.map((paperId, index) => writePaper(assets, paperId, [{ groupId: `group:${paperId}:reading-a`, summary: `熊猫保护 ${index}` }])[0])
+    mkdirSync(vectorsDir, { recursive: true })
+    profiles.forEach((group, index) => {
+      const paperId = papers[index]
+      writeFileSync(path.join(vectorsDir, `${paperId}.json`), JSON.stringify(vectorDoc(paperId, [{ ...group, vector: vectorOf(index) }])))
+    })
+    const runWithReader = publicationReaderFor(root, papers)
+    const vectorStore = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, runWithReader, warn: () => {} })
+    vectorStore.warm() // as in server.listen: no request context
+    await new Promise(resolve => setTimeout(resolve, 50))
+    assert.equal(vectorStore.isWarm(), true)
+
+    const facetIndex = new Map(papers.map(paperId => [`group:${paperId}:reading-a`, { groupType: 'reading', paperId }]))
+    const db = fakeDb(Object.fromEntries(papers.map(paperId => [`group:${paperId}:reading-a`, { topics: ['人与自然-自然生态-人与动植物'], year: 2024 }])))
+    const store = createSimilarQuestionsStore({ getTeachingFacetIndex: () => facetIndex, paperAssetsDir: assets, vectorStore, engineMode: 'shadow', warn: () => {} })
+    const logged = []
+    const seed = { groupId: 'group:paper-a:reading-a' }
+    // The first request, inside its own (member) publication context, reuses the warm snapshot.
+    const { result, shadow } = await withPublicationReader({ session: { role: 'member', accountKind: 'human' } },
+      () => new DatabaseSync(path.join(root, 'publications.sqlite'), { readOnly: true }), { setHeader() {} },
+      () => store.findSimilarPassagesWithShadow(db, seed))
+    logPassagesShown({ similarFeedbackLog: { append: entry => logged.push(entry) } }, seed, result, shadow)
+    assert.equal(vectorStore.getSnapshot().generation, 1, 'no rebuild on the first request')
+    const shadowLine = logged.find(entry => entry.event === 'shadow')
+    assert.equal(shadowLine.vector.ranker, 'centered-v1')
+    assert.deepEqual(shadowLine.vector.results.map(row => row.groupId).sort(), ['group:paper-b:reading-a', 'group:paper-c:reading-a'])
+    if (process.env.SIMILAR_STARTUP_SAMPLE) writeFileSync(process.env.SIMILAR_STARTUP_SAMPLE, `${JSON.stringify(shadowLine)}\n`)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('feedback: client events are validated; log appends per day and prunes after 180 days', async () => {

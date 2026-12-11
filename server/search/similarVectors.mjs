@@ -11,7 +11,7 @@
 // to the rules engine, never show a wrong neighbour.
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   EMBEDDING_DIMENSIONS, EMBEDDING_VERSION, SIMILAR_PROFILE_FAMILIES, SIMILAR_VECTORS_FILE_NAME,
   SIMILAR_VECTORS_SCHEMA_VERSION, buildPaperProfiles,
@@ -140,13 +140,20 @@ export const REWARM_QUIET_MS = 30_000
 
 /**
  * @param {{paperAssetsDir: string, vectorsDir: string, warn?: Function,
- *          autoWarm?: boolean, rewarmQuietMs?: number}} options
+ *          runWithReader?: Function, autoWarm?: boolean, rewarmQuietMs?: number}} options
+ *   runWithReader(fn): runs fn inside its own publication-reader context (staff
+ *   actor, own read-only DB, closed afterwards). Background builds need it:
+ *   the current version of a paper is the DB's publication record, and
+ *   production paper directories hold only versions/<v>/, no latest/.
  *   autoWarm: rebuild in the background after uploads (false when the engine
  *   is `rules` and nothing reads the snapshot); rewarmQuietMs: quiet spell.
  * getSnapshot() → { generation, embeddingVersion, calibration, ids, rows, indexById, matrix, stats }
+ *   Built inside the caller's publication request and cached; with no request
+ *   context it is built but NOT cached (old layouts only would be visible, so an
+ *   empty or partial snapshot must never stick).
  */
 export function createSimilarVectorStore({
-  paperAssetsDir, vectorsDir, warn = console.warn, autoWarm = true, rewarmQuietMs = REWARM_QUIET_MS,
+  paperAssetsDir, vectorsDir, warn = console.warn, runWithReader = null, autoWarm = true, rewarmQuietMs = REWARM_QUIET_MS,
 }) {
   let cache = null
   let generation = 0
@@ -212,17 +219,36 @@ export function createSimilarVectorStore({
     }
   }
 
+  let warnedNoReader = false
   function getSnapshot() {
-    if (cache === null) {
-      cache = build()
-      if (cache.stats.stale || cache.stats.invalidFiles) {
-        warn(`[similar-vectors] 已加载 ${cache.stats.groups} 组；过期 ${cache.stats.stale}，缺失 ${cache.stats.missing}，坏文件 ${cache.stats.invalidFiles}`)
+    if (cache !== null) return cache
+    const snapshot = build()
+    if (!hasPublicationRequest()) {
+      if (!warnedNoReader) {
+        warnedNoReader = true
+        warn('[similar-vectors] 没有发布记录读者，这次快照不缓存（只认旧的 latest/ 布局）')
       }
-      if (!cache.calibration && cache.stats.groups) {
-        warn(`[similar-vectors] ${EMBEDDING_VERSION} 没有校准过的分数线，相似篇章全部退回规则`)
-      }
+      return snapshot
+    }
+    cache = snapshot
+    if (cache.stats.stale || cache.stats.invalidFiles) {
+      warn(`[similar-vectors] 已加载 ${cache.stats.groups} 组；过期 ${cache.stats.stale}，缺失 ${cache.stats.missing}，坏文件 ${cache.stats.invalidFiles}`)
+    }
+    if (!cache.calibration && cache.stats.groups) {
+      warn(`[similar-vectors] ${EMBEDDING_VERSION} 没有校准过的分数线，相似篇章全部退回规则`)
     }
     return cache
+  }
+
+  /**
+   * The one entry for building outside a request (warm-up, daily checks):
+   * inside runWithReader's own context, which replaces whatever request
+   * context the timer inherited. Without runWithReader nothing is built.
+   */
+  async function buildInBackground() {
+    if (cache !== null) return cache
+    if (!runWithReader) return null
+    return runWithReader(() => getSnapshot())
   }
 
   function invalidate() {
@@ -239,7 +265,7 @@ export function createSimilarVectorStore({
     if (cache !== null || warmTimer) return
     warmTimer = setTimeout(() => {
       warmTimer = null
-      try { getSnapshot() } catch (error) { warn(`[similar-vectors] 预热失败：${error?.message || error}`) }
+      buildInBackground().catch(error => warn(`[similar-vectors] 预热失败：${error?.message || error}`))
     }, delayMs)
     warmTimer.unref?.()
   }
@@ -281,7 +307,7 @@ export function createSimilarVectorStore({
     if (autoWarm) warm({ delayMs: rewarmQuietMs })
   }
 
-  return { getSnapshot, invalidate, isWarm: () => cache !== null, rewarm, warm, writePaperVectors }
+  return { buildInBackground, getSnapshot, invalidate, isWarm: () => cache !== null, rewarm, warm, writePaperVectors }
 }
 
 function dot(matrix, a, b) {
