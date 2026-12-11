@@ -1,0 +1,58 @@
+{
+  "entryId": "w:sinking-feeling",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "sinking",
+      "feeling"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "sinking",
+        "feeling"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "headword": "sinking feeling",
+  "senses": [
+    {
+      "senseId": "w:sinking-feeling#s1",
+      "pos": "短语",
+      "glossZh": "（不祥的）预感；心里一沉的感觉",
+      "note": "常用 have a sinking feeling (that…)。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

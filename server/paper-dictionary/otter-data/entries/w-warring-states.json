@@ -1,0 +1,58 @@
+{
+  "entryId": "w:warring-states",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "warring",
+      "states"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "warring",
+        "states"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "headword": "Warring States",
+  "senses": [
+    {
+      "senseId": "w:warring-states#s1",
+      "pos": "短语",
+      "glossZh": "（中国历史）战国（时期）",
+      "note": "常见 the Warring States period。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

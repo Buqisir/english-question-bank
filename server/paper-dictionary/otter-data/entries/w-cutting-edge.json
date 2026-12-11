@@ -1,0 +1,63 @@
+{
+  "entryId": "w:cutting-edge",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "cutting",
+      "edge"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "cutting",
+        "edge"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "cutting-edge",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "headword": "cutting edge",
+  "senses": [
+    {
+      "senseId": "w:cutting-edge#s1",
+      "pos": "短语",
+      "glossZh": "（科技等的）最前沿；尖端",
+      "note": "on the cutting edge (of sth) 处于……的最前沿；连字符写成 cutting-edge 时作形容词「尖端的」。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
