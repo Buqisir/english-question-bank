@@ -1,26 +1,47 @@
 // 听力省流量音轨（F2）：导题时从 playback.mp3 多转一条 Opus 单声道音轨，按 playback 的 sha256
 // 绑定存在侧库里（server/listening-renditions），不进封存清单、不改发布摘要。
-// 这个模块只放两边（导题脚本、服务器）共用的常量和 WebM 头解析，不依赖 node:。
+// 苹果 WebKit 上 Opus 不能用（Owner iPhone 实测 WebM 0/10、Ogg 误差 0.5–1.3 s），苹果另给一条 AAC 32k m4a
+// （Owner iPhone 12-11 实测 20/20，句首少 0.16 s 且极稳，不比 MP3 差；Fable 同意）。
+// 这个模块只放两边（导题脚本、服务器）共用的常量和 WebM / MP4 头解析，不依赖 node:。
 
 export const LISTENING_RENDITION_SCHEMA = 'listening-rendition-v1'
 
-/** 现在只有一档。码率等 Owner 听过试听页再定，改这里一处。 */
+/**
+ * 两档：opus24 给苹果以外的浏览器，aac32 给苹果 WebKit。码率 Owner 12-11 试听后定（MP3 96k / Opus 24k /
+ * Opus 32k / AAC 32k 听不出差别）。extension 是侧库和地址里的后缀；container 决定读哪种头。
+ */
 export const LISTENING_RENDITIONS = Object.freeze({
   opus24: Object.freeze({
     id: 'opus24',
     fileName: 'playback-opus24.webm',
+    extension: 'webm',
+    container: 'webm',
     mediaType: 'audio/webm',
     codecs: 'audio/webm; codecs="opus"',
     bitrate: 24_000,
   }),
+  aac32: Object.freeze({
+    id: 'aac32',
+    fileName: 'playback-aac32.m4a',
+    extension: 'm4a',
+    container: 'mp4',
+    mediaType: 'audio/mp4',
+    codecs: 'audio/mp4; codecs="mp4a.40.2"',
+    bitrate: 32_000,
+  }),
 })
+
+/** 哪个文件名是哪一档（静态路由用）。 */
+export function renditionByFileName(fileName) {
+  return Object.values(LISTENING_RENDITIONS).find(rendition => rendition.fileName === fileName) || null
+}
 
 /** 和 playback 的时长最多差多少秒（规划线程验收要求 0.1 s）。 */
 export const RENDITION_DURATION_TOLERANCE_SECONDS = 0.1
 
-/** 大小上限：按码率 ×1.5 再加 64 KB 头和余量；Opus 是可变码率，偶尔会超标称码率。 */
+/** 大小上限：按码率 ×2 再加 64 KB 头和余量；Opus 是可变码率，纯音调之类的内容会到标称的 1.5 倍以上。 */
 export function renditionMaxBytes(rendition, durationSeconds) {
-  return Math.ceil(durationSeconds * rendition.bitrate / 8 * 1.5) + 64 * 1024
+  return Math.ceil(durationSeconds * rendition.bitrate / 8 * 2) + 64 * 1024
 }
 
 const ID = Object.freeze({
@@ -152,4 +173,96 @@ export function readWebmOpusHeader(bytes) {
     if (error instanceof WebmError) throw new Error(`Opus 音轨无效：${error.message}`)
     throw new Error(`Opus 音轨无效：${error?.message || error}`)
   }
+}
+
+// ---- MP4（m4a）----
+
+class Mp4Error extends Error {}
+
+function* boxes(bytes, start, end) {
+  let offset = start
+  while (offset + 8 <= end) {
+    let size = uint(bytes, offset, offset + 4)
+    const type = ascii(bytes, offset + 4, offset + 8)
+    let header = 8
+    if (size === 1) {
+      if (offset + 16 > end) throw new Mp4Error(`${type} 盒子越界`)
+      size = uint(bytes, offset + 8, offset + 16)
+      header = 16
+    } else if (size === 0) size = end - offset
+    if (size < header) throw new Mp4Error(`${type} 盒子大小不对`)
+    yield { type, start: offset + header, end: Math.min(offset + size, end), boxStart: offset, truncated: offset + size > end }
+    offset += size
+  }
+}
+
+function child(bytes, box, type) {
+  for (const item of boxes(bytes, box.start, box.end)) if (item.type === type) return item
+  return null
+}
+
+/**
+ * 读 m4a 头：时长（秒）、唯一音轨的编码（mp4a）和声道数，以及 moov 是否在 mdat 前面（faststart）。
+ * iPhone 按 Range 播放要求 moov 在前，否则得先下完整个文件，所以不是 faststart 就判无效。
+ * @param {Uint8Array} bytes
+ * @returns {{ durationSeconds: number, codec: string, channels: number, faststart: boolean }}
+ */
+export function readMp4AacHeader(bytes) {
+  try {
+    if (!(bytes instanceof Uint8Array) || bytes.length < 64) throw new Mp4Error('文件太短')
+    let ftyp = false
+    let moov = null
+    let mdatFirst = false
+    for (const box of boxes(bytes, 0, bytes.length)) {
+      if (box.type === 'ftyp') ftyp = true
+      if (box.type === 'mdat' && !moov) mdatFirst = true
+      if (box.type === 'moov') { moov = box; break }
+    }
+    if (!ftyp) throw new Mp4Error('没有 ftyp，不是 MP4')
+    if (!moov) throw new Mp4Error('没有 moov')
+    if (mdatFirst) throw new Mp4Error('moov 在 mdat 后面（转码要加 -movflags +faststart）')
+    const traks = []
+    let durationSeconds = null
+    for (const box of boxes(bytes, moov.start, moov.end)) {
+      if (box.type === 'mvhd') {
+        const version = bytes[box.start]
+        const timescale = version === 1 ? uint(bytes, box.start + 20, box.start + 24) : uint(bytes, box.start + 12, box.start + 16)
+        const duration = version === 1 ? uint(bytes, box.start + 24, box.start + 32) : uint(bytes, box.start + 16, box.start + 20)
+        if (timescale > 0) durationSeconds = duration / timescale
+      }
+      if (box.type === 'trak') traks.push(box)
+    }
+    if (traks.length !== 1) throw new Mp4Error(`应只有一条音轨，实际 ${traks.length} 条`)
+    const mdia = child(bytes, traks[0], 'mdia')
+    const hdlr = mdia && child(bytes, mdia, 'hdlr')
+    if (!hdlr || ascii(bytes, hdlr.start + 8, hdlr.start + 12) !== 'soun') throw new Mp4Error('音轨类型不是音频')
+    const mdhd = child(bytes, mdia, 'mdhd')
+    if (mdhd && !(durationSeconds > 0)) {
+      // mvhd 是减掉编码器前置采样（edit list）后的播放时长，和浏览器报的一致；没有时才退到媒体时长。
+      const version = bytes[mdhd.start]
+      const timescale = version === 1 ? uint(bytes, mdhd.start + 20, mdhd.start + 24) : uint(bytes, mdhd.start + 12, mdhd.start + 16)
+      const duration = version === 1 ? uint(bytes, mdhd.start + 24, mdhd.start + 32) : uint(bytes, mdhd.start + 16, mdhd.start + 20)
+      if (timescale > 0 && duration > 0) durationSeconds = duration / timescale
+    }
+    const minf = child(bytes, mdia, 'minf')
+    const stbl = minf && child(bytes, minf, 'stbl')
+    const stsd = stbl && child(bytes, stbl, 'stsd')
+    if (!stsd) throw new Mp4Error('没有 stsd')
+    // stsd：版本/标志 4 字节 + 条目数 4 字节，然后是第一条样本描述盒子。
+    const entries = [...boxes(bytes, stsd.start + 8, stsd.end)]
+    if (entries.length !== 1) throw new Mp4Error(`样本描述应为 1 条，实际 ${entries.length} 条`)
+    const [entry] = entries
+    if (entry.type !== 'mp4a') throw new Mp4Error(`音轨应为 AAC（mp4a），实际 ${entry.type}`)
+    // AudioSampleEntry：6 保留 + 2 dref + 8 保留 + 2 声道数。
+    const channels = uint(bytes, entry.start + 16, entry.start + 18)
+    if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) throw new Mp4Error('没有时长')
+    return { durationSeconds, codec: 'mp4a', channels, faststart: true }
+  } catch (error) {
+    throw new Error(`AAC 音轨无效：${error?.message || error}`)
+  }
+}
+
+/** 按这一档的容器读头；返回 { durationSeconds, channels }，不对就抛「… 音轨无效：…」。 */
+export function readRenditionHeader(rendition, bytes) {
+  return rendition.container === 'mp4' ? readMp4AacHeader(bytes) : readWebmOpusHeader(bytes)
 }

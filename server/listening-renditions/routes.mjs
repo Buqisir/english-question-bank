@@ -82,7 +82,7 @@ async function upload({ request, response, match, context }) {
   try {
     validateRendition(bytes, playback, renditionId)
   } catch (error) {
-    const status = error.status || (/^Opus 音轨无效/.test(error.message) ? 400 : 500)
+    const status = error.status || (/^(?:Opus|AAC) 音轨无效/.test(error.message) ? 400 : 500)
     context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message })
     return
   }
@@ -97,7 +97,7 @@ async function upload({ request, response, match, context }) {
     const meta = store.write(playback, renditionId, bytes)
     context.sendJson(response, 200, { ok: true, paperId, ...meta })
   } catch (error) {
-    const status = error.status || (/^Opus 音轨无效/.test(error.message) ? 400 : 500)
+    const status = error.status || (/^(?:Opus|AAC) 音轨无效/.test(error.message) ? 400 : 500)
     context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message })
   }
 }

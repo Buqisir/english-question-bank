@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { PassThrough } from 'node:stream'
 import { test } from 'node:test'
-import { LISTENING_RENDITIONS, readWebmOpusHeader } from '../../shared/listening-renditions/format.mjs'
+import { LISTENING_RENDITIONS, readMp4AacHeader, readWebmOpusHeader } from '../../shared/listening-renditions/format.mjs'
 import { createListeningRenditionStore, renditionForAssetPath, validateRendition } from './store.mjs'
 import { createListeningRenditionRoutes, FALLBACK_LOG_LIMITS } from './routes.mjs'
 
@@ -53,6 +53,41 @@ test('reads duration, codec and channels from a WebM header', () => {
   assert.throws(() => readWebmOpusHeader(new Uint8Array(200).fill(0x41)), /Opus 音轨无效/)
 })
 
+// 拼一个最小的 m4a：ftyp + moov(mvhd, trak(mdia(mdhd, hdlr soun, minf(stbl(stsd(mp4a)))))) + mdat。
+const box = (type, payload) => [...u(payload.length + 8, 4), ...str(type), ...payload]
+function m4a({ durationMs = 60_000, channels = 1, codec = 'mp4a', mdatFirst = false, tracks = 1, handler = 'soun', padding = 1000 } = {}) {
+  const mvhd = box('mvhd', [0, 0, 0, 0, ...u(0, 4), ...u(0, 4), ...u(1000, 4), ...u(durationMs, 4), ...new Array(80).fill(0)])
+  const entry = box(codec, [...new Array(6).fill(0), 0, 1, ...new Array(8).fill(0), ...u(channels, 2), 0, 16, 0, 0, 0, 0, ...u(24000 * 65536, 4)])
+  const stsd = box('stsd', [0, 0, 0, 0, ...u(1, 4), ...entry])
+  const mdia = box('mdia', [
+    ...box('mdhd', [0, 0, 0, 0, ...u(0, 4), ...u(0, 4), ...u(24000, 4), ...u(Math.round(durationMs * 24 + 1024), 4), 0, 0, 0, 0]),
+    ...box('hdlr', [0, 0, 0, 0, ...u(0, 4), ...str(handler), ...new Array(12).fill(0), 0]),
+    ...box('minf', box('stbl', stsd)),
+  ])
+  const trak = box('trak', mdia)
+  const moov = box('moov', [...mvhd, ...Array.from({ length: tracks }, () => trak).flat()])
+  const mdat = box('mdat', new Array(padding).fill(0))
+  return new Uint8Array([...box('ftyp', [...str('M4A '), 0, 0, 2, 0, ...str('isom')]), ...(mdatFirst ? [...mdat, ...moov] : [...moov, ...mdat])])
+}
+
+test('m4a header: duration from mvhd, one mono AAC track, faststart required', () => {
+  assert.deepEqual(readMp4AacHeader(m4a()), { durationSeconds: 60, codec: 'mp4a', channels: 1, faststart: true })
+  assert.equal(readMp4AacHeader(m4a({ channels: 2 })).channels, 2)
+  assert.throws(() => readMp4AacHeader(m4a({ mdatFirst: true })), /faststart/)
+  assert.throws(() => readMp4AacHeader(m4a({ codec: 'Opus' })), /应为 AAC/)
+  assert.throws(() => readMp4AacHeader(m4a({ tracks: 2 })), /只有一条音轨/)
+  assert.throws(() => readMp4AacHeader(m4a({ handler: 'vide' })), /不是音频/)
+  assert.throws(() => readMp4AacHeader(webm()), /不是 MP4/)
+  const meta = validateRendition(m4a(), playback, 'aac32')
+  assert.deepEqual([meta.rendition, meta.mediaType, meta.durationSeconds], ['aac32', 'audio/mp4', 60])
+  assert.throws(() => validateRendition(m4a({ durationMs: 59_800 }), playback, 'aac32'), /AAC 音轨时长.*超过 0.1 s/)
+  assert.throws(() => validateRendition(m4a({ channels: 2 }), playback, 'aac32'), /AAC 音轨应为单声道/)
+  assert.throws(() => validateRendition(webm(), playback, 'aac32'), /AAC 音轨无效/)
+  assert.throws(() => validateRendition(m4a(), playback, 'opus24'), /Opus 音轨无效/)
+  assert.deepEqual(renditionForAssetPath('/paper-assets/paper-x/latest/listening/playback-aac32.m4a'), { paperId: 'paper-x', rendition: LISTENING_RENDITIONS.aac32 })
+  assert.equal(renditionForAssetPath('/paper-assets/paper-x/latest/listening/playback-opus24.m4a'), null)
+})
+
 test('validation binds to the playback: duration within 0.1 s, mono, size cap', () => {
   const meta = validateRendition(webm(), playback, 'opus24')
   assert.equal(meta.playbackSha256, SHA)
@@ -60,7 +95,7 @@ test('validation binds to the playback: duration within 0.1 s, mono, size cap', 
   assert.equal(meta.durationSeconds, 60)
   assert.throws(() => validateRendition(webm({ durationMs: 59_800 }), playback, 'opus24'), /超过 0.1 s/)
   assert.throws(() => validateRendition(webm({ channels: 2 }), playback, 'opus24'), /单声道/)
-  assert.throws(() => validateRendition(webm({ padding: 400_000 }), playback, 'opus24'), /超过上限/)
+  assert.throws(() => validateRendition(webm({ padding: 500_000 }), playback, 'opus24'), /超过上限/)
   assert.throws(() => validateRendition(webm(), playback, 'opus96'), /不认识的音轨档/)
   assert.throws(() => validateRendition(webm(), { ...playback, sha256: 'abc' }, 'opus24'), /sha256 格式不对/)
 })
@@ -83,6 +118,14 @@ test('store writes by playback sha, reads back, and decorates only when enabled'
       id: 'opus24', url: '/paper-assets/paper-x/versions/v3/listening/playback-opus24.webm',
       mediaType: 'audio/webm; codecs="opus"', byteLength: bytes.length,
     }])
+    // 两档都有时都列出来；m4a 存成 .m4a。
+    const aac = m4a()
+    on.write(playback, 'aac32', aac)
+    assert.ok(on.read(SHA, 'aac32').file.endsWith(`${'ab'.repeat(32)}.aac32.m4a`))
+    assert.deepEqual(on.decorate(playback).renditions.map(item => [item.id, item.url.split('/').pop(), item.mediaType, item.byteLength]), [
+      ['opus24', 'playback-opus24.webm', 'audio/webm; codecs="opus"', bytes.length],
+      ['aac32', 'playback-aac32.m4a', 'audio/mp4; codecs="mp4a.40.2"', aac.length],
+    ])
     // 录音换了（sha 不同）就没有音轨，前端只拿到 MP3。
     assert.equal(on.decorate({ ...playback, sha256: `sha256:${'cd'.repeat(32)}` }).renditions, undefined)
     // 文件被截断：大小对不上就当没有。
@@ -229,26 +272,45 @@ test('fallback report: fixed fields, small body, rate-limited without 429', asyn
   assert.equal(logged.length, FALLBACK_LOG_LIMITS.total + 1)
 })
 
-test('save-data toggle: hidden on Apple WebKit (only MP3 there), kept elsewhere', async () => {
+test('device picks its track: Apple WebKit gets AAC 32k, others Opus 24k; save-data toggle follows', async () => {
   const source = await import('../../app/src/features/paper-browse/listeningAudioSource.ts')
   const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 }
   const ipad = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15', maxTouchPoints: 5 }
   const android = { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36', maxTouchPoints: 5 }
   assert.equal(source.OPUS_ON_APPLE_WEBKIT, false)
-  assert.equal(source.saveDataToggleAvailable(iphone), false)
-  assert.equal(source.saveDataToggleAvailable(ipad), false)
-  assert.equal(source.saveDataToggleAvailable(android), true)
+  assert.equal(source.AAC_ON_APPLE_WEBKIT, true)
+  for (const nav of [iphone, ipad, android]) assert.equal(source.saveDataToggleAvailable(nav), true)
+  const base = '/paper-assets/p/latest/listening/'
+  const audio = { url: `${base}playback.mp3`, byteLength: 14_000_000, renditions: [
+    { id: 'opus24', url: `${base}playback-opus24.webm`, mediaType: 'audio/webm; codecs="opus"', byteLength: 3_800_000 },
+    { id: 'aac32', url: `${base}playback-aac32.m4a`, mediaType: 'audio/mp4; codecs="mp4a.40.2"', byteLength: 4_900_000 },
+  ] }
   const saved = new Map([['eqb-listening-save-data-v1', 'on']])
-  const storage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) }
+  const session = new Map()
+  const storage = map => ({ getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) })
+  let playable = () => 'probably'
   const before = Object.getOwnPropertyDescriptors(globalThis)
+  const set = (key, value) => Object.defineProperty(globalThis, key, { value, configurable: true })
   try {
-    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true })
-    Object.defineProperty(globalThis, 'navigator', { value: iphone, configurable: true })
-    assert.equal(source.prefersSaveData(), false, 'iPhone: no Apple save-data track yet, so never in save-data mode')
-    Object.defineProperty(globalThis, 'navigator', { value: android, configurable: true })
-    assert.equal(source.prefersSaveData(), true)
+    set('localStorage', storage(saved))
+    set('sessionStorage', storage(session))
+    set('document', { createElement: () => ({ canPlayType: type => playable(type) }) })
+    set('navigator', iphone)
+    assert.equal(source.pickListeningAudioSrc(audio), `${base}playback-aac32.m4a`)
+    assert.equal(source.listeningAudioBytes(audio, source.pickListeningAudioSrc(audio)), 4_900_000)
+    assert.equal(source.prefersSaveData(), true, 'iPhone now has a lighter track, so the preference counts')
+    // 只有 Opus 的旧卷：苹果上没有能用的音轨，走 MP3（整卷条也就不出 ⋯）。
+    assert.equal(source.pickListeningRendition({ ...audio, renditions: [audio.renditions[0]] }), null)
+    set('navigator', android)
+    assert.equal(source.pickListeningAudioSrc(audio), `${base}playback-opus24.webm`)
+    playable = type => type.includes('opus') ? '' : 'probably'
+    assert.equal(source.pickListeningAudioSrc(audio), audio.url, 'no Opus support: MP3, not the Apple track')
+    playable = () => 'probably'
+    // 本会话失败过：都用 MP3。
+    session.set('eqb-listening-opus-failed-v1', '1')
+    assert.equal(source.pickListeningAudioSrc(audio), audio.url)
   } finally {
-    for (const key of ['localStorage', 'navigator']) {
+    for (const key of ['localStorage', 'sessionStorage', 'document', 'navigator']) {
       if (before[key]) Object.defineProperty(globalThis, key, before[key])
       else delete globalThis[key]
     }

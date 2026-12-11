@@ -2492,21 +2492,26 @@ async function softPublish(ctx) {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
 }
 
-// 听力省流量音轨（F2）：软发布之后卷子才能被导题账号看到，这时从 playback.mp3 转 Opus 并上传；
-// 侧库按 playback sha 绑定，返修重发但录音没变时服务器回 unchanged、不换文件。失败只告警，不挡走查。
+// 听力省流量音轨（F2）：软发布之后卷子才能被导题账号看到，这时从 playback.mp3 转 Opus 24k（苹果以外）
+// 和 AAC 32k（苹果）两条并上传；侧库按 playback sha 绑定，返修重发但录音没变时服务器回 unchanged、不换文件。
+// 每条各自成败，失败只告警，不挡走查。
 async function uploadListeningOpus(ctx) {
   const playback = path.join(ctx.paperDir, PLAYBACK_RELATIVE)
   if (!hasListening(ctx) || !existsSync(playback)) return
-  try {
-    const encoded = encodeListeningOpus(playback, renditionPath(ctx.fast))
-    const result = await run(ctx, 'listening-opus-upload',
-      cli('review.mjs', 'push-listening-rendition', ctx.paperId, '--file', encoded.file, '--rendition', 'opus24'), { review: true })
-    ctx.state.data.listeningOpusUpload = { ok: true, byteLength: result.byteLength, playbackSha256: result.playbackSha256, at: new Date().toISOString() }
-    say(`省流量音轨：Opus ${(encoded.byteLength / 1048576).toFixed(1)} MB（MP3 ${(statSync(playback).size / 1048576).toFixed(1)} MB），${result.unchanged ? '服务器上已有，没换' : '已上传'}`)
-  } catch (error) {
-    ctx.state.data.listeningOpusUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
-    say(`⚠ 省流量音轨没传上去（不影响软发布和走查，之后可补）：${tail(error.message, 3)}`)
+  const uploads = {}
+  for (const [renditionId, label, name] of [['opus24', 'listening-opus-upload', 'Opus'], ['aac32', 'listening-aac-upload', 'AAC']]) {
+    try {
+      const encoded = encodeListeningOpus(playback, renditionPath(ctx.fast, renditionId), renditionId)
+      const result = await run(ctx, label,
+        cli('review.mjs', 'push-listening-rendition', ctx.paperId, '--file', encoded.file, '--rendition', renditionId), { review: true })
+      uploads[renditionId] = { ok: true, byteLength: result.byteLength, playbackSha256: result.playbackSha256, unchanged: Boolean(result.unchanged), at: new Date().toISOString() }
+      say(`省流量音轨：${name} ${(encoded.byteLength / 1048576).toFixed(1)} MB（MP3 ${(statSync(playback).size / 1048576).toFixed(1)} MB），${result.unchanged ? '服务器上已有，没换' : '已上传'}`)
+    } catch (error) {
+      uploads[renditionId] = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
+      say(`⚠ 省流量音轨 ${name} 没传上去（不影响软发布和走查，之后可补）：${tail(error.message, 3)}`)
+    }
   }
+  ctx.state.data.listeningRenditionUploads = uploads
   save(ctx)
 }
 

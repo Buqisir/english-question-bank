@@ -713,3 +713,15 @@
     min-height: var(--eqb-target-touch);
   }
 }
+
+/*
+ * 整卷条多了「⋯」（省流量）时，窄屏上收紧间距，给进度条留出可用宽度：
+ * 320 px 宽时原来的 10px 间距会把进度条挤到 78 px（verify-universal-nck1-publish 要 >80），收紧后约 102 px。
+ * 只动这张卡自己的间距，不改共享按钮的尺寸和触屏点按区。
+ */
+@media (max-width: 400px) {
+  .listening-player-card:has(> .listening-player-more) {
+    gap: 5px;
+    padding-right: 10px;
+  }
+}

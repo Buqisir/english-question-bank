@@ -1,6 +1,6 @@
 // 听力省流量音轨侧库（F2，线程「做省流量听力音轨」）。
 // 照连读标注的做法：导题机器从 playback.mp3 转好 Opus，按卷上传；这里只校验、不转码（不在生产主机转码）。
-// 文件按 playback 的 sha256 存：<dir>/<hex>.<renditionId>.webm + .json。卷子重发但录音没变时音轨照样能用；
+// 文件按 playback 的 sha256 存：<dir>/<hex>.<renditionId>.<webm|m4a> + .json。卷子重发但录音没变时音轨照样能用；
 // 录音变了 sha 就变，旧音轨自然对不上，不会放错。目录在 listening-rec 下，备份脚本已整目录备份。
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -9,7 +9,7 @@ import {
   LISTENING_RENDITION_SCHEMA,
   LISTENING_RENDITIONS,
   RENDITION_DURATION_TOLERANCE_SECONDS,
-  readWebmOpusHeader,
+  readRenditionHeader,
   renditionMaxBytes,
 } from '../../shared/listening-renditions/format.mjs'
 
@@ -36,21 +36,28 @@ function playbackHex(playbackSha256) {
 
 /**
  * 校验一条上传的音轨，返回要记的元数据。playback 是当前发布里的 listeningAudio。
- * 规则：WebM + 唯一 Opus 单声道音轨；时长和 playback 差 ≤ 0.1 s；大小不超过码率 ×1.5。
+ * 规则：opus24 是 WebM + 唯一 Opus 音轨，aac32 是 faststart 的 m4a + 唯一 AAC 音轨；都要单声道；
+ * 时长和 playback 差 ≤ 0.1 s；大小不超过码率 ×2（加 64 KB）。
  */
 export function validateRendition(bytes, playback, renditionId) {
   const rendition = renditionOf(renditionId)
   const hex = playbackHex(playback?.sha256)
   const playbackDuration = Number(playback?.durationSeconds)
   if (!Number.isFinite(playbackDuration) || playbackDuration <= 0) throw new ListeningRenditionError('这份卷子的录音没有时长')
-  const header = readWebmOpusHeader(bytes)
-  if (header.channels !== 1) throw new ListeningRenditionError(`Opus 音轨应为单声道，实际 ${header.channels} 声道`)
+  const label = rendition.container === 'mp4' ? 'AAC' : 'Opus'
+  let header
+  try {
+    header = readRenditionHeader(rendition, bytes)
+  } catch (error) {
+    throw new ListeningRenditionError(error.message)
+  }
+  if (header.channels !== 1) throw new ListeningRenditionError(`${label} 音轨应为单声道，实际 ${header.channels} 声道`)
   const drift = Math.abs(header.durationSeconds - playbackDuration)
   if (drift > RENDITION_DURATION_TOLERANCE_SECONDS) {
-    throw new ListeningRenditionError(`Opus 音轨时长 ${header.durationSeconds.toFixed(3)} s 和录音 ${playbackDuration.toFixed(3)} s 差 ${drift.toFixed(3)} s，超过 ${RENDITION_DURATION_TOLERANCE_SECONDS} s`)
+    throw new ListeningRenditionError(`${label} 音轨时长 ${header.durationSeconds.toFixed(3)} s 和录音 ${playbackDuration.toFixed(3)} s 差 ${drift.toFixed(3)} s，超过 ${RENDITION_DURATION_TOLERANCE_SECONDS} s`)
   }
   const max = renditionMaxBytes(rendition, playbackDuration)
-  if (bytes.length > max) throw new ListeningRenditionError(`Opus 音轨 ${bytes.length} 字节，超过上限 ${max}`)
+  if (bytes.length > max) throw new ListeningRenditionError(`${label} 音轨 ${bytes.length} 字节，超过上限 ${max}`)
   return {
     schemaVersion: LISTENING_RENDITION_SCHEMA,
     playbackSha256: `sha256:${hex}`,
@@ -65,7 +72,7 @@ export function validateRendition(bytes, playback, renditionId) {
 /** @param {{ dir: string, enabled?: boolean, warn?: Function }} options */
 export function createListeningRenditionStore({ dir, enabled = false, warn = console.warn }) {
   const files = (hex, renditionId) => ({
-    audio: path.join(dir, `${hex}.${renditionId}.webm`),
+    audio: path.join(dir, `${hex}.${renditionId}.${LISTENING_RENDITIONS[renditionId].extension}`),
     meta: path.join(dir, `${hex}.${renditionId}.json`),
   })
 
@@ -137,7 +144,7 @@ export function createListeningRenditionStore({ dir, enabled = false, warn = con
 
 /** 静态路由用：/paper-assets/<paper>/(latest|versions/vN)/listening/<fileName> 对应哪一档音轨。 */
 export function renditionForAssetPath(urlPath) {
-  const match = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/(?:versions\/v[1-9]\d*|latest)\/listening\/([a-z0-9-]+\.webm)$/.exec(urlPath)
+  const match = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/(?:versions\/v[1-9]\d*|latest)\/listening\/([a-z0-9-]+\.(?:webm|m4a))$/.exec(urlPath)
   if (!match) return null
   const rendition = Object.values(LISTENING_RENDITIONS).find(entry => entry.fileName === match[2])
   return rendition ? { paperId: match[1], rendition } : null

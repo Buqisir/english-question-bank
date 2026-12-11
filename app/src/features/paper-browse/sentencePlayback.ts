@@ -24,8 +24,11 @@ const CLIP_PAD_SECONDS = 0.12
  * 苹果 WebKit（iPhone/iPad 上所有浏览器、Mac Safari）跳到某秒起播时，开头约 0.15–0.18 秒听不到
  * （Owner iPhone Safari 实测 6 次：平均晚 150 ms，最多 184 ms；Chromium 平均 26 ms）。
  * 句子从句首起播时在这些浏览器上提前一点，句首不被吞；只挪起点，句末停、循环终点不变。
+ * 按正在放的音轨分：省流量的 AAC 32k（m4a）每次都正好少 0.16 s（Owner iPhone 12-11 实测 20 次，160.8–161.6 ms），
+ * 提前 0.17 s；MP3 少 0.15–0.18 s 且有波动，提前 0.2 s。
  */
 const WEBKIT_LEAD_SECONDS = 0.2
+const WEBKIT_AAC_LEAD_SECONDS = 0.17
 
 function isAppleWebKit() {
   if (typeof navigator === 'undefined') return false
@@ -34,10 +37,14 @@ function isAppleWebKit() {
   return /AppleWebKit\//.test(ua) && !/(Chrome|Chromium|Edg|OPR|Android)\//.test(ua) && !/Android/.test(ua)
 }
 
-export function sentenceLeadSeconds() { return isAppleWebKit() ? WEBKIT_LEAD_SECONDS : 0 }
+export function sentenceLeadSeconds(audio?: HTMLAudioElement | null) {
+  if (!isAppleWebKit()) return 0
+  const src = audio ? audio.currentSrc || audio.getAttribute('src') || '' : ''
+  return /\.m4a(?:$|[?#])/.test(src) ? WEBKIT_AAC_LEAD_SECONDS : WEBKIT_LEAD_SECONDS
+}
 
 /** 从 seconds（句首）起播时实际该跳到的秒：减去提前量，但不退出本段材料的起点、不到 0 之前。 */
-export function leadInSeconds(audio: HTMLAudioElement, seconds: number, lead = sentenceLeadSeconds()) {
+export function leadInSeconds(audio: HTMLAudioElement, seconds: number, lead = sentenceLeadSeconds(audio)) {
   const floor = Math.min(seconds, listeningAudioRange(audio)?.startSeconds ?? 0)
   return Math.max(0, floor, seconds - lead)
 }
@@ -67,7 +74,8 @@ export class SentencePlayback {
   private ownSeek = false
   /** 提前起播时，到句首之前仍算这一句（不让上一句的句末停、高亮抢走）。 */
   private lead: { index: number; until: number } | null = null
-  private readonly leadSeconds = sentenceLeadSeconds()
+  /** 每次现算：同一个元素可能从 AAC 换回 MP3。 */
+  private get leadSeconds() { return sentenceLeadSeconds(this.audio) }
 
   constructor(audio: HTMLAudioElement) {
     this.audio = audio

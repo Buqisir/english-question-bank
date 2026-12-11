@@ -95,6 +95,7 @@ import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { LISTENING_REVIEW_VERSION, assertListeningUploadBudget } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { auditReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
+import { LISTENING_RENDITIONS } from '../../shared/listening-renditions/format.mjs'
 import { applyListeningInstructionCorrection, correctedListeningCount, LISTENING_INSTRUCTION_CORRECTION_FILE, LISTENING_INSTRUCTION_CORRECTION_POLICY } from '../../server/paper-import/listeningInstructionCorrection.mjs'
 import {
   renderReviewDiagnosticEdition,
@@ -603,13 +604,13 @@ async function pushConnectedSpeech(paperId) {
 // 听力省流量音轨（F2）：导题机器从 playback.mp3 转好的 Opus WebM，软发布后上传侧库，按 playback sha 绑定。
 async function pushListeningRendition(paperId) {
   const file = option('--file')
-  if (!file) fail('push-listening-rendition requires --file <playback-opus24.webm>')
+  if (!file) fail('push-listening-rendition requires --file <playback-opus24.webm | playback-aac32.m4a>')
   const rendition = option('--rendition') || 'opus24'
   const body = readFileSync(path.resolve(file))
   // 服务器上已有这份录音的音轨就不换（回 unchanged）；只有 Owner 账号加 --replace 才换。
   const replace = process.argv.includes('--replace') ? '?replace=1' : ''
   const result = await api(`/api/listening-renditions/${encodeURIComponent(paperId)}/${encodeURIComponent(rendition)}${replace}`, {
-    method: 'PUT', headers: { 'content-type': 'audio/webm' }, body,
+    method: 'PUT', headers: { 'content-type': LISTENING_RENDITIONS[rendition]?.mediaType || 'application/octet-stream' }, body,
   })
   console.log(JSON.stringify({ paperId, ...result, status: result.unchanged ? 'listening_rendition_unchanged' : 'listening_rendition_uploaded' }))
 }
