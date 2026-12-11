@@ -29,7 +29,9 @@ export function inline(text) {
 
 const stripBullet = (html) => html.replace(/^((?:<[^>]+>)*)\s*•\s*/u, '$1')
 const blankTier = (answer) => (answer.length <= 8 ? 's' : answer.length <= 13 ? 'm' : 'l')
+// 空格和紧跟的括号提示词包在一起，不许折到两行
 const withBlankTier = (html, answer) => html.replace('class="practice-blank"', `class="practice-blank h2-blank--${blankTier(answer)}"`)
+  .replace(/(<span class="practice-blank[^"]*"><\/span>)(<span class="practice-hint">[^<]*<\/span>)?/u, '<span class="h2-blank-pair">$1$2</span>')
 const lim = (chars, lines) => `${chars ? ` data-limit-chars="${chars}"` : ''}${lines ? ` data-limit-lines="${lines}"` : ''}`
 
 // 时间轴图解：图宽 = 子卡内宽，1 单位 = 1 px，图里的字号就是实际字号。
@@ -54,6 +56,25 @@ function timeline({ W = 274.9, k = 1 } = {}) {
 const STAR = '<svg class="h2-star-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><polygon points="10,4.2 11.7,8 15.8,8.3 12.7,11 13.6,15 10,12.9 6.4,15 7.3,11 4.2,8.3 8.3,8"/></svg>'
 
 const PAGINATE_SCRIPT = `<script>
+// 一段文字最后一行的英文词数、汉字数（按字的位置分行）
+window.lastLine = function (el) {
+  const chars = []
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    for (let i = 0; i < n.length; i += 1) {
+      const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1)
+      const r = rg.getClientRects()[0]
+      if (r) chars.push({ ch: n.data[i], y: (r.top + r.bottom) / 2 })
+    }
+  }
+  if (!chars.length) return { words: 0, han: 0, lines: 0, text: '' }
+  const lines = []
+  for (const c of chars) { const line = lines.find((l) => Math.abs(l.y - c.y) < 10); if (line) line.text += c.ch; else lines.push({ y: c.y, text: c.ch }) }
+  lines.sort((a, b) => a.y - b.y)
+  const text = lines[lines.length - 1].text
+  return { words: (text.match(/[A-Za-z]+/g) || []).length, han: (text.match(/[\u4e00-\u9fff]/g) || []).length, lines: lines.length, text }
+}
+const lastLineOk = (el) => { const l = window.lastLine(el); return l.lines < 2 || l.words >= 2 || l.han >= 4 }
 window.paginate = function () {
   const narrow = matchMedia('(max-width: 640px)').matches
   const large = document.documentElement.classList.contains('h2--large')
@@ -80,8 +101,14 @@ window.paginate = function () {
     const place = (el) => {
       el.classList.toggle('h2-unit--first', !body.querySelector('.h2-unit'))
       body.append(el)
+      if (large && !narrow) for (const t of el.querySelectorAll('.h2-qstem, .h2-ans-body')) fixWrap(t)
     }
     newPage(true)
+    const fixWrap = (t) => {
+      // 大字版自然折行（text-wrap: pretty）；末行少于 2 个英文词且少于 4 个汉字时，这一条退回 balance
+      t.classList.remove('h2-wrap-balance')
+      if (!lastLineOk(t)) t.classList.add('h2-wrap-balance')
+    }
     for (let i = 0; i < units.length; i += 1) {
       const el = units[i].cloneNode(true)
       place(el)
@@ -103,6 +130,15 @@ window.paginate = function () {
       newPage(false)
       if (carry) place(carry)
       place(el)
+    }
+    // 大字版：我的错题所在页有余高就加行，最多 6 行
+    if (large && !narrow) {
+      const list = body.querySelector('.h2-mistakes-row')?.parentElement
+      while (list && list.querySelectorAll('.h2-mistakes-row').length < 6) {
+        const row = list.querySelector('.h2-mistakes-row').cloneNode(true)
+        list.append(row)
+        if (!fits()) { row.remove(); break }
+      }
     }
   }
   // 大字版页尾：「大字版 第 n 页，共 N 页 · 对应标准版第 m 页」（m 由标准版分页记下，跟着单元走）
@@ -230,17 +266,19 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
     ...recipe.practice.flatMap((g) => g.items),
   ].map((ref) => item(ref).label))
   const total = qNo
-  const tail = unit('tail', `<p class="h2-score" data-block="得分条">得分 <span class="h2-fill"></span> / ${total}</p>
-    <div class="h2-recall-row">
-      <section class="h2-recall" data-block="写四步"><p class="h2-recall-title" data-label>${escapeHtml(recipe.recall.title)}</p>
-        <ol class="h2-recall-list">${[1, 2, 3, 4].map((n) => `<li class="h2-recall-item"><span class="h2-recall-no">${n}</span><span class="h2-line"></span></li>`).join('')}</ol></section>
-      <section class="h2-recall" data-block="我的错题"><p class="h2-recall-title" data-label>${escapeHtml(recipe.recall.mistakes.title)}</p>
+  const recallFour = `<section class="h2-recall" data-block="写四步"><p class="h2-recall-title" data-label>${escapeHtml(recipe.recall.title)}</p>
+        <ol class="h2-recall-list">${[1, 2, 3, 4].map((n) => `<li class="h2-recall-item"><span class="h2-recall-no">${n}</span><span class="h2-line"></span></li>`).join('')}</ol></section>`
+  const mistakes = `<section class="h2-recall" data-block="我的错题"><p class="h2-recall-title" data-label>${escapeHtml(recipe.recall.mistakes.title)}</p>
         <div class="h2-mistakes-head">${recipe.recall.mistakes.cols.map((c) => `<span>${escapeHtml(c)}</span>`).join('')}</div>
-        ${'<div class="h2-mistakes-row"><span class="h2-line"></span><span class="h2-line"></span></div>'.repeat(recipe.recall.mistakes.rows)}</section>
-    </div>
-    <footer class="h2-colophon" data-block="版本行"><div><p>${escapeHtml(recipe.product)}　${escapeHtml(recipe.series)}　${escapeHtml(recipe.topic)}　${escapeHtml(recipe.edition)}（${escapeHtml(recipe.colophon.review)}）　题目出自 ${sources.size} 套真题，每题注明出处</p>
+        ${'<div class="h2-mistakes-row"><span class="h2-line"></span><span class="h2-line"></span></div>'.repeat(recipe.recall.mistakes.rows)}</section>`
+  const score = `<p class="h2-score" data-block="得分条">得分 <span class="h2-fill"></span> / ${total}</p>`
+  const colophon = `<footer class="h2-colophon" data-block="版本行"><div><p>${escapeHtml(recipe.product)}　${escapeHtml(recipe.series)}　${escapeHtml(recipe.topic)}　${escapeHtml(recipe.edition)}（${escapeHtml(recipe.colophon.review)}）　题目出自 ${sources.size} 套真题，每题注明出处</p>
       <p>${escapeHtml(recipe.colophon.errata)}。${escapeHtml(recipe.colophon.rights)}</p></div>
-      <div class="h2-qr"><span class="h2-qr-box">二维码位</span><span>手机上看本讲义和答案</span></div></footer>`)
+      <div class="h2-qr"><span class="h2-qr-box">二维码位</span><span>手机上看本讲义和答案</span></div></footer>`
+  // 大字版页尾块拆成两个单元：「得分条 + 写四步」「我的错题 + 版本行」；我的错题在所在页有余高时加行（分页脚本里，最多 6 行）
+  const tail = large
+    ? unit('tail', `${score}<div class="h2-recall-row">${recallFour}</div>`) + unit('tail2', `<div class="h2-recall-row">${mistakes}</div>${colophon}`, false, 'tail-1')
+    : unit('tail', `${score}<div class="h2-recall-row">${recallFour}${mistakes}</div>${colophon}`)
 
   // ---- 答案流 ----
   const answerUnits = answerSections.map((s) => [

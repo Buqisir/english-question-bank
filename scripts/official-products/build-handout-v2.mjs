@@ -72,7 +72,7 @@ function measure(spec) {
   const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
   const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (alpha(s.backgroundColor) > 0) return hex(s.backgroundColor) } return '#FFFFFF' }
   const fails = { fontSize: [], grid: [], width: [], outside: [], color: [], border: [], limits: [], fill: [], sources: [], answers: [], align: [], lineChars: [], contrast: [], labels: [], real: [],
-    weight: [], textContrast: [], sideBySide: [], folio: [], unsplit: [] }
+    weight: [], textContrast: [], sideBySide: [], folio: [], unsplit: [], leading: [] }
   const isLarge = spec.profile === 'large'
   const limitsWaived = []
   const ink = spec.palette.ink.toUpperCase()
@@ -89,7 +89,7 @@ function measure(spec) {
     const lowest = Math.max(...kids.map((el) => el.getBoundingClientRect().bottom))
     const tail = body.querySelector('.h2-unit--tail')
     // 用掉的高度：页尾单元靠 margin-top:auto 沉底，按它自然的位置算
-    const natural = tail ? (tail.previousElementSibling ? tail.previousElementSibling.getBoundingClientRect().bottom : box.top) + tail.getBoundingClientRect().height + parseFloat(getComputedStyle(tail).paddingTop) * 0 : lowest
+    const natural = tail ? lowest - (tail.getBoundingClientRect().top - (tail.previousElementSibling ? tail.previousElementSibling.getBoundingClientRect().bottom : box.top)) : lowest
     const spareMm = Number(mm(box.bottom - lowest).toFixed(1))
     const usedShare = (Math.min(natural, box.bottom) - box.top) / box.height
     for (const el of page.querySelectorAll('*')) {
@@ -181,8 +181,37 @@ function measure(spec) {
     for (const q of page.querySelectorAll('.h2-example, .h2-q, .h2-ccard')) if (!q.querySelector('.h2-src')?.textContent.trim()) fails.sources.push(`${where} ${label(q)}`)
     for (const s of page.querySelectorAll('.h2-src')) { const tops = new Set([...s.getClientRects()].map((x) => Math.round(x.top))); if (tops.size > 1) fails.sources.push(`${where} 出处断开「${s.textContent}」`) }
     if (flow === 'practice' && page.querySelector('[data-answer], .answer-fill')) fails.answers.push(`${where} 练习页出现答案`)
-    // 练习题干末行不短于整行的三分之一（单句用满版心，不许只剩一两个词）
-    for (const stem of page.querySelectorAll('.h2-qstem')) {
+    // 16 同一段里行距相等：取和段落同字号的字，每行的字底取最大，相邻两行的距离要等于行高（±0.5 px）
+    for (const el of page.querySelectorAll('.h2-qstem, .h2-example-stem, .h2-ccard-stem, .h2-ans-body, .h2-example-ana')) {
+      const fs = getComputedStyle(el).fontSize
+      const lh = parseFloat(getComputedStyle(el).lineHeight)
+      const rows = []
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (getComputedStyle(n.parentElement).fontSize !== fs || !n.data.trim()) continue
+        const rg = document.createRange(); rg.selectNodeContents(n)
+        for (const rr of rg.getClientRects()) {
+          if (!rr.width) continue
+          const row = rows.find((x) => Math.abs(x.c - (rr.top + rr.bottom) / 2) < lh / 2)
+          if (row) row.b = Math.max(row.b, rr.bottom); else rows.push({ c: (rr.top + rr.bottom) / 2, b: rr.bottom })
+        }
+      }
+      rows.sort((a, b) => a.c - b.c)
+      const gaps = rows.slice(1).map((r, i) => r.b - rows[i].b)
+      if (gaps.some((d) => Math.abs(d - lh) > 0.5)) fails.leading.push(`${where} ${label(el)} 行距 ${gaps.map((d) => (d / pxPerPt).toFixed(2)).join('/')}pt，应为 ${(lh / pxPerPt).toFixed(2)}pt`)
+    }
+    // 空格和它后面的括号提示词在同一行
+    for (const pair of page.querySelectorAll('.h2-blank-pair')) {
+      const blank = pair.querySelector('.practice-blank')?.getBoundingClientRect(); const hint = pair.querySelector('.practice-hint')?.getBoundingClientRect()
+      if (blank && hint && (hint.top > blank.bottom || hint.bottom < blank.top)) fails.unsplit.push(`${where} 空格和提示词分在两行「${pair.closest('p').textContent.slice(0, 30)}」`)
+    }
+    // 大字版练习题干、答案条：末行至少 2 个英文词或 4 个汉字
+    if (isLarge) for (const el of page.querySelectorAll('.h2-qstem, .h2-ans-body')) {
+      const l = window.lastLine(el)
+      if (l.lines > 1 && l.words < 2 && l.han < 4) fails.lineChars.push(`${where} ${label(el)} 末行只有「${l.text.trim()}」`)
+    }
+    // 标准版练习题干末行不短于整行的三分之一（单句用满版心，不许只剩一两个词）
+    if (!isLarge) for (const stem of page.querySelectorAll('.h2-qstem')) {
       const rg = document.createRange(); rg.selectNodeContents(stem)
       const rows = []
       for (const rr of rg.getClientRects()) {
@@ -382,8 +411,10 @@ const rules = {
   [`1 字号（集合内，最小 ${HANDOUT_V2.minPt}pt）`]: e.fails.fontSize, '2 格的整数倍': e.fails.grid, '3 块宽': e.fails.width, '4 版心外（出血构件除外）': e.fails.outside,
   '5 颜色只用令牌': e.fails.color, [`6 只许令牌线宽 ${HANDOUT_V2.borderPt.join('–')}pt`]: e.fails.border, '7 浅底面积（讲解 55%，练习和答案 15%）': tintFails,
   [`8 放得下、非末页用满 ${HANDOUT_V2.fillMin * 100}%`]: e.fails.fill, '9 字数行数上限': e.fails.limits, '10 出处和练习页零答案': [...e.fails.sources, ...e.fails.answers],
-  '11 左对齐不断词、讲解页英文一行 ≤ 80 字符、练习末行 ≥ 1/3': [...e.fails.align, ...e.fails.lineChars], '12 标签对比度、易错标签、解析 ≤ 2 个箭头': [...e.fails.contrast, ...e.fails.labels],
+  [large ? '11 左对齐不断词、英文一行 ≤ 70 字符、练习题干和答案末行 ≥ 2 词或 4 字' : '11 左对齐不断词、讲解页英文一行 ≤ 80 字符、练习末行 ≥ 1/3']: [...e.fails.align, ...e.fails.lineChars], '12 标签对比度、易错标签、解析 ≤ 2 个箭头': [...e.fails.contrast, ...e.fails.labels],
   '13 真题小标都能在题库查到': e.fails.real,
+  '16 同一段里行距相等': e.fails.leading,
+  ...(large ? {} : { '17 空格和括号提示词不拆行': e.fails.unsplit }),
   '14 易错提醒 ≤ 3、对比卡 ≤ 2': [...(e.totals.cautions > 3 ? [`易错提醒 ${e.totals.cautions} 条`] : []), ...(e.totals.contrasts > 2 ? [`对比卡 ${e.totals.contrasts} 组`] : [])],
   '15 手机不横向溢出': large ? [] : report.phone.width > 390 ? [`页面宽 ${report.phone.width}px`] : [],
   字体: e.fonts.filter(([, ok]) => !ok).map(([f]) => `没加载 ${f}`),
@@ -401,7 +432,7 @@ if (large) {
     'L7 线不细于 1pt（图解 1.5pt）': e.fails.border,
     'L8 内容和标准版逐条相同': Object.entries(report.contentCheck).filter(([, v]) => v.standard !== v.large || v.diffs.length).map(([k, v]) => `${k} 标准 ${v.standard} 条 / 大字 ${v.large} 条，不同 ${v.diffs.join(',')}`),
     'L9 页尾有大字版页码和标准版页码': e.fails.folio,
-    'L10 出处和题、题干和空位、题面和解析、对比两句不拆开': [...e.fails.unsplit, ...Object.keys(report.standardCounts).filter((k) => report.standardCounts[k] !== e.counts[k]).map((k) => `${k} 标准 ${report.standardCounts[k]} / 大字 ${e.counts[k]}`)],
+    'L10 出处和题、题干和空位、题面和解析、对比两句、空格和提示词不拆开': [...e.fails.unsplit, ...Object.keys(report.standardCounts).filter((k) => report.standardCounts[k] !== e.counts[k]).map((k) => `${k} 标准 ${report.standardCounts[k]} / 大字 ${e.counts[k]}`)],
   })
 }
 report.checks.rules = rules

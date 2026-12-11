@@ -46,7 +46,8 @@ export const HANDOUT_V2_LARGE = Object.freeze({
   stemMaxChars: 70,
   borderPt: [1, 1.5],
   svgStrokeMinPt: 1.5,
-  fillMin: 0.6,
+  // 12-11 规划线程定：非末页下限 55%（标准版 70%）
+  fillMin: 0.55,
   xHeightMinMm: 2.8,
   continuousContrastMin: 7,
 })
@@ -312,6 +313,10 @@ b, strong { font-weight: 700; }
 
 .h2-arrow { color: var(--term); font-weight: 700; }
 
+/* 段内的小标、答案词、答案和解析：行内盒不计行高（line-height: 0），行高只由段落定，带它们的那一行不会被撑高 */
+.h2-ana-tag { display: inline; line-height: 0; }
+.h2-exp .h2-ana-word, .h2-ans-key, .h2-ans-exp { line-height: 0; }
+
 /* 对比卡：一行两张白卡，同一位置的不同答案深色加粗 */
 .h2-contrast { display: grid; grid-template-columns: 83mm 83mm; column-gap: 4mm; margin-top: calc(3 * var(--g)); }
 
@@ -389,7 +394,9 @@ b, strong { font-weight: 700; }
 /* 练习单句用满版心（题号栏之外 163 mm）：一行放得下就不折；要折行时各行匀开，末行不短于整行三分之一 */
 .h2-qstem { font: 400 11.5pt/19.25pt var(--corpus); text-wrap: balance; }
 
-.practice-blank { display: inline-block; height: 13.75pt; border-bottom: 0.75pt solid var(--muted); vertical-align: baseline; }
+/* 空格不撑高行：高度取 0.8em（低于字的上伸部），底边压在基线上，同一段里各行行距相等 */
+.practice-blank { display: inline-block; height: 0.8em; border-bottom: 0.75pt solid var(--muted); vertical-align: baseline; }
+.h2-blank-pair { white-space: nowrap; }
 .h2-blank--s { width: 54pt; }
 .h2-blank--m { width: 72pt; }
 .h2-blank--l { width: 116pt; }
@@ -571,14 +578,19 @@ html.h2--large { font: 400 16pt/24.75pt var(--zh); }
 .h2--large .h2-unit--group + .h2-unit--q { margin-top: calc(2 * var(--g)); }
 .h2--large .h2-qno { font: 700 16pt/30.25pt var(--zh); }
 .h2--large .h2-qbody .h2-src { margin-top: calc(2 * var(--g)); }
-.h2--large .h2-qstem { font: 400 18pt/30.25pt var(--corpus); }
-.h2--large .practice-blank { height: 24.75pt; border-bottom-width: 1.5pt; }
+.h2--large .h2-qstem { font: 400 18pt/30.25pt var(--corpus); text-wrap: pretty; }
+/* 大字版练习题干、答案条自然折行；末行太短（少于 2 个英文词且少于 4 个汉字）的那一条才退回 balance */
+.h2--large .h2-ans-body { text-wrap: pretty; }
+.h2--large .h2-qstem.h2-wrap-balance, .h2--large .h2-ans-body.h2-wrap-balance { text-wrap: balance; }
+.h2--large .practice-blank { border-bottom-width: 1.5pt; }
 .h2--large .h2-blank--s { width: 81pt; }
 .h2--large .h2-blank--m { width: 108pt; }
 .h2--large .h2-blank--l { width: 174pt; }
 
 /* 页尾块：得分条、写四步、我的错题、版本行各自通栏竖排；书写线 1pt、行距 13 格；二维码 30 mm */
 .h2--large .h2-unit--tail { padding-top: calc(8 * var(--g)); }
+.h2--large .h2-unit--tail2 { margin-top: calc(5 * var(--g)); }
+.h2--large .h2-unit--tail2.h2-unit--first { margin-top: 0; }
 .h2--large .h2-score { justify-content: flex-start; font: 400 16pt/24.75pt var(--zh); }
 .h2--large .h2-fill { width: 18mm; border-bottom-width: 1.5pt; }
 .h2--large .h2-recall-row { grid-template-columns: minmax(0, 1fr); row-gap: calc(5 * var(--g)); margin-top: calc(5 * var(--g)); }
@@ -596,9 +608,13 @@ html.h2--large { font: 400 16pt/24.75pt var(--zh); }
 /* 答案流：单栏；答案 18pt，解析 16pt */
 .h2--large .h2-unit--banner { margin-top: calc(8 * var(--g)); }
 .h2--large .h2-ans-banner { padding: calc(2 * var(--g)) 6mm; font: 700 16pt/24.75pt var(--zh); }
-.h2--large .h2-ans-item { grid-template-columns: 11mm minmax(0, 1fr); padding: calc(5 * var(--g)) 0; border-bottom-width: 1.5pt; }
+.h2--large .h2-ans-item { grid-template-columns: 11mm minmax(0, 1fr); padding: calc(4 * var(--g)) 0; border-bottom-width: 1.5pt; }
 .h2--large .h2-ans-no { font: 700 16pt/27.5pt var(--zh); }
 .h2--large .h2-ans-body { line-height: 27.5pt; }
 .h2--large .h2-ans-key { margin-right: 4.5mm; font: 700 18pt/27.5pt var(--corpus); }
 .h2--large .h2-ans-exp { font: 400 16pt/27.5pt var(--zh); }
+
+/* 段内小标、答案词、答案和解析不撑高行（大字版的 font 简写会重设行高，这里放最后再压一次） */
+.h2--large .h2-ana-tag { display: inline; line-height: 0; }
+.h2--large .h2-exp .h2-ana-word, .h2--large .h2-ans-key, .h2--large .h2-ans-exp { line-height: 0; }
 `
