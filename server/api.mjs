@@ -134,8 +134,6 @@ const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
 // BUB-384 daily vector health state (last check time, how long groups have been pending).
 const vectorHealthStateFile = process.env.QUESTION_BANK_VECTOR_HEALTH_STATE
   || path.join(rootDir, 'data/logs/vector-health-state.json')
-// Snapshot builds need a publication reader; the indexed view ignores the actor's visibility.
-const VECTOR_HEALTH_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
 // 听力「再练同类」的离线标签（按卷上传），放 release/data（线上链到 /opt/eqb/shared/data）。
 const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || path.join(rootDir, 'data/listening-rec')
 // 听力连读标注（导题时离线算，送审后按卷上传）放在推荐标签目录的子目录里：
@@ -4385,8 +4383,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       ...(Number.isFinite(firstDelayMs) && firstDelayMs >= 0 && process.env.QUESTION_BANK_VECTOR_HEALTH_FIRST_DELAY_MS !== '' ? { firstDelayMs } : {}),
       // Notes go to ntfy only; with no topic the check just logs (state still advances).
       delivery: targets?.ntfyTopic ? createAlertDelivery(targets) : null,
-      collect: () => withPublicationReader(VECTOR_HEALTH_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} },
-        () => ({ passage: vectorHealthCounts(similarVectorStore.getSnapshot()) })),
+      // Same snapshot the similar-passages API uses, built through the store's own publication reader.
+      collect: async () => {
+        const snapshot = await similarVectorStore.buildInBackground()
+        if (!snapshot) throw new Error('similar vector snapshot unavailable (no publication reader)')
+        return { passage: vectorHealthCounts(snapshot) }
+      },
     })
   }
 
