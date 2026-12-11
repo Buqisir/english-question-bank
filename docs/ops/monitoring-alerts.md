@@ -50,4 +50,4 @@ Owner 2026-12-10 同意（方案「检索、相似篇章与听力推荐算法完
 | 向量待补 | 过期 + 缺失 > 0，且连续两次检查相隔 ≥ 23 小时；持续时每天一条 | ntfy（普通优先级，不开 Better Stack 事故） |
 | 算不了画像的卷数变了 | 和上次检查不同（首次只记基线） | ntfy |
 
-收到「向量待补」后，在能跑模型的地方（Mac 或云端，先 `npm ci --prefix scripts/similar`）运行 `node scripts/similar/fill-pending.mjs --all`。它只算服务器 `GET /api/similar-vectors/pending` 列出的组，`PUT ?merge=1` 合并上传，再跑一次应为 0。导题（`fast-import.mjs`）和返修（`repair.mjs`）软发布并记完回执后，会自动对该卷跑一次（`scripts/similar/after-publish.mjs`，`EQB_SKIP_SIMILAR_FILL=1` 跳过）；失败只告警，不挡发布。
+收到「向量待补」后，在能跑模型的地方（Mac 或云端，先 `npm ci --prefix scripts/similar`）运行 `node scripts/similar/fill-pending.mjs --all`。它只算服务器 `GET /api/similar-vectors/pending` 列出的组，`PUT ?merge=1` 合并上传，再跑一次应为 0。听力材料的话题向量是第二种（`--kind listening`，侧库 `similar-vectors/listening/`，体检里单独计数），提醒里会带上这个参数；软发布后的自动补算两种都跑。导题（`fast-import.mjs`）和返修（`repair.mjs`）软发布并记完回执后，会自动对该卷跑一次（`scripts/similar/after-publish.mjs`，`EQB_SKIP_SIMILAR_FILL=1` 跳过）；失败只告警，不挡发布。

@@ -574,8 +574,9 @@ async function pushSimilarVectors(paperId) {
   if (!file) fail('push-similar-vectors requires --file <similar-vectors-v1.json>')
   const body = readFileSync(path.resolve(file))
   // --merge (BUB-384 fill-pending): keep the stored groups this upload does not name.
-  const merge = process.argv.includes('--merge') ? '?merge=1' : ''
-  const result = await api(`/api/similar-vectors/${encodeURIComponent(paperId)}${merge}`, {
+  // --kind listening (BUB-475): listening topic vectors share the route; kind defaults to passage.
+  const query = new URLSearchParams({ ...(process.argv.includes('--merge') ? { merge: '1' } : {}), ...(option('--kind') ? { kind: option('--kind') } : {}) })
+  const result = await api(`/api/similar-vectors/${encodeURIComponent(paperId)}${query.size ? `?${query}` : ''}`, {
     method: 'PUT', headers: { 'content-type': 'application/json' }, body,
   })
   console.log(JSON.stringify({ paperId, ...result, status: 'similar_vectors_uploaded' }))

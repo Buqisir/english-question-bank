@@ -26,7 +26,8 @@ function material(segmentId, questionIds, { subtopic, themeGroup = '生活与学
   return {
     segmentId, questionIds, summaryZh: '', translationZh: '',
     topic: { theme: '人与自我', themeGroup, subtopic },
-    transcript: transcript ?? `Text 1 M: ${uniqueWord()} ${words(30)}`,
+    // 每段原文各不相同（录音簇按原文片段认同一段录音，共用一串词就会被当成同一段）。
+    transcript: transcript ?? `Text 1 M: ${Array.from({ length: 30 }, uniqueWord).join(' ')}`,
     sentences: [{ en: words(wordCount), passes: [{ start: 0, end: seconds }, { start: 20, end: 20 + seconds }] }],
   }
 }

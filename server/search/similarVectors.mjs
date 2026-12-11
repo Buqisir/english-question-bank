@@ -86,9 +86,9 @@ const MAX_GROUPS_PER_PAPER = 200
 const CANONICAL_GROUPS_FILE = 'canonical/canonical-question-groups-v1.json'
 
 // Vector kinds that share the 「待补 → 算 → PUT → 监控」 loop (BUB-384, Plan 第二节第 2 项).
-// Only passages are implemented; listening-topic vectors and search phrasings plug in
-// under their own kind without changing the pending contract.
-export const VECTOR_KINDS = Object.freeze(['passage'])
+// listening (BUB-475) lives in server/listening-rec/listeningVectors.mjs; listPendingVectors here
+// serves passages only, the routes pick the store by kind.
+export const VECTOR_KINDS = Object.freeze(['passage', 'listening'])
 export const PENDING_DEFAULT_LIMIT = 200
 
 /** English text hash for one group of a published version, for near-duplicate dedupe. */

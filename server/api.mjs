@@ -62,7 +62,8 @@ import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
 import { ensureListeningAttemptsShape } from './listening-rec/attempts.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
-import { createListeningRecRoutes } from './listening-rec/routes.mjs'
+import { listeningVectorHealthCounts } from './listening-rec/listeningVectors.mjs'
+import { createListeningRecRoutes, listeningTopicEngine as listeningTopicEngineSetting } from './listening-rec/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
@@ -143,6 +144,8 @@ const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
 const listeningRenditionsDir = path.join(listeningRecLabelsDir, 'renditions')
 const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
+// BUB-475: listening 「再练同类」 topic term — rules | shadow (default) | vector.
+const listeningTopicEngine = listeningTopicEngineSetting(process.env.QUESTION_BANK_LISTENING_TOPIC_ENGINE)
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
 
@@ -192,7 +195,12 @@ const similarVectorStore = createSimilarVectorStore({
   // Background builds read the current versions as staff from their own read-only DB.
   runWithReader: action => withPublicationReader(SIMILAR_VECTOR_BUILD_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, action),
 })
-const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
+const listeningRecLabelStore = createListeningRecLabelStore({
+  paperAssetsDir, labelsDir: listeningRecLabelsDir,
+  // Listening topic vectors share the similar-vectors root under their own kind directory.
+  vectorsDir: path.join(similarVectorsDir, 'listening'),
+  runWithReader: action => withPublicationReader(SIMILAR_VECTOR_BUILD_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, action),
+})
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
@@ -491,6 +499,7 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 // since resolveDataUserId is destructured/used before serverContext's later fields exist).
 serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
+serverContext.listeningTopicEngine = listeningTopicEngine
 serverContext.connectedSpeechStore = connectedSpeechStore
 serverContext.listeningRenditionStore = listeningRenditionStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
@@ -4387,7 +4396,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       collect: async () => {
         const snapshot = await similarVectorStore.buildInBackground()
         if (!snapshot) throw new Error('similar vector snapshot unavailable (no publication reader)')
-        return { passage: vectorHealthCounts(snapshot) }
+        const listening = await listeningRecLabelStore.buildInBackground()
+        return { passage: vectorHealthCounts(snapshot), ...(listening ? { listening: listeningVectorHealthCounts(listening) } : {}) }
       },
     })
   }

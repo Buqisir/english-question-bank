@@ -311,14 +311,20 @@ test('after a soft publish the pending vectors are filled, and any failure only 
       assert.equal(options.env.QUESTION_BANK_IMPORT_OPS_ORIGIN, 'https://review.example', 'the caller Review env reaches fill-pending')
       assert.match(args[0], /fill-pending\.mjs$/u)
       assert.equal(args[1], 'paper-x')
+      if (args[2] === '--kind') {
+        assert.equal(args[3], 'listening', 'listening topic vectors are filled after the passages')
+        return '{"kind":"listening","papers":1,"groups":5,"failed":[],"remaining":0}\n'
+      }
       return '{"kind":"passage","papers":1,"groups":3,"failed":[],"remaining":0}\n'
     },
   })
-  assert.deepEqual(ok, { status: 'filled', groups: 3, remaining: 0 })
+  assert.deepEqual(ok, { status: 'filled', groups: 3, remaining: 0, listening: { status: 'filled', groups: 5, remaining: 0 } })
   const missing = fillSimilarVectorsAfterPublish('paper-x', { warn, hasDependency: () => false, exec: () => assert.fail('no run') })
   assert.equal(missing.status, 'skipped')
   assert.match(missing.later, /fill-pending\.mjs paper-x/u)
   const failed = fillSimilarVectorsAfterPublish('paper-x', { warn, hasDependency: () => true, exec: () => { throw new Error('HTTP 503') } })
   assert.equal(failed.status, 'failed')
-  assert.equal(warnings.length, 2)
+  assert.equal(failed.listening.status, 'failed')
+  assert.match(failed.listening.later, /--kind listening/u)
+  assert.equal(warnings.length, 3, 'one for the missing dependency, one per failed kind')
 })

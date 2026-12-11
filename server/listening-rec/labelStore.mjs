@@ -7,7 +7,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   LISTENING_REC_LABELS_FILE, LISTENING_REC_LABELS_SCHEMA, STEM_TYPES, TRAP_TYPES,
 } from '../../shared/listening-rec/taxonomy.mjs'
@@ -16,6 +16,11 @@ import {
 } from '../../shared/listening-rec/recLabels.mjs'
 import { STEM_TYPE_RULE_VERSION, classifyStemType } from '../../shared/listening-rec/stemType.mjs'
 import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
+import { LISTENING_EMBEDDING_VERSION, listeningProfileHash, listeningProfileText } from '../../shared/similar/listeningProfile.mjs'
+import { prepareVectorMatrix } from '../search/similarVectors.mjs'
+import { listeningCalibrationFor, listeningVectorsFile, readListeningVectors, writeListeningVectors } from './listeningVectors.mjs'
+import { recordingClusters, recordingShingles } from './recordings.mjs'
+import { materialKey } from './rank.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -191,6 +196,10 @@ function materialsOf(analysis, labels, paperTitle) {
       topic: { themeGroup: material.topic?.themeGroup ?? null, subtopic: material.topic?.subtopic ?? null },
       rate: speechRate(material.sentences),
       transcriptKey: transcriptKey(material.transcript),
+      // 录音簇键在整库快照里算（recordingClusters），这里先留原文片段。
+      recordingKey: null,
+      shingles: recordingShingles(material.transcript),
+      profileText: listeningProfileText(material),
       questions,
     })
   }
@@ -223,7 +232,9 @@ function writeJsonAtomic(file, document) {
  * getSnapshot() → { materials, labels: Map<paperId, labels>, byFingerprint: Map<题目指纹, {stemType, traps: Map<选项指纹, 陷阱>, evidence}>, stats }
  *   labels = { paperId, sourceAssetVersion, labelVersion, questions }；labels.questions[questionId] = { groupId, stemType, traps: {当前字母: 陷阱}, evidence, fingerprint }
  */
-export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn = console.warn, now = Date.now }) {
+export function createListeningRecLabelStore({
+  paperAssetsDir, labelsDir, vectorsDir = null, runWithReader = null, warn = console.warn, now = Date.now,
+}) {
   let cache = null
   // 每卷按文件签名缓存：文件没变就不重读讲评和题目（快照每 10 分钟重建一次）。
   const papers = new Map()
@@ -287,15 +298,39 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
     // labelVersion：设问规则版本 + 用到的标签来源版本；派生状态拿它判断要不要重算。
     const labelVersion = `${STEM_TYPE_RULE_VERSION};${[...new Set(sources)].join(',')}`
     const labels = { paperId, sourceAssetVersion: version, labelVersion, questions }
+    const materials = materialsOf(analysis, labels, paperTitleOf(baseDir, paperId))
     return {
       stats,
       labels,
       unmatched,
       trapped,
       droppedEvidence: dropped,
-      materials: materialsOf(analysis, labels, paperTitleOf(baseDir, paperId)),
+      materials,
+      vectors: paperVectors(paperId, materials, files.vectors),
       fingerprints: [...index.values()].map(entry => [entry.fingerprint, byFingerprint.get(entry.fingerprint), entry.stemType]),
     }
+  }
+
+  /** 每段材料的话题向量：侧库里和当前概要对得上的才用，其余列入待补（过期 / 缺失）。 */
+  function paperVectors(paperId, materials, file) {
+    const result = { byKey: new Map(), pending: [], fresh: 0, stale: 0, missing: 0, withoutSummary: 0, invalid: 0 }
+    if (!file) return result
+    const stored = readListeningVectors(path.dirname(file), paperId, warn)
+    if (stored?.invalid) result.invalid = 1
+    for (const material of materials) {
+      if (!material.profileText) { result.withoutSummary += 1; continue }
+      const profileHash = listeningProfileHash(material.profileText)
+      const found = stored?.invalid ? null : stored?.get(material.segmentId)
+      if (found?.profileHash === profileHash) {
+        result.byKey.set(material.segmentId, found.vector)
+        result.fresh += 1
+        continue
+      }
+      const reason = found ? 'stale' : 'missing'
+      result[reason] += 1
+      result.pending.push({ paperId, segmentId: material.segmentId, reason, profileText: material.profileText, profileHash })
+    }
+    return result
   }
 
   function build() {
@@ -307,6 +342,11 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
       droppedEvidence: 0, materials: 0, withoutTraps: [], unmatchedV2: [],
     }
     const seen = new Set()
+    const vectorStats = {
+      papers: 0, papersWithVectors: 0, papersPending: 0, fresh: 0, stale: 0, missing: 0, materialsWithoutSummary: 0, invalidFiles: 0,
+    }
+    const vectorRows = []
+    const pending = []
     if (existsSync(paperAssetsDir)) {
       for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
         if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
@@ -318,6 +358,8 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
           inVersion: path.join(paths.baseDir, LISTENING_REC_LABELS_FILE),
           v1: path.join(labelsDir, `${entry.name}.json`),
           v2: v2File(entry.name),
+          // 听力话题向量侧库也进签名：PUT 之后这一卷重读。
+          vectors: vectorsDir ? listeningVectorsFile(vectorsDir, entry.name) : null,
         }
         if (!existsSync(files.analysis) || !existsSync(files.groups)) continue
         stats.papers += 1
@@ -347,6 +389,22 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
         else stats.withoutTraps.push(entry.name)
         labels.set(entry.name, value.labels)
         materials.push(...value.materials)
+        if (value.vectors && vectorsDir) {
+          const v = value.vectors
+          vectorStats.papers += 1
+          if (v.fresh) vectorStats.papersWithVectors += 1
+          if (v.pending.length) vectorStats.papersPending += 1
+          vectorStats.fresh += v.fresh
+          vectorStats.stale += v.stale
+          vectorStats.missing += v.missing
+          vectorStats.materialsWithoutSummary += v.withoutSummary
+          vectorStats.invalidFiles += v.invalid
+          pending.push(...v.pending)
+          for (const material of value.materials) {
+            const vector = v.byKey.get(material.segmentId)
+            if (vector) vectorRows.push([materialKey(material.paperId, material.segmentId), vector])
+          }
+        }
         for (const [fingerprint, label, stemType] of value.fingerprints) {
           byFingerprint.set(fingerprint, {
             stemType,
@@ -358,16 +416,62 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
     }
     for (const paperId of papers.keys()) if (!seen.has(paperId)) papers.delete(paperId)
     stats.materials = materials.length
-    return { builtAt: now(), materials, labels, byFingerprint, stats }
+    // 同一段录音跨卷收录：按原文片段包含度归簇（簇键是簇里第一段的 paperId|segmentId）。
+    const clusters = recordingClusters(materials.map(material => material.shingles))
+    const recordingKeys = new Map(materials.map((material, index) => [
+      materialKey(material.paperId, material.segmentId),
+      clusters[index] == null ? null : materialKey(materials[clusters[index]].paperId, materials[clusters[index]].segmentId),
+    ]))
+    return { builtAt: now(), materials, labels, byFingerprint, stats, recordingKeys, vectors: vectorSnapshot(vectorRows, pending, vectorStats) }
   }
 
+  function vectorSnapshot(rows, pending, stats) {
+    const calibration = listeningCalibrationFor(LISTENING_EMBEDDING_VERSION)
+    return {
+      embeddingVersion: LISTENING_EMBEDDING_VERSION,
+      calibration,
+      // 减均值用听力全库自己的均值（和篇章分开）。
+      matrix: prepareVectorMatrix(rows.map(([, vector]) => vector), calibration),
+      indexByKey: new Map(rows.map(([key], index) => [key, index])),
+      pending,
+      stats,
+    }
+  }
+
+  let warnedNoReader = false
   function getSnapshot() {
-    if (!cache || now() - cache.builtAt > CACHE_MS) cache = build()
+    if (cache && now() - cache.builtAt <= CACHE_MS) return cache
+    const snapshot = build()
+    // 生产卷目录只有 versions/<v>/，当前版本要从发布记录查：没有发布读者时只看得到旧布局，
+    // 这样建出来的快照不完整，不缓存（同相似篇章向量）。
+    if (!hasPublicationRequest()) {
+      if (!warnedNoReader) {
+        warnedNoReader = true
+        warn('[listening-rec] 没有发布记录读者，这次快照不缓存（只认旧的 latest/ 布局）')
+      }
+      return snapshot
+    }
+    cache = snapshot
     return cache
+  }
+
+  /** 请求之外（每日体检）建快照：在 runWithReader 自己的发布读者里建。没有它就不建。 */
+  async function buildInBackground() {
+    if (cache && now() - cache.builtAt <= CACHE_MS) return cache
+    if (!runWithReader) return null
+    return runWithReader(() => getSnapshot())
   }
 
   function invalidate() {
     cache = null
+  }
+
+  /** 原子写入一卷上传的听力话题向量（merge 只补这次提到的段）。 */
+  function writeVectors(paperId, document, { merge = false } = {}) {
+    if (!vectorsDir) throw Object.assign(new Error('听力话题向量存储未启用'), { status: 503 })
+    const result = writeListeningVectors(vectorsDir, paperId, document, { merge })
+    invalidate()
+    return result
   }
 
   /** 原子写入一卷上传的标签（v1 按版本、只给 Owner 离线回填；v2 按指纹，导题上传，和已有 v2 按题合并）。卷子不必已发布。 */
@@ -389,5 +493,5 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
     return { paperId, questions: Object.keys(normalized.questions).length, sourceAssetVersion: normalized.sourceAssetVersion }
   }
 
-  return { getSnapshot, invalidate, writePaperLabels }
+  return { buildInBackground, getSnapshot, invalidate, writePaperLabels, writeVectors }
 }

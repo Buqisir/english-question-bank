@@ -5,7 +5,10 @@ import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { analysisConfigs, readPublicFacetEntries } from './teachingFacets.mjs'
-import { listPendingVectors, rankByVector } from './similarVectors.mjs'
+import { SimilarVectorsError, VECTOR_KINDS, listPendingVectors, rankByVector } from './similarVectors.mjs'
+import { SIMILAR_VECTORS_SCHEMA_VERSION } from '../../shared/similar/profile.mjs'
+import { LISTENING_VECTORS_SCHEMA_VERSION } from '../../shared/similar/listeningProfile.mjs'
+import { LISTENING_VECTOR_KIND, listPendingListeningVectors } from '../listening-rec/listeningVectors.mjs'
 import { parseClientFeedback } from './similarFeedbackLog.mjs'
 
 /**
@@ -1165,7 +1168,18 @@ async function handleSimilarVectorsUpload({ request, response, match, url, conte
   }
   try {
     const merge = url?.searchParams?.get('merge') === '1'
-    const stored = context.similarVectorStore.writePaperVectors(paperId, body, { merge })
+    // BUB-475: kind 和待补接口同一个参数（缺省 passage）；kind 和正文的 schema 对不上就 400。
+    const kind = url?.searchParams?.get('kind') || 'passage'
+    if (!VECTOR_KINDS.includes(kind)) throw new SimilarVectorsError(`kind 只支持 ${VECTOR_KINDS.join('、')}`)
+    const expectedSchema = kind === LISTENING_VECTOR_KIND ? LISTENING_VECTORS_SCHEMA_VERSION : SIMILAR_VECTORS_SCHEMA_VERSION
+    if (body?.schemaVersion !== expectedSchema) throw new SimilarVectorsError(`kind=${kind} 要上传 ${expectedSchema}`)
+    if (kind === LISTENING_VECTOR_KIND && !context.listeningRecLabelStore?.writeVectors) {
+      context.sendJson(response, 503, { error: '听力话题向量存储未启用' })
+      return
+    }
+    const stored = kind === LISTENING_VECTOR_KIND
+      ? context.listeningRecLabelStore.writeVectors(paperId, body, { merge })
+      : context.similarVectorStore.writePaperVectors(paperId, body, { merge })
     context.sendJson(response, 200, { ok: true, ...stored })
   } catch (error) {
     context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
@@ -1190,6 +1204,14 @@ async function handleSimilarVectorsPending({ response, url, context }) {
   try {
     const kind = url?.searchParams?.get('kind') || 'passage'
     const paperId = url?.searchParams?.get('paperId') || null
+    if (kind === LISTENING_VECTOR_KIND) {
+      if (!context.listeningRecLabelStore) {
+        context.sendJson(response, 503, { error: '听力推荐存储未启用' })
+        return
+      }
+      context.sendJson(response, 200, listPendingListeningVectors(context.listeningRecLabelStore.getSnapshot(), { paperId }))
+      return
+    }
     const result = listPendingVectors(context.similarVectorStore.getSnapshot(), { kind, paperId })
     context.sendJson(response, 200, result)
   } catch (error) {

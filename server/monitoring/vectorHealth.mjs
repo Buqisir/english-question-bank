@@ -40,7 +40,7 @@ export function evaluateVectorHealth(state, counts, at) {
       const lasting = at - next.pendingSince[kind] >= PENDING_ALERT_AFTER_MS
       const notifiedRecently = at - (next.pendingNotifiedAt[kind] ?? -Infinity) < PENDING_ALERT_AFTER_MS
       if (lasting && !notifiedRecently) {
-        notes.push({ key: `pending:${kind}`, text: `${kind}：${pending} 组向量待补（过期 ${c.stale || 0}，缺失 ${c.missing || 0}，涉及 ${c.papersPending || 0} 卷），已超过一天。运行 node scripts/similar/fill-pending.mjs --all` })
+        notes.push({ key: `pending:${kind}`, text: `${kind}：${pending} 组向量待补（过期 ${c.stale || 0}，缺失 ${c.missing || 0}，涉及 ${c.papersPending || 0} 卷），已超过一天。运行 node scripts/similar/fill-pending.mjs --all${kind === 'passage' ? '' : ` --kind ${kind}`}` })
         next.pendingNotifiedAt[kind] = at
       }
     } else {
