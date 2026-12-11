@@ -7,8 +7,9 @@ import { createHash } from 'node:crypto'
 import { appendFile, mkdir, readdir, unlink } from 'node:fs/promises'
 import path from 'node:path'
 
-export const FEEDBACK_EVENTS = new Set(['shown', 'shadow', 'added', 'replaced', 'undo', 'refresh'])
-export const CLIENT_FEEDBACK_EVENTS = new Set(['added', 'replaced', 'undo', 'refresh'])
+// opened（BUB-480）：老师在站内左键点开一张相似卡进了详情。中键、修饰键开新标签的不记。
+export const FEEDBACK_EVENTS = new Set(['shown', 'shadow', 'added', 'replaced', 'undo', 'refresh', 'opened'])
+export const CLIENT_FEEDBACK_EVENTS = new Set(['added', 'replaced', 'undo', 'refresh', 'opened'])
 const FILE_PATTERN = /^similar-feedback-(\d{4}-\d{2}-\d{2})\.jsonl$/
 const GROUP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/
 

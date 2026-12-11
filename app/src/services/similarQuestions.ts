@@ -60,7 +60,7 @@ export async function fetchSimilarPassages(
 }
 
 export type SimilarPassageFeedback = {
-  event: 'added' | 'replaced' | 'undo' | 'refresh'
+  event: 'added' | 'replaced' | 'undo' | 'refresh' | 'opened'
   seedGroupId: string
   candidateGroupId?: string
   rank?: number
@@ -70,7 +70,7 @@ export type SimilarPassageFeedback = {
 }
 
 /**
- * 相似篇章 v3 反馈日志（Spec 第 7 节）：老师加入、换篇、撤回、换一批时记一笔，
+ * 相似篇章 v3 反馈日志（Spec 第 7 节）：老师加入、换篇、撤回、换一批、点开详情（opened，BUB-480）时记一笔，
  * 以后用来校准阈值。只发不等，失败不打扰老师。
  */
 export function sendSimilarPassageFeedback(feedback: SimilarPassageFeedback): void {
