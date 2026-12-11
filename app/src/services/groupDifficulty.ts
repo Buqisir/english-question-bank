@@ -1,5 +1,6 @@
 // 词汇难度（獭獭词典第二档）：全部可见题组的课标词覆盖率和档位，一次取全表，整页共用一份。
-// 服务器第一次算要几秒，那时回 503；隔几秒再取，最多三次。取不到就当没有这一维（找题不出这行、详情页不出标签）。
+// 服务器第一次算要几秒，那时回 503 带 Retry-After；隔几秒再取，最多三次。索引没启用的 503 不带 Retry-After，不重试
+// （不然首页一直有请求，也白等）。取不到就当没有这一维（找题不出这行、详情页不出标签）。
 import { useEffect, useState } from 'react'
 import { apiFetch, readJsonResponse } from './httpClient'
 import type { VocabBand } from '../concierge/filters'
@@ -16,7 +17,9 @@ async function load(): Promise<GroupDifficultyMap | null> {
     if (attempt) await new Promise(resolve => setTimeout(resolve, RETRY_MS))
     const response = await apiFetch('/api/paper-dictionary/group-difficulty').catch(() => null)
     if (!response) return null
-    if (response.status === 503) continue
+    // 不用的响应也要把正文读完，不然浏览器一直算它在途（首页永远等不到 networkidle，e2e 会超时）。
+    if (!response.ok) await response.text().catch(() => '')
+    if (response.status === 503 && response.headers.get('retry-after')) continue
     if (!response.ok) return null
     const body = await readJsonResponse<{ groups?: Record<string, GroupDifficulty> }>(response).catch(() => null)
     return new Map(Object.entries(body?.groups ?? {}))

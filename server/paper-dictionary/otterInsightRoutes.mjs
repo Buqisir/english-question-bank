@@ -15,9 +15,9 @@ import { otterViewerFromRequest } from './otterViewer.mjs'
 const ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/u
 const ENTRY = /^[wp]:[a-z0-9'’._-]{1,120}$/u
 
-function send(response, status, body) {
+function send(response, status, body, headers = {}) {
   if (response.destroyed || response.writableEnded) return
-  response.writeHead(status, { 'cache-control': 'private, no-store', 'content-type': 'application/json; charset=utf-8' })
+  response.writeHead(status, { 'cache-control': 'private, no-store', 'content-type': 'application/json; charset=utf-8', ...headers })
   response.end(JSON.stringify(body))
 }
 
@@ -181,7 +181,9 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer, meta }) => {
       const result = groupBands(context, viewer, meta)
-      send(response, result ? 200 : 503, result ?? { error: '难度还在计算' })
+      // 只有「正在后台算」才带 Retry-After，前端据此重取；索引没启用的 503 不带，前端不再重试。
+      if (result) send(response, 200, result)
+      else send(response, 503, { error: '难度还在计算', pending: true }, { 'retry-after': '4' })
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, context, viewer, meta, cached }) => {
       const id = entryParam(match)

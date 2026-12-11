@@ -178,8 +178,8 @@ try {
   const routes = createOtterInsightRoutes({ logger: {} })
   const call = async (pathname, context) => {
     const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
-    const out = { status: 0, body: null }
-    const response = { destroyed: false, writableEnded: false, writeHead(status) { out.status = status },
+    const out = { status: 0, body: null, headers: {} }
+    const response = { destroyed: false, writableEnded: false, writeHead(status, headers = {}) { out.status = status; out.headers = headers },
       end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
     await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context })
     return out
@@ -193,7 +193,11 @@ try {
     session: { role: 'owner', accountKind: 'human' } })).status, 200, 'the Owner can')
   const tick = () => new Promise(resolve => setTimeout(resolve, 30))
   const bandsContext = { rootDir, otterIndex: index }
-  assert.equal((await call('/api/paper-dictionary/group-difficulty', bandsContext)).status, 503, 'first request starts the background run')
+  // 索引没启用：503 不带 Retry-After（前端不重试，首页不会一直发请求）；后台在算：503 带 Retry-After。
+  assert.equal((await call('/api/paper-dictionary/group-difficulty', { rootDir, otterIndex: { ready: false } })).headers['retry-after'], undefined)
+  const computing = await call('/api/paper-dictionary/group-difficulty', bandsContext)
+  assert.equal(computing.status, 503, 'first request starts the background run')
+  assert.equal(computing.headers['retry-after'], '4')
   await tick()
   const bandsBody = (await call('/api/paper-dictionary/group-difficulty', bandsContext)).body
   assert(bandsBody.bandVersion && typeof bandsBody.groups === 'object')
