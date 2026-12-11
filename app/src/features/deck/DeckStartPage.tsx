@@ -6,7 +6,7 @@ import { Surface } from '../../shared-ui/Surface.tsx'
 import { deckPageKindOptions } from '../../../../shared/deck/generate.mjs'
 import type { DeckPageKind } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
-import { deckMeasure } from './deckRecipe.ts'
+import { deckMeasure, knownDeckQrImage } from './deckRecipe.ts'
 
 export type DeckStartPageProps = {
   source: DeckSource
@@ -15,7 +15,7 @@ export type DeckStartPageProps = {
 }
 
 export function DeckStartPage({ source, onGenerate, onBlank }: DeckStartPageProps) {
-  const options = useMemo(() => deckPageKindOptions(source, { measure: deckMeasure() }), [source])
+  const options = useMemo(() => deckPageKindOptions(source, { measure: deckMeasure(), qrImage: knownDeckQrImage(source) }), [source])
   const [generating, setGenerating] = useState(false)
   const [selected, setSelected] = useState<ReadonlySet<DeckPageKind>>(
     () => new Set(options.filter(option => option.defaultSelected).map(option => option.kind)),

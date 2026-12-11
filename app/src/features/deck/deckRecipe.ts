@@ -17,15 +17,29 @@ export function defaultDeckTitle(source: DeckSource) {
   return `${source.paperTitle} · ${source.groupTitle} 讲评`
 }
 
-/** 「扫码回到题库」页的二维码：勾了这类页才生成（会加载导出代码块）；生成不了就只出网址文字。 */
+const qrImages = new Map<string, string | null>()
+
+/**
+ * 「扫码回到题库」页的二维码（会加载导出代码块）。没有二维码图就不出扫码页，所以打开课件台时和题库数据一起取，
+ * 结果按网址记住，开始页和「加一页」同步用 knownDeckQrImage 算可选页。
+ */
 export async function deckQrImage(source: DeckSource): Promise<string | null> {
   if (!source.qrUrl) return null
+  if (qrImages.has(source.qrUrl)) return qrImages.get(source.qrUrl) ?? null
+  let image: string | null
   try {
     const { loadDeckQrImage } = await import('./openmaic/exportDeps.ts')
-    return await loadDeckQrImage(source.qrUrl)
+    image = await loadDeckQrImage(source.qrUrl)
   } catch {
-    return null
+    image = null
   }
+  qrImages.set(source.qrUrl, image)
+  return image
+}
+
+/** 已取到的二维码图（没取过或取不到为 null）。 */
+export function knownDeckQrImage(source: DeckSource): string | null {
+  return source.qrUrl ? qrImages.get(source.qrUrl) ?? null : null
 }
 
 export async function generateDeck(source: DeckSource, kinds: readonly DeckPageKind[]): Promise<DeckRecipeV1> {

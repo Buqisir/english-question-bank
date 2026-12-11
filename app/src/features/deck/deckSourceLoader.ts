@@ -1,11 +1,14 @@
 // 课件台的题库数据（BUB-474）：沿用整卷页已有的只读接口，不加服务端接口。
 // - 卷子资产、阅读讲评：整卷页打开接口（loadPaperBrowseOpen，legacyAnalysis 里带阅读分析）；
+// - 阅读原卷划线、加粗：同一接口里的规范卷消费计划，按整卷页同一个投影取这组；
 // - 语法填空讲评：整卷页讲评态同一份只读文件 `${assetBase}/analyses/grammar-fill-analysis-v1.json`。
 // 取不到讲评就当没讲评（生成函数只出有数据的页），不报错。
 import type { AuthLease } from '../../auth/session.ts'
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { loadPaperBrowseOpen } from '../paper-browse/paperBrowseOpenClient.ts'
 import { deckGroupKind, deckSourceFromPaper } from '../../../../shared/deck/source.mjs'
+import { projectCanonicalConsumerGroup } from '../../../../shared/paper-canonical/consumerProjection.mjs'
+import { canonicalModeForGroup } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import type { DeckPaperAssetInput, DeckSource } from '../../../../shared/deck/source.d.mts'
 
 export type DeckSourceLoad =
@@ -38,6 +41,7 @@ export async function loadDeckSource(paperId: string, groupId: string, lease: Au
   }
   signal.throwIfAborted()
   const source = deckSourceFromPaper({
+    canonicalGroup: kind === 'reading' ? readingCanonicalGroup(open.canonicalConsumption, groupId) : null,
     asset,
     groupId,
     readingAnalysis: kind === 'reading' ? open.readingAnalysis : null,
@@ -45,4 +49,14 @@ export async function loadDeckSource(paperId: string, groupId: string, lease: Au
     qrUrl: deckGroupUrl(paperId, groupId),
   })
   return source ? { status: 'ready', source } : { status: 'unsupported' }
+}
+
+/** 阅读这组的规范卷投影（原卷划线、加粗用，和整卷页同一个投影）；投影不出来就不画划线，不报错。 */
+function readingCanonicalGroup(consumption: Parameters<typeof canonicalModeForGroup>[0], groupId: string) {
+  try {
+    if (canonicalModeForGroup(consumption, 'reading', groupId) !== 'canonical') return null
+    return projectCanonicalConsumerGroup({ consumption, familyContractId: 'reading', groupId }) as Parameters<typeof deckSourceFromPaper>[0]['canonicalGroup']
+  } catch {
+    return null
+  }
 }

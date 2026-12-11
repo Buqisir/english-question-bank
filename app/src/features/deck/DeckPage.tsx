@@ -11,7 +11,7 @@ import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import type { DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
 import { deckStoreKey, readSavedDeck, type SavedDeck } from './deckLocalStore.ts'
-import { blankDeck, generateDeck, generateDefaultDeck } from './deckRecipe.ts'
+import { blankDeck, deckQrImage, generateDeck, generateDefaultDeck } from './deckRecipe.ts'
 import { loadDeckSource } from './deckSourceLoader.ts'
 import { DeckStartPage } from './DeckStartPage.tsx'
 import { useNarrowDeck } from './useNarrowDeck.ts'
@@ -54,6 +54,9 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
         ])
         if (controller.signal.aborted) return
         if (load.status !== 'ready') { setPhase({ kind: 'unsupported' }); return }
+        // 有二维码图才出扫码页：先取好，开始页的可选页才算得准（取不到就没有扫码页）。
+        await deckQrImage(load.source)
+        if (controller.signal.aborted) return
         setPhase(saved ? { kind: 'ask', source: load.source, saved } : { kind: 'start', source: load.source })
       } catch {
         if (!controller.signal.aborted) setPhase({ kind: 'error' })

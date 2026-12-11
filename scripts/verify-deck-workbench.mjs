@@ -2,8 +2,8 @@
 // verify-resource: browser-render
 //
 // 课件台一期 B（BUB-474，规格第 9 节第 3、4、6 条）：真浏览器（Chromium；装了 WebKit 时也跑 WebKit）里走一遍课件台页面。
-// 本地无登录（开放）模式打开 ?view=deck：开始页生成、点进文本框改字、撤销、重做、藏起和显示答案、加一页、删一页（要确认）、
-// 放映先出答案再翻页、Esc 退出、导出 PPT（文件里有改过的字、每页有备注、有答案的页带点击出现）、刷新后「接着上次的改」内容还在。
+// 本地无登录（开放）模式打开 ?view=deck：开始页生成、点进文本框改字、撤销、重做、藏起和显示答案、加一页、删一页（不确认，可撤销）、
+// 放映请求浏览器全屏、先出答案再翻页、Esc 退出、浏览器退出全屏时放映跟着关、导出 PPT（文件里有改过的字、每页有备注、有答案的页带点击出现）、刷新后「接着上次的改」内容还在。
 // 另查：member 账号直接开地址是「暂不可用」，整卷页题组操作条上没有「做成课件」（staff 有）；窄屏（390）只读预览不下载编辑器；
 // 首页不下载课件台代码；全程没有站外请求。接口用 Playwright 拦截，数据是夹具 paper-zj-2024-jan（和整卷页同一个打开接口）。
 import { readFileSync } from 'node:fs'
@@ -138,22 +138,32 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     check(`${label}：藏起和显示答案`, !hiddenIds.includes('g:answer:1') && shownIds.includes('g:answer:1'), `${hiddenIds} / ${shownIds}`)
     await page.locator('[data-deck-action="answers"]').click()
 
-    // 加一页（空白页），再用 Delete 删掉（要确认）。
+    // 加一页（空白页），再用 Delete 直接删掉，提示里点「撤销」放回来，再删一次。
     await page.locator('[data-deck-action="add"]').click()
     await page.locator('[data-deck-add="blank"]').click()
     await page.waitForTimeout(300)
     check(`${label}：加一页`, await thumbs.count() === pageCount + 1)
     await page.locator('.deck-thumb[aria-current="true"]').focus()
     await page.keyboard.press('Delete')
-    await page.getByRole('alertdialog').getByRole('button', { name: '删除' }).click()
     await page.waitForTimeout(300)
-    check(`${label}：删一页要确认`, await thumbs.count() === pageCount)
+    const afterDelete = await thumbs.count()
+    const noConfirm = await page.getByRole('alertdialog').count() === 0
+    await page.getByRole('button', { name: '撤销' }).last().click()
+    await page.waitForTimeout(300)
+    const afterUndo = await thumbs.count()
+    await page.locator('.deck-thumb[aria-current="true"]').focus()
+    await page.keyboard.press('Delete')
+    await page.waitForTimeout(300)
+    check(`${label}：删一页不确认、可撤销`, noConfirm && afterDelete === pageCount && afterUndo === pageCount + 1 && await thumbs.count() === pageCount,
+      `${afterDelete} / ${afterUndo} / ${await thumbs.count()}`)
 
     // 放映：第一下出答案，第二下翻页，Esc 退出并停在放到的那一页。
     await thumbs.nth(questionIndex).click()
     await page.locator('[data-deck-action="present"]').click()
     const show = page.locator('.deck-show')
     await show.waitFor()
+    await page.waitForTimeout(300)
+    const fullscreen = await page.evaluate(() => document.fullscreenElement?.classList.contains('deck-show') ?? false)
     const before = await show.innerText()
     await page.keyboard.press('Space')
     await page.waitForTimeout(300)
@@ -164,7 +174,19 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await page.keyboard.press('Escape')
     await page.waitForTimeout(300)
     check(`${label}：放映先出答案再翻页，Esc 退出`, revealed && next === String(questionIndex + 2) && await show.count() === 0
-      && await page.locator('.deck-thumb[aria-current="true"]').getAttribute('data-page-key') === await thumbs.nth(questionIndex + 1).getAttribute('data-page-key'))
+      && await page.evaluate(() => document.fullscreenElement === null)
+      && await page.locator('.deck-thumb[aria-current="true"]').getAttribute('data-page-key') === await thumbs.nth(questionIndex + 1).getAttribute('data-page-key'),
+    fullscreen ? '浏览器全屏' : '浏览器没给全屏，页面内全屏')
+    if (label === 'chromium') check(`${label}：放映进入浏览器全屏`, fullscreen)
+    if (fullscreen) {
+      // 浏览器那边退出全屏（老师按了浏览器的退出），放映跟着关。
+      await page.locator('[data-deck-action="present"]').click()
+      await show.waitFor()
+      await page.waitForTimeout(300)
+      await page.evaluate(() => document.exitFullscreen())
+      await page.waitForTimeout(400)
+      check(`${label}：退出浏览器全屏时放映跟着关`, await show.count() === 0)
+    }
 
     // 导出。
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-deck-action="export"]').click()])
