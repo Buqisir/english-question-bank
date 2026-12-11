@@ -25,8 +25,8 @@
   align-items: baseline;
   column-gap: var(--eqb-space-3);
 }
-.textbook-unit-name { display: flex; align-items: baseline; gap: var(--eqb-space-2); min-width: 0; }
-.textbook-unit-no { flex: none; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.textbook-unit-name { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); align-items: baseline; column-gap: var(--eqb-space-2); min-width: 0; }
+.textbook-unit-no { white-space: nowrap; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .textbook-unit-name [lang='en'] { font-size: var(--eqb-font-size-md); color: var(--eqb-color-text-strong); }
 .textbook-unit-structure { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
 .textbook-unit-count { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); font-variant-numeric: tabular-nums; }
@@ -102,8 +102,10 @@
 .textbook-note { font-family: inherit; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .textbook-drill-source { font-size: var(--eqb-font-size-xs); }
 .textbook-answer { display: grid; gap: var(--eqb-space-1); }
-.textbook-answer-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-2); }
-.textbook-answer-form .eqb-field { width: min(100%, 220px); }
+.textbook-answer-form { display: flex; align-items: center; gap: var(--eqb-space-2); }
+/* 输入框可缩，「对答案」「看答案」手机上也和它在同一行。 */
+.textbook-answer-form .eqb-field { flex: 0 1 220px; min-width: 0; }
+.textbook-answer-form > .eqb-button { flex: none; }
 .textbook-answer-result { min-height: 1.4em; font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-secondary); }
 .textbook-answer-result[data-correct='true'] { color: var(--eqb-color-success); }
 .textbook-answer-result[data-correct='false'] { color: var(--eqb-color-warning-text); }

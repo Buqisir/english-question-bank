@@ -69,14 +69,20 @@ export function unitCatalogEntry(pack) {
 export function presentUnitPack(pack, visible) {
   const filtered = { contexts: 0, exercises: 0, listening: 0, topics: 0 }
   const words = pack.words.map(word => {
+    // alsoIn（同一句还出现在别的卷里）也按卷滤；没有 paperId 的去掉（不明就不放）。
     const contexts = word.contexts.filter(context => visible(context.source.paperId))
+      .map(context => Array.isArray(context.alsoIn)
+        ? { ...context, alsoIn: context.alsoIn.filter(entry => typeof entry?.paperId === 'string' && visible(entry.paperId)) }
+        : context)
     filtered.contexts += word.contexts.length - contexts.length
     const sids = new Set(contexts.map(context => context.sid))
     const exercises = {}
     for (const [kind, list] of Object.entries(word.exercises)) {
-      if (!Array.isArray(list)) { exercises[kind] = list; continue }
-      // 题自带句子（流水线 lr3tza @a982c73a 起，同 contexts 的形状）就按它自己的来源卷判；老包的题只有 sid，按 sid 指向留下的语境句。
-      const kept = list.filter(item => (kind === 'zh' || typeof item?.source?.paperId === 'string')
+      // 不是数组的不认识，整项不给（出错时拦下，不放行）。
+      if (!Array.isArray(list)) { exercises[kind] = []; continue }
+      // 题自带句子（流水线 lr3tza @a982c73a 起，同 contexts 的形状）就按它自己的来源卷判，自带 text 却没有来源卷的去掉；
+      // 老包的题只有 sid，按 sid 指向留下的语境句。
+      const kept = list.filter(item => (kind === 'zh' || typeof item?.text === 'string' || item?.source !== undefined)
         ? typeof item?.source?.paperId === 'string' && visible(item.source.paperId) && typeof item.text === 'string'
         : sids.has(item?.sid))
       filtered.exercises += list.length - kept.length
@@ -94,7 +100,9 @@ export function presentUnitPack(pack, visible) {
   if (isObject(topics) && isObject(topics.picks)) {
     const picks = { ...topics.picks }
     for (const [kind, pick] of Object.entries(picks)) {
-      if (!isObject(pick) || !Array.isArray(pick.items)) continue
+      if (!isObject(pick)) continue
+      // 没有 items 的（如听力 needs-labels）只留状态和说明，别的字段不放。
+      if (!Array.isArray(pick.items)) { picks[kind] = { status: pick.status, ...(typeof pick.note === 'string' && { note: pick.note }) }; continue }
       const items = pick.items.filter(item => typeof item?.paperId === 'string' && visible(item.paperId))
       filtered.topics += pick.items.length - items.length
       picks[kind] = { ...pick, items }

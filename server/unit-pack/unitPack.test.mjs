@@ -19,17 +19,21 @@ function pack({ unitKey = 'b1-u1', visibility = 'staff', order = 2 } = {}) {
     unit: { unitKey, bookKey: 'b1', book: '必修第一册', unit: 'Unit 1', order, title: 'TEENAGE LIFE', structure: 'Noun phrases' },
     built: { at: '2026-12-11T00:00:00Z' }, summary: { words: 1 },
     words: [{
-      key: 'w:go', entryId: 'w:go', headword: 'go', contexts: [context('s1', SHOWN), context('s2', HIDDEN)],
+      key: 'w:go', entryId: 'w:go', headword: 'go',
+      contexts: [{ ...context('s1', SHOWN), alsoIn: [{ paperId: SHOWN }, { paperId: HIDDEN }, {}] }, context('s2', HIDDEN)],
       exercises: {
         blank: [{ sid: 's1', answer: 'go' }, { sid: 's2', answer: 'go' }, { sid: 'orphan', answer: 'go' }],
         form: [{ sid: 's2', answer: 'went', base: 'go' }, { sid: 's9', answer: 'goes', base: 'go', text: 'He goes home.', source: { paperId: SHOWN } },
-          { sid: 's1', answer: 'gone', base: 'go', text: 'Gone.', source: { paperId: HIDDEN } }, { sid: 's1', answer: 'go', base: 'go', source: { paperId: SHOWN } }],
+          { sid: 's1', answer: 'gone', base: 'go', text: 'Gone.', source: { paperId: HIDDEN } }, { sid: 's1', answer: 'go', base: 'go', source: { paperId: SHOWN } },
+          { sid: 's1', answer: 'go', base: 'go', text: 'Own text, no source paper.' }],
+        bogus: 'not a list',
         zh: [{ sid: 's1', text: 'Go.', zh: '走。', source: { paperId: SHOWN } }, { sid: 's2', text: 'Go.', zh: '走。', source: { paperId: HIDDEN } }],
       },
     }],
     listening: { status: 'ok', items: [{ headword: 'go', link: { paper: SHOWN, seg: 'listening-text-1', sent: 'listening-text-1:1' } },
       { headword: 'go', link: { paper: HIDDEN, seg: 'listening-text-1', sent: 'listening-text-1:2' } }] },
-    topics: { labels: [], picks: { status: 'ok', reading: { status: 'ok', items: [{ paperId: HIDDEN, role: 'main' }, { paperId: SHOWN, role: 'alt' }] } } },
+    topics: { labels: [], picks: { status: 'ok', reading: { status: 'ok', items: [{ paperId: HIDDEN, role: 'main' }, { paperId: SHOWN, role: 'alt' }] },
+      listening: { status: 'needs-labels', note: '等话题标签', candidates: [{ paperId: HIDDEN }] } } },
   }
 }
 
@@ -52,11 +56,14 @@ test('every sentence, exercise, listening line and topic pick is filtered by its
   assert.deepEqual(word.contexts.map(c => c.sid), ['s1'])
   assert.deepEqual(word.exercises.blank.map(e => e.sid), ['s1'], 'hidden and orphan sentences have no stem')
   assert.deepEqual(word.exercises.form.map(e => e.sid), ['s9'], 'self-contained items follow their own source paper and need text')
+  assert.deepEqual(word.exercises.bogus, [], 'unknown shapes are dropped, not passed through')
+  assert.deepEqual(word.contexts[0].alsoIn, [{ paperId: SHOWN }], 'alsoIn is filtered too')
+  assert.deepEqual(shown.topics.picks.listening, { status: 'needs-labels', note: '等话题标签' }, 'picks without items keep only status and note')
   assert.deepEqual(word.exercises.zh.map(e => e.source.paperId), [SHOWN])
   assert.deepEqual(shown.listening.items.map(i => i.link.paper), [SHOWN])
   assert.deepEqual(shown.topics.picks.reading.items.map(i => i.paperId), [SHOWN])
   assert.equal(shown.topics.picks.status, 'ok')
-  assert.deepEqual(shown.filtered, { contexts: 1, exercises: 6, listening: 1, topics: 1 })
+  assert.deepEqual(shown.filtered, { contexts: 1, exercises: 7, listening: 1, topics: 1 })
   const original = pack()
   presentUnitPack(original, () => false)
   assert.equal(original.words[0].contexts.length, 2, 'the cached pack is not changed')
@@ -129,5 +136,8 @@ test('routes: staff packs only for staff, public packs for members, all filtered
     assert.equal((await call(store, { url: '/api/unit-packs/nope', session: owner })).status, 404)
     assert.equal((await call(store, { url: '/api/unit-packs?edition=x', session: owner })).status, 404)
     assert.equal((await call(store, { url: '/api/unit-packs/b1-u1', session: owner, reader: { assetPublication: () => null } })).payload.pack.words[0].contexts.length, 0)
+    assert.equal((await call(store, { url: '/api/unit-packs/b1-u1', session: owner, reader: null })).payload.pack.words[0].contexts.length, 0,
+      'no publication reader means nothing is visible (fail closed)')
+    assert.equal((await call(store, { url: '/api/unit-packs/%E0', session: owner })).status, 404, 'undecodable unit key is a 404, not a 500')
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
