@@ -32,6 +32,20 @@ export function assertPaperStorageMounted(roots, env = process.env) {
   } catch { reject() }
 }
 
+// The paper-asset root lives on the system disk in production (only import-ops files and
+// published blobs are on the storage mount), so a guard for the mount must not refuse it:
+// that refused every Owner promotion, withdrawal and take-offline with 503 (2026-12-11).
+// Guard the root only when it resolves into the configured mount.
+export function assertPaperAssetsStorage(root, env = process.env) {
+  const mount = env.QUESTION_BANK_PAPER_STORAGE_MOUNT
+  if (!mount || !path.isAbsolute(mount) || !path.isAbsolute(root || '')) return assertPaperStorageMounted([root], env)
+  let existing = path.resolve(root)
+  while (!existsSync(existing) && existing !== path.dirname(existing)) existing = path.dirname(existing)
+  const resolved = path.join(realpathSync(existing), path.relative(existing, path.resolve(root)))
+  const base = path.resolve(mount)
+  if (resolved === base || resolved.startsWith(`${base}${path.sep}`)) assertPaperStorageMounted([root], env)
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     assertPaperStorageMounted(process.argv.slice(2))

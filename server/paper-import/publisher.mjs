@@ -40,7 +40,7 @@ import {
   validatePaperImportPackage,
 } from './validator.mjs'
 import { captureDocxSourceMedia } from './docxSourceMedia.mjs'
-import { assertPaperStorageMounted } from './paperStorageMount.mjs'
+import { assertPaperAssetsStorage } from './paperStorageMount.mjs'
 import {
   admitCanonicalPaperImport,
   admitApprovedSealedCanonicalPublication,
@@ -391,7 +391,7 @@ export function exactPublicPromotionCurrent(db, paperId, expected) {
 }
 
 export function promoteStaffPaperToPublic({ db, paperAssetsDir, paperId, expected, operationIds, action, verify }) {
-  assertPaperStorageMounted([paperAssetsDir])
+  assertPaperAssetsStorage(paperAssetsDir)
   assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
   const writes = action !== 'inspect'
   if (writes) db.exec('BEGIN IMMEDIATE')
@@ -467,7 +467,7 @@ export function promoteStaffPaperToPublic({ db, paperAssetsDir, paperId, expecte
 // swaps it. No file is written, so there is nothing to recover after a crash.
 export function withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expectedVersion }) {
   const refuse = (code, message) => Object.assign(new Error(message), { code, status: 409 })
-  assertPaperStorageMounted([paperAssetsDir])
+  assertPaperAssetsStorage(paperAssetsDir)
   assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
   if (observeLatestSwapJournal(paperAssetsDir, paperId).journal) {
     throw refuse('IMPORT_REVIEW_WITHDRAW_PUBLICATION_ACTIVE', '这张卷上一次发布还在收尾，稍后再撤回。')
@@ -520,7 +520,7 @@ export function withdrawPublicPaperToStaff({ db, paperAssetsDir, paperId, expect
 // soft publication makes it current again. Like the withdrawal, one transaction and no file write.
 export function takeStaffPaperOffline({ db, paperAssetsDir, paperId, expectedVersion }) {
   const refuse = (code, message) => Object.assign(new Error(message), { code, status: 409 })
-  assertPaperStorageMounted([paperAssetsDir])
+  assertPaperAssetsStorage(paperAssetsDir)
   assertNoOwnershipJournal(paperAssetsDir, paperId, importOwnershipJournal)
   if (observeLatestSwapJournal(paperAssetsDir, paperId).journal) {
     throw refuse('IMPORT_REVIEW_OFFLINE_PUBLICATION_ACTIVE', '这张卷上一次发布还在收尾，稍后再撤下。')

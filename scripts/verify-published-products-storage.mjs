@@ -9,6 +9,7 @@ import { Readable } from 'node:stream'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { archiveReviewFiles, createBlobStore } from '../server/paper-import/blobStore.mjs'
+import { assertPaperAssetsStorage } from '../server/paper-import/paperStorageMount.mjs'
 import { loadStoredProducts, matchesSealedPrintInputs, productInputDigest, readFrozenProducts, PRODUCT_FILES, PRODUCT_MANIFEST } from '../server/paper-import/frozenProducts.mjs'
 import { readExamDate } from '../shared/examDate.mjs'
 import { PAPER_PDF_PRODUCTS } from '../shared/paperPdfProducts.mjs'
@@ -57,6 +58,21 @@ try {
     await assert.rejects(guarded.put(source), { code: 'PAPER_STORAGE_MOUNT_UNAVAILABLE' })
     await assert.rejects(stat(missingDiskRoot), { code: 'ENOENT' },
       'a missing or incomplete disk binding cannot create a fallback object directory')
+  }
+
+  // The paper-asset root on the system disk is not the storage mount's to guard (2026-12-11: the
+  // Owner's promote, withdraw and take-offline were refused with 503); a root inside the mount is.
+  {
+    const mountEnv = { QUESTION_BANK_PAPER_STORAGE_MOUNT: path.join(directory, 'mount'),
+      QUESTION_BANK_PAPER_STORAGE_UUID: '00000000-0000-0000-0000-000000000000' }
+    await mkdir(path.join(directory, 'mount'), { recursive: true })
+    assert.doesNotThrow(() => assertPaperAssetsStorage(path.join(directory, 'system-disk-paper-assets'), mountEnv))
+    assert.throws(() => assertPaperAssetsStorage(path.join(directory, 'mount', 'paper-assets'), mountEnv),
+      { code: 'PAPER_STORAGE_MOUNT_UNAVAILABLE' })
+    assert.throws(() => assertPaperAssetsStorage(path.join(directory, 'anything'),
+      { QUESTION_BANK_PAPER_STORAGE_UUID: mountEnv.QUESTION_BANK_PAPER_STORAGE_UUID }), { code: 'PAPER_STORAGE_MOUNT_UNAVAILABLE' },
+    'a UUID without a mount still refuses')
+    assert.doesNotThrow(() => assertPaperAssetsStorage(path.join(directory, 'anything'), {}), 'no guard configured')
   }
 
   let puts = 0
