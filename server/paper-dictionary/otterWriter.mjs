@@ -218,7 +218,11 @@ export function createOtterWriter({
     const started = performance.now()
     try {
       const result = index.db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get()
-      logger.info?.(`[otter-index] mid-reconcile checkpoint ${result.checkpointed}/${result.log} frames in ${Math.round(performance.now() - started)} ms`)
+      const ms = Math.round(performance.now() - started)
+      const line = `[otter-index] mid-reconcile checkpoint ${result.checkpointed}/${result.log} frames in ${ms} ms`
+      // Not part of a slice (the writer thread only): a long one still gets a warning line.
+      if (ms > SLOW_STEP_MS) logger.warn?.(line)
+      else logger.info?.(line)
     } catch (error) {
       logger.warn?.(`[otter-index] mid-reconcile checkpoint failed: ${error.message}`)
     }
