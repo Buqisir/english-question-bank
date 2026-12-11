@@ -51,3 +51,10 @@ export function isRegularForm(answer: string, word: unknown): boolean
 export function textbookPos(word: unknown): Set<string>
 export function estimatePrintLines(item: ResolvedPracticeEntry): number
 export function sourceTitle(source: unknown): string
+export function trimPracticeToPage<E extends { type: PracticeType }>(entries: E[], options: {
+  cost: (entry: E) => number
+  sectionCost: (type: PracticeType) => number
+  budget: number
+}): { entries: E[]; trimmedForPage: Partial<Record<PracticeType, number>> }
+export function looksLikeSentence(item: { text: string; target?: { start: number; end: number }; answer?: string }): boolean
+export function quotesBalanced(text: string): boolean

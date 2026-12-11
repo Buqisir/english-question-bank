@@ -11,6 +11,7 @@ import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { UNIT_PACK_EDITIONS, UNIT_PACK_MAX_BYTES, UnitPackError, presentUnitPack } from './store.mjs'
 import { UNIT_PRACTICE_KIND, normalizePracticePayload, selectPracticeEntries } from './practice.mjs'
+import { UNIT_PRACTICE_FIT_PRINT_OPTIONS, fitPracticeByLayout, practiceFitDraft } from './practiceFit.mjs'
 
 export const UNIT_PACK_API_VERSION = 'unit-pack-api-v1'
 const DEFAULT_EDITION = UNIT_PACK_EDITIONS[0]
@@ -143,8 +144,15 @@ async function practice({ request, response, context, url, match }) {
     if (wordKeys !== undefined && (!Array.isArray(wordKeys) || wordKeys.length > 200 || wordKeys.some(key => typeof key !== 'string'))) {
       throw new UnitPackError('词表无效', 400, 'UNIT_PRACTICE_INVALID')
     }
-    const { entries, counts, shortBy, trimmedForPage } = selectPracticeEntries(pack, { counts: body.counts, wordKeys })
-    const summary = { counts, picked: entries.length, shortBy, trimmedForPage }
+    // 先按老师要的题数全挑出来，再用真排版量高度裁到一页（Fable 12-10 第三轮）；排版器忙或出错时退回估算行数。
+    const all = selectPracticeEntries(pack, { counts: body.counts, wordKeys, onePage: false })
+    const store = context.draftPaperStore
+    const fitted = await fitPracticeByLayout(all.entries, { unitKey, edition,
+      buildHtml: payload => store.buildDraftPrintHtml(practiceFitDraft(practiceTitle(pack), payload), UNIT_PRACTICE_FIT_PRINT_OPTIONS) })
+      ?? selectPracticeEntries(pack, { counts: body.counts, wordKeys })
+    const { entries, trimmedForPage } = fitted
+    const { counts, shortBy } = all
+    const summary = { counts, picked: entries.length, shortBy, trimmedForPage, measured: fitted.measured === true }
     if (body.dryRun === true) {
       context.sendJson(response, 200, { apiVersion: UNIT_PACK_API_VERSION, ...summary })
       return
@@ -153,7 +161,6 @@ async function practice({ request, response, context, url, match }) {
     const target = body.target ?? 'new'
     if (!PRACTICE_TARGETS.includes(target)) throw new UnitPackError('放到哪里无效', 400, 'UNIT_PRACTICE_INVALID')
     const payload = normalizePracticePayload({ unitKey, edition, entries, answersAtEnd: body.answersAtEnd === true })
-    const store = context.draftPaperStore
     const result = target === 'current'
       ? store.addBlockToCurrentDraftPaper(userId, { kind: UNIT_PRACTICE_KIND, payload })
       : store.createDraftPaperWithBlock(userId, { title: practiceTitle(pack), kind: UNIT_PRACTICE_KIND, payload })

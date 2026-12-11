@@ -2,7 +2,7 @@
  * 单元练习一键出纸的勾选面板（BUB-386）。单元页线程挂按钮打开它。
  *
  * 老师选三种练法各出几道、答案印不印在背面、放进新草稿卷还是当前草稿卷；
- * 每改一次就让服务器 dryRun 挑一遍，说清「这个单元只够 N 道」「一页放不下，少出 N 道」。
+ * 每改一次就让服务器 dryRun 挑一遍（服务器按真排版量一页放几道），说清「这个单元只够 N 道」「一页放不下，少出 N 道」。
  * 只用共享组件：Dialog（手机上同一个 Dialog 自己铺满）、SegmentedField、Checkbox、Notice。
  *
  * 题数用分段选几个常用数（0 / 3 / 5 / 7 / 10），不做自由输入：一页 A4 实测 20 道上下就满，
@@ -88,13 +88,14 @@ export function UnitPracticeDialog({ open, unitKey, pack, wordKeys, onClose, onD
   useEffect(() => {
     if (!open || total === 0) return
     const controller = new AbortController()
-    previewUnitPractice(unitKey, { counts, wordKeys: wordKeysKey ? wordKeysKey.split('\n') : undefined }, controller.signal)
+    // 服务器要真排一遍才知道一页放几道（一两百毫秒），连点几下只算最后一次。
+    const timer = window.setTimeout(() => previewUnitPractice(unitKey, { counts, wordKeys: wordKeysKey ? wordKeysKey.split('\n') : undefined }, controller.signal)
       .then((result) => setPreview({ key: requestKey, summary: result, error: null }))
       .catch((error) => {
         if (controller.signal.aborted) return
         setPreview({ key: requestKey, summary: null, error: describeError('算题数', error) })
-      })
-    return () => controller.abort()
+      }), 250)
+    return () => { window.clearTimeout(timer); controller.abort() }
   }, [open, unitKey, counts, total, wordKeysKey, requestKey])
 
   async function submit() {
