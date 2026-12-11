@@ -110,6 +110,7 @@ import {
 } from '../shared/topics/topicTaxonomy.mjs'
 
 import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
+import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
 
@@ -1390,7 +1391,7 @@ function rowToQuestionGroupCard(
     paperName: row.paper_name,
     section: row.section,
     passageTitle: row.passage_title,
-    summary: row.summary,
+    summary: displayGroupSummary(row.summary),
     groupType: row.group_type,
     questionCount: row.question_count,
     difficulty: row.difficulty,
@@ -1513,7 +1514,7 @@ function buildPaperAssetQuestionGroupCard(asset, group, paperSurfaceAnalysis, dr
     paperName: paperTitle,
     section,
     passageTitle,
-    summary: String(groupMeta?.summary || '').trim(),
+    summary: displayGroupSummary(groupMeta?.summary),
     groupType,
     questionCount: questionIds.length,
     difficulty: 'medium',

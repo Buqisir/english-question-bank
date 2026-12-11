@@ -74,6 +74,7 @@ import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/bl
 import { errorText } from '../shared/errorCopy'
 import { usePaperSelectionTranslation } from '../paper-browse/selection/usePaperSelectionTranslation'
 import './QuestionGroupDetailView.css'
+import { displayGroupSummary } from '../../../../shared/groupSummaryPlaceholder.mjs'
 
 // similar-passages-entry (E6, was similar-entrypoints E3): the four
 // groupTypes the v2 passages recipe supports (program.md Q5 — writing
@@ -645,10 +646,10 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                   </dd>
                 </div>
               )}
-              {selectedDetail.summary && (
+              {displayGroupSummary(selectedDetail.summary) && (
                 <div className="peek-prop peek-summary">
                   <dt>大意</dt>
-                  <dd>{selectedDetail.summary}</dd>
+                  <dd>{displayGroupSummary(selectedDetail.summary)}</dd>
                 </div>
               )}
             </dl>
