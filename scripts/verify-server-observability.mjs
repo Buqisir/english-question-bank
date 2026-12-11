@@ -22,7 +22,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import {
-  captureLogLines, observeRequest, routeTemplate, setRequestRoute, startEventLoopMonitor,
+  captureLogLines, enterBackgroundStage, observeRequest, onLoopStall, routeTemplate, setRequestRoute, startEventLoopMonitor,
 } from '../server/observability.mjs'
 import { transientErrorResponse } from '../server/renderErrors.mjs'
 import { createHealthRoutes } from '../server/healthRoutes.mjs'
@@ -141,6 +141,27 @@ const stallRoutes = stall ? [...stall.inflight, ...stall.finishedDuringStall].ma
 assert('C. a 1 s block logs one loop-stall line of ~1 s naming the blocking route',
   stall && stall.ms >= 800 && stallRoutes.includes('/block'), JSON.stringify(stall))
 stopMonitor()
+
+// Background work (the otter reconcile) named by stage: one still running and one that blocked, then ended.
+const stalledBefore = lines.length
+const stalls = []
+const unsubscribeStall = onLoopStall(entry => stalls.push(entry.ms))
+const stopQuiet = startEventLoopMonitor({ thresholdMs: 200, logThresholdMs: 100, intervalMs: 20 })
+await sleep(60)
+const leaveRunning = enterBackgroundStage('otter:recompute')
+const leaveBlocking = enterBackgroundStage('otter:index-paper')
+const blockedUntil = performance.now() + 150
+while (performance.now() < blockedUntil) { /* hold the event loop */ }
+leaveBlocking()
+await sleep(80)
+leaveRunning()
+stopQuiet()
+unsubscribeStall()
+const stageStall = lines.slice(stalledBefore).map(parse).find(entry => entry?.ev === 'loop-stall')
+assert('C. a 150 ms stall is logged from logThresholdMs with the background stages that ran',
+  stageStall && stageStall.background?.some(entry => entry.stage === 'otter:recompute')
+    && stageStall.backgroundEndedDuringStall?.includes('otter:index-paper'), JSON.stringify(stageStall))
+assert('C. stall listeners (alerts) still start at thresholdMs', stalls.length === 0, JSON.stringify(stalls))
 await new Promise(resolve => server.close(resolve))
 
 // --- D. shared transient classification ---------------------------------------

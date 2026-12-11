@@ -13,9 +13,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperYearOf, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
-import { buildIndexesOffThread, createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
+import { buildIndexesOffThread, checkpointOffThread, createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 
 {
@@ -35,6 +35,19 @@ import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
   const real = readMatchEntries(path.resolve(import.meta.dirname, '..'))
   assert.deepEqual(real.get('w:framework')?.textbookLists, ['pep-2019'], 'readMatchEntries carries textbookLists')
   execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/yiwu-lists.mjs'), '--check'], { stdio: 'pipe' })
+  // The server reads and builds the same entries and matcher in slices.
+  let pauses = 0
+  const sliced = await readMatchEntriesAsync(path.resolve(import.meta.dirname, '..'), { pause: async () => { pauses++ }, sliceMs: 0 })
+  assert.deepEqual([...sliced], [...real], 'readMatchEntriesAsync reads what readMatchEntries reads')
+  assert.deepEqual(sliced.sharedForms, real.sharedForms)
+  assert(pauses > 100, 'readMatchEntriesAsync gives the event loop back while it parses')
+  const matcherSteps = createIndexMatcherSteps(real)
+  let built = matcherSteps.next()
+  let matcherYields = 0
+  for (; !built.done; built = matcherSteps.next()) matcherYields++
+  assert(matcherYields > 10, 'the index matcher is built in steps')
+  const sample = { raw: 'He addressed the framework of the frameworks carefully.', groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: 'h' }
+  assert.deepEqual(built.value('paper-x', sample), createIndexMatcher(real)('paper-x', sample))
   console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
 }
 
@@ -412,8 +425,52 @@ try {
   const slicedOk = await indexPaperSliced(migrated, paperFor('paper-gaokao-2025-moved'), { ...options, pause: () => Promise.resolve(), sliceMs: 0 })
   assert.equal(slicedOk.paperId, 'paper-gaokao-2025-moved')
   assert(migrated.listPaperOccurrences('paper-gaokao-2025-moved').rows.length > 0)
+
+  // A paper's write yields inside one transaction (replacePaperSteps): another connection sees none of it until the
+  // last step, an abandoned write rolls back, and the connection refuses other writes while it is open.
+  const stepPaper = paperFor('paper-gaokao-2025-steps')
+  const stepRows = buildPaperIndex(stepPaper, options)
+  const stepMeta = paperIndexMeta(stepPaper, options.matcherVersion)
+  const reader = openOtterIndex({ filePath: migrateFile, readOnly: true })
+  const others = () => reader.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = 'paper-gaokao-2025-steps'").get().n
+  const abandoned = migrated.replacePaperSteps(stepMeta, stepRows.blocks, stepRows.rows, stepRows.strays, { recompute: false })
+  abandoned.next()
+  abandoned.next()
+  assert.equal(migrated.writeOpen(), true)
+  assert.throws(() => migrated.recomputeStats(['w:leaf']), error => error.code === 'OTTER_WRITE_OPEN')
+  assert.throws(() => migrated.replacePaperSteps(stepMeta, [], [], []).next(), error => error.code === 'OTTER_WRITE_OPEN')
+  assert.equal(reader.listPaperOccurrences('paper-gaokao-2025-steps'), null, 'a read-only connection sees no half-written paper')
+  abandoned.return()
+  assert.equal(migrated.writeOpen(), false)
+  assert(!migrated.indexedPapers().has('paper-gaokao-2025-steps'), 'an abandoned write rolls back')
+  const writing = migrated.replacePaperSteps(stepMeta, stepRows.blocks, stepRows.rows, stepRows.strays, { recompute: false })
+  let writeSteps = 0
+  let written = writing.next()
+  for (; !written.done; written = writing.next()) {
+    writeSteps++
+    assert.equal(others(), 0, 'nothing is visible before the last step')
+  }
+  assert(writeSteps > 1)
+  assert.equal(others(), written.value.occurrences, 'the whole paper appears at the commit')
+  assert.equal(migrated.writeOpen(), false)
+  // Rewriting a paper deletes its old rows in steps too and ends with the same rows.
+  const again = migrated.replacePaper(stepMeta, stepRows.blocks, stepRows.rows, stepRows.strays, { recompute: false })
+  assert.equal(again.occurrences, written.value.occurrences)
+  reader.close()
   migrated.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
+
+  // The server's connection never checkpoints on a commit; a worker does, without blocking it.
+  const manual = openOtterIndex({ filePath: migrateFile, manualCheckpoint: true })
+  assert.equal(manual.db.prepare('PRAGMA wal_autocheckpoint').get().wal_autocheckpoint, 0)
+  assert.equal(manual.db.prepare('PRAGMA synchronous').get().synchronous, 1, 'synchronous = NORMAL')
+  manual.setMeta('checkpoint_probe', '1')
+  const checkpointed = await checkpointOffThread(migrateFile)
+  assert.equal(checkpointed.busy, 0)
+  assert.equal(checkpointed.log, checkpointed.checkpointed, 'the whole WAL is copied')
+  manual.close()
+  assert.deepEqual(await checkpointOffThread(path.join(directory, 'missing.sqlite')), { missing: true, ms: 0 }, 'a missing file is not created')
+  console.log('ok otter index writes: a paper is written in steps inside one transaction, checkpoints run in a worker')
 
   // ---- service: reconcile against canonical publications ----
   const bankPath = path.join(directory, 'bank.sqlite')
