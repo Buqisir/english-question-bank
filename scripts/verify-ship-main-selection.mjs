@@ -152,7 +152,8 @@ check('visited views: view= URLs, and a goto without view= is the home view', ()
 const browser = ['chro', 'mium'].join('')
 const fake = {
   'app/src/main.tsx': "import './index.css'\nconst app = import('./App.tsx')",
-  'app/src/index.css': '',
+  'app/src/index.css': "@import './tokens.css';",
+  'app/src/tokens.css': '',
   'app/src/App.tsx': "import { Desk } from './Desk'\nconst Shelf = lazy(() => import('./Shelf'))\nconst Odd = lazy(() => import('./Odd'))\n"
     + "if (view === 'my-space') {\n  return <Shelf />\n}\nreturn <Odd />",
   'app/src/auth/AuthGate.tsx': '',
@@ -165,7 +166,9 @@ const fake = {
   'server/api.mjs': "import { core } from './core.mjs'\nimport { shelfRoutes } from './shelf/routes.mjs'",
   'server/core.mjs': '',
   'server/shelf/routes.mjs': "import { shelfStore } from './store.mjs'\ndefineRoute('GET', /^\\/api\\/shelf\\/items$/)",
-  'server/shelf/store.mjs': '',
+  'server/shelf/store.mjs': "import { rule } from '../../shared/shelfRule.mjs'\nnew Worker(new URL('./worker.mjs', import.meta.url))",
+  'server/shelf/worker.mjs': '',
+  'shared/shelfRule.mjs': '',
   'server/tools/offline.mjs': '',
   'scripts/verify-shelf-page.mjs': `import { ${browser} } from 'x'\npage.goto(\`\${o}/?view=my-space\`)`,
   'scripts/verify-home-page.mjs': `${browser}.launch()\npage.goto(\`\${o}/\`)`,
@@ -194,7 +197,13 @@ check('page graph: a shell file or app global selects every page check; a lazy p
   assert.deepEqual(Object.keys(fakePick(['app/src/api.ts']).required).sort(), all)
   assert.deepEqual(Object.keys(fakePick(['app/index.html']).required).sort(), all)
   assert.deepEqual(Object.keys(fakePick(['app/src/shelfApi.ts']).required), ['scripts/verify-shelf-page.mjs'])
-  assert.deepEqual(Object.keys(fakePick(['app/src/unused.ts']).required), [])
+  // Not reachable from the app entry (runtime data, another loader): every page check, with a note.
+  const unused = fakePick(['app/src/unused.ts'])
+  assert.equal(Object.keys(unused.required).length, 3)
+  assert.ok(unused.notes.some((note) => note.includes('走不到')))
+  assert.deepEqual(Object.keys(fakePick(['app/src/unused.test.ts', 'app/README.md']).required), [])
+  // CSS @import from the shell is part of the shell.
+  assert.equal(Object.keys(fakePick(['app/src/tokens.css']).required).length, 3)
   // A page whose view cannot be read falls back to all, and says so.
   const odd = fakePick(['app/src/Odd.tsx'])
   assert.deepEqual(Object.keys(odd.required).sort(), all)
@@ -206,7 +215,11 @@ check('page graph: a server file maps through its route module to the app caller
   // Used by api.mjs directly (shared core) or api.mjs itself: every page check.
   assert.equal(Object.keys(fakePick(['server/core.mjs']).required).length, 3)
   assert.equal(Object.keys(fakePick(['server/api.mjs']).required).length, 3)
-  assert.deepEqual(Object.keys(fakePick(['server/tools/offline.mjs']).required), [])
+  assert.equal(Object.keys(fakePick(['server/tools/offline.mjs']).required).length, 3, 'unreachable server code runs all')
+  // A worker module started with new URL(...) follows its starter's route.
+  assert.deepEqual(Object.keys(fakePick(['server/shelf/worker.mjs']).required), ['scripts/verify-shelf-page.mjs'])
+  // Shared code is checked from both sides.
+  assert.deepEqual(Object.keys(fakePick(['shared/shelfRule.mjs']).required), ['scripts/verify-shelf-page.mjs'])
 })
 
 check('seam scripts are read from verify.yml', () => {
@@ -242,6 +255,15 @@ check('real repo: 12-10/11 misses are now required locally (a3-imposition, reord
   assert.ok(Object.hasOwn(space, 'scripts/smoke-c8-my-space.mjs') && Object.hasOwn(space, 'scripts/smoke-golden-path.mjs'))
   assert.equal(Object.hasOwn(space, 'scripts/verify-draft-workbench-motion.mjs'), false, 'a lazy page does not pull unrelated pages')
   assert.deepEqual(pick(['docs/readme.md']), {})
+  // Checks that mount the workbench through Vite ('/src/features/...') are picked by it.
+  const workbench = pick(['app/src/features/draft-paper/DraftPaperWorkbench.tsx'])
+  for (const script of ['scripts/verify-draft-workbench-selection.mjs', 'scripts/verify-draft-page-rail.mjs',
+    'scripts/verify-draft-optimistic-remove.mjs', 'scripts/verify-draft-workbench-motion.mjs']) {
+    assert.ok(Object.hasOwn(workbench, script), `DraftPaperWorkbench.tsx must require ${script}`)
+  }
+  // Data read at runtime and worker modules are not dropped.
+  assert.ok(Object.keys(pick(['server/import-review/reviewListWorker.mjs'])).length > 0)
+  assert.ok(Object.keys(pick(['app/src/shared-ui/tokens.css'])).length > 0)
 })
 
 console.log(`\n${passed} passed, 0 failed`)
