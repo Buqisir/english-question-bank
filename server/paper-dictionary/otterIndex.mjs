@@ -290,6 +290,8 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   // Many changed flags (a first recompute, a big new paper) are written a page per transaction, gains first;
   // the counts and the dirty mark go in the last one.
   function* recomputeStatsSteps(entryIds) {
+    let bumpedAt = -Infinity
+    let unbumped = false
     for (const entryId of [...new Set(entryIds)].filter(Boolean)) {
       let seq = writeSeq
       const steps = planEntry(entryId)
@@ -305,9 +307,16 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         stale = seq !== writeSeq
       }
       if (stale) transaction(() => markDirty([entryId]))
-      else transaction(() => { setFlags(flags.slice(at)); writeCounts(entryId, totals); bump() })
+      else {
+        // generation keys consumers' caches: bumped at most once a second here, and once at the end.
+        const bumpNow = performance.now() - bumpedAt > 1000
+        transaction(() => { setFlags(flags.slice(at)); writeCounts(entryId, totals); if (bumpNow) bump() })
+        if (bumpNow) bumpedAt = performance.now()
+        else unbumped = true
+      }
       yield
     }
+    if (unbumped) transaction(bump)
   }
 
   // List indexes a file with rows still lacks; the service builds them on another connection.
