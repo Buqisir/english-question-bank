@@ -47,7 +47,7 @@ export function MarkMistakesDialog({ selection, onClose, onSaved }: {
     try {
       const { recorded, answeredCorrectly = [] } = await recordListeningAttempts(chosen.map(question => ({
         paperId, groupId, sourceAssetVersion, publicationDigest, questionId: question.questionId, marked: true,
-        choice: picked[question.questionId] || null,
+        choice: picked[question.questionId] || null, clientId: crypto.randomUUID(),
       })))
       if (!active.current) return
       const correct = chosen.filter(question => answeredCorrectly.includes(question.questionId)).map(question => question.questionNo)
