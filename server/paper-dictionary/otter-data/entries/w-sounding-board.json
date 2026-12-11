@@ -1,0 +1,62 @@
+{
+  "entryId": "w:sounding-board",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "sounding",
+      "board"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "sounding",
+        "board"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "sounding boards",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "headword": "sounding board",
+  "senses": [
+    {
+      "senseId": "w:sounding-board#s1",
+      "pos": "短语",
+      "glossZh": "（可供试探想法、征求意见的）参谋；倾诉对象",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

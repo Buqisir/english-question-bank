@@ -1,0 +1,66 @@
+{
+  "entryId": "w:laughing-stock",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "laughing",
+      "stock"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "laughing",
+        "stock"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "laughingstock",
+      "tags": []
+    },
+    {
+      "form": "laughing stocks",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "headword": "laughing stock",
+  "senses": [
+    {
+      "senseId": "w:laughing-stock#s1",
+      "pos": "短语",
+      "glossZh": "笑柄；被嘲笑的对象",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
