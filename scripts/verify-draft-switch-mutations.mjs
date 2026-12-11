@@ -37,7 +37,7 @@ async function tocAction(page, itemId, label) {
 const railItemOrder = (page) => page.evaluate(() => {
   const rail = document.querySelector('.draft-page-rail')
   if (rail) return (rail.dataset.draftItemOrder ?? '').split(' ').filter(Boolean)
-  return [...document.querySelectorAll('.draft-structure-panel .draft-toc-row')].map(row => row.dataset.flipKey).filter(Boolean)
+  return [...document.querySelectorAll('.draft-structure-panel .draft-toc-row, .draft-phone-structure .draft-toc-row')].map(row => row.dataset.flipKey).filter(Boolean)
 })
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -786,11 +786,14 @@ async function railGeometryScenario(width) {
     })
     await page.goto(url)
     // 题组列表在「结构」栏里（2026-12-10 起；窄屏是抽屉）。每一行：主按钮（点了跳过去，也是拖动的把手）+「…」。
-    await openToc(page)
-    const rows = page.locator('.draft-structure-panel .draft-paper-rail-item')
+    // 手机（≤640，BUB-466）：结构是底部标签「结构」那一页，默认就开着；每行 56 高，「…」只留给缺题那一行（其余操作在点行后的操作面板里）。
+    const phone = width <= 640
+    if (!phone) await openToc(page)
+    const panel = phone ? '.draft-phone-structure' : '.draft-structure-panel'
+    const rows = page.locator(`${panel} .draft-paper-rail-item`)
     await rows.first().waitFor({ state: 'visible' })
     assert.equal(await rows.count(), 2)
-    const targetSize = width === 390 && await page.evaluate(() => matchMedia('(pointer: coarse)').matches) ? 44 : 24
+    const targetSize = phone ? 44 : 24
     for (const row of await rows.all()) {
       await row.scrollIntoViewIfNeeded()
       await row.hover()
@@ -799,22 +802,23 @@ async function railGeometryScenario(width) {
         const hit = document.elementFromPoint(x + width / 2, y + height / 2)
         return { x, y, width, height, hit: control.contains(hit) }
       }))
-      assert.equal(geometry.length, 2)
+      const missing = await row.evaluate(node => node.classList.contains('is-missing'))
+      assert.equal(geometry.length, phone && !missing ? 1 : 2)
       for (const target of geometry) {
         assert(target.height >= Math.min(targetSize, 28) && target.width >= Math.min(targetSize, 28) && target.hit, JSON.stringify(geometry))
       }
-      assert(geometry[0].x + geometry[0].width <= geometry[1].x, JSON.stringify(geometry))
+      if (geometry.length === 2) assert(geometry[0].x + geometry[0].width <= geometry[1].x, JSON.stringify(geometry))
     }
     // 缺题那一行点了不跳、不收结构栏（卷面上没有它）。
     await rows.last().locator('.draft-toc-row-main').click()
-    assert.equal(await page.locator('.draft-structure-panel').count(), 1, 'a missing group has no dead paper jump target')
+    assert.equal(await page.locator(panel).count(), 1, 'a missing group has no dead paper jump target')
     // 键盘：焦点在最后一行，Alt+↑ 挪到第一位，焦点跟着这一行走。
     const last = rows.last().locator('.draft-toc-row-main')
     await last.focus()
     await last.press('Alt+ArrowUp')
     await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
     assert.deepEqual(await railItemOrder(page), ['A-2', 'A-1'])
-    assert(await page.locator('.draft-structure-panel [data-flip-key="A-2"] .draft-toc-row-main').evaluate(node => node === document.activeElement), 'focus stays in the moved row')
+    assert(await page.locator(`${panel} [data-flip-key="A-2"] .draft-toc-row-main`).evaluate(node => node === document.activeElement), 'focus stays in the moved row')
     if (process.env.BUB327_RAIL_ARTIFACT_DIR) {
       await page.screenshot({ path: path.join(process.env.BUB327_RAIL_ARTIFACT_DIR, `rail-${width}.png`), animations: 'disabled' })
     }
