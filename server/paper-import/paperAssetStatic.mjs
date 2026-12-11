@@ -3,6 +3,8 @@ import { committedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
 import path from 'node:path'
 
+const SMALL_ASSET_BYTES = 1024 * 1024
+
 export function resolveStaticPublicationPath(urlPath, reader, root) {
   let decoded
   try { decoded = decodeURIComponent(urlPath) } catch { return null }
@@ -53,9 +55,9 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   if (!fileStat?.isFile()) return fail(404, 'Paper asset file not found')
   if (!audio) {
     const ext = path.extname(filePath).toLowerCase()
-    // The listening analysis is small and may be rewritten (BUB-478 line wraps); every
-    // other asset streams so 13–20 MB files never sit on the event loop (BUB-481).
-    const body = relativePath.endsWith('/analyses/listening-analysis-v1.json')
+    // Small files (JSON, the listening analysis that BUB-478 rewrites) are read whole;
+    // larger ones stream so 13–20 MB files never sit on the event loop (BUB-481).
+    const body = fileStat.size <= SMALL_ASSET_BYTES || relativePath.endsWith('/analyses/listening-analysis-v1.json')
       ? listeningAnalysisBytes(relativePath, readFileSync(filePath)) : null
     response.writeHead(200, {
       ...(cacheControl && { 'cache-control': cacheControl }),
