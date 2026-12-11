@@ -117,9 +117,8 @@ function sentenceFrom(text, sentenceStart, nextStart) {
 }
 
 // manualCheckpoint (the server's connection): commits never copy the WAL into the big file on this thread;
-// the caller runs checkpoints off the main thread (otterService checkpointOffThread). In WAL mode
-// synchronous=NORMAL keeps every commit atomic and durable up to the last checkpoint-or-fsync; a power loss
-// can lose only the last transactions, which the next reconcile writes again.
+// the caller runs checkpoints off the main thread (otterService checkpointOffThread). synchronous stays FULL:
+// sense annotations written through the API live only in this file, and a commit's fsync of the WAL is a few ms.
 export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = false, now = () => Date.now() } = {}) {
   if (readOnly && (!filePath || !existsSync(filePath))) return emptyOtterIndex('missing')
   if (!readOnly) mkdirSync(path.dirname(filePath), { recursive: true })
@@ -133,7 +132,6 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (schema?.value !== OTTER_INDEX_SCHEMA) { db.close(); return emptyOtterIndex('invalid') }
     } else {
       db.exec('PRAGMA journal_mode = WAL')
-      db.exec('PRAGMA synchronous = NORMAL')
       // When a writer restarts the WAL from its start, the file is cut back to this size.
       db.exec('PRAGMA journal_size_limit = 67108864')
       if (manualCheckpoint) db.exec('PRAGMA wal_autocheckpoint = 0')
