@@ -159,7 +159,7 @@ async function practice({ request, response, context, url, match }) {
     if (measureNow) {
       measuringUsers.add(userId)
       try {
-        fitted = await fitPracticeByLayout(all.entries, { unitKey, edition,
+        fitted = await fitPracticeByLayout(all.entries, { unitKey, edition, nameLine: body.nameLine !== false,
           buildHtml: payload => store.buildDraftPrintHtml(practiceFitDraft(practiceTitle(pack), payload), UNIT_PRACTICE_FIT_PRINT_OPTIONS) })
       } finally {
         measuringUsers.delete(userId)
@@ -174,7 +174,7 @@ async function practice({ request, response, context, url, match }) {
       return
     }
     if (!entries.length) throw new UnitPackError('这个单元暂时没有能出的题。', 422, 'UNIT_PRACTICE_EMPTY')
-    const payload = normalizePracticePayload({ unitKey, edition, entries, answersAtEnd: body.answersAtEnd === true })
+    const payload = normalizePracticePayload({ unitKey, edition, entries, answersAtEnd: body.answersAtEnd === true, nameLine: body.nameLine !== false })
     let result
     try {
       result = target === 'current'

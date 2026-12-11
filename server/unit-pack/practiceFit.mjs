@@ -60,11 +60,12 @@ export async function measureUnitPracticeHtml(html, { signal } = {}) {
  * 这里再套上和导出学生卷同一套的 12pt 版式（applyDraftStudentLayout）再量。返回 { entries, trimmedForPage, measured: true }；
  * 量不了（排版器忙、出错、没量到某道题）返回 null，调用处退回估算。
  */
-export async function fitPracticeByLayout(entries, { unitKey, edition, buildHtml, measure = measureUnitPracticeHtml, signal } = {}) {
+export async function fitPracticeByLayout(entries, { unitKey, edition, nameLine = true, buildHtml, measure = measureUnitPracticeHtml, signal } = {}) {
   if (!entries.length) return { entries, trimmedForPage: {}, measured: true }
   let layout
   try {
-    const payload = normalizePracticePayload({ unitKey, edition, entries })
+    // 「班级 姓名」行在卷头里，量出来的 headPx 已经算上它。
+    const payload = normalizePracticePayload({ unitKey, edition, entries, nameLine })
     const base = buildHtml(payload)
     if (!base) return null
     const html = applyDraftStudentLayout(withRendererPaperFonts(base))

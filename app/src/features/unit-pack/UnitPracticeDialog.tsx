@@ -1,7 +1,7 @@
 /**
  * 单元练习一键出纸的勾选面板（BUB-386）。单元页线程挂按钮打开它。
  *
- * 老师选三种练法各出几道、答案印不印在背面、放进新草稿卷还是当前草稿卷；
+ * 老师选三种练法各出几道、标题下印不印「班级、姓名」、答案印不印在背面、放进新草稿卷还是当前草稿卷；
  * 每改一次就让服务器 dryRun 挑一遍（服务器按真排版量一页放几道），说清「这个单元只够 N 道」「一页放不下，少出 N 道」。
  * 只用共享组件：Dialog（手机上同一个 Dialog 自己铺满）、SegmentedField、Checkbox、Notice。
  *
@@ -71,6 +71,7 @@ function practiceSummaryText(summary: UnitPracticeSummary): { kind: 'info' | 'er
 export function UnitPracticeDialog({ open, unitKey, pack, wordKeys, onClose, onDone }: Props) {
   const [counts, setCounts] = useState<UnitPracticeCounts>(DEFAULT_COUNTS)
   const [answersAtEnd, setAnswersAtEnd] = useState(false)
+  const [nameLine, setNameLine] = useState(true)
   const [target, setTarget] = useState<'new' | 'current'>('new')
   // dryRun 的结果连同它对应的请求一起存：请求变了旧结果就不算数，不必在 effect 里清空。
   const [preview, setPreview] = useState<{ key: string; summary: UnitPracticeSummary | null; error: string | null } | null>(null)
@@ -80,7 +81,7 @@ export function UnitPracticeDialog({ open, unitKey, pack, wordKeys, onClose, onD
   const total = counts.blank + counts.form + counts.zh
   const unitLabel = [pack?.unit?.book, pack?.unit?.unit].filter(Boolean).join(' ')
   const wordKeysKey = useMemo(() => (wordKeys ? wordKeys.join('\n') : null), [wordKeys])
-  const requestKey = `${unitKey}|${counts.blank}/${counts.form}/${counts.zh}|${wordKeysKey ?? ''}`
+  const requestKey = `${unitKey}|${counts.blank}/${counts.form}/${counts.zh}|${nameLine}|${wordKeysKey ?? ''}`
   const current = preview?.key === requestKey ? preview : null
   const summary = current?.summary ?? null
   const previewError = current?.error ?? null
@@ -89,21 +90,21 @@ export function UnitPracticeDialog({ open, unitKey, pack, wordKeys, onClose, onD
     if (!open || total === 0) return
     const controller = new AbortController()
     // 服务器要真排一遍才知道一页放几道（一两百毫秒），连点几下只算最后一次。
-    const timer = window.setTimeout(() => previewUnitPractice(unitKey, { counts, wordKeys: wordKeysKey ? wordKeysKey.split('\n') : undefined }, controller.signal)
+    const timer = window.setTimeout(() => previewUnitPractice(unitKey, { counts, nameLine, wordKeys: wordKeysKey ? wordKeysKey.split('\n') : undefined }, controller.signal)
       .then((result) => setPreview({ key: requestKey, summary: result, error: null }))
       .catch((error) => {
         if (controller.signal.aborted) return
         setPreview({ key: requestKey, summary: null, error: describeError('算题数', error) })
       }), 250)
     return () => { window.clearTimeout(timer); controller.abort() }
-  }, [open, unitKey, counts, total, wordKeysKey, requestKey])
+  }, [open, unitKey, counts, nameLine, total, wordKeysKey, requestKey])
 
   async function submit() {
     setBusy(true)
     setSubmitError(null)
     try {
       const result = await createUnitPractice(unitKey, {
-        counts, answersAtEnd, target, wordKeys: wordKeysKey ? wordKeysKey.split('\n') : undefined,
+        counts, answersAtEnd, nameLine, target, wordKeys: wordKeysKey ? wordKeysKey.split('\n') : undefined,
       })
       onDone({ draftPaperId: result.draftPaperId, target: result.target, picked: result.picked })
     } catch (error) {
@@ -132,6 +133,9 @@ export function UnitPracticeDialog({ open, unitKey, pack, wordKeys, onClose, onD
             value={String(counts[type])} options={countOptions(options)}
             onChange={(value) => setCounts((prev) => ({ ...prev, [type]: Number(value) }))} />
         ))}
+        <Checkbox checked={nameLine} onChange={(event) => setNameLine(event.currentTarget.checked)}>
+          标题下印「班级、姓名」
+        </Checkbox>
         <Checkbox checked={answersAtEnd} onChange={(event) => setAnswersAtEnd(event.currentTarget.checked)}>
           答案印在背面（多一页）
         </Checkbox>
