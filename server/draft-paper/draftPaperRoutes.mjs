@@ -134,6 +134,28 @@ function draftPaperRouteList() {
       context.sendJson(response, 200, { draftPapers: context.draftPaperStore.listDraftPapers(userId) })
     }),
 
+    // 草稿卷第二轮线程 3（BUB-467）：卷名旁菜单「新建空白卷」「复制一份」。新卷成为当前草稿卷。
+    defineRoute('POST', /^\/api\/draft-papers$/, async ({ request, response, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request)
+      try {
+        const draftPaper = context.draftPaperStore.createBlankDraftPaper(userId, { title: input?.title })
+        context.sendJson(response, 201, { draftPaper })
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/copy$/, async ({ response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      try {
+        const draftPaper = context.draftPaperStore.copyDraftPaper(userId, decodeURIComponent(match[1]))
+        context.sendJson(response, 201, { draftPaper })
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
     defineRoute('GET', /^\/api\/draft-papers\/current$/, ({ response, url, context }) => {
       const userId = context.resolveDataUserId(context)
       const summary = url.searchParams.getAll('summary')

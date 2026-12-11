@@ -334,3 +334,22 @@ export async function downloadDraftPaperPdf(
     pageCount: Number(response.headers.get('x-paper-page-count') || 0),
   }
 }
+
+// 草稿卷第二轮线程 3（BUB-467）：卷名旁菜单「新建空白卷」「复制一份」。两者都让新卷成为当前草稿卷。
+export async function createBlankDraftPaper(input: { title?: string } = {}): Promise<DraftPaper> {
+  const response = await draftWriteFetch(apiPath('/api/draft-papers'), {
+    body: JSON.stringify(input),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = (await response.json()) as { draftPaper: DraftPaper }
+  return data.draftPaper
+}
+
+export async function copyDraftPaper(draftPaperId: string): Promise<DraftPaper> {
+  const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/copy`), { method: 'POST' })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = (await response.json()) as { draftPaper: DraftPaper }
+  return data.draftPaper
+}

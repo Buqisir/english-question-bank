@@ -1701,6 +1701,93 @@ export function createDraftPaperStore({
     })
   }
 
+  // 草稿卷第二轮线程 3（BUB-467）：卷名旁菜单「新建空白卷」。新卷成为当前草稿卷，纸型沿用最近一份。
+  function createBlankDraftPaper(userId, input = {}) {
+    requireUserId(userId)
+    const title = typeof input.title === 'string' ? input.title.trim() : ''
+    const userDb = openUserDatabase({ readOnly: false })
+    const bankDb = openDatabase()
+    try {
+      userDb.exec('BEGIN')
+      try {
+        const draftPaper = createDraftPaper({ userDb, bankDb }, userId, title || undefined)
+        userDb.exec('COMMIT')
+        return draftPaper
+      } catch (error) {
+        userDb.exec('ROLLBACK')
+        throw error
+      }
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
+  }
+
+  // 「复制一份」的卷名：「X 副本」，已有同名就「X 副本 2」「X 副本 3」……
+  function copyTitle(userDb, userId, title) {
+    const base = `${String(title || '').trim() || makeDraftPaperTitle()} 副本`
+    const taken = new Set(userDb
+      .prepare("SELECT title FROM draft_papers WHERE user_id = ? AND status = 'active' AND (title = ? OR title LIKE ?)")
+      .all(userId, base, `${base} %`).map(row => row.title))
+    if (!taken.has(base)) return base
+    for (let n = 2; ; n += 1) if (!taken.has(`${base} ${n}`)) return `${base} ${n}`
+  }
+
+  // 「复制一份」（BUB-467）：卷子设置的列（学生、纸型，以及以后加的卷面设置列）原样带过去，题组和内容块按原顺序、
+  // 原分页复制，id 全新；已移除（软删）的内容块不带。新卷成为当前草稿卷。只复制自己名下、没删的卷。
+  const COPY_SKIP_COLUMNS = new Set(['id', 'user_id', 'title', 'status', 'current_marker', 'last_printed_at', 'created_at', 'updated_at'])
+  function copyDraftPaper(userId, sourceDraftPaperId) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: false })
+    const bankDb = openDatabase()
+    try {
+      userDb.exec('BEGIN')
+      try {
+        ensureStudentLabelColumn(userDb)
+        ensurePrintFormColumn(userDb)
+        const source = userDb
+          .prepare("SELECT * FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
+          .get(sourceDraftPaperId, userId)
+        if (!source) throw new Error('Draft paper not found')
+        const id = `draft-paper-${randomUUID()}`
+        const columns = userDb.prepare('PRAGMA table_info(draft_papers)').all()
+          .map(column => column.name).filter(name => !COPY_SKIP_COLUMNS.has(name))
+        userDb.prepare('UPDATE draft_papers SET current_marker = 0 WHERE current_marker = 1 AND user_id = ?').run(userId)
+        const names = ['id', 'user_id', 'title', 'status', 'current_marker', ...columns]
+        userDb.prepare(`INSERT INTO draft_papers (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`)
+          .run(id, userId, copyTitle(userDb, userId, source.title), 'active', 1, ...columns.map(name => source[name]))
+        for (const row of readDraftItemRows(userDb, sourceDraftPaperId)) {
+          userDb.prepare(`
+            INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
+            VALUES (?, ?, ?, ?, ?, ?)
+          `).run(`draft-item-${randomUUID()}`, id, row.group_id, row.source_paper_id || '', row.order_index, row.page_break_before)
+        }
+        const hasBlocks = userDb.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'draft_paper_blocks'").get()
+        if (hasBlocks) {
+          const blocks = userDb.prepare(`
+            SELECT order_index, page_break_before, kind, payload_json FROM draft_paper_blocks
+            WHERE draft_paper_id = ? AND removed_at IS NULL ORDER BY order_index ASC, created_at ASC
+          `).all(sourceDraftPaperId)
+          for (const block of blocks) {
+            userDb.prepare(`
+              INSERT INTO draft_paper_blocks (id, draft_paper_id, order_index, page_break_before, kind, payload_json)
+              VALUES (?, ?, ?, ?, ?, ?)
+            `).run(`draft-block-${randomUUID()}`, id, block.order_index, block.page_break_before, block.kind, block.payload_json)
+          }
+        }
+        const draftPaper = openDraftPaper({ userDb, bankDb }, userId, id)
+        userDb.exec('COMMIT')
+        return draftPaper
+      } catch (error) {
+        userDb.exec('ROLLBACK')
+        throw error
+      }
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
+  }
+
   function migrateAssemblyBasketToDraftPaper(userId, input) {
     requireUserId(userId)
     const groupIds = Array.isArray(input?.groupIds) ? input.groupIds.map((id) => String(id || '').trim()).filter(Boolean) : []
@@ -2253,6 +2340,8 @@ export function createDraftPaperStore({
 
   return {
     addGroupToCurrentDraftPaper,
+    copyDraftPaper,
+    createBlankDraftPaper,
     getDraftPaperProductPreview,
     insertDraftPaperItem,
     buildDraftPrintHtml,
