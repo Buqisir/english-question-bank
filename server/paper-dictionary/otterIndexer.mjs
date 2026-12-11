@@ -4,11 +4,14 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isStandardSearchForm } from './store.mjs'
-import { blocksOf, matcherSteps, phraseWinners } from './otterMatch.mjs'
+import { blocksOf, fold, indexedWordEntry, matcherSteps, phraseWinners, tokens } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
 
-// 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置。
+// 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置（全量）。
+// 改 otter-data 的词条形态不用动它：服务器只重建含受影响词形的卷（matchKeysFor）。
 export const OTTER_MATCHER_VERSION = 'otter-match-3'
+// 听力原文切句的输入版本（BUB-478 这类改动）：加一时只重建有听力原文块的卷。
+export const OTTER_LISTENING_INPUT_VERSION = 'listening-input-1'
 
 // 只读词条里影响匹配的字段（不含释义、例句、计数），重建索引用。
 export function readMatchEntries(rootDir) {
@@ -87,6 +90,72 @@ export function matcherVersionFor(entries) {
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
+}
+
+// What each entry gives the matcher, for incremental rebuilds: fp changes exactly when the entry's part of the
+// matcher changes (kind, headword, forms, variants, pattern, whether a word is indexed at all), and keys.sets are
+// the token sets a paper must contain for the entry to match there (a word form: its one folded token; a phrase
+// pattern: all its literal tokens). shared-forms.json gives one row per form. Words the matcher leaves out
+// (indexedWordEntry) have no row: lists that do not change that are not a matcher change.
+export function matchKeysFor(entries) {
+  const steps = matchKeysSteps(entries)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+// The same, yielding every 100 entries (all of them take about 110 ms).
+export function* matchKeysSteps(entries) {
+  const keys = new Map()
+  let done = 0
+  const formsOf = entry => [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
+  const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
+  const unique = sets => [...new Map(sets.map(set => [JSON.stringify(set), set])).values()].sort((a, b) =>
+    JSON.stringify(a).localeCompare(JSON.stringify(b)))
+  for (const entry of entries.values()) {
+    if (++done % 100 === 0) yield
+    if (entry.kind === 'phrase') {
+      const patterns = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
+        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      keys.set(entry.entryId, {
+        fp: digest(['phrase', entry.headword, entry.variants, formsOf(entry), patterns]),
+        keys: { kind: 'phrase', sets: unique(patterns.map(pattern => [...new Set(pattern.filter(token => typeof token === 'string').map(fold))])) },
+      })
+    } else if (indexedWordEntry(entry)) {
+      const forms = formsOf(entry)
+      keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms]),
+        keys: { kind: entry.kind, headword: fold(entry.headword), sets: unique(forms.map(form => [fold(form)])) } })
+    }
+  }
+  for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {
+    keys.set(`shared-form:${form}`, { fp: digest(ids), keys: { kind: 'shared-form', sets: [[form]] } })
+  }
+  return keys
+}
+
+// The token sets an entry change reaches, between two matchKeysFor results. A word that keeps its kind and
+// headword only changes what its added or dropped forms match (the matcher keys words by form, and the headword
+// decides among a form's candidates); any other change (a new or deleted entry, a phrase, a new headword)
+// reaches its old and new sets together.
+export function changedMatchKeys(before, after) {
+  const changed = []
+  const sets = []
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    const old = before.get(id)
+    const next = after.get(id)
+    if (old?.fp === next?.fp) continue
+    changed.push(id)
+    if (old && next && old.keys.kind === next.keys.kind && old.keys.kind !== 'phrase' && old.keys.headword === next.keys.headword) {
+      const keyOf = set => JSON.stringify(set)
+      const was = new Set(old.keys.sets.map(keyOf))
+      const now = new Set(next.keys.sets.map(keyOf))
+      sets.push(...old.keys.sets.filter(set => !now.has(keyOf(set))), ...next.keys.sets.filter(set => !was.has(keyOf(set))))
+    } else {
+      sets.push(...old?.keys.sets ?? [], ...next?.keys.sets ?? [])
+    }
+  }
+  return { changed, sets }
 }
 
 export function groupTypeOf(group) {

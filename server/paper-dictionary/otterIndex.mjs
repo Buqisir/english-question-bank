@@ -2,6 +2,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
+import { fold, tokens } from './otterMatch.mjs'
 
 // 獭獭词典出现索引（方案第 1 期，2026-12-10）。独立的 otter.sqlite：出现位置、计数可由已发布的卷
 // 重新算出；判义结果 sense_annotation 按锚点保存，重建索引不丢。接口口径见
@@ -66,6 +67,7 @@ CREATE TABLE IF NOT EXISTS sense_gloss (
 CREATE TABLE IF NOT EXISTS sense_pin (
   sense_id TEXT NOT NULL, paper_id TEXT NOT NULL, block_key TEXT NOT NULL, sentence INTEGER NOT NULL,
   PRIMARY KEY (sense_id, paper_id, block_key, sentence));
+CREATE TABLE IF NOT EXISTS entry_match_key (entry_id TEXT PRIMARY KEY, fp TEXT NOT NULL, keys_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS extra_entry (
   entry_id TEXT PRIMARY KEY, lemma TEXT NOT NULL, source TEXT NOT NULL, data_json TEXT NOT NULL,
   version INTEGER NOT NULL, updated_at TEXT NOT NULL);
@@ -847,6 +849,55 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { total, asOf: meta('last_indexed_at'), items }
   }
 
+  // ---- incremental rebuild (contract §8.1): what each entry gives the matcher, and which papers a change reaches ----
+  function matchKeys() {
+    return new Map(q('SELECT entry_id, fp, keys_json FROM entry_match_key').all()
+      .map(row => [row.entry_id, { fp: row.fp, keys: JSON.parse(row.keys_json) }]))
+  }
+  const hasMatchKeys = () => Boolean(q('SELECT 1 FROM entry_match_key LIMIT 1').get())
+  // One transaction: the papers a change reaches are marked stale (the reconcile rebuilds them) together with the
+  // new keys, so a crash leaves either both or neither. restamp moves papers built under the old whole-entry-set
+  // version to the algorithm version without rebuilding them (the one-time switch to incremental rebuilds).
+  function applyMatchKeys(next, { stale = [], algorithm, restamp = null }) {
+    const old = matchKeys()
+    const upsert = q(`INSERT INTO entry_match_key (entry_id, fp, keys_json) VALUES (?, ?, ?)
+      ON CONFLICT(entry_id) DO UPDATE SET fp = excluded.fp, keys_json = excluded.keys_json`)
+    const mark = q("UPDATE paper_index SET matcher_version = 'stale' WHERE paper_id = ?")
+    transaction(() => {
+      for (const paperId of stale) mark.run(paperId)
+      if (restamp) q('UPDATE paper_index SET matcher_version = ? WHERE matcher_version = ?').run(algorithm, restamp)
+      for (const [id, key] of next) if (old.get(id)?.fp !== key.fp) upsert.run(id, key.fp, JSON.stringify(key.keys))
+      for (const id of old.keys()) if (!next.has(id)) q('DELETE FROM entry_match_key WHERE entry_id = ?').run(id)
+      setMeta('match_algorithm', algorithm)
+    })
+  }
+  const transcriptPapers = () => q("SELECT DISTINCT paper_id FROM block WHERE block_kind = 'transcript'").all().map(row => row.paper_id)
+  // Papers whose text could match any of the key sets: a set matches when the paper has every one of its tokens
+  // (cut and folded as the matcher does). A superset of what the matcher finds, so no affected paper is missed.
+  // A page of blocks per step; an empty set reaches every paper.
+  function* papersWithTokensSteps(sets) {
+    if (sets.some(set => set.length === 0)) return new Set(q('SELECT paper_id FROM paper_index').all().map(row => row.paper_id))
+    const wanted = new Set(sets.flat())
+    const seen = new Map()
+    const page = q('SELECT rowid AS r, paper_id, text FROM block WHERE rowid > ? ORDER BY rowid LIMIT 200')
+    let after = 0
+    for (;;) {
+      const rows = page.all(after)
+      if (!rows.length) break
+      after = rows.at(-1).r
+      for (const row of rows) {
+        for (const [token] of tokens(row.text)) {
+          const word = fold(token)
+          if (!wanted.has(word)) continue
+          if (!seen.has(row.paper_id)) seen.set(row.paper_id, new Set())
+          seen.get(row.paper_id).add(word)
+        }
+      }
+      yield
+    }
+    return new Set([...seen].filter(([, words]) => sets.some(set => set.every(word => words.has(word)))).map(([paperId]) => paperId))
+  }
+
   function indexedPapers() {
     return new Map(q('SELECT * FROM paper_index').all().map(row => [row.paper_id, {
       versionName: row.version_name, publicationDigest: row.publication_digest, visibility: row.visibility,
@@ -875,7 +926,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     },
     get generation() { return Number(meta('generation') ?? 0) },
     replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, writeSenseAnnotations,
-    syncEntries, syncEntriesSteps, indexedPapers, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
+    syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
+    papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
     indexesBuilt() { listsReadyCache = null },
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
     close() { db.close() },

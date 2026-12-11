@@ -4,7 +4,8 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
-import { createIndexMatcherSteps, indexPaperSliced, matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
+import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
+  matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
 import { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from './otterPublications.mjs'
 
 // 卷子发布（软发布、硬发布、返修新版本、回滚）后，以及每 5 分钟，写入方把 otter.sqlite 和当前发布对账：
@@ -61,7 +62,12 @@ export function createOtterWriter({
   let extraDoc = null
   let lemmatize = null
   let match = null
-  let matcherVersion = null
+  // Papers carry the matching algorithm's version; entry changes reach papers through the match keys instead.
+  const matcherVersion = OTTER_MATCHER_VERSION
+  let entriesDigest = null
+  let matchKeys = null
+  // QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=1: a reconcile that would rebuild every paper only alerts and waits.
+  const holdFullRebuild = ['1', 'true', 'on', 'yes'].includes(String(env.QUESTION_BANK_OTTER_HOLD_FULL_REBUILD ?? '').toLowerCase())
   let running = null
   let again = false
   let timer = null
@@ -155,7 +161,8 @@ export function createOtterWriter({
         entries = await readMatchEntriesAsync(rootDir, { pause: phase.pause, sliceMs: RECOMPUTE_SLICE_MS, waited: phase.waited })
       } finally { phase.done() }
     }
-    matcherVersion ??= syncStep('matcher-version', () => matcherVersionFor(entries))
+    entriesDigest ??= syncStep('matcher-version', () => matcherVersionFor(entries))
+    matchKeys ??= await sliced('match-keys', matchKeysSteps(entries))
     return entries
   }
   async function strayLemmatizer(all) {
@@ -255,11 +262,65 @@ export function createOtterWriter({
     }
   }
 
+  // Which papers an entry change reaches (contract §8.1). Entry files change only with a deployment, so the
+  // keys read at start are the projection the whole process works with: a paper published meanwhile is built
+  // with the same entries and needs no scan. Returns true while a needed full rebuild is held.
+  async function planMatchChanges(target) {
+    let full = null
+    if (!target.hasMatchKeys()) {
+      const papers = target.indexedPapers().size
+      if (!papers || target.meta('matcher_version') === entriesDigest) {
+        // The papers were built with exactly these entries: they move to the algorithm version as they are.
+        syncStep('apply-match-keys', () => target.applyMatchKeys(matchKeys, { algorithm: matcherVersion, restamp: entriesDigest }))
+        if (papers) logger.info?.(`[otter-index] match keys written for ${matchKeys.size} entries; ${papers} papers kept, no rebuild`)
+      } else {
+        full = `no match keys, and the index was built with entries ${target.meta('matcher_version')}, not ${entriesDigest}`
+      }
+    } else if (target.meta('match_algorithm') !== matcherVersion) {
+      full = `matcher algorithm ${target.meta('match_algorithm')} -> ${matcherVersion}`
+    } else {
+      const { changed, sets } = changedMatchKeys(target.matchKeys(), matchKeys)
+      if (changed.length) {
+        // The old keys cover every row an old form left (a row needs its tokens in the text), the new keys every
+        // row a new form makes: the scan alone is a superset of the papers whose rows change.
+        const reached = await sliced('affected-papers', target.papersWithTokensSteps(sets))
+        syncStep('apply-match-keys', () => target.applyMatchKeys(matchKeys, { algorithm: matcherVersion, stale: [...reached] }))
+        logger.info?.(`[otter-index] ${changed.length} entries changed the matcher: rebuilding ${reached.size} of ${target.indexedPapers().size} papers`)
+      }
+    }
+    if (full) {
+      target.setMeta('full_rebuild_reason', full)
+      if (holdFullRebuild) {
+        logger.warn?.(`[otter-index] ALERT full rebuild held (QUESTION_BANK_OTTER_HOLD_FULL_REBUILD): ${full}`)
+        onCondition('otter-full-rebuild', { text: `词典索引需要全量重建，已按开关暂停：${full}` })
+        return true
+      }
+      logger.warn?.(`[otter-index] ALERT full rebuild of every paper: ${full}`)
+      syncStep('apply-match-keys', () => target.applyMatchKeys(matchKeys, { algorithm: matcherVersion, stale: [...target.indexedPapers().keys()] }))
+    }
+    onCondition('otter-full-rebuild', null)
+    // A new listening input version rebuilds the papers with transcript blocks only. A file from before the
+    // version existed takes the current one as it is.
+    const listening = target.meta('listening_input_version')
+    if (listening !== OTTER_LISTENING_INPUT_VERSION) {
+      if (listening !== null) {
+        const papers = syncStep('transcript-papers', () => target.transcriptPapers())
+        syncStep('apply-match-keys', () => target.applyMatchKeys(matchKeys, { algorithm: matcherVersion, stale: papers }))
+        logger.info?.(`[otter-index] listening input ${listening} -> ${OTTER_LISTENING_INPUT_VERSION}: rebuilding ${papers.length} papers`)
+      }
+      target.setMeta('listening_input_version', OTTER_LISTENING_INPUT_VERSION)
+    }
+    return false
+  }
+
   async function reconcileWith(target, { only = null } = {}) {
     const all = await matchEntries()
-    if (target.meta('matcher_version') !== matcherVersion) {
+    const held = await planMatchChanges(target)
+    // The entry table (headwords, lists) follows every entry change; the old whole-set version stays in meta
+    // as its digest, written only after the papers it reaches are marked.
+    if (!held && target.meta('matcher_version') !== entriesDigest) {
       await sliced('sync-entries', target.syncEntriesSteps(all))
-      target.setMeta('matcher_version', matcherVersion)
+      target.setMeta('matcher_version', entriesDigest)
     }
     const excluded = readScopeExclusions(rootDir)
     const refs = syncStep('list-publications', () => listCurrentPublications(openDatabase)).filter(ref => !excluded.has(ref.paper_id))
@@ -283,7 +344,7 @@ export function createOtterWriter({
       if (only && !only.has(ref.paper_id)) return false
       const have = indexed.get(ref.paper_id)
       const same = have && have.versionName === ref.version_name && have.publicationDigest === ref.publication_digest
-        && have.matcherVersion === matcherVersion
+        && (held || have.matcherVersion === matcherVersion)
       if (same && have.status === 'failed') {
         // A failed paper is retried at most once an hour until its version changes.
         const key = `${ref.paper_id}@${ref.version_name}@${ref.publication_digest}`

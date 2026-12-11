@@ -1,0 +1,343 @@
+#!/usr/bin/env node
+// 词典增量重建（契约 §4.3）：词条改动只重建受影响的卷，结果和按新词条全量重建逐表逐行一致。
+// 用仓库里的真实样卷（和 build-local 同一批），外加一份含 BUB-484 短语的合成卷。覆盖：新增短语词条、
+// 改单词变体、删词条、短语和单词重叠；判义按锚点保留；同文去重代表行；没重建的卷里别的词条统计；
+// 上线迁移不重建；缺键且版本对不上时按开关只告警；算法版本变了全量；听力输入版本只重建有原文的卷。
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { fileURLToPath } from 'node:url'
+import { localPaper } from './paper-dictionary/dict-update/source.mjs'
+import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const tmp = mkdtempSync(path.join(os.tmpdir(), 'otter-incremental-'))
+
+function* assetDirs(dir) {
+  if (!existsSync(dir)) return
+  for (const name of readdirSync(dir).sort()) {
+    const child = path.join(dir, name)
+    if (!statSync(child).isDirectory()) continue
+    if (existsSync(path.join(child, 'paper-asset.json'))) yield child
+    else yield* assetDirs(child)
+  }
+}
+const readOptional = file => existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+
+// ---- papers: the real sample papers, half staff and half public, plus one paper with the BUB-484 phrases ----
+const papers = new Map()
+for (const root of ['app/public/paper-assets', 'test-fixtures/paper-assets', 'test-fixtures/retired-paper-assets']) {
+  for (const dir of assetDirs(path.join(rootDir, root))) {
+    let paper
+    try { paper = localPaper(dir) } catch { continue }
+    if (papers.has(paper.paperId)) continue
+    const answers = readOptional(path.join(dir, 'answer-key.json'))?.answers ?? {}
+    for (const group of paper.groups) for (const question of group.questions) question.answer = answers[question.questionId]?.answer ?? null
+    const meta = readOptional(path.join(dir, 'import-meta.json'))?.paper
+    papers.set(paper.paperId, { ...paper, tier: paper.type === 'real' ? 'gaokao' : 'mock', year: meta?.year ?? null,
+      listeningAnalysis: readOptional(path.join(dir, 'analyses/listening-analysis-v1.json')) })
+  }
+}
+assert(papers.size >= 8, `real sample papers: ${papers.size}`)
+{
+  const base = structuredClone(papers.values().next().value)
+  const group = base.groups.find(item => item.passage?.paragraphs?.length)
+  group.passage.paragraphs.push({ paragraphId: `${group.passage.paragraphs[0].paragraphId}-bub484`,
+    text: 'At the boarding school she felt like a laughingstock, a sinking feeling; the cutting-edge lab was a proving ground and a sounding board.' })
+  // The sample papers have no listening analysis: this one carries a transcript, so a listening input change has
+  // papers to rebuild and papers to leave.
+  const questionId = base.groups.flatMap(item => item.questions ?? [])[0].questionId
+  base.listeningAnalysis = { materials: { 'segment-1': { questionIds: [questionId],
+    sentences: [{ id: 's1', en: 'W: Is it a boarding school? M: Yes, and I felt like a laughing stock there.' }] } } }
+  papers.set('paper-mock-incremental-phrases', { ...base, paperId: 'paper-mock-incremental-phrases', tier: 'mock', title: 'incremental phrases' })
+}
+const bankFile = path.join(tmp, 'bank.sqlite')
+{
+  const bank = new DatabaseSync(bankFile)
+  bank.exec('CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, publication_digest TEXT, visibility TEXT, is_current INTEGER)')
+  let n = 0
+  for (const paperId of papers.keys()) {
+    bank.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, ?, ?, 1)').run(paperId, 'v1', `sha256:${paperId}`, n++ % 2 ? 'public' : 'staff')
+  }
+  bank.close()
+}
+const openBank = () => new DatabaseSync(bankFile, { readOnly: true })
+const loadPaper = async (_context, ref) => {
+  const paper = papers.get(ref.paper_id)
+  return paper && { ...structuredClone(paper), versionName: ref.version_name, publicationDigest: ref.publication_digest, visibility: ref.visibility }
+}
+
+// ---- building ----
+const entries = readMatchEntries(rootDir)
+const edited = edit => {
+  const copy = new Map([...entries].map(([id, entry]) => [id, structuredClone(entry)]))
+  copy.sharedForms = structuredClone(entries.sharedForms)
+  edit(copy)
+  return copy
+}
+let fileNo = 0
+const newFile = () => path.join(tmp, `otter-${++fileNo}.sqlite`)
+function enable(file, annotations = []) {
+  const made = openOtterIndex({ filePath: file })
+  made.setMeta('index_enabled', '1')
+  made.close()
+  if (!annotations.length) return
+  const db = new DatabaseSync(file)
+  const insert = db.prepare(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface,
+    block_hash, sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'editor', NULL, '2026-12-01T00:00:00.000Z')`)
+  for (const a of annotations) insert.run(a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, a.entry_id, a.surface, a.block_hash, a.sense_id)
+  db.close()
+}
+async function reconcile(file, withEntries, env = {}) {
+  const lines = []
+  const conditions = []
+  const logger = { info: line => lines.push(line), warn: line => lines.push(line) }
+  const writer = createOtterWriter({ rootDir: tmp, openDatabase: openBank, paperAssetsDir: tmp, logger, pauseMs: 0, sliceRestMaxMs: 0, entries: withEntries,
+    env: { QUESTION_BANK_OTTER_INDEX_PATH: file, ...env }, loadPaper, onCondition: (key, value) => conditions.push([key, value]) })
+  const results = [await writer.reconcile()]
+  results.push(await writer.reconcile())
+  await writer.stop()
+  return { lines, conditions, indexed: results.reduce((sum, result) => sum + (result.indexed ?? 0), 0) }
+}
+async function fullBuild(withEntries, annotations) {
+  const file = newFile()
+  enable(file, annotations)
+  const run = await reconcile(file, withEntries)
+  assert.equal(run.indexed, papers.size, `a fresh file builds every paper: ${run.lines.join(' | ')}`)
+  return file
+}
+const copyOf = file => {
+  const copy = newFile()
+  const source = new DatabaseSync(file)
+  source.exec(`VACUUM INTO '${copy}'`)
+  source.close()
+  return copy
+}
+const read = (file, sql, ...args) => {
+  const db = new DatabaseSync(file, { readOnly: true })
+  try { return JSON.parse(JSON.stringify(db.prepare(sql).all(...args))) } finally { db.close() }
+}
+const indexedAt = file => new Map(read(file, 'SELECT paper_id, indexed_at FROM paper_index').map(row => [row.paper_id, row.indexed_at]))
+// Every table the index serves from, row by row (no rowids, no write times).
+function snapshot(file) {
+  const table = (name, order, columns = '*') => read(file, `SELECT ${columns} FROM ${name} ORDER BY ${order}`)
+  return {
+    paper_index: table('paper_index', 'paper_id', `paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
+      matcher_version, status, error`),
+    block: table('block', 'paper_id, block_key'),
+    occurrence: table('occurrence', 'paper_id, block_key, sentence, start_cp, end_cp, entry_id, sense_id', `paper_id, block_key, group_id,
+      group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, sense_source, role, ambiguous,
+      candidate_group, parts_json, rep_public, rep_all`),
+    stray_word: table('stray_word', 'paper_id, block_key, sentence, start_cp, fold'),
+    entry: table('entry', 'entry_id'),
+    entry_stat: table('entry_stat', 'entry_id, audience'),
+    sense_stat: table('sense_stat', 'sense_id, audience'),
+    sense_annotation: table('sense_annotation', 'paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id'),
+    entry_match_key: table('entry_match_key', 'entry_id'),
+    stat_dirty: table('stat_dirty', 'entry_id'),
+  }
+}
+function assertSameIndex(actual, expected, what) {
+  const a = snapshot(actual)
+  const b = snapshot(expected)
+  for (const name of Object.keys(b)) {
+    if (JSON.stringify(a[name]) === JSON.stringify(b[name])) continue
+    const index = a[name].findIndex((row, at) => JSON.stringify(row) !== JSON.stringify(b[name][at]))
+    assert.fail(`${what}: table ${name} differs (${a[name].length} vs ${b[name].length} rows), first at ${index}:\n`
+      + `  incremental ${JSON.stringify(a[name][index])}\n  full        ${JSON.stringify(b[name][index])}`)
+  }
+}
+const rebuiltLine = lines => lines.find(line => /changed the matcher: rebuilding/.test(line))
+
+try {
+  // Judged senses on rows of the words the cases touch (and a spread of others), the same in every file.
+  const probe = await fullBuild(entries, [])
+  const annotations = read(probe, `SELECT o.paper_id, b.group_id, b.locator, o.sentence, o.start_cp, o.end_cp, o.entry_id, o.surface,
+      b.block_hash, o.entry_id || '#t1' AS sense_id
+    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.ambiguous = 0 AND (o.id % 37 = 0 OR o.entry_id IN ('w:school', 'w:board', 'w:feeling', 'w:edge', 'w:stock'))`)
+  assert(annotations.length > 50, `annotations: ${annotations.length}`)
+  const base = await fullBuild(entries, annotations)
+  const total = papers.size
+
+  // Nothing changed: nothing rebuilt.
+  {
+    const file = copyOf(base)
+    const run = await reconcile(file, entries)
+    assert.equal(run.indexed, 0, run.lines.join(' | '))
+    assert(!rebuiltLine(run.lines))
+  }
+
+  // Each case: build with the old entries, reconcile with the new ones, compare with a clean build of the new.
+  async function verifyCase(name, before, after, { expectRebuilt }) {
+    const file = before === entries ? copyOf(base) : await fullBuild(before, annotations)
+    const reference = after === entries ? base : await fullBuild(after, annotations)
+    const builtAt = indexedAt(file)
+    const senses = read(file, 'SELECT * FROM sense_annotation ORDER BY paper_id, group_id, locator, sentence, start_cp, entry_id')
+    await new Promise(resolve => setTimeout(resolve, 5))
+    const run = await reconcile(file, after)
+    const line = rebuiltLine(run.lines)
+    const rebuilt = [...indexedAt(file)].filter(([paperId, at]) => builtAt.get(paperId) !== at).map(([paperId]) => paperId)
+    assert(line, `${name}: ${run.lines.join(' | ')}`)
+    assert.equal(run.indexed, rebuilt.length, `${name}: ${line}`)
+    assert(rebuilt.length > 0 && rebuilt.length < total, `${name}: rebuilt ${rebuilt.length} of ${total}`)
+    for (const paperId of expectRebuilt) assert(rebuilt.includes(paperId), `${name}: ${paperId} rebuilt`)
+    assert.deepEqual(read(file, 'SELECT * FROM sense_annotation ORDER BY paper_id, group_id, locator, sentence, start_cp, entry_id'), senses,
+      `${name}: judged senses kept`)
+    assertSameIndex(file, reference, name)
+    console.log(`ok incremental ${name}: rebuilt ${rebuilt.length} of ${total} papers, every table equals a full rebuild`)
+    return { file, rebuilt }
+  }
+
+  // 1. New phrase entries (BUB-484's nine, with laughingstock(s) and cutting-edge among their forms).
+  const bub484 = ['w:boarding-pass', 'w:boarding-school', 'w:cutting-edge', 'w:drawing-room', 'w:laughing-stock', 'w:proving-ground',
+    'w:sinking-feeling', 'w:sounding-board', 'w:warring-states']
+  for (const id of bub484) assert(entries.has(id), id)
+  const withoutPhrases = edited(map => { for (const id of bub484) map.delete(id) })
+  await verifyCase('new phrase entries (BUB-484)', withoutPhrases, entries, { expectRebuilt: ['paper-mock-incremental-phrases'] })
+
+  // Words of the real papers, for the cases below.
+  const counts = read(base, `SELECT entry_id, COUNT(DISTINCT paper_id) AS papers FROM occurrence WHERE ambiguous = 0 AND entry_id NOT IN
+    (SELECT entry_id FROM entry WHERE kind = 'phrase') GROUP BY entry_id HAVING papers BETWEEN 2 AND ${Math.floor(total / 3)} ORDER BY papers DESC, entry_id`)
+  const papersOf = id => read(base, 'SELECT DISTINCT paper_id FROM occurrence WHERE entry_id = ?', id).map(row => row.paper_id)
+
+  // 2. A word's variants: one entry gains a form that is a stray word in a few papers, another loses a form it matched.
+  const stray = read(base, `SELECT fold, COUNT(DISTINCT paper_id) AS papers, MIN(paper_id) AS paper_id FROM stray_word
+    WHERE fold GLOB '[a-z][a-z][a-z][a-z]*' GROUP BY fold HAVING papers BETWEEN 1 AND 3 ORDER BY papers DESC, fold LIMIT 1`)[0]
+  const gainer = counts[0].entry_id
+  const loser = read(base, `SELECT o.entry_id, lower(o.surface) AS surface, MIN(o.paper_id) AS paper_id FROM occurrence o JOIN entry e
+    ON e.entry_id = o.entry_id WHERE e.kind <> 'phrase' AND o.ambiguous = 0 AND lower(o.surface) <> lower(e.headword)
+    AND o.entry_id <> ? GROUP BY o.entry_id, lower(o.surface) HAVING COUNT(DISTINCT o.paper_id) BETWEEN 1 AND 3
+    ORDER BY COUNT(DISTINCT o.paper_id) DESC, COUNT(*) DESC, 1, 2 LIMIT 1`, gainer)[0]
+  const variants = edited(map => {
+    map.get(gainer).variants.push(stray.fold)
+    const entry = map.get(loser.entry_id)
+    entry.variants = entry.variants.filter(form => form.toLowerCase() !== loser.surface)
+    entry.forms = entry.forms.filter(({ form }) => form.toLowerCase() !== loser.surface)
+  })
+  assert.notEqual(matcherVersionFor(variants), matcherVersionFor(entries))
+  await verifyCase(`variants (${gainer} + ${stray.fold}, ${loser.entry_id} - ${loser.surface})`, entries, variants,
+    { expectRebuilt: [stray.paper_id, loser.paper_id] })
+
+  // 3. A deleted entry.
+  const gone = counts.find(row => row.entry_id !== gainer && row.entry_id !== loser.entry_id).entry_id
+  const deleted = edited(map => map.delete(gone))
+  await verifyCase(`deleted entry ${gone}`, entries, deleted, { expectRebuilt: papersOf(gone) })
+
+  // 4. A phrase over two indexed words that already match on their own (the words' inPhrase and counts change in
+  // the papers that have it; their stats elsewhere must still equal a full rebuild).
+  const pair = read(base, `SELECT a.entry_id AS first, b.entry_id AS second, lower(a.surface) AS w1, lower(b.surface) AS w2,
+      COUNT(DISTINCT a.paper_id) AS papers, MIN(a.paper_id) AS paper_id
+    FROM occurrence a JOIN occurrence b ON b.paper_id = a.paper_id AND b.block_key = a.block_key AND b.sentence = a.sentence
+      AND b.start_cp = a.end_cp + 1 AND b.ambiguous = 0
+    JOIN entry ea ON ea.entry_id = a.entry_id AND ea.kind <> 'phrase' JOIN entry eb ON eb.entry_id = b.entry_id AND eb.kind <> 'phrase'
+    WHERE a.ambiguous = 0 AND length(a.surface) > 3 AND length(b.surface) > 3
+    GROUP BY 3, 4 HAVING papers BETWEEN 1 AND 3 ORDER BY papers DESC, 3, 4 LIMIT 1`)[0]
+  assert(pair, 'a pair of adjacent words')
+  const overlap = edited(map => map.set('w:incremental-overlap', { entryId: 'w:incremental-overlap', kind: 'phrase',
+    headword: `${pair.w1} ${pair.w2}`, variants: [], lists: [], yiwuLists: [], textbookLists: [], pattern: null, version: 1, forms: [] }))
+  const { file: overlapFile, rebuilt: overlapRebuilt } = await verifyCase(`phrase over two words (${pair.w1} ${pair.w2})`, entries, overlap,
+    { expectRebuilt: [pair.paper_id] })
+  assert(read(overlapFile, "SELECT 1 FROM occurrence WHERE entry_id = 'w:incremental-overlap'").length > 0, 'the new phrase matched')
+  // Stats of the two words changed (they appear in papers that were not rebuilt too, and still equal the full build).
+  const statsBefore = read(base, 'SELECT * FROM entry_stat WHERE entry_id IN (?, ?) ORDER BY 1, 2', pair.first, pair.second)
+  const statsAfter = read(overlapFile, 'SELECT * FROM entry_stat WHERE entry_id IN (?, ?) ORDER BY 1, 2', pair.first, pair.second)
+  assert(statsAfter.length === statsBefore.length, 'the words keep their stat rows')
+  assert(overlapRebuilt.length < total)
+
+  // Same text in two papers: a paper that copies a rebuilt paper's passage keeps its representative flags in step.
+  {
+    const copied = 'paper-mock-incremental-copy'
+    papers.set(copied, { ...structuredClone(papers.get('paper-mock-incremental-phrases')), paperId: copied, title: 'copy' })
+    const bank = new DatabaseSync(bankFile)
+    bank.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, ?, ?, 1)').run(copied, 'v1', `sha256:${copied}`, 'public')
+    bank.close()
+    const before = await fullBuild(withoutPhrases, annotations)
+    const reference = await fullBuild(entries, annotations)
+    const run = await reconcile(before, entries)
+    assert(rebuiltLine(run.lines), run.lines.join(' | '))
+    assertSameIndex(before, reference, 'same text in two papers')
+    const flags = read(before, `SELECT paper_id, rep_public, rep_all FROM occurrence WHERE entry_id = 'w:boarding-school' ORDER BY paper_id`)
+    assert.equal(new Set(flags.map(row => row.paper_id)).size, 2, 'both copies have the phrase')
+    assert.equal(flags.filter(row => row.rep_all === 1).length * 2, flags.length, 'one representative per place across the two copies')
+    papers.delete(copied)
+    const cleanup = new DatabaseSync(bankFile)
+    cleanup.prepare('DELETE FROM canonical_paper_publications WHERE paper_id = ?').run(copied)
+    cleanup.close()
+    console.log('ok incremental same text in two papers: representatives and every table equal a full rebuild')
+  }
+
+  // The one-time switch: a file built before match keys, with exactly these entries, keeps every paper.
+  async function legacyFile(withEntries) {
+    const file = newFile()
+    enable(file, annotations)
+    const index = openOtterIndex({ filePath: file })
+    const match = createIndexMatcher(withEntries)
+    const version = matcherVersionFor(withEntries)
+    index.syncEntries(withEntries)
+    for (const ref of read(bankFile, 'SELECT * FROM canonical_paper_publications WHERE is_current = 1')) {
+      indexPaper(index, await loadPaper(null, ref), { match, matcherVersion: version, recompute: false })
+    }
+    index.recomputeAllStats()
+    index.setMeta('matcher_version', version)
+    index.close()
+    assert.equal(read(file, 'SELECT COUNT(*) AS n FROM entry_match_key')[0].n, 0)
+    return file
+  }
+  {
+    const file = await legacyFile(entries)
+    const run = await reconcile(file, entries)
+    assert.equal(run.indexed, 0, `migration rebuilds nothing: ${run.lines.join(' | ')}`)
+    assert(run.lines.some(line => /match keys written for \d+ entries; \d+ papers kept, no rebuild/.test(line)), run.lines.join(' | '))
+    assert.deepEqual(read(file, 'SELECT DISTINCT matcher_version FROM paper_index').map(row => row.matcher_version), ['otter-match-3'])
+    assertSameIndex(file, base, 'migrated file')
+    console.log('ok incremental migration: a file built with the same entries gets its keys and keeps every paper')
+  }
+  // Without keys and built with other entries: a full rebuild, held while the switch is on.
+  {
+    const file = await legacyFile(withoutPhrases)
+    const held = await reconcile(file, entries, { QUESTION_BANK_OTTER_HOLD_FULL_REBUILD: '1' })
+    assert.equal(held.indexed, 0, held.lines.join(' | '))
+    assert(held.lines.some(line => /ALERT full rebuild held/.test(line)), held.lines.join(' | '))
+    assert(held.conditions.some(([key, value]) => key === 'otter-full-rebuild' && value?.text))
+    assert.match(read(file, "SELECT value FROM meta WHERE key = 'full_rebuild_reason'")[0].value, /no match keys/)
+    assert.equal(read(file, 'SELECT COUNT(*) AS n FROM entry_match_key')[0].n, 0, 'nothing written while held')
+    const run = await reconcile(file, entries)
+    assert.equal(run.indexed, total, run.lines.join(' | '))
+    assert(run.lines.some(line => /ALERT full rebuild of every paper: no match keys/.test(line)))
+    assertSameIndex(file, base, 'full rebuild after the hold')
+    console.log('ok incremental hold: a needed full rebuild only alerts while QUESTION_BANK_OTTER_HOLD_FULL_REBUILD is on')
+  }
+  // A new matching algorithm rebuilds every paper; a new listening input version only papers with transcripts.
+  {
+    const file = copyOf(base)
+    const db = new DatabaseSync(file)
+    db.prepare("UPDATE meta SET value = 'otter-match-2' WHERE key = 'match_algorithm'").run()
+    db.close()
+    const run = await reconcile(file, entries)
+    assert.equal(run.indexed, total, run.lines.join(' | '))
+    assert(run.lines.some(line => /ALERT full rebuild of every paper: matcher algorithm otter-match-2 -> otter-match-3/.test(line)))
+    assertSameIndex(file, base, 'algorithm change')
+  }
+  {
+    const file = copyOf(base)
+    const transcripts = read(file, "SELECT DISTINCT paper_id FROM block WHERE block_kind = 'transcript' ORDER BY 1").map(row => row.paper_id)
+    assert(transcripts.length > 0 && transcripts.length < total, `papers with transcripts: ${transcripts.length}`)
+    const db = new DatabaseSync(file)
+    db.prepare("UPDATE meta SET value = 'listening-input-0' WHERE key = 'listening_input_version'").run()
+    db.close()
+    const builtAt = indexedAt(file)
+    await new Promise(resolve => setTimeout(resolve, 5))
+    const run = await reconcile(file, entries)
+    const rebuilt = [...indexedAt(file)].filter(([paperId, at]) => builtAt.get(paperId) !== at).map(([paperId]) => paperId).sort()
+    assert.deepEqual(rebuilt, transcripts, run.lines.join(' | '))
+    assertSameIndex(file, base, 'listening input change')
+    console.log(`ok incremental versions: algorithm change rebuilds all ${total}, listening input change rebuilds the ${transcripts.length} with transcripts`)
+  }
+} finally {
+  rmSync(tmp, { recursive: true, force: true })
+}

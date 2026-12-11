@@ -173,7 +173,7 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
  * 每卷的当前键和可见性，对不上的这一轮不出、不缓存。
  */
 const SLICE_MS = 15
-const paperStateSql = `SELECT p.paper_id, p.version_name, p.publication_digest, p.matcher_version, p.visibility,
+const paperStateSql = `SELECT p.paper_id, p.version_name, p.publication_digest, p.indexed_at, p.visibility,
   (SELECT MAX(s.annotated_at) FROM sense_annotation s WHERE s.paper_id = p.paper_id) AS judged_at
   FROM paper_index p WHERE p.status = 'indexed'`
 
@@ -181,7 +181,8 @@ export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60
   pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
-  const keyOf = paper => [paper.version_name, paper.publication_digest, paper.matcher_version, paper.judged_at,
+  // indexed_at: a rebuild of this paper alone (an entry change reaches only some papers) still renews its key.
+  const keyOf = paper => [paper.version_name, paper.publication_digest, paper.indexed_at, paper.judged_at,
     lexicon?.version, DIFFICULTY_BANDS.version, minTokens].join('|')
   const statement = db.prepare(paperStateSql)
   let computed = 0

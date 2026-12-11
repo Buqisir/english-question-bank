@@ -108,8 +108,9 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ## 6. 表（SQLite，表设计不用 SQLite 特有功能，以后可原样搬 Postgres）
 
-- `meta(key PK, value)`：`schema_version`（当前 `otter-index-v2`；版本不符时只读打开返回 ready=false 的空索引）、`index_enabled`、`matcher_version`
-- `paper_index(paper_id PK, version_name, publication_digest, visibility, tier, year, title, short_title, matcher_version, indexed_at, status, error)`
+- `meta(key PK, value)`：`schema_version`（当前 `otter-index-v2`；版本不符时只读打开返回 ready=false 的空索引）、`index_enabled`、`matcher_version`（整套词条的摘要，只用来判断 entry 表要不要同步）、`match_algorithm`（建库时的匹配算法版本）、`listening_input_version`、`full_rebuild_reason`（最近一次需要全量的原因，见 §8.1）
+- `paper_index(paper_id PK, version_name, publication_digest, visibility, tier, year, title, short_title, matcher_version, indexed_at, status, error)`：`matcher_version` 只存匹配算法版本（`OTTER_MATCHER_VERSION`），词条改动不改它；**按卷做缓存键请用 `indexed_at`**（这份卷每次重建都会更新），不要用 `matcher_version`。
+- `entry_match_key(entry_id PK, fp, keys_json)`：每个参与匹配的词条（课标/教材单词、短语）和 shared-forms 每个词形一行，存匹配投影的哈希和它的词元键，只给增量重建用（§8.1）。
 - `block(paper_id, block_key, group_id, group_type, block_kind, paragraph_id, question_id, option_label, is_correct, text, block_hash, PK(paper_id, block_key))`
 - `entry(entry_id PK, kind, headword, lists_json, out_of_syllabus, data_version)`：从 git 词条同步的匹配用元数据（看板按 kind、headword 用）
 - `occurrence(id PK, paper_id, block_key, sentence, sentence_start, start, end, surface, entry_id, sense_id, sense_source, role, ambiguous, candidate_group, parts_json)`；索引 `(entry_id, paper_id)`、`(paper_id)`
@@ -145,12 +146,25 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 ## 8. 写入时机与上线
 
 - 服务进程只读 otter.sqlite：写库的只有常驻写入线程（`otterWriterWorker.mjs`，代码在 `otterWriter.mjs`），对账、判义写回、WAL checkpoint 都在那里跑，读题库用它自己的只读连接，和主线程同一套模块（`otterPublications.mjs`）。主线程启动时 `forbidMainThreadOtterWrites()`，之后主线程以写方式打开 otter.sqlite 直接报错。读函数在主线程的只读连接上，签名不变。写入线程崩溃：进行中的请求回 503，按 1 s、5 s、30 s、30 s、30 s 重启并重新对账（没提交的事务 SQLite 自动丢弃，结果和干净重建一致）；第 5 次连续崩溃后不再重启，读照常、写回 503，告警看板出现 `component:otter-writer`。关停时写入线程在下一步停下、回滚未提交的卷，主线程最多等 10 s。
-- 对账（`otterService.mjs` 发号、写入线程执行）：发布、软发布、返修新版本、回滚后（afterPublish）几秒内对账，另外每 5 分钟对账一次（撤回等不走 afterPublish 的变化也在 5 分钟内跟上）。新卷、换版本、换可见范围、匹配规则或词条形态变了的卷整份重建；不再是当前发布的卷删除；按受影响词条增量重算。一次只建一份卷，卷与卷之间停 300 ms。失败只记日志和 `paper_index.status='failed'`，不影响发布。
+- 对账（`otterService.mjs` 发号、写入线程执行）：发布、软发布、返修新版本、回滚后（afterPublish）几秒内对账，另外每 5 分钟对账一次（撤回等不走 afterPublish 的变化也在 5 分钟内跟上）。新卷、换版本、换可见范围的卷整份重建；词条形态变了只重建受影响的卷，匹配算法版本变了才全部重建（§8.1）；不再是当前发布的卷删除；按受影响词条增量重算。一次只建一份卷，卷与卷之间停 300 ms。失败只记日志和 `paper_index.status='failed'`，不影响发布。
 - 文件不存在或 `index_enabled` 不是 1 时什么都不做，读函数返回空（`ready=false`）。
 - 命令行工具（补录脚本）直接用 `createOtterWriter` 写库，不经过服务；所有写连接 busy_timeout 5 s，和服务的写入线程抢锁时最多等 5 s，等不到报 SQLITE_BUSY 退出、重跑。
 - 旧卷补录：`scripts/paper-dictionary/otter-index/backfill.mjs`，演练 `--out <临时文件>`（不启用），正式 `--enable`（生产库写入，要 Owner 单独授权）。git 里已判义的 33.4 万行迁成 `sense_annotation`（source=legacy）。
 - 本地开发：`node scripts/paper-dictionary/otter-index/build-local.mjs --out <文件>` 用仓库里的样卷造库。
-- 环境变量：`QUESTION_BANK_OTTER_INDEX_PATH`（库路径），`QUESTION_BANK_OTTER_INDEX_ENABLED=0`（关掉服务端对账和读，不起写入线程；写入线程出问题时的退路，改它是生产配置变更，要 Owner 点头）。
+- 环境变量：`QUESTION_BANK_OTTER_INDEX_PATH`（库路径），`QUESTION_BANK_OTTER_INDEX_ENABLED=0`（关掉服务端对账和读，不起写入线程；写入线程出问题时的退路，改它是生产配置变更，要 Owner 点头），`QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=1`（需要全量重建时只告警、不跑，见 §8.1）。
+
+### 8.1 词条改动的增量重建
+
+**改 `otter-data` 的词条形态（headword、variants、forms、短语 pattern、单词进出 3000/3100 或教材表、shared-forms.json）会触发受影响卷的重建。** 推这类提交前先告诉「搭好獭獭词典存储和自动进词」线程，由它定上线时机。只改释义、例句、relatedPhrases、lists 里不影响收录的部分，不触发重建（entry 表照常同步）。
+
+- 受影响的卷：写入线程启动后算出每个词条的匹配投影（`matchKeysFor`），和 `entry_match_key` 里的旧投影比。新增、删除、短语改动、单词改 headword 时，取新旧词元集合的并集；单词只增删词形时，只取增删的那几个词形。然后分片扫 `block.text`，用匹配器自己的切词和折叠：单词词形命中任一词元、短语的字面词元全在，这份卷就算受影响。结果是匹配器真实结果的超集（旧行一定有它的词元在原文里），不建倒排表。288 卷合成库全扫约 0.95 s，单片最长 4.2 ms（写入线程里）。
+- 重建：受影响卷的 `paper_index.matcher_version` 置成 `stale`，和新的 `entry_match_key` 在同一个事务里写。之后照常逐卷重建，切片、卷间歇、中途 checkpoint、统计 dirty 重算全部沿用。同一段文字的其他卷、没重建的卷里别的词条（如新增 boarding school 后 school 的计数），由受影响词条的统计重算一起更新。
+- 判义：`sense_annotation` 按锚点存，重建时按锚点和 blockHash 套回，位置没变的判义原样保留，senseSource 不变。
+- 扫描只对开始时那一版词条投影有效。词条文件只随部署变，部署会重启进程，所以中途新发的卷本来就用同一版词条建，不用再扫。
+- 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。设了 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=1` 时只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建。
+- 一次性迁移：没有 key 表、但 meta 的 `matcher_version` 正好等于当前词条摘要时，直接写 key 表，并把各卷的 matcher_version 改成算法版本，不重建，日志 `match keys written for N entries; M papers kept, no rebuild`。
+- 听力原文切句的输入版本 `OTTER_LISTENING_INPUT_VERSION`（BUB-478 这类改动）加一时，只重建有 `block_kind='transcript'` 块的卷。meta 里还没有这个值的库，直接记下当前版本，不重建。
+- 测试：`scripts/verify-otter-incremental.mjs` 用仓库里的真实样卷，覆盖新增短语、改变体、删词条、短语压在单词上、同文两卷、迁移、暂停开关、算法版本和听力版本。每种情况都和按新词条全量重建的结果逐表逐行比对。
 
 ### 7.4 近邻判义复核（review-2）
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。

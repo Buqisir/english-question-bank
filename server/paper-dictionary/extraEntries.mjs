@@ -73,6 +73,8 @@ const drain = steps => {
 // 每个事务写这么多行（或这么多个词形），之间 yield：服务端在两步之间把事件循环让出去。
 const STEP_ROWS = 500
 const STEP_FOLDS = 200
+// Longest a step of the lemma fill keeps its transaction (and the writer thread) before yielding.
+const STEP_MS = 5
 
 // 文件版本变了才重写（一次约一万条）；别的来源（以后 Agent 补的词条）不动。
 export function syncExtraEntries(index, doc) {
@@ -130,12 +132,15 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
     for (;;) {
       const folds = next.all(cursor, STEP_FOLDS).map(row => row.fold)
       if (!folds.length) break
-      cursor = folds.at(-1)
+      // A step also ends at STEP_MS (a cold disk made one 200-form step hold the writer thread for 604 ms).
       filled += inTransaction(db, () => {
         let changes = 0
+        const started = performance.now()
         for (const fold of folds) {
           const lemma = lemmatize(fold) || null
           changes += Number(rewrite.run(lemma, fold, lemma).changes)
+          cursor = fold
+          if (performance.now() - started >= STEP_MS) break
         }
         index.setMeta('stray_relemma_cursor', prefix + cursor)
         return changes
@@ -153,9 +158,9 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
   const missing = index.meta('stray_lemmas_missing')
   if (missing === '0') return { filled }
   const folds = []
-  if (missing === '1') {
-    folds.push(...db.prepare('SELECT DISTINCT fold FROM stray_word WHERE lemma IS NULL LIMIT ?').all(limit).map(row => row.fold))
-  } else {
+  // Walked in pages of the fold index whatever the mark says: the one query for missing lemmas scans the whole
+  // table at once (no index on lemma).
+  {
     const batch = db.prepare('SELECT fold, lemma FROM stray_word WHERE fold > ? ORDER BY fold, lemma IS NULL DESC LIMIT 2000')
     let after = ''
     for (;;) {
@@ -173,12 +178,15 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
   }
   const update = db.prepare('UPDATE stray_word SET lemma = ? WHERE fold = ? AND lemma IS NULL')
   const chosen = [...new Set(folds)].slice(0, limit)
-  for (let at = 0; at < chosen.length; at += STEP_FOLDS) {
+  for (let at = 0; at < chosen.length;) {
     filled += inTransaction(db, () => {
       let changes = 0
+      const started = performance.now()
       for (const fold of chosen.slice(at, at + STEP_FOLDS)) {
         const lemma = lemmatize(fold)
         if (lemma) changes += Number(update.run(lemma, fold).changes)
+        at++
+        if (performance.now() - started >= STEP_MS) break
       }
       return changes
     })
