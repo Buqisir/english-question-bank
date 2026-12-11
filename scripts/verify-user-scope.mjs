@@ -196,6 +196,7 @@ function envFor(fixture, port) {
     QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS: '0',
     // BUB-487: the full list builds in slices; yield at every step so requests interleave.
     QUESTION_BANK_QUESTION_GROUPS_SLICE_MS: '0',
+    QUESTION_BANK_SQLITE_JOURNAL: 'wal', // slices only run on a WAL bank, as in production
   }
 }
 

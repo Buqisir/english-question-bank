@@ -104,6 +104,16 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
   // The same scan, yielding after each paper directory (BUB-487: the full question-group
   // list builds in slices). An invalidate() during the scan keeps its result out of the cache.
   function* getByGroupIdSteps() {
+    // A publish during the scan starts it over (at most twice), still in steps, so the
+    // next synchronous getByGroupId() does not rescan every paper in one go.
+    for (let attempt = 0; ; attempt++) {
+      const started = generation
+      const result = yield* scanSteps()
+      if (generation === started || attempt === 2) return result
+    }
+  }
+
+  function* scanSteps() {
     if (availabilityByGroupIdCache) {
       return availabilityByGroupIdCache
     }

@@ -31,6 +31,7 @@ export function createQuestionGroupListCache({ files, maxEntries = 2 }) {
 
   const building = new Map()
   let generation = 0
+  let builds = 0
 
   /**
    * compute is async (the API builds in slices). One build per key at a time: a read
@@ -45,12 +46,14 @@ export function createQuestionGroupListCache({ files, maxEntries = 2 }) {
     const running = building.get(key)
     if (running && running.token === token) return { ...(await running.promise), hit: false, built: false }
     const started = generation
+    const sequence = ++builds
     const promise = (async () => {
       const { value, meta = null } = await compute()
-      // A clear() during the build (a publish) means the result may already be out of date.
-      if (generation === started) {
+      // A clear() during the build (a publish) means the result may already be out of date;
+      // a build that started later and finished first already holds the newer state.
+      if (generation === started && !(entries.get(key)?.sequence > sequence)) {
         entries.delete(key)
-        entries.set(key, { token, value, meta })
+        entries.set(key, { token, value, meta, sequence })
         while (entries.size > maxEntries) entries.delete(entries.keys().next().value)
       }
       return { value, meta }

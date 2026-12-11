@@ -1757,9 +1757,12 @@ function* questionGroupCardSteps(db, workset, whereClause, params, draftContext)
   }
   const visibleRows = rows.filter(row => !workset.hidden(row.id))
 
+  // Without a publication request, ownership is the offline scan of every paper per call:
+  // project in one piece there.
+  const chunk = hasPublicationRequest() ? QUESTION_GROUP_STEP_ROWS : Math.max(visibleRows.length, 1)
   const cards = []
-  for (let start = 0; start < visibleRows.length || start === 0; start += QUESTION_GROUP_STEP_ROWS) {
-    cards.push(...projectQuestionGroupCards(db, workset, visibleRows.slice(start, start + QUESTION_GROUP_STEP_ROWS),
+  for (let start = 0; start < visibleRows.length || start === 0; start += chunk) {
+    cards.push(...projectQuestionGroupCards(db, workset, visibleRows.slice(start, start + chunk),
       draftContext, { scoped: Boolean(whereClause) }))
     yield
   }
@@ -1791,6 +1794,7 @@ function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_
   const available = new Map()
   const catalog = yield* canonicalPaperCatalogSteps({ db, rootDir: paperAssetsDir, paperId, evidence })
   for (const paper of catalog) {
+    if (includeAssetOnly) yield
     for (const id of paper.groupIds) {
       if (includeAssetOnly && !byId.has(id)) {
         const card = buildPaperAssetQuestionGroupCard(
@@ -1857,7 +1861,8 @@ function scheduleQuestionGroupListPrewarm(delayMs = QUESTION_GROUP_PREWARM_QUIET
       try {
         const { hit } = await withPublicationReader(actor, () => openDatabase({ readOnly: true }), response,
           () => readCachedQuestionGroupList(stats))
-        report[name] = hit ? 'hit' : { ms: Math.round(performance.now() - started), maxSliceMs: Math.round(stats.maxSliceMs ?? 0), slices: stats.slices ?? 0 }
+        report[name] = hit ? 'hit' : { ms: Math.round(performance.now() - started), maxSliceMs: Math.round(stats.maxSliceMs ?? 0),
+          slices: stats.slices ?? 0, ...(stats.unsliced && { unsliced: 'journal_mode is not wal' }) }
       } catch (error) {
         report[name] = `failed: ${error?.message || error}`
       }
@@ -1921,6 +1926,15 @@ async function buildFullQuestionGroupListSliced(stats = {}) {
   stats.slices = 0
   stats.maxSliceMs = 0
   try {
+    // The read transaction stays open across yields. Under a rollback journal that
+    // shared lock would make this process's own bank writes fail (busy_timeout=0), so
+    // only a WAL bank builds in slices.
+    if (db.prepare('PRAGMA journal_mode').get()?.journal_mode !== 'wal') {
+      stats.slices = 1
+      stats.unsliced = true
+      return withQuestionGroupWorkset(db, workset =>
+        drainSteps(questionGroupListSteps(db, workset, EMPTY_DRAFT_CONTEXT, questionGroupListWhere({}))))
+    }
     return await withBankPublicationSnapshotAsync(db, async snapshot => {
       let sliceStarted = performance.now()
       const workset = makeGroupWorkset(db, snapshot?.reader)
