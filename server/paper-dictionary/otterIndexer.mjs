@@ -181,7 +181,8 @@ export function indexPaper(index, paper, { match, matcherVersion, lemmatize = nu
 // For the service: matching yields to the event loop (pause() between slices); the write is one synchronous
 // transaction after the last slice, never open across a pause. If the paper changed while it was being matched
 // (stillCurrent() false: new version, withdrawn, other visibility), nothing is written and null comes back.
-export async function indexPaperSliced(index, paper, { match, matcherVersion, lemmatize = null, recompute = false, pause, sliceMs = 5,
+export async function indexPaperSliced(index, paper, { match, matcherVersion, lemmatize = null, recompute = false,
+  pause = () => new Promise(resolve => setImmediate(resolve)), sliceMs = 5,
   stillCurrent = () => true }) {
   const meta = paperIndexMeta(paper, matcherVersion)
   try {
