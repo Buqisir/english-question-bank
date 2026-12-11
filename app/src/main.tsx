@@ -117,6 +117,21 @@ async function bootstrap() {
     return
   }
 
+  // 听句填词（BUB-483）：学生扫码页不登录；课堂播放页要登录，不挂整站外壳，投屏只放这一块。
+  if (params.get('view') === 'listening-dictation') {
+    root.render(<main className="public-vocabulary-boot" role="status"><div>正在打开听写单</div></main>)
+    const { PublicListeningDictationPage } = await import('./features/listening-dictation/PublicListeningDictationPage.tsx')
+    root.render(<StrictMode><PublicListeningDictationPage code={params.get('code') ?? ''} /></StrictMode>)
+    return
+  }
+  if (params.get('view') === 'listening-dictation-play') {
+    const [{ ListeningDictationPlayPage }, { AuthGate }] = await Promise.all([
+      import('./features/listening-dictation/ListeningDictationPlayPage.tsx'), import('./auth/AuthGate.tsx'),
+    ])
+    root.render(<StrictMode><AuthGate><ListeningDictationPlayPage id={params.get('id') ?? ''} /></AuthGate></StrictMode>)
+    return
+  }
+
   if (publicVocabularyDictationRequest) {
     const bootStartedAt = performance.now()
     // 灰块一呼一吸一圈的长度读 tokens.css 的 --wait-breathe-cycle（和 waiting.css .eqb-skeleton 同一个变量，等待第六轮收成 token）。
