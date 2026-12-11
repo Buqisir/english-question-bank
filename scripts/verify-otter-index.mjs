@@ -677,6 +677,8 @@ async function verifyWriterWorker() {
   await reference.stop()
   const liveFile = path.join(root, 'live.sqlite')
   enable(liveFile)
+  const lifetimeFile = path.join(root, 'lifetime.sqlite')
+  enable(lifetimeFile)
 
   // From here on this thread only reads, as in the server.
   forbidMainThreadOtterWrites()
@@ -786,5 +788,27 @@ async function verifyWriterWorker() {
   await assert.rejects(fragile.index.writeSenseAnnotations([], { source: 'agent' }), error => error.code === 'OTTER_WRITER_DOWN' && error.status === 503)
   await fragile.stop()
   assert(!healthConditions().some(item => item.key === 'otter-writer'), 'stopping clears the condition')
-  console.log('ok otter writer worker: crash mid-reconcile equals a clean build, publish/sense/withdraw flow, stop, cap, deadline, restart cap')
+
+  // A script that only imports api.mjs (which starts the service) must still exit on its own; a reply that is
+  // awaited keeps the process up until it comes.
+  // A file, not --eval: the worker inherits execArgv, and --input-type breaks its own entry point.
+  const childFile = path.join(root, 'lifetime-child.mjs')
+  writeFileSync(childFile, `
+    const { createOtterIndexService } = await import(${JSON.stringify(new URL('../server/paper-dictionary/otterService.mjs', import.meta.url).href)})
+    const service = createOtterIndexService(${JSON.stringify({ rootDir: root, paperAssetsDir: root, bankDbPath: bankFile,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: lifetimeFile }, loadPaperModule, quietWorker: true })})
+    service.start()
+    if (process.argv[2] === 'await') {
+      const result = await service.reconcile().then(value => 'indexed ' + value.indexed, error => 'failed ' + error.message)
+      console.log('settled', result)
+    } else {
+      console.log('running', service.writerState().running)
+    }
+  `)
+  const child = mode => execFileSync(process.execPath, [childFile, mode], { encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'ignore'] })
+  const started = Date.now()
+  assert.match(child('start'), /^running true$/m, 'the worker was up')
+  assert(Date.now() - started < 30_000, 'a started service does not hold the process open')
+  assert.match(child('await'), /^settled /m, 'an awaited reconcile keeps the process up until its reply')
+  console.log('ok otter writer worker: crash mid-reconcile equals a clean build, publish/sense/withdraw flow, stop, cap, deadline, restart cap, process lifetime')
 }

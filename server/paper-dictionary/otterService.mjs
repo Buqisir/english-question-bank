@@ -61,6 +61,13 @@ export function createOtterIndexService({
       pending.delete(id)
     }
   }
+  // The worker keeps the process alive only while a reply is awaited: a script that imports api.mjs
+  // for its helpers must still exit, and the HTTP server keeps the service process up on its own.
+  function holdWhilePending() {
+    if (!worker) return
+    if (pending.size > 0) worker.ref()
+    else worker.unref()
+  }
   function spawn() {
     const spawned = new Worker(new URL('./otterWriterWorker.mjs', import.meta.url), {
       workerData: { rootDir, bankDbPath, paperAssetsDir, env: { ...env }, options: { ...writerOptions, ...(entries ? { entries } : {}) },
@@ -76,6 +83,7 @@ export function createOtterIndexService({
         if (!request) return
         pending.delete(message.id)
         clearTimeout(request.timer)
+        holdWhilePending()
         if (message.ok) {
           noteGeneration(message.value?.generation)
           request.resolve(message.value)
@@ -83,6 +91,8 @@ export function createOtterIndexService({
       }
     })
     spawned.on('error', error => logger.warn?.(`[otter-writer] worker error: ${error.stack ?? error.message}`))
+    // After the listeners: adding a 'message' listener refs the port again.
+    spawned.unref()
     spawned.on('exit', code => {
       if (worker !== spawned) return
       worker = null
@@ -146,10 +156,12 @@ export function createOtterIndexService({
       if (op === 'writeSenseAnnotations' && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs }]
       const timer = Number.isFinite(timeoutMs) ? setTimeout(() => {
         pending.delete(id)
+        holdWhilePending()
         // The write may still commit after this: sense writes are upserts, a retry is safe.
         reject(writerError(`otter writer did not answer ${op} in ${timeoutMs} ms`, 'OTTER_WRITER_TIMEOUT'))
       }, timeoutMs) : null
       pending.set(id, { resolve, reject, timer })
+      holdWhilePending()
       worker.postMessage({ id, op, args })
     })
   }
