@@ -19,6 +19,7 @@ const appModules = path.join(rootDir, 'app/node_modules')
 const { validateDeckRecipe, revealSteps, generatedElementId, parseGeneratedElementId, DECK_CANVAS, DECK_LIMITS, missingAnswerElements } = await import('../shared/deck/recipe.mjs')
 const { deckSourceFromPaper, deckProseResolver } = await import('../shared/deck/source.mjs')
 const { deckGroupKind } = await import('../shared/deck/groupKind.mjs')
+const { passagePlace: companionPassagePlace } = await import('../server/exports/companion-analysis/reading.mjs')
 const { deckPageKindOptions, generateDeckRecipe, generatePagesOfKind, generateDeckPage, regenerateDeckPage, createTextPage, createBlankPage, DECK_DECORATION_ROLES } = await import('../shared/deck/generate.mjs')
 const { exportDeckPptx, addClickReveal, slideShapes, matchRevealShapes } = await import('../shared/deck/export.mjs')
 // 导出库从 app/node_modules 直接按文件取（包是纯 ESM 且 exports 不含 require 条件；shared/deck 本身不 import 它们）。
@@ -160,7 +161,7 @@ const answerHtml = readingRecipe.pages.find(page => page.kind === 'question').sl
 check('中英混排：中文讲解里的英文词和数字单独用 Times', /<span style="font-family: Times New Roman;">[^<]*it[^<]*<\/span>/u.test(answerHtml), answerHtml.slice(0, 300))
 
 // 讲评文字里的段落记号：换成「第 N 段」「第 N 段首句」，不漏到页上。
-const prose = deckProseResolver([{ id: 'p1', no: 1, text: 'One. Two. Three.' }, { id: 'p2', no: 2, text: 'Alone here.' }])
+const prose = deckProseResolver([{ id: 'p1', place: '第 1 段', text: 'One. Two. Three.' }, { id: 'p2', place: '第 2 段', text: 'Alone here.' }])
 check('段落记号：[[id]] → 第 N 段，[[id|词]] → 第 N 段 + 首句/末句/第 M 句，认不出写「原文」，残留括号去掉',
   prose('见[[p1]]和[[p1|One]]、[[p1|Two]]、[[p1|Three]]，[[p2|Alone]]，[[px]]，[[a b]]') === '见第 1 段和第 1 段首句、第 1 段第 2 句、第 1 段末句，第 2 段，原文，a b',
   prose('见[[p1]]和[[p1|One]]、[[p1|Two]]、[[p1|Three]]，[[p2|Alone]]，[[px]]，[[a b]]'))
@@ -171,6 +172,22 @@ const tokenSource = deckSourceFromPaper({ asset, groupId: READING, readingAnalys
 const tokenPages = generateDeckRecipe(tokenSource, ['question']).pages
 check('段落记号：讲评里的记号不会出现在生成页和备注上', tokenSource.questions[0].focus.startsWith('回到第 1 段')
   && tokenPages.every(page => !/\[\[|\]\]/u.test(JSON.stringify(page.slide.elements) + page.notes)), tokenSource.questions[0].focus)
+
+// 段落位置和讲评册一致：阅读 A 首段是标题，不算段（讲评册 passagePlace 写「第 2 段」的，课件也写「第 2 段」）。
+{
+  const readingA = deckSourceFromPaper({ asset, groupId: 'group-zj-2024-jan-reading-a', paperTitle: '2024 年 1 月浙江卷', readingAnalysis })
+  const groupA = asset.content.groups['group-zj-2024-jan-reading-a']
+  const booklet = groupA.passage.paragraphs.map(paragraph => companionPassagePlace(groupA, paragraph.paragraphId))
+  const recipeA = generateDeckRecipe(readingA, ['passage', 'question', 'structure'], { qrImage: QR_IMAGE })
+  const firstPassage = recipeA.pages.find(page => page.kind === 'passage').slide.elements.find(element => roleOf(element.id) === 'passage').content
+  const evidencePlaces = readingA.questions.flatMap(question => question.evidence.map(entry => entry.place))
+  check('段落位置：和讲评册同一套（阅读 A 首段是标题，不编号；依据的段号和讲评册一致）',
+    booklet[0] === '标题' && readingA.paragraphs.map(paragraph => paragraph.place).join('|') === booklet.join('|')
+    && evidencePlaces.length > 0 && evidencePlaces.every(place => booklet.includes(place))
+    && !/^<p[^>]*><span[^>]*><strong>1<\/strong>/u.test(firstPassage)
+    && recipeA.pages.every(page => !page.slide.elements.some(element => /第 7 段/u.test(element.content ?? ''))),
+    `${readingA.paragraphs.map(paragraph => paragraph.place).join('|')} / ${booklet.join('|')}`)
+}
 
 // 原卷划线：调用方给了规范卷投影（canonicalGroup）时画出来；对不上原文时当没有。
 const paragraph1 = reading.paragraphs[0]

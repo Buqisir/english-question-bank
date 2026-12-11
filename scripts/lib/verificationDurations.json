@@ -317,5 +317,7 @@
   "server/paper-import/sourceReferenceFigureFiles.test.mjs": 3.2,
   "server/question-bank/questionGroupListCache.test.mjs": 0.1,
   "server/question-bank/questionGroupOrder.test.mjs": 0.1,
-  "shared/import-storage/reviewFileRegistry.test.mjs": 0
+  "shared/import-storage/reviewFileRegistry.test.mjs": 0,
+  "scripts/verify-deck-browser.mjs": 90,
+  "scripts/verify-deck.mjs": 2
 }
