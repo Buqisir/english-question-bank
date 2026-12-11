@@ -1,6 +1,8 @@
 /* 出处行（SourceLine.tsx）。颜色、间距、字号只用 tokens.css 的变量。 */
 .eqb-source-lines {
   display: grid;
+  /* 摆法按列表自己的宽度定（词条页、侧栏、抽屉宽度各不同），不按屏幕宽度。 */
+  container: eqb-source-lines / inline-size;
   /* 出处列最多占四成，长卷名换行，句子那列不被挤窄。 */
   grid-template-columns: minmax(0, 1fr) fit-content(40%);
   column-gap: var(--eqb-space-3);
@@ -64,17 +66,17 @@
 }
 
 /* 不超出自己那一列：靠右对齐时内容比列宽会往左溢出、压到句子上（Owner 2026-12-10 截图），这里限住宽度，让卷名去截断。 */
-.eqb-source-line-source { flex-wrap: nowrap; min-width: 0; max-width: 100%; }
+.eqb-source-line-source { flex-wrap: nowrap; max-width: 100%; }
 .eqb-source-line-source .eqb-button { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 /* 卷名长时一行截断（悬停看全名），后面的「本篇 N 处」等操作留在同一行，行和行对齐（规划线程验收 2026-12-10）。 */
-.eqb-source-line-source a.eqb-button { min-width: 0; flex: 0 1 auto; }
+/* 卷名至少留出「2022 新高考 I 卷」这么宽，再窄就看不出是哪份卷（规划线程 2026-12-10）。 */
+.eqb-source-line-source a.eqb-button { min-width: 9em; max-width: 16em; flex: 0 1 auto; }
 .eqb-source-line-source a.eqb-button .eqb-button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eqb-source-line-source > :not(a) { flex: none; }
 
-/* 窄屏：一句一张卡，整句换行，出处排在句子下面。 */
-@media (max-width: 640px) {
-  .eqb-source-lines { grid-template-columns: minmax(0, 1fr); }
-  .eqb-source-line, .eqb-source-lines > .eqb-source-line { grid-template-columns: minmax(0, 1fr); gap: var(--eqb-space-1); }
+/* 窄：一句一张卡，整句换行，出处排在句子下面。手机和窄栏（出处一行放不下卷名和操作）都这样。 */
+@container eqb-source-lines (max-width: 680px) {
+  .eqb-source-lines > .eqb-source-line { grid-template-columns: minmax(0, 1fr); gap: var(--eqb-space-1); }
   .eqb-source-line[data-layout] .eqb-source-line-text { display: block; white-space: normal; }
   .eqb-source-line[data-layout] .eqb-source-line-before { display: inline; mask-image: none; }
   .eqb-source-line[data-layout] .eqb-source-line-after { mask-image: none; }
