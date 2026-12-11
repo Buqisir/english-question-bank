@@ -157,7 +157,14 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
   try {
     await page.goto(`http://127.0.0.1:${port}/`)
     await page.waitForFunction(() => window.__ready && document.querySelectorAll('[data-page]').length > 0, null, { timeout: 60000 })
-    await page.waitForTimeout(800)
+    // 不用固定毫秒等待（CI 慢机器上会偶发失败）：一律等条件成立，等不到就让后面的检查带着现场报错。
+    const until = (condition, arg, timeout = 15000) => page.waitForFunction(condition, arg, { timeout, polling: 50 }).then(() => true, () => false)
+    // 每页都画出了元素、字体加载完，再量溢出。
+    await until(async () => {
+      await document.fonts.ready
+      return [...document.querySelectorAll('[data-page]')].every(pageEl => pageEl.querySelector('[class*="base-element-"]'))
+        && document.querySelector('#editor [class*="base-element-"]') !== null
+    }, null, 60000)
 
     // 生成页：文字不溢出。
     const overflow = await page.evaluate(() => [...document.querySelectorAll('[data-page]')].flatMap((pageEl, index) => {
@@ -188,14 +195,15 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     check(`${label}：藏答案时答案框和依据不画`, await page.locator(`#editor ${domId('g:answer:1')}`).count() === 0
       && await page.locator(`#editor ${domId('g:evidence:1')}`).count() === 0 && await page.locator(`#editor ${domId('g:title:1')}`).count() === 1)
     await page.evaluate(() => window.__setHide(false))
-    await page.waitForTimeout(200)
+    await until(([selector]) => document.querySelector(selector) !== null, [`#editor ${domId('g:answer:1')}`])
     check(`${label}：显示答案后答案框出来`, await page.locator(`#editor ${domId('g:answer:1')}`).count() === 1)
 
     // 点选带冒号 id 的元素：工具条锚在它上面（不锚到缩略图里同 id 的元素）。
     for (const id of ['g:answer:1', 'u:teacher01']) {
       const box = await boxOf(id)
       await page.mouse.click(box.x + 3, box.y + box.height / 2)
-      await page.waitForTimeout(300)
+      await until(([wanted]) => JSON.stringify(window.__selection()).includes(wanted)
+        && [...document.querySelectorAll('[role="toolbar"]')].some(el => el.getBoundingClientRect().width > 0), [id])
       const selected = await page.evaluate(() => JSON.stringify(window.__selection()))
       const toolbar = await page.evaluate(() => {
         const candidates = [...document.querySelectorAll('[role="toolbar"]')].filter(el => el.getBoundingClientRect().width > 0)
@@ -209,14 +217,19 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     const before = await page.evaluate(() => window.__slide().elements.map(element => element.id))
     // 选中元素（不进文字编辑）再按 Ctrl+C、Ctrl+V：编辑器先写系统剪贴板，没权限时用页内剪贴板。
     const teacher = await boxOf('u:teacher01')
-    await page.mouse.click(teacher.x + teacher.width / 2, teacher.y + teacher.height / 2)
-    await page.keyboard.press('Escape')
-    await page.waitForTimeout(150)
     const mod = process.platform === 'darwin' ? 'Meta' : 'Control'
-    await page.keyboard.press(`${mod}+c`)
-    await page.waitForTimeout(150)
-    await page.keyboard.press(`${mod}+v`)
-    await page.waitForTimeout(400)
+    // 复制是异步写系统剪贴板（WebKit 慢机器上偶尔没接住按键）：贴不上就从选中开始整套再做一次，最多 3 次；
+    // 每步都等条件，不用固定等待。贴上一个就停，下面照样要求只多出一个。
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await page.mouse.click(teacher.x + teacher.width / 2, teacher.y + teacher.height / 2)
+      await page.keyboard.press('Escape')
+      // 选中着老师的框、没有在改字。
+      await until(() => JSON.stringify(window.__selection()).includes('u:teacher01') && !document.activeElement?.isContentEditable)
+      await page.keyboard.press(`${mod}+c`)
+      await page.keyboard.press(`${mod}+v`)
+      if (await until(([count]) => window.__slide().elements.length > count, [before.length], 4000)) break
+      if (attempt === 0) console.log(`  （${label}：第一次复制粘贴没贴上，activeElement=${await page.evaluate(() => document.activeElement?.tagName + '.' + document.activeElement?.className)}）`)
+    }
     const after = await page.evaluate(() => window.__slide().elements.map(element => element.id))
     const added = after.filter(id => !before.includes(id))
     check(`${label}：复制粘贴出来的元素 id 是 u:`, added.length === 1 && /^u:[a-z0-9]{12}$/u.test(added[0]), `新增 ${JSON.stringify(added)}`)
@@ -224,20 +237,21 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     // 改字、撤销、重做、导出。
     const titleBox = await boxOf('g:title:1')
     await page.mouse.click(titleBox.x + titleBox.width / 2, titleBox.y + titleBox.height / 2)
-    await page.waitForTimeout(200)
+    await until(() => JSON.stringify(window.__selection()).includes('g:title:1'))
     await page.mouse.click(titleBox.x + titleBox.width / 2, titleBox.y + titleBox.height / 2)
-    await page.waitForTimeout(200)
+    await until(() => document.activeElement?.isContentEditable === true)
     await page.keyboard.press('End')
     await page.keyboard.type(' ZZQ')
     await page.mouse.click(1050, 880)
-    await page.waitForTimeout(400)
+    const titleHas = text => until(([wanted, present]) => window.__slide().elements.find(element => element.id === 'g:title:1').content.includes(wanted) === present, [text, true])
+    await titleHas('ZZQ')
     const edited = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').content)
     check(`${label}：点进文本框能改字`, edited.includes('ZZQ'), edited.slice(0, 200))
     await page.evaluate(() => window.__undo())
-    await page.waitForTimeout(200)
+    await until(() => !window.__slide().elements.find(element => element.id === 'g:title:1').content.includes('ZZQ'))
     const undone = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').content)
     await page.evaluate(() => window.__redo())
-    await page.waitForTimeout(200)
+    await titleHas('ZZQ')
     const redone = await page.evaluate(() => window.__slide().elements.find(element => element.id === 'g:title:1').content)
     check(`${label}：撤销、重做`, !undone.includes('ZZQ') && redone.includes('ZZQ'))
     const exported = await page.evaluate(() => window.__export())
