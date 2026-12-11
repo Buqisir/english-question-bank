@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 獭石讲义 v1 样张：按《獭石讲义版式规格 v1》排非谓语讲义（老师版、学生版各 5 页），另排第 1 页全彩对照版；
-// 出 PDF、每页总览图、学生版灰度总览、首页克制版 / 全彩版对照图、手机截图、report.json。只读仓库测试样卷。
+// 獭石讲义 v1 样张：按《獭石讲义版式规格 v1》排非谓语讲义（老师版、学生版各 5 页；克制版定稿，不再出全彩对照）；
+// 出 PDF、老师版和学生版每页总览图、学生版灰度总览、学生版手机截图、report.json。只读仓库测试样卷。
 // 门禁 = 规格「检查脚本钉住的硬规则」12 条 + 构件双向登记 + 每页放得下；任何一条不过退出码为 1。
 // 用法：scripts/official-products/fetch-sans-font.sh && node scripts/official-products/build-handout-v1.mjs [输出目录]
 import { execFileSync } from 'node:child_process'
@@ -18,7 +18,6 @@ const out = path.resolve(process.argv[2] || path.join(root, 'tmp/official-produc
 mkdirSync(path.join(out, 'html'), { recursive: true })
 const fontBase = pathToFileURL(path.join(root, 'app/public/fonts/paper')).href + '/'
 const sansBase = pathToFileURL(path.join(root, 'data/official-fonts/source-han-sans')).href + '/'
-const zhFont = path.join(root, 'app/public/fonts/paper/source-han-serif/SourceHanSerifCN-Bold.otf')
 const paperAssetsDir = path.join(root, 'test-fixtures/retired-paper-assets')
 const paperIds = readdirSync(paperAssetsDir).filter((id) => {
   try { readFileSync(path.join(paperAssetsDir, id, 'latest/analyses/grammar-fill-analysis-v1.json')); return true } catch { return false }
@@ -29,7 +28,6 @@ const stats = bank.facetStats(recipe.facet, paperIds)
 const docs = {
   teacher: renderHandoutV1Html({ recipe, bank, stats, edition: 'teacher', fontBase, sansBase }),
   student: renderHandoutV1Html({ recipe, bank, stats, edition: 'student', fontBase, sansBase }),
-  'front-vivid': renderHandoutV1Html({ recipe, bank, stats, edition: 'student', fontBase, sansBase, vividFront: true }),
 }
 const report = { generatedAt: new Date().toISOString(), out, spec: recipe.spec, stats: { papers: stats.paperCount, papersWith: stats.papersWith, blanks: stats.blanks.length }, editions: {}, checks: {} }
 
@@ -64,7 +62,9 @@ function measure(spec) {
     const box = body.getBoundingClientRect()
     const kids = [...body.children].filter((el) => !el.classList.contains('hv-spacer'))
     const lowest = Math.max(...kids.map((el) => el.getBoundingClientRect().bottom))
-    const spareMm = Number(mm(box.bottom - lowest).toFixed(1))
+    // 余量 = 版心底到最低一块的距离 + 弹性空白（把术语、版本行推到页底的 spacer）的高
+    const flex = [...body.querySelectorAll(':scope > .hv-spacer')].reduce((n, el) => n + el.getBoundingClientRect().height, 0)
+    const spareMm = Number(mm(box.bottom - lowest + flex).toFixed(1))
     for (const el of page.querySelectorAll('*')) {
       if (el instanceof SVGElement && el.tagName !== 'svg') {
         const s = getComputedStyle(el)
@@ -143,7 +143,21 @@ function measure(spec) {
       // 左条：底色渐变的第一段是深赭、宽 1.5 mm。
       const bar = getComputedStyle(el).backgroundImage.match(/rgb\(122, 74, 30\)\s+0px,\s*rgb\(122, 74, 30\)\s+([\d.]+)(px|mm)/u)
       const barMm = bar ? (bar[2] === 'mm' ? Number(bar[1]) : mm(Number(bar[1]))) : 0
-      if (Math.abs(barMm - 1.5) > 0.05 || !el.textContent.includes('易错')) fails.caution.push(`第 ${pi + 1} 页 ${label(el)} ${getComputedStyle(el).backgroundImage.slice(0, 80)}`)
+      // 标签词：易错辨析块是「易错」，它右边的边注是「记住」（规划线程第二轮定）。
+      const word = el.querySelector('.hv-caution-label, .hv-note-label')?.textContent.trim()
+      if (Math.abs(barMm - 1.5) > 0.05 || !['易错', '记住'].includes(word)) fails.caution.push(`第 ${pi + 1} 页 ${label(el)} ${getComputedStyle(el).backgroundImage.slice(0, 80)}`)
+    }
+    // 练习页边条只和练习段等高
+    for (const edge of page.querySelectorAll('.hv-edge')) {
+      const sec = edge.parentElement.getBoundingClientRect(); const r = edge.getBoundingClientRect()
+      if (Math.abs(r.top - sec.top) > 0.5 || Math.abs(r.bottom - sec.bottom) > 0.5 || Math.abs(mm(r.left - box.right) - 8) > 0.1) fails.outside.push(`第 ${pi + 1} 页 边条不和练习段等高或位置不对`)
+    }
+    // 出处不单独占一行：出处第一行的顶和它前面题文最后一行在同一行
+    for (const src of page.querySelectorAll('.hv-practice-text > .hv-source, .hv-example-stem > .hv-source, .hv-step-example > .hv-source, .hv-caution-line > .hv-source')) {
+      const range = document.createRange(); range.selectNodeContents(src.parentElement); range.setEndBefore(src)
+      const rects = [...range.getClientRects()].filter((x) => x.width > 0)
+      const last = rects.at(-1); const first = src.getClientRects()[0]
+      if (last && first && first.top > last.bottom - 2) fails.sources.push(`第 ${pi + 1} 页 出处单独一行 ${label(src.parentElement)}`)
     }
     return { page: pi + 1, template: page.dataset.template, spareMm, fits: spareMm >= -0.3, blocks: [...new Set(blocks.map((b) => b.name))] }
   })
@@ -173,13 +187,12 @@ try {
     await page.goto(pathToFileURL(file).href)
     await page.emulateMedia({ media: 'print' })
     await page.evaluate(() => document.fonts.ready)
-    await page.evaluate(() => window.alignSide())
     const m = await page.evaluate(measure, HANDOUT_V1)
     const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true })
     const pdfFile = path.join(out, `handout-v1-${name}.pdf`)
     writeFileSync(pdfFile, pdf)
     const entry = { pdfPages: (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/gu) || []).length, pages: m.pages, fonts: m.fonts, fails: m.fails }
-    if (name !== 'front-vivid') {
+    {
       const shot = path.join(out, `.shot-${name}.png`)
       await page.screenshot({ path: shot, fullPage: true })
       entry.tintShare = m.contentBox.map((box) => Number(tintShare(shot, box).toFixed(3)))
@@ -191,7 +204,7 @@ try {
     rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp)
     execFileSync('pdftoppm', ['-r', '60', '-png', pdfFile, path.join(tmp, 'p')])
     const pngs = readdirSync(tmp).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(tmp, f))
-    if (name !== 'front-vivid') {
+    {
       execFileSync('montage', [...pngs, '-tile', `${pngs.length}x1`, '-geometry', '+12+12', '-background', '#d9d9d2', '-bordercolor', '#b8b8b0', '-border', '1', path.join(out, `handout-v1-${name}-overview.png`)])
       if (name === 'student') {
         execFileSync('montage', [...pngs, '-tile', `${pngs.length}x1`, '-geometry', '+12+12', '-background', '#ffffff', '-bordercolor', '#999999', '-border', '1', path.join(tmp, 'all.png')])
@@ -199,11 +212,7 @@ try {
       }
     }
     rmSync(tmp, { recursive: true, force: true })
-    execFileSync('pdftoppm', ['-r', '100', '-f', '1', '-l', '1', '-png', '-singlefile', pdfFile, path.join(out, `.front-${name}`)])
   }
-  execFileSync('montage', ['-label', '克制版（学生版第 1 页）', path.join(out, '.front-student.png'), '-label', '全彩对照版', path.join(out, '.front-front-vivid.png'),
-    '-tile', '2x1', '-geometry', '+18+18', '-pointsize', '28', '-font', zhFont, '-background', '#d9d9d2', path.join(out, 'handout-v1-front-compare.png')])
-  for (const n of Object.keys(docs)) rmSync(path.join(out, `.front-${n}.png`), { force: true })
 
   // 手机：学生版，整页和各段。
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
@@ -242,7 +251,6 @@ for (const name of restrained) {
   console.log(`== ${name}: PDF ${report.editions[name].pdfPages} 页，余量 ${report.editions[name].pages.map((p) => p.spareMm).join(' / ')} mm，浅底 ${report.editions[name].tintShare.map((s) => `${(s * 100).toFixed(0)}%`).join(' / ')}`)
   for (const [rule, list] of Object.entries(g[name])) console.log(`  ${list.length ? '✗' : '✓'} ${rule}${list.length ? `：${list.slice(0, 6).join('；')}${list.length > 6 ? ` 等 ${list.length} 处` : ''}` : ''}`)
 }
-console.log('vivid:', report.editions['front-vivid'].pages.map((p) => p.spareMm))
 console.log('components:', JSON.stringify(report.checks.componentClasses))
 const failed = unknownClasses.size || unknownSelectors.length || restrained.some((n) => Object.values(g[n]).some((l) => l.length))
 if (failed) { console.error('门禁没过'); process.exitCode = 1 }

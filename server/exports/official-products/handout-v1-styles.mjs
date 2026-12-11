@@ -98,13 +98,15 @@ b, strong { font-weight: 700; }
   font: 700 9pt/13.75pt var(--en);
 }
 
-/* 练习页边条：宽 3 mm，距纸右边 9 mm，和版心等高。 */
+/* 练习页边条：宽 3 mm，距纸右边 9 mm（版心右沿外 8 mm），只和练习段等高。 */
+.hv-practice-section { position: relative; }
+
 .hv-edge {
   position: absolute;
-  top: 22mm;
-  right: 9mm;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 8mm);
   width: 3mm;
-  height: 250.3mm;
   background: var(--green);
 }
 
@@ -113,11 +115,13 @@ b, strong { font-weight: 700; }
 .hv-row--12 { grid-template-columns: 170mm; }
 .hv-row--8-4 { grid-template-columns: 112mm 54mm; }
 .hv-row--6-6 { grid-template-columns: 83mm 83mm; }
+.hv-row--4-4-4 { grid-template-columns: 54mm 54mm 54mm; }
+.hv-row--stretch { align-items: stretch; margin-bottom: calc(6 * var(--g)); }
 
 /* ---- 考点标签、题名区（固定 48 格）---- */
 .hv-tag-row { height: calc(6 * var(--g)); margin-bottom: calc(2 * var(--g)); }
 
-.hv-tag, .hv-no, .hv-qno, .hv-step-no, .hv-panel-label {
+.hv-tag, .hv-no, .hv-qno, .hv-step-no, .hv-panel-label, .hv-table-title {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -161,27 +165,22 @@ b, strong { font-weight: 700; }
 
 .hv-section-lede { margin-bottom: calc(3 * var(--g)); }
 
-/* ---- 考点卡 ---- */
+/* ---- 考点卡（首页「考什么」左半，83 mm 面板）：上面三个数，下面三条形 ---- */
 .hv-topic {
-  display: grid;
-  grid-template-columns: 83mm minmax(0, 1fr);
-  column-gap: 4mm;
-  max-height: calc(30 * var(--g));
-  margin-bottom: calc(6 * var(--g));
   padding: calc(3 * var(--g)) 4mm;
   border-radius: 1.5mm;
   background: var(--tint);
 }
 
-.hv-figures { display: flex; gap: 6mm; }
+.hv-figures { display: flex; gap: 5mm; margin-bottom: var(--g); }
 
 .hv-figure { display: flex; flex-direction: column; }
 
 .hv-figure-value { font: 700 22pt/33pt var(--en); }
 
-.hv-figure-label, .hv-scope, .hv-forms-title { color: var(--muted); font: 400 8pt/11pt var(--sans); }
+.hv-figure-label, .hv-scope { color: var(--muted); font: 400 8pt/11pt var(--sans); }
 
-.hv-form { display: grid; grid-template-columns: 20mm minmax(0, 1fr) 7mm; column-gap: 2mm; align-items: center; font: 400 9pt/13.75pt var(--sans); }
+.hv-form { display: grid; grid-template-columns: 18mm minmax(0, 1fr) 6mm; column-gap: 2mm; align-items: center; font: 400 9pt/13.75pt var(--sans); }
 
 .hv-form-name { font-family: var(--en); font-weight: 700; }
 
@@ -201,33 +200,44 @@ b, strong { font-weight: 700; }
   border-radius: 1.5mm 0 1.5mm 0;
 }
 
-.hv-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(2 * var(--g)) 2.5mm; }
+.hv-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(2 * var(--g)) 3mm; }
 
 .hv-card { padding: calc(2 * var(--g)) 2.5mm; border-radius: 1mm; background: var(--paper); }
 
 .hv-card-label { font: 700 9.5pt/13.75pt var(--sans); }
 
-/* ---- 快测 ---- */
-.hv-quiz { margin-bottom: calc(4 * var(--g)); }
+/* ---- 快测：三问横排，各 54 mm，问下一条书写线（老师版印答案）---- */
+.hv-quiz { margin-bottom: 0; }
+
+.hv-quiz-list { display: grid; grid-template-columns: 54mm 54mm 54mm; column-gap: 4mm; }
+
+.hv-quiz-q { display: flex; gap: 1.5mm; font: 400 9pt/13.75pt var(--sans); }
+
+.hv-quiz-a { color: var(--green); font: 700 9pt/13.75pt var(--sans); }
 
 .hv-quiz-title, .hv-terms-title, .hv-note-label, .hv-caution-label { font: 700 9.5pt/16.5pt var(--sans); }
 
-.hv-quiz-item { display: flex; gap: 1.5mm; font: 400 9pt/13.75pt var(--sans); }
-
-.hv-quiz-item + .hv-quiz-item { margin-top: calc(2 * var(--g)); }
-
 .hv-quiz-no { font-family: var(--en); font-weight: 700; color: var(--green); }
 
-/* ---- 步骤：步号块 6 格见方；步与步之间 3 格 ---- */
-.hv-steps { margin-bottom: calc(3 * var(--g)); }
+/* ---- 怎么想：浅绿面板里 2×2 白卡片，每张：步号块和步名、一句规则、一句带标注的真题和出处 ---- */
+.hv-panel--steps { margin-bottom: 0; }
 
-.hv-step { display: grid; grid-template-columns: calc(6 * var(--g)) minmax(0, 1fr); column-gap: 2.5mm; }
+.hv-step-head { display: flex; align-items: center; gap: 2mm; margin-bottom: var(--g); font: 700 10.5pt/16.5pt var(--sans); }
 
 .hv-step-no { width: calc(6 * var(--g)); font-family: var(--en); }
 
+.hv-step-text { margin-bottom: var(--g); font: 400 9pt/13.75pt var(--sans); }
+
 .hv-step-example { font-family: var(--serif); }
 
-.hv-source { color: var(--muted); font: 400 8pt/11pt var(--sans); white-space: nowrap; }
+.hv-row--tips { margin-top: calc(3 * var(--g)); }
+
+.hv-row--tips .hv-note { margin-bottom: 0; }
+
+.hv-note--inline .hv-note-label { color: var(--green); font: 700 9pt/13.75pt var(--sans); }
+
+/* 出处紧跟题尾同一行，放不下才在出处里折行，不单独占一行（题尾和出处之间是不断行空格）。 */
+.hv-source { color: var(--muted); font: 400 8pt/11pt var(--sans); }
 
 /* ---- 边注：「提示」浅绿底；「易错」浅赭底加左条。上沿和它说的那一块第一行对齐（同一行网格）---- */
 .hv-note { margin-bottom: calc(2 * var(--g)); padding: calc(2 * var(--g)) 2.5mm; }
@@ -246,9 +256,13 @@ b, strong { font-weight: 700; }
 
 .hv-note-text, .hv-term, .hv-answer-reason { font: 400 9pt/13.75pt var(--sans); }
 
-.hv-terms { margin-bottom: calc(4 * var(--g)); }
+.hv-terms { margin-bottom: 0; }
 
-.hv-term + .hv-term { margin-top: var(--g); }
+.hv-terms-grid { display: grid; grid-template-columns: 83mm 83mm; gap: var(--g) 4mm; }
+
+.hv-side .hv-terms-grid { display: block; }
+
+.hv-side .hv-term + .hv-term { margin-top: var(--g); }
 
 .hv-term b { font-weight: 700; }
 
@@ -267,13 +281,6 @@ b, strong { font-weight: 700; }
   color: var(--green);
 }
 
-/* ---- 侧栏一叠：边注对齐它说的那一步，术语和二维码沉底（位置由页面脚本 alignSide 算）---- */
-.hv-side-stack { position: relative; align-self: stretch; }
-
-.hv-align, .hv-side-foot { position: absolute; right: 0; left: 0; }
-
-.hv-side-foot .hv-terms { margin-bottom: calc(3 * var(--g)); }
-
 /* ---- 书写线：线距 9 格 ---- */
 .hv-lines { display: block; }
 
@@ -281,12 +288,36 @@ b, strong { font-weight: 700; }
 
 .hv-write { margin-bottom: calc(2 * var(--g)); }
 
-/* ---- 例题卡（浅绿底上的白卡片）和怎么答，上沿对齐；例题之间 6 格 ---- */
-.hv-row--example { margin-bottom: calc(6 * var(--g)); }
+/* ---- 对照表：通栏，表头和单数行浅绿底，不画格线 ---- */
+.hv-table { margin-bottom: calc(4 * var(--g)); }
 
-.hv-example { padding: calc(2 * var(--g)) 2.5mm; border-radius: 1.5mm; background: var(--tint); }
+.hv-table-title { padding: 0 2.5mm; margin-bottom: var(--g); }
 
-.hv-example-card { padding: calc(2 * var(--g)) 2.5mm; border-radius: 1mm; background: var(--paper); }
+.hv-table-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 9pt/13.75pt var(--sans); }
+
+.hv-table-grid col, .hv-table-grid th, .hv-table-grid td { text-align: start; vertical-align: top; }
+
+.hv-table-grid th, .hv-table-grid td { padding: var(--g) 2mm; }
+
+.hv-table-grid thead th { color: var(--green); font-weight: 700; background: var(--tint); }
+
+.hv-table-grid tbody tr:nth-child(even) { background: var(--tint); }
+
+.hv-table-grid th:nth-child(1) { width: 26mm; }
+.hv-table-grid th:nth-child(2) { width: 38mm; }
+.hv-table-grid th:nth-child(3) { width: 46mm; }
+.hv-table-grid--3 th:nth-child(3) { width: auto; }
+
+.hv-table-grid tbody th { font: 700 10.5pt/13.75pt var(--en); }
+
+.hv-table-snippet { font: 400 10.5pt/13.75pt var(--en); }
+
+/* ---- 例题卡（浅绿底上的白卡片）和怎么答，上沿对齐、等高；例题之间 6 格 ---- */
+.hv-row--example { align-items: stretch; margin-bottom: calc(6 * var(--g)); }
+
+.hv-example { display: flex; padding: calc(2 * var(--g)) 2.5mm; border-radius: 1.5mm; background: var(--tint); }
+
+.hv-example-card { flex: 1 1 auto; padding: calc(2 * var(--g)) 2.5mm; border-radius: 1mm; background: var(--paper); }
 
 .hv-example-head { display: flex; align-items: center; gap: 2.5mm; margin-bottom: var(--g); }
 
@@ -294,14 +325,23 @@ b, strong { font-weight: 700; }
 
 .hv-example-hint [lang="en"] { font-family: var(--en); }
 
-.hv-example-source { display: flex; justify-content: flex-end; }
-
 .hv-qno { min-width: calc(6 * var(--g)); padding: 0 1.5mm; font-family: var(--sans); }
 
 .hv-howto-item + .hv-howto-item { margin-top: calc(2 * var(--g)); }
 
-/* ---- 练习：题号块同卷面；题间 3 格；空的长度同卷面 ---- */
-.hv-practice-item { display: grid; grid-template-columns: calc(9 * var(--g)) minmax(0, 1fr); column-gap: 2mm; }
+/* 学生版怎么答：四行，每行左步名、右一条书写线，行高 8 格。 */
+.hv-howto--write .hv-howto-item { display: grid; grid-template-columns: 30mm minmax(0, 1fr); align-items: end; height: calc(8 * var(--g)); }
+
+.hv-howto--write .hv-howto-item + .hv-howto-item { margin-top: 0; }
+
+.hv-howto-step { font: 700 9pt/13.75pt var(--sans); }
+
+.hv-howto--write .hv-line { height: calc(8 * var(--g)); }
+
+/* ---- 练习：题号是深绿黑体数字（不用深色方块）；题间 3 格；空的长度同卷面 ---- */
+.hv-practice-item { display: grid; grid-template-columns: calc(4 * var(--g)) minmax(0, 1fr); column-gap: 2mm; }
+
+.hv-practice-no { color: var(--green); font: 700 10.5pt/16.5pt var(--sans); }
 
 .hv-practice-item + .hv-practice-item { margin-top: calc(3 * var(--g)); }
 
@@ -315,7 +355,7 @@ b, strong { font-weight: 700; }
 
 .practice-hint { margin-left: 0.2em; }
 
-.hv-inline-answer { margin-left: 2mm; color: var(--green); font: 700 9pt/13.75pt var(--sans); }
+.hv-inline-answer { margin-left: 2mm; white-space: nowrap; color: var(--green); font: 700 9pt/13.75pt var(--sans); }
 
 .hv-inline-answer b { font-family: var(--en); }
 
@@ -334,7 +374,22 @@ b, strong { font-weight: 700; }
 
 .hv-caution-no { margin-right: 1.5mm; color: var(--ochre); font: 700 9.5pt/16.5pt var(--sans); }
 
-.hv-caution-point { font-weight: 700; }
+.hv-caution-point b { font-weight: 700; }
+
+/* ---- 合上讲义写四步、我的错题（6+6）：标题加编号书写线，线距 9 格 ---- */
+.hv-row--recall { margin-top: calc(6 * var(--g)); }
+
+.hv-recall-title { font: 700 9.5pt/16.5pt var(--sans); }
+
+.hv-recall-item { display: grid; grid-template-columns: calc(4 * var(--g)) minmax(0, 1fr); align-items: end; }
+
+.hv-recall-no { color: var(--green); font: 700 9pt/13.75pt var(--en); }
+
+.hv-recall-item .hv-line, .hv-mistakes-row .hv-line { height: calc(9 * var(--g)); }
+
+.hv-mistakes-head, .hv-mistakes-row { display: grid; grid-template-columns: 18mm minmax(0, 1fr); column-gap: 3mm; }
+
+.hv-mistakes-head { color: var(--muted); font: 400 8pt/11pt var(--sans); }
 
 /* ---- 自评条、版本行 ---- */
 .hv-self { display: flex; align-items: center; gap: 6mm; margin-top: calc(6 * var(--g)); font: 400 9pt/13.75pt var(--sans); }
@@ -345,52 +400,41 @@ b, strong { font-weight: 700; }
 
 .hv-box { display: inline-block; width: 4mm; height: 4mm; border: 0.6pt solid var(--ink); }
 
-.hv-colophon { margin-top: calc(6 * var(--g)); color: var(--muted); font: 400 8pt/11pt var(--sans); }
+.hv-colophon { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6mm; align-items: end; margin-top: calc(6 * var(--g)); color: var(--muted); font: 400 8pt/11pt var(--sans); }
 
-/* ---- 答案页：6 栏加 6 栏；每题两行；题间 1 格 ---- */
+/* ---- 答案页：6 栏加 6 栏；每题左题号块，右答案行和理由，理由和答案左对齐；题间 1 格 ---- */
 .hv-answers { column-count: 2; column-gap: 4mm; }
 
-.hv-answer { break-inside: avoid; padding-bottom: var(--g); }
+.hv-answer { display: grid; grid-template-columns: 11mm minmax(0, 1fr); column-gap: 2mm; align-items: start; break-inside: avoid; padding-bottom: var(--g); }
 
-.hv-answer-head { display: flex; align-items: center; gap: 2mm; font: 400 9pt/16.5pt var(--sans); }
+.hv-answer .hv-qno { justify-self: start; }
+
+.hv-answer-head { display: flex; align-items: center; gap: 2mm; min-height: calc(6 * var(--g)); font: 400 9pt/16.5pt var(--sans); }
 
 .hv-answer-word { font: 700 10.5pt/16.5pt var(--en); }
 
 .hv-answer-ref { margin-left: auto; color: var(--muted); font: 400 8pt/11pt var(--sans); }
 
-/* ---- 图解（全彩对照页用）：线宽 0.75pt 墨色，只用浅绿填充；图注在图下，前 1 格，后 4 格 ---- */
-.hv-figure-diagram { margin-bottom: calc(4 * var(--g)); }
+/* ---- 图解：线宽 0.75pt 墨色；只用松烟绿和暖赭（「谓语动作」浅赭底深赭字）；图注在图下 ---- */
+.hv-figure-diagram { display: flex; flex-direction: column; justify-content: space-between; }
 
 .hv-diagram { display: block; width: 100%; height: auto; }
 
-.hv-dg-axis, .hv-dg-tick { stroke: var(--ink); stroke-width: 0.75; }
+.hv-dg-axis, .hv-dg-tick { fill: none; stroke: var(--ink); stroke-width: 0.75; }
 
 .hv-dg-arrow { fill: var(--ink); }
 
-.hv-dg-now { fill: var(--tint); }
+.hv-dg-now { fill: var(--ochre-tint); }
 
-.hv-dg-span { fill: var(--green); }
+.hv-dg-now-text { fill: var(--ochre); font: 700 9pt var(--sans); }
 
-.hv-dg-text { fill: var(--ink); font: 700 9px var(--en); }
+.hv-dg-span, .hv-dg-dot { fill: var(--green); }
 
-.hv-dg-small { fill: var(--muted); font: 400 8px var(--sans); }
+.hv-dg-text { fill: var(--ink); font: 700 9pt var(--en); }
+
+.hv-dg-small { fill: var(--muted); font: 400 8pt var(--sans); }
 
 .hv-caption { margin-top: var(--g); color: var(--muted); font: 400 8pt/11pt var(--sans); }
-
-/* ---- 全彩对照页：每段一色、面板更饱满（不受克制版颜色门禁约束）---- */
-.hv--vivid .hv-tag, .hv--vivid .hv-no { background: #1F5C8B; }
-.hv--vivid .hv-topic { background: #D7E8F6; }
-.hv--vivid .hv-form-bar { background: #1F5C8B; }
-.hv--vivid .hv-panel { background: #FBE3B4; }
-.hv--vivid .hv-panel-label { background: #B5650D; }
-.hv--vivid .hv-card-label { color: #B5650D; }
-.hv--vivid .hv-step-no { background: #2E7D4F; }
-.hv--vivid .hv-head:has(.hv-no) .hv-no { background: #1F5C8B; }
-.hv--vivid .hv-note--tip { background: #D9F0E1; }
-.hv--vivid .source-underline { background: #FFE58A; }
-.hv--vivid .answer-fill { color: #B5650D; }
-.hv--vivid .hv-dg-now { fill: #FFE58A; }
-.hv--vivid .hv-dg-span { fill: #2E7D4F; }
 
 @media screen {
   html { background: #e9e9e4; }
@@ -404,16 +448,17 @@ b, strong { font-weight: 700; }
   .hv-page { width: auto; height: auto; margin: 0; overflow: visible; box-shadow: none; }
   .hv-body { position: static; width: auto; height: auto; padding: 14px 14px 24px; }
   .hv-running, .hv-folio, .hv-edge, .hv-spacer, .hv-write { display: none; }
-  .hv-row, .hv-row--12, .hv-row--8-4, .hv-row--6-6 { display: block; }
+  .hv-row, .hv-row--12, .hv-row--8-4, .hv-row--6-6, .hv-row--4-4-4 { display: block; }
+  .hv-row > * + * { margin-top: 8px; }
   .hv-title-area, .hv-lede { height: auto; }
-  .hv-topic { display: block; max-height: none; }
-  .hv-figures { margin-bottom: 8px; }
-  .hv-cards { grid-template-columns: minmax(0, 1fr); }
-  .hv-side > * { margin-top: 8px; }
-  .hv-align, .hv-side-foot { position: static; }
-  .hv-howto { margin-top: 8px; }
+  .hv-cards, .hv-quiz-list, .hv-terms-grid { grid-template-columns: minmax(0, 1fr); }
+  .hv-quiz-list { row-gap: 8px; }
+  .hv-table-grid { table-layout: auto; }
+  .hv-table-grid th:nth-child(n) { width: auto; }
+  .hv-table-grid th:nth-child(3), .hv-table-grid td:nth-child(3) { display: none; }
+  .hv-howto--write .hv-howto-item { grid-template-columns: 26mm minmax(0, 1fr); }
+  .hv-colophon { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   .hv-answers { column-count: 1; }
-  .hv-source { white-space: normal; }
 }
 `
 }
