@@ -66,7 +66,9 @@
 | @openmaic/dsl | 0.14.0 | MIT | 10 KB | |
 | svg-arc-to-cubic-bezier | 3.2.0 | ISC | 5 KB | |
 
-LGPL 那一份怎么处理（随产物附许可全文和源码获取方式等）由 Owner 定，规划线程会报给 Owner。
+Owner 12-10 定：mathml2omml 保留并附许可声明。许可声明放在 `app/public/licenses/deck-export/`（站点上是 `/licenses/deck-export/`）：
+`THIRD-PARTY-NOTICES.txt`（上表各包的许可全文）、`LGPL-3.0.txt`、`GPL-3.0.txt`、`mathml2omml-source.tar.gz`（exporter 0.1.0 里随包的 mathml2omml 源码原样打包）。
+升级 @openmaic/exporter 或导出代码块多打进新包时，要重新统计并更新这一节和那个目录；verify-deck 会核对目录里这几个文件都在、声明里列了上表每个包。
 导出代码块是单独按需加载的模块，没有和站点其他代码合在一起。
 
 ## 接清华编辑器（app/src/features/deck/openmaic/）
