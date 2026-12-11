@@ -1,0 +1,111 @@
+/* 侧栏（SidePanel.tsx，2026-12-10）。白底、圆角 12；钉住 e1、抽屉 e3。 */
+.eqb-side-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--eqb-color-paper);
+  border-radius: var(--eqb-radius-card);
+  color: var(--eqb-color-text);
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity var(--motion-reveal-panel), translate var(--motion-reveal-panel);
+}
+
+.eqb-side-panel[data-instant] {
+  transition: none;
+}
+
+.eqb-side-panel[data-mode='dock'] {
+  position: sticky;
+  top: var(--eqb-side-panel-top, 0px);
+  max-height: calc(100vh - var(--eqb-side-panel-top, 0px) - var(--eqb-space-4));
+  box-shadow: var(--elev-1);
+}
+
+.eqb-side-panel[data-mode='overlay'] {
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--eqb-side-panel-top, 0px) + var(--eqb-space-2));
+  bottom: var(--eqb-space-4);
+  max-width: calc(100vw - 2 * var(--eqb-space-4));
+  box-shadow: var(--elev-3);
+}
+
+.eqb-side-panel[data-mode='overlay'][data-side='left'] { left: var(--eqb-space-4); }
+.eqb-side-panel[data-mode='overlay'][data-side='right'] { right: var(--eqb-space-4); }
+
+/* 刚挂上（两帧后变 true，从这里过渡进来）和离开（比出来快一档）：从自己那一侧淡入、往回挪一点淡出。 */
+.eqb-side-panel[data-visible='false'] {
+  opacity: 0;
+  transition: opacity var(--motion-dismiss), translate var(--motion-dismiss);
+}
+.eqb-side-panel[data-visible='false'][data-side='left'] { translate: -12px 0; }
+.eqb-side-panel[data-visible='false'][data-side='right'] { translate: 12px 0; }
+
+.eqb-side-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: var(--eqb-space-1) var(--eqb-space-2) var(--eqb-space-1) var(--eqb-space-4);
+  flex: none;
+}
+
+.eqb-side-panel-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.eqb-side-panel-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.eqb-side-panel-close:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+.eqb-side-panel-close:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 1px;
+}
+
+.eqb-side-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.eqb-side-panel-foot {
+  flex: none;
+  padding: var(--eqb-space-2);
+  border-top: 1px solid var(--eqb-color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eqb-side-panel { transition: none; }
+}
+
+@media print {
+  .eqb-side-panel { display: none; }
+}
+
+/* 钉住的栏收起时直接收：那一列马上还给内容，不留一帧占着位置（不然页面网格会挤一下、滚动位置跟着丢）。 */
+.eqb-side-panel[data-mode='dock'][data-open='false'] {
+  display: none;
+}

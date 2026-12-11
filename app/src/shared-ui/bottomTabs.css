@@ -1,0 +1,73 @@
+/* 底部标签（BottomTabs.tsx，2026-12-10）。钉在底边，避开安全区。 */
+.eqb-bottom-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  padding: var(--eqb-space-1) var(--eqb-space-2) calc(var(--eqb-space-1) + env(safe-area-inset-bottom, 0px));
+  background: var(--eqb-color-bg);
+  border-top: 1px solid var(--eqb-color-border);
+}
+
+.eqb-bottom-tab {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--eqb-color-text-muted);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.eqb-bottom-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--eqb-radius-pill);
+  transition: background-color var(--motion-state);
+}
+
+.eqb-bottom-tab-label {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.eqb-bottom-tab:hover .eqb-bottom-tab-icon {
+  background: var(--eqb-color-state-hover);
+}
+
+.eqb-bottom-tab[aria-selected='true'] {
+  color: var(--eqb-color-text);
+}
+
+.eqb-bottom-tab[aria-selected='true'] .eqb-bottom-tab-icon {
+  background: var(--eqb-color-state-selected);
+}
+
+.eqb-bottom-tab[aria-selected='true'] .eqb-bottom-tab-label {
+  font-weight: 600;
+}
+
+.eqb-bottom-tab:focus-visible {
+  outline: none;
+}
+
+.eqb-bottom-tab:focus-visible .eqb-bottom-tab-icon {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 1px;
+}
+
+@media print {
+  .eqb-bottom-tabs { display: none; }
+}

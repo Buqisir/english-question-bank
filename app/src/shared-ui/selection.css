@@ -1,34 +1,42 @@
-/* 选中框（BUB-376 草稿卷工作台改版，Owner 2026-12-06 定稿；规格「规范补充：构件」三）。
+/* 选中框（草稿卷第二轮，Owner 2026-12-10 定稿「听你的」，规划线程「完善草稿卷的界面和操作」方案文档「选中态：最终想法」）。
  *
- * 卷面上「这一块被选中了」的框：清亮蓝 1.75px 线 50%，线外贴着一圈 5px、从 20% 匀速淡到 0 的小光圈，线里面不铺底色；悬停是同一个框的四分之一。
- * Owner 2026-12-06 第三次上手：细线「有点廉价」；试过框里铺 4% 雾蓝底，偏灰；最后定「线粗 + 贴着线往外淡的小光圈，里面不要」。
- * 外圈用 box-shadow 的外阴影：浏览器只画在框外，框里不会被染色。雾蓝在白纸上发灰，框改用同一色相、更清亮的蓝。
- * Owner 2026-12-06 上手后改：原来 1px 30%、离字 3px「小家子气」（线细、没有呼吸感）。离内容多远由调用处定：
- * 草稿卷左右留 12px、上下不越过邻组（DraftPaperWorkbench.tsx selectionRingBox）。
- * 框是 ::after 单独一层，切换选中时只渐变透明度（--motion-state，120ms）：旧框淡出、新框淡入同时进行。
- * 不渐变 box-shadow，那样每一帧都要重绘（emil-design-eng：只动 transform 和 opacity）。
+ * 卷面上「这一块被选中了」的框：雾蓝 #1F5A7A 1.5px 不透明实线，圆角 6，框里不铺底，没有光圈。
+ * 名字（.eqb-selection-label）嵌在上边线里：离左 14px、压在线上居中，纸白底把线断开（左右各 6px），雾蓝 11.5px 500 字，
+ * 「· n 题」淡一档、常规字重；没有色块、边框、圆角底。只挂一组的第一截；手机宽度不挂。
+ * （Owner 2026-12-10：先试的雾蓝实心角标「显得有点廉价」，三种写法里选了这个「骑线白底小签」。）
+ * 悬停是 1px 线、30%。选中后不再「落地闪」：框跟着那一组走，本身就说明它在这儿。
  *
- * 用法：给可选的块加 .eqb-selectable，选中时加 data-selected="true"。被选的元素自己要有 position（这里给 relative）。
- * 框本身对比度不到 3:1，所以选中一定要有第二个提示（工具条、页轨色块），读屏另用 aria-pressed / aria-current。
+ * 为什么换（12-06 那一版是清亮蓝 1.75px 50% + 5px 光圈 + 圆角 10）：半透明的线细了像卡片发丝边、粗了发虚、加光圈成一团蓝雾；
+ * 对比度不到 3:1 要靠别的提示补；光圈是全站「默认扁平、不做装饰光晕」唯一的例外；跨页两截看不出是同一组。
+ * 参照 Figma、tldraw、Canva：线细但完全不透明、颜色饱和、不发光。
+ * 对比度（按 WCAG 公式算，截图取色核对）：#1F5A7A 对白纸 7.5:1、对桌面 #F1F5F7 6.8:1（WCAG 非文本 3:1 自己站得住）。
  *
- * 草稿卷卷面在 iframe 里，这份样式要原样带进 iframe（draftPaperPreviewHtml.ts 用 ?raw 引入），所以只用这里定义的变量。 */
+ * 线用「不模糊的内描边」（box-shadow inset 0 0 0 宽度，没有模糊半径）画，不用 border：Chrome 在 1 倍屏上会把 1.5px 的 border
+ * 截成 1px，和悬停线一样粗；内描边按真实宽度抗锯齿，1 倍屏和 2 倍屏都是 1.5px。它只是一条线，不是光圈。
+ *
+ * 线和小签按屏幕像素画：草稿卷卷面在 iframe 里按缩放档位缩小放大，框是画在卷面外面那一层上的（叠加层画法），
+ * 线粗、字号和位置不跟着卷面缩放。
+ *
+ * 动效：框是单独一层，切换选中时只渐变透明度（--motion-state，120ms）：旧框淡出、新框淡入同时进行。悬停换成选中时线粗直接换，不渐变。
+ *
+ * 用法：
+ * - 块自己画：给可选的块加 .eqb-selectable，选中时 data-selected="true"。被选的元素自己要有 position（这里给 relative）。
+ * - 叠加层：块不在自己手里时（草稿卷卷面在 iframe 里）在块上面另放一个不接鼠标的 .eqb-selection-ring，
+ *   调用处按块的位置给 top / left / width / height，用 data-state 切换 none / hover / selected；
+ *   第一截里放一个 .eqb-selection-label 写名字（和操作带上的名字同一个来源）。
+ * 读屏用 aria-pressed / aria-current，框和小签都 aria-hidden。
+ *
+ * 草稿卷卷面在 iframe 里，这份样式也要原样带进 iframe（draftPaperPreviewHtml.ts 用 ?raw 引入），所以只用这里定义的变量。 */
 
 :root {
-  --eqb-select-ink: 37 99 160;      /* 清亮蓝：雾蓝（--eqb-color-state-selected）同一族，饱和一点，白纸上不发灰 */
-  --eqb-select-line: 0.50;          /* 选中线的不透明度 */
-  /* 线外的小光圈：贴着线 20%，每往外 1px 匀着少 4%，到 5px 淡完（Owner 2026-12-06「有顺序的渐变」）。
-     五层不模糊的外阴影叠出来：第 k 层铺满 k px，叠起来第 1…5 px 正好是 20 / 16 / 12 / 8 / 4%。
-     外阴影只画在框外，框里不染色。 */
-  --eqb-select-glow:
-    0 0 1px 1px rgb(56 132 205 / 0.048),
-    0 0 1px 2px rgb(56 132 205 / 0.045),
-    0 0 1px 3px rgb(56 132 205 / 0.043),
-    0 0 1px 4px rgb(56 132 205 / 0.042),
-    0 0 1px 5px rgb(56 132 205 / 0.040);
-  --eqb-select-width: 1.75px;       /* 选中线的粗细 */
-  --eqb-select-hover: 0.25;         /* 悬停时框的透明度：0.25 × 50% ≈ 12% */
+  --eqb-select-ink: 31 90 122;      /* 雾蓝本色（--eqb-color-state-selected 的那个色，不透明） */
+  --eqb-select-width: 1.5px;        /* 选中线 */
+  --eqb-select-hover-width: 1px;    /* 悬停线 */
+  --eqb-select-hover: 0.3;          /* 悬停线的不透明度 */
   --eqb-select-gap: 3px;            /* 框离内容多远（.eqb-selectable 用；叠加层由调用处定） */
-  --eqb-select-radius: 10px;        /* 框的圆角 */
+  --eqb-select-radius: 6px;         /* 框的圆角 */
+  --eqb-select-label-bg: #fff;      /* 小签的底：纸的白，把线断开 */
+  --eqb-select-label-meta: #5a6c75; /* 「· n 题」：淡一档的灰蓝 */
 }
 
 .eqb-selectable {
@@ -39,41 +47,73 @@
   content: '';
   position: absolute;
   inset: calc(-1 * (var(--eqb-select-gap) + var(--eqb-select-width)));
-  border: var(--eqb-select-width) solid rgb(var(--eqb-select-ink) / var(--eqb-select-line));
+  box-shadow: inset 0 0 0 var(--eqb-select-hover-width) rgb(var(--eqb-select-ink) / var(--eqb-select-hover));
   border-radius: var(--eqb-select-radius);
-  /* 间隙里铺纸色：框压到相邻内容时，线和内容之间仍留白。 */
-  box-shadow: inset 0 0 0 var(--eqb-select-gap) var(--eqb-color-paper, #fff), var(--eqb-select-glow);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--motion-state);
 }
 
 .eqb-selectable:hover::after {
-  opacity: var(--eqb-select-hover);
-}
-
-.eqb-selectable[data-selected='true']::after {
   opacity: 1;
 }
 
-/* 叠加层画法（BUB-376 第 2 步）：被选的块不在自己手里时（草稿卷卷面一部分在 iframe 里，一部分是整卷页的卡片，
- * 卡片自己的 ::after 已经有用处），在块上面另放一个不接鼠标的框。调用处按块的位置给 top / left / width / height
- * （已经算进 3px 间隙和 1px 线），用 data-state 切换：none / hover / selected。
- * 框压在内容上面，所以不铺间隙里的纸色（那样会盖住内容）。 */
+.eqb-selectable[data-selected='true']::after {
+  box-shadow: inset 0 0 0 var(--eqb-select-width) rgb(var(--eqb-select-ink));
+  opacity: 1;
+}
+
 .eqb-selection-ring {
   position: absolute;
-  border: var(--eqb-select-width) solid rgb(var(--eqb-select-ink) / var(--eqb-select-line));
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 var(--eqb-select-hover-width) rgb(var(--eqb-select-ink) / var(--eqb-select-hover));
   border-radius: var(--eqb-select-radius);
-  box-shadow: var(--eqb-select-glow);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--motion-state);
 }
 
 .eqb-selection-ring[data-state='hover'] {
-  opacity: var(--eqb-select-hover);
+  opacity: 1;
 }
 
 .eqb-selection-ring[data-state='selected'] {
+  box-shadow: inset 0 0 0 var(--eqb-select-width) rgb(var(--eqb-select-ink));
   opacity: 1;
+}
+
+/* 骑线白底小签：名字嵌在上边线里，压在线上居中（线在框内 0–1.5px，小签高 13，往上提 5.75 让中线落在 0.75）。
+   只在选中时出现；不接鼠标（框本来就不接）。 */
+.eqb-selection-label {
+  position: absolute;
+  top: calc(var(--eqb-select-width) / 2 - 6.5px);
+  left: 14px;
+  max-width: calc(100% - 28px);
+  height: 13px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  background: var(--eqb-select-label-bg);
+  color: rgb(var(--eqb-select-ink));
+  font: 500 11.5px/13px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.eqb-selection-label-meta {
+  color: var(--eqb-select-label-meta);
+  font-weight: 400;
+}
+
+.eqb-selection-ring[data-state='selected'] > .eqb-selection-label {
+  visibility: visible;
+}
+
+/* 手机宽度不挂：底部操作上已经写着名字。 */
+@media (max-width: 640px) {
+  .eqb-selection-label {
+    display: none;
+  }
 }

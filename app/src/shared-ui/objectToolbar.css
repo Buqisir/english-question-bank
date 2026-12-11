@@ -41,3 +41,22 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* 操作带（band，2026-12-10）：留在文档流里，一行高 36、竖直居中；名字在左、键在右（调用处摆）。
+   出现只淡入透明度（--motion-state），换内容时调用处换 key 让它原地淡换。
+   覆盖：本条 (0,2,0) 盖过 .eqb-object-toolbar 的 transition（出现用状态档 120，不用 reveal）。 */
+.eqb-object-toolbar[data-placement='band'] {
+  position: relative;
+  align-items: center;
+  min-height: 36px;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: opacity var(--motion-state);
+}
+
+/* 操作带重排中不淡出、点得到（点了做什么由调用处定）。
+   覆盖：本条 (0,3,0) 盖过上面 [data-busy] (0,2,0) 的 opacity: 0 / pointer-events: none。 */
+.eqb-object-toolbar[data-placement='band'][data-busy] {
+  opacity: 1;
+  pointer-events: auto;
+}

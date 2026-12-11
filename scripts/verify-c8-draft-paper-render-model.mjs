@@ -343,9 +343,10 @@ assert('workbench gates the page-break toggle on non-first items (fullIndex > 0)
 // persistent per-group action cluster — never injected into the preview
 // iframe's own HTML string (draftPaperPreviewHtml.ts stays a thin,
 // presentational wrapper; see that module's own updated doc comment).
-// BUB-376（Owner 2026-12-06）：「建议前置分页」按钮取消，跨页 / 跨面只在左栏写一个小字签，不给按钮。
+// BUB-376（Owner 2026-12-06）：「建议前置分页」按钮取消，不给按钮。
 assert('page-break suggestions no longer render as a 建议前置分页 button (Owner 2026-12-06)', !workbench.includes('draft-group-suggestion') && !workbench.includes('draft-seam-suggestion') && !workbench.includes('建议前置分页'))
-assert('crossing groups get a quiet rail tag fed by pageBreakSuggestions', /crossingTags = [\s\S]{0,200}pageBreakSuggestions\.map/.test(workbench) && workbench.includes('crossing={crossingTags}') && rail.includes('draft-paper-rail-tag'))
+// 草稿卷第二轮（Owner 2026-12-10）：「跨页」小字签也去掉，结构栏每行尾写页码范围（p2–3），不再读 pageBreakSuggestions。
+assert('structure rows carry no crossing tag; rows end with a page range instead', !workbench.includes('crossingTags') && !rail.includes('draft-paper-rail-tag') && rail.includes('draft-toc-pages'))
 assert('the preview iframe HTML itself still carries no suggestion markup (draftPaperPreviewHtml.ts stays presentational-only)', !previewHtml.includes('break-hint') && !previewHtml.includes('draft-group-suggestion'))
 assert('workbench no longer owns outline rendering details', !workbench.includes('compactSource(item)') && !workbench.includes('draft-outline-panel'))
 assert('workbench exposes PDF download', workbench.includes("label: '下载学生卷'") && workbench.includes('先加题组，才能下载 PDF'))

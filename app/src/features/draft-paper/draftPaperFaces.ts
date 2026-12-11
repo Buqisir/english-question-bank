@@ -82,7 +82,7 @@ export function nearestGroupOnFace(face: RailFace, page: number, y: number): str
   return best
 }
 
-/** 一组在哪几版上（目录行上写「p3」「p3–4」）。 */
+/** 一组在哪几页上，只给数字（「3」「3–4」）；结构栏行尾写「3–4 页」，操作带写「第 3–4 页」（2026-12-10 起不用 p3 这种英文缩写）。 */
 export function groupPageRange(faces: RailFace[], groupId: string): string {
   const pages = faces.flatMap((face) => face.blocks
     .filter((block) => block.groupId === groupId)
@@ -91,7 +91,7 @@ export function groupPageRange(faces: RailFace[], groupId: string): string {
   if (pages.length === 0) return ''
   const first = Math.min(...pages)
   const last = Math.max(...pages)
-  return first === last ? `p${first}` : `p${first}–${last}`
+  return first === last ? `${first}` : `${first}–${last}`
 }
 
 /** 一组从哪一面开始（目录按面分段）。 */

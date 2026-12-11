@@ -15,19 +15,30 @@ async function selectGroup(page, index) {
   await page.locator('.draft-object-toolbar-anchor .draft-group-remove').waitFor()
 }
 
-// BUB-376 第 4 步：左栏是页轨，上移 / 下移 / 移除在「目录」浮层每一行的「…」里；顺序从页轨的 data-draft-item-order 读。
+// 左栏是页轨，上移 / 下移 / 移除在可钉住的「结构」栏每一行的「…」里（草稿卷第二轮 2026-12-10；以前是「目录」浮层）；
+// 顺序从页轨的 data-draft-item-order 读。
 async function openToc(page) {
-  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
-  await page.locator('.draft-toc').waitFor()
+  if (!(await page.locator('.draft-structure-panel[data-open="true"]').count())) await page.locator('.draft-page-rail-structure').click()
+  await page.locator('.draft-structure-panel[data-open="true"] .draft-toc-row').first().waitFor()
+}
+// 换草稿卷：卷名旁的 ▾（最近草稿卷），2026-12-10 起；以前在「学生」弹层的下拉框里。
+async function switchDraft(page, id) {
+  await page.locator('.draft-recent-menu-trigger').click()
+  await page.locator('.eqb-menu-item', { hasText: `Draft ${id}` }).click()
 }
 async function tocAction(page, itemId, label) {
   await openToc(page)
-  const row = page.locator(`.draft-toc [data-flip-key="${itemId}"]`)
+  const row = page.locator(`.draft-structure-panel [data-flip-key="${itemId}"]`)
   await row.hover()
   await row.locator('.draft-toc-row-more').click()
   await page.getByRole('menuitem', { name: label, exact: true }).click()
 }
-const railItemOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftItemOrder ?? '').split(' ').filter(Boolean))
+// 结构栏钉住时页轨让位不在页面上，顺序从结构栏的行读。
+const railItemOrder = (page) => page.evaluate(() => {
+  const rail = document.querySelector('.draft-page-rail')
+  if (rail) return (rail.dataset.draftItemOrder ?? '').split(' ').filter(Boolean)
+  return [...document.querySelectorAll('.draft-structure-panel .draft-toc-row')].map(row => row.dataset.flipKey).filter(Boolean)
+})
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const baseline = process.env.BASELINE_REF
@@ -174,8 +185,7 @@ async function scenario(kind, switchPath, timing) {
     if (timing !== 'same') {
       if (switchPath === 'prop') await page.evaluate(() => window.renderDraft('B'))
       else {
-        await page.locator('.draft-more-menu-trigger').click()
-        await page.locator('.draft-recent-select').selectOption('B')
+        await switchDraft(page, 'B')
       }
       await bStarted.promise
       if (timing !== 'before') {
@@ -184,7 +194,7 @@ async function scenario(kind, switchPath, timing) {
       }
       if (timing === 'return') {
         if (switchPath === 'prop') await page.evaluate(() => window.renderDraft('A'))
-        else await page.locator('.draft-recent-select').selectOption('A')
+        else await switchDraft(page, 'A')
       }
     }
     mutationRelease.resolve()
@@ -216,7 +226,7 @@ async function scenario(kind, switchPath, timing) {
     }
     assert.deepEqual(retiredReads, [], 'the workbench never reads the retired reorder-suggestion or pdf-editions endpoints')
     assert.equal(await page.locator('.topbar-page-title').innerText(), ['same', 'return'].includes(timing) ? 'Draft A' : 'Draft B', 'late response must not replace the selected draft')
-    assert.equal(await page.locator('.has-save-error').count(), 0)
+    assert.equal(await page.locator('.draft-save-status.error').count(), 0)
     assert.deepEqual(errors.filter(e => timing !== 'error' || !e.includes('500')), [])
     console.log(`PASS ${kind} / ${switchPath} / ${timing}; correct draft, undo ownership and API targets`)
   } catch (error) {
@@ -265,8 +275,7 @@ async function failedSwitchFetchScenario() {
     await selectGroup(page, 0)
     const urlBefore = new URL(page.url()).search
     // Switch to B via the in-component dropdown (the buggy path).
-    await page.locator('.draft-more-menu-trigger').click()
-    await page.locator('.draft-recent-select').selectOption('B')
+    await switchDraft(page, 'B')
     // Wait for the save-level failure copy to render (auto-waits, and will
     // time out — surfacing a regression — if the fix resorts to loadStatus).
     await page.waitForFunction(
@@ -277,8 +286,8 @@ async function failedSwitchFetchScenario() {
     assert.equal(await page.locator('.topbar-page-title').innerText(), 'Draft A', 'previous draft stays mounted after failed switch fetch')
     // The load-level "not found" screen must NOT be shown.
     assert.equal(await page.locator('.draft-error').count(), 0, 'failed switch must not surface the load-level error screen')
-    // The save-level error MUST be surfaced on the ⋯ trigger.
-    assert.equal(await page.locator('.has-save-error').count(), 1, 'failed switch surfaces a save-level error on the trigger')
+    // The save-level error MUST be surfaced in the topbar save status (2026-12-10: the ⋯ trigger is gone).
+    assert.equal(await page.locator('.draft-save-status.error').count(), 1, 'failed switch surfaces a save-level error in the topbar')
     // The save-status row shows the switch-failure copy.
     const saveStatusText = await page.locator('.draft-save-error').innerText()
     assert(/切换草稿卷没成功/.test(saveStatusText), `save-status shows the switch failure copy: ${saveStatusText}`)
@@ -335,8 +344,7 @@ async function failedSwitchFetchRecoveryScenario() {
     // 1. Failed switch to B → previous draft A stays mounted, save-level error,
     //    no load-level "not found" screen, URL stays at A (fix made pushState
     //    success-only, so no stranding B history entry is ever created).
-    await page.locator('.draft-more-menu-trigger').click()
-    await page.locator('.draft-recent-select').selectOption('B')
+    await switchDraft(page, 'B')
     await page.waitForFunction(() => /切换草稿卷没成功/.test(document.querySelector('.draft-save-error')?.textContent || ''))
     await settle(page)
     assert.equal(await page.locator('.topbar-page-title').innerText(), 'Draft A', 'A stays mounted after failed switch')
@@ -345,13 +353,12 @@ async function failedSwitchFetchRecoveryScenario() {
     // 2. The workbench is still usable: unblock B and a successful switch loads
     //    B and advances the URL — proving the failed switch left nothing broken.
     bFails = false
-    await page.locator('.draft-more-menu-trigger').click()
-    await page.locator('.draft-recent-select').selectOption('B')
+    await switchDraft(page, 'B')
     await page.locator('.topbar-page-title').filter({ hasText: 'Draft B' }).waitFor()
     await settle(page)
     assert.equal(await page.locator('.topbar-page-title').innerText(), 'Draft B', 'successful switch loads the new draft after a prior failure')
     assert(new URL(page.url()).search.includes('draftPaperId=B'), 'URL advances to B on successful switch')
-    assert.equal(await page.locator('.has-save-error').count(), 0, 'no save-error after a successful switch')
+    assert.equal(await page.locator('.draft-save-status.error').count(), 0, 'no save-error after a successful switch')
     const unexpected = errors.filter(e => !e.includes('500') && !e.includes('切换草稿卷') && !e.includes('Synthetic switch-fetch failure'))
     assert.deepEqual(unexpected, [], `no unexpected console errors: ${errors.join(';')}`)
     console.log('PASS failed-switch-fetch recovery (re-switch); A retained on failure, B loads on retry, URL advances')
@@ -538,13 +545,9 @@ async function unknownAfterFailedSwitchScenario(inFlight) {
     await writeStarted.promise
     const verify = page.getByRole('button', { name: '核实保存结果', exact: true })
     if (!inFlight) await verify.waitFor()
-    await page.locator('.draft-more-menu-trigger').click()
-    await page.locator('.draft-recent-select').selectOption('B')
+    await switchDraft(page, 'B')
     releaseWrite.resolve()
     await verify.waitFor()
-    if (await page.locator('.draft-more-menu-trigger').getAttribute('aria-expanded') === 'true') {
-      await page.locator('.draft-more-menu-trigger').click()
-    }
     const move = { click: () => tocAction(page, 'A-1', '下移') }
     await move.click()
     await settle(page)
@@ -592,7 +595,8 @@ async function metadataRefreshScenario() {
     await tocAction(page, 'A-1', '下移')
     await page.locator('.topbar-page-title').filter({ hasText: 'Externally edited title' }).waitFor()
     assert.equal(await page.locator('.topbar-page-title').innerText(), 'Externally edited title')
-    await page.locator('.draft-more-menu-trigger').click()
+    // 学生 2026-12-10 起在右栏「卷面设置」里。
+    await page.locator('.draft-settings-toggle').click()
     const student = page.locator('.draft-student-field input')
     assert.equal(await student.inputValue(), 'Externally edited student')
     await student.focus()
@@ -645,10 +649,10 @@ async function orderAndRemoveScenario() {
       return route.fulfill({ json: { draftPaper: draft } })
     })
     await page.goto(url)
-    // 目录里按住拖（Sortable：拖 4px 才算拖，别的行让位，松手才改顺序）。
+    // 结构栏里按住拖（Sortable：拖 4px 才算拖，别的行让位，松手才改顺序）。
     await openToc(page)
-    const grab = await page.locator('.draft-toc [data-flip-key="A-1"] .draft-toc-row-main').boundingBox()
-    const drop = await page.locator('.draft-toc [data-flip-key="A-2"] .draft-toc-row-main').boundingBox()
+    const grab = await page.locator('.draft-structure-panel [data-flip-key="A-1"] .draft-toc-row-main').boundingBox()
+    const drop = await page.locator('.draft-structure-panel [data-flip-key="A-2"] .draft-toc-row-main').boundingBox()
     await page.mouse.move(grab.x + 20, grab.y + grab.height / 2)
     await page.mouse.down()
     await page.mouse.move(grab.x + 20, grab.y + grab.height / 2 + 8, { steps: 4 })
@@ -774,9 +778,9 @@ async function railGeometryScenario(width) {
       return route.fulfill({ json: { draftPaper: draft } })
     })
     await page.goto(url)
-    // 第 4 步起题组列表在「目录」浮层里（窄屏页轨收起，只留「目录」键）。每一行：主按钮（点了跳过去，也是拖动的把手）+「…」。
+    // 题组列表在「结构」栏里（2026-12-10 起；窄屏是抽屉）。每一行：主按钮（点了跳过去，也是拖动的把手）+「…」。
     await openToc(page)
-    const rows = page.locator('.draft-toc .draft-paper-rail-item')
+    const rows = page.locator('.draft-structure-panel .draft-paper-rail-item')
     await rows.first().waitFor({ state: 'visible' })
     assert.equal(await rows.count(), 2)
     const targetSize = width === 390 && await page.evaluate(() => matchMedia('(pointer: coarse)').matches) ? 44 : 24
@@ -794,16 +798,16 @@ async function railGeometryScenario(width) {
       }
       assert(geometry[0].x + geometry[0].width <= geometry[1].x, JSON.stringify(geometry))
     }
-    // 缺题那一行点了不跳、不关目录（卷面上没有它）。
+    // 缺题那一行点了不跳、不收结构栏（卷面上没有它）。
     await rows.last().locator('.draft-toc-row-main').click()
-    assert.equal(await page.locator('.draft-toc').count(), 1, 'a missing group has no dead paper jump target')
+    assert.equal(await page.locator('.draft-structure-panel').count(), 1, 'a missing group has no dead paper jump target')
     // 键盘：焦点在最后一行，Alt+↑ 挪到第一位，焦点跟着这一行走。
     const last = rows.last().locator('.draft-toc-row-main')
     await last.focus()
     await last.press('Alt+ArrowUp')
     await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
     assert.deepEqual(await railItemOrder(page), ['A-2', 'A-1'])
-    assert(await page.locator('.draft-toc [data-flip-key="A-2"] .draft-toc-row-main').evaluate(node => node === document.activeElement), 'focus stays in the moved row')
+    assert(await page.locator('.draft-structure-panel [data-flip-key="A-2"] .draft-toc-row-main').evaluate(node => node === document.activeElement), 'focus stays in the moved row')
     if (process.env.BUB327_RAIL_ARTIFACT_DIR) {
       await page.screenshot({ path: path.join(process.env.BUB327_RAIL_ARTIFACT_DIR, `rail-${width}.png`), animations: 'disabled' })
     }

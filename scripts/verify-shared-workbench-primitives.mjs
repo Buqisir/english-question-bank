@@ -9,7 +9,7 @@
 // - Popover：非模态（role=dialog、aria-modal=false），开着时页面照常能滚；贴在触发键右边；
 //   鼠标打开有出现动画、instant 打开没有；Esc 关并把焦点还给触发键；点外面关、焦点不抢；
 //   里面开着菜单时 Esc 先关菜单。
-// - 选中框：.eqb-selectable 的 ::after 只变透明度（选中 1、悬停 0.4、平时 0），transition 只写 opacity。
+// - 选中框：.eqb-selectable 的 ::after 只变透明度（平时 0，悬停和选中 1；悬停线 30%、选中线不透明），transition 只写 opacity。
 // - ObjectToolbar：role=toolbar，←→ Home End 在键之间走；busy 时透明且点不了；出现用 transition 不用 animation。
 // - Menu shortcut：项最右边显示提示、aria-keyshortcuts 写上，提示字 aria-hidden。
 // - SortableList：指针拖动其他行让位、松手顺序变；键盘空格拎起、↓ 挪、空格放下；Esc 取消回原位；
@@ -253,13 +253,15 @@ try {
   check('selection: hidden at rest', (await ring('a')).opacity === 0)
   await page.hover('#sel-a')
   await sleep(250)
-  // Owner 2026-12-06 第三次上手：清亮蓝 1.75px 线 50% + 线外 5px 从 20% 匀速淡出的小光圈，框里不铺底色；悬停框透明度 0.25。
-  check('selection: hover shows the ring at 0.25', Math.abs((await ring('a')).opacity - 0.25) < 0.01)
+  // Owner 2026-12-10 定稿（草稿卷第二轮）：悬停是 1px 雾蓝 30% 的线；选中是雾蓝 #1F5A7A 1.5px 不透明实线，没有光圈，圆角 6。
+  // 线用不模糊的内描边画（1 倍屏上 border 会被截成 1px）。
+  const hov = await ring('a')
+  check('selection: hover shows a 1px misty-blue line at 30%', hov.opacity === 1 && /^inset 0px 0px 0px 1px rgba\(31, 90, 122, 0\.3\)$|^rgba\(31, 90, 122, 0\.3\) 0px 0px 0px 1px inset$/.test(hov.shadow), JSON.stringify(hov))
   await page.evaluate(() => window.__setSel('a'))
   await page.mouse.move(1100, 700)
   await sleep(250)
   const r = await ring('a')
-  check('selection: selected shows the 50% blue line, 1.75px, with an outer 5px ramp glow with 1px blur', r.opacity === 1 && /rgba?\(37, 99, 160, 0\.5\)/.test(r.border) && (r.shadow.match(/rgba\(56, 132, 205/g) ?? []).length === 5 && /0px 0px 1px 5px/.test(r.shadow) && r.token === '1.75px', JSON.stringify(r))
+  check('selection: selected is an opaque 1.5px misty-blue line with no glow', r.opacity === 1 && /^rgb\(31, 90, 122\) 0px 0px 0px 1\.5px inset$/.test(r.shadow) && r.token === '1.5px', JSON.stringify(r))
   check('selection: only opacity transitions (no box-shadow animation)', r.transition === 'opacity', r.transition)
 
   // ── ObjectToolbar ──

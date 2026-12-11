@@ -48,18 +48,36 @@ import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixtu
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 import { pdfPageSizes } from './lib/pdfPageSizes.mjs'
 
-// BUB-376 第 4 步：左栏是 72px 页轨，题组列表在「目录」浮层里。顺序读页轨的 data-draft-order / data-draft-item-order；
-// 上移 / 下移 / 移除在每一行的「…」里，做完按 Esc 关上目录（不挡卷面）。
+// 左栏是 72px 页轨，题组列表在可钉住的「结构」栏里（草稿卷第二轮，2026-12-10；以前是「目录」浮层）。
+// 顺序读页轨的 data-draft-order / data-draft-item-order；上移 / 下移 / 移除在每一行的「…」里，做完收起结构栏（页轨回来）。
+async function openStructure(page) {
+  if (!(await page.locator('.draft-structure-panel[data-open="true"]').count())) await page.locator('.draft-page-rail-structure').click()
+  await page.locator('.draft-structure-panel[data-open="true"] .draft-toc-row').first().waitFor()
+}
+async function closeStructure(page) {
+  if (!(await page.locator('.draft-structure-panel').count())) return
+  await page.getByRole('button', { name: '收起结构栏' }).click()
+  await page.locator('.draft-structure-panel').waitFor({ state: 'detached' })
+}
+// 纸型 A4 / A3 在右栏「卷面设置」里（草稿卷第二轮 2026-12-10；以前在卷面上方的选项行）。开着就留着，免得开合挪动纸。
+async function pickPaperForm(page, label) {
+  if (!(await page.locator('#draft-settings-panel').count())) await page.locator('.draft-settings-toggle').click()
+  await page.getByRole('radio', { name: label }).click()
+}
 async function tocAction(page, itemId, label) {
-  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
-  const row = page.locator(`.draft-toc [data-flip-key="${itemId}"]`)
+  await openStructure(page)
+  const row = page.locator(`.draft-structure-panel [data-flip-key="${itemId}"]`)
   await row.hover()
   await row.locator('.draft-toc-row-more').click()
   await page.getByRole('menuitem', { name: label, exact: true }).click()
-  await page.keyboard.press('Escape')
-  await page.locator('.draft-toc').waitFor({ state: 'detached' })
+  await closeStructure(page)
 }
-const railItemOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftItemOrder ?? '').split(' ').filter(Boolean))
+// 结构栏钉住时页轨让位不在页面上，顺序从结构栏的行读。
+const railItemOrder = (page) => page.evaluate(() => {
+  const rail = document.querySelector('.draft-page-rail')
+  if (rail) return (rail.dataset.draftItemOrder ?? '').split(' ').filter(Boolean)
+  return [...document.querySelectorAll('.draft-structure-panel .draft-toc-row')].map(row => row.dataset.flipKey).filter(Boolean)
+})
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -751,7 +769,7 @@ async function runPhaseB(browser) {
     const togglePatch = await page.evaluate(() => window.__a3Pagination.successfulPatches + 1)
     const requestsBeforeToggle = await page.evaluate(() => window.__a3Pagination.requests.length)
     const toggleDeadline = Date.now() + 180_000
-    await page.getByRole('radio', { name: 'A3 对折' }).click()
+    await pickPaperForm(page, 'A3 对折')
     await page.waitForFunction(
       () => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.a3-imposition-wrap'),
       { timeout: 15_000 },
@@ -791,14 +809,11 @@ async function runPhaseB(browser) {
       assert('only the right half of the final rendered A3 face is blank',
         await lastFace.locator('.a3-half-blank').count() === 1
           && await lastFace.locator('.a3-half-blank').evaluate(node => node.previousElementSibling?.classList.contains('a3-half')))
-      // 第 4 步起这一行在「目录」浮层的标题下面（Owner 2026-12-06：页数统计不常驻）；页轨上两页一对标「1 正」「1 反」…
-      await page.getByRole('button', { name: '目录', exact: true }).click()
-      const stats = await page.locator('.draft-toc-stats').innerText()
-      await page.keyboard.press('Escape')
-      await page.locator('.draft-toc').waitFor({ state: 'detached' })
+      // 草稿卷第二轮（2026-12-10）起页数统计写在卷面上方的操作带里（没选中时）；页轨上两页一对标「1 正」「1 反」…，最后一面右半空白画成空页。
+      const stats = await page.locator('.draft-band-summary-text').innerText()
       const faceLabels = await page.locator('.draft-page-rail-label').allInnerTexts()
       assert('A3 directory distinguishes page, face, sheet and the odd blank half',
-        /共 5 页 · A3 3 面 · 2 张纸 · 最后一面右半空白/.test(stats)
+        /5 页 · A3 双面 2 张$/.test(stats)
           && JSON.stringify(faceLabels) === JSON.stringify(['1 正', '1 反', '2 正'])
           && await page.locator('.draft-page-rail-face').last().locator('.draft-page-rail-page.is-blank').count() === 1,
         JSON.stringify({ stats, faceLabels }))
@@ -954,12 +969,13 @@ async function runPhaseB(browser) {
       Boolean(activeAtTop) && Boolean(activeAtBottom) && activeAtTop !== activeAtBottom,
       `${activeAtTop} -> ${activeAtBottom}`)
 
-    // ── 「建议前置分页」小签取消了（BUB-376，Owner 2026-12-06）：A3 接缝上不再有按钮，跨面只在左栏写小字签 ──
+    // ── 「建议前置分页」小签取消了（BUB-376，Owner 2026-12-06）：A3 接缝上不再有按钮 ──
     assert('A3 renders no seam suggestion pill', await page.locator('.draft-seam-suggestion, .draft-group-suggestion').count() === 0)
-    await page.getByRole('button', { name: '目录', exact: true }).click()
-    const crossingTags = await page.locator('.draft-toc .draft-paper-rail-tag').allInnerTexts()
-    await page.keyboard.press('Escape')
-    assert('A3 crossing tags (if any) read 跨面', crossingTags.every(text => text === '跨面'), JSON.stringify(crossingTags))
+    // 草稿卷第二轮（2026-12-10）起结构栏不再写「跨面」小签，行尾写页码范围。
+    await openStructure(page)
+    const crossingTags = await page.locator('.draft-structure-panel .draft-paper-rail-tag').count()
+    await closeStructure(page)
+    assert('A3 structure rows carry no 跨面 tags', crossingTags === 0, String(crossingTags))
 
     // ── Narrow viewport: a3 stays within the page, no horizontal overflow ──
     await page.setViewportSize({ width: 900, height: 900 })
@@ -996,7 +1012,7 @@ async function runPhaseB(browser) {
       const rect = el.getBoundingClientRect()
       return rect.top >= 0 && rect.bottom <= window.innerHeight
     }))
-    await drawer.getByRole('button', { name: '返回目录' }).click()
+    await drawer.getByRole('button', { name: '收起换篇' }).click()  // 2026-12-10 起换篇在右栏 SidePanel 里，收起键写「收起换篇」（以前是抽屉头上的「返回目录」）。
     await page.unroute('**/api/similar-passages')
     await page.setViewportSize({ width: 1440, height: 920 })
     // BUB-319: Allow the trigger click to bring the topbar into view. Measure
@@ -1029,7 +1045,7 @@ async function runPhaseB(browser) {
     assert('Escape closes the save dialog and restores the export trigger', await page.getByRole('button', { name: '导出', exact: true }).evaluate((el) => el === document.activeElement))
 
     // ── Toggle back to A4: imposition wrapper disappears ──
-    await page.getByRole('radio', { name: 'A4 散页' }).click()
+    await pickPaperForm(page, 'A4 散页')
     await page.waitForFunction(
       () => !document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.a3-imposition-wrap'),
       { timeout: 15_000 },

@@ -4,11 +4,12 @@
 // 卷面走 A4 打印面（iframe），和 verify-draft-workbench-selection 同一种搭法。
 //
 // 查的事：
-//  1. 第一拍：从「更多」里下移，保存回来之前那一组在旧页上压到 60%，工具条淡出（busy）。
-//  2. 第二拍：新页换上时旧页盖在上面淡走（.draft-preview-leaving，随后卸掉）；挪过的那一组闪一下（data-flash），仍选中。
+//  1. 第一拍：从「更多」里下移，保存回来之前那一组在旧页上压到 60%，操作带标上 busy（带子留着、能点）。
+//  2. 第二拍：新页换上时旧页盖在上面淡走（.draft-preview-leaving，随后卸掉）；挪过的那一组仍选中，落地不闪
+//     （草稿卷第二轮 Owner 2026-12-10 去掉落地闪：框跟着那一组走，本身就说明它在这儿）。
 //  3. 键盘 Alt+↓ 挪：落地不闪。
 //  4. 删：第一拍删的那一组压到 30%；新页换上后，选中的下一组在屏幕上的位置不变（窗口跟着滚，旧页反着挪）；删不闪。
-//  5. 撤销删：被撤回的那一组落地闪一下，在屏幕里。
+//  5. 撤销删：被撤回的那一组选中、在屏幕里，落地不闪。
 //  6. 挪了以后排版失败：题组表退回原来的顺序（再发一次 PATCH），左栏回到原样，提示「没排成，已恢复」不自己消失、
 //     带「重试」，卷面不写「卷面没刷新」；点「重试」再挪一次，排好后提示收起。
 //  7. 删了以后排版失败：那一组放回原位（restore），提示同上；「重试」再删一次。
@@ -133,7 +134,8 @@ const opacityIn = (groupId) => page.evaluate(([sel, id]) => {
   const el = doc?.querySelector(`[data-group-id="${id}"]`)
   return el ? Number(doc.defaultView.getComputedStyle(el).opacity) : null
 }, [shown, groupId])
-const flashing = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.draft-selection-ring[data-flash]')].map(r => r.dataset.ringGroupId))])
+// 落地闪 2026-12-10 去掉：框上不该再有 data-flash，也不该挂任何 CSS 动画。
+const flashing = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.draft-selection-ring')].filter(r => r.hasAttribute('data-flash') || getComputedStyle(r).animationName !== 'none').map(r => r.dataset.ringGroupId))])
 const selected = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].map(r => r.dataset.ringGroupId))])
 const screenTop = async (groupId) => (await frame().locator(`[data-group-id="${groupId}"]`).boundingBox())?.y ?? null
 // 等第二拍：新页换上、量好、选中框回来。
@@ -165,16 +167,16 @@ try {
   await page.waitForFunction(() => document.querySelector('.eqb-object-toolbar[data-busy]'), null, { timeout: 2000 }).catch(() => {})
   await settle(150)
   check('beat 1: the moved group dims to 60% on the old page', await opacityIn('group-A-2') === 0.6, String(await opacityIn('group-A-2')))
-  check('beat 1: the toolbar fades out while the paper catches up', await page.locator('.eqb-object-toolbar[data-busy]').count() === 1)
+  check('beat 1: the band toolbar is marked busy while the paper catches up', await page.locator('.eqb-object-toolbar[data-busy]').count() === 1)
   // 2. 第二拍
   check('beat 2: the old page stays on top and fades out as the new one swaps in', await sawLeaving)
   await landed()
-  check('beat 2: the moved group flashes once it lands', JSON.stringify(await flashing()) === '["group-A-2"]', JSON.stringify(await flashing()))
+  check('beat 2: the moved group lands without a flash', (await flashing()).length === 0, JSON.stringify(await flashing()))
   check('beat 2: it stays selected', JSON.stringify(await selected()) === '["group-A-2"]')
   check('beat 2: the old page is unmounted after its fade', await page.waitForFunction(() => !document.querySelector('iframe.draft-preview-leaving'), null, { timeout: 600 }).then(() => true, () => false))
   check('beat 2: the new layout is on the paper', JSON.stringify(await railOrder()) === JSON.stringify(['group-A-1', 'group-A-3', 'group-A-2', 'group-A-4', 'group-A-5', 'group-A-6', 'group-A-7']))
   await settle(1400)
-  check('the flash goes away by itself', (await flashing()).length === 0)
+  check('still no flash a moment later', (await flashing()).length === 0)
 
   // 3. 键盘挪不闪
   saveDelay = 200
@@ -241,13 +243,13 @@ try {
   check('after a removal the next group stays where the collapse left it', after !== null && Math.abs(after - tops.at(-1).text) < 3, JSON.stringify({ after, last: tops.at(-1).text }))
   check('a removal does not flash', (await flashing()).length === 0)
 
-  // 5. 撤销删：落地闪
+  // 5. 撤销删：落地不闪
   saveDelay = 200
   await page.locator('.draft-undo-toast').getByRole('button', { name: '撤销' }).click()
   await frame().locator('[data-group-id="group-A-4"]').waitFor()
   await landed()
   check('undo puts the group back and selects it', JSON.stringify(await selected()) === '["group-A-4"]', JSON.stringify(await selected()))
-  check('the restored group flashes as it lands', JSON.stringify(await flashing()) === '["group-A-4"]', JSON.stringify(await flashing()))
+  check('the restored group lands without a flash', (await flashing()).length === 0, JSON.stringify(await flashing()))
   const restoredTop = await screenTop('group-A-4')
   check('the restored group is on screen', restoredTop !== null && restoredTop > 0 && restoredTop < 900, String(restoredTop))
   await settle(1400)

@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { Archive, ChevronDown, FolderPlus, PaperCheck, PaperStudent, RotateCcw, Save, X } from '../../icons'
+import { SidePanel } from '../../shared-ui/SidePanel.tsx'
+import { useSidePanelDocked } from '../../shared-ui/useSidePanelDocked.ts'
+import { ViewDock } from '../../shared-ui/ViewDock.tsx'
+import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
@@ -25,7 +29,6 @@ import {
   fetchCurrentDraftPaper,
   fetchDraftPaper,
   fetchDraftPaperPagination,
-  type DraftPaperPagination,
   fetchDraftPapers,
   isUncertainDraftWrite,
   migrateAssemblyBasketToDraftPaper,
@@ -48,11 +51,11 @@ import {
 import { fetchSimilarPassages, sendSimilarPassageFeedback, similarFeedbackFields } from '../../services/similarQuestions.ts'
 import { describeError, errorCopy, isChineseReason, isDraftItemAlreadyGone, notFoundSubject } from '../shared/errorCopy'
 import { ApiError } from '../../services/httpClient.ts'
-import { usePresence, useToastPresence } from '../shared/useToastPresence.ts'
-import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
-import { DraftPaperRail } from './DraftPaperRail'
-import { DraftPaperPageRail } from './DraftPaperPageRail'
-import { buildRailFaces, groupFaceIndex, type MeasuredBlock, type MeasuredPage, type RailFace } from './draftPaperFaces.ts'
+import { useToastPresence } from '../shared/useToastPresence.ts'
+import { SimilarRecipeInfo, similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
+import { DraftPaperSwapDrawer } from './DraftPaperRail'
+import { DraftPaperPageRail, DraftPaperStructure } from './DraftPaperPageRail'
+import { buildRailFaces, groupFaceIndex, groupPageRange, type MeasuredBlock, type MeasuredPage, type RailFace } from './draftPaperFaces.ts'
 import type { SortableVia } from '../../shared-ui/Sortable.tsx'
 import { draftItemLabel } from './draftItemLabel.ts'
 import { useFlipRows } from './useFlipRows.ts'
@@ -455,7 +458,7 @@ function wirePaperTitle(doc: Document, handlers: { current: PaperTitleHandlers }
   // 选中文字用浏览器自己的选中色，不另调。
   const root = getComputedStyle(document.documentElement)
   const token = (name: string, fallback: string) => root.getPropertyValue(name).trim() || fallback
-  const ink = token('--eqb-select-ink', '37 99 160')
+  const ink = token('--eqb-select-ink', '31 90 122')
   const style = doc.createElement('style')
   // 卷子的中文字体按卷面上出现过的字切成小块，没出现过的字要现下载那一块；下载前浏览器用后备字体，
   // 默认后备是黑体，一打字就像换了字体。改名时把系统宋体排在后面兜底（Mac 宋体、Windows 宋体、Linux 思源宋体）。
@@ -784,7 +787,6 @@ const RING_FOLLOW_GRACE_MS = 1000
 const DIM_MOVING_OPACITY = 0.6
 const LANDING_SCROLL_MS = 220
 const LANDING_SCROLL_TOP_PX = 120
-const LANDING_FLASH_MS = 160 + 900 + 220
 // 第二拍要等到的那一次改动：哪一组、改之前在哪、落地后要不要滚过去 / 闪。键盘做的不带动效（DESIGN §5「有用才动」）。
 type LandingPlan = {
   generation: number
@@ -798,15 +800,59 @@ type LayoutShape = { groupId: string; pageBreakBefore: boolean }[]
 
 // The iframe is the paper's native width plus a shadow gutter on each side, scaled
 // to fit, and shifted left so the paper itself stays centered in the box.
+// 放大到比纸栏还宽时（视图条 100% / +），纸从纸栏左边起排、纸栏横着滚，左边留一条投影沟的位置。
 function previewFrameGeometry(a3: boolean, scale: number, boxWidth: number): CSSProperties {
   const paperWidth = a3 ? A3_FACE_NATIVE_WIDTH_PX : 794
   const frameWidth = paperWidth + PREVIEW_SHADOW_GUTTER_PX * 2
-  const marginLeft = (boxWidth ? (boxWidth - paperWidth * scale) / 2 : 0) - PREVIEW_SHADOW_GUTTER_PX * scale
+  const free = boxWidth ? (boxWidth - paperWidth * scale) / 2 : 0
+  const marginLeft = free >= 0 ? free - PREVIEW_SHADOW_GUTTER_PX * scale : 0
   return {
     width: `${frameWidth}px`,
     marginLeft: `${marginLeft}px`,
-    ...(scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left' } : null),
+    ...(scale !== 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left' } : null),
   }
+}
+
+// 结构栏宽屏钉住、窄屏变抽屉的分界（方案：1100 以上左栏可钉，640–1100 结构栏和右栏都是盖在纸上的抽屉）。
+const STRUCTURE_DOCK_FROM = 1100
+// 侧栏钉住时顶在视口哪里：操作带也吸在顶上（0），侧栏顶上留 12。
+const DESK_STICKY_TOP = 12
+const STRUCTURE_PINNED_KEY = 'eqb.draftPaper.structurePinned'
+function readStructurePinned(): boolean {
+  try { return window.localStorage.getItem(STRUCTURE_PINNED_KEY) === '1' } catch { return false }
+}
+function writeStructurePinned(pinned: boolean) {
+  try { window.localStorage.setItem(STRUCTURE_PINNED_KEY, pinned ? '1' : '0') } catch { /* 存不上就只管这一次 */ }
+}
+
+// 视图条的缩放（2026-12-10）：三档（适合页宽 / 整页 / 100%）加 −、+（每次 10%，40%–200%）。
+// 「适合页宽」A4 是一页正好放下、A3 是两版并排正好放下，都不超过 100%；「整页」再按视口高收到一整页放下。
+// 纸型切换时回到「适合页宽」，和新纸型同一拍换上（scaleFor 按眼前那一页的纸型算，见下）。
+type ZoomSetting = 'fit' | 'page' | number
+const ZOOM_PRESETS = [
+  { value: 'fit', label: '适合页宽' },
+  { value: 'page', label: '整页' },
+  { value: '1', label: '100%' },
+]
+const ZOOM_MIN = 0.4
+const ZOOM_MAX = 2
+const PAPER_NATIVE_HEIGHT_PX = 1123
+// 整页档留出的上下：操作带 44、纸上沿的面签和留白、视图条和底边留白。
+const PAGE_FIT_CHROME_PX = 44 + 24 + 64
+
+// 结构栏每行的辨认信息：话题（第一条话题标签），没有话题用正文开头几个词（卷面上量出来的，见 measureGroupLeads）。
+function groupTopicHint(item: DraftPaperItem): string {
+  const topic = item.questionGroup?.topicLabels?.[0]
+  return (topic?.subtopic || topic?.label || '').trim()
+}
+
+function leadWords(text: string): string {
+  const clean = text.replace(/\s+/g, ' ').replace(/\(\s*[\u4e00-\u9fff]+\s*\)/g, '').trim()
+  if (!clean) return ''
+  const words = clean.match(/[A-Za-z][A-Za-z'’-]*/g)
+  if (words && words.length >= 3 && /^[^\u4e00-\u9fff]{0,4}[A-Za-z]/.test(clean)) return `${words.slice(0, 4).join(' ')}…`
+  const han = clean.replace(/^第[一二三四五六七八九十]+[部分节]\S*\s*/, '')
+  return han.length > 10 ? `${han.slice(0, 10)}…` : han
 }
 
 export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode {
@@ -890,15 +936,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }, [])
   // 构件厂第 4 步（2026-11-13）：「导出」菜单和题组「⋯」菜单换成 shared-ui/Menu，
   // 开关、点外面关、Esc 关并还焦点都由构件自己管，这里不再存它们的开关状态。
-  // workbench-header-unify Locked Decision 2: the retired `.draft-toolbar`'s
-  // 学生（可选）/ 最近草稿卷 / 自动保存状态 三项 now live behind this quiet
-  // "⋯" panel in the head row (outside-click + Escape dismiss effect below).
-  // 它里面是表单字段，不是菜单项，所以不换 Menu，仍是自己的弹出面板。
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false)
-  // 复评工艺账（2026-07-17 C 路）：菜单入场有 keyframe、关闭裸卸载=可感的
-  // 不对称。与 toast/模态同走 usePresence，播完收起再卸载。收起走动效角色「离开」
-  // （--motion-dismiss = 120ms，shared-ui/motion.css；2026-11-20 从 80 跟着改）。
-  const moreMenuPresence = usePresence(moreMenuOpen, 120)
   // 左栏目录的行在老师改顺序时走过去（Owner 2026-11-20）：改之前 railFlip.arm()，新顺序画出来以后演 FLIP。
   // 只在老师的动作前面 arm（上移 / 下移、拖、删、撤销删）；首次读、重新读不 arm，不演。
   // 当前格的白底板跟着它那一行一起走。
@@ -918,7 +955,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const titleSaveTimerRef = useRef<number | null>(null)
   const focusedOnceRef = useRef(false)
   const a4SheetRef = useRef<HTMLDivElement | null>(null)
-  const moreMenuRef = useRef<HTMLDivElement | null>(null)
   const [previewBoxWidth, setPreviewBoxWidth] = useState(0)
   // draft-desk-a: iframe now grows to its full rendered height (read from
   // contentDocument after load) instead of a fixed 1188px single-page guess
@@ -981,13 +1017,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [paginationStatus, setPaginationStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [paginationError, setPaginationError] = useState<Failure | null>(null)
   const previewAbortRef = useRef<AbortController | null>(null)
-  // print-form (plan.md Must Do 5, PO-1 收账): real, pagination-derived
-  // page-break suggestions, refreshed on every pagination fetch (including a
-  // print-form toggle alone — see the pagination-fetch effect's dependency
-  // list below). Quiet annotation only — never auto-applied (裁点5).
-  // 草稿卷提速第 1 步 (BUB-325): the server returns both forms' suggestions from
-  // one render; the shown list follows printForm, so an A4/A3 switch needs no request.
-  const [paginationSuggestions, setPaginationSuggestions] = useState<Pick<DraftPaperPagination, 'pageBreakSuggestions' | 'pageBreakSuggestionsByForm'>>({ pageBreakSuggestions: [] })
+  // 分页回话里的跨页建议（pageBreakSuggestions）2026-12-10 起前端不再显示：结构栏去掉了「跨页」标签
+  // （一组常常一页多，几乎每行都跨页，等于没说；规划线程「手感和界面测评」）。服务器照旧返回。
   const paginationRequestIdRef = useRef(0)
   const paginationDebounceRef = useRef<number | null>(null)
   // draft-desk-b step3 (MF-5, plan.md "步3"): per-group persistent overlay
@@ -1008,11 +1039,27 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [railFaces, setRailFaces] = useState<RailFace[]>([])
   // 卷面中线离纸栏中线差多少（px）：选中工具条对着纸的中线放，A3 对中缝、A4 对页面中线（Owner 2026-12-06）。
   const [paperCenterShift, setPaperCenterShift] = useState(0)
-  const [toc, setToc] = useState<{ open: boolean; instant: boolean }>({ open: false, instant: false })
-  const tocButtonRef = useRef<HTMLButtonElement | null>(null)
+  const [groupLeads, setGroupLeads] = useState<Record<string, string>>({})
+  // 结构栏（2026-12-10，替换「目录」浮层）：宽屏钉在左边（记在本机），窄屏是盖在纸上的抽屉（不记）。
+  const structureDocked = useSidePanelDocked(STRUCTURE_DOCK_FROM)
+  const [structurePinned, setStructurePinned] = useState(() => readStructurePinned())
+  const [structureDrawer, setStructureDrawer] = useState(false)
+  const [structureInstant, setStructureInstant] = useState(false)
+  const structureOpen = structureDocked ? structurePinned : structureDrawer
+  const structureButtonRef = useRef<HTMLButtonElement | null>(null)
+  const structureFilterRef = useRef<HTMLInputElement | null>(null)
+  const [filterFocusTick, setFilterFocusTick] = useState(0)
+  // 窗口跨过 1100（钉住 ⇄ 抽屉）时清掉，免得之后用鼠标开抽屉也被拉进筛选框。
+  useEffect(() => { setFilterFocusTick(0) }, [structureDocked])
+  // 右侧栏（2026-12-10）：卷面设置和换篇轮流用同一栏；换篇开着由 swapSeedItemId 说了算。
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  // 视图条（2026-12-10）：缩放档位（适合页宽 / 整页 / 100%，或 −、+ 调到的比例）和正在看的页。
+  const [zoom, setZoom] = useState<ZoomSetting>('fit')
+  const [viewPage, setViewPage] = useState(1)
+  const deskCenterRef = useRef<HTMLDivElement | null>(null)
+  const [viewportHeight, setViewportHeight] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight))
   const landingRef = useRef<LandingPlan | null>(null)
   const [landingTick, setLandingTick] = useState(0)
-  const [landingFlash, setLandingFlash] = useState<{ groupId: string; token: number } | null>(null)
   const [movingGroupIds, setMovingGroupIds] = useState<readonly string[]>([])
   // 删后「下一组钉在原处」：删之前它在纸栏里的位置；新卷面换上那一下把窗口滚回去，旧页反着挪同样多，看着不跳。
   const removalAnchorRef = useRef<{ groupId: string; top: number } | null>(null)
@@ -1083,7 +1130,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setReplaceUndoSnapshot(null)
     setSwapSeedItemId(null)
     setSwapRequest(null)
-    setPaginationSuggestions({ pageBreakSuggestions: [] })
     // 上一份卷子的「已下载：…，共 N 页」不能留在换过来的卷子上；它还在导出的那次回来时也丢掉。
     exportRequestIdRef.current += 1
     setExportStatus('idle')
@@ -1167,27 +1213,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     focusedOnceRef.current = false
   }, [draftPaperId, focusGroupId])
 
-  // workbench-header-unify: outside-click / Escape dismiss for the "⋯" panel
-  // (D5 原先给导出菜单写的同一套；导出菜单换成 Menu 后只剩这一处用).
-  useEffect(() => {
-    if (!moreMenuOpen) return
-    // 字段构件那一轮（2026-11-14）起「PDF 版本」不再放进「⋯」面板，原来给它开的「点在版本菜单上不关面板」的例外删掉。
-    function handlePointerDown(event: MouseEvent) {
-      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
-        setMoreMenuOpen(false)
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMoreMenuOpen(false)
-    }
-    document.addEventListener('mousedown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [moreMenuOpen])
-
   // draft-desk-a: previously scrolled the retired outline panel's own row
   // into view (`[data-draft-group-id]` lived only there). The rail keeps
   // that same attribute (so existing deep-link selectors still resolve),
@@ -1247,8 +1272,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // printForm is not part of the key: A4 and A3 show the same render (A3 is
   // imposed client-side) and the response carries both forms' suggestions.
   const paginationKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, paginationRetry])
-  const pageBreakSuggestions = useMemo(() => paginationSuggestions.pageBreakSuggestionsByForm?.[draftPaper?.printForm === 'a3' ? 'a3' : 'a4']
-    ?? paginationSuggestions.pageBreakSuggestions, [paginationSuggestions, draftPaper?.printForm])
   // 一次挪动只发一次分页请求（fix-waiting/README.md「为什么要等一两分钟」第 3 条）：题组表的保存
   // （persistItems、withLayoutSave 包着的那几处）还没回来时不发分页请求，等服务器回了题组表再按它发一次。
   const layoutSaveInFlight = layoutSavesPending > 0
@@ -1280,8 +1303,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setPaginatedHtml('')
       setPaginationStatus('idle')
       setPaginationError(null)
-      setPaginationSuggestions({ pageBreakSuggestions: [] })
-    }
+      }
     if (!draftPaper || draftPaper.items.length === 0) {
       resetPagination()
       return
@@ -1312,7 +1334,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           setRenderedSurfaceKey(surfaceKey)
           setPaginationStatus('ready')
           setPaginationError(null)
-          setPaginationSuggestions({ pageBreakSuggestions: result.pageBreakSuggestions, pageBreakSuggestionsByForm: result.pageBreakSuggestionsByForm })
           renderedShapeRef.current = { surface: surfaceKey, shape: layoutShape(draftPaper.items) }
         })
         .catch((caught) => {
@@ -1388,10 +1409,44 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // Each iframe scales by its own paper type; the frame chrome follows the
   // page that is actually shown.
   const shownA3 = shownFrame ? shownFrame.a3 : draftPaper?.printForm === 'a3'
-  const scaleFor = (a3: boolean) => previewBoxWidth
+  const fitScaleFor = (a3: boolean) => previewBoxWidth
     ? Math.min(1, previewBoxWidth / (a3 ? A3_FACE_NATIVE_WIDTH_PX : 794))
     : 1
+  // 视图条的档位落在这里（2026-12-10）。纸框跟着眼前这一页的纸型走（见上），所以 A4↔A3 切换时缩放和新纸型同一拍换上。
+  const scaleFor = (a3: boolean) => {
+    const fit = fitScaleFor(a3)
+    if (zoom === 'fit') return fit
+    if (zoom === 'page') return Math.min(fit, Math.max(ZOOM_MIN, (viewportHeight - PAGE_FIT_CHROME_PX) / PAPER_NATIVE_HEIGHT_PX))
+    return zoom
+  }
   const previewScale = scaleFor(shownA3)
+  // 放大到比纸栏宽：纸栏横着滚（.draft-paper-col.is-wide），纸从左边起排。
+  const paperOverflows = previewBoxWidth > 0 && (shownA3 ? A3_FACE_NATIVE_WIDTH_PX : 794) * previewScale > previewBoxWidth + 1
+
+  // 视图条的 −、+：从现在的比例起，每次 10%，落在 40%–200%。
+  function stepZoom(dir: -1 | 1) {
+    const next = Math.round((previewScale + dir * 0.1) * 10) / 10
+    setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next)))
+  }
+
+  // 结构栏开关：宽屏是钉住（记在本机），窄屏是抽屉（不记）。instant：键盘（/）开的，不带动效。
+  function setStructureOpen(open: boolean, instant = false, returnFocus = true) {
+    setStructureInstant(instant)
+    if (structureDocked) {
+      setStructurePinned(open)
+      writeStructurePinned(open)
+    } else {
+      setStructureDrawer(open)
+    }
+    if (!open) {
+      setFilterFocusTick(0)
+      if (returnFocus) window.requestAnimationFrame(() => structureButtonRef.current?.focus({ preventScroll: true }))
+      else (document.activeElement as HTMLElement | null)?.blur?.()
+    }
+  }
+  function toggleStructure() {
+    setStructureOpen(!structureOpen)
+  }
   // 卷面落后于左栏：分页还没按当前的题组表排出来，或者删、加的保存还没回来。
   // A new page still loading behind the shown one counts too.
   const previewStale = renderedPaginationKey !== paginationKey || layoutSavesPending > 0 || loadingFrame !== null
@@ -1781,7 +1836,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     const frame = iframeEl.getBoundingClientRect()
     const toCol = (rect: DOMRect): PaperBox => ({
       top: frame.top - col.top + rect.top * previewScale,
-      left: frame.left - col.left + rect.left * previewScale,
+      left: frame.left - col.left + colEl.scrollLeft + rect.left * previewScale,
       width: rect.width * previewScale,
       height: rect.height * previewScale,
     })
@@ -1794,6 +1849,24 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     const firstPage = elements[0].closest('.pagedjs_page')
     const startsPage = Boolean(firstPage && firstPage.querySelector('[data-group-id]') === elements[0])
     return { blocks, page: { top: page.top, left: page.left, width: page.width }, obstacles, startsPage }
+  }
+
+  // 结构栏每行的辨认信息（没有话题时）：卷面上这一组正文开头几个词。只读第一段像正文的段落，跳过大题、小节标题。
+  function measureGroupLeads(): Record<string, string> {
+    const doc = iframeRef.current?.contentDocument
+    const leads: Record<string, string> = {}
+    if (!doc) return leads
+    for (const section of doc.querySelectorAll<HTMLElement>('[data-group-id]')) {
+      const groupId = section.dataset.groupId
+      if (!groupId || leads[groupId] !== undefined) continue
+      const paragraphs = [...section.querySelectorAll<HTMLElement>('.passage p, p')]
+      const text = paragraphs.map((node) => node.textContent ?? '').find((value) => {
+        const trimmed = value.trim()
+        return trimmed.length > 12 && !/^第[一二三四五六七八九十]+[部分节]/.test(trimmed)
+      })
+      leads[groupId] = text ? leadWords(text) : ''
+    }
+    return leads
   }
 
   // 页轨（第 4 步）：量卷面上的每一页和每一组在页上的位置。A4、A3 量 iframe 里的 .preview-page（A3 两页一面，
@@ -1926,10 +1999,17 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], .eqb-menu')) return
     if (document.querySelector('.eqb-menu, [role="dialog"][aria-modal="true"]')) return
     const mod = event.metaKey || event.ctrlKey
-    // 按 / 打开目录（Owner 2026-12-06；全站没有别处用 /）。键盘打开不带动效。
+    // 按 / 打开结构栏、焦点进筛选框（Owner 2026-12-06 定 /；全站没有别处用 /）。键盘打开不带动效。
     if (event.key === '/' && !mod && !event.altKey) {
       event.preventDefault()
-      setToc({ open: true, instant: true })
+      setStructureOpen(true, true)
+      setFilterFocusTick((tick) => tick + 1)
+      return
+    }
+    // + − 缩放（视图条）：键盘不带动效，本来也没有缩放动画。
+    if (!mod && !event.altKey && (event.key === '+' || event.key === '=' || event.key === '-')) {
+      event.preventDefault()
+      stepZoom(event.key === '-' ? -1 : 1)
       return
     }
     if (mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
@@ -1941,7 +2021,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     if (!selectedItem || mod) return
     // Delete、Alt+↑↓ 只在焦点在卷面、工具条上（或没有焦点）时管：焦点在左栏的键上时，按键归左栏那一项。
     const onPaper = !target || target === document.body || target.ownerDocument !== document
-      || Boolean(paperColRef.current?.contains(target))
+      || Boolean(deskCenterRef.current?.contains(target))
     if (event.key === 'Escape' && !event.altKey) {
       event.preventDefault()
       const inToolbar = Boolean(target?.closest('.draft-object-toolbar'))
@@ -1949,7 +2029,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       // 焦点在工具条里时工具条要卸掉，焦点还给这一组的组块，不掉到 <body>。
       if (inToolbar) focusGroupBlockQuietly(selectedItem.groupId)
     } else if (event.key === 'Tab' && !event.shiftKey && !event.altKey && target && target === groupBlock(selectedItem.groupId)) {
-      const first = paperColRef.current?.querySelector<HTMLElement>('.draft-object-toolbar button:not([disabled])')
+      const first = deskCenterRef.current?.querySelector<HTMLElement>('.draft-object-toolbar button:not([disabled])')
       if (!first) return
       event.preventDefault()
       first.focus()
@@ -2086,6 +2166,37 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surfaceReady, nonMissingItems, previewScale, measureVersion])
 
+  // 视图条的「第 n / N 页」：纸上哪一面的上沿过了视口 35% 那条线，就算在看哪一面（A3 一面两页，写这一面的第一页）。
+  useEffect(() => {
+    let ticking = false
+    function update() {
+      ticking = false
+      const col = paperColRef.current?.getBoundingClientRect()
+      if (!col || railFaces.length === 0) return
+      const line = window.innerHeight * 0.35
+      let page = railFaces[0]?.pageNumbers[0] ?? 1
+      for (const face of railFaces) {
+        if (col.top + face.colTop <= line && face.pageNumbers[0]) page = face.pageNumbers[0]
+      }
+      setViewPage(page)
+    }
+    function onScroll() {
+      if (ticking) return
+      ticking = true
+      window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [railFaces])
+
+  // 「整页」档按视口高算。
+  useEffect(() => {
+    const onResize = () => setViewportHeight(window.innerHeight)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
   // draft-desk-b step3 (MF-5): persistent per-group overlay button anchors —
   // recomputed whenever the preview finishes (re)loading or the fit-to-width
   // scale changes (same dependency shape as the scrollspy effect above, for
@@ -2105,6 +2216,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       }
       setRailFaces(measureRailFaces())
       setPaperCenterShift(measurePaperCenterShift())
+      setGroupLeads(measureGroupLeads())
       const next: Record<string, number> = {}
       const geometry: Record<string, GroupGeometry> = {}
       for (const item of nonMissingItems) {
@@ -2176,7 +2288,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     }
     pendingFocusRef.current = null
     // 兜底落「卷面目录」，目录未挂载时落到卷标题。
-    const rail = document.querySelector<HTMLElement>('.draft-paper-rail')
+    const rail = document.querySelector<HTMLElement>('.draft-paper-rail, .draft-structure-panel')
     const heading = document.querySelector<HTMLElement>('.draft-workbench-layout > h1')
     const last = target ?? programmaticFocusTarget(rail && rail.getClientRects().length > 0 ? rail : heading)
     if (last && last !== active) last.focus()
@@ -2323,16 +2435,9 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       const visible = top >= 56 && top + Math.min(first.height, 160) <= window.innerHeight
       if (!visible) scrollPaperTo(window.scrollY + top - LANDING_SCROLL_TOP_PX, plan.animate)
     }
-    if (plan.animate) setLandingFlash({ groupId: plan.groupId, token: Date.now() })
+    // 落地不再闪（2026-12-10 选中态最终方案）：选中框跟着那一组走，本身就说明它在这儿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landingTick, previewStale, surfaceReady, draftGeneration, groupGeometry])
-
-  useEffect(() => {
-    if (!landingFlash) return
-    const token = landingFlash.token
-    const timer = window.setTimeout(() => setLandingFlash((current) => (current?.token === token ? null : current)), LANDING_FLASH_MS)
-    return () => window.clearTimeout(timer)
-  }, [landingFlash])
 
   // 落地滚动：220ms、起停都稳（--ease-in-out 的近似）；减少动态效果或键盘做的直接到位。用户一滚轮、一按键就停。
   function scrollPaperTo(target: number, animate: boolean) {
@@ -2404,15 +2509,15 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       item: '.draft-paper-rail-item',
       key: 'data-draft-group-id',
       control: '.draft-toc-row-main',
-      fallback: () => document.querySelector<HTMLElement>('.draft-toc .eqb-search-input'),
-      scope: trigger.closest('.draft-toc') ?? document,
+      fallback: () => document.querySelector<HTMLElement>('.draft-structure-panel .eqb-search-input'),
+      scope: trigger.closest('.draft-structure-panel') ?? document,
     })
     pendingFocusRef.current = { kind: 'remove', generation: draftGeneration, find: next, from: trigger, placed: null, railOnly: true }
     void deleteItem(item)
   }
 
   function groupMenuTrigger(groupId: string): HTMLElement | null {
-    const owner = paperColRef.current?.querySelector<HTMLElement>(`[data-draft-tools-group-id="${CSS.escape(groupId)}"]`)
+    const owner = deskCenterRef.current?.querySelector<HTMLElement>(`[data-draft-tools-group-id="${CSS.escape(groupId)}"]`)
     const trigger = owner?.querySelector<HTMLElement>('.draft-group-remove')
     return trigger && trigger.isConnected && trigger.getClientRects().length > 0 ? trigger : null
   }
@@ -2674,6 +2779,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   function setPrintForm(nextForm: DraftPrintForm) {
     if (!draftPaper || !isCurrentDraft() || draftPaper.printForm === nextForm || writeUncertainRef.current) return
     clearReplaceUndo()
+    // 换纸型回到「适合页宽」：缩放按眼前那一页的纸型算，新纸型的页换上那一拍就是适合页宽，不出「纸型变了、缩放没跟上」的中间画面。
+    setZoom('fit')
     return saveDraftFields(draftPaper.id, { printForm: nextForm })
   }
 
@@ -3028,6 +3135,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       handleSwapCollapse()
       return
     }
+    setSettingsOpen(false)
     setSwapSeedItemId(item.id)
     loadSwapCandidates(item.groupId)
   }
@@ -3360,24 +3468,69 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     )
   }
 
-  // 字段构件（构件厂 2026-11-14）：「A4 / A3」是共用的分段选择，读屏是单选组，← → 换。
-  // 草稿卷不再选「PDF 版本」（draft-paper-v2 spec 第 2 节、第 5 节）。宽屏放在顶栏「导出」左边；
-  // 窄屏（≤980px）放在顶栏下面单独一行（走查卡点 5），紧挨着「导出」那一侧。
-  const formToggleControl = (
-    <SegmentedField
-      label="打印效果"
-      hideLabel
-      layout="inline"
-      className="draft-form-field"
-      controlClassName="draft-form-toggle"
-      value={draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
-      options={[
-        { value: 'a4', label: 'A4 散页', disabled: writeUncertain },
-        { value: 'a3', label: 'A3 对折', disabled: writeUncertain },
-      ]}
-      onChange={(value) => { void setPrintForm(value) }}
-    />
-  )
+  // 换到另一份草稿卷（卷名旁 ▾ 里的「最近草稿卷」；原来在「学生」弹层的下拉里）。
+  function switchToDraft(id: string) {
+    if (!draftPaper || id === draftPaper.id) return
+    // In-component switch path (pushState + setDraftPaper,
+    // loadDraft never re-runs): clear the previous draft's
+    // undo snapshots so undo can't fire against the new one.
+    const previous = confirmedDraftRef.current ?? draftPaper
+    const previousWrite = pendingWriteByDraftRef.current.get(previous.id)
+    const mustVerifyPrevious = writeUncertainRef.current || Boolean(previousWrite)
+      || verifyOnFailedSwitchRef.current === previous.id
+    if (mustVerifyPrevious) verifyOnFailedSwitchRef.current = previous.id
+    resetTransientStateForDraftSwitch()
+    const generation = draftGenerationRef.current
+    const url = new URL(window.location.href)
+    url.searchParams.set('view', 'draft-paper')
+    url.searchParams.set('draftPaperId', id)
+    void Promise.resolve(pendingWriteByDraftRef.current.get(id))
+      .then(() => fetchDraftPaper(id)).then((next) => {
+      if (generation !== draftGenerationRef.current) return
+      setDraftGeneration(generation)
+      verifyOnFailedSwitchRef.current = null
+      window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
+      confirmedDraftRef.current = next
+      setDraftPaper(next)
+      setTitleDraft(next.title)
+      setStudentLabelDraft(next.studentLabel || '')
+    }).catch(async (error) => {
+      if (generation !== draftGenerationRef.current) return
+      setDraftGeneration(generation)
+      setSaveStatus('error')
+      setSaveError(saveFailureLine('切换草稿卷', error))
+      if (!mustVerifyPrevious) {
+        confirmedDraftRef.current = previous
+        return
+      }
+      setUnknownWrite(true)
+      let verifying = false
+      async function verifyPrevious() {
+        if (generation !== draftGenerationRef.current || verifying) return
+        verifying = true
+        await previousWrite
+        const latest = generation === draftGenerationRef.current
+          ? await fetchDraftPaper(previous.id).catch(() => null) : null
+        verifying = false
+        if (generation !== draftGenerationRef.current) return
+        if (!latest) {
+          setSaveError('暂时无法核实原草稿卷的保存结果。')
+          setSaveAction({ label: '核实保存结果', run: () => void verifyPrevious() })
+          return
+        }
+        confirmedDraftRef.current = latest
+        setDraftPaper(latest)
+        setTitleDraft(latest.title)
+        setStudentLabelDraft(latest.studentLabel || '')
+        setUnknownWrite(false)
+        verifyOnFailedSwitchRef.current = null
+        setSaveAction(null)
+        setSaveError(saveFailureLine('切换草稿卷', error))
+        if (latest.isCurrent !== false) onDraftChanged?.()
+      }
+      await verifyPrevious()
+    })
+  }
 
   // 构件厂第 4 步：导出菜单换成 shared-ui/Menu（雾薄荷主键做触发键，每页一处）。
   // 「保存到个人空间」选中后 Menu 先把焦点还给「导出」，模态框关上时再还回这里。
@@ -3408,17 +3561,30 @@ ${rule(moving, DIM_MOVING_OPACITY)}
   // 页轨：已经从左栏拿掉、旧卷面上还在的组（删除中，30% 透明）；跨页 / 跨面的小字签。
   const railGroupIds = new Set((railItems ?? draftPaper.items).map((item) => item.groupId))
   const removingGroupIds = new Set(railFaces.flatMap((face) => face.blocks.map((block) => block.groupId)).filter((groupId) => !railGroupIds.has(groupId)))
-  const crossingTags = previewStale || previewFailed ? undefined : new Map(pageBreakSuggestions.map((entry) => [
-    entry.groupId,
-    { label: draftPaper.printForm === 'a3' ? '跨面' : '跨页', reason: entry.reason },
-  ]))
   // 只写真数出来的页数：卷面排好了、和左栏是同一份才写。正在排、没排成、空卷都不写，不猜数，也不写「计算中」。
   const pageCountReady = pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
-  const pagesMetaText = pageCountReady
-    ? draftPaper.printForm === 'a3'
-      ? `共 ${pageCount} 页 · A3 ${Math.ceil(pageCount / 2)} 面 · ${Math.ceil(pageCount / 4)} 张纸`
-      : `共 ${pageCount} 页 · 双面 ${Math.ceil(pageCount / 2)} 张`
-    : undefined
+  // 操作带空闲时的整卷概况（方案「9 组 · 52 题 · 9 页」；A3 再写几张纸）。
+  const totalQuestions = draftPaper.items.reduce((sum, item) => sum + (item.groupMissing ? 0 : item.questionGroup?.questionCount || 0), 0)
+  const bandSummary = [
+    `${nonMissingItems.length} 组`,
+    totalQuestions ? `${totalQuestions} 题` : '',
+    pageCountReady ? `${pageCount} 页` : '',
+    pageCountReady && draftPaper.printForm === 'a3' ? `A3 双面 ${Math.ceil(pageCount / 4)} 张` : '',
+  ].filter(Boolean).join(' · ')
+
+  // 结构栏每行的辨认信息：话题，没有话题用卷面上量到的正文开头几个词。不随位置变（不像「阅读 B」挪一下成「阅读 C」）。
+  const hintOf = (item: DraftPaperItem) => groupTopicHint(item) || groupLeads[item.groupId] || ''
+  // 页轨、结构栏里点一组：卷面滚到这一组，并选中它（双向联动）。
+  function pickGroupFromRail(groupId: string) {
+    setSelectedGroupId(groupId)
+    scrollToGroupInPaper(groupId)
+  }
+  const sidePanelOpen = Boolean(swapSeedItem && swapRequest) || settingsOpen
+  // 卷面设置和换篇共用右栏：开一个就收另一个。
+  function openSettings() {
+    if (swapSeedItemId) handleSwapCollapse()
+    setSettingsOpen(true)
+  }
 
   return (
     <>
@@ -3431,7 +3597,28 @@ ${rule(moving, DIM_MOVING_OPACITY)}
       pageTitleHint={titleHint}
       pageTitleMaxLength={DRAFT_TITLE_MAX_LENGTH}
       pageStatus={
-        // 改动存上了、卷面没刷新（previewOutdated）时不只写「已保存」：卷面上还是改之前的样子，要说清楚（2026-12-02）。
+        <>
+        {/* 卷名旁的 ▾（2026-12-10）：最近草稿卷，点一份就换过去。原来藏在「学生」弹层里（方案 D5）。 */}
+        {recentDrafts.length > 1 && (
+          <Menu
+            label="最近草稿卷"
+            align="start"
+            focusChecked
+            className="draft-recent-menu-panel"
+            renderTrigger={(trigger) => (
+              <button {...trigger} type="button" className="draft-recent-menu-trigger" aria-label="最近草稿卷" title="最近草稿卷">
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+            )}
+            items={recentDrafts.map((draft) => ({
+              key: draft.id,
+              label: draft.title,
+              checked: draft.id === draftPaper.id,
+              onSelect: () => switchToDraft(draft.id),
+            }))}
+          />
+        )}
+        {/* 改动存上了、卷面没刷新（previewOutdated）时不只写「已保存」：卷面上还是改之前的样子，要说清楚（2026-12-02）。 */}
         <span
           className={`draft-save-status ${saveStatus}${previewOutdated && saveStatus !== 'saving' && saveStatus !== 'error' ? ' preview-outdated' : ''}`}
           role="status"
@@ -3444,135 +3631,30 @@ ${rule(moving, DIM_MOVING_OPACITY)}
               : previewOutdated ? '已保存，卷面没刷新' : '已保存'}
           <InlineWaitDots pending={saveStatus === 'saving'} size="sm" />
         </span>
+        </>
       }
       onBack={onBackToWorkbench}
       actionsSlot={
         <>
-          {/* Low-frequency document fields remain in More; save status stays by the title. */}
-          <div className="draft-more-menu" ref={moreMenuRef}>
-            {/* 入口不只靠悬停（DESIGN §5，Owner 2026-12-06）：原来是一枚「⋯」，Owner 找不到里面有学生和最近草稿卷。
-                现在静止时就写出来：「学生：某某 ▾」，▾ 说明点开还有东西（最近草稿卷在同一块里）。照 Figma / Penpot 文件名旁的 ▾。 */}
-            <Button
-              tone="subtle"
-              size="sm"
-              // CR SW-1: save errors must stay visible with the menu closed —
-              // the trigger wears a danger dot while saveStatus is 'error'.
-              className={`draft-more-menu-trigger${saveStatus === 'error' ? ' has-save-error' : ''}`}
-              aria-expanded={moreMenuOpen}
-              // 开的是弹层（role=group），不是菜单，不加 aria-haspopup；data-opens-popup 只给 button.css 认「打开着垫底」（Owner 2026-11-14 第 18 条）。
-              data-opens-popup=""
-              aria-controls="draft-more-information"
-              aria-label={saveStatus === 'error' ? `学生和最近草稿卷（保存出错：${saveError}）` : `学生：${draftPaper.studentLabel || '未填写'}；最近草稿卷`}
-              title={saveStatus === 'error' ? `保存出错：${saveError}` : undefined}
-              onClick={() => setMoreMenuOpen((open) => !open)}
-            >
-              <span className="draft-more-menu-label">学生：{draftPaper.studentLabel || '未填写'}</span>
-              <ChevronDown size={14} aria-hidden="true" className="draft-more-menu-chevron" />
-            </Button>
-            {moreMenuPresence.mounted && (
-              <div id="draft-more-information" className="draft-more-menu-panel" role="group" aria-label="草稿卷更多信息" data-visible={moreMenuPresence.visible} inert={!moreMenuOpen}>
-                {/* 字段构件（shared-ui/Field.tsx）：大号 36，和原来一样高。类名 draft-student-field / draft-recent-select 留给脚本认。 */}
-                <TextField
-                  label="学生（可选）"
-                  size="lg"
-                  className="draft-student-field"
-                  value={studentLabelDraft}
-                  placeholder="未填写"
-                  onChange={(event) => {
-                    studentInputEditedRef.current = true
-                    setStudentLabelDraft(event.target.value)
-                  }}
-                  onBlur={(event) => {
-                    if (!studentInputEditedRef.current) return
-                    studentInputEditedRef.current = false
-                    void saveStudentLabel(event.target.value)
-                  }}
-                />
-                <SelectField
-                  label="最近草稿卷"
-                  size="lg"
-                  className="draft-recent-select-field"
-                  controlClassName="draft-recent-select"
-                  value={draftPaper.id}
-                  onChange={(event) => {
-                    const id = event.target.value
-                    // In-component switch path (pushState + setDraftPaper,
-                    // loadDraft never re-runs): clear the previous draft's
-                    // undo snapshots so undo can't fire against the new one.
-                    const previous = confirmedDraftRef.current ?? draftPaper
-                    const previousWrite = pendingWriteByDraftRef.current.get(previous.id)
-                    const mustVerifyPrevious = writeUncertainRef.current || Boolean(previousWrite)
-                      || verifyOnFailedSwitchRef.current === previous.id
-                    if (mustVerifyPrevious) verifyOnFailedSwitchRef.current = previous.id
-                    resetTransientStateForDraftSwitch()
-                    const generation = draftGenerationRef.current
-                    const url = new URL(window.location.href)
-                    url.searchParams.set('view', 'draft-paper')
-                    url.searchParams.set('draftPaperId', id)
-                    void Promise.resolve(pendingWriteByDraftRef.current.get(id))
-                      .then(() => fetchDraftPaper(id)).then((next) => {
-                      if (generation !== draftGenerationRef.current) return
-                      setDraftGeneration(generation)
-                      verifyOnFailedSwitchRef.current = null
-                      window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
-                      confirmedDraftRef.current = next
-                      setDraftPaper(next)
-                      setTitleDraft(next.title)
-                      setStudentLabelDraft(next.studentLabel || '')
-                    }).catch(async (error) => {
-                      if (generation !== draftGenerationRef.current) return
-                      setDraftGeneration(generation)
-                      setSaveStatus('error')
-                      setSaveError(saveFailureLine('切换草稿卷', error))
-                      if (!mustVerifyPrevious) {
-                        confirmedDraftRef.current = previous
-                        return
-                      }
-                      setUnknownWrite(true)
-                      let verifying = false
-                      async function verifyPrevious() {
-                        if (generation !== draftGenerationRef.current || verifying) return
-                        verifying = true
-                        await previousWrite
-                        const latest = generation === draftGenerationRef.current
-                          ? await fetchDraftPaper(previous.id).catch(() => null) : null
-                        verifying = false
-                        if (generation !== draftGenerationRef.current) return
-                        if (!latest) {
-                          setSaveError('暂时无法核实原草稿卷的保存结果。')
-                          setSaveAction({ label: '核实保存结果', run: () => void verifyPrevious() })
-                          return
-                        }
-                        confirmedDraftRef.current = latest
-                        setDraftPaper(latest)
-                        setTitleDraft(latest.title)
-                        setStudentLabelDraft(latest.studentLabel || '')
-                        setUnknownWrite(false)
-                        verifyOnFailedSwitchRef.current = null
-                        setSaveAction(null)
-                        setSaveError(saveFailureLine('切换草稿卷', error))
-                        if (latest.isCurrent !== false) onDraftChanged?.()
-                      }
-                      await verifyPrevious()
-                    })
-                  }}
-                  options={recentDrafts.map((draft) => ({ value: draft.id, label: draft.title }))}
-                />
-                {/* 保存出错原来只写在这里，面板关着就看不到原因；2026-12-02 起挪到卷头下面的提示行（.draft-save-error），这里不再写一遍。 */}
-              </div>
-            )}
-          </div>
-          <span className="draft-topbar-wide-toggle">{formToggleControl}</span>
+          {/* 顶栏精简（2026-12-10）：A4/A3 和学生姓名搬进「卷面设置」（右侧栏），最近草稿卷搬到卷名旁的 ▾。
+              顶栏右边只留「卷面设置」和「导出」（本页唯一的雾薄荷键）；撤销重做由下一步加。 */}
+          <Button
+            tone="subtle"
+            size="sm"
+            className="draft-settings-toggle"
+            // 打开着的键（DESIGN §5 Buttons）：开的是右栏不是菜单，用 data-opens-popup 让它开着时保持选中底。
+            aria-expanded={settingsOpen}
+            data-opens-popup=""
+            aria-controls="draft-settings-panel"
+            onClick={() => (settingsOpen ? setSettingsOpen(false) : openSettings())}
+          >
+            卷面设置
+          </Button>
           {exportMenuControl}
         </>
       }
     />
     <div className="draft-workbench-shell">
-      {/* 窄屏（≤980px）时「A4 / A3」放在这一行，紧贴顶栏下面、靠右（「导出」那一侧）；宽屏时隐藏，
-          用顶栏里那一份（见 DraftPaperWorkbench.css .draft-option-row）。原来窄屏收进「⋯」面板，老师想不到去那里找（走查卡点 5）。 */}
-      <div className="draft-option-row">
-        {formToggleControl}
-      </div>
       {/* 共用提示行（shared-ui/Notice）：卷头行之下、纸面之上一个固定位置，左右边距和下面的排序建议卡一样
           （.draft-notice-slot）。一次只出一条：导出的结果（出错 / 生成中 / 已下载）排在前面。 */}
       {/* 保存出错（删、挪、改名、分页设置、撤销、切换草稿卷没存上）排最前面：它是「没保存」，按 DESIGN.md §5 Notices
@@ -3604,30 +3686,10 @@ ${rule(moving, DIM_MOVING_OPACITY)}
 
       <main className="draft-workbench-layout">
         <h1 className="visually-hidden">{draftPaper.title}</h1>
-        <section className="draft-preview-desk" aria-label="A4 预览">
-          {/* ui-northstar: 目录在纸的左边，与整卷页同侧（DOM 顺序即视觉
-              顺序，不用 grid order 绕）。 */}
-          {swapSeedItem && swapRequest ? (
-          <DraftPaperRail
-            items={railItems ?? draftPaper.items}
-            swapDrawer={{
-              seedItemId: swapSeedItem.id,
-              recipeSummary: similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading'),
-              request: swapRequest,
-              existingGroupIds: draftGroupIds,
-              questionGroupById: new Map([
-                ...questionGroupById,
-                ...(swapRequest.status === 'ready' ? swapRequest.data.groupCards ?? [] : [])
-                  .map(card => [card.id, card] as const),
-              ]),
-              onCollapse: handleSwapCollapse,
-              onRetry: handleSwapRetry,
-              onReplace: (groupId) => void applySwapReplace(groupId),
-              onAdd: (groupId) => void applySwapAdd(groupId),
-            }}
-          />
-          ) : (
-          // BUB-376 第 4、5 步：72px 页轨 + 「目录」浮层（筛选、跳转、排序合一；拖动用 Sortable）。
+        <section className={`draft-preview-desk${structureDocked && structureOpen ? ' has-structure' : ''}${structureDocked && sidePanelOpen ? ' has-side' : ''}`} aria-label="A4 预览">
+          {/* 左栏（2026-12-10）：平时 72 宽页轨；点「结构」展开成 248 宽的结构栏并钉住（记在本机），再点收回。
+              窄屏（<1100）页轨照旧，结构栏是盖在纸上的抽屉。和整卷页一样在纸的左边。 */}
+          {!(structureDocked && structureOpen) && (
           <DraftPaperPageRail
             items={railItems ?? draftPaper.items}
             faces={railFaces}
@@ -3635,109 +3697,134 @@ ${rule(moving, DIM_MOVING_OPACITY)}
             selectedGroupId={selectedGroupId}
             hoverGroupId={hoverGroupId}
             removingGroupIds={removingGroupIds}
-            crossing={crossingTags}
-            statsText={pagesMetaText}
-            blankHalf={pageCountReady && draftPaper.printForm === 'a3' && pageCount % 2 === 1}
-            tocOpen={toc.open}
-            tocInstant={toc.instant}
-            onTocOpenChange={(open, instant = false) => setToc({ open, instant })}
-            tocButtonRef={tocButtonRef}
-            onPickGroup={(groupId) => {
-              // 页轨、目录里点一组：卷面滚到这一组，并选中它（双向联动）。
-              setSelectedGroupId(groupId)
-              scrollToGroupInPaper(groupId)
-            }}
+            structureOpen={structureOpen}
+            onToggleStructure={() => toggleStructure()}
+            structureButtonRef={structureButtonRef}
+            onPickGroup={pickGroupFromRail}
             onJumpFace={(face) => {
               const col = paperColRef.current?.getBoundingClientRect()
               if (col) window.scrollTo({ top: Math.max(0, window.scrollY + col.top + face.colTop - 24), behavior: 'instant' })
             }}
-            onMoveItem={moveItem}
-            onMoveTo={moveItemToIndex}
-            onDeleteItem={removeFromRail}
-            listRef={railFlip.containerRef}
           />
           )}
+          <SidePanel
+            side="left"
+            id="draft-structure-panel"
+            className="draft-structure-panel"
+            open={structureOpen}
+            title="结构"
+            width={248}
+            dockFrom={STRUCTURE_DOCK_FROM}
+            stickyTop={DESK_STICKY_TOP}
+            instant={structureInstant}
+            onClose={() => setStructureOpen(false)}
+            closeLabel="收起结构栏"
+          >
+            <DraftPaperStructure
+              items={railItems ?? draftPaper.items}
+              faces={railFaces}
+              selectedGroupId={selectedGroupId}
+              hintOf={hintOf}
+              closeOnPick={!structureDocked}
+              onClose={(afterPick) => setStructureOpen(false, false, !afterPick)}
+              filterRef={structureFilterRef}
+              focusFilterTick={filterFocusTick}
+              onPickGroup={pickGroupFromRail}
+              onMoveItem={moveItem}
+              onMoveTo={moveItemToIndex}
+              onDeleteItem={removeFromRail}
+              listRef={railFlip.containerRef}
+            />
+          </SidePanel>
 
+          <div className="draft-desk-center" ref={deskCenterRef}>
+            {/* 操作带在纸栏外面（纸栏放大时会横着滚，带子不跟着滚）。 */}
+            <div className="draft-band" style={paperCenterShift && !paperOverflows ? { '--draft-band-shift': `${paperCenterShift}px` } as CSSProperties : undefined}>
+              {/* 操作带（2026-12-10，方案「操作带」）：纸外面固定的一条（高 44、吸顶、和纸同一条中线），位置和高度永远不变。
+                  没选中时写整卷概况；选中一组时换成这一组的名字和换篇 / 上移 / 下移 / 前置分页 / 移除，最右一个叉取消选中。
+                  12-06 那条是压在卷面上方、滚动时停在窗口顶上 12px 的浮条，会压住一行正文（方案 D3）。
+                  名字和卷面选中框上骑线的小签同一个来源（draftItemLabel），一字不差。 */}
+              {selectedItem ? (() => {
+                const item = selectedItem
+                const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
+                const title = draftItemLabel(draftPaper.items, item)
+                const groupMeta = [item.questionGroup?.questionCount ? `${item.questionGroup.questionCount} 题` : '', (() => { const range = groupPageRange(railFaces, item.groupId); return range ? `第 ${range} 页` : '' })()].filter(Boolean).join(' · ')
+                return (
+                  <div
+                    className="draft-object-toolbar-anchor"
+                    data-draft-tools-group-id={item.groupId}
+                    onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
+                    onClickCapture={holdBusyClick}
+                  >
+                    <ObjectToolbar key={`tools-${item.id}`} label={`${title}的工具`} placement="band" busy={previewStale} className={`draft-object-toolbar${slowShown ? ' is-slow' : ''}`}>
+                      {/* 排版慢（过 SLOW_WAIT_MS）时组名换成「排版中」，按钮变灰；排好换回组名（Owner 2026-12-06 选「放进选中工具条」，
+                          借鉴 Carbon inline loading：状态出在触发它的控件上，不另开浮层盖卷面）。 */}
+                      {busyNote ? (
+                        <span className="draft-object-toolbar-name draft-object-toolbar-wait draft-busy-note" role="status">
+                          <InlineWaitDots pending size="sm" />正在排版，好了再点
+                        </span>
+                      ) : slowShown ? (
+                        <span className="draft-object-toolbar-name draft-object-toolbar-wait" role="status">
+                          <InlineWaitDots pending size="sm" />排版中
+                        </span>
+                      ) : (
+                        <span className="draft-object-toolbar-name" aria-hidden="true">
+                          {title}
+                          {groupMeta && <span className="draft-object-toolbar-meta">{groupMeta}</span>}
+                        </span>
+                      )}
+                      <span className="draft-object-toolbar-sep" aria-hidden="true" />
+                      {/* similar-workbench-swap (E7)：只有四种 v2 支持的题型有「换篇」（隐藏式降级）。
+                          Owner 2026-11-14 决定 #5：读屏名字以看得见的「换篇」开头，收着念「换篇：换一篇相似篇章」，展开念「换篇：收起」。 */}
+                      {item.questionGroup && SWAP_SUPPORTED_GROUP_TYPES.has(item.questionGroup.groupType) && (
+                        <button
+                          type="button"
+                          className="draft-tool-button draft-group-swap"
+                          aria-label={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
+                          title={swapSeedItemId === item.id ? '收起换篇' : '换一篇相似篇章'}
+                          aria-pressed={swapSeedItemId === item.id}
+                          onClick={() => handleSwapToggle(item)}
+                        >
+                          换篇
+                        </button>
+                      )}
+                      <ToolButton className="draft-tool-button draft-group-up" reason={fullIndex <= 0 ? '已经是第一组' : null} onClick={() => moveItem(item.id, -1)}>上移</ToolButton>
+                      <ToolButton className="draft-tool-button draft-group-down" reason={fullIndex >= draftPaper.items.length - 1 ? '已经是最后一组' : null} onClick={() => moveItem(item.id, 1)}>下移</ToolButton>
+                      {/* 「前置分页」是开关（Owner 2026-11-14 决定 #15），第一组没有。 */}
+                      {/* 已经是那一页上的第一组、又没开前置分页：开了卷面也不会变，按钮变灰并说明（Owner 2026-12-06 演示站上
+                          点七选五的「前置分页」以为点不动——它本来就在新的一面顶上）。 */}
+                      {fullIndex > 0 && (
+                        <ToolButton
+                          className="draft-tool-button draft-group-page-break"
+                          aria-pressed={Boolean(item.pageBreakBefore)}
+                          reason={!item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : null}
+                          onClick={() => void togglePageBreak(item, !item.pageBreakBefore)}
+                        >
+                          前置分页
+                        </ToolButton>
+                      )}
+                      <button type="button" className="draft-tool-button draft-group-remove" onClick={(event) => removeFromGroupMenu(item, event.currentTarget)}>移除</button>
+                      <button type="button" className="draft-tool-button draft-group-deselect" aria-label="取消选中" title="取消选中（Esc）" onClick={() => setSelectedGroupId(null)}>
+                        <X size={16} aria-hidden="true" />
+                      </button>
+                    </ObjectToolbar>
+                  </div>
+                )
+              })() : (
+                // 没选中：整卷概况（几组 · 几题 · 几页）；排得慢时换成「排版中」。只写真数出来的页数。
+                <div className="draft-object-toolbar-anchor">
+                  <div key="summary" className={`eqb-object-toolbar draft-object-toolbar draft-band-summary${slowShown ? ' draft-wait-chip' : ''}`} data-placement="band" data-busy={slowShown ? '' : undefined} role={slowShown ? 'status' : undefined}>
+                    {slowShown
+                      ? <span className="draft-object-toolbar-name draft-object-toolbar-wait"><InlineWaitDots pending size="sm" />排版中</span>
+                      : <span className="draft-band-summary-text">{bandSummary}</span>}
+                  </div>
+                </div>
+              )}
+            </div>
           <div
-            className={`draft-paper-col${shownA3 ? ' is-a3' : ''}`}
+            className={`draft-paper-col${shownA3 ? ' is-a3' : ''}${zoom !== 'fit' ? ' is-zoomed' : ''}${paperOverflows ? ' is-wide' : ''}`}
             ref={paperColRef}
           >
-            {/* 选中一组的工具（Owner 2026-12-06 上手后改）：原来贴在那一页右上角的浮钮「没有贴住任何东西」，挪到卷面上方一条，
-                写出组名，换篇 / 上移 / 下移 / 前置分页 / 移除直接摆出来，最右一个叉取消选中。滚下去时停在窗口顶上（参考 Canva 选中后的
-                顶部操作条、Excalidraw 固定在画布外的属性面板；贴着选区浮的 tldraw / Tiptap 式工具条在排得很满的卷面上会压字）。
-                这一条要在纸栏最前面，sticky 才从卷面顶上开始跟。 */}
-            {selectedItem && (() => {
-              const item = selectedItem
-              const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
-              const title = draftItemLabel(draftPaper.items, item)
-              return (
-                <div
-                  className="draft-object-toolbar-anchor"
-                  style={paperCenterShift ? { transform: `translateX(${paperCenterShift}px)` } : undefined}
-                  data-draft-tools-group-id={item.groupId}
-                  onKeyDown={(event) => handleToolbarTab(event, item.groupId)}
-                  onClickCapture={holdBusyClick}
-                >
-                  <ObjectToolbar label={`${title}的工具`} placement="bar" busy={previewStale} className={`draft-object-toolbar${slowShown ? ' is-slow' : ''}`}>
-                    {/* 排版慢（过 SLOW_WAIT_MS）时组名换成「排版中」，按钮变灰；排好换回组名（Owner 2026-12-06 选「放进选中工具条」，
-                        借鉴 Carbon inline loading：状态出在触发它的控件上，不另开浮层盖卷面）。 */}
-                    {busyNote ? (
-                      <span className="draft-object-toolbar-name draft-object-toolbar-wait draft-busy-note" role="status">
-                        <InlineWaitDots pending size="sm" />正在排版，好了再点
-                      </span>
-                    ) : slowShown ? (
-                      <span className="draft-object-toolbar-name draft-object-toolbar-wait" role="status">
-                        <InlineWaitDots pending size="sm" />排版中
-                      </span>
-                    ) : (
-                      <span className="draft-object-toolbar-name" aria-hidden="true">{title}</span>
-                    )}
-                    <span className="draft-object-toolbar-sep" aria-hidden="true" />
-                    {/* similar-workbench-swap (E7)：只有四种 v2 支持的题型有「换篇」（隐藏式降级）。
-                        Owner 2026-11-14 决定 #5：读屏名字以看得见的「换篇」开头，收着念「换篇：换一篇相似篇章」，展开念「换篇：收起」。 */}
-                    {item.questionGroup && SWAP_SUPPORTED_GROUP_TYPES.has(item.questionGroup.groupType) && (
-                      <button
-                        type="button"
-                        className="draft-tool-button draft-group-swap"
-                        aria-label={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
-                        title={swapSeedItemId === item.id ? '收起换篇' : '换一篇相似篇章'}
-                        aria-pressed={swapSeedItemId === item.id}
-                        onClick={() => handleSwapToggle(item)}
-                      >
-                        换篇
-                      </button>
-                    )}
-                    <ToolButton className="draft-tool-button draft-group-up" reason={fullIndex <= 0 ? '已经是第一组' : null} onClick={() => moveItem(item.id, -1)}>上移</ToolButton>
-                    <ToolButton className="draft-tool-button draft-group-down" reason={fullIndex >= draftPaper.items.length - 1 ? '已经是最后一组' : null} onClick={() => moveItem(item.id, 1)}>下移</ToolButton>
-                    {/* 「前置分页」是开关（Owner 2026-11-14 决定 #15），第一组没有。 */}
-                    {/* 已经是那一页上的第一组、又没开前置分页：开了卷面也不会变，按钮变灰并说明（Owner 2026-12-06 演示站上
-                        点七选五的「前置分页」以为点不动——它本来就在新的一面顶上）。 */}
-                    {fullIndex > 0 && (
-                      <ToolButton
-                        className="draft-tool-button draft-group-page-break"
-                        aria-pressed={Boolean(item.pageBreakBefore)}
-                        reason={!item.pageBreakBefore && groupGeometry[item.groupId]?.startsPage === true ? '这一组已经从新的一页开始' : null}
-                        onClick={() => void togglePageBreak(item, !item.pageBreakBefore)}
-                      >
-                        前置分页
-                      </ToolButton>
-                    )}
-                    <button type="button" className="draft-tool-button draft-group-remove" onClick={(event) => removeFromGroupMenu(item, event.currentTarget)}>移除</button>
-                    <button type="button" className="draft-tool-button draft-group-deselect" aria-label="取消选中" title="取消选中（Esc）" onClick={() => setSelectedGroupId(null)}>
-                      <X size={16} aria-hidden="true" />
-                    </button>
-                  </ObjectToolbar>
-                </div>
-              )
-            })()}
-            {/* 没选中哪一组时排版慢：同一个位置出一枚只有「排版中」的小胶囊，样子同工具条。 */}
-            {!selectedItem && slowShown && (
-              <div className="draft-object-toolbar-anchor" style={paperCenterShift ? { transform: `translateX(${paperCenterShift}px)` } : undefined}>
-                <div className="eqb-object-toolbar draft-object-toolbar draft-wait-chip" data-placement="bar" data-busy="" role="status">
-                  <span className="draft-object-toolbar-name draft-object-toolbar-wait"><InlineWaitDots pending size="sm" />排版中</span>
-                </div>
-              </div>
-            )}
             <div
               className={`draft-a4-sheet${shownA3 ? ' is-a3' : ''}${previewKeyFocus ? ' is-key-focus' : ''}`}
               ref={a4SheetRef}
@@ -3844,37 +3931,127 @@ ${rule(moving, DIM_MOVING_OPACITY)}
               )}
             </div>
 
-            {/* BUB-376 第 2 步「选中一组」：每一组一个选中框（平时不显示，悬停 0.4，选中 1，只渐变透明度），
-                跨页的组每一块一个。工具条只有一条，贴在被选那一组所在那一页的右上角；组在一页最上面时放进组里。
-                「建议」前置分页的两只小签（A4 贴组、A3 贴接缝）取消了（Owner 2026-12-06），跨页 / 跨面只在左栏写一个小字签。 */}
+            {/* 「选中一组」：每一组一个选中框（平时不显示；悬停 1px 30%，选中 1.5px 不透明雾蓝，只渐变透明度；框上不写字），
+                跨页的组每一截一个。第一截上边线里嵌一枚白底小字写名字。 */}
             {nonMissingItems.map((item) => {
               const geometry = groupGeometry[item.groupId]
               if (!geometry) return null
               const state = item.groupId === selectedGroupId ? 'selected' : item.groupId === hoverGroupId ? 'hover' : 'none'
-              const flash = landingFlash?.groupId === item.groupId ? landingFlash.token : null
               const others = [...nonMissingItems.flatMap((other) => (other.groupId === item.groupId ? [] : groupGeometry[other.groupId]?.blocks ?? [])), ...(geometry.obstacles ?? [])]
               return geometry.blocks.map((block, index) => {
                 const box = selectionRingBox(block, others)
                 return (
                 <span
-                  // 闪一下时换 key：同一组连着落地两次，动画从头再来。
-                  key={`${item.id}-${index}${flash ? `-${flash}` : ''}`}
+                  key={`${item.id}-${index}`}
                   aria-hidden="true"
                   className="eqb-selection-ring draft-selection-ring"
                   data-ring-group-id={item.groupId}
                   data-state={state}
-                  data-flash={flash ? '' : undefined}
                   style={{
                     top: `${box.top}px`,
                     left: `${box.left}px`,
                     width: `${box.width}px`,
                     height: `${box.height}px`,
                   }}
-                />
+                >
+                  {/* 骑线白底小签（Owner 2026-12-10 选「三」）：只挂第一截，名字和操作带同一个来源。 */}
+                  {index === 0 && state === 'selected' && (
+                    <span className="eqb-selection-label">
+                      {draftItemLabel(draftPaper.items, item)}
+                      {item.questionGroup?.questionCount ? <span className="eqb-selection-label-meta"> · {item.questionGroup.questionCount} 题</span> : null}
+                    </span>
+                  )}
+                </span>
                 )
               })
             })}
           </div>
+            {/* 视图条（2026-12-10）：纸栏右下角，滚动时停在视口底上。缩放三档 + −、+，正在看第几页。 */}
+            {draftPaper.items.length > 0 && (
+              <div className="draft-view-dock-slot">
+                <ViewDock
+                  presets={ZOOM_PRESETS}
+                  preset={zoom === 'fit' || zoom === 'page' ? zoom : zoom === 1 ? '1' : null}
+                  onPreset={(value) => setZoom(value === '1' ? 1 : value as ZoomSetting)}
+                  onStep={stepZoom}
+                  canZoomOut={previewScale > ZOOM_MIN + 0.001}
+                  canZoomIn={previewScale < ZOOM_MAX - 0.001}
+                  scale={previewScale}
+                  page={pageCountReady ? Math.min(viewPage, pageCount) : null}
+                  pageCount={pageCountReady ? pageCount : null}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* 右侧栏（2026-12-10）：卷面设置、换篇轮流用这一栏，打开时纸往左让；窄屏是盖在纸上的抽屉。 */}
+          <SidePanel
+            side="right"
+            id={swapSeedItem ? 'draft-swap-panel' : 'draft-settings-panel'}
+            className={`draft-side-panel${swapSeedItem ? ' draft-paper-rail--swap' : ''}`}
+            open={sidePanelOpen}
+            title={swapSeedItem ? `换篇 · ${draftItemLabel(draftPaper.items, swapSeedItem)}` : '卷面设置'}
+            width={320}
+            dockFrom={STRUCTURE_DOCK_FROM}
+            stickyTop={DESK_STICKY_TOP}
+            onClose={() => (swapSeedItem ? handleSwapCollapse() : setSettingsOpen(false))}
+            closeLabel={swapSeedItem ? '收起换篇' : '收起卷面设置'}
+            actions={swapSeedItem ? (
+              <InfoButton question="怎么配的？" topic="相似篇章配法">
+                <SimilarRecipeInfo summary={similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading')} />
+              </InfoButton>
+            ) : undefined}
+          >
+            {swapSeedItem && swapRequest ? (
+              <DraftPaperSwapDrawer
+                bare
+                seedTitle={draftItemLabel(draftPaper.items, swapSeedItem)}
+                recipeSummary={similarPassagesRecipeSummary(swapSeedItem.questionGroup?.groupType || 'reading')}
+                request={swapRequest}
+                existingGroupIds={draftGroupIds}
+                questionGroupById={new Map([
+                  ...questionGroupById,
+                  ...(swapRequest.status === 'ready' ? swapRequest.data.groupCards ?? [] : [])
+                    .map(card => [card.id, card] as const),
+                ])}
+                onCollapse={handleSwapCollapse}
+                onRetry={handleSwapRetry}
+                onReplace={(groupId) => void applySwapReplace(groupId)}
+                onAdd={(groupId) => void applySwapAdd(groupId)}
+              />
+            ) : (
+              // 卷面设置（第一档只有纸型和学生；卷头信息栏、大题标题等第二档设置以后加在这里）。只有标签和档位，不配小字。
+              <div className="draft-settings-body">
+                <SegmentedField
+                  label="纸型"
+                  className="draft-form-field"
+                  controlClassName="draft-form-toggle"
+                  value={draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
+                  options={[
+                    { value: 'a4', label: 'A4 散页', disabled: writeUncertain },
+                    { value: 'a3', label: 'A3 对折', disabled: writeUncertain },
+                  ]}
+                  onChange={(value) => { void setPrintForm(value) }}
+                />
+                <TextField
+                  label="学生（可选）"
+                  size="lg"
+                  className="draft-student-field"
+                  value={studentLabelDraft}
+                  placeholder="未填写"
+                  onChange={(event) => {
+                    studentInputEditedRef.current = true
+                    setStudentLabelDraft(event.target.value)
+                  }}
+                  onBlur={(event) => {
+                    if (!studentInputEditedRef.current) return
+                    studentInputEditedRef.current = false
+                    void saveStudentLabel(event.target.value)
+                  }}
+                />
+              </div>
+            )}
+          </SidePanel>
         </section>
       </main>
 
