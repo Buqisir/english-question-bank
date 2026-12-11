@@ -175,16 +175,17 @@ check('段落记号：讲评里的记号不会出现在生成页和备注上', t
 // 原卷划线：调用方给了规范卷投影（canonicalGroup）时画出来；对不上原文时当没有。
 const paragraph1 = reading.paragraphs[0]
 const itAt = paragraph1.text.indexOf('make it seem')
-const canonicalGroup = { paragraphs: [{ paragraphId: paragraph1.id, nodes: [
-  { type: 'text', text: paragraph1.text.slice(0, itAt + 5) },
-  { type: 'text', text: 'it', marks: ['underline'] },
-  { type: 'text', text: paragraph1.text.slice(itAt + 7) },
+// 形状照 projectCanonicalConsumerGroup 的阅读组输出：顶层 blocks，段落块 nodeId 对资产段落 id。
+const canonicalGroup = { blocks: [{ kind: 'paragraph', nodeId: paragraph1.id, role: 'body', text: paragraph1.text, inlines: [
+  { kind: 'text', nodeId: 't1', text: paragraph1.text.slice(0, itAt + 5) },
+  { kind: 'text', nodeId: 't2', text: 'it', marks: ['underline'] },
+  { kind: 'text', nodeId: 't3', text: paragraph1.text.slice(itAt + 7) },
 ] }] }
 const marked = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, canonicalGroup })
 const markedHtml = generateDeckRecipe(marked, ['passage', 'question']).pages.map(page => page.slide.elements.map(element => element.content ?? '').join('')).join('')
 check('原卷划线：划线词画成下划线（原文页和题目页的原文段）', marked.paragraphs[0].runs?.some(item => item.underline && item.text === 'it')
   && (markedHtml.match(/text-decoration: underline;">(?:<span[^>]*>)?it</gu) ?? []).length >= 2, (markedHtml.match(/.{40}text-decoration: underline;.{40}/gu) ?? []).join(' | '))
-const markMismatch = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, canonicalGroup: { paragraphs: [{ paragraphId: paragraph1.id, nodes: [{ type: 'text', text: 'Different text', marks: ['underline'] }] }] } })
+const markMismatch = deckSourceFromPaper({ asset, groupId: READING, readingAnalysis, canonicalGroup: { blocks: [{ kind: 'paragraph', nodeId: paragraph1.id, inlines: [{ kind: 'text', nodeId: 't1', text: 'Different text', marks: ['underline'] }] }] } })
 check('原卷划线：投影文字和资产原文对不上时不用', !markMismatch.paragraphs[0].runs && markMismatch.fingerprint === reading.fingerprint)
 const figureAsset = clone(asset)
 figureAsset.content.groups[READING].passage.paragraphs[1].text = '[表:课程表]'

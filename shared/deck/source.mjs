@@ -52,12 +52,12 @@ function figurePlaceholder(value) {
 
 /**
  * 原卷的划线、加粗：只在调用方给了规范卷投影（canonicalGroup，projectCanonicalConsumerGroup 的阅读组输出）时有。
- * 按段落 id 对上，节点文字拼起来（空白折叠后）和资产原文完全一样才用，否则当没有标记。
+ * 用它顶层的 paragraph 块（block.nodeId 对资产段落 id），inlines 文字拼起来（空白折叠后）和资产原文完全一样才用，否则当没有标记。
  * 返回 [{ text, underline, bold }]，拼起来等于段落原文。
  */
 function markedRuns(paragraph, nodesById) {
   const nodes = nodesById?.get(paragraph.id)
-  if (!Array.isArray(nodes) || !nodes.length || nodes.some(node => node?.type !== 'text' || typeof node.text !== 'string')) return null
+  if (!Array.isArray(nodes) || !nodes.length || nodes.some(node => node?.kind !== 'text' || typeof node.text !== 'string')) return null
   const chars = []
   for (const node of nodes) {
     const marks = Array.isArray(node.marks) ? node.marks : []
@@ -81,8 +81,8 @@ function markedRuns(paragraph, nodesById) {
 }
 
 function canonicalNodes(canonicalGroup) {
-  const paragraphs = Array.isArray(canonicalGroup?.paragraphs) ? canonicalGroup.paragraphs : []
-  return new Map(paragraphs.filter(entry => typeof entry?.paragraphId === 'string').map(entry => [entry.paragraphId, entry.nodes]))
+  const blocks = Array.isArray(canonicalGroup?.blocks) ? canonicalGroup.blocks : []
+  return new Map(blocks.filter(block => block?.kind === 'paragraph' && typeof block.nodeId === 'string').map(block => [block.nodeId, block.inlines]))
 }
 
 const SECTION = /^reading\s+([a-d])$/iu
