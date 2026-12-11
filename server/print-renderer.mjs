@@ -1227,6 +1227,11 @@ export function assertDraftPrintData({ items, blocks, canonicalConsumption, gram
   }
 }
 
+/** CSS 字符串里的字：去掉引号、反斜杠和换行。 */
+function cssStringText(value) {
+  return String(value ?? '').replace(/["\\\n\r]/g, '').slice(0, 60)
+}
+
 export function buildPrintHtml({
   title,
   versionType,
@@ -1263,6 +1268,9 @@ export function buildPrintHtml({
   // listening chrome stay source-keyed. Only renderDraftProduct's student
   // render passes true; every other caller keeps source numbers.
   sequentialQuestionNumbers = false,
+  // 单元包一键出纸（BUB-386，Fable 12-10）：整份只有单元练习时不是「英语试题」，页脚印「必修第一册 Unit 1 · 第 N 页」。
+  // 不传时照旧印共享页脚。
+  footerLabel = null,
 }) {
   assertPrintVisibleStructure(canonicalConsumption)
   const renumberCanonical = sequentialQuestionNumbers === true
@@ -2428,7 +2436,9 @@ ${fontRenderingCss}
   margin: 21mm 24mm 24mm 24mm;
 
   @bottom-center {
-    content: "${paperTypographyRuntime.footerContract.prefix}" counter(page) "${paperTypographyRuntime.footerContract.pageSuffix}" counter(pages) "${paperTypographyRuntime.footerContract.totalSuffix}";
+    content: ${footerLabel
+      ? `"${cssStringText(footerLabel)} · 第 " counter(page) " 页"`
+      : `"${paperTypographyRuntime.footerContract.prefix}" counter(page) "${paperTypographyRuntime.footerContract.pageSuffix}" counter(pages) "${paperTypographyRuntime.footerContract.totalSuffix}"`};
     font-family: ${paperSurfaceTokens.paperFontStack};
     font-size: ${
       sectionHeadingRuntime.printPdf.fontSizePt

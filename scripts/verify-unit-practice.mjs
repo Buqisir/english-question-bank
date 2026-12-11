@@ -95,6 +95,36 @@ assert('one page: long sentences are trimmed to the page budget and reported',
   && trimmed.entries.length * 2 + 1 <= practice.UNIT_PRACTICE_PAGE_LINES, JSON.stringify({ n: trimmed.entries.length, t: trimmed.trimmedForPage }))
 assert('onePage false keeps every item', selectPracticeEntries(longPack, { counts: { blank: 20 }, onePage: false }).entries.length === 20)
 
+// 第二轮规矩：词条组（短语归中心词）先不重复；挖空只出常规变形，词性变了的归变形题；英美拼写不算变形
+{
+  const t1 = sentence(SID(201), 'The team will focus on the project.', 'focus')
+  const t2 = sentence(SID(202), 'She focused on her studies this year.', 'focused on')
+  const t3 = sentence(SID(203), 'He wrote an article titled Home.', 'titled')
+  const t4 = sentence(SID(204), 'Good behavior matters in class.', 'behavior')
+  const t5 = sentence(SID(205), 'The title of the book is short.', 'title')
+  const groupPack = { ...pack, words: [
+    { key: 'w:focus', headword: 'focus', textbookGloss: 'v. 集中', contexts: [t1], exercises: { blank: [{ sid: t1.sid, answer: 'focus', firstLetter: 'f' }], form: [], zh: [] } },
+    { key: 'w:focus on', headword: 'focus on', isPhrase: true, contexts: [t2], exercises: { blank: [{ sid: t2.sid, answer: 'focused on', firstLetters: ['f', 'o'], phrase: true }], form: [], zh: [] } },
+    { key: 'w:title', headword: 'title', textbookGloss: 'n. 标题', contexts: [t3, t5], exercises: { blank: [{ sid: t3.sid, answer: 'titled', firstLetter: 't' }, { sid: t5.sid, answer: 'title', firstLetter: 't' }], form: [], zh: [] } },
+    { key: 'w:behaviour', headword: 'behaviour', textbookGloss: 'n. 行为', contexts: [t4], exercises: { blank: [{ sid: t4.sid, answer: 'behavior', firstLetter: 'b' }], form: [], zh: [] } },
+  ] }
+  const one = selectPracticeEntries(groupPack, { counts: { blank: 3, form: 1 } })
+  const keys = one.entries.map(entry => `${entry.type}:${entry.wordKey}`)
+  assert('a phrase and its head word share a group: focus on waits until every group had one',
+    JSON.stringify(keys) === JSON.stringify(['blank:w:focus', 'blank:w:title', 'blank:w:behaviour', 'form:w:title']), JSON.stringify(keys))
+  assert('blank picks the regular form (title), not the part-of-speech shift (titled); behaviour/behavior counts as the same word',
+    one.entries.find(entry => entry.wordKey === 'w:title' && entry.type === 'blank')?.sid === t5.sid)
+  const shifted = resolvePracticeEntry(groupPack, one.entries.find(entry => entry.type === 'form'))
+  assert('a part-of-speech shift becomes a form item with the head word in brackets', shifted?.answer === 'titled' && shifted.base === 'title', JSON.stringify(shifted))
+  const second = selectPracticeEntries(groupPack, { counts: { blank: 4 } })
+  assert('a second item per group only when first-round candidates run out', second.entries.at(-1)?.wordKey === 'w:focus on' && second.entries.length === 4, JSON.stringify(second.entries))
+  assert('isRegularForm follows textbook parts of speech', practice.isRegularForm('studies', { headword: 'study', textbookGloss: 'v. 学习' })
+    && !practice.isRegularForm('titled', { headword: 'title', textbookGloss: 'n. 标题' }) && practice.isRegularForm('stopped', { headword: 'stop', textbookGloss: 'v.' }))
+}
+const zhItem = resolvePracticeEntry({ ...pack, words: [{ key: 'w:a', headword: 'anxiety', contexts: [], exercises: { blank: [], form: [],
+  zh: [{ ...s3, sid: SID(300), answer: 'volunteer', firstLetter: 'v', zh: '他在志愿者测试前很焦虑。' }] } }] }, { type: 'zh', wordKey: 'w:a', sid: SID(300) })
+assert('zh items drop our own glosses (the Chinese line is already there)', zhItem && zhItem.notes.length === 0)
+
 // 2. 现取
 const own = resolvePracticeEntry(pack, { type: 'form', wordKey: 'w:recommend', sid: s5.sid })
 assert('an exercise carrying its own text resolves without contexts', own?.text === s5.text && own.base === 'recommend' && own.answer === 'recommends')
@@ -112,7 +142,8 @@ assert('mock-paper sentences keep their own title as the source', mock?.sourceTi
 const payload = normalizePracticePayload({ unitKey: 'b1-u1', entries: [...all.entries, all.entries[0]], extra: 1 })
 assert('payload keeps only refs (deduped), edition and answersAtEnd',
   JSON.stringify(Object.keys(payload)) === '["unitKey","edition","entries","answersAtEnd"]' && payload.entries.length === all.entries.length
-  && payload.edition === 'pep-2019' && !JSON.stringify(payload).includes('cleaned'))
+  && payload.edition === 'pep-2019' && payload.answersAtEnd === false && !JSON.stringify(payload).includes('cleaned'))
+assert('answers on the back only when asked', normalizePracticePayload({ unitKey: 'b1-u1', entries: all.entries, answersAtEnd: true }).answersAtEnd === true)
 throws('bad unit key is refused', () => normalizePracticePayload({ unitKey: '../x', entries: all.entries }), /单元无效/)
 throws('bad sid is refused', () => normalizePracticePayload({ unitKey: 'b1-u1', entries: [{ type: 'blank', wordKey: 'w:a', sid: 'x' }] }), /句子 id 无效/)
 throws('bad type is refused', () => normalizePracticePayload({ unitKey: 'b1-u1', entries: [{ type: 'essay', wordKey: 'w:a', sid: SID(1) }] }), /练法无效/)
@@ -145,7 +176,15 @@ try {
     openUserDatabase: ({ readOnly = false } = {}) => { const db = new DatabaseSync(userDbPath, { readOnly }); db.exec('PRAGMA foreign_keys = ON'); return db },
     paperAssetsDir: tempRoot, rootDir: tempRoot, selectQuestionGroupCards: () => [],
   })
-  const created = store.createDraftPaperWithBlock('u1', { title: '必修第一册 Unit 1 单元词汇练习', kind: 'unit-pack-practice', payload })
+  const plainDraft = store.createDraftPaperWithBlock('u9', { title: '必修第一册 Unit 1 单元词汇练习', kind: 'unit-pack-practice', payload })
+  {
+    const userDb = new DatabaseSync(userDbPath, { readOnly: true })
+    const html = store.buildDraftPrintHtml(store.getDraftPaper({ userDb, bankDb: { close() {} } }, 'u9', plainDraft.draftPaper.id), { versionType: 'student' })
+    userDb.close()
+    assert('by default the student copy has no answer page (answers are their own PDF)', !html.includes('data-content-block-answers') && !/>volunteers</.test(html))
+    assert('a unit-only sheet footer names the unit instead of 英语试题', html.includes('content: "必修第一册 Unit 1 · 第 " counter(page) " 页"'), (html.match(/@bottom-center \{[^}]*\}/) || [''])[0])
+  }
+  const created = store.createDraftPaperWithBlock('u1', { title: '必修第一册 Unit 1 单元词汇练习', kind: 'unit-pack-practice', payload: { ...payload, answersAtEnd: true } })
   const block = created.draftPaper.blocks[0]
   assert('createDraftPaperWithBlock makes a titled draft holding just the block',
     created.draftPaper.title === '必修第一册 Unit 1 单元词汇练习' && created.draftPaper.blocks.length === 1 && block.kind === 'unit-pack-practice')
@@ -193,7 +232,7 @@ try {
   livePack = pack
 
   // 加进当前卷：和语法块同一条路
-  const added = store.addBlockToCurrentDraftPaper('u1', { kind: 'unit-pack-practice', payload: { ...payload, entries: payload.entries.slice(0, 2) } })
+  const added = store.addBlockToCurrentDraftPaper('u1', { kind: 'unit-pack-practice', payload: { ...payload, answersAtEnd: true, entries: payload.entries.slice(0, 2) } })
   assert('target current appends to the current draft', added.draftPaper.id === created.draftPaper.id && added.draftPaper.blocks.length === 2)
   const two = store.buildDraftPrintHtml(read(created.draftPaper.id), { versionType: 'student' })
   assert('two blocks get part headings with the unit name', two.includes('第一部分 单元词汇练习 · 必修第一册 Unit 1') && two.includes('第二部分 单元词汇练习 · 必修第一册 Unit 1'))

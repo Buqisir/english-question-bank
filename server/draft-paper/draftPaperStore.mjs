@@ -60,6 +60,7 @@ import {
 import { ownsCompletePaperOpening } from '../../shared/paper-canonical/listeningPresentation.mjs'
 import { applyPaginationDomContract } from './paginationDomContract.mjs'
 import { CONTENT_BLOCK_ANSWER_CSS, contentBlockHeadingText, renderContentBlockAnswerSection } from './contentBlockPrint.mjs'
+import { UNIT_PRACTICE_KIND } from '../unit-pack/practice.mjs'
 
 // draft-desk-b step2 (SW-A, cr-step1-lite.md — "步2/4 必验"): confirmed empirically
 // (this cut's dev probe against a real figure-bearing paper-asset group, not checked
@@ -1105,7 +1106,20 @@ export function createDraftPaperStore({
       grammarFillChrome,
       // DP2-SPEC-3: only renderDraftProduct's 学生卷 opts in (see buildPrintHtml).
       sequentialQuestionNumbers: exportOptions.sequentialQuestionNumbers === true,
+      footerLabel: unitPracticeFooterLabel(blocks, exportItems),
     })
+  }
+
+  // 整份只有单元练习块（没有题组）时页脚换成单元名（BUB-386）：都是同一个单元印「必修第一册 Unit 1」，否则「单元词汇练习」。
+  function unitPracticeFooterLabel(blocks, exportItems) {
+    if (exportItems.length) return null
+    const contentBlocks = blocks.filter((block) => block.type === 'content_block')
+    if (!contentBlocks.length || contentBlocks.some((block) => block.contentBlock?.kind !== UNIT_PRACTICE_KIND)) return null
+    const names = [...new Set(contentBlocks.map((block) => {
+      const unit = block.contentBlock.unit
+      return unit?.book && unit?.unit ? `${unit.book} ${unit.unit}` : ''
+    }))]
+    return names.length === 1 && names[0] ? names[0] : '单元词汇练习'
   }
 
   // The source page-break hint is a fixed import template rule (packageBuilder
