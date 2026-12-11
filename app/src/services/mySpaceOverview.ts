@@ -36,10 +36,13 @@ export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpac
 }
 
 // 低带宽 / 断网（方案「手机端、低带宽地区与残障学生」）：汇总在本机留一份，读不到时先显示上次的。
-const CACHE_PREFIX = 'eqb.my-space.overview.v1:'
+// v2（12-11）：今天不再有 weakness 行，旧缓存整份作废，读的时候顺手删掉。
+const CACHE_PREFIX = 'eqb.my-space.overview.v2:'
+const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:']
 
 export function readCachedOverview(userId: string): MySpaceOverview | null {
   try {
+    for (const prefix of RETIRED_CACHE_PREFIXES) window.localStorage.removeItem(prefix + userId)
     const raw = window.localStorage.getItem(CACHE_PREFIX + userId)
     if (!raw) return null
     const parsed = JSON.parse(raw) as MySpaceOverview
