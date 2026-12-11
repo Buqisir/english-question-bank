@@ -57,7 +57,8 @@ export async function measureReviewOperation(action) {
   // Probe the public entry and its real worker callbacks, including their
   // promise continuations (publish/CAS), through the first following timer.
   // A periodic timer spanning the worker's idle wait measures unrelated turns
-  // and scheduler stalls. No CPU/idle subtraction or threshold adjustment is used.
+  // and scheduler stalls. Each window reports both wall-clock delay and this thread's CPU time;
+  // callers choose which one gates (verify-review-compatibility-store gates on CPU, BUB-486).
   Worker.prototype.emit = function (event, ...args) {
     if (captureWorkerEvents && ['message', 'error', 'exit'].includes(event)) sample(event)
     return emit.call(this, event, ...args)
@@ -71,7 +72,8 @@ export async function measureReviewOperation(action) {
     const callMs = performance.now() - started
     captureWorkerEvents = false
     const phases = await Promise.all(windows)
-    return { value, callMs, phases, maxDelayMs: Math.max(...phases.map(phase => phase.delayMs)) }
+    return { value, callMs, phases, maxDelayMs: Math.max(...phases.map(phase => phase.delayMs)),
+      maxThreadCpuMs: Math.max(...phases.map(phase => phase.threadCpuMs)) }
   } finally {
     if (ownEmit) Worker.prototype.emit = emit
     else delete Worker.prototype.emit
