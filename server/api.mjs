@@ -15,7 +15,8 @@ import { buildPrintHtml } from './print-renderer.mjs'
 import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
-import { startAlertWatcher } from './monitoring/alertWatcher.mjs'
+import { alertTargetsFromEnv, createAlertDelivery, startAlertWatcher } from './monitoring/alertWatcher.mjs'
+import { startVectorHealthMonitor } from './monitoring/vectorHealth.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
 import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
@@ -76,7 +77,7 @@ import { listCanonicalPaperCatalog } from './search/canonicalPaperCatalog.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
 import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
-import { createSimilarVectorStore } from './search/similarVectors.mjs'
+import { createSimilarVectorStore, vectorHealthCounts } from './search/similarVectors.mjs'
 import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
 import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
 import { createListeningMaterialProjectionRoutes } from './search/listeningMaterialProjection.mjs'
@@ -130,6 +131,11 @@ const similarVectorsDir = process.env.QUESTION_BANK_SIMILAR_VECTORS_ROOT
   || path.join(rootDir, 'data/similar-vectors')
 const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
   || path.join(rootDir, 'data/logs/similar-feedback')
+// BUB-384 daily vector health state (last check time, how long groups have been pending).
+const vectorHealthStateFile = process.env.QUESTION_BANK_VECTOR_HEALTH_STATE
+  || path.join(rootDir, 'data/logs/vector-health-state.json')
+// Snapshot builds need a publication reader; the indexed view ignores the actor's visibility.
+const VECTOR_HEALTH_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
 // 听力「再练同类」的离线标签（按卷上传），放 release/data（线上链到 /opt/eqb/shared/data）。
 const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || path.join(rootDir, 'data/listening-rec')
 // 听力连读标注（导题时离线算，送审后按卷上传）放在推荐标签目录的子目录里：
@@ -4114,6 +4120,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'GET' && pathname.startsWith('/api/import-review-preview/'))
     // Similar passages v3: the import agent uploads offline-computed vectors.
     || (method === 'PUT' && /^\/api\/similar-vectors\/[^/]+$/.test(pathname))
+    // BUB-384: read which groups still need a vector (profile text + hashes only).
+    || (method === 'GET' && pathname === '/api/similar-vectors/pending')
     // Connected-speech marks computed offline at import (连读标注).
     || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
     // Listening Opus renditions transcoded on the import machine (省流量音轨).
@@ -4368,6 +4376,18 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       { label: '用户文件所在盘', dir: userSpaceFilesDir },
     ],
   })
+  // BUB-384: daily vector health (counts in the log; ntfy note only when the filler is overdue).
+  {
+    const targets = alertTargetsFromEnv()
+    const firstDelayMs = Number(process.env.QUESTION_BANK_VECTOR_HEALTH_FIRST_DELAY_MS)
+    startVectorHealthMonitor({
+      stateFile: vectorHealthStateFile,
+      ...(Number.isFinite(firstDelayMs) && firstDelayMs >= 0 && process.env.QUESTION_BANK_VECTOR_HEALTH_FIRST_DELAY_MS !== '' ? { firstDelayMs } : {}),
+      delivery: targets ? createAlertDelivery(targets) : null,
+      collect: () => withPublicationReader(VECTOR_HEALTH_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} },
+        () => ({ passage: vectorHealthCounts(similarVectorStore.getSnapshot()) })),
+    })
+  }
 
   {
     const db = openUserDatabase({ readOnly: true })

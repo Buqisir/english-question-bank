@@ -573,10 +573,20 @@ async function pushSimilarVectors(paperId) {
   const file = option('--file')
   if (!file) fail('push-similar-vectors requires --file <similar-vectors-v1.json>')
   const body = readFileSync(path.resolve(file))
-  const result = await api(`/api/similar-vectors/${encodeURIComponent(paperId)}`, {
+  // --merge (BUB-384 fill-pending): keep the stored groups this upload does not name.
+  const merge = process.argv.includes('--merge') ? '?merge=1' : ''
+  const result = await api(`/api/similar-vectors/${encodeURIComponent(paperId)}${merge}`, {
     method: 'PUT', headers: { 'content-type': 'application/json' }, body,
   })
   console.log(JSON.stringify({ paperId, ...result, status: 'similar_vectors_uploaded' }))
+}
+
+// BUB-384: groups whose stored vector is missing or stale (profile text + hashes, no answers).
+// `similar-pending --all` lists up to 200 across papers; `similar-pending <paperId>` one paper.
+async function similarPending(paperId) {
+  const kind = option('--kind') || 'passage'
+  const query = new URLSearchParams({ kind, ...(paperId && paperId !== '--all' ? { paperId } : {}) })
+  console.log(JSON.stringify(await api(`/api/similar-vectors/pending?${query}`)))
 }
 
 // Connected speech (连读标注): offline marks, stored beside the bundle like the vectors.
@@ -2071,11 +2081,37 @@ async function softPublish(paperId) {
     `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
     { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
   )
+  const published = ['published', 'idempotent'].includes(result.status)
+  // BUB-384: the paper that just changed fills its own pending vectors; never blocks the publish.
+  const similarVectors = published ? fillSimilarVectorsAfterPublish(paperId) : null
   console.log(JSON.stringify({ paperId, revisionId, status: result.status, operationId: result.operationId ?? null,
-    visibility: result.promotion?.targetVisibility ?? null, versionName: result.promotion?.versionName ?? null }, null, 2))
-  if (!['published', 'idempotent'].includes(result.status)) {
+    visibility: result.promotion?.targetVisibility ?? null, versionName: result.promotion?.versionName ?? null,
+    ...(similarVectors ? { similarVectors } : {}) }, null, 2))
+  if (!published) {
     console.error('软发布未完成。不要重发；把 operationId 报给 Owner，等发布服务对账。')
     process.exitCode = 1
+  }
+}
+
+// BUB-384 (Fable 12-11：谁改了画像，谁当场补): after a soft publish, embed only the groups the
+// server now reports as pending for this paper. Missing model dependencies or any failure only
+// warn: the server keeps listing the groups as pending and the daily vector check reports them.
+export function fillSimilarVectorsAfterPublish(paperId, { exec = execFileSync, hasDependency = existsSync } = {}) {
+  const later = `node scripts/similar/fill-pending.mjs ${paperId}`
+  if (process.env.EQB_SKIP_SIMILAR_FILL === '1') return { status: 'skipped', reason: 'EQB_SKIP_SIMILAR_FILL=1', later }
+  if (!hasDependency(path.join(root, 'scripts/similar/node_modules/@huggingface/transformers'))) {
+    console.error(`⚠ 相似篇章向量没有补算：本机没装向量依赖（npm ci --prefix scripts/similar）。之后运行 ${later}`)
+    return { status: 'skipped', reason: 'missing-dependency', later }
+  }
+  try {
+    const output = exec(process.execPath, [path.join(root, 'scripts/similar/fill-pending.mjs'), paperId],
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], timeout: 15 * 60 * 1000 })
+    const summary = JSON.parse(String(output).trim().split('\n').filter(Boolean).pop())
+    return { status: summary.failed?.length ? 'failed' : 'filled', groups: summary.groups, remaining: summary.remaining,
+      ...(summary.failed?.length ? { later } : {}) }
+  } catch (error) {
+    console.error(`⚠ 相似篇章向量补算失败（不影响软发布）：${String(error?.message || error).split('\n')[0]}。之后运行 ${later}`)
+    return { status: 'failed', later }
   }
 }
 
@@ -2181,6 +2217,11 @@ async function main() {
     if (summary?.id !== revision || !summary.bundleDigest) fail('Unexpected revision summary')
     console.log(JSON.stringify(summary))
     console.log(JSON.stringify(await api(route, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason }) })))
+    return
+  }
+  if (command === 'similar-pending') {
+    if (paperId && paperId !== '--all') paperDirectory(paperId)
+    await similarPending(paperId)
     return
   }
   if (!['rollback', 'rollback-status', 'promote', 'request-publication', 'publication-status', 'redeem-publication'].includes(command)) assertNotNck1SourceOnly(paperId, command)

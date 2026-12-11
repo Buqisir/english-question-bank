@@ -2,7 +2,7 @@
 // exact latest renderer-current Candidate, with the digests the server holds.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { softPublishBody } from './review.mjs'
+import { fillSimilarVectorsAfterPublish, softPublishBody } from './review.mjs'
 
 const revisionId = 'rev-11111111-2222-3333-4444-555555555555'
 const status = (latest, extra = {}) => ({ latestRevisionId: latest?.id ?? null, latest, rendererStale: false, ...extra })
@@ -27,4 +27,22 @@ test('another revision, an OCR revision, a stale renderer or missing digests are
   assert.match(softPublishBody(status(candidate, { rendererStale: true }), revisionId).error, /渲染构建已过期/u)
   assert.match(softPublishBody(status({ ...candidate, bundleDigest: null }), revisionId).error, /缺少/u)
   assert.match(softPublishBody(null, revisionId).error, /最新的送审版本/u)
+})
+
+// BUB-384: after a soft publish the paper fills its own pending vectors; failures never block.
+test('after a soft publish the pending vectors are filled, and a failure only warns', () => {
+  const ok = fillSimilarVectorsAfterPublish('paper-x', {
+    hasDependency: () => true,
+    exec: (_node, args) => {
+      assert.match(args[0], /fill-pending\.mjs$/u)
+      assert.equal(args[1], 'paper-x')
+      return '{"kind":"passage","papers":1,"groups":3,"failed":[],"remaining":0}\n'
+    },
+  })
+  assert.deepEqual(ok, { status: 'filled', groups: 3, remaining: 0 })
+  const missing = fillSimilarVectorsAfterPublish('paper-x', { hasDependency: () => false, exec: () => assert.fail('no run') })
+  assert.equal(missing.status, 'skipped')
+  assert.match(missing.later, /fill-pending\.mjs paper-x/u)
+  const failed = fillSimilarVectorsAfterPublish('paper-x', { hasDependency: () => true, exec: () => { throw new Error('HTTP 503') } })
+  assert.equal(failed.status, 'failed')
 })

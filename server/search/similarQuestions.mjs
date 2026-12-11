@@ -5,7 +5,7 @@ import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { analysisConfigs, readPublicFacetEntries } from './teachingFacets.mjs'
-import { rankByVector } from './similarVectors.mjs'
+import { listPendingVectors, rankByVector } from './similarVectors.mjs'
 import { parseClientFeedback } from './similarFeedbackLog.mjs'
 
 /**
@@ -1138,7 +1138,7 @@ const VECTOR_UPLOAD_MAX_BYTES = 2_000_000
 // Owner or an import agent account; the body is validated and written
 // atomically. Upload never changes what is published: vectors are used only
 // while their profileHash matches the published summaries and topics.
-async function handleSimilarVectorsUpload({ request, response, match, context }) {
+async function handleSimilarVectorsUpload({ request, response, match, url, context }) {
   const session = context.session
   const allowed = session?.role === 'owner' || session?.accountKind === 'import_agent'
   if (context.authMode === 'enforced' && !allowed) {
@@ -1164,8 +1164,34 @@ async function handleSimilarVectorsUpload({ request, response, match, context })
     return
   }
   try {
-    const stored = context.similarVectorStore.writePaperVectors(paperId, body)
+    const merge = url?.searchParams?.get('merge') === '1'
+    const stored = context.similarVectorStore.writePaperVectors(paperId, body, { merge })
     context.sendJson(response, 200, { ok: true, ...stored })
+  } catch (error) {
+    context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
+  }
+}
+
+// BUB-384: groups whose stored vector is missing or stale, for the offline filler
+// (scripts/similar/fill-pending.mjs). Owner or an import agent account. Read from the
+// snapshot's ready-made list; returns profile text (Chinese summary, topic labels, genre)
+// and hashes only, never question text or answers.
+async function handleSimilarVectorsPending({ response, url, context }) {
+  const session = context.session
+  const allowed = session?.role === 'owner' || session?.accountKind === 'import_agent'
+  if (context.authMode === 'enforced' && !allowed) {
+    context.sendJson(response, 403, { error: 'forbidden' })
+    return
+  }
+  if (!context.similarVectorStore) {
+    context.sendJson(response, 503, { error: '相似篇章向量存储未启用' })
+    return
+  }
+  try {
+    const kind = url?.searchParams?.get('kind') || 'passage'
+    const paperId = url?.searchParams?.get('paperId') || null
+    const result = listPendingVectors(context.similarVectorStore.getSnapshot(), { kind, paperId })
+    context.sendJson(response, 200, result)
   } catch (error) {
     context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
   }
@@ -1176,6 +1202,7 @@ export function createSimilarQuestionsRoutes() {
     defineRoute('POST', /^\/api\/similar-questions$/, input => handleSimilarSearch(input, 'findSimilar')),
     defineRoute('POST', /^\/api\/similar-passages$/, input => handleSimilarSearch(input, 'findSimilarPassages')),
     defineRoute('POST', /^\/api\/similar-passages\/feedback$/, handleSimilarFeedback),
+    defineRoute('GET', /^\/api\/similar-vectors\/pending$/, handleSimilarVectorsPending),
     defineRoute('PUT', /^\/api\/similar-vectors\/([^/]+)$/, handleSimilarVectorsUpload),
   ]
 }

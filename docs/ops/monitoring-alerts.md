@@ -40,3 +40,14 @@ Owner 2026-12-09 定：外部拨测和心跳用 Better Stack 免费版（告警�
 - 通知链路：在主机上以 eqb 用户运行 `node --env-file=/opt/eqb/shared/.env scripts/send-test-alert.mjs`，发一条测试告警、5 秒后发恢复。不制造故障。
 - 规则链路：在预览环境把 `EQB_ALERT_DISK_WARN_PCT` 设为 1 启动，下一分钟应收到盘水位告警；停服务应在心跳周期加宽限（10 分钟）内收到心跳缺失告警。
 - 验收：Owner 手机 ntfy 和邮箱都实际收到，记录从触发到收到的分钟数。
+
+## 每日向量体检（BUB-384）
+
+Owner 2026-12-10 同意（方案「检索、相似篇章与听力推荐算法完善方案」第二节第 2 项）。`server/monitoring/vectorHealth.mjs` 每小时看一次，距上次检查满 24 小时才真正检查（状态存 `data/logs/vector-health-state.json`，重启不重置），在发布读者上下文里建相似篇章向量快照，日志记一行 `{"ev":"vector-health","kinds":{"passage":{…}}}`：有画像的卷数、组数、新鲜、过期、缺失、待补卷数、坏文件、缺大意或检索 metadata 的卷数、孤儿侧库文件数。
+
+| 提醒 | 条件 | 发到 |
+| --- | --- | --- |
+| 向量待补 | 过期 + 缺失 > 0，且连续两次检查相隔 ≥ 23 小时；持续时每天一条 | ntfy（普通优先级，不开 Better Stack 事故） |
+| 算不了画像的卷数变了 | 和上次检查不同（首次只记基线） | ntfy |
+
+收到「向量待补」后，在能跑模型的地方（Mac 或云端，先 `npm ci --prefix scripts/similar`）运行 `node scripts/similar/fill-pending.mjs --all`。它只算服务器 `GET /api/similar-vectors/pending` 列出的组，`PUT ?merge=1` 合并上传，再跑一次应为 0。软发布（`review.mjs soft-publish`，导题、返修、走查返修都经过它）成功后会自动对该卷跑一次；失败只告警，不挡发布。

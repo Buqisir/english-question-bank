@@ -113,6 +113,8 @@ export function createAlertDelivery(targets, { fetchImpl = globalThis.fetch } = 
     },
     /** Rules quiet again: push a recovery note (the next ok() closes the incident). */
     recovered: ({ title, text }) => ntfy(title, text, 3, 'white_check_mark'),
+    /** A daily-report note (vector health, BUB-384): ntfy only, never opens an incident. */
+    notify: ({ title, text }) => ntfy(title, text, 3, 'mag'),
   }
 }
 

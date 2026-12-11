@@ -14,7 +14,7 @@ import path from 'node:path'
 import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   EMBEDDING_DIMENSIONS, EMBEDDING_VERSION, SIMILAR_PROFILE_FAMILIES, SIMILAR_VECTORS_FILE_NAME,
-  SIMILAR_VECTORS_SCHEMA_VERSION, buildPaperProfiles,
+  SIMILAR_VECTORS_SCHEMA_VERSION, blockTreeText, buildPaperProfiles, textHash,
 } from '../../shared/similar/profile.mjs'
 import { decodeFloat16Base64 } from '../../shared/similar/vectorCodec.mjs'
 
@@ -83,6 +83,25 @@ export function prepareVectorMatrix(vectors, calibration) {
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
 const HASH_PATTERN = /^sha256:[0-9a-f]{64}$/
 const MAX_GROUPS_PER_PAPER = 200
+const CANONICAL_GROUPS_FILE = 'canonical/canonical-question-groups-v1.json'
+
+// Vector kinds that share the 「待补 → 算 → PUT → 监控」 loop (BUB-384, Plan 第二节第 2 项).
+// Only passages are implemented; listening-topic vectors and search phrasings plug in
+// under their own kind without changing the pending contract.
+export const VECTOR_KINDS = Object.freeze(['passage'])
+export const PENDING_DEFAULT_LIMIT = 200
+
+/** English text hash for one group of a published version, for near-duplicate dedupe. */
+function canonicalTextHashes(baseDir) {
+  const file = path.join(baseDir, CANONICAL_GROUPS_FILE)
+  if (!existsSync(file)) return new Map()
+  try {
+    return new Map((readJson(file).groups || [])
+      .map(group => [String(group.identity?.groupId || ''), textHash(blockTreeText(group.content))]))
+  } catch {
+    return new Map()
+  }
+}
 
 export class SimilarVectorsError extends Error {
   constructor(message, status = 400) {
@@ -162,7 +181,14 @@ export function createSimilarVectorStore({
     const ids = []
     const rows = []
     const vectors = []
-    const stats = { papers: 0, papersWithVectors: 0, groups: 0, stale: 0, missing: 0, invalidFiles: 0 }
+    const stats = {
+      papers: 0, papersWithVectors: 0, groups: 0, stale: 0, missing: 0, invalidFiles: 0,
+      papersWithoutProfileSources: 0, orphanFiles: 0, papersPending: 0,
+    }
+    // Groups whose stored vector is missing or no longer matches the published profile.
+    // Profile text only (Chinese summary, topic labels, genre): never question text or answers.
+    const pending = []
+    const loadedPaperIds = new Set()
     if (!existsSync(paperAssetsDir)) return finish()
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
@@ -171,12 +197,13 @@ export function createSimilarVectorStore({
       const { baseDir } = paths
       const summariesPath = path.join(baseDir, 'paragraph-summaries-v1.json')
       const metadataPath = path.join(baseDir, 'public-search-metadata-v1.json')
-      if (!existsSync(summariesPath) || !existsSync(metadataPath)) continue
+      if (!existsSync(summariesPath) || !existsSync(metadataPath)) { stats.papersWithoutProfileSources += 1; continue }
       stats.papers += 1
       try {
         const publicSearchMetadata = readJson(metadataPath)
         const paperId = String(publicSearchMetadata.paperId || entry.name)
         const profiles = buildPaperProfiles({ paragraphSummaries: readJson(summariesPath), publicSearchMetadata })
+        loadedPaperIds.add(paperId)
         if (profiles.size === 0) continue
         // Per group the first candidate whose profile still matches wins, so a
         // stale side-store entry does not hide a fresh one shipped in the version.
@@ -191,18 +218,36 @@ export function createSimilarVectorStore({
           }
         }
         let used = 0
+        let textHashes = null
+        const pendingBefore = pending.length
         for (const [groupId, profile] of profiles) {
           const found = storedDocs.map(doc => doc.get(groupId)).filter(Boolean)
           const vector = found.find(item => item.profileHash === profile.profileHash)
-          if (!vector) { stats[found.length ? 'stale' : 'missing'] += 1; continue }
+          if (!vector) {
+            const reason = found.length ? 'stale' : 'missing'
+            stats[reason] += 1
+            textHashes ??= canonicalTextHashes(baseDir)
+            pending.push({
+              kind: 'passage', paperId, groupId, family: profile.family, reason,
+              profileText: profile.profileText, profileHash: profile.profileHash,
+              textHash: textHashes.get(groupId) ?? found[0]?.textHash ?? null,
+            })
+            continue
+          }
           ids.push(groupId)
           rows.push({ groupId, paperId, family: profile.family, textHash: vector.textHash })
           vectors.push(vector.vector)
           used += 1
         }
         if (used) stats.papersWithVectors += 1
+        if (pending.length > pendingBefore) stats.papersPending += 1
       } catch (error) {
         warn(`[similar-vectors] 忽略 ${entry.name}：${error.message}`)
+      }
+    }
+    if (existsSync(vectorsDir)) {
+      for (const name of readdirSync(vectorsDir)) {
+        if (name.endsWith('.json') && !loadedPaperIds.has(name.slice(0, -5))) stats.orphanFiles += 1
       }
     }
     return finish()
@@ -214,7 +259,7 @@ export function createSimilarVectorStore({
       generation += 1
       return {
         generation, embeddingVersion: EMBEDDING_VERSION, calibration,
-        ids, rows, indexById: new Map(ids.map((id, index) => [id, index])), matrix, stats,
+        ids, rows, indexById: new Map(ids.map((id, index) => [id, index])), matrix, stats, pending,
       }
     }
   }
@@ -270,12 +315,30 @@ export function createSimilarVectorStore({
     warmTimer.unref?.()
   }
 
-  /** Atomically stores one paper's uploaded vectors. Does not need the paper to be published yet. */
-  function writePaperVectors(paperId, document) {
+  /**
+   * Atomically stores one paper's uploaded vectors. Does not need the paper to be published yet.
+   * merge: keep the stored groups the upload does not name (filling only pending groups,
+   * BUB-384). A stored file of another embedding version is replaced, never mixed.
+   */
+  function writePaperVectors(paperId, uploaded, { merge = false } = {}) {
     if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new SimilarVectorsError('paperId 格式不对')
-    const decoded = validateSimilarVectorsDocument(document, paperId)
+    validateSimilarVectorsDocument(uploaded, paperId)
     mkdirSync(vectorsDir, { recursive: true })
     const file = path.join(vectorsDir, `${paperId}.json`)
+    let document = uploaded
+    if (merge && existsSync(file)) {
+      let stored = null
+      try {
+        stored = readJson(file)
+        validateSimilarVectorsDocument(stored, paperId)
+      } catch {
+        stored = null
+      }
+      if (stored && stored.embeddingVersion === uploaded.embeddingVersion) {
+        document = { ...stored, ...uploaded, model: uploaded.model ?? stored.model, groups: { ...stored.groups, ...uploaded.groups } }
+      }
+    }
+    const decoded = validateSimilarVectorsDocument(document, paperId)
     const temp = `${file}.tmp-${process.pid}-${Date.now()}`
     // Store only the validated fields, never extra keys from the request body.
     const normalized = {
@@ -298,7 +361,8 @@ export function createSimilarVectorStore({
       throw error
     }
     rewarm()
-    return { paperId, groups: decoded.size, embeddingVersion: document.embeddingVersion }
+    return { paperId, groups: decoded.size, uploadedGroups: Object.keys(uploaded.groups).length,
+      merged: document !== uploaded, embeddingVersion: document.embeddingVersion }
   }
 
   /** Drop the snapshot now; rebuild after `rewarmQuietMs` without another change. */
@@ -308,6 +372,44 @@ export function createSimilarVectorStore({
   }
 
   return { buildInBackground, getSnapshot, invalidate, isWarm: () => cache !== null, rewarm, warm, writePaperVectors }
+}
+
+/**
+ * The pending list for one kind, read from the snapshot (no disk scan per request).
+ * Without paperId at most `limit` groups come back; `total` is the full count.
+ */
+export function listPendingVectors(snapshot, { kind = 'passage', paperId = null, limit = PENDING_DEFAULT_LIMIT } = {}) {
+  if (!VECTOR_KINDS.includes(kind)) throw new SimilarVectorsError(`kind 只支持 ${VECTOR_KINDS.join('、')}`)
+  if (paperId != null && !PAPER_ID_PATTERN.test(String(paperId))) throw new SimilarVectorsError('paperId 格式不对')
+  const all = (snapshot?.pending || []).filter(item => item.kind === kind && (paperId == null || item.paperId === paperId))
+  const items = paperId == null ? all.slice(0, limit) : all
+  return {
+    kind,
+    embeddingVersion: EMBEDDING_VERSION,
+    total: all.length,
+    papers: new Set(all.map(item => item.paperId)).size,
+    items: items.map(({ paperId: id, groupId, family, reason, profileText, profileHash, textHash: hash }) => ({
+      paperId: id, groupId, family, reason, profileText, profileHash, textHash: hash,
+    })),
+  }
+}
+
+/** Aggregate counts for the daily vector health log (no ids, no text). */
+export function vectorHealthCounts(snapshot) {
+  const stats = snapshot?.stats || {}
+  return {
+    kind: 'passage',
+    papers: stats.papers ?? 0,
+    papersWithVectors: stats.papersWithVectors ?? 0,
+    groups: (stats.groups ?? 0) + (stats.stale ?? 0) + (stats.missing ?? 0),
+    fresh: stats.groups ?? 0,
+    stale: stats.stale ?? 0,
+    missing: stats.missing ?? 0,
+    papersPending: stats.papersPending ?? 0,
+    invalidFiles: stats.invalidFiles ?? 0,
+    papersWithoutProfileSources: stats.papersWithoutProfileSources ?? 0,
+    orphanFiles: stats.orphanFiles ?? 0,
+  }
 }
 
 function dot(matrix, a, b) {
