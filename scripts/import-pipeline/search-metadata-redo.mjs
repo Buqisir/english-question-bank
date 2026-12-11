@@ -7,6 +7,10 @@
 //                                   validator (a locate sentence the splitter now cuts differently)
 //   merge --work DIR --authored F   finalize the authored metadata into a new bundle; nothing else changes
 //   push --work DIR                 upload the bundle as a new Candidate (lecture-redo push)
+//   gist-prepare --paper ID --work DIR
+//                                   for a Candidate that has metadata: write DIR/gist-request.json listing the
+//                                   groups with no lecture overview and no gist, with their paragraph summaries
+//   merge --work DIR --gists F      add F's {groupId: gist} to the existing metadata (Owner 2026-12-10 「只补大意」)
 // Soft-publish with `review.mjs soft-publish ID --revision REV` as for any repair.
 import { deepStrictEqual } from 'node:assert/strict'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -17,6 +21,7 @@ import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../ser
 import { finalizePublicSearchMetadata, preparePublicSearchMetadataRequest, validatePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
+import { authoredSearchMetadata } from './repair-from-walk.mjs'
 import { hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
 export const SEARCH_METADATA_FILE = 'public-search-metadata-v1.json'
@@ -67,10 +72,61 @@ async function prepare(work, paperId, fixes) {
   console.log(JSON.stringify({ paperId, baseRevisionId: base.id, groups: request.sourceGroups.length, request: path.join(work, 'request.json') }))
 }
 
+// Groups whose lecture has an overview already show it as 大意; the rest need a gist.
+function lectureOverviews(sealed) {
+  const overviews = new Set()
+  for (const name of readdirSync(sealed).filter(file => /^analysis-[a-z-]+\.json$/u.test(file))) {
+    for (const [groupId, group] of Object.entries(readJson(path.join(sealed, name)).groups ?? {})) {
+      if (typeof group?.overview === 'string' && group.overview.trim()) overviews.add(groupId)
+    }
+  }
+  return overviews
+}
+
+async function gistPrepare(work, paperId) {
+  const { base, sealed } = await prepareSealedCandidate(work, paperId)
+  const metadataFile = path.join(sealed, SEARCH_METADATA_FILE)
+  if (!existsSync(metadataFile)) throw new Error(`${paperId} 的 Candidate 没有 ${SEARCH_METADATA_FILE}，先用 prepare 补元数据`)
+  const { projection } = binding(sourceCopy(work), base)
+  const assetGroups = projection.paperAsset.content.groups
+  const metadata = readJson(metadataFile)
+  const summaries = existsSync(path.join(sealed, 'paragraph-summaries-v1.json'))
+    ? new Map(readJson(path.join(sealed, 'paragraph-summaries-v1.json')).groups.map(group => [group.groupId, group.paragraphs]))
+    : new Map()
+  const overviews = lectureOverviews(sealed)
+  const groups = metadata.groups.filter(group => !overviews.has(group.groupId) && !group.gist)
+    .map(group => ({ groupId: group.groupId, family: group.family, genre: group.genre,
+      topicLabels: group.topicLabels, keywords: group.keywords ?? [],
+      paragraphSummaries: (summaries.get(group.groupId) ?? []).map(paragraph => paragraph.summary) }))
+  // A group without paragraph summaries (an application-writing prompt) is gisted from its own text.
+  for (const group of groups) {
+    if (!group.paragraphSummaries.length) group.material = JSON.stringify(assetGroups[group.groupId] ?? null).slice(0, 4000)
+  }
+  const request = { paperId, baseRevisionId: base.id,
+    instruction: '每组写一句中文大意（8–120 字，一般 20–50 字），按段落摘要概括全篇讲了什么，不写题型、不写答案。输出 {groupId: gist}。',
+    groups }
+  writeJson(path.join(work, 'gist-request.json'), request)
+  console.log(JSON.stringify({ paperId, baseRevisionId: base.id, needGist: groups.length,
+    withoutSummaries: groups.filter(group => !group.paragraphSummaries.length).length }))
+}
+
+function gistAuthored(work, gistsFile) {
+  const existing = readJson(path.join(work, 'sealed', SEARCH_METADATA_FILE))
+  const gists = readJson(gistsFile)
+  const request = readJson(path.join(work, 'gist-request.json'))
+  const wanted = new Set(request.groups.map(group => group.groupId))
+  for (const groupId of Object.keys(gists)) if (!wanted.has(groupId)) throw new Error(`不在请求里的题组：${groupId}`)
+  const authored = authoredSearchMetadata(existing)
+  for (const group of authored.groups) if (Object.hasOwn(gists, group.groupId)) group.gist = gists[group.groupId]
+  const file = path.join(work, 'gist-authored.json')
+  writeJson(file, authored)
+  return file
+}
+
 function merge(work, authoredFile) {
   const sealed = path.join(work, 'sealed')
   const base = hydratedEvidenceBase(sealed)?.revision
-  if (!base || !existsSync(path.join(work, 'request.json'))) throw new Error('请先运行 prepare')
+  if (!base || !(existsSync(path.join(work, 'request.json')) || existsSync(path.join(work, 'gist-request.json')))) throw new Error('请先运行 prepare')
   const ready = path.join(work, 'ready')
   if (existsSync(ready)) throw new Error('该工作目录已合过稿')
   const source = sourceCopy(work)
@@ -82,7 +138,8 @@ function merge(work, authoredFile) {
   try {
     const bundle = path.join(staging, 'bundle')
     cpSync(source, bundle, { recursive: true })
-    writeFileSync(path.join(bundle, SEARCH_METADATA_FILE), `${stableStringify(sidecar)}\n`, { flag: 'wx' })
+    const replacing = existsSync(path.join(work, 'gist-request.json'))
+    writeFileSync(path.join(bundle, SEARCH_METADATA_FILE), `${stableStringify(sidecar)}\n`, { flag: replacing ? 'w' : 'wx' })
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
     const replaced = new Set([SEARCH_METADATA_FILE, ...fixedFiles(work)])
     const files = list => list.filter(file => !replaced.has(file.path))
@@ -116,15 +173,17 @@ function merge(work, authoredFile) {
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, authored: { type: 'string' },
-    fix: { type: 'string', multiple: true } } })
-  if (!['prepare', 'merge', 'push'].includes(command) || !values.work || (command === 'prepare') !== Boolean(values.paper)
-    || (command === 'merge') !== Boolean(values.authored)) {
-    throw new Error('用法：search-metadata-redo.mjs prepare --paper ID --work DIR [--fix analysis-x.json=F] | merge --work DIR --authored F | push --work DIR')
+    fix: { type: 'string', multiple: true }, gists: { type: 'string' } } })
+  if (!['prepare', 'gist-prepare', 'merge', 'push'].includes(command) || !values.work
+    || ['prepare', 'gist-prepare'].includes(command) !== Boolean(values.paper)
+    || (command === 'merge') !== (Boolean(values.authored) !== Boolean(values.gists))) {
+    throw new Error('用法：search-metadata-redo.mjs prepare --paper ID --work DIR [--fix analysis-x.json=F] | gist-prepare --paper ID --work DIR | merge --work DIR (--authored F | --gists F) | push --work DIR')
   }
   const work = path.resolve(values.work)
   mkdirSync(work, { recursive: true })
   if (command === 'prepare') await prepare(work, values.paper, values.fix ?? [])
-  else if (command === 'merge') merge(work, path.resolve(values.authored))
+  else if (command === 'gist-prepare') await gistPrepare(work, values.paper)
+  else if (command === 'merge') merge(work, values.gists ? gistAuthored(work, path.resolve(values.gists)) : path.resolve(values.authored))
   else await pushPreparedCandidate(work)
 }
 
