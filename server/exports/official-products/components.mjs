@@ -91,7 +91,7 @@ export const officialComponents = [
     classes: ['h2-example', 'h2-example-top', 'h2-example-meta', 'h2-example-no', 'h2-example-stem', 'h2-example-ana', 'h2-ana-tag', 'h2-ana-word', 'h2-exp', 'h2-arrow', 'h2-src'] },
   { name: 'H2Contrast', role: '对比卡：同一提示词两种答案，一行两张白卡', classes: ['h2-contrast', 'h2-ccard', 'h2-ccard-head', 'h2-ccard-label', 'h2-ccard-stem'] },
   { name: 'H2Caution', role: '易错提醒：右端伸到纸边的珊瑚底条，「易错提醒」起头，只讲一个混淆点', classes: ['h2-caution', 'h2-caution-label'] },
-  { name: 'H2Star', role: '星标归纳：白底细边，左上骑星标圆，「考法归纳」起头；每页 ≤ 1', classes: ['h2-star', 'h2-star-icon', 'h2-star-label'] },
+  { name: 'H2Star', role: '星标归纳：白底细边，左上骑星标圆；标题行「考法归纳 + 小标题」，下面四步 2×2（序号步骤名一行、规则一行 ≤ 24 汉字）；每页 ≤ 1', classes: ['h2-star', 'h2-star-icon', 'h2-star-title', 'h2-steps', 'h2-step', 'h2-step-head', 'h2-step-no', 'h2-step-rule'] },
   { name: 'H2Practice', role: '练习：题组标（药丸 + 细线）、左悬挂题号、题前独行出处、按答案长度三档空位',
     classes: ['h2-gbar', 'h2-gpill', 'h2-gline', 'h2-q', 'h2-qno', 'h2-qbody', 'h2-qstem', 'h2-blank--s', 'h2-blank--m', 'h2-blank--l'] },
   { name: 'H2Tail', role: '练习页尾：得分条、合上讲义写四步、我的错题、版本行和二维码',

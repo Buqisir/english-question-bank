@@ -215,15 +215,15 @@ b, strong { font-weight: 700; }
   font: 400 9pt/13.75pt var(--zh);
 }
 
-.h2-subcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3mm; }
+.h2-subcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6mm; }
 
-.h2-subcard { padding: calc(2 * var(--g)) 3mm; border-radius: 7pt; background: var(--paper); }
+.h2-subcard { padding: calc(3 * var(--g)) 3mm; border-radius: 7pt; background: var(--paper); }
 
 .h2-subcard-label { margin-bottom: var(--g); color: var(--deep); font: 700 9pt/13.75pt var(--zh); }
 
 .h2-entry { padding: 0 1.5mm; border-radius: 5pt; }
 
-.h2-entry + .h2-entry { margin-top: var(--g); }
+.h2-entry + .h2-entry { margin-top: calc(2 * var(--g)); }
 
 .h2-entry--real { background: var(--hit); }
 
@@ -275,7 +275,7 @@ b, strong { font-weight: 700; }
 
 .h2-example-stem { max-width: 130mm; font: 400 11.5pt/16.5pt var(--corpus); }
 
-.h2-example-ana { padding: calc(2 * var(--g)) 4mm; border-top: 0.75pt solid var(--analysis-top); background: var(--analysis); }
+.h2-example-ana { padding: calc(3 * var(--g)) 4mm; border-top: 0.75pt solid var(--analysis-top); background: var(--analysis); }
 
 .h2-ana-tag {
   display: inline-block;
@@ -333,7 +333,18 @@ b, strong { font-weight: 700; }
 .h2-star-icon circle { fill: var(--star); }
 .h2-star-icon polygon { fill: var(--paper); }
 
-.h2-star-label { margin-right: 2mm; color: var(--deep); font-weight: 700; }
+.h2-star-title { color: var(--deep); font: 700 10.5pt/16.5pt var(--zh); }
+
+.h2-star-title span { margin-left: 3mm; color: var(--ink); }
+
+/* 四步 2×2：每格一行「序号 步骤名」（深薄荷粗体），一行规则（黑体 Regular，关键词深薄荷加粗） */
+.h2-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6mm; row-gap: calc(2 * var(--g)); margin-top: calc(2 * var(--g)); }
+
+.h2-step-head { color: var(--deep); font: 700 10.5pt/16.5pt var(--zh); }
+
+.h2-step-no { display: inline-block; width: 4mm; font-family: var(--corpus); font-size: 11.5pt; }
+
+.h2-step-rule { font: 400 10.5pt/16.5pt var(--zh); }
 
 .h2-star b { color: var(--term); }
 
@@ -356,7 +367,8 @@ b, strong { font-weight: 700; }
 
 .h2-qbody .h2-src { display: block; margin-top: calc(1 * var(--g)); }
 
-.h2-qstem { max-width: 130mm; font: 400 11.5pt/19.25pt var(--corpus); }
+/* 练习单句用满版心（题号栏之外 163 mm）：一行放得下就不折；要折行时各行匀开，末行不短于整行三分之一 */
+.h2-qstem { font: 400 11.5pt/19.25pt var(--corpus); text-wrap: balance; }
 
 .practice-blank { display: inline-block; height: 13.75pt; border-bottom: 0.75pt solid var(--muted); vertical-align: baseline; }
 .h2-blank--s { width: 54pt; }
@@ -398,13 +410,16 @@ b, strong { font-weight: 700; }
 
 .h2-ans-banner { padding: var(--g) 4mm; border-radius: 6pt; background: var(--answer); color: var(--paper); font: 700 10.5pt/16.5pt var(--zh); }
 
-.h2-ans-item { display: grid; grid-template-columns: 7mm minmax(0, 1fr); padding: calc(2 * var(--g)) 0; border-bottom: 0.5pt solid var(--line); }
+.h2-ans-item { display: grid; grid-template-columns: 7mm minmax(0, 1fr); padding: calc(3 * var(--g)) 0; border-bottom: 0.5pt solid var(--line); }
 
 .h2-ans-no { color: var(--answer-text); font: 700 11.5pt/16.5pt var(--zh); }
 
 .h2-ans-key { margin-right: 3mm; font: 700 11.5pt/16.5pt var(--corpus); }
 
 .h2-ans-exp { font: 400 10.5pt/16.5pt var(--zh); }
+
+/* 答案条整条用满版心；要折行时各行匀开，末行不剩一两个词 */
+.h2-ans-body { text-wrap: balance; }
 
 @media screen {
   html { background: #e9e9e4; }

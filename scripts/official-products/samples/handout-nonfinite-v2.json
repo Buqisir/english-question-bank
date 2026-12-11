@@ -223,7 +223,7 @@
             },
             {
               "mark": "std",
-              "skel": "逻辑主语被做 → done，后面常跟 by"
+              "skel": "逻辑主语被做 → done，常跟 by"
             }
           ]
         }
@@ -297,7 +297,31 @@
       "caution": "**before、after、without** 这类介词后接 **doing**，不接 to do；作状语的主动动作**先于**谓语，才用 **having done**。"
     }
   ],
-  "star": "四步判断：一找谓语，已有谓语、空前又没有连词，就填非谓语；二定主被动，逻辑主语自己做用主动，被做用被动；三看先后和意图，目的用 **to do**，同时用 **doing**，在先用 **having done**；四核位置搭配，介词后用 **doing**，chance、plan 这类词后接 **to do**。",
+  "star": {
+    "title": "四步判断",
+    "steps": [
+      {
+        "no": 1,
+        "name": "找谓语",
+        "rule": "已有谓语、空前又没有连词，就填**非谓语**"
+      },
+      {
+        "no": 2,
+        "name": "定主被动",
+        "rule": "逻辑主语自己做用**主动**，被做用**被动**"
+      },
+      {
+        "no": 3,
+        "name": "看先后和意图",
+        "rule": "目的 **to do**，同时 **doing**，在先 **having done**"
+      },
+      {
+        "no": 4,
+        "name": "核位置搭配",
+        "rule": "介词后 **doing**；plan 等词后接 **to do**"
+      }
+    ]
+  },
   "practice": [
     {
       "label": "一、当堂练（1–6）",

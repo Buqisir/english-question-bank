@@ -32,9 +32,9 @@ const blankTier = (answer) => (answer.length <= 8 ? 's' : answer.length <= 13 ? 
 const withBlankTier = (html, answer) => html.replace('class="practice-blank"', `class="practice-blank h2-blank--${blankTier(answer)}"`)
 const lim = (chars, lines) => `${chars ? ` data-limit-chars="${chars}"` : ''}${lines ? ` data-limit-lines="${lines}"` : ''}`
 
-// 时间轴图解：图宽 = 子卡内宽（约 74.2 mm = 280.4 px），1 单位 = 1 px，图里的字号就是实际字号。
+// 时间轴图解：图宽 = 子卡内宽（子卡间距 6 mm 后约 72.7 mm = 274.9 px），1 单位 = 1 px，图里的字号就是实际字号。
 function timeline() {
-  const W = 280.4, H = 112
+  const W = 274.9, H = 112
   const x = (t) => 16 + t * (W - 32)
   const mark = (t, name, note) => `<text class="h2-dg-small" x="${x(t)}" y="14" text-anchor="middle">${note}</text><text class="h2-dg-text" x="${x(t)}" y="32" text-anchor="middle">${name}</text>`
   return `<figure class="h2-figure" data-block="图解"><svg viewBox="0 0 ${W} ${H}" class="h2-diagram" role="img" aria-label="四种非谓语和谓语动作的时间关系">
@@ -164,7 +164,13 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
     }
     return units.join('')
   })
-  const star = unit('star', `<aside class="h2-star" data-block="星标归纳">${STAR}<p${lim(0, 5)}><span class="h2-star-label" data-label>考法归纳</span>${inline(recipe.star)}</p></aside>`)
+  // 考法归纳：标题行 + 四步 2×2；每格规则 ≤ 24 个汉字（只数汉字，英文词不算）
+  for (const s of recipe.star.steps) {
+    const han = (s.rule.match(/\p{Script=Han}/gu) || []).length
+    if (han > 24) throw new Error(`考法归纳第 ${s.no} 步规则 ${han} 个汉字 > 24`)
+  }
+  const steps = recipe.star.steps.map((s) => `<div class="h2-step"><p class="h2-step-head"${lim(0, 1)}><span class="h2-step-no">${s.no}</span>${escapeHtml(s.name)}</p><p class="h2-step-rule"${lim(0, 1)}>${inline(s.rule)}</p></div>`).join('')
+  const star = unit('star', `<aside class="h2-star" data-block="星标归纳">${STAR}<p class="h2-star-title" data-label>考法归纳<span>${escapeHtml(recipe.star.title)}</span></p><div class="h2-steps">${steps}</div></aside>`)
 
   // ---- 练习：题号连续，练习页不出现任何答案 ----
   let qNo = 0
@@ -207,7 +213,7 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
   const book = `${recipe.product} · ${recipe.series}`
   const flow = (kind, p, edge, units) => `<div class="h2-flow" data-kind="${kind}" data-tab="${escapeHtml(p.tab)}" data-foot="${escapeHtml(`${recipe.topicEn} — ${p.foot}`)}" data-book="${escapeHtml(book)}"${edge ? ` data-edge="${edge}"` : ''}>${header(p)}<div class="h2-flow-units">${units}</div></div>`
   const flows = [
-    ['study', flow('study', recipe.pages.study, '', unit('freq', freq) + groups.join('') + star)],
+    ['study', flow('study', recipe.pages.study, '', unit('freq', freq) + star + groups.join(''))],
     ['practice', flow('practice', recipe.pages.practice, 'stripe', practiceUnits.join('') + tail)],
     ['answers', flow('answers', recipe.pages.answers, 'solid', answerUnits.join(''))],
   ].filter(([kind]) => !only || only.includes(kind)).map(([, html]) => html)
