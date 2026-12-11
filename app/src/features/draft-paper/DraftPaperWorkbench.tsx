@@ -405,6 +405,30 @@ function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
   return { top, left: box.left - SELECT_OUTSET_X_PX, width: box.width + SELECT_OUTSET_X_PX * 2, height: Math.max(0, bottom - top) }
 }
 
+// 骑线小签高 13px，骑在框上沿中间：上下各要 6.5px，再各留 1px 不贴字。
+const SELECT_LABEL_HALF_PX = 7.5
+// 小签大约多宽（组名 + 「 · N 题」，左边 14px 起）：只看这一段上面有没有字。
+const SELECT_LABEL_SPAN_PX = 220
+// 框上沿两边的空白不够小签一半高时（组和上面一行说明之间很窄），小签整体上下挪一点：
+// 先保证不压上面那行的字脚，再看不压本组第一行；两头都不够就站在正中，两边各压一点（Owner 选的骑线样式不改成别的）。
+// 返回往下挪多少 px（负数是往上）。2026-12-11 线程 3 发现「阅读 A」小签压上一行说明的字脚。
+function selectionLabelShift(ring: PaperBox, block: PaperBox, others: PaperBox[]): number {
+  const spanLeft = ring.left
+  const spanRight = ring.left + SELECT_LABEL_SPAN_PX
+  let aboveBottom = -Infinity
+  for (const other of others) {
+    if (other.left >= spanRight || other.left + other.width <= spanLeft) continue
+    const otherBottom = other.top + other.height
+    if (otherBottom <= ring.top + 1) aboveBottom = Math.max(aboveBottom, otherBottom)
+  }
+  const above = ring.top - aboveBottom
+  const below = block.top - ring.top
+  const lo = SELECT_LABEL_HALF_PX - above
+  const hi = below - SELECT_LABEL_HALF_PX
+  const shift = lo <= hi ? Math.min(Math.max(0, lo), hi) : (lo + hi) / 2
+  return Math.round(shift * 10) / 10
+}
+
 // 纸边投影（0 12px 32px）往外最多约 44px；iframe 会切掉画在自己外面的部分。
 const PREVIEW_SHADOW_GUTTER_PX = 48
 // 重排超过这么久还没回来，才写「正在重排」（服务器一般 0.3 秒内回来）。不再压暗卷面。
@@ -1563,7 +1587,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       seen.set(id, index + 1)
       const block = measured.get(id)?.[index]
       if (!block) continue
-      const box = selectionRingBox(block, [...all.flatMap(([other, boxes]) => (other === id ? [] : boxes)), ...(obstaclesOf.get(id) ?? [])])
+      const others = [...all.flatMap(([other, boxes]) => (other === id ? [] : boxes)), ...(obstaclesOf.get(id) ?? [])]
+      const box = selectionRingBox(block, others)
+      if (index === 0 && ring.dataset.state === 'selected') ring.style.setProperty('--eqb-select-label-shift', `${selectionLabelShift(box, block, others)}px`)
       ring.style.top = `${box.top}px`
       ring.style.height = `${box.height}px`
     }
@@ -3580,6 +3606,13 @@ ${rule(moving, DIM_MOVING_OPACITY)}
     scrollToGroupInPaper(groupId)
   }
   const sidePanelOpen = Boolean(swapSeedItem && swapRequest) || settingsOpen
+  // 右栏的叉、Esc 收起：焦点回到打开它的键（换篇在操作带上，卷面设置在顶栏），不掉到 body。
+  function closeSidePanel() {
+    const trigger = swapSeedItem ? '.draft-band .draft-group-swap' : '.draft-settings-toggle'
+    if (swapSeedItem) handleSwapCollapse()
+    else setSettingsOpen(false)
+    window.requestAnimationFrame(() => document.querySelector<HTMLElement>(trigger)?.focus({ preventScroll: true }))
+  }
   // 卷面设置和换篇共用右栏：开一个就收另一个。
   function openSettings() {
     if (swapSeedItemId) handleSwapCollapse()
@@ -3645,7 +3678,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
             // 打开着的键（DESIGN §5 Buttons）：开的是右栏不是菜单，用 data-opens-popup 让它开着时保持选中底。
             aria-expanded={settingsOpen}
             data-opens-popup=""
-            aria-controls="draft-settings-panel"
+            // 栏收着时节点不在，不指过去。
+            aria-controls={settingsOpen ? 'draft-settings-panel' : undefined}
             onClick={() => (settingsOpen ? setSettingsOpen(false) : openSettings())}
           >
             卷面设置
@@ -3783,6 +3817,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                           aria-label={swapSeedItemId === item.id ? '换篇：收起' : '换篇：换一篇相似篇章'}
                           title={swapSeedItemId === item.id ? '收起换篇' : '换一篇相似篇章'}
                           aria-pressed={swapSeedItemId === item.id}
+                          aria-controls={swapSeedItemId === item.id && sidePanelOpen ? 'draft-swap-panel' : undefined}
                           onClick={() => handleSwapToggle(item)}
                         >
                           换篇
@@ -3940,6 +3975,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
               const others = [...nonMissingItems.flatMap((other) => (other.groupId === item.groupId ? [] : groupGeometry[other.groupId]?.blocks ?? [])), ...(geometry.obstacles ?? [])]
               return geometry.blocks.map((block, index) => {
                 const box = selectionRingBox(block, others)
+                const labelShift = index === 0 && state === 'selected' ? selectionLabelShift(box, block, others) : 0
                 return (
                 <span
                   key={`${item.id}-${index}`}
@@ -3952,7 +3988,8 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                     left: `${box.left}px`,
                     width: `${box.width}px`,
                     height: `${box.height}px`,
-                  }}
+                    ...(labelShift ? { '--eqb-select-label-shift': `${labelShift}px` } : {}),
+                  } as CSSProperties}
                 >
                   {/* 骑线白底小签（Owner 2026-12-10 选「三」）：只挂第一截，名字和操作带同一个来源。 */}
                   {index === 0 && state === 'selected' && (
@@ -3994,7 +4031,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
             width={320}
             dockFrom={STRUCTURE_DOCK_FROM}
             stickyTop={DESK_STICKY_TOP}
-            onClose={() => (swapSeedItem ? handleSwapCollapse() : setSettingsOpen(false))}
+            onClose={closeSidePanel}
             closeLabel={swapSeedItem ? '收起换篇' : '收起卷面设置'}
             actions={swapSeedItem ? (
               <InfoButton question="怎么配的？" topic="相似篇章配法">
@@ -4014,7 +4051,7 @@ ${rule(moving, DIM_MOVING_OPACITY)}
                   ...(swapRequest.status === 'ready' ? swapRequest.data.groupCards ?? [] : [])
                     .map(card => [card.id, card] as const),
                 ])}
-                onCollapse={handleSwapCollapse}
+                onCollapse={closeSidePanel}
                 onRetry={handleSwapRetry}
                 onReplace={(groupId) => void applySwapReplace(groupId)}
                 onAdd={(groupId) => void applySwapAdd(groupId)}

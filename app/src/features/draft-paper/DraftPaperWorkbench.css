@@ -1088,6 +1088,10 @@
 .draft-paper-col.is-wide {
   overflow-x: auto;
   overflow-y: hidden;
+  /* 横着滚时纵向也会裁：上面让出 10px 给选中框骑线的小签（小签伸出框顶约 6.5px），
+     再用负外边距把纸放回原位，版面不动。 */
+  padding-top: 10px;
+  margin-top: -10px;
 }
 
 /* 视图条：纸栏右下角，滚动时停在视口底上 20px（sticky 在中间这一列里，不盖侧栏）。 */

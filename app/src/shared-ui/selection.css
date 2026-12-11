@@ -88,6 +88,8 @@
   position: absolute;
   top: calc(var(--eqb-select-width) / 2 - 6.5px);
   left: 14px;
+  /* 上沿两边空白不够时由页面算好往下 / 往上挪多少（草稿卷：selectionLabelShift），不压上一行的字脚。 */
+  transform: translateY(var(--eqb-select-label-shift, 0px));
   max-width: calc(100% - 28px);
   height: 13px;
   padding: 0 6px;

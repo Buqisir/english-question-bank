@@ -604,6 +604,13 @@ async function metadataRefreshScenario() {
     await settle(page)
     assert.equal(writes.length, 1, 'blur without a local edit must not send a metadata PATCH')
     console.log('PASS authoritative conflict read synchronizes untouched title and student fields')
+    // 右栏收起（2026-12-11 审查）：aria-controls 只在栏开着时指过去；叉收起后焦点回到「卷面设置」键，不掉到 body。
+    const toggle = page.locator('.draft-settings-toggle')
+    assert.equal(await toggle.getAttribute('aria-controls'), 'draft-settings-panel')
+    await page.getByRole('button', { name: '收起卷面设置' }).click()
+    await page.waitForFunction(() => document.activeElement?.classList.contains('draft-settings-toggle'))
+    assert.equal(await toggle.getAttribute('aria-controls'), null, 'a closed panel is not in the page, aria-controls must not point at it')
+    console.log('PASS closing the settings panel returns focus to its toggle; aria-controls only while open')
   } catch (error) {
     failures++
     console.error(`FAIL external metadata refresh: ${error.message}; writes=${JSON.stringify(writes)}`)
