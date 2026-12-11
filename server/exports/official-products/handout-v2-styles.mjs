@@ -168,7 +168,7 @@ b, strong { font-weight: 700; }
 
 .h2-freq-table tbody th { font: 700 11.5pt/16.5pt var(--corpus); }
 
-.h2-freq-table th:nth-child(1) { width: 30mm; }
+.h2-freq-table th:nth-child(1) { width: 27mm; }
 .h2-freq-table th:nth-child(2) { width: 22mm; }
 .h2-freq-table th:nth-child(4) { width: 52mm; }
 

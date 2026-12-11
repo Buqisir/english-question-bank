@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 獭石讲义 v2 学生版样张：按规划线程 12-11《獭石讲义 v2 改版说明》排非谓语讲义。
-// 出 PDF、每页总览、灰度总览、手机截图、配色对照图（讲解第 2 页，知识组那一页：雾薄荷版 / Owner 参考件原色板）、report.json。只读仓库测试样卷。
+// 出 PDF、每页总览、灰度总览、手机截图、report.json；加 --compare 另出配色对照图（讲解第 2 页：雾薄荷版 / Owner 参考件原色板）。只读仓库测试样卷。
 // 门禁：v2 规格的硬规则 + 构件双向登记；任何一条不过退出码为 1。
 // 用法：scripts/official-products/fetch-sans-font.sh && node scripts/official-products/build-handout-v2.mjs [输出目录]
 import { execFileSync } from 'node:child_process'
@@ -14,7 +14,9 @@ import { renderHandoutV2Html } from '../../server/exports/official-products/hand
 import { HANDOUT_V2, HANDOUT_V2_PALETTES, handoutV2Styles } from '../../server/exports/official-products/handout-v2-styles.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const out = path.resolve(process.argv[2] || path.join(root, 'tmp/official-products/handout-v2'))
+const args = process.argv.slice(2)
+const compare = args.includes('--compare')
+const out = path.resolve(args.find((a) => !a.startsWith('--')) || path.join(root, 'tmp/official-products/handout-v2'))
 mkdirSync(path.join(out, 'html'), { recursive: true })
 const fontBase = pathToFileURL(path.join(root, 'app/public/fonts/paper')).href + '/'
 const sansBase = pathToFileURL(path.join(root, 'data/official-fonts/source-han-sans')).href + '/'
@@ -30,7 +32,8 @@ const stats = bank.facetStats(recipe.facet, paperIds)
 const base = { recipe, bank, stats, edition: 'student', fontBase, sansBase, interBase }
 const docs = {
   student: renderHandoutV2Html(base),
-  'study-reference-palette': renderHandoutV2Html({ ...base, palette: 'reference', only: ['study'] }),
+  // Owner 12-11 定用雾薄荷色板；参考件原色板的对照只在加 --compare 时出
+  ...(compare ? { 'study-reference-palette': renderHandoutV2Html({ ...base, palette: 'reference', only: ['study'] }) } : {}),
 }
 const report = { generatedAt: new Date().toISOString(), out, spec: recipe.spec, stats: { papers: stats.paperCount, papersWith: stats.papersWith, blanks: stats.blanks.length }, editions: {}, checks: {} }
 
@@ -169,6 +172,8 @@ function measure(spec) {
     }
     // 真题片段一行放完，不出子卡
     for (const el of page.querySelectorAll('.h2-entry-snip')) if (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > el.closest('.h2-subcard').getBoundingClientRect().right - 2) fails.limits.push(`${where} 真题片段出了子卡「${el.textContent.slice(0, 24)}」`)
+    // 考情表每行单行：单行实测约 25pt（中英混排基线把行撑高一点），两行至少 39pt，取 31pt 为界
+    for (const tr of page.querySelectorAll('.h2-freq-table tbody tr')) if (tr.getBoundingClientRect().height > 31 * pxPerPt) fails.limits.push(`${where} 考情表「${tr.firstElementChild.textContent}」一行折成两行`)
     // 末页也不能只剩零头：一条流的末页至少用到 25%
     if (lastOfFlow && usedShare < 0.25) fails.fill.push(`${where} 是末页但只用了 ${(usedShare * 100).toFixed(0)}%`)
     // 解析最多两个箭头：线索 → 判断 → 答案
@@ -237,7 +242,7 @@ try {
     execFileSync('pdftoppm', ['-r', '100', '-f', '2', '-l', '2', '-png', '-singlefile', pdfFile, path.join(out, `.front-${name}`)])
     rmSync(tmp, { recursive: true, force: true })
   }
-  execFileSync('montage', ['-label', '雾薄荷色板（默认）', path.join(out, '.front-student.png'), '-label', 'Owner 参考件原色板（只作对照）', path.join(out, '.front-study-reference-palette.png'),
+  if (compare) execFileSync('montage', ['-label', '雾薄荷色板（默认）', path.join(out, '.front-student.png'), '-label', 'Owner 参考件原色板（只作对照）', path.join(out, '.front-study-reference-palette.png'),
     '-tile', '2x1', '-geometry', '+18+18', '-pointsize', '28', '-font', zhFont, '-background', '#d9d9d2', path.join(out, 'handout-v2-palette-compare.png')])
   for (const n of Object.keys(docs)) rmSync(path.join(out, `.front-${n}.png`), { force: true })
 
@@ -279,7 +284,7 @@ writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2))
 console.log(`== student: ${e.pdfPages} 页 ${e.pages.map((p) => `${p.page}${p.flow[0]} 余${p.spareMm}mm 用${p.usedPct}% 浅${(p.tintShare * 100).toFixed(0)}%`).join(' | ')}`)
 for (const [rule, list] of Object.entries(rules)) console.log(`  ${list.length ? '✗' : '✓'} ${rule}${list.length ? `：${list.slice(0, 6).join('；')}${list.length > 6 ? ` 等 ${list.length} 处` : ''}` : ''}`)
 const ref = report.editions['study-reference-palette']
-console.log(`== 参考色板对照（只报）：${ref.pdfPages} 页，标签对比度不达标 ${ref.fails.contrast.length} 处 ${ref.fails.contrast.slice(0, 3).join('；')}`)
+if (ref) console.log(`== 参考色板对照（只报）：${ref.pdfPages} 页，标签对比度不达标 ${ref.fails.contrast.length} 处 ${ref.fails.contrast.slice(0, 3).join('；')}`)
 console.log('知识框和例题拆开:', e.splits.length ? e.splits.join('；') : '无')
 console.log('真题小标:', e.realRefs.length, '条；components:', JSON.stringify(report.checks.componentClasses))
 const failed = unknownClasses.size || unknownSelectors.length || Object.values(rules).some((l) => l.length)
