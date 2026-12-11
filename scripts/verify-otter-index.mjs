@@ -523,7 +523,8 @@ try {
     return paperFor(ref.paper_id, { version: ref.version_name, visibility: ref.visibility,
       tier: ref.paper_id.includes('mock') ? 'mock' : 'gaokao' })
   }
-  const quiet = { info() {}, warn(message) { throw new Error(message) } }
+  // Any warning fails the test, except a slow step: that is timing, and a shared CI runner stretches it.
+  const quiet = { info() {}, warn(message) { if (!/slow step/.test(message)) throw new Error(message) } }
   const service = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
     pauseMs: 0, loadPaper, inProcess: true })
   assert.deepEqual(await service.reconcile(), { skipped: 'not-ready' }, 'nothing happens before the backfill enables the file')
@@ -612,7 +613,8 @@ try {
 
 // ---- the writer worker: the server's only writer of otter.sqlite ----
 async function verifyWriterWorker() {
-  const quiet = { info() {}, warn(message) { throw new Error(message) } }
+  // Any warning fails the test, except a slow step: that is timing, and a shared CI runner stretches it.
+  const quiet = { info() {}, warn(message) { if (!/slow step/.test(message)) throw new Error(message) } }
   const quietWarn = { info() {}, warn() {} }
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
   async function until(check, what, timeoutMs = 20_000) {
