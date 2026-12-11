@@ -27,6 +27,23 @@
   这里先用同样的规范化（`normalizeContentText`）加 sha256，等共享规则定了再换。
 - 文本块内容是 HTML，一期只存本机。以后存服务器前必须在服务端清洗（另开工单）。
 
+## 取数和版式规则（Fable 12-11 验收意见）
+
+- 中英混排按字符切 run：英文、数字、半角标点用 Times New Roman，中文和全角标点用微软雅黑；测量用同一份切分。
+  表格格子例外：导出器把格子文字压成纯文本，一格只能一种字体（按列定，英文列 Times）。
+- 讲评文字里的段落记号 `[[paragraphId]]`、`[[paragraphId|原文词]]` 换成「第 N 段」「第 N 段首句」，不会印到页上和备注里
+  （用 server/paper-import-ai/readingLocate.mjs 的 PARAGRAPH_TOKEN 和分句，和讲评册一致）。
+- 原卷划线、加粗：资产的段落是纯文字，划线只在规范卷投影（canonicalGroup）里有；调用方给了才画。
+  整段是图表记号 `[表:…]` / `[图:…]` 时印「〔表格：见原卷〕」「〔图：见原卷〕」。
+- 「扫码回到题库」页只在给了 qrImage（先用 loadDeckQrImage 生成）时出；没图就不出这一页。
+- 干扰项错因行多时分页，每页 ref 带 part。语法当堂练的页标题是「逐句填空」，「点一下显示答案」只写在备注里。
+
+## 导出
+
+- 页面尺寸默认宽屏 13.333 × 7.5 英寸（PowerPoint、WPS 新建演示的默认），老师把页复制进自己的课件不会缩小；
+  `size: 'standard'` 是导出器原样 10 × 5.625。导出器 0.1.0 不能直接指定页面尺寸：传 ratioPx2Inch = 75，再改 presentation.xml。
+- 导出器（pptxgenjs）给一段里每个 run 都写一个 `<a:pPr>`，不合 OOXML，PowerPoint 可能提示修复；重打包时每段只留段首那个。
+
 ## 接清华编辑器（app/src/features/deck/openmaic/）
 
 | 文件 | 内容 |

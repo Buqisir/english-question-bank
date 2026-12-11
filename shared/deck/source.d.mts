@@ -3,7 +3,8 @@
 
 export type DeckGroupKind = 'reading' | 'grammar-fill'
 
-export type DeckParagraph = { id: string; no: number; text: string }
+/** runs：原卷的划线、加粗（只在给了 canonicalGroup 且文字对得上时有），拼起来等于 text。 */
+export type DeckParagraph = { id: string; no: number; text: string; runs?: { text: string; underline: boolean; bold: boolean }[] }
 
 export type DeckOption = { label: string; text: string; translationZh?: string }
 
@@ -124,8 +125,20 @@ export type DeckSourceInput = {
   vocabulary?: { items: unknown[] } | null
   /** 长难句（一期没有接口，留空就不出 sentence 页）。 */
   sentences?: DeckSentence[] | null
+  /** 这组题页面的 https 地址（二维码指向它）；还要在生成时给 qrImage，才出「扫码」页。 */
   qrUrl?: string | null
+  /**
+   * 规范卷投影里这组阅读的输出（shared/paper-canonical 的 projectCanonicalConsumerGroup）：
+   * 用它的 paragraphs[].nodes[].marks 画原卷划线、加粗。按段落 id 对上、文字和资产原文一致才用；不给就没有划线。
+   */
+  canonicalGroup?: { paragraphs?: { paragraphId: string; nodes: { type: string; text?: string; marks?: readonly ('bold' | 'underline')[] }[] }[] } | null
 }
+
+/**
+ * 讲评文字里的段落记号换成位置：[[paragraphId]] → 「第 N 段」，[[paragraphId|原文词]] → 「第 N 段首句 / 末句 / 第 M 句」
+ * （分句和讲评册同一套），认不出的写「原文」。deckSourceFromPaper 已对讲解、错项说明、段落大意、语法讲解都用过。
+ */
+export declare function deckProseResolver(paragraphs: readonly { id: string; no: number; text: string }[]): (value: unknown) => string
 
 /** 这组题能不能做成课件：阅读理解和语法填空能，其他题型为 null（页面据此决定显不显示「做成课件」）。 */
 export declare function deckGroupKind(asset: DeckPaperAssetInput, groupId: string): DeckGroupKind | null
