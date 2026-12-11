@@ -19,7 +19,7 @@ import {
 } from './openmaic/history.ts'
 import type { DeckEditorSelection, DeckEditorTransaction } from './openmaic/DeckEditorCanvas.tsx'
 import { writeSavedDeck } from './deckLocalStore.ts'
-import { deckMeasure, deckQrImage } from './deckRecipe.ts'
+import { deckMeasure, deckQrImage, knownDeckQrImage } from './deckRecipe.ts'
 import { exportAndDownloadDeck } from './deckExport.ts'
 import { DeckSlideshow } from './DeckSlideshow.tsx'
 
@@ -244,7 +244,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
     railRef.current?.querySelector(`[data-page-key="${currentKey}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [currentKey])
 
-  const addOptions = useMemo(() => deckPageKindOptions(source, { measure: deckMeasure() }), [source])
+  const addOptions = useMemo(() => deckPageKindOptions(source, { measure: deckMeasure(), qrImage: knownDeckQrImage(source) }), [source])
   const hiddenOf = (page: WorkPage) => showAnswers ? undefined : page.meta.answerElementIds
   const slide = current ? currentDeckSlide(current.history) : null
   const pendingIndex = pending ? pages.findIndex(page => page.key === pending.key) : -1
