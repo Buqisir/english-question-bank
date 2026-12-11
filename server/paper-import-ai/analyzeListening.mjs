@@ -165,9 +165,12 @@ export function mergeListeningSentenceAnalysis(draft, segments = [], authored = 
       .filter(entry => typeof entry?.id === 'string' && typeof entry.zh === 'string' && entry.zh.trim())
     // Stored sentences carry their source range. When splitting changed (BUB-478: a printed line
     // wrap is no longer a boundary), ids shift, so a stored translation follows its range, never its id.
-    const stored = translated(material.sentences)
-      .filter(entry => Number.isSafeInteger(entry.utf16Start) && Number.isSafeInteger(entry.utf16End))
-    const authoredById = new Map(translated(supplied).map(({ id, zh }) => [id, zh.trim()]))
+    // Freshly authored entries are just { id, zh } for the current sentence targets: those match by id.
+    const ranged = entry => Number.isSafeInteger(entry.utf16Start) && Number.isSafeInteger(entry.utf16End)
+    const drafted = translated(material.sentences)
+    const stored = drafted.filter(ranged)
+    const authoredById = new Map([...drafted.filter(entry => !ranged(entry)), ...translated(supplied)]
+      .map(({ id, zh }) => [id, zh.trim()]))
     const translationFor = ({ id, utf16Start, utf16End }) => {
       if (authoredById.has(id)) return authoredById.get(id)
       const same = stored.find(entry => entry.utf16Start === utf16Start && entry.utf16End === utf16End)
