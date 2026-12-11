@@ -129,8 +129,8 @@ export function* matchKeysSteps(entries) {
     }
   }
   for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {
-    // Which listed ids are indexed words decides whether the form is shared (more than one candidate) too.
-    keys.set(`shared-form:${form}`, { fp: digest([ids, ids.map(id => keys.has(id))]), keys: { kind: 'shared-form', sets: [[form]] } })
+    // The matcher counts the listed ids that exist as entries (more than one makes the form shared).
+    keys.set(`shared-form:${form}`, { fp: digest([ids, ids.map(id => entries.has(id))]), keys: { kind: 'shared-form', sets: [[form]] } })
   }
   return keys
 }
