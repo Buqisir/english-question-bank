@@ -26,4 +26,3 @@ export function useCoveSymbols() {
 export function isCoveObject(kind: string): kind is CoveObjectKey {
   return Object.prototype.hasOwnProperty.call(COVE_OBJECTS, kind)
 }
-
