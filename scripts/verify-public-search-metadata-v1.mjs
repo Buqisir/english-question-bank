@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { groupSummary } from '../server/paper-import/publisher.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -642,7 +643,9 @@ assert.equal(schemaValidate(finalWithNotes), true, JSON.stringify(schemaValidate
 {
   const readingGist = structuredClone(withNotes)
   readingGist.groups.find((group) => group.family === 'reading').gist = '这是一篇关于城市养蜂的说明文。'
-  assert.throws(() => finalizePublicSearchMetadata({ authored: readingGist, ...binding }), /PUBLIC_METADATA_AUTHORED_GIST_FAMILY_INVALID/)
+  const finalReadingGist = finalizePublicSearchMetadata({ authored: readingGist, ...binding })
+  assert.equal(finalReadingGist.groups.find((group) => group.family === 'reading').gist, '这是一篇关于城市养蜂的说明文。')
+  assert.deepEqual(validatePublicSearchMetadata({ sidecar: finalReadingGist, ...binding }), [])
 }
 const keywordCodes = (keywords) => {
   const value = structuredClone(finalWithNotes); value.groups[0].keywords = keywords
@@ -656,12 +659,23 @@ assert.equal(keywordCodes([...keywordWords.slice(0, 5), '蜜蜂、花粉']).leng
 assert.equal(keywordCodes([...keywordWords.slice(0, 5), keywordWords[0]]).length, 1, 'duplicates fail')
 {
   const value = structuredClone(finalWithNotes)
-  value.groups[0].gist = '不该出现在阅读组的大意。'
+  value.groups[0].gist = 'short'
   assert.ok(validatePublicSearchMetadata({ sidecar: value, ...binding }).some((issue) => issue.code === 'PUBLIC_METADATA_GIST_INVALID'))
   value.groups[0].extra = true
   assert.ok(validatePublicSearchMetadata({ sidecar: value, ...binding }).some((issue) => issue.code === 'PUBLIC_METADATA_GROUP_SHAPE_INVALID'), 'unknown group fields still fail')
 }
 
+{
+  // 题组大意 fallback in the publisher: lecture overview, then the metadata gist, never a placeholder title.
+  const group = { title: '阅读 A' }; const paper = { title: '某卷' }
+  const placeholderMeta = { summary: '阅读 A', displayTitleOverride: '阅读 A', tags: ['阅读理解'] }
+  assert.equal(groupSummary({ groupMeta: placeholderMeta, overview: '', gist: '介绍城市养蜂的说明文。', group, paper }), '介绍城市养蜂的说明文。')
+  assert.equal(groupSummary({ groupMeta: placeholderMeta, overview: '讲评概述', gist: '介绍城市养蜂的说明文。', group, paper }), '讲评概述')
+  assert.equal(groupSummary({ groupMeta: {}, overview: '', gist: '介绍城市养蜂的说明文。', group, paper }), '介绍城市养蜂的说明文。')
+  assert.equal(groupSummary({ groupMeta: { summary: '作者写的真摘要' }, overview: '', gist: '介绍城市养蜂的说明文。', group, paper }), '作者写的真摘要')
+  assert.equal(groupSummary({ groupMeta: placeholderMeta, overview: '', gist: undefined, group, paper }), '阅读 A', 'no gist keeps the old result')
+  assert.equal(groupSummary({ groupMeta: {}, overview: '', gist: undefined, group: {}, paper }), '某卷')
+}
 const metadataBytes = Buffer.from(`${JSON.stringify(final)}\n`)
 const sourceDocument = materialization.documents.find((document) =>
   ['question_source', 'question_and_answers'].includes(document.role))

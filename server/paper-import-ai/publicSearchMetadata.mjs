@@ -244,7 +244,6 @@ export function finalizePublicSearchMetadata({ authored: input, materialization,
     if (!source || seen.has(group.groupId)) throw new Error('PUBLIC_METADATA_AUTHORED_GROUP_COVERAGE_INVALID')
     seen.add(group.groupId)
     if (group.family !== source.family) throw new Error('PUBLIC_METADATA_AUTHORED_FAMILY_INVALID')
-    if (Object.hasOwn(notesById.get(group.groupId) || {}, 'gist') && group.family !== 'application-writing') throw new Error('PUBLIC_METADATA_AUTHORED_GIST_FAMILY_INVALID')
     if (Array.isArray(group.metadata.questions)) {
       const expected = source.questions.map(({ questionId }) => questionId).sort()
       const actual = group.metadata.questions.map(({ questionId }) => questionId).sort()
@@ -418,7 +417,9 @@ export function validatePublicSearchMetadata({ sidecar, materialization, sourceD
       if (problems.length) push(issues, 'PUBLIC_METADATA_KEYWORDS_INVALID', `${path}.keywords`, problems.join('；'))
     }
     if (Object.hasOwn(item, 'gist')) {
-      const problems = item.family === 'application-writing' ? groupGistIssues(item.gist) : ['gist is only for application-writing']
+      // Owner 2026-12-10: every family may carry a one-sentence Chinese gist (题组大意); the
+      // publisher shows it when the group has no lecture overview.
+      const problems = groupGistIssues(item.gist)
       if (problems.length) push(issues, 'PUBLIC_METADATA_GIST_INVALID', `${path}.gist`, problems.join('；'))
     }
     if (item.family !== group.family) push(issues, 'PUBLIC_METADATA_FAMILY_INVALID', `${path}.family`, 'family changed')

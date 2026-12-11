@@ -189,6 +189,17 @@ function getDefaultScore(group, answers) {
   return scores.length > 0 ? scores[0] : 0
 }
 
+// 题组大意 (Owner 2026-12-10): the lecture overview first; a group without one shows the
+// metadata gist rather than its own title or family label, which readers drop as a placeholder.
+export function groupSummary({ groupMeta, overview, gist, group, paper }) {
+  const authored = typeof groupMeta.summary === 'string' ? groupMeta.summary.trim() : ''
+  const placeholder = !authored || authored === group.title || authored === groupMeta.displayTitleOverride
+    || (Array.isArray(groupMeta.tags) && groupMeta.tags.includes(authored))
+  if (authored && !placeholder) return authored
+  const gistText = typeof gist === 'string' ? gist.trim() : ''
+  return overview || gistText || authored || group.title || paper.title
+}
+
 function analysisOverview(packageData, groupId) {
   for (const analysis of [
     packageData.readingAnalysis,
@@ -879,14 +890,11 @@ function upsertPaperAssetToDb(db, packageData, version, options = {}) {
     const difficulty = difficultyMap[groupMeta.difficulty] || 'medium'
     const sectionTitle = findSectionTitleForGroup(paperAsset, group.groupId)
     const materialText = getGroupMaterialText(group)
-    const summary =
-      groupMeta.summary ||
-      analysisOverview(packageData, group.groupId) ||
-      group.title ||
-      paper.title
+    const publicMetadata = publicMetadataByGroup.get(group.groupId) || null
+    const summary = groupSummary({ groupMeta, overview: analysisOverview(packageData, group.groupId),
+      gist: publicMetadata?.gist, group, paper })
     const groupTitle = groupMeta.displayTitleOverride || group.title
     const defaultScore = getDefaultScore(group, answers)
-    const publicMetadata = publicMetadataByGroup.get(group.groupId) || null
 
     db.prepare(
       `
