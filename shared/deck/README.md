@@ -9,7 +9,7 @@
 | --- | --- |
 | `recipe.mjs` | 配方 v1 的常量、校验 `validateDeckRecipe`、元素 id 规则、答案点击步骤 `revealSteps` |
 | `groupKind.mjs` | `deckGroupKind`：这组题能不能做课件。不带依赖，整卷页静态引这个，别引 source.mjs |
-| `source.mjs` | `deckSourceFromPaper`：把卷子资产和讲评数据整理成生成函数吃的 `DeckSource`（引了讲评分句 server/paper-import-ai/readingLocate.mjs，只在课件台的代码块里加载） |
+| `source.mjs` | `deckSourceFromPaper`：把卷子资产和讲评数据整理成生成函数吃的 `DeckSource`（引了讲评分句 shared/analysis/readingProse.mjs，只在课件台的代码块里加载） |
 | `generate.mjs` | 十种页面的生成：`deckPageKindOptions`（开始页列表）、`generateDeckRecipe`（一键生成）、`generatePagesOfKind`（加一页）、`regenerateDeckPage`（重新生成这一页）、文字页和空白页 |
 | `measure.mjs` | 文字测量（可注入）：Node 里用估算，浏览器里用 canvas |
 | `export.mjs` | `exportDeckPptx`：@openmaic/exporter 出 pptx，补「点击出现」，DEFLATE 重新打包 |
@@ -32,8 +32,9 @@
 
 - 中英混排按字符切 run：英文、数字、半角标点用 Times New Roman，中文和全角标点用微软雅黑；测量用同一份切分。
   表格格子例外：导出器把格子文字压成纯文本，一格只能一种字体（按列定，英文列 Times）。
-- 讲评文字里的段落记号 `[[paragraphId]]`、`[[paragraphId|原文词]]` 换成「第 N 段」「第 N 段首句」，不会印到页上和备注里
-  （用 server/paper-import-ai/readingLocate.mjs 的 PARAGRAPH_TOKEN 和分句，和讲评册一致）。
+- 段落位置和讲评册同一套（shared/analysis/readingProse.mjs 的 passagePlace，讲评册和讲评屏也用它）：标题、小标题不算段，分节文章用小标题。
+- 讲评文字里的段落记号 `[[paragraphId]]`、`[[paragraphId|原文词]]` 换成段落位置（再加「首句」等），不会印到页上和备注里
+  （用 shared/analysis/readingProse.mjs 的 PARAGRAPH_TOKEN 和分句，和讲评册一致）。
 - 原卷划线、加粗：资产的段落是纯文字，划线只在规范卷投影（canonicalGroup）里有；调用方给了才画。
   整段是图表记号 `[表:…]` / `[图:…]` 时印「〔表格：见原卷〕」「〔图：见原卷〕」。
 - 「扫码回到题库」页只在给了 qrImage（先用 loadDeckQrImage 生成）时出；没图就不出这一页。

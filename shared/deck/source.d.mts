@@ -5,7 +5,8 @@ import type { DeckGroupKind } from './groupKind.d.mts'
 export type { DeckGroupKind }
 
 /** runs：原卷的划线、加粗（只在给了 canonicalGroup 且文字对得上时有），拼起来等于 text。 */
-export type DeckParagraph = { id: string; no: number; text: string; runs?: { text: string; underline: boolean; bold: boolean }[] }
+/** no：出现顺序；place：和讲评册一样的段落位置（「第 3 段」、分节文章的小标题、「标题」「小标题」，算不出时「原文」）。 */
+export type DeckParagraph = { id: string; no: number; place: string; text: string; runs?: { text: string; underline: boolean; bold: boolean }[] }
 
 export type DeckOption = { label: string; text: string; translationZh?: string }
 
@@ -29,7 +30,7 @@ export type DeckQuestion = {
   /** 正确选项字母；卷子没有答案时为 null（这时不出答案元素）。 */
   answer: string | null
   /** 依据句：所在段号和原句；第一条是主依据。 */
-  evidence: { paragraphNo: number; quote: string }[]
+  evidence: { paragraphId: string; place: string; quote: string }[]
   traps: DeckTrap[]
   /** 题目内容指纹（shared/content-fingerprint 的 questionFingerprint）。 */
   fingerprint: string
@@ -76,7 +77,7 @@ export type DeckSource = {
   overview: string | null
   paragraphs: DeckParagraph[]
   /** 语篇结构：每段大意和作用。没有讲评数据时为空。 */
-  structure: { paragraphNo: number; summary: string; function: string | null }[]
+  structure: { place: string; summary: string; function: string | null }[]
   questions: DeckQuestion[]
   blanks: DeckBlank[]
   sentences: DeckSentence[]
@@ -139,7 +140,7 @@ export type DeckSourceInput = {
  * 讲评文字里的段落记号换成位置：[[paragraphId]] → 「第 N 段」，[[paragraphId|原文词]] → 「第 N 段首句 / 末句 / 第 M 句」
  * （分句和讲评册同一套），认不出的写「原文」。deckSourceFromPaper 已对讲解、错项说明、段落大意、语法讲解都用过。
  */
-export declare function deckProseResolver(paragraphs: readonly { id: string; no: number; text: string }[]): (value: unknown) => string
+export declare function deckProseResolver(paragraphs: readonly { id: string; place: string; text: string }[]): (value: unknown) => string
 
 /** 转出 ./groupKind.mjs 的同名函数；页面请直接引 groupKind.mjs（不带依赖）。 */
 export declare function deckGroupKind(asset: DeckPaperAssetInput, groupId: string): DeckGroupKind | null

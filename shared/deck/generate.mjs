@@ -116,6 +116,7 @@ function fitTable(ctx, role, index, { left, top, width, colWidths, rows, size, m
       const innerWidth = colWidths[colIndex] * width - CELL_PAD_X * 2
       const { height } = ctx.measure({
         paragraphs: [[{ text: cell, script: CJK.test(cell) ? 'zh' : 'en', bold: rowIndex === 0 }]],
+        // measure 会再扣掉文本框内边距 2 × DECK_TEXT_PADDING（20），这里加回去，量的正好是格子的文字宽。
         fontSize, lineHeight: CELL_LINE_HEIGHT, width: innerWidth + 20,
       })
       return Math.ceil((height + CELL_PAD_Y * 2 + 4) * 1.08)
@@ -264,7 +265,7 @@ function tablePages(ctx, source, kind, { kicker, title, colWidths, head, rows, s
 
 function structurePages(ctx, source) {
   if (!source.structure.length) return []
-  const rows = source.structure.map(entry => [`第 ${entry.paragraphNo} 段`, entry.summary, entry.function ?? ''])
+  const rows = source.structure.map(entry => [entry.place, entry.summary, entry.function ?? ''])
   const hasFunction = rows.some(row => row[2])
   return tablePages(ctx, source, 'structure', {
     kicker: `${source.groupTitle} · 语篇结构`,
@@ -328,7 +329,14 @@ function passagePages(ctx, source) {
     }
     if (from !== null) chunks.push({ paragraph, start: from, end: to, first })
   }
-  const paragraphsOf = list => list.map(chunk => [run(chunk.first ? `${chunk.paragraph.no}` : '', { color: C.muted, bold: true }), run(chunk.first ? '  ' : ''), ...paragraphRuns(chunk.paragraph, chunk.start, chunk.end)].filter(item => item.text))
+  // 段首编号照讲评册的段落位置：普通段落印数字，标题、小标题整段加粗不编号，分节文章的段落不编号（小标题已经印在页上）。
+  const prefixOf = paragraph => /^第 (\d+) 段$/u.exec(paragraph.place)?.[1] ?? ''
+  const isHeading = paragraph => paragraph.place === '标题' || paragraph.place === '小标题'
+  const paragraphsOf = list => list.map(chunk => {
+    const body = paragraphRuns(chunk.paragraph, chunk.start, chunk.end).map(item => (isHeading(chunk.paragraph) ? { ...item, bold: true } : item))
+    const number = chunk.first ? prefixOf(chunk.paragraph) : ''
+    return [run(number, { color: C.muted, bold: true }), run(number ? '  ' : ''), ...body].filter(item => item.text)
+  })
   const pages = []
   let start = 0
   let part = 0
@@ -346,9 +354,10 @@ function passagePages(ctx, source) {
       end = start + 1
       box = fitText(ctx, 'passage', 1, { left: MARGIN, top: top.bottom, width: CONTENT_WIDTH, paragraphs: paragraphsOf(chunks.slice(start, end)), size: 16, lineHeight: 1.45 })
     }
-    const paragraphNos = [...new Set(chunks.slice(start, end).map(chunk => chunk.paragraph.no))]
+    const places = [...new Set(chunks.slice(start, end).map(chunk => chunk.paragraph).filter(paragraph => !isHeading(paragraph)).map(paragraph => paragraph.place))]
+    const range = places.length ? `带读${places[0]}${places.length > 1 ? `到${places.at(-1)}` : ''}。` : '带读标题。'
     pages.push(makePage(ctx, source, { kind: 'passage', part }, [...top.elements, box], [],
-      `带读第 ${paragraphNos[0]}${paragraphNos.length > 1 ? `–${paragraphNos.at(-1)}` : ''} 段。${part === 0 && source.overview ? `\n${source.overview}` : ''}`))
+      `${range}${part === 0 && source.overview ? `\n${source.overview}` : ''}`))
     start = end
     part += 1
   }
@@ -380,7 +389,7 @@ function questionPage(ctx, source, question) {
   const contentTop = top.bottom + 4
   const avail = CONTENT_BOTTOM - contentTop
   const evidence = question.evidence[0] ?? null
-  const paragraph = evidence ? source.paragraphs.find(entry => entry.no === evidence.paragraphNo) : null
+  const paragraph = evidence ? source.paragraphs.find(entry => entry.id === evidence.paragraphId) : null
   const twoColumns = Boolean(paragraph)
   const rightLeft = twoColumns ? 520 : MARGIN
   const rightWidth = twoColumns ? 430 : CONTENT_WIDTH
@@ -404,7 +413,7 @@ function questionPage(ctx, source, question) {
   // 左栏：依据所在段 + 依据框。
   if (twoColumns) {
     elements.push(rect('divider', 1, 500, contentTop + 6, 1, avail - 12, C.line))
-    const evidenceParagraphs = [[run('依据 ', { bold: true, color: C.answer }), run(`第 ${evidence.paragraphNo} 段`, { color: C.muted })], [run(evidence.quote)]]
+    const evidenceParagraphs = [[run('依据 ', { bold: true, color: C.answer }), run(evidence.place, { color: C.muted })], [run(evidence.quote)]]
     let evidenceEl = null
     let paragraphEl = null
     for (const size of [16, 15, 14, 13, 12]) {
@@ -413,7 +422,7 @@ function questionPage(ctx, source, question) {
       for (const runs of [paragraphRuns(paragraph), evidenceWindow(paragraph, evidence.quote, 2), evidenceWindow(paragraph, evidence.quote, 1), evidenceWindow(paragraph, evidence.quote, 0)]) {
         paragraphEl = fitText(ctx, 'paragraph', 1, {
           left: MARGIN, top: contentTop, width: 430,
-          paragraphs: [[run(`第 ${paragraph.no} 段`, { color: C.muted })], runs],
+          paragraphs: [[run(paragraph.place, { color: C.muted })], runs],
           size, lineHeight: 1.5, maxHeight: room,
         })
         if (paragraphEl) break
@@ -421,7 +430,7 @@ function questionPage(ctx, source, question) {
       if (paragraphEl) break
     }
     if (!paragraphEl) {
-      paragraphEl = fitText(ctx, 'paragraph', 1, { left: MARGIN, top: contentTop, width: 430, paragraphs: [[run(`第 ${paragraph.no} 段`, { color: C.muted })], evidenceWindow(paragraph, evidence.quote, 0)], size: 12, lineHeight: 1.4 })
+      paragraphEl = fitText(ctx, 'paragraph', 1, { left: MARGIN, top: contentTop, width: 430, paragraphs: [[run(paragraph.place, { color: C.muted })], evidenceWindow(paragraph, evidence.quote, 0)], size: 12, lineHeight: 1.4 })
     }
     evidenceEl.top = paragraphEl.top + paragraphEl.height + GAP
     if (evidenceEl.top + evidenceEl.height > CONTENT_BOTTOM) {
@@ -434,7 +443,7 @@ function questionPage(ctx, source, question) {
   const notes = [
     `第 ${question.no} 题${question.skill ? `（${question.skill}）` : ''}：${question.stemZh ?? question.stem}`,
     question.focus ?? '',
-    evidence ? `先让学生回到第 ${evidence.paragraphNo} 段圈定位词，再点一下显示答案和依据。依据：${evidence.quote}` : '',
+    evidence ? `先让学生回到${evidence.place}圈定位词，再点一下显示答案和依据。依据：${evidence.quote}` : '',
     question.answer ? `答案 ${question.answer}。` : '',
   ].filter(Boolean).join('\n')
   return makePage(ctx, source, { kind: 'question', questionId: question.id }, elements, answers, notes, question.fingerprint)
