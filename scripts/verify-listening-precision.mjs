@@ -7,6 +7,7 @@
 //   4. 句末停：播到本句末尾自己停；
 //   5. 语速、连读层开关记在本机；
 //   6. 转折否定词加粗；没有连读标注的卷不出图例；
+//   8. 录音稿 ⓘ 只列这段出现的标记；
 //   7. 苹果 WebKit 上句子提前 0.2 秒起播（Safari 跳转后开头约 0.15–0.18 秒听不到），高亮和句末停不受影响。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -132,6 +133,14 @@ try {
   assert.equal(await page.locator('.ts-cs .ts-cs, .ts-cs .ts-cue, .ts-cue .ts-cs').count(), 0, 'mark pieces must not nest')
   assert.ok(await page.locator('.ts-cs[data-cs-gap]').count() >= 3, 'links draw an arc on the gap')
   assert.deepEqual(await page.locator('.ts-cue').allTextContents(), ['not', 'but'], 'contrast and negation words are marked')
+
+  // 1b. 录音稿 ⓘ 只列这段出现的标记（BUB-468）。
+  await page.getByRole('button', { name: '关于原文标记的说明' }).click()
+  const info = page.locator('.eqb-info-popover')
+  await info.waitFor()
+  assert.deepEqual(await info.locator('p b').allTextContents(), ['粗体', '连读', '弱读', '闪音'], 'the marks note lists only the marks in this passage')
+  await page.keyboard.press('Escape')
+  await info.waitFor({ state: 'detached' })
 
   // 2. 点 that：列出闪音和连读，只播那一小段。
   await page.locator('.listening-follow-line').nth(2).locator('[data-at]', { hasText: /^tha$/ }).click()

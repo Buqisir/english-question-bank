@@ -4,13 +4,15 @@
  * - MarkedSentence：一句英文带上答案依据、转折否定词、连读弱读标记（平铺小段，‿ 弧是伪元素）。
  * - ConnectedSpeechLegend：图例一行 + 显隐开关。
  * - ConnectedSpeechExplanation：点了标记以后就地出的说明行（不浮起来）。
+ * - TranscriptMarksInfo：录音稿标题旁的 ⓘ，讲这段里出现的每种标记是什么意思（图例行只是符号对照）。
  */
 import './connectedSpeechMarks.css'
 import { Fragment, useId, type ReactNode } from 'react'
 import { CONNECTED_SPEECH_TYPES } from '../../../shared/listening-connected-speech/format.mjs'
 import { X } from '../icons'
 import { PlaybackIcon } from '../icons/MotionIcons'
-import { CONNECTED_SPEECH_NOTES, sentenceAtoms, type ConnectedSpeechMark, type ConnectedSpeechMarks,
+import { InfoButton } from './InfoButton'
+import { CONNECTED_SPEECH_NOTES, TRANSCRIPT_MARK_NOTES, hasCueWord, sentenceAtoms, type ConnectedSpeechMark, type ConnectedSpeechMarks,
   type ConnectedSpeechType, type EvidenceRun, type TranscriptMarkHit } from './connectedSpeechMarkRules'
 
 /** 一句英文，带上三种标记。每个小段一个 span，data-at 是它在句里的 UTF-16 起点（点按命中用）。 */
@@ -89,4 +91,32 @@ export function ConnectedSpeechExplanation({ hit, onPlay, onClose }: {
       <X size={16} aria-hidden="true" />
     </button>
   </div>
+}
+
+/**
+ * 录音稿标题旁的 ⓘ「原文里的标记是什么？」（BUB-468，DESIGN.md §5 Hints H4）。只列这段真出现的标记；
+ * 一种都没有时不出。说法取自 TRANSCRIPT_MARK_NOTES 和 CONNECTED_SPEECH_NOTES 两张表。
+ */
+export function TranscriptMarksInfo({ sentences, runs, connected, cues }: {
+  sentences: string[]
+  runs?: EvidenceRun[][]
+  /** 显示着的连读标注（层关着时不给）。 */
+  connected?: ConnectedSpeechMarks
+  cues?: boolean
+}) {
+  const allRuns = runs?.flat() ?? []
+  const answer = allRuns.some(run => run.answer && run.before.length)
+  const clue = allRuns.some(run => run.clue)
+  const cue = Boolean(cues) && sentences.some(hasCueWord)
+  const types = new Set<ConnectedSpeechType>()
+  for (const list of Object.values(connected ?? {})) for (const mark of list) types.add(mark.type)
+  const order = (Object.keys(CONNECTED_SPEECH_TYPES) as ConnectedSpeechType[]).filter(type => types.has(type))
+  if (!answer && !clue && !cue && !order.length) return null
+  return <InfoButton question="原文里的标记是什么？" topic="原文标记" className="ts-marks-info">
+    {answer && <p><b>{TRANSCRIPT_MARK_NOTES.answer.label}</b>：{TRANSCRIPT_MARK_NOTES.answer.note}。</p>}
+    {clue && <p><b>{TRANSCRIPT_MARK_NOTES.clue.label}</b>：{TRANSCRIPT_MARK_NOTES.clue.note}。</p>}
+    {cue && <p><b>{answer ? TRANSCRIPT_MARK_NOTES.cue.label : TRANSCRIPT_MARK_NOTES.cue.labelAlone}</b>：{TRANSCRIPT_MARK_NOTES.cue.note}。</p>}
+    {order.map(type => <p key={type}><b>{CONNECTED_SPEECH_TYPES[type]}</b>：{CONNECTED_SPEECH_NOTES[type]}。</p>)}
+    {order.length > 0 && <p>点带标记的词，能单独听这一处。</p>}
+  </InfoButton>
 }

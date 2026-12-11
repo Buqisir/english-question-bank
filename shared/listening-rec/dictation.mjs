@@ -12,11 +12,8 @@ export const DICTATION_CAUSES = Object.freeze({
   synonym: '没对上同义替换',
 })
 
-export const DICTATION_CAUSE_HINTS = Object.freeze({
-  sound: '漏的是本来认识的词，多半是连读、弱读或语速让它听不出来。看原文再听这一句，留意漏掉的地方，可以放慢再听。',
-  vocabulary: '漏的词里有你不认识或超出高考词表的词。先弄懂这个词，再回来听这一句。',
-  synonym: '这句你都听写对了，但题还是错了：录音和正确选项用的是不同说法。对照原句和正确选项，找出它们怎么换了说法。',
-})
+// 错因说明和设问类型、陷阱说明放在同一张表里（taxonomy.mjs），这里原样转出。
+export { DICTATION_CAUSE_HINTS, DICTATION_MODE_HINTS, DICTATION_WORD_KIND_HINTS } from './taxonomy.mjs'
 
 export const DICTATION_WORD_KINDS = Object.freeze({
   function: '弱读功能词',
