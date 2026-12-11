@@ -1714,42 +1714,36 @@ function readQuestionGroupCards(db, workset, whereClause, params, draftContext) 
 // Cards are projected per chunk of rows; the workset caches per id, so the result is the
 // same as projecting all rows at once.
 function* questionGroupCardSteps(db, workset, whereClause, params, draftContext) {
-  const rows = db
-    .prepare(
-      `
-        SELECT
-          id,
-          title,
-          source_type,
-          year,
-          region,
-          paper_name,
-          section,
-          passage_title,
-          summary,
-          group_type,
-          default_score,
-          difficulty,
-          question_count,
-          hit,
-          answer_preview,
-          tags
-        FROM v_question_group_cards
-        ${whereClause}
-        -- Within one paper, order groups by their true paper position
-        -- (question_groups.display_order). The previous ORDER BY sorted the
-        -- section TEXT, and Chinese numerals sort by codepoint (三 < 二), so
-        -- 第三部分 came before 第二部分 in the find-page paper directory.
-        ORDER BY
-          year DESC,
-          region,
-          paper_name,
-          (SELECT qg.display_order FROM question_groups qg WHERE qg.id = v_question_group_cards.id),
-          title
-      `,
+  // BUB-487: the card view aggregates questions and tags per group, so one sorted query
+  // over all of it (~3.5k groups) took ~200 ms warm and 2.4 s cold in production before
+  // its first row. Order the ids on the plain tables first (~20 ms), then read the view
+  // a batch of ids at a time (≤18 ms each). Same rows, same order (checked on production).
+  // Within one paper, order groups by their true paper position
+  // (question_groups.display_order). The previous ORDER BY sorted the
+  // section TEXT, and Chinese numerals sort by codepoint (三 < 二), so
+  // 第三部分 came before 第二部分 in the find-page paper directory.
+  const orderedIds = db.prepare(`
+    SELECT id FROM (
+      SELECT qg.id AS id, s.year AS year, s.region AS region, s.paper_name AS paper_name,
+        qg.display_order AS display_order, qg.title AS title
+      FROM question_groups qg
+      JOIN passages p ON p.id = qg.passage_id
+      JOIN sources s ON s.id = p.source_id
     )
-    .all(...params)
+    ${whereClause}
+    ORDER BY year DESC, region, paper_name, display_order, title, id
+  `).all(...params).map(row => row.id)
   yield
+  const rows = []
+  for (const batch of sqliteBatches(orderedIds, Math.min(workset.batchSize, QUESTION_GROUP_STEP_ROWS))) {
+    const byId = new Map(db.prepare(`
+      SELECT id, title, source_type, year, region, paper_name, section, passage_title, summary,
+        group_type, default_score, difficulty, question_count, hit, answer_preview, tags
+      FROM v_question_group_cards WHERE id IN (${batch.map(() => '?').join(', ')})
+    `).all(...batch).map(row => [row.id, row]))
+    for (const id of batch) if (byId.has(id)) rows.push(byId.get(id))
+    yield
+  }
   const ids = rows.map(row => row.id)
   for (let start = 0; start < ids.length; start += QUESTION_GROUP_STEP_ROWS) {
     workset.sources(ids.slice(start, start + QUESTION_GROUP_STEP_ROWS))
@@ -1826,7 +1820,15 @@ const questionGroupListCache = createQuestionGroupListCache({ files: [dbPath, `$
 async function readCachedQuestionGroupList(stats = {}) {
   const staff = requestPublicationActorIsStaff()
   const result = await questionGroupListCache.readAsync(staff ? 'staff' : 'reader', async () => {
-    const cards = await buildFullQuestionGroupListSliced(stats)
+    let cards
+    try {
+      cards = await buildFullQuestionGroupListSliced(stats)
+    } catch (error) {
+      if (error?.code !== 'QUESTION_GROUP_BUILD_TIMEOUT') throw error
+      // The sliced build gave up (its read transaction is released); build in one piece.
+      logEvent('question-groups-sliced-timeout', { slices: stats.slices, maxSliceMs: Math.round(stats.maxSliceMs) })
+      cards = buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
+    }
     return { value: cards, meta: { staffRead: requestStaffReadMarked() } }
   })
   if (!result.built && result.meta?.staffRead) markRequestStaffRead()
@@ -1873,6 +1875,7 @@ function scheduleQuestionGroupListPrewarm(delayMs = QUESTION_GROUP_PREWARM_QUIET
 }
 
 // Longest stretch the full-list build holds the event loop before yielding.
+const QUESTION_GROUP_BUILD_LIMIT_MS = 30_000
 const QUESTION_GROUP_SLICE_MS = process.env.QUESTION_BANK_QUESTION_GROUPS_SLICE_MS === undefined
   ? 8 : Number(process.env.QUESTION_BANK_QUESTION_GROUPS_SLICE_MS) // tests set 0: yield at every step
 
@@ -1936,6 +1939,7 @@ async function buildFullQuestionGroupListSliced(stats = {}) {
         drainSteps(questionGroupListSteps(db, workset, EMPTY_DRAFT_CONTEXT, questionGroupListWhere({}))))
     }
     return await withBankPublicationSnapshotAsync(db, async snapshot => {
+      const buildStarted = performance.now()
       let sliceStarted = performance.now()
       const workset = makeGroupWorkset(db, snapshot?.reader)
       if (snapshot) snapshot.workset = workset
@@ -1949,6 +1953,10 @@ async function buildFullQuestionGroupListSliced(stats = {}) {
         }
         if (done) return value
         if (elapsed >= QUESTION_GROUP_SLICE_MS) {
+          // An open read transaction holds back WAL checkpoints: never hold it for long.
+          if (performance.now() - buildStarted > QUESTION_GROUP_BUILD_LIMIT_MS) {
+            throw Object.assign(new Error('question-group list build took too long'), { code: 'QUESTION_GROUP_BUILD_TIMEOUT' })
+          }
           await setImmediatePromise()
           sliceStarted = performance.now()
         }
