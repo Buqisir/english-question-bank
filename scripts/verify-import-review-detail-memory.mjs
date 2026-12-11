@@ -148,11 +148,16 @@ try {
   // runner the OS deschedules the whole process for hundreds of ms, which a loop-delay histogram
   // reads as "blocked" (12-08 1702 vs 337 ms; 12-11 206b52a2 539 vs 263 ms, 30ea58c48, 2a057c06
   // 378 vs 196 ms; every rerun green). Thread CPU time only counts work this thread actually ran.
-  // Per paper, so one profile branch falling back to an in-process build still fails: that
-  // paper's route CPU then matches or exceeds its own in-process build (measured 1.15x); the
-  // healthy route measures 0.2-0.45x once the HTTP client is warm.
+  // Two gates. Overall the route must spend under half the in-process CPU (CI 0f40e7dd: 0.22-0.56x
+  // per paper, ~0.33x overall). Per paper it must stay under 0.95x, so one profile branch falling
+  // back to an in-process build still fails (that paper then measures >= 1.15x) while a single
+  // noisy paper (GC, a slow first worker under load: 0.56x on CI, 0.76x locally before the client
+  // warm-up) does not.
+  const sum = values => [...values].reduce((total, value) => total + value, 0)
+  assert.ok(sum(newCpu.values()) < sum(oldCpu.values()) * 0.5,
+    `worker-backed detail spends under half the main-thread CPU of the in-process build (${sum(newCpu.values()).toFixed(0)} vs ${sum(oldCpu.values()).toFixed(0)} ms)`)
   for (const paperId of ids) {
-    assert.ok(newCpu.get(paperId) < oldCpu.get(paperId) * 0.75,
+    assert.ok(newCpu.get(paperId) < oldCpu.get(paperId) * 0.95,
       `${paperId}: worker-backed detail spends less main-thread CPU than the in-process build (${newCpu.get(paperId).toFixed(0)} vs ${oldCpu.get(paperId).toFixed(0)} ms)`)
   }
 
