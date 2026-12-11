@@ -128,6 +128,8 @@ export type QuestionGroupDetailViewProps = {
   questionGroupById: Map<string, QuestionGroupCard>
   captureSimilarDraftRead?: () => PaperBrowseDraftRead
   onSimilarCards?: (detailId: string, cards: QuestionGroupCard[], read: PaperBrowseDraftRead) => void
+  /** 点相似篇章卡片，打开那一篇的详情（站内跳转；卡片本身是 <a href>，中键、新标签照浏览器的来）。 */
+  onOpenSimilarDetail?: (groupId: string) => void
 }
 
 // ── 一张纸：题组模型（按 groupType 走五个现有 adapter 之一） ────────────
@@ -335,6 +337,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     questionGroupById,
     captureSimilarDraftRead,
     onSimilarCards,
+    onOpenSimilarDetail,
   } = props
 
   // ── 一张纸：async 挂载（confirmed Canonical Consumption only） ───────
@@ -736,6 +739,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
               onCollapse={() => setSimilarPassagesOpen(false)}
               onRetry={() => selectedDetail && void loadSimilarPassages(selectedDetail.id)}
               seedGroupId={selectedDetail.id}
+              onOpenDetail={onOpenSimilarDetail ? (card) => onOpenSimilarDetail(card.id) : undefined}
             />
           )}
         </aside>
