@@ -184,6 +184,7 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
           onRetry={onRetrySimilar}
           seedGroupId={group.id}
           onRefresh={onRefreshSimilar}
+          onOpenDetail={onOpenDetail}
         />
       )}
     </div>
