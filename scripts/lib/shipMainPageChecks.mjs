@@ -16,8 +16,10 @@
 //            plus the page checks that name such a prefix themselves;
 //   direct   the check is the changed file, names it, imports it (also through scripts/lib), or
 //            mounts it through Vite as '/src/...';
-//   unmapped a file under app/, server/ or shared/ that the import graph cannot reach (runtime
-//            data, other loaders) and that is not a test or doc: every page check.
+//   unmapped a file under app/, server/, shared/ or data/ that the import graph cannot reach
+//            (runtime data, other loaders) and that is not a test or doc: every page check.
+//            Other top-level trees (schemas/, prompts/, test-fixtures/, design/, docs/) feed import
+//            tooling, tests or docs, not pages, and pick page checks only through `direct`.
 // Whenever a step cannot be resolved (a page with no recognisable view, a server file used by
 // api.mjs itself, an unknown app entry), it falls back to every page check and says why.
 // Prior art and why this shape: docs in BUB-486 (Nx affected / Bazel rdeps / Jest
@@ -298,7 +300,9 @@ export function selectPageChecks({ changedFiles, candidates, exists, readSource,
 
   for (const file of changedFiles) {
     if (file.startsWith('app/')) appChange(file, file)
-    else if (file.startsWith('server/')) serverChange(file)
+    // data/ is read by the server at runtime (readFileSync, new URL, built paths): mapped through its
+    // route when the graph reaches it, otherwise every page check.
+    else if (file.startsWith('server/') || file.startsWith('data/')) serverChange(file)
     else if (file.startsWith('shared/')) {
       // Shared code is used by both sides; unreached from both = unknown loader, so run all.
       appChange(file, file)
