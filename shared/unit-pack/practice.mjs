@@ -319,9 +319,9 @@ export function trimPracticeToPage(input, { cost, sectionCost, budget }) {
 
 /**
  * 像不像一个完整句（只拦有把握的三种，宁漏勿错）：
- * - 冒号前只有 ≤ 4 个词且没有谓语迹象：「A Cash Prize: …」「Paragraph 2: …」这类标签、清单；
+ * - 冒号前只有 ≤ 4 个词且没有谓语迹象：「First Prize: …」「Paragraph 2: …」这类标签、清单；
  * - 大写词占六成以上且没有谓语迹象：标题；
- * - 句首就是挖空、答案是 -ed/-ing、其余部分没有谓语迹象：「Recommended group flights between …」这类小标题。
+ * - 句首就是挖空、答案是 -ed/-ing、其余部分没有谓语迹象：「Suggested bus routes between …」这类小标题。
  */
 export function looksLikeSentence(item) {
   const chars = Array.from(String(item?.text ?? ''))

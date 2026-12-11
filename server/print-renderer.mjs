@@ -1227,9 +1227,14 @@ export function assertDraftPrintData({ items, blocks, canonicalConsumption, gram
   }
 }
 
-/** CSS 字符串里的字：去掉引号、反斜杠和换行。 */
-function cssStringText(value) {
-  return String(value ?? '').replace(/["\\\n\r]/g, '').slice(0, 60)
+/**
+ * CSS 字符串里的字（页脚 content 用）：先截到 60 个字，再把字母、数字、汉字、空格和常见标点以外的字
+ * 一律写成 CSS 转义（\\3C 这种），引号、反斜杠、尖括号都出不了字符串，也关不掉 <style>。
+ */
+export function cssStringText(value) {
+  return Array.from(String(value ?? '').replace(/[\n\r]/g, ' ')).slice(0, 60)
+    .map(ch => /[\p{L}\p{N} ·.,:;!?()（）\-—_]/u.test(ch) ? ch : `\\${ch.codePointAt(0).toString(16).toUpperCase()} `)
+    .join('')
 }
 
 export function buildPrintHtml({
