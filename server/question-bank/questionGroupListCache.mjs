@@ -29,22 +29,48 @@ export function createQuestionGroupListCache({ files, maxEntries = 2 }) {
     }).join('|')
   }
 
-  /** @returns {{ value: any, hit: boolean, meta: any }} */
-  function read(key, compute) {
+  const building = new Map()
+  let generation = 0
+
+  /**
+   * compute is async (the API builds in slices). One build per key at a time: a read
+   * that arrives during it waits and gets the same result (built: false).
+   * @returns {Promise<{ value: any, hit: boolean, built: boolean, meta: any }>}
+   */
+  async function readAsync(key, compute) {
     // Taken before building: a write during the build leaves this entry already outdated.
     const token = stateToken()
     const entry = entries.get(key)
-    if (entry && entry.token === token) {
-      return { value: entry.value, hit: true, meta: entry.meta }
+    if (entry && entry.token === token) return { value: entry.value, hit: true, built: false, meta: entry.meta }
+    const running = building.get(key)
+    if (running && running.token === token) return { ...(await running.promise), hit: false, built: false }
+    const started = generation
+    const promise = (async () => {
+      const { value, meta = null } = await compute()
+      // A clear() during the build (a publish) means the result may already be out of date.
+      if (generation === started) {
+        entries.delete(key)
+        entries.set(key, { token, value, meta })
+        while (entries.size > maxEntries) entries.delete(entries.keys().next().value)
+      }
+      return { value, meta }
+    })()
+    const build = { token, promise }
+    building.set(key, build)
+    try {
+      return { ...(await promise), hit: false, built: true }
+    } finally {
+      if (building.get(key) === build) building.delete(key)
     }
-    const { value, meta = null } = compute()
-    entries.delete(key)
-    entries.set(key, { token, value, meta })
-    while (entries.size > maxEntries) entries.delete(entries.keys().next().value)
-    return { value, hit: false, meta }
   }
 
-  return { read, clear: () => entries.clear(), size: () => entries.size }
+  function clear() {
+    generation += 1
+    entries.clear()
+    building.clear()
+  }
+
+  return { readAsync, clear, size: () => entries.size }
 }
 
 // Main file: change counter (bytes 24–27). WAL file: checkpoint sequence and salts

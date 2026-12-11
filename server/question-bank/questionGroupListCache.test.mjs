@@ -12,55 +12,75 @@ function withBank(journalMode, run) {
   const file = path.join(root, 'bank.sqlite')
   const db = new DatabaseSync(file)
   db.exec(`PRAGMA journal_mode = ${journalMode}; CREATE TABLE t (v INTEGER)`)
-  try { return run(db, file) } finally { db.close(); rmSync(root, { recursive: true, force: true }) }
+  const done = () => { db.close(); rmSync(root, { recursive: true, force: true }) }
+  return Promise.resolve().then(() => run(db, file)).finally(done)
 }
 
 for (const journalMode of ['WAL', 'DELETE']) {
-  test(`every bank write rebuilds the list (${journalMode})`, () => withBank(journalMode, (db, file) => {
+  test(`every bank write rebuilds the list (${journalMode})`, () => withBank(journalMode, async (db, file) => {
     let builds = 0
     const cache = createQuestionGroupListCache({ files: [file, `${file}-wal`] })
-    const read = () => cache.read('reader', () => ({ value: [++builds] }))
-    assert.deepEqual(read(), { value: [1], hit: false, meta: null })
-    assert.equal(read().hit, true)
+    const read = () => cache.readAsync('reader', async () => ({ value: [++builds] }))
+    assert.deepEqual(await read(), { value: [1], hit: false, built: true, meta: null })
+    assert.equal((await read()).hit, true)
     for (let i = 0; i < 20; i++) {
       // Back-to-back writes, well inside one mtime tick.
       db.prepare('INSERT INTO t VALUES (?)').run(i)
-      const after = read()
+      const after = await read()
       assert.equal(after.hit, false, `write ${i} is seen`)
       assert.equal(after.value[0], builds)
-      assert.equal(read().hit, true)
+      assert.equal((await read()).hit, true)
     }
   }))
 }
 
-test('a WAL restarted by a checkpoint at the same size and mtime is still seen', () => withBank('WAL', (db, file) => {
+test('a WAL restarted by a checkpoint at the same size and mtime is still seen', () => withBank('WAL', async (db, file) => {
   db.prepare('INSERT INTO t VALUES (1)').run()
   const wal = `${file}-wal`
   let builds = 0
   const cache = createQuestionGroupListCache({ files: [file, wal] })
-  const read = () => cache.read('reader', () => ({ value: ++builds }))
+  const read = () => cache.readAsync('reader', async () => ({ value: ++builds }))
   utimesSync(wal, 1_000_000, 1_000_000) // whole seconds, so the mtime can be put back exactly
-  read()
-  assert.equal(read().hit, true)
+  await read()
+  assert.equal((await read()).hit, true)
   // A restarted WAL keeps its length but gets a new checkpoint sequence and salts (bytes 12–23).
   const { size } = statSync(wal)
   const fd = openSync(wal, 'r+')
   try { writeSync(fd, Buffer.from('0123456789ab'), 0, 12, 12) } finally { closeSync(fd) }
   utimesSync(wal, 1_000_000, 1_000_000)
   assert.equal(statSync(wal).size, size)
-  assert.equal(read().hit, false)
+  assert.equal((await read()).hit, false)
 }))
 
-test('visibility classes are separate; an unchanged bank never rebuilds; capacity is bounded', () => withBank('WAL', (db, file) => {
+test('visibility classes are separate; an unchanged bank never rebuilds; capacity is bounded', () => withBank('WAL', async (db, file) => {
   const cache = createQuestionGroupListCache({ files: [file], maxEntries: 2 })
-  const staff = cache.read('staff', () => ({ value: 'staff', meta: { staffRead: true } }))
-  assert.equal(cache.read('reader', () => ({ value: 'reader' })).value, 'reader')
-  assert.deepEqual(cache.read('staff', () => assert.fail('cached')), { ...staff, hit: true })
-  assert.equal(cache.read('reader', () => assert.fail('cached')).value, 'reader')
-  cache.read('other', () => ({ value: 'x' }))
+  const staff = await cache.readAsync('staff', async () => ({ value: 'staff', meta: { staffRead: true } }))
+  assert.equal((await cache.readAsync('reader', async () => ({ value: 'reader' }))).value, 'reader')
+  assert.deepEqual(await cache.readAsync('staff', () => assert.fail('cached')), { ...staff, hit: true, built: false })
+  assert.equal((await cache.readAsync('reader', () => assert.fail('cached'))).value, 'reader')
+  await cache.readAsync('other', async () => ({ value: 'x' }))
   assert.equal(cache.size(), 2)
   cache.clear()
-  assert.equal(cache.read('reader', () => ({ value: 'after clear' })).hit, false)
+  assert.equal((await cache.readAsync('reader', async () => ({ value: 'after clear' }))).hit, false)
+}))
+
+test('one build at a time: reads during a build wait for it; a clear during it is not cached', () => withBank('WAL', async (db, file) => {
+  const cache = createQuestionGroupListCache({ files: [file] })
+  let builds = 0
+  let finish
+  const slow = () => { builds += 1; return new Promise(resolve => { finish = () => resolve({ value: builds, meta: { staffRead: true } }) }) }
+  const first = cache.readAsync('staff', slow)
+  const second = cache.readAsync('staff', () => assert.fail('second build'))
+  finish()
+  assert.deepEqual(await first, { value: 1, meta: { staffRead: true }, hit: false, built: true })
+  assert.deepEqual(await second, { value: 1, meta: { staffRead: true }, hit: false, built: false })
+  assert.equal((await cache.readAsync('staff', () => assert.fail('cached'))).hit, true)
+
+  const stale = cache.readAsync('reader', slow)
+  cache.clear() // a publish lands while the build runs
+  finish()
+  assert.equal((await stale).value, 2)
+  assert.equal((await cache.readAsync('reader', async () => ({ value: 'rebuilt' }))).value, 'rebuilt')
 }))
 
 test('personalizing matches building with the draft context', () => {

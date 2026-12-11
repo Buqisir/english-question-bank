@@ -27,7 +27,8 @@ import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, observeRequest, routeTemplate,
   setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
-import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead } from './paper-canonical/visibility.mjs'
+import { setImmediate as setImmediatePromise } from 'node:timers/promises'
+import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
@@ -78,7 +79,7 @@ import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
 import { createAgentAuthGate, ensureAgentTokenShape } from './agent-api/agentTokens.mjs'
 import { ensureAgentSubmissionShape } from './agent-api/agentSubmissions.mjs'
 import { createPaperSurfaceAnalysisAvailability } from './search/paperSurfaceAvailability.mjs'
-import { listCanonicalPaperCatalog } from './search/canonicalPaperCatalog.mjs'
+import { canonicalPaperCatalogSteps } from './search/canonicalPaperCatalog.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
 import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
@@ -1562,10 +1563,11 @@ function buildPaperAssetQuestionGroupCard(asset, group, paperSurfaceAnalysis, dr
   }
 }
 
-function listPaperAssetAnalysisGroupCards(paperSurfaceAnalysisAvailabilityByGroupId, draftContext, existingGroupIds = new Set()) {
+function* paperAssetAnalysisGroupCardSteps(paperSurfaceAnalysisAvailabilityByGroupId, draftContext, existingGroupIds = new Set()) {
   if (!existsSync(paperAssetsDir)) return []
   const cards = []
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
+    yield
     if (!entry.isDirectory() || paperHidden(entry.name)) continue
     const paths = publishedAssetPaths(paperAssetsDir, entry.name)
     if (!paths) continue
@@ -1705,6 +1707,13 @@ function projectQuestionGroupCards(db, workset, rows, draftContext, { scoped, pa
 }
 
 function readQuestionGroupCards(db, workset, whereClause, params, draftContext) {
+  return drainSteps(questionGroupCardSteps(db, workset, whereClause, params, draftContext))
+}
+
+// Yields between bounded pieces of work so the full list can be built in slices (BUB-487).
+// Cards are projected per chunk of rows; the workset caches per id, so the result is the
+// same as projecting all rows at once.
+function* questionGroupCardSteps(db, workset, whereClause, params, draftContext) {
   const rows = db
     .prepare(
       `
@@ -1740,12 +1749,22 @@ function readQuestionGroupCards(db, workset, whereClause, params, draftContext) 
       `,
     )
     .all(...params)
-  workset.sources(rows.map(row => row.id))
+  yield
+  const ids = rows.map(row => row.id)
+  for (let start = 0; start < ids.length; start += QUESTION_GROUP_STEP_ROWS) {
+    workset.sources(ids.slice(start, start + QUESTION_GROUP_STEP_ROWS))
+    yield
+  }
   const visibleRows = rows.filter(row => !workset.hidden(row.id))
 
-  const cards = projectQuestionGroupCards(db, workset, visibleRows, draftContext, { scoped: Boolean(whereClause) })
+  const cards = []
+  for (let start = 0; start < visibleRows.length || start === 0; start += QUESTION_GROUP_STEP_ROWS) {
+    cards.push(...projectQuestionGroupCards(db, workset, visibleRows.slice(start, start + QUESTION_GROUP_STEP_ROWS),
+      draftContext, { scoped: Boolean(whereClause) }))
+    yield
+  }
   if (!whereClause) {
-    cards.push(...listPaperAssetAnalysisGroupCards(
+    cards.push(...yield* paperAssetAnalysisGroupCardSteps(
       getPaperSurfaceAnalysisAvailabilityByGroupId(),
       draftContext,
       new Set(cards.map((card) => card.id)),
@@ -1754,10 +1773,24 @@ function readQuestionGroupCards(db, workset, whereClause, params, draftContext) 
   return cards
 }
 
+const QUESTION_GROUP_STEP_ROWS = 50
+
+function drainSteps(steps) {
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) return value
+  }
+}
+
 function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null, evidence = null) {
+  return drainSteps(canonicalPaperAvailabilitySteps(db, cards, draftContext, includeAssetOnly, paperId, evidence))
+}
+
+function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null, evidence = null) {
   const byId = new Map(cards.map((card) => [card.id, card]))
   const available = new Map()
-  for (const paper of listCanonicalPaperCatalog({ db, rootDir: paperAssetsDir, paperId, evidence })) {
+  const catalog = yield* canonicalPaperCatalogSteps({ db, rootDir: paperAssetsDir, paperId, evidence })
+  for (const paper of catalog) {
     for (const id of paper.groupIds) {
       if (includeAssetOnly && !byId.has(id)) {
         const card = buildPaperAssetQuestionGroupCard(
@@ -1785,30 +1818,30 @@ function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_
 const questionGroupListCache = createQuestionGroupListCache({ files: [dbPath, `${dbPath}-wal`] })
 
 // Needs a publication-request context: the actor picks the class, the response gets the staff mark.
-function readCachedQuestionGroupList() {
+// A miss builds in slices (BUB-487); a request that arrives during that build waits for it.
+async function readCachedQuestionGroupList(stats = {}) {
   const staff = requestPublicationActorIsStaff()
-  const result = questionGroupListCache.read(staff ? 'staff' : 'reader', () => {
-    const cards = buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
+  const result = await questionGroupListCache.readAsync(staff ? 'staff' : 'reader', async () => {
+    const cards = await buildFullQuestionGroupListSliced(stats)
     return { value: cards, meta: { staffRead: requestStaffReadMarked() } }
   })
-  if (result.hit && result.meta?.staffRead) markRequestStaffRead()
+  if (!result.built && result.meta?.staffRead) markRequestStaffRead()
   return result
 }
 
-function listQuestionGroups(userId, { year, month } = {}) {
+async function listQuestionGroups(userId, { year, month } = {}) {
   const draftContext = timeServerPhase('qg_draft', () => getDraftSearchContext(userId))
   // Filtered lists are a different, smaller product: bank rows of that date only, no
   // paper-asset-only cards. No app page asks for them; they stay uncached.
   if (year !== undefined || month !== undefined) return buildQuestionGroupList(draftContext, { year, month })
-  const { value, hit } = readCachedQuestionGroupList()
-  recordServerPhase(hit ? 'qg_cache_hit' : 'qg_cache_miss', 0)
+  const { value, hit, built } = await readCachedQuestionGroupList()
+  recordServerPhase(hit ? 'qg_cache_hit' : built ? 'qg_cache_miss' : 'qg_cache_wait', 0)
   return personalizeQuestionGroupCards(value, draftContext)
 }
 
 // After a publish (and at startup), both lists are rebuilt once things go quiet, so the
-// first visitor does not pay for it. Each class builds in its own turn of the event loop.
-// The build itself is still one synchronous step (a follow-up slices it); being
-// synchronous, no second build of the same list can start while one runs.
+// first visitor does not pay for it. The log line carries each build's wall time and its
+// longest slice on the main thread.
 const QUESTION_GROUP_PREWARM_QUIET_MS = 30_000
 const QUESTION_GROUP_READER_ACTOR = Object.freeze({ session: Object.freeze({ role: 'member', accountKind: 'human' }) })
 let questionGroupPrewarmTimer = null
@@ -1816,40 +1849,96 @@ function scheduleQuestionGroupListPrewarm(delayMs = QUESTION_GROUP_PREWARM_QUIET
   clearTimeout(questionGroupPrewarmTimer)
   questionGroupPrewarmTimer = setTimeout(async () => {
     questionGroupPrewarmTimer = null
-    const ms = {}
+    const report = {}
     for (const [name, actor] of [['staff', SIMILAR_VECTOR_BUILD_ACTOR], ['reader', QUESTION_GROUP_READER_ACTOR]]) {
-      await new Promise(resolve => setImmediate(resolve))
       const response = { value: undefined, setHeader(_name, value) { this.value = value }, getHeader() { return this.value } }
       const started = performance.now()
+      const stats = {}
       try {
-        const { hit } = await withPublicationReader(actor, () => openDatabase({ readOnly: true }), response, () => readCachedQuestionGroupList())
-        ms[name] = hit ? 0 : Math.round(performance.now() - started)
+        const { hit } = await withPublicationReader(actor, () => openDatabase({ readOnly: true }), response,
+          () => readCachedQuestionGroupList(stats))
+        report[name] = hit ? 'hit' : { ms: Math.round(performance.now() - started), maxSliceMs: Math.round(stats.maxSliceMs ?? 0), slices: stats.slices ?? 0 }
       } catch (error) {
-        ms[name] = `failed: ${error?.message || error}`
+        report[name] = `failed: ${error?.message || error}`
       }
     }
-    logEvent('question-groups-prewarm', ms)
+    logEvent('question-groups-prewarm', report)
   }, delayMs)
   questionGroupPrewarmTimer.unref?.()
 }
 
-function buildQuestionGroupList(draftContext, { year, month }) {
-  const db = openDatabase()
+// Longest stretch the full-list build holds the event loop before yielding.
+const QUESTION_GROUP_SLICE_MS = process.env.QUESTION_BANK_QUESTION_GROUPS_SLICE_MS === undefined
+  ? 8 : Number(process.env.QUESTION_BANK_QUESTION_GROUPS_SLICE_MS) // tests set 0: yield at every step
 
+function questionGroupListWhere({ year, month }) {
+  const clauses = []
+  const params = []
+  if (year !== undefined) { clauses.push('s.year = ?'); params.push(year) }
+  if (month !== undefined) { clauses.push('s.month = ?'); params.push(month) }
+  const where = clauses.length ? `WHERE id IN (
+    SELECT qg.id FROM question_groups qg
+    JOIN passages p ON p.id = qg.passage_id JOIN sources s ON s.id = p.source_id
+    WHERE ${clauses.join(' AND ')})` : ''
+  return { where, params }
+}
+
+// The list as one sequence of steps; the synchronous and the sliced build both run it.
+// Phases (BUB-481) count only the time spent in each part, not the yields in between.
+function* questionGroupListSteps(db, workset, draftContext, { where, params }) {
+  const spent = { qg_select: 0, qg_availability: 0 }
+  function* timed(phase, steps) {
+    let started = performance.now()
+    for (;;) {
+      const { done, value } = steps.next()
+      spent[phase] += performance.now() - started
+      if (done) return value
+      yield
+      started = performance.now()
+    }
+  }
+  // Warm the paper-analysis scan in steps first; after a publish it reads every paper.
+  if (!where) yield* timed('qg_select', paperSurfaceAnalysisAvailability.getByGroupIdSteps())
+  const cards = yield* timed('qg_select', questionGroupCardSteps(db, workset, where, params, draftContext))
+  const listed = yield* timed('qg_availability', canonicalPaperAvailabilitySteps(db, cards, draftContext, !where))
+  for (const [phase, ms] of Object.entries(spent)) recordServerPhase(phase, ms)
+  return listed.sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0)))
+}
+
+function buildQuestionGroupList(draftContext, date) {
+  const db = openDatabase()
   try {
-    const clauses = []
-    const params = []
-    if (year !== undefined) { clauses.push('s.year = ?'); params.push(year) }
-    if (month !== undefined) { clauses.push('s.month = ?'); params.push(month) }
-    const where = clauses.length ? `WHERE id IN (
-      SELECT qg.id FROM question_groups qg
-      JOIN passages p ON p.id = qg.passage_id JOIN sources s ON s.id = p.source_id
-      WHERE ${clauses.join(' AND ')})` : ''
-    // BUB-481: phases show which part of the ~5 MB list costs main-thread time.
-    return withQuestionGroupWorkset(db, () => {
-      const cards = timeServerPhase('qg_select', () => selectQuestionGroupCards(db, where, params, draftContext))
-      return timeServerPhase('qg_availability', () => attachCanonicalPaperAvailability(db, cards, draftContext, !clauses.length))
-        .sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0)))
+    return withQuestionGroupWorkset(db, workset => drainSteps(questionGroupListSteps(db, workset, draftContext, questionGroupListWhere(date))))
+  } finally {
+    db.close()
+  }
+}
+
+// Same steps under one read transaction that stays open across the yields, so every
+// slice sees the same bank state.
+async function buildFullQuestionGroupListSliced(stats = {}) {
+  const db = openDatabase()
+  stats.slices = 0
+  stats.maxSliceMs = 0
+  try {
+    return await withBankPublicationSnapshotAsync(db, async snapshot => {
+      let sliceStarted = performance.now()
+      const workset = makeGroupWorkset(db, snapshot?.reader)
+      if (snapshot) snapshot.workset = workset
+      const steps = questionGroupListSteps(db, workset, EMPTY_DRAFT_CONTEXT, questionGroupListWhere({}))
+      for (;;) {
+        const { done, value } = steps.next()
+        const elapsed = performance.now() - sliceStarted
+        if (done || elapsed >= QUESTION_GROUP_SLICE_MS) {
+          stats.slices += 1
+          stats.maxSliceMs = Math.max(stats.maxSliceMs, elapsed)
+        }
+        if (done) return value
+        if (elapsed >= QUESTION_GROUP_SLICE_MS) {
+          await setImmediatePromise()
+          sliceStarted = performance.now()
+        }
+      }
     })
   } finally {
     db.close()

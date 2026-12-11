@@ -194,6 +194,8 @@ function envFor(fixture, port) {
     EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: path.join(fixture.tempRoot, 'review-locks'),
     QUESTION_BANK_API_PORT: String(port),
     QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS: '0',
+    // BUB-487: the full list builds in slices; yield at every step so requests interleave.
+    QUESTION_BANK_QUESTION_GROUPS_SLICE_MS: '0',
   }
 }
 
@@ -614,8 +616,8 @@ async function verifyTwoUserIsolation() {
       publicationDb.prepare("UPDATE canonical_paper_publications SET visibility = 'staff' WHERE paper_id = ?").run(sourcePublication.paperId)
       assert('2. list cache: ownership follows the flip', rebuildGroupOwnershipFixture(publicationDb, fixture.paperAssetsDir).ready === true)
       for (const round of ['miss', 'hit']) {
-        const ownerList = await listHas(cookieA)
-        const memberList = await listHas(cookieB)
+        // On the miss both sliced builds run at the same time, each under its own reader.
+        const [ownerList, memberList] = await Promise.all([listHas(cookieA), listHas(cookieB)])
         assert(`2. list cache ${round}: owner still lists the staff paper with a private no-store response`,
           ownerList.has && ownerList.cacheControl === 'private, no-store', JSON.stringify(ownerList))
         assert(`2. list cache ${round}: member never gets the staff paper from the shared cache`, !memberList.has, JSON.stringify(memberList))

@@ -271,6 +271,25 @@ export function withBankPublicationSnapshot(db, action) {
   }
 }
 
+// withBankPublicationSnapshot for an async action that yields between synchronous slices
+// (BUB-487): one read transaction stays open until the action settles, so every slice
+// sees the same bank state. Only the action's own continuations see the snapshot.
+export async function withBankPublicationSnapshotAsync(db, action) {
+  const request = publicationRequest.getStore()
+  if (!request) return action(null)
+  db.exec('BEGIN')
+  try {
+    const snapshot = {
+      db,
+      reader: createPublicationReader(db, request.actor,
+        () => request.response.setHeader('cache-control', 'private, no-store')),
+    }
+    return await publicationRequest.run({ ...request, db, reader: snapshot.reader, snapshot }, () => action(snapshot))
+  } finally {
+    db.exec('ROLLBACK')
+  }
+}
+
 export function requestBankPublicationSnapshot() {
   return publicationRequest.getStore()?.snapshot ?? null
 }

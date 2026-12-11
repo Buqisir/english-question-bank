@@ -7,13 +7,24 @@ import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 // Discovery reads that index and its small plan, not a new full-corpus Screen
 // validation. Opening a paper and exporting still use canonicalConsumerRuntime.
 // Scoped detail calls first reject cross-paper ownership with findPaperAssetGroup.
-export function listCanonicalPaperCatalog({ db, rootDir, paperId = null, publicOnly = false, evidence = null }) {
+export function listCanonicalPaperCatalog(options) {
+  const steps = canonicalPaperCatalogSteps(options)
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) return value
+  }
+}
+
+// The same catalog, yielding after each paper so a caller can give the event loop a turn
+// (BUB-487: the full question-group list reads every published paper).
+export function* canonicalPaperCatalogSteps({ db, rootDir, paperId = null, publicOnly = false, evidence = null }) {
   if (!db.prepare("SELECT name FROM sqlite_master WHERE name = 'canonical_paper_publications'").get()) return []
   const reader = (!publicOnly && requestPublicationReader()) || createPublicationReader(db, null)
   const refs = db.prepare(`SELECT paper_id, version_name, source_asset_version, publication_digest, created_at
     FROM canonical_paper_publications WHERE is_current = 1${paperId ? ' AND paper_id = ?' : ''}`).all(...(paperId ? [paperId] : []))
   const papers = []
   for (const ref of refs) {
+    yield
     try {
       if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(ref.paper_id) || ref.paper_id.includes('..') || !/^v\d+$/.test(ref.version_name)) continue
       const row = reader.resolveReadablePublication(ref.paper_id)

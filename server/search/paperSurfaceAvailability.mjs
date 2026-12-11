@@ -91,10 +91,23 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
     }
   }
 
+  let generation = 0
+
   function getByGroupId() {
+    const steps = getByGroupIdSteps()
+    for (;;) {
+      const { done, value } = steps.next()
+      if (done) return value
+    }
+  }
+
+  // The same scan, yielding after each paper directory (BUB-487: the full question-group
+  // list builds in slices). An invalidate() during the scan keeps its result out of the cache.
+  function* getByGroupIdSteps() {
     if (availabilityByGroupIdCache) {
       return availabilityByGroupIdCache
     }
+    const started = generation
 
     const availabilityByGroupId = new Map()
     if (!existsSync(paperAssetsDir)) {
@@ -104,6 +117,7 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
 
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue
+      yield
 
       const assetDir = path.join(paperAssetsDir, entry.name)
       const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
@@ -132,7 +146,7 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
       }
     }
 
-    availabilityByGroupIdCache = availabilityByGroupId
+    if (generation === started) availabilityByGroupIdCache = availabilityByGroupId
     return availabilityByGroupId
   }
 
@@ -155,11 +169,13 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
   }
 
   function invalidate() {
+    generation += 1
     availabilityByGroupIdCache = null
   }
 
   return {
     getByGroupId,
+    getByGroupIdSteps,
     getForRepresentations,
     invalidate,
   }
