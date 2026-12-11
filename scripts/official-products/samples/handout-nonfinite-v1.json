@@ -1,0 +1,325 @@
+{
+  "schemaVersion": "official-handout-v1",
+  "spec": "獭石讲义版式规格 v1（规划线程 12-11）",
+  "product": "獭石讲义",
+  "series": "专题讲义 01",
+  "topic": "非谓语动词",
+  "kind": "语法填空",
+  "tag": "语法填空　非谓语",
+  "title": "语法填空 · 非谓语动词",
+  "lede": "学会四步判断非谓语：找谓语、定主被动、看时间意图、核位置搭配。",
+  "info": "适用 高一至高三　1 课时（40 分钟），另有课后练　第 0 版 · 样张",
+  "edition": "第 0 版 · 样张",
+  "facet": "grammar-fill.given.verb.non-finite",
+  "before": {
+    "title": "开始前要会的",
+    "items": [
+      {
+        "q": "一个句子通常有几个谓语？",
+        "a": "一个；再有动词就用非谓语或加连词。",
+        "ref": "见第 1 页步骤 1"
+      },
+      {
+        "q": "“被做”的动作用什么形式？",
+        "a": "被动形式，如 done、to be done、being done。",
+        "ref": "见第 1 页步骤 2"
+      },
+      {
+        "q": "介词后面的动词用什么形式？",
+        "a": "动名词 doing。",
+        "ref": "见第 1 页步骤 4"
+      }
+    ]
+  },
+  "panel": {
+    "label": "四种形式各管什么",
+    "cards": [
+      {
+        "label": "to do",
+        "text": "表目的，或还没发生、将要做的事。"
+      },
+      {
+        "label": "doing",
+        "text": "主动，和谓语同时或伴随；介词后也用它。"
+      },
+      {
+        "label": "done",
+        "text": "被动，或已经完成的状态。"
+      },
+      {
+        "label": "having done",
+        "text": "主动，并且先于谓语发生。"
+      }
+    ]
+  },
+  "think": {
+    "minutes": 8,
+    "steps": [
+      {
+        "text": "先看句子缺不缺谓语：已有谓语，空前又没有连词，空里就填非谓语。",
+        "example": {
+          "paper": "paper-2021-ii",
+          "no": 58
+        },
+        "why": "句子已有谓语 decided，空前没有连词。",
+        "name": "找谓语",
+        "teacher": null
+      },
+      {
+        "text": "再找空里动作的逻辑主语：它自己做用主动形式，它被做用被动形式。",
+        "example": {
+          "paper": "paper-2025-ii",
+          "no": 65
+        },
+        "why": "衬衫是“被留下”晒太阳，用 left。",
+        "name": "定主被动",
+        "teacher": "衬衫是“被留下”晒太阳，用 left。"
+      },
+      {
+        "text": "然后看时间和意图：目的或将来用 to do，同时伴随用 doing，先发生用 having done。",
+        "example": {
+          "paper": "paper-2020-bing",
+          "no": 67
+        },
+        "why": "雇船出发是为了找画家，表目的。",
+        "name": "看时间意图",
+        "teacher": "雇船出发是为了找画家，表目的。"
+      },
+      {
+        "text": "最后核对位置和搭配：介词后用 doing，chance 这类名词后多用 to do。",
+        "example": {
+          "paper": "paper-2023-yi",
+          "no": 68
+        },
+        "why": "spend time doing。",
+        "name": "核位置搭配",
+        "teacher": "spend time doing。"
+      }
+    ]
+  },
+  "terms1": [
+    {
+      "term": "谓语",
+      "en": "predicate",
+      "text": "说明主语做什么、是什么的动词。"
+    },
+    {
+      "term": "非谓语",
+      "en": "non-finite verb",
+      "text": "不作谓语的动词形式。"
+    },
+    {
+      "term": "逻辑主语",
+      "en": "logical subject",
+      "text": "非谓语动作的发出者。"
+    },
+    {
+      "term": "状语",
+      "en": "adverbial",
+      "text": "修饰动词或整句的成分。"
+    }
+  ],
+  "examples": {
+    "minutes": 10,
+    "lede": "先自己按四步写出理由，再对答案。淡绿底是判断要用的词。",
+    "items": [
+      {
+        "paper": "paper-2025-ii",
+        "no": 62,
+        "teacher": "先问学生名词 chance 后面接什么形式，再指出空前没有介词，所以用 to do 作定语。",
+        "howto": [
+          "句中已有谓语 used，空前没有连词，填非谓语。",
+          "“我”去发现，是主动。",
+          "发现是将要做的事，用 to do。",
+          "名词 chance 后接 to do 作定语：to discover。"
+        ],
+        "reason": "chance 后接 to do 作定语，表将要做的事。"
+      },
+      {
+        "paper": "paper-2026-i",
+        "no": 62,
+        "teacher": "让学生先圈出逗号后的主语 they，再问：是人去“画”香味，还是人被香味“吸引”。",
+        "howto": [
+          "逗号后已有谓语 line up，空前没有连词。",
+          "逻辑主语 they 被香味吸引，是被动。",
+          "吸引和排队同时，是状态，不用 to do。",
+          "放在句首，首字母大写：Drawn。"
+        ],
+        "reason": "they 被香味吸引，被动；句首大写。"
+      },
+      {
+        "paper": "paper-zj-2026-jan",
+        "no": 62,
+        "teacher": "两步：remember 后用 doing 说已经发生的事；“我”是被推着，所以 being pushed。",
+        "howto": [
+          "句中已有谓语 remember。",
+          "“我”被推着走，是被动。",
+          "记得过去做过的事，用 doing 不用 to do。",
+          "remember 的宾语，被动的 doing：being pushed。"
+        ],
+        "reason": "remember doing 指做过；“我”被推，被动。"
+      }
+    ]
+  },
+  "practice": {
+    "minutes": 15,
+    "lede": "用括号里词的正确形式填空。",
+    "items": [
+      {
+        "paper": "paper-2024-i",
+        "no": 58,
+        "step": 3,
+        "reason": "已有谓语 open，表目的用 to do。"
+      },
+      {
+        "paper": "paper-2021-ii",
+        "no": 57,
+        "step": 2,
+        "reason": "sea animals 主动“认为”，作伴随状语。"
+      },
+      {
+        "paper": "paper-2021-yi",
+        "no": 67,
+        "step": 4,
+        "reason": "介词 of 后接动名词。"
+      },
+      {
+        "paper": "paper-2021-jia",
+        "no": 63,
+        "step": 4,
+        "reason": "It is possible to do，不定式作真主语。"
+      },
+      {
+        "paper": "paper-zj-2021-jun",
+        "no": 63,
+        "step": 3,
+        "reason": "常过来是为了种花，表目的。"
+      },
+      {
+        "paper": "paper-2023-jia",
+        "no": 66,
+        "step": 2,
+        "reason": "message 是“被打算给”的，作后置定语。"
+      }
+    ]
+  },
+  "contrasts": {
+    "minutes": 5,
+    "pairs": [
+      {
+        "a": {
+          "paper": "paper-2020-bing",
+          "no": 69
+        },
+        "b": {
+          "paper": "paper-zj-2023-jan",
+          "no": 58
+        },
+        "point": "同一个提示词 surround：云“环绕”山顶是主动，用 surrounding；紫禁城“被”内城外城环绕，后面有 by，用 surrounded。"
+      },
+      {
+        "a": {
+          "paper": "paper-2020-bing",
+          "no": 67
+        },
+        "b": {
+          "paper": "paper-zj-2020-jul",
+          "no": 63
+        },
+        "point": "都作状语：出发“为了”找画家，表目的，用 to find；按时播种的“同时”利用洪水，表伴随，用 making。"
+      }
+    ]
+  },
+  "cautions": [
+    {
+      "text": "Before、after、without 这类介词后一律用 doing，不用 to do。"
+    },
+    {
+      "text": "先找逻辑主语再定形式，别只看中文意思里有没有“被”。"
+    }
+  ],
+  "terms3": [
+    {
+      "term": "定语",
+      "en": "attributive",
+      "text": "修饰名词的成分。"
+    },
+    {
+      "term": "宾补",
+      "en": "object complement",
+      "text": "补充说明宾语的成分。"
+    },
+    {
+      "term": "表语",
+      "en": "predicative",
+      "text": "系动词后说明主语状态的成分。"
+    }
+  ],
+  "homework": {
+    "lede": "课后 10 分钟，做完再翻答案页。",
+    "items": [
+      {
+        "paper": "paper-2022-ii",
+        "no": 59,
+        "step": 3,
+        "reason": "爬上去是为了看，表目的。"
+      },
+      {
+        "paper": "paper-2023-i",
+        "no": 61,
+        "step": 2,
+        "reason": "allow sb. to do；包子被夹出，被动。"
+      },
+      {
+        "paper": "paper-2024-ii",
+        "no": 60,
+        "step": 2,
+        "reason": "凉亭“被启发”，过去分词作定语。"
+      },
+      {
+        "paper": "paper-2026-i",
+        "no": 56,
+        "step": 4,
+        "reason": "It is common for sb. to do；被举办，被动。"
+      },
+      {
+        "paper": "paper-zj-2021-jan",
+        "no": 64,
+        "step": 2,
+        "reason": "people 主动居住，现在分词作定语。"
+      },
+      {
+        "paper": "paper-2024-i",
+        "no": 59,
+        "step": 2,
+        "reason": "stay 是系动词，“关着”是状态，作表语。"
+      },
+      {
+        "paper": "paper-2023-i",
+        "no": 59,
+        "step": 2,
+        "reason": "home 是“被公认的”，过去分词作定语。"
+      },
+      {
+        "paper": "paper-2024-ii",
+        "no": 64,
+        "step": 2,
+        "reason": "Edmondson 主动回忆，句首作状语。"
+      }
+    ]
+  },
+  "selfCheck": [
+    "能说出规则",
+    "能做对基础题",
+    "能讲给同学听"
+  ],
+  "colophon": {
+    "review": "样张，未经人审，不挂官方标记",
+    "errata": "勘误：在对应真题页点“报告问题”",
+    "rights": "老师可为本班复印。真题原文版权归原命题方，讲解为獭石原创。"
+  },
+  "front": {
+    "panel": false,
+    "note": "规格：首页「一到两个面板或一组步骤」，这里用一组步骤；面板配方留着，换成面板时打开。"
+  }
+}
