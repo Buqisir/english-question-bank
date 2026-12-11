@@ -294,6 +294,7 @@ const registry = {
   'scripts/verify-sentence-analysis-interaction.mjs',
   'scripts/verify-sentence-analysis-browser.mjs',
   'scripts/verify-paper-dictionary.mjs',
+  'scripts/verify-otter-entry-sources.mjs',
   'scripts/verify-otter-index.mjs',
   'scripts/verify-paper-vocabulary.mjs',
   'scripts/verify-otter-sense-queue.mjs',

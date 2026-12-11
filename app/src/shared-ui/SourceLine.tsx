@@ -6,7 +6,8 @@
  * - 对齐（kwic，宽屏默认）：关键词排在同一条竖线上，左右各留一截上下文，一行一句，扫一眼就能比用法。
  *   语料检索的老做法（BlackLab Frontend 的 before / match / after）。点这一行展开成整句。
  * - 整句（sentence，窄屏一律用它）：整句换行显示，关键词加粗。
- * 出处标签是一个链接，点了回到卷子并标出这个词。
+ * 出处标签是一个链接，点了回到卷子并标出这个词；href 为 null（卷子当前读者打不开，比如生产里还没有这份卷）时
+ * 只出同样样式的文字，不做成链接（BUB-479）。
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ButtonLink } from './Button'
@@ -19,7 +20,8 @@ export type SourceLineProps = {
   span?: [start: number, end: number] | null
   /** 出处，比如「2024 新课标 II 卷 · 阅读 D」。 */
   label: ReactNode
-  href: string
+  /** 回到卷子的地址；null = 打不开，出处只给文字。 */
+  href: string | null
   /** 出处前面的小标记，比如「真题」。 */
   tag?: ReactNode
   layout?: 'kwic' | 'sentence'
@@ -92,7 +94,9 @@ export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang
       </p>
       <span className="eqb-source-line-source">
         {tag}
-        <ButtonLink size="sm" href={href} title={typeof label === 'string' ? label : undefined}>{label}</ButtonLink>
+        {href === null
+          ? <span className="eqb-source-line-label" title={typeof label === 'string' ? label : undefined}>{label}</span>
+          : <ButtonLink size="sm" href={href} title={typeof label === 'string' ? label : undefined}>{label}</ButtonLink>}
         {actions}
       </span>
     </div>

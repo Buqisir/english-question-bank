@@ -6,15 +6,18 @@ import { Chip } from '../../shared-ui/Chip'
 import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { fetchOtterEntry, type OtterEntry, type OtterEntryLink, type OtterSense } from '../../services/paperDictionary'
+import { fetchOtterEntry, fetchOtterSenseExamples, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
-import { ExampleSentence } from './ExampleSentence'
+import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
+import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
 const RELATED_PHRASE_LIMIT = 12
+/** 一个词条最多替几个没例句的义项去生产词典里补一句（规划线程 2026-12-11，BUB-479）。 */
+const FILL_SENSE_LIMIT = 5
 
 type EntryProps = {
   senseId?: string | null
@@ -49,6 +52,7 @@ export function DictionaryEntry(props: EntryProps) {
   const [openRelatedEntryId, setOpenRelatedEntryId] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [audioError, setAudioError] = useState(false)
+  const [filled, setFilled] = useState<{ entryId: string; examples: Record<string, OtterExample> } | null>(null)
   const audio = useSyncExternalStore(subscribeDictionaryAudio, getDictionaryAudioSnapshot)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const contextRef = useRef<HTMLLIElement>(null)
@@ -73,6 +77,23 @@ export function DictionaryEntry(props: EntryProps) {
     })
     return () => controller.abort()
   }, [word, attempt])
+
+  // 没例句的义项：词条先出来，再去生产词典索引里补一句（失败或没就绪就保持只列义项）。
+  const missingSenseIds = full && entry ? [
+    ...entry.senses.filter(s => !s.folded && s.origin !== 'dictionary'),
+    ...entry.senses.filter(s => s.folded),
+  ].filter(s => !s.examples.length).slice(0, FILL_SENSE_LIMIT).map(s => s.senseId).join(',') : ''
+  const entryId = entry?.entryId
+  useEffect(() => {
+    if (!entryId || !missingSenseIds) return
+    const controller = new AbortController()
+    fetchOtterSenseExamples(entryId, missingSenseIds.split(','), controller.signal).then(result => {
+      if (result && !result.pending) setFilled({ entryId, examples: result.examples })
+    }).catch(() => {})
+    return () => controller.abort()
+  }, [entryId, missingSenseIds])
+  const fillFor = (sense: OtterSense) => sense.examples.length || filled?.entryId !== entry?.entryId
+    ? sense.examples : filled?.examples[sense.senseId] ? [filled.examples[sense.senseId]] : []
 
   useLayoutEffect(() => {
     if (!full) return
@@ -162,8 +183,12 @@ export function DictionaryEntry(props: EntryProps) {
           {(!folded || otherOpen) && <ol>
             {senses.map(sense => <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
               <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
-              {sense.examples.slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
-                <ExampleSentence key={example.exampleId} example={example} forms={forms} />)}
+              {fillFor(sense).length > 0 && <SourceLineList label="例句">
+                {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
+                  <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
+                    layout="sentence" label={example.source.label}
+                    href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
+              </SourceLineList>}
               {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
                 icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
                 onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>

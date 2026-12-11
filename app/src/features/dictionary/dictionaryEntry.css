@@ -127,3 +127,6 @@
 
 /* 换筛选、新结果还没回来：旧列表置淡（走「状态」动效）。 */
 .otter-occurrences[data-stale] .eqb-source-lines { opacity: .45; transition: opacity var(--motion-state); }
+
+/* 义项下的例句：出处行不要顶上的分隔线（义项和例句是一组），上下留白收紧（BUB-479）。 */
+.otter-senses .eqb-source-lines > .eqb-source-line { border-top: 0; padding-block: var(--eqb-space-1); }

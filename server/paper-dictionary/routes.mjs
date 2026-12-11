@@ -163,6 +163,22 @@ export function createPaperDictionaryRoutes() {
         sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
       }
     }),
+    // 词条页缺例句的义项补一句（BUB-479）：词条先出，前端再发这个请求。
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/sense-examples$/, async ({ response, url, match, context }) => {
+      try {
+        const senseIds = (url.searchParams.get('senses') ?? '').split(',').filter(Boolean).slice(0, 16)
+          .filter(id => id.length <= 128)
+        const result = context.paperDictionary.senseExamples({
+          entryId: safeDecode(match[1]),
+          senseIds,
+          context,
+          userId: context.resolveDataUserId(context),
+        })
+        sendPrivateJson(response, result ? 200 : 404, result || { error: '该词暂未加入' })
+      } catch (error) {
+        sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
+      }
+    }),
     defineRoute('POST', /^\/api\/paper-dictionary\/lookup$/, async ({ request, response, context }) => {
       const runtime = context.paperDictionary
       const requestId = randomUUID()
