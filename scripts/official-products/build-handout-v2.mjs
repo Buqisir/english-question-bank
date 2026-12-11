@@ -24,8 +24,12 @@ const profile = profileAt < 0 ? 'standard' : (args[profileAt].split('=')[1] || a
 if (!HANDOUT_V2_PROFILES[profile]) throw new Error(`没有这套尺寸：${profile}`)
 const large = profile === 'large'
 const HANDOUT_V2 = HANDOUT_V2_PROFILES[profile]
-const prefix = profile === 'standard' ? 'handout-v2' : `handout-v2-${profile}`
-const out = path.resolve(args.find((a, i) => !a.startsWith('--') && !(profileAt >= 0 && i === profileAt + 1 && !args[profileAt].includes('='))) || path.join(root, `tmp/official-products/${prefix}`))
+// --recipe <名字>：用 samples/handout-<名字>-v2.json（默认 nonfinite，非谓语）；别的专题的输出文件名带专题名
+const recipeAt = args.findIndex((a) => a === '--recipe' || a.startsWith('--recipe='))
+const recipeName = recipeAt < 0 ? 'nonfinite' : (args[recipeAt].split('=')[1] || args[recipeAt + 1])
+const prefix = ['handout-v2', recipeName === 'nonfinite' ? '' : recipeName, profile === 'standard' ? '' : profile].filter(Boolean).join('-')
+const optionValues = new Set([profileAt, recipeAt].filter((i) => i >= 0 && !args[i].includes('=')).map((i) => i + 1))
+const out = path.resolve(args.find((a, i) => !a.startsWith('--') && !optionValues.has(i)) || path.join(root, `tmp/official-products/${prefix}`))
 mkdirSync(path.join(out, 'html'), { recursive: true })
 const fontBase = pathToFileURL(path.join(root, 'app/public/fonts/paper')).href + '/'
 const sansBase = pathToFileURL(path.join(root, 'data/official-fonts/source-han-sans')).href + '/'
@@ -35,7 +39,7 @@ const paperAssetsDir = path.join(root, 'test-fixtures/retired-paper-assets')
 const paperIds = readdirSync(paperAssetsDir).filter((id) => {
   try { readFileSync(path.join(paperAssetsDir, id, 'latest/analyses/grammar-fill-analysis-v1.json')); return true } catch { return false }
 }).sort()
-const recipe = JSON.parse(readFileSync(path.join(root, 'scripts/official-products/samples/handout-nonfinite-v2.json'), 'utf8'))
+const recipe = JSON.parse(readFileSync(path.join(root, `scripts/official-products/samples/handout-${recipeName}-v2.json`), 'utf8'))
 const bank = createBank(paperAssetsDir)
 const stats = bank.facetStats(recipe.facet, paperIds)
 const base = { recipe, bank, stats, edition: 'student', fontBase, sansBase, interBase }
@@ -378,7 +382,7 @@ try {
   else {
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
   const screen = await phone.newPage()
-  await screen.goto(pathToFileURL(path.join(out, 'html', 'handout-v2-student.html')).href)
+  await screen.goto(pathToFileURL(path.join(out, 'html', `${prefix}-student.html`)).href)
   await screen.evaluate(() => document.fonts.ready)
   await screen.evaluate(() => window.paginate())
   const height = await screen.evaluate(() => document.documentElement.scrollHeight)
@@ -388,7 +392,7 @@ try {
   const picks = [...new Set(anchors.map((y) => Math.round(y)))].sort((a, b) => a - b).filter((y, i, a) => i === 0 || y - a[i - 1] > 600).slice(0, 6)
   for (const [i, top] of picks.entries()) {
     await screen.evaluate((y) => window.scrollTo(0, y), Math.min(top, height - 844))
-    await screen.screenshot({ path: path.join(out, `handout-v2-student-phone-${i + 1}.png`) })
+    await screen.screenshot({ path: path.join(out, `${prefix}-student-phone-${i + 1}.png`) })
   }
   await phone.close()
   }

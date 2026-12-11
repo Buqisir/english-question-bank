@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "spec": "獭石讲义版式规格 v2（规划线程 12-11，Doc 獭石讲义版式规格 v2）；第二个专题，验证 15 种构件",
+  "product": "獭石讲义",
+  "series": "专题讲义 02",
+  "topic": "定语从句",
+  "topicEn": "Relative Clauses",
+  "edition": "第 0 版 · v2 样张",
+  "facet": "grammar-fill.no-hint.conjunction.relative-clause",
+  "pages": {
+    "study": {
+      "tab": "定语从句 · 讲解",
+      "en": "RELATIVE CLAUSES",
+      "zh": "定语从句讲解",
+      "lead": "先看定语从句怎么考，再分四组讲关系词怎么选，每组配一道真题。",
+      "foot": "讲解"
+    },
+    "practice": {
+      "tab": "定语从句 · 练习",
+      "en": "PRACTICE",
+      "zh": "定语从句练习",
+      "lead": "合上讲解独立完成 10 道真题，做完再翻答案页。",
+      "foot": "练习"
+    },
+    "answers": {
+      "tab": "定语从句 · 答案",
+      "en": "ANSWERS",
+      "zh": "答案与解析",
+      "lead": "每题先找先行词和从句缺什么，再下结论。",
+      "foot": "答案"
+    }
+  },
+  "freq": {
+    "cols": [
+      "关系词",
+      "考过几次",
+      "常见位置",
+      "代表真题"
+    ],
+    "forms": [
+      {
+        "form": "that / which",
+        "match": "^(that|which)(/(that|which))?$",
+        "not": "^which$"
+      },
+      {
+        "form": "who",
+        "match": "^who(/that)?$"
+      },
+      {
+        "form": "which",
+        "match": "^which$"
+      },
+      {
+        "form": "where",
+        "match": "^where$"
+      },
+      {
+        "form": "whose",
+        "match": "^whose$"
+      }
+    ],
+    "where": {
+      "that / which": "指物的名词后，从句缺主语或宾语",
+      "who": "指人的名词后，从句缺主语",
+      "which": "逗号后补充说明，不换成 that",
+      "where": "地点名词后，从句不缺成分",
+      "whose": "后接名词，表“……的”"
+    },
+    "caption": "统计范围：题库测试样卷 32 套（2020–2026 全国卷、浙江卷）里不给提示词、答关系词的空。"
+  },
+  "groups": [
+    {
+      "title": "先找先行词，再看缺什么",
+      "legend": true,
+      "cards": [
+        {
+          "label": "缺主语或宾语：关系代词",
+          "entries": [
+            {
+              "mark": "std",
+              "skel": "指物：**that / which**"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2026-i",
+                "no": 63
+              },
+              "skel": "名词后从句缺主语，填 **that/which**",
+              "snip": "stands that/which are selling dumplings"
+            },
+            {
+              "mark": "std",
+              "skel": "作宾语的关系代词可以省略"
+            }
+          ]
+        },
+        {
+          "label": "不缺成分：关系副词",
+          "entries": [
+            {
+              "mark": "std",
+              "skel": "地点 + **where** + 完整句子"
+            },
+            {
+              "mark": "std",
+              "skel": "时间 + **when** + 完整句子"
+            },
+            {
+              "mark": "std",
+              "skel": "reason + **why** + 完整句子"
+            }
+          ]
+        }
+      ],
+      "example": {
+        "paper": "paper-2022-i",
+        "no": 65,
+        "analysis": "先行词 **the species** 指物，从句缺主语 → **that**。"
+      },
+      "contrast": {
+        "a": {
+          "paper": "paper-zj-2024-jan",
+          "no": 58
+        },
+        "b": {
+          "paper": "paper-zj-2024-jan",
+          "no": 59
+        },
+        "caution": "两句的从句都缺成分：A 前有先行词 **the way**，用 **that/which**；B 前没有先行词，用 **what** 引导表语从句。"
+      }
+    },
+    {
+      "title": "指人：<en>who</en>；表“的”：<en>whose</en>",
+      "cards": [
+        {
+          "label": "指人",
+          "entries": [
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-zj-2022-jan",
+                "no": 56
+              },
+              "skel": "人作先行词，从句缺主语",
+              "snip": "academics who/that are cutting back"
+            },
+            {
+              "mark": "std",
+              "skel": "限制性从句里 **who** 可换 **that**"
+            }
+          ]
+        },
+        {
+          "label": "whose + 名词",
+          "entries": [
+            {
+              "mark": "std",
+              "skel": "whose 后紧跟名词，表“……的”"
+            },
+            {
+              "mark": "std",
+              "skel": "先行词可以是人，也可以是物"
+            }
+          ]
+        }
+      ],
+      "example": {
+        "paper": "paper-2020-bing",
+        "no": 61,
+        "analysis": "空后紧跟名词 **paintings**，是画家的画 → **whose**。"
+      }
+    },
+    {
+      "title": "逗号后：不用 <en>that</en>",
+      "cards": [
+        {
+          "label": "补充说明物：which",
+          "entries": [
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2024-jia",
+                "no": 70
+              },
+              "skel": "逗号后从句缺主语，指物",
+              "snip": "which became a national monument"
+            },
+            {
+              "mark": "std",
+              "skel": "逗号后的 **which** 不能换成 **that**"
+            }
+          ]
+        },
+        {
+          "label": "补充说明人：who",
+          "entries": [
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2022-jia",
+                "no": 62
+              },
+              "skel": "逗号后从句缺主语，指人",
+              "snip": "Cao Shengkang, who lost his eyesight"
+            },
+            {
+              "mark": "std",
+              "skel": "逗号后的 **who** 也不能换成 **that**"
+            }
+          ]
+        }
+      ],
+      "example": {
+        "paper": "paper-2025-i",
+        "no": 56,
+        "analysis": "逗号后补充说明 **Go**，从句缺主语 → 不能用 that → **which**。"
+      }
+    },
+    {
+      "title": "<en>where</en> 还是 <en>which</en>：看缺不缺",
+      "cards": [
+        {
+          "label": "从句完整：where",
+          "entries": [
+            {
+              "mark": "std",
+              "skel": "地点名词后，从句主谓宾齐全"
+            },
+            {
+              "mark": "std",
+              "skel": "**where** 等于 in / at + which"
+            }
+          ]
+        },
+        {
+          "label": "从句缺主宾：which / that",
+          "entries": [
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2023-yi",
+                "no": 63
+              },
+              "skel": "**place** 后缺主语，仍用 **which/that**",
+              "snip": "a place which/that welcomes"
+            },
+            {
+              "mark": "std",
+              "skel": "看缺不缺，不看是不是地点"
+            }
+          ]
+        }
+      ],
+      "example": {
+        "paper": "paper-2023-jia",
+        "no": 64,
+        "analysis": "先行词 **a town** 是地点，**all life seemed to enjoy…** 主谓齐全 → **where**。"
+      },
+      "contrast": {
+        "a": {
+          "paper": "paper-2025-ii",
+          "no": 56
+        },
+        "b": {
+          "paper": "paper-zj-2025-jan",
+          "no": 63
+        },
+        "caution": "两句都在逗号后补充说明：A 的从句主谓齐全，用 **where**；B 的 **package** 后缺宾语，用 **which**。"
+      }
+    }
+  ],
+  "star": {
+    "title": "四步判断",
+    "steps": [
+      {
+        "no": 1,
+        "name": "找先行词",
+        "rule": "空前是名词，空后是从句"
+      },
+      {
+        "no": 2,
+        "name": "看指人指物",
+        "rule": "人用 **who**，物用 **which**，**that** 都行"
+      },
+      {
+        "no": 3,
+        "name": "看缺什么",
+        "rule": "缺主宾用关系代词，不缺用 **where**"
+      },
+      {
+        "no": 4,
+        "name": "看逗号",
+        "rule": "逗号后用 **which/who**，不用 **that**"
+      }
+    ]
+  },
+  "practice": [
+    {
+      "label": "一、当堂练（1–5）",
+      "items": [
+        {
+          "paper": "paper-2020-ii",
+          "no": 60,
+          "exp": "先行词 **volumes** 指物，从句缺主语 → **that/which**。"
+        },
+        {
+          "paper": "paper-2021-ii",
+          "no": 59,
+          "exp": "先行词 **a company** 指物，从句缺主语 → **which/that**。"
+        },
+        {
+          "paper": "paper-2024-ii",
+          "no": 56,
+          "exp": "逗号后补充说明 **Tang Xianzu**，指人、缺主语 → **who**。"
+        },
+        {
+          "paper": "paper-zj-2021-jan",
+          "no": 57,
+          "exp": "先行词 **tool** 指物，从句缺主语 → **that/which**。"
+        },
+        {
+          "paper": "paper-2020-i",
+          "no": 59,
+          "exp": "先行词 **the British Museum**，从句缺主语 → **which/that**。"
+        }
+      ]
+    },
+    {
+      "label": "二、课后练（6–10）",
+      "items": [
+        {
+          "paper": "paper-2024-i",
+          "no": 64,
+          "exp": "先行词 **the Silk Route**，从句缺主语 → **which/that**。"
+        },
+        {
+          "paper": "paper-zj-2026-jan",
+          "no": 61,
+          "exp": "先行词 **a scream** 指物，从句缺主语 → **that/which**。"
+        },
+        {
+          "paper": "paper-2024-jia",
+          "no": 63,
+          "exp": "介词 **in** 后没有先行词，从句缺主语 → **what**。"
+        },
+        {
+          "paper": "paper-zj-2020-jul",
+          "no": 57,
+          "exp": "介词 **on** 后没有先行词，从句缺主语 → **what**。"
+        },
+        {
+          "paper": "paper-2023-ii",
+          "no": 62,
+          "exp": "**This is** 后是表语从句，不缺成分、说原因 → **why**。"
+        }
+      ]
+    }
+  ],
+  "recall": {
+    "title": "合上讲义，写出四步",
+    "mistakes": {
+      "title": "我的错题",
+      "cols": [
+        "题号",
+        "错因"
+      ],
+      "rows": 3
+    }
+  },
+  "colophon": {
+    "review": "样张，未经人审，不挂官方标记",
+    "errata": "勘误：在对应真题页点“报告问题”",
+    "rights": "老师可为本班复印。真题原文版权归原命题方，讲解为獭石原创。"
+  }
+}

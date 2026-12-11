@@ -168,13 +168,24 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
   const header = (p) => `<header class="h2-header" data-block="页首"><p class="h2-title"><span class="h2-title-en">${escapeHtml(p.en)}</span><span class="h2-title-zh">${escapeHtml(p.zh)}</span></p><p class="h2-lead"${lim(40, 1)}>${escapeHtml(p.lead)}</p></header>`
 
   // ---- 考情表：由题库现算，≤ 5 行 ----
+  // 考情表按什么分行：配方给了 freq.forms（正则，按顺序取第一个对上的）就用配方的，没给就按非谓语形式分
+  const forms = recipe.freq.forms?.map((f) => ({ ...f, re: new RegExp(f.match, 'iu'), not: f.not ? new RegExp(f.not, 'iu') : null }))
+  const classify = (answer) => {
+    if (!forms) return formOf(answer)
+    const a = String(answer).trim()
+    const hit = forms.find((f) => f.re.test(a) && !(f.not && f.not.test(a)))
+    if (!hit) throw new Error(`考情表分不出这一空：${a}`)
+    return hit.form
+  }
+  const formRank = (form) => (forms ? forms.findIndex((f) => f.form === form) : 0)
   const byForm = new Map()
   for (const blank of stats.blanks) {
-    const form = formOf(blank.answer)
+    // 配方自己分行时按官方答案分（分析里的 answer 只记一个词，which/that 会记成 which，分不出逗号后的 which）
+    const form = classify(forms ? item({ paper: blank.paperId, no: blank.blankNo }).answer : blank.answer)
     if (!byForm.has(form)) byForm.set(form, [])
     byForm.get(form).push(blank)
   }
-  const freqRows = [...byForm.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5).map(([form, list]) => {
+  const freqRows = [...byForm.entries()].sort((a, b) => b[1].length - a[1].length || formRank(a[0]) - formRank(b[0])).slice(0, 5).map(([form, list]) => {
     const latest = [...list].sort((a, b) => item({ paper: b.paperId, no: b.blankNo }).label.localeCompare(item({ paper: a.paperId, no: a.blankNo }).label, 'zh'))[0]
     return { form, count: list.length, where: recipe.freq.where[form] || '', rep: item({ paper: latest.paperId, no: latest.blankNo }).source, ref: `${latest.paperId}:${latest.blankNo}` }
   })
