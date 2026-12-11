@@ -30,7 +30,14 @@ const paperId = 'paper-zj-2024-jan'
 const groupId = 'group-zj-2024-jan-reading-b'
 const store = path.join(rootDir, 'test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store/')
 const db = new DatabaseSync(path.join(store, 'publication.sqlite'), { readOnly: true })
-const consumption = createCanonicalConsumerRuntime({ rootDir: store, db }).load({ paperId, consumerId: 'screen', version: 'v1' })
+// 夹具的阅读规范卷没有划线标记：给 B 篇第 1 段的文字节点加上 underline（规范卷投影 inlines[].marks 的合法值），
+// 查「整卷页画得出划线的卷，课件也画得出」——原文页和带第 1 段的题目页上要有下划线。
+const UNDERLINED_NODE = 'text:para-zj-2024-jan-reading-b-1'
+const markUnderline = value => Array.isArray(value) ? value.map(markUnderline)
+  : value && typeof value === 'object'
+    ? { ...Object.fromEntries(Object.entries(value).map(([key, item]) => [key, markUnderline(item)])), ...(value.kind === 'text' && value.nodeId === UNDERLINED_NODE ? { marks: ['underline'] } : {}) }
+    : value
+const consumption = markUnderline(createCanonicalConsumerRuntime({ rootDir: store, db }).load({ paperId, consumerId: 'screen', version: 'v1' }))
 db.close()
 const capture = JSON.parse(readFileSync(path.join(store, paperId, 'versions/v1/paper-asset.json'), 'utf8'))
 const asset = JSON.parse(Buffer.from(capture.documents.find(row => row.roles.includes('asset-projection')).encodedBytes, 'base64'))
@@ -106,6 +113,11 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const thumbs = page.locator('.deck-thumb')
     const pageCount = await thumbs.count()
     check(`${label}：生成了课件`, pageCount >= 4, `页数 ${pageCount}`)
+    await page.waitForTimeout(500)
+    const underlined = await thumbs.evaluateAll(nodes => nodes.map(node => /text-decoration: underline;?">When was the last time/u.test(node.innerHTML)))
+    const kinds = await thumbs.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label') ?? ''))
+    check(`${label}：原卷划线画到原文页和题目页`, underlined.some((on, i) => on && kinds[i].includes('原文')) && underlined.some((on, i) => on && kinds[i].includes('每题一页')),
+      kinds.filter((_, i) => underlined[i]).join('、'))
     const original = await title.innerText()
 
     const hitBox = async id => stage.locator(`[data-select-element-id="${id}"]`).boundingBox()
