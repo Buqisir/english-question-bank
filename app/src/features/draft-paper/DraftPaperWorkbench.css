@@ -30,13 +30,14 @@
    与 shell 刀同值的 2px 实色 outline token（对比度过 3:1 非文本门槛，
    优于全站现有的 0 0 0 3px rgba(44,110,86,0.20) 软环，约 1.2:1）。 */
 .draft-workbench-shell button:focus-visible,
-.draft-workbench-shell input:focus-visible,
+.draft-workbench-shell input:not(.eqb-search-input):focus-visible,
 .draft-workbench-shell select:focus-visible {
   /* 焦点框用动作色石板墨，和全站一致（BRAND.md 第 123 条）；写 token 不写色值，
      这个文件的色值守卫（verify-draft-workbench-visual-unify.mjs）保持零硬编码。 */
   outline: 2px solid var(--action);
   outline-offset: 2px;
 }
+/* 共用搜索框（加题右栏，BUB-467）的焦点环画在整条 .eqb-search 上（search.css :focus-within），里面的输入框不再套一圈方框。 */
 
 /* workbench-header-unify Locked Decision 1/2: `.draft-toolbar` and its
    nav/doc/output group clusters (UI 门面刀 F3) retired whole — the fields
@@ -316,6 +317,8 @@
   align-items: center;
   color: var(--muted);
   display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
   min-height: 420px;
   justify-content: center;
 }
@@ -371,16 +374,12 @@
   white-space: nowrap;
 }
 
-/* 卷面重排时工具条不再淡出（Owner 2026-12-06 选「放进选中工具条」）：留在原处、点不了；
-   排得慢（.is-slow，过 SLOW_WAIT_MS）时按钮变灰，组名换成「排版中」。 */
-.draft-object-toolbar .draft-tool-button,
-.draft-object-toolbar-sep {
-  transition: opacity var(--motion-state);
-}
-
-.draft-object-toolbar.is-slow .draft-tool-button,
-.draft-object-toolbar.is-slow .draft-object-toolbar-sep {
-  opacity: 0.4;
+/* 卷面重排时操作带照常能点（BUB-467「按下的不丢」）：不淡、不灰、不锁；排得慢（过 SLOW_WAIT_MS）
+   只在组名后面小字写「正在重排」。 */
+.draft-band-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
 }
 
 .draft-object-toolbar-wait {
@@ -1160,6 +1159,35 @@
   font-weight: 400;
 }
 
+/* 顶栏撤销 / 重做（BUB-467）：两个弱墨小键挨着，和「卷面设置」之间留一点。 */
+.draft-history-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: var(--eqb-space-2);
+}
+
+/* 右栏「加题」：上面一个找题框，下面是首页同一种结果行（ConciergePaperRow，按卷归组）。 */
+.draft-add-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-1) var(--eqb-space-3) var(--eqb-space-4);
+}
+
+/* 覆盖（BUB-467）：右栏只有约 400 宽，首页卷行尾的「草稿卷已用 N 篇」在这里挤得卷名一字一行；
+   而且这里每篇行上已经是「已加入」，这句重复，藏掉。卷名太长时一行截断，不竖着折。
+   本条 (0,2,0) 盖过 App.css .concierge-paper-indraft (0,1,0)。 */
+.draft-add-panel .concierge-paper-indraft {
+  display: none;
+}
+.draft-add-panel .concierge-paper-headline {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* 卷面设置：只有标签和档位，不配小字；项与项之间 16。 */
 .draft-settings-body {
   display: flex;
@@ -1210,4 +1238,9 @@
   .draft-view-dock-slot {
     display: none;
   }
+}
+
+/* 空卷时「导出」不能点，悬停提示挂在外面这一层（不能点的键自己收不到悬停）。不占地方、不改顶栏排法。 */
+.draft-export-menu-wrap {
+  display: inline-flex;
 }

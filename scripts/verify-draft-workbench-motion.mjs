@@ -164,10 +164,12 @@ try {
   const sawLeaving = page.waitForFunction(() => document.querySelector('iframe.draft-preview-leaving'), null, { timeout: 4000, polling: 'raf' })
     .then(() => true, () => false)
   await menu('下移')
-  await page.waitForFunction(() => document.querySelector('.eqb-object-toolbar[data-busy]'), null, { timeout: 2000 }).catch(() => {})
   await settle(150)
-  check('beat 1: the moved group dims to 60% on the old page', await opacityIn('group-A-2') === 0.6, String(await opacityIn('group-A-2')))
-  check('beat 1: the band toolbar is marked busy while the paper catches up', await page.locator('.eqb-object-toolbar[data-busy]').count() === 1)
+  // BUB-467「按下的不丢」：卷面等新版时组不变淡、操作带不上锁；「正在重排」过 400ms 才出。
+  check('beat 1: the moved group keeps full strength on the old page (no dim)', await opacityIn('group-A-2') === 1, String(await opacityIn('group-A-2')))
+  check('beat 1: the band toolbar is never locked while the paper catches up', await page.locator('.eqb-object-toolbar[data-busy]').count() === 0
+    && await page.locator('.draft-object-toolbar-anchor .draft-group-up[aria-disabled="true"]').count() === 0)
+  check('beat 1: 正在重排 is not shown in the first 400ms', await page.locator('.draft-band-wait').count() === 0)
   // 2. 第二拍
   check('beat 2: the old page stays on top and fades out as the new one swaps in', await sawLeaving)
   await landed()
@@ -295,24 +297,29 @@ try {
   await landed()
   check('重试 removes it again', writes.slice(writesBefore).filter(w => w.method === 'DELETE').length === 1 && !(await railOrder()).includes('group-A-3'))
 
-  // 8. 等待一定有出口（DESIGN §5）：忙的时候点工具条上的键，不收这一下，在原处说为什么。
+  // 8. 按下的不丢（BUB-467，替换原来的「忙时不收、在原处说为什么」）：卷面在排时连点两下「下移」，两下都算，
+  //    合成最多两次写（第一次 + 合并后的一次），结构栏立刻挪两格；过 400ms 操作带说「正在重排」。
   await select('group-A-1')
   paginationDelay = 1500
   writesBefore = writes.length
+  const orderBeforeBurst = await railOrder()
   await page.locator('.draft-object-toolbar-anchor .draft-group-down').click()
-  await page.waitForSelector('.draft-object-toolbar-anchor .eqb-object-toolbar[data-busy]')
   await page.locator('.draft-object-toolbar-anchor .draft-group-down').click()
-  const note = await page.locator('.draft-busy-note').textContent().catch(() => null)
-  check('a click on the busy toolbar is held and explained in place (正在排版，好了再点)', note?.includes('正在排版，好了再点') === true, String(note))
+  check('two presses while the paper is busy both move the rail at once', (await railOrder()).indexOf('group-A-1') === orderBeforeBurst.indexOf('group-A-1') + 2, JSON.stringify(await railOrder()))
+  await page.locator('.draft-band-wait').getByText('正在重排').waitFor({ timeout: 3000 })
+  check('正在重排 shows on the band once the wait passes 400ms', true)
   await landed()
-  check('…and only the first move was made', writes.slice(writesBefore).filter(w => w.method === 'PATCH').length === 1, JSON.stringify(writes.slice(writesBefore)))
+  await settle(1800)
+  const burstPatches = writes.slice(writesBefore).filter(w => w.method === 'PATCH')
+  check('…and the presses coalesce into at most two order writes', burstPatches.length >= 1 && burstPatches.length <= 2, JSON.stringify(burstPatches.length))
+  check('…ending two places down', JSON.stringify(burstPatches.at(-1)?.body.items.map(i => i.id).indexOf(draft.items.find(i => i.groupId === 'group-A-1').id)) === JSON.stringify(orderBeforeBurst.indexOf('group-A-1') + 2), JSON.stringify(burstPatches.at(-1)?.body))
   // 排版太久（过 8 秒上限）：当没排成，退回原样、给「重试」，不让工具条一直灰着。
   paginationDelay = 12000
   const orderBeforeSlow = JSON.stringify(await railOrder())
   await page.locator('.draft-object-toolbar-anchor .draft-group-down').click()
   await page.locator('.draft-rollback-toast').getByText('没排成，已恢复').waitFor({ timeout: 11000 })
   paginationDelay = 0
-  await page.waitForFunction(() => !document.querySelector('.eqb-object-toolbar[data-busy]'), null, { timeout: 15000 })
+  await page.waitForFunction(() => !document.querySelector('.draft-band-wait'), null, { timeout: 15000 })
   check('a repaginate past the 8s cap turns into 没排成，已恢复 · 重试 and the order goes back', JSON.stringify(await railOrder()) === orderBeforeSlow, JSON.stringify({ before: orderBeforeSlow, after: await railOrder() }))
   check('no page errors', errors.length === 0, errors.join('\n'))
 } catch (error) {

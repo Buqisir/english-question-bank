@@ -88,7 +88,11 @@ export class DraftHistory {
   private listeners = new Set<() => void>()
   private snapshot: DraftHistoryState = { canUndo: false, canRedo: false, undoLabel: null, redoLabel: null }
 
-  constructor(private readonly limit = DRAFT_HISTORY_LIMIT) {}
+  private readonly limit: number
+
+  constructor(limit = DRAFT_HISTORY_LIMIT) {
+    this.limit = limit
+  }
 
   // 老师亲手做的一步：进撤销栈，重做栈清空。
   record(step: DraftHistoryStep): void {
@@ -121,6 +125,23 @@ export class DraftHistory {
     this.emit()
   }
 
+  // 点了提示条上的「撤销」（一次放回好几组）：这几组对应的移除步从撤销栈挪到重做栈，栈和卷面保持一致。
+  // 从栈顶往下找，后移出的先挪（重做时先移出先移出的那组，和原来的先后一样）。
+  takeRemovals(keys: readonly DraftKey[]): number {
+    const wanted = new Set(keys)
+    let moved = 0
+    for (let index = this.undoStack.length - 1; index >= 0 && wanted.size > 0; index -= 1) {
+      const step = this.undoStack[index]
+      if (step.kind !== 'remove' || !wanted.has(step.key)) continue
+      wanted.delete(step.key)
+      this.undoStack.splice(index, 1)
+      this.redoStack.push(step)
+      moved += 1
+    }
+    if (moved) this.emit()
+    return moved
+  }
+
   // 栈顶连续几步都是移除（提示条「已移除 N 组 · 撤销」一次放回的那几步）。
   topRemovals(): number {
     let count = 0
@@ -140,11 +161,10 @@ export class DraftHistory {
     this.emit()
   }
 
-  getState(): DraftHistoryState {
-    return this.snapshot
-  }
+  // 箭头函数：可以直接交给 React 的 useSyncExternalStore。
+  getState = (): DraftHistoryState => this.snapshot
 
-  subscribe(listener: () => void): () => void {
+  subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener)
     return () => { this.listeners.delete(listener) }
   }

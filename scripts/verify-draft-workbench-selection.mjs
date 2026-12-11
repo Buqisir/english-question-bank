@@ -173,8 +173,11 @@ try {
   check('opens with no toolbar', (await toolbar()) === null)
   check('no 建议前置分页 badges on A4', await page.locator('.draft-group-suggestion, .draft-seam-suggestion').count() === 0)
   await openToc()
-  check('the idle band shows only the paper summary, no buttons',
-    await page.locator('.draft-band .draft-band-summary-text').count() === 1 && await page.locator('.draft-band button').count() === 0)
+  // BUB-467：空闲操作带在概况后面放「加题」「按题型排」两个键，别的不放。
+  check('the idle band shows the paper summary plus only 加题 / 按题型排',
+    await page.locator('.draft-band .draft-band-summary-text').count() === 1
+      && JSON.stringify(await page.locator('.draft-band button').allTextContents()) === JSON.stringify(['加题', '按题型排']),
+    JSON.stringify(await page.locator('.draft-band button').allTextContents()))
   const panel = page.locator('.draft-structure-panel')
   check('the structure panel has no 跨页 tags and no page headings',
     await panel.locator('.draft-paper-rail-tag, .draft-toc-heading').count() === 0 && !(await panel.textContent()).includes('跨页'))
@@ -372,8 +375,9 @@ try {
   await page.keyboard.press('Delete')
   await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-4'))
   await page.waitForFunction(() => [...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].some(r => r.dataset.ringGroupId === 'group-A-2'))
-  // 删后原地收拢时下一组的选中框立刻就在（不等新卷面）；卷面排好、工具条不忙了再按第二下。
-  await page.waitForFunction(() => document.querySelector('.eqb-object-toolbar') && !document.querySelector('.eqb-object-toolbar[data-busy]'))
+  // 删后原地收拢时下一组的选中框立刻就在（不等新卷面）；BUB-467 起工具条不再上锁，第二下马上按：
+  // 第一笔还在路上就排着，落定后接着删（按下的不丢）。
+  check('the band is never locked after a removal', await page.locator('.eqb-object-toolbar[data-busy]').count() === 0)
   await page.keyboard.press('Delete')
   await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2'))
   failNextRestore = true

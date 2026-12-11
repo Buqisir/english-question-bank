@@ -1710,7 +1710,7 @@ export function createDraftPaperStore({
     try {
       userDb.exec('BEGIN')
       try {
-        const draftPaper = createDraftPaper({ userDb, bankDb }, userId, title || undefined)
+        const draftPaper = createDraftPaper({ userDb, bankDb }, userId, uniqueTitle(userDb, userId, title || makeDraftPaperTitle()))
         userDb.exec('COMMIT')
         return draftPaper
       } catch (error) {
@@ -1723,9 +1723,8 @@ export function createDraftPaperStore({
     }
   }
 
-  // 「复制一份」的卷名：「X 副本」，已有同名就「X 副本 2」「X 副本 3」……
-  function copyTitle(userDb, userId, title) {
-    const base = `${String(title || '').trim() || makeDraftPaperTitle()} 副本`
+  // 自己名下还在用的卷里已有同名，就在后面加序号：「X 2」「X 3」……（卷名菜单里两条同名分不清，Fable 12-10 第一轮验收 4）。
+  function uniqueTitle(userDb, userId, base) {
     const taken = new Set(userDb
       .prepare("SELECT title FROM draft_papers WHERE user_id = ? AND status = 'active' AND (title = ? OR title LIKE ?)")
       .all(userId, base, `${base} %`).map(row => row.title))
@@ -1733,9 +1732,15 @@ export function createDraftPaperStore({
     for (let n = 2; ; n += 1) if (!taken.has(`${base} ${n}`)) return `${base} ${n}`
   }
 
-  // 「复制一份」（BUB-467）：卷子设置的列（学生、纸型，以及以后加的卷面设置列）原样带过去，题组和内容块按原顺序、
+  // 「新建空白卷」沿用默认卷名，重名加序号；「复制一份」的卷名：「X 副本」，已有同名就「X 副本 2」「X 副本 3」……
+  function copyTitle(userDb, userId, title) {
+    return uniqueTitle(userDb, userId, `${String(title || '').trim() || makeDraftPaperTitle()} 副本`)
+  }
+
+  // 「复制一份」（BUB-467）：卷子设置的列（科目、学生、纸型，见 COPY_COLUMNS）原样带过去，题组和内容块按原顺序、
   // 原分页复制，id 全新；已移除（软删）的内容块不带。新卷成为当前草稿卷。只复制自己名下、没删的卷。
-  const COPY_SKIP_COLUMNS = new Set(['id', 'user_id', 'title', 'status', 'current_marker', 'last_printed_at', 'created_at', 'updated_at'])
+  // 允许名单（审查 Nit）：只带卷面设置这几列；以后给卷加的列（分享令牌、缓存签名之类）默认不带，要带的在这里加。
+  const COPY_COLUMNS = ['subject', 'student_label', 'print_form']
   function copyDraftPaper(userId, sourceDraftPaperId) {
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: false })
@@ -1750,8 +1755,8 @@ export function createDraftPaperStore({
           .get(sourceDraftPaperId, userId)
         if (!source) throw new Error('Draft paper not found')
         const id = `draft-paper-${randomUUID()}`
-        const columns = userDb.prepare('PRAGMA table_info(draft_papers)').all()
-          .map(column => column.name).filter(name => !COPY_SKIP_COLUMNS.has(name))
+        const present = new Set(userDb.prepare('PRAGMA table_info(draft_papers)').all().map(column => column.name))
+        const columns = COPY_COLUMNS.filter(name => present.has(name))
         userDb.prepare('UPDATE draft_papers SET current_marker = 0 WHERE current_marker = 1 AND user_id = ?').run(userId)
         const names = ['id', 'user_id', 'title', 'status', 'current_marker', ...columns]
         userDb.prepare(`INSERT INTO draft_papers (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`)

@@ -139,6 +139,15 @@ try {
     assert('copied block keeps order and page break, fresh id', blocks[0]?.order_index === 4 && blocks[0]?.page_break_before === 1
       && blocks[0]?.id !== 'draft-block-live' && /^draft-block-/.test(blocks[0]?.id ?? ''))
   }
+
+  // 新建空白卷重名加序号（Fable 第一轮验收 4）：卷名菜单里不出两条同名
+  const again = store.createBlankDraftPaper('u1', { title: '周测' })
+  const third = store.createBlankDraftPaper('u1', { title: '周测' })
+  assert('a second blank draft with a taken name gets 「周测 2」', again.title === '周测 2', again.title)
+  assert('a third gets 「周测 3」', third.title === '周测 3', third.title)
+  const defaultOne = store.createBlankDraftPaper('u1')
+  const defaultTwo = store.createBlankDraftPaper('u1')
+  assert('the default name is numbered too when taken', defaultTwo.title === `${defaultOne.title} 2`, `${defaultOne.title} / ${defaultTwo.title}`)
 } finally {
   rmSync(tempRoot, { recursive: true, force: true })
 }
