@@ -2,6 +2,7 @@
 // 照相似篇章向量和听力推荐标签的做法：导题机器离线算好，送审后按卷上传到侧库 <dir>/<paperId>.json，
 // 不进审卷包、不动封存清单。绑定按句子：每句记原文摘要和第一遍起止时间，读时和当前已发布的
 // listening-analysis-v1 逐句比对，对不上的句子整句不出标注（卷子返修改了原文或切点，旧标注不会错位）。
+import { mergeLineWrappedMarks } from '../../shared/listening-sentences/lineWraps.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -105,6 +106,8 @@ export function bindToAnalysis(document, analysis, { segmentId = null } = {}) {
       const segment = out[id] ??= { accent: document.segments[id]?.accent ?? 'unknown', sentences: {} }
       segment.sentences[sentence.id] = stored.marks
     }
+    // 标注按存着的原句对（上面），给出去时跟着讲评读句子的合折行一起挪到合成句上（BUB-478）。
+    if (out[id]) out[id].sentences = mergeLineWrappedMarks(material.transcript, material.sentences, out[id].sentences)
   }
   return { segments: out, matched, dropped }
 }

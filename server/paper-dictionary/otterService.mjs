@@ -1,3 +1,4 @@
+import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -135,7 +136,8 @@ export async function loadPaperForIndex({ openDatabase, paperAssetsDir }, ref) {
       return {
         paperId: ref.paper_id, title, groups: detail.groups, versionName: entry.versionName,
         publicationDigest: entry.publicationDigest, visibility: ref.visibility, tier: tierFor(ref.paper_id, sourceType),
-        year: meta?.year ?? null, listeningAnalysis: analysis?.paperId === ref.paper_id ? analysis : null,
+        // 逐句和题本、整卷页读到的一样：印刷折行拆开的句子合回一句（BUB-478）。
+        year: meta?.year ?? null, listeningAnalysis: analysis?.paperId === ref.paper_id ? mergeLineWrappedAnalysis(analysis) : null,
       }
     } finally { db.close() }
   })
