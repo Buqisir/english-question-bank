@@ -145,7 +145,8 @@
           "no": 59
         },
         "caution": "两句的从句都缺成分：A 前有先行词 **the way**，用 **that/which**；B 前没有先行词，用 **what** 引导表语从句。"
-      }
+      },
+      "teach": "先问先行词是谁、缺什么；板书判定表；卡在见地点就填 where"
     },
     {
       "title": "指人：<en>who</en>；表“的”：<en>whose</en>",
@@ -186,7 +187,8 @@
         "paper": "paper-2020-bing",
         "no": 61,
         "analysis": "空后紧跟名词 **paintings**，是画家的画 → **whose**。"
-      }
+      },
+      "teach": "先问空后是不是名词；板书 whose + 名词；卡在 who、whose 混用"
     },
     {
       "title": "逗号后：不用 <en>that</en>",
@@ -232,7 +234,8 @@
         "paper": "paper-2025-i",
         "no": 56,
         "analysis": "逗号后补充说明 **Go**，从句缺主语 → 不能用 that → **which**。"
-      }
+      },
+      "teach": "先问空前有没有逗号；板书逗号后不用 that；卡在顺手填 that"
     },
     {
       "title": "<en>where</en> 还是 <en>which</en>：看缺不缺",
@@ -284,7 +287,8 @@
           "no": 63
         },
         "caution": "两句都在逗号后补充说明：A 的从句主谓齐全，用 **where**；B 的 **package** 后缺宾语，用 **which**。"
-      }
+      },
+      "teach": "先问从句主谓宾齐不齐；板书两句对比；卡在只看先行词是地点"
     }
   ],
   "star": {
@@ -319,27 +323,32 @@
         {
           "paper": "paper-2020-ii",
           "no": 60,
-          "exp": "先行词 **volumes** 指物，从句缺主语 → **that/which**。"
+          "exp": "先行词 **volumes** 指物，从句缺主语 → **that/which**。",
+          "tag": "先行词 · 缺主语"
         },
         {
           "paper": "paper-2021-ii",
           "no": 59,
-          "exp": "先行词 **a company** 指物，从句缺主语 → **which/that**。"
+          "exp": "先行词 **a company** 指物，从句缺主语 → **which/that**。",
+          "tag": "先行词 · 缺主语"
         },
         {
           "paper": "paper-2024-ii",
           "no": 56,
-          "exp": "逗号后补充说明 **Tang Xianzu**，指人、缺主语 → **who**。"
+          "exp": "逗号后补充说明 **Tang Xianzu**，指人、缺主语 → **who**。",
+          "tag": "逗号后 · who"
         },
         {
           "paper": "paper-zj-2021-jan",
           "no": 57,
-          "exp": "先行词 **tool** 指物，从句缺主语 → **that/which**。"
+          "exp": "先行词 **tool** 指物，从句缺主语 → **that/which**。",
+          "tag": "先行词 · 缺主语"
         },
         {
           "paper": "paper-2020-i",
           "no": 59,
-          "exp": "先行词 **the British Museum**，从句缺主语 → **which/that**。"
+          "exp": "先行词 **the British Museum**，从句缺主语 → **which/that**。",
+          "tag": "先行词 · 缺主语"
         }
       ]
     },
@@ -349,27 +358,32 @@
         {
           "paper": "paper-2024-i",
           "no": 64,
-          "exp": "先行词 **the Silk Route**，从句缺主语 → **which/that**。"
+          "exp": "先行词 **the Silk Route**，从句缺主语 → **which/that**。",
+          "tag": "先行词 · 缺主语"
         },
         {
           "paper": "paper-zj-2026-jan",
           "no": 61,
-          "exp": "先行词 **a scream** 指物，从句缺主语 → **that/which**。"
+          "exp": "先行词 **a scream** 指物，从句缺主语 → **that/which**。",
+          "tag": "先行词 · 缺主语"
         },
         {
           "paper": "paper-2024-jia",
           "no": 63,
-          "exp": "空前面没有先行词，介词 **in** 后从句缺主语 → **what**。"
+          "exp": "空前面没有先行词，介词 **in** 后从句缺主语 → **what**。",
+          "tag": "混练 · what"
         },
         {
           "paper": "paper-zj-2020-jul",
           "no": 57,
-          "exp": "空前面没有先行词，介词 **on** 后从句缺主语 → **what**。"
+          "exp": "空前面没有先行词，介词 **on** 后从句缺主语 → **what**。",
+          "tag": "混练 · what"
         },
         {
           "paper": "paper-2023-ii",
           "no": 62,
-          "exp": "空前面没有先行词，**This is** 后从句不缺成分、说原因 → **why**。"
+          "exp": "空前面没有先行词，**This is** 后从句不缺成分、说原因 → **why**。",
+          "tag": "混练 · why"
         }
       ]
     }

@@ -88,7 +88,8 @@
         "paper": "paper-2021-ii",
         "no": 58,
         "analysis": "句中已有谓语 **decided**，空前没有连词 → 填非谓语；做这件事是**为了**教育人们 → 表目的，用 **to educate**。"
-      }
+      },
+      "teach": "先问这句谓语是哪个；板书谓语数 = 连词数 + 1；卡在分词当谓语"
     },
     {
       "title": "to do：目的和将要做的事",
@@ -168,7 +169,8 @@
           "no": 63
         },
         "caution": "两句都作状语：出发是**为了**找画家，表目的用 **to do**；按时播种的**同时**利用洪水，表伴随用 **doing**。"
-      }
+      },
+      "teach": "先问做这件事为了什么；板书目的、定语、真主语三处；卡在 It is … to do"
     },
     {
       "title": "doing 和 done：看逻辑主语",
@@ -243,7 +245,8 @@
           "no": 58
         },
         "caution": "同一个 surround：云**主动**环绕山顶，用 **surrounding**；紫禁城**被**内城外城环绕，后面有 by，用 **surrounded**。"
-      }
+      },
+      "teach": "先问名词自己做还是被做；板书主动 doing、被动 done；卡在找逻辑主语"
     },
     {
       "title": "having done 和介词后的 doing",
@@ -294,7 +297,8 @@
         "no": 66,
         "analysis": "主句是 **I was amazed**，“我”自己去参观；**over the last 10 years** 说明参观在惊叹之前 → **Having visited**。"
       },
-      "caution": "**before、after、without** 这类介词后接 **doing**，不接 to do；作状语的主动动作**先于**谓语，才用 **having done**。"
+      "caution": "**before、after、without** 这类介词后接 **doing**，不接 to do；作状语的主动动作**先于**谓语，才用 **having done**。",
+      "teach": "先问哪个动作在先；板书时间轴；卡在介词后误填 to do"
     }
   ],
   "star": {
@@ -329,32 +333,38 @@
         {
           "paper": "paper-2024-i",
           "no": 58,
-          "exp": "已有谓语 **open**，空后是“给里面的植物阳光” → 表目的 → **to give**。"
+          "exp": "已有谓语 **open**，空后是“给里面的植物阳光” → 表目的 → **to give**。",
+          "tag": "to do · 目的"
         },
         {
           "paper": "paper-2021-ii",
           "no": 57,
-          "exp": "主句谓语 **eat**，逗号后没有连词；动物自己“以为” → 主动伴随 → **thinking**。"
+          "exp": "主句谓语 **eat**，逗号后没有连词；动物自己“以为” → 主动伴随 → **thinking**。",
+          "tag": "doing · 伴随"
         },
         {
           "paper": "paper-2021-yi",
           "no": 67,
-          "exp": "空前是介词 **of** → 介词后接动名词 → **visiting**。"
+          "exp": "空前是介词 **of** → 介词后接动名词 → **visiting**。",
+          "tag": "介词后 · doing"
         },
         {
           "paper": "paper-2021-jia",
           "no": 63,
-          "exp": "**It is possible ___**，It 是形式主语 → 真主语用不定式 → **to walk**。"
+          "exp": "**It is possible ___**，It 是形式主语 → 真主语用不定式 → **to walk**。",
+          "tag": "to do · 真主语"
         },
         {
           "paper": "paper-zj-2021-jun",
           "no": 63,
-          "exp": "已有谓语 **came over**，过来是**为了**种花 → 表目的 → **to plant**。"
+          "exp": "已有谓语 **came over**，过来是**为了**种花 → 表目的 → **to plant**。",
+          "tag": "to do · 目的"
         },
         {
           "paper": "paper-2023-jia",
           "no": 66,
-          "exp": "空修饰 **a serious message**，信息是**被**打算给大家的 → 过去分词作后置定语。"
+          "exp": "空修饰 **a serious message**，信息是**被**打算给大家的 → 过去分词作后置定语。",
+          "tag": "done · 定语"
         }
       ]
     },
@@ -364,42 +374,50 @@
         {
           "paper": "paper-2022-ii",
           "no": 59,
-          "exp": "已有谓语 **climbed up**，爬上去是**为了**看他们 → 表目的 → **to see**。"
+          "exp": "已有谓语 **climbed up**，爬上去是**为了**看他们 → 表目的 → **to see**。",
+          "tag": "to do · 目的"
         },
         {
           "paper": "paper-2023-i",
           "no": 61,
-          "exp": "**allow sb. to do**；包子是**被**夹出蒸笼的 → 不定式的被动 → **to be lifted**。"
+          "exp": "**allow sb. to do**；包子是**被**夹出蒸笼的 → 不定式的被动 → **to be lifted**。",
+          "tag": "to be done"
         },
         {
           "paper": "paper-2024-ii",
           "no": 60,
-          "exp": "谓语是 **was built**；凉亭是**被**《牡丹亭》启发的 → 过去分词作定语 → **inspired**。"
+          "exp": "谓语是 **was built**；凉亭是**被**《牡丹亭》启发的 → 过去分词作定语 → **inspired**。",
+          "tag": "done · 定语"
         },
         {
           "paper": "paper-2026-i",
           "no": 56,
-          "exp": "**It is common for them ___**，真主语用不定式；活动是**被**举办的 → **to be held**。"
+          "exp": "**It is common for them ___**，真主语用不定式；活动是**被**举办的 → **to be held**。",
+          "tag": "to be done"
         },
         {
           "paper": "paper-zj-2021-jan",
           "no": 64,
-          "exp": "空修饰 **people**，人自己居住 → 现在分词作后置定语 → **living**。"
+          "exp": "空修饰 **people**，人自己居住 → 现在分词作后置定语 → **living**。",
+          "tag": "doing · 定语"
         },
         {
           "paper": "paper-2024-i",
           "no": 59,
-          "exp": "**stays** 是系动词，空作表语；结构“关着”是状态 → 过去分词 → **closed**。"
+          "exp": "**stays** 是系动词，空作表语；结构“关着”是状态 → 过去分词 → **closed**。",
+          "tag": "done · 表语"
         },
         {
           "paper": "paper-2023-i",
           "no": 59,
-          "exp": "空修饰 home，家乡是**被**公认的 → 过去分词作前置定语。"
+          "exp": "空修饰 home，家乡是**被**公认的 → 过去分词作前置定语。",
+          "tag": "done · 定语"
         },
         {
           "paper": "paper-2024-ii",
           "no": 64,
-          "exp": "主句是 **Edmondson said**，他自己回忆、和说话同时 → 现在分词作状语，句首大写。"
+          "exp": "主句是 **Edmondson said**，他自己回忆、和说话同时 → 现在分词作状语，句首大写。",
+          "tag": "doing · 句首状语"
         }
       ]
     }

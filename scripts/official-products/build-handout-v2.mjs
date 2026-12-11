@@ -26,9 +26,13 @@ const large = profile === 'large'
 const HANDOUT_V2 = HANDOUT_V2_PROFILES[profile]
 // --recipe <名字>：用 samples/handout-<名字>-v2.json（默认 nonfinite，非谓语）；别的专题的输出文件名带专题名
 const recipeAt = args.findIndex((a) => a === '--recipe' || a.startsWith('--recipe='))
+// --edition teacher：老师版（和学生版逐页相同，只加讲法提示、空位答案、考点短标）；先排学生版量位置，再排老师版逐块对比
+const editionAt = args.findIndex((a) => a === '--edition' || a.startsWith('--edition='))
+const edition = editionAt < 0 ? 'student' : (args[editionAt].split('=')[1] || args[editionAt + 1])
+const teacher = edition === 'teacher'
 const recipeName = recipeAt < 0 ? 'nonfinite' : (args[recipeAt].split('=')[1] || args[recipeAt + 1])
-const prefix = ['handout-v2', recipeName === 'nonfinite' ? '' : recipeName, profile === 'standard' ? '' : profile].filter(Boolean).join('-')
-const optionValues = new Set([profileAt, recipeAt].filter((i) => i >= 0 && !args[i].includes('=')).map((i) => i + 1))
+const prefix = ['handout-v2', recipeName === 'nonfinite' ? '' : recipeName, profile === 'standard' ? '' : profile, teacher ? 'teacher' : ''].filter(Boolean).join('-')
+const optionValues = new Set([profileAt, recipeAt, editionAt].filter((i) => i >= 0 && !args[i].includes('=')).map((i) => i + 1))
 const out = path.resolve(args.find((a, i) => !a.startsWith('--') && !optionValues.has(i)) || path.join(root, `tmp/official-products/${prefix}`))
 mkdirSync(path.join(out, 'html'), { recursive: true })
 const fontBase = pathToFileURL(path.join(root, 'app/public/fonts/paper')).href + '/'
@@ -43,9 +47,10 @@ const recipe = JSON.parse(readFileSync(path.join(root, `scripts/official-product
 const bank = createBank(paperAssetsDir)
 const stats = bank.facetStats(recipe.facet, paperIds)
 const base = { recipe, bank, stats, edition: 'student', fontBase, sansBase, interBase }
+if (teacher && profile !== 'standard') throw new Error('老师版目前只出标准尺寸')
 const docs = {
   // 大字版的 data-std（标准版页码）要等标准版在浏览器里分页后才知道，先排一次只用来查构件登记，后面重排
-  student: renderHandoutV2Html({ ...base, profile }),
+  student: renderHandoutV2Html({ ...base, profile, edition }),
   // Owner 12-11 定用雾薄荷色板；参考件原色板的对照只在加 --compare 时出
   ...(compare ? { 'study-reference-palette': renderHandoutV2Html({ ...base, palette: 'reference', only: ['study'] }) } : {}),
 }
@@ -90,7 +95,7 @@ function measure(spec) {
   const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
   const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (alpha(s.backgroundColor) > 0) return hex(s.backgroundColor) } return '#FFFFFF' }
   const fails = { fontSize: [], grid: [], width: [], outside: [], color: [], border: [], limits: [], fill: [], sources: [], answers: [], align: [], lineChars: [], contrast: [], labels: [], real: [],
-    weight: [], textContrast: [], sideBySide: [], folio: [], unsplit: [], leading: [] }
+    weight: [], textContrast: [], sideBySide: [], folio: [], unsplit: [], leading: [], teacherOverlap: [] }
   const isLarge = spec.profile === 'large'
   const limitsWaived = []
   const ink = spec.palette.ink.toUpperCase()
@@ -168,7 +173,8 @@ function measure(spec) {
         if (w < spec.borderPt[0] * pxPerPt - 0.1 || w > spec.borderPt[1] * pxPerPt + 0.1) fails.border.push(`${where} ${label(el)} ${side} ${(w / pxPerPt).toFixed(2)}pt`)
       }
       // 11 左对齐、不断词
-      if (!['start', 'left', '-webkit-left'].includes(s.textAlign) || s.hyphens === 'auto') fails.align.push(`${where} ${label(el)} ${s.textAlign} ${s.hyphens}`)
+      // 老师版空位答案按 Fable 说明居中在横线上
+      if ((!['start', 'left', '-webkit-left'].includes(s.textAlign) && !el.classList.contains('h2-blank-key')) || s.hyphens === 'auto') fails.align.push(`${where} ${label(el)} ${s.textAlign} ${s.hyphens}`)
     }
     // 3 块宽：出血的易错提醒和子卡里的图解除外
     // 大字版：套在别的块里的块（对比卡组里的两张卡）不单算
@@ -198,7 +204,30 @@ function measure(spec) {
     // 10 出处；练习页零答案
     for (const q of page.querySelectorAll('.h2-example, .h2-q, .h2-ccard')) if (!q.querySelector('.h2-src')?.textContent.trim()) fails.sources.push(`${where} ${label(q)}`)
     for (const s of page.querySelectorAll('.h2-src')) { const tops = new Set([...s.getClientRects()].map((x) => Math.round(x.top))); if (tops.size > 1) fails.sources.push(`${where} 出处断开「${s.textContent}」`) }
-    if (flow === 'practice' && page.querySelector('[data-answer], .answer-fill')) fails.answers.push(`${where} 练习页出现答案`)
+    if (!spec.teacher && flow === 'practice' && page.querySelector('[data-answer], .answer-fill, .h2-blank-key')) fails.answers.push(`${where} 练习页出现答案`)
+    if (spec.teacher) {
+      // 老师版新增文字不压到别的构件：答案在空位宽度内；考点短标在版心里、不碰出处文字；讲法提示在顶签右边、版心上方
+      for (const key of page.querySelectorAll('.h2-blank-key')) {
+        const k = key.getBoundingClientRect(); const b = key.parentElement.getBoundingClientRect()
+        const rg = document.createRange(); rg.selectNodeContents(key); const t = rg.getBoundingClientRect()
+        if (t.width > b.width + 0.5) fails.teacherOverlap.push(`${where} 空位答案「${key.textContent}」宽 ${mm(t.width).toFixed(1)} mm 超过空位 ${mm(b.width).toFixed(1)} mm`)
+        if (k.bottom > b.bottom + 0.5) fails.teacherOverlap.push(`${where} 空位答案「${key.textContent}」压到横线下`)
+      }
+      for (const tag of page.querySelectorAll('.h2-qtag')) {
+        const t = tag.getBoundingClientRect()
+        const rg = document.createRange(); rg.selectNodeContents(tag.parentElement.querySelector('.h2-src')); const src = rg.getBoundingClientRect()
+        if (t.right > box.right + 0.5) fails.teacherOverlap.push(`${where} 考点短标「${tag.textContent}」出了版心`)
+        if (t.left < src.right + 2 && t.top < src.bottom && t.bottom > src.top) fails.teacherOverlap.push(`${where} 考点短标「${tag.textContent}」碰到出处`)
+      }
+      const band = page.querySelector('.h2-teach')
+      if (!band) fails.teacherOverlap.push(`${where} 没有讲法提示带`)
+      else {
+        const t = band.getBoundingClientRect(); const tab = page.querySelector('.h2-tab').getBoundingClientRect()
+        const rg = document.createRange(); rg.selectNodeContents(band); const txt = rg.getBoundingClientRect()
+        if (txt.bottom > box.top + 0.5) fails.teacherOverlap.push(`${where} 讲法提示压进版心 ${mm(txt.bottom - box.top).toFixed(1)} mm`)
+        if (t.left < tab.right - 0.5 || txt.right > box.right + 0.5) fails.teacherOverlap.push(`${where} 讲法提示出了顶签右边到版心右缘的范围`)
+      }
+    }
     // 16 同一段里行距相等：取和段落同字号的字，每行的字底取最大，相邻两行的距离要等于行高（±0.5 px）
     for (const el of page.querySelectorAll('.h2-qstem, .h2-example-stem, .h2-ccard-stem, .h2-ans-body, .h2-example-ana')) {
       const fs = getComputedStyle(el).fontSize
@@ -322,8 +351,10 @@ function measure(spec) {
   const norm = (el) => el.textContent.replace(/\s+/gu, '')
   const content = Object.fromEntries([['条目', '.h2-entry'], ['例题', '.h2-example'], ['对比卡', '.h2-ccard'], ['练习题', '.h2-q'], ['答案', '.h2-ans-item'], ['考法归纳', '.h2-step'], ['易错提醒', '.h2-caution']]
     .map(([k, sel]) => [k, [...document.querySelectorAll(`.h2-page ${sel}`)].map(norm)]))
+  // 老师版对比用：每页每个块（data-block 和单元）的位置
+  const geometry = [...document.querySelectorAll('.h2-page')].map((p) => { const o = p.getBoundingClientRect(); return [...p.querySelectorAll('[data-block], .h2-unit, .h2-tab')].map((el) => { const r = el.getBoundingClientRect(); return { name: el.dataset.block || el.className.split(' ')[1] || el.className, x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height } }) })
   const stdPages = Object.fromEntries([...document.querySelectorAll('.h2-page')].flatMap((p, i) => [...p.querySelectorAll('.h2-unit[data-uid]')].map((u) => [u.dataset.uid, i + 1])))
-  return { pages: pageReport, fails, fonts, totals, realRefs, splits, xHeightMm, counts, content, stdPages, limitsWaived, contentBox: [...document.querySelectorAll('.h2-body')].map((b) => { const r = b.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height } }) }
+  return { pages: pageReport, fails, fonts, totals, realRefs, splits, xHeightMm, counts, content, stdPages, limitsWaived, geometry, contentBox: [...document.querySelectorAll('.h2-body')].map((b) => { const r = b.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height } }) }
 }
 
 // 浅底面积：截图里令牌浅底的像素占版心的比例
@@ -344,6 +375,16 @@ try {
   const page = await browser.newPage({ viewport: { width: 794, height: 1123 } })
   // 大字版：先在浏览器里排标准版，记下每个单元落在第几页、各类内容的文字（L8 对账用），再带着页码重排大字版
   let standardRef = null
+  let studentRef = null
+  if (teacher) {
+    const file = path.join(out, 'html', 'handout-v2-student-ref.html')
+    writeFileSync(file, renderHandoutV2Html(base).html)
+    await page.goto(pathToFileURL(file).href)
+    await page.emulateMedia({ media: 'print' })
+    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(() => window.paginate())
+    studentRef = await page.evaluate(measure, { ...HANDOUT_V2, palette: HANDOUT_V2_PALETTES.mist })
+  }
   if (large) {
     const file = path.join(out, 'html', 'handout-v2-standard-ref.html')
     writeFileSync(file, renderHandoutV2Html(base).html)
@@ -356,15 +397,26 @@ try {
   }
   for (const [name, { html }] of Object.entries(docs)) {
     const palette = name === 'student' ? 'mist' : 'reference'
-    const file = path.join(out, 'html', `${prefix}-${name}.html`)
+    const file = path.join(out, 'html', `${prefix}${teacher ? "" : `-${name}`}.html`)
     writeFileSync(file, html)
     await page.goto(pathToFileURL(file).href)
     await page.emulateMedia({ media: 'print' })
     await page.evaluate(() => document.fonts.ready)
     await page.evaluate(() => window.paginate())
-    const m = await page.evaluate(measure, { ...HANDOUT_V2, palette: HANDOUT_V2_PALETTES[palette] })
+    const m = await page.evaluate(measure, { ...HANDOUT_V2, palette: HANDOUT_V2_PALETTES[palette], teacher })
+    if (teacher && name === 'student') {
+      // 和学生版同块同位置（坐标差 ≤ 0.5 px）、页数相同
+      const diffs = []
+      if (m.geometry.length !== studentRef.geometry.length) diffs.push(`页数 老师 ${m.geometry.length} / 学生 ${studentRef.geometry.length}`)
+      m.geometry.forEach((blocks, pi) => {
+        const ref = studentRef.geometry[pi] || []
+        if (blocks.length !== ref.length) diffs.push(`第 ${pi + 1} 页块数 老师 ${blocks.length} / 学生 ${ref.length}`)
+        blocks.forEach((b, i) => { const r = ref[i]; if (r && (r.name !== b.name || ['x', 'y', 'w', 'h'].some((k) => Math.abs(b[k] - r[k]) > 0.5))) diffs.push(`第 ${pi + 1} 页 ${b.name} 偏了（x ${(b.x - r.x).toFixed(1)} y ${(b.y - r.y).toFixed(1)} w ${(b.w - r.w).toFixed(1)} h ${(b.h - r.h).toFixed(1)} px）`) })
+      })
+      report.teacherVsStudent = { pages: { teacher: m.geometry.length, student: studentRef.geometry.length }, blocksCompared: m.geometry.flat().length, diffs }
+    }
     const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true })
-    const pdfFile = path.join(out, `${prefix}-${name}.pdf`)
+    const pdfFile = path.join(out, `${prefix}${teacher ? "" : `-${name}`}.pdf`)
     writeFileSync(pdfFile, pdf)
     const shot = path.join(out, `.shot-${name}.png`)
     await page.screenshot({ path: shot, fullPage: true })
@@ -379,9 +431,9 @@ try {
       execFileSync('pdftoppm', ['-r', '60', '-png', pdfFile, path.join(tmp, 'p')])
       const pngs = readdirSync(tmp).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(tmp, f))
       const cols = profile === 'standard' ? 4 : 5
-      execFileSync('montage', [...pngs, '-tile', `${Math.min(pngs.length, cols)}x`, '-geometry', '+12+12', '-background', '#d9d9d2', '-bordercolor', '#b8b8b0', '-border', '1', path.join(out, `${prefix}-student-overview.png`)])
+      execFileSync('montage', [...pngs, '-tile', `${Math.min(pngs.length, cols)}x`, '-geometry', '+12+12', '-background', '#d9d9d2', '-bordercolor', '#b8b8b0', '-border', '1', path.join(out, `${prefix}${teacher ? "" : "-student"}-overview.png`)])
       execFileSync('montage', [...pngs, '-tile', `${Math.min(pngs.length, cols)}x`, '-geometry', '+12+12', '-background', '#ffffff', '-bordercolor', '#999999', '-border', '1', path.join(tmp, 'all.png')])
-      execFileSync('magick', [path.join(tmp, 'all.png'), '-colorspace', 'Gray', path.join(out, `${prefix}-student-grayscale.png`)])
+      execFileSync('magick', [path.join(tmp, 'all.png'), '-colorspace', 'Gray', path.join(out, `${prefix}${teacher ? "" : "-student"}-grayscale.png`)])
     }
     execFileSync('pdftoppm', ['-r', '100', '-f', '2', '-l', '2', '-png', '-singlefile', pdfFile, path.join(out, `.front-${name}`)])
     rmSync(tmp, { recursive: true, force: true })
@@ -391,7 +443,7 @@ try {
   for (const n of Object.keys(docs)) rmSync(path.join(out, `.front-${n}.png`), { force: true })
 
   // 手机：学生版，每条流的开头各截一张，外加讲解中段（大字版不出：手机看屏幕版）
-  if (profile !== 'standard') report.phone = null
+  if (profile !== 'standard' || teacher) report.phone = null
   else {
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
   const screen = await phone.newPage()
@@ -434,8 +486,16 @@ const rules = {
   '16 同一段里行距相等': e.fails.leading,
   ...(large ? {} : { '17 空格和括号提示词不拆行': e.fails.unsplit }),
   '14 易错提醒 ≤ 3、对比卡 ≤ 2': [...(e.totals.cautions > 3 ? [`易错提醒 ${e.totals.cautions} 条`] : []), ...(e.totals.contrasts > 2 ? [`对比卡 ${e.totals.contrasts} 组`] : [])],
-  '15 手机不横向溢出': profile !== 'standard' ? [] : report.phone.width > 390 ? [`页面宽 ${report.phone.width}px`] : [],
+  '15 手机不横向溢出': profile !== 'standard' || teacher ? [] : report.phone.width > 390 ? [`页面宽 ${report.phone.width}px`] : [],
   字体: e.fonts.filter(([, ok]) => !ok).map(([f]) => `没加载 ${f}`),
+}
+if (teacher) {
+  delete rules['15 手机不横向溢出']
+  Object.assign(rules, {
+    'T1 老师版和学生版同块同位置、页数相同（新增三样除外）': report.teacherVsStudent.diffs,
+    'T2 新增文字不压到别的构件': e.fails.teacherOverlap,
+    'T3 讲法提示不超过两行': e.fails.limits.filter((f) => f.includes('h2-teach')),
+  })
 }
 if (large) {
   delete rules['15 手机不横向溢出']

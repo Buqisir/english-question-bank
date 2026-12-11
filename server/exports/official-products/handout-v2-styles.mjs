@@ -387,6 +387,20 @@ b, strong { font-weight: 700; }
 
 .h2-star b { color: var(--term); }
 
+/* ---- 老师版：只加不改分页的三样 ---- */
+/* 顶签同一条带里，顶签右边到版心右缘：「老师版」和本页讲法提示，9pt muted，最多两行 */
+.h2--teacher .h2-tabs { width: 170mm; }
+.h2-teach { flex: 1 1 auto; min-width: 0; padding-top: calc(7 * var(--g)); color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
+.h2-teach b { margin-right: 2mm; font-weight: 700; }
+.h2-teach span + span::before { margin: 0 2mm; content: '·'; }
+.h2--teacher .h2-tab { flex: none; }
+/* 练习空位里的答案：石板墨 Termes Bold，和题干同字号，居中压在横线上方 */
+.h2--teacher .practice-blank { position: relative; }
+.h2-blank-key { position: absolute; right: 0; bottom: 0; left: 0; color: var(--answer); font-family: var(--corpus); font-weight: 700; line-height: calc(5 * var(--g)); text-align: center; white-space: nowrap; }
+/* 出处行右端的考点短标：9pt mint-deep */
+.h2--teacher .h2-qbody { position: relative; }
+.h2-qtag { position: absolute; top: var(--g); right: 0; color: var(--deep); font: 700 9pt/13.75pt var(--zh); }
+
 /* ---- 练习：题组标、左悬挂题号、题前独行出处、题干 11.5 / 19.25 ---- */
 .h2-gbar { display: flex; align-items: center; gap: 3mm; margin-bottom: var(--g); }
 

@@ -153,6 +153,22 @@ window.paginate = function () {
       }
     }
   }
+  // 老师版：顶签右侧印「老师版」和本页各知识组的讲法提示（9pt，最多两行）
+  if (document.documentElement.classList.contains('h2--teacher') && !narrow) {
+    // 一组的提示印在它开头那页；整页都是上一页接过来的组，才再印一次那组的
+    const shown = new Set()
+    for (const page of root.querySelectorAll('.h2-page')) {
+      const all = [...new Set([...page.querySelectorAll('.h2-unit[data-teach]')].map((u) => u.dataset.teach))]
+      const fresh = all.filter((h) => !shown.has(h))
+      const hints = fresh.length ? fresh : all
+      for (const h of all) shown.add(h)
+      const band = document.createElement('p')
+      band.className = 'h2-teach'
+      band.dataset.limitLines = '2'
+      band.innerHTML = '<b>老师版</b>' + hints.map((h) => '<span>' + h.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>').join('')
+      page.querySelector('.h2-tabs').append(band)
+    }
+  }
   // 大字版页尾：「大字版 第 n 页，共 N 页 · 对应标准版第 m 页」（m 由标准版分页记下，跟着单元走）
   if (large && !narrow) {
     const pages = [...root.querySelectorAll('.h2-page')]
@@ -233,7 +249,17 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
     }
     return `<li class="h2-entry"><p class="h2-entry-skel"${lim(0, 1)}><span class="h2-mark h2-mark--std">常见</span>${inline(e.skel)}</p></li>`
   }
-  const groups = recipe.groups.map((group) => {
+  // 老师版（规划线程 12-11）：和学生版逐页相同，只加三样不改分页的东西——顶签右侧讲法提示、练习空位里的答案、出处行右端的考点短标
+  const teacher = edition === 'teacher'
+  if (teacher) {
+    for (const [i, g] of recipe.groups.entries()) {
+      const han = (String(g.teach || '').match(/\p{Script=Han}/gu) || []).length
+      if (!g.teach) throw new Error(`老师版缺第 ${i + 1} 组讲法提示 teach`)
+      if (han > 30) throw new Error(`第 ${i + 1} 组讲法提示 ${han} 个汉字 > 30`)
+    }
+    for (const r of recipe.practice.flatMap((g) => g.items)) if (!r.tag) throw new Error(`老师版缺练习考点短标 tag：${r.paper} ${r.no}`)
+  }
+  const groups = recipe.groups.map((group, gi) => {
     const entriesHtml = (card) => (card.entries?.length ? `<ul class="h2-entries">${card.entries.map(entry).join('')}</ul>` : '')
     const subcard = (card) => `<div class="h2-subcard${card.table ? ' h2-subcard--wide' : ''}"><p class="h2-subcard-label"${lim(card.table ? 0 : 14, 1)}>${inline(card.label)}</p>${card.diagram ? timeline(large ? { W: 571.8, k: 16 / 9 } : {}) : card.table ? decisionTable(card.table) + entriesHtml(card) : entriesHtml(card)}</div>`
     const tabHtml = inline(group.title.replace(/^(to do|doing|done|having done)/u, '<en>$1</en>'))
@@ -262,7 +288,8 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
       }
       units.push(unit('contrast', `<div class="h2-contrast"${large ? ' data-block="对比卡组"' : ''}>${card(group.contrast.a, '对比 A')}${card(group.contrast.b, '对比 B')}</div>${caution(group.contrast.caution)}`))
     }
-    return units.join('')
+    // 知识组的单元带组号；老师版再带讲法提示，分页后印到这一页顶签右侧
+    return units.map((u) => u.replace('<div class="h2-unit', `<div data-group="${gi + 1}"${teacher ? ` data-teach="${escapeHtml(group.teach)}"` : ''} class="h2-unit`)).join('')
   })
   // 考法归纳：标题行 + 四步 2×2；每格规则 ≤ 24 个汉字（只数汉字，英文词不算）
   for (const s of recipe.star.steps) {
@@ -281,7 +308,11 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
       const it = item(ref)
       qNo += 1
       answers.push({ no: qNo, answer: it.answer, exp: ref.exp, ref })
-      return unit('q', `<div class="h2-q" data-block="练习题"><span class="h2-qno" data-label>${qNo}</span><div class="h2-qbody">${src(it)}<p class="h2-qstem" lang="en">${withBlankTier(stripBullet(bank.sentenceHtml(it, { mode: 'blank' })), it.answer)}</p></div></div>`)
+      let stem = withBlankTier(stripBullet(bank.sentenceHtml(it, { mode: 'blank' })), it.answer)
+      // 老师版：答案压在空位横线上方（一空两答只印第一个），出处行右端印考点短标；都绝对定位，不改分页
+      if (teacher) stem = stem.replace(/(<span class="practice-blank[^"]*">)(<\/span>)/u, `$1<span class="h2-blank-key" lang="en">${escapeHtml(it.corpusAnswer)}</span>$2`)
+      const tag = teacher ? `<span class="h2-qtag" data-label>${escapeHtml(ref.tag)}</span>` : ''
+      return unit('q', `<div class="h2-q" data-block="练习题"><span class="h2-qno" data-label>${qNo}</span><div class="h2-qbody">${src(it)}${tag}<p class="h2-qstem" lang="en">${stem}</p></div></div>`)
     })
     answerSections.push({ label: group.label, answers })
     const bar = `<div class="h2-gbar" data-block="题组标"><span class="h2-gpill" data-label>${escapeHtml(group.label)}</span><span class="h2-gline"></span></div>`
