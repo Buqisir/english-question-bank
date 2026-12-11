@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS occurrence (
   group_type TEXT NOT NULL, ordinal INTEGER NOT NULL, sentence INTEGER NOT NULL, sentence_start INTEGER NOT NULL,
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, surface TEXT NOT NULL, entry_id TEXT NOT NULL,
   sense_id TEXT, sense_source TEXT, role TEXT NOT NULL, ambiguous INTEGER NOT NULL DEFAULT 0,
-  candidate_group INTEGER, parts_json TEXT);
+  candidate_group INTEGER, parts_json TEXT, rep_public INTEGER NOT NULL DEFAULT 1, rep_all INTEGER NOT NULL DEFAULT 1);
 CREATE INDEX IF NOT EXISTS occurrence_entry ON occurrence (entry_id, paper_id);
 CREATE INDEX IF NOT EXISTS occurrence_paper ON occurrence (paper_id, ordinal, sentence, start_cp);
 CREATE INDEX IF NOT EXISTS occurrence_pending ON occurrence (sense_id, entry_id);
@@ -133,6 +133,16 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       db.prepare("INSERT INTO meta (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_INDEX_SCHEMA)
       const schema = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()
       if (schema.value !== OTTER_INDEX_SCHEMA) throw new Error(`otter.sqlite schema ${schema.value} is not ${OTTER_INDEX_SCHEMA}`)
+      // Added columns (same schema version): the representative flags of the same-text dedupe, filled by the
+      // stats recompute that OTTER_STATS_VERSION triggers. Read-only connections open after this writer.
+      const columns = new Set(db.prepare('PRAGMA table_info(occurrence)').all().map(column => column.name))
+      for (const column of ['rep_public', 'rep_all']) {
+        if (!columns.has(column)) db.exec(`ALTER TABLE occurrence ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 1`)
+      }
+      db.exec(`CREATE INDEX IF NOT EXISTS occurrence_rep_public ON occurrence (entry_id, rep_public, paper_id);
+        CREATE INDEX IF NOT EXISTS occurrence_rep_all ON occurrence (entry_id, rep_all, paper_id);
+        CREATE INDEX IF NOT EXISTS block_hash ON block (block_hash);
+        CREATE INDEX IF NOT EXISTS occurrence_block ON occurrence (paper_id, block_key, sentence);`)
     }
   } catch (error) {
     try { db?.close() } catch { /* already reported */ }
@@ -164,27 +174,37 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   function recomputeStats(entryIds) {
     const ids = [...new Set(entryIds)].filter(Boolean)
     const fromYear = recentFrom()
-    const rowsFor = q(`SELECT o.entry_id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp,
-        ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year, p.visibility
+    const rowsFor = q(`SELECT o.id, o.entry_id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
+        o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year, p.visibility
       FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-      WHERE o.entry_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'
+      WHERE o.entry_id = ?
       ORDER BY ${REPRESENTATIVE_ORDER}`)
+    const setFlags = q('UPDATE occurrence SET rep_public = ?, rep_all = ? WHERE id = ?')
     const write = () => {
       for (const entryId of ids) {
         const totals = { public: blankStat(), all: blankStat() }
         const seen = { public: new Set(), all: new Set() }
         // Rows come best representative first: the same text at the same place counts once per audience,
-        // while every paper it appears in still counts towards papers.
-        for (const row of rowsFor.iterate(entryId)) {
+        // while every paper it appears in still counts towards papers. The representative of each audience is
+        // flagged on the row (rep_public, rep_all) so lists read it instead of working it out per request.
+        const flags = []
+        for (const row of rowsFor.all(entryId)) {
           const key = JSON.stringify([row.dedupe_key, row.sentence, row.start_cp, row.end_cp])
+          const rep = { public: 0, all: 0 }
           for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
-            totals[audience].papers.add(row.paper_id)
             if (seen[audience].has(key)) continue
             seen[audience].add(key)
-            addToStat(totals[audience], row, fromYear)
+            rep[audience] = 1
+          }
+          if (rep.public !== row.rep_public || rep.all !== row.rep_all) flags.push([rep.public, rep.all, row.id])
+          if (row.ambiguous || row.role === 'answer') continue
+          for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
+            totals[audience].papers.add(row.paper_id)
+            if (rep[audience]) addToStat(totals[audience], row, fromYear)
           }
         }
+        for (const flag of flags) setFlags.run(...flag)
         q('DELETE FROM stat_dirty WHERE entry_id = ?').run(entryId)
         q('DELETE FROM entry_stat WHERE entry_id = ?').run(entryId)
         q('DELETE FROM sense_stat WHERE entry_id = ?').run(entryId)
@@ -497,12 +517,19 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     return { where: where.join(' AND '), params }
   }
 
+  // Correlated next_start is only worth computing for the rows a page returns, so callers pick ids first.
   const occurrenceSelect = `SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct,
       b.block_hash, b.source_sentence_id, b.source_text_sha, b.text AS block_text, p.version_name, p.title, p.short_title, p.tier, p.year, p.visibility,
       (SELECT MIN(n.sentence_start) FROM occurrence n WHERE n.paper_id = o.paper_id AND n.block_key = o.block_key
         AND n.sentence > o.sentence) AS next_start
     FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
     JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key`
+  const byId = q(`${occurrenceSelect} WHERE o.id = ?`)
+  const rowsById = ids => ids.map(id => byId.get(id)).filter(Boolean)
+  const inOrder = (ids, rows) => {
+    const byId = new Map(rows.map(row => [row.id, row]))
+    return ids.map(id => byId.get(id)).filter(Boolean)
+  }
 
   function withSentence(row, viewer) {
     return {
@@ -513,81 +540,94 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     }
   }
 
-  // The same text at the same place in several papers is listed once, at its representative (chosen
-  // among the papers this viewer can see, before any tier or year filter); alsoIn names the others.
-  function withRep(entryId, viewer) {
-    const base = entryFilters(entryId, { viewer })
-    const sql = `WITH rep AS (SELECT id, rn, also FROM (SELECT o.id,
-        ROW_NUMBER() OVER (PARTITION BY ${DEDUPE_KEY}, o.sentence, o.start_cp, o.end_cp ORDER BY ${REPRESENTATIVE_ORDER}) AS rn,
-        json_group_array(json_object('paperId', o.paper_id, 'shortTitle', p.short_title)) OVER (
-          PARTITION BY ${DEDUPE_KEY}, o.sentence, o.start_cp, o.end_cp) AS also
-      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
-      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE ${base.where}) WHERE rn = 1)`
-    return { sql, params: base.params }
-  }
-  const alsoIn = (row) => JSON.parse(row.also ?? '[]').filter(item => item.paperId !== row.paper_id)
-    .filter((item, at, list) => list.findIndex(other => other.paperId === item.paperId) === at)
+  // The same text at the same place in several papers is listed once, at its representative: the stats
+  // recompute flags it per audience (rep_public, rep_all), chosen before any tier or year filter. alsoIn names
+  // the other papers this viewer can see, looked up only for the rows returned.
+  const repSql = viewer => viewer?.staff ? 'o.rep_all = 1' : 'o.rep_public = 1'
+  const copiesOf = (row, viewer) => q(`SELECT DISTINCT p.paper_id AS paperId, p.short_title AS shortTitle
+      FROM block b JOIN occurrence o ON o.paper_id = b.paper_id AND o.block_key = b.block_key
+      JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+      WHERE b.block_hash = ? AND +o.entry_id = ? AND o.sentence = ? AND o.start_cp = ? AND o.end_cp = ?
+        AND o.paper_id <> ? AND ${visibleSql(viewer)} ORDER BY p.paper_id`)
+    .all(row.block_hash, row.entry_id, row.sentence, row.start_cp, row.end_cp, row.paper_id)
+  const alsoIn = (row, viewer) => row.block_kind !== 'answer' && [...row.block_text].length >= OTTER_DEDUPE_MIN_CHARS
+    ? copiesOf(row, viewer).map(item => ({ ...item })) : []
 
   function listEntryOccurrences(entryId, options = {}) {
     const { viewer, cursor, limit } = options
-    const { where, params } = entryFilters(entryId, options)
-    const rep = withRep(entryId, viewer)
+    const filtered = entryFilters(entryId, options)
+    const where = `${filtered.where} AND ${repSql(viewer)}`
+    const params = filtered.params
     const size = pageSize(limit)
     const offset = decodeCursor(cursor)
-    const total = q(`${rep.sql} SELECT COUNT(*) AS n FROM occurrence o JOIN rep r ON r.id = o.id
-      JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${where}`).get(...rep.params, ...params).n
-    const items = q(`${rep.sql} ${occurrenceSelect.replace('SELECT o.*,', 'SELECT o.*, r.also,')} JOIN rep r ON r.id = o.id WHERE ${where}
-      ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
-        o.sentence, o.start_cp LIMIT ? OFFSET ?`).all(...rep.params, ...params, size, offset)
-      .map(row => ({ ...withSentence(row, viewer), alsoIn: alsoIn(row) }))
+    // One scan groups by all five facet columns at once (facets skip ambiguous rows); the few combinations are
+    // summed per facet here, and give the total too when no filter narrows the list.
     const base = entryFilters(entryId, { viewer })
-    // One statement for all facets, so the representative CTE is materialized once.
-    const columns = { tier: 'p.tier', years: 'p.year', groupTypes: 'o.group_type', senses: 'o.sense_id', roles: 'o.role' }
-    const facets = Object.fromEntries(Object.keys(columns).map(name => [name, {}]))
-    const facetSql = Object.entries(columns).map(([name, column]) => `SELECT '${name}' AS f, ${column} AS k, COUNT(*) AS n
-      FROM occurrence o JOIN rep r ON r.id = o.id JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
-      WHERE ${base.where} AND o.ambiguous = 0 GROUP BY ${column}`).join(' UNION ALL ')
-    for (const row of q(`${rep.sql} ${facetSql}`).all(...rep.params, ...Object.keys(columns).flatMap(() => base.params))) {
-      if (row.k !== null) facets[row.f][row.k] = row.n
+    const combos = q(`SELECT p.tier AS tier, p.year AS years, o.group_type AS groupTypes, o.sense_id AS senses,
+        o.role AS roles, o.ambiguous AS ambiguous, COUNT(*) AS n FROM occurrence o JOIN paper_index p
+        ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${base.where} AND ${repSql(viewer)}
+      GROUP BY 1, 2, 3, 4, 5, 6`).all(...base.params)
+    const facets = { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }
+    for (const combo of combos) {
+      if (combo.ambiguous) continue
+      for (const name of Object.keys(facets)) {
+        const key = combo[name]
+        if (key !== null) facets[name][key] = (facets[name][key] ?? 0) + combo.n
+      }
     }
-    return {
-      total,
-      facets,
-      items,
-      nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null,
-    }
+    const total = filtered.where === base.where && filtered.params.length === base.params.length
+      ? combos.reduce((sum, combo) => sum + combo.n, 0)
+      : q(`SELECT COUNT(*) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      AND p.status = 'indexed' WHERE ${where}`).get(...params).n
+    const ids = q(`SELECT o.id FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+      WHERE ${where}
+      ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
+        o.sentence, o.start_cp LIMIT ? OFFSET ?`).all(...params, size, offset).map(row => row.id)
+    const items = inOrder(ids, rowsById(ids)).map(row => ({ ...withSentence(row, viewer), alsoIn: alsoIn(row, viewer) }))
+    return { total, facets, items, nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null }
   }
 
+  // One row per question group, counted in SQL; snippets and alsoIn only for the groups returned.
   function listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
-    const { where, params } = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
-    const rep = withRep(entryId, viewer)
-    const groups = new Map()
-    for (const row of q(`${rep.sql} ${occurrenceSelect.replace('SELECT o.*,', 'SELECT o.*, r.also,')} JOIN rep r ON r.id = o.id
-      WHERE ${where} AND o.ambiguous = 0
-      ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
-        o.sentence, o.start_cp`).iterate(...rep.params, ...params)) {
-      const key = JSON.stringify([row.paper_id, row.group_id])
-      const group = groups.get(key)
-      if (group) {
-        for (const item of alsoIn(row)) {
-          if (!group.alsoIn.some(other => other.paperId === item.paperId)) group.alsoIn.push(item)
-        }
-        group.hits++
-        if (group.snippetRole !== 'passage' && row.role === 'passage') {
-          group.snippet = sentenceFrom(row.block_text, row.sentence_start, row.next_start ?? undefined)
-          group.snippetRole = 'passage'
-        }
-        continue
+    const filtered = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
+    const where = `${filtered.where} AND ${repSql(viewer)} AND o.ambiguous = 0`
+    const from = `FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${where}`
+    // All groups come back (one row each, a few thousand at most for the commonest words): their count is the
+    // total, and only the first page gets snippets and alsoIn.
+    const allGroups = q(`SELECT o.paper_id, o.group_id, MIN(o.group_type) AS group_type, COUNT(*) AS hits,
+        MIN(p.tier) AS tier, MIN(p.year) AS year, MIN(p.visibility) AS visibility, MIN(p.title) AS title,
+        MIN(p.short_title) AS short_title ${from}
+      GROUP BY o.paper_id, o.group_id
+      ORDER BY CASE MIN(p.tier) WHEN 'gaokao' THEN 0 ELSE 1 END, MIN(p.year) IS NULL, MIN(p.year) DESC, o.paper_id,
+        MIN(o.ordinal)`).all(...filtered.params)
+    const total = allGroups.length
+    const groups = allGroups.slice(0, pageSize(limit, 100))
+    // Snippet: the group's first passage hit, else its first hit.
+    const firstOf = q(`SELECT o.id FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+      WHERE ${where} AND o.paper_id = ? AND o.group_id = ?
+      ORDER BY o.role <> 'passage', o.ordinal, o.sentence, o.start_cp LIMIT 1`)
+    // Other papers (that this viewer can see) holding the same long text at a place this group lists.
+    const copiesOfGroup = q(`SELECT DISTINCT p2.paper_id AS paperId, p2.short_title AS shortTitle
+      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      JOIN block b2 ON b2.block_hash = b.block_hash AND b2.paper_id <> b.paper_id
+      JOIN occurrence o2 ON o2.paper_id = b2.paper_id AND o2.block_key = b2.block_key AND +o2.entry_id = o.entry_id
+        AND o2.sentence = o.sentence AND o2.start_cp = o.start_cp AND o2.end_cp = o.end_cp
+      JOIN paper_index p2 ON p2.paper_id = o2.paper_id AND p2.status = 'indexed'
+      WHERE ${where} AND o.paper_id = ? AND o.group_id = ? AND b.block_kind <> 'answer'
+        AND length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} AND ${visibleSql(viewer, 'p2')}
+      ORDER BY p2.paper_id`)
+    const items = groups.map(group => {
+      const [first] = rowsById(firstOf.all(...filtered.params, group.paper_id, group.group_id).map(row => row.id))
+      const also = new Map(copiesOfGroup.all(...filtered.params, group.paper_id, group.group_id).map(item => [item.paperId, { ...item }]))
+      return {
+        paperId: group.paper_id, paperTitle: group.title, shortTitle: group.short_title, year: group.year ?? null,
+        tier: group.tier, groupId: group.group_id, groupType: group.group_type, hits: group.hits, visibility: group.visibility,
+        snippet: sentenceFrom(first.block_text, first.sentence_start, first.next_start ?? undefined),
+        alsoIn: [...also.values()].sort((a, b) => a.paperId.localeCompare(b.paperId)),
       }
-      groups.set(key, {
-        paperId: row.paper_id, paperTitle: row.title, shortTitle: row.short_title, year: row.year ?? null, tier: row.tier,
-        groupId: row.group_id, groupType: row.group_type, hits: 1, visibility: row.visibility,
-        snippet: sentenceFrom(row.block_text, row.sentence_start, row.next_start ?? undefined), snippetRole: row.role,
-        alsoIn: alsoIn(row),
-      })
-    }
-    const items = [...groups.values()].slice(0, pageSize(limit, 100)).map(({ snippetRole, ...item }) => item)
-    return { total: groups.size, items }
+    })
+    return { total, items }
   }
 
   function frequencyBoard({ viewer, sort = 'recent5', kind = null, entryIds = null, offset = 0, limit = 50 } = {}) {
@@ -644,10 +684,10 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 // （统计只数已定的行，读侧也要选同一个代表）。
 const REPRESENTATIVE_ORDER = `o.ambiguous, CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, CASE p.visibility WHEN 'public' THEN 0 ELSE 1 END,
   COALESCE(p.year, 9999), o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp`
-export const OTTER_STATS_VERSION = 'stats-3-block-dedupe-40'
+export const OTTER_STATS_VERSION = 'stats-4-dedupe-flags'
 // 原文不足这么多字符的块（完形、七选五的单词选项等）不参与去重，各卷各算：「当过几次完形选项」要数得对。
 export const OTTER_DEDUPE_MIN_CHARS = 40
-const DEDUPE_KEY = `CASE WHEN length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} THEN b.block_hash
+const DEDUPE_KEY = `CASE WHEN b.block_kind <> 'answer' AND length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} THEN b.block_hash
   ELSE o.paper_id || char(31) || o.block_key END`
 
 function blankStat() {
