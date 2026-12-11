@@ -74,6 +74,9 @@ index.entryStats(entryIds, { viewer })
 // 听力、阅读算一次；整卷重复发布算一份；模拟卷照搬真题原文的块不计入 mock）。papers（n/37 的 n）不去重，照实数卷。
 // 每组相同位置选一个代表，年份、题型、义项按代表算：真题先于模拟 → 公开先于软发布 → 年份早的 → paperId → 块。
 // public 和 all 两套统计各自只在看得到的卷里选代表（软发布代表不会让公开计数丢掉，也不会泄露）。
+// 已定的行先于歧义行选代表；是否标了义项不影响代表（代表未标而副本已标时，那个义项不进计数）。
+// 块哈希只看文本，短块也合并：多份卷里一模一样的题干（如 "Which of the following is the best title for the text?"）
+// 只算一次，同一份卷里重复的块也合并。
 
 index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
 // → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },

@@ -326,6 +326,18 @@ try {
   indexPaper(dedupe, paperFor('paper-gaokao-2025-p'), options)
   assert(dedupe.listEntryOccurrences('w:address', { viewer: { staff: true }, limit: 50 }).items
     .every(item => item.paperId === 'paper-gaokao-2025-p'), 'a public real exam is preferred over a staff one')
+  // A place still ambiguous in one paper and settled in its copy: counted and listed at the settled copy.
+  const raw = (paperId, tier) => ({ paperId, versionName: 'v1', publicationDigest: 'd', visibility: 'public', tier, year: 2024,
+    title: paperId, shortTitle: paperId, matcherVersion: 'm' })
+  const ambBlock = [{ blockKey: 'k1', ordinal: 0, groupId: 'g1', groupType: 'reading', blockKind: 'paragraph', locator: 'p1',
+    text: 'He left the bank.', blockHash: 'H-bank' }]
+  const ambRow = { blockKey: 'k1', sentence: 1, sentenceStart: 0, start: 12, end: 16, surface: 'bank', entryId: 'w:bank' }
+  dedupe.replacePaper(raw('paper-gaokao-amb', 'gaokao'), ambBlock, [{ ...ambRow, ambiguous: true }, { ...ambRow, entryId: 'w:bank2', ambiguous: true }])
+  dedupe.replacePaper(raw('paper-mock-amb', 'mock'), ambBlock, [{ ...ambRow, ambiguous: false }])
+  assert.equal(dedupe.entryStats(['w:bank'])['w:bank'].mock, 1)
+  const settledList = dedupe.listEntryOccurrences('w:bank', { tier: 'mock' })
+  assert.deepEqual([settledList.total, settledList.facets.tier], [1, { mock: 1 }], 'list and counts pick the same representative')
+  assert.equal(dedupe.listEntryPassages('w:bank').total, 1)
   dedupe.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
 

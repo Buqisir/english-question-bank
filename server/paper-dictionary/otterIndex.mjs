@@ -541,13 +541,18 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         o.sentence, o.start_cp LIMIT ? OFFSET ?`).all(...rep.params, ...params, size, offset)
       .map(row => ({ ...withSentence(row, viewer), alsoIn: alsoIn(row) }))
     const base = entryFilters(entryId, { viewer })
-    const facet = column => Object.fromEntries(q(`${rep.sql} SELECT ${column} AS k, COUNT(*) AS n FROM occurrence o JOIN rep r ON r.id = o.id
-      JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${base.where} AND o.ambiguous = 0
-      GROUP BY ${column}`).all(...rep.params, ...base.params).filter(row => row.k !== null).map(row => [row.k, row.n]))
+    // One statement for all facets, so the representative CTE is materialized once.
+    const columns = { tier: 'p.tier', years: 'p.year', groupTypes: 'o.group_type', senses: 'o.sense_id', roles: 'o.role' }
+    const facets = Object.fromEntries(Object.keys(columns).map(name => [name, {}]))
+    const facetSql = Object.entries(columns).map(([name, column]) => `SELECT '${name}' AS f, ${column} AS k, COUNT(*) AS n
+      FROM occurrence o JOIN rep r ON r.id = o.id JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+      WHERE ${base.where} AND o.ambiguous = 0 GROUP BY ${column}`).join(' UNION ALL ')
+    for (const row of q(`${rep.sql} ${facetSql}`).all(...rep.params, ...Object.keys(columns).flatMap(() => base.params))) {
+      if (row.k !== null) facets[row.f][row.k] = row.n
+    }
     return {
       total,
-      facets: { tier: facet('p.tier'), years: facet('p.year'), groupTypes: facet('o.group_type'),
-        senses: facet('o.sense_id'), roles: facet('o.role') },
+      facets,
       items,
       nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null,
     }
@@ -635,8 +640,9 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 }
 
 // 同一段原文（块哈希相同）在多份卷里只算一次，代表按这个顺序选：真题优先于模拟，公开优先于软发布，
-// 年份早的，再按 paperId、块。public 和 all 两套统计各自只在看得到的卷里选代表。
-const REPRESENTATIVE_ORDER = `CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, CASE p.visibility WHEN 'public' THEN 0 ELSE 1 END,
+// 年份早的，再按 paperId、块。public 和 all 两套统计各自只在看得到的卷里选代表。已定的行先于歧义行
+// （统计只数已定的行，读侧也要选同一个代表）。
+const REPRESENTATIVE_ORDER = `o.ambiguous, CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, CASE p.visibility WHEN 'public' THEN 0 ELSE 1 END,
   COALESCE(p.year, 9999), o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp`
 export const OTTER_STATS_VERSION = 'stats-2-block-dedupe'
 
