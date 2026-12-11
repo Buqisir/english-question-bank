@@ -138,6 +138,10 @@ test('continue row prefers whichever of notebook or draft moved last', () => {
   // 题本做完了、也没有错题：只剩草稿卷一行。
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:2', choice: 'A', correct: true }], '2026-12-08T00:00:00.000Z')
   assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1' }).today.rows.map(row => row.source), ['draft-paper'])
+  // 今日听力给了数就用它当听力那一行；做完了（null）就不出听力行。
+  const todayRow = { module: 'listening', kind: 'due', source: 'listening-today', remaining: 2, total: 3, at: '2026-12-09T00:00:00.000Z' }
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', listeningToday: todayRow }).today.rows, [todayRow, overview.today.rows[0]])
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', listeningToday: null }).today.rows.map(row => row.source), ['draft-paper'])
 })
 
 test('pdf and vocabulary boards summarise counts and the latest two', () => {

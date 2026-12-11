@@ -9,6 +9,7 @@ import {
   updateMySpaceArtifact,
 } from './mySpace.mjs'
 import { buildMySpaceOverview, listDraftShelf, resolveLearner } from './overview.mjs'
+import { todayListeningSummary } from '../listening-today/routes.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -99,13 +100,22 @@ export function createMySpaceRoutes() {
         context.sendJson(response, error.status || 400, { error: routeError(error), code: error.code })
         return
       }
+      const listening = context.session?.accountKind !== 'import_agent'
+      // 听力那一行用今日听力的数（还剩几项）；读不出来就退回原来的临时逻辑，不挡首页。
+      let listeningToday
+      if (listening) {
+        try {
+          listeningToday = todayListeningSummary(context, { timeZone: url.searchParams.get('tz') || undefined })
+        } catch { listeningToday = undefined }
+      }
       const db = context.openUserDatabase({ readOnly: true })
       try {
         context.sendJson(response, 200, buildMySpaceOverview({
           db,
           learnerId,
           // 导题账号没有听力题本（前端 notebookUserId 同一条件）。
-          listening: context.session?.accountKind !== 'import_agent',
+          listening,
+          listeningToday,
           labelSnapshot: context.listeningRecLabelStore?.getSnapshot() ?? null,
         }))
       } finally {

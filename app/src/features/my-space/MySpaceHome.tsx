@@ -35,6 +35,8 @@ export type MySpaceHomeNav = {
   onOpenNotebook?: (notebookId: string) => void
   /** 我的错题；带 seed 时直接打开那一道。 */
   onOpenMistakes?: (seed?: { paperId: string; questionId: string }) => void
+  /** 今日听力（听力题本后续规划 E 部分）。 */
+  onOpenListeningToday?: () => void
   onOpenVocabularyNotebook?: (paperId?: string) => void
   onOpenVocabularyReview?: () => void
   onOpenDrafts: () => void
@@ -61,6 +63,7 @@ const href = {
   mistakes: (seed?: { paperId: string; questionId: string }) => mistakesHref(seed),
   vocabulary: (paperId?: string) => paperId ? `?view=vocabulary-notebook&paperId=${encodeURIComponent(paperId)}` : '?view=vocabulary-notebook',
   vocabularyReview: '?view=vocabulary-review',
+  listeningToday: '?view=listening-today',
   drafts: '?view=my-space&spaceSection=drafts',
   draft: (id: string) => `?view=draft-paper&draftPaperId=${encodeURIComponent(id)}`,
   pdfs: '?view=my-space&spaceSection=files',
@@ -117,6 +120,12 @@ function todayLine(row: TodayRow, index: number, nav: MySpaceHomeNav): ReactNode
     return <Line key={row.module} icon={<BoardList size={16} />} title={title} meta={copy.continueDraftMeta(row.itemCount)}
       action={copy.continueAction} accent={accent} label={`${title}，${copy.continueDraftMeta(row.itemCount)}`}
       href={href.draft(row.id)} onOpen={() => nav.onOpenDraft(row.id)} />
+  }
+  if (row.kind === 'due' && row.source === 'listening-today') {
+    if (!nav.onOpenListeningToday) return null
+    const meta = copy.listeningTodayMeta(row.remaining)
+    return <Line key={row.module} icon={<Headphones size={16} />} title={copy.listeningToday} meta={meta} action={copy.listeningTodayAction}
+      accent={accent} label={`${copy.listeningToday}，${meta}`} href={href.listeningToday} onOpen={() => nav.onOpenListeningToday?.()} />
   }
   if (!nav.onOpenMistakes) return null
   if (row.kind === 'due') {
