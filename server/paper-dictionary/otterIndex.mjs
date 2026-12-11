@@ -453,6 +453,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           stray.surface, stray.fold, stray.lemma ?? null)
         if (tick()) yield
       }
+      // fillStrayLemmas looks for strays without a lemma only while this is set.
+      if (strays.some(stray => !stray.lemma)) setMeta('stray_lemmas_missing', '1')
       const after = new Set(rows.map(row => row.entryId))
       const touched = [...new Set([...before, ...after])]
       if (recompute) {
@@ -495,16 +497,38 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     }
   }
 
-  function removePaper(paperId, { recompute = true } = {}) {
-    return transaction(() => {
+  function removePaper(paperId, options = {}) {
+    const steps = removePaperSteps(paperId, options)
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+    }
+  }
+
+  // Like replacePaperSteps: one transaction, open across the yields between batches of deleted rows.
+  function* removePaperSteps(paperId, { recompute = true } = {}) {
+    if (stepsOpen) throw writeOpenError()
+    db.exec('BEGIN IMMEDIATE')
+    stepsOpen = true
+    let committed = false
+    try {
       const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paperId).map(r => r.entry_id)
-      deletePaperRows(paperId)
+      yield
+      yield* deletePaperRowsSteps(paperId)
       q('DELETE FROM paper_index WHERE paper_id = ?').run(paperId)
-      if (recompute) recomputeStats(before)
-      else markDirty(before)
+      if (recompute) {
+        stepsRecompute = true
+        try { recomputeStats(before) } finally { stepsRecompute = false }
+      } else markDirty(before)
       bump()
+      db.exec('COMMIT')
+      committed = true
+      writeSeq++
       return { touched: before.length }
-    })
+    } finally {
+      stepsOpen = false
+      if (!committed) db.exec('ROLLBACK')
+    }
   }
 
   // A paper that fails to index shows nothing (its old rows go, their entries are recomputed later),
@@ -841,7 +865,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, writeSenseAnnotations,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, writeSenseAnnotations,
     syncEntries, syncEntriesSteps, indexedPapers, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
     indexesBuilt() { listsReadyCache = null },
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, listEntryPassages, frequencyBoard,
