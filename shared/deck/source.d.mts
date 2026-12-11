@@ -130,9 +130,9 @@ export type DeckSourceInput = {
   qrUrl?: string | null
   /**
    * 规范卷投影里这组阅读的输出（shared/paper-canonical 的 projectCanonicalConsumerGroup）：
-   * 用它的 paragraphs[].nodes[].marks 画原卷划线、加粗。按段落 id 对上、文字和资产原文一致才用；不给就没有划线。
+   * 用它顶层 paragraph 块的 inlines[].marks 画原卷划线、加粗：block.nodeId 对资产段落 id、文字和资产原文一致才用；不给就没有划线。
    */
-  canonicalGroup?: { paragraphs?: { paragraphId: string; nodes: { type: string; text?: string; marks?: readonly ('bold' | 'underline')[] }[] }[] } | null
+  canonicalGroup?: { blocks?: readonly { kind: string; nodeId?: string; inlines?: readonly { kind: string; text?: string; marks?: readonly ('bold' | 'underline')[] }[] }[] } | null
 }
 
 /**
