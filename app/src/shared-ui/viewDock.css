@@ -1,0 +1,87 @@
+/* 视图条（ViewDock.tsx，2026-12-10）。白底 e2，圆角 12，高 36。 */
+.eqb-view-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 var(--eqb-space-3) 0 var(--eqb-space-1);
+  box-sizing: border-box;
+  background: var(--eqb-color-paper);
+  border-radius: var(--eqb-radius-card);
+  box-shadow: var(--elev-2);
+  color: var(--eqb-color-text);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.eqb-view-dock-button {
+  height: 28px;
+  padding: 0 var(--eqb-space-2);
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--eqb-color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.eqb-view-dock-button.is-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+  color: var(--eqb-color-text);
+}
+
+.eqb-view-dock-button:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+.eqb-view-dock-button[aria-pressed='true'] {
+  background: var(--eqb-color-state-selected);
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+.eqb-view-dock-button[aria-pressed='true']:hover {
+  background: var(--eqb-color-state-selected-hover);
+}
+
+.eqb-view-dock-button[aria-disabled='true'] {
+  color: var(--eqb-color-text-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.eqb-view-dock-button[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+.eqb-view-dock-button:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 1px;
+}
+
+.eqb-view-dock-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--eqb-space-2);
+  background: var(--eqb-color-border);
+}
+
+.eqb-view-dock-page {
+  color: var(--eqb-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.eqb-view-dock-status {
+  margin-left: var(--eqb-space-1);
+  color: var(--eqb-color-text-muted);
+  font-size: 12px;
+}
+
+@media print {
+  .eqb-view-dock { display: none; }
+}

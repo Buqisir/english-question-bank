@@ -6,7 +6,10 @@
  *
  * - 样子：e2，圆角 12，内边距 4，键间距 2；里面放 Button sm 的文字键，最后一个通常是 Menu（更多）。
  * - 位置：outside（默认）浮在块的右上角外面；块上面紧挨着别的字（第一页卷名）时用 inside，放进块的右上角；
- *   bar：不浮，留在文档流里，由调用处放（草稿卷 2026-12-06 起放在卷面上方一条、滚动时停在窗口顶上）。
+ *   bar：不浮，留在文档流里，由调用处放（草稿卷 2026-12-06 起放在卷面上方一条、滚动时停在窗口顶上）；
+ *   band（操作带，2026-12-10 草稿卷第二轮）：纸外面固定的一条（外层 44 高、吸顶，由调用处放），和纸同一条中线；
+ *   没选中时调用处放整卷概况，选中时放这一块的名字和操作，带子位置和高度不变，内容原地淡换（--motion-state）。
+ *   重排中（busy）不淡出：键照样留在原处，由调用处决定点了怎么说。
  * - 动效：出现用 transition + @starting-style，只变透明度，不挪。连续点不同的块时过渡能从半路接上，
  *   不会每次从头闪一下（emil-design-eng：会被打断的界面用 transition，不用 keyframes）。
  * - busy：卷面在重排时设 true，工具条淡出且点不了，排好再淡回来。
@@ -20,7 +23,7 @@ import './objectToolbar.css'
 export type ObjectToolbarProps = {
   /** 读屏名字，写明是哪一块的工具，例如「阅读 A（原卷 C 篇）的工具」。 */
   label: string
-  placement?: 'outside' | 'inside' | 'bar'
+  placement?: 'outside' | 'inside' | 'bar' | 'band'
   busy?: boolean
   className?: string
   children: ReactNode

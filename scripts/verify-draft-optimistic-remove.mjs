@@ -131,7 +131,7 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
       gates.DELETE.resolve()
       await expectRail(['group-A-1', 'group-A-3'], 'a committed DELETE with a lost reply must follow the server')
       await undo.waitFor({ timeout: 2000 })
-      await page.locator('.has-save-error').first().waitFor({ timeout: 2000 })
+      await page.locator('.draft-save-status.error').first().waitFor({ timeout: 2000 })
       assert.equal(writes.filter(w => w.method === 'POST').length, 0)
     } else if (undoDuringDelete && failRestore) {
       await undo.click()
@@ -141,7 +141,7 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
       gates.restore.resolve()
       await expectRail(['group-A-1', 'group-A-3'], 'failed restore after undo during DELETE drops the group')
       await undo.waitFor({ timeout: 2000 })
-      await page.locator('.has-save-error').first().waitFor({ timeout: 2000 })
+      await page.locator('.draft-save-status.error').first().waitFor({ timeout: 2000 })
     } else if (undoDuringDelete) {
       await undo.click()
       await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'undo during DELETE must show the group at once')
@@ -153,11 +153,11 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
       await page.waitForFunction(() => !document.querySelector('.draft-paper-rail [aria-busy="true"]'))
       await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'final rail after undo during DELETE')
       assert.equal(await undo.count(), 0, 'no undo left after the restore')
-      assert.equal(await page.locator('.has-save-error').count(), 0)
+      assert.equal(await page.locator('.draft-save-status.error').count(), 0)
     } else if (failDelete) {
       gates.DELETE.resolve()
       await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'failed DELETE must put the group back')
-      await page.locator('.has-save-error').first().waitFor({ timeout: 2000 })
+      await page.locator('.draft-save-status.error').first().waitFor({ timeout: 2000 })
       assert.equal(await undo.count(), 0, 'failed DELETE must withdraw the undo toast')
       assert.equal(writes.filter(w => w.method === 'POST').length, 0)
     } else {
@@ -172,11 +172,11 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
       if (failRestore) {
         await expectRail(['group-A-1', 'group-A-3'], 'failed restore must drop the group again')
         await undo.waitFor({ timeout: 2000 })
-        await page.locator('.has-save-error').first().waitFor({ timeout: 2000 })
+        await page.locator('.draft-save-status.error').first().waitFor({ timeout: 2000 })
       } else {
         await page.waitForResponse(response => response.url().endsWith('/restore'))
         await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'rail after restore')
-        assert.equal(await page.locator('.has-save-error').count(), 0)
+        assert.equal(await page.locator('.draft-save-status.error').count(), 0)
       }
     }
     assert.deepEqual(errors, [])

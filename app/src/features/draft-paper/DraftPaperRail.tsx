@@ -1,14 +1,12 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Chip } from '../../shared-ui/Chip.tsx'
 import { SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
-import { Surface } from '../../shared-ui/Surface.tsx'
-import type { DraftPaperItem, QuestionGroupCard } from '../../domain/questionBank'
+import type { QuestionGroupCard } from '../../domain/questionBank'
 import { groupDisplayName } from '../../domain/groupDisplayName'
-import { draftItemLabel } from './draftItemLabel.ts'
 import { SimilarRecipeInfo, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
 import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { SimilarCardSkeletons } from '../similar-passages/SimilarCardSkeletons.tsx'
@@ -40,6 +38,8 @@ export type DraftPaperSwapDrawerProps = {
   onRetry: () => void
   onReplace: (candidateGroupId: string) => void
   onAdd: (candidateGroupId: string) => void
+  /** 放进右侧栏时（2026-12-10 起）：标题、「怎么配的」和收起键由侧栏头一行管，这里不再画头。 */
+  bare?: boolean
 }
 
 export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNode {
@@ -56,7 +56,7 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
 
   return (
     <div className="draft-swap-drawer" ref={drawerRef}>
-      <div className="similar-passages-head">
+      {!props.bare && <div className="similar-passages-head">
         <h4 className="paper-browse-lecture-title">相似篇章 · {seedTitle}</h4>
         <InfoButton question="怎么配的？" topic="相似篇章配法">
           <SimilarRecipeInfo summary={recipeSummary} />
@@ -64,7 +64,7 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
         <Button tone="quiet" size="sm" className="similar-backlink" onClick={onCollapse}>
           返回目录
         </Button>
-      </div>
+      </div>}
 
       {listWaiting && (
         <SkeletonGate pending={pending} phase={listPhase} label="相似篇章加载中" skeleton={<SimilarCardSkeletons variant="drawer" />} />
@@ -142,26 +142,5 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
         </>
       )}
     </div>
-  )
-}
-
-/** 换篇抽屉开着时左栏整个换成抽屉（宽 208）。平时的左栏是 72px 页轨（DraftPaperPageRail.tsx，BUB-376 第 4 步）。 */
-export type DraftPaperRailProps = {
-  items: DraftPaperItem[]
-  swapDrawer: Omit<DraftPaperSwapDrawerProps, 'seedTitle'> & { seedItemId: string }
-}
-
-export function DraftPaperRail({ items, swapDrawer }: DraftPaperRailProps): ReactNode {
-  const swapPanelRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    if (window.matchMedia('(max-width: 900px)').matches) {
-      swapPanelRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-    }
-  }, [])
-  const seed = items.find(item => item.id === swapDrawer.seedItemId)
-  return (
-    <Surface as="nav" ref={swapPanelRef} className="draft-paper-rail draft-paper-rail--swap" aria-label="相似篇章候选">
-      <DraftPaperSwapDrawer {...swapDrawer} seedTitle={seed ? draftItemLabel(items, seed) : '题组'} />
-    </Surface>
   )
 }

@@ -121,11 +121,11 @@ console.log('== 4. Drawer reuses the shared recipe summary (no invented copy) ==
 {
   assert(
     'DraftPaperWorkbench.tsx imports similarPassagesRecipeSummary from the shared similar-passages module',
-    /import \{ similarPassagesRecipeSummary,? .*\} from '\.\.\/similar-passages\/SimilarPassagesPanel'/.test(workbench),
+    /import \{[^}]*\bsimilarPassagesRecipeSummary\b[^}]*\} from '\.\.\/similar-passages\/SimilarPassagesPanel'/.test(workbench),
   )
   assert(
-    'the swapDrawer prop\'s recipeSummary is built from similarPassagesRecipeSummary(...)',
-    /recipeSummary: similarPassagesRecipeSummary\(/.test(workbench),
+    'the swap drawer\'s recipeSummary is built from similarPassagesRecipeSummary(...)',
+    /recipeSummary(?:: |=\{)similarPassagesRecipeSummary\(/.test(workbench),
   )
   assert(
     'DraftPaperRail.tsx\'s swap drawer takes recipeSummary as a plain prop (no second recipe-copy source)',

@@ -30,18 +30,36 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 
-// BUB-376 第 4 步：左栏是 72px 页轨，题组列表在「目录」浮层里。顺序读页轨的 data-draft-order / data-draft-item-order；
-// 上移 / 下移 / 移除在每一行的「…」里，做完按 Esc 关上目录（不挡卷面）。
+// 左栏是 72px 页轨，题组列表在可钉住的「结构」栏里（草稿卷第二轮，2026-12-10；以前是「目录」浮层）。
+// 顺序读页轨的 data-draft-order / data-draft-item-order；上移 / 下移 / 移除在每一行的「…」里，做完收起结构栏（页轨回来）。
+async function openStructure(page) {
+  if (!(await page.locator('.draft-structure-panel[data-open="true"]').count())) await page.locator('.draft-page-rail-structure').click()
+  await page.locator('.draft-structure-panel[data-open="true"] .draft-toc-row').first().waitFor()
+}
+async function closeStructure(page) {
+  if (!(await page.locator('.draft-structure-panel').count())) return
+  await page.getByRole('button', { name: '收起结构栏' }).click()
+  await page.locator('.draft-structure-panel').waitFor({ state: 'detached' })
+}
+// 纸型 A4 / A3 在右栏「卷面设置」里（草稿卷第二轮 2026-12-10；以前在卷面上方的选项行）。开着就留着，免得开合挪动纸。
+async function pickPaperForm(page, label) {
+  if (!(await page.locator('#draft-settings-panel').count())) await page.locator('.draft-settings-toggle').click()
+  await page.getByRole('radio', { name: label }).click()
+}
 async function tocAction(page, itemId, label) {
-  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
-  const row = page.locator(`.draft-toc [data-flip-key="${itemId}"]`)
+  await openStructure(page)
+  const row = page.locator(`.draft-structure-panel [data-flip-key="${itemId}"]`)
   await row.hover()
   await row.locator('.draft-toc-row-more').click()
   await page.getByRole('menuitem', { name: label, exact: true }).click()
-  await page.keyboard.press('Escape')
-  await page.locator('.draft-toc').waitFor({ state: 'detached' })
+  await closeStructure(page)
 }
-const railItemOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftItemOrder ?? '').split(' ').filter(Boolean))
+// 结构栏钉住时页轨让位不在页面上，顺序从结构栏的行读。
+const railItemOrder = (page) => page.evaluate(() => {
+  const rail = document.querySelector('.draft-page-rail')
+  if (rail) return (rail.dataset.draftItemOrder ?? '').split(' ').filter(Boolean)
+  return [...document.querySelectorAll('.draft-structure-panel .draft-toc-row')].map(row => row.dataset.flipKey).filter(Boolean)
+})
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -388,7 +406,7 @@ async function runPhaseB(browser) {
           }
           tick()
         })
-        await page.getByRole('radio', { name: label }).click()
+        await pickPaperForm(page, label)
         await page.waitForFunction((wantA3) => {
           const frames = document.querySelectorAll('.draft-a4-sheet iframe')
           return frames.length === 1 && Boolean(frames[0].contentDocument?.querySelector('.a3-face')) === wantA3

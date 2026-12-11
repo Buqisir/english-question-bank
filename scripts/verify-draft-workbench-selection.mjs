@@ -4,11 +4,12 @@
 // 卷面走 A4 打印面（iframe），和 verify-draft-optimistic-remove 同一种搭法。
 //
 // 查的事：
-//  1. 打开时没有工具条，也没有「建议前置分页」小签；跨页的组在左栏写「跨页」小字签。
+//  1. 打开时没有工具条（操作带只写概况），也没有「建议前置分页」小签；结构栏里不再有「跨页」小字签和「第 n 页」头，
+//     跨页的组在行尾写页码范围（草稿卷第二轮，Owner 2026-12-10）。
 //  2. 点卷面上的一组：这一组的选中框亮（data-state=selected），其余不亮；只有一条工具条，在卷面上方正中（Owner 2026-12-06
 //     上手后从「贴那一页右上角」改来），写出组名，读屏名字带组名；直接摆着换篇、上移、下移、前置分页（开关）、移除、取消选中，
 //     不写快捷键提示；选中框左右离内容 12px。
-//  3. 悬停另一组：那一组的框是悬停态；跨页的组每一块都有框。
+//  3. 悬停另一组：那一组的框是悬停态；跨页的组每一块都有框；选中时每一截都有框，骑线小签只挂第一截。
 //  4. 选第一组：「上移」点不了、没有「前置分页」；滚下去工具条停在窗口顶上。
 //  5. 点纸上空白处取消选中；再选中后按 Esc 也取消。
 //  6. 焦点在卷面里按 Alt+↓：这一组往下挪一格（发出新顺序），仍选中；不带动效（工具条不重新淡入）。
@@ -142,7 +143,7 @@ const rings = () => page.evaluate(() => [...document.querySelectorAll('.draft-se
   .map(r => ({ id: r.dataset.ringGroupId, state: r.dataset.state, top: parseFloat(r.style.top), left: parseFloat(r.style.left), width: parseFloat(r.style.width) })))
 const selectedIds = async () => [...new Set((await rings()).filter(r => r.state === 'selected').map(r => r.id))]
 const toolbar = () => page.evaluate(() => {
-  const anchor = document.querySelector('.draft-object-toolbar-anchor')
+  const anchor = document.querySelector('.draft-object-toolbar-anchor[data-draft-tools-group-id]')
   const bar = anchor?.querySelector('.eqb-object-toolbar')
   if (!anchor || !bar) return null
   const r = bar.getBoundingClientRect()
@@ -150,11 +151,16 @@ const toolbar = () => page.evaluate(() => {
     left: r.left, right: r.right, top: r.top, bottom: r.bottom, count: document.querySelectorAll('.eqb-object-toolbar').length }
 })
 const settle = () => page.waitForTimeout(350)
-// 第 4 步起左栏是页轨，题组列表在「目录」浮层里；顺序从页轨的 data-draft-order 读，不用每次打开目录。
+// 左栏是页轨，题组列表在可钉住的「结构」栏里（草稿卷第二轮）；顺序从页轨的 data-draft-order 读，不用每次打开结构栏。
 const railOrder = () => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
 async function openToc() {
-  if (!(await page.locator('.draft-toc').count())) await page.getByRole('button', { name: '目录', exact: true }).click()
-  await page.locator('.draft-toc').waitFor()
+  if (!(await page.locator('.draft-structure-panel[data-visible="true"]').count())) await page.locator('.draft-page-rail-structure').click()
+  await page.locator('.draft-structure-panel[data-visible="true"] .draft-toc-row').first().waitFor()
+}
+const tocClosed = () => page.waitForFunction(() => !document.querySelector('.draft-structure-panel'))
+async function closeToc() {
+  await page.getByRole('button', { name: '收起结构栏' }).click()
+  await tocClosed()
 }
 
 try {
@@ -167,11 +173,14 @@ try {
   check('opens with no toolbar', (await toolbar()) === null)
   check('no 建议前置分页 badges on A4', await page.locator('.draft-group-suggestion, .draft-seam-suggestion').count() === 0)
   await openToc()
-  const tag = await page.locator('.draft-toc .draft-paper-rail-item[data-draft-group-id="group-A-3"] .draft-paper-rail-tag').textContent().catch(() => null)
-  check('crossing group gets a quiet 跨页 tag in the 目录', tag === '跨页', String(tag))
-  check('non-crossing groups have no tag', await page.locator('.draft-toc .draft-paper-rail-item[data-draft-group-id="group-A-2"] .draft-paper-rail-tag').count() === 0)
-  await page.keyboard.press('Escape')
-  await page.locator('.draft-toc').waitFor({ state: 'detached' })
+  check('the idle band shows only the paper summary, no buttons',
+    await page.locator('.draft-band .draft-band-summary-text').count() === 1 && await page.locator('.draft-band button').count() === 0)
+  const panel = page.locator('.draft-structure-panel')
+  check('the structure panel has no 跨页 tags and no page headings',
+    await panel.locator('.draft-paper-rail-tag, .draft-toc-heading').count() === 0 && !(await panel.textContent()).includes('跨页'))
+  const crossPages = await panel.locator('.draft-toc-row[data-draft-group-id="group-A-3"] .draft-toc-pages').textContent().catch(() => null)
+  check('a group split across pages ends its row with the page range', crossPages === '1–2 页', String(crossPages))
+  await closeToc()
 
   // 2
   await frame().locator('[data-group-id="group-A-2"]').first().click()
@@ -185,10 +194,20 @@ try {
   // 工具条对着纸的中线（A4 页面中线、A3 中缝；Owner 2026-12-06），不是纸栏中线，也不跟着组。
   const pageBox = await frame().locator('.preview-page').first().boundingBox()
   check('toolbar is one bar centred on the paper midline, not on the group',
-    bar?.placement === 'bar' && Math.abs((bar.left + bar.right) / 2 - (pageBox.x + pageBox.width / 2)) < 2 && bar.top >= colBox.y - 1 && bar.top < colBox.y + 60,
+    bar?.placement === 'band' && Math.abs((bar.left + bar.right) / 2 - (pageBox.x + pageBox.width / 2)) < 2 && bar.bottom <= colBox.y + 1 && bar.bottom > colBox.y - 60,
     JSON.stringify({ bar, pageBox }))
   const buttons = await page.evaluate(() => [...document.querySelectorAll('.draft-object-toolbar-anchor button')].map(b => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), disabled: b.disabled, keys: b.getAttribute('aria-keyshortcuts') })))
-  const name = await page.locator('.draft-object-toolbar-name').textContent()
+  // 名字后面跟一行小字「n 题 · 第 2–3 页」（草稿卷第二轮）；卷面选中框上边线里骑一枚白底小签，名字和操作带同一个来源（Owner 2026-12-10 选「骑线白底小签」）。
+  const name = await page.locator('.draft-object-toolbar-name').evaluate(el => el.firstChild?.textContent ?? '')
+  const meta = await page.locator('.draft-object-toolbar-meta').textContent().catch(() => null)
+  const label = await page.evaluate(() => [...document.querySelectorAll('.draft-selection-ring .eqb-selection-label')].map(el => {
+    const cs = getComputedStyle(el)
+    return { text: el.textContent, bg: cs.backgroundColor, color: cs.color, size: cs.fontSize, pe: cs.pointerEvents, radius: cs.borderRadius, border: cs.borderTopWidth }
+  }))
+  check('the band shows the group meta; the ring carries the same name as a white on-line label (no filled chip)',
+    meta === '1 题 · 第 1 页' && label.length === 1 && label[0].text === `${name} · 1 题` && label[0].bg === 'rgb(255, 255, 255)'
+      && label[0].color === 'rgb(31, 90, 122)' && label[0].size === '11.5px' && label[0].pe === 'none' && label[0].radius === '0px' && label[0].border === '0px',
+    JSON.stringify({ name, meta, label }))
   check('the bar names the group and lays out 换篇 / 上移 / 下移 / 前置分页 (toggle) / 移除 / 取消选中, without key hints',
     name === '阅读' && /^阅读的工具$/.test(bar.label) && JSON.stringify(buttons.map(b => b.text || b.label)) === '["换篇","上移","下移","前置分页","移除","取消选中"]'
       && buttons[3].pressed === 'false' && buttons.every(b => !b.keys), JSON.stringify({ name, buttons }))
@@ -201,6 +220,16 @@ try {
   await settle()
   const hover = (await rings()).filter(r => r.id === 'group-A-3')
   check('hovering another group shows its ring in the hover state, one per block', hover.length === 2 && hover.every(r => r.state === 'hover'), JSON.stringify(hover))
+  // 跨页的组选中后：每一截都有框，小签只挂第一截；线按屏幕像素（1.5px 不透明雾蓝，没有光圈）。
+  await frame().locator('[data-group-id="group-A-3"]').first().click()
+  await settle()
+  const split = await page.evaluate(() => [...document.querySelectorAll('.draft-selection-ring[data-ring-group-id="group-A-3"]')]
+    .map(r => ({ state: r.dataset.state, labels: r.querySelectorAll('.eqb-selection-label').length, line: getComputedStyle(r).boxShadow })))
+  check('a split group gets a frame on every part and the label on the first part only',
+    split.length === 2 && split.every(r => r.state === 'selected') && split[0].labels === 1 && split[1].labels === 0, JSON.stringify(split))
+  check('the selected line is opaque misty blue 1.5px with no glow', split.every(r => r.line === 'rgb(31, 90, 122) 0px 0px 0px 1.5px inset'), JSON.stringify(split))
+  await page.keyboard.press('Escape')
+  await settle()
 
   // 4
   await frame().locator('[data-group-id="group-A-1"]').click()
@@ -270,10 +299,12 @@ try {
 
   // 9
   await openToc()
-  await page.locator('.draft-toc .draft-paper-rail-item[data-draft-group-id="group-A-4"] .draft-toc-row-main').click()
+  await page.locator('.draft-structure-panel .draft-toc-row[data-draft-group-id="group-A-4"] .draft-toc-row-main').click()
   await settle()
-  check('clicking a 目录 row selects that group on the paper and closes the 目录',
-    JSON.stringify(await selectedIds()) === '["group-A-4"]' && await page.locator('.draft-toc').count() === 0)
+  // 宽屏上结构栏是钉住的一栏：点一行选中那一组，栏留着（窄屏抽屉才收）。
+  check('clicking a structure row selects that group on the paper; the pinned panel stays',
+    JSON.stringify(await selectedIds()) === '["group-A-4"]' && await page.locator('.draft-structure-panel[data-mode="dock"]').count() === 1)
+  await closeToc()
   await page.locator('.draft-page-rail-block[data-rail-group-id="group-A-1"]').first().evaluate((block) => {
     const thumb = block.closest('.draft-page-rail-thumb')
     const box = block.getBoundingClientRect()

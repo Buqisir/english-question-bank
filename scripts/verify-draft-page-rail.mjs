@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // verify-resource: browser-render
-// BUB-376 第 4/5 步：72px 页缩略栏和「目录」浮层（Owner 2026-12-06 定稿）。真 React DOM、真服务调用，API 是合成的，
+// BUB-376 第 4/5 步：72px 页缩略栏；草稿卷第二轮（Owner 2026-12-10）起「目录」浮层换成可钉住的 248 结构栏（SidePanel）。真 React DOM、真服务调用，API 是合成的，
 // 卷面走 A4 打印面（iframe），和 verify-draft-workbench-motion 同一种搭法：7 组、三组一页，共 3 页。
 //
 // 查的事：
@@ -8,12 +8,13 @@
 //  2. 点缩略图下半截：选中那一面最下面的组（卷面上选中框、页轨上那一块 data-state=selected），「正在看」跟到那一面。
 //  3. 键盘在缩略图上按 Enter：滚到那一面、选中它的第一组。
 //  4. 悬停缩略图：提示里只写字，列出这一面的组。
-//  5. 卷面上按 /：目录直接打开（不带动效），焦点在筛选框；行按面分段（「第 1 页」）；当前选中的行 aria-current。
-//  6. 筛选：只剩对得上的行、写「清空筛选后可拖动」；Enter 跳到第一条（选中、关目录）。
-//  7. 对不上时写「没有对得上的题组。」；Esc 先清空（目录还开着），再按 Esc 关上、焦点回「目录」按钮。
+//  5. 卷面上按 /：结构栏直接打开（不带动效，宽屏钉住、缩略栏让位），焦点在筛选框；不再按面分段（没有「第 1 页」头），
+//     每行尾写页码；行里有一小段辨认信息（话题，没有就用开头几个词）；当前选中的行 aria-current。
+//  6. 筛选：只剩对得上的行、写「清空筛选后可拖动」；Enter 跳到第一条（选中；钉住的栏留着）。
+//  7. 对不上时写「没有对得上的题组。」；Esc 先清空（栏还开着），再按 Esc 收起、焦点回「结构」按钮，滚动位置不丢。
 //  9. 点了缩略图（卷面滚过去、5 秒里还会校正位置）以后，鼠标停在纸上往下滚：页面不被拽回去（滚轮事件进的是 iframe，
 //     父窗口听不到；Owner 2026-12-06 上手「阻尼重、框跟不上」）。
-//  8. 筛选框按 ↓ 进列表，↓ 到下一行；Alt+↓ 把这一行挪下一格（左栏顺序变）；Delete 移出这一行，焦点留在目录里。
+//  8. 筛选框按 ↓ 进列表，↓ 到下一行；Alt+↓ 把这一行挪下一格（顺序变）；Delete 移出这一行，焦点留在结构栏里。
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
@@ -80,7 +81,7 @@ function paginatedHtml() {
   for (let i = 0; i < groups.length; i += 3) pages.push(groups.slice(i, i + 3))
   return `<html><body style="margin:0;background:#eee">${pages.map(ids => `
     <div class="preview-page" style="width:794px;height:1123px;background:#fff;margin:0 0 24px;padding-top:30px;box-sizing:border-box">
-      ${ids.map(id => `<section class="question-group" data-group-id="${id}" style="height:300px;margin:0 60px 24px">${id}</section>`).join('')}
+      ${ids.map(id => `<section class="question-group" data-group-id="${id}" style="height:300px;margin:0 60px 24px">${id}<p>Opening words of ${id.replace(/-/g, ' ')} passage.</p></section>`).join('')}
     </div>`).join('')}</body></html>`
 }
 const delay = () => (saveDelay ? new Promise(resolve => setTimeout(resolve, saveDelay)) : null)
@@ -128,18 +129,24 @@ await page.route('**/api/**', async route => {
 
 const shown = 'iframe[title="草稿卷 A4 预览"]'
 const settle = (ms = 350) => page.waitForTimeout(ms)
-const order = () => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
+// 结构栏钉住时缩略栏让位不在页面上，顺序从结构栏的行读。
+const order = () => page.evaluate(() => {
+  const rail = document.querySelector('.draft-page-rail')
+  if (rail) return (rail.dataset.draftOrder ?? '').split(' ').filter(Boolean)
+  return [...document.querySelectorAll('.draft-structure-panel .draft-toc-row')].map(r => r.dataset.draftGroupId)
+})
+const dockPage = () => page.evaluate(() => document.querySelector('.eqb-view-dock-page')?.textContent?.replace(/\s+/g, ' ').trim() ?? null)
 const selected = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.draft-selection-ring[data-state="selected"]')].map(r => r.dataset.ringGroupId))])
 const railSelected = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.draft-page-rail-block[data-state="selected"]')].map(b => b.dataset.railGroupId))])
 const currentFace = () => page.evaluate(() => document.querySelector('.draft-page-rail-face.is-current .draft-page-rail-label')?.textContent ?? null)
-const tocOpen = () => page.evaluate(() => Boolean(document.querySelector('.draft-toc')) && document.querySelector('.draft-page-rail-toc')?.getAttribute('aria-expanded') === 'true')
+const tocOpen = () => page.evaluate(() => Boolean(document.querySelector('.draft-structure-panel[data-visible="true"]')))
 const focusInfo = () => page.evaluate(() => {
   const el = document.activeElement
-  return { cls: el?.className ?? '', row: el?.closest('.draft-toc-row')?.dataset.draftGroupId ?? null, inToc: Boolean(el?.closest('.draft-toc')) }
+  return { cls: el?.className ?? '', row: el?.closest('.draft-toc-row')?.dataset.draftGroupId ?? null, inToc: Boolean(el?.closest('.draft-structure-panel')) }
 })
 const ready = async () => {
   await page.waitForFunction(() => document.querySelectorAll('iframe[title="草稿卷 A4 预览"]').length === 1
-    && document.querySelectorAll('.draft-page-rail-face').length > 0 && !document.querySelector('.eqb-object-toolbar[data-busy]'))
+    && (document.querySelectorAll('.draft-page-rail-face').length > 0 || document.querySelectorAll('.draft-structure-panel .draft-toc-row').length > 0) && !document.querySelector('.eqb-object-toolbar[data-busy]'))
   await settle(150)
 }
 
@@ -201,17 +208,20 @@ try {
     Boolean(tip) && tip.text.includes('第 1 页') && JSON.stringify(tip.groups) === '["group-A-1","group-A-2","group-A-3"]' && tip.buttons === 0, JSON.stringify(tip))
   await page.mouse.move(700, 300)
 
-  // 5. / 打开目录
+  // 5. / 打开结构栏
   await page.frameLocator(shown).locator('body').click({ position: { x: 5, y: 5 } })
   await settle(150)
   await page.keyboard.press('/')
-  await page.waitForSelector('.draft-toc')
+  await page.waitForSelector('.draft-structure-panel .draft-toc-row')
   await settle(60)
-  check('/ on the paper opens the 目录 panel', await tocOpen())
+  check('/ on the paper opens the structure panel, pinned beside the paper', await tocOpen() && await page.locator('.draft-structure-panel[data-mode="dock"]').count() === 1 && await page.locator('.draft-page-rail').count() === 0)
   const f5 = await focusInfo()
   check('focus lands in the filter box', f5.cls.includes('eqb-search-input') && f5.inToc, JSON.stringify(f5))
-  const headings = await page.locator('.draft-toc-heading').allTextContents()
-  check('rows are grouped under page headings', JSON.stringify(headings) === '["第 1 页","第 2 页","第 3 页"]', JSON.stringify(headings))
+  const headings = await page.locator('.draft-structure-panel .draft-toc-heading').count()
+  const pages = await page.locator('.draft-structure-panel .draft-toc-pages').allTextContents()
+  check('no 第 n 页 headings; each row ends with its page', headings === 0 && JSON.stringify(pages) === '["1 页","1 页","1 页","2 页","2 页","2 页","3 页"]', JSON.stringify({ headings, pages }))
+  const hints = await page.locator('.draft-structure-panel .draft-toc-row-hint').allTextContents()
+  check('each row carries a short hint (topic or lead words)', hints.length === 7 && hints.every(h => h.trim().length > 0), JSON.stringify(hints))
   const rows = await page.locator('.draft-toc-row').count()
   check('the panel lists every group', rows === 7, String(rows))
 
@@ -220,53 +230,57 @@ try {
   await settle(120)
   const filtered = await page.evaluate(() => [...document.querySelectorAll('.draft-toc-row')].map(r => r.dataset.draftGroupId))
   check('filtering leaves only the matching row', JSON.stringify(filtered) === '["group-A-5"]', JSON.stringify(filtered))
-  check('while filtering, the panel says drag needs a clear filter', (await page.locator('.draft-toc').textContent()).includes('清空筛选后可拖动'))
+  check('while filtering, the panel says drag needs a clear filter', (await page.locator('.draft-structure-panel').textContent()).includes('清空筛选后可拖动'))
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => document.querySelector('.draft-selection-ring[data-state="selected"]')?.dataset.ringGroupId === 'group-A-5')
   await settle(450)
   check('Enter jumps to the first match and selects it', JSON.stringify(await selected()) === '["group-A-5"]', JSON.stringify(await selected()))
-  check('Enter closes the panel', !(await tocOpen()))
-  check('the current face is now page 2', (await currentFace()) === '2', String(await currentFace()))
+  check('Enter keeps the pinned panel open', await tocOpen())
+  check('the view dock now says page 2', (await dockPage())?.includes('2 / 3') === true, String(await dockPage()))
 
   // 7. 对不上 + Esc 两段
-  await page.locator('.draft-page-rail-toc').click()
-  await page.waitForSelector('.draft-toc')
-  await settle(250)
+  await page.locator('.draft-structure-panel .eqb-search-input').focus()
+  await settle(100)
   const current = await page.evaluate(() => document.querySelector('.draft-toc-row-main[aria-current="true"]')?.closest('.draft-toc-row')?.dataset.draftGroupId ?? null)
   check('the selected group\'s row is marked current', current === 'group-A-5', String(current))
   await page.keyboard.type('zzz')
   await settle(120)
-  check('no match says 没有对得上的题组。', (await page.locator('.draft-toc').textContent()).includes('没有对得上的题组。'))
+  check('no match says 没有对得上的题组。', (await page.locator('.draft-structure-panel').textContent()).includes('没有对得上的题组。'))
   await page.keyboard.press('Escape')
   await settle(120)
-  const q7 = await page.locator('.draft-toc .eqb-search-input').inputValue().catch(() => null)
+  const q7 = await page.locator('.draft-structure-panel .eqb-search-input').inputValue().catch(() => null)
   check('first Esc clears the filter and keeps the panel open', (await tocOpen()) && q7 === '', JSON.stringify({ q7 }))
+  const yBeforeClose = await page.evaluate(() => Math.round(scrollY))
   await page.keyboard.press('Escape')
-  await page.waitForFunction(() => !document.querySelector('.draft-toc'))
+  await page.waitForFunction(() => !document.querySelector('.draft-structure-panel'))
+  await settle(400)
+  check('closing the pinned panel keeps the reading position (the grid does not collapse for a frame)', Math.abs(await page.evaluate(() => Math.round(scrollY)) - yBeforeClose) < 4, String(yBeforeClose))
+  await settle(60)
   const f7 = await focusInfo()
-  check('second Esc closes and returns focus to the 目录 button', f7.cls.includes('draft-page-rail-toc'), JSON.stringify(f7))
+  check('second Esc closes and returns focus to the 结构 button', f7.cls.includes('draft-page-rail-structure'), JSON.stringify(f7))
+  check('with the panel closed the page rail is back and page 2 is current', (await currentFace()) === '2', String(await currentFace()))
 
   // 8. ↓ 进列表、Alt+↓ 挪、Delete 移出
   await page.keyboard.press('/')
-  await page.waitForSelector('.draft-toc')
+  await page.waitForSelector('.draft-structure-panel .draft-toc-row')
   await settle(60)
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
   const f8 = await focusInfo()
   check('↓ from the filter enters the list, ↓ again goes to the next row', f8.cls.includes('draft-toc-row-main') && f8.row === 'group-A-2', JSON.stringify(f8))
   await page.keyboard.press('Alt+ArrowDown')
-  await page.waitForFunction(() => document.querySelector('.draft-page-rail')?.dataset.draftOrder.startsWith('group-A-1 group-A-3 group-A-2'))
+  await page.waitForFunction(() => [...document.querySelectorAll('.draft-structure-panel .draft-toc-row')].map(r => r.dataset.draftGroupId).join(' ').startsWith('group-A-1 group-A-3 group-A-2'))
   check('Alt+↓ moves the focused row down one place', (await order()).slice(0, 3).join(' ') === 'group-A-1 group-A-3 group-A-2', (await order()).join(' '))
   await ready()
-  if (!(await tocOpen())) { await page.keyboard.press('/'); await page.waitForSelector('.draft-toc'); await settle(60) }
+  if (!(await tocOpen())) { await page.keyboard.press('/'); await page.waitForSelector('.draft-structure-panel .draft-toc-row'); await settle(60) }
   const rowMain = page.locator('.draft-toc-row[data-draft-group-id="group-A-2"] .draft-toc-row-main')
   await rowMain.focus()
   await page.keyboard.press('Delete')
-  await page.waitForFunction(() => !document.querySelector('.draft-page-rail')?.dataset.draftOrder.split(' ').includes('group-A-2'))
+  await page.waitForFunction(() => ![...document.querySelectorAll('.draft-structure-panel .draft-toc-row')].some(r => r.dataset.draftGroupId === 'group-A-2'))
   await settle(150)
   check('Delete on a row removes that group', !(await order()).includes('group-A-2'), (await order()).join(' '))
   const f8b = await focusInfo()
-  check('after Delete, focus stays in the 目录 panel', f8b.inToc, JSON.stringify(f8b))
+  check('after Delete, focus stays in the structure panel', f8b.inToc, JSON.stringify(f8b))
   check('no page errors or React key warnings', errors.length === 0 && consoleErrors.length === 0, [...errors, ...consoleErrors].join(' | '))
 } catch (error) {
   failed += 1
