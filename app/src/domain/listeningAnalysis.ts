@@ -14,6 +14,9 @@ export type ListeningSentence = {
   /** Seconds on the whole-paper playback recording. */
   passes: [{ start: number; end: number }, { start: number; end: number }?]
   questionNumbers?: number[]
+  /** 只在服务端读出时出现（BUB-478）：这句由印刷折行拆开的几句存储句合成，按顺序列出原句 id；
+   *  合成句 id 就是第一个。按存储句算的东西（连读标注、獭獭索引块）用它对回原句。 */
+  mergedIds?: string[]
 }
 
 export type ListeningMaterialAnalysis = {
