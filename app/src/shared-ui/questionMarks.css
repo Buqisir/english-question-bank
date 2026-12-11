@@ -1,0 +1,34 @@
+/* 题号标记：卷子讲评栏的译文、听力录音稿（整卷页讲评栏、题本「看原文听」）共用这一份，
+ * 和配套 PDF 同一条规则（shared/analysis/questionMarks.mjs）。原在 paper-intelligence/lectureAnalysisPanels.css，
+ * 2026-12-10 挪到这里：题本页没加载讲评栏样式，证据句漏了淡底，只剩粗体 [题号]，和粗体转折词撞在一起。 */
+/* Question numbers in a translation: one rule with the companion PDF
+   (shared/analysis/questionMarks.mjs). Answer bold, number in brackets in
+   front ([41]); clue on a pale tint, plain superscript number after its last
+   character. */
+.pi-objective-mark.is-answer {
+  font-weight: 700;
+}
+.pi-objective-mark-no {
+  margin-inline-end: 0.2em;
+  color: var(--mint-text);
+  font-family: var(--paper-font-sans);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.pi-objective-mark-tail {
+  white-space: nowrap;
+}
+.pi-objective-mark-clue-no {
+  margin-inline-start: 0.08em;
+  color: var(--mint-text);
+  font-family: var(--paper-font-sans);
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: 0.5em;
+}
+.pi-objective-mark.is-clue {
+  background: var(--mint-soft);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

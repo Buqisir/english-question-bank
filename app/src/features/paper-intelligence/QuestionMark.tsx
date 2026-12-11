@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import '../../shared-ui/questionMarks.css'
 import { splitClueTail } from '../../../../shared/analysis/questionMarks.mjs'
 
 export type QuestionMarkSegment = {

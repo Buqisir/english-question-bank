@@ -6,6 +6,7 @@
  * - ConnectedSpeechExplanation：点了标记以后就地出的说明行（不浮起来）。
  * - TranscriptMarksInfo：录音稿标题旁的 ⓘ，讲这段里出现的每种标记是什么意思（图例行只是符号对照）。
  */
+import './questionMarks.css'
 import './connectedSpeechMarks.css'
 import { Fragment, useId, type ReactNode } from 'react'
 import { CONNECTED_SPEECH_TYPES } from '../../../shared/listening-connected-speech/format.mjs'
@@ -25,8 +26,13 @@ export function MarkedSentence({ text, runs, connected, cues, active }: {
   active?: TranscriptMarkHit | null
 }): ReactNode {
   const atoms = sentenceAtoms(text, { runs, connected, cues })
-  const activeMarks = new Set(active && connected ? active.marks.map(mark => connected.indexOf(mark)).filter(index => index >= 0) : [])
-  return atoms.map(atom => {
+  // 点中的范围按标记本身的起止（整词，和说明行列出的一致），不按画弧的那几个字母。
+  const activeRanges = active && connected ? active.marks.filter(mark => connected.includes(mark)).map(mark => [mark.from, mark.to] as const) : []
+  const isActive = (atom?: (typeof atoms)[number]) => Boolean(atom && activeRanges.some(([from, to]) => atom.from < to && from < atom.to))
+  return atoms.map((atom, position) => {
+    const on = isActive(atom)
+    // 点中的那几处画一个连起来的细框：只有头一段画左边、末一段画右边，中间各段只画上下。
+    const edge = on ? [!isActive(atoms[position - 1]) && 'start', !isActive(atoms[position + 1]) && 'end'].filter(Boolean).join(' ') || 'mid' : undefined
     const piece = text.slice(atom.from, atom.to)
     const types = [...atom.types].join(' ') || undefined
     const evidence = atom.clue || atom.answer
@@ -36,7 +42,7 @@ export function MarkedSentence({ text, runs, connected, cues, active }: {
     return <Fragment key={atom.from}>
       {atom.before && <b className="pi-objective-mark-no">[{atom.before.join('、')}]</b>}
       <span className={className} data-at={atom.from} data-cs={types} data-cs-gap={atom.linkGap || undefined}
-        data-cs-active={atom.marks.some(index => activeMarks.has(index)) || undefined}>{piece}</span>
+        data-cs-active={edge}>{piece}</span>
       {atom.after && <sup className="pi-objective-mark-clue-no">{atom.after.join(',')}</sup>}
     </Fragment>
   })
