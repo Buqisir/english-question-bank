@@ -164,14 +164,24 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   function recomputeStats(entryIds) {
     const ids = [...new Set(entryIds)].filter(Boolean)
     const fromYear = recentFrom()
-    const rowsFor = q(`SELECT o.entry_id, o.sense_id, o.group_type, o.paper_id, p.tier, p.year, p.visibility
+    const rowsFor = q(`SELECT o.entry_id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp,
+        b.block_hash, p.tier, p.year, p.visibility
       FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
-      WHERE o.entry_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'`)
+      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.entry_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'
+      ORDER BY ${REPRESENTATIVE_ORDER}`)
     const write = () => {
       for (const entryId of ids) {
         const totals = { public: blankStat(), all: blankStat() }
+        const seen = { public: new Set(), all: new Set() }
+        // Rows come best representative first: the same text at the same place counts once per audience,
+        // while every paper it appears in still counts towards papers.
         for (const row of rowsFor.iterate(entryId)) {
+          const key = JSON.stringify([row.block_hash, row.sentence, row.start_cp, row.end_cp])
           for (const audience of row.visibility === 'public' ? ['public', 'all'] : ['all']) {
+            totals[audience].papers.add(row.paper_id)
+            if (seen[audience].has(key)) continue
+            seen[audience].add(key)
             addToStat(totals[audience], row, fromYear)
           }
         }
@@ -210,6 +220,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       db.exec('DELETE FROM entry_stat; DELETE FROM sense_stat;')
       recomputeStats(ids)
       setMeta('stats_from_year', recentFrom())
+      setMeta('stats_version', OTTER_STATS_VERSION)
     })
     return ids.length
   }
@@ -502,20 +513,37 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
     }
   }
 
+  // The same text at the same place in several papers is listed once, at its representative (chosen
+  // among the papers this viewer can see, before any tier or year filter); alsoIn names the others.
+  function withRep(entryId, viewer) {
+    const base = entryFilters(entryId, { viewer })
+    const sql = `WITH rep AS (SELECT id, rn, also FROM (SELECT o.id,
+        ROW_NUMBER() OVER (PARTITION BY b.block_hash, o.sentence, o.start_cp, o.end_cp ORDER BY ${REPRESENTATIVE_ORDER}) AS rn,
+        json_group_array(json_object('paperId', o.paper_id, 'shortTitle', p.short_title)) OVER (
+          PARTITION BY b.block_hash, o.sentence, o.start_cp, o.end_cp) AS also
+      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE ${base.where}) WHERE rn = 1)`
+    return { sql, params: base.params }
+  }
+  const alsoIn = (row) => JSON.parse(row.also ?? '[]').filter(item => item.paperId !== row.paper_id)
+    .filter((item, at, list) => list.findIndex(other => other.paperId === item.paperId) === at)
+
   function listEntryOccurrences(entryId, options = {}) {
     const { viewer, cursor, limit } = options
     const { where, params } = entryFilters(entryId, options)
+    const rep = withRep(entryId, viewer)
     const size = pageSize(limit)
     const offset = decodeCursor(cursor)
-    const total = q(`SELECT COUNT(*) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
-      AND p.status = 'indexed' WHERE ${where}`).get(...params).n
-    const items = q(`${occurrenceSelect} WHERE ${where}
+    const total = q(`${rep.sql} SELECT COUNT(*) AS n FROM occurrence o JOIN rep r ON r.id = o.id
+      JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${where}`).get(...rep.params, ...params).n
+    const items = q(`${rep.sql} ${occurrenceSelect.replace('SELECT o.*,', 'SELECT o.*, r.also,')} JOIN rep r ON r.id = o.id WHERE ${where}
       ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
-        o.sentence, o.start_cp LIMIT ? OFFSET ?`).all(...params, size, offset).map(row => withSentence(row, viewer))
+        o.sentence, o.start_cp LIMIT ? OFFSET ?`).all(...rep.params, ...params, size, offset)
+      .map(row => ({ ...withSentence(row, viewer), alsoIn: alsoIn(row) }))
     const base = entryFilters(entryId, { viewer })
-    const facet = column => Object.fromEntries(q(`SELECT ${column} AS k, COUNT(*) AS n FROM occurrence o
+    const facet = column => Object.fromEntries(q(`${rep.sql} SELECT ${column} AS k, COUNT(*) AS n FROM occurrence o JOIN rep r ON r.id = o.id
       JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed' WHERE ${base.where} AND o.ambiguous = 0
-      GROUP BY ${column}`).all(...base.params).filter(row => row.k !== null).map(row => [row.k, row.n]))
+      GROUP BY ${column}`).all(...rep.params, ...base.params).filter(row => row.k !== null).map(row => [row.k, row.n]))
     return {
       total,
       facets: { tier: facet('p.tier'), years: facet('p.year'), groupTypes: facet('o.group_type'),
@@ -527,13 +555,18 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 
   function listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
     const { where, params } = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
+    const rep = withRep(entryId, viewer)
     const groups = new Map()
-    for (const row of q(`${occurrenceSelect} WHERE ${where} AND o.ambiguous = 0
+    for (const row of q(`${rep.sql} ${occurrenceSelect.replace('SELECT o.*,', 'SELECT o.*, r.also,')} JOIN rep r ON r.id = o.id
+      WHERE ${where} AND o.ambiguous = 0
       ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
-        o.sentence, o.start_cp`).iterate(...params)) {
+        o.sentence, o.start_cp`).iterate(...rep.params, ...params)) {
       const key = JSON.stringify([row.paper_id, row.group_id])
       const group = groups.get(key)
       if (group) {
+        for (const item of alsoIn(row)) {
+          if (!group.alsoIn.some(other => other.paperId === item.paperId)) group.alsoIn.push(item)
+        }
         group.hits++
         if (group.snippetRole !== 'passage' && row.role === 'passage') {
           group.snippet = sentenceFrom(row.block_text, row.sentence_start, row.next_start ?? undefined)
@@ -545,6 +578,7 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
         paperId: row.paper_id, paperTitle: row.title, shortTitle: row.short_title, year: row.year ?? null, tier: row.tier,
         groupId: row.group_id, groupType: row.group_type, hits: 1, visibility: row.visibility,
         snippet: sentenceFrom(row.block_text, row.sentence_start, row.next_start ?? undefined), snippetRole: row.role,
+        alsoIn: alsoIn(row),
       })
     }
     const items = [...groups.values()].slice(0, pageSize(limit, 100)).map(({ snippetRole, ...item }) => item)
@@ -600,6 +634,12 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
   }
 }
 
+// 同一段原文（块哈希相同）在多份卷里只算一次，代表按这个顺序选：真题优先于模拟，公开优先于软发布，
+// 年份早的，再按 paperId、块。public 和 all 两套统计各自只在看得到的卷里选代表。
+const REPRESENTATIVE_ORDER = `CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, CASE p.visibility WHEN 'public' THEN 0 ELSE 1 END,
+  COALESCE(p.year, 9999), o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp`
+export const OTTER_STATS_VERSION = 'stats-2-block-dedupe'
+
 function blankStat() {
   return { gaokao: 0, mock: 0, recent: 0, papers: new Set(), unassigned: { gaokao: 0, mock: 0 }, byYear: {},
     byGroupType: {}, senses: new Map() }
@@ -608,7 +648,6 @@ function blankStat() {
 function addToStat(stat, row, fromYear) {
   const tier = row.tier === 'gaokao' ? 'gaokao' : 'mock'
   stat[tier]++
-  stat.papers.add(row.paper_id)
   if (!row.sense_id) stat.unassigned[tier]++
   else {
     if (!stat.senses.has(row.sense_id)) stat.senses.set(row.sense_id, { gaokao: 0, mock: 0 })

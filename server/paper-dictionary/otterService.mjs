@@ -8,7 +8,7 @@ import { withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
 import { createStrayLemmatizer, fillStrayLemmas, readExtraEntries, syncExtraEntries } from './extraEntries.mjs'
-import { emptyOtterIndex, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
+import { emptyOtterIndex, OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
 import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from './otterIndexer.mjs'
 
 // 卷子发布（软发布、硬发布、返修新版本、回滚）后，以及每 5 分钟，服务器把 otter.sqlite 和当前发布对账：
@@ -179,10 +179,13 @@ export function createOtterIndexService({
       await sleep(pauseMs)
     }
     if (!bulk) await recomputeInChunks(target, target.dirtyEntryIds())
+    // A new year or a new counting rule (OTTER_STATS_VERSION) recomputes every entry, in chunks.
     const yearChanged = Number(target.meta('stats_from_year')) !== target.recentFrom()
-    if (bulk || yearChanged) {
+    const rulesChanged = target.meta('stats_version') !== OTTER_STATS_VERSION
+    if (bulk || yearChanged || rulesChanged) {
       await recomputeInChunks(target, target.statEntryIds())
       target.setMeta('stats_from_year', target.recentFrom())
+      target.setMeta('stats_version', OTTER_STATS_VERSION)
     }
     try {
       // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形，新卷的下一轮就补上。

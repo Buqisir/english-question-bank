@@ -69,17 +69,25 @@ index.entryStats(entryIds, { viewer })
 // → { [entryId]: { gaokao, mock, gaokaoRecent5, papers, byYear: { 2024: n }, byGroupType: { reading: n },
 //                  senses: { [senseId]: { gaokao, mock } }, unassigned: { gaokao, mock } } }
 // byYear / byGroupType / gaokaoRecent5 只算真题（gaokao）；recent5 = 最近 5 个有真题的年份窗口：当年-4..当年。
+// 【同文去重，stats-2-block-dedupe，2026-12-11 规划线程定】gaokao、mock、gaokaoRecent5、byYear、byGroupType、
+// senses、unassigned 按「块哈希 + 句号 + 偏移」去重：同一段原文不管出现在几份卷里只算一次（新课标 I、II 卷共享的
+// 听力、阅读算一次；整卷重复发布算一份；模拟卷照搬真题原文的块不计入 mock）。papers（n/37 的 n）不去重，照实数卷。
+// 每组相同位置选一个代表，年份、题型、义项按代表算：真题先于模拟 → 公开先于软发布 → 年份早的 → paperId → 块。
+// public 和 all 两套统计各自只在看得到的卷里选代表（软发布代表不会让公开计数丢掉，也不会泄露）。
 
 index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
 // → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },
 //     items: [{ paperId, versionName, paperTitle, shortTitle, tier, year, visibility, groupId, groupType, blockKind,
 //               paragraphId, questionId, optionLabel, sentence, sentenceStart, start, end, parts, surface,
-//               sentenceText, senseId, senseSource, role, blockHash }], nextCursor }
+//               sentenceText, senseId, senseSource, role, blockHash, alsoIn: [{ paperId, shortTitle }] }], nextCursor }
 // 排序：真题先，年份新的先，再按卷、block、句序。
+// 同文去重（同上）：同一位置在多份卷里只列代表那一条，其余（只限 viewer 看得到的卷）放 alsoIn；代表在
+// tier/year 等筛选之前选定，所以 tier: 'mock' 不会列出照搬真题原文的模拟卷。total 和 facets 也按去重后数。
 
 index.listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
-// → { items: [{ paperId, paperTitle, shortTitle, year, tier, groupId, groupType, hits, snippet, visibility }] }
-// 按题组去重，一组一行；snippet 是第一处命中的整句。
+// → { items: [{ paperId, paperTitle, shortTitle, year, tier, groupId, groupType, hits, snippet, visibility,
+//               alsoIn: [{ paperId, shortTitle }] }] }
+// 按题组去重，一组一行；snippet 是第一处命中的整句。同文去重后只剩代表所在的题组，alsoIn 汇总组内各处的其他卷。
 
 index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'phrase'|null, entryIds, offset, limit })
 // → { total, asOf, items: [{ entryId, gaokao, gaokaoRecent5, mock, papers, byYear, byGroupType }] }

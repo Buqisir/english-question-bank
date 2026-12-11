@@ -184,7 +184,11 @@ try {
   // address: paragraph 1 ("address"), paragraph 2 ("addressed"), stem 21, transcript; the listening stem too.
   assert.equal(publicStats['w:address'].gaokao, 5)
   assert.equal(publicStats['w:address'].mock, 0, 'staff paper not counted for the public')
-  assert.equal(stats({ staff: true })['w:address'].mock, 5)
+  // The staff mock paper repeats the real exam's text: its places count once (at the real exam) but its paper counts.
+  assert.equal(stats({ staff: true })['w:address'].mock, 0, 'mock copy of real-exam text not counted twice')
+  assert.equal(stats({ staff: true })['w:address'].gaokao, 5)
+  assert.equal(stats({ staff: true })['w:address'].papers, 2)
+  assert.equal(publicStats['w:address'].papers, 1)
   assert.deepEqual(publicStats['w:address'].senses, { 'w:address#s2': { gaokao: 1, mock: 0 } })
   assert.equal(publicStats['w:address'].unassigned.gaokao, 4)
   assert.equal(publicStats['w:address'].gaokaoRecent5, 5)
@@ -234,7 +238,16 @@ try {
   assert.equal(rest.nextCursor, null)
   assert.deepEqual(page.facets.groupTypes, { reading: 3, listening: 2 })
   assert.equal(index.listEntryOccurrences('w:address', { groupType: 'listening' }).total, 2)
-  assert.equal(index.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, 5)
+  // Only the mock paragraph the real exam no longer shares (v3 changed it) is the mock paper's own; the rest
+  // are listed once, at the real exam, with the mock paper in alsoIn for staff and not at all for the public.
+  assert.equal(index.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, 1)
+  const staffPage = index.listEntryOccurrences('w:address', { viewer: { staff: true }, limit: 20 })
+  assert.equal(staffPage.total, 6)
+  assert.deepEqual(staffPage.items.map(item => [item.tier, item.alsoIn.map(other => other.paperId).join()]).sort(),
+    [['gaokao', ''], ['gaokao', 'paper-mock-otter-staff'], ['gaokao', 'paper-mock-otter-staff'], ['gaokao', 'paper-mock-otter-staff'],
+      ['gaokao', 'paper-mock-otter-staff'], ['mock', '']])
+  assert(index.listEntryOccurrences('w:address', { limit: 20 }).items.every(item => item.alsoIn.length === 0), 'staff copies never named to the public')
+  assert.deepEqual(index.listEntryPassages('w:address', { viewer: { staff: true } }).items[0].alsoIn.map(item => item.paperId), ['paper-mock-otter-staff'])
   assert.equal(index.listEntryOccurrences('w:address', { tier: 'mock' }).total, 0)
   assert(page.items.every(item => item.sentenceText.includes(item.surface)))
   assert.equal(index.listEntryOccurrences('w:observation').total, 0, 'answer rows hidden from entry occurrences')
@@ -255,7 +268,7 @@ try {
   // Deferred recompute is recorded with the row change, so a restart can catch up.
   index.removePaper('paper-mock-otter-staff', { recompute: false })
   assert(index.dirtyEntryIds().includes('w:address'))
-  assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 5, 'stale until recomputed')
+  assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 1, 'stale until recomputed')
   index.recomputeStats(index.dirtyEntryIds())
   assert.deepEqual(index.dirtyEntryIds(), [])
   assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0)
@@ -278,6 +291,43 @@ try {
   index.close()
   assert.equal(emptyOtterIndex('missing').listEntryOccurrences('w:x').total, 0)
   console.log('ok otter index store: viewer and answer filters, annotations by anchor, ambiguity, incremental counts, withdrawal')
+
+  // ---- the same text in several papers counts once; papers still count each ----
+  const dedupe = openOtterIndex({ filePath: path.join(directory, 'dedupe.sqlite'), now: () => Date.UTC(2026, 11, 10) })
+  const statOf = (viewer) => dedupe.entryStats(['w:address'], { viewer })['w:address']
+  indexPaper(dedupe, paperFor('paper-gaokao-2025-a'), options)
+  const single = statOf(undefined)
+  indexPaper(dedupe, paperFor('paper-gaokao-2025-b'), options)
+  const twice = statOf(undefined)
+  assert.deepEqual([twice.gaokao, twice.gaokaoRecent5, twice.byYear, twice.byGroupType, twice.unassigned, twice.senses],
+    [single.gaokao, single.gaokaoRecent5, single.byYear, single.byGroupType, single.unassigned, single.senses],
+    'two identical papers count like one')
+  assert.equal(twice.papers, 2, 'papers are counted as they are')
+  const listed = dedupe.listEntryOccurrences('w:address', { limit: 50 })
+  assert.equal(listed.total, single.gaokao)
+  assert(listed.items.every(item => item.paperId === 'paper-gaokao-2025-a' && item.alsoIn.map(o => o.paperId).join() === 'paper-gaokao-2025-b'),
+    'listed at the representative (paperId order), the copy named in alsoIn')
+  assert.equal(dedupe.listEntryPassages('w:address').total, 2)
+  // Representatives: real exam before mock, public before staff; each audience picks among what it can see.
+  dedupe.removePaper('paper-gaokao-2025-a')
+  dedupe.removePaper('paper-gaokao-2025-b')
+  indexPaper(dedupe, paperFor('paper-gaokao-2025-s', { visibility: 'staff' }), options)
+  indexPaper(dedupe, paperFor('paper-mock-2026-p', { tier: 'mock' }), options)
+  const publicCounts = statOf(undefined)
+  assert.deepEqual([publicCounts.gaokao, publicCounts.mock, publicCounts.papers], [0, single.gaokao, 1],
+    'the public counts the public mock copy: a staff real exam neither hides it nor leaks')
+  const staffView = statOf({ staff: true })
+  assert.deepEqual([staffView.gaokao, staffView.mock, staffView.papers], [single.gaokao, 0, 2],
+    'staff count the text once, at the real exam')
+  const publicList = dedupe.listEntryOccurrences('w:address', { limit: 50 })
+  assert(publicList.items.every(item => item.paperId === 'paper-mock-2026-p' && item.alsoIn.length === 0), 'no staff paper named to the public')
+  assert.equal(dedupe.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, 0,
+    'a mock copy of real-exam text is not a mock occurrence')
+  indexPaper(dedupe, paperFor('paper-gaokao-2025-p'), options)
+  assert(dedupe.listEntryOccurrences('w:address', { viewer: { staff: true }, limit: 50 }).items
+    .every(item => item.paperId === 'paper-gaokao-2025-p'), 'a public real exam is preferred over a staff one')
+  dedupe.close()
+  console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
 
   // ---- service: reconcile against canonical publications ----
   const bankPath = path.join(directory, 'bank.sqlite')
@@ -316,7 +366,9 @@ try {
   const first = await withEntries.reconcile()
   assert.deepEqual(first, { indexed: 2, removed: 0, failed: 0, skipped: 0 })
   assert.equal(withEntries.index.listEntryOccurrences('w:address').total, 0, 'soft-published papers stay staff-only')
-  assert.equal(withEntries.index.listEntryOccurrences('w:address', { viewer: { staff: true } }).total, 10)
+  // Two staff papers with the same text: places listed once, the second paper named in alsoIn.
+  assert.equal(withEntries.index.listEntryOccurrences('w:address', { viewer: { staff: true } }).total, 5)
+  assert.equal(withEntries.index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].papers, 2)
   assert.deepEqual(await withEntries.reconcile(), { indexed: 0, removed: 0, failed: 0, skipped: 0 }, 'an unchanged catalog does nothing')
   const live = new DatabaseSync(bankPath)
   live.prepare("UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = 'paper-gaokao-2025-otter'").run()
