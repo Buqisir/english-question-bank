@@ -725,3 +725,13 @@
     padding-right: 10px;
   }
 }
+
+/*
+ * 触屏时共享 Button 把「⋯」的点按区往外扩到 44（左右各 6px），5px 间距下会盖进语速键 1px。
+ * 左边只扩 2px（不过 5px 间距的中线；命中按整像素取整，取 2 不取 2.5），语速键那半边归语速键；上、下、右照旧。verify-universal-nck1-publish 逐点核对。
+ */
+@media (max-width: 400px) and (pointer: coarse) {
+  .listening-player-card:has(> .listening-player-more) > .listening-player-more::after {
+    left: -2px;
+  }
+}

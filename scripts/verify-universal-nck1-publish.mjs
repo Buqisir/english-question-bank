@@ -57,7 +57,8 @@ import { SOURCE_REFERENCES_FILE } from '../server/paper-import/sourceReferences.
 import { readSourceReferencePublication } from '../server/paper-import/sourceReferencePublication.mjs'
 import { createFileSystemCanonicalPublicationStore, loadPaperForConsumptionSync } from '../server/paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
-import { sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
+import { sendListeningAudio, sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
+import { encodeListeningOpus } from './import-pipeline/lib-listening-opus.mjs'
 import { assertListeningAudioManifest, assertListeningAudioSource, LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
 import { prepareNck1AnalyzedPackageReview } from '../server/paper-import/analyzedPackage.mjs'
 import { loadAnalyzedPackageFiles } from '../server/paper-import/analyzedPackage.mjs'
@@ -1619,6 +1620,14 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     mkdirSync(path.dirname(audioPath), { recursive: true })
     writeFileSync(audioPath, listeningAudioBytes)
   }
+  // 省流量音轨（功能开关打开、侧库有音轨时 listeningAudio 多 renditions）：窄屏「⋯」用例要一条真能放的 Opus。
+  const opusUrl = audioUrl?.replace(/playback\.mp3$/, 'playback-opus24.webm')
+  let opusBytes = null
+  if (audioUrl) {
+    const opusPath = path.join(audioRoot, 'playback-opus24.webm')
+    encodeListeningOpus(path.join(audioRoot, audioUrl.replace('/paper-assets/', '')), opusPath)
+    opusBytes = readFileSync(opusPath)
+  }
   const viteServer = await vite.createServer({
     root: path.join(root, 'app'),
     server: { host: '127.0.0.1', port: 0 },
@@ -1627,6 +1636,9 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
           if (request.url === audioUrl) sendPaperAssetStatic(request, response, request.url, audioRoot)
+          else if (opusBytes && request.url === opusUrl) sendListeningAudio(request, response, {
+            byteLength: opusBytes.length, open: (start, end) => opusBytes.subarray(start, end + 1),
+          }, { contentType: 'audio/webm' })
           else next()
         })
       },
@@ -2196,6 +2208,78 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
         }
       }
       await player.locator('.listening-player-trigger').click()
+    }
+
+    // 有省流量音轨时整卷条多一个「⋯」：手机触屏 320/390 px 下进度条仍要可用，
+    // 且「⋯」扩出来的 44px 点按区不越过它和语速键之间间距的中线（逐点核对）。
+    {
+      const renditionProjection = { ...screenProjection, consumption: {
+        ...screenProjection.consumption,
+        listeningAudio: { ...screenProjection.consumption.listeningAudio, renditions: [{
+          id: 'opus24', url: opusUrl, mediaType: 'audio/webm; codecs="opus"', byteLength: opusBytes.length,
+        }] },
+      } }
+      const touchPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+      const touchErrors = []
+      touchPage.on('pageerror', (error) => touchErrors.push(error.stack || error.message))
+      await routePaperBrowseOpenScreen(touchPage, () => ({
+        consumption: renditionProjection.consumption,
+        asset: renditionProjection.paperAsset,
+        legacyAnalysis: renditionProjection.analysisSidecars,
+      }))
+      await touchPage.route('**/paper-assets/**/analyses/**', (route) => route.fulfill({ status: 404, body: '' }))
+      await touchPage.route('**/paper-assets/**/figures/**', (route) => route.fulfill({ status: 404, body: '' }))
+      // 不带 focusGroupId：带了会直接开讲评，整卷条换成讲评栏里的播放器。
+      const touchUrl = new URL(screenUrl.href)
+      for (const key of ['focusGroupId', 'questionId', 'lecture']) touchUrl.searchParams.delete(key)
+      await touchPage.goto(touchUrl.href)
+      const touchTrigger = touchPage.getByRole('button', { name: '整卷听力录音', exact: true })
+      await touchTrigger.waitFor()
+      if (await touchTrigger.getAttribute('aria-expanded') === null) {
+        await touchPage.getByRole('button', { name: '讲评', exact: true }).click()
+        await touchPage.waitForFunction(() => document.querySelector('.ps-listening-part .listening-player[data-size="full"] .listening-player-trigger')?.hasAttribute('aria-expanded'))
+      }
+      assert.equal(await touchPage.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'touch page emulates a coarse pointer')
+      const touchPlayer = touchPage.locator('.ps-listening-part .listening-player[data-size="full"]')
+      await touchTrigger.click()
+      const more = touchPlayer.locator('.listening-player-more')
+      await more.waitFor({ timeout: 5000 }).catch(async error => {
+        const state = await touchPage.evaluate(() => ({
+          opus: document.createElement('audio').canPlayType('audio/webm; codecs="opus"'),
+          players: [...document.querySelectorAll('.listening-player')].map(player => ({
+            size: player.getAttribute('data-size'), src: player.querySelector('audio')?.getAttribute('src'),
+            html: player.outerHTML.slice(0, 600),
+          })),
+        }))
+        throw new Error(`Save-data ⋯ missing with an Opus rendition: ${JSON.stringify(state)}\n${touchErrors.join('\n')}`, { cause: error })
+      })
+      assert.match(await touchPlayer.locator('audio').getAttribute('src'), /playback-opus24\.webm$/, 'Chromium plays the Opus rendition')
+      for (const width of [390, 320]) {
+        await touchPage.setViewportSize({ width, height: 844 })
+        await touchPage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+        assert.ok(await touchPlayer.getByRole('slider').evaluate((element) => element.getBoundingClientRect().width > 80),
+          `with the save-data ⋯ at ${width}px the seek track stays usable`)
+        const hits = await touchPlayer.evaluate((player) => {
+          const speed = player.querySelector('.listening-player-speed').getBoundingClientRect()
+          const button = player.querySelector('.listening-player-more')
+          const moreBox = button.getBoundingClientRect()
+          const y = moreBox.top + moreBox.height / 2
+          const middle = (speed.right + moreBox.left) / 2
+          const owner = (x) => {
+            const target = document.elementFromPoint(x, y)
+            return target?.closest('.listening-player-more') ? 'more' : target?.closest('.listening-player-speed') ? 'speed' : 'other'
+          }
+          const samples = []
+          for (let x = speed.left + 1; x < moreBox.right - 1; x += 0.5) samples.push({ x, middle, owner: owner(x) })
+          return { samples, gap: moreBox.left - speed.right, extendsLeft: owner(moreBox.left - 1) === 'more' }
+        })
+        // 命中测试按整像素取整，留半像素容差。
+        const crossing = hits.samples.filter(({ x, middle, owner }) =>
+          (owner === 'more' && x < middle - 0.5) || (owner === 'speed' && x > middle + 0.5))
+        assert.deepEqual(crossing, [], `touch areas of speed and ⋯ stay on their own side of the gap midline at ${width}px (gap ${hits.gap}px)`)
+        assert.ok(hits.extendsLeft, `⋯ keeps its touch extension up to the midline at ${width}px`)
+      }
+      await touchPage.close()
     }
 
     const detailPage = await browser.newPage({ viewport: { width: 1280, height: 900 } })
