@@ -200,7 +200,10 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('vectors', () => similarVectorStore.rewarm())
       step('facets', () => teachingFacetIndex.invalidate())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
-      step('groups', () => questionGroupListCache.clear()) // bank token covers it; drop paper-asset-only changes too
+      step('groups', () => { // bank token covers it; also drops paper-asset-only changes
+        questionGroupListCache.clear()
+        scheduleQuestionGroupListPrewarm()
+      })
     } finally { logEvent('after-publish', steps) }
   },
 })
@@ -1781,17 +1784,53 @@ function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_
 // BUB-477: the full list is built once per bank state and visibility class (see the module).
 const questionGroupListCache = createQuestionGroupListCache({ files: [dbPath, `${dbPath}-wal`] })
 
-function listQuestionGroups(userId, { year, month } = {}) {
-  const draftContext = timeServerPhase('qg_draft', () => getDraftSearchContext(userId))
-  if (year !== undefined || month !== undefined) return buildQuestionGroupList(draftContext, { year, month })
+// Needs a publication-request context: the actor picks the class, the response gets the staff mark.
+function readCachedQuestionGroupList() {
   const staff = requestPublicationActorIsStaff()
-  const { value, hit, meta } = questionGroupListCache.read(staff ? 'staff' : 'reader', () => {
+  const result = questionGroupListCache.read(staff ? 'staff' : 'reader', () => {
     const cards = buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
     return { value: cards, meta: { staffRead: requestStaffReadMarked() } }
   })
+  if (result.hit && result.meta?.staffRead) markRequestStaffRead()
+  return result
+}
+
+function listQuestionGroups(userId, { year, month } = {}) {
+  const draftContext = timeServerPhase('qg_draft', () => getDraftSearchContext(userId))
+  // Filtered lists are a different, smaller product: bank rows of that date only, no
+  // paper-asset-only cards. No app page asks for them; they stay uncached.
+  if (year !== undefined || month !== undefined) return buildQuestionGroupList(draftContext, { year, month })
+  const { value, hit } = readCachedQuestionGroupList()
   recordServerPhase(hit ? 'qg_cache_hit' : 'qg_cache_miss', 0)
-  if (hit && meta?.staffRead) markRequestStaffRead()
   return personalizeQuestionGroupCards(value, draftContext)
+}
+
+// After a publish (and at startup), both lists are rebuilt once things go quiet, so the
+// first visitor does not pay for it. Each class builds in its own turn of the event loop.
+// The build itself is still one synchronous step (a follow-up slices it); being
+// synchronous, no second build of the same list can start while one runs.
+const QUESTION_GROUP_PREWARM_QUIET_MS = 30_000
+const QUESTION_GROUP_READER_ACTOR = Object.freeze({ session: Object.freeze({ role: 'member', accountKind: 'human' }) })
+let questionGroupPrewarmTimer = null
+function scheduleQuestionGroupListPrewarm(delayMs = QUESTION_GROUP_PREWARM_QUIET_MS) {
+  clearTimeout(questionGroupPrewarmTimer)
+  questionGroupPrewarmTimer = setTimeout(async () => {
+    questionGroupPrewarmTimer = null
+    const ms = {}
+    for (const [name, actor] of [['staff', SIMILAR_VECTOR_BUILD_ACTOR], ['reader', QUESTION_GROUP_READER_ACTOR]]) {
+      await new Promise(resolve => setImmediate(resolve))
+      const response = { value: undefined, setHeader(_name, value) { this.value = value }, getHeader() { return this.value } }
+      const started = performance.now()
+      try {
+        const { hit } = await withPublicationReader(actor, () => openDatabase({ readOnly: true }), response, () => readCachedQuestionGroupList())
+        ms[name] = hit ? 0 : Math.round(performance.now() - started)
+      } catch (error) {
+        ms[name] = `failed: ${error?.message || error}`
+      }
+    }
+    logEvent('question-groups-prewarm', ms)
+  }, delayMs)
+  questionGroupPrewarmTimer.unref?.()
 }
 
 function buildQuestionGroupList(draftContext, { year, month }) {
@@ -4503,5 +4542,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.log(`User-data database: ${userDataDbPath}`)
     // Similar passages: build the vector snapshot now, not on the first request.
     if (similarPassagesEngine !== 'rules') similarVectorStore.warm({ delayMs: 2000 })
+    // BUB-477: the full question-group list too, after the vector warm-up. Tests set 0.
+    const prewarmMs = process.env.QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS
+    scheduleQuestionGroupListPrewarm(prewarmMs === undefined ? 10_000 : Number(prewarmMs))
   })
 }

@@ -51,16 +51,16 @@ test('a WAL restarted by a checkpoint at the same size and mtime is still seen',
   assert.equal(read().hit, false)
 }))
 
-test('visibility classes are separate; age and capacity are bounded', () => withBank('WAL', (db, file) => {
-  let clock = 0
-  const cache = createQuestionGroupListCache({ files: [file], maxAgeMs: 100, maxEntries: 2, now: () => clock })
+test('visibility classes are separate; an unchanged bank never rebuilds; capacity is bounded', () => withBank('WAL', (db, file) => {
+  const cache = createQuestionGroupListCache({ files: [file], maxEntries: 2 })
   const staff = cache.read('staff', () => ({ value: 'staff', meta: { staffRead: true } }))
   assert.equal(cache.read('reader', () => ({ value: 'reader' })).value, 'reader')
   assert.deepEqual(cache.read('staff', () => assert.fail('cached')), { ...staff, hit: true })
-  clock = 100
-  assert.equal(cache.read('reader', () => ({ value: 'fresh' })).value, 'fresh', 'too old: rebuilt')
+  assert.equal(cache.read('reader', () => assert.fail('cached')).value, 'reader')
   cache.read('other', () => ({ value: 'x' }))
   assert.equal(cache.size(), 2)
+  cache.clear()
+  assert.equal(cache.read('reader', () => ({ value: 'after clear' })).hit, false)
 }))
 
 test('personalizing matches building with the draft context', () => {

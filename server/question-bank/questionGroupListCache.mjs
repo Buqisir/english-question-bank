@@ -5,14 +5,14 @@
 //
 // What is cached: the cards built with an empty draft context. The only per-user part,
 // the draft button state, is applied per request (personalizeQuestionGroupCards).
-// What invalidates: any write to the bank database (the file or its WAL changes size,
-// mtime or inode), a different visibility class, a filter, or maxAgeMs as a backstop
-// for derived files that change without a bank write.
+// What invalidates: any write to the bank database (see stateToken), or clear(), which
+// the API calls after each publish. The other inputs (paper-asset versions, analysis
+// availability) only change with a publish; analysis availability is itself cached
+// until a publish. With the bank unchanged an entry never expires: rebuilding the
+// same list would only block the event loop again.
 import { closeSync, openSync, readSync, statSync } from 'node:fs'
 
-const DEFAULT_MAX_AGE_MS = 10 * 60_000
-
-export function createQuestionGroupListCache({ files, maxAgeMs = DEFAULT_MAX_AGE_MS, maxEntries = 2, now = () => Date.now() }) {
+export function createQuestionGroupListCache({ files, maxEntries = 2 }) {
   const entries = new Map()
 
   // Size, mtime and inode of each file, plus SQLite header bytes that every write bumps
@@ -34,12 +34,12 @@ export function createQuestionGroupListCache({ files, maxAgeMs = DEFAULT_MAX_AGE
     // Taken before building: a write during the build leaves this entry already outdated.
     const token = stateToken()
     const entry = entries.get(key)
-    if (entry && entry.token === token && now() - entry.at < maxAgeMs) {
+    if (entry && entry.token === token) {
       return { value: entry.value, hit: true, meta: entry.meta }
     }
     const { value, meta = null } = compute()
     entries.delete(key)
-    entries.set(key, { token, at: now(), value, meta })
+    entries.set(key, { token, value, meta })
     while (entries.size > maxEntries) entries.delete(entries.keys().next().value)
     return { value, hit: false, meta }
   }

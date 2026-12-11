@@ -103,7 +103,8 @@ function makeReq(apiPort) {
     } catch {
       // some responses are not JSON (e.g. print-html)
     }
-    return { status: response.status, json, setCookie, cacheControl: response.headers.get('cache-control') }
+    return { status: response.status, json, setCookie, cacheControl: response.headers.get('cache-control'),
+      serverTiming: response.headers.get('server-timing') || '' }
   }
 }
 
@@ -192,6 +193,7 @@ function envFor(fixture, port) {
     // must not lose that migration to another verifier's host-wide lock.
     EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: path.join(fixture.tempRoot, 'review-locks'),
     QUESTION_BANK_API_PORT: String(port),
+    QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS: '0',
   }
 }
 
@@ -236,6 +238,8 @@ async function verifyOpenModeRegression() {
 
     const listResult = await req('/api/question-groups')
     assert('1. open mode: list question groups succeeds (getDraftSearchContext w/ local userId)', listResult.status === 200)
+    // BUB-477: the server built the list at startup; the first visitor reads it from the cache.
+    assert('1. open mode: first list request is served from the startup prewarm', /qg_cache_hit/.test(listResult.serverTiming), listResult.serverTiming)
     const card = listResult.json?.questionGroups?.find((g) => g.id === groupId)
     assert('1. open mode: rejected raw group is never marked in the current draft', card?.draftPaperButtonState !== 'in_current_draft', JSON.stringify(card))
 
