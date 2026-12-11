@@ -1,11 +1,11 @@
 // 听力给个人空间的小摘要（个人空间方案第一期，「和三条在做线程对齐」一节）：只数数，不读卷子内容，
 // 不调 /api/listening-mistakes 这类重接口。口径和「我的错题」一致（听力相似推荐线程 2026-12-10 核过）：
-// - 错题 = currentMistakes：每道题只看最近一次作答，最近一次还错才算；
+// - 错题 = currentMistakesFromLog（作答底座 A 上线后和派生表 question_state 算出的「我的错题」逐题一致，这里读日志是因为个人空间只拿只读库、不触发重算）：每道题只看最近一次作答，最近一次还错才算；
 // - 没听写 = 其中 dictation 为 null（听写要和那次作答同一版本、并在它之后做，已在 currentMistakes 里算好）；
 // 弱点不在这里算：个人空间把它放在「我的进展」最弱那条技能条旁边（listeningProgress，Fable 规划线程 2026-12-11 定），
 // 「今天」不再单列一行，免得同一条弱点在一页里出现两次。
 import { TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
-import { currentMistakes } from './attempts.mjs'
+import { currentMistakesFromLog } from './attempts.mjs'
 
 /** 这道错题选的错项掉进了哪类坑；标签版本和作答时的版本不一样就不算（选项字母可能变了）。 */
 export function trapOf(snapshot, { paperId, questionId, choice, sourceAssetVersion }) {
@@ -30,7 +30,7 @@ export function listeningSummary(db, learnerId, snapshot) {
   const hasNotebooks = hasTable(db, 'listening_notebooks') && hasTable(db, 'listening_notebook_items')
   if (!hasAttempts && !hasNotebooks) return null
 
-  const mistakes = hasAttempts ? currentMistakes(db, learnerId, { limit: Infinity }) : []
+  const mistakes = hasAttempts ? currentMistakesFromLog(db, learnerId, { limit: Infinity }) : []
   const summary = {
     mistakes: mistakes.length,
     undictated: mistakes.filter(item => item.dictation === null).length,

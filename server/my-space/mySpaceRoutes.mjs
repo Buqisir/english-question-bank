@@ -9,6 +9,7 @@ import {
   updateMySpaceArtifact,
 } from './mySpace.mjs'
 import { buildMySpaceOverview, listDraftShelf, resolveLearner } from './overview.mjs'
+import { ensureFreshState } from '../listening-rec/state.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -99,14 +100,18 @@ export function createMySpaceRoutes() {
         context.sendJson(response, error.status || 400, { error: routeError(error), code: error.code })
         return
       }
+      const listening = context.session?.accountKind !== 'import_agent'
+      const labelSnapshot = context.listeningRecLabelStore?.getSnapshot() ?? null
       const db = context.openUserDatabase({ readOnly: true })
       try {
+        // 我的进展读听力派生状态：标签或规则变了、这个人还没按新的重算过时，先重算（只在要算时才开可写库）。
+        if (listening && db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'practice_state_meta'").get()) ensureFreshState(db, learnerId, labelSnapshot, () => context.openUserDatabase({ readOnly: false }))
         context.sendJson(response, 200, buildMySpaceOverview({
           db,
           learnerId,
           // 导题账号没有听力题本（前端 notebookUserId 同一条件）。
-          listening: context.session?.accountKind !== 'import_agent',
-          labelSnapshot: context.listeningRecLabelStore?.getSnapshot() ?? null,
+          listening,
+          labelSnapshot,
         }))
       } finally {
         db.close()

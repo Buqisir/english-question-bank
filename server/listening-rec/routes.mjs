@@ -6,6 +6,11 @@
 //   GET  /api/listening-mistakes/material    点开一道错题时取它那一段（不依赖推荐标签）
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷的陷阱和证据词组标签（v2 按内容指纹：导题账号或 Owner；v1 只限 Owner）
+// 底座 A（2026-12-10）：作答带 clientId / session，写入后同一事务按日志重算派生状态；读的接口只读状态表。
+//   POST /api/listening-sessions             只记一次练习（伴听 replay 只听、今日听力进场）
+//   GET  /api/listening-progress/units       材料进度：?notebookId= 或 ?keys=paperId|segmentId,…（≤50）
+//   GET  /api/listening-skills               技能格（设问类型、陷阱、错因）
+//   GET  /api/listening-recommendations?stemType=…&mode=new  不带种子题，按设问类型练新题
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
@@ -13,11 +18,12 @@ import { createListeningNotebookProjection } from '../listening-notebook/project
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { STEM_TYPES, TRAP_HINTS, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
 import { LISTENING_REC_LABELS_V2_SCHEMA } from '../../shared/listening-rec/recLabels.mjs'
-import { attemptedMaterials, currentMistakes, recordAttempts, recordDictation } from './attempts.mjs'
+import { SESSION_ENTRIES, recordAttemptBatch, recordDictation, recordSession } from './attempts.mjs'
+import { attemptedMaterials, currentMistakes, ensureFreshState, labelLookup, labelsVersionOf, skillStates, unitStates, weaknessOf } from './state.mjs'
+import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
-import { rankMaterials, seedOf } from './rank.mjs'
-import { trapOf } from './summary.mjs'
+import { rankByStemType, rankMaterials, seedOf } from './rank.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -25,6 +31,9 @@ const SEGMENT_ID_PATTERN = /^[a-z0-9][a-z0-9:_-]{0,127}$/
 const MAX_ATTEMPTS = 20
 const LABEL_UPLOAD_MAX_BYTES = 200_000
 const RECOMMENDATIONS = 3
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+const FINGERPRINT = /^[0-9a-f]{16}$/
+const MAX_UNIT_KEYS = 50
 
 function requestError(status, code, message) {
   return Object.assign(new Error(message), { status, code })
@@ -37,15 +46,50 @@ function attemptItems(input) {
     throw invalid(`一次记 1 到 ${MAX_ATTEMPTS} 道题。`)
   }
   return input.items.map(item => {
-    const { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice, marked = false } = item || {}
+    const { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice, marked = false, clientId = null } = item || {}
     if (typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId)
       || typeof groupId !== 'string' || !groupId || typeof questionId !== 'string' || !QUESTION_ID_PATTERN.test(questionId)
       || !Number.isSafeInteger(sourceAssetVersion) || sourceAssetVersion < 1
       || typeof publicationDigest !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(publicationDigest)
-      || !(choice === null || (typeof choice === 'string' && /^[A-D]$/.test(choice))) || typeof marked !== 'boolean') {
+      || !(choice === null || (typeof choice === 'string' && /^[A-D]$/.test(choice))) || typeof marked !== 'boolean'
+      || !(clientId === null || (typeof clientId === 'string' && UUID.test(clientId)))) {
       throw invalid('作答缺少精确的试卷版本、题目或选项。')
     }
-    return { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice, marked }
+    return { paperId, groupId, questionId, sourceAssetVersion, publicationDigest, choice, marked, clientId }
+  })
+}
+
+const isTime = value => typeof value === 'string' && value.length <= 40 && Number.isFinite(Date.parse(value))
+
+/** 练习的元数据（客户端生成 id）。只认这些字段，别的丢掉。 */
+function sessionInput(input, { required = false } = {}) {
+  if (input == null && !required) return null
+  const { id, entry, paperId, segmentId = null, notebookId = null, startedAt = null, checkedAt = null, plays = null,
+    unlimited = null, revealed = null, device = null } = input || {}
+  const count = value => value === null || (Number.isSafeInteger(value) && value >= 0 && value <= 999)
+  const flag = value => value === null || typeof value === 'boolean'
+  if (typeof id !== 'string' || !UUID.test(id) || !SESSION_ENTRIES.includes(entry)
+    || typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId)
+    || !(segmentId === null || (typeof segmentId === 'string' && SEGMENT_ID_PATTERN.test(segmentId)))
+    || !(notebookId === null || (typeof notebookId === 'string' && notebookId.length <= 64))
+    || !(startedAt === null || isTime(startedAt)) || !(checkedAt === null || isTime(checkedAt))
+    || !count(plays) || !flag(unlimited) || !flag(revealed) || !(device === null || ['narrow', 'wide'].includes(device))) {
+    throw invalid('练习信息不对。')
+  }
+  return { id, entry, paperId, unitId: segmentId, notebookId, startedAt, checkedAt, plays, unlimited, revealed, device }
+}
+
+/** 推荐标签快照、它的版本和按题查标签的函数：写入和读取用同一份，派生状态才对得上。 */
+function labelsOf(context) {
+  const snapshot = context.listeningRecLabelStore?.getSnapshot() ?? null
+  return { snapshot, labelOf: labelLookup(snapshot), labelsVersion: labelsVersionOf(snapshot) }
+}
+
+/** 只读打开用户库；这个人的派生状态过期（规则或标签变了）时先重算一次。 */
+function withFreshState(context, snapshot, action) {
+  return withUserDb(context, true, (db, userId) => {
+    ensureFreshState(db, userId, snapshot, () => context.openUserDatabase({ readOnly: false }))
+    return action(db, userId)
   })
 }
 
@@ -91,13 +135,16 @@ function withUserDb(context, readOnly, action) {
 
 function saveAttempts({ context, input }) {
   const items = attemptItems(input)
+  const session = sessionInput(input?.session)
+  if (input?.occurredAt !== undefined && !isTime(input.occurredAt)) throw invalid('作答时间不对。')
   const projection = createListeningNotebookProjection(context)
   const attempts = []
   const answeredCorrectly = []
   for (const item of items) {
-    const { choice, marked, ...source } = item
+    const { choice, marked, clientId, ...source } = item
     const selected = projection.selection(source)
-    if (choice && !selected.question.options.some(option => option.label === choice)) throw invalid('所选选项不属于这道题。')
+    const chosen = choice ? selected.question.options.find(option => option.label === choice) : null
+    if (choice && !chosen) throw invalid('所选选项不属于这道题。')
     const segmentId = selected.audio?.segmentId ?? selected.material?.segmentId
     if (!segmentId) throw requestError(409, 'LISTENING_REC_SEGMENT_UNAVAILABLE', '这道题找不到对应的录音段。')
     const answer = selected.question.answer
@@ -106,17 +153,30 @@ function saveAttempts({ context, input }) {
       answeredCorrectly.push(source.questionId)
       continue
     }
-    attempts.push({ ...source, segmentId, choice, marked, correct: marked ? false : choice && answer ? choice === answer : null })
+    attempts.push({
+      ...source, segmentId, choice, marked, clientId, correct: marked ? false : choice && answer ? choice === answer : null,
+      // 指纹由服务器按当前发布版本的题面算，不信客户端。
+      contentFp: questionFingerprint({ family: 'listening', stem: selected.question.stem, options: selected.question.options }),
+      choiceFp: chosen ? optionFingerprint(chosen.text) : null,
+    })
   }
-  const recorded = attempts.length ? withUserDb(context, false, (db, userId) => recordAttempts(db, userId, attempts)) : 0
-  return { recorded, answeredCorrectly }
+  if (session && attempts.some(item => item.paperId !== session.paperId)) throw invalid('一次练习只能是同一套卷。')
+  const { labelOf, labelsVersion } = labelsOf(context)
+  const { recorded, duplicates } = attempts.length
+    ? withUserDb(context, false, (db, userId) => recordAttemptBatch(db, userId, attempts, {
+      occurredAt: input?.occurredAt, session, labelOf, labelsVersion,
+      now: new Date().toISOString(),
+    }))
+    : { recorded: 0, duplicates: 0 }
+  return { recorded, duplicates, answeredCorrectly }
 }
 
 const DICTATION_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'’‘ʼ.-]{0,39}$/u
 const MAX_DICTATION_WORDS = 120
 
 function dictationInput(input) {
-  const { id = null, paperId, questionId, sourceAssetVersion, mode, asked, correct, missed, unknown = [] } = input || {}
+  const { id = null, paperId, questionId, sourceAssetVersion, mode, asked, correct, missed, unknown = [],
+    clientId = null, sessionId = null, contentFp = null, occurredAt = null } = input || {}
   const count = value => Number.isSafeInteger(value) && value >= 0 && value <= MAX_DICTATION_WORDS
   if ((id !== null && (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)))
     || typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId)
@@ -125,11 +185,15 @@ function dictationInput(input) {
     || !['sentence', 'blanks'].includes(mode) || !count(asked) || !count(correct) || correct > asked
     || !Array.isArray(missed) || missed.length > MAX_DICTATION_WORDS || !Array.isArray(unknown) || unknown.length > MAX_DICTATION_WORDS
     || missed.some(item => typeof item?.word !== 'string' || !DICTATION_WORD.test(item.word) || !Object.hasOwn(DICTATION_WORD_KINDS, item.kind))
-    || unknown.some(word => typeof word !== 'string' || !missed.some(item => item.word === word))) {
+    || unknown.some(word => typeof word !== 'string' || !missed.some(item => item.word === word))
+    || !(clientId === null || (typeof clientId === 'string' && UUID.test(clientId)))
+    || !(sessionId === null || (typeof sessionId === 'string' && UUID.test(sessionId)))
+    || !(contentFp === null || (typeof contentFp === 'string' && FINGERPRINT.test(contentFp)))
+    || !(occurredAt === null || isTime(occurredAt))) {
     throw invalid('听写结果缺少题目、版本或词。')
   }
   return { id, paperId, questionId, sourceAssetVersion, mode, asked, correct,
-    missed: missed.map(({ word, kind }) => ({ word, kind })), unknown: [...new Set(unknown)] }
+    missed: missed.map(({ word, kind }) => ({ word, kind })), unknown: [...new Set(unknown)], clientId, sessionId, contentFp, occurredAt }
 }
 
 function knownWord() {
@@ -145,8 +209,43 @@ function knownWord() {
 function saveDictation({ context, input }) {
   const dictation = dictationInput(input)
   const cause = dictationCause({ missed: dictation.missed, unknown: dictation.unknown, isKnown: knownWord() })
-  const id = withUserDb(context, false, (db, userId) => recordDictation(db, userId, { ...dictation, cause }))
+  const { labelOf, labelsVersion } = labelsOf(context)
+  const id = withUserDb(context, false, (db, userId) => recordDictation(db, userId, { ...dictation, cause }, new Date().toISOString(), { labelOf, labelsVersion }))
   return { id, cause: { id: cause, label: DICTATION_CAUSES[cause], hint: DICTATION_CAUSE_HINTS[cause] } }
+}
+
+/** 这道错题选的错项掉进了哪类坑：派生状态里按题目指纹 + 所选项文字指纹算好的（卷子重发、选项换序都还对得上）。 */
+function trapOf(item) {
+  return item.trap && Object.hasOwn(TRAP_TYPES, item.trap) ? item.trap : null
+}
+
+function materialView(material, reasons) {
+  return {
+    paperId: material.paperId, segmentId: material.segmentId, paperTitle: material.paperTitle,
+    questionNumbers: material.questionIds.map(id => Number(id.split(':').at(-1))),
+    topic: material.topic, reasons,
+  }
+}
+
+/** 不带种子题：按设问类型练新题（最弱陷阱加分、话题和卷子打散）。 */
+function recommendationsByStem({ context, stemType, mode }) {
+  const { snapshot } = labelsOf(context)
+  if (!snapshot) return { available: false, mode, seed: null, materials: [] }
+  const reader = requestPublicationReader()
+  const readable = id => {
+    const row = reader?.resolveReadablePublication(id)
+    return Boolean(row && row.source_asset_version === snapshot.labels.get(id)?.sourceAssetVersion)
+  }
+  const { attempted, trapWeakness, userId } = withFreshState(context, snapshot, (db, id) => ({
+    attempted: attemptedMaterials(db, id), trapWeakness: weaknessOf(db, id, 'trap'), userId: id,
+  }))
+  const materials = []
+  for (const candidate of rankByStemType(snapshot, stemType, { mode, attempted, trapWeakness, limit: RECOMMENDATIONS, salt: userId })) {
+    if (!readable(candidate.material.paperId)) continue
+    materials.push(materialView(candidate.material, candidate.reasons))
+    if (materials.length === RECOMMENDATIONS) break
+  }
+  return { available: true, mode, seed: { stemType: { id: stemType, label: STEM_TYPES[stemType] }, trap: null }, trapMisses: 0, materials }
 }
 
 function recommendations({ context, url }) {
@@ -155,12 +254,16 @@ function recommendations({ context, url }) {
   const choice = url.searchParams.get('choice') || null
   const mode = url.searchParams.get('mode') ?? 'new'
   const focus = url.searchParams.get('focus') ?? 'similar'
+  const stemType = url.searchParams.get('stemType')
+  if (stemType !== null && !paperId && !questionId) {
+    if (!Object.hasOwn(STEM_TYPES, stemType) || !['new', 'seen'].includes(mode)) throw invalid('设问类型或参数不对。')
+    return recommendationsByStem({ context, stemType, mode })
+  }
   if (!PAPER_ID_PATTERN.test(paperId) || !QUESTION_ID_PATTERN.test(questionId)
     || (choice !== null && !/^[A-D]$/.test(choice)) || !['new', 'seen'].includes(mode) || !['similar', 'trap'].includes(focus)) {
     throw invalid('缺少种子题或参数不对。')
   }
-  const store = context.listeningRecLabelStore
-  const snapshot = store?.getSnapshot()
+  const { snapshot } = labelsOf(context)
   const seed = snapshot && seedOf(snapshot, { paperId, questionId, choice })
   if (!seed) return { available: false, mode, seed: null, materials: [] }
   // 这个账号读得到、且标签和当前发布版本是同一版的卷才算（卷子刚重发、快照缓存还没过期时不推）。
@@ -170,21 +273,16 @@ function recommendations({ context, url }) {
     return Boolean(row && row.source_asset_version === snapshot.labels.get(id)?.sourceAssetVersion)
   }
   if (!readable(paperId)) return { available: false, mode, seed: null, materials: [] }
-  const { attempted, mistakes } = withUserDb(context, true, (db, userId) => ({
-    attempted: attemptedMaterials(db, userId), mistakes: currentMistakes(db, userId),
+  const { attempted, mistakes, weakness } = withFreshState(context, snapshot, (db, userId) => ({
+    attempted: attemptedMaterials(db, userId), mistakes: currentMistakes(db, userId), weakness: weaknessOf(db, userId, 'stem'),
   }))
   // 同一类坑现在还错着几道（这一道 + 别的题；这一道的作答可能还在路上，不从库里数它）：到 2 道起，核对页温和提示一次。
   const trapMisses = seed.trap ? 1 + mistakes.filter(item => !(item.paperId === paperId && item.questionId === questionId)
-    && trapOf(snapshot, item) === seed.trap).length : 0
+    && trapOf(item) === seed.trap).length : 0
   const materials = []
-  for (const candidate of rankMaterials(snapshot, seed, { mode, attempted, limit: RECOMMENDATIONS, sameTrapOnly: focus === 'trap' })) {
-    const { material } = candidate
-    if (!readable(material.paperId)) continue
-    materials.push({
-      paperId: material.paperId, segmentId: material.segmentId, paperTitle: material.paperTitle,
-      questionNumbers: material.questionIds.map(id => Number(id.split(':').at(-1))),
-      topic: material.topic, reasons: candidate.reasons,
-    })
+  for (const candidate of rankMaterials(snapshot, seed, { mode, attempted, limit: RECOMMENDATIONS, sameTrapOnly: focus === 'trap', weakness })) {
+    if (!readable(candidate.material.paperId)) continue
+    materials.push(materialView(candidate.material, candidate.reasons))
     if (materials.length === RECOMMENDATIONS) break
   }
   return {
@@ -200,12 +298,12 @@ function recommendations({ context, url }) {
 }
 
 function mistakes({ context }) {
-  const snapshot = context.listeningRecLabelStore?.getSnapshot()
-  const items = withUserDb(context, true, (db, userId) => currentMistakes(db, userId))
+  const { snapshot } = labelsOf(context)
+  const items = withFreshState(context, snapshot, (db, userId) => currentMistakes(db, userId))
   const titles = new Map((snapshot?.materials ?? []).map(material => [material.paperId, material.paperTitle]))
   const groups = new Map()
   for (const item of items) {
-    const trap = trapOf(snapshot, item)
+    const trap = trapOf(item)
     const key = trap ?? 'unlabelled'
     if (!groups.has(key)) {
       groups.set(key, {
@@ -213,8 +311,8 @@ function mistakes({ context }) {
         items: [],
       })
     }
-    const stemType = snapshot?.labels.get(item.paperId)?.questions[item.questionId]?.stemType
-    const { dictation, ...rest } = item
+    const stemType = item.stemType
+    const { dictation, stemType: _stemType, trap: _trap, ...rest } = item
     groups.get(key).items.push({
       ...rest,
       cause: dictation ? { id: dictation.cause, label: DICTATION_CAUSES[dictation.cause], hint: DICTATION_CAUSE_HINTS[dictation.cause] } : null,
@@ -229,6 +327,50 @@ function mistakes({ context }) {
     total: items.length,
     groups: [...groups.values()].sort((a, b) => rank(a) - rank(b) || b.items.length - a.items.length),
   }
+}
+
+function saveSession({ context, input }) {
+  const session = sessionInput(input, { required: true })
+  if (!session.unitId) throw invalid('练习缺少材料段。')
+  const { labelsVersion } = labelsOf(context)
+  const recorded = withUserDb(context, false, (db, userId) => recordSession(db, userId, session, { labelsVersion }))
+  return { recorded }
+}
+
+/** 材料进度。?notebookId= 取这本题本里每题所在段（按这道题最近一次作答的段）；或 ?keys=paperId|segmentId,…。 */
+function unitProgress({ context, url }) {
+  const notebookId = url.searchParams.get('notebookId')
+  const keys = url.searchParams.get('keys')
+  const { snapshot } = labelsOf(context)
+  if (notebookId !== null) {
+    if (!notebookId || notebookId.length > 64) throw invalid('题本编号不对。')
+    return withFreshState(context, snapshot, (db, userId) => {
+      const owned = db.prepare('SELECT 1 FROM listening_notebooks WHERE id = ? AND user_id = ?').get(notebookId, userId)
+      if (!owned) throw requestError(404, 'LISTENING_NOTEBOOK_NOT_FOUND', '题本不存在。')
+      const items = db.prepare(`SELECT i.id, i.paper_id, q.unit_id FROM listening_notebook_items i
+        LEFT JOIN question_state q ON q.user_id = ? AND q.learner = 'self' AND q.family = 'listening'
+          AND q.paper_id = i.paper_id AND q.question_id = i.question_id
+        WHERE i.notebook_id = ? AND i.removed_at IS NULL`).all(userId, notebookId)
+      const units = [...new Map(items.filter(item => item.unit_id).map(item => [`${item.paper_id}|${item.unit_id}`,
+        { paperId: item.paper_id, unitId: item.unit_id }])).values()]
+      return {
+        units: Object.fromEntries(unitStates(db, userId, units)),
+        items: Object.fromEntries(items.filter(item => item.unit_id).map(item => [item.id, `${item.paper_id}|${item.unit_id}`])),
+      }
+    })
+  }
+  const parsed = String(keys ?? '').split(',').filter(Boolean).map(key => {
+    const [paperId, unitId, extra] = key.split('|')
+    if (extra !== undefined || !PAPER_ID_PATTERN.test(paperId ?? '') || !SEGMENT_ID_PATTERN.test(unitId ?? '')) throw invalid('材料键不对。')
+    return { paperId, unitId }
+  })
+  if (!parsed.length || parsed.length > MAX_UNIT_KEYS) throw invalid(`一次查 1 到 ${MAX_UNIT_KEYS} 段材料。`)
+  return withFreshState(context, snapshot, (db, userId) => ({ units: Object.fromEntries(unitStates(db, userId, parsed)) }))
+}
+
+function skills({ context }) {
+  const { snapshot } = labelsOf(context)
+  return withFreshState(context, snapshot, (db, userId) => skillStates(db, userId))
 }
 
 function recommendedMaterial({ context, url }) {
@@ -307,6 +449,9 @@ export function createListeningRecRoutes() {
     userRoute('GET', /^\/api\/listening-recommendations$/, recommendations),
     userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial),
     userRoute('GET', /^\/api\/listening-mistakes$/, mistakes),
+    userRoute('GET', /^\/api\/listening-progress\/units$/, unitProgress),
+    userRoute('GET', /^\/api\/listening-skills$/, skills),
+    userRoute('POST', /^\/api\/listening-sessions$/, saveSession, { json: true }),
     userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial),
     userRoute('POST', /^\/api\/listening-dictations$/, saveDictation, { json: true }),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
