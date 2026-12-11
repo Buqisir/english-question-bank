@@ -1,0 +1,14 @@
+{
+  "name": "eqb-courseware-bakeoff",
+  "private": true,
+  "type": "module",
+  "description": "讲评课件导出小试（BUB-472）：只放测量工具，不进 main",
+  "dependencies": {
+    "@openmaic/dsl": "0.14.0",
+    "@openmaic/exporter": "0.1.0",
+    "dom-to-pptx": "2.1.3",
+    "esbuild": "0.28.2",
+    "jszip": "3.10.2",
+    "qrcode": "1.5.4"
+  }
+}
