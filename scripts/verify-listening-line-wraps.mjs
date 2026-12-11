@@ -1,6 +1,8 @@
+#!/usr/bin/env node
+// 听力句印刷折行（BUB-478）：导题切句与服务端读句子合并的检查。
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isLineWrapBreak, mergeLineWrappedAnalysis, mergeLineWrappedMarks, mergeLineWrappedSentences } from './lineWraps.mjs'
+import { isLineWrapBreak, mergeLineWrappedAnalysis, mergeLineWrappedMarks, mergeLineWrappedSentences } from '../shared/listening-sentences/lineWraps.mjs'
 
 // 截图里的那段（BUB-478）：印刷折行把 "During the festival…" 拆成两句。
 const transcript = 'locations. During the\nfestival, you can compete.\nB: Really?\nYes.'
@@ -60,7 +62,7 @@ test('leaves an analysis without wraps untouched', () => {
 })
 
 test('import splitting keeps a printed line wrap inside one sentence', async () => {
-  const { listeningSentenceTargets } = await import('../../scripts/import-pipeline/listening-sentence-align.mjs')
+  const { listeningSentenceTargets } = await import('./import-pipeline/listening-sentence-align.mjs')
   const split = text => listeningSentenceTargets({ listening: { transcript: [{ segmentId: 't', text }] } })[0].sentences.map(s => s.en)
   assert.deepEqual(split('locations. During the\nfestival, you can compete.\nB: Really?\nYes.'),
     ['locations.', 'During the\nfestival, you can compete.', 'Really?', 'Yes.'])
@@ -71,7 +73,7 @@ test('the paper-asset route serves listening analysis with wrapped sentences mer
   const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const path = await import('node:path')
-  const { sendPaperAssetStatic } = await import('../../server/paper-import/paperAssetStatic.mjs')
+  const { sendPaperAssetStatic } = await import('../server/paper-import/paperAssetStatic.mjs')
   const root = mkdtempSync(path.join(tmpdir(), 'line-wraps-'))
   const dir = path.join(root, 'paper-x', 'versions', 'v1', 'analyses')
   mkdirSync(dir, { recursive: true })
@@ -89,7 +91,7 @@ test('the paper-asset route serves listening analysis with wrapped sentences mer
 })
 
 test('re-merging a stored analysis carries translations by range when sentence ids shift', async () => {
-  const { mergeListeningSentenceAnalysis } = await import('../../server/paper-import-ai/analyzeListening.mjs')
+  const { mergeListeningSentenceAnalysis } = await import('../server/paper-import-ai/analyzeListening.mjs')
   const merged = mergeLineWrappedSentences(transcript, raw)
   // New splitting numbers sentences again: the merged one is s:2, "Really?" becomes s:3.
   const realigned = merged.map(({ mergedIds, zh, questionNumbers, ...sentence }, index) => ({ ...sentence, id: `s:${index + 1}` }))
@@ -99,7 +101,7 @@ test('re-merging a stored analysis carries translations by range when sentence i
 })
 
 test('a freshly authored draft ({ id, zh } only) still matches by id', async () => {
-  const { mergeListeningSentenceAnalysis } = await import('../../server/paper-import-ai/analyzeListening.mjs')
+  const { mergeListeningSentenceAnalysis } = await import('../server/paper-import-ai/analyzeListening.mjs')
   const aligned = mergeLineWrappedSentences(transcript, raw).map(({ mergedIds, zh, questionNumbers, ...sentence }, index) => ({ ...sentence, id: `s:${index + 1}` }))
   const draft = { materials: { a: { segmentId: 'a', transcript, questionIds: [],
     sentences: [{ id: 's:2', zh: '节日期间可以比赛。' }, { id: 's:3', zh: '真的吗？' }] } }, questions: {} }
