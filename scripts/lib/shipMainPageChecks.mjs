@@ -14,7 +14,10 @@
 //   api      a server file reaches a route module (server/**/defineRoute) through its importers:
 //            the app files that call those routes' URL prefixes count as changed (then as above),
 //            plus the page checks that name such a prefix themselves;
-//   direct   the check is the changed file, names it, or imports it (also through scripts/lib).
+//   direct   the check is the changed file, names it, imports it (also through scripts/lib), or
+//            mounts it through Vite as '/src/...';
+//   unmapped a file under app/, server/ or shared/ that the import graph cannot reach (runtime
+//            data, other loaders) and that is not a test or doc: every page check.
 // Whenever a step cannot be resolved (a page with no recognisable view, a server file used by
 // api.mjs itself, an unknown app entry), it falls back to every page check and says why.
 // Prior art and why this shape: docs in BUB-486 (Nx affected / Bazel rdeps / Jest
@@ -32,6 +35,8 @@ const URL_PREFIX = /(?:^|[^\w/\\])\\?\/(api|paper-assets|user-space)\\?\/([a-z0-
 // Spelled apart so this module (and verifiers importing it) is not itself taken for a page check.
 const NAVIGATES = new RegExp(['\\.go', 'to\\('].join(''), 'u')
 const BROWSER = new RegExp(['\\b(?:play', 'wright|chro', 'mium)\\b'].join(''), 'u')
+// Files that cannot change what a page does at runtime.
+const TEST_OR_DOC = /(?:\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|\.md)$|\/__tests__\//u
 const RESOLVE_SUFFIXES = ['', '.ts', '.tsx', '.mjs', '.js', '.jsx', '.mts', '/index.ts', '/index.tsx', '/index.mjs', '/index.js']
 
 // import x from './a' | export … from './a' | import './a.css' | import('./a')
@@ -43,6 +48,9 @@ export function importSpecifiers(source) {
   }
   for (const match of source.matchAll(/(?:^|[;\s])import\s*['"]([^'"]+)['"]/gu)) fixed.add(match[1])
   for (const match of source.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/gu)) lazy.add(match[1])
+  // CSS @import, and modules started as workers: new Worker(new URL('./x.mjs', import.meta.url)).
+  for (const match of source.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/gu)) fixed.add(match[1])
+  for (const match of source.matchAll(/\bnew\s+URL\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/gu)) lazy.add(match[1])
   return { fixed: [...fixed], lazy: [...lazy] }
 }
 
@@ -174,7 +182,10 @@ export function selectPageChecks({ changedFiles, candidates, exists, readSource,
 
   // direct: the check is changed, names a changed file, or imports one.
   for (const script of pageChecks) {
-    const reach = graph.closure([script], { followLazy: true })
+    // Checks that mount app modules through Vite name them as '/src/...': root those in app/src.
+    const mounted = [...sources.get(script).matchAll(/['"`]\/src\/([\w./-]+)/gu)]
+      .map((match) => graph.resolve('app/index.html', `./src/${match[1]}`)).filter(Boolean)
+    const reach = graph.closure([script, ...mounted], { followLazy: true })
     if (changedFiles.some((file) => file === script || reach.has(file) || namesPath(sources.get(script), file))) add(script, 'direct')
   }
 
@@ -201,7 +212,13 @@ export function selectPageChecks({ changedFiles, candidates, exists, readSource,
       notes.push(`${why} 在应用外壳里（每个页面都加载），挑全部页面检查`)
       return
     }
-    if (!appReachable.has(file)) return
+    if (!appReachable.has(file)) {
+      if (!file.startsWith('shared/') && !TEST_OR_DOC.test(file)) {
+        all(`unmapped:${why}`)
+        notes.push(`${why} 从应用入口的导入图走不到（可能是运行时读的数据或别的加载方式），保守挑全部页面检查`)
+      }
+      return
+    }
     for (const { page, views, files } of pageClosures) {
       if (!files.has(file)) continue
       if (views === null) {
@@ -230,7 +247,13 @@ export function selectPageChecks({ changedFiles, candidates, exists, readSource,
   const serverReachable = graph.closure([SERVER_ENTRY], { followLazy: true })
   const appSources = [...appReachable].filter((file) => file.startsWith('app/src/'))
   const serverChange = (file) => {
-    if (!serverReachable.has(file)) return
+    if (!serverReachable.has(file)) {
+      if (!file.startsWith('shared/') && !TEST_OR_DOC.test(file)) {
+        all(`unmapped:${file}`)
+        notes.push(`${file} 从 API 入口的导入图走不到（可能是运行时读的数据或别的加载方式），保守挑全部页面检查`)
+      }
+      return
+    }
     if (file === SERVER_ENTRY) {
       all(`api:${file}`)
       notes.push(`${file} 是 API 入口，挑全部页面检查`)
@@ -274,8 +297,17 @@ export function selectPageChecks({ changedFiles, candidates, exists, readSource,
   }
 
   for (const file of changedFiles) {
-    if (file.startsWith('app/') || file.startsWith('shared/')) appChange(file, file)
+    if (file.startsWith('app/')) appChange(file, file)
     else if (file.startsWith('server/')) serverChange(file)
+    else if (file.startsWith('shared/')) {
+      // Shared code is used by both sides; unreached from both = unknown loader, so run all.
+      appChange(file, file)
+      serverChange(file)
+      if (!appReachable.has(file) && !serverReachable.has(file) && !TEST_OR_DOC.test(file)) {
+        all(`unmapped:${file}`)
+        notes.push(`${file} 应用和 API 的导入图都走不到，保守挑全部页面检查`)
+      }
+    }
   }
   return {
     pageChecks,
