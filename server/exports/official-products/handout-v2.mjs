@@ -32,20 +32,22 @@ const blankTier = (answer) => (answer.length <= 8 ? 's' : answer.length <= 13 ? 
 const withBlankTier = (html, answer) => html.replace('class="practice-blank"', `class="practice-blank h2-blank--${blankTier(answer)}"`)
 const lim = (chars, lines) => `${chars ? ` data-limit-chars="${chars}"` : ''}${lines ? ` data-limit-lines="${lines}"` : ''}`
 
-// 时间轴图解：图宽 = 子卡内宽（子卡间距 6 mm 后约 72.7 mm = 274.9 px），1 单位 = 1 px，图里的字号就是实际字号。
-function timeline() {
-  const W = 274.9, H = 112
-  const x = (t) => 16 + t * (W - 32)
-  const mark = (t, name, note) => `<text class="h2-dg-small" x="${x(t)}" y="14" text-anchor="middle">${note}</text><text class="h2-dg-text" x="${x(t)}" y="32" text-anchor="middle">${name}</text>`
+// 时间轴图解：图宽 = 子卡内宽，1 单位 = 1 px，图里的字号就是实际字号。
+// 标准版子卡（间距 6 mm）内宽约 72.7 mm = 274.9 px；大字版子卡通栏，内宽 170 − 18 mm − 2pt ≈ 571.8 px，竖向尺寸按字号放大 16/9。
+function timeline({ W = 274.9, k = 1 } = {}) {
+  const H = 112 * k
+  const y = (v) => Number((v * k).toFixed(2))
+  const x = (t) => 16 * k + t * (W - 32 * k)
+  const mark = (t, name, note) => `<text class="h2-dg-small" x="${x(t)}" y="${y(14)}" text-anchor="middle">${note}</text><text class="h2-dg-text" x="${x(t)}" y="${y(32)}" text-anchor="middle">${name}</text>`
   return `<figure class="h2-figure" data-block="图解"><svg viewBox="0 0 ${W} ${H}" class="h2-diagram" role="img" aria-label="四种非谓语和谓语动作的时间关系">
-    <rect class="h2-dg-now" x="${x(0.36)}" y="54" width="${x(0.64) - x(0.36)}" height="22" rx="4"/>
-    <line class="h2-dg-axis" x1="6" x2="${W - 6}" y1="65" y2="65"/>
-    <polygon class="h2-dg-arrow" points="${W - 4},65 ${W - 12},60.5 ${W - 12},69.5"/>
-    <text class="h2-dg-now-text" x="${x(0.5)}" y="94" text-anchor="middle">谓语动作</text>
-    <line class="h2-dg-tick" x1="${x(0.08)}" x2="${x(0.08)}" y1="40" y2="65"/><circle class="h2-dg-dot" cx="${x(0.08)}" cy="65" r="3.5"/>${mark(0.08, 'having done', '在先')}
-    <rect class="h2-dg-span" x="${x(0.36)}" y="42" width="${x(0.64) - x(0.36)}" height="6" rx="2"/>${mark(0.5, 'doing', '同时')}
-    <line class="h2-dg-tick" x1="${x(0.92)}" x2="${x(0.92)}" y1="40" y2="65"/><circle class="h2-dg-dot" cx="${x(0.92)}" cy="65" r="3.5"/>${mark(0.92, 'to do', '目的、将来')}
-    <text class="h2-dg-small" x="${x(0.08)}" y="108" text-anchor="middle">早</text><text class="h2-dg-small" x="${x(0.92)}" y="108" text-anchor="middle">晚</text>
+    <rect class="h2-dg-now" x="${x(0.36)}" y="${y(54)}" width="${x(0.64) - x(0.36)}" height="${y(22)}" rx="4"/>
+    <line class="h2-dg-axis" x1="6" x2="${W - 6}" y1="${y(65)}" y2="${y(65)}"/>
+    <polygon class="h2-dg-arrow" points="${W - 4},${y(65)} ${W - 4 - 8 * k},${y(60.5)} ${W - 4 - 8 * k},${y(69.5)}"/>
+    <text class="h2-dg-now-text" x="${x(0.5)}" y="${y(94)}" text-anchor="middle">谓语动作</text>
+    <line class="h2-dg-tick" x1="${x(0.08)}" x2="${x(0.08)}" y1="${y(40)}" y2="${y(65)}"/><circle class="h2-dg-dot" cx="${x(0.08)}" cy="${y(65)}" r="${y(3.5)}"/>${mark(0.08, 'having done', '在先')}
+    <rect class="h2-dg-span" x="${x(0.36)}" y="${y(42)}" width="${x(0.64) - x(0.36)}" height="${y(6)}" rx="2"/>${mark(0.5, 'doing', '同时')}
+    <line class="h2-dg-tick" x1="${x(0.92)}" x2="${x(0.92)}" y1="${y(40)}" y2="${y(65)}"/><circle class="h2-dg-dot" cx="${x(0.92)}" cy="${y(65)}" r="${y(3.5)}"/>${mark(0.92, 'to do', '目的、将来')}
+    <text class="h2-dg-small" x="${x(0.08)}" y="${y(108)}" text-anchor="middle">早</text><text class="h2-dg-small" x="${x(0.92)}" y="${y(108)}" text-anchor="middle">晚</text>
   </svg><figcaption class="h2-caption">done 不看先后，看主被动。</figcaption></figure>`
 }
 
@@ -54,6 +56,7 @@ const STAR = '<svg class="h2-star-icon" viewBox="0 0 20 20" aria-hidden="true"><
 const PAGINATE_SCRIPT = `<script>
 window.paginate = function () {
   const narrow = matchMedia('(max-width: 640px)').matches
+  const large = document.documentElement.classList.contains('h2--large')
   const root = document.querySelector('.h2-pages')
   root.innerHTML = ''
   let folio = 0
@@ -66,8 +69,9 @@ window.paginate = function () {
       const page = document.createElement('section')
       page.className = 'h2-page h2-page--' + d.kind
       page.dataset.flow = d.kind
-      page.innerHTML = '<div class="h2-tab">' + d.tab + '</div>' + (d.edge ? '<div class="h2-edge h2-edge--' + d.edge + '"></div>' : '')
-        + '<div class="h2-body"></div><p class="h2-foot"><span>' + folio + '　' + d.book + '</span><span class="h2-foot-type">' + d.foot + '</span></p>'
+      page.innerHTML = '<div class="h2-tabs"><div class="h2-tab">' + d.tab + '</div>' + (d.tab2 ? '<div class="h2-tab h2-tab--extra">' + d.tab2 + '</div>' : '') + '</div>'
+        + (d.edge ? '<div class="h2-edge h2-edge--' + d.edge + '"></div>' : '')
+        + '<div class="h2-body"></div>' + (large ? '<p class="h2-foot"></p>' : '<p class="h2-foot"><span>' + folio + '　' + d.book + '</span><span class="h2-foot-type">' + d.foot + '</span></p>')
       root.append(page)
       body = page.querySelector('.h2-body')
       if (withHeader) body.append(flow.querySelector('.h2-header').cloneNode(true))
@@ -93,19 +97,38 @@ window.paginate = function () {
         if (used < 0.85) carry = null
       }
       if (carry) carry.remove()
+      // 大字版：知识框在两张子卡之间断开时，上半段补回底边
+      const last = body.lastElementChild
+      if (last && last.classList.contains('h2-unit--kbox')) last.classList.add('h2-unit--cut')
       newPage(false)
       if (carry) place(carry)
       place(el)
     }
   }
+  // 大字版页尾：「大字版 第 n 页，共 N 页 · 对应标准版第 m 页」（m 由标准版分页记下，跟着单元走）
+  if (large && !narrow) {
+    const pages = [...root.querySelectorAll('.h2-page')]
+    pages.forEach((page, i) => {
+      const std = [...new Set([...page.querySelectorAll('.h2-unit[data-std]')].map((u) => Number(u.dataset.std)))].sort((a, b) => a - b)
+      const range = std.length > 1 ? std[0] + '–' + std[std.length - 1] : String(std[0] ?? '')
+      page.querySelector('.h2-foot').innerHTML = '<span>大字版 第 ' + (i + 1) + ' 页，共 ' + pages.length + ' 页 · 对应标准版第 ' + range + ' 页</span>'
+    })
+  }
 }
 addEventListener('load', () => document.fonts.ready.then(window.paginate))
 </script>`
 
-export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', fontBase, sansBase, interBase, palette = 'mist', only }) {
+export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', fontBase, sansBase, interBase, palette = 'mist', only, profile = 'standard', stdPages = {} }) {
+  const large = profile === 'large'
   const item = (ref) => bank.item(ref.paper, ref.no)
   const src = (it) => `<span class="h2-src">[${escapeHtml(it.source)}]</span>`
-  const unit = (kind, html, keep = false) => `<div class="h2-unit h2-unit--${kind}"${keep ? ` data-keep="${keep === true ? 'hard' : keep}"` : ''}>${html}</div>`
+  // 每个单元带 uid（种类 + 序号）；大字版用它查标准版落在第几页（data-std）。知识框下半段沿用上半段的 uid。
+  const kindCount = {}
+  const unit = (kind, html, keep = false, uidOf = null) => {
+    const uid = uidOf || `${kind}-${(kindCount[kind] = (kindCount[kind] || 0) + 1)}`
+    const std = stdPages[uid]
+    return `<div class="h2-unit h2-unit--${kind}" data-uid="${uid}"${std ? ` data-std="${std}"` : ''}${keep ? ` data-keep="${keep === true ? 'hard' : keep}"` : ''}>${html}</div>`
+  }
   const header = (p) => `<header class="h2-header" data-block="页首"><p class="h2-title"><span class="h2-title-en">${escapeHtml(p.en)}</span><span class="h2-title-zh">${escapeHtml(p.zh)}</span></p><p class="h2-lead"${lim(40, 1)}>${escapeHtml(p.lead)}</p></header>`
 
   // ---- 考情表：由题库现算，≤ 5 行 ----
@@ -119,7 +142,12 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
     const latest = [...list].sort((a, b) => item({ paper: b.paperId, no: b.blankNo }).label.localeCompare(item({ paper: a.paperId, no: a.blankNo }).label, 'zh'))[0]
     return { form, count: list.length, where: recipe.freq.where[form] || '', rep: item({ paper: latest.paperId, no: latest.blankNo }).source, ref: `${latest.paperId}:${latest.blankNo}` }
   })
-  const freq = `<section class="h2-freq" data-block="考情表"><table class="h2-freq-table"><thead><tr>${recipe.freq.cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
+  const freqLarge = `<section class="h2-freq" data-block="考情表"><div class="h2-freq-list">${freqRows.map((r) => `<div class="h2-freq-item">
+    <p class="h2-freq-form"${lim(0, 1)}><span class="h2-freq-name" lang="en">${escapeHtml(r.form)}</span>考过 <span class="h2-freq-count">${r.count}</span> 次</p>
+    <p class="h2-freq-line" data-ref="${r.ref}"${lim(0, 1)}><span class="h2-freq-key" data-label>${escapeHtml(recipe.freq.cols[3])}</span><span class="h2-src">[${escapeHtml(r.rep)}]</span></p>
+    <p class="h2-freq-line"${lim(0, 1)}><span class="h2-freq-key" data-label>${escapeHtml(recipe.freq.cols[2])}</span>${inline(r.where)}</p></div>`).join('')}</div>
+    <p class="h2-freq-caption">${escapeHtml(recipe.freq.caption)}</p></section>`
+  const freq = large ? freqLarge : `<section class="h2-freq" data-block="考情表"><table class="h2-freq-table"><thead><tr>${recipe.freq.cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
     <tbody>${freqRows.map((r) => `<tr><th scope="row" lang="en">${escapeHtml(r.form)}</th><td><span class="h2-freq-count">${r.count}</span> 次</td><td>${inline(r.where)}</td><td data-ref="${r.ref}"><span class="h2-src">[${escapeHtml(r.rep)}]</span></td></tr>`).join('')}</tbody></table>
     <p class="h2-freq-caption">${escapeHtml(recipe.freq.caption)}</p></section>`
 
@@ -145,10 +173,20 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
     return `<li class="h2-entry"><p class="h2-entry-skel"${lim(0, 1)}><span class="h2-mark h2-mark--std">常见</span>${inline(e.skel)}</p></li>`
   }
   const groups = recipe.groups.map((group) => {
+    const subcard = (card) => `<div class="h2-subcard"><p class="h2-subcard-label"${lim(14, 1)}>${inline(card.label)}</p>${card.diagram ? timeline(large ? { W: 571.8, k: 16 / 9 } : {}) : `<ul class="h2-entries">${card.entries.map(entry).join('')}</ul>`}</div>`
+    const tabHtml = inline(group.title.replace(/^(to do|doing|done|having done)/u, '<en>$1</en>'))
     const cards = group.cards.map((card) => `<div class="h2-subcard"><p class="h2-subcard-label"${lim(14, 1)}>${inline(card.label)}</p>${card.diagram ? timeline() : `<ul class="h2-entries">${card.entries.map(entry).join('')}</ul>`}</div>`).join('')
     const legend = group.legend ? '<p class="h2-kbox-legend"><span class="h2-mark h2-mark--real">真题</span>题库测试样卷里考过</p>' : ''
     const kbox = `<section class="h2-kbox" data-block="知识框"><p class="h2-kbox-tab"${lim(18, 1)}>${inline(group.title.replace(/^(to do|doing|done|having done)/u, '<en>$1</en>'))}</p>${legend}<div class="h2-subcards">${cards}</div></section>`
-    const units = [unit('kbox', kbox, 'soft')]
+    const units = []
+    if (large) {
+      // 大字版：上半段（骑沿标签、图例、第一张子卡）和下半段（其余子卡）是两个单元，只许在这里断页；
+      // 下半段落到新页的页首时显示重印的骑沿标签「（续）」。
+      const [first, ...rest] = group.cards
+      const uid = `kbox-${(kindCount.kbox || 0) + 1}`
+      units.push(unit('kbox', `<section class="h2-kbox" data-block="知识框"><p class="h2-kbox-tab"${lim(18, 1)}>${tabHtml}</p>${legend}<div class="h2-subcards">${subcard(first)}</div></section>`))
+      if (rest.length) units.push(unit('kboxcont', `<section class="h2-kbox" data-block="知识框"><p class="h2-kbox-tab h2-kbox--cont-tab"${lim(18, 1)}>${tabHtml}（续）</p><div class="h2-subcards">${rest.map(subcard).join('')}</div></section>`, 'soft', uid))
+    } else units.push(unit('kbox', kbox, 'soft'))
     const it = item(group.example)
     exampleNo += 1
     const example = `<section class="h2-example" data-block="例题叠盒"><div class="h2-example-top"><p class="h2-example-meta"><span class="h2-example-no" data-label>例 ${exampleNo}</span>${src(it)}</p>
@@ -160,7 +198,7 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
         const c = item(ref)
         return `<div class="h2-ccard" data-block="对比卡"><p class="h2-ccard-head"><span class="h2-ccard-label" data-label>${label}</span>${src(c)}</p><p class="h2-ccard-stem" lang="en">${bank.sentenceHtml(c, { mode: 'filled' })}</p></div>`
       }
-      units.push(unit('contrast', `<div class="h2-contrast">${card(group.contrast.a, '对比 A')}${card(group.contrast.b, '对比 B')}</div>${caution(group.contrast.caution)}`))
+      units.push(unit('contrast', `<div class="h2-contrast"${large ? ' data-block="对比卡组"' : ''}>${card(group.contrast.a, '对比 A')}${card(group.contrast.b, '对比 B')}</div>${caution(group.contrast.caution)}`))
     }
     return units.join('')
   })
@@ -211,7 +249,7 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
   ].join(''))
 
   const book = `${recipe.product} · ${recipe.series}`
-  const flow = (kind, p, edge, units) => `<div class="h2-flow" data-kind="${kind}" data-tab="${escapeHtml(p.tab)}" data-foot="${escapeHtml(`${recipe.topicEn} — ${p.foot}`)}" data-book="${escapeHtml(book)}"${edge ? ` data-edge="${edge}"` : ''}>${header(p)}<div class="h2-flow-units">${units}</div></div>`
+  const flow = (kind, p, edge, units) => `<div class="h2-flow" data-kind="${kind}" data-tab="${escapeHtml(p.tab)}" data-foot="${escapeHtml(`${recipe.topicEn} — ${p.foot}`)}" data-book="${escapeHtml(book)}"${large ? ' data-tab2="大字版 · 正文 16 磅"' : ''}${edge ? ` data-edge="${edge}"` : ''}>${header(p)}<div class="h2-flow-units">${units}</div></div>`
   const flows = [
     ['study', flow('study', recipe.pages.study, '', unit('freq', freq) + star + groups.join(''))],
     ['practice', flow('practice', recipe.pages.practice, 'stripe', practiceUnits.join('') + tail)],
@@ -220,10 +258,10 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
   return {
     cautionCount,
     html: `<!DOCTYPE html>
-<html lang="zh-CN" class="h2 h2--${edition} h2--${palette}">
+<html lang="zh-CN" class="h2 h2--${edition} h2--${palette}${large ? ' h2--large' : ''}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(`${recipe.topic} 讲义 v2 ${edition === 'teacher' ? '老师版' : '学生版'}`)}</title>
-<style>${handoutV2Styles({ fontBase, sansBase, interBase, palette })}</style></head>
+<title>${escapeHtml(`${recipe.topic} 讲义 v2 ${edition === 'teacher' ? '老师版' : '学生版'}${large ? ' 大字版' : ''}`)}</title>
+<style>${handoutV2Styles({ fontBase, sansBase, interBase, palette, profile })}</style></head>
 <body><div class="h2-flows">${flows.join('')}</div><main class="h2-pages"></main>${PAGINATE_SCRIPT}</body></html>`,
   }
 }

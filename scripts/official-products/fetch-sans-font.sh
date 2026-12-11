@@ -30,9 +30,12 @@ inter="$root/data/official-fonts/inter"
 ibase="https://raw.githubusercontent.com/rsms/inter/v4.1"
 mkdir -p "$inter"
 [ -f "$inter/Inter-Light.woff2" ] || curl -fsSL --retry 3 -o "$inter/Inter-Light.woff2" "$ibase/docs/font-files/Inter-Light.woff2"
+# 大字版（12-11）页首标题改用 Inter Regular：全册不用 Light
+[ -f "$inter/Inter-Regular.woff2" ] || curl -fsSL --retry 3 -o "$inter/Inter-Regular.woff2" "$ibase/docs/font-files/Inter-Regular.woff2"
 [ -f "$inter/LICENSE.txt" ] || curl -fsSL --retry 3 -o "$inter/LICENSE.txt" "$ibase/LICENSE.txt"
 ( cd "$inter" && sha256sum -c - <<'SUMS'
 e111a1e2ad914ccda9179b95e83fb10234dd52a1932e0b93c480476227983fd9  Inter-Light.woff2
+e06f6b1bc553aaea4e4668023ed0ab0a147129c3107f511bc7d03d361b0ae085  Inter-Regular.woff2
 262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a  LICENSE.txt
 SUMS
 )

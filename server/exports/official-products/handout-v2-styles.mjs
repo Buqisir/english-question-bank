@@ -34,13 +34,33 @@ export const HANDOUT_V2 = Object.freeze({
   body: { topMm: 22, leftMm: 20, widthMm: 170, heightMm: 250.3 },
 })
 
+// 大字版（规划线程 12-11《獭石讲义大字版排版说明》、规格 v2「大字版」一节）：同一份配方，换一套尺寸。
+// 页面、页边、格、颜色令牌、构件名字都不变；字号只许 16/18/20/26pt，全部构件单栏，连续文字只用 ink，线不细于 1pt。
+export const HANDOUT_V2_LARGE = Object.freeze({
+  ...HANDOUT_V2,
+  profile: 'large',
+  sizesPt: [16, 18, 20, 26],
+  minPt: 16,
+  widthsMm: [170, 159],
+  stemMaxMm: 159,
+  stemMaxChars: 70,
+  borderPt: [1, 1.5],
+  svgStrokeMinPt: 1.5,
+  fillMin: 0.6,
+  xHeightMinMm: 2.8,
+  continuousContrastMin: 7,
+})
+
+export const HANDOUT_V2_PROFILES = Object.freeze({ standard: { ...HANDOUT_V2, profile: 'standard', minPt: 9 }, large: HANDOUT_V2_LARGE })
+
 const SANS_FACES = [['400', 'SourceHanSansCN-Regular.otf'], ['500', 'SourceHanSansCN-Medium.otf'], ['700', 'SourceHanSansCN-Bold.otf']]
 
-export function handoutV2Styles({ fontBase, sansBase, interBase, palette = 'mist' }) {
+export function handoutV2Styles({ fontBase, sansBase, interBase, palette = 'mist', profile = 'standard' }) {
   const c = HANDOUT_V2_PALETTES[palette]
   return `${paperFontFaces.filter(({ family }) => family === 'EQB Termes').map(({ family, style, weight, path }) => `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; src: url("${fontBase}${path}") format('opentype'); }`).join('\n')}
 ${SANS_FACES.map(([weight, file]) => `@font-face { font-family: 'EQB Source Han Sans'; font-style: normal; font-weight: ${weight}; src: url("${sansBase}${file}") format('opentype'); }`).join('\n')}
 @font-face { font-family: 'EQB Inter'; font-style: normal; font-weight: 300; src: url("${interBase}Inter-Light.woff2") format('woff2'); }
+@font-face { font-family: 'EQB Inter'; font-style: normal; font-weight: 400; src: url("${interBase}Inter-Regular.woff2") format('woff2'); }
 
 :root {
   --g: 2.75pt;
@@ -109,11 +129,10 @@ b, strong { font-weight: 700; }
 
 .h2-body > * { flex-shrink: 0; }
 
-/* 顶签：贴纸顶出血，左对齐版心左线，深色底白字，底圆角 6pt；文字离纸边 ≥ 6 mm */
+/* 顶签：贴纸顶出血，左对齐版心左线，深色底白字，底圆角 6pt；文字离纸边 ≥ 6 mm。大字版并排多一枚「大字版」签。 */
+.h2-tabs { position: absolute; top: 0; left: 20mm; display: flex; align-items: flex-start; gap: 3mm; }
+
 .h2-tab {
-  position: absolute;
-  top: 0;
-  left: 20mm;
   padding: calc(7 * var(--g)) 11pt calc(2 * var(--g));
   border-radius: 0 0 6pt 6pt;
   background: var(--deep);
@@ -433,7 +452,7 @@ b, strong { font-weight: 700; }
   .h2-page { width: auto; height: auto; margin: 0; overflow: visible; box-shadow: none; }
   .h2-body { position: static; width: auto; height: auto; padding: 68px 14px 24px; }
   .h2-kbox-legend { position: static; justify-content: flex-end; margin-bottom: 6px; }
-  .h2-tab { left: 14px; }
+  .h2-tabs { left: 14px; }
   .h2-foot, .h2-edge { display: none; }
   .h2-title { flex-wrap: wrap; row-gap: 0; }
   .h2-subcards, .h2-contrast, .h2-recall-row, .h2-colophon { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
@@ -443,5 +462,143 @@ b, strong { font-weight: 700; }
   .h2-unit--tail { margin-top: 24px; }
   .h2-entry-snip, .h2-src { white-space: normal; }
 }
+${profile === 'large' ? LARGE_CSS : ''}
 `
 }
+
+// 线一律 1.5pt：Chromium 把 1pt（1.33px）的边吸附成 1px = 0.75pt，PDF 里也是 0.75pt，取 2px = 1.5pt 才真的不细于 1pt。
+// ---- 大字版覆盖层：间距 = 标准版格数 × 1.5 向上取整；字号 16 / 18 / 20 / 26pt；行距 9 / 10 / 11 / 13 格 ----
+const LARGE_CSS = `
+/* ===== 大字版 ===== */
+.h2--large { --term: var(--ink); }
+html.h2--large { font: 400 16pt/24.75pt var(--zh); }
+/* 顶签上内距不按 1.5 倍放：11 格时签底到 22.3 mm，压进版心；取 7 格（同标准版），签底 18.4 mm，字离纸边 6.8 mm */
+.h2--large .h2-tab { padding: calc(7 * var(--g)) 11pt calc(3 * var(--g)); font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-tab--extra { background: var(--soft); color: var(--deep); }
+.h2--large .h2-foot { color: var(--ink); font: 400 16pt/24.75pt var(--zh); }
+.h2--large .h2-edge--stripe { background: var(--mid); }
+.h2--large .h2-header { margin-bottom: calc(8 * var(--g)); }
+.h2--large .h2-title-en { font: 400 26pt/35.75pt var(--display); }
+.h2--large .h2-title-zh { font: 700 20pt/30.25pt var(--zh); }
+.h2--large .h2-lead { margin-top: calc(2 * var(--g)); font: 500 16pt/24.75pt var(--zh); }
+.h2--large .h2-src, .h2--large .h2-caption, .h2--large .h2-freq-caption { color: var(--ink); font: 400 16pt/24.75pt var(--zh); }
+.h2--large .h2-caption, .h2--large .h2-freq-caption { margin-top: calc(2 * var(--g)); }
+
+/* 考情表：一条考点一段，考点名 / 代表真题 / 常见位置各一行，段间 1pt 线 */
+.h2--large .h2-freq { margin-bottom: calc(6 * var(--g)); }
+.h2--large .h2-freq-item { padding: calc(2 * var(--g)) 0; border-bottom: 1.5pt solid var(--line); }
+.h2--large .h2-freq-item:first-child { border-top: 1.5pt solid var(--line); }
+.h2--large .h2-freq-form { font: 400 16pt/27.5pt var(--zh); }
+.h2--large .h2-freq-name { margin-right: 4mm; font: 700 18pt/27.5pt var(--corpus); }
+.h2--large .h2-freq-count { font: 700 18pt/27.5pt var(--corpus); }
+.h2--large .h2-freq-line { font: 400 16pt/24.75pt var(--zh); }
+.h2--large .h2-freq-key { margin-right: 3mm; color: var(--deep); font-weight: 700; }
+
+/* 知识框：子卡上下叠，通栏；可以在两张子卡之间断页，续页重印骑沿标签加「（续）」 */
+.h2--large .h2-unit--first { margin-top: calc(6 * var(--g)); }
+.h2--large .h2-unit--kbox { margin-top: calc(9 * var(--g)); }
+.h2--large .h2-kbox { padding: calc(9 * var(--g)) 4.5mm calc(5 * var(--g)); border-width: 1.5pt; }
+.h2--large .h2-kbox-tab { top: calc(-5.5 * var(--g)); left: 4.5mm; padding: 0 6mm; border-radius: calc(5.5 * var(--g)); font: 700 20pt/30.25pt var(--zh); }
+.h2--large .h2-kbox-legend { position: static; display: block; margin-bottom: calc(2 * var(--g)); color: var(--ink); font: 400 16pt/24.75pt var(--zh); }
+.h2--large .h2-kbox-legend .h2-mark { margin-right: 2mm; }
+.h2--large .h2-subcards { grid-template-columns: minmax(0, 1fr); row-gap: calc(5 * var(--g)); }
+.h2--large .h2-subcard { padding: calc(5 * var(--g)) 4.5mm; }
+.h2--large .h2-subcard-label { margin-bottom: calc(2 * var(--g)); font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-entry { padding: 0 2.25mm; }
+.h2--large .h2-entry + .h2-entry { margin-top: calc(3 * var(--g)); }
+.h2--large .h2-entry-skel { font: 500 16pt/24.75pt var(--zh); }
+.h2--large .h2-entry-snip { padding-left: 1.5mm; font: 400 18pt/27.5pt var(--corpus); }
+.h2--large .h2-mark { margin-right: 2mm; padding: 0 1.8mm; font: 700 16pt/24.75pt var(--zh); vertical-align: 0; }
+.h2--large .h2-mark--std { border: 1.5pt solid var(--muted); color: var(--ink); }
+.h2--large .h2-kbox--cont-tab { display: none; }
+/* 上半段：不画底边；下半段：不画顶边，和上半段接成一个框 */
+.h2--large .h2-unit--kbox .h2-kbox { padding-bottom: 0; border-bottom: 0; border-radius: 10pt 10pt 0 0; }
+.h2--large .h2-unit--kbox.h2-unit--cut .h2-kbox { padding-bottom: calc(5 * var(--g)); border-bottom: 1.5pt solid var(--line); border-radius: 10pt; }
+.h2--large .h2-unit--kboxcont { margin-top: 0; }
+.h2--large .h2-unit--kboxcont .h2-kbox { padding-top: calc(5 * var(--g)); border-top: 0; border-radius: 0 0 10pt 10pt; }
+.h2--large .h2-unit--kboxcont.h2-unit--first { margin-top: calc(6 * var(--g)); }
+.h2--large .h2-unit--kboxcont.h2-unit--first .h2-kbox { padding-top: calc(9 * var(--g)); border-top: 1.5pt solid var(--line); border-radius: 10pt; }
+.h2--large .h2-unit--kboxcont.h2-unit--first .h2-kbox--cont-tab { display: block; }
+
+/* 图解：字 16pt，线不细于 1.5pt */
+.h2--large .h2-dg-axis, .h2--large .h2-dg-tick { stroke-width: 2; }
+.h2--large .h2-dg-now-text { font: 700 16pt var(--zh); }
+.h2--large .h2-dg-text { font: 700 16pt var(--corpus); }
+.h2--large .h2-dg-small { fill: var(--ink); font: 400 16pt var(--zh); }
+
+/* 例题叠盒：题面 18pt，解析 16pt */
+.h2--large .h2-unit--example { margin-top: calc(5 * var(--g)); }
+.h2--large .h2-example { border-width: 1.5pt; }
+.h2--large .h2-example-top { padding: calc(3 * var(--g)) 6mm; }
+.h2--large .h2-example-meta { gap: 3mm; }
+.h2--large .h2-example-no { font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-example-stem { max-width: 159mm; font: 400 18pt/27.5pt var(--corpus); }
+.h2--large .h2-example-ana { padding: calc(5 * var(--g)) 6mm; border-top-width: 1.5pt; }
+.h2--large .h2-ana-tag { margin-right: 3mm; padding: 0 1.8mm; font: 700 16pt/24.75pt var(--zh); vertical-align: 0; }
+.h2--large .h2-exp .h2-ana-word { margin-right: 1.5mm; font: 700 18pt/24.75pt var(--corpus); }
+
+/* 对比卡：上下排，同一个外框，中间 1pt 分隔线 */
+.h2--large .h2-contrast { grid-template-columns: minmax(0, 1fr); margin-top: calc(5 * var(--g)); border: 1.5pt solid var(--line); border-radius: 7pt; background: var(--paper); }
+.h2--large .h2-ccard { padding: calc(3 * var(--g)) 4.5mm; border: 0; border-radius: 0; background: none; }
+.h2--large .h2-ccard + .h2-ccard { border-top: 1.5pt solid var(--line); }
+.h2--large .h2-ccard-head { gap: 3mm; }
+.h2--large .h2-ccard-label { font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-ccard-stem { max-width: 159mm; font: 400 18pt/27.5pt var(--corpus); }
+.h2--large .h2-ccard .answer-fill { padding: 0 0.9mm; }
+
+/* 易错提醒：通栏，保留右出血 */
+.h2--large .h2-caution { width: calc(170mm + 20mm); margin: calc(5 * var(--g)) -20mm 0 0; padding: calc(3 * var(--g)) 20mm calc(3 * var(--g)) 6mm; }
+.h2--large .h2-caution-label { margin-right: 3mm; }
+
+/* 考法归纳：四格竖排，每格通栏 */
+.h2--large .h2-unit--star { margin-top: calc(9 * var(--g)); }
+.h2--large .h2-star { padding: calc(5 * var(--g)) 6mm calc(5 * var(--g)) 12mm; border-width: 1.5pt; }
+.h2--large .h2-star-icon { top: -15pt; left: 2.25mm; width: 30pt; height: 30pt; }
+.h2--large .h2-star-title { font: 700 20pt/30.25pt var(--zh); }
+.h2--large .h2-star-title span { margin-left: 4.5mm; }
+.h2--large .h2-steps { grid-template-columns: minmax(0, 1fr); row-gap: calc(3 * var(--g)); margin-top: calc(3 * var(--g)); }
+.h2--large .h2-step-head { font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-step-no { width: 6mm; font-size: 16pt; }
+.h2--large .h2-step-rule { font: 400 16pt/24.75pt var(--zh); }
+
+/* 练习：题组标 16pt Bold；题号栏 11 mm，题干 159 mm、18pt / 11 格；空位宽是标准版的 1.5 倍 */
+.h2--large .h2-gbar { gap: 4.5mm; margin-bottom: calc(2 * var(--g)); }
+.h2--large .h2-unit--group { margin-top: calc(8 * var(--g)); }
+.h2--large .h2-gpill { padding: 0 4.5mm; font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-gline { border-top-width: 1.5pt; }
+.h2--large .h2-q { grid-template-columns: 11mm minmax(0, 1fr); }
+.h2--large .h2-unit--q { margin-top: calc(5 * var(--g)); }
+.h2--large .h2-unit--group + .h2-unit--q { margin-top: calc(2 * var(--g)); }
+.h2--large .h2-qno { font: 700 16pt/30.25pt var(--zh); }
+.h2--large .h2-qbody .h2-src { margin-top: calc(2 * var(--g)); }
+.h2--large .h2-qstem { font: 400 18pt/30.25pt var(--corpus); }
+.h2--large .practice-blank { height: 24.75pt; border-bottom-width: 1.5pt; }
+.h2--large .h2-blank--s { width: 81pt; }
+.h2--large .h2-blank--m { width: 108pt; }
+.h2--large .h2-blank--l { width: 174pt; }
+
+/* 页尾块：得分条、写四步、我的错题、版本行各自通栏竖排；书写线 1pt、行距 13 格；二维码 30 mm */
+.h2--large .h2-unit--tail { padding-top: calc(8 * var(--g)); }
+.h2--large .h2-score { justify-content: flex-start; font: 400 16pt/24.75pt var(--zh); }
+.h2--large .h2-fill { width: 18mm; border-bottom-width: 1.5pt; }
+.h2--large .h2-recall-row { grid-template-columns: minmax(0, 1fr); row-gap: calc(5 * var(--g)); margin-top: calc(5 * var(--g)); }
+.h2--large .h2-recall-title { font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-recall-item { grid-template-columns: calc(6 * var(--g)) minmax(0, 1fr); }
+.h2--large .h2-recall-no { font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-line { height: calc(13 * var(--g)); border-bottom: 1.5pt solid var(--muted); }
+.h2--large .h2-mistakes-head { display: block; color: var(--ink); font: 400 16pt/24.75pt var(--zh); }
+.h2--large .h2-mistakes-head span + span { margin-left: 4.5mm; }
+.h2--large .h2-mistakes-head, .h2--large .h2-mistakes-row { column-gap: 4.5mm; grid-template-columns: 27mm minmax(0, 1fr); }
+.h2--large .h2-colophon { grid-template-columns: minmax(0, 1fr); row-gap: calc(5 * var(--g)); margin-top: calc(8 * var(--g)); color: var(--ink); font: 400 16pt/24.75pt var(--zh); }
+.h2--large .h2-qr { gap: 4.5mm; }
+.h2--large .h2-qr-box { flex-basis: 30mm; height: 30mm; color: var(--deep); font-weight: 700; }
+
+/* 答案流：单栏；答案 18pt，解析 16pt */
+.h2--large .h2-unit--banner { margin-top: calc(8 * var(--g)); }
+.h2--large .h2-ans-banner { padding: calc(2 * var(--g)) 6mm; font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-ans-item { grid-template-columns: 11mm minmax(0, 1fr); padding: calc(5 * var(--g)) 0; border-bottom-width: 1.5pt; }
+.h2--large .h2-ans-no { font: 700 16pt/27.5pt var(--zh); }
+.h2--large .h2-ans-body { line-height: 27.5pt; }
+.h2--large .h2-ans-key { margin-right: 4.5mm; font: 700 18pt/27.5pt var(--corpus); }
+.h2--large .h2-ans-exp { font: 400 16pt/27.5pt var(--zh); }
+`
