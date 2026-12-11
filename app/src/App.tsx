@@ -34,6 +34,7 @@ import { WordFrequencyBoard } from './features/dictionary/WordFrequencyBoard'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
+import { EmptyState } from './shared-ui/EmptyState.tsx'
 import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
 import { Button, ButtonLink } from './shared-ui/Button.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
@@ -68,6 +69,8 @@ const PaperBrowsePage = lazy(paperBrowsePageForLazy)
 const PAPER_VOCABULARY_DICTATION_PROGRAM_ID = 'gaokao-curriculum-3000-frequency-v1'
 const PaperVocabularyPage = lazy(() => import('./features/paper-vocabulary/PaperVocabularyPage.tsx').then(module => ({ default: module.PaperVocabularyPage })))
 // 题组详情要画卷面（PaperSurface），也按需加载（BUB-332），首页列表不带这块代码。
+// 课件台（BUB-474）按需加载；编辑器代码块在它里面再按需加载。
+const DeckPage = lazy(() => import('./features/deck/DeckPage.tsx').then(module => ({ default: module.DeckPage })))
 const QuestionGroupDetailView = lazy(() => import('./features/question-detail/QuestionGroupDetailView').then(module => ({ default: module.QuestionGroupDetailView })))
 const routeFallback = <div className="auth-gate-loading" aria-busy="true" />
 
@@ -109,6 +112,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'paper-browse': return route.paperId ? route.view : null
     case 'paper-vocabulary': return route.paperId ? route.view : null
     case 'detail': return route.groupId ? route.view : null
+    case 'deck': return route.paperId && route.groupId ? route.view : null
     case 'browse':
     case 'draft-paper':
     case 'vocabulary-notebook':
@@ -1194,6 +1198,17 @@ function App() {
     [openPaperBrowse],
   )
 
+  // 课件台（BUB-474）：从题组详情、整卷页进来。
+  const openDeck = useCallback((paperId: string, groupId: string) => {
+    navigate('deck', {
+      paperId, groupId, focusGroupId: null, focusParagraphId: null, questionId: null, version: null,
+      reviewRevision: null, lecture: null, similar: null, draftPaperId: null,
+    })
+  }, [navigate])
+  const openDeckFromDetail = useCallback((detail: QuestionGroupDetail) => {
+    if (detail.canonicalPaperId) openDeck(detail.canonicalPaperId, detail.id)
+  }, [openDeck])
+
   const paperBrowseOnBackToWorkbench = useCallback(() => {
     navigate(null, { paperId: null, focusGroupId: null, focusParagraphId: null, questionId: null, reviewRevision: null, lecture: null, similar: null, w: null, wordSense: null }, { replace: true })
   }, [navigate])
@@ -1543,6 +1558,29 @@ function App() {
     )
   }
 
+  if (view === 'deck' && route.paperId && route.groupId) {
+    const paperId = route.paperId
+    const groupId = route.groupId
+    const backToGroup = () => openPaperBrowse(paperId, groupId)
+    // 课件台一期只对 staff 开（规格第 1 节）：别的账号直接开地址只看到「暂不可用」，不下载课件台代码。
+    if (!isOwnerView) {
+      return (
+        <div className="app-shell">
+          <AppTopbar {...shellNav} variant="sub" pageTitle="做课件" onBack={backToGroup} pageWidth="standard" />
+          <main {...pageColumnProps('standard')}>
+            <h1 className="visually-hidden">做课件</h1>
+            <EmptyState otter="otter-sit">暂不可用</EmptyState>
+          </main>
+        </div>
+      )
+    }
+    return (
+      <Suspense fallback={routeFallback}>
+        <DeckPage key={`${paperId}\u0000${groupId}`} paperId={paperId} groupId={groupId} shellNav={shellNav} onBack={backToGroup} />
+      </Suspense>
+    )
+  }
+
   if (view === 'paper-browse' && route.paperId) {
     // BUB-325 trial only: ?sheet=paperId~groupId,paperId~groupId draws those groups on one sheet.
     const sheetParams = new URLSearchParams(window.location.search)
@@ -1578,6 +1616,7 @@ function App() {
         currentDraftGroupCount={currentDraftGroupCount}
         onOpenDraftPaperWorkbench={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
         onOpenMistake={notebookUserId ? (paperId, questionId) => openMistakes({ paperId, questionId }) : undefined}
+        onOpenDeck={isOwnerView ? openDeck : undefined}
         onBackToWorkbench={paperBrowseOnBackToWorkbench}
         shellNav={shellNav}
       />
@@ -1667,6 +1706,7 @@ function App() {
               onDelete={handleDeleteQuestionGroup}
               onOpenPaperBrowse={openPaperBrowseFromDetail}
               onOpenPaperBrowseLecture={openPaperBrowseLectureFromDetail}
+              onOpenDeck={isOwnerView ? openDeckFromDetail : undefined}
               questionGroupById={detailGroupById}
               captureSimilarDraftRead={readSimilarDraft}
               onSimilarCards={receiveDetailSimilarCards}

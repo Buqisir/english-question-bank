@@ -85,6 +85,8 @@ import { firstListeningSectionRange, wholeListeningPaperRange } from '../../../.
 // ancestor），不是 shared-ui/papersurface/** 或 paper-intelligence/**
 // 内部文件，纯数据 primitives，import-only 零改动。
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
+import { deckGroupKind } from '../../../../shared/deck/source.mjs'
+import type { DeckPaperAssetInput } from '../../../../shared/deck/source.d.mts'
 import {
   sevenChoicesRhythm,
 } from '../../../../shared/paper-canonical/sevenChoicesRhythm.mjs'
@@ -608,6 +610,8 @@ export type PaperBrowsePageProps = {
   shellNav: AppTopbarNav
   /** 「记错题」之后的「去听一遍」：到我的错题打开这一道。 */
   onOpenMistake?: (paperId: string, questionId: string) => void
+  /** 课件台（BUB-474）：只 staff 给；阅读理解和语法填空的题组在题组操作条上出「做成课件」。 */
+  onOpenDeck?: (paperId: string, groupId: string) => void
 }
 
 export function hasExplicitLectureIntent({
@@ -1415,6 +1419,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     shellNav,
     sheet,
     onOpenMistake,
+    onOpenDeck,
   } = props
   const sheetKey = sheet ? JSON.stringify(sheet) : ''
   const [loadedAsset, setAsset] = useState<PaperAssetV1 | null>(null)
@@ -5000,6 +5005,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       title,
       card,
       listeningQuestions: entry?.kind === 'listening' ? entry.model.surfaceData.questions : [],
+      deckable: Boolean(onOpenDeck && !sheet && !reviewRevision && asset
+        && deckGroupKind(asset as unknown as DeckPaperAssetInput, group.anchor)),
     }
   }))
   const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
@@ -5195,13 +5202,18 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             <span className="paper-browse-group-dock-title">{activeDockGroup.title}</span>
           </div>
           {/* Keep each group's pending request and undo receipt across group and mode changes. */}
-          {dockGroups.map(({ groupId, card, listeningQuestions }) => (
+          {dockGroups.map(({ groupId, card, listeningQuestions, deckable }) => (
             <div
               key={groupId}
               className="paper-browse-group-dock-slot"
-              hidden={groupId !== activeDockGroup.groupId || (!card && !(notebookSource && listeningQuestions.length))}
+              hidden={groupId !== activeDockGroup.groupId || (!card && !deckable && !(notebookSource && listeningQuestions.length))}
             >
               {card && <DraftAddButton target={card} tone="primary" size="md" />}
+              {deckable && onOpenDeck && (
+                <Button tone="subtle" size="md" icon={<Presentation size={16} />} onClick={() => onOpenDeck(paperId, groupId)} data-deck-entry="paper">
+                  做成课件
+                </Button>
+              )}
               {notebookSource && listeningQuestions.length > 0 && (
                 <Button
                   tone="subtle"

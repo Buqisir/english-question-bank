@@ -34,6 +34,7 @@ import {
   Eye,
   Papers,
   Pencil,
+  Presentation,
   Trash,
 } from '../../icons'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
@@ -120,6 +121,8 @@ export type QuestionGroupDetailViewProps = {
    * still lands on the same state via a full navigation, so 中键/新标签
    * stays correct even without this handler. */
   onOpenPaperBrowseLecture: (detail: QuestionGroupDetail) => void
+  /** 课件台（BUB-474）：只 staff 给；阅读理解和语法填空、且有已发布整卷的题组才出「做成课件」。 */
+  onOpenDeck?: (detail: QuestionGroupDetail) => void
   /** similar-passages-entry (E6): full corpus lookup, used to resolve a
    * 相似篇章 candidate's groupId to a full QuestionGroupCard (for 加入草稿卷
    * and the SW-3 thin-candidate disabled state) — same map App.tsx already
@@ -331,6 +334,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     onDelete,
     onOpenPaperBrowse,
     onOpenPaperBrowseLecture,
+    onOpenDeck,
     questionGroupById,
     captureSimilarDraftRead,
     onSimilarCards,
@@ -693,6 +697,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                   onClick={handleToggleSimilarPassages}
                 >
                   相似篇章
+                </Button>
+              )}
+              {onOpenDeck && selectedDetail.canonicalPaperId
+                && (selectedDetail.groupType === 'reading' || selectedDetail.groupType === 'grammar_cloze') && (
+                <Button tone="strong" icon={<Presentation size={16} />} onClick={() => onOpenDeck(selectedDetail)} data-deck-entry="detail">
+                  做成课件
                 </Button>
               )}
               {isOwnerView && selectedDetail.canEdit && (

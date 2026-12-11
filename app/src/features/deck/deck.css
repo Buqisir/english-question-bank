@@ -1,0 +1,259 @@
+/* 课件台（BUB-474）。颜色、圆角、间距都走 shared-ui/tokens.css 的令牌；编辑器自己的样式在 openmaic/deck-editor.css。 */
+
+/* ---------- 开始页 ---------- */
+.deck-start {
+  padding-block: var(--eqb-space-5);
+}
+.deck-start-body {
+  display: grid;
+  gap: var(--eqb-space-4);
+  max-width: var(--eqb-measure);
+}
+.deck-start-head h1 {
+  margin: 0;
+  font-size: var(--eqb-font-size-lg);
+  font-weight: 600;
+  color: var(--eqb-color-text);
+}
+.deck-start-meta {
+  margin: var(--eqb-space-1) 0 0;
+  font-size: var(--eqb-font-size-sm);
+  color: var(--eqb-color-text-muted);
+}
+.deck-start-kinds fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.deck-start-kinds ul {
+  display: grid;
+  gap: var(--eqb-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-start-kinds li > label {
+  display: flex;
+  min-height: 32px;
+}
+.deck-start-kind-label {
+  flex: 1;
+}
+.deck-start-kind-count {
+  margin-left: var(--eqb-space-4);
+  color: var(--eqb-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.deck-start-actions {
+  display: flex;
+  gap: var(--eqb-space-2);
+  align-items: center;
+}
+
+/* ---------- 课件台 ---------- */
+.deck-workbench-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.deck-actions {
+  display: flex;
+  gap: var(--eqb-space-1);
+  align-items: center;
+}
+.deck-icon-mirror {
+  transform: scaleX(-1);
+}
+.deck-workbench {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: 0;
+}
+.deck-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--eqb-color-border-subtle);
+  background: var(--eqb-color-bg);
+}
+.deck-rail-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+  margin: 0;
+  padding: var(--eqb-space-3) var(--eqb-space-3) var(--eqb-space-3) var(--eqb-space-2);
+  overflow-y: auto;
+  list-style: none;
+}
+.deck-thumb {
+  --eqb-select-gap: 3px;
+  display: flex;
+  gap: var(--eqb-space-1);
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--eqb-radius-control);
+}
+.deck-thumb:focus-visible {
+  outline: 2px solid var(--eqb-color-text-secondary);
+  outline-offset: 3px;
+}
+.deck-thumb-no {
+  flex: none;
+  width: 20px;
+  font-size: var(--eqb-font-size-xs);
+  color: var(--eqb-color-text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.deck-thumb[aria-current='true'] .deck-thumb-no {
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+.deck-thumb-frame {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--eqb-radius-badge);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-1);
+  pointer-events: none;
+}
+.deck-thumb-frame > .eqb-deck-scope,
+.deck-preview-frame > .eqb-deck-scope,
+.deck-show-frame > .eqb-deck-scope {
+  position: absolute;
+  inset: 0;
+}
+.deck-rail-tools {
+  display: grid;
+  gap: var(--eqb-space-2);
+  padding: var(--eqb-space-3);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+.deck-rail-page-tools {
+  display: flex;
+  gap: var(--eqb-space-1);
+  align-items: center;
+}
+.deck-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--eqb-space-4) var(--eqb-space-5) var(--eqb-space-5);
+  background: var(--eqb-color-bg);
+}
+.deck-stage > .eqb-deck-scope {
+  width: 100%;
+  height: 100%;
+}
+.deck-workbench-pending {
+  flex: 1;
+}
+
+/* 加一页（侧边抽屉）的列表：整行可点，悬停走全站灰底。 */
+.deck-add-list {
+  display: grid;
+  gap: var(--eqb-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-add-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--eqb-space-3);
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: none;
+  color: var(--eqb-color-text);
+  font: inherit;
+  font-size: var(--eqb-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.deck-add-item:hover,
+.deck-add-item:focus-visible {
+  background: var(--eqb-color-state-hover);
+}
+.deck-add-item:focus-visible {
+  outline: 2px solid var(--eqb-color-text-secondary);
+  outline-offset: -2px;
+}
+.deck-add-count {
+  color: var(--eqb-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 放映 ---------- */
+.deck-show {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: pointer;
+  outline: none;
+}
+.deck-show-frame {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+.deck-show-count {
+  position: absolute;
+  right: var(--eqb-space-4);
+  bottom: var(--eqb-space-3);
+  font-size: var(--eqb-font-size-xs);
+  color: rgb(255 255 255 / 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 窄屏只读预览 ---------- */
+.deck-preview {
+  display: grid;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-3) var(--eqb-page-gutter) var(--eqb-space-5);
+}
+.deck-preview-actions {
+  display: flex;
+  gap: var(--eqb-space-2);
+  justify-content: flex-end;
+}
+.deck-preview-list {
+  display: grid;
+  gap: var(--eqb-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-preview-page {
+  display: flex;
+  gap: var(--eqb-space-2);
+  align-items: flex-start;
+}
+.deck-preview-frame {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--eqb-radius-badge);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-1);
+}
