@@ -189,12 +189,16 @@ export function createSimilarVectorStore({
     // Profile text only (Chinese summary, topic labels, genre): never question text or answers.
     const pending = []
     const loadedPaperIds = new Set()
+    // Orphan = a side-store file whose paper has no current publication. A published paper that
+    // only lacks profile sources is counted under papersWithoutProfileSources, not here.
+    const publishedPaperIds = new Set()
     if (!existsSync(paperAssetsDir)) return finish()
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
       const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
       if (!paths || !existsSync(paths.assetPath)) continue
       const { baseDir } = paths
+      publishedPaperIds.add(entry.name)
       const summariesPath = path.join(baseDir, 'paragraph-summaries-v1.json')
       const metadataPath = path.join(baseDir, 'public-search-metadata-v1.json')
       if (!existsSync(summariesPath) || !existsSync(metadataPath)) { stats.papersWithoutProfileSources += 1; continue }
@@ -247,7 +251,7 @@ export function createSimilarVectorStore({
     }
     if (existsSync(vectorsDir)) {
       for (const name of readdirSync(vectorsDir)) {
-        if (name.endsWith('.json') && !loadedPaperIds.has(name.slice(0, -5))) stats.orphanFiles += 1
+        if (name.endsWith('.json') && !loadedPaperIds.has(name.slice(0, -5)) && !publishedPaperIds.has(name.slice(0, -5))) stats.orphanFiles += 1
       }
     }
     return finish()

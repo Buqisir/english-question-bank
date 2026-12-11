@@ -75,6 +75,8 @@ function fixture() {
     { groupId: 'group:paper-a:r2', profileHash: `sha256:${'0'.repeat(64)}`, axis: 2 },
   ])))
   writeFileSync(path.join(vectorsDir, 'paper-gone.json'), JSON.stringify(vectorDoc('paper-gone', [])))
+  // paper-c is published but lacks profile sources: its file is not an orphan.
+  writeFileSync(path.join(vectorsDir, 'paper-c.json'), JSON.stringify(vectorDoc('paper-c', [])))
   const store = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, warn: () => {} })
   return { root, assets, vectorsDir, store, hash }
 }

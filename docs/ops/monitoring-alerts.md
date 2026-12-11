@@ -43,11 +43,11 @@ Owner 2026-12-09 定：外部拨测和心跳用 Better Stack 免费版（告警�
 
 ## 每日向量体检（BUB-384）
 
-Owner 2026-12-10 同意（方案「检索、相似篇章与听力推荐算法完善方案」第二节第 2 项）。`server/monitoring/vectorHealth.mjs` 每小时看一次，距上次检查满 24 小时才真正检查（状态存 `data/logs/vector-health-state.json`，重启不重置），在发布读者上下文里建相似篇章向量快照，日志记一行 `{"ev":"vector-health","kinds":{"passage":{…}}}`：有画像的卷数、组数、新鲜、过期、缺失、待补卷数、坏文件、缺大意或检索 metadata 的卷数、孤儿侧库文件数。
+Owner 2026-12-10 同意（方案「检索、相似篇章与听力推荐算法完善方案」第二节第 2 项）。`server/monitoring/vectorHealth.mjs` 每小时看一次，距上次检查满 24 小时才真正检查（状态存 `data/logs/vector-health-state.json`，重启不重置），在发布读者上下文里建相似篇章向量快照，日志记一行 `{"ev":"vector-health","kinds":{"passage":{…}}}`：有画像的卷数、组数、新鲜、过期、缺失、待补卷数、坏文件、缺大意或检索 metadata 的卷数、孤儿侧库文件数（孤儿 = 侧库文件对应的卷没有当前发布；有发布只缺画像来源的卷算在前一项，不算孤儿；孤儿只记数，不删）。体检只管向量覆盖，不管排序分数线；相似篇章切到新排法后，影子和展示日志靠 `ranker` 字段区分新旧排法（缺 = 旧排法）。
 
 | 提醒 | 条件 | 发到 |
 | --- | --- | --- |
 | 向量待补 | 过期 + 缺失 > 0，且连续两次检查相隔 ≥ 23 小时；持续时每天一条 | ntfy（普通优先级，不开 Better Stack 事故） |
 | 算不了画像的卷数变了 | 和上次检查不同（首次只记基线） | ntfy |
 
-收到「向量待补」后，在能跑模型的地方（Mac 或云端，先 `npm ci --prefix scripts/similar`）运行 `node scripts/similar/fill-pending.mjs --all`。它只算服务器 `GET /api/similar-vectors/pending` 列出的组，`PUT ?merge=1` 合并上传，再跑一次应为 0。软发布（`review.mjs soft-publish`，导题、返修、走查返修都经过它）成功后会自动对该卷跑一次；失败只告警，不挡发布。
+收到「向量待补」后，在能跑模型的地方（Mac 或云端，先 `npm ci --prefix scripts/similar`）运行 `node scripts/similar/fill-pending.mjs --all`。它只算服务器 `GET /api/similar-vectors/pending` 列出的组，`PUT ?merge=1` 合并上传，再跑一次应为 0。导题（`fast-import.mjs`）和返修（`repair.mjs`）软发布并记完回执后，会自动对该卷跑一次（`scripts/similar/after-publish.mjs`，`EQB_SKIP_SIMILAR_FILL=1` 跳过）；失败只告警，不挡发布。
