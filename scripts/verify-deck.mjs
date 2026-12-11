@@ -189,6 +189,17 @@ check('段落记号：讲评里的记号不会出现在生成页和备注上', t
     `${readingA.paragraphs.map(paragraph => paragraph.place).join('|')} / ${booklet.join('|')}`)
 }
 
+// 跨页续段（小写开头）和上一段是同一个位置：段首编号只印一次。
+{
+  const continued = clone(asset)
+  const list = continued.content.groups[READING].passage.paragraphs
+  list.splice(2, 0, { paragraphId: 'para-continued', text: 'and so the story went on for a while.' })
+  const continuedSource = deckSourceFromPaper({ asset: continued, groupId: READING })
+  const numbers = generatePagesOfKind(continuedSource, 'passage').flatMap(page => [...page.slide.elements.find(element => roleOf(element.id) === 'passage').content.matchAll(/<strong>(\d+)<\/strong>/gu)].map(match => match[1]))
+  check('跨页续段：和上一段同一位置，段首编号不重复', continuedSource.paragraphs[2].place === continuedSource.paragraphs[1].place
+    && numbers.join(',') === '1,2,3,4,5', numbers.join(','))
+}
+
 // 原卷划线：调用方给了规范卷投影（canonicalGroup）时画出来；对不上原文时当没有。
 const paragraph1 = reading.paragraphs[0]
 const itAt = paragraph1.text.indexOf('make it seem')

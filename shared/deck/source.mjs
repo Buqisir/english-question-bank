@@ -232,12 +232,13 @@ export function deckSourceFromPaper(input) {
     : (group.questionIds ?? []).map(id => asset.content.questions[id]?.questionNo).filter(Number.isInteger)
   const placeOf = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.place]))
   const structure = (Array.isArray(groupAnalysis?.discourseStructure?.paragraphs) ? groupAnalysis.discourseStructure.paragraphs : [])
-    .map((entry, index) => ({
-      place: placeOf.get(entry?.paragraphId) ?? `第 ${index + 1} 段`,
+    // 讲评里的段落对不上原文时丢掉这一行（按顺序数的段号可能和讲评册差一段）。
+    .map(entry => ({
+      place: placeOf.get(entry?.paragraphId) ?? null,
       summary: prose(entry?.summary),
       function: prose(entry?.function) || null,
     }))
-    .filter(entry => entry.summary)
+    .filter(entry => entry.place && entry.summary)
   const source = {
     paperId: asset.paper.paperId,
     groupId,
