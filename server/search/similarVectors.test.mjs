@@ -12,7 +12,7 @@ import { decodeFloat16Base64, encodeFloat16Base64 } from '../../shared/similar/v
 import { DatabaseSync } from 'node:sqlite'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { runRoutes } from '../router/index.mjs'
-import { createSimilarFeedbackLog, parseClientFeedback } from './similarFeedbackLog.mjs'
+import { CLIENT_FEEDBACK_EVENTS, createSimilarFeedbackLog, parseClientFeedback } from './similarFeedbackLog.mjs'
 import { createSimilarQuestionsRoutes, createSimilarQuestionsStore, logPassagesShown } from './similarQuestions.mjs'
 import {
   VECTOR_CALIBRATIONS, calibrationFor, createSimilarVectorStore, prepareVectorMatrix,
@@ -600,7 +600,26 @@ test('routes: vector upload needs owner or import agent; feedback accepts valid 
     assert.equal(entries[0].event, 'refresh')
     const bad = await call('POST', '/api/similar-passages/feedback', { event: 'shown', seedGroupId: 'group:a:x' }, { similarFeedbackLog })
     assert.equal(bad.status, 400)
+    // BUB-480：点开相似卡进详情记 opened，带名次、分数、engine；缺候选 400。
+    const opened = await call('POST', '/api/similar-passages/feedback', {
+      event: 'opened', seedGroupId: 'group:a:x', candidateGroupId: 'group:b:reading-a', rank: 1, similarity: 0.43, band: '很像', engine: 'vector',
+    }, { session: { role: 'member' }, similarFeedbackLog })
+    assert.equal(opened.status, 202)
+    assert.deepEqual(entries.at(-1), {
+      event: 'opened', seedGroupId: 'group:a:x', candidateGroupId: 'group:b:reading-a', rank: 1, similarity: 0.43, band: '很像', engine: 'vector',
+    })
+    const openedBare = await call('POST', '/api/similar-passages/feedback', { event: 'opened', seedGroupId: 'group:a:x' }, { session: { role: 'member' }, similarFeedbackLog })
+    assert.equal(openedBare.status, 400)
+    assert.equal(entries.length, 2)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('BUB-480 client feedback event union matches CLIENT_FEEDBACK_EVENTS', () => {
+  const source = readFileSync(new URL('../../app/src/services/similarQuestions.ts', import.meta.url), 'utf8')
+  const union = /export type SimilarPassageFeedback = \{\s*event: ([^\n]+)/.exec(source)?.[1]
+  assert.ok(union, 'SimilarPassageFeedback.event not found')
+  const clientEvents = [...union.matchAll(/'([a-z]+)'/g)].map(match => match[1]).sort()
+  assert.deepEqual(clientEvents, [...CLIENT_FEEDBACK_EVENTS].sort())
 })

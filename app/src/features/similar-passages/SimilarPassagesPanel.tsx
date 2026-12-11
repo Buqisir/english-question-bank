@@ -146,7 +146,7 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
   const remaining = request.status === 'ready'
     ? Math.max(request.data.poolStats.totalInPool - request.data.poolStats.returned, 0)
     : 0
-  function recordFeedback(groupId: string, event: 'added' | 'undo') {
+  function recordFeedback(groupId: string, event: 'added' | 'undo' | 'opened') {
     if (!seedGroupId || request.status !== 'ready') return
     sendSimilarPassageFeedback({ event, seedGroupId, ...similarFeedbackFields(request.data, groupId) })
   }
@@ -254,7 +254,11 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
                       kind: 'link',
                       label: `${title}，${source}，打开详情`,
                       href: `?view=detail&groupId=${encodeURIComponent(card.id)}`,
-                      onNavigate: () => onOpenDetail(card),
+                      // 反馈只记站内左键点开（Row 只在这时调 onNavigate）；中键、修饰键开新标签的不记。只发不等，失败不挡跳转。
+                      onNavigate: () => {
+                        recordFeedback(card.id, 'opened')
+                        onOpenDetail(card)
+                      },
                     }}
                   >
                     {cardInner}
