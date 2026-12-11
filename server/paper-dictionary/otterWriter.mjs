@@ -20,6 +20,10 @@ const SLOW_STEP_MS = 100
 // as long, and its disk reads and writes are spread out instead of crowding the server's own reads (12-11
 // withdraw on prod: 18 s of full IO pressure in 4 minutes while the main thread stalled 442 and 867 ms).
 const SLICE_REST_MAX_MS = 50
+// A long reconcile (a full rebuild runs for minutes) copies the WAL back this often, between steps with no write
+// transaction open, so the WAL does not grow until the end (12-11 prod: 1.8 GB after a 14-minute rebuild that a
+// deploy cut short before its closing checkpoint).
+const MID_CHECKPOINT_INTERVAL_MS = 60_000
 // A WAL file past this size, a failed checkpoint, or three incomplete ones in a row get an alert and a
 // TRUNCATE checkpoint right after the reconcile.
 const WAL_ALERT_BYTES = 256 * 1024 * 1024
@@ -30,7 +34,7 @@ const INCOMPLETE_CHECKPOINTS_ALERT = 3
 // onGeneration(generation) after commits, onCondition(key, condition | null) for the alert watcher.
 export function createOtterWriter({
   rootDir, openDatabase, paperAssetsDir, env = process.env, logger = console, pauseMs = 300,
-  sliceRestMaxMs = SLICE_REST_MAX_MS,
+  sliceRestMaxMs = SLICE_REST_MAX_MS, midCheckpointIntervalMs = MID_CHECKPOINT_INTERVAL_MS,
   intervalMs = 5 * 60_000, loadPaper = loadPaperForIndex, entries: givenEntries = null,
   // Only the backfill script: it fills a file that is not enabled yet, then enables it.
   ignoreEnabled = false, walAlertBytes = WAL_ALERT_BYTES,
@@ -104,6 +108,7 @@ export function createOtterWriter({
         maxSlice = Math.max(maxSlice, slice)
         await sleep(Math.min(sliceRestMaxMs, Math.round(slice)))
         if (stopping) throw stopped()
+        midCheckpoint()
         // Lists show a reconcile's progress: the read side hears of new generations a few times a second.
         if (performance.now() - announcedAt > 250) {
           announcedAt = performance.now()
@@ -205,12 +210,27 @@ export function createOtterWriter({
     }
   }
 
+  // PASSIVE only, no alert: the closing checkpoint of the reconcile still judges the WAL.
+  let midCheckpointAt = 0
+  function midCheckpoint() {
+    if (!phases || !index || index.writeOpen() || performance.now() - midCheckpointAt < midCheckpointIntervalMs) return
+    midCheckpointAt = performance.now()
+    const started = performance.now()
+    try {
+      const result = index.db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get()
+      logger.info?.(`[otter-index] mid-reconcile checkpoint ${result.checkpointed}/${result.log} frames in ${Math.round(performance.now() - started)} ms`)
+    } catch (error) {
+      logger.warn?.(`[otter-index] mid-reconcile checkpoint failed: ${error.message}`)
+    }
+  }
+
   async function reconcile(options) {
     if (stopping) return { skipped: 'stopping' }
     checkedAt = -Infinity
     const target = syncStep('open', current)
     if (!target) return { skipped: disabled ? 'disabled' : 'not-ready' }
     phases = {}
+    midCheckpointAt = performance.now()
     const started = performance.now()
     let result = null
     try {
@@ -400,6 +420,17 @@ export function createOtterWriter({
       clearTimeout(timer)
       clearInterval(interval)
       await running
+      // A reconcile cut short skipped its closing checkpoint: copy what it committed before the file closes
+      // (the server gives the worker stopTimeoutMs in all, then terminates it; the WAL stays valid either way).
+      if (index) {
+        const started = performance.now()
+        try {
+          const result = index.db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get()
+          logger.info?.(`[otter-index] checkpoint on stop ${result.checkpointed}/${result.log} frames in ${Math.round(performance.now() - started)} ms`)
+        } catch (error) {
+          logger.warn?.(`[otter-index] checkpoint on stop failed: ${error.message}`)
+        }
+      }
       index?.close()
       index = null
       onCondition('otter-wal', null)

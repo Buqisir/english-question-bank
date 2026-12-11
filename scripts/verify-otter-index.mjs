@@ -675,6 +675,25 @@ async function verifyWriterWorker() {
     env: { QUESTION_BANK_OTTER_INDEX_PATH: referenceFile }, loadPaper: (await import(loadPaperModule)).loadPaper })
   assert.equal((await reference.reconcile()).indexed, papers.length)
   await reference.stop()
+  // A long reconcile copies the WAL back between steps; a stop copies what a cut-short reconcile committed.
+  {
+    const lines = []
+    const capture = { info: line => lines.push(line), warn: line => lines.push(line) }
+    const walFile = path.join(root, 'mid-checkpoint.sqlite')
+    enable(walFile)
+    const writer = createOtterWriter({ rootDir: root, openDatabase: openBank, paperAssetsDir: root, logger: capture, pauseMs: 0, entries,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: walFile }, loadPaper: (await import(loadPaperModule)).loadPaper, midCheckpointIntervalMs: 0 })
+    const cut = writer.reconcile()
+    const probe = openOtterIndex({ filePath: walFile, readOnly: true })
+    while (probe.status().papers < 2) await new Promise(resolve => setTimeout(resolve, 2))
+    probe.close()
+    await writer.stop()
+    await cut.catch(() => null)
+    assert(lines.some(line => /mid-reconcile checkpoint \d+\/\d+ frames/.test(line)), `mid-reconcile checkpoints: ${lines.join(' | ')}`)
+    assert(lines.some(line => /checkpoint on stop \d+\/\d+ frames/.test(line)), `checkpoint on stop: ${lines.join(' | ')}`)
+    assert(!lines.some(line => /checkpoint failed|mid-reconcile checkpoint failed/.test(line)), lines.join(' | '))
+    assert.equal(statSync(`${walFile}-wal`, { throwIfNoEntry: false })?.size ?? 0, 0, 'closing after the stop checkpoint leaves no WAL behind')
+  }
   const liveFile = path.join(root, 'live.sqlite')
   enable(liveFile)
   const lifetimeFile = path.join(root, 'lifetime.sqlite')
