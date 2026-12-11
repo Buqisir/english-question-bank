@@ -149,3 +149,8 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 旧卷补录：`scripts/paper-dictionary/otter-index/backfill.mjs`，演练 `--out <临时文件>`（不启用），正式 `--enable`（生产库写入，要 Owner 单独授权）。git 里已判义的 33.4 万行迁成 `sense_annotation`（source=legacy）。
 - 本地开发：`node scripts/paper-dictionary/otter-index/build-local.mjs --out <文件>` 用仓库里的样卷造库。
 - 环境变量：`QUESTION_BANK_OTTER_INDEX_PATH`（库路径），`QUESTION_BANK_OTTER_INDEX_ENABLED=0`（关掉服务端对账和读）。
+
+### 7.4 近邻判义复核（review-2）
+- 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。
+- 停用：7 天滚动合计一致率 < 95%，或少数义项合计（≥10 处）< 90%；单日 < 85% 立即停。结果逐次追加到样本库 `review-results.ndjson`（带 `rule` 和 `decision`），停用、启用写进 `manifest.json`（`disabled`、`disabledReason`、`enabledReason`）。
+- 每日任务上限：每轮 ≤20 卷、按已发出行数计 ≤5000 处写回，串行，5xx 或无响应、单次接口 >30 秒即停。

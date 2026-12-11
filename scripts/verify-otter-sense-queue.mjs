@@ -143,3 +143,21 @@ try {
 } finally {
   rmSync(directory, { recursive: true, force: true })
 }
+
+// 近邻复核 review-2：不一致的按盲裁算，两说都通算可接受，挂错词条单列；7 天滚动合计决定停用，单日 < 85% 立即停。
+{
+  const { reviewVerdict, rollingDecision } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const key = [0, 1, 2, 3, 4, 5].map(idx => ({ idx, senseId: 'w:x#s1', minority: idx === 3 }))
+  const answers = new Map([[0, 'w:x#s1'], [1, 'w:x#s2'], [2, 'w:x#s2'], [3, 'w:x#s2'], [4, 'MATCH'], [5, 'UNSURE']])
+  const rulings = new Map([[1, { verdict: 'A', neighborSide: 'A' }], [2, { verdict: 'both', neighborSide: 'B' }], [3, { verdict: 'A', neighborSide: 'B' }]])
+  const { rows, ...verdict } = reviewVerdict(key, answers, rulings)
+  assert.deepEqual(verdict, { rule: 'review-2', n: 4, wrong: 1, acceptable: 1, match: 1, skipped: 1, pending: 0, minorityN: 1, minorityWrong: 1 })
+  assert.equal(reviewVerdict(key, answers, new Map()).pending, 3, 'disputes wait for a ruling')
+  const day = (n, wrong, minorityN = 0, minorityWrong = 0) => ({ n, wrong, minorityN, minorityWrong })
+  // 一天 3 处分歧（94%）不停：7 天合计仍 ≥95%。
+  assert.equal(rollingDecision([day(50, 1), day(50, 1), day(50, 3)], day(50, 3)).stop, false)
+  assert.equal(rollingDecision([day(50, 3), day(50, 3)], day(50, 3)).stop, true)
+  assert.equal(rollingDecision([day(500, 0), day(50, 8)], day(50, 8)).collapse, true, 'a single day under 85% stops at once')
+  assert.equal(rollingDecision([day(200, 2, 20, 3)], day(200, 2, 20, 3)).stop, true, 'minority senses under 90% stop')
+  console.log('ok neighbor review-2: adjudicated errors, 7-day rolling stop, daily floor')
+}

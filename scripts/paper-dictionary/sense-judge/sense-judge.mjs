@@ -5,8 +5,9 @@
 //   sense-judge.mjs run <paperId> [--work DIR] [--dry-run]   取待判清单 → 近邻/单义项写回 → 出 Agent 题包
 //   sense-judge.mjs apply <work> [--max-rows M]                把 Agent 的答案写回（最多 M 处），并把新判的并进近邻样本库
 //   sense-judge.mjs daily [--max N] [--max-rows M]             有待判的卷逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处）
-//   sense-judge.mjs review [--count 50]                        抽近邻/单义项判过的处出复核题包（不给出近邻的答案）
-//   sense-judge.mjs review-apply <work>                        对比复核结果；不达标就停用近邻
+//   sense-judge.mjs review [--count 50] [--minority N]         抽近邻判过的处出复核题包（不给出近邻的答案；少数义项至少 N 处）
+//   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
+//   sense-judge.mjs review-settle <work> [--reenable]          按裁决算错误率，7 天滚动决定停用；--reenable 达标时重新启用
 //
 // Agent 题包 packet.ndjson 每行 { idx, sentence（目标词用【】标出）, entries: [{ entryId, headword, senses }] }，
 // 答案 answers.ndjson 每行 { idx, pick: senseId | "NONE" | "UNSURE", newSense?: { pos, glossZh }, note? }。
@@ -208,20 +209,39 @@ async function daily({ max = 20, maxRows = 5000, dryRun = false } = {}) {
   console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), results }, null, 2))
 }
 
-function review({ count = 50, work } = {}) {
-  const ledger = readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(row => row.sentenceText)
+// 复核 review-2（2026-12-11 规划线程定）：只抽近邻结果；不一致的交第二次盲裁（看不到哪边是近邻），裁定近邻错才算错，
+// 两种都说得通算「可接受」，挂错词条算「匹配问题」单列计数、不计近邻对错。停用看 7 天滚动合计：一致率 < 95%，
+// 或少数义项（至少 10 处）< 90%；单日低于 85% 立即停。
+const REVIEW_RULE = 'review-2'
+const REVIEW_DAILY_FLOOR = 0.85
+const REVIEW_WINDOW_DAYS = 7
+
+// 按种子打乱（同一天同一种子抽到同一批，便于重跑）。
+function shuffled(rows, seed) {
+  let x = [...seed].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 2166136261) || 1
+  const rnd = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296)
+  return rows.map(row => [rnd(), row]).sort((a, b) => a[0] - b[0]).map(([, row]) => row)
+}
+
+function review({ count = 50, minority = 0, since = null, seed = new Date().toISOString().slice(0, 10) } = {}) {
+  const ledger = readLines(path.join(LIBRARY, 'picks-ledger.ndjson'))
+    .filter(row => row.sentenceText && row.source === 'neighbor' && (!since || row.at >= since))
   const reviewed = new Set(readLines(path.join(LIBRARY, 'review-ledger.ndjson')).map(row => JSON.stringify(row.anchor)))
-  const open = ledger.filter(row => !reviewed.has(JSON.stringify(row.anchor)))
-  const sample = []
-  for (let i = 0; i < open.length && sample.length < count; i += Math.max(1, Math.floor(open.length / count))) sample.push(open[i])
-  const dir = work ?? mkdtempSync(path.join(tmpdir(), 'otter-sense-review-'))
-  const queueEntries = senseCatalog()
-  writeLines(path.join(dir, 'packet.ndjson'), sample.map((row, idx) => ({ idx, ...row.anchor, sentenceText: row.sentenceText,
-    sentence: markSentence({ ...row.anchor, sentenceText: row.sentenceText }),
-    entries: [{ entryId: row.entryId, headword: queueEntries.get(row.entryId)?.headword ?? null,
-      senses: (queueEntries.get(row.entryId)?.senses ?? []).filter(sense => !sense.folded) }] })))
-  writeLines(path.join(dir, 'review-key.ndjson'), sample.map((row, idx) => ({ idx, ...row })))
-  say(`复核题包 ${path.join(dir, 'packet.ndjson')}（${sample.length} 处，不含近邻答案）；Agent 答完写 answers.ndjson，再跑 review-apply ${dir}`)
+  const open = shuffled(ledger.filter(row => !reviewed.has(JSON.stringify(row.anchor))), seed)
+  const majority = libraryMajority()
+  const minorityRows = open.filter(row => majority.has(row.entryId) && row.senseId !== majority.get(row.entryId))
+  const picked = new Set(minorityRows.slice(0, minority).map(row => JSON.stringify(row.anchor)))
+  const sample = [...open.filter(row => picked.has(JSON.stringify(row.anchor))),
+    ...open.filter(row => !picked.has(JSON.stringify(row.anchor))).slice(0, Math.max(0, count - picked.size))]
+  const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-review-'))
+  const catalog = senseCatalog()
+  const sensesOf = entryId => (catalog.get(entryId)?.senses ?? []).filter(sense => !sense.folded)
+  writeLines(path.join(dir, 'packet.ndjson'), sample.map((row, idx) => ({ idx, sentence: markSentence({ ...row.anchor, sentenceText: row.sentenceText }),
+    entries: [{ entryId: row.entryId, headword: catalog.get(row.entryId)?.headword ?? null, senses: sensesOf(row.entryId) }] })))
+  writeLines(path.join(dir, 'review-key.ndjson'), sample.map((row, idx) => ({ idx, ...row,
+    minority: majority.has(row.entryId) && row.senseId !== majority.get(row.entryId) })))
+  say(`复核题包 ${path.join(dir, 'packet.ndjson')}（近邻 ${sample.length} 处，其中少数义项 ${sample.filter(row => picked.has(JSON.stringify(row.anchor))).length}，不含近邻答案）；`
+    + `答完写 answers.ndjson（pick: senseId | UNSURE | MATCH 挂错词条），再跑 review-apply ${dir}`)
   return dir
 }
 
@@ -234,39 +254,99 @@ function senseCatalog() {
   }))
 }
 
-export function reviewVerdict(key, answers, majority) {
-  const byIdx = new Map(answers.map(answer => [answer.idx, answer.pick]))
-  const scored = key.filter(row => byIdx.has(row.idx) && !['UNSURE'].includes(byIdx.get(row.idx)))
-  const agree = scored.filter(row => byIdx.get(row.idx) === row.senseId)
-  const minority = scored.filter(row => byIdx.get(row.idx) !== majority.get(row.entryId))
-  const minorityAgree = minority.filter(row => byIdx.get(row.idx) === row.senseId)
-  const rate = scored.length ? agree.length / scored.length : null
-  const minorityRate = minority.length ? minorityAgree.length / minority.length : null
-  const bySource = Object.fromEntries(['neighbor', 'single-sense'].map(source => {
-    const rows = scored.filter(row => row.source === source)
-    return [source, { n: rows.length, agree: rows.filter(row => byIdx.get(row.idx) === row.senseId).length }]
-  }))
-  const stop = (rate !== null && rate < REVIEW_MIN_AGREEMENT) || (minority.length >= 10 && minorityRate < REVIEW_MIN_MINORITY_AGREEMENT)
-  return { scored: scored.length, agreement: rate, minority: minority.length, minorityAgreement: minorityRate, bySource, stop }
-}
-
+// 复核作答和近邻一致的直接算对；不一致的出盲裁题包：两个义项随机排成 A / B，裁决填 A | B | both | match。
 function reviewApply(dir) {
   const key = readLines(path.join(dir, 'review-key.ndjson'))
-  const answers = readLines(path.join(dir, 'answers.ndjson'))
-  const verdict = reviewVerdict(key, answers, libraryMajority())
-  appendFileSync(path.join(LIBRARY, 'review-ledger.ndjson'), key.map(row => JSON.stringify({ at: new Date().toISOString(),
-    anchor: row.anchor, source: row.source, picked: row.senseId, reviewed: answers.find(answer => answer.idx === row.idx)?.pick ?? null }))
-    .join('\n') + (key.length ? '\n' : ''))
-  appendFileSync(path.join(LIBRARY, 'review-results.ndjson'), JSON.stringify({ at: new Date().toISOString(), ...verdict }) + '\n')
-  if (verdict.stop) {
-    const manifestPath = path.join(LIBRARY, 'manifest.json')
-    const manifest = readJson(manifestPath)
-    manifest.disabled = true
-    manifest.disabledReason = `复核一致率 ${verdict.agreement}，少数义项 ${verdict.minorityAgreement}（${new Date().toISOString()}）`
-    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
-    say(`近邻已停用：${manifest.disabledReason}。请告诉规划线程「规划獭獭词典与卷子词汇联动」。`)
+  const answers = new Map(readLines(path.join(dir, 'answers.ndjson')).map(answer => [answer.idx, answer.pick]))
+  const disputes = key.filter(row => answers.has(row.idx) && !['UNSURE', 'MATCH'].includes(answers.get(row.idx))
+    && answers.get(row.idx) !== row.senseId)
+  const catalog = senseCatalog()
+  const gloss = senseId => {
+    const sense = catalog.get(senseId.split('#')[0])?.senses.find(item => item.senseId === senseId)
+    return sense ? `${sense.pos ?? ''}${sense.glossZh ?? ''}` : (senseId === 'NONE' ? '各义项都不适用' : senseId)
   }
-  console.log(JSON.stringify(verdict, null, 2))
+  const order = shuffled(disputes.map(row => row.idx), `${dir}:ab`)
+  const adjudication = disputes.map(row => {
+    const neighborFirst = order.indexOf(row.idx) % 2 === 0
+    const [a, b] = neighborFirst ? [row.senseId, answers.get(row.idx)] : [answers.get(row.idx), row.senseId]
+    return { idx: row.idx, sentence: markSentence({ ...row.anchor, sentenceText: row.sentenceText }),
+      A: { senseId: a, gloss: gloss(a) }, B: { senseId: b, gloss: gloss(b) }, neighborSide: neighborFirst ? 'A' : 'B' }
+  })
+  writeLines(path.join(dir, 'adjudicate-key.ndjson'), adjudication.map(({ idx, neighborSide }) => ({ idx, neighborSide })))
+  writeLines(path.join(dir, 'adjudicate.ndjson'), adjudication.map(({ neighborSide, ...item }) => item))
+  say(`${disputes.length} 处不一致，盲裁题包 ${path.join(dir, 'adjudicate.ndjson')}；裁决写 adjudicate-answers.ndjson`
+    + `（{idx, verdict: "A"|"B"|"both"|"match"}），再跑 review-settle ${dir}`)
+  if (!disputes.length) return reviewSettle(dir)
+  return { disputes: disputes.length }
+}
+
+export function reviewVerdict(key, answers, adjudications = new Map()) {
+  const rows = key.map(row => {
+    const pick = answers.get(row.idx)
+    if (pick === undefined || pick === 'UNSURE') return { ...row, outcome: 'skipped' }
+    if (pick === 'MATCH') return { ...row, outcome: 'match' }
+    if (pick === row.senseId) return { ...row, outcome: 'agree' }
+    const ruling = adjudications.get(row.idx)
+    if (!ruling) return { ...row, outcome: 'pending' }
+    if (ruling.verdict === 'match') return { ...row, outcome: 'match' }
+    if (ruling.verdict === 'both') return { ...row, outcome: 'acceptable' }
+    return { ...row, outcome: ruling.verdict === ruling.neighborSide ? 'agree' : 'wrong' }
+  })
+  const count = outcome => rows.filter(row => row.outcome === outcome).length
+  const scored = rows.filter(row => ['agree', 'acceptable', 'wrong'].includes(row.outcome))
+  const minority = scored.filter(row => row.minority)
+  return { rule: REVIEW_RULE, n: scored.length, wrong: count('wrong'), acceptable: count('acceptable'), match: count('match'),
+    skipped: count('skipped'), pending: count('pending'), minorityN: minority.length,
+    minorityWrong: minority.filter(row => row.outcome === 'wrong').length, rows }
+}
+
+// 7 天滚动合计（含本次）决定是否停用；--reenable：本次和滚动合计都达标时，把停用的近邻重新打开。
+export function rollingDecision(history, today) {
+  const rate = (n, wrong) => n ? (n - wrong) / n : null
+  const sum = history.reduce((acc, row) => ({ n: acc.n + row.n, wrong: acc.wrong + row.wrong,
+    minorityN: acc.minorityN + row.minorityN, minorityWrong: acc.minorityWrong + row.minorityWrong }),
+  { n: 0, wrong: 0, minorityN: 0, minorityWrong: 0 })
+  const agreement = rate(sum.n, sum.wrong)
+  const minorityAgreement = rate(sum.minorityN, sum.minorityWrong)
+  const todayAgreement = rate(today.n, today.wrong)
+  const fail = (agreement !== null && agreement < REVIEW_MIN_AGREEMENT)
+    || (sum.minorityN >= 10 && minorityAgreement < REVIEW_MIN_MINORITY_AGREEMENT)
+  const collapse = todayAgreement !== null && todayAgreement < REVIEW_DAILY_FLOOR
+  return { window: sum, agreement, minorityAgreement, todayAgreement, stop: fail || collapse, collapse }
+}
+
+function reviewSettle(dir, { reenable = false } = {}) {
+  const key = readLines(path.join(dir, 'review-key.ndjson'))
+  const answers = new Map(readLines(path.join(dir, 'answers.ndjson')).map(answer => [answer.idx, answer.pick]))
+  const sides = new Map(readLines(path.join(dir, 'adjudicate-key.ndjson')).map(row => [row.idx, row.neighborSide]))
+  const adjudications = new Map(readLines(path.join(dir, 'adjudicate-answers.ndjson'))
+    .map(row => [row.idx, { verdict: row.verdict, neighborSide: sides.get(row.idx) }]))
+  const { rows, ...verdict } = reviewVerdict(key, answers, adjudications)
+  if (verdict.pending) throw new Error(`还有 ${verdict.pending} 处不一致没裁决（${path.join(dir, 'adjudicate.ndjson')}）`)
+  const now = new Date().toISOString()
+  const since = new Date(Date.now() - REVIEW_WINDOW_DAYS * 86400_000).toISOString()
+  const history = readLines(path.join(LIBRARY, 'review-results.ndjson')).filter(row => row.rule === REVIEW_RULE && row.at >= since)
+  const decision = rollingDecision([...history, verdict], verdict)
+  appendFileSync(path.join(LIBRARY, 'review-ledger.ndjson'), rows.map(row => JSON.stringify({ at: now, anchor: row.anchor,
+    source: row.source, picked: row.senseId, reviewed: answers.get(row.idx) ?? null, outcome: row.outcome })).join('\n') + (rows.length ? '\n' : ''))
+  appendFileSync(path.join(LIBRARY, 'review-results.ndjson'), JSON.stringify({ at: now, ...verdict, decision }) + '\n')
+  const manifestPath = path.join(LIBRARY, 'manifest.json')
+  const manifest = readJson(manifestPath)
+  if (decision.stop && !manifest.disabled) {
+    manifest.disabled = true
+    manifest.disabledReason = `${REVIEW_RULE}：7 天合计一致率 ${decision.agreement}，少数义项 ${decision.minorityAgreement}，当日 ${decision.todayAgreement}（${now}）`
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+    say(`近邻已停用：${manifest.disabledReason}。请告诉规划线程「规划并验收獭獭词典联动」。`)
+  } else if (reenable && manifest.disabled && !decision.stop
+    && (verdict.n - verdict.wrong) / verdict.n >= REVIEW_MIN_AGREEMENT
+    && (verdict.minorityN < 10 || (verdict.minorityN - verdict.minorityWrong) / verdict.minorityN >= REVIEW_MIN_MINORITY_AGREEMENT)) {
+    manifest.disabled = false
+    manifest.enabledReason = `${REVIEW_RULE} 补抽 ${verdict.n} 处，错 ${verdict.wrong}，少数义项 ${verdict.minorityN} 处错 ${verdict.minorityWrong}（${now}）`
+    delete manifest.disabledReason
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+    say(`近邻已重新启用：${manifest.enabledReason}`)
+  }
+  console.log(JSON.stringify({ ...verdict, decision, disabled: manifest.disabled }, null, 2))
   return verdict
 }
 
@@ -283,11 +363,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     run: () => run(target, { work: option(args, '--work'), dryRun }),
     apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)), dryRun }),
-    review: () => review({ count: Number(option(args, '--count', 50)) }),
+    review: () => review({ count: Number(option(args, '--count', 50)), minority: Number(option(args, '--minority', 0)),
+      since: option(args, '--since', null) }),
     'review-apply': () => reviewApply(target),
+    'review-settle': () => reviewSettle(target, { reenable: args.includes('--reenable') }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] | review [--count 50] | review-apply <work>（可加 --dry-run 不写回）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable]（可加 --dry-run 不写回）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
