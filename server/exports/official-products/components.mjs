@@ -75,7 +75,7 @@ export const officialComponents = [
   { name: 'HvAnswers', role: '答案页：左题号块，右答案、回查位置和一句理由', classes: ['hv-answers', 'hv-answer', 'hv-answer-body', 'hv-answer-head', 'hv-answer-word', 'hv-answer-ref', 'hv-answer-reason'] },
   // ---- 獭石讲义 v2（规划线程 12-11《獭石讲义 v2 改版说明》）：构件各有形状、两种声音、雾薄荷色板 ----
   { name: 'H2Page', role: '讲义 v2 页面：A4、版心 170 × 250.3 mm；三条流（讲解、练习、答案）由页面脚本分页，单元不跨页',
-    classes: ['h2', 'h2--large', 'h2--mist', 'h2--reference', 'h2--student', 'h2--teacher', 'h2-flows', 'h2-flow', 'h2-flow-units', 'h2-pages', 'h2-page', 'h2-page--study', 'h2-page--practice', 'h2-page--answers',
+    classes: ['h2', 'h2--large', 'h2--gb12', 'h2--mist', 'h2--reference', 'h2--student', 'h2--teacher', 'h2-flows', 'h2-flow', 'h2-flow-units', 'h2-pages', 'h2-page', 'h2-page--study', 'h2-page--practice', 'h2-page--answers',
       'h2-body', 'h2-unit', 'h2-unit--first', 'h2-unit--freq', 'h2-unit--kbox', 'h2-unit--kboxcont', 'h2-unit--cut', 'h2-unit--example', 'h2-unit--contrast', 'h2-unit--star', 'h2-unit--group', 'h2-unit--q', 'h2-unit--tail', 'h2-unit--tail2', 'h2-unit--banner', 'h2-unit--ans'] },
   { name: 'H2Tab', role: '顶签：贴纸顶出血、左对齐版心左线，深色底白字，如「非谓语 · 讲解」；大字版并排多一枚「大字版 · 正文 16 磅」', classes: ['h2-tabs', 'h2-tab', 'h2-tab--extra'] },
   { name: 'H2Header', role: '页首：英文大写细体标题 + 中文副题 + 一句导语', classes: ['h2-header', 'h2-title', 'h2-title-en', 'h2-title-zh', 'h2-lead'] },

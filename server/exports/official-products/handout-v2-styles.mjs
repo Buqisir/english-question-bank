@@ -52,7 +52,11 @@ export const HANDOUT_V2_LARGE = Object.freeze({
   continuousContrastMin: 7,
 })
 
-export const HANDOUT_V2_PROFILES = Object.freeze({ standard: { ...HANDOUT_V2, profile: 'standard', minPt: 9 }, large: HANDOUT_V2_LARGE })
+// 12pt 试排档（规划线程 12-11：核 GB 40070-2021 用，据报道高中教科书正文 ≥ 12pt、行空 ≥ 3.0 mm）：
+// 构件和标准版相同（两栏不改），编者正文 12pt / 8 格，英文语料和题干 12.5pt / 8 格，小字仍 9pt（多行的行距 7 格，行空 3.6 mm），标题不变。只出 PDF 和总览，不加新门禁。
+export const HANDOUT_V2_GB12 = Object.freeze({ ...HANDOUT_V2, profile: 'gb12', minPt: 9, sizesPt: [9, 9.5, 12, 12.5, 14, 22] })
+
+export const HANDOUT_V2_PROFILES = Object.freeze({ standard: { ...HANDOUT_V2, profile: 'standard', minPt: 9 }, large: HANDOUT_V2_LARGE, gb12: HANDOUT_V2_GB12 })
 
 const SANS_FACES = [['400', 'SourceHanSansCN-Regular.otf'], ['500', 'SourceHanSansCN-Medium.otf'], ['700', 'SourceHanSansCN-Bold.otf']]
 
@@ -469,7 +473,7 @@ b, strong { font-weight: 700; }
   .h2-unit--tail { margin-top: 24px; }
   .h2-entry-snip, .h2-src { white-space: normal; }
 }
-${profile === 'large' ? LARGE_CSS : ''}
+${profile === 'large' ? LARGE_CSS : ''}${profile === 'gb12' ? GB12_CSS : ''}
 `
 }
 
@@ -617,4 +621,31 @@ html.h2--large { font: 400 16pt/24.75pt var(--zh); }
 /* 段内小标、答案词、答案和解析不撑高行（大字版的 font 简写会重设行高，这里放最后再压一次） */
 .h2--large .h2-ana-tag { display: inline; line-height: 0; }
 .h2--large .h2-exp .h2-ana-word, .h2--large .h2-ans-key, .h2--large .h2-ans-exp { line-height: 0; }
+`
+
+// ---- 12pt 试排档覆盖层：只换字号和行高，构件、间距、栏宽都同标准版 ----
+const GB12_CSS = `
+/* ===== 12pt 试排档 ===== */
+html.h2--gb12 { font: 400 12pt/22pt var(--zh); }
+.h2--gb12 .h2-lead { font: 500 12pt/22pt var(--zh); }
+.h2--gb12 .h2-freq-table tbody td { font: 400 12pt/22pt var(--zh); }
+.h2--gb12 .h2-freq-table tbody th { font: 700 12.5pt/22pt var(--corpus); }
+.h2--gb12 .h2-entry-skel { font: 500 12pt/22pt var(--zh); }
+.h2--gb12 .h2-entry-snip { font: 400 12.5pt/22pt var(--corpus); }
+.h2--gb12 .h2-example-no { font: 700 12pt/22pt var(--zh); }
+.h2--gb12 .h2-example-stem, .h2--gb12 .h2-ccard-stem { font: 400 12.5pt/22pt var(--corpus); }
+.h2--gb12 .h2-exp .h2-ana-word { font-size: 12.5pt; }
+.h2--gb12 .h2-star-title, .h2--gb12 .h2-step-head { font: 700 12pt/22pt var(--zh); }
+.h2--gb12 .h2-step-rule { font: 400 12pt/22pt var(--zh); }
+.h2--gb12 .h2-step-no { font-size: 12.5pt; }
+.h2--gb12 .h2-gpill { font: 700 12pt/22pt var(--zh); }
+.h2--gb12 .h2-qno { font: 700 12.5pt/22pt var(--zh); }
+.h2--gb12 .h2-qstem { font: 400 12.5pt/22pt var(--corpus); }
+.h2--gb12 .h2-score, .h2--gb12 .h2-recall-title { font-size: 12pt; line-height: 22pt; }
+.h2--gb12 .h2-ans-banner { font: 700 12pt/22pt var(--zh); }
+.h2--gb12 .h2-ans-no { font: 700 12.5pt/22pt var(--zh); }
+.h2--gb12 .h2-ans-key { font-size: 12.5pt; }
+.h2--gb12 .h2-ans-exp { font-size: 12pt; }
+/* 小字仍 9pt；会折行的（图注、统计范围、版本行）行距 7 格，行空 10.25pt = 3.6 mm */
+.h2--gb12 .h2-caption, .h2--gb12 .h2-freq-caption, .h2--gb12 .h2-colophon { line-height: 19.25pt; }
 `

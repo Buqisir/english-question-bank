@@ -2,7 +2,8 @@
 // 獭石讲义 v2 学生版样张：按规划线程 12-11《獭石讲义 v2 改版说明》排非谓语讲义。
 // 出 PDF、每页总览、灰度总览、手机截图、report.json；加 --compare 另出配色对照图（讲解第 2 页：雾薄荷版 / Owner 参考件原色板）。只读仓库测试样卷。
 // 门禁：v2 规格的硬规则 + 构件双向登记；任何一条不过退出码为 1。
-// 用法：scripts/official-products/fetch-sans-font.sh && node scripts/official-products/build-handout-v2.mjs [输出目录] [--profile large]
+// 用法：scripts/official-products/fetch-sans-font.sh && node scripts/official-products/build-handout-v2.mjs [输出目录] [--profile large|gb12]
+// --profile gb12：正文 12pt 试排档（核 GB 40070-2021），构件同标准版，只出 PDF、总览、report.json。
 // --profile large：大字版（规划线程 12-11《獭石讲义大字版排版说明》）。先排标准版记下每个单元的页码和内容，再排大字版；
 // 门禁 = 标准版 15 条换大字参数 + L1–L10；出 PDF、总览、灰度、report.json，不出手机图。
 import { execFileSync } from 'node:child_process'
@@ -23,7 +24,7 @@ const profile = profileAt < 0 ? 'standard' : (args[profileAt].split('=')[1] || a
 if (!HANDOUT_V2_PROFILES[profile]) throw new Error(`没有这套尺寸：${profile}`)
 const large = profile === 'large'
 const HANDOUT_V2 = HANDOUT_V2_PROFILES[profile]
-const prefix = large ? 'handout-v2-large' : 'handout-v2'
+const prefix = profile === 'standard' ? 'handout-v2' : `handout-v2-${profile}`
 const out = path.resolve(args.find((a, i) => !a.startsWith('--') && !(profileAt >= 0 && i === profileAt + 1 && !args[profileAt].includes('='))) || path.join(root, `tmp/official-products/${prefix}`))
 mkdirSync(path.join(out, 'html'), { recursive: true })
 const fontBase = pathToFileURL(path.join(root, 'app/public/fonts/paper')).href + '/'
@@ -360,7 +361,7 @@ try {
     if (name === 'student') {
       execFileSync('pdftoppm', ['-r', '60', '-png', pdfFile, path.join(tmp, 'p')])
       const pngs = readdirSync(tmp).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(tmp, f))
-      const cols = large ? 5 : 4
+      const cols = profile === 'standard' ? 4 : 5
       execFileSync('montage', [...pngs, '-tile', `${Math.min(pngs.length, cols)}x`, '-geometry', '+12+12', '-background', '#d9d9d2', '-bordercolor', '#b8b8b0', '-border', '1', path.join(out, `${prefix}-student-overview.png`)])
       execFileSync('montage', [...pngs, '-tile', `${Math.min(pngs.length, cols)}x`, '-geometry', '+12+12', '-background', '#ffffff', '-bordercolor', '#999999', '-border', '1', path.join(tmp, 'all.png')])
       execFileSync('magick', [path.join(tmp, 'all.png'), '-colorspace', 'Gray', path.join(out, `${prefix}-student-grayscale.png`)])
@@ -373,7 +374,7 @@ try {
   for (const n of Object.keys(docs)) rmSync(path.join(out, `.front-${n}.png`), { force: true })
 
   // 手机：学生版，每条流的开头各截一张，外加讲解中段（大字版不出：手机看屏幕版）
-  if (large) report.phone = null
+  if (profile !== 'standard') report.phone = null
   else {
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
   const screen = await phone.newPage()
@@ -416,7 +417,7 @@ const rules = {
   '16 同一段里行距相等': e.fails.leading,
   ...(large ? {} : { '17 空格和括号提示词不拆行': e.fails.unsplit }),
   '14 易错提醒 ≤ 3、对比卡 ≤ 2': [...(e.totals.cautions > 3 ? [`易错提醒 ${e.totals.cautions} 条`] : []), ...(e.totals.contrasts > 2 ? [`对比卡 ${e.totals.contrasts} 组`] : [])],
-  '15 手机不横向溢出': large ? [] : report.phone.width > 390 ? [`页面宽 ${report.phone.width}px`] : [],
+  '15 手机不横向溢出': profile !== 'standard' ? [] : report.phone.width > 390 ? [`页面宽 ${report.phone.width}px`] : [],
   字体: e.fonts.filter(([, ok]) => !ok).map(([f]) => `没加载 ${f}`),
 }
 if (large) {

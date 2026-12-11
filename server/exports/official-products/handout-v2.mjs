@@ -296,9 +296,9 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
   return {
     cautionCount,
     html: `<!DOCTYPE html>
-<html lang="zh-CN" class="h2 h2--${edition} h2--${palette}${large ? ' h2--large' : ''}">
+<html lang="zh-CN" class="h2 h2--${edition} h2--${palette}${profile !== 'standard' ? ` h2--${profile}` : ''}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(`${recipe.topic} 讲义 v2 ${edition === 'teacher' ? '老师版' : '学生版'}${large ? ' 大字版' : ''}`)}</title>
+<title>${escapeHtml(`${recipe.topic} 讲义 v2 ${edition === 'teacher' ? '老师版' : '学生版'}${large ? ' 大字版' : profile === 'gb12' ? ' 12pt 试排' : ''}`)}</title>
 <style>${handoutV2Styles({ fontBase, sansBase, interBase, palette, profile })}</style></head>
 <body><div class="h2-flows">${flows.join('')}</div><main class="h2-pages"></main>${PAGINATE_SCRIPT}</body></html>`,
   }
