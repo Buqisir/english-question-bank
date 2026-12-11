@@ -27,9 +27,19 @@ function paperVisibility(context) {
   const reader = (context.unitPackPublicationReader ?? requestPublicationReader)()
   const memo = new Map()
   return paperId => {
-    if (!reader) return true
+    // 拿不到读者（不在请求里）就一律当看不到：出错时拦下，不放行。
+    if (!reader) return false
     if (!memo.has(paperId)) memo.set(paperId, Boolean(reader.assetPublication(paperId)))
     return memo.get(paperId)
+  }
+}
+
+/** 路径里的单元名；解不开的（%E0 之类）当没有这个单元。 */
+function unitKeyOf(match) {
+  try {
+    return decodeURIComponent(match[1])
+  } catch {
+    throw new UnitPackError('这个单元暂时打不开。', 404, 'UNIT_PACK_NOT_FOUND')
   }
 }
 
@@ -72,7 +82,7 @@ function catalog({ response, context, url }) {
 function unitPack({ response, context, url, match }) {
   response.setHeader('cache-control', 'private, no-store')
   try {
-    const pack = readVisibleUnitPack(context, decodeURIComponent(match[1]), editionOf(url))
+    const pack = readVisibleUnitPack(context, unitKeyOf(match), editionOf(url))
     if (!pack) throw new UnitPackError('这个单元暂时打不开。', 404, 'UNIT_PACK_NOT_FOUND')
     context.sendJson(response, 200, { apiVersion: UNIT_PACK_API_VERSION, pack })
   } catch (error) {
@@ -89,11 +99,13 @@ async function upload({ request, response, context, url, match }) {
   try {
     body = await context.readJsonBody(request, { maxBytes: UNIT_PACK_MAX_BYTES })
   } catch (error) {
-    context.sendJson(response, 400, { error: error.message || '请求不对' })
+    // 超过 2 MB 回 413，JSON 不对回 400（读请求体的错误不带状态，按信息分）。
+    const status = /too large/i.test(String(error?.message)) ? 413 : 400
+    context.sendJson(response, status, { error: error.message || '请求不对' })
     return
   }
   try {
-    const result = storeOf(context).write(editionOf(url), decodeURIComponent(match[1]), body)
+    const result = storeOf(context).write(editionOf(url), unitKeyOf(match), body)
     context.sendJson(response, 200, { ok: true, ...result })
   } catch (error) {
     fail(context, response, error)

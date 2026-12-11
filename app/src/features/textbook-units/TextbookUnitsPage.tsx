@@ -12,7 +12,7 @@
  * 只用现有共享组件：Surface、Row、ChipToggle、Chip、FrequencyBadge、SourceLine、Button、TextField、Notice、EmptyState。
  */
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Pause, Play } from '../../icons'
+import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from '../../icons'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { EmptyState } from '../../shared-ui/EmptyState'
@@ -27,7 +27,8 @@ import {
   checkGrammarItem, fetchUnitCatalog, fetchUnitGrammarItems, fetchUnitPack,
   type GrammarItem, type PackSentence, type PackTopicPick, type PackWord, type UnitCatalogEntry, type UnitPack,
 } from './api'
-import { exerciseSentence, groupHref, groupLabel, matchesAnswer, notedText, sentenceHref, sentencePieces, sourceLabel } from './sentence'
+import { groupHref, groupLabel, matchesAnswer, notedText, sentenceHref, sentencePieces, sourceLabel, wordGloss as gloss } from './sentence'
+import { resolvePracticeEntry, selectPracticeEntries, type PracticeType, type ResolvedPracticeEntry } from '../../../../shared/unit-pack/practice.mjs'
 import { listeningItemKey, useSentencePlayer } from './useSentencePlayer'
 import './textbookUnits.css'
 
@@ -111,7 +112,7 @@ function Catalog({ units, onNavigate }: { units: UnitCatalogEntry[]; onNavigate:
               <Row key={unit.unitKey} padding="home" className="textbook-unit-row"
                 action={{ kind: 'link', label: `${unit.unit} ${unit.title}`, href: unitHref(unit.unitKey), onNavigate: () => onNavigate(unit.unitKey) }}>
                 <span className="textbook-unit-name">
-                  {unit.unit.toLowerCase() !== unit.title.toLowerCase() && <span className="textbook-unit-no">{unit.unit}</span>}
+                  <span className="textbook-unit-no">{unit.unit.toLowerCase() !== unit.title.toLowerCase() ? unit.unit : ''}</span>
                   <span lang="en">{unit.title}</span>
                 </span>
                 {unit.structure && <span className="textbook-unit-structure" lang="en">{unit.structure}</span>}
@@ -169,7 +170,7 @@ function UnitView({ unitKey, catalog, onNavigate }: { unitKey: string; catalog: 
               </div>
               <section className="textbook-part" aria-label={PART_LABELS[part]}>
                 {part === 'words' && <WordsPart words={pack.words} />}
-                {part === 'practice' && <PracticePart words={pack.words} />}
+                {part === 'practice' && <PracticePart pack={pack} />}
                 {part === 'listening' && <ListeningPart pack={pack} />}
                 {part === 'grammar' && <GrammarPart pack={pack} />}
                 {part === 'topics' && <TopicsPart pack={pack} />}
@@ -208,7 +209,7 @@ function WordsPart({ words }: { words: PackWord[] }) {
               action={{ kind: 'button', label: `${word.headword}，${expanded ? '收起' : '看语境句'}`, expanded, controls: panelId, onClick: () => setOpen(expanded ? null : word.key) }}>
               <span className="textbook-word-head">
                 <span className="textbook-word-text" lang="en">{word.headword}</span>
-                {word.textbookGloss && <span className="textbook-word-gloss">{word.textbookGloss}</span>}
+                {gloss(word) && <span className="textbook-word-gloss">{gloss(word)}</span>}
               </span>
               <span className="textbook-word-meta">
                 {polysemous && <Chip>熟词多义</Chip>}
@@ -266,53 +267,61 @@ function ContextLine({ sentence }: { sentence: PackSentence }) {
 
 /* ── 练一练 ───────────────────────────────────────── */
 
-type Drill = 'blank' | 'form' | 'zh'
-const DRILL_LABELS: Record<Drill, string> = { blank: '原句挖空', form: '给原形填形式', zh: '给中文写英文' }
-const DRILL_PAGE = 20
+const DRILL_LABELS: Record<PracticeType, string> = { blank: '原句挖空', form: '给原形填形式', zh: '给中文写英文' }
+const DRILL_GROUP = 10
 
-type DrillItem = { key: string; word: PackWord; sentence: PackSentence; answer: string; blank: string; zh?: string }
-
-function drillItems(words: PackWord[], drill: Drill): DrillItem[] {
-  const items: DrillItem[] = []
-  for (const word of words) {
-    for (const item of word.exercises[drill] ?? []) {
-      const sentence = exerciseSentence(word, item)
-      if (!sentence?.target) continue
-      const firstLetters = 'firstLetters' in item && item.firstLetters ? item.firstLetters : null
-      const first = firstLetters ?? ('firstLetter' in item && item.firstLetter ? item.firstLetter : item.answer.slice(0, 1))
-      const blank = drill === 'form' && 'base' in item ? `______ (${item.base})` : `${first}______`
-      items.push({ key: `${word.key}|${drill}|${item.sid}|${items.length}`, word, sentence, answer: item.answer, blank, zh: drill === 'zh' && 'zh' in item ? item.zh : undefined })
-    }
-  }
-  return items
+/** 挖空处写什么：挖空给首字母（短语每个词一个），变形在空后括号给原形，中译同挖空。 */
+function blankText(entry: ResolvedPracticeEntry) {
+  if (entry.type === 'form') return `______ (${entry.base ?? ''})`
+  return entry.firstLetters.map(letter => `${letter}______`).join(' ')
 }
 
-function PracticePart({ words }: { words: PackWord[] }) {
-  const [drill, setDrill] = useState<Drill>('blank')
-  const [shown, setShown] = useState(DRILL_PAGE)
-  const all = useMemo(() => ({ blank: drillItems(words, 'blank'), form: drillItems(words, 'form'), zh: drillItems(words, 'zh') }), [words])
-  const items = all[drill]
+/**
+ * 一组题：和一键出纸同一个选题函数（shared/unit-pack/practice.mjs）。每个词条组先出一道（短语和中心词算一组），
+ * 「换一组」时排除已经出过的句子；都出过一遍了就从头再来。
+ */
+function drillGroup(pack: UnitPack, type: PracticeType, shown: Set<string>): ResolvedPracticeEntry[] {
+  let { entries } = selectPracticeEntries(pack, { counts: { [type]: DRILL_GROUP }, onePage: false, exclude: shown })
+  if (!entries.length && shown.size) {
+    shown.clear()
+    entries = selectPracticeEntries(pack, { counts: { [type]: DRILL_GROUP }, onePage: false }).entries
+  }
+  return entries.map(entry => resolvePracticeEntry(pack, entry)).filter((entry): entry is ResolvedPracticeEntry => Boolean(entry))
+}
+
+function PracticePart({ pack }: { pack: UnitPack }) {
+  const [drill, setDrill] = useState<PracticeType>('blank')
+  const [round, setRound] = useState(0)
+  const [shown] = useState(() => ({ blank: new Set<string>(), form: new Set<string>(), zh: new Set<string>() }))
+  // 一组定下来以后不随重画变；换练法或点「换一组」才重选（round 变）。
+  const items = useMemo(() => {
+    const group = drillGroup(pack, drill, shown[drill])
+    for (const entry of group) shown[drill].add(entry.sid)
+    return group
+    // round 只用来触发重选。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pack, drill, round, shown])
   return (
     <div className="textbook-practice">
       <div className="textbook-drills" role="group" aria-label="练法">
-        {(Object.keys(DRILL_LABELS) as Drill[]).map(value => (
-          <ChipToggle key={value} pressed={drill === value} onClick={() => { setDrill(value); setShown(DRILL_PAGE) }}>
-            {DRILL_LABELS[value]} {all[value].length}
+        {(Object.keys(DRILL_LABELS) as PracticeType[]).map(value => (
+          <ChipToggle key={value} pressed={drill === value} onClick={() => { if (value !== drill) setDrill(value) }}>
+            {DRILL_LABELS[value]}
           </ChipToggle>
         ))}
       </div>
       {items.length === 0 && <p className="textbook-muted">这个单元暂时没有这种题。</p>}
       {items.length > 0 && (
-        <ol className="textbook-drill-list">
-          {items.slice(0, shown).map(item => <DrillCard key={item.key} item={item} />)}
+        <ol className="textbook-drill-list" key={`${drill}-${round}`}>
+          {items.map(item => <DrillCard key={`${item.type}|${item.sid}`} item={item} />)}
         </ol>
       )}
-      {items.length > shown && <Button size="sm" onClick={() => setShown(value => value + DRILL_PAGE)}>再看 {Math.min(DRILL_PAGE, items.length - shown)} 道</Button>}
+      {items.length > 0 && <Button size="sm" icon={<RotateCcw size={16} />} onClick={() => setRound(value => value + 1)}>换一组</Button>}
     </div>
   )
 }
 
-function SentenceWithBlank({ sentence, blank }: { sentence: PackSentence; blank: string }) {
+function SentenceWithBlank({ sentence, blank }: { sentence: ResolvedPracticeEntry; blank: string }) {
   return (
     <span lang="en">
       {sentencePieces(sentence, blank).map((piece, index) => piece.kind === 'blank'
@@ -325,41 +334,49 @@ function SentenceWithBlank({ sentence, blank }: { sentence: PackSentence; blank:
 
 type Checked = { correct: boolean; answer: string }
 
-/** 作答框：「对答案」判对错并给答案；「看答案」不判，直接给答案。 */
+/**
+ * 作答框：「对答案」只说对不对，错了留着输入让学生再试，不亮答案；答案只在点「看答案」后出现。
+ * 判对忽略首尾空格和大小写。
+ */
 function AnswerField({ label, onCheck }: { label: string; onCheck: (value: string) => Promise<Checked> | Checked }) {
   const [value, setValue] = useState('')
-  const [result, setResult] = useState<(Checked & { judged: boolean }) | null>(null)
+  const [verdict, setVerdict] = useState<boolean | null>(null)
+  const [answer, setAnswer] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  async function run(judged: boolean) {
-    if (busy || (judged && !value.trim())) return
+  async function run(reveal: boolean) {
+    if (busy || (!reveal && !value.trim())) return
     setBusy(true)
     setFailed(false)
-    try { setResult({ ...(await onCheck(value)), judged }) } catch { setFailed(true) } finally { setBusy(false) }
+    try {
+      const result = await onCheck(value)
+      if (reveal) setAnswer(result.answer)
+      else setVerdict(result.correct)
+    } catch { setFailed(true) } finally { setBusy(false) }
   }
-  const verdict = result?.judged ? (result.correct ? '对了。' : '再想想。') : ''
   return (
     <div className="textbook-answer">
-      <form className="textbook-answer-form" onSubmit={event => { event.preventDefault(); void run(true) }}>
+      <form className="textbook-answer-form" onSubmit={event => { event.preventDefault(); void run(false) }}>
         <TextField size="sm" label={label} hideLabel value={value} autoCapitalize="off" autoCorrect="off" spellCheck={false}
-          onChange={event => { setValue(event.target.value); setResult(null) }} />
+          onChange={event => { setValue(event.target.value); setVerdict(null) }} />
         <Button size="sm" type="submit" busy={busy}>对答案</Button>
-        {!result && <Button size="sm" tone="subtle" onClick={() => void run(false)}>看答案</Button>}
+        {answer === null && <Button size="sm" tone="subtle" onClick={() => void run(true)}>看答案</Button>}
       </form>
-      <p className="textbook-answer-result" role="status" data-correct={result?.judged ? String(result.correct) : undefined}>
-        {failed ? '答案没取到，稍后再试。' : result ? <>{verdict}答案：<span lang="en">{result.answer}</span></> : ''}
+      <p className="textbook-answer-result" role="status" data-correct={verdict === null ? undefined : String(verdict)}>
+        {failed ? '答案没取到，稍后再试。' : verdict === true ? '对了。' : verdict === false ? '再想想。' : ''}
+        {answer !== null && <>{verdict === null ? '' : ' '}答案：<span lang="en">{answer}</span></>}
       </p>
     </div>
   )
 }
 
-function DrillCard({ item }: { item: DrillItem }) {
+function DrillCard({ item }: { item: ResolvedPracticeEntry }) {
   return (
     <li className="textbook-drill">
       {item.zh && <p className="textbook-drill-zh">{item.zh}</p>}
-      <p className="textbook-drill-stem"><SentenceWithBlank sentence={item.sentence} blank={item.blank} /></p>
-      <p className="textbook-drill-source textbook-muted">{sourceLabel(item.sentence.source)}{item.sentence.level === 'adapted' ? ' · 改编' : ''}</p>
-      <AnswerField label={`${item.word.headword} 这题的答案`}
+      <p className="textbook-drill-stem"><SentenceWithBlank sentence={item} blank={blankText(item)} /></p>
+      <p className="textbook-drill-source textbook-muted">{item.sourceTitle}{item.adapted ? ' · 改编' : ''}</p>
+      <AnswerField label={`${item.headword} 这题的答案`}
         onCheck={value => ({ correct: matchesAnswer(value, item.answer), answer: item.answer })} />
     </li>
   )
