@@ -11,7 +11,9 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: var(--eqb-space-5);
+  /* --eqb-toast-clearance：页面底部有常驻条（草稿卷视图条、手机底栏）时，由页面在 :root 上设它的高度加间距，
+     提示抬到条上面，不压住它（BUB-467）。没设就是 0。 */
+  bottom: calc(var(--eqb-space-5) + var(--eqb-toast-clearance, 0px));
   z-index: 32;
   display: grid;
   justify-items: center;

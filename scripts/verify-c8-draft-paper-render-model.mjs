@@ -349,7 +349,7 @@ assert('page-break suggestions no longer render as a 建议前置分页 button (
 assert('structure rows carry no crossing tag; rows end with a page range instead', !workbench.includes('crossingTags') && !rail.includes('draft-paper-rail-tag') && rail.includes('draft-toc-pages'))
 assert('the preview iframe HTML itself still carries no suggestion markup (draftPaperPreviewHtml.ts stays presentational-only)', !previewHtml.includes('break-hint') && !previewHtml.includes('draft-group-suggestion'))
 assert('workbench no longer owns outline rendering details', !workbench.includes('compactSource(item)') && !workbench.includes('draft-outline-panel'))
-assert('workbench exposes PDF download', workbench.includes("label: '下载学生卷'") && workbench.includes('先加题组，才能下载 PDF'))
+assert('workbench exposes PDF download', workbench.includes("label: '下载学生卷'") && workbench.includes("title={draftPaper.items.length === 0 ? '先加题组，才能下载 PDF'"))
 assert('workbench prints through PDF only', !workbench.includes('浏览器打印') && !workbench.includes('browserPrint') && !workbench.includes('printWindow'))
 // draft-paper-v2 step 1: the 「PDF 版本」 dropdown is gone; the export menu
 // offers only 学生卷 and 答案, each with download, save-as and My Space.

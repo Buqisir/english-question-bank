@@ -104,7 +104,9 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
   }
   // BUB-376 第 4 步：左栏原生拖放（handleDrop）退役，目录里的拖动 / Alt+↑↓ 走 moveItemToIndex。
   for (const name of ['moveItem', 'moveItemToIndex']) {
-    assert(`${name} sends its intent to the serial order queue`, /queueOrder\(/.test(fnBody(name)))
+    // BUB-467：移动都经 commitOrder（记一步撤销 + 乐观顺序），由它交给串行排序队列。
+    const body = fnBody(name)
+    assert(`${name} sends its intent to the serial order queue`, /queueOrder\(/.test(body) || (/commitOrder\(/.test(body) && /queueOrder\(/.test(fnBody('commitOrder'))))
   }
   assert('the order queue clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('queueOrder')))
   assert('the edit entry clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('beginDraftEdit')))
