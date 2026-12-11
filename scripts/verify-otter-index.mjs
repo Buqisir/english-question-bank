@@ -405,7 +405,7 @@ try {
   assert(!migrated.indexedPapers().has('paper-gaokao-2025-moved'), 'a paper that changed under the matcher is not written')
   const slicedOk = await indexPaperSliced(migrated, paperFor('paper-gaokao-2025-moved'), { ...options, pause: () => Promise.resolve(), sliceMs: 0 })
   assert.equal(slicedOk.paperId, 'paper-gaokao-2025-moved')
-  assert.equal(JSON.stringify(migrated.listPaperOccurrences('paper-gaokao-2025-moved').rows.length > 0), 'true')
+  assert(migrated.listPaperOccurrences('paper-gaokao-2025-moved').rows.length > 0)
   migrated.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
 
