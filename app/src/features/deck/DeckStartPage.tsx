@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
+import { Toast } from '../../shared-ui/Toast.tsx'
 import { deckPageKindOptions } from '../../../../shared/deck/generate.mjs'
 import type { DeckPageKind } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
@@ -17,6 +18,7 @@ export type DeckStartPageProps = {
 export function DeckStartPage({ source, onGenerate, onBlank }: DeckStartPageProps) {
   const options = useMemo(() => deckPageKindOptions(source, { measure: deckMeasure(), qrImage: knownDeckQrImage(source) }), [source])
   const [generating, setGenerating] = useState(false)
+  const [failed, setFailed] = useState(0)
   const [selected, setSelected] = useState<ReadonlySet<DeckPageKind>>(
     () => new Set(options.filter(option => option.defaultSelected).map(option => option.kind)),
   )
@@ -61,12 +63,13 @@ export function DeckStartPage({ source, onGenerate, onBlank }: DeckStartPageProp
       <div className="deck-start-actions">
         <Button tone="primary" size="lg" disabled={pageCount === 0} busy={generating} onClick={() => {
           setGenerating(true)
-          onGenerate(chosen.map(option => option.kind)).catch(() => setGenerating(false))
+          onGenerate(chosen.map(option => option.kind)).catch(() => { setGenerating(false); setFailed(count => count + 1) })
         }}>
           {`生成 ${pageCount} 页课件`}
         </Button>
         <Button tone="quiet" size="lg" onClick={onBlank}>从空白开始</Button>
       </div>
+      <Toast message={failed ? '没生成出来，再试一次' : null} token={failed} kind="error" duration={6000} onClose={() => setFailed(0)} />
     </div>
   )
 }

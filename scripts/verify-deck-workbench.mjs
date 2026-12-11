@@ -151,6 +151,16 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await until(async () => (await title.innerText()).includes('ZZQ'))
     check(`${label}：撤销（Ctrl+Z）、重做（顶栏）`, undone === original && (await title.innerText()).includes('ZZQ'), `${undone} / ${await title.innerText()}`)
 
+    // 窗口变窄（缩放、半屏）再变回来：预览和重新挂载的课件台都是改过的版本，不回到旧稿。
+    await page.setViewportSize({ width: 800, height: 900 })
+    await page.locator('.deck-preview-page').first().waitFor()
+    await until(async () => (await page.locator('.deck-preview').innerText()).includes('ZZQ'))
+    const narrowText = await page.locator('.deck-preview').innerText()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await title.waitFor()
+    await until(async () => (await title.innerText()).includes('ZZQ'))
+    check(`${label}：窗口变窄再变宽，改过的字还在`, narrowText.includes('ZZQ') && (await title.innerText()).includes('ZZQ'), await title.innerText())
+
     // 答案：默认藏起，按「显示答案」出来。
     const questionIndex = await thumbs.evaluateAll(items => items.findIndex(item => /每题一页/u.test(item.getAttribute('aria-label') ?? '')))
     await thumbs.nth(questionIndex).click()
