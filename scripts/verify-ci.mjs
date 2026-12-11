@@ -301,7 +301,7 @@ const registry = {
   'scripts/verify-vocabulary-notebook.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-precision.mjs',
-  'shared/listening-sentences/lineWraps.test.mjs',
+  'scripts/verify-listening-line-wraps.mjs',
   'scripts/verify-listening-share-page.mjs',
   'scripts/verify-material-practice-machine.mjs',
   'scripts/verify-listening-mistakes-route.mjs',
