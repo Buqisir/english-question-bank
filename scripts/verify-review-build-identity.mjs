@@ -156,5 +156,23 @@ try {
       assert.equal((await provider.fresh()).targetBuildId, before.targetBuildId)
     } finally { rmSync(linked) }
   })
+  // BUB-486: concurrent verifiers create and delete temp trees inside the repo. Node's recursive
+  // watch reports ENOENT when a new directory vanishes before it is watched; that used to fail the
+  // target for the rest of the process ("Target file watcher failed"). It must rewatch instead.
+  await check('directory churn under the release root does not fail the watched target', async () => {
+    const provider = reviewBuildIdentityProvider({ production: false })
+    await provider.ready()
+    const churn = path.join(release, '.scratch', 'watch-churn')
+    const until = Date.now() + 3000
+    for (let index = 0; Date.now() < until; index += 1) {
+      const leaf = path.join(churn, `d${index}`, 'a', 'b')
+      mkdirSync(leaf, { recursive: true })
+      writeFileSync(path.join(leaf, 'f'), 'x')
+      rmSync(churn, { recursive: true, force: true })
+      if (index % 50 === 0) await yieldFor(1)
+    }
+    await yieldFor(200)
+    assert.ok((await provider.ready()).targetBuildId)
+  })
   assert.equal(failures, 0, `${failures} identity regression(s)`)
 } finally { rmSync(directory, { recursive: true, force: true }) }

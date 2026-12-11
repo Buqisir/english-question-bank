@@ -303,18 +303,42 @@ export function reviewBuildIdentityProvider(options = {}) {
   if (!production) {
     // Watching metadata is cheap; traversal, parsing and hashing stay off-thread.
     // Include the conservative union and actual graph edges outside that union.
-    const watcher = watch(releaseRoot, { recursive: true, persistent: false }, (_event, filename) => {
+    const onChange = (_event, filename) => {
       const name = String(filename || '').split(path.sep).join('/')
       if (!name || (!excluded(name) && (paths.has(name) || [...paths].some(file => file.startsWith(`${name}/`))
         || coveredDirectories.some(directory => name === directory || name.startsWith(`${directory}/`))))) {
         invalidate()
         void initialize()
       }
-    })
-    watcher.on('error', () => {
-      invalidate()
-      watchFailure = failure = invalid('Target file watcher failed')
-    })
+    }
+    // BUB-486: Node's recursive watch on Linux lists a new directory and then watches it; when
+    // another process removes that directory in between (concurrent verifiers creating and
+    // deleting temp trees under the repo), the watcher emits ENOENT and stops. Rewatch from the
+    // root and recompute instead of failing the target for the rest of the process: the new
+    // watcher is live before the recomputation reads any file, so no edit is missed. Repeated
+    // failures still fail closed. (Before: verify-agent-soft-publish / verify-scoped-publication
+    // died with "Target file watcher failed" whenever ship-main ran checks in parallel.)
+    const restarts = []
+    let watcher
+    const startWatcher = () => {
+      watcher = watch(releaseRoot, { recursive: true, persistent: false }, onChange)
+      watcher.on('error', error => {
+        watcher.close()
+        invalidate()
+        const now = Date.now()
+        while (restarts.length && now - restarts[0] > 60_000) restarts.shift()
+        if (error?.code === 'ENOENT' && restarts.length < 100) {
+          restarts.push(now)
+          try {
+            startWatcher()
+            void initialize()
+            return
+          } catch { /* fall through: fail closed */ }
+        }
+        watchFailure = failure = invalid('Target file watcher failed')
+      })
+    }
+    startWatcher()
   }
   const provider = () => {
     currentRuntime()
