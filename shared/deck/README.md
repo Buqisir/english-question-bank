@@ -8,7 +8,8 @@
 | 文件 | 内容 |
 | --- | --- |
 | `recipe.mjs` | 配方 v1 的常量、校验 `validateDeckRecipe`、元素 id 规则、答案点击步骤 `revealSteps` |
-| `source.mjs` | `deckSourceFromPaper`：把卷子资产和讲评数据整理成生成函数吃的 `DeckSource`；`deckGroupKind` 判断这组题能不能做课件 |
+| `groupKind.mjs` | `deckGroupKind`：这组题能不能做课件。不带依赖，整卷页静态引这个，别引 source.mjs |
+| `source.mjs` | `deckSourceFromPaper`：把卷子资产和讲评数据整理成生成函数吃的 `DeckSource`（引了讲评分句 server/paper-import-ai/readingLocate.mjs，只在课件台的代码块里加载） |
 | `generate.mjs` | 十种页面的生成：`deckPageKindOptions`（开始页列表）、`generateDeckRecipe`（一键生成）、`generatePagesOfKind`（加一页）、`regenerateDeckPage`（重新生成这一页）、文字页和空白页 |
 | `measure.mjs` | 文字测量（可注入）：Node 里用估算，浏览器里用 canvas |
 | `export.mjs` | `exportDeckPptx`：@openmaic/exporter 出 pptx，补「点击出现」，DEFLATE 重新打包 |
