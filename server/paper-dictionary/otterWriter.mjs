@@ -293,7 +293,8 @@ export function createOtterWriter({
       target.setMeta('full_rebuild_reason', full)
       if (holdFullRebuild) {
         logger.warn?.(`[otter-index] ALERT full rebuild held (release with QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0): ${full}`)
-        onCondition('otter-full-rebuild', { text: `词典索引需要全量重建，已按开关暂停：${full}` })
+        // Set again every reconcile (5 minutes) while held: the alert watcher reminds every 2 hours until it is released.
+        onCondition('otter-full-rebuild', { text: `词典索引等待放行全量重建（约 13 分钟）：${full}。放行：低峰在生产 .env 设 QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0 并重启服务，对账跑完后去掉再重启` })
         return true
       }
       logger.warn?.(`[otter-index] ALERT full rebuild of every paper: ${full}`)

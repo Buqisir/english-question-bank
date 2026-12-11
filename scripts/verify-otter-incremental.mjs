@@ -333,7 +333,8 @@ try {
     const held = await reconcile(file, entries)
     assert.equal(held.indexed, 0, held.lines.join(' | '))
     assert(held.lines.some(line => /ALERT full rebuild held/.test(line)), held.lines.join(' | '))
-    assert(held.conditions.some(([key, value]) => key === 'otter-full-rebuild' && value?.text))
+    assert(held.conditions.some(([key, value]) => key === 'otter-full-rebuild' && /等待放行全量重建.*QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0/.test(value?.text)))
+    // A fresh file, incremental changes and a listening input change are never held (the cases above ran with the default).
     assert.match(read(file, "SELECT value FROM meta WHERE key = 'full_rebuild_reason'")[0].value, /no match keys/)
     assert.equal(read(file, 'SELECT COUNT(*) AS n FROM entry_match_key')[0].n, 0, 'nothing written while held')
     const run = await reconcile(file, entries, { QUESTION_BANK_OTTER_HOLD_FULL_REBUILD: '0' })
