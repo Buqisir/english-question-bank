@@ -212,15 +212,19 @@ export function readMp4AacHeader(bytes) {
     if (!(bytes instanceof Uint8Array) || bytes.length < 64) throw new Mp4Error('文件太短')
     let ftyp = false
     let moov = null
+    let mdat = null
     let mdatFirst = false
     for (const box of boxes(bytes, 0, bytes.length)) {
       if (box.type === 'ftyp') ftyp = true
-      if (box.type === 'mdat' && !moov) mdatFirst = true
-      if (box.type === 'moov') { moov = box; break }
+      if (box.type === 'mdat') { if (!moov) mdatFirst = true; mdat ??= box }
+      if (box.type === 'moov') moov ??= box
     }
     if (!ftyp) throw new Mp4Error('没有 ftyp，不是 MP4')
     if (!moov) throw new Mp4Error('没有 moov')
     if (mdatFirst) throw new Mp4Error('moov 在 mdat 后面（转码要加 -movflags +faststart）')
+    // 截断的文件（只传了开头）头部也可能完整：moov 和 mdat 都要完整在文件里。
+    if (moov.truncated) throw new Mp4Error('moov 不完整（文件被截断）')
+    if (!mdat || mdat.truncated) throw new Mp4Error('没有完整的 mdat（文件被截断）')
     const traks = []
     let durationSeconds = null
     for (const box of boxes(bytes, moov.start, moov.end)) {
@@ -254,6 +258,7 @@ export function readMp4AacHeader(bytes) {
     const [entry] = entries
     if (entry.type !== 'mp4a') throw new Mp4Error(`音轨应为 AAC（mp4a），实际 ${entry.type}`)
     // AudioSampleEntry：6 保留 + 2 dref + 8 保留 + 2 声道数。
+    if (entry.end - entry.start < 18) throw new Mp4Error('mp4a 样本描述太短')
     const channels = uint(bytes, entry.start + 16, entry.start + 18)
     if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) throw new Mp4Error('没有时长')
     return { durationSeconds, codec: 'mp4a', channels, faststart: true }

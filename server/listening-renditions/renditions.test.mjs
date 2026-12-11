@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { PassThrough } from 'node:stream'
 import { test } from 'node:test'
+import { execFileSync } from 'node:child_process'
+import { encodeListeningOpus } from '../../scripts/import-pipeline/lib-listening-opus.mjs'
 import { LISTENING_RENDITIONS, readMp4AacHeader, readWebmOpusHeader } from '../../shared/listening-renditions/format.mjs'
 import { createListeningRenditionStore, renditionForAssetPath, validateRendition } from './store.mjs'
 import { createListeningRenditionRoutes, FALLBACK_LOG_LIMITS } from './routes.mjs'
@@ -78,6 +80,10 @@ test('m4a header: duration from mvhd, one mono AAC track, faststart required', (
   assert.throws(() => readMp4AacHeader(m4a({ tracks: 2 })), /只有一条音轨/)
   assert.throws(() => readMp4AacHeader(m4a({ handler: 'vide' })), /不是音频/)
   assert.throws(() => readMp4AacHeader(webm()), /不是 MP4/)
+  // 只传了开头：头部完整也要拒。
+  const whole = m4a()
+  assert.throws(() => readMp4AacHeader(whole.subarray(0, whole.length - 10)), /mdat.*截断/)
+  assert.throws(() => readMp4AacHeader(whole.subarray(0, 120)), /截断/)
   const meta = validateRendition(m4a(), playback, 'aac32')
   assert.deepEqual([meta.rendition, meta.mediaType, meta.durationSeconds], ['aac32', 'audio/mp4', 60])
   assert.throws(() => validateRendition(m4a({ durationMs: 59_800 }), playback, 'aac32'), /AAC 音轨时长.*超过 0.1 s/)
@@ -314,5 +320,25 @@ test('device picks its track: Apple WebKit gets AAC 32k, others Opus 24k; save-d
       if (before[key]) Object.defineProperty(globalThis, key, before[key])
       else delete globalThis[key]
     }
+  }
+})
+
+const hasFfmpeg = (() => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true } catch { return false } })()
+test('real ffmpeg output passes both readers; a cut-off m4a is rejected', { skip: !hasFfmpeg && 'ffmpeg not installed' }, () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'renditions-ffmpeg-'))
+  try {
+    const mp3 = path.join(dir, 'playback.mp3')
+    execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=8',
+      '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '96k', mp3])
+    for (const id of ['opus24', 'aac32']) {
+      const out = path.join(dir, `out.${LISTENING_RENDITIONS[id].extension}`)
+      const result = encodeListeningOpus(mp3, out, id)
+      assert.ok(Math.abs(result.durationSeconds - result.playbackDurationSeconds) <= 0.1, `${id} duration matches the MP3`)
+    }
+    const aac = new Uint8Array(readFileSync(path.join(dir, 'out.m4a')))
+    assert.equal(readMp4AacHeader(aac).channels, 1)
+    assert.throws(() => readMp4AacHeader(aac.subarray(0, 2000)), /AAC 音轨无效/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })
