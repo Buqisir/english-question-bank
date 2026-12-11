@@ -148,13 +148,20 @@ try {
   // runner the OS deschedules the whole process for hundreds of ms, which a loop-delay histogram
   // reads as "blocked" (12-08 1702 vs 337 ms; 12-11 206b52a2 539 vs 263 ms, 30ea58c48, 2a057c06
   // 378 vs 196 ms; every rerun green). Thread CPU time only counts work this thread actually ran.
-  // Per paper, so one profile branch falling back to an in-process build still fails: that
-  // paper's route CPU then matches or exceeds its own in-process build (measured 1.15x); the
-  // healthy route measures 0.2-0.45x once the HTTP client is warm.
-  for (const paperId of ids) {
-    assert.ok(newCpu.get(paperId) < oldCpu.get(paperId) * 0.75,
-      `${paperId}: worker-backed detail spends less main-thread CPU than the in-process build (${newCpu.get(paperId).toFixed(0)} vs ${oldCpu.get(paperId).toFixed(0)} ms)`)
-  }
+  // Gates skip the first paper: its route request also pays one-time main-thread set-up (route
+  // and worker plumbing, lazy modules, JIT). CI 8686060f read it at 406 and 394 ms against an
+  // in-process 121/133 ms while every later paper stayed near 0.3x. The remaining papers, the
+  // public-paper-v1 profile included, are still cold details through the worker.
+  // Gate on the sum over them, < 0.5x (CI 0f40e7dd ~0.33x). Single papers are too noisy to gate
+  // one by one (CI 8686060f third run: paper 4 at 84 vs 98 ms = 0.86x; 995e9c16: 73 vs 110 ms).
+  // A projection built in this thread again is still caught: by `projections === 0` above and by
+  // the sum, which then measures >= 1.15x.
+  const measured = ids.slice(1)
+  const sum = values => values.reduce((total, value) => total + value, 0)
+  const newTotal = sum(measured.map(paperId => newCpu.get(paperId)))
+  const oldTotal = sum(measured.map(paperId => oldCpu.get(paperId)))
+  assert.ok(newTotal < oldTotal * 0.5,
+    `worker-backed detail spends under half the main-thread CPU of the in-process build (${newTotal.toFixed(0)} vs ${oldTotal.toFixed(0)} ms)`)
 
   // Warm repeat uses the detail view cache and still re-checks stored files.
   const warm = await fetch(`${base}/api/import-reviews/papers/${ids[0]}`)
