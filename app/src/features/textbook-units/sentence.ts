@@ -93,7 +93,7 @@ export function matchesAnswer(response: string, answer: string) {
 }
 
 /**
- * 单词行的释义：优先獭獭词典词条的义项（真题里占比高的在前，最多三条）；词典没有这个词条才用教材释义。
+ * 单词行的释义：优先獭獭词典词条的义项（真题里占比最高的两条，每条只取分号前第一个说法；完整义项在展开后的「真题里的义项」）；词典没有这个词条才用教材释义。
  * （Fable 12-10：教材词表内容不进公开仓库，页面以后对公众开放也不宜整段照搬教材释义。）
  */
 export function wordGloss(word: PackWord): string {
@@ -101,12 +101,12 @@ export function wordGloss(word: PackWord): string {
     .filter(({ sense }) => sense.glossZh)
   if (!senses.length) return word.textbookGloss ?? ''
   const ranked = [...senses].sort((a, b) => b.share - a.share || a.index - b.index)
-  const shown = ranked.filter(item => item.share > 0).slice(0, 3)
+  const shown = ranked.filter(item => item.share > 0).slice(0, 2)
   // 同词性的义项并在一起：v. 推荐；建议（不写成 v. 推荐；v. 建议）。
   const byPos = new Map<string, string[]>()
   for (const { sense } of shown.length ? shown : ranked.slice(0, 2)) {
     const pos = sense.pos && sense.pos !== '短语' ? sense.pos : ''
-    byPos.set(pos, [...(byPos.get(pos) ?? []), sense.glossZh])
+    byPos.set(pos, [...(byPos.get(pos) ?? []), sense.glossZh.split(/[；;]/)[0].trim()])
   }
   return [...byPos].map(([pos, glosses]) => (pos ? `${pos} ${glosses.join('；')}` : glosses.join('；'))).join('；')
 }
