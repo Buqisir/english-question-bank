@@ -82,6 +82,8 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   assert.ok(phraseWords.includes('laughingstock') && !phraseWords.includes("there's"), 'phrase word forms')
   assert.deepEqual(phraseWords.filter(word => Object.hasOwn(doc.entries, `x:${word}`)), [], 'a phrase written as one word gets no x: entry')
   assert.equal(classify('laughingstock').base, 'w:laughing-stock')
+  assert.equal(classify('laughingstocks').base, 'w:laughing-stock')
+  assert.equal(classify('cutting-edge').base, 'w:cutting-edge')
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-stray-'))
   try {
     const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
