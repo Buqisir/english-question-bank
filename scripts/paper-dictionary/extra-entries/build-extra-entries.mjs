@@ -31,7 +31,7 @@ const matchEntries = readMatchEntries(rootDir)
 // 已经有 w: 词条的词（教材词 beg、due 这类，以及各词条的变体、短语词条写成一个词的形式 laughingstock）不再出 x: 词条。
 const ownEntries = new Set([...[...matchEntries.values()].filter(entry => entry.kind !== 'phrase')
   .flatMap(entry => [entry.headword, ...(entry.variants ?? [])]).map(word => word.toLowerCase()),
-...phraseWordForms(matchEntries).keys()])
+...phraseWordForms(matchEntries, isStandardSearchForm).keys()])
 const classify = createStrayClassifier({
   known: knownWordForms(matchEntries, isStandardSearchForm),
   lemmas: readJson('shared/paper-dictionary/data/ecdict-lemmas.json').lemmas,

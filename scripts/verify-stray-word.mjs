@@ -91,6 +91,7 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   }
   assert.equal(classify('warm-up').coverage, 'compound', 'warm-up: phrase form, still known for coverage')
   assert.equal(classify('warm-up').kind, 'phraseForm')
+  assert.equal(classify('beat-up').entryId, 'w:beat-up', 'a phrase without placeholders wins a shared key')
   assert.equal(classify('laughingstock').coverage, 'offList', 'laughingstock: phrase form, off-syllabus for coverage')
   assert.equal(classify('abandon').coverage, classify('abandon').kind, 'coverage equals kind outside phrase forms')
   for (const word of ['grown-up', 'made-up', 'worn-out']) assert.notEqual(classify(word).kind, 'phraseForm', `${word}: hyphen forms match phrase headwords and variants only, not inflected forms`)

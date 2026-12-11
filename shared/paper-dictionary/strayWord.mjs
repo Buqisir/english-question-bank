@@ -3,7 +3,7 @@
 // wildlife 不在表里也不算超纲；只有 offList 才是本卷「超纲词」。超纲词条的 entryId 是 'x:<lemma>'。
 // 2026-12-10 线程「提速判义并收录超纲词」。词形表来自 ECDICT（MIT），见 data/ecdict-lemmas.json。
 //
-// createStrayClassifier({ known, lemmas }) → classify(fold) → { kind, lemma, base, entryId }
+// createStrayClassifier({ known, lemmas }) → classify(fold) → { kind, lemma, base, entryId, coverage, coverageBase }
 //   known: Map<小写词形, entryId>，课标单词词条（3000/3100）的词头、变体和标准词形
 //   lemmas: { 屈折形: 原形 }（ecdict-lemmas.json 的 lemmas）
 //   kind: 'contraction' 缩写或所有格 | 'inflection' 课标词的屈折形 |
@@ -312,13 +312,22 @@ export function knownWordForms(entries, isStandardForm = () => true, lists = KNO
   }
   // 短语写法另放，分类器归 phraseForm；连字符写法（laughing-stock、warm-up）只对照短语词头和变体的原形，
   // 去掉占位（warm (sb/sth) up → warm up），不对照屈折词形（免得 grown-up 挂 grow up、made-up 挂 make up）。
+  // 几条短语去掉占位后撞同一个 key（beat (sb) up、beat oneself up → beat up）时，按优先级取：原文本来没有占位的 >
+  // entryId 就是这个 key（w:beat-up）的 > 先到的。
   const spaced = new Map()
-  const PLACEHOLDER = /\([^)]*\)|\b(?:sb|sth|sb's|sth's|one's|oneself)\b/gu
+  const PLACEHOLDER = /\([^)]*\)|\b(?:somebody's|something's|somebody|something|sb's|sth's|one's|oneself|sb|sth)(?![a-z])|\//gu
+  const rankOf = new Map()
   for (const entry of entries.values()) {
     if (entry.kind !== 'phrase' || entry.headword.includes('…')) continue
     for (const form of [entry.headword, ...(entry.variants ?? [])]) {
-      const key = form.toLowerCase().replace(PLACEHOLDER, ' ').replace(/\s+/gu, ' ').trim()
-      if (/\s/u.test(key) && !spaced.has(key)) spaced.set(key, entry.entryId)
+      const lower = form.toLowerCase().replace(/’/gu, "'")
+      const key = lower.replace(PLACEHOLDER, ' ').replace(/\s+/gu, ' ').trim()
+      if (!/\s/u.test(key)) continue
+      const rank = key === lower.trim() ? 2 : entry.entryId === `w:${key.replace(/ /gu, '-')}` ? 1 : 0
+      if (!spaced.has(key) || rank > rankOf.get(key)) {
+        spaced.set(key, entry.entryId)
+        rankOf.set(key, rank)
+      }
     }
   }
   known.phraseForms = { words: phraseWordForms(entries, isStandardForm), spaced }
