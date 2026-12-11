@@ -92,7 +92,7 @@ const noSentences: ListeningSentence[] = []
 
 export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children,
   precision = false, connected: connectedMarks, cues = false, renderLookup,
-  transcriptCollapsed = false, onShowTranscript }: {
+  transcriptCollapsed = false, onShowTranscript, onLookupWord }: {
   sentences?: ListeningSentence[]
   /** Per sentence, its text cut into question-mark runs (shared/analysis/questionMarks.mjs). */
   marks?: QuestionMarkSegment[][]
@@ -112,6 +112,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   /** 投屏先藏后显：录音稿先收着（行仍挂着，只是藏起来，跟读和滚动的 ref 不变）。 */
   transcriptCollapsed?: boolean
   onShowTranscript?: () => void
+  /** 连读说明行里的「查这个词」：点在带连读标记的词上只出说明，查词由这个键打开（点词查词给 open(word)）。 */
+  onLookupWord?: (word: string) => void
 }) {
   const [current, setCurrent] = useState(-1)
   const { controller, state: playback } = useSentencePlayback(audio, sentences)
@@ -400,7 +402,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
         connected={connected} cues={cues} />}</h6>
       {transcriptCollapsed && <button type="button" className="listening-quiet-control" onClick={onShowTranscript}>显示录音稿</button>}
       {!transcriptCollapsed && hasConnected && connectedMarks && (markHit && connected
-        ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)} />
+        ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)}
+          onLookup={onLookupWord} />
         : <ConnectedSpeechLegend marks={connectedMarks} shown={layerShown} onShownChange={(shown) => { setLayerShown(shown); setMarkHit(null) }} />)}
       {error && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
       <div className="listening-follow-lines" ref={list} tabIndex={0} role="region" aria-label="逐句录音稿" hidden={transcriptCollapsed}

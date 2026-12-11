@@ -130,6 +130,7 @@
   font-size: var(--eqb-font-size-xs);
 }
 .ts-explain-close { min-height: 32px; }
+.ts-explain-actions { display: flex; align-items: center; gap: var(--eqb-space-1); }
 
 .ts-sentence-marks {
   margin-inline-start: var(--eqb-space-2);

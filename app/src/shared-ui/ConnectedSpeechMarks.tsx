@@ -9,7 +9,8 @@
 import './connectedSpeechMarks.css'
 import { Fragment, useId, type ReactNode } from 'react'
 import { CONNECTED_SPEECH_TYPES } from '../../../shared/listening-connected-speech/format.mjs'
-import { X } from '../icons'
+import { Search, X } from '../icons'
+import { Button } from './Button'
 import { PlaybackIcon } from '../icons/MotionIcons'
 import { InfoButton } from './InfoButton'
 import { CONNECTED_SPEECH_NOTES, TRANSCRIPT_MARK_NOTES, hasCueWord, sentenceAtoms, type ConnectedSpeechMark, type ConnectedSpeechMarks,
@@ -65,10 +66,12 @@ export function ConnectedSpeechLegend({ marks, shown, onShownChange }: {
 }
 
 /** 点了标记以后，原文上方那一行：读法、录音里听到的音、再听一遍。就地占位，不浮起来（不盖住底部面板的把手）。 */
-export function ConnectedSpeechExplanation({ hit, onPlay, onClose }: {
+export function ConnectedSpeechExplanation({ hit, onPlay, onClose, onLookup }: {
   hit: TranscriptMarkHit
   onPlay: (mark: ConnectedSpeechMark) => void
   onClose: () => void
+  /** 点在一个词上时给「查这个词」（点词查词）；一次点按只出说明，查词要再点这个键。 */
+  onLookup?: (word: string) => void
 }) {
   const id = useId()
   return <div className="ts-explain" role="status" aria-labelledby={id}>
@@ -87,9 +90,13 @@ export function ConnectedSpeechExplanation({ hit, onPlay, onClose }: {
         </span>
       </li>)}
     </ul>
-    <button type="button" className="listening-quiet-control ts-explain-close" aria-label="收起说明" onClick={onClose}>
-      <X size={16} aria-hidden="true" />
-    </button>
+    <div className="ts-explain-actions">
+      {hit.word && onLookup && <Button size="sm" tone="subtle" className="ts-explain-lookup" icon={<Search size={14} aria-hidden="true" />}
+        onClick={() => onLookup(hit.word!)}>查这个词</Button>}
+      <button type="button" className="listening-quiet-control ts-explain-close" aria-label="收起说明" onClick={onClose}>
+        <X size={16} aria-hidden="true" />
+      </button>
+    </div>
   </div>
 }
 
