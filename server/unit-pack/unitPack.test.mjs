@@ -22,7 +22,8 @@ function pack({ unitKey = 'b1-u1', visibility = 'staff', order = 2 } = {}) {
       key: 'w:go', entryId: 'w:go', headword: 'go', contexts: [context('s1', SHOWN), context('s2', HIDDEN)],
       exercises: {
         blank: [{ sid: 's1', answer: 'go' }, { sid: 's2', answer: 'go' }, { sid: 'orphan', answer: 'go' }],
-        form: [{ sid: 's2', answer: 'went', base: 'go' }],
+        form: [{ sid: 's2', answer: 'went', base: 'go' }, { sid: 's9', answer: 'goes', base: 'go', text: 'He goes home.', source: { paperId: SHOWN } },
+          { sid: 's1', answer: 'gone', base: 'go', text: 'Gone.', source: { paperId: HIDDEN } }, { sid: 's1', answer: 'go', base: 'go', source: { paperId: SHOWN } }],
         zh: [{ sid: 's1', text: 'Go.', zh: '走。', source: { paperId: SHOWN } }, { sid: 's2', text: 'Go.', zh: '走。', source: { paperId: HIDDEN } }],
       },
     }],
@@ -50,12 +51,12 @@ test('every sentence, exercise, listening line and topic pick is filtered by its
   const word = shown.words[0]
   assert.deepEqual(word.contexts.map(c => c.sid), ['s1'])
   assert.deepEqual(word.exercises.blank.map(e => e.sid), ['s1'], 'hidden and orphan sentences have no stem')
-  assert.deepEqual(word.exercises.form, [])
+  assert.deepEqual(word.exercises.form.map(e => e.sid), ['s9'], 'self-contained items follow their own source paper and need text')
   assert.deepEqual(word.exercises.zh.map(e => e.source.paperId), [SHOWN])
   assert.deepEqual(shown.listening.items.map(i => i.link.paper), [SHOWN])
   assert.deepEqual(shown.topics.picks.reading.items.map(i => i.paperId), [SHOWN])
   assert.equal(shown.topics.picks.status, 'ok')
-  assert.deepEqual(shown.filtered, { contexts: 1, exercises: 4, listening: 1, topics: 1 })
+  assert.deepEqual(shown.filtered, { contexts: 1, exercises: 6, listening: 1, topics: 1 })
   const original = pack()
   presentUnitPack(original, () => false)
   assert.equal(original.words[0].contexts.length, 2, 'the cached pack is not changed')
