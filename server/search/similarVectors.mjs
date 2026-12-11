@@ -11,6 +11,7 @@
 // to the rules engine, never show a wrong neighbour.
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   EMBEDDING_DIMENSIONS, EMBEDDING_VERSION, SIMILAR_PROFILE_FAMILIES, SIMILAR_VECTORS_FILE_NAME,
@@ -156,10 +157,12 @@ function vectorDocumentCandidates(vectorsDir, baseDir, paperId) {
 // so the rebuild waits for 30 s of quiet: a batch rebuilds once at its end.
 // A similar request in between still builds on demand.
 export const REWARM_QUIET_MS = 30_000
+// Longest stretch the background snapshot build holds the event loop before yielding.
+export const BUILD_SLICE_MS = 8
 
 /**
  * @param {{paperAssetsDir: string, vectorsDir: string, warn?: Function,
- *          runWithReader?: Function, autoWarm?: boolean, rewarmQuietMs?: number}} options
+ *          runWithReader?: Function, autoWarm?: boolean, rewarmQuietMs?: number, buildSliceMs?: number}} options
  *   runWithReader(fn): runs fn inside its own publication-reader context (staff
  *   actor, own read-only DB, closed afterwards). Background builds need it:
  *   the current version of a paper is the DB's publication record, and
@@ -173,11 +176,14 @@ export const REWARM_QUIET_MS = 30_000
  */
 export function createSimilarVectorStore({
   paperAssetsDir, vectorsDir, warn = console.warn, runWithReader = null, autoWarm = true, rewarmQuietMs = REWARM_QUIET_MS,
+  buildSliceMs = BUILD_SLICE_MS,
 }) {
   let cache = null
   let generation = 0
 
-  function build() {
+  // One paper per step, so the background build can yield between papers (BUB-477: a
+  // whole rebuild on one tick stalled the API 0.5–1.2 s after every publish and start).
+  function* buildSteps() {
     const ids = []
     const rows = []
     const vectors = []
@@ -195,6 +201,7 @@ export function createSimilarVectorStore({
     if (!existsSync(paperAssetsDir)) return finish()
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
+      yield
       const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
       if (!paths || !existsSync(paths.assetPath)) continue
       const { baseDir } = paths
@@ -254,6 +261,7 @@ export function createSimilarVectorStore({
         if (name.endsWith('.json') && !loadedPaperIds.has(name.slice(0, -5)) && !publishedPaperIds.has(name.slice(0, -5))) stats.orphanFiles += 1
       }
     }
+    yield
     return finish()
 
     function finish() {
@@ -268,10 +276,35 @@ export function createSimilarVectorStore({
     }
   }
 
+  function build() {
+    const steps = buildSteps()
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+    }
+  }
+
+  // Runs the same steps, yielding to the event loop whenever a slice passes BUILD_SLICE_MS.
+  async function buildSliced() {
+    const steps = buildSteps()
+    let sliceStart = performance.now()
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+      if (performance.now() - sliceStart >= buildSliceMs) {
+        await yieldToEventLoop()
+        sliceStart = performance.now()
+      }
+    }
+  }
+
   let warnedNoReader = false
   function getSnapshot() {
     if (cache !== null) return cache
-    const snapshot = build()
+    return adopt(build())
+  }
+
+  function adopt(snapshot) {
     if (!hasPublicationRequest()) {
       if (!warnedNoReader) {
         warnedNoReader = true
@@ -294,18 +327,28 @@ export function createSimilarVectorStore({
    * inside runWithReader's own context, which replaces whatever request
    * context the timer inherited. Without runWithReader nothing is built.
    */
+  let epoch = 0
   async function buildInBackground() {
     if (cache !== null) return cache
     if (!runWithReader) return null
-    return runWithReader(() => getSnapshot())
+    const started = epoch
+    return runWithReader(async () => {
+      const snapshot = await buildSliced()
+      if (cache !== null) return cache
+      // A change landed while this build ran: its snapshot may be stale, so leave
+      // the cache empty; the pending rewarm (or the next request) builds again.
+      if (started !== epoch) return snapshot
+      return adopt(snapshot)
+    })
   }
 
   function invalidate() {
+    epoch += 1
     cache = null
     if (warmTimer) { clearTimeout(warmTimer); warmTimer = null }
   }
 
-  // Builds the snapshot off the request path (≈0.85 s for 2.4k groups), so
+  // Builds the snapshot off the request path (≈0.85 s for 2.4k groups, in ≤8 ms slices), so
   // the first teacher after a start or an upload does not wait for it.
   // Trailing debounce: invalidate() cancels a pending warm, so each new
   // invalidate + warm pushes the rebuild back.

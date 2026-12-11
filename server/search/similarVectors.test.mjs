@@ -623,3 +623,46 @@ test('BUB-480 client feedback event union matches CLIENT_FEEDBACK_EVENTS', () =>
   const clientEvents = [...union.matchAll(/'([a-z]+)'/g)].map(match => match[1]).sort()
   assert.deepEqual(clientEvents, [...CLIENT_FEEDBACK_EVENTS].sort())
 })
+
+test('store: the background build yields between papers and drops a result overtaken by a change (BUB-477)', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'similar-sliced-'))
+  try {
+    const assets = path.join(root, 'assets')
+    const vectorsDir = path.join(root, 'vectors')
+    mkdirSync(vectorsDir, { recursive: true })
+    const paperIds = Array.from({ length: 12 }, (_, index) => `paper-${String.fromCharCode(97 + index)}`)
+    for (const [index, paperId] of paperIds.entries()) {
+      const [group] = writePaper(assets, paperId, [{ groupId: `group:${paperId}:reading-a`, summary: `话题${index}` }])
+      writeFileSync(path.join(vectorsDir, `${paperId}.json`), JSON.stringify(vectorDoc(paperId, [{ ...group, vector: unit(index + 1) }])))
+    }
+    const runWithReader = publicationReaderFor(root, paperIds)
+    const store = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, runWithReader, warn: () => {}, buildSliceMs: 0 })
+
+    // Count event-loop turns that other work gets while the build runs.
+    let turns = 0
+    let ticking = true
+    const tick = () => { if (!ticking) return; turns += 1; setImmediate(tick) }
+    setImmediate(tick)
+    const built = await store.buildInBackground()
+    ticking = false
+    assert.equal(built.stats.groups, 12)
+    assert.ok(turns >= 12, `other work ran between papers (${turns} turns)`)
+    assert.equal(store.isWarm(), true)
+
+    // A change during the build: the finished snapshot is not cached.
+    store.invalidate()
+    const pending = store.buildInBackground()
+    await new Promise(resolve => setImmediate(resolve))
+    store.invalidate()
+    await pending
+    assert.equal(store.isWarm(), false, 'a build overtaken by invalidate() leaves the cache empty')
+
+    // A request during the build builds on demand; the background result then defers to it.
+    const background = store.buildInBackground()
+    const fromRequest = await runWithReader(() => store.getSnapshot())
+    assert.equal(await background, fromRequest)
+    assert.equal(store.getSnapshot(), fromRequest)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
