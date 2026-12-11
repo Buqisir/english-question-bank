@@ -64,6 +64,8 @@ import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
 import { createListeningRecRoutes } from './listening-rec/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
+import { createUnitPackStore } from './unit-pack/store.mjs'
+import { createUnitPackRoutes } from './unit-pack/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
@@ -135,6 +137,9 @@ const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || pa
 // 听力连读标注（导题时离线算，送审后按卷上传）放在推荐标签目录的子目录里：
 // scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），不用另改备份脚本。
 const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
+// 教材单元包（BUB-385）：预制好的只读文件，导题账号按单元上传；含真题原句和译文，不进 git（仓库公开）。
+// 默认放在听力推荐标签目录的子目录里，scripts/backup-to-r2.sh 整目录 rclone copy listening-rec，已覆盖。
+const unitPackDir = process.env.QUESTION_BANK_UNIT_PACK_ROOT || path.join(listeningRecLabelsDir, 'unit-pack')
 // 听力省流量 Opus 音轨（F2）：同在 listening-rec 下，随整目录备份。开关默认关，打开要 Owner 点头。
 const listeningRenditionsDir = path.join(listeningRecLabelsDir, 'renditions')
 const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
@@ -183,6 +188,7 @@ const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
 const similarVectorStore = createSimilarVectorStore({ paperAssetsDir, vectorsDir: similarVectorsDir })
 const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
+const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
@@ -481,6 +487,7 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
 serverContext.connectedSpeechStore = connectedSpeechStore
+serverContext.unitPackStore = unitPackStore
 serverContext.listeningRenditionStore = listeningRenditionStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
@@ -529,6 +536,7 @@ const serverRoutes = [
   ...createListeningNotebookRoutes(),
   ...createListeningRecRoutes(),
   ...createConnectedSpeechRoutes(),
+  ...createUnitPackRoutes(),
   ...createListeningRenditionRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
@@ -4113,6 +4121,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
     || (method === 'PUT' && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
+    // Textbook unit packs (教材单元包, BUB-385): prebuilt per unit, uploaded after Owner approval.
+    || (method === 'PUT' && /^\/api\/unit-packs\/[^/]+$/.test(pathname))
     // Otter dictionary sense judging (獭獭词典判义队列): read the pending list, write senses back.
     || (method === 'GET' && /^\/api\/paper-dictionary\/sense-queue(?:\/[^/]+)?$/.test(pathname))
     || (method === 'POST' && pathname === '/api/paper-dictionary/sense-annotations')

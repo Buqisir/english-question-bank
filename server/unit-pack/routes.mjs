@@ -1,0 +1,109 @@
+// 教材单元包接口（BUB-385，格式 docs/cuts/unit-pack/pack-v1.md）：
+//   GET /api/unit-packs?edition=pep-2019            目录：这个人看得到的单元（轻字段，不带句子）
+//   GET /api/unit-packs/:unitKey?edition=pep-2019   一个单元的整包，句子、题、听力句、话题配套按来源卷当前可见性滤过
+//   PUT /api/unit-packs/:unitKey?edition=pep-2019   导题账号或 Owner 上传一个单元（校验后原子写）
+// 整包 visibility=staff 时只有 staff（Owner）看得到，普通会员目录里没有、整包 404。
+// 一键出纸（BUB-386）从 readVisibleUnitPack 取同一份滤过的包，不另读文件。
+import { publicErrorMessage } from '../publicError.mjs'
+import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { defineRoute } from '../router/index.mjs'
+import { UNIT_PACK_EDITIONS, UNIT_PACK_MAX_BYTES, UnitPackError, presentUnitPack } from './store.mjs'
+
+export const UNIT_PACK_API_VERSION = 'unit-pack-api-v1'
+const DEFAULT_EDITION = UNIT_PACK_EDITIONS[0]
+
+/** staff = Owner 本人（和发布可见性里的 staff 同一口径）；本机不强制登录时也算。 */
+export function unitPackStaffViewer(context) {
+  return context.authMode !== 'enforced'
+    || (context.session?.role === 'owner' && context.session?.accountKind === 'human')
+}
+
+function uploader(context) {
+  return unitPackStaffViewer(context) || context.session?.accountKind === 'import_agent'
+}
+
+/** 来源卷当前对这个人可读才算看得到；测试可经 context.unitPackPublicationReader 换一个读者。 */
+function paperVisibility(context) {
+  const reader = (context.unitPackPublicationReader ?? requestPublicationReader)()
+  const memo = new Map()
+  return paperId => {
+    if (!reader) return true
+    if (!memo.has(paperId)) memo.set(paperId, Boolean(reader.assetPublication(paperId)))
+    return memo.get(paperId)
+  }
+}
+
+function editionOf(url) {
+  const edition = url.searchParams.get('edition') ?? DEFAULT_EDITION
+  if (!UNIT_PACK_EDITIONS.includes(edition)) throw new UnitPackError('没有这个教材版本', 404, 'UNIT_PACK_NOT_FOUND')
+  return edition
+}
+
+function storeOf(context) {
+  if (!context.unitPackStore) throw new UnitPackError('单元包存储未启用', 503, 'UNIT_PACK_UNAVAILABLE')
+  return context.unitPackStore
+}
+
+const packAllowed = (context, visibility) => visibility === 'public' || unitPackStaffViewer(context)
+
+/** 这个人能看的一个单元（滤过来源卷）；看不到或没有就 null。 */
+export function readVisibleUnitPack(context, unitKey, edition = DEFAULT_EDITION) {
+  const pack = storeOf(context).read(edition, unitKey)
+  if (!pack || !packAllowed(context, pack.visibility)) return null
+  return presentUnitPack(pack, paperVisibility(context))
+}
+
+function fail(context, response, error) {
+  const status = error.status || 500
+  context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message, code: error.code })
+}
+
+function catalog({ response, context, url }) {
+  response.setHeader('cache-control', 'private, no-store')
+  try {
+    const edition = editionOf(url)
+    const units = storeOf(context).list(edition).filter(unit => packAllowed(context, unit.visibility))
+    context.sendJson(response, 200, { apiVersion: UNIT_PACK_API_VERSION, edition, units })
+  } catch (error) {
+    fail(context, response, error)
+  }
+}
+
+function unitPack({ response, context, url, match }) {
+  response.setHeader('cache-control', 'private, no-store')
+  try {
+    const pack = readVisibleUnitPack(context, decodeURIComponent(match[1]), editionOf(url))
+    if (!pack) throw new UnitPackError('这个单元暂时打不开。', 404, 'UNIT_PACK_NOT_FOUND')
+    context.sendJson(response, 200, { apiVersion: UNIT_PACK_API_VERSION, pack })
+  } catch (error) {
+    fail(context, response, error)
+  }
+}
+
+async function upload({ request, response, context, url, match }) {
+  if (!uploader(context)) {
+    context.sendJson(response, 403, { error: 'forbidden' })
+    return
+  }
+  let body
+  try {
+    body = await context.readJsonBody(request, { maxBytes: UNIT_PACK_MAX_BYTES })
+  } catch (error) {
+    context.sendJson(response, 400, { error: error.message || '请求不对' })
+    return
+  }
+  try {
+    const result = storeOf(context).write(editionOf(url), decodeURIComponent(match[1]), body)
+    context.sendJson(response, 200, { ok: true, ...result })
+  } catch (error) {
+    fail(context, response, error)
+  }
+}
+
+export function createUnitPackRoutes() {
+  return [
+    defineRoute('GET', /^\/api\/unit-packs$/, catalog),
+    defineRoute('GET', /^\/api\/unit-packs\/([^/]+)$/, unitPack),
+    defineRoute('PUT', /^\/api\/unit-packs\/([^/]+)$/, upload),
+  ]
+}
