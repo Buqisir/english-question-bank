@@ -2653,12 +2653,6 @@ export async function loadPaperForConsumption(request, store) {
 }
 
 /**
- * Production consumers use synchronous filesystem/database stores. This
- * companion keeps their public render/export boundaries synchronous while
- * preserving the exact validation and whole-family selection performed by the
- * async loader above. Async legacy projectors are intentionally rejected.
- */
-/**
  * BUB-481 (2026-12-11): the playback binding of one selected publication, for byte
  * serving only (`/paper-assets/.../listening/playback.mp3` and its Opus rendition).
  *
@@ -2670,13 +2664,19 @@ export async function loadPaperForConsumption(request, store) {
  * (same selection as loadPaperForConsumptionSync), so the descriptor cannot be
  * substituted. Audio bytes stay addressed and checked by that sha256 downstream.
  * Never use this for anything that renders or exposes paper content.
+ * Returns null when nothing is published, `{ retryable: code }` when the selection
+ * kept moving (same 503 as the full loader), else the binding.
  */
 export function loadPublicationPlaybackBindingSync(request, store) {
+  let code = 'PUBLICATION_MANIFEST_MISSING'
   for (let attempt = 0; attempt < 2; attempt++) {
     const refs = store.readPublishedRefs(request.paperId, request.version)
     const selected = selectPublishedRef(request, refs)
     if (selected.disposition === 'not_found') return null
-    if (selected.disposition === 'retry') continue
+    if (selected.disposition === 'retry') {
+      code = selected.code
+      continue
+    }
     const ref = selected.ref
     let manifestBytes = null
     let manifestFileName = null
@@ -2704,9 +2704,15 @@ export function loadPublicationPlaybackBindingSync(request, store) {
         ? { sha256: audio.sha256, byteLength: audio.byteLength, relativePath: audio.relativePath } : null,
     }
   }
-  return null
+  return { retryable: code }
 }
 
+/**
+ * Production consumers use synchronous filesystem/database stores. This
+ * companion keeps their public render/export boundaries synchronous while
+ * preserving the exact validation and whole-family selection performed by the
+ * async loader above. Async legacy projectors are intentionally rejected.
+ */
 export function loadPaperForConsumptionSync(request, store, onValidatedSource, validationCache) {
   const consumer = resolveConsumerContract(request.consumerContract || consumerContractRefs[request.consumerId])
   if (!consumer.ok) return { disposition: 'incompatible', diagnostics: consumer.issues }

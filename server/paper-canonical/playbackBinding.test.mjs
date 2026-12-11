@@ -56,3 +56,9 @@ test('no publication and no listening audio', () => {
   const value = { ...silent, publicationDigest: digestJson(silent) }
   assert.equal(loadPublicationPlaybackBindingSync({ paperId: 'paper-x' }, storeFor(value)).listeningAudio, null)
 })
+
+test('a selected publication whose manifest is missing stays retryable, not not-found', () => {
+  const value = manifest()
+  const store = { ...storeFor(value), readVersionArtifact: () => null }
+  assert.deepEqual(loadPublicationPlaybackBindingSync({ paperId: 'paper-x' }, store), { retryable: 'PUBLICATION_MANIFEST_MISSING' })
+})

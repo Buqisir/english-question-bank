@@ -4318,6 +4318,9 @@ async function handleRequest(request, response) {
             await sendListeningAudio(request, response, source, { cacheControl: resolved.cacheControl })
             return true
           }
+          // Versions without stored playback bytes are served from the version directory below.
+          // Keep the full validation for them: it checks those bytes against the bound sha256.
+          loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
         }
         sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
         return true

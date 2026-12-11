@@ -221,6 +221,7 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
     if (row?.visibility === 'staff') version = row.version_name
     const binding = timeServerPhase('playback_binding', () => loadPublicationPlaybackBindingSync({ paperId, ...(version ? { version } : {}) }, store))
     if (!binding) throw publicationNotFound()
+    if (binding.retryable) throw rejected({ disposition: 'retryable_unavailable', diagnostics: [{ code: binding.retryable }] })
     if (row && (row.publication_digest !== binding.publicationDigest
       || row.source_asset_version !== binding.sourceAssetVersion)) throw publicationNotFound()
     return binding
