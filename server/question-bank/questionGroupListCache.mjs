@@ -15,8 +15,8 @@ const DEFAULT_MAX_AGE_MS = 10 * 60_000
 export function createQuestionGroupListCache({ files, maxAgeMs = DEFAULT_MAX_AGE_MS, maxEntries = 2, now = () => Date.now() }) {
   const entries = new Map()
 
-  // Size, mtime and inode of each file, plus the SQLite file change counter (header bytes
-  // 24–27, bumped by every rollback-journal write even inside one mtime tick).
+  // Size, mtime and inode of each file, plus SQLite header bytes that every write bumps
+  // even inside one mtime tick (see changeCounter).
   function stateToken() {
     return files.map(file => {
       try {
@@ -47,12 +47,14 @@ export function createQuestionGroupListCache({ files, maxAgeMs = DEFAULT_MAX_AGE
   return { read, clear: () => entries.clear(), size: () => entries.size }
 }
 
+// Main file: change counter (bytes 24–27). WAL file: checkpoint sequence and salts
+// (bytes 12–23), which change when a checkpoint restarts the WAL at the same size.
 function changeCounter(file) {
-  if (file.endsWith('-wal')) return ''
+  const [start, end] = file.endsWith('-wal') ? [12, 24] : [24, 28]
   const fd = openSync(file, 'r')
   try {
-    const header = Buffer.alloc(28)
-    return readSync(fd, header, 0, 28, 0) === 28 ? header.readUInt32BE(24) : ''
+    const header = Buffer.alloc(end)
+    return readSync(fd, header, 0, end, 0) === end ? header.subarray(start, end).toString('hex') : ''
   } finally { closeSync(fd) }
 }
 

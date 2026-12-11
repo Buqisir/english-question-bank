@@ -200,6 +200,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('vectors', () => similarVectorStore.rewarm())
       step('facets', () => teachingFacetIndex.invalidate())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
+      step('groups', () => questionGroupListCache.clear()) // bank token covers it; drop paper-asset-only changes too
     } finally { logEvent('after-publish', steps) }
   },
 })

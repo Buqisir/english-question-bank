@@ -1,6 +1,6 @@
 // BUB-477: the full question-group list is rebuilt only when the bank changes.
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { closeSync, mkdtempSync, openSync, rmSync, statSync, utimesSync, writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -32,6 +32,24 @@ for (const journalMode of ['WAL', 'DELETE']) {
     }
   }))
 }
+
+test('a WAL restarted by a checkpoint at the same size and mtime is still seen', () => withBank('WAL', (db, file) => {
+  db.prepare('INSERT INTO t VALUES (1)').run()
+  const wal = `${file}-wal`
+  let builds = 0
+  const cache = createQuestionGroupListCache({ files: [file, wal] })
+  const read = () => cache.read('reader', () => ({ value: ++builds }))
+  utimesSync(wal, 1_000_000, 1_000_000) // whole seconds, so the mtime can be put back exactly
+  read()
+  assert.equal(read().hit, true)
+  // A restarted WAL keeps its length but gets a new checkpoint sequence and salts (bytes 12–23).
+  const { size } = statSync(wal)
+  const fd = openSync(wal, 'r+')
+  try { writeSync(fd, Buffer.from('0123456789ab'), 0, 12, 12) } finally { closeSync(fd) }
+  utimesSync(wal, 1_000_000, 1_000_000)
+  assert.equal(statSync(wal).size, size)
+  assert.equal(read().hit, false)
+}))
 
 test('visibility classes are separate; age and capacity are bounded', () => withBank('WAL', (db, file) => {
   let clock = 0

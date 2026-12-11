@@ -599,7 +599,23 @@ async function verifyTwoUserIsolation() {
         INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index)
         VALUES ('scope-summary-member-item', ?, ?, 'legacy-source-key', 1)
       `).run(draftIdB, canonicalGrammarFillGroupId)
+      // BUB-477: the whole question-group list is cached per (staff | reader) and per bank state.
+      // Warm both entries, flip the paper to staff, then read each twice (miss, then hit).
+      const listHas = async (cookie) => {
+        const result = await req('/api/question-groups', { cookie })
+        return { has: result.status === 200 && result.json.questionGroups.some((g) => g.id === canonicalGrammarFillGroupId), cacheControl: result.cacheControl }
+      }
+      assert('2. list cache: public paper is listed for owner and member before the flip',
+        (await listHas(cookieA)).has && (await listHas(cookieB)).has)
       publicationDb.prepare("UPDATE canonical_paper_publications SET visibility = 'staff' WHERE paper_id = ?").run(sourcePublication.paperId)
+      assert('2. list cache: ownership follows the flip', rebuildGroupOwnershipFixture(publicationDb, fixture.paperAssetsDir).ready === true)
+      for (const round of ['miss', 'hit']) {
+        const ownerList = await listHas(cookieA)
+        const memberList = await listHas(cookieB)
+        assert(`2. list cache ${round}: owner still lists the staff paper with a private no-store response`,
+          ownerList.has && ownerList.cacheControl === 'private, no-store', JSON.stringify(ownerList))
+        assert(`2. list cache ${round}: member never gets the staff paper from the shared cache`, !memberList.has, JSON.stringify(memberList))
+      }
       await assertSummary('human owner can see the staff publication count', cookieA, { id: draftIdA, count: 1 })
       // Owner 2026-12-10 (spec S7): an item whose paper went staff-only stays in the draft, offline.
       // The summary counts the member's own items; the item itself carries no card (verify-soft-publication-reads).
