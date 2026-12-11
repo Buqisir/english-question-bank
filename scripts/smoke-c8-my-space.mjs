@@ -1066,17 +1066,22 @@ async function main() {
       if (notebookOnly) continue
       await page.goto(origin)
       const topbar = page.locator('header.topbar')
-      const listening = topbar.getByRole('button', { name: '听力题本', exact: true })
-      await listening.waitFor()
+      // 顶栏合并（Owner 2026-12-10 定）：顶栏个人入口只剩「个人空间」，听力题本从个人空间首页的题本板进；
+      // 首页上「个人空间」是 aria-current="page"，进了题本子页是 "true"（在这一区里）。
+      const space = topbar.getByRole('button', { name: '个人空间', exact: true })
+      await space.waitFor()
+      assert.equal(await topbar.getByRole('button', { name: '听力题本', exact: true }).count(), 0)
       await capture(page, `${index ? '390' : '1440'}-home`)
-      await clickAtNaturalPosition(page, listening, index === 1, false)
+      await clickAtNaturalPosition(page, space, index === 1, false)
+      await page.waitForURL(/view=my-space(?!.*spaceSection)/)
+      assert.equal(await space.getAttribute('aria-current'), 'page')
+      const listening = page.getByRole('link', { name: '听力题本', exact: true }).first()
+      await clickAtNaturalPosition(page, listening, index === 1)
       await page.waitForURL(/view=my-space.*spaceSection=listening-notebooks/)
-      await topbar.locator('[aria-current="page"]').getByText('听力题本').waitFor({ state: 'attached' })
-      assert.equal(await listening.getAttribute('aria-current'), 'page')
-      assert.equal(await topbar.getByRole('button', { name: '个人空间', exact: true }).getAttribute('aria-current'), null)
       await page.getByRole('main', { name: '听力题本' }).getByRole('button', { name: '新建题本', exact: true }).waitFor()
+      assert.equal(await space.getAttribute('aria-current'), 'true')
       assert.equal(await page.locator('.my-space-workspace').isVisible(), false)
-      console.log(`PASS ${index ? '390 touch' : '1440 desktop'}: home listening shortcut and current navigation`)
+      console.log(`PASS ${index ? '390 touch' : '1440 desktop'}: topbar 个人空间 → home board → listening notebooks, current navigation`)
 
       const prefix = index ? '手机' : '桌面'
       const artifact = await savePdf(page, origin, fixture.groupIds[1], `${prefix} 起始文件夹`)
