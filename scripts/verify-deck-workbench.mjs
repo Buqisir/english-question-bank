@@ -160,6 +160,9 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await page.locator('[data-deck-action="answers"]').click()
     await until(async () => (await ids()).includes('g:answer:1'))
     const shownIds = await ids()
+    // 每题一页是双栏：原文段一直在，依据框是答案的一部分（藏答案时不画）。
+    check(`${label}：每题一页有原文段和依据框`, hiddenIds.includes('g:paragraph:1') && !hiddenIds.includes('g:evidence:1')
+      && shownIds.includes('g:paragraph:1') && shownIds.includes('g:evidence:1'), `${hiddenIds} / ${shownIds}`)
     check(`${label}：藏起和显示答案`, !hiddenIds.includes('g:answer:1') && shownIds.includes('g:answer:1'), `${hiddenIds} / ${shownIds}`)
     await page.locator('[data-deck-action="answers"]').click()
 
@@ -193,6 +196,7 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const inFullscreen = () => page.evaluate(() => document.fullscreenElement?.classList.contains('deck-show') ?? false)
     const fullscreen = await until(inFullscreen, 3000)
     const before = await show.innerText()
+    check(`${label}：放映第一步前原文段可见`, await show.getAttribute('data-deck-show-step') === '0' && before.includes('When was the last time'), before.slice(0, 80))
     await page.keyboard.press('Space')
     await until(async () => await show.getAttribute('data-deck-show-step') === '1')
     const revealed = await show.getAttribute('data-deck-show-step') === '1' && (await show.innerText()).length > before.length
