@@ -89,7 +89,10 @@ export function selectPracticeEntries(pack, { counts: rawCounts, wordKeys, onePa
           .filter(item => UNIT_PRACTICE_SID_PATTERN.test(String(item?.sid ?? '')) && !usedSids.has(item.sid))
           .map(item => resolvePracticeEntry(pack, { type, wordKey: word.key, sid: item.sid }))
           .filter(Boolean)
-        const exercise = usable.find(item => estimatePrintLines(item) <= (type === 'zh' ? 3 : 2)) ?? usable[0]
+        // 引号不成对的（从长引语里切出来的半句，纸上只见一个 ” 或 “）往后放，实在没有别的才用。
+        const short = item => estimatePrintLines(item) <= (type === 'zh' ? 3 : 2)
+        const exercise = usable.find(item => short(item) && quotesBalanced(item.text))
+          ?? usable.find(item => quotesBalanced(item.text)) ?? usable.find(short) ?? usable[0]
         if (!exercise) continue
         picked.push({ type, wordKey: word.key, sid: exercise.sid, lines: estimatePrintLines(exercise) })
         usedSids.add(exercise.sid)
@@ -286,6 +289,16 @@ export function resolvePracticeEntry(pack, entry) {
     resolved.zh = String(exercise.zh)
   }
   return resolved
+}
+
+/** 弯双引号成对：开引号和关引号一样多，且任何前缀里关的不多于开的。 */
+export function quotesBalanced(text) {
+  let depth = 0
+  for (const ch of String(text ?? '')) {
+    if (ch === '\u201c') depth += 1
+    else if (ch === '\u201d') { depth -= 1; if (depth < 0) return false }
+  }
+  return depth === 0
 }
 
 function locateAnswer(chars, answer) {

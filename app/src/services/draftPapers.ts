@@ -349,3 +349,49 @@ export async function downloadDraftPaperPdf(
     pageCount: Number(response.headers.get('x-paper-page-count') || 0),
   }
 }
+
+/** 单元练习一键出纸（BUB-386）：按练法和题数从单元包挑题，新建草稿卷或加进当前草稿卷。 */
+export type UnitPracticeType = 'blank' | 'form' | 'zh'
+export type UnitPracticeCounts = Record<UnitPracticeType, number>
+export type UnitPracticeSummary = {
+  counts: UnitPracticeCounts
+  picked: number
+  shortBy: Partial<UnitPracticeCounts>
+  trimmedForPage: Partial<UnitPracticeCounts>
+}
+export type UnitPracticeRequest = {
+  counts: UnitPracticeCounts
+  answersAtEnd?: boolean
+  target?: 'new' | 'current'
+  wordKeys?: string[]
+}
+
+function unitPracticePath(unitKey: string): string {
+  return apiPath(`/api/unit-packs/${encodeURIComponent(unitKey)}/practice`)
+}
+
+/** 只看挑得出几道（不写草稿卷）。 */
+export async function previewUnitPractice(unitKey: string, request: UnitPracticeRequest, signal?: AbortSignal): Promise<UnitPracticeSummary> {
+  const response = await apiFetch(unitPracticePath(unitKey), {
+    body: JSON.stringify({ ...request, dryRun: true }),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+    signal,
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<UnitPracticeSummary>(response)
+}
+
+export async function createUnitPractice(unitKey: string, request: UnitPracticeRequest): Promise<UnitPracticeSummary & {
+  draftPaperId: string
+  addedBlockId: string | null
+  target: 'new' | 'current'
+}> {
+  const response = await draftWriteFetch(unitPracticePath(unitKey), {
+    body: JSON.stringify(request),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse(response)
+}
