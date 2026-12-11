@@ -90,6 +90,16 @@ async function preparePage(context, role, { external, scripts, errors }) {
 const loadsEditor = paths => paths.some(item => /@openmaic[+/]editor|features\/deck\/DeckWorkbench/u.test(item))
 const loadsDeck = paths => paths.some(item => /features\/deck\//u.test(item))
 
+// 不用固定毫秒等待：反复看条件，直到成立或超时（超时返回 false，由 check 报失败）。
+async function until(condition, timeout = 8000) {
+  const end = Date.now() + timeout
+  for (;;) {
+    if (await condition()) return true
+    if (Date.now() > end) return false
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+}
+
 async function run(browserType, { label, launch = {}, optional = false }) {
   let browser
   try {
@@ -113,8 +123,9 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const thumbs = page.locator('.deck-thumb')
     const pageCount = await thumbs.count()
     check(`${label}：生成了课件`, pageCount >= 4, `页数 ${pageCount}`)
-    await page.waitForTimeout(500)
-    const underlined = await thumbs.evaluateAll(nodes => nodes.map(node => /text-decoration: underline;?">When was the last time/u.test(node.innerHTML)))
+    const underlinedNow = () => thumbs.evaluateAll(nodes => nodes.map(node => /text-decoration: underline;?">When was the last time/u.test(node.innerHTML)))
+    await until(async () => (await underlinedNow()).filter(Boolean).length >= 2)
+    const underlined = await underlinedNow()
     const kinds = await thumbs.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label') ?? ''))
     check(`${label}：原卷划线画到原文页和题目页`, underlined.some((on, i) => on && kinds[i].includes('原文')) && underlined.some((on, i) => on && kinds[i].includes('每题一页')),
       kinds.filter((_, i) => underlined[i]).join('、'))
@@ -122,20 +133,22 @@ async function run(browserType, { label, launch = {}, optional = false }) {
 
     const hitBox = async id => stage.locator(`[data-select-element-id="${id}"]`).boundingBox()
     const titleBox = await hitBox('g:title:1')
-    const blank = async () => { await page.mouse.click(1420, 885); await page.waitForTimeout(300) }
-    await page.mouse.click(titleBox.x + 30, titleBox.y + titleBox.height / 2)
-    await page.waitForTimeout(250)
-    await page.mouse.click(titleBox.x + 30, titleBox.y + titleBox.height / 2)
-    await page.waitForTimeout(250)
+    const editing = () => page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)
+    // 第一下选中，第二下进文字编辑：点到光标进了可编辑区为止。
+    await until(async () => {
+      await page.mouse.click(titleBox.x + 30, titleBox.y + titleBox.height / 2)
+      return until(editing, 600)
+    })
     await page.keyboard.press('End')
     await page.keyboard.type(' ZZQ')
-    await blank()
+    await page.mouse.click(1420, 885)
+    await until(async () => !(await editing()) && (await title.innerText()).includes('ZZQ'))
     check(`${label}：点进文本框改字`, (await title.innerText()).includes('ZZQ'), await title.innerText())
     await page.keyboard.press('Control+z')
-    await page.waitForTimeout(300)
+    await until(async () => await title.innerText() === original)
     const undone = await title.innerText()
     await page.locator('[data-deck-action="redo"]').click()
-    await page.waitForTimeout(300)
+    await until(async () => (await title.innerText()).includes('ZZQ'))
     check(`${label}：撤销（Ctrl+Z）、重做（顶栏）`, undone === original && (await title.innerText()).includes('ZZQ'), `${undone} / ${await title.innerText()}`)
 
     // 答案：默认藏起，按「显示答案」出来。
@@ -145,7 +158,7 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const ids = () => stage.locator('.slide-element').evaluateAll(items => items.map(item => item.id.replace(/^eqb-deck-edit-/u, '')))
     const hiddenIds = await ids()
     await page.locator('[data-deck-action="answers"]').click()
-    await page.waitForTimeout(300)
+    await until(async () => (await ids()).includes('g:answer:1'))
     const shownIds = await ids()
     check(`${label}：藏起和显示答案`, !hiddenIds.includes('g:answer:1') && shownIds.includes('g:answer:1'), `${hiddenIds} / ${shownIds}`)
     await page.locator('[data-deck-action="answers"]').click()
@@ -153,19 +166,22 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     // 加一页（空白页），再用 Delete 直接删掉，提示里点「撤销」放回来，再删一次。
     await page.locator('[data-deck-action="add"]').click()
     await page.locator('[data-deck-add="blank"]').click()
-    await page.waitForTimeout(300)
+    await until(async () => await thumbs.count() === pageCount + 1)
     check(`${label}：加一页`, await thumbs.count() === pageCount + 1)
+    // 等「加一页」框关完（关的时候焦点会回到「加一页」按钮），再把焦点放到缩略图上按 Delete。
+    await page.getByRole('dialog', { name: '加一页' }).waitFor({ state: 'hidden' })
+    await until(async () => await page.locator('[data-deck-action="add"]').evaluate(node => node === document.activeElement) || await page.getByRole('dialog').count() === 0, 2000)
     await page.locator('.deck-thumb[aria-current="true"]').focus()
     await page.keyboard.press('Delete')
-    await page.waitForTimeout(300)
+    await until(async () => await thumbs.count() === pageCount)
     const afterDelete = await thumbs.count()
     const noConfirm = await page.getByRole('alertdialog').count() === 0
-    await page.getByRole('button', { name: '撤销' }).last().click()
-    await page.waitForTimeout(300)
+    await page.locator('.eqb-toast-action', { hasText: '撤销' }).click()
+    await until(async () => await thumbs.count() === pageCount + 1)
     const afterUndo = await thumbs.count()
     await page.locator('.deck-thumb[aria-current="true"]').focus()
     await page.keyboard.press('Delete')
-    await page.waitForTimeout(300)
+    await until(async () => await thumbs.count() === pageCount)
     check(`${label}：删一页不确认、可撤销`, noConfirm && afterDelete === pageCount && afterUndo === pageCount + 1 && await thumbs.count() === pageCount,
       `${afterDelete} / ${afterUndo} / ${await thumbs.count()}`)
 
@@ -174,17 +190,17 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await page.locator('[data-deck-action="present"]').click()
     const show = page.locator('.deck-show')
     await show.waitFor()
-    await page.waitForTimeout(300)
-    const fullscreen = await page.evaluate(() => document.fullscreenElement?.classList.contains('deck-show') ?? false)
+    const inFullscreen = () => page.evaluate(() => document.fullscreenElement?.classList.contains('deck-show') ?? false)
+    const fullscreen = await until(inFullscreen, 3000)
     const before = await show.innerText()
     await page.keyboard.press('Space')
-    await page.waitForTimeout(300)
+    await until(async () => await show.getAttribute('data-deck-show-step') === '1')
     const revealed = await show.getAttribute('data-deck-show-step') === '1' && (await show.innerText()).length > before.length
     await show.click()
-    await page.waitForTimeout(300)
+    await until(async () => await show.getAttribute('data-deck-show-page') === String(questionIndex + 2))
     const next = await show.getAttribute('data-deck-show-page')
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(300)
+    await until(async () => await show.count() === 0 && await page.evaluate(() => document.fullscreenElement === null))
     check(`${label}：放映先出答案再翻页，Esc 退出`, revealed && next === String(questionIndex + 2) && await show.count() === 0
       && await page.evaluate(() => document.fullscreenElement === null)
       && await page.locator('.deck-thumb[aria-current="true"]').getAttribute('data-page-key') === await thumbs.nth(questionIndex + 1).getAttribute('data-page-key'),
@@ -192,11 +208,17 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     if (label === 'chromium') check(`${label}：放映进入浏览器全屏`, fullscreen)
     if (fullscreen) {
       // 浏览器那边退出全屏（老师按了浏览器的退出），放映跟着关。
-      await page.locator('[data-deck-action="present"]').click()
-      await show.waitFor()
-      await page.waitForTimeout(300)
+      // 上一次退出全屏还在过渡时浏览器会拒绝新的全屏请求：没进全屏就关掉重开，最多三次。
+      await until(async () => {
+        await page.locator('[data-deck-action="present"]').click()
+        await show.waitFor()
+        if (await until(inFullscreen, 1500)) return true
+        await page.keyboard.press('Escape')
+        await until(async () => await show.count() === 0)
+        return false
+      }, 6000)
       await page.evaluate(() => document.exitFullscreen())
-      await page.waitForTimeout(400)
+      await until(async () => await show.count() === 0)
       check(`${label}：退出浏览器全屏时放映跟着关`, await show.count() === 0)
     }
 
@@ -211,7 +233,18 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     `${slides.length} 页、${notes.length} 份备注`)
 
     // 刷新：本机保存的内容还在。
-    await page.waitForTimeout(900)
+    // 等本机保存写进 IndexedDB（改过的字在里面）再刷新。
+    await until(() => page.evaluate(() => new Promise(resolve => {
+      const open = indexedDB.open('eqb-deck')
+      open.onerror = () => resolve(false)
+      open.onsuccess = () => {
+        const db = open.result
+        if (!db.objectStoreNames.contains('recipes')) { db.close(); resolve(false); return }
+        const all = db.transaction('recipes').objectStore('recipes').getAll()
+        all.onsuccess = () => { db.close(); resolve(JSON.stringify(all.result).includes('ZZQ')) }
+        all.onerror = () => { db.close(); resolve(false) }
+      }
+    })))
     await page.reload()
     await page.getByRole('button', { name: '接着上次的改' }).click()
     await title.waitFor()
@@ -248,7 +281,9 @@ async function run(browserType, { label, launch = {}, optional = false }) {
       }
       await rolePage.goto(`${origin}/?view=paper-browse&paperId=${paperId}&focusGroupId=${groupId}`)
       await rolePage.locator('.paper-browse-group-dock').waitFor({ state: 'attached' })
-      await rolePage.waitForTimeout(500)
+      // 等题组操作条的按钮画出来（入口和它们同一次渲染），owner 等到入口出现。
+      await rolePage.locator('.paper-browse-group-dock button').first().waitFor({ state: 'attached' })
+      if (role === 'owner') await rolePage.locator('[data-deck-entry="paper"]').first().waitFor().catch(() => {})
       const entries = await rolePage.locator('[data-deck-entry="paper"]').count()
       check(`${label}：整卷页「做成课件」${role === 'owner' ? '有' : '没有'}`, role === 'owner' ? entries > 0 : entries === 0, `入口 ${entries} 个`)
       await roleContext.close()
