@@ -4,7 +4,7 @@
 //
 //   sense-judge.mjs run <paperId> [--work DIR] [--dry-run]   取待判清单 → 近邻/单义项写回 → 出 Agent 题包
 //   sense-judge.mjs apply <work> [--max-rows M]                把 Agent 的答案写回（最多 M 处），并把新判的并进近邻样本库
-//   sense-judge.mjs daily [--max N] [--max-rows M]             有待判的卷逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处）
+//   sense-judge.mjs daily [--max N] [--max-rows M] [--max-auto A]  逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处，近邻+单义项最多 A 处）
 //   sense-judge.mjs review [--count 50] [--minority N]         抽近邻判过的处出复核题包（不给出近邻的答案；少数义项至少 N 处）
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
 //   sense-judge.mjs review-settle <work> [--reenable]          按裁决算错误率，7 天滚动决定停用；--reenable 达标时重新启用
@@ -116,9 +116,21 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'judge', '--queue', path.join(dir, 'queue.json'), ...library, '--out', picksFile],
     { stdio: ['ignore', 'inherit', 'inherit'] })
   const judged = readJson(picksFile)
+  // 落在待判短语范围内的单词行先挂起（2026-12-11 规划线程定）：不交近邻、单义项，也不进 Agent 题包，
+  // 等同一处的短语行判完再说（短语判成义项 → 单词行不判义；短语误配 → 放回照常判）。
+  // 队列项带 candidates，近邻结果只带 entryId。
+  const isPhrase = item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase')
+  const phraseSpans = new Map()
+  for (const item of queue.items.filter(isPhrase)) {
+    const key = `${item.blockKey}#${item.sentence}`
+    phraseSpans.set(key, [...phraseSpans.get(key) ?? [], [item.start, item.end]])
+  }
+  const inPhrase = item => !isPhrase(item) && (phraseSpans.get(`${item.blockKey}#${item.sentence}`) ?? [])
+    .some(([start, end]) => start <= item.start && item.end <= end)
+  const held = queue.items.filter(inPhrase).length
   // 写回上限：超出的近邻/单义项结果不写，留在待判里明天再判。
-  const picks = judged.picks.slice(0, Math.max(0, rowBudget))
-  const { rest } = judged
+  const picks = judged.picks.filter(pick => !inPhrase(pick)).slice(0, Math.max(0, rowBudget))
+  const rest = judged.rest.filter(i => !inPhrase(queue.items[i]))
   const written = {}
   for (const source of ['single-sense', 'neighbor']) {
     const rows = picks.filter(pick => pick.source === source)
@@ -131,7 +143,9 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
           && item.start === row.start && item.end === row.end)?.sentenceText ?? null })).join('\n') + (rows.length ? '\n' : ''))
     }
   }
-  const packet = rest.map(i => queue.items[i]).filter(item => item.inBudget).map((item, idx) => ({
+  // 短语行排在前面：短语只走 Agent，积压期间先判它们，挂起的单词行才能放行。
+  const packetItems = rest.map(i => queue.items[i]).filter(item => item.inBudget)
+  const packet = [...packetItems.filter(isPhrase), ...packetItems.filter(item => !isPhrase(item))].map((item, idx) => ({
     idx, ...anchorOf(item), sentenceText: item.sentenceText, sentence: markSentence(item), tier: queue.paper.tier,
     entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
       senses: (queue.entries[entryId]?.senses ?? []).filter(sense => !sense.folded) })),
@@ -139,10 +153,11 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
-    outOfBudget: rest.length - packet.length }
+    outOfBudget: rest.length - packet.length, heldInPhrase: held }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
   say(`${paperId}：待判 ${summary.pending} 处，单义项 ${picks.filter(p => p.source === 'single-sense').length}，`
-    + `近邻 ${picks.filter(p => p.source === 'neighbor').length}，交 Agent ${packet.length}，预算外留待以后 ${summary.outOfBudget}`)
+    + `近邻 ${picks.filter(p => p.source === 'neighbor').length}，交 Agent ${packet.length}，预算外留待以后 ${summary.outOfBudget}，`
+    + `短语里挂起 ${held}`)
   if (packet.length) say(`Agent 判 ${path.join(dir, 'packet.ndjson')}，答案写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
   return summary
 }
@@ -182,18 +197,21 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
 }
 
 // Owner 2026-12-10 07:40 PT 定的上限：每轮 ≤20 卷、≤5000 处，串行，5xx 或变慢即停。
-async function daily({ max = 20, maxRows = 5000, dryRun = false } = {}) {
+// --max-auto：近邻和单义项合计的上限，其余额度留给当天 Agent（短语积压期间 3000，给 Agent 留 2000）。
+async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, dryRun = false } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  if (!Number.isInteger(maxAuto) || maxAuto < 0 || maxAuto > maxRows) throw new Error('--max-auto 要是 0 到 --max-rows 的整数')
   const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
   const sentBefore = rowsSent
+  const autoLeft = () => maxAuto - (rowsSent - sentBefore)
   const left = () => maxRows - (rowsSent - sentBefore)
   const todo = papers.filter(paper => paper.pending > 0).slice(0, max)
   const results = []
   for (const paper of todo) {
-    if (left() <= 0) { say(`已发出 ${maxRows} 处写回，今天到此为止`); break }
+    if (autoLeft() <= 0) { say(`近邻和单义项已发出 ${maxAuto} 处写回，今天到此为止`); break }
     try {
-      results.push(await run(paper.paperId, { dryRun, rowBudget: left() }))
+      results.push(await run(paper.paperId, { dryRun, rowBudget: autoLeft() }))
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       results.push({ paperId: paper.paperId, error: error.message })
@@ -362,7 +380,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const main = {
     run: () => run(target, { work: option(args, '--work'), dryRun }),
     apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
-    daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)), dryRun }),
+    daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
+      maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))), dryRun }),
     review: () => review({ count: Number(option(args, '--count', 50)), minority: Number(option(args, '--minority', 0)),
       since: option(args, '--since', null) }),
     'review-apply': () => reviewApply(target),

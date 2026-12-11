@@ -6,6 +6,7 @@
 - 依赖：`pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt`，首次会下 bert-base-uncased（约 440 MB，huggingface.co）。
 - 样本库：`OTTER_SENSE_LIBRARY`，默认 `/mnt/project-files/otter-dictionary/sense-library`（云端会话缓存；权威副本以后放 R2）。没有样本库时近邻跳过、全交 Agent（本地 Mac 就是这样）。样本库只收 agent、editor、legacy 的标注，近邻、单义项、legacy-moved 不回灌。
 - 规则（2026-12-10 盲测，规划线程验收）：10 近邻，判成该词最常见义项要 10 票全同，其余义项 ≥9 票，都要与义项中心一致；模拟卷单义项词直接定（来源 single-sense），真题不走这条捷径。
+- 短语里的单词（2026-12-11）：落在待判短语范围内的单词行先挂起，不交近邻、单义项和 Agent，等短语行判完；Agent 题包里短语行排在前面。短语积压期间 `daily --max-auto 3000`：近邻和单义项合计最多 3000 处，其余 2000 处额度留给 Agent。
 - 复核（review-2，2026-12-11 规划线程定）：`review --count 50` 只抽近邻判过的处出题包（不给答案；`--minority N` 保证少数义项至少 N 处，`--since` 限定时间）。作答 `pick` 填义项、`UNSURE`，或 `MATCH`（挂错词条，如 drawing room 挂到 draw）。`review-apply` 把和近邻一致的直接算对，不一致的出盲裁题包 `adjudicate.ndjson`（两个义项随机排成 A / B，看不出哪边是近邻），由另起的一次独立判断填 `A`/`B`/`both`（两说都通，算可接受）/`match`；`review-settle` 只把裁定近邻错的算错，匹配问题单列计数不计对错。停用看 7 天滚动合计：一致率 < 95%，或少数义项（至少 10 处）< 90%；单日低于 85% 立即停。停用后补抽达标（一致率 ≥95%、少数义项 ≥90%）用 `review-settle <dir> --reenable` 重新启用。每天的近邻抽查不少于 50 处。
 - 预算沿用 dict-update：真题和短语全判，模拟卷每词每卷最多 2 处；`otter-data/sense-priority.json` 的词不限。预算外的待判处留着，以后放宽预算或近邻样本多了再判。
 - Agent 答题格式同 dict-update：`answers.ndjson` 每行 `{"idx":0,"pick":"w:address#s2"}`；各义项都不适用填 `NONE`（可附 `newSense`），拿不准填 `UNSURE`。NONE 进 `new-senses.ndjson` 交 Medium 复核。
