@@ -159,6 +159,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 - 受影响的卷：写入线程启动后算出每个词条的匹配投影（`matchKeysFor`），和 `entry_match_key` 里的旧投影比。新增、删除、短语改动、单词改 headword 时，取新旧词元集合的并集；单词只增删词形时，只取增删的那几个词形。然后分片扫 `block.text`，用匹配器自己的切词和折叠：单词词形命中任一词元、短语的字面词元全在，这份卷就算受影响。结果是匹配器真实结果的超集（旧行一定有它的词元在原文里），不建倒排表。288 卷合成库全扫约 0.95 s，单片最长 4.2 ms（写入线程里）。
 - 重建：受影响卷的 `paper_index.matcher_version` 置成 `stale`，和新的 `entry_match_key` 在同一个事务里写。之后照常逐卷重建，切片、卷间歇、中途 checkpoint、统计 dirty 重算全部沿用。同一段文字的其他卷、没重建的卷里别的词条（如新增 boarding school 后 school 的计数），由受影响词条的统计重算一起更新。
+- 游离词原形：原形取决于整套已收录词形（进出课标表的词条会改变 accommodated 这类词的原形），所以 meta `stray_classifier_version` 存「分类规则版本:已知词表摘要」，摘要变了就把所有游离词的原形按词形分页重算一遍（只重写变了的行，断点续跑）。上线第一次会因为格式变化走一遍。
 - 判义：`sense_annotation` 按锚点存，重建时按锚点和 blockHash 套回，位置没变的判义原样保留，senseSource 不变。
 - 扫描只对开始时那一版词条投影有效。词条文件只随部署变，部署会重启进程，所以中途新发的卷本来就用同一版词条建，不用再扫。
 - 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。设了 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=1` 时只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建。

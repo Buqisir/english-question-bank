@@ -1,6 +1,7 @@
 // 超纲词条（extra_entry，entryId 'x:<lemma>'）和游离词的原形（stray_word.lemma）。
 // 词条数据离线由 ECDICT 生成（scripts/paper-dictionary/extra-entries/build-extra-entries.mjs），随部署进
 // otter-data/extra-entries.json；这里只把它同步进 otter.sqlite，并给还没有原形的游离词补上原形。
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -19,11 +20,11 @@ export function readExtraEntries() {
 
 export function createStrayLemmatizer(matchEntries) {
   const data = path.join(here, '../../shared/paper-dictionary/data')
-  const classify = createStrayClassifier({
-    known: knownWordForms(matchEntries, isStandardSearchForm),
-    lemmas: readJson(path.join(data, 'ecdict-lemmas.json')).lemmas,
-  })
-  return lemmatizerOf(classify, matchEntries)
+  const known = knownWordForms(matchEntries, isStandardSearchForm)
+  const classify = createStrayClassifier({ known, lemmas: readJson(path.join(data, 'ecdict-lemmas.json')).lemmas })
+  const lemmatize = lemmatizerOf(classify, matchEntries)
+  lemmatize.lexicon = lexiconDigest(known, matchEntries)
+  return lemmatize
 }
 
 // The same for the server: reads the lemma file asynchronously and gives the event loop back between the
@@ -36,7 +37,24 @@ export async function createStrayLemmatizerAsync(matchEntries, { pause = () => n
   await pause()
   const known = knownWordForms(matchEntries, isStandardSearchForm)
   await pause()
-  return lemmatizerOf(createStrayClassifier({ known, lemmas }), matchEntries)
+  const lemmatize = lemmatizerOf(createStrayClassifier({ known, lemmas }), matchEntries)
+  await pause()
+  lemmatize.lexicon = lexiconDigest(known, matchEntries)
+  return lemmatize
+}
+
+// What a stray's lemma depends on besides the classifier rules: the known forms (which entries are listed, their
+// forms, the phrase spellings) and the headwords a rootOfListed lemma takes. An entry change that only rebuilds
+// some papers can still change the lemma of strays in others, so a new digest relemmas every stray.
+function lexiconDigest(known, matchEntries) {
+  const plain = value => value instanceof Map ? [...value].map(([key, item]) => [key, plain(item)]).sort()
+    : value instanceof Set ? [...value].sort()
+      : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, plain(value[key])])) : value
+  const hash = createHash('sha256')
+  hash.update(JSON.stringify([...known].sort()))
+  hash.update(JSON.stringify(plain({ nounOnlyEntries: known.nounOnlyEntries, phraseForms: known.phraseForms })))
+  hash.update(JSON.stringify([...new Set(known.values())].sort().map(id => [id, matchEntries.get(id)?.headword ?? null])))
+  return hash.digest('hex').slice(0, 12)
 }
 
 // 只有超纲词记原形（x: 词条的键）；课标词的屈折、派生、合成形记词形本身，不把 strokes 记到 strike 名下。
@@ -121,13 +139,15 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
   const db = index.db
   if (!db || index.readOnly) return { filled: 0 }
   let filled = 0
-  if (index.meta('stray_classifier_version') !== STRAY_CLASSIFIER_VERSION) {
+  // The rules' version and the known-word lexicon together (a lemmatizer without a digest: the rules alone).
+  const version = lemmatize.lexicon ? `${STRAY_CLASSIFIER_VERSION}:${lemmatize.lexicon}` : STRAY_CLASSIFIER_VERSION
+  if (index.meta('stray_classifier_version') !== version) {
     const next = db.prepare('SELECT DISTINCT fold FROM stray_word WHERE fold > ? ORDER BY fold LIMIT ?')
     // 原形没变的行不重写：版本升级多半只动少数词形，这样一遍走下来只剩每步一次断点 meta 的小写入，不往 WAL 写全库。
     const rewrite = db.prepare('UPDATE stray_word SET lemma = ? WHERE fold = ? AND lemma IS NOT ?')
     // 断点记成「版本 + 词形」：中途又升了一次版本就从头走，不接着上一版的断点。
     const saved = index.meta('stray_relemma_cursor')
-    const prefix = `${STRAY_CLASSIFIER_VERSION}\u001f`
+    const prefix = `${version}\u001f`
     let cursor = saved?.startsWith(prefix) ? saved.slice(prefix.length) : ''
     for (;;) {
       const folds = next.all(cursor, STEP_FOLDS).map(row => row.fold)
@@ -148,7 +168,7 @@ export function* fillStrayLemmasSteps(index, lemmatize, { limit = 5000 } = {}) {
       yield
     }
     inTransaction(db, () => {
-      index.setMeta('stray_classifier_version', STRAY_CLASSIFIER_VERSION)
+      index.setMeta('stray_classifier_version', version)
       db.prepare("DELETE FROM meta WHERE key = 'stray_relemma_cursor'").run()
     })
   }

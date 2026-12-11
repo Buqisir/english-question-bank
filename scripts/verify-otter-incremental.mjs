@@ -55,6 +55,15 @@ assert(papers.size >= 8, `real sample papers: ${papers.size}`)
     sentences: [{ id: 's1', en: 'W: Is it a boarding school? M: Yes, and I felt like a laughing stock there.' }] } } }
   papers.set('paper-mock-incremental-phrases', { ...base, paperId: 'paper-mock-incremental-phrases', tier: 'mock', title: 'incremental phrases' })
 }
+{
+  // A stray whose lemma comes from a listed entry, in a paper without that entry's own forms.
+  const base = structuredClone(papers.values().next().value)
+  const group = base.groups.find(item => item.passage?.paragraphs?.length)
+  group.passage.paragraphs = [{ paragraphId: `${group.passage.paragraphs[0].paragraphId}-lemma`,
+    text: 'The old hotel accommodated forty guests, and every family was accommodated by noon.' }]
+  papers.set('paper-mock-incremental-lemma', { ...base, groups: [group], paperId: 'paper-mock-incremental-lemma', tier: 'mock', title: 'lemma',
+    listeningAnalysis: null })
+}
 const bankFile = path.join(tmp, 'bank.sqlite')
 {
   const bank = new DatabaseSync(bankFile)
@@ -248,6 +257,27 @@ try {
   const statsAfter = read(overlapFile, 'SELECT * FROM entry_stat WHERE entry_id IN (?, ?) ORDER BY 1, 2', pair.first, pair.second)
   assert(statsAfter.length === statsBefore.length, 'the words keep their stat rows')
   assert(overlapRebuilt.length < total)
+
+  // 5. An entry leaves the syllabus lists: its own forms' papers are rebuilt, and the lemmas of strays elsewhere
+  // (accommodated → accommodation while it was listed) follow in every paper.
+  {
+    const listed = 'w:accommodation'
+    assert(entries.get(listed)?.lists?.some(list => list === '3000' || list === '3100'), listed)
+    const unlisted = edited(map => {
+      const entry = map.get(listed)
+      entry.lists = entry.lists.filter(list => list !== '3000' && list !== '3100')
+      entry.textbookLists = []
+      entry.yiwuLists = []
+    })
+    const file = copyOf(base)
+    const reference = await fullBuild(unlisted, annotations)
+    const lemmaOf = target => read(target, "SELECT DISTINCT lemma FROM stray_word WHERE paper_id = 'paper-mock-incremental-lemma' AND fold = 'accommodated'")
+    assert.deepEqual(lemmaOf(file), [{ lemma: 'accommodation' }], 'while listed, the stray takes the listed entry as its lemma')
+    const run = await reconcile(file, unlisted)
+    assert(!indexedAt(file).has('paper-mock-incremental-lemma') || lemmaOf(reference)[0].lemma !== 'accommodation', 'the reference lemma moved')
+    assertSameIndex(file, reference, `${listed} leaves the lists`)
+    console.log(`ok incremental lists change (${listed}): every table, stray lemmas included, equals a full rebuild`)
+  }
 
   // Same text in two papers: a paper that copies a rebuilt paper's passage keeps its representative flags in step.
   {
