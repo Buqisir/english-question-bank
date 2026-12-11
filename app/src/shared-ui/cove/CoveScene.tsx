@@ -13,7 +13,7 @@
  * - 画面对读屏隐身（aria-hidden）：清单是正身，「今天海湾里有」的文字版由调用方放在清单区（coveTodayText）。
  * - 不认识的 kind（二期 kelp、flatstone 等）安静跳过。画里最多 COVE_SCENE_MAX 件，更早的只在清单里。
  */
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { COVE_SCENE_MAX, flowerGrowth } from '../../../../shared/keepsakes/keepsakes.mjs'
 import { hashSeed, seededOrder, seededRandom } from '../../../../shared/keepsakes/cove.mjs'
 import { Pause, Play } from '../../icons'
@@ -87,10 +87,11 @@ export function CoveScene({
   const [paused, setPaused] = useState(false)
   const [clockTod, setClockTod] = useState<CoveTimeOfDay>(() => coveTimeOfDay(new Date()))
 
-  // 容器宽度决定全景还是左段（同一套坐标）。
-  useEffect(() => {
+  // 容器宽度决定全景还是左段（同一套坐标）。画之前先量一次，宽屏第一帧不会先闪手机那一段。
+  useLayoutEffect(() => {
     const el = rootRef.current
     if (!el || layout) return
+    setMeasuredWide(el.getBoundingClientRect().width >= WIDE_MIN_PX)
     const ro = new ResizeObserver(([entry]) => setMeasuredWide(entry.contentRect.width >= WIDE_MIN_PX))
     ro.observe(el)
     return () => ro.disconnect()
