@@ -67,16 +67,26 @@ try {
   // 2. The event loop keeps ticking while the worker lists (cold worker included).
   await closeReviewListWorker()
   const loop = monitorEventLoopDelay({ resolution: 5 })
+  const threadCpuMs = () => { const { user, system } = process.threadCpuUsage(); return (user + system) / 1000 }
   const syncStarted = performance.now()
+  const syncCpuStarted = threadCpuMs()
   createImportReviewStore({ dbPath, filesRoot, rendererBuildId: `${rendererBuildId}`, targetBuildIdentity: pendingTarget })
     .listPapers({ includeMetadata: true })
+  const syncCpuMs = threadCpuMs() - syncCpuStarted
   const syncMs = performance.now() - syncStarted
   loop.enable()
+  const workerCpuStarted = threadCpuMs()
   await store.listPapersAsync({ includeMetadata: true })
+  const workerCpuMs = threadCpuMs() - workerCpuStarted
   loop.disable()
   const loopMaxMs = loop.max / 1e6
-  console.log(JSON.stringify({ papers: count, inProcessListMs: Math.round(syncMs), workerListLoopMaxMs: Math.round(loopMaxMs) }))
-  assert.ok(loopMaxMs < 100, `event loop blocked ${loopMaxMs.toFixed(1)} ms while the worker listed`)
+  console.log(JSON.stringify({ papers: count, inProcessListMs: Math.round(syncMs), inProcessListCpuMs: Math.round(syncCpuMs),
+    workerListLoopMaxMs: Math.round(loopMaxMs), workerListMainThreadCpuMs: Math.round(workerCpuMs) }))
+  // BUB-486: gate on this thread's own CPU, not the loop-delay histogram. A busy CI runner
+  // deschedules the process and the histogram reads that as blocking (082308fd: 300.4 ms, rerun
+  // green). Thread CPU only counts work this thread ran while the worker listed, cold start
+  // included, so listing in-process again still fails it.
+  assert.ok(workerCpuMs < 100, `main thread spent ${workerCpuMs.toFixed(1)} ms CPU while the worker listed`)
 
   // 3. Coalescing, bounded waiting, timeout.
   const request = target => ({ store: { dbPath, filesRoot, rendererBuildId, busyTimeoutMs: 5000 }, target, includeMetadata: true })
