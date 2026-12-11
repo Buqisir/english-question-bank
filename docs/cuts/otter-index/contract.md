@@ -77,7 +77,9 @@ index.entryStats(entryIds, { viewer })
 // 已定的行先于歧义行选代表；是否标了义项不影响代表（代表未标而副本已标时，那个义项不进计数）。
 // 只有原文 ≥ OTTER_DEDUPE_MIN_CHARS（40 个字符）的块参与去重；更短的块（完形、七选五的单词选项，短题干，
 // 听力短句）各卷各算，「当过几次完形选项」才数得对。≥40 字符的套话题干（如 "Which of the following is the best
-// title for the text?"）照样合并；块哈希只看文本，同一份卷里重复的长块也合并。
+// title for the text?"）照样合并；块哈希只看文本，同一份卷里重复的长块也合并。文字答案只和文字答案合并，不和同字的正文合并
+// （stats-5-dedupe-flags）。代表在重算统计时存进 occurrence.rep_public / rep_all（各有索引），列表按标记读；
+// 写入后到下一轮 reconcile 重算之前，新行先当代表、被删卷的副本暂不显示，几秒内恢复。
 
 index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
 // → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },
