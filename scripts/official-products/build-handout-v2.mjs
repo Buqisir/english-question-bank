@@ -63,6 +63,7 @@ function measure(spec) {
   const label = (el) => `${el.className && typeof el.className === 'string' ? `.${el.className.split(' ')[0]}` : el.tagName.toLowerCase()} 「${(el.textContent || '').trim().slice(0, 18)}」`
   const pages = [...document.querySelectorAll('.h2-page')]
   const realRefs = []
+  const splits = []
   const pageReport = pages.map((page, pi) => {
     const where = `第 ${pi + 1} 页`
     const flow = page.dataset.flow
@@ -166,11 +167,19 @@ function measure(spec) {
       const ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
       if (ratio < spec.contrastMin) fails.contrast.push(`${where} ${label(el)} ${hex(getComputedStyle(el).color)} 对 ${bgOf(el)} = ${ratio.toFixed(2)}`)
     }
+    // 真题片段一行放完，不出子卡
+    for (const el of page.querySelectorAll('.h2-entry-snip')) if (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > el.closest('.h2-subcard').getBoundingClientRect().right - 2) fails.limits.push(`${where} 真题片段出了子卡「${el.textContent.slice(0, 24)}」`)
+    // 末页也不能只剩零头：一条流的末页至少用到 25%
+    if (lastOfFlow && usedShare < 0.25) fails.fill.push(`${where} 是末页但只用了 ${(usedShare * 100).toFixed(0)}%`)
+    // 解析最多两个箭头：线索 → 判断 → 答案
+    for (const el of page.querySelectorAll('.h2-exp')) { const n = el.querySelectorAll('.h2-arrow').length; if (n > 2) fails.labels.push(`${where} 解析 ${n} 个箭头「${el.textContent.trim().slice(0, 16)}」`) }
+    // 知识框和例题叠盒：拆开时记下来
+    for (const k of page.querySelectorAll('.h2-unit--kbox')) if (!k.nextElementSibling?.classList.contains('h2-unit--example')) splits.push(`第 ${pi + 1} 页末 ${k.querySelector('.h2-kbox-tab').textContent}`)
     for (const el of page.querySelectorAll('.h2-caution')) if (el.querySelector('.h2-caution-label')?.textContent.trim() !== '易错提醒') fails.labels.push(`${where} 易错提醒没有标签词`)
     for (const el of page.querySelectorAll('.h2-caution *')) { const r = el.getBoundingClientRect(); if (r.width && r.right > box.right + 0.5) fails.outside.push(`${where} 易错提醒的字出了版心`) }
     // 13 「真题」小标：题库里这一空的答案要出现在条目里
     for (const m of page.querySelectorAll('.h2-mark--real[data-ref]')) {
-      const entryText = m.parentElement.textContent.toLowerCase()
+      const entryText = m.closest('.h2-entry').textContent.toLowerCase()
       const word = m.dataset.answerWord.toLowerCase()
       realRefs.push({ page: pi + 1, ref: m.dataset.ref, answer: m.dataset.answerWord, ok: entryText.includes(word) })
       if (!entryText.includes(word)) fails.real.push(`${where} 真题 ${m.dataset.ref} 的答案 ${m.dataset.answerWord} 不在条目里`)
@@ -179,7 +188,7 @@ function measure(spec) {
   })
   const totals = { cautions: document.querySelectorAll('.h2-page .h2-caution').length, contrasts: document.querySelectorAll('.h2-page .h2-contrast').length }
   const fonts = ['400 10.5pt "EQB Source Han Sans"', '500 10.5pt "EQB Source Han Sans"', '700 10.5pt "EQB Source Han Sans"', '11.5pt "EQB Termes"', '300 22pt "EQB Inter"'].map((f) => [f, document.fonts.check(f, 'A汉')])
-  return { pages: pageReport, fails, fonts, totals, realRefs, contentBox: [...document.querySelectorAll('.h2-body')].map((b) => { const r = b.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height } }) }
+  return { pages: pageReport, fails, fonts, totals, realRefs, splits, contentBox: [...document.querySelectorAll('.h2-body')].map((b) => { const r = b.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height } }) }
 }
 
 // 浅底面积：截图里令牌浅底的像素占版心的比例
@@ -215,7 +224,7 @@ try {
     const tints = HANDOUT_V2.tintKeys.map((k) => HANDOUT_V2_PALETTES[palette][k])
     const tintShares = m.contentBox.map((box) => Number(tintShare(shot, box, tints).toFixed(3)))
     rmSync(shot)
-    report.editions[name] = { pdfPages: m.pages.length, pages: m.pages.map((p, i) => ({ ...p, tintShare: tintShares[i] })), fonts: m.fonts, fails: m.fails, totals: m.totals, realRefs: m.realRefs }
+    report.editions[name] = { pdfPages: m.pages.length, pages: m.pages.map((p, i) => ({ ...p, tintShare: tintShares[i] })), fonts: m.fonts, fails: m.fails, totals: m.totals, realRefs: m.realRefs, splits: m.splits }
     const tmp = path.join(out, `.pages-${name}`)
     rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp)
     if (name === 'student') {
@@ -259,7 +268,7 @@ const rules = {
   '1 字号（集合内，最小 9pt）': e.fails.fontSize, '2 格的整数倍': e.fails.grid, '3 块宽': e.fails.width, '4 版心外（出血构件除外）': e.fails.outside,
   '5 颜色只用令牌': e.fails.color, '6 只许令牌细边 0.5–0.75pt': e.fails.border, '7 浅底面积（讲解 55%，练习和答案 15%）': tintFails,
   '8 放得下、非末页用满 70%': e.fails.fill, '9 字数行数上限': e.fails.limits, '10 出处和练习页零答案': [...e.fails.sources, ...e.fails.answers],
-  '11 左对齐不断词、英文一行 ≤ 80 字符': [...e.fails.align, ...e.fails.lineChars], '12 标签对比度和易错标签': [...e.fails.contrast, ...e.fails.labels],
+  '11 左对齐不断词、英文一行 ≤ 80 字符': [...e.fails.align, ...e.fails.lineChars], '12 标签对比度、易错标签、解析 ≤ 2 个箭头': [...e.fails.contrast, ...e.fails.labels],
   '13 真题小标都能在题库查到': e.fails.real,
   '14 易错提醒 ≤ 3、对比卡 ≤ 2': [...(e.totals.cautions > 3 ? [`易错提醒 ${e.totals.cautions} 条`] : []), ...(e.totals.contrasts > 2 ? [`对比卡 ${e.totals.contrasts} 组`] : [])],
   '15 手机不横向溢出': report.phone.width > 390 ? [`页面宽 ${report.phone.width}px`] : [],
@@ -271,6 +280,7 @@ console.log(`== student: ${e.pdfPages} 页 ${e.pages.map((p) => `${p.page}${p.fl
 for (const [rule, list] of Object.entries(rules)) console.log(`  ${list.length ? '✗' : '✓'} ${rule}${list.length ? `：${list.slice(0, 6).join('；')}${list.length > 6 ? ` 等 ${list.length} 处` : ''}` : ''}`)
 const ref = report.editions['study-reference-palette']
 console.log(`== 参考色板对照（只报）：${ref.pdfPages} 页，标签对比度不达标 ${ref.fails.contrast.length} 处 ${ref.fails.contrast.slice(0, 3).join('；')}`)
+console.log('知识框和例题拆开:', e.splits.length ? e.splits.join('；') : '无')
 console.log('真题小标:', e.realRefs.length, '条；components:', JSON.stringify(report.checks.componentClasses))
 const failed = unknownClasses.size || unknownSelectors.length || Object.values(rules).some((l) => l.length)
 if (failed) { console.error('门禁没过'); process.exitCode = 1 }

@@ -5,11 +5,11 @@
 // 色板可换：palette 'mist'（默认）或 'reference'（Owner 参考件原色板，只出对照图，不进默认）。
 import { paperFontFaces } from '../../../shared/papersurface/paperFonts.mjs'
 
-// 暂定色值（标「暂定」）由门禁实测对比度后报规划线程定，这里不自己改数。
+// 暂定色值由门禁实测对比度后报规划线程定，这里不自己改数。易错标签字 12-11 规划线程定为 #AD432C（对底 4.73）。
 export const HANDOUT_V2_PALETTES = Object.freeze({
   mist: {
     ink: '#191D18', muted: '#5D6B66', deep: '#2C6E56', mid: '#A8D9C6', soft: '#DDF1E8', hit: '#F2FAF6', line: '#BFE2D3',
-    analysis: '#FCF0D2', analysisTop: '#EBD9A0', star: '#F2C14E', caution: '#FBE3DA', cautionText: '#B4472F',
+    analysis: '#FCF0D2', analysisTop: '#EBD9A0', star: '#F2C14E', caution: '#FBE3DA', cautionText: '#AD432C',
     answer: '#29424D', answerText: '#29424D', term: '#2C6E56', paper: '#FFFFFF',
   },
   reference: {
@@ -156,7 +156,7 @@ b, strong { font-weight: 700; }
 .h2-lead { margin-top: var(--g); font: 500 10.5pt/16.5pt var(--zh); }
 
 /* ---- 考情表：通栏无竖线，表头浅薄荷底 ---- */
-.h2-freq { margin-bottom: calc(6 * var(--g)); }
+.h2-freq { margin-bottom: calc(4 * var(--g)); }
 
 .h2-freq-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 
@@ -170,7 +170,7 @@ b, strong { font-weight: 700; }
 
 .h2-freq-table th:nth-child(1) { width: 30mm; }
 .h2-freq-table th:nth-child(2) { width: 22mm; }
-.h2-freq-table th:nth-child(4) { width: 40mm; }
+.h2-freq-table th:nth-child(4) { width: 52mm; }
 
 .h2-freq-count { font-family: var(--corpus); font-weight: 700; }
 
@@ -179,7 +179,7 @@ b, strong { font-weight: 700; }
 /* ---- 知识组：知识框 → 例题叠盒 → 对比卡 → 易错提醒 ---- */
 .h2-unit { flex-shrink: 0; }
 
-.h2-unit--kbox { margin-top: calc(8 * var(--g)); }
+.h2-unit--kbox { margin-top: calc(6 * var(--g)); }
 .h2-unit--first { margin-top: calc(4 * var(--g)); }
 
 /* 知识框：通栏浅薄荷圆角框，顶沿骑一个标签胶囊；框内左右两张白子卡 */
@@ -227,7 +227,9 @@ b, strong { font-weight: 700; }
 
 .h2-entry--real { background: var(--hit); }
 
-.h2-entry [lang="en"] { font-size: 11.5pt; }
+.h2-entry-skel { font: 500 10.5pt/16.5pt var(--zh); }
+
+.h2-entry-snip { padding-left: 1mm; font: 400 11.5pt/16.5pt var(--corpus); white-space: nowrap; }
 
 .h2-entry b { color: var(--term); }
 
@@ -269,7 +271,7 @@ b, strong { font-weight: 700; }
 
 .h2-example-no { color: var(--deep); font: 700 10.5pt/16.5pt var(--zh); }
 
-.h2-src { color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
+.h2-src { color: var(--muted); font: 400 9pt/13.75pt var(--zh); white-space: nowrap; }
 
 .h2-example-stem { max-width: 130mm; font: 400 11.5pt/16.5pt var(--corpus); }
 
@@ -304,6 +306,8 @@ b, strong { font-weight: 700; }
 
 .answer-fill { color: var(--term); font-weight: 700; }
 
+.h2-ccard .answer-fill { padding: 0 0.6mm; border-radius: 2pt; background: var(--hit); }
+
 .source-underline { background: none; }
 
 /* 易错提醒：右端伸到纸边、左端圆角 10pt，宽为版心的 82%，靠右；文字留在版心里 */
@@ -320,7 +324,7 @@ b, strong { font-weight: 700; }
 .h2-caution b { color: var(--ink); }
 
 /* 星标归纳：白底细边，左上角骑一个 20pt 星标圆 */
-.h2-unit--star { margin-top: calc(8 * var(--g)); }
+.h2-unit--star { margin-top: calc(6 * var(--g)); }
 
 .h2-star { position: relative; padding: calc(3 * var(--g)) 4mm calc(3 * var(--g)) 8mm; border: 0.75pt solid var(--line); border-radius: 7pt; }
 
@@ -422,6 +426,7 @@ b, strong { font-weight: 700; }
   .h2-freq-table th:nth-child(3), .h2-freq-table td:nth-child(3) { display: none; }
   .h2-caution { width: auto; margin-right: -14px; padding-right: 14px; }
   .h2-unit--tail { margin-top: 24px; }
+  .h2-entry-snip, .h2-src { white-space: normal; }
 }
 `
 }

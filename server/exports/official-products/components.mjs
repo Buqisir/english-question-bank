@@ -83,7 +83,7 @@ export const officialComponents = [
   { name: 'H2Edge', role: '右缘边条：满高 9 mm，练习页 45° 斜纹，答案页实条', classes: ['h2-edge', 'h2-edge--stripe', 'h2-edge--solid'] },
   { name: 'H2Freq', role: '考情表：通栏无竖线，形式、考过几次、常见位置、代表真题，由题库现算', classes: ['h2-freq', 'h2-freq-table', 'h2-freq-count', 'h2-freq-caption'] },
   { name: 'H2KnowledgeBox', role: '知识框：浅薄荷圆角框，顶沿骑标签胶囊，框内两张白子卡',
-    classes: ['h2-kbox', 'h2-kbox-tab', 'h2-kbox-legend', 'h2-subcards', 'h2-subcard', 'h2-subcard-label', 'h2-entries', 'h2-entry', 'h2-entry--real'] },
+    classes: ['h2-kbox', 'h2-kbox-tab', 'h2-kbox-legend', 'h2-subcards', 'h2-subcard', 'h2-subcard-label', 'h2-entries', 'h2-entry', 'h2-entry--real', 'h2-entry-skel', 'h2-entry-snip'] },
   { name: 'H2Mark', role: '「真题」「常见」小标：真题必须在题库查得到（data-ref 留底，不印）', classes: ['h2-mark', 'h2-mark--real', 'h2-mark--std'] },
   { name: 'H2Diagram', role: '图解：时间轴，两色，图内字 ≥ 9pt',
     classes: ['h2-figure', 'h2-diagram', 'h2-caption', 'h2-dg-axis', 'h2-dg-tick', 'h2-dg-arrow', 'h2-dg-dot', 'h2-dg-span', 'h2-dg-now', 'h2-dg-now-text', 'h2-dg-text', 'h2-dg-small'] },

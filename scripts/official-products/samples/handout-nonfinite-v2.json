@@ -8,12 +8,35 @@
   "edition": "第 0 版 · v2 样张",
   "facet": "grammar-fill.given.verb.non-finite",
   "pages": {
-    "study": { "tab": "非谓语 · 讲解", "en": "NON-FINITE VERBS", "zh": "非谓语讲解", "lead": "先看非谓语怎么考，再分四组讲判断，每组配一道真题。", "foot": "讲解" },
-    "practice": { "tab": "非谓语 · 练习", "en": "PRACTICE", "zh": "非谓语练习", "lead": "合上讲解独立完成 14 道真题，做完再翻答案页。", "foot": "练习" },
-    "answers": { "tab": "非谓语 · 答案", "en": "ANSWERS", "zh": "答案与解析", "lead": "每题先找句内线索，再下结论。", "foot": "答案" }
+    "study": {
+      "tab": "非谓语 · 讲解",
+      "en": "NON-FINITE VERBS",
+      "zh": "非谓语讲解",
+      "lead": "先看非谓语怎么考，再分四组讲判断，每组配一道真题。",
+      "foot": "讲解"
+    },
+    "practice": {
+      "tab": "非谓语 · 练习",
+      "en": "PRACTICE",
+      "zh": "非谓语练习",
+      "lead": "合上讲解独立完成 14 道真题，做完再翻答案页。",
+      "foot": "练习"
+    },
+    "answers": {
+      "tab": "非谓语 · 答案",
+      "en": "ANSWERS",
+      "zh": "答案与解析",
+      "lead": "每题先找句内线索，再下结论。",
+      "foot": "答案"
+    }
   },
   "freq": {
-    "cols": ["形式", "考过几次", "常见位置", "代表真题"],
+    "cols": [
+      "形式",
+      "考过几次",
+      "常见位置",
+      "代表真题"
+    ],
     "where": {
       "to do": "目的状语；名词后作定语；It is … to do",
       "doing": "伴随状语；名词后作定语；介词后",
@@ -32,14 +55,40 @@
         {
           "label": "先数谓语",
           "entries": [
-            { "mark": "std", "html": "一个句子一个谓语；再有动词，要么加连词，要么用非谓语。" },
-            { "mark": "real", "ref": { "paper": "paper-2022-i", "no": 56 }, "html": "<en>Covering an area …, the GPNP will be …</en>　主句已有 **will be**" },
-            { "mark": "real", "ref": { "paper": "paper-2022-yi", "no": 69 }, "html": "<en>the event included …, inviting …</en>　逗号前已有谓语" }
+            {
+              "mark": "std",
+              "skel": "多出的动词：加连词，或用非谓语"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2022-i",
+                "no": 56
+              },
+              "skel": "句首分词作状语，主句另有谓语",
+              "snip": "Covering an area about three times"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2023-jia",
+                "no": 65
+              },
+              "skel": "句末分词作伴随，前面已有谓语",
+              "snip": "begins, borrowing some familiar words"
+            }
           ]
         },
-        { "label": "四种形式和谓语的先后", "diagram": "timeline" }
+        {
+          "label": "四种形式和谓语的先后",
+          "diagram": "timeline"
+        }
       ],
-      "example": { "paper": "paper-2021-ii", "no": 58, "analysis": "句中已有谓语 **decided**，空前没有连词 → 填非谓语；做这件事是**为了**教育人们 → 表目的，用 **to educate**。" }
+      "example": {
+        "paper": "paper-2021-ii",
+        "no": 58,
+        "analysis": "句中已有谓语 **decided**，空前没有连词 → 填非谓语；做这件事是**为了**教育人们 → 表目的，用 **to educate**。"
+      }
     },
     {
       "title": "to do：目的和将要做的事",
@@ -47,24 +96,77 @@
         {
           "label": "作目的状语",
           "entries": [
-            { "mark": "real", "ref": { "paper": "paper-2023-jia", "no": 61 }, "html": "<en>people have told fables to teach a lesson</en>" },
-            { "mark": "real", "ref": { "paper": "paper-zj-2024-jan", "no": 56 }, "html": "<en>buying extra to benefit from price reductions</en>" },
-            { "mark": "real", "ref": { "paper": "paper-2022-yi", "no": 68 }, "html": "句首也行：<en>To strengthen the connection …</en>" }
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2023-jia",
+                "no": 61
+              },
+              "skel": "谓语后接 to do，表目的",
+              "snip": "to teach a lesson or to pass on wisdom"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-zj-2024-jan",
+                "no": 56
+              },
+              "skel": "to do 短语接在动作后，表目的",
+              "snip": "to benefit from price reductions"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2022-yi",
+                "no": 68
+              },
+              "skel": "句首 To do，也表目的",
+              "snip": "To strengthen the connection"
+            }
           ]
         },
         {
           "label": "作定语、作宾语",
           "entries": [
-            { "mark": "real", "ref": { "paper": "paper-zj-2020-jul", "no": 60 }, "html": "<en>the power of technology to change lives</en>　名词后" },
-            { "mark": "real", "ref": { "paper": "paper-zj-2022-jan", "no": 65 }, "html": "<en>she plans to continue the practice</en>　plan 后" },
-            { "mark": "std", "html": "<en>It is + 形容词 + to do</en>，不定式作真主语" }
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-zj-2020-jul",
+                "no": 60
+              },
+              "skel": "名词 + to do 作定语",
+              "snip": "the power of technology to change lives"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-zj-2022-jan",
+                "no": 65
+              },
+              "skel": "plan、hope 等 + to do 作宾语",
+              "snip": "she plans to continue the practice"
+            },
+            {
+              "mark": "std",
+              "skel": "It is + 形容词 + to do：真主语"
+            }
           ]
         }
       ],
-      "example": { "paper": "paper-2025-ii", "no": 62, "analysis": "空前是名词 **the chance** → chance 后接不定式作定语，说“去发现”的机会 → **to discover**。" },
+      "example": {
+        "paper": "paper-2025-ii",
+        "no": 62,
+        "analysis": "空前是名词 **the chance** → chance 后接不定式作定语，说“去发现”的机会 → **to discover**。"
+      },
       "contrast": {
-        "a": { "paper": "paper-2020-bing", "no": 67 },
-        "b": { "paper": "paper-zj-2020-jul", "no": 63 },
+        "a": {
+          "paper": "paper-2020-bing",
+          "no": 67
+        },
+        "b": {
+          "paper": "paper-zj-2020-jul",
+          "no": 63
+        },
         "caution": "两句都作状语：出发是**为了**找画家，表目的用 **to do**；按时播种的**同时**利用洪水，表伴随用 **doing**。"
       }
     },
@@ -74,24 +176,72 @@
         {
           "label": "主动 → doing",
           "entries": [
-            { "mark": "real", "ref": { "paper": "paper-2023-ii", "no": 60 }, "html": "<en>visiting Chinese zookeepers</en>　来访的人" },
-            { "mark": "real", "ref": { "paper": "paper-zj-2026-jan", "no": 59 }, "html": "<en>our eyes watching the microwave</en>" },
-            { "mark": "std", "html": "逻辑主语自己做，用 doing。" }
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2022-ii",
+                "no": 56
+              },
+              "skel": "名词前 doing 作定语：主动",
+              "snip": "to catch the falling child"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-zj-2026-jan",
+                "no": 59
+              },
+              "skel": "名词 + doing：名词自己做",
+              "snip": "our eyes watching the microwave"
+            },
+            {
+              "mark": "std",
+              "skel": "逻辑主语自己做 → doing"
+            }
           ]
         },
         {
           "label": "被动 → done",
           "entries": [
-            { "mark": "real", "ref": { "paper": "paper-2022-jia", "no": 63 }, "html": "<en>the Forum … held in Beijing</en>　被举办" },
-            { "mark": "real", "ref": { "paper": "paper-zj-2024-jan", "no": 63 }, "html": "<en>packs designed with two halves</en>　被设计" },
-            { "mark": "std", "html": "逻辑主语被做，用 done；后面常跟 by。" }
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-zj-2024-jan",
+                "no": 63
+              },
+              "skel": "名词后 done 作定语：被动",
+              "snip": "in packs designed with two halves"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2022-jia",
+                "no": 63
+              },
+              "skel": "名词后 done 短语：被举办",
+              "snip": "Cooperation held in Beijing"
+            },
+            {
+              "mark": "std",
+              "skel": "逻辑主语被做 → done，后面常跟 by"
+            }
           ]
         }
       ],
-      "example": { "paper": "paper-2026-i", "no": 62, "analysis": "逗号后有主句 **they line up** → 空里作状语；they 是**被**香味吸引的 → 用过去分词，句首大写 **Drawn**。" },
+      "example": {
+        "paper": "paper-2026-i",
+        "no": 62,
+        "analysis": "逗号后有主句 **they line up** → 空里作状语；they 是**被**香味吸引的 → 用过去分词，句首大写 **Drawn**。"
+      },
       "contrast": {
-        "a": { "paper": "paper-2020-bing", "no": 69 },
-        "b": { "paper": "paper-zj-2023-jan", "no": 58 },
+        "a": {
+          "paper": "paper-2020-bing",
+          "no": 69
+        },
+        "b": {
+          "paper": "paper-zj-2023-jan",
+          "no": 58
+        },
         "caution": "同一个 surround：云**主动**环绕山顶，用 **surrounding**；紫禁城**被**内城外城环绕，后面有 by，用 **surrounded**。"
       }
     },
@@ -101,20 +251,49 @@
         {
           "label": "先于谓语 → having done",
           "entries": [
-            { "mark": "std", "html": "作状语的主动动作，在谓语之前已经完成。" },
-            { "mark": "std", "html": "被动又在先：<en>having been done</en>。" }
+            {
+              "mark": "std",
+              "skel": "主动且先于谓语 → having done"
+            },
+            {
+              "mark": "std",
+              "skel": "被动又在先 → having been done"
+            }
           ]
         },
         {
-          "label": "介词和固定搭配后 → doing",
+          "label": "介词和搭配后 → doing",
           "entries": [
-            { "mark": "real", "ref": { "paper": "paper-2026-i", "no": 64 }, "html": "<en>Before heading home, they …</en>" },
-            { "mark": "real", "ref": { "paper": "paper-2021-jia", "no": 64 }, "html": "<en>After spending some time …</en>" },
-            { "mark": "real", "ref": { "paper": "paper-2023-yi", "no": 68 }, "html": "<en>have spent the last two years recording …</en>" }
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2026-i",
+                "no": 64
+              },
+              "skel": "before、after + doing",
+              "snip": "Before heading home"
+            },
+            {
+              "mark": "real",
+              "ref": {
+                "paper": "paper-2023-yi",
+                "no": 68
+              },
+              "skel": "spend time + doing",
+              "snip": "have spent the last two years recording"
+            },
+            {
+              "mark": "std",
+              "skel": "介词后不接 to do"
+            }
           ]
         }
       ],
-      "example": { "paper": "paper-2023-yi", "no": 66, "analysis": "主句是 **I was amazed**，“我”自己去参观；**over the last 10 years** 说明参观在惊叹之前 → **Having visited**。" },
+      "example": {
+        "paper": "paper-2023-yi",
+        "no": 66,
+        "analysis": "主句是 **I was amazed**，“我”自己去参观；**over the last 10 years** 说明参观在惊叹之前 → **Having visited**。"
+      },
       "caution": "**before、after、without** 这类介词后接 **doing**，不接 to do；作状语的主动动作**先于**谓语，才用 **having done**。"
     }
   ],
@@ -123,28 +302,98 @@
     {
       "label": "一、当堂练（1–6）",
       "items": [
-        { "paper": "paper-2024-i", "no": 58, "exp": "已有谓语 **open**，空后是“给里面的植物阳光” → 表目的 → **to give**。" },
-        { "paper": "paper-2021-ii", "no": 57, "exp": "主句谓语 **eat**，逗号后没有连词；动物自己“以为” → 主动伴随 → **thinking**。" },
-        { "paper": "paper-2021-yi", "no": 67, "exp": "空前是介词 **of** → 介词后接动名词 → **visiting**。" },
-        { "paper": "paper-2021-jia", "no": 63, "exp": "**It is possible ___**，It 是形式主语 → 真主语用不定式 → **to walk**。" },
-        { "paper": "paper-zj-2021-jun", "no": 63, "exp": "已有谓语 **came over**，过来是**为了**种花 → 表目的 → **to plant**。" },
-        { "paper": "paper-2023-jia", "no": 66, "exp": "空修饰 **a serious message**，信息是**被**打算给大家的 → 过去分词作后置定语 → **intended**。" }
+        {
+          "paper": "paper-2024-i",
+          "no": 58,
+          "exp": "已有谓语 **open**，空后是“给里面的植物阳光” → 表目的 → **to give**。"
+        },
+        {
+          "paper": "paper-2021-ii",
+          "no": 57,
+          "exp": "主句谓语 **eat**，逗号后没有连词；动物自己“以为” → 主动伴随 → **thinking**。"
+        },
+        {
+          "paper": "paper-2021-yi",
+          "no": 67,
+          "exp": "空前是介词 **of** → 介词后接动名词 → **visiting**。"
+        },
+        {
+          "paper": "paper-2021-jia",
+          "no": 63,
+          "exp": "**It is possible ___**，It 是形式主语 → 真主语用不定式 → **to walk**。"
+        },
+        {
+          "paper": "paper-zj-2021-jun",
+          "no": 63,
+          "exp": "已有谓语 **came over**，过来是**为了**种花 → 表目的 → **to plant**。"
+        },
+        {
+          "paper": "paper-2023-jia",
+          "no": 66,
+          "exp": "空修饰 **a serious message**，信息是**被**打算给大家的 → 过去分词作后置定语。"
+        }
       ]
     },
     {
       "label": "二、课后练（7–14）",
       "items": [
-        { "paper": "paper-2022-ii", "no": 59, "exp": "已有谓语 **climbed up**，爬上去是**为了**看他们 → 表目的 → **to see**。" },
-        { "paper": "paper-2023-i", "no": 61, "exp": "**allow sb. to do**；包子是**被**夹出蒸笼的 → 不定式的被动 → **to be lifted**。" },
-        { "paper": "paper-2024-ii", "no": 60, "exp": "谓语是 **was built**；凉亭是**被**《牡丹亭》启发的 → 过去分词作定语 → **inspired**。" },
-        { "paper": "paper-2026-i", "no": 56, "exp": "**It is common for them ___**，真主语用不定式；活动是**被**举办的 → **to be held**。" },
-        { "paper": "paper-zj-2021-jan", "no": 64, "exp": "空修饰 **people**，人自己居住 → 现在分词作后置定语 → **living**。" },
-        { "paper": "paper-2024-i", "no": 59, "exp": "**stays** 是系动词，空作表语；结构“关着”是状态 → 过去分词 → **closed**。" },
-        { "paper": "paper-2023-i", "no": 59, "exp": "空在 **the ___ home** 里修饰 home，家乡是**被**公认的 → 过去分词作前置定语 → **recognized**。" },
-        { "paper": "paper-2024-ii", "no": 64, "exp": "主句是 **Edmondson said**，他自己回忆，和说话同时 → 现在分词作状语，句首大写 → **Recalling**。" }
+        {
+          "paper": "paper-2022-ii",
+          "no": 59,
+          "exp": "已有谓语 **climbed up**，爬上去是**为了**看他们 → 表目的 → **to see**。"
+        },
+        {
+          "paper": "paper-2023-i",
+          "no": 61,
+          "exp": "**allow sb. to do**；包子是**被**夹出蒸笼的 → 不定式的被动 → **to be lifted**。"
+        },
+        {
+          "paper": "paper-2024-ii",
+          "no": 60,
+          "exp": "谓语是 **was built**；凉亭是**被**《牡丹亭》启发的 → 过去分词作定语 → **inspired**。"
+        },
+        {
+          "paper": "paper-2026-i",
+          "no": 56,
+          "exp": "**It is common for them ___**，真主语用不定式；活动是**被**举办的 → **to be held**。"
+        },
+        {
+          "paper": "paper-zj-2021-jan",
+          "no": 64,
+          "exp": "空修饰 **people**，人自己居住 → 现在分词作后置定语 → **living**。"
+        },
+        {
+          "paper": "paper-2024-i",
+          "no": 59,
+          "exp": "**stays** 是系动词，空作表语；结构“关着”是状态 → 过去分词 → **closed**。"
+        },
+        {
+          "paper": "paper-2023-i",
+          "no": 59,
+          "exp": "空修饰 home，家乡是**被**公认的 → 过去分词作前置定语。"
+        },
+        {
+          "paper": "paper-2024-ii",
+          "no": 64,
+          "exp": "主句是 **Edmondson said**，他自己回忆、和说话同时 → 现在分词作状语，句首大写。"
+        }
       ]
     }
   ],
-  "recall": { "title": "合上讲义，写出四步", "mistakes": { "title": "我的错题", "cols": ["题号", "错因"], "rows": 3 } },
-  "colophon": { "review": "样张，未经人审，不挂官方标记", "errata": "勘误：在对应真题页点“报告问题”", "rights": "老师可为本班复印。真题原文版权归原命题方，讲解为獭石原创。" }
+  "recall": {
+    "title": "合上讲义，写出四步",
+    "mistakes": {
+      "title": "我的错题",
+      "cols": [
+        "题号",
+        "错因"
+      ],
+      "rows": 3
+    }
+  },
+  "colophon": {
+    "review": "样张，未经人审，不挂官方标记",
+    "errata": "勘误：在对应真题页点“报告问题”",
+    "rights": "老师可为本班复印。真题原文版权归原命题方，讲解为獭石原创。"
+  }
 }
