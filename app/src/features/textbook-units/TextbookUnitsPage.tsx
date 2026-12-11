@@ -27,8 +27,8 @@ import { Toast } from '../../shared-ui/Toast'
 import { UnitPracticeDialog, type UnitPracticeDone } from '../unit-pack/UnitPracticeDialog'
 import { errorText } from '../shared/errorCopy'
 import {
-  checkGrammarItem, fetchUnitCatalog, fetchUnitGrammarItems, fetchUnitPack,
-  type GrammarItem, type PackSentence, type PackTopicPick, type PackWord, type UnitCatalogEntry, type UnitPack,
+  fetchUnitCatalog, fetchUnitPack,
+  type PackSentence, type PackTopicPick, type PackWord, type UnitCatalogEntry, type UnitPack,
 } from './api'
 import { groupHref, groupLabel, matchesAnswer, notedText, sentenceHref, sentencePieces, sourceLabel, wordGloss as gloss } from './sentence'
 import { resolvePracticeEntry, selectPracticeEntries, type PracticeType, type ResolvedPracticeEntry } from '../../../../shared/unit-pack/practice.mjs'
@@ -37,9 +37,10 @@ import './textbookUnits.css'
 
 const TEXTBOOK_VIEW = 'textbook'
 
-type Part = 'words' | 'practice' | 'listening' | 'grammar' | 'topics'
-const PARTS: Part[] = ['words', 'practice', 'listening', 'grammar', 'topics']
-const PART_LABELS: Record<Part, string> = { words: '单词', practice: '练一练', listening: '听力里怎么读', grammar: '本单元语法', topics: '话题配套' }
+type Part = 'words' | 'practice' | 'listening' | 'topics'
+// 本单元语法配真题单句这一期不做（Owner 12-11 01:06 PT），段落不出；包里的 grammar 字段留着不读。
+const PARTS: Part[] = ['words', 'practice', 'listening', 'topics']
+const PART_LABELS: Record<Part, string> = { words: '单词', practice: '练一练', listening: '听力里怎么读', topics: '话题配套' }
 
 type Navigate = (unitKey: string | null) => void
 
@@ -181,7 +182,6 @@ function UnitView({ unitKey, catalog, onNavigate, onDraftChanged, onOpenDraft }:
                 {part === 'words' && <WordsPart words={pack.words} />}
                 {part === 'practice' && <PracticePart pack={pack} />}
                 {part === 'listening' && <ListeningPart pack={pack} />}
-                {part === 'grammar' && <GrammarPart pack={pack} />}
                 {part === 'topics' && <TopicsPart pack={pack} />}
               </section>
             </>
@@ -454,57 +454,6 @@ function highlight(text: string, surface?: string): ReactNode {
   const at = text.indexOf(surface)
   if (at < 0) return text
   return <>{text.slice(0, at)}<strong>{surface}</strong>{text.slice(at + surface.length)}</>
-}
-
-/* ── 本单元语法 ───────────────────────────────────── */
-
-const GRAMMAR_NONE = '本单元语法在高考语法填空里不单独设空。'
-
-function GrammarPart({ pack }: { pack: UnitPack }) {
-  const grammar = pack.grammar
-  const targets = useMemo(() => grammar?.targets ?? [], [grammar])
-  const [items, setItems] = useState<GrammarItem[] | null>(null)
-  const [state, setState] = useState<'loading' | 'ok' | 'closed' | 'error'>('loading')
-  const [attempt, setAttempt] = useState(0)
-  const none = !grammar || grammar.coverage === 'none' || targets.length === 0
-  useEffect(() => {
-    if (none) return undefined
-    const controller = new AbortController()
-    fetchUnitGrammarItems(targets, 10, controller.signal).then(result => { setItems(result); setState('ok') })
-      .catch((reason: unknown) => {
-        if (controller.signal.aborted) return
-        setState((reason as { status?: number })?.status === 404 ? 'closed' : 'error')
-      })
-    return () => controller.abort()
-  }, [none, targets, attempt])
-
-  if (none) return <p className="textbook-muted">{grammar?.message || GRAMMAR_NONE}</p>
-  return (
-    <div className="textbook-grammar">
-      {grammar?.displayAs && <h2 className="textbook-subhead">{grammar.displayAs}</h2>}
-      {grammar?.why && <p className="textbook-muted">{grammar.why}</p>}
-      {state === 'loading' && <Skeleton height={160} />}
-      {state === 'closed' && <p className="textbook-muted">语法单句题还没开放，开放后这里会列出本单元语法的真题单空题。</p>}
-      {state === 'error' && <Notice kind="error" action={{ label: '重试', onClick: () => { setState('loading'); setAttempt(value => value + 1) } }}>语法题没读到</Notice>}
-      {state === 'ok' && items?.length === 0 && <p className="textbook-muted">题库里暂时没有对应的单空题。</p>}
-      {state === 'ok' && items && items.length > 0 && (
-        <ol className="textbook-drill-list">
-          {items.map(item => (
-            <li key={item.itemId} className="textbook-drill">
-              <p className="textbook-drill-stem" lang="en">
-                {item.stem.before}<span className="textbook-blank">______</span>{item.stem.hint ? ` (${item.stem.hint})` : ''}{item.stem.after}
-              </p>
-              <p className="textbook-drill-source textbook-muted">{item.sources[0]?.label ?? ''}{item.multipleAnswers ? ' · 可有多个答案' : ''}</p>
-              <AnswerField label="这题的答案" onCheck={async value => {
-                const result = await checkGrammarItem(item.itemId, value)
-                return { correct: result.correct, answer: result.answers.join(' / ') }
-              }} />
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
-  )
 }
 
 /* ── 话题配套 ─────────────────────────────────────── */

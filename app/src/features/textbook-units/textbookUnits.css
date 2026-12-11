@@ -84,11 +84,9 @@
 
 /* 练一练、语法单句 */
 .textbook-practice,
-.textbook-grammar,
 .textbook-listening,
 .textbook-topics { display: grid; gap: var(--eqb-space-3); min-width: 0; justify-items: start; }
 .textbook-practice > *,
-.textbook-grammar > *,
 .textbook-listening > *,
 .textbook-topics > * { justify-self: stretch; }
 .textbook-practice > .eqb-button,
