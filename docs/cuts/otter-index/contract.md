@@ -38,6 +38,7 @@
 - `tier`：`'gaokao' | 'mock'`（HTTP 对外可叫 real/mock，自己映射）。
 - `groupType`：`reading | cloze | grammarFill | sevenChoices | listening | writing | errorCorrection | other`（由 groupId 后缀推出）。
 - `blockKind`：`paragraph | stem | option | bank | answer | transcript`。transcript 是 listening-analysis-v1 里听力原文的一句，一句一个 block：`paragraphId` 放 segmentId，`sourceSentenceId` = 该句 id，`sourceTextSha` = 原文 en 的 UTF-8 sha256 前 16 位（与连读侧库 sentenceTextSha 同口径），locator = `listening:<segmentId>:<sentenceId>`。
+  听力句以服务端读出的为准（BUB-478）：印刷折行拆开的相邻存储句会合成一句，合成句沿用首句 id，`mergedIds` 按顺序列出原句 id，`en` 是原文从首句起点到末句终点的切片（中间含换行）。合并规则见 `shared/listening-sentences/lineWraps.mjs`；索引输入在 `otterService.mjs` 已用合并后的句子，已建索引的卷要升版本重建才换成合成句块。
 - `role`：`passage`（正文、听力原文）| `stem` | `option`（含选项库）| `answer`（文字答案，如语法填空答案词形）。
 - `senseSource`：`null`（未判义）| `legacy`（从 git 旧标注迁来）| `agent` | `neighbor` | `single-sense`（单义项直接定）| `legacy-moved`（同形词条清理时按 sense-moves.json 改挂的旧标注，复核前不当近邻样本）| `editor`。
 - `ambiguous`：一个词形对应多个词条时，每个候选各出一行，`ambiguous:true`，同一处的候选 `candidateGroup` 相同。**计数不算 ambiguous 行**，判义后定下的那一行变成普通行。同形词条的白名单 `otter-data/shared-forms.json`（如 found→[w:found, w:find]）的 `forms` 里的词形也出歧义候选，只影响出现索引，不改词条显示和查词；不在表里的同形词仍由同形词头独占。补录时旧标注按 `otter-data/sense-moves.json` 改挂（null = 作废，留作待判）。
