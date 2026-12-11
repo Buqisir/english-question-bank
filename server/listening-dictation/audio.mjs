@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { readBoundPublicationPlayback } from '../paper-canonical/publication.mjs'
-import { dictationError } from './store.mjs'
+import { dictationError } from '../user-data/listeningDictationStore.mjs'
 
 export const DICTATION_AUDIO_ENCODING = Object.freeze({ codec: 'mp3', sampleRate: 24000, bitrate: 64000, version: 'dict-audio-2' })
 /** 每句前垫的静音（秒）。 */

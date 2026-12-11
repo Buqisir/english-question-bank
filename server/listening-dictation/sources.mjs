@@ -9,7 +9,7 @@ import { createListeningNotebookProjection } from '../listening-notebook/project
 import { buildDictationSheet, DICTATION_COUNT, DICTATION_MODES } from '../../shared/listening-dictation/dict1.mjs'
 import { dictationMaterials } from '../../shared/listening-dictation/materials.mjs'
 import { readPaperVocabulary } from '../paper-dictionary/paperVocabulary.mjs'
-import { dictationError } from './store.mjs'
+import { dictationError } from '../user-data/listeningDictationStore.mjs'
 import { dictationClipIdentity, planDictationAudio } from './audio.mjs'
 
 const playbackPath = 'listening/playback.mp3'

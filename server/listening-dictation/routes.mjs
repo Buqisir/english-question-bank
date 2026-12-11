@@ -18,7 +18,7 @@ import { assertJsonContentType, assertSameOrigin } from '../paper-translation/cs
 import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
 import { createDictationAudioCache, DICTATION_AUDIO_ENCODING } from './audio.mjs'
 import { boundAudioSources, defaultDictationTitle, generateDictation, readDictationInput, resolveDictationPlayback, dictationPublicReady } from './sources.mjs'
-import { dictationError, dictationNotFound, listeningDictationStore, readDictationByCode } from './store.mjs'
+import { dictationError, dictationNotFound, listeningDictationStore, readDictationByCode } from '../user-data/listeningDictationStore.mjs'
 
 const root = '/api/listening-dictations'
 const publicRoot = '/api/public/listening-dictations'

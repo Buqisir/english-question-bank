@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { applyDictationCuts, createDictationAudioCache, planDictationAudio, refineSentenceCut, DICTATION_AUDIO_PAD } from './audio.mjs'
 import { createIpLimiter, createListeningDictationRoutes, publicListeningDictationRoutes } from './routes.mjs'
-import { DICTATION_CODE_PATTERN, newDictationCode } from './store.mjs'
+import { DICTATION_CODE_PATTERN, newDictationCode } from '../user-data/listeningDictationStore.mjs'
 
 function fakeResponse() {
   const headers = {}

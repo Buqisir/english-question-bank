@@ -199,7 +199,7 @@
 
 /* 课堂投屏：大屏时句号和走控再放大一点，后排看得见。 */
 @media (min-width: 1100px) {
-  [data-surface-mode="classroom"] .listening-dictation-shell > * { max-width: 880px; }
+  [data-surface-mode="classroom"] .listening-dictation-shell > * { max-width: none; }
   [data-surface-mode="classroom"] .listening-dictation-current strong { font-size: 88px; }
   /* 1280 宽投屏：状态字不小于 28px，走控键 52 高，后排看得清、讲台上点得准（规划线程 12-11）。 */
   [data-surface-mode="classroom"] .listening-dictation-phase { font-size: 32px; }
