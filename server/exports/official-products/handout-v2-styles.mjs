@@ -284,6 +284,17 @@ b, strong { font-weight: 700; }
 
 .h2-caption { margin-top: var(--g); color: var(--muted); font: 400 9pt/13.75pt var(--zh); }
 
+/* 图解第二种样式：判定表。列头垫 mint-hit，线 0.5pt mint-line，关系词 Termes Bold，空格子印「—」 */
+.h2-subcard--wide { grid-column: 1 / -1; }
+.h2-dtable { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.h2-dtable th, .h2-dtable td { padding: var(--g) 2mm; border-bottom: 0.5pt solid var(--line); text-align: start; vertical-align: top; }
+.h2-dtable thead th { background: var(--hit); color: var(--deep); font: 700 9.5pt/13.75pt var(--zh); }
+.h2-dtable tbody th { color: var(--ink); font: 700 10.5pt/16.5pt var(--zh); }
+.h2-dtable tbody th[lang="en"] { font: 700 11.5pt/16.5pt var(--corpus); }
+.h2-dtable td { font: 700 11.5pt/16.5pt var(--corpus); }
+.h2-dtable th:first-child { width: 22mm; }
+.h2-dtable-wrap + .h2-entries { margin-top: calc(2 * var(--g)); }
+
 /* 例题叠盒：上白题面，下晨黄解析；整盒圆角 8pt、细边 */
 .h2-unit--example { margin-top: calc(3 * var(--g)); }
 
@@ -472,6 +483,8 @@ b, strong { font-weight: 700; }
   .h2-caution { width: auto; margin-right: -14px; padding-right: 14px; }
   .h2-unit--tail { margin-top: 24px; }
   .h2-entry-snip, .h2-src { white-space: normal; }
+  .h2-dtable th, .h2-dtable td { padding: 4px 3px; overflow-wrap: anywhere; }
+  .h2-dtable th:first-child { width: 17%; }
 }
 ${profile === 'large' ? LARGE_CSS : ''}${profile === 'gb12' ? GB12_CSS : ''}
 `
@@ -648,4 +661,11 @@ html.h2--gb12 { font: 400 12pt/22pt var(--zh); }
 .h2--gb12 .h2-ans-exp { font-size: 12pt; }
 /* 小字仍 9pt；会折行的（图注、统计范围、版本行）行距 7 格，行空 10.25pt = 3.6 mm */
 .h2--gb12 .h2-caption, .h2--gb12 .h2-freq-caption, .h2--gb12 .h2-colophon { line-height: 19.25pt; }
+
+/* 判定表（大字版）：列头 16pt Bold，关系词 18pt */
+.h2--large .h2-dtable th, .h2--large .h2-dtable td { padding: calc(2 * var(--g)) 3mm; border-bottom-width: 1.5pt; }
+.h2--large .h2-dtable thead th { font: 700 16pt/24.75pt var(--zh); }
+.h2--large .h2-dtable tbody th { font: 700 16pt/27.5pt var(--zh); }
+.h2--large .h2-dtable tbody th[lang="en"], .h2--large .h2-dtable td { font: 700 18pt/27.5pt var(--corpus); }
+.h2--large .h2-dtable th:first-child { width: 33mm; }
 `

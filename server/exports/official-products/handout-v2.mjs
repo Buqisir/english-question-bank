@@ -53,6 +53,18 @@ function timeline({ W = 274.9, k = 1 } = {}) {
   </svg><figcaption class="h2-caption">done 不看先后，看主被动。</figcaption></figure>`
 }
 
+// 图解第二种样式：判定表（规划线程 12-11 定，算「图解」不算新构件）。行头先行词、列头从句缺什么、格子里关系词；
+// 最多 5 行 4 列，空格子印「—」，表下可有一行 9pt 的注。
+function decisionTable(t) {
+  if (t.rows.length > 5 || t.cols.length > 4 || t.rows.some((r) => r.length !== t.cols.length)) throw new Error('判定表最多 5 行 4 列，每行格数要和列数一样')
+  const cell = (v) => `<td lang="en">${escapeHtml(v || '—')}</td>`
+  const head = (v) => `<th scope="row"${/^[A-Za-z]/u.test(v) ? ' lang="en"' : ''}>${escapeHtml(v)}</th>`
+  return `<figure class="h2-figure h2-dtable-wrap" data-block="图解"><table class="h2-dtable">
+    <thead><tr>${t.cols.map((c) => `<th scope="col">${inline(c)}</th>`).join('')}</tr></thead>
+    <tbody>${t.rows.map(([h, ...cells]) => `<tr>${head(h)}${cells.map(cell).join('')}</tr>`).join('')}</tbody></table>
+    ${t.note ? `<figcaption class="h2-caption">${inline(t.note)}</figcaption>` : ''}</figure>`
+}
+
 const STAR = '<svg class="h2-star-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><polygon points="10,4.2 11.7,8 15.8,8.3 12.7,11 13.6,15 10,12.9 6.4,15 7.3,11 4.2,8.3 8.3,8"/></svg>'
 
 const PAGINATE_SCRIPT = `<script>
@@ -212,17 +224,20 @@ export function renderHandoutV2Html({ recipe, bank, stats, edition = 'student', 
       const it = item(e.ref)
       const sentence = bank.sentenceHtml(it, { mode: 'filled' }).replace(/<[^>]+>/gu, '')
       if (!sentence.includes(e.snip)) throw new Error(`真题片段不是原句里的一段：${e.ref.paper} ${e.ref.no}「${e.snip}」`)
-      const at = e.snip.indexOf(it.answer)
-      if (at < 0) throw new Error(`真题片段里没有答案 ${it.answer}：${e.ref.paper} ${e.ref.no}`)
-      const snip = `${escapeHtml(e.snip.slice(0, at))}<b>${escapeHtml(it.answer)}</b>${escapeHtml(e.snip.slice(at + it.answer.length))}`
-      return `<li class="h2-entry h2-entry--real"><p class="h2-entry-skel"${lim(0, 1)}><span class="h2-mark h2-mark--real" data-label data-ref="${e.ref.paper}:${e.ref.no}" data-answer-word="${escapeHtml(it.answer)}">真题</span>${inline(e.skel)}</p><p class="h2-entry-snip" lang="en"${lim(0, 1)}>${snip}</p></li>`
+      // 片段里要有官方答案之一（语料只印第一个写法）
+      const word = it.answers.find((w) => e.snip.includes(w))
+      if (!word) throw new Error(`真题片段里没有答案 ${it.answer}：${e.ref.paper} ${e.ref.no}`)
+      const at = e.snip.indexOf(word)
+      const snip = `${escapeHtml(e.snip.slice(0, at))}<b>${escapeHtml(word)}</b>${escapeHtml(e.snip.slice(at + word.length))}`
+      return `<li class="h2-entry h2-entry--real"><p class="h2-entry-skel"${lim(0, 1)}><span class="h2-mark h2-mark--real" data-label data-ref="${e.ref.paper}:${e.ref.no}" data-answer-word="${escapeHtml(word)}">真题</span>${inline(e.skel)}</p><p class="h2-entry-snip" lang="en"${lim(0, 1)}>${snip}</p></li>`
     }
     return `<li class="h2-entry"><p class="h2-entry-skel"${lim(0, 1)}><span class="h2-mark h2-mark--std">常见</span>${inline(e.skel)}</p></li>`
   }
   const groups = recipe.groups.map((group) => {
-    const subcard = (card) => `<div class="h2-subcard"><p class="h2-subcard-label"${lim(14, 1)}>${inline(card.label)}</p>${card.diagram ? timeline(large ? { W: 571.8, k: 16 / 9 } : {}) : `<ul class="h2-entries">${card.entries.map(entry).join('')}</ul>`}</div>`
+    const entriesHtml = (card) => (card.entries?.length ? `<ul class="h2-entries">${card.entries.map(entry).join('')}</ul>` : '')
+    const subcard = (card) => `<div class="h2-subcard${card.table ? ' h2-subcard--wide' : ''}"><p class="h2-subcard-label"${lim(card.table ? 0 : 14, 1)}>${inline(card.label)}</p>${card.diagram ? timeline(large ? { W: 571.8, k: 16 / 9 } : {}) : card.table ? decisionTable(card.table) + entriesHtml(card) : entriesHtml(card)}</div>`
     const tabHtml = inline(group.title.replace(/^(to do|doing|done|having done)/u, '<en>$1</en>'))
-    const cards = group.cards.map((card) => `<div class="h2-subcard"><p class="h2-subcard-label"${lim(14, 1)}>${inline(card.label)}</p>${card.diagram ? timeline() : `<ul class="h2-entries">${card.entries.map(entry).join('')}</ul>`}</div>`).join('')
+    const cards = group.cards.map(subcard).join('')
     const legend = group.legend ? '<p class="h2-kbox-legend"><span class="h2-mark h2-mark--real">真题</span>题库测试样卷里考过</p>' : ''
     const kbox = `<section class="h2-kbox" data-block="知识框"><p class="h2-kbox-tab"${lim(18, 1)}>${inline(group.title.replace(/^(to do|doing|done|having done)/u, '<en>$1</en>'))}</p>${legend}<div class="h2-subcards">${cards}</div></section>`
     const units = []

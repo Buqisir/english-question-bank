@@ -50,6 +50,19 @@ const docs = {
   ...(compare ? { 'study-reference-palette': renderHandoutV2Html({ ...base, palette: 'reference', only: ['study'] }) } : {}),
 }
 const report = { generatedAt: new Date().toISOString(), out, spec: recipe.spec, stats: { papers: stats.paperCount, papersWith: stats.papersWith, blanks: stats.blanks.length }, editions: {}, checks: {} }
+// 本专题可用空数：条目、例题、对比卡、练习不共用题，所以真题条目的多少受它限制（测试样卷只有 32 套）
+const refKey = (r) => `${r.paper}:${r.no}`
+const used = {
+  条目: recipe.groups.flatMap((g) => g.cards.flatMap((c) => (c.entries || []).filter((e) => e.ref).map((e) => refKey(e.ref)))),
+  例题: recipe.groups.map((g) => refKey(g.example)),
+  对比卡: recipe.groups.flatMap((g) => (g.contrast ? [refKey(g.contrast.a), refKey(g.contrast.b)] : [])),
+  练习: recipe.practice.flatMap((g) => g.items.map(refKey)),
+}
+const inFacet = new Set(stats.blanks.map((b) => `${b.paperId}:${b.blankNo}`))
+report.topicBlanks = { facet: recipe.facet, available: stats.blanks.length, papersWith: stats.papersWith,
+  used: Object.fromEntries(Object.entries(used).map(([k, list]) => [k, { count: list.length, inFacet: list.filter((x) => inFacet.has(x)).length }])),
+  unused: [...inFacet].filter((x) => !Object.values(used).flat().includes(x)),
+  rule: '条目、例题、对比卡、练习不共用题' }
 
 // ---- 构件双向登记 ----
 const unknownClasses = new Set()
@@ -417,7 +430,7 @@ const rules = {
   '5 颜色只用令牌': e.fails.color, [`6 只许令牌线宽 ${HANDOUT_V2.borderPt.join('–')}pt`]: e.fails.border, '7 浅底面积（讲解 55%，练习和答案 15%）': tintFails,
   [`8 放得下、非末页用满 ${HANDOUT_V2.fillMin * 100}%`]: e.fails.fill, '9 字数行数上限': e.fails.limits, '10 出处和练习页零答案': [...e.fails.sources, ...e.fails.answers],
   [large ? '11 左对齐不断词、英文一行 ≤ 70 字符、练习题干和答案末行 ≥ 2 词或 4 字' : '11 左对齐不断词、讲解页英文一行 ≤ 80 字符、练习末行 ≥ 1/3']: [...e.fails.align, ...e.fails.lineChars], '12 标签对比度、易错标签、解析 ≤ 2 个箭头': [...e.fails.contrast, ...e.fails.labels],
-  '13 真题小标都能在题库查到': e.fails.real,
+  '13 真题小标都能在题库查到、条目含官方答案之一': [...e.fails.real, ...e.realRefs.filter((x) => { const [paper, no] = x.ref.split(':'); return !bank.item(paper, Number(no)).answers.includes(x.answer) }).map((x) => `第 ${x.page} 页 ${x.ref} 印的 ${x.answer} 不是官方答案之一`)],
   '16 同一段里行距相等': e.fails.leading,
   ...(large ? {} : { '17 空格和括号提示词不拆行': e.fails.unsplit }),
   '14 易错提醒 ≤ 3、对比卡 ≤ 2': [...(e.totals.cautions > 3 ? [`易错提醒 ${e.totals.cautions} 条`] : []), ...(e.totals.contrasts > 2 ? [`对比卡 ${e.totals.contrasts} 组`] : [])],

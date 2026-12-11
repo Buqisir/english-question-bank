@@ -48,7 +48,7 @@
         "match": "^who(/that)?$"
       },
       {
-        "form": "which",
+        "form": ", which",
         "match": "^which$"
       },
       {
@@ -63,9 +63,9 @@
     "where": {
       "that / which": "指物的名词后，从句缺主语或宾语",
       "who": "指人的名词后，从句缺主语",
-      "which": "逗号后补充说明，不换成 that",
       "where": "地点名词后，从句不缺成分",
-      "whose": "后接名词，表“……的”"
+      "whose": "后接名词，表“……的”",
+      ", which": "逗号后补充说明，不换成 that"
     },
     "caption": "统计范围：题库测试样卷 32 套（2020–2026 全国卷、浙江卷）里不给提示词、答关系词的空。"
   },
@@ -75,41 +75,57 @@
       "legend": true,
       "cards": [
         {
-          "label": "缺主语或宾语：关系代词",
+          "label": "先行词 × 从句缺什么",
+          "table": {
+            "cols": [
+              "先行词",
+              "从句缺主语或宾语",
+              "缺“的”（后接名词）",
+              "从句不缺成分"
+            ],
+            "rows": [
+              [
+                "指人",
+                "who / that",
+                "whose",
+                ""
+              ],
+              [
+                "指物",
+                "which / that",
+                "whose",
+                ""
+              ],
+              [
+                "地点",
+                "which / that",
+                "whose",
+                "where"
+              ],
+              [
+                "时间",
+                "which / that",
+                "whose",
+                "when"
+              ],
+              [
+                "reason",
+                "which / that",
+                "",
+                "why"
+              ]
+            ],
+            "note": "“—”表示这一格不这样用。先行词是地点、时间，从句不缺成分才用 where、when。"
+          },
           "entries": [
-            {
-              "mark": "std",
-              "skel": "指物：**that / which**"
-            },
             {
               "mark": "real",
               "ref": {
                 "paper": "paper-2026-i",
                 "no": 63
               },
-              "skel": "名词后从句缺主语，填 **that/which**",
-              "snip": "stands that/which are selling dumplings"
-            },
-            {
-              "mark": "std",
-              "skel": "作宾语的关系代词可以省略"
-            }
-          ]
-        },
-        {
-          "label": "不缺成分：关系副词",
-          "entries": [
-            {
-              "mark": "std",
-              "skel": "地点 + **where** + 完整句子"
-            },
-            {
-              "mark": "std",
-              "skel": "时间 + **when** + 完整句子"
-            },
-            {
-              "mark": "std",
-              "skel": "reason + **why** + 完整句子"
+              "skel": "名词后从句缺主语：**that**、**which** 都行",
+              "snip": "stands that are selling dumplings"
             }
           ]
         }
@@ -143,8 +159,8 @@
                 "paper": "paper-zj-2022-jan",
                 "no": 56
               },
-              "skel": "人作先行词，从句缺主语",
-              "snip": "academics who/that are cutting back"
+              "skel": "人作先行词：**who**、**that** 都行",
+              "snip": "academics who are cutting back"
             },
             {
               "mark": "std",
@@ -243,8 +259,8 @@
                 "paper": "paper-2023-yi",
                 "no": 63
               },
-              "skel": "**place** 后缺主语，仍用 **which/that**",
-              "snip": "a place which/that welcomes"
+              "skel": "地点后缺主语：**which**、**that** 都行",
+              "snip": "a place which welcomes"
             },
             {
               "mark": "std",
@@ -328,7 +344,7 @@
       ]
     },
     {
-      "label": "二、课后练（6–10）",
+      "label": "二、混练：和 what、why 分清（6–10）",
       "items": [
         {
           "paper": "paper-2024-i",
@@ -343,17 +359,17 @@
         {
           "paper": "paper-2024-jia",
           "no": 63,
-          "exp": "介词 **in** 后没有先行词，从句缺主语 → **what**。"
+          "exp": "空前面没有先行词，介词 **in** 后从句缺主语 → **what**。"
         },
         {
           "paper": "paper-zj-2020-jul",
           "no": 57,
-          "exp": "介词 **on** 后没有先行词，从句缺主语 → **what**。"
+          "exp": "空前面没有先行词，介词 **on** 后从句缺主语 → **what**。"
         },
         {
           "paper": "paper-2023-ii",
           "no": 62,
-          "exp": "**This is** 后是表语从句，不缺成分、说原因 → **why**。"
+          "exp": "空前面没有先行词，**This is** 后从句不缺成分、说原因 → **why**。"
         }
       ]
     }

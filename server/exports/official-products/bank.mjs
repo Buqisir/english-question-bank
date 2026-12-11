@@ -9,6 +9,11 @@ import { grammarTopic } from '../companion-analysis/grammarTopic.mjs'
 import { escapeHtml } from '../companion-analysis/text.mjs'
 
 const MARK = '\u0001'
+
+// 官方答案里「which/that」「When,As」是几个都对的写法。语料（句子里填回去的词）只印第一个，
+// 「两个都行」由编者的文字去说（规划线程 12-11 定）。
+export const answerAlternatives = (answer) => String(answer).split(/\s*[/,，]\s*/u).filter(Boolean)
+const corpusAnswer = (answer) => answerAlternatives(answer)[0]
 const BLANK = /\s*__(\d+)__\s*(?:[（(]\s*([^)）]*?)\s*[)）])?/gu
 
 export function paperLabel(paperId) {
@@ -51,7 +56,7 @@ export function createBank(paperAssetsDir) {
       if (Number(number) === no) { hint = given || null; return ` ${MARK} ` }
       const other = answerOf(Number(number))
       if (!other) throw new Error(`${paperId} 第 ${number} 空没有答案，句子拼不完整`)
-      return ` ${other} `
+      return ` ${corpusAnswer(other)} `
     }).replace(/\s+/gu, ' ').replace(/\s+([,.;:!?，。；：！？）)])/gu, '$1').replace(/([（(])\s+/gu, '$1').trim()
     const points = Array.from(text)
     const at = points.indexOf(MARK)
@@ -61,10 +66,10 @@ export function createBank(paperAssetsDir) {
     const clues = (entry.evidence || []).filter((e) => e.signalSide === 'passage' && e.signalText).map((e) => e.signalText)
     return {
       paperId, no, label: paperLabel(paperId), source: `${paperLabel(paperId)} 第 ${no} 题`,
-      answer, hint: hint ?? entry.hint ?? null, entry,
+      answer, answers: answerAlternatives(answer), corpusAnswer: corpusAnswer(answer), hint: hint ?? entry.hint ?? null, entry,
       topic: grammarTopic(entry, lead),
       sentence, clues,
-      filledText: sentence.replace(MARK, answer),
+      filledText: sentence.replace(MARK, corpusAnswer(answer)),
     }
   }
 
@@ -82,7 +87,7 @@ export function createBank(paperAssetsDir) {
       return html
     }
     const middle = mode === 'filled'
-      ? `<b class="answer-fill">${escapeHtml(it.answer)}</b>`
+      ? `<b class="answer-fill">${escapeHtml(it.corpusAnswer ?? it.answer)}</b>`
       : `<span class="practice-blank"></span>${it.hint ? `<span class="practice-hint">(${escapeHtml(it.hint)})</span>` : ''}`
     return `${tint(parts[0])}${parts[0].endsWith(' ') || !parts[0] ? '' : ' '}${middle}${/^[\s,.;:!?’”]/u.test(parts[1]) ? '' : ' '}${tint(parts[1])}`
   }
