@@ -128,7 +128,7 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
         {phase.kind === 'start' && (
           <DeckStartPage
             source={source}
-            onGenerate={kinds => setPhase({ kind: 'work', source, recipe: generateDeck(source, kinds), fresh: true })}
+            onGenerate={async kinds => setPhase({ kind: 'work', source, recipe: await generateDeck(source, kinds), fresh: true })}
             onBlank={() => setPhase({ kind: 'work', source, recipe: blankDeck(source), fresh: true })}
           />
         )}
