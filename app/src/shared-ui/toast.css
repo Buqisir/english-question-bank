@@ -11,7 +11,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: var(--eqb-space-5);
+  bottom: calc(var(--eqb-space-5) + var(--eqb-sticky-bar-height, 0px));
   z-index: 32;
   display: grid;
   justify-items: center;
@@ -87,7 +87,8 @@
  * 不占满一整行：一句「题组已移出 · 撤销」铺满 358 宽，右边空一大片，还会盖住卷面右下角的浮键（协调人复核 2026-11-15）。 */
 @media (max-width: 640px) {
   .eqb-toast-region {
-    bottom: calc(var(--eqb-space-4) + env(safe-area-inset-bottom, 0px));
+    /* 页面有吸底操作条时（StickyActionBar 写的 --eqb-sticky-bar-height）抬到条的上方。 */
+    bottom: calc(var(--eqb-space-4) + var(--eqb-sticky-bar-height, env(safe-area-inset-bottom, 0px)));
   }
 }
 

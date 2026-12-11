@@ -7,10 +7,21 @@
  * - stick="narrow"：只在窄屏（≤640px）吸底，宽屏就是一行普通工具条（本卷词汇的勾选和打印）。
  * 条里怎么排（flex / grid、内衬、键的宽度）由调用处定；吸底时底部要加 env(safe-area-inset-bottom)，也由调用处写进内衬。
  * 打印时不吸底。
+ * 吸底时把自己的高度写到根元素的 --eqb-sticky-bar-height 上，底部提示（Toast）抬到条的上方，两者不叠（BUB-386 Fable 12-10）。
  */
 
-import type { HTMLAttributes, Ref } from 'react'
+import { useCallback, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react'
 import './stickyActionBar.css'
+
+// 页面上同时吸底的条（一般只有一条）：取最高的那条写给提示。
+const stuckHeights = new Map<HTMLElement, number>()
+
+function publishStuckHeight() {
+  const height = Math.max(0, ...stuckHeights.values())
+  const root = document.documentElement
+  if (height > 0) root.style.setProperty('--eqb-sticky-bar-height', `${Math.ceil(height)}px`)
+  else root.style.removeProperty('--eqb-sticky-bar-height')
+}
 
 type StickyActionBarProps = HTMLAttributes<HTMLDivElement> & {
   stick?: 'always' | 'narrow'
@@ -19,9 +30,35 @@ type StickyActionBarProps = HTMLAttributes<HTMLDivElement> & {
 }
 
 export function StickyActionBar({ stick = 'always', surface = 'desk', className, ref, ...rest }: StickyActionBarProps) {
+  const own = useRef<HTMLDivElement | null>(null)
+  const setRef = useCallback((node: HTMLDivElement | null) => {
+    own.current = node
+    if (typeof ref === 'function') return ref(node)
+    if (ref) ref.current = node
+  }, [ref])
+  useLayoutEffect(() => {
+    const node = own.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const update = () => {
+      // 宽屏上的 narrow 条不吸底（普通工具条），不用抬提示。
+      if (getComputedStyle(node).position === 'sticky') stuckHeights.set(node, node.getBoundingClientRect().height)
+      else stuckHeights.delete(node)
+      publishStuckHeight()
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    window.addEventListener('resize', update)
+    update()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+      stuckHeights.delete(node)
+      publishStuckHeight()
+    }
+  }, [stick])
   return (
     <div
-      ref={ref}
+      ref={setRef}
       className={className ? `eqb-sticky-action-bar ${className}` : 'eqb-sticky-action-bar'}
       data-stick={stick}
       data-surface={surface}

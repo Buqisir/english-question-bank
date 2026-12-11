@@ -8,6 +8,7 @@
 // 一键出纸（BUB-386）从 readVisibleUnitPack 取同一份滤过的包，不另读文件。
 import { publicErrorMessage } from '../publicError.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { chromiumPoolStatus } from '../draft-paper/chromiumPool.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { UNIT_PACK_EDITIONS, UNIT_PACK_MAX_BYTES, UnitPackError, presentUnitPack } from './store.mjs'
 import { UNIT_PRACTICE_KIND, normalizePracticePayload, selectPracticeEntries } from './practice.mjs'
@@ -123,6 +124,8 @@ function practiceTitle(pack) {
 }
 
 const PRACTICE_TARGETS = ['new', 'current']
+// 正在用排版器量一页放几道的人（dryRun 每人同时只量一次）。
+const measuringUsers = new Set()
 
 async function practice({ request, response, context, url, match }) {
   response.setHeader('cache-control', 'private, no-store')
@@ -137,9 +140,12 @@ async function practice({ request, response, context, url, match }) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new UnitPackError('请求不对', 400, 'UNIT_PRACTICE_INVALID')
     const userId = context.resolveDataUserId(context)
     const edition = editionOf(url)
-    const unitKey = decodeURIComponent(match[1])
+    const unitKey = unitKeyOf(match)
     const pack = readVisibleUnitPack(context, unitKey, edition)
     if (!pack) throw new UnitPackError('这个单元暂时打不开。', 404, 'UNIT_PACK_NOT_FOUND')
+    const dryRun = body.dryRun === true
+    const target = body.target ?? 'new'
+    if (!dryRun && !PRACTICE_TARGETS.includes(target)) throw new UnitPackError('放到哪里无效', 400, 'UNIT_PRACTICE_INVALID')
     const wordKeys = body.wordKeys === undefined ? undefined : body.wordKeys
     if (wordKeys !== undefined && (!Array.isArray(wordKeys) || wordKeys.length > 200 || wordKeys.some(key => typeof key !== 'string'))) {
       throw new UnitPackError('词表无效', 400, 'UNIT_PRACTICE_INVALID')
@@ -147,23 +153,39 @@ async function practice({ request, response, context, url, match }) {
     // 先按老师要的题数全挑出来，再用真排版量高度裁到一页（Fable 12-10 第三轮）；排版器忙或出错时退回估算行数。
     const all = selectPracticeEntries(pack, { counts: body.counts, wordKeys, onePage: false })
     const store = context.draftPaperStore
-    const fitted = await fitPracticeByLayout(all.entries, { unitKey, edition,
-      buildHtml: payload => store.buildDraftPrintHtml(practiceFitDraft(practiceTitle(pack), payload), UNIT_PRACTICE_FIT_PRINT_OPTIONS) })
-      ?? selectPracticeEntries(pack, { counts: body.counts, wordKeys })
+    // dryRun 只是面板上的预判：排版器正忙或这个人已有一次在量，就直接用估算，不去排队占别人导出的位置。
+    const measureNow = !dryRun || (chromiumPoolStatus().queue === 0 && !measuringUsers.has(userId))
+    let fitted = null
+    if (measureNow) {
+      measuringUsers.add(userId)
+      try {
+        fitted = await fitPracticeByLayout(all.entries, { unitKey, edition,
+          buildHtml: payload => store.buildDraftPrintHtml(practiceFitDraft(practiceTitle(pack), payload), UNIT_PRACTICE_FIT_PRINT_OPTIONS) })
+      } finally {
+        measuringUsers.delete(userId)
+      }
+    }
+    fitted ??= selectPracticeEntries(pack, { counts: body.counts, wordKeys })
     const { entries, trimmedForPage } = fitted
     const { counts, shortBy } = all
     const summary = { counts, picked: entries.length, shortBy, trimmedForPage, measured: fitted.measured === true }
-    if (body.dryRun === true) {
+    if (dryRun) {
       context.sendJson(response, 200, { apiVersion: UNIT_PACK_API_VERSION, ...summary })
       return
     }
     if (!entries.length) throw new UnitPackError('这个单元暂时没有能出的题。', 422, 'UNIT_PRACTICE_EMPTY')
-    const target = body.target ?? 'new'
-    if (!PRACTICE_TARGETS.includes(target)) throw new UnitPackError('放到哪里无效', 400, 'UNIT_PRACTICE_INVALID')
     const payload = normalizePracticePayload({ unitKey, edition, entries, answersAtEnd: body.answersAtEnd === true })
-    const result = target === 'current'
-      ? store.addBlockToCurrentDraftPaper(userId, { kind: UNIT_PRACTICE_KIND, payload })
-      : store.createDraftPaperWithBlock(userId, { title: practiceTitle(pack), kind: UNIT_PRACTICE_KIND, payload })
+    let result
+    try {
+      result = target === 'current'
+        ? store.addBlockToCurrentDraftPaper(userId, { kind: UNIT_PRACTICE_KIND, payload })
+        : store.createDraftPaperWithBlock(userId, { title: practiceTitle(pack), kind: UNIT_PRACTICE_KIND, payload })
+    } catch (error) {
+      // 草稿卷 store 的错误没带状态码：编辑冲突 409、块内容不对 400，其余照旧 500。
+      if (error?.code === 'DRAFT_EDIT_CONFLICT') throw new UnitPackError('草稿卷刚被改过，请再试一次。', 409, error.code)
+      if (error?.code === 'DRAFT_BLOCK_INVALID') throw new UnitPackError(error.message, 400, error.code)
+      throw error
+    }
     context.sendJson(response, 201, { apiVersion: UNIT_PACK_API_VERSION, ...summary, target,
       draftPaperId: result.draftPaper.id, addedBlockId: result.addedBlockId })
   } catch (error) {

@@ -123,12 +123,16 @@ assert('onePage false keeps every item', selectPracticeEntries(longPack, { count
   assert('quotesBalanced spots half-quotations', practice.quotesBalanced('\u201cHi,\u201d she said.') && !practice.quotesBalanced('and fun it brings.\u201d')
     && !practice.quotesBalanced('\u201dOdd\u201c') && practice.quotesBalanced('No quotes.'))
   const frag = (text, surface, answer = surface) => { const x = sentence(SID(9), text, surface); return { ...x, answer } }
-  assert('fragments are skipped: label lists, title case, participle headings', !practice.looksLikeSentence(frag('A Cash Prize: 1,000 dollars for the Grand Title Winner.', 'Title'))
-    && !practice.looksLikeSentence(frag('Recommended group flights between mainland Ecuador and the islands.', 'Recommended'))
+  assert('fragments are skipped: label lists, title case, participle headings', !practice.looksLikeSentence(frag('First Prize: a new bike for the Best Poster Winner.', 'Poster'))
+    && !practice.looksLikeSentence(frag('Suggested bus routes between the old town and the lake.', 'Suggested'))
     && !practice.looksLikeSentence(frag('Call For Applications Open Now For Young Writers', 'Applications')))
-  assert('ordinary sentences stay', practice.looksLikeSentence(frag('But the opposite happened: she was flooded with orders.', 'opposite'))
-    && practice.looksLikeSentence(frag('These cultural achievements offer a window into a fascinating civilization.', 'achievements'))
+  assert('ordinary sentences stay', practice.looksLikeSentence(frag('Then something strange happened: the lights went out.', 'strange'))
+    && practice.looksLikeSentence(frag('Small gardens give students a quiet place to read.', 'gardens'))
     && practice.looksLikeSentence(frag('Recommended by teachers, the book sold well.', 'Recommended')))
+  const { cssStringText } = await import(path.join(rootDir, 'server/print-renderer.mjs'))
+  const footer = cssStringText('必修第一册 Unit 1</style><script>alert(1)</script>"\\')
+  assert('footer label cannot leave the CSS string or close the style element', !/[<>"\\]/.test(footer.replace(/\\[0-9A-F]+ /g, ''))
+    && cssStringText('必修第一册 Unit 1') === '必修第一册 Unit 1', footer)
   const q1 = sentence(SID(401), 'We look forward to the benefit it brings.\u201d', 'benefit')
   const q2 = sentence(SID(402), 'The benefit of reading is clear.', 'benefit')
   const quotePack = { ...pack, words: [{ key: 'w:benefit', headword: 'benefit', textbookGloss: 'n. 益处', contexts: [q1, q2],
@@ -316,6 +320,9 @@ try {
     assert('a member can use a public pack and target current', cur.status === 201 && calls.at(-1)[0] === 'current' && calls.at(-1)[1] === 'member-1')
     assert('bad counts are 400', (await post('b1-u2', member, { counts: { blank: 99 } })).status === 400)
     assert('bad target is 400', (await post('b1-u2', member, { counts: { blank: 1 }, target: 'x' })).status === 400)
+    assert('a malformed unit key is 404, not 500', (await post('%E0', member, { counts: { blank: 1 } })).status === 404)
+    draftPaperStore.addBlockToCurrentDraftPaper = () => { throw Object.assign(new Error('conflict'), { code: 'DRAFT_EDIT_CONFLICT' }) }
+    assert('a draft edit conflict is 409', (await post('b1-u2', member, { counts: { blank: 1 }, target: 'current' })).status === 409)
     assert('nothing visible to pick is 422', (await post('b1-u2', member, { counts: { blank: 1 } }, { visible: () => false })).status === 422)
   } finally {
     rmSync(packRoot, { recursive: true, force: true })
