@@ -152,7 +152,7 @@ async function practice({ request, response, context, url, match }) {
     if (!entries.length) throw new UnitPackError('这个单元暂时没有能出的题。', 422, 'UNIT_PRACTICE_EMPTY')
     const target = body.target ?? 'new'
     if (!PRACTICE_TARGETS.includes(target)) throw new UnitPackError('放到哪里无效', 400, 'UNIT_PRACTICE_INVALID')
-    const payload = normalizePracticePayload({ unitKey, edition, entries, answersAtEnd: body.answersAtEnd !== false })
+    const payload = normalizePracticePayload({ unitKey, edition, entries, answersAtEnd: body.answersAtEnd === true })
     const store = context.draftPaperStore
     const result = target === 'current'
       ? store.addBlockToCurrentDraftPaper(userId, { kind: UNIT_PRACTICE_KIND, payload })
