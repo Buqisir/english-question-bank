@@ -70,8 +70,8 @@ index.entryStats(entryIds, { viewer })
 //                  senses: { [senseId]: { gaokao, mock } }, unassigned: { gaokao, mock } } }
 // byYear / byGroupType / gaokaoRecent5 只算真题（gaokao）；recent5 = 最近 5 个有真题的年份窗口：当年-4..当年。
 // 【同文去重，stats-3-block-dedupe-40，2026-12-11 规划线程定】gaokao、mock、gaokaoRecent5、byYear、byGroupType、
-// senses、unassigned 按「块哈希 + 句号 + 偏移」去重：同一段原文不管出现在几份卷里只算一次（新课标 I、II 卷共享的
-// 听力、阅读算一次；整卷重复发布算一份；模拟卷照搬真题原文的块不计入 mock）。papers（n/37 的 n）不去重，照实数卷。
+// senses、unassigned 按「块哈希 + 句号 + 偏移」去重：同一段原文不管出现在几份卷里只算一次（≥40 字符的块：新课标 I、II 卷共享的
+// 听力、阅读段落算一次；整卷重复发布算一份；模拟卷照搬真题原文的块不计入 mock）。papers（n/37 的 n）不去重，照实数卷。
 // 每组相同位置选一个代表，年份、题型、义项按代表算：真题先于模拟 → 公开先于软发布 → 年份早的 → paperId → 块。
 // public 和 all 两套统计各自只在看得到的卷里选代表（软发布代表不会让公开计数丢掉，也不会泄露）。
 // 已定的行先于歧义行选代表；是否标了义项不影响代表（代表未标而副本已标时，那个义项不进计数）。
