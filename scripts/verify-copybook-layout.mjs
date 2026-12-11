@@ -180,7 +180,7 @@ const assertInColumn = (items) => {
   assert.deepEqual(recipe.paper, { size: 'A4', font: 'pen', nameField: 'blank', timer: null, week: false, fold: 'none', answerKey: true })
   const block = recipe.blocks[0]
   assert.deepEqual([block.blanks, block.hint, block.answerWords, block.picks, block.steps, block.day, block.variant], [[], 'none', [], null, 'model', null, null])
-  assert.deepEqual(block.source, v1.blocks[0].source)
+  assert.deepEqual(block.source, { ...v1.blocks[0].source, anchor: null })
   const before = layoutCopybook(v1)
   const after = layoutCopybook(recipe)
   assert.deepEqual(after.pages.map(page => page.items), before.pages.map(page => page.items))
