@@ -71,11 +71,16 @@ function readHistory(context) {
   } finally { db.close() }
 }
 
-function readableFor(snapshot) {
-  const reader = requestPublicationReader()
+/**
+ * 这个账号现在读得到的卷。打了推荐标签的卷还要标签和当前发布版是同一版（刚重发、快照还没更新时不出）；
+ * 没打标签的卷只看读不读得到（重听、连播按作答记的段打开，不用标签）。
+ */
+export function readableFor(snapshot, reader = requestPublicationReader()) {
   return paperId => {
     const row = reader?.resolveReadablePublication(paperId)
-    return Boolean(row && row.source_asset_version === snapshot.labels.get(paperId)?.sourceAssetVersion)
+    if (!row) return false
+    const labels = snapshot?.labels?.get(paperId)
+    return !labels || row.source_asset_version === labels.sourceAssetVersion
   }
 }
 
@@ -112,6 +117,8 @@ export function buildToday(context, { timeZone, now = new Date() } = {}) {
     items,
     total: items.length,
     remaining: items.filter(item => !item.done).length,
+    // 最近一次听力作答：个人空间「今天」按最近动过排各模块时用。
+    lastAt: history.reduce((last, row) => (row.attemptedAt > last ? row.attemptedAt : last), '') || null,
   }
 }
 
@@ -121,9 +128,11 @@ export function buildToday(context, { timeZone, now = new Date() } = {}) {
  */
 export function todayListeningSummary(context, { timeZone, now = new Date() } = {}) {
   const today = buildToday(context, { timeZone, now })
+  // 一项都排不出来（没有快照、也没有到期听写）：给 undefined，个人空间退回它原来的听力行。
+  if (!today.total) return undefined
   // 做完了就不占「今天」一行（不打卡、不催）。
   if (!today.remaining) return null
-  return { module: 'listening', kind: 'due', source: 'listening-today', remaining: today.remaining, total: today.total, at: now.toISOString() }
+  return { module: 'listening', kind: 'due', source: 'listening-today', remaining: today.remaining, total: today.total, at: today.lastAt }
 }
 
 async function addDictationCard({ context, input }) {
@@ -165,6 +174,7 @@ function recent({ context, url }) {
   const { history } = readHistory(context)
   const snapshot = context.listeningRecLabelStore?.getSnapshot()
   const titles = new Map((snapshot?.materials ?? []).map(material => [materialKey(material.paperId, material.segmentId), material]))
+  const readable = readableFor(snapshot)
   const materials = new Map()
   // 只放核对过的作答（有对错，或自己记的错题），没核对的不算做过。
   for (const row of history) {
@@ -177,7 +187,8 @@ function recent({ context, url }) {
       if (row.attemptedAt > seen.lastAt) seen.lastAt = row.attemptedAt
     }
   }
-  const items = [...materials.entries()].sort((a, b) => (a[1].lastAt < b[1].lastAt ? 1 : -1)).slice(0, limit)
+  // 撤下或读不到的卷不进连播。
+  const items = [...materials.entries()].filter(([, row]) => readable(row.paperId)).sort((a, b) => (a[1].lastAt < b[1].lastAt ? 1 : -1)).slice(0, limit)
     .map(([key, row]) => {
       const material = titles.get(key)
       const numbers = (material?.questionIds ?? [...row.questionIds]).map(id => Number(id.split(':').at(-1))).sort((a, b) => a - b)

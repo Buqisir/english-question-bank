@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { localDay, planToday, stemTypeSkills, weakestStemType, WEAK_MIN_ANSWERS } from './plan.mjs'
+import { readableFor } from './routes.mjs'
 
 function mat(paperId, segmentId, questions, subtopic) {
   return {
@@ -118,4 +119,19 @@ test('localDay uses the learner time zone', () => {
   assert.equal(localDay(now, 'Not/AZone').timeZone, 'UTC')
   assert.equal(localDay(now, `${'A'.repeat(80)}/B`).timeZone, 'UTC')
   assert.equal(localDay(now, 'America/Los_Angeles\n').timeZone, 'UTC')
+})
+
+test('readable: labelled papers need the label version, unlabelled papers only need to be readable', () => {
+  const versions = { p1: 1, p5: 3 }
+  const reader = { resolveReadablePublication: id => (id in versions ? { source_asset_version: versions[id] } : null) }
+  const readable = readableFor(SNAP, reader)
+  assert.equal(readable('p1'), true)
+  assert.equal(readable('p5'), true, '没打标签的卷读得到就算')
+  assert.equal(readable('p9'), false, '读不到的卷不算')
+  versions.p1 = 2
+  assert.equal(readable('p1'), false, '标签和发布版不是同一版不算')
+  // 重听落在没标签的卷上：用真实 readable 语义也能排出来。
+  const history = [attempt('p5', 'listening-text-1', 1, 0, '2026-12-07T10:00:00.000Z')]
+  const plan = planToday({ snapshot: SNAP, history, ...DAY, userKey: 'u1', readable })
+  assert.equal(plan.replay?.paperId, 'p5')
 })
