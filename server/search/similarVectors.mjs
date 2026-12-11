@@ -285,10 +285,16 @@ export function createSimilarVectorStore({
   }
 
   // Runs the same steps, yielding to the event loop whenever a slice passes BUILD_SLICE_MS.
-  async function buildSliced() {
+  // Stops early (null) once `isStale()` says a change landed, so an outdated build does not
+  // keep reading the whole library.
+  async function buildSliced(isStale) {
     const steps = buildSteps()
     let sliceStart = performance.now()
     for (;;) {
+      if (isStale()) {
+        steps.return()
+        return null
+      }
       const step = steps.next()
       if (step.done) return step.value
       if (performance.now() - sliceStart >= buildSliceMs) {
@@ -328,18 +334,25 @@ export function createSimilarVectorStore({
    * context the timer inherited. Without runWithReader nothing is built.
    */
   let epoch = 0
-  async function buildInBackground() {
-    if (cache !== null) return cache
-    if (!runWithReader) return null
-    const started = epoch
-    return runWithReader(async () => {
-      const snapshot = await buildSliced()
-      if (cache !== null) return cache
-      // A change landed while this build ran: its snapshot may be stale, so leave
-      // the cache empty; the pending rewarm (or the next request) builds again.
-      if (started !== epoch) return snapshot
-      return adopt(snapshot)
-    })
+  let inflight = null
+  // One background build at a time: callers during a build share it. A build overtaken by a
+  // change stops and starts over (at most twice; the last attempt then runs to the end).
+  function buildInBackground() {
+    if (cache !== null) return Promise.resolve(cache)
+    if (!runWithReader) return Promise.resolve(null)
+    inflight ??= runWithReader(async () => {
+      for (let attempt = 0; ; attempt++) {
+        const started = epoch
+        const snapshot = await buildSliced(() => attempt < 2 && started !== epoch)
+        if (cache !== null) return cache
+        if (snapshot === null) continue
+        // Changed during the last attempt: hand the result back but leave the cache empty;
+        // the pending rewarm (or the next request) builds again.
+        if (started !== epoch) return snapshot
+        return adopt(snapshot)
+      }
+    }).finally(() => { inflight = null })
+    return inflight
   }
 
   function invalidate() {

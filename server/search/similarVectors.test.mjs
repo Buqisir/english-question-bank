@@ -649,13 +649,17 @@ test('store: the background build yields between papers and drops a result overt
     assert.ok(turns >= 12, `other work ran between papers (${turns} turns)`)
     assert.equal(store.isWarm(), true)
 
-    // A change during the build: the finished snapshot is not cached.
+    // A change during the build stops it and starts over; callers meanwhile share that one build.
     store.invalidate()
+    const generationBefore = built.generation
     const pending = store.buildInBackground()
+    assert.equal(store.buildInBackground(), pending, 'a second caller shares the running build')
     await new Promise(resolve => setImmediate(resolve))
     store.invalidate()
-    await pending
-    assert.equal(store.isWarm(), false, 'a build overtaken by invalidate() leaves the cache empty')
+    const rebuilt = await pending
+    assert.equal(store.isWarm(), true)
+    assert.equal(rebuilt.generation, generationBefore + 1, 'the stopped attempt never finished a snapshot')
+    store.invalidate()
 
     // A request during the build builds on demand; the background result then defers to it.
     const background = store.buildInBackground()
