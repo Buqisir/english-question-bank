@@ -56,7 +56,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       }
     }
   }
-  return (paperId, block) => {
+  // steps(paperId, block) yields after each sentence, so one very long block (a whole article merged into
+  // one paragraph) still gives the event loop back; the plain call runs it to the end.
+  function* steps(paperId, block) {
     const { raw, groupId, kind, id, hash } = block
     const source = { paperId, groupId, [kind === 'paragraph' ? 'paragraphId' : 'questionId']: id, blockHash: hash }
     const rows = new Map()
@@ -100,11 +102,21 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           for (const fixed of matchPattern(pattern, items, j)) if (fixed.length) add(entry, fixed)
         }
       }
+      yield
     }
     const result = [...rows.values()]
     if (strays) result.strays = strayRows
     return result
   }
+  const match = (paperId, block) => {
+    const run = steps(paperId, block)
+    for (;;) {
+      const step = run.next()
+      if (step.done) return step.value
+    }
+  }
+  match.steps = steps
+  return match
 }
 
 function matchPattern(pattern, items, at, step = 0, fixed = []) {

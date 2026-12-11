@@ -21,8 +21,12 @@ Owner 2026-12-09 定：外部拨测和心跳用 Better Stack 免费版（告警�
 | 登录失败（登录接口 400/401/403） | 15 分钟 | ≥30 | — |
 | 其他 401/403 | 15 分钟 | ≥200 | — |
 | 429 限流 | 15 分钟 | ≥50 | — |
+| 主线程单次长卡顿（stall-long，只是提醒） | 5 分钟 | 单次 ≥1 s（且没到上面的卡顿线） | — |
+| 组件自报问题（component:*，如 `component:otter-wal` 词典库 WAL checkpoint 失败、超 256 MB 或连续 3 次拷不完） | 组件设上到清掉为止 | 设上即越线 | 组件决定 |
 
-发出去的只有规则名、次数、百分比和 GB 数，不含账号、令牌、Cookie、卷号、路径或请求号（S7）。服务日志里每次触发和恢复记一行 `{"ev":"alert","rule":…,"state":"firing|resolved"}`。
+stall-long 是提醒：只推 ntfy（同一规则 2 小时最多一条），不报心跳 `/fail`、不开 Better Stack 事故；卡的是什么看服务日志里同一时刻的 `loop-stall` 行（`inflight`、`background` 写明请求和后台阶段，100 ms 起记）。component:* 和其它规则一样开事故。
+
+发出去的只有规则名、次数、百分比和 GB 数，不含账号、令牌、Cookie、卷号、路径或请求号（S7）。服务日志里每次触发和恢复记一行 `{"ev":"alert","rule":…,"state":"firing|resolved|notice"}`。
 
 ## 配置
 

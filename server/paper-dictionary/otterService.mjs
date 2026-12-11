@@ -8,7 +8,7 @@ import { publishedAgentSource } from '../agent-api/agentSources.mjs'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
-import { enterBackgroundStage } from '../observability.mjs'
+import { enterBackgroundStage, setHealthCondition } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { emptyOtterIndex, OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
 import { createIndexMatcherSteps, indexPaperSliced, matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
@@ -282,7 +282,13 @@ export function createOtterIndexService({
     if (incomplete) logger.warn?.(`[otter-index] checkpoint incomplete: ${result.checkpointed} of ${result.log} frames copied; a read connection holds an old snapshot (${incompleteRuns} in a row)`)
     const reasons = [failure && 'checkpoint failed', before > walAlertBytes && `WAL ${mb(before)} MB > ${mb(walAlertBytes)} MB`,
       incompleteRuns >= INCOMPLETE_CHECKPOINTS_ALERT && `${incompleteRuns} incomplete checkpoints`].filter(Boolean)
-    if (!reasons.length) return
+    // The alert watcher pushes the condition while it is set: it stays until a round's checkpoint is clean.
+    if (!reasons.length) {
+      setHealthCondition('otter-wal', null)
+      return
+    }
+    setHealthCondition('otter-wal', { text: `词典库 WAL：${[failure && 'checkpoint 失败', before > walAlertBytes && `${mb(before)} MB（线 ${mb(walAlertBytes)} MB）`,
+      incompleteRuns >= INCOMPLETE_CHECKPOINTS_ALERT && `连续 ${incompleteRuns} 次没拷完（有读连接拿着旧快照）`].filter(Boolean).join('，')}；服务在跑 TRUNCATE 兜底` })
     logger.warn?.(`[otter-index] ALERT otter WAL: ${reasons.join(', ')}; running a TRUNCATE checkpoint`)
     holdingWrites = true
     try {
@@ -494,6 +500,7 @@ export function createOtterIndexService({
       index = null
       readView = null
       readDb = null
+      setHealthCondition('otter-wal', null)
     },
   }
 }
