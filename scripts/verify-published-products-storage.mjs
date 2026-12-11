@@ -73,6 +73,11 @@ try {
       { QUESTION_BANK_PAPER_STORAGE_UUID: mountEnv.QUESTION_BANK_PAPER_STORAGE_UUID }), { code: 'PAPER_STORAGE_MOUNT_UNAVAILABLE' },
     'a UUID without a mount still refuses')
     assert.doesNotThrow(() => assertPaperAssetsStorage(path.join(directory, 'anything'), {}), 'no guard configured')
+    // A root that is a dangling link into the mount (the mount is gone) is still guarded.
+    const { symlinkSync } = await import('node:fs')
+    symlinkSync(path.join(directory, 'mount', 'gone'), path.join(directory, 'dangling-root'))
+    assert.throws(() => assertPaperAssetsStorage(path.join(directory, 'dangling-root'), mountEnv),
+      { code: 'PAPER_STORAGE_MOUNT_UNAVAILABLE' })
   }
 
   let puts = 0

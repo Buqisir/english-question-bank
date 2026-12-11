@@ -1,4 +1,4 @@
-import { existsSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -39,10 +39,13 @@ export function assertPaperStorageMounted(roots, env = process.env) {
 export function assertPaperAssetsStorage(root, env = process.env) {
   const mount = env.QUESTION_BANK_PAPER_STORAGE_MOUNT
   if (!mount || !path.isAbsolute(mount) || !path.isAbsolute(root || '')) return assertPaperStorageMounted([root], env)
+  // Walk up by lstat, so a dangling symlink (its target gone with the mount) stays in view.
+  const present = file => { try { lstatSync(file); return true } catch { return false } }
   let existing = path.resolve(root)
-  while (!existsSync(existing) && existing !== path.dirname(existing)) existing = path.dirname(existing)
+  while (!present(existing) && existing !== path.dirname(existing)) existing = path.dirname(existing)
+  if (lstatSync(existing).isSymbolicLink() && !existsSync(existing)) return assertPaperStorageMounted([root], env)
   const resolved = path.join(realpathSync(existing), path.relative(existing, path.resolve(root)))
-  const base = path.resolve(mount)
+  const base = existsSync(mount) ? realpathSync(mount) : path.resolve(mount)
   if (resolved === base || resolved.startsWith(`${base}${path.sep}`)) assertPaperStorageMounted([root], env)
 }
 
