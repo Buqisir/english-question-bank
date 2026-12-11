@@ -7,6 +7,7 @@
 //   4. 句末停：播到本句末尾自己停；
 //   5. 语速、连读层开关记在本机；
 //   6. 转折否定词加粗；没有连读标注的卷不出图例；
+//   6b. 电脑上双击选词不开始播放；
 //   8. 录音稿 ⓘ 只列这段出现的标记；
 //   7. 苹果 WebKit 上句子提前 0.2 秒起播（Safari 跳转后开头约 0.15–0.18 秒听不到），高亮和句末停不受影响。
 import assert from 'node:assert/strict'
@@ -216,6 +217,15 @@ try {
   await page.waitForTimeout(300)
   assert.equal(await page.locator('.ts-legend, .ts-cs').count(), 0, 'no marks, no legend')
   assert.equal(await page.locator('.ts-cue').count(), 2, 'cue words still show')
+
+  // 6b. 电脑上双击选词：第一下开始的播放被撤回，停在原处，只留下选中的词。
+  const beforeDouble = await audio()
+  await page.locator('.listening-follow-line').nth(0).locator('.listening-follow-sentence').dblclick({ position: { x: 20, y: 10 } })
+  await page.waitForTimeout(200)
+  const afterDouble = await audio()
+  assert.equal(afterDouble.paused, true, 'a double-click to select a word does not start playback')
+  assert.ok(Math.abs(afterDouble.time - beforeDouble.time) < 0.05, `a double-click leaves the position where it was (${beforeDouble.time.toFixed(2)} → ${afterDouble.time.toFixed(2)} s)`)
+  assert.ok((await page.evaluate(() => String(window.getSelection()))).trim().length > 0, 'the double-clicked word stays selected')
 
   // 7. 苹果 WebKit（用 iPhone Safari 的 UA 模拟）：句子提前 0.2 秒起播，句首不被吞；
   //    提前的这一小截仍算这一句（高亮不先落到上一句，上一句的句末停不抢），句末停照旧停在本句末尾。
