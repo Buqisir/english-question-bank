@@ -13,12 +13,14 @@
 //   merge --work DIR --gists F      add F's {groupId: gist} to the existing metadata (Owner 2026-12-10 「只补大意」)
 // Soft-publish with `review.mjs soft-publish ID --revision REV` as for any repair.
 import { deepStrictEqual } from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { finalizePublicSearchMetadata, preparePublicSearchMetadataRequest, validatePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
+import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { authoredSearchMetadata } from './repair-from-walk.mjs'
@@ -43,12 +45,19 @@ function binding(sealed, base) {
 }
 
 // The sealed copy plus the lecture fixes prepare recorded (work/fixes/<name>); merge starts from it.
-function sourceCopy(work) {
+// A lecture fix changes the analysis digest the frozen analysis PDF is bound to, so the products are
+// frozen again from the fixed lecture (as lecture-redo merge does); the four student PDFs stay byte-equal.
+function sourceCopy(work, base) {
   const source = path.join(work, 'source')
   if (!existsSync(source)) {
     const staging = mkdtempSync(path.join(work, '.source-'))
     cpSync(path.join(work, 'sealed'), path.join(staging, 'copy'), { recursive: true })
     for (const name of fixedFiles(work)) cpSync(path.join(work, 'fixes', name), path.join(staging, 'copy', name))
+    if (fixedFiles(work).length) {
+      if (!base) throw new Error('有讲评修正时需要封存版信息才能重冻 PDF 产品')
+      execFileSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', path.join(staging, 'copy'),
+        '--replay-references-from-revision', base.id], { stdio: 'inherit' })
+    }
     renameSync(path.join(staging, 'copy'), source)
     rmSync(staging, { recursive: true, force: true })
   }
@@ -65,7 +74,7 @@ async function prepare(work, paperId, fixes) {
     mkdirSync(path.join(work, 'fixes'), { recursive: true })
     cpSync(path.resolve(file), path.join(work, 'fixes', name))
   }
-  const { materialization, sourceDigest, candidateDigest } = binding(sourceCopy(work), base)
+  const { materialization, sourceDigest, candidateDigest } = binding(sourceCopy(work, base), base)
   const request = preparePublicSearchMetadataRequest({ materialization, sourceDigest, candidateDigest })
   request.prompt = readFileSync(path.join(root, 'prompts/public-search-metadata-v1.md'), 'utf8')
   writeJson(path.join(work, 'request.json'), { ...request, baseRevisionId: base.id })
@@ -87,7 +96,7 @@ async function gistPrepare(work, paperId) {
   const { base, sealed } = await prepareSealedCandidate(work, paperId)
   const metadataFile = path.join(sealed, SEARCH_METADATA_FILE)
   if (!existsSync(metadataFile)) throw new Error(`${paperId} 的 Candidate 没有 ${SEARCH_METADATA_FILE}，先用 prepare 补元数据`)
-  const { projection } = binding(sourceCopy(work), base)
+  const { projection } = binding(sourceCopy(work, base), base)
   const assetGroups = projection.paperAsset.content.groups
   const metadata = readJson(metadataFile)
   const summaries = existsSync(path.join(sealed, 'paragraph-summaries-v1.json'))
@@ -129,7 +138,7 @@ function merge(work, authoredFile) {
   if (!base || !(existsSync(path.join(work, 'request.json')) || existsSync(path.join(work, 'gist-request.json')))) throw new Error('请先运行 prepare')
   const ready = path.join(work, 'ready')
   if (existsSync(ready)) throw new Error('该工作目录已合过稿')
-  const source = sourceCopy(work)
+  const source = sourceCopy(work, base)
   const { projection: before, materialization, sourceDigest, candidateDigest } = binding(source, base)
   const sidecar = finalizePublicSearchMetadata({ authored: readJson(authoredFile), materialization, sourceDigest, candidateDigest })
   const issues = validatePublicSearchMetadata({ sidecar, materialization, sourceDigest, candidateDigest })
@@ -140,8 +149,9 @@ function merge(work, authoredFile) {
     cpSync(source, bundle, { recursive: true })
     const replacing = existsSync(path.join(work, 'gist-request.json'))
     writeFileSync(path.join(bundle, SEARCH_METADATA_FILE), `${stableStringify(sidecar)}\n`, { flag: replacing ? 'w' : 'wx' })
-    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
-    const replaced = new Set([SEARCH_METADATA_FILE, ...fixedFiles(work)])
+    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id, retainedFiles: base.manifest.files })
+    const refrozen = fixedFiles(work).length ? [PRODUCT_MANIFEST, 'products/analysis.pdf'] : []
+    const replaced = new Set([SEARCH_METADATA_FILE, ...fixedFiles(work), ...refrozen])
     const files = list => list.filter(file => !replaced.has(file.path))
       .map(({ path: p, sha256, byteLength, mediaType, role }) => ({ p, sha256, byteLength, mediaType, role }))
       .sort((a, b) => a.p.localeCompare(b.p))

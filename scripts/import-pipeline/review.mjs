@@ -294,11 +294,14 @@ function producerBuildId() {
   }
 }
 
-function fileDescriptors(paperDir, files = reviewBundleFilePaths(paperDir), { audit = false } = {}) {
+// retained: {path: sha256} of files the base revision already holds. A byte-identical copy is not a new
+// upload, so legacy files sealed before the storage rules (e.g. figures inside source-references) stay
+// retainable by a repair; anything new or changed is still audited.
+function fileDescriptors(paperDir, files = reviewBundleFilePaths(paperDir), { audit = false, retained = null } = {}) {
   const issues = []
   const descriptors = files.map((file) => {
     const bytes = readFileSync(resolveReviewFile(paperDir, file.path))
-    if (audit) issues.push(...auditReviewFile({ ...file, byteLength: bytes.byteLength }, bytes))
+    if (audit && !(retained && retained[file.path] === sha256(bytes))) issues.push(...auditReviewFile({ ...file, byteLength: bytes.byteLength }, bytes))
     return {
       ...file,
       sha256: sha256(bytes),
@@ -363,7 +366,7 @@ export async function uploadReviewBundle(paperDir, manifest, timelinePath = path
   }).catch(error => { if (local) throw error; throw new Error(`UNKNOWN: ${error.message}`, { cause: error }) })
 }
 
-export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buildId = producerBuildId(), approvedBaseRevisionId) {
+export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buildId = producerBuildId(), approvedBaseRevisionId, retained = null) {
   const initializationPath = path.join(paperDir, 'signals', 'source-intake-initialization.json')
   const initialization = existsSync(initializationPath)
     ? JSON.parse(readFileSync(initializationPath, 'utf8'))
@@ -408,7 +411,7 @@ export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buil
         }
       : { analysisDigest: projection.analysisDigest }),
     producerBuildId: buildId,
-    files: fileDescriptors(paperDir, reviewBundleFilePathsForProjection(paperDir, projection), { audit: true }),
+    files: fileDescriptors(paperDir, reviewBundleFilePathsForProjection(paperDir, projection), { audit: true, retained }),
     resolvesIssueIds,
   }
   return { ...manifest, bundleDigest: reviewBundleDigest(manifest) }
@@ -437,7 +440,8 @@ export function reboundProductManifestBytes(manifest, inputDigest) {
   return Buffer.from(`${JSON.stringify({ ...manifest, inputDigest }, null, 2)}\n`)
 }
 
-export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBaseRevisionId } = {}) {
+export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBaseRevisionId, retainedFiles = null } = {}) {
+  const retained = retainedFiles ? Object.fromEntries(retainedFiles.map(file => [file.path, file.sha256])) : null
   const loaded = loadNck1ReviewSource(paperDir)
   assertImportSubmissionReady(paperDir, loaded.materialization, loaded)
   const options = { requireAnalyses: true, replayReferencesFromRevisionId: expectedBaseRevisionId }
@@ -454,7 +458,7 @@ export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBas
     renameSync(staging, file)
     projection = buildLocalReviewProjection(paperDir, options)
   }
-  return { manifest: reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId), projection }
+  return { manifest: reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained), projection }
 }
 
 const correctionFile = 'agent-ocr-correction-report-v2.json'
