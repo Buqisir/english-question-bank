@@ -42,6 +42,8 @@ const BASELINE = {
 const PAPER_TOPBAR_FILES = new Set([
   'features/paper-browse/PaperBrowsePage.tsx',
   'features/draft-paper/DraftPaperWorkbench.tsx',
+  // 课件台：左缩略图栏 + 画布的工作台，和草稿卷一样顶栏铺满（BUB-474）。
+  'features/deck/DeckWorkbench.tsx',
 ])
 
 function walk(dir, ext) {
