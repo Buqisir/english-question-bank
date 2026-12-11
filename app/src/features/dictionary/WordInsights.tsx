@@ -1,11 +1,12 @@
 // 词典第二档在词条页的三节：听真题里怎么读、真题里常和它一起出现、完形常同组选项。
 // 每节自己取数（接口见 server/paper-dictionary/otterInsightRoutes.mjs），没数据、索引没启用或出错时整节不显示，
-// 不打扰词条页其余部分。只用共享组件（Button、ButtonLink、Chip、PronunciationButton）。
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+// 不打扰词条页其余部分。只用共享组件（Button、ButtonLink、PronunciationButton、SourceLine）。
+// 原句 + 出处一律走共享出处行 SourceLine（整句摆法），不在这里另写一套。
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CONNECTED_SPEECH_TYPES } from '../../../../shared/listening-connected-speech/format.mjs'
 import { Button, ButtonLink } from '../../shared-ui/Button'
-import { Chip } from '../../shared-ui/Chip'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
+import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import {
   fetchEntryCoOptions, fetchEntryCollocations, fetchEntryHeard,
   type OtterCoOption, type OtterCollocation, type OtterHeardItem,
@@ -33,43 +34,39 @@ const sourceHref = (paperId: string, groupId: string, questionId?: string) => {
 const entryHref = (entryId: string) => `?${new URLSearchParams({ view: 'word', w: entryId })}`
 const typeName = (type: string) => (CONNECTED_SPEECH_TYPES as Record<string, string>)[type] ?? type
 
-// 一句听力原文：目标词加粗，连读等标记处加波浪下划线。偏移都是 UTF-16。
-function HeardText({ item }: { item: OtterHeardItem }) {
-  const { text, target, marks } = item
-  const cuts = [...new Set([0, text.length, ...target, ...marks.flatMap(mark => [mark.from, mark.to])])]
-    .filter(cut => cut >= 0 && cut <= text.length).sort((a, b) => a - b)
-  return <p lang="en" className="otter-heard-text">{cuts.slice(0, -1).map((from, index) => {
-    const to = cuts[index + 1]
-    const mark = marks.find(m => m.from <= from && to <= m.to)
-    const piece = text.slice(from, to)
-    const body = target[0] <= from && to <= target[1] ? <strong>{piece}</strong> : piece
-    return mark ? <span key={from} className="otter-heard-mark">{body}</span> : <span key={from}>{body}</span>
-  })}</p>
-}
+// 听力原文的偏移是 UTF-16，出处行要 code point。
+const codePoints = (text: string, offset: number) => [...text.slice(0, offset)].length
 
 function HeardRow({ item }: { item: OtterHeardItem }) {
   const key = `clip:${item.paperId}:${item.sentenceId}`
   const audio = useSyncExternalStore(subscribeDictionaryAudio, getDictionaryAudioSnapshot)
   const [error, setError] = useState<string | null>(null)
-  return <li>
-    <HeardText item={item} />
-    <div className="otter-heard-meta">
-      {item.audioUrl && <PronunciationButton label="原声" ipa={null} playback={{
-        label: '听真题录音里的这一句',
-        state: audio.key === key ? audio.state : 'idle',
-        play: () => {
-          setError(null)
-          playDictionaryClip(item.audioUrl!, item.start, item.end, key).catch((reason: unknown) =>
-            setError(errorText(reason)))
-        },
-      }} />}
-      {item.marks.map(mark => <Chip key={`${mark.from}-${mark.type}`}>
-        {typeName(mark.type)}{mark.heard ? <span lang="en"> /{mark.heard}/</span> : null}
-      </Chip>)}
+  // 连读等标记单起一行放在出处行下面：出处列一行放不下好几个标签，手机上会把卷名挤没。
+  // 原句里不画局部标记（共享出处行不支持），每条写出原词再跟读音，学生对得上是哪几个词（规划线程 12-11）。
+  // 用纯文字不用 Chip：Chip 一行截断（Owner 2026-11-14），这里长了要换行。
+  return <div className="otter-heard-item">
+    <SourceLineList>
+      <SourceLine layout="sentence" text={item.text}
+        span={[codePoints(item.text, item.target[0]), codePoints(item.text, item.target[1])]}
+        label={item.label} href={sourceHref(item.paperId, item.groupId)}
+        tag={item.audioUrl ? <PronunciationButton label="原声" ipa={null} playback={{
+          label: '听真题录音里的这一句',
+          state: audio.key === key ? audio.state : 'idle',
+          play: () => {
+            setError(null)
+            playDictionaryClip(item.audioUrl!, item.start, item.end, key).catch((reason: unknown) =>
+              setError(errorText(reason)))
+          },
+        }} /> : null} />
+    </SourceLineList>
+    {(item.marks.length > 0 || (error && audio.key === key)) && <div className="otter-heard-marks">
+      {item.marks.map(mark => <span key={`${mark.from}-${mark.type}`} className="otter-heard-mark">
+        {typeName(mark.type)} <span lang="en" className="otter-heard-words">{item.text.slice(mark.from, mark.to)}</span>
+        {mark.heard ? <span lang="en"> /{mark.heard}/</span> : null}
+      </span>)}
       {error && audio.key === key && <span role="status">{error}</span>}
-      <ButtonLink size="sm" href={sourceHref(item.paperId, item.groupId)} className="otter-source">{item.label}</ButtonLink>
-    </div>
-  </li>
+    </div>}
+  </div>
 }
 
 function EntryHeard({ entryId }: { entryId: string }) {
@@ -77,21 +74,8 @@ function EntryHeard({ entryId }: { entryId: string }) {
   if (!data?.items.length) return null
   return <section aria-label="听真题里怎么读" className="otter-senses">
     <h3>听真题里怎么读</h3>
-    <ul className="otter-heard">{data.items.map(item => <HeardRow key={`${item.paperId}:${item.sentenceId}`} item={item} />)}</ul>
+    {data.items.map(item => <HeardRow key={`${item.paperId}:${item.sentenceId}`} item={item} />)}
   </section>
-}
-
-function highlighted(text: string, ranges: [number, number][]) {
-  const points = [...text]
-  const out: ReactNode[] = []
-  let at = 0
-  for (const [start, end] of ranges) {
-    if (start < at || end > points.length) continue
-    out.push(points.slice(at, start).join(''), <strong key={start}>{points.slice(start, end).join('')}</strong>)
-    at = end
-  }
-  out.push(points.slice(at).join(''))
-  return out
 }
 
 // 搭配一律显示真题里的原样形式（take a look），点开看一句原句。
@@ -108,10 +92,10 @@ function CollocationList({ title, items }: { title: string; items: OtterCollocat
         {item.form}<span className="otter-colloc-count">{item.articles} 篇</span>
       </Button>)}
     </div>
-    {example && <div className="otter-colloc-example">
-      <p lang="en">{highlighted(example.text!, example.highlights)}</p>
-      <ButtonLink size="sm" href={sourceHref(example.paperId, example.groupId)} className="otter-source">{example.label}</ButtonLink>
-    </div>}
+    {example && <SourceLineList label={`${current!.form} 的真题原句`}>
+      <SourceLine layout="sentence" text={example.text!} span={example.highlights[0] ?? null} ranges={example.highlights}
+        label={example.label} href={sourceHref(example.paperId, example.groupId)} />
+    </SourceLineList>}
   </div>
 }
 

@@ -130,25 +130,22 @@
 
 /* 义项下的例句：出处行不要顶上的分隔线（义项和例句是一组），上下留白收紧（BUB-479）。 */
 .otter-senses .eqb-source-lines > .eqb-source-line { border-top: 0; padding-block: var(--eqb-space-1); }
-/* 原型：词典第二档三节。 */
-.otter-heard { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--eqb-space-3); }
-.otter-heard li { padding-block-start: var(--eqb-space-3); display: grid; gap: var(--eqb-space-1); }
-.otter-heard-text { font-family: var(--otter-serif); font-size: var(--eqb-font-size-md); line-height: 1.7; }
-.otter-heard-mark { text-decoration: underline wavy var(--eqb-color-accent, #11957A) 1px; text-underline-offset: 0.3em; }
-.otter-heard-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-2); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+/* 词典第二档三节（原句和出处走共享 SourceLine）。 */
+.otter-heard-marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-2); padding-block-end: var(--eqb-space-2);
+  color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+/* 一条一行，长了换行不截断。 */
+.otter-heard-marks { flex-direction: column; align-items: start; gap: var(--eqb-space-1); }
+.otter-heard-words { color: var(--eqb-color-text); font-weight: 600; }
 .otter-colloc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--eqb-space-3); padding-block-start: var(--eqb-space-3); }
 .otter-colloc-col { display: grid; gap: var(--eqb-space-2); align-content: start; }
 .otter-colloc-label, .otter-family dt { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 .otter-colloc-count { margin-inline-start: var(--eqb-space-1); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 .otter-colloc-col .eqb-button[aria-expanded="true"] { background: var(--eqb-color-hover, #E6EDF0); }
-.otter-colloc-example { display: grid; gap: var(--eqb-space-1); justify-items: start; }
-.otter-colloc-example p { font-family: var(--otter-serif); font-size: var(--eqb-font-size-md); line-height: 1.55; color: var(--eqb-color-text); }
 .otter-family { display: grid; grid-template-columns: max-content 1fr; gap: var(--eqb-space-2) var(--eqb-space-3); align-items: center; margin: 0; padding-block-start: var(--eqb-space-3); }
 .otter-family dd { margin: 0; }
 .otter-family-note { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 @media (max-width: 560px) {
   .otter-family { grid-template-columns: 1fr; }
   .otter-family dt { margin-block-start: var(--eqb-space-1); }
-  .otter-heard-meta > .eqb-pronunciation, .otter-heard-meta > button { min-height: 44px; }
-  .otter-heard-meta .otter-source { flex-basis: 100%; padding-inline: 0; justify-content: flex-start; }
+  .otter-senses .eqb-source-line-source > .eqb-pronunciation { min-height: 44px; }
 }
