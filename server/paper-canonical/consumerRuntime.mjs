@@ -4,6 +4,7 @@ import {
   createCanonicalValidationCache,
   createFileSystemCanonicalPublicationStore,
   loadPaperForConsumptionSync,
+  loadPublicationPlaybackBindingSync,
 } from './publication.mjs'
 import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
 import {
@@ -210,6 +211,21 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
     return result
   }
 
+  // BUB-481: playback bytes only. Same id checks, visibility gate and digest binding
+  // to the readable row as load(), without validating the whole publication.
+  function loadPlaybackBinding({ paperId, version = null }) {
+    if (typeof paperId !== 'string' || !SAFE_PAPER_ID.test(paperId) || paperId === '.' || paperId === '..') {
+      throw rejected({ disposition: 'incompatible', diagnostics: [{ code: 'CANONICAL_PUBLICATION_PAPER_ID_INVALID' }] })
+    }
+    const row = requireReadablePublication(paperId, version)
+    if (row?.visibility === 'staff') version = row.version_name
+    const binding = timeServerPhase('playback_binding', () => loadPublicationPlaybackBindingSync({ paperId, ...(version ? { version } : {}) }, store))
+    if (!binding) throw publicationNotFound()
+    if (row && (row.publication_digest !== binding.publicationDigest
+      || row.source_asset_version !== binding.sourceAssetVersion)) throw publicationNotFound()
+    return binding
+  }
+
   function resolveForItems({ consumerId, items }) {
     const candidates = items.filter(isActiveCanonicalItem)
     if (candidates.length === 0) return null
@@ -265,5 +281,5 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
     return composeConsumptions({ candidates, consumptionsByPaperId })
   }
 
-  return Object.freeze({ load, resolveForItems })
+  return Object.freeze({ load, loadPlaybackBinding, resolveForItems })
 }

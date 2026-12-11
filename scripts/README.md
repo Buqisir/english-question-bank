@@ -22,6 +22,8 @@
 | `verify-import-review-file-hash.mjs` | 上传文件哈希验证漂移 |
 | `verify-import-ops-prune.mjs` | 清理（BUB-378）误删最新/进行中/发布在用的修订或 blob、硬链接共享文件，长查询占库锁挡住服务写入或整表进内存，已清理修订返回 500 而非 410 |
 | `sourceCaptureAtRest.test.mjs` (`server/paper-canonical/`) | 存储规则 ADR-0028：捕获 Source Capture 拆开存（at-rest）后读时拼回不逐字节一致、证据缺失或被改仍放行、整份文件不优先、非 source-capture 路径被误改 |
+| `playbackBinding.test.mjs` (`server/paper-canonical/`) | BUB-481：捕获音频请求又去全量校验整份 publication（读 Source Capture）、播放描述被替换或与数据库所选版本的摘要不符仍放行 |
+| `rendererBuildIdProvider.test.mjs` (`server/import-review/`) | BUB-476：捕获生产进程渲染版本号又在请求里同步哈希、后台哈希算出两个不同值、后台失败后不能重试或同步兜底失效 |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |
 | `verify-review-build-identity.mjs` | 构建身份失配仍可复用 |

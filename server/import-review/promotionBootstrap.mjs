@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { fork } from 'node:child_process'
+import { Worker } from 'node:worker_threads'
 import { DatabaseSync } from 'node:sqlite'
 import { rendererBuildIdProvider } from './rendererBuildIdProvider.mjs'
 
@@ -27,9 +28,21 @@ export function actualRendererBuildId() {
     'server/draft-paper/paginationRenderer.mjs', 'server/paper-import/paginationPlan.mjs',
     'server/paper-canonical', 'server/print-renderer.mjs'].map(file => path.join(rootDir, file)))
 }
+// BUB-476: the same hash in a worker thread, so the API can fill the value at boot without
+// stalling its event loop (rendererBuildIdProvider.ready()).
+export function actualRendererBuildIdAsync() {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./rendererBuildIdWorker.mjs', import.meta.url))
+    worker.once('message', message => (message?.buildId ? resolve(message.buildId)
+      : reject(new Error(message?.error || 'Renderer build id worker failed'))))
+    worker.once('error', reject)
+    worker.once('exit', code => reject(new Error(`Renderer build id worker exited (${code})`)))
+  })
+}
 export const rendererBuildId = rendererBuildIdProvider({
   explicitBuildId: process.env.QUESTION_BANK_BUILD_ID,
   production: process.env.NODE_ENV === 'production', compute: actualRendererBuildId,
+  computeAsync: actualRendererBuildIdAsync,
 })
 const trustedConfigurations = new WeakSet()
 export const isPromotionBootstrapConfig = config => trustedConfigurations.has(config)

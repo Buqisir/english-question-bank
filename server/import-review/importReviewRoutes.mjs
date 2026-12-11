@@ -8,6 +8,7 @@ import path from 'node:path'
 
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
@@ -89,14 +90,15 @@ function ownerPublicationFailure(code) {
     || `发布失败。请保留原发布记录，并将错误编号 ${code} 提供给维护者核实。`
 }
 
+// BUB-476/477: every Review route collects phases, so slow parts show in the request log.
 function route(handler) {
-  return async (input) => {
+  return (input) => withServerTiming(input.response, async () => {
     try {
       await handler(input)
     } catch (error) {
       sendError(input.response, input.context, error)
     }
-  }
+  })
 }
 
 export function isHumanReviewOwner(context) {
@@ -964,9 +966,9 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireOwner(response, context)) return
     const paperId = decodeURIComponent(match[1])
-    const detail = store.paperDetail(paperId, { includeProjection: false })
+    const detail = timeServerPhase('detail', () => store.paperDetail(paperId, { includeProjection: false }))
     // An unreadable publication record must not read as "nothing pending".
-    const { receipts } = ownerCurrentPublications(store, openDatabase, paperId)
+    const { receipts } = timeServerPhase('receipts', () => ownerCurrentPublications(store, openDatabase, paperId))
     if (!receipts) throw reviewError('IMPORT_REVIEW_PUBLICATION_UNREADABLE', '发布记录暂时读不到，请稍后刷新。', 503)
     const current = receipts.get(paperId) ?? null
     const latest = detail.latest
@@ -1118,9 +1120,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     }
     try {
       const input = await context.readJsonBody(request, { maxBytes: 2_048 })
+      const started = performance.now()
       const result = await promotionService.promoteOwner(
         decodeURIComponent(match[1]), match[2], input, context.session.username,
       )
+      recordServerPhase('promote', performance.now() - started)
       if (result.status === 'failed') {
         const code = ownerPublicationErrorCode(result.failure?.failureCode ?? result.promotion?.failureCode)
         const { failureMessage: _internalMessage, ...promotion } = result.promotion ?? {}

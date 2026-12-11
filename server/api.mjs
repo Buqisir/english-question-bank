@@ -24,7 +24,7 @@ import { createSecurityEventCounter } from './securityEvents.mjs'
 import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mjs'
 import { publicErrorMessage } from './publicError.mjs'
 import {
-  enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, observeRequest, routeTemplate,
+  enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, observeRequest, routeTemplate,
   setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication } from './paper-canonical/visibility.mjs'
@@ -111,6 +111,7 @@ import {
 
 import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
 import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
+import { timeServerPhase } from './serverTiming.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
 
@@ -178,12 +179,21 @@ function getSourceIntakeStore() {
 const sourceIntakeNotifier = createSourceIntakeNotifier()
 const singlePaperPromotionService = createPromotionWorkerService({
   getStore: getImportReviewStore,
+  // Runs on the main thread before the API acknowledges the supervisor (5 s deadline,
+  // else API_ACK_LOST). BUB-477: log each step's time so a slow one shows in the journal.
   afterPublish() {
-    otterIndexService.schedule()
-    similarQuestionsStore.invalidate() // also drops the vector snapshot
-    similarVectorStore.rewarm()
-    teachingFacetIndex.invalidate()
-    paperSurfaceAnalysisAvailability.invalidate()
+    const steps = {}
+    const step = (name, action) => {
+      const started = performance.now()
+      try { action() } finally { steps[name] = Math.round(performance.now() - started) }
+    }
+    try {
+      step('otter', () => otterIndexService.schedule())
+      step('similar', () => similarQuestionsStore.invalidate()) // also drops the vector snapshot
+      step('vectors', () => similarVectorStore.rewarm())
+      step('facets', () => teachingFacetIndex.invalidate())
+      step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
+    } finally { logEvent('after-publish', steps) }
   },
 })
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
@@ -654,6 +664,11 @@ function withCanonicalConsumerRuntime(callback) {
 
 function loadCanonicalConsumption(input, onValidatedSource) {
   return withCanonicalConsumerRuntime((runtime) => runtime.load(input, onValidatedSource))
+}
+
+// BUB-481: playback bytes need only the digest-bound playback descriptor.
+function loadPlaybackBinding(input) {
+  return withCanonicalConsumerRuntime((runtime) => runtime.loadPlaybackBinding(input))
 }
 
 export function withReadablePaperGroupWorkset(input, action, { includeScreenSource = false } = {}) {
@@ -1756,7 +1771,7 @@ function listQuestionGroups(userId, { year, month } = {}) {
   const db = openDatabase()
 
   try {
-    const draftContext = getDraftSearchContext(userId)
+    const draftContext = timeServerPhase('qg_draft', () => getDraftSearchContext(userId))
     const clauses = []
     const params = []
     if (year !== undefined) { clauses.push('s.year = ?'); params.push(year) }
@@ -1765,9 +1780,12 @@ function listQuestionGroups(userId, { year, month } = {}) {
       SELECT qg.id FROM question_groups qg
       JOIN passages p ON p.id = qg.passage_id JOIN sources s ON s.id = p.source_id
       WHERE ${clauses.join(' AND ')})` : ''
-    return withQuestionGroupWorkset(db, () =>
-      attachCanonicalPaperAvailability(db, selectQuestionGroupCards(db, where, params, draftContext), draftContext, !clauses.length)
-        .sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0))))
+    // BUB-481: phases show which part of the ~5 MB list costs main-thread time.
+    return withQuestionGroupWorkset(db, () => {
+      const cards = timeServerPhase('qg_select', () => selectQuestionGroupCards(db, where, params, draftContext))
+      return timeServerPhase('qg_availability', () => attachCanonicalPaperAvailability(db, cards, draftContext, !clauses.length))
+        .sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0)))
+    })
   } finally {
     db.close()
   }
@@ -4156,6 +4174,34 @@ function ownerGateBeforeHandle(route, { response, context }) {
   return true
 }
 
+// BUB-476: renderer build id readiness (see rendererBuildIdProvider.mjs). Waiting is
+// bounded; on timeout or failure the request falls back to the synchronous getter.
+const RENDERER_BUILD_ID_WAIT_MS = 60_000
+let rendererBuildIdStart = null
+function startRendererBuildId() {
+  if (typeof rendererBuildId?.ready !== 'function') return null
+  rendererBuildIdStart ??= (() => {
+    const started = performance.now()
+    return rendererBuildId.ready().then(() => {
+      logEvent('renderer-build-id', { ms: Math.round(performance.now() - started) })
+    }, error => {
+      rendererBuildIdStart = null
+      logError('renderer-build-id-failed', error)
+    })
+  })()
+  return rendererBuildIdStart
+}
+function rendererBuildIdPending() {
+  return typeof rendererBuildId?.isReady === 'function' && !rendererBuildId.isReady()
+}
+async function waitForRendererBuildId() {
+  const work = startRendererBuildId()
+  if (!work) return
+  let timer
+  await Promise.race([work, new Promise(resolve => { timer = setTimeout(resolve, RENDERER_BUILD_ID_WAIT_MS); timer.unref() })])
+  clearTimeout(timer)
+}
+
 // BUB-323: route templates for the request log, one per route object.
 const routeTemplates = new WeakMap()
 function noteMatchedRoute(route) {
@@ -4235,6 +4281,13 @@ async function handleRequest(request, response) {
       sendJson(response, 403, { error: 'agent_account_scope_forbidden' })
       return
     }
+    // BUB-476: staff and Review requests read the renderer build id. Right after a restart
+    // it is still being hashed off-thread; wait for it here instead of hashing ~250 MB
+    // synchronously inside the request (10–11 s event-loop stalls for every user).
+    if (rendererBuildIdPending() && (url.pathname.startsWith('/api/import-') || url.pathname.startsWith('/api/agent')
+      || authResult.session?.role === 'owner' || authResult.session?.accountKind === 'import_agent')) {
+      await waitForRendererBuildId()
+    }
 
     const publicationActor = url.pathname.startsWith('/api/public/') ? null : authResult
     const handled = await withPublicationReader(publicationActor, openDatabase, response, async () => {
@@ -4245,7 +4298,7 @@ async function handleRequest(request, response) {
         if (opus) {
           // 省流量音轨：按这一版的 playback sha 找侧库文件；没有（或开关关着）就 404，前端退回 MP3。
           const consumption = !resolved.legacy && listeningRenditionStore.enabled
-            ? loadCanonicalConsumption({ paperId: opus.paperId, version: resolved.version, consumerId: 'screen' })
+            ? loadPlaybackBinding({ paperId: opus.paperId, version: resolved.version })
             : null
           const meta = consumption?.listeningAudio ? listeningRenditionStore.read(consumption.listeningAudio.sha256, opus.rendition.id) : null
           if (!meta) throw publicationNotFound()
@@ -4256,7 +4309,7 @@ async function handleRequest(request, response) {
         }
         const audio = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/(?:versions\/v[1-9]\d*|latest)\/listening\/playback\.mp3$/.exec(resolved.urlPath)
         if (audio && !resolved.legacy) {
-          const consumption = loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
+          const consumption = loadPlaybackBinding({ paperId: audio[1], version: resolved.version })
           const db = openDatabase({ readOnly: true })
           let source
           try { source = storedPlaybackSource({ db, consumption }) } finally { db.close() }
@@ -4308,6 +4361,8 @@ async function handleRequest(request, response) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  // BUB-476: hash the renderer tree in a worker now, before any Review request needs it.
+  startRendererBuildId()
   if (existsSync(dbPath)) {
     const db = openDatabase({ readOnly: false })
     try {

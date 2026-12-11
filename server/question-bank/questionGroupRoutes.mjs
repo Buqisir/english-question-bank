@@ -1,4 +1,5 @@
 import { defineRoute } from '../router/index.mjs'
+import { timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 
 function decodeRouteId(match) {
   return decodeURIComponent(match[1])
@@ -35,7 +36,11 @@ export function createQuestionGroupRoutes() {
         date[field] = value
       }
       const userId = context.resolveDataUserId(context)
-      context.sendJson(response, 200, { questionGroups: context.listQuestionGroups(userId, date) })
+      // BUB-481: phases (list parts + JSON) in the request log; the response is ~5 MB.
+      return withServerTiming(response, () => {
+        const questionGroups = context.listQuestionGroups(userId, date)
+        timeServerPhase('qg_json', () => context.sendJson(response, 200, { questionGroups }))
+      })
     }),
 
     defineRoute(

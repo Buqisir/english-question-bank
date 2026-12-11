@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
 import { agentSoftPublishInput, assertShippableApproval } from './agentSoftPublish.mjs'
 import { prepareAgentHardPublication } from './agentHardPublish.mjs'
 import { setTimeout as yieldFor } from 'node:timers/promises'
@@ -18,6 +19,12 @@ import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reserveP
   closedPromotionSlot, restoreRebootedPromotionSlot, promotionSlotRebootRestoration } from './reviewCompatibilityScheduling.mjs'
 import { reviewProcessIdentity, matchingReviewProcess, reviewProcessGroupMembers,
   killReviewProcessTree } from './reviewProcessTree.mjs'
+
+// BUB-477: publish route phases for the request log (no-ops outside a timed request).
+async function timedPhase(name, action) {
+  const started = performance.now()
+  try { return await action() } finally { recordServerPhase(name, performance.now() - started) }
+}
 
 export function createPromotionWorkerService({ getStore, afterPublish }) {
   const config = promotionBootstrap()
@@ -348,7 +355,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
   }
   async function start(paperId, mode, input, actor, secretHash = null, { precondition } = {}) {
     const store = getStore()
-    const expected = store.preparePromotionOperation(paperId, mode, input, actor, secretHash)
+    const expected = timeServerPhase('prepare', () => store.preparePromotionOperation(paperId, mode, input, actor, secretHash))
     const { targetVisibility } = expected
     const promotingPublic = expected.intent === 'promote_public'
     const findPublic = () => operations.findPublicPromotion(paperId, expected)
@@ -434,8 +441,10 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         replacesOperationId = previous.id
       }
     }
-    await reconcileDeadReviewCompatibilityLeader()
-    const owner = await reviewProcessIdentity()
+    const owner = await timedPhase('process_identity', async () => {
+      await reconcileDeadReviewCompatibilityLeader()
+      return reviewProcessIdentity()
+    })
     const recoverySlot = replacesOperationId ? inspectPromotionReservation() : null
     const leader = acquireReviewCompatibilityLeader({ promotionToken: recoverySlot?.token })
     if (!leader) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId || operations.unresolved()[0]?.id)
@@ -454,7 +463,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       }
       // A closed promotion may still own the latest swap after an API crash.
       // Resolve it under the leader before a new publication can reserve a slot.
-      if (!promotingPublic && !replacesOperationId && mode !== 'retry_ship') cleanupPriorPublicPromotion(paperId)
+      if (!promotingPublic && !replacesOperationId && mode !== 'retry_ship') timeServerPhase('cleanup_prior', () => cleanupPriorPublicPromotion(paperId))
       const bank = openPromotionBank(config, { readOnly: true })
       try {
         if (promotingPublic) {
@@ -501,6 +510,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       if (!replacesOperationId && !recoveringPublishing
         && !store.sealedPublicationCommitmentForRevision(expected.revisionId)) {
         let compatibility
+        const compatibilityStarted = performance.now()
         try {
           await compatibilityStore.ready()
           compatibility = compatibilityStore.get(expected.revisionId)
@@ -514,6 +524,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         } catch (failure) {
           compatibility = { result: 'unknown', reasonCode: failure.code || 'COMPUTATION_FAILED' }
         }
+        recordServerPhase('compatibility', performance.now() - compatibilityStarted)
         if (compatibility.result !== 'equal' || compatibility.pending) {
           const different = compatibility.result === 'different'
           // Keep bounded IPC/operation receipts; full evidence stays in SQLite.
@@ -542,7 +553,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       }
       throw error
     } finally { leader.release() }
-    return supervise(row, nonce)
+    return timedPhase('supervise', () => supervise(row, nonce))
   }
   // Spec S7 (Owner 2026-12-10): withdraw a public paper to staff-only. One bank
   // transaction under the same admission lock as publication and rollback; no slot.

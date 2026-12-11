@@ -49,16 +49,33 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   if (!existsSync(filePath)) return fail(404, 'Paper asset file not found')
   const root = path.resolve(realpathSync(paperAssetsDir), assetRoot[1])
   filePath = realpathSync(filePath)
-  if (!filePath.startsWith(`${root}${path.sep}`) || !statSync(filePath).isFile()) return fail(404, 'Paper asset file not found')
+  const fileStat = filePath.startsWith(`${root}${path.sep}`) ? statSync(filePath) : null
+  if (!fileStat?.isFile()) return fail(404, 'Paper asset file not found')
   if (!audio) {
     const ext = path.extname(filePath).toLowerCase()
+    // The listening analysis is small and may be rewritten (BUB-478 line wraps); every
+    // other asset streams so 13–20 MB files never sit on the event loop (BUB-481).
+    const body = relativePath.endsWith('/analyses/listening-analysis-v1.json')
+      ? listeningAnalysisBytes(relativePath, readFileSync(filePath)) : null
     response.writeHead(200, {
       ...(cacheControl && { 'cache-control': cacheControl }),
       'content-type': ext === '.json' ? 'application/json; charset=utf-8'
         : ext === '.docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
           : 'application/octet-stream',
+      'content-length': String(body ? body.length : fileStat.size),
     })
-    response.end(request.method === 'HEAD' ? undefined : listeningAnalysisBytes(relativePath, readFileSync(filePath)))
+    if (request.method === 'HEAD') {
+      response.end()
+      return
+    }
+    if (body) {
+      response.end(body)
+      return
+    }
+    const stream = createReadStream(filePath)
+    stream.once('error', () => response.destroy())
+    response.once('close', () => stream.destroy())
+    stream.pipe(response)
     return
   }
   return sendListeningAudioFile(request, response, filePath, { cacheControl })

@@ -2658,6 +2658,55 @@ export async function loadPaperForConsumption(request, store) {
  * preserving the exact validation and whole-family selection performed by the
  * async loader above. Async legacy projectors are intentionally rejected.
  */
+/**
+ * BUB-481 (2026-12-11): the playback binding of one selected publication, for byte
+ * serving only (`/paper-assets/.../listening/playback.mp3` and its Opus rendition).
+ *
+ * A full consumption validation parses the whole Source Capture (tens of MB of
+ * embedded source documents) and stalled the API event loop 1.5–4.7 s on every
+ * cold audio request in production. Serving audio needs only the playback
+ * descriptor. It comes from the publication manifest, whose bytes are bound by
+ * their own digest to the exact database publication reference selected here
+ * (same selection as loadPaperForConsumptionSync), so the descriptor cannot be
+ * substituted. Audio bytes stay addressed and checked by that sha256 downstream.
+ * Never use this for anything that renders or exposes paper content.
+ */
+export function loadPublicationPlaybackBindingSync(request, store) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const refs = store.readPublishedRefs(request.paperId, request.version)
+    const selected = selectPublishedRef(request, refs)
+    if (selected.disposition === 'not_found') return null
+    if (selected.disposition === 'retry') continue
+    const ref = selected.ref
+    let manifestBytes = null
+    let manifestFileName = null
+    for (const candidate of publicationFileNames) {
+      manifestBytes = store.readVersionArtifact(ref, `canonical/${candidate}`)
+      if (manifestBytes) {
+        manifestFileName = candidate
+        break
+      }
+    }
+    if (!manifestBytes) continue
+    const manifest = readJsonBytes(manifestBytes, manifestFileName)
+    if (manifest.publicationDigest !== ref.publicationDigest || manifest.paperId !== ref.paperId
+      || manifest.sourceAssetVersion !== ref.sourceAssetVersion
+      || manifest.publicationDigest !== digestJson(withoutKey(manifest, 'publicationDigest'))) {
+      throw publicationError('CANONICAL_PUBLICATION_DIGEST_INVALID', 'Publication manifest differs from the exact selected version digest')
+    }
+    const audio = manifest.listeningAudio
+    return {
+      paperId: ref.paperId,
+      versionName: ref.versionName,
+      sourceAssetVersion: ref.sourceAssetVersion,
+      publicationDigest: ref.publicationDigest,
+      listeningAudio: audio && typeof audio.sha256 === 'string' && Number.isInteger(audio.byteLength)
+        ? { sha256: audio.sha256, byteLength: audio.byteLength, relativePath: audio.relativePath } : null,
+    }
+  }
+  return null
+}
+
 export function loadPaperForConsumptionSync(request, store, onValidatedSource, validationCache) {
   const consumer = resolveConsumerContract(request.consumerContract || consumerContractRefs[request.consumerId])
   if (!consumer.ok) return { disposition: 'incompatible', diagnostics: consumer.issues }

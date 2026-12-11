@@ -45,6 +45,8 @@ const storageScripts = [
   'scripts/verify-import-review-upload-reuse.mjs',
   'server/import-ops/reviewFileParts.test.mjs',
   'server/paper-canonical/sourceCaptureAtRest.test.mjs',
+  'server/paper-canonical/playbackBinding.test.mjs',
+  'server/import-review/rendererBuildIdProvider.test.mjs',
   'shared/import-storage/reviewFileRegistry.test.mjs',
   'scripts/import-pipeline/review-upload.test.mjs',
   'scripts/import-pipeline/review-soft-publish.test.mjs',
