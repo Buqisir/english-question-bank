@@ -44,8 +44,8 @@ check('paperAccess agrees with assetPublication (the paper page check) on open',
 const sentence = 'As grizzly bears expand their range, they are increasingly being sighted by humans.'
 const row = (over = {}) => ({
   paperId: 'p-public', paperTitle: '2023年全国甲卷英语', groupId: 'group:p-public:reading-b', blockKey: 'b1',
-  paragraphId: 'block:p-public:reading-b:3', questionId: null, sentence: 2, start: 67, end: 74,
-  sentenceText: `  ${sentence}`, ambiguous: false, ...over,
+  paragraphId: 'block:p-public:reading-b:3', questionId: null, sentence: 2, start: 65, end: 72,
+  sentenceText: sentence, ambiguous: false, ...over,
 })
 const calls = []
 const index = {
@@ -61,7 +61,7 @@ const index = {
 const open = id => (id === 'p-missing' ? 'closed' : 'open')
 const result = fillSenseExamples({ index, entryId: 'w:sight', senseIds: ['w:sight#s5', 'w:sight#s6', 'w:sight#s5'], viewer: { staff: false }, access: open })
 const filled = result.examples['w:sight#s5']
-check('fills a sense from a non-ambiguous row of an open paper, offsets follow the trimmed text',
+check('fills a sense from a non-ambiguous row of an open paper, offsets index the sentence',
   !result.pending && filled && filled.text === sentence && [...filled.text].slice(...filled.highlightRanges[0]).join('') === 'sighted'
   && filled.source.linkable === true && filled.source.locator.sentence === 2 && filled.source.label.endsWith('阅读 B'),
   JSON.stringify(filled))

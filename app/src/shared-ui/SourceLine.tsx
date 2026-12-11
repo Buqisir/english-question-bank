@@ -19,6 +19,8 @@ export type SourceLineProps = {
   text: string
   /** 关键词在原句里的区间，单位 code point；不给就不加粗。 */
   span?: [start: number, end: number] | null
+  /** 整句摆法里要加粗的多段区间（可分开的短语，如 as many … as）；给了就代替 span 加粗。 */
+  ranges?: [start: number, end: number][] | null
   /** 出处，比如「2024 新课标 II 卷 · 阅读 D」。 */
   label: ReactNode
   /** 回到卷子的地址；null = 打不开，出处只给文字。 */
@@ -66,7 +68,7 @@ function FitBefore({ text, active }: { text: string; active: boolean }) {
   return <span ref={outerRef} className="eqb-source-line-before"><span ref={innerRef} /></span>
 }
 
-export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang = 'en', actions }: SourceLineProps) {
+export function SourceLine({ text, span, ranges, label, href, tag, layout = 'kwic', lang = 'en', actions }: SourceLineProps) {
   const [open, setOpen] = useState(false)
   const points = [...text]
   const [from, to] = span ?? [0, 0]
@@ -89,9 +91,14 @@ export function SourceLine({ text, span, label, href, tag, layout = 'kwic', lang
             if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(!open) }
           },
         } : {})}>
-        <FitBefore text={before} active={kwic} />
-        {match && <strong>{match}</strong>}
-        <span className="eqb-source-line-after">{after}</span>
+        {!kwic && ranges && ranges.length > 1 ? ranges.map(([start, end], index) => (
+          <span key={start}>{points.slice(ranges[index - 1]?.[1] ?? 0, start).join('')}<strong>{points.slice(start, end).join('')}</strong>
+            {index === ranges.length - 1 && points.slice(end).join('')}</span>
+        )) : <>
+          <FitBefore text={before} active={kwic} />
+          {match && <strong>{match}</strong>}
+          <span className="eqb-source-line-after">{after}</span>
+        </>}
       </p>
       <span className="eqb-source-line-source">
         {tag}
