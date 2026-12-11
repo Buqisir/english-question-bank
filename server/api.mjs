@@ -28,7 +28,7 @@ import {
   routeTemplate, mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
-import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
+import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime, prewarmCanonicalValidatorIdentity } from './paper-canonical/consumerRuntime.mjs'
 import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
@@ -85,7 +85,7 @@ import { createListeningTodayRoutes } from './listening-today/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { createUnitPackStore } from './unit-pack/store.mjs'
-import { createUnitPackRoutes } from './unit-pack/routes.mjs'
+import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
@@ -561,6 +561,12 @@ const draftPaperStore = createDraftPaperStore({
   // 单句语法填空块按本次请求的发布可见性现取题（只出 ready；取不到的显示「这道题已下线」）。
   draftBlockKinds: createDraftBlockKinds({
     resolveGrammarItems: itemIds => resolveGrammarItemsForRequest({ grammarSingleBlankStore }, itemIds),
+    // 单元包一键出纸（BUB-386）：按本次请求的读者现取包（staff 包只给 staff，句子按来源卷当前可见性滤过）；不在请求里取不到。
+    readUnitPack: (unitKey, edition) => {
+      const actor = requestPublicationActor()
+      if (!actor) return null
+      return readVisibleUnitPack({ unitPackStore, authMode: actor.authMode, session: actor.session }, unitKey, edition)
+    },
   }),
   exportDir,
   getPrintReadyByGroupId,

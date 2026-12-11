@@ -1912,7 +1912,8 @@ export function buildPrintHtml({
         sections.push(rendered.html)
         questionNum = rendered.nextNumber
         if (!isTeacher && block.contentBlock.payload?.answersAtEnd !== false) {
-          contentBlockAnswers.push({ blockId: block.contentBlock.blockId, heading: block.contentBlock.heading, answers: rendered.answers })
+          contentBlockAnswers.push({ blockId: block.contentBlock.blockId, kind: block.contentBlock.kind, heading: block.contentBlock.heading,
+            headingText: block.contentBlock.headingText, answers: rendered.answers })
         }
       } else if (block.type === 'question_group' && block.questionGroupId) {
         const item = itemByGroupId.get(block.questionGroupId)

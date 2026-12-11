@@ -10,6 +10,7 @@
 // - 这张表没有 user_id：和 draft_paper_items 一样，先在 draft_papers 上按 (id, user_id) 验过归属再碰它。
 
 import { randomUUID } from 'node:crypto'
+import { UNIT_PRACTICE_KIND, normalizePracticePayload, resolvePracticeEntry } from '../unit-pack/practice.mjs'
 
 export const DRAFT_BLOCK_ID_PATTERN = /^draft-block-[0-9a-f-]{36}$/
 /** 前端合进条目列表时，块的 groupId / 卷面锚点（data-group-id）用这个前缀，和题组 id 不撞。 */
@@ -102,8 +103,10 @@ function blockInputError(message) {
 /**
  * 每种块：normalizePayload（入库前校验，只留认得的字段）、resolve（显示 / 导出时现取内容）。
  * resolveGrammarItems(itemIds) → Map<itemId, 题 | null>，由 api.mjs 注入（按本次请求的发布可见性）。
+ * readUnitPack(unitKey, edition) → 单元包 | null，由 api.mjs 注入（单元页线程的 packStore，按本次请求的读者滤过）。
+ * 每种块另有 present(entry)：显示信息里一道题给前端的样子（不带答案）。
  */
-export function createDraftBlockKinds({ resolveGrammarItems } = {}) {
+export function createDraftBlockKinds({ resolveGrammarItems, readUnitPack } = {}) {
   const grammar = {
     kind: 'grammar-single-blank',
     label: '单句语法填空',
@@ -135,8 +138,45 @@ export function createDraftBlockKinds({ resolveGrammarItems } = {}) {
         items,
       }
     },
+    present(entry) {
+      return { stem: entry.item.stem, facetKey: entry.item.facetKey, route: entry.item.route,
+        contextKind: entry.item.contextKind, sources: entry.item.sources }
+    },
   }
-  const kinds = new Map([[grammar.kind, grammar]])
+  // 单元包一键出纸（BUB-386）：payload 只存 {unitKey, entries:[{type, wordKey, sid}], answersAtEnd}，句子打印时从包现取。
+  const unitPractice = {
+    kind: UNIT_PRACTICE_KIND,
+    label: '单元练习',
+    normalizePayload: normalizePracticePayload,
+    resolve(payload) {
+      let pack = null
+      try { pack = readUnitPack ? readUnitPack(payload.unitKey, payload.edition) : null } catch { pack = null }
+      const items = payload.entries.map(ref => {
+        const item = pack ? resolvePracticeEntry(pack, ref) : null
+        return item ? { itemId: `${ref.type}:${ref.sid}`, offline: false, item } : { itemId: `${ref.type}:${ref.sid}`, offline: true, item: null }
+      })
+      const online = items.filter(entry => !entry.offline)
+      const unit = pack?.unit ?? null
+      return {
+        label: `单元练习 · ${online.length} 道`,
+        itemCount: items.length,
+        onlineCount: online.length,
+        offlineCount: items.length - online.length,
+        facetKeys: [],
+        unit: unit ? { unitKey: unit.unitKey, book: unit.book, unit: unit.unit, title: unit.title } : { unitKey: payload.unitKey },
+        items,
+      }
+    },
+    present(entry) {
+      // 显示信息不带答案：句子里目标词的位置给出，词本身不给（前端画空）。
+      const item = entry.item
+      const chars = Array.from(item.text)
+      return { type: item.type, before: chars.slice(0, item.target.start).join(''), after: chars.slice(item.target.end).join(''),
+        firstLetter: item.type === 'form' ? '' : item.firstLetter, base: item.base ?? null, zh: item.zh ?? null,
+        adapted: item.adapted, sourceTitle: item.sourceTitle }
+    },
+  }
+  const kinds = new Map([[grammar.kind, grammar], [unitPractice.kind, unitPractice]])
   return {
     kinds,
     get(kind) {
@@ -161,10 +201,8 @@ export function presentDraftBlock(row, blockKinds) {
     view: {
       ...view,
       // 题面给前端显示；答案、解析、依据不出（同 grammar-single-blank items 接口的答案隔离）。
-      items: view.items.map(entry => entry.offline ? { itemId: entry.itemId, offline: true } : {
-        itemId: entry.itemId, offline: false, stem: entry.item.stem, facetKey: entry.item.facetKey, route: entry.item.route,
-        contextKind: entry.item.contextKind, sources: entry.item.sources,
-      }),
+      items: view.items.map(entry => entry.offline ? { itemId: entry.itemId, offline: true }
+        : { itemId: entry.itemId, offline: false, ...kind.present(entry) }),
     },
     createdAt: row.created_at,
     updatedAt: row.updated_at,

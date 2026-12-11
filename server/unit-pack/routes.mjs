@@ -2,12 +2,15 @@
 //   GET /api/unit-packs?edition=pep-2019            目录：这个人看得到的单元（轻字段，不带句子）
 //   GET /api/unit-packs/:unitKey?edition=pep-2019   一个单元的整包，句子、题、听力句、话题配套按来源卷当前可见性滤过
 //   PUT /api/unit-packs/:unitKey?edition=pep-2019   导题账号或 Owner 上传一个单元（校验后原子写）
+//   POST /api/unit-packs/:unitKey/practice           一键出纸（BUB-386）：按练法和题数从这个人看得到的包里挑题，
+//        新建一份草稿卷（默认）或加进当前草稿卷，块 kind = unit-pack-practice；dryRun 只回挑出的题数不写。
 // 整包 visibility=staff 时只有 staff（Owner）看得到，普通会员目录里没有、整包 404。
 // 一键出纸（BUB-386）从 readVisibleUnitPack 取同一份滤过的包，不另读文件。
 import { publicErrorMessage } from '../publicError.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { UNIT_PACK_EDITIONS, UNIT_PACK_MAX_BYTES, UnitPackError, presentUnitPack } from './store.mjs'
+import { UNIT_PRACTICE_KIND, normalizePracticePayload, selectPracticeEntries } from './practice.mjs'
 
 export const UNIT_PACK_API_VERSION = 'unit-pack-api-v1'
 const DEFAULT_EDITION = UNIT_PACK_EDITIONS[0]
@@ -112,8 +115,58 @@ async function upload({ request, response, context, url, match }) {
   }
 }
 
+/** 单元名做新草稿卷的卷名：「必修第一册 Unit 1 单元词汇练习」。 */
+function practiceTitle(pack) {
+  const unit = pack.unit ?? {}
+  return [unit.book, unit.unit, '单元词汇练习'].filter(Boolean).join(' ')
+}
+
+const PRACTICE_TARGETS = ['new', 'current']
+
+async function practice({ request, response, context, url, match }) {
+  response.setHeader('cache-control', 'private, no-store')
+  let body
+  try {
+    body = await context.readJsonBody(request, { maxBytes: 20_000 })
+  } catch (error) {
+    context.sendJson(response, 400, { error: error.message || '请求不对' })
+    return
+  }
+  try {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new UnitPackError('请求不对', 400, 'UNIT_PRACTICE_INVALID')
+    const userId = context.resolveDataUserId(context)
+    const edition = editionOf(url)
+    const unitKey = decodeURIComponent(match[1])
+    const pack = readVisibleUnitPack(context, unitKey, edition)
+    if (!pack) throw new UnitPackError('这个单元暂时打不开。', 404, 'UNIT_PACK_NOT_FOUND')
+    const wordKeys = body.wordKeys === undefined ? undefined : body.wordKeys
+    if (wordKeys !== undefined && (!Array.isArray(wordKeys) || wordKeys.length > 200 || wordKeys.some(key => typeof key !== 'string'))) {
+      throw new UnitPackError('词表无效', 400, 'UNIT_PRACTICE_INVALID')
+    }
+    const { entries, counts, shortBy, trimmedForPage } = selectPracticeEntries(pack, { counts: body.counts, wordKeys })
+    const summary = { counts, picked: entries.length, shortBy, trimmedForPage }
+    if (body.dryRun === true) {
+      context.sendJson(response, 200, { apiVersion: UNIT_PACK_API_VERSION, ...summary })
+      return
+    }
+    if (!entries.length) throw new UnitPackError('这个单元暂时没有能出的题。', 422, 'UNIT_PRACTICE_EMPTY')
+    const target = body.target ?? 'new'
+    if (!PRACTICE_TARGETS.includes(target)) throw new UnitPackError('放到哪里无效', 400, 'UNIT_PRACTICE_INVALID')
+    const payload = normalizePracticePayload({ unitKey, edition, entries, answersAtEnd: body.answersAtEnd !== false })
+    const store = context.draftPaperStore
+    const result = target === 'current'
+      ? store.addBlockToCurrentDraftPaper(userId, { kind: UNIT_PRACTICE_KIND, payload })
+      : store.createDraftPaperWithBlock(userId, { title: practiceTitle(pack), kind: UNIT_PRACTICE_KIND, payload })
+    context.sendJson(response, 201, { apiVersion: UNIT_PACK_API_VERSION, ...summary, target,
+      draftPaperId: result.draftPaper.id, addedBlockId: result.addedBlockId })
+  } catch (error) {
+    fail(context, response, error)
+  }
+}
+
 export function createUnitPackRoutes() {
   return [
+    defineRoute('POST', /^\/api\/unit-packs\/([^/]+)\/practice$/, practice),
     defineRoute('GET', /^\/api\/unit-packs$/, catalog),
     defineRoute('GET', /^\/api\/unit-packs\/([^/]+)$/, unitPack),
     defineRoute('PUT', /^\/api\/unit-packs\/([^/]+)$/, upload),
