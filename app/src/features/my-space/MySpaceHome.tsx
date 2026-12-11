@@ -119,7 +119,8 @@ function todayLine(row: TodayRow, index: number, nav: MySpaceHomeNav): ReactNode
       action={copy.continueAction} accent={accent} label={`${title}，${copy.continueDraftMeta(row.itemCount)}`}
       href={href.draft(row.id)} onOpen={() => nav.onOpenDraft(row.id)} />
   }
-  if (!nav.onOpenMistakes) return null
+  // 旧缓存里可能还有已下线的 weakness 行：只认识的 kind 才画。
+  if (row.kind !== 'due' || !nav.onOpenMistakes) return null
   const title = copy.dueDictation(row.count)
   return <Line key={row.module} icon={<PaperLined size={16} />} title={title} action={copy.dueAction} accent={accent}
     label={`${title}，${copy.dueAction}`} href={href.mistakes()} onOpen={() => nav.onOpenMistakes?.()} />
