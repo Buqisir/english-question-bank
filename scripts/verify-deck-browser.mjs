@@ -33,7 +33,7 @@ import { createRoot } from 'react-dom/client'
 import DeckEditorCanvas, { DECK_EDITOR_ELEMENT_ID_PREFIX } from '/src/features/deck/openmaic/DeckEditorCanvas.tsx'
 import DeckSlideView from '/src/features/deck/openmaic/DeckSlideView.tsx'
 import { createDeckPageHistory, applyDeckTransaction, undoDeck, redoDeck, currentDeckSlide, DECK_EMPTY_SELECTION } from '/src/features/deck/openmaic/history.ts'
-import { loadDeckExportDeps } from '/src/features/deck/openmaic/exportDeps.ts'
+import { loadDeckExportDeps, loadDeckQrImage } from '/src/features/deck/openmaic/exportDeps.ts'
 import { deckSourceFromPaper } from '/@fs${rootDir}/shared/deck/source.mjs'
 import { deckPageKindOptions, generateDeckRecipe } from '/@fs${rootDir}/shared/deck/generate.mjs'
 import { createCanvasTextMeasurer } from '/@fs${rootDir}/shared/deck/measure.mjs'
@@ -42,11 +42,23 @@ import { exportDeckPptx } from '/@fs${rootDir}/shared/deck/export.mjs'
 const read = file => fetch('${FIXTURE}' + file).then(response => response.json())
 const [asset, readingAnalysis, grammarFillAnalysis] = await Promise.all([read('paper-asset.json'), read('analyses/reading-choice-analysis-v1.json'), read('analyses/grammar-fill-analysis-v1.json')])
 const measure = createCanvasTextMeasurer()
-const recipes = ['group-zj-2024-jan-reading-b', 'group-zj-2024-jan-grammar-fill'].map(groupId => {
-  const source = deckSourceFromPaper({ asset, groupId, paperTitle: '2024 年 1 月浙江卷', readingAnalysis, grammarFillAnalysis, qrUrl: 'https://eqbank.cc/' })
-  return generateDeckRecipe(source, deckPageKindOptions(source, { measure }).map(option => option.kind), { measure })
-})
-const editPage = recipes[0].pages.find(page => page.kind === 'question')
+// 样张和检查用同一份配方：浏览器 canvas 量字、真二维码（指向这组题的页面）；测试元素只加在编辑器的副本上。
+const recipes = await Promise.all(['group-zj-2024-jan-reading-b', 'group-zj-2024-jan-grammar-fill'].map(async groupId => {
+  const qrUrl = 'https://eqbank.cc/?view=detail&groupId=' + encodeURIComponent(groupId)
+  const source = deckSourceFromPaper({ asset, groupId, paperTitle: '2024 年 1 月浙江卷', readingAnalysis, grammarFillAnalysis, qrUrl })
+  const options = { measure, qrImage: await loadDeckQrImage(qrUrl) }
+  return generateDeckRecipe(source, deckPageKindOptions(source, options).map(option => option.kind), options)
+}))
+window.__recipeKinds = recipes.map(recipe => recipe.pages.map(page => page.kind))
+window.__exportSample = async index => {
+  const deps = await loadDeckExportDeps()
+  const result = await exportDeckPptx(recipes[index], deps)
+  const bytes = new Uint8Array(await result.data.arrayBuffer())
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return { name: result.fileName, base64: btoa(binary) }
+}
+const editPage = structuredClone(recipes[0].pages.find(page => page.kind === 'question'))
 editPage.slide.elements.push({ id: 'u:teacher01', type: 'text', left: 520, top: 470, width: 200, height: 40, rotate: 0, content: '<p style="font-size: 14px;">teacher note</p>', defaultFontName: 'Microsoft YaHei', defaultColor: '#2C2820', lineHeight: 1.4, paragraphSpace: 0 })
 window.__prefix = DECK_EDITOR_ELEMENT_ID_PREFIX
 
@@ -231,16 +243,20 @@ async function run(browserType, { optional = false, launch = {} } = {}) {
     const exported = await page.evaluate(() => window.__export())
     check(`${label}：改过的字导出到 pptx，答案带点击出现`, exported.bytes > 1000 && exported.xml.includes('ZZQ') && exported.xml.includes('<p:timing>'))
 
-    // 交验收用：DECK_SHOTS=<目录> 时存编辑画布和每一页的截图。
+    // 交验收用：DECK_SHOTS=<目录> 时存每一页的截图和同一份配方导出的 pptx。
     if (process.env.DECK_SHOTS && label === 'chromium') {
-      const titleNow = await boxOf('g:title:1')
-      await page.mouse.click(titleNow.x + 3, titleNow.y + titleNow.height / 2)
-      await page.waitForTimeout(300)
-      await page.locator('#editor').screenshot({ path: path.join(process.env.DECK_SHOTS, 'editor.png') })
+      // 编辑画布上有检查加的测试元素，不出截图；样张只出生成页和同一份配方的 pptx。
       const all = page.locator('[data-page]')
       for (let index = 0; index < await all.count(); index += 1) {
         await all.nth(index).screenshot({ path: path.join(process.env.DECK_SHOTS, `page-${String(index + 1).padStart(2, '0')}.png`) })
       }
+      // 和截图同一份配方导出的 pptx（默认宽屏、答案点击出现）。
+      const { writeFile } = await import('node:fs/promises')
+      for (const index of [0, 1]) {
+        const sample = await page.evaluate(i => window.__exportSample(i), index)
+        await writeFile(path.join(process.env.DECK_SHOTS, `sample-${index + 1}.pptx`), Buffer.from(sample.base64, 'base64'))
+      }
+      console.log(`样张：${JSON.stringify(await page.evaluate(() => window.__recipeKinds))}`)
     }
     check(`${label}：全程没有站外请求`, external.length === 0, external.slice(0, 5).join(', '))
     check(`${label}：没有页面报错`, errors.length === 0, errors.slice(0, 3).join(' | '))
