@@ -3931,6 +3931,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 「保存到个人空间」选中后 Menu 先把焦点还给「导出」，模态框关上时再还回这里。
   // 草稿卷只导出学生卷和答案两样（draft-paper-v2 spec 第 2 节），每样照旧有下载、另存为、存个人空间。
   const draftBusyForCopy = writeUncertain || makingDraft || layoutSaveInFlight || queuedEdits.length > 0 || optimisticOrder !== null
+  // 不能点时项下一行写原因（共享 Menu 的 description，禁用项照常显示），不无声变灰（Fable 12-10 验收）。
+  const draftBusyReason = makingDraft ? '正在建新卷'
+    : writeUncertain ? '先核实刚才的保存结果'
+    : draftBusyForCopy ? '卷面改动还在保存，稍等一下' : undefined
   const exportBlocked = draftPaper.items.length === 0 || exportStatus === 'exporting' || layoutSaveInFlight || writeUncertain
   const spaceBlocked = draftPaper.items.length === 0 || spaceStatus === 'saving' || layoutSaveInFlight || writeUncertain
   const exportMenuControl = (
@@ -4036,8 +4040,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             ] : []),
             // 卷面还有改动在路上或排着（移除、分页、排序）时先不让复制 / 新建：复制件要和眼前的卷一样，
             // 排着的那几笔要先落定（审查 Must Fix）。和「导出」同一个条件，一般零点几秒就能点。
-            { key: 'copy', label: '复制一份', icon: <Copy size={16} aria-hidden="true" />, disabled: draftBusyForCopy, onSelect: () => void makeDraft('copy') },
-            { key: 'new', label: '新建空白卷', icon: <Plus size={16} aria-hidden="true" />, disabled: draftBusyForCopy, onSelect: () => void makeDraft('blank') },
+            { key: 'copy', label: '复制一份', icon: <Copy size={16} aria-hidden="true" />, disabled: draftBusyForCopy, description: draftBusyReason, onSelect: () => void makeDraft('copy') },
+            { key: 'new', label: '新建空白卷', icon: <Plus size={16} aria-hidden="true" />, disabled: draftBusyForCopy, description: draftBusyReason, onSelect: () => void makeDraft('blank') },
           ]}
         />
         {/* 改动存上了、卷面没刷新（previewOutdated）时不只写「已保存」：卷面上还是改之前的样子，要说清楚（2026-12-02）。 */}
@@ -4189,8 +4193,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                   名字和卷面选中框上骑线的小签同一个来源（draftItemLabel），一字不差。 */}
               {selectedItem ? (() => {
                 const item = selectedItem
-                const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
-                const title = draftItemLabel(draftPaper.items, item)
+                // 操作带跟结构栏走眼前的顺序（含还在保存的排序、排着的移除），名字和上移/下移能不能点立刻变（BUB-467 结构先变）。
+                const shownItems = railItems ?? draftPaper.items
+                const fullIndex = shownItems.findIndex((entry) => entry.id === item.id)
+                const title = draftItemLabel(shownItems, item)
                 const groupMeta = [item.questionGroup?.questionCount ? `${item.questionGroup.questionCount} 题` : '', (() => { const range = groupPageRange(railFaces, item.groupId); return range ? `第 ${range} 页` : '' })()].filter(Boolean).join(' · ')
                 return (
                   <div
@@ -4225,7 +4231,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                         </button>
                       )}
                       <ToolButton className="draft-tool-button draft-group-up" reason={fullIndex <= 0 ? '已经是第一组' : null} onClick={() => moveItem(item.id, -1)}>上移</ToolButton>
-                      <ToolButton className="draft-tool-button draft-group-down" reason={fullIndex >= draftPaper.items.length - 1 ? '已经是最后一组' : null} onClick={() => moveItem(item.id, 1)}>下移</ToolButton>
+                      <ToolButton className="draft-tool-button draft-group-down" reason={fullIndex >= shownItems.length - 1 ? '已经是最后一组' : null} onClick={() => moveItem(item.id, 1)}>下移</ToolButton>
                       {/* 「前置分页」是开关（Owner 2026-11-14 决定 #15），第一组没有。 */}
                       {/* 已经是那一页上的第一组、又没开前置分页：开了卷面也不会变，按钮变灰并说明（Owner 2026-12-06 演示站上
                           点七选五的「前置分页」以为点不动——它本来就在新的一面顶上）。 */}
