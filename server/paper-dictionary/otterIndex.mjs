@@ -548,9 +548,9 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       FROM block b JOIN occurrence o ON o.paper_id = b.paper_id AND o.block_key = b.block_key
       JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       WHERE b.block_hash = ? AND +o.entry_id = ? AND o.sentence = ? AND o.start_cp = ? AND o.end_cp = ?
-        AND o.paper_id <> ? AND ${visibleSql(viewer)} ORDER BY p.paper_id`)
-    .all(row.block_hash, row.entry_id, row.sentence, row.start_cp, row.end_cp, row.paper_id)
-  const alsoIn = (row, viewer) => row.block_kind !== 'answer' && [...row.block_text].length >= OTTER_DEDUPE_MIN_CHARS
+        AND (b.block_kind = 'answer') = ? AND o.paper_id <> ? AND ${visibleSql(viewer)} ORDER BY p.paper_id`)
+    .all(row.block_hash, row.entry_id, row.sentence, row.start_cp, row.end_cp, row.block_kind === 'answer' ? 1 : 0, row.paper_id)
+  const alsoIn = (row, viewer) => [...row.block_text].length >= OTTER_DEDUPE_MIN_CHARS
     ? copiesOf(row, viewer).map(item => ({ ...item })) : []
 
   function listEntryOccurrences(entryId, options = {}) {
@@ -611,10 +611,11 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
       FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       JOIN block b2 ON b2.block_hash = b.block_hash AND b2.paper_id <> b.paper_id
+        AND (b2.block_kind = 'answer') = (b.block_kind = 'answer')
       JOIN occurrence o2 ON o2.paper_id = b2.paper_id AND o2.block_key = b2.block_key AND +o2.entry_id = o.entry_id
         AND o2.sentence = o.sentence AND o2.start_cp = o.start_cp AND o2.end_cp = o.end_cp
       JOIN paper_index p2 ON p2.paper_id = o2.paper_id AND p2.status = 'indexed'
-      WHERE ${where} AND o.paper_id = ? AND o.group_id = ? AND b.block_kind <> 'answer'
+      WHERE ${where} AND o.paper_id = ? AND o.group_id = ?
         AND length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} AND ${visibleSql(viewer, 'p2')}
       ORDER BY p2.paper_id`)
     const items = groups.map(group => {
@@ -684,10 +685,12 @@ export function openOtterIndex({ filePath, readOnly = false, now = () => Date.no
 // （统计只数已定的行，读侧也要选同一个代表）。
 const REPRESENTATIVE_ORDER = `o.ambiguous, CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, CASE p.visibility WHEN 'public' THEN 0 ELSE 1 END,
   COALESCE(p.year, 9999), o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp`
-export const OTTER_STATS_VERSION = 'stats-4-dedupe-flags'
+export const OTTER_STATS_VERSION = 'stats-5-dedupe-flags'
 // 原文不足这么多字符的块（完形、七选五的单词选项等）不参与去重，各卷各算：「当过几次完形选项」要数得对。
 export const OTTER_DEDUPE_MIN_CHARS = 40
-const DEDUPE_KEY = `CASE WHEN b.block_kind <> 'answer' AND length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} THEN b.block_hash
+// Answer text dedupes only against answer text, so one set of flags serves viewers with and without answers.
+const DEDUPE_KEY = `CASE WHEN length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS}
+    THEN (CASE WHEN b.block_kind = 'answer' THEN 'a' ELSE 't' END) || b.block_hash
   ELSE o.paper_id || char(31) || o.block_key END`
 
 function blankStat() {

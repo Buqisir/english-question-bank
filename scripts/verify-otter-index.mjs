@@ -345,6 +345,24 @@ try {
   assert.deepEqual([settledList.total, settledList.facets.tier], [1, { mock: 1 }], 'list and counts pick the same representative')
   assert.equal(dedupe.listEntryPassages('w:bank').total, 1)
   dedupe.close()
+  // Long answer text dedupes among answers only: answer viewers see one answer row (copy in alsoIn) plus the
+  // passage holding the same words; viewers without answers never see answer-only papers in alsoIn.
+  const answers = openOtterIndex({ filePath: path.join(directory, 'dedupe-answers.sqlite'), now: () => Date.UTC(2026, 11, 10) })
+  const longAnswer = 'Careful observation revealed extraordinary astronomical phenomena.' // ≤8 words: answers longer are not indexed
+  indexPaper(answers, paperFor('paper-gaokao-2025-x', { answer: longAnswer }), options)
+  indexPaper(answers, paperFor('paper-gaokao-2025-y', { answer: longAnswer }), options)
+  indexPaper(answers, paperFor('paper-gaokao-2025-z', { text: longAnswer, answer: 'zorbling' }), options)
+  const withAnswerRows = answers.listEntryOccurrences('w:observation', { viewer: { answers: true }, limit: 50 })
+  assert.deepEqual(withAnswerRows.items.map(item => [item.paperId, item.role, item.alsoIn.map(o => o.paperId).join()]),
+    [['paper-gaokao-2025-x', 'answer', 'paper-gaokao-2025-y'], ['paper-gaokao-2025-z', 'passage', '']],
+    'answer text dedupes against answer text only')
+  assert.equal(withAnswerRows.total, 2)
+  const noAnswerRows = answers.listEntryOccurrences('w:observation', { limit: 50 })
+  assert.deepEqual(noAnswerRows.items.map(item => [item.paperId, item.role, item.alsoIn.length]), [['paper-gaokao-2025-z', 'passage', 0]],
+    'answer-only copies stay out of alsoIn without answer access')
+  assert.deepEqual(answers.listEntryPassages('w:observation').items.map(item => [item.paperId, item.alsoIn.length]),
+    [['paper-gaokao-2025-z', 0]])
+  answers.close()
   console.log('ok otter index dedupe: same text counts once, papers count each, representatives per audience')
 
   // ---- service: reconcile against canonical publications ----
