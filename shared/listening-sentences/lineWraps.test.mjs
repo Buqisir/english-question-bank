@@ -97,3 +97,12 @@ test('re-merging a stored analysis carries translations by range when sentence i
   const out = mergeListeningSentenceAnalysis(draft, [{ segment: 'a', sentences: realigned }]).materials.a.sentences
   assert.deepEqual(out.map(sentence => sentence.zh ?? null), ['地点。', '节日期间可以比赛。', null, null])
 })
+
+test('a freshly authored draft ({ id, zh } only) still matches by id', async () => {
+  const { mergeListeningSentenceAnalysis } = await import('../../server/paper-import-ai/analyzeListening.mjs')
+  const aligned = mergeLineWrappedSentences(transcript, raw).map(({ mergedIds, zh, questionNumbers, ...sentence }, index) => ({ ...sentence, id: `s:${index + 1}` }))
+  const draft = { materials: { a: { segmentId: 'a', transcript, questionIds: [],
+    sentences: [{ id: 's:2', zh: '节日期间可以比赛。' }, { id: 's:3', zh: '真的吗？' }] } }, questions: {} }
+  const out = mergeListeningSentenceAnalysis(draft, [{ segment: 'a', sentences: aligned }]).materials.a.sentences
+  assert.deepEqual(out.map(sentence => sentence.zh ?? null), [null, '节日期间可以比赛。', '真的吗？', null])
+})
