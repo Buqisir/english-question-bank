@@ -8,7 +8,9 @@
 //   lemmas: { 屈折形: 原形 }（ecdict-lemmas.json 的 lemmas）
 //   kind: 'contraction' 缩写或所有格 | 'inflection' 课标词的屈折形 |
 //         'derivation' 派生 | 'rootOfListed' 课标只列了派生词的词根（arrange ← arrangement）|
-//         'compound' 合成 | 'offList' 超纲
+//         'compound' 合成 | 'phraseForm' 短语词条的单词写法（laughingstock、cutting-edge、back-and-forth）| 'offList' 超纲
+//   phraseForm 有词条（base/entryId 是那条短语），不出 x: 词条、不当游离词，但不等于课标内：
+//   算不算超纲看那条短语自己的 lists（空就算超纲，和只有教材标记的 beg 一个口径）。
 //   base: 能挂到的课标词条 entryId；offList 时为 null。
 //   entryId: offList 时为 'x:<lemma>'，否则同 base。专名（人名、地名）这里分不出来，由调用方按大写比例另判。
 
@@ -68,6 +70,15 @@ export function createStrayClassifier({ known, lemmas = {} }) {
   const lemmaOf = word => Object.hasOwn(lemmas, word) ? lemmas[word] : word
   const listedBase = word => known.get(word) ?? null
   const knownBase = word => listedBase(word) ?? listedBase(lemmaOf(word)) ?? null
+  // knownWordForms 附带的短语写法：words 是写成一个词的词形，spaced 是带空格的词头/变体（给连字符写法对照）。
+  const phraseWords = known.phraseForms?.words ?? new Map()
+  const phraseSpaced = known.phraseForms?.spaced ?? new Map()
+  const phraseOf = word => {
+    if (listedBase(word)) return null
+    if (phraseWords.has(word)) return phraseWords.get(word)
+    if (!word.includes('-')) return null
+    return phraseSpaced.get(word.replace(/-+/gu, ' ')) ?? phraseWords.get(word.replace(/-+/gu, '')) ?? null
+  }
 
   const Y_SUFFIXES = new Set(['ly', 'ness', 'ful', 'less', 'ment', 'er', 'est', 'ed', 'es', 'ty', 'hood', 'al', 'able', 'ous'])
 
@@ -203,6 +214,8 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 
   return function classify(fold) {
     const word = String(fold ?? '').toLowerCase().replace(/’/gu, "'")
+    const phrase = phraseOf(word)
+    if (phrase) return { kind: 'phraseForm', lemma: word, base: phrase, entryId: phrase }
     const clitic = CLITIC.exec(word)
     if (clitic) {
       const base = knownBase(clitic[1]) ?? derive(clitic[1])
@@ -265,7 +278,7 @@ export const STRAY_CLASSIFIER_VERSION = 'stray-5'
 
 // 短语词条里写成一个词的形式（laughing stock 的 laughingstock、cutting edge 的 cutting-edge）：有自己的词条，
 // 不再算游离词，也不出 x: 词条（2026-12-11 规划线程定）。省略号词头（… speaking）和缩写（there's）不算。
-// 例外口径：这里不看 KNOWN_LISTS（短语词条多半没有词表标记）——有短语词条就算已知，和单词词条要看词表不同。
+// 这些词形不并进 known（不算课标内），由分类器单列成 phraseForm（2026-12-11 规划线程定）。
 export function phraseWordForms(entries, isStandardForm = () => true) {
   const forms = new Map()
   for (const entry of entries.values()) {
@@ -291,6 +304,16 @@ export function knownWordForms(entries, isStandardForm = () => true, lists = KNO
       if (!known.has(form.toLowerCase())) known.set(form.toLowerCase(), entry.entryId)
     }
   }
-  for (const [form, entryId] of phraseWordForms(entries, isStandardForm)) if (!known.has(form)) known.set(form, entryId)
+  // 短语写法另放，分类器归 phraseForm；连字符写法（laughing-stock、back-and-forth）只对照短语词头和变体，
+  // 不对照屈折词形（免得 grown-up 挂到 grow up）。
+  const spaced = new Map()
+  for (const entry of entries.values()) {
+    if (entry.kind !== 'phrase' || entry.headword.includes('…')) continue
+    for (const form of [entry.headword, ...(entry.variants ?? [])]) {
+      const key = form.toLowerCase()
+      if (/\s/u.test(key) && !spaced.has(key)) spaced.set(key, entry.entryId)
+    }
+  }
+  known.phraseForms = { words: phraseWordForms(entries, isStandardForm), spaced }
   return known
 }

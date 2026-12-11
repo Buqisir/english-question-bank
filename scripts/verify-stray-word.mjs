@@ -81,9 +81,13 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   const phraseWords = [...phraseWordForms(readMatchEntries(rootDir)).keys()]
   assert.ok(phraseWords.includes('laughingstock') && !phraseWords.includes("there's"), 'phrase word forms')
   assert.deepEqual(phraseWords.filter(word => Object.hasOwn(doc.entries, `x:${word}`)), [], 'a phrase written as one word gets no x: entry')
-  assert.equal(classify('laughingstock').base, 'w:laughing-stock')
-  assert.equal(classify('laughingstocks').base, 'w:laughing-stock')
-  assert.equal(classify('cutting-edge').base, 'w:cutting-edge')
+  // 有短语词条 ≠ 课标内：单列 phraseForm，不并进 known（算不算超纲看短语自己的 lists）。
+  assert.ok(!knownWordForms(readMatchEntries(rootDir), isStandardSearchForm).has('laughingstock'), 'phrase forms stay out of known')
+  for (const [word, entryId] of [['laughingstock', 'w:laughing-stock'], ['laughingstocks', 'w:laughing-stock'],
+    ['cutting-edge', 'w:cutting-edge'], ['laughing-stock', 'w:laughing-stock'], ['back-and-forth', 'w:back-and-forth']]) {
+    assert.deepEqual(classify(word), { kind: 'phraseForm', lemma: word, base: entryId, entryId }, word)
+  }
+  assert.notEqual(classify('grown-up').kind, 'phraseForm', 'hyphen forms match phrase headwords only, not inflected forms')
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-stray-'))
   try {
     const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
