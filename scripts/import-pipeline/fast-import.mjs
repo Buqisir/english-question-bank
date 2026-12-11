@@ -2486,7 +2486,7 @@ async function softPublish(ctx) {
   }
   await uploadListeningOpus(ctx)
   // BUB-384: the step above is recorded; now fill this paper's pending vectors (warn only).
-  ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { warn: say }), at: new Date().toISOString() }
+  ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { env: reviewEnv, warn: say }), at: new Date().toISOString() }
   save(ctx)
   say(`走查（线上只读）：fast-import.mjs walk ${ctx.paperId}`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)

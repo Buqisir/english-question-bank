@@ -304,8 +304,9 @@ test('after a soft publish the pending vectors are filled, and any failure only 
   const warnings = []
   const warn = message => warnings.push(message)
   const ok = fillSimilarVectorsAfterPublish('paper-x', {
-    warn, hasDependency: () => true,
-    exec: (_node, args) => {
+    warn, hasDependency: () => true, env: { QUESTION_BANK_IMPORT_OPS_ORIGIN: 'https://review.example' },
+    exec: (_node, args, options) => {
+      assert.equal(options.env.QUESTION_BANK_IMPORT_OPS_ORIGIN, 'https://review.example', 'the caller Review env reaches fill-pending')
       assert.match(args[0], /fill-pending\.mjs$/u)
       assert.equal(args[1], 'paper-x')
       return '{"kind":"passage","papers":1,"groups":3,"failed":[],"remaining":0}\n'

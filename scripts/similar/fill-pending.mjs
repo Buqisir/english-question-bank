@@ -11,6 +11,8 @@
 // the stored file (PUT ?merge=1), so fresh groups are kept as they are.
 // Talks to the Review origin through review.mjs (same credentials and target as the import).
 // Runs where the model can run (Mac or cloud), never on the production host.
+// --all skips a paper after one failure in the run; if failing papers fill the first 200 pending
+// groups, later papers wait: fix the failing ones and run again (exit code 1, remaining > 0).
 // Install once: npm ci --prefix scripts/similar
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
