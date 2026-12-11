@@ -129,7 +129,7 @@ function writePaper(root, paperId, groups, { dirName = path.join('versions', VER
 }
 
 // A file-backed publication DB and the runWithReader the server passes (staff actor, own connection).
-function publicationReaderFor(root, paperIds) {
+function publicationReaderFor(root, paperIds, { staffOnly = [] } = {}) {
   const file = path.join(root, 'publications.sqlite')
   const db = new DatabaseSync(file)
   db.exec(`CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, is_current INTEGER,
@@ -137,11 +137,17 @@ function publicationReaderFor(root, paperIds) {
     CREATE TABLE sources (id TEXT, file_ref TEXT); CREATE TABLE passages (id TEXT, source_id TEXT);
     CREATE TABLE question_groups (id TEXT, passage_id TEXT)`)
   for (const paperId of paperIds) {
-    db.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, 1, ?, ?, 3)').run(paperId, VERSION, 'public', `sha256:${paperId}`)
+    db.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, 1, ?, ?, 3)').run(paperId, VERSION, staffOnly.includes(paperId) ? 'staff' : 'public', `sha256:${paperId}`)
   }
   db.close()
   const actor = { session: { role: 'owner', accountKind: 'human' } }
-  return action => withPublicationReader(actor, () => new DatabaseSync(file, { readOnly: true }), { setHeader() {} }, action)
+  const open = () => new DatabaseSync(file, { readOnly: true })
+  const runWithReader = action => withPublicationReader(actor, open, { setHeader() {} }, action)
+  // Counts connections opened for the member, so a test can catch work done in a finished request's context.
+  runWithReader.memberOpens = 0
+  runWithReader.asMember = action => withPublicationReader({ session: { role: 'member', accountKind: 'human' } },
+    () => { runWithReader.memberOpens += 1; return open() }, { setHeader() {} }, action)
+  return runWithReader
 }
 
 test('store loads only vectors whose profileHash matches the published profile', async () => {
@@ -350,6 +356,42 @@ test('store: background builds read the versions/ layout through their own reade
     idle.writePaperVectors('paper-a', vectorDoc('paper-a', [{ ...a, vector: unit(9) }]))
     await sleep(50)
     assert.equal(idle.isWarm(), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('store: an upload inside a member request still rebuilds with the staff reader; content matches across readers', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'similar-member-'))
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+  try {
+    const assets = path.join(root, 'assets')
+    const vectorsDir = path.join(root, 'vectors')
+    const [a] = writePaper(assets, 'paper-a', [{ groupId: 'group:paper-a:reading-a', summary: '熊猫保护' }])
+    const [b] = writePaper(assets, 'paper-b', [{ groupId: 'group:paper-b:reading-a', summary: '海洋污染' }])
+    mkdirSync(vectorsDir, { recursive: true })
+    writeFileSync(path.join(vectorsDir, 'paper-b.json'), JSON.stringify(vectorDoc('paper-b', [{ ...b, vector: unit(2) }])))
+    // paper-b is staff-only (soft-published); only versions/ exists on disk.
+    const runWithReader = publicationReaderFor(root, ['paper-a', 'paper-b'], { staffOnly: ['paper-b'] })
+    const store = createSimilarVectorStore({ paperAssetsDir: assets, vectorsDir, runWithReader, warn: () => {}, rewarmQuietMs: 40 })
+
+    // The upload runs inside a member's request: the debounce timer inherits that context.
+    await runWithReader.asMember(async () => {
+      store.writePaperVectors('paper-a', vectorDoc('paper-a', [{ ...a, vector: unit(1) }]))
+    })
+    const opensAfterRequest = runWithReader.memberOpens
+    await sleep(300)
+    assert.equal(runWithReader.memberOpens, opensAfterRequest, 'the background build never reopens the finished member request\'s connection')
+    assert.equal(store.isWarm(), true, 'rebuilt in the background after the member request ended')
+    const background = store.getSnapshot()
+    assert.deepEqual(background.ids, ['group:paper-a:reading-a', 'group:paper-b:reading-a'], 'staff-only paper included')
+
+    // A snapshot built on demand inside a member request holds the same groups;
+    // who may see what is filtered per request by isEligible, not baked into the snapshot.
+    store.invalidate()
+    const onDemand = await runWithReader.asMember(() => store.getSnapshot())
+    assert.deepEqual(onDemand.ids, background.ids)
+    assert.deepEqual(Array.from(onDemand.matrix), Array.from(background.matrix))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
