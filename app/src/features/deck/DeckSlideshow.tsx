@@ -21,6 +21,7 @@ export function DeckSlideshow({ pages, startIndex, onClose }: DeckSlideshowProps
   const returnFocus = useRef<Element | null>(null)
   const indexRef = useRef(index)
   const onCloseRef = useRef(onClose)
+  const enteredRef = useRef(false)
   useEffect(() => { indexRef.current = index; onCloseRef.current = onClose })
   const page = pages[index]
   const steps = revealSteps(page)
@@ -50,13 +51,15 @@ export function DeckSlideshow({ pages, startIndex, onClose }: DeckSlideshowProps
   useEffect(() => {
     const node = rootRef.current
     if (!node || typeof node.requestFullscreen !== 'function') return
-    let entered = false
+    // 记在 ref 上：开发模式下 effect 会跑两遍，进全屏的事件可能在第二遍挂监听之前就来了。
     const onChange = () => {
-      if (document.fullscreenElement === node) { entered = true; return }
-      if (entered) { entered = false; onCloseRef.current(indexRef.current) }
+      if (document.fullscreenElement === node) { enteredRef.current = true; return }
+      if (enteredRef.current) { enteredRef.current = false; onCloseRef.current(indexRef.current) }
     }
     document.addEventListener('fullscreenchange', onChange)
-    node.requestFullscreen().catch(() => { /* 浏览器不给全屏：留在页面内全屏 */ })
+    // 进入成功以请求的结果为准（进全屏的事件可能晚于很快的退出），这样马上退出也能跟着关。
+    if (document.fullscreenElement === node) enteredRef.current = true
+    else node.requestFullscreen().then(() => { enteredRef.current = true }, () => { /* 浏览器不给全屏：留在页面内全屏 */ })
     return () => {
       document.removeEventListener('fullscreenchange', onChange)
       if (document.fullscreenElement === node) void document.exitFullscreen().catch(() => {})
