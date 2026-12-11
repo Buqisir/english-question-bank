@@ -11,6 +11,12 @@
   `app/` 或 `shared/` 再加 app build/typecheck；慢检查列为留给 CI。失败的检查会在 origin/main 上复跑，
   main 上也失败的算本机环境问题，不拦。云端容器实测约 1 到 2 分钟。不加 `--push` 只检查不推，
   `--plan` 只看会跑哪些。（Owner 2026-12-06 定：改哪里先小检，常红的重点关注。）
+- 改动碰到的页面浏览器检查（启动浏览器、打开应用页面的检查，含 verify.yml 里 e2e-seams 直接跑的脚本）
+  不论多慢都本地跑，不留给 CI。ship-main 按导入图自动判断：改了应用外壳（main.tsx、App.tsx、AuthGate
+  及其静态导入、index.html、Vite 配置）就跑全部页面检查；改了按需加载的页面只跑打开那个 view 的检查；
+  改了服务端就顺着导入方找到路由模块和它的地址前缀（如 `/api/my-space`），再找调用这些地址的前端文件；
+  认不出来就全跑并打印原因。逻辑在 `scripts/lib/shipMainPageChecks.mjs`。（Owner 2026-12-11 定，
+  BUB-486。起因：新首页改个人空间地址、词典第二档首页 503 不读完响应，两次 main 红灯本地都没拦住。）
 - `ship-main --push` 排队：main 当前提交的 Verify 或 Deploy 还在路上（含刚推送、run 还没创建）时先等
   它们结束再推；几个线程同时推时由 fast-forward 决定先后，被拒的自动变基、重跑推前小检、再排队，最多
   5 轮；变基有冲突、等超过 40 分钟或等到红灯就停下报告。`--no-wait` 只在 Owner 要求急推时用。
