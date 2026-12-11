@@ -261,13 +261,35 @@ try {
       ...coldRequest, expectedFingerprint: 'unrelated',
     }), /Draft paper not found/)
     // Owner 2026-12-10 (spec S7): an item whose old source went staff-only is offline and may be
-    // replaced; only the replacement target must be readable (verify-agent-soft-publish covers it).
-    const coldReplacement = legacyStore.replaceDraftPaperItem(coldUser, coldDraft, coldItem, coldRequest)
+    // replaced; the replacement target must still be readable.
+    const staffReader = (staffIds, hiddenTarget = false) => () => ({
+      prepare(sql) {
+        if (sql.startsWith('SELECT * FROM canonical_paper_publications')) {
+          return { all: id => staffIds(id) ? [{ visibility: 'staff' }] : [] }
+        }
+        if (hiddenTarget && sql.includes('JOIN sources s ON s.id = p.source_id')) {
+          return { get: id => id === validReplacement.id
+            ? { id, file_ref: 'paper-assets/paper-hidden-target/versions/v1/paper-asset.json' } : undefined }
+        }
+        return { get: () => undefined }
+      },
+      close() {},
+    })
+    const beforeHidden = { items: items(), drafts: drafts() }
+    await withPublicationReader({}, staffReader(() => true, true), {}, async () => {
+      assertStrict.throws(() => legacyStore.replaceDraftPaperItem(coldUser, coldDraft, coldItem, coldRequest), {
+        code: 'PUBLICATION_NOT_FOUND',
+      })
+    })
+    assertStrict.deepEqual({ items: items(), drafts: drafts() }, beforeHidden,
+      'a hidden replacement target leaves both the original row and current marker unchanged')
+    const coldReplacement = await withPublicationReader({}, staffReader(id => id === 'stored-historical-source'), {},
+      async () => legacyStore.replaceDraftPaperItem(coldUser, coldDraft, coldItem, coldRequest))
     assertStrict.equal(coldReplacement.printForm, 'a4')
     assertStrict.equal(coldReplacement.studentLabel, null)
     assertStrict.deepEqual(coldReplacement.items.map(row => [row.id, row.groupId, row.orderIndex, row.pageBreakBefore]),
       [[coldRequest.replacementItemId, validReplacement.id, 1, true]])
-    assert('cold replace handles both existing lazy columns and preserves old publication visibility', true)
+    assert('cold replace handles both lazy columns; an offline item is replaced, a hidden target is refused', true)
     assertStrict.deepEqual(legacyStore.getCurrentDraftPaperSummary(coldUser), { id: coldDraft, count: 1 })
     assertStrict.equal(legacyStore.getCurrentDraftPaperSummary('no-current-user'), null)
     const brokenReader = new Error('fixture cannot open the publication database')

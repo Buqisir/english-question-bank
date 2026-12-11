@@ -613,6 +613,17 @@ try {
     assert.match(body, /原卷已下线/, route)
     assert.ok(!body.includes(hiddenText.slice(0, 40)), `${route} leaves the offline group out`)
   }
+  // Other writes to the draft go on: the offline item is skipped, not resolved.
+  {
+    const current = JSON.parse(await check(owner, `/api/draft-papers/${draft}`, 200))
+    const present = new Set((current.draftPaper ?? current).items.map(item => item.groupId))
+    const extra = publicPaper.groupIds.find(id => !present.has(id))
+    assert.ok(extra, 'a public group not yet in the draft')
+    const withExtra = JSON.parse(await check(owner, '/api/draft-papers/current/items', 201, { body: { groupId: extra } })).draftPaper
+    assert.ok(withExtra.items.some(item => item.groupId === groupId && item.groupWithdrawn), 'the offline item stays')
+    await check(owner, `/api/draft-papers/${draft}/items/${withExtra.items.find(item => item.groupId === extra).id}`, 200,
+      { method: 'DELETE' })
+  }
   users.prepare("UPDATE draft_papers SET status = 'deleted', current_marker = 0 WHERE id = ?").run(draft)
   await verifySavedPdf(false, false)
   // The following legacy read checks model a public row and its matching snapshot.

@@ -863,7 +863,9 @@ export function createDraftPaperStore({
       printStyle: printStyle === 'handout' ? 'handout' : 'exam',
       questionNumberStart: Number.isInteger(Number(questionNumberStart)) && Number(questionNumberStart) >= 1 ? Number(questionNumberStart) : 1,
       items: draftPaper.items
-        .filter((item) => includeMissingCards || !item.groupMissing)
+        // An offline item (its paper was withdrawn, spec S7) has no readable detail: writes to the
+        // rest of the draft go on without it, and print/export skip it like any missing card.
+        .filter((item) => !item.groupWithdrawn && (includeMissingCards || !item.groupMissing))
         .map((item) => ({
           questionGroupId: item.groupId,
           sourcePaperId: item.sourcePaperId,
