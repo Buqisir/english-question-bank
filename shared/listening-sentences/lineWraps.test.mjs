@@ -87,3 +87,13 @@ test('the paper-asset route serves listening analysis with wrapped sentences mer
   assert.equal(serve('listening-analysis-v1.json').materials.a.sentences.length, 4)
   assert.equal(serve('other.json').materials.a.sentences.length, 5)
 })
+
+test('re-merging a stored analysis carries translations by range when sentence ids shift', async () => {
+  const { mergeListeningSentenceAnalysis } = await import('../../server/paper-import-ai/analyzeListening.mjs')
+  const merged = mergeLineWrappedSentences(transcript, raw)
+  // New splitting numbers sentences again: the merged one is s:2, "Really?" becomes s:3.
+  const realigned = merged.map(({ mergedIds, zh, questionNumbers, ...sentence }, index) => ({ ...sentence, id: `s:${index + 1}` }))
+  const draft = { materials: { a: { segmentId: 'a', transcript, questionIds: [], sentences: raw } }, questions: {} }
+  const out = mergeListeningSentenceAnalysis(draft, [{ segment: 'a', sentences: realigned }]).materials.a.sentences
+  assert.deepEqual(out.map(sentence => sentence.zh ?? null), ['地点。', '节日期间可以比赛。', null, null])
+})
