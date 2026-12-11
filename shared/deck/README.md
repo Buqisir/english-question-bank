@@ -46,6 +46,29 @@
   `size: 'standard'` 是导出器原样 10 × 5.625。导出器 0.1.0 不能直接指定页面尺寸：传 ratioPx2Inch = 75，再改 presentation.xml。
 - 导出器（pptxgenjs）给一段里每个 run 都写一个 `<a:pPr>`，不合 OOXML，PowerPoint 可能提示修复；重打包时每段只留段首那个。
 
+## 导出代码块里的第三方包和许可证（做许可声明用）
+
+点「导出 PPT」时才加载的代码块（exportDeps.ts 动态引入的 @openmaic/exporter/pptx、@openmaic/dsl、jszip）。
+12-11 用 Vite 对这三个入口单独打包、按模块统计实际打进去的包（压缩前字节数，已实测）：
+
+| 包 | 版本 | 许可证 | 打进去约 | 说明 |
+|---|---|---|---|---|
+| @openmaic/exporter | 0.1.0 | MIT | 468 KB | 含下面两份内嵌（vendored）代码 |
+| ├ pptxgenjs（内嵌，dist/vendor/pptxgenjs.mjs） | 3.x | MIT | | 许可全文在 dist/vendor/pptxgenjs-LICENSE |
+| └ mathml2omml（内嵌，dist/vendor/mathml2omml.mjs） | — | **LGPL-3.0-or-later** | | 公式转 Office 数学；pptx.js 静态引入，所以会进导出代码块。许可全文在 dist/vendor/mathml2omml-source/LICENSE，源码也在该目录 |
+| temml | 0.13.5 | MIT | 329 KB | LaTeX → MathML |
+| jszip | 3.10.2 | MIT 或 GPL-3.0-or-later（二选一，按 MIT 用） | 132 KB | 浏览器版本身已内嵌 pako 1.0.11（MIT AND Zlib）、lie 3.3.0（MIT）、immediate 3.0.6（MIT）、setimmediate 1.0.5（MIT） |
+| svg-pathdata | 8.0.0 | MIT | 38 KB | |
+| entities | 6.x / 9.x | BSD-2-Clause | 26 KB | |
+| tinycolor2 | 1.6.0 | MIT | 25 KB | |
+| uqr | 0.1.3 | MIT | 19 KB | 二维码 |
+| @openmaic/geometry | 0.1.1 | MIT | 14 KB | |
+| @openmaic/dsl | 0.14.0 | MIT | 10 KB | |
+| svg-arc-to-cubic-bezier | 3.2.0 | ISC | 5 KB | |
+
+LGPL 那一份怎么处理（随产物附许可全文和源码获取方式等）由 Owner 定，规划线程会报给 Owner。
+导出代码块是单独按需加载的模块，没有和站点其他代码合在一起。
+
 ## 接清华编辑器（app/src/features/deck/openmaic/）
 
 | 文件 | 内容 |
