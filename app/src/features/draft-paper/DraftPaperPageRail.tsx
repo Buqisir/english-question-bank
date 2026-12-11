@@ -94,7 +94,7 @@ export function DraftPaperPageRail(props: DraftPaperPageRailProps): ReactNode {
         type="button"
         className="draft-page-rail-toc draft-page-rail-structure"
         aria-expanded={structureOpen}
-        aria-controls="draft-structure-panel"
+        aria-controls={structureOpen ? 'draft-structure-panel' : undefined}
         aria-keyshortcuts="/"
         title="结构（/）"
         onClick={onToggleStructure}

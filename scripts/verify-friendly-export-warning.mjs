@@ -80,6 +80,8 @@ try {
   await page.locator('.draft-success').filter({ hasText: '共 7 页' }).waitFor()
   assert.match(await page.locator('.draft-success').textContent(), /已下载：.*学生卷\.pdf，共 7 页/)
   // A content change clears the notice; changing back does not bring it back.
+  // 纸型 2026-12-10 起在右栏「卷面设置」里（草稿卷新骨架），先打开它。
+  await page.locator('.draft-settings-toggle').click()
   await page.getByRole('radio', { name: 'A3 对折' }).click()
   await page.locator('.draft-success').waitFor({ state: 'detached' })
   await page.getByRole('radio', { name: 'A4 散页' }).click()
@@ -160,6 +162,7 @@ try {
     const rig = await openRig({ pdf: { qa: mode } })
     await rig.choose(label)
     await rig.page.locator('.draft-notice-slot').filter({ hasText: '正在生成 PDF' }).waitFor()
+    await rig.page.locator('.draft-settings-toggle').click()
     await rig.page.getByRole('radio', { name: 'A3 对折' }).click()
     await sleep(2500)
     const notice = await rig.slot()
