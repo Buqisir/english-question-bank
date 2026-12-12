@@ -211,8 +211,8 @@ try {
   await sheet.locator('.draft-group-show').tap()
   await settle()
   check('在卷面上看 switches to 卷面 and shows the paper', (await selectedTab()) === '卷面' && await page.locator('iframe[title="草稿卷 A4 预览"]').isVisible())
-  check('on the paper the selection ring has no label', await page.locator('.draft-selection-ring[data-state="selected"]').count() > 0
-    && !(await page.locator('.eqb-selection-label').isVisible().catch(() => false)))
+  check('on the paper the selection ring has no text', await page.locator('.draft-selection-ring[data-state="selected"]').count() > 0
+    && (await page.locator('.draft-selection-ring[data-state="selected"]').first().textContent()) === '')
   check('the sheet on 卷面 has no 在卷面上看', await sheet.locator('.draft-group-show').count() === 0)
   await sheet.locator('.draft-phone-sheet-close').tap()
   const badge = (await page.locator('.draft-phone-page-badge').textContent())?.replace(/\s/g, '')

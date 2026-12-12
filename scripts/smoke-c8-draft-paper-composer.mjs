@@ -229,7 +229,7 @@ async function main() {
     }
     await updatedPageBreakCard.getByRole('button', { name: '已在草稿卷中' }).click()
     await page.waitForURL(/view=draft-paper/)
-    await page.locator('.draft-a4-sheet iframe').waitFor()
+    await page.locator('.draft-a4-sheet iframe:not(.draft-preview-spare)').waitFor()
     await page.waitForFunction(() => document.querySelectorAll('.draft-outline-item').length >= 2)
     pass('Already-added click opens draft-paper route with A4 preview')
 
@@ -274,7 +274,7 @@ async function main() {
     bankDb.close()
 
     await page.reload({ waitUntil: 'networkidle' })
-    await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
+    await page.locator('.draft-a4-sheet iframe:not(.draft-preview-spare)').waitFor({ timeout: 15_000 })
     const orphanedItem = page.locator(`.draft-outline-item[data-draft-group-id="${orphanedGroupId}"]`)
     await orphanedItem.waitFor({ timeout: 10_000 })
     await orphanedItem.getByText('题组不存在').waitFor({ timeout: 10_000 })
@@ -322,15 +322,15 @@ async function main() {
     pass('Browser print path opens printable HTML')
 
     await page.setViewportSize({ width: 1440, height: 920 })
-    await page.locator('.draft-a4-sheet iframe').waitFor()
+    await page.locator('.draft-a4-sheet iframe:not(.draft-preview-spare)').waitFor()
     pass('Zoom 100 style viewport remains readable')
 
     await page.setViewportSize({ width: 1280, height: 820 })
-    await page.locator('.draft-a4-sheet iframe').waitFor()
+    await page.locator('.draft-a4-sheet iframe:not(.draft-preview-spare)').waitFor()
     pass('Zoom 90-style viewport remains readable')
 
     await page.setViewportSize({ width: 760, height: 900 })
-    await page.locator('.draft-a4-sheet iframe').waitFor()
+    await page.locator('.draft-a4-sheet iframe:not(.draft-preview-spare)').waitFor()
     await page.locator('.draft-outline-panel').waitFor()
     pass('Narrow viewport keeps preview and outline accessible')
 

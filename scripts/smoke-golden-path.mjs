@@ -35,7 +35,7 @@ const waitForDraftGroup = (page, groupId) => page.waitForFunction((id) => (docum
 // BUB-376 第 2 步：「换篇」在跟着选中走的工具条上，先在卷面上选中一组能换篇的题组。
 async function selectSwappableDraftGroup(page) {
   const swap = page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true })
-  const groups = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]')
+  const groups = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-spare)').locator('[data-group-id]')
   // 换页走过渡以后（BUB-499），卷面 iframe 可能比左栏晚一拍挂上：先等到第一组，再数。
   await groups.first().waitFor()
   const total = await groups.count()

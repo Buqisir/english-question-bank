@@ -200,17 +200,34 @@ try {
     bar?.placement === 'band' && Math.abs((bar.left + bar.right) / 2 - (pageBox.x + pageBox.width / 2)) < 2 && bar.bottom <= colBox.y + 1 && bar.bottom > colBox.y - 60,
     JSON.stringify({ bar, pageBox }))
   const buttons = await page.evaluate(() => [...document.querySelectorAll('.draft-object-toolbar-anchor button')].map(b => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), disabled: b.disabled, keys: b.getAttribute('aria-keyshortcuts') })))
-  // 名字后面跟一行小字「n 题 · 第 2–3 页」（草稿卷第二轮）；卷面选中框上边线里骑一枚白底小签，名字和操作带同一个来源（Owner 2026-12-10 选「骑线白底小签」）。
+  // 名字后面跟一行小字「n 题 · 第 2–3 页」（草稿卷第二轮）；卷面选中框上不写字（Owner 2026-12-11 去掉小签）。
   const name = await page.locator('.draft-object-toolbar-name').evaluate(el => el.firstChild?.textContent ?? '')
   const meta = await page.locator('.draft-object-toolbar-meta').textContent().catch(() => null)
-  const label = await page.evaluate(() => [...document.querySelectorAll('.draft-selection-ring .eqb-selection-label')].map(el => {
-    const cs = getComputedStyle(el)
-    return { text: el.textContent, bg: cs.backgroundColor, color: cs.color, size: cs.fontSize, pe: cs.pointerEvents, radius: cs.borderRadius, border: cs.borderTopWidth }
-  }))
-  check('the band shows the group meta; the ring carries the same name as a white on-line label (no filled chip)',
-    meta === '1 题 · 第 1 页' && label.length === 1 && label[0].text === `${name} · 1 题` && label[0].bg === 'rgb(255, 255, 255)'
-      && label[0].color === 'rgb(31, 90, 122)' && label[0].size === '11.5px' && label[0].pe === 'none' && label[0].radius === '0px' && label[0].border === '0px',
-    JSON.stringify({ name, meta, label }))
+  const ringText = await page.evaluate(() => [...document.querySelectorAll('.draft-selection-ring')].map(el => el.childElementCount + el.textContent.trim().length).reduce((a, b) => a + b, 0))
+  check('the band shows the group meta; no ring carries any text (no label, no chip)',
+    meta === '1 题 · 第 1 页' && ringText === 0, JSON.stringify({ name, meta, ringText }))
+  // 框线落在上一行字和本组之间的空白里，离上一行（邻组、大题标题、说明）至少 3px（Owner 2026-12-11 截图：框线穿过大题标题字脚）。
+  const clearance = async () => page.evaluate(() => {
+    const ring = document.querySelector('.draft-selection-ring[data-state="selected"]')
+    const rr = ring.getBoundingClientRect()
+    const f = document.querySelector('iframe:not(.draft-preview-loader):not(.draft-preview-spare):not(.draft-preview-leaving)')
+    const fr = f.getBoundingClientRect(); const scale = fr.width / f.offsetWidth
+    const doc = f.contentDocument; const range = doc.createRange(); const gid = ring.dataset.ringGroupId
+    let nearest = Infinity
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.textContent.trim() || n.parentElement.closest('[data-group-id]')?.dataset.groupId === gid) continue
+      range.selectNodeContents(n)
+      for (const r of range.getClientRects()) {
+        const left = fr.left + r.left * scale, right = fr.left + r.right * scale, top = fr.top + r.top * scale, bottom = fr.top + r.bottom * scale
+        if (right <= rr.left || left >= rr.right || top >= rr.top) continue
+        nearest = Math.min(nearest, rr.top - bottom)
+      }
+    }
+    return Math.round(nearest * 10) / 10
+  })
+  const gapA2 = await clearance()
+  check('the ring top sits in the gap, at least 3px below the line above', gapA2 >= 2.9, String(gapA2))
   check('the bar names the group and lays out 换篇 / 上移 / 下移 / 前置分页 (toggle) / 移除 / 取消选中, without key hints',
     name === '阅读' && /^阅读的工具$/.test(bar.label) && JSON.stringify(buttons.map(b => b.text || b.label)) === '["换篇","上移","下移","前置分页","移除","取消选中"]'
       && buttons[3].pressed === 'false' && buttons.every(b => !b.keys), JSON.stringify({ name, buttons }))
@@ -223,13 +240,15 @@ try {
   await settle()
   const hover = (await rings()).filter(r => r.id === 'group-A-3')
   check('hovering another group shows its ring in the hover state, one per block', hover.length === 2 && hover.every(r => r.state === 'hover'), JSON.stringify(hover))
-  // 跨页的组选中后：每一截都有框，小签只挂第一截；线按屏幕像素（1.5px 不透明雾蓝，没有光圈）。
+  // 跨页的组选中后：每一截都有框；线按屏幕像素（1.5px 不透明雾蓝，没有光圈）。
   await frame().locator('[data-group-id="group-A-3"]').first().click()
   await settle()
   const split = await page.evaluate(() => [...document.querySelectorAll('.draft-selection-ring[data-ring-group-id="group-A-3"]')]
-    .map(r => ({ state: r.dataset.state, labels: r.querySelectorAll('.eqb-selection-label').length, line: getComputedStyle(r).boxShadow })))
-  check('a split group gets a frame on every part and the label on the first part only',
-    split.length === 2 && split.every(r => r.state === 'selected') && split[0].labels === 1 && split[1].labels === 0, JSON.stringify(split))
+    .map(r => ({ state: r.dataset.state, text: r.textContent, line: getComputedStyle(r).boxShadow })))
+  check('a split group gets a frame on every part, none with text',
+    split.length === 2 && split.every(r => r.state === 'selected' && r.text === ''), JSON.stringify(split))
+  const gapA3 = await clearance()
+  check('a split group\'s first ring also keeps 3px from the line above', gapA3 >= 2.9, String(gapA3))
   check('the selected line is opaque misty blue 1.5px with no glow', split.every(r => r.line === 'rgb(31, 90, 122) 0px 0px 0px 1.5px inset'), JSON.stringify(split))
   await page.keyboard.press('Escape')
   await settle()
@@ -348,7 +367,7 @@ try {
     return Boolean(bar && bar.getClientRects().length > 0)
   }, groupId, { timeout: 5000 })
   // 撤销后的新卷面换上、旧页淡走完再把焦点放进卷面：焦点放在还要被换下的那一页里会跟着它一起没了。
-  await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 1 && !document.querySelector('.eqb-object-toolbar[data-busy]'))
+  await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)').length === 1 && !document.querySelector('.eqb-object-toolbar[data-busy]'))
   await frame().locator('[data-group-id="group-A-1"]').focus()
   await settle()
   await toolbarFor('group-A-1')
@@ -418,7 +437,7 @@ try {
   await page.keyboard.type('Draft Z')
   await page.keyboard.press('Enter')
   check('Enter in the top bar saves and the paper title follows at once', (await paperTitle()) === 'Draft Z', await paperTitle())
-  await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)')?.contentDocument?.querySelector('[data-draft-title][data-ready]')?.textContent === 'Draft Z')
+  await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)')?.contentDocument?.querySelector('[data-draft-title][data-ready]')?.textContent === 'Draft Z')
   await page.waitForTimeout(600)
   check('…as one title write', JSON.stringify(titleWrites()) === '["Draft Z"]', JSON.stringify(titleWrites()))
   const orderBefore = JSON.stringify(await railOrder())
@@ -431,7 +450,7 @@ try {
   check('hovering the paper title shows the shared tooltip 点击改卷名, no native title', tip === '点击改卷名' && nativeTitle === null, JSON.stringify({ tip, nativeTitle }))
   await frame().locator('[data-draft-title]').click()
   const paperEdit = await page.evaluate(() => {
-    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)').contentDocument
     const span = doc.querySelector('[data-draft-title]')
     const selection = doc.getSelection()
     return { editing: span.isContentEditable, focused: doc.activeElement === span, caret: selection.isCollapsed && span.contains(selection.anchorNode),
@@ -442,9 +461,9 @@ try {
   check('…and does not change the group selection', JSON.stringify(await selectedIds()) === selectedBefore, JSON.stringify(await selectedIds()))
   // 光标自己画，从看得见的字顶到字底（浏览器的光标按字体整个上下伸展画，英文下面拖一截，Owner 2026-12-06「光标不对齐」）。
   await page.waitForFunction(() => !document.querySelector('.eqb-tooltip')
-    && document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)')?.contentDocument?.querySelector('.draft-title-caret')?.hidden === false, null, { timeout: 2000 }).catch(() => null)
+    && document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)')?.contentDocument?.querySelector('.draft-title-caret')?.hidden === false, null, { timeout: 2000 }).catch(() => null)
   const drawnCaret = await page.evaluate(() => {
-    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)').contentDocument
     const span = doc.querySelector('[data-draft-title]')
     const caret = doc.querySelector('.draft-title-caret')
     const s = span.getBoundingClientRect(); const c = caret.getBoundingClientRect()
@@ -464,7 +483,7 @@ try {
   await page.waitForTimeout(600)
   check('Enter on the paper saves the new name', titleWrites().at(-1) === 'Draft P' && (await paperTitle()) === 'Draft P', JSON.stringify(titleWrites()))
   check('Delete while editing the title removes no group', JSON.stringify(await railOrder()) === orderBefore, JSON.stringify(await railOrder()))
-  await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)')?.contentDocument?.querySelector('[data-draft-title][data-ready]')?.textContent === 'Draft P')
+  await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)')?.contentDocument?.querySelector('[data-draft-title][data-ready]')?.textContent === 'Draft P')
   const writesBeforeEsc = titleWrites().length
   await frame().locator('[data-draft-title]').click()
   await page.keyboard.type('Oops')
@@ -476,7 +495,7 @@ try {
   await frame().locator('[data-draft-title]').focus()
   await page.keyboard.press('Enter')
   const keyboardAll = await page.evaluate(() => {
-    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)').contentDocument
     return doc.getSelection().toString() === doc.querySelector('[data-draft-title]').textContent
   })
   check('entering the paper title from the keyboard selects the whole name', keyboardAll)
@@ -495,10 +514,10 @@ try {
   await page.keyboard.type(' Q')
   const writesBeforeSwap = titleWrites().length
   await page.evaluate(() => document.querySelector('.draft-object-toolbar-anchor .draft-group-down')?.click())
-  await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 1 && !document.querySelector('.eqb-object-toolbar[data-busy]'), null, { timeout: 15000 })
+  await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)').length === 1 && !document.querySelector('.eqb-object-toolbar[data-busy]'), null, { timeout: 15000 })
   await settle()
   const carried = await page.evaluate(() => {
-    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)').contentDocument
     const span = doc.querySelector('[data-draft-title]')
     return { editing: span.isContentEditable, text: span.textContent, focused: doc.activeElement === span }
   })
@@ -506,7 +525,7 @@ try {
   const afterR = await frame().locator('[data-draft-title]').textContent()
   await page.keyboard.press('Enter')
   const afterEnter = await page.evaluate(() => {
-    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader)').contentDocument
+    const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-leaving):not(.draft-preview-loader):not(.draft-preview-spare)').contentDocument
     const span = doc.querySelector('[data-draft-title]')
     return { editing: span.isContentEditable, text: span.textContent, top: document.querySelector('.topbar-page-title-text')?.textContent, status: document.querySelector('.draft-save-status')?.textContent }
   })

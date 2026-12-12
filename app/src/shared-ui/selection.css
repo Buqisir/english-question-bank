@@ -1,9 +1,8 @@
 /* 选中框（草稿卷第二轮，Owner 2026-12-10 定稿「听你的」，规划线程「完善草稿卷的界面和操作」方案文档「选中态：最终想法」）。
  *
  * 卷面上「这一块被选中了」的框：雾蓝 #1F5A7A 1.5px 不透明实线，圆角 6，框里不铺底，没有光圈。
- * 名字（.eqb-selection-label）嵌在上边线里：离左 14px、压在线上居中，纸白底把线断开（左右各 6px），雾蓝 11.5px 500 字，
- * 「· n 题」淡一档、常规字重；没有色块、边框、圆角底。只挂一组的第一截；手机宽度不挂。
- * （Owner 2026-12-10：先试的雾蓝实心角标「显得有点廉价」，三种写法里选了这个「骑线白底小签」。）
+ * 框上不写字（Owner 2026-12-11 定）：名字只在操作带和结构栏高亮的那一行。试过实心角标（12-10「显得有点廉价」）
+ * 和骑线白底小签：大题标题紧贴每个大题的第一组，没有放小签的空白，只能时有时无，像毛病，所以去掉。
  * 悬停是 1px 线、30%。选中后不再「落地闪」：框跟着那一组走，本身就说明它在这儿。
  *
  * 为什么换（12-06 那一版是清亮蓝 1.75px 50% + 5px 光圈 + 圆角 10）：半透明的线细了像卡片发丝边、粗了发虚、加光圈成一团蓝雾；
@@ -14,17 +13,17 @@
  * 线用「不模糊的内描边」（box-shadow inset 0 0 0 宽度，没有模糊半径）画，不用 border：Chrome 在 1 倍屏上会把 1.5px 的 border
  * 截成 1px，和悬停线一样粗；内描边按真实宽度抗锯齿，1 倍屏和 2 倍屏都是 1.5px。它只是一条线，不是光圈。
  *
- * 线和小签按屏幕像素画：草稿卷卷面在 iframe 里按缩放档位缩小放大，框是画在卷面外面那一层上的（叠加层画法），
- * 线粗、字号和位置不跟着卷面缩放。
+ * 线按屏幕像素画：草稿卷卷面在 iframe 里按缩放档位缩小放大，框是画在卷面外面那一层上的（叠加层画法），
+ * 线粗不跟着卷面缩放。
  *
  * 动效：框是单独一层，切换选中时只渐变透明度（--motion-state，120ms）：旧框淡出、新框淡入同时进行。悬停换成选中时线粗直接换，不渐变。
  *
  * 用法：
  * - 块自己画：给可选的块加 .eqb-selectable，选中时 data-selected="true"。被选的元素自己要有 position（这里给 relative）。
  * - 叠加层：块不在自己手里时（草稿卷卷面在 iframe 里）在块上面另放一个不接鼠标的 .eqb-selection-ring，
- *   调用处按块的位置给 top / left / width / height，用 data-state 切换 none / hover / selected；
- *   第一截里放一个 .eqb-selection-label 写名字（和操作带上的名字同一个来源）。
- * 读屏用 aria-pressed / aria-current，框和小签都 aria-hidden。
+ *   调用处按块的位置给 top / left / width / height，用 data-state 切换 none / hover / selected。
+ *   框线要落在上一行字和本块之间的空白里，离上一行至少 3px（调用处算位置时保证）。
+ * 读屏用 aria-pressed / aria-current，框 aria-hidden。
  *
  * 草稿卷卷面在 iframe 里，这份样式也要原样带进 iframe（draftPaperPreviewHtml.ts 用 ?raw 引入），所以只用这里定义的变量。 */
 
@@ -35,8 +34,6 @@
   --eqb-select-hover: 0.3;          /* 悬停线的不透明度 */
   --eqb-select-gap: 3px;            /* 框离内容多远（.eqb-selectable 用；叠加层由调用处定） */
   --eqb-select-radius: 6px;         /* 框的圆角 */
-  --eqb-select-label-bg: #fff;      /* 小签的底：纸的白，把线断开 */
-  --eqb-select-label-meta: #5a6c75; /* 「· n 题」：淡一档的灰蓝 */
 }
 
 .eqb-selectable {
@@ -80,42 +77,4 @@
 .eqb-selection-ring[data-state='selected'] {
   box-shadow: inset 0 0 0 var(--eqb-select-width) rgb(var(--eqb-select-ink));
   opacity: 1;
-}
-
-/* 骑线白底小签：名字嵌在上边线里，压在线上居中（线在框内 0–1.5px，小签高 13，往上提 5.75 让中线落在 0.75）。
-   只在选中时出现；不接鼠标（框本来就不接）。 */
-.eqb-selection-label {
-  position: absolute;
-  top: calc(var(--eqb-select-width) / 2 - 6.5px);
-  left: 14px;
-  /* 上沿两边空白不够时由页面算好往下 / 往上挪多少（草稿卷：selectionLabelShift），不压上一行的字脚。 */
-  transform: translateY(var(--eqb-select-label-shift, 0px));
-  max-width: calc(100% - 28px);
-  height: 13px;
-  padding: 0 6px;
-  box-sizing: border-box;
-  background: var(--eqb-select-label-bg);
-  color: rgb(var(--eqb-select-ink));
-  font: 500 11.5px/13px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.eqb-selection-label-meta {
-  color: var(--eqb-select-label-meta);
-  font-weight: 400;
-}
-
-.eqb-selection-ring[data-state='selected'] > .eqb-selection-label {
-  visibility: visible;
-}
-
-/* 手机宽度不挂：底部操作上已经写着名字。 */
-@media (max-width: 640px) {
-  .eqb-selection-label {
-    display: none;
-  }
 }

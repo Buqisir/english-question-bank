@@ -68,7 +68,7 @@ import { DraftHistory, announce, forward, inverse, layoutOf, sortByTypeOrder, ty
 import { useFlipRows } from './useFlipRows.ts'
 import { DRAFT_PHONE_MAX_WIDTH, DRAFT_PHONE_PANEL_ID, DraftPhoneGroupSheet, DraftPhonePageBadge, DraftPhoneTabs, useDraftPhoneTab, type DraftPhoneTab } from './DraftPaperMobile.tsx'
 import { useMobilePaperZoom } from './useMobilePaperZoom.ts'
-import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
+import { A3_FACE_NATIVE_WIDTH_PX, PREVIEW_PAGE_SHADOW, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
 import './DraftPaperWorkbench.css'
@@ -420,40 +420,20 @@ function selectionRingBox(box: PaperBox, others: PaperBox[]): PaperBox {
     const overlapsX = other.left < box.left + box.width && box.left < other.left + other.width
     if (!overlapsX) continue
     const otherBottom = other.top + other.height
-    // 邻组在上面 / 下面：框沿最多走到两组字之间空白的中线，选中框和邻组的悬停框不会叠在一起。
-    if (otherBottom <= box.top + 1 && otherBottom > top) {
-      top = Math.max(top, (otherBottom + box.top) / 2)
-    } else if (other.top >= box.top + box.height - 1 && other.top < bottom) {
-      bottom = Math.min(bottom, (other.top + box.top + box.height) / 2)
+    // 邻组、大题标题、说明在上面 / 下面：框沿最多走到两段字之间空白的中线（选中框和邻组的悬停框不会叠在一起），
+    // 而且离那一行字至少 SELECT_CLEAR_PX；空白窄到中线也不够 3px 时宁可贴近本组，最多贴到本组第一行字（Owner 2026-12-11 截图：
+    // 框线从上面大题标题的字脚穿过）。
+    if (otherBottom <= box.top + 1 && otherBottom + SELECT_CLEAR_PX > top) {
+      top = Math.max(top, Math.min(Math.max((otherBottom + box.top) / 2, otherBottom + SELECT_CLEAR_PX), box.top))
+    } else if (other.top >= box.top + box.height - 1 && other.top - SELECT_CLEAR_PX < bottom) {
+      bottom = Math.min(bottom, Math.max(Math.min((other.top + box.top + box.height) / 2, other.top - SELECT_CLEAR_PX), box.top + box.height))
     }
   }
   return { top, left: box.left - SELECT_OUTSET_X_PX, width: box.width + SELECT_OUTSET_X_PX * 2, height: Math.max(0, bottom - top) }
 }
 
-// 骑线小签高 13px，骑在框上沿中间：上下各要 6.5px，再各留 1px 不贴字。
-const SELECT_LABEL_HALF_PX = 7.5
-// 小签大约多宽（组名 + 「 · N 题」，左边 14px 起）：只看这一段上面有没有字。
-const SELECT_LABEL_SPAN_PX = 220
-// 框上沿两边的空白不够小签一半高时（组和上面一行说明之间很窄），小签整体上下挪一点：
-// 先保证不压上面那行的字脚，再看不压本组第一行；两头都不够就站在正中，两边各压一点（Owner 选的骑线样式不改成别的）。
-// 返回往下挪多少 px（负数是往上）。2026-12-11 线程 3 发现「阅读 A」小签压上一行说明的字脚。
-function selectionLabelShift(ring: PaperBox, block: PaperBox, others: PaperBox[]): number {
-  const spanLeft = ring.left
-  const spanRight = ring.left + SELECT_LABEL_SPAN_PX
-  let aboveBottom = -Infinity
-  for (const other of others) {
-    if (other.left >= spanRight || other.left + other.width <= spanLeft) continue
-    const otherBottom = other.top + other.height
-    if (otherBottom <= ring.top + 1) aboveBottom = Math.max(aboveBottom, otherBottom)
-  }
-  const above = ring.top - aboveBottom
-  const below = block.top - ring.top
-  const lo = SELECT_LABEL_HALF_PX - above
-  const hi = below - SELECT_LABEL_HALF_PX
-  const shift = lo <= hi ? Math.min(Math.max(0, lo), hi) : (lo + hi) / 2
-  return Math.round(shift * 10) / 10
-}
-
+// 框线离上下别的字（邻组、大题标题、说明）至少这么远。
+const SELECT_CLEAR_PX = 3
 // 纸边投影（0 12px 32px）往外最多约 44px；iframe 会切掉画在自己外面的部分。
 const PREVIEW_SHADOW_GUTTER_PX = 48
 // 重排超过这么久还没回来，才在操作带上写「正在重排」（BUB-467 方案约 400ms；服务器一般 0.3 秒内回来）。不压暗卷面。
@@ -852,11 +832,13 @@ type LayoutShape = { groupId: string; pageBreakBefore: boolean }[]
 // The iframe is the paper's native width plus a shadow gutter on each side, scaled
 // to fit, and shifted left so the paper itself stays centered in the box.
 // 放大到比纸栏还宽时（视图条 100% / +），纸从纸栏左边起排、纸栏横着滚，左边留一条投影沟的位置。
-function previewFrameGeometry(a3: boolean, scale: number, boxWidth: number): CSSProperties {
+// widen：A3 换回 A4 的那 220ms 里，A4 的框两边各临时放宽这么多（原生 px），从对折纸两半飞回来的页不被框边切掉。
+// 页在框里水平居中，两边一样宽地放，页在屏幕上的位置不变。
+function previewFrameGeometry(a3: boolean, scale: number, boxWidth: number, widen = 0): CSSProperties {
   const paperWidth = a3 ? A3_FACE_NATIVE_WIDTH_PX : 794
-  const frameWidth = paperWidth + PREVIEW_SHADOW_GUTTER_PX * 2
+  const frameWidth = paperWidth + PREVIEW_SHADOW_GUTTER_PX * 2 + widen * 2
   const free = boxWidth ? (boxWidth - paperWidth * scale) / 2 : 0
-  const marginLeft = free >= 0 ? free - PREVIEW_SHADOW_GUTTER_PX * scale : 0
+  const marginLeft = (free >= 0 ? free - PREVIEW_SHADOW_GUTTER_PX * scale : 0) - widen * scale
   return {
     width: `${frameWidth}px`,
     marginLeft: `${marginLeft}px`,
@@ -864,8 +846,409 @@ function previewFrameGeometry(a3: boolean, scale: number, boxWidth: number): CSS
   }
 }
 
+// ——A4 ⇄ A3「原页归位」（一期反馈第二轮，Owner 2026-12-11 选）——
+// 换纸型时每一页的内容不变，只是大小和位置变了：先记下旧框里每一页在屏幕上的位置，换上新框、滚好以后，
+// 在新框里把看得见的页摆回旧位置，再用「版面变换」档（--motion-travel-large）走到新位置。只动 transform / opacity。
+// 只有前后都看得见的页走位；只在落定后看得见的页原地淡入，只在切换前看得见的页原地淡出，谁都不从屏幕外飞进飞出；对折纸的投影、「第 n 张」标记落定后淡入，中缝在走位里从宽灰缝收成对折线；看不见的页不动。
+// 减少动态效果：不走位，看得见的页只淡变（--motion-state）。
+type ScreenRect = { left: number; top: number; width: number; height: number }
+function framePageRects(iframeEl: HTMLIFrameElement): ScreenRect[] {
+  const doc = iframeEl.contentDocument
+  if (!doc) return []
+  const frame = iframeEl.getBoundingClientRect()
+  const scale = iframeEl.offsetWidth ? frame.width / iframeEl.offsetWidth : 1
+  return Array.from(doc.querySelectorAll<HTMLElement>('.preview-page')).map((page) => {
+    const rect = page.getBoundingClientRect()
+    return { left: frame.left + rect.left * scale, top: frame.top + rect.top * scale, width: rect.width * scale, height: rect.height * scale }
+  })
+}
+function motionMs(token: string): number {
+  const match = /([\d.]+)(ms|s)\b/.exec(token)
+  return match ? Number(match[1]) * (match[2] === 's' ? 1000 : 1) : 0
+}
+// 过渡曲线：时间比 → 走过的比例（cubic-bezier(...) 或常用关键字），用来算各页什么时候不再和走位页叠在一起。
+const EASE_KEYWORDS: Record<string, [number, number, number, number]> = {
+  linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1], 'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1],
+}
+function easingOf(token: string): (time: number) => number {
+  const match = /cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/.exec(token)
+  const keyword = Object.keys(EASE_KEYWORDS).sort((a, b) => b.length - a.length).find((name) => new RegExp(`(^|\\s)${name}(\\s|$)`).test(token))
+  const [x1, y1, x2, y2] = match ? match.slice(1).map(Number) : EASE_KEYWORDS[keyword ?? 'ease']
+  const at = (a: number, b: number, u: number) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3
+  return (time) => {
+    if (time <= 0) return 0
+    if (time >= 1) return 1
+    let low = 0
+    let high = 1
+    for (let step = 0; step < 30; step += 1) { const mid = (low + high) / 2; if (at(x1, x2, mid) < time) low = mid; else high = mid }
+    return at(y1, y2, (low + high) / 2)
+  }
+}
+function lerpRect(a: ScreenRect, b: ScreenRect, progress: number): ScreenRect {
+  return { left: a.left + (b.left - a.left) * progress, top: a.top + (b.top - a.top) * progress, width: a.width + (b.width - a.width) * progress, height: a.height + (b.height - a.height) * progress }
+}
+function rectsOverlap(a: ScreenRect, b: ScreenRect): boolean {
+  return Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left) > 1 && Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top) > 1
+}
+// 换上来的框（备用框或换纸型的载入框）先把每页挂上合成层（will-change: transform），在纸下面照常画好，
+// 走位全程只平移缩放这张位图。走位由主线程逐帧写 transform，不用 CSS 过渡或动画：Chromium 的合成层一进入
+// 「变换动画中」就按动画里的最大比例重画（cc/layers/picture_layer_impl.cc ShouldAdjustRasterScale），
+// Owner 12-12 真机上看到的就是走到一半突然换图、落地扩一下。合成层留到下一次交互才撤（撤时按理想比例重画一次）。
+function prepaintPages(doc: Document) {
+  for (const page of doc.querySelectorAll<HTMLElement>('.preview-page')) page.style.willChange = 'transform'
+}
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+}
+const FORM_FLIP_CHROME = '.a3-face-paper, .a3-foldtag, .a3-face-label, .a3-seam, .a3-half-blank'
+// 返回「立刻跳到终态」。动画中再点、滚动、按键都立刻到终态，不排队、不挡操作。
+function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex: number | null, motion: { travel: string; state: string; toA3: boolean }, onLand: () => void, onTidy: () => void): (() => void) | null {
+  const doc = iframeEl.contentDocument
+  const win = doc?.defaultView
+  if (!doc?.body || !win) return null
+  const frame = iframeEl.getBoundingClientRect()
+  const scale = iframeEl.offsetWidth ? frame.width / iframeEl.offsetWidth : 1
+  const to = framePageRects(iframeEl)
+  const viewHeight = window.innerHeight
+  const onScreen = (rect: ScreenRect) => rect.top + rect.height > 0 && rect.top < viewHeight
+  // 起点在屏幕上看得见的那一截要落在新框里（框外的部分会被框边切掉）；屏幕外的部分不管。
+  const insideFrame = (rect: ScreenRect) => {
+    // 起点在屏幕上看得见的那一截，九成以上落在新框里才走位（框外的部分会被框边切掉）。只看比例：滚动校正让旧页顶边
+    // 比新框高出几像素是常事（Owner 12-12 诊断：A3→A4→A3 来回时领头页因此被判成「看不见」，整屏空了 226ms）。
+    const left = Math.max(rect.left, 0), right = Math.min(rect.left + rect.width, window.innerWidth)
+    const top = Math.max(rect.top, 0), bottom = Math.min(rect.top + rect.height, viewHeight)
+    const seen = Math.max(0, right - left) * Math.max(0, bottom - top)
+    const kept = Math.max(0, Math.min(right, frame.right) - Math.max(left, frame.left)) * Math.max(0, Math.min(bottom, frame.bottom) - Math.max(top, frame.top))
+    return seen > 0 && kept >= seen * 0.9
+  }
+  // 把版面里在 target 的页先摆到 start，再（加上过渡后）摆到 end；end 是它自己的版面位置时写空（落定时没有变换）。
+  const transformFor = (rect: ScreenRect, target: ScreenRect) =>
+    `translate(${(rect.left - target.left) / scale}px, ${(rect.top - target.top) / scale}px) scale(${rect.width / target.width})`
+  type Plan = { page: HTMLElement; target: ScreenRect; start: ScreenRect; end: ScreenRect | null; role: 'move' | 'in' | 'out' }
+  const plans: Plan[] = []
+  // Owner 12-11 几轮上手后的口径（Fable 12-12）：
+  // 切换前后都看得见的页，不透明地各自走到自己的新位置（原页归位，不做淡变）；领头页（视线定点那页）在最上层。
+  // 只在落定后看得见的页，在终点原地淡入（后 60%）。
+  // 只在切换前看得见的页，不原地淡出（会和放大的页叠成重影），而是跟着领头页整张纸刚性地动（同定点、同缩放、同曲线），
+  // 前 40% 淡出，垫在走位页下面。
+  const pages = Array.from(doc.querySelectorAll<HTMLElement>('.preview-page'))
+  const shownBefore = pages.map((_, index) => from[index] !== undefined && onScreen(from[index]) && insideFrame(from[index]))
+  const shownAfter = pages.map((_, index) => to[index] !== undefined && onScreen(to[index]))
+  const leadAt = leadIndex !== null && shownBefore[leadIndex] && shownAfter[leadIndex] ? leadIndex
+      : pages.findIndex((_, index) => shownBefore[index] && shownAfter[index])
+  pages.forEach((page, index) => {
+    const target = to[index]
+    const origin = from[index]
+    if (!target) return
+    if (shownBefore[index] && shownAfter[index]) plans.push({ page, target, start: origin, end: null, role: 'move' })
+    else if (shownAfter[index]) plans.push({ page, target, start: target, end: null, role: 'in' })
+    else if (shownBefore[index]) plans.push({ page, target, start: origin, end: origin, role: 'out' })
+  })
+  const lead = leadAt >= 0 ? plans.find((plan) => plan.role === 'move' && plan.page === pages[leadAt]) ?? null : null
+  // 保险：找不到领头页（切换前后没有一页都看得见）就不逐页淡入（那样整屏会空一下），返回 null，由调用方整框交叉淡变。
+  if (!lead) return null
+  // 跟谁刚性地走：同一张对折纸的另一半在走位就跟它（始终贴在它旁边，不会叠），否则跟领头页（Owner 12-12 诊断：
+  // 滚到三页同屏时新出现的页起点压在另一张走位页上，等它让开才淡入，结果最后一刻在正读那页上方冒出来）。
+  // A3 里第 2n、2n+1 页是同一张对折纸（applyA3Imposition 顺序配对）。新出现的页按新版面找，离开的页按旧版面找。
+  const companionOf = (plan: Plan, a3Side: boolean) => {
+    const index = pages.indexOf(plan.page)
+    const partner = a3Side ? plans.find((other) => other.role === 'move' && other.page === pages[index ^ 1]) : undefined
+    return partner ?? lead
+  }
+  for (const plan of plans) {
+    if (plan.role === 'move') continue
+    const guide = companionOf(plan, plan.role === 'in' ? motion.toA3 : !motion.toA3)
+    const k = guide.target.width / guide.start.width
+    // 离开的页：相对同伴的位置按旧版面算，跟着它缩放、平移。
+    if (plan.role === 'out') plan.end = { left: guide.target.left + (plan.start.left - guide.start.left) * k, top: guide.target.top + (plan.start.top - guide.start.top) * k, width: plan.start.width * k, height: plan.start.height * k }
+    // 新出现的页：起步摆在旧版面里同伴对应的地方（A4→A3 的右半页贴在领头页右边、多半在屏幕外），随纸一起滑进来。
+    else plan.start = { left: guide.start.left + (plan.target.left - guide.target.left) / k, top: guide.start.top + (plan.target.top - guide.target.top) / k, width: plan.target.width / k, height: plan.target.height / k }
+  }
+  const moved: HTMLElement[] = []
+  const faded: HTMLElement[] = []
+  const leaving: HTMLElement[] = []
+  for (const plan of plans) {
+    const { page } = plan
+    page.style.transformOrigin = '0 0'
+    page.style.willChange = 'transform'
+    if (plan.start !== plan.target) page.style.transform = transformFor(plan.start, plan.target)
+    // 领头页在最上层，走位页其次，正在淡的页垫在下面。
+    page.style.zIndex = plan === lead ? '3' : plan.role === 'move' ? '2' : '1'
+    if (plan.role === 'in') page.style.opacity = '0'
+    ;(plan.role === 'move' ? moved : plan.role === 'in' ? faded : leaving).push(page)
+  }
+  const chrome = Array.from(doc.querySelectorAll<HTMLElement>(FORM_FLIP_CHROME))
+  for (const element of chrome) {
+    if (element.classList.contains('a3-face-paper')) {
+      element.style.backgroundColor = 'transparent'
+      element.style.boxShadow = 'none'
+    } else element.style.opacity = '0'
+  }
+  void doc.body.offsetHeight
+  const travelMs = motionMs(motion.travel)
+  // A3 版面里不属于页的东西（每张纸的白底和投影、对折线、「第 n 张 · 正面」、翻面/换张、空白半版）走位全程不显，
+  // 从换框那一帧起就藏着（Owner 12-12 真机录屏：白底跟着半路淡入，看着像纸左边一下扩到终点）。落定后纸底、投影和标记
+  // 一起按 --motion-state 淡入（两半版之间的缝不一下变白）。
+  const carriedFaces = new Set<HTMLElement>()
+  const shadowed: HTMLElement[] = []
+  const showChrome = () => {
+    for (const element of chrome) {
+      if (element.classList.contains('a3-face-paper')) {
+        // 中缝一路由半缝画过来的那张纸：落定时只有投影淡入（外投影不画在纸面里，不碰中缝）；纸面的白底还由半缝垫着，
+        // 收尾时（下一次滚动/点击）才换成纸自己的白底和对折线，落定后中缝一个像素都不变。
+        if (carriedFaces.has(element)) {
+          element.style.transition = `box-shadow ${motion.state}`
+          element.style.boxShadow = ''
+        } else {
+          element.style.transition = ['background-color', 'box-shadow'].map((property) => `${property} ${motion.state}`).join(', ')
+          element.style.backgroundColor = ''
+          element.style.boxShadow = ''
+        }
+      } else {
+        // 对折线：一路由半缝画过来的那张纸，留到收尾再换上（同上）；其余标记淡入。
+        if (element.classList.contains('a3-foldtag') && carriedFaces.has(element.closest<HTMLElement>('.a3-face-paper') ?? element)) continue
+        element.style.transition = `opacity ${motion.state}`
+        element.style.opacity = ''
+      }
+    }
+  }
+  // 淡入淡出跟着走位分段：淡出占前 40%，淡入占后 60%；再按走位页的轨迹收紧，任何一帧看得见的两页不叠在一起：
+  // 要淡出的页在走位页碰到它之前淡完。
+  const ease = easingOf(motion.travel)
+  const STEPS = 100
+  const moverAt = (time: number) => plans.filter((plan) => plan.role === 'move').map((plan) => lerpRect(plan.start, plan.target, ease(time)))
+  // 淡出：前 40% 淡完，走位页碰到它之前就淡完。淡入：10% 起、70% 到齐，等走位页和还没淡完的淡出页都离开它才开始
+  // （逐帧自查：半透明的页不和任何页叠）。都按时间比算。减少动态效果时不走这里（调用方整框交叉淡变）。
+  const pathOf = (plan: Plan, time: number) => lerpRect(plan.start, plan.end ?? plan.target, ease(time))
+  const outEnd = new Map<Plan, number>()
+  for (const plan of plans) {
+    if (plan.role !== 'out') continue
+    let hit = 0.4
+    for (let step = 0; step <= STEPS; step += 1) {
+      const time = step / STEPS
+      if (time >= hit) break
+      if (moverAt(time).some((rect) => rectsOverlap(rect, pathOf(plan, time)))) hit = Math.max(time - 1 / STEPS, 0.05)
+    }
+    outEnd.set(plan, hit)
+  }
+  // 新出现的页一律 10% 起、70% 到齐（Fable 12-12：不再等让位，跟着同伴走就不会叠）。
+  const fadeFor = (plan: Plan): string => (plan.role === 'in'
+    ? `${Math.round(travelMs * 0.6)}ms linear ${Math.round(travelMs * 0.1)}ms`
+    : `${Math.round(travelMs * (outEnd.get(plan) ?? 0.4))}ms linear`)
+  const fadeOf = new Map(plans.map((plan) => [plan.page, plan.role === 'move' ? '' : fadeFor(plan)] as const))
+  // 中缝（Owner 12-12 对清的口径）：A4 上两张散页之间是一道露桌面的宽灰缝，A3 上是纸中间一道细对折线；切换时宽灰缝在
+  // 整段走位里连续收窄成对折线，落定那一帧就是终态，落定后中缝不再有任何变化。做法：一张对折纸的两半都在走（各自走位、
+  // 或跟着同伴刚性走都行）时，在每一半的内侧挂一条「半缝」（从页的内沿到缝中线），跟这一半用同一个变换逐帧走、同一条
+  // 透明度（淡入的那半，它那一侧的白边跟它一起淡入；淡出的那半一起淡出）。半缝里白边从页的内沿向中线长（灰缝收窄到
+  // 折线宽），最后 30% 折线范围里白底和对折线淡影一起渐显（收到折线宽的灰带连续变成淡影）。A3→A4 倒着放。
+  // 落定时换成这张纸自己的白底和对折线（同一帧，像素不变），半缝撤掉。没有另一半的纸（单页留白那张）照旧落定后淡入。
+  // A3 两半之间的缝（.a3-face-paper gap 24）里，对折线淡影宽 16，居中（A3_IMPOSITION_CSS）
+  const SEAM_FOLD = 16
+  type Seam = { plan: Plan; box: HTMLElement; margin: HTMLElement; boxWidth: number; line: { element: HTMLElement; left: number; width: number }; centerLocal: number; grownAt: (u: number) => number; partner?: Seam; marginBase: number; marginEnd: number; inner: 'right' | 'left' }
+  const seams: Seam[] = []
+  const toDoc = (rect: ScreenRect) => ({ left: (rect.left - frame.left) / scale, top: (rect.top - frame.top) / scale, width: rect.width / scale, height: rect.height / scale })
+  const a3Rect = (plan: Plan) => (motion.toA3 ? plan.target : plan.start)
+  for (let index = 0; index + 1 < pages.length; index += 2) {
+    const leftPlan = plans.find((plan) => plan.page === pages[index])
+    const rightPlan = plans.find((plan) => plan.page === pages[index + 1])
+    if (!leftPlan || !rightPlan) continue
+    const leftA3 = a3Rect(leftPlan), rightA3 = a3Rect(rightPlan)
+    // A3 版面里两半的缝（屏幕像素）和中线。
+    const unit = leftA3.width / 794
+    const center = (leftA3.left + leftA3.width + rightA3.left) / 2
+    const fold = SEAM_FOLD * unit
+    // 对折线淡影：A4→A3 时这张纸的 .a3-foldtag 就在当前框里（透明着），量它落定时的确切位置，半缝里照它原样画一条，
+    // 落定那一帧换成它本身时像素一样（不另写渐变，避免两条半缝在中线各画一遍叠深）。
+    const face = leftPlan.page.closest<HTMLElement>('.a3-face-paper')
+    const foldTag = motion.toA3 ? face?.querySelector<HTMLElement>(':scope > .a3-foldtag') ?? null : null
+    const foldRect = foldTag?.getBoundingClientRect()
+    const foldImage = foldTag ? win.getComputedStyle(foldTag).backgroundImage : 'none'
+    // 右半先建、左半后建：左半盖在右半上面，对折线只画在左半里（它一直伸到折线外沿）。
+    for (const [plan, inner] of [[rightPlan, 'left'], [leftPlan, 'right']] as const) {
+      const pageA3 = a3Rect(plan)
+      // 半缝在 A3 版面里的位置：从页的内沿到中线，再越过中线 1 像素（两条半缝在中线叠一点，落定时不留亚像素的缝）；
+      // 左半再伸到折线外沿，好把整条对折线画在它里面。
+      // 不透明走位的那一半，半缝再往页底下塞 2 像素（页盖着它）：页边的抗锯齿像素底下就是白的，和收尾换上的纸底一样。
+      const over = unit
+      const tuck = plan.role === 'move' ? 2 * unit : 0
+      const seamA3 = inner === 'right'
+        ? { left: pageA3.left + pageA3.width - tuck, top: pageA3.top, width: center - (pageA3.left + pageA3.width) + Math.max(over, fold / 2) + tuck, height: pageA3.height }
+        : { left: center - over, top: pageA3.top, width: pageA3.left - center + over + tuck, height: pageA3.height }
+      // 换到这一页终点（当前框里的版面）的坐标系：A4→A3 就是 A3 版面本身；A3→A4 按这一页起点到终点的比例换算。
+      const k = plan.target.width / pageA3.width
+      const seamTarget = { left: plan.target.left + (seamA3.left - pageA3.left) * k, top: plan.target.top + (seamA3.top - pageA3.top) * k, width: seamA3.width * k, height: seamA3.height * k }
+      const box = toDoc(seamTarget), origin = toDoc(plan.target)
+      const local = k / scale // A3 屏幕像素 → 半缝自己的像素
+      const element = doc.createElement('div')
+      element.className = 'eqb-flip-seam'
+      element.setAttribute('aria-hidden', 'true')
+      Object.assign(element.style, {
+        position: 'absolute', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`,
+        // 自成一层：落定后纸投影、标记淡入会让底层重画，渐变重画时会差 1–3 级；半缝在自己层里就一个像素都不变。
+        pointerEvents: 'none', zIndex: '0', overflow: 'hidden', willChange: 'transform',
+        transformOrigin: `${origin.left - box.left}px ${origin.top - box.top}px`,
+        opacity: plan.role === 'in' ? '0' : '1',
+      })
+      if (plan.start !== plan.target) element.style.transform = transformFor(plan.start, plan.target)
+      // 白边：贴着页的内沿。
+      const margin = doc.createElement('div')
+      Object.assign(margin.style, { position: 'absolute', top: '0', bottom: '0', width: `${tuck * local}px`, background: '#fff', [inner === 'right' ? 'left' : 'right']: '0' })
+      // 对折线淡影：两半各放一条（A4→A3 照 .a3-foldtag 的落定位置；A3→A4 照中线算），各自只露在自己的白边已经长到的
+      // 地方，灰缝里不画。所以灰缝一直是纯桌面色，白边盖过折线范围时淡影就在白底上出现；灰缝合上以后只留左半那一整条。
+      const centerLocal = (center - seamA3.left) * local
+      const lineLeft = foldRect ? foldRect.left - box.left : (center - fold / 2 - seamA3.left) * local
+      const lineWidth = foldRect ? foldRect.width : fold * local
+      const lineElement = doc.createElement('div')
+      Object.assign(lineElement.style, {
+        position: 'absolute', top: '0', bottom: '0', left: `${lineLeft}px`, width: `${lineWidth}px`,
+        backgroundImage: foldTag ? foldImage : 'linear-gradient(90deg, transparent, #00000008 45%, #0000000f 50%, #00000008 55%, transparent)',
+      })
+      element.append(margin, lineElement)
+      doc.body.appendChild(element)
+      const reach = inner === 'right' ? center - (pageA3.left + pageA3.width) + over : pageA3.left - center + over
+      // 白边长到哪：一般随 u 一路长到中线。新出现的那一半（原地淡入，10%→70% 时间）要等它基本不透明（55% 时间，约 0.75）才开始长、在落定时追上，
+      // 这样灰缝只从一边收窄，不会因为半透明的白边变实而让「看得见的缝」一下变窄；A3→A4 新出现的半页不长白边（终点是散页）。
+      const opaqueAt = plan.role === 'in' ? (motion.toA3 ? ease(0.55) : 1) : 0
+      const grownAt = (u: number) => (opaqueAt >= 1 ? 0 : Math.max(0, Math.min(1, (u - opaqueAt) / (1 - opaqueAt))))
+      seams.push({ plan, box: element, boxWidth: box.width, margin, line: { element: lineElement, left: lineLeft, width: lineWidth }, centerLocal, grownAt, marginBase: tuck * local, marginEnd: reach * local, inner })
+      if (plan.role !== 'move') {
+        void element.offsetHeight
+        element.style.transition = `opacity ${fadeOf.get(plan.page)}`
+        element.style.opacity = plan.role === 'in' ? '1' : '0'
+      }
+    }
+    const [rightSeam, leftSeam] = seams.slice(-2)
+    leftSeam.partner = rightSeam
+    if (motion.toA3 && face) carriedFaces.add(face)
+    // 散页的投影（缝里看得见）跟缝一起变：A3→A4 从无到有、A4→A3 从有到无，同一段走位同一条曲线，落定后不再变。
+    for (const plan of [leftPlan, rightPlan]) {
+      shadowed.push(plan.page)
+    }
+  }
+  // u = 1 是 A3 的样子（细折线），0 是 A4 的样子（整缝宽的灰缝）。两条白边从页的内沿一路长到中线，灰缝宽 = 24·(1−u)
+  // 连续收到 0；对折线淡影只露在白边上，灰缝收窄到比它还窄时它就接着显出来，看得见的缝宽一路单调变窄、最后停在对折线上。
+  // 中缝右侧那截按左半的坐标对称地算（两半各自走位时差不到一像素）。u = 1 时只留一整条（和收尾换上的 .a3-foldtag 一样）。
+  // A3→A4 倒着放。
+  const drawSeams = (progress: number) => {
+    const u = motion.toA3 ? progress : 1 - progress
+    const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value))
+    for (const seam of seams) seam.margin.style.width = `${seam.marginBase + seam.marginEnd * seam.grownAt(u)}px`
+    for (const left of seams) {
+      const right = left.partner
+      if (left.inner !== 'right' || !right) continue
+      // 白边的内沿（各自坐标里）：左半从盒子左边往右长，右半从盒子右边往左长。
+      const leftEdge = left.marginBase + left.marginEnd * left.grownAt(u)
+      const rightEdge = right.boxWidth - (right.marginBase + right.marginEnd * right.grownAt(u))
+      const closed = u >= 1 || (leftEdge >= left.centerLocal && rightEdge <= right.centerLocal)
+      // 合上了只留一整条（两截在中线对接会在最深处漏出亚像素白线，逐帧闪）。
+      left.line.element.style.clipPath = closed ? '' : `inset(0 ${clamp(left.line.left + left.line.width - leftEdge, left.line.width)}px 0 0)`
+      right.line.element.style.display = closed ? 'none' : ''
+      if (!closed) right.line.element.style.clipPath = `inset(0 0 0 ${clamp(rightEdge - right.line.left, right.line.width)}px)`
+    }
+  }
+  // 散页投影的深浅按同一个进度逐帧写（不用 CSS 过渡：过渡和逐帧走位不在同一拍上，落定后还会多变一两帧）。
+  const shadowAt = (amount: number) => (amount >= 1 ? '' : amount <= 0 ? 'none'
+    : PREVIEW_PAGE_SHADOW.replace(/#000000([0-9a-f]{2})/gi, (_, alpha: string) => `rgba(0, 0, 0, ${((parseInt(alpha, 16) / 255) * amount).toFixed(4)})`))
+  const drawShadows = (progress: number) => {
+    const shadow = shadowAt(motion.toA3 ? 1 - progress : progress)
+    for (const page of shadowed) page.style.boxShadow = shadow
+  }
+  drawSeams(0)
+  drawShadows(0)
+  const travelling = plans.filter((plan) => plan.start !== (plan.end ?? plan.target))
+  for (const page of faded) { page.style.transition = `opacity ${fadeOf.get(page)}`; page.style.opacity = '' }
+  for (const page of leaving) { page.style.transition = `opacity ${fadeOf.get(page)}`; page.style.opacity = '0' }
+  let raf = 0
+  if (travelling.length || seams.length || shadowed.length) {
+    // 主线程逐帧摆（见 prepaintPages：不让合成层进入「动画中」）。半缝和它那一页用同一个变换。
+    const startedAt = performance.now()
+    const transformAt = (plan: Plan, progress: number) => {
+      const end = plan.end ?? plan.target
+      return progress >= 1 && end === plan.target ? '' : plan.start === end && end === plan.target ? '' : transformFor(lerpRect(plan.start, end, progress), plan.target)
+    }
+    const step = (now: number) => {
+      const time = travelMs > 0 ? Math.min(1, (now - startedAt) / travelMs) : 1
+      const progress = ease(time)
+      for (const plan of travelling) plan.page.style.transform = transformAt(plan, progress)
+      for (const seam of seams) seam.box.style.transform = transformAt(seam.plan, progress)
+      drawSeams(progress)
+      drawShadows(progress)
+      raf = time < 1 ? window.requestAnimationFrame(step) : 0
+    }
+    raf = window.requestAnimationFrame(step)
+  }
+  const fadeEnd = (transition: string) => { const [duration = 0, delay = 0] = Array.from(transition.matchAll(/([\d.]+)(ms|s)\b/g), (m) => Number(m[1]) * (m[2] === 's' ? 1000 : 1)); return duration + delay }
+  const total = Math.max(travelMs, ...Array.from(fadeOf.values(), fadeEnd))
+  // 落地什么都不发生（Fable 12-12）：走到终点只算「落地」，预览框里的收尾（撤 transform/transition/z-index/opacity、
+  // will-change）留到下一次滚动、点击、按键或触摸开始的那一刻；撤的时候可见结果不变：走位页已在原位、
+  // 离开的页透明度 0 且原位在屏幕外。动画中途被打断就当场收尾到终态。
+  let phase: 'playing' | 'landed' | 'tidy' = 'playing'
+  const interruptTypes = ['pointerdown', 'wheel', 'keydown'] as const
+  const tidyTypes = ['wheel', 'scroll', 'pointerdown', 'keydown', 'touchstart'] as const
+  const listen = (types: readonly string[], handler: () => void, on: boolean) => {
+    for (const target of [window, win] as const) {
+      for (const type of types) {
+        if (on) target.addEventListener(type, handler, { capture: true, passive: true })
+        else target.removeEventListener(type, handler, true)
+      }
+    }
+  }
+  const cleanup = () => {
+    for (const seam of seams) seam.box.remove()
+    const touched = [...moved, ...faded, ...leaving, ...chrome]
+    for (const element of touched) {
+      element.style.transition = 'none'
+      element.style.transform = ''
+      element.style.transformOrigin = ''
+      element.style.opacity = ''
+      element.style.zIndex = ''
+      element.style.backgroundColor = ''
+      element.style.boxShadow = ''
+    }
+    // 合成层（换上来的框预画时挂在每一页上）一起撤。
+    for (const page of doc.querySelectorAll<HTMLElement>('.preview-page')) page.style.willChange = ''
+    void doc.body?.offsetHeight
+    for (const element of touched) element.style.transition = ''
+  }
+  const finish = () => {
+    if (phase === 'tidy') return
+    const landed = phase === 'landed'
+    phase = 'tidy'
+    window.clearTimeout(timer)
+    if (raf) window.cancelAnimationFrame(raf)
+    listen(interruptTypes, finish, false)
+    listen(tidyTypes, finish, false)
+    cleanup()
+    if (!landed) onLand()
+    onTidy()
+  }
+  const land = () => {
+    if (phase !== 'playing') return
+    phase = 'landed'
+    listen(interruptTypes, finish, false)
+    // 离开的页此刻透明、挂着终点的变换：放回它在新版面里自己的位置（落定后在屏幕外），落定时重新量的几何才对，
+    // 透明的页也不再挡在别处接点击。看得见的结果不变。
+    for (const page of leaving) {
+      page.style.transition = 'none'
+      page.style.transform = ''
+      page.style.zIndex = ''
+    }
+    showChrome()
+    onLand()
+    listen(tidyTypes, finish, true)
+  }
+  const timer = window.setTimeout(land, total + 32)
+  listen(interruptTypes, finish, true)
+  return finish
+}
+
 // 结构栏宽屏钉住、窄屏变抽屉的分界（方案：1100 以上左栏可钉，640–1100 结构栏和右栏都是盖在纸上的抽屉）。
 const STRUCTURE_DOCK_FROM = 1100
+// 右栏（卷面设置 / 换篇 / 加题）宽：1440 宽下 A4 纸右边的留白约 323，296 + 右边距 24 正好放下，不盖纸（一期反馈「纸不动」）。
+const SIDE_PANEL_WIDTH = 296
+const STRUCTURE_PANEL_WIDTH = 248
+// 钉住的结构栏右边离版心（正文）至少留这么多。
+const STRUCTURE_TEXT_GAP_PX = 8
 // 侧栏钉住时顶在视口哪里：操作带也吸在顶上（0），侧栏顶上留 12。
 const DESK_STICKY_TOP = 12
 const STRUCTURE_PINNED_KEY = 'eqb.draftPaper.structurePinned'
@@ -1114,6 +1497,29 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [hoverGroupId, setHoverGroupId] = useState<string | null>(null)
   // 每一组的选中框和工具条的位置，和 groupAnchors 一起量。
   const [groupGeometry, setGroupGeometry] = useState<Record<string, GroupGeometry>>({})
+  // A4 ⇄ A3「原页归位」：换页那一刻记下旧框里每页的屏幕位置和视线定点（视口上三分之一处那一行在哪一页、页内多高），
+  // 新框换上的同一帧滚好、演走位。来回切且中间没滚过，回到出发时的滚动位置（formReturnRef）。
+  const formFlipRef = useRef<{ toA3: boolean; rects: ScreenRect[]; focal: { page: number; frac: number; y: number } | null; scrollY: number; restoreScrollY: number | null } | null>(null)
+  const formReturnRef = useRef<{ a3: boolean; scrollY: number; landed: number } | null>(null)
+  const finishFormFlipRef = useRef<(() => void) | null>(null)
+  const [formFlipping, setFormFlipping] = useState(false)
+  // 走位当中离开工作台：当场收尾，撤掉计时器、rAF 和挂在 window 上的监听。
+  useEffect(() => () => finishFormFlipRef.current?.(), [])
+  // 换完纸型后先不备下一张备用框：走位落定后、页面一空闲就备（垫在纸下面不碍眼），别在走位当中插一个整卷框进来。
+  const [spareRest, setSpareRest] = useState(false)
+  useEffect(() => {
+    if (!spareRest || formFlipping) return
+    const ready = () => setSpareRest(false)
+    if (typeof window.requestIdleCallback !== 'function') { ready(); return }
+    const idle = window.requestIdleCallback(ready, { timeout: 1000 })
+    return () => window.cancelIdleCallback(idle)
+  }, [spareRest, formFlipping])
+  const [formFlipWiden, setFormFlipWiden] = useState(0)
+  // 纸型乐观更新：点下就按新纸型拼版，保存在后台排队；没存上换回去并用底部提示说。
+  const [pendingPrintForm, setPendingPrintFormState] = useState<DraftPrintForm | null>(null)
+  const pendingPrintFormRef = useRef<DraftPrintForm | null>(null)
+  const setPendingPrintForm = (next: DraftPrintForm | null) => { pendingPrintFormRef.current = next; setPendingPrintFormState(next) }
+  const [formFailToast, setFormFailToast] = useState<{ text: string; at: number } | null>(null)
   // 第 3 步「两拍」：第二拍要落到哪一组（见 planLanding）；落地后闪一下的那一组；第一拍压到 60% 的组（挪、换）。
   // 第 4 步：页轨的一面一面（和选中框一起量），目录浮层开没开、是不是键盘（/）开的。
   const [railFaces, setRailFaces] = useState<RailFace[]>([])
@@ -1121,7 +1527,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [paperCenterShift, setPaperCenterShift] = useState(0)
   const [groupLeads, setGroupLeads] = useState<Record<string, string>>({})
   // 结构栏（2026-12-10，替换「目录」浮层）：宽屏钉在左边（记在本机），窄屏是盖在纸上的抽屉（不记）。
-  const structureDocked = useSidePanelDocked(STRUCTURE_DOCK_FROM)
+  // 一期反馈（Owner 2026-12-11 选「分两类，纸不动」）：结构栏是常驻栏，只在纸左边的留白放得下它（可以压到页边白边，不压字）时
+  // 才能钉住；放不下（窄窗口、A3 铺满）就是抽屉，钉住的偏好记着，等放得下再恢复。纸的位置和缩放从来不因为它变。
+  const wideEnough = useSidePanelDocked(STRUCTURE_DOCK_FROM)
+  const [structureFits, setStructureFits] = useState(false)
+  const structureDocked = wideEnough && structureFits
   const [structurePinned, setStructurePinned] = useState(() => readStructurePinned())
   const [structureDrawer, setStructureDrawer] = useState(false)
   const [structureInstant, setStructureInstant] = useState(false)
@@ -1219,6 +1629,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSaveStatus('idle')
     setSaveError('')
     setSaveAction(null)
+    // 换纸型还没存回来就换卷：那次写入会被跳过、不会清掉待定纸型，这里清；正在走位的直接到终态。
+    pendingPrintFormRef.current = null
+    setPendingPrintFormState(null)
+    finishFormFlipRef.current?.()
+    formFlipRef.current = null
+    formReturnRef.current = null
     confirmedDraftRef.current = null
     pendingOrderRef.current = null
     optimisticOrderRef.current = null
@@ -1481,11 +1897,23 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 任何排版改动一发生两者就不等，卷面立刻变成空白，要等新分页回来（本地一两
   // 分钟）。现在只要求是同一份草稿（surfaceKey），排版没跟上时照样
   // 显示旧卷面，由 previewStale 盖遮罩。
-  const previewHtml = useMemo(() => {
-    if (renderedSurfaceKey !== surfaceKey || !paginatedHtml) return ''
-    const base = buildA4PreviewHtml(paginatedHtml)
-    return draftPaper?.printForm === 'a3' ? applyA3Imposition(base) : base
-  }, [paginatedHtml, draftPaper?.printForm, renderedSurfaceKey, surfaceKey])
+  // 眼前按哪种纸型拼：点下纸型就换（乐观），不等保存回来。
+  const shownPrintForm = pendingPrintForm ?? draftPaper?.printForm
+  const previewBase = useMemo(
+    () => (renderedSurfaceKey !== surfaceKey || !paginatedHtml ? '' : buildA4PreviewHtml(paginatedHtml)),
+    [paginatedHtml, renderedSurfaceKey, surfaceKey],
+  )
+  // 同一份分页只拼一次 A3（备用框和换上以后的眼前框用同一份字符串）。
+  const a3ImposedRef = useRef({ base: '', html: '' })
+  const imposeA3 = (base: string) => {
+    if (a3ImposedRef.current.base !== base) a3ImposedRef.current = { base, html: applyA3Imposition(base) }
+    return a3ImposedRef.current.html
+  }
+  const previewHtml = useMemo(
+    () => (!previewBase ? '' : shownPrintForm === 'a3' ? imposeA3(previewBase) : previewBase),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [previewBase, shownPrintForm],
+  )
   // 新分页先在一个看不见的 iframe 里载好、字体到齐，再换到前面；旧页一直留到那一刻，
   // 不再整页重载闪出空页框和线条（Owner 2026-12-05「删掉题组之后会一闪一些线条」）。
   // Adjusted during render when previewHtml changes (React's "adjusting state
@@ -1499,18 +1927,45 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     leaving: PreviewFrame | null
     leavingShift: number
     leavingSoft?: boolean
+    // 备用框：卷面设置开着时，另一种纸型先在看不见的框里载好；点纸型就直接换上它，不等载入（「原页归位」点下即动）。
+    spare?: PreviewFrame | null
   }>({ html: '', seq: 0, shown: null, loading: null, leaving: null, leavingShift: 0 })
-  if (previewFrames.html !== previewHtml) {
-    const seq = previewFrames.seq + 1
-    const next: PreviewFrame = { id: seq, html: previewHtml, a3: draftPaper?.printForm === 'a3' }
-    setPreviewFrames(!previewHtml
-      ? { html: '', seq, shown: null, loading: null, leaving: null, leavingShift: 0 }
-      : !previewFrames.shown
-        ? { html: previewHtml, seq, shown: next, loading: null, leaving: null, leavingShift: 0 }
-        : previewFrames.shown.html === previewHtml
-          ? { ...previewFrames, html: previewHtml, seq, loading: null }
-          : { ...previewFrames, html: previewHtml, seq, loading: next })
+  const spareRef = useRef<HTMLIFrameElement | null>(null)
+  // 备用框载好、字体到齐以后记下它的 id；点纸型时只换上载好的备用框，没载好就照常走载入框。
+  const spareReadyRef = useRef<number | null>(null)
+  // 走位演着、纸型还没存好、正在载新分页时不备：载一个整卷框很重，别和动画抢主线程。
+  const spareHtml = settingsOpen && !phone && previewBase && !formFlipping && !spareRest && pendingPrintForm === null
+    && previewFrames.shown?.html === previewHtml && !previewFrames.loading
+    ? (shownPrintForm === 'a3' ? previewBase : imposeA3(previewBase))
+    : ''
+  if (previewFrames.html !== previewHtml || (previewFrames.spare?.html ?? '') !== spareHtml) {
+    let seq = previewFrames.seq
+    let nextFrames = previewFrames
+    if (previewFrames.html !== previewHtml) {
+      seq += 1
+      const next: PreviewFrame = { id: seq, html: previewHtml, a3: shownPrintForm === 'a3' }
+      const spare = previewFrames.spare
+      nextFrames = !previewHtml
+        ? { html: '', seq, shown: null, loading: null, leaving: null, leavingShift: 0, spare: null }
+        : !previewFrames.shown
+          ? { html: previewHtml, seq, shown: next, loading: null, leaving: null, leavingShift: 0, spare: null }
+          : spare && spare.html === previewHtml && spareReadyRef.current === spare.id
+            // 换纸型时旧框先留着垫在上面：走位开得起来，换框后的布局效果在绘制前就把它卸掉；减少动态效果或找不到领头页时
+            // 留它淡走（整框交叉淡变），新页底下一下就在，中间没有空的一刻。
+            ? { ...previewFrames, html: previewHtml, seq, shown: spare, loading: null, leaving: previewFrames.shown, leavingShift: 0, leavingSoft: false, spare: null }
+            : previewFrames.shown.html === previewHtml
+              ? { ...previewFrames, html: previewHtml, seq, loading: null }
+              : { ...previewFrames, html: previewHtml, seq, loading: next }
+    }
+    if ((nextFrames.spare?.html ?? '') !== spareHtml) {
+      seq += 1
+      nextFrames = { ...nextFrames, seq, spare: spareHtml ? { id: seq, html: spareHtml, a3: shownPrintForm !== 'a3' } : null }
+    }
+    setPreviewFrames(nextFrames)
   }
+  const spareFrame = previewFrames.spare ?? null
+  const previewFramesRef = useRef(previewFrames)
+  previewFramesRef.current = previewFrames
   const shownFrame = previewFrames.shown
   const loadingFrame = previewFrames.loading
   const leavingFrame = previewFrames.leaving
@@ -1518,7 +1973,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 留在前面直到新页换上，框不能先变（审查 Must Fix：旧 A3 面溢出 A4 框）。
   // Each iframe scales by its own paper type; the frame chrome follows the
   // page that is actually shown.
-  const shownA3 = shownFrame ? shownFrame.a3 : draftPaper?.printForm === 'a3'
+  const shownA3 = shownFrame ? shownFrame.a3 : shownPrintForm === 'a3'
   const fitScaleFor = (a3: boolean) => previewBoxWidth
     ? Math.min(1, previewBoxWidth / (a3 ? A3_FACE_NATIVE_WIDTH_PX : 794))
     : 1
@@ -1530,6 +1985,28 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return zoom
   }
   const previewScale = scaleFor(shownA3)
+  // 钉住的两栏浮在纸两侧的留白里；留白放不下、盖到纸边时换成抽屉那档投影（纸本身不动）。
+  const [panelCover, setPanelCover] = useState({ left: false, right: false })
+  useLayoutEffect(() => {
+    function check() {
+      const sheet = paperColRef.current?.querySelector('.draft-a4-sheet')?.getBoundingClientRect()
+      const left = document.querySelector('.draft-preview-desk > .draft-structure-panel[data-mode="dock"]')?.getBoundingClientRect()
+      const right = document.querySelector('.draft-preview-desk > .draft-side-panel[data-mode="dock"]')?.getBoundingClientRect()
+      const next = {
+        left: Boolean(sheet && left && left.right > sheet.left + 0.5),
+        right: Boolean(sheet && right && right.left < sheet.right - 0.5),
+      }
+      setPanelCover((prev) => (prev.left === next.left && prev.right === next.right ? prev : next))
+    }
+    check()
+    // 栏是开了以后下一帧才挂上（SidePanel 的出现动效），再量一次。
+    let frame = window.requestAnimationFrame(() => { frame = window.requestAnimationFrame(check) })
+    window.addEventListener('resize', check)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', check)
+    }
+  }, [structureDocked, structureOpen, settingsOpen, addPanelOpen, swapSeedItemId, swapRequest, previewScale, shownA3])
   // 放大到比纸栏宽：纸栏横着滚（.draft-paper-col.is-wide），纸从左边起排。
   const paperOverflows = previewBoxWidth > 0 && (shownA3 ? A3_FACE_NATIVE_WIDTH_PX : 794) * previewScale > previewBoxWidth + 1
 
@@ -1674,7 +2151,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (!block) continue
       const others = [...all.flatMap(([other, boxes]) => (other === id ? [] : boxes)), ...(obstaclesOf.get(id) ?? [])]
       const box = selectionRingBox(block, others)
-      if (index === 0 && ring.dataset.state === 'selected') ring.style.setProperty('--eqb-select-label-shift', `${selectionLabelShift(box, block, others)}px`)
       ring.style.top = `${box.top}px`
       ring.style.height = `${box.height}px`
     }
@@ -1804,6 +2280,19 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (previewReady) setPreviewReady(false)
   }
   const loaderRef = useRef<HTMLIFrameElement | null>(null)
+  function handleSpareLoad(frameId: number) {
+    const doc = spareRef.current?.contentDocument
+    if (!doc) return
+    void doc.body?.offsetHeight
+    prepaintPages(doc)
+    // 字体到齐后再等两帧（让它照常画过一遍，换上时不用冷画）才算可换。
+    const ready = () => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      if (spareRef.current?.contentDocument === doc) spareReadyRef.current = frameId
+    }))
+    const fontsReady = doc.fonts?.ready
+    if (fontsReady) fontsReady.then(ready, ready)
+    else ready()
+  }
   const swappedFrameRef = useRef<number | null>(null)
   const carryFocusGroupRef = useRef<string | null>(null)
   const carryTitleEditRef = useRef<PaperTitleEdit | null>(null)
@@ -1830,20 +2319,33 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       carryTitleEditRef.current = shownEl?.contentDocument ? paperTitleEdits.get(shownEl.contentDocument)?.take() ?? null : null
       const soft = softLeaveRef.current
       softLeaveRef.current = false
+      // 换纸型：记下旧框里每页的位置，新框换上的同一帧滚好、演「原页归位」（下面换页后的布局效果里）。
+      const frames = previewFramesRef.current
+      if (frames.loading?.id === frameId && frames.shown && frames.shown.a3 !== frames.loading.a3) {
+        armFormFlip(frames.loading.a3)
+      }
       setPreviewFrames((current) => current.loading?.id === frameId
         // 换纸型（A4↔A3）不交叉淡变：纸框跟着新页一下变了，旧页在新框里对不上，直接换。
-        ? { ...current, shown: current.loading, loading: null, leaving: current.shown?.a3 === current.loading.a3 ? current.shown : null, leavingShift: 0, leavingSoft: soft }
+        // 换纸型时旧框也先留着（见上面备用框那条），走位开得起来就在绘制前卸掉。
+        ? { ...current, shown: current.loading, loading: null, leaving: current.shown ?? null, leavingShift: 0, leavingSoft: current.shown?.a3 === current.loading.a3 ? soft : false }
         : current)
     }
     // Force a layout first so the page's text has asked for its fonts; on a cold
     // cache fonts.ready would otherwise resolve before any font started loading.
     void doc.body?.offsetHeight
+    // 换纸型的载入框（垫在纸下面、看得见地画着）：和备用框一样先挂层预画，字体到齐后再等两帧才换。
+    const frames = previewFramesRef.current
+    const formChange = frames.loading?.id === frameId && !!frames.shown && frames.shown.a3 !== frames.loading.a3
+    if (formChange) prepaintPages(doc)
     // 旧页上的收拢还没走完：等它走完再换，不抢拍。
-    const swapAfterCollapse = () => {
+    const swapNow = () => {
       const wait = collapseUntilRef.current - performance.now()
       if (wait > 0) window.setTimeout(swap, wait)
       else swap()
     }
+    const swapAfterCollapse = !formChange ? swapNow : () => window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      if (loaderRef.current?.contentDocument === doc) swapNow()
+    }))
     const fontsReady = doc.fonts?.ready
     if (fontsReady) fontsReady.then(swapAfterCollapse, swapAfterCollapse)
     else swapAfterCollapse()
@@ -1989,6 +2491,20 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const right = frame.left + pages[pages.length - 1].getBoundingClientRect().right * previewScale
     const col = colEl.getBoundingClientRect()
     return Math.round((left + right) / 2 - (col.left + col.right) / 2)
+  }
+
+  // 纸左边的留白放不放得下钉住的结构栏：栏从桌面左内边起 248 宽，右边要离版心（第一页的正文区）至少 8px。
+  // 纸的位置不看栏开没开，所以随时量都一样。
+  function measureStructureFits(): boolean {
+    const iframeEl = iframeRef.current
+    const doc = iframeEl?.contentDocument
+    // 正文区：分好页的卷面是 .pagedjs_area；没有它（简单预览）时退到第一组题的左边。
+    const area = doc?.querySelector('.pagedjs_area') ?? doc?.querySelector('[data-group-id]')
+    const desk = iframeEl?.closest('.draft-preview-desk')
+    if (!iframeEl || !area || !desk) return false
+    const textLeft = iframeEl.getBoundingClientRect().left + area.getBoundingClientRect().left * previewScale
+    const deskLeft = desk.getBoundingClientRect().left + parseFloat(getComputedStyle(desk).paddingLeft || '0')
+    return textLeft - STRUCTURE_TEXT_GAP_PX >= deskLeft + STRUCTURE_PANEL_WIDTH
   }
 
   function measureRailFaces(): RailFace[] {
@@ -2325,6 +2841,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   useEffect(() => {
     // Named inner function (matches the scrollspy effect's updateActive shape
     // above) rather than a bare top-level setState call.
+    // 「原页归位」走着的时候页在半路上，量出来不对；落定后 measureVersion 会加一再量（startFormFlip）。
+    if (formFlipping) return
     function updateAnchors() {
       if (!surfaceReady || nonMissingItems.length === 0) {
         geometryMeasuredAtRef.current = performance.now()
@@ -2335,6 +2853,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       }
       setRailFaces(measureRailFaces())
       setPaperCenterShift(measurePaperCenterShift())
+      setStructureFits(measureStructureFits())
       setGroupLeads(measureGroupLeads())
       const next: Record<string, number> = {}
       const geometry: Record<string, GroupGeometry> = {}
@@ -2350,7 +2869,36 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
     updateAnchors()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surfaceReady, nonMissingItems, previewScale, measureVersion])
+  }, [surfaceReady, nonMissingItems, previewScale, measureVersion, formFlipping])
+
+  // 结构栏是抽屉时（放不下钉住），点外面就收（规划文档「建议的规则」）；点「结构」键本身由它自己开关。
+  // 卷面在 iframe 里，点卷面不会冒泡到这里，所以另听 iframe 的文档。
+  useEffect(() => {
+    if (structureDocked || !structureDrawer) return
+    const onDown = (event: PointerEvent) => {
+      // iframe 里的元素不是本页的 Element（跨文档），只看有没有 closest。
+      const target = event.target as Element | null
+      // 行里「⋯」弹出的菜单挂在 body 上，也算栏里：点「下移」这类操作不收栏，可以接着挪。
+      if (target?.ownerDocument === document && (target.closest('.draft-structure-panel') || target.closest('.draft-page-rail-structure') || target.closest('.eqb-menu'))) return
+      setStructureOpen(false, false, false)
+    }
+    const frameDoc = iframeRef.current?.contentDocument
+    document.addEventListener('pointerdown', onDown)
+    frameDoc?.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      frameDoc?.removeEventListener('pointerdown', onDown)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [structureDocked, structureDrawer])
+
+  // 拉窗口时缩放档可能不变（A4 在宽窗口里一直是 100%），纸左边的留白照样会变：另外量一次结构栏放不放得下。
+  useEffect(() => {
+    const onResize = () => setStructureFits(measureStructureFits())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewScale])
 
   // 删后焦点（2026-11-15，DESIGN.md §5 Interaction「删后焦点」；记录 design/components-2026-11-13/migrate-followup/README.md 第二节）。
   // 从题组「⋯」菜单移出：菜单关上时焦点先回到这一组的「更多题组操作」，等服务器回话后这一组的工具条没了，
@@ -2746,6 +3294,31 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return () => observer.disconnect()
   }, [previewHtml, shownA3])
 
+  // 「原页归位」落在这里，不在上面换页的布局效果里：纸框宽（previewBoxWidth）在上面那个效果里才按新纸型量好，
+  // 量好之前算出来的缩放还是旧纸型的。两个布局效果都在同一次绘制之前跑完，所以滚动和换框仍是同一帧。
+  useLayoutEffect(() => {
+    const flip = formFlipRef.current
+    const flipFrame = iframeRef.current
+    if (!flip || !shownFrame || flip.toA3 !== shownFrame.a3 || !flipFrame) return
+    if (a4SheetRef.current && a4SheetRef.current.clientWidth !== previewBoxWidth) return
+    formFlipRef.current = null
+    // 和换框同一帧滚好：视线定点那一行落回原来的高度（来回切且没滚过就回出发位置）。
+    if (flip.restoreScrollY != null) window.scrollTo({ top: flip.restoreScrollY, behavior: 'instant' })
+    else if (flip.focal) {
+      const page = framePageRects(flipFrame)[flip.focal.page]
+      if (page) window.scrollBy({ top: Math.round(page.top + flip.focal.frac * page.height - flip.focal.y), behavior: 'instant' })
+    }
+    formReturnRef.current = { a3: !flip.toA3, scrollY: flip.scrollY, landed: window.scrollY }
+    // 结构栏放不放得下按落定的版面量，趁页还没摆回旧位置先量（走位时量不准，要等 220ms 就晚了一拍）。
+    setStructureFits(measureStructureFits())
+    const walked = startFormFlip(flipFrame, flip.rects, flip.focal?.page ?? null, flip.toA3)
+    // 走位开起来了：垫着的旧框在这一帧绘制前卸掉。没开起来（减少动态效果、找不到领头页）：旧框盖在上面淡走，
+    // 跟着滚动反向挪，看着原地不动。
+    const scrolled = window.scrollY - flip.scrollY
+    setPreviewFrames((current) => (!current.leaving ? current : walked ? { ...current, leaving: null, leavingShift: 0 } : { ...current, leavingShift: scrolled }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownFrame?.id, previewBoxWidth])
+
   function showOrderFailure(problem: OrderFailure, message: string) {
     orderFailureRef.current = problem
     setOrderFailToast(problem.uncertain ? null : { at: Date.now(), text: message, problem })
@@ -2910,11 +3483,109 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   function setPrintForm(nextForm: DraftPrintForm) {
-    if (!draftPaper || !isCurrentDraft() || draftPaper.printForm === nextForm || writeUncertainRef.current) return
+    if (!draftPaper || !isCurrentDraft() || shownPrintForm === nextForm || writeUncertainRef.current) return
+    // 上一次切换的走位还没演完：先到终态（连点只演最后一次）。
+    finishFormFlipRef.current?.()
     clearReplaceUndo()
-    // 换纸型回到「适合页宽」：缩放按眼前那一页的纸型算，新纸型的页换上那一拍就是适合页宽，不出「纸型变了、缩放没跟上」的中间画面。
+    // 换纸型回到「适合页宽」：缩放按眼前那一页的纸型算，新纸型的页换上那一拍就是适合页宽。
     setZoom('fit')
-    return saveDraftFields(draftPaper.id, { printForm: nextForm })
+    // 备用框已经按新纸型载好：这一次渲染就换上它（下面渲染时调整 previewFrames 那段认出来），走位同一帧开演。
+    const frames = previewFramesRef.current
+    const spare = frames.spare
+    const spareDoc = spareRef.current?.contentDocument
+    if (spare && frames.shown && spareReadyRef.current === spare.id && spare.a3 === (nextForm === 'a3') && spareDoc) {
+      armFormFlip(spare.a3)
+      const height = spareDoc.documentElement?.scrollHeight || spareDoc.body?.scrollHeight
+      if (height) setNativeContentHeight(height)
+      swappedFrameRef.current = spare.id
+    }
+    // 乐观更新：点下的同一刻按新纸型在本地拼版（A3 拼版不需要服务器），保存在后台排队。
+    setSpareRest(true)
+    setPendingPrintForm(nextForm)
+    const id = draftPaper.id
+    return enqueueDraftWrite(id, async () => {
+      if (writeUncertainRef.current) {
+        if (pendingPrintFormRef.current === nextForm) setPendingPrintForm(null)
+        return
+      }
+      beginDraftEdit()
+      try {
+        const next = await updateDraftPaper(id, { printForm: nextForm })
+        onDraftChanged?.(next)
+        if (!isCurrentDraft()) return
+        acceptDraft(next, false)
+        setSaveStatus('saved')
+        if (pendingPrintFormRef.current === nextForm) setPendingPrintForm(null)
+      } catch (error) {
+        if (!isCurrentDraft()) return
+        setSaveStatus('error')
+        setSaveError(saveFailureLine(`换成 ${nextForm === 'a3' ? 'A3' : 'A4'}`, error))
+        // 没存上：换回去（只在这次还是最后一次点的时候），底部提示说为什么。
+        if (pendingPrintFormRef.current === nextForm) {
+          setPendingPrintForm(null)
+          setFormFailToast({ text: saveFailureLine(`换成 ${nextForm === 'a3' ? 'A3' : 'A4'}`, error), at: Date.now() })
+        }
+      }
+    })
+  }
+
+  function armFormFlip(toA3: boolean) {
+    const flip = captureFormFlip(toA3)
+    formFlipRef.current = flip
+    // A3 换回 A4：A4 的框窄，两半上的页从框外飞进来；这一程框两边临时放宽到盖住对折纸。
+    if (flip && !flip.toA3 && flip.rects.length) {
+      const span = Math.max(...flip.rects.map((rect) => rect.left + rect.width)) - Math.min(...flip.rects.map((rect) => rect.left))
+      setFormFlipWiden(Math.max(0, Math.ceil(span / 2 / scaleFor(false) - 794 / 2 + PREVIEW_SHADOW_GUTTER_PX)))
+    }
+  }
+
+  // 换纸型那一刻量旧框：每页的屏幕位置，视线定点（视口上三分之一处）落在哪一页、页内多高。
+  // A3 两半并排时两页都盖住定点，取左边那页（先读的那页）。
+  function captureFormFlip(toA3: boolean) {
+    const iframeEl = iframeRef.current
+    if (!iframeEl?.contentDocument) return null
+    const rects = framePageRects(iframeEl)
+    const focalY = Math.max(DESK_STICKY_TOP + 44 + 24, Math.round(window.innerHeight / 3))
+    let focal: { page: number; frac: number; y: number } | null = null
+    let best = Infinity
+    rects.forEach((rect, page) => {
+      const distance = focalY < rect.top ? rect.top - focalY : focalY > rect.top + rect.height ? focalY - rect.top - rect.height : 0
+      if (distance < best) {
+        best = distance
+        focal = { page, frac: (focalY - rect.top) / rect.height, y: focalY }
+      }
+    })
+    const back = formReturnRef.current
+    const restoreScrollY = back && back.a3 === toA3 && Math.abs(window.scrollY - back.landed) <= 1 ? back.scrollY : null
+    return { toA3, rects, focal, scrollY: window.scrollY, restoreScrollY }
+  }
+
+  function startFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex: number | null, toA3: boolean) {
+    finishFormFlipRef.current?.()
+    const skip = () => {
+      // 不走位：旧框整个盖在上面淡走（见调用处），这里只收尾；预画时每页挂的合成层也撤掉。
+      for (const page of iframeEl.contentDocument?.querySelectorAll<HTMLElement>('.preview-page') ?? []) page.style.willChange = ''
+      setFormFlipWiden(0)
+      setMeasureVersion((version) => version + 1)
+      return false
+    }
+    if (prefersReducedMotion()) return skip()
+    const root = getComputedStyle(document.documentElement)
+    const travel = root.getPropertyValue('--motion-travel-large').trim() || '550ms cubic-bezier(0.25, 0, 0.5, 1)'
+    const state = root.getPropertyValue('--motion-state').trim() || '120ms ease'
+    const finish = playFormFlip(iframeEl, from, leadIndex, { travel, state, toA3 }, () => {
+      setFormFlipping(false)
+      // 走位时量到的是半路上的位置：落定以后重新量选中框和页轨。
+      setMeasureVersion((version) => version + 1)
+    }, () => {
+      // 收尾（下一次交互时）：A3→A4 临时放宽的框收回。
+      if (finishFormFlipRef.current === finish) finishFormFlipRef.current = null
+      setFormFlipWiden(0)
+    })
+    if (!finish) return skip()
+    finishFormFlipRef.current = finish
+    setFormFlipping(true)
+    return true
   }
 
   function clearReplaceUndo() {
@@ -3095,7 +3766,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return withRestoredItem(hidden ? base.filter((item) => item.id !== hidden) : base, optimisticRestoreRef.current)
   }
 
-  // 撤销栈里的名字：「下移 阅读 B」。和操作带、选中框小签同一个来源（draftItemLabel）。
+  // 撤销栈里的名字：「下移 阅读 B」。和操作带同一个来源（draftItemLabel）。
   function historyName(items: readonly DraftPaperItem[], item: DraftPaperItem) {
     return draftItemLabel(items as DraftPaperItem[], item)
   }
@@ -3680,7 +4351,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   // 草稿卷只导出两样（draft-paper-v2 spec 第 2 节）：学生卷（和卷面同一次排版）和答案。
   async function exportPdf(product: DraftPaperProduct, mode: FileSaveMode = 'download') {
-    if (!draftPaper || draftPaper.items.length === 0 || !isCurrentDraft()) return
+    if (!draftPaper || draftPaper.items.length === 0 || !isCurrentDraft() || pendingPrintFormRef.current !== null) return
     // 回来时编号或卷子变了（又导出了一次、换了卷子）就不动提示行；同一份卷子改过内容照常显示。
     const requestId = (exportRequestIdRef.current += 1)
     const generation = draftGenerationRef.current
@@ -3827,7 +4498,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   async function saveToMySpace() {
-    if (!draftPaper || !isCurrentDraft() || layoutOwnerRef.current || writeUncertainRef.current) return
+    if (!draftPaper || !isCurrentDraft() || layoutOwnerRef.current || writeUncertainRef.current || pendingPrintFormRef.current !== null) return
     const generation = draftGenerationRef.current
     setSpaceStatus('saving')
     setSpaceMessage('')
@@ -3995,8 +4666,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const draftBusyReason = makingDraft ? '正在建新卷'
     : writeUncertain ? '先核实刚才的保存结果'
     : draftBusyForCopy ? '卷面改动还在保存，稍等一下' : undefined
-  const exportBlocked = draftPaper.items.length === 0 || exportStatus === 'exporting' || layoutSaveInFlight || writeUncertain
-  const spaceBlocked = draftPaper.items.length === 0 || spaceStatus === 'saving' || layoutSaveInFlight || writeUncertain
+  // 纸型乐观更新还没存上时不导出：屏幕上已是新纸型，服务器那份还是旧的，PDF 会和屏幕对不上。
+  const exportBlocked = draftPaper.items.length === 0 || exportStatus === 'exporting' || layoutSaveInFlight || writeUncertain || pendingPrintForm !== null
+  const spaceBlocked = draftPaper.items.length === 0 || spaceStatus === 'saving' || layoutSaveInFlight || writeUncertain || pendingPrintForm !== null
   const exportMenuControl = (
     <Menu
       label="导出"
@@ -4032,7 +4704,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     `${nonMissingItems.length} 组`,
     totalQuestions ? `${totalQuestions} 题` : '',
     pageCountReady ? `${pageCount} 页` : '',
-    pageCountReady && draftPaper.printForm === 'a3' ? `A3 双面 ${Math.ceil(pageCount / 4)} 张` : '',
+    pageCountReady && shownPrintForm === 'a3' ? `A3 双面 ${Math.ceil(pageCount / 4)} 张` : '',
   ].filter(Boolean).join(' · ')
 
   // 结构栏每行的辨认信息：话题，没有话题用卷面上量到的正文开头几个词。不随位置变（不像「阅读 B」挪一下成「阅读 C」）。
@@ -4072,7 +4744,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         label="纸型"
         className="draft-form-field"
         controlClassName="draft-form-toggle"
-        value={draftPaper.printForm === 'a3' ? 'a3' : 'a4'}
+        value={shownPrintForm === 'a3' ? 'a3' : 'a4'}
         options={[
           { value: 'a4', label: 'A4 散页', disabled: writeUncertain },
           { value: 'a3', label: 'A3 对折', disabled: writeUncertain },
@@ -4311,7 +4983,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           role={phone ? 'tabpanel' : undefined}
           aria-hidden={phone && phoneTab !== 'paper' ? true : undefined}
           inert={phone && phoneTab !== 'paper' ? true : undefined}
-          className={`draft-preview-desk${structureDocked && structureOpen ? ' has-structure' : ''}${structureDocked && sidePanelOpen ? ' has-side' : ''}`} aria-label="A4 预览">
+          className={`draft-preview-desk${structureDocked && structureOpen ? ' has-structure' : ''}${structureDocked && sidePanelOpen ? ' has-side' : ''}${formFlipping ? ' is-form-flipping' : ''}`} aria-label="A4 预览">
           {/* 左栏（2026-12-10）：平时 72 宽页轨；点「结构」展开成 248 宽的结构栏并钉住（记在本机），再点收回。
               窄屏（<1100）页轨照旧，结构栏是盖在纸上的抽屉。和整卷页一样在纸的左边。 */}
           {!phone && !(structureDocked && structureOpen) && (
@@ -4336,11 +5008,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           <SidePanel
             side="left"
             id="draft-structure-panel"
-            className="draft-structure-panel"
+            className={`draft-structure-panel${panelCover.left ? ' is-covering' : ''}`}
             open={structureOpen}
             title="结构"
-            width={248}
-            dockFrom={STRUCTURE_DOCK_FROM}
+            width={STRUCTURE_PANEL_WIDTH}
+            // 留白放不下时永远是抽屉（媒体查询给一个到不了的宽度）。
+            dockFrom={structureFits ? STRUCTURE_DOCK_FROM : 100000}
             stickyTop={DESK_STICKY_TOP}
             instant={structureInstant}
             onClose={() => setStructureOpen(false)}
@@ -4371,7 +5044,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               {/* 操作带（2026-12-10，方案「操作带」）：纸外面固定的一条（高 44、吸顶、和纸同一条中线），位置和高度永远不变。
                   没选中时写整卷概况；选中一组时换成这一组的名字和换篇 / 上移 / 下移 / 前置分页 / 移除，最右一个叉取消选中。
                   12-06 那条是压在卷面上方、滚动时停在窗口顶上 12px 的浮条，会压住一行正文（方案 D3）。
-                  名字和卷面选中框上骑线的小签同一个来源（draftItemLabel），一字不差。 */}
+                  名字和结构栏同一个来源（draftItemLabel），一字不差。 */}
               {selectedItem ? (() => {
                 const item = selectedItem
                 // 操作带跟结构栏走眼前的顺序（含还在保存的排序、排着的移除），名字和上移/下移能不能点立刻变（BUB-467 结构先变）。
@@ -4476,17 +5149,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               ) : shownFrame ? (
                 <>
                   {/* 按 id 从小到大排（旧页、眼前这页、正在载入的），React 不挪 iframe 的位置：挪了会重新载入。 */}
-                  {[leavingFrame, shownFrame, loadingFrame].map((frame) => frame && (
+                  {[leavingFrame, shownFrame, loadingFrame, spareFrame].filter((frame): frame is PreviewFrame => frame !== null).sort((a, b) => a.id - b.id).map((frame) => (
                   <iframe
                     key={frame.id}
-                    ref={frame === shownFrame ? iframeRef : frame === loadingFrame ? loaderRef : undefined}
-                    title={frame === shownFrame ? '草稿卷 A4 预览' : frame === loadingFrame ? '草稿卷 A4 预览（正在载入新分页）' : '草稿卷 A4 预览（上一版）'}
+                    ref={frame === shownFrame ? iframeRef : frame === loadingFrame ? loaderRef : frame === spareFrame ? spareRef : undefined}
+                    title={frame === shownFrame ? '草稿卷 A4 预览' : frame === loadingFrame ? '草稿卷 A4 预览（正在载入新分页）' : frame === spareFrame ? '草稿卷 A4 预览（另一种纸型，备用）' : '草稿卷 A4 预览（上一版）'}
                     srcDoc={frame.html}
-                    onLoad={frame === shownFrame ? handleIframeLoad : frame === loadingFrame ? () => handleLoaderLoad(frame.id) : undefined}
+                    onLoad={frame === shownFrame ? handleIframeLoad : frame === loadingFrame ? () => handleLoaderLoad(frame.id) : frame === spareFrame ? () => handleSpareLoad(frame.id) : undefined}
                     onAnimationEnd={frame === leavingFrame ? () => dropLeavingFrame(frame.id) : undefined}
                     tabIndex={frame === shownFrame ? undefined : -1}
                     aria-hidden={frame === shownFrame ? undefined : true}
-                    className={frame === shownFrame ? undefined : frame === loadingFrame ? 'draft-preview-loader' : previewFrames.leavingSoft ? 'draft-preview-leaving is-soft' : 'draft-preview-leaving'}
+                    className={frame === shownFrame ? undefined : frame === loadingFrame ? (frame.a3 !== shownFrame.a3 ? 'draft-preview-loader is-prepaint' : 'draft-preview-loader') : frame === spareFrame ? 'draft-preview-spare' : previewFrames.leavingSoft ? 'draft-preview-leaving is-soft' : 'draft-preview-leaving'}
                     style={{
                       ...(frame === leavingFrame && previewFrames.leavingShift ? { translate: `0 ${previewFrames.leavingShift}px` } : null),
                       height: `${nativeContentHeight}px`,
@@ -4500,7 +5173,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       // 纸边的软投影要整条画出来：iframe 两侧各多出 PREVIEW_SHADOW_GUTTER_PX，
                       // 再用负的 margin-left 拉回，纸还落在原来的位置，投影不被 iframe 边切成一道硬边
                       // （Owner 2026-12-05：整卷页纸边那种渐变）。
-                      ...previewFrameGeometry(frame.a3, scaleFor(frame.a3), previewBoxWidth),
+                      ...previewFrameGeometry(frame.a3, scaleFor(frame.a3), previewBoxWidth, frame === shownFrame ? formFlipWiden : 0),
                     }}
                   />
                   ))}
@@ -4568,7 +5241,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             </div>
 
             {/* 「选中一组」：每一组一个选中框（平时不显示；悬停 1px 30%，选中 1.5px 不透明雾蓝，只渐变透明度；框上不写字），
-                跨页的组每一截一个。第一截上边线里嵌一枚白底小字写名字。 */}
+                跨页的组每一截一个。框上不写字（Owner 2026-12-11 去掉小签），名字只在操作带和结构栏高亮行。 */}
             {nonMissingItems.map((item) => {
               const geometry = groupGeometry[item.groupId]
               if (!geometry) return null
@@ -4576,7 +5249,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               const others = [...nonMissingItems.flatMap((other) => (other.groupId === item.groupId ? [] : groupGeometry[other.groupId]?.blocks ?? [])), ...(geometry.obstacles ?? [])]
               return geometry.blocks.map((block, index) => {
                 const box = selectionRingBox(block, others)
-                const labelShift = index === 0 && state === 'selected' ? selectionLabelShift(box, block, others) : 0
                 return (
                 <span
                   key={`${item.id}-${index}`}
@@ -4589,17 +5261,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     left: `${box.left}px`,
                     width: `${box.width}px`,
                     height: `${box.height}px`,
-                    ...(labelShift ? { '--eqb-select-label-shift': `${labelShift}px` } : {}),
-                  } as CSSProperties}
-                >
-                  {/* 骑线白底小签（Owner 2026-12-10 选「三」）：只挂第一截，名字和操作带同一个来源。 */}
-                  {index === 0 && state === 'selected' && (
-                    <span className="eqb-selection-label">
-                      {draftItemLabel(draftPaper.items, item)}
-                      {item.questionGroup?.questionCount ? <span className="eqb-selection-label-meta"> · {item.questionGroup.questionCount} 题</span> : null}
-                    </span>
-                  )}
-                </span>
+                  }}
+                />
                 )
               })
             })}
@@ -4634,10 +5297,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           <SidePanel
             side="right"
             id={sidePanelMode === 'swap' ? 'draft-swap-panel' : sidePanelMode === 'add' ? 'draft-add-panel' : 'draft-settings-panel'}
-            className={`draft-side-panel${swapSeedItem ? ' draft-paper-rail--swap' : ''}`}
+            className={`draft-side-panel${swapSeedItem ? ' draft-paper-rail--swap' : ''}${panelCover.right ? ' is-covering' : ''}`}
             open={sidePanelOpen}
             title={swapSeedItem ? `换篇 · ${draftItemLabel(draftPaper.items, swapSeedItem)}` : sidePanelMode === 'add' ? '加题' : '卷面设置'}
-            width={320}
+            width={SIDE_PANEL_WIDTH}
             dockFrom={STRUCTURE_DOCK_FROM}
             stickyTop={DESK_STICKY_TOP}
             onClose={closeSidePanel}
@@ -4765,6 +5428,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         onClose={() => setOrderFailToast(null)}
       />
       {/* 手机：每做一步的「已下移 阅读 B · 撤销」（BUB-467，见 recordHistory）。点撤销 = 撤销栈退一步。 */}
+      <Toast
+        message={formFailToast?.text ?? null}
+        token={formFailToast?.at}
+        kind="error"
+        duration={6000}
+        className="draft-undo-toast draft-form-fail-toast"
+        onClose={() => setFormFailToast(null)}
+      />
       <Toast
         message={stepToast?.text ?? null}
         token={stepToast?.at}
