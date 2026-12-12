@@ -253,6 +253,35 @@ test('search phrases feed the index and an upload triggers a rewarm', async () =
   }
 })
 
+test('a cold search-phrase snapshot is built one paper per step and cached; an upload mid-build is not cached', async () => {
+  const { createSearchPhraseStore } = await import('./searchPhrases.mjs')
+  const f = fixture()
+  try {
+    const phraseStore = createSearchPhraseStore({ paperAssetsDir: f.assets, phrasesDir: path.join(f.root, 'phrases'), runWithReader: f.staffReader, warn: () => {} })
+    // 建到一半失效（上传）：这份只交给调用方，不缓存。
+    await f.staffReader(async () => {
+      const steps = phraseStore.snapshotSteps()
+      assert.equal(steps.next().value, `search-phrases:${PUBLIC_PAPER}`)
+      phraseStore.invalidate()
+      let step
+      do step = steps.next(); while (!step.done)
+      assert.equal(step.value.stats.papers, 2)
+      assert.notEqual(phraseStore.getSnapshot(), step.value, 'the half-invalidated snapshot was not cached')
+    })
+    phraseStore.invalidate()
+    const store = createGroupSearchIndexStore({ paperAssetsDir: f.assets, searchPhraseStore: phraseStore, runWithReader: f.staffReader, warn: () => {}, buildSliceMs: 0 })
+    await store.buildInBackground()
+    const { longestStepMs, longestStepLabel } = store.lastBuild()
+    assert.ok(longestStepMs >= 0 && typeof longestStepLabel === 'string' && longestStepLabel.length > 0)
+    // 找题检索分步建出来的搜法快照缓存住了：之后同一读者里取的是同一份，不再整段重建。
+    const generation = await f.staffReader(async () => phraseStore.getSnapshot().generation)
+    assert.equal(await f.staffReader(async () => phraseStore.getSnapshot().generation), generation)
+    assert.equal(generation, 3, 'half-invalidated pass, the check above, then the index build; no rebuild after it')
+  } finally {
+    f.cleanup()
+  }
+})
+
 test('the server wires the index: rebuild after publish and phrase uploads, warm at start, route mounted', async () => {
   const { readFileSync } = await import('node:fs')
   const api = readFileSync(new URL('../api.mjs', import.meta.url), 'utf8')

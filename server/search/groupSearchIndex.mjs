@@ -18,6 +18,7 @@ import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { buildProfileText, groupSummaryText } from '../../shared/similar/profile.mjs'
 import { hasPublicationRequest, groupHidden, paperHidden, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { enterBackgroundStage } from '../observability.mjs'
 import { LEXICAL_SEARCH_VERSION, MAX_HITS, buildLexicalIndexSteps, searchLexicalIndex } from './groupLexicalSearch.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
@@ -110,43 +111,20 @@ export function createGroupSearchIndexStore({
   let warmTimer = null
   let lastBuild = null
 
+  // 每一步 yield 一个名字（刚做完的是哪段），最长一步记进建好日志，loop-stall 好对上。
   function* buildSteps() {
     const stats = { papers: 0, groups: 0, papersWithoutMetadata: 0, groupsWithPhrases: 0, groupsWithPassage: 0, invalidPapers: 0 }
-    // 搜法快照自己会在没有读者时不缓存；这里总在读者上下文里调。
-    const phraseGroups = searchPhraseStore ? searchPhraseStore.getSnapshot().groups : new Map()
-    yield
+    // 搜法快照自己会在没有读者时不缓存；这里总在读者上下文里调。冷建要读全库，所以逐卷分步建（生产冷建一整片 419 ms）。
+    const phraseSnapshot = !searchPhraseStore ? null
+      : searchPhraseStore.snapshotSteps ? yield* searchPhraseStore.snapshotSteps() : searchPhraseStore.getSnapshot()
+    const phraseGroups = phraseSnapshot ? phraseSnapshot.groups : new Map()
+    yield 'search-phrases'
     const documents = []
     if (existsSync(paperAssetsDir)) {
       for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
         if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
-        yield
-        const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
-        if (!paths || !existsSync(paths.assetPath)) continue
-        const metadataPath = path.join(paths.baseDir, 'public-search-metadata-v1.json')
-        if (!existsSync(metadataPath)) { stats.papersWithoutMetadata += 1; continue }
-        try {
-          const summariesPath = path.join(paths.baseDir, 'paragraph-summaries-v1.json')
-          const importMetaPath = path.join(paths.baseDir, 'import-meta.json')
-          let paperYear = null
-          try { paperYear = existsSync(importMetaPath) ? Number(readJson(importMetaPath)?.paper?.year) || null : null } catch { paperYear = null }
-          const paperDocuments = paperSearchDocuments({
-            paperId: entry.name,
-            publicSearchMetadata: readJson(metadataPath),
-            paragraphSummaries: existsSync(summariesPath) ? readJson(summariesPath) : null,
-            passageTexts: passageTextsOf(paths.baseDir),
-            phraseGroups,
-            paperYear,
-          })
-          stats.papers += 1
-          for (const document of paperDocuments) {
-            if (document.phrases.length) stats.groupsWithPhrases += 1
-            if (document.english || document.prompt) stats.groupsWithPassage += 1
-            documents.push(document)
-          }
-        } catch (error) {
-          stats.invalidPapers += 1
-          warn(`[group-search] 忽略 ${entry.name}：${error.message}`)
-        }
+        loadPaper(entry.name, { phraseGroups, stats, documents })
+        yield `paper:${entry.name}`
       }
     }
     stats.groups = documents.length
@@ -154,27 +132,69 @@ export function createGroupSearchIndexStore({
     return { version: LEXICAL_SEARCH_VERSION, index, stats }
   }
 
+  function loadPaper(paperId, { phraseGroups, stats, documents }) {
+    const paths = publishedAssetPaths(paperAssetsDir, paperId, { indexed: true })
+    if (!paths || !existsSync(paths.assetPath)) return
+    const metadataPath = path.join(paths.baseDir, 'public-search-metadata-v1.json')
+    if (!existsSync(metadataPath)) { stats.papersWithoutMetadata += 1; return }
+    try {
+      const summariesPath = path.join(paths.baseDir, 'paragraph-summaries-v1.json')
+      const importMetaPath = path.join(paths.baseDir, 'import-meta.json')
+      let paperYear = null
+      try { paperYear = existsSync(importMetaPath) ? Number(readJson(importMetaPath)?.paper?.year) || null : null } catch { paperYear = null }
+      const paperDocuments = paperSearchDocuments({
+        paperId,
+        publicSearchMetadata: readJson(metadataPath),
+        paragraphSummaries: existsSync(summariesPath) ? readJson(summariesPath) : null,
+        passageTexts: passageTextsOf(paths.baseDir),
+        phraseGroups,
+        paperYear,
+      })
+      stats.papers += 1
+      for (const document of paperDocuments) {
+        if (document.phrases.length) stats.groupsWithPhrases += 1
+        if (document.english || document.prompt) stats.groupsWithPassage += 1
+        documents.push(document)
+      }
+    } catch (error) {
+      stats.invalidPapers += 1
+      warn(`[group-search] 忽略 ${paperId}：${error.message}`)
+    }
+  }
+
   async function buildSliced(isStale) {
     const steps = buildSteps()
     const started = now()
     let sliceStart = started
     let longestSlice = 0
-    for (;;) {
-      if (isStale()) {
-        steps.return()
-        return null
+    let longestStep = { ms: 0, label: '' }
+    const leaveStage = enterBackgroundStage('group-search')
+    try {
+      for (;;) {
+        if (isStale()) {
+          steps.return()
+          return null
+        }
+        const stepStart = now()
+        const step = steps.next()
+        const stepMs = now() - stepStart
+        if (stepMs > longestStep.ms) longestStep = { ms: stepMs, label: step.done ? 'index' : String(step.value ?? 'index') }
+        if (step.done) {
+          longestSlice = Math.max(longestSlice, now() - sliceStart)
+          lastBuild = {
+            ms: Math.round(now() - started), longestSliceMs: Math.round(longestSlice),
+            longestStepMs: Math.round(longestStep.ms), longestStepLabel: longestStep.label,
+          }
+          return step.value
+        }
+        if (now() - sliceStart >= buildSliceMs) {
+          longestSlice = Math.max(longestSlice, now() - sliceStart)
+          await yieldToEventLoop()
+          sliceStart = now()
+        }
       }
-      const step = steps.next()
-      if (step.done) {
-        longestSlice = Math.max(longestSlice, now() - sliceStart)
-        lastBuild = { ms: Math.round(now() - started), longestSliceMs: Math.round(longestSlice) }
-        return step.value
-      }
-      if (now() - sliceStart >= buildSliceMs) {
-        longestSlice = Math.max(longestSlice, now() - sliceStart)
-        await yieldToEventLoop()
-        sliceStart = now()
-      }
+    } finally {
+      leaveStage()
     }
   }
 
@@ -197,7 +217,7 @@ export function createGroupSearchIndexStore({
         stale = false
         staleRetries = 0
         warn(`[group-search] 已建索引：${snapshot.stats.papers} 卷 ${snapshot.stats.groups} 组，搜法 ${snapshot.stats.groupsWithPhrases} 组，`
-          + `用时 ${lastBuild?.ms} ms，最长一片 ${lastBuild?.longestSliceMs} ms`)
+          + `用时 ${lastBuild?.ms} ms，最长一片 ${lastBuild?.longestSliceMs} ms（最长一步 ${lastBuild?.longestStepMs} ms：${lastBuild?.longestStepLabel}）`)
         return cache
       }
     }).finally(() => {

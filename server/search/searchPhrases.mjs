@@ -45,7 +45,11 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
   let cache = null
   let generation = 0
 
-  function build() {
+  // 失效计数：分片建到一半被 invalidate（新上传）时，建好的这份不缓存。
+  let epoch = 0
+
+  /** 分步建快照：每卷 yield 一次卷名（找题检索在后台分片建索引时借它让出事件循环，BUB-502）。 */
+  function* buildSteps() {
     const groups = new Map()
     const stats = {
       papers: 0, papersWithPhrases: 0, groups: 0, stale: 0, missing: 0, invalidFiles: 0,
@@ -102,6 +106,7 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
         } catch (error) {
           warn(`[search-phrases] 忽略 ${entry.name}：${error.message}`)
         }
+        yield `search-phrases:${entry.name}`
       }
     }
     if (existsSync(phrasesDir)) {
@@ -115,10 +120,16 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
     return { generation, groups, stats, pending }
   }
 
+  function build() {
+    const steps = buildSteps()
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+    }
+  }
+
   let warnedNoReader = false
-  function getSnapshot() {
-    if (cache !== null) return cache
-    const snapshot = build()
+  function adopt(snapshot) {
     if (!hasPublicationRequest()) {
       if (!warnedNoReader) {
         warnedNoReader = true
@@ -133,6 +144,24 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
     return cache
   }
 
+  function getSnapshot() {
+    if (cache !== null) return cache
+    return adopt(build())
+  }
+
+  /**
+   * getSnapshot 的分步版：在调用方的发布读者里逐卷 yield，建完和 getSnapshot 一样缓存。
+   * 建的途中有新上传（invalidate）就只返回这份、不缓存，下次再建。
+   */
+  function* snapshotSteps() {
+    if (cache !== null) return cache
+    const started = epoch
+    const snapshot = yield* buildSteps()
+    if (cache !== null) return cache
+    if (started !== epoch) return snapshot
+    return adopt(snapshot)
+  }
+
   // 后台（体检、定时器）一律走自己的读者：定时器里 hasPublicationRequest() 可能继承了
   // 已经结束的请求上下文（库已关），所以有 runWithReader 就不用请求分支。
   async function readSnapshot() {
@@ -143,6 +172,7 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
 
   function invalidate() {
     cache = null
+    epoch += 1
   }
 
   /**
@@ -207,7 +237,7 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
     return { paperId, promptVersion: stored.promptVersion, generator: stored.generator, generatedAt: stored.generatedAt, groups, missing }
   }
 
-  return { getSnapshot, readSnapshot, invalidate, writePaperPhrases, readPaperPhrases }
+  return { getSnapshot, snapshotSteps, readSnapshot, invalidate, writePaperPhrases, readPaperPhrases }
 }
 
 /**
