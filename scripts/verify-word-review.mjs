@@ -69,6 +69,9 @@ check('start of local day follows the learner time zone',
 let queue = runtime.queue('u1', { timeZone: 'Asia/Shanghai' })
 check('notebook contexts become cards and new cards stop at the daily limit', queue.cards.length === 15 && queue.cards.every((card) => card.isNew))
 const first = queue.cards[0]
+const second = queue.cards[1]
+// 新卡出卡顺序不固定：记下答过的词，后面挑「没答过」的词时避开它们。
+const answeredWords = new Set([first.headword, second.headword])
 check('a card carries the original sentence, target range, label and Chinese gloss',
   first.sentence.slice(first.target.start, first.target.end) === first.headword
   && first.source.label === '2024 新课标 II 卷 · 阅读 D' && first.glosses['zh-Hans'] === `${first.headword} 的义` && first.ipa === '/x/')
@@ -78,7 +81,7 @@ check('another user never sees these cards', runtime.queue('u2', {}).cards.lengt
 const answered = runtime.answer('u1', { answers: [
   { clientMutationId: 'm1', cardId: first.id, rating: 'good', reviewedAt: now.toISOString(), durationMs: 3200 },
   { clientMutationId: 'm1', cardId: first.id, rating: 'good', reviewedAt: now.toISOString() },
-  { clientMutationId: 'm2', cardId: queue.cards[1].id, rating: 'again', reviewedAt: now.toISOString() },
+  { clientMutationId: 'm2', cardId: second.id, rating: 'again', reviewedAt: now.toISOString() },
   { clientMutationId: 'm3', cardId: runtime.queue('u2', {}).cards[0].id, rating: 'good' },
 ] })
 check('answers save once; a repeated client id is a duplicate; another user\'s card is missing',
@@ -104,12 +107,17 @@ check('a well-remembered recognition card is promoted to a cloze card', kind ===
 
 check('future-dated offline answers are clamped to the server clock', (() => {
   const target = queue.cards.find((c) => c.isNew)
+  answeredWords.add(target.headword)
   const result = runtime.answer('u1', { answers: [{ clientMutationId: 'future', cardId: target.id, rating: 'good', reviewedAt: '2030-01-01T00:00:00Z' }] }).results[0]
   return result.status === 'saved' && new Date(result.due).getTime() - now.getTime() < 2 * 24 * 60 * 60 * 1000
 })())
 
 const db = openUserDatabase()
-db.prepare("UPDATE vocabulary_notebook_occurrences SET deleted_at = '2026-12-02T00:00:00.000Z' WHERE id = 'c-u1-19'").run()
+// 删一个、留一个没答过的词（后面分别看「删卡」和「没答过算新词」）。
+const untouched = Array.from({ length: 20 }, (_, i) => i).filter((i) => !answeredWords.has(`word${i}`))
+const removedWord = untouched[0]
+const unansweredWord = `word${untouched[1]}`
+db.prepare("UPDATE vocabulary_notebook_occurrences SET deleted_at = '2026-12-02T00:00:00.000Z' WHERE id = ?").run(`c-u1-${removedWord}`)
 db.close()
 const summary = runtime.summary('u1', { timeZone: 'Asia/Shanghai' })
 check('deleting a word from the notebook removes its card', summary.total === 19, JSON.stringify(summary))
@@ -205,10 +213,10 @@ check('a place whose position cannot be worked out keeps its existing card and h
   return kept && row.target_start === 7 && row.target_end === 17
 })())
 check('mastery by word: answered is learning, unanswered and unknown words are new, other users never leak', (() => {
-  const answeredKey = `lemma:${queue.cards[1].headword}`
-  const m = runtime.masteryByEntryIds('u1', [answeredKey, 'lemma:word19', 'lemma:nothing', 'lemma:other'])
+  const answeredKey = `lemma:${second.headword}`
+  const m = runtime.masteryByEntryIds('u1', [answeredKey, `lemma:${unansweredWord}`, 'lemma:nothing', 'lemma:other'])
   const other = runtime.masteryByEntryIds('u2', [answeredKey])
-  return m.get(answeredKey) === 'learning' && m.get('lemma:word19') === 'new' && m.get('lemma:nothing') === 'new'
+  return m.get(answeredKey) === 'learning' && m.get(`lemma:${unansweredWord}`) === 'new' && m.get('lemma:nothing') === 'new'
     && m.get('lemma:other') === 'new' && other.get(answeredKey) === 'new' && runtime.masteryByEntryIds('u1', []).size === 0
 })())
 check('mastery by word: a promoted card counts as known', (() => {
