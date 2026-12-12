@@ -13,7 +13,7 @@ import { buildAnswerOnlyHtml, buildAssembledAnswerOnlyHtml } from '../answer-ren
 import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../shared/draftEditFingerprint.mjs'
-import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
+import { canonicalSourceConsumptionForGroup, isActiveCanonicalItem } from '../paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
 import { frozenProductInventory, frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
@@ -1092,6 +1092,33 @@ export function createDraftPaperStore({
   function openDraftPaper(databases, userId, draftPaperId) {
     return withQuestionGroupWorkset(databases.bankDb, () =>
       validateDraftItems(getDraftPaper(databases, userId, draftPaperId), { allowMissing: true }))
+  }
+
+  // BUB-495: the source papers whose canonical publications opening this draft
+  // validates. Cheap bank reads only; routes prepare these off the serving thread.
+  function canonicalSourcePaperIds(databases, userId, draftPaperId) {
+    return withQuestionGroupWorkset(databases.bankDb, () => {
+      const draftPaper = getDraftPaper(databases, userId, draftPaperId)
+      if (!draftPaper?.items.length) return []
+      const input = buildDraftPaperExportInput(draftPaper)
+      if (!input.items.length) return []
+      // Only the items resolveForItems loads (isActiveCanonicalItem).
+      return [...new Set(resolveDraftExportItems(input).filter(isActiveCanonicalItem).map(item => item.detail?.paperId)
+        .filter(paperId => typeof paperId === 'string'))]
+    })
+  }
+
+  function currentCanonicalSourcePaperIds(userId) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: true })
+    const bankDb = openDatabase({ readOnly: true })
+    try {
+      const current = getCurrentDraftPaperRow(userDb, userId)
+      return current ? canonicalSourcePaperIds({ userDb, bankDb }, userId, current.id) : []
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
   }
 
   function resolveDraftCanonicalConsumption(draftPaper, exportItems) {
@@ -2366,6 +2393,8 @@ export function createDraftPaperStore({
     deleteDraftPaper,
     listDraftPapers,
     openDraftPaper,
+    canonicalSourcePaperIds,
+    currentCanonicalSourcePaperIds,
     migrateAssemblyBasketToDraftPaper,
     patchDraftPaperItem,
     replaceDraftPaperItem,

@@ -258,6 +258,7 @@ const serverContext = {
   readJsonBody,
   loadCanonicalConsumption,
   withPreparedCanonicalConsumption,
+  prepareCanonicalPapers,
   withQuestionGroupWorkset,
   withReadablePaperGroupWorkset,
   getPrintReadyByGroupId,
@@ -727,6 +728,35 @@ async function withPreparedCanonicalConsumption(input, action, { includeScreenSo
     return withBankPublicationSnapshot(db, () => action())
   } finally {
     db.close()
+  }
+}
+
+// BUB-495: opening a draft validates every source paper's publication. Each cold
+// one is validated in the worker first (one at a time; failures are ignored).
+// All plans read in one connection and one short snapshot; the waits share a budget,
+// after which the remaining papers are left to the synchronous open.
+async function prepareCanonicalPapers(paperIds, consumerId, { budgetMs = 20_000 } = {}) {
+  const deadline = Date.now() + budgetMs
+  const planAll = () => withCanonicalConsumerRuntime((runtime) => paperIds.map((paperId) => {
+    try {
+      return runtime.planPrepare({ paperId, consumerId })
+    } catch {
+      return null
+    }
+  }))
+  let plans
+  if (!hasPublicationRequest() || requestBankPublicationSnapshot()) plans = planAll()
+  else {
+    const db = openDatabase()
+    try {
+      plans = withBankPublicationSnapshot(db, planAll)
+    } finally {
+      db.close()
+    }
+  }
+  for (const plan of plans) {
+    if (Date.now() > deadline) break
+    if (plan) await completeCanonicalPrepare(plan)
   }
 }
 

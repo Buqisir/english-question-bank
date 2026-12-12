@@ -81,8 +81,14 @@ async function draftWorld(label, { listening }) {
       .map(groupId => ({ id: groupId, defaultScore: 1 })),
     isGroupPrintReady: () => ({ ok: true }),
     groupTypeLabels: {},
-    resolveCanonicalConsumption: input => runtime.resolveForItems(input),
+    resolveCanonicalConsumption: input => {
+      const resolved = runtime.resolveForItems(input)
+      // BUB-495: the papers this open actually loaded, read from the resolved result.
+      for (const source of resolved?.composition?.sources ?? (resolved?.paperId ? [resolved] : [])) loadedPapers.add(source.paperId)
+      return resolved
+    },
   })
+  const loadedPapers = new Set()
   const sourceGroupIds = consumption.selections
     .flatMap(selection => selection.groupIds)
   let draftCount = 0
@@ -104,7 +110,23 @@ async function draftWorld(label, { listening }) {
     return { groups, student: await inspectStudent(student.paginatedHtml), answer: inspectAnswer(answer.paginatedHtml),
       studentPdf: student.pdfBytes, answerPdf: answer.pdfBytes }
   }
-  return { paperId, sourceGroupIds, render }
+  // BUB-495: the papers the draft routes prepare equal those the synchronous open loads.
+  function preparedAndLoaded(groupIds) {
+    const draftId = `draft-numbering-${label}-${++draftCount}`
+    const userDb = api.openUserDatabase()
+    const bankDb = new DatabaseSync(bankDbPath, { readOnly: true })
+    try {
+      userDb.prepare("INSERT INTO draft_papers (id, user_id, title) VALUES (?, 'tester', ?)").run(draftId, `来源 ${draftId}`)
+      groupIds.forEach((groupId, index) => userDb.prepare(`INSERT INTO draft_paper_items
+        (id, draft_paper_id, group_id, source_paper_id, order_index) VALUES (?, ?, ?, ?, ?)`)
+        .run(`${draftId}:${index}`, draftId, groupId, paperId, index + 1))
+      const prepared = store.canonicalSourcePaperIds({ userDb, bankDb }, 'tester', draftId)
+      loadedPapers.clear()
+      store.openDraftPaper({ userDb, bankDb }, 'tester', draftId)
+      return { prepared: [...prepared].sort(), loaded: [...loadedPapers].sort() }
+    } finally { userDb.close(); bankDb.close() }
+  }
+  return { paperId, sourceGroupIds, render, preparedAndLoaded }
 }
 
 // Visible numbers in the paginated 学生卷, read through a real DOM. paged.js
@@ -207,6 +229,16 @@ try {
   const reordered = ['reading-b', 'listening.long-form', 'cloze', 'grammar-fill', 'writing-application',
     'listening.short-dialogue', 'seven-choices', 'reading-a', 'writing-continuation'].map(id)
   const mixed = await listening.render(reordered)
+
+  await check('BUB-495: the draft routes prepare exactly the papers an open loads (every item type, a missing card, none)', () => {
+    const all = listening.preparedAndLoaded([...reordered, 'group-without-card'])
+    assert.deepEqual(all.prepared, [listening.paperId])
+    assert.deepEqual(all.prepared, all.loaded)
+    const writingOnly = listening.preparedAndLoaded([id('writing-application')])
+    assert.deepEqual(writingOnly.prepared, writingOnly.loaded)
+    const none = listening.preparedAndLoaded(['group-without-card'])
+    assert.deepEqual(none, { prepared: [], loaded: [] })
+  })
 
   await check('reordered draft: 学生卷 and 答案 number every Question 1..N in draft order (qnum and blank numbers)', () =>
     assertSharedNumbering(mixed, 'reordered'))

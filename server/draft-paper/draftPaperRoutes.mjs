@@ -121,6 +121,20 @@ function versionTypeFromQuery(url) {
   return requiredEnum(raw, ['student'], 'versionType')
 }
 
+// BUB-495: opening a draft validates each source paper's canonical publication
+// (print_pdf). Cold ones are validated in a worker first, so the synchronous open
+// below hits the cache. Any failure here is ignored: the open validates as before.
+async function prepareDraftSources(context, listPaperIds) {
+  if (!context.prepareCanonicalPapers || !context.draftPaperStore.canonicalSourcePaperIds) return
+  let paperIds
+  try {
+    paperIds = listPaperIds()
+  } catch {
+    return
+  }
+  await context.prepareCanonicalPapers(paperIds, 'print_pdf')
+}
+
 export function createDraftPaperRoutes() {
   // 草稿卷提速第 2 步 (BUB-361): every draft route reports Server-Timing.
   return draftPaperRouteList().map(route => defineRoute(route.method, route.pattern,
@@ -156,7 +170,7 @@ function draftPaperRouteList() {
       }
     }),
 
-    defineRoute('GET', /^\/api\/draft-papers\/current$/, ({ response, url, context }) => {
+    defineRoute('GET', /^\/api\/draft-papers\/current$/, async ({ response, url, context }) => {
       const userId = context.resolveDataUserId(context)
       const summary = url.searchParams.getAll('summary')
       if (summary.length) {
@@ -173,6 +187,7 @@ function draftPaperRouteList() {
         return
       }
       const createIfMissing = url.searchParams.get('create') === '1'
+      await prepareDraftSources(context, () => context.draftPaperStore.currentCanonicalSourcePaperIds(userId))
       const draftPaper = context.draftPaperStore.getOrCreateCurrentDraftPaper(userId, { createIfMissing })
       if (!draftPaper) {
         context.sendJson(response, 404, { error: 'Current draft paper not found' })
@@ -205,18 +220,28 @@ function draftPaperRouteList() {
       }
     }),
 
-    defineRoute('GET', /^\/api\/draft-papers\/([^/]+)$/, ({ response, url, match, context }) => {
+    defineRoute('GET', /^\/api\/draft-papers\/([^/]+)$/, async ({ response, url, match, context }) => {
       const userId = context.resolveDataUserId(context)
+      try {
+        versionTypeFromQuery(url)
+      } catch (error) {
+        context.sendJson(response, 400, { error: routeError(error) })
+        return
+      }
+      await prepareDraftSources(context, () => {
+        const userDb = context.openUserDatabase({ readOnly: true })
+        const bankDb = context.openDatabase({ readOnly: true })
+        try {
+          return context.draftPaperStore.canonicalSourcePaperIds({ userDb, bankDb }, userId, decodeURIComponent(match[1]))
+        } finally {
+          userDb.close()
+          bankDb.close()
+        }
+      })
       const userDb = context.openUserDatabase({ readOnly: true })
       const bankDb = context.openDatabase({ readOnly: true })
       try {
         const id = decodeURIComponent(match[1])
-        try {
-          versionTypeFromQuery(url)
-        } catch (error) {
-          context.sendJson(response, 400, { error: routeError(error) })
-          return
-        }
         const draftPaper = context.draftPaperStore.openDraftPaper({ userDb, bankDb }, userId, id)
         if (!draftPaper) {
           context.sendJson(response, 404, { error: 'Draft paper not found' })

@@ -81,7 +81,7 @@ function rejected(result) {
   return error
 }
 
-function isActiveCanonicalItem(item) {
+export function isActiveCanonicalItem(item) {
   return FAMILY_BY_GROUP_TYPE.has(item?.detail?.groupType)
     || ['writing', 'continuation'].includes(item?.detail?.groupType)
 }
