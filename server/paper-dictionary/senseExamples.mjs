@@ -50,6 +50,8 @@ const better = (a, b) => (a.role !== 'passage') - (b.role !== 'passage')
  * 每个义项按页读候选（index.pageSenseOccurrences），页与页、义项与义项之间都让出事件循环，主线程单次只被一页占住
  * （BUB-479 冷盘计时：旧做法每个义项两次全量列表查询，高频词 370–396 ms）。凑够 CANDIDATES 条「真题正文」就停，
  * 否则翻完（或到 MAX_PAGES）再在读到的行里排序：正文优先、真题优先、新卷优先。
+ * 取舍（规划线程认可）：「新卷优先」只在已读到的行里比；凑够即停后只看排在前面的 CANDIDATES 行，它们都打不开或太短时
+ * 这个义项就不补，不再往后翻。
  * @param {{ index: any, entryId: string, senseIds: string[], viewer: { staff: boolean }, access: (paperId: string) => string }} input
  * @returns {Promise<{ pending: boolean, examples: Record<string, object> }>}
  */
@@ -74,7 +76,7 @@ export async function fillSenseExamples({ index, entryId, senseIds, viewer, acce
     if (!found.length) continue
     await yieldToLoop()
     const picked = found.sort(better).slice(0, CANDIDATES).map(row => row.id)
-    const item = index.senseOccurrencesById(picked, { viewer: readViewer }).find(row => !row.ambiguous && access(row.paperId) === 'open'
+    const item = index.senseOccurrencesById(entryId, senseId, picked, { viewer: readViewer }).find(row => !row.ambiguous && access(row.paperId) === 'open'
       && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS)
     const example = item && exampleFrom(item)
     if (example) examples[senseId] = example

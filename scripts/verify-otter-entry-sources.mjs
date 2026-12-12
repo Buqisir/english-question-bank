@@ -9,7 +9,7 @@ import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
-import { fillSenseExamples, MAX_SENSES } from '../server/paper-dictionary/senseExamples.mjs'
+import { fillSenseExamples, MAX_PAGES, MAX_SENSES } from '../server/paper-dictionary/senseExamples.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -63,7 +63,7 @@ const index = {
     calls.push({ entryId, senseId, ...options })
     return { rows: (fakeRows[senseId] ?? []).map(({ id }) => ({ id, role: 'passage', tier: 'gaokao', year: 2024 })), after: 99, done: true }
   },
-  senseOccurrencesById: ids => Object.values(fakeRows).flat().filter(item => ids.includes(item.id)),
+  senseOccurrencesById: (entryId, senseId, ids) => (fakeRows[senseId] ?? []).filter(item => ids.includes(item.id)),
 }
 const open = id => (id === 'p-missing' ? 'closed' : 'open')
 const result = await fillSenseExamples({ index, entryId: 'w:sight', senseIds: ['w:sight#s5', 'w:sight#s6', 'w:sight#s5'], viewer: { staff: false }, access: open })
@@ -89,6 +89,33 @@ const slow = { ...index, pageSenseOccurrences: (...args) => { const until = Date
 await fillSenseExamples({ index: slow, entryId: 'w:x', senseIds: ['w:x#s1', 'w:x#s2', 'w:x#s3'], viewer: {}, access: open })
 clearInterval(timer)
 check('yields to the event loop between senses', ticks >= 1, `ticks ${ticks}`)
+
+// 翻页：页与页之间让出、凑够即停、MAX_PAGES 上限。
+{
+  const pages = []
+  let pageTicks = 0
+  const pageTimer = setInterval(() => { pageTicks += 1 }, 0)
+  const paged = {
+    ready: true,
+    listsReady: () => true,
+    pageSenseOccurrences(entryId, senseId, { after }) {
+      pages.push({ senseId, after })
+      const busyUntil = Date.now() + 3
+      while (Date.now() < busyUntil) { /* busy */ }
+      const base = after + 1
+      // s-many：每页 1 条真题正文；s-none：永远是看不到的空页、但没读完
+      const rows = senseId === 'w:p#s-many' ? [{ id: base, role: 'passage', tier: 'gaokao', year: 2024 }] : []
+      return { rows, after: after + 200, done: false }
+    },
+    senseOccurrencesById: (entryId, senseId, ids) => ids.map(id => row({ id, paperId: 'p-public' })),
+  }
+  const r = await fillSenseExamples({ index: paged, entryId: 'w:p', senseIds: ['w:p#s-many', 'w:p#s-none'], viewer: {}, access: open })
+  clearInterval(pageTimer)
+  check('paging stops once enough gaokao passage rows are found', pages.filter(p => p.senseId === 'w:p#s-many').length === 6, JSON.stringify(pages))
+  check(`paging stops at ${MAX_PAGES} pages when nothing turns up`, pages.filter(p => p.senseId === 'w:p#s-none').length === MAX_PAGES
+    && !r.examples['w:p#s-none'] && Boolean(r.examples['w:p#s-many']))
+  check('paging yields between pages', pageTicks >= pages.length - 1, `ticks ${pageTicks}, pages ${pages.length}`)
+}
 
 // 3. 真实 otter 索引：pageSenseOccurrences / senseOccurrencesById 的可见性、答案隔离、歧义、同文去重、正文优先
 const dir = mkdtempSync(path.join(tmpdir(), 'otter-entry-sources-'))
@@ -122,9 +149,12 @@ try {
   const staff = page('w:sight#s5', { staff: true, answers: false })
   check('real index: staff page also keeps soft-published rows', staff.rows.length === 3, JSON.stringify(staff))
   check('real index: rows de-duplicated away for the audience are skipped', page('w:sight#s6', { staff: false }).rows.length === 0)
-  const read = real.senseOccurrencesById(staff.rows.map(r => r.id), { viewer: { staff: false, answers: false } })
+  const read = real.senseOccurrencesById('w:sight', 'w:sight#s5', staff.rows.map(r => r.id), { viewer: { staff: false, answers: false } })
   check('real index: reading rows by id re-checks visibility', read.length === 2 && read.every(item => item.paperId !== 'p-soft')
     && read.find(item => item.role === 'passage').sentenceText === sentence, JSON.stringify(read.map(i => [i.paperId, i.role])))
+  check('real index: reading by id drops rows whose sense changed after paging',
+    real.senseOccurrencesById('w:sight', 'w:sight#s9', staff.rows.map(r => r.id), { viewer: { staff: true } }).length === 0
+    && real.senseOccurrencesById('w:other', 'w:sight#s5', staff.rows.map(r => r.id), { viewer: { staff: true } }).length === 0)
   // 翻页不漏：前 300 行学生看不到（软发布卷），第 301 行起才有公开真题。
   for (let n = 0; n < 300; n += 1) occ.run('p-soft', 'b-text', 'group:p-soft:reading-b', 'w:sight#s7', 'passage', 0, 1)
   occ.run('p-old', 'b-text', 'group:p-old:reading-b', 'w:sight#s7', 'passage', 0, 1)

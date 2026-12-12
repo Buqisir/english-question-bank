@@ -1090,12 +1090,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
 
   // 补例句：把挑中的几行读成带句子的行。可见性、答案隔离再核一遍（不信任调用方给的 id）。
-  function senseOccurrencesById(ids, { viewer } = {}) {
+  // 翻页和回读之间会让出：这期间判义写回可能改了某行的义项、重建的卷可能复用了 id，所以回读时再核一次词条和义项。
+  function senseOccurrencesById(entryId, senseId, ids, { viewer } = {}) {
     const wanted = (Array.isArray(ids) ? ids : []).filter(Number.isInteger).slice(0, 20)
-    if (!wanted.length) return []
+    if (!wanted.length || typeof senseId !== 'string' || !senseId) return []
     const allowed = new Set(q(`SELECT o.id FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
-      WHERE o.id IN (SELECT value FROM json_each(?)) AND o.ambiguous = 0 AND ${visibleSql(viewer)} AND ${answerSql(viewer)}`)
-      .all(JSON.stringify(wanted)).map(row => row.id))
+      WHERE o.id IN (SELECT value FROM json_each(?)) AND o.entry_id = ? AND o.sense_id = ? AND o.ambiguous = 0
+        AND ${visibleSql(viewer)} AND ${answerSql(viewer)}`)
+      .all(JSON.stringify(wanted), entryId, senseId).map(row => row.id))
     const kept = wanted.filter(id => allowed.has(id))
     return inOrder(kept, rowsById(kept)).map(row => withSentence(row, viewer))
   }
