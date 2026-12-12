@@ -691,12 +691,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     searchResultsShown && paperResults.length > 0 && filteredPaperResults.length === 0
   // 结果栏一句话（首页找题改版第 6 条）：几套卷、几个篇章；全是勉强相关时直说「没有完全对上的」。
   const resultGroupCount = filteredPaperResults.reduce((sum, paper) => sum + paper.hitContext.hitGroupIds.length, 0)
+  // 服务器只回最相关的 200 个时照实说（BUB-502 验收 F）。
+  const serverTruncated = state.kind === 'results' && Boolean(state.hints?.truncated)
   const resultsSummaryText =
     state.kind !== 'results' || filteredPaperResults.length === 0
       ? ''
       : isAllWeakResultsState(state)
         ? `没有完全对上的，下面是相近的 ${filteredPaperResults.length} 套卷`
-        : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章`
+        : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章${serverTruncated ? '（只看最相关的 200 个）' : ''}`
   // 命中摘要里加底色的词：只标老师原样打进去的整词（按空格分开的每一段），不标拆出来的二字碎片，
   // 免得「说明文」里的「说明」把摘要里不相干的「说明」也标出来。
   // 命中的全是同一种非阅读题型（比如都是完形）时，每行写一遍「完形填空」是噪音，篇章名省掉。

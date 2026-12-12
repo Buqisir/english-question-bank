@@ -336,7 +336,7 @@ function documentMatches(document, conditions) {
  * 查询词：每个词片一个；单个汉字展开成「含这个字的所有中文词片」的并集，按并集篇数算 idf。
  * @returns {Array<{segments: Set<number>, postings: Map<number, {tf: number, mask: number}>, idf: number}>}
  */
-function queryTerms(index, segments) {
+function queryTerms(index, segments, { countMissing = true } = {}) {
   const byKey = new Map()
   segments.forEach((segment, segmentIndex) => {
     for (const token of lexicalTokens(segment)) {
@@ -344,6 +344,9 @@ function queryTerms(index, segments) {
       byKey.get(token).add(segmentIndex)
     }
   })
+  // 覆盖度的分母：查询里每个词片的 idf 之和，库里没有的词片按最高 idf（只在一篇里出现）算。
+  const maxIdf = idfOf(index.documents.length, 1)
+  let totalIdf = 0
   const terms = []
   for (const [token, segmentSet] of byKey) {
     const sources = token.length === 1 && isCjkChar(token) ? index.tokensByChar.get(token) || [] : [token]
@@ -357,14 +360,27 @@ function queryTerms(index, segments) {
         if (entry) { entry.tf += index.tfs[offset]; entry.mask |= index.masks[offset] } else postings.set(docIndex, { tf: index.tfs[offset], mask: index.masks[offset] })
       }
     }
-    if (postings.size) terms.push({ segments: segmentSet, postings, idf: idfOf(index.documents.length, postings.size) })
+    const idf = postings.size ? idfOf(index.documents.length, postings.size) : maxIdf
+    if (postings.size || countMissing) totalIdf += idf
+    if (postings.size) terms.push({ token, segments: segmentSet, postings, idf })
   }
-  return terms
+  return { terms, totalIdf }
+}
+
+/** 命中的查询词段：一个词段的词片全部命中才算（「提高听力」只沾到「提高」不算）。 */
+function fullyMatchedSegments(segments, terms, termIndexes) {
+  const matched = new Set(termIndexes.map(termIndex => terms[termIndex].token))
+  return segments.filter(segment => {
+    const tokens = lexicalTokens(segment)
+    return tokens.length > 0 && tokens.every(token => matched.has(token))
+  })
 }
 
 /** 低于最高分这个比例的命中丢掉（规划线程按评过的候选分档定的线）。 */
 export const RELATIVE_SCORE_FLOOR = 0.25
 export const MAX_HITS = 200
+/** 覆盖度下限：这篇命中的查询词片 idf 之和 / 查询全部词片 idf 之和。只沾一个常见片段的不要（规划线程，BUB-502）。 */
+export const MIN_QUERY_COVERAGE = 0
 
 /**
  * @param {ReturnType<typeof buildLexicalIndex>} index
@@ -376,19 +392,22 @@ export const MAX_HITS = 200
  *   relaxed：条件内没有命中时按顺序去掉的条件；全去掉还没有就 hits 为空。
  *   既没有词也没有条件（只有口头语或空白）时 hits 为空，页面显示它自己的默认列表。
  */
-export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = () => true } = {}) {
+export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = () => true, minCoverage = MIN_QUERY_COVERAGE, countMissing = true, coverageRelative = false } = {}) {
   const parsed = parseGroupSearchQuery(query)
   const segments = parsed.text ? parsed.text.split(' ') : []
-  const terms = queryTerms(index, segments)
+  const { terms, totalIdf } = queryTerms(index, segments, { countMissing })
   const scored = new Map()
   terms.forEach((term, termIndex) => {
     for (const [docIndex, { tf, mask }] of term.postings) {
       const norm = index.k1 * (1 - index.b + index.b * index.lengths[docIndex] / index.averageLength)
       const gain = term.idf * tf * (index.k1 + 1) / (tf + norm)
       const entry = scored.get(docIndex)
-      if (entry) { entry.score += gain; entry.mask |= mask; entry.terms.push(termIndex) } else scored.set(docIndex, { score: gain, mask, terms: [termIndex] })
+      if (entry) { entry.score += gain; entry.mask |= mask; entry.terms.push(termIndex); entry.coveredIdf += term.idf } else scored.set(docIndex, { score: gain, mask, terms: [termIndex], coveredIdf: term.idf })
     }
   })
+  let bestCovered = 0
+  if (coverageRelative) for (const entry of scored.values()) bestCovered = Math.max(bestCovered, entry.coveredIdf)
+  const coverageFloor = (coverageRelative ? bestCovered : totalIdf) * minCoverage
   const conditions = { family: parsed.family, genre: parsed.genre, year: parsed.year, section: parsed.sectionLetters }
   const present = RELAX_ORDER.filter(key => (key === 'section' ? conditions.section.length : conditions[key]))
   const hasText = segments.some(segment => lexicalTokens(segment).length > 0)
@@ -402,6 +421,7 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
       })
     } else {
       for (const [docIndex, entry] of scored) {
+        if (entry.coveredIdf < coverageFloor - 1e-9) continue
         const document = index.documents[docIndex]
         if (documentMatches(document, active) && visible(document)) rows.push([docIndex, entry.score])
       }
@@ -427,13 +447,12 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
   const hits = rows.slice(0, Math.min(limit, MAX_HITS)).map(([docIndex, score]) => {
     const document = index.documents[docIndex]
     const entry = scored.get(docIndex)
-    const matchedSegmentIndexes = new Set((entry?.terms || []).flatMap(termIndex => [...terms[termIndex].segments]))
     return {
       groupId: document.groupId,
       paperId: document.paperId,
       score: Number(score.toFixed(4)),
       matchedFields: index.fieldNames.filter((_, bit) => (entry?.mask || 0) & (1 << bit)),
-      matchedSegments: segments.filter((_, segmentIndex) => matchedSegmentIndexes.has(segmentIndex)),
+      matchedSegments: fullyMatchedSegments(segments, terms, entry?.terms || []),
     }
   })
   return { parsed, relaxed, hits }

@@ -28,7 +28,11 @@ export async function fetchGroupSearch(query: string, signal?: AbortSignal): Pro
     const response = await apiFetch(apiPath(`/api/search/groups?q=${encodeURIComponent(query)}`), {
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
-    if (!response.ok) return null
+    if (!response.ok) {
+      // 冷启动的 503 warming、429 都要把正文收掉，不让请求一直挂着（词典第二档 12-11 的坑）。
+      await response.body?.cancel().catch(() => undefined)
+      return null
+    }
     const data = (await response.json()) as GroupSearchResponse
     return Array.isArray(data?.hits) ? data : null
   } catch (error) {

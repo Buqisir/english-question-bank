@@ -30,6 +30,8 @@ export type ConciergeSearchInput = {
 export type ConciergeSearchHints = {
   relaxed: GroupSearchResponse['relaxed']
   parsed: GroupSearchResponse['parsed']
+  /** The server stopped at its cap (200): the counts on the page are of the most relevant ones only. */
+  truncated: boolean
 }
 
 export type ConciergeSearchHit = {
@@ -1071,22 +1073,86 @@ function buildSentMessage(intent: string, pendingQuery: string | null | undefine
   return trimmed
 }
 
-const SERVER_HIT_LIMIT = 40
+// 点名某套卷 / 某次考试的说法（BUB-502 验收 A）：这类查询按卷名、来源、地区找，走本地检索。
+// 「改错」是题库没有的题型，服务器不认，本地会如实说没有。
+const PAPER_LOOKUP_WORDS =
+  /[一二三四零]模|期中|期末|月考|联考|调研|质检|质量检测|适应性|诊断|模拟|开学考|返校|真题|高考|新课标|全国|卷|八省|九省|高[一二三][上下]|[上下]学期|改错/i
+// 按词数、空数、小题数、年份范围找：服务器索引不收这些，本地卡片有（BUB-324 金标 c 类）。
+const STRUCTURE_FACET_WORDS =
+  /\d+\s*(?:词|字|个?空|道?小题)|词数|字数|长阅读|短阅读|长一点|短一点|近[一二三四五两\d]年|去年|今年|前年|\d{4}\s*(?:年)?\s*(?:以后|以前|之后|之前|到|至|-)/
+// 题型、体裁和口头语：剩下的连续汉字才拿去和卷名比。
+const PAPER_LOOKUP_NOISE =
+  /完形填空|完形|七选五|语法填空|读后续写|续写|应用文写作|应用文|阅读理解|阅读|说明文|记叙文|议论文|新闻报道|有没有|想找|一篇|一道|找|篇|题|的|讲|关于|文章/g
+
+type PaperFieldStats = { paperText: string[]; contentText: string[] }
+const paperFieldStatsCache = new WeakMap<QuestionGroupCard[], PaperFieldStats>()
+
+function paperFieldStats(groups: QuestionGroupCard[]): PaperFieldStats {
+  let stats = paperFieldStatsCache.get(groups)
+  if (!stats) {
+    stats = {
+      paperText: groups.map((group) => [group.paperName, group.source, group.region].filter(Boolean).join(' ')),
+      contentText: groups.map((group) =>
+        [group.summary, group.passageTitle, group.hit, ...(group.topicLabels || []).map((label) => label.label), ...(group.tags || [])]
+          .filter(Boolean)
+          .join(' '),
+      ),
+    }
+    paperFieldStatsCache.set(groups, stats)
+  }
+  return stats
+}
 
 /**
- * One reason line per server hit, in the teacher's words (planning thread, BUB-502): what the passage
- * is about when the summary / search phrases matched, or the English word the passage contains when only
- * the text did. Never the word 搜法, never a bigram: the segments are the teacher's own query words.
+ * True when the query names a paper, an exam or a place rather than what a passage is about:
+ * exam words (一模 / 期中 / 联考 / 新高考 / 全国甲卷 …), a region the local parser knows, or a run of
+ * Chinese characters that more groups carry in their paper name / source / region than in their content.
  */
-export function serverHitReason(hit: GroupSearchResponse['hits'][number]): string {
-  const segments = hit.matchedSegments.filter((segment) => segment.trim())
-  if (!segments.length) return ''
-  const words = segments.slice(0, 3).join('、')
+export function isPaperLookupQuery(query: string, groups: QuestionGroupCard[]): boolean {
+  const text = String(query || '')
+  if (PAPER_LOOKUP_WORDS.test(text) || STRUCTURE_FACET_WORDS.test(text) || parseLocalIntent(text).region) return true
+  const runs = (text.replace(PAPER_LOOKUP_NOISE, ' ').match(/[一-鿿]{2,}/g) || [])
+  if (!runs.length || !groups.length) return false
+  const { paperText, contentText } = paperFieldStats(groups)
+  const paperish = (piece: string) => {
+    let inPaper = 0
+    let inContent = 0
+    for (let index = 0; index < groups.length; index += 1) {
+      if (paperText[index].includes(piece)) inPaper += 1
+      if (contentText[index].includes(piece)) inContent += 1
+    }
+    return inPaper > 0 && inPaper >= inContent
+  }
+  // 整段在卷名里，或者按两字一截（「重庆巴蜀」→ 重庆 / 巴蜀，卷名写的是「重庆市巴蜀中学」）每截都更像卷名。
+  const chunksOf = (run: string) => {
+    const chunks: string[] = []
+    for (let start = 0; start + 2 <= run.length; start += 2) chunks.push(run.slice(start, start + 2))
+    if (run.length % 2) chunks.push(run.slice(-2))
+    return chunks
+  }
+  return runs.some((run) => paperish(run) || (run.length >= 4 && chunksOf(run).every(paperish)))
+}
+
+// 服务器最多回 200 条；全部交给页面，筛选作用在全部命中上（BUB-502 验收 F）。
+const SERVER_HIT_LIMIT = 200
+
+/**
+ * One reason line per server hit, only when it tells the teacher something (planning thread, BUB-502):
+ *   - only the English passage text matched → 「原文出现 microplastic」;
+ *   - the query has several word groups and this passage covers only some → 「讲到：塑料」;
+ *   - every word group matched (or a single-group query) → nothing: repeating the query on every row is noise.
+ * A word group counts as matched only when all its pieces hit (the server does that). Never the word 搜法,
+ * never a bigram: the segments are the teacher's own query words.
+ */
+export function serverHitReason(hit: GroupSearchResponse['hits'][number], parsed: GroupSearchResponse['parsed']): string {
+  const matched = hit.matchedSegments.filter((segment) => segment.trim())
+  if (!matched.length) return ''
+  const words = matched.slice(0, 3).join('、')
   const fields = new Set(hit.matchedFields)
   const aboutFields = ['profile', 'phrases', 'phrasesEn', 'keywords', 'prompt'] as const
-  if (aboutFields.some((field) => fields.has(field))) return `讲到：${words}`
-  if (fields.has('english')) return `原文出现 ${words}`
-  return ''
+  if (!aboutFields.some((field) => fields.has(field))) return fields.has('english') ? `原文出现 ${words}` : ''
+  const allSegments = parsed.text.split(/\s+/).filter(Boolean)
+  return allSegments.length > 1 && matched.length < allSegments.length ? `讲到：${words}` : ''
 }
 
 /** Server hits in server order, mapped onto the cards this page already holds; unknown ids are skipped. */
@@ -1096,7 +1162,7 @@ export function serverSearchHits(groups: QuestionGroupCard[], response: GroupSea
   for (const hit of response.hits) {
     const group = byId.get(hit.groupId)
     if (!group) continue
-    hits.push({ group, reason: serverHitReason(hit) })
+    hits.push({ group, reason: serverHitReason(hit, response.parsed) })
     if (hits.length >= limit) break
   }
   return hits
@@ -1108,9 +1174,9 @@ export async function runConciergeSearch(
   const intent = input.intent.trim()
   const sentMessage = buildSentMessage(intent, input.pendingQuery)
   // The server index knows topic / genre / year / 题型 / 篇位 but not regions or paper names: a query that
-  // names a region stays local (exact metadata lookup), and so does one the server finds nothing for
-  // (paper titles, source names the local fields still match).
-  const useServer = input.serverSearch && !parseLocalIntent(intent).region
+  // names a paper, an exam or a place stays local (exact metadata lookup), and so does one the server
+  // finds nothing for (paper titles, source names the local fields still match).
+  const useServer = input.serverSearch && !isPaperLookupQuery(intent, input.questionGroups)
   const server = useServer ? await input.serverSearch!(intent) : null
   const serverHits = server ? serverSearchHits(input.questionGroups, server) : []
   if (server && serverHits.length > 0) {
@@ -1121,7 +1187,7 @@ export async function runConciergeSearch(
       query: intent,
       sentMessage,
       source: 'server',
-      hints: { relaxed: server.relaxed, parsed: server.parsed },
+      hints: { relaxed: server.relaxed, parsed: server.parsed, truncated: server.hits.length >= SERVER_HIT_LIMIT },
     }
   }
   const candidates = rankKeywordCandidates(input.questionGroups, intent)

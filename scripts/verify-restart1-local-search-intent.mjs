@@ -1006,17 +1006,48 @@ console.log('\n-- BUB-502: server lexical search first, local ranking as the fal
   assertEqual('server hits keep server order; ids the page has not loaded are skipped', JSON.stringify(out.hits.map((h) => h.group.id)), JSON.stringify([second.id, first.id]))
   assertEqual('server outcome source', out.source, 'server')
   assertEqual('english-only match reads 原文出现', out.hits[0].reason, '原文出现 microplastic')
-  assertEqual('profile / phrase match reads 讲到', out.hits[1].reason, '讲到：人工智能')
+  assertEqual('single-group query fully matched → no reason line (no repeating the query)', out.hits[1].reason, '')
   assert('reason never says 搜法', !out.hits.some((h) => /搜法/.test(h.reason)))
-  assertEqual('condition-only hit has no reason line', serverHitReason({ groupId: 'x', matchedFields: [], matchedSegments: [] }), '')
-  assertEqual('relaxed hint names the dropped condition', relaxedHintLine(out.hints), '没有「2019 年」的，已放宽这个条件')
+  assertEqual('condition-only hit has no reason line', serverHitReason({ groupId: 'x', matchedFields: [], matchedSegments: [] }, parsed), '')
+  const twoParts = { ...parsed, text: '塑料 海洋' }
+  assertEqual('several word groups, only some matched → 讲到 the matched ones', serverHitReason({ groupId: 'x', matchedFields: ['profile'], matchedSegments: ['塑料'] }, twoParts), '讲到：塑料')
+  assertEqual('several word groups, all matched → no reason line', serverHitReason({ groupId: 'x', matchedFields: ['profile', 'english'], matchedSegments: ['塑料', '海洋'] }, twoParts), '')
+  assertEqual('relaxed hint names the dropped condition', relaxedHintLine(out.hints), '没有 2019 年的，下面是其他年份的')
   assertEqual('no listening hint without 听力', unsupportedHintLine(out.hints), '')
+  assertEqual('relaxed 题型', relaxedHintLine({ relaxed: ['family'], parsed: { ...parsed, family: 'seven-choices' }, truncated: false }), '没有七选五的，下面是其他题型的')
+  assertEqual('relaxed 篇位', relaxedHintLine({ relaxed: ['section'], parsed: { ...parsed, sectionLetters: ['C'] }, truncated: false }), '没有 C 篇的，下面是其他篇位的')
+  assertEqual('relaxed 体裁', relaxedHintLine({ relaxed: ['genre'], parsed: { ...parsed, genre: '说明' }, truncated: false }), '没有说明文的，下面是其他体裁的')
   assert('listening hint points to the 题型 filter', /题型：听力/.test(unsupportedHintLine({ relaxed: [], parsed: { ...parsed, unsupported: 'listening' } })))
 
   const warming = await runConciergeSearch({ intent: '生态环境', questionGroups: pool, serverSearch: async () => null })
   assertEqual('server unavailable (warming / offline) → local ranking', warming.source, 'fallback')
   const empty = await runConciergeSearch({ intent: '生态环境', questionGroups: pool, serverSearch: async () => ({ ...response, relaxed: [], hits: [] }) })
   assertEqual('server finds nothing → local ranking (titles, source names)', empty.source, 'fallback')
+  // 点名某套卷 / 考试 / 地方的查询不问服务器（BUB-502 验收 A）。
+  const { isPaperLookupQuery } = await import(path.join(root, 'app/src/concierge/conciergeSearch.ts'))
+  const papers = [
+    { ...first, paperName: '青岛市2026年高三年级第一次适应性检测英语试题', source: '青岛市', region: '山东', summary: '海洋塑料污染' },
+    { ...second, paperName: '衡水中学2025届高三期中考试', source: '衡水中学', region: '河北', summary: '人工智能和教育' },
+  ]
+  for (const q of ['青岛一模', '杭州二模', '衡水中学', '济南三模 语法填空', '新高考I卷', '高三上学期期中', '山东', '2025 全国甲卷 阅读']) {
+    assert(`paper lookup: ${q}`, isPaperLookupQuery(q, papers))
+  }
+  for (const q of ['塑料污染', '人工智能对教育的影响', '关于失败与坚持的文章', 'microplastic', '2019年人工智能的阅读', '提高听力的方法']) {
+    assert(`content query goes to the server: ${q}`, !isPaperLookupQuery(q, papers))
+  }
+
+  // 非 200 的响应正文要收掉（冷启动 503 warming），不让请求挂着。
+  const { fetchGroupSearch } = await import(path.join(root, 'app/src/services/groupSearch.ts'))
+  const realFetch = globalThis.fetch
+  let cancelled = 0
+  globalThis.fetch = async () => ({ ok: false, status: 503, body: { cancel: async () => { cancelled += 1 } }, json: async () => ({}) })
+  try {
+    assertEqual('503 warming → null', await fetchGroupSearch('塑料'), null)
+    assertEqual('503 body is cancelled', cancelled, 1)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+
   const regionAsked = []
   const region = await runConciergeSearch({ intent: '2024 九省联考 阅读', questionGroups: pool, serverSearch: async (q) => { regionAsked.push(q); return response } })
   assertEqual('a region query stays local (the server index has no regions)', `${region.source}:${regionAsked.length}`, 'fallback:0')

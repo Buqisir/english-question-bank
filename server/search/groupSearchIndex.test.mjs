@@ -32,11 +32,12 @@ function canonicalGroup(groupId, passage) {
 }
 
 // 生产布局：卷目录只有 versions/<v>/，当前版本在库里的发布记录。
-function publish(root, paperId, { family = 'reading', passage, summary, topicLabels = [], genre = '说明' }) {
+function publish(root, paperId, { family = 'reading', passage, summary, topicLabels = [], genre = '说明', year = null }) {
   const dir = path.join(root, paperId, 'versions', VERSION)
   mkdirSync(path.join(dir, 'canonical'), { recursive: true })
   const groupId = `group:${paperId}:${family === 'reading' ? 'reading-a' : family}`
   writeFileSync(path.join(dir, 'paper-asset.json'), JSON.stringify({ paper: { paperId }, content: { groups: {} } }))
+  if (year) writeFileSync(path.join(dir, 'import-meta.json'), JSON.stringify({ paper: { year } }))
   writeFileSync(path.join(dir, 'paragraph-summaries-v1.json'), JSON.stringify({ paperId, groups: [{ groupId, paragraphs: [{ summary }] }] }))
   writeFileSync(path.join(dir, 'public-search-metadata-v1.json'), JSON.stringify({
     paperId, groups: [{ groupId, family, topicLabels, genre }, { groupId: `group:${paperId}:listening-1`, family: 'listening' }],
@@ -49,7 +50,8 @@ function fixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'group-search-'))
   const assets = path.join(root, 'assets')
   const publicGroup = publish(assets, PUBLIC_PAPER, { passage: 'Microplastic pollution is found in the deep ocean.', summary: '海洋里的微塑料污染越来越严重' })
-  const staffGroup = publish(assets, STAFF_PAPER, { passage: 'Plastic bottles are recycled into clothes.', summary: '塑料瓶回收做成衣服' })
+  // 卷号写 2024（届别），导题元数据写 2023：检索按元数据的年份，和卡片一致。
+  const staffGroup = publish(assets, STAFF_PAPER, { passage: 'Plastic bottles are recycled into clothes.', summary: '塑料瓶回收做成衣服', year: 2023 })
   const file = path.join(root, 'publications.sqlite')
   const db = new DatabaseSync(file)
   db.exec(`CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, is_current INTEGER,
@@ -161,6 +163,9 @@ test('route: warming, visibility per reader, no text or answers in the response,
     assert.deepEqual(new Set(staff.payload.hits.map(hit => hit.groupId)), new Set([f.publicGroup, f.staffGroup]))
     assert.equal(staff.headers['Cache-Control'], 'private, no-store')
 
+    assert.deepEqual((await call(store, { q: '2023年 塑料' }, { reader: f.staffReader })).payload.hits.map(hit => hit.groupId).sort(), [f.publicGroup, f.staffGroup].sort())
+    assert.deepEqual((await call(store, { q: '2024年 塑料' }, { reader: f.staffReader })).payload.relaxed, ['year'], 'the id year (届别) is not the exam year')
+
     // 原文命中：返回命中字段和查询词段，不回正文。
     const english = await call(store, { q: 'microplastic' }, { reader: f.staffReader })
     assert.deepEqual(english.payload.hits.map(hit => hit.groupId), [f.publicGroup])
@@ -194,13 +199,21 @@ test('route: warming, visibility per reader, no text or answers in the response,
     assert.equal((await call(store, { q: '塑料' }, { reader: f.memberReader, session, limiter })).status, 429)
     assert.equal((await call(store, { q: '塑料' }, { reader: f.memberReader, session: { role: 'member', userId: 'u2' }, limiter })).status, 200, 'per account')
 
-    // 发布后作废：重建前回 warming，重建后看到新卷。
+    // 发布后 rewarm：重建完成前旧快照照常答（不回 warming），建好后换成新的。
     publish(f.assets, STAFF_PAPER, { passage: 'Volcanoes erupt.', summary: '火山喷发' })
-    store.invalidate()
-    assert.equal((await call(store, { q: '火山' }, { reader: f.staffReader })).status, 503)
+    store.rewarm()
+    assert.equal(store.isStale(), true)
+    const during = await call(store, { q: '塑料' }, { reader: f.staffReader })
+    assert.equal(during.status, 200, 'old snapshot keeps answering while the rebuild waits')
+    assert.equal(during.payload.hits.length, 2)
+    assert.deepEqual((await call(store, { q: '火山' }, { reader: f.staffReader })).payload.hits, [])
     await store.buildInBackground()
+    assert.equal(store.isStale(), false)
     const volcano = await call(store, { q: '火山' }, { reader: f.staffReader })
     assert.deepEqual(volcano.payload.hits.map(hit => hit.groupId), [f.staffGroup])
+    // 硬作废（测试、重置）才回 warming。
+    store.invalidate()
+    assert.equal((await call(store, { q: '火山' }, { reader: f.staffReader })).status, 503)
   } finally {
     f.cleanup()
   }

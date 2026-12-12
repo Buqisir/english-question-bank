@@ -61,7 +61,9 @@ const slotOf = groupId => String(groupId).match(/:reading-([a-d])$/i)?.[1]?.toUp
  * 一卷的检索文档（纯函数，测试直接用）。
  * @returns {import('./groupLexicalSearch.mjs').LexicalDocument[]}
  */
-export function paperSearchDocuments({ paperId, publicSearchMetadata, paragraphSummaries, passageTexts = new Map(), phraseGroups = new Map() }) {
+export function paperSearchDocuments({ paperId, publicSearchMetadata, paragraphSummaries, passageTexts = new Map(), phraseGroups = new Map(), paperYear = null }) {
+  // 年份和卡片一致：用导题元数据里的年份（库里 sources.year 也从它来）；卷号里的年份常是届别（2026 届的卷 2025 年考）。
+  const year = Number.isInteger(paperYear) ? paperYear : yearOf(paperId)
   const summaries = new Map((paragraphSummaries?.groups || []).map(group => [String(group?.groupId || ''), groupSummaryText(group)]))
   const documents = []
   for (const group of publicSearchMetadata?.groups || []) {
@@ -76,7 +78,7 @@ export function paperSearchDocuments({ paperId, publicSearchMetadata, paragraphS
     const passage = passageTexts.get(groupId) || ''
     const writingPrompt = group.family === 'application-writing'
     documents.push({
-      groupId, paperId, family: group.family, genre, year: yearOf(paperId), slot: slotOf(groupId),
+      groupId, paperId, family: group.family, genre, year, slot: slotOf(groupId),
       realExam: /^paper-gaokao-/.test(paperId),
       profile,
       phrases: phrases?.phrases || [],
@@ -98,6 +100,8 @@ export function createGroupSearchIndexStore({
   buildSliceMs = GROUP_SEARCH_BUILD_SLICE_MS, rewarmQuietMs = 30_000, now = () => performance.now(),
 }) {
   let cache = null
+  // rewarm 之后旧快照照常答，新快照建好再换（BUB-502 验收 E）：可见性每次请求现查，旧索引不会多给。
+  let stale = false
   let epoch = 0
   let inflight = null
   let warmTimer = null
@@ -119,12 +123,16 @@ export function createGroupSearchIndexStore({
         if (!existsSync(metadataPath)) { stats.papersWithoutMetadata += 1; continue }
         try {
           const summariesPath = path.join(paths.baseDir, 'paragraph-summaries-v1.json')
+          const importMetaPath = path.join(paths.baseDir, 'import-meta.json')
+          let paperYear = null
+          try { paperYear = existsSync(importMetaPath) ? Number(readJson(importMetaPath)?.paper?.year) || null : null } catch { paperYear = null }
           const paperDocuments = paperSearchDocuments({
             paperId: entry.name,
             publicSearchMetadata: readJson(metadataPath),
             paragraphSummaries: existsSync(summariesPath) ? readJson(summariesPath) : null,
             passageTexts: passageTextsOf(paths.baseDir),
             phraseGroups,
+            paperYear,
           })
           stats.papers += 1
           for (const document of paperDocuments) {
@@ -169,13 +177,13 @@ export function createGroupSearchIndexStore({
 
   /** 后台建（启动预热、发布后重建）：在 runWithReader 自己的读者里，替换定时器继承的请求上下文。 */
   function buildInBackground() {
-    if (cache !== null) return Promise.resolve(cache)
+    if (cache !== null && !stale) return Promise.resolve(cache)
     if (!runWithReader) return Promise.resolve(null)
     inflight ??= runWithReader(async () => {
       for (let attempt = 0; ; attempt += 1) {
         const started = epoch
         const snapshot = await buildSliced(() => attempt < 2 && started !== epoch)
-        if (cache !== null) return cache
+        if (cache !== null && !stale) return cache
         if (snapshot === null) continue
         if (started !== epoch) return snapshot
         if (!hasPublicationRequest()) {
@@ -183,28 +191,40 @@ export function createGroupSearchIndexStore({
           return snapshot
         }
         cache = snapshot
+        stale = false
         warn(`[group-search] 已建索引：${snapshot.stats.papers} 卷 ${snapshot.stats.groups} 组，搜法 ${snapshot.stats.groupsWithPhrases} 组，`
           + `用时 ${lastBuild?.ms} ms，最长一片 ${lastBuild?.longestSliceMs} ms`)
         return cache
       }
-    }).finally(() => { inflight = null })
+    }).finally(() => {
+      inflight = null
+      // 建的途中又来了变化（这次没缓存）：旧快照还过期着，再排一次。
+      if (stale) warm({ delayMs: rewarmQuietMs })
+    })
     return inflight
   }
 
+  /** 丢掉快照，下一次请求回 warming（测试和硬重置用）。 */
   function invalidate() {
     epoch += 1
     cache = null
+    stale = false
     if (warmTimer) { clearTimeout(warmTimer); warmTimer = null }
   }
 
-  /** 发布、上传搜法之后：作废，安静 rewarmQuietMs 后在后台重建（连续变化只建一次）。 */
+  /**
+   * 发布、上传搜法之后：旧快照标成过期但继续答，安静 rewarmQuietMs 后在后台重建，建好再换
+   * （连续变化只建一次；软发布批量、逐卷上传搜法时检索不停）。
+   */
   function rewarm() {
-    invalidate()
+    epoch += 1
+    if (cache !== null) stale = true
+    if (warmTimer) { clearTimeout(warmTimer); warmTimer = null }
     warm({ delayMs: rewarmQuietMs })
   }
 
   function warm({ delayMs = 0 } = {}) {
-    if (cache !== null || warmTimer || !runWithReader) return
+    if ((cache !== null && !stale) || warmTimer || !runWithReader) return
     warmTimer = setTimeout(() => {
       warmTimer = null
       buildInBackground().catch(error => warn(`[group-search] 建索引失败：${error?.message || error}`))
@@ -231,7 +251,7 @@ export function createGroupSearchIndexStore({
     return { ...result, hits: result.hits.filter(hit => !groupHidden(hit.groupId)) }
   }
 
-  return { buildInBackground, invalidate, rewarm, warm, search, isWarm: () => cache !== null, lastBuild: () => lastBuild }
+  return { buildInBackground, invalidate, rewarm, warm, search, isWarm: () => cache !== null, isStale: () => stale, lastBuild: () => lastBuild }
 }
 
 // ---------------------------------------------------------------------------

@@ -20,12 +20,23 @@ function relaxedConditionText(hints: ConciergeSearchHints, condition: ConciergeS
   return parsed.family ? FAMILY_LABEL[parsed.family] ?? '' : ''
 }
 
-/** 放宽了条件：「没有「2019 年」的，已放宽这个条件」。共用 Notice 只排一行，手机上也要放得下。 */
+const RELAXED_DIMENSION: Record<ConciergeSearchHints['relaxed'][number], string> = {
+  year: '年份',
+  genre: '体裁',
+  section: '篇位',
+  family: '题型',
+}
+
+/** 放宽了条件（规划线程定的说法）：「没有 2019 年的，下面是其他年份的」。共用 Notice 只排一行。 */
 export function relaxedHintLine(hints: ConciergeSearchHints | undefined): string {
   if (!hints?.relaxed.length) return ''
-  const names = hints.relaxed.map((condition) => relaxedConditionText(hints, condition)).filter(Boolean)
-  if (!names.length) return ''
-  return `没有「${names.join(' ')}」的，已放宽${names.length > 1 ? '这些条件' : '这个条件'}`
+  const dropped = hints.relaxed
+    .map((condition) => ({ name: relaxedConditionText(hints, condition), dimension: RELAXED_DIMENSION[condition] }))
+    .filter((entry) => entry.name)
+  if (!dropped.length) return ''
+  const names = dropped.map((entry) => entry.name).join('、')
+  // 「没有 2019 年的」「没有 C 篇的」：数字、字母开头时和「没有」之间空一格。
+  return `没有${/^[0-9A-Za-z]/.test(names) ? ' ' : ''}${names}的，下面是其他${dropped.map((entry) => entry.dimension).join('、')}的`
 }
 
 /** 查询里提到听力：这里的检索不收听力材料，指去筛选。 */

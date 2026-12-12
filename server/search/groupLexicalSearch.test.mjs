@@ -130,3 +130,19 @@ test('接口返回里只有题组号、分数、命中字段和查询词段，�
   assert.deepEqual(result.hits[0].matchedFields, ['english'])
   assert.deepEqual(Object.keys(index.documents[0]).sort(), ['family', 'genre', 'groupId', 'paperId', 'realExam', 'slot', 'year'])
 })
+
+test('a query segment counts as matched only when all its pieces hit; coverage floor drops one-piece matches', () => {
+  const index = buildLexicalIndex([
+    doc('write', { profile: '提高写作水平的方法' }),
+    doc('listen', { profile: '提高听力水平的方法' }),
+    doc('other', { profile: '学校里的方法课' }),
+    ...Array.from({ length: 12 }, (_, i) => doc(`filler-${i}`, { profile: `海洋动物第${i}种` })),
+  ])
+  const result = searchLexicalIndex(index, '提高听力 方法')
+  const byId = Object.fromEntries(result.hits.map(hit => [hit.groupId, hit.matchedSegments]))
+  assert.deepEqual(byId.listen, ['提高听力', '方法'])
+  assert.ok(byId.write, 'the 提高写作 passage is still a hit')
+  assert.deepEqual(byId.write, ['方法'], '提高 alone does not make 提高听力 matched')
+  const strict = searchLexicalIndex(index, '提高听力 方法', { minCoverage: 0.6 })
+  assert.deepEqual(strict.hits.map(hit => hit.groupId), ['listen'])
+})
