@@ -4,7 +4,7 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
-import { X } from '../../icons'
+import { Button } from '../../shared-ui/Button'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { notebookErrorCopy, readMistakeMaterial, readMistakes, type MistakeGroup, type MistakeItem, type ReadyEntry, type SharedNotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
@@ -170,18 +170,25 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
 
   const units = opened?.status === 'ready' ? practiceUnits(opened.entries) : []
   const allItems = data?.groups.flatMap(group => group.items) ?? []
-  const causes = Object.entries(DICTATION_CAUSES)
-    .map(([id, label]) => ({ id: id as DictationCause, label, count: allItems.filter(item => item.cause?.id === id).length }))
-    .filter(item => item.count > 0)
   const mistakesByStem = new Map<string, number>()
   for (const item of allItems) if (item.stemType) mistakesByStem.set(item.stemType.id, (mistakesByStem.get(item.stemType.id) ?? 0) + 1)
   // 重做做对了、这类一道都不剩时，筛选自动失效（不留一张空列表）。
   const activeStem = stem && (mistakesByStem.get(stem.id) ?? 0) > 0 ? stem : null
-  const stemCount = activeStem ? mistakesByStem.get(activeStem.id) ?? 0 : 0
+  const stemItems = activeStem ? allItems.filter(item => item.stemType?.id === activeStem.id) : allItems
+  // 错因的计数跟着设问类型筛选走；这一类里没有的错因不出胶囊，选着的错因没了也就不算（不留空列表）。
+  const causes = Object.entries(DICTATION_CAUSES)
+    .map(([id, label]) => ({ id: id as DictationCause, label, count: stemItems.filter(item => item.cause?.id === id).length }))
+    .filter(item => item.count > 0)
+  const activeCause = cause && causes.some(item => item.id === cause) ? cause : null
   const shownGroups = (data?.groups ?? [])
     .map(group => ({ ...group, items: group.items.filter(item =>
-      (!cause || item.cause?.id === cause) && (!activeStem || item.stemType?.id === activeStem.id)) }))
+      (!activeCause || item.cause?.id === activeCause) && (!activeStem || item.stemType?.id === activeStem.id)) }))
     .filter(group => group.items.length > 0)
+  function clearStem() {
+    setStem(null)
+    // 移除筛选的键随之消失，焦点放回弱点概览的展开键，不掉到页面最上头。
+    queueMicrotask(() => document.querySelector<HTMLElement>('.mistake-skills-toggle')?.focus())
+  }
 
   return <>
       {!userId ? <Notice kind="info">登录后可以看我的错题</Notice>
@@ -205,14 +212,16 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
           const label = allItems.find(item => item.stemType?.id === id)?.stemType?.label
           if (label) setStem({ id, label })
         }} />
-        {activeStem && <div className="mistake-causes" role="group" aria-label="按设问类型看">
-          <ChipToggle pressed onClick={() => setStem(null)} aria-label={`只看${activeStem.label}，再点一下看全部`}>
-            只看{activeStem.label} {stemCount}<X size={14} aria-hidden="true" />
-          </ChipToggle>
+        {/* 已选筛选点了是「移除这个筛选」，是动作，照 DESIGN.md 胶囊一节归 Button（先例：ConciergeDesk 已激活筛选）。 */}
+        {activeStem && <div className="mistake-causes">
+          <Button tone="strong" size="sm" className="mistake-stem-filter" onClick={clearStem}
+            aria-label={`只看${activeStem.label} ${stemItems.length}，移除这个筛选`}>
+            只看{activeStem.label} {stemItems.length}<span aria-hidden="true"> ×</span>
+          </Button>
         </div>}
         {causes.length > 0 && <div className="mistake-causes" role="group" aria-label="按错因看">
-          <ChipToggle pressed={cause === null} onClick={() => setCause(null)}>全部 {data.total}</ChipToggle>
-          {causes.map(item => <ChipToggle key={item.id} pressed={cause === item.id}
+          <ChipToggle pressed={activeCause === null} onClick={() => setCause(null)}>全部 {stemItems.length}</ChipToggle>
+          {causes.map(item => <ChipToggle key={item.id} pressed={activeCause === item.id}
             onClick={() => setCause(value => value === item.id ? null : item.id)}>{item.label} {item.count}</ChipToggle>)}
           <InfoButton question="错因从哪来？" topic="错因">
             <p>题错了以后，在解析里点「听写这句」把证据原句写下来，对照后就知道是哪种错。</p>

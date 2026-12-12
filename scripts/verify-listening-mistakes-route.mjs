@@ -119,12 +119,15 @@ try {
   await toggle.click()
   const labels = await page.locator('.mistake-skills .eqb-skill-bar-label').allInnerTexts()
   assert.deepEqual(labels, ['细节事实', '原因'], 'only types seen ≥3, weakest first')
+  assert.deepEqual((await page.locator('.mistake-skills .eqb-skill-bar-count').allInnerTexts()).map(text => text.replace(/，/g, '').replace(/\s+/g, ' ').trim()),
+    ['做对 3 / 做过 6', '做对 3 / 做过 4'], 'counts are right = seen - wrong over seen')
   assert.equal(await page.getByRole('button', { name: /这类错题$/ }).count(), 1, 'one next step only')
   await page.getByRole('button', { name: /只看细节事实这类错题/ }).click()
   assert.equal(await page.locator('[data-mistake]').count(), 1, 'filtered to the weakest type')
   assert.equal(await page.getByRole('heading', { name: /其他 · 1 道/ }).count(), 0)
-  await page.getByRole('button', { name: /只看细节事实，再点一下看全部/ }).click()
+  await page.getByRole('button', { name: '只看细节事实 2，移除这个筛选' }).click()
   assert.equal(await page.locator('[data-mistake]').count(), 2, 'clearing the filter shows all again')
+  assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('mistake-skills-toggle')), true, 'focus returns to the overview')
   await page.goto(`${origin}/?view=mistakes`)
   await page.locator('.mistake-skills-toggle[aria-expanded="true"]').waitFor()
 

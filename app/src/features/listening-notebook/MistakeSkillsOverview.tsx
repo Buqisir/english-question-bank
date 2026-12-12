@@ -56,7 +56,7 @@ export function MistakeSkillsOverview({ mistakesByStem, onOnly }: {
     <div className="mistake-skills-head">
       <h2 id={headingId}>按设问类型看</h2>
       <InfoButton question="怎么算的？" topic="按设问类型看">
-        <p>每道题只看你最近一次在网站上核对的作答，近期的作答分量更重。做过不满 {SKILLS_MIN_SEEN} 道的类型先不列，排在前面的是最近错得多的。</p>
+        <p>按你每次在网站上核对的作答算，同一道题重做也算一次。最近的作答分量更重，排在前面的是最近错得多的。做过不满 {SKILLS_MIN_SEEN} 次的类型先不列。</p>
       </InfoButton>
       <Button tone="subtle" size="sm" className="mistake-skills-toggle" data-open={open ? 'true' : 'false'}
         aria-expanded={open} aria-controls={bodyId} icon={<ChevronDown size={16} />}

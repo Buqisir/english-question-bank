@@ -804,6 +804,12 @@
   transform: rotate(180deg);
 }
 
-.mistake-causes .eqb-chip svg {
-  margin-inline-start: var(--eqb-space-1);
+
+/* 「只看某类」已选筛选：Button 一直垫已选底，照 ConciergeDesk 已激活筛选（App.css .concierge-active-filter-chip）。 */
+.eqb-button.mistake-stem-filter {
+  background: var(--eqb-color-state-selected);
+}
+
+.eqb-button.mistake-stem-filter[data-tone]:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--eqb-color-state-selected-hover);
 }
