@@ -18,7 +18,7 @@ export { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from 
 //   forbidMainThreadOtterWrites, so in the server it fails at its first write).
 // Rollback switch: QUESTION_BANK_OTTER_INDEX_ENABLED=0 stops every write (reads keep the file as it is).
 const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats', 'listEntryOccurrences',
-  'sampleSenseOccurrences', 'listEntryPassages', 'frequencyBoard', 'listsReady']
+  'pageSenseOccurrences', 'senseOccurrencesById', 'listEntryPassages', 'frequencyBoard', 'listsReady']
 const RESTART_DELAYS_MS = [1000, 5000, 30_000, 30_000, 30_000]
 // A worker that stays up this long has recovered: its crash count starts over.
 const HEALTHY_AFTER_MS = 5 * 60_000

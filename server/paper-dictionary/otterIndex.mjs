@@ -1072,24 +1072,32 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { total, facets, items, nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null }
   }
 
-  // 一个义项的几条例句候选（词条页补例句，BUB-479）。只走 (sense_id, entry_id) 索引（occurrence_pending）、最多读 5×scan 行，
-  // 不算分面、不数总数，高频词冷盘也只读这个义项的前几十行；排序（正文优先、真题优先、新的优先）在这几十行里做。
-  // 可见性、答案隔离、同文去重和 listEntryOccurrences 同口径；判义有歧义的行不要。
-  function sampleSenseOccurrences(entryId, senseId, { viewer, scan = 40, limit = 4 } = {}) {
-    if (!listsReady()) return { pending: true, items: [] }
-    if (typeof senseId !== 'string' || !senseId) return { pending: false, items: [] }
-    // 先在义项索引上最多取 RAW 行（不管可见性），再在这些行里过滤：某个义项大多是看不到的行时也不会扫完全部。
-    const size = Math.max(1, Math.min(200, Number(scan) || 40))
-    const rows = q(`SELECT o.id, o.role, p.tier, p.year FROM
-        (SELECT id FROM occurrence WHERE sense_id = ? AND entry_id = ? LIMIT ?) AS pick
-        JOIN occurrence o ON o.id = pick.id
+  // 一个义项的例句候选，分页（词条页补例句，BUB-479）。按 (sense_id, entry_id) 索引以 id 递增翻页，每页最多读 page 行，
+  // 在这一页里按可见性、答案隔离、同文去重、非歧义筛（和 listEntryOccurrences 同口径），只回轻量的行（id、role、tier、year）；
+  // 调用方页与页之间让出，凑够了就停。不算分面、不数总数。after 是上一页最后读到的 id，done 表示这个义项读完了。
+  function pageSenseOccurrences(entryId, senseId, { viewer, after = 0, page = 200 } = {}) {
+    if (!listsReady()) return { pending: true, rows: [], after, done: true }
+    if (typeof senseId !== 'string' || !senseId) return { pending: false, rows: [], after, done: true }
+    const size = Math.max(1, Math.min(1000, Number(page) || 200))
+    const ids = q('SELECT id FROM occurrence WHERE sense_id = ? AND entry_id = ? AND id > ? ORDER BY id LIMIT ?')
+      .all(senseId, entryId, Number(after) || 0, size).map(row => row.id)
+    if (!ids.length) return { pending: false, rows: [], after, done: true }
+    const rows = q(`SELECT o.id, o.role, p.tier, p.year FROM occurrence o
         JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
-      WHERE o.ambiguous = 0 AND ${visibleSql(viewer)} AND ${answerSql(viewer)} AND ${repSql(viewer)} LIMIT ?`)
-      .all(senseId, entryId, size * 5, size)
-    rows.sort((a, b) => (a.role !== 'passage') - (b.role !== 'passage')
-      || (a.tier !== 'gaokao') - (b.tier !== 'gaokao') || (b.year ?? 0) - (a.year ?? 0) || a.id - b.id)
-    const ids = rows.slice(0, Math.max(1, Math.min(20, Number(limit) || 4))).map(row => row.id)
-    return { pending: false, items: inOrder(ids, rowsById(ids)).map(row => withSentence(row, viewer)) }
+      WHERE o.id IN (SELECT value FROM json_each(?)) AND o.ambiguous = 0
+        AND ${visibleSql(viewer)} AND ${answerSql(viewer)} AND ${repSql(viewer)}`).all(JSON.stringify(ids))
+    return { pending: false, rows, after: ids.at(-1), done: ids.length < size }
+  }
+
+  // 补例句：把挑中的几行读成带句子的行。可见性、答案隔离再核一遍（不信任调用方给的 id）。
+  function senseOccurrencesById(ids, { viewer } = {}) {
+    const wanted = (Array.isArray(ids) ? ids : []).filter(Number.isInteger).slice(0, 20)
+    if (!wanted.length) return []
+    const allowed = new Set(q(`SELECT o.id FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+      WHERE o.id IN (SELECT value FROM json_each(?)) AND o.ambiguous = 0 AND ${visibleSql(viewer)} AND ${answerSql(viewer)}`)
+      .all(JSON.stringify(wanted)).map(row => row.id))
+    const kept = wanted.filter(id => allowed.has(id))
+    return inOrder(kept, rowsById(kept)).map(row => withSentence(row, viewer))
   }
 
   // One row per question group, counted in SQL; snippets and alsoIn only for the groups returned.
@@ -1233,7 +1241,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
     indexesBuilt() { listsReadyCache = null },
-    listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, sampleSenseOccurrences, listEntryPassages, frequencyBoard,
+    listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, pageSenseOccurrences, senseOccurrencesById, listEntryPassages, frequencyBoard,
     close() { db.close() },
   }
 }
@@ -1322,7 +1330,8 @@ export function emptyOtterIndex(reason) {
     listPaperOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
     listEntryOccurrences: () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null }),
     listEntryPassages: () => ({ total: 0, items: [] }),
-    sampleSenseOccurrences: () => ({ pending: true, items: [] }),
+    pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
+    senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),
     indexedPapers: () => new Map(),
     listsReady: () => false, pendingIndexes: () => [],

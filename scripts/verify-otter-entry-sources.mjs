@@ -52,15 +52,18 @@ const row = (over = {}) => ({
   sentenceText: sentence, ambiguous: false, ...over,
 })
 const calls = []
+const fakeRows = {
+  'w:sight#s5': [row({ id: 1, ambiguous: true }), row({ id: 2, paperId: 'p-missing' }), row({ id: 3 })],
+  'w:sight#s6': [row({ id: 4, sentenceText: 'Sighted.', start: 0, end: 7 })],
+}
 const index = {
   ready: true,
   listsReady: () => true,
-  sampleSenseOccurrences(entryId, senseId, options) {
+  pageSenseOccurrences(entryId, senseId, options) {
     calls.push({ entryId, senseId, ...options })
-    if (senseId === 'w:sight#s5') return { items: [row({ ambiguous: true }), row({ paperId: 'p-missing' }), row()] }
-    if (senseId === 'w:sight#s6') return { items: [row({ sentenceText: 'Sighted.', start: 0, end: 7 })] }
-    return { items: [] }
+    return { rows: (fakeRows[senseId] ?? []).map(({ id }) => ({ id, role: 'passage', tier: 'gaokao', year: 2024 })), after: 99, done: true }
   },
+  senseOccurrencesById: ids => Object.values(fakeRows).flat().filter(item => ids.includes(item.id)),
 }
 const open = id => (id === 'p-missing' ? 'closed' : 'open')
 const result = await fillSenseExamples({ index, entryId: 'w:sight', senseIds: ['w:sight#s5', 'w:sight#s6', 'w:sight#s5'], viewer: { staff: false }, access: open })
@@ -70,7 +73,7 @@ check('fills a sense from a non-ambiguous row of an open paper, offsets index th
   && filled.source.linkable === true && filled.source.locator.sentence === 2 && filled.source.label.endsWith('阅读 B'),
   JSON.stringify(filled))
 check('too-short sentences (bare option words) are not used', !result.examples['w:sight#s6'])
-check('reads without answers, one query per sense', calls[0].viewer.answers === false && calls.length === 2)
+check('reads without answers, one page per sense when the sense is read out', calls[0].viewer.answers === false && calls.length === 2)
 check('duplicate sense ids are asked once', calls.filter(call => call.senseId === 'w:sight#s5').length === 1)
 calls.length = 0
 await fillSenseExamples({ index, entryId: 'w:x', senseIds: Array.from({ length: 9 }, (_, n) => `w:x#s${n}`), viewer: {}, access: open })
@@ -82,12 +85,12 @@ check('lists not ready: pending',
 // 让出：两个义项之间事件循环能跑别的请求。
 let ticks = 0
 const timer = setInterval(() => { ticks += 1 }, 0)
-const slow = { ...index, sampleSenseOccurrences: (...args) => { const until = Date.now() + 5; while (Date.now() < until) { /* busy */ } return index.sampleSenseOccurrences(...args) } }
+const slow = { ...index, pageSenseOccurrences: (...args) => { const until = Date.now() + 5; while (Date.now() < until) { /* busy */ } return index.pageSenseOccurrences(...args) } }
 await fillSenseExamples({ index: slow, entryId: 'w:x', senseIds: ['w:x#s1', 'w:x#s2', 'w:x#s3'], viewer: {}, access: open })
 clearInterval(timer)
 check('yields to the event loop between senses', ticks >= 1, `ticks ${ticks}`)
 
-// 3. 真实 otter 索引：sampleSenseOccurrences 的可见性、答案隔离、歧义、同文去重、正文优先
+// 3. 真实 otter 索引：pageSenseOccurrences / senseOccurrencesById 的可见性、答案隔离、歧义、同文去重、正文优先
 const dir = mkdtempSync(path.join(tmpdir(), 'otter-entry-sources-'))
 try {
   const real = openOtterIndex({ filePath: path.join(dir, 'otter.sqlite') })
@@ -112,15 +115,29 @@ try {
   occ.run('p-pub', 'b-ans', 'group:p-pub:reading-b', 'w:sight#s5', 'answer', 0, 1)
   occ.run('p-soft', 'b-text', 'group:p-soft:reading-b', 'w:sight#s5', 'passage', 0, 1)
   occ.run('p-pub', 'b-text', 'group:p-pub:reading-b', 'w:sight#s6', 'passage', 0, 0)
-  const member = real.sampleSenseOccurrences('w:sight', 'w:sight#s5', { viewer: { staff: false, answers: false } })
-  check('real index: member sees public, non-answer, non-ambiguous rows; passage first, newer first',
-    !member.pending && member.items.map(item => `${item.paperId}:${item.role}`).join() === 'p-old:passage,p-pub:option'
-    && member.items[0].sentenceText === sentence && member.items[0].start === 65, JSON.stringify(member.items.map(i => [i.paperId, i.role, i.sentenceText])))
-  const staff = real.sampleSenseOccurrences('w:sight', 'w:sight#s5', { viewer: { staff: true, answers: false } })
-  check('real index: staff also sees soft-published rows, gaokao before mock',
-    staff.items.map(item => `${item.paperId}:${item.role}`).join() === 'p-old:passage,p-soft:passage,p-pub:option', JSON.stringify(staff.items.map(i => i.paperId)))
-  check('real index: rows de-duplicated away for the audience are skipped',
-    real.sampleSenseOccurrences('w:sight', 'w:sight#s6', { viewer: { staff: false } }).items.length === 0)
+  const page = (senseId, viewer) => real.pageSenseOccurrences('w:sight', senseId, { viewer, page: 200 })
+  const member = page('w:sight#s5', { staff: false, answers: false })
+  check('real index: member page keeps public, non-answer, non-ambiguous rows',
+    !member.pending && member.done && member.rows.map(r => r.role).sort().join() === 'option,passage', JSON.stringify(member))
+  const staff = page('w:sight#s5', { staff: true, answers: false })
+  check('real index: staff page also keeps soft-published rows', staff.rows.length === 3, JSON.stringify(staff))
+  check('real index: rows de-duplicated away for the audience are skipped', page('w:sight#s6', { staff: false }).rows.length === 0)
+  const read = real.senseOccurrencesById(staff.rows.map(r => r.id), { viewer: { staff: false, answers: false } })
+  check('real index: reading rows by id re-checks visibility', read.length === 2 && read.every(item => item.paperId !== 'p-soft')
+    && read.find(item => item.role === 'passage').sentenceText === sentence, JSON.stringify(read.map(i => [i.paperId, i.role])))
+  // 翻页不漏：前 300 行学生看不到（软发布卷），第 301 行起才有公开真题。
+  for (let n = 0; n < 300; n += 1) occ.run('p-soft', 'b-text', 'group:p-soft:reading-b', 'w:sight#s7', 'passage', 0, 1)
+  occ.run('p-old', 'b-text', 'group:p-old:reading-b', 'w:sight#s7', 'passage', 0, 1)
+  // 真题优先不止在第一页：前 200 行是模拟卷（员工可见），后面才有真题。
+  add.run('p-mock', 'public', 'mock', 2026, '2026 模拟', '2026 模拟')
+  block.run('p-mock', 'b-text', 'group:p-mock:reading-b', 'paragraph', 'block:p-mock:reading-b:3', text)
+  for (let n = 0; n < 200; n += 1) occ.run('p-mock', 'b-text', 'group:p-mock:reading-b', 'w:sight#s8', 'passage', 0, 1)
+  occ.run('p-pub', 'b-text', 'group:p-pub:reading-b', 'w:sight#s8', 'passage', 0, 1)
+  const deep = await fillSenseExamples({ index: real, entryId: 'w:sight', senseIds: ['w:sight#s7', 'w:sight#s8'], viewer: { staff: false }, access: () => 'open' })
+  check('real index: visible gaokao row after 300 invisible rows is still found for a student',
+    deep.examples['w:sight#s7']?.source.paperId === 'p-old', JSON.stringify(deep.examples['w:sight#s7']))
+  check('real index: gaokao row after 200 mock rows wins over the mock rows',
+    deep.examples['w:sight#s8']?.source.paperId === 'p-pub', JSON.stringify(deep.examples['w:sight#s8']))
   const filledReal = await fillSenseExamples({ index: real, entryId: 'w:sight', senseIds: ['w:sight#s5'], viewer: { staff: false }, access: () => 'open' })
   const ex = filledReal.examples['w:sight#s5']
   check('real index: filled example bolds the word in the sentence', ex && [...ex.text].slice(...ex.highlightRanges[0]).join('') === 'sighted'
