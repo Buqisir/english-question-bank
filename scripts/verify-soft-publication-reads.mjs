@@ -223,7 +223,28 @@ try {
     return text
   }
   let lastMeasurement
+  // The server starts background bank readers (the similar-vector warm-up 2 s after
+  // listening). A measured request yields while it waits (BUB-503 canonical worker),
+  // so measure only once the bank has been quiet for three seconds.
+  async function waitForQuietBank() {
+    const deadline = Date.now() + 30_000
+    writeFileSync(metricMarker, 'quiet')
+    try {
+      let quiet = 0
+      while (Date.now() < deadline) {
+        writeFileSync(metricFile, '')
+        await new Promise(resolve => setTimeout(resolve, 500))
+        quiet = readFileSync(metricFile, 'utf8').includes('"bank"') ? 0 : quiet + 1
+        // Three seconds without a bank read also covers the warm-up timer after startup.
+        if (quiet >= 6) return
+      }
+      throw new Error('bank never went quiet before the measured request')
+    } finally {
+      rmSync(metricMarker, { force: true })
+    }
+  }
   async function measure(label, action) {
+    await waitForQuietBank()
     writeFileSync(metricFile, '')
     writeFileSync(metricMarker, label)
     try {

@@ -1,12 +1,15 @@
 import { publicationNotFound, requireReadablePublication } from './visibility.mjs'
 import { consumerContractRefs, resolveConsumerContract } from '../../shared/paper-canonical/consumers.mjs'
 import {
+  admitValidatedConsumption,
+  canonicalValidationCacheState,
   createCanonicalValidationCache,
   createFileSystemCanonicalPublicationStore,
   loadPaperForConsumptionSync,
   loadPublicationPlaybackBindingSync,
 } from './publication.mjs'
 import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
+import { runCanonicalValidationWorker } from './runCanonicalValidationWorker.mjs'
 import {
   selectedFamilyContractIdForGroup,
   selectConsumerGroupMode,
@@ -32,6 +35,31 @@ const validationCache = createCanonicalValidationCache({ maxEntries: 32 })
 
 export function canonicalValidationCacheStats() {
   return validationCache.stats()
+}
+
+/**
+ * BUB-503: runs a planPrepare() job in the validation worker and admits its
+ * result into this process's validation cache. Never throws; the following
+ * synchronous load() hits the cache, or validates in full if nothing was admitted.
+ */
+export async function completeCanonicalPrepare(plan, { runWorker = runCanonicalValidationWorker } = {}) {
+  if (!plan) return 'skipped'
+  const waited = performance.now()
+  const result = await runWorker(plan.key, plan.job)
+  recordServerPhase('canonical_worker', performance.now() - waited)
+  if (!result) return 'fallback'
+  if (result.key !== plan.cacheKey) return 'stale'
+  const started = performance.now()
+  try {
+    const admitted = admitValidatedConsumption(validationCache,
+      createFileSystemCanonicalPublicationStore({ rootDir: plan.job.rootDir, db: null }),
+      { ...result, ref: plan.ref })
+    return admitted ? 'admitted' : 'stale'
+  } catch {
+    return 'fallback'
+  } finally {
+    recordServerPhase('canonical_admit', performance.now() - started)
+  }
 }
 
 function freezeTree(value) {
@@ -211,6 +239,26 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
     return result
   }
 
+  // BUB-503: the synchronous half of an off-thread cold validation. Same id
+  // checks and visibility gate as load(): a reader who may not open the paper
+  // never starts a validation. Returns null when load() would hit the cache or
+  // there is nothing to prepare; errors are left for load() to report.
+  function planPrepare({ paperId, consumerId, version = null }, { includeSource = false } = {}) {
+    if (typeof paperId !== 'string' || !SAFE_PAPER_ID.test(paperId) || paperId === '.' || paperId === '..') return null
+    if (!consumerContractRefs[consumerId]) return null
+    const row = requireReadablePublication(paperId, version)
+    if (row?.visibility === 'staff') version = row.version_name
+    const request = { paperId, consumerId, ...(version ? { version } : {}) }
+    const state = canonicalValidationCacheState(request, store, validationCache, { requireSource: includeSource })
+    if (!state || state.cached) return null
+    return {
+      key: `${state.key}\n${includeSource ? 'source' : 'plain'}`,
+      ref: state.ref,
+      cacheKey: state.key,
+      job: { rootDir, request, refs: state.refs, includeSource },
+    }
+  }
+
   // BUB-481: playback bytes only. Same id checks, visibility gate and digest binding
   // to the readable row as load(), without validating the whole publication.
   function loadPlaybackBinding({ paperId, version = null }) {
@@ -282,5 +330,5 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
     return composeConsumptions({ candidates, consumptionsByPaperId })
   }
 
-  return Object.freeze({ load, loadPlaybackBinding, resolveForItems })
+  return Object.freeze({ load, loadPlaybackBinding, planPrepare, resolveForItems })
 }

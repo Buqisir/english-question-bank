@@ -26,6 +26,14 @@ function requestError(status, code, message) {
   return Object.assign(new Error(message), { status, code })
 }
 
+// BUB-503: a cold paper is validated off the serving thread before the
+// synchronous workset read, which then hits the canonical validation cache.
+function preparedWorkset(context, target, action) {
+  return context.withPreparedCanonicalConsumption
+    ? context.withPreparedCanonicalConsumption(target, action, { includeScreenSource: true })
+    : action()
+}
+
 function readTarget(searchParams) {
   const paperId = searchParams.get('paperId')
   const version = searchParams.get('version')
@@ -181,7 +189,7 @@ function paperSliceRoute() {
       const target = readTarget(url.searchParams)
       const groupIds = readSliceGroupIds(url.searchParams.getAll('groupId'))
       const actorScope = { authMode, userId: session?.userId ?? null, role: session?.role ?? null, accountKind: session?.accountKind ?? null }
-      const payload = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
+      const payload = await preparedWorkset(context, target, () => context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
         const { paperId } = target
         const asset = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
         const read = file => readCommittedAssetJson(paperAssetsDir, paperId, publication, file, { preferLatest: false })
@@ -193,7 +201,7 @@ function paperSliceRoute() {
           assetBase: `/paper-assets/${paperId}/versions/${publication.version_name}`,
           legacyAnalysis: legacyAnalysis(slice.consumption, file => read(`analyses/${file}`)),
           figures: slice.figures, slice: { groupIds: slice.groupIds } }
-      }, { includeScreenSource: true })
+      }, { includeScreenSource: true }))
       if (!response.destroyed) await sendPaperBrowseOpen(input, payload)
     } catch (error) {
       sendRouteError(context, response, error)
@@ -242,7 +250,7 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
           legacyAnalysis: legacy, figures: [], groupCards: [], pdfInventory, productReview })
       }
 
-      const { payload, inventory } = context.withReadablePaperGroupWorkset(target, ({ db, workset, consumption, publication, screenSource }) => {
+      const { payload, inventory } = await preparedWorkset(context, target, () => context.withReadablePaperGroupWorkset(target, ({ db, workset, consumption, publication, screenSource }) => {
         const asset = timeServerPhase('screen_asset', () => publishedAsset(paperAssetsDir, db, publication, consumption, screenSource))
         const { summary: draftSummary, draftContext } = timeServerPhase('draft',
           () => draftPaperStore.projectCurrentDraftPaper(draftRefs, workset))
@@ -259,7 +267,7 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
             figures: Array.isArray(figures) ? figures : [] },
           inventory: prepareInventory(db, consumption),
         }
-      }, { includeScreenSource: true })
+      }, { includeScreenSource: true }))
       const { consumption } = payload
       if (owner) {
         payload.productReview = ownerReviewSummary(getReviewStore, paperId, {
