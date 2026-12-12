@@ -24,6 +24,7 @@ const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
 const CANONICAL_GROUPS_FILE = 'canonical/canonical-question-groups-v1.json'
 export const GROUP_SEARCH_BUILD_SLICE_MS = 8
 export const GROUP_SEARCH_QUERY_MAX_CHARS = 200
+const MAX_STALE_RETRIES = 3
 
 function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -102,6 +103,8 @@ export function createGroupSearchIndexStore({
   let cache = null
   // rewarm 之后旧快照照常答，新快照建好再换（BUB-502 验收 E）：可见性每次请求现查，旧索引不会多给。
   let stale = false
+  // 过期快照的自动重排最多连续 MAX_STALE_RETRIES 次没缓存上（没有发布读者等），之后等下一次 rewarm。
+  let staleRetries = 0
   let epoch = 0
   let inflight = null
   let warmTimer = null
@@ -187,11 +190,13 @@ export function createGroupSearchIndexStore({
         if (snapshot === null) continue
         if (started !== epoch) return snapshot
         if (!hasPublicationRequest()) {
+          staleRetries += 1
           warn('[group-search] 没有发布记录读者，这次索引不缓存')
           return snapshot
         }
         cache = snapshot
         stale = false
+        staleRetries = 0
         warn(`[group-search] 已建索引：${snapshot.stats.papers} 卷 ${snapshot.stats.groups} 组，搜法 ${snapshot.stats.groupsWithPhrases} 组，`
           + `用时 ${lastBuild?.ms} ms，最长一片 ${lastBuild?.longestSliceMs} ms`)
         return cache
@@ -199,7 +204,7 @@ export function createGroupSearchIndexStore({
     }).finally(() => {
       inflight = null
       // 建的途中又来了变化（这次没缓存）：旧快照还过期着，再排一次。
-      if (stale) warm({ delayMs: rewarmQuietMs })
+      if (stale && staleRetries < MAX_STALE_RETRIES) warm({ delayMs: rewarmQuietMs })
     })
     return inflight
   }
@@ -218,6 +223,7 @@ export function createGroupSearchIndexStore({
    */
   function rewarm() {
     epoch += 1
+    staleRetries = 0
     if (cache !== null) stale = true
     if (warmTimer) { clearTimeout(warmTimer); warmTimer = null }
     warm({ delayMs: rewarmQuietMs })

@@ -263,3 +263,26 @@ test('the server wires the index: rebuild after publish and phrase uploads, warm
   assert.match(api, /\.\.\.createGroupSearchRoutes\(\)/u)
   assert.match(api, /runWithReader: runWithStaffReader \}\)\nconst groupSearchRateLimiter/u)
 })
+
+test('a stale snapshot that cannot be cached (no publication reader) retries at most 3 times, then waits for the next rewarm', async () => {
+  const f = fixture()
+  try {
+    let builds = 0
+    let reader = f.staffReader
+    const runWithReader = action => { builds += 1; return reader(action) }
+    const store = createGroupSearchIndexStore({ paperAssetsDir: f.assets, runWithReader, warn: () => {}, rewarmQuietMs: 5 })
+    await store.buildInBackground()
+    reader = action => action() // 读者给不出发布记录：建出来不缓存
+    builds = 0
+    store.rewarm()
+    await new Promise(resolve => setTimeout(resolve, 300))
+    assert.equal(builds, 3)
+    assert.equal(store.isStale(), true, 'the old snapshot keeps answering')
+    store.rewarm()
+    await new Promise(resolve => setTimeout(resolve, 300))
+    assert.equal(builds, 6, 'a new rewarm starts a new round of 3')
+  } finally {
+    f.cleanup()
+  }
+})
+

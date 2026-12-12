@@ -1032,7 +1032,8 @@ console.log('\n-- BUB-502: server lexical search first, local ranking as the fal
   for (const q of ['青岛一模', '杭州二模', '衡水中学', '济南三模 语法填空', '新高考I卷', '高三上学期期中', '山东', '2025 全国甲卷 阅读']) {
     assert(`paper lookup: ${q}`, isPaperLookupQuery(q, papers))
   }
-  for (const q of ['塑料污染', '人工智能对教育的影响', '关于失败与坚持的文章', 'microplastic', '2019年人工智能的阅读', '提高听力的方法']) {
+  for (const q of ['塑料污染', '人工智能对教育的影响', '关于失败与坚持的文章', 'microplastic', '2019年人工智能的阅读', '提高听力的方法',
+    '高考压力', '高考志愿填报', '问卷调查', '模拟联合国', '全国各地的美食', '诊断疾病的新技术', '市场调研']) {
     assert(`content query goes to the server: ${q}`, !isPaperLookupQuery(q, papers))
   }
 
