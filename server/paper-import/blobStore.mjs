@@ -64,6 +64,40 @@ function checkLocalFile(filePath, file) {
   } finally { if (fd !== undefined) closeSync(fd) }
 }
 
+// BUB-492: the same check without holding the event loop (POST revisions hashed 40–70 MB of reused MP3/PDF
+// blobs with readSync on the main thread, 0.5–0.8 s per upload on prod). Hashing now yields, so the file may
+// change meanwhile: after the hash the open descriptor and the path must still name the same unchanged file
+// (dev, inode, size, mtime), or the check fails.
+const sameFileState = (a, b) => a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeMs === b.mtimeMs
+async function checkLocalFileAsync(filePath, file, { afterHash } = {}) {
+  checkDescriptor(file)
+  let handle
+  try {
+    handle = await openFile(filePath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+    const stat = await handle.stat()
+    if (!stat.isFile() || stat.size !== file.byteLength) return false
+    const hash = createHash('sha256')
+    const buffer = Buffer.allocUnsafe(256 * 1024)
+    let size = 0
+    for (;;) {
+      const { bytesRead } = await handle.read(buffer, 0, buffer.length, null)
+      if (bytesRead === 0) break
+      size += bytesRead
+      if (size > file.byteLength) return false
+      hash.update(buffer.subarray(0, bytesRead))
+    }
+    if (size !== file.byteLength || `sha256:${hash.digest('hex')}` !== file.sha256) return false
+    await afterHash?.()
+    const [after, atPath] = [await handle.stat(), await lstat(filePath)]
+    // ctime too here (utimes can put an old mtime back); not after linking, which itself changes ctime.
+    const unchanged = other => sameFileState(stat, other) && other.ctimeMs === stat.ctimeMs
+    return unchanged(after) && unchanged(atPath) ? stat : false
+  } catch (error) {
+    if (['ENOENT', 'ELOOP'].includes(error.code)) return false
+    throw error
+  } finally { await handle?.close() }
+}
+
 // B1 (health check 2026-12-09): playback is served by byte range from disk or
 // R2 instead of reading the whole blob into memory and re-hashing it on every
 // request (each Range and HEAD did). Integrity is still proven by a full
@@ -314,6 +348,29 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
       try { unlinkSync(temporary) } catch (error) { if (error.code !== 'ENOENT') throw error }
     }
   }
+  // BUB-492: async twin of reuseLocalFile for the main thread (the sealing worker keeps the sync one).
+  async function reuseLocalFileAsync(destination, file, { afterHash } = {}) {
+    assertPaperStorageMounted([rootDir, path.dirname(destination)], storageEnv)
+    const source = path.join(rootDir, key(file))
+    const verified = await checkLocalFileAsync(source, file, { afterHash })
+    if (!verified) return false
+    const sameInode = candidate => candidate.isFile() && sameFileState(candidate, verified)
+    await mkdir(path.dirname(destination), { recursive: true })
+    const temporary = `${destination}.reuse-${randomUUID()}`
+    try {
+      // Linking pins the verified inode; anything swapped in since the hash fails sameInode.
+      await link(source, temporary)
+      if (!sameInode(await lstat(temporary))) return false
+      try { await link(temporary, destination) } catch (error) {
+        if (error.code !== 'EEXIST') throw error
+      }
+      const installed = await lstat(destination)
+      if (!installed.isFile()) return false
+      return sameInode(installed) || Boolean(await checkLocalFileAsync(destination, file))
+    } finally {
+      try { await unlink(temporary) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    }
+  }
   // Presence and length only, no bytes read (readiness probe, health check O2).
   async function has(file, { signal } = {}) {
     const name = key(file)
@@ -336,7 +393,7 @@ export function createBlobStore({ backend = 'local', rootDir, bucket, endpoint, 
       throw error
     }
   }
-  return { identity, get, has, put, rangeSource, ...(!s3 ? { adoptLocalFile, reuseLocalFile } : {}) }
+  return { identity, get, has, put, rangeSource, ...(!s3 ? { adoptLocalFile, reuseLocalFile, reuseLocalFileAsync } : {}) }
 }
 
 export function configuredBlobStore(env = process.env) {

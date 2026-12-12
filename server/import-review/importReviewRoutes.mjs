@@ -930,7 +930,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
-    context.sendJson(response, 200, store.addIssueMessage(
+    context.sendJson(response, 200, await store.addIssueMessageAsync(
       decodeURIComponent(match[1]),
       match[2],
       input,
@@ -1206,7 +1206,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
     if (input.surface === 'paper'
       && !requireSameOrigin(request, response, context, trustedPublicOrigin, 'owner-review')) return
-    context.sendJson(response, 201, store.createIssue(
+    context.sendJson(response, 201, await store.createIssueAsync(
       decodeURIComponent(match[1]),
       input,
       context.session.username,
@@ -1221,7 +1221,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireOwner(response, context)) return
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
-    context.sendJson(response, 200, store.addIssueMessage(
+    context.sendJson(response, 200, await store.addIssueMessageAsync(
       decodeURIComponent(match[1]),
       match[2],
       input,
@@ -1240,7 +1240,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
     if (input.revisionId !== undefined
       && !requireSameOrigin(request, response, context, trustedPublicOrigin, 'owner-review')) return
-    context.sendJson(response, 200, store.updateIssue(
+    context.sendJson(response, 200, await store.updateIssueAsync(
       decodeURIComponent(match[1]),
       match[2],
       input,

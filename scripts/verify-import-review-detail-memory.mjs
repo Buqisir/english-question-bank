@@ -99,10 +99,16 @@ try {
   const store = createImportReviewStore({ dbPath, filesRoot, rendererBuildId })
   await store.ready()
   // Production renderer, so print HTML is built in the worker.
-  const routes = createImportReviewRoutes({ getStore: () => store, buildPrintHtml })
+  let routeStore = null
+  const routes = createImportReviewRoutes({ getStore: () => routeStore ?? store, buildPrintHtml })
   server = createServer(async (request, response) => {
     const context = {
       session: { role: 'owner', accountKind: 'human', username: 'synthetic-owner' },
+      async readJsonBody(source) {
+        const chunks = []
+        for await (const chunk of source) chunks.push(chunk)
+        return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+      },
       sendJson(target, status, body) {
         target.writeHead(status, { 'content-type': 'application/json' })
         target.end(JSON.stringify(body))
@@ -238,6 +244,60 @@ try {
     // The sync view-reuse path keeps the same gate.
     assert.throws(() => store.paperDetail(ids[1]), { code: 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH' })
   } finally { writeFileSync(victim, original) }
+
+  // BUB-492: issue create/update/message answers. On a cold store (as after a restart) the sync detail
+  // rebuilt the whole projection on the main thread (5.6 s on prod for one PATCH); the routes now answer
+  // with the worker-built detail, which still carries every change just written.
+  routeStore = createImportReviewStore({ dbPath, filesRoot, rendererBuildId })
+  await routeStore.ready()
+  const issuePaper = ids[2]
+  const issueRevision = routeStore.paperDetail(issuePaper, { includeProjection: false }).latestRevisionId
+  const send = async (method, url, body) => {
+    const response = await fetch(`${base}${url}`, { method, headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body) })
+    const text = await response.text()
+    return { status: response.status, body: JSON.parse(text) }
+  }
+  const issueCpu = mainThreadCpu()
+  const created = []
+  for (const message of ['First synthetic problem.', 'Second synthetic problem.']) {
+    const answer = await send('POST', `/api/import-reviews/papers/${issuePaper}/issues`,
+      { revisionId: issueRevision, surface: 'screen', pageNumber: 1, message })
+    assert.equal(answer.status, 201, JSON.stringify(answer.body).slice(0, 300))
+    created.push(answer.body.issues.find(issue => issue.message === message || issue.messages?.[0]?.message === message
+      || !created.some(known => known.id === issue.id)))
+  }
+  assert.equal(new Set(created.map(issue => issue.id)).size, 2)
+  const firstPatch = await send('PATCH', `/api/import-reviews/papers/${issuePaper}/issues/${created[0].id}`, { action: 'dismiss' })
+  assert.equal(firstPatch.status, 200)
+  const secondPatch = await send('PATCH', `/api/import-reviews/papers/${issuePaper}/issues/${created[1].id}`, { action: 'dismiss' })
+  assert.equal(secondPatch.status, 200)
+  const stateOf = (detail, id) => detail.issues.find(issue => issue.id === id)?.state
+  assert.equal(stateOf(secondPatch.body, created[0].id), 'dismissed', 'the second answer keeps the first change')
+  assert.equal(stateOf(secondPatch.body, created[1].id), 'dismissed', 'the second answer carries its own change')
+  const message = await send('POST', `/api/import-reviews/papers/${issuePaper}/issues/${created[0].id}/messages`,
+    { message: 'Synthetic follow-up.' })
+  assert.equal(message.status, 200)
+  assert.ok(message.body.issueMessages.some(entry => entry.message === 'Synthetic follow-up.'))
+  assert.equal(routeStore.cacheStats().projections, 0, 'issue answers build no full projection in the main process')
+  assert.equal(JSON.stringify(secondPatch.body.visibleStructure), JSON.stringify(oldStore.paperDetail(issuePaper).visibleStructure),
+    'the worker-built answer has the same projection fields as the sync detail')
+  // A committed write never turns into an error the client would retry: when the detail worker is slower than
+  // the wait (here 0 ms), the answer comes from the database rows (plus any view already built), flagged.
+  routeStore = createImportReviewStore({ dbPath, filesRoot, rendererBuildId, detailAfterWriteWaitMs: 0 })
+  await routeStore.ready()
+  const before = routeStore.paperDetail(ids[3], { includeProjection: false }).issues.length
+  const quick = await send('POST', `/api/import-reviews/papers/${ids[3]}/issues`,
+    { revisionId: routeStore.paperDetail(ids[3], { includeProjection: false }).latestRevisionId, surface: 'screen',
+      pageNumber: 1, message: 'Answered before the worker.' })
+  assert.equal(quick.status, 201)
+  assert.equal(quick.body.detailPending, true)
+  assert.equal(quick.body.issues.length, before + 1, 'the answer carries the new issue')
+  assert.equal(routeStore.paperDetail(ids[3], { includeProjection: false }).issues.length, before + 1, 'written once')
+  assert.equal(routeStore.cacheStats().projections, 0, 'the fallback builds no projection either')
+  const missing = await send('PATCH', `/api/import-reviews/papers/${ids[3]}/issues/issue-missing`, { action: 'dismiss' })
+  assert.equal(missing.status, 404, 'a failed write still answers its own error')
+  console.log(`issue answers on a cold store: ${(mainThreadCpu() - issueCpu).toFixed(0)} ms main-thread CPU for 5 requests`)
   console.log('PASS import review detail: same body, bounded caches, off-loop projection, 503 back-pressure')
 } finally {
   server?.close()

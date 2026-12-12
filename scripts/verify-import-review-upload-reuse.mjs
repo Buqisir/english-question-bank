@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import './lib/reviewTestLockRoot.mjs'
 import { reconcileRevision } from './import-pipeline/lib-review-upload.mjs'
 import {
-  chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync,
-  symlinkSync, unlinkSync, writeFileSync,
+  chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync,
+  symlinkSync, unlinkSync, utimesSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -176,6 +176,35 @@ try {
     crypto.createHash = originalCreateHash
     syncBuiltinESMExports()
   }
+
+  // BUB-492: the async reuse the upload route now uses hashes without holding the event loop, so the blob
+  // may change while it hashes. A file swapped in, or rewritten in place, after the hash and before the
+  // link must fall back to upload rather than be linked under the verified digest.
+  const blobFile = path.join(root, 'blobs/eqb-blobs/v1/sha256', file.sha256.slice(7))
+  assert(await blob.reuseLocalFileAsync(path.join(root, 'async/plain.mp3'), file), 'async reuse links a valid blob')
+  assert.equal(statSync(path.join(root, 'async/plain.mp3')).ino, statSync(blobFile).ino)
+  const original = readFileSync(blobFile)
+  const swap = async () => {
+    const replacement = `${blobFile}.swap`
+    writeFileSync(replacement, Buffer.alloc(bytes.length, 0x79))
+    renameSync(replacement, blobFile)
+  }
+  assert.equal(await blob.reuseLocalFileAsync(path.join(root, 'async/swapped.mp3'), file, { afterHash: swap }), false,
+    'a blob replaced after its hash is not linked')
+  assert.equal(existsSync(path.join(root, 'async/swapped.mp3')), false)
+  writeFileSync(blobFile, original)
+  const rewrite = async () => {
+    // Rewritten in place, its old mtime put back as far as utimes allows (ctime is checked too).
+    const { atime, mtime } = statSync(blobFile)
+    writeFileSync(blobFile, Buffer.alloc(bytes.length, 0x7a))
+    utimesSync(blobFile, atime, mtime)
+  }
+  assert.equal(await blob.reuseLocalFileAsync(path.join(root, 'async/rewritten.mp3'), file, { afterHash: rewrite }), false,
+    'a blob rewritten in place after its hash is not linked')
+  assert.equal(existsSync(path.join(root, 'async/rewritten.mp3')), false)
+  rmSync(blobFile)
+  await blob.put(bytes, file.mediaType)
+  assert(await blob.reuseLocalFileAsync(path.join(root, 'async/again.mp3'), file), 'a restored blob links again')
 
   const wrongInput = manifest()
   const wrong = await create(wrongInput, {})

@@ -65,6 +65,8 @@ const LIST_ANALYSIS_FILES = {
 }
 const MAX_BUNDLE_BYTES = 256 * 1024 * 1024
 const MAX_FILES = 200
+// BUB-492: how long an issue write waits for the worker-built detail before answering from the database.
+export const DETAIL_AFTER_WRITE_WAIT_MS = 10_000
 const SURFACES = new Set(['paper', 'screen', 'student_print', 'teacher_print', 'pdf', 'source'])
 const UNRESOLVED_ISSUE_STATES = new Set(['open', 'fixed_pending_review'])
 const liveExternalListeningReviewProofs = new WeakMap()
@@ -961,6 +963,7 @@ export function createImportReviewStore({
   initializeSchema = true,
   // B8: the list worker passes the main thread's executing target identity in.
   targetBuildIdentity = null,
+  detailAfterWriteWaitMs = DETAIL_AFTER_WRITE_WAIT_MS,
 }) {
   if (!Number.isInteger(busyTimeoutMs) || busyTimeoutMs < 0 || busyTimeoutMs > 5000) throw new Error('Invalid Review busy timeout')
   assertPaperStorageMounted([filesRoot])
@@ -1326,7 +1329,8 @@ export function createImportReviewStore({
   }
 
   async function reuseRevisionFiles(revisionId, blobStore, actor) {
-    if (!blobStore?.reuseLocalFile) return
+    const reuse = blobStore?.reuseLocalFileAsync?.bind(blobStore) || blobStore?.reuseLocalFile?.bind(blobStore)
+    if (!reuse) return
     const status = uploadStatus(revisionId)
     if (status.revision.state !== 'uploading') return
     for (const file of status.files) {
@@ -1342,7 +1346,7 @@ export function createImportReviewStore({
       const upload = await beginFileUpload(revisionId, file.path)
       try {
         if (upload.file.uploadedAt) continue
-        if (!await blobStore.reuseLocalFile(upload.destination, file)) continue
+        if (!await reuse(upload.destination, file)) continue
         // beginFileUpload's lease prevents finalize while hashing/installing.
         // Recheck state immediately before marking; bytes prove no approval.
         completeFileUpload(revisionId, file.path, file)
@@ -2275,6 +2279,38 @@ export function createImportReviewStore({
   }
 
   function createIssue(paperId, input, actor) {
+    createIssueRecord(paperId, input, actor)
+    return paperDetail(paperId)
+  }
+
+  // BUB-492: the routes answer with the worker-built detail; the sync detail above can rebuild the whole
+  // projection on the main thread (5.6 s on prod for one issue PATCH). Issues, revisions and their states are
+  // read from the database after the write, so the answer always carries this change.
+  // The write above already committed: a busy, slow or failed detail worker must not turn it into an error the
+  // client retries (createIssue and messages have no idempotency key, so a retry would write twice). After
+  // DETAIL_AFTER_WRITE_WAIT_MS, or on a worker failure, answer with the database rows and only an already-built
+  // view (no projection is built on the main thread); the worker job still finishes and fills the cache.
+  async function detailAfterWrite(paperId) {
+    let timer
+    const fallback = new Promise(resolve => { timer = setTimeout(resolve, detailAfterWriteWaitMs, null) })
+    try {
+      const pending = paperDetailAsync(paperId)
+      const detail = await Promise.race([pending.catch(error => {
+        if (error?.status && error.status < 500 && error.code !== 'IMPORT_REVIEW_DETAIL_BUSY') throw error
+        return null
+      }), fallback])
+      if (detail) return detail
+      pending.catch(() => {}) // finishes in the background and fills the view cache
+      return { ...paperDetail(paperId, { cachedProjectionOnly: true }), detailPending: true }
+    } finally { clearTimeout(timer) }
+  }
+
+  async function createIssueAsync(paperId, input, actor) {
+    createIssueRecord(paperId, input, actor)
+    return detailAfterWrite(paperId)
+  }
+
+  function createIssueRecord(paperId, input, actor) {
     const revisionId = requiredString(input?.revisionId, 'revisionId', 100)
     const surface = requiredString(input.surface, 'surface', 30)
     if (!SURFACES.has(surface)) {
@@ -2387,7 +2423,6 @@ export function createImportReviewStore({
         throw error
       }
     })
-    return paperDetail(paperId)
   }
 
   function publicationForFeedback(db, paperId, input) {
@@ -2575,6 +2610,19 @@ export function createImportReviewStore({
   }
 
   function updateIssue(paperId, issueId, input) {
+    updateIssueRecord(paperId, issueId, input)
+    return paperDetail(paperId)
+  }
+
+  // BUB-492: the routes answer with the worker-built detail; the sync detail above can rebuild the whole
+  // projection on the main thread (5.6 s on prod for one issue PATCH). Issues, revisions and their states are
+  // read from the database after the write, so the answer always carries this change.
+  async function updateIssueAsync(paperId, issueId, input) {
+    updateIssueRecord(paperId, issueId, input)
+    return detailAfterWrite(paperId)
+  }
+
+  function updateIssueRecord(paperId, issueId, input) {
     const action = requiredString(input?.action, 'action', 30)
     const nextState = ({ close: 'closed', dismiss: 'dismissed', reopen: 'open' })[action]
     if (!nextState) throw storeError('IMPORT_REVIEW_ACTION_INVALID', 'Issue action is invalid', 400)
@@ -2626,10 +2674,22 @@ export function createImportReviewStore({
         throw error
       }
     })
-    return paperDetail(paperId)
   }
 
   function addIssueMessage(paperId, issueId, input, actor, authorKind) {
+    addIssueMessageRecord(paperId, issueId, input, actor, authorKind)
+    return paperDetail(paperId)
+  }
+
+  // BUB-492: the routes answer with the worker-built detail; the sync detail above can rebuild the whole
+  // projection on the main thread (5.6 s on prod for one issue PATCH). Issues, revisions and their states are
+  // read from the database after the write, so the answer always carries this change.
+  async function addIssueMessageAsync(paperId, issueId, input, actor, authorKind) {
+    addIssueMessageRecord(paperId, issueId, input, actor, authorKind)
+    return detailAfterWrite(paperId)
+  }
+
+  function addIssueMessageRecord(paperId, issueId, input, actor, authorKind) {
     if (!['owner', 'agent'].includes(authorKind)) {
       throw storeError('IMPORT_REVIEW_AUTHOR_INVALID', 'Issue message author is invalid', 400)
     }
@@ -2655,7 +2715,6 @@ export function createImportReviewStore({
       db.prepare(`UPDATE import_review_papers SET updated_at = ? WHERE paper_id = ?`)
         .run(timestamp, paperId)
     })
-    return paperDetail(paperId)
   }
 
   function approveRevision(paperId, revisionId, input, actor, publicationRequestId = null) {
@@ -4155,6 +4214,7 @@ export function createImportReviewStore({
     beginFileUpload,
     acquireShippingGuard,
     addIssueMessage,
+    addIssueMessageAsync,
     approveRevision,
     ready: targetBuild.ready,
     compatibilityForRevision,
@@ -4170,6 +4230,7 @@ export function createImportReviewStore({
     confirmUploadedOcrRevision,
     confirmMediaDerivation,
     createIssue,
+    createIssueAsync,
     createRevision,
     fileForUpload,
     voidUpload,
@@ -4214,6 +4275,7 @@ export function createImportReviewStore({
     verifiedFileForRead,
     revisionDirectory,
     updateIssue,
+    updateIssueAsync,
     uploadStatus,
   }
 }
