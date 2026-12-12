@@ -35,6 +35,9 @@ test('英文词尾：本身以 s 结尾的词不被切坏', () => {
     assert.equal(stemEnglish(word), word)
   }
   assert.notEqual(stemEnglish('news'), stemEnglish('new'))
+  // use / used 归成 us，代词 us 在虚词表里，不会撞。
+  assert.deepEqual(lexicalTokens('Tell us about it'), ['tell'])
+  assert.deepEqual(lexicalTokens('They used it'), ['us'])
 })
 
 test('切词：中文切二字片段、单字连段留单字，英文去虚词', () => {
@@ -96,9 +99,15 @@ test('查询拆解：题型、体裁、年份、篇位、口头语、别名、�
   assert.equal(parseGroupSearchQuery('有没有讲塑料污染的说明文').genre, '说明')
   assert.deepEqual(parseGroupSearchQuery('Reading C 2023').sectionLetters, ['C'])
   assert.equal(parseGroupSearchQuery('讲 AI 的说明文').text, 'ai 人工智能')
-  const listening = searchLexicalIndex(buildLexicalIndex([doc('a', { profile: '环保' })]), '听力 环保')
+  // 「听力」只当提示：照常当内容词去搜。
+  const listening = searchLexicalIndex(buildLexicalIndex([doc('a', { profile: '提高听力的训练方法' }), doc('b', { profile: '环保' })]), '提高听力的方法')
   assert.equal(listening.parsed.unsupported, 'listening')
-  assert.deepEqual(listening.hits, [])
+  assert.deepEqual(listening.hits.map(hit => hit.groupId), ['a'])
+})
+
+test('只有口头语或空白：不列出任何题，由页面显示默认列表', () => {
+  const index = buildLexicalIndex([doc('a', { profile: '的确如此' }), doc('b', { profile: '海洋' })])
+  for (const query of ['的', '   ', '想找一篇', '有没有']) assert.deepEqual(searchLexicalIndex(index, query).hits, [], query)
 })
 
 test('分步建索引和一次建完结果一样，每 50 组让出一次', () => {

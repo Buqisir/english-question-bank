@@ -41,7 +41,7 @@ function readJson(file) {
  *   在请求里建并缓存；没有发布读者时照建但不缓存。
  * readSnapshot() → Promise<snapshot>：请求里直接用 getSnapshot；请求外用 runWithReader；两者都没有就报错。
  */
-export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = console.warn, runWithReader = null }) {
+export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = console.warn, runWithReader = null, onWrite = null }) {
   let cache = null
   let generation = 0
 
@@ -173,6 +173,8 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
       throw error
     }
     invalidate()
+    // 找题检索的词面索引收搜法，上传后让它安静一阵再重建（BUB-502）。
+    try { onWrite?.(paperId) } catch (error) { warn(`[search-phrases] onWrite 失败：${error?.message || error}`) }
     return { paperId, groups: Object.keys(normalized.groups).length, promptVersion: normalized.promptVersion }
   }
 

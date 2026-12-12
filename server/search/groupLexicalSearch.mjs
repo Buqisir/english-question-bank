@@ -29,7 +29,8 @@ export const BM25_B = 0.6
 
 const EN_STOPWORDS = new Set(('the a an of to in and is are was were be been it that this for on with as at by from or not '
   + 'but his her their its he she they we you i had has have do does did will would can could more most than then there '
-  + 'so if about into out up what when which who how why also after before over such no just one two new people').split(' '))
+  + 'so if about into out up what when which who how why also after before over such no just one two new people '
+  + 'us our ours your yours my mine me him them its it\'s myself yourself himself herself themselves ourselves').split(' '))
 
 const CJK_RUN = /[㐀-䶿一-鿿豈-﫿]+/g
 const EN_WORD = /[a-z]+/g
@@ -137,10 +138,6 @@ const FAMILY_PATTERNS = [
   [/阅读(?![一-龥]*(?:习惯|方法|能力|兴趣|量|书|推广))/g, 'reading'],
 ]
 
-// 应用文的文种（BUB-502 规划线程第 6 条，试验一臂）：出现时题型定为应用文，词本身留着当内容词。
-const LETTER_TYPE_PATTERN = /(?:感谢|邀请|建议|申请|道歉|求助|咨询|投诉|祝贺|推荐|慰问|告知|介绍|倡议)信|回信|演讲稿|发言稿|倡议书/
-export const LETTER_TYPES_AS_FAMILY = false
-
 const GENRE_PATTERNS = [
   [/说明文/g, '说明'],
   [/记叙文|故事类/g, '记叙'],
@@ -148,9 +145,10 @@ const GENRE_PATTERNS = [
   [/新闻报道|新闻类/g, '新闻'],
 ]
 
-// 词面索引里没有的板块：查询里出现就照实告诉页面，由页面指去对应板块。
+// 词面索引里没有的板块：查询里出现就告诉页面（页面加一行指去对应板块），词本身照常当内容词搜
+// （讲听力训练、听力受损的文章是有的）。
 const UNSUPPORTED_PATTERNS = [
-  [/听力/g, 'listening'],
+  [/听力/, 'listening'],
 ]
 
 // 查询里不带内容的口头语。只在中文连段里整词去掉，去掉处断开，不会和前后拼出新片段。
@@ -189,18 +187,15 @@ function takePatterns(text, patterns) {
 
 /**
  * @param {string} query
- * @param {{letterTypesAsFamily?: boolean}} [options]
  * @returns {{family: string|null, genre: string|null, year: number|null, sectionLetters: string[],
  *   unsupported: string|null, text: string}}
  *   text 是去掉硬条件和口头语之后、拿来打分的部分（中间用空格断开，每段是查询里的一个词组）。
  */
-export function parseGroupSearchQuery(query, { letterTypesAsFamily = LETTER_TYPES_AS_FAMILY } = {}) {
+export function parseGroupSearchQuery(query) {
   let text = normalizeText(query).trim()
-  let unsupported
-  ;[unsupported, text] = takePatterns(text, UNSUPPORTED_PATTERNS)
+  const unsupported = UNSUPPORTED_PATTERNS.find(([pattern]) => pattern.test(text))?.[1] ?? null
   let family
   ;[family, text] = takePatterns(text, FAMILY_PATTERNS)
-  if (!family && letterTypesAsFamily && LETTER_TYPE_PATTERN.test(text)) family = 'application-writing'
   let genre
   ;[genre, text] = takePatterns(text, GENRE_PATTERNS)
   let year = null
@@ -236,11 +231,12 @@ function fieldTokens(field, value) {
   return lexicalTokens(value, { minEnglishLength: field === 'english' ? 3 : 2 })
 }
 
-const BUILD_STEP_DOCUMENTS = 50
+const BUILD_STEP_DOCUMENTS = 10
+const BUILD_STEP_POSTINGS = 40_000
 const isCjkChar = char => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(char)
 
 /**
- * 分步建索引：每 50 组 yield 一次，调用方可以借机让出事件循环。return 值是索引。
+ * 分步建索引：每 BUILD_STEP_DOCUMENTS 组、打包时每 BUILD_STEP_POSTINGS 条倒排 yield 一次，调用方可以借机让出事件循环。return 值是索引。
  * 倒排表：所有词片挤在三条大数组里（题组下标 Int32、加权词频 Float32、命中字段位 Uint8），
  * 每个词片占一段；不留每篇的词片表。3027 组实测堆 +25 MB（BUB-502）。
  * @param {LexicalDocument[]} documents
@@ -251,6 +247,7 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
   const fieldBits = Object.fromEntries(fields.map(([field], bit) => [field, 1 << bit]))
   const building = new Map()
   const lengths = new Float64Array(documents.length)
+  let size = 0
   for (let docIndex = 0; docIndex < documents.length; docIndex += 1) {
     if (docIndex > 0 && docIndex % BUILD_STEP_DOCUMENTS === 0) yield
     const document = documents[docIndex]
@@ -267,11 +264,10 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
       let list = building.get(token)
       if (!list) building.set(token, list = [])
       list.push(docIndex, value, mask)
+      size += 1
     }
   }
   yield
-  let size = 0
-  for (const list of building.values()) size += list.length / 3
   const docs = new Int32Array(size)
   const tfs = new Float32Array(size)
   const masks = new Uint8Array(size)
@@ -279,7 +275,10 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
   // 单个汉字的查询词要能命中含这个字的二字片段：记下每个字出现在哪些中文词片里。
   const tokensByChar = new Map()
   let cursor = 0
+  let packedSinceYield = 0
   for (const [token, list] of building) {
+    if (packedSinceYield >= BUILD_STEP_POSTINGS) { packedSinceYield = 0; yield }
+    packedSinceYield += list.length / 3
     const count = list.length / 3
     const start = cursor
     for (let index = 0; index < count; index += 1, cursor += 1) {
@@ -297,6 +296,7 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
     }
   }
   building.clear()
+  yield
   let total = 0
   for (const length of lengths) total += length
   const averageLength = documents.length ? total / documents.length || 1 : 1
@@ -369,15 +369,15 @@ export const MAX_HITS = 200
 /**
  * @param {ReturnType<typeof buildLexicalIndex>} index
  * @param {string} query
- * @param {{limit?: number, visible?: (document: object) => boolean, letterTypesAsFamily?: boolean}} [options]
+ * @param {{limit?: number, visible?: (document: object) => boolean}} [options]
  *   visible：按请求账号过滤（会员只见公开卷）。
  * @returns {{parsed: ReturnType<typeof parseGroupSearchQuery>, relaxed: string[], hits: Array<{
  *   groupId: string, paperId: string, score: number, matchedFields: string[], matchedSegments: string[]}>}}
  *   relaxed：条件内没有命中时按顺序去掉的条件；全去掉还没有就 hits 为空。
+ *   既没有词也没有条件（只有口头语或空白）时 hits 为空，页面显示它自己的默认列表。
  */
-export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = () => true, letterTypesAsFamily } = {}) {
-  const parsed = parseGroupSearchQuery(query, { letterTypesAsFamily })
-  if (parsed.unsupported) return { parsed, relaxed: [], hits: [] }
+export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = () => true } = {}) {
+  const parsed = parseGroupSearchQuery(query)
   const segments = parsed.text ? parsed.text.split(' ') : []
   const terms = queryTerms(index, segments)
   const scored = new Map()
@@ -391,7 +391,8 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
   })
   const conditions = { family: parsed.family, genre: parsed.genre, year: parsed.year, section: parsed.sectionLetters }
   const present = RELAX_ORDER.filter(key => (key === 'section' ? conditions.section.length : conditions[key]))
-  const hasText = segments.length > 0
+  const hasText = segments.some(segment => lexicalTokens(segment).length > 0)
+  if (!hasText && present.length === 0) return { parsed, relaxed: [], hits: [] }
   const rowsFor = active => {
     const rows = []
     if (!hasText) {

@@ -87,6 +87,7 @@ import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './se
 import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
 import { createSearchPhraseRoutes, createSearchPhraseStore, searchPhraseHealthCounts } from './search/searchPhrases.mjs'
+import { createGroupSearchIndexStore, createGroupSearchRateLimiter, createGroupSearchRoutes } from './search/groupSearchIndex.mjs'
 import { createSimilarVectorStore, vectorHealthCounts } from './search/similarVectors.mjs'
 import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
 import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
@@ -210,6 +211,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('vectors', () => similarVectorStore.rewarm())
       // Search phrases are re-checked against the newly published profiles (BUB-382).
       step('phrases', () => searchPhraseStore.invalidate())
+      step('groupSearch', () => groupSearchIndexStore.rewarm())
       step('facets', () => teachingFacetIndex.invalidate())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
       step('groups', () => { // bank token covers it; also drops paper-asset-only changes
@@ -231,7 +233,13 @@ const similarVectorStore = createSimilarVectorStore({
   runWithReader: runWithStaffReader,
 })
 const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
-const searchPhraseStore = createSearchPhraseStore({ paperAssetsDir, phrasesDir: searchPhrasesDir, runWithReader: runWithStaffReader })
+const searchPhraseStore = createSearchPhraseStore({
+  paperAssetsDir, phrasesDir: searchPhrasesDir, runWithReader: runWithStaffReader,
+  onWrite: () => groupSearchIndexStore.rewarm(),
+})
+// 找题检索第一期词面索引（BUB-502）：后台在自己的只读读者里分片建，请求里只查。
+const groupSearchIndexStore = createGroupSearchIndexStore({ paperAssetsDir, searchPhraseStore, runWithReader: runWithStaffReader })
+const groupSearchRateLimiter = createGroupSearchRateLimiter({ perMinute: 60 })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
@@ -277,6 +285,9 @@ const serverContext = {
   similarQuestionsStore,
   similarVectorStore,
   similarFeedbackLog,
+  groupSearchIndex: groupSearchIndexStore,
+  groupSearchRateLimiter,
+  logEvent,
   listPaperSets,
   listQuestionGroups,
   parseClozeByQuestionGroup,
@@ -615,6 +626,7 @@ const serverRoutes = [
   ...createTeachingFacetRoutes(),
   ...createSimilarQuestionsRoutes(),
   ...createSearchPhraseRoutes(),
+  ...createGroupSearchRoutes(),
   ...createListeningMaterialProjectionRoutes(),
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),
@@ -4685,6 +4697,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.log(`User-data database: ${userDataDbPath}`)
     // Similar passages: build the vector snapshot now, not on the first request.
     if (similarPassagesEngine !== 'rules') similarVectorStore.warm({ delayMs: 2000 })
+    // 找题检索的词面索引，排在向量之后（BUB-502）。
+    groupSearchIndexStore.warm({ delayMs: 4000 })
     // BUB-477: the full question-group list too, after the vector warm-up. Tests set 0.
     const prewarmMs = process.env.QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS
     scheduleQuestionGroupListPrewarm(prewarmMs === undefined ? 10_000 : Number(prewarmMs))
