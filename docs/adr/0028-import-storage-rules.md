@@ -82,6 +82,25 @@
 - 配图是打印输入：拆图后 PDF 的输入摘要会变，返修要重新冻结 PDF（`freeze-products` 会先拆图）。
 - 上线前已卡在 uploading 的候选：重提时会拆图、bundleDigest 改变，无法续传；作废这个候选后重新提交。
 
+## 开卷校验结果落盘缓存（BUB-504，2026-12-12）
+
+拆开存以后，冷打开最大卷要在校验 worker 里把证据拼回、哈希、解析、投影，约 2.6 s CPU、多占约 410 MB，
+每次重启都重来一遍。做法是把「完整校验通过后的 consumption」存到本机磁盘，属于派生层：
+
+- 位置 `data/cache/canonical-validated/<paperId>/<version>/<键摘要>.json`（`QUESTION_BANK_CANONICAL_VALIDATED_CACHE`
+  可改路径或设 `off`）。目录 0700、文件 0600。不进版本目录、不进备份、不上 R2；随时可删，删了就回到完整校验。多机各存各的。
+- 键 = 进程内校验缓存的键 + 校验器身份。身份是从 `publication.mjs`、校验 worker 和缓存模块出发的静态导入图
+  （含 `new URL(…, import.meta.url)` 读的文件）加 `schemas/`、`standards/` 全树、引入包版本、Node 版本的 sha256，
+  进程里自动算，不用部署号、不手改版本号。近 5 天 main 50 次提交里只有 4 次动到这些文件。
+- 指纹 = 版本目录及其下每个条目的相对路径、类型、dev、ino、size、mtime_ns、ctime_ns；目录里有符号链接就不缓存。
+  校验只读版本目录，所以这覆盖了 manifest 引用的全部文件。racy 规则：任一条目 mtime/ctime 离取指纹不到 2 秒就不写。
+- 只在完整校验成功、校验前后指纹不变、值经 JSON 往返不变时写；临时文件再 rename，首行带正文 sha256 和身份。
+  读时首行、正文哈希、身份、键、引用、当前指纹任一不符都当没缓存，走完整校验，不报错。
+- 需要原卷字节的调用（开卷 includeSource）照旧读 `source-asset` 并核对 sha256，缓存只省 Source Capture 那条线。
+- 每日清理（API 子进程，nice 19）：删坏首行、旧身份、30 天没用、版本目录已不在、1 小时前的临时文件；
+  超 1 GiB 按最久没用删；每天轮流抽 2 条做完整校验，文件没变但结果不同或失败就删并 ntfy 告警（不带卷号）。
+- 信任边界：缓存目录和版本目录同属 eqb 用户；能写缓存目录的人也能改版本目录，自洽的伪造条目只有抽检能发现。
+
 ## 借鉴
 
 OCI 镜像 descriptor 与仓库 GC、Git LFS 指针与 clean/smudge、BagIt（RFC 8493）、Nix GC roots、

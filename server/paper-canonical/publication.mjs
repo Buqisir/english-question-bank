@@ -2392,6 +2392,50 @@ function selectPublishedRef(request, refs) {
   return { disposition: 'selected', ref: refs.current }
 }
 
+// The version's compatibility paper asset (paper-asset.json), parsed, or nulls.
+function readCompatibilityAsset(store, ref) {
+  try {
+    const bytes = store.readVersionArtifact(ref, 'paper-asset.json')
+    if (bytes) return { asset: readJsonBytes(bytes, 'paper asset'), bytes }
+  } catch {
+    // Canonical-only historical publications need not have a compatibility asset.
+  }
+  return { asset: null, bytes: null }
+}
+
+// The source record a requireSource caller receives, and its cache budget
+// (the private byte copy plus the parsed compatibility asset, estimated at twice
+// its JSON bytes; it is parsed from the source bytes when no separate file).
+function validatedSourceRecord(sourceAsset, compatibilityAsset, compatibilityAssetBytes) {
+  return {
+    record: { sourceAsset, compatibilityAsset,
+      compatibilityIsSealed: compatibilityAssetBytes !== null && Buffer.from(sourceAsset.buffer, sourceAsset.byteOffset, sourceAsset.byteLength)
+        .equals(compatibilityAssetBytes) },
+    byteLength: sourceAsset.byteLength + 2 * (compatibilityAssetBytes?.byteLength ?? sourceAsset.byteLength),
+  }
+}
+
+/**
+ * BUB-504: the source record for a consumption served from the on-disk
+ * validated cache. The source bytes are read and hashed again (the cache only
+ * skips the Source Capture validation); null unless they match exactly.
+ */
+export function readValidatedSourceRecord(store, ref, { sourceAssetDigest, publicationSource }) {
+  const sourceAsset = store.readSourceAsset(ref)
+  if (!(sourceAsset instanceof Uint8Array) || !publicationSource) return null
+  const digest = sha256(sourceAsset)
+  if (digest !== publicationSource.sha256 || sourceAsset.byteLength !== publicationSource.byteLength
+    || (sourceAssetDigest !== null && digest !== sourceAssetDigest)) return null
+  const { asset, bytes } = readCompatibilityAsset(store, ref)
+  return validatedSourceRecord(sourceAsset, asset, bytes)
+}
+
+/** BUB-504: the version directory a filesystem store reads `ref` from. */
+export function canonicalVersionDirectory(rootDir, ref) {
+  if (typeof ref?.versionName !== 'string' || !/^v\d+$/.test(ref.versionName)) return null
+  return path.join(paperPaths(rootDir, ref.paperId).versionsDir, ref.versionName)
+}
+
 function validateConsumptionPublication({
   ref,
   manifestBytes,
@@ -2435,22 +2479,13 @@ function validateConsumptionPublication({
   }
   let paperSourceType = null
   let paperTitle = null
-  let compatibilityAsset = null
-  let compatibilityAssetBytes = null
   const paperHeaderTitle = validatedPaperHeaderTitle(manifest.paperHeader)
-  try {
-    const paperAssetBytes = store.readVersionArtifact(ref, 'paper-asset.json')
-    if (paperAssetBytes) {
-      const asset = readJsonBytes(paperAssetBytes, 'paper asset')
-      compatibilityAsset = asset
-      compatibilityAssetBytes = paperAssetBytes
-      paperSourceType = asset.sources?.sourceType
-      if (asset.paper?.paperId === manifest.paperId && typeof asset.paper.title === 'string') paperTitle = asset.paper.title
-      // Compatibility metadata is not bound for Universal NCK1. It cannot
-      // enable or override the approved publication-envelope title.
-    }
-  } catch {
-    // Canonical-only historical publications need not have a compatibility asset.
+  const { asset: compatibilityAsset, bytes: compatibilityAssetBytes } = readCompatibilityAsset(store, ref)
+  if (compatibilityAsset) {
+    paperSourceType = compatibilityAsset.sources?.sourceType
+    if (compatibilityAsset.paper?.paperId === manifest.paperId && typeof compatibilityAsset.paper.title === 'string') paperTitle = compatibilityAsset.paper.title
+    // Compatibility metadata is not bound for Universal NCK1. It cannot
+    // enable or override the approved publication-envelope title.
   }
   const officialAnswers = Object.freeze(Object.fromEntries(validated.sourceCapture.assertions
     .filter(assertion => assertion.authority === 'official')
@@ -2717,6 +2752,10 @@ export function loadPublicationPlaybackBindingSync(request, store) {
  * preserving the exact validation and whole-family selection performed by the
  * async loader above. Async legacy projectors are intentionally rejected.
  */
+export function canonicalValidationCacheKey(store, request, ref) {
+  return validationCacheKey(store, request, ref)
+}
+
 function validationCacheKey(store, request, ref) {
   return JSON.stringify([
     store.validationCacheScope,
@@ -2879,9 +2918,8 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
         mediaArtifacts,
         publicationSource,
       )
-      const validatedSource = requireSource ? { sourceAsset, compatibilityAsset,
-        compatibilityIsSealed: compatibilityAssetBytes !== null && Buffer.from(sourceAsset.buffer, sourceAsset.byteOffset, sourceAsset.byteLength)
-          .equals(compatibilityAssetBytes) } : null
+      const sourceRecord = requireSource ? validatedSourceRecord(sourceAsset, compatibilityAsset, compatibilityAssetBytes) : null
+      const validatedSource = sourceRecord?.record ?? null
       if (cacheKey !== null) {
         deepFreezeInPlace(consumption)
         // A cached source record is shared by later opens: its parsed asset is
@@ -2897,10 +2935,7 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
         if (store.versionFingerprint(ref) === fingerprint) {
           validationCache.set(cacheKey, fingerprint, consumption, validatedSource ? {
             record: validatedSource,
-            // Budget the private byte copy plus the parsed compatibility asset,
-            // whose heap is estimated at twice its JSON bytes (it is parsed
-            // from the source bytes when no separate compatibility file).
-            byteLength: sourceAsset.byteLength + 2 * (compatibilityAssetBytes?.byteLength ?? sourceAsset.byteLength),
+            byteLength: sourceRecord.byteLength,
           } : null)
         }
       }

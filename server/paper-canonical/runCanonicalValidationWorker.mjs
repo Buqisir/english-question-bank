@@ -14,6 +14,14 @@ const queue = []
 let running = false
 let current = null
 let nextId = 0
+// BUB-504: the validator identity the worker computed for this release (it is
+// the same files for every worker of this process), so later workers skip
+// recomputing it.
+let lastValidatorIdentity = null
+
+export function canonicalValidatorIdentityHint() {
+  return lastValidatorIdentity
+}
 
 function retire(entry) {
   if (!entry) return
@@ -52,8 +60,9 @@ function runOne(job, limits) {
     timer = setTimeout(() => reject(Object.assign(new Error('Canonical validation timed out'), { code: 'CANONICAL_VALIDATION_TIMEOUT' })), limits.timeoutMs)
     onMessage = message => {
       if (message.id !== id) return
+      if (typeof message.validatorIdentity === 'string') lastValidatorIdentity = message.validatorIdentity
       if (message.error) reject(Object.assign(new Error(message.error.message), { code: message.error.code }))
-      else resolve(message.result)
+      else resolve(message.result ? { ...message.result, persisted: message.persisted ?? null } : null)
     }
     onExit = code => reject(Object.assign(new Error(`Canonical validation worker exited (${code})`), { code: 'CANONICAL_VALIDATION_WORKER_EXIT' }))
     entry.worker.on('message', onMessage)

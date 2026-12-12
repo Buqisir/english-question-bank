@@ -48,6 +48,7 @@ const storageScripts = [
   'server/paper-canonical/playbackBinding.test.mjs',
   'server/paper-canonical/canonicalValidationWorker.test.mjs',
   'server/draft-paper/draftCanonicalPrepare.test.mjs',
+  'server/paper-canonical/validatedConsumptionCache.test.mjs',
   'server/import-review/rendererBuildIdProvider.test.mjs',
   'server/question-bank/questionGroupListCache.test.mjs',
   'shared/import-storage/reviewFileRegistry.test.mjs',

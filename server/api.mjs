@@ -30,7 +30,9 @@ import {
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
-import { completeCanonicalPrepare, createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
+import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
+import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
+import { startValidatedCacheSchedule } from './paper-canonical/validatedCacheSchedule.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
 import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
@@ -4656,7 +4658,22 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   })
   // BUB-378: daily prune pass in a child process; dry-run until the Owner enables it.
   const importOpsPrune = startImportOpsPruneSchedule({ rootDir })
-  server.once('close', () => { singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop() })
+  // BUB-504: cold paper opens reuse validated consumptions stored on this host's
+  // disk (derived data, outside backups; deleting it only means full validation).
+  configureCanonicalValidatedCache({ dir: validatedCacheDirFromEnv(rootDir) })
+  const validatedCachePass = startValidatedCacheSchedule({
+    rootDir,
+    onMismatch(audit) {
+      logError('canonical-validated-cache-mismatch', Object.assign(new Error('cached canonical consumption differs from a full validation'),
+        { code: 'CANONICAL_VALIDATED_CACHE_MISMATCH' }), { mismatched: audit.mismatched, entries: audit.mismatchedEntries })
+      const targets = alertTargetsFromEnv()
+      if (targets?.ntfyTopic) {
+        void createAlertDelivery(targets).notify({ title: 'EQB 开卷校验缓存抽检不符',
+          text: `${audit.mismatched} 条缓存和完整校验结果不一致，已删除；开卷会重新完整校验。请查服务日志 canonical-validated-cache-mismatch。` })
+      }
+    },
+  })
+  server.once('close', () => { singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within
   // SHUTDOWN_DRAIN_MS, then close Chromium ourselves and exit. Must stay below
