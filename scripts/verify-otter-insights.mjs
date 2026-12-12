@@ -389,6 +389,16 @@ precompute: { checkMs: 0 },
   }
   const negative = variant => variant.collocations['w:effect'].before.find(item => item.entryId === 'w:negative')?.count ?? 0
   assert(negative(variants.staff) > negative(variants.public), 'staff counts include the staff paper, public counts do not')
+  // 同一句、同一道完形题先在员工卷里出现（按 paper_id 排在前面）、后在公开卷里出现：公开份的例句、次数和篇数只来自公开卷，
+  // 和没有这份员工卷时完全一样；员工份的例句取先见到的员工卷。
+  indexPaper(index, paper('paper-a-staff', { visibility: 'staff', cloze: clozeText('paper-gaokao-2025-a') }), options)
+  const withEarlyStaff = await scanEntryInsights(index, { viewers: { staff: { staff: true }, public: { staff: false } }, headwordOf, posOf, params: lowParams })
+  assert.deepEqual(JSON.parse(JSON.stringify(withEarlyStaff.public)), JSON.parse(JSON.stringify(variants.public)),
+    'a sentence seen first in a staff paper still counts for the public variant, from the public paper only')
+  const paperIdsIn = variant => JSON.stringify(variant).match(/"paperId":"[^"]+"/gu) ?? []
+  assert(!paperIdsIn(withEarlyStaff.public).some(id => id.includes('paper-a-staff')), 'no public example from the staff paper')
+  assert(paperIdsIn(withEarlyStaff.staff).some(id => id.includes('paper-a-staff')), 'the staff variant takes the staff paper seen first')
+  index.removePaper('paper-a-staff')
   // 结果文件：版本或参数对不上当没有；写了能读回来。
   const precomputedPath = path.join(directory, 'otter-insights-precomputed.json')
   const fresh = createInsightsEngine({ rootDir: rootDirForEngine, precomputedPath, scanParams: lowParams, loadMeta: async () => ({ lexicon, phrases: new Set(), headwordOf, posOf }) })
