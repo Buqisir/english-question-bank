@@ -136,16 +136,32 @@ export type OtterEntry = {
   frequency?: { counts: OtterFrequencyCounts; years: number[]; realPapers: number }
 }
 
+// 服务器刚启动、词典还没载完时点词接口回 503 + Retry-After（最多 2 秒）。这里静默等一下再试一次，
+// 第二次还失败才交给调用方报错；只认 503，其他错误照旧。
+export async function retryOnceWhenWarming(send: () => Promise<Response>, signal?: AbortSignal | null): Promise<Response> {
+  const response = await send()
+  if (response.status !== 503) return response
+  const seconds = Number(response.headers.get('retry-after'))
+  const waitMs = Math.min(2000, Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 1000)
+  await new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason); return }
+    const timer = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, waitMs)
+    function onAbort() { clearTimeout(timer); reject(signal?.reason) }
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+  return send()
+}
+
 export async function fetchOtterEntry(word: string, signal: AbortSignal): Promise<OtterEntry | null> {
   const params = new URLSearchParams({ [word.startsWith('w:') ? 'id' : 'w']: word })
-  const response = await apiFetch(`/api/paper-dictionary/entry?${params}`, { signal })
+  const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/entry?${params}`, { signal }), signal)
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)
   return readJsonResponse<OtterEntry>(response)
 }
 
 export async function searchOtterEntry(query: string, signal: AbortSignal): Promise<{ entryId: string; alternatives: OtterEntryLink[] } | null> {
-  const response = await apiFetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal })
+  const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal }), signal)
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)
   const { entryId, alternatives = [] } = await readJsonResponse<{ entryId: string; alternatives?: OtterEntryLink[] }>(response)
@@ -189,17 +205,18 @@ export async function requestPaperDictionaryLookup(
   fetchImpl: typeof fetch = apiFetch,
   signal?: AbortSignal,
 ): Promise<PaperDictionaryResponse> {
-  const response = await fetchImpl('/api/paper-dictionary/lookup', {
+  const body = JSON.stringify({
+    schemaVersion: 'paper-dictionary-request-v1',
+    paperId: input.paperId,
+    sourceRevision: input.sourceRevision,
+    segments: input.segments,
+  })
+  const response = await retryOnceWhenWarming(() => fetchImpl('/api/paper-dictionary/lookup', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      schemaVersion: 'paper-dictionary-request-v1',
-      paperId: input.paperId,
-      sourceRevision: input.sourceRevision,
-      segments: input.segments,
-    }),
+    body,
     signal,
-  })
+  }), signal)
   if (!response.ok) throw await apiErrorFromResponse(response)
   const data = await readJsonResponse<PaperDictionaryResponse | null>(response)
   if (!data?.status) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })

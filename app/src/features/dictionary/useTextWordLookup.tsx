@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import { createPortal } from 'react-dom'
 import { classifyCompleteEnglishWord } from '../../../../shared/paper-dictionary/wordToken.mjs'
 import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink } from '../../services/paperDictionary'
+import { ApiError } from '../../services/httpClient'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
 import { Button, ButtonLink } from '../../shared-ui/Button'
@@ -32,7 +33,7 @@ type Lookup = {
   word: string
   range: Range
   anchor: { x: number; y: number } | null
-  status: 'loading' | 'ready' | 'not-found' | 'error'
+  status: 'loading' | 'ready' | 'not-found' | 'error' | 'warming'
   entry: OtterEntry | null
   alternatives: OtterEntryLink[]
 }
@@ -71,9 +72,11 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
       setLookup(prev => prev && prev.range === range ? {
         ...prev, status: entry ? 'ready' : 'not-found', entry, alternatives: found?.alternatives ?? [],
       } : prev)
-    } catch {
+    } catch (error) {
       if (controller.signal.aborted) return
-      setLookup(prev => prev && prev.range === range ? { ...prev, status: 'error' } : prev)
+      // 重试过一次还是 503：词典还在加载，别说「没查到」让学生以为没有这个词。
+      const status = error instanceof ApiError && error.status === 503 ? 'warming' : 'error'
+      setLookup(prev => prev && prev.range === range ? { ...prev, status } : prev)
     }
   }, [])
 
@@ -152,7 +155,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
       pending={lookup.status === 'loading'}
       notice={<>
         {lookup.status === 'not-found' && <Notice kind="info">该词暂未加入</Notice>}
-        {lookup.status === 'error' && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.word, lookup.range, lookup.anchor) } }}>没查到，网络不太稳</Notice>}
+        {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.word, lookup.range, lookup.anchor) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}
       </>}
       actions={entry ? (narrow
         ? <Button size="sm" tone="strong" onClick={() => setSnap('full')}>完整词条</Button>
