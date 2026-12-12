@@ -443,7 +443,7 @@ export function createPaperDictionaryRuntime({
   }
 
   // 缺例句的义项从生产词典索引补一句（BUB-479）。只认这个词条真有的、git 里一条可显示例句都没有的义项。
-  function senseExamples({ entryId, senseIds, context, userId }) {
+  async function senseExamples({ entryId, senseIds, context, userId }) {
     admitEntry(context, userId)
     const found = entryId && entryId.length <= MAX_WORD_UTF16 && otter.entryById(entryId)
     if (!found) return null

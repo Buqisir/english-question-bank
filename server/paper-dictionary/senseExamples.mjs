@@ -6,7 +6,7 @@ import { sectionLabel, shortPaperTitle } from './otter.mjs'
 
 export const MAX_SENSES = 5
 // 每次多取几行，跳过判义有歧义的、太短的（选项块里常常只有这个词本身）。
-const CANDIDATES = 4
+const CANDIDATES = 6
 const MIN_SENTENCE_POINTS = 24
 
 function exampleFrom(item) {
@@ -38,24 +38,29 @@ function exampleFrom(item) {
   }
 }
 
+const yieldToLoop = () => new Promise(resolve => setImmediate(resolve))
+
 /**
+ * 每个义项只查一次（index.sampleSenseOccurrences：走 sense 索引、读前几十行就停），义项之间让出事件循环，
+ * 主线程单次只被一个义项的一条查询占住（BUB-479 冷盘计时：旧做法每个义项两次全量列表查询，高频词 370–396 ms）。
  * @param {{ index: any, entryId: string, senseIds: string[], viewer: { staff: boolean }, access: (paperId: string) => string }} input
- * @returns {{ pending: boolean, examples: Record<string, object> }}
+ * @returns {Promise<{ pending: boolean, examples: Record<string, object> }>}
  */
-export function fillSenseExamples({ index, entryId, senseIds, viewer, access }) {
+export async function fillSenseExamples({ index, entryId, senseIds, viewer, access }) {
   const examples = {}
   if (!index?.ready || (typeof index.listsReady === 'function' && !index.listsReady())) return { pending: true, examples }
   // 例句不露答案：选项和正文都可以，答案块不要。
   const readViewer = { staff: Boolean(viewer?.staff), answers: false }
+  let first = true
   for (const senseId of [...new Set(senseIds)].slice(0, MAX_SENSES)) {
-    for (const role of ['passage', undefined]) {
-      const result = index.listEntryOccurrences(entryId, { viewer: readViewer, senseId, role, limit: CANDIDATES })
-      if (result?.pending) return { pending: true, examples }
-      const item = (result?.items ?? []).find(row => !row.ambiguous && access(row.paperId) === 'open'
-        && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS)
-      const example = item && exampleFrom(item)
-      if (example) { examples[senseId] = example; break }
-    }
+    if (!first) await yieldToLoop()
+    first = false
+    const result = index.sampleSenseOccurrences(entryId, senseId, { viewer: readViewer, limit: CANDIDATES })
+    if (result?.pending) return { pending: true, examples }
+    const item = (result?.items ?? []).find(row => !row.ambiguous && access(row.paperId) === 'open'
+      && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS)
+    const example = item && exampleFrom(item)
+    if (example) examples[senseId] = example
   }
   return { pending: false, examples }
 }

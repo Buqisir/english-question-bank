@@ -170,7 +170,7 @@ export function createPaperDictionaryRoutes() {
       try {
         const senseIds = (url.searchParams.get('senses') ?? '').split(',').filter(Boolean).slice(0, 16)
           .filter(id => id.length <= 128)
-        const result = context.paperDictionary.senseExamples({
+        const result = await context.paperDictionary.senseExamples({
           entryId: safeDecode(match[1]),
           senseIds,
           context,
