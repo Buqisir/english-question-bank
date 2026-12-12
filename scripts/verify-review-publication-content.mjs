@@ -558,10 +558,20 @@ try {
     const tampered = Buffer.from(figureBytes)
     tampered[tampered.length - 1] ^= 1
     writeFileSync(figureFile, tampered)
-    assert.throws(finalizeRepair, 'a changed figure cannot replay through the receipt')
+    assert.throws(finalizeRepair, { code: 'SOURCE_REFERENCES_FIGURE_PNG_INVALID' }, 'a changed figure cannot replay')
     rmSync(figureFile)
-    assert.throws(finalizeRepair, 'a missing figure cannot replay through the receipt')
+    assert.throws(finalizeRepair, { code: 'SOURCE_REFERENCES_FIGURE_FILE_MISSING' }, 'a missing figure cannot replay')
     writeFileSync(figureFile, figureBytes)
+    // Changed content no longer rebuilds the sealed bytes: full admission decides.
+    const repairedPath = path.join(repairDir, SOURCE_REFERENCES_FILE)
+    const repairedBytes = readFileSync(repairedPath)
+    const edited = JSON.parse(repairedBytes)
+    edited.groups[0].essays.entries[0].sourceLabel = `${edited.groups[0].essays.entries[0].sourceLabel ?? ''}·`
+    writeFileSync(repairedPath, `${stableStringify(edited)}\n`)
+    assert.throws(finalizeRepair, { code: 'SOURCE_REFERENCES_PRODUCER_VERSION_INVALID' },
+      'an edited detached sidecar cannot borrow the receipt')
+    writeFileSync(repairedPath, repairedBytes)
+    assert.deepEqual(Object.keys(finalizeRepair().sourceReferenceFigureFiles).sort(), rested.files.sort())
     pass('v3 unversioned embedded seal replays only through its receipt after figures rest beside the sidecar')
   }
   const revision = store.createRevision(manifest).revision

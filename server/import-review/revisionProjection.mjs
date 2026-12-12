@@ -673,8 +673,8 @@ function sourceReferenceFigureInventory(rootDir) {
   return [...new Set(sourceReferenceFigures(parseSourceReferencesBytes(readFileSync(file)))
     .map(({ figure }) => figure.raster).filter(isDetachedSourceReferenceRaster).map(raster => {
       // Name the inventory only by the hash-derived path, before any file is read.
-      const hex = /^sha256:([a-f0-9]{64})$/u.exec(typeof raster.sha256 === 'string' ? raster.sha256 : '')?.[1]
-      if (!hex || raster.path !== sourceReferenceFigurePath(raster.sha256)) {
+      if (!/^sha256:[a-f0-9]{64}$/u.test(typeof raster.sha256 === 'string' ? raster.sha256 : '')
+        || raster.path !== sourceReferenceFigurePath(raster.sha256)) {
         fail('Source reference figure path does not match its sha256', 'SOURCE_REFERENCES_FIGURE_PATH_INVALID')
       }
       return raster.path
