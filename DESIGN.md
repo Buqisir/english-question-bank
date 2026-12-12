@@ -316,6 +316,13 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 - `stick="always"` 任何宽度都吸底（过生词「选择下一词」确认条）；`stick="narrow"` 只在 ≤640px 吸底（本卷词汇的勾选和打印条）。打印时不吸底。
 - 条里怎么排、内衬多少由调用处定；吸底时底部内衬要加 `env(safe-area-inset-bottom)`。
 
+### TreeNav 树形导航（`shared-ui/TreeNav.tsx`，Owner 2026-12-10 13:09 PT 在决策卡上同意新建）
+多层分类里点选一层做筛选（第一个用处：找题页「语法考点」左栏；以后单元学习、题本按题型分类也用它）。参考 WAI-ARIA APG Tree View、GitHub Primer TreeView、Algolia HierarchicalMenu、React Aria Tree。
+- **受控、不管业务：** `selectedKey`、`expandedKeys` 由调用处管；点整行 = 选中（`onSelect`），点箭头 = 展开收起（`onToggle`），两件事分开。0 项的节点、默认展开到第几层、选中项自动展开上级，都由调用处做。
+- **样子：** 行高 40，每层缩进 16px；左边箭头（单独一个键，叶子留同宽空位对齐，展开时转 90°），中间名字（太长省略，悬停出 Tooltip 全名），右边计数（等宽数字、弱色）。悬停底用列表滑块（FluidHoverList），选中行垫 `--eqb-color-state-selected`、字加粗；选中项的上级字也加粗，读作「在这条路径上」。
+- **键盘和读屏：** 照 APG。整棵树一个 Tab 停点；↑↓ 上下行，→ 展开 / 进第一个子项，← 收起 / 回父项，Home / End，Enter / 空格选中。平铺渲染展开的行，层级用 `aria-level` / `aria-setsize` / `aria-posinset` 交给读屏。
+- **手机不用树：** ≤640px 改成逐层进入的 RowList（点一行进下一层，顶栏返回上一层）。
+
 ### FrequencyBars 频次条（`shared-ui/FrequencyBars.tsx`，Owner 2026-12-10 定）
 一排细竖条，一年一根，高低是这个词那一年在高考真题里出现的次数。看「年年考还是偶尔一年」，不看具体数字。
 - **年份范围全站一套：** 库里有真题的全部年份（现在 2020–2026）。看板、词条页、词条卡一样。
