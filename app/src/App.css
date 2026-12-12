@@ -4023,6 +4023,17 @@ p.concierge-empty {
   font-weight: 500;
 }
 
+.concierge-paper-hit-why {
+  /* 服务器检索的理由行（BUB-502）：「讲到：塑料污染」「原文出现 microplastic」，跟在篇章名后、摘要前。 */
+  /* 不让摘要把它挤成「讲..」：摘要先缩，理由最多占半行。 */
+  flex: 0 0 auto;
+  max-width: 50%;
+  color: var(--eqb-color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .concierge-paper-hit-text {
   min-width: 0;
   white-space: nowrap;

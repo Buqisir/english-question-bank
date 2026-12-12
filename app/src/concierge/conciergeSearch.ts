@@ -1,15 +1,19 @@
 /**
  * conciergeSearch — runs a natural-language intent against the question bank.
  *
- * Local only (health check S9, Owner 2026-12-09: no AI question search). Exact
- * metadata matches come first; otherwise a keyword ranking across title /
- * passageTitle / summary / hit / source / region / tags.
+ * No AI (health check S9, Owner 2026-12-09: no AI question search). When the
+ * caller passes `serverSearch`, the server's lexical index (BUB-502: profile,
+ * search phrases, English keywords, English passage text) ranks first; when it
+ * is missing, warming up or fails, the local ranking below takes over: exact
+ * metadata matches first, otherwise keywords across title / passageTitle /
+ * summary / hit / source / region / tags.
  *
- * Pure: no network calls.
+ * Pure apart from the injected `serverSearch`.
  */
 
 import { groupTypeLabel, type GroupType, type QuestionGroupCard, type TopicLabel } from '../domain/questionBank.ts'
 import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
+import type { GroupSearchResponse } from '../services/groupSearch.ts'
 
 export type ConciergeSearchInput = {
   /** Raw user intent text. */
@@ -18,6 +22,14 @@ export type ConciergeSearchInput = {
   pendingQuery?: string | null
   /** All known question groups; required for keyword fallback rendering. */
   questionGroups: QuestionGroupCard[]
+  /** Server lexical search (BUB-502). Resolves null when unavailable; then the local ranking runs. */
+  serverSearch?: (query: string) => Promise<GroupSearchResponse | null>
+}
+
+/** What the server search relaxed or could not cover; the desk turns it into one hint line. */
+export type ConciergeSearchHints = {
+  relaxed: GroupSearchResponse['relaxed']
+  parsed: GroupSearchResponse['parsed']
 }
 
 export type ConciergeSearchHit = {
@@ -44,6 +56,15 @@ export type ConciergeSearchOutcome =
       /** Final message sent to backend (may include "原 query；补充说明：" prefix). */
       sentMessage: string
       source: 'steward'
+    }
+  | {
+      kind: 'results'
+      hits: ConciergeSearchHit[]
+      assistantMessage: string
+      query: string
+      sentMessage: string
+      source: 'server'
+      hints: ConciergeSearchHints
     }
   | {
       kind: 'results'
@@ -1050,11 +1071,59 @@ function buildSentMessage(intent: string, pendingQuery: string | null | undefine
   return trimmed
 }
 
+const SERVER_HIT_LIMIT = 40
+
+/**
+ * One reason line per server hit, in the teacher's words (planning thread, BUB-502): what the passage
+ * is about when the summary / search phrases matched, or the English word the passage contains when only
+ * the text did. Never the word 搜法, never a bigram: the segments are the teacher's own query words.
+ */
+export function serverHitReason(hit: GroupSearchResponse['hits'][number]): string {
+  const segments = hit.matchedSegments.filter((segment) => segment.trim())
+  if (!segments.length) return ''
+  const words = segments.slice(0, 3).join('、')
+  const fields = new Set(hit.matchedFields)
+  const aboutFields = ['profile', 'phrases', 'phrasesEn', 'keywords', 'prompt'] as const
+  if (aboutFields.some((field) => fields.has(field))) return `讲到：${words}`
+  if (fields.has('english')) return `原文出现 ${words}`
+  return ''
+}
+
+/** Server hits in server order, mapped onto the cards this page already holds; unknown ids are skipped. */
+export function serverSearchHits(groups: QuestionGroupCard[], response: GroupSearchResponse, limit = SERVER_HIT_LIMIT): ConciergeSearchHit[] {
+  const byId = new Map(groups.map((group) => [group.id, group]))
+  const hits: ConciergeSearchHit[] = []
+  for (const hit of response.hits) {
+    const group = byId.get(hit.groupId)
+    if (!group) continue
+    hits.push({ group, reason: serverHitReason(hit) })
+    if (hits.length >= limit) break
+  }
+  return hits
+}
+
 export async function runConciergeSearch(
   input: ConciergeSearchInput,
 ): Promise<ConciergeSearchOutcome> {
   const intent = input.intent.trim()
   const sentMessage = buildSentMessage(intent, input.pendingQuery)
+  // The server index knows topic / genre / year / 题型 / 篇位 but not regions or paper names: a query that
+  // names a region stays local (exact metadata lookup), and so does one the server finds nothing for
+  // (paper titles, source names the local fields still match).
+  const useServer = input.serverSearch && !parseLocalIntent(intent).region
+  const server = useServer ? await input.serverSearch!(intent) : null
+  const serverHits = server ? serverSearchHits(input.questionGroups, server) : []
+  if (server && serverHits.length > 0) {
+    return {
+      kind: 'results',
+      hits: serverHits,
+      assistantMessage: '',
+      query: intent,
+      sentMessage,
+      source: 'server',
+      hints: { relaxed: server.relaxed, parsed: server.parsed },
+    }
+  }
   const candidates = rankKeywordCandidates(input.questionGroups, intent)
   const localDirectHits = highConfidenceLocalHits(candidates)
 

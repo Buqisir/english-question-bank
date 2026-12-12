@@ -985,5 +985,42 @@ console.log('\n-- 13b. audit挂账 #3\': weak reasons never echo query-chrome fr
   )
 }
 
+// ------------------------------------------------------------------------
+console.log('\n-- BUB-502: server lexical search first, local ranking as the fallback --')
+{
+  const { serverHitReason } = await import(path.join(root, 'app/src/concierge/conciergeSearch.ts'))
+  const { relaxedHintLine, unsupportedHintLine } = await import(path.join(root, 'app/src/concierge/serverHints.ts'))
+  const pool = sampleQuestionGroups
+  const [first, second] = pool
+  const parsed = { family: 'reading', genre: null, year: 2019, sectionLetters: [], unsupported: null, text: '人工智能' }
+  const response = {
+    version: 'group-lexical-v1', parsed, relaxed: ['year'],
+    hits: [
+      { groupId: second.id, matchedFields: ['english'], matchedSegments: ['microplastic'] },
+      { groupId: 'group:not-loaded:reading-a', matchedFields: ['profile'], matchedSegments: ['人工智能'] },
+      { groupId: first.id, matchedFields: ['phrases', 'english'], matchedSegments: ['人工智能'] },
+    ],
+  }
+  const asked = []
+  const out = await runConciergeSearch({ intent: '2019年人工智能的阅读', questionGroups: pool, serverSearch: async (q) => { asked.push(q); return response } })
+  assertEqual('server hits keep server order; ids the page has not loaded are skipped', JSON.stringify(out.hits.map((h) => h.group.id)), JSON.stringify([second.id, first.id]))
+  assertEqual('server outcome source', out.source, 'server')
+  assertEqual('english-only match reads 原文出现', out.hits[0].reason, '原文出现 microplastic')
+  assertEqual('profile / phrase match reads 讲到', out.hits[1].reason, '讲到：人工智能')
+  assert('reason never says 搜法', !out.hits.some((h) => /搜法/.test(h.reason)))
+  assertEqual('condition-only hit has no reason line', serverHitReason({ groupId: 'x', matchedFields: [], matchedSegments: [] }), '')
+  assertEqual('relaxed hint names the dropped condition', relaxedHintLine(out.hints), '没有「2019 年」的，已放宽这个条件')
+  assertEqual('no listening hint without 听力', unsupportedHintLine(out.hints), '')
+  assert('listening hint points to the 题型 filter', /题型：听力/.test(unsupportedHintLine({ relaxed: [], parsed: { ...parsed, unsupported: 'listening' } })))
+
+  const warming = await runConciergeSearch({ intent: '生态环境', questionGroups: pool, serverSearch: async () => null })
+  assertEqual('server unavailable (warming / offline) → local ranking', warming.source, 'fallback')
+  const empty = await runConciergeSearch({ intent: '生态环境', questionGroups: pool, serverSearch: async () => ({ ...response, relaxed: [], hits: [] }) })
+  assertEqual('server finds nothing → local ranking (titles, source names)', empty.source, 'fallback')
+  const regionAsked = []
+  const region = await runConciergeSearch({ intent: '2024 九省联考 阅读', questionGroups: pool, serverSearch: async (q) => { regionAsked.push(q); return response } })
+  assertEqual('a region query stays local (the server index has no regions)', `${region.source}:${regionAsked.length}`, 'fallback:0')
+}
+
 console.log(`\nRestart cut ① local-search-intent verify: ${passed} passed, ${failed} failed`)
 if (failed > 0) process.exit(1)

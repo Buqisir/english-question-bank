@@ -57,6 +57,9 @@ import type { SimilarPassagesRequestState } from '../features/similar-passages/S
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
 
+// 只显示服务器检索的理由行（BUB-502）；本地检索的「讲X的 C 篇」原来就不在这一行显示，保持不变。
+const SERVER_REASON = /^(讲到：|原文出现 )/
+
 function buildSourceTypeLabel(paper: PaperResult): string {
   if (!paper.sourceType) return ''
   return SOURCE_TYPE_LABEL[paper.sourceType] || ''
@@ -328,11 +331,12 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
           )}
           {variant !== 'feed' && hitRows.length > 0 && (
             <ul className="concierge-paper-hits" aria-label="命中的篇章">
-              {hitRows.map(({ group }) => {
+              {hitRows.map(({ group, reason }) => {
                 const summary = compactSummary(group)
                 return (
                   <li key={group.id} className="concierge-paper-hit">
                     {!hideHitName && <span className="concierge-paper-hit-name">{compactPassageTitle(group)}</span>}
+                    {reason && SERVER_REASON.test(reason) && <span className="concierge-paper-hit-why">{reason}</span>}
                     {summary && <HighlightText className="concierge-paper-hit-text" text={summary} terms={highlightTerms} stopWords={HIGHLIGHT_STOP_WORDS} snippet={64} />}
                   </li>
                 )

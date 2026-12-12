@@ -26,15 +26,17 @@ import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import {
   runConciergeSearch,
   type ConciergeSearchHit,
+  type ConciergeSearchHints,
   type ConciergeSearchOutcome,
 } from './conciergeSearch.ts'
+import { fetchGroupSearch } from '../services/groupSearch.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { errorCopy, errorText } from '../features/shared/errorCopy.ts'
 
 export type ConciergeDeskState =
   | { kind: 'empty' }
   | { kind: 'loading'; query: string }
-  | { kind: 'results'; hits: ConciergeSearchHit[]; assistantMessage: string; query: string; usedFallback: boolean; fallbackReason?: string }
+  | { kind: 'results'; hits: ConciergeSearchHit[]; assistantMessage: string; query: string; usedFallback: boolean; fallbackReason?: string; hints?: ConciergeSearchHints }
   | { kind: 'clarification'; question: string; assistantMessage: string; pendingQuery: string }
   | { kind: 'error'; message: string; query: string }
 
@@ -148,6 +150,8 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
           intent: trimmed,
           pendingQuery,
           questionGroups: input.questionGroups,
+          // BUB-502: the server's lexical index first; null (warming, offline, rate-limited) → local ranking.
+          serverSearch: fetchGroupSearch,
         })
         if (requestId !== searchRequestRef.current) return
         if (outcome.kind === 'clarification') {
@@ -169,6 +173,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
           // the daily-limit explanation visible even when the all-weak honest-degrade
           // line would otherwise replace it (see pickResultsNoticeLine).
           fallbackReason: outcome.source === 'fallback' ? outcome.fallbackReason : undefined,
+          hints: outcome.source === 'server' ? outcome.hints : undefined,
         })
       } catch (error) {
         if (requestId !== searchRequestRef.current) return

@@ -54,6 +54,7 @@ import { fetchSimilarPassages, sendSimilarPassageFeedback } from '../services/si
 import { usePresence } from '../features/shared/useToastPresence.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import './ConciergeDesk.css'
+import { relaxedHintLine, unsupportedHintLine } from './serverHints.ts'
 import { errorText } from '../features/shared/errorCopy'
 
 export type ConciergeDeskProps = {
@@ -704,7 +705,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     return types.size === 1 && !types.has('reading')
   }, [liveHits])
   const highlightTerms = useMemo(
-    () => (state.kind === 'results' ? state.query.split(/\s+/).filter((part) => part.length >= 2) : []),
+    // 服务器检索：只标去掉题型、年份这些条件后剩下的内容词（BUB-502）。
+    () => (state.kind === 'results' ? (state.hints?.parsed.text ?? state.query).split(/\s+/).filter((part) => part.length >= 2) : []),
     [state],
   )
   const zeroLineEntry =
@@ -1052,6 +1054,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           steward-source paragraph. */}
       {state.kind === 'results' && !state.usedFallback && state.hits.length > 0 && state.assistantMessage && !filtersEmptiedResults && (
         <p className="concierge-assistant">{state.assistantMessage}</p>
+      )}
+
+      {/* 找题检索第一期（BUB-502）：服务器检索放宽了条件、或者查询提到听力时，各说一句（共用 Notice）。 */}
+      {state.kind === 'results' && searchResultsShown && relaxedHintLine(state.hints) && paperResults.length > 0 && !filtersEmptiedResults && (
+        <Notice kind="info" className="concierge-notice concierge-search-relaxed">{relaxedHintLine(state.hints)}</Notice>
+      )}
+      {state.kind === 'results' && searchResultsShown && unsupportedHintLine(state.hints) && (
+        <Notice kind="info" className="concierge-notice concierge-search-unsupported">{unsupportedHintLine(state.hints)}</Notice>
       )}
 
       {state.kind === 'error' && (
