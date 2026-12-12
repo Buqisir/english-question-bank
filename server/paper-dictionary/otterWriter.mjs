@@ -28,6 +28,15 @@ const MID_CHECKPOINT_INTERVAL_MS = 60_000
 // A WAL file past this size, a failed checkpoint, or three incomplete ones in a row get an alert and a
 // TRUNCATE checkpoint right after the reconcile.
 const WAL_ALERT_BYTES = 256 * 1024 * 1024
+const AUDIT_HOUR_PT = 4
+const AUDIT_ENTRIES = 200
+const AUDIT_FULL_EVERY_MS = 7 * 24 * 60 * 60_000
+const PT_PARTS = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit',
+  day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+function pacificClock(ms) {
+  const parts = Object.fromEntries(PT_PARTS.formatToParts(new Date(ms)).map(part => [part.type, part.value]))
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) }
+}
 const INCOMPLETE_CHECKPOINTS_ALERT = 3
 
 // The only code that opens otter.sqlite for writing. In the server it runs in the writer worker
@@ -40,6 +49,11 @@ export function createOtterWriter({
   // Only the backfill script: it fills a file that is not enabled yet, then enables it.
   ignoreEnabled = false, walAlertBytes = WAL_ALERT_BYTES,
   onGeneration = () => {}, onCondition = () => {},
+  // onActivity({ reconciling, since }) when a reconcile starts and ends: other background work can wait for it.
+  onActivity = () => {},
+  // Drift audit of the position-delta counts: once a day in this Pacific hour (low traffic, after the 3:00 sense
+  // job), AUDIT_ENTRIES entries in rotation; the whole library once a week.
+  auditHourPt = AUDIT_HOUR_PT, clock = () => Date.now(),
 }) {
   const filePath = otterIndexPath(rootDir, env)
   const disabled = ['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_INDEX_ENABLED ?? '').toLowerCase())
@@ -245,10 +259,12 @@ export function createOtterWriter({
     midCheckpointAt = performance.now()
     const started = performance.now()
     let result = null
+    onActivity({ reconciling: true, since: new Date().toISOString() })
     try {
       result = await reconcileWith(target, options)
       return result
     } finally {
+      onActivity({ reconciling: false, since: new Date().toISOString() })
       const total = performance.now() - started
       const worst = Math.max(0, ...Object.values(phases).map(phase => phase.maxSliceMs))
       if (result?.indexed || result?.removed || result?.failed || worst > 50) {
@@ -341,7 +357,7 @@ export function createOtterWriter({
     }
     // Catch up on counts a restart or an error left behind.
     await recomputeInChunks(target, target.dirtyEntryIds())
-    for (const paperId of removed) await sliced('remove-paper', target.removePaperSteps(paperId, { recompute: false }))
+    for (const paperId of removed) await sliced('remove-paper', target.removePaperSteps(paperId))
     const todo = refs.filter(ref => {
       if (only && !only.has(ref.paper_id)) return false
       const have = indexed.get(ref.paper_id)
@@ -379,8 +395,10 @@ export function createOtterWriter({
         }
         // Strays get their lemma while the paper is matched, so fillStrayLemmas has nothing left for them.
         const phase = track('index-paper')
+        // One paper at a time: its counts move by position deltas in its own transaction. A bulk run (first build,
+        // full rebuild) marks entries dirty instead and recomputes every entry once at the end.
         const written = await indexPaperSliced(target, paper, { match, matcherVersion, lemmatize, pause: phase.pause,
-          sliceMs: RECOMPUTE_SLICE_MS, stillCurrent }).finally(() => phase.done())
+          sliceMs: RECOMPUTE_SLICE_MS, stillCurrent, recompute: !bulk }).finally(() => phase.done())
         if (!written) { result.skipped++; again = true; continue }
         result.indexed++
       } catch (error) {
@@ -415,8 +433,37 @@ export function createOtterWriter({
       if (error.code === 'OTTER_WRITER_STOPPING') throw error
       logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
+    await auditIfDue(target)
     if (result.indexed || result.removed || result.failed) logger.info?.(`[otter-index] ${JSON.stringify(result)}`)
     return result
+  }
+
+  // Recomputes a rotating batch of entries whole and compares them with the stored counts; a difference is fixed,
+  // logged by entry and raised as a condition. Sliced like any other step.
+  async function auditIfDue(target) {
+    const { day, hour } = pacificClock(clock())
+    if (hour !== auditHourPt || target.meta('stat_audit_day') === day) return
+    const whole = !(clock() - Date.parse(target.meta('stat_audit_full_at') ?? '') < AUDIT_FULL_EVERY_MS)
+    const started = performance.now()
+    let checked = 0
+    const fixed = []
+    if (whole) target.setMeta('stat_audit_cursor', '')
+    for (;;) {
+      const batch = await sliced('stats-audit', target.auditStatsSteps({ limit: whole ? 1000 : AUDIT_ENTRIES }))
+      checked += batch.checked
+      fixed.push(...batch.fixed)
+      if (!whole || batch.wrapped) break
+    }
+    target.setMeta('stat_audit_day', day)
+    if (whole) target.setMeta('stat_audit_full_at', new Date(clock()).toISOString())
+    const scope = whole ? 'whole library' : 'rotation'
+    if (fixed.length) {
+      logger.warn?.(`[otter-index] ALERT stats audit (${scope}): ${fixed.length} of ${checked} entries differed and were fixed: ${fixed.slice(0, 50).join(', ')}`)
+      onCondition('otter-stats-drift', { text: `词典统计自检（${whole ? '整库' : '轮转'}）发现 ${fixed.length} 个词条和整条重算不一致，已修正：${fixed.slice(0, 10).join('、')}` })
+    } else {
+      logger.info?.(`[otter-index] stats audit (${scope}): ${checked} entries match in ${Math.round(performance.now() - started)} ms`)
+      onCondition('otter-stats-drift', null)
+    }
   }
 
   function run(options) {

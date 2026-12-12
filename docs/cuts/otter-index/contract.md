@@ -167,6 +167,29 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 听力原文切句的输入版本 `OTTER_LISTENING_INPUT_VERSION` 取自 `shared/listening-sentences/lineWraps.mjs` 的 `LINE_WRAP_RULE_VERSION`（服务端合并句规则，BUB-478）。改合并规则的人在那里加一，只重建有 `block_kind='transcript'` 块的卷。BUB-478 的合并在 12-11 06:10 PT 那次全量重建前已上线，生产索引已经是合并后的句子，所以首版不重建。meta 里还没有这个值的库，直接记下当前版本，不重建。
 - 测试：`scripts/verify-otter-incremental.mjs` 用仓库里的真实样卷，覆盖新增短语、改变体、删词条、短语压在单词上、同文两卷、迁移、暂停开关、算法版本和听力版本。每种情况都和按新词条全量重建的结果逐表逐行比对。
 
+### 8.2 统计按位置差额
+
+发卷、撤卷、改版、判义写回（含歧义候选落定）都走同一套差额，在写出现行的同一个事务里一起提交，不再把触及的词条整条重算（旧做法一份卷约重扫全库 78% 的出现行）。
+
+- 范围：这份卷改前改后的出现行，加上同文去重里和它同一处（词条、去重键、句号、起止）的其他行（`block_hash` 索引查，含本卷里同一段文字的另一份）。只在这些位置重选代表行（`rep_public`/`rep_all`），别处的代表行不动。
+- 计数：`entry_stat`、`sense_stat` 加上「新代表的贡献 − 旧代表的贡献」。各字段：
+
+| 字段 | 怎么更新 |
+| --- | --- |
+| gaokao、mock、unassigned_gaokao、unassigned_mock | 按代表行加减 |
+| gaokao_recent5 | 按代表行加减（近五年起点变了走整库重算） |
+| by_year_json、by_group_type_json | 每个键按代表行加减，减到 0 删键（年份集合随之正确） |
+| papers（去重后的卷数） | 不能按行加减：按「这份卷对这个词条有没有有效行」的改前改后 ±1 |
+| sense_stat.gaokao、mock | 按代表行的义项加减，两项都为 0 删行 |
+| 代表标记 rep_public、rep_all | 不加减：受影响位置内重选 |
+
+  真题卷数 n/37、首次和最近出现这类读时由出现行或 by_year 算，不存。
+- 兜底：差额会把某个值减成负数时，说明存量已漂移，这个词条记进 `stat_dirty`，下次对账整条重算。首次建库和全量重建（批量）仍然标 dirty，最后整库重算一次；新学年、`OTTER_STATS_VERSION` 变了也整库重算。
+- 漂移自检：写入线程每天 4:00 PT（判义任务之后的低峰）轮转抽 200 个词条整条重算，和存量比，不一致就修正、日志点名、告警看板 `otter-stats-drift`。每周做一次整库核对。meta：`stat_audit_cursor`、`stat_audit_day`、`stat_audit_full_at`。
+- 对账进行中信号：主线程 `otterIndexService.writerState()` 带 `reconciling` 和 `since`，别的重活可以等它结束。
+- 测试：`scripts/verify-otter-stat-deltas.mjs`：逐卷建库、发撤改三份卷、同文两卷换代表、判义写回、随机 200 步（每 20 步）都和整库重算逐行比对；改坏一个计数，自检能找到并修好。
+- 实测（289 卷 64.8 万出现行的合成库）：发一份真题卷建索引加差额共 0.41–0.43 s，写入线程最长单片 24 ms（改前建索引 0.35 s 加重算 4.5 s）；撤一份卷 0.17 s；判义写回 500 行 0.36 s。
+
 ### 7.4 近邻判义复核（review-2）
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。
 - 停用：7 天滚动合计一致率 < 95%，或少数义项合计（≥10 处）< 90%；单日 < 85% 立即停。结果逐次追加到样本库 `review-results.ndjson`（带 `rule` 和 `decision`），停用、启用写进 `manifest.json`（`disabled`、`disabledReason`、`enabledReason`）。

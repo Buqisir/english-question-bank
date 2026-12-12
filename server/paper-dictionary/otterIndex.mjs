@@ -289,6 +289,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     }
   }
 
+  const drain = steps => {
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+    }
+  }
   const runPlan = entryId => {
     const steps = planEntry(entryId)
     for (;;) {
@@ -344,6 +350,260 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       yield
     }
     if (unbumped) transaction(bump)
+  }
+
+  // ---- Position deltas (发卷、撤卷、改版、判义写回) ----
+  // A write changes one paper's rows. Only the places (slots: entry, dedupe key, sentence, span) those rows sit in
+  // can change representative: the paper's own rows plus, for shared text (≥ OTTER_DEDUPE_MIN_CHARS), the rows of
+  // the same text in other papers. The counts move by (new representatives) − (old representatives), and an
+  // entry's paper count by whether this paper has a counted row for it before and after. Everything runs inside the
+  // write's own transaction, so the rows and the counts commit together. A count that would go negative means the
+  // stored counts had drifted: that entry is marked dirty and recomputed whole by the next reconcile.
+  const scopeColumns = `o.id, o.entry_id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
+      o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key,
+      length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} AS shared, b.block_hash, p.tier, p.year, p.visibility
+    FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key`
+  const paperScopeRows = () => q(`SELECT ${scopeColumns} WHERE o.paper_id = ?`)
+  const positionScopeRows = () => q(`SELECT ${scopeColumns} WHERE o.paper_id = ? AND o.block_key = ? AND o.sentence = ?
+    AND o.start_cp = ? AND o.end_cp = ?`)
+  // Every row of one shared text, this paper's other copies of it included (the same text twice in one paper).
+  const sharedTextRows = () => q(`SELECT ${scopeColumns} WHERE b.block_hash = ? AND length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS}`)
+  const memberOf = () => q(`SELECT MAX(p.visibility = 'public') AS pub, COUNT(*) AS n FROM occurrence o
+    JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
+    WHERE o.entry_id = ? AND o.paper_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'`)
+  const slotKey = row => `${row.entry_id}\u001f${row.dedupe_key}\u001f${row.sentence}\u001f${row.start_cp}\u001f${row.end_cp}`
+  const counted = row => !row.ambiguous && row.role !== 'answer'
+  const audiencesOf = row => row.visibility === 'public' ? ['public', 'all'] : ['all']
+
+  // Membership of one paper per entry: { public, all } booleans, from that paper's rows (whole-paper scope) or
+  // from the index (a few positions only).
+  function membershipFromRows(rows) {
+    const member = new Map()
+    for (const row of rows) {
+      if (!counted(row)) continue
+      const held = member.get(row.entry_id) ?? { public: false, all: false }
+      for (const audience of audiencesOf(row)) held[audience] = true
+      member.set(row.entry_id, held)
+    }
+    return member
+  }
+  function membershipFromIndex(paperId, entryIds) {
+    const member = new Map()
+    for (const entryId of entryIds) {
+      const row = memberOf().get(entryId, paperId)
+      member.set(entryId, { public: Boolean(row?.n && row.pub), all: Boolean(row?.n) })
+    }
+    return member
+  }
+  const blankDelta = () => ({ public: { ...blankStat(), papers: 0 }, all: { ...blankStat(), papers: 0 } })
+
+  // The rows a write can move, read before it (stored flags) and after it (flags to choose). positions: null for
+  // the whole paper, or [[blockKey, sentence, start, end], …].
+  function captureScope(paperId, positions) {
+    const rows = positions ? positions.flatMap(position => positionScopeRows().all(paperId, ...position)) : paperScopeRows().all(paperId)
+    // A few positions: the paper's other rows of these entries count too, so membership comes from the index.
+    const member = positions ? membershipFromIndex(paperId, new Set(rows.map(row => row.entry_id))) : membershipFromRows(rows)
+    return { rows, member }
+  }
+
+  // Generator: yields between pages; returns { entries, flags } after writing flags and counts.
+  function* applyScopeDeltaSteps(paperId, positions, before, after) {
+    const slots = new Set()
+    const hashes = new Set()
+    const entries = new Set()
+    for (const row of [...before.rows, ...after.rows]) {
+      slots.add(slotKey(row))
+      entries.add(row.entry_id)
+      if (row.shared) hashes.add(row.block_hash)
+    }
+    const inScope = new Set([...before.rows, ...after.rows].map(row => row.id))
+    const others = []
+    let read = 0
+    for (const hash of hashes) {
+      for (const row of sharedTextRows().all(hash)) if (!inScope.has(row.id) && slots.has(slotKey(row))) others.push(row)
+      if (++read % 4 === 0) yield
+    }
+    const deltas = new Map()
+    const deltaOf = entryId => {
+      if (!deltas.has(entryId)) deltas.set(entryId, blankDelta())
+      return deltas.get(entryId)
+    }
+    const fromYear = recentFrom()
+    // Old representatives: the stored flags of this paper's old rows and of the other papers' rows.
+    let seen = 0
+    const page = () => ++seen % DELTA_PAGE_ROWS === 0
+    for (const row of [...before.rows, ...others]) {
+      if (page()) yield
+      if (!counted(row)) continue
+      if (row.rep_public && row.visibility === 'public') addToStat(deltaOf(row.entry_id).public, row, fromYear, -1)
+      if (row.rep_all) addToStat(deltaOf(row.entry_id).all, row, fromYear, -1)
+    }
+    yield
+    // New representatives, chosen per place among this paper's new rows and the other papers' rows.
+    const best = { public: new Map(), all: new Map() }
+    for (const row of [...after.rows, ...others]) {
+      if (page()) yield
+      const key = slotKey(row)
+      for (const audience of audiencesOf(row)) {
+        const held = best[audience].get(key)
+        if (!held || representativeBefore(row, held) < 0) best[audience].set(key, row)
+      }
+    }
+    const reps = { public: new Set(best.public.values()), all: new Set(best.all.values()) }
+    const gains = []
+    const losses = []
+    for (const row of [...after.rows, ...others]) {
+      if (page()) yield
+      const rep = [reps.public.has(row) ? 1 : 0, reps.all.has(row) ? 1 : 0]
+      if (rep[0] !== row.rep_public || rep[1] !== row.rep_all) {
+        (rep[0] < row.rep_public || rep[1] < row.rep_all ? losses : gains).push([rep[0], rep[1], row.id])
+      }
+      if (!counted(row)) continue
+      if (rep[0]) addToStat(deltaOf(row.entry_id).public, row, fromYear, 1)
+      if (rep[1]) addToStat(deltaOf(row.entry_id).all, row, fromYear, 1)
+    }
+    yield
+    // Paper counts: this paper counted for an entry before, after, or both.
+    // An entry seen on one side only (a candidate that went, a row that came): its membership on the other side
+    // is read now, which for a whole paper is never needed (rows are the whole paper on both sides).
+    const missing = (side, member) => [...entries].filter(entryId => !member.has(entryId))
+    const memberBefore = before.member
+    const memberAfter = after.member
+    if (positions) {
+      for (const [entryId, value] of membershipFromIndex(paperId, missing('after', memberAfter))) memberAfter.set(entryId, value)
+    }
+    for (const entryId of entries) {
+      const was = memberBefore.get(entryId) ?? { public: false, all: false }
+      const now = memberAfter.get(entryId) ?? { public: false, all: false }
+      for (const audience of ['public', 'all']) {
+        const change = Number(now[audience]) - Number(was[audience])
+        if (change) deltaOf(entryId)[audience].papers += change
+      }
+    }
+    const flags = [...gains, ...losses]
+    for (let at = 0; at < flags.length; at += WRITE_STEP_ROWS) {
+      setFlags(flags.slice(at, at + WRITE_STEP_ROWS))
+      yield
+    }
+    let written = 0
+    for (const [entryId, delta] of deltas) {
+      applyCountDelta(entryId, delta)
+      if (++written % 100 === 0) yield
+    }
+    return { entries: entries.size, flags: flags.length }
+  }
+
+  const readStat = (entryId, audience) => {
+    const row = q('SELECT * FROM entry_stat WHERE entry_id = ? AND audience = ?').get(entryId, audience)
+    if (!row) return null
+    return { gaokao: row.gaokao, mock: row.mock, recent: row.gaokao_recent5, papers: row.papers,
+      unassigned: { gaokao: row.unassigned_gaokao, mock: row.unassigned_mock },
+      byYear: JSON.parse(row.by_year_json), byGroupType: JSON.parse(row.by_group_type_json) }
+  }
+  const isEmptyDelta = delta => !delta.gaokao && !delta.mock && !delta.recent && !delta.papers && !delta.unassigned.gaokao
+    && !delta.unassigned.mock && !Object.values(delta.byYear).some(Boolean) && !Object.values(delta.byGroupType).some(Boolean)
+    && ![...delta.senses.values()].some(counts => counts.gaokao || counts.mock)
+  // Adds one entry's delta to its stored counts (both audiences), in the caller's transaction.
+  function applyCountDelta(entryId, delta) {
+    let drifted = false
+    for (const audience of ['public', 'all']) {
+      const change = delta[audience]
+      if (isEmptyDelta(change)) continue
+      const stat = readStat(entryId, audience) ?? { gaokao: 0, mock: 0, recent: 0, papers: 0, unassigned: { gaokao: 0, mock: 0 }, byYear: {}, byGroupType: {} }
+      const add = (object, key, value) => {
+        const next = (object[key] ?? 0) + value
+        if (next < 0) drifted = true
+        if (next) object[key] = next
+        else delete object[key]
+      }
+      for (const key of ['gaokao', 'mock', 'recent', 'papers']) add(stat, key, change[key])
+      for (const key of ['gaokao', 'mock']) add(stat.unassigned, key, change.unassigned[key])
+      for (const [year, value] of Object.entries(change.byYear)) add(stat.byYear, year, value)
+      for (const [type, value] of Object.entries(change.byGroupType)) add(stat.byGroupType, type, value)
+      for (const key of ['gaokao', 'mock', 'recent', 'papers']) stat[key] ??= 0
+      for (const key of ['gaokao', 'mock']) stat.unassigned[key] ??= 0
+      if (!stat.gaokao && !stat.mock) {
+        q('DELETE FROM entry_stat WHERE entry_id = ? AND audience = ?').run(entryId, audience)
+        q('DELETE FROM sense_stat WHERE entry_id = ? AND audience = ?').run(entryId, audience)
+        continue
+      }
+      q(`INSERT INTO entry_stat (entry_id, audience, gaokao, mock, gaokao_recent5, papers, unassigned_gaokao, unassigned_mock,
+          by_year_json, by_group_type_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(entry_id, audience) DO UPDATE SET gaokao = excluded.gaokao, mock = excluded.mock,
+          gaokao_recent5 = excluded.gaokao_recent5, papers = excluded.papers, unassigned_gaokao = excluded.unassigned_gaokao,
+          unassigned_mock = excluded.unassigned_mock, by_year_json = excluded.by_year_json, by_group_type_json = excluded.by_group_type_json`)
+        .run(entryId, audience, stat.gaokao, stat.mock, stat.recent, stat.papers, stat.unassigned.gaokao, stat.unassigned.mock,
+          JSON.stringify(stat.byYear), JSON.stringify(stat.byGroupType))
+      for (const [senseId, counts] of change.senses) {
+        if (!counts.gaokao && !counts.mock) continue
+        const held = q('SELECT gaokao, mock FROM sense_stat WHERE sense_id = ? AND audience = ?').get(senseId, audience) ?? { gaokao: 0, mock: 0 }
+        const next = { gaokao: held.gaokao + counts.gaokao, mock: held.mock + counts.mock }
+        if (next.gaokao < 0 || next.mock < 0) drifted = true
+        if (next.gaokao <= 0 && next.mock <= 0) q('DELETE FROM sense_stat WHERE sense_id = ? AND audience = ?').run(senseId, audience)
+        else {
+          q(`INSERT INTO sense_stat (sense_id, audience, entry_id, gaokao, mock) VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(sense_id, audience) DO UPDATE SET gaokao = excluded.gaokao, mock = excluded.mock`)
+            .run(senseId, audience, entryId, next.gaokao, next.mock)
+        }
+      }
+    }
+    if (drifted) markDirty([entryId])
+  }
+
+  // ---- Drift audit: an entry recomputed whole, compared with what the deltas left. ----
+  const storedCounts = entryId => {
+    const stats = q('SELECT * FROM entry_stat WHERE entry_id = ? ORDER BY audience').all(entryId)
+      .map(row => ({ ...row, by_year_json: sortedJson(row.by_year_json), by_group_type_json: sortedJson(row.by_group_type_json) }))
+    const senses = q('SELECT sense_id, audience, gaokao, mock FROM sense_stat WHERE entry_id = ? ORDER BY sense_id, audience').all(entryId)
+    return JSON.stringify({ stats: stats.map(row => ({ ...row })), senses: senses.map(row => ({ ...row })) })
+  }
+  const plannedCounts = (entryId, totals) => {
+    const stats = []
+    const senses = []
+    for (const audience of ['all', 'public']) {
+      const stat = totals[audience]
+      if (!stat.gaokao && !stat.mock) continue
+      stats.push({ entry_id: entryId, audience, gaokao: stat.gaokao, mock: stat.mock, gaokao_recent5: stat.recent,
+        papers: stat.papers.size, unassigned_gaokao: stat.unassigned.gaokao, unassigned_mock: stat.unassigned.mock,
+        by_year_json: sortedJson(JSON.stringify(stat.byYear)), by_group_type_json: sortedJson(JSON.stringify(stat.byGroupType)) })
+      for (const [senseId, counts] of stat.senses) senses.push({ sense_id: senseId, audience, gaokao: counts.gaokao, mock: counts.mock })
+    }
+    senses.sort((a, b) => compareText(a.sense_id, b.sense_id) || compareText(a.audience, b.audience))
+    return JSON.stringify({ stats, senses })
+  }
+  // Checks up to `limit` entries after the meta cursor (wrapping), fixing any that differ. Generator: yields
+  // between pages of rows; each fix is its own short transaction. Returns { checked, fixed, wrapped }.
+  function* auditStatsSteps({ limit = 200 } = {}) {
+    const cursor = meta('stat_audit_cursor') ?? ''
+    let ids = q('SELECT DISTINCT entry_id FROM occurrence WHERE entry_id > ? ORDER BY entry_id LIMIT ?').all(cursor, limit).map(row => row.entry_id)
+    let wrapped = false
+    if (ids.length < limit) {
+      wrapped = true
+      ids = ids.concat(q('SELECT DISTINCT entry_id FROM occurrence WHERE entry_id <= ? ORDER BY entry_id LIMIT ?')
+        .all(cursor, limit - ids.length).map(row => row.entry_id))
+    }
+    // Entries whose counts outlived their rows (an entry_stat row with no occurrence left).
+    const orphans = wrapped ? q('SELECT DISTINCT entry_id FROM entry_stat WHERE entry_id NOT IN (SELECT entry_id FROM occurrence)').all().map(row => row.entry_id) : []
+    const fixed = []
+    let checked = 0
+    for (const entryId of [...new Set([...ids, ...orphans])]) {
+      const seq = writeSeq
+      const steps = planEntry(entryId)
+      let step = steps.next()
+      while (!step.done) { yield; step = steps.next() }
+      if (seq !== writeSeq) continue
+      checked++
+      const { flags, totals } = step.value
+      if (flags.length || plannedCounts(entryId, totals) !== storedCounts(entryId)) {
+        fixed.push(entryId)
+        transaction(() => { applyPlan(entryId, step.value); bump() })
+      }
+      yield
+    }
+    const last = ids.at(-1)
+    transaction(() => setMeta('stat_audit_cursor', wrapped || last === undefined ? '' : last))
+    return { checked, fixed, wrapped }
   }
 
   // List indexes a file with rows still lacks; the service builds them on another connection.
@@ -414,6 +674,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const tick = () => ++since >= WRITE_STEP_ROWS ? (since = 0, true) : false
     try {
       const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
+      const scopeBefore = recompute ? captureScope(paper.paperId, null) : null
       yield* deletePaperRowsSteps(paper.paperId)
       q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
           matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'indexed', NULL)
@@ -468,10 +729,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (strays.some(stray => !stray.lemma)) setMeta('stray_lemmas_missing', '1')
       const after = new Set(rows.map(row => row.entryId))
       const touched = [...new Set([...before, ...after])]
-      if (recompute) {
-        stepsRecompute = true
-        try { recomputeStats(touched) } finally { stepsRecompute = false }
-      } else markDirty(touched)
+      if (recompute) yield* applyScopeDeltaSteps(paper.paperId, null, scopeBefore, captureScope(paper.paperId, null))
+      else markDirty(touched)
       setMeta('last_indexed_at', new Date(now()).toISOString())
       bump()
       const result = { touched: touched.length,
@@ -524,13 +783,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     let committed = false
     try {
       const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paperId).map(r => r.entry_id)
+      const scopeBefore = recompute ? captureScope(paperId, null) : null
       yield
       yield* deletePaperRowsSteps(paperId)
       q('DELETE FROM paper_index WHERE paper_id = ?').run(paperId)
-      if (recompute) {
-        stepsRecompute = true
-        try { recomputeStats(before) } finally { stepsRecompute = false }
-      } else markDirty(before)
+      if (recompute) yield* applyScopeDeltaSteps(paperId, null, scopeBefore, { rows: [], member: new Map() })
+      else markDirty(before)
       bump()
       db.exec('COMMIT')
       committed = true
@@ -567,8 +825,22 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const rejected = []
     const touched = new Set()
     const at = new Date(now()).toISOString()
-    const write = () => {
-      for (const input of rows) {
+    const blockOf = input => input.blockKey ? q('SELECT * FROM block WHERE paper_id = ? AND block_key = ?').get(input.paperId, input.blockKey)
+      : q('SELECT * FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?').get(input.paperId, input.groupId, input.locator)
+    // One paper at a time: its positions are read, written and their counts moved before the next paper's, so a
+    // shared text annotated in two papers of one batch is never read half-written.
+    const writePaper = paperRows => {
+      const positions = new Map()
+      if (recompute) {
+        for (const input of paperRows) {
+          const block = input.paperId && blockOf(input)
+          if (!block || ![input.sentence, input.start, input.end].every(Number.isInteger)) continue
+          positions.set(JSON.stringify([block.block_key, input.sentence, input.start, input.end]),
+            [block.block_key, input.sentence, input.start, input.end])
+        }
+      }
+      const scope = positions.size ? captureScope(paperRows[0].paperId, [...positions.values()]) : null
+      for (const input of paperRows) {
         const block = input.blockKey ? q('SELECT * FROM block WHERE paper_id = ? AND block_key = ?').get(input.paperId, input.blockKey)
           : q('SELECT * FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?').get(input.paperId, input.groupId, input.locator)
         const groupId = block?.group_id ?? input.groupId
@@ -606,8 +878,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           .run(input.senseId, source, hit.id)
         touched.add(input.entryId)
       }
-      if (recompute) recomputeStats([...touched])
-      else markDirty([...touched])
+      if (scope) {
+        const paperId = paperRows[0].paperId
+        drain(applyScopeDeltaSteps(paperId, [...positions.values()], scope, captureScope(paperId, [...positions.values()])))
+      }
+    }
+    const write = () => {
+      for (const paperRows of Map.groupBy(rows, input => input.paperId).values()) writePaper(paperRows)
+      if (!recompute) markDirty([...touched])
       if (accepted.length) bump()
     }
     transaction(write)
@@ -925,7 +1203,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, writeSenseAnnotations,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
     indexesBuilt() { listsReadyCache = null },
@@ -969,6 +1247,8 @@ const LIST_INDEXES = [
 // Rows one step of replacePaperSteps writes or deletes before it yields.
 const WRITE_STEP_ROWS = 250
 const RECOMPUTE_PAGE_ROWS = 500
+// Rows a position delta handles in memory before it yields.
+const DELTA_PAGE_ROWS = 1000
 // Changed flags written per transaction (about 5 ms there).
 const FLAG_WRITE_ROWS = 500
 export const OTTER_STATS_VERSION = 'stats-5-dedupe-flags'
@@ -984,18 +1264,25 @@ function blankStat() {
     byGroupType: {}, senses: new Map() }
 }
 
-function addToStat(stat, row, fromYear) {
+// sign -1 takes a row back out (position deltas).
+function addToStat(stat, row, fromYear, sign = 1) {
   const tier = row.tier === 'gaokao' ? 'gaokao' : 'mock'
-  stat[tier]++
-  if (!row.sense_id) stat.unassigned[tier]++
+  stat[tier] += sign
+  if (!row.sense_id) stat.unassigned[tier] += sign
   else {
     if (!stat.senses.has(row.sense_id)) stat.senses.set(row.sense_id, { gaokao: 0, mock: 0 })
-    stat.senses.get(row.sense_id)[tier]++
+    stat.senses.get(row.sense_id)[tier] += sign
   }
   if (tier !== 'gaokao') return
-  if (row.year) stat.byYear[row.year] = (stat.byYear[row.year] ?? 0) + 1
-  if (row.year && row.year >= fromYear) stat.recent++
-  stat.byGroupType[row.group_type] = (stat.byGroupType[row.group_type] ?? 0) + 1
+  if (row.year) stat.byYear[row.year] = (stat.byYear[row.year] ?? 0) + sign
+  if (row.year && row.year >= fromYear) stat.recent += sign
+  stat.byGroupType[row.group_type] = (stat.byGroupType[row.group_type] ?? 0) + sign
+}
+
+// JSON of an object with its keys sorted (counts compared regardless of insertion order).
+function sortedJson(text) {
+  const object = JSON.parse(text)
+  return JSON.stringify(Object.fromEntries(Object.keys(object).sort().map(key => [key, object[key]])))
 }
 
 // Before production backfill (Owner authorization) there is no file: every read is empty and
