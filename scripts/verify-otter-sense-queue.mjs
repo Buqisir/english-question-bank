@@ -14,7 +14,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
-import { listQueuePapers, pendingForPaper, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
+import { listQueuePapers, pendingForPaper, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
 import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
 import { findHomographs, readSharedForms, sharedFormProblems } from '../server/paper-dictionary/sharedForms.mjs'
 
@@ -142,6 +142,33 @@ try {
   })()
   assert.equal(notReady, 503)
   console.log('ok sense queue routes: Owner and import accounts only, 503 before the index is enabled')
+
+  // BUB-491: the paper route takes its entries from the dictionary the server loaded; while that is loading or
+  // failed it answers 503 + retry-after; only with the dictionary switched off does it read the entries itself.
+  const paperCall = async paperDictionary => {
+    const sent = {}
+    const headers = {}
+    const url = new URL('http://x/api/paper-dictionary/sense-queue/paper-mock-queue')
+    const route = createSenseQueueRoutes({ rootDir: root }).find(item => item.method === 'GET' && item.pattern.test(url.pathname)
+      && url.pathname.match(item.pattern)[1])
+    await route.handle({ request: {}, url, match: url.pathname.match(route.pattern),
+      response: { setHeader: (name, value) => { headers[name] = value } },
+      context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human' }, otterIndex: index, paperDictionary,
+        sendJson: (_r, status, payload) => Object.assign(sent, { status, payload }) } })
+    return { ...sent, headers }
+  }
+  const fromDictionary = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' })
+  assert.equal(fromDictionary.status, 200)
+  assert.deepEqual(fromDictionary.payload, pendingForPaper(index, senseEntries, 'paper-mock-queue',
+    { priority: readSensePriority(root) }), 'the route uses the loaded dictionary\'s sense entries')
+  for (const status of ['loading', 'failed']) {
+    const busy = await paperCall({ otter: null, otterStatus: () => status })
+    assert.equal(busy.status, 503, `${status}: 503`)
+    assert.equal(busy.headers['retry-after'], '1', `${status}: retry-after`)
+  }
+  const disabled = await paperCall({ otter: null, otterStatus: () => 'disabled' })
+  assert.equal(disabled.status, 200, 'dictionary switched off: the route reads the entries itself')
+  console.log('ok sense queue routes: entries from the loaded dictionary, 503 + retry-after while it loads or failed')
 
   // ---- shared homograph forms stay complete against the real entry data ----
   const real = readMatchEntries(root)

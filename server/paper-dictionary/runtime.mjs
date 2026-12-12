@@ -38,12 +38,12 @@ import { createTranslationScheduler } from '../paper-translation/scheduler.mjs'
 import { createSingleFlight } from '../paper-translation/singleFlight.mjs'
 import { createUsageLedger, unavailableLedger } from '../paper-translation/usageLedger.mjs'
 import { lookupSurface, openPaperDictionary } from './store.mjs'
-import { openOtterDictionary, readOtterOccurrence } from './otter.mjs'
+import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
 import { paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
-import { createOtterFrequency, GROUP_TYPES, readCurriculumLevels } from './frequency.mjs'
+import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
 
 function serviceError(code, message, status) {
   const error = new Error(message)
@@ -73,6 +73,10 @@ export function createPaperDictionaryRuntime({
   gaokaoVocabulary = sharedGaokaoVocabulary,
   fetchImpl = fetch,
   sensePickAdapter,
+  otterLoad = 'sync',
+  loadOtterAsync = openOtterDictionaryAsync,
+  onOtterLoad = () => {},
+  otterRetryMs = 60_000,
 } = {}) {
   const enabled = featureEnabled(env)
   let vocabulary
@@ -88,7 +92,56 @@ export function createPaperDictionaryRuntime({
     return vocabulary
   }
   const filePath = dictionaryPathFrom(rootDir, env)
-  const otter = enabled ? openOtterDictionary(rootDir) : null
+  // BUB-491: the server loads the otter dictionary once, asynchronously (~6,200 entry files; reading them in one
+  // go held the event loop 0.7 s cold at startup). Until it is loaded `otter` is null and the routes wait for
+  // whenOtterReady(); a failed load is retried every OTTER_RETRY_MS while callers get DICTIONARY_UNAVAILABLE.
+  // Scripts and tests keep the synchronous open (otterLoad: 'sync', the default).
+  let otter = null
+  let otterStatus = enabled ? 'loading' : 'disabled'
+  let otterLoading = null
+  let otterRetryTimer = null
+  let closed = false
+  // A throwing listener must not turn into an unhandled rejection or stop the retries.
+  const reportOtterLoad = event => {
+    try { onOtterLoad(event) } catch { /* the listener's own failure is not the dictionary's */ }
+  }
+  function startOtterLoad() {
+    otterStatus = 'loading'
+    const stats = {}
+    otterLoading = Promise.resolve()
+      .then(() => loadOtterAsync(rootDir, { stats }))
+      .then(loaded => {
+        otter = loaded
+        otterStatus = 'ready'
+        reportOtterLoad({ status: 'ready', ms: Math.round(stats.ms ?? 0), maxSliceMs: Math.round(stats.maxSliceMs ?? 0),
+          slices: stats.slices ?? 0, files: stats.files ?? 0, entries: loaded.listEntries().length })
+      }, error => {
+        otterStatus = 'failed'
+        reportOtterLoad({ status: 'failed', error })
+        if (closed) return
+        otterRetryTimer = setTimeout(startOtterLoad, otterRetryMs)
+        otterRetryTimer.unref?.()
+      })
+  }
+  if (enabled) {
+    if (otterLoad === 'async') startOtterLoad()
+    else {
+      otter = openOtterDictionary(rootDir)
+      otterStatus = 'ready'
+    }
+  }
+  /** 'ready' | 'loading' | 'failed' | 'disabled', after waiting up to timeoutMs for a load in progress. */
+  async function whenOtterReady(timeoutMs = 0) {
+    if (otterStatus !== 'loading' || !otterLoading || timeoutMs <= 0) return otterStatus
+    let timer
+    await Promise.race([otterLoading, new Promise(resolve => { timer = setTimeout(resolve, timeoutMs) })])
+    clearTimeout(timer)
+    return otterStatus
+  }
+  function requireOtter() {
+    if (!otter) throw serviceError('DICTIONARY_UNAVAILABLE', '词典暂不可用', 503)
+    return otter
+  }
   const publicOrigin = env.QUESTION_BANK_PUBLIC_ORIGIN || ''
   let opened = null
 
@@ -409,15 +462,15 @@ export function createPaperDictionaryRuntime({
   function entry({ surface, entryId, context, userId }) {
     admitEntry(context, userId)
     const found = entryId
-      ? entryId.length <= MAX_WORD_UTF16 && otter.entryById(entryId)
-      : surface && surface.length <= MAX_WORD_UTF16 && otter.find(surface)
+      ? entryId.length <= MAX_WORD_UTF16 && requireOtter().entryById(entryId)
+      : surface && surface.length <= MAX_WORD_UTF16 && requireOtter().find(surface)
     return withRelatedPhrases(found)
   }
 
   let frequencyIndex
   function frequencyData() {
     if (!otter?.available) throw serviceError('DICTIONARY_UNAVAILABLE', '词典暂不可用', 503)
-    frequencyIndex ??= createOtterFrequency({ otter, levels: readCurriculumLevels(rootDir) })
+    frequencyIndex ??= createOtterFrequency({ otter, levels: otter.curriculumLevels })
     return frequencyIndex
   }
 
@@ -430,7 +483,7 @@ export function createPaperDictionaryRuntime({
   // 按词找篇章：一个词出现过的题组，一组一行，给词条页的「含这个词的篇章」。
   async function passages({ entryId, source, type, senseId, context, userId }) {
     admitEntry(context, userId)
-    const found = entryId && entryId.length <= MAX_WORD_UTF16 && (otter.entryById(entryId) || otter.find(entryId))
+    const found = entryId && entryId.length <= MAX_WORD_UTF16 && (requireOtter().entryById(entryId) || otter.find(entryId))
     if (!found) return null
     const result = await frequencyData().passages(withRelatedPhrases(found, { forPassages: true }), {
       source: source === 'real' || source === 'mock' ? source : 'all',
@@ -445,7 +498,7 @@ export function createPaperDictionaryRuntime({
   // 缺例句的义项从生产词典索引补一句（BUB-479）。只认这个词条真有的、git 里一条可显示例句都没有的义项。
   async function senseExamples({ entryId, senseIds, context, userId }) {
     admitEntry(context, userId)
-    const found = entryId && entryId.length <= MAX_WORD_UTF16 && otter.entryById(entryId)
+    const found = entryId && entryId.length <= MAX_WORD_UTF16 && requireOtter().entryById(entryId)
     if (!found) return null
     // 和词条页同一口径（撤下的卷的例句不算），但不算频次、短语，只看哪些义项没有可显示的例句。
     const missing = new Set(found.senses
@@ -470,7 +523,7 @@ export function createPaperDictionaryRuntime({
 
   function search({ surface, context, userId }) {
     admitEntry(context, userId)
-    return surface && surface.length <= MAX_WORD_UTF16 ? otter.search(surface, dictionary().db) : null
+    return surface && surface.length <= MAX_WORD_UTF16 ? requireOtter().search(surface, dictionary().db) : null
   }
 
   function senseRecordFromReply(reply) {
@@ -641,7 +694,9 @@ export function createPaperDictionaryRuntime({
     config: { filePath, enabled, publicOrigin },
     // The otter dictionary this runtime already opened, shared with the vocabulary notebook (word identity).
     otterDictionary: () => otter,
-    otter,
+    get otter() { return otter },
+    whenOtterReady,
+    otterStatus: () => otterStatus,
     status,
     lookup,
     entry,
@@ -651,6 +706,8 @@ export function createPaperDictionaryRuntime({
     frequency,
     passages,
     close() {
+      closed = true
+      clearTimeout(otterRetryTimer)
       opened?.db?.close()
       opened = null
       getSenseCache()?.close()

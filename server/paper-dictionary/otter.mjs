@@ -1,10 +1,11 @@
 import { readFileSync, readdirSync } from 'node:fs'
+import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
-import { createOtterSearch, normalizeSearch } from './otterSearch.mjs'
+import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 
 // 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
@@ -78,9 +79,116 @@ function readOptional(read, fallback) {
   }
 }
 
+const OTTER_VOCABULARY_FILE = 'data/vocabulary/gaokao-frequency-source-content-v1.json'
+const CURRICULUM_TAGS = new Set(['initial', 'required', 'elective'])
+
+/** 课标档：高考词表里 curriculumTag 为 initial / required / elective 的词头（各变体折叠后）→ 档名。 */
+export function curriculumLevelsOf(source) {
+  const levels = new Map()
+  for (const { headword, curriculumTag } of source?.entries ?? []) {
+    if (!CURRICULUM_TAGS.has(curriculumTag)) continue
+    for (const { folded } of gaokaoHeadwordVariants(headword)) if (!levels.has(folded)) levels.set(folded, curriculumTag)
+  }
+  return levels
+}
+
+// 词条文件里判义要的部分（词头、义项）；判义队列和词典共用这一份（BUB-491）。
+export function senseEntryOf({ entryId, kind = 'word', headword, senses = [] }) {
+  if (!entryId) return null
+  return { entryId, kind, headword, senses: senses.map(({ senseId, pos = null, glossZh = '', folded = false }) =>
+    ({ senseId, pos, glossZh, folded: Boolean(folded) })) }
+}
+
+// 搜索里算「常见词」用的高考词表词头（各变体折叠后）。
+const commonWordsOf = vocabulary => new Set((vocabulary?.entries ?? []).flatMap(({ headword }) =>
+  gaokaoHeadwordVariants(headword).map(({ folded }) => normalizeSearch(folded))))
+
+const otterDataDir = rootDir => path.join(rootDir, 'server', 'paper-dictionary', 'otter-data')
+
+function entryFileNames(entriesDir) {
+  return readOptional(() => readdirSync(entriesDir), []).filter(name => name.endsWith('.json')).sort()
+}
+
 export function openOtterDictionary(rootDir) {
+  const dir = otterDataDir(rootDir)
+  const build = createOtterBuilder(rootDir)
+  for (const name of entryFileNames(build.entriesDir)) build.add(name, JSON.parse(readFileSync(path.join(build.entriesDir, name), 'utf8')))
+  const index = readOptional(() => JSON.parse(readFileSync(path.join(dir, 'occurrences', 'index.json'), 'utf8')), {})
+  const vocabulary = readOptional(() => JSON.parse(readFileSync(path.join(rootDir, OTTER_VOCABULARY_FILE), 'utf8')), { entries: [] })
+  return build.finish(index, vocabulary)
+}
+
+/**
+ * BUB-491: the same dictionary, read without holding the event loop. The entry files (~6,200, ~45 MB) are read
+ * asynchronously 64 at a time and parsed one by one, yielding every `sliceMs` of parsing. `stats` gets the
+ * total time, the parsing slices and the longest one (time spent waiting for the disk is not a slice).
+ */
+export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = () => new Promise(resolve => setImmediate(resolve)),
+  stats = {} } = {}) {
+  const started = performance.now()
+  const dir = otterDataDir(rootDir)
+  const build = createOtterBuilder(rootDir)
+  Object.assign(stats, { slices: 0, maxSliceMs: 0, files: 0 })
+  let sliceStart = performance.now()
+  const endSlice = () => {
+    stats.slices += 1
+    stats.maxSliceMs = Math.max(stats.maxSliceMs, performance.now() - sliceStart)
+  }
+  const optionalText = file => readFile(file, 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  const names = await readdir(build.entriesDir).then(all => all.filter(name => name.endsWith('.json')).sort(), error => {
+    if (error.code === 'ENOENT') return []
+    throw error
+  })
+  for (let at = 0; at < names.length; at += 64) {
+    const batch = names.slice(at, at + 64)
+    const texts = await Promise.all(batch.map(name => readFile(path.join(build.entriesDir, name), 'utf8')))
+    sliceStart = performance.now()
+    for (let i = 0; i < texts.length; i += 1) {
+      build.add(batch[i], JSON.parse(texts[i]))
+      stats.files += 1
+      if (performance.now() - sliceStart >= sliceMs) {
+        endSlice()
+        await pause()
+        sliceStart = performance.now()
+      }
+    }
+    endSlice()
+  }
+  const [indexText, vocabularyText] = await Promise.all([
+    optionalText(path.join(dir, 'occurrences', 'index.json')), optionalText(path.join(rootDir, OTTER_VOCABULARY_FILE)),
+  ])
+  sliceStart = performance.now()
+  const index = indexText === null ? {} : JSON.parse(indexText)
+  const vocabulary = vocabularyText === null ? { entries: [] } : JSON.parse(vocabularyText)
+  endSlice()
+  await pause()
+  sliceStart = performance.now()
+  const steps = createOtterSearchSteps(build.searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
+  let search
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) { search = value; break }
+    if (performance.now() - sliceStart >= sliceMs) {
+      endSlice()
+      await pause()
+      sliceStart = performance.now()
+    }
+  }
+  endSlice()
+  await pause()
+  sliceStart = performance.now()
+  const dictionary = build.finish(index, vocabulary, search)
+  endSlice()
+  stats.ms = performance.now() - started
+  return dictionary
+}
+
+function createOtterBuilder(rootDir) {
   // Keep the bundled dictionary in the release, whose top-level data directory is shared.
-  const dir = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data')
+  const dir = otterDataDir(rootDir)
   const entriesDir = path.join(dir, 'entries')
   const files = new Map()
   const headwords = new Map()
@@ -89,15 +197,9 @@ export function openOtterDictionary(rootDir) {
   const phraseEntries = new Map()
   const searchEntries = []
   const paperTitles = new Map()
-  const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = readOptional(
-    () => JSON.parse(readFileSync(path.join(dir, 'occurrences', 'index.json'), 'utf8')), {},
-  )
-  const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
-  const entries = createBoundedLru({ maxEntries: 300 })
-  const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
-  const names = readOptional(() => readdirSync(entriesDir), []).filter(name => name.endsWith('.json')).sort()
-  for (const name of names) {
-    const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [] } = readEntry(name)
+  const senseEntries = new Map()
+  function add(name, parsed) {
+    const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [] } = parsed
     const forms = allForms.filter(form => isStandardSearchForm(form.tags))
     searchEntries.push({ entryId, headword, variants, forms, kind, counts, pattern, lists,
       positions: new Set(senses.map(sense => sense.pos)) })
@@ -117,14 +219,23 @@ export function openOtterDictionary(rootDir) {
         phraseAliases.set(phraseKey, !phraseAliases.has(phraseKey) || phraseAliases.get(phraseKey) === entryId ? entryId : null)
       }
     }
+    const senseEntry = senseEntryOf(parsed)
+    if (senseEntry) senseEntries.set(senseEntry.entryId, senseEntry)
   }
-  const vocabulary = readOptional(
-    () => JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8')),
-    { entries: [] },
-  )
-  const commonWords = new Set(vocabulary.entries.flatMap(({ headword }) =>
-    gaokaoHeadwordVariants(headword).map(({ folded }) => normalizeSearch(folded))))
-  const search = createOtterSearch(searchEntries, lookupSearchForms, commonWords)
+  return { entriesDir, searchEntries, add, finish: (index, vocabulary, search = null) => finishOtterDictionary({
+    rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries,
+    index, vocabulary, search,
+  }) }
+}
+
+function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
+  paperTitles, senseEntries, index, vocabulary, search: builtSearch }) {
+  const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
+  const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
+  const entries = createBoundedLru({ maxEntries: 300 })
+  const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
+  const curriculumLevels = curriculumLevelsOf(vocabulary)
+  const search = builtSearch ?? createOtterSearch(searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
   function readShard(paperId) {
     const occurrences = new Map()
     const phrases = new Map()
@@ -206,6 +317,10 @@ export function openOtterDictionary(rootDir) {
     available: files.size > 0,
     phrasesAvailable,
     dir,
+    /** 判义用的词条（词头、义项），按词条 id（BUB-491：判义队列不再自己读词条目录）。 */
+    senseEntries,
+    /** 课标档（看板「高中词」口径），和 frequency.readCurriculumLevels 同一份。 */
+    curriculumLevels,
     /** 词频看板用：全部词条的词头、种类、课标表和词条文件里的总频次。 */
     listEntries: () => searchEntries,
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),

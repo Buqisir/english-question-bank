@@ -17,10 +17,20 @@ function allowed(context) {
 }
 
 export function createSenseQueueRoutes({ rootDir }) {
-  let entries = null
+  let ownEntries = null
   let priority = null
-  const load = () => {
-    entries ??= readSenseEntries(rootDir)
+  // BUB-491: the entries come from the otter dictionary the server already loaded asynchronously; reading the
+  // ~6,200 entry files here on the first request held the event loop ~0.5 s cold. Only with the dictionary
+  // switched off does this route read them itself, as before.
+  const load = context => {
+    const dictionary = context.paperDictionary
+    let entries = dictionary?.otter?.senseEntries
+    if (!entries) {
+      if (dictionary && dictionary.otterStatus?.() !== 'disabled') {
+        throw Object.assign(new Error('词典还没准备好，请稍后重试'), { status: 503, code: 'DICTIONARY_UNAVAILABLE' })
+      }
+      entries = ownEntries ??= readSenseEntries(rootDir)
+    }
     priority ??= readSensePriority(rootDir)
     return { entries, priority }
   }
@@ -40,6 +50,7 @@ export function createSenseQueueRoutes({ rootDir }) {
       await handler({ ...args, index })
     } catch (error) {
       const status = error.status || 500
+      if (status === 503) response.setHeader('retry-after', '1')
       context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message })
     }
   }
@@ -54,7 +65,7 @@ export function createSenseQueueRoutes({ rootDir }) {
         context.sendJson(response, 400, { error: 'paperId 格式不对' })
         return
       }
-      const { entries: all, priority: first } = load()
+      const { entries: all, priority: first } = load(context)
       const result = pendingForPaper(index, all, paperId, { priority: first })
       if (!result) context.sendJson(response, 404, { error: '这份卷还没建索引' })
       else context.sendJson(response, 200, result)
@@ -67,7 +78,7 @@ export function createSenseQueueRoutes({ rootDir }) {
         context.sendJson(response, 400, { error: error.message || '请求不对' })
         return
       }
-      context.sendJson(response, 200, { ok: true, ...(await writeSenseRows(index, load().entries, body)) })
+      context.sendJson(response, 200, { ok: true, ...(await writeSenseRows(index, load(context).entries, body)) })
     })),
   ]
 }

@@ -25,7 +25,7 @@ import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mj
 import { publicErrorMessage } from './publicError.mjs'
 import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, observeRequest, routeTemplate,
-  mainThreadReadBytes, setRequestRoute, startEventLoopMonitor,
+  mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
@@ -47,6 +47,7 @@ import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './pap
 import { forbidMainThreadOtterWrites } from './paper-dictionary/otterIndex.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
+import { otterGateAnswer } from './paper-dictionary/otterGate.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
@@ -550,10 +551,22 @@ const paperTranslationRuntime = createPaperTranslationRuntime({
   loadCanonicalConsumption,
 })
 serverContext.paperTranslation = paperTranslationRuntime
+const OTTER_WAIT_MS = 2_000
 const paperDictionaryRuntime = createPaperDictionaryRuntime({
   rootDir,
   loadCanonicalConsumption,
   sharedState: runtimeState(),
+  // BUB-491: load the otter dictionary in the background; dictionary routes wait for it (see OTTER_WAIT_MS).
+  otterLoad: 'async',
+  onOtterLoad: ({ status, error, ...stats }) => {
+    if (status === 'ready') {
+      logEvent('otter-dictionary-load', stats)
+      setHealthCondition('otter-dictionary', null)
+    } else {
+      logError('otter-dictionary-load-failed', error)
+      setHealthCondition('otter-dictionary', { text: '獭獭词典没加载上：查词和判义回 503，每 60 秒重试一次' })
+    }
+  },
 })
 serverContext.paperDictionary = paperDictionaryRuntime
 // 獭獭词典出现索引：发布后对账（otter.sqlite 补录并启用之前不做任何事）。写库都在写入线程里，本线程只读。
@@ -4561,6 +4574,14 @@ async function handleRequest(request, response) {
         return true
       }
 
+      // BUB-491: right after a start the otter dictionary is still loading; its routes wait up to OTTER_WAIT_MS
+      // for it rather than answer without it, then ask the client to retry (a failed load answers at once).
+      const otterBusy = await otterGateAnswer(paperDictionaryRuntime, request.method, url.pathname, OTTER_WAIT_MS)
+      if (otterBusy) {
+        response.setHeader('retry-after', '1')
+        sendJson(response, 503, otterBusy)
+        return true
+      }
       if (await runRoutes(serverRoutes, {
         request,
         response,

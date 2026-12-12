@@ -1,8 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { gaokaoHeadwordVariants } from './gaokao.mjs'
-import { sectionLabel } from './otter.mjs'
+import { curriculumLevelsOf, sectionLabel } from './otter.mjs'
 
 /**
  * 真题词频看板和按词找篇章（獭獭词典第一档）。
@@ -39,17 +38,12 @@ const LEVEL_FILTERS = {
 export const LEVEL_FILTER_KEYS = Object.keys(LEVEL_FILTERS)
 
 export function readCurriculumLevels(rootDir) {
-  const levels = new Map()
   try {
-    const source = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8'))
-    for (const { headword, curriculumTag } of source.entries ?? []) {
-      if (!['initial', 'required', 'elective'].includes(curriculumTag)) continue
-      for (const { folded } of gaokaoHeadwordVariants(headword)) if (!levels.has(folded)) levels.set(folded, curriculumTag)
-    }
+    return curriculumLevelsOf(JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8')))
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
+    return new Map()
   }
-  return levels
 }
 
 export function levelOf({ headword, kind, lists = [] }, levels) {

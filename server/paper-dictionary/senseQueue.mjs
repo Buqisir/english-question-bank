@@ -4,6 +4,7 @@
 // sense-priority.json 里的词不受这个上限。歧义组（同一处的几个候选词条）整组出、整组算一处。
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { senseEntryOf } from './otter.mjs'
 
 export const SENSE_QUEUE_SCHEMA = 'otter-sense-queue-v1'
 export const SENSE_SOURCES = new Set(['agent', 'neighbor', 'single-sense'])
@@ -11,7 +12,8 @@ const MOCK_PER_ENTRY = 2
 const MAX_WRITE_ROWS = 5000
 const RULE_VERSION_PATTERN = /^[a-z0-9][a-z0-9.:_-]{0,63}$/
 
-// 词条里判义用到的部分（词头、义项），按文件只读一次；词条文件只随部署变。
+// 词条里判义用到的部分（词头、义项），按文件只读一次；词条文件只随部署变。服务器上用词典启动时异步读好的
+// 那一份（otter.senseEntries，BUB-491）；这里是脚本和测试用的同步版本。
 export function readSenseEntries(rootDir) {
   const dir = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'entries')
   const entries = new Map()
@@ -20,10 +22,8 @@ export function readSenseEntries(rootDir) {
     if (error.code !== 'ENOENT') throw error
   }
   for (const name of names) {
-    const { entryId, kind = 'word', headword, senses = [] } = JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
-    if (!entryId) continue
-    entries.set(entryId, { entryId, kind, headword, senses: senses.map(({ senseId, pos = null, glossZh = '', folded = false }) =>
-      ({ senseId, pos, glossZh, folded: Boolean(folded) })) })
+    const entry = senseEntryOf(JSON.parse(readFileSync(path.join(dir, name), 'utf8')))
+    if (entry) entries.set(entry.entryId, entry)
   }
   return entries
 }

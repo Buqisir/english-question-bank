@@ -113,6 +113,16 @@ function addIndex(index, key, value) {
 const spaced = word => word.replace(/-/g, ' ')
 
 export function createOtterSearch(entries, lookupForms, commonWords) {
+  const steps = createOtterSearchSteps(entries, lookupForms, commonWords)
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) return value
+  }
+}
+
+// The same index built in steps: it yields every `every` entries so a caller can let the event loop run
+// (BUB-491: indexing ~6,200 entries in one go took ~70 ms).
+export function* createOtterSearchSteps(entries, lookupForms, commonWords, { every = 400 } = {}) {
   const labels = new Map()
   const exact = new Map()
   const literal = new Map()
@@ -125,7 +135,9 @@ export function createOtterSearch(entries, lookupForms, commonWords) {
   const patterns = new Map()
   const leadingSlots = new Map()
   const fixedPhrases = new Map()
+  let indexed = 0
   for (const { entryId, headword, variants, forms, kind, pattern, positions, counts } of entries) {
+    if (++indexed % every === 0) yield
     labels.set(entryId, headword)
     const lemma = normalizeSearch(headword)
     addIndex(exact, lemma, entryId)
