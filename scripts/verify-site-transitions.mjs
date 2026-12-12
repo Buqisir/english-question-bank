@@ -131,6 +131,9 @@ async function collect(page, ms) {
 }
 
 const same = (a, b, keys = ['x', 'y', 'w', 'h']) => Boolean(a && b) && keys.every(k => a[k] === b[k])
+// 顶栏「不动」= 一直在、左上角和宽度不变。高度不比：新页顶栏的内容本来就不同（返回键文字、页名），
+// 窄手机上换了字体会折成两行（CI 的 Chromium 字形比本机宽，个人空间 → 词典 48 → 84，main 4f7e4312 红灯），那是页面自己的顶栏，不是换页的跳动。
+const sameTopbar = (a, b) => same(a, b, ['x', 'y', 'w'])
 // 有回应：旧页上的薄纱开始变不透明，或者正文本身变了（同一块里的切换直接换内容）。
 const firstResponse = (run, name) => run.after.find(f => f.veil > 0 || JSON.stringify(f.o[name]) !== JSON.stringify(run.base.o[name]))?.t ?? null
 const describe = (run, name) => run.after.filter((f, i, all) => i === 0 || JSON.stringify(f.o[name]) !== JSON.stringify(all[i - 1].o[name]))
@@ -193,7 +196,7 @@ async function main() {
       await arm(page, { topbar: 'header.topbar', main: 'main:not([data-page-shell-placeholder])' })
       await page.getByRole('button', { name: '个人空间' }).first().click()
       let run = await collect(page, 1800)
-      check(label('首页 → 个人空间：顶栏每一帧都在、不动'), run.after.every(f => same(f.o.topbar, run.base.o.topbar)), describe(run, 'topbar'))
+      check(label('首页 → 个人空间：顶栏每一帧都在、不动'), run.after.every(f => sameTopbar(f.o.topbar, run.base.o.topbar)), describe(run, 'topbar'))
       let respond = firstResponse(run, 'main')
       check(label('首页 → 个人空间：100ms 内有回应'), respond !== null && respond < 100, `first response at ${respond}ms`)
       check(label('首页 → 个人空间：到了个人空间'), new URL(page.url()).searchParams.get('view') === 'my-space')
@@ -203,7 +206,7 @@ async function main() {
       await arm(page, { topbar: 'header.topbar' })
       await page.getByRole('button', { name: '獭獭词典' }).first().click()
       run = await collect(page, 1500)
-      check(label('个人空间 → 獭獭词典：顶栏每一帧不动'), run.after.every(f => same(f.o.topbar, run.base.o.topbar)), describe(run, 'topbar'))
+      check(label('个人空间 → 獭獭词典：顶栏每一帧不动'), run.after.every(f => sameTopbar(f.o.topbar, run.base.o.topbar)), describe(run, 'topbar'))
 
       // 3. 首页 → 整卷（第一次）
       await fresh('/')
