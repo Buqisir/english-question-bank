@@ -99,6 +99,8 @@ export function createOtterIndexService({
     spawned.on('exit', code => {
       if (worker !== spawned) return
       worker = null
+      // A reconcile cut short by the exit is not running any more.
+      activity = { reconciling: false, since: new Date().toISOString() }
       clearTimeout(healthyTimer)
       failPending(writerError('otter writer ended', 'OTTER_WRITER_DOWN'))
       if (stopped) return

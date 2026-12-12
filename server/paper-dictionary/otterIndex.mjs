@@ -186,8 +186,6 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // True while replacePaperSteps holds its transaction open between steps. Reads on this connection would see
   // the half-written paper then, so the service reads from a read-only connection meanwhile (writeOpen()).
   let stepsOpen = false
-  // Set while replacePaperSteps itself recomputes inside its transaction.
-  let stepsRecompute = false
   const writeOpenError = () => Object.assign(new Error('otter index is writing a paper'), { code: 'OTTER_WRITE_OPEN', status: 503 })
   const transaction = action => {
     if (stepsOpen) throw writeOpenError()
@@ -295,13 +293,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (step.done) return step.value
     }
   }
-  const runPlan = entryId => {
-    const steps = planEntry(entryId)
-    for (;;) {
-      const step = steps.next()
-      if (step.done) return step.value
-    }
-  }
+  const runPlan = entryId => drain(planEntry(entryId))
 
   // Synchronous: used inside a paper's or an annotation's own transaction.
   function recomputeStats(entryIds) {
@@ -311,7 +303,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (ids.length) bump()
     }
     // Inside replacePaper's own transaction; any other caller waits for that write's last step.
-    if (stepsOpen && !stepsRecompute) throw writeOpenError()
+    if (stepsOpen) throw writeOpenError()
     if (db.isTransaction) write()
     else transaction(write)
     return ids.length
@@ -467,11 +459,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     // Paper counts: this paper counted for an entry before, after, or both.
     // An entry seen on one side only (a candidate that went, a row that came): its membership on the other side
     // is read now, which for a whole paper is never needed (rows are the whole paper on both sides).
-    const missing = (side, member) => [...entries].filter(entryId => !member.has(entryId))
+    const missing = member => [...entries].filter(entryId => !member.has(entryId))
     const memberBefore = before.member
     const memberAfter = after.member
     if (positions) {
-      for (const [entryId, value] of membershipFromIndex(paperId, missing('after', memberAfter))) memberAfter.set(entryId, value)
+      for (const [entryId, value] of membershipFromIndex(paperId, missing(memberAfter))) memberAfter.set(entryId, value)
     }
     for (const entryId of entries) {
       const was = memberBefore.get(entryId) ?? { public: false, all: false }
@@ -511,9 +503,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       const change = delta[audience]
       if (isEmptyDelta(change)) continue
       const stat = readStat(entryId, audience) ?? { gaokao: 0, mock: 0, recent: 0, papers: 0, unassigned: { gaokao: 0, mock: 0 }, byYear: {}, byGroupType: {} }
+      // A count that would go below zero is stored as 0 (never shown negative) and the entry is left dirty.
       const add = (object, key, value) => {
-        const next = (object[key] ?? 0) + value
-        if (next < 0) drifted = true
+        let next = (object[key] ?? 0) + value
+        if (next < 0) { drifted = true; next = 0 }
         if (next) object[key] = next
         else delete object[key]
       }
@@ -539,8 +532,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         if (!counts.gaokao && !counts.mock) continue
         const held = q('SELECT gaokao, mock FROM sense_stat WHERE sense_id = ? AND audience = ?').get(senseId, audience) ?? { gaokao: 0, mock: 0 }
         const next = { gaokao: held.gaokao + counts.gaokao, mock: held.mock + counts.mock }
-        if (next.gaokao < 0 || next.mock < 0) drifted = true
-        if (next.gaokao <= 0 && next.mock <= 0) q('DELETE FROM sense_stat WHERE sense_id = ? AND audience = ?').run(senseId, audience)
+        if (next.gaokao < 0 || next.mock < 0) {
+          drifted = true
+          next.gaokao = Math.max(0, next.gaokao)
+          next.mock = Math.max(0, next.mock)
+        }
+        if (!next.gaokao && !next.mock) q('DELETE FROM sense_stat WHERE sense_id = ? AND audience = ?').run(senseId, audience)
         else {
           q(`INSERT INTO sense_stat (sense_id, audience, entry_id, gaokao, mock) VALUES (?, ?, ?, ?, ?)
             ON CONFLICT(sense_id, audience) DO UPDATE SET gaokao = excluded.gaokao, mock = excluded.mock`)
@@ -597,10 +594,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       const { flags, totals } = step.value
       if (flags.length || plannedCounts(entryId, totals) !== storedCounts(entryId)) {
         fixed.push(entryId)
-        transaction(() => { applyPlan(entryId, step.value); bump() })
+        transaction(() => applyPlan(entryId, step.value))
       }
       yield
     }
+    // One generation bump for the batch: caches drop once, not once per fixed entry.
+    if (fixed.length) transaction(bump)
     const last = ids.at(-1)
     transaction(() => setMeta('stat_audit_cursor', wrapped || last === undefined ? '' : last))
     return { checked, fixed, wrapped }

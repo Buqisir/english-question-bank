@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 词典统计按位置差额（契约 §4.4）：发卷、撤卷、改版、判义写回只动这份卷的出现位置和同文他卷的同一处，
+// 词典统计按位置差额（契约 §8.2）：发卷、撤卷、改版、判义写回只动这份卷的出现位置和同文他卷的同一处，
 // entry_stat、sense_stat、代表标记要和整库重算逐行一致。覆盖：逐卷建库、发撤改三份卷、同文两卷换代表、
 // 判义写回（含歧义候选落定）、随机 200 步（每 20 步对比一次）、漂移自检修正。
 import assert from 'node:assert/strict'
@@ -215,7 +215,7 @@ function senseRows(count) {
     }
     if (step % (Number(process.env.OTTER_DELTA_EVERY) || 20) === 0) compareWithFull(`random step ${step} (${lastOp}) after ${JSON.stringify(ops)}`)
   }
-  ok(`deltas: 200 random steps ${JSON.stringify(ops)} match a whole recompute at every 20th step`)
+  ok(`deltas: 200 random steps ${JSON.stringify(ops)} match a whole recompute every ${Number(process.env.OTTER_DELTA_EVERY) || 20} steps`)
 }
 
 // 6. Drift audit: a count edited behind the index's back is found, fixed and named.
