@@ -76,7 +76,8 @@ import { ensureMemberReportsShape } from './community/reports.mjs'
 import { ensureKeepsakesShape } from './my-space/keepsakes.mjs'
 import { createMemberReportRoutes } from './community/reportRoutes.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
-import { createListeningRecRoutes } from './listening-rec/routes.mjs'
+import { listeningVectorHealthCounts } from './listening-rec/listeningVectors.mjs'
+import { createListeningRecRoutes, listeningTopicEngine as listeningTopicEngineSetting } from './listening-rec/routes.mjs'
 import { ensureLearnerResumeShape } from './user-data/learnerResume.mjs'
 import { createLearnerResumeRoutes } from './user-data/learnerResumeRoutes.mjs'
 import { createListeningTodayRoutes } from './listening-today/routes.mjs'
@@ -174,6 +175,8 @@ const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
 const listeningDictationCacheDir = process.env.QUESTION_BANK_LISTENING_DICTATION_CACHE
   || path.join(rootDir, 'data/cache/listening-dictation')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
+// BUB-475: listening 「再练同类」 topic term — rules | shadow (default) | vector.
+const listeningTopicEngine = listeningTopicEngineSetting(process.env.QUESTION_BANK_LISTENING_TOPIC_ENGINE)
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
 
@@ -229,6 +232,8 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('passageLocate', () => passageLocateService.schedule())
       step('similar', () => similarQuestionsStore.invalidate()) // also drops the vector snapshot
       step('vectors', () => similarVectorStore.rewarm())
+      // 新卷 / 改过概要的卷要进听力话题向量的待补清单（BUB-475）。
+      step('listening', () => listeningRecLabelStore.invalidate())
       // Search phrases are re-checked against the newly published profiles (BUB-382).
       step('phrases', () => searchPhraseStore.invalidate())
       step('groupSearch', () => groupSearchIndexStore.rewarm())
@@ -252,7 +257,12 @@ const similarVectorStore = createSimilarVectorStore({
   paperAssetsDir, vectorsDir: similarVectorsDir, autoWarm: similarPassagesEngine !== 'rules',
   runWithReader: runWithStaffReader,
 })
-const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
+const listeningRecLabelStore = createListeningRecLabelStore({
+  paperAssetsDir, labelsDir: listeningRecLabelsDir,
+  // Listening topic vectors share the similar-vectors root under their own kind directory (BUB-475).
+  vectorsDir: path.join(similarVectorsDir, 'listening'),
+  runWithReader: runWithStaffReader,
+})
 const searchPhraseStore = createSearchPhraseStore({
   paperAssetsDir, phrasesDir: searchPhrasesDir, runWithReader: runWithStaffReader,
   onWrite: () => groupSearchIndexStore.rewarm(),
@@ -564,6 +574,7 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
 serverContext.searchPhraseStore = searchPhraseStore
+serverContext.listeningTopicEngine = listeningTopicEngine
 serverContext.connectedSpeechStore = connectedSpeechStore
 serverContext.listeningRenditionStore = listeningRenditionStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
@@ -4826,7 +4837,19 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         } catch (error) {
           console.warn(`[vector-health] 搜法计数失败：${error?.message || error}`)
         }
-        return { passage: vectorHealthCounts(snapshot), ...(phrases ? { 'search-phrases': phrases } : {}) }
+        // 听力话题向量（BUB-475）同样在自己的只读读者里建；出错也不拖累别的计数。
+        let listening = null
+        try {
+          const listeningSnapshot = await listeningRecLabelStore.buildInBackground()
+          if (listeningSnapshot) listening = listeningVectorHealthCounts(listeningSnapshot)
+        } catch (error) {
+          console.warn(`[vector-health] 听力向量计数失败：${error?.message || error}`)
+        }
+        return {
+          passage: vectorHealthCounts(snapshot),
+          ...(phrases ? { 'search-phrases': phrases } : {}),
+          ...(listening ? { listening } : {}),
+        }
       },
     })
   }
