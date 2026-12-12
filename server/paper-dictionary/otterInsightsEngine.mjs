@@ -243,14 +243,12 @@ export function createInsightsEngine({ rootDir, cachePath = null, precomputedPat
       let open
       let scannedRows = 0
       try {
-        const staffScan = await scanEntryInsights(index, { ...options, viewer: { staff: true } })
-        if (!staffScan) return null
-        staff = asVariant(staffScan)
-        scannedRows += staffScan.scanned
-        const openScan = await scanEntryInsights(index, { ...options, viewer: { staff: false } })
-        if (!openScan) return null
-        open = asVariant(openScan)
-        scannedRows += openScan.scanned
+        // 员工、公开两份同一遍读盘里算（生产 12-12 第一次分开扫：90 s、读盘 984 MB）。
+        const scan = await scanEntryInsights(index, { ...options, viewers: { staff: { staff: true }, public: { staff: false } } })
+        if (!scan) return null
+        staff = asVariant(scan.staff)
+        open = asVariant(scan.public)
+        scannedRows = scan.staff.scanned
       } finally {
         index.db.exec(`PRAGMA cache_size = ${Number(cacheSize)}`)
       }

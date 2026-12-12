@@ -382,6 +382,11 @@ precompute: { checkMs: 0 },
     if (!viewer.staff) assert(!examplePapers.includes('paper-mock-staff'), 'the public variant only comes from papers students can see')
     variants[viewer.staff ? 'staff' : 'public'] = scan
   }
+  // 员工、公开两份一遍扫完，和分开扫一样。
+  const both = await scanEntryInsights(index, { viewers: { staff: { staff: true }, public: { staff: false } }, headwordOf, posOf, params: lowParams })
+  for (const name of ['staff', 'public']) {
+    assert.deepEqual(JSON.parse(JSON.stringify(both[name])), JSON.parse(JSON.stringify(variants[name])), `${name}: one walk for both variants equals separate scans`)
+  }
   const negative = variant => variant.collocations['w:effect'].before.find(item => item.entryId === 'w:negative')?.count ?? 0
   assert(negative(variants.staff) > negative(variants.public), 'staff counts include the staff paper, public counts do not')
   // 结果文件：版本或参数对不上当没有；写了能读回来。
@@ -439,7 +444,7 @@ precompute: { checkMs: 0 },
   assert.equal(sample.before.length, 2, 'the worker result is not changed')
   console.log('ok precomputed routes: no file 503 without retry, examples filtered for the reader')
 
-  // 调度：没有结果马上扫；有结果时索引戳变了要静置 10 分钟、离上次扫至少 1 小时；对账时不扫；失败 10 分钟后再试。
+  // 调度：没有结果马上扫；有结果时索引戳变了要静置 10 分钟、离上次扫至少 6 小时；对账时不扫；失败 10 分钟后再试。
   let now = 0
   let status = null
   let scans = 0
@@ -474,7 +479,7 @@ precompute: { checkMs: 0 },
   await visit()
   assert.equal(scans, 2, 'same generation: no scan')
   stampIndex.generation = 2
-  now += 61 * 60_000
+  now += 361 * 60_000
   await visit()
   assert.equal(scans, 2, 'generation changed: wait until it is quiet for 10 minutes')
   now += 5 * 60_000
@@ -485,20 +490,20 @@ precompute: { checkMs: 0 },
   assert.equal(scans, 2, 'another change restarts the quiet period')
   now += 60_000
   await visit()
-  assert.equal(scans, 3, 'quiet for 10 minutes and over an hour since the last scan')
+  assert.equal(scans, 3, 'quiet for 10 minutes and over 6 hours since the last scan')
   assert.equal(status.generation, 'g3')
   stampIndex.generation = 4
   await visit()
   now += 15 * 60_000
   await visit()
-  assert.equal(scans, 3, 'at least an hour between full scans')
-  now += 44 * 60_000
+  assert.equal(scans, 3, 'at least 6 hours between full scans')
+  now += 344 * 60_000
   await visit()
   assert.equal(scans, 3)
   now += 60_000
   await visit()
   assert.equal(scans, 4)
-  console.log('ok precompute schedule: immediate without results, 10-minute quiet, 1-hour spacing, waits for the writer, retries failures')
+  console.log('ok precompute schedule: immediate without results, 10-minute quiet, 6-hour spacing, waits for the writer, retries failures')
 
   index.close()
 } finally {

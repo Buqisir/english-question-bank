@@ -80,7 +80,8 @@ export const GROUP_BANDS_MIN_INTERVAL_MS = 60 * 1000
 // （批量发布、判义时一会儿变一次），两次全量扫至少隔 PRECOMPUTE_MIN_INTERVAL_MS；还没有结果文件时不等，马上扫。
 // 写入线程对账时不扫。失败了至少隔 PRECOMPUTE_RETRY_MS 再试。
 export const PRECOMPUTE_QUIET_MS = 10 * 60 * 1000
-export const PRECOMPUTE_MIN_INTERVAL_MS = 60 * 60 * 1000
+// 一次全扫冷读约 1 GB，相当于把页缓存换一遍（生产 12-12）；搭配不需要小时级新鲜度，规划线程定至少隔 6 小时。
+export const PRECOMPUTE_MIN_INTERVAL_MS = 6 * 60 * 60 * 1000
 export const PRECOMPUTE_RETRY_MS = 10 * 60 * 1000
 const PRECOMPUTE_CHECK_MS = 60 * 1000
 
