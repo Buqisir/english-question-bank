@@ -2093,13 +2093,17 @@ function buildNck1ReviewProjectionUncached(rootDir, {
   }
   const baseline = evidenceBase?.revision
   // A sealed sidecar whose figures now rest beside it (finalize serialization)
-  // still replays through the base receipt when its hydrated view is exactly
-  // the sealed bytes; the replay then reads the sealed bytes themselves.
-  const sealedReferenceBytes = replayReferencesFromRevisionId && baseline?.id === replayReferencesFromRevisionId
-    ? retainedBytes(SOURCE_REFERENCES_FILE) : null
-  const replayBytes = sealedReferenceBytes && sourceReferencesBytes && (sealedReferenceBytes.equals(sourceReferencesBytes)
-    || sealedReferenceBytes.equals(Buffer.from(`${stableStringify(hydrateSourceReferenceFigures(sourceReferences, readFigureFile))}\n`)))
-    ? sealedReferenceBytes : null
+  // still replays through the base receipt when its hydrated view rebuilds
+  // exactly the sealed bytes (same SHA and length as the validated base
+  // descriptor); the replay then reads those sealed bytes. The workspace no
+  // longer holds the embedded file, so the bytes are rebuilt, not re-read.
+  const sealedReferences = retainedBytes && replayReferencesFromRevisionId && baseline?.id === replayReferencesFromRevisionId
+    ? baseline.manifest.files.find(file => file.path === SOURCE_REFERENCES_FILE) : null
+  const sealedMatch = bytes => bytes.byteLength === sealedReferences.byteLength && sha256(bytes) === sealedReferences.sha256
+  const replayBytes = !sealedReferences || !sourceReferencesBytes ? null
+    : sealedMatch(sourceReferencesBytes) ? sourceReferencesBytes
+      : [Buffer.from(`${stableStringify(hydrateSourceReferenceFigures(sourceReferences, readFigureFile))}\n`)]
+        .find(sealedMatch) ?? null
   const receipt = referenceReceipt ?? (replayBytes ? sealedReferenceReceipt(baseline) : null)
   if (receipt) assertSealedSourceReferenceReplay({ ...referenceBinding,
     sourceReferencesBytes: referenceReceipt ? sourceReferencesBytes : replayBytes, receipt })

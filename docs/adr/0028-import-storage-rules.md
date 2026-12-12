@@ -76,6 +76,10 @@
 - 送审豁免：`prepareReviewPush` 没给 retainedFiles 时，默认把与封存基线路径、sha256 都相同的文件当 retained（不限 sidecar，
   适用所有返修工具和 review submit）；这些字节服务端已有，审计只省掉重复检查。
 - 回滚：拆图格式的修订一旦上传或发布，旧代码读不了没有 base64 的 raster，这次提交不能无损代码回滚，只能向前修。
+- 回执重放：工作区里只剩拆开的 sidecar，所以由拆开的 sidecar 和配图重新拼回 `stableStringify(...)+换行`，
+  长度和 sha256 与封存基线的描述一致才按封存回执重放（历史无版本号 v3 也能过）；拼不回就走完整准入。
+- 配图是打印输入：拆图后 PDF 的输入摘要会变，返修要重新冻结 PDF（`freeze-products` 会先拆图）。
+- 上线前已卡在 uploading 的候选：重提时会拆图、bundleDigest 改变，无法续传；作废这个候选后重新提交。
 
 ## 借鉴
 

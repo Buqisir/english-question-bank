@@ -2,13 +2,14 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { deserialize } from 'node:v8'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { digestJson, sha256 } from '../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256, stableStringify } from '../shared/paper-canonical/stable.mjs'
 import { createImportReviewStore, reviewBundleDigest } from '../server/import-review/importReviewStore.mjs'
+import { finalizeProjection } from '../server/import-review/finalizeComputation.mjs'
 import { buildNck1ReviewProjection, importNck1ReviewCandidate, loadNck1ReviewSource, printConsumption, reviewBundleFilePaths } from '../server/import-review/revisionProjection.mjs'
 import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
 import { nck1MaterializationHistoricalAuthorityRef58 } from '../shared/paper-canonical/authority.mjs'
@@ -20,9 +21,11 @@ import { materializeNck1CanonicalRequest } from '../server/paper-canonical/nck1M
 import { archiveReviewFiles, createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { manifestProductFiles } from '../server/paper-import/pdfProductSet.mjs'
 import { productInputDigest } from '../server/paper-import/frozenProducts.mjs'
-import { SOURCE_REFERENCES_FILE, detachSidecarFigures, sourceReferenceFigures } from '../server/paper-import/sourceReferences.mjs'
+import { SOURCE_REFERENCES_FILE, sourceReferenceFigures } from '../server/paper-import/sourceReferences.mjs'
 import { sourceReferenceFigurePath } from '../server/paper-import/sourceReferenceImages.mjs'
 import { syntheticReviewReferences } from './lib/syntheticReviewAnswerFixture.mjs'
+import { restSourceReferenceFigures } from './import-pipeline/source-reference-figure-files.mjs'
+import { storageAuditIssues } from './import-pipeline/review.mjs'
 import { buildObjectiveTeachingFixture } from './lib/objective-teaching-fixture.mjs'
 import { productPdfBytes } from '../test-fixtures/paper-import/frozen-products-v1/fixture.mjs'
 import { scoringFiguresFixture, captureScoringReferences } from '../test-fixtures/paper-import/source-reference-scoring-v4/fixture.mjs'
@@ -196,15 +199,11 @@ try {
   }
   // BUB-493: the current producer stores v3 figure PNGs beside the sidecar by
   // SHA; the v4 run keeps the historical embedded form (read-only compatibility).
+  // The v3 run seals an embedded base revision first (finalize serialization of
+  // the producers before BUB-493), then repairs and publishes it detached.
   const detachedFigures = Boolean(figureReferences) && !scoringFigures
-  if (detachedFigures) {
-    const { sidecar, files } = detachSidecarFigures(references)
-    for (const [file, bytes] of Object.entries(files)) {
-      mkdirSync(path.dirname(path.join(source, file)), { recursive: true })
-      writeFileSync(path.join(source, file), bytes)
-    }
-    json(path.join(source, SOURCE_REFERENCES_FILE), sidecar)
-  } else json(path.join(source, SOURCE_REFERENCES_FILE), references)
+  if (detachedFigures) writeFileSync(path.join(source, SOURCE_REFERENCES_FILE), `${stableStringify(references)}\n`)
+  else json(path.join(source, SOURCE_REFERENCES_FILE), references)
   const questionId = 'question:listening:20'
   const grammarAnswer = projection.materialization.answers.find(answer => answer.canonicalNumber === 56)
   const grammarCorrection = { questionId: grammarAnswer.questionId, officialAnswer: grammarAnswer.value,
@@ -374,11 +373,11 @@ try {
     assert(!JSON.stringify(projection.compilation.artifacts.canonicalPaper).includes('figure:smile'))
     pass(`${references.schemaVersion} PNG stays outside materialization/Canonical media and appears in answerOnly`)
   }
-  const files = reviewBundleFilePaths(source).map(file => {
+  let files = reviewBundleFilePaths(source).map(file => {
     const bytes = readFileSync(path.join(source, file.path))
     return { ...file, sha256: sha256(bytes), byteLength: bytes.length }
   })
-  const manifest = { schemaVersion: 'web-import-review-bundle-v1', paperId: projection.paperId,
+  let manifest = { schemaVersion: 'web-import-review-bundle-v1', paperId: projection.paperId,
     paperName: projection.paperName, sourceDigest: projection.sourceDigest,
     candidateDigest: projection.candidateDigest, visibleStructureDigest: projection.visibleStructureDigest,
     analysisDigest: projection.analysisDigest, producerBuildId: 'fixture', files }
@@ -471,6 +470,100 @@ try {
   const store = createImportReviewStore({ dbPath: reviewDb, filesRoot: path.join(root, 'revisions'),
     rendererBuildId: 'publication-fixture-renderer' })
   await store.ready()
+  if (detachedFigures) {
+    // BUB-493 end to end: a sealed base whose sidecar embeds PNG base64, a
+    // repair that rewrites the sidecar, rest beside it, refreeze, finalize
+    // through the base receipt, approve and publish (asserted further below).
+    const base = store.createRevision(manifest).revision
+    for (const file of files) {
+      const { destination } = store.fileForUpload(base.id, file.path)
+      mkdirSync(path.dirname(destination), { recursive: true })
+      writeFileSync(destination, readFileSync(path.join(source, file.path)))
+      store.completeFileUpload(base.id, file.path, file)
+    }
+    store.finalizeRevision(base.id)
+    assert(store.getRevision(base.id).finalizedAt)
+    const sealedReferences = readFileSync(path.join(source, SOURCE_REFERENCES_FILE))
+    assert(sealedReferences.includes('"base64"'), 'the sealed base embeds its figure PNGs')
+    // The restored base is the default retained set: an unchanged sidecar stays embedded.
+    const retained = Object.fromEntries(base.manifest.files.map(file => [file.path, file.sha256]))
+    assert.deepEqual(restSourceReferenceFigures(source, retained), { changed: false, files: [] })
+    const referencesDescriptor = base.manifest.files.find(file => file.path === SOURCE_REFERENCES_FILE)
+    assert.deepEqual(storageAuditIssues(referencesDescriptor, sealedReferences, retained), [])
+    // A repair tool rewrites the same content in another serialization.
+    writeFileSync(path.join(source, SOURCE_REFERENCES_FILE), `${JSON.stringify(references, null, 2)}\n`)
+    const rested = restSourceReferenceFigures(source, retained)
+    assert.equal(rested.changed, true)
+    assert.equal(rested.files.length, sourceReferenceFigures(references).length)
+    const detachedBytes = readFileSync(path.join(source, SOURCE_REFERENCES_FILE))
+    assert(!detachedBytes.includes('"base64"'))
+    assert.deepEqual(storageAuditIssues(referencesDescriptor, detachedBytes), [])
+    // Figure files are new print inputs: the repair refreezes the PDFs' input digest.
+    const productManifest = readJson(path.join(source, 'products/manifest-v1.json'))
+    productManifest.inputDigest = productInputDigest(source, reviewBundleFilePaths(source))
+    json(path.join(source, 'products/manifest-v1.json'), productManifest)
+    projection = buildNck1ReviewProjection(source)
+    files = reviewBundleFilePaths(source).map(file => {
+      const bytes = readFileSync(path.join(source, file.path))
+      return { ...file, sha256: sha256(bytes), byteLength: bytes.length }
+    })
+    assert(files.some(file => file.role === 'source_reference_figure'))
+    manifest = { ...manifest, files, expectedBaseRevisionId: base.id }
+    delete manifest.bundleDigest
+    manifest.bundleDigest = reviewBundleDigest(manifest)
+    pass('v3 repair of an embedded sealed base rests figures beside the sidecar and keeps unchanged files retained')
+    // The blocked papers' case: a historical unversioned v3 seal that full
+    // admission now rejects. After the repair rests its figures, only the
+    // base receipt (hydrated bytes equal to the sealed bytes) admits it.
+    const unversioned = structuredClone(references)
+    delete unversioned.producerVersion
+    const sealedDir = path.join(root, 'strict-replay/sealed'), repairDir = path.join(root, 'strict-replay/repair')
+    cpSync(source, sealedDir, { recursive: true })
+    rmSync(path.join(sealedDir, 'source-references'), { recursive: true, force: true })
+    writeFileSync(path.join(sealedDir, SOURCE_REFERENCES_FILE), `${stableStringify(unversioned)}\n`)
+    const rebindProducts = (dir, list) => {
+      const products = readJson(path.join(dir, 'products/manifest-v1.json'))
+      products.inputDigest = productInputDigest(dir, list)
+      json(path.join(dir, 'products/manifest-v1.json'), products)
+    }
+    const hashed = (dir, list) => list.map(file => {
+      const bytes = readFileSync(path.join(dir, file.path))
+      return { ...file, sha256: sha256(bytes), byteLength: bytes.length }
+    })
+    const sealed = (list, extra) => {
+      const value = { ...list, ...extra }
+      delete value.bundleDigest
+      value.bundleDigest = reviewBundleDigest(value)
+      return value
+    }
+    rebindProducts(sealedDir, base.manifest.files)
+    const sealedManifest = sealed(base.manifest, { files: hashed(sealedDir, base.manifest.files) })
+    const sealedRevision = { ...sealedManifest, manifest: sealedManifest, id: 'rev-sealed-unversioned-v3',
+      state: 'changes_requested', reviewKind: 'candidate', finalizedAt: '2026-08-28T00:00:00.000Z' }
+    cpSync(sealedDir, repairDir, { recursive: true })
+    writeFileSync(path.join(repairDir, SOURCE_REFERENCES_FILE), `${JSON.stringify(unversioned, null, 2)}\n`)
+    assert.equal(restSourceReferenceFigures(repairDir, Object.fromEntries(sealedManifest.files
+      .map(file => [file.path, file.sha256]))).changed, true)
+    rebindProducts(repairDir, files)
+    const repairManifest = sealed(manifest, { files: hashed(repairDir, files), expectedBaseRevisionId: sealedRevision.id })
+    const finalizeRepair = () => finalizeProjection(repairDir, { ...repairManifest, manifest: repairManifest,
+      id: 'rev-strict-repair', state: 'uploading', reviewKind: 'candidate', finalizedAt: null },
+    { evidenceBase: { revision: sealedRevision, directory: sealedDir } })
+    assert.throws(() => buildNck1ReviewProjection(repairDir), { code: 'SOURCE_REFERENCES_PRODUCER_VERSION_INVALID' },
+      'full admission still rejects the unversioned sidecar')
+    const replayed = finalizeRepair()
+    assert.deepEqual(Object.keys(replayed.sourceReferenceFigureFiles).sort(), rested.files.sort())
+    const figureFile = path.join(repairDir, rested.files[0])
+    const figureBytes = readFileSync(figureFile)
+    const tampered = Buffer.from(figureBytes)
+    tampered[tampered.length - 1] ^= 1
+    writeFileSync(figureFile, tampered)
+    assert.throws(finalizeRepair, 'a changed figure cannot replay through the receipt')
+    rmSync(figureFile)
+    assert.throws(finalizeRepair, 'a missing figure cannot replay through the receipt')
+    writeFileSync(figureFile, figureBytes)
+    pass('v3 unversioned embedded seal replays only through its receipt after figures rest beside the sidecar')
+  }
   const revision = store.createRevision(manifest).revision
   for (const file of files) {
     const { destination } = store.fileForUpload(revision.id, file.path)
@@ -535,7 +628,7 @@ try {
     assert.equal(mutated, true, 'the rejection must follow the deliberate mutation, not a failing normal preflight')
     assert.deepEqual(bankRows(), beforeBank, 'rejection must not insert any formal bank rows')
     assert.equal(existsSync(path.join(root, label)), false, 'rejection must precede staging, journal and version writes')
-    assert.equal(dbRun(db => db.prepare('SELECT COUNT(*) AS n FROM review_subject').get().n), 1)
+    assert.equal(dbRun(db => db.prepare('SELECT COUNT(*) AS n FROM review_subject').get().n), detachedFigures ? 2 : 1)
     assert.deepEqual(store.getRevision(revision.id).approval, approval, 'rejected writes retain the original approval')
     pass(label)
   }
