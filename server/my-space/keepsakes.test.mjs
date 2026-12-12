@@ -18,7 +18,7 @@ import {
   scallopFollowUps,
   scallopGrant,
 } from './keepsakes.mjs'
-import { ensureListeningAttemptsShape, recordAttempts } from '../listening-rec/attempts.mjs'
+import { ensureListeningAttemptsShape, recordAttemptBatch, recordAttempts } from '../listening-rec/attempts.mjs'
 import { ensureMemberReportsShape } from '../community/reports.mjs'
 import { flowerGrowth, flowerStageLabel, keepsakeDay, normalizeTimeZone } from '../../shared/keepsakes/keepsakes.mjs'
 
@@ -112,6 +112,9 @@ test('clam: only a site attempt wrong on an earlier local day, then right; marke
   assert.equal(clamGrantFor(db, 'u1', [right('q4')], { now: new Date('2026-12-10T16:01:00Z'), timeZone: tz }), null)
   // 关联编号格式不对只是不存那一项，照发。
   assert.equal(grantKeepsake(db, 'u9', { kind: 'clam', sourceKey: 'clam:p9:q9', groupId: 'bad id!' }).granted, true)
+  // 客户端把错的那次往前报（attempted_at 早一天），按服务器入库时间仍是刚才，不算隔天。
+  recordAttemptBatch(db, 'u1', [{ ...base, questionId: 'q5', correct: false }], { now: '2026-12-11T02:00:00.000Z', occurredAt: '2026-12-09T02:00:00.000Z' })
+  assert.equal(clamGrantFor(db, 'u1', [right('q5')], { now: new Date('2026-12-11T02:05:00Z'), timeZone: tz }), null, 'backdated wrong attempt')
   // 这题已经发过：再做对也不再找它。
   assert.equal(clamGrantFor(db, 'u1', [right('q1')], { now: new Date('2026-12-12T02:00:00Z'), timeZone: tz }), null)
 })
