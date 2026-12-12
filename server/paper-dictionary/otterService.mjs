@@ -47,6 +47,8 @@ export function createOtterIndexService({
   let started = null
   let worker = null
   let local = null
+  // The writer's last activity event: reconciling or not, and since when.
+  let activity = { reconciling: false, since: null }
   let nextId = 1
   const pending = new Map()
   let crashes = 0
@@ -78,6 +80,7 @@ export function createOtterIndexService({
     spawned.on('message', message => {
       if (message.event === 'generation') noteGeneration(message.generation)
       else if (message.event === 'condition') onCondition(message.key, message.condition)
+      else if (message.event === 'activity') activity = message.activity
       else if (message.id !== undefined) {
         const request = pending.get(message.id)
         if (!request) return
@@ -127,7 +130,7 @@ export function createOtterIndexService({
     if (inProcess) {
       local ??= createOtterWriter({ rootDir, openDatabase, paperAssetsDir, env, logger, ...writerOptions,
         ...(loadPaper ? { loadPaper } : {}), ...(entries ? { entries } : {}),
-        onGeneration: noteGeneration, onCondition })
+        onGeneration: noteGeneration, onCondition, onActivity: next => { activity = next } })
       return true
     }
     if (!worker && !restartTimer && !gaveUp) worker = spawn()
@@ -221,7 +224,10 @@ export function createOtterIndexService({
     },
     // The writer thread's heap, for the rollout note and the health page.
     memory: () => request('memory', [], { timeoutMs: 5000 }),
-    writerState: () => ({ inProcess, running: inProcess ? Boolean(local) : Boolean(worker), crashes, gaveUp, pending: pending.size }),
+    // reconciling: the writer is indexing or recomputing right now (since: when that started or ended); other
+    // heavy background work (bands, vectors) can wait for it to end.
+    writerState: () => ({ inProcess, running: inProcess ? Boolean(local) : Boolean(worker), crashes, gaveUp, pending: pending.size,
+      reconciling: Boolean(activity.reconciling && (worker || local)), since: activity.since }),
     // Tests: end the worker the way a crash would.
     terminateWorkerForTest: () => worker?.terminate(),
     async stop() {

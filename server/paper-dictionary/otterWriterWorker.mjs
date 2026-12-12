@@ -4,7 +4,7 @@ import { createOtterWriter } from './otterWriter.mjs'
 
 // The otter writer's thread: the only connection that writes otter.sqlite in the server (createOtterIndexService
 // starts it). It reads the bank on its own read-only connections with the same modules the main thread uses.
-// Messages in: { id?, op, args } (no id: no reply). Out: { id, ok, value | error }, { event: 'generation' | 'condition' }.
+// Messages in: { id?, op, args } (no id: no reply). Out: { id, ok, value | error }, { event: 'generation' | 'condition' | 'activity' }.
 const { rootDir, bankDbPath, paperAssetsDir, env, options = {}, loadPaperModule = null, quiet = false } = workerData
 if (options.entries && workerData.entriesSharedForms) options.entries.sharedForms = workerData.entriesSharedForms
 
@@ -21,6 +21,7 @@ const writer = createOtterWriter({
   rootDir, openDatabase, paperAssetsDir, env, logger, ...options, ...(loadPaper ? { loadPaper } : {}),
   onGeneration: generation => parentPort.postMessage({ event: 'generation', generation }),
   onCondition: (key, condition) => parentPort.postMessage({ event: 'condition', key, condition }),
+  onActivity: activity => parentPort.postMessage({ event: 'activity', activity }),
 })
 const OPS = new Set(['reconcile', 'schedule', 'start', 'writeSenseAnnotations', 'generation', 'memory', 'stop'])
 
