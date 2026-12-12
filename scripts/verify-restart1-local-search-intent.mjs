@@ -1033,7 +1033,7 @@ console.log('\n-- BUB-502: server lexical search first, local ranking as the fal
     assert(`paper lookup: ${q}`, isPaperLookupQuery(q, papers))
   }
   for (const q of ['塑料污染', '人工智能对教育的影响', '关于失败与坚持的文章', 'microplastic', '2019年人工智能的阅读', '提高听力的方法',
-    '高考压力', '高考志愿填报', '问卷调查', '模拟联合国', '全国各地的美食', '诊断疾病的新技术', '市场调研']) {
+    '高考压力', '高考志愿填报', '问卷调查', '模拟联合国', '全国各地的美食', '诊断疾病的新技术', '市场调研', '设计调查问卷']) {
     assert(`content query goes to the server: ${q}`, !isPaperLookupQuery(q, papers))
   }
 

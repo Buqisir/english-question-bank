@@ -286,3 +286,22 @@ test('a stale snapshot that cannot be cached (no publication reader) retries at 
   }
 })
 
+test('a rebuild that throws also stops after 3 tries', async () => {
+  const f = fixture()
+  try {
+    let builds = 0
+    let failing = false
+    const runWithReader = action => { builds += 1; if (failing) return Promise.reject(new Error('boom')); return f.staffReader(action) }
+    const store = createGroupSearchIndexStore({ paperAssetsDir: f.assets, runWithReader, warn: () => {}, rewarmQuietMs: 5 })
+    await store.buildInBackground()
+    failing = true
+    builds = 0
+    store.rewarm()
+    await new Promise(resolve => setTimeout(resolve, 300))
+    assert.equal(builds, 3)
+    assert.equal(store.isStale(), true)
+  } finally {
+    f.cleanup()
+  }
+})
+

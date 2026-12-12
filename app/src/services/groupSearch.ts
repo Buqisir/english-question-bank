@@ -23,8 +23,8 @@ export type GroupSearchResponse = {
 const GROUP_SEARCH_TIMEOUT_MS = 3000
 
 export async function fetchGroupSearch(query: string, signal?: AbortSignal): Promise<GroupSearchResponse | null> {
-  const timeout = AbortSignal.timeout(GROUP_SEARCH_TIMEOUT_MS)
   try {
+    const timeout = AbortSignal.timeout(GROUP_SEARCH_TIMEOUT_MS)
     const response = await apiFetch(apiPath(`/api/search/groups?q=${encodeURIComponent(query)}`), {
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })

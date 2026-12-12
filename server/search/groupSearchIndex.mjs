@@ -190,7 +190,6 @@ export function createGroupSearchIndexStore({
         if (snapshot === null) continue
         if (started !== epoch) return snapshot
         if (!hasPublicationRequest()) {
-          staleRetries += 1
           warn('[group-search] 没有发布记录读者，这次索引不缓存')
           return snapshot
         }
@@ -204,7 +203,11 @@ export function createGroupSearchIndexStore({
     }).finally(() => {
       inflight = null
       // 建的途中又来了变化（这次没缓存）：旧快照还过期着，再排一次。
-      if (stale && staleRetries < MAX_STALE_RETRIES) warm({ delayMs: rewarmQuietMs })
+      // 这一轮没缓存上（没有读者、建的时候出错、途中又有变化）都算一次。
+      if (stale) {
+        staleRetries += 1
+        if (staleRetries < MAX_STALE_RETRIES) warm({ delayMs: rewarmQuietMs })
+      }
     })
     return inflight
   }
