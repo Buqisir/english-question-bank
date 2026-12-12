@@ -304,4 +304,3 @@ test('a rebuild that throws also stops after 3 tries', async () => {
     f.cleanup()
   }
 })
-
