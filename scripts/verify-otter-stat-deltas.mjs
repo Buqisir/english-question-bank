@@ -292,6 +292,28 @@ function senseRows(count) {
   assert.equal(after.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n, 0)
   after.close()
   ok(`writer: withdrew ${result.removed} papers by deltas, then the 4:00 PT audit checked the whole library clean`)
+
+  // A big sense batch through the writer goes in chunks of 500 and still equals a whole recompute.
+  const db = new DatabaseSync(copy, { readOnly: true })
+  const rows = db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.role <> 'answer' ORDER BY o.id LIMIT 1200`).all()
+    .map(row => ({ paperId: row.paper_id, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp, end: row.end_cp,
+      entryId: row.entry_id, senseId: `${row.entry_id}#2`, blockHash: row.block_hash }))
+  db.close()
+  const generations = []
+  const second = createOtterWriter({ rootDir: tmp, openDatabase: () => new DatabaseSync(bankFile, { readOnly: true }), paperAssetsDir: tmp,
+    logger: { info() {}, warn() {} }, entries, env: { QUESTION_BANK_OTTER_INDEX_PATH: copy }, loadPaper: async () => null,
+    onGeneration: generation => generations.push(generation) })
+  const wrote = await second.writeSenseAnnotations(rows, { source: 'agent', ruleVersion: 'test' })
+  await second.stop()
+  assert.equal(wrote.accepted, rows.length, `every row accepted: ${JSON.stringify({ ...wrote, rejected: wrote.rejected.length })}`)
+  assert(generations.length >= Math.ceil(rows.length / 500), `one announced commit per chunk: ${generations.length}`)
+  const check = openOtterIndex({ filePath: copy })
+  const have = counts(check.db)
+  check.recomputeAllStats()
+  assert.deepEqual(counts(check.db), have, 'the chunked batch equals a whole recompute')
+  check.close()
+  ok(`writer: ${rows.length} sense write-backs in ${Math.ceil(rows.length / 500)} chunks equal a whole recompute`)
 }
 
 index.close()
