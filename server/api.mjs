@@ -86,6 +86,8 @@ import { createConnectedSpeechStore } from './listening-connected-speech/store.m
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
+import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
+import { createGrammarSingleBlankRoutes } from './grammar-single-blank/routes.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -130,7 +132,7 @@ import {
   normalizeTopicLabelPayload,
 } from '../shared/topics/topicTaxonomy.mjs'
 
-import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
+import { displayPaperRegion, isImportNote, paperSourceLabel } from '../shared/paperRegion.mjs'
 import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
 import { recordServerPhase, timeServerPhase } from './serverTiming.mjs'
 import { createQuestionGroupListCache, personalizeQuestionGroupCards } from './question-bank/questionGroupListCache.mjs'
@@ -176,6 +178,9 @@ const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
 // 听句填词听写单（BUB-483）：开关默认关；剪好的紧凑音频落盘缓存，可删可重建，不在 R2 备份范围里。
 const listeningDictationCacheDir = process.env.QUESTION_BANK_LISTENING_DICTATION_CACHE
   || path.join(rootDir, 'data/cache/listening-dictation')
+// 语法单空题库：题目从发布文件切进内存索引，这里只放预制质检结果 qc-v1.json（原子写入）。放在听力推荐标签目录的子目录里，
+// scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），和连读标注同一种放法，不用另改备份脚本。
+const grammarSingleBlankDir = process.env.QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT || path.join(listeningRecLabelsDir, 'grammar-single-blank')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
@@ -237,6 +242,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('groupSearch', () => groupSearchIndexStore.rewarm())
       step('facets', () => teachingFacetIndex.invalidate())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
+      step('grammarSingleBlank', () => grammarSingleBlankStore.invalidate())
       step('groups', () => { // bank token covers it; also drops paper-asset-only changes
         questionGroupListCache.clear()
         scheduleQuestionGroupListPrewarm()
@@ -267,6 +273,7 @@ const groupSearchIndexStore = createGroupSearchIndexStore({ paperAssetsDir, sear
 const groupSearchRateLimiter = createGroupSearchRateLimiter({ perMinute: 60 })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
+const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -571,6 +578,7 @@ serverContext.listeningRecLabelStore = listeningRecLabelStore
 serverContext.searchPhraseStore = searchPhraseStore
 serverContext.connectedSpeechStore = connectedSpeechStore
 serverContext.listeningRenditionStore = listeningRenditionStore
+serverContext.grammarSingleBlankStore = grammarSingleBlankStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -651,6 +659,7 @@ const serverRoutes = [
   ...createConnectedSpeechRoutes(),
   ...createListeningRenditionRoutes(),
   ...createMemberReportRoutes(),
+  ...createGrammarSingleBlankRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -1584,7 +1593,7 @@ function rowToQuestionGroupCard(
   return {
     id: row.id,
     title: row.title,
-    source: [row.year, region, row.paper_name].filter(Boolean).join(' '),
+    source: paperSourceLabel({ year: row.year, region: row.region, paperName: row.paper_name }),
     sourceType: row.source_type,
     year: row.year,
     region,
@@ -4495,6 +4504,9 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
     || (method === 'PUT' && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
+    // Grammar single-blank bank: blind-QC queue and verdict write-back (语法单空题库预制质检).
+    || (method === 'GET' && pathname === '/api/grammar-single-blank/qc-queue')
+    || (method === 'PUT' && pathname === '/api/grammar-single-blank/qc')
     // Otter dictionary sense judging (獭獭词典判义队列): read the pending list, write senses back.
     || (method === 'GET' && /^\/api\/paper-dictionary\/sense-queue(?:\/[^/]+)?$/.test(pathname))
     || (method === 'POST' && pathname === '/api/paper-dictionary/sense-annotations')

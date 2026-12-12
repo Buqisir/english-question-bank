@@ -40,3 +40,8 @@ export function displayPaperRegion(value) {
   if (IMPORT_NOTE.test(region) || EXAM_DATE.test(region)) return ''
   return region
 }
+
+// 找题页卷行和其他列表里的卷名：「年份 地区 卷名」，地区先过 displayPaperRegion。
+export function paperSourceLabel({ year, region, paperName } = {}) {
+  return [year, displayPaperRegion(region), typeof paperName === 'string' ? paperName.trim() : paperName].filter(Boolean).join(' ')
+}

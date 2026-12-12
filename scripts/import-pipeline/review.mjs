@@ -683,6 +683,25 @@ async function pushRecLabels(paperId) {
   console.log(JSON.stringify({ paperId, ...result, status: 'rec_labels_uploaded' }))
 }
 
+// 语法单空题库盲做质检（scripts/grammar-single-blank/qc.mjs）：取待质检清单、写回质检结果。不针对单卷。
+async function grammarBlankQc(command) {
+  if (command === 'grammar-blank-qc-queue') {
+    const out = option('--out')
+    if (!out) fail('grammar-blank-qc-queue requires --out <queue.json>')
+    const all = process.argv.includes('--all') ? '&all=1' : ''
+    const queue = await api(`/api/grammar-single-blank/qc-queue?limit=2000${all}`)
+    writeFileSync(path.resolve(out), `${JSON.stringify(queue, null, 1)}\n`)
+    console.log(JSON.stringify({ items: queue.items?.length ?? 0, total: queue.total, stats: queue.stats }))
+    return
+  }
+  const file = option('--file')
+  if (!file) fail('push-grammar-blank-qc requires --file <qc-upload.json>')
+  const result = await api('/api/grammar-single-blank/qc', {
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(path.resolve(file)),
+  })
+  console.log(JSON.stringify({ ...result, status: 'grammar_blank_qc_uploaded' }))
+}
+
 async function pushRevision(paperId) {
   const paperDir = paperDirectory(paperId)
   const fast = path.join(root, 'imports/ocr-proofread', paperId, 'fast')
@@ -2293,6 +2312,10 @@ async function main() {
       ? api(route(id, true), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(file), signal: AbortSignal.timeout(30_000) })
       : api(route(id), { signal: AbortSignal.timeout(30_000) })))
     console.log(JSON.stringify(await upload(path.resolve(dir), { firstOnly: process.argv.includes('--first-only'), interval, call })))
+    return
+  }
+  if (['grammar-blank-qc-queue', 'push-grammar-blank-qc'].includes(command)) {
+    await grammarBlankQc(command)
     return
   }
   if (!['rollback', 'rollback-status', 'promote', 'request-publication', 'publication-status', 'redeem-publication'].includes(command)) assertNotNck1SourceOnly(paperId, command)
