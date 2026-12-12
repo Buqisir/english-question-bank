@@ -5,7 +5,7 @@
 // GET /api/listening-progress/units?notebookId= (没练过 otherwise); checking a material sends one attempts
 // batch through the outbox with a client id per question and the practice session (entry notebook, this
 // notebook, device, plays) right away, even when the outbox was empty when the page opened, and updates the
-// row at once; when the progress endpoint fails the notebook still works and rows show no progress.
+// row at once; a dictation in that review carries the same session id; when the progress endpoint fails the notebook still works and rows show no progress.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -146,10 +146,18 @@ try {
   assert.match(batch.session.id, uuid, 'the session has a client id')
   assert.match(await rowMeta(page, 'item-1'), /练过 3 次 · 上次全对/, 'the row counts this check before the server is read again')
 
+  // 3. A dictation in this review is recorded under the same session.
+  await page.getByRole('button', { name: '听写这句' }).click()
+  await page.getByRole('textbox', { name: '听到的句子' }).fill('I would like to borrow a book')
+  await page.getByRole('button', { name: '对照原句' }).click()
+  await page.waitForFunction(() => document.querySelector('.dictation-word'))
+  assert.equal(posts.dictations.length, 1, 'one dictation recorded')
+  assert.equal(posts.dictations[0].sessionId, batch.session.id, 'the dictation carries the checked session id')
+  assert.match(posts.dictations[0].clientId, uuid)
   assert.deepEqual(pageErrors, [], 'page has no runtime errors')
   await context.close()
 
-  // 3. The progress endpoint failing leaves the notebook usable and rows without progress.
+  // 4. The progress endpoint failing leaves the notebook usable and rows without progress.
   const down = await openNotebook({ progressStatus: 503 })
   const meta = await rowMeta(down.page, 'item-2')
   assert.doesNotMatch(meta, /练过|没练过/, 'no progress text when the server cannot say')

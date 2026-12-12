@@ -1,4 +1,4 @@
-import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
+import { readNotebookProgress } from './api'
 import type { PracticeUnit } from './practiceUnits'
 
 /**
@@ -21,13 +21,10 @@ export type UnitProgress = {
  */
 export async function readUnitProgress(notebookId: string, signal?: AbortSignal): Promise<Map<string, UnitProgress> | null> {
   try {
-    const search = new URLSearchParams({ notebookId })
-    const response = await apiFetchKeepingNetworkErrors(`/api/listening-progress/units?${search}`, { cache: 'no-store', signal })
-    if (!response.ok) return null
-    const body = await response.json() as { units?: Record<string, Partial<UnitProgress>>; items?: Record<string, string> }
+    const body = await readNotebookProgress(notebookId, signal)
     const result = new Map<string, UnitProgress>()
-    for (const [itemId, key] of Object.entries(body.items ?? {})) {
-      const value = body.units?.[key]
+    for (const [itemId, key] of Object.entries(body?.items ?? {})) {
+      const value = body?.units?.[key]
       if (!value) continue
       result.set(itemId, {
         sessions: Number(value.sessions) || 0, lastAt: value.lastAt ?? null,

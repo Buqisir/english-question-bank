@@ -4,9 +4,11 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
+import { X } from '../../icons'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { notebookErrorCopy, readMistakeMaterial, readMistakes, type MistakeGroup, type MistakeItem, type ReadyEntry, type SharedNotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
+import { MistakeSkillsOverview } from './MistakeSkillsOverview'
 import { practiceUnits, type AnswerState } from './practiceUnits'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, type DictationCause } from '../../../../shared/listening-rec/dictation.mjs'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
@@ -76,6 +78,8 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
   const [attempt, setAttempt] = useState(0)
   const [opened, setOpened] = useState<Opened | null>(null)
   const [cause, setCause] = useState<DictationCause | null>(null)
+  /** 弱点概览的「只看这类错题」：按设问类型筛。 */
+  const [stem, setStem] = useState<{ id: string; label: string } | null>(null)
   const alive = useRef(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   const [answers] = useState(() => new Map<string, AnswerState>())
@@ -169,8 +173,14 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
   const causes = Object.entries(DICTATION_CAUSES)
     .map(([id, label]) => ({ id: id as DictationCause, label, count: allItems.filter(item => item.cause?.id === id).length }))
     .filter(item => item.count > 0)
+  const mistakesByStem = new Map<string, number>()
+  for (const item of allItems) if (item.stemType) mistakesByStem.set(item.stemType.id, (mistakesByStem.get(item.stemType.id) ?? 0) + 1)
+  // 重做做对了、这类一道都不剩时，筛选自动失效（不留一张空列表）。
+  const activeStem = stem && (mistakesByStem.get(stem.id) ?? 0) > 0 ? stem : null
+  const stemCount = activeStem ? mistakesByStem.get(activeStem.id) ?? 0 : 0
   const shownGroups = (data?.groups ?? [])
-    .map(group => ({ ...group, items: cause ? group.items.filter(item => item.cause?.id === cause) : group.items }))
+    .map(group => ({ ...group, items: group.items.filter(item =>
+      (!cause || item.cause?.id === cause) && (!activeStem || item.stemType?.id === activeStem.id)) }))
     .filter(group => group.items.length > 0)
 
   return <>
@@ -191,6 +201,15 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
       </> : data && (data.total === 0
         ? <EmptyState illustration="board-list" action={{ label: '去听力题本', onClick: onEmpty }}>还没有错题。</EmptyState>
         : <>
+        <MistakeSkillsOverview mistakesByStem={mistakesByStem} onOnly={id => {
+          const label = allItems.find(item => item.stemType?.id === id)?.stemType?.label
+          if (label) setStem({ id, label })
+        }} />
+        {activeStem && <div className="mistake-causes" role="group" aria-label="按设问类型看">
+          <ChipToggle pressed onClick={() => setStem(null)} aria-label={`只看${activeStem.label}，再点一下看全部`}>
+            只看{activeStem.label} {stemCount}<X size={14} aria-hidden="true" />
+          </ChipToggle>
+        </div>}
         {causes.length > 0 && <div className="mistake-causes" role="group" aria-label="按错因看">
           <ChipToggle pressed={cause === null} onClick={() => setCause(null)}>全部 {data.total}</ChipToggle>
           {causes.map(item => <ChipToggle key={item.id} pressed={cause === item.id}

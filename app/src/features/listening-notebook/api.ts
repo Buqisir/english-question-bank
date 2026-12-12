@@ -229,6 +229,8 @@ export type DictationSave = {
   occurredAt?: string
   /** 听写的是哪一句：第一次对照后把这句放进复习排程（今日听力的到期听写）。 */
   sentenceId?: string
+  /** 这一句是在哪次练习（核对那次的 session）里听写的；没核对过就不带。 */
+  sessionId?: string
 }
 
 /** 听写证据句对照后记一笔；带 id 时改那一笔（对照后再点「不认识」的词）。服务器按高考词表判错因。 */

@@ -771,3 +771,39 @@
 .material-sheet[data-snap='half'] .ts-legend {
   display: none;
 }
+
+/* 我的错题顶上的弱点概览（MistakeSkillsOverview）：默认收起，条用共享技能条。 */
+.mistake-skills {
+  display: grid;
+  gap: var(--eqb-space-2);
+  margin-block-end: var(--eqb-space-3);
+}
+
+.mistake-skills-head {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  min-height: 28px;
+}
+
+.mistake-skills-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.mistake-skills-toggle {
+  margin-inline-start: auto;
+}
+
+.mistake-skills-toggle svg {
+  transition: transform var(--motion-turn);
+}
+
+.mistake-skills-toggle[data-open='true'] svg {
+  transform: rotate(180deg);
+}
+
+.mistake-causes .eqb-chip svg {
+  margin-inline-start: var(--eqb-space-1);
+}

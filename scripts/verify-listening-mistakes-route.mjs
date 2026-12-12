@@ -4,7 +4,9 @@
 // the old notebook address (notebookId=mistakes) is rewritten on boot and keeps the
 // 「去听一遍」 target, which opens straight into the review with the recorded choices;
 // 回到错题列表 and the topbar back close the opened item first, then go to the notebook list,
-// whose 我的错题 row links to the new address. Mistakes of one material share a row.
+// whose 我的错题 row links to the new address. Mistakes of one material share a row. The 弱点概览 on top
+// (shared SkillBar) starts collapsed, lists types seen ≥3 weakest first, gives only the weakest 只看这类错题
+// (which filters the list) and remembers being open.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -50,7 +52,19 @@ const mistake = {
   stemType: { id: 'detail', label: '细节事实' }, cause: null,
 }
 const sibling = { ...mistake, questionId: 'question:listening:1', questionNo: 1, choice: 'A', cause: { id: 'unclear', label: '没听清' } }
-const mistakes = { total: 2, groups: [{ trap: { id: 'distractor', label: '干扰项', hint: '说到了但不是答案。' }, items: [mistake, sibling] }] }
+const reason = { ...mistake, segmentId: 'listening-text-2', questionId: 'question:listening:5', questionNo: 5, choice: 'A',
+  segmentChoices: { 'question:listening:5': 'A' }, stemType: { id: 'reason', label: '原因' }, cause: null }
+const mistakes = { total: 3, groups: [
+  { trap: { id: 'distractor', label: '干扰项', hint: '说到了但不是答案。' }, items: [mistake, sibling] },
+  { trap: { id: 'other', label: '其他', hint: '回到原文找依据。' }, items: [reason] },
+] }
+// 技能格：place 做过不满 3 道不列；bogus 不是认得的设问类型不列；分数低的在前。
+const skills = { stem: [
+  { key: 'reason', seen: 4, wrong: 1, score: 0.7 },
+  { key: 'detail', seen: 6, wrong: 3, score: 0.4 },
+  { key: 'place', seen: 2, wrong: 2, score: 0.2 },
+  { key: 'bogus', seen: 9, wrong: 9, score: 0.1 },
+], trap: [], cause: [] }
 
 const vite = await createServer({
   root: app, configFile: `${app}vite.config.ts`, logLevel: 'error',
@@ -70,6 +84,7 @@ try {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 'student', username: '演示学生', role: 'member' } } })
     if (pathname === '/api/listening-mistakes') return route.fulfill({ json: mistakes })
+    if (pathname === '/api/listening-skills') return route.fulfill({ json: skills })
     if (pathname === '/api/listening-mistakes/material') return route.fulfill({ json: { entries: [entry(1), entry(2)] } })
     if (pathname === '/api/listening-notebooks') return route.fulfill({ json: { notebooks: [] } })
     if (pathname.startsWith('/api/listening-recommendations')) return route.fulfill({ json: { items: [] } })
@@ -93,8 +108,25 @@ try {
   await page.getByRole('heading', { name: /干扰项 · 2 道/ }).waitFor()
   assert.equal(await page.getByRole('button', { name: '回到错题列表' }).count(), 0)
   // Two mistakes of the same material share one row (one material per row, like the notebook).
-  assert.equal(await page.locator('[data-mistake]').count(), 1, 'same-material mistakes share a row')
-  assert.match(await page.locator('[data-mistake]').innerText(), /第 1–2 题 · 错 2 题/)
+  assert.equal(await page.locator('[data-mistake]').count(), 2, 'same-material mistakes share a row')
+  assert.match(await page.locator('[data-mistake]').first().innerText(), /第 1–2 题 · 错 2 题/)
+
+  // 2b. 弱点概览: collapsed by default; rows ≥3 seen, weakest first; only the weakest gets 只看这类错题, which filters.
+  const toggle = page.locator('.mistake-skills-toggle')
+  await toggle.waitFor()
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false', 'overview starts collapsed')
+  assert.equal(await page.locator('.mistake-skills .eqb-skill-bar').first().isVisible(), false)
+  await toggle.click()
+  const labels = await page.locator('.mistake-skills .eqb-skill-bar-label').allInnerTexts()
+  assert.deepEqual(labels, ['细节事实', '原因'], 'only types seen ≥3, weakest first')
+  assert.equal(await page.getByRole('button', { name: /这类错题$/ }).count(), 1, 'one next step only')
+  await page.getByRole('button', { name: /只看细节事实这类错题/ }).click()
+  assert.equal(await page.locator('[data-mistake]').count(), 1, 'filtered to the weakest type')
+  assert.equal(await page.getByRole('heading', { name: /其他 · 1 道/ }).count(), 0)
+  await page.getByRole('button', { name: /只看细节事实，再点一下看全部/ }).click()
+  assert.equal(await page.locator('[data-mistake]').count(), 2, 'clearing the filter shows all again')
+  await page.goto(`${origin}/?view=mistakes`)
+  await page.locator('.mistake-skills-toggle[aria-expanded="true"]').waitFor()
 
   // 3. Topbar back closes an opened item before leaving the page.
   await page.locator('[data-mistake] button').first().click()

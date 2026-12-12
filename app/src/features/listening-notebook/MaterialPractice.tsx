@@ -198,10 +198,16 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
     }
   }
 
+  // 听写记到这次核对的练习下（数据底座 listening_dictations.session_id）；这次挂上后没核对过（刷新回到解析）就不带。
+  const checkedSession = useRef<string | null>(null)
+  const saveInSession = useCallback((dictation: DictationSave) =>
+    saveDictation!(checkedSession.current ? { ...dictation, sessionId: checkedSession.current } : dictation), [saveDictation])
+
   async function openReview(checking: boolean) {
     audio?.pause()
     if (locked && !(await fetchAnswers(answers))) return
     if (checking) {
+      checkedSession.current = state.session.id
       onChecked?.(entries.map((entry, index) => ({
         entry, choice: entry.question.options.find(option => option.optionId === answers[index].choice)?.label ?? null,
       })), { ...state.session, unlimited: state.unlimited, device: wide ? 'wide' : 'narrow' })
@@ -281,5 +287,5 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
     }}
     onCloseDictation={() => dispatch({ type: 'closeDictation' })}
     onDictationCompared={dictationCompared} onSnap={snapSheet}
-    saveDictation={saveDictation} />
+    saveDictation={saveDictation && saveInSession} />
 }
