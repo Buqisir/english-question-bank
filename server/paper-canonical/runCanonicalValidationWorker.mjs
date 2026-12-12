@@ -23,6 +23,11 @@ export function canonicalValidatorIdentityHint() {
   return lastValidatorIdentity
 }
 
+/** Tests only: forget the hint. */
+export function resetCanonicalValidatorIdentityHint() {
+  lastValidatorIdentity = null
+}
+
 function retire(entry) {
   if (!entry) return
   clearTimeout(entry.idle)

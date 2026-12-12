@@ -144,7 +144,9 @@ export function computeValidatorIdentity({ root = repositoryRoot } = {}) {
   // Data a module reads by a computed path (path.join(import.meta.dirname, 'x.json'))
   // is invisible to the graph: every data file beside a graph module counts too.
   // validatedConsumptionCache.test.mjs traces a full validation's reads to keep this complete.
-  const moduleDirs = new Set([...files.keys()].filter(name => /\.(?:mjs|js|cjs)$/.test(name)).map(name => path.dirname(path.join(root, name))))
+  // Only server/ and shared/ modules: scripts/ directories hold docs and run configuration.
+  const moduleDirs = new Set([...files.keys()].filter(name => /\.(?:mjs|js|cjs)$/.test(name) && /^(?:server|shared)\//.test(name))
+    .map(name => path.dirname(path.join(root, name))))
   for (const directory of moduleDirs) {
     for (const item of readdirSync(directory, { withFileTypes: true })) {
       if (item.isFile() && /\.(?:json|md|txt|csv|tsv)$/.test(item.name)) addFile(path.join(directory, item.name))
@@ -386,7 +388,8 @@ export function validatedCacheDirFromEnv(rootDir, env = process.env) {
   if (!dir) return null
   // The daily pass deletes whatever it does not recognise under the cache: never
   // let it overlap the paper assets (a misconfiguration disables the cache).
-  const assets = path.resolve(rootDir, env.QUESTION_BANK_PAPER_ASSET_ROOT || 'app/public/paper-assets')
+  // Resolved like server/api.mjs does (a relative env value is relative to the working directory).
+  const assets = env.QUESTION_BANK_PAPER_ASSET_ROOT ? path.resolve(env.QUESTION_BANK_PAPER_ASSET_ROOT) : path.join(rootDir, 'app/public/paper-assets')
   // Compare real paths where they exist (a symlinked assets root must not hide an overlap).
   const real = value => {
     let probe = value

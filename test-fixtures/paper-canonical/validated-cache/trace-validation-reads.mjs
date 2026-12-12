@@ -5,16 +5,18 @@
 import fs from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const [assetsDir, jobsJson] = process.argv.slice(2)
 const reads = new Set()
 const record = (kind, target) => {
-  if (typeof target === 'string' || target instanceof URL) reads.add(`${kind}\0${path.resolve(target instanceof URL ? target.pathname : target)}`)
+  if (typeof target === 'string' || target instanceof URL) reads.add(`${kind}\0${path.resolve(target instanceof URL ? fileURLToPath(target) : target)}`)
 }
-for (const name of ['readFileSync', 'openSync', 'readdirSync', 'createReadStream', 'readFile', 'open', 'readdir']) {
+// Reads and existence/stat probes (a branch on whether a file exists also depends on it).
+for (const name of ['readFileSync', 'openSync', 'readdirSync', 'createReadStream', 'readFile', 'open', 'readdir', 'opendirSync', 'opendir', 'existsSync', 'statSync', 'lstatSync', 'accessSync', 'readlinkSync']) {
   const original = fs[name]
   fs[name] = function traced(target, ...rest) {
-    record(name.startsWith('readdir') ? 'dir' : 'file', target)
+    record(/^(?:readdir|opendir)/.test(name) ? 'dir' : /^(?:existsSync|statSync|lstatSync|accessSync)$/.test(name) ? 'probe' : 'file', target)
     return original.call(this, target, ...rest)
   }
 }
