@@ -4,14 +4,12 @@
 //   GET /api/paper-dictionary/entries/:id/heard            听力原文里含这个词的句子（时间、录音、连读标记）
 //   GET /api/paper-dictionary/entries/:id/co-options       完形里常和它同组做选项的词
 // 全部只读 otter.sqlite；索引没启用时返回 503，前端整节不出。
-// 要词条元数据的四个（难度、分档、搭配、完形同组）只在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发、缓存结果：
-// 12-11 生产事故里，元数据在主线程同步读（169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）。
-import { existsSync, readFileSync } from 'node:fs'
-import path from 'node:path'
+// 五个都在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发、缓存结果：12-11 生产事故里，元数据在主线程同步读
+// （169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）；heard 不读元数据，但冷盘上查 occurrence 加读讲评
+// 文件也在主线程卡过 3.2 s（12-11 20:56 PT）。主线程上只剩 heard 的连读标记（选中的几句）。
 import { defineRoute } from '../router/index.mjs'
-import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
-import { sentenceTextSha } from './otterIndexer.mjs'
-import { heardSentences } from './otterInsights.mjs'
+import { paperHidden } from '../paper-canonical/visibility.mjs'
+import { marksNear } from './otterInsights.mjs'
 import { createInsightsWorkerClient } from './otterInsightsClient.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 
@@ -24,39 +22,39 @@ function send(response, status, body, headers = {}) {
   response.end(JSON.stringify(body))
 }
 
-// 一份卷的听力原文句子时间、录音地址和连读标记；看不到这份卷或没有讲评时为 null。
-export function listeningReader({ paperAssetsDir, connectedSpeechStore }) {
-  return paperId => {
-    const paths = publishedAssetPaths(paperAssetsDir, paperId)
-    if (!paths) return null
-    const file = path.join(paths.baseDir, 'analyses', 'listening-analysis-v1.json')
-    if (!existsSync(file)) return null
-    let analysis
-    try { analysis = JSON.parse(readFileSync(file, 'utf8')) } catch { return null }
-    if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== paperId) return null
-    const sentences = new Map()
-    for (const material of Object.values(analysis.materials ?? {})) {
-      for (const sentence of material.sentences ?? []) {
-        const pass = sentence.passes?.[0]
-        if (pass && Number.isFinite(pass.start) && Number.isFinite(pass.end)) {
-          sentences.set(sentence.id, { start: pass.start, end: pass.end, textSha: sentenceTextSha(sentence.en) })
+// heard 的结果（worker 里算，不带连读标记）在主线程补上连读标记和口音：只读选中的几句所在卷（最多 limit 份小文件），
+// 这段同步时间也算在 guard 的主线程计时里。不改缓存里的对象。
+// worker 没有请求的发布读取器，只按索引里的可见范围过滤；撤卷后、写入线程对账完之前索引还留着这份卷。
+// 主线程上按当前读者再查一次（每次最多 limit 份卷），和其他词典接口的 paperHidden 同口径。
+function visibleItems(result, isHidden) {
+  if (!result?.items?.length) return result
+  const items = result.items.filter(item => !isHidden(item.paperId))
+  return items.length === result.items.length ? result : { ...result, items, shown: items.length }
+}
+
+export function withConnectedSpeech(result, connectedSpeechStore) {
+  if (!result?.items?.length) return result
+  const bound = new Map()
+  const boundFor = paperId => {
+    if (!bound.has(paperId)) {
+      let value = null
+      try { value = connectedSpeechStore?.readForPaper(paperId) ?? null } catch { value = null }
+      const marks = new Map()
+      const accent = new Map()
+      for (const segment of Object.values(value?.segments ?? {})) {
+        for (const [id, list] of Object.entries(segment.sentences ?? {})) {
+          marks.set(id, list)
+          accent.set(id, segment.accent)
         }
       }
+      bound.set(paperId, { marks, accent })
     }
-    const marks = new Map()
-    const accent = new Map()
-    let bound = null
-    try { bound = connectedSpeechStore?.readForPaper(paperId) ?? null } catch { bound = null }
-    for (const segment of Object.values(bound?.segments ?? {})) {
-      for (const [id, list] of Object.entries(segment.sentences ?? {})) {
-        marks.set(id, list)
-        accent.set(id, segment.accent)
-      }
-    }
-    // 录音和讲评取自同一个发布目录（latest 或 versions/vN），时间才对得上。
-    const dir = path.relative(paperAssetsDir, paths.baseDir).split(path.sep).join('/')
-    return { sentences, marks, accent, audioUrl: `/paper-assets/${dir}/listening/playback.mp3` }
+    return bound.get(paperId)
   }
+  return { ...result, items: result.items.map(item => {
+    const { marks, accent } = boundFor(item.paperId)
+    return { ...item, marks: marksNear(marks.get(item.sentenceId), item.target), accent: accent.get(item.sentenceId) ?? item.accent ?? null }
+  }) }
 }
 
 // 缓存戳：优先用索引的 generation（建卷、撤卷、失败、写判义、重算都加 1）；没有该字段的旧索引退回内容指纹。
@@ -84,11 +82,13 @@ const MAIN_THREAD_WARN_MS = 50
 // insights：{ call(index, op, args, options) → Promise }，默认是 worker 客户端（第一次用时起 worker）。测试可传本线程实现。
 // metaRoutes：false 时这四个接口回 503 不带 Retry-After（应急开关，环境变量 QUESTION_BANK_OTTER_INSIGHTS=off）。
 // writerBusy(context)：词典写入线程正在对账时为真，这时不起新的分档计算（照旧给旧值），等对账完再算。
+// isHidden(paperId)：当前读者看不到这份卷（撤下、换了可见范围）时为真；默认按请求的发布读取器。
 export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinIntervalMs = GROUP_BANDS_MIN_INTERVAL_MS,
   insights = null, logger = console, metaRoutes = process.env.QUESTION_BANK_OTTER_INSIGHTS !== 'off',
-  writerBusy = context => Boolean(context.otterIndex?.writerState?.()?.reconciling) } = {}) {
+  writerBusy = context => Boolean(context.otterIndex?.writerState?.()?.reconciling),
+  isHidden = paperId => Boolean(paperHidden(paperId)) } = {}) {
   let client = insights
-  const insightsFor = context => (client ??= createInsightsWorkerClient({ rootDir: context.rootDir, logger }))
+  const insightsFor = context => (client ??= createInsightsWorkerClient({ rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, logger }))
   const ready = (context, response) => {
     if (context.otterIndex?.ready) return true
     send(response, 503, { error: '词典索引还没启用' })
@@ -119,7 +119,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
           if (!value) return
           // 只记真算了卷的那几次：首次补算和新发布的卷（计时在 worker 里，不占主线程）。
           if (value.cacheError) logger.warn?.(`[otter-bands] cache not written: ${value.cacheError}`)
-          if (value.computed) logger.info?.(`[otter-bands] worker computed ${value.computed} papers in ${value.timing.ms} ms, worst slice ${value.timing.worstSliceMs} ms, worker heap ${value.heap?.heapUsedMb ?? '?'}/${value.heap?.heapTotalMb ?? '?'} MB, process rss ${value.heap?.processRssMb ?? '?'} MB`)
+          if (value.computed) logger.info?.(`[otter-bands] worker computed ${value.computed} papers in ${value.timing.ms} ms, worst slice ${value.timing.worstSliceMs} ms, worker heap ${value.heap?.heapUsedMb ?? '?'}/${value.heap?.heapTotalMb ?? '?'} MB (peak ${value.heap?.peakUsedMb ?? '?'}/${value.heap?.peakTotalMb ?? '?'} MB incl. garbage; after major GC: last ${value.heap?.afterMajorGcMb ?? 'none yet'} MB, peak ${value.heap?.peakAfterMajorGcMb ?? '?'} MB), process rss ${value.heap?.processRssMb ?? '?'} MB`)
           const { groups, publicGroups, timing, computed, cacheError, heap, ...rest } = value
           Object.assign(bands, { stamp, value: { ...rest, staff: groups, public: publicGroups } })
         })
@@ -130,13 +130,26 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     const { staff, public: open, ...rest } = bands.value
     return { ...rest, groups: viewer.staff ? staff : open }
   }
-  const guard = (handler, { needsMeta = true } = {}) => async ({ request, response, match, url, context }) => {
+  // worker 回来以后主线程上还要做的同步部分（heard 读连读标记）也计时，超过 50 ms 同样记日志。
+  const timedSync = (label, work) => {
+    const started = performance.now()
+    try {
+      return work()
+    } finally {
+      const spent = performance.now() - started
+      if (spent > MAIN_THREAD_WARN_MS) logger.warn?.(`[otter-insights] main thread ${Math.round(spent)} ms on ${label} (after worker)`)
+    }
+  }
+  // needsMeta：要读词条元数据（应急开关关掉时停用）；needsWorker：在 worker 里算（worker 多次内存超限停用后也停用）。
+  const guard = (handler, { needsMeta = true, needsWorker = true } = {}) => async ({ request, response, match, url, context }) => {
     const started = performance.now()
     let work = null
     try {
       if (!ready(context, response)) return
-      if (needsMeta && (!metaRoutes || insightsFor(context).halted?.())) return send(response, 503, { error: '这一项暂时停用', paused: true })
-      work = handler({ response, match, url, context, viewer: otterViewerFromRequest(context), insights: needsMeta ? insightsFor(context) : null, cached })
+      if ((needsMeta && !metaRoutes) || (needsWorker && insightsFor(context).halted?.())) {
+        return send(response, 503, { error: '这一项暂时停用', paused: true })
+      }
+      work = handler({ response, match, url, context, viewer: otterViewerFromRequest(context), insights: needsWorker ? insightsFor(context) : null, cached })
     } catch (error) {
       return send(response, error.status || 500, { error: error.status ? error.message : '词典暂不可用' })
     } finally {
@@ -182,9 +195,12 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       return cached(context, `co:${entryId}:${viewer.staff}`, () => insights.call(context.otterIndex, 'coOptions', { entryId, viewer }))
         .then(result => (result ? send(response, 200, result) : send(response, 503, { error: '词典索引还没启用' })))
     })),
-    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/heard$/, guard(({ response, match, context, viewer }) => {
-      const listeningFor = listeningReader(context)
-      send(response, 200, heardSentences(context.otterIndex, entryParam(match), { viewer, listeningFor }))
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/heard$/, guard(({ response, match, url, context, viewer, insights, cached }) => {
+      const entryId = entryParam(match)
+      return cached(context, `heard:${entryId}:${viewer.staff}`, () => insights.call(context.otterIndex, 'heard', { entryId, viewer }))
+        .then(result => timedSync(url.pathname, () => (result
+          ? send(response, 200, withConnectedSpeech(visibleItems(result, isHidden), context.connectedSpeechStore))
+          : send(response, 503, { error: '词典索引还没启用' }))))
     }, { needsMeta: false })),
   ]
 }

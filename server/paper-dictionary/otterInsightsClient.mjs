@@ -7,8 +7,11 @@ const RESPAWN_MS = 60_000
 const CALL_TIMEOUT_MS = 30_000
 // 词条元数据 + 词形表 + 一条只读连接；超了 worker 自己 OOM 退出，不拖垮主进程。
 // 12-12 实测（真实词条目录 + 300 卷合成库）：载完元数据堆 53 MB，补算高峰 84 MB，闲 30 s 后 19 MB。
-// 生产的卷更长、库还在长，按高峰留一倍余量。
-const MAX_OLD_GENERATION_MB = 192
+// 12-11 20:57 PT 生产第一次补算（同时开了高频词 time 的词条页）已分配到 164 MB；但那主要是没回收的垃圾：强制完整回收后
+// 只剩 18 MB，上限临时设 40 MB 整套测试（补算 + time 的搭配）也跑得完。上限宽了 V8 只会回收得更晚、RSS 更大。
+// 合成库最坏情况（time 出现在 300 卷每句听力原文里，补算同时算它的搭配）：GCProfiler 记到完整回收后最高 97 MB，仍在上限内。
+// 规划线程 12-12 定 128 MB；出现一次超限退出就告诉它，再放宽。
+const MAX_OLD_GENERATION_MB = 128
 // 连续这么多次因内存超限退出就不再自动起，接口回到停用状态，等人处理（不无限循环）。
 const OOM_HALT_AFTER = 3
 
@@ -23,7 +26,7 @@ export function otterIndexFilePath(index) {
   }
 }
 
-export function createInsightsWorkerClient({ rootDir, now = () => Date.now(), logger = console,
+export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now = () => Date.now(), logger = console,
   workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url), maxOldGenerationMb = MAX_OLD_GENERATION_MB } = {}) {
   let worker = null
   let workerIndexPath = null
@@ -48,7 +51,7 @@ export function createInsightsWorkerClient({ rootDir, now = () => Date.now(), lo
     lastSpawn = now()
     const spawned = new Worker(workerUrl, {
       name: 'otter-insights',
-      workerData: { rootDir, indexPath, cachePath: path.join(path.dirname(indexPath), BAND_CACHE_FILE) },
+      workerData: { rootDir, paperAssetsDir, indexPath, cachePath: path.join(path.dirname(indexPath), BAND_CACHE_FILE) },
       resourceLimits: { maxOldGenerationSizeMb: maxOldGenerationMb },
     })
     spawned.on('message', message => {

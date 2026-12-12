@@ -4,14 +4,16 @@
 // - 分档缓存只在内存里，每次重启全量重算；
 // - 落盘的缓存文件坏了或版本不对时，退回主线程计算、或者直接报错；
 // - worker 在算全库分档时，词条页的搭配请求要排几十秒。
-// 合成库按生产规模：真实词条目录（worker 读的就是它），约 300 份卷、每卷 4 篇阅读。
+// - 重启后第一次「听里怎么读」(heard) 在主线程上查 occurrence、同步读几十份听力讲评文件（生产冷盘卡 3.2 s）。
+// 合成库按生产规模：真实词条目录（worker 读的就是它），约 300 份卷、每卷 4 篇阅读、一段听力原文（60 句），每份卷一个
+// listening-analysis-v1 讲评文件（和发布目录同样的路径和格式）。
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { createIndexMatcher, indexPaper, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { BAND_CACHE_FILE, createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 
@@ -61,21 +63,35 @@ let seed = 7
 const pick = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return words[seed % words.length] }
 const sentence = () => `${Array.from({ length: 14 }, pick).join(' ')}.`
 const passage = () => Array.from({ length: 24 }, sentence).join(' ')
+// 听力句子都带 time，heard 每份卷都有候选（最坏情况：读满 30 份卷的讲评）。
+const spoken = n => `The ${pick()} ${pick()} took time to ${pick()} ${pick()} ${n}.`
+const LISTENING_SENTENCES = 60
+const listeningAnalysis = paperId => ({ schemaVersion: 'listening-analysis-v1', paperId, materials: {
+  'segment-8': { questionIds: ['question:listening:8'], sentences: Array.from({ length: LISTENING_SENTENCES }, (_, k) => {
+    const en = spoken(k)
+    return { id: `s${k}`, en, zh: '（译文）'.repeat(8), passes: [{ start: k * 4.5, end: k * 4.5 + 4, words: en.split(' ').map((word, w) => ({ word, start: k * 4.5 + w * 0.3 })) }] }
+  }) } } })
 
 try {
   // ---- 合成库：先真索引几份卷，再按 SQL 复制到生产规模 ----
   const file = path.join(directory, 'otter.sqlite')
   const writer = openOtterIndex({ filePath: file })
+  const seedAnalyses = new Map()
   const entries = readMatchEntries(rootDir)
   writer.syncEntries(entries)
   const match = createIndexMatcher(entries)
   for (let n = 0; n < SEED_PAPERS; n++) {
     const paperId = `paper-gaokao-20${10 + n}-i`
+    const analysis = listeningAnalysis(paperId)
+    seedAnalyses.set(paperId, analysis)
     indexPaper(writer, {
       paperId, title: paperId, versionName: 'v1', publicationDigest: `sha256:${paperId}`, visibility: n % 2 ? 'staff' : 'public',
       tier: 'gaokao', year: 2010 + n,
-      groups: ['a', 'b', 'c', 'd'].map(letter => ({ groupId: `group:${paperId}:reading-${letter}`, groupType: 'reading',
+      groups: [...['a', 'b', 'c', 'd'].map(letter => ({ groupId: `group:${paperId}:reading-${letter}`, groupType: 'reading',
         passage: { paragraphs: [1, 2, 3].map(k => ({ paragraphId: `block:${paperId}:reading-${letter}:${k}`, text: passage() })) }, questions: [] })),
+      { groupId: `group:${paperId}:listening.long-form`, groupType: 'listening', questions: [
+        { questionId: 'question:listening:8', number: 8, stem: 'What?', options: [], answer: 'A' }] }],
+      listeningAnalysis: analysis,
     }, { match, matcherVersion: 'test-1' })
   }
   writer.setMeta('index_enabled', '1')
@@ -95,9 +111,26 @@ try {
   const paperCount = raw.prepare("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'indexed'").get().n
   raw.close()
   assert(paperCount >= PAPERS * 0.9, `synthetic library has ${paperCount} papers`)
+  // 讲评文件：每份卷（含复制出的）写到发布目录 versions/v1/analyses/，内容按卷换 paperId。
+  const paperAssetsDir = path.join(directory, 'paper-assets')
+  const allPapers = new DatabaseSync(file, { readOnly: true }).prepare('SELECT paper_id FROM paper_index').all().map(row => row.paper_id)
+  for (const paperId of allPapers) {
+    const seed = paperId.replace(/^paper-gaokao-c\d+-/u, 'paper-gaokao-')
+    const dir = path.join(paperAssetsDir, paperId, 'versions', 'v1', 'analyses')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, 'listening-analysis-v1.json'), JSON.stringify({ ...seedAnalyses.get(seed), paperId }))
+  }
+  // 连读标记：每份卷一个小文件，主线程只读选中句子所在的卷。
+  const marksDir = path.join(directory, 'connected-speech')
+  mkdirSync(marksDir)
+  for (const paperId of allPapers) {
+    writeFileSync(path.join(marksDir, `${paperId}.json`), JSON.stringify({ segments: { 'segment-8': { accent: 'us',
+      sentences: Object.fromEntries(Array.from({ length: LISTENING_SENTENCES }, (_, k) => [`s${k}`, [{ type: 'linking', from: 0, to: 40, heard: 'x' }]])) } } }))
+  }
+  const connectedSpeechStore = { readForPaper: paperId => JSON.parse(readFileSync(path.join(marksDir, `${paperId}.json`), 'utf8')) }
   const index = openOtterIndex({ filePath: file, readOnly: true })
   assert(index.ready)
-  const context = { rootDir, otterIndex: index, session: { role: 'owner', accountKind: 'human' } }
+  const context = { rootDir, paperAssetsDir, connectedSpeechStore, otterIndex: index, session: { role: 'owner', accountKind: 'human' } }
   const cachePath = path.join(directory, BAND_CACHE_FILE)
 
   // ---- 1. 冷启动、缓存为空：分档在 worker 里补算，主线程不卡；补算期间词条页的搭配照常回来 ----
@@ -135,6 +168,20 @@ try {
   const restartWorst = Math.max(...timings.map(item => item.ms))
   assert(restartWorst < MAIN_LIMIT_MS, `restart: worst handler ${restartWorst.toFixed(1)} ms`)
   console.log(`ok restart: bands from the disk cache, nothing recomputed; main thread worst ${restartWorst.toFixed(1)} ms`)
+
+  // ---- 2b. 重启后第一个请求是「听里怎么读」：查询和读讲评都在 worker，主线程只补选中几句的连读标记 ----
+  logs = []
+  routes = makeRoutes(logs)
+  timings = []
+  const heard = await call(routes, '/api/paper-dictionary/entries/w:time/heard', context, timings)
+  assert.equal(heard.status, 200, 'heard after a restart')
+  assert.equal(heard.body.items.length, 5, 'five sentences found')
+  assert(heard.body.items.every(item => item.audioUrl.endsWith('/versions/v1/listening/playback.mp3') && item.marks.length === 1 && item.accent === 'us'),
+    'timing from the analysis file of the indexed version, marks added on the main thread')
+  const heardWorst = Math.max(...timings.map(item => item.ms))
+  assert(heardWorst < MAIN_LIMIT_MS, `heard: handler hands off within ${MAIN_LIMIT_MS} ms (${heardWorst.toFixed(1)} ms)`)
+  assert(!logs.some(line => line.includes('[otter-insights] main thread')), `no slow main-thread warning (also after the worker answers): ${logs.join(' | ')}`)
+  console.log(`ok heard after a restart: in the worker; main thread ${heardWorst.toFixed(1)} ms`)
 
   // ---- 3. 缓存文件坏了：当空缓存，在 worker 里重算 ----
   writeFileSync(cachePath, '{"version":"otter-band-cache-1","papers":[{"paperId":')

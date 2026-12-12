@@ -17,7 +17,7 @@ import {
   logDice, passageDifficulty, phraseSpans,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
-import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
+import { createOtterInsightRoutes, withConnectedSpeech } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 import { createInsightsEngine } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
@@ -167,6 +167,14 @@ try {
   assert.deepEqual(heard.items[0].target, [17, 24], 'block offsets: sentence start + in-sentence code points')
   assert.deepEqual(heard.items[0].marks.map(mark => mark.type), ['linking'], 'only marks touching the word')
   assert.equal(heard.items[0].start, 12.5)
+  // 服务里 worker 只出时间（不读连读标记），主线程再给选中的句子补标记：结果要和一步算的一样。
+  const bare = heardSentences(index, 'w:address', { listeningFor: paperId => ({ ...listeningFor(paperId), marks: undefined }) })
+  assert(bare.items.every(item => item.marks.length === 0), 'worker side: no marks read')
+  const store = { readForPaper: () => ({ segments: { m1: { accent: 'us', sentences: { s1: listeningFor('x').marks.get('s1') } } } }) }
+  const joined = withConnectedSpeech(bare, store)
+  assert.deepEqual(joined.items.map(item => item.marks), heard.items.map(item => item.marks), 'marks added on the main thread match')
+  assert.equal(joined.items[0].accent, 'us')
+  assert(bare.items.every(item => item.marks.length === 0), 'the cached worker result is not changed')
   for (const ok of ['/paper-assets/paper-gaokao-2024-i/latest/listening/playback.mp3', '/paper-assets/p/versions/v3/listening/playback.mp3']) assert.equal(allowedClipUrl(ok), ok)
   for (const bad of ['/paper-assets/../latest/listening/playback.mp3', '/paper-assets/./latest/listening/playback.mp3',
     'https://x.cn/paper-assets/p/latest/listening/playback.mp3', '/paper-assets/p/latest/listening/other.mp3', '/paper-assets/p/../q/latest/listening/playback.mp3', null]) {
@@ -199,7 +207,11 @@ try {
   const tick = () => new Promise(resolve => setTimeout(resolve, 30))
   // 止血默认：要元数据的接口直接 503、不带 Retry-After，不读元数据、不算分档；听力那节照常。
   let pausedComputes = 0
-  const paused = createOtterInsightRoutes({ logger: {}, metaRoutes: false, insights: { call: async () => { pausedComputes++; return null } } })
+  const paused = createOtterInsightRoutes({ logger: {}, metaRoutes: false, insights: { call: async (target, op) => {
+    if (op === 'heard') return { entryId: 'w:effect', items: [] }
+    pausedComputes++
+    return null
+  } } })
   const callPaused = async pathname => {
     const route = paused.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, headers: {} }
@@ -215,6 +227,27 @@ try {
   }
   assert.equal(pausedComputes, 0, 'paused routes never compute bands')
   assert.equal((await callPaused('/api/paper-dictionary/entries/w:effect/heard')).status, 200, 'heard needs no entry metadata')
+  // heard：worker 只按索引过滤可见范围；撤卷后、对账前索引还留着的卷，主线程按当前读者再滤掉。worker 停用后回停用。
+  const heardResult = { entryId: 'w:effect', shown: 2, truncated: false, items: ['paper-gaokao-2025-a', 'paper-mock-reuse'].map(paperId => ({
+    paperId, sentenceId: 's1', target: [0, 4], marks: [], accent: null })) }
+  const heardRoutes = (options = {}) => createOtterInsightRoutes({ logger: {}, insights: { call: async () => heardResult, ...options.insights },
+    isHidden: id => id === 'paper-gaokao-2025-a', ...options })
+  const callHeard = async (routeList, pathname) => {
+    const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    const out = { status: 0, headers: {}, body: null }
+    const response = { destroyed: false, writableEnded: false, writeHead(status, headers = {}) { out.status = status; out.headers = headers },
+      end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
+    await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context: { rootDir, otterIndex: index } })
+    return out
+  }
+  const withdrawn = await callHeard(heardRoutes(), '/api/paper-dictionary/entries/w:effect/heard')
+  assert.deepEqual(withdrawn.body.items.map(item => item.paperId), ['paper-mock-reuse'], 'a paper the reader cannot see is dropped on the main thread')
+  assert.equal(withdrawn.body.shown, 1)
+  assert.equal(heardResult.items.length, 2, 'the worker result is not changed')
+  const haltedHeard = await callHeard(heardRoutes({ insights: { halted: () => true } }), '/api/paper-dictionary/entries/w:effect/heard')
+  assert.equal(haltedHeard.status, 503)
+  assert.equal(haltedHeard.body.paused, true, 'heard is paused once the worker is halted')
+  assert.equal(haltedHeard.headers['retry-after'], undefined)
   const bandsContext = { rootDir, otterIndex: index }
   // 索引没启用：503 不带 Retry-After（前端不重试，首页不会一直发请求）；后台在算：503 带 Retry-After。
   assert.equal((await call('/api/paper-dictionary/group-difficulty', { rootDir, otterIndex: { ready: false } })).headers['retry-after'], undefined)

@@ -469,7 +469,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   const db = index?.db
   if (!db || !index.ready) return null
   const rows = db.prepare(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, b.text, b.source_sentence_id,
-      b.source_text_sha, b.group_id, p.tier, p.year, p.title
+      b.source_text_sha, b.group_id, p.tier, p.year, p.title, p.version_name
     FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     JOIN paper_index p ON p.paper_id = o.paper_id
     WHERE o.entry_id = ? AND b.block_kind = 'transcript' AND o.ambiguous = 0 AND ${visibleSql(viewer)}`).all(entryId)
@@ -488,14 +488,14 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     if ((perPaperCount.get(row.paper_id) ?? 0) >= perPaper) continue
     if (!cache.has(row.paper_id)) {
       if (cache.size >= maxPapers) { truncated = true; break }
-      cache.set(row.paper_id, listeningFor?.(row.paper_id) ?? null)
+      cache.set(row.paper_id, listeningFor?.(row.paper_id, row.version_name) ?? null)
     }
     const listening = cache.get(row.paper_id)
     const timing = listening?.sentences.get(row.source_sentence_id)
     if (!timing || timing.textSha !== row.source_text_sha) continue
     // 索引偏移是句内 code point；换成 block 内 UTF-16，和连读标记同口径。只留和目标词相交或紧挨着的标记。
     const [from, to] = utf16Range(row.text, row.sentence_start + row.start_cp, row.sentence_start + row.end_cp)
-    const marks = (listening.marks.get(row.source_sentence_id) ?? []).filter(mark => mark.to >= from - 1 && mark.from <= to + 1)
+    const marks = marksNear(listening.marks?.get(row.source_sentence_id), [from, to])
     perPaperCount.set(row.paper_id, (perPaperCount.get(row.paper_id) ?? 0) + 1)
     items.push({
       paperId: row.paper_id, groupId: row.group_id, label: exampleSourceLabel(row.paper_id, row.title, row.group_id), tier: row.tier, year: row.year,
@@ -506,6 +506,11 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   }
   // shown = 本次给出的句数（凑够 limit 就停，不是全库总数）；truncated = 读满卷数上限后停下。
   return { entryId, version: INSIGHTS_VERSION, shown: items.length, truncated, items }
+}
+
+// 只留和目标词相交或紧挨着的连读标记（标记和 target 都是 block 内 UTF-16 偏移）。
+export function marksNear(list, [from, to]) {
+  return (list ?? []).filter(mark => mark.to >= from - 1 && mark.from <= to + 1)
 }
 
 function utf16Range(text, startCp, endCp) {
