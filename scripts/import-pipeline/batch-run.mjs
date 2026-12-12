@@ -11,6 +11,7 @@ import tls from 'node:tls'
 import { pathToFileURL } from 'node:url'
 import { checkSearchMetadataFiles, ensureSearchMetadata } from './search-metadata-check.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
+import { SEARCH_PHRASES_RUNS, searchPhrasesAuthoredProblems } from '../../shared/search-phrases/searchPhrases.mjs'
 import { importEconomyPageLimit, importLargePageLimits, largePageLimitArgs } from './lib-economy-page-allowance.mjs'
 import { productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { answerOnlyCoveredNumbers } from './answer-only-coverage.mjs'
@@ -878,6 +879,44 @@ async function proofreader(ctx, paper, worker, label, outputs) {
   const second = await check()
   if (second.exit) throw new Blocked('proofread_check_failed', `${label} 返工后自检仍未通过`, second.log)
 }
+// 可能的搜法（BUB-382）：finish 按画像文本写出请求后，两个互不相干的小模型 worker 各写一份（取并集）；
+// batch 的 worker 不能跑命令，由编排器用同一个检查各退回重写一次。仍不合格或 worker 失败只告警：
+// submit 只收合格的组，缺的之后回补。
+export async function searchPhraseWorker(ctx, paper, { maxRewrites = 1, runs = SEARCH_PHRASES_RUNS } = {}) {
+  const dir = fastDir(paper.paperId)
+  const requestFile = path.join(dir, 'search-phrases-request.json')
+  if (!existsSync(requestFile)) return []
+  const request = json(requestFile)
+  // Receipts are per label: a changed profile must not reuse the receipt of the old request.
+  const requestKey = createHash('sha256').update(request.groups.map((group) => `${group.groupId} ${group.profileHash}`).join('\n')).digest('hex').slice(0, 12)
+  const one = async (run) => {
+    const output = path.join(dir, `search-phrases-authored-${run}.json`)
+    const problems = () => {
+      if (!existsSync(output)) return [{ groupId: null, message: '还没写' }]
+      try { return searchPhrasesAuthoredProblems(request, json(output)) } catch (error) { return [{ groupId: null, message: `不是合法 JSON：${error.message}` }] }
+    }
+    let list = problems()
+    const base = [
+      `读 ${path.relative(root, requestFile)}：prompt 是要求，groups 是本卷每组的画像文本。`,
+      `写 ${path.relative(root, output)}，格式见 outputShape：每组 groupId、profileHash 原样照抄，phrases 正好 8 条中文，phrasesEn 1–2 条小写英文。`,
+      '只看请求，不要看本卷其他搜法文件。写权限仅限列出的期望产出文件。',
+    ].join('\n')
+    for (let attempt = 0; attempt <= maxRewrites && list.length; attempt++) {
+      const fix = existsSync(output) ? `\n文件已存在：保留合格的组，只改下列问题：\n${list.map((problem) => `- ${problem.message}`).join('\n')}` : ''
+      try {
+        await agent(ctx, paper, `search-phrases-${run}-${requestKey}-${attempt + 1}`, 'luna', `${base}${fix}`, [output], { retries: 0 })
+      } catch (error) {
+        if (error instanceof Paused) throw error
+        console.warn(`${paper.paperId}: 写搜法 worker ${run} 失败（不挡送审）：${error.message}`)
+        return list
+      }
+      list = problems()
+    }
+    if (list.length) console.warn(`${paper.paperId}: 写搜法 ${run} 仍有 ${list.length} 处不合格（不挡送审，之后可回补）`)
+    return list
+  }
+  return (await Promise.all(Array.from({ length: runs }, (_, index) => one(index + 1)))).flat()
+}
 async function round(ctx, paper, number) {
   paper.stage = `round${number}`; ctx.save()
   const file = path.join(fastDir(paper.paperId), `round${number}.json`)
@@ -1047,6 +1086,7 @@ async function processPaper(ctx, paper) {
       if (result.exit) throw new Blocked('finish_failed', 'finish 失败，需检查本地日志', result.log)
       paper.done.finish = true; ctx.save()
     }
+    await searchPhraseWorker(ctx, paper)
     await pdfQa(ctx, paper)
     paper.stage = 'ready_to_submit'; paper.state = paper.done.submit ? 'submitted' : 'ready_to_submit'; ctx.save()
     if (ctx.opts.submit) await submitPaper(ctx, paper)

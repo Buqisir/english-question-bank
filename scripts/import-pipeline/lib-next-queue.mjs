@@ -18,6 +18,8 @@ export const WORKER_TIERS = Object.freeze({
   'ocr-proofread-answers': 'medium',
   summaries: 'medium',
   'search-metadata': 'small',
+  // Search phrases read only the profile text (BUB-382; Haiku in the offline evaluation).
+  'search-phrases': 'small',
   // Lectures, listening included, are written by the strong tier (Owner 2026-12-07).
   'listening-analysis': 'strong',
 })

@@ -85,6 +85,7 @@ import { canonicalPaperCatalogSteps } from './search/canonicalPaperCatalog.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
 import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
+import { createSearchPhraseRoutes, createSearchPhraseStore } from './search/searchPhrases.mjs'
 import { createSimilarVectorStore, vectorHealthCounts } from './search/similarVectors.mjs'
 import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
 import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
@@ -140,6 +141,11 @@ const promptsDir = path.join(__dirname, 'prompts')
 // grandparent is not writable (2026-12-07: EACCES mkdir /srv/similar-vectors).
 const similarVectorsDir = process.env.QUESTION_BANK_SIMILAR_VECTORS_ROOT
   || path.join(rootDir, 'data/similar-vectors')
+// 导题时写的「可能的搜法」（BUB-382）：默认放在相似向量目录的子目录里，
+// scripts/backup-to-r2.sh 已整目录备份 similar-vectors（D5），不用另改备份脚本。
+// QUESTION_BANK_SEARCH_PHRASES_ROOT 可改位置；改到相似向量目录之外时，备份脚本不会带上它。
+const searchPhrasesDir = process.env.QUESTION_BANK_SEARCH_PHRASES_ROOT
+  || path.join(similarVectorsDir, 'search-phrases')
 const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
   || path.join(rootDir, 'data/logs/similar-feedback')
 // BUB-384 daily vector health state (last check time, how long groups have been pending).
@@ -201,6 +207,8 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('otter', () => otterIndexService.schedule())
       step('similar', () => similarQuestionsStore.invalidate()) // also drops the vector snapshot
       step('vectors', () => similarVectorStore.rewarm())
+      // Search phrases are re-checked against the newly published profiles (BUB-382).
+      step('phrases', () => searchPhraseStore.invalidate())
       step('facets', () => teachingFacetIndex.invalidate())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
       step('groups', () => { // bank token covers it; also drops paper-asset-only changes
@@ -214,12 +222,15 @@ const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability(
 const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
 // Same staff actor the dictionary index uses for its background reads (otterService.mjs).
 const SIMILAR_VECTOR_BUILD_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
+// Reads outside a request (background builds, health check, find-questions index) open their own
+// staff reader on a read-only DB: production paper dirs hold only versions/<v>/.
+const runWithStaffReader = action => withPublicationReader(SIMILAR_VECTOR_BUILD_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, action)
 const similarVectorStore = createSimilarVectorStore({
   paperAssetsDir, vectorsDir: similarVectorsDir, autoWarm: similarPassagesEngine !== 'rules',
-  // Background builds read the current versions as staff from their own read-only DB.
-  runWithReader: action => withPublicationReader(SIMILAR_VECTOR_BUILD_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, action),
+  runWithReader: runWithStaffReader,
 })
 const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
+const searchPhraseStore = createSearchPhraseStore({ paperAssetsDir, phrasesDir: searchPhrasesDir, runWithReader: runWithStaffReader })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
@@ -518,6 +529,7 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 // since resolveDataUserId is destructured/used before serverContext's later fields exist).
 serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
+serverContext.searchPhraseStore = searchPhraseStore
 serverContext.connectedSpeechStore = connectedSpeechStore
 serverContext.listeningRenditionStore = listeningRenditionStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
@@ -600,6 +612,7 @@ const serverRoutes = [
   ...createPaperSetRoutes(),
   ...createTeachingFacetRoutes(),
   ...createSimilarQuestionsRoutes(),
+  ...createSearchPhraseRoutes(),
   ...createListeningMaterialProjectionRoutes(),
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),
@@ -4328,6 +4341,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'PUT' && /^\/api\/similar-vectors\/[^/]+$/.test(pathname))
     // BUB-384: read which groups still need a vector (profile text + hashes only).
     || (method === 'GET' && pathname === '/api/similar-vectors/pending')
+    // 导题时写的「可能的搜法」（BUB-382），按卷上传侧库、读回核对。
+    || ((method === 'PUT' || method === 'GET') && /^\/api\/search-phrases\/[^/]+$/.test(pathname))
     // Connected-speech marks computed offline at import (连读标注).
     || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
     // Listening Opus renditions transcoded on the import machine (省流量音轨).

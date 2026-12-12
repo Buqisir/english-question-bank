@@ -1,0 +1,229 @@
+// 导题时写的「可能的搜法」侧库（BUB-382）：上传、存放、按画像校验后读出。
+//
+// 服务器不跑模型。每卷一个 <paperId>.json，存在搜法侧库目录（默认在相似向量目录下的
+// search-phrases/，跟着它进每日 R2 备份；QUESTION_BANK_SEARCH_PHRASES_ROOT 可改）。
+// 读的时候用已发布版本的大意、话题、体裁重算画像哈希，对不上的组当作没有：
+// 返修改了大意或话题而搜法还没补，只会少几条搜法，不会拿旧搜法去配新内容。
+//
+// 可见性：快照按已入索引的发布版本建（publishedAssetPaths indexed），和相似向量一样；
+// 按请求账号过滤（软发布只给 staff）由找题检索在用快照时做。
+// 生产卷目录只有 versions/<v>/，当前版本要从库里的发布记录读：快照只在有发布读者时
+// （请求里，或 runWithReader 自开的只读读者）才缓存；没有读者建出来的只认旧 latest/ 布局，
+// 可能是空的，绝不缓存。
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { publicErrorMessage } from '../publicError.mjs'
+import { defineRoute } from '../router/index.mjs'
+import {
+  SearchPhrasesError, buildPhraseProfiles, validateSearchPhrasesDocument,
+} from '../../shared/search-phrases/searchPhrases.mjs'
+
+export { SearchPhrasesError }
+
+const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
+
+function readJson(file) {
+  return JSON.parse(readFileSync(file, 'utf8'))
+}
+
+/**
+ * @param {{paperAssetsDir: string, phrasesDir: string, warn?: Function, runWithReader?: Function}} options
+ *   runWithReader(fn): 在自己的发布读者上下文里跑 fn（staff 身份、自开只读库，用完关）。请求之外
+ *   （后台、体检）要读快照就走 readSnapshot()，它靠这个读者。
+ * getSnapshot() → { generation, groups: Map<groupId, {paperId, family, phrases, phrasesEn, runs, promptVersion}>, stats }
+ *   在请求里建并缓存；没有发布读者时照建但不缓存。
+ * readSnapshot() → Promise<snapshot>：请求里直接用 getSnapshot；请求外用 runWithReader；两者都没有就报错。
+ */
+export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = console.warn, runWithReader = null }) {
+  let cache = null
+  let generation = 0
+
+  function build() {
+    const groups = new Map()
+    const stats = { papers: 0, papersWithPhrases: 0, groups: 0, stale: 0, missing: 0, invalidFiles: 0 }
+    if (existsSync(paperAssetsDir)) {
+      for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
+        if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
+        const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
+        if (!paths || !existsSync(paths.assetPath)) continue
+        const summariesPath = path.join(paths.baseDir, 'paragraph-summaries-v1.json')
+        const metadataPath = path.join(paths.baseDir, 'public-search-metadata-v1.json')
+        if (!existsSync(metadataPath)) continue
+        stats.papers += 1
+        try {
+          const publicSearchMetadata = readJson(metadataPath)
+          // The directory name passed PAPER_ID_PATTERN; the metadata's own id is not trusted for a file name.
+          const paperId = entry.name
+          const paragraphSummaries = existsSync(summariesPath) ? readJson(summariesPath) : null
+          const profiles = buildPhraseProfiles({ paragraphSummaries, publicSearchMetadata })
+          if (profiles.size === 0) continue
+          const file = path.join(phrasesDir, `${paperId}.json`)
+          let stored = null
+          if (existsSync(file)) {
+            try { stored = validateSearchPhrasesDocument(readJson(file), paperId) } catch (error) {
+              stats.invalidFiles += 1
+              warn(`[search-phrases] 忽略 ${file}：${error.message}`)
+            }
+          }
+          let used = 0
+          for (const [groupId, profile] of profiles) {
+            const entry = stored?.groups[groupId]
+            if (!entry) { stats.missing += 1; continue }
+            if (entry.profileHash !== profile.profileHash) { stats.stale += 1; continue }
+            groups.set(groupId, { paperId, family: profile.family, phrases: entry.phrases, phrasesEn: entry.phrasesEn, runs: entry.runs, promptVersion: stored.promptVersion })
+            used += 1
+          }
+          if (used) stats.papersWithPhrases += 1
+        } catch (error) {
+          warn(`[search-phrases] 忽略 ${entry.name}：${error.message}`)
+        }
+      }
+    }
+    stats.groups = groups.size
+    generation += 1
+    return { generation, groups, stats }
+  }
+
+  let warnedNoReader = false
+  function getSnapshot() {
+    if (cache !== null) return cache
+    const snapshot = build()
+    if (!hasPublicationRequest()) {
+      if (!warnedNoReader) {
+        warnedNoReader = true
+        warn('[search-phrases] 没有发布记录读者，这次快照不缓存（只认旧的 latest/ 布局）')
+      }
+      return snapshot
+    }
+    cache = snapshot
+    if (cache.stats.stale || cache.stats.invalidFiles) {
+      warn(`[search-phrases] 已加载 ${cache.stats.groups} 组；过期 ${cache.stats.stale}，缺失 ${cache.stats.missing}，坏文件 ${cache.stats.invalidFiles}`)
+    }
+    return cache
+  }
+
+  async function readSnapshot() {
+    if (hasPublicationRequest()) return getSnapshot()
+    if (!runWithReader) throw new Error('[search-phrases] 请求之外读快照要传 runWithReader')
+    return runWithReader(() => getSnapshot())
+  }
+
+  function invalidate() {
+    cache = null
+  }
+
+  /** 原子写入一卷上传的搜法。不要求这卷已发布（送审后、发布前就会上传）。 */
+  function writePaperPhrases(paperId, document) {
+    if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new SearchPhrasesError('paperId 格式不对')
+    const normalized = validateSearchPhrasesDocument(document, paperId)
+    mkdirSync(phrasesDir, { recursive: true })
+    const file = path.join(phrasesDir, `${paperId}.json`)
+    const temp = `${file}.tmp-${process.pid}-${Date.now()}`
+    try {
+      writeFileSync(temp, `${JSON.stringify(normalized)}\n`)
+      renameSync(temp, file)
+    } catch (error) {
+      rmSync(temp, { force: true })
+      throw error
+    }
+    invalidate()
+    return { paperId, groups: Object.keys(normalized.groups).length, promptVersion: normalized.promptVersion }
+  }
+
+  /**
+   * 一卷存着的搜法和各组现状（读回核对用，只读）：fresh = 画像对得上，stale = 画像变了，
+   * missing = 有画像没搜法。这卷没有已入索引的发布版本时 groups 状态都按 unpublished。
+   */
+  function readPaperPhrases(paperId) {
+    if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new SearchPhrasesError('paperId 格式不对')
+    const file = path.join(phrasesDir, `${paperId}.json`)
+    if (!existsSync(file)) throw new SearchPhrasesError('这卷还没有搜法', 404)
+    let stored
+    try { stored = validateSearchPhrasesDocument(readJson(file), paperId) } catch (error) {
+      // A stored file that no longer passes the checks is a server-side state, not a bad request.
+      throw new SearchPhrasesError(`存着的搜法文件过不了校验，要重传：${error.message}`, 409)
+    }
+    const paths = publishedAssetPaths(paperAssetsDir, paperId, { indexed: true })
+    const metadataPath = paths ? path.join(paths.baseDir, 'public-search-metadata-v1.json') : null
+    const summariesPath = paths ? path.join(paths.baseDir, 'paragraph-summaries-v1.json') : null
+    const profiles = metadataPath && existsSync(metadataPath)
+      ? buildPhraseProfiles({ paragraphSummaries: existsSync(summariesPath) ? readJson(summariesPath) : null, publicSearchMetadata: readJson(metadataPath) })
+      : null
+    const groups = {}
+    for (const [groupId, group] of Object.entries(stored.groups)) {
+      const profile = profiles?.get(groupId)
+      groups[groupId] = { family: group.family, runs: group.runs, phrases: group.phrases.length, phrasesEn: group.phrasesEn.length,
+        profileHash: group.profileHash, status: !profiles ? 'unpublished' : !profile ? 'no-profile' : profile.profileHash === group.profileHash ? 'fresh' : 'stale' }
+    }
+    const missing = profiles ? [...profiles.keys()].filter((groupId) => !stored.groups[groupId]) : []
+    return { paperId, promptVersion: stored.promptVersion, generator: stored.generator, generatedAt: stored.generatedAt, groups, missing }
+  }
+
+  return { getSnapshot, readSnapshot, invalidate, writePaperPhrases, readPaperPhrases }
+}
+
+const UPLOAD_MAX_BYTES = 512_000
+
+function routeErrorMessage(error) {
+  const status = error?.status
+  if (status >= 400 && status < 500) return error instanceof Error ? error.message : String(error)
+  return publicErrorMessage(error)
+}
+
+function refuse(context, response) {
+  const session = context.session
+  const allowed = session?.role === 'owner' || session?.accountKind === 'import_agent'
+  if (context.authMode === 'enforced' && !allowed) {
+    context.sendJson(response, 403, { error: 'forbidden' })
+    return true
+  }
+  if (!context.searchPhraseStore) {
+    context.sendJson(response, 503, { error: '搜法存储未启用' })
+    return true
+  }
+  return false
+}
+
+// GET /api/search-phrases/:paperId —— 只给导题账号和 Owner：读回一卷存着的搜法条数和各组是否还对得上画像
+// （回补逐卷核对用；不返回短语本身）。
+async function handleRead({ response, match, context }) {
+  if (refuse(context, response)) return
+  try {
+    context.sendJson(response, 200, context.searchPhraseStore.readPaperPhrases(decodeURIComponent(match[1])))
+  } catch (error) {
+    context.sendJson(response, error instanceof URIError ? 400 : error.status || 500, { error: routeErrorMessage(error) })
+  }
+}
+
+// PUT /api/search-phrases/:paperId —— 导题账号或 Owner 上传一卷的搜法（送审后由 fast-import 调）。
+// 写完只把快照标成作废，下次有人读时才重建（目前还没有消费方），连续上传不会连续重建。
+async function handleUpload({ request, response, match, context }) {
+  if (refuse(context, response)) return
+  let body
+  try {
+    body = await context.readJsonBody(request, { maxBytes: UPLOAD_MAX_BYTES })
+  } catch (error) {
+    context.sendJson(response, 400, { error: routeErrorMessage(error) })
+    return
+  }
+  let paperId
+  try {
+    paperId = decodeURIComponent(match[1])
+  } catch {
+    context.sendJson(response, 400, { error: 'paperId 格式不对' })
+    return
+  }
+  try {
+    context.sendJson(response, 200, { ok: true, ...context.searchPhraseStore.writePaperPhrases(paperId, body) })
+  } catch (error) {
+    context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
+  }
+}
+
+export function createSearchPhraseRoutes() {
+  return [
+    defineRoute('PUT', /^\/api\/search-phrases\/([^/]+)$/, handleUpload),
+    defineRoute('GET', /^\/api\/search-phrases\/([^/]+)$/, handleRead),
+  ]
+}

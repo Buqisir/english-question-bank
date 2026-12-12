@@ -61,6 +61,8 @@ import { reviewBundleDigest } from '../../server/import-review/importReviewStore
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
 import { fillSimilarVectorsAfterPublish } from '../similar/after-publish.mjs'
+import { SEARCH_PHRASES_FILE_NAME, SEARCH_PHRASES_PROMPT_FILE, SEARCH_PHRASES_RUNS, authoredSearchPhraseNotes, buildPhraseProfiles,
+  buildSearchPhrasesDocumentFromProfiles, buildSearchPhrasesRequest } from '../../shared/search-phrases/searchPhrases.mjs'
 import { CONNECTED_SPEECH_FILE } from '../../shared/listening-connected-speech/format.mjs'
 import { PLAYBACK_RELATIVE, encodeListeningOpus, renditionPath } from './lib-listening-opus.mjs'
 import { buildListeningAnalysisAgentRequest, buildListeningAnalysisInput, LISTENING_STAGED_ANALYSIS_FILE_NAME,
@@ -1109,6 +1111,95 @@ async function uploadSimilarVectors(ctx) {
   save(ctx)
 }
 
+// 可能的搜法（BUB-382）：大意和检索 metadata 定稿后，finish 按每组画像文本写 fast/search-phrases-request.json，
+// 两个互不相干的小模型 worker 各写一份 fast/search-phrases-authored-<1|2>.json（排在 PDF 目检旁边，不挡别的步骤）；
+// finish 和生产 submit 前就地把两份清理、取并集、按画像哈希绑定成 fast/search-phrases-v1.json（读本地文件，
+// 不跑模型），送审后上传侧库。画像改过的组哈希对不上，会再派 worker 补写。缺了只告警，不挡送审，之后可回补。
+export function searchPhrasesPath(ctx) {
+  return path.join(ctx.fast, SEARCH_PHRASES_FILE_NAME)
+}
+
+export const searchPhrasesRequestPath = (ctx) => path.join(ctx.fast, 'search-phrases-request.json')
+export const searchPhrasesAuthoredPath = (ctx, run) => path.join(ctx.fast, `search-phrases-authored-${run}.json`)
+
+function searchPhrasesWorker(ctx, run, missing) {
+  const relative = (file) => path.relative(root, file)
+  const request = relative(searchPhrasesRequestPath(ctx))
+  const output = relative(searchPhrasesAuthoredPath(ctx, run))
+  return { kind: 'worker', label: `写搜法 ${run}`, tier: WORKER_TIERS['search-phrases'], outputs: [output], prompt: [
+    `在 worktree ${root} 写「可能的搜法」。读 ${request}：prompt 是要求，groups 是本卷每组的画像文本（${missing} 组要写）。`,
+    `写 ${output}，格式见 outputShape：每组 groupId、profileHash 原样照抄，phrases 正好 8 条中文，phrasesEn 1–2 条小写英文。`
+      + '只看请求，不要看本卷其他搜法文件（两个 worker 各写各的）。文件已存在时保留对得上的组，只补写或重写检查列出的组。',
+    `写完运行 node scripts/search-phrases/check-authored.mjs ${request} ${output}，有问题只改列出的组，改一次后再查一遍；仍不合格的照原样留着，回报哪几组。`,
+    '只写这个文件，不联网，不运行其他写命令。完成后回报组数。',
+  ].join('\n') }
+}
+
+export function buildFastSearchPhrases(ctx) {
+  const file = searchPhrasesPath(ctx)
+  const previous = existsSync(file) ? readJson(file) : null
+  // 上次留下的文件不能在这次跳过时被 submit 传上去。
+  rmSync(file, { force: true })
+  const read = (name) => { const target = path.join(ctx.paperDir, name); return existsSync(target) ? readJson(target) : null }
+  const paragraphSummaries = read('paragraph-summaries-v1.json')
+  const publicSearchMetadata = read('public-search-metadata-v1.json')
+  if (!publicSearchMetadata) return { skipped: '没有检索 metadata，画像算不出来' }
+  const profiles = buildPhraseProfiles({ paragraphSummaries, publicSearchMetadata })
+  if (!profiles.size) return { skipped: '本卷没有要写搜法的题组' }
+  const prompt = readFileSync(path.join(root, SEARCH_PHRASES_PROMPT_FILE), 'utf8')
+  writeJson(searchPhrasesRequestPath(ctx), buildSearchPhrasesRequest({ paperId: ctx.paperId, profiles, prompt }))
+  const runs = Array.from({ length: SEARCH_PHRASES_RUNS }, (_, index) => {
+    const authoredFile = searchPhrasesAuthoredPath(ctx, index + 1)
+    return existsSync(authoredFile) ? authoredSearchPhraseNotes(readJson(authoredFile)) : []
+  })
+  const { document, problems } = buildSearchPhrasesDocumentFromProfiles({
+    paperId: ctx.paperId, candidateDigest: publicSearchMetadata.candidateDigest || null,
+    profiles, runs, generator: `fast-import search-phrases workers (${WORKER_TIERS['search-phrases']} x${SEARCH_PHRASES_RUNS})`,
+  })
+  // A run with groups not written for their current profile goes (back) to its worker; format or
+  // too-few problems the worker already had its one rewrite for, so they only warn.
+  const workers = runs.flatMap((notes, index) => {
+    const written = new Set(notes.filter((note) => note.profileHash === profiles.get(note.groupId)?.profileHash).map((note) => note.groupId))
+    const missing = [...profiles.keys()].filter((groupId) => !written.has(groupId)).length
+    return missing ? [searchPhrasesWorker(ctx, index + 1, missing)] : []
+  })
+  const groups = Object.values(document.groups)
+  if (!groups.length) return { skipped: runs.some((notes) => notes.length) ? `没有可用的搜法：${problems.map((problem) => `${problem.groupId} ${problem.reason}`).join('；')}` : '等写搜法 worker', workers }
+  // Same content as last time: keep the old bytes (and its generatedAt) so a rerun changes nothing.
+  const same = previous && previous.generator === document.generator && previous.candidateDigest === document.candidateDigest
+    && previous.promptVersion === document.promptVersion && JSON.stringify(previous.groups) === JSON.stringify(document.groups)
+  writeJson(file, same ? previous : document)
+  return { groups: groups.length, phrases: groups.reduce((sum, group) => sum + group.phrases.length, 0),
+    dropped: groups.reduce((sum, group) => sum + group.dropped.filter((item) => item.reason !== 'other-run').length, 0),
+    oneRun: groups.filter((group) => group.runs < SEARCH_PHRASES_RUNS).length, problems: problems.filter((problem) => problem.reason !== 'stale'), workers }
+}
+
+export function searchPhrases(ctx) {
+  let result
+  try { result = buildFastSearchPhrases(ctx) } catch (error) { result = { skipped: tail(error.message, 3) } }
+  // Not kept in state: a completed finish must leave the workspace byte-stable on rerun.
+  if (result.skipped) say(`${result.workers?.length ? '' : '⚠ '}搜法未生成（不影响导题和送审，之后可回补）：${result.skipped}`)
+  else {
+    say(`搜法：${result.groups} 组 ${result.phrases} 条（清理掉 ${result.dropped} 条${result.oneRun ? `；${result.oneRun} 组只收到一次` : ''}）`)
+    if (result.problems.length) say(`⚠ ${result.problems.length} 组搜法没收：${result.problems.map((problem) => `${problem.groupId} ${problem.reason}`).join('；')}`)
+  }
+  return result
+}
+
+// Uploads after the revision exists; a failure only warns (search falls back to the other fields).
+async function uploadSearchPhrases(ctx) {
+  const file = searchPhrasesPath(ctx)
+  if (!existsSync(file)) return
+  try {
+    const result = await run(ctx, 'search-phrases-upload', cli('review.mjs', 'push-search-phrases', ctx.paperId, '--file', file), { review: true })
+    ctx.state.data.searchPhrasesUpload = { ok: true, groups: result.groups, at: new Date().toISOString() }
+  } catch (error) {
+    ctx.state.data.searchPhrasesUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
+    say(`⚠ 搜法上传失败（不影响送审）：${tail(error.message, 3)}`)
+  }
+  save(ctx)
+}
+
 // Connected speech (连读/弱读, Spec v2「连读音频标注」, Owner 2026-12-10 「请接入导题」): after the
 // listening sentences are final, three pinned phoneme recognisers label the first pass of every
 // sentence (scripts/connected-speech/). Like the similar vectors it lives outside the Review
@@ -2063,6 +2154,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   })
   const similar = await embedSimilarVectors(ctx)
   if (similar.skipped) say(`⚠ 相似篇章向量未生成（本机预览不受影响，送生产前须补上）：${similar.skipped}`)
+  const phrases = searchPhrases(ctx)
   if (hasListening(ctx) && !await retainFastListening(ctx)) await step(ctx, 'listening-review', () => installListening(ctx))
   if (hasListening(ctx)) await refreshListeningSentences(ctx)
   if (hasListening(ctx)) await connectedSpeech(ctx)
@@ -2131,6 +2223,8 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
     paperQa: { open: paperQa.open.length, candidates: paperQa.candidates.length,
       decisions: path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS)) },
     pages: steps.freeze.result, spelling: steps.spelling.result, writingOutline: steps['source-references'].result.outline })
+  // The phrase worker runs beside the PDF inspection; submit picks its file up before the push.
+  for (const worker of phrases.workers ?? []) enqueue(nextFeed, worker)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
 
@@ -2220,6 +2314,7 @@ export async function submit(ctx, args) {
     const similar = await embedSimilarVectors(ctx)
     if (similar.skipped) say(`⚠ 相似篇章向量补算未成功：${similar.skipped}`)
     assertSimilarVectorsReady(ctx)
+    searchPhrases(ctx)
     // Refresh against the sentences being submitted (unchanged segments are reused).
     if (hasListening(ctx)) await connectedSpeech(ctx)
   }
@@ -2238,6 +2333,7 @@ export async function submit(ctx, args) {
   }
   // Local preview binds the agent token, not an import_agent session, so the route would refuse it.
   if (!localPreview) await uploadSimilarVectors(ctx)
+  if (!localPreview) await uploadSearchPhrases(ctx)
   if (!localPreview && hasListening(ctx)) await uploadConnectedSpeech(ctx)
   if (!localPreview && hasListening(ctx)) await uploadRecLabels(ctx)
   await finishSubmissionHandoff(ctx, pushed, localPreview)

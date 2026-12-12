@@ -27,6 +27,10 @@ there only for papers inside a current Owner batch authorization.
    Summary workers also write 6–8 Chinese keywords per group and a one-sentence Chinese
    gist for application writing (`groupNotes`, Owner 2026-12-07). When `finish` rejects
    them, return the listed problems to that part's worker to fix `groupNotes` only.
+   After `finish`, two independent small workers each write 8 Chinese search phrases and 1–2
+   English keywords per group from the profile text only (BUB-382,
+   `prompts/group-search-phrases-v1.md`); the orchestrator checks each and sends it back once.
+   Missing or failing phrases only warn; `submit` uploads the union of what passed.
    `finish` then embeds similar-passage vectors locally (`npm ci --prefix scripts/similar`
    once; ~600 MB model on first run; unchanged groups are reused). `submit` re-embeds in
    place, refuses a production push without vectors matching the current summaries and

@@ -487,6 +487,12 @@ node scripts/import-pipeline/review.mjs push <paperId>
 `fast-import` 合并时逐条检查后写入 `public-search-metadata-v1` 组上的可选字段 `keywords`、`gist`；
 不合格停单退回该 worker，不静默丢弃。关键词只作解释标签和检索辅助，不参与相似度计算；
 没有这两个字段的旧卷照常有效（Owner 2026-12-07 定，要求见 `prompts/group-keywords-v1.md`）。
+大意和检索 metadata 定稿后，两个互不相干的小模型 worker 只读每组的画像文本（大意 + 话题 + 体裁，不给英文原文、题目和答案），
+各写 8 条中文「可能的搜法」和 1–2 条小写英文关键词（BUB-382，要求见 `prompts/group-search-phrases-v1.md`，请求
+`fast/search-phrases-request.json`，产出 `fast/search-phrases-authored-1.json`、`-2.json`，检查 `scripts/search-phrases/check-authored.mjs`，
+各退改一次）。覆盖四类篇章和读后续写，应用文暂不写。清理只去掉重复、题型词和年份，两次取并集（最多 16 条中文、2 条英文）；
+清理后不足 4 条的组不收。它不进 `public-search-metadata-v1`：`fast-import` 按画像文本哈希写进 `fast/search-phrases-v1.json`，
+送审后 `PUT /api/search-phrases/:paperId` 上传到侧库，服务器只用画像仍对得上的组。缺了只告警，旧卷之后回补。
 - 阅读 Word 细线框（框里只有能打的字和矩形表）：写成 Canonical `framed_columns`（nck1 §8）；观感见 `docs/product/exam-paper-format-standards.md` §3c。不要截整图当 Canonical 正文，不要为单卷改 CSS。下一卷步骤见 `docs/cuts/reading-framed-columns/spec.md`「下一卷怎么干」。
 - 旧格式①/②/③脚本只保留已接入存量卷回退；新卷不得向旧脚本添加 `paperId`、CONTENT 登记或 shape association 特例。
 

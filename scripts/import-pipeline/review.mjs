@@ -599,6 +599,23 @@ async function similarPending(paperId) {
   console.log(JSON.stringify(await api(`/api/similar-vectors/pending?${query}`)))
 }
 
+// 可能的搜法（BUB-382）：和相似向量一样放在 Review 包外的侧库，按画像哈希绑定。
+async function pushSearchPhrases(paperId) {
+  const file = option('--file')
+  if (!file) fail('push-search-phrases requires --file <search-phrases-v1.json>')
+  const body = readFileSync(path.resolve(file))
+  const result = await api(`/api/search-phrases/${encodeURIComponent(paperId)}`, {
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body,
+  })
+  console.log(JSON.stringify({ paperId, ...result, status: 'search_phrases_uploaded' }))
+}
+
+// 读回一卷存着的搜法条数和各组现状（回补逐卷核对用，只读）。
+async function readSearchPhrases(paperId) {
+  const result = await api(`/api/search-phrases/${encodeURIComponent(paperId)}`)
+  console.log(JSON.stringify(result))
+}
+
 // Connected speech (连读标注): offline marks, stored beside the bundle like the vectors.
 async function pushConnectedSpeech(paperId) {
   const file = option('--file')
@@ -2208,6 +2225,20 @@ async function main() {
     await similarPending(paperId)
     return
   }
+  if (command === 'backfill-search-phrases') {
+    // BUB-382 搜法回补：一个进程、一次登录，逐卷 PUT + GET 读回核对（规矩见 scripts/search-phrases/backfill.mjs）。
+    const dir = option('--dir')
+    if (!dir) fail('backfill-search-phrases requires --dir <outDir>')
+    const interval = Math.max(3, Number(option('--interval')) || 3)
+    const { upload } = await import('../search-phrases/backfill.mjs')
+    const route = (id) => `/api/search-phrases/${encodeURIComponent(id)}`
+    const timed = async (request) => { const started = Date.now(); const json = await request(); return { json, seconds: (Date.now() - started) / 1000 } }
+    const call = ([verb, id, , file]) => timed(() => (verb === 'push-search-phrases'
+      ? api(route(id), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(file), signal: AbortSignal.timeout(30_000) })
+      : api(route(id), { signal: AbortSignal.timeout(30_000) })))
+    console.log(JSON.stringify(await upload(path.resolve(dir), { firstOnly: process.argv.includes('--first-only'), interval, call })))
+    return
+  }
   if (!['rollback', 'rollback-status', 'promote', 'request-publication', 'publication-status', 'redeem-publication'].includes(command)) assertNotNck1SourceOnly(paperId, command)
   if (process.argv.includes('--with-teaching-analyses')) {
     if (!['push', 'verify-analyses'].includes(command)) fail('--with-teaching-analyses requires push or verify-analyses')
@@ -2222,6 +2253,8 @@ async function main() {
   }
   if (command === 'push') await pushRevision(paperId)
   else if (command === 'push-similar-vectors') await pushSimilarVectors(paperId)
+  else if (command === 'push-search-phrases') await pushSearchPhrases(paperId)
+  else if (command === 'read-search-phrases') await readSearchPhrases(paperId)
   else if (command === 'push-connected-speech') await pushConnectedSpeech(paperId)
   else if (command === 'push-rec-labels') await pushRecLabels(paperId)
   else if (command === 'push-listening-rendition') await pushListeningRendition(paperId)

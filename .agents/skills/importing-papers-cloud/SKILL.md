@@ -61,6 +61,12 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 要求见 `prompts/group-keywords-v1.md`）。`finish` 报“关键词或应用文大意不合格”时，把报错原样交回写该分片的 worker，
 只改 `groupNotes`，不重写摘要。
 
+`finish` 在检索 metadata 之后按每组画像文本（大意 + 话题 + 体裁）写 `fast/search-phrases-request.json`，并在 next.json 里排两个
+「写搜法」small worker（BUB-382，要求见 `prompts/group-search-phrases-v1.md`），和 PDF 目检一起派，两个各写各的，不要合成一个。
+它们分别写 `fast/search-phrases-authored-1.json`、`-2.json`（每组 8 条中文 + 1–2 条英文关键词），自己跑
+`scripts/search-phrases/check-authored.mjs` 退改一次。`submit` 把两份清理、取并集后按画像哈希写成 `fast/search-phrases-v1.json`，
+送生产后上传侧库；缺了或不合格只告警，不挡送审，之后回补。画像改过的组下次 `finish` 会再派 worker 补写。
+
 `finish` 在检索 metadata 之后算相似篇章向量（本机模型，写 `fast/similar-vectors-v1.json`）。没装依赖时只告警：
 `npm ci --prefix scripts/similar` 后重跑 `finish`（首次下载约 600 MB；没改的组直接复用，不重算）。送生产时 `submit` 也会就地补算。送生产前必须有当前版本的向量文件；送生产后脚本自动上传，失败只告警；本机预览不上传。
 

@@ -45,7 +45,10 @@
 #                                  cleaned up via trap.
 #   EQB_BACKUP_RETENTION_COUNT     default: 14 (dated prefixes to keep)
 #   QUESTION_BANK_SIMILAR_VECTORS_ROOT / QUESTION_BANK_SIMILAR_FEEDBACK_ROOT /
-#   QUESTION_BANK_LISTENING_REC_ROOT  small app data, defaults as server/api.mjs
+#   QUESTION_BANK_LISTENING_REC_ROOT  small app data, defaults as server/api.mjs. Search phrases
+#                                  (BUB-382, QUESTION_BANK_SEARCH_PHRASES_ROOT) default to a
+#                                  subdirectory of the vectors root and are backed up with it;
+#                                  an override outside that root is not backed up.
 #   EQB_APP_ENV_FILE               default: /opt/eqb/shared/.env. When readable, the
 #                                  app-owned path keys it sets (not IMPORT_OPS_ROOT or
 #                                  BLOB_ROOT, which stay with the unit) win over the variables
