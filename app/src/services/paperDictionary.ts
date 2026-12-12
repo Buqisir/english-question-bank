@@ -441,7 +441,11 @@ export type OtterCoOption = {
 
 async function fetchInsight<T>(entryId: string, part: string, signal: AbortSignal): Promise<T | null> {
   const response = await apiFetch(`/api/paper-dictionary/entries/${encodeURIComponent(entryId)}/${part}`, { signal })
-  if (response.status === 503 || response.status === 404) return null
+  if (response.status === 503 || response.status === 404) {
+    // 读完正文再放手，不然浏览器一直算它在途（页面等不到 networkidle）。
+    await response.text().catch(() => '')
+    return null
+  }
   if (!response.ok) throw await apiErrorFromResponse(response)
   return readJsonResponse<T>(response)
 }

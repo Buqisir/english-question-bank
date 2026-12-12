@@ -110,8 +110,11 @@ function indexFingerprint(db) {
 // 有旧结果时至少隔这么久才再走一遍（只是兜底，一遍通常只读卷表）。
 export const GROUP_BANDS_MIN_INTERVAL_MS = 60 * 1000
 
+// 止血（规划线程 12-11）：要读词条元数据的接口（分档、单卷难度、搭配、完形同组）第一次调用时在主线程上同步读
+// 整个词条目录（生产读盘 169 MB、卡 7.6 s），分档还在主线程按卷算。挪进 worker 之前默认停用：直接回 503、
+// 不带 Retry-After，不读元数据也不计算，前端当这一维没有。测试或本地要用时传 metaRoutes: true。
 export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinIntervalMs = GROUP_BANDS_MIN_INTERVAL_MS,
-  computeBands = groupDifficulties, logger = console } = {}) {
+  computeBands = groupDifficulties, logger = console, metaRoutes = false } = {}) {
   let entryMeta = null
   const metaFor = context => (entryMeta ??= createEntryMeta(context.rootDir))()
   const ready = (context, response) => {
@@ -156,10 +159,11 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     }
     return slot.value
   }
-    const guard = (handler) => ({ response, match, url, context }) => {
+  const guard = (handler, { needsMeta = true } = {}) => ({ response, match, url, context }) => {
     try {
       if (!ready(context, response)) return
-      handler({ response, match, url, context, viewer: otterViewerFromRequest(context), meta: metaFor(context), cached })
+      if (needsMeta && !metaRoutes) return send(response, 503, { error: '这一项暂时停用', paused: true })
+      handler({ response, match, url, context, viewer: otterViewerFromRequest(context), meta: needsMeta ? metaFor(context) : null, cached })
     } catch (error) {
       send(response, error.status || 500, { error: error.status ? error.message : '词典暂不可用' })
     }
@@ -200,6 +204,6 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/heard$/, guard(({ response, match, context, viewer }) => {
       const listeningFor = listeningReader(context)
       send(response, 200, heardSentences(context.otterIndex, entryParam(match), { viewer, listeningFor }))
-    })),
+    }, { needsMeta: false })),
   ]
 }

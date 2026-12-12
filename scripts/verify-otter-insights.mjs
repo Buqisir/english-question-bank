@@ -175,7 +175,7 @@ try {
 
 
   // ---- routes: not ready, bad input, viewer from the real context ----
-  const routes = createOtterInsightRoutes({ logger: {} })
+  const routes = createOtterInsightRoutes({ logger: {}, metaRoutes: true })
   const call = async (pathname, context) => {
     const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, body: null, headers: {} }
@@ -192,6 +192,24 @@ try {
   assert.equal((await call('/api/paper-dictionary/papers/paper-mock-staff/difficulty', { rootDir, otterIndex: index,
     session: { role: 'owner', accountKind: 'human' } })).status, 200, 'the Owner can')
   const tick = () => new Promise(resolve => setTimeout(resolve, 30))
+  // 止血默认：要元数据的接口直接 503、不带 Retry-After，不读元数据、不算分档；听力那节照常。
+  let pausedComputes = 0
+  const paused = createOtterInsightRoutes({ logger: {}, computeBands: async () => { pausedComputes++; return null } })
+  const callPaused = async pathname => {
+    const route = paused.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    const out = { status: 0, headers: {} }
+    const response = { destroyed: false, writableEnded: false, writeHead(status, headers = {}) { out.status = status; out.headers = headers }, end() { this.writableEnded = true } }
+    await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context: { rootDir: '/nonexistent', otterIndex: index } })
+    return out
+  }
+  for (const pathname of ['/api/paper-dictionary/group-difficulty', '/api/paper-dictionary/papers/paper-gaokao-2025-a/difficulty',
+    '/api/paper-dictionary/entries/w:effect/collocations', '/api/paper-dictionary/entries/w:effect/co-options']) {
+    const out = await callPaused(pathname)
+    assert.equal(out.status, 503, pathname)
+    assert.equal(out.headers['retry-after'], undefined, `${pathname}: paused, no retry`)
+  }
+  assert.equal(pausedComputes, 0, 'paused routes never compute bands')
+  assert.equal((await callPaused('/api/paper-dictionary/entries/w:effect/heard')).status, 200, 'heard needs no entry metadata')
   const bandsContext = { rootDir, otterIndex: index }
   // 索引没启用：503 不带 Retry-After（前端不重试，首页不会一直发请求）；后台在算：503 带 Retry-After。
   assert.equal((await call('/api/paper-dictionary/group-difficulty', { rootDir, otterIndex: { ready: false } })).headers['retry-after'], undefined)
@@ -204,7 +222,7 @@ try {
   // 有旧结果时，索引戳变了也至少隔 bandsMinIntervalMs 才重算（判义一批就变一次戳）。
   let clock = 0
   let runs = 0
-  const throttled = createOtterInsightRoutes({ now: () => clock, bandsMinIntervalMs: 600_000,
+  const throttled = createOtterInsightRoutes({ metaRoutes: true, now: () => clock, bandsMinIntervalMs: 600_000,
     computeBands: async () => ({ run: ++runs, groups: {} }) })
   const callWith = async (routeList, pathname, context) => {
     const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname))
