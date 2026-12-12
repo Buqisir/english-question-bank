@@ -709,6 +709,13 @@
   visibility: hidden;
 }
 
+/* 换纸型的载入框：和备用框一样垫在纸下面照常画（看不见），按终态比例预画好再换上，走位落地不重画。 */
+.draft-a4-sheet iframe.draft-preview-loader.is-prepaint {
+  opacity: 0.01;
+  visibility: visible;
+  z-index: -1;
+}
+
 /* BUB-376 第 3 步第二拍：刚换下来的旧页盖在新页上面，只变透明度淡走（--motion-state 120ms），两页同时交叉；
    淡完由脚本卸掉。删后钉位时脚本给它一个 translate，和窗口滚过的距离抵消。不接鼠标，读屏不念。 */
 .draft-a4-sheet iframe.draft-preview-leaving {
@@ -1044,22 +1051,12 @@
 }
 
 /* ─── 草稿卷第二轮骨架（2026-12-10，规划线程「完善草稿卷的界面和操作」方案；线程 1）───
-   桌面网格：左栏（72 页轨，或钉住的 248 结构栏）· 中间（操作带 + 纸 + 视图条）· 右栏（按需 320：卷面设置 / 换篇）。
-   侧栏钉住时占自己那一列，纸让位不被盖；窄于 1100 时侧栏是盖在纸上的抽屉（SidePanel 自己 fixed），不占列。 */
+   桌面网格：左栏 72 页轨 · 中间（操作带 + 纸 + 视图条）· 右边一条同宽的空列（纸按窗口中线居中）。
+   一期反馈（Owner 2026-12-11「目录点击和收回，卷子动得厉害」「关右边卡片又有点跳」）→ 纸不动：
+   纸的位置和缩放只看窗口宽度和缩放档，和左右栏开没开无关。钉住的结构栏（248）、右栏（296）都浮在纸两侧的留白里，
+   不占列；留白放不下时盖住纸边（JS 量出来加 .is-covering，换成抽屉那档投影）。窄于 1100 时侧栏是抽屉（SidePanel 自己 fixed）。 */
 .draft-preview-desk {
   padding-top: var(--eqb-space-3);
-}
-
-.draft-preview-desk.has-structure {
-  grid-template-columns: 248px minmax(0, 1fr);
-}
-
-.draft-preview-desk.has-side {
-  grid-template-columns: 72px minmax(0, 1fr) 320px;
-}
-
-.draft-preview-desk.has-structure.has-side {
-  grid-template-columns: 248px minmax(0, 1fr) 320px;
 }
 
 .draft-desk-center {
@@ -1067,11 +1064,16 @@
   position: relative;
 }
 
-/* 每样东西钉在自己那一列：页轨和钉住的结构栏都在第 1 列，纸在第 2 列，右栏在第 3 列。
-   开关栏的那一帧两样东西会同时在（页轨刚挂上、结构栏还没卸），不钉的话纸会被挤到别的格子里，高度塌下来、滚动位置丢。 */
+@media (min-width: 1100px) {
+  .draft-preview-desk {
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+  }
+}
+
+/* 每样东西钉在自己那一格：页轨第 1 列，纸第 2 列；钉住的结构栏从左边起盖第 1–2 列，右栏从右边起盖第 2–3 列，
+   都在同一行、叠在纸上面（z-index），中间那一列的宽度永远不因为它们变。 */
 @media (min-width: 901px) {
-  .draft-preview-desk > .draft-page-rail,
-  .draft-preview-desk > .draft-structure-panel[data-mode='dock'] {
+  .draft-preview-desk > .draft-page-rail {
     grid-column: 1;
     grid-row: 1;
   }
@@ -1080,10 +1082,25 @@
     grid-column: 2;
     grid-row: 1;
   }
+}
+
+@media (min-width: 1100px) {
+  .draft-preview-desk > .draft-structure-panel[data-mode='dock'] {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    justify-self: start;
+    z-index: 8;
+  }
 
   .draft-preview-desk > .draft-side-panel[data-mode='dock'] {
-    grid-column: 3;
+    grid-column: 2 / 4;
     grid-row: 1;
+    justify-self: end;
+    z-index: 8;
+  }
+
+  .draft-preview-desk > .eqb-side-panel[data-mode='dock'].is-covering {
+    box-shadow: var(--elev-3);
   }
 }
 
@@ -1099,10 +1116,6 @@
 .draft-paper-col.is-wide {
   overflow-x: auto;
   overflow-y: hidden;
-  /* 横着滚时纵向也会裁：上面让出 10px 给选中框骑线的小签（小签伸出框顶约 6.5px），
-     再用负外边距把纸放回原位，版面不动。 */
-  padding-top: 10px;
-  margin-top: -10px;
 }
 
 /* 视图条：纸栏右下角，滚动时停在视口底上 20px（sticky 在中间这一列里，不盖侧栏）。 */
@@ -1240,11 +1253,6 @@
   outline-offset: 1px;
 }
 
-/* 选中框上骑线的小签在框外面半截，要露出来。 */
-.draft-selection-ring {
-  overflow: visible;
-}
-
 /* 手机上视图条先不放（手机布局归线程 2，底部要留给 BottomTabs）。 */
 @media (max-width: 640px) {
   .draft-view-dock-slot {
@@ -1255,4 +1263,31 @@
 /* 空卷时「导出」不能点，悬停提示挂在外面这一层（不能点的键自己收不到悬停）。不占地方、不改顶栏排法。 */
 .draft-export-menu-wrap {
   display: inline-flex;
+}
+
+/* A4 ⇄ A3「原页归位」（DraftPaperWorkbench.tsx playFormFlip）：选中框是按落定位置量的，走位时一下藏起来（不淡），
+   落定后按 selection.css 的透明度过渡（--motion-state）淡回来；页轨缩略图等卷面落定后再淡换。卷面以外别的都不动。 */
+.draft-preview-desk.is-form-flipping .draft-selection-ring {
+  opacity: 0;
+  transition: none;
+}
+
+.draft-preview-desk.is-form-flipping .draft-page-rail-faces {
+  opacity: 0;
+}
+
+.draft-page-rail-faces {
+  transition: opacity var(--motion-reveal-panel);
+}
+
+/* 备用框（卷面设置开着时先载好的另一种纸型）：不接鼠标、读屏不念（aria-hidden）。
+   不用 visibility: hidden（那样浏览器不画它，第一次换上时整页字从冷缓存现画）。垫在眼前的纸下面（z-index -1），
+   只可能从纸外的桌面缝里透出 1%，绝不叠在正在看的字上（Owner 12-12「落地后文字左移」，Fable 头号嫌疑是盖在上面的半透明框）。 */
+.draft-a4-sheet iframe.draft-preview-spare {
+  left: 0;
+  opacity: 0.01;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  z-index: -1;
 }

@@ -56,7 +56,7 @@ export function buildA4PreviewHtml(paginatedHtml: string): string {
   .preview-page {
     background: #fff;
     border: 0;
-    box-shadow: 0 1px 0 #00000010, 0 12px 32px #00000014;
+    box-shadow: ${PREVIEW_PAGE_SHADOW};
     box-sizing: border-box;
     margin: 0 auto 24px;
     position: relative;
@@ -96,6 +96,9 @@ export function buildA4PreviewHtml(paginatedHtml: string): string {
 // FIRST `[data-group-id]` inside the page right after it (the group that
 // straddles that boundary). The A3 suggestion pill that used to anchor there
 // was retired in BUB-376 (Owner 2026-12-06); the tag stays as a stable hook.
+// A4 散页的投影；A4↔A3 走位时工作台要按它逐渐出现/退掉（A3 里半版不投影）。
+export const PREVIEW_PAGE_SHADOW = '0 1px 0 #00000010, 0 12px 32px #00000014'
+
 export const A3_FACE_NATIVE_WIDTH_PX = 1612
 
 const A3_IMPOSITION_CSS = `

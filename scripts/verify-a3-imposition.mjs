@@ -141,7 +141,8 @@ async function runPhaseA(browser) {
   )
   assert(
     'DraftPaperWorkbench.tsx a4 branch returns buildA4PreviewHtml output unwrapped (applyA3Imposition only called for a3)',
-    /return draftPaper\?\.printForm === 'a3' \? applyA3Imposition\(base\) : base/.test(
+    // 纸型点下就换（乐观，shownPrintForm）；A3 拼版按同一份 base 只拼一次（imposeA3 缓存 applyA3Imposition）。
+    /shownPrintForm === 'a3' \? imposeA3\(previewBase\) : previewBase/.test(
       readFileSync(path.join(rootDir, 'app/src/features/draft-paper/DraftPaperWorkbench.tsx'), 'utf8'),
     ),
   )
@@ -747,9 +748,9 @@ async function runPhaseB(browser) {
       if (responseError) throw responseError
     } finally { clearTimeout(bodyTimer) }
     previewRequests.push({ event: 'pagination received', elapsed: Date.now() - startedAt })
-    await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
+    await page.locator('.draft-a4-sheet iframe:not(.draft-preview-spare)').waitFor({ timeout: 15_000 })
     await page.waitForFunction(() => {
-      const doc = document.querySelector('.draft-a4-sheet iframe')?.contentDocument
+      const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)')?.contentDocument
       return doc?.readyState === 'complete' && doc.fonts.status === 'loaded'
         && doc.querySelectorAll('.preview-page').length >= 3
     }, undefined, { timeout: 15_000 })
@@ -760,7 +761,7 @@ async function runPhaseB(browser) {
     )
 
     const a4PageCount = await page.evaluate(() => {
-      const iframe = document.querySelector('.draft-a4-sheet iframe')
+      const iframe = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)')
       return iframe?.contentDocument?.querySelectorAll('.preview-page').length || 0
     })
     assert('fixture produces multiple A4 pages (imposition needs >=3 to be meaningful)', a4PageCount >= 3, `pageCount=${a4PageCount}`)
@@ -773,13 +774,13 @@ async function runPhaseB(browser) {
     const toggleDeadline = Date.now() + 180_000
     await pickPaperForm(page, 'A3 对折')
     await page.waitForFunction(
-      () => document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.a3-imposition-wrap'),
+      () => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)')?.contentDocument?.querySelector('.a3-imposition-wrap'),
       { timeout: 15_000 },
     )
     pass('A3 toggle click renders the imposition wrapper')
 
     const a3Structure = await page.evaluate(() => {
-      const doc = document.querySelector('.draft-a4-sheet iframe').contentDocument
+      const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)').contentDocument
       return {
         faceCount: doc.querySelectorAll('.a3-face').length,
         sheetCount: doc.querySelectorAll('.a3-sheet').length,
@@ -795,7 +796,7 @@ async function runPhaseB(browser) {
     await page.waitForFunction((patch) => window.__a3Pagination.successfulPatches >= patch, togglePatch,
       { timeout: Math.max(1, toggleDeadline - Date.now()) })
     await page.waitForFunction(() => {
-      const doc = document.querySelector('.draft-a4-sheet iframe')?.contentDocument
+      const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)')?.contentDocument
       return doc?.readyState === 'complete' && doc.fonts.status === 'loaded' && doc.querySelector('.a3-imposition-wrap')
         && document.querySelectorAll('.draft-selection-ring').length > 0
     }, undefined, { timeout: 15_000 })
@@ -807,7 +808,7 @@ async function runPhaseB(browser) {
     {
       assert('A3 Screen imposes 5 actual A4 pages as 3 faces and 2 sheets', a3Structure.pageCount === 5
         && a3Structure.faceCount === 3 && a3Structure.sheetCount === 2, JSON.stringify(a3Structure))
-      const lastFace = page.frameLocator('.draft-a4-sheet iframe').locator('.a3-face').last()
+      const lastFace = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-spare)').locator('.a3-face').last()
       assert('only the right half of the final rendered A3 face is blank',
         await lastFace.locator('.a3-half-blank').count() === 1
           && await lastFace.locator('.a3-half-blank').evaluate(node => node.previousElementSibling?.classList.contains('a3-half')))
@@ -839,7 +840,7 @@ async function runPhaseB(browser) {
     }
 
     // ── Real click: selecting a group on the A3 face shows its one toolbar (BUB-376 第 2 步) ──
-    const a3Frame = page.frameLocator('.draft-a4-sheet iframe')
+    const a3Frame = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-spare)')
     const selectFirstGroup = async () => {
       await a3Frame.locator('[data-group-id]').first().click()
       await page.locator('.draft-object-toolbar-anchor').waitFor({ state: 'attached', timeout: 10_000 })
@@ -874,7 +875,7 @@ async function runPhaseB(browser) {
       const adopted = await page.waitForFunction(({ patch, pathname, afterRequestId }) => {
         const latest = window.__a3Pagination.requests
           .filter((request) => request.path === pathname && request.patch >= patch && request.id > afterRequestId).at(-1)
-        const frame = document.querySelector('.draft-a4-sheet iframe')
+        const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)')
         return latest?.finishedAt && latest.status === 200
           && frame?.srcdoc.includes(`name="a3-qa-pagination-request" content="${latest.id}"`)
           && latest.id
@@ -884,7 +885,7 @@ async function runPhaseB(browser) {
       await adopted.dispose()
       const ready = await page.waitForFunction((requestId) => {
         const state = window.__a3Pagination
-        const doc = document.querySelector('.draft-a4-sheet iframe')?.contentDocument
+        const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)')?.contentDocument
         return state.requests.at(-1)?.id === requestId
           && state.loads.some((load) => load.requestId === requestId)
           && doc?.querySelector('meta[name="a3-qa-pagination-request"]')?.content === String(requestId)
@@ -1049,7 +1050,7 @@ async function runPhaseB(browser) {
     // ── Toggle back to A4: imposition wrapper disappears ──
     await pickPaperForm(page, 'A4 散页')
     await page.waitForFunction(
-      () => !document.querySelector('.draft-a4-sheet iframe')?.contentDocument?.querySelector('.a3-imposition-wrap'),
+      () => !document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-spare)')?.contentDocument?.querySelector('.a3-imposition-wrap'),
       { timeout: 15_000 },
     )
     pass('A4 toggle click removes the imposition wrapper')
@@ -1071,8 +1072,8 @@ async function runPhaseB(browser) {
       readyState: document.readyState,
       pagination: window.__a3Pagination,
       text: document.body.innerText,
-      iframeCount: document.querySelectorAll('.draft-a4-sheet iframe').length,
-      frames: [...document.querySelectorAll('.draft-a4-sheet iframe')].map((frame) => ({
+      iframeCount: document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)').length,
+      frames: [...document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)')].map((frame) => ({
         bounds: frame.getBoundingClientRect().toJSON(),
         style: frame.getAttribute('style'),
         readyState: frame.contentDocument?.readyState,

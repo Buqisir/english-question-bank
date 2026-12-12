@@ -253,5 +253,6 @@
   "server/paper-import/nck1FigureOptions.test.mjs": 0.3,
   "server/paper-import/nck1ListeningBroadcast.test.mjs": 0.4,
   "scripts/verify-otter-incremental.mjs": 240,
-  "scripts/verify-otter-stat-deltas.mjs": 120
+  "scripts/verify-otter-stat-deltas.mjs": 120,
+  "scripts/verify-draft-form-flip.mjs": 37
 }

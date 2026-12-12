@@ -1,6 +1,6 @@
 /* 动效构件（DESIGN.md §5「Motion 动效」，Owner 2026-11-20 定）。
  *
- * 全站的动效只按「它在干什么」分成七个角色，写 CSS 时选角色，不选时长和曲线：
+ * 全站的动效只按「它在干什么」分成八个角色，写 CSS 时选角色，不选时长和曲线：
  *
  *   状态 --motion-state     悬停、选中、焦点：只变颜色、底色、边、影子，不动位置。
  *   按下 --motion-press     :active 缩一点，配 --motion-press-scale*（按大小三档，缩下去的像素差不多，约 2px）。
@@ -12,16 +12,18 @@
  *   离开 --motion-dismiss   它们走：比出来快一档，只淡出、往回挪一点。
  *   换向 --motion-turn      小部件在原地转、滑：展开箭头、开关的钮、进度条、滑轨上的点。
  *   移动 --motion-travel    成块的东西走一段距离：翻牌、指针、草稿卷左栏换顺序时的行。
+ *        --motion-travel-large  版面变换（大位移）：整页版面换位，如草稿卷 A4 ⇄ A3「原页归位」。
+ *                           300ms 上限的唯一例外，只给这类整页大位移（DESIGN.md §5 Motion）。
  *   等待                    灰块呼吸、所以点：不在这里，见 waiting.css 和 tokens.css 的 --wait-*。
  *
- * 这七个以外的动作（獭獭、图标状态动效、七选五跳卡、句子分析、加卷计数、配对成功）是「签名时刻」，
+ * 这八个以外的动作（獭獭、图标状态动效、七选五跳卡、句子分析、加卷计数、配对成功）是「签名时刻」，
  * 各有自己的规则（BRAND.md §4.6、design/icon-system-2026-09-15/motion-rules.md），不走角色，
  * 代码里注 `motion-signature` 说明为什么（scripts/verify-motion-tokens.mjs 认这个注释；没人用、等删的注 `motion-dead`）。
  *
  * 减少动态效果在这里一处写好：位移、缩放、转动归零或直接到位，颜色和淡入淡出照常（颜色变化不算「动」，
  * 淡入能告诉人东西是新出来的）。用角色写的地方不用再各写一段 @media (prefers-reduced-motion)。
  *
- * 角色只是给五档时长、三条曲线起名字（下面最上面那一段，原来在 App.css 和 index.css 各抄一份，2026-11-20 收到这里）。
+ * 角色只是给五档时长、三条曲线起名字（--motion-travel-large 的 550 是唯一例外，见 DESIGN「版面变换」；下面最上面那一段，原来在 App.css 和 index.css 各抄一份，2026-11-20 收到这里）。
  * transition 里直接写 `background-color var(--motion-state)`：变量展开成「时长 曲线」，浏览器照常解析。 */
 
 :root {
@@ -54,6 +56,8 @@
 
   --motion-turn: var(--motion-fast) var(--ease-out);
   --motion-travel: var(--motion-slow) var(--ease-in-out);
+  /* 版面变换：起步稍缓、一路减速、尾巴短（Owner 2026-12-12 在真机上定「550 是可以的」「好了已经」）。 */
+  --motion-travel-large: 550ms cubic-bezier(0.25, 0, 0.5, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -67,6 +71,8 @@
     --motion-glide: 1ms linear;
     --motion-turn: 1ms linear;
     --motion-travel: 1ms linear;
+    /* 用它的地方在减少动态效果时不走位，改成整框淡变（草稿卷 startFormFlip），这里只是不留长过渡。 */
+    --motion-travel-large: 1ms linear;
   }
 }
 

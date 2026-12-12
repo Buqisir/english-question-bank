@@ -274,7 +274,7 @@ async function runPhaseB(browser) {
     // ─── ⑥ the workbench shows no reorder card and no PDF-version control ───
     watchRetired = true
     await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}&surface=print`, { waitUntil: 'networkidle' })
-    await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 60_000 })
+    await page.locator('.draft-a4-sheet iframe:not(.draft-preview-spare)').waitFor({ timeout: 60_000 })
     await page.waitForFunction(
       (expected) => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length >= expected,
       groupIds.length,
@@ -327,11 +327,11 @@ async function runPhaseB(browser) {
       }
       page.on('request', track)
       const printOrder = () => page.evaluate(() => {
-        const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')?.contentDocument
+        const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-spare):not(.draft-preview-leaving)')?.contentDocument
         return [...new Set([...(doc?.querySelectorAll('[data-group-id]') ?? [])].map((node) => node.getAttribute('data-group-id')))]
       })
       await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}`, { waitUntil: 'domcontentloaded' })
-      await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader)')?.contentDocument?.querySelector('.preview-page [data-group-id]'),
+      await page.waitForFunction(() => document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-spare)')?.contentDocument?.querySelector('.preview-page [data-group-id]'),
         undefined, { timeout: 120_000 })
       const opened = await printOrder()
       assert('the draft opens on the paged print, in draft order, with no 卷面 option or sheet',
@@ -346,13 +346,13 @@ async function runPhaseB(browser) {
         const anchor = document.querySelector('.draft-object-toolbar-anchor')
         const groupId = anchor?.getAttribute('data-draft-tools-group-id')
         const tools = groupId && document.querySelector(`.draft-selection-ring[data-state="selected"][data-ring-group-id="${CSS.escape(groupId)}"]`)
-        const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')
+        const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-spare):not(.draft-preview-leaving)')
         const target = groupId && frame?.contentDocument?.querySelector(`[data-group-id="${CSS.escape(groupId)}"]`)
         if (!tools || !target) return null
         const targetTop = frame.getBoundingClientRect().top + target.getBoundingClientRect().top * (frame.getBoundingClientRect().height / frame.offsetHeight)
         return Math.abs(tools.getBoundingClientRect().top - targetTop)
       })
-      await page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]').first().click()
+      await page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-spare)').locator('[data-group-id]').first().click()
       const printToolsGap = await page.waitForFunction(() => document.querySelector('.draft-object-toolbar-anchor'), undefined, { timeout: 15_000 })
         .then(() => toolsMatch())
       assert('the group tools are measured on the print', printToolsGap !== null && printToolsGap < 48,
@@ -363,8 +363,8 @@ async function runPhaseB(browser) {
         const run = (window.__printSampleRun = (window.__printSampleRun || 0) + 1)
         const tick = () => {
           if (window.__printSampleRun !== run) return
-          const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')?.contentDocument
-          window.__printSamples.push({ frames: document.querySelectorAll('.draft-a4-sheet iframe').length,
+          const doc = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-spare):not(.draft-preview-leaving)')?.contentDocument
+          window.__printSamples.push({ frames: document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)').length,
             text: (doc?.body?.innerText || '').length, ready: doc?.readyState, fonts: doc?.fonts?.status })
           if (!window.__stopPrintSamples) requestAnimationFrame(tick)
         }
@@ -372,8 +372,8 @@ async function runPhaseB(browser) {
       })
       apiRequests.length = 0
       await tocAction(page, (await railItemOrder(page))[0], '下移')
-      await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 2, undefined, { timeout: 120_000 })
-      await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe').length === 1, undefined, { timeout: 30_000 })
+      await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)').length === 2, undefined, { timeout: 120_000 })
+      await page.waitForFunction(() => document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)').length === 1, undefined, { timeout: 30_000 })
       const samples = await page.evaluate(() => { window.__stopPrintSamples = true; return window.__printSamples })
       const blank = samples.filter((sample) => sample.text < 200 || sample.ready !== 'complete' || sample.fonts !== 'loaded')
       assert('a print change swaps in loaded pages without a blank or unstyled flash',
@@ -389,7 +389,7 @@ async function runPhaseB(browser) {
           const tick = () => {
             if (window.__printSampleRun !== run) return
             const box = document.querySelector('.draft-a4-sheet')
-            const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-leaving)')
+            const frame = document.querySelector('.draft-a4-sheet iframe:not(.draft-preview-loader):not(.draft-preview-spare):not(.draft-preview-leaving)')
             const doc = frame?.contentDocument
             const frameA3 = Boolean(doc?.querySelector('.a3-face'))
             // The frame is wider than the paper (a shadow gutter each side); measure the paper itself.
@@ -408,7 +408,7 @@ async function runPhaseB(browser) {
         })
         await pickPaperForm(page, label)
         await page.waitForFunction((wantA3) => {
-          const frames = document.querySelectorAll('.draft-a4-sheet iframe')
+          const frames = document.querySelectorAll('.draft-a4-sheet iframe:not(.draft-preview-spare)')
           return frames.length === 1 && Boolean(frames[0].contentDocument?.querySelector('.a3-face')) === wantA3
         }, a3, { timeout: 120_000 })
         await page.waitForTimeout(300)
