@@ -23,7 +23,7 @@ import {
   SOURCE_REFERENCES_FILE, hydrateSourceReferenceFigures, parseSourceReferencesBytes, sourceReferenceDetachedFigureFiles,
   sourceReferenceFigures,
 } from '../paper-import/sourceReferences.mjs'
-import { figureFileReader, isDetachedSourceReferenceRaster } from '../paper-import/sourceReferenceImages.mjs'
+import { figureFileReader, isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../paper-import/sourceReferenceImages.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../paper-import/sourceReferenceSemantics.mjs'
 import { assertSourceReferenceAdmission, assertSealedSourceReferenceReplay } from '../paper-import/sourceReferenceAdmission.mjs'
 import { PRODUCT_MANIFEST, PRODUCT_FILES, assertFrozenProductPagePolicy, matchesSealedPrintInputs, productInputDigest, readFrozenProducts, validateFrozenProductManifest } from '../paper-import/frozenProducts.mjs'
@@ -671,7 +671,14 @@ function sourceReferenceFigureInventory(rootDir) {
   const file = resolveReviewFile(rootDir, SOURCE_REFERENCES_FILE)
   if (!existsSync(file)) return []
   return [...new Set(sourceReferenceFigures(parseSourceReferencesBytes(readFileSync(file)))
-    .map(({ figure }) => figure.raster).filter(isDetachedSourceReferenceRaster).map(raster => raster.path))]
+    .map(({ figure }) => figure.raster).filter(isDetachedSourceReferenceRaster).map(raster => {
+      // Name the inventory only by the hash-derived path, before any file is read.
+      const hex = /^sha256:([a-f0-9]{64})$/u.exec(typeof raster.sha256 === 'string' ? raster.sha256 : '')?.[1]
+      if (!hex || raster.path !== sourceReferenceFigurePath(raster.sha256)) {
+        fail('Source reference figure path does not match its sha256', 'SOURCE_REFERENCES_FIGURE_PATH_INVALID')
+      }
+      return raster.path
+    }))]
     .map(relativePath => ({ path: normalizedRelativePath(relativePath, 'Source reference figure'),
       mediaType: 'image/png', role: 'source_reference_figure' }))
 }

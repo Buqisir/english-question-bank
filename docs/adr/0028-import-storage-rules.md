@@ -73,6 +73,9 @@
 - 发布：配图和 sidecar 一起进版本目录与 latest，发布前核对“sidecar 点名的图恰好这些、字节一致”，多一张少一张都拒。
   返修 sidecar 只是拆图（拼回后与封存字节相同）时，仍用封存基线回执回放。
 - 旧格式（schema v3–v6、producer ≤ v26，以及已封存的 v27 内嵌版）只读，不改写、不迁移生产数据；返修自然换新格式。
+- 送审豁免：`prepareReviewPush` 没给 retainedFiles 时，默认把与封存基线路径、sha256 都相同的文件当 retained（不限 sidecar，
+  适用所有返修工具和 review submit）；这些字节服务端已有，审计只省掉重复检查。
+- 回滚：拆图格式的修订一旦上传或发布，旧代码读不了没有 base64 的 raster，这次提交不能无损代码回滚，只能向前修。
 
 ## 借鉴
 
