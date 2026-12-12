@@ -19,6 +19,7 @@ const VIEW_NAMES: Record<string, string> = {
   'my-space': '个人空间',
   'vocabulary-notebook': '生词本',
   'vocabulary-review': '过生词',
+  'word-review': '复习',
   'vocabulary-dictation-workbench': '听写',
   'vocabulary-practice': '生词组',
   'listening-notebook': '听力题本',
