@@ -38,12 +38,71 @@ function normalizeText(text) {
   return String(text ?? '').normalize('NFKC').toLowerCase()
 }
 
-/** 很轻的英文词尾归并：只去复数、-ing、-ed，词干至少留 3 个字母。 */
-export function stemEnglish(word) {
-  for (const suffix of ['ies', 'es', 's', 'ing', 'ed']) {
-    if (word.endsWith(suffix) && word.length - suffix.length >= 3) return word.slice(0, -suffix.length)
+// 英文词尾归并：复数照 Lucene EnglishMinimalStemmer，-ing / -ed 照 Porter 第 1b 步（含补 e、去双写），
+// 再照 Porter 第 1c、5a 步统一 y→i 和词尾 e，让 change / changes / changed、make / making、
+// recycle / recycling、story / stories 落到同一个词干。少数本身以 s 结尾的词原样保留。
+const KEEP_AS_IS = new Set(['news', 'species', 'series', 'means', 'physics', 'mathematics', 'politics', 'economics',
+  'athletics', 'gymnastics', 'electronics', 'always', 'perhaps', 'christmas', 'lens', 'gas', 'yes', 'thanks'])
+
+const isVowelAt = (word, index) => {
+  const ch = word[index]
+  if ('aeiou'.includes(ch)) return true
+  return ch === 'y' && index > 0 && !isVowelAt(word, index - 1)
+}
+
+/** Porter 的 m：词干里「元音串 + 辅音串」出现的次数。 */
+function measure(stem) {
+  let m = 0
+  let previousVowel = false
+  for (let index = 0; index < stem.length; index += 1) {
+    const vowel = isVowelAt(stem, index)
+    if (!vowel && previousVowel) m += 1
+    previousVowel = vowel
   }
-  return word
+  return m
+}
+
+const hasVowel = stem => [...stem].some((_, index) => isVowelAt(stem, index))
+
+/** 以「辅音 元音 辅音」结尾，且最后一个不是 w x y（Porter 的 *o）。 */
+function endsCvc(stem) {
+  const n = stem.length
+  if (n < 3) return false
+  return !isVowelAt(stem, n - 3) && isVowelAt(stem, n - 2) && !isVowelAt(stem, n - 1) && !'wxy'.includes(stem[n - 1])
+}
+
+function stemPlural(word) {
+  if (word.length < 4 || !word.endsWith('s') || KEEP_AS_IS.has(word)) return word
+  if (/(?:ss|us|is)$/.test(word)) return word
+  if (/(?:ss|x|ch|sh|z)es$/.test(word)) return word.slice(0, -2)
+  if (word.endsWith('ies') && word.length > 4 && !/[ae]ies$/.test(word)) return `${word.slice(0, -3)}y`
+  if (/[aeo]es$/.test(word)) return word.slice(0, -1)
+  return word.slice(0, -1)
+}
+
+function stemVerbEnding(word) {
+  if (word.endsWith('eed')) return measure(word.slice(0, -3)) > 0 ? word.slice(0, -1) : word
+  let stem = null
+  if (word.endsWith('ing') && hasVowel(word.slice(0, -3))) stem = word.slice(0, -3)
+  else if (word.endsWith('ed') && hasVowel(word.slice(0, -2))) stem = word.slice(0, -2)
+  if (stem === null || stem.length < 2) return word
+  if (/(?:at|bl|iz)$/.test(stem)) return `${stem}e`
+  const n = stem.length
+  if (n >= 2 && stem[n - 1] === stem[n - 2] && !isVowelAt(stem, n - 1) && !'lsz'.includes(stem[n - 1])) return stem.slice(0, -1)
+  if (measure(stem) === 1 && endsCvc(stem)) return `${stem}e`
+  return stem
+}
+
+export function stemEnglish(word) {
+  if (word.length < 3 || (word.length === 3 && !word.endsWith('e')) || KEEP_AS_IS.has(word)) return word
+  let stem = stemVerbEnding(stemPlural(word))
+  if (stem.endsWith('y') && stem.length > 2 && hasVowel(stem.slice(0, -1))) stem = `${stem.slice(0, -1)}i`
+  if (stem.endsWith('e') && stem.length >= 3) {
+    const base = stem.slice(0, -1)
+    const m = measure(base)
+    if (m > 1 || (m === 1 && !endsCvc(base))) stem = base
+  }
+  return stem
 }
 
 /**
@@ -78,11 +137,20 @@ const FAMILY_PATTERNS = [
   [/阅读(?![一-龥]*(?:习惯|方法|能力|兴趣|量|书|推广))/g, 'reading'],
 ]
 
+// 应用文的文种（BUB-502 规划线程第 6 条，试验一臂）：出现时题型定为应用文，词本身留着当内容词。
+const LETTER_TYPE_PATTERN = /(?:感谢|邀请|建议|申请|道歉|求助|咨询|投诉|祝贺|推荐|慰问|告知|介绍|倡议)信|回信|演讲稿|发言稿|倡议书/
+export const LETTER_TYPES_AS_FAMILY = false
+
 const GENRE_PATTERNS = [
   [/说明文/g, '说明'],
   [/记叙文|故事类/g, '记叙'],
   [/议论文/g, '议论'],
   [/新闻报道|新闻类/g, '新闻'],
+]
+
+// 词面索引里没有的板块：查询里出现就照实告诉页面，由页面指去对应板块。
+const UNSUPPORTED_PATTERNS = [
+  [/听力/g, 'listening'],
 ]
 
 // 查询里不带内容的口头语。只在中文连段里整词去掉，去掉处断开，不会和前后拼出新片段。
@@ -106,28 +174,35 @@ const QUERY_ALIASES = [
   [/环保/, '环境保护'],
 ]
 
+function takePatterns(text, patterns) {
+  let value = null
+  for (const [pattern, result] of patterns) {
+    pattern.lastIndex = 0
+    if (pattern.test(text)) {
+      value ??= result
+      text = text.replace(pattern, ' ')
+    }
+    pattern.lastIndex = 0
+  }
+  return [value, text]
+}
+
 /**
- * @returns {{family: string|null, genre: string|null, year: number|null, sectionLetters: string[], text: string}}
- *   text 是去掉硬条件和口头语之后、拿来打分的部分（中间用空格断开）。
+ * @param {string} query
+ * @param {{letterTypesAsFamily?: boolean}} [options]
+ * @returns {{family: string|null, genre: string|null, year: number|null, sectionLetters: string[],
+ *   unsupported: string|null, text: string}}
+ *   text 是去掉硬条件和口头语之后、拿来打分的部分（中间用空格断开，每段是查询里的一个词组）。
  */
-export function parseGroupSearchQuery(query) {
+export function parseGroupSearchQuery(query, { letterTypesAsFamily = LETTER_TYPES_AS_FAMILY } = {}) {
   let text = normalizeText(query).trim()
-  let family = null
-  for (const [pattern, value] of FAMILY_PATTERNS) {
-    if (pattern.test(text)) {
-      family ??= value
-      text = text.replace(pattern, ' ')
-    }
-    pattern.lastIndex = 0
-  }
-  let genre = null
-  for (const [pattern, value] of GENRE_PATTERNS) {
-    if (pattern.test(text)) {
-      genre ??= value
-      text = text.replace(pattern, ' ')
-    }
-    pattern.lastIndex = 0
-  }
+  let unsupported
+  ;[unsupported, text] = takePatterns(text, UNSUPPORTED_PATTERNS)
+  let family
+  ;[family, text] = takePatterns(text, FAMILY_PATTERNS)
+  if (!family && letterTypesAsFamily && LETTER_TYPE_PATTERN.test(text)) family = 'application-writing'
+  let genre
+  ;[genre, text] = takePatterns(text, GENRE_PATTERNS)
   let year = null
   const yearMatch = text.match(/(?:^|[^0-9])(20\d{2})(?:年)?(?![0-9])/)
   if (yearMatch) {
@@ -137,16 +212,16 @@ export function parseGroupSearchQuery(query) {
   const sectionLetters = new Set()
   text = text.replace(/(?:reading|passage)\s*([a-d])\b|\b([a-d])\s*篇/g, (_, a, b) => {
     sectionLetters.add(String(a || b).toUpperCase())
-    if (!family) family = 'reading'
+    family ??= 'reading'
     return ' '
   })
   text = text.replace(CJK_RUN, stripFillers)
   for (const [pattern, alias] of QUERY_ALIASES) if (pattern.test(text)) text += ` ${alias}`
-  return { family, genre, year, sectionLetters: [...sectionLetters], text: text.replace(/\s+/g, ' ').trim() }
+  return {
+    family, genre, year, sectionLetters: [...sectionLetters], unsupported,
+    text: text.replace(/\s+/g, ' ').trim(),
+  }
 }
-
-// ---------------------------------------------------------------------------
-// 索引
 
 /**
  * @typedef {{
@@ -161,18 +236,24 @@ function fieldTokens(field, value) {
   return lexicalTokens(value, { minEnglishLength: field === 'english' ? 3 : 2 })
 }
 
+const BUILD_STEP_DOCUMENTS = 50
+const isCjkChar = char => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(char)
+
 /**
- * 倒排表：每个词片一组定长数组（题组下标 Int32、加权词频 Float32、命中字段位 Uint8），
- * 不留每篇的词片表，3000 组约几十 MB 以内（实测见 BUB-502）。
+ * 分步建索引：每 50 组 yield 一次，调用方可以借机让出事件循环。return 值是索引。
+ * 倒排表：所有词片挤在三条大数组里（题组下标 Int32、加权词频 Float32、命中字段位 Uint8），
+ * 每个词片占一段；不留每篇的词片表。3027 组实测堆 +25 MB（BUB-502）。
  * @param {LexicalDocument[]} documents
  * @param {{weights?: Record<string, number>, k1?: number, b?: number}} [options]
  */
-export function buildLexicalIndex(documents, { weights = LEXICAL_FIELD_WEIGHTS, k1 = BM25_K1, b = BM25_B } = {}) {
+export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEIGHTS, k1 = BM25_K1, b = BM25_B } = {}) {
   const fields = Object.entries(weights).filter(([, weight]) => weight > 0)
   const fieldBits = Object.fromEntries(fields.map(([field], bit) => [field, 1 << bit]))
   const building = new Map()
   const lengths = new Float64Array(documents.length)
-  documents.forEach((document, docIndex) => {
+  for (let docIndex = 0; docIndex < documents.length; docIndex += 1) {
+    if (docIndex > 0 && docIndex % BUILD_STEP_DOCUMENTS === 0) yield
+    const document = documents[docIndex]
     const tf = new Map()
     for (const [field, weight] of fields) {
       const tokens = fieldTokens(field, document[field])
@@ -187,14 +268,16 @@ export function buildLexicalIndex(documents, { weights = LEXICAL_FIELD_WEIGHTS, 
       if (!list) building.set(token, list = [])
       list.push(docIndex, value, mask)
     }
-  })
-  // 所有词片的倒排挤在三条大数组里（每个词片一段），省掉几十万个小数组的开销。
+  }
+  yield
   let size = 0
   for (const list of building.values()) size += list.length / 3
   const docs = new Int32Array(size)
   const tfs = new Float32Array(size)
   const masks = new Uint8Array(size)
   const postings = new Map()
+  // 单个汉字的查询词要能命中含这个字的二字片段：记下每个字出现在哪些中文词片里。
+  const tokensByChar = new Map()
   let cursor = 0
   for (const [token, list] of building) {
     const count = list.length / 3
@@ -204,111 +287,155 @@ export function buildLexicalIndex(documents, { weights = LEXICAL_FIELD_WEIGHTS, 
       tfs[cursor] = list[index * 3 + 1]
       masks[cursor] = list[index * 3 + 2]
     }
-    postings.set(token, { start, end: cursor, idf: Math.log(1 + (documents.length - count + 0.5) / (count + 0.5)) })
+    postings.set(token, { start, end: cursor, idf: idfOf(documents.length, count) })
+    if (isCjkChar(token[0])) {
+      for (const char of new Set(token)) {
+        let list = tokensByChar.get(char)
+        if (!list) tokensByChar.set(char, list = [])
+        list.push(token)
+      }
+    }
   }
   building.clear()
   let total = 0
   for (const length of lengths) total += length
   const averageLength = documents.length ? total / documents.length || 1 : 1
   return {
-    version: LEXICAL_SEARCH_VERSION, documents: documents.map(metadataOnly), postings, docs, tfs, masks, lengths, averageLength, k1, b,
-    fieldNames: fields.map(([field]) => field),
+    version: LEXICAL_SEARCH_VERSION, documents: documents.map(metadataOnly), postings, tokensByChar,
+    docs, tfs, masks, lengths, averageLength, k1, b, fieldNames: fields.map(([field]) => field),
   }
 }
+
+export function buildLexicalIndex(documents, options) {
+  const steps = buildLexicalIndexSteps(documents, options)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+const idfOf = (total, df) => Math.log(1 + (total - df + 0.5) / (df + 0.5))
 
 // 索引里只留过滤和排序要用的字段，正文、搜法等长文本建完就放掉。
 function metadataOnly({ groupId, paperId, family, genre = null, year = null, slot = null, realExam = false }) {
   return { groupId, paperId, family, genre, year, slot, realExam }
 }
 
-function documentMatches(document, parsed) {
-  if (parsed.family && document.family !== parsed.family) return false
-  if (parsed.genre && document.genre !== parsed.genre) return false
-  if (parsed.year && document.year !== parsed.year) return false
-  if (parsed.sectionLetters.length && !parsed.sectionLetters.includes(String(document.slot || '').toUpperCase())) return false
+// 放宽条件的顺序（规划线程定）：年份 → 体裁 → 篇位 → 题型，一次去掉一个。
+const RELAX_ORDER = ['year', 'genre', 'section', 'family']
+
+function documentMatches(document, conditions) {
+  if (conditions.family && document.family !== conditions.family) return false
+  if (conditions.genre && document.genre !== conditions.genre) return false
+  if (conditions.year && document.year !== conditions.year) return false
+  if (conditions.section?.length && !conditions.section.includes(String(document.slot || '').toUpperCase())) return false
   return true
 }
 
 /**
+ * 查询词：每个词片一个；单个汉字展开成「含这个字的所有中文词片」的并集，按并集篇数算 idf。
+ * @returns {Array<{segments: Set<number>, postings: Map<number, {tf: number, mask: number}>, idf: number}>}
+ */
+function queryTerms(index, segments) {
+  const byKey = new Map()
+  segments.forEach((segment, segmentIndex) => {
+    for (const token of lexicalTokens(segment)) {
+      if (!byKey.has(token)) byKey.set(token, new Set())
+      byKey.get(token).add(segmentIndex)
+    }
+  })
+  const terms = []
+  for (const [token, segmentSet] of byKey) {
+    const sources = token.length === 1 && isCjkChar(token) ? index.tokensByChar.get(token) || [] : [token]
+    const postings = new Map()
+    for (const source of sources) {
+      const posting = index.postings.get(source)
+      if (!posting) continue
+      for (let offset = posting.start; offset < posting.end; offset += 1) {
+        const docIndex = index.docs[offset]
+        const entry = postings.get(docIndex)
+        if (entry) { entry.tf += index.tfs[offset]; entry.mask |= index.masks[offset] } else postings.set(docIndex, { tf: index.tfs[offset], mask: index.masks[offset] })
+      }
+    }
+    if (postings.size) terms.push({ segments: segmentSet, postings, idf: idfOf(index.documents.length, postings.size) })
+  }
+  return terms
+}
+
+/** 低于最高分这个比例的命中丢掉（规划线程按评过的候选分档定的线）。 */
+export const RELATIVE_SCORE_FLOOR = 0.25
+export const MAX_HITS = 200
+
+/**
  * @param {ReturnType<typeof buildLexicalIndex>} index
  * @param {string} query
- * @param {{limit?: number, visible?: (document: LexicalDocument) => boolean}} [options]
+ * @param {{limit?: number, visible?: (document: object) => boolean, letterTypesAsFamily?: boolean}} [options]
  *   visible：按请求账号过滤（会员只见公开卷）。
- * @returns {{parsed: ReturnType<typeof parseGroupSearchQuery>, textUnmatched: boolean, hits: Array<{
- *   groupId: string, paperId: string, score: number, matchedFields: string[], matchedTerms: string[]}>}}
+ * @returns {{parsed: ReturnType<typeof parseGroupSearchQuery>, relaxed: string[], hits: Array<{
+ *   groupId: string, paperId: string, score: number, matchedFields: string[], matchedSegments: string[]}>}}
+ *   relaxed：条件内没有命中时按顺序去掉的条件；全去掉还没有就 hits 为空。
  */
-export function searchLexicalIndex(index, query, { limit = 20, visible = () => true } = {}) {
-  const parsed = parseGroupSearchQuery(query)
-  const queryTokens = [...new Set(lexicalTokens(parsed.text))]
-  const scores = new Map()
-  for (const token of queryTokens) {
-    const posting = index.postings.get(token)
-    if (!posting) continue
-    const { idf } = posting
-    for (let offset = posting.start; offset < posting.end; offset += 1) {
-      const docIndex = index.docs[offset]
-      const tf = index.tfs[offset]
+export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = () => true, letterTypesAsFamily } = {}) {
+  const parsed = parseGroupSearchQuery(query, { letterTypesAsFamily })
+  if (parsed.unsupported) return { parsed, relaxed: [], hits: [] }
+  const segments = parsed.text ? parsed.text.split(' ') : []
+  const terms = queryTerms(index, segments)
+  const scored = new Map()
+  terms.forEach((term, termIndex) => {
+    for (const [docIndex, { tf, mask }] of term.postings) {
       const norm = index.k1 * (1 - index.b + index.b * index.lengths[docIndex] / index.averageLength)
-      scores.set(docIndex, (scores.get(docIndex) || 0) + idf * tf * (index.k1 + 1) / (tf + norm))
+      const gain = term.idf * tf * (index.k1 + 1) / (tf + norm)
+      const entry = scored.get(docIndex)
+      if (entry) { entry.score += gain; entry.mask |= mask; entry.terms.push(termIndex) } else scored.set(docIndex, { score: gain, mask, terms: [termIndex] })
     }
-  }
-  const hasConditions = Boolean(parsed.family || parsed.genre || parsed.year || parsed.sectionLetters.length)
-  const pick = filter => {
+  })
+  const conditions = { family: parsed.family, genre: parsed.genre, year: parsed.year, section: parsed.sectionLetters }
+  const present = RELAX_ORDER.filter(key => (key === 'section' ? conditions.section.length : conditions[key]))
+  const hasText = segments.length > 0
+  const rowsFor = active => {
     const rows = []
-    if (queryTokens.length === 0) {
-      // 只有硬条件（如「2024 年七选五」）：按条件列出，真题和新卷在前。
-      if (!filter) return rows
+    if (!hasText) {
+      // 只有硬条件（如「2023 完形」）：按条件列出，真题和新卷在前。
       index.documents.forEach((document, docIndex) => {
-        if (documentMatches(document, parsed) && visible(document)) rows.push([docIndex, 0])
+        if (documentMatches(document, active) && visible(document)) rows.push([docIndex, 0])
       })
     } else {
-      for (const [docIndex, score] of scores) {
+      for (const [docIndex, entry] of scored) {
         const document = index.documents[docIndex]
-        if (filter && !documentMatches(document, parsed)) continue
-        if (!visible(document)) continue
-        rows.push([docIndex, score])
+        if (documentMatches(document, active) && visible(document)) rows.push([docIndex, entry.score])
       }
     }
     rows.sort((a, b) => b[1] - a[1] || order(index.documents[a[0]], index.documents[b[0]]) || a[0] - b[0])
     return rows
   }
-  let rows = pick(true)
-  // 有题型、体裁、年份等条件，但条件里没有一篇沾上查询词：不放宽条件（老师说的题型是真条件），
-  // 按条件列出，标 textUnmatched，界面照实说「没找到讲……的，先列出全部……」。
-  let textUnmatched = false
-  if (rows.length === 0 && hasConditions && queryTokens.length > 0) {
-    textUnmatched = true
-    rows = []
-    index.documents.forEach((document, docIndex) => {
-      if (documentMatches(document, parsed) && visible(document)) rows.push([docIndex, 0])
-    })
-    rows.sort((a, b) => order(index.documents[a[0]], index.documents[b[0]]) || a[0] - b[0])
-  }
-  const hits = rows.slice(0, limit).map(([docIndex, score]) => {
-    const document = index.documents[docIndex]
-    const matchedTerms = []
-    let mask = 0
-    for (const token of queryTokens) {
-      const posting = index.postings.get(token)
-      if (!posting) continue
-      const at = lowerBound(index.docs, docIndex, posting.start, posting.end)
-      if (at >= posting.end || index.docs[at] !== docIndex) continue
-      matchedTerms.push(token)
-      mask |= index.masks[at]
+  const active = { ...conditions }
+  const relaxed = []
+  let rows = rowsFor(active)
+  if (hasText) {
+    for (const key of present) {
+      if (rows.length) break
+      active[key] = key === 'section' ? [] : null
+      relaxed.push(key)
+      rows = rowsFor(active)
     }
-    const matchedFields = index.fieldNames.filter((_, bit) => mask & (1 << bit))
-    return { groupId: document.groupId, paperId: document.paperId, score: Number(score.toFixed(4)), matchedFields, matchedTerms }
-  })
-  return { parsed, textUnmatched, hits }
-}
-
-function lowerBound(sorted, value, low, high) {
-  while (low < high) {
-    const mid = (low + high) >> 1
-    if (sorted[mid] < value) low = mid + 1
-    else high = mid
+    if (rows.length) {
+      const floor = rows[0][1] * RELATIVE_SCORE_FLOOR
+      rows = rows.filter(([, score]) => score >= floor)
+    }
   }
-  return low
+  const hits = rows.slice(0, Math.min(limit, MAX_HITS)).map(([docIndex, score]) => {
+    const document = index.documents[docIndex]
+    const entry = scored.get(docIndex)
+    const matchedSegmentIndexes = new Set((entry?.terms || []).flatMap(termIndex => [...terms[termIndex].segments]))
+    return {
+      groupId: document.groupId,
+      paperId: document.paperId,
+      score: Number(score.toFixed(4)),
+      matchedFields: index.fieldNames.filter((_, bit) => (entry?.mask || 0) & (1 << bit)),
+      matchedSegments: segments.filter((_, segmentIndex) => matchedSegmentIndexes.has(segmentIndex)),
+    }
+  })
+  return { parsed, relaxed, hits }
 }
 
 function order(a, b) {
